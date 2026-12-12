@@ -342,7 +342,7 @@ void main() {
     expect((json.decode(be.loadAll()['xc_note']!) as Map)['sl'], isA<Map>());
   });
 
-  testWidgets('without 你\'s profile the lesson asks for it first, then goes on', (t) async {
+  testWidgets('without 你\'s profile the lesson starts straight away (UI/UX audit, Dec 2026)', (t) async {
     await t.runAsync(() async {
       await bootLesson(saved: {'hsk16_theme': '"light"', 'xc_onb': '1'});
       LessonBook.cur = fixtureBook();
@@ -355,20 +355,9 @@ void main() {
     for (var k = 0; k < 10; k++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    expect(find.text(app.t.meTitle), findsOneWidget);
-    await t.tap(find.text(app.t.meFemale));
-    await t.pump(const Duration(milliseconds: 300));
-    await t.ensureVisible(find.text(app.t.meSave));
-    await t.tap(find.text(app.t.meSave));
-    await t.runAsync(() async {
-      LessonBook.cur = fixtureBook();
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    });
-    for (var k = 0; k < 10; k++) {
-      await t.pump(const Duration(milliseconds: 200));
-    }
-    expect(Me.of(app)?.g, 'f');
+    expect(Me.of(app), isNull);
     expect(find.text(app.t.meTitle), findsNothing);
+    expect(find.textContaining(app.t.lsStepOf(1, 9)), findsWidgets);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));
   });

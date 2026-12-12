@@ -1005,25 +1005,78 @@ void openStreak(BuildContext context) {
 }
 
 // ---------------------------------------------------------------- the short tour
+/// The short tour. On first start it ends in the Chapter Map (Josh, Dec 2026, UI/UX audit); from Settings it
+/// just closes. Every step can be skipped, and the sheet closes with a swipe or back as well.
 void openTour(BuildContext context, bool first) {
-  var toGoal = false;
+  if (first) markNewsSeen(); // a fresh install already has what the "what's new" sheet would tell
+  var toMap = false;
+  final t = app.t;
   openSheet(
     context,
     name: 'tour',
-    dismissible: false,
-    (c) => _Tour(first: first, onGoal: () => toGoal = true),
+    (c) => _Tour(
+      steps: t.tour,
+      art: _tourArt,
+      lastLabel: first ? t.tourMap : t.tourDone,
+      onLast: () => toMap = first,
+    ),
   ).then((_) {
     if (first) {
       app.store.set('xc_onb', 1);
-      if (toGoal && context.mounted) app.openGoal?.call(context, true);
+      if (toMap && context.mounted) app.go('syllabus');
     }
   });
 }
 
+// ---------------------------------------------------------------- what's new
+/// Bump [whatsNewId] and replace the `news` list in content/i18n when an update brings something worth a short
+/// tour. The sheet shows once per id, after the first start; the id seen is kept in `note['wn']` (ui-only).
+const whatsNewId = 1;
+
+void markNewsSeen() {
+  app.note['wn'] = whatsNewId;
+  app.saveNote();
+}
+
+bool get newsDue => ((app.note['wn'] as num?) ?? 0) < whatsNewId && app.t.news.isNotEmpty;
+
+void openNews(BuildContext context) {
+  markNewsSeen();
+  final t = app.t;
+  openSheet(
+    context,
+    name: 'news',
+    (c) => _Tour(steps: t.news, art: _newsArt, head: t.newsHead, lastLabel: t.tourDone),
+  );
+}
+
+Widget _tourArt(BuildContext context, int i) {
+  final th = Th.of(context);
+  return switch (i) {
+    0 => Text('学', style: F.s(40, w: FontWeight.w900, family: F.hz, c: th.acc)),
+    1 => Text('老师', style: F.s(26, w: FontWeight.w900, family: F.hz, c: th.p.gold)),
+    2 => Icon2(I.grid, size: 34, color: th.acc),
+    _ => Text('你', style: F.s(40, w: FontWeight.w900, family: F.hz, c: th.acc)),
+  };
+}
+
+Widget _newsArt(BuildContext context, int i) {
+  final th = Th.of(context);
+  return switch (i) {
+    0 => Text('你', style: F.s(40, w: FontWeight.w900, family: F.hz, c: th.acc)),
+    1 => Text('对', style: F.s(40, w: FontWeight.w900, family: F.hz, c: th.p.gold)),
+    2 => Text('HSK', style: F.s(26, w: FontWeight.w800, c: th.acc)),
+    _ => Icon2(I.tour, size: 34, color: th.acc),
+  };
+}
+
 class _Tour extends StatefulWidget {
-  final bool first;
-  final VoidCallback onGoal;
-  const _Tour({required this.first, required this.onGoal});
+  final List<dynamic> steps;
+  final Widget Function(BuildContext, int) art;
+  final String? head;
+  final String lastLabel;
+  final VoidCallback? onLast;
+  const _Tour({required this.steps, required this.art, required this.lastLabel, this.head, this.onLast});
   @override
   State<_Tour> createState() => _TourState();
 }
@@ -1035,36 +1088,39 @@ class _TourState extends State<_Tour> {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
-    final steps = t.tour;
+    final steps = widget.steps;
     final step = steps[i] as List;
     final last = i == steps.length - 1;
-    final art = switch (i) {
-      0 => Text(
-        '金丹',
-        style: F.s(28, w: FontWeight.w900, family: F.hz, c: p.gold),
-      ),
-      1 => Icon2(I.play, size: 34, color: th.acc),
-      _ => Text(
-        'HSK',
-        style: F.s(26, w: FontWeight.w800, c: th.acc),
-      ),
-    };
     return SheetBody(
       close: false,
       padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var k = 0; k < steps.length; k++)
-              AnimatedContainer(
-                duration: motion(context, 220),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: k == i ? 20 : 7,
-                height: 7,
-                decoration: BoxDecoration(color: k == i ? th.acc : p.fgA(.18), borderRadius: BorderRadius.circular(4)),
-              ),
-          ],
+        if (widget.head != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              widget.head!,
+              textAlign: TextAlign.center,
+              style: F.s(13, w: FontWeight.w700, c: th.acc, ls: .4),
+            ),
+          ),
+        Semantics(
+          label: '${i + 1} / ${steps.length}',
+          child: ExcludeSemantics(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var k = 0; k < steps.length; k++)
+                  AnimatedContainer(
+                    duration: motion(context, 220),
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    width: k == i ? 20 : 7,
+                    height: 7,
+                    decoration: BoxDecoration(color: k == i ? th.acc : p.fgA(.18), borderRadius: BorderRadius.circular(4)),
+                  ),
+              ],
+            ),
+          ),
         ),
         Center(
           child: Container(
@@ -1084,7 +1140,7 @@ class _TourState extends State<_Tour> {
                   stops: [0, .52],
                 ),
               ),
-              child: ExcludeSemantics(child: art),
+              child: ExcludeSemantics(child: widget.art(context, i)),
             ),
           ),
         ),
@@ -1106,23 +1162,21 @@ class _TourState extends State<_Tour> {
         const SizedBox(height: 18),
         Row(
           children: [
-            Expanded(
-              child: GhostBtn(
-                last && widget.first ? t.tourLater : t.tourSkip,
-                wide: true,
-                onTap: () => Navigator.of(context).pop(),
+            if (!last) ...[
+              Expanded(
+                child: GhostBtn(t.tourSkip, wide: true, onTap: () => Navigator.of(context).pop()),
               ),
-            ),
-            const SizedBox(width: 10),
+              const SizedBox(width: 10),
+            ],
             Expanded(
               child: MainBtn(
-                last ? (widget.first ? t.tourGoal : t.tourDone) : t.tourNext,
+                last ? widget.lastLabel : t.tourNext,
                 wide: true,
                 onTap: () {
                   if (!last) {
                     setState(() => i++);
                   } else {
-                    widget.onGoal();
+                    widget.onLast?.call();
                     Navigator.of(context).pop();
                   }
                 },

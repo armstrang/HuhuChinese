@@ -527,7 +527,18 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `qiOn = false` in the measuring tests. `QI=1 flutter test --update-goldens test/qi_film_test.dart` films it into
   `test/qi/` (not committed).
 - **Visual effects** setting: full (the default, Josh)/auto/low; auto steps down once if frames are slow (toast). Low = no blur, no glow.
-- **First start**: a 3-step tour ending in the goal sheet; a new learner sees two ways in (start from zero / placement).
+- **First start**: a 4-step tour (`t.tour`, `openTour`), skippable on every step and closable with a swipe, ending in the
+  Chapter Map ("Buka Peta Bab"; Josh, Dec 2026 UI/UX audit); the goal stays on Home and in Settings. A new learner sees
+  two ways in (start from zero / placement).
+- **What's new**: after an update, existing learners see a short tour once (`openNews`, `t.news`, `whatsNewId` in
+  settings.dart, the id seen in `note['wn']`; a first start marks it seen). When an update brings something worth telling,
+  replace `news` in all four languages and bump `whatsNewId`; an empty `news` shows nothing.
+- **你 on the Chapter Map** (`ui/me_row.dart`): a row under the level chips (HSK 1–6, not BCT or stage 0) with 你's picture
+  and name, Ganti (opens `openMeSheet`) and a ? that explains who 你 is. The profile no longer stands in front of the
+  first lesson: until it is set, lines use `Me.filler` (male, 小明). The chapter sheet always offers the change.
+- **HSK 1–2 meanings** (`App.zhAid` = realm ≤ 2): Chinese labels get words beside them: the exam hero's 听力/阅读/书写
+  (paper level ≤ 2), the 对/错 seal's caption (`zhOk`/`zhNg`), the stage on Home's realm line and `app.stageName` in the
+  realm sheet. The placement test's type-the-pinyin hanzi are plain ink (tone colours would give the answer away).
 - **Easter egg**: seven taps on the wordmark → a seal stamps 天外有天 (封 before the gate, 开 after).
 - Pronunciation uses the phone's TTS (zh-CN, rate 0.9); polyphonic characters are guessed by the engine. A missing
   voice opens a short install guide (`openTtsGuide`).

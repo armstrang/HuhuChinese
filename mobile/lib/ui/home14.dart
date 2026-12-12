@@ -678,7 +678,8 @@ class _RealmMark extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      meaning,
+                      // HSK 1–2: the seal's 初期/中期… also in words (UI/UX audit, Dec 2026)
+                      app.zhAid && r > 0 && st != null ? '$meaning · ${L10.text(t.stageM[st.i])}' : meaning,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: F.s(14.5, w: FontWeight.w600, c: pk.fg, h: 1.25).copyWith(shadows: shadow),

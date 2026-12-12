@@ -921,6 +921,14 @@ class _MockHero extends StatelessWidget {
                                         ],
                                       ),
                                     ),
+                                    // HSK 1–2: the section's name in words under its hanzi (UI/UX audit, Dec 2026)
+                                    if (L <= 2)
+                                      Text(
+                                        L10.text(t.partN[sec]),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: F.s(11.5, w: FontWeight.w600, c: ink),
+                                      ),
                                     const SizedBox(height: 6),
                                     FillBar(value: v / 100, color: ink, track: ink.withValues(alpha: .18), height: 4),
                                     const SizedBox(height: 5),

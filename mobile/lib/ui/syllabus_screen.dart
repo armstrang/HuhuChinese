@@ -20,6 +20,7 @@ import 'huhu_art.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'lesson/chapter_sheet.dart' show LessonChapterHead, lessonCta, lessonNext;
+import 'me_row.dart';
 import 'sheet.dart' show openSheet;
 import 'syllabus_scroll.dart';
 import 'theme.dart';
@@ -374,6 +375,14 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                 decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(14)),
                 child: TermLine(TermHelp.text(app, t)),
               ),
+            ),
+          // 你 in the chapter stories: change it here, the question mark says who it is (UI/UX audit, Dec 2026)
+          if (!isBct && _selectedLv > 0)
+            Padding(
+              padding: EdgeInsets.fromLTRB(hp, 8, hp, 0),
+              child: MeRow(onChanged: () {
+                if (mounted) setState(() {});
+              }),
             ),
           for (final w in v.top) Padding(padding: EdgeInsets.fromLTRB(hp, 8, hp, 0), child: w),
           const SizedBox(height: 10),

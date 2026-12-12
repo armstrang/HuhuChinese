@@ -1276,7 +1276,7 @@ class _Stamp extends StatelessWidget {
         style: F.s(size * .62, family: F.brush, c: const Color(0xFFF6F1EA), h: 1),
       ),
     );
-    return AnimatedBuilder(
+    final stamped = AnimatedBuilder(
       animation: t,
       child: seal,
       builder: (c, child) {
@@ -1303,6 +1303,25 @@ class _Stamp extends StatelessWidget {
           ),
         );
       },
+    );
+    if (!app.zhAid) return stamped;
+    // HSK 1–2: what the seal says, in words under it (UI/UX audit, Dec 2026)
+    final p = Th.of(context).p;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        stamped,
+        const SizedBox(height: 3),
+        FadeTransition(
+          opacity: CurvedAnimation(parent: t, curve: const Interval(.3, .6)),
+          child: Text(
+            ok ? app.t.zhOk : app.t.zhNg,
+            maxLines: 1,
+            textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+            style: F.s(11.5, w: FontWeight.w700, c: ok ? p.good : p.bad, h: 1.1),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1894,8 +1913,9 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
   if (aid == 'pt' && (q == 'p' || q == 'pm')) {
     c.addAll([
       lead(t.ptRead),
+      // plain ink: the tone colours would give the tones away (Josh, Dec 2026, UI/UX audit)
       Center(
-        child: Hz(d, size: big, weight: FontWeight.w900, family: F.hz),
+        child: Hz(d, size: big, weight: FontWeight.w900, family: F.hz, tones: false),
       ),
     ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: c);

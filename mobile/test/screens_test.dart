@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/hskk.dart';
 import 'package:xueci/ui/hskk.dart';
+import 'package:xueci/ui/me_row.dart' show openMeHelp;
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/talk/dialog.dart' show lateDelivery;
 import 'package:xueci/app/native.dart';
@@ -473,6 +474,8 @@ void runs() {
     ('backup', (c) => openBackup(c)),
     ('info', (c) => app.openInfo!(c, 'realm')),
     ('tour', (c) => openTour(c, false)),
+    ('news', (c) => openNews(c)),
+    ('mehelp', (c) => openMeHelp(c, () {})),
     ('speak', (c) {
       app.canListen = true;
       openSpeak(c, app.by(2)[1]);

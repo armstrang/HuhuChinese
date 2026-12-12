@@ -138,12 +138,17 @@ void wireSheets() {
         if (c != null) gateShow(c);
       });
     }
-    // first start: the short tour, which ends in the goal sheet
+    // first start: the short tour, which ends in the Chapter Map; after an update: what's new, once
     final firstStart = app.lm.goal == null && !jsTruthy(app.store.get('xc_onb', 0));
     if (firstStart) {
       Timer(const Duration(milliseconds: 500), () {
         final c = navKey.currentContext;
         if (c != null && app.screen == 'home' && ModalRoute.of(c)?.isCurrent != false) openTour(c, true);
+      });
+    } else if (newsDue && !App.underTest) {
+      Timer(const Duration(milliseconds: 900), () {
+        final c = navKey.currentContext;
+        if (c != null && app.screen == 'home' && ModalRoute.of(c)?.isCurrent != false) openNews(c);
       });
     }
   });

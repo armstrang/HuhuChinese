@@ -295,7 +295,7 @@ class StageBox extends StatelessWidget {
       final c = app.memo('btChance', lm.btChance);
       note = t.stOpen + (c == null ? '' : ' ${t.btChance(c < 5 ? '<5' : c > 95 ? '>95' : c)}');
     } else {
-      note = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), App.sn[i + 1]);
+      note = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), app.stageName(i + 1));
     }
     String? eta;
     if (fc != null && i < 3) {
@@ -461,7 +461,7 @@ class PathCard extends StatelessWidget {
     } else {
       final fc = app.memo('forecast', lm.forecast);
       final dn = fc?['dNext'] as num?;
-      note = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), App.sn[i + 1]);
+      note = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), app.stageName(i + 1));
       if (dn != null && dn != 0) note += ' · ${t.pcEta(app.dateS(lm.dayAfter(dn)))}';
     }
 

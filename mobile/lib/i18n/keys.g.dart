@@ -735,17 +735,25 @@ mixin L10Keys {
   String get mcReal => s('mcReal');
   String get mcT => s('mcT');
   String mcWait(Object? a0) => f('mcWait', [a0]);
+  String get meChange => s('meChange');
   String get meCountry => s('meCountry');
   String get meDelVoice => s('meDelVoice');
   String get meDelVoiceDone => s('meDelVoiceDone');
   String meEdit(Object? a0) => f('meEdit', [a0]);
   String get meFemale => s('meFemale');
   String get meGender => s('meGender');
+  String get meHelpB1 => s('meHelpB1');
+  String get meHelpB2 => s('meHelpB2');
+  String get meHelpGo => s('meHelpGo');
+  String get meHelpL => s('meHelpL');
+  String get meHelpT => s('meHelpT');
   String get meLook => s('meLook');
   String get meMale => s('meMale');
   String get meName => s('meName');
   String get meNameHint => s('meNameHint');
   String get meNameNote => s('meNameNote');
+  String meRowNew(Object? a0) => f('meRowNew', [a0]);
+  String get meRowSub => s('meRowSub');
   String get meSave => s('meSave');
   String get meSub => s('meSub');
   String get meTitle => s('meTitle');
@@ -823,6 +831,8 @@ mixin L10Keys {
   String get nbZeroS => s('nbZeroS');
   String get neutral => s('neutral');
   String get newWord => s('newWord');
+  List<dynamic> get news => v('news') as List<dynamic>? ?? const [];
+  String get newsHead => s('newsHead');
   String get next => s('next');
   String get ng => s('ng');
   String niagaOver(Object? a0) => f('niagaOver', [a0]);
@@ -1349,6 +1359,7 @@ mixin L10Keys {
   String get tourDone => s('tourDone');
   String get tourGoal => s('tourGoal');
   String get tourLater => s('tourLater');
+  String get tourMap => s('tourMap');
   String get tourNext => s('tourNext');
   String get tourRow => s('tourRow');
   String get tourSkip => s('tourSkip');
@@ -1468,4 +1479,6 @@ mixin L10Keys {
   String get wrWordsT => s('wrWordsT');
   String get wrYear => s('wrYear');
   String get youHere => s('youHere');
+  String get zhNg => s('zhNg');
+  String get zhOk => s('zhOk');
 }

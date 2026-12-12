@@ -28,7 +28,6 @@ import 'lesson/scene_step.dart';
 import 'lesson/shadow_step.dart';
 import 'lesson/use_step.dart';
 import 'lesson/words_step.dart';
-import 'me_setup.dart';
 import 'motion.dart' show inkSwap;
 import 'theme.dart';
 
@@ -214,17 +213,8 @@ class _LessonScreenState extends State<LessonScreen> {
         ? const _Skeleton()
         : x == null
         ? const _Empty()
-        // 你's profile first: the lines are filled with it, so the lesson is read again once it is saved
-        : Me.of(app) == null
-        ? MeSetup(
-            onDone: () {
-              setState(() {
-                l = null;
-                loading = true;
-              });
-              _load();
-            },
-          )
+        // 你's profile no longer stands in front of the first lesson: until it is set, the lines use the default
+        // (Me.filler). It is set from the Chapter Map (Josh, Dec 2026, UI/UX audit).
         : _step(x);
     return Stack(
       children: [

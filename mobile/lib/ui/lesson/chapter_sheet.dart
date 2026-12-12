@@ -10,7 +10,6 @@ import '../../app/app.dart';
 import '../../app/lesson.dart';
 import '../../app/syllabus.dart';
 import '../glass.dart';
-import '../../app/me.dart';
 import '../kit.dart';
 import '../me_setup.dart';
 import '../lesson.dart' show loadLesson;
@@ -91,16 +90,15 @@ class _LessonChapterHeadState extends State<LessonChapterHead> {
                   TextSpan(text: l!.pattern!.formula, style: F.s(16, family: F.hz, w: FontWeight.w700, c: th.acc)),
                 ]),
               ),
-            if (Me.of(app) != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () => openMeSheet(context).then((_) {
-                    if (mounted) setState(() {});
-                  }),
-                  child: Text(t.meEdit(castLabel(app, 'ni')), style: F.s(13, w: FontWeight.w700, c: th.acc)),
-                ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => openMeSheet(context).then((_) {
+                  if (mounted) setState(() {});
+                }),
+                child: Text(t.meEdit(castLabel(app, 'ni')), style: F.s(13, w: FontWeight.w700, c: th.acc)),
               ),
+            ),
             const SizedBox(height: 6),
             Text(
               [if (l != null) t.lsMin(l.minutes), t.lsSolid(solid, ch.pillarWords.length)].join(' · '),

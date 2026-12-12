@@ -299,6 +299,12 @@ class App extends ChangeNotifier {
   final List<String> rs = ['凡', '炼', '筑', '金', '元', '化', '渡', '飞'];
   static const sn = ['初期', '中期', '后期', '圆满'];
   static const spy = ['chūqī', 'zhōngqī', 'hòuqī', 'yuánmǎn'];
+
+  /// HSK 1–2: Chinese labels (初期, 对, 听力 …) get their meaning beside them (Josh, Dec 2026, UI/UX audit)
+  bool get zhAid => lm.realm() <= 2;
+
+  /// a stage's name, with its meaning for learners at HSK 1–2
+  String stageName(int i) => zhAid ? '${sn[i]} ${L10.text(t.stageM[i])}' : sn[i];
   int get topR => band ? 10 : 7;
   int realmLv(int r) => math.max(1, math.min(band ? 9 : 6, r));
 
