@@ -15,6 +15,7 @@ Carry this into the next version's section, then remove this heading.
 - Less memory: the offline speech model is set aside about a minute and a half after you last spoke, so it no longer stays in memory while you work on cards or lists. The next speaking screen loads it again.
 - Kinder to your battery: the smoothest screen refresh is used while you touch the screen and for a moment after, and the phone picks its own rate on a still screen.
 - A smaller download: badges and question pictures take less than half the space with exactly the same look, and the APK shared outside Google Play is about 30 MB smaller to download.
+- Back no longer loops between the Chapter Map and the Change level test, and the test's 14-day wait now starts only when you begin the test.
 
 ## v2.0.6
 
@@ -36,6 +37,7 @@ Carry this into the next version's section, then remove this heading.
 - The model is now read straight from where it is kept, so it no longer takes a second copy on your phone. The copy older versions unpacked (about 73 MB) is removed after the update.
 - Fewer crashes around speaking practice: the speech model now loads only when a speaking screen opens, not when the app starts, and it is never freed while it is still listening or checking a recording.
 - The APK shared outside Google Play stays one file with the speech model inside, so it still works fully offline.
+- Fixed a crash when the app opened on some phones.
 
 ## v2.0.5
 

@@ -133,7 +133,7 @@ jobs:
           echo "$SIGN_B64" | base64 -d > "$RUNNER_TEMP/sideload.jks"
           export XC_SIGN_KEYSTORE="$RUNNER_TEMP/sideload.jks"
           rc=0
-          XC_ABIS=arm64-v8a flutter build apk --release --target-platform android-arm64 --build-number=$((1000 + GITHUB_RUN_NUMBER)) --build-name=1.0.0-alpha.${ALPHA} > ../ci-out/build.txt 2>&1 || rc=$?
+          XC_ABIS=arm64-v8a flutter build apk --release --target-platform android-arm64 --build-number=$((1000 + GITHUB_RUN_NUMBER)) --build-name=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' pubspec.yaml)-alpha.${ALPHA} > ../ci-out/build.txt 2>&1 || rc=$?
           if [ -f build/app/outputs/mapping/release/missing_rules.txt ]; then
             echo "=== R8 missing_rules.txt ===" >> ../ci-out/build.txt
             cat build/app/outputs/mapping/release/missing_rules.txt >> ../ci-out/build.txt

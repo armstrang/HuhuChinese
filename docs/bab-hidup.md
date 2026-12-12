@@ -1,4 +1,6 @@
-# Huhu Chinese 2.1 "Bab Hidup": shared contract for the work on branch `bab-hidup`
+# Huhu Chinese "Bab Hidup" (planned as 2.1, shipped as v2.0.6): shared contract for the work on branch `bab-hidup`
+
+This branch was merged into `main` and released as v2.0.6 (Dec 2026). Where this file says 2.1, read v2.0.6.
 
 The full plan is Josh's Ultra Prompt doc (Claude Doc "Huhu Chinese: Ultra Prompt perbaikan konten"). This file is the
 part every workstream must agree on: file formats, ids, interfaces. CLAUDE.md rules all apply (progress keys never

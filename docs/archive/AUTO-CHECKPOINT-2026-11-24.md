@@ -1,3 +1,5 @@
+> **Old note (24 Nov 2026), kept for history only.** It predates the Huhu Chinese name and v2.0.x; do not treat it as current. The current project notes are in `CLAUDE.md`.
+
 # AUTO-CHECKPOINT — XueCi
 
 24 November 2026 (Asia/Makassar), ChatGPT/Codex.
