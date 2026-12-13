@@ -77,7 +77,7 @@ Untuk Play:
 
 Teks ada di `store/listing.md`.
 
-- [x] Nama aplikasi: **Huhu Chinese: Mandarin & HSK** (judul yang tayang di Play sekarang berbeda; market-analyst sedang menyeragamkan) (sebelumnya Huhulingo, sebelum itu XueCi Mandarin); deskripsi singkat dan lengkap (ID + EN).
+- [x] Nama aplikasi: **Huhu Chinese: Learn HSK & BCT** (Inggris, judul yang tayang di Play) dan **Huhu Chinese: Belajar Mandarin** (Indonesia), sama dengan `store/listing.md` (sebelumnya Huhulingo, sebelum itu XueCi Mandarin); deskripsi singkat dan lengkap (ID + EN).
 - [x] Ikon 512×512: `art/play-icon-512.png`.
 - [x] Feature graphic 1024×500 (`store/feature-*.png`) dan 12 screenshot HP 1080×1920 per bahasa (`store/shots/`).
 - [x] Email kontak di Play Console (wajib, tampil di halaman toko).
