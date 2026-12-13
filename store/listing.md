@@ -52,7 +52,7 @@ UJIAN: HSK DAN HSKK
 Simulasi HSK mengikuti kertas HSK 3.0: bagian, jumlah soal, dan waktu yang sama, lima paket per level, lembar jawaban dan tanda bintang seperti ujian komputer, dua suara di dialog, dan pembahasan tiap soal dengan naskah serta terjemahannya. Atur tanggal ujianmu dan lihat hitung mundurnya. Latihan HSKK melatih mengulang kalimat, menjawab, dan bercerita dari gambar. Skornya panduan, bukan nilai penguji.
 
 BICARA DAN LIHAT
-Ucapkan kata atau kalimat, dan tiap hanzi jadi hijau atau merah. Pengenal suaranya ada di dalam aplikasi dan jalan tanpa internet.
+Ucapkan kata atau kalimat, dan tiap hanzi jadi hijau atau merah. Model suaranya diunduh sekali saat pertama latihan bicara, lalu jalan tanpa internet.
 
 MANDARIN BISNIS (BCT)
 4.579 kosakata bisnis BCT A dan B dengan contoh kalimat, 1.100 kalimat latihan, peringkat dari 实习 sampai 董事, simulasi BCT A dan B dengan susunan seperti ujian resmi, dan Bicara BCT: tenangkan klien yang kesal dalam bahasa Mandarin.
@@ -105,7 +105,7 @@ EXAMS: HSK AND HSKK
 The HSK mock exam follows the HSK 3.0 paper: the same parts, counts and minutes, five papers per level, an answer sheet and question flags as on the computer test, two voices in the dialogues, and every question explained with its script and translation. Set your exam date and watch the countdown. HSKK practice trains repeating, answering and telling a story from pictures. Scores are a guide, not an examiner's mark.
 
 SPEAK AND SEE
-Say a word or a sentence and every hanzi turns green or red. The speech recognizer is built into the app and works without internet.
+Say a word or a sentence and every hanzi turns green or red. The speech model downloads once, the first time you practise speaking, then works without internet.
 
 BUSINESS CHINESE (BCT)
 4,579 BCT A and B business words with example sentences, 1,100 practice sentences, a rank from 实习 to 董事, BCT A and B mock exams laid out like the official tests, and Speak BCT: calm an upset client in Mandarin.
@@ -158,7 +158,7 @@ Huhu Chinese (学词 แปลว่า "เรียนคำศัพท์") 
 สอบจำลอง HSK ตามข้อสอบ HSK 3.0: ส่วน จำนวนข้อ และเวลาเหมือนกัน ห้าชุดต่อระดับ กระดาษคำตอบและการปักธงแบบสอบด้วยคอมพิวเตอร์ บทสนทนาสองเสียง และเฉลยทุกข้อพร้อมบทและคำแปล ตั้งวันสอบแล้วดูการนับถอยหลัง การฝึก HSKK ฝึกพูดตาม ตอบคำถาม และเล่าเรื่องจากภาพ คะแนนเป็นเพียงแนวทาง ไม่ใช่คะแนนจากผู้คุมสอบ
 
 พูดแล้วดูผล
-พูดคำหรือประโยค แล้วตัวอักษรแต่ละตัวจะเป็นสีเขียวหรือแดง ระบบรู้จำเสียงอยู่ในแอปและใช้ได้โดยไม่ต้องมีอินเทอร์เน็ต เสียงอ่านใช้เสียงภาษาจีนในโทรศัพท์ของคุณ
+พูดคำหรือประโยค แล้วตัวอักษรแต่ละตัวจะเป็นสีเขียวหรือแดง โมเดลรู้จำเสียงจะดาวน์โหลดครั้งเดียวเมื่อคุณฝึกพูดครั้งแรก จากนั้นใช้ได้โดยไม่ต้องมีอินเทอร์เน็ต เสียงอ่านใช้เสียงภาษาจีนในโทรศัพท์ของคุณ
 
 ภาษาจีนธุรกิจ (BCT)
 คำศัพท์ธุรกิจ BCT A และ B 4,579 คำพร้อมประโยคตัวอย่าง ประโยคฝึก 1,100 ประโยค ตำแหน่งจาก 实习 ถึง 董事 สอบจำลอง BCT A และ B ตามรูปแบบข้อสอบจริง และพูด BCT: ปลอบลูกค้าที่ไม่พอใจเป็นภาษาจีน
@@ -211,7 +211,7 @@ THI HSK VÀ HSKK
 Thi thử HSK theo đề HSK 3.0: cùng phần, số câu và thời gian, năm bộ đề mỗi cấp, phiếu trả lời và đánh dấu câu như thi trên máy, hội thoại hai giọng, và giải thích từng câu với lời thoại cùng bản dịch. Đặt ngày thi và theo dõi đếm ngược. Luyện HSKK gồm nhắc lại, trả lời và kể chuyện theo tranh. Điểm chỉ để tham khảo, không phải điểm của giám khảo.
 
 NÓI VÀ XEM
-Nói một từ hay một câu, mỗi chữ Hán chuyển xanh hoặc đỏ. Bộ nhận dạng giọng nói nằm trong ứng dụng và chạy không cần internet. Giọng đọc dùng giọng tiếng Trung trên điện thoại của bạn.
+Nói một từ hay một câu, mỗi chữ Hán chuyển xanh hoặc đỏ. Mô hình nhận dạng giọng nói được tải về một lần khi bạn luyện nói lần đầu, sau đó chạy không cần internet. Giọng đọc dùng giọng tiếng Trung trên điện thoại của bạn.
 
 TIẾNG TRUNG THƯƠNG MẠI (BCT)
 4.579 từ thương mại BCT A và B có câu ví dụ, 1.100 câu luyện, cấp bậc từ 实习 đến 董事, thi thử BCT A và B theo cấu trúc đề chính thức, và Nói BCT: xoa dịu khách hàng đang bực bằng tiếng Trung.
