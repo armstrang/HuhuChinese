@@ -1057,7 +1057,7 @@ void openSpeakPhrase(
 bool ttsAskedRun = false;
 
 /// v1.4: the phone has no Mandarin voice. Ask, then go straight to the phone's voice settings
-/// (at the first start, after the goal sheet; and at the first speaker tap of each app start)
+/// (at the first speaker tap of each app start)
 Future<void> askTts(BuildContext context) {
   ttsAskedRun = true;
   return openSheet(context, name: 'ttsask', (c) {
@@ -1090,7 +1090,7 @@ Future<void> askTts(BuildContext context) {
   });
 }
 
-/// at start: ask once if the voice is missing (a first start asks after its goal sheet instead)
+/// at start: ask once if the voice is missing. Not called since the first start opens the tour (Dec 2026)
 void maybeAskTts({bool first = false}) {
   if (!Native.I.isAndroid || ttsAskedRun) return;
   if (!first && app.note['tts0'] != null) return;

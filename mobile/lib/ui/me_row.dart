@@ -80,8 +80,8 @@ class MeRow extends StatelessWidget {
             onTap: () => openMeHelp(context, onChanged),
             label: t.meHelpL,
             child: SizedBox(
-              width: 44,
-              height: 44,
+              width: 48,
+              height: 48,
               child: Center(
                 child: Container(
                   width: 28,

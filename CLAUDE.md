@@ -391,8 +391,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   tone colours per syllable view (`setColorInt` day/night). A tap on the hanzi → `MainActivity` extra `xueci_word`
   → `Native.takeWord`/`openWord` → `App.openWidgetWord` (List at that level and unit, searching the hanzi).
 - **Mandarin voice (v1.4)**: `askTts` (word_ui.dart) asks to open the phone's voice settings when the voice is
-  missing: once at start (`note['tts0']`; a first start asks after its goal sheet) and at the first speaker tap of
-  each app start (`ttsAskedRun`), a toast after that; Settings › Study has a Mandarin voice row (`Native.ttsNow`).
+  missing, at the first speaker tap of each app start (`ttsAskedRun`), a toast after that; Settings › Study has a
+  Mandarin voice row (`Native.ttsNow`). There is no ask at start any more: a first start opens the tour (not the goal
+  sheet), and `maybeAskTts` (the old start ask, `note['tts0']`) is no longer called.
 - **护法 donations** (Josh: no ads; honest, never guilt or urgency): the coin next to Settings on Home opens
   `donate.dart` (three tiers 一杯茶/一碗面/一桌宴 = Play one-time consumables `dukung_teh`/`dukung_makan`/`dukung_traktir`,
   prices from Play). Google Play Billing 8 in `Donate.kt` (method channel `donProducts`/`donBuy`; purchases are consumed at
