@@ -1,10 +1,11 @@
 name: Flutter
 
-# Test builds of the app (v1.0-alpha): every push to main. Everything the run produces (Flutter
+# Test builds of Huhu Chinese (alpha): every push to main. Everything the run produces (Flutter
 # version, analyzer and test output, screenshots, build log) is pushed to the branch ci-out/<branch>, because the logs
 # of a run cannot be read from Claude's cloud sessions but a branch can. When every check passes, the APK also goes to
 # a new pre-release v1.0-alpha-N (N counts up: v1.0-alpha-1, -2, …; never marked latest) so testers can download it.
-# The official v1.0 comes from main (build-apk.yml) only when Josh says so.
+# The tag keeps the v1.0-alpha-N numbering; the release name and the app's versionName use the pubspec version
+# (e.g. Huhu Chinese 2.0.7-alpha.N). Official releases come from main (build-apk.yml) only when Josh says so.
 # A commit message with [no alpha] runs the checks (assets, analyzer, tests) without building an APK or an alpha; use it
 # for code changes that should not reach testers yet. [skip ci] skips the checks too.
 # The alpha APK is signed with the sideload key from the secrets XC_SIGN_*; until they exist no alpha APK is built.
@@ -105,7 +106,7 @@ jobs:
         if: env.ALPHA_BUILD == 'true'
         run: python3 mobile/tool/fetch_sherpa.py >> ci-out/assets.txt 2>&1
 
-      # v2.1 chapter dialogue voices: only when the release asset voice-pack-v5.zip exists (PENDING-JOSH: Josh uploads
+      # v2.0.6 chapter dialogue voices: only when the release asset voice-pack-v5.zip exists (PENDING-JOSH: Josh uploads
       # it); never fails the build, without it the dialogues keep the phone's TTS
       - name: Fetch chapter dialogue voices (optional)
         if: env.ALPHA_BUILD == 'true'
@@ -217,14 +218,16 @@ jobs:
         if: github.ref_name == 'main' && steps.analyze.outcome == 'success' && steps.test.outcome == 'success' && steps.apk.outcome == 'success' && steps.apk.outputs.built == 'true'
         run: |
           test -f XueCiMandarin-alpha.apk
+          VER=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' mobile/pubspec.yaml)
+          echo "VER=${VER}" >> "$GITHUB_ENV"
           {
-            echo "**Test build — not a release yet.** 1.0-alpha-${ALPHA} (build $((1000 + GITHUB_RUN_NUMBER)), $(git rev-parse --short HEAD))."
+            echo "**Test build — not a release yet.** Huhu Chinese ${VER}-alpha.${ALPHA} (build $((1000 + GITHUB_RUN_NUMBER)), $(git rev-parse --short HEAD))."
             echo
-            awk 'index($0,"## ")==1{if(p)exit; p=(index($0,"## v1.0 ")==1)} p' CHANGELOG.md | tail -n +2
+            awk 'index($0,"## ")==1{if(p)exit; p=($0=="## Unreleased")} p' CHANGELOG.md | tail -n +2 | grep -v '^Carry this into' || true
             echo
             echo "---"
             echo
-            echo "Download **XueCiMandarin-alpha.apk** and open it on an Android phone. It installs over the earlier app and keeps your progress."
+            echo "Download **XueCiMandarin-alpha.apk** and open it on an Android phone. It keeps your progress; read the notes above first in case this build asks you to reinstall once."
           } > alpha.md
 
       - name: Publish the alpha (pre-release)
@@ -233,7 +236,7 @@ jobs:
         with:
           tag_name: v1.0-alpha-${{ env.ALPHA }}
           target_commitish: ${{ github.sha }}
-          name: XueCi Mandarin 1.0-alpha-${{ env.ALPHA }}
+          name: Huhu Chinese ${{ env.VER }}-alpha.${{ env.ALPHA }}
           body_path: alpha.md
           prerelease: true
           make_latest: false

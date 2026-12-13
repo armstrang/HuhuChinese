@@ -7,6 +7,18 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 Carry this into the next version's section, then remove this heading.
 
 - If you installed Huhu Chinese from the APK on GitHub: this version is signed with a new key, so it cannot install over the app you have. Save a backup file first (Backup & Sync), uninstall the old app, install this one and open your backup. You only need to do this once. The app from Google Play updates as usual.
+- A fairer Change level test: where you type the pinyin, the hanzi are no longer coloured by tone, because the colours gave the answer away.
+- A new first-start tour in four short steps that show the app as it is now. You can skip it at any step or swipe it away, and it ends on the Chapter Map. Your daily goal is still on Home and in Settings.
+- After an update, a short What's new tour shows once.
+- At HSK 1–2, Chinese labels come with their meaning: 听力, 阅读 and 书写 on the exam page, the 对/错 seal, and your realm's stage on Home and in the realm sheet.
+- 你 no longer stands in front of your first lesson. Until you set it up, the lines use 小明. You can change 你 at any time on the Chapter Map, and a ? there explains who 你 is.
+- Safer restores: a backup is checked in full before anything is written, and if restoring it fails your progress is put back as it was. Large backup files open without freezing the screen, and the app tells you when the copy for undoing a restore could not be saved.
+- Safer Google Drive sync: the new backup is uploaded before the old one moves to the previous slot, and when the newest file can't be read the previous one is used.
+- When your progress can't be read at the start, the app still opens and tells you that today's practice won't be saved, instead of stopping.
+- Progress saved as you leave the app can no longer be overwritten by an older save still running in the background.
+- Speaking: fixed a crash when you stopped at the very moment listening ended, and the offline speech model can load again after a failed try instead of staying off.
+- A donation that didn't finish is now completed a few seconds after the app opens, not only when you open the donation page.
+- After your first 好 seal at a chapter's revisit, Google Play may show its rating sheet once. It unlocks nothing, and the app never learns what you chose.
 
 ## v2.0.7
 
