@@ -20,10 +20,12 @@ internal class TalkHypotheses {
         for (i in raw.indices) {
             val text = raw[i].trim()
             if (text.isEmpty() || !seen.add(text)) continue
+            // Empty and duplicate entries must not penalize the next distinct choice.
+            val rank = choices.size
             val stepCost = if (confidences != null && i < confidences.size && confidences[i] > 0f) {
-                -ln(confidences[i].coerceIn(0.05f, 1.0f).toDouble()) + i * 0.15
+                -ln(confidences[i].coerceIn(0.05f, 1.0f).toDouble()) + rank * 0.15
             } else {
-                i.toDouble()
+                rank.toDouble()
             }
             choices.add(text to stepCost)
             if (choices.size >= LIMIT) break

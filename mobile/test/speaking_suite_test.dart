@@ -8,6 +8,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:xueci/ui/stats.dart' show StatsScreen;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/bct_engine.dart';
@@ -275,11 +276,14 @@ void main() {
 
       // Collapsible HSK Word Map header appears and can expand cleanly.
       final mapLabel = 'HSK ${app.level} Word Map';
-      await t.scrollUntilVisible(find.text(mapLabel), 300, scrollable: find.byType(Scrollable).first);
+      final statsScroll = find.descendant(of: find.byType(StatsScreen), matching: find.byType(Scrollable)).first;
+      await t.scrollUntilVisible(find.text(mapLabel), 300, scrollable: statsScroll);
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text(mapLabel), findsOneWidget);
       await t.tap(find.text(mapLabel));
       await t.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(app.t.dotHint), findsOneWidget);
 
       // Verify new 4-language interactive stats copy
       for (final lang in ['id', 'en', 'th', 'vi']) {

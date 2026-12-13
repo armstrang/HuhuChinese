@@ -54,7 +54,17 @@ class Native {
       }
       if (c.method == 'ttsDone') ttsDone?.call();
       if (c.method == 'openWord' && c.arguments is String) openWord?.call(c.arguments as String);
-      if (c.method == 'openBackupFile' && c.arguments is Uint8List) openBackupFile?.call(c.arguments as Uint8List);
+      if (c.method == 'backupQueueFull') onBackupOverflow?.call();
+      if (c.method == 'backupAvailable') unawaited(_drainBackups());
+      // Also accept a direct payload from an older Android host.
+      if (c.method == 'openBackupFile' && c.arguments is Uint8List) {
+        if (_incoming.length >= 4) {
+          onBackupOverflow?.call();
+          return null;
+        }
+        _incoming.add((c.arguments as Uint8List, false));
+        unawaited(_drainBackups());
+      }
       if (c.method == 'ttsReady') {
         if (c.arguments is String) _tts = c.arguments as String;
         ttsChanged?.call();
@@ -326,12 +336,60 @@ class Native {
       (await _call<bool>('shareBackupFile', {'name': filename, 'bytes': bytes, 'subject': subject})) ?? false;
   Future<Uint8List?> pickBackupFile() => _call<Uint8List>('pickBackupFile');
   Future<Uint8List?> takeBackupFile() => _call<Uint8List>('takeBackupFile');
-  void Function(Uint8List bytes)? openBackupFile;
+  void Function()? onBackupOverflow;
+  final _incoming = <(Uint8List, bool)>[];
+  Future<void> Function(Uint8List bytes)? _preview;
+  // A dismissed navigator may never complete the old sheet's Future.
+  // A new host owns its own queue drain.
+  Future<void> Function(Uint8List bytes)? _draining;
+  bool _again = false;
+
+  void setBackupPreview(Future<void> Function(Uint8List bytes)? preview) {
+    _preview = preview;
+    if (preview == null) _draining = null;
+    if (preview != null) unawaited(_drainBackups());
+  }
+
+  Future<void> _drainBackups() async {
+    final preview = _preview;
+    if (preview == null) return;
+    if (identical(_draining, preview)) {
+      _again = true;
+      return;
+    }
+    _draining = preview;
+    try {
+      while (identical(_preview, preview)) {
+        _again = false;
+        if (_incoming.isEmpty) {
+          final bytes = await takeBackupFile();
+          if (bytes != null) _incoming.add((bytes, true));
+        }
+        if (_incoming.isEmpty) {
+          if (_again) continue;
+          break;
+        }
+        if (!identical(_preview, preview)) {
+          unawaited(_drainBackups());
+          break;
+        }
+        final (bytes, needsAck) = _incoming.removeAt(0);
+        try {
+          await preview(bytes);
+        } finally {
+          if (needsAck) await _call<void>('finishBackupFile');
+        }
+      }
+    } finally {
+      if (identical(_draining, preview)) _draining = null;
+    }
+  }
 
   Future<Map<Object?, Object?>?> driveStatus() => _call<Map<Object?, Object?>>('driveStatus');
   Future<Map<Object?, Object?>?> driveSignIn() => _call<Map<Object?, Object?>>('driveSignIn');
   Future<void> driveSignOut() => _call<void>('driveSignOut');
   Future<Map<Object?, Object?>?> driveDownload() => _call<Map<Object?, Object?>>('driveDownload');
+  Future<Map<Object?, Object?>?> drivePrevious() => _call<Map<Object?, Object?>>('drivePrevious');
   Future<Map<Object?, Object?>?> driveUpload(Uint8List bytes) => _call<Map<Object?, Object?>>('driveUpload', bytes);
 
   // ---- 护法: donations through Google Play Billing (Donate.kt) ----

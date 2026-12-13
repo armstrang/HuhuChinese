@@ -206,6 +206,18 @@ class SpeakingCopy {
       'การซิงค์ Google Drive ยังไม่เปิดใช้สำหรับบิลด์นี้ กรุณาใช้การสำรองไฟล์ .huhulingo',
       'Đồng bộ Google Drive chưa được kích hoạt cho bản dựng này. Hãy dùng sao lưu tệp .huhulingo.',
     ),
+    'local_unavailable' => _t(
+      'Sinkronisasi ditunda karena progres di HP belum bisa disimpan.',
+      'Sync paused because the phone couldn’t save your progress.',
+      'หยุดซิงค์ชั่วคราวเพราะบันทึกความคืบหน้าในเครื่องไม่ได้',
+      'Tạm dừng đồng bộ vì điện thoại chưa lưu được tiến độ.',
+    ),
+    'previous_recovered' => _t(
+      'Salinan sebelumnya berhasil digabungkan di HP. Cadangan utama tidak terbaca, jadi unggahan ditunda. File di Drive tetap utuh.',
+      'Merged the previous copy on this phone. The latest backup couldn’t be read. Upload paused and Drive files left unchanged.',
+      'รวมข้อมูลสำรองก่อนหน้าในเครื่องแล้ว อ่านไฟล์ล่าสุดไม่ได้ จึงหยุดอัปโหลดและเก็บไฟล์ใน Drive ไว้ตามเดิม',
+      'Đã gộp bản trước vào điện thoại. Không đọc được bản mới nhất nên đã tạm dừng tải lên và giữ nguyên các tệp trên Drive.',
+    ),
     'cloud_unreadable' => _t(
       'Cadangan di Google Drive tidak bisa dibaca versi ini. Perbarui Huhu Chinese lalu sinkronkan lagi. Cadangan di Drive tidak diubah, dan progres di HP ini tetap aman.',
       'This version cannot read the backup in Google Drive. Update Huhu Chinese, then sync again. The backup in Drive was not changed, and the progress on this phone is safe.',
@@ -265,6 +277,36 @@ class SpeakingCopy {
 
   String get bkUndoTitle => _t('Batalkan Restore Terakhir', 'Undo Last Restore', 'ยกเลิกการกู้คืนล่าสุด', 'Hoàn tác lần khôi phục gần nhất');
   String bkUndoSub(String date) => _t('Kembalikan ke snapshot pengaman sebelum restore ($date)', 'Revert to safety snapshot saved before restore ($date)', 'ย้อนกลับไปยังจุดปลอดภัยก่อนกู้คืน ($date)', 'Quay về bản chụp an toàn trước khi khôi phục ($date)');
+  String get backupQueueFull => _t(
+    'Terlalu banyak file. Tutup pratinjau lalu buka kembali file ini.',
+    'Too many files. Close the previews and open this file again.',
+    'ไฟล์มากเกินไป ปิดตัวอย่างแล้วเปิดไฟล์นี้อีกครั้ง',
+    'Quá nhiều tệp. Đóng các bản xem trước rồi mở lại tệp này.',
+  );
+
+  String damagedSection(String key) => switch(key) {
+    'xc_bct' => 'BCT',
+    'xc_gram' => _t('Tata bahasa','Grammar','ไวยากรณ์','Ngữ pháp'),
+    'xc_note' => _t('Profil dan catatan','Profile and notes','โปรไฟล์และบันทึก','Hồ sơ và ghi chú'),
+    'mm_stats' || 'xc_mem' => 'HSK',
+    'xc_log' || 'xc_logA' => _t('Riwayat','History','ประวัติ','Lịch sử'),
+    _ => _t('Data lainnya','Other data','ข้อมูลอื่น','Dữ liệu khác'),
+  };
+
+  String get storePartial => _t(
+    'Sebagian progres tidak terbaca. File asli dilindungi. Ekspor dan sinkronisasi dijeda. Gabungkan cadangan yang memuat bagian ini.',
+    'Some progress is unreadable. Original files are protected. Export and sync are paused. Merge a backup that includes the affected sections.',
+    'อ่านข้อมูลบางส่วนไม่ได้ ระบบปกป้องไฟล์เดิมและหยุดการส่งออกและซิงค์ชั่วคราว โปรดผสานไฟล์สำรองที่มีข้อมูลส่วนนี้',
+    'Không đọc được một phần tiến độ. Tệp gốc được bảo vệ. Tạm dừng xuất và đồng bộ. Hãy gộp bản sao lưu có các mục này.',
+  );
+
+  String get restoreWriteFailed => _t(
+    'Pemulihan gagal disimpan. Periksa ruang kosong di HP lalu coba lagi.',
+    'Couldn’t save the restored progress. Check free space and try again.',
+    'บันทึกข้อมูลที่กู้คืนไม่ได้ ตรวจสอบพื้นที่ว่างแล้วลองอีกครั้ง',
+    'Không lưu được tiến độ đã khôi phục. Hãy kiểm tra dung lượng trống rồi thử lại.',
+  );
+
   /// v2.0.8: the progress folder could not be read at the start (the app runs in memory only)
   String get storeUnreadable => _t(
     'Progresmu tidak bisa dibaca saat ini. Latihan hari ini tidak tersimpan. Tutup aplikasi lalu buka lagi.',

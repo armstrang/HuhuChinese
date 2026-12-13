@@ -1,6 +1,7 @@
 /// The screens other than Home (filled in by their own files).
 library;
 
+import '../app/speaking_i18n.dart' show SpeakingCopy;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
@@ -106,13 +107,10 @@ void wireSheets() {
       if (w != null && w.isNotEmpty) app.openWidgetWord(w);
     });
     // Open .huhulingo backup files directly from Files / Downloads / chat apps
-    Native.I.openBackupFile = (bytes) {
+    Native.I.onBackupOverflow = () => app.toast(SpeakingCopy(app.lang).backupQueueFull);
+    Native.I.setBackupPreview((bytes) async {
       final c = navKey.currentContext;
-      if (c != null && c.mounted && bytes.isNotEmpty) openBackupWithBytes(c, bytes);
-    };
-    Native.I.takeBackupFile().then((bytes) {
-      final c = navKey.currentContext;
-      if (bytes != null && bytes.isNotEmpty && c != null && c.mounted) openBackupWithBytes(c, bytes);
+      if (c != null && c.mounted) await openBackupWithBytes(c, bytes);
     });
     // v14: the realm widget's skies, painted by the app once per version of the painting (after the opening)
     if (Native.I.isAndroid) Timer(const Duration(seconds: 4), () => writeWidgetSkies());
@@ -143,12 +141,12 @@ void wireSheets() {
     if (firstStart) {
       Timer(const Duration(milliseconds: 500), () {
         final c = navKey.currentContext;
-        if (c != null && app.screen == 'home' && ModalRoute.of(c)?.isCurrent != false) openTour(c, true);
+        if (c != null && app.screen == 'home' && navKey.currentState?.canPop() == false) openTour(c, true);
       });
     } else if (newsDue && !App.underTest) {
       Timer(const Duration(milliseconds: 900), () {
         final c = navKey.currentContext;
-        if (c != null && app.screen == 'home' && ModalRoute.of(c)?.isCurrent != false) openNews(c);
+        if (c != null && app.screen == 'home' && navKey.currentState?.canPop() == false) openNews(c);
       });
     }
   });

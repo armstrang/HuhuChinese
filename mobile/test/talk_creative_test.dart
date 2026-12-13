@@ -52,10 +52,10 @@ void main() {
     expect(checked, greaterThan(0));
   });
 
-  test('off the task the client asks the same question again (no hint)', () {
+  test('off-topic answers move the client to a different follow-up without revealing the answer', () {
     final (scenario, _) = practicePool(PracticeLevel.b, Random(1)).firstWhere((s) => s.$1.practice != null);
     final d = TalkDialog(scenario, forwardOnly: true);
     final line = d.reply('今天天气很好。', []);
-    expect(line.zh, contains(scenario.practice!.prompt.zh));
+    expect(line.zh, isNot(contains(scenario.practice!.prompt.zh)));
   });
 }

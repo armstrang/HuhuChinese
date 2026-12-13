@@ -73,6 +73,10 @@ jobs:
         working-directory: mobile
         run: flutter analyze --no-fatal-infos > ../ci-out/analyze.txt 2>&1
 
+      - name: Check Android speech alternatives and Drive rotation
+        working-directory: mobile
+        run: bash tool/test_android_logic.sh
+
       - name: Tests (engine, widgets, screenshots)
         id: test
         if: hashFiles('mobile/pubspec.yaml') != ''

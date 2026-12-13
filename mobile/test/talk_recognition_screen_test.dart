@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' show Slider;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,9 +38,55 @@ void main() {
   tearDown(() {
     talkSeed = null;
     talkScenarioOverride = null;
+    Native.callTest = null;
     Native.talkAudioTest = null;
     talkListen = null;
   });
+
+  testWidgets('late recording capability cannot redirect an active live Stop', (t) async {
+    final supported = Completer<bool>();
+    final live = Completer<String>();
+    final commands = <String>[];
+    Native.callTest = (method, args) async {
+      commands.add(method);
+      if (method == 'talkAudioSupported') return supported.future;
+      if (method == 'listenStart') {
+        expect((args as Map)['limitMs'], 30000);
+        return live.future;
+      }
+      if (method == 'listenStop') live.complete('[]');
+      return null;
+    };
+    await openTalk(t);
+    await t.tap(find.byType(BigMic));
+    await t.pump();
+    expect(commands, contains('listenStart'));
+    supported.complete(true);
+    await t.pump(const Duration(milliseconds: 350));
+    await t.tap(find.byType(BigMic));
+    await t.pump();
+    expect(commands.where((m) => m == 'listenStop'), hasLength(1));
+    expect(commands, isNot(contains('talkRecordStop')));
+    await t.pump(const Duration(seconds: 6));
+  });
+
+  for (final recorded in [true, false]) {
+    testWidgets('permission denial stays visible (recorded=$recorded)', (t) async {
+      Native.callTest = (method, args) async => switch (method) {
+        'talkAudioSupported' => recorded,
+        'talkRecord' => {'denied': true},
+        'listenStart' => 'denied',
+        _ => null,
+      };
+      await openTalk(t);
+      await t.tap(find.byType(BigMic));
+      await t.pump(const Duration(milliseconds: 500));
+      expect(app.toastV.value?.msg, app.t.spkDenied);
+      expect(find.byType(BigMic), findsOneWidget);
+      expect(find.text(app.t.talkNoHear), findsNothing);
+      await t.pump(const Duration(seconds: 6));
+    });
+  }
 
   testWidgets('recording can be played, replaced and then scored only on send', (t) async {
     final commands = <String>[];

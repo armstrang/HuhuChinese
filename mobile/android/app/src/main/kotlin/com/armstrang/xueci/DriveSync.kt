@@ -183,7 +183,12 @@ class DriveSync(private val activity: Activity) {
         cb(res)
     }
 
-    fun download(done: (Map<String, Any?>) -> Unit) {
+    // Only rotate the exact file offered to Flutter for validation. All
+    // accesses run on the same IO executor, including OAuth retries.
+    private data class Snapshot(val account: android.accounts.Account, val files: DriveSnapshot)
+    private var downloaded: Snapshot? = null
+
+    fun download(previous: Boolean = false, done: (Map<String, Any?>) -> Unit) {
         val acc = signedInAccount()
         val androidAccount = acc?.account
         if (androidAccount == null) {
@@ -192,15 +197,19 @@ class DriveSync(private val activity: Activity) {
         }
         io.execute {
             val res = withToken(androidAccount) { token ->
-                // the previous copy when the main one is missing (an upload that stopped half-way in v2.0.7 and
-                // earlier could leave only the previous copy)
-                val id = findFileId(token, PRIMARY_NAME) ?: findFileId(token, PREV_NAME)
-                if (id == null) {
-                    mapOf("bytes" to null)
-                } else {
-                    val bytes = downloadMedia(token, id)
-                    mapOf("bytes" to bytes)
+                downloaded = null
+                val primary = if (previous) null else findFileId(token, PRIMARY_NAME)
+                val prev = findFileId(token, PREV_NAME)
+                val id = primary ?: prev
+                val bytes = try {
+                    id?.let { downloadMedia(token, it) }
+                } catch (_: IOException) {
+                    return@withToken mapOf("error" to "cloud_unreadable", "previous" to (primary == null))
                 }
+                if (!previous && (bytes == null || bytes.isNotEmpty())) {
+                    downloaded = Snapshot(androidAccount, DriveSnapshot(primary, prev))
+                }
+                mapOf("bytes" to bytes, "previous" to (primary == null && prev != null))
             }
             main.post { done(res) }
         }
@@ -215,21 +224,23 @@ class DriveSync(private val activity: Activity) {
         }
         io.execute {
             val res = withToken(androidAccount) { token ->
-                // Upload first, then rotate: the old copy is only touched once the new one is safely in Drive, so a
-                // dropped connection never leaves the account without a main copy. The copy the new one replaces
-                // becomes huhulingo-prev.huhulingo, so one previous backup always exists.
-                val newId = uploadMultipart(token, PRIMARY_NAME, bytes)
-                // the upload is done: a failed rotation only leaves an extra copy (the newest is always read), so it
-                // never turns this sync into a failure. Without the new file's id nothing is rotated.
-                if (newId.isNotEmpty()) runCatching {
-                    val older = findFileIds(token, PRIMARY_NAME).filter { it != newId }
-                    if (older.isNotEmpty()) {
-                        for (prevId in findFileIds(token, PREV_NAME)) runCatching { deleteFile(token, prevId) }
-                        runCatching { renameFile(token, older[0], PREV_NAME) }
-                        // copies left by earlier rotations that stopped half-way
-                        for (extra in older.drop(1)) runCatching { deleteFile(token, extra) }
-                    }
+                val source = downloaded
+                if (source == null || source.account != androidAccount) {
+                    return@withToken mapOf("ok" to false, "error" to "error")
                 }
+                val ok = source.files.publish(
+                    current = DriveSnapshot(findFileId(token, PRIMARY_NAME), findFileId(token, PREV_NAME)),
+                    bytes = bytes,
+                    upload = {
+                        val id = uploadMultipart(token, PRIMARY_NAME, bytes)
+                        downloaded = null
+                        id
+                    },
+                    read = { downloadMedia(token, it) },
+                    promoteToPrevious = { renameFile(token, it, PREV_NAME) },
+                    removePrevious = { deleteFile(token, it) },
+                )
+                if (!ok) return@withToken mapOf("ok" to false, "error" to "error")
                 val now = System.currentTimeMillis()
                 prefs.edit().putLong(KEY_LAST_SYNC, now).apply()
                 mapOf("ok" to true, "syncedAt" to now)
@@ -263,25 +274,24 @@ class DriveSync(private val activity: Activity) {
     }
 
     /** the newest file called [name] in the app's Drive folder, or null */
-    private fun findFileId(token: String, name: String): String? = findFileIds(token, name, 1).firstOrNull()
-
-    /** the files called [name] in the app's Drive folder, newest first */
-    private fun findFileIds(token: String, name: String, max: Int = 10): List<String> {
+    private fun findFileId(token: String, name: String): String? {
         val q = URLEncoder.encode("name='$name' and trashed=false", "UTF-8")
-        val url = URL("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=$q&fields=files(id,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=$max")
+        val url = URL("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=$q&fields=files(id),nextPageToken,incompleteSearch&orderBy=modifiedTime%20desc&pageSize=1")
         val conn = openConn(url, "GET", token)
         try {
             val code = conn.responseCode
             if (code == 401) throw HttpUnauthorizedException()
             if (code !in 200..299) throw IOException("Drive list HTTP $code")
             val body = conn.inputStream.bufferedReader().use { it.readText() }
-            val files = JSONObject(body).optJSONArray("files") ?: return emptyList()
-            val out = ArrayList<String>(files.length())
-            for (i in 0 until files.length()) {
-                val id = files.getJSONObject(i).optString("id")
-                if (id.isNotEmpty()) out.add(id)
-            }
-            return out
+            val response = JSONObject(body)
+            val files = response.getJSONArray("files")
+            if (response.optBoolean("incompleteSearch") ||
+                (files.length() == 0 && response.optString("nextPageToken").isNotEmpty())
+            ) throw IOException("Incomplete Drive listing")
+            if (files.length() == 0) return null
+            val id = files.getJSONObject(0).getString("id")
+            if (id.isBlank()) throw IOException("Missing Drive file id")
+            return id
         } finally {
             conn.disconnect()
         }
@@ -331,6 +341,7 @@ class DriveSync(private val activity: Activity) {
             conn.outputStream.use { it.write(payload) }
             val code = conn.responseCode
             if (code == 401) throw HttpUnauthorizedException()
+            if (code !in 200..299) throw IOException("Drive rename HTTP $code")
         } finally {
             conn.disconnect()
         }

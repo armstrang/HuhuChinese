@@ -90,6 +90,8 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    Native.I.setBackupPreview(null);
+    Native.I.onBackupOverflow = null;
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

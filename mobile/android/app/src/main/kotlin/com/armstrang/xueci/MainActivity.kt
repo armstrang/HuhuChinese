@@ -55,7 +55,7 @@ class MainActivity : FlutterActivity() {
     private var micResult: MethodChannel.Result? = null
     private var talkMicResult: MethodChannel.Result? = null
     private var widgetWord: String? = null
-    private var pendingBackupBytes: ByteArray? = null
+    private val pendingBackups = BackupInbox()
     private var listenLimit = Listen.LIMIT_MS
     private var listenConversation = false
     private var listenHotwords: List<String> = emptyList()
@@ -66,14 +66,30 @@ class MainActivity : FlutterActivity() {
     private fun handleBackupViewIntent(intent: Intent?) {
         if (intent?.action != Intent.ACTION_VIEW) return
         val uri = intent.data ?: return
+        if (uri.scheme != "content" && uri.scheme != "file") return
+        if (!pendingBackups.offer(uri.toString())) {
+            invokeUi("backupQueueFull", null)
+            return
+        }
+        invokeUi("backupAvailable", null)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putStringArrayList(BACKUP_INBOX, pendingBackups.snapshot())
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun takeBackupFile(result: MethodChannel.Result) {
+        val next = pendingBackups.take()
+        if (next == null) {
+            result.success(null)
+            return
+        }
         widgetIo.execute {
-            val bytes = BackupFile.readUri(applicationContext, uri) ?: return@execute
+            val bytes = BackupFile.readUri(applicationContext, Uri.parse(next))
             main.post {
-                if (::channel.isInitialized && !isDestroyed) {
-                    invokeUi("openBackupFile", bytes)
-                } else {
-                    pendingBackupBytes = bytes
-                }
+                // Empty bytes mean a failed read. Null means no queued file.
+                if (!isDestroyed) result.success(bytes ?: ByteArray(0))
             }
         }
     }
@@ -204,7 +220,13 @@ class MainActivity : FlutterActivity() {
         boostRefresh(REFRESH_HOLD_OPEN_MS)
         volumeControlStream = AudioManager.STREAM_MUSIC
         widgetWord = intent?.getStringExtra(XueciWordWidget.EXTRA_WORD)
-        handleBackupViewIntent(intent)
+        val inbox = savedInstanceState?.getStringArrayList(BACKUP_INBOX)
+        if (inbox == null) {
+            handleBackupViewIntent(intent)
+        } else {
+            inbox.forEach { pendingBackups.offer(it) }
+            if (inbox.isNotEmpty()) invokeUi("backupAvailable", null)
+        }
         TalkRecording.cleanupStaleCache(applicationContext)
         listener.recover()
         if (!neuralAsr.isBundled()) listener.probeOnDeviceSupport()
@@ -436,7 +458,12 @@ class MainActivity : FlutterActivity() {
                         ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_TALK_MIC)
                     } else result.success(null)
                 }
-                "talkRecordStop" -> { talkRecording.stop(); result.success(null) }
+                "talkRecordStop" -> {
+                    talkMicResult?.success(null)
+                    talkMicResult = null
+                    talkRecording.stop()
+                    result.success(null)
+                }
                 "talkAudioPlay" -> {
                     listener.unmuteNow()
                     speech.stop()
@@ -467,6 +494,8 @@ class MainActivity : FlutterActivity() {
                     }
                 }
                 "listenStop" -> {
+                    micResult?.success(null)
+                    micResult = null
                     neuralAsr.stopLive()
                     listener.stop()
                     result.success(null)
@@ -494,15 +523,16 @@ class MainActivity : FlutterActivity() {
                     result.success(bytes != null && backupFile.share(name, bytes, subject))
                 }
                 "pickBackupFile" -> backupFile.pick(REQ_BACKUP_PICK) { bytes -> result.success(bytes) }
-                "takeBackupFile" -> {
-                    val b = pendingBackupBytes
-                    pendingBackupBytes = null
-                    result.success(b)
+                "takeBackupFile" -> takeBackupFile(result)
+                "finishBackupFile" -> {
+                    pendingBackups.finish()
+                    result.success(null)
                 }
                 "driveStatus" -> result.success(driveSync.status())
                 "driveSignIn" -> driveSync.signIn(REQ_DRIVE_SIGNIN, REQ_DRIVE_CONSENT) { res -> result.success(res) }
                 "driveSignOut" -> driveSync.signOut { result.success(null) }
                 "driveDownload" -> driveSync.download { res -> result.success(res) }
+                "drivePrevious" -> driveSync.download(previous = true) { res -> result.success(res) }
                 "driveUpload" -> {
                     val bytes = call.arguments as? ByteArray
                     if (bytes == null) {
@@ -785,6 +815,7 @@ class MainActivity : FlutterActivity() {
     }
 
     companion object {
+        private const val BACKUP_INBOX = "xueci.backup.pending"
         private const val REQ_LISTEN = 7301
         private const val REQ_MIC = 7302
         private const val REQ_TALK_MIC = 7303

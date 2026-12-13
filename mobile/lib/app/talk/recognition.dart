@@ -47,7 +47,7 @@ TalkRecognition readTalkSpeech(TalkNlu nlu, TalkDialog dialog, List<String> alte
 
   // Android orders candidates by recognizer confidence. Only the best few
   // compete, and a strong alternative never replaces a clear reading silently.
-  for (final text in texts.skip(1).take(3)) {
+  for (final text in texts.skip(1)) {
     final choice = _Interpretation(text, nlu, dialog);
     if (lead.contradicts(choice) || (!lead.relevant && choice.relevant)) {
       return (primary: lead.reading, alternative: choice.reading, tentative: null);

@@ -13,6 +13,7 @@ import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../data/progress_rows.dart';
 import '../data/words.dart' show langs;
 import '../engine/js.dart';
 import '../engine/model.dart';
@@ -135,11 +136,11 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs}) {
 }
 
 /// Legacy single-line text code (kept for backward compatibility & tests).
-String makeCode(App a) => 'XUECI1:${_b64(_rawEnc.encode(utf8.encode(jsJson(_buildPayload(a, includeLogs: false)))))}';
+String makeCode(App a) => !a.store.checkForBackup() ? '' : 'XUECI1:${_b64(_rawEnc.encode(utf8.encode(jsJson(_buildPayload(a, includeLogs: false)))))}';
 
 /// Compact compressed binary `.huhulingo` payload (includes full answer logs by default).
 Uint8List makeBackupBytes(App a, {bool includeLogs = true}) =>
-    _bytesOf(jsJson(_buildPayload(a, includeLogs: includeLogs)));
+    a.store.checkForBackup() ? _bytesOf(jsJson(_buildPayload(a, includeLogs: includeLogs))) : Uint8List(0);
 
 Uint8List _bytesOf(String payloadJson) {
   final compressed = _rawEnc.encode(utf8.encode(payloadJson));
@@ -234,6 +235,7 @@ bool _hasMagic(Uint8List b) {
 
 Future<Restore?> _parsePayloadMap(App a, Object? o) async {
   if (o is! Map || o['app'] != 'xueci' || o['stats'] is! Map) return null;
+  if (o.containsKey('v') && !const {1, 2, 3}.contains(o['v'])) return null;
   var lvl = o['lvl'];
   if (lvl is Map && jsTruthy(lvl['gate'])) {
     final h = lvl['hist'] is List ? lvl['hist'] as List : const [];
@@ -252,9 +254,21 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
   }
   final extra = lvl is Map && jsTruthy(lvl['gate']) && !a.band ? await a.bandIds() : null;
   bool known(String k) => a.vocab.idx.containsKey(k) || (extra != null && extra.contains(k));
+  // Refuse partial backup data before it can replace a healthy category.
+  // Unknown IDs from other syllabuses remain backward compatible.
+  for (final key in ['bct', 'gram']) {
+    if (o.containsKey(key) && !validProgressRows('xc_$key', o[key])) return null;
+  }
+  final rawMem = o['mem'];
+  if (rawMem != null && (rawMem is! Map || rawMem.entries.any((e) =>
+      known(e.key.toString()) && !validMemoryRow(e.value)))) {
+    return null;
+  }
+  if (o['log'] != null && o['log'] is! List) return null;
   final st = <String, List<num>>{};
   (o['stats'] as Map).forEach((k, e) {
-    if (!known('$k') || e is! List || e.length < 2 || !e.every((x) => x is num && x.isFinite && x >= 0)) return;
+    if (!known('$k')) return;
+    if (!validStatsRow(e)) throw const FormatException('Invalid word statistics');
     final r = (e[0] as num).floor(), w = (e[1] as num).floor();
     st['$k'] = [r, w, ((e.length > 2 ? e[2] as num : r - w).floor()).clamp(0, maxL)];
   });
@@ -265,7 +279,8 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
     final parsed = <LogE>[];
     for (final item in rawLogs) {
       final e = LogE.fromJson(item);
-      if (e != null && known(e.id)) parsed.add(e);
+      if (e == null) return null;
+      if (known(e.id)) parsed.add(e);
       if (parsed.length >= 30000) break;
     }
     logs = parsed;
@@ -419,13 +434,16 @@ Future<File?> _undoFile() async {
 /// could not be saved to the phone (it is still kept in memory, so Undo works until the app is closed).
 Future<bool> saveUndoSnapshot(App a, {Uint8List? bytes}) async {
   final snap = bytes ?? makeBackupBytes(a, includeLogs: true);
+  if (snap.isEmpty) return false;
   final at = a.nowMs();
   _memUndoBytes = snap;
   _memUndoAt = at;
   try {
     final f = await _undoFile();
     if (f == null) return false;
-    await f.writeAsBytes(snap, flush: true);
+    final temp = File('${f.path}.tmp');
+    await temp.writeAsBytes(snap, flush: true);
+    await temp.rename(f.path);
     return true;
   } catch (_) {
     return false;
@@ -471,7 +489,7 @@ Future<bool> restoreUndoSnapshot(App a) async {
   if (bytes == null || bytes.isEmpty) return false;
   final snap = await readBackupBytes(a, bytes);
   if (snap == null) return false;
-  final ok = await applyRestore(a, snap, mode: RestoreMode.replace, saveUndo: false);
+  final ok = await _restore(a, snap, mode: RestoreMode.replace, saveUndo: false, undo: true);
   if (ok) await clearUndoSnapshot();
   return ok;
 }
@@ -487,7 +505,49 @@ Future<bool> applyRestore(
   Restore b, {
   RestoreMode mode = RestoreMode.replace,
   bool saveUndo = true,
+  bool confirmedFileImport = false,
 }) async {
+  return _restore(a,b,mode:mode,saveUndo:saveUndo,confirmedFileImport:confirmedFileImport);
+}
+
+Future<bool> _restore(App a, Restore b, {required RestoreMode mode, required bool saveUndo,
+  bool confirmedFileImport=false, bool undo=false}) async {
+  if (a.restoring) return false;
+  a.restoring = true;
+  try {
+    return await _restoreOnce(a,b,mode,saveUndo,confirmedFileImport,undo);
+  } finally {
+    a.restoring = false;
+  }
+}
+
+Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, bool confirmedFileImport, bool undo) async {
+  if ((b.bct != null && !validProgressRows('xc_bct',b.bct)) ||
+      (b.gram != null && !validProgressRows('xc_gram',b.gram)) ||
+      !b.stats.values.every(validStatsRow)) {
+    a.toast(SpeakingCopy(a.lang).bkBadFile);
+    return false;
+  }
+  a.store.checkForBackup();
+  final recovery = <String>{};
+  if (confirmedFileImport && a.store.hasProtectedFiles) {
+    // Older backups without a record of the note cannot repair that file.
+    if (b.sy != null && b.sl is Map && b.sp is Map && b.tp is Map) recovery.add('xc_note');
+    if (b.stats.isNotEmpty) recovery.add('mm_stats');
+    if (b.mem?.isNotEmpty == true) recovery.add('xc_mem');
+    if (b.logs?.isNotEmpty == true) recovery.addAll(['xc_log','xc_logA']);
+    for (final entry in {'xc_bct': b.bct, 'xc_gram': b.gram}.entries) {
+      final rows = entry.value;
+      if (rows is Map && rows.isNotEmpty && _mergeFiveTupleMap({}, rows).length == rows.length) {
+        recovery.add(entry.key);
+      }
+    }
+  }
+  final repair = a.store.canRecover(recovery);
+  if (!a.store.canPersist && !repair) {
+    a.warnStorage();
+    return false;
+  }
   if (b.gate && !a.band) {
     try {
       await a.openBand();
@@ -502,23 +562,40 @@ Future<bool> applyRestore(
   // copy of the progress from just before, so the phone never keeps half old, half new progress.
   final before = jsJson(_buildPayload(a, includeLogs: true));
   undoNotSaved = false;
-  if (saveUndo) undoNotSaved = !await saveUndoSnapshot(a, bytes: _bytesOf(before));
+  // Retain the previous Undo until the new change has persisted.
+  final answers = <void Function()>[];
+  a.store.pendingAnswers = answers;
+  var writeFailed = false;
   try {
-    if (mode == RestoreMode.merge) {
-      return await _applyMerge(a, b);
+    final applied = mode == RestoreMode.merge ? await _applyMerge(a, b) : await _applyReplace(a, b, rollback: undo);
+    if (recovery.contains('xc_note')) a.saveNote();
+    writeFailed = true;
+    if (applied && (repair ? await a.store.persistRecovery(recovery) : await a.store.persist())) {
+      a.store.pendingAnswers = null;
+      if (saveUndo) undoNotSaved = !await saveUndoSnapshot(a, bytes: _bytesOf(before));
+      return true;
     }
-    return await _applyReplace(a, b);
+    throw StateError('Restore was not persisted');
   } catch (_) {
     try {
       final back = await _parsePayloadMap(a, json.decode(before));
-      if (back != null) await _applyReplace(a, back);
-    } catch (_) {}
-    a.toast(SpeakingCopy(a.lang).bkRolledBack, 5000);
+      if (back != null) {
+        a.store.pendingAnswers = null;
+        await _applyReplace(a, back, rollback: true, replay: answers);
+        if (!await a.store.persist()) writeFailed = true;
+      }
+    } catch (_) {
+      writeFailed = true;
+    }
+    final copy = SpeakingCopy(a.lang);
+    a.toast(writeFailed ? copy.restoreWriteFailed : copy.bkRolledBack, 5000);
     return false;
+  } finally {
+    a.store.pendingAnswers = null;
   }
 }
 
-Future<bool> _applyReplace(App a, Restore b) async {
+Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, List<void Function()> replay = const []}) async {
   final lm = a.lm;
   // Clear prior answer logs, then restore logs if this backup carries them (HUHU2).
   lm.clearLogs();
@@ -560,7 +637,17 @@ Future<bool> _applyReplace(App a, Restore b) async {
   if (b.sy != null) _applySyllabusMarks(a, b, b.sy);
   LessonMarks.restore(a, b.sl, b.sp);
   if (b.tp != null) setTonePairs(a, cleanTonePairs(b.tp));
-  if (b.me != null) a.note[Me.key] = b.me;
+  if (Me.fromJson(b.me) case final profile?) {
+    Me.save(a, profile);
+  } else if (rollback && a.note.remove(Me.key) != null) {
+    a.saveNote();
+    a.refillMe();
+  }
+  // Reapply only learner actions to the original histories, before yielding.
+  for (final action in replay) {
+    action();
+  }
+  if (replay.isNotEmpty) lm.flush();
   a.syncRest();
   await _applyUiPrefs(a, b);
   a.setLevel(a.level);
@@ -610,8 +697,14 @@ Map<String, List<num>> _mergeFiveTupleMap(Map<String, List<num>> cur, Object? ra
     final r = (v[4] as num).toInt();
     if (d < 1 || d > 10 || s <= 0 || n < 0 || r < 0 || r > n) return;
     final prev = out[k];
-    if (prev == null || t > prev[2] || (t == prev[2] && n > prev[3])) {
+    // Use the latest FSRS state and the longest observed history.
+    // Adding histories could count shared reviews twice.
+    if (prev == null) {
       out[k] = [d, s, t, n, r];
+    } else {
+      final newer = t > prev[2] || (t == prev[2] && n > prev[3]);
+      final longer = n > prev[3] || (n == prev[3] && newer);
+      out[k] = [...(newer ? [d,s,t] : prev.take(3)), ...(longer ? [n,r] : prev.skip(3))];
     }
   });
   return out;
@@ -924,7 +1017,10 @@ Future<bool> _applyMerge(App a, Restore b) async {
   LessonMarks.restore(a, b.sl, b.sp, merge: true);
   if (b.tp != null) setTonePairs(a, mergeTonePairs(a.note['tp'], b.tp));
   // merge: this phone's profile stays; a phone without one takes the backup's
-  if (b.me != null && Me.of(a) == null) a.note[Me.key] = b.me;
+  if (Me.of(a) == null) {
+    final profile = Me.fromJson(b.me);
+    if (profile != null) Me.save(a, profile);
+  }
 
   a.syncRest();
   // Only adopt incoming UI prefs if this phone was fresh/empty; otherwise keep local UI prefs!

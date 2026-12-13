@@ -303,6 +303,7 @@ class GProg {
   }
 
   void answer(String id, bool ok) {
+    ls.pendingAnswers?.add(() => answer(id,ok));
     final t = now();
     final day = lm.dayOf(t);
     final cur = j[id];
@@ -344,6 +345,7 @@ class GProg {
 
   /// restore from a backup code: validates d in [1,10], s > 0, and non-negative counts
   void restore(Object? o, {bool save = true}) {
+    _dayBase.clear();
     if (o is! Map) {
       if (save) {
         j = {};

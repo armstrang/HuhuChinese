@@ -23,6 +23,7 @@ class BProg {
   /// Records a BCT practice answer. Unchecked "I know it" claims use grade 3 (Good) with a slight stability cap
   /// rather than grade 2 (Hard) so learners are not penalized when the app skips a verification check.
   void answer(String id, bool ok, {bool verified = true}) {
+    ls.pendingAnswers?.add(() => answer(id,ok,verified:verified));
     final t = lm.now();
     final cur = j[id];
     final st = cur == null ? null : [cur[0].toDouble(), cur[1].toDouble(), cur[2].toDouble()];
@@ -44,6 +45,13 @@ class BProg {
 
   /// Replaces the previous unchecked claim with a miss (undo for "I was wrong").
   void undoToMiss(String id, List<num>? prev) {
+    ls.pendingAnswers?.add(() {
+      if (prev == null) {
+        j.remove(id);
+      } else {
+        j[id] = List.of(prev);
+      }
+    });
     if (prev == null) {
       j.remove(id);
     } else {

@@ -532,6 +532,7 @@ class LM {
   }
 
   ({int g, int before, int after}) answer(Word d, Ans o) {
+    ls.pendingAnswers?.add(() => answer(d,o));
     final t = now(), id = d.id, had = mem[id];
     if (o.placement) o.exam = true;
     final flags =
@@ -584,6 +585,7 @@ class LM {
   bool undo() {
     final l = _last;
     if (l == null) return false;
+    ls.pendingAnswers?.add(() => undo());
     _last = null;
     if (l.mem != null) {
       mem[l.id] = l.mem!;

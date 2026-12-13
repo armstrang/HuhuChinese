@@ -77,6 +77,9 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   bool _listening = false, _noMic = false;
   String _live = '';
   Report? _rep;
+  // Capability can resolve after a live listen has started. Pin the route
+  // until the next tap that starts a new capture, including pause and back.
+  bool _recording = false;
   bool _audioReview = false,
       _playing = false,
       _sending = false,
@@ -122,7 +125,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   }
 
   void _onTalkRecEv(Map ev) {
-    if (!mounted || !_listening) return;
+    if (!mounted || !_listening || !_recording) return;
     if (ev['t'] == 'rms') {
       final v = ((ev['v'] as num?)?.toDouble() ?? 0.0).clamp(0.0, 1.0);
       final ms = (ev['ms'] as num?)?.toInt() ?? _recLevel.value.ms;
@@ -148,7 +151,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     app.talkActive = false;
     WidgetsBinding.instance.removeObserver(this);
     if (_audioReview) _clearAudio();
-    if (_listening && !_audioReview) Native.I.listenStop();
+    if (_listening && !_recording) Native.I.listenStop();
     _recLevel.dispose();
     _scroll.dispose();
     super.dispose();
@@ -163,7 +166,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       app.go('home');
       return true;
     }
-    if (_listening && !_audioReview) Native.I.listenStop();
+    if (_listening && !_recording) Native.I.listenStop();
     _clearAudio();
     app.talkActive = false;
     setState(() {
@@ -217,11 +220,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
       if (_listening) {
-        if (_audioReview) {
-          unawaited(Native.I.talkRecordStop());
-        } else {
-          unawaited(Native.I.listenStop());
-        }
+        unawaited(_stopCapture());
         setState(() {
           _session++;
           _listening = false;
@@ -254,11 +253,12 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   Future<void> _recordAnswer() async {
     if (_sending) return;
     if (_listening) {
-      await Native.I.talkRecordStop();
+      await _stopCapture();
       return;
     }
     setState(() {
       _clearAudio();
+      _recording = true;
       _listening = true;
     });
     final session = _session;
@@ -270,6 +270,10 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       _peaks =
           (recording?['peaks'] as List?)?.whereType<int>().toList() ?? const [];
     });
+    if (recording?['denied'] == true) {
+      app.micPermissionDenied();
+      return;
+    }
     if (_recordedMs == 0) {
       app.toast(app.t.talkNoHear, 2500);
       return;
@@ -367,16 +371,13 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     _submit(text);
   }
 
+  Future<void> _stopCapture() => _recording ? Native.I.talkRecordStop() : Native.I.listenStop();
+
   Future<void> _listen() async {
-    if (_audioReview && talkListen == null) {
-      await _recordAnswer();
-      return;
-    }
-    if (_listening) {
-      Native.I.listenStop();
-      return;
-    }
+    if (_listening) return _stopCapture();
+    if (_audioReview && talkListen == null) return _recordAnswer();
     setState(() {
+      _recording = false;
       _listening = true;
       _live = '';
       _reviewHeard = const [];
@@ -404,9 +405,8 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     if (heard == null) {
       if (!app.canListen) {
         setState(() => _noMic = true);
-      } else {
-        app.toast(app.t.talkNoHear, 2500);
       }
+      // null = cancelled, paused, or already explained by listenRaw.
       return;
     }
     final hypotheses = _cleanHypotheses(heard);
@@ -1565,7 +1565,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_listening && _audioReview && talkListen == null)
+          if (_listening && _recording)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: RepaintBoundary(

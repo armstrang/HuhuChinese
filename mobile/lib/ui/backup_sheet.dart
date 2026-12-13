@@ -90,8 +90,8 @@ class BkCloud extends StatelessWidget {
 }
 
 /// Opens the Backup sheet directly on the Restore Preview for an incoming `.huhulingo` file (e.g. "Open with Huhu Chinese").
-void openBackupWithBytes(BuildContext context, Uint8List bytes) {
-  openSheet(context, name: 'backup', (c) => _Backup(initialBytes: bytes));
+Future<void> openBackupWithBytes(BuildContext context, Uint8List bytes) async {
+  await openSheet<void>(context, name: 'backup', (c) => _Backup(initialBytes: bytes));
 }
 
 class _Backup extends StatefulWidget {
@@ -165,11 +165,22 @@ class _BackupState extends State<_Backup> {
     });
   }
 
+  String _storageWarning(SpeakingCopy copy) {
+    if (!app.store.hasProtectedFiles) return copy.storeUnreadable;
+    final affected = app.store.protectedKeys.map(copy.damagedSection).toSet().join(', ');
+    return '${copy.storePartial} ($affected)';
+  }
+
   Future<void> _saveFile() async {
     if (_busy) return;
     final c = SpeakingCopy(app.lang);
-    setState(() => _busy = true);
     final bytes = makeBackupBytes(app, includeLogs: true);
+    if (bytes.isEmpty) {
+      app.warnStorage();
+      _say(_storageWarning(SpeakingCopy(app.lang)), true);
+      return;
+    }
+    setState(() => _busy = true);
     final name = backupFilename(app.nowMs());
     final ok = await Native.I.saveBackupFile(name, bytes);
     if (!mounted) return;
@@ -185,8 +196,13 @@ class _BackupState extends State<_Backup> {
 
   Future<void> _shareFile() async {
     if (_busy) return;
-    setState(() => _busy = true);
     final bytes = makeBackupBytes(app, includeLogs: true);
+    if (bytes.isEmpty) {
+      app.warnStorage();
+      _say(_storageWarning(SpeakingCopy(app.lang)), true);
+      return;
+    }
+    setState(() => _busy = true);
     final name = backupFilename(app.nowMs());
     final subject = app.t.bkShareText(bkDate(app.nowMs()));
     final ok = await Native.I.shareBackupFile(name, bytes, subject);
@@ -217,7 +233,7 @@ class _BackupState extends State<_Backup> {
     final c = SpeakingCopy(app.lang);
     setState(() => _busy = true);
     final nav = Navigator.of(context);
-    final ok = await applyRestore(app, b, mode: mode, saveUndo: true);
+    final ok = await applyRestore(app, b, mode: mode, saveUndo: true, confirmedFileImport: true);
     if (!mounted) return;
     setState(() => _busy = false);
     if (ok) {
@@ -247,20 +263,16 @@ class _BackupState extends State<_Backup> {
     final c = SpeakingCopy(app.lang);
     final ok = await app.driveSync.connect(app);
     if (!mounted) return;
-    if (ok) {
-      app.toast(c.bkDriveSynced);
-      await _refreshUndo();
-    }
+    if (ok) app.toast(c.bkDriveSynced);
+    await _refreshUndo();
   }
 
   Future<void> _driveSyncNow() async {
     final c = SpeakingCopy(app.lang);
     final ok = await app.driveSync.syncNow(app, manual: true);
     if (!mounted) return;
-    if (ok) {
-      app.toast(c.bkDriveSynced);
-      await _refreshUndo();
-    }
+    if (ok) app.toast(c.bkDriveSynced);
+    await _refreshUndo();
   }
 
   Future<void> _driveDisconnect() async {
@@ -425,6 +437,11 @@ class _BackupState extends State<_Backup> {
         ),
 
         // 2. Local .huhulingo File Actions (Save / Share / Restore)
+        if (!app.store.canPersist && _msg.isEmpty)
+          Semantics(liveRegion:true,child: Padding(
+            padding:const EdgeInsets.only(bottom:10),
+            child:Text(_storageWarning(c),style:F.s(13,c:p.bad,h:1.4)),
+          )),
         actionRow(I.upload, c.bkSaveFile, c.bkSaveFileSub, _saveFile),
         const SizedBox(height: 8),
         if (Native.I.isAndroid) ...[

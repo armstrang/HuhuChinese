@@ -176,6 +176,11 @@ class DriveSyncController extends ChangeNotifier {
   /// Performs a full 2-way Smart-Merge sync with Google Drive `appDataFolder`.
   Future<bool> syncNow(App a, {bool manual = false}) async {
     if (_inFlight || !_st.connected) return false;
+    if (a.restoring || !a.store.checkForBackup()) {
+      _emit(_st.copyWith(pendingUpload: true, errorCode: 'local_unavailable'));
+      if (manual && !a.restoring) a.warnStorage();
+      return false;
+    }
     _inFlight = true;
     _debounce?.cancel();
     _emit(_st.copyWith(syncing: true, clearError: manual));
@@ -187,7 +192,7 @@ class DriveSyncController extends ChangeNotifier {
         return false;
       }
       final dlErr = dl['error'] as String?;
-      if (dlErr != null && dlErr.isNotEmpty) {
+      if (dlErr != null && dlErr.isNotEmpty && dlErr != 'cloud_unreadable') {
         _emit(
           _st.copyWith(
             syncing: false,
@@ -203,10 +208,23 @@ class DriveSyncController extends ChangeNotifier {
       // replace, and a learner with only grammar, BCT, HSKK or Stage 0 behind them keeps it. A backup this version
       // cannot read (a newer app's, or damaged), or one that could not be applied, is never replaced by this phone's.
       final rawBytes = dl['bytes'];
-      if (rawBytes is Uint8List && rawBytes.isNotEmpty) {
-        final cloud = await readBackupBytes(a, rawBytes);
+      final missing = dl.containsKey('bytes') && rawBytes == null && dlErr == null;
+      if (!missing) {
+        final cloud = rawBytes is Uint8List && rawBytes.isNotEmpty ? await readBackupBytes(a, rawBytes) : null;
         if (cloud == null) {
-          _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'cloud_unreadable'));
+          // Never promote an older snapshot over an unreadable primary.
+          // Only a user-initiated recovery may merge it locally, with Undo.
+          var recovered = false;
+          if (manual && dl['previous'] != true) {
+            final previous = await Native.I.drivePrevious();
+            final bytes = previous?['bytes'];
+            if (previous?['error'] == null && bytes is Uint8List && bytes.isNotEmpty) {
+              final backup = await readBackupBytes(a, bytes);
+              if (backup != null) recovered = await applyRestore(a, backup, mode: RestoreMode.merge);
+            }
+          }
+          _emit(_st.copyWith(syncing: false, pendingUpload: true,
+              errorCode: recovered ? 'previous_recovered' : 'cloud_unreadable'));
           return false;
         }
         final ok = await applyRestore(a, cloud, mode: RestoreMode.merge, saveUndo: manual && a.hasAnyProgress());
@@ -215,12 +233,20 @@ class DriveSyncController extends ChangeNotifier {
           return false;
         }
       }
+      if (!await a.store.persist()) {
+        _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'local_unavailable'));
+        return false;
+      }
 
       // 3. Upload merged snapshot (native side rotates previous copy to huhulingo-prev.huhulingo). What is noted here
       // is what the upload holds: progress made while it travels stays pending.
       final gen = _gen;
       final sig = a.driveSig();
       final mergedBytes = makeBackupBytes(a, includeLogs: true);
+      if (mergedBytes.isEmpty || a.restoring) {
+        _emit(_st.copyWith(syncing:false, pendingUpload:true, errorCode:'local_unavailable'));
+        return false;
+      }
       final up = await Native.I.driveUpload(mergedBytes);
       if (up == null || up['ok'] != true) {
         final upErr = (up?['error'] as String?) ?? 'error';

@@ -50,6 +50,10 @@ jobs:
         working-directory: mobile
         run: flutter analyze --no-fatal-infos
 
+      - name: Check Android speech alternatives and Drive rotation
+        working-directory: mobile
+        run: bash tool/test_android_logic.sh
+
       - name: Tests
         working-directory: mobile
         run: flutter test --update-goldens

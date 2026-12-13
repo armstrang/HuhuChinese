@@ -104,6 +104,7 @@ class Me {
     a.note[key] = m.toJson();
     a.saveNote();
     a.refillMe();
+    if (!a.restoring) a.noteDriveDirty();
   }
 
   /// a first profile for this language (shown in the setup before the learner picks)

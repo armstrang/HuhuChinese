@@ -8,14 +8,20 @@ class PracticeGoal {
   final Line prompt, example;
   final String hint;
   final RegExp action, detail;
+  final List<RegExp> otherDetails;
   PracticeGoal(
     this.prompt,
     this.example,
     this.hint,
     String action,
-    String detail,
-  ) : action = RegExp(widenAction(action)),
-      detail = RegExp('(?<![0-9零一二两三四五六七八九十百千万])(?:$detail)');
+    String detail, {
+    Iterable<String> alternatives = const [],
+  }) : action = RegExp(widenAction(action)),
+       detail = _matchDetail(detail),
+       otherDetails = alternatives.map(_matchDetail).toList();
+
+  static RegExp _matchDetail(String pattern) =>
+      RegExp('(?<![0-9零一二两三四五六七八九十百千万])(?:$pattern)');
 }
 
 /// v14 · cepat (Josh: a native speaker's creative but right answer scored low): each task's action words gain the
@@ -767,6 +773,7 @@ List<(Scenario, String)> practicePool(
             localizedHint,
             action,
             pattern,
+            alternatives: details.map((d) => d.$3).where((other) => other != pattern),
           ),
         ),
         localizedHint,

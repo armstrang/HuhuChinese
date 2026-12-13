@@ -92,13 +92,13 @@ class App extends ChangeNotifier {
       be = backend;
     } else {
       final dir = await Native.I.filesDir();
-      be = dir != null ? FileBackend(Directory('$dir/store')) : MemoryBackend();
+      be = dir != null && dir.trim().isNotEmpty ? FileBackend(Directory('$dir/store')) : MemoryBackend();
     }
     final store = Store(be);
     // v2.0.8: when the progress folder cannot be read, the app still opens, in memory only (nothing is written, so
     // the progress on the phone is never replaced by an empty start), and says so once it is up
     Map<String, String> saved;
-    var unreadable = false;
+    var unreadable = backend == null && be is MemoryBackend;
     try {
       saved = be.loadAll();
     } catch (_) {
@@ -110,14 +110,23 @@ class App extends ChangeNotifier {
     // still wins as long as hardly anything was practised in between.
     final retry = saved['xc_legacy'] == '1';
     var adopt = false;
-    if (!unreadable && leg == null && backend == null && (!saved.containsKey('xc_schema') || retry)) {
+    final partial = be is FileBackend && be.unreadable.isNotEmpty;
+    if (!unreadable && !partial && leg == null && backend == null && (!saved.containsKey('xc_schema') || retry)) {
       leg = await Native.I.legacy();
       if (leg != null && leg.containsKey('!')) {
         leg = null;
-        be.write({'xc_legacy': '1'});
+        try {
+          be.write({'xc_legacy': '1'});
+        } on FileSystemException {
+          unreadable = true;
+        }
       } else if (retry) {
-        be.write({'xc_legacy': null});
-        adopt = leg != null && _practised(saved['mm_stats']) < 30;
+        try {
+          be.write({'xc_legacy': null});
+        } on FileSystemException {
+          unreadable = true;
+        }
+        adopt = !unreadable && leg != null && _practised(saved['mm_stats']) < 30;
         if (!adopt) leg = null;
       }
     }
@@ -435,9 +444,14 @@ class App extends ChangeNotifier {
     _fmtReady.add(loc);
   }
 
+  void warnStorage() {
+    final copy = SpeakingCopy(lang);
+    toast(store.hasProtectedFiles ? copy.storePartial : copy.storeUnreadable, 8000);
+  }
+
   Future<void> _init() async {
-    store.onPersistError = () => toast(t.dataFail, 4000);
-    if (store.mode == 'memory') toast(SpeakingCopy(lang).storeUnreadable, 8000);
+    store.onPersistError = warnStorage;
+    if (!store.canPersist) warnStorage();
     final ui = store.get('hsk16_ui', {});
     if (ui is Map) {
       final l = ui['level'];
@@ -907,6 +921,14 @@ class App extends ChangeNotifier {
   bool micOK = false;
   bool _micDenied = false;
 
+  void micPermissionDenied() {
+    micOK = false;
+    toast(t.spkDenied, 5000);
+    if (_micDenied) Future.delayed(const Duration(milliseconds: 1400), Native.I.openAppSettings);
+    _micDenied = true;
+    notifyListeners();
+  }
+
   Future<String>? _speechPrep;
 
   /// readies the offline speech model when a speaking screen opens (v2.0.6): from Google Play it is downloaded the
@@ -983,12 +1005,7 @@ class App extends ChangeNotifier {
     var h = await Native.I.listenIn(limitMs: limitMs, conversation: conversation, hotwords: hotwords);
     Native.I.listenEv = null;
     if (h != null && h.length == 1 && h.first == 'denied') {
-      micOK = false;
-      // asked and refused: the second time, the phone's settings are the only way back
-      toast(t.spkDenied, 5000);
-      if (_micDenied) Future.delayed(const Duration(milliseconds: 1400), Native.I.openAppSettings);
-      _micDenied = true;
-      notifyListeners();
+      micPermissionDenied();
       return null;
     }
     if (h != null && h.length == 1 && h.first == '!') h = await Native.I.listen(t.spkPrompt);
@@ -1099,19 +1116,23 @@ class App extends ChangeNotifier {
     }();
   }
 
+  int _profileGeneration = 0;
   DailyBank? dailyTalk;
   Future<DailyBank?>? _dailyTalkFut;
   bool dailyTalkActive = false;
 
   Future<DailyBank?> ensureDailyTalk() {
     if (dailyTalk != null) return Future.value(dailyTalk);
+    final generation = _profileGeneration;
     return _dailyTalkFut ??= () async {
       try {
         final b = await DailyBank.load(bundle, fill: Me.filler(this).fillTree);
+        if (generation != _profileGeneration) return await ensureDailyTalk();
         dailyTalk = b;
         notifyListeners();
         return b;
       } catch (_) {
+        if (generation != _profileGeneration) return ensureDailyTalk();
         _dailyTalkFut = null;
         notifyListeners();
         return null;
@@ -1121,6 +1142,7 @@ class App extends ChangeNotifier {
 
   /// 你's profile changed: the dialogues and lesson blocks are read again with the new name, gender and country
   void refillMe() {
+    _profileGeneration++;
     dailyTalk = null;
     _dailyTalkFut = null;
     LessonBook.reset();
@@ -1533,13 +1555,14 @@ class App extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------- backup timing & Google Drive sync
+  bool restoring = false;
   final DriveSyncController driveSync = DriveSyncController();
   int _lastDirtySig = -1;
 
   /// What Google Drive sync compares: every write of a progress key (`store.progressVer`, so practising a grammar
   /// point or BCT word again counts too; keys that only hold looks or settings do not) and the Syllabus Map's marks,
   /// which live in `xc_note` beside settings.
-  int driveSig() => Object.hash(store.progressVer, jsJson(note['sy'] ?? const <String, dynamic>{}));
+  int driveSig() => Object.hash(store.progressVer, jsJson(note['sy'] ?? const <String, dynamic>{}), jsJson(note[Me.key]));
 
   /// Marks Google Drive sync dirty when local progress changed (no-op when disconnected).
   void noteDriveDirty() {

@@ -176,7 +176,7 @@ class TalkDialog {
     final buf = StringBuffer();
     for (var i = 0; i < s.length; i++) {
       final cu = s.codeUnitAt(i);
-      if (cu >= 0xFF21 && cu <= 0xFF3A || cu >= 0xFF41 && cu <= 0xFF5A) {
+      if (cu >= 0xFF10 && cu <= 0xFF19 || cu >= 0xFF21 && cu <= 0xFF3A || cu >= 0xFF41 && cu <= 0xFF5A) {
         buf.writeCharCode(cu - 0xFEE0);
       } else {
         buf.writeCharCode(cu);
@@ -338,12 +338,40 @@ class TalkDialog {
         answeringAmount: asksRefund.contains(turns.lastOrNull?.situation));
   }
 
+  // Compare explicit quantities for the same action and unit only.
+  static final _quantity = RegExp(
+    r'(百分之)?([0-9零〇一二两三四五六七八九十百千万]{1,12}(?:[点.][零〇一二三四五六七八九0-9]{1,4})?)\s*(箱|件|元|年|天|折|[%％])?',
+  );
+
+  static Iterable<(String, num)> _amounts(String clause) sync* {
+    for (final match in _quantity.allMatches(clause)) {
+      final unit = match[1] == null ? match[3]?.replaceAll('％','%') : '%';
+      if (unit == null) continue;
+      final value = TalkNlu.readNumber(match[2]!);
+      if (value == null || !value.isFinite) continue;
+      yield (unit, unit == '折' && value > 10 ? value / 10 : value);
+    }
+  }
+
+  bool _differentAmount(String clause) {
+    final expected = _amounts(_normalizePractice(sc.practice!.example.zh)).toList();
+    if (expected.isEmpty) return false;
+    return _amounts(clause).any((v) => expected.any((e) => e.$1 == v.$1) && !expected.contains(v));
+  }
+
   /// Comparable facts from one transcript. Missing values are left out so a
   /// truncated alternative does not veto a clear primary reading.
   Map<String, String> commitments(String text, List<Frame> recognized, {bool contextualized = false}) {
     if (sc.practice != null) {
-      final ok = practiceAccepted(text);
-      return ok ? const {'practice': 'accepted'} : const {};
+      if (practiceAccepted(text)) return const {'practice': 'accepted'};
+      // A different offer for this action is relevant even when the target
+      // transcript ranks first. Silence and fragments contain no offer.
+      final goal = sc.practice!;
+      final clauses = _practiceCommitments(_normalizePractice(text));
+      if (clauses.any((s) => goal.action.hasMatch(s) && (goal.otherDetails.any((re) => re.hasMatch(s)) || _differentAmount(s)))) {
+        return const {'practice': 'different'};
+      }
+      return const {};
     }
     final frames = contextualized ? recognized : contextualFrames(text, recognized);
     final transport = _terms(text, frames);
@@ -444,8 +472,7 @@ class TalkDialog {
               : !forwardOnly
                   ? goal.prompt
                   : st.turns == 1
-                      // off the task: the client asks the same thing again, so the talk stays on it (no hint given)
-                      ? Line('我再问一次：${goal.prompt.zh}', goal.prompt.id)
+                      ? const Line('请说明你们具体能怎么安排。', 'Tolong jelaskan rencana yang bisa kalian lakukan.')
                       : const Line('有哪些细节是现在就能确认的？', 'Detail apa yang bisa kamu konfirmasi sekarang?');
       final line = identical(rawLine, goal.prompt) ? rawLine : _formatLine(rawLine);
       turns.add(Turn(text, frames, line, passed ? 'settled' : 'open', st.mood));

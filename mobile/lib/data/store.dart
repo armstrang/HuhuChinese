@@ -18,6 +18,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import '../engine/js.dart';
+import 'progress_rows.dart';
 
 abstract class KvBackend {
   Map<String, String> loadAll();
@@ -67,6 +68,8 @@ class FileBackend implements KvBackend {
   final Directory dir;
   FileBackend(this.dir);
 
+  // A file that could not be read is not an empty category.
+  final Set<String> unreadable = {};
   int _seq = 0;
 
   /// per key: the number of the last batch whose value is on disk
@@ -81,6 +84,7 @@ class FileBackend implements KvBackend {
 
   @override
   Map<String, String> loadAll() {
+    unreadable.clear();
     final out = <String, String>{};
     if (!dir.existsSync()) dir.createSync(recursive: true);
     for (final f in dir.listSync()) {
@@ -97,7 +101,9 @@ class FileBackend implements KvBackend {
       final k = name.substring(0, name.length - 5);
       try {
         out[k] = f.readAsStringSync();
-      } catch (_) {}
+      } catch (_) {
+        unreadable.add(k);
+      }
     }
     return out;
   }
@@ -125,8 +131,13 @@ class FileBackend implements KvBackend {
   @override
   void write(Map<String, String?> changes) {
     final seq = ++_seq;
-    _writeTemps(dir.path, seq, changes);
-    _settle(seq, changes);
+    try {
+      _writeTemps(dir.path, seq, changes);
+      _settle(seq, changes);
+    } catch (_) {
+      _dropTemps(seq, changes);
+      rethrow;
+    }
   }
 
   @override
@@ -136,13 +147,13 @@ class FileBackend implements KvBackend {
     final copy = Map<String, String?>.of(changes);
     try {
       await Isolate.run(() => _writeTemps(path, seq, copy));
+      final hook = beforeSettle;
+      if (hook != null) await hook();
+      _settle(seq, copy);
     } catch (_) {
       _dropTemps(seq, copy);
       rethrow;
     }
-    final hook = beforeSettle;
-    if (hook != null) await hook();
-    _settle(seq, copy);
   }
 
   void _dropTemps(int seq, Map<String, String?> changes) {
@@ -166,10 +177,98 @@ class Store {
 
   /// the keys of the background batch being written now (not on disk yet)
   Set<String> _inflight = const {};
-  Future<void>? _inflightDone;
+  Future<bool>? _inflightDone;
   int from = schema;
   String mode = 'file';
   int _fails = 0;
+  final Set<String> _protected = {};
+  // A few optional keys are overwritten without ever being read by a screen.
+  final Set<String> _unchecked = {};
+  bool get canPersist => mode == 'file' && _protected.isEmpty;
+  // Journal learner actions only while a restore can still roll back.
+  List<void Function()>? pendingAnswers;
+  static const _prefix = 'recovery_';
+  static const _recoverable = {'xc_bct', 'xc_gram', 'xc_note', 'mm_stats', 'xc_mem', 'xc_log', 'xc_logA'};
+  final _working = <String, String>{};
+  Set<String> get protectedKeys => Set.unmodifiable(_protected);
+
+  bool checkForBackup() {
+    for (final key in _unchecked.toList()) {
+      get(key);
+    }
+    return canPersist;
+  }
+
+  bool get hasProtectedFiles => _protected.isNotEmpty;
+  bool canRecover(Set<String> keys) => mode == 'file' && hasProtectedFiles && keys.containsAll(_protected);
+
+  /// Only a confirmed file import containing every damaged category can
+  /// replace it. Preserve the original bytes even after a successful repair.
+  Future<bool> _archiveProtected(Set<String> validated) async {
+    final files = backend;
+    if (mode != 'file' || files is! FileBackend || !validated.containsAll(_protected)) return false;
+    final keys = Set.of(_protected);
+    try {
+      for (final key in keys) {
+        final source = File('${files.dir.path}/$key.json');
+        final bytes = await source.readAsBytes();
+        final copy = File('${source.path}.${DateTime.now().microsecondsSinceEpoch}.damaged');
+        await copy.create(exclusive: true);
+        await copy.writeAsBytes(bytes, flush: true);
+      }
+    } on FileSystemException {
+      return false;
+    }
+    if (mode != 'file' || !keys.containsAll(_protected)) return false;
+    // The fresh data is written only by persistRecovery, after import.
+    return true;
+  }
+
+  Future<bool> persistRecovery(Set<String> validated) async {
+    if (!await _archiveProtected(validated)) return false;
+    final changes = {for (final key in _protected) key: _mem[key]};
+    if (changes.values.any((v) => v == null)) return false;
+    await backend.writeAsync(changes);
+    _protected.removeAll(changes.keys);
+    for (final key in changes.keys) {
+      if (_working.remove(key) != null) _dirty.add('$_prefix$key');
+    }
+    for (final key in changes.keys) {
+      if (_mem[key] != changes[key]) _dirty.add(key);
+    }
+    return persist();
+  }
+
+  // Leave damaged originals untouched. Load a working copy containing
+  // healthy rows and new reviews if one was saved in a prior session.
+  Object? _protect(String key, Object? fallback) {
+    _dirty.remove(key);
+    if (_protected.add(key)) onPersistError?.call();
+    final copy = _working[key];
+    if (copy != null) {
+      try {
+        final decoded = _decode(key, copy);
+        if (validProgressRows(key, decoded)) {
+          _mem[key] = copy;
+          return decoded;
+        }
+      } on FormatException {
+        // Keep the original protected even if the working copy failed.
+      }
+    }
+    return fallback;
+  }
+
+  // Do not let a fallback value replace a truncated file. Keep valid
+  // categories writable, but never sync or restore a partial snapshot.
+  static Object? _decode(String key, String value) {
+    final decoded = jsonOrNullStrict(value);
+    if (const {'xc_bct', 'xc_gram', 'xc_mem', 'mm_stats', 'xc_note'}.contains(key) && decoded is! Map ||
+        const {'xc_log', 'xc_logA'}.contains(key) && decoded is! List) {
+      throw const FormatException();
+    }
+    return decoded;
+  }
 
   /// Optional callback invoked when disk persistence fails repeatedly so UI can alert the learner.
   void Function()? onPersistError;
@@ -197,9 +296,26 @@ class Store {
         mode = 'memory';
       }
     }
+    if (backend case FileBackend files) {
+      _protected.addAll(files.unreadable);
+      _unchecked.addAll(saved.keys);
+    }
     _mem.addAll(saved);
-    if (legacy == null || legacy.isEmpty) return;
+    for (final key in _recoverable) {
+      final copy = _mem.remove('$_prefix$key');
+      if (copy != null) {
+        _working[key] = copy;
+        _unchecked.remove('$_prefix$key');
+        if (_protected.contains(key)) _protect(key, null);
+      }
+    }
+    if (legacy == null || legacy.isEmpty || hasProtectedFiles) return;
     if (saved.containsKey('xc_schema') && !adopt) return;
+    // Legacy adoption can clear every key. Do not adopt over damaged data.
+    for (final key in _unchecked.toList()) {
+      get(key);
+    }
+    if (hasProtectedFiles) return;
     if (adopt) {
       _dirty.addAll(_mem.keys);
       _mem.clear();
@@ -210,7 +326,7 @@ class Store {
     });
   }
 
-  Object? _j(String k) => jsonOrNull(_mem[k]);
+  Object? _j(String k) => get(k);
 
   int version() {
     final v = _j('xc_schema');
@@ -258,6 +374,7 @@ class Store {
 
   void put(String k, String? v) {
     if (v == null ? !_mem.containsKey(k) : _mem[k] == v) return;
+    if (_unchecked.contains(k)) get(k);
     ver++;
     if (!_uiOnlyKeys.contains(k)) progressVer++;
     if (v == null) {
@@ -265,9 +382,19 @@ class Store {
     } else {
       _mem[k] = v;
     }
-    _dirty.add(k);
+    if (mode == 'memory') return;
+    if (_protected.contains(k)) {
+      if (!_recoverable.contains(k) || v == null) return;
+      _working[k] = v;
+      _dirty.add('$_prefix$k');
+    } else {
+      _dirty.add(k);
+    }
     _scheduleFlush();
   }
+
+  String? _valueToWrite(String key) =>
+      key.startsWith(_prefix) ? _working[key.substring(_prefix.length)] : _mem[key];
 
   void _scheduleFlush() {
     if (backend.prefersAsync) {
@@ -284,10 +411,10 @@ class Store {
     _flushTimer = null;
     if (_writing || _dirty.isEmpty || mode == 'memory') return;
     _writing = true;
-    final ch = {for (final k in _dirty) k: _mem[k]};
+    final ch = {for (final k in _dirty) k: _valueToWrite(k)};
     _dirty.clear();
     _inflight = ch.keys.toSet();
-    final done = Completer<void>();
+    final done = Completer<bool>();
     _inflightDone = done.future;
     try {
       await backend.writeAsync(ch);
@@ -304,7 +431,7 @@ class Store {
       _writing = false;
       _inflight = const {};
       _inflightDone = null;
-      done.complete();
+      done.complete(canPersist && _fails == 0);
       if (_dirty.isNotEmpty && mode != 'memory' && _flushTimer == null) {
         _scheduleFlush();
       }
@@ -312,6 +439,20 @@ class Store {
   }
 
   bool get writing => _writing;
+
+  /// Wait for the actual backend before announcing a restore or uploading it.
+  Future<bool> persist() async {
+    if (!canPersist) return false;
+    // Claim a batch without yielding between the check and the write.
+    // A second caller must observe a failure even if _dirty is empty.
+    while (_inflightDone != null) {
+      if (!await _inflightDone!) return false;
+    }
+    if (!canPersist || _dirty.isEmpty) return canPersist;
+    _flushTimer?.cancel();
+    unawaited(_flushAsync());
+    return _inflightDone ?? Future.value(false);
+  }
 
   /// Completes once no background write is running (tests, and anyone who must know the disk is up to date).
   Future<void> idle() async {
@@ -328,7 +469,7 @@ class Store {
     _flushTimer = null;
     _queued = false;
     if ((_dirty.isEmpty && _inflight.isEmpty) || mode == 'memory') return;
-    final ch = {for (final k in {..._dirty, ..._inflight}) k: _mem[k]};
+    final ch = {for (final k in {..._dirty, ..._inflight}) k: _valueToWrite(k)};
     _dirty.clear();
     try {
       backend.write(ch);
@@ -346,7 +487,13 @@ class Store {
 
   String? raw(String k) => _mem[k];
   Iterable<String> get keys => _mem.keys;
-  Map<String, Object> info() => {'mode': mode, 'from': from, 'schema': schema, 'keys': _mem.length};
+  Map<String, Object> info() => {
+    'mode': mode,
+    if (hasProtectedFiles) 'protected': _protected.toList(),
+    'from': from,
+    'schema': schema,
+    'keys': _mem.length,
+  };
 
   /// v2.0.7: big progress values decoded in the background during boot ([predecode]); each is handed out once, by
   /// the first [get] of its key, and only while the stored text is still the one that was decoded
@@ -365,7 +512,7 @@ class Store {
         final m = <String, Object?>{};
         raw.forEach((k, v) {
           try {
-            m[k] = jsonOrNullStrict(v);
+            m[k] = _decode(k, v);
           } on FormatException {
             // left to get(), which falls back the same way it always did
           }
@@ -384,11 +531,16 @@ class Store {
   Object? get(String k, [Object? fallback]) {
     final v = _mem[k];
     if (v == null) return fallback;
+    _unchecked.remove(k);
     final pre = _pre.remove(k);
-    if (pre != null && identical(pre.$1, v)) return pre.$2;
     try {
-      return jsonOrNullStrict(v);
+      final decoded = pre != null && identical(pre.$1, v) ? pre.$2 : _decode(k, v);
+      if (backend is FileBackend && !validProgressRows(k, decoded)) {
+        return _protect(k, decoded);
+      }
+      return decoded;
     } on FormatException {
+      if (backend is FileBackend) return _protect(k, fallback);
       return fallback;
     }
   }

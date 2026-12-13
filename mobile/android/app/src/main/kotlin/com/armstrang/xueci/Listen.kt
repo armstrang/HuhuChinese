@@ -64,7 +64,7 @@ class Listen(private val act: Context, private val event: (String) -> Unit) {
     private var recording: File? = null
     private var source: ParcelFileDescriptor? = null
 
-    fun available(): Boolean = SpeechRecognizer.isRecognitionAvailable(act)
+    fun available(): Boolean = zhOnDeviceInstalled == true || SpeechRecognizer.isRecognitionAvailable(act)
 
     /** Verifies API 33+ on-device recognizer AND actual zh-CN language pack availability. */
     fun canTranscribeRecording(): Boolean {
@@ -202,7 +202,9 @@ class Listen(private val act: Context, private val event: (String) -> Unit) {
         // Never mute STREAM_MUSIC during file transcription (no mic beep) or on-device segmented live mode.
         if (audio == null && !useOnDeviceLive) quiet.on()
         main.postDelayed(this.limit, limitMs)
-        nextService()
+        // nextService disables local mode. Only enter it on failure or
+        // when a local Mandarin pack was not confirmed.
+        if (useOnDeviceLive) listen() else nextService()
     }
 
     private val limit = Runnable { stop() }
@@ -314,13 +316,16 @@ class Listen(private val act: Context, private val event: (String) -> Unit) {
                     finish(if (pieces.isEmpty()) "!" else answer())
                     return
                 }
+                if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                    finish("denied")
+                    return
+                }
                 if (useOnDeviceLive && !heardSpeech && pieces.isEmpty()) {
                     if (error == 12 || error == 13) zhOnDeviceInstalled = false
                     schedule(80) { nextService() }
                     return
                 }
                 when (error) {
-                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> finish("denied")
                     SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> {
                         if (stopping) {
                             commitPartialIfNeeded()
