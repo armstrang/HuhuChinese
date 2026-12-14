@@ -11,14 +11,11 @@ import 'dart:math' as math;
 
 import '../data/pinyin.dart';
 import '../data/words.dart';
+import '../data/progress_marks.dart' show tonePairKeys;
 import 'app.dart';
 import 'practice_grade.dart';
 
-/// the 20 pairs: first tone 1–4, second tone 1–4 or 5 (neutral), as "14", "35"…
-final tonePairKeys = List<String>.unmodifiable([
-  for (var a = 1; a <= 4; a++)
-    for (var b = 1; b <= 5; b++) '$a$b',
-]);
+export '../data/progress_marks.dart' show tonePairKeys;
 
 /// Tone Pairs use HSK 1–4 words only (the plan: real HSK 1–4 words)
 const tpTopLevel = 4;
@@ -161,6 +158,7 @@ class TonePairs {
   }
 
   void _count(String k, bool ok) {
+    a.store.pendingAnswers?.add(() => _count(k, ok));
     final t = tally;
     final c = t[k] ?? [0, 0];
     var right = c[0] + (ok ? 1 : 0), n = c[1] + 1;

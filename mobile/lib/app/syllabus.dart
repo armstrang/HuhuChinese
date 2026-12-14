@@ -286,6 +286,26 @@ class SyllabusEngine {
   }
 
   static void _saveSy(App a, Map<String, dynamic> m) {
+    // Replay only new marks if the surrounding merge fails. Copying the
+    // whole merged syllabus back would also keep the failed import.
+    final journal = a.store.pendingAnswers;
+    if (journal != null) {
+      final before = _sy(a);
+      final added = <String, Set<String>>{
+        for (final key in m.keys)
+          if (m[key] is List) key: _strSet(m, key).difference(_strSet(before, key)),
+      };
+      journal.add(() {
+        final current = _sy(a);
+        for (final e in added.entries) {
+          if (e.value.isNotEmpty) current[e.key] = _strSet(current, e.key).union(e.value).toList()..sort();
+        }
+        for (final key in ['s0s', 'rj']) {
+          if (m[key] != before[key]) current[key] = m[key];
+        }
+        _saveSy(a, current);
+      });
+    }
     a.note['sy'] = m;
     a.saveNote();
     a.changed();

@@ -1,3 +1,36 @@
+# XueCi · Pemulihan progres dan sinkronisasi · 14 Desember 2026
+
+Perbaikan terdahulu sudah masuk main pada 601d8ac. Cabang fix/progress-601d8ac menindaklanjuti empat masalah penyimpanan yang terukur saat audit commit itu. Tidak ada perubahan versi, desain, model atau rilis.
+
+## Apa yang berubah
+
+- M1. Pemeriksaan sy, sl, sp dan tp kini dipakai untuk data lokal dan impor. progress_marks.dart dan progress_rows.dart memeriksa isi sebelum normalisasi. store.dart menjaga sumber rusak dan memakai salinan kerja untuk data yang masih sah. backup.dart dan drive_sync.dart mencegah pembuatan cadangan parsial. Impor manual yang dikonfirmasi dapat memulihkan catatan dan mengarsipkan berkas lama. Cadangan yang terlanjur diekspor sebagai bagian kosong oleh versi lama tidak bisa dibedakan dari pengosongan yang sengaja dilakukan. Gunakan Gabung bila asal cadangan meragukan.
+- M2. backup.dart memilih satu baris statistik bicara per hari. Jumlah jawaban lebih banyak menang. Bila jumlah sama, dipilih jumlah skor yang lebih tinggi. Aturan tersebut konsisten jika urutan perangkat ditukar dan tidak menggandakan data saat sinkronisasi diulang. Format lama tidak menyediakan identitas tiap jawaban.
+- M3. Undo dan kegagalan penulisan mengembalikan status donatur lokal termasuk ketika sebelumnya tidak ada. Perubahan lokal yang terjadi selama penulisan diputar ulang lewat catatan tindakan di app.dart, lesson/marks.dart, syllabus.dart dan tone_pairs.dart. Tidak mengubah proses pembayaran.
+- M4. app.dart membedakan perubahan progres dalam xc_note dari pengaturan tampilan. Langkah, teks latihan, hari penggunaan pola, pasangan nada, profil dan silabus dapat memicu sinkronisasi. drive_sync.dart mengunggah lagi jika ada perubahan selama unggahan. Penanda lokal opsional drivePending di xc_note menjaga permintaan yang belum selesai ketika aplikasi dibuka lagi. Penanda tidak masuk cadangan. Tidak ada perubahan nama berkas penyimpanan atau skema ekspor.
+
+## Cara memeriksa dari mobile
+
+Gunakan Flutter 3.47.7 dan aset proyek. Untuk pengujian dua proses, gunakan direktori sementara yang masih kosong.
+
+```bash
+flutter analyze --no-pub
+flutter test --no-pub -r expanded test/progress_sync_test.dart test/progress_restart_test.dart
+export XC_TMP=$(mktemp -d)
+XC_PHASE=save flutter test --no-pub -j 1 test/disk_reaudit_test.dart test/progress_restart_test.dart
+XC_PHASE=reopen flutter test --no-pub -j 1 test/disk_reaudit_test.dart test/progress_restart_test.dart
+```
+
+## Bukti dan batas uji
+
+- Versi awal 601d8ac gagal 9 dari 10 uji tambahan dari arsip XueCi-Bukti-main-601d8ac.zip. Sesudah perubahan, 10 dari 10 lulus. Pengujian latar belakang yang dulu menghasilkan 0 unggahan dan langkah 2 kini menghasilkan 1 unggahan dengan langkah 4.
+- Pada putaran luas lokal, 708 tes lulus dan 3 dilewati. Ada penambahan perlindungan penghitung donatur dan tes lanjutan setelah putaran luas dimulai. Pada kode akhir, analisis Flutter bersih dan 102 tes terarah lulus, termasuk 17 tes regresi baru. Kedua proses terpisah masing-masing meluluskan 2 tes. Angka ini saling tumpang tindih.
+- Tes terarah memakai test/progress_sync_test.dart, progress_restart_test.dart, backup_test.dart, deep_audit_test.dart, main_reaudit_test.dart, extended_audit_test.dart, recovery_invariants_test.dart, disk_reaudit_test.dart, lesson_test.dart dan store_test.dart.
+
+Pada uji dua proses, cadangan awal mencatat langkah 2 dan penyimpanan lokal mencapai 6. Proses kedua memulihkan antrean tanpa menunggu 15 menit. Salinan yang diimpor ke direktori lain mempertahankan langkah 6 beserta teks, pola kalimat, silabus dan nada. Respons Drive disimulasikan. Uji pada dua HP fisik dengan akun uji tetap diperlukan sebelum rilis. Periksa koneksi putus saat unggah dan kegagalan daya pada penulisan banyak berkas. Temuan penilaian harga dan stok latihan BCT pada 601d8ac berada di luar perubahan ini.
+
+---
+
 # XueCi · Perbaikan audit main 7d4a7a3 · 14 Desember 2026
 
 Cabang kerja `fix/audit-7d4a7a3` berasal dari `7d4a7a302282f8322c97b2875425de09c56c6b31`. Tujuannya menutup delapan temuan audit dan enam skenario lanjutan tanpa mengganti desain, splash, versi aplikasi, waktu rekam HSKK atau model. Belum digabung ke main. Tidak ada APK, AAB, atau rilis.

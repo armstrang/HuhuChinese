@@ -1,0 +1,93 @@
+/// Shared schema for the parts of xc_note that travel in a backup.
+/// Missing sections are legacy data. An explicitly empty map is a valid reset.
+const progressSections = ['sy', 'sl', 'sp', 'tp'];
+const syllabusMarkLists = ['s0', 'g', 'm', 'st', 'ch', 'to', 'dn'];
+final syllabusId = RegExp(r'^[A-Za-z0-9:._-]{1,40}$');
+final lessonId = RegExp(r'^h[1-6]-\d\d$');
+final patternIdFormat = RegExp(r'^[0-9a-z]{1,3}-\d{3}$');
+const lessonSteps = 9;
+const lessonDayLimit = 1 << 20;
+final tonePairKeys = List<String>.unmodifiable([
+  for (var a = 1; a <= 4; a++)
+    for (var b = 1; b <= 5; b++) '$a$b',
+]);
+
+bool validNoteProgress(Object? note) =>
+    note is Map &&
+    progressSections.every(
+      (k) => !note.containsKey(k) || validMarks(k, note[k]),
+    );
+
+bool validMarks(String key, Object? raw) {
+  if (raw is! Map) return false;
+  if (raw.isEmpty) return true;
+  bool whole(Object? n) => n is num && n.isFinite && n >= 0 && n == n.toInt();
+  if (key == 'sy') {
+    for (final k in syllabusMarkLists) {
+      if (!raw.containsKey(k)) continue;
+      final list = raw[k];
+      if (list is! List ||
+          list.length > 600 ||
+          list.any(
+            (x) => (x is! String && x is! int) || !syllabusId.hasMatch('$x'),
+          )) {
+        return false;
+      }
+    }
+    return (!raw.containsKey('s0s') || raw['s0s'] is bool) &&
+        (!raw.containsKey('rj') || whole(raw['rj'])) &&
+        raw.keys.any(
+          (k) => syllabusMarkLists.contains(k) || k == 's0s' || k == 'rj',
+        );
+  }
+  if (key == 'sl') {
+    return raw.keys.every((k) => lessonId.hasMatch('$k')) &&
+        raw.values.every(
+          (v) =>
+              v is Map &&
+              whole(v['st']) &&
+              v['st'] <= lessonSteps &&
+              ['sp', 'q', 'rq'].every(
+                (k) => !v.containsKey(k) || (whole(v[k]) && v[k] <= 100),
+              ) &&
+              ['d', 'rv'].every((k) => v[k] == null || whole(v[k])) &&
+              (v['try'] == null || v['try'] is String),
+        );
+  }
+  if (key == 'sp') {
+    return raw.keys.every((k) => patternIdFormat.hasMatch('$k')) &&
+        raw.values.every(
+          (v) =>
+              v is List &&
+              v.isNotEmpty &&
+              v.every((d) => whole(d) && d < lessonDayLimit),
+        );
+  }
+  return key == 'tp' &&
+      raw.keys.every(tonePairKeys.contains) &&
+      raw.values.every(
+        (v) =>
+            v is List &&
+            v.length == 2 &&
+            v.every(whole) &&
+            v[1] > 0 &&
+            v[0] <= v[1],
+      );
+}
+
+/// Only used for the working copy of a protected file. Keep valid siblings
+/// writable while the damaged original stays intact until confirmed repair.
+Map<String, dynamic> salvageNote(Map raw) {
+  final copy = Map<String, dynamic>.from(raw);
+  for (final key in progressSections) {
+    if (!copy.containsKey(key) || validMarks(key, copy[key])) continue;
+    final section = copy.remove(key);
+    if (section is! Map) continue;
+    final healthy = <String, dynamic>{
+      for (final e in section.entries)
+        if (validMarks(key, {e.key: e.value})) e.key as String: e.value,
+    };
+    if (healthy.isNotEmpty) copy[key] = healthy;
+  }
+  return copy;
+}

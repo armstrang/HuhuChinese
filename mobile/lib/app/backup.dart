@@ -14,6 +14,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../data/progress_rows.dart';
+import '../data/progress_marks.dart';
 import '../data/words.dart' show langs;
 import '../engine/js.dart';
 import '../engine/model.dart';
@@ -29,6 +30,8 @@ import 'speaking_i18n.dart' show SpeakingCopy;
 import 'speech.dart' show spkLevels;
 import 'syllabus.dart' show SyllabusEngine;
 import 'tone_pairs.dart' show cleanTonePairs, mergeTonePairs, setTonePairs;
+
+export '../data/progress_marks.dart' show syllabusMarkLists;
 
 String _b64(List<int> u) => base64Url.encode(u).replaceAll('=', '');
 List<int> _unb64(String t) {
@@ -136,11 +139,11 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs}) {
 }
 
 /// Legacy single-line text code (kept for backward compatibility & tests).
-String makeCode(App a) => !a.store.checkForBackup() ? '' : 'XUECI1:${_b64(_rawEnc.encode(utf8.encode(jsJson(_buildPayload(a, includeLogs: false)))))}';
+String makeCode(App a) => !a.canBackUpProgress() ? '' : 'XUECI1:${_b64(_rawEnc.encode(utf8.encode(jsJson(_buildPayload(a, includeLogs: false)))))}';
 
 /// Compact compressed binary `.huhulingo` payload (includes full answer logs by default).
 Uint8List makeBackupBytes(App a, {bool includeLogs = true}) =>
-    a.store.checkForBackup() ? _bytesOf(jsJson(_buildPayload(a, includeLogs: includeLogs))) : Uint8List(0);
+    a.canBackUpProgress() ? _bytesOf(jsJson(_buildPayload(a, includeLogs: includeLogs))) : Uint8List(0);
 
 Uint8List _bytesOf(String payloadJson) {
   final compressed = _rawEnc.encode(utf8.encode(payloadJson));
@@ -233,45 +236,11 @@ bool _hasMagic(Uint8List b) {
   return true;
 }
 
-// Missing sections are legacy backups. Empty maps are valid resets.
-// Invalid sections must not become resets as a side effect of cleaning.
-bool _validMarks(String key, Object? raw) {
-  if (raw is! Map) return false;
-  if (raw.isEmpty) return true;
-  bool whole(Object? n) => n is num && n.isFinite && n >= 0 && n == n.toInt();
-  if (key == 'sy') {
-    for (final k in syllabusMarkLists) {
-      if (!raw.containsKey(k)) continue;
-      final list = raw[k];
-      if (list is! List || list.length > 600 ||
-          list.any((x) => (x is! String && x is! int) || !_syId.hasMatch('$x'))) {
-        return false;
-      }
-    }
-    return (!raw.containsKey('s0s') || raw['s0s'] is bool) &&
-        (!raw.containsKey('rj') || whole(raw['rj'])) &&
-        raw.keys.any((k) => syllabusMarkLists.contains(k) || k == 's0s' || k == 'rj');
-  }
-  if (key == 'sl') {
-    if (LessonMarks.clean(raw)?.length != raw.length) return false;
-    return raw.values.every((v) => v is Map && whole(v['st']) && v['st'] <= LessonMarks.steps &&
-        ['sp', 'q', 'rq'].every((k) => !v.containsKey(k) || (whole(v[k]) && v[k] <= 100)) &&
-        ['d', 'rv'].every((k) => v[k] == null || whole(v[k])) &&
-        (v['try'] == null || v['try'] is String));
-  }
-  if (key == 'sp') {
-    return LessonMarks.cleanPatterns(raw)?.length == raw.length &&
-        raw.values.every((v) => v is List && v.every((d) => whole(d) && d < LessonMarks.maxDay));
-  }
-  return cleanTonePairs(raw)?.length == raw.length &&
-      raw.values.every((v) => v is List && v.every(whole) && v[0] <= v[1]);
-}
-
 Future<Restore?> _parsePayloadMap(App a, Object? o) async {
   if (o is! Map || o['app'] != 'xueci' || o['stats'] is! Map) return null;
   if (o.containsKey('v') && !const {1, 2, 3}.contains(o['v'])) return null;
-  for (final key in ['sy', 'sl', 'sp', 'tp']) {
-    if (o.containsKey(key) && !_validMarks(key, o[key])) return null;
+  for (final key in progressSections) {
+    if (o.containsKey(key) && !validMarks(key, o[key])) return null;
   }
   if (o.containsKey('spk') && !validSpeaking(o['spk'])) return null;
   var lvl = o['lvl'];
@@ -362,12 +331,6 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
 
 // ---------------------------------------------------------------- Syllabus marks (app.note['sy'])
 
-/// the mark lists of the Syllabus Map: finished Stage 0 lessons, grammar marks, missions (`t2:<chapter>` = its second
-/// dialogue), writing bonuses, culture notes opened, test-outs, chapters kept sealed from before the second dialogues
-/// (lib/app/syllabus.dart)
-const syllabusMarkLists = ['s0', 'g', 'm', 'st', 'ch', 'to', 'dn'];
-final _syId = RegExp(r'^[A-Za-z0-9:._-]{1,40}$');
-
 /// Only the known marks, each list of short ids, sorted and without repeats; `s0s` (Stage 0 skipped) and `rj` (last
 /// realm jump, minutes) as they are. Null when there is nothing to keep or [raw] is not a map.
 Map<String, dynamic>? cleanSyllabusMarks(Object? raw) {
@@ -378,7 +341,7 @@ Map<String, dynamic>? cleanSyllabusMarks(Object? raw) {
     if (v is! List) continue;
     final ids = <String>{
       for (final x in v)
-        if ((x is String || x is int) && _syId.hasMatch('$x')) '$x',
+        if ((x is String || x is int) && syllabusId.hasMatch('$x')) '$x',
     }.toList()
       ..sort();
     if (ids.isNotEmpty) out[k] = ids.length > 600 ? ids.sublist(0, 600) : ids;
@@ -567,7 +530,7 @@ Future<bool> applyRestore(
 
 Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, bool confirmedFileImport, bool undo) async {
   if ((b.spk != null && !validSpeaking(b.spk)) ||
-      {'sy': b.sy, 'sl': b.sl, 'sp': b.sp, 'tp': b.tp}.entries.any((e) => e.value != null && !_validMarks(e.key, e.value)) ||
+      {'sy': b.sy, 'sl': b.sl, 'sp': b.sp, 'tp': b.tp}.entries.any((e) => e.value != null && !validMarks(e.key, e.value)) ||
       (b.bct != null && !validProgressRows('xc_bct',b.bct)) ||
       (b.gram != null && !validProgressRows('xc_gram',b.gram)) ||
       !b.stats.values.every(validStatsRow)) {
@@ -575,6 +538,10 @@ Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, boo
     return false;
   }
   a.store.checkForBackup();
+  if (!validNoteProgress(a.note) && !a.store.protectedKeys.contains('xc_note')) {
+    a.warnStorage();
+    return false;
+  }
   final recovery = <String>{};
   if (confirmedFileImport && a.store.hasProtectedFiles) {
     // Older backups without a record of the note cannot repair that file.
@@ -712,6 +679,9 @@ Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, List<void F
   a.setSpkLog(spk ?? <String, dynamic>{});
   a.gprog.restore(b.gram);
   a.bprog.restore(b.bct);
+  // A pre-import snapshot without donations must undo an imported badge.
+  // Preserve the legacy behavior for ordinary files missing this field.
+  if (rollback) a.store.remove('xc_dn');
   if (b.dn is Map) {
     final dn = b.dn as Map;
     final n = dn['n'] is num && (dn['n'] as num) >= 0 ? (dn['n'] as num).toInt() : 0;
@@ -846,7 +816,11 @@ Map<String, dynamic> _mergeSpk(Map<String, dynamic> cur, Object? raw) {
         if (v is List && v.length == 2 && v.every((x) => x is num)) {
           final c = (v[0] as num).toInt(), sum = (v[1] as num).toInt();
           final prev = days['$k'];
-          if (prev == null || c > prev[0]) days['$k'] = [c, sum];
+          // Aggregate counts cannot identify individual answers. Keep one
+          // complete row, preferring the higher total when counts tie.
+          if (prev == null || c > prev[0] || (c == prev[0] && sum > prev[1])) {
+            days['$k'] = [c, sum];
+          }
         }
       });
     }

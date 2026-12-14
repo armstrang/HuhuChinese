@@ -146,6 +146,7 @@ class DriveSyncController extends ChangeNotifier {
   /// Marks local progress dirty so the next debounced/background sync uploads cleanly.
   void markDirty(App a) {
     if (!_st.connected) return;
+    if (!a.restoring) a.setPendingDriveWrite(true);
     _gen++;
     _dirty = true;
     if (!_st.pendingUpload) _emit(_st.copyWith(pendingUpload: true));
@@ -164,6 +165,7 @@ class DriveSyncController extends ChangeNotifier {
   /// Called on app startup/resume: pulls & merges quietly if connected and due (or if local changes are pending).
   Future<void> syncIfDue(App a, {bool onBackground = false}) async {
     if (!_st.connected || _inFlight) return;
+    if (!_dirty && a.pendingDriveWrite) markDirty(a);
     if (onBackground) {
       if (_dirty) await syncNow(a, manual: false);
       return;
@@ -177,7 +179,7 @@ class DriveSyncController extends ChangeNotifier {
   /// Performs a full 2-way Smart-Merge sync with Google Drive `appDataFolder`.
   Future<bool> syncNow(App a, {bool manual = false}) async {
     if (busy || !_st.connected) return false;
-    if (a.restoring || !a.store.checkForBackup()) {
+    if (a.restoring || !a.canBackUpProgress()) {
       _emit(_st.copyWith(pendingUpload: true, errorCode: 'local_unavailable'));
       if (manual && !a.restoring) a.warnStorage();
       return false;
@@ -266,6 +268,7 @@ class DriveSyncController extends ChangeNotifier {
       a.driveSynced(sig);
       final again = _gen != gen || a.driveSig() != sig;
       _dirty = again;
+      a.setPendingDriveWrite(again);
       a.bkNoted();
       _emit(
         _st.copyWith(

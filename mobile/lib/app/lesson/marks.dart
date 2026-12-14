@@ -8,6 +8,7 @@ library;
 
 import 'dart:math' as math;
 
+import '../../data/progress_marks.dart';
 import '../app.dart';
 import '../syllabus.dart' show SyllabusChapter, SyllabusEngine;
 
@@ -53,7 +54,7 @@ class LessonMark {
 
 class LessonMarks {
   /// the nine steps 景 识 仿 法 演 写 用 验 结
-  static const steps = 9;
+  static const steps = lessonSteps;
 
   /// the revisit (回) comes this many days after the lesson (the doc: 2–4 days) PENDING-JOSH: 3 chosen
   static const revisitAfter = 3;
@@ -73,10 +74,7 @@ class LessonMarks {
   static const knownLevel = 7;
 
   static const maxTry = 200;
-  static const maxDay = 1 << 20;
-  static final _chId = RegExp(r'^h[1-6]-\d\d$');
-  static final _gId = RegExp(r'^[0-9a-z]{1,3}-\d{3}$');
-
+  static const maxDay = lessonDayLimit;
   static Map<String, dynamic> _sl(App a) => a.note['sl'] is Map ? Map<String, dynamic>.from(a.note['sl'] as Map) : {};
 
   static LessonMark? of(App a, String chapterId) => LessonMark.of(_sl(a)[chapterId]);
@@ -102,6 +100,7 @@ class LessonMarks {
   static void reach(App a, String chapterId, int step) {
     final m = of(a, chapterId) ?? LessonMark(d: a.lm.today());
     if (m.finished) return;
+    a.store.pendingAnswers?.add(() => reach(a, chapterId, step));
     if (step == 0 && m.st == 0) m.d = a.lm.today();
     m.st = step.clamp(0, steps - 1);
     _put(a, chapterId, m);
@@ -110,6 +109,7 @@ class LessonMarks {
   static void saveTry(App a, String chapterId, String text) {
     final t = text.trim();
     if (t.isEmpty) return;
+    a.store.pendingAnswers?.add(() => saveTry(a, chapterId, t));
     final m = of(a, chapterId) ?? LessonMark(d: a.lm.today());
     m.tryText = t.length > maxTry ? t.substring(0, maxTry) : t;
     _put(a, chapterId, m);
@@ -119,6 +119,7 @@ class LessonMarks {
   static void finish(App a, String chapterId, {required int quizPct, required int speakAvg}) {
     final m = of(a, chapterId) ?? LessonMark(d: a.lm.today());
     final today = a.lm.today();
+    a.store.pendingAnswers?.add(() => finish(a, chapterId, quizPct: quizPct, speakAvg: speakAvg));
     final again = m.finished;
     m.st = steps;
     m.q = math.max(m.q, quizPct.clamp(0, 100));
@@ -153,6 +154,7 @@ class LessonMarks {
   /// the revisit ended: its quiz and its unaided role are kept; sealed 好 when every rule of the doc's 5.1A holds,
   /// else it comes back [revisitRetry] days later (the chapter is never locked)
   static bool revisitDone(App a, SyllabusChapter ch, {required int quizPct, required int speakAvg, String? patternId}) {
+    a.store.pendingAnswers?.add(() => revisitDone(a, ch, quizPct: quizPct, speakAvg: speakAvg, patternId: patternId));
     final m = of(a, ch.id) ?? LessonMark(st: steps, d: a.lm.today());
     m.rq = math.max(m.rq, quizPct.clamp(0, 100));
     // the role played without help at the revisit is the speaking that counts for the seal
@@ -202,6 +204,7 @@ class LessonMarks {
 
   /// the pattern was used right today (kept: the last two different days)
   static void patternUsed(App a, String gid) {
+    a.store.pendingAnswers?.add(() => patternUsed(a, gid));
     final today = a.lm.today();
     final days = {...patternDaysOf(a, gid), today}.toList()..sort();
     final sp = _sp(a)..[gid] = days.length > patternDays ? days.sublist(days.length - patternDays) : days;
@@ -218,7 +221,7 @@ class LessonMarks {
     final out = <String, dynamic>{};
     for (final e in raw.entries) {
       final id = '${e.key}';
-      if (!_chId.hasMatch(id)) continue;
+      if (!lessonId.hasMatch(id)) continue;
       final m = LessonMark.of(e.value);
       if (m != null) out[id] = m.toJson();
     }
@@ -260,7 +263,7 @@ class LessonMarks {
     final out = <String, dynamic>{};
     for (final e in raw.entries) {
       final id = '${e.key}';
-      if (!_gId.hasMatch(id) || e.value is! List) continue;
+      if (!patternIdFormat.hasMatch(id) || e.value is! List) continue;
       final days = {
         for (final x in e.value as List)
           if (x is num && x.isFinite && x >= 0 && x < maxDay) x.toInt(),

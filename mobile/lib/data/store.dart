@@ -18,6 +18,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import '../engine/js.dart';
+import 'progress_marks.dart' show salvageNote;
 import 'progress_rows.dart';
 
 abstract class KvBackend {
@@ -539,6 +540,7 @@ class Store {
         if ((k == 'xc_log' || k == 'xc_logA') && decoded is List) {
           return _protect(k, decoded.where(validLogRow).toList());
         }
+        if (k == 'xc_note' && decoded is Map) return _protect(k, salvageNote(decoded));
         return _protect(k, decoded);
       }
       return decoded;

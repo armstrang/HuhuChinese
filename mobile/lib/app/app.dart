@@ -15,6 +15,7 @@ import 'package:intl/intl.dart';
 
 import '../data/bct.dart';
 import '../data/pinyin.dart' show tone, ttsSegments;
+import '../data/progress_marks.dart';
 import '../data/seal.dart';
 import '../data/store.dart';
 import '../data/strokes.dart';
@@ -432,7 +433,21 @@ class App extends ChangeNotifier {
     if (hx != 'full') 'hx': hx,
     'bx': ?bctExam,
   });
-  void saveNote() => store.set('xc_note', note);
+  // xc_note mixes display settings with learning data. Compare only the
+  // backed-up fields when writing it, not on every animation/UI refresh.
+  String _noteProgress = '';
+  String _progressSnapshot() => jsJson([for (final k in progressSections) note[k], note[Me.key]]);
+
+  void saveNote() {
+    store.set('xc_note', note);
+    final current = _progressSnapshot();
+    if (current == _noteProgress) return;
+    _noteProgress = current;
+    // Lesson steps can be saved without changed() or a graded word.
+    if (!restoring) noteDriveDirty();
+  }
+
+  bool canBackUpProgress() => store.checkForBackup() && validNoteProgress(note);
 
   int _lastMutedToast = 0;
   final Set<String> _fmtReady = {};
@@ -497,6 +512,7 @@ class App extends ChangeNotifier {
     wraps = WrapBook(this, store.get('xc_wrap', null));
     final n = store.get('xc_note', {});
     note = n is Map ? Map<String, dynamic>.from(n) : {};
+    _noteProgress = _progressSnapshot();
     await _ensureLocaleData(lang);
     lm.ttsReady = () => ttsOK;
     loadRem();
@@ -1389,6 +1405,7 @@ class App extends ChangeNotifier {
   bool get patron => donN > 0;
   void donAdd(int k) {
     if (k <= 0) return;
+    store.pendingAnswers?.add(() => donAdd(k));
     final d = _dn;
     d['n'] = donN + k;
     store.set('xc_dn', d);
@@ -1454,7 +1471,7 @@ class App extends ChangeNotifier {
         some(spkLog.j) ||
         some(ear.j) ||
         some(rw.exportJ()) ||
-        some(note['sy']);
+        progressSections.any((k) => some(note[k]));
   }
 
   /// the goal in a few words (plan card chip, Settings)
@@ -1566,10 +1583,20 @@ class App extends ChangeNotifier {
   final DriveSyncController driveSync = DriveSyncController();
   int _lastDirtySig = -1;
 
-  /// What Google Drive sync compares: every write of a progress key (`store.progressVer`, so practising a grammar
-  /// point or BCT word again counts too; keys that only hold looks or settings do not) and the Syllabus Map's marks,
-  /// which live in `xc_note` beside settings.
-  int driveSig() => Object.hash(store.progressVer, jsJson(note['sy'] ?? const <String, dynamic>{}), jsJson(note[Me.key]));
+  // A phone-local retry hint in the existing notes file. Never include it
+  // in the cloud payload or the signature (that would retrigger uploads).
+  bool get pendingDriveWrite => note['drivePending'] == true;
+  void setPendingDriveWrite(bool pending) {
+    if (pending == pendingDriveWrite) return;
+    if (pending) {
+      note['drivePending'] = true;
+    } else {
+      note.remove('drivePending');
+    }
+    store.set('xc_note', note);
+  }
+
+  int driveSig() => Object.hash(store.progressVer, _noteProgress);
 
   /// Marks Google Drive sync dirty when local progress changed (no-op when disconnected).
   void noteDriveDirty() {

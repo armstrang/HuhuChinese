@@ -1,3 +1,5 @@
+import 'progress_marks.dart';
+
 /// Shared storage and backup checks. Older HSK stats may have just two counters.
 bool validStatsRow(Object? row) =>
     row is List &&
@@ -33,6 +35,7 @@ bool validReviewRow(Object? row) =>
     row[4] == row[4].toInt();
 
 bool validProgressRows(String key, Object? rows) {
+  if (key == 'xc_note') return validNoteProgress(rows);
   if (key == 'xc_spk') return validSpeaking(rows);
   if (key == 'xc_log' || key == 'xc_logA') {
     return rows is List && rows.every(validLogRow);
