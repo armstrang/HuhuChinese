@@ -108,6 +108,7 @@ class _BackupState extends State<_Backup> {
   bool _busy = false;
   bool _askReplace = false; // the Replace question is showing
   bool _askFix = false; // the question about replacing a damaged Drive copy is showing
+  bool _askUndo = false; // the question before Undo is showing
 
   void _dropPending() {
     _pending = null;
@@ -260,7 +261,10 @@ class _BackupState extends State<_Backup> {
   Future<void> _undo() async {
     if (_busy) return;
     final c = SpeakingCopy(app.lang);
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _askUndo = false;
+    });
     final ok = await restoreUndoSnapshot(app);
     if (!mounted) return;
     setState(() => _busy = false);
@@ -503,7 +507,28 @@ class _BackupState extends State<_Backup> {
         // 3. One-tap Pre-Restore Undo Snapshot Card (visible when available)
         if (_undoAt != null) ...[
           const SizedBox(height: 12),
-          actionRow(I.replay, c.bkUndoTitle, c.bkUndoSub(bkDate(_undoAt!)), _undo),
+          actionRow(I.replay, c.bkUndoTitle, c.bkUndoSub(bkDate(_undoAt!)), () => setState(() => _askUndo = true)),
+          // QA audit 14 Dec: one tap used to replace all progress at once; it asks first, in place
+          if (_askUndo) ...[
+            const SizedBox(height: 10),
+            Semantics(
+              liveRegion: true,
+              container: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(c.bkUndoAsk(bkDate(_undoAt!), app.driveSync.state.connected),
+                      style: F.s(13.5, w: FontWeight.w700, c: p.fg, h: 1.4)),
+                  const SizedBox(height: 8),
+                  MainBtn(c.bkUndoYes, wide: true, radius: 14, color: p.bad, onTap: _busy ? null : _undo),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: GhostBtn(t.cancel, onTap: () => setState(() => _askUndo = false)),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
 
         Padding(

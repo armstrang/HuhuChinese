@@ -234,10 +234,16 @@ class DriveSyncController extends ChangeNotifier {
               errorCode: damaged ? 'cloud_damaged' : (recovered ? 'previous_recovered' : 'cloud_unreadable')));
           return false;
         }
-        final ok = await applyRestore(a, cloud, mode: RestoreMode.merge, fromDrive: true, saveUndo: manual && a.hasAnyProgress());
-        if (!ok) {
-          _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'error'));
-          return false;
+        // QA audit 14 Dec: after an Undo, a Drive copy made before it holds what was undone; it is not merged back
+        // (one made later, by another phone, still is)
+        final undone = a.note[undoneKey];
+        final stale = undone is num && cloud.at <= undone;
+        if (!stale) {
+          final ok = await applyRestore(a, cloud, mode: RestoreMode.merge, fromDrive: true, saveUndo: manual && a.hasAnyProgress());
+          if (!ok) {
+            _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'error'));
+            return false;
+          }
         }
       }
       if (!await a.store.persist()) {
@@ -282,6 +288,7 @@ class DriveSyncController extends ChangeNotifier {
     }
 
     final now = (up['syncedAt'] as num?)?.toInt() ?? a.nowMs();
+    if (a.note.remove(undoneKey) != null) a.saveNote();
     a.driveSynced(sig);
     final again = _gen != gen || a.driveSig() != sig;
     _dirty = again;

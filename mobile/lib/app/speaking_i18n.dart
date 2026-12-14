@@ -308,6 +308,14 @@ class SpeakingCopy {
     'แทนที่สำเนาที่เสียใน Drive ด้วยความคืบหน้าในเครื่องนี้ไหม สำเนาก่อนหน้าจะรวมเข้าเครื่องนี้ก่อน',
     'Thay bản hỏng trên Drive bằng tiến độ trên điện thoại này? Bản trước sẽ được gộp vào điện thoại này trước.',
   );
+  // QA audit 14 Dec: Undo puts the whole earlier state back, so it asks first; with Drive on, the Drive copy follows
+  String bkUndoAsk(String date, bool drive) => _t(
+    'Kembalikan semua progres ke keadaan $date? Latihan sesudahnya di HP ini hilang.${drive ? ' Salinan Google Drive juga ikut diganti.' : ''}',
+    'Put all progress back as it was on $date? Practice since then on this phone is lost.${drive ? ' The Google Drive copy is replaced too.' : ''}',
+    'คืนความคืบหน้าทั้งหมดเป็นเหมือนวันที่ $date ไหม การฝึกหลังจากนั้นในเครื่องนี้จะหายไป${drive ? ' สำเนาใน Google Drive จะถูกแทนที่ด้วย' : ''}',
+    'Đưa toàn bộ tiến độ về như ngày $date? Phần luyện tập sau đó trên điện thoại này sẽ mất.${drive ? ' Bản trên Google Drive cũng được thay.' : ''}',
+  );
+  String get bkUndoYes => _t('Kembalikan', 'Put it back', 'คืนค่า', 'Khôi phục');
   String get bkDriveFixYes => _t('Ganti', 'Replace', 'แทนที่', 'Thay');
   // Audit 14 Dec (I12): the mock paper while it loads, and when a level has none
   String get ppLoading => _t('Menyiapkan ujian…', 'Getting the exam ready…', 'กำลังเตรียมข้อสอบ…', 'Đang chuẩn bị bài thi…');

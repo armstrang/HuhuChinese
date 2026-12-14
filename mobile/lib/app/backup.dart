@@ -570,6 +570,9 @@ Future<void> clearUndoSnapshot() async {
 }
 
 /// Reverts the last restore using the saved pre-restore snapshot and clears it.
+/// `note` key: when an Undo put progress back (ms). Not in backups (only listed note sections are).
+const undoneKey = 'udo';
+
 Future<bool> restoreUndoSnapshot(App a) async {
   if (a.restoring || a.driveSync.busy) return false;
   a.restoring = true;
@@ -592,7 +595,14 @@ Future<bool> _undoLocked(App a) async {
   final snap = await readBackupBytes(a, bytes);
   if (snap == null) return false;
   final ok = await _restoreOnce(a, snap, RestoreMode.replace, false, false, true);
-  if (ok) await clearUndoSnapshot();
+  if (ok) {
+    await clearUndoSnapshot();
+    // QA audit 14 Dec: the Drive copy still holds what was just undone, and the next sync's merge used to bring it
+    // back. Until this phone has uploaded once, a Drive copy made before now is not merged (DriveSyncController).
+    a.note[undoneKey] = a.nowMs();
+    a.saveNote();
+    a.driveSync.markDirty(a);
+  }
   return ok;
 }
 

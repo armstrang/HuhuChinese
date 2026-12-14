@@ -11,6 +11,8 @@ import 'package:xueci/data/progress_rows.dart';
 import 'package:xueci/data/store.dart';
 import 'package:xueci/engine/learn.dart';
 
+import 'deep_audit_test.dart' show boot, connect;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   Native.off = true;
@@ -96,6 +98,60 @@ void main() {
       final b = await readBackupBytes(a, back);
       expect(b, isNotNull);
       expect(b!.logs!.any((e) => e.ms == 0), isTrue);
+    });
+  });
+
+  group('Undo and Drive', () {
+    tearDown(() async {
+      Native.callTest = null;
+      await clearUndoSnapshot();
+    });
+
+    test('the next sync does not merge back what Undo took away, then uploads', () async {
+      final a = await boot();
+      a.bprog.answer('公司', true);
+      await saveUndoSnapshot(a);
+      a.bprog.answer('公司', true);
+      a.bprog.answer('公司', true);
+      final cloud = makeBackupBytes(a);
+      expect(await restoreUndoSnapshot(a), isTrue);
+      expect(a.bprog.n('公司'), 1);
+      connect(a);
+      addTearDown(a.driveSync.dispose);
+      var uploads = 0;
+      Native.callTest = (m, v) async {
+        if (m == 'driveDownload') return {'bytes': cloud};
+        if (m == 'driveUpload') {
+          uploads++;
+          return {'ok': true, 'syncedAt': 1};
+        }
+        return null;
+      };
+      expect(await a.driveSync.syncNow(a), isTrue);
+      expect(a.bprog.n('公司'), 1);
+      expect(uploads, 1);
+      expect(a.note.containsKey(undoneKey), isFalse);
+    });
+
+    test('a Drive copy made after the Undo, by another phone, is still merged', () async {
+      final a = await boot();
+      a.bprog.answer('公司', true);
+      await saveUndoSnapshot(a);
+      a.bprog.answer('公司', true);
+      expect(await restoreUndoSnapshot(a), isTrue);
+      a.note[undoneKey] = (a.note[undoneKey] as num) - 60000;
+      final other = await boot();
+      other.bprog.answer('发票', true);
+      final cloud = makeBackupBytes(other);
+      connect(a);
+      addTearDown(a.driveSync.dispose);
+      Native.callTest = (m, v) async {
+        if (m == 'driveDownload') return {'bytes': cloud};
+        if (m == 'driveUpload') return {'ok': true, 'syncedAt': 1};
+        return null;
+      };
+      expect(await a.driveSync.syncNow(a), isTrue);
+      expect(a.bprog.n('发票'), 1);
     });
   });
 }
