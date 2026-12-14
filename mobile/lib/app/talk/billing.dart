@@ -72,9 +72,7 @@ final _meansVoucher = RegExp(
   r'以.{0,5}(?:代金券|礼券|礼卡|购物卡|积分)|退.{0,10}(?:代金券|礼券|礼卡|积分|购物卡)',
 );
 final _thousands = RegExp(r'(?<=[0-9]),(?=[0-9]{3}(?:[^0-9]|$))');
-final _colloquialAmount = RegExp(r'([百千万])([一二两三四五六七八九])$');
 final _decSplit = RegExp(r'[.．点]');
-const _spokenPlace = {'百': 10, '千': 100, '万': 1000};
 
 int? _cents(RegExpMatch? amount) {
   if (amount == null) return null;
@@ -83,12 +81,7 @@ int? _cents(RegExpMatch? amount) {
   var yuan = TalkNlu.readNumber(pieces.first)?.toInt();
   if (yuan == null || yuan < 0 || yuan > 10000000) return null;
   if (pieces.length == 1) {
-    final short = _colloquialAmount.firstMatch(raw);
-    if (short != null) {
-      yuan +=
-          TalkNlu.readNumber(short[2]!)!.toInt() *
-          (_spokenPlace[short[1]]! - 1);
-    }
+    // 两百五 = 250 is read by TalkNlu.readNumber itself (QA N4, 14 Dec 2026)
     final dimes = TalkNlu.readNumber(amount[2] ?? '')?.toInt() ?? 0;
     final pennies = TalkNlu.readNumber(amount[3] ?? '')?.toInt() ?? 0;
     return yuan * 100 + dimes * 10 + pennies;

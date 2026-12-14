@@ -154,7 +154,7 @@ class TalkDialog {
   static final _dialogPolite = RegExp(r'您|请|麻烦|贵公司|不好意思|谢谢|感谢');
 
   static final _money = RegExp(
-    r'([0-9零〇一二两三四五六七八九十百千万]+)(?:[点.．]([0-9零〇一二三四五六七八九]+))?\s*(?:元|块钱|块)'
+    r'([0-9零〇一二两三四五六七八九十百千万]+)(?:[点.．]([0-9零〇一二三四五六七八九]+))?\s*(?:元|块钱|块(?!儿))'
     r'(?:\s*([0-9零〇一二两三四五六七八九])(?:角|毛))?'
     r'(?:\s*[0零〇]?([0-9零〇一二两三四五六七八九])分|\s*(半|[0-9零〇一二两三四五六七八九])(?=$|[，。！？,.!?、\s的了整钱]))?',
   );
@@ -165,9 +165,15 @@ class TalkDialog {
     r'不是[0-9零〇一二两三四五六七八九十百千万]+(?:箱|件|元|天|年)[，,]?是)'
     r'(?=[0-9零〇一二两三四五六七八九十百千万])',
   );
-  static final _choice = RegExp(r'或者?|还是|二选一');
+  // 或者/或 and 二选一 offer a choice whenever two amounts are named. 还是 is a choice only between two amounts
+  // (二十箱还是三十箱); otherwise it means "still" (还是老样子, 批发价还是每件二十元: QA M6, 14 Dec 2026).
+  static final _choice = RegExp(r'或者?|二选一');
   static final _sharedUnitChoice = RegExp(
     r'[0-9零〇一二两三四五六七八九十百千万]\s*(?:或者?|还是)\s*[0-9零〇一二两三四五六七八九十百千万]',
+  );
+  static final _haishiBetween = RegExp(
+    r'[0-9零〇一二两三四五六七八九十百千万]\s*(?:箱|件|元|块|年|天|折|[%％]|个|台|吨|周|月|号)[^。；;！!]{0,12}?还是'
+    r'[^。；;！!]{0,12}?[0-9零〇一二两三四五六七八九十百千万]',
   );
   static final _deniedNumber = RegExp(r'不是(?=[0-9零〇一二两三四五六七八九十百千万])');
   static final _nonzero = RegExp('[^0零〇]');
@@ -245,7 +251,7 @@ class TalkDialog {
 
   bool _acceptPractice(String norm, List<String> firm) {
     final goal = sc.practice!;
-    if (_choice.hasMatch(norm) && (_sharedUnitChoice.hasMatch(norm) || _amounts(norm).length > 1)) {
+    if (_sharedUnitChoice.hasMatch(norm) || _haishiBetween.hasMatch(norm) || (_choice.hasMatch(norm) && _amounts(norm).length > 1)) {
       return false;
     }
     bool does(String t) => goal.detail.hasMatch(t) && goal.action.hasMatch(t.replaceAll(goal.detail, '〇'));

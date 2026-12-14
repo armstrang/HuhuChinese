@@ -760,28 +760,35 @@ class TalkNlu {
       // 八五 → 85, 九 → 9
       return int.parse(s.runes.map((r) => _digit[String.fromCharCode(r)]!).join());
     }
-    var total = 0, cur = 0;
+    // unit = the unit just before a last bare digit: 三千五 = 3500, 两万三千五 = 23500, 两万五 = 25000;
+    // after 零 the digit stays itself (两万零五 = 20005).
+    var total = 0, cur = 0, unit = 0;
     for (final r in s.runes) {
       final ch = String.fromCharCode(r);
       if (_digit.containsKey(ch)) {
         cur = _digit[ch]!;
+        if (cur == 0) unit = 0;
       } else if (ch == '十') {
         total += (cur == 0 ? 1 : cur) * 10;
         cur = 0;
+        unit = 10;
       } else if (ch == '百') {
         total += (cur == 0 && total == 0 ? 1 : cur) * 100;
         cur = 0;
+        unit = 100;
       } else if (ch == '千') {
         total += (cur == 0 && total == 0 ? 1 : cur) * 1000;
         cur = 0;
+        unit = 1000;
       } else if (ch == '万') {
         total = (total + (cur == 0 && total == 0 ? 1 : cur)) * 10000;
         cur = 0;
+        unit = 10000;
       } else {
         return null;
       }
     }
-    return total + cur;
+    return total + (unit >= 100 ? cur * unit ~/ 10 : cur);
   }
 
   static final _zhe = RegExp('([零一二两三四五六七八九十点\\d.．]{1,4})折');
