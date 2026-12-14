@@ -193,7 +193,14 @@ class SpeakingCopy {
       ? _t('${min ~/ 60} jam lalu', '${min ~/ 60} h ago', '${min ~/ 60} ชั่วโมงที่แล้ว', '${min ~/ 60} giờ trước')
       : date;
   String get bkDriveDisconnected => _t('Sinkronisasi Google Drive diputus.', 'Google Drive sync disconnected.', 'ยกเลิกการเชื่อมต่อ Google Drive แล้ว', 'Đã ngắt đồng bộ Google Drive.');
+  String get bkTooLarge => _t(
+    'Cadangan melebihi batas 16 MiB. Progres tetap di perangkat ini. Jangan hapus data aplikasi.',
+    'Backup exceeds the 16 MiB limit. Progress remains on this device. Do not clear app data.',
+    'ข้อมูลสำรองเกินขีดจำกัด 16 MiB ความคืบหน้ายังอยู่ในอุปกรณ์นี้ โปรดอย่าล้างข้อมูลแอป',
+    'Bản sao lưu vượt giới hạn 16 MiB. Tiến độ vẫn còn trên thiết bị này. Đừng xóa dữ liệu ứng dụng.',
+  );
   String bkDriveErr(String code) => switch (code) {
+    'backup_too_large' => bkTooLarge,
     'no_gms' => _t(
       'Google Play Services tidak tersedia di perangkat ini. Gunakan cadangan file .huhulingo di bawah.',
       'Google Play Services is unavailable on this device. Use .huhulingo file backup below.',

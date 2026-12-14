@@ -44,7 +44,7 @@ List<int> _unb64(String t) {
 
 const int _maxDecompressedBytes = 16 * 1024 * 1024; // 16 MB safety cap against zip-bomb payloads
 const List<int> _huhuMagic = [0x48, 0x55, 0x48, 0x55, 0x32, 0x0A]; // "HUHU2\n"
-final _rawEnc = ZLibCodec(raw: true, level: 9);
+final _rawEnc = ZLibCodec(raw: true, level: 6);
 
 /// Inflates a backup, refusing more than [_maxDecompressedBytes]. The bytes are gathered in a [BytesBuilder] (one
 /// byte each; a growing `List<int>` took 8 bytes per byte, over 128 MB for a big backup).
@@ -139,14 +139,48 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs}) {
 }
 
 /// Legacy single-line text code (kept for backward compatibility & tests).
-String makeCode(App a) => !a.canBackUpProgress() ? '' : 'XUECI1:${_b64(_rawEnc.encode(utf8.encode(jsJson(_buildPayload(a, includeLogs: false)))))}';
+String makeCode(App a) {
+  if (!a.canBackUpProgress()) return '';
+  final compressed = _compress(jsJson(_buildPayload(a, includeLogs: false)));
+  if (compressed.isEmpty) return '';
+  final code = 'XUECI1:${_b64(compressed)}';
+  return code.length <= _maxDecompressedBytes ? code : '';
+}
 
-/// Compact compressed binary `.huhulingo` payload (includes full answer logs by default).
+/// Compact binary payload. An empty result must never replace a good snapshot.
 Uint8List makeBackupBytes(App a, {bool includeLogs = true}) =>
     a.canBackUpProgress() ? _bytesOf(jsJson(_buildPayload(a, includeLogs: includeLogs))) : Uint8List(0);
 
+/// Only the immutable snapshot crosses the isolate boundary. Keep the app
+/// and the active Drive session on the main isolate.
+Future<Uint8List> prepareBackupBytes(App a) {
+  if (!a.canBackUpProgress()) return Future.value(Uint8List(0));
+  final snapshot = jsJson(_buildPayload(a, includeLogs: true));
+  const workerThreshold = 64 * 1024;
+  if (snapshot.length < workerThreshold) return Future.value(_bytesOf(snapshot));
+  return _encodeLargeBackup(snapshot);
+}
+
+Future<Uint8List> _encodeLargeBackup(String snapshot) async {
+  Uint8List work() => _bytesOf(snapshot);
+  try {
+    return await Isolate.run(work);
+  } on IsolateSpawnException {
+    return work();
+  }
+}
+
+// A small deflated payload can still exceed the reader's inflated limit.
+List<int> _compress(String payloadJson) {
+  if (payloadJson.length > _maxDecompressedBytes) return const [];
+  final raw = utf8.encode(payloadJson);
+  if (raw.length > _maxDecompressedBytes) return const [];
+  return _rawEnc.encode(raw);
+}
+
 Uint8List _bytesOf(String payloadJson) {
-  final compressed = _rawEnc.encode(utf8.encode(payloadJson));
+  final compressed = _compress(payloadJson);
+  if (compressed.isEmpty || compressed.length + _huhuMagic.length > _maxDecompressedBytes) return Uint8List(0);
   final out = Uint8List(_huhuMagic.length + compressed.length);
   out.setRange(0, _huhuMagic.length, _huhuMagic);
   out.setRange(_huhuMagic.length, out.length, compressed);
@@ -612,6 +646,13 @@ Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, b
   // v2.0.8: the restore writes part after part. When one part fails on odd data, everything goes back to this
   // copy of the progress from just before, so the phone never keeps half old, half new progress.
   final before = jsJson(_buildPayload(a, includeLogs: true));
+  // Validate Undo before any destructive writes. Keep the previous snapshot
+  // if the current data would exceed the reader's limit.
+  final undoBytes = saveUndo && !repair ? _bytesOf(before) : null;
+  if (undoBytes != null && undoBytes.isEmpty) {
+    a.toast(SpeakingCopy(a.lang).bkTooLarge, 5000);
+    return false;
+  }
   undoNotSaved = false;
   // Retain the previous Undo until the new change has persisted.
   final answers = <void Function()>[];
@@ -626,8 +667,8 @@ Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, b
       if (repair) {
         // Never publish an incomplete starting state as a healthy Undo target.
         await clearUndoSnapshot();
-      } else if (saveUndo) {
-        undoNotSaved = !await saveUndoSnapshot(a, bytes: _bytesOf(before));
+      } else if (undoBytes != null) {
+        undoNotSaved = !await saveUndoSnapshot(a, bytes: undoBytes);
       }
       return true;
     }

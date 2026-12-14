@@ -171,44 +171,45 @@ class _BackupState extends State<_Backup> {
     return '${copy.storePartial} ($affected)';
   }
 
-  Future<void> _saveFile() async {
-    if (_busy) return;
-    final c = SpeakingCopy(app.lang);
-    final bytes = makeBackupBytes(app, includeLogs: true);
-    if (bytes.isEmpty) {
-      app.warnStorage();
-      _say(_storageWarning(SpeakingCopy(app.lang)), true);
-      return;
-    }
-    setState(() => _busy = true);
-    final name = backupFilename(app.nowMs());
-    final ok = await Native.I.saveBackupFile(name, bytes);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (ok) {
-      app.bkNoted();
-      app.toast(c.bkSavedOk);
-      _say(c.bkSavedOk, false);
-    } else {
-      _say(c.bkSaveFail, true);
-    }
-  }
+  Future<void> _saveFile() => _exportFile(share: false);
+  Future<void> _shareFile() => _exportFile(share: true);
 
-  Future<void> _shareFile() async {
-    if (_busy) return;
-    final bytes = makeBackupBytes(app, includeLogs: true);
-    if (bytes.isEmpty) {
-      app.warnStorage();
-      _say(_storageWarning(SpeakingCopy(app.lang)), true);
-      return;
-    }
+  Future<void> _exportFile({required bool share}) async {
+    if (_busy || app.restoring) return;
+    final c = SpeakingCopy(app.lang);
     setState(() => _busy = true);
-    final name = backupFilename(app.nowMs());
-    final subject = app.t.bkShareText(bkDate(app.nowMs()));
-    final ok = await Native.I.shareBackupFile(name, bytes, subject);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (ok) app.bkNoted();
+    try {
+      final bytes = await prepareBackupBytes(app);
+      if (!mounted) return;
+      if (bytes.isEmpty || app.restoring || !app.canBackUpProgress()) {
+        if (bytes.isEmpty && app.canBackUpProgress()) {
+          _say(c.bkTooLarge, true);
+        } else {
+          app.warnStorage();
+          _say(_storageWarning(c), true);
+        }
+        return;
+      }
+      final now = app.nowMs();
+      final name = backupFilename(now);
+      final ok = share
+          ? await Native.I.shareBackupFile(name, bytes, app.t.bkShareText(bkDate(now)))
+          : await Native.I.saveBackupFile(name, bytes);
+      if (!mounted) return;
+      if (ok) {
+        app.bkNoted();
+        if (!share) {
+          app.toast(c.bkSavedOk);
+          _say(c.bkSavedOk, false);
+        }
+      } else if (!share) {
+        _say(c.bkSaveFail, true);
+      }
+    } catch (_) {
+      if (mounted) _say(c.bkSaveFail, true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _pickFile() async {

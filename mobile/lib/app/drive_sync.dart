@@ -245,9 +245,11 @@ class DriveSyncController extends ChangeNotifier {
       // is what the upload holds: progress made while it travels stays pending.
       final gen = _gen;
       final sig = a.driveSig();
-      final mergedBytes = makeBackupBytes(a, includeLogs: true);
-      if (mergedBytes.isEmpty || a.restoring) {
-        _emit(_st.copyWith(syncing:false, pendingUpload:true, errorCode:'local_unavailable'));
+      final mergedBytes = await prepareBackupBytes(a);
+      if (mergedBytes.isEmpty || a.restoring || !a.canBackUpProgress()) {
+        final oversized = mergedBytes.isEmpty && a.canBackUpProgress();
+        _emit(_st.copyWith(syncing: false, pendingUpload: true,
+            errorCode: oversized ? 'backup_too_large' : 'local_unavailable'));
         return false;
       }
       final up = await Native.I.driveUpload(mergedBytes);

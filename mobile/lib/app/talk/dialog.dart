@@ -148,7 +148,6 @@ class TalkDialog {
       r'再说|看看(?:能不能|再说)|再看看|考虑(?:一下|考虑)?$|要考虑|没空|休息|不在|要先|得先|先要');
   static final _practiceInstead = RegExp(r'只能|只接受|只有|最多|顶多|而是');
   static final _practiceModelSpace = RegExp(r'([A-Za-zａ-ｚＡ-Ｚ])\s+型');
-  static final _practiceColloquial = RegExp(r'(块钱|块)(?=[，。！？,!?]|$|的|每|一)');
   static final _practiceZheDot = RegExp(r'([零一二三四五六七八九])点([一二三四五六七八九])折');
   static final _practicePoliteCue = RegExp(r'您|请|谢谢');
   static final _shortColorConfirm = RegExp(r'^(?:是|对|可以|换|就用)?(?:蓝|红|黑|白)(?:色(?:款|的)?|款|的|版)(?:没问题|可以)?$');
@@ -156,9 +155,16 @@ class TalkDialog {
 
   static final _money = RegExp(
     r'([0-9零〇一二两三四五六七八九十百千万]+)(?:[点.．]([0-9零〇一二三四五六七八九]+))?\s*(?:元|块钱|块)'
-    r'(?:\s*([0-9零〇一二两三四五六七八九])(?:角|毛))?(?:\s*([0-9零〇一二两三四五六七八九])分)?',
+    r'(?:\s*([0-9零〇一二两三四五六七八九])(?:角|毛))?'
+    r'(?:\s*[0零〇]?([0-9零〇一二两三四五六七八九])分|\s*(半|[0-9零〇一二两三四五六七八九])(?=$|[，。！？,.!?、\s的了整钱]))?',
   );
   static final _correction = RegExp(r'说错(?:了)?|更正(?:一下)?|不对(?!劲)|改口|应该是|准确地说|而是(?=[0-9零〇一二两三四五六七八九十百千万])');
+  // Explicit revised quantity, including transcripts without punctuation.
+  static final _revision = RegExp(
+    r'(?:实际(?:上)?只(?:有|剩)|现在只有|(?:现在)?只剩(?:下)?|改成|改为|最终(?:确认|只能(?:提供|供应)?)|'
+    r'不是[0-9零〇一二两三四五六七八九十百千万]+(?:箱|件|元|天|年)[，,]?是)'
+    r'(?=[0-9零〇一二两三四五六七八九十百千万])',
+  );
   static final _choice = RegExp(r'或者?|还是|二选一');
   static final _sharedUnitChoice = RegExp(
     r'[0-9零〇一二两三四五六七八九十百千万]\s*(?:或者?|还是)\s*[0-9零〇一二两三四五六七八九十百千万]',
@@ -171,8 +177,11 @@ class TalkDialog {
   static String _price(Match m) {
     final whole = m[1]!;
     final decimal = m[2];
-    final jiao = TalkNlu.readNumber(m[3] ?? '0')?.toInt() ?? 0;
-    final fen = TalkNlu.readNumber(m[4] ?? '0')?.toInt() ?? 0;
+    // 二十块五 = 20.50, 二十块五毛二 = 20.52, 二十元零五分 = 20.05.
+    // The boundary avoids treating the 一 in 二十元一件 as change.
+    final tail = m[5] == '半' ? '5' : m[5];
+    final jiao = TalkNlu.readNumber(m[3] ?? tail ?? '0')?.toInt() ?? 0;
+    final fen = TalkNlu.readNumber(m[4] ?? (m[3] != null ? tail : null) ?? '0')?.toInt() ?? 0;
     if (decimal != null && _nonzero.hasMatch(decimal)) return '$whole点$decimal元';
     if (jiao + fen > 0) return '$whole点$jiao$fen元';
     return '$whole元';
@@ -181,7 +190,6 @@ class TalkDialog {
   static String _normalizePractice(String text) {
     var s = TalkNlu.repair(text, protectAmounts: true)
         .replaceAll('礼拜', '星期')
-        .replaceAllMapped(_practiceColloquial, (_) => '元')
         .replaceAllMapped(_practiceModelSpace, (m) {
           final cu = m[1]!.codeUnitAt(0);
           final ch = cu >= 0xFF21 && cu <= 0xFF3A
@@ -213,18 +221,30 @@ class TalkDialog {
   /// display only, the reply is still judged by [practiceAccepted]
   ({bool action, bool detail, bool polite}) practiceSteps(String text) {
     final goal = sc.practice!;
-    final norm = _normalizePractice(text);
+    final reading = _practiceReading(text);
     return (
-      action: goal.action.hasMatch(norm),
-      detail: goal.detail.hasMatch(norm),
+      action: goal.action.hasMatch(reading.norm),
+      detail: reading.firm.any(goal.detail.hasMatch),
       polite: _practicePoliteCue.hasMatch(text),
     );
   }
 
-  bool practiceAccepted(String text) {
-    final goal = sc.practice!;
+  // Recognition, feedback, scoring and reply consume the same reading.
+  // Only remember the last utterance on this dialog, never another goal.
+  ({String text, String norm, List<String> firm, bool accepted})? _lastPractice;
+
+  ({String text, String norm, List<String> firm, bool accepted}) _practiceReading(String text) {
+    final last = _lastPractice;
+    if (last != null && last.text == text) return last;
     final norm = _normalizePractice(text);
     final firm = _practiceCommitments(norm);
+    return _lastPractice = (text: text, norm: norm, firm: firm, accepted: _acceptPractice(norm, firm));
+  }
+
+  bool practiceAccepted(String text) => _practiceReading(text).accepted;
+
+  bool _acceptPractice(String norm, List<String> firm) {
+    final goal = sc.practice!;
     if (_choice.hasMatch(norm) && (_sharedUnitChoice.hasMatch(norm) || _amounts(norm).length > 1)) {
       return false;
     }
@@ -232,15 +252,15 @@ class TalkDialog {
     if (firm.any(does)) return true;
     // the detail in one clause and the action in another, only when nothing was turned down or offered instead
     // (一年太长，我们同意续签半年 / 南门仓库太远了，我们只能送到办公室)
+    if (firm.length < 2 || firm.any(_practiceInstead.hasMatch)) return false;
     final whole = commitmentClauses(norm, firmOnly: true);
-    if (whole.length != firm.length || firm.any(_practiceInstead.hasMatch)) return false;
-    return firm.length >= 2 && does(firm.join('，'));
+    return whole.length == firm.length && does(firm.join('，'));
   }
 
   /// the task's detail (the number, the model, the amount) in a firm clause that is not a question and not refused
   bool practiceDetailFirm(String text) {
     final goal = sc.practice!;
-    return _practiceCommitments(_normalizePractice(text)).any(goal.detail.hasMatch);
+    return _practiceReading(text).firm.any(goal.detail.hasMatch);
   }
 
   /// 2.1 · BCT scoring honesty (an eval of every practice task found 17 % of wrong replies accepted): the clauses of a
@@ -250,21 +270,31 @@ class TalkDialog {
   /// (发货清单 holds 发货). A hedge or a complaint about the detail (太长, 有点难, 还在核实, 没空) commits to nothing.
   List<String> _practiceCommitments(String norm) {
     final goal = sc.practice!;
-    final corrections = _correction.allMatches(norm).toList();
-    if (corrections.isNotEmpty) {
-      final last = corrections.last;
+    Match? last;
+    for (final marker in _correction.allMatches(norm)) {
+      last = marker;
+    }
+    for (final marker in _revision.allMatches(norm)) {
+      if (last != null && marker.start <= last.start) continue;
+      final next = _amounts(norm.substring(marker.end)).firstOrNull;
+      if (next == null || !_expectedAmounts.any((a) => a.$1 == next.$1)) continue;
+      // A later delivery time, for instance, cannot replace a price.
+      if (_amounts(norm.substring(0, marker.start)).any((a) => a.$1 == next.$1)) last = marker;
+    }
+    if (last != null) {
       final earlier = norm.substring(0, last.start);
       norm = norm.substring(last.end);
       // A correction can supply just the quantity. Carry the confirmed
       // action, never any part of the superseded amount.
       if (!goal.action.hasMatch(norm) && _amounts(norm).isNotEmpty) {
         for (final clause in commitmentClauses(earlier, firmOnly: true).reversed) {
-          if (clause.q || clause.cond || quotedCommitment(clause.text) ||
+          if (clause.q || clause.cond || _practiceAskEnd.hasMatch(clause.text) || quotedCommitment(clause.text) ||
               _practiceNeg.hasMatch(clause.text) || _practiceHedge.hasMatch(clause.text)) {
             continue;
           }
           final verb = goal.action.firstMatch(clause.text)?[0];
           if (verb != null && _amounts(clause.text).isNotEmpty) {
+            if (_practiceAskEnd.hasMatch(norm.replaceFirst(RegExp(r'[，。,.!！?？]*$'), ''))) return const [];
             norm = norm.replaceFirst(RegExp(r'[，。,.!！]*$'), verb);
             break;
           }
@@ -283,7 +313,7 @@ class TalkDialog {
         firm.clear();
         continue;
       }
-      if (c.q || c.cond || quotedCommitment(c.text) || _practiceGivenUp.hasMatch(c.text)) continue;
+      if (c.q || c.cond || _practiceAskEnd.hasMatch(c.text) || quotedCommitment(c.text) || _practiceGivenUp.hasMatch(c.text)) continue;
       final clean = c.text.replaceAll(_practicePolite, '');
       if (_deniedNumber.hasMatch(clean) || _practiceNeg.hasMatch(clean) || _practiceHedge.hasMatch(clean)) continue;
       firm.add(c.text);
@@ -403,8 +433,10 @@ class TalkDialog {
     }
   }
 
+  late final _expectedAmounts = _amounts(_normalizePractice(sc.practice!.example.zh)).toList();
+
   bool _differentAmount(String clause) {
-    final expected = _amounts(_normalizePractice(sc.practice!.example.zh)).toList();
+    final expected = _expectedAmounts;
     if (expected.isEmpty) return false;
     return _amounts(clause).any((v) => expected.any((e) => e.$1 == v.$1) && !expected.contains(v));
   }
@@ -417,7 +449,7 @@ class TalkDialog {
       // A different offer for this action is relevant even when the target
       // transcript ranks first. Silence and fragments contain no offer.
       final goal = sc.practice!;
-      final clauses = _practiceCommitments(_normalizePractice(text));
+      final clauses = _practiceReading(text).firm;
       if (clauses.any((s) => goal.action.hasMatch(s) && (goal.otherDetails.any((re) => re.hasMatch(s)) || _differentAmount(s)))) {
         return const {'practice': 'different'};
       }
@@ -461,7 +493,7 @@ class TalkDialog {
       if (practiceAccepted(text)) return _practicePoliteCue.hasMatch(text) ? 10 : 8;
       // the task's detail said firmly in other words: close, and said so
       if (practiceDetailFirm(text)) return 6;
-      return goal.action.hasMatch(_normalizePractice(text)) ? 4 : (forwardOnly ? 0 : 1);
+      return goal.action.hasMatch(_practiceReading(text).norm) ? 4 : (forwardOnly ? 0 : 1);
     }
     final frames = contextualFrames(text, recognized);
     final keys = frames.map((f) => f.key).toSet();
