@@ -344,7 +344,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   Future<void> _transcribeRecording() async {
     final session = _session;
     setState(() => _sending = true);
-    await app.prepareSpeech(); // the model may still be downloading or loading
+    await app.speechReadyWithin(); // the model may still be downloading or loading: bounded
     if (!mounted || session != _session) return;
     final heard = await Native.I.talkAudioSend(
       recordedMs: _recordedMs,

@@ -272,7 +272,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
         return;
       }
       setState(() => _sending = true);
-      await app.prepareSpeech(); // the model may still be downloading or loading
+      await app.speechReadyWithin(); // the model may still be downloading or loading: bounded
       if (!mounted || _runSeq != seq) return;
       final heard = await Native.I.talkAudioSend(
         recordedMs: _recordedMs,

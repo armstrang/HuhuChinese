@@ -969,6 +969,12 @@ class App extends ChangeNotifier {
     return f;
   }
 
+  /// [prepareSpeech] for a recording already made: waits at most [max]. While Play still downloads the model (or
+  /// waits for Wi-Fi) the recording goes to the phone's own recognizer instead, never to a screen stuck on sending
+  /// (QA audit 14 Dec). 'wait' = not ready in time.
+  Future<String> speechReadyWithin([Duration max = const Duration(seconds: 15)]) =>
+      prepareSpeech().timeout(max, onTimeout: () => 'wait');
+
   Future<String> _prepareSpeech() async {
     int? shown; // the notice this prepare put up
     Timer? slow;
