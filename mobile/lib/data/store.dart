@@ -354,8 +354,14 @@ class Store {
       if (e is! List) return;
       final l = List<dynamic>.of(e);
       if (l.length < 3) {
+        // a short v1 row gets 0, never null: validStatsRow rejects null, and one rejected row would protect the
+        // whole category and stop backups (audit a9b0d80, R1)
         while (l.length < 2) {
-          l.add(null);
+          l.add(0);
+        }
+        for (var i = 0; i < 2; i++) {
+          final v = l[i];
+          if (v is! num || !v.isFinite || v < 0) l[i] = 0;
         }
         l.add(cli(i32(l[0]) - i32(l[1]), 0, 20));
       }

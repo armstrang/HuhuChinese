@@ -66,7 +66,7 @@ class MainActivity : FlutterActivity() {
     private fun handleBackupViewIntent(intent: Intent?) {
         if (intent?.action != Intent.ACTION_VIEW) return
         val uri = intent.data ?: return
-        if (uri.scheme != "content" && uri.scheme != "file") return
+        if (uri.scheme != "content") return
         if (!pendingBackups.offer(uri.toString())) {
             invokeUi("backupQueueFull", null)
             return

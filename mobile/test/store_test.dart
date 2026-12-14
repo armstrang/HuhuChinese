@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:xueci/data/progress_rows.dart';
 import 'package:xueci/data/store.dart';
 
 void main() {
@@ -16,6 +17,19 @@ void main() {
     expect((s.get('mm_stats', {}) as Map)['1:爱'], hasLength(3));
     s.flush();
     expect(be.loadAll()['hsk16_theme'], '"dark"');
+  });
+
+  test('short or damaged v1.x rows become 0, so the stats stay valid and backups keep working', () {
+    final be = MemoryBackend({});
+    final s = Store(be)
+      ..open(legacy: {'mm_stats': '{"1:爱":[3],"1:八":[],"1:人":[2,null],"1:大":["x",1]}'});
+    s.migrate({'1:爱', '1:八', '1:人', '1:大'});
+    final st = s.get('mm_stats', {}) as Map;
+    expect(st['1:爱'], [3, 0, 3]);
+    expect(st['1:八'], [0, 0, 0]);
+    expect(st['1:人'], [2, 0, 2]);
+    expect(st['1:大'], [0, 1, 0]);
+    expect(validProgressRows('mm_stats', st), isTrue);
   });
 
   test('a store that already moved ignores v1.x data', () {
