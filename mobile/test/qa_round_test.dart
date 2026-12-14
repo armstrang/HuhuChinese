@@ -1,0 +1,101 @@
+// QA audit, 14 Dec 2026 (qa-huhu/audit-qa-2026-12-14.md): fixes made in the engineer's second local round.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:xueci/app/app.dart';
+import 'package:xueci/app/backup.dart';
+import 'package:xueci/app/native.dart';
+import 'package:xueci/data/progress_rows.dart';
+import 'package:xueci/data/store.dart';
+import 'package:xueci/engine/learn.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  Native.off = true;
+
+  group('B1: an answer timed while the clock went back', () {
+    final bad = [1765700000000, '1:爱', 'm', 3, -42, 0, 0];
+    final ok1 = [1765600000000, '1:你', 'm', 3, 12, 0, 0];
+    final ok2 = [1765800000000, '1:好', 'f', 1, 30, 0, 0];
+    final later = [1765900000000, '1:我', 's', 3, 8, 0, 0];
+
+    test('a row with a negative time is kept as 0', () {
+      final rows = [ok1, bad];
+      final fixed = repairLogRows(rows);
+      expect(fixed, isNot(same(rows)));
+      expect((fixed[1] as List)[4], 0);
+      expect(bad[4], -42, reason: 'the original row is not changed in place');
+      expect(validProgressRows('xc_log', fixed), isTrue);
+      expect(repairLogRows([ok1, ok2]), isA<List>());
+      final clean = [ok1, ok2];
+      expect(repairLogRows(clean), same(clean));
+    });
+
+    test('a saved log with such a row opens, saves again and does not lock backups', () {
+      final dir = Directory.systemTemp.createTempSync('xc_b1_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File('${dir.path}/xc_log.json').writeAsStringSync(jsonEncode([ok1, bad, ok2]));
+      final s = Store(FileBackend(dir))..open();
+      final rows = s.get('xc_log') as List;
+      expect(rows.length, 3);
+      expect((rows[1] as List)[4], 0);
+      expect(s.canPersist, isTrue);
+      expect(s.protectedKeys, isEmpty);
+      s.flush();
+      final again = Store(FileBackend(dir))..open();
+      expect(jsonDecode(File('${dir.path}/xc_log.json').readAsStringSync())[1][4], 0);
+      expect((again.get('xc_log') as List).length, 3);
+      expect(again.canPersist, isTrue);
+    });
+
+    test('a log locked by an earlier session gets its rows back in front of the answers given since', () {
+      final dir = Directory.systemTemp.createTempSync('xc_b1w_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File('${dir.path}/xc_log.json').writeAsStringSync(jsonEncode([ok1, bad, ok2]));
+      // what that session wrote aside: the healthy rows, then a new answer
+      File('${dir.path}/recovery_xc_log.json').writeAsStringSync(jsonEncode([ok1, ok2, later]));
+      final s = Store(FileBackend(dir))..open();
+      final rows = (s.get('xc_log') as List).map((r) => (r as List)[1]).toList();
+      expect(rows, ['1:你', '1:爱', '1:好', '1:我']);
+      expect(s.canPersist, isTrue);
+      s.flush();
+      expect(File('${dir.path}/recovery_xc_log.json').existsSync(), isFalse);
+      final again = Store(FileBackend(dir))..open();
+      expect((again.get('xc_log') as List).length, 4);
+    });
+
+    test('a working copy built from something else still wins, as the newest answers', () {
+      final dir = Directory.systemTemp.createTempSync('xc_b1x_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File('${dir.path}/xc_log.json').writeAsStringSync(jsonEncode([ok1, bad, ok2]));
+      File('${dir.path}/recovery_xc_log.json').writeAsStringSync(jsonEncode([later]));
+      final s = Store(FileBackend(dir))..open();
+      expect((s.get('xc_log') as List).map((r) => (r as List)[1]).toList(), ['1:我']);
+      expect(s.canPersist, isTrue);
+    });
+
+    test('the engine logs a negative time as 0 and never calls it easy', () async {
+      final a = await App.boot(backend: MemoryBackend(), sysLang: 'id');
+      final d = a.by(1).first;
+      a.lm.answer(d, Ans('m', true, ms: 1500));
+      final r = a.lm.answer(d, Ans('m', true, ms: -60000));
+      expect(a.lm.logR.last.ms, 0);
+      expect(r.g, lessThan(4));
+    });
+
+    test('a backup that carries such a row opens', () async {
+      final a = await App.boot(backend: MemoryBackend(), sysLang: 'id');
+      final d = a.by(1).first;
+      a.lm.answer(d, Ans('m', true, ms: 1500));
+      final bytes = makeBackupBytes(a);
+      final o = jsonDecode(utf8.decode(ZLibCodec(raw: true).decode(bytes.sublist(6)))) as Map;
+      (o['log'] as List).add([...(o['log'] as List).first as List]..[4] = -7);
+      final back = Uint8List.fromList([...utf8.encode('HUHU2\n'), ...ZLibCodec(raw: true).encode(utf8.encode(jsonEncode(o)))]);
+      final b = await readBackupBytes(a, back);
+      expect(b, isNotNull);
+      expect(b!.logs!.any((e) => e.ms == 0), isTrue);
+    });
+  });
+}

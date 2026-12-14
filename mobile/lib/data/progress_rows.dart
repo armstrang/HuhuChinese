@@ -64,6 +64,20 @@ bool validLogRow(Object? v) =>
     (v.length < 6 || v[5] == null || v[5] == 0 || v[5] is String) &&
     (v.length < 7 || _count(v[6]));
 
+/// Older versions logged a negative answer time when the phone's clock went back during a question (QA,
+/// 14 Dec 2026, B1). Such a row is kept with its time read as 0, so one clock change never locks the log.
+/// Returns [rows] itself when nothing needed repair.
+List repairLogRows(List rows) {
+  List? out;
+  for (var i = 0; i < rows.length; i++) {
+    final v = rows[i];
+    if (v is List && v.length >= 5 && v[4] is num && !((v[4] as num) >= 0)) {
+      (out ??= List.of(rows))[i] = List.of(v)..[4] = 0;
+    }
+  }
+  return out ?? rows;
+}
+
 bool validSpokenDay(Object? v) =>
     v is List &&
     v.length == 2 &&

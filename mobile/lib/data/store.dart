@@ -542,6 +542,13 @@ class Store {
     final pre = _pre.remove(k);
     try {
       final decoded = pre != null && identical(pre.$1, v) ? pre.$2 : _decode(k, v);
+      if ((k == 'xc_log' || k == 'xc_logA') && decoded is List) {
+        final fixed = repairLogRows(decoded);
+        if (!identical(fixed, decoded) && validProgressRows(k, fixed)) {
+          final rows = _adoptRepairedLog(k, decoded, fixed);
+          if (rows != null) return rows;
+        }
+      }
       if (backend is FileBackend && !validProgressRows(k, decoded)) {
         if ((k == 'xc_log' || k == 'xc_logA') && decoded is List) {
           return _protect(k, decoded.where(validLogRow).toList());
@@ -554,6 +561,41 @@ class Store {
       if (backend is FileBackend) return _protect(k, fallback);
       return fallback;
     }
+  }
+
+  /// A log whose only fault was a negative answer time (B1). Earlier sessions kept such a file aside and wrote
+  /// new answers to a working copy (its healthy rows, then the new ones): put the repaired rows back in front of
+  /// those new answers, save the whole log again and let backups and Drive run.
+  List? _adoptRepairedLog(String k, List original, List fixed) {
+    var rows = fixed;
+    final copy = _working[k];
+    if (copy != null) {
+      Object? w;
+      try {
+        w = _decode(k, copy);
+      } on FormatException {
+        w = null;
+      }
+      final newer = w is List ? repairLogRows(w) : null;
+      // a working copy this check cannot vouch for stays where it is, and so does the protection
+      if (newer == null || !validProgressRows(k, newer)) return null;
+      final healthy = original.where(validLogRow).toList();
+      // built from this file: its healthy rows, then the answers given since. Otherwise it holds the newest
+      // answers and wins as it is.
+      rows = _startsWith(newer, healthy) ? [...fixed, ...newer.sublist(healthy.length)] : newer;
+      _working.remove(k);
+      _dirty.add('$_prefix$k');
+    }
+    put(k, jsJson(rows));
+    return rows;
+  }
+
+  static bool _startsWith(List rows, List head) {
+    if (rows.length < head.length) return false;
+    for (var i = 0; i < head.length; i++) {
+      if (jsJson(rows[i]) != jsJson(head[i])) return false;
+    }
+    return true;
   }
 
   void set(String k, Object? v) => put(k, jsJson(v));

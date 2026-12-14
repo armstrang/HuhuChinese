@@ -523,7 +523,7 @@ class LM {
   int _grade(Ans o, Mem e) {
     final med = medMs(o.q);
     var g = o.ms <= med * 1.8 && !o.hint ? 3 : 2;
-    if (g == 3 && o.ms < med * 0.6 && e.w.isNotEmpty && e.w[1] >= 3 && !const {'m', 'cm', 'cu'}.contains(o.q)) g = 4;
+    if (g == 3 && o.ms >= 0 && o.ms < med * 0.6 && e.w.isNotEmpty && e.w[1] >= 3 && !const {'m', 'cm', 'cu'}.contains(o.q)) g = 4;
     return g;
   }
 
@@ -555,7 +555,8 @@ class LM {
         (o.exam ? 8 : 0) |
         (o.placement ? 16 : 0) |
         (o.hint ? 32 : 0);
-    final ms = math.min(9999, jsRound(o.ms / 100));
+    // a clock moved back mid-question gives a negative time: log it as 0, never a row the store refuses (B1)
+    final ms = math.max(0, math.min(9999, jsRound(o.ms / 100)));
     if (o.exam && had == null && !o.ok) {
       _logPush(LogE(t, id, o.q, 1, ms, o.x, flags));
       if (o.x != null) _addConf(id, o.x!);

@@ -336,6 +336,7 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
       known(e.key.toString()) && !validMemoryRow(e.value)))) {
     return null;
   }
+  if (o['log'] is List) o['log'] = repairLogRows(o['log'] as List);
   if (o['log'] != null && !validProgressRows('xc_log', o['log'])) return null;
   final st = <String, List<num>>{};
   (o['stats'] as Map).forEach((k, e) {
