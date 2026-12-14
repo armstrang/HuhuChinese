@@ -158,8 +158,11 @@ class TalkDialog {
     r'([0-9零〇一二两三四五六七八九十百千万]+)(?:[点.．]([0-9零〇一二三四五六七八九]+))?\s*(?:元|块钱|块)'
     r'(?:\s*([0-9零〇一二两三四五六七八九])(?:角|毛))?(?:\s*([0-9零〇一二两三四五六七八九])分)?',
   );
-  static final _correction = RegExp(r'说错(?:了)?|更正(?:一下)?|不对(?!劲)|改口|应该是|准确地说');
+  static final _correction = RegExp(r'说错(?:了)?|更正(?:一下)?|不对(?!劲)|改口|应该是|准确地说|而是(?=[0-9零〇一二两三四五六七八九十百千万])');
   static final _choice = RegExp(r'或者?|还是|二选一');
+  static final _sharedUnitChoice = RegExp(
+    r'[0-9零〇一二两三四五六七八九十百千万]\s*(?:或者?|还是)\s*[0-9零〇一二两三四五六七八九十百千万]',
+  );
   static final _deniedNumber = RegExp(r'不是(?=[0-9零〇一二两三四五六七八九十百千万])');
   static final _nonzero = RegExp('[^0零〇]');
 
@@ -222,7 +225,9 @@ class TalkDialog {
     final goal = sc.practice!;
     final norm = _normalizePractice(text);
     final firm = _practiceCommitments(norm);
-    if (_choice.hasMatch(norm) && _amounts(norm).length > 1) return false;
+    if (_choice.hasMatch(norm) && (_sharedUnitChoice.hasMatch(norm) || _amounts(norm).length > 1)) {
+      return false;
+    }
     bool does(String t) => goal.detail.hasMatch(t) && goal.action.hasMatch(t.replaceAll(goal.detail, '〇'));
     if (firm.any(does)) return true;
     // the detail in one clause and the action in another, only when nothing was turned down or offered instead

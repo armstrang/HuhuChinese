@@ -536,6 +536,9 @@ class Store {
     try {
       final decoded = pre != null && identical(pre.$1, v) ? pre.$2 : _decode(k, v);
       if (backend is FileBackend && !validProgressRows(k, decoded)) {
+        if ((k == 'xc_log' || k == 'xc_logA') && decoded is List) {
+          return _protect(k, decoded.where(validLogRow).toList());
+        }
         return _protect(k, decoded);
       }
       return decoded;

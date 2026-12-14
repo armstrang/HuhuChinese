@@ -1,3 +1,44 @@
+# XueCi · Perbaikan audit main 7d4a7a3 · 14 Desember 2026
+
+Cabang kerja `fix/audit-7d4a7a3` berasal dari `7d4a7a302282f8322c97b2875425de09c56c6b31`. Tujuannya menutup delapan temuan audit dan enam skenario lanjutan tanpa mengganti desain, splash, versi aplikasi, waktu rekam HSKK atau model. Belum digabung ke main. Tidak ada APK, AAB, atau rilis.
+
+## Perubahan dan cara memeriksanya
+
+Lokasi kode berikut relatif terhadap mobile. Kasus tambahan memperluas beberapa temuan sebelumnya.
+
+| Kasus | Perubahan | Bukti pengujian |
+|---|---|---|
+| D1, R4 | app.dart, hskk.dart, me.dart dan backup.dart mencatat ulang tindakan pengguna jika penulisan gagal saat penggabungan | Dua jawaban bicara tetap dua setelah pembukaan ulang. Edit profil terakhir bertahan |
+| D2–D4, R3, R5 | progress_rows.dart, store.dart dan backup.dart memvalidasi baris sebelum menerima cadangan. Berkas lokal rusak tetap dilindungi. Pemulihan memerlukan data sah untuk kategori yang rusak | Baris bicara rusak memblokir unggahan. Empat kolom sy, sl, sp, tp yang rusak ditolak. Berkas lama tanpa kolom tersebut mempertahankan progres |
+| D6, U3 | drive_sync.dart dan backup_sheet.dart mengunci impor dan Undo sejak unduhan dimulai | Pengujian widget tidak membuka pemilih selama sinkronisasi dan Undo mengembalikan jawaban awal |
+| D8, R6 | Salinan Undo sebelumnya dipindahkan sebelum transaksi dan dikembalikan jika transaksi gagal. Bila penyimpanan Undo baru gagal, pembatalan hanya ada di memori selama sesi aktif. Perbaikan berkas rusak mengarsipkan data asli dan tidak menyediakan Undo ke kondisi rusak. Ada peringatan sebelum konfirmasi dalam empat bahasa | Dua proses Flutter terpisah mempertahankan sembilan ulasan setelah penulisan Undo gagal. Undo lama tidak muncul. Pemulihan gagal tetap menjaga salinan sah sebelumnya |
+| D5, R2 | Untuk BCT dan tata bahasa dengan menit dan jumlah ulasan sama, pilih satu baris utuh berdasarkan stabilitas lebih rendah, kesulitan lebih tinggi, lalu jumlah benar lebih rendah. Riwayat HSK mempertahankan jumlah kemunculan terbesar untuk setiap entri lengkap | Dua arah penggabungan memberi hasil yang sama. Dua jawaban berbeda tetap dua. Penggabungan berulang tidak menambah duplikat |
+| R1 | Simpan jumlah langkah HSKK yang terus bertambah. Hanya indeks pengambilan soal yang berputar | 24 dari 24 kelompok latihan dan simulasi ujian berpindah setelah melewati batas daftar dan penggabungan |
+| K1 | DriveSync.kt mengunggah ke nama sementara. DriveRotation.kt memeriksa hasil baca dan versi sebelum promosi, lalu menjaga cadangan sebelumnya sampai perubahan terlihat | 12 skenario Kotlin, termasuk baca gagal, data berbeda dan perubahan perangkat lain. Tes lama dengan asumsi unggahan langsung menjadi primer digantikan uji dua tahap |
+| Speak BCT | talk/dialog.dart dan talk/practice.dart memeriksa harga lengkap, alternatif yang belum pasti, penyangkalan dan koreksi akhir | 23 contoh audit sesuai makna. Seluruh 46 variasi sulit ditolak dan 260 perbandingan benar–salah tetap terdeteksi. Contoh tambahan ada di bct_final_amount_test.dart |
+
+## Verifikasi
+
+- Analisis Flutter bersih. Pengujian luas pada tahap perbaikan awal mencatat 688 lulus dan 3 dilewati. Setelah penyesuaian lanjutan, 135 tes terarah lulus. Pada tujuh berkas regresi baru, 29 tes lulus. Jumlah tersebut tumpang tindih. Dua tes BCT lulus lagi setelah perapian gaya penulisan.
+- Folder test memuat extended_audit_test.dart, main_reaudit_test.dart, disk_reaudit_test.dart, overlap_ui_test.dart, recovery_invariants_test.dart, rotation_test.dart dan bct_final_amount_test.dart. Skrip test_android_logic.sh lulus di JVM.
+- Pengenalan maksud pada 1.509 teks yang tidak identik dengan data latih tetap 89,00% F1 dan 16/548 salah terima. Dengan gangguan simulasi, 86,47% dan 21/548. Perubahan aturan latihan tidak menjamin target 97% dan 3% pada audio.
+- Kompilasi Android offline terhenti di mergeDebugAssets karena dependensi Flutter debug, Google Play Services Auth, Play Asset Delivery dan Review belum tersedia. Pengujian Kotlin hanya mencakup logika terpisah.
+- Sebelum rilis, jalankan kompilasi Android dengan dependensi lengkap dan uji di dua HP menggunakan akun Drive uji. Periksa jaringan putus saat promosi, pembukaan ulang setelah paksa tutup, izin mikrofon, pengenalan Mandarin, putar ulang dan gangguan daya. Drive lintas perangkat tidak menyediakan transaksi atomik melalui pemeriksaan ini. Riwayat lama tanpa ID peristiwa tidak selalu bisa membedakan dua kejadian identik pada dua perangkat.
+
+## Menjalankan ulang dari mobile
+
+Gunakan Flutter 3.47.7, Dart 3.13.5, Kotlin 2.2.21 dan Java 21. Siapkan dependensi dan aset proyek. Gunakan direktori sementara kosong khusus tes untuk dua proses.
+
+```bash
+flutter analyze --no-pub
+bash tool/test_android_logic.sh
+flutter test --no-pub -j 3 -r expanded test/{bct_final_amount,recovery_invariants,main_reaudit,rotation,extended_audit,overlap_ui,disk_reaudit}_test.dart
+export XC_TMP="$(mktemp -d)"
+XC_PHASE=save flutter test --no-pub test/disk_reaudit_test.dart && XC_PHASE=reopen flutter test --no-pub test/disk_reaudit_test.dart
+```
+
+## Catatan terdahulu
+
 # Huhu Chinese (XueCi) · 14 Desember 2026
 
 ## Status dan acuan
