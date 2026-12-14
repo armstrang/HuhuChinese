@@ -451,6 +451,31 @@ void _setSyllabusMarks(App a, Map<String, dynamic>? sy) {
   a.saveNote();
 }
 
+/// Why a backup could not be read (audit a9b0d80, S2). [BackupFault.damaged] only when the bytes plainly are not a
+/// backup any version wrote: a `HUHU2` file whose deflate or JSON is broken, or bytes with neither a `HUHU` start nor a
+/// legacy code. Anything else (a newer format, a payload too big for this version, JSON this version does not accept)
+/// is [BackupFault.newer], and a copy that may be a newer app's is never written over.
+enum BackupFault { newer, damaged }
+
+Future<BackupFault> backupFault(Uint8List bytes) async {
+  if (bytes.isEmpty) return BackupFault.damaged;
+  if (_hasMagic(bytes)) {
+    try {
+      final o = await _readJson(Uint8List.sublistView(bytes, _huhuMagic.length), deflated: true);
+      return o is Map && o['app'] == 'xueci' ? BackupFault.newer : BackupFault.damaged;
+    } on FormatException catch (e) {
+      // the size cap is not damage: a bigger backup than this version takes
+      return e.message.contains('size limit') ? BackupFault.newer : BackupFault.damaged;
+    } catch (_) {
+      return BackupFault.damaged;
+    }
+  }
+  final head = bytes.length >= 4 ? latin1.decode(bytes.sublist(0, 4)) : '';
+  if (head == 'HUHU') return BackupFault.newer;
+  final txt = utf8.decode(bytes, allowMalformed: true);
+  return txt.contains('XUECI') ? BackupFault.newer : BackupFault.damaged;
+}
+
 /// Reads either a binary `.huhulingo` (`HUHU2\n`) file or a text file containing a legacy `XUECI1:`/`XUECI0:` code.
 Future<Restore?> readBackupBytes(App a, Uint8List bytes) async {
   if (bytes.isEmpty || bytes.length > _maxDecompressedBytes) return null;

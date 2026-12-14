@@ -468,7 +468,7 @@ void main() {
     cloud = Uint8List.fromList([...utf8.encode('HUHU2\n'), 1, 2, 3, 4, 5]);
     expect(await local.driveSync.syncNow(local, manual: true), isFalse);
     expect(uploads, before);
-    expect(local.driveSync.state.errorCode, 'cloud_unreadable');
+    expect(local.driveSync.state.errorCode, 'cloud_damaged'); // broken deflate: no upload unless asked (S2)
     expect(local.driveSync.state.pendingUpload, isTrue);
     expect(local.gprog.j.containsKey(gid), isTrue);
     await local.driveSync.disconnect();

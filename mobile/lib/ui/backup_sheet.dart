@@ -107,6 +107,7 @@ class _BackupState extends State<_Backup> {
   bool _bad = false;
   bool _busy = false;
   bool _askReplace = false; // the Replace question is showing
+  bool _askFix = false; // the question about replacing a damaged Drive copy is showing
 
   void _dropPending() {
     _pending = null;
@@ -284,6 +285,15 @@ class _BackupState extends State<_Backup> {
     await _refreshUndo();
   }
 
+  Future<void> _driveFix() async {
+    final c = SpeakingCopy(app.lang);
+    setState(() => _askFix = false);
+    final ok = await app.driveSync.replaceDamaged(app);
+    if (!mounted) return;
+    if (ok) app.toast(c.bkDriveSynced);
+    await _refreshUndo();
+  }
+
   Future<void> _driveDisconnect() async {
     final c = SpeakingCopy(app.lang);
     await app.driveSync.disconnect();
@@ -421,6 +431,26 @@ class _BackupState extends State<_Backup> {
                   const SizedBox(height: 6),
                   Text(c.bkDriveErr(ds.errorCode!), style: F.s(12.5, c: p.bad, h: 1.4)),
                 ],
+                // Audit a9b0d80 (S2): a damaged copy can be replaced, after one question in place.
+                if (ds.errorCode == 'cloud_damaged' && !ds.syncing && _askFix) ...[
+                  const SizedBox(height: 10),
+                  Semantics(
+                    liveRegion: true,
+                    container: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(c.bkDriveFixAsk, style: F.s(13.5, w: FontWeight.w700, c: p.fg, h: 1.4)),
+                        const SizedBox(height: 8),
+                        MainBtn(c.bkDriveFixYes, wide: true, radius: 14, color: p.bad, onTap: _busy ? null : _driveFix),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: GhostBtn(t.cancel, onTap: () => setState(() => _askFix = false)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -432,6 +462,8 @@ class _BackupState extends State<_Backup> {
                       onTap: ds.syncing || _busy ? null : _driveSyncNow,
                     ),
                     GhostBtn(c.bkDriveDisconnect, onTap: ds.syncing || _busy ? null : _driveDisconnect),
+                    if (ds.errorCode == 'cloud_damaged' && !_askFix)
+                      GhostBtn(c.bkDriveFixBtn, onTap: ds.syncing || _busy ? null : () => setState(() => _askFix = true)),
                   ],
                 ),
               ],

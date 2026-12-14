@@ -225,6 +225,12 @@ class SpeakingCopy {
       'รวมข้อมูลสำรองก่อนหน้าในเครื่องแล้ว อ่านไฟล์ล่าสุดไม่ได้ จึงหยุดอัปโหลดและเก็บไฟล์ใน Drive ไว้ตามเดิม',
       'Đã gộp bản trước vào điện thoại. Không đọc được bản mới nhất nên đã tạm dừng tải lên và giữ nguyên các tệp trên Drive.',
     ),
+    'cloud_damaged' => _t(
+      'Salinan di Google Drive rusak dan tidak bisa dibaca, jadi unggahan ditunda. Progres di HP ini aman.',
+      'The copy in Google Drive is damaged and cannot be read, so uploads are paused. The progress on this phone is safe.',
+      'สำเนาใน Google Drive เสียและอ่านไม่ได้ จึงหยุดอัปโหลดไว้ ความคืบหน้าในเครื่องนี้ยังปลอดภัย',
+      'Bản trên Google Drive bị hỏng và không đọc được nên đã tạm dừng tải lên. Tiến độ trên điện thoại này vẫn an toàn.',
+    ),
     'cloud_unreadable' => _t(
       'Cadangan di Google Drive tidak bisa dibaca versi ini. Perbarui Huhu Chinese lalu sinkronkan lagi. Cadangan di Drive tidak diubah, dan progres di HP ini tetap aman.',
       'This version cannot read the backup in Google Drive. Update Huhu Chinese, then sync again. The backup in Drive was not changed, and the progress on this phone is safe.',
@@ -294,6 +300,15 @@ class SpeakingCopy {
     'Tiến độ không có trong bản sao lưu sẽ mất. Gộp sẽ giữ lại cả hai.',
   );
   String get bkReplaceYes => _t('Ganti semua', 'Replace all', 'แทนที่ทั้งหมด', 'Thay tất cả');
+  // Audit a9b0d80 (S2): a Drive copy that is plainly broken may be replaced, when the learner asks
+  String get bkDriveFixBtn => _t('Ganti salinan Drive', 'Replace the Drive copy', 'แทนที่สำเนาใน Drive', 'Thay bản trên Drive');
+  String get bkDriveFixAsk => _t(
+    'Ganti salinan Drive yang rusak dengan progres HP ini? Salinan sebelumnya digabung ke HP ini dulu.',
+    "Replace the damaged Drive copy with this phone's progress? The earlier copy is merged into this phone first.",
+    'แทนที่สำเนาที่เสียใน Drive ด้วยความคืบหน้าในเครื่องนี้ไหม สำเนาก่อนหน้าจะรวมเข้าเครื่องนี้ก่อน',
+    'Thay bản hỏng trên Drive bằng tiến độ trên điện thoại này? Bản trước sẽ được gộp vào điện thoại này trước.',
+  );
+  String get bkDriveFixYes => _t('Ganti', 'Replace', 'แทนที่', 'Thay');
   // Audit 14 Dec (I12): the mock paper while it loads, and when a level has none
   String get ppLoading => _t('Menyiapkan ujian…', 'Getting the exam ready…', 'กำลังเตรียมข้อสอบ…', 'Đang chuẩn bị bài thi…');
   String get ppMissing => _t(

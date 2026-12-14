@@ -196,7 +196,9 @@ void main() {
     ]) {
       response = bad;
       expect(await a.driveSync.syncNow(a, manual: true), isFalse);
-      expect(a.driveSync.state.errorCode, 'cloud_unreadable');
+      // bytes that plainly are no backup may be replaced on request (S2); anything else may be a newer app's
+      final b = bad['bytes'];
+      expect(a.driveSync.state.errorCode, b is Uint8List && b.length == 2 ? 'cloud_damaged' : 'cloud_unreadable');
       expect(uploads, 1);
     }
     previous = valid;

@@ -23,7 +23,8 @@ class DriveSyncStatus {
   final bool syncing;
   final int lastSyncMs;
   final bool pendingUpload;
-  final String? errorCode; // null, 'no_gms', 'oauth_unconfigured', 'cancelled', 'offline', 'auth_needed', 'error'
+  final String? errorCode; // null, 'no_gms', 'oauth_unconfigured', 'cancelled', 'offline', 'auth_needed', 'error',
+  // 'cloud_unreadable' (maybe a newer app's: kept), 'cloud_damaged' (no backup at all: the learner may replace it)
 
   const DriveSyncStatus({
     this.available = false,
@@ -217,6 +218,9 @@ class DriveSyncController extends ChangeNotifier {
         if (cloud == null) {
           // Never promote an older snapshot over an unreadable primary.
           // Only a user-initiated recovery may merge it locally, with Undo.
+          // A primary that plainly is no backup at all (S2) can be replaced, but only when the learner asks for it.
+          final damaged = dl['previous'] != true && rawBytes is Uint8List && rawBytes.isNotEmpty &&
+              await backupFault(rawBytes) == BackupFault.damaged;
           var recovered = false;
           if (manual && dl['previous'] != true) {
             final previous = await Native.I.drivePrevious();
@@ -227,7 +231,7 @@ class DriveSyncController extends ChangeNotifier {
             }
           }
           _emit(_st.copyWith(syncing: false, pendingUpload: true,
-              errorCode: recovered ? 'previous_recovered' : 'cloud_unreadable'));
+              errorCode: damaged ? 'cloud_damaged' : (recovered ? 'previous_recovered' : 'cloud_unreadable')));
           return false;
         }
         final ok = await applyRestore(a, cloud, mode: RestoreMode.merge, fromDrive: true, saveUndo: manual && a.hasAnyProgress());
@@ -241,47 +245,100 @@ class DriveSyncController extends ChangeNotifier {
         return false;
       }
 
-      // 3. Upload merged snapshot (native side rotates previous copy to huhulingo-prev.huhulingo). What is noted here
-      // is what the upload holds: progress made while it travels stays pending.
-      final gen = _gen;
-      final sig = a.driveSig();
-      final mergedBytes = await prepareBackupBytes(a);
-      if (mergedBytes.isEmpty || a.restoring || !a.canBackUpProgress()) {
-        final oversized = mergedBytes.isEmpty && a.canBackUpProgress();
-        _emit(_st.copyWith(syncing: false, pendingUpload: true,
-            errorCode: oversized ? 'backup_too_large' : 'local_unavailable'));
-        return false;
-      }
-      final up = await Native.I.driveUpload(mergedBytes);
-      if (up == null || up['ok'] != true) {
-        final upErr = (up?['error'] as String?) ?? 'error';
-        _emit(
-          _st.copyWith(
-            syncing: false,
-            pendingUpload: true,
-            errorCode: upErr,
-            connected: upErr == 'auth_needed' ? false : _st.connected,
-          ),
-        );
-        return false;
-      }
+      // 3. Upload merged snapshot (native side rotates previous copy to huhulingo-prev.huhulingo).
+      return await _upload(a);
+    } catch (_) {
+      _emit(_st.copyWith(syncing: false, errorCode: 'error'));
+      return false;
+    } finally {
+      _inFlight = false;
+    }
+  }
 
-      final now = (up['syncedAt'] as num?)?.toInt() ?? a.nowMs();
-      a.driveSynced(sig);
-      final again = _gen != gen || a.driveSig() != sig;
-      _dirty = again;
-      a.setPendingDriveWrite(again);
-      a.bkNoted();
+  /// Uploads this phone's progress over the file the last download offered (native side rotates the previous copy).
+  /// What is noted here is what the upload holds: progress made while it travels stays pending.
+  Future<bool> _upload(App a) async {
+    final gen = _gen;
+    final sig = a.driveSig();
+    final mergedBytes = await prepareBackupBytes(a);
+    if (mergedBytes.isEmpty || a.restoring || !a.canBackUpProgress()) {
+      final oversized = mergedBytes.isEmpty && a.canBackUpProgress();
+      _emit(_st.copyWith(syncing: false, pendingUpload: true,
+          errorCode: oversized ? 'backup_too_large' : 'local_unavailable'));
+      return false;
+    }
+    final up = await Native.I.driveUpload(mergedBytes);
+    if (up == null || up['ok'] != true) {
+      final upErr = (up?['error'] as String?) ?? 'error';
       _emit(
         _st.copyWith(
           syncing: false,
-          lastSyncMs: now,
-          pendingUpload: again,
-          clearError: true,
+          pendingUpload: true,
+          errorCode: upErr,
+          connected: upErr == 'auth_needed' ? false : _st.connected,
         ),
       );
-      if (again) _later(a);
-      return true;
+      return false;
+    }
+
+    final now = (up['syncedAt'] as num?)?.toInt() ?? a.nowMs();
+    a.driveSynced(sig);
+    final again = _gen != gen || a.driveSig() != sig;
+    _dirty = again;
+    a.setPendingDriveWrite(again);
+    a.bkNoted();
+    _emit(
+      _st.copyWith(
+        syncing: false,
+        lastSyncMs: now,
+        pendingUpload: again,
+        clearError: true,
+      ),
+    );
+    if (again) _later(a);
+    return true;
+  }
+
+  /// S2: the learner asked to put this phone's progress in place of a Drive copy that plainly is no backup (see
+  /// [backupFault]). The previous copy is merged in first, because the upload moves the damaged file into its place.
+  /// Anything unexpected (the copy changed, reads now, or may be a newer app's) leaves Drive as it is.
+  Future<bool> replaceDamaged(App a) async {
+    if (busy || !_st.connected || _st.errorCode != 'cloud_damaged') return false;
+    if (a.restoring || !a.canBackUpProgress()) {
+      _emit(_st.copyWith(pendingUpload: true, errorCode: 'local_unavailable'));
+      if (!a.restoring) a.warnStorage();
+      return false;
+    }
+    _inFlight = true;
+    _debounce?.cancel();
+    _emit(_st.copyWith(syncing: true));
+    try {
+      // the previous copy first: reading it clears the native side's note of the primary, which the upload needs
+      final previous = await Native.I.drivePrevious();
+      final pBytes = previous?['bytes'];
+      if (previous?['error'] == null && pBytes is Uint8List && pBytes.isNotEmpty) {
+        final backup = await readBackupBytes(a, pBytes);
+        if (backup != null &&
+            !await applyRestore(a, backup, mode: RestoreMode.merge, fromDrive: true, saveUndo: a.hasAnyProgress())) {
+          _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'error'));
+          return false;
+        }
+      }
+      final dl = await Native.I.driveDownload();
+      final raw = dl?['bytes'];
+      final err = dl?['error'] as String?;
+      if (dl == null || (err != null && err.isNotEmpty) || dl['previous'] == true || raw is! Uint8List ||
+          raw.isEmpty || await readBackupBytes(a, raw) != null || await backupFault(raw) != BackupFault.damaged) {
+        // not the damaged copy the learner saw any more: an ordinary sync decides what to do
+        _emit(_st.copyWith(syncing: false, pendingUpload: true, clearError: true));
+        _inFlight = false;
+        return await syncNow(a, manual: true);
+      }
+      if (!await a.store.persist()) {
+        _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'local_unavailable'));
+        return false;
+      }
+      return await _upload(a);
     } catch (_) {
       _emit(_st.copyWith(syncing: false, errorCode: 'error'));
       return false;
