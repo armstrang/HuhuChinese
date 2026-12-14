@@ -1,5 +1,7 @@
-// TalkBack check: on every main screen each tappable element has a name, and a tap target is at least 24 dp each way
-// (the word grid in Stats is dense on purpose: one square per word). A nameless button or a tiny target fails.
+// TalkBack check: on every main screen each tappable element has a name, and a tap target is at least 48 dp each way
+// (Android's minimum; raised from 24 dp in the 14 Dec UI audit). The word grid in Stats is dense on purpose: one
+// square per word. A node cut by the screen's edge is measured only where it shows, so it is skipped.
+// A nameless button or a small target fails.
 import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +21,9 @@ void walk(SemanticsNode n, Matrix4 m, List<String> nameless, List<String> small,
     final w = n.rect.width * sc, h = n.rect.height * sc;
     final name = (d.label.isNotEmpty ? d.label : d.tooltip).trim();
     if (name.isEmpty) nameless.add('$screen: nameless tap at ${n.rect.size}');
-    if ((w < 24 || h < 24) && w > 0 && h > 0 && screen != 'stats') small.add('$screen: "${name.replaceAll('\n', ' ')}" ${w.toStringAsFixed(0)}×${h.toStringAsFixed(0)} dp');
+    final g = MatrixUtils.transformRect(mm, n.rect);
+    final cut = g.top <= 1 || g.bottom >= 892 * 2.625 - 1;
+    if ((w < 47.5 || h < 47.5) && w > 0 && !cut && h > 0 && screen != 'stats') small.add('$screen: "${name.replaceAll('\n', ' ')}" ${w.toStringAsFixed(0)}×${h.toStringAsFixed(0)} dp');
   }
   n.visitChildren((c) {
     walk(c, mm, nameless, small, screen);

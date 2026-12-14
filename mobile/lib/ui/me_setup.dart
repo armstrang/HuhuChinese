@@ -8,7 +8,7 @@ import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/me.dart';
 import 'art_img.dart';
-import 'kit.dart' show SegPill;
+import 'kit.dart' show Hit48, SegPill;
 import '../app/own_voice.dart';
 import 'lesson/common.dart' show LCard, LMain;
 import 'glass.dart';
@@ -105,20 +105,23 @@ class _MeSetupState extends State<MeSetup> {
           head(t.meCountry),
           Wrap(
             spacing: 8,
-            runSpacing: 8,
+            // audit 14 Dec: each chip has a 48 dp finger area, which already spaces the rows
+            runSpacing: 0,
             children: [
               for (final c in meCountries)
                 Press(
                   onTap: () => setState(() => me = me.copyWith(country: c.code)),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      color: c.code == me.country ? p.sky.primary : p.sky.pc,
-                    ),
-                    child: Text(
-                      c.tr[lang] ?? c.tr['en']!,
-                      style: F.s(14, w: FontWeight.w700, c: c.code == me.country ? p.sky.onPrimary : p.sky.onPc),
+                  child: Hit48(
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        color: c.code == me.country ? p.sky.primary : p.sky.pc,
+                      ),
+                      child: Text(
+                        c.tr[lang] ?? c.tr['en']!,
+                        style: F.s(14, w: FontWeight.w700, c: c.code == me.country ? p.sky.onPrimary : p.sky.onPc),
+                      ),
                     ),
                   ),
                 ),

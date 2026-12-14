@@ -1345,7 +1345,7 @@ class _BctHero extends StatelessWidget {
                   onTap: () => openBctExamSheet(context),
                   scale: .96,
                   label: ex?.text ?? t.bxSetL,
-                  child: Container(
+                  child: Hit48(Container(
                     constraints: const BoxConstraints(minHeight: 36),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
@@ -1353,7 +1353,7 @@ class _BctHero extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(s, style: F.s(13, w: FontWeight.w700, c: ex?.ink ?? p.fg)),
-                  ),
+                  )),
                 ),
               );
             },

@@ -351,8 +351,8 @@ class _Detail extends StatelessWidget {
                 label: t.close,
                 onTap: onClose,
                 child: SizedBox(
-                  width: 34,
-                  height: 34,
+                  width: 48,
+                  height: 48,
                   child: Center(child: Icon2(I.close, size: 16, color: p.soft)),
                 ),
               ),

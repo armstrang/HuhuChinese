@@ -639,7 +639,7 @@ class _ListScreenState extends State<ListScreen> {
                       children: [
                         ConstrainedBox(
                           constraints: BoxConstraints(
-                            minHeight: 42,
+                            minHeight: 48,
                             maxWidth: MediaQuery.sizeOf(context).width > 520 ? 320 : double.infinity,
                           ),
                           child: Glass(
@@ -661,7 +661,7 @@ class _ListScreenState extends State<ListScreen> {
                                       border: InputBorder.none,
                                       hintText: t.search,
                                       hintStyle: F.s(14, c: p.mute),
-                                      contentPadding: const EdgeInsets.symmetric(vertical: 11),
+                                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
                                     ),
                                   ),
                                 ),
@@ -677,8 +677,8 @@ class _ListScreenState extends State<ListScreen> {
                                       app.changed();
                                     },
                                     child: SizedBox(
-                                      width: 38,
-                                      height: 38,
+                                      width: 48,
+                                      height: 48,
                                       child: Center(child: Icon2(I.close, size: 15, color: p.soft)),
                                     ),
                                   )
@@ -837,33 +837,35 @@ class _UnitRail extends StatelessWidget {
           scale: .94,
           selected: on,
           label: u == 0 ? '${t.allU}, ${app.pctTxt(s.p)}' : '${t.unit} $u, ${app.pctTxt(s.p)}',
-          child: AnimatedContainer(
-            duration: motion(context, 200),
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-            decoration: BoxDecoration(
-              color: on ? th.acc : p.cardC.withValues(alpha: .9),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: on ? th.acc : p.line),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  u == 0 ? t.allShort : u.toString().padLeft(2, '0'),
-                  style: F.s(13, w: FontWeight.w700, c: on ? onAccOf(th) : p.fg, feat: F.tab, h: 1.1),
-                ),
-                const SizedBox(height: 3),
-                SizedBox(
-                  width: 22,
-                  child: FillBar(
-                    value: s.p / 100,
-                    color: on ? onAccOf(th) : th.acc,
-                    track: on ? onAccOf(th).withValues(alpha: .3) : null,
-                    height: 2.5,
+          child: Hit48(
+            AnimatedContainer(
+              duration: motion(context, 200),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+              decoration: BoxDecoration(
+                color: on ? th.acc : p.cardC.withValues(alpha: .9),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: on ? th.acc : p.line),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    u == 0 ? t.allShort : u.toString().padLeft(2, '0'),
+                    style: F.s(13, w: FontWeight.w700, c: on ? onAccOf(th) : p.fg, feat: F.tab, h: 1.1),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 3),
+                  SizedBox(
+                    width: 22,
+                    child: FillBar(
+                      value: s.p / 100,
+                      color: on ? onAccOf(th) : th.acc,
+                      track: on ? onAccOf(th).withValues(alpha: .3) : null,
+                      height: 2.5,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -927,21 +929,23 @@ class _ToggleChip extends StatelessWidget {
       scale: 1.06,
       selected: on,
       label: label,
-      child: Glass(
-        radius: 999,
-        height: 38,
-        color: on ? th.acc.withValues(alpha: .12) : null,
-        padding: const EdgeInsets.symmetric(horizontal: 13),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            icon,
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: F.s(12.5, w: FontWeight.w700, c: on ? th.acc : th.p.soft),
-            ),
-          ],
+      child: Hit48(
+        Glass(
+          radius: 999,
+          height: 38,
+          color: on ? th.acc.withValues(alpha: .12) : null,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              icon,
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: F.s(12.5, w: FontWeight.w700, c: on ? th.acc : th.p.soft),
+              ),
+            ],
+          ),
         ),
       ),
     );

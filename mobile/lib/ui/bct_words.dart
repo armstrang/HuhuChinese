@@ -207,8 +207,8 @@ class _WordsState extends State<BctWordsPage> {
               });
             },
             child: SizedBox(
-              width: 40,
-              height: 40,
+              width: 48,
+              height: 48,
               child: Center(child: Icon2(I.close, size: 16, color: p.soft)),
             ),
           ),

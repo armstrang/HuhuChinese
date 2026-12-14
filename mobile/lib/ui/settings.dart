@@ -158,8 +158,8 @@ class Seg extends StatelessWidget {
     // v14 (prototype segCtl): a pill track, the accent's thumb sliding to the choice on a spring
     return Semantics(
       label: label,
+      // audit 14 Dec: each choice is 48 dp tall to tap (Android's minimum); the thumb keeps its 3 dp inset
       child: Container(
-        padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(color: p.sunk, borderRadius: BorderRadius.circular(999)),
         child: Stack(
           children: [
@@ -171,7 +171,7 @@ class Seg extends StatelessWidget {
                 builder: (c, x, _) => FractionallySizedBox(
                   alignment: Alignment(n == 1 ? 0 : -1 + 2 * x / (n - 1), 0),
                   widthFactor: 1 / n,
-                  child: const PriLens(),
+                  child: const Padding(padding: EdgeInsets.all(3), child: PriLens()),
                 ),
               ),
             ),
@@ -191,8 +191,8 @@ class Seg extends StatelessWidget {
                           onPick(v);
                         },
                         child: Container(
-                          constraints: const BoxConstraints(minHeight: 40),
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                          constraints: const BoxConstraints(minHeight: 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                           alignment: Alignment.center,
                           child: ExcludeSemantics(
                             child: AnimatedDefaultTextStyle(

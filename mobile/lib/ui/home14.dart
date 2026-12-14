@@ -471,74 +471,87 @@ class _WorldSwitchState extends State<WorldSwitch> with SingleTickerProviderStat
     final th = Th.of(context);
     final p = th.p;
     final pk = p.skyInk();
+    // audit 14 Dec: the switch stays 32 dp to look at; a band above and below takes a finger that lands just
+    // off it, so each half has a 48 dp finger area
     return NoPager(
-      child: Semantics(
-        label: app.t.worldL,
-        child: Glass(
-          radius: 16,
-          height: 32,
-          padding: const EdgeInsets.all(3),
-          child: GestureDetector(
-            onHorizontalDragUpdate: (d) => _x.value = (_x.value + d.delta.dx / segW).clamp(-.15, 1.15),
-            onHorizontalDragEnd: (d) {
-              final v = d.velocity.pixelsPerSecond.dx / segW;
-              final to = (_x.value + v * .12).round().clamp(0, 1) == 1;
-              _pick(to);
-            },
-            child: SizedBox(
-              width: segW * 2,
-              child: Stack(
-                children: [
-                  AnimatedBuilder(
-                    animation: _x,
-                    builder: (c, _) => Positioned(
-                      left: _x.value.clamp(-.15, 1.15) * segW,
-                      top: 0,
-                      bottom: 0,
-                      width: segW,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: th.acc,
-                          borderRadius: BorderRadius.circular(13),
-                          boxShadow: sh([
-                            BoxShadow(
-                              color: th.acc.withValues(alpha: .45),
-                              offset: const Offset(0, 4),
-                              blurRadius: 10,
-                              spreadRadius: -4,
-                            ),
-                          ]),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Row(
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        excludeFromSemantics: true,
+        onTapUp: (d) {
+          final x = d.localPosition.dx - 3;
+          if (x >= 0 && x <= segW * 2) _pick(x > segW);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Semantics(
+            label: app.t.worldL,
+            child: Glass(
+              radius: 16,
+              height: 32,
+              padding: const EdgeInsets.all(3),
+              child: GestureDetector(
+                onHorizontalDragUpdate: (d) => _x.value = (_x.value + d.delta.dx / segW).clamp(-.15, 1.15),
+                onHorizontalDragEnd: (d) {
+                  final v = d.velocity.pixelsPerSecond.dx / segW;
+                  final to = (_x.value + v * .12).round().clamp(0, 1) == 1;
+                  _pick(to);
+                },
+                child: SizedBox(
+                  width: segW * 2,
+                  child: Stack(
                     children: [
-                      for (final (i, l) in [(0, 'HSK'), (1, 'BCT')])
-                        Expanded(
-                          child: Press(
-                            onTap: () => _pick(i == 1),
-                            scale: .94,
-                            selected: (i == 1) == widget.bct,
-                            label: l,
-                            child: Center(
-                              child: AnimatedBuilder(
-                                animation: _x,
-                                builder: (c, _) {
-                                  final on = 1 - (_x.value - i).abs().clamp(0.0, 1.0);
-                                  return Text(
-                                    l,
-                                    textScaler: TextScaler.noScaling,
-                                    style: F.s(12.5, w: FontWeight.w700, c: Color.lerp(pk.fg, Pal.on(th.acc), on)),
-                                  );
-                                },
-                              ),
+                      AnimatedBuilder(
+                        animation: _x,
+                        builder: (c, _) => Positioned(
+                          left: _x.value.clamp(-.15, 1.15) * segW,
+                          top: 0,
+                          bottom: 0,
+                          width: segW,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: th.acc,
+                              borderRadius: BorderRadius.circular(13),
+                              boxShadow: sh([
+                                BoxShadow(
+                                  color: th.acc.withValues(alpha: .45),
+                                  offset: const Offset(0, 4),
+                                  blurRadius: 10,
+                                  spreadRadius: -4,
+                                ),
+                              ]),
                             ),
                           ),
                         ),
+                      ),
+                      Row(
+                        children: [
+                          for (final (i, l) in [(0, 'HSK'), (1, 'BCT')])
+                            Expanded(
+                              child: Press(
+                                onTap: () => _pick(i == 1),
+                                scale: .94,
+                                selected: (i == 1) == widget.bct,
+                                label: l,
+                                child: Center(
+                                  child: AnimatedBuilder(
+                                    animation: _x,
+                                    builder: (c, _) {
+                                      final on = 1 - (_x.value - i).abs().clamp(0.0, 1.0);
+                                      return Text(
+                                        l,
+                                        textScaler: TextScaler.noScaling,
+                                        style: F.s(12.5, w: FontWeight.w700, c: Color.lerp(pk.fg, Pal.on(th.acc), on)),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -810,7 +823,7 @@ class _StageStrip extends StatelessWidget {
                 onTap: () => app.go('syllabus'),
                 scale: .95,
                 label: '${copy.titleHsk} · ${snap.levelTag}',
-                child: Container(
+                child: Hit48(Container(
                   constraints: const BoxConstraints(minHeight: 38),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
@@ -832,7 +845,7 @@ class _StageStrip extends StatelessWidget {
                       Icon2(I.chevRight, size: 13, color: p.sky.onPc),
                     ],
                   ),
-                ),
+                )),
               ),
             ),
           ),
@@ -940,14 +953,20 @@ class _Today extends StatelessWidget {
     app.syncReminder();
     final pillC = p.sky.pc, pillInk = p.sky.onPc;
     Widget pill(String s, {Color? bg, Color? ink, VoidCallback? onTap, String? label}) {
+      // audit 14 Dec: a fixed 26 dp height clipped the text at 160 %; one line, ellipsis if it must
       final w = Container(
-        height: 26,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        constraints: const BoxConstraints(minHeight: 26),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         decoration: BoxDecoration(color: bg ?? pillC, borderRadius: BorderRadius.circular(999)),
-        alignment: Alignment.center,
-        child: Text(
-          s,
-          style: F.s(12, w: FontWeight.w700, c: ink ?? pillInk),
+        child: Align(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            s,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: F.s(12, w: FontWeight.w700, c: ink ?? pillInk),
+          ),
         ),
       );
       return onTap == null
@@ -957,8 +976,8 @@ class _Today extends StatelessWidget {
               scale: .94,
               label: label ?? s,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 40),
-                child: Center(child: w),
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Center(widthFactor: 1, child: w),
               ),
             );
     }
@@ -1050,36 +1069,48 @@ class _Today extends StatelessWidget {
           _StageStrip(snap: snap, short: short),
           Divider(height: 1, color: p.line),
           SizedBox(height: short ? 7 : 9),
-          // Active chapter title + exam/time goal pill
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    '${snap.chapterTag} · ${snap.chapterTitle}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: F.s(short ? 15.5 : 16.5, w: FontWeight.w800, c: p.fg, h: 1.2),
-                  ),
+          // Active chapter title + exam/time goal pill. Audit 14 Dec: at large text the pill took the row and left
+          // the title as "Bab 1 …"; above 125 % the pill goes under the title
+          Builder(
+            builder: (c) {
+              final big = MediaQuery.textScalerOf(c).scale(1) > 1.25;
+              final title = Semantics(
+                header: true,
+                child: Text(
+                  '${snap.chapterTag} · ${snap.chapterTitle}',
+                  maxLines: big ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: F.s(short ? 15.5 : 16.5, w: FontWeight.w800, c: p.fg, h: 1.2),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Builder(
-                builder: (c) {
-                  final ex = examPill(c);
-                  final s = ex?.text ?? t.todoMin(min);
-                  return pill(
-                    s,
-                    bg: ex?.bg,
-                    ink: ex?.ink,
-                    onTap: () => app.openGoal?.call(context, false),
-                    label: '$s · ${app.goalChip()}',
-                  );
-                },
-              ),
-            ],
+              );
+              final ex = examPill(c);
+              final s = ex?.text ?? t.todoMin(min);
+              final goal = pill(
+                s,
+                bg: ex?.bg,
+                ink: ex?.ink,
+                onTap: () => app.openGoal?.call(context, false),
+                label: '$s · ${app.goalChip()}',
+              );
+              if (big) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [title, goal],
+                );
+              }
+              // no LayoutBuilder here: the tablet layout measures this card with IntrinsicHeight
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(child: title),
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: math.min(MediaQuery.sizeOf(c).width * .45, 240)),
+                    child: goal,
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 6),
           // Slim 3-segment pillar mastery bar (safe at 360px & 1.6x text scale)
@@ -1107,12 +1138,13 @@ class _Today extends StatelessWidget {
               onTap: () => LessonNav.open(app, rvCh.id, revisit: true),
               label: t.lsBackTo(rvCh.titleOf(app.lang)),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 32),
+                // audit 14 Dec: 48 dp to tap, two lines for long translated titles
+                constraints: const BoxConstraints(minHeight: 48),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '回 · ${t.lsBackTo(rvCh.titleOf(app.lang))}',
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: F.s(13, w: FontWeight.w700, c: Th.of(context).acc),
                   ),

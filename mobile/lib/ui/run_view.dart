@@ -1732,8 +1732,8 @@ class _QViewState extends State<_QView> {
                       scale: .9,
                       label: t.listenAgain,
                       child: SizedBox(
-                        width: 40,
-                        height: 40,
+                        width: 48,
+                        height: 48,
                         child: Center(child: Icon2(I.speaker, size: 20, color: th.acc)),
                       ),
                     ),

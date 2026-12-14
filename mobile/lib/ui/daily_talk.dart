@@ -20,6 +20,7 @@ import '../app/talk/nlu.dart' show TalkNlu;
 import '../app/voice_pack.dart';
 import 'glass.dart';
 import 'icons.dart';
+import 'kit.dart' show Hit48;
 import 'theme.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
@@ -891,12 +892,14 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                         Press(
                           onTap: _togglePlay,
                           label: _playing ? t.spkStop : t.listen,
-                          child: Container(
-                            width: 38,
-                            height: 38,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(shape: BoxShape.circle, color: th.acc.withValues(alpha: .16)),
-                            child: Icon2(_playing ? I.close : I.speaker, size: 17, color: th.acc),
+                          child: Hit48(
+                            Container(
+                              width: 38,
+                              height: 38,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(shape: BoxShape.circle, color: th.acc.withValues(alpha: .16)),
+                              child: Icon2(_playing ? I.close : I.speaker, size: 17, color: th.acc),
+                            ),
                           ),
                         ),
                         Expanded(

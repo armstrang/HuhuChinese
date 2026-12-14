@@ -271,11 +271,23 @@ class SoftPill extends StatelessWidget {
       scale: .94,
       label: label ?? text,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 40),
+        constraints: const BoxConstraints(minHeight: 48),
         child: Center(child: w),
       ),
     );
   }
+}
+
+/// audit 14 Dec: gives a small control a 48 dp finger area (Android's minimum) without changing how it looks.
+/// Put it inside the Press, around the visible part.
+class Hit48 extends StatelessWidget {
+  final Widget child;
+  const Hit48(this.child, {super.key});
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+    child: Center(widthFactor: 1, heightFactor: 1, child: child),
+  );
 }
 
 /// the four pastel colours of the tiles (lavender, mint, peach, sky)
@@ -608,7 +620,25 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
       child: Stack(clipBehavior: Clip.none, children: [thumb, row]),
     );
     body = Semantics(container: true, label: widget.label, child: body);
-    return widget.onSky ? SkyZone(mist: true, child: body) : body;
+    if (widget.onSky) body = SkyZone(mist: true, child: body);
+    // audit 14 Dec: the pill stays 36 dp to look at, but a finger landing just above or below a segment
+    // still picks it: an invisible band makes the finger area 48 dp tall
+    final band = math.max(0.0, (48 - widget.height) / 2);
+    if (band == 0) return body;
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
+      onTapUp: (d) {
+        final x = d.localPosition.dx;
+        for (var i = 0; i < _r.length; i++) {
+          if (x >= _r[i].$1 && x <= _r[i].$1 + _r[i].$2) return _pick(i);
+        }
+      },
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: band),
+        child: body,
+      ),
+    );
   }
 }
 
@@ -972,6 +1002,8 @@ class Ruby extends StatelessWidget {
       );
     }
     var k = 0;
+    // audit 14 Dec: pinyin never below 13 (at size 20–22 it was 9–10 dp, too small to read)
+    final pys = math.max(13.0, size * .45);
     return Wrap(
       alignment: WrapAlignment.center,
       runSpacing: 4,
@@ -989,7 +1021,7 @@ class Ruby extends StatelessWidget {
                     children: [
                       Text(
                         s,
-                        style: F.s(size * .45, w: FontWeight.w600, c: p.t(tone(s)), h: 1.2),
+                        style: F.s(pys, w: FontWeight.w600, c: p.t(tone(s)), h: 1.2),
                       ),
                       Text(
                         c,
@@ -1003,7 +1035,7 @@ class Ruby extends StatelessWidget {
             )
           else
             Padding(
-              padding: EdgeInsets.only(top: size * .45 * 1.2),
+              padding: EdgeInsets.only(top: pys * 1.2),
               child: Text(
                 c,
                 style: F.s(size, family: F.hz, w: FontWeight.w500, c: p.soft, h: 1.2),

@@ -436,8 +436,9 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                     child: Press(
                       onTap: () => _scroll.currentState?.showPhase(i),
                       label: copy.phaseJump(bct ? copy.bctPhaseName(i) : (phases.length == 1 ? copy.stage0Tab : copy.phaseName(i))),
+                      // audit 14 Dec: the bar is 6 dp to see, the finger area 48 dp
                       child: SizedBox(
-                        height: 32,
+                        height: 48,
                         child: Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -1711,14 +1712,21 @@ class _ChapterCard extends StatelessWidget {
                   border: done ? null : Border.all(color: state == ChapterState.locked ? p.soft : p.fg, width: 2),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text(
-                  state == ChapterState.testOut ? '破' : seal,
-                  style: TextStyle(
-                    fontFamily: F.hz,
-                    fontWeight: FontWeight.w900,
-                    fontSize: seal.runes.length > 1 ? 16 : 23,
-                    height: 1.05,
-                    color: done ? Pal.sealInk : (state == ChapterState.testOut ? ScrollPal.of(p).sealText : p.fg),
+                // audit 14 Dec: fixed 46 dp box, so the hanzi keeps its size at large text
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    state == ChapterState.testOut ? '破' : seal,
+                    maxLines: 1,
+                    softWrap: false,
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                      fontFamily: F.hz,
+                      fontWeight: FontWeight.w900,
+                      fontSize: seal.runes.length > 1 ? 16 : 23,
+                      height: 1.05,
+                      color: done ? Pal.sealInk : (state == ChapterState.testOut ? ScrollPal.of(p).sealText : p.fg),
+                    ),
                   ),
                 ),
               ),

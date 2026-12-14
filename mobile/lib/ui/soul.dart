@@ -281,11 +281,11 @@ class _SoulScreenState extends State<SoulScreen> {
                     onTap: () => openReward(context, id),
                     scale: .94,
                     label: rwById[id]!.zh,
-                    child: Container(
+                    child: Hit48(Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(color: const Color(0xFFC8372D), borderRadius: BorderRadius.circular(6)),
                       child: Text(rwById[id]!.zh, style: F.s(13, family: F.brush, c: const Color(0xFFFBEEE6))),
-                    ),
+                    )),
                   ),
                 ),
             ],

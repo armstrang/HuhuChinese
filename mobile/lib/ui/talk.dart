@@ -1035,33 +1035,35 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                       onTap: () => speak(m.zh),
                       scale: .95,
                       label: app.t.listenAgain,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(color: th.acc, shape: BoxShape.circle),
-                            alignment: Alignment.center,
-                            child: Icon2(I.play, size: 11, color: onAccOf(th)),
-                          ),
-                          const SizedBox(width: 8),
-                          for (var i = 0; i < 16; i++)
+                      child: Hit48(
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             Container(
-                              width: 3,
-                              height: 5 + 14 * ((m.zh.hashCode >> (i % 16)) & 7) / 7,
-                              margin: const EdgeInsets.symmetric(horizontal: 1),
-                              decoration: BoxDecoration(
-                                color: p.fg.withValues(alpha: .45),
-                                borderRadius: BorderRadius.circular(2),
-                              ),
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(color: th.acc, shape: BoxShape.circle),
+                              alignment: Alignment.center,
+                              child: Icon2(I.play, size: 11, color: onAccOf(th)),
                             ),
-                          const SizedBox(width: 8),
-                          Text(
-                            '0:${secs.toString().padLeft(2, '0')}',
-                            style: F.s(12, w: FontWeight.w600, c: p.soft, feat: F.tab),
-                          ),
-                        ],
+                            const SizedBox(width: 8),
+                            for (var i = 0; i < 16; i++)
+                              Container(
+                                width: 3,
+                                height: 5 + 14 * ((m.zh.hashCode >> (i % 16)) & 7) / 7,
+                                margin: const EdgeInsets.symmetric(horizontal: 1),
+                                decoration: BoxDecoration(
+                                  color: p.fg.withValues(alpha: .45),
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '0:${secs.toString().padLeft(2, '0')}',
+                              style: F.s(12, w: FontWeight.w600, c: p.soft, feat: F.tab),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

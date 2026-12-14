@@ -520,6 +520,11 @@ class _Seal extends StatelessWidget {
       color: c,
       letterSpacing: two ? -1 : 0,
     );
+    // audit 14 Dec: the seal box is a fixed 50 dp, so its hanzi must not grow with the text setting (it broke out at 160 %)
+    Widget glyph(String s, TextStyle st) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(s, maxLines: 1, softWrap: false, textScaler: TextScaler.noScaling, style: st),
+    );
     final Widget seal = switch (state) {
       ChapterState.done || ChapterState.credited => Transform.rotate(
         angle: (zh.hashCode.isEven ? 4 : -5) * math.pi / 180,
@@ -543,7 +548,7 @@ class _Seal extends StatelessWidget {
               border: Border.all(color: Pal.sealInk.withValues(alpha: .45), width: 1.2),
               borderRadius: BorderRadius.circular(4),
             ),
-            child: Text(zh, style: han(Pal.sealInk)),
+            child: glyph(zh, han(Pal.sealInk)),
           ),
         ),
       ),
@@ -557,7 +562,7 @@ class _Seal extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           boxShadow: [BoxShadow(color: sp.accent.withValues(alpha: .22), blurRadius: 8, spreadRadius: 2)],
         ),
-        child: Text(zh, style: han(sp.ink)),
+        child: glyph(zh, han(sp.ink)),
       ),
       ChapterState.testOut => CustomPaint(
         painter: _Dashed(sp.seal, 1.8),
@@ -566,7 +571,7 @@ class _Seal extends StatelessWidget {
           height: size,
           alignment: Alignment.center,
           color: sp.plate,
-          child: Text('破', style: han(sp.sealText, fs: 25)),
+          child: glyph('破', han(sp.sealText, fs: 25)),
         ),
       ),
       ChapterState.locked => CustomPaint(
@@ -576,7 +581,7 @@ class _Seal extends StatelessWidget {
           height: size,
           alignment: Alignment.center,
           color: sp.plate,
-          child: Text(zh, style: han(sp.soft, fs: two ? 16 : 22)),
+          child: glyph(zh, han(sp.soft, fs: two ? 16 : 22)),
         ),
       ),
     };

@@ -180,6 +180,22 @@ class _HskkScreenState extends State<HskkScreen> {
     final paperN = {for (final (kk, n) in hkPaper(lv)) kk: n};
 
     void start() => locked ? app.toast(t.hkLocked(hkBand(lv))) : app.startHk(lv, k: k);
+    final mq = MediaQuery.of(context);
+    final micFirst = mq.size.height / mq.textScaler.scale(1) < 760;
+    final mic = Column(
+      children: [
+        Center(child: BigMic(onTap: start)),
+        // what the kind asks (the preview says it itself when there is nothing to show yet)
+        if (locked || next != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            locked ? t.hkLocked(hkBand(lv)) : L10.text(_kindDesc(k)),
+            textAlign: TextAlign.center,
+            style: F.s(12.5, c: p.soft, h: 1.4),
+          ),
+        ],
+      ],
+    );
 
     final preview = Paper(
       radius: 26,
@@ -297,25 +313,55 @@ class _HskkScreenState extends State<HskkScreen> {
         const SizedBox(height: 14),
         Rise(
           2,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < kinds.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: KindCard(
-                    han: _kindHan(kinds[i]),
-                    name: hkKindShort(kinds[i]),
-                    sub: paperN[kinds[i]] != null ? t.hkPaperN(paperN[kinds[i]]!) : t.hkFree,
-                    on: kinds[i] == k,
-                    onTap: () => setState(() => _k = kinds[i]),
+          child: LayoutBuilder(
+            builder: (c, box) {
+              Widget card(int i) => KindCard(
+                han: _kindHan(kinds[i]),
+                name: hkKindShort(kinds[i]),
+                sub: paperN[kinds[i]] != null ? t.hkPaperN(paperN[kinds[i]]!) : t.hkFree,
+                on: kinds[i] == k,
+                onTap: () => setState(() => _k = kinds[i]),
+              );
+              // audit 14 Dec: five cards in one row left ~56 dp each on small phones, so names broke inside a
+              // word ("Gamba / r"); when a card would be narrower than its name needs, the row scrolls sideways
+              final ts = MediaQuery.textScalerOf(c).scale(1).clamp(1.0, 1.45);
+              final need = 70.0 * ts;
+              final fit = (box.maxWidth - 8 * (kinds.length - 1)) / kinds.length;
+              if (fit >= need) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < kinds.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      Expanded(child: card(i)),
+                    ],
+                  ],
+                );
+              }
+              return NoPager(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < kinds.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 8),
+                          SizedBox(width: need, child: card(i)),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
-              ],
-            ],
+              );
+            },
           ),
         ),
         const SizedBox(height: 12),
+        // audit 14 Dec: on short phones or large text the mic sat under the tab bar on first view; there it comes
+        // right under the kinds, with the preview of what it asks after it
+        if (micFirst) ...[mic, const SizedBox(height: 18)],
         Rise(
           3,
           child: AnimatedSwitcher(
@@ -325,17 +371,7 @@ class _HskkScreenState extends State<HskkScreen> {
             child: KeyedSubtree(key: ValueKey('$lv$k${next?.id}'), child: preview),
           ),
         ),
-        const SizedBox(height: 22),
-        Center(child: BigMic(onTap: start)),
-        // what the kind asks (the preview says it itself when there is nothing to show yet)
-        if (locked || next != null) ...[
-          const SizedBox(height: 10),
-          Text(
-            locked ? t.hkLocked(hkBand(lv)) : L10.text(_kindDesc(k)),
-            textAlign: TextAlign.center,
-            style: F.s(12.5, c: p.soft, h: 1.4),
-          ),
-        ],
+        if (!micFirst) ...[const SizedBox(height: 22), mic],
       ];
     } else if (mode == 1) {
       body = _shadowMode(context, spk);
