@@ -40,6 +40,16 @@ copot aplikasi lama, lalu pasang versi baru sekali saja; pengguna Play tidak ter
 
 - [ ] **Kunci sideload dibuat** (Josh, dari HP): langkahnya ada di kepala file
   `.github/workflows/make-sideload-key.yml`. Sebelum ini selesai, build-apk.yml berhenti dan alpha tidak dibuat.
+- [ ] **Login Google Drive untuk APK GitHub** (Josh, setelah kunci sideload dibuat): tanpa ini APK yang ditandatangani
+  kunci baru menampilkan "Sinkronisasi Google Drive belum diaktifkan untuk build ini" saat sinkron Drive dinyalakan.
+  1. Buka run **Make sideload key** yang berhasil, salin **Certificate SHA-1** dari ringkasan run (sidik jari ini bukan
+     rahasia).
+  2. Google Cloud Console → proyek OAuth Huhu Chinese → **APIs & Services → Credentials → Create credentials → OAuth
+     client ID**.
+  3. Application type **Android**, package name `com.armstrang.xueci`, tempel SHA-1 tadi, lalu **Create**.
+  4. Dua klien Android yang sudah ada tetap dibiarkan: kunci Play App Signing (pengguna Play) dan kunci Alpha lama
+     (SHA-1 `AA:FE:57:…`). Klien Alpha lama boleh dihapus setelah pengguna APK GitHub pindah ke kunci baru. Klien
+     Play jangan diubah.
 
 Untuk Play:
 
