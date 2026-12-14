@@ -154,6 +154,27 @@ class TalkDialog {
   static final _shortColorConfirm = RegExp(r'^(?:是|对|可以|换|就用)?(?:蓝|红|黑|白)(?:色(?:款|的)?|款|的|版)(?:没问题|可以)?$');
   static final _dialogPolite = RegExp(r'您|请|麻烦|贵公司|不好意思|谢谢|感谢');
 
+  static final _money = RegExp(
+    r'([0-9零〇一二两三四五六七八九十百千万]+)(?:[点.．]([0-9零〇一二三四五六七八九]+))?\s*(?:元|块钱|块)'
+    r'(?:\s*([0-9零〇一二两三四五六七八九])(?:角|毛))?(?:\s*([0-9零〇一二两三四五六七八九])分)?',
+  );
+  static final _correction = RegExp(r'说错(?:了)?|更正(?:一下)?|不对(?!劲)|改口|应该是|准确地说');
+  static final _choice = RegExp(r'或者?|还是|二选一');
+  static final _deniedNumber = RegExp(r'不是(?=[0-9零〇一二两三四五六七八九十百千万])');
+  static final _nonzero = RegExp('[^0零〇]');
+
+  // Keep the complete price together through clause splitting. Never
+  // match the suffix of a decimal or discard jiao and fen.
+  static String _price(Match m) {
+    final whole = m[1]!;
+    final decimal = m[2];
+    final jiao = TalkNlu.readNumber(m[3] ?? '0')?.toInt() ?? 0;
+    final fen = TalkNlu.readNumber(m[4] ?? '0')?.toInt() ?? 0;
+    if (decimal != null && _nonzero.hasMatch(decimal)) return '$whole点$decimal元';
+    if (jiao + fen > 0) return '$whole点$jiao$fen元';
+    return '$whole元';
+  }
+
   static String _normalizePractice(String text) {
     var s = TalkNlu.repair(text, protectAmounts: true)
         .replaceAll('礼拜', '星期')
@@ -182,7 +203,7 @@ class TalkDialog {
         buf.writeCharCode(cu);
       }
     }
-    return buf.toString();
+    return buf.toString().replaceAllMapped(_money, _price);
   }
 
   /// v14 step chips: which good steps a practice reply shows (the action asked for, its detail, a polite word);
@@ -199,12 +220,14 @@ class TalkDialog {
 
   bool practiceAccepted(String text) {
     final goal = sc.practice!;
-    final firm = _practiceCommitments(_normalizePractice(text));
+    final norm = _normalizePractice(text);
+    final firm = _practiceCommitments(norm);
+    if (_choice.hasMatch(norm) && _amounts(norm).length > 1) return false;
     bool does(String t) => goal.detail.hasMatch(t) && goal.action.hasMatch(t.replaceAll(goal.detail, '〇'));
     if (firm.any(does)) return true;
     // the detail in one clause and the action in another, only when nothing was turned down or offered instead
     // (一年太长，我们同意续签半年 / 南门仓库太远了，我们只能送到办公室)
-    final whole = commitmentClauses(_normalizePractice(text), firmOnly: true);
+    final whole = commitmentClauses(norm, firmOnly: true);
     if (whole.length != firm.length || firm.any(_practiceInstead.hasMatch)) return false;
     return firm.length >= 2 && does(firm.join('，'));
   }
@@ -221,6 +244,28 @@ class TalkDialog {
   /// that takes them back (…，但是现在不行了). The action must be said beside the detail, not only inside it
   /// (发货清单 holds 发货). A hedge or a complaint about the detail (太长, 有点难, 还在核实, 没空) commits to nothing.
   List<String> _practiceCommitments(String norm) {
+    final goal = sc.practice!;
+    final corrections = _correction.allMatches(norm).toList();
+    if (corrections.isNotEmpty) {
+      final last = corrections.last;
+      final earlier = norm.substring(0, last.start);
+      norm = norm.substring(last.end);
+      // A correction can supply just the quantity. Carry the confirmed
+      // action, never any part of the superseded amount.
+      if (!goal.action.hasMatch(norm) && _amounts(norm).isNotEmpty) {
+        for (final clause in commitmentClauses(earlier, firmOnly: true).reversed) {
+          if (clause.q || clause.cond || quotedCommitment(clause.text) ||
+              _practiceNeg.hasMatch(clause.text) || _practiceHedge.hasMatch(clause.text)) {
+            continue;
+          }
+          final verb = goal.action.firstMatch(clause.text)?[0];
+          if (verb != null && _amounts(clause.text).isNotEmpty) {
+            norm = norm.replaceFirst(RegExp(r'[，。,.!！]*$'), verb);
+            break;
+          }
+        }
+      }
+    }
     final clauses = commitmentClauses(norm, firmOnly: true);
     if (clauses.isEmpty) return const [];
     if (_practiceAskOpen.hasMatch(clauses.first.text) &&
@@ -235,7 +280,7 @@ class TalkDialog {
       }
       if (c.q || c.cond || quotedCommitment(c.text) || _practiceGivenUp.hasMatch(c.text)) continue;
       final clean = c.text.replaceAll(_practicePolite, '');
-      if (_practiceNeg.hasMatch(clean) || _practiceHedge.hasMatch(clean)) continue;
+      if (_deniedNumber.hasMatch(clean) || _practiceNeg.hasMatch(clean) || _practiceHedge.hasMatch(clean)) continue;
       firm.add(c.text);
     }
     return firm;

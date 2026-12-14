@@ -289,6 +289,7 @@ class SpeakingCopy {
     'xc_gram' => _t('Tata bahasa','Grammar','ไวยากรณ์','Ngữ pháp'),
     'xc_note' => _t('Profil dan catatan','Profile and notes','โปรไฟล์และบันทึก','Hồ sơ và ghi chú'),
     'mm_stats' || 'xc_mem' => 'HSK',
+    'xc_spk' => _t('Latihan bicara', 'Speaking practice', 'ฝึกพูด', 'Luyện nói'),
     'xc_log' || 'xc_logA' => _t('Riwayat','History','ประวัติ','Lịch sử'),
     _ => _t('Data lainnya','Other data','ข้อมูลอื่น','Dữ liệu khác'),
   };
@@ -313,6 +314,13 @@ class SpeakingCopy {
     'Your progress can’t be read right now. Today’s practice won’t be saved. Close the app and open it again.',
     'ตอนนี้อ่านความคืบหน้าของคุณไม่ได้ การฝึกวันนี้จะไม่ถูกบันทึก ปิดแอปแล้วเปิดใหม่อีกครั้ง',
     'Hiện không đọc được tiến độ của bạn. Bài luyện hôm nay sẽ không được lưu. Hãy đóng ứng dụng rồi mở lại.',
+  );
+
+  String get bkRepairNotice => _t(
+    'File asli yang rusak akan diarsipkan. Perbaikan ini tidak bisa dibatalkan dan akan menghapus opsi Undo sebelumnya.',
+    'Damaged originals will be archived. This repair cannot be undone and clears the previous Undo.',
+    'ระบบจะเก็บไฟล์ต้นฉบับที่เสียหายไว้ การซ่อมแซมนี้ย้อนกลับไม่ได้และจะล้างตัวเลือกย้อนกลับเดิม',
+    'Tệp gốc bị hỏng sẽ được lưu riêng. Không thể hoàn tác lần sửa này và tùy chọn hoàn tác trước đó sẽ bị xóa.',
   );
 
   /// v2.0.8: the safety copy before a restore could not be saved to the phone (it is kept until the app closes)

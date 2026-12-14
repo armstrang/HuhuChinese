@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 
+import '../data/progress_rows.dart';
 import '../data/pinyin.dart' show tone;
 import '../data/words.dart';
 import 'speech.dart';
@@ -347,7 +348,8 @@ class HkMock {
 
 class SpkLog {
   Map<String, dynamic> j;
-  SpkLog(Object? raw) : j = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+  final void Function(void Function(SpkLog))? journal;
+  SpkLog(Object? raw, {this.journal}) : j = clean(raw) ?? <String, dynamic>{};
 
   List<List<dynamic>> get mocks => [for (final x in (j['m'] as List?) ?? const []) if (x is List) x];
   Map<String, dynamic> get _n => j['n'] is Map ? Map<String, dynamic>.from(j['n'] as Map) : <String, dynamic>{};
@@ -357,6 +359,7 @@ class SpkLog {
   int countLevel(int lv) => [for (final k in const ['r', 's', 't', 'q', 'x', 'a', 'p', 'g']) count(lv, k)].fold(0, (a, b) => a + b);
 
   void counted(int lv, String k) {
+    journal?.call((log) => log.counted(lv, k));
     final c = _c;
     c['$lv$k'] = count(lv, k) + 1;
     j['c'] = c;
@@ -383,7 +386,9 @@ class SpkLog {
       out.add(list[order[at % list.length]]);
       at++;
     }
-    nn[key] = at % list.length;
+    // Wrap only when looking up items. A merge takes the maximum step count.
+    journal?.call((log) => log.take(list, n, mock: mock));
+    nn[key] = at;
     j['n'] = nn;
     return out;
   }
@@ -391,6 +396,7 @@ class SpkLog {
   /// v14 · hidup: one spoken answer of [day] (any speaking practice: HSKK, shadowing, a conversation) with its score
   /// 0–100; kept as d: {day: [answers, sum of scores]} for the last 30 days
   void spoke(int day, int score) {
+    journal?.call((log) => log.spoke(day, score));
     final d = j['d'] is Map ? Map<String, dynamic>.from(j['d'] as Map) : <String, dynamic>{};
     final cur = d['$day'] is List ? d['$day'] as List : const [0, 0];
     d['$day'] = [(cur[0] as num).toInt() + 1, (cur[1] as num).toInt() + score.clamp(0, 100)];
@@ -411,10 +417,12 @@ class SpkLog {
   }
 
   void saveMock(HkMock m, int now) {
-    final list = [
-      ...mocks,
-      [now, m.lv, m.total(), m.partScores()],
-    ];
+    _appendMock([now, m.lv, m.total(), m.partScores()]);
+  }
+
+  void _appendMock(List<dynamic> row) {
+    journal?.call((log) => log._appendMock(row));
+    final list = [...mocks, row];
     j['m'] = list.length > 50 ? list.sublist(list.length - 50) : list;
   }
 
@@ -425,7 +433,7 @@ class SpkLog {
     if (m is List) {
       out['m'] = [
         for (final x in m)
-          if (x is List && x.length >= 4 && x[0] is num && x[1] is num && hkLevels.contains(x[1]) && x[2] is num && x[3] is Map)
+          if (validSpokenMock(x))
             [x[0], x[1], x[2], {for (final e in (x[3] as Map).entries) if (e.value is num) '${e.key}': e.value}],
       ];
     }
@@ -434,7 +442,7 @@ class SpkLog {
       if (v is Map) {
         out[key] = {
           for (final e in v.entries)
-            if (e.value is num) '${e.key}': (e.value as num).toInt(),
+            if (e.value is num && e.value.isFinite && e.value >= 0) '${e.key}': (e.value as num).toInt(),
         };
       }
     }
@@ -443,9 +451,7 @@ class SpkLog {
       out['d'] = {
         for (final e in d.entries)
           if (int.tryParse('${e.key}') != null &&
-              e.value is List &&
-              (e.value as List).length == 2 &&
-              (e.value as List).every((x) => x is num))
+              validSpokenDay(e.value))
             '${e.key}': [((e.value as List)[0] as num).toInt(), ((e.value as List)[1] as num).toInt()],
       };
     }

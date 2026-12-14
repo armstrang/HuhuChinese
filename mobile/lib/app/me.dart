@@ -100,7 +100,8 @@ class Me {
   static const nameMost = 6;
 
   /// stores the profile and drops what was filled with the old one
-  static void save(App a, Me m) {
+  static void save(App a, Me m, {bool fromRestore = false}) {
+    if (!fromRestore) a.store.pendingAnswers?.add(() => save(a, m));
     a.note[key] = m.toJson();
     a.saveNote();
     a.refillMe();

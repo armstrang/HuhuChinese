@@ -1,25 +1,36 @@
 package com.armstrang.xueci
 
-/** Only the pair seen at download may be rotated. Null ids mean the
- * corresponding files were absent, never that their lookup failed. */
+/** A candidate must be invisible to primary and fallback lookups until verified. */
 internal data class DriveSnapshot(val primary: String?, val previous: String?) {
     fun publish(
-        current: DriveSnapshot,
+        current: () -> DriveSnapshot,
         bytes: ByteArray,
-        upload: () -> String,
+        stage: () -> String,
         read: (String) -> ByteArray,
+        promote: (String) -> Unit,
         promoteToPrevious: (String) -> Unit,
-        removePrevious: (String) -> Unit,
+        remove: (String) -> Unit,
     ): Boolean {
-        if (current != this || bytes.isEmpty()) return false
-        val newId = upload()
-        if (newId.isEmpty() || newId == primary || newId == previous || !read(newId).contentEquals(bytes)) return false
-        // A failure after verification may leave an extra copy. Keep the
-        // previous file until the validated primary has taken its place.
+        if (bytes.isEmpty() || current() != this) return false
+        val id = stage()
+        if (id.isEmpty() || id == primary || id == previous) return false
+        var verified = false
+        try {
+            if (!read(id).contentEquals(bytes) || current() != this) return false
+            verified = true
+        } finally {
+            // Only our own uncommitted candidate may be discarded. Network
+            // errors during promotion are ambiguous, so never delete then.
+            if (!verified) runCatching { remove(id) }
+        }
+        promote(id)
+        if (current() != DriveSnapshot(id, previous)) return false
         primary?.let { old ->
             runCatching {
                 promoteToPrevious(old)
-                previous?.takeIf { it != old }?.let(removePrevious)
+                if (current() == DriveSnapshot(id, old)) {
+                    previous?.takeIf { it != old }?.let(remove)
+                }
             }
         }
         return true

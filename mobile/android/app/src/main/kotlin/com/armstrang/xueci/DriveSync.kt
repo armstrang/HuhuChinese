@@ -229,16 +229,17 @@ class DriveSync(private val activity: Activity) {
                     return@withToken mapOf("ok" to false, "error" to "error")
                 }
                 val ok = source.files.publish(
-                    current = DriveSnapshot(findFileId(token, PRIMARY_NAME), findFileId(token, PREV_NAME)),
+                    current = { DriveSnapshot(findFileId(token, PRIMARY_NAME), findFileId(token, PREV_NAME)) },
                     bytes = bytes,
-                    upload = {
-                        val id = uploadMultipart(token, PRIMARY_NAME, bytes)
+                    stage = {
+                        val id = uploadMultipart(token, STAGING_NAME, bytes)
                         downloaded = null
                         id
                     },
                     read = { downloadMedia(token, it) },
+                    promote = { renameFile(token, it, PRIMARY_NAME) },
                     promoteToPrevious = { renameFile(token, it, PREV_NAME) },
-                    removePrevious = { deleteFile(token, it) },
+                    remove = { deleteFile(token, it) },
                 )
                 if (!ok) return@withToken mapOf("ok" to false, "error" to "error")
                 val now = System.currentTimeMillis()
@@ -398,6 +399,7 @@ class DriveSync(private val activity: Activity) {
         private const val KEY_LAST_SYNC = "last_sync_ms"
         private const val DRIVE_APPDATA_SCOPE = "https://www.googleapis.com/auth/drive.appdata"
         private const val OAUTH_SCOPE = "oauth2:$DRIVE_APPDATA_SCOPE"
+        private const val STAGING_NAME = "huhulingo-pending.tmp"
         private const val PRIMARY_NAME = "huhulingo-sync.huhulingo"
         private const val PREV_NAME = "huhulingo-prev.huhulingo"
         private const val MAX_BYTES = 16 * 1024 * 1024

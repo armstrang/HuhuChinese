@@ -229,7 +229,7 @@ class _BackupState extends State<_Backup> {
 
   Future<void> _apply(RestoreMode mode) async {
     final b = _pending;
-    if (b == null || _busy) return;
+    if (b == null || _busy || app.driveSync.busy) return;
     final c = SpeakingCopy(app.lang);
     setState(() => _busy = true);
     final nav = Navigator.of(context);
@@ -299,7 +299,7 @@ class _BackupState extends State<_Backup> {
     final due = app.bkDue();
 
     Widget actionRow(Ic ic, String label, String sub, VoidCallback onTap) => Press(
-      onTap: _busy ? null : onTap,
+      onTap: _busy || ds.syncing ? null : onTap,
       scale: .98,
       label: '$label, $sub',
       child: Glass(
@@ -387,7 +387,7 @@ class _BackupState extends State<_Backup> {
                   ds.syncing ? c.bkDriveSyncing : c.bkDriveConnect,
                   wide: true,
                   radius: 14,
-                  onTap: ds.syncing ? null : _driveConnect,
+                  onTap: ds.syncing || _busy ? null : _driveConnect,
                 ),
               ] else ...[
                 Row(
@@ -420,9 +420,9 @@ class _BackupState extends State<_Backup> {
                     GhostBtn(
                       ds.syncing ? c.bkDriveSyncing : c.bkDriveSyncNow,
                       pri: true,
-                      onTap: ds.syncing ? null : _driveSyncNow,
+                      onTap: ds.syncing || _busy ? null : _driveSyncNow,
                     ),
-                    GhostBtn(c.bkDriveDisconnect, onTap: ds.syncing ? null : _driveDisconnect),
+                    GhostBtn(c.bkDriveDisconnect, onTap: ds.syncing || _busy ? null : _driveDisconnect),
                   ],
                 ),
               ],
@@ -508,6 +508,12 @@ class _BackupState extends State<_Backup> {
           style: F.s(24, family: F.news, w: FontWeight.w500, c: p.fg, h: 1.2, ls: -.2),
         ),
         children: [
+          if (app.store.hasProtectedFiles || app.driveSync.busy)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(app.driveSync.busy ? c.bkDriveSyncing : c.bkRepairNotice,
+                  style: F.s(14, c: detailColor, h: 1.4)),
+            ),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(c.bkPreviewLead, style: F.s(13.5, c: detailColor, h: 1.45)),
@@ -532,7 +538,7 @@ class _BackupState extends State<_Backup> {
             c.bkMergeBtn,
             wide: true,
             radius: 16,
-            onTap: _busy ? null : () => _apply(RestoreMode.merge),
+            onTap: _busy || app.driveSync.busy ? null : () => _apply(RestoreMode.merge),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 5, 4, 12),
@@ -543,7 +549,7 @@ class _BackupState extends State<_Backup> {
             wide: true,
             radius: 16,
             color: p.bad,
-            onTap: _busy ? null : () => _apply(RestoreMode.replace),
+            onTap: _busy || app.driveSync.busy ? null : () => _apply(RestoreMode.replace),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 5, 4, 12),

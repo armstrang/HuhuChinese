@@ -21,7 +21,7 @@ class PracticeGoal {
        otherDetails = alternatives.map(_matchDetail).toList();
 
   static RegExp _matchDetail(String pattern) =>
-      RegExp('(?<![0-9零一二两三四五六七八九十百千万])(?:$pattern)');
+      RegExp('(?<![0-9零〇一二两三四五六七八九十百千万.点])(?:$pattern)');
 }
 
 /// v14 · cepat (Josh: a native speaker's creative but right answer scored low): each task's action words gain the

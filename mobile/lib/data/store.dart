@@ -188,7 +188,7 @@ class Store {
   // Journal learner actions only while a restore can still roll back.
   List<void Function()>? pendingAnswers;
   static const _prefix = 'recovery_';
-  static const _recoverable = {'xc_bct', 'xc_gram', 'xc_note', 'mm_stats', 'xc_mem', 'xc_log', 'xc_logA'};
+  static const _recoverable = {'xc_spk', 'xc_bct', 'xc_gram', 'xc_note', 'mm_stats', 'xc_mem', 'xc_log', 'xc_logA'};
   final _working = <String, String>{};
   Set<String> get protectedKeys => Set.unmodifiable(_protected);
 

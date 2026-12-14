@@ -233,9 +233,47 @@ bool _hasMagic(Uint8List b) {
   return true;
 }
 
+// Missing sections are legacy backups. Empty maps are valid resets.
+// Invalid sections must not become resets as a side effect of cleaning.
+bool _validMarks(String key, Object? raw) {
+  if (raw is! Map) return false;
+  if (raw.isEmpty) return true;
+  bool whole(Object? n) => n is num && n.isFinite && n >= 0 && n == n.toInt();
+  if (key == 'sy') {
+    for (final k in syllabusMarkLists) {
+      if (!raw.containsKey(k)) continue;
+      final list = raw[k];
+      if (list is! List || list.length > 600 ||
+          list.any((x) => (x is! String && x is! int) || !_syId.hasMatch('$x'))) {
+        return false;
+      }
+    }
+    return (!raw.containsKey('s0s') || raw['s0s'] is bool) &&
+        (!raw.containsKey('rj') || whole(raw['rj'])) &&
+        raw.keys.any((k) => syllabusMarkLists.contains(k) || k == 's0s' || k == 'rj');
+  }
+  if (key == 'sl') {
+    if (LessonMarks.clean(raw)?.length != raw.length) return false;
+    return raw.values.every((v) => v is Map && whole(v['st']) && v['st'] <= LessonMarks.steps &&
+        ['sp', 'q', 'rq'].every((k) => !v.containsKey(k) || (whole(v[k]) && v[k] <= 100)) &&
+        ['d', 'rv'].every((k) => v[k] == null || whole(v[k])) &&
+        (v['try'] == null || v['try'] is String));
+  }
+  if (key == 'sp') {
+    return LessonMarks.cleanPatterns(raw)?.length == raw.length &&
+        raw.values.every((v) => v is List && v.every((d) => whole(d) && d < LessonMarks.maxDay));
+  }
+  return cleanTonePairs(raw)?.length == raw.length &&
+      raw.values.every((v) => v is List && v.every(whole) && v[0] <= v[1]);
+}
+
 Future<Restore?> _parsePayloadMap(App a, Object? o) async {
   if (o is! Map || o['app'] != 'xueci' || o['stats'] is! Map) return null;
   if (o.containsKey('v') && !const {1, 2, 3}.contains(o['v'])) return null;
+  for (final key in ['sy', 'sl', 'sp', 'tp']) {
+    if (o.containsKey(key) && !_validMarks(key, o[key])) return null;
+  }
+  if (o.containsKey('spk') && !validSpeaking(o['spk'])) return null;
   var lvl = o['lvl'];
   if (lvl is Map && jsTruthy(lvl['gate'])) {
     final h = lvl['hist'] is List ? lvl['hist'] as List : const [];
@@ -264,7 +302,7 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
       known(e.key.toString()) && !validMemoryRow(e.value)))) {
     return null;
   }
-  if (o['log'] != null && o['log'] is! List) return null;
+  if (o['log'] != null && !validProgressRows('xc_log', o['log'])) return null;
   final st = <String, List<num>>{};
   (o['stats'] as Map).forEach((k, e) {
     if (!known('$k')) return;
@@ -479,6 +517,16 @@ Future<void> clearUndoSnapshot() async {
 
 /// Reverts the last restore using the saved pre-restore snapshot and clears it.
 Future<bool> restoreUndoSnapshot(App a) async {
+  if (a.restoring || a.driveSync.busy) return false;
+  a.restoring = true;
+  try {
+    return await _undoLocked(a);
+  } finally {
+    a.restoring = false;
+  }
+}
+
+Future<bool> _undoLocked(App a) async {
   Uint8List? bytes = _memUndoBytes;
   if (bytes == null) {
     try {
@@ -489,7 +537,7 @@ Future<bool> restoreUndoSnapshot(App a) async {
   if (bytes == null || bytes.isEmpty) return false;
   final snap = await readBackupBytes(a, bytes);
   if (snap == null) return false;
-  final ok = await _restore(a, snap, mode: RestoreMode.replace, saveUndo: false, undo: true);
+  final ok = await _restoreOnce(a, snap, RestoreMode.replace, false, false, true);
   if (ok) await clearUndoSnapshot();
   return ok;
 }
@@ -506,23 +554,21 @@ Future<bool> applyRestore(
   RestoreMode mode = RestoreMode.replace,
   bool saveUndo = true,
   bool confirmedFileImport = false,
+  bool fromDrive = false,
 }) async {
-  return _restore(a,b,mode:mode,saveUndo:saveUndo,confirmedFileImport:confirmedFileImport);
-}
-
-Future<bool> _restore(App a, Restore b, {required RestoreMode mode, required bool saveUndo,
-  bool confirmedFileImport=false, bool undo=false}) async {
-  if (a.restoring) return false;
+  if (a.restoring || (!fromDrive && a.driveSync.busy)) return false;
   a.restoring = true;
   try {
-    return await _restoreOnce(a,b,mode,saveUndo,confirmedFileImport,undo);
+    return await _restoreOnce(a, b, mode, saveUndo, confirmedFileImport, false);
   } finally {
     a.restoring = false;
   }
 }
 
 Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, bool confirmedFileImport, bool undo) async {
-  if ((b.bct != null && !validProgressRows('xc_bct',b.bct)) ||
+  if ((b.spk != null && !validSpeaking(b.spk)) ||
+      {'sy': b.sy, 'sl': b.sl, 'sp': b.sp, 'tp': b.tp}.entries.any((e) => e.value != null && !_validMarks(e.key, e.value)) ||
+      (b.bct != null && !validProgressRows('xc_bct',b.bct)) ||
       (b.gram != null && !validProgressRows('xc_gram',b.gram)) ||
       !b.stats.values.every(validStatsRow)) {
     a.toast(SpeakingCopy(a.lang).bkBadFile);
@@ -533,6 +579,9 @@ Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, boo
   if (confirmedFileImport && a.store.hasProtectedFiles) {
     // Older backups without a record of the note cannot repair that file.
     if (b.sy != null && b.sl is Map && b.sp is Map && b.tp is Map) recovery.add('xc_note');
+    if (b.spk is Map && (b.spk as Map).values.any((v) => v is Map && v.isNotEmpty || v is List && v.isNotEmpty)) {
+      recovery.add('xc_spk');
+    }
     if (b.stats.isNotEmpty) recovery.add('mm_stats');
     if (b.mem?.isNotEmpty == true) recovery.add('xc_mem');
     if (b.logs?.isNotEmpty == true) recovery.addAll(['xc_log','xc_logA']);
@@ -556,6 +605,41 @@ Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, boo
       return false;
     }
   }
+  // Retire the previous on-disk Undo before changes. If the app closes
+  // before saving the new one, the old Undo cannot appear as the latest.
+  File? retired;
+  File? original;
+  if (repair || saveUndo || undo) {
+    try {
+      original = await _undoFile();
+      if (original != null && await original.exists()) {
+        retired = await original.rename('${original.path}.retired');
+      }
+    } catch (_) {
+      a.warnStorage();
+      return false;
+    }
+  }
+  var committed = false;
+  try {
+    committed = await _commitRestore(a, b, mode, saveUndo, undo, repair, recovery);
+    return committed;
+  } finally {
+    if (retired != null && original != null) {
+      try {
+        if (committed) {
+          await retired.delete();
+        } else {
+          await retired.rename(original.path);
+        }
+      } catch (_) {
+        a.warnStorage();
+      }
+    }
+  }
+}
+
+Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, bool undo, bool repair, Set<String> recovery) async {
   // this phone's own Syllabus marks follow the two-dialogue rules before anything of the backup arrives
   if (b.sy != null) SyllabusEngine.beforeRestore(a);
   // v2.0.8: the restore writes part after part. When one part fails on odd data, everything goes back to this
@@ -572,7 +656,12 @@ Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, boo
     writeFailed = true;
     if (applied && (repair ? await a.store.persistRecovery(recovery) : await a.store.persist())) {
       a.store.pendingAnswers = null;
-      if (saveUndo) undoNotSaved = !await saveUndoSnapshot(a, bytes: _bytesOf(before));
+      if (repair) {
+        // Never publish an incomplete starting state as a healthy Undo target.
+        await clearUndoSnapshot();
+      } else if (saveUndo) {
+        undoNotSaved = !await saveUndoSnapshot(a, bytes: _bytesOf(before));
+      }
       return true;
     }
     throw StateError('Restore was not persisted');
@@ -583,6 +672,7 @@ Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, boo
         a.store.pendingAnswers = null;
         await _applyReplace(a, back, rollback: true, replay: answers);
         if (!await a.store.persist()) writeFailed = true;
+        if (answers.isNotEmpty) a.noteDriveDirty();
       }
     } catch (_) {
       writeFailed = true;
@@ -638,7 +728,7 @@ Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, List<void F
   LessonMarks.restore(a, b.sl, b.sp);
   if (b.tp != null) setTonePairs(a, cleanTonePairs(b.tp));
   if (Me.fromJson(b.me) case final profile?) {
-    Me.save(a, profile);
+    Me.save(a, profile, fromRestore: true);
   } else if (rollback && a.note.remove(Me.key) != null) {
     a.saveNote();
     a.refillMe();
@@ -702,7 +792,10 @@ Map<String, List<num>> _mergeFiveTupleMap(Map<String, List<num>> cur, Object? ra
     if (prev == null) {
       out[k] = [d, s, t, n, r];
     } else {
-      final newer = t > prev[2] || (t == prev[2] && n > prev[3]);
+      // For exact minute/count ties choose a complete, conservative row.
+      final tie = t == prev[2] && n == prev[3];
+      final conservative = s < prev[1] || (s == prev[1] && (d > prev[0] || (d == prev[0] && r < prev[4])));
+      final newer = t > prev[2] || (t == prev[2] && n > prev[3]) || (tie && conservative);
       final longer = n > prev[3] || (n == prev[3] && newer);
       out[k] = [...(newer ? [d,s,t] : prev.take(3)), ...(longer ? [n,r] : prev.skip(3))];
     }
@@ -918,16 +1011,25 @@ Future<bool> _applyMerge(App a, Restore b) async {
     }
   });
 
-  // 3. Merge answer logs deduplicated by (t, id, q, g, ms)
+  // No event IDs in legacy logs. Preserve the larger multiplicity of each
+  // complete event (including chosen distractor and flags) without doubling it.
   if (b.logs != null && b.logs!.isNotEmpty) {
-    final logMap = <String, LogE>{};
-    for (final e in lm.allLog()) {
-      logMap['${e.t}|${e.id}|${e.q}|${e.g}|${e.ms}'] = e;
+    final events = List<LogE>.of(lm.allLog());
+    final remaining = <(int, String, String, int, int, String?, int), int>{};
+    (int, String, String, int, int, String?, int) key(LogE e) => (e.t, e.id, e.q, e.g, e.ms, e.x, e.f);
+    for (final e in events) {
+      remaining.update(key(e), (n) => n + 1, ifAbsent: () => 1);
     }
     for (final e in b.logs!) {
-      logMap['${e.t}|${e.id}|${e.q}|${e.g}|${e.ms}'] = e;
+      final id = key(e);
+      final copies = remaining[id] ?? 0;
+      if (copies > 0) {
+        remaining[id] = copies - 1;
+      } else {
+        events.add(e);
+      }
     }
-    lm.restoreLogs(logMap.values.toList());
+    lm.restoreLogs(events);
   }
 
   // 4. Commit merged stats, memory, goal, and FSRS params
@@ -1019,7 +1121,7 @@ Future<bool> _applyMerge(App a, Restore b) async {
   // merge: this phone's profile stays; a phone without one takes the backup's
   if (Me.of(a) == null) {
     final profile = Me.fromJson(b.me);
-    if (profile != null) Me.save(a, profile);
+    if (profile != null) Me.save(a, profile, fromRestore: true);
   }
 
   a.syncRest();

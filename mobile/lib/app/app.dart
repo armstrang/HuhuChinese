@@ -491,7 +491,7 @@ class App extends ChangeNotifier {
     final fx = store.get('xc_fx', 'full');
     fxPref = fxModes.contains(fx) ? fx as String : 'full';
     fxDown = jsTruthy(store.get('xc_fxd', 0));
-    spkLog = SpkLog(store.get('xc_spk', null));
+    spkLog = SpkLog(store.get('xc_spk', null), journal: _recordSpeaking);
     ear = EarBook(this, store.get('xc_ear', null));
     rw = RewardBook(this, store.get('xc_rw', null));
     wraps = WrapBook(this, store.get('xc_wrap', null));
@@ -1159,9 +1159,16 @@ class App extends ChangeNotifier {
 
   // ---------------------------------------------------------------- HSKK (hskk.dart)
   SpkLog spkLog = SpkLog(null);
+  void _recordSpeaking(void Function(SpkLog) replay) {
+    store.pendingAnswers?.add(() {
+      replay(spkLog);
+      saveSpk();
+    });
+  }
+
   void saveSpk() => store.set('xc_spk', spkLog.j);
   void setSpkLog(Map<String, dynamic> j) {
-    spkLog = SpkLog(j);
+    spkLog = SpkLog(j, journal: _recordSpeaking);
     saveSpk();
   }
 

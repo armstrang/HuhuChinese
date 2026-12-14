@@ -60,6 +60,7 @@ class DriveSyncController extends ChangeNotifier {
   DriveSyncStatus get state => _st;
 
   bool _inFlight = false;
+  bool get busy => _inFlight || _st.syncing;
   bool _dirty = false;
   int _gen = 0; // counts markDirty: a change while an upload runs is not covered by that upload
   Timer? _debounce;
@@ -94,7 +95,7 @@ class DriveSyncController extends ChangeNotifier {
 
   /// Connects the user's Google account with `drive.appdata` scope and performs an initial Smart-Merge sync.
   Future<bool> connect(App a) async {
-    if (_inFlight) return false;
+    if (busy || a.restoring) return false;
     _emit(_st.copyWith(syncing: true, clearError: true));
     final res = await Native.I.driveSignIn();
     if (res == null) {
@@ -175,7 +176,7 @@ class DriveSyncController extends ChangeNotifier {
 
   /// Performs a full 2-way Smart-Merge sync with Google Drive `appDataFolder`.
   Future<bool> syncNow(App a, {bool manual = false}) async {
-    if (_inFlight || !_st.connected) return false;
+    if (busy || !_st.connected) return false;
     if (a.restoring || !a.store.checkForBackup()) {
       _emit(_st.copyWith(pendingUpload: true, errorCode: 'local_unavailable'));
       if (manual && !a.restoring) a.warnStorage();
@@ -220,14 +221,14 @@ class DriveSyncController extends ChangeNotifier {
             final bytes = previous?['bytes'];
             if (previous?['error'] == null && bytes is Uint8List && bytes.isNotEmpty) {
               final backup = await readBackupBytes(a, bytes);
-              if (backup != null) recovered = await applyRestore(a, backup, mode: RestoreMode.merge);
+              if (backup != null) recovered = await applyRestore(a, backup, mode: RestoreMode.merge, fromDrive: true);
             }
           }
           _emit(_st.copyWith(syncing: false, pendingUpload: true,
               errorCode: recovered ? 'previous_recovered' : 'cloud_unreadable'));
           return false;
         }
-        final ok = await applyRestore(a, cloud, mode: RestoreMode.merge, saveUndo: manual && a.hasAnyProgress());
+        final ok = await applyRestore(a, cloud, mode: RestoreMode.merge, fromDrive: true, saveUndo: manual && a.hasAnyProgress());
         if (!ok) {
           _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'error'));
           return false;
