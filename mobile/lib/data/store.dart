@@ -558,9 +558,30 @@ class Store {
       }
       return decoded;
     } on FormatException {
-      if (backend is FileBackend) return _protect(k, fallback);
+      if (backend is FileBackend) return _resettable.contains(k) ? _setAside(k, fallback) : _protect(k, fallback);
       return fallback;
     }
+  }
+
+  /// Settings, and what the app builds again by itself (rewards, the weekly look-back): a damaged file is moved
+  /// aside as `<key>.json.<time>.damaged` and the key starts again from its default. Keeping it protected locked
+  /// export and Drive with no way out, since no backup import repairs it (QA audit 14 Dec).
+  static const _resettable = {
+    'hsk16_ui', 'hsk16_theme', 'mm_lang', 'xc_fx', 'xc_fxd', 'xc_bk', 'xc_onb', 'xc_rem', 'xc_rest', 'xc_amb',
+    'xc_rw', 'xc_wrap',
+  };
+
+  Object? _setAside(String k, Object? fallback) {
+    final files = backend as FileBackend;
+    try {
+      final f = File('${files.dir.path}/$k.json');
+      if (f.existsSync()) f.renameSync('${f.path}.${DateTime.now().microsecondsSinceEpoch}.damaged');
+    } on FileSystemException {
+      return _protect(k, fallback);
+    }
+    _mem.remove(k);
+    _dirty.remove(k);
+    return fallback;
   }
 
   /// A log whose only fault was a negative answer time (B1). Earlier sessions kept such a file aside and wrote

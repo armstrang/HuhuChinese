@@ -154,4 +154,31 @@ void main() {
       expect(a.bprog.n('发票'), 1);
     });
   });
+
+  test('a damaged settings or rewards file is moved aside, and backups and Drive keep working', () async {
+    for (final key in ['hsk16_ui', 'xc_rw']) {
+      final dir = Directory.systemTemp.createTempSync('xc_set_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File('${dir.path}/$key.json').writeAsStringSync('{"broken": ');
+      File('${dir.path}/xc_mem.json').writeAsStringSync('{}');
+      final s = Store(FileBackend(dir))..open();
+      expect(s.checkForBackup(), isTrue, reason: key);
+      expect(s.get(key, 'fresh'), 'fresh');
+      expect(File('${dir.path}/$key.json').existsSync(), isFalse);
+      expect(dir.listSync().whereType<File>().any((f) => f.path.contains('$key.json.') && f.path.endsWith('.damaged')),
+          isTrue, reason: 'the damaged bytes are kept');
+      s.set(key, {'ok': 1});
+      s.flush();
+      expect(jsonDecode(File('${dir.path}/$key.json').readAsStringSync()), {'ok': 1});
+    }
+  });
+
+  test('a damaged learning file still stays protected', () {
+    final dir = Directory.systemTemp.createTempSync('xc_mem_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    File('${dir.path}/xc_mem.json').writeAsStringSync('{"broken": ');
+    final s = Store(FileBackend(dir))..open();
+    expect(s.checkForBackup(), isFalse);
+    expect(File('${dir.path}/xc_mem.json').existsSync(), isTrue);
+  });
 }
