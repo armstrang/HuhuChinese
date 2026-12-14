@@ -30,6 +30,7 @@ import 'rewards.dart';
 import 'recap.dart';
 import 'ear_screen.dart';
 import 'exam_date.dart';
+import 'start_queue.dart';
 
 class StatsScreenHost extends StatelessWidget {
   const StatsScreenHost({super.key});
@@ -93,10 +94,9 @@ void wireSheets() {
         app.wraps.keep();
         app.changed();
       });
-      Timer(const Duration(milliseconds: 1500), () {
-        final c = navKey.currentContext;
-        // one question a start: the HSK exam's result first, else the BCT exam's
-        if (c != null && c.mounted && !askExamResult(c)) askBctExamResult(c);
+      // one question a start: the HSK exam's result first, else the BCT exam's (after any earlier ask has closed)
+      startAsk(const Duration(milliseconds: 1500), (c) {
+        if (!askExamResult(c)) askBctExamResult(c);
       });
       // Opt-in Google Drive Sync: quietly refresh status and sync if connected & due.
       app.driveSync.refreshStatus().then((_) => app.driveSync.syncIfDue(app));
@@ -131,22 +131,17 @@ void wireSheets() {
     // the gate: its ceremony was not finished (or a v1.x breakthrough to 飞升 opened it)
     final lv = app.lm.lvInfo;
     if (app.band && lv != null && !jsTruthy(lv['gs'])) {
-      Timer(const Duration(milliseconds: 700), () {
-        final c = navKey.currentContext;
-        if (c != null) gateShow(c);
-      });
+      startAsk(const Duration(milliseconds: 700), gateShow);
     }
     // first start: the short tour, which ends in the Chapter Map; after an update: what's new, once
     final firstStart = app.lm.goal == null && !jsTruthy(app.store.get('xc_onb', 0));
     if (firstStart) {
-      Timer(const Duration(milliseconds: 500), () {
-        final c = navKey.currentContext;
-        if (c != null && app.screen == 'home' && navKey.currentState?.canPop() == false) openTour(c, true);
+      startAsk(const Duration(milliseconds: 500), (c) {
+        if (app.screen == 'home') openTour(c, true);
       });
     } else if (newsDue && !App.underTest) {
-      Timer(const Duration(milliseconds: 900), () {
-        final c = navKey.currentContext;
-        if (c != null && app.screen == 'home' && navKey.currentState?.canPop() == false) openNews(c);
+      startAsk(const Duration(milliseconds: 900), (c) {
+        if (app.screen == 'home') openNews(c);
       });
     }
   });

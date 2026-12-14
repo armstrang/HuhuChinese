@@ -4,6 +4,7 @@
 /// New rewards arrive on Home in one sheet (a seal stamp and the "seal" buzz), then wait in the collection.
 library;
 
+import 'start_queue.dart' show startAsk;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -12,7 +13,6 @@ import '../app/app.dart';
 import '../app/haptics.dart';
 import '../data/reward_data.dart';
 import 'focus.dart';
-import 'shell.dart' show navKey;
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
@@ -691,9 +691,9 @@ class _Stamp extends StatelessWidget {
 /// registered once: new rewards open their sheet on Home, a moment after it shows
 void wireRewards() {
   app.onRewards = () {
-    Future.delayed(const Duration(milliseconds: 650), () {
-      final c = navKey.currentContext;
-      if (c == null || !c.mounted || app.screen != 'home' || app.rw.pending.isEmpty) return;
+    // in the start-up queue (audit 14 Dec, I11): never on top of another sheet
+    startAsk(const Duration(milliseconds: 650), (c) {
+      if (app.screen != 'home' || app.rw.pending.isEmpty) return;
       openNewRewards(c);
     });
   };

@@ -280,6 +280,34 @@ class SpeakingCopy {
   String get bkMergeSub => _t('Menyatukan progres HP ini dan cadangan tanpa menghapus belajar terbaru', 'Combines this phone and the backup without losing recent study', 'รวมความคืบหน้าทั้งสองฝั่งโดยไม่ลบประวัติล่าสุด', 'Kết hợp cả hai bên mà không mất tiến độ gần đây');
   String get bkReplaceBtn => _t('Timpa Penuh', 'Full Replace', 'แทนที่ทั้งหมด', 'Ghi đè toàn bộ');
   String get bkReplaceSub => _t('Ganti semua data di HP ini persis seperti isi cadangan', 'Replace all progress on this phone with the backup', 'แทนที่ข้อมูลทั้งหมดในเครื่องด้วยไฟล์สำรอง', 'Thay thế toàn bộ dữ liệu trên máy bằng bản sao lưu');
+  // Audit 14 Dec (C3): a full replace asks first, with both counts.
+  String bkReplaceAsk(String now, String backup) => _t(
+    'Ganti semua progres di HP ini ($now kata) dengan isi cadangan ($backup kata)?',
+    'Replace all progress on this phone ($now words) with the backup ($backup words)?',
+    'แทนที่ความคืบหน้าทั้งหมดในเครื่องนี้ ($now คำ) ด้วยไฟล์สำรอง ($backup คำ) ไหม?',
+    'Thay toàn bộ tiến độ trên máy này ($now từ) bằng bản sao lưu ($backup từ)?',
+  );
+  String get bkReplaceWhy => _t(
+    'Progres yang tidak ada di cadangan akan hilang. Gabung menyimpan keduanya.',
+    "Progress the backup doesn't have will be lost. Merge keeps both.",
+    'ความคืบหน้าที่ไม่มีในไฟล์สำรองจะหายไป การรวมจะเก็บไว้ทั้งสองอย่าง',
+    'Tiến độ không có trong bản sao lưu sẽ mất. Gộp sẽ giữ lại cả hai.',
+  );
+  String get bkReplaceYes => _t('Ganti semua', 'Replace all', 'แทนที่ทั้งหมด', 'Thay tất cả');
+  // Audit 14 Dec (I12): the mock paper while it loads, and when a level has none
+  String get ppLoading => _t('Menyiapkan ujian…', 'Getting the exam ready…', 'กำลังเตรียมข้อสอบ…', 'Đang chuẩn bị bài thi…');
+  String get ppMissing => _t(
+    'Ujian latihan untuk level ini belum ada. Coba level lain.',
+    "There's no practice exam for this level yet. Try another level.",
+    'ยังไม่มีข้อสอบฝึกสำหรับระดับนี้ ลองระดับอื่นดู',
+    'Chưa có bài thi luyện tập cho cấp độ này. Hãy thử cấp độ khác.',
+  );
+  String get bkUndoFail => _t(
+    'Progres sebelumnya tidak bisa dikembalikan. Progresmu sekarang tidak berubah.',
+    "Your earlier progress couldn't be brought back. Your progress now is unchanged.",
+    'กู้ความคืบหน้าก่อนหน้าไม่ได้ ความคืบหน้าตอนนี้ยังเหมือนเดิม',
+    'Không khôi phục được tiến độ trước đó. Tiến độ hiện tại của bạn vẫn giữ nguyên.',
+  );
   String get bkMergedOk => _t('Progres berhasil digabungkan!', 'Progress merged cleanly!', 'ผสานความคืบหน้าสำเร็จแล้ว!', 'Đã gộp tiến độ thành công!');
 
   String get bkUndoTitle => _t('Batalkan Restore Terakhir', 'Undo Last Restore', 'ยกเลิกการกู้คืนล่าสุด', 'Hoàn tác lần khôi phục gần nhất');

@@ -1,6 +1,7 @@
 /// The frame of the app: theme, background, the screen of the moment, the tab bar, toasts, the back button.
 library;
 
+import 'start_queue.dart' show startAskObserver;
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -133,6 +134,7 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
         final r = app.lm.realm();
         return MaterialApp(
           navigatorKey: navKey,
+          navigatorObservers: [startAskObserver],
           debugShowCheckedModeBanner: false,
           title: 'Huhu Chinese',
           locale: Locale(app.lang),

@@ -106,6 +106,12 @@ class _BackupState extends State<_Backup> {
   String _msg = '';
   bool _bad = false;
   bool _busy = false;
+  bool _askReplace = false; // the Replace question is showing
+
+  void _dropPending() {
+    _pending = null;
+    _askReplace = false;
+  }
   int? _undoAt;
 
   @override
@@ -160,6 +166,7 @@ class _BackupState extends State<_Backup> {
     }
     setState(() {
       _pending = parsed;
+      _askReplace = false;
       _msg = '';
       _bad = false;
     });
@@ -257,7 +264,8 @@ class _BackupState extends State<_Backup> {
     if (!mounted) return;
     setState(() => _busy = false);
     await _refreshUndo();
-    if (ok) app.toast(c.bkUndoDone);
+    // Audit 14 Dec (C3): a failed Undo is said. A failed undo puts nothing back, so progress now is unchanged.
+    app.toast(ok ? c.bkUndoDone : c.bkUndoFail, ok ? 3500 : 5000);
   }
 
   Future<void> _driveConnect() async {
@@ -501,7 +509,7 @@ class _BackupState extends State<_Backup> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (did, _) {
-        if (!did) setState(() => _pending = null);
+        if (!did) setState(_dropPending);
       },
       child: SheetBody(
         titleW: Text(
@@ -545,21 +553,53 @@ class _BackupState extends State<_Backup> {
             padding: const EdgeInsets.fromLTRB(4, 5, 4, 12),
             child: Text(c.bkMergeSub, style: F.s(12, c: detailColor, h: 1.35)),
           ),
-          MainBtn(
-            c.bkReplaceBtn,
-            wide: true,
-            radius: 16,
-            color: p.bad,
-            onTap: _busy || app.driveSync.busy ? null : () => _apply(RestoreMode.replace),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 5, 4, 12),
-            child: Text(c.bkReplaceSub, style: F.s(12, c: detailColor, h: 1.35)),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: GhostBtn(t.cancel, onTap: _busy ? null : () => setState(() => _pending = null)),
-          ),
+          // Audit 14 Dec (C3): Replace asks first, in place, with both counts; Merge needs no question.
+          if (!_askReplace) ...[
+            MainBtn(
+              c.bkReplaceBtn,
+              wide: true,
+              radius: 16,
+              color: p.bad,
+              onTap: _busy || app.driveSync.busy ? null : () => setState(() => _askReplace = true),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 5, 4, 12),
+              child: Text(c.bkReplaceSub, style: F.s(12, c: detailColor, h: 1.35)),
+            ),
+          ] else
+            Semantics(
+              liveRegion: true,
+              container: true,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(c.bkReplaceAsk(curWords, words), style: F.s(14.5, w: FontWeight.w700, c: p.fg, h: 1.4)),
+                    const SizedBox(height: 4),
+                    Text(c.bkReplaceWhy, style: F.s(12.5, c: detailColor, h: 1.35)),
+                    const SizedBox(height: 10),
+                    MainBtn(
+                      c.bkReplaceYes,
+                      wide: true,
+                      radius: 16,
+                      color: p.bad,
+                      onTap: _busy || app.driveSync.busy ? null : () => _apply(RestoreMode.replace),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: GhostBtn(t.cancel, onTap: _busy ? null : () => setState(() => _askReplace = false)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          // while Replace asks, its own Cancel is the one on screen
+          if (!_askReplace)
+            Align(
+              alignment: Alignment.centerRight,
+              child: GhostBtn(t.cancel, onTap: _busy ? null : () => setState(_dropPending)),
+            ),
         ],
       ),
     );

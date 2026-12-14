@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/paper.dart';
+import '../app/speaking_i18n.dart' show SpeakingCopy;
 import '../app/speech.dart' show isHan;
 import '../engine/learn.dart';
 import '../i18n/l10.dart';
@@ -558,7 +559,7 @@ class _PaperState extends State<PaperScreen> {
   static String _clock(int s) => '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
 
   Widget _body(BuildContext context) => switch (ph) {
-    _Ph.load => const SizedBox(),
+    _Ph.load => const _PaperLoading(),
     _Ph.intro => _intro(context),
     _Ph.sec => _secIntro(context),
     _Ph.page => _page(context),
@@ -585,7 +586,13 @@ class _PaperState extends State<PaperScreen> {
     final p = th.p;
     final t = app.t;
     final r = run;
-    if (r == null) return _frame([Text(t.mkNoTts, style: F.s(15, c: p.soft))]);
+    // Audit 14 Dec (I12): no paper for this level is said as such (it used to say the voice was missing), with a way back
+    if (r == null) {
+      return _frame(
+        [Text(SpeakingCopy(app.lang).ppMissing, style: F.s(15, c: p.soft, h: 1.45))],
+        bottom: MainBtn(t.back, wide: true, onTap: () => app.go(app.backTarget())),
+      );
+    }
     final noTts = !app.lm.ttsReady();
     final prev = app.lm.mocks.where((x) => x[1] == L).toList();
     return _frame([
@@ -2753,6 +2760,38 @@ class _PaperResultState extends State<_PaperResult> {
                 }(),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Audit 14 Dec (I12): while the paper loads. The spinner fades in only after about 0.3 s, so a quick load shows
+/// nothing; TalkBack hears what is happening.
+class _PaperLoading extends StatelessWidget {
+  const _PaperLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final label = SpeakingCopy(app.lang).ppLoading;
+    return Center(
+      child: Semantics(
+        label: label,
+        liveRegion: true,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: motion(context, 600),
+          curve: const Interval(.5, 1),
+          builder: (c, v, child) => Opacity(opacity: v, child: child),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.5, color: th.acc)),
+              const SizedBox(height: 12),
+              ExcludeSemantics(child: Text(label, style: F.s(14, c: th.p.soft))),
+            ],
+          ),
         ),
       ),
     );

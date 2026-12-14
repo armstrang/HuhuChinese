@@ -27,6 +27,9 @@ Carry this into the next version's section, then remove this heading.
 - Speak BCT: prices and corrected amounts are scored the same way every time.
 - Smoother screens: updating the widgets, sharing a backup and opening a mock exam, a lesson or a dialogue no longer hold up the screen, and Home's slow-moving circles rest after 90 seconds without a touch.
 - The study reminder's notification uses Huhu's seal red.
+- Replacing all progress with a backup now asks first and shows how many words are on the phone and in the backup. If undoing a restore fails, the app says so, and your progress stays as it is.
+- Sheets that open by themselves (the tour, What's new, new rewards, your exam result) now wait for each other instead of opening on top of one another, and a short note no longer wipes the one you're still reading.
+- A mock exam shows that it is getting ready while it loads, and a level without a practice exam says so, with a way back.
 
 ## v2.0.7
 

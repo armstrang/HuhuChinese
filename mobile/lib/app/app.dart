@@ -1344,10 +1344,44 @@ class App extends ChangeNotifier {
   final ValueNotifier<({String msg, int id, int ms})?> toastV = ValueNotifier(null);
   int _toastN = 0;
   Timer? _toastT;
+  Timer? _toastMinT;
+  bool _toastMinDone = true;
+  final _toastQ = <({String msg, int ms})>[];
+
+  /// Audit 14 Dec (I11): a toast no longer wipes the one showing. It waits until that one has been up for
+  /// [toastMin] (or its own shorter time), then takes its place; at most 3 wait, and the same line is not queued twice.
+  static const toastMin = 2500;
   void toast(String msg, [int ms = 2000]) {
+    final cur = toastV.value;
+    if (cur == null) return _showToast(msg, ms);
+    if (cur.msg == msg || _toastQ.any((t) => t.msg == msg)) return;
+    if (_toastQ.length >= 3) _toastQ.removeAt(0);
+    _toastQ.add((msg: msg, ms: ms));
+    if (_toastMinDone) _nextToast();
+  }
+
+  void _showToast(String msg, int ms) {
     _toastT?.cancel();
+    _toastMinT?.cancel();
     toastV.value = (msg: msg, id: ++_toastN, ms: ms);
-    _toastT = Timer(Duration(milliseconds: ms), () => toastV.value = null);
+    _toastMinDone = false;
+    _toastMinT = Timer(Duration(milliseconds: math.min(ms, toastMin)), () {
+      _toastMinDone = true;
+      if (_toastQ.isNotEmpty) _nextToast();
+    });
+    _toastT = Timer(Duration(milliseconds: ms), _nextToast);
+  }
+
+  void _nextToast() {
+    _toastT?.cancel();
+    _toastMinT?.cancel();
+    _toastMinDone = true;
+    if (_toastQ.isEmpty) {
+      toastV.value = null;
+      return;
+    }
+    final t = _toastQ.removeAt(0);
+    _showToast(t.msg, t.ms);
   }
 
   /// the engine fits its model to this learner now and then (in the background)
