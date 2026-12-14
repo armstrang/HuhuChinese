@@ -367,6 +367,14 @@ class SpeakingCopy {
   );
 
   /// v2.0.8: the progress folder could not be read at the start (the app runs in memory only)
+  // QA audit 14 Dec: writes failing (a full phone) is not "unreadable", and closing the app would lose the practice
+  String get storeFull => _t(
+    'Progres belum bisa disimpan. Ruang HP-mu mungkin penuh. Kosongkan sedikit ruang dan biarkan aplikasi tetap terbuka, nanti disimpan otomatis.',
+    'Your progress can’t be saved yet. Your phone may be out of space. Free up some space and keep the app open: it saves by itself.',
+    'ยังบันทึกความคืบหน้าไม่ได้ พื้นที่ในเครื่องอาจเต็ม ลองเพิ่มพื้นที่ว่างแล้วเปิดแอปไว้ แอปจะบันทึกให้เอง',
+    'Chưa lưu được tiến độ. Bộ nhớ điện thoại có thể đã đầy. Hãy giải phóng một ít dung lượng và để ứng dụng mở, ứng dụng sẽ tự lưu.',
+  );
+  String get storeSavedAgain => _t('Progres tersimpan lagi.', 'Your progress is saved again.', 'บันทึกความคืบหน้าได้แล้ว', 'Đã lưu lại tiến độ.');
   String get storeUnreadable => _t(
     'Progresmu tidak bisa dibaca saat ini. Latihan hari ini tidak tersimpan. Tutup aplikasi lalu buka lagi.',
     'Your progress can’t be read right now. Today’s practice won’t be saved. Close the app and open it again.',

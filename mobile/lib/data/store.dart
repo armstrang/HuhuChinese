@@ -425,15 +425,10 @@ class Store {
     _inflightDone = done.future;
     try {
       await backend.writeAsync(ch);
-      _fails = 0;
+      _wrote();
     } catch (_) {
       _dirty.addAll(ch.keys);
-      if (++_fails >= 3) {
-        mode = 'memory';
-        onPersistError?.call();
-      } else {
-        _flushTimer = Timer(const Duration(milliseconds: 1500), _flushAsync);
-      }
+      _flushTimer = Timer(_failed() ? _stalledRetry : const Duration(milliseconds: 1500), _flushAsync);
     } finally {
       _writing = false;
       _inflight = const {};
@@ -480,16 +475,37 @@ class Store {
     _dirty.clear();
     try {
       backend.write(ch);
-      _fails = 0;
+      _wrote();
     } catch (_) {
       _dirty.addAll(ch.keys);
-      if (++_fails >= 3) {
-        mode = 'memory';
-        onPersistError?.call();
-        return;
-      }
-      Timer(const Duration(milliseconds: 1500), flush);
+      Timer(_failed() ? _stalledRetry : const Duration(milliseconds: 1500), flush);
     }
+  }
+
+  /// Writes keep failing (a full phone, most often). The answers stay in memory and saving is tried again every
+  /// [_stalledRetry] for as long as the app runs, so freeing some space saves them. Giving up (memory only until a
+  /// restart) lost the practice of anyone who closed the app as told (QA audit 14 Dec).
+  bool _stalled = false;
+  bool get stalled => _stalled;
+  static const _stalledRetry = Duration(seconds: 20);
+
+  /// called once when saving works again after [stalled]
+  void Function()? onPersistOk;
+
+  bool _failed() {
+    if (++_fails < 3) return false;
+    if (!_stalled) {
+      _stalled = true;
+      onPersistError?.call();
+    }
+    return true;
+  }
+
+  void _wrote() {
+    _fails = 0;
+    if (!_stalled) return;
+    _stalled = false;
+    onPersistOk?.call();
   }
 
   String? raw(String k) => _mem[k];

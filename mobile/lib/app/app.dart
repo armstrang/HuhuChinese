@@ -461,11 +461,12 @@ class App extends ChangeNotifier {
 
   void warnStorage() {
     final copy = SpeakingCopy(lang);
-    toast(store.hasProtectedFiles ? copy.storePartial : copy.storeUnreadable, 8000);
+    toast(store.hasProtectedFiles ? copy.storePartial : store.stalled ? copy.storeFull : copy.storeUnreadable, 8000);
   }
 
   Future<void> _init() async {
     store.onPersistError = warnStorage;
+    store.onPersistOk = () => toast(SpeakingCopy(lang).storeSavedAgain, 4000);
     if (!store.canPersist) warnStorage();
     final ui = store.get('hsk16_ui', {});
     if (ui is Map) {

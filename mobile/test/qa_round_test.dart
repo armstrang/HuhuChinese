@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/backup.dart';
 import 'package:xueci/app/native.dart';
+import 'package:xueci/app/speaking_i18n.dart';
 import 'package:xueci/data/progress_rows.dart';
 import 'package:xueci/data/store.dart';
 import 'package:xueci/engine/learn.dart';
@@ -181,4 +182,39 @@ void main() {
     expect(s.checkForBackup(), isFalse);
     expect(File('${dir.path}/xc_mem.json').existsSync(), isTrue);
   });
+
+  test('a full phone keeps the answers and saves them once there is space again', () async {
+    final disk = _FullDisk();
+    final a = await App.boot(backend: disk, sysLang: 'id');
+    a.store.flush();
+    disk.full = true;
+    a.bprog.answer('发票', true);
+    for (var i = 0; i < 3; i++) {
+      a.store.put('xc_probe', '$i');
+      a.store.flush();
+    }
+    expect(a.store.stalled, isTrue);
+    expect(a.store.mode, 'file', reason: 'it keeps trying');
+    expect(a.toastV.value?.msg, SpeakingCopy('id').storeFull);
+    final told = a.store.onPersistOk;
+    var savedAgain = 0;
+    a.store.onPersistOk = () {
+      savedAgain++;
+      told?.call();
+    };
+    disk.full = false;
+    a.store.flush();
+    expect(a.store.stalled, isFalse);
+    expect(savedAgain, 1);
+    expect(jsonDecode(disk.box['xc_bct']!), contains('发票'));
+  });
+}
+
+class _FullDisk extends MemoryBackend {
+  bool full = false;
+  @override
+  void write(Map<String, String?> changes) {
+    if (full) throw const FileSystemException('No space left on device');
+    super.write(changes);
+  }
 }
