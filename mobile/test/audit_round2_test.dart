@@ -94,4 +94,15 @@ void main() {
     expect(a.driveSync.state.errorCode, 'cloud_unreadable');
     a.driveSync.dispose();
   });
+
+  test('R9: the engine follows the phone\'s time zone on resume, a fixed one never moves', () async {
+    final fixed = await App.boot(backend: MemoryBackend(), sysLang: 'id', tzOffset: 600);
+    expect(fixed.lm.refreshTz(), isFalse);
+    expect(fixed.lm.tz, 600);
+    final phone = await App.boot(backend: MemoryBackend(), sysLang: 'id');
+    expect(phone.lm.tz, -DateTime.now().timeZoneOffset.inMinutes);
+    expect(phone.lm.refreshTz(), isFalse); // same zone: nothing to redo
+    phone.followTimeZone();
+    expect(phone.lm.tz, -DateTime.now().timeZoneOffset.inMinutes);
+  });
 }

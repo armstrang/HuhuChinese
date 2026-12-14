@@ -1853,6 +1853,11 @@ class App extends ChangeNotifier {
     return [for (final x in l.take(n)) x.$2];
   });
 
+  /// The app came back: a new time zone (R9) starts the engine's views afresh.
+  void followTimeZone() {
+    if (lm.refreshTz()) _memo.clear();
+  }
+
   T memo<T>(String key, T Function() f) {
     final v = store.progressVer, m = lm.now(), ts = ttsOK, bd = band;
     if (v != _memoVer || m != _memoMin || ts != _memoTts || bd != _memoBand) {

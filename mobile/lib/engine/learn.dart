@@ -252,13 +252,26 @@ class LM {
   final int Function() _clock;
 
   /// JS getTimezoneOffset(): minutes, positive west of UTC
-  final int tz;
+  int tz;
+  final bool _tzFixed; // tests and replays pass their own
 
   LM(this.ls, this.V, {JsRandom? random, int Function()? clock, int? tzOffset})
     : rnd = random ?? JsRandom.system(),
       _clock = clock ?? _sysClock,
+      _tzFixed = tzOffset != null,
       tz = tzOffset ?? -DateTime.now().timeZoneOffset.inMinutes {
     _init();
+  }
+
+  /// Follows the phone's time zone when the app comes back (a trip, daylight saving), so "today" is the phone's day
+  /// without a restart (audit a9b0d80, R9). Answers are kept in UTC minutes, so only the day lines move. True when
+  /// the zone changed.
+  bool refreshTz() {
+    if (_tzFixed) return false;
+    final n = -DateTime.now().timeZoneOffset.inMinutes;
+    if (n == tz) return false;
+    tz = n;
+    return true;
   }
 
   static int _sysClock() => jsRound((DateTime.now().millisecondsSinceEpoch - fsrs.epochMs) / 6e4);
