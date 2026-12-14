@@ -27,6 +27,7 @@ import 'home.dart';
 import 'kit.dart';
 import 'laoshi.dart';
 import 'lens.dart';
+import 'memory_fit.dart';
 import 'qi.dart';
 import 'screens.dart';
 import 'gate_rite.dart' show realmSealColors;
@@ -87,7 +88,12 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
     wireSheets();
     // a donation paid while the app showed an error is counted a while after the start, off the opening's frames
     if (!App.underTest) Future<void>.delayed(const Duration(seconds: 8), app.donSweep);
+    // smaller caches on a low-memory phone, asked once the first screen is up
+    if (!App.underTest) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(fitMemory(app)));
   }
+
+  @override
+  void didHaveMemoryPressure() => memoryPressure(app);
 
   @override
   void dispose() {

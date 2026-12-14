@@ -710,6 +710,13 @@ class App extends ChangeNotifier {
   String get fx => fxPref == 'auto' ? fxDetect() : fxPref;
   int deviceCores = Platform.numberOfProcessors;
   bool lowRam = false;
+
+  /// a low-memory phone (ui/memory_fit.dart): the effects' auto choice takes it into account
+  void markLowRam() {
+    if (lowRam) return;
+    lowRam = true;
+    if (fxPref == 'auto') notifyListeners();
+  }
   String fxDetect() {
     if (fxDown) return 'low';
     if (lowRam || deviceCores <= 4) return 'low';
@@ -1852,6 +1859,9 @@ class App extends ChangeNotifier {
     l.sort((a, b) => a.$1.compareTo(b.$1));
     return [for (final x in l.take(n)) x.$2];
   });
+
+  /// Memory is short: the engine's views are worked out again when next asked for.
+  void forgetViews() => _memo.clear();
 
   /// The app came back: a new time zone (R9) starts the engine's views afresh.
   void followTimeZone() {

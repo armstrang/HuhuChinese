@@ -40,7 +40,7 @@ class ArtStore {
   Future<void>? _init;
   bool _asked = false; // the Play pack was asked for in this run
 
-  static const _cacheBytes = 20 << 20; // plan 9: the picture cache stays under 20 MB
+  int cacheBytes = 20 << 20; // plan 9: the picture cache stays under 20 MB (8 MB on a low-memory phone)
   final _cache = <String, Uint8List>{}; // insertion-ordered: the oldest first
   int _cached = 0;
   final _loading = <String, Future<Uint8List?>>{};
@@ -108,7 +108,7 @@ class ArtStore {
       if (b != null && b.isNotEmpty) {
         _cache[path] = b;
         _cached += b.length;
-        while (_cached > _cacheBytes && _cache.length > 1) {
+        while (_cached > cacheBytes && _cache.length > 1) {
           _cached -= _cache.remove(_cache.keys.first)!.length;
         }
       }
@@ -117,6 +117,12 @@ class ArtStore {
   }
 
   /// tests: forget everything
+  /// The phone is short of memory: the bytes go (each picture is read again when it is next shown); the index stays.
+  void trim() {
+    _cache.clear();
+    _cached = 0;
+  }
+
   @visibleForTesting
   void reset() {
     _index = const {};

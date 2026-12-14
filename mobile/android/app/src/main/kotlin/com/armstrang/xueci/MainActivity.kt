@@ -246,6 +246,14 @@ class MainActivity : FlutterActivity() {
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "filesDir" -> result.success(filesDir.absolutePath)
+                // Audit a9b0d80 (round 2): how much memory the phone has, so the app can keep smaller caches on
+                // low-memory phones. Cheap system calls, safe on the main thread.
+                "memInfo" -> {
+                    val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+                    val mi = android.app.ActivityManager.MemoryInfo()
+                    am.getMemoryInfo(mi)
+                    result.success(mapOf("low" to am.isLowRamDevice, "total" to mi.totalMem, "heap" to am.memoryClass))
+                }
                 "haptic" -> {
                     val w = call.argument<String>("w") ?: "tap"
                     val sc = (call.argument<Double>("s") ?: 1.0).toFloat()

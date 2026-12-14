@@ -3,12 +3,15 @@ import 'dart:convert';
 import 'dart:io' show ZLibCodec;
 import 'dart:typed_data';
 
+import 'package:flutter/painting.dart' show imageCache;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/backup.dart';
 import 'package:xueci/app/drive_sync.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/data/store.dart';
+import 'package:xueci/ui/art_img.dart' show ArtStore;
+import 'package:xueci/ui/memory_fit.dart';
 
 Uint8List huhu(String body) =>
     Uint8List.fromList([...utf8.encode('HUHU2\n'), ...ZLibCodec(raw: true).encode(utf8.encode(body))]);
@@ -104,5 +107,39 @@ void main() {
     expect(phone.lm.refreshTz(), isFalse); // same zone: nothing to redo
     phone.followTimeZone();
     expect(phone.lm.tz, -DateTime.now().timeZoneOffset.inMinutes);
+  });
+
+  test('low-memory phones keep smaller caches; memory pressure empties the app\'s views', () async {
+    expect(lowRamOf(null), isFalse);
+    expect(lowRamOf({'low': true, 'total': 8 << 30}), isTrue);
+    expect(lowRamOf({'low': false, 'total': 2 << 30}), isTrue);
+    expect(lowRamOf({'low': false, 'total': 6 << 30}), isFalse);
+    expect(lowRamOf({'low': false, 'total': 0}), isFalse); // unknown is not low
+
+    final a = await App.boot(backend: MemoryBackend(), sysLang: 'id');
+    final before = imageCache.maximumSizeBytes;
+    final artBefore = ArtStore.I.cacheBytes;
+    addTearDown(() {
+      imageCache.maximumSizeBytes = before;
+      ArtStore.I.cacheBytes = artBefore;
+      Native.callTest = null;
+    });
+    Native.callTest = (m, args) async => m == 'memInfo' ? {'low': false, 'total': 6 << 30, 'heap': 512} : null;
+    await fitMemory(a);
+    expect(a.lowRam, isFalse);
+    expect(imageCache.maximumSizeBytes, before);
+    Native.callTest = (m, args) async => m == 'memInfo' ? {'low': false, 'total': 2 << 30, 'heap': 192} : null;
+    await fitMemory(a);
+    expect(a.lowRam, isTrue);
+    expect(imageCache.maximumSizeBytes, lowRamImageCache);
+    expect(ArtStore.I.cacheBytes, lowRamArtCache);
+
+    var n = 0;
+    a.memo('probe', () => ++n);
+    a.memo('probe', () => ++n);
+    expect(n, 1);
+    memoryPressure(a);
+    a.memo('probe', () => ++n);
+    expect(n, 2);
   });
 }

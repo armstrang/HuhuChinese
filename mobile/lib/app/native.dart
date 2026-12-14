@@ -124,6 +124,10 @@ class Native {
   /// the app's own files folder (the store lives in `files/store`)
   Future<String?> filesDir() => _call<String>('filesDir');
 
+  /// Audit a9b0d80 (round 2): {low: ActivityManager.isLowRamDevice, total: bytes of RAM, heap: MB per app}; null off
+  /// Android or when the call fails.
+  Future<Map<Object?, Object?>?> memInfo() => _call<Map<Object?, Object?>>('memInfo');
+
   /// v14: draw the home-screen widgets again (their skies were just painted)
   Future<void> refreshWidgets() => _call<void>('refreshWidgets');
 
