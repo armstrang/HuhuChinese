@@ -1013,6 +1013,7 @@ mixin L10Keys {
   String get quickS => s('quickS');
   String get quiz => s('quiz');
   String get rLine0 => s('rLine0');
+  String get rateRow => s('rateRow');
   List<dynamic> get realmD => v('realmD') as List<dynamic>? ?? const [];
   String get realmL => s('realmL');
   List<dynamic> get realmM => v('realmM') as List<dynamic>? ?? const [];

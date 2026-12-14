@@ -90,6 +90,7 @@ I18N.en = {
   aboutT: 'About',
   privacy: 'Privacy policy',
   terms: 'Terms of service',
+  rateRow: 'Rate on Google Play',
   licT: 'Licences',
   stS: {
     free: 'No target',

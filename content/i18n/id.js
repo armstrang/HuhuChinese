@@ -90,6 +90,7 @@ I18N.id = {
   aboutT: 'Tentang',
   privacy: 'Kebijakan privasi',
   terms: 'Ketentuan layanan',
+  rateRow: 'Beri ulasan di Google Play',
   licT: 'Lisensi',
   stS: {
     free: 'Tanpa target',

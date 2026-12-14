@@ -591,6 +591,12 @@ class _SettingsState extends State<_Settings> {
             onTap: () => from(() => app.openInfo?.call(ctx, null)),
           ),
           SRow(
+            icon: Icon2(I.star, size: 22, color: th.acc),
+            title: t.rateRow,
+            chev: '↗',
+            onTap: () => Native.I.openPlayPage(),
+          ),
+          SRow(
             icon: Icon2(I.shield, size: 22, color: th.acc),
             title: t.privacy,
             chev: '↗',

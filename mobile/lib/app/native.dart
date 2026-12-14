@@ -324,6 +324,9 @@ class Native {
   Future<bool> shareImage(Uint8List png, String text) async =>
       (await _call<bool>('shareImage', {'png': png, 'text': text})) ?? false;
   Future<void> openUrl(String url) => _call('openUrl', url);
+
+  /// the app's page in the Play app (or Google Play in a browser), for Settings › Rate on Google Play
+  Future<void> openPlayPage() => _call('openPlayPage');
   Future<void> setWidget(Map<String, Object?> data) => _call('setWidget', json.encode(data));
   Future<void> setWords(String data) => _call('setWords', data);
   Future<String?> takeWord() => _call<String>('takeWord');

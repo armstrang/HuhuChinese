@@ -2,13 +2,13 @@
 
 Salin teks di bawah ke **Play Console → Grow → Store presence → Main store listing**.
 Bahasa utama: **Indonesia**; tambahkan **English**, **ไทย** dan **Tiếng Việt** sebagai terjemahan.
-Diperbarui 12 Des 2026 untuk **v2.0.7** (audit pemasaran): judul seragam di keempat bahasa (Inggris = judul yang sudah tayang di Play), deskripsi singkat dibuka dengan gratis, tanpa iklan, tanpa akun, offline; bagian baru tentang pelajaran berpandu, 你 sebagai tokoh utama, suara dialog, gambar, bacaan HSK 4–6 (v2.0.6); catatan rilis v2.0.7 (juga menyebut Pasangan Nada dan Dikte); bagian Menulis hanzi, Percakapan harian, Istirahat dan Widget dikeluarkan dari deskripsi lengkap supaya muat di 4.000 karakter (fiturnya tetap ada). Teks Thai dan Vietnam bagian baru perlu dicek penutur asli. Riwayat: v2.0.5 (11 Des) memperkenalkan nama Huhu Chinese dan sinkronisasi Google Drive. Josh ingin deskripsi dan catatan rilis bahasa Inggris dipakai di Play.
+Diperbarui 12 Des 2026 untuk **v2.0.7** (audit pemasaran): judul seragam di keempat bahasa (Inggris = judul yang sudah tayang di Play), deskripsi singkat dibuka dengan gratis, tanpa iklan, tanpa akun, offline; bagian baru tentang pelajaran berpandu, 你 sebagai tokoh utama, suara dialog, gambar, bacaan HSK 4–6 (v2.0.6); catatan rilis v2.0.7 (juga menyebut Pasangan Nada dan Dikte); bagian Menulis hanzi, Percakapan harian, Istirahat dan Widget dikeluarkan dari deskripsi lengkap supaya muat di 4.000 karakter (fiturnya tetap ada). Teks Thai dan Vietnam bagian baru perlu dicek penutur asli. Riwayat: v2.0.5 (11 Des) memperkenalkan nama Huhu Chinese dan sinkronisasi Google Drive. Josh ingin deskripsi dan catatan rilis bahasa Inggris dipakai di Play. **14 Des 2026:** pembuka deskripsi lengkap tidak lagi menjelaskan 学词 (sisa nama XueCi), path screenshot dibetulkan ke `store/listing/`, catatan Data safety menyebut model suara yang diunduh sekali.
 
 | Bagian | File / isi |
 |---|---|
 | Ikon aplikasi (512 × 512) | `art/play-icon-512.png` |
 | Feature graphic (1024 × 500) | `store/feature-id.png`, `store/feature-en.png`, `store/feature-th.png`, `store/feature-vi.png` |
-| Screenshot ponsel (1080 × 2160) | `store/device/s26-id/`, `s26-en/`, `s26-th/`, `s26-vi/` (8 gambar per bahasa, urutan 1–8) |
+| Screenshot ponsel (1080 × 2160) | `store/listing/s26-id/`, `s26-en/`, `s26-th/`, `s26-vi/` (8 gambar per bahasa, urutan 1–8; dibuat `art/make_listing.py` dari tangkapan mentah di `store/device/`) |
 
 Angka yang dipakai (dihitung dari repo, 25 Nov 2026): 5.334 kata HSK 1–6; 451 pola tata bahasa HSK 3.0; BCT 4.579 kata (A 579 + B 4.000) dan 1.100 kalimat; 150 pertanyaan HSKK. Ubah teks ini kalau angkanya berubah.
 
@@ -23,7 +23,7 @@ Gratis tanpa iklan dan akun. Pelajaran HSK 1–6, simulasi ujian, bisa offline.
 
 **Deskripsi lengkap** (maks. 4.000):
 
-Huhu Chinese (学词, "belajar kata") membantu kamu menghafal semua kosakata HSK 1 sampai 6 dari silabus HSK 3.0: 5.334 kata, lengkap dengan pinyin, arti, dan contoh kalimat berpinyin. Teman belajarmu Huhu, anak harimau dengan 王 di dahinya. Ada juga jalur Mandarin bisnis (BCT) dan latihan bicara.
+Huhu Chinese membantu kamu menghafal semua kosakata HSK 1 sampai 6 dari silabus HSK 3.0: 5.334 kata, lengkap dengan pinyin, arti, dan contoh kalimat berpinyin. Teman belajarmu Huhu, anak harimau dengan 王 di dahinya. Ada juga jalur Mandarin bisnis (BCT) dan latihan bicara.
 
 Kenapa kata yang kamu hafal minggu lalu bisa hilang? Karena cara mengulangnya. Huhu Chinese dibangun dari riset tentang ingatan: kamu mengulang dengan jeda, bukan sekaligus. Kamu diminta mengingat, bukan sekadar membaca ulang.
 
@@ -76,7 +76,7 @@ Free, no ads, no account. HSK 1–6 lessons, mock exams and speaking, offline.
 
 **Full description** (max 4,000):
 
-Huhu Chinese (学词, "learn words") helps you learn every HSK 1 to 6 word from the HSK 3.0 syllabus: 5,334 words, each with pinyin, a meaning and an example sentence with pinyin. Your study buddy is Huhu, a tiger cub with 王 on its forehead. There is also a business Chinese track (BCT) and speaking practice.
+Huhu Chinese helps you learn every HSK 1 to 6 word from the HSK 3.0 syllabus: 5,334 words, each with pinyin, a meaning and an example sentence with pinyin. Your study buddy is Huhu, a tiger cub with 王 on its forehead. There is also a business Chinese track (BCT) and speaking practice.
 
 Why do the words you learned last week slip away? It's how you review them. Huhu Chinese is built on memory research: you review with gaps, not all at once. You're asked to recall, not just reread.
 
@@ -129,7 +129,7 @@ v2.0.7: A guided lesson for every HSK 1–6 chapter with you as the main charact
 
 **คำอธิบายฉบับเต็ม** (สูงสุด 4,000):
 
-Huhu Chinese (学词 แปลว่า "เรียนคำศัพท์") ช่วยให้คุณท่องคำศัพท์ HSK ระดับ 1 ถึง 6 ตามหลักสูตร HSK 3.0 ครบทั้ง 5,334 คำ พร้อมพินอิน ความหมาย และประโยคตัวอย่างที่มีพินอิน เพื่อนเรียนของคุณคือฮูฮู ลูกเสือที่มีตัว 王 บนหน้าผาก และยังมีเส้นทางภาษาจีนธุรกิจ (BCT) กับการฝึกพูด
+Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK ระดับ 1 ถึง 6 ตามหลักสูตร HSK 3.0 ครบทั้ง 5,334 คำ พร้อมพินอิน ความหมาย และประโยคตัวอย่างที่มีพินอิน เพื่อนเรียนของคุณคือฮูฮู ลูกเสือที่มีตัว 王 บนหน้าผาก และยังมีเส้นทางภาษาจีนธุรกิจ (BCT) กับการฝึกพูด
 
 ทำไมคำที่ท่องเมื่อสัปดาห์ก่อนถึงหายไป? เพราะวิธีทบทวน Huhu Chinese สร้างจากงานวิจัยเรื่องความจำ คุณทบทวนแบบเว้นช่วง ไม่ใช่อัดทีเดียว และต้องนึกให้ออก ไม่ใช่แค่อ่านซ้ำ
 
@@ -182,7 +182,7 @@ Miễn phí, không quảng cáo, không tài khoản. Học HSK 1–6, thi th�
 
 **Mô tả đầy đủ** (tối đa 4.000):
 
-Huhu Chinese (学词, "học từ") giúp bạn ghi nhớ toàn bộ từ vựng HSK 1 đến 6 theo giáo trình HSK 3.0: 5.334 từ, có pinyin, nghĩa và câu ví dụ có pinyin. Bạn đồng hành là Huhu, chú hổ con có chữ 王 trên trán. Ứng dụng còn có lộ trình tiếng Trung thương mại (BCT) và luyện nói.
+Huhu Chinese giúp bạn ghi nhớ toàn bộ từ vựng HSK 1 đến 6 theo giáo trình HSK 3.0: 5.334 từ, có pinyin, nghĩa và câu ví dụ có pinyin. Bạn đồng hành là Huhu, chú hổ con có chữ 王 trên trán. Ứng dụng còn có lộ trình tiếng Trung thương mại (BCT) và luyện nói.
 
 Vì sao từ bạn học tuần trước lại quên? Do cách ôn. Huhu Chinese dựa trên nghiên cứu về trí nhớ: bạn ôn cách quãng chứ không dồn một lần, và phải tự nhớ lại chứ không chỉ đọc lại.
 
@@ -236,6 +236,6 @@ v2.0.7: Bài học có hướng dẫn cho mọi chương HSK 1–6 với bạn l
 - **Iklan:** tidak ada.
 - **Pembelian dalam aplikasi:** ya, hanya donasi sukarela 护法 (tiga produk sekali bayar yang bisa dibeli berulang: `dukung_teh` Rp15.000, `dukung_makan` Rp39.000, `dukung_traktir` Rp99.000). Tidak membuka fitur apa pun; donatur hanya mendapat penghargaan tampilan 护法 (satu lencana dan empat gelar) di Koleksi.
 - **Izin aplikasi:** notifikasi (pengingat harian), mulai saat HP dinyalakan (memasang ulang pengingat), getar, mikrofon (latihan bicara dan Bicara BCT, diminta saat pertama dipakai), ubah pengaturan audio (menurunkan suara saat mengenali ucapan), internet dan penagihan Google Play (halaman donasi, dan sejak v2.0.5 sinkronisasi Google Drive bila dinyalakan). Masuk akun Google lewat layanan Google Play hanya untuk sinkronisasi Google Drive (scope `drive.appdata`).
-- **Data safety:** tidak mengumpulkan data, tidak membagikan data. Sejak v2.0.5: sinkronisasi Google Drive opsional mengirim file cadangan langsung dari HP ke folder aplikasi tersembunyi (`drive.appdata`) di Google Drive milik pengguna sendiri, tanpa server Huhu Chinese; menurut panduan Data safety, unggahan ke penyimpanan milik pengguna sendiri (Google Drive) yang diatur oleh ketentuan penyedianya tidak perlu dinyatakan sebagai pengumpulan. File `.huhulingo` dibagikan hanya atas tindakan pengguna (pengecualian berbagi atas inisiatif pengguna). Selain itu, tidak ada data yang keluar dari perangkat. Ucapan diubah jadi teks di perangkat oleh pengenal suara di dalam aplikasi (tanpa internet); kalau gagal, oleh pengenal suara HP. Percakapan harian dan pelatih "AI Lokal" dinilai dengan aturan di HP, tanpa internet. Teks dan skor tidak disimpan. Suara baca memakai TTS HP, yang bisa memakai layanan online penyedianya kalau suara offline belum terpasang. Satu rekaman Bicara BCT (maks. 30 detik) hanya sementara di perangkat dan dihapus setelah dikirim, saat merekam lagi, atau saat keluar; tidak masuk cadangan. Pengenal suara HP bisa memakai layanan penyedianya kalau paket bahasa offline belum terpasang, seperti tertulis di kebijakan privasi. Ajakan ulasan (sejak build berikutnya): lembar ulasan bawaan Google Play, ditangani Google; aplikasi tidak menerima apa pun tentang ulasan, jadi tidak mengubah jawaban Data safety. Kalau Play Console menanyakan, jawab sesuai kebijakan privasi, jangan lebih longgar. **Cek 12 Des 2026:** halaman Play yang tayang menulis "mungkin mengumpulkan aktivitas aplikasi", berbeda dari jawaban di sini; samakan di Play Console → Policy → App content → Data safety.
+- **Data safety:** tidak mengumpulkan data, tidak membagikan data. Sejak v2.0.5: sinkronisasi Google Drive opsional mengirim file cadangan langsung dari HP ke folder aplikasi tersembunyi (`drive.appdata`) di Google Drive milik pengguna sendiri, tanpa server Huhu Chinese; menurut panduan Data safety, unggahan ke penyimpanan milik pengguna sendiri (Google Drive) yang diatur oleh ketentuan penyedianya tidak perlu dinyatakan sebagai pengumpulan. File `.huhulingo` dibagikan hanya atas tindakan pengguna (pengecualian berbagi atas inisiatif pengguna). Selain itu, tidak ada data yang keluar dari perangkat. Ucapan diubah jadi teks di perangkat oleh pengenal suara di dalam aplikasi; model suaranya diunduh sekali saat pertama latihan bicara (versi Play lewat Google Play, APK di GitHub sudah membawanya), lalu mengenali ucapan tanpa internet, dan tidak ada audio yang dikirim; kalau gagal, oleh pengenal suara HP. Percakapan harian dan pelatih "AI Lokal" dinilai dengan aturan di HP, tanpa internet. Teks dan skor tidak disimpan. Suara baca memakai TTS HP, yang bisa memakai layanan online penyedianya kalau suara offline belum terpasang. Satu rekaman Bicara BCT (maks. 30 detik) hanya sementara di perangkat dan dihapus setelah dikirim, saat merekam lagi, atau saat keluar; tidak masuk cadangan. Pengenal suara HP bisa memakai layanan penyedianya kalau paket bahasa offline belum terpasang, seperti tertulis di kebijakan privasi. Ajakan ulasan: lembar ulasan bawaan Google Play, paling banyak dua kali (setelah segel 好 pertama dan setelah bab ke-5 yang disegel), ditangani Google; aplikasi tidak menerima apa pun tentang ulasan, jadi tidak mengubah jawaban Data safety. Baris "Beri ulasan di Google Play" di Pengaturan hanya membuka halaman Play aplikasi. Kalau Play Console menanyakan, jawab sesuai kebijakan privasi, jangan lebih longgar. **Cek 12 Des 2026:** halaman Play yang tayang menulis "mungkin mengumpulkan aktivitas aplikasi", berbeda dari jawaban di sini; samakan di Play Console → Policy → App content → Data safety.
 - **Rating konten (IARC):** kuesioner dijawab "tidak" untuk kekerasan, konten seksual, bahasa kasar, obat-obatan, judi, interaksi pengguna. Hasilnya biasanya rating untuk semua umur.
 - **Target usia:** 13 tahun ke atas.

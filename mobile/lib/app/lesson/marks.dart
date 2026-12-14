@@ -52,6 +52,13 @@ class LessonMark {
   }
 }
 
+/// how many in-app review asks completed (`note['ar']`); builds before Dec 2026 wrote 1 after their one ask
+int reviewAsks(Object? v) => v is num ? v.toInt().clamp(0, 2) : 0;
+
+/// the in-app review ask is due: the first after the first 好 seal, the second after the fifth sealed chapter,
+/// never a third (Josh, Dec 2026, marketing audit)
+bool reviewDue(int asked, int sealed) => (asked == 0 && sealed >= 1) || (asked == 1 && sealed >= 5);
+
 class LessonMarks {
   /// the nine steps 景 识 仿 法 演 写 用 验 结
   static const steps = lessonSteps;
@@ -94,6 +101,9 @@ class LessonMarks {
 
   static bool finished(App a, String chapterId) => of(a, chapterId)?.finished ?? false;
   static bool sealed(App a, String chapterId) => of(a, chapterId)?.ok ?? false;
+
+  /// chapters sealed 好 so far
+  static int sealedCount(App a) => _sl(a).values.where((v) => LessonMark.of(v)?.ok ?? false).length;
 
   /// the learner reached [step] (0–8): kept as the place to come back to. A finished lesson played again keeps its
   /// marks and only remembers the day.

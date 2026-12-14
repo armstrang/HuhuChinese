@@ -88,6 +88,7 @@ I18N.vi = {
   aboutT: 'Giới thiệu',
   privacy: 'Chính sách quyền riêng tư',
   terms: 'Điều khoản dịch vụ',
+  rateRow: 'Đánh giá trên Google Play',
   licT: 'Giấy phép',
   stS: {
     free: 'Không mục tiêu',

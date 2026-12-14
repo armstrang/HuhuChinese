@@ -159,21 +159,33 @@ class _LessonScreenState extends State<LessonScreen> {
     parts = q.byPart;
     if (revisit) {
       sealed = LessonMarks.revisitDone(app, x.ch, quizPct: quizPct, speakAvg: x.evidence.speakAvg, patternId: x.pattern?.id);
-      if (sealed == true) _askReviewOnce();
+      if (sealed == true) _askReview();
     } else {
       LessonMarks.finish(app, x.ch.id, quizPct: quizPct, speakAvg: x.evidence.speakAvg);
     }
     _next();
   }
 
-  /// after the first 好 seal ever: Google Play's review sheet, once, a moment after the close step shows.
-  /// No reward, no question first, nothing filtered; note['ar'] = 1 so it is never asked again.
-  void _askReviewOnce() {
-    if (app.note['ar'] == 1) return;
-    app.note['ar'] = 1;
-    app.saveNote();
-    Future.delayed(const Duration(milliseconds: 1800), () {
-      if (mounted) Native.I.askReview();
+  /// Google Play's review sheet, a moment after the close step shows: once after the first 好 seal and once more
+  /// after the fifth sealed chapter, never more (Josh, Dec 2026, marketing audit). No reward, no question first,
+  /// nothing filtered. `note['ar']` counts the asks whose Play flow completed; Play never says whether the sheet
+  /// showed or what the person did, so a failed request (no Play, an install from GitHub) leaves the count as it was.
+  static bool _reviewBusy = false;
+  void _askReview() {
+    final asked = reviewAsks(app.note['ar']);
+    final want = reviewDue(asked, LessonMarks.sealedCount(app));
+    if (!want || _reviewBusy) return;
+    _reviewBusy = true;
+    Future.delayed(const Duration(milliseconds: 1800), () async {
+      try {
+        if (!mounted) return;
+        if (await Native.I.askReview()) {
+          app.note['ar'] = asked + 1;
+          app.saveNote();
+        }
+      } finally {
+        _reviewBusy = false;
+      }
     });
   }
 

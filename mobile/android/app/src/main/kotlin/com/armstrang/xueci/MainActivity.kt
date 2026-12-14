@@ -259,7 +259,7 @@ class MainActivity : FlutterActivity() {
                             if (!req.isSuccessful || isFinishing) {
                                 result.success(false)
                             } else {
-                                rm.launchReviewFlow(this, req.result).addOnCompleteListener { result.success(true) }
+                                rm.launchReviewFlow(this, req.result).addOnCompleteListener { result.success(it.isSuccessful) }
                             }
                         }
                     } catch (_: Exception) {
@@ -363,6 +363,8 @@ class MainActivity : FlutterActivity() {
                 "shareText" -> result.success(shareText(call.arguments as String))
                 "shareImage" -> result.success(shareImage(call.argument<ByteArray>("png"), call.argument<String>("text") ?: ""))
                 "openUrl" -> { openUrl(call.arguments as String); result.success(null) }
+                // Settings › Rate on Google Play: the Play app's page for this app, else the same page in a browser
+                "openPlayPage" -> { openPlayPage(); result.success(null) }
                 "setWidget" -> {
                     val data = call.arguments as String
                     XueciWidget.save(applicationContext, data)
@@ -750,6 +752,15 @@ class MainActivity : FlutterActivity() {
             true
         } catch (_: Exception) {
             false
+        }
+    }
+
+    private fun openPlayPage() {
+        val id = "com.armstrang.xueci"
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id")))
+        } catch (_: ActivityNotFoundException) {
+            openUrl("https://play.google.com/store/apps/details?id=$id")
         }
     }
 

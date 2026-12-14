@@ -42,6 +42,19 @@ SyllabusChapter chapter(App a, String id) => lessonChapter(a, id)!;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('the review ask: after the first seal, once more after the fifth, never a third; old builds count as one', () {
+    expect(reviewAsks(null), 0);
+    expect(reviewAsks(1), 1);
+    expect(reviewAsks(7), 2);
+    expect(reviewAsks('1'), 0);
+    expect(reviewDue(0, 0), isFalse);
+    expect(reviewDue(0, 1), isTrue);
+    expect(reviewDue(1, 1), isFalse);
+    expect(reviewDue(1, 4), isFalse);
+    expect(reviewDue(1, 5), isTrue);
+    expect(reviewDue(2, 40), isFalse);
+  });
+
   test('the nine steps build for every HSK 1–6 chapter from the existing data', () async {
     final a = await bootLesson();
     var n = 0;
