@@ -1,0 +1,422 @@
+/* Huhu Chinese website, design 6: a calm product page. One Latin family (Hanken Grotesk, the app's font);
+   Noto Sans Thai for Thai; Noto Sans SC for hanzi in running text; Noto Serif SC wherever a hanzi stands in a heading
+   or is the picture. Scroll scenes only run under html.motion (set in the head when reduced motion is off); without it
+   every section is a plain, static block. One easing for everything that moves on its own (--ease, expo out), and a
+   spring for anything that answers a finger (--spring). */
+@font-face{font-family:"Hanken Grotesk";font-weight:400;font-display:swap;src:url(fonts/hg-400.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:600;font-display:swap;src:url(fonts/hg-600.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:800;font-display:swap;src:url(fonts/hg-800.woff2) format("woff2")}
+@font-face{font-family:"Huhu Thai";font-weight:400;font-display:swap;src:url(fonts/thai-400.woff2) format("woff2")}
+@font-face{font-family:"Huhu Thai";font-weight:600 800;font-display:swap;src:url(fonts/thai-700.woff2) format("woff2")}
+@font-face{font-family:"Huhu Sans SC";font-weight:400 800;font-display:swap;src:url(fonts/sans-sc.woff2) format("woff2")}
+@font-face{font-family:"Huhu Serif SC";font-weight:900;font-display:swap;src:url(fonts/serif-sc.woff2) format("woff2")}
+
+:root{
+  --red:#b8322a;--red-deep:#8f241e;--on-red:#fff;--on-red-soft:#ffe1d9;
+  --paper:#f7f5f1;--card:#fff;--ink:#1d1916;--soft:#6a615a;--faint:#d9d2c9;--line:#e4ded6;--tint:#efebe5;
+  --accent:#b8322a;--night:#17120f;--on-night:#f3ede6;--on-night-soft:#bdb2a7;--gold:#e0ad4c;
+  /* a screenshot sits on the page: a hairline edge, a soft contact shadow, one long lift */
+  --frame:0 0 0 1px rgba(40,22,14,.09),0 2px 3px rgba(40,22,14,.07),0 28px 46px -28px rgba(80,26,14,.5);
+  --lift:0 0 0 1px rgba(40,22,14,.05),0 24px 44px -26px rgba(80,26,14,.45);
+  --ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.4,.5,1);
+  --wrap:1120px;--pad:22px;--bar:60px;--tile:30px;
+  color-scheme:light;
+}
+@supports (transition-timing-function:linear(0,1)){:root{
+  --spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017 19.4%,1.067,1.099 24%,1.104 25.9%,1.091 28.1%,1.021 34.7%,.993 38.2%,.988 41.4%,.996 49.7%,1.002 56.4%,1)}}
+@media (prefers-color-scheme:dark){:root{
+  --red:#7d2720;--red-deep:#5a1b16;--on-red:#fff;--on-red-soft:#ffd3c9;
+  --paper:#100e0d;--card:#1d1917;--ink:#f2ece6;--soft:#ada298;--faint:#3a332e;--line:#2b2522;--tint:#1a1614;
+  --accent:#ff8a73;--night:#060505;--on-night:#f2ece6;--on-night-soft:#b5aba1;--gold:#e8b75a;
+  --frame:0 0 0 1px rgba(255,255,255,.1),0 2px 3px rgba(0,0,0,.4),0 28px 46px -28px rgba(0,0,0,.95);
+  --lift:0 0 0 1px rgba(255,255,255,.07),0 24px 44px -26px rgba(0,0,0,.9);
+  color-scheme:dark;
+}}
+/* policy pages: Indonesian shows the Indonesian legal text; every other language shows the English one */
+html:not([data-lang=id]) .doc [lang=id]:not(html):not(button):not([data-v]),html[data-lang=id] .doc [lang=en]:not(html):not(button):not([data-v]){display:none!important}
+html:not([data-lang=en]) [data-v=en],html:not([data-lang=id]) [data-v=id],html:not([data-lang=th]) [data-v=th],html:not([data-lang=vi]) [data-v=vi]{display:none!important}
+html.swap body{opacity:0}
+body{transition:opacity .25s}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 "Hanken Grotesk","Huhu Thai","Huhu Sans SC",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;font-kerning:normal}
+.home{overflow-x:clip}
+html[data-lang=th] body{line-height:1.78}
+html[data-lang=th] h1,html[data-lang=th] h2,html[data-lang=th] h3{line-height:1.3;letter-spacing:0}
+[lang=zh]{font-family:"Huhu Sans SC","Hanken Grotesk",sans-serif}
+/* a hanzi inside a Latin heading is set in the serif display face, a touch smaller so it sits on the same line */
+h1 [lang=zh],h2 [lang=zh]{font-family:"Huhu Serif SC",serif;font-weight:900;font-size:.9em;letter-spacing:0;padding:0 .04em}
+p [lang=zh],h2 [lang=zh],h3 [lang=zh],.nw{white-space:nowrap}
+img{max-width:100%}
+a{color:var(--accent);text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.06;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+ul,ol{margin:0;padding:0;list-style:none}
+figure{margin:0}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:10px}
+svg{width:20px;height:20px;flex:none}
+
+/* top bar and the language switch (a sliding pill) */
+.bar{position:sticky;top:0;z-index:30;background:var(--paper);box-shadow:0 1px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:var(--bar)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.brand img{width:32px;height:32px;border-radius:50%}
+.lang{position:relative;display:flex;background:var(--tint);border-radius:999px;padding:3px}
+.lang i{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:999px;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.14);transition:transform .55s var(--spring),width .45s var(--ease)}
+.lang button{position:relative;font-family:"Hanken Grotesk",sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--soft);background:none;border:0;border-radius:999px;min-width:44px;height:40px;cursor:pointer;transition:color .25s}
+.lang button[aria-pressed=true]{color:var(--ink)}
+@media (max-width:370px){.brand{font-size:0;gap:0}.lang button{min-width:42px}}
+
+/* buttons: they give under the finger and spring back */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:999px;font-weight:800;font-size:17px;text-decoration:none;transition:transform .6s var(--spring),box-shadow .3s}
+.btn:active{transform:scale(.96);transition-duration:.12s;transition-timing-function:ease-out}
+.btn.play{background:var(--red);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 14px 28px -14px rgba(143,36,30,.75)}
+@media (prefers-color-scheme:dark){.btn.play{background:#c13a30}}
+@media (hover:hover){.btn.play:hover{box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 18px 34px -14px rgba(143,36,30,.85)}}
+.end .btn.play{background:#fff;color:#8f241e;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
+
+/* a real screenshot, always whole: no drawn phone around it */
+.hshot img,.st img{display:block;border-radius:7.5%/3.75%;box-shadow:var(--frame);background:#2a2320;user-select:none;-webkit-user-select:none}
+
+/* one heading scale for the whole page */
+.head h2,.st h2,.rhead h2,.you h2,.exam h2,.priv h2,.faq h2,.end h2{font-size:clamp(34px,9.2vw,76px);letter-spacing:-.042em}
+html[data-lang=th] :is(.head,.st,.rhead,.you,.exam,.priv,.faq,.end) h2{font-size:clamp(29px,7.8vw,62px)}
+html[data-lang=vi] :is(.head,.st,.rhead,.you,.exam,.priv,.faq,.end) h2{line-height:1.12}
+
+/* ---------- hero: the headline, then the app rises into view as you scroll ---------- */
+.hero .stage{position:relative;padding:7svh var(--pad) 10svh}
+.htxt{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:980px;margin:0 auto;transform-origin:50% 0}
+.hicon{width:60px;height:60px;border-radius:50%;box-shadow:0 10px 24px -12px rgba(120,30,20,.55)}
+.hero h1{margin-top:20px;font-size:clamp(40px,11.4vw,112px);line-height:1;letter-spacing:-.048em;max-width:11em}
+html[data-lang=th] .hero h1{font-size:clamp(36px,10vw,96px);line-height:1.22}
+html[data-lang=vi] .hero h1{line-height:1.1;font-size:clamp(38px,10.6vw,104px)}
+.hero .sub{margin-top:16px;font-size:clamp(18px,4.9vw,24px);font-weight:600;color:var(--soft);letter-spacing:-.01em}
+.htxt .btn{margin-top:24px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin-top:16px;color:var(--soft);font-size:14px;font-weight:600}
+.chips li{display:flex;align-items:center;gap:5px;line-height:1.6}
+.chips svg{width:15px;height:15px;color:var(--accent)}
+.hshot{display:block;width:min(64vw,300px);margin:40px auto 0}
+.hshot img{width:100%;height:auto;aspect-ratio:1/2}
+
+.motion .hero{height:calc(100svh + 72svh)}
+.motion .hero .stage{position:sticky;top:0;height:100svh;padding:calc(var(--bar) + 5svh) var(--pad) 0;overflow:hidden}
+.motion .hshot{position:absolute;z-index:2;left:50%;top:calc(var(--bar) + 3svh);height:calc(100svh - var(--bar) - 6svh);width:auto;aspect-ratio:1/2;margin:0;will-change:transform;transform:translate(-50%,60svh) scale(.88)}
+.motion .hshot img{height:100%;width:100%}
+.motion .htxt{will-change:transform,opacity}
+/* the one orchestrated entrance, when the page opens */
+.motion .htxt>*{animation:rise 1.1s var(--ease) backwards}
+.motion .htxt>h1{animation-delay:.06s}
+.motion .htxt>.sub{animation-delay:.16s}
+.motion .htxt>.btn{animation-delay:.24s}
+.motion .htxt>.chips{animation-delay:.32s}
+.motion .hshot img{animation:lift 1.4s var(--ease) .4s backwards}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes lift{from{opacity:0;transform:translateY(70px)}}
+
+/* ---------- one sentence that lights up word by word ---------- */
+.say{padding:12svh 0 14svh}
+.words{font-size:clamp(28px,7.7vw,60px);font-weight:800;line-height:1.18;letter-spacing:-.032em;max-width:18em;margin:0 auto}
+.words [lang=zh]{font-family:"Huhu Serif SC",serif;font-weight:900}
+html[data-lang=th] .words{font-size:clamp(25px,6.8vw,52px);line-height:1.5;letter-spacing:0}
+.motion .words .w{opacity:.14;transition:opacity .7s var(--ease)}
+.motion .words .w.near{opacity:.45}
+.motion .words .w.on{opacity:1}
+
+/* ---------- you are 你: the one hanzi as the picture, the 好 seal stamps onto it ---------- */
+.you{padding:8svh 0 16svh;text-align:center}
+.mark{position:relative;display:inline-block;margin-bottom:18px}
+.ni{display:block;font:900 clamp(170px,50vw,300px)/1 "Huhu Serif SC",serif;color:var(--ink);letter-spacing:0}
+.seal{position:absolute;right:-.2em;bottom:.02em;display:grid;place-items:center;font:900 clamp(40px,12vw,72px)/1 "Huhu Serif SC",serif;width:1.32em;height:1.32em;border-radius:.2em;background:var(--red);color:#fff;transform:rotate(-7deg);box-shadow:0 10px 20px -10px rgba(143,36,30,.8),0 0 0 4px var(--paper)}
+.motion .mark .seal{opacity:0;transform:rotate(-7deg) scale(1.9)}
+.motion .mark.in .seal{opacity:1;transform:rotate(-7deg);transition:transform .7s var(--spring) .55s,opacity .2s .55s}
+.you h2{max-width:12em;margin:0 auto}
+.you p{margin:18px auto 0;max-width:31em}
+.you p:not(.small){font-size:clamp(18px,4.8vw,21px);line-height:1.55;color:var(--soft)}
+.you .small{font-size:15px;color:var(--soft);font-weight:600}
+.you .small [lang=zh]{color:var(--accent);font-weight:800}
+
+/* tiles: the few coloured sections are inset sheets, so colour changes never cut across the screen */
+.tile{margin:0 8px;border-radius:var(--tile)}
+
+/* ---------- why words slip away: the live card, three lines, two numbers ---------- */
+.why{padding:12svh 0}
+.why{background:var(--tint)}
+.head{text-align:center}
+.head p{margin:18px auto 0;max-width:30em;font-size:clamp(18px,4.8vw,21px);line-height:1.55;color:var(--soft)}
+.deck{width:min(100%,360px);margin:46px auto 0}
+.stack{position:relative;height:310px;perspective:1200px}
+.ghost,.card{position:absolute;inset:0;border-radius:28px}
+.ghost{background:var(--card);opacity:.55}
+.g1{transform:translateY(12px) scale(.95)}
+.g2{transform:translateY(24px) scale(.9);opacity:.3}
+.card{background:var(--card);color:var(--ink);box-shadow:var(--lift);cursor:grab;touch-action:pan-y;transform-style:preserve-3d;transition:transform .7s var(--spring),opacity .3s;outline-offset:6px;user-select:none;-webkit-user-select:none}
+.card.press{transform:scale(.97);transition:transform .18s ease-out}
+.card.flip{transform:rotateY(180deg);transition:transform .75s var(--ease)}
+.card.flip.press{transform:rotateY(180deg) scale(.97)}
+.card.drag{transition:none;cursor:grabbing}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;border-radius:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center;overflow:hidden}
+.back{transform:rotateY(180deg);justify-content:flex-start;padding-top:50px;gap:2px}
+.lv{position:absolute;top:16px;left:18px;font-size:12px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:3px 10px;border-radius:999px;letter-spacing:.02em;line-height:1.5}
+.sy{display:flex;gap:6px;justify-content:center}
+.sy>span{display:flex;flex-direction:column;align-items:center}
+.sy svg{width:46px;height:30px;overflow:visible}
+.sy svg .grid{stroke:var(--line);stroke-width:1}
+.sy svg path.tone{fill:none;stroke:var(--accent);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;transition:stroke-dashoffset .9s var(--ease)}
+.sy svg circle.tone{fill:var(--accent);opacity:0;transition:opacity .4s}
+.card.on .sy svg path.tone{stroke-dashoffset:0}
+.card.on .sy svg circle.tone{opacity:1}
+.sy>span:nth-child(2) .tone{transition-delay:.22s}
+.sy .py{font-size:19px;font-weight:600;color:var(--soft);margin-top:4px;line-height:1.3}
+.sy .hz{font:900 clamp(76px,23vw,104px)/1.08 "Huhu Serif SC",serif;color:var(--ink)}
+.bh{font:900 44px/1.1 "Huhu Serif SC",serif}
+.bm{font-size:22px;font-weight:800;margin-top:6px;line-height:1.3}
+.bz{margin-top:14px;font-size:19px;line-height:1.4}
+.bz b,.bp b{color:var(--accent);font-weight:800}
+.bp{font-size:14px;color:var(--soft);line-height:1.4}
+.bt{font-size:15px;margin-top:6px;line-height:1.45}
+.stamp{position:absolute;top:24px;padding:3px 12px;border:3px solid;border-radius:10px;font-weight:800;font-size:17px;opacity:0;pointer-events:none;background:var(--card);line-height:1.4}
+.stamp.yes{left:18px;color:#2f7a4b;transform:rotate(-10deg)}
+.stamp.no{right:18px;color:var(--accent);transform:rotate(10deg)}
+@media (prefers-color-scheme:dark){.stamp.yes{color:#7fd39c}}
+.card.out-r{transform:translateX(130%) rotate(16deg);opacity:0;transition:transform .45s var(--ease),opacity .35s}
+.card.out-l{transform:translateX(-130%) rotate(-16deg);opacity:0;transition:transform .45s var(--ease),opacity .35s}
+.card.in{transition:none;transform:translateY(12px) scale(.95)}
+.ctl{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:42px}
+.ctl button{display:inline-flex;align-items:center;gap:4px;height:50px;padding:0 10px;white-space:nowrap;border-radius:999px;border:0;cursor:pointer;font-weight:800;font-size:15px;line-height:1.2;transition:transform .6s var(--spring),background .2s}
+.ctl button:active{transform:scale(.92);transition-duration:.12s;transition-timing-function:ease-out}
+.ctl .no,.ctl .yes{flex:1;justify-content:center;min-width:0;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.ctl .yes{background:var(--red);color:#fff;box-shadow:none}
+@media (prefers-color-scheme:dark){.ctl .yes{background:#c13a30}}
+.ctl .say{width:50px;padding:0;justify-content:center;background:var(--card);color:var(--ink);flex:none;box-shadow:0 0 0 1px var(--line)}
+.ctl .say.on{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{background:var(--faint)}}
+@media (max-width:380px){.ctl button{font-size:14px}.ctl svg{width:16px;height:16px}}
+.count{text-align:center;margin-top:12px;font-size:13px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
+.count b{display:inline-block}
+.count b.bump{animation:bump .5s var(--spring)}
+@keyframes bump{40%{transform:translateY(-3px) scale(1.25)}}
+.ticklist{display:grid;gap:16px;max-width:34em;margin:64px auto 0}
+.ticklist li{display:flex;gap:14px;align-items:flex-start;font-size:17px;line-height:1.5}
+.ticklist svg{color:var(--accent);margin-top:3px}
+.stat{max-width:21em;margin:64px auto 0;text-align:center;font-size:clamp(21px,5.6vw,30px);font-weight:700;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+.stat b{color:var(--accent);font-size:1.6em;font-weight:800;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-lang=th] .stat{letter-spacing:0;line-height:1.5}
+
+/* ---------- the stories: one screen per feature, the screenshot changes as you scroll ---------- */
+.story{padding:14svh 0 2svh}
+.st{max-width:var(--wrap);margin:0 auto 14svh;padding:0 var(--pad);text-align:center}
+.st h2{font-size:clamp(32px,8.6vw,68px)}
+.st .txt p{margin:14px auto 0;color:var(--soft);font-size:18px;line-height:1.5;max-width:28em}
+.st figure{width:min(64vw,300px);margin:32px auto 0}
+.st img{width:100%;height:auto;aspect-ratio:1/2}
+.ticks{display:none}
+
+.motion .story{height:calc(100svh + var(--n) * 70svh);padding:0}
+.motion .story .stage{position:sticky;top:0;height:100svh;overflow:hidden;contain:layout paint}
+.motion .story ol{position:absolute;inset:0}
+.motion .st{position:absolute;inset:0;margin:0;max-width:none;display:flex;flex-direction:column;align-items:center;padding:calc(var(--bar) + 4svh) var(--pad) 68px;visibility:hidden;transition:visibility 0s linear .7s}
+.motion .st.now{visibility:visible;transition:none}
+/* step changes are directional: what's next waits below, what's done leaves upward,
+   the heading leads, its line and the screenshot follow a beat later */
+.motion .st .txt>*,.motion .st img{opacity:0;transition:opacity .45s ease,transform .9s var(--ease)}
+.motion .st .txt>*{transform:translateY(26px)}
+.motion .st.past .txt>*{transform:translateY(-22px)}
+.motion .st.now .txt>*{opacity:1;transform:none}
+.motion .st.now .txt>p{transition-delay:.07s}
+.motion .st figure{flex:1;min-height:0;width:100%;margin-top:22px;position:relative;will-change:transform}
+.motion .st img{position:absolute;top:0;left:50%;height:100%;width:auto;transform:translate(-50%,46px) scale(.95)}
+.motion .st.past img{transform:translate(-50%,-30px) scale(.97)}
+.motion .st.now img{opacity:1;transform:translate(-50%,0);transition-delay:.1s}
+.motion .ticks{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:center;gap:4px}
+.ticks button{width:40px;height:32px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.ticks b{display:block;width:100%;height:4px;border-radius:4px;background:var(--faint);overflow:hidden;position:relative}
+.ticks i{position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+
+/* ---------- ready for exam day ---------- */
+.exam{padding:16svh 0 0;text-align:center}
+.exam h2{max-width:8em;margin:0 auto}
+.note{max-width:34em;padding-bottom:16svh;text-align:center;font-size:14px;line-height:1.55;color:var(--soft)}
+.motion .note{padding-top:2svh}
+
+/* ---------- realm path (scroll fills the line, realms light up) ---------- */
+.realm{padding:14svh 0;background:var(--night);color:var(--on-night)}
+.rhead p{margin-top:18px;color:var(--on-night-soft);font-size:clamp(18px,4.6vw,20px);line-height:1.55;max-width:32em}
+.rhead p [lang=zh],.r2 [lang=zh]{color:var(--gold)}
+.path{position:relative;margin-top:44px;padding-left:52px}
+.line{position:absolute;left:17px;top:26px;bottom:26px;width:2px;background:rgba(255,255,255,.12);border-radius:2px}
+.fill{position:absolute;inset:0;background:linear-gradient(var(--gold),#f3d79b);transform-origin:top;transform:scaleY(0);border-radius:2px}
+.climber{max-width:none;position:absolute;left:50%;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;box-shadow:0 0 0 4px var(--night),0 0 22px rgba(224,173,76,.6);will-change:transform}
+.path ol{display:grid;gap:6px}
+.path li{display:flex;align-items:center;gap:16px;padding:10px 0;opacity:.32;transition:opacity .7s var(--ease),transform .7s var(--ease);transform:translateX(-4px)}
+.path li.lit{opacity:1;transform:none}
+.rz{font:900 40px/1.1 "Huhu Serif SC",serif;color:var(--on-night);transition:color .7s,text-shadow .7s;min-width:2.1em}
+.path li.lit .rz{color:var(--gold);text-shadow:0 0 18px rgba(224,173,76,.45)}
+.rn{font-size:17px;font-weight:600;color:var(--on-night-soft)}
+.r2{margin-top:40px;color:var(--on-night-soft);font-size:17px;line-height:1.6;max-width:34em;padding-top:28px;border-top:1px solid rgba(255,255,255,.12)}
+
+/* ---------- your progress stays on your phone ---------- */
+.priv{padding:16svh 0 12svh;text-align:center}
+.lock{width:44px;height:44px;color:var(--accent);margin-bottom:20px}
+.priv h2{max-width:10em;margin:0 auto}
+.priv p:not(.links){margin:18px auto 0;max-width:31em;font-size:clamp(18px,4.8vw,21px);line-height:1.55;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:34px}
+.links a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 0 0 1px var(--line);transition:transform .6s var(--spring)}
+.links a:active{transform:scale(.95);transition-duration:.12s}
+
+/* ---------- questions ---------- */
+.faq{padding:6svh 0 16svh}
+.faq h2{text-align:center}
+.qs{max-width:40em;margin:40px auto 0;border-top:1px solid var(--line)}
+.qs details{border-bottom:1px solid var(--line)}
+.qs summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:14px 0;cursor:pointer;list-style:none;font-size:18px;font-weight:700;line-height:1.35;-webkit-tap-highlight-color:transparent}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary i{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--tint);color:var(--ink);transition:transform .5s var(--spring),background .25s,color .25s}
+.qs details[open] summary i{transform:rotate(45deg);background:var(--ink);color:var(--paper)}
+.qs summary i svg{width:18px;height:18px}
+.qs .a{overflow:hidden}
+.qs .a p{padding:0 50px 22px 0;color:var(--soft);font-size:17px;line-height:1.6}
+
+/* ---------- closing call ---------- */
+.end{padding:16svh 0 14svh;background:var(--red);color:#fff;text-align:center;border-radius:var(--tile) var(--tile) 0 0}
+.end .wrap{display:flex;flex-direction:column;align-items:center}
+.end img{width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 6px rgba(255,255,255,.14)}
+.end h2{margin-top:24px;max-width:9em}
+.end .btn{margin-top:30px}
+.end .meta{margin-top:18px;color:var(--on-red-soft);font-size:15px}
+
+
+/* reveal once, on the way in: a short rise with the same ease as everything else */
+.motion [data-r]{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform 1s var(--ease)}
+.motion [data-r].in{opacity:1;transform:none}
+.motion .mark[data-r]{transform:translateY(24px) scale(.96)}
+.motion .mark[data-r].in{transform:none}
+.ticklist li:nth-child(2){transition-delay:.07s}
+.ticklist li:nth-child(3){transition-delay:.14s}
+.you p[data-r]{transition-delay:.06s}
+.you .small[data-r]{transition-delay:.12s}
+
+/* ---------- policy pages ---------- */
+.doc section h2{font-size:26px;margin:28px 0 6px}
+.doc section>h2:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.doc section>.date{margin-top:24px}
+.doc section h3:target{color:var(--accent)}
+.doc section p,.doc section li{margin:8px 0;line-height:1.7;font-size:16px}
+.doc section ul{list-style:disc;padding-left:22px}
+.doc section li::marker{color:var(--accent)}
+.doc section .lead{font-size:17px}
+.doc section .date{color:var(--soft);font-size:14px}
+.doc section code{font-size:.88em;background:var(--tint);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.doc section a{overflow-wrap:anywhere}
+.up{position:fixed;right:16px;bottom:20px;z-index:15;width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);display:grid;place-items:center;box-shadow:var(--lift);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(10px) scale(.9);transition:opacity .3s,transform .6s var(--spring)}
+.up.on{opacity:1;pointer-events:auto;transform:none}
+.readbar{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);z-index:40}
+
+/* ---------- wider screens ---------- */
+@media (min-width:700px){
+  :root{--pad:36px;--tile:40px}
+  .tile{margin:0 16px}
+  .ticklist{grid-template-columns:repeat(3,1fr);gap:28px;max-width:none}
+  .ticklist li{flex-direction:column}
+}
+@media (min-width:960px){
+  .hshot{width:340px}
+  .motion .st{flex-direction:row;justify-content:center;align-items:center;gap:7vw;text-align:left;padding:calc(var(--bar) + 6svh) var(--pad) 80px}
+  .motion .st .txt{max-width:440px}
+  .motion .st .txt p{margin-left:0}
+  .motion .st figure{flex:none;margin:0;height:100%;width:calc((100svh - var(--bar) - 6svh - 80px)/2)}
+  .realm .wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px 64px;align-items:start}
+  .rhead{position:sticky;top:140px;grid-row:span 2}
+  .path{margin-top:0}
+  .r2{grid-column:2}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .path li{opacity:1;transform:none}
+  .path li .rz{color:var(--gold)}
+  .fill{transform:none}
+  .climber{display:none}
+}
+
+/* ---------- design 6: one footer for every page ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.foot{background:var(--red-deep);color:var(--on-red-soft);padding:40px 0 calc(48px + env(safe-area-inset-bottom));font-size:14px}
+.foot .brand{color:#fff;font-size:19px;gap:12px}
+.foot .brand img{border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.14)}
+.flinks{margin:26px 0 24px}
+.flinks li{border-top:1px solid rgba(255,255,255,.16)}
+.flinks li:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
+.flinks a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:0 10px;margin:0 -10px;border-radius:14px;color:#fff;text-decoration:none;font-weight:600;font-size:17px;transition:background .25s,transform .55s var(--spring)}
+.flinks a svg{opacity:.75;transition:transform .55s var(--spring),opacity .25s}
+.flinks a:active{transform:scale(.98);background:rgba(255,255,255,.08);transition-duration:.12s}
+.flinks a[aria-current]{color:var(--on-red-soft)}
+.flinks a[aria-current] svg{display:none}
+.flinks a[aria-current]::after{content:"";width:8px;height:8px;margin-right:6px;border-radius:50%;background:currentColor}
+@media (hover:hover){
+  .flinks a:hover{background:rgba(255,255,255,.07)}
+  .flinks a:hover svg{opacity:1;transform:translateX(3px)}
+  .flinks a.ext:hover svg{transform:translate(2px,-2px)}
+}
+.foot .fnote{max-width:38em;line-height:1.55}
+.foot .credit{margin-top:8px;font-size:13px;opacity:.82}
+.foot .fnote+.credit{margin-top:14px}
+@media (min-width:700px){
+  .flinks{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px}
+  .flinks li:last-child{border-bottom:0}
+}
+
+/* ---------- design 6: policy pages ---------- */
+.dhero{background:var(--red);color:#fff;padding:36px 0 64px}
+.dhero .wrap,.doc main>.wrap,.after .wrap{max-width:760px}
+.dseal{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:9px 8px;margin-bottom:22px;background:#fff;color:#b8322a;border-radius:10px;font:900 28px/1.02 "Huhu Serif SC",serif;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #b8322a,0 12px 22px -12px rgba(40,8,4,.8);transform:rotate(-6deg)}
+.motion .dseal{animation:stamp .95s var(--spring) .2s backwards}
+@keyframes stamp{from{opacity:0;transform:scale(1.8) rotate(-18deg)}30%{opacity:1}}
+.dhero h1{font-size:clamp(40px,11vw,68px);letter-spacing:-.045em;line-height:1.02;max-width:9em}
+.ddate{margin-top:14px;color:var(--on-red-soft);font-weight:600;font-size:15px}
+.doc main>.wrap{padding-bottom:64px}
+.sum{position:relative;margin:-34px 0 12px;padding:26px 22px 0;background:var(--card);border-radius:26px;box-shadow:var(--lift)}
+.sum h2{font-size:23px;letter-spacing:-.025em}
+.pts{margin-top:14px;display:grid;gap:12px}
+.pts li{position:relative;padding-left:24px;font-size:16.5px;line-height:1.55}
+.pts li::before{content:"";position:absolute;left:4px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.sum .full{margin-top:16px;font-size:14px;font-weight:600;color:var(--soft)}
+.toc{margin:20px -22px 0;border-top:1px solid var(--line)}
+.toc summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:64px;padding:0 18px 0 22px;cursor:pointer;font-weight:800;font-size:17px;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent}
+.toc summary::-webkit-details-marker{display:none}
+.toc summary b{display:grid;place-items:center;min-width:28px;height:26px;padding:0 8px;border-radius:13px;background:var(--tint);color:var(--soft);font-size:13px;font-weight:700}
+.toc summary i{display:grid;place-items:center;width:34px;height:34px;margin-left:auto;flex:none;border-radius:50%;background:var(--tint);color:var(--ink);transition:transform .5s var(--spring),background .25s,color .25s}
+.toc[open] summary i{transform:rotate(45deg);background:var(--ink);color:var(--paper)}
+.toc .a{overflow:hidden}
+.onpage{display:grid;gap:2px;padding:0 12px 16px}
+.onpage a{display:flex;align-items:center;min-height:46px;padding:8px 10px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:15.5px;font-weight:600;line-height:1.35;transition:background .2s,transform .5s var(--spring)}
+.onpage a:active{background:var(--tint);transform:scale(.98);transition-duration:.12s}
+@media (hover:hover){.onpage a:hover{background:var(--tint)}}
+@media (min-width:700px){.onpage{grid-template-columns:1fr 1fr;column-gap:8px}}
+.doc section h3{font-size:20px;margin:40px 0 10px;padding-top:26px;border-top:1px solid var(--line);letter-spacing:-.015em}
+.after{background:var(--red);border-radius:var(--tile) var(--tile) 0 0;padding:28px 0 26px;color:#fff}
+.nextdoc{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px;padding:22px 20px 24px 24px;border-radius:24px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#fff;text-decoration:none;transition:transform .6s var(--spring),background .25s}
+.nextdoc .k,.nextdoc .d{font-size:14px;font-weight:600;color:var(--on-red-soft)}
+.nextdoc b{font-size:clamp(26px,7.4vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.08}
+.nextdoc>:not(i){grid-column:1}
+.nextdoc i{grid-column:2;grid-row:1/4;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff;color:#b8322a;transition:transform .6s var(--spring)}
+.nextdoc:active{transform:scale(.98);transition-duration:.12s}
+@media (hover:hover){.nextdoc:hover{background:rgba(255,255,255,.14)}.nextdoc:hover i{transform:translateX(4px)}}
+.backhome{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin-top:10px;padding:0 4px;color:#fff;text-decoration:none;font-weight:600;transition:transform .55s var(--spring)}
+.backhome:active{transform:scale(.96);transition-duration:.12s}
+
+/* ---------- design 6: moving between pages ----------
+   Browsers that can animate between two pages do it themselves: the bar stays put, the old page lifts away and the
+   new one rises in. Elsewhere site.js fades the page out on a tap and the new page fades in (html.motion without .vt). */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+.bar{view-transition-name:bar}
+::view-transition-old(root){animation:vt-out .16s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:vt-in .6s var(--ease) .08s both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-14px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(26px)}}
+html.motion:not(.vt) body>:not(.bar):not(.up):not(.readbar):not(script){animation:page-in .55s var(--ease) backwards}
+@keyframes page-in{from{opacity:0;transform:translateY(18px)}}
+html.leaving body>:not(.bar){opacity:0;transition:opacity .18s}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
