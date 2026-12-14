@@ -13,6 +13,7 @@ import 'package:xueci/app/syllabus.dart' show SyllabusEngine;
 import 'package:xueci/data/store.dart';
 import 'package:xueci/engine/fsrs.dart' as fsrs;
 import 'package:xueci/engine/js.dart';
+import 'package:xueci/engine/learn.dart' show Ans;
 import 'package:xueci/engine/model.dart';
 import 'package:xueci/ui/backup_sheet.dart';
 import 'package:xueci/ui/shell.dart';
@@ -69,6 +70,29 @@ void main() {
     await applyCode(other, b!);
     expect(other.lm.stats['1:爱']!.sublist(0, 2), [5, 1]); // the level comes from the memory state
     expect(other.lm.mem['1:爱']!.w[1], 30);
+  });
+
+  test('the backup JSON reuses saved rows and holds exactly what the plain map holds', () async {
+    app = await boot({});
+    await applyCode(app, (await readCode(app, jsCode))!);
+    final words = app.by(1).take(6).toList();
+    for (var i = 0; i < words.length; i++) {
+      app.lm.answer(words[i], Ans(i.isEven ? 'm' : 'f', i % 3 != 0));
+    }
+    app.lm.flush();
+    for (final logs in [true, false]) {
+      final fast = json.decode(debugPayloadJson(app, includeLogs: logs)) as Map;
+      final plain = json.decode(debugPayloadPlain(app, includeLogs: logs)) as Map;
+      expect(fast, plain);
+      expect(fast.containsKey('log'), logs);
+    }
+    // and it restores on another phone
+    final bytes = makeBackupBytes(app);
+    final other = await boot({});
+    app = other;
+    final b = await readBackupBytes(other, bytes);
+    expect(b, isNotNull);
+    expect(b!.stats.keys, containsAll(['1:爱']));
   });
 
   test('an edited code that only adds the gate loses it', () async {

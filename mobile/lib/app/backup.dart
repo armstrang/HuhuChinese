@@ -13,6 +13,8 @@ import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../data/progress_rows.dart';
 import '../data/progress_marks.dart';
 import '../data/words.dart' show langs;
@@ -74,20 +76,49 @@ Future<Object?> _readJson(List<int> data, {required bool deflated}) async {
   }
 }
 
-Map<String, Object?> _buildPayload(App a, {required bool includeLogs}) {
+/// The backup's JSON text. The three big parts (stats, every word's memory, the answer log) are written with the
+/// saving helpers of engine/model.dart, which reuse each row's text from the last save, so a sync no longer encodes
+/// tens of thousands of rows on the screen's thread (audit a9b0d80, S1). Same content as jsJson(_buildPayload(a)),
+/// only the key order differs.
+String _payloadJson(App a, {required bool includeLogs}) {
   final lm = a.lm;
-  final mem = lm.exportMem();
+  final rest = jsJson(_buildPayload(a, includeLogs: includeLogs, heavy: false));
+  final logs = includeLogs ? lm.allLog() : const <LogE>[];
+  final b = StringBuffer('{"stats":')
+    ..write(encodeNumRows(lm.stats))
+    ..write(',"mem":')
+    ..write(encodeMem(lm.exportMem()));
+  if (logs.isNotEmpty) {
+    b
+      ..write(',"log":')
+      ..write(encodeLog(logs));
+  }
+  b
+    ..write(',')
+    ..write(rest.substring(1)); // rest is never empty: it always holds 'app', 'v' and the rest
+  return b.toString();
+}
+
+/// tests: the backup's JSON as written, and as the plain map would give it
+@visibleForTesting
+String debugPayloadJson(App a, {bool includeLogs = true}) => _payloadJson(a, includeLogs: includeLogs);
+@visibleForTesting
+String debugPayloadPlain(App a, {bool includeLogs = true}) => jsJson(_buildPayload(a, includeLogs: includeLogs));
+
+Map<String, Object?> _buildPayload(App a, {required bool includeLogs, bool heavy = true}) {
+  final lm = a.lm;
+  final mem = heavy ? lm.exportMem() : const <String, Mem>{};
   final days = lm.studyDays().toList()..sort();
   final dn = a.store.get('xc_dn', null);
   final amb = a.store.get('xc_amb', null);
   final game = a.store.get('xc_game', null);
-  final logs = includeLogs ? lm.allLog() : const <LogE>[];
+  final logs = includeLogs && heavy ? lm.allLog() : const <LogE>[];
   return {
     'app': 'xueci',
     'v': includeLogs ? 3 : 2,
     'at': a.nowMs(),
-    'stats': lm.stats,
-    'mem': {for (final e in mem.entries) e.key: e.value.toJson()},
+    if (heavy) 'stats': lm.stats,
+    if (heavy) 'mem': {for (final e in mem.entries) e.key: e.value.toJson()},
     if (includeLogs && logs.isNotEmpty) 'log': [for (final e in logs) e.toJson()],
     'goal': lm.goal,
     'w': lm.params,
@@ -141,7 +172,7 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs}) {
 /// Legacy single-line text code (kept for backward compatibility & tests).
 String makeCode(App a) {
   if (!a.canBackUpProgress()) return '';
-  final compressed = _compress(jsJson(_buildPayload(a, includeLogs: false)));
+  final compressed = _compress(_payloadJson(a, includeLogs: false));
   if (compressed.isEmpty) return '';
   final code = 'XUECI1:${_b64(compressed)}';
   return code.length <= _maxDecompressedBytes ? code : '';
@@ -149,13 +180,13 @@ String makeCode(App a) {
 
 /// Compact binary payload. An empty result must never replace a good snapshot.
 Uint8List makeBackupBytes(App a, {bool includeLogs = true}) =>
-    a.canBackUpProgress() ? _bytesOf(jsJson(_buildPayload(a, includeLogs: includeLogs))) : Uint8List(0);
+    a.canBackUpProgress() ? _bytesOf(_payloadJson(a, includeLogs: includeLogs)) : Uint8List(0);
 
 /// Only the immutable snapshot crosses the isolate boundary. Keep the app
 /// and the active Drive session on the main isolate.
 Future<Uint8List> prepareBackupBytes(App a) {
   if (!a.canBackUpProgress()) return Future.value(Uint8List(0));
-  final snapshot = jsJson(_buildPayload(a, includeLogs: true));
+  final snapshot = _payloadJson(a, includeLogs: true);
   const workerThreshold = 64 * 1024;
   if (snapshot.length < workerThreshold) return Future.value(_bytesOf(snapshot));
   return _encodeLargeBackup(snapshot);
@@ -645,7 +676,7 @@ Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, b
   if (b.sy != null) SyllabusEngine.beforeRestore(a);
   // v2.0.8: the restore writes part after part. When one part fails on odd data, everything goes back to this
   // copy of the progress from just before, so the phone never keeps half old, half new progress.
-  final before = jsJson(_buildPayload(a, includeLogs: true));
+  final before = _payloadJson(a, includeLogs: true);
   // Validate Undo before any destructive writes. Keep the previous snapshot
   // if the current data would exceed the reader's limit.
   final undoBytes = saveUndo && !repair ? _bytesOf(before) : null;

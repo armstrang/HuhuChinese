@@ -201,9 +201,12 @@ class DriveSync(private val activity: Activity) {
                 val primary = if (previous) null else findFileId(token, PRIMARY_NAME)
                 val prev = findFileId(token, PREV_NAME)
                 val id = primary ?: prev
+                // Only a file that is really too big counts as unreadable. A dropped connection, a timeout or a
+                // Drive error (5xx, 429, a file renamed between list and download) is the network: it goes up to
+                // withToken as "offline" and the next sync tries again (audit a9b0d80, T2).
                 val bytes = try {
                     id?.let { downloadMedia(token, it) }
-                } catch (_: IOException) {
+                } catch (_: BackupTooLargeException) {
                     return@withToken mapOf("error" to "cloud_unreadable", "previous" to (primary == null))
                 }
                 if (!previous && (bytes == null || bytes.isNotEmpty())) {
@@ -228,6 +231,7 @@ class DriveSync(private val activity: Activity) {
                 if (source == null || source.account != androidAccount) {
                     return@withToken mapOf("ok" to false, "error" to "error")
                 }
+                runCatching { removeStaleStaging(token) }
                 val ok = source.files.publish(
                     current = { DriveSnapshot(findFileId(token, PRIMARY_NAME), findFileId(token, PREV_NAME)) },
                     bytes = bytes,
@@ -298,6 +302,41 @@ class DriveSync(private val activity: Activity) {
         }
     }
 
+    /**
+     * Staging copies left by an upload that broke off (no signal, app closed) stay in the hidden Drive folder and count
+     * against the person's storage. Copies older than an hour are no one's upload in progress any more, so they go
+     * (audit a9b0d80, R2). Best effort: a failure here never stops the sync.
+     */
+    private fun removeStaleStaging(token: String) {
+        val q = URLEncoder.encode("name='$STAGING_NAME' and trashed=false", "UTF-8")
+        val url = URL("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=$q&fields=files(id,modifiedTime)&pageSize=20")
+        val conn = openConn(url, "GET", token)
+        val stale = mutableListOf<String>()
+        try {
+            val code = conn.responseCode
+            if (code == 401) throw HttpUnauthorizedException()
+            if (code !in 200..299) return
+            val files = JSONObject(conn.inputStream.bufferedReader().use { it.readText() }).optJSONArray("files") ?: return
+            val cutoff = System.currentTimeMillis() - STAGING_STALE_MS
+            for (i in 0 until files.length()) {
+                val f = files.optJSONObject(i) ?: continue
+                val id = f.optString("id")
+                val at = parseRfc3339(f.optString("modifiedTime")) ?: continue
+                if (id.isNotBlank() && at < cutoff) stale.add(id)
+            }
+        } finally {
+            conn.disconnect()
+        }
+        for (id in stale) runCatching { deleteFile(token, id) }
+    }
+
+    private fun parseRfc3339(s: String): Long? = runCatching {
+        // Drive writes e.g. 2026-12-14T13:05:45.123Z
+        val f = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US)
+        f.timeZone = java.util.TimeZone.getTimeZone("UTC")
+        f.parse(s.take(19))?.time
+    }.getOrNull()
+
     private fun downloadMedia(token: String, fileId: String): ByteArray {
         val url = URL("https://www.googleapis.com/drive/v3/files/$fileId?alt=media")
         val conn = openConn(url, "GET", token)
@@ -313,7 +352,7 @@ class DriveSync(private val activity: Activity) {
                     val r = input.read(buf)
                     if (r <= 0) break
                     total += r
-                    if (total > MAX_BYTES) throw IOException("Backup exceeds 16 MB limit")
+                    if (total > MAX_BYTES) throw BackupTooLargeException()
                     out.write(buf, 0, r)
                 }
                 out.toByteArray()
@@ -394,6 +433,9 @@ class DriveSync(private val activity: Activity) {
 
     private class HttpUnauthorizedException : Exception()
 
+    /** the Drive copy is larger than any backup this app reads: a content problem, not the network */
+    private class BackupTooLargeException : IOException("Backup exceeds 16 MB limit")
+
     companion object {
         private const val PREFS = "drive_sync"
         private const val KEY_LAST_SYNC = "last_sync_ms"
@@ -403,5 +445,6 @@ class DriveSync(private val activity: Activity) {
         private const val PRIMARY_NAME = "huhulingo-sync.huhulingo"
         private const val PREV_NAME = "huhulingo-prev.huhulingo"
         private const val MAX_BYTES = 16 * 1024 * 1024
+        private const val STAGING_STALE_MS = 60 * 60 * 1000L
     }
 }
