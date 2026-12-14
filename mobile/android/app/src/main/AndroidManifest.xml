@@ -1,10 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Declared as in v1.x (it was there for web fonts); v2.0 itself makes no network requests. -->
+    <!-- Network only for: Google Drive sync (opt-in), Play donations and the review sheet, and one-time Google Play
+         downloads of the speech model, picture pack and dialogue voice pack. Learning itself works offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Light haptic feedback on taps and quiz answers -->
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- speaking practice: the app listens itself (no Google window); asked once, nothing is recorded or kept -->
+    <!-- Speaking practice: the app listens itself (no Google window), asked once. Speech becomes text on the phone and
+         is discarded; Speak BCT keeps one answer until it is sent; role-play recordings of your own voice stay on the
+         phone until you delete them (privacy policy). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Silence media cues while the speech recognizer is active. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

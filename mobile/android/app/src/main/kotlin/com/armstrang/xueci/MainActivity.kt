@@ -60,8 +60,10 @@ class MainActivity : FlutterActivity() {
     private var listenConversation = false
     private var listenHotwords: List<String> = emptyList()
 
-    private val backupFile: BackupFile by lazy { BackupFile(this) }
-    private val driveSync: DriveSync by lazy { DriveSync(this) }
+    private val backupFileL = lazy { BackupFile(this) }
+    private val backupFile: BackupFile by backupFileL
+    private val driveSyncL = lazy { DriveSync(this) }
+    private val driveSync: DriveSync by driveSyncL
 
     private fun handleBackupViewIntent(intent: Intent?) {
         if (intent?.action != Intent.ACTION_VIEW) return
@@ -94,7 +96,7 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private val speech: SpeechEngine by lazy {
+    private val speechL = lazy {
         SpeechEngine(
             context = this,
             onState = { st -> invokeUi("ttsReady", st) },
@@ -102,6 +104,7 @@ class MainActivity : FlutterActivity() {
             onLegacyDone = { invokeUi("ttsDone", null) },
         )
     }
+    private val speech: SpeechEngine by speechL
 
     private val asrPack: AsrPack by lazy { AsrPack(applicationContext) }
     private val artPack: ArtPack by lazy { ArtPack(applicationContext) }
@@ -110,28 +113,32 @@ class MainActivity : FlutterActivity() {
     private val voicePack: VoicePack by lazy { VoicePack(applicationContext) }
     private var voiceUsed = false
 
-    private val neuralAsr: NeuralAsr by lazy {
+    private val neuralAsrL = lazy {
         NeuralAsr(applicationContext, asrPack) { ev -> invokeUi("listenEv", ev) }
     }
+    private val neuralAsr: NeuralAsr by neuralAsrL
 
-    private val uiSound: UiSound by lazy {
+    private val uiSoundL = lazy {
         UiSound(applicationContext)
     }
+    private val uiSound: UiSound by uiSoundL
 
-    private val talkRecording: TalkRecording by lazy {
+    private val talkRecordingL = lazy {
         TalkRecording(
             context = applicationContext,
             onEvent = { ev -> invokeUi("talkRecEv", ev) },
             onDone = { invokeUi("talkAudioDone", null) },
         )
     }
+    private val talkRecording: TalkRecording by talkRecordingL
 
     private val ownVoice: OwnVoice by lazy { OwnVoice(applicationContext) }
     private var ownUsed = false
 
-    private val listener: Listen by lazy {
+    private val listenerL = lazy {
         Listen(this) { ev -> invokeUi("listenEv", ev) }
     }
+    private val listener: Listen by listenerL
 
     private fun startListeningNow(done: (String?) -> Unit) {
         if (neuralAsr.isBundled()) {
@@ -256,7 +263,7 @@ class MainActivity : FlutterActivity() {
                     try {
                         val rm = ReviewManagerFactory.create(applicationContext)
                         rm.requestReviewFlow().addOnCompleteListener { req ->
-                            if (!req.isSuccessful || isFinishing) {
+                            if (!req.isSuccessful || isFinishing || isDestroyed) {
                                 result.success(false)
                             } else {
                                 rm.launchReviewFlow(this, req.result).addOnCompleteListener { result.success(it.isSuccessful) }
@@ -831,15 +838,16 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
         widgetIo.shutdownNow()
-        backupFile.release()
-        driveSync.release()
-        talkRecording.release()
+        // Release only what this run created: touching a lazy here would build it just to free it.
+        if (backupFileL.isInitialized()) backupFile.release()
+        if (driveSyncL.isInitialized()) driveSync.release()
+        if (talkRecordingL.isInitialized()) talkRecording.release()
         if (voiceUsed) voicePack.release()
         if (ownUsed) ownVoice.release()
-        neuralAsr.release()
-        listener.release()
-        uiSound.release()
-        speech.release()
+        if (neuralAsrL.isInitialized()) neuralAsr.release()
+        if (listenerL.isInitialized()) listener.release()
+        if (uiSoundL.isInitialized()) uiSound.release()
+        if (speechL.isInitialized()) speech.release()
         legacyView?.destroy()
         legacyView = null
         donate?.end()

@@ -19,6 +19,14 @@ Carry this into the next version's section, then remove this heading.
 - Speaking: fixed a crash when you stopped at the very moment listening ended, and the offline speech model can load again after a failed try instead of staying off.
 - A donation that didn't finish is now completed a few seconds after the app opens, not only when you open the donation page.
 - After your first 好 seal at a chapter's revisit, Google Play may show its rating sheet once. It unlocks nothing, and the app never learns what you chose.
+- The privacy policy and terms links in Settings open the new website address.
+- Saved progress is checked more carefully: damaged Chapter Map, lesson, grammar or Tone Pairs records no longer spoil the rest, and a backup is never made from data that was only half read. Undo after a restore also puts back your donor awards.
+- Google Drive sync notices more of your progress (lesson steps, Tone Pairs, your 你 profile, the Chapter Map), uploads again when you practise while an upload is running, and finishes an interrupted upload the next time you open the app.
+- On a weak connection, Drive sync now says you're offline and tries again later, instead of saying your backup can't be read. Unfinished uploads left in the app's Drive folder are cleaned up.
+- Backup files open only when another app on the phone shares them, not from a web link.
+- Speak BCT: prices and corrected amounts are scored the same way every time.
+- Smoother screens: updating the widgets, sharing a backup and opening a mock exam, a lesson or a dialogue no longer hold up the screen, and Home's slow-moving circles rest after 90 seconds without a touch.
+- The study reminder's notification uses Huhu's seal red.
 
 ## v2.0.7
 
