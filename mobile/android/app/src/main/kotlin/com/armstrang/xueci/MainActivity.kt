@@ -365,10 +365,16 @@ class MainActivity : FlutterActivity() {
                 "openUrl" -> { openUrl(call.arguments as String); result.success(null) }
                 // Settings › Rate on Google Play: the Play app's page for this app, else the same page in a browser
                 "openPlayPage" -> { openPlayPage(); result.success(null) }
+                // Flutter runs its UI on this same thread (3.29+), so drawing the widget's painting (a PNG decode and
+                // a bitmap) happens on widgetIo, like setWords (audit a9b0d80, S5)
                 "setWidget" -> {
                     val data = call.arguments as String
-                    XueciWidget.save(applicationContext, data)
-                    XueciStreakWidget.update(applicationContext)
+                    widgetIo.execute {
+                        runCatching {
+                            XueciWidget.save(applicationContext, data)
+                            XueciStreakWidget.update(applicationContext)
+                        }
+                    }
                     result.success(null)
                 }
                 "setWords" -> {
@@ -426,7 +432,15 @@ class MainActivity : FlutterActivity() {
                     }
                 }
                 "talkDownloadOnDevice" -> result.success(listener.triggerOnDeviceDownload())
-                "voiceIndex" -> { voiceUsed = true; result.success(voicePack.index()) }
+                "voiceIndex" -> {
+                    voiceUsed = true
+                    // the index file is read on widgetIo; when it is not on the phone, index() (main thread) may start
+                    // the quiet Play download as before
+                    widgetIo.execute {
+                        val text = runCatching { voicePack.readIndex() }.getOrNull()
+                        main.post { result.success(text ?: voicePack.index()) }
+                    }
+                }
                 "voicePlay" -> {
                     voiceUsed = true
                     listener.unmuteNow()
@@ -522,7 +536,15 @@ class MainActivity : FlutterActivity() {
                     val name = call.argument<String>("name") ?: "Huhu-Chinese.huhulingo"
                     val bytes = call.argument<ByteArray>("bytes")
                     val subject = call.argument<String>("subject") ?: "Huhu Chinese Backup"
-                    result.success(bytes != null && backupFile.share(name, bytes, subject))
+                    if (bytes == null) {
+                        result.success(false)
+                    } else {
+                        // the file is written on widgetIo, the share sheet opens on the main thread
+                        widgetIo.execute {
+                            val file = backupFile.writeShareFile(name, bytes)
+                            main.post { result.success(file != null && backupFile.openShare(file, subject)) }
+                        }
+                    }
                 }
                 "pickBackupFile" -> backupFile.pick(REQ_BACKUP_PICK) { bytes -> result.success(bytes) }
                 "takeBackupFile" -> takeBackupFile(result)

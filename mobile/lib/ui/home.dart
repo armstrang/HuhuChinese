@@ -23,6 +23,7 @@ import 'sheet.dart';
 import 'splash.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'fx.dart' show IdleLoop;
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -526,9 +527,11 @@ class _Orb extends StatefulWidget {
 
 class _OrbState extends State<_Orb> with SingleTickerProviderStateMixin {
   late final AnimationController _glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+  late final IdleLoop _glowLoop = IdleLoop(_glow, reverse: true, rest: .6);
 
   @override
   void dispose() {
+    _glowLoop.dispose();
     _glow.dispose();
     super.dispose();
   }
@@ -546,11 +549,7 @@ class _OrbState extends State<_Orb> with SingleTickerProviderStateMixin {
     final unst = !app.memo('stability', lm.stability).ok;
     final st = app.realmStage(r);
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (open && !th.low && !reduce && qiOn) {
-      if (!_glow.isAnimating) _glow.repeat(reverse: true);
-    } else {
-      _glow.stop();
-    }
+    _glowLoop.want(open && !th.low && !reduce && qiOn);
     return LayoutBuilder(
       builder: (c, bc) {
         final ob = bc.maxWidth;

@@ -2,7 +2,6 @@
 /// content/speak/), the levels, the limits, how an answer is marked and what is kept (xc_spk).
 library;
 
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -12,6 +11,7 @@ import '../data/progress_rows.dart';
 import '../data/pinyin.dart' show tone;
 import '../data/words.dart';
 import 'speech.dart';
+import '../data/json_off.dart';
 
 /// the levels: 1 Dasar, 2 Menengah, 3 Lanjutan
 const hkLevels = [1, 2, 3];
@@ -84,7 +84,7 @@ class SpkBank {
   List<SpkItem> of(int lv, String k) => by[lv]?[k] ?? const [];
 
   static Future<SpkBank> load(AssetBundle bundle, Vocab v) async =>
-      parse(json.decode(await bundle.loadString('assets/data/speak.json')) as Map, v);
+      parse(await decodeJsonOff(await bundle.loadString('assets/data/speak.json')) as Map, v);
 
   static SpkBank parse(Map j, Vocab v) {
     final out = <int, Map<String, List<SpkItem>>>{};

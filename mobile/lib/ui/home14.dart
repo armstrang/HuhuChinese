@@ -42,6 +42,7 @@ import 'theme.dart';
 import 'world_shift.dart';
 import 'exam_date.dart';
 import 'recap.dart' show WrapPill;
+import 'fx.dart' show IdleLoop;
 
 class Home14 extends StatefulWidget {
   /// tablets: the column at most this wide (centred), [extra] under the tiles (upright: word mastery opened out),
@@ -1253,20 +1254,22 @@ class _Breath extends StatefulWidget {
 
 class _BreathState extends State<_Breath> with SingleTickerProviderStateMixin {
   late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(seconds: 8));
+  late final IdleLoop _loop = IdleLoop(_a, rest: .5);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (calmOf(context) || !qiOn) {
-      _a.stop();
+      _loop.want(false);
       _a.value = .5;
-    } else if (!_a.isAnimating) {
-      _a.repeat();
+    } else {
+      _loop.want(true);
     }
   }
 
   @override
   void dispose() {
+    _loop.dispose();
     _a.dispose();
     super.dispose();
   }

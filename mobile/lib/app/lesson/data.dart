@@ -4,9 +4,9 @@
 /// no blocks, and the lesson is built from the dialogues, words and grammar the app already has.
 library;
 
-import 'dart:convert';
 
 import 'package:flutter/services.dart' show AssetBundle;
+import '../../data/json_off.dart';
 
 Map<String, String> _tr(Object? o) =>
     o is Map ? {for (final e in o.entries) if (e.value is String) '${e.key}': e.value as String} : const {};
@@ -238,7 +238,7 @@ class LessonBook {
 
   static Future<Object?> _read(AssetBundle bundle, String path) async {
     try {
-      return json.decode(await bundle.loadString(path, cache: false));
+      return await decodeJsonOff(await bundle.loadString(path, cache: false));
     } catch (_) {
       return null;
     }

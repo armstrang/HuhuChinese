@@ -12,6 +12,7 @@ import 'package:flutter/services.dart' show AssetBundle;
 import 'speaking_i18n.dart';
 import 'voice_pack.dart' show VoiceLine;
 import 'talk/nlu.dart' show TalkNlu;
+import '../data/json_off.dart';
 
 /// Graduated difficulty profile for HSK 1–6 Daily Conversation & Shadowing.
 class DailyDifficulty {
@@ -193,8 +194,7 @@ class DailyBank {
   /// [fill] fills 你's tokens (`Me.fillTree`) before the lines are read
   static Future<DailyBank> load(AssetBundle bundle, {Object? Function(Object?)? fill}) async {
     final raw = (await bundle.load('assets/data/daily_talk.bin')).buffer.asUint8List();
-    final jsonStr = utf8.decode(zlib.decode(raw));
-    var decoded = json.decode(jsonStr);
+    var decoded = await offThread(() => json.decode(utf8.decode(zlib.decode(raw))));
     if (fill != null) decoded = fill(decoded);
     final list = decoded as List;
     return DailyBank([for (final e in list) DailyScenario.fromJson((e as Map).cast<String, dynamic>())]);

@@ -56,6 +56,14 @@ class VoicePack(context: Context) {
         return if (File(dir, INDEX).isFile) dir else null
     }
 
+    /** The clip index (json) when the clips are on the phone, else null. Only reads: safe off the main thread. */
+    fun readIndex(): String? {
+        if (inAssets) {
+            return runCatching { appCtx.assets.open("$DIR/$INDEX").bufferedReader().use { it.readText() } }.getOrNull()
+        }
+        return packDir()?.let { dir -> runCatching { File(dir, INDEX).readText() }.getOrNull() }
+    }
+
     /** The clip index (json) when the clips are on the phone, else null (and a Play install may start fetching). */
     fun index(): String? {
         if (inAssets) {

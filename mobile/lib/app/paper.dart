@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import '../engine/learn.dart';
 import 'app.dart';
 import 'speech.dart' show isHan;
+import '../data/json_off.dart';
 
 /// one option: its letter, its text (or a picture's name) and, on HSK 1–2 papers, its pinyin
 class POpt {
@@ -163,7 +164,8 @@ class MockBank {
   static Future<MockBank> load() async {
     if (_cache != null) return _cache!;
     try {
-      _cache = parse(await rootBundle.loadString('assets/data/mock.json'));
+      final raw = await rootBundle.loadString('assets/data/mock.json');
+      _cache = await offThread(() => parse(raw));
     } catch (_) {
       _cache = const MockBank({});
     }

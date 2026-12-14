@@ -66,9 +66,15 @@ class BackupFile(private val activity: Activity) {
     }
 
     fun share(filename: String, bytes: ByteArray, subject: String): Boolean {
+        val file = writeShareFile(filename, bytes) ?: return false
+        return openShare(file, subject)
+    }
+
+    /** writes the backup to cache/share (any thread); null when it could not be written */
+    fun writeShareFile(filename: String, bytes: ByteArray): File? {
         return try {
             val dir = File(activity.cacheDir, "share")
-            if (!dir.isDirectory && !dir.mkdirs()) return false
+            if (!dir.isDirectory && !dir.mkdirs()) return null
             // Clean up older temporary backup files before writing the fresh one.
             dir.listFiles()?.forEach { f ->
                 if (f.isFile && f.name.endsWith(".huhulingo")) runCatching { f.delete() }
@@ -76,6 +82,15 @@ class BackupFile(private val activity: Activity) {
             val safeName = filename.replace(Regex("[^A-Za-z0-9._-]"), "_")
             val file = File(dir, if (safeName.endsWith(".huhulingo")) safeName else "$safeName.huhulingo")
             file.writeBytes(bytes)
+            file
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** opens the share sheet for a file written by [writeShareFile] (main thread) */
+    fun openShare(file: File, subject: String): Boolean {
+        return try {
             val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "application/octet-stream"

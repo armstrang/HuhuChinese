@@ -2,6 +2,8 @@
 /// keep running slowly on this phone. (The v14 painted sky replaced the drifting light.)
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -9,6 +11,51 @@ import '../app/app.dart';
 
 /// a touch anywhere wakes the ambient qi clock (Shell's Listener bumps it)
 final fxWake = ValueNotifier<int>(0);
+
+/// An endless decoration loop (Home's breathing circle, the breakthrough glow) that sleeps like the qi field: it runs
+/// while wanted and stops [idleAfter] after the last touch, resting at [rest]; a touch starts it again. Without this
+/// a phone left on Home kept drawing 60 frames a second (audit a9b0d80, R4).
+class IdleLoop {
+  IdleLoop(this.c, {this.reverse = false, this.rest = .5}) {
+    fxWake.addListener(_wake);
+  }
+  final AnimationController c;
+  final bool reverse;
+  final double rest;
+  static Duration idleAfter = const Duration(seconds: 90);
+  bool _want = false;
+  Timer? _sleep;
+
+  /// call from build or didChangeDependencies: on = the loop should play now
+  void want(bool on) {
+    _want = on;
+    if (on) {
+      _wake();
+    } else {
+      _sleep?.cancel();
+      _sleep = null;
+      if (c.isAnimating) c.stop();
+    }
+  }
+
+  void _wake() {
+    if (!_want) return;
+    if (!c.isAnimating) reverse ? c.repeat(reverse: true) : c.repeat();
+    _sleep?.cancel();
+    _sleep = Timer(idleAfter, _rest);
+  }
+
+  void _rest() {
+    _sleep = null;
+    if (c.isAnimating) c.stop();
+    c.value = rest;
+  }
+
+  void dispose() {
+    _sleep?.cancel();
+    fxWake.removeListener(_wake);
+  }
+}
 
 // ---------------------------------------------------------------- the frame watcher
 final _fw = (spans: <double>[], n: <int>[0], done: <bool>[false]);
