@@ -10,7 +10,7 @@ Hafal semua kosakata HSK 1–6 bersama Huhu, anak harimau dengan 王 di dahinya.
 Tanpa iklan, tanpa akun, semua latihan berjalan di HP.
 
 <a href="https://play.google.com/store/apps/details?id=com.armstrang.xueci"><img src="https://img.shields.io/badge/Google_Play-Huhu Chinese-C63A2F?style=for-the-badge&logo=googleplay&logoColor=white" alt="Unduh di Google Play"></a>
-<a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/armstrang/XueCi?style=for-the-badge&label=APK&color=2F6F5E" alt="APK terbaru"></a>
+<a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/armstrang/HuhuChinese?style=for-the-badge&label=APK&color=2F6F5E" alt="APK terbaru"></a>
 
 <img src="https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&logoColor=white" alt="Android">
 <img src="https://img.shields.io/badge/Flutter-Dart-02569B?logo=flutter&logoColor=white" alt="Flutter">
@@ -81,6 +81,6 @@ Setiap push menjalankan analisis dan semua uji di GitHub Actions; build yang lul
 - Font: Hanken Grotesk, Newsreader, Ma Shan Zheng, Noto Sans SC, Noto Serif SC, Noto Sans Thai (SIL OFL 1.1).
 - Arti, contoh kalimat, terjemahan, soal simulasi, dan penjelasan tata bahasa ditulis oleh Claude.
 
-Semua teks lisensi juga ada di aplikasi: Bantuan → Tentang → Lisensi. [Kebijakan privasi](https://armstrang.github.io/XueCi/privacy/) · [Ketentuan layanan](https://armstrang.github.io/XueCi/terms/).
+Semua teks lisensi juga ada di aplikasi: Bantuan → Tentang → Lisensi. [Kebijakan privasi](https://armstrang.github.io/HuhuChinese/privacy/) · [Ketentuan layanan](https://armstrang.github.io/HuhuChinese/terms/).
 
 <div align="center"><sub>Huhu Chinese adalah aplikasi independen dan tidak berafiliasi dengan penyelenggara ujian HSK atau BCT.</sub></div>

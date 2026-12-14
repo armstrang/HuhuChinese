@@ -76,7 +76,7 @@ Untuk Play:
   pengingat (jam yang dipilih, diam setelah latihan, tetap ada setelah restart), widget, berbagi kartu, Android 15/16
   (gesture dan 3 tombol, keyboard, lanskap).
 - [x] **GitHub Pages** untuk kebijakan privasi: repo → **Settings → Pages** → *Deploy from a branch* → `main`, folder
-  `/docs`. Alamatnya: **https://armstrang.github.io/XueCi/privacy/** (diisi di Play Console).
+  `/docs`. Alamatnya: **https://armstrang.github.io/HuhuChinese/privacy/** (diisi di Play Console).
 - [x] **Lisensi suara Kokoro** (dicek ulang 12 Des 2026): model card Kokoro-82M-v1.1-zh menyatakan Apache-2.0, data Mandarin
   diberikan LongMaoData; kredit ada di `NOTICE` dan Tentang → Lisensi. Rincian: `content/story/VOICE-LICENSE.md`.
 - [x] **Lisensi data.** `harukicoder/hsk30`: tabel level MIT, korpus CC BY 4.0. Daftar kata kita berasal dari tabel level

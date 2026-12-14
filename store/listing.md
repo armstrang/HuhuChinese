@@ -228,10 +228,10 @@ v2.0.7: Bài học có hướng dẫn cho mọi chương HSK 1–6 với bạn l
 ## Isian lain di Play Console
 
 - **Kategori:** Aplikasi → Pendidikan (Education). Tag yang cocok: bahasa, kosakata, flashcard.
-- **Kontak:** Play Console mewajibkan email kontak yang tampil di halaman toko. Isi di Play Console saja; jangan tulis di aplikasi atau repo. Situs: https://github.com/armstrang/XueCi
+- **Kontak:** Play Console mewajibkan email kontak yang tampil di halaman toko. Isi di Play Console saja; jangan tulis di aplikasi atau repo. Situs: https://github.com/armstrang/HuhuChinese
 - **Alamat di halaman toko (12 Des 2026):** karena Josh menyatakan diri **trader**, Play menampilkan nama lengkap dan alamat yang terverifikasi di "Tentang developer". Alamat rumah ikut tampil kalau itu yang didaftarkan. Pilihannya ada di Play Console → Settings → Developer account → Account details; keputusan ada di Josh.
-- **Kebijakan privasi:** https://armstrang.github.io/XueCi/privacy/
-- **Ketentuan layanan (trader):** https://armstrang.github.io/XueCi/terms/
+- **Kebijakan privasi:** https://armstrang.github.io/HuhuChinese/privacy/
+- **Ketentuan layanan (trader):** https://armstrang.github.io/HuhuChinese/terms/
 - **Akses aplikasi:** semua fitur bisa dipakai tanpa login.
 - **Iklan:** tidak ada.
 - **Pembelian dalam aplikasi:** ya, hanya donasi sukarela 护法 (tiga produk sekali bayar yang bisa dibeli berulang: `dukung_teh` Rp15.000, `dukung_makan` Rp39.000, `dukung_traktir` Rp99.000). Tidak membuka fitur apa pun; donatur hanya mendapat penghargaan tampilan 护法 (satu lencana dan empat gelar) di Koleksi.

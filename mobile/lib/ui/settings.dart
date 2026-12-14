@@ -29,8 +29,8 @@ import 'stats.dart' show openResearch;
 import 'theme.dart';
 import 'widgets.dart';
 
-const privacyUrl = 'https://armstrang.github.io/XueCi/privacy/';
-const termsUrl = 'https://armstrang.github.io/XueCi/terms/';
+const privacyUrl = 'https://armstrang.github.io/HuhuChinese/privacy/';
+const termsUrl = 'https://armstrang.github.io/HuhuChinese/terms/';
 
 // ---------------------------------------------------------------- shared pieces
 /// a group of rows with a small caps heading

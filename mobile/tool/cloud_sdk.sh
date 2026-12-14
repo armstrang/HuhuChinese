@@ -7,7 +7,7 @@
 #   cd mobile && FLUTTER_ROOT=/opt/flutter dart pub get --offline
 #   flutter analyze --no-pub        flutter test --no-pub        (always --no-pub: pub.dev is unreachable)
 set -e
-R=armstrang/XueCi
+R=armstrang/HuhuChinese
 D=/opt/flutter-dl
 mkdir -p $D
 gh api repos/$R/releases --jq '.[] | select(.tag_name=="dev-flutter-sdk") | .assets[] | [.id,.name] | @tsv' > $D/ids.txt

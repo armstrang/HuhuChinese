@@ -1,8 +1,9 @@
 # Huhu Chinese (formerly Huhulingo, XueCi Mandarin) — project notes for Claude
 
 **Huhu Chinese** (Josh, 10 Dec 2026 with v2.0.5: renamed from Huhulingo, before that XueCi Mandarin, briefly Tutulingo; the `.huhulingo` backup extension and Drive file names stay so older backups open; mascot Huhu the tiger cub with 王 on its
-forehead; 学词 stays the Chinese name, as the opening's seal and in About). The repo stays `armstrang/XueCi`, the package `com.armstrang.xueci`, the GitHub Pages URLs,
-the backup prefix `XUECI1:` and Dart names like `XueCiApp`: only what users see changed. HSK 1–9 vocabulary app for Android (HSK 7–9 hidden until the gate opens, see *Realms*): word list, flashcards, quiz,
+forehead; 学词 stays the Chinese name, as the opening's seal and in About). The repo is now `armstrang/HuhuChinese` (renamed from `armstrang/XueCi`, 14 Dec 2026; GitHub Pages moved to
+`armstrang.github.io/HuhuChinese/`). The package `com.armstrang.xueci`,
+the backup prefix `XUECI1:` and Dart names like `XueCiApp` stay: only what users see changed. HSK 1–9 vocabulary app for Android (HSK 7–9 hidden until the gate opens, see *Realms*): word list, flashcards, quiz,
 per-word mastery, a goal-driven daily plan. By **Armstrang** (GitHub `armstrang`, goes by Josh). Formerly "Merdeka
 Mandarin". Josh writes in Indonesian: **reply in Indonesian**. Goal: a proper **Google Play** release; plan and open
 decisions in `docs/play-store.md`.
