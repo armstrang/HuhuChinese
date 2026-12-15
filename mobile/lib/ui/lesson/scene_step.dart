@@ -60,6 +60,12 @@ class _SceneStepState extends State<SceneStep> {
             target: l.tryTask.model.zh,
             hint: t.lsHint,
             onSkip: widget.onNext,
+            ask: AnswerAsk(
+              q.zh,
+              who: l.talkWhoFor(l.ch.dailyId),
+              sub: l.revisit ? '' : q.trIn(app.lang),
+              onPlay: () => lessonSay(q.zh, py: q.py, talkId: l.ch.dailyId),
+            ),
             onAnswer: (text, {spoken = false, score = 0}) {
               LessonMarks.saveTry(app, l.ch.id, text);
               setState(() => tried = text);

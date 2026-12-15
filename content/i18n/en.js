@@ -1741,6 +1741,8 @@ Object.assign(I18N.en, {
   lsYourTry: 'Earlier you wrote:',
   lsHint: 'Type your answer (hanzi)',
   lsSay: 'Say it',
+  lsAskLabel: 'Question',
+  lsAskPlay: 'Hear it again',
   lsListening: 'Listening…',
   lsWordsT: 'New words for you',
   lsWordsSub: 'Listen to each word. Tap one to see more.',

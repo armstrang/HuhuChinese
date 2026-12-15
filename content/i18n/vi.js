@@ -1721,6 +1721,8 @@ Object.assign(I18N.vi, {
   lsYourTry: 'Lúc nãy bạn viết:',
   lsHint: 'Gõ câu trả lời (chữ Hán)',
   lsSay: 'Nói',
+  lsAskLabel: 'Câu hỏi',
+  lsAskPlay: 'Nghe lại',
   lsListening: 'Đang nghe…',
   lsWordsT: 'Từ mới cho bạn',
   lsWordsSub: 'Nghe từng từ. Chạm vào để xem thêm.',

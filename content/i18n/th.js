@@ -1721,6 +1721,8 @@ Object.assign(I18N.th, {
   lsYourTry: 'เมื่อกี้คุณเขียนว่า:',
   lsHint: 'พิมพ์คำตอบ (ตัวจีน)',
   lsSay: 'พูด',
+  lsAskLabel: 'คำถาม',
+  lsAskPlay: 'ฟังอีกครั้ง',
   lsListening: 'กำลังฟัง…',
   lsWordsT: 'คำใหม่สำหรับคุณ',
   lsWordsSub: 'ฟังทีละคำ แตะเพื่อดูเพิ่มเติม',

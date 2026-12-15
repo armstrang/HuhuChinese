@@ -160,6 +160,9 @@ class _QuizStepState extends State<QuizStep> {
             key: ValueKey('q$i'),
             target: q.task?.model.zh ?? q.ask,
             hint: t.lsHint,
+            ask: q.ask.isEmpty
+                ? null
+                : AnswerAsk(q.ask, who: q.kind == QKind.reply ? (q.task?.who ?? l.other) : null, hanzi: q.kind == QKind.reply, sub: q.sub),
             onAnswer: (s, {spoken = false, score = 0}) => _answer(s: s, spoken: spoken),
           ),
         if (ok != null) ...[

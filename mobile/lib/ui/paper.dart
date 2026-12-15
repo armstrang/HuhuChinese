@@ -22,6 +22,7 @@ import 'kit.dart';
 import 'sheet.dart' show openSheet;
 import 'theme.dart';
 import 'widgets.dart';
+import 'keyboard.dart';
 
 enum _Ph { load, intro, sec, page, result }
 
@@ -1587,6 +1588,7 @@ class _PaperState extends State<PaperScreen> {
               radius: 14,
               child: TextField(
                 controller: _ctl(key),
+                scrollPadding: fieldScrollPadding,
                 onChanged: (v) => setState(() => run!.ans[key] = v.trim()),
                 style: F.s(18, family: F.hz, c: p.fg),
                 decoration: InputDecoration(
@@ -1767,6 +1769,7 @@ class _PaperState extends State<PaperScreen> {
           radius: 16,
           child: TextField(
             controller: _ctl(key),
+            scrollPadding: fieldScrollPadding,
             onChanged: (v) => setState(() => run!.ans[key] = v.trim()),
             minLines: 7,
             maxLines: 16,
@@ -1831,6 +1834,7 @@ class _PaperState extends State<PaperScreen> {
           radius: 16,
           child: TextField(
             controller: _ctl(key),
+            scrollPadding: fieldScrollPadding,
             onChanged: (v) => setState(() => run!.ans[key] = v.trim()),
             minLines: 3,
             maxLines: 5,

@@ -1740,6 +1740,8 @@ Object.assign(I18N.id, {
   lsYourTry: 'Tadi kamu menulis:',
   lsHint: 'Ketik jawabanmu (hanzi)',
   lsSay: 'Ucapkan',
+  lsAskLabel: 'Pertanyaan',
+  lsAskPlay: 'Dengar lagi',
   lsListening: 'Mendengarkan…',
   lsWordsT: 'Kata baru untukmu',
   lsWordsSub: 'Dengarkan tiap kata. Ketuk untuk melihat lebih banyak.',

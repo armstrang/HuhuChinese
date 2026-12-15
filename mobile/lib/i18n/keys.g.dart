@@ -636,6 +636,8 @@ mixin L10Keys {
   String get listenAgain => s('listenAgain');
   String get loc => s('loc');
   String get lsAlmost => s('lsAlmost');
+  String get lsAskLabel => s('lsAskLabel');
+  String get lsAskPlay => s('lsAskPlay');
   String lsAt(Object? a0) => f('lsAt', [a0]);
   String get lsAvoid => s('lsAvoid');
   String lsBackTo(Object? a0) => f('lsBackTo', [a0]);

@@ -31,6 +31,7 @@ import 'theme.dart';
 import 'tune.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
+import 'keyboard.dart';
 
 const partHz = {'listen': ('听力', 'tīnglì'), 'read': ('阅读', 'yuèdú'), 'write': ('书写', 'shūxiě')};
 
@@ -1428,6 +1429,7 @@ class _QViewState extends State<_QView> {
                   child: TextField(
                     controller: _in,
                     focusNode: _focus,
+                    scrollPadding: fieldScrollPadding,
                     autocorrect: false,
                     enableSuggestions: false,
                     textInputAction: TextInputAction.done,

@@ -64,10 +64,13 @@ def lesson_spots():
         cid = None
         with open(os.path.join(LESSON, fn), encoding='utf-8') as f:
             for raw in f:
+                # the chapter heading starts with '#', so read it before the comment is cut off (round 2, Dec 2026:
+                # cutting first left every heading empty, so no lesson spot ever reached a scene)
+                if raw.startswith('## '):
+                    cid = raw[3:].split()[0]
+                    continue
                 line = raw.split('#', 1)[0].strip()
-                if line.startswith('## '):
-                    cid = line[3:].split()[0]
-                elif line.startswith('spot:') and cid:
+                if line.startswith('spot:') and cid:
                     m = re.match(r'spot:\s*(\S+)\s*\|\s*([\d.]+)\s+([\d.]+)', line)
                     if m:
                         out.setdefault(cid, []).append((m.group(1), float(m.group(2)), float(m.group(3))))

@@ -20,6 +20,7 @@ import 'kit.dart';
 import 'motion.dart' show inkSwap;
 import 'practice_kit.dart';
 import 'theme.dart';
+import 'keyboard.dart';
 import 'widgets.dart' show GhostBtn, Tile;
 import 'word_ui.dart' show speak;
 
@@ -279,6 +280,7 @@ class _DikteState extends State<DikteView> {
           child: TextField(
             controller: _typed,
             focusNode: _focus,
+            scrollPadding: fieldScrollPadding,
             enabled: !_checked,
             autocorrect: false,
             enableSuggestions: false,

@@ -194,7 +194,13 @@ class _RoleStepState extends State<RoleStep> {
               ],
               const SizedBox(height: 10),
               if (said == null)
-                AnswerBox(key: ValueKey('rl$k'), target: d.zh, hint: t.lsHint, onAnswer: _answer)
+                AnswerBox(
+                  key: ValueKey('rl$k'),
+                  target: d.zh,
+                  hint: t.lsHint,
+                  ask: AnswerAsk(d.tr, hanzi: false),
+                  onAnswer: _answer,
+                )
               else ...[
                 Verdict(
                   ok: score >= LessonGrader.rolePass,

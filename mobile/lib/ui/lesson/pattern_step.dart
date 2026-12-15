@@ -136,7 +136,13 @@ class _PatternStepState extends State<PatternStep> {
               onDone: _check,
             )
           else if (answer == null)
-            AnswerBox(key: ValueKey('mk$k'), target: l.make[k].ok.first, hint: t.lsHint, onAnswer: (s, {spoken = false, score = 0}) => _check(s)),
+            AnswerBox(
+              key: ValueKey('mk$k'),
+              target: l.make[k].ok.first,
+              hint: t.lsHint,
+              ask: AnswerAsk(l.make[k].prompt, hanzi: false),
+              onAnswer: (s, {spoken = false, score = 0}) => _check(s),
+            ),
           if (answer != null) ...[
             Verdict(ok: ok, title: ok ? t.lsRight : t.lsAlmost, zh: ok ? answer : l.make[k].ok.first),
             LMain(label: t.lsNext, onTap: _next),

@@ -93,7 +93,17 @@ class _ReplyBodyState extends State<ReplyBody> {
             ),
           ),
         if (text == null) ...[
-          AnswerBox(target: m.zh.isNotEmpty ? m.zh : task.prompt.zh, hint: t.lsHint, onAnswer: _answer),
+          AnswerBox(
+            target: m.zh.isNotEmpty ? m.zh : task.prompt.zh,
+            hint: t.lsHint,
+            ask: AnswerAsk(
+              task.prompt.zh,
+              who: widget.who ?? widget.task.who ?? l.other,
+              sub: l.revisit ? '' : task.prompt.trIn(app.lang),
+              onPlay: lessonCanHear() ? () => lessonSay(task.prompt.zh, py: task.prompt.py) : null,
+            ),
+            onAnswer: _answer,
+          ),
           if (!helped && !l.revisit)
             Center(
               child: TextButton(

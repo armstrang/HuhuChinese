@@ -30,6 +30,7 @@ import 'run_view.dart' show OptBtn, DottedBox, OrderPad, qPrompt, qOptLabel;
 import 'theme.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
+import 'keyboard.dart';
 
 PtState? _pt;
 Item? _ptIt;
@@ -287,6 +288,7 @@ class _QCardState extends State<_QCard> {
                 child: TextField(
                   controller: _in,
                   focusNode: _focus,
+                  scrollPadding: fieldScrollPadding,
                   readOnly: busy,
                   autocorrect: false,
                   enableSuggestions: false,

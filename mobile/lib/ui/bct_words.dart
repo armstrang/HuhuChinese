@@ -11,6 +11,7 @@ import 'glass.dart';
 import 'icons.dart';
 import 'sheet.dart';
 import 'theme.dart';
+import 'keyboard.dart';
 import 'widgets.dart';
 import 'word_ui.dart' show PhraseMic, Spk;
 import 'write_sheet.dart' show WriteBtn;
@@ -399,7 +400,7 @@ class _WordsState extends State<BctWordsPage> {
       );
     }
     final media = MediaQuery.of(context);
-    final keyboard = media.viewInsets.bottom;
+    final keyboard = KeyboardRoom.inset(context);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
@@ -410,7 +411,8 @@ class _WordsState extends State<BctWordsPage> {
             16,
             media.padding.top + 10,
             16,
-            keyboard > 0 ? keyboard + 16 : media.padding.bottom + 98,
+            // (the stage already sits above the keyboard: KeyboardRoom)
+            keyboard > 0 ? 16 : media.padding.bottom + 98,
           ),
           itemCount: 1 + (shown.isEmpty ? 1 : shown.length),
           itemBuilder: (context, index) {

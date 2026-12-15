@@ -24,6 +24,7 @@ import 'frame_meter.dart';
 import 'glass.dart';
 import 'hskk.dart';
 import 'home.dart';
+import 'keyboard.dart';
 import 'kit.dart';
 import 'laoshi.dart';
 import 'lens.dart';
@@ -317,15 +318,18 @@ class _ShellState extends State<Shell> {
               ),
               // v14: the stage (swipes between the tab screens, pages that grow out of their buttons); it steps aside
               // while the gate's rite shows the sky alone
+              // (round 2: the stage alone makes room for the keyboard, so fields stay in view and the sky stays still)
               Positioned.fill(
                 child: _Gated(
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: _scrollNote,
-                    child: ScreenStage(
-                      build: screenFor,
-                      keyOf: (s) => s == 'list' || focusScreens.contains(s)
-                          ? 'f:$s'
-                          : (s == 'home' && app.bctMode ? 'home:bct' : s),
+                  child: KeyboardRoom(
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: _scrollNote,
+                      child: ScreenStage(
+                        build: screenFor,
+                        keyOf: (s) => s == 'list' || focusScreens.contains(s)
+                            ? 'f:$s'
+                            : (s == 'home' && app.bctMode ? 'home:bct' : s),
+                      ),
                     ),
                   ),
                 ),

@@ -166,6 +166,11 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   fades elsewhere; a 1 s morph with staggered entrances was rejected. No light that
   follows the finger, no tilt. Screen and question switches show only the incoming view (`reverseDuration: Duration.zero`,
   `layoutBuilder` = current) in a `RepaintBoundary`; `Press` springs inside its own boundary.
+- **Keyboard** (round 2, Dec 2026): the shell keeps `resizeToAvoidBottomInset: false` (the sky never jumps);
+  `KeyboardRoom` (`ui/keyboard.dart`) shrinks only the screen stage above the keyboard and removes the bottom inset
+  inside it, so no screen adds keyboard padding of its own (read `KeyboardRoom.inset` to know whether it is open).
+  Fields with a button under them use `scrollPadding: fieldScrollPadding`. The lesson's `AnswerBox` quotes the line
+  it answers (`AnswerAsk`) above the field while the keyboard is open (`lesson_keyboard_test`).
 - **Smoothness**: blur only on floating layers (tab bar, header capsule, sheets, menus, toasts), grouped with
   `BackdropGroup` + `BackdropFilter.grouped` (σ 16); shadows of rounded rectangles are analytic (`drawRRect` with a mask
   blur), never a blurred path; `paintGlass(rr:)` takes the RRect fast paths. Engine views go through `app.memo(key, f)`
@@ -510,7 +515,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   720 px, into the git-ignored `mobile/android/art_pack/src/main/assets/art/` with `index.txt`), `--samples DIR`.
   The drawing lives in `mobile/tool/artlib/` (palette in `ink.py`, the fixed cast in `cast.py`, place templates in
   `places.py`, one scene per chapter in `scenes.py`, word pictures in `words_*.py`). A `spot:` line in a lesson
-  file places a thing in its chapter's scene. Never third-party art, photos or AI image models; no text inside.
+  file places a thing in its chapter's scene (`lesson_keyboard_test` checks that every one with a word picture is
+  drawn). Never third-party art, photos or AI image models; no text inside.
 - Delivery mirrors the speech model: Play gets the on-demand pack `art_pack` (only with `XC_PLAY=1` and only when
   rendered), the APK outside Play carries the pictures in its assets. `ArtPack.kt` behind `artLocate`/`artRead`/
   `artFetch`; `lib/ui/art_img.dart` (`ArtStore`, `ArtImg`) loads, caches (20 MB) and fades in, and falls back to the

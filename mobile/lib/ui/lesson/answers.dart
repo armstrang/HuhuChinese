@@ -12,11 +12,30 @@ import '../../app/haptics.dart';
 import '../../app/native.dart';
 import '../glass.dart';
 import '../icons.dart';
+import '../keyboard.dart';
 import '../theme.dart';
 import 'common.dart';
 
+/// what the answer box answers: the line or the task, shown again right above the box while the keyboard is open
+/// (round 2, Dec 2026: on a phone the keyboard covered the clerk's line the learner was answering)
+class AnswerAsk {
+  /// who says it (a cast id; null for a task in the learner's own language)
+  final String? who;
+  final String text;
+
+  /// [text] is a Chinese line (hanzi type), else a task in the interface language
+  final bool hanzi;
+  final String sub;
+  final VoidCallback? onPlay;
+  const AnswerAsk(this.text, {this.who, this.hanzi = true, this.sub = '', this.onPlay});
+}
+
 /// a free answer: a text field, and the microphone where the phone listens. [onAnswer] gets the text and whether it
-/// was spoken (with the speaking score against [target])
+/// was spoken (with the speaking score against [target]).
+///
+/// The dock (round 2): while the field has focus and the keyboard is open, [ask] shows again in one or two lines above
+/// the field, and the page keeps the quote, the field and the button just above the keyboard. Nothing animates on its
+/// own: it follows the keyboard, which the OS animates.
 class AnswerBox extends StatefulWidget {
   final String target;
   final String hint;
@@ -25,6 +44,12 @@ class AnswerBox extends StatefulWidget {
 
   /// with nothing written yet the main button goes on without an answer (the try-first step)
   final VoidCallback? onSkip;
+
+  /// the line or task this answers, quoted in the dock
+  final AnswerAsk? ask;
+
+  /// help that stays at hand while typing (the key words of the 景 step), under the quote in the dock
+  final Widget? extra;
   const AnswerBox({
     super.key,
     required this.target,
@@ -32,27 +57,59 @@ class AnswerBox extends StatefulWidget {
     required this.onAnswer,
     this.enabled = true,
     this.onSkip,
+    this.ask,
+    this.extra,
   });
   @override
-  State<AnswerBox> createState() => _AnswerBoxState();
+  State<AnswerBox> createState() => AnswerBoxState();
 }
 
-class _AnswerBoxState extends State<AnswerBox> {
+class AnswerBoxState extends State<AnswerBox> {
   final _c = TextEditingController();
+  final _focus = FocusNode(debugLabel: 'answer');
+  final _box = GlobalKey();
   bool busy = false;
   String partial = '';
+  double _kbSeen = 0;
+
+  /// put [s] into the field where the caret is (a key word tapped)
+  void insert(String s) {
+    final v = _c.value;
+    final sel = v.selection.isValid ? v.selection : TextSelection.collapsed(offset: v.text.length);
+    final text = v.text.replaceRange(sel.start, sel.end, s);
+    _c.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: sel.start + s.length));
+    setState(() {});
+  }
 
   @override
   void initState() {
     super.initState();
+    _focus.addListener(_onFocus);
     if (lessonCanTalk()) unawaited(app.prepareSpeech());
   }
 
   @override
   void dispose() {
+    _focus.removeListener(_onFocus);
+    _focus.dispose();
     _c.dispose();
     if (busy) Native.I.listenStop();
     super.dispose();
+  }
+
+  void _onFocus() {
+    if (!mounted) return;
+    setState(() {});
+    if (_focus.hasFocus) _reveal();
+  }
+
+  /// keep the whole box (quote, field, button) above the keyboard; only scrolls when its end is hidden
+  void _reveal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _box.currentContext;
+      if (!mounted || c == null || !_focus.hasFocus) return;
+      Scrollable.ensureVisible(c, alignment: 1, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    });
   }
 
   Future<void> _mic() async {
@@ -61,6 +118,7 @@ class _AnswerBoxState extends State<AnswerBox> {
       return;
     }
     app.stopSpeaking();
+    _focus.unfocus();
     setState(() {
       busy = true;
       partial = '';
@@ -75,32 +133,53 @@ class _AnswerBoxState extends State<AnswerBox> {
     widget.onAnswer(r.heard, spoken: true, score: (r.share(widget.target) * 100).round());
   }
 
+  void _send() {
+    final s = _c.text.trim();
+    if (s.isEmpty) return;
+    _focus.unfocus();
+    widget.onAnswer(s);
+  }
+
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
+    final kb = KeyboardRoom.inset(context);
+    final docked = _focus.hasFocus && kb > KeyboardRoom.open;
+    if (docked && kb != _kbSeen) _reveal();
+    _kbSeen = kb;
+    final ask = widget.ask;
     return Column(
+      key: _box,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (docked && ask != null) _Quote(ask: ask),
+        if (docked && widget.extra != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: widget.extra),
         Row(
           children: [
             Expanded(
               child: TextField(
                 controller: _c,
+                focusNode: _focus,
                 enabled: widget.enabled && !busy,
                 minLines: 1,
                 maxLines: 3,
+                scrollPadding: fieldScrollPadding,
                 style: F.s(19, family: F.hz, c: p.fg),
                 decoration: InputDecoration(
                   hintText: busy ? (partial.isEmpty ? t.lsListening : partial) : widget.hint,
                   hintStyle: F.s(14.5, c: p.soft),
                   filled: true,
                   fillColor: p.surface,
+                  constraints: const BoxConstraints(minHeight: lessonTap + 8),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: p.line)),
                   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: p.line)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: th.acc, width: 1.5)),
                 ),
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _send(),
                 onChanged: (_) => setState(() {}),
               ),
             ),
@@ -124,11 +203,59 @@ class _AnswerBoxState extends State<AnswerBox> {
         if (widget.onSkip != null && _c.text.trim().isEmpty)
           LMain(label: t.lsNext, onTap: widget.enabled ? widget.onSkip : null)
         else
-          LMain(
-            label: t.lsCheck,
-            onTap: widget.enabled && _c.text.trim().isNotEmpty ? () => widget.onAnswer(_c.text.trim()) : null,
-          ),
+          LMain(label: t.lsCheck, onTap: widget.enabled && _c.text.trim().isNotEmpty ? _send : null),
       ],
+    );
+  }
+}
+
+/// the dock's quote: who speaks and the line, one or two lines (one at large text), tap to hear it again
+class _Quote extends StatelessWidget {
+  final AnswerAsk ask;
+  const _Quote({required this.ask});
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final t = app.t;
+    final big = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final line = Text(
+      ask.text,
+      maxLines: big ? 1 : 2,
+      overflow: TextOverflow.ellipsis,
+      style: ask.hanzi ? F.s(17, family: F.hz, c: p.fg, h: 1.3) : F.s(14.5, w: FontWeight.w600, c: p.fg, h: 1.35),
+    );
+    return Semantics(
+      container: true,
+      label: '${t.lsAskLabel}: ${ask.text}${ask.sub.isEmpty ? '' : ', ${ask.sub}'}',
+      excludeSemantics: ask.onPlay == null,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
+        decoration: BoxDecoration(
+          color: p.cardC,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: p.line),
+        ),
+        child: Row(
+          children: [
+            if (ask.who != null) ...[Avatar(ask.who!, size: 24), const SizedBox(width: 8)],
+            Expanded(
+              child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: ExcludeSemantics(child: line)),
+            ),
+            if (ask.onPlay != null)
+              Press(
+                onTap: ask.onPlay!,
+                label: t.lsAskPlay,
+                child: SizedBox(
+                  width: lessonTap,
+                  height: lessonTap,
+                  child: Center(child: Icon2(I.speaker, size: 20, color: th.acc)),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
