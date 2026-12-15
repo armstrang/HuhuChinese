@@ -206,6 +206,26 @@ def art_places():
     return {cid: v[0] for cid, v in CHAPTERS.items()}
 
 
+DRAWN = None
+
+
+def drawn_spots():
+    """{chapter: {word}} the scene pictures draw (content/art/scene_spots.tsv, by make_art.py); None when it is missing.
+    A lesson `spot:` word with no picture yet gets no dot on the picture (UI audit round 2, batch I, QA UR2-3: a dot over
+    nothing); content/art/spots_no_art.tsv lists them for the drawings to come."""
+    path = os.path.join(ROOT, 'content', 'art', 'scene_spots.tsv')
+    if not os.path.isfile(path):
+        return None
+    out = {}
+    with open(path, encoding='utf8') as fh:
+        for raw in fh:
+            c = raw.rstrip('\n').split('\t')
+            if raw.startswith('#') or len(c) < 5 or c[4] != 'thing':
+                continue
+            out.setdefault(c[0], set()).add(c[1])
+    return out
+
+
 def lexicon():
     """hanzi → the lowest HSK level of a word written so (7 for the advanced band)"""
     lv = {}
@@ -447,6 +467,8 @@ def build(src=SRC):
         ctx = (lex, max(len(h) for h in lex), chapters(), dialogue_lines(), grammar_points(), cast_ids(),
                set(open(CHARSET, encoding='utf8').read()), secret_words())
         voices, chs = dialogue_voices(), ctx[2]
+        global DRAWN
+        DRAWN = drawn_spots() if src == SRC else None
         for cid in sorted(blocks):
             check(cid, blocks[cid], ctx, problems)
             # who speaks the chapter dialogue's other part (role-play and shadowing show them)
@@ -470,6 +492,8 @@ def build(src=SRC):
             art = art_places().get(blocks[cid].get('scene') or cid)
             if art:
                 blocks[cid]['art'] = art
+            if DRAWN is not None and 'spot' in blocks[cid]:
+                blocks[cid]['spot'] = [x for x in blocks[cid]['spot'] if x[0] in DRAWN.get(blocks[cid].get('scene') or cid, ())]
             c = blocks[cid].get('cast') or []
             if c and c[0] != 'ni':
                 problems.append('%s: the cast starts with ni (你, the learner)' % cid)

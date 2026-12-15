@@ -90,10 +90,10 @@ void main() {
     await _close(t);
   });
 
-  testWidgets('HSK 4: the key words wait behind Bantu; the shop scene says Toko · 商店', (t) async {
+  testWidgets('HSK 4: the key words wait behind Bantu; the shoe shop scene says Toko sepatu · 鞋店 (batch I, UR2-1)', (t) async {
     await _open(t, 'h4-01');
     expect(find.byType(KeyChips), findsNothing);
-    expect(find.textContaining('商店'), findsWidgets);
+    expect(find.textContaining('鞋店'), findsWidgets);
     final help = find.text(app.t.lsHelp);
     await t.ensureVisible(help);
     await t.tap(help);

@@ -277,7 +277,9 @@ class _QuoteState extends State<_Quote> {
     );
     return Semantics(
       container: true,
-      label: '${t.lsAskLabel}: ${ask.text}${ask.sub.isEmpty ? '' : ', ${ask.sub}'}',
+      // a line someone says is an "Ucapan", a task with no speaker a "Tugas" (QA UR2-8: "Pertanyaan" read every
+      // line as a question)
+      label: '${ask.who != null ? t.lsAskLabel : t.lsAskTask}: ${ask.text}${ask.sub.isEmpty ? '' : ', ${ask.sub}'}',
       excludeSemantics: ask.onPlay == null,
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),

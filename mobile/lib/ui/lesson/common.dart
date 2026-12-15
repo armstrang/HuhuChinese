@@ -97,6 +97,23 @@ class LessonPic extends StatelessWidget {
     this.onSpot,
     this.label,
   });
+  /// the widest the picture's box gets (width : height). The scene is 3 : 2 and fills the box by cropping (BoxFit.cover),
+  /// so a wider box cuts its top and bottom; make_art.py keeps every thing to find inside the band a 2 : 1 box still
+  /// shows (UI audit round 2, batch I, QA UR2-2), so a picture with things to find grows taller on a wide screen
+  /// instead of thinner.
+  static const maxAspect = 2.0;
+
+  /// the box's height for [width]: [height], or taller when the box would be wider than [maxAspect]
+  static double heightFor(double width, double height) => math.max(height, width / maxAspect);
+
+  /// where a point of the scene (x, y as 0..1) lands in a [w] × [h] box that shows the 3 : 2 picture with BoxFit.cover,
+  /// centred: the cropped part is left out, so the dot sits on the thing at any box size
+  static Offset scenePoint(double x, double y, double w, double h) {
+    const a = ArtImg.sceneAspect;
+    final (dw, dh) = w / h > a ? (w, w / a) : (h * a, h);
+    return Offset((w - dw) / 2 + x * dw, (h - dh) / 2 + y * dh);
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
@@ -104,76 +121,83 @@ class LessonPic extends StatelessWidget {
     final art = ArtImg.hasScene(sceneId);
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
-      child: SizedBox(
-        height: height,
-        child: LayoutBuilder(
-          builder: (c, box) => Stack(
-            children: [
-              Positioned.fill(
-                child: art
-                    ? ArtImg.scene(sceneId, width: box.maxWidth, height: height)
-                    : DecoratedBox(
-                        decoration: BoxDecoration(color: sp.silk, border: Border.all(color: p.line)),
-                        child: CustomPaint(painter: _ScenePaint(place, sp)),
-                      ),
-              ),
-              if (art)
-                for (final (i, s) in spots.indexed)
-                  Positioned(
-                    left: s.x * box.maxWidth - lessonTap / 2,
-                    top: s.y * height - lessonTap / 2,
-                    child: Press(
-                      onTap: () => onSpot?.call(s.h),
-                      label: s.h,
-                      child: SizedBox(
-                        width: lessonTap,
-                        height: lessonTap,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            // round 2 (R6b): each thing to find calls once as the picture opens, then rests
-                            if (onSpot != null) _Pulse(delay: MD.slow + i * 80, color: sp.seal),
-                            Container(
-                              width: 16,
-                              height: 16,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: sp.seal,
-                                border: Border.all(color: sp.silk, width: 2),
+      child: LayoutBuilder(
+        builder: (c, box) {
+          final w = box.maxWidth;
+          // with things to find the box keeps them all in view; a picture with none keeps its given height
+          final h = w.isFinite && spots.isNotEmpty ? heightFor(w, height) : height;
+          return SizedBox(
+            height: h,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: art
+                      ? ArtImg.scene(sceneId, width: w, height: h)
+                      : DecoratedBox(
+                          decoration: BoxDecoration(color: sp.silk, border: Border.all(color: p.line)),
+                          child: CustomPaint(painter: _ScenePaint(place, sp)),
+                        ),
+                ),
+                if (art)
+                  for (final (i, s, at) in [
+                    for (final (i, s) in spots.indexed) (i, s, scenePoint(s.x, s.y, w, h)),
+                  ].where((e) => e.$3.dx >= 8 && e.$3.dx <= w - 8 && e.$3.dy >= 8 && e.$3.dy <= h - 8))
+                    Positioned(
+                      left: at.dx - lessonTap / 2,
+                      top: at.dy - lessonTap / 2,
+                      child: Press(
+                        onTap: () => onSpot?.call(s.h),
+                        label: s.h,
+                        child: SizedBox(
+                          width: lessonTap,
+                          height: lessonTap,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              // round 2 (R6b): each thing to find calls once as the picture opens, then rests
+                              if (onSpot != null) _Pulse(delay: MD.slow + i * 80, color: sp.seal),
+                              Container(
+                                width: 16,
+                                height: 16,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: sp.seal,
+                                  border: Border.all(color: sp.silk, width: 2),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                if (label != null && label!.isNotEmpty)
+                  Positioned(
+                    left: 10,
+                    bottom: 10,
+                    right: 10,
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          // a near-solid paper pill: the picture under it can be any colour, so the name keeps its contrast
+                          color: p.cardC.withValues(alpha: .92),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: p.line),
+                        ),
+                        child: Text(
+                          label!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: F.s(13, w: FontWeight.w600, c: p.fg, h: 1.25),
                         ),
                       ),
                     ),
                   ),
-              if (label != null && label!.isNotEmpty)
-                Positioned(
-                  left: 10,
-                  bottom: 10,
-                  right: 10,
-                  child: Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        // a near-solid paper pill: the picture under it can be any colour, so the name keeps its contrast
-                        color: p.cardC.withValues(alpha: .92),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: p.line),
-                      ),
-                      child: Text(
-                        label!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: F.s(13, w: FontWeight.w600, c: p.fg, h: 1.25),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

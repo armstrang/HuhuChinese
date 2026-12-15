@@ -539,6 +539,14 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `places.py`, one scene per chapter in `scenes.py`, word pictures in `words_*.py`). A `spot:` line in a lesson
   file places a thing in its chapter's scene (`lesson_keyboard_test` checks that every one with a word picture is
   drawn). Never third-party art, photos or AI image models; no text inside.
+  Batch I (UI audit round 2, QA UR2-1..4, Dec 2026): `scenes.py` `CHAPTERS` gives each chapter its own place and
+  draws the lesson's `cast:` who are there (你 as `ni`, an ink figure from behind, in front; `OFF` lists cast left out
+  with the story's reason; unnamed roles from the dialogue's other part). `make_art.py` also writes
+  `scene_cast.tsv` (place, people drawn, left out) and `spots_no_art.tsv` (spot words with no picture: no dot, the
+  lesson leaves them out); `scene_spots.tsv` person rows carry the box they cover. `--check` fails when the drawn
+  cast differs from `cast:`, a thing sits on a person or a spot leaves the band (x .07–.93, y .17–.83) that a 2 : 1
+  box still shows; `--fit-spots` moves the lesson `spot:` coordinates the least needed to pass. `LessonPic` keeps
+  its box no wider than 2 : 1 and places dots with the cover crop (`scenePoint`). `test/scene_cast_test.dart`.
 - Delivery mirrors the speech model: Play gets the on-demand pack `art_pack` (only with `XC_PLAY=1` and only when
   rendered), the APK outside Play carries the pictures in its assets. `ArtPack.kt` behind `artLocate`/`artRead`/
   `artFetch`; `lib/ui/art_img.dart` (`ArtStore`, `ArtImg`) loads, caches (20 MB) and fades in, and falls back to the

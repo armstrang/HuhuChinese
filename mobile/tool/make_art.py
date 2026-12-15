@@ -7,7 +7,11 @@ models. The drawings live in mobile/tool/artlib/ (cast, places, word pictures).
     python3 mobile/tool/make_art.py --render     renders them to WebP (words 256 px, scenes 720 px, cast 256 px)
                                                  into the art pack's assets (git-ignored build output):
                                                  mobile/android/art_pack/src/main/assets/art/ + index.txt
-    python3 mobile/tool/make_art.py --check      every manifest entry has a licence, no SVG holds text
+    python3 mobile/tool/make_art.py --check      every manifest entry has a licence, no SVG holds text; every scene
+                                                 draws its lesson's cast: (minus scenes.py OFF, plus EXTRA) in a known place, and
+                                                 no thing to find sits on a person or outside the band a 2 : 1 crop shows
+    python3 mobile/tool/make_art.py --fit-spots  moves the lessons' `spot:` points (content/lesson/<level>.txt) as
+                                                 little as needed to pass that check, then writes the sources
     python3 mobile/tool/make_art.py --samples D  the style samples for Josh (contact sheet + single PNGs) into D
 
 --render needs cairosvg (pip) and Pillow; with --soft it skips quietly when they are missing (CI never fails on art).
@@ -29,7 +33,8 @@ LESSON = os.path.join(ROOT, 'content', 'lesson')
 from artlib import words_food, words_things, words_world, words_people, words_do  # noqa: E402,F401 (registers)
 from artlib.cast import person, face, huhu, NAMED, NI, SHIYOU, CAST  # noqa: E402
 from artlib.ink import svg, fmt, tr  # noqa: E402
-from artlib.scenes import CHAPTERS, compose  # noqa: E402
+from artlib.scenes import CHAPTERS, OFF, EXTRA, UNNAMED, compose, clashes, fit_spots, people_of, BAND_X, BAND_Y  # noqa: E402
+from artlib.places import PLACES  # noqa: E402
 from artlib.wordbase import W  # noqa: E402
 
 SOURCE = 'karya sendiri'
@@ -75,6 +80,82 @@ def lesson_spots():
                     if m:
                         out.setdefault(cid, []).append((m.group(1), float(m.group(2)), float(m.group(3))))
     return out
+
+
+def lesson_casts():
+    """{chapter: [cast ids]} from content/lesson/<level>.txt `cast:` lines"""
+    out = {}
+    for fn in sorted(os.listdir(LESSON)) if os.path.isdir(LESSON) else []:
+        if not fn.endswith('.txt'):
+            continue
+        cid = None
+        with open(os.path.join(LESSON, fn), encoding='utf-8') as f:
+            for raw in f:
+                if raw.startswith('## '):
+                    cid = raw[3:].split()[0]
+                    continue
+                line = raw.split('#', 1)[0].strip()
+                if line.startswith('cast:') and cid:
+                    out[cid] = line[5:].split()
+    return out
+
+
+def fit_lesson_spots():
+    """rewrite the lessons' `spot:` points that sit on a person, on another thing or outside the band (UI audit round 2,
+    batch I: QA UR2-2 and UR2-4); only the two numbers of a moved line change. → the number of points moved"""
+    spots, moved = lesson_spots(), 0
+    for fn in sorted(os.listdir(LESSON)):
+        if not fn.endswith('.txt'):
+            continue
+        path = os.path.join(LESSON, fn)
+        with open(path, encoding='utf-8') as f:
+            lines = f.readlines()
+        cid, todo = None, []
+        for n, raw in enumerate(lines):
+            if raw.startswith('## '):
+                cid = raw[3:].split()[0]
+                todo = list(fit_spots(cid, spots[cid])) if cid in spots and cid in CHAPTERS else []
+                continue
+            m = re.match(r'(spot:\s*(\S+)\s*\|\s*)([\d.]+)\s+([\d.]+)(.*)$', raw.rstrip('\n'))
+            if m and cid and todo:
+                w, x, y = todo.pop(0)
+                if (round(x, 2), round(y, 2)) != (round(float(m.group(3)), 2), round(float(m.group(4)), 2)):
+                    lines[n] = f'{m.group(1)}{x:.2f} {y:.2f}{m.group(5)}\n'
+                    moved += 1
+        with open(path, 'w', encoding='utf-8') as f:
+            f.writelines(lines)
+    print(f'art: moved {moved} lesson spot points')
+    return moved
+
+
+def scene_problems():
+    """the scenes against the lessons: cast, place, things to find (make_art.py --check, test/scene_cast_test.dart)"""
+    problems, casts, spots = [], lesson_casts(), lesson_spots()
+    for cid in sorted(set(casts) | set(CHAPTERS)):
+        if cid not in CHAPTERS:
+            problems.append(f'{cid}: no scene in artlib/scenes.py')
+            continue
+        if cid not in casts:
+            continue
+        place = CHAPTERS[cid][0]
+        if place not in PLACES:
+            problems.append(f'{cid}: unknown place {place}')
+        drawn = [k for k, _, _ in people_of(cid) if k not in UNNAMED]
+        off, extra = OFF.get(cid, {}), EXTRA.get(cid, {})
+        want = (set(casts[cid]) - set(off)) | set(extra)
+        if sorted(drawn) != sorted(want) or len(drawn) != len(set(drawn)):
+            problems.append(f'{cid}: draws {" ".join(sorted(drawn))}, the lesson cast: minus OFF plus EXTRA is '
+                            f'{" ".join(sorted(want))}')
+        problems += [f'{cid}: OFF names {k}, who is not in cast:' for k in off if k not in casts[cid]]
+        problems += [f'{cid}: EXTRA names {k}, who is in cast: already' for k in extra if k in casts[cid]]
+        if 'ni' in casts[cid] and 'ni' not in drawn and 'ni' not in off:
+            problems.append(f'{cid}: 你 is not drawn')
+        for w, k in clashes(cid, spots.get(cid)):
+            problems.append(f'{cid}: {w} sits on {k} (make_art.py --fit-spots)')
+        for w, x, y in spots.get(cid, []):
+            if w in W and not (BAND_X[0] <= x <= BAND_X[1] and BAND_Y[0] <= y <= BAND_Y[1]):
+                problems.append(f'{cid}: {w} at {x} {y} is outside the band (make_art.py --fit-spots)')
+    return problems
 
 
 BOARD_W, BOARD_H, BOARD_TOP = 400, 136, 96  # the row of six: from above the tallest hair to below the feet
@@ -128,7 +209,12 @@ def sources():
         body, pts, ppl = compose(cid, spots.get(cid))
         files[f'scenes/{cid}.svg'] = svg(body, SCENE_W, SCENE_H)
         rows.append((cid, '', f'scenes/{cid}.svg'))
-        spot_rows += [(cid, w, x, y, 'thing') for w, x, y in pts] + [(cid, k, x, y, 'person') for k, x, y in ppl]
+        spot_rows += [(cid, w, x, y, 'thing') for w, x, y in pts] + [(cid, k, x, y, 'person', b) for k, x, y, b in ppl]
+    casts = lesson_casts()
+    cast_rows = [(cid, CHAPTERS[cid][0], ' '.join(k for k, _, _ in people_of(cid)),
+                  '; '.join(f'{k}: {why}' for k, why in OFF.get(cid, {}).items()),
+                  '; '.join(f'{k}: {why}' for k, why in EXTRA.get(cid, {}).items())) for cid in CHAPTERS]
+    no_art = [(cid, w) for cid in CHAPTERS for w, _, _ in spots.get(cid, []) if w not in W]
     words = vocab()
     known = {w['h']: w for w in words}
     for h in W:
@@ -136,11 +222,11 @@ def sources():
             files[f'words/{word_file(h)}.svg'] = svg(W[h](), WORD_BOX, WORD_BOX)
             rows.append((f'L{known[h]["l"]}', h, f'words/{word_file(h)}.svg'))
     todo = [w for w in words if w['l'] <= PICTURE_LEVEL and w.get('g') in CONCRETE and w['h'] not in W]
-    return {p: fmt(s) for p, s in files.items()}, rows, spot_rows, todo
+    return {p: fmt(s) for p, s in files.items()}, rows, spot_rows, todo, cast_rows, no_art
 
 
 def write_sources():
-    files, rows, spot_rows, todo = sources()
+    files, rows, spot_rows, todo, cast_rows, no_art = sources()
     for sub in ('cast', 'scenes', 'words'):
         d = os.path.join(ART, sub)
         os.makedirs(d, exist_ok=True)
@@ -159,9 +245,21 @@ def write_sources():
         for _, _, p in rows:
             f.write(f'{p}\t{SOURCE}\t{LICENCE}\n')
     with open(os.path.join(ART, 'scene_spots.tsv'), 'w', encoding='utf-8') as f:
-        f.write('# chapter\tword or cast id\tx\ty\tkind  (points as 0..1 of the scene; a lesson `spot:` line may use them)\n')
+        f.write('# chapter\tword or cast id\tx\ty\tkind\tbox a person covers, x0 y0 x1 y1  (points as 0..1 of the scene; a lesson '
+                '`spot:` line may use them)\n')
         for r in spot_rows:
             f.write('\t'.join(str(v) for v in r) + '\n')
+    with open(os.path.join(ART, 'scene_cast.tsv'), 'w', encoding='utf-8') as f:
+        f.write('# chapter\tplace template\tpeople drawn (ni = 你 from behind; unnamed roles too)\tlesson cast left out, why'
+                '\tdrawn though not in cast:, why'
+                '  (made by mobile/tool/make_art.py from artlib/scenes.py; do not edit)\n')
+        for r in cast_rows:
+            f.write('\t'.join(r) + '\n')
+    with open(os.path.join(ART, 'spots_no_art.tsv'), 'w', encoding='utf-8') as f:
+        f.write('# chapter\tword  (a lesson `spot:` word with no picture yet: the scene leaves it out and the lesson shows no'
+                ' dot for it; draw it in artlib/words_*.py to bring it in)\n')
+        for r in no_art:
+            f.write('\t'.join(r) + '\n')
     with open(os.path.join(ART, 'words_todo.tsv'), 'w', encoding='utf-8') as f:
         f.write('# HSK 1-3 nouns/verbs with no picture yet (abstract ones are not forced to have one)\n')
         f.write('# hanzi\tlevel\tpos\tmeaning\n')
@@ -205,7 +303,8 @@ def check():
                 problems.append(f'{cols[2]}: links or embeds another picture')
             if cols[0].startswith('L') and int(cols[0][1:]) > MAX_LEVEL:
                 problems.append(f'{cols[2]}: word level')
-    for fn in ('manifest.tsv', 'LICENSES.tsv', 'scene_spots.tsv', 'words_todo.tsv'):
+    problems += scene_problems()
+    for fn in ('manifest.tsv', 'LICENSES.tsv', 'scene_spots.tsv', 'words_todo.tsv', 'scene_cast.tsv', 'spots_no_art.tsv'):
         p = os.path.join(ART, fn)
         if os.path.isfile(p):
             with open(p, encoding='utf-8') as g:
@@ -305,6 +404,8 @@ def samples(dst):
 def main(argv):
     if '--check' in argv:
         return check()
+    if '--fit-spots' in argv:
+        fit_lesson_spots()
     if '--render' in argv:
         return render('--soft' in argv)
     if '--samples' in argv:

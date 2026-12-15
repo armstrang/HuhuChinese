@@ -13,7 +13,7 @@ try: 你好！我叫{ME}。 | Nǐ hǎo! Wǒ jiào {ME}. | Halo! Namaku {ME}. | H
 kw: 你好 叫
 spot: 老师 | 0.18 0.30
 spot: 汉字 | 0.50 0.14
-spot: 大学生 | 0.66 0.48
+spot: 大学生 | 0.68 0.46
 spot: 书 | 0.40 0.64
 spot: 桌子 | 0.50 0.76
 spot: 手机 | 0.72 0.66
@@ -39,9 +39,9 @@ narr: Malam pertama di kota ini. 苏海蜜, kakak tingkat dari klub kuliner kamp
 task: Pesan mi. Boleh campur bahasa. | Order some noodles. Mixing languages is fine. | สั่งบะหมี่ ใช้หลายภาษาปนกันก็ได้ | Gọi mì. Trộn ngôn ngữ cũng được.
 try: 你好，请给我面条儿，谢谢。 | Nǐ hǎo, qǐng gěi wǒ miàntiáor, xièxie. | Halo, tolong mi-nya satu, makasih. | Hi, noodles for me, please. Thanks. | สวัสดี{KRAP} ขอบะหมี่{KRAP} ขอบคุณ{KRAP} | Chào anh, cho tôi mì nhé, cảm ơn.
 kw: 请 给 面条儿
-spot: 面条儿 | 0.42 0.58
-spot: 饺子 | 0.60 0.60
-spot: 包子 | 0.76 0.54
+spot: 面条儿 | 0.42 0.51
+spot: 饺子 | 0.60 0.61
+spot: 包子 | 0.79 0.48
 spot: 米饭 | 0.28 0.62
 spot: 杯子 | 0.52 0.46
 spot: 鸡蛋 | 0.44 0.66
@@ -67,7 +67,7 @@ narr: 苏海蜜 titip beli buah. Kamu mampir ke toko buah di depan asrama. | 苏
 task: Tanya harga apelnya. | Ask how much the apples are. | ถามราคาแอปเปิล | Hỏi giá táo.
 try: 苹果多少钱？ | Píngguǒ duōshao qián? | Apelnya berapa? | How much are the apples? | แอปเปิลราคาเท่าไหร่{KRAPQ} | Táo bao nhiêu tiền?
 kw: 苹果 多少 钱
-spot: 商店 | 0.50 0.12
+spot: 商店 | 0.50 0.17
 spot: 水果 | 0.30 0.48
 spot: 苹果 | 0.46 0.56
 spot: 面包 | 0.74 0.44
@@ -98,7 +98,7 @@ kw: 明天 下午 点
 spot: 老师 | 0.20 0.28
 spot: 电影 | 0.82 0.22
 spot: 手机 | 0.60 0.50
-spot: 书 | 0.34 0.64
+spot: 书 | 0.36 0.64
 spot: 桌子 | 0.46 0.76
 spot: 电脑 | 0.70 0.68
 pat: 1-044
@@ -182,8 +182,8 @@ kw: 要 回 学校
 spot: 火车 | 0.74 0.30
 spot: 钱 | 0.52 0.62
 spot: 手机 | 0.38 0.58
-spot: 出租车 | 0.88 0.70
-spot: 椅子 | 0.18 0.80
+spot: 出租车 | 0.90 0.70
+spot: 椅子 | 0.16 0.80
 spot: 东西 | 0.28 0.72
 pat: 1-003
 make: Bilang kamu mau naik taksi. | Say you want to take a taxi. | บอกว่าคุณอยากนั่งแท็กซี่ | Nói rằng bạn muốn đi taxi. | 我要坐出租车。 ; 我想坐出租车。
@@ -208,7 +208,7 @@ try: 今天有点儿冷。 | Jīntiān yǒudiǎnr lěng. | Hari ini agak dingin.
 kw: 今天 有点儿 冷
 spot: 雨 | 0.72 0.22
 spot: 衣服 | 0.24 0.42
-spot: 杯子 | 0.42 0.64
+spot: 杯子 | 0.42 0.63
 spot: 手机 | 0.54 0.62
 spot: 桌子 | 0.46 0.78
 spot: 电视 | 0.86 0.46
@@ -239,7 +239,7 @@ spot: 电影 | 0.56 0.18
 spot: 书 | 0.30 0.60
 spot: 手机 | 0.54 0.56
 spot: 电脑 | 0.66 0.66
-spot: 椅子 | 0.20 0.76
+spot: 椅子 | 0.22 0.76
 pat: 1-019
 make: Kamu suka kucing dan anjing. | You like cats and dogs. | คุณชอบแมวและหมา | Bạn thích mèo và chó. | 我喜欢猫和狗。
 make: Kamu dan 刘晓露 teman sekelas. | You and 刘晓露 are classmates. | คุณกับ 刘晓露 เป็นเพื่อนร่วมชั้นกัน | Bạn và 刘晓露 là bạn cùng lớp. | 我和刘晓露是同学。 ; 刘晓露和我是同学。
@@ -265,7 +265,7 @@ kw: 点 见 吧
 spot: 手机 | 0.56 0.44
 spot: 电脑 | 0.70 0.62
 spot: 书 | 0.34 0.66
-spot: 衣服 | 0.18 0.52
+spot: 衣服 | 0.21 0.51
 spot: 桌子 | 0.50 0.78
 spot: 猫 | 0.82 0.80
 pat: 1-022

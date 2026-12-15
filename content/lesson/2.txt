@@ -37,7 +37,7 @@ task: Bilang kamu mau tiket yang pagi. | Say you want the morning ticket. | บ�
 try: 你好，我要上午的票。 | Nǐ hǎo, wǒ yào shàngwǔ de piào. | Halo, aku mau tiket yang pagi. | Hi, I'd like a morning ticket. | สวัสดี{KRAP} {PHOM}เอาตั๋วรอบเช้า{KRAP} | Chào chị, tôi lấy vé buổi sáng.
 kw: 上午 的 票
 spot: 火车 | 0.78 0.28
-spot: 票 | 0.48 0.54
+spot: 票 | 0.48 0.61
 spot: 钱 | 0.58 0.62
 spot: 包 | 0.24 0.66
 spot: 手表 | 0.40 0.46
@@ -61,11 +61,11 @@ narr: Pulang liburan, kamu, 王丹, 刘晓露 dan 艾娜 mau makan bersama. Kamu
 task: Bilang kalian berempat. | Say there are four of you. | บอกว่ามากันสี่คน | Nói nhóm bạn có bốn người.
 try: 我们四个人。 | Wǒmen sì ge rén. | Kami berempat. | There are four of us. | เรามากันสี่คน{KRAP} | Chúng tôi bốn người.
 kw: 我们 四 人
-spot: 桌子 | 0.50 0.70
+spot: 桌子 | 0.48 0.73
 spot: 鱼 | 0.44 0.58
-spot: 肉 | 0.58 0.60
-spot: 奶茶 | 0.72 0.54
-spot: 椅子 | 0.24 0.78
+spot: 肉 | 0.55 0.45
+spot: 奶茶 | 0.69 0.48
+spot: 椅子 | 0.23 0.78
 spot: 门口 | 0.90 0.30
 pat: 2-010
 make: Perkenalkan gurumu dengan sopan. | Introduce your teacher politely. | แนะนำครูของคุณอย่างสุภาพ | Lịch sự giới thiệu thầy giáo của bạn. | 这位是我的老师。 ; 这位是我们的老师。
@@ -114,10 +114,10 @@ task: Bilang ke petugas: kamu mau tukar uang. | Tell the clerk you'd like to cha
 try: 你好，我想换钱。 | Nǐ hǎo, wǒ xiǎng huàn qián. | Halo, aku mau tukar uang. | Hi, I'd like to change some money. | สวัสดี{KRAP} {PHOM}อยากแลกเงิน{KRAP} | Chào chị, tôi muốn đổi tiền.
 kw: 想 换 钱
 spot: 钱 | 0.50 0.56
-spot: 笔 | 0.36 0.62
+spot: 笔 | 0.38 0.62
 spot: 本子 | 0.28 0.66
-spot: 手机 | 0.66 0.60
-spot: 椅子 | 0.18 0.82
+spot: 手机 | 0.64 0.60
+spot: 椅子 | 0.20 0.82
 spot: 门 | 0.92 0.40
 pat: 2-061
 make: Minta dia memberitahumu nomor HP-nya. | Ask her to tell you her phone number. | ขอให้เธอบอกเบอร์มือถือของเธอ | Nhờ cô ấy cho bạn biết số điện thoại. | 请告诉我你的手机号。 ; 你告诉我你的手机号吧。
@@ -140,7 +140,7 @@ narr: 苏海蜜 masuk angin dan sakit kepala. Kamu pergi ke apotek untuk membeli
 task: Bilang temanmu sakit kepala. | Say your friend has a headache. | บอกว่าเพื่อนของคุณปวดหัว | Nói bạn của bạn bị đau đầu.
 try: 我朋友头疼。 | Wǒ péngyou tóu téng. | Temanku sakit kepala. | My friend has a headache. | เพื่อน{PHOM}ปวดหัว{KRAP} | Bạn tôi bị đau đầu.
 kw: 朋友 头 疼
-spot: 药店 | 0.50 0.10
+spot: 药店 | 0.50 0.17
 spot: 药 | 0.40 0.44
 spot: 水 | 0.70 0.54
 spot: 钱 | 0.60 0.68
@@ -193,11 +193,11 @@ narr: Sudah sembuh, 苏海蜜 ingin lebih sehat. Ia mengajakmu dan 王丹 mendaf
 task: Bilang kamu bisa berenang. | Say you can swim. | บอกว่าคุณว่ายน้ำเป็น | Nói bạn biết bơi.
 try: 我会游泳。 | Wǒ huì yóuyǒng. | Aku bisa berenang. | I can swim. | {PHOM}ว่ายน้ำเป็น{KRAP} | Mình biết bơi.
 kw: 会 游泳
-spot: 篮球 | 0.30 0.58
+spot: 篮球 | 0.28 0.58
 spot: 足球 | 0.50 0.80
-spot: 水 | 0.70 0.54
+spot: 水 | 0.72 0.54
 spot: 手表 | 0.62 0.42
-spot: 包 | 0.16 0.74
+spot: 包 | 0.23 0.74
 spot: 门 | 0.90 0.40
 pat: 2-001
 make: Tanya petugas: hari ini boleh berenang? | Ask the staff if you can swim today. | ถามพนักงานว่าวันนี้ว่ายน้ำได้ไหม | Hỏi nhân viên hôm nay có được bơi không. | 今天可以游泳吗？ ; 我今天可以游泳吗？
@@ -218,7 +218,7 @@ narr: Ujian pertama selesai. 刘晓露 mengajakmu nonton film Sabtu malam, dan k
 task: Tanya dia mau duduk di depan atau di belakang. | Ask whether she wants to sit at the front or the back. | ถามว่าเธออยากนั่งข้างหน้าหรือข้างหลัง | Hỏi cô ấy muốn ngồi phía trước hay phía sau.
 try: 你想坐前面还是后面？ | Nǐ xiǎng zuò qiánmian háishi hòumian? | Kamu mau duduk di depan atau belakang? | Do you want to sit at the front or the back? | อยากนั่งข้างหน้าหรือข้างหลัง | Bạn muốn ngồi phía trước hay phía sau?
 kw: 前面 还是 后面
-spot: 电影院 | 0.50 0.12
+spot: 电影院 | 0.50 0.17
 spot: 电影 | 0.22 0.32
 spot: 门口 | 0.80 0.40
 spot: 票 | 0.46 0.58
@@ -245,10 +245,10 @@ narr: Kamu dan 艾娜 belajar di kafe. Di jalan pulang, kamu sadar tasmu terting
 task: Bilang ke pegawai: tasmu ketinggalan di sini. | Tell the staff you left your bag here. | บอกพนักงานว่าคุณลืมกระเป๋าไว้ที่นี่ | Nói với nhân viên rằng bạn để quên túi ở đây.
 try: 你好，我的包忘在这儿了。 | Nǐ hǎo, wǒ de bāo wàng zài zhèr le. | Halo, tasku ketinggalan di sini. | Hi, I left my bag here. | สวัสดี{KRAP} {PHOM}ลืมกระเป๋าไว้ที่นี่{KRAP} | Chào chị, tôi để quên túi ở đây.
 kw: 包 忘
-spot: 咖啡 | 0.42 0.56
+spot: 咖啡 | 0.42 0.53
 spot: 包 | 0.30 0.70
 spot: 桌子 | 0.48 0.68
-spot: 椅子 | 0.18 0.78
+spot: 椅子 | 0.20 0.78
 spot: 奶茶 | 0.58 0.54
 spot: 门 | 0.90 0.42
 pat: 2-017

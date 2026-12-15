@@ -35,6 +35,14 @@ const artPlaceNames = <String, Map<String, String>>{
   'lab': {'id': 'Laboratorium', 'en': 'Lab', 'th': 'ห้องแล็บ', 'vi': 'Phòng thí nghiệm', 'zh': '实验室'},
   'corridor': {'id': 'Lorong', 'en': 'Corridor', 'th': 'ทางเดิน', 'vi': 'Hành lang', 'zh': '走廊'},
   'studio': {'id': 'Studio', 'en': 'Studio', 'th': 'สตูดิโอ', 'vi': 'Phòng thu', 'zh': '工作室'},
+  // UI audit round 2, batch I (QA UR2-1): the places the stories happen in that no template drew before
+  'shoe_shop': {'id': 'Toko sepatu', 'en': 'Shoe shop', 'th': 'ร้านรองเท้า', 'vi': 'Cửa hàng giày', 'zh': '鞋店'},
+  'hotel_room': {'id': 'Kamar hotel', 'en': 'Hotel room', 'th': 'ห้องพักโรงแรม', 'vi': 'Phòng khách sạn', 'zh': '客房'},
+  'kitchen': {'id': 'Dapur', 'en': 'Kitchen', 'th': 'ห้องครัว', 'vi': 'Nhà bếp', 'zh': '厨房'},
+  'pantry': {'id': 'Pantri kantor', 'en': 'Office kitchen', 'th': 'ห้องพักพนักงาน', 'vi': 'Phòng pha trà', 'zh': '茶水间'},
+  'service_hall': {'id': 'Loket layanan', 'en': 'Service hall', 'th': 'ศูนย์บริการ', 'vi': 'Sảnh dịch vụ', 'zh': '办事大厅'},
+  'mall': {'id': 'Mal', 'en': 'Mall', 'th': 'ห้างสรรพสินค้า', 'vi': 'Trung tâm thương mại', 'zh': '商场'},
+  'village': {'id': 'Desa', 'en': 'Village', 'th': 'หมู่บ้าน', 'vi': 'Làng quê', 'zh': '山村'},
 };
 
 /// (name in [lang], hanzi) of the place the picture shows; null when neither the block nor its art names one

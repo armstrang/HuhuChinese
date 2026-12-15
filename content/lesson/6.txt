@@ -12,7 +12,7 @@ kw: 企业 与 消费者 责任
 spot: 话筒 | 0.50 0.40
 spot: 屏幕 | 0.50 0.15
 spot: 杯子 | 0.62 0.60
-spot: 椅子 | 0.30 0.75
+spot: 椅子 | 0.28 0.75
 spot: 植物 | 0.88 0.55
 spot: 桌子 | 0.50 0.68
 pat: 6-020
@@ -90,7 +90,7 @@ spot: 话筒 | 0.50 0.45
 spot: 耳机 | 0.35 0.35
 spot: 电脑 | 0.65 0.60
 spot: 手机 | 0.25 0.65
-spot: 灯 | 0.80 0.15
+spot: 灯 | 0.80 0.17
 pat: 6-010
 make: Ceritakan ke pembawa acara bahwa kamu sengaja membatasi diri satu jam sehari. | Tell the host you deliberately set yourself a one-hour daily limit. | เล่าให้พิธีกรฟังว่าคุณตั้งใจจำกัดตัวเองวันละหนึ่งชั่วโมง | Kể với người dẫn chương trình rằng bạn cố ý tự đặt giới hạn mỗi ngày một tiếng. | 我特意给自己定了每天一小时的上限 ; 我特意规定自己每天只上网一小时
 make: Bilang ke 苏海蜜 kamu sengaja menelepon bank untuk memastikan. | Tell 苏海蜜 you made a point of calling the bank to check. | บอก 苏海蜜 ว่าคุณตั้งใจโทรไปถามธนาคารให้แน่ใจ | Nói với 苏海蜜 bạn đã cố ý gọi cho ngân hàng để xác nhận. | 我特意给银行打了电话确认 ; 我特意打电话问了银行
@@ -112,7 +112,7 @@ task: Pertahankan pendapatmu: jangan ikut perang harga. | Defend your view: don'
 try: 我们没必要跟他们比价格，而要把服务和体验做得更好。功能可以抄，老用户的信任是抄不走的。 | Wǒmen méi bìyào gēn tāmen bǐ jiàgé, ér yào bǎ fúwù hé tǐyàn zuò de gèng hǎo. Gōngnéng kěyǐ chāo, lǎo yònghù de xìnrèn shì chāo bù zǒu de. | Kita tidak perlu bersaing harga dengan mereka, melainkan harus membuat layanan dan pengalaman lebih baik. Fitur bisa ditiru, tapi kepercayaan pengguna lama tidak bisa ditiru. | We don't need to compete on price with them; rather, we should make our service and experience better. Features can be copied, but our loyal users' trust can't. | เราไม่จำเป็นต้องแข่งราคากับเขา แต่ควรทำบริการและประสบการณ์ให้ดีขึ้น ฟีเจอร์ลอกได้ แต่ความไว้ใจของผู้ใช้เก่าลอกไม่ได้{KRAP} | Chúng ta không cần đọ giá với họ, mà phải làm dịch vụ và trải nghiệm tốt hơn. Tính năng có thể sao chép, nhưng lòng tin của người dùng cũ thì không chép được.
 kw: 而 体验 信任
 spot: 屏幕 | 0.50 0.25
-spot: 电脑 | 0.35 0.58
+spot: 电脑 | 0.36 0.58
 spot: 文件 | 0.60 0.66
 spot: 窗户 | 0.88 0.30
 spot: 杯子 | 0.70 0.62
@@ -140,7 +140,7 @@ spot: 地铁 | 0.50 0.40
 spot: 话筒 | 0.38 0.55
 spot: 地图 | 0.80 0.35
 spot: 楼梯 | 0.15 0.70
-spot: 灯 | 0.50 0.10
+spot: 灯 | 0.50 0.17
 spot: 包 | 0.62 0.68
 pat: 6-009
 make: Bilang ke wartawan: kalau hanya melebarkan jalan, mobil pribadi akan makin banyak. | Tell the reporter: if roads are only widened, private cars will just keep increasing. | บอกนักข่าวว่าถ้าแค่ขยายถนน รถส่วนตัวก็จะเพิ่มขึ้นเรื่อย ๆ | Nói với phóng viên: nếu chỉ mở rộng đường thì xe riêng sẽ ngày càng nhiều. | 只把马路修宽，私家车便会越来越多 ; 单纯把马路修宽，私家车便会更多
@@ -163,7 +163,7 @@ task: Bantah pendapat bahwa digitalisasi melemahkan budaya tradisional. | Argue 
 try: 我不同意数字化会让传统消失。就算看了网上的视频，很多人也还是想来现场，亲自试一试。 | Wǒ bù tóngyì shùzìhuà huì ràng chuántǒng xiāoshī. Jiùsuàn kàn le wǎngshàng de shìpín, hěn duō rén yě háishi xiǎng lái xiànchǎng, qīnzì shì yí shì. | Saya tidak setuju digitalisasi membuat tradisi hilang. Meski sudah menonton video daring, banyak orang tetap ingin datang langsung dan mencoba dengan tangan sendiri. | I don't agree that digitalisation makes tradition disappear. Even after watching videos online, many people still want to come in person and try it with their own hands. | {PHOM}ไม่เห็นด้วยว่าการทำให้เป็นดิจิทัลจะทำให้ประเพณีหายไป ถึงจะดูวิดีโอออนไลน์แล้ว หลายคนก็ยังอยากมาที่งานแล้วลองทำด้วยมือตัวเอง{KRAP} | Tôi không đồng ý rằng số hóa làm truyền thống biến mất. Dù đã xem video trên mạng, nhiều người vẫn muốn đến tận nơi, tự tay thử một lần.
 kw: 就算 也 亲自
 spot: 剪刀 | 0.45 0.60
-spot: 纸 | 0.55 0.62
+spot: 纸 | 0.55 0.60
 spot: 窗户 | 0.85 0.30
 spot: 桌子 | 0.50 0.75
 spot: 灯笼 | 0.20 0.15
@@ -212,10 +212,10 @@ narr: Kamu dan 王丹 ikut tur kecil 苏海蜜 ke sebuah desa pegunungan. Desa i
 task: Pemilik penginapan bertanya pendapatmu sebagai tamu tentang pembatasan wisatawan. Kemukakan posisimu. | The guesthouse owner asks your view, as a guest, on capping visitors. State your position. | เจ้าของที่พักถามความเห็นของคุณในฐานะแขกเรื่องจำกัดนักท่องเที่ยว แสดงจุดยืนของคุณ | Chủ nhà nghỉ hỏi ý kiến bạn, với tư cách khách, về việc giới hạn du khách. Hãy nêu lập trường của bạn.
 try: 我支持限制每天的游客人数。提前预约可能麻烦一点，但能让村子慢下来，保持这里原始的风景。 | Wǒ zhīchí xiànzhì měi tiān de yóukè rénshù. Tíqián yùyuē kěnéng máfan yì diǎn, dàn néng ràng cūnzi màn xiàlai, bǎochí zhèlǐ yuánshǐ de fēngjǐng. | Saya mendukung pembatasan jumlah wisatawan per hari. Reservasi di muka mungkin agak repot, tapi bisa membuat desa lebih tenang dan menjaga pemandangan aslinya. | I support capping daily visitor numbers. Booking ahead may be a bit of a hassle, but it lets the village slow down and keeps the scenery here unspoiled. | {PHOM}สนับสนุนให้จำกัดจำนวนนักท่องเที่ยวต่อวัน{KRAP} จองล่วงหน้าอาจยุ่งยากหน่อย แต่จะทำให้หมู่บ้านช้าลง และรักษาทิวทัศน์ดั้งเดิมไว้ได้{KRAP} | Tôi ủng hộ giới hạn số du khách mỗi ngày. Đặt trước có thể hơi phiền, nhưng giúp ngôi làng chậm lại, giữ được phong cảnh nguyên sơ ở đây.
 kw: 限制 预约 慢下来
-spot: 山 | 0.50 0.15
+spot: 山 | 0.50 0.17
 spot: 茶 | 0.40 0.62
 spot: 窗户 | 0.80 0.30
-spot: 鸟 | 0.70 0.12
+spot: 鸟 | 0.70 0.17
 spot: 床 | 0.25 0.72
 pat: 6-039
 make: Setelah tinggal di desa seminggu, kamu akhirnya bisa tenang. | After a week in the village, you've finally calmed down. | อยู่ที่หมู่บ้านได้หนึ่งสัปดาห์ คุณก็สงบลงได้ในที่สุด | Ở làng một tuần, cuối cùng bạn cũng bình tâm lại. | 在村里住了一周，我终于静下来了 ; 住了一周，我的心终于慢下来了
@@ -316,7 +316,7 @@ try: 对于资金有限的中小企业而言，单靠补贴是不够的。政府
 kw: 对于 而言 补贴
 spot: 话筒 | 0.50 0.40
 spot: 屏幕 | 0.50 0.15
-spot: 杯子 | 0.65 0.60
+spot: 杯子 | 0.64 0.60
 spot: 桌子 | 0.50 0.70
 spot: 椅子 | 0.25 0.78
 pat: 6-022
@@ -343,7 +343,7 @@ spot: 手机 | 0.50 0.50
 spot: 电脑 | 0.30 0.55
 spot: 屏幕 | 0.70 0.25
 spot: 文件 | 0.60 0.68
-spot: 杯子 | 0.20 0.65
+spot: 杯子 | 0.21 0.70
 pat: 6-033
 make: Bilang ke 郑西莫: data sudah tanpa nama, artinya orang lain tidak tahu itu milik siapa. | Tell 郑西莫: the data has no names, which means others can't tell whose it is. | บอก 郑西莫 ว่าข้อมูลลบชื่อแล้ว หมายความว่าคนอื่นไม่รู้ว่าเป็นของใคร | Nói với 郑西莫: dữ liệu đã bỏ tên, nghĩa là người khác không biết là của ai. | 数据去掉了名字，也就是说，别人不知道是谁的 ; 数据没有名字，就是说别人看不出是谁
 make: Bilang ke 郑西莫: pengguna tidak setuju, artinya kita tidak boleh menjual data ini. | Tell 郑西莫: the users didn't agree, which means we can't sell this data. | บอก 郑西莫 ว่าผู้ใช้ไม่ได้ยินยอม หมายความว่าเราขายข้อมูลนี้ไม่ได้ | Nói với 郑西莫: người dùng không đồng ý, nghĩa là chúng ta không được bán dữ liệu này. | 用户没有同意，也就是说，我们不能卖这些数据 ; 用户没同意，就是说这些数据不能卖
@@ -418,7 +418,7 @@ spot: 树 | 0.20 0.30
 spot: 椅子 | 0.45 0.70
 spot: 汽车 | 0.80 0.65
 spot: 垃圾 | 0.65 0.80
-spot: 楼 | 0.50 0.15
+spot: 楼 | 0.50 0.17
 pat: 6-037
 make: Bilang ke pengurus warga: jangan mengecilkan taman demi beberapa tempat parkir tambahan. | Tell the residents' committee: don't make the park smaller just for a few more parking spaces. | บอกคณะกรรมการชุมชนว่าอย่าทำให้สวนเล็กลงเพียงเพื่อที่จอดรถเพิ่มไม่กี่คัน | Nói với ban quản lý khu dân cư: đừng vì thêm vài chỗ đỗ xe mà thu nhỏ công viên. | 不能为了多几个车位而把公园变小 ; 不要为了几个车位而让公园变小
 make: Bilang ke 艾娜: demi anak-anak, warga mau membayar lima yuan sebulan. | Tell 艾娜: for the children's sake, residents are willing to pay five yuan a month. | บอก 艾娜 ว่าเพื่อเด็ก ๆ ผู้อยู่อาศัยยินดีจ่ายเดือนละห้าหยวน | Nói với 艾娜: vì bọn trẻ, cư dân sẵn sàng trả năm tệ mỗi tháng. | 大家愿意为了孩子们而每月交五块 ; 为了孩子，大家愿意每月多交五块

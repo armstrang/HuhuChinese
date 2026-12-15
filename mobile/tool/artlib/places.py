@@ -341,6 +341,92 @@ def studio():
     return Place(back, front, stand=(110, 250), slots=[(150, 136, 36), (210, 136, 36)])
 
 
+# ---- round 2 (UI audit batch I, Dec 2026): places the stories happen in that the first 29 templates missed ----
+
+def shoe_shop():
+    """a shoe shop (h4-01): shoe shelves on the wall, a fitting bench, a floor mirror"""
+    def shoe(x, y, c):
+        return path(f"M{x - 11} {y}V{y - 7}Q{x - 11} {y - 10} {x - 7} {y - 10}L{x - 1} {y - 8}Q{x + 6} {y - 6} "
+                    f"{x + 11} {y - 4}Q{x + 13} {y - 3} {x + 13} {y}Z", c, 1.5)
+    shelves = ""
+    for sy in (58, 96, 134):
+        shelves += rect(16, sy, 150, 6, WOOD_D, 1, 1.8)
+        shelves += "".join(shoe(36 + i * 36, sy, c) for i, c in enumerate(
+            (SEAL, INK, OCHRE, INDIGO) if sy != 96 else (WHITE, JADE, SEAL, "#5A2E22")))
+    mirror = rect(300, 46, 40, 120, WOOD, 20) + rect(306, 52, 28, 108, SKYW, 14, 1.6) + line("M314 70L322 62M314 84L326 72", 2, WHITE)
+    sign = rect(200, 24, 74, 30, WHITE, 4) + shoe(237, 46, SEAL)
+    back = _room("#F3E5DA") + shelves + mirror + sign
+    bench = rect(180, 182, 90, 10, WOOD, 3) + line("M190 192V214M260 192V214", 3)
+    return Place(back, bench, stand=(70, 180, 290), slots=[(210, 168, 40), (250, 200, 40)])
+
+
+def hotel_room():
+    """a hotel room at night (h3-01): bed, bedside phone and lamp, a desk"""
+    bed = rect(170, 136, 170, 36, WHITE, 4) + rect(166, 110, 12, 64, WOOD_D, 3) + rect(184, 124, 34, 14, WHITE, 6) + \
+        path("M224 136H340V162H224Z", "#B9C7D9")
+    lamp = line("M128 112V146", 2) + path("M116 112L140 112L134 98H122Z", SUN, 1.6)
+    back = (_room("#ECE3D6", "#DCCDB6") + _window(30, 30, 70, 70, True) + rect(296, 30, 44, 34, WHITE, 2)
+            + path("M300 60L312 46L322 54L334 42V60Z", JADE, 1.4) + bed + rect(108, 146, 40, 26, WOOD, 2) + lamp)
+    return Place(back, "", stand=(70, 130, 290), slots=[(150, 136, 30), (300, 126, 40)])
+
+
+def kitchen():
+    """a kitchen (a cooking class, a shared flat's kitchen, a club's kitchen): stove, cupboards, a worktop"""
+    cupboards = "".join(rect(x, 30, 52, 40, WOOD, 2) + dot(x + 26, 62, 2) for x in (20, 76, 252, 308 - 4))
+    hood = path("M150 30H226L238 62H138Z", GREY_L) + rect(176, 62, 24, 8, GREY, 1, 1.4)
+    pans = "".join(line(f"M{x} 92V104", 1.6) + circ(x, 110, 7, c, 1.6) for x, c in ((40, SEAL), (64, OCHRE), (88, INDIGO)))
+    back = (_room("#F3EBDF", "#E4D7C3") + cupboards + hood + line("M20 92H110", 2) + pans
+            + rect(-4, 132, SW + 8, 40, "#DCCFBC", 0, 1.8) + rect(-4, 126, SW + 8, 8, WOOD_D, 2)
+            + rect(150, 128, 76, 4, INK, 1, 0.1) + circ(170, 122, 2, INK, 1) + circ(206, 122, 2, INK, 1)
+            + rect(300, 96, 48, 76, WHITE, 4) + line("M300 126H348", 1.6) + line("M306 108V118M306 134V150", 2))
+    front = rect(110, 194, 140, 8, WOOD, 2) + line("M130 202V240M230 202V240", 3)
+    return Place(back, front, stand=(70, 180, 290), slots=[(150, 114, 34), (200, 114, 34), (180, 180, 40)])
+
+
+def pantry():
+    """an office pantry (h4-08): the kitchen's worktop with a coffee machine and the office's windows"""
+    pl = kitchen()
+    win = rect(20, 22, 120, 70, SKYW, 2, 1.6) + line("M80 22V92", 1.8) + ""
+    machine = rect(240, 84, 36, 42, INK, 4, 1) + rect(248, 92, 20, 8, SKYW, 1, 1) + rect(252, 110, 12, 12, WHITE, 1, 1.2)
+    back = (_room("#EEF0EE", "#DAD4CC") + win + rect(-4, 132, SW + 8, 40, "#D9DCD6", 0, 1.8)
+            + rect(-4, 126, SW + 8, 8, WOOD_D, 2) + machine + rect(300, 60, 48, 112, WHITE, 4) + line("M300 100H348", 1.6)
+            + line("M306 72V90M306 110V140", 2) + _plant(200, 126, 30))
+    return Place(back, pl.front, stand=(70, 180, 290), slots=[(150, 114, 34), (190, 114, 34), (180, 180, 40)])
+
+
+def service_hall():
+    """a public service hall (the immigration office, h4-19): numbered windows over a long counter"""
+    wins = "".join(rect(x, 54, 76, 70, SKYW, 2, 1.6) + rect(x + 26, 34, 24, 16, INK, 2, 1) + rect(x + 31, 39, 14, 6, SUN, 1, 0.1)
+                   for x in (24, 142, 260))
+    back = _room("#E8ECEE", "#D6D2CA") + rect(120, 8, 120, 20, JADE, 3) + wins
+    return Place(back, _counter(176, "#D9DEE2", GREY), stand=(90, 180, 270), counter=176,
+                 slots=[(48, 160, 40), (312, 160, 40)])
+
+
+def mall():
+    """inside a shopping mall (h1-06): shop fronts on two floors"""
+    fronts = ""
+    for i, (c, x) in enumerate(((SEAL, 0), (INDIGO, 120), (JADE, 240))):
+        fronts += rect(x + 6, 20, 108, 60, "#F6EFE6", 2, 1.6) + rect(x + 6, 20, 108, 12, c, 2, 1.6) + \
+            rect(x + 20, 40, 34, 36, SKYW, 1, 1.4) + rect(x + 66, 40, 34, 36, SKYW, 1, 1.4)
+        fronts += rect(x + 6, 96, 108, 76, "#F6EFE6", 2, 1.6) + rect(x + 6, 96, 108, 12, (OCHRE, PURPLE, SEAL)[i], 2, 1.6) + \
+            rect(x + 40, 116, 40, 56, SKYW, 1, 1.4)
+    back = _room("#EDE6DC", "#E3DACB") + fronts + line("M0 88H360", 3, WOOD_D)
+    return Place(back, "", stand=(70, 180, 290), slots=[(150, 196, 44), (330, 196, 40)])
+
+
+def village():
+    """a mountain village with a guesthouse (h6-09): hills, terraces, a tiled house"""
+    hills = (path("M-4 120L60 60L120 110L190 40L270 104L320 70L364 100V172H-4Z", "#9FBE95")
+             + line("M-4 120L60 60L120 110L190 40L270 104L320 70L364 100"))
+    house = (rect(200, 112, 130, 60, "#F3E7D3", 1, 1.8) + path("M188 114L265 84L342 114Z", "#3B3533")
+             + rect(252, 134, 26, 38, WOOD, 1, 1.6) + _window(212, 124, 28, 28) + _window(292, 124, 28, 28))
+    back = (rect(-4, -4, SW + 8, 180, "#E3EEF2", 0, 0.1) + cloud(80, 30, .9) + hills + house
+            + rect(-4, 172, SW + 8, 72, "#D9C9A8", 0, 0.1) + line("M0 172H360") + leaf_tree(30, 176, 70, LEAF))
+    return Place(back, "", stand=(90, 170, 260), floor=222, slots=[(150, 204, 44), (330, 206, 40)], sky=True)
+
+
 PLACES = {f.__name__: f for f in (classroom, restaurant, cafe, shop, clothes_shop, home, bedroom, street, station,
                                   airport, park, bank, hospital, pharmacy, barber, gym, cinema, hotel, post_office,
-                                  office, meeting, library, repair, stage, green_city, heritage, lab, corridor, studio)}
+                                  office, meeting, library, repair, stage, green_city, heritage, lab, corridor, studio,
+                                  shoe_shop, hotel_room, kitchen, pantry, service_hall, mall, village)}

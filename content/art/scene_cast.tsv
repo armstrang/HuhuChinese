@@ -1,0 +1,97 @@
+# chapter	place template	people drawn (ni = 你 from behind; unnamed roles too)	lesson cast left out, why	drawn though not in cast:, why  (made by mobile/tool/make_art.py from artlib/scenes.py; do not edit)
+h1-01	classroom	ni aina liuxiaolu wangdan		
+h1-02	restaurant	ni suhaimi waiter		
+h1-03	shop	ni clerk	suhaimi: asked you to buy the fruit; not at the shop	
+h1-04	classroom	ni liuxiaolu wangdan		
+h1-05	home	ni suhaimi wangdan		
+h1-06	mall	ni aina clerk		
+h1-07	station	ni clerk liuxiaolu		
+h1-08	home	ni	suhaimi: sends a message about the weather; wangdan: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h1-09	classroom	ni liuxiaolu wangdan		
+h1-10	home	ni	aina: calls you; wangdan: not with you while you take the call	
+h2-01	street	ni man	liuxiaolu: waits for you at the subway station	
+h2-02	station	ni clerk suhaimi		
+h2-03	restaurant	ni aina liuxiaolu wangdan	suhaimi: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h2-04	clothes_shop	ni clerk liuxiaolu		
+h2-05	bank	ni aina clerk		
+h2-06	pharmacy	ni clerk	suhaimi: ill at home; you buy the medicine	
+h2-07	barber	ni aina man		
+h2-08	gym	ni suhaimi wangdan		
+h2-09	cinema	ni liuxiaolu wangdan		
+h2-10	cafe	ni aina waiter		
+h3-01	hotel_room	ni liuxiaolu		
+h3-02	hospital	ni doctor suhaimi		
+h3-03	office	ni	aina: you tell her on the phone; wangdan: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h3-04	street	ni man	shiyou: the flatmate is never drawn (你's gender)	
+h3-05	office	ni liuxiaolu wangdan		
+h3-06	repair	ni man wangdan	suhaimi: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h3-07	shop	ni aina	wangdan: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h3-08	library	ni liuxiaolu wangdan		
+h3-09	street	ni aina		
+h3-10	kitchen	ni suhaimi teacher		
+h3-11	home	ni	shiyou: the flatmate is never drawn (你's gender)	
+h3-12	airport	ni clerk	suhaimi: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h3-13	home	ni liuxiaolu suhaimi wangdan	aina: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h3-14	home	ni man	shiyou: the flatmate is never drawn (你's gender)	
+h3-15	clothes_shop	ni clerk liuxiaolu		
+h3-16	office	ni liuxiaolu	wangdan: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h4-01	shoe_shop	ni clerk liuxiaolu		
+h4-02	office	ni zhengximo		
+h4-03	home	ni man	liuxiaolu: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h4-04	bank	ni clerk	liuxiaolu: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h4-05	home	ni liuxiaolu wangdan		
+h4-06	airport	ni clerk liuxiaolu	zhengximo: gets your message at the office	
+h4-07	office	ni liuxiaolu		
+h4-08	pantry	ni liuxiaolu	wangdan: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h4-09	bedroom	ni	zhengximo: you call him from bed; liuxiaolu: at the office	
+h4-10	cafe	ni aina	wangdan: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h4-11	home	ni woman	liuxiaolu: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h4-12	home	ni	liuxiaolu: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h4-13	office	ni zhengximo	liuxiaolu: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h4-14	street	ni	liuxiaolu: not with you while you call the bank	
+h4-15	hospital	ni doctor liuxiaolu		
+h4-16	restaurant	ni aina suhaimi		
+h4-17	office	ni zhengximo	liuxiaolu: on leave in her home town	
+h4-18	cinema	ni liuxiaolu wangdan		
+h4-19	service_hall	ni aina clerk	wangdan: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h4-20	shop	ni clerk	zhengximo: you report your choice to him later; liuxiaolu: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h5-01	meeting	ni liuxiaolu zhengximo		
+h5-02	hotel_room	ni suhaimi		
+h5-03	restaurant	ni aina wangdan		
+h5-04	home	ni	liuxiaolu: in the video meeting; wangdan: in the video meeting	
+h5-05	meeting	ni liuxiaolu wangdan zhengximo		
+h5-06	home	ni	liuxiaolu: not with you while you call the course; wangdan: not with you while you call the course	
+h5-07	home	ni man	shiyou: the flatmate is never drawn (你's gender)	
+h5-08	park	ni aina		
+h5-09	home	ni	shiyou: the flatmate is never drawn (你's gender); wangdan: not in the flat that evening	
+h5-10	office	ni zhengximo	wangdan: a talk between you and your manager	
+h5-11	meeting	ni liuxiaolu zhengximo		
+h5-12	meeting	ni zhengximo	wangdan: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita); liuxiaolu: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h5-13	meeting	ni liuxiaolu man wangdan		
+h5-14	bank	ni clerk	suhaimi: you go to the bank alone	
+h5-15	park	ni aina woman		
+h5-16	cafe	ni suhaimi	wangdan: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h5-17	corridor	ni man	shiyou: the flatmate is never drawn (你's gender); wangdan: not in the building	
+h5-18	meeting	ni man suhaimi	wangdan: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h5-19	office	ni liuxiaolu zhengximo		
+h5-20	classroom	ni aina kid	zhengximo: away on a business trip	
+h6-01	stage	ni woman	liuxiaolu: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita); suhaimi: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h6-02	meeting	ni aina wangdan	zhengximo: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h6-03	meeting	ni aina liuxiaolu	wangdan: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita); zhengximo: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	aina: the 景 story has them there; the cast: line leaves them out
+h6-04	studio	ni man	suhaimi: not in the studio; liuxiaolu: not in the studio	
+h6-05	meeting	ni liuxiaolu wangdan zhengximo		liuxiaolu: the 景 story has them there; the cast: line leaves them out; wangdan: the 景 story has them there; the cast: line leaves them out
+h6-06	station	ni man	suhaimi: not at the interview; liuxiaolu: not at the interview	
+h6-07	heritage	ni aina elder	liuxiaolu: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h6-08	cafe	ni liuxiaolu		
+h6-09	village	ni suhaimi wangdan		
+h6-10	bedroom	ni	liuxiaolu: calls you late at night	
+h6-11	studio	ni woman	wangdan: not at the interview; aina: not at the interview	
+h6-12	meeting	ni zhengximo		
+h6-13	stage	ni man	zhengximo: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita); liuxiaolu: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h6-14	meeting	ni liuxiaolu zhengximo		
+h6-15	meeting	ni woman	suhaimi: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita); liuxiaolu: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h6-16	home	ni suhaimi		
+h6-17	park	ni elder woman	aina: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h6-18	park	ni suhaimi wangdan		
+h6-19	lab	ni elder	zhengximo: not in the 景 story (content-curriculum audit; Josh: Ikuti cerita)	
+h6-20	studio	ni wangdan woman	aina: not in the studio	

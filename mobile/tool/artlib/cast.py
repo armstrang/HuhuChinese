@@ -54,6 +54,10 @@ NI = tuple(NI_LOOKS)
 CAST["shiyou-m"] = dict(CAST["man"], name="室友")
 CAST["shiyou-f"] = dict(CAST["woman"], name="室友")
 SHIYOU = ("shiyou-m", "shiyou-f")
+# 你 in the chapter scenes (round 2, Josh: "Ikut semua saran", Q3): one ink figure seen from behind, with no face and
+# no gender, so every learner's 你 fits it whatever look they picked. Ink greys only, the hair covers the head.
+NI_BACK = "ni-back"
+CAST[NI_BACK] = dict(name="你", skin="#D8CFC6", hair="#4A4440", top="#8C949C", bottom="#5A5450", shoe=INK, h=1.0)
 
 HAIR_AS = {"dad": "man", "mom": "woman", "gpa": "elder", "gma": "teacher", "teenb": "doctor", "teeng": "woman",
            "boy": "kid", "girl": "girlhair", "shiyou-m": "man", "shiyou-f": "woman"}
@@ -65,6 +69,8 @@ HEAD_R = 11.5
 
 def _hair_back(k, c):
     k = HAIR_AS.get(k, k)
+    if k == "ni-back":
+        return ""
     if k == "ni-m3":       # hood behind the neck
         return path("M-16 -75Q-17 -65 0 -65Q17 -65 16 -75", "#5E5753")
     if k == "ni-f0":       # long straight hair
@@ -92,6 +98,8 @@ def _hair_back(k, c):
 
 def _hair_front(k, c):
     k = HAIR_AS.get(k, k)
+    if k == "ni-back":     # the back of the head: hair over all of it, a soft nape
+        return circ(0, HEAD_Y, HEAD_R + .4, c) + path("M-7 -76Q0 -73 7 -76", "none", 1.2)
     if k == "ni-m0":       # short, even
         return path("M-12 -87Q-11 -100 0 -100Q11 -100 12 -87Q6 -93 0 -93Q-6 -93 -12 -87Z", c)
     if k == "ni-m1":       # close crop
@@ -180,7 +188,9 @@ def _face(k, mood):
 def _torso(k, p, bot):
     top = p["top"]
     s = path(f"M-15 -72Q-18 -72 -18 -68L-16 {bot}L16 {bot}L18 -68Q18 -72 15 -72Z", top)
-    if k == "liuxiaolu":   # white top under the purple cardigan, buttons
+    if k == "ni-back":     # seen from behind: the collar and the back seam
+        s += line("M-7 -72Q0 -68 7 -72", 1.3) + line(f"M0 -68V{bot + 2}", 1, "#6B737B")
+    elif k == "liuxiaolu":   # white top under the purple cardigan, buttons
         s += path("M-5.5 -72L0 -58L5.5 -72Z", WHITE, 1.4) + line(f"M0 -58V{bot}", 1.2) + \
             dot(-2.2, -52, .9) + dot(-2.2, -45, .9)
     elif k == "zhengximo":  # shirt, red tie, lapels
@@ -254,8 +264,11 @@ def person(k, x=0, y=0, s=1.0, arm="down", legs="stand", mood="smile", flip=Fals
     sleeve = p["top"] if k != "doctor" else WHITE
     up.append(_limb(*a1, sleeve) + _limb(*a2, sleeve))
     up.append(_torso(k, p, bot if not bust else -48))
-    for hx, hy in ((a1[2], a1[3]), (a2[2], a2[3])):
-        up.append(circ(hx, hy, 3.7, p["skin"], 1.6))
+    hands = "".join(circ(hx, hy, 3.7, p["skin"], 1.6) for hx, hy in ((a1[2], a1[3]), (a2[2], a2[3])))
+    if k == NI_BACK:  # seen from behind, hands held in front are hidden by the back
+        up.insert(0, hands)
+    else:
+        up.append(hands)
     if hold:
         up.append(tr(hold, 0, -50))
     if k == "aina" and not bust and arm in ("down", "phone", "point", "wave"):  # tote bag on the left arm

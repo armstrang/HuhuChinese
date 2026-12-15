@@ -60,10 +60,10 @@ narr: 艾娜 kini magang di kantormu. Besok malam kalian makan malam dengan klie
 task: Saat bersulang, jelaskan dengan sopan bahwa kamu minum teh, lalu sampaikan harapan baik. | At the toast, politely explain you'll drink tea, then offer good wishes. | ตอนชนแก้ว อธิบายอย่างสุภาพว่าคุณขอดื่มชา แล้วกล่าวอวยพร | Lúc nâng ly, lịch sự giải thích bạn uống trà, rồi gửi lời chúc.
 try: 不好意思，我不太会喝酒，就用茶代替吧。感谢各位光临，并祝我们双方合作愉快！ | Bùhǎoyìsi, wǒ bú tài huì hējiǔ, jiù yòng chá dàitì ba. Gǎnxiè gèwèi guānglín, bìng zhù wǒmen shuāngfāng hézuò yúkuài! | Mohon maaf, saya kurang bisa minum alkohol, izinkan saya menggantinya dengan teh. Terima kasih atas kehadiran Bapak Ibu sekalian, dan semoga kerja sama kita berjalan lancar! | Excuse me, I don't really drink, so I'll toast with tea instead. Thank you all for coming, and here's to a happy partnership! | ขอโทษนะ{KRAPQ} {PHOM}ดื่มเหล้าไม่ค่อยเป็น ขอใช้ชาแทนนะ{KRAPQ} ขอบคุณทุกท่านที่มา และขอให้ความร่วมมือของเราราบรื่น{KRAP} | Xin lỗi, tôi không biết uống rượu lắm, xin dùng trà thay ạ. Cảm ơn các vị đã đến, và chúc hai bên chúng ta hợp tác vui vẻ!
 kw: 代替 光临 并
-spot: 筷子 | 0.45 0.62
-spot: 茶 | 0.60 0.58
+spot: 筷子 | 0.45 0.60
+spot: 茶 | 0.60 0.53
 spot: 酒 | 0.35 0.56
-spot: 桌子 | 0.50 0.75
+spot: 桌子 | 0.45 0.75
 spot: 门 | 0.88 0.40
 spot: 盘子 | 0.55 0.68
 pat: 5-051
@@ -139,7 +139,7 @@ try: 价格我可以接受。不过一旦工作太忙，学到一半跟不上，
 kw: 一旦 学费 退
 spot: 电脑 | 0.45 0.48
 spot: 耳机 | 0.28 0.40
-spot: 本子 | 0.60 0.66
+spot: 本子 | 0.58 0.66
 spot: 笔 | 0.68 0.68
 spot: 台灯 | 0.82 0.35
 pat: 5-046
@@ -188,8 +188,8 @@ narr: Kamu dan 艾娜 jadi relawan di festival membaca dengan sekitar tiga ratus
 task: Panitia bertanya kamu bisa membantu sampai jam berapa. Jawab dan tawarkan bantuan beres-beres. | The organiser asks how late you can stay. Answer and offer to help tidy up. | ผู้จัดงานถามว่าคุณอยู่ช่วยได้ถึงกี่โมง ตอบแล้วเสนอช่วยเก็บของ | Ban tổ chức hỏi bạn ở lại giúp được đến mấy giờ. Trả lời và đề nghị giúp dọn dẹp.
 try: 我晚上七点以前都有时间。活动结束以后，我可以留下来，帮大家把这里收拾干净。 | Wǒ wǎnshang qī diǎn yǐqián dōu yǒu shíjiān. Huódòng jiéshù yǐhòu, wǒ kěyǐ liú xiàlai, bāng dàjiā bǎ zhèlǐ shōushi gānjìng. | Saya ada waktu sampai jam tujuh malam. Setelah acara selesai, saya bisa tinggal untuk membantu membereskan tempat ini. | I'm free until 7 p.m. After the event, I can stay behind and help everyone tidy this place up. | {PHOM}ว่างถึงหนึ่งทุ่ม{KRAP} งานจบแล้ว{PHOM}อยู่ช่วยทุกคนเก็บที่นี่ให้เรียบร้อยได้{KRAP} | Trước bảy giờ tối tôi đều rảnh. Hoạt động kết thúc, tôi có thể ở lại giúp mọi người dọn dẹp chỗ này sạch sẽ.
 kw: 留下来 收拾
-spot: 地图 | 0.40 0.58
-spot: 桌子 | 0.50 0.76
+spot: 地图 | 0.35 0.52
+spot: 桌子 | 0.55 0.77
 spot: 书 | 0.62 0.62
 spot: 二维码 | 0.80 0.40
 spot: 门 | 0.20 0.35
@@ -294,7 +294,7 @@ spot: 电脑 | 0.40 0.50
 spot: 日历 | 0.80 0.30
 spot: 文件 | 0.55 0.64
 spot: 椅子 | 0.30 0.80
-spot: 杯子 | 0.65 0.60
+spot: 杯子 | 0.64 0.60
 pat: 5-013
 make: Perusahaan menentukan bonus berdasarkan hasil kerja. | The company decides bonuses based on work results. | บริษัทกำหนดโบนัสตามผลงาน | Công ty quyết định tiền thưởng căn cứ vào kết quả công việc. | 公司依据工作结果决定奖金 ; 依据工作结果，公司决定奖金
 make: Kamu mengatur jadwal berdasarkan masukan klien. | You arrange the schedule based on the client's feedback. | คุณจัดตารางตามความเห็นของลูกค้า | Bạn sắp xếp lịch căn cứ vào ý kiến của khách hàng. | 我依据客户的意见安排时间 ; 依据客户的意见，我们改了时间表
@@ -393,7 +393,7 @@ kw: 偶尔 靠 优势
 spot: 电脑 | 0.45 0.50
 spot: 词典 | 0.30 0.62
 spot: 地图 | 0.75 0.35
-spot: 咖啡 | 0.62 0.62
+spot: 咖啡 | 0.65 0.54
 spot: 手机 | 0.55 0.66
 pat: 5-006
 make: Kamu sesekali makan malam bersama 苏海蜜 di luar. | You occasionally go out for dinner with 苏海蜜. | คุณออกไปกินข้าวเย็นกับ 苏海蜜 เป็นครั้งคราว | Thỉnh thoảng bạn ra ngoài ăn tối với 苏海蜜. | 我偶尔跟苏海蜜出去吃晚饭 ; 我和苏海蜜偶尔一起出去吃饭
@@ -415,9 +415,9 @@ narr: Tetangga lantai atas sedang merenovasi. Saat jam istirahat siang masih ter
 task: Bicaralah dengan sopan ke tetangga atas dan minta mereka menghindari jam istirahat siang. | Talk politely with the upstairs neighbour and ask them to avoid the midday rest hours. | พูดกับเพื่อนบ้านชั้นบนอย่างสุภาพ แล้วขอให้หลีกเลี่ยงช่วงพักเที่ยง | Lịch sự nói chuyện với hàng xóm tầng trên và xin họ tránh giờ nghỉ trưa.
 try: 装修我们完全理解，不过中午十二点到两点还有很大的响声。要是能不在午休的时候装修，我们都能理解。 | Zhuāngxiū wǒmen wánquán lǐjiě, búguò zhōngwǔ shí'èr diǎn dào liǎng diǎn hái yǒu hěn dà de xiǎngshēng. Yàoshi néng bú zài wǔxiū de shíhou zhuāngxiū, wǒmen dōu néng lǐjiě. | Kami sepenuhnya memahami soal renovasi, tapi dari jam dua belas sampai jam dua siang masih ada bunyi keras. Kalau bisa tidak merenovasi pada jam istirahat siang, kami bisa maklum. | We completely understand about the renovation, but there's still loud noise from twelve to two. If you could avoid working during the midday rest, we'd understand. | เรื่องรีโนเวตเราเข้าใจดี{KRAP} แต่ช่วงเที่ยงถึงบ่ายสองยังมีเสียงดังมาก ถ้าไม่ทำงานตอนพักเที่ยงได้ เราก็เข้าใจได้{KRAP} | Việc sửa nhà chúng tôi hoàn toàn hiểu, nhưng từ mười hai giờ đến hai giờ trưa vẫn còn tiếng ồn lớn. Nếu có thể không sửa vào giờ nghỉ trưa, chúng tôi đều thông cảm.
 kw: 要是 理解 装修
-spot: 门 | 0.50 0.40
+spot: 门 | 0.48 0.40
 spot: 楼梯 | 0.20 0.55
-spot: 灯 | 0.50 0.15
+spot: 灯 | 0.50 0.17
 spot: 钥匙 | 0.65 0.60
 spot: 纸 | 0.58 0.45
 pat: 5-047
@@ -467,8 +467,8 @@ try: 我们可以每个月在电梯口公布全公司少用了多少个塑料杯
 kw: 公布 坚持下去
 spot: 杯子 | 0.40 0.58
 spot: 电梯 | 0.85 0.45
-spot: 空调 | 0.50 0.15
-spot: 灯 | 0.30 0.12
+spot: 空调 | 0.50 0.17
+spot: 灯 | 0.30 0.17
 spot: 袋子 | 0.62 0.66
 make: Meski capek, kamu bertekad terus belajar. | Even though you're tired, you're determined to keep on studying. | ถึงจะเหนื่อย คุณก็ตั้งใจจะเรียนต่อไป | Dù mệt, bạn vẫn quyết tâm tiếp tục học. | 虽然很累，我也要学下去 ; 再累我也要坚持学下去
 make: Ruangan rapat akhirnya jadi tenang. | The meeting room finally went quiet. | ห้องประชุมเงียบลงในที่สุด | Phòng họp cuối cùng cũng yên tĩnh lại. | 会议室终于安静下来了 ; 大家终于安静下来了
