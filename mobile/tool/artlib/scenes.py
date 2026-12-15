@@ -172,10 +172,7 @@ OFF = {
 }
 
 # named people the 景 story puts in the scene though the lesson's cast: line leaves them out (for content-curriculum)
-EXTRA = {
-    "h6-03": {"aina": "the 景 story has them there; the cast: line leaves them out"},
-    "h6-05": {"liuxiaolu": "the 景 story has them there; the cast: line leaves them out", "wangdan": "the 景 story has them there; the cast: line leaves them out"},
-}
+EXTRA: dict[str, dict[str, str]] = {}
 
 PERSON_S = .94
 NI_S = 1.04          # 你 stands in front, nearer the viewer than the others
