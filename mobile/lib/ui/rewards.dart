@@ -677,7 +677,7 @@ class _Stamp extends StatelessWidget {
     if (calmOf(context)) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: motion(context, 420),
+      duration: motion(context, MD.slow),
       curve: Curves.easeOutBack,
       child: child,
       builder: (c, v, child) => Opacity(

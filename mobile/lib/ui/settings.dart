@@ -167,7 +167,7 @@ class Seg extends StatelessWidget {
             Positioned.fill(
               child: TweenAnimationBuilder<double>(
                 tween: Tween(end: sel.toDouble()),
-                duration: motion(context, 380),
+                duration: motion(context, MD.step),
                 curve: const Cubic(.3, 1.35, .5, 1),
                 builder: (c, x, _) => FractionallySizedBox(
                   alignment: Alignment(n == 1 ? 0 : -1 + 2 * x / (n - 1), 0),
@@ -197,7 +197,7 @@ class Seg extends StatelessWidget {
                           alignment: Alignment.center,
                           child: ExcludeSemantics(
                             child: AnimatedDefaultTextStyle(
-                              duration: motion(context, 200),
+                              duration: motion(context, MD.base),
                               style: F.s(13, w: FontWeight.w700, c: v == value ? on : p.soft, h: 1.2),
                               // with an icon: the icon over its name, so every label keeps the same full size
                               child: Flex(
@@ -1124,7 +1124,7 @@ class _TourState extends State<_Tour> {
               children: [
                 for (var k = 0; k < steps.length; k++)
                   AnimatedContainer(
-                    duration: motion(context, 220),
+                    duration: motion(context, MD.base),
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     width: k == i ? 20 : 7,
                     height: 7,
@@ -1221,7 +1221,7 @@ void eggTap(BuildContext context) {
     barrierDismissible: true,
     barrierLabel: t.close,
     barrierColor: const Color.fromRGBO(14, 10, 8, .9),
-    transitionDuration: motion(context, 300),
+    transitionDuration: motion(context, MD.step),
     pageBuilder: (c, a, _) {
       tm ??= Timer(const Duration(milliseconds: 5200), () {
         if (c.mounted) Navigator.of(c).maybePop();
@@ -1405,7 +1405,7 @@ class ThemeSwatches extends StatelessWidget {
                     selected: k == app.theme,
                     label: L10.text(t.th[k]),
                     child: AnimatedContainer(
-                      duration: motion(context, 250),
+                      duration: motion(context, MD.base),
                       padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),

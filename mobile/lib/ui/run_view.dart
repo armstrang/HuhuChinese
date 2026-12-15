@@ -26,7 +26,7 @@ import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'laoshi.dart';
-import 'motion.dart' show lerpD, calmOf, inkSwap;
+import 'motion.dart' show lerpD, calmOf, fadeThrough, throughIn, throughOut, topStack;
 import 'theme.dart';
 import 'tune.dart';
 import 'widgets.dart';
@@ -249,11 +249,10 @@ class _RunScreenState extends State<RunScreen> {
                   if (it != null || r.brk != null) _RunHead(r, barOnly: trail),
                   // the next card or question comes in alone (the old one leaves at once): one glass card drawn, not two
                   AnimatedSwitcher(
-                    duration: motion(context, 180),
-                    reverseDuration: Duration.zero,
-                    layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
-                    switchInCurve: Curves.easeOutCubic,
-                    transitionBuilder: inkSwap,
+                    duration: throughIn(context),
+                    reverseDuration: throughOut(context),
+                    layoutBuilder: topStack,
+                    transitionBuilder: fadeThrough,
                     child: RepaintBoundary(key: ValueKey('${r.hashCode}:${r.i}:${r.brk != null}'), child: body),
                   ),
                 ],
@@ -390,7 +389,7 @@ class _RunHead extends StatelessWidget {
           else
             TweenAnimationBuilder<double>(
               tween: Tween(end: (r.i / math.max(1, n)).clamp(0, 1).toDouble()),
-              duration: motion(context, 300),
+              duration: motion(context, MD.step),
               curve: Curves.easeOutCubic,
               builder: (c, v, _) => ClipRRect(
                 borderRadius: BorderRadius.circular(2),
@@ -538,7 +537,7 @@ class _Seg extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) => AnimatedContainer(
-    duration: motion(context, 300),
+    duration: motion(context, MD.step),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(3),
       boxShadow: glow ? [BoxShadow(color: gold.withValues(alpha: .75), blurRadius: 8, spreadRadius: .5)] : const [],
@@ -553,7 +552,7 @@ class _Seg extends StatelessWidget {
             Positioned.fill(
               child: TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: done ? 1 : 0),
-                duration: motion(context, 550),
+                duration: motion(context, MD.slow),
                 curve: Curves.easeOutCubic,
                 builder: (c, v, child) =>
                     FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: v, child: child),
@@ -683,7 +682,7 @@ class _CardView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AnimatedContainer(
-          duration: motion(context, 260),
+          duration: motion(context, MD.base),
           curve: Curves.easeOutCubic,
           height: h,
           child: _Deck(
@@ -1013,7 +1012,7 @@ class _CardFlipState extends State<CardFlip> {
     return RepaintBoundary(
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: widget.on ? 1 : 0),
-        duration: motion(context, 300),
+        duration: motion(context, MD.step),
         curve: Curves.easeOutCubic,
         builder: (c, v, _) {
           final showBack = v > .5;
@@ -1235,7 +1234,7 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
         selected: widget.selected,
         child: RepaintBoundary(
           child: AnimatedOpacity(
-            duration: motion(context, 300),
+            duration: motion(context, MD.step),
             opacity: widget.dim ? .45 : 1,
             child: AnimatedBuilder(
               animation: _a,

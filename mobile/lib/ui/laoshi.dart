@@ -459,7 +459,7 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
         );
 
         final stageContent = AnimatedSwitcher(
-          duration: motion(context, 220),
+          duration: motion(context, MD.base),
           transitionBuilder: inkSwap,
           child: KeyedSubtree(
             key: ValueKey('${_bct ? 'bct' : 'hsk'}_$_tab'),
@@ -1652,7 +1652,7 @@ class _MemoryStage extends StatelessWidget {
     ];
 
     final detailCard = AnimatedSwitcher(
-      duration: motion(context, 180),
+      duration: motion(context, MD.fast),
       transitionBuilder: inkSwap,
       child: Container(
         key: ValueKey(cur.hanzi),

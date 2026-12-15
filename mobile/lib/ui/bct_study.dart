@@ -22,7 +22,7 @@ import 'focus.dart';
 import 'glass.dart';
 import 'kit.dart';
 import 'laoshi.dart';
-import 'motion.dart' show inkSwap;
+import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'home14.dart' show HomeTop14;
 import 'icons.dart';
 import 'run_view.dart' show CardFlip, CardSwipe, OptBtn, qtIcon;
@@ -44,7 +44,7 @@ class StudyPick extends StatelessWidget {
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final dur = motion(context, 220);
+    final dur = motion(context, MD.base);
     Widget seg(String label, bool on, VoidCallback f) => Press(
       onTap: on ? () {} : f,
       scale: .95,
@@ -561,7 +561,7 @@ class _BctStudyState extends State<BctStudyScreen> {
       _top = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scroll.hasClients) {
-          scrollSoft(_scroll, 0, motion(context, 280), curve: Curves.easeOutCubic);
+          scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
         }
       });
     }
@@ -664,11 +664,10 @@ class _BctStudyState extends State<BctStudyScreen> {
                   body
                 else
                   AnimatedSwitcher(
-                    duration: motion(context, 180),
-                    reverseDuration: Duration.zero,
-                    layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
-                    switchInCurve: Curves.easeOutCubic,
-                    transitionBuilder: inkSwap,
+                    duration: throughIn(context),
+                    reverseDuration: throughOut(context),
+                    layoutBuilder: topStack,
+                    transitionBuilder: fadeThrough,
                     child: RepaintBoundary(key: ValueKey('$mode:$i:${qs.length}:${deck.length}'), child: body),
                   ),
               ],
@@ -1015,7 +1014,7 @@ class _BctStudyState extends State<BctStudyScreen> {
       children: [
         _count(th, i, deck.length),
         AnimatedContainer(
-          duration: motion(context, 260),
+          duration: motion(context, MD.base),
           curve: Curves.easeOutCubic,
           height: height,
           child: CardSwipe(

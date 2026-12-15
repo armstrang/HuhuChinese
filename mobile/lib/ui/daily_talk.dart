@@ -243,7 +243,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
   void _scrollDown() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _scroll.hasClients) {
-        scrollSoft(_scroll, _scroll.position.maxScrollExtent, motion(context, 240), curve: Curves.easeOut);
+        scrollSoft(_scroll, _scroll.position.maxScrollExtent, motion(context, MD.base), curve: Curves.easeOut);
       }
     });
   }

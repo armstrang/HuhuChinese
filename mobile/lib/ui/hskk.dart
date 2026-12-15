@@ -24,6 +24,7 @@ import '../i18n/l10.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
+import 'motion.dart' show fadeThrough, fadeThroughFlat, throughIn, throughOut, topStack;
 import 'paper.dart' show SceneImg;
 import 'sheet.dart';
 import 'splash.dart';
@@ -365,9 +366,10 @@ class _HskkScreenState extends State<HskkScreen> {
         Rise(
           3,
           child: AnimatedSwitcher(
-            duration: motion(context, 220),
-            reverseDuration: Duration.zero,
-            layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
+            duration: throughIn(context),
+            reverseDuration: throughOut(context),
+            layoutBuilder: topStack,
+            transitionBuilder: fadeThrough,
             child: KeyedSubtree(key: ValueKey('$lv$k${next?.id}'), child: preview),
           ),
         ),
@@ -405,16 +407,10 @@ class _HskkScreenState extends State<HskkScreen> {
               const SizedBox(height: 14),
               // the mode's page comes in alone, a short slide and fade
               AnimatedSwitcher(
-                duration: motion(context, 260),
-                reverseDuration: Duration.zero,
-                layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
-                transitionBuilder: (w, a) => FadeTransition(
-                  opacity: a,
-                  child: SlideTransition(
-                    position: Tween(begin: const Offset(.03, 0), end: Offset.zero).animate(a),
-                    child: w,
-                  ),
-                ),
+                duration: throughIn(context),
+                reverseDuration: throughOut(context),
+                layoutBuilder: topStack,
+                transitionBuilder: fadeThrough,
                 child: Column(
                   key: ValueKey('hub$mode'),
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -495,10 +491,15 @@ class _HskkScreenState extends State<HskkScreen> {
               Row(
                 children: [
                   SoftPill(t.hubTodaySent),
-                  const Spacer(),
-                  Text(
-                    t.hubSentences(app.fmt(pool.length)),
-                    style: F.s(12, c: p.soft, feat: F.tab),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      t.hubSentences(app.fmt(pool.length)),
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: F.s(12, c: p.soft, feat: F.tab),
+                    ),
                   ),
                 ],
               ),
@@ -599,10 +600,15 @@ class _HskkScreenState extends State<HskkScreen> {
                     Row(
                       children: [
                         SoftPill(t.hubToday),
-                        const Spacer(),
-                        Text(
-                          t.hubTopics(app.fmt(list.length)),
-                          style: F.s(12, c: p.soft, feat: F.tab),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            t.hubTopics(app.fmt(list.length)),
+                            textAlign: TextAlign.end,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: F.s(12, c: p.soft, feat: F.tab),
+                          ),
                         ),
                       ],
                     ),
@@ -1162,10 +1168,10 @@ class _HkRunState extends State<HkRunScreen> {
                 ),
               Expanded(
                 child: AnimatedSwitcher(
-                  duration: motion(context, 220),
-                  reverseDuration: Duration.zero,
-                  layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
-                  transitionBuilder: (c, a) => FadeTransition(opacity: a, child: c),
+                  duration: throughIn(context),
+                  reverseDuration: throughOut(context),
+                  layoutBuilder: topStack,
+                  transitionBuilder: fadeThroughFlat,
                   child: KeyedSubtree(key: ValueKey('$ph$i'), child: _body(context)),
                 ),
               ),
@@ -1693,7 +1699,7 @@ class _KwChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.themePal(context);
     return AnimatedContainer(
-      duration: motion(context, 220),
+      duration: motion(context, MD.base),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),

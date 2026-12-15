@@ -437,7 +437,7 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
                               valueListenable: CityHooks.morph,
                               builder: (c, m, child) => Opacity(opacity: m == null ? 1 : ss(.84, .98, m), child: child),
                               child: AnimatedSwitcher(
-                                duration: motion(context, 900),
+                                duration: motion(context, MD.ceremony),
                                 child: RepaintBoundary(
                                   key: ValueKey(p.key),
                                   child: CustomPaint(
@@ -553,8 +553,10 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
       },
       child: IgnorePointer(
         child: AnimatedSwitcher(
-          duration: motion(context, 150),
-          reverseDuration: Duration.zero,
+          duration: throughIn(context),
+          reverseDuration: throughOut(context),
+          layoutBuilder: topStack,
+          transitionBuilder: fadeThrough,
           child: Container(
             key: ValueKey(w.h),
             padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
@@ -826,7 +828,7 @@ class _Arrow extends StatelessWidget {
     final off = onTap == null;
     return AnimatedOpacity(
       opacity: off ? 0 : 1,
-      duration: motion(context, 200),
+      duration: motion(context, MD.base),
       child: IgnorePointer(
         ignoring: off,
         child: Press(

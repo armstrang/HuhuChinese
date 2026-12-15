@@ -50,7 +50,7 @@ class StatsScreenState extends State<StatsScreen> {
     if (rsOpen) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final c = researchKey.currentContext;
-        if (c != null) Scrollable.ensureVisible(c, duration: motion(context, 350));
+        if (c != null) Scrollable.ensureVisible(c, duration: motion(context, MD.step));
       });
     }
   }
@@ -70,7 +70,7 @@ class StatsScreenState extends State<StatsScreen> {
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, 280), curve: Curves.easeOutCubic);
+        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
       });
     }
     final detailColor = p.dark ? p.fg : p.soft;
@@ -682,7 +682,7 @@ class _Fold extends StatelessWidget {
                 children: [
                   AnimatedRotation(
                     turns: open ? .25 : 0,
-                    duration: motion(context, 200),
+                    duration: motion(context, MD.base),
                     child: Icon2(I.chevRight, size: 14, color: p.soft),
                   ),
                   const SizedBox(width: 8),
@@ -701,7 +701,7 @@ class _Fold extends StatelessWidget {
           ),
         ),
         AnimatedSize(
-          duration: motion(context, 220),
+          duration: motion(context, MD.base),
           alignment: Alignment.topCenter,
           child: open
               ? Padding(padding: const EdgeInsets.only(top: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children))

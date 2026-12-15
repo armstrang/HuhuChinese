@@ -691,7 +691,7 @@ class _EnterQ extends StatelessWidget {
   const _EnterQ({super.key, required this.child});
   @override
   Widget build(BuildContext context) {
-    final dur = motion(context, 180);
+    final dur = motion(context, MD.fast);
     if (dur == Duration.zero) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),

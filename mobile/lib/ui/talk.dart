@@ -217,7 +217,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   void _down() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _rep == null && _scroll.hasClients) {
-        scrollSoft(_scroll, _scroll.position.maxScrollExtent, motion(context, 250), curve: Curves.easeOut);
+        scrollSoft(_scroll, _scroll.position.maxScrollExtent, motion(context, MD.base), curve: Curves.easeOut);
       }
     });
   }
@@ -609,7 +609,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                           if (i > 0) const SizedBox(width: 3),
                           TweenAnimationBuilder<double>(
                             tween: Tween(end: i < lit ? 1 : 0),
-                            duration: motion(context, 450),
+                            duration: motion(context, MD.slow),
                             curve: Curves.easeOutBack,
                             builder: (c, k, _) => Transform.scale(
                               scaleY: 1 + .3 * k,

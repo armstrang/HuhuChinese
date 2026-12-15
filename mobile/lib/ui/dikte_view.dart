@@ -17,7 +17,7 @@ import '../app/voice_pack.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
-import 'motion.dart' show inkSwap;
+import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'practice_kit.dart';
 import 'theme.dart';
 import 'keyboard.dart';
@@ -174,10 +174,10 @@ class _DikteState extends State<DikteView> {
       body = _q(context, run![i]);
     }
     return AnimatedSwitcher(
-      duration: motion(context, 180),
-      reverseDuration: Duration.zero,
-      layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
-      transitionBuilder: inkSwap,
+      duration: throughIn(context),
+      reverseDuration: throughOut(context),
+      layoutBuilder: topStack,
+      transitionBuilder: fadeThrough,
       child: RepaintBoundary(key: ValueKey(key), child: body),
     );
   }

@@ -118,7 +118,7 @@ class LessonPic extends StatelessWidget {
                       ),
               ),
               if (art)
-                for (final s in spots)
+                for (final (i, s) in spots.indexed)
                   Positioned(
                     left: s.x * box.maxWidth - lessonTap / 2,
                     top: s.y * height - lessonTap / 2,
@@ -128,16 +128,21 @@ class LessonPic extends StatelessWidget {
                       child: SizedBox(
                         width: lessonTap,
                         height: lessonTap,
-                        child: Center(
-                          child: Container(
-                            width: 16,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: sp.seal,
-                              border: Border.all(color: sp.silk, width: 2),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // round 2 (R6b): each thing to find calls once as the picture opens, then rests
+                            if (onSpot != null) _Pulse(delay: MD.slow + i * 80, color: sp.seal),
+                            Container(
+                              width: 16,
+                              height: 16,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: sp.seal,
+                                border: Border.all(color: sp.silk, width: 2),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ),
@@ -217,7 +222,7 @@ class _KeyChipState extends State<_KeyChip> {
       },
       label: [k.h, k.py, k.mean].where((x) => x.isNotEmpty).join(', '),
       child: AnimatedContainer(
-        duration: motion(context, 120),
+        duration: motion(context, MD.tap),
         constraints: const BoxConstraints(minHeight: lessonTap, minWidth: lessonTap),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
@@ -521,13 +526,16 @@ class _SpringInState extends State<SpringIn> {
     super.dispose();
   }
 
+  // round 2 (m2): the fade is the render object's own (FadeTransition); a frame rebuilds only the transform
+  late final _a = ValueAnimation(_v);
+
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _v,
-    child: widget.child,
-    builder: (c, child) => Opacity(
-      opacity: _v.value.clamp(0.0, 1.0),
-      child: Transform.translate(offset: Offset(0, (1 - _v.value) * _rise), child: child),
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: _a,
+    child: AnimatedBuilder(
+      animation: _v,
+      child: widget.child,
+      builder: (c, child) => Transform.translate(offset: Offset(0, (1 - _v.value) * _rise), child: child),
     ),
   );
 }
@@ -621,4 +629,59 @@ class LChoice extends StatelessWidget {
       ),
     );
   }
+}
+
+/// one ring that grows from the spot (1 → 1.8) and fades, once ([MD.ceremony] ms); nothing with light motion
+class _Pulse extends StatefulWidget {
+  final int delay;
+  final Color color;
+  const _Pulse({required this.delay, required this.color});
+  @override
+  State<_Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this);
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    final d = motion(context, MD.ceremony);
+    if (d == Duration.zero) return;
+    _c.duration = d;
+    Future.delayed(Duration(milliseconds: widget.delay), () {
+      if (mounted) _c.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: AnimatedBuilder(
+      animation: _c,
+      builder: (c, _) {
+        final t = Curves.easeOutCubic.transform(_c.value);
+        final on = _c.isAnimating;
+        return Transform.scale(
+          scale: 1 + .8 * t,
+          child: Container(
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: widget.color.withValues(alpha: on ? .7 * (1 - t) : 0), width: 2),
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }

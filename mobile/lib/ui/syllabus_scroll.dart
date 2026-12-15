@@ -199,7 +199,7 @@ class HandScrollState extends State<HandScroll> {
     if (r == null) return;
     c.animateTo(
       (r.$1 - 8).clamp(0.0, c.position.maxScrollExtent),
-      duration: motion(context, 420),
+      duration: motion(context, MD.slow),
       curve: Curves.easeOutCubic,
     );
   }

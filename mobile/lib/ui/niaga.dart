@@ -331,16 +331,10 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
               radius: 26,
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
               child: AnimatedSwitcher(
-                duration: motion(context, 240),
-                reverseDuration: Duration.zero,
-                transitionBuilder: (child, a) => FadeTransition(
-                  opacity: a,
-                  child: SlideTransition(
-                    position: Tween(begin: const Offset(.04, 0), end: Offset.zero).animate(a),
-                    child: child,
-                  ),
-                ),
-                layoutBuilder: (cur, prev) => cur ?? const SizedBox(),
+                duration: throughIn(context),
+                reverseDuration: throughOut(context),
+                transitionBuilder: fadeThrough,
+                layoutBuilder: topStack,
                 child: Column(
                   key: ValueKey(k),
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -421,7 +415,7 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 10),
                                 child: AnimatedContainer(
-                                  duration: motion(context, 220),
+                                  duration: motion(context, MD.base),
                                   curve: Curves.easeOutCubic,
                                   width: i == k ? 22 : 6,
                                   height: 6,

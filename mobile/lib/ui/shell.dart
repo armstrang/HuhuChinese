@@ -295,7 +295,7 @@ class _ShellState extends State<Shell> {
     }
     _world = wTarget;
     final tabs = _showTabs(context);
-    final tabDur = motion(context, 220);
+    final tabDur = motion(context, MD.base);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (did, _) {
@@ -497,13 +497,13 @@ class TabBar2 extends StatelessWidget {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       AnimatedDefaultTextStyle(
-                                        duration: motion(context, 200),
+                                        duration: motion(context, MD.base),
                                         style: F.s(15, family: F.hz, w: FontWeight.w700, c: col, h: 1),
                                         child: Text(han[i], locale: const Locale('zh', 'CN')),
                                       ),
                                       const SizedBox(width: 6),
                                       AnimatedDefaultTextStyle(
-                                        duration: motion(context, 200),
+                                        duration: motion(context, MD.base),
                                         style: F.s(13, w: FontWeight.w600, c: col),
                                         child: Text(names[i], maxLines: 1),
                                       ),
@@ -716,7 +716,7 @@ class ToastHost extends StatelessWidget {
       builder: (c, v, _) => IgnorePointer(
         ignoring: v == null,
         child: AnimatedSwitcher(
-          duration: motion(c, 240),
+          duration: motion(c, MD.base),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
           transitionBuilder: (w, a) => FadeTransition(

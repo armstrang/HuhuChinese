@@ -374,7 +374,7 @@ class StackBar extends StatelessWidget {
           valueListenable: splashPlaying,
           builder: (c, playing, _) => TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: playing ? 0.0 : 1.0),
-            duration: playing ? Duration.zero : motion(c, 520),
+            duration: playing ? Duration.zero : motion(c, MD.slow),
             curve: Curves.easeOutCubic,
             builder: (c, k, _) => LayoutBuilder(
               builder: (c, bc) => Row(
@@ -457,7 +457,7 @@ class RollNum extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: 0, end: value.toDouble()),
-    duration: motion(context, 420),
+    duration: motion(context, MD.slow),
     curve: Curves.easeOutCubic,
     builder: (_, v, _) {
       final n = v.round();
@@ -481,7 +481,7 @@ class ComboPill extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       key: ValueKey(combo),
       tween: Tween(begin: .84, end: 1.0),
-      duration: motion(context, 260),
+      duration: motion(context, MD.base),
       curve: Curves.easeOutBack,
       builder: (_, s, child) => Transform.scale(scale: s, child: child),
       child: Container(

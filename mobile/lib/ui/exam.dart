@@ -11,6 +11,7 @@ import '../app/bct_rank.dart';
 import '../app/hskk.dart' show hkPaper;
 import '../app/paper.dart' show paperShape;
 import 'hskk.dart' show hkMockMin, hkKindShort;
+import 'motion.dart' show fadeThroughFlat, throughIn, throughOut, topStack;
 import '../engine/learn.dart';
 import '../i18n/l10.dart';
 import 'bct_tower.dart' show openRankPath;
@@ -48,7 +49,7 @@ class _ExamScreenState extends State<ExamScreen> {
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, 280), curve: Curves.easeOutCubic);
+        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
       });
     }
     final bottom = MediaQuery.paddingOf(context).bottom + 10 + 64 + 18;
@@ -112,9 +113,10 @@ class _ExamScreenState extends State<ExamScreen> {
               ),
               const SizedBox(height: 12),
               AnimatedSwitcher(
-                duration: motion(context, 220),
-                reverseDuration: Duration.zero,
-                layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
+                duration: throughIn(context),
+                reverseDuration: throughOut(context),
+                layoutBuilder: topStack,
+                transitionBuilder: fadeThroughFlat,
                 child: KeyedSubtree(
                   key: ValueKey(_exTab),
                   child: switch (_exTab) {
@@ -452,9 +454,10 @@ class _BctProgressCardState extends State<_BctProgressCard> {
           ),
           const SizedBox(height: 10),
           AnimatedSwitcher(
-            duration: motion(context, 220),
-            reverseDuration: Duration.zero,
-            layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
+            duration: throughIn(context),
+            reverseDuration: throughOut(context),
+            layoutBuilder: topStack,
+            transitionBuilder: fadeThroughFlat,
             child: KeyedSubtree(key: ValueKey(_bprgTab), child: chart),
           ),
           if (line.isNotEmpty) ...[
@@ -494,7 +497,7 @@ class _RankPillars extends StatelessWidget {
         height: 150,
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
-          duration: motion(context, 900),
+          duration: motion(context, MD.ceremony),
           curve: Curves.easeOutCubic,
           builder: (c, k, _) => Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -695,9 +698,10 @@ class _ProgressCardState extends State<_ProgressCard> {
           ),
           const SizedBox(height: 10),
           AnimatedSwitcher(
-            duration: motion(context, 220),
-            reverseDuration: Duration.zero,
-            layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
+            duration: throughIn(context),
+            reverseDuration: throughOut(context),
+            layoutBuilder: topStack,
+            transitionBuilder: fadeThroughFlat,
             child: KeyedSubtree(key: ValueKey(_prgTab), child: chart),
           ),
           if (line.isNotEmpty) ...[
@@ -731,7 +735,7 @@ class _StagePath extends StatelessWidget {
       children: [
         TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: pct.clamp(0, 100).toDouble()),
-          duration: motion(context, 900),
+          duration: motion(context, MD.ceremony),
           curve: Curves.easeOutCubic,
           builder: (c, v, _) => Row(
             children: [

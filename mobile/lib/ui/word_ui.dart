@@ -914,7 +914,7 @@ class _SpeakAreaState extends State<SpeakArea> {
         widget.top(context, busy ? null : r, busy, partial),
         // the result: score, what you said, the assist
         AnimatedSize(
-          duration: motion(context, 260),
+          duration: motion(context, MD.base),
           curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,
           child: busy || (r == null && !nothing)

@@ -28,7 +28,7 @@ import 'lesson/scene_step.dart';
 import 'lesson/shadow_step.dart';
 import 'lesson/use_step.dart';
 import 'lesson/words_step.dart';
-import 'motion.dart' show inkSwap;
+import 'motion.dart' show Enter, stepAxis, stepAxisIn, stepAxisOut, topStack;
 import 'sheet.dart' show SheetBody, openSheet;
 import 'theme.dart';
 
@@ -150,7 +150,19 @@ class _LessonScreenState extends State<LessonScreen> {
       if (n < LessonMarks.steps) LessonMarks.reach(app, x.ch.id, n);
     }
     setState(() => at = math.min(n, steps.length - 1));
-    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _toTopAfterExit();
+  }
+
+  /// the page goes to the top once the old step has faded (its way out), so the jump is never seen
+  void _toTopAfterExit() {
+    final d = stepAxisOut(context);
+    if (d == Duration.zero) {
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+      return;
+    }
+    Future.delayed(d, () {
+      if (mounted && _scroll.hasClients) _scroll.jumpTo(0);
+    });
   }
 
   void _quizDone(ChapterQuiz q) {
@@ -239,11 +251,13 @@ class _LessonScreenState extends State<LessonScreen> {
               // with the step's seal and name under it (the nine brush boxes read as faded buttons)
               Capsule(title: title, onBack: () => backFrom(context)),
               if (x != null) StepBar(seals: seals, names: stepNames([for (final n in t.lsSteps) '$n'], revisit), at: at),
+              // round 2 (P6): the steps move on the forward axis: the old one leaves left, then the page goes to the
+              // top and the new one comes in from the right (no cut, no jump that can be seen)
               AnimatedSwitcher(
-                duration: motion(context, 220),
-                reverseDuration: Duration.zero,
-                layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
-                transitionBuilder: inkSwap,
+                duration: stepAxisIn(context),
+                reverseDuration: stepAxisOut(context),
+                layoutBuilder: topStack,
+                transitionBuilder: stepAxis(),
                 child: KeyedSubtree(key: ValueKey('st$at$loading'), child: body),
               ),
             ],
@@ -298,7 +312,7 @@ class StepBar extends StatelessWidget {
                       if (k > 0) const SizedBox(width: 3),
                       Expanded(
                         child: AnimatedContainer(
-                          duration: motion(context, 420),
+                          duration: motion(context, MD.slow),
                           curve: Curves.easeOutCubic,
                           height: 4,
                           decoration: BoxDecoration(
@@ -313,7 +327,13 @@ class StepBar extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Text(seals[at], textScaler: TextScaler.noScaling, style: F.s(20, family: F.brush, c: th.acc, h: 1)),
+                    // round 2 (R6d): a new step's seal lands like a stamp (1.15 → 1)
+                    Enter(
+                      key: ValueKey('seal$at'),
+                      ms: MD.step,
+                      scale: 1.15,
+                      child: Text(seals[at], textScaler: TextScaler.noScaling, style: F.s(20, family: F.brush, c: th.acc, h: 1)),
+                    ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(

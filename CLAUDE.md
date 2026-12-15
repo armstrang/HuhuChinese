@@ -164,8 +164,14 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   (`p.soft`), never faded with `Opacity` (the test reads them as text).
 - **Motion**: transform/opacity only; v14 springs (`Spr`) for anything a finger or a page moves, 200–300 ms
   fades elsewhere; a 1 s morph with staggered entrances was rejected. No light that
-  follows the finger, no tilt. Screen and question switches show only the incoming view (`reverseDuration: Duration.zero`,
-  `layoutBuilder` = current) in a `RepaintBoundary`; `Press` springs inside its own boundary.
+  follows the finger, no tilt. Round 2 (Dec 2026): durations are the `MD` tokens in `motion.dart` (`motion(context,
+  MD.base)`: tap 120, fast 160, base 220, step 300, slow 420, ceremony 900; leaving ≤ 0.6 × arriving; only a ceremony
+  over 600 ms keeps its own number). Content switches inside a page fade through (`fadeThrough` /
+  `fadeThroughFlat` with `throughIn` / `throughOut` / `topStack`: the old view out in 90 ms, then the new one in, so
+  one card is drawn at a time and nothing is cut in 0 ms); a lesson step moves on the forward axis (`stepAxis`, the
+  page goes to the top only after the old step faded). One-shot entrances use `Enter` (opacity + transform, ≤ 5
+  pieces, 60 ms apart). `motion_tokens_test` refuses raw numbers and 0 ms exits. `Press` springs inside its own
+  boundary.
 - **Keyboard** (round 2, Dec 2026): the shell keeps `resizeToAvoidBottomInset: false` (the sky never jumps);
   `KeyboardRoom` (`ui/keyboard.dart`) shrinks only the screen stage above the keyboard and removes the bottom inset
   inside it, so no screen adds keyboard padding of its own (read `KeyboardRoom.inset` to know whether it is open).

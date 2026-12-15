@@ -8,7 +8,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'motion.dart' show calmOf;
+import 'motion.dart' show calmOf, fadeThroughFlat, throughIn, throughOut, topStack;
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/paper.dart';
@@ -552,10 +552,10 @@ class _PaperState extends State<PaperScreen> {
               ),
               Expanded(
                 child: AnimatedSwitcher(
-                  duration: motion(context, 200),
-                  reverseDuration: Duration.zero,
-                  layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
-                  transitionBuilder: (c, a) => FadeTransition(opacity: a, child: c),
+                  duration: throughIn(context),
+                  reverseDuration: throughOut(context),
+                  layoutBuilder: topStack,
+                  transitionBuilder: fadeThroughFlat,
                   child: KeyedSubtree(key: ValueKey('$ph${r?.si}${r?.pi}'), child: _body(context)),
                 ),
               ),
@@ -2695,7 +2695,7 @@ class _PaperResultState extends State<_PaperResult> {
                   const SizedBox(width: 6),
                   AnimatedRotation(
                     turns: open ? .5 : 0,
-                    duration: motion(context, 180),
+                    duration: motion(context, MD.fast),
                     child: Icon2(I.chev, size: 14, color: p.soft, width: 2),
                   ),
                 ],
@@ -2794,7 +2794,7 @@ class _PaperLoading extends StatelessWidget {
         liveRegion: true,
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
-          duration: motion(context, 600),
+          duration: motion(context, MD.slow),
           curve: const Interval(.5, 1),
           builder: (c, v, child) => Opacity(opacity: v, child: child),
           child: Column(

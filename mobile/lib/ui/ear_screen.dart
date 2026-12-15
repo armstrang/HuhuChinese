@@ -17,7 +17,7 @@ import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'dikte_view.dart';
-import 'motion.dart' show inkSwap;
+import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'practice_kit.dart';
 import 'theme.dart';
 import 'tone_pairs_view.dart';
@@ -161,10 +161,10 @@ class _EarState extends State<EarScreen> {
                 const SizedBox(height: 14),
               ],
               AnimatedSwitcher(
-                duration: motion(context, 180),
-                reverseDuration: Duration.zero,
-                layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
-                transitionBuilder: inkSwap,
+                duration: throughIn(context),
+                reverseDuration: throughOut(context),
+                layoutBuilder: topStack,
+                transitionBuilder: fadeThrough,
                 child: RepaintBoundary(key: ValueKey(key), child: body),
               ),
             ],
@@ -271,7 +271,7 @@ class _EarState extends State<EarScreen> {
                   scale: .95,
                   label: opts[k],
                   child: AnimatedContainer(
-                    duration: motion(context, 200),
+                    duration: motion(context, MD.base),
                     height: 96,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(

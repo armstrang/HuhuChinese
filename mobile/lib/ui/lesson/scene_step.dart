@@ -8,6 +8,7 @@ import '../../app/app.dart';
 import '../../app/lesson.dart';
 import '../glass.dart';
 import '../icons.dart';
+import '../motion.dart' show Enter;
 import '../theme.dart';
 import 'common.dart';
 
@@ -47,14 +48,21 @@ class _SceneStepState extends State<SceneStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LessonPic(
-          sceneId: l.sceneId,
-          place: l.place,
-          height: lessonSmall(context) ? 110 : 160,
-          label: placeZh.isEmpty ? place : '$place · $placeZh',
+        // round 2 (R6a): the picture settles like ink (1.03 → 1), the people come in after it, then the line; each
+        // waits for the step's own way in (MD.fast)
+        Enter(
+          delay: MD.fast,
+          ms: MD.slow,
+          scale: 1.03,
+          child: LessonPic(
+            sceneId: l.sceneId,
+            place: l.place,
+            height: lessonSmall(context) ? 110 : 160,
+            label: placeZh.isEmpty ? place : '$place · $placeZh',
+          ),
         ),
         const SizedBox(height: 12),
-        CastRow(l.cast),
+        Enter(delay: MD.fast + MD.stagger, dy: 8, child: CastRow(l.cast)),
         const SizedBox(height: 12),
         Text(l.narr.isNotEmpty ? l.narr : t.lsAt(place), style: F.s(15, c: p.fg, h: 1.45)),
         const SizedBox(height: 8),
@@ -71,14 +79,18 @@ class _SceneStepState extends State<SceneStep> {
           ],
         ),
         const SizedBox(height: 14),
-        Bubble(
-          who: l.talkWhoFor(l.ch.dailyId),
-          zh: q.zh,
-          py: q.py,
-          tr: q.trIn(app.lang),
-          showPy: !l.revisit,
-          showTr: !l.revisit,
-          onPlay: playQ,
+        Enter(
+          delay: MD.fast + 2 * MD.stagger,
+          dy: 12,
+          child: Bubble(
+            who: l.talkWhoFor(l.ch.dailyId),
+            zh: q.zh,
+            py: q.py,
+            tr: q.trIn(app.lang),
+            showPy: !l.revisit,
+            showTr: !l.revisit,
+            onPlay: playQ,
+          ),
         ),
         if (tried == null) ...[
           if (showKeys) ...[

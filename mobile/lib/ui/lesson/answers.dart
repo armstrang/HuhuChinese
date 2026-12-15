@@ -370,7 +370,7 @@ class _PiecesBoxState extends State<PiecesBox> {
             for (final k in order)
               AnimatedOpacity(
                 opacity: picked.contains(k) ? 0 : 1,
-                duration: motion(context, 160),
+                duration: motion(context, MD.fast),
                 child: IgnorePointer(ignoring: picked.contains(k), child: chip(k)),
               ),
           ],
@@ -410,7 +410,7 @@ class Choices extends StatelessWidget {
               onTap: () => picked == null ? onPick(k) : null,
               label: opts[k],
               child: AnimatedContainer(
-                duration: motion(context, 200),
+                duration: motion(context, MD.base),
                 constraints: const BoxConstraints(minHeight: lessonTap + 8),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 alignment: Alignment.centerLeft,

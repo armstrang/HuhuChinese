@@ -184,7 +184,7 @@ class _LaoshiCounselSheetState extends State<_LaoshiCounselSheet> {
         ],
 
         AnimatedSwitcher(
-          duration: motion(context, 200),
+          duration: motion(context, MD.base),
           transitionBuilder: inkSwap,
           child: KeyedSubtree(
             key: ValueKey('c_${stepIdx}_${_track.name}_${_topicId ?? ''}_${_optionId ?? ''}'),

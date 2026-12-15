@@ -14,6 +14,9 @@ import '../app/app.dart';
 import 'motion.dart';
 import 'theme.dart';
 
+/// round 2: the motion tokens go wherever [motion] goes
+export 'motion.dart' show MD;
+
 /// Tests: Flutter's test renderer draws blurred shadows sharp, so screenshots leave them out.
 bool noBlur = false;
 

@@ -84,7 +84,7 @@ class _MeSetupState extends State<MeSetup> {
           Text(t.meSub, style: F.s(15, c: p.soft, h: 1.4)),
           head(t.meGender),
           AnimatedContainer(
-            duration: motion(context, 220),
+            duration: motion(context, MD.base),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(999),
               border: Border.all(color: _nudge ? th.acc : Colors.transparent, width: 2),

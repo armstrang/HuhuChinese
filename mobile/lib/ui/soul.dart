@@ -250,7 +250,7 @@ class _SoulScreenState extends State<SoulScreen> {
     final spk = SpeakingCopy(app.lang);
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
-      if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, 300), curve: Curves.easeOut);
+      if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOut);
     }
     final r = lm.realm();
     final st = app.memo('stage', () => lm.stage());

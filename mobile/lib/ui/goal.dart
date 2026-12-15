@@ -401,7 +401,7 @@ class _GSeg extends StatelessWidget {
         onTap: onTap,
         scale: .96,
         child: AnimatedContainer(
-          duration: motion(context, 200),
+          duration: motion(context, MD.base),
           constraints: const BoxConstraints(minHeight: 44),
           padding: pill ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
           alignment: pill ? null : Alignment.center,

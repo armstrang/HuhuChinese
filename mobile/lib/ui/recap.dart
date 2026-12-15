@@ -147,7 +147,7 @@ class _RecapState extends State<RecapScreen> {
               children: [
                 for (var i = 0; i < cards.length; i++)
                   AnimatedContainer(
-                    duration: motion(context, 220),
+                    duration: motion(context, MD.base),
                     width: i == _i ? 18 : 7,
                     height: 7,
                     margin: const EdgeInsets.symmetric(horizontal: 3),

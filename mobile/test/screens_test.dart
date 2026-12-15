@@ -340,6 +340,8 @@ void runs() {
         await t.ensureVisible(find.text(app.t.fcDont));
         await t.tap(find.text(app.t.fcDont));
         await t.pump(const Duration(milliseconds: 400));
+        // round 2: the old card fades out over a few frames (fade-through), not in the one frame of a long pump
+        await t.pump(const Duration(milliseconds: 100));
         expect(find.text('1/13'), findsOneWidget);
         expect(find.text(app.t.next), findsOneWidget);
         expect(find.text(app.t.fcDont), findsNothing);

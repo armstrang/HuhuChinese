@@ -224,7 +224,7 @@ class CapBtn extends StatelessWidget {
 Future<T?> openMenu<T>(BuildContext context, Widget Function(BuildContext) body, {double width = 440}) {
   final th = Th.of(context);
   final top = Capsule.menuTop(context);
-  final dur = motion(context, 240);
+  final dur = motion(context, MD.base);
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
@@ -583,7 +583,7 @@ class _ListScreenState extends State<ListScreen> {
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, 300), curve: Curves.easeOut);
+        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOut);
       });
     }
     // a search or one unit: the title says only the screen's name again
@@ -839,7 +839,7 @@ class _UnitRail extends StatelessWidget {
           label: u == 0 ? '${t.allU}, ${app.pctTxt(s.p)}' : '${t.unit} $u, ${app.pctTxt(s.p)}',
           child: Hit48(
             AnimatedContainer(
-              duration: motion(context, 200),
+              duration: motion(context, MD.base),
               constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
               decoration: BoxDecoration(

@@ -121,7 +121,7 @@ class _TuneState extends State<_Tune> {
         selected: on,
         label: u == 0 ? '${t.allU}, ${app.pctTxt(s.p)}' : '${t.unit} $u, ${app.pctTxt(s.p)}',
         child: AnimatedContainer(
-          duration: motion(context, 200),
+          duration: motion(context, MD.base),
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
           decoration: BoxDecoration(
             color: on ? p.sky.pc : p.sunk.withValues(alpha: .6),
@@ -172,7 +172,7 @@ class _TuneState extends State<_Tune> {
                   selected: _type == e.key,
                   label: '${e.value.$1}. ${e.value.$2}',
                   child: AnimatedContainer(
-                    duration: motion(context, 200),
+                    duration: motion(context, MD.base),
                     decoration: BoxDecoration(
                       color: _type == e.key ? p.sky.pc : p.sunk.withValues(alpha: .6),
                       borderRadius: BorderRadius.circular(16),

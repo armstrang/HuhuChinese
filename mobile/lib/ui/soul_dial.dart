@@ -220,7 +220,7 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
                                       selected: on,
                                       child: AnimatedScale(
                                         scale: on ? 1.2 : 1,
-                                        duration: motion(context, 450),
+                                        duration: motion(context, MD.slow),
                                         curve: const Cubic(.3, 1.7, .5, 1),
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
@@ -442,16 +442,10 @@ class ElPanel extends StatelessWidget {
         radius: 24,
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
         child: AnimatedSwitcher(
-          duration: motion(context, 260),
-          reverseDuration: Duration.zero,
-          layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
-          transitionBuilder: (w, an) => FadeTransition(
-            opacity: an,
-            child: SlideTransition(
-              position: Tween(begin: const Offset(.04, 0), end: Offset.zero).animate(an),
-              child: w,
-            ),
-          ),
+          duration: throughIn(context),
+          reverseDuration: throughOut(context),
+          layoutBuilder: topStack,
+          transitionBuilder: fadeThrough,
           child: Column(
             key: ValueKey(sel),
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -528,7 +522,7 @@ class ElPanel extends StatelessWidget {
                 children: [
                   for (var i = 0; i < 5; i++)
                     AnimatedContainer(
-                      duration: motion(context, 350),
+                      duration: motion(context, MD.step),
                       curve: const Cubic(.3, 1.5, .5, 1),
                       margin: const EdgeInsets.symmetric(horizontal: 3),
                       width: i == sel ? 18 : 6,

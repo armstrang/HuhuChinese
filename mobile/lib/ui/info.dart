@@ -177,7 +177,7 @@ class _InfoState extends State<_Info> {
                                     Expanded(child: Text(L10.text(e[1]), style: F.s(14, w: FontWeight.w800, c: p.fg, h: 1.35))),
                                     AnimatedRotation(
                                       turns: on ? .5 : 0,
-                                      duration: motion(context, 200),
+                                      duration: motion(context, MD.base),
                                       child: Icon2(I.chev, size: 14, color: p.mute),
                                     ),
                                   ],
@@ -291,7 +291,7 @@ class _InfoState extends State<_Info> {
                   Expanded(child: Text(t.licT, style: F.s(14, w: FontWeight.w700, c: p.fg))),
                   AnimatedRotation(
                     turns: licText != null ? .5 : 0,
-                    duration: motion(context, 200),
+                    duration: motion(context, MD.base),
                     child: Icon2(I.chev, size: 14, color: p.mute),
                   ),
                 ],

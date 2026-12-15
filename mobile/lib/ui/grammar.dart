@@ -12,7 +12,7 @@ import '../app/grammar.dart';
 import '../data/words.dart';
 import 'focus.dart';
 import 'glass.dart';
-import 'motion.dart' show inkSwap;
+import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'icons.dart';
 import 'run_view.dart' show OptBtn, OrderPad;
 import 'settings.dart' show SGroup, Seg;
@@ -144,7 +144,7 @@ class _GrammarState extends State<GrammarScreen> {
     if (_topTick != app.scrollTop) {
       _topTick = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, 280), curve: Curves.easeOutCubic);
+        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
       });
     }
     final pad = MediaQuery.paddingOf(context);
@@ -199,11 +199,10 @@ class _GrammarState extends State<GrammarScreen> {
             children: [
               capsule,
               AnimatedSwitcher(
-                duration: motion(context, 180),
-                reverseDuration: Duration.zero,
-                layoutBuilder: (cur, prev) => cur ?? const SizedBox.shrink(),
-                switchInCurve: Curves.easeOutCubic,
-                transitionBuilder: inkSwap,
+                duration: throughIn(context),
+                reverseDuration: throughOut(context),
+                layoutBuilder: topStack,
+                transitionBuilder: fadeThrough,
                 child: RepaintBoundary(key: ValueKey(bodyKey), child: body),
               ),
             ],

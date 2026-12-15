@@ -705,7 +705,7 @@ class KindCard extends StatelessWidget {
       selected: on,
       label: '$name, $sub',
       child: AnimatedContainer(
-        duration: motion(context, 220),
+        duration: motion(context, MD.base),
         constraints: const BoxConstraints(minHeight: 104),
         padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
         decoration: BoxDecoration(
@@ -969,7 +969,7 @@ class FillBar extends StatelessWidget {
             Positioned.fill(
               child: TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
-                duration: motion(context, 900),
+                duration: motion(context, MD.ceremony),
                 curve: Curves.easeOutCubic,
                 builder: (c, v, child) =>
                     FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: v, child: child),
@@ -1117,7 +1117,7 @@ class ResultRing extends StatelessWidget {
       height: size,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
-        duration: motion(context, 900),
+        duration: motion(context, MD.ceremony),
         curve: Curves.easeOutCubic,
         builder: (c, v, ch) => CustomPaint(
           painter: _RingP(v, color, track ?? p.fgA(.10), stroke),
@@ -1318,7 +1318,7 @@ class _TrendChartState extends State<TrendChart> {
             child: TweenAnimationBuilder<double>(
               key: ValueKey(widget.values.join(',')),
               tween: Tween(begin: 0, end: 1),
-              duration: motion(context, 900),
+              duration: motion(context, MD.ceremony),
               curve: Curves.easeOutCubic,
               builder: (c, k, _) => CustomPaint(
                 painter: _TrendP(

@@ -305,6 +305,8 @@ class _PicState extends State<_Pic> {
             fit: BoxFit.cover,
             gaplessPlayback: true,
             filterQuality: FilterQuality.medium,
+            // round 2 (m3): the dim on a dark theme is the image's own opacity, not an Opacity layer over it
+            opacity: dark ? const AlwaysStoppedAnimation(_dimDark) : null,
             frameBuilder: (c, child, frame, sync) => sync
                 ? child
                 : AnimatedOpacity(
@@ -315,7 +317,6 @@ class _PicState extends State<_Pic> {
                   ),
             errorBuilder: (c, e, s) => const SizedBox.expand(),
           );
-    if (dark) child = Opacity(opacity: _dimDark, child: child);
     final card = Container(
       width: w,
       height: h,
