@@ -1,0 +1,59 @@
+name: Refresh goldens
+
+# The reference images of test/golden_core_test.dart (about forty core screens). Run by hand (Actions → Refresh
+# goldens → Run workflow) after a change to how the app looks that was meant, and once to start. It draws the screens
+# on CI's own machine, so the references match what flutter.yml compares them with, and force-pushes them alone to
+# the branch goldens-ref (one commit, no history, never merged into main). flutter.yml reads them from there.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc  # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.47.7  # the same Flutter as flutter.yml
+          cache: true
+
+      - name: Generate assets
+        run: |
+          npm install --silent --no-save --prefix mobile/tool acorn@8.15.0
+          python3 mobile/tool/make_assets.py
+
+      - name: Draw the references
+        working-directory: mobile
+        run: |
+          flutter pub get
+          rm -rf test/golden_ref
+          flutter test --tags golden --update-goldens --reporter expanded test/golden_core_test.dart
+          ls test/golden_ref | wc -l
+          du -sh test/golden_ref
+
+      - name: Push them to goldens-ref
+        working-directory: mobile/test/golden_ref
+        run: |
+          {
+            echo "Reference images for mobile/test/golden_core_test.dart, drawn by the workflow Refresh goldens"
+            echo "from ${GITHUB_SHA} (run ${GITHUB_RUN_NUMBER}). Never merge this branch: flutter.yml reads it."
+          } > README.txt
+          git init -q -b ref
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -q -m "goldens from ${GITHUB_SHA::7} (run ${GITHUB_RUN_NUMBER}) [skip ci]"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ref:refs/heads/goldens-ref"
