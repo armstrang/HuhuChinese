@@ -6,7 +6,7 @@ mobile/assets/legal/licenses.txt, which the app shows under About → Licences.
 
 Chapter dialogue voices
   The recorded voices of the chapter dialogues (Play asset pack :voice_pack,
-  voice-pack-v5.zip) were generated with:
+  voice-pack-v6.zip) were generated with:
   - Kokoro-82M v1.1-zh by hexgrad
     https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
     Licensed under the Apache License, Version 2.0.

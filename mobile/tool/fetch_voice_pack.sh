@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # CI: put the chapter dialogue voices (v2.1) into mobile/android/voice_pack/src/main/assets/voice/ from the release
-# asset voice-pack-v5.zip (index.json + clips/*.webm, made by mobile/tool/make_voice.py --zip).
+# asset voice-pack-v6.zip (index.json + clips/*.webm, made by mobile/tool/make_voice.py --zip).
 # The zip must match SHA256 below, so a replaced asset never reaches an APK unnoticed. A new pack = a new asset name
 # and a new hash here, in the same commit.
 # Without VOICE_REQUIRED=1 (alpha and test builds) every problem ends in a warning and an empty folder: the app then
 # speaks the dialogues with the phone's TTS. With VOICE_REQUIRED=1 (official releases) a missing or wrong pack fails.
 # Needs GH_TOKEN and GITHUB_REPOSITORY (set by Actions).
 set -u
-ASSET=voice-pack-v5.zip
-SHA256=2be625951058ed3a4131fea37396ebf827f8c45d10285e006193df63b0f8fe1f
+ASSET=voice-pack-v6.zip
+SHA256=ec86118ce33ee88cddd703d55245fbd0a2176b14a3a738e13557e9f19a44282d
 DEST=mobile/android/voice_pack/src/main/assets/voice
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/stdout}
 REQUIRED=${VOICE_REQUIRED:-0}
