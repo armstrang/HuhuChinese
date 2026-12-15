@@ -50,6 +50,10 @@ class AnswerBox extends StatefulWidget {
 
   /// help that stays at hand while typing (the key words of the 景 step), under the quote in the dock
   final Widget? extra;
+
+  /// an answer nobody marks (the 景 step's first try): "Skip for now" as a quiet button while empty, then "Save
+  /// answer" (round 2: a main "Next" on an empty box read as being told to answer in hanzi at once)
+  final bool free;
   const AnswerBox({
     super.key,
     required this.target,
@@ -59,6 +63,7 @@ class AnswerBox extends StatefulWidget {
     this.onSkip,
     this.ask,
     this.extra,
+    this.free = false,
   });
   @override
   State<AnswerBox> createState() => AnswerBoxState();
@@ -155,7 +160,12 @@ class AnswerBoxState extends State<AnswerBox> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (docked && ask != null) _Quote(ask: ask),
-        if (docked && widget.extra != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: widget.extra),
+        if (docked && widget.extra != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            // one row that scrolls sideways, so the dock stays low over the keyboard
+            child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: widget.extra),
+          ),
         Row(
           children: [
             Expanded(
@@ -197,13 +207,38 @@ class AnswerBoxState extends State<AnswerBox> {
                 ),
               ),
             ],
+            // in the dock the main button sits beside the field (a full-width one would not fit over the keyboard)
+            if (docked) ...[
+              const SizedBox(width: 8),
+              Opacity(
+                opacity: _c.text.trim().isEmpty ? .45 : 1,
+                child: Press(
+                  onTap: _c.text.trim().isEmpty ? () {} : _send,
+                  label: widget.free ? t.lsSaveAns : t.lsCheck,
+                  child: Container(
+                    width: lessonTap,
+                    height: lessonTap,
+                    decoration: BoxDecoration(color: th.acc, shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: Icon2(I.check, size: 22, color: p.onAcc),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
-        const SizedBox(height: 12),
-        if (widget.onSkip != null && _c.text.trim().isEmpty)
-          LMain(label: t.lsNext, onTap: widget.enabled ? widget.onSkip : null)
+        if (!docked) const SizedBox(height: 12),
+        if (docked)
+          const SizedBox(height: 8)
+        else if (widget.onSkip != null && _c.text.trim().isEmpty)
+          widget.free
+              ? LSecond(label: t.lsSkipNow, onTap: widget.enabled ? widget.onSkip : null)
+              : LMain(label: t.lsNext, onTap: widget.enabled ? widget.onSkip : null)
         else
-          LMain(label: t.lsCheck, onTap: widget.enabled && _c.text.trim().isNotEmpty ? _send : null),
+          LMain(
+            label: widget.free ? t.lsSaveAns : t.lsCheck,
+            onTap: widget.enabled && _c.text.trim().isNotEmpty ? _send : null,
+          ),
       ],
     );
   }

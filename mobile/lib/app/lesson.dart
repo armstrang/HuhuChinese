@@ -13,6 +13,7 @@ import 'daily_talk.dart';
 import 'grammar.dart';
 import 'lesson/data.dart';
 import 'lesson/marks.dart';
+import 'lesson/places.dart';
 import 'me.dart';
 import 'syllabus.dart';
 import 'syllabus_content.dart';
@@ -117,6 +118,32 @@ class OpenTask {
   }
 }
 
+/// a key word the 景 step offers for the first try: hanzi, reading, meaning (round 2, Dec 2026)
+class LKey {
+  final String h, py, mean;
+  const LKey(this.h, this.py, this.mean);
+}
+
+/// the 景 step's key words: the try's words (the block's `kw:`, else the dialogue's), read and glossed from the
+/// first turn's hint ("叫 · jiào · bernama | 名字 · míngzi · nama"), else from the word list; at most three
+List<LKey> lessonKeys(List<String> kw, String hint, LessonLex lex, String Function(Word w) mean) {
+  final hinted = <String, (String, String)>{};
+  for (final part in hint.split('|')) {
+    final f = part.split('·').map((x) => x.trim()).toList();
+    if (f.length >= 3 && f[0].isNotEmpty) hinted[f[0]] = (f[1], f.sublist(2).join(' · '));
+  }
+  final out = <LKey>[];
+  for (final k in kw.isNotEmpty ? kw : hinted.keys.toList()) {
+    if (out.length >= 3 || out.any((o) => o.h == k)) continue;
+    final h = hinted[k];
+    final w = lex.byHan[k];
+    // (a word's reading in lower case: some hints start a turn's word with a capital)
+    final py = h?.$1 ?? lex.pinyinOf(k);
+    out.add(LKey(k, py.isEmpty ? py : py[0].toLowerCase() + py.substring(1), h?.$2 ?? (w == null ? '' : mean(w))));
+  }
+  return out;
+}
+
 /// step 3's own sentence: a situation, the accepted answers; [pieces] set = built by tapping pieces in order
 class MakeTask {
   final String prompt;
@@ -144,6 +171,9 @@ class Lesson {
   final List<String> cast;
   final String narr, task, title;
   final OpenTask tryTask;
+
+  /// the key words shown for the first try (round 2: shown at HSK 1–3, behind Bantu at HSK 4–6)
+  final List<LKey> tryKeys;
   final List<Word> newWords;
   final Map<String, LSpot> spots;
   final List<DLine> dialogue, role;
@@ -168,6 +198,7 @@ class Lesson {
     required this.task,
     required this.title,
     required this.tryTask,
+    this.tryKeys = const [],
     required this.newWords,
     required this.spots,
     required this.dialogue,
@@ -185,6 +216,13 @@ class Lesson {
   });
 
   /// 你 always plays the learner's part; the other person is the block's first other cast member (王丹 by default)
+  /// HSK 1–3 see the key words of the first try at once; HSK 4–6 open them with Bantu (Josh, Dec 2026, round 2)
+  bool get keysOpen => ch.level <= 3;
+
+  /// the place the scene picture shows: (name, hanzi); the painting place of the Chapter Map when nothing names it
+  (String, String) placeIn(String lang) =>
+      placeNamed(block.placeName, block.art, lang) ?? (sceneName(place, lang), sceneZh[place] ?? '');
+
   String get learner => 'ni';
   String get other => cast.firstWhere((c) => c != 'ni', orElse: () => 'wangdan');
 
@@ -429,6 +467,7 @@ class LessonBuilder {
       task: blk.taskIn(lang),
       title: s1.titleIn(lang),
       tryTask: tryTask,
+      tryKeys: lessonKeys(tryTask.kw, s1.turns.first.hintIn(lang), lex, a.m1),
       newWords: newWords,
       spots: spots,
       dialogue: d1,

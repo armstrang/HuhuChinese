@@ -370,7 +370,8 @@ void main() {
     }
     expect(Me.of(app), isNull);
     expect(find.text(app.t.meTitle), findsNothing);
-    expect(find.textContaining(app.t.lsStepOf(1, 9)), findsWidgets);
+    // (round 2: the step bar under the capsule says where the step stands)
+    expect(find.textContaining('1/9'), findsWidgets);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));
   });
@@ -394,7 +395,7 @@ void main() {
     for (var k = 0; k < 10; k++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    expect(find.textContaining(app.t.lsStepOf(5, 9)), findsWidgets);
+    expect(find.textContaining('5/9'), findsWidgets);
     expect(find.textContaining(app.t.lsRoleT('你：明月')), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));

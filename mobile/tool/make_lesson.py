@@ -34,7 +34,8 @@ CONTRACT_CAST = {'huhu': '虎虎', 'wangdan': '王丹', 'liuxiaolu': '刘晓露'
 TRAP_KINDS = {'avoid', 'order', 'overgen', 'omit', 'choice'}
 HAN = re.compile(r'[㐀-鿿]+')
 HAN1 = re.compile(r'[㐀-鿿]')
-SINGLE = {'scene', 'cast', 'narr', 'task', 'try', 'kw', 'pat', 'msg', 'reply', 'rkw', 'new', 'nkw', 'story', 'allow'}
+SINGLE = {'scene', 'cast', 'narr', 'task', 'try', 'kw', 'pat', 'msg', 'reply', 'rkw', 'new', 'nkw', 'story', 'allow',
+          'place'}
 MULTI = {'spot', 'make', 'trap', 'pair'}
 
 
@@ -80,6 +81,13 @@ def parse_block(cid, lines, problems):
             b['cast'] = words(val)
         elif key in ('narr', 'task'):
             b[key] = tr4(parts, where, problems)
+        elif key == 'place':
+            # the place's name as the 景 step shows it on the picture: id | en | th | vi | 汉字 (round 2, Dec 2026);
+            # without it the name comes from the scene's art template (mobile/tool/artlib/scenes.py)
+            if len(parts) != 5 or not all(parts) or not HAN.fullmatch(parts[4]):
+                problems.append('%s: needs id | en | th | vi | hanzi' % where)
+                continue
+            b['place'] = dict(zip(LANGS + ['zh'], parts))
         elif key == 'try':
             b['try'] = line6(parts, where, problems)
         elif key in ('kw', 'rkw', 'nkw', 'allow'):
@@ -185,6 +193,18 @@ def parse_file(path, problems):
 
 
 # ---------------------------------------------------------------- what the app already has
+
+def art_places():
+    """{chapter: art place template} from mobile/tool/artlib/scenes.py (empty when the art tool is missing)"""
+    try:
+        sys.path.insert(0, HERE)
+        from artlib.scenes import CHAPTERS
+    except ImportError:
+        return {}
+    finally:
+        sys.path.remove(HERE)
+    return {cid: v[0] for cid, v in CHAPTERS.items()}
+
 
 def lexicon():
     """hanzi → the lowest HSK level of a word written so (7 for the advanced band)"""
@@ -335,6 +355,8 @@ def chinese_of(b):
             out.append(b[k]['zh'])
     out += b.get('kw', []) + b.get('rkw', []) + b.get('nkw', [])
     out += [s[0] for s in b.get('spot', [])]
+    if 'place' in b:
+        out.append(b['place']['zh'])
     for m in b.get('make', []):
         out += m['ok']
     for t in b.get('trap', []):
@@ -444,6 +466,10 @@ def build(src=SRC):
                 if src == SRC and voices and v and not v.startswith('role:') and v not in cast:
                     problems.append('%s: dialogue %s is voiced by %s, who is not in the chapter (content/story/voices.tsv)'
                                     % (cid, d, v))
+            # the art template of the chapter's scene picture, so the 景 step names the place the picture shows
+            art = art_places().get(blocks[cid].get('scene') or cid)
+            if art:
+                blocks[cid]['art'] = art
             c = blocks[cid].get('cast') or []
             if c and c[0] != 'ni':
                 problems.append('%s: the cast starts with ni (你, the learner)' % cid)

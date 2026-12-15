@@ -49,7 +49,7 @@ Future<void> lessonSay(String zh, {String? py, String? talkId, int turn = 0, Str
   await speak(zh, pinyin: py);
 }
 
-/// a step's title: its seal in brush, the name, a line under it
+/// a step's title and line under it (round 2: the step's seal moved into the step bar above, so it shows once)
 class StepHead extends StatelessWidget {
   final String seal, title;
   final String? sub;
@@ -63,8 +63,6 @@ class StepHead extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(seal, style: F.s(36, family: F.brush, c: th.acc, h: 1)),
-          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,7 +85,18 @@ class LessonPic extends StatelessWidget {
   final double height;
   final List<LSpot> spots;
   final void Function(String h)? onSpot;
-  const LessonPic({super.key, required this.sceneId, required this.place, this.height = 150, this.spots = const [], this.onSpot});
+
+  /// the place's name on a pill at the picture's lower left (the 景 step, round 2)
+  final String? label;
+  const LessonPic({
+    super.key,
+    required this.sceneId,
+    required this.place,
+    this.height = 150,
+    this.spots = const [],
+    this.onSpot,
+    this.label,
+  });
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
@@ -133,9 +142,115 @@ class LessonPic extends StatelessWidget {
                       ),
                     ),
                   ),
+              if (label != null && label!.isNotEmpty)
+                Positioned(
+                  left: 10,
+                  bottom: 10,
+                  right: 10,
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        // a near-solid paper pill: the picture under it can be any colour, so the name keeps its contrast
+                        color: p.cardC.withValues(alpha: .92),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: p.line),
+                      ),
+                      child: Text(
+                        label!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: F.s(13, w: FontWeight.w600, c: p.fg, h: 1.25),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// the key words for a first try (the 景 step, round 2): hanzi, reading and meaning; a tap says the word and puts it
+/// in the answer box. [compact] = hanzi and reading on one line (the dock over the keyboard)
+class KeyChips extends StatelessWidget {
+  final List<LKey> keys;
+  final void Function(LKey k) onTap;
+  final bool compact;
+  const KeyChips({super.key, required this.keys, required this.onTap, this.compact = false});
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [for (final k in keys) _KeyChip(k: k, onTap: () => onTap(k), compact: compact)],
+  );
+}
+
+class _KeyChip extends StatefulWidget {
+  final LKey k;
+  final VoidCallback onTap;
+  final bool compact;
+  const _KeyChip({required this.k, required this.onTap, required this.compact});
+  @override
+  State<_KeyChip> createState() => _KeyChipState();
+}
+
+class _KeyChipState extends State<_KeyChip> {
+  bool lit = false;
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final k = widget.k;
+    final soft = F.s(12.5, c: p.soft, h: 1.25);
+    return Press(
+      onTap: () {
+        Hx.tick();
+        widget.onTap();
+        setState(() => lit = true);
+        Future.delayed(const Duration(milliseconds: 160), () {
+          if (mounted) setState(() => lit = false);
+        });
+      },
+      label: [k.h, k.py, k.mean].where((x) => x.isNotEmpty).join(', '),
+      child: AnimatedContainer(
+        duration: motion(context, 120),
+        constraints: const BoxConstraints(minHeight: lessonTap, minWidth: lessonTap),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: lit ? Color.alphaBlend(th.acc.withValues(alpha: .12), p.surface) : p.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: lit ? th.acc : p.line),
+        ),
+        child: widget.compact
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(k.h, style: F.s(19, family: F.hz, c: p.fg, h: 1.2)),
+                  if (k.py.isNotEmpty) ...[const SizedBox(width: 6), Text(k.py, style: soft)],
+                ],
+              )
+            : ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 180),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(k.h, style: F.s(20, family: F.hz, c: p.fg, h: 1.2)),
+                    if (k.py.isNotEmpty || k.mean.isNotEmpty)
+                      Text(
+                        [k.py, k.mean].where((x) => x.isNotEmpty).join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: soft,
+                      ),
+                  ],
+                ),
+              ),
       ),
     );
   }
@@ -430,6 +545,40 @@ class LMain extends StatelessWidget {
       child: IgnorePointer(ignoring: onTap == null, child: GoBtn(label: label, wide: true, onTap: onTap ?? () {})),
     ),
   );
+}
+
+/// a quiet second button (full width, 48 dp, an outline): a way on that is not the step's main act (round 2: 景's
+/// "Skip for now" before anything is written)
+class LSecond extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+  const LSecond({super.key, required this.label, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Opacity(
+        opacity: onTap == null ? .45 : 1,
+        child: Press(
+          onTap: onTap ?? () {},
+          label: label,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: lessonTap + 4),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: p.line, width: 1.5),
+              color: p.cardC,
+            ),
+            child: Text(label, textAlign: TextAlign.center, style: F.s(15.5, w: FontWeight.w700, c: p.fg)),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// a soft card around a step's content

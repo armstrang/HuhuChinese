@@ -29,6 +29,7 @@ import 'lesson/shadow_step.dart';
 import 'lesson/use_step.dart';
 import 'lesson/words_step.dart';
 import 'motion.dart' show inkSwap;
+import 'sheet.dart' show SheetBody, openSheet;
 import 'theme.dart';
 
 /// the revisit's steps, as steps of the lesson
@@ -219,8 +220,6 @@ class _LessonScreenState extends State<LessonScreen> {
     final x = l;
     final title = x?.ch.titleOf(app.lang) ?? '';
     final seals = revisit ? revisitSeals : lessonSeals;
-    final names = t.lsSteps;
-    final stepName = !revisit && at < names.length ? ' · ${names[at]}' : '';
     final Widget body = loading
         ? const _Skeleton()
         : x == null
@@ -236,12 +235,10 @@ class _LessonScreenState extends State<LessonScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Capsule(
-                title: title,
-                sub: x == null ? null : '${t.lsStepOf(at + 1, steps.length)}$stepName',
-                onBack: () => backFrom(context),
-              ),
-              if (x != null) _Seals(seals: seals, at: at),
+              // round 2 (Josh, Dec 2026): the chapter's title alone in the capsule; the steps are a line of segments
+              // with the step's seal and name under it (the nine brush boxes read as faded buttons)
+              Capsule(title: title, onBack: () => backFrom(context)),
+              if (x != null) StepBar(seals: seals, names: stepNames([for (final n in t.lsSteps) '$n'], revisit), at: at),
               AnimatedSwitcher(
                 duration: motion(context, 220),
                 reverseDuration: Duration.zero,
@@ -258,44 +255,130 @@ class _LessonScreenState extends State<LessonScreen> {
   }
 }
 
-/// the steps as small seals: done, this one, to come
-class _Seals extends StatelessWidget {
-  final List<String> seals;
+/// the names of the steps shown: the nine, or the revisit's five (景 演 写 验 回)
+List<String> stepNames(List<String> nine, bool revisit) =>
+    revisit ? [for (final k in revisitStepOf) k < nine.length ? nine[k] : ''] : nine;
+
+/// which of the nine steps each revisit step is (回 closes like 结)
+const revisitStepOf = [0, 4, 5, 7, 8];
+
+/// the steps as a line of segments (4 dp, done and this one in the accent), and under it this step's seal, its name
+/// and where it stands ("景 Adegan · 1/9"); a tap opens the list of steps (round 2, Dec 2026)
+class StepBar extends StatelessWidget {
+  final List<String> seals, names;
   final int at;
-  const _Seals({required this.seals, required this.at});
+  const StepBar({super.key, required this.seals, required this.names, required this.at});
+
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var k = 0; k < seals.length; k++)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: AnimatedContainer(
-                duration: motion(context, 240),
-                width: 28,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: k == at ? th.acc : (k < at ? p.sky.pc : Colors.transparent),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: k <= at ? th.acc : p.line),
+    final t = app.t;
+    final n = seals.length;
+    final name = at < names.length ? names[at] : '';
+    return Semantics(
+      button: true,
+      label: '${t.lsStepOf(at + 1, n)}, $name',
+      hint: t.lsStepsHint,
+      excludeSemantics: true,
+      child: Press(
+        onTap: () => _openSteps(context),
+        label: name,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    for (var k = 0; k < n; k++) ...[
+                      if (k > 0) const SizedBox(width: 3),
+                      Expanded(
+                        child: AnimatedContainer(
+                          duration: motion(context, 420),
+                          curve: Curves.easeOutCubic,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: k == at ? th.acc : (k < at ? th.acc.withValues(alpha: .5) : p.fgA(.14)),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                child: Text(
-                  seals[k],
-                  textScaler: TextScaler.noScaling,
-                  style: F.s(15, family: F.brush, c: k == at ? p.onAcc : (k < at ? p.sky.onPc : p.soft), h: 1),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Text(seals[at], textScaler: TextScaler.noScaling, style: F.s(20, family: F.brush, c: th.acc, h: 1)),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: F.s(14, w: FontWeight.w700, c: p.fg),
+                      ),
+                    ),
+                    Text('  ·  ${at + 1}/$n', style: F.s(14, w: FontWeight.w600, c: p.soft)),
+                  ],
                 ),
-              ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
+
+  void _openSteps(BuildContext context) => openSheet(context, (c) {
+    final th = Th.of(c);
+    final p = th.p;
+    final t = app.t;
+    return SheetBody(
+      title: t.lsStepsT,
+      children: [
+        for (var k = 0; k < seals.length; k++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: k == at ? Color.alphaBlend(th.acc.withValues(alpha: .1), p.cardC) : null,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 32,
+                    child: Text(
+                      seals[k],
+                      textScaler: TextScaler.noScaling,
+                      style: F.s(22, family: F.brush, c: k <= at ? th.acc : p.soft, h: 1),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      k < names.length ? names[k] : '',
+                      style: F.s(15.5, w: k == at ? FontWeight.w800 : FontWeight.w600, c: p.fg),
+                    ),
+                  ),
+                  if (k < at)
+                    Text(t.lsStepDone, style: F.s(13, c: p.soft))
+                  else if (k == at)
+                    Text(t.lsStepNow, style: F.s(13, w: FontWeight.w700, c: th.acc)),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  });
 }
 
 /// the shape of a step while it loads (no spinner)

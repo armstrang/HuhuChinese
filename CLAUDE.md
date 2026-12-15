@@ -497,6 +497,12 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `make_fonts.py` reads `content/lesson` and `content/story` too, so re-run it (with fonts-src) once their cast names
   (刘, 娜) land. Tests: `lesson_test.dart`; screenshots `lesson_shots_test.dart` (`--update-goldens`). Defaults
   marked `PENDING-JOSH` in the code.
+  Round 2 (Dec 2026, Josh "Ikut semua saran"): the 景 step shows up to 3 key words as chips (`lessonKeys`, from the
+  first turn's `hint:`; a tap says the word and puts it in the answer box), open at HSK 1–3 (`Lesson.keysOpen`) and
+  behind *Bantu* at HSK 4–6; the box is free (*Lewati dulu* while empty, *Simpan jawaban* with text). The scene
+  shows the place of the painting the chapter uses (`LessonBlock.art` from `artlib.scenes`, names in
+  `app/lesson/places.dart`, 4 languages + hanzi), or a `place:` line in the lesson file. The nine seals under the
+  title are a `StepBar` (9 parts, the step's seal + name + n/9; a tap lists the steps). `lesson_scene_test.dart`.
 
 ## Content checks (v2.0.6, bab-hidup p0)
 

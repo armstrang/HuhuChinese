@@ -73,10 +73,13 @@ void main() {
       expect(quote, findsOneWidget, reason: 'the line answered shows again above the field');
       final q = t.getRect(quote);
       expect(q.bottom, lessThanOrEqualTo(r.top + 1));
-      expect(q.top, greaterThanOrEqualTo(0));
-      // the main button under the field shows too
-      final main = find.descendant(of: find.byType(AnswerBox), matching: find.byType(LMain));
-      expect(t.getRect(main).bottom, lessThanOrEqualTo(top + .5), reason: 'the button under the field is not hidden');
+      // (clear of the floating title, 48 dp at the top)
+      expect(q.top, greaterThanOrEqualTo(48), reason: 'the quote is not under the floating title');
+      // the dock's own button beside the field (the full-width one would not fit over the keyboard)
+      expect(find.descendant(of: find.byType(AnswerBox), matching: find.byType(LMain)), findsNothing);
+      final save = find.bySemanticsLabel(app.t.lsSaveAns);
+      expect(save, findsOneWidget);
+      expect(t.getRect(save).bottom, lessThanOrEqualTo(top + .5), reason: 'the save button is not hidden');
       expect(t.takeException(), isNull);
       await _leave(t);
     });

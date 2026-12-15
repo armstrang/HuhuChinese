@@ -113,6 +113,11 @@ class LessonBlock {
   final LAsk? story;
   final List<LPick> picks;
 
+  /// the art template the scene picture is drawn on (artlib/scenes.py, written by make_lesson.py), and the block's
+  /// own name for the place (`place:` id/en/th/vi/zh); the 景 step names the place the picture shows (round 2)
+  final String? art;
+  final Map<String, String> placeName;
+
   const LessonBlock({
     this.scene,
     this.talk,
@@ -135,6 +140,8 @@ class LessonBlock {
     this.pairs = const [],
     this.story,
     this.picks = const [],
+    this.art,
+    this.placeName = const {},
   });
 
   static const empty = LessonBlock();
@@ -168,6 +175,12 @@ class LessonBlock {
           LTrap('${t['k'] ?? 'choice'}', t['wrong'] as String, t['right'] as String, _tr(t['why'])),
     ],
     picks: [for (final p in (j['pick'] is List ? j['pick'] as List : const [])) ?LPick.of(p)],
+    art: j['art'] is String ? j['art'] as String : null,
+    placeName: {
+      if (j['place'] case final Map m)
+        for (final e in m.entries)
+          if (e.key is String && e.value is String) e.key as String: e.value as String,
+    },
     msg: LLine.of(j['msg']),
     reply: LLine.of(j['reply']),
     newLine: LLine.of(j['new']),

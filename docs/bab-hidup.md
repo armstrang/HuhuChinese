@@ -75,6 +75,8 @@ cast.txt and `allow:` words; no secret word.
 ```
 ## h3-05                                    chapter id (= SyllabusChapter.id)
 scene: h3-05                                scene art id (content/art/scenes/<id>.svg); default = chapter id
+place: Toko sepatu | Shoe shop | ร้านรองเท้า | Tiệm giày | 鞋店    optional (round 2): the place's name on the 景
+                                            picture; default = the name of the scene's art template
 cast: ni wangdan liuxiaolu                  who appears (first is always ni, the learner; the role-play partner is the
                                             dialogue's counterpart voice in content/story/voices.tsv)
 narr: id | en | th | vi                     Huhu's setup, 1–2 short sentences, learner's language

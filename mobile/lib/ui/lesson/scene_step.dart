@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 
 import '../../app/app.dart';
 import '../../app/lesson.dart';
-import '../../app/syllabus_content.dart';
 import '../glass.dart';
+import '../icons.dart';
 import '../theme.dart';
 import 'common.dart';
 
@@ -21,27 +21,54 @@ class SceneStep extends StatefulWidget {
 
 class _SceneStepState extends State<SceneStep> {
   String? tried;
+  final _box = GlobalKey<AnswerBoxState>();
+
+  /// HSK 4–6 open the key words with Bantu (Josh, Dec 2026, round 2: shown at once at HSK 1–3)
+  bool helped = false;
+
+  void _key(LKey k) {
+    if (lessonCanHear()) lessonSay(k.h, py: k.py);
+    _box.currentState?.insert(k.h);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final p = Th.of(context).p;
+    final th = Th.of(context);
+    final p = th.p;
     final t = app.t;
     final l = widget.l;
-    final place = sceneName(l.place, app.lang);
+    final (place, placeZh) = l.placeIn(app.lang);
     final q = l.tryTask.prompt;
+    final hear = lessonCanHear();
+    final talk = lessonCanTalk();
+    final keys = l.revisit ? const <LKey>[] : l.tryKeys;
+    final showKeys = keys.isNotEmpty && (l.keysOpen || helped);
+    final playQ = hear ? () => lessonSay(q.zh, py: q.py, talkId: l.ch.dailyId) : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        StepHead(l.revisit ? revisitSeals[0] : lessonSeals[0], place, sub: sceneZh[l.place]),
-        LessonPic(sceneId: l.sceneId, place: l.place, height: lessonSmall(context) ? 110 : 160),
+        LessonPic(
+          sceneId: l.sceneId,
+          place: l.place,
+          height: lessonSmall(context) ? 110 : 160,
+          label: placeZh.isEmpty ? place : '$place · $placeZh',
+        ),
         const SizedBox(height: 12),
         CastRow(l.cast),
         const SizedBox(height: 12),
         Text(l.narr.isNotEmpty ? l.narr : t.lsAt(place), style: F.s(15, c: p.fg, h: 1.45)),
-        const SizedBox(height: 6),
-        Text(
-          l.revisit ? t.lsRevisitSub : (l.task.isNotEmpty ? l.task : t.lsTaskDef),
-          style: F.s(15, w: FontWeight.w700, c: p.fg, h: 1.45),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(padding: const EdgeInsets.only(top: 2, right: 8), child: Icon2(I.target, size: 20, color: th.acc)),
+            Expanded(
+              child: Text(
+                l.revisit ? t.lsRevisitSub : (l.task.isNotEmpty ? l.task : t.lsTaskDef),
+                style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.4),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 14),
         Bubble(
@@ -51,26 +78,43 @@ class _SceneStepState extends State<SceneStep> {
           tr: q.trIn(app.lang),
           showPy: !l.revisit,
           showTr: !l.revisit,
-          onPlay: () => lessonSay(q.zh, py: q.py, talkId: l.ch.dailyId),
+          onPlay: playQ,
         ),
         if (tried == null) ...[
-          Text(t.lsTry, style: F.s(13.5, c: p.soft, h: 1.4)),
+          if (showKeys) ...[
+            Text(t.lsKeys, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
+            const SizedBox(height: 8),
+            KeyChips(keys: keys, onTap: _key),
+            const SizedBox(height: 12),
+          ],
+          Text(talk ? t.lsFreeNote : t.lsFreeNoteType, style: F.s(15, c: p.fg, h: 1.4)),
           const SizedBox(height: 8),
           AnswerBox(
+            key: _box,
             target: l.tryTask.model.zh,
-            hint: t.lsHint,
+            hint: talk ? t.lsHintFree : t.lsHintFreeType,
+            free: true,
             onSkip: widget.onNext,
             ask: AnswerAsk(
               q.zh,
               who: l.talkWhoFor(l.ch.dailyId),
               sub: l.revisit ? '' : q.trIn(app.lang),
-              onPlay: () => lessonSay(q.zh, py: q.py, talkId: l.ch.dailyId),
+              onPlay: playQ,
             ),
+            extra: showKeys ? KeyChips(keys: keys, onTap: _key, compact: true) : null,
             onAnswer: (text, {spoken = false, score = 0}) {
               LessonMarks.saveTry(app, l.ch.id, text);
               setState(() => tried = text);
             },
           ),
+          if (keys.isNotEmpty && !showKeys)
+            Center(
+              child: TextButton(
+                onPressed: () => setState(() => helped = true),
+                style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
+                child: Text(t.lsHelp, style: F.s(14.5, w: FontWeight.w700, c: th.acc)),
+              ),
+            ),
         ] else ...[
           Bubble(who: l.learner, zh: tried!, mine: true, showPy: false, showTr: false),
           LMain(label: t.lsNext, onTap: widget.onNext),
