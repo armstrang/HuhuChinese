@@ -676,6 +676,8 @@ void runs() {
             await t.pump(const Duration(milliseconds: 300));
             await t.tap(find.text(app.t.ptNext));
             await t.pump(const Duration(milliseconds: 300));
+            // a second frame: the faded-out question leaves the tree only now
+            await t.pump(const Duration(milliseconds: 100));
           }
           if (kind == 'gap') {
             await t.tap(find.byType(OptBtn).at(1));

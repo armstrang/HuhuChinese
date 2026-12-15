@@ -29,6 +29,8 @@ List<Word> loadVocab({bool band = false}) {
       f: (r['f'] as num?)?.toDouble(),
       g: r['g'],
       pm: l <= 6 && (r['m'] as String).split(';')[0].length <= 28 ? 1 : 0,
+      nt: ((r['nt'] as List?) ?? const []).map((x) => (x as num).toInt()).toList(),
+      k: r['k'],
     );
     w.m['id'] = r['m'];
     w.t['id'] = r['t'];
