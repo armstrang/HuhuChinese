@@ -1,4 +1,5 @@
-# HSK 1 grammar points, after the official HSK 3.0 grammar syllabus (GF0025-2021), level 1.
+# HSK 1 grammar points, after the 2025 HSK syllabus grammar list (新版HSK考试大纲 2025), level 1; points the 2021
+# standard (GF0025-2021) put elsewhere carry their old id (i:) and a "# 2025:" line.
 # Block: "= cat | 中文名 | formula", then "k:" words that show the point (they find example sentences and are the
 # gap in practice; empty = reading only), optional "m:" a regex a sentence must match, the explanation per language,
 # optional "ex:" own example "汉字 | pinyin | id | en | th | vi".
@@ -8,6 +9,7 @@
 = S | "是"字句 | A + 是 + B
 t: 1
 v: h2 1, yct 1, bct A
+# 2025 check: level not confirmed against the 2025 list (its 2021 row (“是”字句 （1）表示等同或类属；（2）表示说明或特征；（3）表示存在) is another point)
 i: 1-036
 n: shì zì jù | Bilang "adalah": 是 | Saying "is": 是 | พูดว่า "เป็น / คือ": 是 | Nói "là": 是
 fs: 主语 + 是 + 名词
@@ -29,6 +31,7 @@ e: @w [1 这] [2 是] [3 我 的 电话 号码] ， 请 您 记 一下 。 | Zh�
 = S | "有"字句 | 主语 + 有 + 名词
 t: 1
 v: h2 1, yct 2, bct A
+# 2025 check: level not confirmed against the 2025 list (its 2021 row (“有”字句 “有”字句1：（1）表示领有；（2）表示存在) is another point)
 i: 1-037
 n: yǒu zì jù | Bilang "punya" dan "ada": 有 | Saying "have" and "there is": 有 | พูดว่า "มี": 有 | Nói "có": 有
 fs: 主语 + 有 + 名词
@@ -50,6 +53,7 @@ e: @w [1 经理 今天] [2 没有] [3 时间] ， 请 您 明天 再 来 。 | J
 = S | 用"吗"提问 | 陈述句 + 吗？
 t: 1
 v: h2 1, yct 1, bct A
+# 2025 check: level not confirmed against the 2025 list (2021:  用“吗”提问)
 i: 1-045
 n: yòng "ma" tíwèn | Bertanya "ya atau tidak?": 吗 | Yes/no questions: 吗 | ถามว่า "ใช่ไหม": 吗 | Câu hỏi có/không: 吗
 fs: 陈述句 + 吗
@@ -70,6 +74,7 @@ e: @w [1 这 个 星期 您 有 时间] [2 吗] ？ | Zhè ge xīngqī nín yǒu
 = S | 用疑问代词提问 | 疑问代词在答案的位置
 t: 1
 v: h2 1, yct 2, bct A
+# 2025 check: level not confirmed against the 2025 list (its 2021 row ( 用“多、多少、几、哪、哪儿、哪里、哪些、什么、谁、怎么”提问) is another point)
 i: 1-046
 n: yòng yíwèn dàicí tíwèn | Bertanya apa, siapa, di mana | Asking what, who, where | ถามว่า อะไร ใคร ที่ไหน | Hỏi gì, ai, ở đâu
 fs: 主语 + 动词 + 疑问代词
@@ -114,6 +119,7 @@ e: @w [1 经理] [2 很] [3 高兴] ， 谢谢 您 的 帮助 。 | Jīnglǐ hě
 = S | 名词谓语句 | 主语 + 名词(时间/年龄/价钱)
 t: 1
 v: h2 1, yct 2, bct A
+# 2025 check: level not confirmed against the 2025 list (its 2021 row (引出对象 比) is another point)
 i: 1-018
 n: míngcí wèiyǔjù | Bilang umur, harga, tanggal | Saying age, price and date | บอกอายุ ราคา วันที่ | Nói tuổi, giá, ngày
 fs: 主语 + 名词{umur / harga / tanggal|age / price / date|อายุ / ราคา / วันที่|tuổi / giá / ngày}
@@ -154,6 +160,7 @@ e: @y [1 小 猫] [2 喝] [3 水] 。 | Xiǎo māo hē shuǐ. | Anak kucing minu
 = S | 存现句 | 地方 + 有 + 人/东西
 t: 8
 v: h2 1, yct 2
+# 2025 check: level not confirmed against the 2025 list (its 2021 row (比较句 比较句1：（1）A比B +形容词（2）A没有B +形容词) is another point)
 i: 1-038
 n: cúnxiànjù | "Di tempat ini ada …" | "There is … here" | "ที่นี่มี …" | "Ở chỗ này có …"
 fs: 地方 + 有 + 名词
@@ -173,6 +180,7 @@ e: @y [1 书包 里] [2 有] [3 三 本 书] 。 | Shūbāo li yǒu sān běn sh
 = S | 连动句 | 主语 + 动词1 + 动词2
 t: 6
 v: h2 1, yct 2, bct A
+# 2025 check: level not confirmed against the 2025 list (its 2021 row ( 用“还是”提问) is another point)
 i: 1-047
 n: liándòngjù | Pergi ke … untuk …: dua kata kerja | Go somewhere to do something: two verbs | ไปที่ … เพื่อ …: กริยาสองตัว | Đi đâu để làm gì: hai động từ
 fs: 主语 + 去/来 + 地方 + 动词
@@ -194,6 +202,7 @@ e: @w [1 他] [2 去] [3 机场] [4 接 客人] 。 | Tā qù jīchǎng jiē kè
 = S | 正反疑问 | 动词 + 不 + 动词？
 t: 1
 v: h2 2, yct 3, bct A
+# 2025 check: level not confirmed against the 2025 list (2021:  用正反疑问形式提问)
 i: 1-048
 n: zhèngfǎn yíwèn | Bertanya "mau atau tidak?": 去不去 | Asking "do or don't?": 去不去 | ถามว่า "ไปหรือไม่ไป": 去不去 | Hỏi "có … không": 去不去
 fs: 动词 + 不 + 动词
@@ -217,6 +226,7 @@ e: @w [1 这 个 价格{harga|price|ราคา|giá} 您 满意] [2 不] [3 �
 = S | 双宾语句 | 动词 + 人 + 东西
 t: 6
 v: h2 2, yct 3, bct A
+# 2025 check: level not confirmed against the 2025 list ()
 i: 1-049
 n: shuāngbīnyǔjù | Memberi seseorang sesuatu: dua objek | Give someone something: two objects | ให้ใครบางอย่าง: กรรมสองตัว | Đưa ai cái gì: hai tân ngữ
 fs: 动词 + 人 + 东西
@@ -239,6 +249,7 @@ e: @w 我 [1 送] [2 您] [3 一 本 书] ， 请 收 下 。 | Wǒ sòng nín y
 = S | 祈使句 | 请/别 + 动词
 t: 1
 v: h2 1, yct 2, bct A
+# 2025 check: level not confirmed against the 2025 list (2021: 祈使句 祈使句)
 i: 1-034
 n: qíshǐjù | Meminta dan melarang: 请, 别 | Asking and forbidding: 请, 别 | ขอร้องและห้าม: 请 别 | Mời và cấm: 请, 别
 fs: 请/别 + 动词
@@ -259,6 +270,7 @@ e: @w [1 别] [2 担心] ， 我们 会 帮 您 。 | Bié dānxīn, wǒmen huì
 = S | 感叹句 | 太 + 形容词 + 了！
 t: 1
 v: h2 1, yct 2
+# 2025 check: level not confirmed against the 2025 list (2021: 感叹句 感叹句)
 i: 1-035
 n: gǎntànjù | Berseru: "bagus sekali!" | Exclaiming: "great!" | อุทาน: "ดีมาก!" | Câu cảm thán: "tuyệt quá!"
 fs: 太 + 形容词 + 了{(sekali!)|(so …!)|(จัง)|(quá)}
@@ -277,6 +289,7 @@ e: @y 这 只 小 猫 [1 太] [2 小] [3 了] ！ | Zhè zhī xiǎo māo tài xi
 = S | 疑问句类型 | 吗 / 疑问代词 / 正反 / 还是
 t: 1
 v: h2 1, yct 2
+# 2025 check: level not confirmed against the 2025 list (2021: 疑问句 （1）是非问句（2）特指问句（3）选择问句（4）正反问句)
 i: 1-033
 n: yíwènjù lèixíng | Empat cara bertanya | Four ways to ask | สี่วิธีตั้งคำถาม | Bốn cách đặt câu hỏi
 fs: 句子 + 吗/什么/谁/还是
@@ -293,6 +306,7 @@ e: @y [1 这 是 你 的 书包] [2 吗] ？ | Zhè shì nǐ de shūbāo ma? | I
 
 = S | 主语 | 谁/什么 + 做什么
 t: 1
+# 2025 check: level not confirmed against the 2025 list (its 2021 row ( 名词、代词或名词性短语作主语) is another point)
 i: 1-024
 n: zhǔyǔ | Subjek: siapa yang melakukan | Subject: who does it | ประธาน: ใครเป็นผู้ทำ | Chủ ngữ: ai làm
 fs: 主语 + 动词
@@ -309,6 +323,7 @@ e: @w [1 王 先生] [2 明天 来 公司] 。 | Wáng xiānsheng míngtiān lá
 
 = S | 谓语 | 主语 + 谓语
 t: 1
+# 2025 check: level not confirmed against the 2025 list (its 2021 row ( 动词或动词性短语、形容词或形容词性短语作谓语) is another point)
 i: 1-025
 n: wèiyǔ | Predikat: cerita tentang subjek | Predicate: what is said about the subject | ภาคแสดง: สิ่งที่บอกเกี่ยวกับประธาน | Vị ngữ: điều nói về chủ ngữ
 fs: 主语 + 谓语
@@ -325,6 +340,7 @@ e: @w [1 会议] [2 九 点 开始] 。 | Huìyì jiǔ diǎn kāishǐ. | Rapatny
 
 = S | 宾语 | 动词 + 宾语
 t: 1
+# 2025 check: level not confirmed against the 2025 list (its 2021 row ( 名词、代词或名词性短语作宾语) is another point)
 i: 1-026
 n: bīnyǔ | Objek: sesudah kata kerja | Object: after the verb | กรรม: อยู่หลังกริยา | Tân ngữ: sau động từ
 fs: 动词 + 宾语
@@ -341,6 +357,7 @@ e: @w 我 下午 [1 给] [2 您] 打 电话 。 | Wǒ xiàwǔ gěi nín dǎ dià
 
 = S | 定语 | 定语 + (的) + 名词
 t: 1
+# 2025 check: level not confirmed against the 2025 list (its 2021 row ( 名词性词语、形容词性词语、数量短语作定语) is another point)
 i: 1-027
 n: dìngyǔ | Menjelaskan benda: "bukuku" | Describing a noun: "my book" | ขยายคำนาม: "หนังสือของฉัน" | Bổ nghĩa danh từ: "sách của tôi"
 fs: 定语 + 的 + 名词
@@ -359,6 +376,7 @@ e: @w 这 是 [1 王 经理] [2 的] [3 电话] 。 | Zhè shì Wáng jīnglǐ d
 
 = S | 状语 | 主语 + 状语(时间/地方/方式) + 动词
 t: 1
+# 2025 check: level not confirmed against the 2025 list (its 2021 row ( 副词、形容词作状语；  表示时间、处所的词语作状语) is another point)
 i: 1-028
 n: zhuàngyǔ | Kapan, di mana, bagaimana: sebelum kata kerja | When, where, how: before the verb | เมื่อไร ที่ไหน อย่างไร: อยู่หน้ากริยา | Khi nào, ở đâu, thế nào: trước động từ
 fs: 主语 + 状语 + 动词
@@ -393,6 +411,7 @@ e: @w [1 欢迎{selamat datang|welcome|ยินดีต้อนรับ|hoan
 
 = S | 陈述句 | 主语 + 谓语。
 t: 1
+# 2025 check: level not confirmed against the 2025 list (2021: 陈述句 陈述句)
 i: 1-032
 n: chénshùjù | Kalimat berita | Statements | ประโยคบอกเล่า | Câu kể
 fs: 主语 + 谓语
@@ -407,9 +426,28 @@ e: @d [1 今天] [2 不 冷] 。 | Jīntiān bù lěng. | Hari ini tidak dingin.
 e: @s [1 我] [2 在 北京 学 汉语] 。 | Wǒ zài Běijīng xué Hànyǔ. | Saya belajar Mandarin di Beijing. | I'm studying Chinese in Beijing. | ฉันเรียนภาษาจีนอยู่ที่ปักกิ่ง | Tôi học tiếng Trung ở Bắc Kinh.
 e: @w [1 我们 公司] [2 在 上海] 。 | Wǒmen gōngsī zài Shànghǎi. | Perusahaan kami di Shanghai. | Our company is in Shanghai. | บริษัทของเราอยู่ที่เซี่ยงไฮ้ | Công ty chúng tôi ở Thượng Hải.
 
+= S | 主谓句3：名词谓语句 | 今天星期一 / 他北京人
+t: 1
+v: h2 1
+# 2025: moved from HSK 2 (2025 grammar no. 44), Josh 14 Dec 2026
+i: 2-054
+n: zhǔwèijù 3: míngcí wèiyǔjù | Bilang asal, tanggal, umur tanpa 是 | Origin, date, age without 是 | บอกที่มา วันที่ อายุ ไม่ใช้ 是 | Nói quê, ngày, tuổi không cần 是
+fs: 主语 + 名词
+k:
+id: Kalimat dengan predikat kata benda: asal, tanggal, umur: 他北京人, 今天十号.
+en: Sentences with a noun predicate: origin, date, age: 他北京人, 今天十号.
+th: ประโยคที่ภาคแสดงเป็นคำนาม ถิ่นเกิด วันที่ อายุ 他北京人 今天十号
+vi: Câu vị ngữ danh từ: quê quán, ngày, tuổi: 他北京人, 今天十号.
+e: @d [1 他] [2 上海 人] 。 | Tā Shànghǎi rén. | Dia orang Shanghai. | He's from Shanghai. | เขาเป็นคนเซี่ยงไฮ้ | Anh ấy người Thượng Hải.
+e: @d [1 明天] [2 星期 六] 。 | Míngtiān xīngqīliù. | Besok hari Sabtu. | Tomorrow is Saturday. | พรุ่งนี้วันเสาร์ | Ngày mai thứ bảy.
+e: @d [1 我 女儿] [2 十 岁] 。 | Wǒ nǚ'ér shí suì. | Putri saya sepuluh tahun. | My daughter is ten. | ลูกสาวฉันอายุสิบขวบ | Con gái tôi mười tuổi.
+e: @s [1 今天] [2 三 号] ， 下 个 星期 考试 。 | Jīntiān sān hào, xià ge xīngqī kǎoshì. | Hari ini tanggal tiga, minggu depan ujian. | Today is the 3rd; the exam is next week. | วันนี้วันที่สาม สัปดาห์หน้าสอบ | Hôm nay mùng ba, tuần sau thi.
+e: @w [1 会议] [2 明天 上午 十 点] 。 | Huìyì míngtiān shàngwǔ shí diǎn. | Rapatnya besok jam sepuluh pagi. | The meeting is tomorrow at 10 a.m. | ประชุมพรุ่งนี้สิบโมงเช้า | Cuộc họp lúc mười giờ sáng mai.
+
 = F | 并列复句 | 分句1，分句2
 t: 9
 v: h2 2, yct 3
+# 2025 check: level not confirmed against the 2025 list (its 2021 row (并列复句 （1）不用关联词语  （2）用关联词语：一边……，一边……；……，也……) is another point)
 i: 1-039
 n: bìngliè fùjù | Dua kalimat berdampingan | Two sentences side by side | สองประโยคเคียงกัน | Hai câu song song
 fs: 分句1 ， 分句2
@@ -429,6 +467,7 @@ e: @y [1 哥哥 看 书] ， [2 我 画 画儿{gambar|pictures|รูป|tranh}]
 = U | 结构助词：的 | 定语 + 的 + 名词
 t: 1
 v: h2 1, yct 2, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 1:的1; 2:呢4、吧2、的2、啊1)
 i: 1-020
 n: jiégòu zhùcí "de" | "Punya siapa": 的 | Whose: 的 | ของใคร: 的 | Của ai: 的
 fs: 人 + 的 + 东西
@@ -510,6 +549,7 @@ e: @y [1 我 七 岁] [2 了] ！ | Wǒ qī suì le! | Aku sudah tujuh tahun! | 
 = U | 语气助词：吧/了/吗/呢 | 句子 + 吗/吧/呢/了
 t: 1
 v: h2 1, yct 1, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 1:了1; 1:吧1、了2 、吗、呢1、呢2、呢3; 2:呢4、吧2、的2、啊1)
 i: 1-022
 n: yǔqì zhùcí | Partikel akhir kalimat: 吗 吧 呢 了 | Sentence-end particles: 吗 吧 呢 了 | คำลงท้าย: 吗 吧 呢 了 | Trợ từ cuối câu: 吗 吧 呢 了
 fs: 句子 + 吗/吧/呢/了{tanya / ajak / bagaimana / berubah|ask / suggest / what about / change|ถาม / ชวน / ล่ะ / เปลี่ยน|hỏi / rủ / thì sao / đổi}
@@ -531,6 +571,7 @@ e: @w [1 会 已经 开始] [2 了] ， 请 您 快 一 点 。 | Huì yǐjīng 
 = A | 进行态 | 正在/在 + 动词 (+ 呢)
 t: 3
 v: h2 2, yct 3, bct A
+# 2025 check: level not confirmed against the 2025 list (2021: 进行态 （1）……在/正在+动词  （2）……在/正/正在+动词……+呢  （3）……呢)
 i: 1-042
 n: jìnxíngtài | Sedang …: 在, 正在 | Doing it now: 在, 正在 | กำลัง …: 在 正在 | Đang …: 在, 正在
 fs: 主语 + 正在/在{sedang|be -ing|กำลัง|đang} + 动词
@@ -552,6 +593,7 @@ e: @w [1 我们] [2 正在] [3 看 您 的 文件{berkas|document|เอกส�
 = P | 人称代词 | 我/你/他/她/我们/你们/他们
 t: 1
 v: h2 1, yct 1, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 1:我、你、您、他、她、我们、你们、他们、她们、它、它们、大家; 7:我)
 i: 1-005
 n: rénchēng dàicí | Aku, kamu, dia: kata ganti orang | I, you, he: personal pronouns | ฉัน เธอ เขา: สรรพนามบุคคล | Tôi, bạn, anh ấy: đại từ nhân xưng
 fs: 我/你/他/她/我们/你们/他们 + 动词
@@ -572,6 +614,7 @@ e: @w [1 他们] [2 在] 办公室 等 您 。 | Tāmen zài bàngōngshì děng
 = P | 指示代词 | 这/那/这儿/那儿/这里/那里
 t: 1
 v: h2 1, yct 1, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 1:这、那、这儿、那儿、这里、那里、这些、那些、有的、这个、那个、有些; 3:别的、其他)
 i: 1-006
 n: zhǐshì dàicí | Ini dan itu: 这, 那 | This and that: 这, 那 | นี่และนั่น: 这 那 | Này và kia: 这, 那
 fs: 这/那 + 是 + 名词
@@ -612,6 +655,7 @@ e: @w 经理 [1 几] 点 来 ？ | Jīnglǐ jǐ diǎn lái? | Jam berapa manajer
 = N | 方位名词 | 名词 + 上/下/里/外/前/后/旁边
 t: 2
 v: h2 1, yct 2, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 1:上、下、里、外、前、后; 2:左、右; 3:东、南、西、北、北方、东方、南方、西方、中间)
 i: 1-001
 n: fāngwèi míngcí | Di atas, di dalam: kata letak | On, in, beside: place words | บน ใน ข้าง: คำบอกตำแหน่ง | Trên, trong, cạnh: từ chỉ vị trí
 fs: 名词 + 上/里/旁边/前面/后面/下面
@@ -633,6 +677,7 @@ e: @w 银行 在 [1 公司] [2 旁边] 。 | Yínháng zài gōngsī pángbiān.
 = N | 名量词 | 数词 + 个/本/口… + 名词
 t: 2
 v: h2 1, yct 1, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 3:口、回、遍、声)
 i: 1-008
 n: míng liàngcí | Menghitung benda: kata satuan | Counting things: measure words | นับสิ่งของ: ลักษณนาม | Đếm đồ vật: lượng từ
 fs: 数词 + 量词 + 名词
@@ -655,6 +700,7 @@ e: @w 请 给 客人 [1 三] [2 杯] [3 茶] 。 | Qǐng gěi kèrén sān bēi 
 = N | 数词 | 一 到 十，百
 t: 2
 v: h2 1, yct 1, bct A
+# 2025 check: level not confirmed against the 2025 list (its 2021 row ( 一、二/两、三、四、五、六、七、八、九、零；十、百；半) is another point)
 i: 1-007
 n: shùcí | Angka 1 sampai 100 | Numbers 1 to 100 | ตัวเลข 1 ถึง 100 | Số từ 1 đến 100
 fs: 数{puluhan|tens|หลักสิบ|hàng chục} + 十 + 数{satuan|ones|หลักหน่วย|hàng đơn vị}
@@ -676,6 +722,7 @@ e: @w 今天 来 了 [1 四] [2 十] [3 二] 位 客人 。 | Jīntiān lái le 
 = N | 数量短语 | 数词 + 量词
 t: 2
 v: h2 1, yct 1, bct A
+# 2025 check: level not confirmed against the 2025 list (its 2021 row (其他结构类型 数量短语) is another point)
 i: 1-023
 n: shùliàng duǎnyǔ | Jumlah: angka + satuan | Amounts: number + measure word | จำนวน: ตัวเลข + ลักษณนาม | Số lượng: số + lượng từ
 fs: 数词 + 量词
@@ -697,6 +744,7 @@ e: @w 经理 要 [1 一] [2 杯] 咖啡 。 | Jīnglǐ yào yì bēi kāfēi. | 
 = N | 时量词 | 分钟/小时/天/年
 t: 2
 v: h2 2, yct 3, bct A
+# 2025 check: level not confirmed against the 2025 list ()
 i: 1-051
 n: shí liàngcí | Berapa lama: menit, jam, hari | How long: minutes, hours, days | นานเท่าไร: นาที ชั่วโมง วัน | Bao lâu: phút, giờ, ngày
 fs: 动词 + 数词 + 分钟/小时/天/年/星期
@@ -717,6 +765,7 @@ e: @w 我 在 北京 [1 住] [2 三] [3 天] 。 | Wǒ zài Běijīng zhù sān 
 = N | 序数表达法 | 第 + 数词
 t: 2
 v: h2 2, yct 3, bct A
+# 2025 check: level not confirmed against the 2025 list ()
 i: 1-053
 n: xùshù | Urutan: pertama, kedua: 第 | Order: first, second: 第 | ลำดับ: ที่หนึ่ง ที่สอง: 第 | Thứ tự: thứ nhất, thứ hai: 第
 fs: 第 + 数词
@@ -758,6 +807,7 @@ e: @w 请 付{membayar|pay|จ่าย|trả} [1 三十] [2 块] 。 | Qǐng f�
 = E | 时间表示法 | 年 → 月 → 日 → 点 → 分
 t: 2
 v: h2 1, yct 2, bct A
+# 2025 check: level not confirmed against the 2025 list (2021:  （1）年、月、日、星期表示法（2）钟点表示法)
 i: 1-044
 n: shíjiān biǎoshìfǎ | Bilang tanggal dan jam | Saying dates and times | บอกวันที่และเวลา | Nói ngày giờ
 fs: 数词 + 年/月/号/点/分/星期
@@ -779,6 +829,7 @@ e: @w 我们 在 [1 九] [2 月] 开 会 。 | Wǒmen zài jiǔ yuè kāi huì. 
 = A | 程度副词 | 很/太/非常/真 + 形容词
 t: 5
 v: h2 1, yct 1, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 1:非常、很、太、真、有（一）点儿; 2:多、好、最)
 i: 1-009
 n: chéngdù fùcí | Sangat, terlalu: 很 太 非常 | Very, too: 很 太 非常 | มาก เกินไป: 很 太 非常 | Rất, quá: 很 太 非常
 fs: 很/太/非常/真/最 + 形容词
@@ -799,6 +850,7 @@ e: @w 您 的 汉语 [1 真] [2 好] ！ | Nín de Hànyǔ zhēn hǎo! | Bahasa 
 = A | 范围副词：都/一起 | 主语 + 都/一起 + 动词
 t: 4
 v: h2 1, yct 2, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 1:都1; 2:一起; 2:都2、就2、还是1)
 i: 1-010
 n: dōu / yìqǐ | Semua dan bersama: 都, 一起 | All and together: 都, 一起 | ทั้งหมดและด้วยกัน: 都 一起 | Đều và cùng nhau: 都, 一起
 fs: 主语 + 都/一起 + 动词
@@ -820,6 +872,7 @@ e: @w [1 大家] [2 都] [3 来] 了 。 | Dàjiā dōu lái le. | Semua orang s
 = A | 时间副词 | 现在/马上/正在 + 动词
 t: 3
 v: h2 2, yct 3, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 1:在、正在; 2:还2、已经、有时（候）、快、快要、正; 3:才1、马上、先、一会儿、刚、刚刚、一直)
 i: 1-011
 n: shíjiān fùcí | Kapan: sekarang, segera, dulu | When: now, right away, first | เมื่อไร: ตอนนี้ ทันที ก่อน | Khi nào: bây giờ, ngay, trước
 fs: 现在/马上/先/正在/再 + 动词
@@ -840,6 +893,7 @@ e: @w 请 [1 再] [2 说] 一 次 。 | Qǐng zài shuō yí cì. | Tolong katak
 = A | 频率、重复副词 | 常常/再/也 + 动词
 t: 4
 v: h2 2, yct 3, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 1:再1; 2:常、经常; 2:再2、就1; 3:总、总是、又、常常)
 i: 1-012
 n: pínlǜ fùcí | Sering dan lagi: 常常, 再, 又 | Often and again: 常常, 再, 又 | บ่อยและอีก: 常常 再 又 | Thường và lại: 常常, 再, 又
 fs: 常常/再/又 + 动词
@@ -861,6 +915,7 @@ e: @w 经理 [1 又] [2 开 会] 了 。 | Jīnglǐ yòu kāi huì le. | Manajer
 = A | 关联副词：还/也 | 也/还 + 动词
 t: 4
 v: h2 2, yct 2
+# 2025 check: level not confirmed against the 2025 list (words split: 1:还1、也; 2:还2、已经、有时（候）、快、快要、正; 3:比较、还3、更、特别、挺、有些、越、极; 4:才4、就5、并1、还4、竟然、究竟、正好、到底、难道、千万、确实、只好、差（一）点儿)
 i: 1-013
 n: yě / hái | Juga dan masih: 也, 还 | Also and still: 也, 还 | ด้วยและยัง: 也 还 | Cũng và vẫn: 也, 还
 fs: 主语 + 也/还 + 动词
@@ -879,6 +934,7 @@ e: @y [1 我] [2 也] [3 有] 一 只{ekor|(for animals)|ตัว|con} 小 猫 
 = A | 否定副词：不/没/别 | 不/没/别 + 动词
 t: 1
 v: h2 1, yct 1, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 1:不、没（有）、不要; 2:别)
 i: 1-014
 n: fǒudìng fùcí | Tidak, belum, jangan: 不 没 别 | Not, didn't, don't: 不 没 别 | ไม่ ไม่ได้ อย่า: 不 没 别 | Không, chưa, đừng: 不 没 别
 fs: 不/没/别 + 动词
@@ -938,9 +994,32 @@ e: @w [1 我] [2 和] [3 经理] [4 一起 去 开 会] 。 | Wǒ hé jīnglǐ y
 e: @w [1 他] [2 对] [3 客人] [4 很 客气{sopan|polite|สุภาพ|khách sáo}] 。 | Tā duì kèrén hěn kèqi. | Dia sangat sopan kepada tamu. | He is very polite to guests. | เขาสุภาพกับแขกมาก | Anh ấy rất lịch sự với khách.
 e: @w [1 我] [2 跟] [3 王 先生] [4 说 过 话] 。 | Wǒ gēn Wáng xiānsheng shuō guo huà. | Saya pernah berbicara dengan Tuan Wang. | I have spoken with Mr. Wang before. | ฉันเคยคุยกับคุณหวังแล้ว | Tôi đã từng nói chuyện với ông Vương.
 
+= R | 介词：对 | 对 + 人/事 + 形容词/动词
+t: 7
+v: h2 2, yct 3, bct A
+# 2025: moved from HSK 2 (2025 grammar no. 22), Josh 14 Dec 2026
+i: 2-025
+n: jiècí "duì" | Terhadap: 对 | Towards, for: 对 | ต่อ สำหรับ: 对 | Đối với: 对
+fs: 对 + 人/事 + 形容词
+k: 对
+m: 对.{1,6}(很|不|感|有|来说|好)
+id: 对 = terhadap: 他对我很好, 我对音乐感兴趣.
+en: 对 is towards someone or something: 他对我很好, 我对音乐感兴趣.
+th: 对 คือต่อ 他对我很好 我对音乐感兴趣
+vi: 对 là đối với: 他对我很好, 我对音乐感兴趣.
+e: @d 运动 [1 对] [2 身体] [3 好] 。 | Yùndòng duì shēntǐ hǎo. | Olahraga bagus untuk tubuh. | Exercise is good for you. | การออกกำลังกายดีต่อสุขภาพ | Thể thao tốt cho sức khỏe.
+e: @d 她 [1 对] [2 我] 很 [3 热情] 。 | Tā duì wǒ hěn rèqíng. | Dia sangat ramah kepada saya. | She's very warm towards me. | เธอต้อนรับฉันอย่างอบอุ่น | Cô ấy rất nhiệt tình với tôi.
+e: @s 我 [1 对] [2 中国 历史] 很 [3 感 兴趣] 。 | Wǒ duì Zhōngguó lìshǐ hěn gǎn xìngqù. | Saya sangat tertarik dengan sejarah Tiongkok. | I'm very interested in Chinese history. | ฉันสนใจประวัติศาสตร์จีนมาก | Tôi rất hứng thú với lịch sử Trung Quốc.
+e: @w 王 经理 [1 对] [2 这 个 结果] 很 [3 满意] 。 | Wáng jīnglǐ duì zhège jiéguǒ hěn mǎnyì. | Manajer Wang sangat puas dengan hasil ini. | Manager Wang is very pleased with this result. | ผู้จัดการหวังพอใจกับผลนี้มาก | Giám đốc Vương rất hài lòng với kết quả này.
+e: @y 老师 [1 对] [2 我们] 很 [3 好] 。 | Lǎoshī duì wǒmen hěn hǎo. | Guru sangat baik kepada kami. | Our teacher is very kind to us. | ครูใจดีกับพวกเรามาก | Cô giáo rất tốt với chúng tớ.
+e: @w 我 [1 对] [2 这 个 工作] [3 很 满意] 。 | Wǒ duì zhè ge gōngzuò hěn mǎnyì. | Saya sangat puas dengan pekerjaan ini. | I'm very satisfied with this job. | ฉันพอใจกับงานนี้มาก | Tôi rất hài lòng với công việc này.
+e: @w 经理 [1 对] [2 您] [3 很 客气{sopan|polite|สุภาพ|khách sáo}] 。 | Jīnglǐ duì nín hěn kèqi. | Manajer sangat sopan kepada Anda. | The manager is very polite to you. | ผู้จัดการสุภาพกับท่านมาก | Giám đốc rất khách khí với ông/bà.
+e: @w 我 [1 对] [2 汉语] [3 有 兴趣] 。 | Wǒ duì Hànyǔ yǒu xìngqù. | Saya tertarik pada bahasa Mandarin. | I'm interested in Chinese. | ฉันสนใจภาษาจีน | Tôi có hứng thú với tiếng Hán.
+
 = C | 连接词：和/跟/还是 | A + 和 + B ／ A + 还是 + B？
 t: 7
 v: h2 1, yct 3, bct A
+# 2025 check: level not confirmed against the 2025 list (words split: 1:和2; 2:跟2; 2:但、但是、那、虽然、还是2、因为2、所以)
 i: 1-019
 n: hé / gēn / háishi | "Dan" dan "atau": 和, 还是 | "And" and "or": 和, 还是 | "และ" กับ "หรือ": 和 还是 | "Và" và "hay": 和, 还是
 fs: A + 和/还是 + B
@@ -1002,6 +1081,7 @@ e: @w [1 经理] [2 想] [3 见 您] 。 | Jīnglǐ xiǎng jiàn nín. | Manajer
 = V | 离合词 | 见面 → 见了面 / 见过两次面
 t: 6
 v: h2 3
+# 2025 check: level not confirmed against the 2025 list (its 2021 row (引出时间、处所 从1) is another point)
 i: 1-015
 n: líhécí | Kata kerja yang bisa dipisah: 见面 | Split verbs: 见面 | กริยาแยกได้: 见面 | Động từ ly hợp: 见面
 fs: 动词{bagian kerja|verb part|ส่วนกริยา|phần động từ} + 了/过{(sudah / pernah)|(done / ever)|(แล้ว / เคย)|(rồi / từng)} + 宾语{bagian benda|object part|ส่วนกรรม|phần tân ngữ}
@@ -1020,6 +1100,7 @@ e: @w 我 和 客人 [1 见] [2 了] [3 面{(ketemu) muka|(meet) face|(พบ) �
 = K | 数量补语 | 动词 + 次/一下
 t: 6
 v: h2 2, yct 3, bct A
+# 2025 check: level not confirmed against the 2025 list ()
 i: 1-050
 n: shùliàng bǔyǔ | Berapa kali: 一下, 次 | How many times: 一下, 次 | กี่ครั้ง: 一下 次 | Mấy lần: 一下, 次
 fs: 动词 + 一下/次{sebentar / … kali|a bit / … times|สักหน่อย / … ครั้ง|một chút / … lần}
@@ -1037,9 +1118,29 @@ e: @w 请 您 [1 看] [2 一下] 。 | Qǐng nín kàn yíxià. | Mohon Anda lih
 e: @w 我 [1 去 过] 上海 三 [2 次] 。 | Wǒ qù guo Shànghǎi sān cì. | Saya sudah tiga kali ke Shanghai. | I have been to Shanghai three times. | ฉันเคยไปเซี่ยงไฮ้สามครั้ง | Tôi đã đến Thượng Hải ba lần.
 e: @w 请 您 [1 等] [2 一下] ， 经理 马上 来 。 | Qǐng nín děng yíxià, jīnglǐ mǎshàng lái. | Mohon tunggu sebentar, manajer segera datang. | Please wait a moment; the manager is coming right away. | กรุณารอสักครู่ ผู้จัดการจะมาเดี๋ยวนี้ | Xin ông/bà đợi một chút, giám đốc đến ngay.
 
+= K | 数量补语1：动词 + 动量补语 | 动词 + 了 + 两次
+t: 6
+v: h2 2, yct 3
+# 2025: moved from HSK 2 (2025 grammar no. 41), Josh 14 Dec 2026
+i: 2-052
+n: shùliàng bǔyǔ 1 | Sudah … kali: 了 + kali | Did it … times: 了 + times | ทำไป … ครั้ง: 了 + ครั้ง | Đã … mấy lần: 了 + lần
+fs: 动词 + 了/过 + 数词 + 次/遍/下
+k: 次|遍|下
+m: [^\s](了|过)[一二两三四五六七八九十几](次|遍|下)
+id: Berapa kali, setelah kata kerja: 我去过两次.
+en: How many times, after the verb: 我去过两次.
+th: จำนวนครั้งอยู่หลังกริยา 我去过两次
+vi: Số lần đặt sau động từ: 我去过两次.
+e: @d 我 [1 去] [2 过] [3 三] [4 次] 西安{Xi'an|Xi'an|ซีอาน|Tây An} 。 | Wǒ qù guo sān cì Xī'ān. | Saya sudah tiga kali ke Xi'an. | I've been to Xi'an three times. | ฉันเคยไปซีอานสามครั้ง | Tôi đã đến Tây An ba lần.
+e: @d 我 [1 找] [2 了] [3 两] [4 遍] ， 还是 没 找到 。 | Wǒ zhǎo le liǎng biàn, háishi méi zhǎodào. | Saya sudah mencari dua kali, tetap tidak ketemu. | I've looked twice and still can't find it. | ฉันหาไปสองรอบแล้ว ยังหาไม่เจอ | Tôi đã tìm hai lượt mà vẫn không thấy.
+e: @s 这 课 我 [1 听] [2 了] [3 五] [4 遍] 。 | Zhè kè wǒ tīng le wǔ biàn. | Pelajaran ini sudah saya dengarkan lima kali. | I've listened to this lesson five times. | บทนี้ฉันฟังไปห้ารอบ | Bài này tôi đã nghe năm lần.
+e: @w 这 个 问题 我们 [1 讨论] [2 过] [3 好 几] [4 次] 了 。 | Zhège wèntí wǒmen tǎolùn guo hǎo jǐ cì le. | Masalah ini sudah kita bahas berkali-kali. | We've discussed this issue several times. | ปัญหานี้เราคุยกันมาหลายครั้งแล้ว | Vấn đề này chúng ta đã bàn mấy lần rồi.
+e: @y 我 [1 敲{mengetuk|knocked|เคาะ|gõ}] [2 了] [3 三] [4 下] 门 。 | Wǒ qiāo le sān xià mén. | Aku mengetuk pintu tiga kali. | I knocked on the door three times. | ฉันเคาะประตูสามที | Tớ gõ cửa ba cái.
+
 = W | 词缀 | 老/第 + …，… + 子/们
 t: 1
 v: h2 2
+# 2025 check: level not confirmed against the 2025 list ()
 i: 1-052
 n: cízhuì | Awalan dan akhiran: 们, 子 | Prefixes and suffixes: 们, 子 | คำเติมหน้าและหลัง: 们 子 | Tiền tố và hậu tố: 们, 子
 fs: 名词 + 们/子
@@ -1058,6 +1159,7 @@ e: @w [1 同事] [2 们] 都 很 友好{ramah|friendly|เป็นมิตร|
 = E | 叹词 | 喂/哎/啊
 t: 10
 v: h2 1, yct 2, bct A
+# 2025 check: level not confirmed against the 2025 list ()
 i: 1-054
 n: tàncí | Seruan: halo, aduh, wah | Exclamations: hello, oh | คำอุทาน: ฮัลโหล โอ้ | Thán từ: alô, ôi
 fs: 喂/哎/啊 + 句子
@@ -1074,3 +1176,24 @@ e: @y [1 哎{eh|hey|อ้าว|ơ}] ， [2 你 看 ， 下 雪 了] ！ | Āi,
 e: @w [1 喂] ， [2 您 好 ， 我 找 王 经理] 。 | Wèi, nín hǎo, wǒ zhǎo Wáng jīnglǐ. | Halo, selamat siang, saya mencari Manajer Wang. | Hello, I'm looking for Manager Wang. | ฮัลโหล สวัสดีค่ะ ฉันขอสายผู้จัดการหวัง | A lô, chào ông/bà, tôi muốn gặp giám đốc Vương.
 e: @w [1 喂] ， [2 请问 经理 在 吗] ？ | Wèi, qǐngwèn jīnglǐ zài ma? | Halo, permisi, apakah manajer ada? | Hello, is the manager in? | ฮัลโหล ขอถามหน่อย ผู้จัดการอยู่ไหมคะ | A lô, xin hỏi giám đốc có ở đó không?
 e: @w [1 啊] ， [2 对不起 ， 我 来 晚 了] 。 | À, duìbuqǐ, wǒ lái wǎn le. | Ah, maaf, saya datang terlambat. | Ah, sorry, I'm late. | อ้อ ขอโทษค่ะ ฉันมาสาย | À, xin lỗi, tôi đến muộn rồi.
+
+= E | 叹词：喂 | 喂，……
+t: 10
+v: h2 1, yct 2, bct A
+# 2025: moved from HSK 2 (2025 grammar no. 27), Josh 14 Dec 2026
+i: 2-036
+n: tàncí "wèi" | Halo di telepon: 喂 | Hello on the phone: 喂 | ฮัลโหล: 喂 | Alô: 喂
+fs: 喂 ， 句子
+k: 喂
+id: 喂 = halo di telepon, atau memanggil seseorang.
+en: 喂 is hello on the phone, or calling someone.
+th: 喂 คือฮัลโหลทางโทรศัพท์ หรือเรียกคน
+vi: 喂 là a lô khi gọi điện, hoặc gọi ai đó.
+e: @d [1 喂] ， [2 是 小 李 吗] ？ | Wéi, shì Xiǎo Lǐ ma? | Halo, ini Xiao Li? | Hello, is that Xiao Li? | ฮัลโหล เสี่ยวหลี่ใช่ไหม | Alô, Tiểu Lý phải không?
+e: @d [1 喂] ， [2 你 听 得 见 吗] ？ | Wéi, nǐ tīng de jiàn ma? | Halo, kamu bisa dengar? | Hello, can you hear me? | ฮัลโหล ได้ยินไหม | Alô, bạn có nghe thấy không?
+e: @s [1 喂] ， [2 老师 ， 我 今天 生病 了] 。 | Wéi, lǎoshī, wǒ jīntiān shēngbìng le. | Halo, Pak Guru, hari ini saya sakit. | Hello, teacher, I'm sick today. | ฮัลโหล คุณครูคะ วันนี้หนูไม่สบาย | Alô, thưa thầy, hôm nay em bị ốm.
+e: @w [1 喂] ， [2 您 好 ， 请问 王 经理 在 吗] ？ | Wéi, nín hǎo, qǐngwèn Wáng jīnglǐ zài ma? | Halo, selamat siang, apakah Manajer Wang ada? | Hello, is Manager Wang there, please? | ฮัลโหล สวัสดีครับ ผู้จัดการหวังอยู่ไหมครับ | Alô, xin chào, xin hỏi giám đốc Vương có ở đó không ạ?
+e: @y [1 喂] ， [2 妈妈 ， 你 什么 时候 来 接 我] ？ | Wéi, māma, nǐ shénme shíhou lái jiē wǒ? | Halo, Ibu, kapan menjemputku? | Hello, Mom, when are you picking me up? | ฮัลโหล แม่ จะมารับหนูเมื่อไร | Alô, mẹ ơi, khi nào mẹ đến đón con?
+e: @w [1 喂] ， [2 请问 是 王 经理 吗] ？ | Wèi, qǐngwèn shì Wáng jīnglǐ ma? | Halo, permisi, apakah ini Manajer Wang? | Hello, is this Manager Wang? | ฮัลโหล ขอถามหน่อย ใช่ผู้จัดการหวังไหมคะ | A lô, xin hỏi có phải giám đốc Vương không?
+e: @w [1 喂] ， [2 我 是 北京 公司 的 小 李] 。 | Wèi, wǒ shì Běijīng gōngsī de Xiǎo Lǐ. | Halo, saya Xiao Li dari perusahaan Beijing. | Hello, this is Xiao Li from the Beijing company. | ฮัลโหล ฉันเสี่ยวหลี่จากบริษัทปักกิ่ง | A lô, tôi là Tiểu Lý của công ty Bắc Kinh.
+e: @w [1 喂] ， [2 您 好 ， 我 在 机场 等 您] 。 | Wèi, nín hǎo, wǒ zài jīchǎng děng nín. | Halo, selamat siang, saya menunggu Anda di bandara. | Hello, I'm waiting for you at the airport. | ฮัลโหล สวัสดีค่ะ ฉันรอท่านอยู่ที่สนามบิน | A lô, chào ông/bà, tôi đang đợi ở sân bay.
