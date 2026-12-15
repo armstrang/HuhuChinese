@@ -23,6 +23,11 @@ import re
 import sys
 import unicodedata
 
+
+def wid(d):
+    """a word's id as the app builds it (words.dart): level:hanzi, plus :k for a same-level second reading"""
+    return f"{d['l']}:{d['h']}" + (f":{d['k']}" if d.get('k') else '')
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, 'content', 'speak')
 FILES = ['1-dasar.txt', '2-menengah.txt', '3-lanjutan.txt']
@@ -259,7 +264,7 @@ def build(vocab):
     by_z = {}
     for d in vocab:
         if d.get('z') and d['l'] <= 6:
-            by_z.setdefault(d['z'], f"{d['l']}:{d['h']}")
+            by_z.setdefault(d['z'], wid(d))
     qtr = {}
     with open(os.path.join(SRC, 'questions.tsv'), encoding='utf8') as f:
         for line in f:

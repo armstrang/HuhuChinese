@@ -130,7 +130,7 @@ def sources():
         rows.append((cid, '', f'scenes/{cid}.svg'))
         spot_rows += [(cid, w, x, y, 'thing') for w, x, y in pts] + [(cid, k, x, y, 'person') for k, x, y in ppl]
     words = vocab()
-    known = {w['h']: w for w in words}
+    known = {w['h']: w for w in sorted(words, key=lambda w: (-w['l'], not w.get('k')))}  # the lowest level, the main reading
     for h in W:
         if h in known:
             files[f'words/{word_file(h)}.svg'] = svg(W[h](), WORD_BOX, WORD_BOX)

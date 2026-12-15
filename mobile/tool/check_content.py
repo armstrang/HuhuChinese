@@ -202,6 +202,20 @@ def check_titles(rep, ctx):
                 rep.problem('titles', '%s share the %s title "%s"' % (' '.join(ids), lang, title))
 
 
+def check_ids(rep, ctx):
+    """every word id (level:hanzi, plus :k for a same-level second reading, words.dart) is unique, and k is used only
+    where it is needed, so no existing id changes"""
+    ids = defaultdict(list)
+    for d in ctx['words']:
+        ids[(int(d['l']), d['h'])].append(d)
+    for (lv, h), ds in ids.items():
+        keys = [d.get('k') for d in ds]
+        if len(ds) == 1 and keys[0]:
+            rep.problem('ids', '%d:%s has k=%s but no other entry at its level' % (lv, h, keys[0]))
+        if len(ds) > 1 and (keys.count(None) != 1 or len(set(keys)) != len(keys)):
+            rep.problem('ids', '%d:%s: %d entries need one without k and a different k on each other one' % (lv, h, len(ds)))
+
+
 def check_meanings(rep, ctx):
     entries = defaultdict(list)
     for d in ctx['words']:
@@ -334,6 +348,7 @@ def main(argv):
     check_level(rep, ctx, update)
     check_pattern(rep, ctx)
     check_titles(rep, ctx)
+    check_ids(rep, ctx)
     check_meanings(rep, ctx)
     check_art(rep)
     check_secret(rep)

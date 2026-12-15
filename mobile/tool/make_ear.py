@@ -16,6 +16,11 @@ import os
 import sys
 import unicodedata
 
+
+def wid(d):
+    """a word's id as the app builds it (words.dart): level:hanzi, plus :k for a same-level second reading"""
+    return f"{d['l']}:{d['h']}" + (f":{d['k']}" if d.get('k') else '')
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 TONES = {'̄': 1, '́': 2, '̌': 3, '̀': 4}
@@ -92,7 +97,7 @@ def build(words):
                     continue
                 lv = max(da['l'], db['l'])
                 f = min(da.get('f') or 3, db.get('f') or 3)
-                cand.append((lv, -f, f"{da['l']}:{da['h']}", f"{db['l']}:{db['h']}", kind, da, db))
+                cand.append((lv, -f, wid(da), wid(db), kind, da, db))
     cand.sort(key=lambda x: (x[0], x[1]))
     used, per_lv, out, rep = {}, {}, [], []
     for lv, _, a, b, kind, da, db in cand:

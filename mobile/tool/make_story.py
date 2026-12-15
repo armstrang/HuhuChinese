@@ -184,7 +184,7 @@ def parse_q(raw):
 class Ctx:
     def __init__(self):
         self.vocab = load_vocab()
-        self.level = {w['h']: int(w['l']) for w in self.vocab}
+        self.level = {w['h']: int(w['l']) for w in sorted(self.vocab, key=lambda w: (-w['l'], not w.get('k')))}  # the lowest level
         self.lex = set(self.level)
         self.maxlen = max(len(h) for h in self.lex)
         self.cast = load_cast()
@@ -351,7 +351,7 @@ DIGIT = dict(zip(NUM, ['líng', 'yī', 'èr', 'sān', 'sì', 'wǔ', 'liù', 'qī
 def draft_pinyin(cx, text):
     """a first pinyin line from the word list's own readings (一/不 changes, numbers, names); read it over by hand:
     some readings depend on the sense (得 děi, 数 shù, 长 zhǎng …)"""
-    byh = {w['h']: w for w in cx.vocab}
+    byh = {w['h']: w for w in sorted(cx.vocab, key=lambda w: (-w['l'], not w.get('k')))}  # the lowest level, the main reading
     char = {}  # a hanzi that is no word alone: its reading in the first word that has it
     for w in cx.vocab:
         if len(w['h']) == len(w['s']):

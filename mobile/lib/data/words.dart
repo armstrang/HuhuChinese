@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'pinyin.dart';
 
 class WordCols {
-  final int l, n, u, h, p, s, z, zp, f, g, pm, nt;
+  final int l, n, u, h, p, s, z, zp, f, g, pm, nt, k;
   WordCols(List<String> cols)
     : l = cols.indexOf('l'),
       n = cols.indexOf('n'),
@@ -20,7 +20,8 @@ class WordCols {
       f = cols.indexOf('f'),
       g = cols.indexOf('g'),
       pm = cols.indexOf('pm'),
-      nt = cols.indexOf('nt');
+      nt = cols.indexOf('nt'),
+      k = cols.indexOf('k');
 }
 
 class Word {
@@ -38,7 +39,11 @@ class Word {
   /// syllables (index in [s]) that may be typed without a tone: the 2025 syllabus gives them a full tone that
   /// everyday speech often drops (学生 xuéshēng, typed xuésheng); Josh, 14 Dec 2026
   final List<int> nt;
-  final String id; // "level:hanzi"
+
+  /// a second reading's key, set only when the same hanzi has another entry at the same level (空 kòng beside
+  /// 空 kōng at HSK 4); it keeps the ids apart. Null for every other word, so existing ids never change.
+  final String? k;
+  final String id; // "level:hanzi", or "level:hanzi:k" for a same-level second reading
   final String pk; // plain(p), for search and homophone lookup
 
   /// meanings and sentence translations, keyed by language code ('id', 'en', 'th', 'vi')
@@ -61,7 +66,8 @@ class Word {
     this.g,
     this.pm = 0,
     this.nt = const [],
-  }) : id = '$l:$h',
+    this.k,
+  }) : id = k == null ? '$l:$h' : '$l:$h:$k',
        pk = plain(p);
 
   factory Word.row(List<String> cols, List<dynamic> r) => Word.rowIndexed(WordCols(cols), r);
@@ -81,6 +87,7 @@ class Word {
       g: at(c.g) as String?,
       pm: (at(c.pm) as num?)?.toInt() ?? 0,
       nt: ((at(c.nt) as List?) ?? const []).map((x) => (x as num).toInt()).toList(),
+      k: at(c.k) as String?,
     );
   }
 }
