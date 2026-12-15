@@ -114,7 +114,7 @@ jobs:
         run: |
           pip install --quiet cairosvg pillow || true
           python3 mobile/tool/make_art.py --render --soft || echo "::warning title=Pictures not rendered::The app shows the hanzi instead"
-      # v2.1 chapter dialogue voices from the release asset voice-pack-v5.zip, checked against its SHA-256. An official
+      # v2.1 chapter dialogue voices from the release asset voice-pack-v6.zip, checked against its SHA-256. An official
       # release stops when the pack is missing or differs, so it never ships without the voices by accident.
       - name: Fetch chapter dialogue voices
         env:
