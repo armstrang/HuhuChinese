@@ -373,26 +373,30 @@ def main():
         data = json.load(f)
     # Levels 1-6 are read with the words of levels 1-6 only, so the advanced words (都会 metropolis, 国有, 作对 ...)
     # never split an everyday sentence wrongly (我都会 = dōu huì, 中国有 = Zhōngguó yǒu).
-    vocab = {d['h']: d['s'] for d in data if d['l'] <= 6}
+    # the lowest level and the main reading win for a hanzi with two entries (背 bēi HSK 4, bèi HSK 5)
+    main_first = sorted(data, key=lambda d: (-d['l'], not d.get('k')))
+    vocab = {d['h']: d['s'] for d in main_first if d['l'] <= 6}
     jieba.initialize()
     for w in NOT_WORDS:
         jieba.del_word(w)
     for w in vocab:                   # make sure jieba knows the app's words (without pushing them over common splits)
         if len(w) > 1 and w not in jieba.dt.FREQ and w not in NOT_WORDS:
             jieba.add_word(w)
-    advanced = {d['h']: d['s'] for d in data if d['l'] > 6}
+    advanced = {d['h']: d['s'] for d in main_first if d['l'] > 6}
     for d in data:
         fixed = FIXED.get(d['h'] + '|' + d['z'], FIXED.get(d['z']))
         if fixed:
             d['zp'] = fixed
             continue
         if d['l'] <= 6:
-            d['zp'] = read_sentence(d['z'], d['h'], vocab)
+            own = vocab if vocab.get(d['h']) == d['s'] else {**vocab, d['h']: d['s']}  # a second reading's own sentence
+            d['zp'] = read_sentence(d['z'], d['h'], own)
             continue
         # an advanced sentence also uses the advanced words that jieba itself cuts out of it, and its own word
         cut = set(jieba.cut(d['z'], HMM=False))
         v = dict(vocab)
         v.update({w: s for w, s in advanced.items() if w == d['h'] or (len(w) > 1 and w in cut)})
+        v[d['h']] = d['s']
         d['zp'] = read_sentence(d['z'], d['h'], v)
     with open(VOCAB, 'w', encoding='utf8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in data) + '\n]\n')

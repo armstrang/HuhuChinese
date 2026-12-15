@@ -11,6 +11,11 @@ build(words) → (public, sealed, problems): public = HSK 1–6, sealed = 7–9 
 import os
 import re
 
+
+def wid(d):
+    """a word's id as the app builds it (words.dart): level:hanzi, plus :k for a same-level second reading"""
+    return f"{d['l']}:{d['h']}" + (f":{d['k']}" if d.get('k') else '')
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DIR = os.path.join(ROOT, 'content', 'grammar')
 LANGS = ['id', 'en', 'th', 'vi']
@@ -393,12 +398,11 @@ def load_use(problems):
 def build(words):
     problems = []
     USE = load_use(problems)
-    wid = lambda d: f"{d['l']}:{d['h']}"
     pub, sealed = [], []
     T = terms()
     syl = syllables(words)
     dic_pub, dic_all = {}, {}
-    for d in sorted(words, key=lambda d: -d['l']):  # the lowest level wins
+    for d in sorted(words, key=lambda d: (-d['l'], not d.get('k'))):  # the lowest level wins, then the main reading
         dic_all[d['h']] = d
         if d['l'] <= 6:
             dic_pub[d['h']] = d

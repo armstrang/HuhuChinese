@@ -83,7 +83,7 @@ def pieces(z):
 def main():
     with open(sp.VOCAB, encoding='utf8') as f:
         data = json.load(f)
-    vocab = {d['h']: d['s'] for d in data if d['l'] <= 6}
+    vocab = {d['h']: d['s'] for d in sorted(data, key=lambda d: (-d['l'], not d.get('k'))) if d['l'] <= 6}
     jieba.initialize()
     for w in sp.NOT_WORDS:
         jieba.del_word(w)

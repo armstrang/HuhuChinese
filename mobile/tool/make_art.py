@@ -216,7 +216,7 @@ def sources():
                   '; '.join(f'{k}: {why}' for k, why in EXTRA.get(cid, {}).items())) for cid in CHAPTERS]
     no_art = [(cid, w) for cid in CHAPTERS for w, _, _ in spots.get(cid, []) if w not in W]
     words = vocab()
-    known = {w['h']: w for w in words}
+    known = {w['h']: w for w in sorted(words, key=lambda w: (-w['l'], not w.get('k')))}  # the lowest level, the main reading
     for h in W:
         if h in known:
             files[f'words/{word_file(h)}.svg'] = svg(W[h](), WORD_BOX, WORD_BOX)
