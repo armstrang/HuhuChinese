@@ -35,6 +35,9 @@ String? tonePairOf(Word w) {
   if (w.l < 1 || w.l > tpTopLevel || w.s.length != 2) return null;
   final hs = w.h.runes.map(String.fromCharCode).toList();
   if (hs.length != 2 || hs.contains('一') || hs.contains('不')) return null;
+  // HSK 2025 writes a full tone where speech often drops it (学生 xuéshēng, said xuésheng): the phone's voice may say
+  // either, so a word with such a syllable has no one right pair to hear
+  if (w.nt.isNotEmpty) return null;
   final a = tone(w.s[0]), b = tone(w.s[1]);
   if (a > 4 || bareSyl(w.s[0]).isEmpty || bareSyl(w.s[1]).isEmpty) return null;
   return '$a$b';
