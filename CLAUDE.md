@@ -67,12 +67,22 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   among seven, not the brand.
 - Package **`com.armstrang.xueci`** never changes. `versionCode`: release 2000 + run, test builds 1000 + run (the earlier
   version used 100 + run). Signing: no key ever goes in the repo. The APK on GitHub (release and alpha) is signed with
-  the sideload key from the secrets `XC_SIGN_*`, made once by the manual workflow `make-sideload-key.yml` (Dec 2026; it
-  replaced the public `keystore/xueci.jks`, which stays in the git history and must never be used again). Without
+  the sideload key from the secrets `XC_SIGN_*`, made once by the manual workflow `make-sideload-key.yml` (run on 15 Dec
+  2026, certificate SHA-1 `35:44:E5:71:B0:B4:7F:82:F2:DD:C1:FF:B0:EF:56:B7:C6:D4:75:AD`; it replaced the public
+  `keystore/xueci.jks`, SHA-1 `AA:FE:57:…`, which stays in the git history and must never be used again). Without
   those secrets build-apk.yml stops and flutter.yml builds no alpha APK; local builds use the debug key. Never replace
   the sideload key unless Josh says so: GitHub APK users would have to reinstall. The first release after the key change
   carries the "Unreleased" note in `CHANGELOG.md` (GitHub APK users reinstall once, after a backup; Play users are not
   affected). The Play bundle uses the upload key from the secrets `XC_UPLOAD_*` when `XC_PLAY=1`; Josh creates that key himself.
+- **APK signing** (Josh, Dec 2026; Claude and Antigravity both work on this repo, so every agent follows this): APKs
+  are signed only in GitHub Actions, from the `XC_SIGN_*` secrets (the sideload key above, SHA-1 `35:44:E5:…:75:AD`).
+  The Play bundle is signed in Actions with the upload key (`XC_UPLOAD_*`) and Google Play re-signs what it delivers
+  with its own App Signing key (the Play OAuth client carries that key's SHA-1). Never change the signing setup
+  (`signingConfigs` in `mobile/android/app/build.gradle.kts`, the signing steps in `flutter.yml`, `build-apk.yml`,
+  `play-test.yml`, or `make-sideload-key.yml`) and never commit a keystore, password or token. An APK built on any
+  other machine is signed with that machine's debug key: Google Drive sync fails in it ("OAuth Android belum
+  terdaftar") unless that debug key's SHA-1 is added as an Android OAuth client for `com.armstrang.xueci`; never
+  share such an APK.
 - Privacy policy (`docs/privacy/index.html`, ID + EN): update it whenever data behaviour or permissions change. Terms of
   service: `docs/terms/index.html` (ID + EN; Josh declared **trader** status on Play, Nov 2026, so each app links its
   terms; Play shows his contact details, the app and the sites still only GitHub Issues). Contact

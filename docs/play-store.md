@@ -38,18 +38,25 @@ manual **Make sideload key** (Des 2026). Kunci lama `keystore/xueci.jks` beserta
 sudah dihapus dan tidak dipakai lagi (masih ada di riwayat git). Akibatnya pengguna APK GitHub perlu buat cadangan,
 copot aplikasi lama, lalu pasang versi baru sekali saja; pengguna Play tidak terpengaruh.
 
-- [ ] **Kunci sideload dibuat** (Josh, dari HP): langkahnya ada di kepala file
-  `.github/workflows/make-sideload-key.yml`. Sebelum ini selesai, build-apk.yml berhenti dan alpha tidak dibuat.
+- [x] **Kunci sideload dibuat** (Josh, dari HP, 15 Des 2026): secret `XC_SIGN_*` terisi, Certificate SHA-1
+  `35:44:E5:71:B0:B4:7F:82:F2:DD:C1:FF:B0:EF:56:B7:C6:D4:75:AD`. Langkahnya ada di kepala file
+  `.github/workflows/make-sideload-key.yml`; jangan dijalankan lagi dengan *replace* kecuali Josh memutuskan.
 - [ ] **Login Google Drive untuk APK GitHub** (Josh, setelah kunci sideload dibuat): tanpa ini APK yang ditandatangani
   kunci baru menampilkan "Sinkronisasi Google Drive belum diaktifkan untuk build ini" saat sinkron Drive dinyalakan.
-  1. Buka run **Make sideload key** yang berhasil, salin **Certificate SHA-1** dari ringkasan run (sidik jari ini bukan
-     rahasia).
+  1. SHA-1 kunci sideload: `35:44:E5:71:B0:B4:7F:82:F2:DD:C1:FF:B0:EF:56:B7:C6:D4:75:AD` (dari ringkasan run **Make
+     sideload key** 15 Des 2026; sidik jari ini bukan rahasia).
   2. Google Cloud Console → proyek OAuth Huhu Chinese → **APIs & Services → Credentials → Create credentials → OAuth
      client ID**.
   3. Application type **Android**, package name `com.armstrang.xueci`, tempel SHA-1 tadi, lalu **Create**.
   4. Dua klien Android yang sudah ada tetap dibiarkan: kunci Play App Signing (pengguna Play) dan kunci Alpha lama
      (SHA-1 `AA:FE:57:…`). Klien Alpha lama boleh dihapus setelah pengguna APK GitHub pindah ke kunci baru. Klien
      Play jangan diubah.
+- **Aturan tanda tangan** (Claude dan Antigravity sama-sama mengerjakan repo ini): APK hanya ditandatangani di GitHub
+  Actions dari secret `XC_SIGN_*`; bundle Play ditandatangani kunci upload (`XC_UPLOAD_*`) lalu ditandatangani ulang
+  oleh Play App Signing. Jangan ubah pengaturan tanda tangan (`signingConfigs` di `build.gradle.kts`, langkah tanda
+  tangan di workflow, `make-sideload-key.yml`) dan jangan commit keystore, sandi atau token. APK yang dibangun di
+  komputer lain memakai kunci debug komputer itu: sinkron Google Drive tidak jalan di APK itu kecuali SHA-1 kunci
+  debug-nya didaftarkan sebagai klien OAuth Android `com.armstrang.xueci`. Jangan bagikan APK seperti itu.
 
 Untuk Play:
 

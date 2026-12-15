@@ -68,7 +68,7 @@ Aplikasinya dibuat dengan **Flutter** (Dart).
 - `content/`: kosakata (`vocab.json`), teks antarmuka, tata bahasa, soal simulasi, bank HSKK.
 - `art/`: ikon Huhu dan gambar hadiah. `store/`: bahan Google Play. `docs/`: situs, kebijakan privasi, ketentuan layanan.
 
-Setiap push menjalankan analisis dan semua uji di GitHub Actions; build yang lulus terbit sebagai pre-release. Rilis resmi dibuat dari `main` dengan catatan dari `CHANGELOG.md`. Bundle Google Play ditandatangani dengan kunci upload yang tidak ada di repo ini.
+Setiap push menjalankan analisis dan semua uji di GitHub Actions; build yang lulus terbit sebagai pre-release. Rilis resmi dibuat dari `main` dengan catatan dari `CHANGELOG.md`. Bundle Google Play ditandatangani dengan kunci upload yang tidak ada di repo ini. APK hanya ditandatangani di GitHub Actions; APK yang dibangun sendiri memakai kunci debug, jadi sinkron Google Drive tidak jalan di situ. Aturannya ada di `CLAUDE.md` (bagian *Rules*) dan `docs/play-store.md` (bagian 2).
 
 </details>
 
