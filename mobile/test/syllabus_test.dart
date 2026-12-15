@@ -10,10 +10,12 @@ import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/app/syllabus_core.g.dart';
 import 'package:xueci/app/syllabus_core_v1.g.dart';
 import 'package:xueci/app/syllabus_core_v2.g.dart';
+import 'package:xueci/app/syllabus_core_v3.g.dart';
 import 'package:xueci/app/syllabus_story.g.dart';
 import 'package:xueci/app/syllabus_talk2.g.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/app/syllabus_tips.dart';
+import 'package:xueci/data/words.dart' show Word;
 import 'package:xueci/engine/learn.dart';
 import 'package:xueci/app/syllabus_content.dart';
 import 'package:xueci/ui/huhu_art.dart';
@@ -215,8 +217,12 @@ void main() {
 
   test('an HSK 4–6 chapter knows its graded reading\'s words, and the word pillar does not ask for them', () async {
     final a = await bootFresh();
-    final said = {for (final ws in syllabusDialogCore.values) ...ws};
     for (var lv = 1; lv <= 6; lv++) {
+      // a hanzi can be a word of two levels (量 liáng at HSK 4, liàng at HSK 5): a story word is new at its own level
+      final said = {
+        for (final e in syllabusDialogCore.entries)
+          if (e.key.startsWith('h$lv-')) ...e.value,
+      };
       for (final ch in SyllabusEngine.chaptersFor(a, lv)) {
         final listed = syllabusStoryWords[ch.dailyId] ?? const <String>[];
         expect(ch.storyWords.map((w) => w.h), listed, reason: '${ch.id}: story words as make_story.py wrote them');
@@ -239,7 +245,10 @@ void main() {
     a.note.remove('sy2');
     // chapter 1 of HSK 3 sealed under the one-dialogue rules: its old core words strong, its old patterns practised,
     // its dialogue played; chapter 2 only had its dialogue played
-    final byH = {for (final w in a.by(3)) w.h: w};
+    final byH = <String, Word>{};
+    for (final w in a.by(3)) {
+      if (!syllabusWordsAfterV3.contains(w.id)) byH.putIfAbsent(w.h, () => w);
+    }
     for (final h in syllabusDialogCoreV1['h3-01']!) {
       final w = byH[h]!;
       a.lm.answer(w, Ans('m', true, ms: 1500));
@@ -277,7 +286,10 @@ void main() {
     // phone A, an app from before the change: HSK 3 chapter 1 sealed under the old rules, chapter 2's dialogue played
     final a = await bootFresh();
     a.note['sy2'] = 1; // its marks stay as an older app wrote them
-    final byH = {for (final w in a.by(3)) w.h: w};
+    final byH = <String, Word>{};
+    for (final w in a.by(3)) {
+      if (!syllabusWordsAfterV3.contains(w.id)) byH.putIfAbsent(w.h, () => w);
+    }
     for (final h in syllabusDialogCoreV1['h3-01']!) {
       final w = byH[h]!;
       a.lm.answer(w, Ans('m', true, ms: 1500));
@@ -339,7 +351,10 @@ void main() {
     final a = await bootFresh();
     a.note['sy2'] = 1; // already on the two-dialogue rules, not yet on v2.1's
     // HSK 4 chapter 4 under the old placement: its words strong, its patterns practised, both dialogues played
-    final byH = {for (final w in a.by(4)) w.h: w};
+    final byH = <String, Word>{};
+    for (final w in a.by(4)) {
+      if (!syllabusWordsAfterV3.contains(w.id)) byH.putIfAbsent(w.h, () => w);
+    }
     for (final h in syllabusDialogCoreV2['h4-04']!) {
       final w = byH[h];
       if (w == null) continue;
@@ -371,6 +386,59 @@ void main() {
         goal: old.goal, gram: old.gram, sy: old.sy, syNew: true);
     expect(await applyRestore(b, asOld, mode: RestoreMode.replace, saveUndo: false), isTrue);
     expect((b.note['sy'] as Map)['dn'], contains('h4-04'));
+  });
+
+  test('what was finished before the HSK 2025 content patches stays finished (sy4)', () async {
+    final a = await bootFresh();
+    await a.ensureBct();
+    a.note['sy2'] = 1;
+    a.note['sy3'] = 1; // on v2.1's rules, not yet on the HSK 2025 patches'
+    // an HSK 4 chapter that the patches gave a pattern it did not have
+    final lv = SyllabusEngine.progressFor(a, 4).map((p) => p.ch).toList();
+    a.note.remove('sy4');
+    final ix = lv.indexWhere((ch) => ch.grammar.any((g) => !syllabusGrammarV3[ch.dailyId]!.contains(g.id)));
+    expect(ix, greaterThanOrEqualTo(0));
+    final ch = lv[ix];
+    // finished under the old maps: the old pillar words strong, the old patterns practised, both dialogues played
+    for (final w in a.by(4).where((w) => !syllabusWordsAfterV3.contains(w.id))) {
+      a.lm.answer(w, Ans('m', true, ms: 1500));
+      a.lm.mem[w.id]!.w[1] = 12;
+    }
+    for (final id in syllabusGrammarV3[ch.dailyId]!) {
+      a.gprog.j[id] = [1, 1, a.lm.now(), 1, 1];
+    }
+    expect(ch.grammar.any((g) => g.practisable && !a.gprog.j.containsKey(g.id)), isTrue);
+    // a BCT module whose patterns were all practised under the old book, that now has one more
+    final mods = [...SyllabusEngine.bctModulesFor(a, 'a'), ...SyllabusEngine.bctModulesFor(a, 'b')];
+    final mod = mods.firstWhere((m) => m.grammar.any((g) => g.practisable && !syllabusBctGrammarV3[m.id]!.contains(g.id)));
+    for (final id in syllabusBctGrammarV3[mod.id]!) {
+      a.gprog.j[id] = [1, 1, a.lm.now(), 1, 1];
+    }
+    expect(SyllabusEngine.grammarPractised(a, mod.grammar), isFalse);
+    a.note['sy'] = {
+      'm': [ch.id, if (ch.talk2 != null) SyllabusEngine.talk2Mark(ch.id)],
+    };
+    a.saveNote();
+    SyllabusEngine.clearCache();
+    final list = SyllabusEngine.progressFor(a, 4);
+    expect(a.note['sy4'], 1);
+    expect((a.note['sy'] as Map)['dn'], contains(ch.id));
+    expect((list[ix].wordsDone, list[ix].grammarDone, list[ix].missionDone), (true, true, true));
+    expect((a.note['sy'] as Map)['g'], contains(mod.id));
+    expect(SyllabusEngine.bctProgressFor(a, mod.book).firstWhere((p) => p.mod.id == mod.id).grammarDone, isTrue);
+    // a backup made before the patches (syv 3) brings the same chapter back finished on a fresh phone
+    final s = (await readBackupBytes(a, makeBackupBytes(a, includeLogs: true)))!;
+    expect(s.syV3, isTrue);
+    (a.note['sy'] as Map).remove('dn');
+    (a.note['sy'] as Map).remove('g');
+    final old = (await readBackupBytes(a, makeBackupBytes(a, includeLogs: true)))!;
+    final b = await bootFresh();
+    SyllabusEngine.progressFor(b, 4);
+    final asOld = Restore(stats: old.stats, at: old.at, mem: old.mem, logs: old.logs, hasGoal: old.hasGoal,
+        goal: old.goal, gram: old.gram, sy: old.sy, syNew: true, syDone: true);
+    expect(await applyRestore(b, asOld, mode: RestoreMode.replace, saveUndo: false), isTrue);
+    expect((b.note['sy'] as Map)['dn'], contains(ch.id));
+    expect((b.note['sy'] as Map)['g'], contains(mod.id));
   });
 
   test('BCT A & B curriculum modules and 5-skill telemetry compute cleanly with zero jargon or forbidden words', () async {

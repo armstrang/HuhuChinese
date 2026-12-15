@@ -17,6 +17,7 @@ import 'lesson/marks.dart' show LessonMarks;
 import 'syllabus_core.g.dart';
 import 'syllabus_core_v1.g.dart';
 import 'syllabus_core_v2.g.dart';
+import 'syllabus_core_v3.g.dart';
 import 'syllabus_story.g.dart';
 import 'syllabus_talk2.g.dart';
 import 'syllabus_tips.dart';
@@ -496,13 +497,26 @@ class SyllabusEngine {
 
   /// [frozen] 1: the chapters as they were before HSK 3–6 got a second dialogue (syllabus_core_v1.g.dart); 2: as they
   /// were before a chapter's patterns had to be used in its own dialogues (v2.1, syllabus_core_v2.g.dart); only to find
-  /// the chapters finished under those rules once ([_keepOldSeals])
+  /// the chapters finished under those rules once ([_keepOldSeals]); 3: as they were before the HSK 2025 content
+  /// patches (syllabus_core_v3.g.dart). Every frozen map reads the words and the grammar book as they were before those
+  /// patches (the words they added left out, the points at their old levels)
   static List<SyllabusChapter> _buildHskLevel(App a, int lv, {int frozen = 0}) {
     final legacy = frozen == 1;
-    final coreOf = switch (frozen) { 1 => syllabusDialogCoreV1, 2 => syllabusDialogCoreV2, _ => syllabusDialogCore };
-    final gramOf = switch (frozen) { 1 => syllabusGrammarV1, 2 => syllabusGrammarV2, _ => syllabusGrammar };
+    final coreOf = switch (frozen) {
+      1 => syllabusDialogCoreV1,
+      2 => syllabusDialogCoreV2,
+      3 => syllabusDialogCoreV3,
+      _ => syllabusDialogCore,
+    };
+    final gramOf = switch (frozen) {
+      1 => syllabusGrammarV1,
+      2 => syllabusGrammarV2,
+      3 => syllabusGrammarV3,
+      _ => syllabusGrammar,
+    };
     final specs = _hskSpecs(lv);
-    final allWords = a.by(lv);
+    // the frozen maps were made before the HSK 2025 patches added words: those words were in no chapter then
+    final allWords = frozen == 0 ? a.by(lv) : [for (final w in a.by(lv)) if (!syllabusWordsAfterV3.contains(w.id)) w];
     final count = specs.length;
     if (count == 0) return const [];
 
@@ -565,7 +579,11 @@ class SyllabusEngine {
     // 2. Grammar points: each in a chapter whose own dialogues use it (syllabusGrammar, made by
     //    tool/make_syllabus_core.py; v2.1); a point no dialogue uses stays in the grammar book only. The frozen maps
     //    put a point they lack at its place in the book's order (GBook.inBook is ordered by stage), as before
-    final gPts = a.gram?.inBook('h3', lv) ?? const <GPoint>[];
+    //    The frozen maps read the book as it was before the HSK 2025 patches moved points between levels
+    final gram = a.gram;
+    final gPts = frozen == 0
+        ? gram?.inBook('h3', lv) ?? const <GPoint>[]
+        : [if (gram != null) for (final id in syllabusBookV3[lv] ?? const <String>[]) ?gram.byId[id]];
     final gBuckets = List.generate(count, (_) => <GPoint>[]);
     final byId = {for (final g in gPts) g.id: g};
     final placedG = <String>{};
@@ -576,7 +594,8 @@ class SyllabusEngine {
       }
     }
     for (var i = 0; i < gPts.length; i++) {
-      if (frozen == 0 || placedG.contains(gPts[i].id)) continue;
+      // v3 placed only what its map lists, as the app did then
+      if (frozen == 0 || frozen == 3 || placedG.contains(gPts[i].id)) continue;
       gBuckets[(i * count ~/ gPts.length).clamp(0, count - 1)].add(gPts[i]);
     }
     for (final b in gBuckets) {
@@ -773,15 +792,21 @@ class SyllabusEngine {
   /// `syv` that its marks follow these rules; see [adoptOldMarks]).
   /// Then once more (`note['sy3']`, v2.1): the chapters finished before a chapter's patterns had to be used in its own
   /// dialogues ([_keepDone]) stay finished.
+  /// And once more (`note['sy4']`, the HSK 2025 content patches): the chapters finished under the maps before them stay
+  /// finished, and a BCT module whose patterns were all practised then keeps its grammar pillar ([_keepV3]).
   static void _keepOldSeals(App a) {
-    if (a.note['sy2'] == 1 && a.note['sy3'] == 1) return;
+    if (a.note['sy2'] == 1 && a.note['sy3'] == 1 && a.note['sy4'] == 1) return;
     if (a.note['sy2'] != 1) {
       _convertOld(a, null);
       a.note['sy2'] = 1;
     }
     if (a.note['sy3'] != 1) {
-      _keepDone(a);
+      _keepDone(a, 2);
       a.note['sy3'] = 1;
+    }
+    if (a.note['sy4'] != 1) {
+      _keepV3(a);
+      a.note['sy4'] = 1;
     }
     a.saveNote(); // no changed(): this runs while a screen is being built
   }
@@ -789,13 +814,41 @@ class SyllabusEngine {
   /// The marks of a backup made before v2.1 (`syv` below 3, applied already): its chapters finished under the old
   /// placement stay finished, as [_keepOldSeals] did on its phone.
   static void adoptOldDone(App a) {
-    _keepDone(a);
+    _keepDone(a, 2);
     a.saveNote();
   }
 
-  /// Every HSK chapter finished under the placement before v2.1 (syllabus_core_v2.g.dart: its words and patterns then)
-  /// goes into `sy.dn`, so a chapter that gained a pattern or a word in v2.1 is not taken back from anyone.
-  static void _keepDone(App a) {
+  /// The marks of a backup made before the HSK 2025 content patches (`syv` below 4, applied already): what was finished
+  /// under the maps before them stays finished, as [_keepOldSeals] did on its phone.
+  static void adoptV3(App a) {
+    _keepV3(a);
+    a.saveNote();
+  }
+
+  /// The HSK 2025 content patches gave chapters new words and patterns and moved patterns between levels and between
+  /// the BCT books: every HSK chapter finished under the maps before them (syllabus_core_v3.g.dart) goes into `sy.dn`,
+  /// and every BCT module whose patterns were all practised then gets its grammar mark (`sy.g`: modules keep no seal).
+  static void _keepV3(App a) {
+    _keepDone(a, 3);
+    final gram = a.gram;
+    if (gram == null) return;
+    final sy = _sy(a);
+    final g = _strSet(sy, 'g');
+    final before = g.length;
+    for (final e in syllabusBctGrammarV3.entries) {
+      final pts = [for (final id in e.value) ?gram.byId[id]];
+      if (grammarPractised(a, pts)) g.add(e.key);
+    }
+    if (g.length != before) {
+      sy['g'] = g.toList()..sort();
+      a.note['sy'] = sy;
+    }
+  }
+
+  /// Every HSK chapter finished under the frozen maps [frozen] (2: syllabus_core_v2.g.dart, the placement before v2.1;
+  /// 3: syllabus_core_v3.g.dart, before the HSK 2025 patches) goes into `sy.dn`, so a chapter that gained a pattern or
+  /// a word later is not taken back from anyone.
+  static void _keepDone(App a, int frozen) {
     final sy = _sy(a);
     final mSet = _strSet(sy, 'm');
     // nothing can be finished without a mission mark, unless the learner knew most words already
@@ -806,7 +859,7 @@ class SyllabusEngine {
     final gSet = _strSet(sy, 'g');
     final stSet = _strSet(sy, 'st');
     for (var lv = 1; lv <= 6; lv++) {
-      for (final ch in _buildHskLevel(a, lv, frozen: 2)) {
+      for (final ch in _buildHskLevel(a, lv, frozen: frozen)) {
         final r = _pillars(a, ch, toSet, gSet, mSet, dn, stSet);
         if (r.rawDone && !r.passedTo) dn.add(ch.id);
       }

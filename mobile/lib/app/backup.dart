@@ -141,7 +141,7 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs, bool heavy
     'sy': cleanSyllabusMarks(a.note['sy']) ?? <String, dynamic>{},
     // the marks follow the rules of two dialogues per HSK 3–6 chapter (Dec 2026); a backup without it is converted.
     // 3 (v2.1): chapters finished before the patterns had to be used in their dialogues are already in `dn`
-    'syv': 3,
+    'syv': 4,
     // the guided lessons (2.1, app/lesson/marks.dart): steps, scores, seals (`note['sl']`) and the days a chapter's
     // pattern was used right (`note['sp']`); always written like `sy`, so a full replace sets them exactly
     'sl': LessonMarks.clean(a.note['sl']) ?? <String, dynamic>{},
@@ -243,6 +243,9 @@ class Restore {
 
   /// [sy] already keeps the chapters finished before v2.1 (`syv` 3); false = they are found when applied
   final bool syDone;
+
+  /// [sy] already keeps what was finished before the HSK 2025 content patches (`syv` 4); false = found when applied
+  final bool syV3;
   /// the guided lessons' marks and pattern days; null = the backup was made before 2.1 (keep this phone's)
   final Object? sl, sp;
   /// Tone Pairs' tally (`note['tp']`); null = the backup was made before it was backed up (keep this phone's)
@@ -283,6 +286,7 @@ class Restore {
     this.sy,
     this.syNew = false,
     this.syDone = false,
+    this.syV3 = false,
     this.sl,
     this.sp,
     this.tp,
@@ -388,6 +392,7 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
     sy: o.containsKey('sy') ? (cleanSyllabusMarks(o['sy']) ?? <String, dynamic>{}) : null,
     syNew: o['syv'] is num && (o['syv'] as num) >= 2,
     syDone: o['syv'] is num && (o['syv'] as num) >= 3,
+    syV3: o['syv'] is num && (o['syv'] as num) >= 4,
     sl: o.containsKey('sl') ? (o['sl'] ?? const <String, dynamic>{}) : null,
     sp: o.containsKey('sp') ? (o['sp'] ?? const <String, dynamic>{}) : null,
     tp: o.containsKey('tp') ? (o['tp'] ?? const <String, dynamic>{}) : null,
@@ -440,6 +445,7 @@ void _applySyllabusMarks(App a, Restore b, Map<String, dynamic>? sy) {
   _setSyllabusMarks(a, sy);
   if (!b.syNew && b.sy != null) SyllabusEngine.adoptOldMarks(a, b.sy!);
   if (!b.syDone && b.sy != null) SyllabusEngine.adoptOldDone(a);
+  if (!b.syV3 && b.sy != null) SyllabusEngine.adoptV3(a);
 }
 
 void _setSyllabusMarks(App a, Map<String, dynamic>? sy) {
