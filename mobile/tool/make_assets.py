@@ -25,7 +25,7 @@ MOBILE = os.path.join(ROOT, 'mobile')
 GEN = os.path.join(MOBILE, 'build', 'gen')
 OUT_DATA = os.path.join(MOBILE, 'assets', 'data')
 OUT_I18N = os.path.join(MOBILE, 'assets', 'i18n')
-CORE = ['l', 'n', 'u', 'h', 'p', 's', 'z', 'zp', 'f', 'g', 'pm']
+CORE = ['l', 'n', 'u', 'h', 'p', 's', 'z', 'zp', 'f', 'g', 'pm', 'nt']
 LANG_COLS = {'id': ('m', 't'), 'en': ('em', 'et'), 'th': ('hm', 'ht'), 'vi': ('vm', 'vt')}
 SECRET = ['真仙', '玄仙', '大罗', '仙门', 'HSK 7', 'HSK 8', 'HSK 9', '7–9', '7-9', 'xiānmén', 'zhēnxiān', 'xuánxiān', 'dàluó']
 

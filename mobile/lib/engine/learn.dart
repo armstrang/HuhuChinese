@@ -1110,7 +1110,7 @@ class LM {
       if (given != 0) toneless = false;
       final t = tone(d.s[i]), g = given != 0 ? given : 5;
       final c = syl.length == ch.length ? ch[i] : '';
-      final fine = g == t || t == 5 || (c == '一' && const [1, 2, 4].contains(g)) || (c == '不' && const [2, 4].contains(g));
+      final fine = g == t || t == 5 || (g == 5 && d.nt.contains(i)) || (c == '一' && const [1, 2, 4].contains(g)) || (c == '不' && const [2, 4].contains(g));
       if (!fine) ok = false;
       pos = end;
     }
