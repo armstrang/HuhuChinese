@@ -159,7 +159,7 @@ class AnswerBoxState extends State<AnswerBox> {
       key: _box,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (docked && ask != null) _Quote(ask: ask),
+        if (docked && ask != null) _Quote(key: ValueKey(ask.text), ask: ask, onSize: _reveal),
         if (docked && widget.extra != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -196,7 +196,7 @@ class AnswerBoxState extends State<AnswerBox> {
             if (lessonCanTalk()) ...[
               const SizedBox(width: 8),
               Press(
-                onTap: widget.enabled ? _mic : () {},
+                onTap: widget.enabled ? _mic : null,
                 label: t.lsSay,
                 child: Container(
                   width: 56,
@@ -212,8 +212,10 @@ class AnswerBoxState extends State<AnswerBox> {
               const SizedBox(width: 8),
               Opacity(
                 opacity: _c.text.trim().isEmpty ? .45 : 1,
+                // QA retest of UI round 2 (minor 5): with nothing typed the button takes no tap, so TalkBack reads
+                // it as dimmed (a do-nothing tap was read as an active button)
                 child: Press(
-                  onTap: _c.text.trim().isEmpty ? () {} : _send,
+                  onTap: _c.text.trim().isEmpty || !widget.enabled ? null : _send,
                   label: widget.free ? t.lsSaveAns : t.lsCheck,
                   child: Container(
                     width: lessonTap,
@@ -244,20 +246,33 @@ class AnswerBoxState extends State<AnswerBox> {
   }
 }
 
-/// the dock's quote: who speaks and the line, one or two lines (one at large text), tap to hear it again
-class _Quote extends StatelessWidget {
+/// the dock's quote: who speaks and the line, one or two lines (one at large text), tap to hear it again.
+/// QA retest of UI round 2 (minor 4): a tap on the line shows all of it (at the largest text one line cut most
+/// lines short); another tap folds it again
+class _Quote extends StatefulWidget {
   final AnswerAsk ask;
-  const _Quote({required this.ask});
+
+  /// called after the line opens or folds, so the box keeps its field and button above the keyboard
+  final VoidCallback onSize;
+  const _Quote({super.key, required this.ask, required this.onSize});
+  @override
+  State<_Quote> createState() => _QuoteState();
+}
+
+class _QuoteState extends State<_Quote> {
+  bool _open = false;
+
   @override
   Widget build(BuildContext context) {
+    final ask = widget.ask;
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
     final big = MediaQuery.textScalerOf(context).scale(10) > 13;
     final line = Text(
       ask.text,
-      maxLines: big ? 1 : 2,
-      overflow: TextOverflow.ellipsis,
+      maxLines: _open ? null : (big ? 1 : 2),
+      overflow: _open ? TextOverflow.visible : TextOverflow.ellipsis,
       style: ask.hanzi ? F.s(17, family: F.hz, c: p.fg, h: 1.3) : F.s(14.5, w: FontWeight.w600, c: p.fg, h: 1.35),
     );
     return Semantics(
@@ -276,7 +291,14 @@ class _Quote extends StatelessWidget {
           children: [
             if (ask.who != null) ...[Avatar(ask.who!, size: 24), const SizedBox(width: 8)],
             Expanded(
-              child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: ExcludeSemantics(child: line)),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  setState(() => _open = !_open);
+                  widget.onSize();
+                },
+                child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: ExcludeSemantics(child: line)),
+              ),
             ),
             if (ask.onPlay != null)
               Press(

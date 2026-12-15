@@ -381,8 +381,18 @@ Widget topStack(Widget? cur, List<Widget> prev) => Stack(
 Widget Function(Widget, Animation<double>) stepAxis({bool back = false}) =>
     (w, a) => _StepAxis(a: a, back: back, child: w);
 
-Duration stepAxisIn(BuildContext c) => motion(c, MD.fast + MD.step);
-Duration stepAxisOut(BuildContext c) => motion(c, MD.fast);
+Duration stepAxisIn(BuildContext c) => motion(c, _lightSteps ? MD.base : MD.fast + MD.step);
+Duration stepAxisOut(BuildContext c) => _lightSteps ? Duration.zero : motion(c, MD.fast);
+
+/// QA retest of UI round 2 (minor 6): a low-memory phone gets the light step change, a short fade-in of the new step
+/// only (no way out, no slide). Low effects and "remove animations" still cut at once ([motion] gives zero).
+bool get _lightSteps {
+  try {
+    return app.lowRam;
+  } on Error {
+    return false;
+  }
+}
 
 class _StepAxis extends AnimatedWidget {
   final bool back;
@@ -396,8 +406,12 @@ class _StepAxis extends AnimatedWidget {
     final a = listenable as Animation<double>;
     final out = a.status == AnimationStatus.reverse;
     final dir = back ? -1.0 : 1.0;
+    final light = _lightSteps;
     double o, dx;
-    if (out) {
+    if (light) {
+      o = out ? 0 : MD.enter.transform(a.value);
+      dx = 0;
+    } else if (out) {
       // a.value runs 1 → 0 over the way out
       final t = MD.leave.transform(1 - a.value);
       o = 1 - t;
@@ -407,11 +421,16 @@ class _StepAxis extends AnimatedWidget {
       o = t;
       dx = 24 * dir * (1 - t);
     }
+    // QA retest of UI round 2 (minor 6): the step is painted once into its own layer, so each frame of the move only
+    // changes that layer's opacity and place and never paints the whole step again (slow phones dropped frames)
     return IgnorePointer(
       ignoring: out || o < .5,
       child: Opacity(
         opacity: o,
-        child: Transform.translate(offset: Offset(dx, 0), child: child),
+        child: Transform.translate(
+          offset: Offset(dx, 0),
+          child: RepaintBoundary(child: child),
+        ),
       ),
     );
   }
