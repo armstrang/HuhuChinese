@@ -14,7 +14,12 @@ import 'package:xueci/ui/talk.dart';
 import 'screens_test.dart' show bootApp, loadFonts, sample;
 
 Future<void> openTalk(WidgetTester tester, {Scenario? scenario = lateDelivery}) async {
-  await tester.runAsync(() => bootApp({...sample(), 'hsk16_theme': '"light"'}, lang: 'id'));
+  // the talk model is read before the screen opens, outside the test's fake clock (QA retest of 7bd17f5: no fixed
+  // wait; an answer sent before the model is read now waits for it)
+  await tester.runAsync(() async {
+    await bootApp({...sample(), 'hsk16_theme': '"light"'}, lang: 'id');
+    await app.loadTalkNlu();
+  });
   tester.view.physicalSize = const Size(412, 892);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -27,7 +32,7 @@ Future<void> openTalk(WidgetTester tester, {Scenario? scenario = lateDelivery}) 
   await tester.pump(const Duration(milliseconds: 700));
   await tester.pump(const Duration(seconds: 8));
   await tester.pump(const Duration(milliseconds: 700));
-  await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
+  await tester.pump();
 }
 
 void main() {

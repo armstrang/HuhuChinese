@@ -370,9 +370,19 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
         if (_wordRe.hasMatch(text)) text.trim(),
   ];
 
-  void _sendAudio() {
+  Future<void> _sendAudio() async {
     if (_sending || _reviewHeard.isEmpty) return;
     final text = _reviewHeard[_transcriptIndex];
+    if (!app.talkNluReady) {
+      // QA retest of 7bd17f5: on a slow phone the model may still be loading. The answer waits for it (the button
+      // says it is sending), so the first answer is scored like every other and not by the rules alone.
+      final session = _session;
+      setState(() => _sending = true);
+      final nlu = await app.loadTalkNlu();
+      if (!mounted || session != _session) return;
+      _nlu = nlu;
+      _sending = false;
+    }
     setState(_clearAudio);
     _submit(text);
   }

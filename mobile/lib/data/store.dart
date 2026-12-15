@@ -285,7 +285,7 @@ class Store {
   Store(this.backend);
 
   /// load everything; [preloaded] avoids reading the disk twice during boot.
-  void open({Map<String, String>? legacy, bool adopt = false, Map<String, String>? preloaded}) {
+  void open({Map<String, String>? legacy, bool adopt = false, Map<String, String>? preloaded, bool resume = false}) {
     Map<String, String> saved;
     if (preloaded != null) {
       saved = preloaded;
@@ -311,6 +311,10 @@ class Store {
       }
     }
     if (legacy == null || legacy.isEmpty || hasProtectedFiles) return;
+    if (resume) {
+      _fillMissing(legacy, saved);
+      return;
+    }
     if (saved.containsKey('xc_schema') && !adopt) return;
     // QA retest 15 Dec (R3-1): a damaged xc_schema is moved aside and written again; if that write never landed,
     // the next start has progress but no schema. The old version's data never goes over progress that is here.
@@ -331,6 +335,28 @@ class Store {
   }
 
   Object? _j(String k) => get(k);
+
+  /// QA retest of 7bd17f5 (R4-1): a move from v1.x that was cut off mid-write left some of its keys on disk. Only the
+  /// keys still missing are taken; the ones already here (moved, migrated, maybe practised on) stay. When the word
+  /// stats came in raw, the schema is set back to 1 so [migrate] runs its first step again: that step leaves rows
+  /// that are already migrated as they are.
+  void _fillMissing(Map<String, String> legacy, Map<String, String> saved) {
+    for (final key in _unchecked.toList()) {
+      get(key);
+    }
+    if (hasProtectedFiles) return;
+    var raw = false;
+    legacy.forEach((k, v) {
+      if (k == 'xc_legacy' || k == 'xc_schema' || saved.containsKey(k) || saved.containsKey('$_prefix$k')) return;
+      _mem[k] = v;
+      _dirty.add(k);
+      if (k == 'mm_stats' || k == 'hsk16_known') raw = true;
+    });
+    if (raw) {
+      _mem['xc_schema'] = '1';
+      _dirty.add('xc_schema');
+    }
+  }
 
   /// True when [saved] (the files read at start) holds learning progress: word stats, known words or any xc_ key
   /// but the two that only describe the store (xc_schema, xc_legacy), also as a working copy.

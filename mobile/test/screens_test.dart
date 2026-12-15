@@ -387,8 +387,11 @@ void runs() {
       talkScenarioOverride = null;
       talkListen = null;
     });
+    // the talk model is read before the screen opens, outside the test's fake clock (QA retest of 7bd17f5: no fixed
+    // wait; an answer sent before the model is read now waits for it)
     await t.runAsync(() async {
       await bootApp({...sample(), 'hsk16_theme': '"light"'}, lang: 'id');
+      await app.loadTalkNlu();
     });
     await shot(t, 'talk-entry', size: const Size(412, 1000), before: () => app.setStudy('bct'));
     // the phone's recognizer is replaced by what the learner "says": a partial text first, then the final one
@@ -420,12 +423,11 @@ void runs() {
         app.go('talk');
       },
     );
-    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
     await shot(t, 'talk-thread', size: const Size(412, 1100), before: () {
       app.canListen = true;
       app.go('talk');
     }, act: () async {
-      await t.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
+      await t.pump();
       await say('真的非常抱歉，给您添麻烦了。');
       await say('因为海关查验，所以晚了三天。');
       await say('我们今天重新发货，星期四之前送到。');
@@ -437,7 +439,7 @@ void runs() {
       app.canListen = true;
       app.go('talk');
     }, act: () async {
-      await t.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
+      await t.pump();
       await say('真的非常抱歉，给您添麻烦了。');
       await say('因为海关查验，所以晚了三天。');
       await say('我们今天重新发货，星期四之前送到。');

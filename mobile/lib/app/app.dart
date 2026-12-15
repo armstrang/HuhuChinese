@@ -86,6 +86,7 @@ class App extends ChangeNotifier {
     int? tzOffset,
     String? sysLang,
     bool lazyExtras = false,
+    Future<Map<String, String>?> Function()? askLegacy,
   }) async {
     final bundle = assets ?? rootBundle;
     KvBackend be;
@@ -110,20 +111,29 @@ class App extends ChangeNotifier {
     // v1.x's progress moves once. When reading it failed (not "nothing there"), the next starts try again, and it
     // still wins as long as hardly anything was practised in between.
     final retry = saved['xc_legacy'] == '1';
+    // QA retest of 7bd17f5 (R4-1): '2' marks a move that started but may not have reached the disk whole (the app
+    // was closed while its files were being renamed). The next start asks again and fills in what is missing.
+    final resume = saved['xc_legacy'] == '2';
     var adopt = false;
+    var moving = false;
     final partial = be is FileBackend && be.unreadable.isNotEmpty;
     // QA retest 15 Dec (R3-1): no schema but progress on the phone (a rewrite of a damaged xc_schema that never
     // landed) is not a first start, so the old version is not asked; a retry keeps its own rule below
     final firstStart = !saved.containsKey('xc_schema') && !Store.hasProgress(saved);
-    if (!unreadable && !partial && leg == null && backend == null && (firstStart || retry)) {
-      leg = await Native.I.legacy();
+    final ask = askLegacy ?? (backend == null ? Native.I.legacy : null);
+    if (!unreadable && !partial && leg == null && ask != null && (firstStart || retry || resume)) {
+      leg = await ask();
       if (leg != null && leg.containsKey('!')) {
         leg = null;
-        try {
-          be.write({'xc_legacy': '1'});
-        } on FileSystemException {
-          unreadable = true;
+        if (!resume) {
+          try {
+            be.write({'xc_legacy': '1'});
+          } on FileSystemException {
+            unreadable = true;
+          }
         }
+      } else if (resume) {
+        // only what the interrupted move left out is filled in (Store.open resume), so nothing on the phone changes
       } else if (retry) {
         try {
           be.write({'xc_legacy': null});
@@ -134,7 +144,16 @@ class App extends ChangeNotifier {
         if (!adopt) leg = null;
       }
     }
-    store.open(legacy: leg, adopt: adopt, preloaded: saved);
+    if (!unreadable && leg != null && leg.isNotEmpty) {
+      // the mark goes down before the move and comes off once [Store.migrate] has written it all
+      try {
+        be.write({'xc_legacy': '2'});
+        moving = true;
+      } on FileSystemException {
+        unreadable = true;
+      }
+    }
+    store.open(legacy: leg, adopt: adopt, preloaded: saved, resume: resume);
     if (unreadable) store.mode = 'memory';
     // v2.0.7: the big progress values (answer log, word memories) are parsed in the background while the word list
     // loads, not on the screen's thread when the engine starts
@@ -183,6 +202,15 @@ class App extends ChangeNotifier {
     if (gate) await a._openBand();
     await preFut;
     store.migrate({...vocab.data.map((d) => d.id), ...a._bandIdsCache});
+    if (moving && store.mode != 'memory') {
+      store.put('xc_legacy', null);
+      store.flush();
+      try {
+        be.write({'xc_legacy': null});
+      } on FileSystemException {
+        // the mark stays: the next start fills in again, which changes nothing that is already here
+      }
+    }
     a.lm = LM(store, vocab, random: random, clock: clock, tzOffset: tzOffset);
     a.lm.bct = results[3] as BctBank?;
     await a._initGram(lazy: lazyExtras);
@@ -1069,12 +1097,16 @@ class App extends ChangeNotifier {
   TalkNlu? _talkNlu;
   Future<TalkNlu>? _talkNluFuture;
 
+  /// the talk model has been read (or failed to read): an answer is scored as it will be from now on
+  bool get talkNluReady => _talkNlu != null;
+
   Future<TalkNlu> loadTalkNlu() {
     if (_talkNlu != null) return Future.value(_talkNlu!);
     return _talkNluFuture ??= () async {
       TalkModel? model;
       try {
-        final raw = await bundle.loadString('assets/data/talk_model.json');
+        // not kept in the asset cache: read once, and a cached load that never finished cannot hold the next one
+        final raw = await bundle.loadString('assets/data/talk_model.json', cache: false);
         model = await Isolate.run(() => TalkModel.fromJson(raw, soundFrom, soundTo));
       } catch (_) {
         model = null;

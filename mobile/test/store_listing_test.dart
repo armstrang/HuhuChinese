@@ -148,6 +148,7 @@ void main() {
         talkListen = null;
       });
       await t.runAsync(() => _boot(s(), lang: lang));
+      await t.runAsync(app.loadTalkNlu); // the talk model, before the first answer is sent
       Future<void> say(String text) async {
         talkListen = ({onEvent, limitMs = 0}) async {
           onEvent?.call({
