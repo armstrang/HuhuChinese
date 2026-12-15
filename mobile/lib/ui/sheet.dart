@@ -291,7 +291,7 @@ class SheetStagger extends StatelessWidget {
       child: child,
       builder: (c, o, child) {
         final k = ((o - a0) / (1 - a0)).clamp(0.0, 1.0);
-        if (k >= 1) return child!;
+        // audit 14 Dec (C4): the same wrappers when it lands (k = 1), so the rows are not rebuilt then
         return Opacity(
           opacity: k,
           child: Transform.translate(offset: Offset(0, (1 - k) * 14), child: child),

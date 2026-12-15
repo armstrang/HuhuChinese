@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'motion.dart' show calmOf;
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../data/strokes.dart';
@@ -230,7 +231,7 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
       return;
     }
     _hintCtrl.stop();
-    final reduced = MediaQuery.disableAnimationsOf(context);
+    final reduced = calmOf(context);
     setState(() {
       _playing = true;
       _playStroke = 0;
@@ -334,7 +335,7 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
       if (finishedChar) {
         Hx.ok();
         app.playSfx('done');
-        if (MediaQuery.disableAnimationsOf(context)) {
+        if (calmOf(context)) {
           _sealCtrl.value = 1.0;
         } else {
           _sealCtrl.forward(from: 0);
@@ -363,7 +364,7 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
     } else {
       Hx.no();
       final nextMisses = _misses + 1;
-      final reduced = MediaQuery.disableAnimationsOf(context);
+      final reduced = calmOf(context);
       setState(() {
         _drawing = false;
         _livePts = const [];

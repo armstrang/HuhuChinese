@@ -76,7 +76,16 @@ class Spr {
 }
 
 /// light motion: the phone asks for no animations, or the low-effects setting is on
-bool calmOf(BuildContext c) => (MediaQuery.maybeDisableAnimationsOf(c) ?? false) || app.fx == 'low';
+bool calmOf(BuildContext c) => (MediaQuery.maybeDisableAnimationsOf(c) ?? false) || _lowFx;
+
+// a widget shown before the app booted (single-widget tests) has no setting to read: full effects
+bool get _lowFx {
+  try {
+    return app.fx == 'low';
+  } on Error {
+    return false;
+  }
+}
 
 /// Runs [c] (an unbounded controller) to [to] on spring [s], starting with velocity [v] (value units per second).
 /// Calm: the critically damped .24 s spring without the inherited velocity.

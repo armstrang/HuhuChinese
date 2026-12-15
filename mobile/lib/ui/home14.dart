@@ -163,7 +163,8 @@ class _Home14State extends State<Home14> {
                       // hidden while the opening's ink flies to it; it takes over as the points land
                       child: ValueListenableBuilder<double>(
                         valueListenable: splashOrb,
-                        builder: (c, o, child) => o >= 1 ? child! : Opacity(opacity: o, child: child),
+                        // audit 14 Dec (C4): always wrapped, so the orb is not rebuilt (and does not jump) as it lands
+                        builder: (c, o, child) => Opacity(opacity: o.clamp(0.0, 1.0), child: child),
                         child: _HomeOrb(size: orbS),
                       ),
                     ),

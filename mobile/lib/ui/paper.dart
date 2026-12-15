@@ -8,6 +8,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'motion.dart' show calmOf;
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/paper.dart';
@@ -44,7 +45,11 @@ class _PaperState extends State<PaperScreen> {
   PaperRun? run;
   bool short = false;
   Timer? _tick;
-  int left = 0;
+  // audit 14 Dec (I7): the section clock lives in its own notifier, so each second redraws the clock only, not the
+  // whole page with its long reading and question list
+  final _left = ValueNotifier<int>(0);
+  int get left => _left.value;
+  set left(int v) => _left.value = v;
   int active = 0; // the question chosen on a group page
   int _leaveAt = 0;
   bool _warned = false;
@@ -79,6 +84,7 @@ class _PaperState extends State<PaperScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    _left.dispose();
     _playSeq++;
     app.stopSpeaking();
     for (final c in _inputs.values) {
@@ -139,7 +145,7 @@ class _PaperState extends State<PaperScreen> {
       _endSection();
       return;
     }
-    if (mounted) setState(() => left = l);
+    if (mounted) left = l;
   }
 
   void _enterPage() {
@@ -530,10 +536,13 @@ class _PaperState extends State<PaperScreen> {
                       ),
                       const SizedBox(width: 4),
                       _Pill(
-                        child: Text(
-                          _clock(left),
-                          semanticsLabel: t.mkTime((left / 60).ceil()),
-                          style: F.s(15, w: FontWeight.w800, c: left <= 60 ? p.bad : p.fg, feat: F.tab),
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: _left,
+                          builder: (c, left, _) => Text(
+                            _clock(left),
+                            semanticsLabel: t.mkTime((left / 60).ceil()),
+                            style: F.s(15, w: FontWeight.w800, c: left <= 60 ? p.bad : p.fg, feat: F.tab),
+                          ),
                         ),
                       ),
                     ],
@@ -2322,7 +2331,7 @@ class _WaveState extends State<_Wave> with SingleTickerProviderStateMixin {
   }
 
   void _sync() {
-    final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final calm = calmOf(context);
     if (widget.on && !calm) {
       if (!_c.isAnimating) _c.repeat();
     } else {

@@ -1072,7 +1072,8 @@ class _FoldTitleState extends State<FoldTitle> {
       builder: (c, child) {
         final px = pos.hasPixels ? pos.pixels : 0.0;
         final k = (px / 64).clamp(0.0, 1.0);
-        if (k <= 0) return child!;
+        // audit 14 Dec (C4): the same wrappers at the top too, so the title is not rebuilt each time the list
+        // scrolls back to it
         return Opacity(
           opacity: 1 - k * .85,
           child: Transform.scale(scale: 1 - .1 * k, alignment: Alignment.centerLeft, child: child),

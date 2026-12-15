@@ -547,7 +547,7 @@ class _SoulStampState extends State<SoulOrbButton> with TickerProviderStateMixin
   late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 560));
 
   void _onPulse() {
-    if (!mounted || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)) return;
+    if (!mounted || calmOf(context)) return;
     Hx.seal();
     _pulse.forward(from: 0);
   }
@@ -574,7 +574,7 @@ class _SoulStampState extends State<SoulOrbButton> with TickerProviderStateMixin
     _shownHsk = hsk;
     _shownBct = bct;
     if (stamped) {
-      if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      if (calmOf(context)) {
         _a.value = 1;
       } else {
         _a.forward(from: 0);
@@ -599,7 +599,7 @@ class _SoulStampState extends State<SoulOrbButton> with TickerProviderStateMixin
     final on = bct ? app.screen == 'bctstats' : (app.screen == 'soul' || app.screen == 'stats');
     final r = app.lm.realm();
     final name = bct ? BctRank.names[app.bctInfo.rank] : (r >= 0 && r < app.rn.length ? app.rn[r] : app.rn.first);
-    final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final calm = calmOf(context);
     final size = widget.size;
     final w = size * .87, hgt = size * .97;
     final chars = name.characters.toList();

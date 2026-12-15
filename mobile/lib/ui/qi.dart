@@ -9,6 +9,7 @@
 /// air and the aura are then a still picture and the bursts are left out.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -17,12 +18,14 @@ import 'package:flutter/scheduler.dart';
 
 import 'fx.dart';
 import 'glass.dart';
+import 'motion.dart' show calmOf;
 import 'theme.dart';
 
 /// the ambient clock, in seconds (30 fps for mist/motes/drift glow)
 final qiT = ValueNotifier<double>(0);
 
-/// native-refresh clock for foreground micro-motion (QiSpin, QiAura), driven by the same single ticker
+/// the ticker's own clock, every frame; only the screen-change ink sweep follows it (audit I8: the spin and the aura
+/// follow [qiT] at 30 fps, so when no sweep plays the phone draws 30 frames a second, not 60-120)
 final qiFastT = ValueNotifier<double>(0);
 
 /// dedicated notifier for QiOver sweep (0 idle repaints when no screen transition is running)
@@ -31,6 +34,9 @@ final _sweepT = ValueNotifier<double>(0);
 /// false in the tests that measure pictures (contrast, secrets, speed)
 bool qiOn = true;
 bool _running = false;
+
+/// lets [qiSweep] wake the field's ticker from its 30 fps nap
+VoidCallback? _quick;
 
 class _Sweep {
   final double t0;
@@ -47,6 +53,7 @@ void qiSweep(Color color) {
   if (_running) {
     _sweep = _Sweep(qiFastT.value, color);
     _sweepT.value = qiFastT.value;
+    _quick?.call();
   }
 }
 
@@ -69,11 +76,28 @@ class _QiFieldState extends State<QiField> with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_tick);
   double _base = qiT.value, _last = -1, _awake = 0;
   Duration _from = Duration.zero;
+  Timer? _nap;
 
   @override
   void initState() {
     super.initState();
     fxWake.addListener(_wake);
+    _quick = _rouse;
+  }
+
+  /// between ambient frames the ticker is muted, so no frame is asked for; this timer lets it tick again
+  void _rouse() {
+    _nap?.cancel();
+    _nap = null;
+    if (mounted && _ticker.isActive) _ticker.muted = false;
+  }
+
+  void _halt() {
+    _nap?.cancel();
+    _nap = null;
+    if (_ticker.isActive) _ticker.stop();
+    _ticker.muted = false;
+    _running = false;
   }
 
   @override
@@ -85,15 +109,14 @@ class _QiFieldState extends State<QiField> with SingleTickerProviderStateMixin {
   bool get _may {
     if (!qiOn || !mounted) return false;
     if (Th.themeOf(context).low) return false;
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return false;
+    if (calmOf(context)) return false;
     if (ModalRoute.of(context)?.isCurrent == false) return false;
     return true;
   }
 
   void _wake() {
     if (!_may) {
-      if (_ticker.isActive) _ticker.stop();
-      _running = false;
+      _halt();
       if (_sweep != null) {
         _sweep = null;
         _sweepT.value = -1;
@@ -101,10 +124,12 @@ class _QiFieldState extends State<QiField> with SingleTickerProviderStateMixin {
       return;
     }
     _awake = qiFastT.value + 90;
+    _quick = _rouse;
     if (!_ticker.isActive) {
       _base = qiFastT.value;
       _from = Duration.zero;
       _last = -1;
+      _ticker.muted = false;
       _ticker.start();
       _running = true;
     }
@@ -112,8 +137,7 @@ class _QiFieldState extends State<QiField> with SingleTickerProviderStateMixin {
 
   void _tick(Duration d) {
     if (!_may) {
-      _ticker.stop();
-      _running = false;
+      _halt();
       return;
     }
     if (_from == Duration.zero) _from = d;
@@ -134,14 +158,20 @@ class _QiFieldState extends State<QiField> with SingleTickerProviderStateMixin {
       _last = now;
     }
     if (now > _awake && _sweep == null) {
-      _ticker.stop();
-      _running = false;
+      _halt();
+    } else if (_sweep == null && _nap == null) {
+      // no sweep: nap until the next 30 fps frame is due
+      final wait = (1 / 30 - (now - _last)).clamp(0.0, 1 / 30);
+      _ticker.muted = true;
+      _nap = Timer(Duration(microseconds: (wait * 1e6).round()), _rouse);
     }
   }
 
   @override
   void dispose() {
     fxWake.removeListener(_wake);
+    _nap?.cancel();
+    if (_quick == _rouse) _quick = null;
     _ticker.dispose();
     _running = false;
     super.dispose();
@@ -271,7 +301,7 @@ class QiAura extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final th = Th.themeOf(context);
-    final off = th.low || !qiOn || (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final off = th.low || !qiOn || calmOf(context);
     return RepaintBoundary(
       child: CustomPaint(painter: off ? null : _AuraPainter(th.p, color, strong, dim), child: child),
     );
@@ -288,10 +318,10 @@ class _AuraPainter extends CustomPainter {
     ..strokeCap = StrokeCap.round
     ..strokeWidth = 1.3;
   final Paint _dotPaint = Paint();
-  _AuraPainter(this.p, this.lc, this.strong, this.dim) : super(repaint: qiFastT);
+  _AuraPainter(this.p, this.lc, this.strong, this.dim) : super(repaint: qiT);
   @override
   void paint(Canvas c, Size s) {
-    final t = qiFastT.value;
+    final t = qiT.value;
     final o = s.center(Offset.zero);
     final R = s.width / 2;
     final breath = .5 + .5 * math.sin(t * math.pi * 2 / 6.0); // a calm breath
@@ -350,7 +380,7 @@ class QiShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final th = Th.themeOf(context);
-    final off = th.low || !qiOn || (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final off = th.low || !qiOn || calmOf(context);
     return RepaintBoundary(
       child: CustomPaint(foregroundPainter: off ? null : _ShimmerPainter(radius), child: child),
     );
@@ -391,7 +421,7 @@ class QiSmoke extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final th = Th.themeOf(context);
-    final off = th.low || !qiOn || (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final off = th.low || !qiOn || calmOf(context);
     if (off) return SizedBox.square(dimension: size);
     return IgnorePointer(
       child: RepaintBoundary(
@@ -432,12 +462,12 @@ class QiSpin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final th = Th.themeOf(context);
-    if (!on || th.low || !qiOn || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)) return child;
+    if (!on || th.low || !qiOn || calmOf(context)) return child;
     // RepaintBoundary INSIDE Transform.rotate caches the vector child once and lets the GPU rotate the layer.
     return AnimatedBuilder(
-      animation: qiFastT,
+      animation: qiT,
       child: RepaintBoundary(child: child),
-      builder: (c, child) => Transform.rotate(angle: qiFastT.value * math.pi * 2 / secs, child: child),
+      builder: (c, child) => Transform.rotate(angle: qiT.value * math.pi * 2 / secs, child: child),
     );
   }
 }

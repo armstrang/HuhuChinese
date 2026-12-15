@@ -66,15 +66,14 @@ class Rise extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<double>(
     valueListenable: splashT,
     child: child,
+    // audit 14 Dec (C4): the same two wrappers at every moment, so the piece is never rebuilt as the opening ends
+    // (it used to jump from Opacity(Transform(child)) to the bare child). Opacity 1 and offset 0 paint no layer.
     builder: (c, t, child) {
-      if (t >= _end) return child!;
       final a = _dotAt + .3 + i * .035;
-      final o = _eo(_seg(t, a, a + .20));
-      if (o <= 0) return Opacity(opacity: 0, child: child);
-      return Opacity(
-        opacity: o,
-        child: Transform.translate(offset: Offset(0, (1 - _sp(_seg(t, a, a + .28))) * 16), child: child),
-      );
+      final done = t >= _end;
+      final o = done ? 1.0 : _eo(_seg(t, a, a + .20)).clamp(0.0, 1.0);
+      final dy = done || o <= 0 ? 0.0 : (1 - _sp(_seg(t, a, a + .28))) * 16;
+      return Opacity(opacity: o, child: Transform.translate(offset: Offset(0, dy), child: child));
     },
   );
 }

@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'motion.dart' show calmOf;
 import '../app/haptics.dart';
 
 import 'glass.dart';
@@ -64,7 +65,7 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
     if (widget.selected != _to) {
       _from = _to;
       _to = widget.selected;
-      if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      if (calmOf(context)) {
         _a.value = 1;
       } else {
         _a.forward(from: 0);
@@ -208,7 +209,7 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
       widget.onSelect(best);
     } else {
       _from = _to;
-      if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      if (calmOf(context)) {
         _a.value = 1;
       } else {
         _a.forward(from: 0);

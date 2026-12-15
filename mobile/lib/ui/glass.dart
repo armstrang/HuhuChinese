@@ -50,8 +50,10 @@ MaskFilter? blur(BlurStyle st, double sigma) =>
 /// Motion duration helper respecting OS "Remove animations". v14 · sutra: a screen built while the stage moves
 /// ([Arriving]) shows its pieces already in place (counters counted, rings and bars filled): its picture is what the
 /// finger sees during the move, and the live screen after it must look the same.
+// audit 14 Dec (I9): calmOf, so the app's own Light effects setting shortens motion too, not only the phone's
+// "remove animations"
 Duration motion(BuildContext context, int ms) =>
-    (MediaQuery.maybeDisableAnimationsOf(context) ?? false) || Arriving.on(context)
+    calmOf(context) || Arriving.on(context)
     ? Duration.zero
     : Duration(milliseconds: ms);
 
@@ -562,7 +564,9 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
       child: AnimatedBuilder(
         animation: _s,
         child: inner,
-        builder: (c, child) => _s.value == 1 ? child! : Transform.scale(scale: _s.value, child: child),
+        // audit 14 Dec (C4): always the same wrapper. Swapping `child` for `Transform.scale(child)` at touch-down threw
+        // the child away and built it again, a dropped frame just as the finger lands. A scale of 1 paints no layer.
+        builder: (c, child) => Transform.scale(scale: _s.value, child: child),
       ),
     );
     w = GestureDetector(

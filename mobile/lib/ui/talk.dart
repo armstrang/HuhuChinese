@@ -85,7 +85,12 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       _sending = false,
       _dragging = false,
       _audioUnavailable = false;
-  int _recordedMs = 0, _positionMs = 0;
+  int _recordedMs = 0;
+  // audit 14 Dec (I7): the play position ticks 8 times a second; it lives in its own notifier so only the scrubber
+  // redraws, not the whole talk screen
+  final _pos = ValueNotifier<int>(0);
+  int get _positionMs => _pos.value;
+  set _positionMs(int v) => _pos.value = v;
   List<int> _peaks = const [];
   List<String> _reviewHeard = const [];
   Timer? _playClock;
@@ -145,6 +150,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _pos.dispose();
     if (app.backHook == _back) app.backHook = null;
     if (Native.I.talkRecEv == _onTalkRecEv) Native.I.talkRecEv = null;
     if (Native.I.talkAudioDone == _onTalkAudioDone) Native.I.talkAudioDone = null;
@@ -308,14 +314,14 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     ) async {
       final position = await Native.I.talkAudioPosition();
       if (!mounted || !timer.isActive || _recordedMs == 0 || _dragging) return;
-      setState(() {
-        _positionMs = position.clamp(0, _recordedMs);
-        if (_positionMs >= _recordedMs) {
+      _positionMs = position.clamp(0, _recordedMs);
+      if (_positionMs >= _recordedMs) {
+        timer.cancel();
+        setState(() {
           _playing = false;
           _positionMs = _recordedMs;
-          timer.cancel();
-        }
-      });
+        });
+      }
     });
   }
 
@@ -1403,9 +1409,6 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   }
 
   Widget _recordingReview(Th th, EdgeInsets pad) {
-    final progress = _recordedMs > 0
-        ? (_positionMs / _recordedMs).clamp(0.0, 1.0)
-        : 0.0;
     final maxH = (MediaQuery.sizeOf(context).height * .48).clamp(220.0, 420.0);
     return Padding(
       padding: pad,
@@ -1419,58 +1422,68 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _transcriptPreview(th),
-                if (_recordedMs > 0) ...[
-                  SizedBox(
-                    height: 28,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        for (final (idx, peak) in _peaks.indexed)
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 1),
-                              child: Align(
-                                child: Container(
-                                  height: 2 + peak * .25,
-                                  color: _peaks.isNotEmpty &&
-                                          idx / _peaks.length <= progress
-                                      ? th.acc
-                                      : th.p.mute.withValues(alpha: .38),
-                                  width: 2,
+                if (_recordedMs > 0)
+                  ValueListenableBuilder<int>(
+                    valueListenable: _pos,
+                    builder: (c, pos, _) {
+                      final progress = (pos / _recordedMs).clamp(0.0, 1.0);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                        SizedBox(
+                          height: 28,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              for (final (idx, peak) in _peaks.indexed)
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 1),
+                                    child: Align(
+                                      child: Container(
+                                        height: 2 + peak * .25,
+                                        color: _peaks.isNotEmpty &&
+                                                idx / _peaks.length <= progress
+                                            ? th.acc
+                                            : th.p.mute.withValues(alpha: .38),
+                                        width: 2,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
+                            ],
                           ),
-                      ],
-                    ),
+                        ),
+                        Slider(
+                          value: pos.clamp(0, _recordedMs).toDouble(),
+                          max: _recordedMs.toDouble(),
+                          activeColor: th.acc,
+                          semanticFormatterCallback: (v) => _audioTime(v.round()),
+                          onChangeStart: _sending ? null : (_) => _dragging = true,
+                          onChanged: _sending
+                              ? null
+                              : (value) => _positionMs = value.round(),
+                          onChangeEnd: _sending
+                              ? null
+                              : (value) {
+                                  _dragging = false;
+                                  unawaited(Native.I.talkAudioSeek(value.round()));
+                                },
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(_audioTime(pos), style: F.s(12, c: th.p.soft, feat: F.tab)),
+                              Text(_audioTime(_recordedMs), style: F.s(12, c: th.p.soft, feat: F.tab)),
+                            ],
+                          ),
+                        ),
+                        ],
+                      );
+                    },
                   ),
-                  Slider(
-                    value: _positionMs.clamp(0, _recordedMs).toDouble(),
-                    max: _recordedMs.toDouble(),
-                    activeColor: th.acc,
-                    semanticFormatterCallback: (v) => _audioTime(v.round()),
-                    onChangeStart: _sending ? null : (_) => _dragging = true,
-                    onChanged: _sending
-                        ? null
-                        : (value) => setState(() => _positionMs = value.round()),
-                    onChangeEnd: _sending
-                        ? null
-                        : (value) {
-                            _dragging = false;
-                            unawaited(Native.I.talkAudioSeek(value.round()));
-                          },
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(_audioTime(_positionMs), style: F.s(12, c: th.p.soft, feat: F.tab)),
-                        Text(_audioTime(_recordedMs), style: F.s(12, c: th.p.soft, feat: F.tab)),
-                      ],
-                    ),
-                  ),
-                ],
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [

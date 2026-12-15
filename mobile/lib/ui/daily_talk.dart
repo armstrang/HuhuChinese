@@ -47,7 +47,12 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
   final _scroll = ScrollController();
   int _runSeq = 0;
   bool _audioReview = false, _listening = false, _playing = false, _sending = false, _dragging = false;
-  int _recordedMs = 0, _positionMs = 0, _transcriptIndex = 0;
+  int _recordedMs = 0, _transcriptIndex = 0;
+  // audit 14 Dec (I7): the play position ticks 8 times a second; it lives in its own notifier so only the scrubber
+  // redraws, not the whole talk screen
+  final _pos = ValueNotifier<int>(0);
+  int get _positionMs => _pos.value;
+  set _positionMs(int v) => _pos.value = v;
   List<int> _peaks = const [];
   List<String> _reviewHeard = const [];
   String _live = '';
@@ -108,6 +113,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
 
   @override
   void dispose() {
+    _pos.dispose();
     if (app.backHook == _back) app.backHook = null;
     if (Native.I.talkRecEv == _onRecEv) Native.I.talkRecEv = null;
     if (Native.I.talkAudioDone == _onAudioDone) Native.I.talkAudioDone = null;
@@ -347,14 +353,14 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     _playClock = Timer.periodic(const Duration(milliseconds: 125), (tm) async {
       final pos = await Native.I.talkAudioPosition();
       if (!mounted || !tm.isActive || _recordedMs == 0 || _dragging) return;
-      setState(() {
-        _positionMs = pos.clamp(0, _recordedMs);
-        if (_positionMs >= _recordedMs) {
+      _positionMs = pos.clamp(0, _recordedMs);
+      if (_positionMs >= _recordedMs) {
+        tm.cancel();
+        setState(() {
           _playing = false;
           _positionMs = _recordedMs;
-          tm.cancel();
-        }
-      });
+        });
+      }
     });
   }
 
@@ -903,16 +909,19 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                           ),
                         ),
                         Expanded(
-                          child: Slider(
-                            value: _positionMs.clamp(0, math.max(1, _recordedMs)).toDouble(),
-                            max: math.max(1, _recordedMs).toDouble(),
-                            activeColor: th.acc,
-                            onChangeStart: (_) => _dragging = true,
-                            onChanged: (v) => setState(() => _positionMs = v.round()),
-                            onChangeEnd: (v) async {
-                              _dragging = false;
-                              await Native.I.talkAudioSeek(v.round());
-                            },
+                          child: ValueListenableBuilder<int>(
+                            valueListenable: _pos,
+                            builder: (c, pos, _) => Slider(
+                              value: pos.clamp(0, math.max(1, _recordedMs)).toDouble(),
+                              max: math.max(1, _recordedMs).toDouble(),
+                              activeColor: th.acc,
+                              onChangeStart: (_) => _dragging = true,
+                              onChanged: (v) => _positionMs = v.round(),
+                              onChangeEnd: (v) async {
+                                _dragging = false;
+                                await Native.I.talkAudioSeek(v.round());
+                              },
+                            ),
                           ),
                         ),
                         Text(_fmtMs(_recordedMs), style: F.s(12.5, c: p.soft, feat: F.tab)),

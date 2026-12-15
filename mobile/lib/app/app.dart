@@ -390,7 +390,10 @@ class App extends ChangeNotifier {
   String ttsVoiceM = 'auto';
   bool sfx = true; // crisp offline UI sound cues (jade/wood tones; toggleable in Settings)
   String theme = 'auto';
-  String fxPref = 'full'; // Josh: glassy by default; auto and low stay in Settings
+  // Josh: glassy by default. Audit 14 Dec (I10), Josh 14 Dec "ya": full look by default, stepping down once when the
+  // phone lags. So a learner who never chose starts on 'auto', which now means full until the frame watcher sees slow
+  // frames; picking Full in Settings keeps every effect (the override), Light keeps it light
+  String fxPref = 'auto';
   String hx = 'full'; // v14 · sutra: haptics full / soft / off (hsk16_ui 'hx')
   bool fxDown = false; // the frame watcher stepped down once (xc_fxd)
   Map<String, dynamic> note = {};
@@ -506,8 +509,8 @@ class App extends ChangeNotifier {
     }
     final th = store.get('hsk16_theme', null);
     theme = themes.contains(th) ? th as String : 'auto';
-    final fx = store.get('xc_fx', 'full');
-    fxPref = fxModes.contains(fx) ? fx as String : 'full';
+    final fx = store.get('xc_fx', 'auto');
+    fxPref = fxModes.contains(fx) ? fx as String : 'auto';
     fxDown = jsTruthy(store.get('xc_fxd', 0));
     spkLog = SpkLog(store.get('xc_spk', null), journal: _recordSpeaking);
     ear = EarBook(this, store.get('xc_ear', null));
@@ -722,7 +725,8 @@ class App extends ChangeNotifier {
   }
   String fxDetect() {
     if (fxDown) return 'low';
-    if (lowRam || deviceCores <= 4) return 'low';
+    // audit 14 Dec (I10): no guess from the number of cores any more (full by default); the frame watcher decides
+    if (lowRam) return 'low';
     return 'full';
   }
 

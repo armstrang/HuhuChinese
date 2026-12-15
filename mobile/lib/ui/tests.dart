@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'motion.dart' show calmOf;
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/runner.dart';
@@ -757,7 +758,7 @@ class _BoltLayerState extends State<BoltLayer> with SingleTickerProviderStateMix
     final v = cur;
     if (v == null) return const SizedBox.shrink();
     final th = Th.of(context);
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduce = calmOf(context);
     return IgnorePointer(
       child: ExcludeSemantics(
         child: RepaintBoundary(

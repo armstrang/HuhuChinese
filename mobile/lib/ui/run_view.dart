@@ -865,7 +865,7 @@ class _CardSwipeState extends State<CardSwipe> with SingleTickerProviderStateMix
     if (_gone || !widget.enabled) return;
     final x = _a.value;
     final go = x.abs() > w * .26 || (v.abs() > 650 && (v.sign == x.sign || x.abs() < 12));
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still = calmOf(context);
     if (!go) {
       if (still) {
         _a.value = 0;
@@ -1103,7 +1103,7 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
   void didUpdateWidget(OptBtn o) {
     super.didUpdateWidget(o);
     if (o.state != null || widget.state == null) return;
-    if (!widget.picked || MediaQuery.of(context).disableAnimations) {
+    if (!widget.picked || calmOf(context)) {
       _a.value = 1;
     } else {
       _a.forward(from: 0);
@@ -1241,9 +1241,13 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
               child: body,
               builder: (c, child) {
                 final t = (_a.value / .45).clamp(0.0, 1.0);
-                if (widget.state != false || !widget.picked || t == 0 || t == 1) return child!;
-                // the wrong pick shakes (.4 s)
-                return Transform.translate(offset: Offset(7 * math.sin(t * math.pi * 3) * (1 - t), 0), child: child);
+                // the wrong pick shakes (.4 s). Audit 14 Dec (C4): always wrapped, so the option is not rebuilt as
+                // the shake starts and ends
+                final shake = widget.state == false && widget.picked && t > 0 && t < 1;
+                return Transform.translate(
+                  offset: Offset(shake ? 7 * math.sin(t * math.pi * 3) * (1 - t) : 0, 0),
+                  child: child,
+                );
               },
             ),
           ),
@@ -2548,13 +2552,13 @@ class _BreakViewState extends State<_BreakView> with SingleTickerProviderStateMi
     final f = b.f;
     final left = b.end != null ? math.max(0, ((b.end! - nowMs()) / 1000).ceil()) : 300;
     final done = b.end != null && left <= 0;
-    if (b.end != null && !done && !MediaQuery.of(context).disableAnimations) {
+    if (b.end != null && !done && !calmOf(context)) {
       if (!_b.isAnimating) _b.repeat();
     } else {
       _b.stop();
     }
     final why = f['k'] == 'acc' ? t.brAcc(f['a'], f['b']) : (f['k'] == 'slow' ? t.brSlow : t.brTime(f['m']));
-    final still = MediaQuery.of(context).disableAnimations;
+    final still = calmOf(context);
     return Glass(
       solid: true,
       radius: 30,
