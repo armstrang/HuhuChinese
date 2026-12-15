@@ -2,6 +2,7 @@
 library;
 
 import 'start_queue.dart' show startAskObserver;
+import 'toast_floor.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -710,10 +711,15 @@ class ToastHost extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    final tabs = _showTabs(context);
-    return ValueListenableBuilder(
-      valueListenable: app.toastV,
-      builder: (c, v, _) => IgnorePointer(
+    // round 7: above a bottom bar that marks itself (the talk composers), never on its Send or mic; and whether the
+    // tab bar shows is read when a toast comes (it was read once, so after a talk a toast sat on the tab bar)
+    return ListenableBuilder(
+      listenable: Listenable.merge([app.toastV, toastFloor, app]),
+      builder: (c, _) {
+        final v = app.toastV.value;
+        final floor = toastFloor.value;
+        final tabs = _showTabs(c);
+        return IgnorePointer(
         ignoring: v == null,
         child: AnimatedSwitcher(
           duration: motion(c, MD.base),
@@ -730,7 +736,7 @@ class ToastHost extends StatelessWidget {
               ? const SizedBox(key: ValueKey(0))
               : Padding(
                   key: ValueKey(v.id),
-                  padding: EdgeInsets.fromLTRB(24, 0, 24, bottom + (tabs ? 86 : 20)),
+                  padding: EdgeInsets.fromLTRB(24, 0, 24, math.max(bottom + (tabs ? 86 : 20), floor + 10)),
                   child: GestureDetector(
                     onTap: () => app.toastV.value = null,
                     child: Semantics(
@@ -750,7 +756,8 @@ class ToastHost extends StatelessWidget {
                   ),
                 ),
         ),
-      ),
+      );
+      },
     );
   }
 }

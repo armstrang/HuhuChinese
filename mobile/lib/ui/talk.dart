@@ -26,6 +26,7 @@ import 'motion.dart';
 import 'shadowing.dart' show shadowStartBook;
 import 'sheet.dart';
 import 'theme.dart';
+import 'toast_floor.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
 
@@ -533,7 +534,8 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                           ],
                         ),
                 ),
-                _controls(th, bottom),
+                // round 7: a toast rises above the Send and mic row instead of covering it
+                ToastFloor(child: _controls(th, bottom)),
               ],
             ],
           ),

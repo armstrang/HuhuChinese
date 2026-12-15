@@ -60,8 +60,14 @@ class IdleLoop {
 // ---------------------------------------------------------------- the frame watcher
 final _fw = (spans: <double>[], n: <int>[0], done: <bool>[false]);
 
+/// round 7: off under `flutter test`, where frames include writing the screenshots (seconds on a slow CI machine):
+/// it stepped the effects down halfway through a test and its toast lay over the button being tapped. A test of
+/// the watcher itself turns it on.
+bool watchFramesInTests = false;
+
 /// called on every screen change: watches the frames of the next 320 ms
 void watchFrames() {
+  if (App.underTest && !watchFramesInTests) return;
   if (_fw.done[0] || app.fxPref != 'auto' || app.fx == 'low' || app.fxDown) return;
   final start = DateTime.now();
   late final TimingsCallback cb;

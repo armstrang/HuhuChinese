@@ -22,6 +22,7 @@ import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart' show Hit48;
 import 'theme.dart';
+import 'toast_floor.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
 
@@ -494,7 +495,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                     ],
                   ),
                 ),
-                if (!ses.over) _controls(th, bottom),
+                if (!ses.over) ToastFloor(child: _controls(th, bottom)),
               ],
             ],
           ),
