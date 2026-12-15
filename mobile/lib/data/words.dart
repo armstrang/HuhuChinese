@@ -7,7 +7,7 @@ import 'dart:math' as math;
 import 'pinyin.dart';
 
 class WordCols {
-  final int l, n, u, h, p, s, z, zp, f, g, pm;
+  final int l, n, u, h, p, s, z, zp, f, g, pm, nt;
   WordCols(List<String> cols)
     : l = cols.indexOf('l'),
       n = cols.indexOf('n'),
@@ -19,7 +19,8 @@ class WordCols {
       zp = cols.indexOf('zp'),
       f = cols.indexOf('f'),
       g = cols.indexOf('g'),
-      pm = cols.indexOf('pm');
+      pm = cols.indexOf('pm'),
+      nt = cols.indexOf('nt');
 }
 
 class Word {
@@ -34,6 +35,9 @@ class Word {
   final double? f; // Zipf frequency
   final String? g; // part of speech (jieba)
   final int pm; // 1 = short first meaning (<=28 chars), usable for typed placement questions
+  /// syllables (index in [s]) that may be typed without a tone: the 2025 syllabus gives them a full tone that
+  /// everyday speech often drops (学生 xuéshēng, typed xuésheng); Josh, 14 Dec 2026
+  final List<int> nt;
   final String id; // "level:hanzi"
   final String pk; // plain(p), for search and homophone lookup
 
@@ -56,6 +60,7 @@ class Word {
     this.f,
     this.g,
     this.pm = 0,
+    this.nt = const [],
   }) : id = '$l:$h',
        pk = plain(p);
 
@@ -75,6 +80,7 @@ class Word {
       f: (at(c.f) as num?)?.toDouble(),
       g: at(c.g) as String?,
       pm: (at(c.pm) as num?)?.toInt() ?? 0,
+      nt: ((at(c.nt) as List?) ?? const []).map((x) => (x as num).toInt()).toList(),
     );
   }
 }
