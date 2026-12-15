@@ -295,6 +295,8 @@ class TalkNlu {
     for (var i = 0; i < out.length; i++) {
       final n = _numOf[f[i]];
       if (n == null || out[i] == n || _nums.contains(out[i])) continue;
+      // 是 before a number is "is" (还是三天, 交货期是五天), never 十三天 (QA retest 15 Dec)
+      if (out[i] == '是' && i + 1 < out.length && _nums.contains(out[i + 1])) continue;
       final after = s.substring(i + 1);
       final before = s.substring(0, i);
       final afterDa = before.endsWith('打') &&

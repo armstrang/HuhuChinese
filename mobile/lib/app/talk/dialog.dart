@@ -171,9 +171,17 @@ class TalkDialog {
   static final _sharedUnitChoice = RegExp(
     r'[0-9零〇一二两三四五六七八九十百千万]\s*(?:或者?|还是)\s*[0-9零〇一二两三四五六七八九十百千万]',
   );
+  // QA retest 15 Dec: the second amount must carry the same unit (or none, at the end of the clause), so
+  // 二十箱有现货，发货时间还是三天 (箱 … 还是 … 天) stays "still"; [_sameMoney] reads 块/块钱 as 元 first.
   static final _haishiBetween = RegExp(
-    r'[0-9零〇一二两三四五六七八九十百千万]\s*(?:箱|件|元|块|年|天|折|[%％]|个|台|吨|周|月|号)[^。；;！!]{0,12}?还是'
-    r'[^。；;！!]{0,12}?[0-9零〇一二两三四五六七八九十百千万]',
+    r'[0-9零〇一二两三四五六七八九十百千万]\s*(箱|件|元|年|天|折|[%％]|个|台|吨|周|月|号)[^。；;！!]{0,12}?还是'
+    r'[^。；;！!]{0,12}?[0-9零〇一二两三四五六七八九十百千万]\s*(?:\1|(?=$|[，。！？,.!?；;]))',
+  );
+  static final _sameMoney = RegExp(r'块钱|块(?!儿)');
+  // 一块 without 儿 often means "together" (我们一块去仓库, 一块商量) or "this part" (这一块): not one yuan
+  static final _yikuaiTogether = RegExp(
+    r'(?<![0-9零〇一二两三四五六七八九十百千万点.．])一块(?=去|走|来|吃|做|干|看|商量|讨论|聊|谈|过|回|出发|准备|处理|安排|送|把|'
+    r'开会|参加|工作|跟|和|找|住|坐|学|帮|核对|确认|检查|签|算|定)|(?<=[这那哪])一块(?![钱0-9零〇一二两三四五六七八九十])',
   );
   static final _deniedNumber = RegExp(r'不是(?=[0-9零〇一二两三四五六七八九十百千万])');
   static final _nonzero = RegExp('[^0零〇]');
@@ -220,7 +228,7 @@ class TalkDialog {
         buf.writeCharCode(cu);
       }
     }
-    return buf.toString().replaceAllMapped(_money, _price);
+    return buf.toString().replaceAll(_yikuaiTogether, '一块儿').replaceAllMapped(_money, _price);
   }
 
   /// v14 step chips: which good steps a practice reply shows (the action asked for, its detail, a polite word);
@@ -251,7 +259,7 @@ class TalkDialog {
 
   bool _acceptPractice(String norm, List<String> firm) {
     final goal = sc.practice!;
-    if (_sharedUnitChoice.hasMatch(norm) || _haishiBetween.hasMatch(norm) || (_choice.hasMatch(norm) && _amounts(norm).length > 1)) {
+    if (_sharedUnitChoice.hasMatch(norm) || _haishiBetween.hasMatch(norm.replaceAll(_sameMoney, '元')) || (_choice.hasMatch(norm) && _amounts(norm).length > 1)) {
       return false;
     }
     bool does(String t) => goal.detail.hasMatch(t) && goal.action.hasMatch(t.replaceAll(goal.detail, '〇'));
