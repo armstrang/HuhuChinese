@@ -67,6 +67,7 @@ NOT_BEFORE = {'十分': '钟', '天下': '雨雪', '写作': '文'}
 OTHER_SENSE = {'精神': ['jīng', 'shén']}
 
 FIXED = {'今天的睡眠很足，精神特别好。': 'Jīntiān de shuìmián hěn {zú}, jīngshen tèbié hǎo.',  # 精神 energetic, see OTHER_SENSE
+         '我姓王，叫王小明。': 'Wǒ {xìng} Wáng, jiào Wáng Xiǎomíng.',
          '检验|实践是检验真理的唯一标准。': 'Shíjiàn shì {jiǎnyàn} zhēnlǐ de wéiyī biāozhǔn.',
          '呀，下雪了！快来看！': '{Yā}, xià xuě le! Kuài lái kàn!',
          '十八岁以上的人才能开车。': 'Shíbā suì {yǐshàng} de rén cáinéng kāichē.',
