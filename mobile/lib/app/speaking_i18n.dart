@@ -177,6 +177,10 @@ class SpeakingCopy {
     'Miễn phí & riêng tư — lưu trong thư mục ứng dụng ẩn trên Google Drive của bạn, tự động gộp tiến độ giữa các máy.',
   );
   String get bkDriveConnect => _t('Hubungkan Google Drive', 'Connect Google Drive', 'เชื่อมต่อ Google Drive', 'Kết nối Google Drive');
+  // the Connect button after a failed connect: the same action, said as what it is now
+  String get bkDriveRetry => _t('Coba lagi', 'Try again', 'ลองอีกครั้ง', 'Thử lại');
+  // what Google or Drive said, small under the message, for a report
+  String bkDriveErrCode(String detail) => _t('Kode: $detail', 'Code: $detail', 'รหัส: $detail', 'Mã: $detail');
   String get bkDriveSyncNow => _t('Sinkronkan Sekarang', 'Sync Now', 'ซิงค์ตอนนี้', 'Đồng bộ ngay');
   String get bkDriveSyncing => _t('Menyinkronkan…', 'Syncing…', 'กำลังซิงค์…', 'Đang đồng bộ…');
   String get bkDriveDisconnect => _t('Putuskan', 'Disconnect', 'ยกเลิกการเชื่อมต่อ', 'Ngắt kết nối');
@@ -207,11 +211,13 @@ class SpeakingCopy {
       'อุปกรณ์นี้ไม่มี Google Play Services กรุณาใช้การสำรองไฟล์ .huhulingo ด้านล่าง',
       'Thiết bị không có Google Play Services. Hãy dùng sao lưu tệp .huhulingo bên dưới.',
     ),
+    // Josh's phone, 15 Dec: the old line named a cause it could not know ("OAuth Android belum terdaftar") and left
+    // only "Hubungkan"; this says what happened, what to try, and that the code below helps a report
     'oauth_unconfigured' => _t(
-      'Sinkronisasi Google Drive belum diaktifkan untuk build ini (OAuth Android belum terdaftar). Gunakan cadangan file .huhulingo.',
-      'Google Drive sync is not yet enabled for this build (Android OAuth client not registered). Use .huhulingo file backup.',
-      'การซิงค์ Google Drive ยังไม่เปิดใช้สำหรับบิลด์นี้ กรุณาใช้การสำรองไฟล์ .huhulingo',
-      'Đồng bộ Google Drive chưa được kích hoạt cho bản dựng này. Hãy dùng sao lưu tệp .huhulingo.',
+      'Google belum mengizinkan versi aplikasi ini masuk ke Google Drive. Ketuk Coba lagi. Kalau tetap gagal, sertakan kode di bawah saat melapor. Progresmu tetap aman di HP ini, dan kamu bisa menyimpan file cadangan di bawah.',
+      "Google didn't let this version of the app into Google Drive. Tap Try again. If it still fails, include the code below when you report it. Your progress is safe on this phone, and you can save a backup file below.",
+      'Google ยังไม่อนุญาตให้แอปเวอร์ชันนี้เข้าถึง Google Drive แตะลองอีกครั้ง หากยังไม่ได้ ให้แนบรหัสด้านล่างเมื่อแจ้งปัญหา ความคืบหน้าในเครื่องนี้ยังปลอดภัย และคุณบันทึกไฟล์สำรองด้านล่างได้',
+      'Google chưa cho phiên bản ứng dụng này vào Google Drive. Hãy nhấn Thử lại. Nếu vẫn lỗi, hãy gửi kèm mã bên dưới khi báo lỗi. Tiến độ trên điện thoại này vẫn an toàn, và bạn có thể lưu tệp sao lưu ở bên dưới.',
     ),
     'local_unavailable' => _t(
       'Sinkronisasi ditunda karena progres di HP belum bisa disimpan.',

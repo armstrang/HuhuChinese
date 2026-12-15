@@ -305,6 +305,12 @@ class _BackupState extends State<_Backup> {
     app.toast(c.bkDriveDisconnected);
   }
 
+  /// what Google or Drive said, small and copyable, so a report can name the exact failure (Josh's phone, 15 Dec)
+  Widget _errCode(SpeakingCopy c, String detail, Color color) => Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: SelectableText(c.bkDriveErrCode(detail), style: F.s(11.5, c: color, h: 1.35)),
+  );
+
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -403,11 +409,16 @@ class _BackupState extends State<_Backup> {
                 Text(c.bkDriveSub, style: F.s(12.5, c: detailColor, h: 1.4)),
                 if (ds.errorCode != null) ...[
                   const SizedBox(height: 8),
-                  Text(c.bkDriveErr(ds.errorCode!), style: F.s(12.5, c: p.bad, h: 1.4)),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(c.bkDriveErr(ds.errorCode!), style: F.s(12.5, c: p.bad, h: 1.4)),
+                  ),
+                  if (ds.errorDetail != null) _errCode(c, ds.errorDetail!, detailColor),
                 ],
                 const SizedBox(height: 10),
+                // Josh's phone, 15 Dec: after a failed connect the button says what it does now
                 MainBtn(
-                  ds.syncing ? c.bkDriveSyncing : c.bkDriveConnect,
+                  ds.syncing ? c.bkDriveSyncing : (ds.errorCode != null ? c.bkDriveRetry : c.bkDriveConnect),
                   wide: true,
                   radius: 14,
                   onTap: ds.syncing || _busy ? null : _driveConnect,
@@ -434,6 +445,7 @@ class _BackupState extends State<_Backup> {
                 if (ds.errorCode != null) ...[
                   const SizedBox(height: 6),
                   Text(c.bkDriveErr(ds.errorCode!), style: F.s(12.5, c: p.bad, h: 1.4)),
+                  if (ds.errorDetail != null) _errCode(c, ds.errorDetail!, detailColor),
                 ],
                 // Audit a9b0d80 (S2): a damaged copy can be replaced, after one question in place.
                 if (ds.errorCode == 'cloud_damaged' && !ds.syncing && _askFix) ...[

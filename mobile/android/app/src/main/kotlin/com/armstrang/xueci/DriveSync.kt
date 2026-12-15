@@ -5,12 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import com.google.android.gms.auth.GoogleAuthException
 import com.google.android.gms.auth.GoogleAuthUtil
 import com.google.android.gms.auth.UserRecoverableAuthException
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.api.ApiException
@@ -125,9 +127,9 @@ class DriveSync(private val activity: Activity) {
                     7 -> "offline"
                     else -> "error"
                 }
-                finishSignIn(mapOf("ok" to false, "error" to code))
-            } catch (_: Exception) {
-                finishSignIn(mapOf("ok" to false, "error" to "error"))
+                finishSignIn(mapOf("ok" to false, "error" to code, "detail" to signInDetail(e.statusCode)))
+            } catch (e: Exception) {
+                finishSignIn(mapOf("ok" to false, "error" to "error", "detail" to errorDetail("sign-in", e)))
             }
             return true
         }
@@ -171,10 +173,23 @@ class DriveSync(private val activity: Activity) {
                 }
             } catch (_: IOException) {
                 main.post { finishSignIn(mapOf("ok" to false, "error" to "offline")) }
-            } catch (_: Exception) {
-                main.post { finishSignIn(mapOf("ok" to false, "error" to "oauth_unconfigured")) }
+            } catch (e: Exception) {
+                // Google refused a token for this app (Josh's phone, 15 Dec: "OAuth Android belum terdaftar"). The
+                // account stays signed in to the Google client otherwise, so a retry would skip the account picker
+                // and hit the same refusal, and the status would read "connected". Sign out first, then answer.
+                val res = mapOf("ok" to false, "error" to "oauth_unconfigured", "detail" to errorDetail("token", e))
+                main.post { signOutThen { finishSignIn(res) } }
             }
         }
+    }
+
+    /** signs the Google client out, then runs [then] once, whatever the outcome */
+    private fun signOutThen(then: () -> Unit) {
+        var ran = false
+        val once = { if (!ran) { ran = true; then() } }
+        runCatching {
+            client().signOut().addOnCompleteListener { main.post { once() } }
+        }.onFailure { once() }
     }
 
     private fun finishSignIn(res: Map<String, Any?>) {
@@ -271,8 +286,8 @@ class DriveSync(private val activity: Activity) {
                 return mapOf("ok" to false, "error" to "auth_needed")
             } catch (_: IOException) {
                 return mapOf("ok" to false, "error" to "offline")
-            } catch (_: Exception) {
-                return mapOf("ok" to false, "error" to "error")
+            } catch (e: Exception) {
+                return mapOf("ok" to false, "error" to "error", "detail" to errorDetail("drive", e))
             }
         }
         return mapOf("ok" to false, "error" to "error")
@@ -436,6 +451,34 @@ class DriveSync(private val activity: Activity) {
     /** the Drive copy is larger than any backup this app reads: a content problem, not the network */
     private class BackupTooLargeException : IOException("Backup exceeds 16 MB limit")
 
+    /**
+     * A short line the learner can read out or copy when sync fails (shown small under the message): the Google
+     * sign-in status code and its name, or where a refusal came from and Google's own reason. Shown on the phone
+     * only, never sent anywhere. Anything that looks like an email address is cut out.
+     */
+    private fun signInDetail(status: Int): String {
+        val name = runCatching { GoogleSignInStatusCodes.getStatusCodeString(status) }.getOrNull()
+            ?.takeIf { it.isNotBlank() && !it.startsWith("unknown", ignoreCase = true) }
+        return if (name == null) "sign-in $status" else "sign-in $status $name"
+    }
+
+    private fun errorDetail(stage: String, e: Throwable): String {
+        // explicit names: R8 may rename the classes, the reason Google gives stays readable
+        val kind = when (e) {
+            is GoogleAuthException -> "GoogleAuthException"
+            is SecurityException -> "SecurityException"
+            is IllegalArgumentException -> "IllegalArgumentException"
+            is IllegalStateException -> "IllegalStateException"
+            else -> e.javaClass.simpleName.ifBlank { "Exception" }
+        }
+        val msg = (e.message ?: "")
+            .replace(EMAIL_LIKE, "…")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .take(DETAIL_MAX)
+        return if (msg.isEmpty()) "$stage $kind" else "$stage $kind: $msg"
+    }
+
     companion object {
         private const val PREFS = "drive_sync"
         private const val KEY_LAST_SYNC = "last_sync_ms"
@@ -446,5 +489,7 @@ class DriveSync(private val activity: Activity) {
         private const val PREV_NAME = "huhulingo-prev.huhulingo"
         private const val MAX_BYTES = 16 * 1024 * 1024
         private const val STAGING_STALE_MS = 60 * 60 * 1000L
+        private const val DETAIL_MAX = 90
+        private val EMAIL_LIKE = Regex("[^\\s@]+@[^\\s@]+")
     }
 }

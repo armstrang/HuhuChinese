@@ -25,6 +25,9 @@ class DriveSyncStatus {
   final bool pendingUpload;
   final String? errorCode; // null, 'no_gms', 'oauth_unconfigured', 'cancelled', 'offline', 'auth_needed', 'error',
   // 'cloud_unreadable' (maybe a newer app's: kept), 'cloud_damaged' (no backup at all: the learner may replace it)
+  /// what Google or Drive said, as the native side put it ("sign-in 10 DEVELOPER_ERROR", "token GoogleAuthException:
+  /// …"): shown small under the message so a failure can be told apart; it goes with the error it came with
+  final String? errorDetail;
 
   const DriveSyncStatus({
     this.available = false,
@@ -34,6 +37,7 @@ class DriveSyncStatus {
     this.lastSyncMs = 0,
     this.pendingUpload = false,
     this.errorCode,
+    this.errorDetail,
   });
 
   DriveSyncStatus copyWith({
@@ -44,6 +48,7 @@ class DriveSyncStatus {
     int? lastSyncMs,
     bool? pendingUpload,
     String? errorCode,
+    String? errorDetail,
     bool clearError = false,
   }) => DriveSyncStatus(
     available: available ?? this.available,
@@ -53,7 +58,17 @@ class DriveSyncStatus {
     lastSyncMs: lastSyncMs ?? this.lastSyncMs,
     pendingUpload: pendingUpload ?? this.pendingUpload,
     errorCode: clearError ? null : (errorCode ?? this.errorCode),
+    // a new error brings its own detail (or none): an old one never stays under a new message
+    errorDetail: clearError ? null : (errorCode != null ? errorDetail : (errorDetail ?? this.errorDetail)),
   );
+}
+
+/// the detail a native answer carries, trimmed; null when there is none
+String? driveDetail(Map<Object?, Object?>? res) {
+  final d = res?['detail'];
+  if (d is! String) return null;
+  final t = d.trim();
+  return t.isEmpty ? null : (t.length > 120 ? t.substring(0, 120) : t);
 }
 
 class DriveSyncController extends ChangeNotifier {
@@ -110,6 +125,7 @@ class DriveSyncController extends ChangeNotifier {
           syncing: false,
           connected: false,
           errorCode: err == 'cancelled' ? null : (err ?? 'error'),
+          errorDetail: driveDetail(res),
           clearError: err == 'cancelled',
         ),
       );
@@ -202,6 +218,7 @@ class DriveSyncController extends ChangeNotifier {
             syncing: false,
             pendingUpload: _dirty,
             errorCode: dlErr,
+            errorDetail: driveDetail(dl),
             connected: dlErr == 'auth_needed' ? false : _st.connected,
           ),
         );
@@ -281,6 +298,7 @@ class DriveSyncController extends ChangeNotifier {
           syncing: false,
           pendingUpload: true,
           errorCode: upErr,
+          errorDetail: driveDetail(up),
           connected: upErr == 'auth_needed' ? false : _st.connected,
         ),
       );
