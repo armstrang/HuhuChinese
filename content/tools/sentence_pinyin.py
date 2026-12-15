@@ -62,7 +62,12 @@ SURNAMES = set('王李张刘陈杨黄赵吴周徐孙马朱胡郭何高林罗郑�
 NOT_BEFORE = {'十分': '钟', '天下': '雨雪', '写作': '文'}
 # sentences the rules read wrongly, written out by hand. A key "word|sentence" is for one word card only: use it when
 # a sentence is the example of two words, so each card keeps its own word in {}
-FIXED = {'检验|实践是检验真理的唯一标准。': 'Shíjiàn shì {jiǎnyàn} zhēnlǐ de wéiyī biāozhǔn.',
+# A word whose list reading is the rarer sense in other sentences: the HSK 5 word 精神 is jīngshen (energetic, 2025
+# syllabus), but other sentences mostly mean "spirit", jīngshén (the advanced band); its own sentence keeps jīngshen.
+OTHER_SENSE = {'精神': ['jīng', 'shén']}
+
+FIXED = {'今天的睡眠很足，精神特别好。': 'Jīntiān de shuìmián hěn {zú}, jīngshen tèbié hǎo.',  # 精神 energetic, see OTHER_SENSE
+         '检验|实践是检验真理的唯一标准。': 'Shíjiàn shì {jiǎnyàn} zhēnlǐ de wéiyī biāozhǔn.',
          '呀，下雪了！快来看！': '{Yā}, xià xuě le! Kuài lái kàn!',
          '十八岁以上的人才能开车。': 'Shíbā suì {yǐshàng} de rén cáinéng kāichē.',
          '一群孩子在公园里放风筝。': 'Yì {qún} háizi zài gōngyuán lǐ fàng fēngzheng.',
@@ -376,6 +381,7 @@ def main():
     # the lowest level and the main reading win for a hanzi with two entries (背 bēi HSK 4, bèi HSK 5)
     main_first = sorted(data, key=lambda d: (-d['l'], not d.get('k')))
     vocab = {d['h']: d['s'] for d in main_first if d['l'] <= 6}
+    vocab.update(OTHER_SENSE)
     jieba.initialize()
     for w in NOT_WORDS:
         jieba.del_word(w)

@@ -36,9 +36,13 @@ def main(jieba_dir):
         data = json.load(f)
     zipf = lambda c: math.log10(c / total * 1e9)
     mean = {l: statistics.mean(zipf(counts[d['h']]) for d in data if d['l'] == l and d['h'] in counts) for l in range(1, 7)}
-    for d in data:
+    seen = set()
+    for d in sorted(data, key=lambda d: (d['l'], bool(d.get('k')))):
         c = counts.get(d['h'])
         d['f'] = round(zipf(c) if c else mean[d['l']], 1)
+        if d['h'] in seen and d.get('g'):
+            continue  # a second reading (还 huán beside 还 hái) keeps its hand-set word class; jieba tags the first one
+        seen.add(d['h'])
         d['g'] = tags.get(d['h'], '')
     with open(VOCAB, 'w', encoding='utf8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in data) + '\n]\n')
