@@ -978,11 +978,13 @@ class App extends ChangeNotifier {
       prepareSpeech().timeout(max, onTimeout: () => 'wait');
 
   Future<String> _prepareSpeech() async {
-    int? shown; // the notice this prepare put up
+    var shown = false; // this prepare put up a notice
     Timer? slow;
+    // QA retest 15 Dec: one keyed notice, updated in place and taken down (also from the queue) once ready, so a
+    // queued "downloading" line never shows for a minute after the model is there
     void show(String msg, int ms) {
-      toast(msg, ms);
-      shown = _toastN;
+      toast(msg, ms, 'asr');
+      shown = true;
     }
 
     Native.I.asrEv = (ev) {
@@ -1001,8 +1003,8 @@ class App extends ChangeNotifier {
     final r = await Native.I.asrPrepare();
     slow?.cancel();
     Native.I.asrEv = null;
-    if (shown != null && toastV.value?.id == shown) toastV.value = null;
-    if (r == 'fail' && shown != null) toast(t.spkPrepFail, 4000);
+    dropToast('asr');
+    if (r == 'fail' && shown) toast(t.spkPrepFail, 4000);
     if (r == 'ready' && !canListen) {
       canListen = true;
       notifyListeners();
@@ -1362,23 +1364,46 @@ class App extends ChangeNotifier {
   Timer? _toastT;
   Timer? _toastMinT;
   bool _toastMinDone = true;
-  final _toastQ = <({String msg, int ms})>[];
+  final _toastQ = <({String msg, int ms, String? key})>[];
+  String? _toastKey;
 
   /// Audit 14 Dec (I11): a toast no longer wipes the one showing. It waits until that one has been up for
   /// [toastMin] (or its own shorter time), then takes its place; at most 3 wait, and the same line is not queued twice.
   static const toastMin = 2500;
-  void toast(String msg, [int ms = 2000]) {
+  /// A [key] names a notice that changes (download progress): a newer line with the same key takes the place of
+  /// the one showing or waiting, and [dropToast] takes it down.
+  void toast(String msg, [int ms = 2000, String? key]) {
     final cur = toastV.value;
-    if (cur == null) return _showToast(msg, ms);
+    if (cur == null) return _showToast(msg, ms, key);
+    if (key != null) {
+      if (_toastKey == key) {
+        _toastT?.cancel();
+        toastV.value = (msg: msg, id: ++_toastN, ms: ms);
+        _toastT = Timer(Duration(milliseconds: ms), _nextToast);
+        return;
+      }
+      final i = _toastQ.indexWhere((t) => t.key == key);
+      if (i >= 0) {
+        _toastQ[i] = (msg: msg, ms: ms, key: key);
+        return;
+      }
+    }
     if (cur.msg == msg || _toastQ.any((t) => t.msg == msg)) return;
     if (_toastQ.length >= 3) _toastQ.removeAt(0);
-    _toastQ.add((msg: msg, ms: ms));
+    _toastQ.add((msg: msg, ms: ms, key: key));
     if (_toastMinDone) _nextToast();
   }
 
-  void _showToast(String msg, int ms) {
+  /// takes the notice named [key] down, whether it shows or waits
+  void dropToast(String key) {
+    _toastQ.removeWhere((t) => t.key == key);
+    if (_toastKey == key && toastV.value != null) _nextToast();
+  }
+
+  void _showToast(String msg, int ms, [String? key]) {
     _toastT?.cancel();
     _toastMinT?.cancel();
+    _toastKey = key;
     toastV.value = (msg: msg, id: ++_toastN, ms: ms);
     _toastMinDone = false;
     _toastMinT = Timer(Duration(milliseconds: math.min(ms, toastMin)), () {
@@ -1393,11 +1418,12 @@ class App extends ChangeNotifier {
     _toastMinT?.cancel();
     _toastMinDone = true;
     if (_toastQ.isEmpty) {
+      _toastKey = null;
       toastV.value = null;
       return;
     }
     final t = _toastQ.removeAt(0);
-    _showToast(t.msg, t.ms);
+    _showToast(t.msg, t.ms, t.key);
   }
 
   /// the engine fits its model to this learner now and then (in the background)
