@@ -175,9 +175,13 @@ class TalkDialog {
   // 二十箱有现货，发货时间还是三天 (箱 … 还是 … 天) stays "still"; [_sameMoney] reads 块/块钱 as 元 first.
   // Round 4 (R3-2): counters of one kind are one unit (二十件还是三十个 is a choice), and so are lengths of time
   // (一年还是六个月); [_haishiChoice] compares the two kinds.
+  // Round 5 (QA R4-2): 还是 must come right after the first amount (a pause or 呢 may stand between), so
+  // 保修一年，交货还是三十天 ("delivery is still thirty days") stays "still". R4-3: an about-amount (三十多箱, 二十来件,
+  // 十几天) counts on either side.
   static final _haishiBetween = RegExp(
-    r'[0-9零〇一二两三四五六七八九十百千万]\s*(箱|件|元|年|天|折|[%％]|个|台|吨|周|月|号|套|包|盒|双|只|份)[^。；;！!]{0,12}?还是'
-    r'[^。；;！!]{0,12}?[0-9零〇一二两三四五六七八九十百千万]\s*(?:个(?=月))?'
+    r'[0-9零〇一二两三四五六七八九十百千万]\s*[多来余几]?\s*(箱|件|元|年|天|折|[%％]|个|台|吨|周|月|号|套|包|盒|双|只|份)'
+    r'\s*(?:呢|吗|啊|的)?\s*[，,、]?\s*还是'
+    r'[^。；;！!]{0,12}?[0-9零〇一二两三四五六七八九十百千万]\s*[多来余几]?\s*(?:个(?=月))?'
     r'(箱|件|元|年|天|折|[%％]|个|台|吨|周|月|号|套|包|盒|双|只|份|(?=$|[，。！？,.!?；;]))',
   );
   static const _unitKind = {
