@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://armstrang.github.io/HuhuChinese/sitemap.xml

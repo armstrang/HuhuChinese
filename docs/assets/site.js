@@ -10,24 +10,43 @@
   var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
 
   // ---------- language switch: sliding pill ----------
-  function pill() {
-    var box = $('.lang'), on = box && $('button[aria-pressed=true]', box);
+  var placed = false;
+  function pill(to) {
+    var box = $('.lang'), on = to || (box && $('button[aria-pressed=true], a[aria-current=page]', box));
     if (!on) return;
     var i = $('i', box);
+    i.classList.toggle('now', !placed);  // the first placement does not slide in from the left
     i.style.width = on.offsetWidth + 'px';
     i.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+    if (!placed) { void i.offsetWidth; placed = true; requestAnimationFrame(function () { i.classList.remove('now'); }); }
+  }
+  // home pages: each language has its own address; the pill moves at once, then the page changes
+  $$('.lang a').forEach(function (a) {
+    a.addEventListener('click', function () { if (a.getAttribute('aria-current') !== 'page') pill(a); });
+  });
+  // policy pages: "home" means the home page in the language being read
+  var homes = $$('a.brand, a.backhome');
+  homes.forEach(function (a) { a.dataset.home = a.getAttribute('href'); });
+  function homeLinks() {
+    if (data) return;
+    var sub = lang === 'en' ? '' : lang + '/';
+    homes.forEach(function (a) {
+      var h = a.dataset.home, m = /index\.html$/.test(h);
+      a.setAttribute('href', m ? h.slice(0, -10) + sub + 'index.html' : h + sub);
+    });
   }
   function setLang(l, first) {
     lang = l; html.setAttribute('data-lang', l); html.lang = l;
     try { if (!first) localStorage.setItem('huhu-lang', l); } catch (e) {}
     $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === l)); });
     pill();
+    homeLinks();
     if (data) applyCopy(first);
   }
   $$('.lang button').forEach(function (b) {
     b.addEventListener('click', function () { if (b.dataset.l !== lang) setLang(b.dataset.l); });
   });
-  addEventListener('resize', pill);
+  addEventListener('resize', function () { pill(); });
   if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { pill(); measure(); });
 
   // ---------- home copy ----------

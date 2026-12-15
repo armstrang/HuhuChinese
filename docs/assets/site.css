@@ -1,4 +1,4 @@
-/* Huhu Chinese website, design 6: a calm product page. One Latin family (Hanken Grotesk, the app's font);
+/* Huhu Chinese website, design 7: a calm product page. One Latin family (Hanken Grotesk, the app's font);
    Noto Sans Thai for Thai; Noto Sans SC for hanzi in running text; Noto Serif SC wherever a hanzi stands in a heading
    or is the picture. Scroll scenes only run under html.motion (set in the head when reduced motion is off); without it
    every section is a plain, static block. One easing for everything that moves on its own (--ease, expo out), and a
@@ -66,9 +66,11 @@ svg{width:20px;height:20px;flex:none}
 .brand img{width:32px;height:32px;border-radius:50%}
 .lang{position:relative;display:flex;background:var(--tint);border-radius:999px;padding:3px}
 .lang i{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:999px;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.14);transition:transform .55s var(--spring),width .45s var(--ease)}
-.lang button{position:relative;font-family:"Hanken Grotesk",sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--soft);background:none;border:0;border-radius:999px;min-width:44px;height:40px;cursor:pointer;transition:color .25s}
-.lang button[aria-pressed=true]{color:var(--ink)}
-@media (max-width:370px){.brand{font-size:0;gap:0}.lang button{min-width:42px}}
+.lang button,.lang a{position:relative;display:grid;place-items:center;text-decoration:none;font-family:"Hanken Grotesk",sans-serif;font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--soft);background:none;border:0;border-radius:999px;min-width:44px;height:40px;cursor:pointer;transition:color .25s}
+.lang button[aria-pressed=true],.lang a[aria-current=page]{color:var(--ink)}
+html:not(.js) .lang a[aria-current=page]{background:var(--card)}
+.lang i.now{transition:none}
+@media (max-width:370px){.brand{font-size:0;gap:0}.lang button,.lang a{min-width:42px}}
 
 /* buttons: they give under the finger and spring back */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:999px;font-weight:800;font-size:17px;text-decoration:none;transition:transform .6s var(--spring),box-shadow .3s}
