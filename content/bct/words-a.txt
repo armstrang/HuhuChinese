@@ -86,7 +86,7 @@
 元 | yuán | yuan | yuan | หยวน | nhân dân tệ
 角 | jiǎo | jiao (sepersepuluh yuan) | jiao (a tenth of a yuan) | เจี่ยว | hào
 价格 | jiàgé | harga | price | ราคา | giá cả
-价钱 | jiàqian | harga | price | ราคา | giá tiền
+价钱 | jiàqián | harga | price | ราคา | giá tiền
 便宜 | piányi | murah | cheap | ถูก | rẻ
 贵 | guì | mahal | expensive | แพง | đắt
 打折 | dǎzhé | diskon | to give a discount | ลดราคา | giảm giá
@@ -528,7 +528,7 @@
 ## Orders and delivery
 价目表 | jiàmùbiǎo | daftar harga | price list | รายการราคา | bảng giá
 报价 | bàojià | penawaran harga | quotation | เสนอราคา | báo giá
-合同 | hétong | kontrak | contract | สัญญา | hợp đồng
+合同 | hétóng | kontrak | contract | สัญญา | hợp đồng
 签 | qiān | menandatangani | to sign | ลงนาม | ký
 签字 | qiānzì | tanda tangan | to sign (a name) | เซ็นชื่อ | ký tên
 盖章 | gàizhāng | memberi stempel | to stamp | ประทับตรา | đóng dấu
@@ -571,7 +571,7 @@
 培训 | péixùn | pelatihan | training | การฝึกอบรม | đào tạo
 课 | kè | pelajaran, kelas | lesson, class | บทเรียน | bài học
 老师 | lǎoshī | guru | teacher | ครู | thầy cô
-学生 | xuésheng | pelajar | student | นักเรียน | học sinh
+学生 | xuéshēng | pelajar | student | นักเรียน | học sinh
 汉语 | Hànyǔ | bahasa Mandarin | Chinese language | ภาษาจีน | tiếng Hán
 英语 | Yīngyǔ | bahasa Inggris | English | ภาษาอังกฤษ | tiếng Anh
 语言 | yǔyán | bahasa | language | ภาษา | ngôn ngữ

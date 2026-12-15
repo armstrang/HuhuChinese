@@ -35,6 +35,7 @@ for p in sys.argv[1:3]:
 import jieba  # noqa: E402
 from pypinyin import Style, pinyin  # noqa: E402
 from pypinyin.constants import PHRASES_DICT  # noqa: E402
+from jieba import posseg  # noqa: E402
 
 jieba.setLogLevel(logging.WARNING)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -59,8 +60,11 @@ PROPER = set('''汉语 中国 中文 普通话 英语 英文 法语 日语 韩�
 SURNAMES = set('王李张刘陈杨黄赵吴周徐孙马朱胡郭何高林罗郑梁谢宋唐许韩冯邓曹彭曾肖田董袁潘于蒋蔡余杜叶程苏魏吕丁任沈姚卢姜崔钟谭陆汪范金石廖贾夏韦付方白邹孟熊秦邱江尹薛闫段雷侯龙史陶黎贺顾毛郝龚邵万钱严覃武戴莫孔向汤')
 # words that are not words before these characters
 NOT_BEFORE = {'十分': '钟', '天下': '雨雪', '写作': '文'}
-# sentences the rules read wrongly, written out by hand
-FIXED = {'十八岁以上的人才能开车。': 'Shíbā suì {yǐshàng} de rén cáinéng kāichē.',
+# sentences the rules read wrongly, written out by hand. A key "word|sentence" is for one word card only: use it when
+# a sentence is the example of two words, so each card keeps its own word in {}
+FIXED = {'检验|实践是检验真理的唯一标准。': 'Shíjiàn shì {jiǎnyàn} zhēnlǐ de wéiyī biāozhǔn.',
+         '呀，下雪了！快来看！': '{Yā}, xià xuě le! Kuài lái kàn!',
+         '十八岁以上的人才能开车。': 'Shíbā suì {yǐshàng} de rén cáinéng kāichē.',
          '一群孩子在公园里放风筝。': 'Yì {qún} háizi zài gōngyuán lǐ fàng fēngzheng.',
          '这种蘑菇不能食用。': 'Zhè zhǒng mógu bù néng {shíyòng}.',
          '这种蘑菇有毒，不能吃。': 'Zhè zhǒng mógu yǒu {dú}, bù néng chī.',
@@ -113,6 +117,32 @@ FUNCTION = set('很太都也还就才又再最更真的了着过吗呢吧啊在�
 MEASURES = set('个种只件本张条位次块双把辆杯瓶碗份家所座节门句篇台部首支棵朵片层间封匹头口顿场遍趟')
 VERBS_BU_C = set('睡看听买找做说学吃喝走跑拿搬记想猜写读用穿洗修关打')
 COMPLEMENTS = set('着见懂起到完了下动清会好开出来去住')
+# Directional words: the word cards follow the 2025 syllabus (chūlái, qǐlái ...), but after a verb, or after the 不/得
+# of 答不出来, they are complements and are said with the neutral tone, so sentences keep these forms there.
+# Josh, 14 Dec 2026 (decision 3): keep this neutral form after a verb; False would write the syllabus form everywhere.
+COMPLEMENT_NEUTRAL = True
+COMPLEMENT_FORMS = {'出来': ['chū', 'lai'], '出去': ['chū', 'qu'], '过来': ['guò', 'lai'], '过去': ['guò', 'qu'],
+                    '回来': ['huí', 'lai'], '回去': ['huí', 'qu'], '进来': ['jìn', 'lai'], '进去': ['jìn', 'qu'],
+                    '起来': ['qǐ', 'lai'], '上来': ['shàng', 'lai'], '上去': ['shàng', 'qu'], '下来': ['xià', 'lai'],
+                    '下去': ['xià', 'qu']}
+VERB_POS = {}                         # word -> True when the word list or jieba calls it a verb (filled in main)
+
+
+# two-character verbs and adjectives that jieba tags as something else (记录下来, 流利起来, 苏醒过来)
+PRED_WORDS = {'记录', '流利', '苏醒', '整理', '收拾', '保存', '冷静', '安静', '平静', '暖和', '热闹', '紧张', '坚持'}
+NOT_PRED = set('东西南北前后左右里外上下中这那哪您你我他她它谁零一二三四五六七八九十百千万两先快别刚常总正已只便曾年天')
+
+
+def is_verb(w):
+    """a verb or adjective that a directional complement can follow (升起来, 平静下来); a single character counts
+    unless it is a function word, a pronoun, a place word or a number"""
+    if not w or not is_han(w[0]):
+        return False
+    if w in VERBS_BU_C or w in PRED_WORDS or (len(w) == 1 and w not in FUNCTION and w not in NOT_PRED):
+        return True
+    if w not in VERB_POS:
+        VERB_POS[w] = any(t.flag[:1] in ('v', 'a') for t in posseg.lcut(w, HMM=False))
+    return VERB_POS[w]
 
 
 def segment(z, head, vocab):
@@ -210,11 +240,16 @@ def read_sentence(z, head, vocab):
     spans = segment(z, head, vocab)
     syl = list(ctx)                   # one syllable per character ('' for a merged 儿)
     fixed = [False] * len(z)          # readings that come from the app's word list
-    for a, b in spans:
+    for k, (a, b) in enumerate(spans):
         w = z[a:b]
         if w in vocab and (b - a > 1 or a == hs):   # single characters are read in context (长, 着, 一 ...)
             syl[a:b] = vocab_syllables(w, vocab[w])
             fixed[a:b] = [True] * (b - a)
+            if COMPLEMENT_NEUTRAL and w in COMPLEMENT_FORMS and k:
+                pw = z[spans[k - 1][0]:spans[k - 1][1]]
+                pv = z[spans[k - 2][0]:spans[k - 2][1]] if k > 1 else ''
+                if is_verb(pw) or (pw in ('不', '得', '了') and is_verb(pv)):
+                    syl[a:b] = vocab_syllables(w, COMPLEMENT_FORMS[w])
     tok_of = {}
     for k, (a, b) in enumerate(spans):
         for i in range(a, b):
@@ -347,8 +382,9 @@ def main():
             jieba.add_word(w)
     advanced = {d['h']: d['s'] for d in data if d['l'] > 6}
     for d in data:
-        if d['z'] in FIXED:
-            d['zp'] = FIXED[d['z']]
+        fixed = FIXED.get(d['h'] + '|' + d['z'], FIXED.get(d['z']))
+        if fixed:
+            d['zp'] = fixed
             continue
         if d['l'] <= 6:
             d['zp'] = read_sentence(d['z'], d['h'], vocab)
