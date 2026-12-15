@@ -171,16 +171,36 @@ class TalkDialog {
   static final _sharedUnitChoice = RegExp(
     r'[0-9零〇一二两三四五六七八九十百千万]\s*(?:或者?|还是)\s*[0-9零〇一二两三四五六七八九十百千万]',
   );
-  // QA retest 15 Dec: the second amount must carry the same unit (or none, at the end of the clause), so
+  // QA retest 15 Dec: the second amount must carry a unit of the same kind (or none, at the end of the clause), so
   // 二十箱有现货，发货时间还是三天 (箱 … 还是 … 天) stays "still"; [_sameMoney] reads 块/块钱 as 元 first.
+  // Round 4 (R3-2): counters of one kind are one unit (二十件还是三十个 is a choice), and so are lengths of time
+  // (一年还是六个月); [_haishiChoice] compares the two kinds.
   static final _haishiBetween = RegExp(
-    r'[0-9零〇一二两三四五六七八九十百千万]\s*(箱|件|元|年|天|折|[%％]|个|台|吨|周|月|号)[^。；;！!]{0,12}?还是'
-    r'[^。；;！!]{0,12}?[0-9零〇一二两三四五六七八九十百千万]\s*(?:\1|(?=$|[，。！？,.!?；;]))',
+    r'[0-9零〇一二两三四五六七八九十百千万]\s*(箱|件|元|年|天|折|[%％]|个|台|吨|周|月|号|套|包|盒|双|只|份)[^。；;！!]{0,12}?还是'
+    r'[^。；;！!]{0,12}?[0-9零〇一二两三四五六七八九十百千万]\s*(?:个(?=月))?'
+    r'(箱|件|元|年|天|折|[%％]|个|台|吨|周|月|号|套|包|盒|双|只|份|(?=$|[，。！？,.!?；;]))',
   );
+  static const _unitKind = {
+    '箱': 'n', '件': 'n', '个': 'n', '台': 'n', '套': 'n', '包': 'n', '盒': 'n', '双': 'n', '只': 'n', '份': 'n',
+    '元': 'money', '吨': 'weight', '折': 'off', '%': 'off', '％': 'off',
+    '年': 'time', '月': 'time', '周': 'time', '天': 'time', '号': 'time',
+  };
+  static bool _haishiChoice(String norm) {
+    final s = norm.replaceAll(_sameMoney, '元');
+    // every first amount is tried, also one inside a pair of different kinds (二十箱有现货，一年还是六个月)
+    for (var i = 0; i < s.length;) {
+      final m = _haishiBetween.allMatches(s, i).firstOrNull;
+      if (m == null) return false;
+      final b = m[2]!;
+      if (b.isEmpty || _unitKind[b] == _unitKind[m[1]!]) return true;
+      i = m.start + 1;
+    }
+    return false;
+  }
   static final _sameMoney = RegExp(r'块钱|块(?!儿)');
   // 一块 without 儿 often means "together" (我们一块去仓库, 一块商量) or "this part" (这一块): not one yuan
   static final _yikuaiTogether = RegExp(
-    r'(?<![0-9零〇一二两三四五六七八九十百千万点.．])一块(?=去|走|来|吃|做|干|看|商量|讨论|聊|谈|过|回|出发|准备|处理|安排|送|把|'
+    r'(?<![0-9零〇一二两三四五六七八九十百千万点.．按以])一块(?=去|走|来|吃|做|干|看|商量|讨论|聊|谈|过|回|出发|准备|处理|安排|送|把|'
     r'开会|参加|工作|跟|和|找|住|坐|学|帮|核对|确认|检查|签|算|定)|(?<=[这那哪])一块(?![钱0-9零〇一二两三四五六七八九十])',
   );
   static final _deniedNumber = RegExp(r'不是(?=[0-9零〇一二两三四五六七八九十百千万])');
@@ -200,6 +220,12 @@ class TalkDialog {
     if (jiao + fen > 0) return '$whole点$jiao$fen元';
     return '$whole元';
   }
+
+  /// the practice reading's normalised text, for tests
+  static String debugNormalize(String text) => _normalizePractice(text);
+
+  /// whether 还是 between two amounts reads as a choice, for tests
+  static bool debugHaishiChoice(String text) => _haishiChoice(_normalizePractice(text));
 
   static String _normalizePractice(String text) {
     var s = TalkNlu.repair(text, protectAmounts: true)
@@ -259,7 +285,7 @@ class TalkDialog {
 
   bool _acceptPractice(String norm, List<String> firm) {
     final goal = sc.practice!;
-    if (_sharedUnitChoice.hasMatch(norm) || _haishiBetween.hasMatch(norm.replaceAll(_sameMoney, '元')) || (_choice.hasMatch(norm) && _amounts(norm).length > 1)) {
+    if (_sharedUnitChoice.hasMatch(norm) || _haishiChoice(norm) || (_choice.hasMatch(norm) && _amounts(norm).length > 1)) {
       return false;
     }
     bool does(String t) => goal.detail.hasMatch(t) && goal.action.hasMatch(t.replaceAll(goal.detail, '〇'));
