@@ -136,8 +136,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     MANDARIN small under it, a red square seal with 学 over 词 that drops and lands with red drops; the seal's ink flies
     into the orb, the page opens from it; short after the first start of the day = the seal alone, `note['spd']`).
   - Fonts (`tool/make_v14_fonts.py`): the interface is **Hanken Grotesk** 300–800 (`F.ui = 'Hanken'`, replaced Plus
-    Jakarta Sans; no ǖǘǚǜ → Noto Sans SC, the prime ′ → Newsreader), `F.brush` (Ma Shan Zheng subset, realm/rank names
-    and seals only: the script lists its characters) and `F.news` (Newsreader 500, greetings).
+    Jakarta Sans; no ǖǘǚǜ → Noto Sans SC, the prime ′ → `Signs`, a 43-glyph cut of Newsreader), `F.brush` (Ma Shan Zheng subset, realm/rank names
+    and seals only: the script lists its characters) and `F.news` (a marker for greetings and card titles: Hanken Grotesk two weights heavier, set tighter; audit 14 Dec).
   - Settings › Help › "Play the opening" / "See the short version" (`splashReplay`).
   - Widgets: the realm widget (4×2, and a 2×2 ring version picked by size) shows the app's painting: `widget_sky.dart`
     paints the plain HSK sky (`SkyPainter(plain: true)`, no city, nothing of the gate) for pagi/sore/malam into

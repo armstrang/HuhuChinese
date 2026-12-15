@@ -75,7 +75,7 @@ def build(src, out, unicodes, axes):
 def main():
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(os.path.join(OUT, '*.ttf')):
-        if not os.path.basename(f).startswith(('hg-', 'brush', 'news-')):
+        if not os.path.basename(f).startswith(('hg-', 'brush', 'signs')):
             os.remove(f)
     text = app_text()
     han = sorted({c for c in text if is_han(c)})

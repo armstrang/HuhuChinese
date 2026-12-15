@@ -1,12 +1,13 @@
-"""v14 fonts: the brush (Ma Shan Zheng, for realm names and seals only), the serif for greetings and card titles
-(Newsreader 500) and the interface (Hanken Grotesk 300–800 + italic 500, replacing Plus Jakarta Sans), cut to what
-they show.
+"""v14 fonts: the brush (Ma Shan Zheng, for realm names and seals only), the interface and titles (Hanken Grotesk
+300–800 + italic 500, replacing Plus Jakarta Sans), and Signs (Newsreader 500 cut to the signs Hanken lacks, such as
+the prime of 2′, renamed Huhu Signs), cut to what they show. Audit 14 Dec: titles moved from Newsreader to Hanken
+Grotesk (Josh: one free-licence family, like the website).
 
     python3 mobile/tool/make_v14_fonts.py SOURCE_DIR
 
 SOURCE_DIR holds MaShanZheng-Regular.ttf, Newsreader[opsz,wght].ttf (saved as Newsreader.ttf), HankenGrotesk[wght].ttf
 and HankenGrotesk-Italic[wght].ttf from github.com/google/fonts (all SIL OFL 1.1) and their OFL.txt files
-(OFL-MaShanZheng.txt, OFL-Newsreader.txt, OFL-HankenGrotesk.txt). Writes mobile/assets/fonts/brush.ttf, news-500.ttf,
+(OFL-MaShanZheng.txt, OFL-Newsreader.txt, OFL-HankenGrotesk.txt). Writes mobile/assets/fonts/brush.ttf, signs.ttf,
 hg-*.ttf and the licences. Hanken Grotesk has no ǖ ǘ ǚ ǜ: those fall back to Noto Sans SC. The brush's characters are listed below: add
 to BRUSH when a new brush word appears in the app (test/v14_test.dart checks the list against the app's use).
 """
@@ -65,12 +66,20 @@ def main():
     src = sys.argv[1]
     brush = TTFont(os.path.join(src, 'MaShanZheng-Regular.ttf'))
     cut(brush, os.path.join(OUT, 'brush.ttf'), sorted({ord(c) for c in BRUSH}))
-    news = TTFont(os.path.join(src, 'Newsreader.ttf'))
-    news = instancer.instantiateVariableFont(news, {'wght': 500, 'opsz': 24})
-    cut(news, os.path.join(OUT, 'news-500.ttf'), LATIN)
     for w in (300, 400, 500, 600, 700, 800):
         hg = instancer.instantiateVariableFont(TTFont(os.path.join(src, 'HankenGrotesk[wght].ttf')), {'wght': w})
         cut(hg, os.path.join(OUT, 'hg-%d.ttf' % w), UI)
+    # Signs: only what Hanken Grotesk lacks among LATIN, under its own name (the OFL keeps the copyright line)
+    has = set(TTFont(os.path.join(OUT, 'hg-400.ttf')).getBestCmap())
+    news = TTFont(os.path.join(src, 'Newsreader.ttf'))
+    news = instancer.instantiateVariableFont(news, {'wght': 500, 'opsz': 24})
+    miss = [u for u in LATIN if u in news.getBestCmap() and u not in has]
+    for r in news['name'].names:
+        if r.nameID in (1, 4, 16):
+            r.string = 'Huhu Signs'
+        elif r.nameID == 6:
+            r.string = 'HuhuSigns-Medium'
+    cut(news, os.path.join(OUT, 'signs.ttf'), miss)
     hgi = instancer.instantiateVariableFont(TTFont(os.path.join(src, 'HankenGrotesk-Italic[wght].ttf')), {'wght': 500})
     cut(hgi, os.path.join(OUT, 'hg-italic-500.ttf'), UI)
     for name in ('MaShanZheng', 'Newsreader', 'HankenGrotesk'):

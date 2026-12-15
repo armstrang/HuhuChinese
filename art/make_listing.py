@@ -87,7 +87,7 @@ def font(name, file, weight):
 
 FACES = ''.join([
     font('J', 'hg-500.ttf', 500), font('J', 'hg-600.ttf', 600),
-    font('N', 'news-500.ttf', 500),
+    font('N', 'hg-700.ttf', 500),  # titles: Hanken Grotesk since the audit of 14 Dec (Newsreader left the app)
     font('T', 'thai-600.ttf', 500), font('T', 'thai-600.ttf', 600), font('T', 'thai-700.ttf', 700),
 ])
 

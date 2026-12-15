@@ -39,7 +39,7 @@ Future<void> loadFonts() async {
     'NotoSansSC': ['sans-sc-400', 'sans-sc-700'],
     'NotoSerifSC': ['serif-sc-700', 'serif-sc-900'],
     'Brush': ['brush'],
-    'News': ['news-500'],
+    'Signs': ['signs'],
   };
   for (final e in fams.entries) {
     final l = FontLoader(e.key);

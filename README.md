@@ -78,7 +78,7 @@ Setiap push menjalankan analisis dan semua uji di GitHub Actions; build yang lul
 - Pinyin kalimat: [pypinyin](https://github.com/mozillazg/python-pinyin) dan [jieba](https://github.com/fxsjy/jieba) (MIT); frekuensi dan jenis kata dari kamus jieba.
 - Pengenalan ucapan offline: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) dengan model Zipformer Mandarin (Apache-2.0).
 - Gambar soal simulasi: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT).
-- Font: Hanken Grotesk, Newsreader, Ma Shan Zheng, Noto Sans SC, Noto Serif SC, Noto Sans Thai (SIL OFL 1.1).
+- Font: Hanken Grotesk, Ma Shan Zheng, Newsreader (a few signs only), Noto Sans SC, Noto Serif SC, Noto Sans Thai (SIL OFL 1.1).
 - Arti, contoh kalimat, terjemahan, soal simulasi, dan penjelasan tata bahasa ditulis oleh Claude.
 
 Semua teks lisensi juga ada di aplikasi: Bantuan → Tentang → Lisensi. [Kebijakan privasi](https://armstrang.github.io/HuhuChinese/privacy/) · [Ketentuan layanan](https://armstrang.github.io/HuhuChinese/terms/).

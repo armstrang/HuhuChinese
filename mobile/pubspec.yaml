@@ -66,11 +66,11 @@ flutter:
           weight: 700
         - asset: assets/fonts/serif-sc-900.ttf
           weight: 900
-    # v14: the brush for realm names and seals (Ma Shan Zheng, a subset), the serif for greetings and titles
+    # v14: the brush for realm names and seals (Ma Shan Zheng, a subset). Titles are Hanken Grotesk (audit 14 Dec);
+    # Signs is a 43-glyph cut of Newsreader with the signs Hanken lacks (′ ″ ‐), the interface's last fallback
     - family: Brush
       fonts:
         - asset: assets/fonts/brush.ttf
-    - family: News
+    - family: Signs
       fonts:
-        - asset: assets/fonts/news-500.ttf
-          weight: 500
+        - asset: assets/fonts/signs.ttf

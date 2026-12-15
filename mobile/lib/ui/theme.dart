@@ -3,6 +3,8 @@
 /// mist-glass materials.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'sky_pal.dart';
@@ -538,14 +540,21 @@ class Pal {
 /// Thai and Chinese fall back to Noto Sans Thai / Noto Sans SC), Noto Serif SC for big hanzi.
 class F {
   static const ui = 'Hanken';
-  // News (Newsreader) last: it has the few signs the interface font lacks (the prime of 2′)
-  static const fallback = ['NotoSansThai', 'NotoSansSC', 'News'];
+  // Signs last: a cut of Newsreader holding only the few signs Hanken Grotesk lacks (the prime of 2′, ″, ‐)
+  static const fallback = ['NotoSansThai', 'NotoSansSC', 'Signs'];
   static const zh = 'NotoSansSC';
   static const hz = 'NotoSerifSC';
 
-  /// v14: the brush (realm names and seals only) and the serif for greetings and card titles
+  /// v14: the brush (realm names and seals only)
   static const brush = 'Brush';
-  static const news = 'News';
+
+  /// greetings and card titles. Josh, 14 Dec (UI/UX audit, decision 5): one free-licence family like the website, so
+  /// titles are Hanken Grotesk too, two weights heavier and set a little tighter; the Newsreader serif left the app.
+  /// A marker, not a font: [s] draws it in [ui].
+  static const news = 'Title';
+
+  static FontWeight _titleW(FontWeight w) =>
+      FontWeight.values.firstWhere((x) => x.value >= math.min(900, w.value + 200));
 
   static TextStyle s(
     double size, {
@@ -556,22 +565,24 @@ class F {
     String family = ui,
     FontStyle? style,
     List<FontFeature>? feat,
-  }) => TextStyle(
-    fontFamily: family,
-    fontFamilyFallback: switch (family) {
-      ui => fallback,
-      news => const ['Hanken', 'NotoSansThai', 'NotoSansSC'],
-      brush => const ['NotoSerifSC', 'NotoSansSC', 'Hanken'],
-      _ => const ['NotoSansSC', 'NotoSansThai', 'Hanken'],
-    },
-    fontSize: size,
-    fontWeight: w,
-    color: c,
-    height: h,
-    letterSpacing: ls,
-    fontStyle: style,
-    fontFeatures: feat,
-  );
+  }) {
+    final title = family == news;
+    return TextStyle(
+      fontFamily: title ? ui : family,
+      fontFamilyFallback: switch (family) {
+        ui || news => fallback,
+        brush => const ['NotoSerifSC', 'NotoSansSC', 'Hanken'],
+        _ => const ['NotoSansSC', 'NotoSansThai', 'Hanken'],
+      },
+      fontSize: size,
+      fontWeight: title ? _titleW(w) : w,
+      color: c,
+      height: h,
+      letterSpacing: title ? (ls ?? 0) - size * .012 : ls,
+      fontStyle: style,
+      fontFeatures: feat,
+    );
+  }
 
   static const tab = [FontFeature.tabularFigures()];
 }

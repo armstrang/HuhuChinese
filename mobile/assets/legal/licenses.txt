@@ -24,7 +24,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-== Font: Hanken Grotesk ==
+== Font: Hanken Grotesk (interface and titles) ==
 
 Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
 
@@ -625,7 +625,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
-== Font: Newsreader (greetings and titles) ==
+== Font: Newsreader (a few signs Hanken Grotesk lacks, shipped renamed as Huhu Signs) ==
 
 Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 
