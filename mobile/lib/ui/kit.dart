@@ -525,6 +525,9 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
     final n = widget.items.length;
     final pad = 3.0;
+    // QA retest 15 Dec: TalkBack reads one 48 dp tall node per segment, laid over the pill once it is measured
+    // (the finger band above and below the pill was hidden from it); the segments' own nodes step aside then
+    final tall = _r.length == n;
     Widget row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -617,28 +620,52 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
       radius: 999,
       height: widget.height,
       padding: EdgeInsets.all(pad),
-      child: Stack(clipBehavior: Clip.none, children: [thumb, row]),
+      child: Stack(clipBehavior: Clip.none, children: [thumb, ExcludeSemantics(excluding: tall, child: row)]),
     );
-    body = Semantics(container: true, label: widget.label, child: body);
     if (widget.onSky) body = SkyZone(mist: true, child: body);
     // audit 14 Dec: the pill stays 36 dp to look at, but a finger landing just above or below a segment
     // still picks it: an invisible band makes the finger area 48 dp tall
     final band = math.max(0.0, (48 - widget.height) / 2);
-    if (band == 0) return body;
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      excludeFromSemantics: true,
-      onTapUp: (d) {
-        final x = d.localPosition.dx;
-        for (var i = 0; i < _r.length; i++) {
-          if (x >= _r[i].$1 && x <= _r[i].$1 + _r[i].$2) return _pick(i);
-        }
-      },
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: band),
-        child: body,
-      ),
-    );
+    if (band > 0) {
+      body = GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        excludeFromSemantics: true,
+        onTapUp: (d) {
+          final x = d.localPosition.dx;
+          for (var i = 0; i < _r.length; i++) {
+            if (x >= _r[i].$1 && x <= _r[i].$1 + _r[i].$2) return _pick(i);
+          }
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: band),
+          child: body,
+        ),
+      );
+    }
+    if (tall) {
+      body = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          body,
+          // semantics only: an empty box takes no touch, so fingers still reach the pill underneath
+          for (var i = 0; i < n; i++)
+            Positioned(
+              left: _r[i].$1,
+              width: _r[i].$2,
+              top: 0,
+              bottom: 0,
+              child: Semantics(
+                button: true,
+                selected: i == widget.selected,
+                label: widget.items[i],
+                onTap: () => _pick(i),
+                child: const SizedBox.expand(),
+              ),
+            ),
+        ],
+      );
+    }
+    return Semantics(container: true, label: widget.label, child: body);
   }
 }
 

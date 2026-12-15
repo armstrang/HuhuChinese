@@ -473,88 +473,114 @@ class _WorldSwitchState extends State<WorldSwitch> with SingleTickerProviderStat
     final pk = p.skyInk();
     // audit 14 Dec: the switch stays 32 dp to look at; a band above and below takes a finger that lands just
     // off it, so each half has a 48 dp finger area
-    return NoPager(
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        excludeFromSemantics: true,
-        onTapUp: (d) {
-          final x = d.localPosition.dx - 3;
-          if (x >= 0 && x <= segW * 2) _pick(x > segW);
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+    // QA retest 15 Dec: TalkBack gets each half as one 48 dp tall node laid over the switch, band included
+    final halves = [
+      for (final (i, l) in [(0, 'HSK'), (1, 'BCT')])
+        Positioned(
+          left: 3 + i * segW,
+          width: segW,
+          top: 0,
+          bottom: 0,
+          // semantics only: an empty box takes no touch
           child: Semantics(
-            label: app.t.worldL,
-            child: Glass(
-              radius: 16,
-              height: 32,
-              padding: const EdgeInsets.all(3),
-              child: GestureDetector(
-                onHorizontalDragUpdate: (d) => _x.value = (_x.value + d.delta.dx / segW).clamp(-.15, 1.15),
-                onHorizontalDragEnd: (d) {
-                  final v = d.velocity.pixelsPerSecond.dx / segW;
-                  final to = (_x.value + v * .12).round().clamp(0, 1) == 1;
-                  _pick(to);
-                },
-                child: SizedBox(
-                  width: segW * 2,
-                  child: Stack(
-                    children: [
-                      AnimatedBuilder(
-                        animation: _x,
-                        builder: (c, _) => Positioned(
-                          left: _x.value.clamp(-.15, 1.15) * segW,
-                          top: 0,
-                          bottom: 0,
-                          width: segW,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: th.acc,
-                              borderRadius: BorderRadius.circular(13),
-                              boxShadow: sh([
-                                BoxShadow(
-                                  color: th.acc.withValues(alpha: .45),
-                                  offset: const Offset(0, 4),
-                                  blurRadius: 10,
-                                  spreadRadius: -4,
-                                ),
-                              ]),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          for (final (i, l) in [(0, 'HSK'), (1, 'BCT')])
-                            Expanded(
-                              child: Press(
-                                onTap: () => _pick(i == 1),
-                                scale: .94,
-                                selected: (i == 1) == widget.bct,
-                                label: l,
-                                child: Center(
-                                  child: AnimatedBuilder(
-                                    animation: _x,
-                                    builder: (c, _) {
-                                      final on = 1 - (_x.value - i).abs().clamp(0.0, 1.0);
-                                      return Text(
-                                        l,
-                                        textScaler: TextScaler.noScaling,
-                                        style: F.s(12.5, w: FontWeight.w700, c: Color.lerp(pk.fg, Pal.on(th.acc), on)),
-                                      );
-                                    },
+            button: true,
+            selected: (i == 1) == widget.bct,
+            label: l,
+            onTap: () => _pick(i == 1),
+            child: const SizedBox.expand(),
+          ),
+        ),
+    ];
+    return NoPager(
+      child: Semantics(
+        container: true,
+        label: app.t.worldL,
+        child: Stack(
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              excludeFromSemantics: true,
+              onTapUp: (d) {
+                final x = d.localPosition.dx - 3;
+                if (x >= 0 && x <= segW * 2) _pick(x > segW);
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: ExcludeSemantics(
+                  child: Glass(
+                    radius: 16,
+                    height: 32,
+                    padding: const EdgeInsets.all(3),
+                    child: GestureDetector(
+                      onHorizontalDragUpdate: (d) => _x.value = (_x.value + d.delta.dx / segW).clamp(-.15, 1.15),
+                      onHorizontalDragEnd: (d) {
+                        final v = d.velocity.pixelsPerSecond.dx / segW;
+                        final to = (_x.value + v * .12).round().clamp(0, 1) == 1;
+                        _pick(to);
+                      },
+                      child: SizedBox(
+                        width: segW * 2,
+                        child: Stack(
+                          children: [
+                            AnimatedBuilder(
+                              animation: _x,
+                              builder: (c, _) => Positioned(
+                                left: _x.value.clamp(-.15, 1.15) * segW,
+                                top: 0,
+                                bottom: 0,
+                                width: segW,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: th.acc,
+                                    borderRadius: BorderRadius.circular(13),
+                                    boxShadow: sh([
+                                      BoxShadow(
+                                        color: th.acc.withValues(alpha: .45),
+                                        offset: const Offset(0, 4),
+                                        blurRadius: 10,
+                                        spreadRadius: -4,
+                                      ),
+                                    ]),
                                   ),
                                 ),
                               ),
                             ),
-                        ],
+                            Row(
+                              children: [
+                                for (final (i, l) in [(0, 'HSK'), (1, 'BCT')])
+                                  Expanded(
+                                    child: Press(
+                                      onTap: () => _pick(i == 1),
+                                      scale: .94,
+                                      selected: (i == 1) == widget.bct,
+                                      label: l,
+                                      child: Center(
+                                        child: AnimatedBuilder(
+                                          animation: _x,
+                                          builder: (c, _) {
+                                            final on = 1 - (_x.value - i).abs().clamp(0.0, 1.0);
+                                            return Text(
+                                              l,
+                                              textScaler: TextScaler.noScaling,
+                                              style: F.s(12.5, w: FontWeight.w700, c: Color.lerp(pk.fg, Pal.on(th.acc), on)),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+            ...halves,
+          ],
         ),
       ),
     );
