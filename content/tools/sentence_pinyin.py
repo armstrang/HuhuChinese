@@ -61,6 +61,15 @@ SURNAMES = set('王李张刘陈杨黄赵吴周徐孙马朱胡郭何高林罗郑�
 NOT_BEFORE = {'十分': '钟', '天下': '雨雪', '写作': '文'}
 # sentences the rules read wrongly, written out by hand
 FIXED = {'十八岁以上的人才能开车。': 'Shíbā suì {yǐshàng} de rén cáinéng kāichē.',
+         '一群孩子在公园里放风筝。': 'Yì {qún} háizi zài gōngyuán lǐ fàng fēngzheng.',
+         '这种蘑菇不能食用。': 'Zhè zhǒng mógu bù néng {shíyòng}.',
+         '这种蘑菇有毒，不能吃。': 'Zhè zhǒng mógu yǒu {dú}, bù néng chī.',
+         '下了几天大雨，河水涨了很多。': 'Xià le jǐ tiān dàyǔ, héshuǐ {zhǎng} le hěn duō.',
+         '学校每周一早上升国旗。': 'Xuéxiào měi zhōu yī zǎoshang shēng {guóqí}.',
+         '实践是检验真理的唯一标准。': 'Shíjiàn shì jiǎnyàn {zhēnlǐ} de wéiyī biāozhǔn.',
+         '这间教室又宽敞又明亮。': 'Zhè jiān jiàoshì yòu kuānchang yòu {míngliàng}.',
+         '她是总经理的得力助手。': 'Tā shì zǒng jīnglǐ de délì {zhùshǒu}.',
+         '有紧急情况请打一二〇。': 'Yǒu {jǐnjí} qíngkuàng qǐng dǎ yāo èr líng.',
          '你留下来吃饭吧。': 'Nǐ {liú} xiàlai chīfàn ba.',
          '黄河流域是中华文明的发源地。': 'Huánghé liúyù shì Zhōnghuá wénmíng de {fāyuándì}.'}
 TITLES = ('老师', '先生', '女士', '小姐', '经理', '医生', '大夫', '同学', '教授', '阿姨', '叔叔', '师傅', '主任', '校长')
