@@ -222,8 +222,8 @@ class _ShadowingState extends State<ShadowingScreen> {
                       onTap: _back,
                       label: app.t.back,
                       child: SizedBox(
-                        width: 44,
-                        height: 44,
+                        width: 48,
+                        height: 48,
                         child: Center(child: Icon2(I.back, size: 20, color: p.fg, width: 2.2)),
                       ),
                     ),

@@ -171,8 +171,8 @@ class _Stage0LessonSheetState extends State<_Stage0LessonSheet> {
                     onTap: () => Navigator.of(context).pop(),
                     label: copy.closeBtn,
                     child: SizedBox(
-                      width: 44,
-                      height: 44,
+                      width: 48,
+                      height: 48,
                       child: Center(child: Icon2(I.close, size: 18, color: p.soft)),
                     ),
                   ),
@@ -403,7 +403,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       scale: .95,
       child: active
           ? Container(
-              height: 44,
+              height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 18),
               alignment: Alignment.center,
               decoration: BoxDecoration(color: acc, borderRadius: BorderRadius.circular(999)),
@@ -411,7 +411,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
             )
           : Glass(
               radius: 999,
-              height: 44,
+              height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Center(
                 widthFactor: 1,
@@ -684,7 +684,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
             const SizedBox(width: 10),
             Tonal(
               label: copy.stage0Skip,
-              height: 44,
+              height: 48,
               onTap: () {
                 SyllabusEngine.skipStage0(app);
                 app.toast(copy.stage0SkippedToast);
@@ -912,7 +912,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                     Press(
                       onTap: () => Navigator.of(ctx).pop(),
                       label: copy.closeBtn,
-                      child: SizedBox(width: 44, height: 44, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
+                      child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
                     ),
                   ],
                 ),
@@ -1109,7 +1109,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                     Press(
                       onTap: () => Navigator.of(ctx).pop(),
                       label: copy.closeBtn,
-                      child: SizedBox(width: 44, height: 44, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
+                      child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
                     ),
                   ],
                 ),
@@ -1178,7 +1178,7 @@ class _HskChapterDetailSheetState extends State<_HskChapterDetailSheet> {
                   Press(
                     onTap: () => Navigator.of(context).pop(),
                     label: copy.closeBtn,
-                    child: SizedBox(width: 44, height: 44, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
+                    child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
                   ),
                 ],
               ),
@@ -1406,7 +1406,7 @@ class _TestOutSheetState extends State<_TestOutSheet> {
           Press(
             onTap: () => Navigator.of(context).pop(),
             label: copy.closeBtn,
-            child: SizedBox(width: 44, height: 44, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
+            child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
           ),
         ],
       ),

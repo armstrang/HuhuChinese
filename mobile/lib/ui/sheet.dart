@@ -378,8 +378,8 @@ class CloseBtn extends StatelessWidget {
       scale: 1.06,
       label: app.t.close,
       child: SizedBox(
-        width: 44,
-        height: 44,
+        width: 48,
+        height: 48,
         child: Center(
           child: Glass(
             radius: 999,

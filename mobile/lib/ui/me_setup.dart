@@ -27,6 +27,13 @@ class _MeSetupState extends State<MeSetup> {
   late Me me = Me.of(app) ?? Me.first(app.lang);
   late final TextEditingController name = TextEditingController(text: me.name);
 
+  /// Josh, 14 Dec (UI/UX audit): a first profile starts with no gender picked, except in Thai, whose lines change
+  /// with 你's gender (ผม/ฉัน, ครับ/ค่ะ) and so start male
+  late bool picked = Me.of(app) != null || app.lang == 'th';
+
+  /// a tap on Save before a gender is picked: the gender row lights up for a moment
+  bool _nudge = false;
+
   @override
   void dispose() {
     name.dispose();
@@ -34,6 +41,14 @@ class _MeSetupState extends State<MeSetup> {
   }
 
   void _save() {
+    if (!picked) {
+      Hx.no();
+      setState(() => _nudge = true);
+      Future.delayed(const Duration(milliseconds: 900), () {
+        if (mounted) setState(() => _nudge = false);
+      });
+      return;
+    }
     final n = name.text.trim();
     Hx.ok();
     Me.save(app, me.copyWith(name: n, py: n.isEmpty ? '' : Me.pinyinOf(app, n)));
@@ -60,11 +75,21 @@ class _MeSetupState extends State<MeSetup> {
           const SizedBox(height: 4),
           Text(t.meSub, style: F.s(15, c: p.soft, h: 1.4)),
           head(t.meGender),
-          SegPill(
-            items: [t.meMale, t.meFemale],
-            selected: me.female ? 1 : 0,
-            onSelect: (i) => setState(() => me = me.copyWith(g: i == 1 ? 'f' : 'm')),
-            label: t.meGender,
+          AnimatedContainer(
+            duration: motion(context, 220),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: _nudge ? th.acc : Colors.transparent, width: 2),
+            ),
+            child: SegPill(
+              items: [t.meMale, t.meFemale],
+              selected: picked ? (me.female ? 1 : 0) : -1,
+              onSelect: (i) => setState(() {
+                picked = true;
+                me = me.copyWith(g: i == 1 ? 'f' : 'm');
+              }),
+              label: t.meGender,
+            ),
           ),
           head(t.meLook),
           Wrap(
@@ -87,7 +112,8 @@ class _MeSetupState extends State<MeSetup> {
                       alignment: Alignment.center,
                       children: [
                         Text('${k + 1}', style: F.s(20, w: FontWeight.w700, c: p.sky.onPc)),
-                        ClipOval(child: ArtImg.person('ni-${me.g}$k', size: 58)),
+                        // the looks are drawn per gender: before a pick the circles show their numbers only
+                        if (picked) ClipOval(child: ArtImg.person('ni-${me.g}$k', size: 58)),
                       ],
                     ),
                   ),
@@ -128,7 +154,8 @@ class _MeSetupState extends State<MeSetup> {
             ],
           ),
           const SizedBox(height: 10),
-          LMain(label: t.meSave, onTap: _save),
+          // before a gender is picked Save looks faded but still answers, pointing at the gender row
+          Opacity(opacity: picked ? 1 : .55, child: LMain(label: t.meSave, onTap: _save)),
           // 你's lines recorded in the learner's own voice stay on the phone; one tap deletes them all
           FutureBuilder<Set<String>>(
             future: OwnVoice.instance.known(),

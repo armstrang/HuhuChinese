@@ -236,7 +236,7 @@ class _GoalState extends State<_Goal> {
               child: Glass(
                 solid: true,
                 radius: 13,
-                height: 44,
+                height: 48,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Align(alignment: Alignment.centerLeft, child: Text(app.dateS(dt), style: F.s(15, c: p.fg))),
               ),

@@ -84,7 +84,7 @@ class Spk extends StatelessWidget {
     if (!app.canSpeak()) return const SizedBox.shrink();
     final th = Th.themeOf(context);
     final key = id ?? text.trim();
-    final hit = math.max(44.0, size);
+    final hit = math.max(48.0, size);
     return ValueListenableBuilder<String?>(
       valueListenable: app.activeTts,
       builder: (c, active, _) {
@@ -404,7 +404,7 @@ class Mic extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!app.canListen) return const SizedBox.shrink();
     final th = Th.themeOf(context);
-    final hit = math.max(44.0, size);
+    final hit = math.max(48.0, size);
     return Press(
       onTap: () => openSpeak(context, d, sentence: sentence),
       scale: .9,
@@ -443,7 +443,7 @@ class PhraseMic extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!app.canListen || target.trim().isEmpty) return const SizedBox.shrink();
     final th = Th.themeOf(context);
-    final hit = math.max(44.0, size);
+    final hit = math.max(48.0, size);
     return Press(
       onTap: () => openSpeakPhrase(
         context,

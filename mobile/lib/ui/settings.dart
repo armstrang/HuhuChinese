@@ -25,6 +25,7 @@ import 'icons.dart';
 import 'backup_sheet.dart';
 import 'sheet.dart';
 import 'splash.dart' show splashReplay;
+import 'start_queue.dart' show startAsk;
 import 'stats.dart' show openResearch;
 import 'theme.dart';
 import 'widgets.dart';
@@ -1030,6 +1031,11 @@ void openTour(BuildContext context, bool first) {
     if (first) {
       app.store.set('xc_onb', 1);
       if (toMap && context.mounted) app.go('syllabus');
+      // Josh, 14 Dec (UI/UX audit): the daily goal and reminder sheet follows the tour once, through the start-up
+      // queue so it never stacks on another sheet. Skipped, it isn't asked again (Settings and Home still open it).
+      startAsk(const Duration(milliseconds: 700), (c) {
+        if (app.lm.goal == null && (app.screen == 'home' || app.screen == 'syllabus')) app.openGoal?.call(c, true);
+      });
     }
   });
 }

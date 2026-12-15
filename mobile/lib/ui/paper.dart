@@ -2401,7 +2401,7 @@ class _TopBtn extends StatelessWidget {
       selected: on,
       scale: .9,
       child: SizedBox(
-        width: 44,
+        width: 48,
         height: 48,
         child: Center(
           child: Icon2(icon, size: 21, color: on ? th.acc : th.p.fg, width: on ? 2.6 : 2),

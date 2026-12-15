@@ -478,7 +478,14 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
   @override
   void didUpdateWidget(SegPill o) {
     super.didUpdateWidget(o);
-    if (o.selected != widget.selected) springTo(_x, widget.selected.toDouble(), Spr.lens, calm: calmOf(context));
+    if (o.selected != widget.selected) {
+      // from nothing picked (-1): the thumb appears in place rather than sliding in from the edge
+      if (o.selected < 0) {
+        _x.value = widget.selected.toDouble();
+      } else {
+        springTo(_x, widget.selected.toDouble(), Spr.lens, calm: calmOf(context));
+      }
+    }
   }
 
   @override
@@ -510,7 +517,11 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
       widget.onSelect(i);
       return;
     }
-    springTo(_x, i.toDouble(), Spr.lens, calm: calmOf(context));
+    if (widget.selected < 0) {
+      _x.value = i.toDouble();
+    } else {
+      springTo(_x, i.toDouble(), Spr.lens, calm: calmOf(context));
+    }
     if (i != widget.selected) widget.onSelect(i);
   }
 
@@ -582,7 +593,8 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
     final thumb = AnimatedBuilder(
       animation: _x,
       builder: (c, _) {
-        if (_r.length != n) return const SizedBox.shrink();
+        // selected -1: nothing picked yet (你's gender before the learner chooses), no thumb
+        if (_r.length != n || widget.selected < 0) return const SizedBox.shrink();
         final x = _x.value.clamp(-.2, n - .8);
         final i0 = x.floor().clamp(0, n - 1), i1 = (i0 + 1).clamp(0, n - 1);
         final f = (x - i0).clamp(0.0, 1.0);
@@ -901,13 +913,21 @@ class RoundBtn extends StatelessWidget {
         onTap: onTap,
         scale: .9,
         label: label,
-        child: Glass(
-          radius: 999,
-          width: size,
-          height: size,
+        // audit 14 Dec: the button keeps its drawn size; the finger gets 48 dp around it
+        child: SizedBox(
+          width: math.max(48, size),
+          height: math.max(48, size),
           child: Center(
-            child:
-                child ?? (icon == null ? const SizedBox() : Icon2(icon!, size: size * .45, color: pk.fg, width: 2.3)),
+            child: Glass(
+              radius: 999,
+              width: size,
+              height: size,
+              child: Center(
+                child:
+                    child ??
+                    (icon == null ? const SizedBox() : Icon2(icon!, size: size * .45, color: pk.fg, width: 2.3)),
+              ),
+            ),
           ),
         ),
       ),

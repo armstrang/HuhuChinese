@@ -514,7 +514,7 @@ class ElPanel extends StatelessWidget {
               GoBtn(label: t.elGo(e.$2, name), onTap: () => _go(a), wide: true, icon: I.chevRight, color: ec),
               const SizedBox(height: 6),
               Tonal(
-                height: 44,
+                height: 48,
                 label: LaoshiCopy(app.lang).askLaoshiFromSoul,
                 onTap: () {
                   app.laoshiFocusEl = a;

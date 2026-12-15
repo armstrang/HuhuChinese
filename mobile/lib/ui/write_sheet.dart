@@ -42,7 +42,7 @@ class WriteBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     if (hanziChars(hanzi).isEmpty) return const SizedBox.shrink();
     final th = Th.themeOf(context);
-    final hitW = math.max(44.0, size);
+    final hitW = math.max(48.0, size);
     final hitH = math.max(36.0, size);
     return Press(
       onTap: () => openWriteSheet(context, hanzi: hanzi, pinyin: pinyin, meaning: meaning),
@@ -670,7 +670,7 @@ class _ToolBtn extends StatelessWidget {
       selected: active,
       label: label,
       child: Container(
-        height: 44,
+        height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
