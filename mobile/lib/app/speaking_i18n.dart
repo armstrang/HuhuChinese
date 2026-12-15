@@ -360,6 +360,9 @@ class SpeakingCopy {
     'Một phần tiến độ bị hỏng và đã bắt đầu lại trên điện thoại này. Hãy đồng bộ Google Drive hoặc mở tệp sao lưu để lấy lại.',
   );
 
+  /// QA retest 15 Dec (R3-4): read by TalkBack when Save is tapped on the 你 profile before a gender is picked
+  String get meGenderFirst => _t('Pilih laki-laki atau perempuan dulu.', 'Pick male or female first.', 'โปรดเลือกผู้ชายหรือผู้หญิงก่อน', 'Hãy chọn Nam hoặc Nữ trước.');
+
   String get storePartial => _t(
     'Sebagian progres tidak terbaca. File asli dilindungi. Ekspor dan sinkronisasi dijeda. Gabungkan cadangan yang memuat bagian ini.',
     'Some progress is unreadable. Original files are protected. Export and sync are paused. Merge a backup that includes the affected sections.',

@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsService;
 
 import '../app/app.dart';
 import '../app/haptics.dart';
@@ -10,6 +11,7 @@ import '../app/me.dart';
 import 'art_img.dart';
 import 'kit.dart' show Hit48, SegPill;
 import '../app/own_voice.dart';
+import '../app/speaking_i18n.dart';
 import 'lesson/common.dart' show LCard, LMain;
 import 'glass.dart';
 import 'sheet.dart';
@@ -43,6 +45,12 @@ class _MeSetupState extends State<MeSetup> {
   void _save() {
     if (!picked) {
       Hx.no();
+      // QA retest 15 Dec (R3-4): the flash and the buzz reach nobody who listens with TalkBack, so it is said too
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        SpeakingCopy(app.lang).meGenderFirst,
+        Directionality.of(context),
+      );
       setState(() => _nudge = true);
       Future.delayed(const Duration(milliseconds: 900), () {
         if (mounted) setState(() => _nudge = false);
