@@ -2,8 +2,7 @@
 
 Status 12 Desember 2026: versi terbaru **v2.0.7** (tag di `main`). v2.0.6 menambah pelajaran berpandu, tokoh 你, suara dialog
 (paket suara on-demand lewat Play) dan rekaman suara sendiri di role-play; kebijakan privasi diperbarui 12 Des 2026 untuk keduanya.
-Yang masih menunggu Josh: konten bertanda PENDING-JOSH (teks pelajaran HSK 1–6, cerita h4–h6, `cast.txt`, `voices.tsv`,
-daftar negara) sudah ikut rilis tapi belum ia periksa; cek di Play Console apakah Data safety masih "tidak mengumpulkan data".
+Yang masih menunggu Josh: konten bertanda PENDING-JOSH (teks pelajaran HSK 1–6, cerita h4–h6, `cast.txt`, `voices.tsv`) sudah ikut rilis tapi belum ia periksa; cek di Play Console apakah Data safety masih "tidak mengumpulkan data".
 
 Status 7 Desember 2026: aplikasi bernama **Huhu Chinese** (paket tetap `com.armstrang.xueci`); rilis stabil v1.15 sudah
 terbit, v2.0 (Josh: "perubahan total") dibangun dari `main` dengan `[release final 2.0]` (APK di GitHub, AAB terenkripsi ke branch `aab-out`).

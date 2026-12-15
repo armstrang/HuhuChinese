@@ -23,7 +23,7 @@ const maxGradedPerLine = 6;
 
 /// Records [g] for [w] on question kind [q] ('l' listening → skill s, 'c' word order → skill f, 's' speaking →
 /// skill s). Only words the learner has already met are graded: a practice line is no place to meet a word for the
-/// first time (PENDING-JOSH: grade unmet words too, as Sharp Ear does?). [ms] is the real answer time when there is
+/// first time (Josh ok, 14 Dec 2026: unmet words stay ungraded). [ms] is the real answer time when there is
 /// one; it never makes the answer Easy. Returns whether the word was graded.
 bool gradeWord(LM lm, Word w, String q, Grade g, {num? ms}) {
   if (!lm.mem.containsKey(w.id)) return false;

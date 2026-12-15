@@ -22,9 +22,10 @@ HEAD = '# huhu-review 1'
 STATUS = os.path.join('content', 'review', 'status.tsv')
 STATUS_HEAD = 'kind\tid\tstatus\tdate\tnote'
 VERDICTS = ('ok', 'ubah', 'buang')
-# the export's one-letter kinds and their names in status.tsv (plan 6: kata, contoh, dialog, pola, cerita; PENDING-JOSH:
-# `pelajaran` for lesson blocks is a name the plan does not list); a word
-# row covers its example too, so `contoh` only comes from a note
+# the export's one-letter kinds and their names in status.tsv (plan 6: kata, contoh, dialog, pola, cerita; `pelajaran`
+# for lesson blocks, Josh ok 14 Dec 2026); a word row covers its example too, so `contoh` only comes from a note.
+# status.tsv also keeps rows of kind `angka`, written by hand: a number or setting in the code that Josh approved
+# (id = a short name, note = the value and where it lives). No export has them; they stay when this tool runs.
 KINDS = {'w': 'kata', 'd': 'dialog', 'g': 'pola', 'l': 'pelajaran', 's': 'cerita'}
 WHERE = {
     'kata': 'content/vocab.json (h, p, m/em/hm/vm, z/zp, t/et/ht/vt)',

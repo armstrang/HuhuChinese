@@ -18,7 +18,7 @@ class MeCountry {
   const MeCountry(this.code, this.zh, this.py, this.tr);
 }
 
-/// PENDING-JOSH: which countries to offer (every hanzi is in the font subset)
+/// the countries to offer (Josh ok, 14 Dec 2026; every hanzi is in the font subset)
 const meCountries = [
   MeCountry('id', '印尼', 'Yìnní', {'id': 'Indonesia', 'en': 'Indonesia', 'th': 'อินโดนีเซีย', 'vi': 'Indonesia'}),
   MeCountry('th', '泰国', 'Tàiguó', {'id': 'Thailand', 'en': 'Thailand', 'th': 'ไทย', 'vi': 'Thái Lan'}),
@@ -45,7 +45,7 @@ const meLooks = 4;
 /// the name 你's lines use when none was given. 小明 (male) and 小美 (female): Josh, 11 Dec 2026
 const meDefaultName = {'m': ('小明', 'Xiǎo Míng'), 'f': ('小美', 'Xiǎo Měi')};
 
-/// the country picked first, by the interface language. PENDING-JOSH
+/// the country picked first, by the interface language (Josh ok, 14 Dec 2026)
 const meCountryByLang = {'id': 'id', 'th': 'th', 'vi': 'vn', 'en': 'us'};
 
 /// he/she in the interface languages, for translations of lines with `{TA}`

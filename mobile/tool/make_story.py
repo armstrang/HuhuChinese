@@ -43,7 +43,7 @@ HAN = re.compile(r'[㐀-鿿]')
 HANS = re.compile(r'[㐀-鿿]+')
 MIN_HANZI, MAX_HANZI = 120, 250
 # words a reading brings to its level: 15-25 (plan 5.7). HSK 5 lacks 511 words for 60 % with 20 readings (25.6 a
-# reading), so it may bring up to 28. PENDING-JOSH: 28 for HSK 5; HSK 6 keeps 25 and so stays under its 60 % goal.
+# reading), so it may bring up to 28. Josh ok, 14 Dec 2026: 28 for HSK 5; HSK 6 keeps 25 and so stays under its 60 % goal.
 MIN_NEW = 15
 MAX_NEW = {4: 25, 5: 28, 6: 25}
 QUESTIONS = 3

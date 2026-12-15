@@ -63,7 +63,7 @@ class LessonMarks {
   /// the nine steps 景 识 仿 法 演 写 用 验 结
   static const steps = lessonSteps;
 
-  /// the revisit (回) comes this many days after the lesson (the doc: 2–4 days) PENDING-JOSH: 3 chosen
+  /// the revisit (回) comes this many days after the lesson (the doc: 2–4 days): 3 (Josh ok, 14 Dec 2026)
   static const revisitAfter = 3;
 
   /// a revisit that did not pass is offered again this many days later

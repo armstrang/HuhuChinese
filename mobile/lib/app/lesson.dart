@@ -269,7 +269,7 @@ class Lesson {
     return s;
   }
 
-  /// minutes the lesson takes, about (the doc: 8–12) PENDING-JOSH: measured on 5 chapters before the release
+  /// minutes the lesson takes, about (the doc: 8–12; Josh ok, 14 Dec 2026)
   int get minutes => revisit ? revisitMinutes : baseMinutes + math.min(ch.level, levelMinutesCap);
   static const baseMinutes = 8, levelMinutesCap = 4, revisitMinutes = 4;
 

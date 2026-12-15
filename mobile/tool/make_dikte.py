@@ -27,7 +27,7 @@ import make_speak  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, 'content', 'speak', 'daily_talk.json')
 MIN_HAN = 4    # shorter lines (好的！) say too little to write down
-MAX_HAN = 26   # PENDING-JOSH: longer lines are too much to hold in the ear at once
+MAX_HAN = 26   # longer lines are too much to hold in the ear at once (Josh ok, 14 Dec 2026)
 SLOT = re.compile(r'\{(\w+)\}')
 TONE_COMB = {0x304, 0x301, 0x30C, 0x300}
 

@@ -266,7 +266,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   4 37 %, 5 28 %, 6 22 %.
   **Graded readings** (Bab Hidup, v2.0.6, plan 5.7): one reading per HSK 4–6 chapter in `content/story/h4.txt`…`h6.txt`
   (format in `docs/bab-hidup.md`: cast, zh 120–250 hanzi, py, id/en/th/vi, `new:` 15–25 level words no chapter
-  dialogue says (HSK 5 up to 28, PENDING-JOSH), 3 questions A/B/C). `python3 mobile/tool/make_story.py [--report]`
+  dialogue says (HSK 5 up to 28, Josh ok 14 Dec 2026), 3 questions A/B/C). `python3 mobile/tool/make_story.py [--report]`
   checks fonts, secret words, every word within the level (cast names allowed), `new:` words said and untaught, answers
   not copied from the text, then writes `assets/data/story.json` + `syllabus_story.g.dart`; `make_assets.py` runs it
   (does nothing without story files). Chapters carry these as `SyllabusChapter.storyWords`, apart from `words`/`core`,
