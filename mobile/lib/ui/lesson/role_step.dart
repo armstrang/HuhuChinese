@@ -28,7 +28,7 @@ const roleMost = 4;
 const roleTypedAccepted = 80;
 
 /// help by the weakest word of the line: from this level only the meaning, from [roleHintLevel] the first character
-/// PENDING-JOSH: thresholds (doc 5.1A: "help fades with word strength")
+/// Josh ok, 14 Dec 2026: thresholds (doc 5.1A: "help fades with word strength")
 const roleBareLevel = 10, roleHintLevel = 7;
 
 RoleHelp roleHelpFor(Lesson l, DLine d) {

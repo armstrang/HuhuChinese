@@ -1,1 +1,10 @@
 kind	id	status	date	note
+angka	bantuan-role-play	ok	2026-12-14	Josh: "Angka oke". help in role-play fades: meaning only from word level 10, first character from level 7 (ui/lesson/role_step.dart)
+angka	cerita-kata-baru	ok	2026-12-14	Josh: "Angka oke". new words per reading: HSK 5 up to 28, HSK 6 up to 25 (mobile/tool/make_story.py MAX_NEW)
+angka	dikte	ok	2026-12-14	Josh: "Angka oke". dictation: 5 lines a round; 12 hanzi typed at HSK 1 up to 22 at HSK 6; lines up to 26 hanzi (app/dikte.dart, tool/make_dikte.py)
+angka	hari-ulang-pelajaran	ok	2026-12-14	Josh: "Angka oke". revisit 3 days after a lesson (app/lesson/marks.dart revisitAfter)
+angka	jenis-tinjauan	ok	2026-12-14	Josh: "Angka oke". review kinds kata, dialog, pola, pelajaran, cerita (tool/apply_review.py KINDS)
+angka	negara-ni	ok	2026-12-14	Josh: "Angka oke". countries offered for 你 and the first pick per language (app/me.dart meCountries, meCountryByLang)
+angka	nilai-latihan	ok	2026-12-14	Josh: "Angka oke". practice grades only words already met (app/practice_grade.dart gradeWord)
+angka	panjang-pelajaran	ok	2026-12-14	Josh: "Angka oke". lesson about 8 to 12 minutes: 8 + level, at most +4; revisit 4 (app/lesson.dart minutes)
+angka	pasangan-nada	ok	2026-12-14	Josh: "Angka oke". Tone Pairs: weak = under 70 % right after 3 tries; 10 questions a round (app/tone_pairs.dart)

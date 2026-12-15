@@ -25,10 +25,10 @@ const tallyCap = 24;
 
 /// a pair is weak after at least [weakMinAsked] answers with fewer than [weakShare] of them right
 const weakMinAsked = 3;
-const weakShare = .7; // PENDING-JOSH: weak = under 70% right after 3+ tries
+const weakShare = .7; // Josh ok, 14 Dec 2026: weak = under 70% right after 3+ tries
 
 /// a round's length
-const tpRoundN = 10; // PENDING-JOSH: 10 questions a round
+const tpRoundN = 10; // Josh ok, 14 Dec 2026: 10 questions a round
 
 /// the pair of a word ("14"), or null when it is no clean two-syllable word of HSK 1–4
 String? tonePairOf(Word w) {

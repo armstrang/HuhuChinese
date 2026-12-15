@@ -26,7 +26,7 @@ enum DkMode { pinyin, order }
 enum SylMark { right, tone, wrong }
 
 /// a round's length
-const dkRoundN = 5; // PENDING-JOSH: 5 lines a round
+const dkRoundN = 5; // Josh ok, 14 Dec 2026: 5 lines a round
 
 /// how many of a round's lines come from the learner's own level (the rest from the levels below)
 const dkOwnLevelShare = .6;
@@ -118,7 +118,7 @@ const dkMinHan = 4;
 
 /// the most hanzi a learner types as pinyin at [level] (a longer line is cut into its sentences)
 int dkMaxTyped(int level) => dkTypedBase + dkTypedPerLevel * level;
-const dkTypedBase = 10, dkTypedPerLevel = 2; // PENDING-JOSH: 12 hanzi to type at HSK 1, 22 at HSK 6
+const dkTypedBase = 10, dkTypedPerLevel = 2; // Josh ok, 14 Dec 2026: 12 hanzi to type at HSK 1, 22 at HSK 6
 
 /// the translation of a dialogue line, its slot filled from the first variant (as make_dikte.py fills the hanzi)
 String dikteTr(DailyScenario? sc, int turn, String lang) {
