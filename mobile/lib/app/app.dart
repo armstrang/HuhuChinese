@@ -112,7 +112,10 @@ class App extends ChangeNotifier {
     final retry = saved['xc_legacy'] == '1';
     var adopt = false;
     final partial = be is FileBackend && be.unreadable.isNotEmpty;
-    if (!unreadable && !partial && leg == null && backend == null && (!saved.containsKey('xc_schema') || retry)) {
+    // QA retest 15 Dec (R3-1): no schema but progress on the phone (a rewrite of a damaged xc_schema that never
+    // landed) is not a first start, so the old version is not asked; a retry keeps its own rule below
+    final firstStart = !saved.containsKey('xc_schema') && !Store.hasProgress(saved);
+    if (!unreadable && !partial && leg == null && backend == null && (firstStart || retry)) {
       leg = await Native.I.legacy();
       if (leg != null && leg.containsKey('!')) {
         leg = null;

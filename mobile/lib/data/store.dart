@@ -312,6 +312,9 @@ class Store {
     }
     if (legacy == null || legacy.isEmpty || hasProtectedFiles) return;
     if (saved.containsKey('xc_schema') && !adopt) return;
+    // QA retest 15 Dec (R3-1): a damaged xc_schema is moved aside and written again; if that write never landed,
+    // the next start has progress but no schema. The old version's data never goes over progress that is here.
+    if (!adopt && hasProgress(saved)) return;
     // Legacy adoption can clear every key. Do not adopt over damaged data.
     for (final key in _unchecked.toList()) {
       get(key);
@@ -328,6 +331,17 @@ class Store {
   }
 
   Object? _j(String k) => get(k);
+
+  /// True when [saved] (the files read at start) holds learning progress: word stats, known words or any xc_ key
+  /// but the two that only describe the store (xc_schema, xc_legacy), also as a working copy.
+  static bool hasProgress(Map<String, Object?> saved) {
+    for (var k in saved.keys) {
+      if (k.startsWith(_prefix)) k = k.substring(_prefix.length);
+      if (k == 'mm_stats' || k == 'hsk16_known') return true;
+      if (k.startsWith('xc_') && k != 'xc_schema' && k != 'xc_legacy') return true;
+    }
+    return false;
+  }
 
   int version() {
     final v = _j('xc_schema');
