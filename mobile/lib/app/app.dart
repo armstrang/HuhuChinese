@@ -467,7 +467,9 @@ class App extends ChangeNotifier {
   Future<void> _init() async {
     store.onPersistError = warnStorage;
     store.onPersistOk = () => toast(SpeakingCopy(lang).storeSavedAgain, 4000);
+    store.onResetLearning = () => toast(SpeakingCopy(lang).storeResetLearning, 8000);
     if (!store.canPersist) warnStorage();
+    if (store.resetLearning.isNotEmpty) toast(SpeakingCopy(lang).storeResetLearning, 8000);
     final ui = store.get('hsk16_ui', {});
     if (ui is Map) {
       final l = ui['level'];

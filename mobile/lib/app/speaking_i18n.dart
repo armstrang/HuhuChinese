@@ -352,6 +352,14 @@ class SpeakingCopy {
     _ => _t('Data lainnya','Other data','ข้อมูลอื่น','Dữ liệu khác'),
   };
 
+  /// QA retest 15 Dec: a damaged learning file was moved aside and started again
+  String get storeResetLearning => _t(
+    'Sebagian progres rusak dan dimulai ulang di HP ini. Sinkronkan Google Drive atau buka file cadangan untuk mengembalikannya.',
+    'Some progress was damaged and started again on this phone. Sync Google Drive or open a backup file to bring it back.',
+    'ข้อมูลความคืบหน้าบางส่วนเสียหายและเริ่มใหม่ในเครื่องนี้ ซิงค์ Google Drive หรือเปิดไฟล์สำรองเพื่อกู้คืน',
+    'Một phần tiến độ bị hỏng và đã bắt đầu lại trên điện thoại này. Hãy đồng bộ Google Drive hoặc mở tệp sao lưu để lấy lại.',
+  );
+
   String get storePartial => _t(
     'Sebagian progres tidak terbaca. File asli dilindungi. Ekspor dan sinkronisasi dijeda. Gabungkan cadangan yang memuat bagian ini.',
     'Some progress is unreadable. Original files are protected. Export and sync are paused. Merge a backup that includes the affected sections.',

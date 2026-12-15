@@ -582,10 +582,22 @@ class Store {
   /// Settings, and what the app builds again by itself (rewards, the weekly look-back): a damaged file is moved
   /// aside as `<key>.json.<time>.damaged` and the key starts again from its default. Keeping it protected locked
   /// export and Drive with no way out, since no backup import repairs it (QA audit 14 Dec).
+  /// QA retest 15 Dec: the other keys locked export and Drive the same way. They are moved aside too: the
+  /// learning ones ([_resetLearning]) are told once, since a Drive sync or a backup file brings them back (a merge
+  /// never lowers the realm and unites days, tests and papers); the rest the app builds again (the schema is
+  /// written anew by [migrate], the optimizer fits again, a missing legacy mark only skips a retry).
   static const _resettable = {
     'hsk16_ui', 'hsk16_theme', 'mm_lang', 'xc_fx', 'xc_fxd', 'xc_bk', 'xc_onb', 'xc_rem', 'xc_rest', 'xc_amb',
     'xc_rw', 'xc_wrap',
+    'xc_schema', 'xc_legacy', 'xc_fit', 'xc_game', 'xc_res', ..._resetLearning,
   };
+  static const _resetLearning = {
+    'xc_lvl', 'xc_days', 'xc_tests', 'xc_goal', 'xc_w', 'hsk16_known', 'xc_mock', 'xc_dn', 'xc_ear',
+  };
+
+  /// learning keys moved aside this run (the app tells the learner once)
+  final Set<String> resetLearning = {};
+  void Function()? onResetLearning;
 
   Object? _setAside(String k, Object? fallback) {
     final files = backend as FileBackend;
@@ -597,6 +609,10 @@ class Store {
     }
     _mem.remove(k);
     _dirty.remove(k);
+    if (_resetLearning.contains(k)) {
+      final first = resetLearning.isEmpty;
+      if (resetLearning.add(k) && first) onResetLearning?.call();
+    }
     return fallback;
   }
 
