@@ -1741,7 +1741,7 @@
 成绩 | chéngjì | nilai | grade | ผลการเรียน | thành tích
 水平 | shuǐpíng | tingkat kemampuan | level | ระดับ | trình độ
 科研 | kēyán | penelitian ilmiah | scientific research | วิจัยทางวิทยาศาสตร์ | nghiên cứu khoa học
-科技 | kēji | sains dan teknologi | science and technology | วิทยาศาสตร์และเทคโนโลยี | khoa học công nghệ
+科技 | kējì | sains dan teknologi | science and technology | วิทยาศาสตร์และเทคโนโลยี | khoa học công nghệ
 成果 | chéngguǒ | hasil | achievement | ผลสำเร็จ | thành quả
 诊所 | zhěnsuǒ | klinik | clinic | คลินิก | phòng khám
 医生 | yīshēng | dokter | doctor | แพทย์ | bác sĩ

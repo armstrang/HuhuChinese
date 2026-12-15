@@ -575,7 +575,7 @@ ans: B
 tr: Kampung halamanku di kota kecil, tak ada gedung tinggi, (1) tapi banyak pohon dan sebuah sungai kecil. Waktu kecil aku sering main di tepi sungai bersama teman. Lalu aku kuliah di Beijing, (2) kehidupan kota besar sangat ramai, tapi aku tetap sering teringat kampung. Imlek tahun ini aku pulang dan mendapati kampungku banyak berubah: (3) jalan lebih lebar, ada mal besar. Namun (4) sungai kecil itu masih jernih seperti dulu. | My hometown is a small city with no high-rises (1) but lots of trees and a little river. As a child I played by the river with friends. Then I went to university in Beijing; (2) big-city life is lively, yet I often thought of home. Going back this Spring Festival I found it much changed: (3) wider roads and a big shopping centre. Still, (4) the little river is as clear as ever.
 
 ## ord b1
-- 都 · 我们班的 · 参加了 · 同学 · 这次比赛 = 我们班的同学都参加了这次比赛 | Teman sekelas kami semua ikut lomba ini. | Everyone in our class took part in this competition.
+- 都 · 我们班的 · 参加了 · 同学 · 这次比赛 = 我们班的同学都参加了这次比赛；这次比赛我们班的同学都参加了 | Teman sekelas kami semua ikut lomba ini. | Everyone in our class took part in this competition.
 - 把 · 请你 · 关上 · 窗户 = 请你把窗户关上 | Tolong tutup jendelanya. | Please close the window.
 - 让 · 很感动 · 这个故事 · 我 = 这个故事让我很感动 | Cerita ini membuatku terharu. | This story moved me.
 - 得 · 她 · 很流利 · 说 · 汉语 = 她汉语说得很流利 | Mandarinnya sangat lancar. | She speaks Chinese fluently.
@@ -877,10 +877,10 @@ tr: Minggu lalu pertama kali aku memasak sendiri. Kutemukan resep sup telur di i
 
 ## ord c1
 - 已经 · 飞机 · 起飞了 · 十分钟以前 = 飞机十分钟以前已经起飞了；十分钟以前飞机已经起飞了 | Pesawat sudah lepas landas sepuluh menit lalu. | The plane took off ten minutes ago.
-- 给 · 妈妈 · 我 · 一束花 · 买了 = 我给妈妈买了一束花 | Aku membelikan Ibu seikat bunga. | I bought Mum a bunch of flowers.
+- 给 · 妈妈 · 我 · 一束花 · 买了 = 我给妈妈买了一束花；妈妈给我买了一束花 | Aku membelikan Ibu seikat bunga. | I bought Mum a bunch of flowers.
 allow: 束
 - 越来越 · 天气 · 冷了 = 天气越来越冷了 | Cuaca makin dingin. | It's getting colder and colder.
-- 比 · 他 · 我 · 两岁 · 大 = 他比我大两岁 | Dia dua tahun lebih tua dariku. | He's two years older than me.
+- 比 · 他 · 我 · 两岁 · 大 = 他比我大两岁；我比他大两岁 | Dia dua tahun lebih tua dariku. | He's two years older than me.
 - 被 · 吃完了 · 蛋糕 · 弟弟 = 蛋糕被弟弟吃完了 | Kuenya dihabiskan adik. | My brother ate up the cake.
 
 ## es c1
@@ -1486,7 +1486,7 @@ tr: Banyak orang punya kebiasaan “besok saja”: (1) urusan hari ini selalu di
 
 ## ord e1
 - 打扫 · 得 · 房间 · 很干净 = 房间打扫得很干净 | Kamarnya dibersihkan dengan rapi. | The room has been cleaned spotless.
-- 让 · 妈妈 · 我 · 去超市 · 买水果 = 妈妈让我去超市买水果 | Ibu menyuruhku ke supermarket membeli buah. | Mum asked me to buy fruit at the supermarket.
+- 让 · 妈妈 · 我 · 去超市 · 买水果 = 妈妈让我去超市买水果；我让妈妈去超市买水果 | Ibu menyuruhku ke supermarket membeli buah. | Mum asked me to buy fruit at the supermarket.
 - 着 · 门 · 开 · 呢 = 门开着呢 | Pintunya terbuka. | The door is open.
 - 一次 · 每个月 · 我们 · 见面 = 我们每个月见面一次；每个月我们见面一次 | Kami bertemu sebulan sekali. | We meet once a month.
 - 还 · 他 · 没有 · 回来 = 他还没有回来 | Ia belum kembali. | He hasn't come back yet.
