@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../app/haptics.dart';
 
@@ -583,14 +584,93 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
       onLongPress: widget.onLongPress,
       child: w,
     );
-    return Semantics(
+    final sem = Semantics(
       button: widget.button && on,
       selected: widget.selected,
       label: widget.label,
       enabled: on,
       excludeSemantics: widget.label != null,
+      // audit 15 Dec (round 8): a label leaves the child's nodes out, the GestureDetector's tap action with them, so
+      // Switch Access and Voice Access found these buttons not clickable. The node carries the actions itself then.
+      onTap: on && widget.label != null ? () => Hx.touch(widget.onTap!) : null,
+      onLongPress: widget.label != null ? widget.onLongPress : null,
       child: w,
     );
+    // round 8: a button smaller than 48 dp reaches 48 dp for the finger and for TalkBack, with no change to layout
+    return on ? _Reach48(child: sem) : sem;
+  }
+}
+
+/// one node per pressable [Press], reported at least 48×48 dp (centred on the button), and a finger that lands in
+/// that margin presses it. Layout and paint stay the button's own size, so nothing on screen moves. A parent that
+/// is itself smaller still keeps touches inside its own bounds (Flutter asks a box only about points inside it).
+class _Reach48 extends SingleChildRenderObjectWidget {
+  const _Reach48({required super.child});
+  @override
+  RenderObject createRenderObject(BuildContext context) => _ReachBox();
+}
+
+class _ReachBox extends RenderProxyBox {
+  static const _min = 48.0;
+  // the buttons on screen, so a margin never takes a point that lies on another button (a row tests its last child
+  // first: without this the cloud in Home's capsule would take the coin's right edge)
+  static final _live = <_ReachBox>{};
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _live.add(this);
+  }
+
+  @override
+  void detach() {
+    _live.remove(this);
+    super.detach();
+  }
+
+  bool _onAnother(Offset local) {
+    final g = localToGlobal(local);
+    for (final o in _live) {
+      if (identical(o, this) || !o.attached || !o.hasSize) continue;
+      if ((o.localToGlobal(Offset.zero) & o.size).contains(g)) return true;
+    }
+    return false;
+  }
+
+  Rect get _reach {
+    final r = Offset.zero & size;
+    final dx = math.max(0.0, (_min - size.width) / 2), dy = math.max(0.0, (_min - size.height) / 2);
+    return Rect.fromLTRB(r.left - dx, r.top - dy, r.right + dx, r.bottom + dy);
+  }
+
+  @override
+  Rect get semanticBounds => hasSize ? _reach : super.semanticBounds;
+
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    config.isSemanticBoundary = true;
+  }
+
+  @override
+  void performLayout() {
+    final old = hasSize ? size : null;
+    super.performLayout();
+    if (old != size) markNeedsSemanticsUpdate();
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (size.contains(position)) return super.hitTest(result, position: position);
+    if (child == null || !_reach.contains(position) || _onAnother(position)) return false;
+    // the margin: ask the button about its nearest point
+    final at = Offset(
+      position.dx.clamp(0.0, math.max(0.0, size.width - .01)),
+      position.dy.clamp(0.0, math.max(0.0, size.height - .01)),
+    );
+    if (!child!.hitTest(result, position: at)) return false;
+    result.add(BoxHitTestEntry(this, position));
+    return true;
   }
 }
 

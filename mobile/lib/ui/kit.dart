@@ -856,6 +856,8 @@ class WordChip extends StatelessWidget {
         button: true,
         label: '${w.h}, ${app.m(w)}',
         excludeSemantics: true,
+        // round 8: the excluded GestureDetector took its tap action with it
+        onTap: () => Peek.show(c, w),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => Peek.show(c, w),

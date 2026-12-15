@@ -295,6 +295,8 @@ class StepBar extends StatelessWidget {
       label: '${t.lsStepOf(at + 1, n)}, $name',
       hint: t.lsStepsHint,
       excludeSemantics: true,
+      // round 8: the excluded Press took its tap action with it
+      onTap: () => _openSteps(context),
       child: Press(
         onTap: () => _openSteps(context),
         label: name,
