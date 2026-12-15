@@ -463,7 +463,7 @@
 盈亏 | yíngkuī | untung rugi | profit and loss | กำไรขาดทุน | lãi lỗ
 盈余 | yíngyú | surplus | surplus | ส่วนเกิน | thặng dư
 赤字 | chìzì | defisit | deficit | ขาดดุล | thâm hụt
-费用 | fèiyòng | biaya | expense | ค่าใช้จ่าย | chi phí
+费用 | fèiyong | biaya | expense | ค่าใช้จ่าย | chi phí
 开支 | kāizhī | pengeluaran | expenditure | รายจ่าย | khoản chi
 固定资产 | gùdìng zīchǎn | aset tetap | fixed assets | สินทรัพย์ถาวร | tài sản cố định
 流动资产 | liúdòng zīchǎn | aset lancar | current assets | สินทรัพย์หมุนเวียน | tài sản lưu động
@@ -774,7 +774,7 @@
 分歧 | fēnqí | perbedaan pendapat | difference of opinion | ความเห็นต่าง | bất đồng
 成交 | chéngjiāo | transaksi terjadi | close a deal | ปิดการขาย | chốt giao dịch
 交易 | jiāoyì | transaksi | transaction | การซื้อขาย | giao dịch
-买卖 | mǎimài | jual beli | business, buying and selling | ซื้อขาย | mua bán
+买卖 | mǎimai | jual beli | business, buying and selling | ซื้อขาย | mua bán
 做生意 | zuò shēngyi | berbisnis | do business | ทำธุรกิจ | làm ăn
 商机 | shāngjī | peluang bisnis | business opportunity | โอกาสทางธุรกิจ | cơ hội kinh doanh
 客源 | kèyuán | sumber pelanggan | customer base | แหล่งลูกค้า | nguồn khách hàng
@@ -1369,7 +1369,7 @@
 联合国 | liánhéguó | PBB | United Nations | สหประชาชาติ | Liên Hợp Quốc
 世贸组织 | shìmào zǔzhī | WTO | WTO | องค์การการค้าโลก | WTO
 制裁 | zhìcái | sanksi | sanction | การคว่ำบาตร | trừng phạt
-关系 | guānxi | hubungan | relationship | ความสัมพันธ์ | quan hệ
+关系 | guānxì | hubungan | relationship | ความสัมพันธ์ | quan hệ
 双边 | shuāngbiān | bilateral | bilateral | ทวิภาคี | song phương
 多边 | duōbiān | multilateral | multilateral | พหุภาคี | đa phương
 共赢 | gòngyíng | sama-sama menang | win-win | ได้ประโยชน์ร่วมกัน | cùng thắng
@@ -1553,7 +1553,7 @@
 必要 | bìyào | perlu | necessary | จำเป็น | cần thiết
 必须 | bìxū | harus | must | ต้อง | phải
 有利 | yǒulì | menguntungkan | favorable | เป็นประโยชน์ | có lợi
-不利 | bùlì | merugikan | unfavorable | ไม่เป็นประโยชน์ | bất lợi
+不利 | búlì | merugikan | unfavorable | ไม่เป็นประโยชน์ | bất lợi
 有效 | yǒuxiào | efektif | effective | มีประสิทธิภาพ | hiệu quả
 无效 | wúxiào | tidak efektif | invalid | ไม่มีผล | vô hiệu
 高效 | gāoxiào | sangat efisien | highly efficient | ประสิทธิภาพสูง | hiệu suất cao
@@ -1600,7 +1600,7 @@
 较为 | jiàowéi | relatif | relatively | ค่อนข้าง | tương đối
 略 | lüè | agak | slightly | เล็กน้อย | hơi
 稍微 | shāowēi | sedikit | slightly | เล็กน้อย | hơi
-基本上 | jīběnshang | pada dasarnya | basically | โดยพื้นฐาน | về cơ bản
+基本上 | jīběnshàng | pada dasarnya | basically | โดยพื้นฐาน | về cơ bản
 大致 | dàzhì | secara garis besar | roughly | โดยประมาณ | đại khái
 大约 | dàyuē | sekitar | approximately | ประมาณ | khoảng
 左右 | zuǒyòu | kurang lebih | about | ประมาณ | khoảng
@@ -2073,7 +2073,7 @@
 印刷 | yìnshuā | percetakan | printing | การพิมพ์ | in ấn
 油墨 | yóumò | tinta cetak | printing ink | หมึกพิมพ์ | mực in
 布匹 | bùpǐ | gulungan kain | bolt of cloth | ผ้าม้วน | vải cuộn
-棉花 | miánhua | kapas | cotton | ฝ้าย | bông
+棉花 | miánhuā | kapas | cotton | ฝ้าย | bông
 羊毛 | yángmáo | wol | wool | ขนแกะ | len
 丝绸 | sīchóu | sutra | silk | ผ้าไหม | lụa
 化纤 | huàxiān | serat sintetis | synthetic fiber | ใยสังเคราะห์ | sợi hóa học
@@ -2148,7 +2148,7 @@
 案例 | ànlì | studi kasus | case | กรณีตัวอย่าง | trường hợp
 范例 | fànlì | contoh | example | ตัวอย่าง | ví dụ mẫu
 模板 | móbǎn | templat | template | แม่แบบ | mẫu
-格式 | géshì | format | format | รูปแบบ | định dạng
+格式 | géshi | format | format | รูปแบบ | định dạng
 范本 | fànběn | contoh naskah | model text | ต้นแบบ | bản mẫu
 ## Thinking, judging and communicating
 思考 | sīkǎo | berpikir | think | คิด | suy nghĩ
@@ -2172,7 +2172,7 @@
 概括 | gàikuò | meringkas | summarize | สรุป | khái quát
 总结经验 | zǒngjié jīngyàn | merangkum pengalaman | sum up experience | สรุปประสบการณ์ | tổng kết kinh nghiệm
 吸取 | xīqǔ | mengambil | absorb | เรียนรู้ | rút ra
-教训 | jiàoxun | pelajaran pahit | lesson | บทเรียน | bài học
+教训 | jiàoxùn | pelajaran pahit | lesson | บทเรียน | bài học
 反思 | fǎnsī | merenungkan | reflect | ทบทวนตนเอง | suy ngẫm
 检讨 | jiǎntǎo | introspeksi | self-criticism | ทบทวนข้อบกพร่อง | kiểm điểm
 纠正 | jiūzhèng | memperbaiki | correct | แก้ไข | uốn nắn
@@ -2217,7 +2217,7 @@
 察觉 | chájué | menyadari | perceive | สังเกตเห็น | nhận ra
 意识 | yìshí | kesadaran | awareness | ตระหนัก | ý thức
 了解 | liǎojiě | memahami, tahu | understand | ทำความเข้าใจ | tìm hiểu
-熟悉 | shúxī | akrab | familiar | คุ้นเคย | quen thuộc
+熟悉 | shúxi | akrab | familiar | คุ้นเคย | quen thuộc
 陌生 | mòshēng | asing | unfamiliar | แปลกหน้า | xa lạ
 掌握 | zhǎngwò | menguasai | master | เชี่ยวชาญ | nắm vững
 精通 | jīngtōng | mahir | be proficient | ชำนาญ | tinh thông
@@ -2385,7 +2385,7 @@
 小吃 | xiǎochī | jajanan | snack | ของว่าง | đồ ăn vặt
 饮料 | yǐnliào | minuman | beverage | เครื่องดื่ม | đồ uống
 白酒 | báijiǔ | baijiu | baijiu | เหล้าขาว | rượu trắng
-葡萄酒 | pútáojiǔ | anggur | wine | ไวน์ | rượu vang
+葡萄酒 | pútaojiǔ | anggur | wine | ไวน์ | rượu vang
 口味 | kǒuwèi | selera | taste | รสชาติ | khẩu vị
 清淡 | qīngdàn | hambar, ringan | light | รสอ่อน | nhạt
 油腻 | yóunì | berminyak | greasy | มัน | ngấy
@@ -2884,7 +2884,7 @@
 品牌推广 | pǐnpái tuīguǎng | promosi merek | brand promotion | ส่งเสริมแบรนด์ | quảng bá thương hiệu
 品牌形象 | pǐnpái xíngxiàng | citra merek | brand image | ภาพลักษณ์แบรนด์ | hình ảnh thương hiệu
 品牌价值 | pǐnpái jiàzhí | nilai merek | brand value | คุณค่าแบรนด์ | giá trị thương hiệu
-老字号 | lǎozìhào | merek lama terkenal | time-honored brand | แบรนด์เก่าแก่ | thương hiệu lâu đời
+老字号 | lǎozìhao | merek lama terkenal | time-honored brand | แบรนด์เก่าแก่ | thương hiệu lâu đời
 名牌 | míngpái | merek ternama | famous brand | แบรนด์ดัง | hàng hiệu
 知名品牌 | zhīmíng pǐnpái | merek terkenal | well-known brand | แบรนด์ที่มีชื่อเสียง | thương hiệu nổi tiếng
 自主品牌 | zìzhǔ pǐnpái | merek sendiri | own brand | แบรนด์ของตนเอง | thương hiệu tự chủ
@@ -3348,7 +3348,7 @@
 毅力 | yìlì | ketabahan | perseverance | ความมุ่งมั่น | nghị lực
 勇气 | yǒngqì | keberanian | courage | ความกล้าหาญ | dũng khí
 智慧 | zhìhuì | kebijaksanaan | wisdom | ปัญญา | trí tuệ
-聪明 | cōngming | pintar | smart | ฉลาด | thông minh
+聪明 | cōngmíng | pintar | smart | ฉลาด | thông minh
 灵感 | línggǎn | inspirasi | inspiration | แรงบันดาลใจ | cảm hứng
 想象力 | xiǎngxiànglì | imajinasi | imagination | จินตนาการ | trí tưởng tượng
 创造力 | chuàngzàolì | kreativitas | creativity | ความคิดสร้างสรรค์ | khả năng sáng tạo
@@ -3996,7 +3996,7 @@
 鼎盛 | dǐngshèng | puncak kejayaan | flourishing | เฟื่องฟูสุดขีด | cực thịnh
 巅峰 | diānfēng | puncak | peak | จุดสูงสุด | đỉnh cao
 顶尖 | dǐngjiān | terbaik | top-notch | ยอดเยี่ยม | hàng đầu
-一流 | yìliú | kelas satu | first-class | ระดับหนึ่ง | hạng nhất
+一流 | yīliú | kelas satu | first-class | ระดับหนึ่ง | hạng nhất
 顶级 | dǐngjí | kelas atas | top-level | ระดับสูงสุด | cao cấp nhất
 优质 | yōuzhì | berkualitas | high-quality | คุณภาพดี | chất lượng cao
 劣质 | lièzhì | kualitas rendah | poor quality | คุณภาพต่ำ | chất lượng kém
