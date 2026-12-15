@@ -42,29 +42,6 @@ e: @w 公司 的 工作 要 [1 现代] [2 化] 。 | Gōngsī de gōngzuò yào 
 e: @w 这 是 一 台{unit|(measure word for machines)|เครื่อง|chiếc} [1 新] [2 型{model|model/type|รุ่น|kiểu}] 电脑 。 | Zhè shì yì tái xīn xíng diànnǎo. | Ini komputer model baru. | This is a new-model computer. | นี่คือคอมพิวเตอร์รุ่นใหม่ | Đây là máy tính kiểu mới.
 e: @w 这 个 办法 很 有 [1 实用] [2 性] 。 | Zhè ge bànfǎ hěn yǒu shíyòng xìng. | Cara ini sangat praktis. | This method is very practical. | วิธีนี้ใช้ได้จริงมาก | Cách này có tính thực dụng cao.
 
-= P | 指示代词：本/此 | 本/此 + 名词
-t: 1
-v: h2 6, bct B
-# 2025 check: for Josh: words split: 此 HSK 4 (246), 本 HSK 5 (341); suggested HSK 5
-i: 6-003
-n: zhǐshì dàicí "běn / cǐ" | Penunjuk resmi: 本 dan 此 | Formal "this": 本 and 此 | คำชี้เฉพาะ: 本 และ 此 | Từ chỉ định trang trọng: 本 và 此
-fs: 本/此 + 名词
-w: 本 dipakai untuk milik sendiri (本公司 = perusahaan kami), 此 untuk hal yang baru disebut. Keduanya gaya tulisan. | 本 means "our own" (本公司 = this company of ours); 此 points to what was just mentioned. Both are written style. | 本 ใช้กับของตัวเอง (本公司 = บริษัทของเรา) ส่วน 此 ชี้สิ่งที่เพิ่งพูดถึง ทั้งคู่เป็นภาษาเขียน | 本 dùng cho cái của mình (本公司 = công ty chúng tôi), 此 chỉ điều vừa nhắc. Cả hai là văn viết.
-k: 本|此
-m: (本|此)(次|人|公司|店|地|书|项|时|外)
-id: 本 = ini (milik sendiri): 本公司. 此 = ini (tulisan): 此时.
-en: 本 is this (our own): 本公司. 此 is this (written): 此时.
-th: 本 คือนี้ (ของเราเอง) 本公司 此 คือนี้ (ภาษาเขียน) 此时
-vi: 本 là này (của mình): 本公司. 此 là này (văn viết): 此时.
-e: @d [1 本] [2 店] 周 一 休息 。 | Běn diàn Zhōuyī xiūxi. | Toko ini tutup hari Senin. | This shop is closed on Mondays. | ร้านนี้หยุดวันจันทร์ | Cửa hàng này nghỉ thứ hai.
-e: @d [1 此] [2 处] 不 能 停车 。 | Cǐ chù bù néng tíngchē. | Dilarang parkir di sini. | No parking here. | ห้ามจอดรถที่นี่ | Nơi này cấm đỗ xe.
-e: @d [1 本] [2 人] 同意 。 | Běn rén tóngyì. | Saya pribadi setuju. | I myself agree. | ข้าพเจ้าเห็นด้วย | Bản thân tôi đồng ý.
-e: @s [1 本] [2 次] 考试 共 有 三 个 部分 。 | Běn cì kǎoshì gòng yǒu sān ge bùfen. | Ujian kali ini terdiri dari tiga bagian. | This exam has three parts. | การสอบครั้งนี้มีสามส่วน | Kỳ thi lần này gồm ba phần.
-e: @w [1 本] [2 公司] 已经 成立 二十 年 了 。 | Běn gōngsī yǐjīng chénglì èrshí nián le. | Perusahaan kami sudah berdiri dua puluh tahun. | Our company was founded twenty years ago. | บริษัทของเราก่อตั้งมายี่สิบปีแล้ว | Công ty chúng tôi đã thành lập được hai mươi năm.
-e: @w [1 本] [2 公司] 欢迎 您 来 参观{mengunjungi|visit|เยี่ยมชม|tham quan} 。 | Běn gōngsī huānyíng nín lái cānguān. | Perusahaan kami menyambut kunjungan Anda. | Our company welcomes your visit. | บริษัทของเรายินดีต้อนรับท่านมาเยี่ยมชม | Công ty chúng tôi hoan nghênh ông/bà đến tham quan.
-e: @w [1 此] [2 事] 请 您 同意 。 | Cǐ shì qǐng nín tóngyì. | Mohon Anda menyetujui hal ini. | Please approve this matter. | เรื่องนี้ขอให้ท่านเห็นชอบ | Việc này xin ông/bà đồng ý.
-e: @w [1 本] [2 次] 会议 九 点 开始 。 | Běn cì huìyì jiǔ diǎn kāishǐ. | Rapat kali ini dimulai pukul sembilan. | This meeting starts at nine. | การประชุมครั้งนี้เริ่มเก้าโมง | Cuộc họp lần này bắt đầu lúc chín giờ.
-
 = P | 人称代词：人家 | 人家 + 动词
 t: 1
 v: h2 5
@@ -119,6 +96,44 @@ e: @d 她 把 房间 [1 打扫] 了 [2 一 番] 。 | Tā bǎ fángjiān dǎsǎo
 e: @s 我 得 去 图书馆 [1 跑] [2 一 趟] 。 | Wǒ děi qù túshūguǎn pǎo yí tàng. | Saya harus ke perpustakaan sebentar. | I need to make a trip to the library. | ฉันต้องไปห้องสมุดสักเที่ยว | Tôi phải chạy qua thư viện một chuyến.
 e: @w 经理 把 计划 [1 介绍] 了 [2 一 番] 。 | Jīnglǐ bǎ jìhuà jièshào le yì fān. | Manajer memaparkan rencananya secara panjang lebar. | The manager walked us through the plan. | ผู้จัดการแนะนำแผนอย่างละเอียด | Giám đốc giới thiệu kế hoạch một lượt.
 
+= N | 名量词：打/袋/根/卷/棵/批 | 数词 + 量词 + 名词
+t: 2
+v: h2 4
+# 2025: moved from HSK 4 to the suggested level (15 Dec 2026): words split: 打/袋/棵 HSK 4 (247), 根/批 HSK 5 (342), 卷 HSK 6 (413)
+i: 4-003
+n: míng liàngcí 4 | Satuan: 根, 棵, 袋, 批 | Measure words: 根, 棵, 袋, 批 | ลักษณนาม: 根 棵 袋 批 | Lượng từ: 根, 棵, 袋, 批
+fs: 一/两/这 + 量词 + 名词
+k: 袋|根|卷|棵|批|打
+m: [一二两三四五六七八九十几这那每](袋|根|卷|棵|批|打)
+id: 袋 kantong, 根 batang, 卷 gulungan, 棵 pohon, 批 kelompok barang, 打 lusin.
+en: 袋 bags, 根 sticks, 卷 rolls, 棵 trees, 批 batches, 打 dozens.
+th: 袋 ถุง 根 อันยาว 卷 ม้วน 棵 ต้น 批 ชุด 打 โหล
+vi: 袋 túi, 根 cây/sợi, 卷 cuộn, 棵 cây, 批 lô, 打 tá.
+e: @d 我 买 了 [1 一] [2 袋] [3 米] 。 | Wǒ mǎi le yí dài mǐ. | Saya membeli sekantong beras. | I bought a bag of rice. | ฉันซื้อข้าวสารหนึ่งถุง | Tôi đã mua một bao gạo.
+e: @d 院子 里 有 [1 两] [2 棵] [3 树] 。 | Yuànzi li yǒu liǎng kē shù. | Di halaman ada dua pohon. | There are two trees in the yard. | ในลานบ้านมีต้นไม้สองต้น | Trong sân có hai cái cây.
+e: @d 给 我 [1 一] [2 根] [3 香蕉] 。 | Gěi wǒ yì gēn xiāngjiāo. | Beri saya satu pisang. | Give me a banana. | ขอกล้วยหนึ่งลูก | Cho tôi một quả chuối.
+e: @s [1 这] [2 卷] [3 纸] 是 考试 用 的 。 | Zhè juǎn zhǐ shì kǎoshì yòng de. | Gulungan kertas ini untuk ujian. | This roll of paper is for the exam. | กระดาษม้วนนี้ใช้สำหรับสอบ | Cuộn giấy này dùng cho kỳ thi.
+e: @w [1 这] [2 批] [3 货] 明天 就 能 发出 。 | Zhè pī huò míngtiān jiù néng fāchū. | Kiriman barang ini bisa dikirim besok. | This batch of goods can ship tomorrow. | สินค้าล็อตนี้ส่งออกได้พรุ่งนี้ | Lô hàng này ngày mai có thể gửi đi.
+
+= N | 名量词：册/朵/幅/届/颗/匹/扇 | 数词 + 量词 + 名词
+t: 2
+v: h2 5
+# 2025: moved from HSK 5 to the suggested level (15 Dec 2026): words split: 幅 HSK 4 (247), 册/朵/届/颗/匹 HSK 5 (342), 扇 HSK 6 (413)
+i: 5-002
+n: míng liàngcí 5 | Satuan: 朵, 幅, 颗, 届, 扇 | Measure words: 朵, 幅, 颗, 届, 扇 | ลักษณนาม: 朵 幅 颗 届 扇 | Lượng từ: 朵, 幅, 颗, 届, 扇
+fs: 一/两/三/这/第 + 量词 + 名词
+k: 册|朵|幅|届|颗|匹|扇
+m: [一二两三四五六七八九十几这那每第](册|朵|幅|届|颗|匹|扇)
+id: 册 jilid, 朵 kuntum bunga, 幅 lukisan, 届 angkatan/periode, 颗 butir, 匹 kuda, 扇 daun pintu/jendela.
+en: 册 volumes, 朵 flowers, 幅 paintings, 届 sessions/years, 颗 small round things, 匹 horses, 扇 doors and windows.
+th: 册 เล่ม 朵 ดอก 幅 ภาพ 届 รุ่น/สมัย 颗 เม็ด 匹 ตัว (ม้า) 扇 บาน
+vi: 册 cuốn/tập, 朵 bông, 幅 bức, 届 khóa/kỳ, 颗 hạt/viên, 匹 con (ngựa), 扇 cánh (cửa).
+e: @d 他 送 了 我 [1 一] [2 朵] [3 花] 。 | Tā sòng le wǒ yì duǒ huā. | Dia memberi saya setangkai bunga. | He gave me a flower. | เขาให้ดอกไม้ฉันหนึ่งดอก | Anh ấy tặng tôi một bông hoa.
+e: @d 墙 上 挂 着 [1 一] [2 幅] [3 画] 。 | Qiáng shàng guà zhe yì fú huà. | Di dinding tergantung sebuah lukisan. | A painting hangs on the wall. | บนผนังแขวนภาพวาดหนึ่งภาพ | Trên tường treo một bức tranh.
+e: @d 天 上 有 [1 一] [2 颗] [3 星星] 特别 亮 。 | Tiān shàng yǒu yì kē xīngxing tèbié liàng. | Ada satu bintang di langit yang sangat terang. | One star in the sky is especially bright. | บนฟ้ามีดาวดวงหนึ่งสว่างเป็นพิเศษ | Trên trời có một ngôi sao đặc biệt sáng.
+e: @s 他 参加 了 [1 第 一] [2 届] [3 汉语 比赛] 。 | Tā cānjiā le dì-yī jiè Hànyǔ bǐsài. | Dia ikut lomba bahasa Mandarin yang pertama. | He took part in the first Chinese contest. | เขาเข้าร่วมการแข่งขันภาษาจีนครั้งแรก | Anh ấy đã tham gia cuộc thi tiếng Trung lần thứ nhất.
+e: @w 请 把 [1 这] [2 扇] [3 门] 关 好 ， 会议 马上 开始 。 | Qǐng bǎ zhè shàn mén guān hǎo, huìyì mǎshàng kāishǐ. | Tolong tutup pintu ini, rapat segera dimulai. | Please close this door; the meeting is about to start. | กรุณาปิดประตูบานนี้ การประชุมจะเริ่มแล้ว | Vui lòng đóng cánh cửa này lại, cuộc họp sắp bắt đầu.
+
 = A | 程度副词：特/异常 | 特/异常 + 形容词
 t: 5
 v: h2 6
@@ -159,7 +174,7 @@ e: @w 欢迎 各位 [1 一同] [2 参加] 今天 的 会议 。 | Huānyíng gè
 = A | 时间副词：时时/一时/早晚 | 副词 + 动词
 t: 4
 v: h2 6
-# 2025 check: for Josh: words split: 早晚 HSK 5 (345), 一时 HSK 6 (417), 时时 in the advanced band (473)
+# 2025: kept at HSK 6, no clear 2025 level (15 Dec 2026): words split: 早晚 HSK 5 (345), 一时 HSK 6 (417), 时时 in the advanced band (473)
 i: 6-008
 n: shíjiān fùcí | Waktu: 时时, 一时, 早晚 | Time: 时时, 一时, 早晚 | คำบอกเวลา: 时时 一时 早晚 | Thời gian: 时时, 一时, 早晚
 fs: 时时/一时/早晚 + 动词
@@ -282,6 +297,45 @@ e: @d 她 [1 偷偷] [2 地] [3 哭 了] 。 | Tā tōutōu de kū le. | Dia men
 e: @s 上课 时 他 [1 偷偷] [2 地] [3 看 手机] 。 | Shàngkè shí tā tōutōu de kàn shǒujī. | Di kelas dia diam-diam melihat HP. | He sneaked looks at his phone in class. | ระหว่างเรียนเขาแอบดูมือถือ | Trong giờ học cậu ấy lén xem điện thoại.
 e: @w 大家 [1 偷偷] [2 地] [3 为 经理 准备 了 生日 蛋糕] 。 | Dàjiā tōutōu de wèi jīnglǐ zhǔnbèi le shēngrì dàngāo. | Semua diam-diam menyiapkan kue ulang tahun untuk manajer. | Everyone secretly got a birthday cake ready for the manager. | ทุกคนแอบเตรียมเค้กวันเกิดให้ผู้จัดการ | Mọi người lén chuẩn bị bánh sinh nhật cho giám đốc.
 
+= A | 时间副词：不时/将/将要/仍旧/时常/时刻/依旧/一向 | 副词 + 动词
+t: 4
+v: h2 5, bct B
+# 2025: moved from HSK 5 to the suggested level (15 Dec 2026): words split: 将/将要 HSK 4 (252), 时常/时刻 HSK 5, 不时/仍旧/依旧/一向 HSK 6 (417)
+i: 5-005
+n: shíjiān fùcí 5 | Akan, tetap, sejak dulu: 将, 仍旧, 一向 | Will, still, always: 将, 仍旧, 一向 | จะ ยังคง เสมอมา: 将 仍旧 一向 | Sẽ, vẫn, xưa nay: 将, 仍旧, 一向
+fs: 将/仍旧/一向 + 动词
+k: 不时|将要|仍旧|时常|时刻|依旧|一向|将
+id: 将 = akan (resmi), 仍旧/依旧 = tetap, 一向 = selama ini selalu, 时常 = sering, 不时 = sesekali.
+en: 将 will (formal), 仍旧/依旧 still, 一向 always (up to now), 时常 often, 不时 now and then.
+th: 将 จะ (ทางการ) 仍旧/依旧 ยังคง 一向 เสมอมา 时常 บ่อย 不时 เป็นครั้งคราว
+vi: 将 sẽ (trang trọng), 仍旧/依旧 vẫn, 一向 xưa nay, 时常 thường, 不时 thỉnh thoảng.
+e: @d 他 [1 一向] [2 很 准时] 。 | Tā yíxiàng hěn zhǔnshí. | Dia selalu tepat waktu. | He's always punctual. | เขาตรงต่อเวลามาตลอด | Anh ấy xưa nay rất đúng giờ.
+e: @d 过 了 十 年 ， 这儿 [1 仍旧] [2 是] 老 样子 。 | Guò le shí nián, zhèr réngjiù shì lǎo yàngzi. | Sepuluh tahun berlalu, tempat ini masih seperti dulu. | Ten years on, this place is just the same. | ผ่านไปสิบปี ที่นี่ก็ยังเหมือนเดิม | Mười năm trôi qua, nơi này vẫn như xưa.
+e: @d 我 [1 一向] [2 不 喝] 咖啡 。 | Wǒ yíxiàng bù hē kāfēi. | Saya memang tidak pernah minum kopi. | I've never drunk coffee. | ฉันไม่เคยดื่มกาแฟ | Tôi xưa nay không uống cà phê.
+e: @s 下 学期 我们 [1 将] [2 学习] 新 的 课本 。 | Xià xuéqī wǒmen jiāng xuéxí xīn de kèběn. | Semester depan kita akan mempelajari buku baru. | Next term we'll study a new textbook. | เทอมหน้าเราจะเรียนหนังสือเล่มใหม่ | Học kỳ sau chúng ta sẽ học giáo trình mới.
+e: @w 会议 [1 将] [2 在] 明天 上午 九 点 开始 。 | Huìyì jiāng zài míngtiān shàngwǔ jiǔ diǎn kāishǐ. | Rapat akan dimulai besok jam sembilan pagi. | The meeting will begin at nine tomorrow morning. | การประชุมจะเริ่มพรุ่งนี้เก้าโมงเช้า | Cuộc họp sẽ bắt đầu lúc chín giờ sáng mai.
+e: @w 公司 [1 将] [2 举行 新 产品{produk|product|สินค้า|sản phẩm} 发布会{peluncuran|launch event|งานเปิดตัว|buổi ra mắt}] 。 | Gōngsī jiāng jǔxíng xīn chǎnpǐn fābùhuì. | Perusahaan akan mengadakan peluncuran produk baru. | The company will hold a new product launch. | บริษัทจะจัดงานเปิดตัวสินค้าใหม่ | Công ty sẽ tổ chức buổi ra mắt sản phẩm mới.
+e: @w 他 [1 仍旧] [2 在 北京 工作] 。 | Tā réngjiù zài Běijīng gōngzuò. | Dia masih bekerja di Beijing. | He still works in Beijing. | เขายังคงทำงานอยู่ที่ปักกิ่ง | Anh ấy vẫn làm việc ở Bắc Kinh.
+e: @w 经理 [1 一向] [2 很 重视 质量] 。 | Jīnglǐ yíxiàng hěn zhòngshì zhìliàng. | Manajer selalu sangat mementingkan kualitas. | The manager has always valued quality. | ผู้จัดการให้ความสำคัญกับคุณภาพมาโดยตลอด | Giám đốc xưa nay luôn coi trọng chất lượng.
+
+= A | 语气副词：毕竟/不免/差点儿/倒是/干脆/居然/明明/总算 | 副词 + 谓语
+t: 10
+v: h2 5
+# 2025: moved from HSK 5 to the suggested level (15 Dec 2026): words split: 差点儿 HSK 4 (257), 毕竟/居然 HSK 5 (350), 倒是/干脆/明明/总算 HSK 6 (421)
+i: 5-008
+n: yǔqì fùcí 3 | Bagaimanapun, hampir saja, akhirnya: 毕竟, 差点儿, 总算 | After all, almost, at last: 毕竟, 差点儿, 总算 | อย่างไรก็ตาม เกือบ ในที่สุด | Dù sao, suýt, cuối cùng
+fs: 毕竟/差点儿/总算/居然 + 谓语
+k: 毕竟|不免|差点儿|差一点儿|倒是|干脆|居然|明明|总算
+id: 毕竟 bagaimanapun juga, 差点儿 hampir saja, 干脆 sekalian saja, 居然 ternyata, 明明 jelas-jelas, 总算 akhirnya.
+en: 毕竟 after all, 差点儿 nearly, 干脆 simply, 居然 to my surprise, 明明 clearly, 总算 at last.
+th: 毕竟 ยังไงก็ตาม 差点儿 เกือบ 干脆 ไปเลย 居然 ไม่นึกว่า 明明 ชัด ๆ 总算 ในที่สุด
+vi: 毕竟 suy cho cùng, 差点儿 suýt nữa, 干脆 dứt khoát, 居然 không ngờ, 明明 rõ ràng, 总算 cuối cùng cũng.
+e: @d 我 [1 差点儿] [2 忘 了] 你 的 生日 。 | Wǒ chàdiǎnr wàng le nǐ de shēngrì. | Saya hampir lupa ulang tahunmu. | I nearly forgot your birthday. | ฉันเกือบลืมวันเกิดเธอ | Tôi suýt quên sinh nhật bạn.
+e: @d 等 了 一 个 小时 ， 车 [1 总算] [2 来 了] 。 | Děng le yí ge xiǎoshí, chē zǒngsuàn lái le. | Setelah menunggu sejam, busnya akhirnya datang. | After an hour's wait, the bus finally came. | รอไปชั่วโมงหนึ่ง รถก็มาจนได้ | Đợi một tiếng, cuối cùng xe cũng đến.
+e: @d 他 [1 居然] [2 一个人 吃 了 三 碗 饭] 。 | Tā jūrán yí ge rén chī le sān wǎn fàn. | Dia ternyata makan tiga mangkuk nasi sendirian. | He actually ate three bowls of rice by himself. | เขากินข้าวคนเดียวสามชามซะงั้น | Anh ấy thế mà một mình ăn ba bát cơm.
+e: @s 他 [1 毕竟] [2 才 学 了 一 年] ， 说 得 不 太 好 很 正常 。 | Tā bìjìng cái xué le yì nián, shuō de bú tài hǎo hěn zhèngcháng. | Bagaimanapun dia baru belajar setahun, wajar kalau belum lancar. | He's only studied a year, after all; it's normal he isn't fluent. | ยังไงเขาก็เพิ่งเรียนได้ปีเดียว พูดยังไม่ค่อยดีก็ปกติ | Dù sao anh ấy mới học một năm, nói chưa tốt là bình thường.
+e: @w 他 [1 毕竟] [2 是 新 员工] ， 请 大家 多 帮帮 他 。 | Tā bìjìng shì xīn yuángōng, qǐng dàjiā duō bāngbang tā. | Bagaimanapun dia karyawan baru, mohon semua membantunya. | He is new, after all; please help him out. | ยังไงเขาก็เป็นพนักงานใหม่ ขอให้ทุกคนช่วยเขาหน่อย | Dù sao anh ấy cũng là nhân viên mới, mong mọi người giúp đỡ.
+
 = R | 介词：于 | 动词 + 于 + 时间/地方
 t: 7
 v: h2 6, bct B
@@ -301,28 +355,6 @@ e: @w 会议 将 [1 举行] [2 于] [3 下 周三] 。 | Huìyì jiāng jǔxíng
 e: @w 会议 [1 定] [2 于] [3 下 周 一] 。 | Huìyì dìng yú xià zhōuyī. | Rapat dijadwalkan pada Senin depan. | The meeting is set for next Monday. | การประชุมกำหนดไว้วันจันทร์หน้า | Cuộc họp được ấn định vào thứ Hai tuần sau.
 e: @w 合同 [1 签] [2 于] [3 北京] 。 | Hétong qiān yú Běijīng. | Kontrak ditandatangani di Beijing. | The contract was signed in Beijing. | สัญญาลงนามที่ปักกิ่ง | Hợp đồng được ký tại Bắc Kinh.
 e: @w 这 家 公司 [1 成立] [2 于] [3 十 年 前] 。 | Zhè jiā gōngsī chénglì yú shí nián qián. | Perusahaan ini didirikan sepuluh tahun lalu. | This company was founded ten years ago. | บริษัทนี้ก่อตั้งเมื่อสิบปีที่แล้ว | Công ty này thành lập cách đây mười năm.
-
-= R | 介词：同/与 | 同/与 + 对象 + 动词
-t: 7
-v: h2 6, bct B
-# 2025 check: for Josh: words split: 与1 HSK 4 (261), 同1 HSK 5 (353); suggested HSK 5
-i: 6-015
-n: jiècí "tóng / yǔ" | Dengan: 同, 与 | With: 同, 与 | กับ: 同 与 | Với: 同, 与
-fs: 同/与 + 对象 + 动词
-w: Dalam tulisan, 同 dan 与 sama dengan 跟 atau 和. | In writing, 同 and 与 work like 跟 or 和. | ในภาษาเขียน 同 และ 与 ใช้เหมือน 跟 หรือ 和 | Trong văn viết, 同 và 与 dùng như 跟 hoặc 和.
-k: 同|与
-id: 同/与 = dengan (tulisan): 与朋友见面.
-en: 同/与 is with (written): 与朋友见面.
-th: 同/与 คือกับ (ภาษาเขียน) 与朋友见面
-vi: 同/与 là với (văn viết): 与朋友见面.
-e: @d 我 [1 同] [2 他] 一起 [3 去] 上海 。 | Wǒ tóng tā yìqǐ qù Shànghǎi. | Saya pergi ke Shanghai bersama dia. | I'm going to Shanghai with him. | ฉันไปเซี่ยงไฮ้กับเขา | Tôi cùng anh ấy đi Thượng Hải.
-e: @d 这 件 事 [1 与] [2 你] 无关 ， 别 [3 担心] 。 | Zhè jiàn shì yǔ nǐ wúguān, bié dānxīn. | Hal ini tidak ada hubungannya denganmu, jangan khawatir. | This has nothing to do with you; don't worry. | เรื่องนี้ไม่เกี่ยวกับเธอ ไม่ต้องห่วง | Chuyện này không liên quan đến bạn, đừng lo.
-e: @d 她 [1 同] [2 邻居{tetangga|neighbours|เพื่อนบ้าน|hàng xóm}] [3 聊] 得 很 开心 。 | Tā tóng línjū liáo de hěn kāixīn. | Dia mengobrol asyik dengan tetangga. | She had a nice chat with the neighbours. | เธอคุยกับเพื่อนบ้านอย่างสนุก | Cô ấy trò chuyện với hàng xóm rất vui.
-e: @s 我 想 [1 与] [2 中国 学生] [3 交流] 。 | Wǒ xiǎng yǔ Zhōngguó xuésheng jiāoliú. | Saya ingin berinteraksi dengan siswa Tiongkok. | I'd like to talk with Chinese students. | ฉันอยากแลกเปลี่ยนกับนักเรียนจีน | Tôi muốn giao lưu với sinh viên Trung Quốc.
-e: @w 很 高兴 [1 与] [2 贵 公司] [3 合作{bekerja sama|cooperate|ร่วมมือ|hợp tác}] 。 | Hěn gāoxìng yǔ guì gōngsī hézuò. | Senang sekali bekerja sama dengan perusahaan Anda. | We're delighted to work with your company. | ยินดีที่ได้ร่วมงานกับบริษัทของท่าน | Rất vui được hợp tác với quý công ty.
-e: @w 我 [1 同] [2 客人] [3 谈 了 价格{harga|price|ราคา|giá}] 。 | Wǒ tóng kèrén tán le jiàgé. | Saya membahas harga dengan tamu. | I discussed the price with the guest. | ฉันคุยเรื่องราคากับลูกค้า | Tôi đã bàn giá với khách.
-e: @w 请 [1 与] [2 经理] [3 商量 一下] 。 | Qǐng yǔ jīnglǐ shāngliang yíxià. | Mohon berunding dulu dengan manajer. | Please talk it over with the manager. | กรุณาปรึกษากับผู้จัดการสักหน่อย | Xin hãy bàn bạc với giám đốc một chút.
-e: @w 我们 愿意 [1 与] [2 贵 公司] [3 合作] 。 | Wǒmen yuànyì yǔ guì gōngsī hézuò. | Kami bersedia bekerja sama dengan perusahaan Anda. | We are willing to cooperate with your company. | เรายินดีร่วมมือกับบริษัทของท่าน | Chúng tôi sẵn lòng hợp tác với quý công ty.
 
 = R | 至于 | 至于 + 话题，……
 t: 7
@@ -404,33 +436,10 @@ e: @w [1 据] [2 经理 说] ， [3 会议 要 改 期] 。 | Jù jīnglǐ shuō
 e: @w [1 据] [2 客人 介绍] ， [3 他们 的 价格{harga|price|ราคา|giá} 更 低] 。 | Jù kèrén jièshào, tāmen de jiàgé gèng dī. | Menurut tamu, harga mereka lebih rendah. | According to the customer, their price is lower. | ตามที่ลูกค้าแจ้ง ราคาของพวกเขาต่ำกว่า | Theo khách cho biết, giá của họ thấp hơn.
 e: @w [1 据] [2 公司 通知] ， [3 下 周 一 开始 新 的 服务] 。 | Jù gōngsī tōngzhī, xià zhōuyī kāishǐ xīn de fúwù. | Menurut pemberitahuan perusahaan, layanan baru dimulai Senin depan. | According to the company notice, a new service starts next Monday. | ตามประกาศของบริษัท บริการใหม่เริ่มวันจันทร์หน้า | Theo thông báo của công ty, dịch vụ mới bắt đầu từ thứ Hai tuần sau.
 
-= C | 连接词：而/同/与 | A + 而/同/与 + B
-t: 9
-v: h2 6, bct B
-# 2025 check: for Josh: words split: 而1/与2 HSK 4 (263), 同2 HSK 5 (357); suggested HSK 5
-i: 6-020
-n: liáncí "ér / tóng / yǔ" | Dan, tetapi: 而, 同, 与 | And, yet: 而, 同, 与 | และ แต่: 而 同 与 | Và, nhưng: 而, 同, 与
-fs: A + 而/同/与 + B
-w: 而 menyambung sifat atau menunjukkan pertentangan. 同 dan 与 menyambung kata benda. | 而 joins adjectives or shows contrast. 同 and 与 join nouns. | 而 เชื่อมคุณศัพท์หรือแสดงความขัดแย้ง ส่วน 同 และ 与 เชื่อมคำนาม | 而 nối tính từ hoặc chỉ sự tương phản. 同 và 与 nối danh từ.
-k: 而|同|与
-m: [^\s](而|同|与)[^\s]
-id: 而 menyambung sifat (美丽而安静), 同/与 menyambung kata benda (resmi).
-en: 而 joins adjectives (美丽而安静), 同/与 join nouns (formal).
-th: 而 เชื่อมคุณศัพท์ (美丽而安静) 同/与 เชื่อมคำนาม (ทางการ)
-vi: 而 nối tính từ (美丽而安静), 同/与 nối danh từ (trang trọng).
-e: @d [1 这 个 房间 小] [2 而] [3 干净] 。 | Zhège fángjiān xiǎo ér gānjìng. | Kamar ini kecil tapi bersih. | This room is small but clean. | ห้องนี้เล็กแต่สะอาด | Căn phòng này nhỏ mà sạch sẽ.
-e: @d [1 我] [2 同] [3 我 妹妹] 都 喜欢 唱 歌 。 | Wǒ tóng wǒ mèimei dōu xǐhuan chàng gē. | Saya dan adik saya sama-sama suka menyanyi. | My sister and I both love singing. | ฉันกับน้องสาวชอบร้องเพลงทั้งคู่ | Tôi và em gái đều thích hát.
-e: @d [1 天气 冷] [2 而] [3 干] ， 要 多 喝 水 。 | Tiānqì lěng ér gān, yào duō hē shuǐ. | Cuacanya dingin dan kering, banyak minum air. | It's cold and dry, so drink lots of water. | อากาศหนาวและแห้ง ต้องดื่มน้ำเยอะ ๆ | Thời tiết lạnh mà khô, phải uống nhiều nước.
-e: @s [1 语法] [2 与] [3 词汇] 都 很 重要 。 | Yǔfǎ yǔ cíhuì dōu hěn zhòngyào. | Tata bahasa dan kosakata sama-sama penting. | Grammar and vocabulary are both important. | ไวยากรณ์และคำศัพท์สำคัญทั้งคู่ | Ngữ pháp và từ vựng đều rất quan trọng.
-e: @w [1 价格] [2 与] [3 质量] 都 要 考虑 。 | Jiàgé yǔ zhìliàng dōu yào kǎolǜ. | Harga dan kualitas sama-sama harus dipertimbangkan. | Both price and quality must be considered. | ต้องพิจารณาทั้งราคาและคุณภาพ | Cả giá và chất lượng đều phải cân nhắc.
-e: @w [1 这 个 产品{produk|product|สินค้า|sản phẩm} 质量 高] ， [2 而] [3 价格{harga|price|ราคา|giá} 低] 。 | Zhè ge chǎnpǐn zhìliàng gāo, ér jiàgé dī. | Produk ini berkualitas tinggi sedangkan harganya rendah. | This product is of high quality and low in price. | สินค้านี้คุณภาพสูงแต่ราคาต่ำ | Sản phẩm này chất lượng cao mà giá lại thấp.
-e: @w [1 经理] [2 同] [3 秘书{sekretaris|secretary|เลขา|thư ký}] 一起 去 机场 接 客人 。 | Jīnglǐ tóng mìshū yìqǐ qù jīchǎng jiē kèrén. | Manajer dan sekretaris pergi bersama menjemput tamu di bandara. | The manager and the secretary went to the airport together to meet the guests. | ผู้จัดการกับเลขาไปรับแขกที่สนามบินด้วยกัน | Giám đốc cùng thư ký ra sân bay đón khách.
-e: @w [1 质量] [2 与] [3 价格{harga|price|ราคา|giá}] 都 很 重要 。 | Zhìliàng yǔ jiàgé dōu hěn zhòngyào. | Kualitas dan harga sama-sama penting. | Both quality and price are important. | ทั้งคุณภาพและราคาล้วนสำคัญ | Chất lượng và giá cả đều quan trọng.
-
 = C | 连接分句：不料/可/若 | 分句 + 不料/可 + 分句 ／ 若……就……
 t: 9
 v: h2 6, bct B
-# 2025 check: for Josh: 不料 HSK 6 (426), but 若 is in the advanced band (481)
+# 2025: kept at HSK 6, no clear 2025 level (15 Dec 2026): 不料 HSK 6 (426), but 若 is in the advanced band (481)
 i: 6-021
 n: lián jùzi "búliào / kě / ruò" | Tak disangka, tetapi, jika: 不料, 可, 若 | Unexpectedly, but, if: 不料, 可, 若 | ไม่คาดคิด แต่ ถ้า: 不料 可 若 | Không ngờ, nhưng, nếu: 不料, 可, 若
 fs: 分句 ， 不料/可/若 + 分句
@@ -472,7 +481,7 @@ e: @w [1 经理] [2 所] [3 说] [4 的] 我们 都 听 懂 了 。 | Jīnglǐ s
 = U | 语气助词：罢了/嘛 | 陈述 + 罢了/嘛
 t: 10
 v: h2 6
-# 2025 check: for Josh: 嘛 HSK 6 (428), but 罢了 is in the advanced band (483)
+# 2025: kept at HSK 6, no clear 2025 level (15 Dec 2026): 嘛 HSK 6 (428), but 罢了 is in the advanced band (483)
 i: 6-023
 n: yǔqì zhùcí "bàle / ma" | Cuma… saja, kan: 罢了, 嘛 | Just, you know: 罢了, 嘛 | เท่านั้น นะ: 罢了 嘛 | Chỉ là, mà: 罢了, 嘛
 fs: 陈述 + 罢了/嘛
@@ -509,7 +518,7 @@ e: @w [1 打 电话] [2 也好] ， [3 发 邮件] [4 也好] ， 我们 [5 都]
 = E | 或A或B | 或 + A + 或 + B
 t: 10
 v: h2 6
-# 2025 check: for Josh: 或A或B is in the advanced band of the 2025 list (491)
+# 2025: kept at HSK 6, no clear 2025 level (15 Dec 2026): 或A或B is in the advanced band of the 2025 list (491)
 i: 6-025
 n: gé shì "huò A huò B" | Entah A entah B | Either A or B | ไม่ A ก็ B | Hoặc A hoặc B
 fs: 或 + A + 或 + B
@@ -676,7 +685,7 @@ e: @w 文件 [1 东 一] [2 份] ， [3 西 一] [4 份] ， 麻烦 您 帮 我�
 
 = S | 宾语的语义类型2：处所/结果 | 动词 + 处所宾语 / 结果宾语
 t: 1
-# 2025 check: for Josh: 宾语的语义类型 is not a 2025 row
+# 2025: kept at HSK 6, no clear 2025 level (15 Dec 2026): 宾语的语义类型 is not a 2025 row
 i: 6-038
 n: bīnyǔ de yǔyì lèixíng | Objek: tempat atau hasil | Objects: place or result | กรรมที่เป็นสถานที่หรือผลลัพธ์ | Tân ngữ: nơi chốn hoặc kết quả
 fs: 主语 + 动词 + 宾语
@@ -736,7 +745,7 @@ e: @w [1 这 个 项目] [2 把] [3 我们 的 团队] [4 忙] [5 得 没 时间
 = F | 时而……时而…… | 时而 A，时而 B
 t: 9
 v: h2 6
-# 2025 check: for Josh: 时而 is in the advanced band of the 2025 list (473)
+# 2025: kept at HSK 6, no clear 2025 level (15 Dec 2026): 时而 is in the advanced band of the 2025 list (473)
 i: 6-042
 n: shí'ér……shí'ér…… | Kadang A, kadang B | Sometimes A, sometimes B | บางครั้ง A บางครั้ง B | Lúc thì A, lúc thì B
 fs: 时而 + A ， 时而 + B
@@ -870,7 +879,7 @@ e: @w [1 就算] [2 价格 再 低] ， 我们 [3 也] [4 要 保证 质量] ，
 
 = F | 二重复句2 | [复句A]，[关联词]，[复句B]
 t: 9
-# 2025 check: for Josh: 二重复句: 多重复句 are in the advanced band of the 2025 list
+# 2025: kept at HSK 6, no clear 2025 level (15 Dec 2026): 二重复句: 多重复句 are in the advanced band of the 2025 list
 i: 6-054
 n: èrchóng fùjù | Kalimat majemuk bertingkat | Nested compound sentences | ประโยคซ้อนสองชั้น | Câu phức hai tầng
 fs: 复句 + 关联词 + 复句
@@ -930,7 +939,7 @@ e: @w [1 请 留下 您 的 电话] ， [2 以便] [3 我们 联系 您] 。 | Q
 = E | 非……不可 | 非 + 动词 + 不可
 t: 10
 v: h2 5
-# 2025 check: for Josh: 非……不可 is not a 2025 row
+# 2025: kept at HSK 6, no clear 2025 level (15 Dec 2026): 非……不可 is not a 2025 row
 i: 6-055
 n: fēi……bùkě | Harus… , tidak boleh tidak: 非……不可 | Must…: 非……不可 | ต้อง…ให้ได้: 非……不可 | Nhất định phải…: 非……不可
 fs: 非 + 动词 + 不可
@@ -969,7 +978,7 @@ e: @w 客户 投诉 的 问题 ， 怎么 [1 怪] [2 到] [3 我们 部门] [4 �
 = E | X来X吧 | 动作 + 来 + 动作 + 吧
 t: 10
 v: h2 6
-# 2025 check: for Josh: X来X吧 is not a 2025 row
+# 2025: kept at HSK 6, no clear 2025 level (15 Dec 2026): X来X吧 is not a 2025 row
 i: 6-057
 n: gé shì "X lái X ba" | Ya sudah, X saja: 来就来吧 | Fine, let it be: 来就来吧 | ก็ได้ ตามนั้น: 来就来吧 | Thôi cứ vậy: 来就来吧
 fs: 动词 + 就 + 动词 + 吧
@@ -1126,7 +1135,7 @@ e: @w 对方 [1 这] [2 也] [3 不] [4 同意] ， [5 那] [6 也] [7 不] [8 �
 = E | 反过来说 | ……，反过来说，……
 t: 10
 v: h2 6
-# 2025 check: for Josh: 反过来说 is in the advanced band of the 2025 list (502)
+# 2025: kept at HSK 6, no clear 2025 level (15 Dec 2026): 反过来说 is in the advanced band of the 2025 list (502)
 i: 6-068
 n: fǎn guòlái shuō | "Sebaliknya …": 反过来说 | "Conversely …": 反过来说 | "ในทางกลับกัน …": 反过来说 | "Ngược lại mà nói …": 反过来说
 fs: 陈述 ， 反过来说 + 补充

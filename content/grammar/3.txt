@@ -22,29 +22,6 @@ e: @w [1 我] [2 把] [3 文件{berkas|document|เอกสาร|tài liệu}]
 e: @w 请 [1 您] [2 把] [3 合同] [4 带] [5 来] 。 | Qǐng nín bǎ hétong dài lái. | Mohon bawa kontraknya ke sini. | Please bring the contract. | กรุณานำสัญญามาด้วย | Xin ông/bà mang hợp đồng đến.
 e: @w [1 秘书{sekretaris|secretary|เลขา|thư ký}] [2 把] [3 会议 时间] [4 改{ubah|change|เปลี่ยน|đổi}] [5 到 了 明天] 。 | Mìshū bǎ huìyì shíjiān gǎi dào le míngtiān. | Sekretaris mengubah jadwal rapat ke besok. | The secretary moved the meeting to tomorrow. | เลขาเลื่อนเวลาประชุมเป็นพรุ่งนี้ | Thư ký đã dời giờ họp sang ngày mai.
 
-= S | 被动句1 | 主语 + 被/叫/让 + 人 + 动词 + 其他
-t: 8
-v: h2 3, yct 4, bct A
-# 2025 check: for Josh: 被 HSK 3 (218), but 叫/让 passives are HSK 4 (303); suggested HSK 4
-i: 3-055
-n: bèidòngjù 1 | Dikenai sesuatu: 被 | Something happened to it: 被 | ถูกกระทำ: 被 | Bị làm gì: 被
-fs: 主语 + 被/叫/让 + 人 + 动词 + 其他{(hasil)|(result)|(ผล)|(kết quả)}
-w: Biasanya untuk hal yang tidak enak, dan kata kerjanya perlu hasil: 被偷了. | Usually for bad things, and the verb needs a result: 被偷了. | มักใช้กับเรื่องไม่ดี และกริยาต้องมีผล: 被偷了 | Thường cho việc không hay, động từ cần kết quả: 被偷了.
-k: 被|叫|让
-m: (被|叫|让).{1,6}(了|走|坏|完|偷)
-id: Kalimat pasif: 我的手机被偷了 = HP-ku dicuri. Sering untuk hal yang tidak enak.
-en: Passive: 我的手机被偷了 is my phone was stolen. Often for something unwelcome.
-th: ประโยคถูกกระทำ 我的手机被偷了 คือมือถือฉันถูกขโมย มักใช้กับเรื่องไม่ดี
-vi: Câu bị động: 我的手机被偷了 là điện thoại tôi bị trộm. Hay dùng cho việc không hay.
-e: @d [1 我 的 手机] [2 被] [3 小偷{pencuri|thief|ขโมย|kẻ trộm}] [4 偷{curi|steal|ขโมย|trộm}] [5 了] 。 | Wǒ de shǒujī bèi xiǎotōu tōu le. | HP saya dicuri pencuri. | My phone was stolen by a thief. | มือถือของฉันถูกขโมยไป | Điện thoại của tôi bị kẻ trộm lấy mất.
-e: @d [1 蛋糕] [2 被] [3 弟弟] [4 吃] [5 完 了] 。 | Dàngāo bèi dìdi chī wán le. | Kuenya dihabiskan adik. | The cake was eaten up by my brother. | เค้กถูกน้องชายกินหมด | Bánh bị em trai ăn hết rồi.
-e: @s [1 我 的 词典] [2 被] [3 同学] [4 借] [5 走 了] 。 | Wǒ de cídiǎn bèi tóngxué jiè zǒu le. | Kamus saya dipinjam teman sekelas. | My dictionary has been borrowed by a classmate. | พจนานุกรมของฉันถูกเพื่อนยืมไป | Từ điển của tôi bị bạn mượn mất rồi.
-e: @w [1 这 个 计划{rencana|plan|แผน|kế hoạch}] [2 被] [3 经理] [4 否定{menolak|rejected|ปฏิเสธ|bác bỏ}] [5 了] 。 | Zhège jìhuà bèi jīnglǐ fǒudìng le. | Rencana ini ditolak oleh manajer. | This plan was rejected by the manager. | แผนนี้ถูกผู้จัดการปฏิเสธ | Kế hoạch này bị giám đốc bác bỏ.
-e: @y [1 我 的 风筝{layang-layang|kite|ว่าว|cái diều}] [2 被] [3 风] [4 吹{tiup|blow|พัด|thổi}] [5 走 了] 。 | Wǒ de fēngzheng bèi fēng chuī zǒu le. | Layang-layangku terbawa angin. | My kite was blown away by the wind. | ว่าวของฉันถูกลมพัดไป | Cái diều của tớ bị gió thổi bay mất.
-e: @w [1 文件{berkas|document|เอกสาร|tài liệu}] [2 被] [3 经理] [4 拿] [5 走 了] 。 | Wénjiàn bèi jīnglǐ ná zǒu le. | Berkas itu dibawa pergi oleh manajer. | The document was taken away by the manager. | เอกสารถูกผู้จัดการเอาไปแล้ว | Tài liệu bị giám đốc mang đi rồi.
-e: @w [1 我 的 电脑] [2 被] [3 同事] [4 用] [5 坏 了] 。 | Wǒ de diànnǎo bèi tóngshì yòng huài le. | Komputer saya rusak dipakai rekan kerja. | My computer got broken by a colleague. | คอมพิวเตอร์ของฉันถูกเพื่อนร่วมงานใช้จนเสีย | Máy tính của tôi bị đồng nghiệp dùng hỏng rồi.
-e: @w [1 会议室{ruang rapat|meeting room|ห้องประชุม|phòng họp}] [2 被] [3 客人] [4 订{pesan|book|จอง|đặt}] [5 完 了] 。 | Huìyìshì bèi kèrén dìng wán le. | Ruang rapat sudah dipesan habis oleh tamu. | The meeting room has been booked up by guests. | ห้องประชุมถูกแขกจองหมดแล้ว | Phòng họp đã bị khách đặt hết.
-
 = S | 比较句4 | A + 比 + B + 更/还 + 形容词
 t: 5
 v: h2 3, yct 4, bct A
@@ -69,7 +46,7 @@ e: @w [1 他们 的 价格{harga|price|ราคา|giá}] [2 比] [3 我们 的
 = S | 连动句2：方式和目的 | 主语 + 用/坐 + … + 动词
 t: 6
 v: h2 3, yct 4, bct A
-# 2025 check: for Josh: 方式和目的 (用/坐…+动词) is not a 2025 row; 连动句2 (220) is HSK 3 but means 着-accompaniment
+# 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 方式和目的 (用/坐…+动词) is not a 2025 row; 连动句2 (220) is HSK 3 but means 着-accompaniment
 i: 3-056
 n: liándòngjù 2 | Dengan cara apa: 坐飞机去, 用筷子吃 | By what means: 坐飞机去, 用筷子吃 | ด้วยวิธีใด: 坐飞机去 用筷子吃 | Bằng cách nào: 坐飞机去, 用筷子吃
 fs: 主语 + 用/坐/骑 + 东西 + 动词
@@ -87,28 +64,6 @@ e: @y [1 我] [2 骑] [3 自行车] [4 去 学校] 。 | Wǒ qí zìxíngchē q�
 e: @w [1 我们] [2 坐] [3 飞机] [4 去 上海 出差{dinas luar|business trip|เดินทางไปทำงาน|đi công tác}] 。 | Wǒmen zuò fēijī qù Shànghǎi chūchāi. | Kami naik pesawat ke Shanghai untuk dinas. | We're flying to Shanghai on business. | พวกเรานั่งเครื่องบินไปทำงานที่เซี่ยงไฮ้ | Chúng tôi đi máy bay đến Thượng Hải công tác.
 e: @w [1 请 您] [2 用] [3 电子{elektronik|electronic|อิเล็กทรอนิกส์|điện tử} 邮件] [4 发 给 我] 。 | Qǐng nín yòng diànzǐ yóujiàn fā gěi wǒ. | Mohon kirimkan kepada saya lewat surel. | Please send it to me by email. | กรุณาส่งให้ฉันทางอีเมล | Xin ông/bà gửi cho tôi bằng email.
 e: @w [1 他们] [2 坐] [3 火车] [4 去 北京 开 会] 。 | Jīnglǐ kāi chē qù jīchǎng jiē kèrén. | Manajer menyetir ke bandara menjemput tamu. | The manager drives to the airport to pick up the guests. | ผู้จัดการขับรถไปรับแขกที่สนามบิน | Giám đốc lái xe ra sân bay đón khách.
-
-= S | 兼语句1 | 主语 + 让/叫/请 + 人 + 动词
-t: 8
-v: h2 3, yct 4, bct A
-# 2025 check: for Josh: same pattern as 2-084 兼语句1 (136, HSK 2). Duplicate point?; suggested HSK 2
-i: 3-057
-n: jiānyǔjù 1 | Meminta orang melakukan: 让, 请, 使 | Making someone do it: 让, 请, 使 | ให้คนอื่นทำ: 让 请 使 | Bảo ai làm: 让, 请, 使
-fs: 主语 + 让/请/叫/使 + 人 + 动词
-k: 让|叫|请|使
-m: (让|叫|请|使)(我|你|他|她|我们|大家|人)
-id: Orang di tengah itu objek dari kata kerja pertama sekaligus subjek kata kerja kedua: 老师让我们读课文.
-en: The middle person is the object of the first verb and the doer of the second: 老师让我们读课文.
-th: คนตรงกลางเป็นกรรมของกริยาแรกและผู้ทำกริยาที่สอง 老师让我们读课文
-vi: Người ở giữa là tân ngữ của động từ đầu và chủ thể của động từ sau: 老师让我们读课文.
-e: @d [1 这 个 消息{kabar|news|ข่าว|tin}] [2 让] [3 大家] [4 很 高兴] 。 | Zhège xiāoxi ràng dàjiā hěn gāoxìng. | Kabar ini membuat semua orang senang. | The news made everyone happy. | ข่าวนี้ทำให้ทุกคนดีใจ | Tin này làm mọi người rất vui.
-e: @d [1 朋友] [2 请] [3 我] [4 去 他 家 吃 饭] 。 | Péngyou qǐng wǒ qù tā jiā chī fàn. | Teman mengundang saya makan di rumahnya. | A friend invited me to dinner at his place. | เพื่อนชวนฉันไปกินข้าวที่บ้าน | Bạn mời tôi đến nhà ăn cơm.
-e: @s [1 老师] [2 叫] [3 我] [4 回答 问题] 。 | Lǎoshī jiào wǒ huídá wèntí. | Guru meminta saya menjawab pertanyaan. | The teacher called on me to answer. | ครูเรียกให้ฉันตอบคำถาม | Thầy gọi tôi trả lời câu hỏi.
-e: @w [1 公司] [2 让] [3 我] [4 去 广州{Guangzhou|Guangzhou|กวางโจว|Quảng Châu} 出差{dinas|on a business trip|ไปทำงานต่างเมือง|đi công tác}] 。 | Gōngsī ràng wǒ qù Guǎngzhōu chūchāi. | Perusahaan mengirim saya dinas ke Guangzhou. | The company is sending me to Guangzhou on business. | บริษัทให้ฉันไปทำงานที่กวางโจว | Công ty cử tôi đi công tác Quảng Châu.
-e: @y [1 妈妈] [2 不 让] [3 我] [4 吃 太 多 糖] 。 | Māma bú ràng wǒ chī tài duō táng. | Ibu tidak membolehkanku makan terlalu banyak permen. | Mom won't let me eat too many sweets. | แม่ไม่ให้ฉันกินขนมหวานมากเกินไป | Mẹ không cho tớ ăn quá nhiều kẹo.
-e: @w [1 公司] [2 请] [3 您] [4 参加 这 次 会议] 。 | Gōngsī qǐng nín cānjiā zhè cì huìyì. | Perusahaan mengundang Anda menghadiri rapat ini. | The company invites you to attend this meeting. | บริษัทเชิญท่านเข้าร่วมประชุมครั้งนี้ | Công ty mời ông/bà tham dự cuộc họp lần này.
-e: @w [1 经理] [2 让] [3 我] [4 准备 一 份{lembar|(measure word for documents)|ฉบับ|bản} 报告] 。 | Jīnglǐ ràng wǒ zhǔnbèi yí fèn bàogào. | Manajer meminta saya menyiapkan sebuah laporan. | The manager asked me to prepare a report. | ผู้จัดการให้ฉันเตรียมรายงานหนึ่งฉบับ | Giám đốc bảo tôi chuẩn bị một bản báo cáo.
-e: @w [1 他] [2 叫] [3 秘书{sekretaris|secretary|เลขา|thư ký}] [4 订{pesan|book|จอง|đặt} 机票] 。 | Tā jiào mìshū dìng jīpiào. | Dia menyuruh sekretaris memesan tiket pesawat. | He told the secretary to book the plane tickets. | เขาบอกให้เลขาจองตั๋วเครื่องบิน | Anh ấy bảo thư ký đặt vé máy bay.
 
 = S | 重动词 | 主语 + 动词 + 宾语 + 动词 + 补语
 t: 8
@@ -148,7 +103,7 @@ e: @w [1 按时{tepat waktu|on time|ตรงเวลา|đúng hạn} 完成 �
 
 = S | 动词短语/主谓短语作宾语 | 动词 + [短语]
 t: 1
-# 2025 check: for Josh: 动词短语/主谓短语作宾语 is not a 2025 row
+# 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 动词短语/主谓短语作宾语 is not a 2025 row
 i: 3-044
 n: zhǔwèi duǎnyǔ zuò bīnyǔ | "Aku rasa …", "aku harap …": kalimat jadi objek | "I think …", "I hope …": a clause as object | "ฉันคิดว่า …" "ฉันหวังว่า …" | "Tôi thấy …", "tôi mong …"
 fs: 觉得/希望/知道 + 句子
@@ -166,7 +121,7 @@ e: @w 我 [1 觉得] [2 这 个 价格{harga|price|ราคา|giá} 比较 合
 = S | 用疑问语调表示疑问 | 陈述句 + ？(语调上升)
 t: 1
 v: h2 2, yct 3
-# 2025 check: for Josh: 疑问语调 is not a 2025 row
+# 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 疑问语调 is not a 2025 row
 i: 3-078
 n: yòng yíwèn yǔdiào biǎoshì yíwèn | Bertanya dengan nada naik | Asking with a rising tone | ถามด้วยเสียงสูงขึ้น | Hỏi bằng ngữ điệu lên
 fs: 陈述句 + ？
@@ -325,26 +280,6 @@ e: @d [1 树 上] [2 飞] 走 [3 了] [4 两 只 鸟{burung|birds|นก|chim}] 
 e: @s [1 我们 班] [2 走] [3 了] [4 两 个 同学] 。 | Wǒmen bān zǒu le liǎng ge tóngxué. | Dua teman sekelas kami sudah pindah. | Two classmates have left our class. | ห้องเรามีเพื่อนออกไปสองคน | Lớp chúng tôi có hai bạn đã chuyển đi.
 e: @w [1 公司] [2 来] [3 了] [4 一 位 新 经理] 。 | Gōngsī lái le yí wèi xīn jīnglǐ. | Kantor kedatangan seorang manajer baru. | A new manager has joined the company. | บริษัทมีผู้จัดการคนใหม่มา | Công ty có một giám đốc mới đến.
 
-= F | （也）……，也…… | 也 A，也 B
-t: 9
-v: h2 4
-# 2025 check: for Josh: ……，也…… is HSK 1 in the 2025 list (60), the same row as 1-039 并列复句; a duplicate point?; suggested HSK 1
-i: 3-060
-n: yě……, yě | "… juga, … juga": 也……也 | "Both … and …": 也……也 | "ก็ … ก็ …": 也……也 | "Cũng … cũng …": 也……也
-fs: 也 + A ， 也 + B
-k: 也
-m: 也.{1,8}，.{0,4}也
-id: 也…也… = A juga, B juga.
-en: 也…也… is A too, B too.
-th: 也…也… คือA ก็ B ก็
-vi: 也…也… là A cũng, B cũng.
-ex: 我也喜欢喝茶，也喜欢喝咖啡。 | Wǒ yě xǐhuan hē chá, yě xǐhuan hē kāfēi. | Aku suka minum teh, juga suka minum kopi. | I like tea, and I like coffee too. | ฉันชอบดื่มชา และก็ชอบดื่มกาแฟด้วย | Tôi thích uống trà, cũng thích uống cà phê.
-e: @d 他 [1 也] [2 会 唱 歌] ， [3 也] [4 会 跳舞] 。 | Tā yě huì chàng gē, yě huì tiàowǔ. | Dia bisa menyanyi, bisa juga menari. | He can sing, and dance too. | เขาร้องเพลงได้ และเต้นได้ด้วย | Anh ấy biết hát, cũng biết nhảy.
-e: @d 这 件 事 你 [1 也] [2 有 错] ， 我 [3 也] [4 有 错] 。 | Zhè jiàn shì nǐ yě yǒu cuò, wǒ yě yǒu cuò. | Dalam hal ini kamu juga salah, saya juga salah. | We're both to blame for this. | เรื่องนี้เธอก็ผิด ฉันก็ผิด | Chuyện này bạn cũng có lỗi, tôi cũng có lỗi.
-e: @d 去 [1 也] [2 行] ， 不 去 [3 也] [4 行] 。 | Qù yě xíng, bú qù yě xíng. | Pergi boleh, tidak pergi juga boleh. | Going is fine, and not going is fine too. | ไปก็ได้ ไม่ไปก็ได้ | Đi cũng được, không đi cũng được.
-e: @s 我 [1 也] [2 喜欢 数学] ， [3 也] [4 喜欢 历史] 。 | Wǒ yě xǐhuan shùxué, yě xǐhuan lìshǐ. | Saya suka matematika, juga suka sejarah. | I like maths, and history as well. | ฉันชอบคณิตศาสตร์ และชอบประวัติศาสตร์ด้วย | Tôi thích toán, cũng thích lịch sử.
-e: @w 这 个 办法 [1 也] [2 可以] ， 那 个 办法 [3 也] [4 可以] 。 | Zhège bànfǎ yě kěyǐ, nàge bànfǎ yě kěyǐ. | Cara ini bisa, cara itu juga bisa. | This approach works, and so does that one. | วิธีนี้ก็ได้ วิธีนั้นก็ได้ | Cách này cũng được, cách kia cũng được.
-
 = F | 一会儿……，一会儿…… | 一会儿 A，一会儿 B
 t: 9
 v: h2 4
@@ -429,7 +364,7 @@ e: @w [1 为了] [2 让 客人 满意] ， [3 我们 做 了 很 多 准备] 。
 = F | ……了……（就）…… | 动词1 + 了 + … + 就 + 动词2
 t: 9
 v: h2 3
-# 2025 check: for Josh: 动词1+了+…+就+动词2 is not a 2025 row
+# 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 动词1+了+…+就+动词2 is not a 2025 row
 i: 3-073
 n: ……le……(jiù) | Selesai satu, lalu yang lain: 了……就 | One done, then the next: 了……就 | ทำ … แล้วก็ …: 了……就 | Xong việc này rồi việc kia: 了……就
 fs: 动词1 + 了 + 宾语 + 就 + 动词2
@@ -468,25 +403,48 @@ e: @w 请 您 [1 先] [2 填{isi|fill in|กรอก|điền} 表] ， [3 再] 
 e: @w 我们 [1 先] [2 吃 饭] ， [3 再] [4 谈{membicarakan|talk about|คุย|bàn} 工作] 。 | Wǒmen xiān chī fàn, zài tán gōngzuò. | Kita makan dulu, lalu membahas pekerjaan. | Let's eat first and then talk business. | เรากินข้าวก่อน แล้วค่อยคุยงาน | Chúng ta ăn cơm trước, rồi bàn công việc.
 e: @w 我 [1 先] [2 给 您 打 电话] ， [3 再] [4 发 邮件] 。 | Wǒ xiān gěi nín dǎ diànhuà, zài fā yóujiàn. | Saya telepon dulu, lalu kirim surel. | I'll call you first and then send an email. | ฉันจะโทรหาท่านก่อน แล้วค่อยส่งอีเมล | Tôi sẽ gọi điện trước, rồi gửi email.
 
-= R | 介词：把/被/叫/让 | 把 + 宾语 + 动词 ／ 被 + 人 + 动词
-t: 8
-v: h2 3, yct 4
-# 2025 check: for Josh: 把/被 HSK 3 (175), 叫/让 HSK 4 (259); suggested HSK 4
-i: 3-027
-n: jiècí "bǎ / bèi / jiào / ràng" | 把 dan 被 sebagai kata depan | 把 and 被 as prepositions | 把 และ 被 เป็นบุพบท | 把 và 被 làm giới từ
-fs: 把/被 + 名词 + 动词
-w: 把 = objeknya dikenai sesuatu; 被 = subjeknya yang dikenai. | 把: something is done to the object; 被: something is done to the subject. | 把 = ทำกับกรรม 被 = ประธานถูกกระทำ | 把: tác động lên tân ngữ; 被: chủ ngữ bị tác động.
-k: 把|被|叫|让
-m: (把|被).{1,6}[了走完好到在给成]
-id: 把 membawa objek ke depan untuk menunjukkan apa yang dilakukan padanya. 被/叫/让 = di-.
-en: 把 brings the object forward to show what's done to it. 被/叫/让 make the passive.
-th: 把 ยกกรรมมาข้างหน้าเพื่อบอกว่าทำอะไรกับมัน 被/叫/让 ใช้ทำประโยคถูกกระทำ
-vi: 把 đưa tân ngữ lên trước để nói làm gì với nó. 被/叫/让 tạo câu bị động.
-e: @d 他 [1 把] [2 钱包{dompet|wallet|กระเป๋าสตางค์|ví}] [3 忘] 在 车 上 了 。 | Tā bǎ qiánbāo wàng zài chē shang le. | Dompetnya ketinggalan di mobil. | He left his wallet in the car. | เขาลืมกระเป๋าสตางค์ไว้ในรถ | Anh ấy để quên ví trên xe.
-e: @d 窗户{jendela|window|หน้าต่าง|cửa sổ} [1 被] [2 风] [3 吹{tiup|blow|พัด|thổi}] 开 了 。 | Chuānghu bèi fēng chuī kāi le. | Jendelanya terbuka tertiup angin. | The window was blown open by the wind. | หน้าต่างถูกลมพัดเปิด | Cửa sổ bị gió thổi bật ra.
-e: @s 请 [1 把] [2 手机] [3 关] 上 。 | Qǐng bǎ shǒujī guān shang. | Silakan matikan HP. | Please switch off your phones. | กรุณาปิดมือถือ | Xin tắt điện thoại.
-e: @w 那 份{(kata satuan dokumen)|(measure word for documents)|ฉบับ|bản} 文件{dokumen|file|เอกสาร|tài liệu} [1 被] [2 经理] [3 拿] 走 了 。 | Nà fèn wénjiàn bèi jīnglǐ ná zǒu le. | Dokumen itu sudah dibawa manajer. | The manager took that file. | เอกสารฉบับนั้นถูกผู้จัดการเอาไปแล้ว | Tài liệu đó bị giám đốc lấy đi rồi.
-e: @y 我 [1 把] [2 牛奶] [3 喝] 完 了 ！ | Wǒ bǎ niúnǎi hē wán le! | Aku sudah menghabiskan susunya! | I've finished my milk! | ฉันดื่มนมหมดแล้ว | Tớ uống hết sữa rồi!
+= A | 时间副词 | 现在/马上/正在 + 动词
+t: 3
+v: h2 2, yct 3, bct A
+# 2025: moved from HSK 1 to the suggested level (15 Dec 2026): words split: 在/正在 HSK 1 (17), 马上/先 HSK 3 (166); 现在 is not in the grammar list
+i: 1-011
+n: shíjiān fùcí | Kapan: sekarang, segera, dulu | When: now, right away, first | เมื่อไร: ตอนนี้ ทันที ก่อน | Khi nào: bây giờ, ngay, trước
+fs: 现在/马上/先/正在/再 + 动词
+k: 马上|正在|现在|先|再
+id: Kata keterangan waktu berdiri sebelum kata kerja: 我马上来.
+en: Time adverbs go before the verb: 我马上来.
+th: คำบอกเวลาวางหน้ากริยา 我马上来
+vi: Trạng từ thời gian đứng trước động từ: 我马上来.
+e: @d 我 [1 马上] [2 来] ！ | Wǒ mǎshàng lái! | Saya segera datang! | I'll be right there! | ฉันจะไปเดี๋ยวนี้ | Tôi đến ngay!
+e: @d 你 [1 先] [2 吃] ， 我 等{tunggu|wait|รอ|đợi} 一下 再 吃 。 | Nǐ xiān chī, wǒ děng yíxià zài chī. | Kamu makan duluan, saya nanti. | You eat first; I'll eat later. | คุณกินก่อนเลย ฉันค่อยกินทีหลัง | Bạn ăn trước đi, tôi ăn sau.
+e: @s 我们 [1 现在] [2 开始{mulai|start|เริ่ม|bắt đầu}] 上课 。 | Wǒmen xiànzài kāishǐ shàngkè. | Kita mulai pelajaran sekarang. | Let's start class now. | ตอนนี้เราเริ่มเรียนกัน | Bây giờ chúng ta bắt đầu học.
+e: @w 好 的 ， 我 [1 马上] [2 发{kirim|send|ส่ง|gửi}] 给 您 。 | Hǎo de, wǒ mǎshàng fā gěi nín. | Baik, segera saya kirim ke Anda. | Sure, I'll send it to you right away. | ได้ครับ ผมจะส่งให้คุณเดี๋ยวนี้ | Vâng, tôi gửi anh ngay.
+e: @y [1 先] [2 洗{cuci|wash|ล้าง|rửa} 手] ， 再 吃 饭 。 | Xiān xǐ shǒu, zài chī fàn. | Cuci tangan dulu, baru makan. | Wash your hands first, then eat. | ล้างมือก่อนแล้วค่อยกินข้าว | Rửa tay trước rồi hãy ăn cơm.
+e: @w 请 您 [1 先] [2 坐] 。 | Qǐng nín xiān zuò. | Mohon Anda duduk dulu. | Please have a seat first. | เชิญท่านนั่งก่อน | Xin ông/bà ngồi trước.
+e: @w 我 [1 马上] [2 来] 。 | Wǒ mǎshàng lái. | Saya segera datang. | I'll be right there. | ฉันจะมาเดี๋ยวนี้ | Tôi đến ngay.
+e: @w 请 [1 再] [2 说] 一 次{kali|time(s)|ครั้ง|lần} 。 | Qǐng zài shuō yí cì. | Tolong katakan sekali lagi. | Please say it once more. | กรุณาพูดอีกครั้ง | Xin nói lại một lần nữa.
+
+= A | 频率、重复副词 | 常常/再/也 + 动词
+t: 4
+v: h2 2, yct 3, bct A
+# 2025: moved from HSK 1 to the suggested level (15 Dec 2026): words split: 再1 HSK 1 (18), 经常 HSK 2 (87), 常常/又 HSK 3 (167)
+i: 1-012
+n: pínlǜ fùcí | Sering dan lagi: 常常, 再, 又 | Often and again: 常常, 再, 又 | บ่อยและอีก: 常常 再 又 | Thường và lại: 常常, 再, 又
+fs: 常常/再/又 + 动词
+w: 再 = lagi nanti (belum terjadi), 又 = lagi (sudah terjadi). | 再 is again later (not yet), 又 is again (already happened). | 再 = อีกครั้งในอนาคต 又 = อีกแล้ว (เกิดแล้ว) | 再 là lại (chưa xảy ra), 又 là lại (đã xảy ra).
+k: 常常|经常|再|又
+id: 常常 = sering. 再 = lagi (nanti). 又 = lagi (sudah terjadi).
+en: 常常 is often. 再 is again (still to come). 又 is again (already happened).
+th: 常常 คือบ่อย 再 คืออีก (ยังไม่เกิด) 又 คืออีก (เกิดแล้ว)
+vi: 常常 là thường. 再 là lại (sắp làm). 又 là lại (đã xảy ra).
+e: @d 我 [1 常常] [2 去] 那 家 饭店 。 | Wǒ chángcháng qù nà jiā fàndiàn. | Saya sering ke restoran itu. | I often go to that restaurant. | ฉันไปร้านอาหารนั้นบ่อย ๆ | Tôi hay đến nhà hàng đó.
+e: @d 他 [1 又] [2 迟到{terlambat|be late|มาสาย|đến muộn}] 了 。 | Tā yòu chídào le. | Dia terlambat lagi. | He's late again. | เขามาสายอีกแล้ว | Anh ấy lại đến muộn rồi.
+e: @s 我 没 听 清楚{jelas|clearly|ชัด|rõ} ， 请 您 [1 再] [2 说] 一 遍{kali (dari awal sampai akhir)|time (all the way through)|รอบ|lượt} 。 | Wǒ méi tīng qīngchu, qǐng nín zài shuō yí biàn. | Saya kurang dengar, mohon ulangi sekali lagi. | I didn't catch that, please say it again. | ฉันฟังไม่ชัด ช่วยพูดอีกครั้ง | Em nghe chưa rõ, xin thầy nói lại một lần.
+e: @w 我 下 个 星期 [1 再] [2 给] 您 打 电话 。 | Wǒ xià ge xīngqī zài gěi nín dǎ diànhuà. | Minggu depan saya telepon Anda lagi. | I'll call you again next week. | สัปดาห์หน้าผมจะโทรหาคุณอีกครั้ง | Tuần sau tôi sẽ gọi lại cho anh.
+e: @y 我 [1 常常] [2 和] 爸爸 去 公园{taman|park|สวนสาธารณะ|công viên} 。 | Wǒ chángcháng hé bàba qù gōngyuán. | Aku sering ke taman bersama ayah. | I often go to the park with Dad. | ฉันไปสวนกับพ่อบ่อย ๆ | Tớ hay đi công viên với bố.
+e: @w 经理{manajer|manager|ผู้จัดการ|giám đốc} [1 常常] [2 出差{dinas luar|business trip|เดินทางไปทำงาน|đi công tác}] 。 | Jīnglǐ chángcháng chūchāi. | Manajer sering dinas luar. | The manager often goes on business trips. | ผู้จัดการเดินทางไปทำงานต่างถิ่นบ่อย | Giám đốc thường xuyên đi công tác.
+e: @w 请 您 [1 再] [2 等{tunggu|wait|รอ|đợi}] 一下 。 | Qǐng nín zài děng yíxià. | Mohon tunggu sebentar lagi. | Please wait a little longer. | กรุณารออีกสักครู่ | Xin ông/bà đợi thêm một lát.
+e: @w 经理{manajer|manager|ผู้จัดการ|giám đốc} [1 又] [2 开 会] 了 。 | Jīnglǐ yòu kāi huì le. | Manajer rapat lagi. | The manager is in a meeting again. | ผู้จัดการประชุมอีกแล้ว | Giám đốc lại họp rồi.
 
 = R | 介词：除了 | 除了……以外
 t: 9
@@ -570,27 +528,6 @@ e: @w 我 已经 [1 向] [2 经理] [3 汇报{melapor|reported|รายงา�
 e: @w 他 [1 向] [2 客人] [3 介绍 了 公司] 。 | Tā xiàng kèrén jièshào le gōngsī. | Dia memperkenalkan perusahaan kepada tamu. | He introduced the company to the guests. | เขาแนะนำบริษัทให้แขกฟัง | Anh ấy đã giới thiệu công ty với khách.
 e: @w 我 [1 向] [2 经理] [3 汇报{melaporkan|report|รายงาน|báo cáo} 了 工作] 。 | Wǒ xiàng jīnglǐ huìbào le gōngzuò. | Saya melaporkan pekerjaan kepada manajer. | I reported on my work to the manager. | ฉันรายงานงานให้ผู้จัดการ | Tôi đã báo cáo công việc với giám đốc.
 e: @w 请 [1 向] [2 我们] [3 说明 一下 价格{harga|price|ราคา|giá}] 。 | Qǐng xiàng wǒmen shuōmíng yíxià jiàgé. | Mohon jelaskan harganya kepada kami. | Please explain the price to us. | กรุณาชี้แจงราคาให้พวกเรา | Xin hãy giải thích giá cả cho chúng tôi.
-
-= R | 介词：由于/因为 | 由于 + 原因
-t: 7
-v: h2 4, bct B
-# 2025 check: for Josh: 因为1 HSK 2 (97), 由于1 HSK 4 (260); suggested HSK 4
-i: 3-025
-n: jiècí "yóuyú / yīnwèi" | Karena: 由于, 因为 | Because of: 由于, 因为 | เพราะ: 由于 因为 | Vì: 由于, 因为
-fs: 由于/因为 + 原因 ， 结果
-k: 由于|因为
-id: 由于/因为 = karena. 由于 lebih resmi.
-en: 由于/因为 is because of. 由于 is more formal.
-th: 由于/因为 คือเพราะ 由于 เป็นทางการกว่า
-vi: 由于/因为 là vì. 由于 trang trọng hơn.
-e: @d [1 因为] [2 下 雪] ， [3 学校 放 假 一 天] 。 | Yīnwèi xià xuě, xuéxiào fàng jià yì tiān. | Karena turun salju, sekolah libur sehari. | Because of the snow, school had a day off. | เพราะหิมะตก โรงเรียนหยุดหนึ่งวัน | Vì tuyết rơi, trường được nghỉ một ngày.
-e: @d [1 由于] [2 身体 不 舒服] ， [3 他 没 来 参加 聚会{pesta|the party|งานเลี้ยง|buổi tụ tập}] 。 | Yóuyú shēntǐ bù shūfu, tā méi lái cānjiā jùhuì. | Karena tidak enak badan, dia tidak datang ke pesta. | Feeling unwell, he didn't come to the party. | เนื่องจากไม่สบาย เขาจึงไม่ได้มางานเลี้ยง | Vì không khỏe, anh ấy không đến dự buổi tụ tập.
-e: @d [1 因为] [2 太 忙] ， [3 我 忘 了 给 你 回 电话] 。 | Yīnwèi tài máng, wǒ wàng le gěi nǐ huí diànhuà. | Karena terlalu sibuk, saya lupa meneleponmu balik. | I was so busy I forgot to call you back. | เพราะยุ่งมาก ฉันเลยลืมโทรกลับหาเธอ | Vì bận quá, tôi quên gọi lại cho bạn.
-e: @s [1 由于] [2 他 学习 很 努力] ， [3 老师 表扬{memuji|praised|ชม|khen} 了 他] 。 | Yóuyú tā xuéxí hěn nǔlì, lǎoshī biǎoyáng le tā. | Karena dia rajin belajar, guru memujinya. | Because he studied hard, the teacher praised him. | เนื่องจากเขาตั้งใจเรียน ครูจึงชมเขา | Do anh ấy học rất chăm, thầy đã khen anh ấy.
-e: @w [1 由于] [2 人 手{tenaga|staff|คน|nhân lực} 不 够{cukup|enough|พอ|đủ}] ， [3 交货{pengiriman|delivery|การส่งสินค้า|giao hàng} 要 晚 几 天] 。 | Yóuyú rénshǒu bú gòu, jiāohuò yào wǎn jǐ tiān. | Karena tenaga kurang, pengiriman mundur beberapa hari. | Being short-staffed, delivery will be a few days late. | เนื่องจากคนไม่พอ การส่งสินค้าจะล่าช้าไปสองสามวัน | Do thiếu nhân lực, việc giao hàng sẽ chậm vài ngày.
-e: @w [1 由于] [2 天气] [3 航班{penerbangan|flight|เที่ยวบิน|chuyến bay} 取消{batal|cancel|ยกเลิก|hủy} 了] 。 | Yóuyú tiānqì, hángbān qǔxiāo le. | Karena cuaca, penerbangan dibatalkan. | The flight was cancelled because of the weather. | เนื่องจากอากาศ เที่ยวบินถูกยกเลิก | Do thời tiết nên chuyến bay bị huỷ.
-e: @w [1 因为] [2 价格{harga|price|ราคา|giá} 太 高] ， [3 客人 没 买] 。 | Yīnwèi jiàgé tài gāo, kèrén méi mǎi. | Karena harganya terlalu tinggi, tamu tidak membeli. | The customer didn't buy because the price was too high. | เพราะราคาสูงเกินไป ลูกค้าจึงไม่ซื้อ | Vì giá quá cao nên khách không mua.
-e: @w [1 由于] [2 经理 出差{dinas luar|business trip|เดินทางไปทำงาน|đi công tác}] ， [3 会议 改期{ganti jadwal|be rescheduled|เลื่อนวัน|đổi ngày} 了] 。 | Yóuyú jīnglǐ chūchāi, huìyì gǎi qī le. | Karena manajer dinas, jadwal rapat diubah. | The meeting was rescheduled because the manager is away. | เนื่องจากผู้จัดการไปทำงานต่างถิ่น การประชุมจึงเลื่อน | Do giám đốc đi công tác nên cuộc họp đổi lịch.
 
 = R | 介词：为了 | 为了 + 目的，……
 t: 7
@@ -696,27 +633,6 @@ e: @w [1 根据] [2 合同] ， [3 您 应该 三十 天 内{dalam waktu|within|
 e: @w [1 根据] [2 经理 的 要求] ， [3 我们 修改{revisi|revise|แก้ไข|sửa} 了 报告] 。 | Gēnjù jīnglǐ de yāoqiú, wǒmen xiūgǎi le bàogào. | Sesuai permintaan manajer, kami merevisi laporan. | Following the manager's request, we revised the report. | ตามที่ผู้จัดการต้องการ เราแก้ไขรายงาน | Theo yêu cầu của giám đốc, chúng tôi đã sửa báo cáo.
 e: @w [1 根据] [2 天气 情况{keadaan|conditions|สภาพ|tình hình}] ， [3 会议 可能 会 改期{ganti jadwal|be rescheduled|เลื่อนวัน|đổi ngày}] 。 | Gēnjù tiānqì qíngkuàng, huìyì kěnéng huì gǎi qī. | Menurut kondisi cuaca, rapat mungkin diubah jadwalnya. | Depending on the weather, the meeting may be rescheduled. | ตามสภาพอากาศ การประชุมอาจเลื่อน | Tùy theo thời tiết, cuộc họp có thể đổi lịch.
 
-= C | 连接分句：并且/不光/不仅/另外/要是/因此/由于/只有 | 连词 + 分句
-t: 9
-v: h2 4, bct A
-# 2025 check: for Josh: words split: 只有 HSK 3 (178), 并且/不光/不仅/另外/要是/因此/由于 HSK 4 (264, 265); suggested HSK 4
-i: 3-030
-n: liánjiē fēnjù 2 | Penyambung: lagi pula, oleh karena itu, kalau | Linking: also, therefore, if | คำเชื่อม: และ ดังนั้น ถ้า | Từ nối: và, vì vậy, nếu
-fs: 分句1 + 并且/因此/另外/要是/只有 + 分句2
-k: 并且|不光|不仅|另外|要是|因此|只有
-id: 并且 = dan juga, 不仅 = tidak hanya, 另外 = selain itu, 要是 = kalau, 因此 = oleh karena itu, 只有 = hanya jika.
-en: 并且 and also, 不仅 not only, 另外 besides, 要是 if, 因此 therefore, 只有 only if.
-th: 并且 และยัง 不仅 ไม่เพียงแต่ 另外 นอกจากนี้ 要是 ถ้า 因此 ดังนั้น 只有 ต้อง…เท่านั้น
-vi: 并且 và còn, 不仅 không chỉ, 另外 ngoài ra, 要是 nếu, 因此 vì vậy, 只有 chỉ có.
-e: @d [1 我 有点儿 感冒] ， [2 因此] [3 今天 不 去 健身房{gym|gym|ยิม|phòng gym}] 。 | Wǒ yǒudiǎnr gǎnmào, yīncǐ jīntiān bú qù jiànshēnfáng. | Saya agak pilek, jadi hari ini tidak ke gym. | I've got a bit of a cold, so I'm skipping the gym today. | ฉันเป็นหวัดนิดหน่อย วันนี้เลยไม่ไปยิม | Tôi hơi bị cảm, vì vậy hôm nay không đi tập gym.
-e: @d [1 我 买 了 水果] ， [2 另外] [3 还 买 了 一些 面包] 。 | Wǒ mǎi le shuǐguǒ, lìngwài hái mǎi le yìxiē miànbāo. | Saya membeli buah, selain itu juga roti. | I bought fruit, and some bread as well. | ฉันซื้อผลไม้ นอกจากนี้ยังซื้อขนมปังด้วย | Tôi mua hoa quả, ngoài ra còn mua ít bánh mì.
-e: @d [1 天气 好 的话 我们 去 爬 山] ， [2 要是] [3 下 雨 就 在 家] 。 | Tiānqì hǎo dehuà wǒmen qù pá shān, yàoshi xià yǔ jiù zài jiā. | Kalau cuaca bagus kita naik gunung, kalau hujan di rumah saja. | If the weather's good we'll hike; if it rains we'll stay in. | ถ้าอากาศดีเราไปปีนเขา ถ้าฝนตกก็อยู่บ้าน | Trời đẹp thì chúng ta đi leo núi, nếu mưa thì ở nhà.
-e: @s [1 他 每 天 复习] ， [2 并且] [3 认真 完成 作业] 。 | Tā měi tiān fùxí, bìngqiě rènzhēn wánchéng zuòyè. | Dia mengulang pelajaran setiap hari, dan mengerjakan PR dengan serius. | He revises daily and does his homework carefully. | เขาทบทวนทุกวัน และทำการบ้านอย่างตั้งใจ | Anh ấy ôn bài mỗi ngày, và làm bài tập rất nghiêm túc.
-e: @w [1 价格{harga|price|ราคา|giá} 已经 谈{membicarakan|talk about|คุย|bàn} 好 了] ， [2 另外] [3 交货{pengiriman|delivery|การส่งสินค้า|giao hàng} 时间 也 确定{pasti; ditetapkan|fixed|กำหนดแล้ว|xác định} 了] 。 | Jiàgé yǐjīng tán hǎo le, lìngwài jiāohuò shíjiān yě quèdìng le. | Harga sudah disepakati, selain itu waktu pengiriman juga sudah pasti. | The price is agreed, and the delivery date is fixed too. | ตกลงราคากันแล้ว นอกจากนี้ยังกำหนดวันส่งสินค้าแล้วด้วย | Giá cả đã thỏa thuận xong, ngoài ra thời gian giao hàng cũng đã xác định.
-e: @w [1 我们 公司 很 大] ， [2 并且] [3 有 很 多 客户{klien|client|ลูกค้า|khách hàng}] 。 | Wǒmen gōngsī hěn dà, bìngqiě yǒu hěn duō kèhù. | Perusahaan kami besar dan punya banyak klien. | Our company is large and has many customers. | บริษัทของเราใหญ่ และมีลูกค้ามากมาย | Công ty chúng tôi lớn và có nhiều khách hàng.
-e: @w [1 价格{harga|price|ราคา|giá} 已经 说 好 了] ， [2 另外] [3 还 要 谈{membicarakan|talk about|คุย|bàn} 付款{pembayaran|payment|การชำระเงิน|thanh toán} 的 事] 。 | Jiàgé yǐjīng shuō hǎo le, lìngwài hái yào tán fùkuǎn de shì. | Harga sudah disepakati, selain itu perlu dibahas soal pembayaran. | The price is agreed; in addition, payment still needs discussing. | ตกลงราคาแล้ว นอกจากนี้ยังต้องคุยเรื่องการชำระเงิน | Giá đã thoả thuận, ngoài ra còn phải bàn về việc thanh toán.
-e: @w [1 经理 不 在] ， [2 要是] [3 您 有 事 请 留言] 。 | Jīnglǐ bú zài, yàoshi nín yǒu shì qǐng liúyán. | Manajer tidak ada, jika ada urusan silakan tinggalkan pesan. | The manager isn't in; if you need anything, please leave a message. | ผู้จัดการไม่อยู่ ถ้ามีเรื่องกรุณาฝากข้อความ | Giám đốc không có mặt, nếu có việc xin để lại lời nhắn.
-
 = C | 连接词：或/或者 | A + 或者 + B
 t: 7
 v: h2 3, yct 4, bct A
@@ -741,7 +657,7 @@ e: @w 我们 [1 周三] [2 或者] [3 周四{Kamis|Thursday|วันพฤห�
 = E | 拟声词：哈哈 | 哈哈
 t: 10
 v: h2 3
-# 2025 check: for Josh: 拟声词 is not a 2025 row
+# 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 拟声词 is not a 2025 row
 i: 3-031
 n: nǐshēngcí "hāha" | Suara tertawa: 哈哈 | The sound of laughing: 哈哈 | เสียงหัวเราะ: 哈哈 | Tiếng cười: 哈哈
 fs: 哈哈{haha|haha|ฮ่า ๆ|ha ha} + 句子
@@ -774,25 +690,6 @@ e: @d [1 小] [2 李] ， 你 来 一下 。 | Xiǎo Lǐ, nǐ lái yíxià. | Xi
 e: @d 我 住 在 [1 第] [2 三 层] 。 | Wǒ zhù zài dì sān céng. | Saya tinggal di lantai tiga. | I live on the third floor. | ฉันอยู่ชั้นที่สาม | Tôi sống ở tầng thứ ba.
 e: @s [1 老] [2 师{guru|teacher|ครู|thầy}] 们 都 很 关心 我们 。 | Lǎoshīmen dōu hěn guānxīn wǒmen. | Para guru sangat peduli pada kami. | The teachers really care about us. | คุณครูทุกคนใส่ใจพวกเรามาก | Các thầy cô đều rất quan tâm chúng tôi.
 e: @w [1 老] [2 板{bos|boss|เถ้าแก่|ông chủ}] 今天 不 在 公司 。 | Lǎobǎn jīntiān bú zài gōngsī. | Bosnya hari ini tidak di kantor. | The boss isn't in the office today. | วันนี้เถ้าแก่ไม่อยู่บริษัท | Hôm nay ông chủ không có ở công ty.
-
-= W | 后缀：～儿/～家/～们/～头/～子 | 画儿 / 作家 / 石头 / 孩子
-t: 1
-v: h2 3
-# 2025 check: for Josh: words split: —们 HSK 1 (2), —家/—子 HSK 3 (150), —头 HSK 5 (340); suggested HSK 5
-i: 3-002
-n: hòuzhuì "-r / -jiā / -tou / -zi" | Akhiran: 家, 头, 子, 儿 | Suffixes: 家, 头, 子, 儿 | คำเติมท้าย: 家 头 子 儿 | Hậu tố: 家, 头, 子, 儿
-fs: 词根 + 家/头/子/儿
-k: 家|头|子|儿|们
-m: (作|画|专|科学)家|[^\s](头|子|儿)
-id: Akhiran pembentuk kata: 家 ahli (作家), 头/子 benda (石头, 孩子), 儿 lisan (一点儿).
-en: Suffixes that make words: 家 expert (作家), 头/子 things (石头, 孩子), 儿 spoken (一点儿).
-th: คำเติมหลังสร้างคำ 家 ผู้เชี่ยวชาญ (作家) 头/子 สิ่งของ (石头 孩子) 儿 ภาษาพูด (一点儿)
-vi: Hậu tố tạo từ: 家 chuyên gia (作家), 头/子 sự vật (石头, 孩子), 儿 khẩu ngữ (一点儿).
-e: @d 我 想 吃 [1 馒{bakpao|steamed|หมั่น|màn}] [2 头] 。 | Wǒ xiǎng chī mántou. | Saya mau makan mantou. | I'd like some steamed buns. | ฉันอยากกินหมั่นโถว | Tôi muốn ăn bánh màn thầu.
-e: @d 我 妹妹 是 一 个 [1 画] [2 家] 。 | Wǒ mèimei shì yí ge huàjiā. | Adik perempuan saya seorang pelukis. | My younger sister is a painter. | น้องสาวฉันเป็นจิตรกร | Em gái tôi là một họa sĩ.
-e: @d 这 个 [1 桌{meja|table|โต๊ะ|bàn}] [2 子] 很 旧 。 | Zhège zhuōzi hěn jiù. | Meja ini sudah tua. | This table is old. | โต๊ะตัวนี้เก่าแล้ว | Cái bàn này cũ rồi.
-e: @s 这 位 [1 作{karya|writing|ผลงาน|tác}] [2 家] 的 书 很 有名 。 | Zhè wèi zuòjiā de shū hěn yǒumíng. | Buku penulis ini terkenal. | This writer's books are famous. | หนังสือของนักเขียนท่านนี้มีชื่อเสียงมาก | Sách của nhà văn này rất nổi tiếng.
-e: @w 我们 请 了 一 位 电脑 [1 专{khusus|specialist|ผู้เชี่ยวชาญ|chuyên}] [2 家] 来 帮忙 。 | Wǒmen qǐng le yí wèi diànnǎo zhuānjiā lái bāngmáng. | Kami mengundang seorang ahli komputer untuk membantu. | We brought in a computer expert to help. | เราเชิญผู้เชี่ยวชาญด้านคอมพิวเตอร์มาช่วย | Chúng tôi đã mời một chuyên gia máy tính đến giúp.
 
 = V | 能愿动词：需要 | 需要 + 动词/名词
 t: 6
@@ -933,67 +830,47 @@ e: @d 周末 我 [1 哪儿] [2 也] 不 [3 去] 。 | Zhōumò wǒ nǎr yě bú 
 e: @s 这 个 问题 [1 谁] [2 都] 不 [3 会] 。 | Zhège wèntí shéi dōu bú huì. | Soal ini tidak ada yang bisa. | Nobody can answer this question. | ข้อนี้ไม่มีใครทำได้ | Câu này không ai biết làm.
 e: @w 有 问题 [1 什么] 时候 [2 都] 可以 [3 找] 我 。 | Yǒu wèntí shénme shíhou dōu kěyǐ zhǎo wǒ. | Kalau ada masalah, kapan saja boleh menghubungi saya. | If there's a problem, come to me any time. | มีปัญหาเมื่อไรก็มาหาผมได้ | Có vấn đề gì lúc nào cũng có thể tìm tôi.
 
-= P | 指示代词：各/每/任何 | 各/每/任何 + 名词
+= P | 疑问代词：多久/为什么/怎么样/怎样 | 疑问代词
 t: 1
-v: h2 3, yct 4, bct A
-# 2025 check: for Josh: words split: 每 HSK 2 (78), 各/任何 HSK 4 (246); suggested HSK 4
-i: 3-008
-n: zhǐshì dàicí "gè / měi / rènhé" | Setiap, masing-masing, apa pun | Every, each, any | ทุก แต่ละ ใดก็ได้ | Mỗi, các, bất kỳ
-fs: 每/各/任何 + 名词
-k: 各位|各种|各|每|任何
-id: 每 = setiap, 各 = masing-masing, 任何 = apa pun: 任何人都可以.
-en: 每 is every, 各 is each, 任何 is any: 任何人都可以.
-th: 每 คือทุก 各 คือแต่ละ 任何 คือใดๆ 任何人都可以
-vi: 每 là mỗi, 各 là các, 任何 là bất kỳ: 任何人都可以.
-e: @d 我 [1 每] [2 天] 都 喝 一 杯 牛奶 。 | Wǒ měi tiān dōu hē yì bēi niúnǎi. | Saya minum segelas susu setiap hari. | I drink a glass of milk every day. | ฉันดื่มนมแก้วหนึ่งทุกวัน | Ngày nào tôi cũng uống một cốc sữa.
-e: @d [1 任何] [2 时候] 都 可以 给 我 打 电话 。 | Rènhé shíhou dōu kěyǐ gěi wǒ dǎ diànhuà. | Kapan pun boleh menelepon saya. | You can call me at any time. | โทรหาฉันได้ทุกเมื่อ | Lúc nào cũng có thể gọi cho tôi.
-e: @s [1 每] [2 个 学生] 都 要 交 作业 。 | Měi ge xuésheng dōu yào jiāo zuòyè. | Setiap siswa harus mengumpulkan PR. | Every student has to hand in homework. | นักเรียนทุกคนต้องส่งการบ้าน | Mỗi học sinh đều phải nộp bài tập.
-e: @w [1 各] [2 部门{bagian|department|แผนก|bộ phận}] 请 在 星期 五 前 交 计划{rencana|plan|แผน|kế hoạch} 。 | Gè bùmén qǐng zài xīngqīwǔ qián jiāo jìhuà. | Setiap bagian mohon menyerahkan rencana sebelum Jumat. | Each department, please submit your plan by Friday. | ทุกแผนกกรุณาส่งแผนงานก่อนวันศุกร์ | Các bộ phận xin nộp kế hoạch trước thứ sáu.
-e: @y [1 每] [2 个 小 朋友] 都 有 一 个 苹果 。 | Měi ge xiǎo péngyou dōu yǒu yí ge píngguǒ. | Setiap anak mendapat sebuah apel. | Every child gets an apple. | เด็กทุกคนได้แอปเปิลคนละลูก | Mỗi bạn nhỏ đều có một quả táo.
-e: @w [1 每] [2 位 客人] 都 有 一 份{lembar|(measure word for documents)|ฉบับ|bản} 资料{bahan; data|material|ข้อมูล|tài liệu} 。 | Měi wèi kèrén dōu yǒu yí fèn zīliào. | Setiap tamu mendapat satu set materi. | Every guest has a set of materials. | แขกทุกท่านมีเอกสารหนึ่งชุด | Mỗi vị khách đều có một bộ tài liệu.
-e: @w [1 各位] [2 同事] ， 请 准时 参加 会议 。 | Gèwèi tóngshì, qǐng zhǔnshí cānjiā huìyì. | Rekan-rekan sekalian, mohon hadir tepat waktu. | Colleagues, please attend the meeting on time. | เพื่อนร่วมงานทุกท่าน กรุณาเข้าประชุมตรงเวลา | Các đồng nghiệp, xin tham dự cuộc họp đúng giờ.
-e: @w [1 任何] [2 问题] 都 可以 问 我 。 | Rènhé wèntí dōu kěyǐ wèn wǒ. | Pertanyaan apa pun boleh diajukan kepada saya. | You can ask me any question. | ท่านถามคำถามอะไรก็ได้ | Bất cứ vấn đề nào cũng có thể hỏi tôi.
+v: h2 2, yct 3, bct A
+# 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 怎么样 HSK 1 (8), 为什么 HSK 2 (76), 怎样 HSK 3 (155)
+i: 2-005
+n: yíwèn dàicí: duōjiǔ / wèishénme / zěnmeyàng | Berapa lama, kenapa, bagaimana | How long, why, how | นานเท่าไร ทำไม อย่างไร | Bao lâu, tại sao, thế nào
+fs: 多久/为什么/怎么样/怎样
+k: 多久|为什么|怎么样|怎样
+id: 多久 = berapa lama, 为什么 = kenapa, 怎么样/怎样 = bagaimana.
+en: 多久 is how long, 为什么 is why, 怎么样/怎样 is how or what is it like.
+th: 多久 คือนานเท่าไร 为什么 คือทำไม 怎么样/怎样 คืออย่างไร
+vi: 多久 là bao lâu, 为什么 là tại sao, 怎么样/怎样 là thế nào.
+e: @d 你 来 中国 [1 多久] 了 ？ | Nǐ lái Zhōngguó duō jiǔ le? | Sudah berapa lama kamu di Tiongkok? | How long have you been in China? | คุณมาจีนนานเท่าไรแล้ว | Bạn đến Trung Quốc bao lâu rồi?
+e: @d 你 最近 [1 怎么样] ？ | Nǐ zuìjìn zěnmeyàng? | Bagaimana kabarmu akhir-akhir ini? | How have you been lately? | ช่วงนี้เป็นยังไงบ้าง | Dạo này bạn thế nào?
+e: @s 你 [1 为什么] 学 汉语 ？ | Nǐ wèishénme xué Hànyǔ? | Kenapa kamu belajar Mandarin? | Why do you study Chinese? | ทำไมถึงเรียนภาษาจีน | Tại sao bạn học tiếng Trung?
+e: @w 您 觉得 这 个 方案{rencana|plan|แผน|phương án} [1 怎么样] ？ | Nín juéde zhège fāng'àn zěnmeyàng? | Bagaimana menurut Anda rencana ini? | What do you think of this plan? | คุณคิดว่าแผนนี้เป็นอย่างไรครับ | Anh thấy phương án này thế nào?
+e: @y 从 这儿 到 学校 要 走 [1 多久] ？ | Cóng zhèr dào xuéxiào yào zǒu duō jiǔ? | Dari sini ke sekolah jalan kaki berapa lama? | How long is the walk from here to school? | เดินจากที่นี่ไปโรงเรียนนานแค่ไหน | Từ đây đến trường đi bộ mất bao lâu?
+e: @w 您 在 北京 住 [1 多久] ？ | Nín zài Běijīng zhù duōjiǔ? | Berapa lama Anda tinggal di Beijing? | How long will you stay in Beijing? | ท่านจะพักอยู่ที่ปักกิ่งนานเท่าไร | Ông/bà ở Bắc Kinh bao lâu?
+e: @w 您 [1 为什么] 不 同意 ？ | Nín wèishénme bù tóngyì? | Mengapa Anda tidak setuju? | Why don't you agree? | ทำไมท่านจึงไม่เห็นด้วย | Tại sao ông/bà không đồng ý?
+e: @w 您 的 工作 [1 怎么样] ？ | Nín de gōngzuò zěnmeyàng? | Bagaimana pekerjaan Anda? | How is your work? | งานของท่านเป็นอย่างไรบ้าง | Công việc của ông/bà thế nào?
 
-= N | 名量词：把/行/架/群/束/双/台/张/支/只/种 | 数词 + 量词 + 名词
-t: 2
-v: h2 3, yct 4, bct A
-# 2025 check: for Josh: words split: 把/双/张/种 HSK 3 (160), 台 HSK 4 (247), 行/架/群/束/支 HSK 5 (342); suggested HSK 5
-i: 3-009
-n: míng liàngcí 3 | Satuan: 双, 张, 只, 台, 种 | Measure words: 双, 张, 只, 台, 种 | ลักษณนาม: 双 张 只 台 种 | Lượng từ: 双, 张, 只, 台, 种
-fs: 数词 + 量词 + 名词
-k: 把|架|群|束|双|台|张|支|只|种
-m: [一二两三四五六七八九十几这那每](把|架|群|束|双|台|张|支|只|种)
-id: 把 benda bergagang, 张 benda datar, 双 pasangan, 只 hewan, 台 mesin, 种 jenis, 群 kelompok.
-en: 把 things with handles, 张 flat things, 双 pairs, 只 animals, 台 machines, 种 kinds, 群 groups.
-th: 把 ของมีด้าม 张 ของแบน 双 คู่ 只 สัตว์ 台 เครื่อง 种 ชนิด 群 ฝูง
-vi: 把 vật có cán, 张 vật phẳng, 双 đôi, 只 con vật, 台 máy, 种 loại, 群 bầy.
-e: @d 我 买 了 [1 一] [2 双] [3 鞋] 。 | Wǒ mǎi le yì shuāng xié. | Saya membeli sepasang sepatu. | I bought a pair of shoes. | ฉันซื้อรองเท้าหนึ่งคู่ | Tôi mua một đôi giày.
-e: @d 桌子 上 有 [1 一] [2 束{seikat|bunch|ช่อ|bó}] [3 花] 。 | Zhuōzi shang yǒu yí shù huā. | Di atas meja ada seikat bunga. | There's a bunch of flowers on the table. | บนโต๊ะมีดอกไม้ช่อหนึ่ง | Trên bàn có một bó hoa.
-e: @s 请 给 我 [1 一] [2 张] [3 纸] 。 | Qǐng gěi wǒ yì zhāng zhǐ. | Tolong beri saya selembar kertas. | Could I have a sheet of paper? | ขอกระดาษแผ่นหนึ่ง | Cho tôi xin một tờ giấy.
-e: @w 会议室{ruang rapat|meeting room|ห้องประชุม|phòng họp} 里 有 [1 两] [2 台] [3 电脑] 。 | Huìyìshì li yǒu liǎng tái diànnǎo. | Di ruang rapat ada dua komputer. | There are two computers in the meeting room. | ในห้องประชุมมีคอมพิวเตอร์สองเครื่อง | Trong phòng họp có hai cái máy tính.
-e: @y 草地 上 有 [1 一] [2 群{sekelompok|flock|ฝูง|đàn}] [3 羊{domba|sheep|แกะ|cừu}] 。 | Cǎodì shang yǒu yì qún yáng. | Di padang rumput ada sekawanan domba. | There's a flock of sheep on the grass. | บนสนามหญ้ามีแกะฝูงหนึ่ง | Trên bãi cỏ có một đàn cừu.
-e: @w 我们 需要 [1 三] [2 台{unit|(measure word for machines)|เครื่อง|chiếc}] [3 电脑] 。 | Wǒmen xūyào sān tái diànnǎo. | Kami membutuhkan tiga unit komputer. | We need three computers. | พวกเราต้องการคอมพิวเตอร์สามเครื่อง | Chúng tôi cần ba chiếc máy tính.
-e: @w 请 给 我 [1 两] [2 张] [3 机票] 。 | Qǐng gěi wǒ liǎng zhāng jīpiào. | Tolong berikan saya dua tiket pesawat. | Please give me two plane tickets. | กรุณาให้ตั๋วเครื่องบินฉันสองใบ | Xin cho tôi hai vé máy bay.
-e: @w 公司 有 [1 五] [2 种] [3 产品{produk|product|สินค้า|sản phẩm}] 。 | Gōngsī yǒu wǔ zhǒng chǎnpǐn. | Perusahaan punya lima jenis produk. | The company has five kinds of products. | บริษัทมีสินค้าห้าประเภท | Công ty có năm loại sản phẩm.
-
-= N | 动量词：顿/口/眼 | 动词 + 一 + 顿/口/眼
-t: 2
-v: h2 4
-# 2025 check: for Josh: words split: 口 HSK 3 (162), 顿 HSK 4 (249); suggested HSK 4
-i: 3-010
-n: dòng liàngcí "dùn / kǒu / yǎn" | Sekali makan, seteguk, sekilas: 顿, 口, 眼 | A meal, a mouthful, a glance: 顿, 口, 眼 | มื้อ คำ แวบ: 顿 口 眼 | Bữa, ngụm, cái nhìn: 顿, 口, 眼
-fs: 动词 + 一 + 顿/口/眼
-k: 顿|口|眼
-m: 一(顿|口|眼)
-id: 顿 untuk makan atau dimarahi, 口 untuk seteguk/segigit, 眼 untuk sekali lirik.
-en: 顿 for meals and scoldings, 口 for a bite or sip, 眼 for a glance.
-th: 顿 มื้ออาหารหรือการดุ 口 คำหรือจิบ 眼 ชำเลือง
-vi: 顿 cho bữa ăn hay trận mắng, 口 cho một miếng, 眼 cho một cái nhìn.
-e: @d 他 [1 看] 了 我 [2 一] [3 眼] 。 | Tā kàn le wǒ yì yǎn. | Dia melirik saya. | He glanced at me. | เขาชำเลืองมองฉันแวบหนึ่ง | Anh ấy liếc nhìn tôi một cái.
-e: @d 我 只 [1 吃] 了 [2 一] [3 口] 。 | Wǒ zhǐ chī le yì kǒu. | Saya hanya makan sesuap. | I only had one bite. | ฉันกินไปแค่คำเดียว | Tôi chỉ ăn một miếng.
-e: @d 晚上 我 请 你 [1 吃] [2 一] [3 顿] 饭 吧 。 | Wǎnshang wǒ qǐng nǐ chī yí dùn fàn ba. | Nanti malam saya traktir kamu makan. | Let me treat you to a meal tonight. | คืนนี้ฉันเลี้ยงข้าวเธอสักมื้อ | Tối nay tôi mời bạn một bữa nhé.
-e: @s 老师 [1 看] 了 [2 一] [3 眼] 我 的 作业 ， 说 不 错 。 | Lǎoshī kàn le yì yǎn wǒ de zuòyè, shuō bú cuò. | Guru melihat sekilas PR saya dan bilang bagus. | The teacher glanced at my homework and said it was good. | ครูดูการบ้านของฉันแวบหนึ่ง บอกว่าใช้ได้ | Thầy liếc qua bài tập của tôi rồi nói khá tốt.
-e: @w 他 [1 喝] 了 [2 一] [3 口] 茶 ， 开始 讲 计划{rencana|plan|แผน|kế hoạch} 。 | Tā hē le yì kǒu chá, kāishǐ jiǎng jìhuà. | Dia menyeruput teh, lalu mulai menjelaskan rencana. | He took a sip of tea and began going through the plan. | เขาจิบชาคำหนึ่ง แล้วเริ่มอธิบายแผนงาน | Anh ấy nhấp một ngụm trà rồi bắt đầu trình bày kế hoạch.
+= P | 人称代词：别人/大家/它/咱们/自己 | 代词
+t: 1
+v: h2 2, yct 3, bct A
+# 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 大家/它 HSK 1 (9), 自己 HSK 2 (77), 别人/咱们 HSK 3 (158)
+i: 2-006
+n: rénchēng dàicí 2 | Orang lain, semua, sendiri, ia | Others, everyone, oneself, it | คนอื่น ทุกคน ตัวเอง มัน | Người khác, mọi người, tự mình, nó
+fs: 别人/大家/自己/它/咱们
+k: 别人|大家|它们|它|咱们|自己
+id: 别人 = orang lain, 大家 = semua orang, 它 = ia (benda/hewan), 咱们 = kita (termasuk lawan bicara), 自己 = sendiri.
+en: 别人 is others, 大家 is everyone, 它 is it, 咱们 is we (with you), 自己 is oneself.
+th: 别人 คือคนอื่น 大家 คือทุกคน 它 คือมัน 咱们 คือพวกเรา (รวมผู้ฟัง) 自己 คือตัวเอง
+vi: 别人 là người khác, 大家 là mọi người, 它 là nó (vật), 咱们 là chúng ta (cả người nghe), 自己 là tự mình.
+e: @d 这 是 我 [1 自己] 做 的 菜 。 | Zhè shì wǒ zìjǐ zuò de cài. | Ini masakan buatan saya sendiri. | I made this dish myself. | อาหารนี้ฉันทำเอง | Đây là món tôi tự nấu.
+e: @d [1 咱们] 一起 去 吧 。 | Zánmen yìqǐ qù ba. | Ayo kita pergi bersama. | Let's go together. | เราไปด้วยกันเถอะ | Chúng mình cùng đi nhé.
+e: @s 不 要 看 [1 别人] 的 答案{jawaban|answer|คำตอบ|đáp án} 。 | Bú yào kàn biérén de dá'àn. | Jangan lihat jawaban orang lain. | Don't look at others' answers. | อย่าดูคำตอบของคนอื่น | Đừng nhìn đáp án của người khác.
+e: @w [1 大家] 好 ， 我 来 介绍 一下 。 | Dàjiā hǎo, wǒ lái jièshào yíxià. | Halo semuanya, izinkan saya memperkenalkan diri. | Hello everyone, let me introduce myself. | สวัสดีทุกคนครับ ขอแนะนำตัวหน่อย | Chào mọi người, tôi xin giới thiệu một chút.
+e: @y 我 有 一 只{ekor|(for animals)|ตัว|con} 猫 ， [1 它] 很 可爱{lucu|cute|น่ารัก|đáng yêu} 。 | Wǒ yǒu yì zhī māo, tā hěn kě'ài. | Aku punya kucing, dia lucu sekali. | I have a cat; it's really cute. | ฉันมีแมวตัวหนึ่ง มันน่ารักมาก | Tớ có một con mèo, nó rất đáng yêu.
+e: @w [1 大家] 都 来 了 吗 ？ | Dàjiā dōu lái le ma? | Apakah semuanya sudah datang? | Has everyone arrived? | ทุกคนมากันครบหรือยัง | Mọi người đã đến đủ chưa?
+e: @w 您 可以 [1 自己] 选{pilih|choose|เลือก|chọn} 。 | Nín kěyǐ zìjǐ xuǎn. | Anda boleh memilih sendiri. | You can choose for yourself. | ท่านเลือกเองได้ | Ông/bà có thể tự chọn.
+e: @w [1 咱们] 先 开 会 吧 。 | Zánmen xiān kāi huì ba. | Ayo kita rapat dulu. | Let's start the meeting first. | เรามาประชุมกันก่อนเถอะ | Chúng ta họp trước nhé.
 
 = N | 量词重叠：AA | 个个 / 天天 / 人人
 t: 2
@@ -1011,155 +888,6 @@ e: @d 他 [1 天] [2 天] 都 喝 咖啡 。 | Tā tiāntiān dōu hē kāfēi. 
 e: @d 这 家 店 的 衣服 [1 件] [2 件] 都 好看 。 | Zhè jiā diàn de yīfu jiànjiàn dōu hǎokàn. | Baju di toko ini semuanya bagus. | Every item in this shop looks good. | เสื้อผ้าร้านนี้สวยทุกตัว | Quần áo cửa hàng này cái nào cũng đẹp.
 e: @s 我们 班 的 同学 [1 个] [2 个] 都 很 努力 。 | Wǒmen bān de tóngxué gègè dōu hěn nǔlì. | Teman sekelas kami semuanya rajin. | Every one of my classmates works hard. | เพื่อนในห้องเราขยันทุกคน | Bạn học lớp chúng tôi ai cũng chăm chỉ.
 e: @w 他 [1 年] [2 年] 都 是 公司 的 优秀{teladan|outstanding|ดีเด่น|xuất sắc} 员工{karyawan|employee|พนักงาน|nhân viên} 。 | Tā niánnián dōu shì gōngsī de yōuxiù yuángōng. | Setiap tahun dia jadi karyawan teladan. | He's the company's top employee year after year. | เขาเป็นพนักงานดีเด่นของบริษัททุกปี | Năm nào anh ấy cũng là nhân viên xuất sắc của công ty.
-
-= A | 程度副词：比较/更加/还/相当 | 副词 + 形容词
-t: 5
-v: h2 4, bct A
-# 2025 check: for Josh: words split: 比较/还3 HSK 3 (164), 更加 HSK 4 (250), 相当 HSK 5 (344); suggested HSK 5
-i: 3-012
-n: chéngdù fùcí 3 | Cukup, lebih lagi, lumayan: 比较, 更加, 相当 | Fairly, even more, quite: 比较, 更加, 相当 | ค่อนข้าง ยิ่งขึ้น พอสมควร: 比较 更加 相当 | Khá, càng, tương đối: 比较, 更加, 相当
-fs: 比较/更加/相当 + 形容词
-k: 比较|更加|相当|还
-id: 比较 = cukup, 更加 = lebih lagi, 相当 = lumayan sekali, 还 = masih cukup.
-en: 比较 is fairly, 更加 is even more, 相当 is quite, 还 is reasonably.
-th: 比较 คือค่อนข้าง 更加 คือยิ่งขึ้น 相当 คือทีเดียว 还 คือพอใช้
-vi: 比较 là khá, 更加 là càng thêm, 相当 là tương đối, 还 là cũng khá.
-e: @d 今天 的 天气 [1 比较] [2 暖和{hangat|warm|อบอุ่น|ấm áp}] 。 | Jīntiān de tiānqì bǐjiào nuǎnhuo. | Cuaca hari ini cukup hangat. | It's fairly warm today. | วันนี้อากาศค่อนข้างอุ่น | Thời tiết hôm nay khá ấm áp.
-e: @d 那 家 饭店 的 菜 [1 相当] [2 不错] 。 | Nà jiā fàndiàn de cài xiāngdāng búcuò. | Masakan restoran itu cukup enak. | The food at that restaurant is pretty good. | อาหารร้านนั้นใช้ได้ทีเดียว | Món ăn nhà hàng đó khá ngon.
-e: @d 休息 以后 ， 我 觉得 [1 更加] [2 舒服] 了 。 | Xiūxi yǐhòu, wǒ juéde gèngjiā shūfu le. | Setelah istirahat, saya merasa lebih enak. | After a rest I feel even better. | พักแล้วรู้สึกสบายขึ้นอีก | Sau khi nghỉ ngơi, tôi thấy dễ chịu hơn.
-e: @s 这 次 的 作业 [1 比较] [2 难] ， 大家 要 认真 做 。 | Zhè cì de zuòyè bǐjiào nán, dàjiā yào rènzhēn zuò. | PR kali ini agak sulit, kerjakan dengan serius. | This homework is fairly hard, so take it seriously. | การบ้านครั้งนี้ค่อนข้างยาก ทุกคนต้องตั้งใจทำ | Bài tập lần này khá khó, mọi người phải làm nghiêm túc.
-e: @w 这 次 合作{kerja sama|cooperation|ความร่วมมือ|hợp tác} [1 相当] [2 成功{sukses|successful|สำเร็จ|thành công}] 。 | Zhè cì hézuò xiāngdāng chénggōng. | Kerja sama kali ini cukup sukses. | This collaboration was quite a success. | ความร่วมมือครั้งนี้ค่อนข้างประสบความสำเร็จ | Lần hợp tác này khá thành công.
-e: @w 这 个 办法 [1 比较] [2 合适] 。 | Zhè ge bànfǎ bǐjiào héshì. | Cara ini cukup cocok. | This method is fairly suitable. | วิธีนี้ค่อนข้างเหมาะสม | Cách này khá phù hợp.
-e: @w 他们 的 服务 [1 相当] [2 好] 。 | Tāmen de fúwù xiāngdāng hǎo. | Layanan mereka cukup bagus. | Their service is quite good. | บริการของพวกเขาค่อนข้างดี | Dịch vụ của họ khá tốt.
-e: @w 我们 的 产品{produk|product|สินค้า|sản phẩm} [1 更加] [2 便宜] 。 | Wǒmen de chǎnpǐn gèngjiā piányi. | Produk kami lebih murah lagi. | Our product is even cheaper. | สินค้าของเราถูกกว่าอีก | Sản phẩm của chúng tôi còn rẻ hơn.
-
-= A | 范围副词：光/仅/仅仅/就/至少 | 副词 + 动词/数量
-t: 4
-v: h2 4, bct A
-# 2025 check: for Josh: words split: 就3 HSK 3 (165), 光/仅/仅仅/至少 HSK 4 (251); suggested HSK 4
-i: 3-013
-n: fànwéi fùcí "zhìshǎo / jǐnjǐn" | Paling sedikit, hanya: 至少, 仅仅 | At least, only: 至少, 仅仅 | อย่างน้อย เพียง: 至少 仅仅 | Ít nhất, chỉ: 至少, 仅仅
-fs: 至少/仅仅/光 + 数量/动词
-k: 至少|仅仅|仅|光|就
-id: 光/仅 = hanya, 至少 = paling sedikit: 至少要三天.
-en: 光/仅 is only, 至少 is at least: 至少要三天.
-th: 光/仅 คือแค่ 至少 คืออย่างน้อย 至少要三天
-vi: 光/仅 là chỉ, 至少 là ít nhất: 至少要三天.
-e: @d 从 这儿 到 机场 [1 至少] [2 要 一 个 小时] 。 | Cóng zhèr dào jīchǎng zhìshǎo yào yí ge xiǎoshí. | Dari sini ke bandara paling tidak satu jam. | It's at least an hour from here to the airport. | จากที่นี่ไปสนามบินอย่างน้อยหนึ่งชั่วโมง | Từ đây đến sân bay ít nhất mất một tiếng.
-e: @d 你 [1 光] [2 吃 肉] 不 行 ， 也 要 吃 菜 。 | Nǐ guāng chī ròu bù xíng, yě yào chī cài. | Tidak boleh makan daging saja, harus makan sayur juga. | You can't just eat meat; have some vegetables too. | กินแต่เนื้ออย่างเดียวไม่ได้ ต้องกินผักด้วย | Bạn chỉ ăn thịt không được, cũng phải ăn rau.
-e: @d 这 件 衣服 [1 仅仅] [2 穿 了 一 次] 。 | Zhè jiàn yīfu jǐnjǐn chuān le yí cì. | Baju ini baru dipakai satu kali. | I've only worn this top once. | เสื้อตัวนี้ใส่ไปแค่ครั้งเดียว | Cái áo này mới chỉ mặc có một lần.
-e: @s 每 天 [1 至少] [2 要 记 十 个 生词{kata baru|new words|คำศัพท์ใหม่|từ mới}] 。 | Měi tiān zhìshǎo yào jì shí ge shēngcí. | Setiap hari paling tidak hafalkan sepuluh kata baru. | Learn at least ten new words a day. | ทุกวันต้องจำคำศัพท์ใหม่อย่างน้อยสิบคำ | Mỗi ngày ít nhất phải nhớ mười từ mới.
-e: @w 这 个 项目{proyek|project|โครงการ|dự án} [1 至少] [2 需要 三 个 人] 。 | Zhège xiàngmù zhìshǎo xūyào sān ge rén. | Proyek ini butuh paling tidak tiga orang. | This project needs at least three people. | โครงการนี้ต้องใช้คนอย่างน้อยสามคน | Dự án này cần ít nhất ba người.
-e: @w 会议 [1 至少] [2 要 两 个 小时] 。 | Huìyì zhìshǎo yào liǎng gè xiǎoshí. | Rapat setidaknya memakan waktu dua jam. | The meeting will take at least two hours. | การประชุมใช้เวลาอย่างน้อยสองชั่วโมง | Cuộc họp ít nhất cần hai tiếng.
-e: @w 今天 [1 仅仅] [2 来 了 三 位 客人] 。 | Jīntiān jǐnjǐn lái le sān wèi kèrén. | Hari ini hanya datang tiga tamu. | Only three guests came today. | วันนี้มีแขกมาเพียงสามท่าน | Hôm nay chỉ có ba vị khách đến.
-e: @w 这 份{lembar|(measure word for documents)|ฉบับ|bản} 工作 [1 光] [2 准备 就 要 一 周] 。 | Zhè fèn gōngzuò guāng zhǔnbèi jiù yào yì zhōu. | Pekerjaan ini persiapannya saja butuh seminggu. | Preparation alone for this job takes a week. | งานนี้แค่เตรียมตัวก็ใช้เวลาหนึ่งสัปดาห์ | Công việc này chỉ riêng chuẩn bị đã mất một tuần.
-
-= A | 时间副词：本来/才/曾经/从来/赶紧/立刻/始终/早已 | 副词 + 动词
-t: 4
-v: h2 4, bct A
-# 2025 check: for Josh: words split: 从来/赶紧/本来 HSK 4 (252), 曾经/立刻/始终/早已 HSK 5 (345); suggested HSK 5
-i: 3-014
-n: shíjiān fùcí 3 | Segera, pernah, tidak pernah: 立刻, 曾经, 从来 | At once, once, never: 立刻, 曾经, 从来 | ทันที เคย ไม่เคย: 立刻 曾经 从来 | Lập tức, từng, chưa bao giờ: 立刻, 曾经, 从来
-fs: 立刻/曾经/从来/本来/赶紧/始终 + 动词
-w: 从来 hampir selalu dengan 不 atau 没: 我从来没去过. | 从来 almost always goes with 不 or 没: 我从来没去过. | 从来 มักใช้กับ 不 หรือ 没 | 从来 hầu như luôn đi với 不 hoặc 没.
-k: 本来|曾经|从来|赶紧|赶快|立刻|连忙|始终|早已
-id: 本来 = semula, 曾经 = pernah dulu, 从来 + negasi = tidak pernah, 赶紧/立刻 = segera, 始终 = sejak awal sampai akhir.
-en: 本来 originally, 曾经 once, 从来 + negative never, 赶紧/立刻 at once, 始终 from start to finish.
-th: 本来 เดิมที 曾经 เคย 从来 + ปฏิเสธ ไม่เคย 赶紧/立刻 ทันที 始终 ตลอดมา
-vi: 本来 vốn dĩ, 曾经 từng, 从来 + phủ định chưa bao giờ, 赶紧/立刻 lập tức, 始终 trước sau.
-e: @d 下 雨 了 ， 我们 [1 赶紧] [2 回 家] 吧 。 | Xià yǔ le, wǒmen gǎnjǐn huí jiā ba. | Hujan, ayo cepat pulang. | It's raining; let's hurry home. | ฝนตกแล้ว รีบกลับบ้านกันเถอะ | Mưa rồi, chúng ta mau về nhà thôi.
-e: @d 我 [1 曾经] [2 在] 上海 住 过 两 年 。 | Wǒ céngjīng zài Shànghǎi zhù guo liǎng nián. | Saya pernah tinggal dua tahun di Shanghai. | I once lived in Shanghai for two years. | ฉันเคยอยู่เซี่ยงไฮ้สองปี | Tôi từng sống ở Thượng Hải hai năm.
-e: @d 我 [1 本来] [2 想] 去 ， 后来 下 雨 了 。 | Wǒ běnlái xiǎng qù, hòulái xià yǔ le. | Tadinya saya mau pergi, tapi lalu hujan. | I'd meant to go, but then it rained. | เดิมทีฉันอยากไป แต่ต่อมาฝนตก | Tôi vốn định đi, nhưng sau đó trời mưa.
-e: @s 他 上课 [1 从来] [2 不] 迟到 。 | Tā shàngkè cónglái bù chídào. | Dia tidak pernah terlambat masuk kelas. | He's never late for class. | เขาไม่เคยมาเรียนสายเลย | Cậu ấy chưa bao giờ đến lớp muộn.
-e: @w 收 到 通知{beri tahu|let know|แจ้ง|báo} 以后 ， 他 [1 立刻] [2 出发] 了 。 | Shōu dào tōngzhī yǐhòu, tā lìkè chūfā le. | Setelah menerima pemberitahuan, dia segera berangkat. | He set off as soon as he got the notice. | พอได้รับแจ้ง เขาก็ออกเดินทางทันที | Nhận được thông báo, anh ấy lập tức lên đường.
-e: @w 经理 [1 立刻] [2 回 了 电话] 。 | Jīnglǐ lìkè huí le diànhuà. | Manajer segera menelepon balik. | The manager called back immediately. | ผู้จัดการโทรกลับทันที | Giám đốc lập tức gọi lại.
-e: @w 我 [1 从来] [2 没 迟到 过] 。 | Wǒ cónglái méi chídào guo. | Saya tidak pernah terlambat. | I have never been late. | ฉันไม่เคยมาสายเลย | Tôi chưa bao giờ đến muộn.
-e: @w 他 [1 曾经] [2 在 北京 工作 过] 。 | Tā céngjīng zài Běijīng gōngzuò guo. | Dia pernah bekerja di Beijing. | He once worked in Beijing. | เขาเคยทำงานที่ปักกิ่ง | Anh ấy từng làm việc ở Bắc Kinh.
-
-= A | 频率副词：通常/往往/总 | 副词 + 动词
-t: 4
-v: h2 4, bct A
-# 2025 check: for Josh: words split: 总 HSK 3 (167), 往往 HSK 4 (253), 通常 HSK 5 (346); suggested HSK 5
-i: 3-015
-n: pínlǜ fùcí "tōngcháng / wǎngwǎng" | Biasanya, cenderung: 通常, 往往 | Usually, tends to: 通常, 往往 | ปกติ มัก: 通常 往往 | Thường, hay: 通常, 往往
-fs: 通常/往往/总 + 动词
-k: 通常|往往|总
-id: 通常 = biasanya, 往往 = sering terjadi demikian (pola), 总 = selalu.
-en: 通常 is usually, 往往 is tends to (a pattern), 总 is always.
-th: 通常 คือโดยปกติ 往往 คือมักจะ (เป็นแบบแผน) 总 คือเสมอ
-vi: 通常 là thường thì, 往往 là hay (theo quy luật), 总 là luôn.
-e: @d 周末 我 [1 通常] [2 睡] 到 九 点 。 | Zhōumò wǒ tōngcháng shuì dào jiǔ diǎn. | Akhir pekan saya biasanya tidur sampai jam sembilan. | At weekends I usually sleep till nine. | สุดสัปดาห์ฉันมักนอนถึงเก้าโมง | Cuối tuần tôi thường ngủ đến chín giờ.
-e: @d 他 [1 总] [2 说] 没 时间 。 | Tā zǒng shuō méi shíjiān. | Dia selalu bilang tidak ada waktu. | He always says he has no time. | เขาบอกว่าไม่มีเวลาตลอด | Anh ấy lúc nào cũng nói không có thời gian.
-e: @d 便宜 的 东西 [1 往往] [2 质量{kualitas|quality|คุณภาพ|chất lượng} 不 太 好] 。 | Piányi de dōngxi wǎngwǎng zhìliàng bú tài hǎo. | Barang murah sering kali kualitasnya kurang bagus. | Cheap things are often not very good quality. | ของถูกมักคุณภาพไม่ค่อยดี | Đồ rẻ thường chất lượng không tốt lắm.
-e: @s 考试 前 他 [1 往往] [2 很 紧张{gugup|nervous|ตื่นเต้น|căng thẳng}] 。 | Kǎoshì qián tā wǎngwǎng hěn jǐnzhāng. | Sebelum ujian dia sering gugup. | He tends to get nervous before exams. | ก่อนสอบเขามักจะตื่นเต้น | Trước kỳ thi anh ấy thường rất căng thẳng.
-e: @w 我们 [1 通常] [2 在] 星期 一 开会 。 | Wǒmen tōngcháng zài xīngqīyī kāihuì. | Kami biasanya rapat hari Senin. | We usually meet on Mondays. | เรามักประชุมวันจันทร์ | Chúng tôi thường họp vào thứ hai.
-e: @w 经理 [1 通常] [2 九 点 到 公司] 。 | Jīnglǐ tōngcháng jiǔ diǎn dào gōngsī. | Manajer biasanya tiba di kantor pukul sembilan. | The manager usually arrives at nine. | ผู้จัดการมักมาถึงบริษัทเก้าโมง | Giám đốc thường đến công ty lúc chín giờ.
-e: @w 他们 [1 往往] [2 在 周五{Jumat|Friday|วันศุกร์|thứ Sáu} 开 会] 。 | Tāmen wǎngwǎng zài zhōuwǔ kāi huì. | Mereka biasanya rapat pada hari Jumat. | They tend to hold meetings on Fridays. | พวกเขามักประชุมวันศุกร์ | Họ thường họp vào thứ Sáu.
-e: @w 我 [1 总] [2 给 客人 回 邮件] 。 | Wǒ zǒng gěi kèrén huí yóujiàn. | Saya selalu membalas surel tamu. | I always reply to customers' emails. | ฉันตอบอีเมลลูกค้าเสมอ | Tôi luôn trả lời email của khách.
-
-= A | 方式副词：互相/尽量/亲自/相互 | 副词 + 动词
-t: 4
-v: h2 4, bct A
-# 2025 check: for Josh: words split: 互相/相互 HSK 4 (254), 尽量/亲自 HSK 5 (347); suggested HSK 5
-i: 3-017
-n: fāngshì fùcí | Saling, sebisa mungkin, sendiri: 互相, 尽量, 亲自 | Each other, as … as possible, in person | ซึ่งกันและกัน ให้มากที่สุด ด้วยตัวเอง | Lẫn nhau, cố gắng, đích thân
-fs: 互相/尽量/亲自 + 动词
-k: 互相|尽量|亲自|相互
-id: 互相 = saling, 尽量 = sebisa mungkin, 亲自 = sendiri secara langsung.
-en: 互相 is each other, 尽量 is as much as possible, 亲自 is in person.
-th: 互相 คือซึ่งกันและกัน 尽量 คือให้มากที่สุด 亲自 คือด้วยตัวเอง
-vi: 互相 là lẫn nhau, 尽量 là cố hết sức, 亲自 là đích thân.
-e: @d 朋友 之间{di antara|between|ระหว่าง|giữa} 要 [1 互相] [2 帮助] 。 | Péngyou zhījiān yào hùxiāng bāngzhù. | Antarteman harus saling membantu. | Friends should help each other. | เพื่อนกันต้องช่วยเหลือกัน | Bạn bè phải giúp đỡ lẫn nhau.
-e: @d 我 会 [1 尽量] [2 早 点儿 回 来] 。 | Wǒ huì jǐnliàng zǎo diǎnr huí lái. | Saya akan berusaha pulang lebih awal. | I'll try to be back early. | ฉันจะพยายามกลับมาเร็ว ๆ | Tôi sẽ cố gắng về sớm.
-e: @d 这 是 奶奶{nenek|grandma|คุณยาย|bà} [1 亲自] [2 做] 的 饺子 。 | Zhè shì nǎinai qīnzì zuò de jiǎozi. | Ini pangsit buatan nenek sendiri. | Grandma made these dumplings herself. | นี่คือเกี๊ยวที่คุณยายทำเอง | Đây là bánh sủi cảo bà tự tay làm.
-e: @s 同学 们 应该 [1 互相] [2 学习] 。 | Tóngxuémen yīnggāi hùxiāng xuéxí. | Teman sekelas sebaiknya saling belajar. | Classmates should learn from each other. | เพื่อนร่วมชั้นควรเรียนรู้จากกันและกัน | Các bạn nên học hỏi lẫn nhau.
-e: @w 王 经理 会 [1 亲自] [2 去 机场 接 您] 。 | Wáng jīnglǐ huì qīnzì qù jīchǎng jiē nín. | Manajer Wang sendiri akan menjemput Anda di bandara. | Manager Wang will meet you at the airport in person. | ผู้จัดการหวังจะไปรับคุณที่สนามบินด้วยตัวเอง | Giám đốc Vương sẽ đích thân ra sân bay đón anh.
-e: @w 我们 要 [1 互相] [2 帮助] 。 | Wǒmen yào hùxiāng bāngzhù. | Kita harus saling membantu. | We should help each other. | พวกเราต้องช่วยเหลือซึ่งกันและกัน | Chúng ta phải giúp đỡ lẫn nhau.
-e: @w 请 您 [1 尽量] [2 早 一点儿 到] 。 | Qǐng nín jǐnliàng zǎo yìdiǎnr dào. | Mohon datang sedini mungkin. | Please try to arrive a bit early. | กรุณามาให้เร็วที่สุดเท่าที่ทำได้ | Xin ông/bà cố gắng đến sớm một chút.
-e: @w 经理 [1 亲自] [2 去 机场 接 客人] 。 | Jīnglǐ qīnzì qù jīchǎng jiē kèrén. | Manajer sendiri menjemput tamu di bandara. | The manager went to the airport in person to meet the guests. | ผู้จัดการไปรับแขกที่สนามบินด้วยตนเอง | Giám đốc đích thân ra sân bay đón khách.
-
-= A | 情态副词：大概/恐怕 | 副词 + 句子
-t: 4
-v: h2 4, bct A
-# 2025 check: for Josh: words split: 大概 HSK 3 (169), 恐怕 HSK 4 (256); suggested HSK 4
-i: 3-018
-n: qíngtài fùcí "dàgài / kǒngpà" | Kira-kira, khawatirnya: 大概, 恐怕 | Probably, I'm afraid: 大概, 恐怕 | ประมาณ เกรงว่า: 大概 恐怕 | Khoảng, e rằng: 大概, 恐怕
-fs: 大概/恐怕 + 句子
-w: 恐怕 untuk dugaan yang kurang enak: 恐怕来不及了. | 恐怕 is for unwelcome guesses: 恐怕来不及了. | 恐怕 ใช้กับการคาดเดาที่ไม่ดี | 恐怕 dùng cho phỏng đoán không hay.
-k: 大概|恐怕
-id: 大概 = kira-kira, mungkin. 恐怕 = khawatirnya (dugaan kurang enak).
-en: 大概 is probably. 恐怕 is I'm afraid (an unwelcome guess).
-th: 大概 คือประมาณ อาจจะ 恐怕 คือเกรงว่า (คาดเดาเรื่องไม่ดี)
-vi: 大概 là khoảng, chắc. 恐怕 là e rằng (đoán điều không hay).
-e: @d 他 [1 大概] [2 七 点 到] 。 | Tā dàgài qī diǎn dào. | Dia mungkin datang sekitar jam tujuh. | He'll get here around seven. | เขาน่าจะมาถึงราวเจ็ดโมง | Anh ấy khoảng bảy giờ đến.
-e: @d 今天 [1 恐怕] [2 要 下 雨] 。 | Jīntiān kǒngpà yào xià yǔ. | Sepertinya hari ini akan hujan. | I'm afraid it's going to rain today. | วันนี้ท่าทางฝนจะตก | Hôm nay e là sẽ mưa.
-e: @d 这 件 衣服 [1 大概] [2 两 百 块] 。 | Zhè jiàn yīfu dàgài liǎngbǎi kuài. | Baju ini kira-kira dua ratus yuan. | This top is about 200 yuan. | เสื้อตัวนี้ประมาณสองร้อยหยวน | Cái áo này khoảng hai trăm tệ.
-e: @s 这 篇{(kata satuan artikel)|(measure word for articles)|เรื่อง|bài} 文章{artikel; tulisan|article|บทความ|bài viết} [1 恐怕] [2 今天 写 不 完] 。 | Zhè piān wénzhāng kǒngpà jīntiān xiě bu wán. | Saya khawatir artikel ini tidak selesai ditulis hari ini. | I'm afraid I can't finish this essay today. | บทความนี้เกรงว่าวันนี้จะเขียนไม่เสร็จ | Bài văn này e là hôm nay viết không xong.
-e: @w [1 恐怕] [2 我 明天 不 能 参加 会议 了] 。 | Kǒngpà wǒ míngtiān bù néng cānjiā huìyì le. | Saya khawatir besok tidak bisa ikut rapat. | I'm afraid I can't attend the meeting tomorrow. | เกรงว่าพรุ่งนี้ผมจะเข้าประชุมไม่ได้ | E là ngày mai tôi không thể dự họp được.
-e: @w 经理 [1 大概] [2 三 点 到] 。 | Jīnglǐ dàgài sān diǎn dào. | Manajer kira-kira tiba pukul tiga. | The manager will probably arrive around three. | ผู้จัดการน่าจะมาถึงราวบ่ายสาม | Giám đốc chắc khoảng ba giờ sẽ đến.
-e: @w [1 恐怕] [2 今天 不 能 开 会 了] 。 | Kǒngpà jīntiān bù néng kāi huì le. | Sepertinya hari ini kita tidak bisa rapat. | I'm afraid we can't have the meeting today. | เกรงว่าวันนี้จะประชุมไม่ได้แล้ว | E rằng hôm nay không họp được rồi.
-e: @w 这 个 价格{harga|price|ราคา|giá} [1 恐怕] [2 客人 不 会 同意] 。 | Zhè ge jiàgé kǒngpà kèrén bú huì tóngyì. | Harga ini sepertinya tidak akan disetujui tamu. | I'm afraid the customer won't agree to this price. | ราคานี้เกรงว่าลูกค้าจะไม่เห็นด้วย | Giá này e rằng khách sẽ không đồng ý.
-
-= A | 语气副词：并/当然/到底/根本/果然/简直/难道/其实/千万/确实/只好/终于 | 副词 + 谓语
-t: 10
-v: h2 4, bct A
-# 2025 check: for Josh: words split: 当然/其实/终于 HSK 3 (170), 并/到底/难道/千万/确实/只好 HSK 4 (257), 根本/果然/简直 HSK 5 (350); suggested HSK 5
-i: 3-019
-n: yǔqì fùcí | Sebenarnya, akhirnya, sama sekali: 其实, 终于, 根本 | Actually, finally, not at all: 其实, 终于, 根本 | ที่จริง ในที่สุด เลย: 其实 终于 根本 | Thật ra, cuối cùng, hoàn toàn: 其实, 终于, 根本
-fs: 其实/终于/根本/当然/千万/只好/确实/到底 + 谓语
-k: 并|当然|到底|根本|果然|简直|绝对|难道|其实|千万|确实|只好|终于|反正|白
-id: Kata yang menunjukkan sikap: 其实 sebenarnya, 终于 akhirnya, 根本 sama sekali, 难道 masa sih, 千万 jangan sampai.
-en: Attitude words: 其实 actually, 终于 finally, 根本 at all, 难道 can it be, 千万 by all means.
-th: คำบอกท่าที 其实 ที่จริง 终于 ในที่สุด 根本 เลย 难道 หรือว่า 千万 ต้อง…ให้ได้
-vi: Từ thể hiện thái độ: 其实 thật ra, 终于 cuối cùng, 根本 hoàn toàn, 难道 lẽ nào, 千万 nhất định.
-e: @d 我 [1 终于] [2 找到 工作 了] ！ | Wǒ zhōngyú zhǎodào gōngzuò le! | Akhirnya saya dapat pekerjaan! | I've finally found a job! | ในที่สุดฉันก็หางานได้แล้ว | Cuối cùng tôi đã tìm được việc!
-e: @d 你 [1 千万] [2 别 忘 了] ！ | Nǐ qiānwàn bié wàng le! | Jangan sampai lupa! | Whatever you do, don't forget! | อย่าลืมเด็ดขาดนะ | Bạn nhất định đừng quên đấy!
-e: @d 他 [1 其实] [2 是 个 很 好 的 人] 。 | Tā qíshí shì ge hěn hǎo de rén. | Sebenarnya dia orang yang baik. | He's actually a really nice person. | ที่จริงเขาเป็นคนดีมาก | Thật ra anh ấy là người rất tốt.
-e: @s 这 道 题 我 [1 根本] [2 不 会] 。 | Zhè dào tí wǒ gēnběn bú huì. | Soal ini sama sekali tidak bisa saya kerjakan. | I have no idea how to do this question. | ข้อนี้ฉันทำไม่ได้เลย | Câu này tôi hoàn toàn không biết làm.
-e: @w 没有 车 了 ， 我 [1 只好] [2 打 车 去 公司] 。 | Méiyǒu chē le, wǒ zhǐhǎo dǎ chē qù gōngsī. | Tidak ada kendaraan, terpaksa saya naik taksi ke kantor. | There were no buses, so I had to take a taxi to work. | ไม่มีรถแล้ว ฉันเลยต้องเรียกแท็กซี่ไปบริษัท | Hết xe rồi, tôi đành bắt taxi đến công ty.
-e: @w [1 其实] [2 这 个 办法 很 简单] 。 | Qíshí zhè ge bànfǎ hěn jiǎndān. | Sebenarnya cara ini sangat sederhana. | Actually, this method is very simple. | จริง ๆ แล้ววิธีนี้ง่ายมาก | Thật ra cách này rất đơn giản.
-e: @w 合同 [1 终于] [2 签{tanda tangan|sign|เซ็น|ký} 好 了] 。 | Hétong zhōngyú qiān hǎo le. | Kontrak akhirnya selesai ditandatangani. | The contract has finally been signed. | ในที่สุดสัญญาก็ลงนามเรียบร้อย | Hợp đồng cuối cùng đã ký xong.
-e: @w 您 [1 千万] [2 别 忘 了 带 护照] 。 | Nín qiānwàn bié wàng le dài hùzhào. | Jangan sekali-kali lupa membawa paspor. | Be sure not to forget your passport. | ท่านห้ามลืมเอาหนังสือเดินทางมาเด็ดขาด | Ông/bà nhất định đừng quên mang hộ chiếu.
 
 = N | 数量重叠 | 一个一个 / 一次一次
 t: 2
@@ -1180,10 +908,32 @@ e: @d 树叶{daun|leaves|ใบไม้|lá cây} [1 一] [2 片{lembar|piece|�
 e: @s 生词{kata baru|new words|คำศัพท์ใหม่|từ mới} 要 [1 一] [2 个] [3 一] [4 个] 地 记 。 | Shēngcí yào yí ge yí ge de jì. | Kata baru harus dihafal satu per satu. | Learn new words one at a time. | คำศัพท์ใหม่ต้องจำทีละคำ | Từ mới phải nhớ từng từ một.
 e: @w 问题 我们 [1 一] [2 个] [3 一] [4 个] 解决 。 | Wèntí wǒmen yí ge yí ge jiějué. | Masalah kita selesaikan satu per satu. | We'll solve the problems one by one. | ปัญหาเราจะแก้ทีละข้อ | Vấn đề chúng ta giải quyết từng cái một.
 
+= N | 名量词：层/封/件/条/位 | 数词 + 量词 + 名词
+t: 2
+v: h2 2, yct 3, bct A
+# 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 条/位 HSK 2 (81), 层/封 HSK 3 (160)
+i: 2-010
+n: míng liàngcí 2 | Satuan: 条, 件, 位, 封, 层 | Measure words: 条, 件, 位, 封, 层 | ลักษณนาม: 条 件 位 封 层 | Lượng từ: 条, 件, 位, 封, 层
+fs: 数词 + 量词 + 名词
+k: 层|封|件|条|位
+m: [一二两三四五六七八九十几这那每](层|封|件|条|位)
+id: 层 lantai, 封 surat, 件 baju/urusan, 条 benda panjang (jalan, ikan), 位 orang (sopan).
+en: 层 floors, 封 letters, 件 clothes and matters, 条 long things (roads, fish), 位 people (polite).
+th: 层 ชั้น 封 จดหมาย 件 เสื้อหรือเรื่อง 条 ของยาว (ถนน ปลา) 位 คน (สุภาพ)
+vi: 层 tầng, 封 thư, 件 áo hoặc việc, 条 vật dài (đường, cá), 位 người (lịch sự).
+e: @d 我 想 买 [1 这] [2 件] [3 衣服] 。 | Wǒ xiǎng mǎi zhè jiàn yīfu. | Saya mau beli baju ini. | I'd like to buy this top. | ฉันอยากซื้อเสื้อตัวนี้ | Tôi muốn mua cái áo này.
+e: @d 我 买 了 [1 两] [2 条] [3 裤子{celana|trousers|กางเกง|quần}] 。 | Wǒ mǎi le liǎng tiáo kùzi. | Saya membeli dua celana. | I bought two pairs of trousers. | ฉันซื้อกางเกงสองตัว | Tôi mua hai cái quần.
+e: @s 老师 给 我 写 了 [1 一] [2 封] [3 信{surat|letter|จดหมาย|thư}] 。 | Lǎoshī gěi wǒ xiě le yì fēng xìn. | Guru menulis sepucuk surat untuk saya. | The teacher wrote me a letter. | ครูเขียนจดหมายถึงฉันหนึ่งฉบับ | Thầy đã viết cho tôi một bức thư.
+e: @w [1 这] [2 位] [3 先生] 是 我们 的 新 经理{manajer|manager|ผู้จัดการ|giám đốc} 。 | Zhè wèi xiānsheng shì wǒmen de xīn jīnglǐ. | Bapak ini manajer baru kami. | This gentleman is our new manager. | คุณผู้ชายท่านนี้คือผู้จัดการคนใหม่ของเรา | Vị này là giám đốc mới của chúng tôi.
+e: @y 河{sungai|river|แม่น้ำ|sông} 里 有 [1 一] [2 条] [3 鱼] 。 | Hé li yǒu yì tiáo yú. | Di sungai ada seekor ikan. | There's a fish in the river. | ในแม่น้ำมีปลาตัวหนึ่ง | Trong sông có một con cá.
+e: @w 今天 有 [1 三] [2 位] [3 客人] 。 | Jīntiān yǒu sān wèi kèrén. | Hari ini ada tiga tamu. | There are three guests today. | วันนี้มีแขกสามท่าน | Hôm nay có ba vị khách.
+e: @w 我 收到{terima|receive|ได้รับ|nhận được} 了 [1 两] [2 封] [3 邮件] 。 | Wǒ shōudào le liǎng fēng yóujiàn. | Saya menerima dua surel. | I received two emails. | ฉันได้รับอีเมลสองฉบับ | Tôi đã nhận được hai email.
+e: @w 他 买 了 [1 三] [2 件] [3 礼物{hadiah|gift|ของขวัญ|quà}] 。 | Tā mǎi le sān jiàn lǐwù. | Dia membeli tiga hadiah. | He bought three gifts. | เขาซื้อของขวัญสามชิ้น | Anh ấy đã mua ba món quà.
+
 = E | 不A不B | 不 + A + 不 + B
 t: 10
 v: h2 5
-# 2025 check: for Josh: 不A不B is in the advanced band of the 2025 list (486)
+# 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 不A不B is in the advanced band of the 2025 list (486)
 i: 3-034
 n: bù A bù B | Pas, tidak terlalu …: 不大不小 | Just right: 不大不小 | พอดี: 不大不小 | Vừa phải: 不大不小
 fs: 不 + A + 不 + B
@@ -1361,28 +1111,10 @@ e: @w 您 说 的 话 我 [1 听] [2 得] [3 懂] 。 | Nín shuō de huà wǒ t
 e: @w 这 个 字 我 [1 看] [2 不] [3 懂] 。 | Zhè ge zì wǒ kàn bu dǒng. | Huruf ini tidak bisa saya pahami. | I can't make out this character. | ตัวอักษรนี้ฉันอ่านไม่เข้าใจ | Chữ này tôi xem không hiểu.
 e: @w 今天 的 工作 我 [1 做] [2 不] [3 完] 。 | Jīntiān de gōngzuò wǒ zuò bu wán. | Pekerjaan hari ini tidak akan selesai saya kerjakan. | I can't finish today's work. | งานวันนี้ฉันทำไม่เสร็จ | Công việc hôm nay tôi làm không xong.
 
-= K | 程度补语1：得很/极了/死了 | 形容词 + 得很/极了/死了
-t: 5
-v: h2 3, yct 4
-# 2025 check: for Josh: 得很/极了 HSK 3 (210, 211), 死了 HSK 4 (295); suggested HSK 4
-i: 3-049
-n: chéngdù bǔyǔ 1 | Sekali!: 极了, 死了, 得很 | Extremely!: 极了, 死了, 得很 | มาก ๆ: 极了 死了 得很 | Cực kỳ: 极了, 死了, 得很
-fs: 形容词 + 极了/死了/得很{sekali!|extremely|สุด ๆ|cực kỳ}
-k: 得很|极了|死了
-id: Tingkat tinggi di belakang: 好极了, 累死了, 高兴得很.
-en: High degree after the word: 好极了, 累死了, 高兴得很.
-th: ระดับสูงวางข้างหลัง 好极了 累死了 高兴得很
-vi: Mức độ cao đặt sau: 好极了, 累死了, 高兴得很.
-e: @d 今天 [1 热] [2 死 了] ！ | Jīntiān rè sǐ le! | Hari ini panas banget! | It's boiling today! | วันนี้ร้อนจะตายแล้ว | Hôm nay nóng chết đi được!
-e: @d 这 个 菜 [1 好吃] [2 极 了] 。 | Zhège cài hǎochī jí le. | Masakan ini enak sekali. | This dish is absolutely delicious. | อาหารจานนี้อร่อยสุด ๆ | Món này ngon tuyệt.
-e: @s 考 完 试 ， 大家 都 [1 高兴] [2 极 了] 。 | Kǎo wán shì, dàjiā dōu gāoxìng jí le. | Selesai ujian, semua senang sekali. | After the exam everyone was overjoyed. | สอบเสร็จ ทุกคนดีใจสุด ๆ | Thi xong, mọi người vui vô cùng.
-e: @w 这 个 月 大家 都 [1 忙] [2 得 很] 。 | Zhège yuè dàjiā dōu máng de hěn. | Bulan ini semua orang sibuk sekali. | Everyone's very busy this month. | เดือนนี้ทุกคนยุ่งมาก | Tháng này mọi người đều rất bận.
-e: @y 小 熊猫{panda|panda|แพนด้า|gấu trúc} [1 可爱] [2 极 了] ！ | Xiǎo xióngmāo kě'ài jí le! | Panda kecil itu lucu sekali! | The little panda is so cute! | แพนด้าน้อยน่ารักสุด ๆ | Gấu trúc nhỏ dễ thương quá!
-
 = K | 数量补语3：宾语和动量补语 | 动词 + 了 + 他 + 一次 ／ 动词 + 一次 + 名词
 t: 6
 v: h2 3
-# 2025 check: for Josh: 宾语和动量补语的位置 is not a 2025 row; 动词+动量补语 is HSK 1 (41)
+# 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 宾语和动量补语的位置 is not a 2025 row; 动词+动量补语 is HSK 1 (41)
 i: 3-050
 n: shùliàng bǔyǔ 3 | Kali dan objek: 见过他一次, 去过一次北京 | Times and object: 见过他一次, 去过一次北京 | จำนวนครั้งกับกรรม | Số lần và tân ngữ
 fs: 动词 + 了/过 + 宾语 + 次数
@@ -1402,7 +1134,7 @@ e: @w 我 [1 打] [2 过] [3 您] 电话 [4 两 次] ， 都 没 打通{tersambu
 = K | 数量补语5：动作结束后的时间 | 动词 + 了 + 时间 + 了
 t: 6
 v: h2 4
-# 2025 check: for Josh: 动作结束后的时间 is not a 2025 row
+# 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 动作结束后的时间 is not a 2025 row
 i: 3-052
 n: shùliàng bǔyǔ 5 | Sudah berapa lama sejak: 来中国三年了 | How long since: 来中国三年了 | ผ่านมานานแค่ไหน: 来中国三年了 | Đã bao lâu kể từ: 来中国三年了
 fs: 动词 + 宾语 + 时间 + 了
@@ -1437,28 +1169,6 @@ e: @d 他 第一 次 见 她 就 [1 爱] [2 上] 了 她 。 | Tā dì-yī cì j
 e: @s 请 把 老师 说 的 话 [1 记] [2 下] 来 。 | Qǐng bǎ lǎoshī shuō de huà jì xiàlai. | Tolong catat apa yang guru katakan. | Please note down what the teacher says. | กรุณาจดสิ่งที่ครูพูดไว้ | Hãy ghi lại những gì thầy giáo nói.
 e: @w 这 个 办法 是 小 王 [1 想] [2 出] 来 的 。 | Zhège bànfǎ shì Xiǎo Wáng xiǎng chūlai de. | Cara ini Xiao Wang yang menemukannya. | Xiao Wang came up with this idea. | วิธีนี้เสี่ยวหวังคิดขึ้นมา | Cách này là Tiểu Vương nghĩ ra.
 
-= N | 概数表示法2 | 两三个 / 十几个 / 左右
-t: 2
-v: h2 4, bct A
-# 2025 check: for Josh: 两三个/十几个 have no own row; 左右 is HSK 4 (338); suggested HSK 4
-i: 3-074
-n: gàishù biǎoshìfǎ 2 | Kira-kira: dua-tiga, belasan, sekitar | Roughly: two or three, a dozen or so, about | ประมาณ: สองสาม สิบกว่า ราว ๆ | Khoảng: hai ba, mười mấy, chừng
-fs: 数量 + 左右
-k: 左右|几
-m: [一二两三四五六七八九][二三四五六七八九][个天年本次]|十几|几十|左右
-id: Angka kira-kira: 两三个 = dua-tiga, 十几个 = belasan, 三十岁左右 = sekitar tiga puluh.
-en: Rough numbers: 两三个 two or three, 十几个 a dozen or so, 三十岁左右 about thirty.
-th: ตัวเลขโดยประมาณ 两三个 สองสาม 十几个 สิบกว่า 三十岁左右 ราวสามสิบ
-vi: Số ước lượng: 两三个 hai ba cái, 十几个 mười mấy, 三十岁左右 khoảng ba mươi.
-e: @d 我 [1 十 点] [2 左右] 到 家 。 | Wǒ shí diǎn zuǒyòu dào jiā. | Saya sampai rumah sekitar jam sepuluh. | I'll be home around ten. | ฉันถึงบ้านประมาณสิบโมง | Tôi về đến nhà khoảng mười giờ.
-e: @d 这 双 鞋 [1 三 百 块] [2 左右] 。 | Zhè shuāng xié sānbǎi kuài zuǒyòu. | Sepatu ini sekitar tiga ratus yuan. | These shoes are about 300 yuan. | รองเท้าคู่นี้ประมาณสามร้อยหยวน | Đôi giày này khoảng ba trăm tệ.
-e: @d 他 [1 一 米 八] [2 左右] 。 | Tā yì mǐ bā zuǒyòu. | Tingginya sekitar satu meter delapan puluh. | He's about 1.8 metres tall. | เขาสูงประมาณหนึ่งเมตรแปดสิบ | Anh ấy cao khoảng một mét tám.
-e: @s 每 天 学 [1 一 个 小时] [2 左右] 就 够{cukup|enough|พอ|đủ} 了 。 | Měi tiān xué yí ge xiǎoshí zuǒyòu jiù gòu le. | Belajar sekitar satu jam sehari sudah cukup. | About an hour of study a day is enough. | เรียนวันละประมาณหนึ่งชั่วโมงก็พอ | Mỗi ngày học khoảng một tiếng là đủ.
-e: @w 这 次 会议 大概 有 [1 五 十 个 人] [2 左右] 参加 。 | Zhè cì huìyì dàgài yǒu wǔshí ge rén zuǒyòu cānjiā. | Rapat kali ini dihadiri sekitar lima puluh orang. | About fifty people will attend this meeting. | การประชุมครั้งนี้มีคนเข้าร่วมประมาณห้าสิบคน | Cuộc họp lần này có khoảng năm mươi người tham dự.
-e: @w 公司 有 [1 三 百] [2 左右] 个 人 。 | Gōngsī yǒu sān bǎi zuǒyòu gè rén. | Perusahaan punya sekitar tiga ratus orang. | The company has about three hundred people. | บริษัทมีพนักงานราวสามร้อยคน | Công ty có khoảng ba trăm người.
-e: @w 会议 [1 两 个 小时] [2 左右] 。 | Huìyì liǎng gè xiǎoshí zuǒyòu. | Rapat berlangsung sekitar dua jam. | The meeting takes around two hours. | การประชุมใช้เวลาราวสองชั่วโมง | Cuộc họp khoảng hai tiếng.
-e: @w 这 台{unit|(measure word for machines)|เครื่อง|chiếc} 电脑 [1 五 千 块] [2 左右] 。 | Zhè tái diànnǎo wǔ qiān kuài zuǒyòu. | Komputer ini harganya sekitar lima ribu yuan. | This computer costs around five thousand yuan. | คอมพิวเตอร์เครื่องนี้ราคาราวห้าพันหยวน | Chiếc máy tính này giá khoảng năm nghìn đồng.
-
 = E | 用"一点儿也不……"表示强调 | 一点儿也不 + 形容词
 t: 10
 v: h2 3, yct 4
@@ -1477,30 +1187,10 @@ e: @s 今天 的 考试 [1 一点儿 也 不] [2 难] 。 | Jīntiān de kǎosh�
 e: @w 这 个 工作 [1 一点儿 也 不] [2 轻松{ringan|easy|สบาย|nhẹ nhàng}] 。 | Zhège gōngzuò yìdiǎnr yě bù qīngsōng. | Pekerjaan ini sama sekali tidak santai. | This job is anything but easy. | งานนี้ไม่สบายเลยสักนิด | Công việc này không nhẹ nhàng chút nào.
 e: @y 这 杯 牛奶 [1 一点儿 也 不] [2 甜] 。 | Zhè bēi niúnǎi yìdiǎnr yě bù tián. | Susu ini sama sekali tidak manis. | This milk isn't sweet at all. | นมแก้วนี้ไม่หวานเลยสักนิด | Cốc sữa này không ngọt chút nào.
 
-= E | 用反问句表示强调 | 不是……吗？ ／ 难道……吗？
-t: 10
-v: h2 4
-# 2025 check: for Josh: 不是……吗 HSK 3 (214), 难道……吗 HSK 4 (297); suggested HSK 4
-i: 3-076
-n: yòng fǎnwènjù biǎoshì qiángdiào | "Masa sih …?": pertanyaan yang menegaskan | "Isn't it …?": questions that insist | "ไม่ใช่ … หรือ": คำถามเชิงยืนยัน | "Chẳng lẽ …?": câu hỏi nhấn mạnh
-fs: 不是/难道 + 句子 + 吗
-k: 不是|难道
-m: (不是|难道).{1,12}吗
-id: Pertanyaan yang sebenarnya menegaskan: 你不是知道吗？ = kamu kan tahu!
-en: A question that really insists: 你不是知道吗？ is you know, don't you!
-th: คำถามที่จริง ๆ คือการยืนยัน 你不是知道吗？ คือเธอก็รู้นี่
-vi: Câu hỏi thực chất để khẳng định: 你不是知道吗？ là bạn biết mà!
-ex: 你不是去过北京吗？ | Nǐ bú shì qùguo Běijīng ma? | Kamu kan pernah ke Beijing? | Haven’t you been to Beijing? | เธอเคยไปปักกิ่งไม่ใช่เหรอ | Chẳng phải bạn đã đến Bắc Kinh rồi sao?
-e: @d 你 [1 不是] [2 说 今天 不 来] [3 吗] ？ | Nǐ bú shì shuō jīntiān bù lái ma? | Bukannya kamu bilang hari ini tidak datang? | Didn't you say you weren't coming today? | เธอไม่ได้บอกว่าวันนี้ไม่มาเหรอ | Chẳng phải bạn nói hôm nay không đến sao?
-e: @d [1 难道] [2 你 不 认识 我 了] [3 吗] ？ | Nándào nǐ bú rènshi wǒ le ma? | Masa kamu tidak kenal saya lagi? | Don't tell me you don't recognise me? | หรือว่าเธอจำฉันไม่ได้แล้ว | Lẽ nào bạn không nhận ra tôi nữa?
-e: @d 这 [1 不是] [2 你 的 手机] [3 吗] ？ | Zhè bú shì nǐ de shǒujī ma? | Bukankah ini HP kamu? | Isn't this your phone? | นี่ไม่ใช่มือถือของเธอเหรอ | Đây chẳng phải điện thoại của bạn sao?
-e: @s [1 难道] [2 你 还 没 做 作业] [3 吗] ？ | Nándào nǐ hái méi zuò zuòyè ma? | Masa kamu belum mengerjakan PR? | Don't tell me you haven't done your homework yet? | หรือว่าเธอยังไม่ได้ทำการบ้าน | Lẽ nào em vẫn chưa làm bài tập?
-e: @w 会议 [1 不是] [2 三 点 开始] [3 吗] ？ 怎么 还 没 人 ？ | Huìyì bú shì sān diǎn kāishǐ ma? Zěnme hái méi rén? | Bukannya rapat mulai jam tiga? Kok belum ada orang? | Doesn't the meeting start at three? Why is nobody here? | ประชุมไม่ใช่เริ่มบ่ายสามเหรอ ทำไมยังไม่มีใคร | Chẳng phải cuộc họp bắt đầu lúc ba giờ sao? Sao chưa có ai?
-
 = E | 用"是"强调 | 主语 + 是 + 动词/形容词
 t: 10
 v: h2 4
-# 2025 check: for Josh: 用"是"强调 is not a 2025 row
+# 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 用"是"强调 is not a 2025 row
 i: 3-077
 n: yòng "shì" qiángdiào | "Memang …": 是 yang ditekan | "It really is …": stressed 是 | "… จริง ๆ": 是 เน้น | "Đúng là …": 是 nhấn mạnh
 fs: 主语 + 是{memang|really|จริง ๆ|đúng là} + 形容词/动词
@@ -1741,7 +1431,7 @@ e: @w 今天 [1 一] [2 封] [3 邮件] [4 都] [5 没] 收 到 。 | Jīntiān 
 = F | 刚……就…… | 刚 A，就 B
 t: 9
 v: h2 3, yct 4, bct A
-# 2025 check: for Josh: 刚……就…… is not a 2025 row (刚 is HSK 3, 166)
+# 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 刚……就…… is not a 2025 row (刚 is HSK 3, 166)
 i: 3-082
 n: gāng……jiù | "Baru saja …, langsung …": 刚……就 | "Just …, and right away …": 刚……就 | "เพิ่ง … ก็ …": 刚……就 | "Vừa mới … thì đã …": 刚……就
 fs: 主语 + 刚 + 动作1 ， 就 + 动作2
@@ -1843,3 +1533,46 @@ e: @d 你 [1 或者] [2 坐 地铁] ， [3 或者] [4 打 车] ， 都 很 方�
 e: @d 晚饭 [1 或者] [2 吃 饺子] ， [3 或者] [4 吃 面条{mi|noodles|บะหมี่|mì}] ， 你 选 吧 。 | Wǎnfàn huòzhě chī jiǎozi, huòzhě chī miàntiáo, nǐ xuǎn ba. | Makan malam pangsit atau mi, kamu pilih. | Dumplings or noodles for dinner, you choose. | มื้อเย็นกินเกี๊ยวหรือบะหมี่ เธอเลือกเลย | Bữa tối ăn sủi cảo hoặc ăn mì, bạn chọn đi.
 e: @s 有 问题 [1 或者] [2 问 老师] ， [3 或者] [4 问 同学] 。 | Yǒu wèntí huòzhě wèn lǎoshī, huòzhě wèn tóngxué. | Kalau ada pertanyaan, tanya guru atau teman. | If you have questions, ask the teacher or a classmate. | มีคำถามก็ถามครูหรือไม่ก็ถามเพื่อน | Có thắc mắc thì hỏi thầy hoặc hỏi bạn.
 e: @w 您 [1 或者] [2 打 电话] ， [3 或者] [4 发 邮件] ， 我们 都 会 尽快{secepatnya|as soon as possible|โดยเร็วที่สุด|càng sớm càng tốt} 回复 。 | Nín huòzhě dǎ diànhuà, huòzhě fā yóujiàn, wǒmen dōu huì jǐnkuài huífù. | Anda bisa menelepon atau mengirim email, kami akan segera membalas. | Call or email us; we'll reply as soon as we can. | ท่านจะโทรหรือส่งอีเมลก็ได้ เราจะตอบกลับโดยเร็ว | Anh có thể gọi điện hoặc gửi email, chúng tôi sẽ trả lời sớm nhất.
+
+= F | 承接复句 | ……，然后/就……
+t: 9
+v: h2 3, yct 4, bct A
+# 2025: moved from HSK 2 to the suggested level (15 Dec 2026): ……，然后/就…… has no own row; 先……，再/然后…… is HSK 3 (230)
+i: 2-062
+n: chéngjiē fùjù | Dulu …, lalu …: 然后 | First …, then …: 然后 | ก่อน … แล้วก็ …: 然后 | Trước …, sau đó …: 然后
+fs: 先 + 动作1{tindakan 1|action 1|การกระทำ 1|việc 1} ， 然后 + 动作2{tindakan 2|action 2|การกระทำ 2|việc 2}
+k: 然后|就
+m: ，(然后|就)
+id: Kalimat berurutan: ini dulu, lalu itu: 先吃饭，然后去看电影.
+en: One thing after another: 先吃饭，然后去看电影.
+th: ประโยคต่อเนื่อง ทำสิ่งนี้ก่อนแล้วจึงสิ่งนั้น 先吃饭，然后去看电影
+vi: Câu nối tiếp: việc này trước rồi việc kia: 先吃饭，然后去看电影.
+e: @d 我们 [1 先] [2 吃 饭] ， [3 然后] [4 去 看 电影] 。 | Wǒmen xiān chī fàn, ránhòu qù kàn diànyǐng. | Kita makan dulu, lalu nonton film. | Let's eat first, then see a film. | เรากินข้าวก่อน แล้วค่อยไปดูหนัง | Chúng ta ăn cơm trước, rồi đi xem phim.
+e: @d 你 [1 先] [2 往 前 走] ， [3 然后] [4 往 右 拐{belok|turn|เลี้ยว|rẽ}] 。 | Nǐ xiān wǎng qián zǒu, ránhòu wǎng yòu guǎi. | Jalan lurus dulu, lalu belok kanan. | Go straight first, then turn right. | เดินตรงไปก่อน แล้วเลี้ยวขวา | Bạn đi thẳng trước, sau đó rẽ phải.
+e: @s 请 [1 先] [2 听 一 遍{kali (dari awal sampai akhir)|time (all the way through)|รอบ|lượt}] ， [3 然后] [4 回答{menjawab|answer|ตอบ|trả lời} 问题] 。 | Qǐng xiān tīng yí biàn, ránhòu huídá wèntí. | Dengarkan dulu sekali, lalu jawab pertanyaannya. | Listen once first, then answer the questions. | ฟังหนึ่งรอบก่อน แล้วตอบคำถาม | Hãy nghe một lần trước, sau đó trả lời câu hỏi.
+e: @w 我 [1 先] [2 看 一下 合同{kontrak|contract|สัญญา|hợp đồng}] ， [3 然后] [4 给 您 回 电话] 。 | Wǒ xiān kàn yíxià hétong, ránhòu gěi nín huí diànhuà. | Saya baca kontraknya dulu, lalu menelepon Anda kembali. | I'll look over the contract first, then call you back. | ผมขอดูสัญญาก่อน แล้วจะโทรกลับหาคุณครับ | Tôi xem hợp đồng trước, sau đó gọi lại cho anh.
+e: @y 我 [1 先] [2 刷牙{sikat gigi|brush my teeth|แปรงฟัน|đánh răng}] ， [3 然后] [4 睡觉] 。 | Wǒ xiān shuā yá, ránhòu shuìjiào. | Aku sikat gigi dulu, lalu tidur. | I brush my teeth first, then go to bed. | ฉันแปรงฟันก่อน แล้วค่อยนอน | Tớ đánh răng trước, sau đó đi ngủ.
+e: @w 我们 [1 先] [2 开 会] ， [3 然后] [4 一起 吃 饭] 。 | Wǒmen xiān kāi huì, ránhòu yìqǐ chī fàn. | Kita rapat dulu, lalu makan bersama. | We'll have the meeting first and then eat together. | เราประชุมก่อน แล้วค่อยกินข้าวด้วยกัน | Chúng ta họp trước, sau đó cùng ăn cơm.
+e: @w 请 您 [1 先] [2 填{mengisi|fill in|กรอก|điền} 表] ， [3 然后] [4 交 给 秘书{sekretaris|secretary|เลขา|thư ký}] 。 | Qǐng nín xiān tián biǎo, ránhòu jiāo gěi mìshū. | Mohon isi formulir dulu, lalu serahkan kepada sekretaris. | Please fill in the form first and then hand it to the secretary. | กรุณากรอกแบบฟอร์มก่อน แล้วส่งให้เลขา | Xin ông/bà điền biểu mẫu trước, sau đó nộp cho thư ký.
+e: @w 我 [1 先] [2 给 您 打 电话] ， [3 然后] [4 发{kirim|send|ส่ง|gửi} 邮件{email|email|อีเมล|email}] 。 | Wǒ xiān gěi nín dǎ diànhuà, ránhòu fā yóujiàn. | Saya telepon Anda dulu, lalu kirim surel. | I'll call you first and then send an email. | ฉันจะโทรหาท่านก่อน แล้วส่งอีเมล | Tôi sẽ gọi điện cho ông/bà trước, sau đó gửi email.
+
+= F | 递进复句 | ……，而且……
+t: 9
+v: h2 3, yct 4, bct A
+# 2025: moved from HSK 2 to the suggested level (15 Dec 2026): ……，而且…… has no own row; 不但……，而且…… is HSK 3 (235)
+i: 2-063
+n: dìjìn fùjù | "Lagi pula …": 而且 | "What's more …": 而且 | "ยิ่งไปกว่านั้น …": 而且 | "Hơn nữa …": 而且
+fs: 分句1 ， 而且 + 分句2
+k: 而且
+id: 而且 = lagi pula, menambah sesuatu yang lebih: 他会说汉语，而且说得很好.
+en: 而且 is and what's more: 他会说汉语，而且说得很好.
+th: 而且 คือยิ่งกว่านั้น 他会说汉语，而且说得很好
+vi: 而且 là hơn nữa: 他会说汉语，而且说得很好.
+e: @d [1 这 家 店 很 便宜] ， [2 而且] [3 很 干净{bersih|clean|สะอาด|sạch}] 。 | Zhè jiā diàn hěn piányi, érqiě hěn gānjìng. | Toko ini murah, dan juga bersih. | This place is cheap, and clean too. | ร้านนี้ถูกและสะอาดด้วย | Quán này rẻ, mà lại sạch sẽ.
+e: @d [1 他 会 说 英语] ， [2 而且] [3 说 得 很 好] 。 | Tā huì shuō Yīngyǔ, érqiě shuō de hěn hǎo. | Dia bisa bahasa Inggris, bahkan bagus sekali. | He speaks English, and speaks it well. | เขาพูดภาษาอังกฤษได้ แถมพูดเก่งด้วย | Anh ấy biết nói tiếng Anh, mà nói rất giỏi.
+e: @s [1 这 本 书 很 有意思] ， [2 而且] [3 不 难{sulit|difficult|ยาก|khó}] 。 | Zhè běn shū hěn yǒu yìsi, érqiě bù nán. | Buku ini menarik, dan juga tidak sulit. | This book is interesting, and not hard either. | หนังสือเล่มนี้น่าสนใจ แถมไม่ยากด้วย | Quyển sách này thú vị, mà lại không khó.
+e: @w [1 他 工作 很 认真] ， [2 而且] [3 从来 不 迟到{terlambat|be late|มาสาย|đến muộn}] 。 | Tā gōngzuò hěn rènzhēn, érqiě cónglái bù chídào. | Dia bekerja dengan serius, dan tidak pernah terlambat. | He's conscientious and never late. | เขาทำงานจริงจัง และไม่เคยมาสายเลย | Anh ấy làm việc rất nghiêm túc, mà chưa bao giờ đến muộn.
+e: @y [1 小 狗 很 聪明{pintar|clever|ฉลาด|thông minh}] ， [2 而且] [3 很 听话{penurut|obedient|เชื่อฟัง|nghe lời}] 。 | Xiǎo gǒu hěn cōngming, érqiě hěn tīnghuà. | Anak anjing itu pintar, dan juga penurut. | The puppy is clever, and well-behaved too. | ลูกหมาฉลาดและเชื่อฟังด้วย | Chó con rất thông minh, mà còn rất nghe lời.
+e: @w [1 这 个 办法{cara|way|วิธี|cách} 很 好] ， [2 而且] [3 不 贵] 。 | Zhè ge bànfǎ hěn hǎo, érqiě bú guì. | Cara ini bagus dan juga tidak mahal. | This method is good and not expensive. | วิธีนี้ดีและไม่แพงด้วย | Cách này rất tốt, hơn nữa không đắt.
+e: @w [1 经理{manajer|manager|ผู้จัดการ|giám đốc} 同意 了] ， [2 而且] [3 很 满意{puas|satisfied|พอใจ|hài lòng}] 。 | Jīnglǐ tóngyì le, érqiě hěn mǎnyì. | Manajer setuju, bahkan sangat puas. | The manager agreed, and was very satisfied too. | ผู้จัดการเห็นด้วย และพอใจมากด้วย | Giám đốc đã đồng ý, hơn nữa còn rất hài lòng.
+e: @w [1 这 家 饭店 很 干净{bersih|clean|สะอาด|sạch}] ， [2 而且] [3 离 公司 很 近] 。 | Zhè jiā fàndiàn hěn gānjìng, érqiě lí gōngsī hěn jìn. | Hotel ini bersih dan juga dekat dengan perusahaan. | This hotel is clean, and it's also close to the company. | โรงแรมนี้สะอาดและอยู่ใกล้บริษัทด้วย | Khách sạn này sạch sẽ, hơn nữa gần công ty.
