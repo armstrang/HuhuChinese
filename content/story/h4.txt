@@ -129,7 +129,7 @@ vi: Tháng sau Ngải Na sẽ thi tiếng Trung, dạo này cô ấy luôn thấ
 new: 信心 预习 课堂 日记 词语 例子 自学 收听 试题 答案 功课 作文 流利 普通话 笔试 分数
 q: 艾娜最近为什么没有信心？ | A=她觉得自己提高得太慢 | B=她没有时间学习 | C=她的老师太严格 | A | Kenapa Ai Na akhir-akhir ini tidak percaya diri? | Why has Ai Na lost confidence lately? | ทำไมช่วงนี้อ้ายน่าไม่มั่นใจ | Vì sao dạo này Ngải Na không tự tin?
 q: 你以前是怎么学外语的？ | A=每天写日记 | B=每天早上听广播 | C=常常跟老师聊天 | B | Dulu bagaimana kamu belajar bahasa asing? | How did you learn a foreign language before? | เมื่อก่อนคุณเรียนภาษาต่างประเทศอย่างไร | Trước đây bạn học ngoại ngữ thế nào?
-q: 做题以后，你建议艾娜怎么做？ | A=多做几遍同样的题 | B=把答案背下来 | C=想一想错的原因 | C | Setelah mengerjakan soal, apa saran kamu untuk Ai Na? | After doing practice questions, what did you suggest Ai Na do? | หลังทำโจทย์แล้ว คุณแนะนำให้อ้ายน่าทำอย่างไร | Làm đề xong, bạn khuyên Ngải Na làm gì?
+q: 做题以后，你建议艾娜怎么做？ | A=多做几遍同样的题 | B=把答案记下来 | C=想一想错的原因 | C | Setelah mengerjakan soal, apa saran kamu untuk Ai Na? | After doing practice questions, what did you suggest Ai Na do? | หลังทำโจทย์แล้ว คุณแนะนำให้อ้ายน่าทำอย่างไร | Làm đề xong, bạn khuyên Ngải Na làm gì?
 
 ## h4-11
 cast: ni zhengximo

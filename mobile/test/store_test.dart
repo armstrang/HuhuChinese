@@ -32,6 +32,23 @@ void main() {
     expect(validProgressRows('mm_stats', st), isTrue);
   });
 
+  test('schema 4 (HSK 2025 words): 4:背 moves to 5:背, 6:盛 starts again, once (more in word_moves_test)', () {
+    final s = Store(MemoryBackend({
+      'xc_schema': '3',
+      'mm_stats': '{"4:背":[3,1,8],"6:盛":[2,0,5]}',
+      'xc_log': '[[100,"6:盛","m",3,20,0,0]]',
+    }))
+      ..open();
+    s.migrate({'4:背', '5:背', '6:盛'});
+    expect(s.get('xc_schema', 0), Store.schema);
+    expect((s.get('mm_stats', {}) as Map).keys, ['5:背']);
+    expect(((s.get('xc_log', []) as List).single as List)[1], '6:盛~');
+    s.put('mm_stats', '{"5:背":[3,1,8],"6:盛":[1,0,1]}');
+    s.put('xc_schema', '3');
+    s.migrate({'4:背', '5:背', '6:盛'});
+    expect((s.get('mm_stats', {}) as Map).keys.toSet(), {'5:背', '6:盛'});
+  });
+
   test('a store that already moved ignores v1.x data', () {
     final be = MemoryBackend({'xc_schema': '3', 'mm_stats': '{"1:八":[1,0,2]}'});
     final s = Store(be)..open(legacy: {'mm_stats': '{"1:爱":[3,1,4]}'});

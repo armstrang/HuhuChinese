@@ -125,10 +125,30 @@ def fill(text, var, key='zh'):
     return SLOT.sub(one, text)
 
 
+def word_id(by_h, w, s, lv):
+    """the id of the word the reader read: the entry whose reading is the one read (空 kòng is 4:空:kong4, not 4:空),
+    at the reader's level when it has one there, else at the lowest level that has it; its level's first entry when no
+    reading matches (一 and 不 after their tone change)"""
+    if not 1 <= lv <= 6:
+        return ''
+    cand = by_h.get(w, [])
+    read = [x.lower() for x in s]
+    same = [d for d in cand if [x.lower() for x in d['s']] == read]
+    pick = next((d for d in same if d['l'] == lv), None) or min(same, key=lambda d: d['l'], default=None)
+    if pick is None:
+        pick = next((d for d in cand if d['l'] == lv and not d.get('k')), None)
+    if pick is None:
+        return f'{lv}:{w}'
+    return f"{pick['l']}:{pick['h']}" + (f":{pick['k']}" if pick.get('k') else '')
+
+
 def build(vocab):
     vocab = [d for d in vocab if d['l'] <= 6]
     rd = make_speak.Reader(vocab)
     sylset = syllable_set(vocab)
+    by_h = {}
+    for d in vocab:
+        by_h.setdefault(d['h'], []).append(d)
     with open(SRC, encoding='utf8') as f:
         talks = json.load(f)
     lines, left = [], []
@@ -158,7 +178,7 @@ def build(vocab):
             if len(syls) != len(han):
                 left.append((sc['id'], turn, 'count'))
                 continue
-            ws = [[len(w), f'{lv}:{w}' if 1 <= lv <= 6 else ''] for w, _, lv in words]
+            ws = [[len(w), word_id(by_h, w, s, lv)] for w, s, lv in words]
             lines.append([sc['id'], turn, sc['lv'], zh, ' '.join(syls), ws, 0 if slotted else 1])
     return lines, left
 

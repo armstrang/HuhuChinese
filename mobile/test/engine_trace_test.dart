@@ -126,6 +126,10 @@ class Replay {
     ms = (tr['time'] as num).toInt();
     v = Vocab(loadVocab(band: tr['band'] == true));
     final saved = (tr['saved'] as Map).map((k, x) => MapEntry('$k', '$x'));
+    // the traces check the engine's arithmetic on their own data, which follows the word list as it is: the HSK 2025
+    // word moves (Store schema 4, data/word_moves.dart) are tested in word_moves_test and do not run here
+    final note = saved['xc_note'] == null ? <String, dynamic>{} : Map<String, dynamic>.from(json.decode(saved['xc_note']!) as Map);
+    saved['xc_note'] = jsJson(note..['w25'] = 1);
     final st = Store(MemoryBackend(saved));
     st.open();
     st.migrate(v.data.map((d) => d.id).toSet().union(loadVocab(band: true).map((d) => d.id).toSet()));

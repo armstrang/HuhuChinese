@@ -10,6 +10,8 @@
 ///   2  v1.8–v1.11   + xc_mem, xc_log, xc_logA, xc_goal, xc_w, xc_fit, xc_onb, xc_lvl, xc_rem, xc_tests, xc_rest,
 ///                   xc_game, xc_amb, xc_note
 ///   3  v1.12        everything in IndexedDB; new: xc_days, xc_bk (later versions only added keys)
+///   4  v2.0.8       the HSK 2025 word changes: progress of the few ids that changed meaning is moved or cleared
+///                   ([word_moves.dart]); `xc_note['w25']` marks it done, so a damaged xc_schema never runs it again
 /// Migrations run in order, once, on the data in memory, and never delete a key.
 library;
 
@@ -20,6 +22,7 @@ import 'dart:isolate';
 import '../engine/js.dart';
 import 'progress_marks.dart' show salvageNote;
 import 'progress_rows.dart';
+import 'word_moves.dart';
 
 abstract class KvBackend {
   Map<String, String> loadAll();
@@ -168,7 +171,7 @@ class FileBackend implements KvBackend {
 }
 
 class Store {
-  static const schema = 3;
+  static const schema = 4;
   final KvBackend backend;
   final Map<String, String> _mem = {};
   final Set<String> _dirty = {};
@@ -410,11 +413,69 @@ class Store {
     put('mm_stats', jsJson(out));
   }
 
+  /// True when the raw text of a word-keyed value names one of the ids [wordMoves2025] / [wordResets2025] touch:
+  /// a cheap look, so a store without them is never decoded here (the engine decodes it once, right after).
+  bool _names2025(String k) {
+    final v = _mem[k];
+    if (v == null) return false;
+    for (final id in [...wordMoves2025.keys, ...wordResets2025]) {
+      if (v.contains('"$id"') || v.contains('"$id|') || v.contains('|$id"')) return true;
+    }
+    return false;
+  }
+
+  bool get _w25Done {
+    final n = _mem.containsKey('xc_note') ? _j('xc_note') : null;
+    return n is Map && n['w25'] == 1;
+  }
+
+  /// `xc_note['w25'] = 1`, only on a store that holds word progress (an empty store gets no xc_ key from this)
+  void _markW25() {
+    if (_w25Done) return;
+    if (!_mem.containsKey('mm_stats') && !_mem.containsKey('xc_mem') && !_mem.containsKey('xc_log')) return;
+    if (_protected.contains('xc_note')) return;
+    final n = _mem.containsKey('xc_note') ? _j('xc_note') : null;
+    if (_mem.containsKey('xc_note') && n is! Map) return;
+    final out = n is Map ? Map<String, dynamic>.from(n) : <String, dynamic>{};
+    out['w25'] = 1;
+    put('xc_note', jsJson(out));
+  }
+
+  /// schema 3 → 4: the HSK 2025 word changes ([word_moves.dart]). Rows move to the id that now carries the learned
+  /// meaning, or are cleared; answer-log rows of a cleared word stay under its retired id. Once only ([_markW25]).
+  void _m3() {
+    if (_w25Done) return;
+    final names = {for (final k in const ['xc_mem', 'mm_stats', 'xc_log', 'xc_logA', 'xc_ear']) k: _names2025(k)};
+    if (names.values.any((b) => b)) {
+      final mem = names['xc_mem']! ? _j('xc_mem') : null, st = names['mm_stats']! ? _j('mm_stats') : null;
+      // a move is left out when its new id already has a row (that row was made on the new meaning); the raw text
+      // is enough to tell, so nothing is decoded for it
+      final moves = <String, String>{};
+      wordMoves2025.forEach((from, to) {
+        if ((_mem['xc_mem'] ?? '').contains('"$to"') || (_mem['mm_stats'] ?? '').contains('"$to"')) return;
+        moves[from] = to;
+      });
+      void keep(String k, Object? v) {
+        if (v != null && !_protected.contains(k)) put(k, jsJson(v));
+      }
+
+      if (mem != null) keep('xc_mem', remapRows(mem, moves));
+      if (st != null) keep('mm_stats', remapRows(st, moves));
+      for (final k in const ['xc_log', 'xc_logA']) {
+        if (names[k]!) keep(k, remapLog(_j(k), moves));
+      }
+      if (names['xc_ear']!) keep('xc_ear', remapEar(_j('xc_ear'), moves));
+    }
+    _markW25();
+  }
+
   void migrate(Set<String> ids) {
     from = version();
     for (var v = from; v < schema; v++) {
       if (v == 1) _m1(ids);
+      if (v == 3) _m3();
     }
+    _markW25();
     if (_j('xc_schema') != schema) put('xc_schema', '$schema');
     flush();
   }

@@ -441,6 +441,27 @@ void main() {
     expect((b.note['sy'] as Map)['g'], contains(mod.id));
   });
 
+  test('a v2.0.7 learner who opens BCT first keeps the modules finished before the patches (QA final F3)', () async {
+    final a = await bootFresh();
+    await a.ensureBct();
+    a.note['sy2'] = 1;
+    a.note['sy3'] = 1;
+    a.note.remove('sy4'); // a phone coming from v2.0.7: the HSK 2025 step has not run
+    final mods = [...SyllabusEngine.bctModulesFor(a, 'a'), ...SyllabusEngine.bctModulesFor(a, 'b')];
+    final mod = mods.firstWhere((m) => m.grammar.any((g) => g.practisable && !syllabusBctGrammarV3[m.id]!.contains(g.id)));
+    for (final id in syllabusBctGrammarV3[mod.id]!) {
+      a.gprog.j[id] = [1, 1, a.lm.now(), 1, 1];
+    }
+    a.note['sy'] = <String, dynamic>{};
+    a.saveNote();
+    SyllabusEngine.clearCache();
+    // straight to the BCT book: progressFor (HSK) is never asked first
+    final p = SyllabusEngine.bctProgressFor(a, mod.book).firstWhere((p) => p.mod.id == mod.id);
+    expect(a.note['sy4'], 1);
+    expect(p.grammarDone, isTrue);
+    expect((a.note['sy'] as Map)['g'], contains(mod.id));
+  });
+
   test('BCT A & B curriculum modules and 5-skill telemetry compute cleanly with zero jargon or forbidden words', () async {
     final a = await bootFresh(withProgress: true);
     await a.ensureBct();

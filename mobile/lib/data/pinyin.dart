@@ -2,7 +2,8 @@
 /// letters the word data and the four languages use are listed here.
 library;
 
-const _toneMarks = {1: 'āēīōūǖĀĒĪŌŪǕ', 2: 'áéíóúǘÁÉÍÓÚǗ', 3: 'ǎěǐǒǔǚǍĚǏǑǓǙ', 4: 'àèìòùǜÀÈÌÒÙǛ'};
+// syllabic n and m carry tones too (嗯 ǹg): ń ḿ 2, ň 3, ǹ 4
+const _toneMarks = {1: 'āēīōūǖĀĒĪŌŪǕ', 2: 'áéíóúǘÁÉÍÓÚǗńḿŃḾ', 3: 'ǎěǐǒǔǚǍĚǏǑǓǙňŇ', 4: 'àèìòùǜÀÈÌÒÙǛǹǸ'};
 
 final Map<int, int> _toneByRune = () {
   final out = <int, int>{};

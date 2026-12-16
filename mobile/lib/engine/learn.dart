@@ -1049,6 +1049,8 @@ class LM {
     'ū': ('u', 1), 'ú': ('u', 2), 'ǔ': ('u', 3), 'ù': ('u', 4),
     'ǖ': ('v', 1), 'ǘ': ('v', 2), 'ǚ': ('v', 3), 'ǜ': ('v', 4),
     'ü': ('v', 0),
+    // syllabic n and m (嗯 ǹg, ńg, ňg; 呣 ḿ): QA final retest F2
+    'ń': ('n', 2), 'ň': ('n', 3), 'ǹ': ('n', 4), 'ḿ': ('m', 2),
   };
 
   static final _pyCleanRe = RegExp(r"[\s'’\-·]");
@@ -3911,6 +3913,12 @@ String composePinyin(String s) {
     final c = comb[r];
     if (c != null && out.isNotEmpty && vow.containsKey(out.last)) {
       out[out.length - 1] = vow[out.last]![c];
+      continue;
+    }
+    // syllabic n / m: only the marks that exist as letters (ń ň ǹ, ḿ)
+    final nm = c == null || out.isEmpty ? null : const {'n': ['', 'ń', 'ň', 'ǹ'], 'm': ['', 'ḿ', '', '']}[out.last]?[c];
+    if (nm != null && nm.isNotEmpty) {
+      out[out.length - 1] = nm;
       continue;
     }
     out.add(String.fromCharCode(r));

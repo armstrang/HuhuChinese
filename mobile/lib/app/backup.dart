@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../data/progress_rows.dart';
 import '../data/progress_marks.dart';
+import '../data/word_moves.dart' show remapBackupPayload;
 import '../data/words.dart' show langs;
 import '../engine/js.dart';
 import '../engine/model.dart';
@@ -142,6 +143,9 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs, bool heavy
     // the marks follow the rules of two dialogues per HSK 3–6 chapter (Dec 2026); a backup without it is converted.
     // 3 (v2.1): chapters finished before the patterns had to be used in their dialogues are already in `dn`
     'syv': 4,
+    // the word rows already follow the HSK 2025 word changes (data/word_moves.dart); a backup without it, from v2.0.7
+    // or older (also a Drive copy a phone still on v2.0.7 uploads), is moved and cleared the same way on restore
+    'w25': 1,
     // the guided lessons (2.1, app/lesson/marks.dart): steps, scores, seals (`note['sl']`) and the days a chapter's
     // pattern was used right (`note['sp']`); always written like `sy`, so a full replace sets them exactly
     'sl': LessonMarks.clean(a.note['sl']) ?? <String, dynamic>{},
@@ -308,6 +312,7 @@ bool _hasMagic(Uint8List b) {
 Future<Restore?> _parsePayloadMap(App a, Object? o) async {
   if (o is! Map || o['app'] != 'xueci' || o['stats'] is! Map) return null;
   if (o.containsKey('v') && !const {1, 2, 3}.contains(o['v'])) return null;
+  if (o['w25'] != 1) remapBackupPayload(o);
   for (final key in progressSections) {
     if (o.containsKey(key) && !validMarks(key, o[key])) return null;
   }
@@ -357,7 +362,8 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
     for (final item in rawLogs) {
       final e = LogE.fromJson(item);
       if (e == null) return null;
-      if (known(e.id)) parsed.add(e);
+      // a cleared word's rows (data/word_moves.dart) keep their place under its retired id, for the practice days
+      if (known(e.id) || (e.id.endsWith('~') && known(e.id.substring(0, e.id.length - 1)))) parsed.add(e);
       if (parsed.length >= 30000) break;
     }
     logs = parsed;

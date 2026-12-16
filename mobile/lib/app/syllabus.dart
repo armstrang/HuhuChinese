@@ -1010,6 +1010,8 @@ class SyllabusEngine {
   }
 
   static List<BctModuleProgress> bctProgressFor(App a, String book) {
+    // the one-time steps run here too: a learner who opens BCT first never passed through progressFor (QA final F3)
+    _keepOldSeals(a);
     final mods = bctModulesFor(a, book);
     final sy = _sy(a);
     final toSet = _strSet(sy, 'to');
