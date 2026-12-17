@@ -2,9 +2,7 @@
 
 Regular changes to main produce alpha test builds. An explicitly authorized final release publishes the signed APK to GitHub and prepares a Play-signed bundle.
 
-## Unreleased
-
-Carry this into the next version's section, then remove this heading.
+## v2.0.8
 
 - If you installed Huhu Chinese from the APK on GitHub: this version is signed with a new key, so it cannot install over the app you have. Save a backup file first (Backup & Sync), uninstall the old app, install this one and open your backup. You only need to do this once. The app from Google Play updates as usual.
 - A fairer Change level test: where you type the pinyin, the hanzi are no longer coloured by tone, because the colours gave the answer away.
@@ -30,6 +28,19 @@ Carry this into the next version's section, then remove this heading.
 - Replacing all progress with a backup now asks first and shows how many words are on the phone and in the backup. If undoing a restore fails, the app says so, and your progress stays as it is.
 - Sheets that open by themselves (the tour, What's new, new rewards, your exam result) now wait for each other instead of opening on top of one another, and a short note no longer wipes the one you're still reading.
 - A mock exam shows that it is getting ready while it loads, and a level without a practice exam says so, with a way back.
+- Words and grammar follow the HSK 2025 syllabus: word pinyin is updated, words with a second reading are now their own entries, example sentences stay within their level, and grammar points sit at their new level. Chapters and BCT modules you already finished stay finished, and your progress on a word whose meaning changed moves with that meaning.
+- Huhu now shows you around: a short guided tour on each main screen points at what matters there. You can replay it from Settings.
+- Stage 0 lessons open as full pages, with tone examples you can tap to hear.
+- Today's practice puts the words of the chapter you are working on first, and Laoshi Huhu's daily steps follow that chapter too.
+- Smarter reviews: a word is never due twice on the same day, overdue skills come first, and a word you keep missing goes back to easier questions for a while.
+- Typed pinyin accepts a toneless answer where speech drops the tone, and 嗯 accepts ǹg.
+- Four chapter dialogues follow their lesson's story more closely, with new recordings, and the lesson pictures show the place and the people of each chapter's story.
+- Lessons: key words you can tap in the first step, the real place name, a nine-part step bar, room for the keyboard, and the answer box shows the line you are answering.
+- Easier to use with TalkBack, Switch Access and Voice Access, with large text and on small phones: buttons are named and at least 48 dp.
+- Smoother motion: screens and lesson steps change with a short fade instead of a cut.
+- Speak BCT understands more amounts and choices correctly (还是, 一块, 三十多箱, 两万三千五).
+- A phone that is full keeps your practice and saves it once there is space; a clock set back, a damaged settings file or low memory no longer causes trouble.
+- Google Drive: clearer messages when connecting fails, with a Try again button.
 
 ## v2.0.7
 

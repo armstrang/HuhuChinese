@@ -8,7 +8,7 @@ per-word mastery, a goal-driven daily plan. By **Armstrang** (GitHub `armstrang`
 Mandarin". Josh writes in Indonesian: **reply in Indonesian**. Goal: a proper **Google Play** release; plan and open
 decisions in `docs/play-store.md`.
 
-The app is **Flutter** (Dart, `mobile/`). Released versions: latest **v2.0.7** (Dec 2026); `mobile/pubspec.yaml` `version` follows the latest release. Test builds are pre-releases tagged `v1.0-alpha-N` (the tag name stays for the numbering), versionName `<pubspec version>-alpha.N`. The earlier
+The app is **Flutter** (Dart, `mobile/`). Released versions: latest **v2.0.8** (Dec 2026); `mobile/pubspec.yaml` `version` follows the latest release. Test builds are pre-releases tagged `v1.0-alpha-N` (the tag name stays for the numbering), versionName `<pubspec version>-alpha.N`. The earlier
 WebView version was removed from this repo (archived in `armstrang/Merdeka-Mandarin`; don't bring it back).
 
 ## Layout
