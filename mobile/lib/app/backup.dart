@@ -1130,13 +1130,14 @@ Future<bool> _applyMerge(App a, Restore b) async {
   lm.stats = mergedStats;
   lm.saveStats();
   final useGoal = lm.goal ?? (b.hasGoal ? b.goal : null);
+  final bwm = b.wm is Map ? b.wm as Map : null;
   final incFitNewer =
       b.w != null &&
-      b.wm != null &&
+      bwm != null &&
       (lm.wMeta == null ||
-          ((b.wm!['at'] as num?) ?? 0) > ((lm.wMeta!['at'] as num?) ?? 0) ||
-          (((b.wm!['at'] as num?) ?? 0) == ((lm.wMeta!['at'] as num?) ?? 0) &&
-              ((b.wm!['n'] as num?) ?? 0) > ((lm.wMeta!['n'] as num?) ?? 0)));
+          ((bwm['at'] as num?) ?? 0) > ((lm.wMeta!['at'] as num?) ?? 0) ||
+          (((bwm['at'] as num?) ?? 0) == ((lm.wMeta!['at'] as num?) ?? 0) &&
+              ((bwm['n'] as num?) ?? 0) > ((lm.wMeta!['n'] as num?) ?? 0)));
   final useW = incFitNewer ? b.w! : (lm.wMeta != null ? lm.params : (b.w ?? lm.params));
   final useWm = incFitNewer ? b.wm : (lm.wMeta ?? b.wm);
   lm.replace(mergedMem, goal_: useGoal, w: useW, wm: useWm);
