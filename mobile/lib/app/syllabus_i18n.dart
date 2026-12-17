@@ -104,6 +104,30 @@ class SyllabusCopy {
   String get stage0Skip => _t('Lewati ke HSK 1', 'Skip to HSK 1', 'ข้ามไป HSK 1', 'Bỏ qua sang HSK 1');
   String get stage0SkippedToast => _t('Tahap 0 dilewati — mulai di HSK 1 Bab 1', 'Stage 0 skipped — starting at HSK 1 Ch. 1', 'ข้ามขั้น 0 แล้ว — เริ่มที่ HSK 1 บท 1', 'Đã bỏ qua Giai đoạn 0 — vào HSK 1 Bài 1');
   String get stage0CompleteToast => _t('Tahap 0 tuntas! HSK 1 Bab 1 kini terbuka.', 'Stage 0 complete! HSK 1 Ch. 1 is now open.', 'ผ่านขั้น 0 แล้ว! เปิด HSK 1 บท 1 เรียบร้อย', 'Xong Giai đoạn 0! Đã mở HSK 1 Bài 1.');
+  String get stage0ToneTitle => _t('Dengarkan Nada', 'Listen to the Tones', 'ฟังเสียงวรรณยุกต์', 'Nghe các thanh điệu');
+  String get stage0ToneNote => _t(
+    'Ketuk untuk mendengarkan tiap nada, lalu coba praktikkan sendiri.',
+    'Tap to listen to each tone, then try saying it yourself.',
+    'แตะเพื่อฟังแต่ละเสียง แล้วลองฝึกออกเสียงตามด้วยตัวเอง',
+    'Chạm để nghe từng thanh điệu rồi tự tập đọc theo nhé.',
+  );
+
+  /// Listen-only audio samples for Stage 0 tone lessons (0.1: 4 tones + neutral tone; 0.2: tone sandhi).
+  List<(String tag, String zh, String py, String desc)> stage0AudioSamples(int idx) => switch (idx) {
+    0 => [
+      (_t('Nada 1', 'Tone 1', 'เสียง 1', 'Thanh 1'), '妈', 'mā', _t('datar tinggi · ibu', 'high flat · mother', 'สูงเรียบ · แม่', 'ngang cao · mẹ')),
+      (_t('Nada 2', 'Tone 2', 'เสียง 2', 'Thanh 2'), '麻', 'má', _t('naik tegas · rami', 'rising · hemp', 'ขึ้นชัด · ป่าน', 'lên dứt khoát · gai')),
+      (_t('Nada 3', 'Tone 3', 'เสียง 3', 'Thanh 3'), '马', 'mǎ', _t('turun rendah · kuda', 'low dipping · horse', 'ต่ำลึก · ม้า', 'xuống thấp · ngựa')),
+      (_t('Nada 4', 'Tone 4', 'เสียง 4', 'Thanh 4'), '骂', 'mà', _t('jatuh cepat · memarahi', 'sharp drop · scold', 'ตกเร็ว · ดุ', 'rơi nhanh · mắng')),
+      (_t('Netral', 'Neutral', 'เสียงเบา', 'Thanh nhẹ'), '妈妈', 'mā ma', _t('ringan & pendek · mama', 'light & short · mom', 'เบาและสั้น · แม่', 'nhẹ & ngắn · mẹ')),
+    ],
+    1 => [
+      ('3 + 3', '你好', 'nǐ hǎo → ní hǎo', _t('nada 3 pertama naik jadi nada 2', 'first 3rd tone rises to 2nd', 'เสียง 3 ตัวแรกเปลี่ยนเป็นเสียง 2', 'thanh 3 đầu đổi thành thanh 2')),
+      ('不', '不是', 'bù shì → bú shì', _t('bù jadi bú sebelum nada 4', 'bù shifts to bú before 4th tone', 'bù เป็น bú หน้าเสียง 4', 'bù đổi thành bú trước thanh 4')),
+      ('一', '一个', 'yī gè → yí gè', _t('yī jadi yí sebelum nada 4', 'yī shifts to yí before 4th tone', 'yī เป็น yí หน้าเสียง 4', 'yī đổi thành yí trước thanh 4')),
+    ],
+    _ => const [],
+  };
 
   (String title, String sub, String body, String qPrompt, List<String> opts, int ans) stage0Lesson(int idx) => switch (idx) {
     0 => (

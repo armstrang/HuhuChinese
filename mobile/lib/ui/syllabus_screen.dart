@@ -110,26 +110,27 @@ Future<void> launchSyllabusNextStep(BuildContext context) async {
   }
 }
 
-/// Opens the interactive Stage 0 mini-lesson sheet (short reading + 1 instant check question).
+/// Opens the Stage 0 foundation lesson as a full page (reading + listen-only tone audio + instant check).
 void openStage0LessonSheet(BuildContext context, int index) {
   final copy = SyllabusCopy(app.lang);
   final lesson = copy.stage0Lesson(index);
-  openSheet<void>(
-    context,
-    name: 'syllabus',
-    (ctx) => _Stage0LessonSheet(index: index, lesson: lesson),
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: 'syllabus_stage0'),
+      builder: (_) => _Stage0LessonPage(index: index, lesson: lesson),
+    ),
   );
 }
 
-class _Stage0LessonSheet extends StatefulWidget {
+class _Stage0LessonPage extends StatefulWidget {
   final int index;
   final (String, String, String, String, List<String>, int) lesson;
-  const _Stage0LessonSheet({required this.index, required this.lesson});
+  const _Stage0LessonPage({required this.index, required this.lesson});
   @override
-  State<_Stage0LessonSheet> createState() => _Stage0LessonSheetState();
+  State<_Stage0LessonPage> createState() => _Stage0LessonPageState();
 }
 
-class _Stage0LessonSheetState extends State<_Stage0LessonSheet> {
+class _Stage0LessonPageState extends State<_Stage0LessonPage> {
   int? _picked;
   // the answers turned round by the lesson's number, so the right one (written first in the copy) is not
   // always on top: lesson 1 last, 2 in the middle, 3 first, 4 last
@@ -144,20 +145,28 @@ class _Stage0LessonSheetState extends State<_Stage0LessonSheet> {
     final p = Th.of(context).p;
     final copy = SyllabusCopy(app.lang);
     final (title, sub, body, qPrompt, opts, ans) = widget.lesson;
+    final samples = copy.stage0AudioSamples(widget.index);
     final right = _picked == ans;
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        // the spring sheet (sheet.dart) is the paper; a little room for its grab handle
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18) + const EdgeInsets.only(top: 12),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+    return Scaffold(
+      backgroundColor: p.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 14, 6),
+              child: Row(
                 children: [
+                  Press(
+                    onTap: () => Navigator.of(context).pop(),
+                    label: copy.closeBtn,
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(child: Icon2(I.back, size: 20, color: p.fg)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
@@ -167,111 +176,159 @@ class _Stage0LessonSheetState extends State<_Stage0LessonSheet> {
                   Expanded(
                     child: Text(title, style: F.s(16, w: FontWeight.w800, c: p.fg)),
                   ),
-                  Press(
-                    onTap: () => Navigator.of(context).pop(),
-                    label: copy.closeBtn,
-                    child: SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Center(child: Icon2(I.close, size: 18, color: p.soft)),
-                    ),
-                  ),
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(sub, style: F.s(12.5, w: FontWeight.w600, c: p.soft)),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: p.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: p.line),
-                ),
-                child: Text(body, style: F.s(13.5, c: p.fg, h: 1.5)),
-              ),
-              const SizedBox(height: 14),
-              Text(qPrompt, style: F.s(13, w: FontWeight.w700, c: p.fg)),
-              const SizedBox(height: 8),
-              for (final i in _order) ...[
-                if (i > 0) const SizedBox(height: 8),
-                Press(
-                  onTap: () => setState(() => _picked = i),
-                  label: opts[i],
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: _picked == i
-                          ? (i == ans ? p.good.withValues(alpha: 0.16) : p.bad.withValues(alpha: 0.16))
-                          : p.surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: _picked == i ? (i == ans ? p.good : p.bad) : p.line,
-                        width: _picked == i ? 1.6 : 1,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(sub, style: F.s(13, w: FontWeight.w600, c: p.soft)),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: p.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: p.line),
                       ),
+                      child: Text(body, style: F.s(14, c: p.fg, h: 1.55)),
                     ),
-                    alignment: Alignment.centerLeft,
-                    child: Text(opts[i], style: F.s(13.5, w: FontWeight.w700, c: p.fg)),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  if (widget.index == 0) ...[
-                    Expanded(
-                      child: Press(
-                        onTap: () {
-                          Navigator.of(context).pop();
-                          app.go('ear');
+                    if (samples.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Text(copy.stage0ToneTitle, style: F.s(13.5, w: FontWeight.w800, c: p.fg)),
+                      const SizedBox(height: 4),
+                      Text(copy.stage0ToneNote, style: F.s(12.5, c: p.soft, h: 1.4)),
+                      const SizedBox(height: 10),
+                      ValueListenableBuilder<String?>(
+                        valueListenable: app.activeTts,
+                        builder: (_, active, __) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var si = 0; si < samples.length; si++) ...[
+                              if (si > 0) const SizedBox(height: 8),
+                              Builder(
+                                builder: (_) {
+                                  final (tag, zh, py, desc) = samples[si];
+                                  final ttsId = 's0_${widget.index}_$si';
+                                  final playing = active == ttsId;
+                                  return Press(
+                                    onTap: () => app.speakText(zh, pinyin: py.split('→').last.trim(), slow: true, id: ttsId),
+                                    label: '$tag $zh $py',
+                                    child: Container(
+                                      constraints: const BoxConstraints(minHeight: 54),
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: playing ? p.sky.pc.withValues(alpha: 0.45) : p.surface,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: playing ? p.sky.primary : p.line,
+                                          width: playing ? 1.5 : 1,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: p.sky.pc,
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Text(tag, style: F.s(11.5, w: FontWeight.w800, c: p.sky.onPc)),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Text(zh, style: F.zh(20, w: FontWeight.w700, c: p.fg)),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(py, style: F.s(13, w: FontWeight.w700, c: p.fg)),
+                                                Text(desc, style: F.s(12, c: p.soft)),
+                                              ],
+                                            ),
+                                          ),
+                                          Icon2(I.speaker, size: 18, color: playing ? p.sky.primary : p.soft),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 18),
+                    Text(qPrompt, style: F.s(13.5, w: FontWeight.w700, c: p.fg)),
+                    const SizedBox(height: 8),
+                    for (var idx = 0; idx < _order.length; idx++) ...[
+                      if (idx > 0) const SizedBox(height: 8),
+                      Builder(
+                        builder: (_) {
+                          final i = _order[idx];
+                          return Press(
+                            onTap: () => setState(() => _picked = i),
+                            label: opts[i],
+                            child: Container(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: _picked == i
+                                    ? (i == ans ? p.good.withValues(alpha: 0.16) : p.bad.withValues(alpha: 0.16))
+                                    : p.surface,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: _picked == i ? (i == ans ? p.good : p.bad) : p.line,
+                                  width: _picked == i ? 1.6 : 1,
+                                ),
+                              ),
+                              alignment: Alignment.centerLeft,
+                              child: Text(opts[i], style: F.s(13.5, w: FontWeight.w700, c: p.fg)),
+                            ),
+                          );
                         },
-                        label: 'Audio',
-                        child: Container(
-                          height: 48,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: p.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: p.line),
-                          ),
-                          child: Text(copy.skillName(0), style: F.s(13, w: FontWeight.w700, c: p.fg)),
-                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
+                    ],
                   ],
-                  Expanded(
-                    flex: 2,
-                    child: Press(
-                      onTap: () {
-                        SyllabusEngine.completeStage0Lesson(app, widget.index);
-                        Navigator.of(context).pop();
-                        if (SyllabusEngine.isStage0Done(app)) {
-                          app.toast(copy.stage0CompleteToast);
-                        } else {
-                          app.toast('0.${widget.index + 1} ${copy.doneChip}');
-                        }
-                      },
-                      label: right ? copy.doneChip : copy.markDoneAction,
-                      child: Container(
-                        height: 48,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: right ? p.good : p.sky.primary,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Text(
-                          right ? copy.doneChip : copy.markDoneAction,
-                          style: F.s(13.5, w: FontWeight.w800, c: right ? Colors.white : p.sky.onPrimary),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ],
-          ),
+            ),
+            Container(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+              decoration: BoxDecoration(
+                color: p.bg,
+                border: Border(top: BorderSide(color: p.line)),
+              ),
+              child: Press(
+                onTap: () {
+                  SyllabusEngine.completeStage0Lesson(app, widget.index);
+                  Navigator.of(context).pop();
+                  if (SyllabusEngine.isStage0Done(app)) {
+                    app.toast(copy.stage0CompleteToast);
+                  } else {
+                    app.toast('0.${widget.index + 1} ${copy.doneChip}');
+                  }
+                },
+                label: right ? copy.doneChip : copy.markDoneAction,
+                child: Container(
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: right ? p.good : p.sky.primary,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    right ? copy.doneChip : copy.markDoneAction,
+                    style: F.s(14, w: FontWeight.w800, c: right ? Colors.white : p.sky.onPrimary),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
