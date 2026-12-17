@@ -158,7 +158,8 @@ void main() {
     expect(find.text(copy.stepsFor('home')[0].title), findsOneWidget);
 
     await t.tap(find.text(copy.skip));
-    await t.pump();
+    await t.pump(const Duration(milliseconds: 50));
+    app.store.flush();
     expect(HuhuTour.I.active, isFalse);
     expect(HuhuTour.I.isSeen(app, 'home'), isTrue);
   });
