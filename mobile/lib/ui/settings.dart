@@ -12,6 +12,8 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import '../app/app.dart';
 import '../app/haptics.dart';
+import '../app/huhu_tour.dart';
+import '../app/huhu_tour_i18n.dart';
 import '../app/speech.dart';
 import '../app/native.dart';
 import '../app/speaking_i18n.dart';
@@ -571,6 +573,17 @@ class _SettingsState extends State<_Settings> {
             icon: Icon2(I.tour, size: 22, color: th.acc),
             title: t.tourRow,
             onTap: () => from(() => openTour(ctx, false)),
+          ),
+          SRow(
+            icon: Text('虎', locale: const Locale('zh', 'CN'), style: F.s(18, w: FontWeight.w800, c: p.gold, family: F.zh, h: 1)),
+            title: HuhuTourCopy(app.lang).replayRow,
+            sub: HuhuTourCopy(app.lang).replaySub,
+            onTap: () => from(() {
+              HuhuTour.I.resetAll(app);
+              app.toast(HuhuTourCopy(app.lang).replayToast);
+              app.go('home');
+              HuhuTour.I.start(app, app.bctMode ? 'bct' : 'home', force: true);
+            }),
           ),
           SRow(
             icon: Text.rich(

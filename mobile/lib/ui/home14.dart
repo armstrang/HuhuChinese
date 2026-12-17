@@ -43,6 +43,7 @@ import 'world_shift.dart';
 import 'exam_date.dart';
 import 'recap.dart' show WrapPill;
 import 'fx.dart' show IdleLoop;
+import 'huhu_tour_overlay.dart';
 
 class Home14 extends StatefulWidget {
   /// tablets: the column at most this wide (centred), [extra] under the tiles (upright: word mastery opened out),
@@ -129,9 +130,9 @@ class _Home14State extends State<Home14> {
           child: Rise(1, child: _RealmMark(short: short)),
         ),
         SizedBox(height: short ? 12 : 18),
-        Rise(2, child: _Today(short: short)),
+        HuhuTourAnchor(id: 'home.today', child: Rise(2, child: _Today(short: short))),
         SizedBox(height: short ? 8 : 10),
-        Rise(3, child: _Tiles(short: short)),
+        HuhuTourAnchor(id: 'home.tiles', child: Rise(3, child: _Tiles(short: short))),
         // a fixed height: the column measures itself (IntrinsicHeight) and the HSK lens inside cannot be asked to
         // (only where there is room: an upright tablet ≥ 900 tall)
         if (widget.extra != null && mq.size.height >= 900) ...[

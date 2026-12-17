@@ -17,6 +17,7 @@ import 'daily_talk.dart' show dailyStart;
 import 'focus.dart' show Capsule;
 import 'glass.dart';
 import 'huhu_art.dart';
+import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'lesson/chapter_sheet.dart' show LessonChapterHead, lessonCta, lessonNext;
@@ -420,22 +421,25 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         children: [
           Padding(
             padding: EdgeInsets.symmetric(horizontal: hp),
-            child: Capsule(
-              title: isBct ? copy.titleBct : copy.titleHsk,
-              sub: copy.scrollSub(v.tag, v.done, v.total),
-              trailing: [
-                Press(
-                  onTap: () => _openRealmJumpSheet(context),
-                  label: copy.realmJumpBtn,
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    alignment: Alignment.center,
-                    child: Text(copy.realmJumpBtn, style: F.s(13, w: FontWeight.w700, c: p.fg)),
+            child: HuhuTourAnchor(
+              id: 'syllabus.levels',
+              child: Capsule(
+                title: isBct ? copy.titleBct : copy.titleHsk,
+                sub: copy.scrollSub(v.tag, v.done, v.total),
+                trailing: [
+                  Press(
+                    onTap: () => _openRealmJumpSheet(context),
+                    label: copy.realmJumpBtn,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      alignment: Alignment.center,
+                      child: Text(copy.realmJumpBtn, style: F.s(13, w: FontWeight.w700, c: p.fg)),
+                    ),
                   ),
-                ),
-              ],
-              lead: chips,
+                ],
+                lead: chips,
+              ),
             ),
           ),
           // on a card: the page background (sky art in some themes) is too busy for 12 px text
@@ -458,10 +462,16 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
             ),
           for (final w in v.top) Padding(padding: EdgeInsets.fromLTRB(hp, 8, hp, 0), child: w),
           const SizedBox(height: 10),
-          Padding(padding: EdgeInsets.symmetric(horizontal: hp - 8 < 4 ? 4 : hp - 8), child: v.scroll),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: hp - 8 < 4 ? 4 : hp - 8),
+            child: HuhuTourAnchor(id: 'syllabus.scroll', child: v.scroll),
+          ),
           Padding(padding: EdgeInsets.fromLTRB(hp + 8, 4, hp + 8, 0), child: _phaseMap(p, copy, v.phases, isBct)),
           const SizedBox(height: 12),
-          Padding(padding: EdgeInsets.symmetric(horizontal: hp), child: v.card),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: hp),
+            child: HuhuTourAnchor(id: 'syllabus.card', child: v.card),
+          ),
         ],
       ),
     );

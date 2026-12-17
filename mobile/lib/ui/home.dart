@@ -24,6 +24,7 @@ import 'splash.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'fx.dart' show IdleLoop;
+import 'huhu_tour_overlay.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -64,9 +65,9 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     const RealmRow(tight: true),
                     const SizedBox(height: 10),
-                    const PlanCard(tight: true, compact: false),
+                    const HuhuTourAnchor(id: 'home.today', child: PlanCard(tight: true, compact: false)),
                     const SizedBox(height: 8),
-                    const StudyRow(tight: true, mastery: true),
+                    const HuhuTourAnchor(id: 'home.tiles', child: StudyRow(tight: true, mastery: true)),
                   ],
                 ),
               );
@@ -81,10 +82,10 @@ class HomeScreen extends StatelessWidget {
                 Rise(1, child: RealmRow(tight: tight)),
                 SizedBox(height: gap),
                 const Spacer(),
-                Rise(2, child: PlanCard(tight: tight, compact: compact)),
+                HuhuTourAnchor(id: 'home.today', child: Rise(2, child: PlanCard(tight: tight, compact: compact))),
                 SizedBox(height: tight ? 8 : 12),
                 // short screens: word mastery folds into the study row as a fourth tile
-                Rise(3, child: StudyRow(tight: tight, mastery: tight || compact)),
+                HuhuTourAnchor(id: 'home.tiles', child: Rise(3, child: StudyRow(tight: tight, mastery: tight || compact))),
                 if (!tight && !compact) ...[
                   const SizedBox(height: 12),
                   const Spacer(),

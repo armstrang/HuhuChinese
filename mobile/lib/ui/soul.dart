@@ -14,6 +14,7 @@ import '../engine/learn.dart';
 import 'donate.dart';
 import 'focus.dart';
 import 'glass.dart';
+import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'soul_dial.dart';
@@ -262,7 +263,9 @@ class _SoulScreenState extends State<SoulScreen> {
     final words = (s['words'] as num?)?.toInt() ?? 0;
     // v14 (prototype): the title on the painting with how many words the sea holds; share and help as round mist
     // buttons (the Soul Sea is reached from the seal: no back arrow)
-    final head = Row(
+    final head = HuhuTourAnchor(
+      id: 'stats.top',
+      child: Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(
@@ -302,6 +305,7 @@ class _SoulScreenState extends State<SoulScreen> {
           ),
         ),
       ],
+      ),
     );
 
     if (app.soulTab == 1) {
@@ -310,7 +314,10 @@ class _SoulScreenState extends State<SoulScreen> {
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, 8),
-            child: Capsule(title: t.tabSoul, sub: spk.segStats, onBack: () => setState(() => app.soulTab = 0)),
+            child: HuhuTourAnchor(
+              id: 'stats.top',
+              child: Capsule(title: t.tabSoul, sub: spk.segStats, onBack: () => setState(() => app.soulTab = 0)),
+            ),
           ),
           Expanded(
             child: Center(

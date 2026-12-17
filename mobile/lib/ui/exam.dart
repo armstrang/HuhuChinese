@@ -17,6 +17,7 @@ import '../i18n/l10.dart';
 import 'bct_tower.dart' show openRankPath;
 import 'exam_date.dart' show bctExamPill, openBctExamSheet;
 import 'glass.dart';
+import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'niaga.dart' show ledgerDays;
@@ -132,7 +133,7 @@ class _ExamScreenState extends State<ExamScreen> {
     // v14 · hidup: the HSK side gets the progress card (solid words by week, simulations, accuracy by day)
     final Widget? chart = hskWorld ? const _ProgressCard() : (hasBct ? const _BctProgressCard() : null);
     final cards = <Widget>[
-      ?hero,
+      if (hero != null) HuhuTourAnchor(id: 'exam.hero', child: hero),
       ?chart,
       if (!hskWorld) ...[if (hasBct) const _RankCard(), if (!hasBct) bctCard],
     ];

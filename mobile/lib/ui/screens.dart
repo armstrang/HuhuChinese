@@ -5,6 +5,7 @@ import '../app/speaking_i18n.dart' show SpeakingCopy;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
+import '../app/huhu_tour.dart';
 import '../app/native.dart';
 import '../i18n/l10.dart' show jsTruthy;
 import 'dart:async';
@@ -133,15 +134,20 @@ void wireSheets() {
     if (app.band && lv != null && !jsTruthy(lv['gs'])) {
       startAsk(const Duration(milliseconds: 700), gateShow);
     }
-    // first start: the short tour, which ends in the Chapter Map; after an update: what's new, once
+    // first start: Huhu's animated spotlight tour (existing users get it via Shell's versioned per-screen schedule)
     final firstStart = app.lm.goal == null && !jsTruthy(app.store.get('xc_onb', 0));
     if (firstStart) {
       startAsk(const Duration(milliseconds: 500), (c) {
-        if (app.screen == 'home') openTour(c, true);
+        if (app.screen != 'home') return;
+        if (!App.underTest) {
+          HuhuTour.I.start(app, app.bctMode ? 'bct' : 'home', force: true);
+        } else {
+          openTour(c, true);
+        }
       });
     } else if (newsDue && !App.underTest) {
       startAsk(const Duration(milliseconds: 900), (c) {
-        if (app.screen == 'home') openNews(c);
+        if (app.screen == 'home' && !HuhuTour.I.active) openNews(c);
       });
     }
   });
