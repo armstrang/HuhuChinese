@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/huhu_tour.dart';
 import 'package:xueci/app/huhu_tour_i18n.dart';
+import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/huhu_tour_overlay.dart';
-import 'package:xueci/ui/theme.dart';
 
 import 'screens_test.dart' show bootApp;
 

@@ -579,10 +579,8 @@ class _SettingsState extends State<_Settings> {
             title: HuhuTourCopy(app.lang).replayRow,
             sub: HuhuTourCopy(app.lang).replaySub,
             onTap: () => from(() {
-              HuhuTour.I.resetAll(app);
               app.toast(HuhuTourCopy(app.lang).replayToast);
-              app.go('home');
-              HuhuTour.I.start(app, app.bctMode ? 'bct' : 'home', force: true);
+              HuhuTour.I.replayFromSettings(app);
             }),
           ),
           SRow(

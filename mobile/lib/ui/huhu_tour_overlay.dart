@@ -14,6 +14,7 @@ import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/huhu_tour.dart';
 import '../app/huhu_tour_i18n.dart';
+import 'glass.dart';
 import 'huhu_art.dart';
 import 'kit.dart';
 import 'motion.dart';
@@ -83,6 +84,8 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
   Rect? _toRect;
   int _lastStep = -1;
   String? _lastTourId;
+  Size? _lastSize;
+  int _measureGen = 0;
 
   @override
   void initState() {
@@ -106,7 +109,7 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
     setState(() {});
   }
 
-  void _syncState({bool initial = false}) {
+  void _syncState({bool initial = false, bool forceMeasure = false}) {
     final tour = HuhuTour.I;
     if (!tour.active) {
       _ambient.stop();
@@ -114,15 +117,17 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
       _toRect = null;
       _lastStep = -1;
       _lastTourId = null;
+      _measureGen++;
       return;
     }
     final changed = _lastTourId != tour.tourId || _lastStep != tour.index;
     _lastTourId = tour.tourId;
     _lastStep = tour.index;
 
-    if (changed || initial) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !HuhuTour.I.active) return;
+    if (changed || initial || forceMeasure) {
+      final gen = ++_measureGen;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted || !HuhuTour.I.active || gen != _measureGen) return;
         final calm = calmOf(context);
         if (!calm && !_ambient.isAnimating) {
           _ambient.repeat();
@@ -130,13 +135,24 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
           _ambient.stop();
         }
         final step = HuhuTour.I.current;
-        final nextRect = step == null ? null : HuhuTour.I.rectFor(step.anchorId);
+        if (step != null && !forceMeasure) {
+          final pre = HuhuTour.I.rectFor(step.anchorId);
+          final mq = MediaQuery.of(context);
+          final offScreen = pre != null &&
+              (pre.top < mq.padding.top + 8 || pre.bottom > mq.size.height - mq.padding.bottom - 8);
+          if (offScreen) {
+            await HuhuTour.I.ensureVisible(step.anchorId, calm: calm);
+          }
+        }
+        if (!mounted || !HuhuTour.I.active || gen != _measureGen) return;
+        final curStep = HuhuTour.I.current;
+        final nextRect = curStep == null ? null : HuhuTour.I.rectFor(curStep.anchorId);
         final prevRect = _currentRect();
         setState(() {
           _fromRect = prevRect ?? nextRect;
           _toRect = nextRect;
         });
-        if (calm) {
+        if (calm || forceMeasure) {
           _morph.value = 1.0;
           _cardPop.value = 1.0;
         } else {
@@ -154,6 +170,20 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
     return Rect.lerp(_fromRect, _toRect, t);
   }
 
+  Rect? _safeCutout(Rect? target, MediaQueryData mq) {
+    if (target == null) return null;
+    final screen = mq.size;
+    final minTop = mq.padding.top + 4.0;
+    final maxBot = screen.height - mq.padding.bottom - 4.0;
+    if (target.bottom <= minTop || target.top >= maxBot) return null;
+    final l = (target.left - 8).clamp(4.0, screen.width - 4.0);
+    final t = (target.top - 8).clamp(minTop, maxBot);
+    final r = (target.right + 8).clamp(4.0, screen.width - 4.0);
+    final b = (target.bottom + 8).clamp(minTop, maxBot);
+    if (r - l < 12 || b - t < 12) return null;
+    return Rect.fromLTRB(l, t, r, b);
+  }
+
   @override
   Widget build(BuildContext context) {
     final tour = HuhuTour.I;
@@ -165,6 +195,10 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
     final p = th.p;
     final mq = MediaQuery.of(context);
     final screen = mq.size;
+    if (_lastSize != null && _lastSize != screen) {
+      _syncState(forceMeasure: true);
+    }
+    _lastSize = screen;
     final calm = calmOf(context);
     final copy = HuhuTourCopy(app.lang);
 
@@ -177,15 +211,7 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
         child: AnimatedBuilder(
           animation: Listenable.merge([_ambient, _morph, _cardPop]),
           builder: (context, _) {
-            final target = _currentRect();
-            final padded = target == null
-                ? null
-                : Rect.fromLTRB(
-                    (target.left - 8).clamp(4.0, screen.width - 4.0),
-                    (target.top - 8).clamp(mq.padding.top + 4.0, screen.height - 4.0),
-                    (target.right + 8).clamp(4.0, screen.width - 4.0),
-                    (target.bottom + 8).clamp(4.0, screen.height - mq.padding.bottom - 4.0),
-                  );
+            final padded = _safeCutout(_currentRect(), mq);
             final pulse = calm ? 0.5 : (0.5 + 0.5 * math.sin(_ambient.value * math.pi * 2));
 
             // Decide whether to place the Huhu card above or below the spotlight target.
@@ -201,35 +227,37 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
                 ? null
                 : ((padded.center.dx - 16.0) / math.max(1.0, math.min(420.0, screen.width - 32.0))).clamp(0.12, 0.88);
 
-            final cardWidget = Opacity(
-              opacity: cardOpacity,
-              child: Transform.scale(
-                scale: cardScale,
-                child: _HuhuCoachCard(
-                  step: step,
-                  stepIndex: tour.index,
-                  totalSteps: tour.steps.length,
-                  isLast: tour.isLast,
-                  copy: copy,
-                  phase: calm ? 0.0 : _ambient.value,
-                  calm: calm,
-                  bct: app.bctMode,
-                  pointerX: pointerX,
-                  pointerOnTop: placeBelow,
-                  onPrev: tour.index > 0
-                      ? () {
-                          Hx.tap();
-                          HuhuTour.I.prev();
-                        }
-                      : null,
-                  onSkip: () {
-                    Hx.tap();
-                    HuhuTour.I.dismiss(app);
-                  },
-                  onNext: () {
-                    Hx.tick();
-                    HuhuTour.I.next(app);
-                  },
+            final cardWidget = RepaintBoundary(
+              child: Opacity(
+                opacity: cardOpacity,
+                child: Transform.scale(
+                  scale: cardScale,
+                  child: _HuhuCoachCard(
+                    step: step,
+                    stepIndex: tour.index,
+                    totalSteps: tour.steps.length,
+                    isLast: tour.isLast,
+                    copy: copy,
+                    phase: calm ? 0.0 : _ambient.value,
+                    calm: calm,
+                    bct: app.bctMode,
+                    pointerX: pointerX,
+                    pointerOnTop: placeBelow,
+                    onPrev: tour.index > 0
+                        ? () {
+                            Hx.tap();
+                            HuhuTour.I.prev();
+                          }
+                        : null,
+                    onSkip: () {
+                      Hx.tap();
+                      HuhuTour.I.dismiss(app);
+                    },
+                    onNext: () {
+                      Hx.tick();
+                      HuhuTour.I.next(app);
+                    },
+                  ),
                 ),
               ),
             );
@@ -238,17 +266,19 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
               children: [
                 // Spotlight scrim with smooth morphing cutout & pulsing gold/accent halo.
                 Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      Hx.tick();
-                      HuhuTour.I.next(app);
-                    },
-                    child: CustomPaint(
-                      painter: _SpotlightPainter(
-                        cutout: padded,
-                        ringColor: Color.lerp(p.gold, th.acc, 0.35)!,
-                        pulse: pulse,
+                  child: RepaintBoundary(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        Hx.tick();
+                        HuhuTour.I.next(app);
+                      },
+                      child: CustomPaint(
+                        painter: _SpotlightPainter(
+                          cutout: padded,
+                          ringColor: Color.lerp(p.gold, th.acc, 0.35)!,
+                          pulse: pulse,
+                        ),
                       ),
                     ),
                   ),
