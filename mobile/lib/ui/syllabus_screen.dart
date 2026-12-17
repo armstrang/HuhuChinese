@@ -141,6 +141,15 @@ class _Stage0LessonPageState extends State<_Stage0LessonPage> {
   }();
 
   @override
+  void dispose() {
+    final cur = app.activeTts.value;
+    if (cur != null && cur.startsWith('s0_${widget.index}_')) {
+      app.stopSpeaking();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
     final copy = SyllabusCopy(app.lang);
@@ -215,7 +224,13 @@ class _Stage0LessonPageState extends State<_Stage0LessonPage> {
                                   final ttsId = 's0_${widget.index}_$si';
                                   final playing = active == ttsId;
                                   return Press(
-                                    onTap: () => app.speakText(zh, pinyin: py.split('→').last.trim(), slow: true, id: ttsId),
+                                    onTap: () {
+                                      if (playing) {
+                                        app.stopSpeaking();
+                                        return;
+                                      }
+                                      app.speakText(zh, pinyin: py.split('→').last.trim(), slow: true, id: ttsId);
+                                    },
                                     label: '$tag $zh $py',
                                     child: Container(
                                       constraints: const BoxConstraints(minHeight: 54),

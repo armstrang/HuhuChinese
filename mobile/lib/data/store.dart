@@ -535,6 +535,7 @@ class Store {
       _wrote();
     } catch (_) {
       _dirty.addAll(ch.keys);
+      _flushTimer?.cancel();
       _flushTimer = Timer(_failed() ? _stalledRetry : const Duration(milliseconds: 1500), _flushAsync);
     } finally {
       _writing = false;
@@ -559,6 +560,7 @@ class Store {
     }
     if (!canPersist || _dirty.isEmpty) return canPersist;
     _flushTimer?.cancel();
+    _flushTimer = null;
     unawaited(_flushAsync());
     return _inflightDone ?? Future.value(false);
   }
@@ -585,6 +587,7 @@ class Store {
       _wrote();
     } catch (_) {
       _dirty.addAll(ch.keys);
+      _flushTimer?.cancel();
       _flushTimer = Timer(_failed() ? _stalledRetry : const Duration(milliseconds: 1500), flush);
     }
   }
