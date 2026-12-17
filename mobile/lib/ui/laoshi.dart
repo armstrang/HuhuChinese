@@ -516,6 +516,7 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
         final botPad = mq.padding.bottom + 94;
 
         final anchoredHeader = HuhuTourAnchor(id: 'laoshi.header', child: header);
+        final anchoredHero = HuhuTourAnchor(id: 'laoshi.hero', child: hero);
         final anchoredSeals = HuhuTourAnchor(id: 'laoshi.tabs', child: seals);
 
         final innerColumn = useScroll
@@ -524,14 +525,17 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
                 children: [
                   anchoredHeader,
                   const SizedBox(height: 10),
-                  hero,
+                  anchoredHero,
                   const SizedBox(height: 10),
                   anchoredSeals,
                   const SizedBox(height: 10),
-                  Paper(
-                    radius: 24,
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                    child: stageContent,
+                  HuhuTourAnchor(
+                    id: 'laoshi.stage',
+                    child: Paper(
+                      radius: 24,
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                      child: stageContent,
+                    ),
                   ),
                 ],
               )
@@ -540,15 +544,18 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
                 children: [
                   anchoredHeader,
                   const SizedBox(height: 10),
-                  hero,
+                  anchoredHero,
                   const SizedBox(height: 10),
                   anchoredSeals,
                   const SizedBox(height: 10),
                   Expanded(
-                    child: Paper(
-                      radius: 24,
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                      child: stageContent,
+                    child: HuhuTourAnchor(
+                      id: 'laoshi.stage',
+                      child: Paper(
+                        radius: 24,
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                        child: stageContent,
+                      ),
                     ),
                   ),
                 ],

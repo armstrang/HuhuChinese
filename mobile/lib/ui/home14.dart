@@ -127,7 +127,7 @@ class _Home14State extends State<Home14> {
         SizedBox(height: short ? 10 : 18),
         KeyedSubtree(
           key: _realmKey,
-          child: Rise(1, child: _RealmMark(short: short)),
+          child: HuhuTourAnchor(id: 'home.realm', child: Rise(1, child: _RealmMark(short: short))),
         ),
         SizedBox(height: short ? 12 : 18),
         HuhuTourAnchor(id: 'home.today', child: Rise(2, child: _Today(short: short))),
@@ -324,17 +324,19 @@ class HomeTop14 extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: short ? 8 : 10),
-                Rise(0, child: WorldSwitch(bct: app.bctMode)),
+                HuhuTourAnchor(id: 'home.world', child: Rise(0, child: WorldSwitch(bct: app.bctMode))),
               ],
             ),
           ),
           const SizedBox(width: 10),
           // cultivation days · 护法 · backup · Settings in one capsule of mist glass
-          Rise(
-            0,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Glass(
+          HuhuTourAnchor(
+            id: 'home.capsule',
+            child: Rise(
+              0,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Glass(
                 radius: 21,
                 height: 42,
                 padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -392,6 +394,7 @@ class HomeTop14 extends StatelessWidget {
                 ),
               ),
             ),
+          ),
           ),
         ],
       ),
@@ -847,33 +850,36 @@ class _StageStrip extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.centerRight,
-              child: Press(
-                onTap: () => app.go('syllabus'),
-                scale: .95,
-                label: '${copy.titleHsk} · ${snap.levelTag}',
-                child: Hit48(Container(
-                  constraints: const BoxConstraints(minHeight: 38),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: p.sky.pc,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          copy.mapBtn,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: F.s(12, w: FontWeight.w800, c: p.sky.onPc),
+              child: HuhuTourAnchor(
+                id: 'home.syllabus',
+                child: Press(
+                  onTap: () => app.go('syllabus'),
+                  scale: .95,
+                  label: '${copy.titleHsk} · ${snap.levelTag}',
+                  child: Hit48(Container(
+                    constraints: const BoxConstraints(minHeight: 38),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: p.sky.pc,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            copy.mapBtn,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: F.s(12, w: FontWeight.w800, c: p.sky.onPc),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 2),
-                      Icon2(I.chevRight, size: 13, color: p.sky.onPc),
-                    ],
-                  ),
-                )),
+                        const SizedBox(width: 2),
+                        Icon2(I.chevRight, size: 13, color: p.sky.onPc),
+                      ],
+                    ),
+                  )),
+                ),
               ),
             ),
           ),

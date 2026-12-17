@@ -410,15 +410,18 @@ class _HskkScreenState extends State<HskkScreen> {
               const _SpeakStrip(),
               const SizedBox(height: 14),
               // the mode's page comes in alone, a short slide and fade
-              AnimatedSwitcher(
-                duration: throughIn(context),
-                reverseDuration: throughOut(context),
-                layoutBuilder: topStack,
-                transitionBuilder: fadeThrough,
-                child: Column(
-                  key: ValueKey('hub$mode'),
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: body,
+              HuhuTourAnchor(
+                id: 'hskk.body',
+                child: AnimatedSwitcher(
+                  duration: throughIn(context),
+                  reverseDuration: throughOut(context),
+                  layoutBuilder: topStack,
+                  transitionBuilder: fadeThrough,
+                  child: Column(
+                    key: ValueKey('hub$mode'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: body,
+                  ),
                 ),
               ),
               if (!app.canListen) ...[

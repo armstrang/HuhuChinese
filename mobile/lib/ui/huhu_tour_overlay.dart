@@ -197,6 +197,9 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
 
             final cardScale = calm ? 1.0 : (0.92 + 0.08 * Curves.easeOutBack.transform(_cardPop.value));
             final cardOpacity = calm ? 1.0 : Curves.easeOut.transform(_cardPop.value).clamp(0.0, 1.0);
+            final pointerX = padded == null
+                ? null
+                : ((padded.center.dx - 16.0) / math.max(1.0, math.min(420.0, screen.width - 32.0))).clamp(0.12, 0.88);
 
             final cardWidget = Opacity(
               opacity: cardOpacity,
@@ -211,6 +214,14 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
                   phase: calm ? 0.0 : _ambient.value,
                   calm: calm,
                   bct: app.bctMode,
+                  pointerX: pointerX,
+                  pointerOnTop: placeBelow,
+                  onPrev: tour.index > 0
+                      ? () {
+                          Hx.tap();
+                          HuhuTour.I.prev();
+                        }
+                      : null,
                   onSkip: () {
                     Hx.tap();
                     HuhuTour.I.dismiss(app);
@@ -261,7 +272,7 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
                   Positioned(
                     left: 16,
                     right: 16,
-                    top: math.min(padded.bottom + 14, math.max(safeTop, screen.height - safeBot - 245)),
+                    top: math.min(padded.bottom + 8, math.max(safeTop, screen.height - safeBot - 255)),
                     bottom: safeBot,
                     child: Align(
                       alignment: Alignment.topCenter,
@@ -276,7 +287,7 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
                     left: 16,
                     right: 16,
                     top: safeTop,
-                    bottom: math.min(screen.height - padded.top + 14, math.max(safeBot, screen.height - safeTop - 245)),
+                    bottom: math.min(screen.height - padded.top + 8, math.max(safeBot, screen.height - safeTop - 255)),
                     child: Align(
                       alignment: Alignment.bottomCenter,
                       child: ConstrainedBox(
@@ -356,6 +367,9 @@ class _HuhuCoachCard extends StatelessWidget {
   final double phase;
   final bool calm;
   final bool bct;
+  final double? pointerX;
+  final bool pointerOnTop;
+  final VoidCallback? onPrev;
   final VoidCallback onSkip;
   final VoidCallback onNext;
 
@@ -368,6 +382,9 @@ class _HuhuCoachCard extends StatelessWidget {
     required this.phase,
     required this.calm,
     required this.bct,
+    required this.pointerX,
+    required this.pointerOnTop,
+    required this.onPrev,
     required this.onSkip,
     required this.onNext,
   });
@@ -380,20 +397,41 @@ class _HuhuCoachCard extends StatelessWidget {
     final bobY = calm ? 0.0 : math.sin(t) * 5.0;
     final tilt = calm ? 0.0 : math.sin(t + 0.7) * 0.055;
     final breath = calm ? 1.0 : 1.0 + 0.025 * math.sin(t * 2);
+    // Natural eye blink pulse (~180ms once per 2.8s cycle)
+    final blink = calm
+        ? 0.0
+        : (phase > 0.86 && phase < 0.94 ? math.sin(((phase - 0.86) / 0.08) * math.pi) : 0.0);
+    final tailWag = calm ? 0.0 : math.sin(t * 2.0);
+    final lanternGlow = calm ? 0.35 : (0.5 + 0.5 * math.sin(t));
+    final borderColor = Color.lerp(p.gold, th.acc, 0.35)!.withValues(alpha: 0.58);
+    final fillColor = p.surface.withValues(alpha: p.dark ? 0.92 : 0.96);
 
-    return ClipRRect(
+    Widget pointer({required bool up}) {
+      if (pointerX == null) return const SizedBox.shrink();
+      return SizedBox(
+        height: 10,
+        child: CustomPaint(
+          painter: _PointerPainter(
+            fracX: pointerX!,
+            up: up,
+            fill: fillColor,
+            border: borderColor,
+          ),
+          size: const Size(double.infinity, 10),
+        ),
+      );
+    }
+
+    final cardBody = ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: BoxDecoration(
-            color: p.surface.withValues(alpha: p.dark ? 0.92 : 0.96),
+            color: fillColor,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: Color.lerp(p.gold, th.acc, 0.35)!.withValues(alpha: 0.55),
-              width: 1.4,
-            ),
+            border: Border.all(color: borderColor, width: 1.4),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.32),
@@ -409,7 +447,7 @@ class _HuhuCoachCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Animated Huhu mascot with spiritual aura & orbiting sparkles
+                  // Animated Huhu mascot with spiritual aura, blinking eyes, wagging tail & orbiting sparkles
                   SizedBox(
                     width: 82,
                     height: 82,
@@ -446,6 +484,9 @@ class _HuhuCoachCard extends StatelessWidget {
                                 pose: step.gatePose ? HuhuPose.gate : HuhuPose.study,
                                 bct: bct,
                                 size: 74,
+                                blink: blink,
+                                tailWag: tailWag,
+                                lanternGlow: lanternGlow,
                               ),
                             ),
                           ),
@@ -501,11 +542,11 @@ class _HuhuCoachCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       for (var i = 0; i < totalSteps; i++) ...[
-                        if (i > 0) const SizedBox(width: 5),
+                        if (i > 0) const SizedBox(width: 4),
                         AnimatedContainer(
                           duration: calm ? Duration.zero : const Duration(milliseconds: 240),
-                          width: i == stepIndex ? 18 : 6,
-                          height: 6,
+                          width: i == stepIndex ? 16 : 5,
+                          height: 5,
                           decoration: BoxDecoration(
                             color: i == stepIndex ? th.acc : p.line,
                             borderRadius: BorderRadius.circular(999),
@@ -520,11 +561,28 @@ class _HuhuCoachCard extends StatelessWidget {
                     label: copy.skip,
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       alignment: Alignment.center,
-                      child: Text(copy.skip, style: F.s(13, w: FontWeight.w700, c: p.soft)),
+                      child: Text(copy.skip, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
                     ),
                   ),
+                  if (onPrev != null) ...[
+                    const SizedBox(width: 4),
+                    Press(
+                      onTap: onPrev!,
+                      label: copy.back,
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: p.line.withValues(alpha: 0.45),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text('‹', style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1)),
+                      ),
+                    ),
+                  ],
                   const SizedBox(width: 6),
                   Press(
                     onTap: onNext,
@@ -552,7 +610,71 @@ class _HuhuCoachCard extends StatelessWidget {
         ),
       ),
     );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (pointerOnTop) pointer(up: true),
+        cardBody,
+        if (!pointerOnTop) pointer(up: false),
+      ],
+    );
   }
+}
+
+class _PointerPainter extends CustomPainter {
+  final double fracX;
+  final bool up;
+  final Color fill;
+  final Color border;
+  const _PointerPainter({required this.fracX, required this.up, required this.fill, required this.border});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width * fracX;
+    const hw = 10.0;
+    final path = Path();
+    if (up) {
+      path
+        ..moveTo(cx - hw, size.height)
+        ..lineTo(cx, 1)
+        ..lineTo(cx + hw, size.height)
+        ..close();
+    } else {
+      path
+        ..moveTo(cx - hw, 0)
+        ..lineTo(cx, size.height - 1)
+        ..lineTo(cx + hw, 0)
+        ..close();
+    }
+    canvas.drawPath(path, Paint()..color = fill);
+    final edge = Path();
+    if (up) {
+      edge
+        ..moveTo(cx - hw, size.height)
+        ..lineTo(cx, 1)
+        ..lineTo(cx + hw, size.height);
+    } else {
+      edge
+        ..moveTo(cx - hw, 0)
+        ..lineTo(cx, size.height - 1)
+        ..lineTo(cx + hw, 0);
+    }
+    canvas.drawPath(
+      edge,
+      Paint()
+        ..color = border
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _PointerPainter old) =>
+      (old.fracX - fracX).abs() > 0.005 || old.up != up || old.fill != fill || old.border != border;
 }
 
 class _SparklePainter extends CustomPainter {

@@ -94,14 +94,28 @@ void main() {
               body: Stack(
                 children: [
                   Positioned(
-                    top: 120,
+                    top: 60,
+                    left: 24,
+                    width: 120,
+                    height: 36,
+                    child: HuhuTourAnchor(id: 'home.world', child: SizedBox.expand()),
+                  ),
+                  Positioned(
+                    top: 60,
+                    right: 24,
+                    width: 160,
+                    height: 42,
+                    child: HuhuTourAnchor(id: 'home.capsule', child: SizedBox.expand()),
+                  ),
+                  Positioned(
+                    top: 160,
                     left: 24,
                     right: 24,
                     height: 110,
                     child: HuhuTourAnchor(id: 'home.today', child: SizedBox.expand()),
                   ),
                   Positioned(
-                    top: 260,
+                    top: 290,
                     left: 24,
                     right: 24,
                     height: 64,
@@ -128,14 +142,20 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
 
     final copy = HuhuTourCopy('id');
+    expect(copy.stepsFor('home').length, 7);
     expect(find.text(copy.badge), findsOneWidget);
     expect(find.text(copy.stepsFor('home')[0].title), findsOneWidget);
-    expect(HuhuTour.I.rectFor('home.today'), isNotNull);
+    expect(HuhuTour.I.rectFor('home.world'), isNotNull);
 
     await t.tap(find.text(copy.next));
     await t.pump();
     await t.pump(const Duration(milliseconds: 50));
     expect(find.text(copy.stepsFor('home')[1].title), findsOneWidget);
+
+    await t.tap(find.text('‹'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 50));
+    expect(find.text(copy.stepsFor('home')[0].title), findsOneWidget);
 
     await t.tap(find.text(copy.skip));
     await t.pump();
