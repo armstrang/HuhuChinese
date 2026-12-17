@@ -16,6 +16,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert' show utf8;
 import 'dart:io';
 import 'dart:isolate';
 
@@ -50,15 +51,20 @@ class MemoryBackend implements KvBackend {
 
 final _keyOk = RegExp(r'^[A-Za-z0-9_.-]+$');
 
-/// Writes a batch the slow way: every value to its own temp file `<key>.json.<seq>.tmp`, flushed to disk. The temp
-/// name carries the batch number, so two writers never share a temp file (v2.0.8: a background batch and the
-/// pause flush used the same `<key>.json.tmp`, and their contents could mix). Runs on the background isolate.
+/// Writes a batch the slow way: every value to its own temp file `<key>.json.<seq>.tmp`, flushed to disk and
+/// byte-length verified before any rename. The temp name carries the batch number, so two writers never share a
+/// temp file (v2.0.8). Runs on the background isolate.
 void _writeTemps(String dirPath, int seq, Map<String, String?> changes) {
   final dir = Directory(dirPath);
   if (!dir.existsSync()) dir.createSync(recursive: true);
   changes.forEach((k, v) {
     if (v == null || !_keyOk.hasMatch(k)) return;
-    File('$dirPath/$k.json.$seq.tmp').writeAsStringSync(v, flush: true);
+    final bytes = utf8.encode(v);
+    final tmp = File('$dirPath/$k.json.$seq.tmp');
+    tmp.writeAsBytesSync(bytes, flush: true);
+    if (tmp.lengthSync() != bytes.length) {
+      throw FileSystemException('Short write for $k', tmp.path);
+    }
   });
 }
 
@@ -579,7 +585,7 @@ class Store {
       _wrote();
     } catch (_) {
       _dirty.addAll(ch.keys);
-      Timer(_failed() ? _stalledRetry : const Duration(milliseconds: 1500), flush);
+      _flushTimer = Timer(_failed() ? _stalledRetry : const Duration(milliseconds: 1500), flush);
     }
   }
 

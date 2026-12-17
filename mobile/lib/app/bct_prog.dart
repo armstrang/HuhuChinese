@@ -27,7 +27,19 @@ class BProg {
     final t = lm.now();
     final cur = j[id];
     final st = cur == null ? null : [cur[0].toDouble(), cur[1].toDouble(), cur[2].toDouble()];
-    final s = lm.step(st, ok ? 3 : 1, t);
+    var prior = 0.0;
+    if (st == null) {
+      final hw = lm.V.wordOf(id);
+      if (hw != null) {
+        final hm = lm.mem[hw.id];
+        if (hm != null && lm.levelOf(hm) >= 10) {
+          prior = 1.0;
+        } else if (hm != null && hm.w.length > 1 && hm.w[1] >= 2.0) {
+          prior = 0.5;
+        }
+      }
+    }
+    final s = lm.step(st, ok ? 3 : 1, t, prior);
     // Unverified claims grow stability slightly more conservatively than verified answers, but never shrink it.
     var s1 = s[1];
     if (ok && !verified && st != null && s1 > st[1]) {

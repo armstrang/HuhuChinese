@@ -160,8 +160,9 @@ class BctEngine {
   }) {
     if (words.isEmpty || modes.isEmpty) return const [];
     final preferred = pickDeck(words, prog, rnd, count: count);
+    final prefSet = preferred.toSet();
     final shuffledAll = [...words]..shuffle(rnd);
-    final remaining = [...preferred, ...shuffledAll.where((w) => !preferred.contains(w))];
+    final remaining = [...preferred, ...shuffledAll.where((w) => !prefSet.contains(w))];
     final planned = List.generate(preferred.length, (i) => modes[i % modes.length])..shuffle(rnd);
 
     final out = <BctQuizItem>[];
@@ -195,7 +196,7 @@ class BctEngine {
     final isMeaning = kind == BctQuizKind.meaning;
     final answer = isMeaning ? meaningOf(word, lang) : word.h;
     if (answer.isEmpty) return null;
-    final wordSenses = _senses(word, lang);
+    final wordSenses = _senses(word, lang).toSet();
     final wordPk = plain(word.p);
 
     // Sample fresh distractors per question (never reusing the same slice from index 0!).
@@ -211,7 +212,7 @@ class BctEngine {
       if (kind == BctQuizKind.listen && plain(o.p) == wordPk) return false;
       // Exclude synonymous words (shared meaning sense) in meaning, recall, and sentence modes.
       final oSenses = _senses(o, lang);
-      if (wordSenses.any(oSenses.contains)) return false;
+      if (oSenses.any(wordSenses.contains)) return false;
       return true;
     }
 

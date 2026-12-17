@@ -1130,8 +1130,15 @@ Future<bool> _applyMerge(App a, Restore b) async {
   lm.stats = mergedStats;
   lm.saveStats();
   final useGoal = lm.goal ?? (b.hasGoal ? b.goal : null);
-  final useW = lm.wMeta != null ? lm.params : (b.w ?? lm.params);
-  final useWm = lm.wMeta ?? b.wm;
+  final incFitNewer =
+      b.w != null &&
+      b.wm != null &&
+      (lm.wMeta == null ||
+          ((b.wm!['at'] as num?) ?? 0) > ((lm.wMeta!['at'] as num?) ?? 0) ||
+          (((b.wm!['at'] as num?) ?? 0) == ((lm.wMeta!['at'] as num?) ?? 0) &&
+              ((b.wm!['n'] as num?) ?? 0) > ((lm.wMeta!['n'] as num?) ?? 0)));
+  final useW = incFitNewer ? b.w! : (lm.wMeta != null ? lm.params : (b.w ?? lm.params));
+  final useWm = incFitNewer ? b.wm : (lm.wMeta ?? b.wm);
   lm.replace(mergedMem, goal_: useGoal, w: useW, wm: useWm);
 
   // 5. Merge level/realm, study days, mocks, tests, rest, amb, game

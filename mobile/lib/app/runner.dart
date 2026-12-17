@@ -122,7 +122,12 @@ class Runner {
       items = [for (final d in lm.cardDeck(a.runPool(), a.cN)) Item.card(d)];
     } else if (mode == 'session') {
       final pref = SyllabusEngine.activeChapterNewWords(a);
-      items = lm.session(a.sessionExtra, preferredNew: pref.isEmpty ? null : pref);
+      final prefDue = SyllabusEngine.activeChapterCoreDueIds(a);
+      items = lm.session(
+        a.sessionExtra,
+        preferredNew: pref.isEmpty ? null : pref,
+        preferredDue: prefDue.isEmpty ? null : prefDue,
+      );
       items = a.sessionQuick ? quickOf(items) : _withWeak(items);
     } else if (a.mockMode) {
       exam = true;

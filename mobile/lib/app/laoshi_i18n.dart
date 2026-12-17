@@ -210,6 +210,36 @@ class LaoshiCopy {
       _t('Pola Kalimat HSK $lv', 'HSK $lv Grammar Patterns', 'ไวยากรณ์ HSK $lv', 'Ngữ pháp HSK $lv');
   String get stepGrammarSub =>
       _t('Susun contoh praktis agar hafalan aktif dipakai', 'Turn passive words into real sentence structure', 'นำคำศัพท์มาประกอบเป็นประโยคใช้งานจริง', 'Biến từ vựng thành câu hoàn chỉnh');
+  String stepChapterWordsSub(String tag, String title) => _t(
+    'Fokus kata inti $tag ($title) agar bab cepat mantap',
+    'Focus core words in $tag ($title) to advance the chapter',
+    'เน้นคำศัพท์หลักของ $tag ($title) เพื่อผ่านบทนี้',
+    'Tập trung từ cốt lõi của $tag ($title) để hoàn thành chương',
+  );
+  String stepChapterGrammarTitle(String tag) => _t(
+    'Tata Bahasa $tag',
+    '$tag Grammar',
+    'ไวยากรณ์ $tag',
+    'Ngữ pháp $tag',
+  );
+  String stepChapterGrammarSub(String title) => _t(
+    'Tuntaskan pola kalimat di $title untuk membuka langkah berikutnya',
+    'Finish the sentence patterns in $title to unlock the next step',
+    'ฝึกโครงสร้างประโยคใน $title เพื่อเปิดขั้นถัดไป',
+    'Hoàn thành mẫu câu trong $title để mở bước tiếp theo',
+  );
+  String stepChapterMissionTitle(String tag) => _t(
+    'Dialog $tag',
+    '$tag Dialogue',
+    'บทสนทนา $tag',
+    'Hội thoại $tag',
+  );
+  String stepChapterMissionSub(String title) => _t(
+    'Selesaikan percakapan $title untuk menuntaskan bab ini',
+    'Complete the $title conversation to finish this chapter',
+    'ฝึกบทสนทนา $title ให้ครบเพื่อจบบทนี้',
+    'Hoàn thành hội thoại $title để khép lại chương này',
+  );
   String get stepDailyTalkTitle =>
       _t('Percakapan Harian Offline', 'Offline Daily Conversation', 'บทสนทนาประจำวันออฟไลน์', 'Hội thoại hằng ngày ngoại tuyến');
   String get stepDailyTalkSub => _t(
