@@ -971,6 +971,7 @@ class LM {
   /// Effective recall for scheduling: catches overdue form/sound/meaning skills even when overall word stability is high,
   /// without letting an untouched sub-skill immediately re-queue a word that was already reviewed and passed today.
   double rEff(String id, Mem e, int t, {bool fuzz = false}) {
+    if (e.w.length < 3) return 0;
     final dec = _decay;
     final fz = fuzz ? fsrs.fuzzFactor(id, e.i, e.w[1]) : 1.0;
     var best = fsrs.rt((t - e.w[2]) / 1440, e.w[1] * fz, dec);
@@ -986,6 +987,7 @@ class LM {
   }
 
   bool isLeech(String id, Mem e) {
+    if (e.w.length < 2) return false;
     final st = stats[id];
     final wrong = st != null && st.length > 1 ? st[1] : 0;
     return e.w[0] >= 9.0 && wrong >= 6 && e.w[1] < 2.0;
