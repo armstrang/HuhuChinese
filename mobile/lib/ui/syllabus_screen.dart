@@ -204,7 +204,7 @@ class _Stage0LessonPageState extends State<_Stage0LessonPage> {
                       const SizedBox(height: 10),
                       ValueListenableBuilder<String?>(
                         valueListenable: app.activeTts,
-                        builder: (_, active, __) => Column(
+                        builder: (_, active, _) => Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             for (var si = 0; si < samples.length; si++) ...[
@@ -239,7 +239,7 @@ class _Stage0LessonPageState extends State<_Stage0LessonPage> {
                                             child: Text(tag, style: F.s(11.5, w: FontWeight.w800, c: p.sky.onPc)),
                                           ),
                                           const SizedBox(width: 10),
-                                          Text(zh, style: F.zh(20, w: FontWeight.w700, c: p.fg)),
+                                          Text(zh, style: F.s(20, w: FontWeight.w700, c: p.fg, family: F.zh)),
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Column(

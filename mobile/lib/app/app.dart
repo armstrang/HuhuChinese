@@ -47,6 +47,8 @@ import 'talk/model.dart';
 import 'talk/nlu.dart';
 import 'talk/sound.g.dart';
 
+export '../engine/learn.dart' show LMMock, LMOptimizer;
+
 late App app;
 
 /// screens: home, list, card, quiz, session, placement, bt, stats, soul, hskk (speaking), exam (every test), hkrun
