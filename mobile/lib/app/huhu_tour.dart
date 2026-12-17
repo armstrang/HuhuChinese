@@ -49,22 +49,44 @@ class HuhuTour extends ChangeNotifier {
     if (list.isEmpty) _anchors.remove(anchorId);
   }
 
-  /// Resolves the global screen [Rect] of the active widget registered under [anchorId], or null if unmounted/hidden.
-  Rect? rectFor(String anchorId) {
+  /// Returns the mounted [BuildContext] of the active widget registered under [anchorId], or null.
+  BuildContext? contextFor(String anchorId) {
     final list = _anchors[anchorId];
     if (list == null || list.isEmpty) return null;
     for (var i = list.length - 1; i >= 0; i--) {
       final ctx = list[i].currentContext;
-      if (ctx == null || !ctx.mounted) continue;
-      final ro = ctx.findRenderObject();
-      if (ro is RenderBox && ro.attached && ro.hasSize && !ro.size.isEmpty) {
-        final offset = ro.localToGlobal(Offset.zero);
-        if (offset.dx.isFinite && offset.dy.isFinite) {
-          return offset & ro.size;
-        }
+      if (ctx != null && ctx.mounted) return ctx;
+    }
+    return null;
+  }
+
+  /// Resolves the global screen [Rect] of the active widget registered under [anchorId], or null if unmounted/hidden.
+  Rect? rectFor(String anchorId) {
+    final ctx = contextFor(anchorId);
+    if (ctx == null) return null;
+    final ro = ctx.findRenderObject();
+    if (ro is RenderBox && ro.attached && ro.hasSize && !ro.size.isEmpty) {
+      final offset = ro.localToGlobal(Offset.zero);
+      if (offset.dx.isFinite && offset.dy.isFinite) {
+        return offset & ro.size;
       }
     }
     return null;
+  }
+
+  /// Scrolls [anchorId] into the visible viewport if it lives inside a scrollable container.
+  Future<void> ensureVisible(String anchorId, {required bool calm}) async {
+    final ctx = contextFor(anchorId);
+    if (ctx == null || !ctx.mounted) return;
+    if (Scrollable.maybeOf(ctx) == null) return;
+    try {
+      await Scrollable.ensureVisible(
+        ctx,
+        duration: calm ? Duration.zero : const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        alignment: 0.32,
+      );
+    } catch (_) {}
   }
 
   /// Maps an app screen route + BCT mode to its contextual tour id, or null for screens without a tour.
@@ -109,6 +131,18 @@ class HuhuTour extends ChangeNotifier {
     a.note['tg'] = <String, dynamic>{'v': tourVersion, 'seen': <String>[]};
     a.saveNote();
     notifyListeners();
+  }
+
+  /// Resets all tours, navigates to Home, and starts Huhu's tour after the Settings sheet & route settle.
+  void replayFromSettings(App a) {
+    resetAll(a);
+    a.go('home');
+    cancelPending();
+    _pendingTimer = Timer(const Duration(milliseconds: 420), () {
+      _pendingTimer = null;
+      if (active) return;
+      start(a, a.bctMode ? 'bct' : 'home', force: true);
+    });
   }
 
   void cancelPending() {
