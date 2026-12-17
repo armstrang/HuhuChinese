@@ -134,7 +134,7 @@ class _ExamScreenState extends State<ExamScreen> {
     final Widget? chart = hskWorld ? const _ProgressCard() : (hasBct ? const _BctProgressCard() : null);
     final cards = <Widget>[
       if (hero != null) HuhuTourAnchor(id: 'exam.hero', child: hero),
-      ?chart,
+      if (chart != null) HuhuTourAnchor(id: 'exam.chart', child: chart),
       if (!hskWorld) ...[if (hasBct) const _RankCard(), if (!hasBct) bctCard],
     ];
     return SafeArea(

@@ -340,13 +340,16 @@ class _SoulScreenState extends State<SoulScreen> {
     final sel = _sel ?? defaultEl(s);
     final dial = Column(
       children: [
-        SoulDial(
-          s: s,
-          realm: r,
-          stage: st?.i ?? 0,
-          sel: sel,
-          onPick: (i) => setState(() => _sel = i),
-          onWord: (w) => _picked.value = w,
+        HuhuTourAnchor(
+          id: 'stats.dial',
+          child: SoulDial(
+            s: s,
+            realm: r,
+            stage: st?.i ?? 0,
+            sel: sel,
+            onPick: (i) => setState(() => _sel = i),
+            onWord: (w) => _picked.value = w,
+          ),
         ),
         ValueListenableBuilder<Word?>(
           valueListenable: _picked,

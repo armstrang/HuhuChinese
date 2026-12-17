@@ -12,14 +12,33 @@ class HuhuMascot extends StatelessWidget {
   final HuhuPose pose;
   final bool bct;
   final double size;
-  const HuhuMascot({super.key, required this.pose, this.bct = false, this.size = 78});
+  final double blink;
+  final double tailWag;
+  final double lanternGlow;
+  const HuhuMascot({
+    super.key,
+    required this.pose,
+    this.bct = false,
+    this.size = 78,
+    this.blink = 0.0,
+    this.tailWag = 0.0,
+    this.lanternGlow = 0.0,
+  });
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
     child: SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: _HuhuPainter(pose: pose, bct: bct)),
+      child: CustomPaint(
+        painter: _HuhuPainter(
+          pose: pose,
+          bct: bct,
+          blink: blink,
+          tailWag: tailWag,
+          lanternGlow: lanternGlow,
+        ),
+      ),
     ),
   );
 }
@@ -27,7 +46,16 @@ class HuhuMascot extends StatelessWidget {
 class _HuhuPainter extends CustomPainter {
   final HuhuPose pose;
   final bool bct;
-  const _HuhuPainter({required this.pose, required this.bct});
+  final double blink;
+  final double tailWag;
+  final double lanternGlow;
+  const _HuhuPainter({
+    required this.pose,
+    required this.bct,
+    this.blink = 0.0,
+    this.tailWag = 0.0,
+    this.lanternGlow = 0.0,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -92,13 +120,18 @@ class _HuhuPainter extends CustomPainter {
       canvas.drawCircle(const Offset(39, 75), 5, p);
       canvas.drawCircle(const Offset(77, 75), 5, p);
     } else {
-      // Tail
+      // Animated wagging tail
+      final wagDx = tailWag * 5.5;
+      final wagDy = tailWag.abs() * 2.5;
       final tail = Paint()
         ..color = earOuter
         ..style = PaintingStyle.stroke
         ..strokeWidth = 7
         ..strokeCap = StrokeCap.round;
-      canvas.drawPath(Path()..moveTo(34, 94)..quadraticBezierTo(16, 88, 22, 72), tail);
+      canvas.drawPath(
+        Path()..moveTo(34, 94)..quadraticBezierTo(16 + wagDx * 0.5, 88 - wagDy, 22 + wagDx, 72 - wagDy),
+        tail,
+      );
       // Standing robe
       final robe = Path()
         ..moveTo(35, 104)
@@ -125,7 +158,11 @@ class _HuhuPainter extends CustomPainter {
       canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(34, 30, 44, 5.5), const Radius.circular(2.7)), p);
       canvas.drawCircle(const Offset(56, 22), 4, p);
 
-      // Jade lantern in paw
+      // Jade lantern in paw (with soft glow when lanternGlow > 0)
+      if (lanternGlow > 0.01) {
+        p.color = const Color(0xFF4CE8C0).withValues(alpha: 0.28 * lanternGlow);
+        canvas.drawCircle(const Offset(93, 86), 14 + 4 * lanternGlow, p);
+      }
       canvas.drawLine(const Offset(79, 68), const Offset(95, 68), Paint()..color = const Color(0xFF8B5A1E)..strokeWidth = 3..strokeCap = StrokeCap.round);
       canvas.drawLine(const Offset(93, 68), const Offset(93, 75), Paint()..color = accent..strokeWidth = 2);
       final lanternRect = RRect.fromRectAndRadius(const Rect.fromLTWH(84, 75, 18, 22), const Radius.circular(7));
@@ -181,12 +218,25 @@ class _HuhuPainter extends CustomPainter {
     canvas.drawLine(Offset(cx - 4, cy - 10.5), Offset(cx + 4, cy - 10.5), sp);
     canvas.drawLine(Offset(cx - 5, cy - 7), Offset(cx + 5, cy - 7), sp);
     canvas.drawLine(Offset(cx, cy - 14), Offset(cx, cy - 7), sp);
-    // Eyes
+    // Eyes (happy curved blink when blink >= 0.65)
     for (final dx in const [-10.5, 10.5]) {
-      p.color = eyeC;
-      canvas.drawCircle(Offset(cx + dx, cy + 1), 3.8, p);
-      p.color = Colors.white;
-      canvas.drawCircle(Offset(cx + dx + 1.2, cy - 0.2), 1.3, p);
+      if (blink >= 0.65) {
+        canvas.drawPath(
+          Path()
+            ..moveTo(cx + dx - 3.8, cy + 1.5)
+            ..quadraticBezierTo(cx + dx, cy - 2.2, cx + dx + 3.8, cy + 1.5),
+          Paint()
+            ..color = eyeC
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.2
+            ..strokeCap = StrokeCap.round,
+        );
+      } else {
+        p.color = eyeC;
+        canvas.drawCircle(Offset(cx + dx, cy + 1), 3.8 * (1.0 - blink * 0.4), p);
+        p.color = Colors.white;
+        canvas.drawCircle(Offset(cx + dx + 1.2, cy - 0.2), 1.3, p);
+      }
     }
     if (glasses) {
       final gp = Paint()..color = const Color(0xFF182A3D)..style = PaintingStyle.stroke..strokeWidth = 1.8;
@@ -211,5 +261,10 @@ class _HuhuPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_HuhuPainter o) => o.pose != pose || o.bct != bct;
+  bool shouldRepaint(_HuhuPainter o) =>
+      o.pose != pose ||
+      o.bct != bct ||
+      (o.blink - blink).abs() > 0.02 ||
+      (o.tailWag - tailWag).abs() > 0.01 ||
+      (o.lanternGlow - lanternGlow).abs() > 0.02;
 }
