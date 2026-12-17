@@ -1189,6 +1189,18 @@ class SyllabusEngine {
     return [for (final w in ch.words) if (!a.lm.mem.containsKey(w.id)) w];
   }
 
+  /// Returns IDs of core words from the active HSK chapter that have been seen but have not yet
+  /// reached the chapter word-pillar strength threshold (level >= 7), so reviews help unlock the chapter.
+  static Set<String> activeChapterCoreDueIds(App a) {
+    if (a.bctMode) return const {};
+    final ch = activeSnapshot(a).hskChapter;
+    if (ch == null) return const {};
+    return {
+      for (final w in ch.pillarWords)
+        if (a.lm.mem[w.id] case final e? when a.lm.levelOf(e) < 7) w.id,
+    };
+  }
+
   // ---- Interactive Chapter Test-Out Question Generator (8–10 mixed items) ----
   static List<TestOutQuestion> buildChapterTestOut(App a, SyllabusChapter ch, {int count = 8}) {
     final pool = ch.words.isNotEmpty ? ch.words : a.by(ch.level);

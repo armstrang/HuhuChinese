@@ -25,223 +25,9 @@ import 'fsrs.dart' as fsrs;
 import 'js.dart';
 import 'model.dart';
 
-typedef Json = Map<String, dynamic>;
-
-/// what one answer was: o in LM.answer(d, o)
-class Ans {
-  final String q;
-  final bool ok;
-  final num ms;
-  final String? x;
-  final bool claim, over, unchecked, hint, placement;
-  bool exam;
-  Ans(
-    this.q,
-    this.ok, {
-    this.ms = 0,
-    this.x,
-    this.claim = false,
-    this.over = false,
-    this.unchecked = false,
-    this.exam = false,
-    this.placement = false,
-    this.hint = false,
-  });
-}
-
-class Stage {
-  final int i;
-  final double share;
-  final int solid;
-  final int test;
-  final double testShare;
-  final int total;
-  final int need;
-  final bool fin;
-  const Stage({
-    required this.i,
-    required this.share,
-    required this.solid,
-    required this.test,
-    required this.testShare,
-    required this.total,
-    required this.need,
-    this.fin = false,
-  });
-  Json toJson() => {
-    'i': i,
-    'share': share,
-    'solid': solid,
-    'test': test,
-    'testShare': testShare,
-    'total': total,
-    'need': need,
-    if (fin) 'final': true,
-  };
-}
-
-class Stab {
-  final bool ok;
-  final int? P;
-  final int n;
-  final double? acc;
-  final int rn;
-  final double? rec;
-  final String? why;
-  const Stab({required this.ok, this.P, this.n = 0, this.acc, this.rn = 0, this.rec, this.why});
-  Json toJson() => P == null ? {'ok': ok} : {'ok': ok, 'P': P, 'n': n, 'acc': acc, 'rn': rn, 'rec': rec, 'why': why};
-}
-
-/// a typed pinyin answer checked: ok, or empty, or right as another word with the same meaning (alt)
-class PyRes {
-  final bool ok;
-  final bool? empty;
-  final bool? toneless;
-  final Word? alt;
-  const PyRes(this.ok, {this.empty, this.toneless, this.alt});
-}
-
-class Strike {
-  final String k, hz, py, q;
-  final int n;
-  final bool tts, timed, band;
-  const Strike(this.k, this.hz, this.py, this.q, this.n, {this.tts = false, this.timed = false, this.band = false});
-}
-
-/// a strike in a tribulation: how many questions, and after it the result
-class StrikeRes {
-  final String k, hz, py;
-  final int n;
-  final bool timed;
-  final bool skipped;
-  int right;
-  bool pass;
-  StrikeRes(this.k, this.hz, this.py, this.n, {this.timed = false, this.skipped = false, this.right = 0, this.pass = false});
-  /// as the JS objects: {k, hz, py, n, timed} or {k, hz, py, n: 0, skipped: true}, plus right/pass after the end
-  Json toJson({bool done = false}) => {
-    'k': k,
-    'hz': hz,
-    'py': py,
-    'n': n,
-    if (skipped) 'skipped': true else 'timed': timed,
-    if (done) 'right': right,
-    if (done) 'pass': pass,
-  };
-}
-
-class Trib {
-  final int r, L;
-  final bool makeup;
-  final List<Item> items;
-  final List<StrikeRes> strikes;
-  int i = 0, right = 0;
-  Trib(this.r, this.L, this.makeup, this.items, this.strikes);
-}
-
-class TribResult {
-  final bool pass, gate, makeup;
-  final double need, acc;
-  final int right, n, grade, r;
-  final List<StrikeRes> strikes;
-  final List<Word> weak;
-  TribResult({
-    required this.pass,
-    required this.need,
-    required this.acc,
-    required this.right,
-    required this.n,
-    required this.grade,
-    required this.gate,
-    required this.strikes,
-    required this.r,
-    required this.makeup,
-    required this.weak,
-  });
-}
-
-class PtState {
-  List<double>? post;
-  final List<Item> items = [];
-  final Set<String> used = {};
-  final Set<String> chars = {};
-  final Set<String> sent = {}; // sentences already shown
-}
-
-class PtResult {
-  final int m, lv, right, idk, n;
-  final double mean, sd;
-  final List<int> per;
-  final List<int> lvN, lvOk; // questions and right answers per level
-  PtResult(this.m, this.lv, this.mean, this.sd, this.per, this.right, this.idk, this.n, {this.lvN = const [], this.lvOk = const []});
-  Json toJson() => {'m': m, 'lv': lv, 'mean': mean, 'sd': sd, 'per': per, 'right': right, 'idk': idk, 'n': n};
-}
-
-class Mock {
-  final int L;
-  final List<({String k, int n, int sec})> parts;
-  final List<Item> items;
-  final int sec;
-  final bool skipped, short;
-  final String book; // '' = the HSK paper; 'a' / 'b' = the BCT-style papers (L is then 101 / 102)
-  Mock(this.L, this.parts, this.items, this.sec, this.skipped, this.short, [this.book = '']);
-}
-
-class MockPart {
-  final String k;
-  final int n, right, score;
-  MockPart(this.k, this.n, this.right, this.score);
-}
-
-class MockScore {
-  final List<MockPart> parts;
-  final int total, max, need;
-  final bool pass;
-  MockScore(this.parts, this.total, this.max, this.need, this.pass);
-}
-
-/// the daily plan (LM.plan)
-class Plan {
-  String t = 'none';
-  int due = 0, introT = 0, ansT = 0, minT = 0;
-  ({double rev, double neu}) sp = (rev: 10, neu: 30);
-  int? lv;
-  String? date;
-  int? remaining;
-  int need = 0;
-  int? days;
-  int newPerDay = 0, revPerDay = 0, minutes = 0;
-  int? needMin;
-  int newToday = 0, revToday = 0;
-  String status = 'free';
-  DateTime? finish;
-  DateTime? fixDate;
-  bool rest = false;
-  int todayLeft = 0;
-  Json toJson() => {
-    't': t,
-    'due': due,
-    'introT': introT,
-    'ansT': ansT,
-    'minT': minT,
-    'sp': {'rev': sp.rev, 'neu': sp.neu},
-    'lv': lv,
-    'date': date,
-    'remaining': remaining,
-    'need': need,
-    'days': days,
-    'newPerDay': newPerDay,
-    'revPerDay': revPerDay,
-    'minutes': minutes,
-    'needMin': needMin,
-    'newToday': newToday,
-    'revToday': revToday,
-    'status': status,
-    'finish': finish == null ? null : LM.isoDay(finish!),
-    'fixDate': fixDate == null ? null : LM.isoDay(fixDate!),
-    if (rest) 'rest': true,
-    'todayLeft': todayLeft,
-  };
-}
+part 'learn_types.dart';
+part 'learn_mock.dart';
+part 'learn_opt.dart';
 
 class LM {
   final Store ls;
@@ -541,12 +327,14 @@ class LM {
       _charS = cs;
     }
     final cs = chars(d.h).toSet().toList();
+    if (cs.isEmpty) return 0;
     return cs.where((c) => (_charS![c] ?? 0) >= 2).length / cs.length;
   }
 
   ({int g, int before, int after}) answer(Word d, Ans o) {
     ls.pendingAnswers?.add(() => answer(d,o));
     final t = now(), id = d.id, had = mem[id];
+    final prevS = had != null && had.w.length > 1 ? had.w[1] : 0.0;
     if (o.placement) o.exam = true;
     final flags =
         (o.unchecked ? 1 : 0) |
@@ -589,7 +377,7 @@ class LM {
     stats[id] = st;
     _logPush(LogE(t, id, o.q, g, ms, o.x, flags));
     if (o.x != null) _addConf(id, o.x!);
-    if (had == null) _charS = null;
+    if (had == null || (prevS < 2) != (e.w[1] < 2)) _charS = null;
     _saveMem();
     saveStats();
     return (g: g, before: before, after: st[2].toInt());
@@ -1146,6 +934,8 @@ class LM {
       if (e.f == null) return 'f';
       if (e.s == null) return 's';
     }
+    // Auto-deescalate leeches back to simple meaning recognition until meaning stability recovers.
+    if (isLeech(d.id, e) && (e.m == null || e.m![3] <= 1 || e.m![1] < 2.0)) return 'm';
     final dec = _decay;
     double r(List<double>? se) => se != null ? fsrs.rt((t - se[2]) / 1440, se[1], dec) : 0;
     final c = <(String, double)>[('m', r(e.m))];
@@ -1153,7 +943,10 @@ class LM {
       c.add(('f', r(e.f)));
       c.add(('s', r(e.s)));
     }
-    final sc = <(String, double)>[for (final p in c) (p.$1, p.$2 - skillW[p.$1]! + R() * 0.12)];
+    final thresh = dr();
+    final sc = <(String, double)>[
+      for (final p in c) (p.$1, p.$2 - skillW[p.$1]! + R() * 0.12 - (p.$2 < thresh ? 0.5 : 0.0)),
+    ];
     jsSort(sc, (a, b) => a.$2 - b.$2);
     final k = sc[0].$1;
     final x = R();
@@ -1175,11 +968,13 @@ class LM {
 
   double rNowE(Mem? e, int t) => e != null && e.w.isNotEmpty ? fsrs.rt((t - e.w[2]) / 1440, e.w[1], _decay) : 0;
 
-  /// Effective recall for scheduling: catches overdue form/sound/meaning skills even when overall word stability is high.
+  /// Effective recall for scheduling: catches overdue form/sound/meaning skills even when overall word stability is high,
+  /// without letting an untouched sub-skill immediately re-queue a word that was already reviewed and passed today.
   double rEff(String id, Mem e, int t, {bool fuzz = false}) {
     final dec = _decay;
     final fz = fuzz ? fsrs.fuzzFactor(id, e.i, e.w[1]) : 1.0;
     var best = fsrs.rt((t - e.w[2]) / 1440, e.w[1] * fz, dec);
+    if (fsrs.sameDayTz(t, e.w[2], tz) && e.w[1] >= 1.0) return best;
     for (final k in const ['m', 'f', 's']) {
       final se = e.sk(k);
       if (se != null && se[4] > 0) {
@@ -1684,169 +1479,9 @@ class LM {
 
   static int piecesMax(int l) => l <= 3 ? 4 : (l == 4 ? 5 : 6);
 
-  /// a word to swap into the sentence for "is this what you heard": same kind and length, another meaning
-  Word? swapFor(Word d) {
-    final n = charLen(d.h), dm = m1(d).toLowerCase();
-    final c = by(d.l)
-        .where((x) => x.id != d.id && charLen(x.h) == n && x.g == d.g && !d.z.contains(x.h) && m1(x).toLowerCase() != dm && x.pk != d.pk)
-        .toList();
-    return c.isEmpty ? null : c[(R() * c.length).floor()];
-  }
-
-  /// words that sound like it (same pinyin without tones, same length), for writing the character from pinyin
-  List<Word> soundAlikes(Word d) {
-    return (ix().byPk[d.pk] ?? const <Word>[])
-        .where((x) => x.id != d.id && x.h != d.h && charLen(x.h) == charLen(d.h))
-        .toList();
-  }
-
   /// the paper being sat: HSK 1–3 papers give three options, 4–6 four (the BCT-style papers four)
   int mockL = 6;
-  int get mockN => mockL <= 3 ? 3 : 4;
-
-  QMat mockQ(Word d, String q) {
-    final n = mockN;
-    switch (q) {
-      case 'l' || 'ls':
-        final o = wordOpts(d, 'l', 0.3, n, false, true);
-        return QMat(words: o, ans: o.indexOf(d));
-      case 'm' || 'c':
-        final o = wordOpts(d, q, 0.8, n, false, true);
-        return QMat(words: o, ans: o.indexOf(d));
-      case 't' || 'lt':
-        return transOpts(d, 0.8, n);
-      case 'lj':
-        final x = R() < 0.5 ? swapFor(d) : null;
-        return QMat(words: [x ?? d], ans: x == null ? 0 : 1);
-      case 'wh':
-        // the real paper has it written; typed with the phone's Chinese keyboard (the options stay for practice)
-        if (mockL <= 6) return const QMat(typed: true);
-        final seen = <String>{d.h};
-        final o = <Word>[d];
-        for (final x in [...shuf(soundAlikes(d)), ...wordOpts(d, 'f', 1)]) {
-          if (o.length == n) break;
-          if (seen.add(x.h)) o.add(x);
-        }
-        final s = shuf(o);
-        return QMat(words: s, ans: s.indexOf(d));
-      case 'wo':
-        final p = ptPieces(d) ?? pieces(d, piecesMax(d.l), commas: d.l >= 4)!;
-        var s = shuf(p);
-        for (var k = 0; k < 4 && s.join() == p.join(); k++) {
-          s = shuf(p);
-        }
-        return QMat(parts: s);
-    }
-    return question(d, q, 0.8);
-  }
-
-  Mock mockExam(int l, {bool short = false}) {
-    final L = math.min(l, 6);
-    mockL = L;
-    final paper = mockPaper[L]!;
-    final own = shuf(data.where((d) => d.l == l).toList());
-    final low = shuf(data.where((d) => d.l < l).toList());
-    // sentence questions take the level's sentences that show its grammar points first
-    final ownG = grammarFirst(own, L);
-    final used = <String>{};
-    Word? take(bool Function(Word) ok, [bool g = false]) {
-      final mine = g ? ownG : own;
-      final first = R() < 0.7 || low.isEmpty ? mine : low;
-      for (final src in [first, identical(first, mine) ? low : mine]) {
-        for (final x in src) {
-          if (!used.contains(x.id) && ok(x)) {
-            used.add(x.id);
-            return x;
-          }
-        }
-      }
-      return null;
-    }
-
-    final fit = <String, bool Function(Word)>{
-      'l': (_) => true,
-      'm': (_) => true,
-      'c': clozeOK,
-      't': clozeOK,
-      'ls': clozeOK,
-      'lt': clozeOK,
-      'lj': (d) => clozeOK(d) && charLen(d.z) <= 24,
-      'wh': (d) => clozeOK(d) && charLen(d.h) <= 2 && soundAlikes(d).isNotEmpty,
-      'wo': (d) => ptPieces(d) != null || pieces(d, piecesMax(d.l), commas: d.l >= 4) != null,
-    };
-    final parts = <({String k, int n, int sec})>[];
-    final items = <Item>[];
-    for (var s = 0; s < 3; s++) {
-      final part = mockSections[s];
-      var n = paper.n[s];
-      if (n == 0 || (part == 'listen' && !ttsReady())) continue;
-      var sec = paper.min[s] * 60;
-      if (short) {
-        final m = math.max(3, (n / 3).round());
-        sec = math.max(180, (sec * m / n / 60).round() * 60);
-        n = m;
-      }
-      final mine = <Item>[];
-      split(n, mockMix(part, L)).forEach((q, k) {
-        for (var i = 0; i < k; i++) {
-          var d = q == 'wo'
-              ? (take((x) => ptPieces(x) != null, true) ?? take(fit[q]!, true))
-              : take(fit[q]!, q == 'c' || q == 'lj');
-          var qq = q;
-          if (d == null && q != 'l' && q != 'm') {
-            qq = part == 'listen' ? 'l' : (part == 'read' ? 'm' : 'wh');
-            d = take(fit[qq]!);
-          }
-          if (d != null) mine.add(Item.q(d, qq, part: part));
-        }
-      });
-      if (mine.isEmpty) continue;
-      items.addAll(mine);
-      parts.add((k: part, n: mine.length, sec: sec));
-    }
-    return Mock(l, parts, items, parts.fold<int>(0, (a, p) => a + p.sec), !ttsReady(), short);
-  }
-
-  MockScore mockScore(Mock m) {
-    final parts = <MockPart>[];
-    for (final p in m.parts) {
-      final its = m.items.where((it) => it.part == p.k).toList();
-      final right = its.where((it) => it.ok == true).length;
-      parts.add(MockPart(p.k, its.length, right, jsRound((right / math.max(1, its.length)) * 100)));
-    }
-    final total = parts.fold<int>(0, (a, p) => a + p.score), max = parts.length * 100;
-    return MockScore(parts, total, max, jsRound(max * 0.6), total >= max * 0.6);
-  }
-
   List<List<dynamic>> mocks = [];
-
-  /// history: [time, level, total, max, [listen, read, write scores or null], seconds used, 1 = the short paper]
-  void mockSave(Mock m, MockScore r, num used) {
-    int? by(String k) {
-      for (final p in r.parts) {
-        if (p.k == k) return p.score;
-      }
-      return null;
-    }
-
-    mocks = [
-      ...mocks,
-      [now(), m.L, r.total, r.max, [for (final k in const ['listen', 'read', 'write']) by(k)], jsRound(used), if (m.short) 1],
-    ];
-    if (mocks.length > 50) mocks = mocks.sublist(mocks.length - 50);
-    ls.set('xc_mock', mocks);
-  }
-
-  /// the same history entry for a paper from the written bank (app/paper.dart); since Dec 2026 also the result per
-  /// kind of question {kind: [right, asked]} at index 7 (index 6 then always holds 1 = short or 0)
-  void mockSaveRaw(int L, int total, int max, List<int?> parts, num used, bool short, [Map<String, List<int>>? kinds]) {
-    mocks = [
-      ...mocks,
-      [now(), L, total, max, parts, jsRound(used), if (short || kinds != null) short ? 1 : 0, ?kinds],
-    ];
-    if (mocks.length > 50) mocks = mocks.sublist(mocks.length - 50);
-    ls.set('xc_mock', mocks);
-  }
 
   // ---------------------------------------------------------------- realms and the placement test
   Json? lvInfo;
@@ -3276,8 +2911,13 @@ class LM {
     var buffer = 0;
     if (g != null && g['t'] != 'none') {
       final lo = baseLevel(), glv = (g['lv'] as num).toInt();
-      final tw = glv >= lo ? data.where((d) => d.l <= glv && d.l >= lo).toList() : <Word>[];
-      remaining = tw.where((d) => !mem.containsKey(d.id)).length;
+      var rem = 0;
+      for (var lv = lo; lv <= glv; lv++) {
+        for (final d in by(lv)) {
+          if (!mem.containsKey(d.id)) rem++;
+        }
+      }
+      remaining = rem;
       days = daysTo(g['date']);
       buffer = g['t'] == 'exam' ? math.min(7, (math.max(0, days) / 4).floor()) : math.min(3, (math.max(0, days) / 5).floor());
       need = remaining > 0 ? (remaining / math.max(1, days - buffer)).ceil() : 0;
@@ -3343,7 +2983,7 @@ class LM {
 
   /// Today's session: due reviews (salvage-first descending R during backlog, ascending R otherwise, leech-capped),
   /// up to three old green words to confirm, spread to separate look-alikes, with new cards proportionally interleaved.
-  List<Item> session(bool extra, {List<Word>? preferredNew}) {
+  List<Item> session(bool extra, {List<Word>? preferredNew, Set<String>? preferredDue}) {
     final p = plan(), t = now(), r = dr();
     final lo = curLevel();
     final g = goal;
@@ -3351,22 +2991,27 @@ class LM {
       data.where((d) => d.l >= lo && (g == null || g['t'] == 'none' || d.l <= math.max((g['lv'] as num).toInt(), lo))),
     );
     var rev = <Word>[], conf = <Word>[];
-    final all = <(double, Word, Mem)>[];
-    mem.forEach((id, e) {
-      final d = idx[id];
-      if (d != null) all.add((rEff(id, e, t), d, e));
-    });
     if (extra) {
+      final all = <(double, Word, Mem)>[];
+      mem.forEach((id, e) {
+        final d = idx[id];
+        if (d != null) all.add((rEff(id, e, t), d, e));
+      });
       jsSort(all, (a, b) => a.$1 - b.$1);
       final td = dayOf(t);
       rev = all.where((x) => dayOf(x.$3.w[2].toInt()) != td).take(12).map((x) => x.$2).toList();
     } else {
       final pre = _restPreMinutes(dayOf(t));
+      final tEff = pre > 0 ? t + pre : t;
       final dueList = <(double, Word, Mem)>[];
-      for (final x in all) {
-        final rr = pre > 0 ? rEff(x.$2.id, x.$3, t + pre, fuzz: true) : rEff(x.$2.id, x.$3, t, fuzz: true);
-        if (rr < r) dueList.add((rr, x.$2, x.$3));
-      }
+      final cfCand = <(Word, Mem)>[];
+      mem.forEach((id, e) {
+        final d = idx[id];
+        if (d == null) return;
+        final rr = rEff(id, e, tEff, fuzz: true);
+        if (rr < r) dueList.add((rr, d, e));
+        if (e.L == 1 && levelOf(e) > 13) cfCand.add((d, e));
+      });
       // Backlog (> revToday): salvage highest-R due words first; normal day: most urgent (lowest R) first.
       if (dueList.length > p.revToday) {
         jsSort(dueList, (a, b) => b.$1 - a.$1);
@@ -3382,6 +3027,20 @@ class LM {
           normal.add(x.$2);
         }
       }
+      if (preferredDue != null && preferredDue.isNotEmpty) {
+        final prio = <Word>[], rest = <Word>[];
+        for (final w in normal) {
+          if (preferredDue.contains(w.id)) {
+            prio.add(w);
+          } else {
+            rest.add(w);
+          }
+        }
+        normal
+          ..clear()
+          ..addAll(prio)
+          ..addAll(rest);
+      }
       final picked = <Word>[];
       final leechBudget = math.min(2, leeches.length);
       picked.addAll(normal.take(math.max(0, p.revToday - leechBudget)));
@@ -3394,9 +3053,9 @@ class LM {
       }
       rev = picked;
       final revIds = rev.map((d) => d.id).toSet();
-      final cf = all.where((x) => x.$3.L == 1 && levelOf(x.$3) > 13 && !revIds.contains(x.$2.id)).toList();
-      jsSort(cf, (a, b) => levelOf(b.$3) - levelOf(a.$3));
-      conf = cf.take(3).map((x) => x.$2).toList();
+      final cf = cfCand.where((x) => !revIds.contains(x.$1.id)).toList();
+      jsSort(cf, (a, b) => levelOf(b.$2) - levelOf(a.$2));
+      conf = cf.take(3).map((x) => x.$1).toList();
     }
     final wantNew = extra ? 5 : p.newToday;
     final fresh = <Word>[];
@@ -3516,192 +3175,9 @@ class LM {
     }
   }
 
-  // ---------------------------------------------------------------- personalising the model
+  // ---------------------------------------------------------------- personalising the model (see learn_opt.dart)
   static const minFit = 100;
-
-  int _countSpaced() {
-    final lastT = <String, int>{};
-    var n = 0;
-    final l = allLog();
-    final start = math.max(0, l.length - 12000);
-    for (var i = start; i < l.length; i++) {
-      final e = l[i];
-      if (e.f & 1 != 0) continue;
-      final m = mem[e.id];
-      if (m != null && m.L != null) continue;
-      final prev = lastT[e.id];
-      if (prev != null && !sameDay(e.t, prev)) n++;
-      lastT[e.id] = e.t;
-    }
-    return n;
-  }
-
-  List<List<List<int>>> seqs() {
-    final by = <String, List<List<int>>>{};
-    final l = allLog();
-    final start = math.max(0, l.length - 12000);
-    for (var i = start; i < l.length; i++) {
-      final e = l[i];
-      if (e.f & 1 != 0) continue;
-      final m = mem[e.id];
-      if (m != null && m.L != null) continue;
-      (by[e.id] ??= []).add([e.t, e.g, e.f & 4 != 0 ? 1 : 0]);
-    }
-    return by.values.toList();
-  }
-
-  ({List<List<List<int>>> seqs, List<double> priors, List<double> dds, int spaced}) _seqsWithMeta() {
-    final by = <String, List<List<int>>>{};
-    final firstTime = <String, int>{};
-    final l = allLog();
-    final start = math.max(0, l.length - 12000);
-    var spaced = 0;
-    final lastT = <String, int>{};
-    for (var i = start; i < l.length; i++) {
-      final e = l[i];
-      if (e.f & 1 != 0) continue;
-      final m = mem[e.id];
-      if (m != null && m.L != null) continue;
-      final prev = lastT[e.id];
-      if (prev != null && !sameDay(e.t, prev)) spaced++;
-      lastT[e.id] = e.t;
-      firstTime.putIfAbsent(e.id, () => e.t);
-      (by[e.id] ??= []).add([e.t, e.g, e.f & 4 != 0 ? 1 : 0]);
-    }
-    // Reconstruct per-word difficulty (dd) and approximate prior character share at introduction time.
-    final seqList = <List<List<int>>>[];
-    final priors = <double>[];
-    final dds = <double>[];
-    final charFirst = <String, int>{};
-    mem.forEach((id, e) {
-      final w = idx[id];
-      if (w == null || e.i == 0) return;
-      for (final c in chars(w.h)) {
-        final prev = charFirst[c];
-        if (prev == null || e.i < prev) charFirst[c] = e.i;
-      }
-    });
-    by.forEach((id, evs) {
-      seqList.add(evs);
-      final w = idx[id];
-      if (w == null) {
-        priors.add(0);
-        dds.add(0);
-      } else {
-        final t0 = firstTime[id] ?? 0;
-        final cs = chars(w.h).toSet();
-        final known = cs.where((c) => (charFirst[c] ?? t0) < t0 - 2880).length;
-        priors.add(cs.isEmpty ? 0 : known / cs.length);
-        dds.add(wdiff(w));
-      }
-    });
-    return (seqs: seqList, priors: priors, dds: dds, spaced: spaced);
-  }
-
   bool _fitting = false;
-
-  /// [runner] runs the fit (the app passes Isolate.run, so the screen stays smooth)
-  Future<Json?> optimize(
-    bool force, {
-    Future<({List<double> w, double ll, double ll0, int n})> Function(
-      ({List<double> w, double ll, double ll0, int n}) Function(),
-    )?
-    runner,
-  }) async {
-    if (_fitting) return null;
-    final meta = _seqsWithMeta();
-    if (meta.spaced < minFit && !force) return null;
-    if (meta.spaced == 0) return null;
-    _fitting = true;
-    try {
-      final tzz = tz;
-      final s = meta.seqs, pr = meta.priors, dd = meta.dds;
-      ({List<double> w, double ll, double ll0, int n}) job() => fsrs.fitParams(s, tzz, priors: pr, dds: dd);
-      final res = runner != null ? await runner(job) : job();
-      ls.set('xc_fit', {'at': now(), 'len': _logLen});
-      final used = res.ll < res.ll0 - 0.002;
-      if (used) {
-        W = res.w.map((x) => jsRound(x * 1e4) / 1e4).toList();
-        wMeta = {'w': W, 'n': res.n, 'at': now(), 'll': r3(res.ll), 'll0': r3(res.ll0)};
-        ls.set('xc_w', wMeta);
-      }
-      return {'ll': res.ll, 'll0': res.ll0, 'n': res.n, 'used': used};
-    } finally {
-      _fitting = false;
-    }
-  }
-
-  /// how good the memory model is for this learner: predicted vs real recall of every spaced review
-  Json modelCheck() {
-    final bands = [
-      [0.0, 0.5],
-      [0.5, 0.7],
-      [0.7, 0.8],
-      [0.8, 0.9],
-      [0.9, 1.01],
-    ].map((x) => {'a': x[0], 'b': x[1], 'n': 0, 'p': 0.0, 'y': 0}).toList();
-    var n = 0;
-    var pp = 0.0;
-    var yy = 0;
-    var ll = 0.0;
-    final dec = _decay;
-    final meta = _seqsWithMeta();
-    for (var si = 0; si < meta.seqs.length; si++) {
-      final q = meta.seqs[si];
-      final pr = meta.priors[si], dd = meta.dds[si];
-      List<double>? st;
-      for (final a in q) {
-        final t = a[0], g = a[1];
-        final over = a.length > 2 && a[2] != 0;
-        if (st != null && !sameDay(t, st[2])) {
-          final p = cl(fsrs.rt((t - st[2]) / 1440, st[1], dec), 1e-4, 1 - 1e-4);
-          final y = g > 1 ? 1 : 0;
-          n++;
-          pp += p;
-          yy += y;
-          ll -= y == 1 ? math.log(p) : math.log(1 - p);
-          final b = bands.firstWhere((x) => p >= (x['a'] as double) && p < (x['b'] as double));
-          b['n'] = (b['n'] as int) + 1;
-          b['p'] = (b['p'] as double) + p;
-          b['y'] = (b['y'] as int) + y;
-        }
-        st = step(st, g, t, st == null ? pr : 0.0, st == null ? dd : 0.0);
-        if (over) st[0] = math.min(10.0, st[0] + 1.0);
-      }
-    }
-    if (n == 0) return {'n': 0};
-    return {
-      'n': n,
-      'pred': pp / n,
-      'real': yy / n,
-      'ece': bands.fold<double>(0, (s, b) => s + ((b['p'] as double) - (b['y'] as int)).abs()) / n,
-      'll': ll / n,
-      'own': wMeta != null,
-      'bins': [
-        for (final b in bands)
-          if ((b['n'] as int) >= 10)
-            {
-              'a': b['a'],
-              'b': math.min(1.0, b['b'] as double),
-              'n': b['n'],
-              'p': (b['p'] as double) / (b['n'] as int),
-              'y': (b['y'] as int) / (b['n'] as int),
-            },
-      ],
-    };
-  }
-
-  void maybeOptimize({
-    Future<({List<double> w, double ll, double ll0, int n})> Function(
-      ({List<double> w, double ll, double ll0, int n}) Function(),
-    )?
-    runner,
-  }) {
-    final o = ls.get('xc_fit', null);
-    final l = _logLen;
-    if (o is Map && (now() - ((o['at'] as num?) ?? 0) < 1440 || l - ((o['len'] as num?) ?? 0) < 100)) return;
-    optimize(false, runner: runner).catchError((_) => null);
-  }
 
   /// the gate opened and the sealed words joined the word list: drop everything built from it
   void bandAdded() {

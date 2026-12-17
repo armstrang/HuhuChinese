@@ -17,6 +17,7 @@ import 'bct_rank.dart';
 import 'laoshi_counsel.dart';
 import 'laoshi_i18n.dart';
 import 'stats_analytics.dart';
+import 'syllabus.dart';
 
 enum LaoshiEnergy { fresh, normal, tired }
 
@@ -627,6 +628,7 @@ class LaoshiEngine {
       spkTodayDone: a.spkLog.days(today, n: 1).first.$1 > 0,
       hasDailyTalk: a.dailyTalk != null,
       activePact: pact,
+      activePath: SyllabusEngine.activeSnapshot(a),
     );
 
     final realmMean = L10TextFallback.realmMeaning(a, r);
@@ -700,7 +702,13 @@ class LaoshiEngine {
     required bool spkTodayDone,
     required bool hasDailyTalk,
     CounselPact? activePact,
+    ActivePathSnapshot? activePath,
   }) {
+    final activeCh = activePath != null && !activePath.inStage0 ? activePath.hskChapter : null;
+    final chTag = activePath?.chapterTag ?? '';
+    final chTitle = activePath?.chapterTitle ?? '';
+    final chNext = activeCh != null ? activePath!.nextKind : null;
+
     if (newbie) {
       return [
         LaoshiStep(
@@ -799,12 +807,13 @@ class LaoshiEngine {
       ));
     }
 
+    final wordsPillarNext = chNext == NextPillarKind.words;
     candidates.add((
-      dueCount > 0 ? 94.0 : 72.0,
+      dueCount > 0 ? 94.0 : (wordsPillarNext ? 82.0 : 72.0),
       LaoshiStep(
         id: 'hsk_due',
         title: copy.stepDueTitle(math.max(dueCount, budget >= 10 ? 10 : 6)),
-        detail: copy.stepDueSub,
+        detail: wordsPillarNext ? copy.stepChapterWordsSub(chTag, chTitle) : copy.stepDueSub,
         minutes: budget <= 5 ? 3 : (budget >= 20 ? 8 : 5),
         done: todayStudied && dueCount == 0,
         action: budget <= 5 ? LaoshiAction.quick : LaoshiAction.session,
@@ -855,13 +864,17 @@ class LaoshiEngine {
       ),
     ));
 
+    final gramPillarNext = chNext == NextPillarKind.grammar;
     if (hasGrammar) {
       candidates.add((
-        70.0 + (weakPillarKey == 'grammar' ? 18 : 0) + (activePact?.kind == CounselPactKind.grammar ? 36 : 0),
+        70.0 +
+            (weakPillarKey == 'grammar' ? 18 : 0) +
+            (gramPillarNext ? 22 : 0) +
+            (activePact?.kind == CounselPactKind.grammar ? 36 : 0),
         LaoshiStep(
           id: 'hsk_gram',
-          title: copy.stepGrammarTitle(lv),
-          detail: copy.stepGrammarSub,
+          title: gramPillarNext ? copy.stepChapterGrammarTitle(chTag) : copy.stepGrammarTitle(lv),
+          detail: gramPillarNext ? copy.stepChapterGrammarSub(chTitle) : copy.stepGrammarSub,
           minutes: 4,
           done: false,
           action: LaoshiAction.grammar,
@@ -869,15 +882,24 @@ class LaoshiEngine {
       ));
     }
 
+    final missionPillarNext = hasDailyTalk && chNext == NextPillarKind.mission;
     candidates.add((
-      66.0 + (weakPillarKey == 'active' ? 18 : 0) + (activePact?.kind == CounselPactKind.speakCulture ? 40 : 0),
+      66.0 +
+          (weakPillarKey == 'active' ? 18 : 0) +
+          (missionPillarNext ? 24 : 0) +
+          (activePact?.kind == CounselPactKind.speakCulture ? 40 : 0),
       LaoshiStep(
         id: 'hsk_talk',
-        title: hasDailyTalk ? copy.stepDailyTalkTitle : copy.stepShadowHskTitle,
-        detail: hasDailyTalk ? copy.stepDailyTalkSub : copy.stepShadowHskSub,
+        title: missionPillarNext
+            ? copy.stepChapterMissionTitle(chTag)
+            : (hasDailyTalk ? copy.stepDailyTalkTitle : copy.stepShadowHskTitle),
+        detail: missionPillarNext
+            ? copy.stepChapterMissionSub(chTitle)
+            : (hasDailyTalk ? copy.stepDailyTalkSub : copy.stepShadowHskSub),
         minutes: 4,
         done: spkTodayDone,
         action: hasDailyTalk ? LaoshiAction.dailyTalk : LaoshiAction.shadowHsk,
+        payload: missionPillarNext ? activeCh?.id : null,
         isNew: true,
       ),
     ));

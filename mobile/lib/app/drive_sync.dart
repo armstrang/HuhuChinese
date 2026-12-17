@@ -263,6 +263,7 @@ class DriveSyncController extends ChangeNotifier {
           }
         }
       }
+      a.lm.pause();
       if (!await a.store.persist()) {
         _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'local_unavailable'));
         return false;
@@ -359,6 +360,7 @@ class DriveSyncController extends ChangeNotifier {
         _inFlight = false;
         return await syncNow(a, manual: true);
       }
+      a.lm.pause();
       if (!await a.store.persist()) {
         _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'local_unavailable'));
         return false;
