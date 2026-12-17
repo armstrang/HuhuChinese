@@ -13,6 +13,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../app/app.dart';
 import '../app/haptics.dart';
+import '../app/huhu_tour.dart';
 import '../i18n/l10.dart' show jsTruthy;
 import '../app/bct_rank.dart';
 import '../app/native.dart';
@@ -25,6 +26,7 @@ import 'frame_meter.dart';
 import 'glass.dart';
 import 'hskk.dart';
 import 'home.dart';
+import 'huhu_tour_overlay.dart';
 import 'keyboard.dart';
 import 'kit.dart';
 import 'laoshi.dart';
@@ -283,6 +285,7 @@ class _ShellState extends State<Shell> {
         sky.m.to(mode, Spr.glide, calm: calm);
       }
       _shown = s;
+      if (!_splash) _scheduleTour(s, app.bctMode);
     }
     // above the clouds once the gate is open (the rite springs it itself)
     // (before the rite is seen the valley stays: the rite raises the clouds itself)
@@ -293,6 +296,7 @@ class _ShellState extends State<Shell> {
       sky.world.jump(wTarget);
     } else if (_world != wTarget) {
       sky.world.to(wTarget, Spr.world, calm: calm);
+      if (!_splash) _scheduleTour(s, app.bctMode);
     }
     _world = wTarget;
     final tabs = _showTabs(context);
@@ -349,7 +353,7 @@ class _ShellState extends State<Shell> {
                       opacity: tabs ? 1 : 0,
                       duration: tabDur,
                       child: const _Gated(
-                        child: Rise(4, child: RepaintBoundary(child: TabBar2())),
+                        child: Rise(4, child: RepaintBoundary(child: HuhuTourAnchor(id: 'shell.tabs', child: TabBar2()))),
                       ),
                     ),
                   ),
@@ -364,6 +368,7 @@ class _ShellState extends State<Shell> {
               const Positioned.fill(child: QiOver()),
               // HSK ↔ BCT: the mist wall over everything
               const Positioned.fill(child: WorldShiftLayer()),
+              const Positioned.fill(child: HuhuTourOverlay()),
               const Positioned.fill(child: FrameMeterView()),
               if (_splash)
                 Positioned.fill(
@@ -375,6 +380,7 @@ class _ShellState extends State<Shell> {
                         splashPlaying.value = false;
                         setState(() => _splash = false);
                         startTasks(context);
+                        _scheduleTour(app.screen, app.bctMode);
                       },
                     ),
                   ),
@@ -383,6 +389,15 @@ class _ShellState extends State<Shell> {
           ),
         ),
       ),
+    );
+  }
+
+  void _scheduleTour(String screen, bool bctMode) {
+    HuhuTour.I.maybeScheduleForScreen(
+      app,
+      screen,
+      bctMode: bctMode,
+      canPresent: () => mounted && !_splash && !(navKey.currentState?.canPop() ?? false),
     );
   }
 }
@@ -405,9 +420,13 @@ Widget screenFor(String s) => switch (s) {
   _ => FocusScreenHost(mode: s),
 };
 
-/// Android's back button: an open sheet closes first (the navigator), then the screen goes back; on Home the app
+/// Android's back button: an open tour or sheet closes first, then the screen goes back; on Home the app
 /// leaves.
 void back(BuildContext context) {
+  if (HuhuTour.I.active) {
+    HuhuTour.I.dismiss(app);
+    return;
+  }
   if (app.backHook != null && app.backHook!()) return;
   if (app.screen == 'home') {
     SystemNavigator.pop();

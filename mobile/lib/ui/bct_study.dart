@@ -20,6 +20,7 @@ import 'bct_tower.dart';
 import 'bct_words.dart';
 import 'focus.dart';
 import 'glass.dart';
+import 'huhu_tour_overlay.dart';
 import 'kit.dart';
 import 'laoshi.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
@@ -719,9 +720,11 @@ class _BctStudyState extends State<BctStudyScreen> {
         ],
       ),
     );
-    final today = Paper(
-      padding: const EdgeInsets.fromLTRB(18, 16, 16, 14),
-      child: Column(
+    final today = HuhuTourAnchor(
+      id: 'bct.hero',
+      child: Paper(
+        padding: const EdgeInsets.fromLTRB(18, 16, 16, 14),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
@@ -803,6 +806,7 @@ class _BctStudyState extends State<BctStudyScreen> {
             ),
           ],
         ],
+      ),
       ),
     );
     return Column(

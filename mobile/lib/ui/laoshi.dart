@@ -19,6 +19,7 @@ import '../data/words.dart' show Word;
 import 'backup_sheet.dart';
 import 'flight.dart';
 import 'glass.dart';
+import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'laoshi_counsel_sheet.dart';
@@ -514,15 +515,18 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
         final topPad = mq.padding.top + 8;
         final botPad = mq.padding.bottom + 94;
 
+        final anchoredHeader = HuhuTourAnchor(id: 'laoshi.header', child: header);
+        final anchoredSeals = HuhuTourAnchor(id: 'laoshi.tabs', child: seals);
+
         final innerColumn = useScroll
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  header,
+                  anchoredHeader,
                   const SizedBox(height: 10),
                   hero,
                   const SizedBox(height: 10),
-                  seals,
+                  anchoredSeals,
                   const SizedBox(height: 10),
                   Paper(
                     radius: 24,
@@ -534,11 +538,11 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  header,
+                  anchoredHeader,
                   const SizedBox(height: 10),
                   hero,
                   const SizedBox(height: 10),
-                  seals,
+                  anchoredSeals,
                   const SizedBox(height: 10),
                   Expanded(
                     child: Paper(

@@ -22,6 +22,7 @@ import '../app/speaking_i18n.dart';
 import '../app/speech.dart';
 import '../i18n/l10.dart';
 import 'glass.dart';
+import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'motion.dart' show fadeThrough, fadeThroughFlat, throughIn, throughOut, topStack;
@@ -392,15 +393,18 @@ class _HskkScreenState extends State<HskkScreen> {
               const SizedBox(height: 14),
               Rise(
                 0,
-                child: SegPill(
-                  items: [t.hubHskk, t.hubShadow, t.hubTalk],
-                  selected: mode,
-                  onSky: true,
-                  label: t.hkTitle2,
-                  onSelect: (i) {
-                    Hx.tick();
-                    setState(() => hskkHubMode = i);
-                  },
+                child: HuhuTourAnchor(
+                  id: 'hskk.modes',
+                  child: SegPill(
+                    items: [t.hubHskk, t.hubShadow, t.hubTalk],
+                    selected: mode,
+                    onSky: true,
+                    label: t.hkTitle2,
+                    onSelect: (i) {
+                      Hx.tick();
+                      setState(() => hskkHubMode = i);
+                    },
+                  ),
                 ),
               ),
               const _SpeakStrip(),
