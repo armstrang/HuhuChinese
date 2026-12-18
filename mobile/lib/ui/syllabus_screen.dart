@@ -375,14 +375,32 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
 
   void _syncDefaultLevel() {
     final snap = SyllabusEngine.activeSnapshot(app);
-    _selectedLv = snap.inStage0 ? 0 : (snap.isBct ? 1 : snap.level.clamp(1, 6));
-    _selectedBct = app.bctBook == 'b' ? 'b' : 'a';
+    final savedLv = app.note['sy_lv'];
+    _selectedLv = savedLv is num && savedLv.toInt() >= 0 && savedLv.toInt() <= 6
+        ? savedLv.toInt()
+        : (snap.inStage0 ? 0 : (snap.isBct ? 1 : snap.level.clamp(1, 6)));
+    final savedBct = app.note['sy_bct'];
+    _selectedBct = savedBct == 'a' || savedBct == 'b'
+        ? savedBct as String
+        : (app.bctBook == 'b' ? 'b' : 'a');
   }
 
   void _level(VoidCallback f) => setState(() {
     f();
     _pick = null;
   });
+
+  void _selectHsk(int lv) {
+    _level(() => _selectedLv = lv);
+    app.note['sy_lv'] = lv;
+    app.saveNote();
+  }
+
+  void _selectBct(String bk) {
+    _level(() => _selectedBct = bk);
+    app.note['sy_bct'] = bk;
+    app.saveNote();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -401,7 +419,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final chips = isBct
         ? [
             for (final bk in const ['a', 'b'])
-              _levelChip(p, label: 'BCT ${bk.toUpperCase()}', active: _selectedBct == bk, onTap: () => _level(() => _selectedBct = bk)),
+              _levelChip(p, label: 'BCT ${bk.toUpperCase()}', active: _selectedBct == bk, onTap: () => _selectBct(bk)),
           ]
         : [
             for (var lv = 0; lv <= 6; lv++)
@@ -410,7 +428,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                 label: lv == 0 ? copy.stage0Tab : 'HSK $lv',
                 active: _selectedLv == lv,
                 credited: (lv == 0 && SyllabusEngine.isStage0Done(app)) || (lv > 0 && app.lm.realm() >= 2 && lv < app.lm.baseLevel()),
-                onTap: () => _level(() => _selectedLv = lv),
+                onTap: () => _selectHsk(lv),
               ),
           ];
 
@@ -1051,15 +1069,16 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       setState(() {});
       return;
     }
-    openSheet<void>(
-      context,
-      name: 'syllabus',
-      (ctx) => _TestOutSheet(
-        questions: qs,
-        onPass: () {
-          SyllabusEngine.passChapterTestOut(app, ch);
-          if (mounted) setState(() {});
-        },
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'syllabus_testout'),
+        builder: (_) => _TestOutPage(
+          questions: qs,
+          onPass: () {
+            SyllabusEngine.passChapterTestOut(app, ch);
+            if (mounted) setState(() {});
+          },
+        ),
       ),
     );
   }
@@ -1071,15 +1090,16 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       setState(() {});
       return;
     }
-    openSheet<void>(
-      context,
-      name: 'syllabus',
-      (ctx) => _TestOutSheet(
-        questions: qs,
-        onPass: () {
-          SyllabusEngine.passBctModuleTestOut(app, mod);
-          if (mounted) setState(() {});
-        },
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'syllabus_testout'),
+        builder: (_) => _TestOutPage(
+          questions: qs,
+          onPass: () {
+            SyllabusEngine.passBctModuleTestOut(app, mod);
+            if (mounted) setState(() {});
+          },
+        ),
       ),
     );
   }
@@ -1429,16 +1449,16 @@ Widget _pillarTile(
       ),
     );
 
-/// Interactive 8–10 question Chapter Test-Out sheet (>= 80% unlocks the locked chapter).
-class _TestOutSheet extends StatefulWidget {
+/// Interactive 8–10 question full-page Chapter Test-Out (>= 80% unlocks the locked chapter).
+class _TestOutPage extends StatefulWidget {
   final List<TestOutQuestion> questions;
   final VoidCallback onPass;
-  const _TestOutSheet({required this.questions, required this.onPass});
+  const _TestOutPage({required this.questions, required this.onPass});
   @override
-  State<_TestOutSheet> createState() => _TestOutSheetState();
+  State<_TestOutPage> createState() => _TestOutPageState();
 }
 
-class _TestOutSheetState extends State<_TestOutSheet> {
+class _TestOutPageState extends State<_TestOutPage> {
   int _idx = 0;
   int _right = 0;
   bool _finished = false;
@@ -1464,15 +1484,63 @@ class _TestOutSheetState extends State<_TestOutSheet> {
     final p = Th.of(context).p;
     final copy = SyllabusCopy(app.lang);
     final total = widget.questions.length;
+    final frac = total > 0 ? (_finished ? 1.0 : (_idx + 1) / total) : 1.0;
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        // the spring sheet (sheet.dart) is the paper; a little room for its grab handle
-        padding: const EdgeInsets.all(18) + const EdgeInsets.only(top: 12),
-        child: _finished
-            ? _buildResult(p, copy, total)
-            : _buildQuestion(p, copy, total, widget.questions[_idx]),
+    return Scaffold(
+      backgroundColor: p.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 14, 6),
+              child: Row(
+                children: [
+                  Press(
+                    onTap: () => Navigator.of(context).pop(),
+                    label: copy.closeBtn,
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(child: Icon2(I.back, size: 20, color: p.fg)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      copy.testOutHeader(_finished ? total : _idx + 1, total),
+                      style: F.s(15, w: FontWeight.w800, c: p.gold),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: frac,
+                  minHeight: 5,
+                  backgroundColor: p.line,
+                  valueColor: AlwaysStoppedAnimation<Color>(p.gold),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 22, 18, 24),
+                    child: _finished
+                        ? _buildResult(p, copy, total)
+                        : _buildQuestion(p, copy, total, widget.questions[_idx]),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1481,57 +1549,46 @@ class _TestOutSheetState extends State<_TestOutSheet> {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Row(
-        children: [
-          Text(copy.testOutHeader(_idx + 1, total), style: F.s(13, w: FontWeight.w800, c: p.gold)),
-          const Spacer(),
-          Press(
-            onTap: () => Navigator.of(context).pop(),
-            label: copy.closeBtn,
-            child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
-          ),
-        ],
-      ),
-      Text(q.isPinyin ? copy.testOutPromptPinyin : copy.testOutPromptMeaning, style: F.s(12.5, c: p.soft)),
-      const SizedBox(height: 10),
+      Text(q.isPinyin ? copy.testOutPromptPinyin : copy.testOutPromptMeaning, style: F.s(13.5, w: FontWeight.w600, c: p.soft)),
+      const SizedBox(height: 12),
       Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
+        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
         decoration: BoxDecoration(
           color: p.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(color: p.line),
         ),
         child: Column(
           children: [
-            Text(q.prompt, locale: const Locale('zh', 'CN'), style: F.s(26, family: F.hz, w: FontWeight.w700, c: p.fg)),
+            Text(q.prompt, locale: const Locale('zh', 'CN'), style: F.s(34, family: F.hz, w: FontWeight.w700, c: p.fg)),
             if (q.sub.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(q.sub, style: F.s(13, c: p.soft)),
+              const SizedBox(height: 6),
+              Text(q.sub, style: F.s(15, c: p.soft)),
             ],
           ],
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 18),
       for (var i = 0; i < q.options.length; i++) ...[
-        if (i > 0) const SizedBox(height: 8),
+        if (i > 0) const SizedBox(height: 10),
         Press(
           onTap: () => _pick(i),
           label: q.options[i],
           child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            constraints: const BoxConstraints(minHeight: 54),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: p.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: p.line),
             ),
             alignment: Alignment.centerLeft,
-            child: Text(q.options[i], style: F.s(14, w: FontWeight.w700, c: p.fg)),
+            child: Text(q.options[i], style: F.s(15, w: FontWeight.w700, c: p.fg)),
           ),
         ),
       ],
-      const SizedBox(height: 10),
-      Text(copy.testOutNeed, textAlign: TextAlign.center, style: F.s(12, c: p.soft)),
+      const SizedBox(height: 16),
+      Text(copy.testOutNeed, textAlign: TextAlign.center, style: F.s(12.5, c: p.soft)),
     ],
   );
 
@@ -1540,30 +1597,33 @@ class _TestOutSheetState extends State<_TestOutSheet> {
     final pass = pct >= 80;
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            color: pass ? Pal.sealRedA : p.surface,
-            borderRadius: BorderRadius.circular(16),
+        Center(
+          child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: pass ? Pal.sealRedA : p.surface,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            alignment: Alignment.center,
+            child: Text(pass ? '破' : '再', style: F.s(26, family: F.hz, w: FontWeight.w800, c: pass ? Pal.sealInk : p.soft)),
           ),
-          alignment: Alignment.center,
-          child: Text(pass ? '破' : '再', style: F.s(22, family: F.hz, w: FontWeight.w800, c: pass ? Pal.sealInk : p.soft)),
         ),
-        const SizedBox(height: 12),
-        Text(pass ? copy.testOutPass(pct) : copy.testOutFail(pct), style: F.s(16, w: FontWeight.w800, c: p.fg)),
-        const SizedBox(height: 6),
-        Text(pass ? copy.testOutPassDesc : copy.testOutFailDesc, textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.45)),
         const SizedBox(height: 16),
+        Text(pass ? copy.testOutPass(pct) : copy.testOutFail(pct), textAlign: TextAlign.center, style: F.s(18, w: FontWeight.w800, c: p.fg)),
+        const SizedBox(height: 8),
+        Text(pass ? copy.testOutPassDesc : copy.testOutFailDesc, textAlign: TextAlign.center, style: F.s(13.5, c: p.soft, h: 1.5)),
+        const SizedBox(height: 24),
         Press(
           onTap: () => Navigator.of(context).pop(),
           label: copy.closeBtn,
           child: Container(
-            height: 48,
+            height: 50,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: p.sky.primary, borderRadius: BorderRadius.circular(16)),
-            child: Text(copy.closeBtn, style: F.s(13.5, w: FontWeight.w800, c: p.sky.onPrimary)),
+            child: Text(copy.closeBtn, style: F.s(14, w: FontWeight.w800, c: p.sky.onPrimary)),
           ),
         ),
       ],

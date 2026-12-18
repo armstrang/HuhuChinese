@@ -1214,28 +1214,29 @@ class SyllabusEngine {
     for (var i = 0; i < target; i++) {
       final w = picked[i];
       final askPinyin = i % 3 == 1 && ch.level <= 3;
+      final want = askPinyin ? w.p : a.m(w);
+      if (want.isEmpty) continue;
       final distractors = <Word>[];
       final cand = List<Word>.from(levelPool)..shuffle(rng);
       for (final d in cand) {
         if (d.id == w.id) continue;
-        final val = askPinyin ? d.p : a.tr(d);
-        final want = askPinyin ? w.p : a.tr(w);
+        final val = askPinyin ? d.p : a.m(d);
         if (val.isEmpty || val == want) continue;
-        if (distractors.any((x) => (askPinyin ? x.p : a.tr(x)) == val)) continue;
+        if (distractors.any((x) => (askPinyin ? x.p : a.m(x)) == val)) continue;
         distractors.add(d);
         if (distractors.length >= 2) break;
       }
       if (distractors.length < 2) continue;
       final opts = <String>[
-        askPinyin ? w.p : a.tr(w),
-        askPinyin ? distractors[0].p : a.tr(distractors[0]),
-        askPinyin ? distractors[1].p : a.tr(distractors[1]),
+        want,
+        askPinyin ? distractors[0].p : a.m(distractors[0]),
+        askPinyin ? distractors[1].p : a.m(distractors[1]),
       ];
       final correct = opts[0];
       opts.shuffle(rng);
       qs.add(TestOutQuestion(
         prompt: w.h,
-        sub: askPinyin ? a.tr(w) : (ch.level <= 3 ? w.p : ''),
+        sub: askPinyin ? a.m(w) : (ch.level <= 3 ? w.p : ''),
         options: opts,
         answerIndex: opts.indexOf(correct),
         word: w,
