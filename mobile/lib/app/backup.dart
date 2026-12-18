@@ -786,7 +786,7 @@ Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, List<void F
   } else {
     lm.replace(b.mem ?? {}, w: b.w, wm: b.wm);
   }
-  lm.restoreLevel(b.lvl);
+  lm.restoreLevel(b.lvl, clear: rollback);
   lm.restoreExtra({
     'tests': b.tests,
     'rest': b.rest,
@@ -810,9 +810,9 @@ Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, List<void F
       a.store.set('xc_dn', {'n': n, 'r': r});
     }
   }
-  a.rw.restore(b.rw);
-  a.ear.restore(b.ear);
-  a.wraps.restore(b.wrap);
+  a.rw.restore(b.rw, clear: rollback);
+  a.ear.restore(b.ear, clear: rollback);
+  a.wraps.restore(b.wrap, clear: rollback);
   // a backup from before the syllabus marks were backed up says nothing about them: this phone's stay
   if (b.sy != null) _applySyllabusMarks(a, b, b.sy);
   LessonMarks.restore(a, b.sl, b.sp);
@@ -969,19 +969,28 @@ Map<String, dynamic>? _mergeLvl(Map<String, dynamic>? cur, Object? raw) {
   }
   if (jsTruthy(raw['gate']) && !jsTruthy(out['gate'])) out['gate'] = raw['gate'];
   if (jsTruthy(raw['gs']) && !jsTruthy(out['gs'])) out['gs'] = raw['gs'];
-  final curPt = cur['pt'] is num ? (cur['pt'] as num).toInt() : 0;
-  final incPt = raw['pt'] is num ? (raw['pt'] as num).toInt() : 0;
-  if (incPt > curPt) {
-    out['pt'] = raw['pt'];
-    if (raw['th'] != null) out['th'] = raw['th'];
-    if (raw['per'] != null) out['per'] = raw['per'];
+  // Merge placement test timestamps (pt is a List of up to 5 timestamps, not a single num)
+  final curPtList = cur['pt'] is List ? [for (final x in cur['pt'] as List) if (x is num && x.isFinite) x] : <num>[];
+  final incPtList = raw['pt'] is List ? [for (final x in raw['pt'] as List) if (x is num && x.isFinite) x] : <num>[];
+  final ptSet = <num>{...curPtList, ...incPtList};
+  if (ptSet.isNotEmpty) {
+    final ptSorted = ptSet.toList()..sort();
+    out['pt'] = ptSorted.length > 5 ? ptSorted.sublist(ptSorted.length - 5) : ptSorted;
+    final curMaxPt = curPtList.isEmpty ? 0 : curPtList.reduce(math.max);
+    final incMaxPt = incPtList.isEmpty ? 0 : incPtList.reduce(math.max);
+    if (incMaxPt > curMaxPt) {
+      if (raw['th'] != null) out['th'] = raw['th'];
+      if (raw['per'] != null) out['per'] = raw['per'];
+    }
   }
   // Merge history entries deduplicated by (level, timestamp, source)
   final histMap = <String, List>{};
   for (final src in [cur['hist'], raw['hist']]) {
     if (src is List) {
       for (final e in src) {
-        if (e is List && e.length >= 3) histMap['${e[0]}:${e[1]}:${e[2]}'] = e;
+        if (e is List && e.length >= 3 && e[1] is num && (e[1] as num).isFinite) {
+          histMap['${e[0]}:${e[1]}:${e[2]}'] = e;
+        }
       }
     }
   }
@@ -1011,22 +1020,63 @@ Map<String, dynamic>? _mergeRewards(Map<String, dynamic>? cur, Object? raw) {
     if (m.isNotEmpty) out[key] = m;
   }
   if (out['t'] == null && raw['t'] is String) out['t'] = raw['t'];
-  if (raw['c'] is Map) {
+  // Merge Streak Charms: RewardBook stores {'h': held, 'g': given, 'r': runStart, 'k': keptDays}
+  if (raw['c'] is Map || out['c'] is Map) {
     final curC = out['c'] is Map ? Map<String, dynamic>.from(out['c'] as Map) : <String, dynamic>{};
-    final incC = raw['c'] as Map;
-    final curN = curC['n'] is num ? (curC['n'] as num).toInt() : 0;
-    final incN = incC['n'] is num ? (incC['n'] as num).toInt() : 0;
-    if (incN > curN) curC['n'] = incN;
-    final used = <int>{};
-    for (final src in [curC['u'], incC['u']]) {
+    final incC = raw['c'] is Map ? raw['c'] as Map : const {};
+    final kept = <int>{};
+    for (final src in [curC['k'], incC['k']]) {
       if (src is List) {
         for (final x in src) {
-          if (x is num) used.add(x.toInt());
+          if (x is num && x.isFinite) kept.add(x.toInt());
         }
       }
     }
-    if (used.isNotEmpty) curC['u'] = used.toList()..sort();
-    if (curC.isNotEmpty) out['c'] = curC;
+    final keptSorted = kept.toList()..sort();
+    final curR = curC['r'] is num ? (curC['r'] as num).toInt() : -1;
+    final incR = incC['r'] is num ? (incC['r'] as num).toInt() : -1;
+    final curH = curC['h'] is num ? (curC['h'] as num).toInt().clamp(0, 2) : 0;
+    final incH = incC['h'] is num ? (incC['h'] as num).toInt().clamp(0, 2) : 0;
+    final curG = curC['g'] is num ? (curC['g'] as num).toInt() : 0;
+    final incG = incC['g'] is num ? (incC['g'] as num).toInt() : 0;
+    final mergedC = <String, dynamic>{};
+    if (incR > curR) {
+      mergedC['r'] = incR;
+      mergedC['h'] = incH;
+      mergedC['g'] = incG;
+    } else if (curR > incR) {
+      mergedC['r'] = curR;
+      mergedC['h'] = curH;
+      mergedC['g'] = curG;
+    } else if (curR >= 0) {
+      mergedC['r'] = curR;
+      mergedC['h'] = math.max(curH, incH);
+      mergedC['g'] = math.max(curG, incG);
+    } else if (math.max(curH, incH) > 0 || math.max(curG, incG) > 0) {
+      mergedC['h'] = math.max(curH, incH);
+      mergedC['g'] = math.max(curG, incG);
+    }
+    if (keptSorted.isNotEmpty) {
+      mergedC['k'] = keptSorted.length > 60 ? keptSorted.sublist(keptSorted.length - 60) : keptSorted;
+    }
+    if (mergedC.isNotEmpty) out['c'] = mergedC;
+  }
+  // Merge failed breakthroughs f: [[realm, minute], ...]
+  if (raw['f'] is List || out['f'] is List) {
+    final fMap = <String, List<num>>{};
+    for (final src in [out['f'], raw['f']]) {
+      if (src is List) {
+        for (final x in src) {
+          if (x is List && x.length >= 2 && x[0] is num && x[1] is num && (x[0] as num).isFinite && (x[1] as num).isFinite) {
+            fMap['${x[0]}:${x[1]}'] = [x[0] as num, x[1] as num];
+          }
+        }
+      }
+    }
+    if (fMap.isNotEmpty) {
+      final fList = fMap.values.toList()..sort((a, b) => a[1].compareTo(b[1]));
+      out['f'] = fList.length > 30 ? fList.sublist(fList.length - 30) : fList;
+    }
   }
   return out.isEmpty ? null : out;
 }
@@ -1068,7 +1118,9 @@ Map<String, dynamic>? _mergeWraps(Map<String, dynamic>? cur, Object? raw) {
   (raw['w'] as Map).forEach((k, v) {
     if (v is! Map) return;
     final prev = w['$k'];
-    if (prev is! Map || ((v['a'] as num? ?? 0) > (prev['a'] as num? ?? 0))) {
+    final incA = v['a'] is num ? v['a'] as num : 0;
+    final prevA = prev is Map && prev['a'] is num ? prev['a'] as num : 0;
+    if (prev is! Map || incA > prevA) {
       w['$k'] = v;
     }
   });
@@ -1131,13 +1183,14 @@ Future<bool> _applyMerge(App a, Restore b) async {
   lm.saveStats();
   final useGoal = lm.goal ?? (b.hasGoal ? b.goal : null);
   final bwm = b.wm is Map ? b.wm as Map : null;
+  final bwmAt = bwm != null && bwm['at'] is num ? (bwm['at'] as num) : 0;
+  final bwmN = bwm != null && bwm['n'] is num ? (bwm['n'] as num) : 0;
+  final curAt = lm.wMeta != null && lm.wMeta!['at'] is num ? (lm.wMeta!['at'] as num) : 0;
+  final curN = lm.wMeta != null && lm.wMeta!['n'] is num ? (lm.wMeta!['n'] as num) : 0;
   final incFitNewer =
       b.w != null &&
       bwm != null &&
-      (lm.wMeta == null ||
-          ((bwm['at'] as num?) ?? 0) > ((lm.wMeta!['at'] as num?) ?? 0) ||
-          (((bwm['at'] as num?) ?? 0) == ((lm.wMeta!['at'] as num?) ?? 0) &&
-              ((bwm['n'] as num?) ?? 0) > ((lm.wMeta!['n'] as num?) ?? 0)));
+      (lm.wMeta == null || bwmAt > curAt || (bwmAt == curAt && bwmN > curN));
   final useW = incFitNewer ? b.w! : (lm.wMeta != null ? lm.params : (b.w ?? lm.params));
   final useWm = incFitNewer ? b.wm : (lm.wMeta ?? b.wm);
   lm.replace(mergedMem, goal_: useGoal, w: useW, wm: useWm);
@@ -1163,11 +1216,11 @@ Future<bool> _applyMerge(App a, Restore b) async {
 
   final mockMap = <String, List<dynamic>>{};
   for (final x in lm.mocks) {
-    if (x.length >= 5) mockMap['${x[0]}:${x[1]}'] = x;
+    if (x.length >= 5 && x[0] is num && (x[0] as num).isFinite) mockMap['${x[0]}:${x[1]}'] = x;
   }
   if (b.mock is List) {
     for (final x in b.mock as List) {
-      if (x is List && x.length >= 5) mockMap['${x[0]}:${x[1]}'] = x;
+      if (x is List && x.length >= 5 && x[0] is num && (x[0] as num).isFinite) mockMap['${x[0]}:${x[1]}'] = x;
     }
   }
   final mergedMocks = mockMap.values.toList()..sort((x, y) => (x[0] as num).compareTo(y[0] as num));
@@ -1178,10 +1231,27 @@ Future<bool> _applyMerge(App a, Restore b) async {
   final mergedGame = Map<String, dynamic>.from(lm.game);
   if (b.game is Map) {
     final incG = b.game as Map;
-    final curDone = (mergedGame['done'] as num? ?? 0).toInt();
-    final incDone = (incG['done'] as num? ?? 0).toInt();
-    if (incDone > curDone) mergedGame['done'] = incDone;
-    if (mergedGame['day'] == null && incG['day'] != null) mergedGame['day'] = incG['day'];
+    final curChalN = mergedGame['chalN'] is num ? (mergedGame['chalN'] as num).toInt() : 0;
+    final incChalN = incG['chalN'] is num ? (incG['chalN'] as num).toInt() : 0;
+    if (incChalN > curChalN) mergedGame['chalN'] = incChalN;
+    if (incG['chal'] is Map) {
+      final incC = Map<String, dynamic>.from(incG['chal'] as Map);
+      final curC = mergedGame['chal'] is Map ? mergedGame['chal'] as Map : null;
+      if (curC == null) {
+        mergedGame['chal'] = incC;
+      } else {
+        final curDay = curC['day'] is num ? (curC['day'] as num).toInt() : -1;
+        final incDay = incC['day'] is num ? (incC['day'] as num).toInt() : -1;
+        final curDone = curC['done'] == true;
+        final incDone = incC['done'] == true;
+        final curCnt = curC['cnt'] is num ? (curC['cnt'] as num).toInt() : 0;
+        final incCnt = incC['cnt'] is num ? (incC['cnt'] as num).toInt() : 0;
+        if (incDay > curDay ||
+            (incDay == curDay && ((incDone && !curDone) || (incDone == curDone && incCnt > curCnt)))) {
+          mergedGame['chal'] = incC;
+        }
+      }
+    }
   }
 
   lm.restoreExtra({

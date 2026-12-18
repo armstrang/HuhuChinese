@@ -142,6 +142,7 @@ class _RunScreenState extends State<RunScreen> {
 
   @override
   void dispose() {
+    app.stopSpeaking();
     _scroll.dispose();
     if (app.backHook == _back) app.backHook = null;
     super.dispose();
@@ -425,11 +426,16 @@ class _RunHead extends StatelessWidget {
         Row(
           children: [
             Text(t.qN(i, n), style: small),
+            const SizedBox(width: 8),
             const Spacer(),
             if (it != null && it.k == 'q')
-              Text(
-                tName(it.q!),
-                style: F.s(13, w: FontWeight.w800, c: th.acc),
+              Flexible(
+                child: Text(
+                  tName(it.q!),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: F.s(13, w: FontWeight.w800, c: th.acc),
+                ),
               ),
           ],
         ),
@@ -2386,9 +2392,12 @@ class _SummaryState extends State<_Summary> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          L10.text(t.sumT[kind]),
-                          style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg, h: 1.15),
+                        Padding(
+                          padding: EdgeInsets.only(right: good ? 48 : 0),
+                          child: Text(
+                            L10.text(t.sumT[kind]),
+                            style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg, h: 1.15),
+                          ),
                         ),
                         if (n > 0) ...[
                           const SizedBox(height: 6),

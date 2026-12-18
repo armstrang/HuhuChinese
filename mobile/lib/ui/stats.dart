@@ -813,6 +813,7 @@ class _ResearchState extends State<_Research> {
                 onPressed: () async {
                   final now = DateTime.now();
                   final d = await showDatePicker(context: context, firstDate: DateTime(2010), lastDate: now, initialDate: now);
+                  if (!mounted) return;
                   if (d != null) {
                     setState(() {
                       prof['date'] = '${d.year}-${d.month.toString().padLeft(2, '0')}';
@@ -826,7 +827,9 @@ class _ResearchState extends State<_Research> {
           ],
         ),
         const SizedBox(height: 10),
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
             GhostBtn(
               t.rsCopy,
@@ -836,7 +839,6 @@ class _ResearchState extends State<_Research> {
                 app.toast(t.rsCopied);
               },
             ),
-            const SizedBox(width: 8),
             if (Native.I.isAndroid) GhostBtn(t.bkShare, pri: true, fontSize: 13, onTap: () => Native.I.shareText(code())),
           ],
         ),

@@ -93,10 +93,11 @@ class _ReviewViewState extends State<ReviewView> {
           head('${t.rvCh(chi + 1)} · ${rc.ch.title[app.lang] ?? rc.ch.title['en'] ?? ''}'),
           Text(t.rvCount(Review.marked(app, rows), rows.length), style: F.s(13, c: p.soft)),
           const SizedBox(height: _gap),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               GhostBtn(t.rvCopy, fontSize: 13, onTap: _copy),
-              const SizedBox(width: 8),
               if (Native.I.isAndroid) GhostBtn(t.rvShare, pri: true, fontSize: 13, onTap: _share),
             ],
           ),

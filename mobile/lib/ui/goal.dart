@@ -229,6 +229,7 @@ class _GoalState extends State<_Goal> {
                   lastDate: DateTime(first.year + 6),
                   initialDate: dt.isBefore(first) ? first : dt,
                 );
+                if (!mounted) return;
                 if (d != null) setState(() => g['date'] = LM.isoDay(d));
               },
               scale: .99,
@@ -297,6 +298,7 @@ class _GoalState extends State<_Goal> {
                           ? null
                           : () async {
                               final tm = await showTimePicker(context: context, initialTime: TimeOfDay(hour: rem['h'] as int, minute: rem['m'] as int));
+                              if (!mounted) return;
                               if (tm != null) {
                                 setState(() {
                                   rem['h'] = tm.hour;

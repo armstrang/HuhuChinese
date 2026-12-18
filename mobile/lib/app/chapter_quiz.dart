@@ -305,7 +305,8 @@ class ChapterQuiz {
     final qs = [for (final d in l.dialogue) if (!d.learner && d.part == 'zh') d];
     if (qs.isEmpty) return null;
     final q = qs[skip % qs.length];
-    final right = l.dialogue.firstWhere((d) => d.learner && d.turn == q.turn).zh;
+    final right = l.dialogue.where((d) => d.learner && d.turn == q.turn).firstOrNull?.zh;
+    if (right == null) return null;
     final wrong = [for (final d in l.dialogue) if (d.learner && d.turn != q.turn) d.zh];
     final (o, i) = _mix(right, wrong);
     if (o.length < optsLeast) return null;

@@ -432,9 +432,13 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
                         ),
                         if (widget.pinyin.isNotEmpty) ...[
                           const SizedBox(width: 8),
-                          Text(
-                            widget.pinyin,
-                            style: F.s(13.5, w: FontWeight.w600, c: p.soft),
+                          Flexible(
+                            child: Text(
+                              widget.pinyin,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: F.s(13.5, w: FontWeight.w600, c: p.soft),
+                            ),
                           ),
                         ],
                       ],

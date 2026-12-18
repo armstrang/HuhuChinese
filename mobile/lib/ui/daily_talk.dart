@@ -114,7 +114,6 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
 
   @override
   void dispose() {
-    _pos.dispose();
     if (app.backHook == _back) app.backHook = null;
     if (Native.I.talkRecEv == _onRecEv) Native.I.talkRecEv = null;
     if (Native.I.talkAudioDone == _onAudioDone) Native.I.talkAudioDone = null;
@@ -123,6 +122,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     if (_audioReview) _clearAudio();
     if (_listening && !_audioReview) Native.I.listenStop();
     app.stopSpeaking();
+    _pos.dispose();
     _recLevel.dispose();
     _scroll.dispose();
     super.dispose();

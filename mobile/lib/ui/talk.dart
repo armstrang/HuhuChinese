@@ -151,7 +151,6 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    _pos.dispose();
     if (app.backHook == _back) app.backHook = null;
     if (Native.I.talkRecEv == _onTalkRecEv) Native.I.talkRecEv = null;
     if (Native.I.talkAudioDone == _onTalkAudioDone) Native.I.talkAudioDone = null;
@@ -159,6 +158,8 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     if (_audioReview) _clearAudio();
     if (_listening && !_recording) Native.I.listenStop();
+    app.stopSpeaking();
+    _pos.dispose();
     _recLevel.dispose();
     _scroll.dispose();
     super.dispose();
@@ -958,8 +959,8 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
           children: [
             Row(
               children: [
-                SoftPill(t.hubTodaySent),
-                const Spacer(),
+                Flexible(child: SoftPill(t.hubTodaySent)),
+                const SizedBox(width: 8),
                 Text(
                   t.hubSentences(app.fmt(list.length)),
                   style: F.s(12, c: p.soft, feat: F.tab),

@@ -170,12 +170,13 @@ List<String> _splitWord(String w) {
         out.add('r');
         break;
       }
+      final end = math.min(k + 1, s.length);
       if (out.isNotEmpty) {
-        out[out.length - 1] += s.substring(i, k + 1);
+        out[out.length - 1] += s.substring(i, end);
       } else {
-        out.add(s.substring(i, k + 1));
+        out.add(s.substring(i, end));
       }
-      i = k + 1;
+      i = end;
       continue;
     }
     var e = k;

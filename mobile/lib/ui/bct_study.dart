@@ -138,6 +138,7 @@ class _BctStudyState extends State<BctStudyScreen> {
   @override
   void dispose() {
     _listenAuto?.cancel();
+    app.stopSpeaking();
     _scroll.dispose();
     if (app.backHook == _back) app.backHook = null;
     super.dispose();
