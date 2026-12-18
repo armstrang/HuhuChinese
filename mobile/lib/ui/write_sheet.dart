@@ -75,22 +75,24 @@ Future<void> openWriteSheet(
 }) {
   final chars = hanziChars(hanzi);
   if (chars.isEmpty) return Future.value();
-  return Navigator.of(context).push<void>(
-    PageRouteBuilder<void>(
-      settings: const RouteSettings(name: 'write'),
-      transitionDuration: const Duration(milliseconds: 220),
-      reverseTransitionDuration: const Duration(milliseconds: 180),
-      pageBuilder: (_, _, _) => _WriteSheet(
+  final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierLabel: app.t.close,
+    barrierColor: Colors.transparent,
+    transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 200),
+    routeSettings: const RouteSettings(name: 'write'),
+    pageBuilder: (_, _, _) => ListenableBuilder(
+      listenable: app,
+      builder: (_, _) => _WriteSheet(
         hanzi: hanzi,
         chars: chars,
         pinyin: pinyin ?? '',
         meaning: meaning ?? '',
       ),
-      transitionsBuilder: (_, anim, _, child) => FadeTransition(
-        opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
-        child: child,
-      ),
     ),
+    transitionBuilder: (_, _, _, child) => child,
   );
 }
 
