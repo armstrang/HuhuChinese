@@ -13,7 +13,6 @@ import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'motion.dart';
-import 'sheet.dart';
 import 'theme.dart';
 
 Future<void> openLaoshiCounseling(
@@ -22,13 +21,14 @@ Future<void> openLaoshiCounseling(
   required Future<void> Function(LaoshiAction action, {String? payload, List<Word> words}) onRun,
   required VoidCallback onChanged,
 }) {
-  return openSheet<void>(
-    context,
-    name: 'laoshi-counsel',
-    (c) => _LaoshiCounselSheet(
-      initialSnap: snap,
-      onRun: onRun,
-      onChanged: onChanged,
+  return Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      settings: const RouteSettings(name: 'laoshi-counsel'),
+      builder: (c) => _LaoshiCounselSheet(
+        initialSnap: snap,
+        onRun: onRun,
+        onChanged: onChanged,
+      ),
     ),
   );
 }
@@ -84,10 +84,50 @@ class _LaoshiCounselSheetState extends State<_LaoshiCounselSheet> {
       ),
     );
 
-    return SheetBody(
-      lead: leadSeal,
-      title: cc.sheetTitle,
-      children: [
+    return Scaffold(
+      backgroundColor: p.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(8, 6, 14, 10),
+              decoration: BoxDecoration(
+                color: p.surface,
+                border: Border(bottom: BorderSide(color: p.line)),
+              ),
+              child: Row(
+                children: [
+                  Press(
+                    onTap: () => Navigator.of(context).pop(),
+                    label: app.t.close,
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(child: Icon2(I.back, size: 20, color: p.fg)),
+                    ),
+                  ),
+                  leadSeal,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        cc.sheetTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: F.s(17.5, w: FontWeight.w800, c: p.fg),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
         // 3-step progress ribbon
         Row(
           children: [
@@ -195,7 +235,13 @@ class _LaoshiCounselSheetState extends State<_LaoshiCounselSheet> {
             },
           ),
         ),
-      ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

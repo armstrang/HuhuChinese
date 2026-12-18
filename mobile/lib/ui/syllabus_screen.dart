@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../app/grammar.dart' show GPoint;
-import '../app/lesson.dart' show LessonMarks, LessonNav;
+import '../app/lesson.dart' show Lesson, LessonMarks, LessonNav, lessonSeals;
 import '../app/syllabus.dart';
 import '../app/syllabus_i18n.dart';
 import '../app/syllabus_content.dart';
@@ -20,12 +20,16 @@ import 'huhu_art.dart';
 import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'kit.dart';
-import 'lesson/chapter_sheet.dart' show LessonChapterHead, lessonCta, lessonNext;
+import 'lesson.dart' show loadLesson;
+import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
+import 'lesson/common.dart' show LessonPic, lessonCanHear, lessonSay, lessonSmall, lessonStopAudio;
 import 'me_row.dart';
+import 'me_setup.dart' show castLabel, openMeSheet;
 import 'sheet.dart' show openSheet;
 import 'syllabus_scroll.dart';
 import 'theme.dart';
-import 'write_sheet.dart' show openWriteSheet;
+import 'word_ui.dart' show Spk;
+import 'write_sheet.dart' show WriteBtn, openWriteSheet;
 
 /// Shared 1-click direct execution used by Home's Unified Card, Laoshi Huhu, and the Syllabus Path.
 /// Launches the learner straight into the next uncompleted pillar without extra intermediate screens.
@@ -971,93 +975,30 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   }
 
   void _openHskChapterSheet(BuildContext context, ChapterProgress cp) {
-    openSheet<void>(
-      context,
-      name: 'syllabus',
-      (ctx) => _HskChapterDetailSheet(
-        cp: cp,
-        onRefresh: () {
-          if (mounted) setState(() {});
-        },
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        settings: const RouteSettings(name: 'syllabus_chapter'),
+        builder: (ctx) => _HskChapterPage(
+          cp: cp,
+          onRefresh: () {
+            if (mounted) setState(() {});
+          },
+        ),
       ),
     );
   }
 
   void _openBctModuleSheet(BuildContext context, BctModuleProgress mp) {
-    final copy = SyllabusCopy(app.lang);
-    final mod = mp.mod;
-    openSheet<void>(
-      context,
-      name: 'syllabus',
-      (ctx) {
-        final p = Th.of(ctx).p;
-        return SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(18) + const EdgeInsets.only(top: 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
-                      child: Text('BCT ${mod.book.toUpperCase()} · M${mod.index}', style: F.s(12, w: FontWeight.w800, c: p.sky.onPc)),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(mod.titleOf(app.lang), style: F.s(15.5, w: FontWeight.w800, c: p.fg))),
-                    Press(
-                      onTap: () => Navigator.of(ctx).pop(),
-                      label: copy.closeBtn,
-                      child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(copy.pillarProgress(mp.pillarsDone), style: F.s(12.5, c: p.soft)),
-                const SizedBox(height: 12),
-                _pillarTile(
-                  p,
-                  title: '${copy.pillar1Title} (${mp.wordsHeld}/${mp.wordsTotal})',
-                  done: mp.wordsDone,
-                  cta: copy.goAction,
-                  doneLabel: copy.doneChip,
-                  onTap: () {
-                    Navigator.of(ctx).pop();
-                    _bctWords(mod);
-                  },
-                ),
-                const SizedBox(height: 8),
-                _pillarTile(
-                  p,
-                  title: '${copy.pillar2Title} (${mod.grammar.length})',
-                  done: mp.grammarDone,
-                  cta: copy.goAction,
-                  doneLabel: copy.doneChip,
-                  onTap: () {
-                    Navigator.of(ctx).pop();
-                    _bctGrammar(mod);
-                  },
-                ),
-                const SizedBox(height: 8),
-                _pillarTile(
-                  p,
-                  title: copy.pillar3Title,
-                  done: mp.missionDone,
-                  cta: copy.goAction,
-                  doneLabel: copy.doneChip,
-                  onTap: () {
-                    Navigator.of(ctx).pop();
-                    _bctMission(mod);
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        settings: const RouteSettings(name: 'syllabus_bct_module'),
+        builder: (ctx) => _BctModulePage(
+          mp: mp,
+          onRefresh: () {
+            if (mounted) setState(() {});
+          },
+        ),
+      ),
     );
   }
 
@@ -1239,168 +1180,945 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   }
 }
 
-/// 3-Pillar HSK Chapter Detail Sheet (+ L1 Tip + Root Characters optional writing boost).
-class _HskChapterDetailSheet extends StatefulWidget {
+/// Full-Page HSK Chapter Textbook ("Buku Pelajaran Bab"):
+/// 3-tab study guide (Dialog + Audio, Kosakata + Sentences + Writing, Tata Bahasa + L1 Traps)
+/// with 9-step progress strip and sticky primary CTA into the 9-step guided lesson.
+class _HskChapterPage extends StatefulWidget {
   final ChapterProgress cp;
   final VoidCallback onRefresh;
-  const _HskChapterDetailSheet({required this.cp, required this.onRefresh});
+  const _HskChapterPage({required this.cp, required this.onRefresh});
   @override
-  State<_HskChapterDetailSheet> createState() => _HskChapterDetailSheetState();
+  State<_HskChapterPage> createState() => _HskChapterPageState();
 }
 
-class _HskChapterDetailSheetState extends State<_HskChapterDetailSheet> {
+class _HskChapterPageState extends State<_HskChapterPage> {
+  late Future<Lesson?> _lessonFuture = loadLesson(app, widget.cp.ch.id);
+  int _tab = 0; // 0 = Dialog, 1 = Kosakata, 2 = Tata Bahasa
+  bool _showPinyin = true;
+  bool _showTrans = true;
+
+  @override
+  void dispose() {
+    lessonStopAudio();
+    super.dispose();
+  }
+
+  Widget _tabChip(Pal p, {required int idx, required String label}) {
+    final active = _tab == idx;
+    return Expanded(
+      child: Press(
+        onTap: () => setState(() => _tab = idx),
+        selected: active,
+        label: label,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 40),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          decoration: BoxDecoration(
+            color: active ? p.sky.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: F.s(12.5, w: FontWeight.w800, c: active ? p.sky.onPrimary : p.soft),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _togglePill(Pal p, {required String label, required bool on, required VoidCallback onTap}) {
+    return Press(
+      onTap: onTap,
+      selected: on,
+      label: label,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 36),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: on ? p.sky.pc : p.cardC,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: on ? p.sky.primary : p.line),
+        ),
+        child: Text(
+          '$label ${on ? '✓' : '✕'}',
+          style: F.s(12, w: FontWeight.w700, c: on ? p.sky.onPc : p.soft),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final p = Th.of(context).p;
+    final th = Th.of(context);
+    final p = th.p;
+    final t = app.t;
     final copy = SyllabusCopy(app.lang);
     final list = SyllabusEngine.progressFor(app, widget.cp.ch.level);
     final live = list.where((x) => x.ch.id == widget.cp.ch.id).firstOrNull ?? widget.cp;
     final ch = live.ch;
+    final (ctaLabel, revisit) = lessonCta(app, ch.id);
+    final mark = LessonMarks.of(app, ch.id);
+    final doneSteps = mark == null ? 0 : (mark.finished ? LessonMarks.steps : mark.st);
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        // the spring sheet (sheet.dart) is the paper; a little room for its grab handle
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 18) + const EdgeInsets.only(top: 12),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
-                    child: Text('HSK ${ch.level} · ${ch.zhTag}', style: F.s(12, w: FontWeight.w800, c: p.sky.onPc)),
-                  ),
-                  const Spacer(),
-                  Press(
-                    onTap: () => Navigator.of(context).pop(),
-                    label: copy.closeBtn,
-                    child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
-                  ),
-                ],
-              ),
-              Text('${ch.index}. ${ch.titleOf(app.lang)}', style: F.s(17, w: FontWeight.w800, c: p.fg)),
-              const SizedBox(height: 4),
-              Text(copy.pillarProgress(live.pillarsDone), style: F.s(12.5, c: p.soft)),
-              // 2.1: the guided lesson first; the pillars below are free practice
-              LessonChapterHead(ch: ch, onOpen: () => Navigator.of(context).pop()),
-              // L1 Contrastive Tip (BFSU — zero academic jargon)
-              if (ch.tipOf(app.lang).isNotEmpty) ...[
+    return Scaffold(
+      backgroundColor: p.bg,
+      body: SafeArea(
+        child: FutureBuilder<Lesson?>(
+          future: _lessonFuture,
+          builder: (context, snap) {
+            final l = snap.data;
+            final ready = snap.connectionState == ConnectionState.done;
+            return Column(
+              children: [
+                // Full-Page Classroom Header
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.fromLTRB(10, 8, 14, 12),
                   decoration: BoxDecoration(
                     color: p.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: p.line),
+                    border: Border(bottom: BorderSide(color: p.line)),
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(copy.tipL1Label, style: F.s(12, w: FontWeight.w800, c: p.gold)),
-                      const SizedBox(height: 3),
-                      Text(ch.tipOf(app.lang), style: F.s(12.5, c: p.fg, h: 1.45)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
-              // 3 Core Pillars
-              _pillarTile(
-                p,
-                title: '${copy.pillar1Title} (${live.wordsSeen}/${live.wordsTotal})',
-                done: live.wordsDone,
-                cta: copy.goAction,
-                doneLabel: copy.doneChip,
-                onTap: () {
-                  Navigator.of(context).pop();
-                  _hskWords(ch);
-                },
-              ),
-              const SizedBox(height: 8),
-              _pillarTile(
-                p,
-                title: '${copy.pillar2Title} (${ch.grammar.length})',
-                done: live.grammarDone,
-                cta: copy.goAction,
-                doneLabel: copy.doneChip,
-                onTap: () {
-                  Navigator.of(context).pop();
-                  _hskGrammar(ch);
-                },
-              ),
-              const SizedBox(height: 8),
-              _pillarTile(
-                p,
-                title: live.talksTotal > 1 ? '${copy.pillar3Title} (${live.talksDone}/${live.talksTotal})' : copy.pillar3Title,
-                done: live.missionDone,
-                cta: copy.goAction,
-                doneLabel: copy.doneChip,
-                onTap: () {
-                  Navigator.of(context).pop();
-                  _hskMission(ch);
-                },
-              ),
-              // Optional Root Stroke Boost (BNU 认写分流 — never blocks speaking learners)
-              if (ch.rootChars.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: p.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: p.line),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
+                      Row(
+                        children: [
+                          Press(
+                            onTap: () => Navigator.of(context).pop(),
+                            label: copy.closeBtn,
+                            child: SizedBox(
+                              width: 48,
+                              height: 48,
+                              child: Center(child: Icon2(I.back, size: 20, color: p.fg)),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
+                            child: Text('HSK ${ch.level} · ${ch.zhTag}', style: F.s(12, w: FontWeight.w800, c: p.sky.onPc)),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              copy.studyGuideSub,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: F.s(12.5, w: FontWeight.w600, c: p.soft),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(copy.bonusStrokeTitle, style: F.s(12.5, w: FontWeight.w700, c: p.fg)),
-                            const SizedBox(height: 3),
-                            Text(copy.bonusStrokeDesc(ch.rootChars.join(' · ')), style: F.s(12, c: p.soft, h: 1.4)),
+                            Text('${ch.index}. ${ch.titleOf(app.lang)}', style: F.s(19, w: FontWeight.w800, c: p.fg, h: 1.25)),
+                            const SizedBox(height: 4),
+                            Text(copy.pillarProgress(live.pillarsDone), style: F.s(12.5, c: p.soft)),
+                            // 9-step guided lesson progress ribbon
+                            if (l != null) ...[
+                              const SizedBox(height: 10),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    for (var i = 0; i < lessonSeals.length; i++) ...[
+                                      if (i > 0) const SizedBox(width: 5),
+                                      Container(
+                                        width: 26,
+                                        height: 26,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: i < doneSteps
+                                              ? p.good
+                                              : (i == doneSteps ? p.sky.primary : p.cardC),
+                                          border: Border.all(
+                                            color: i < doneSteps
+                                                ? p.good
+                                                : (i == doneSteps ? p.sky.primary : p.line),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          lessonSeals[i],
+                                          style: F.s(
+                                            11.5,
+                                            family: F.hz,
+                                            w: FontWeight.w700,
+                                            c: i <= doneSteps ? Colors.white : p.soft,
+                                            h: 1,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                            // 3-Tab Study Guide Strip
+                            Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: p.cardC,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: p.line),
+                              ),
+                              child: Row(
+                                children: [
+                                  _tabChip(p, idx: 0, label: copy.tabDialog),
+                                  _tabChip(p, idx: 1, label: '${copy.tabVocab} (${ch.pillarWords.length})'),
+                                  _tabChip(p, idx: 2, label: '${copy.tabGrammar} (${ch.grammar.length})'),
+                                ],
+                              ),
+                            ),
                           ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Press(
-                        onTap: () async {
-                          // the 田字格 writing sheet with the chapter's root characters; done once it closes
-                          final chars = ch.rootChars.join();
-                          final py = [
-                            for (final c in ch.rootChars)
-                              ch.words.where((w) => w.h == c).firstOrNull?.p ?? '',
-                          ].where((x) => x.isNotEmpty).join(' · ');
-                          await openWriteSheet(context, hanzi: chars, pinyin: py);
-                          SyllabusEngine.markStrokeBonusDone(app, ch.id);
-                          if (mounted) setState(() {});
-                          widget.onRefresh();
-                        },
-                        label: live.strokeBonusDone ? copy.doneChip : copy.goAction,
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 44),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: live.strokeBonusDone ? p.good.withValues(alpha: 0.16) : p.cardC,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: live.strokeBonusDone ? p.good : p.line),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            live.strokeBonusDone ? copy.doneChip : copy.goAction,
-                            style: F.s(12, w: FontWeight.w800, c: live.strokeBonusDone ? p.good : p.fg),
-                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
+
+                // Scrollable Study Guide Body
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 14, 18, 20),
+                    child: switch (_tab) {
+                      0 => _buildDialogTab(context, th, p, copy, ch, l, ready),
+                      1 => _buildVocabTab(context, th, p, copy, live, ch),
+                      _ => _buildGrammarTab(context, th, p, copy, ch),
+                    },
+                  ),
+                ),
+
+                // Sticky Full-Page Bottom Action Bar
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  decoration: BoxDecoration(
+                    color: p.surface,
+                    border: Border(top: BorderSide(color: p.line)),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!ready || l != null)
+                        Press(
+                          onTap: l == null
+                              ? null
+                              : () {
+                                  Navigator.of(context).pop();
+                                  LessonNav.open(app, ch.id, revisit: revisit);
+                                },
+                          label: ctaLabel,
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 50),
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: l == null ? p.line : p.sky.primary,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Text(
+                              ctaLabel,
+                              style: F.s(15, w: FontWeight.w800, c: l == null ? p.soft : p.sky.onPrimary),
+                            ),
+                          ),
+                        )
+                      else
+                        Text(t.lsNoLesson, textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
+                      const SizedBox(height: 8),
+                      // Quick direct pillar access row
+                      Row(
+                        children: [
+                          _quickPillarBtn(
+                            p,
+                            label: copy.pillar1Title,
+                            done: live.wordsDone,
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              _hskWords(ch);
+                            },
+                          ),
+                          const SizedBox(width: 6),
+                          _quickPillarBtn(
+                            p,
+                            label: copy.pillar2Title,
+                            done: live.grammarDone,
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              _hskGrammar(ch);
+                            },
+                          ),
+                          const SizedBox(width: 6),
+                          _quickPillarBtn(
+                            p,
+                            label: copy.pillar3Title,
+                            done: live.missionDone,
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              _hskMission(ch);
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _quickPillarBtn(Pal p, {required String label, required bool done, required VoidCallback onTap}) {
+    return Expanded(
+      child: Press(
+        onTap: onTap,
+        label: label,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 38),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          decoration: BoxDecoration(
+            color: done ? p.good.withValues(alpha: 0.14) : p.cardC,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: done ? p.good.withValues(alpha: 0.5) : p.line),
+          ),
+          child: Text(
+            done ? '✓ $label' : label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: F.s(11.5, w: FontWeight.w700, c: done ? p.good : p.fg),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDialogTab(BuildContext context, Th th, Pal p, SyllabusCopy copy, SyllabusChapter ch, Lesson? l, bool ready) {
+    final t = app.t;
+    final turns = l?.dialogue ?? const [];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (l != null) ...[
+          LessonPic(sceneId: l.sceneId, place: l.place, height: lessonSmall(context) ? 110 : 150),
+          const SizedBox(height: 12),
+        ],
+        if (turns.isNotEmpty) ...[
+          // Controls bar: Play Dialogue + Pinyin/Arti toggles
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (lessonCanHear())
+                Press(
+                  onTap: () {
+                    final fullZh = turns.map((e) => e.zh).join(' ');
+                    lessonSay(fullZh);
+                  },
+                  label: copy.playDialogue,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 38),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: p.sky.primary,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon2(I.play, size: 14, color: p.sky.onPrimary),
+                        const SizedBox(width: 6),
+                        Text(copy.playDialogue, style: F.s(12.5, w: FontWeight.w800, c: p.sky.onPrimary)),
+                      ],
+                    ),
+                  ),
+                ),
+              _togglePill(p, label: copy.togglePinyin, on: _showPinyin, onTap: () => setState(() => _showPinyin = !_showPinyin)),
+              _togglePill(p, label: copy.toggleTrans, on: _showTrans, onTap: () => setState(() => _showTrans = !_showTrans)),
             ],
           ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < turns.length; i++) ...[
+            Press(
+              onTap: lessonCanHear()
+                  ? () => lessonSay(turns[i].zh, py: turns[i].py, talkId: turns[i].talkId)
+                  : null,
+              label: turns[i].zh,
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: i.isOdd ? p.surface : p.cardC,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: p.line),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l!.talkWhoFor(turns[i].talkId),
+                            style: F.s(12, w: FontWeight.w800, c: i.isOdd ? p.good : th.acc),
+                          ),
+                        ),
+                        if (lessonCanHear()) Icon2(I.speaker, size: 16, color: p.soft),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(turns[i].zh, style: F.s(18, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.35)),
+                    if (_showPinyin && turns[i].py.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(turns[i].py, style: F.s(13, c: p.soft, h: 1.35)),
+                    ],
+                    if (_showTrans && turns[i].tr.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.only(top: 6),
+                        decoration: BoxDecoration(border: Border(top: BorderSide(color: p.line))),
+                        child: Text(turns[i].tr, style: F.s(13, w: FontWeight.w500, c: p.fg, h: 1.4)),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => openMeSheet(context).then((_) {
+                if (mounted) setState(() => _lessonFuture = loadLesson(app, ch.id));
+              }),
+              child: Text(t.meEdit(castLabel(app, 'ni')), style: F.s(13, w: FontWeight.w700, c: th.acc)),
+            ),
+          ),
+        ] else if (ready) ...[
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.line),
+            ),
+            child: Text(copy.noDialogueYet, style: F.s(13.5, c: p.soft, h: 1.45)),
+          ),
+          const SizedBox(height: 12),
+        ],
+        // L1 Contrastive Cultural & Usage Tip
+        if (ch.tipOf(app.lang).isNotEmpty) ...[
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.gold.withValues(alpha: 0.45)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(copy.tipL1Label, style: F.s(12.5, w: FontWeight.w800, c: p.gold)),
+                const SizedBox(height: 4),
+                Text(ch.tipOf(app.lang), style: F.s(13.5, c: p.fg, h: 1.5)),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildVocabTab(BuildContext context, Th th, Pal p, SyllabusCopy copy, ChapterProgress live, SyllabusChapter ch) {
+    final words = ch.pillarWords;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final w in words)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: p.cardC,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: p.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: p.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: p.line),
+                      ),
+                      child: Text(w.h, style: F.s(22, family: F.hz, w: FontWeight.w700, c: p.fg)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(w.p, style: F.s(14.5, w: FontWeight.w700, c: th.acc)),
+                          const SizedBox(height: 2),
+                          Text(app.m1(w), style: F.s(13.5, w: FontWeight.w600, c: p.fg, h: 1.35)),
+                        ],
+                      ),
+                    ),
+                    Spk(w.h, pinyin: w.p, size: 36),
+                    WriteBtn(w.h, pinyin: w.p, meaning: app.m1(w), size: 34),
+                  ],
+                ),
+                if (w.z.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(copy.exampleLabel, style: F.s(11, w: FontWeight.w700, c: p.soft)),
+                              const SizedBox(height: 2),
+                              Text(w.z, style: F.s(15, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35)),
+                              if (app.tr(w).isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(app.tr(w), style: F.s(12.5, c: p.soft, h: 1.35)),
+                              ],
+                            ],
+                          ),
+                        ),
+                        Spk(w.z, size: 32),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        // Optional Root Stroke Boost
+        if (ch.rootChars.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.line),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(copy.bonusStrokeTitle, style: F.s(13, w: FontWeight.w800, c: p.fg)),
+                      const SizedBox(height: 3),
+                      Text(copy.bonusStrokeDesc(ch.rootChars.join(' · ')), style: F.s(12, c: p.soft, h: 1.4)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Press(
+                  onTap: () async {
+                    final chars = ch.rootChars.join();
+                    final py = [
+                      for (final c in ch.rootChars)
+                        ch.words.where((w) => w.h == c).firstOrNull?.p ?? '',
+                    ].where((x) => x.isNotEmpty).join(' · ');
+                    await openWriteSheet(context, hanzi: chars, pinyin: py);
+                    SyllabusEngine.markStrokeBonusDone(app, ch.id);
+                    if (mounted) setState(() {});
+                    widget.onRefresh();
+                  },
+                  label: live.strokeBonusDone ? copy.doneChip : copy.writeAction,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: live.strokeBonusDone ? p.good.withValues(alpha: 0.16) : p.sky.primary,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      live.strokeBonusDone ? copy.doneChip : copy.writeAction,
+                      style: F.s(12.5, w: FontWeight.w800, c: live.strokeBonusDone ? p.good : p.sky.onPrimary),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildGrammarTab(BuildContext context, Th th, Pal p, SyllabusCopy copy, SyllabusChapter ch) {
+    final lang = app.lang;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final g in ch.grammar) _grammarStudyCard(th, p, copy, g, lang),
+        if (ch.tipOf(lang).isNotEmpty) ...[
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.gold.withValues(alpha: 0.45)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(copy.tipL1Label, style: F.s(12.5, w: FontWeight.w800, c: p.gold)),
+                const SizedBox(height: 4),
+                Text(ch.tipOf(lang), style: F.s(13.5, c: p.fg, h: 1.5)),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Shared rich grammar study card used in both HSK Chapter Textbook and BCT Module Classroom.
+Widget _grammarStudyCard(Th th, Pal p, SyllabusCopy copy, GPoint g, String lang) {
+  final warn = g.warn?[lang] ?? g.warn?['en'] ?? '';
+  final firstEg = g.eg.firstOrNull;
+  final firstOwn = g.own.firstOrNull;
+  return Container(
+    margin: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: p.cardC,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: p.line),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(g.formula, style: F.s(18, family: F.hz, w: FontWeight.w800, c: th.acc, h: 1.35)),
+        const SizedBox(height: 4),
+        Text(g.title(lang), style: F.s(14, w: FontWeight.w700, c: p.fg)),
+        if (g.text(lang).isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(g.text(lang), style: F.s(13.5, c: p.soft, h: 1.5)),
+        ],
+        if (firstEg != null) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(12)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(firstEg.z, style: F.s(15.5, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.35)),
+                      if (firstEg.py.isNotEmpty) Text(firstEg.py, style: F.s(12.5, c: p.soft)),
+                      if ((firstEg.tr[lang] ?? firstEg.tr['en'] ?? '').isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(firstEg.tr[lang] ?? firstEg.tr['en'] ?? '', style: F.s(12.5, c: p.fg, h: 1.35)),
+                      ],
+                    ],
+                  ),
+                ),
+                Spk(firstEg.z, pinyin: firstEg.py, size: 32),
+              ],
+            ),
+          ),
+        ] else if (firstOwn != null) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(12)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(firstOwn.zh, style: F.s(15.5, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.35)),
+                      if (firstOwn.py.isNotEmpty) Text(firstOwn.py, style: F.s(12.5, c: p.soft)),
+                      if ((firstOwn.tr[lang] ?? firstOwn.tr['en'] ?? '').isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(firstOwn.tr[lang] ?? firstOwn.tr['en'] ?? '', style: F.s(12.5, c: p.fg, h: 1.35)),
+                      ],
+                    ],
+                  ),
+                ),
+                Spk(firstOwn.zh, pinyin: firstOwn.py, size: 32),
+              ],
+            ),
+          ),
+        ],
+        if (warn.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: p.gold.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: p.gold.withValues(alpha: 0.4)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('⚠ ${copy.trapLabel}', style: F.s(12, w: FontWeight.w800, c: p.gold)),
+                const SizedBox(height: 3),
+                Text(warn, style: F.s(12.5, c: p.fg, h: 1.45)),
+              ],
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+/// Full-Page BCT Business Study Module Classroom (Kosakata Bisnis + Tata Bahasa + 3 Pillars).
+class _BctModulePage extends StatefulWidget {
+  final BctModuleProgress mp;
+  final VoidCallback onRefresh;
+  const _BctModulePage({required this.mp, required this.onRefresh});
+  @override
+  State<_BctModulePage> createState() => _BctModulePageState();
+}
+
+class _BctModulePageState extends State<_BctModulePage> {
+  int _tab = 0; // 0 = Kosakata, 1 = Tata Bahasa
+
+  @override
+  void dispose() {
+    app.stopSpeaking();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final copy = SyllabusCopy(app.lang);
+    final mp = widget.mp;
+    final mod = mp.mod;
+    final lang = app.lang;
+
+    Widget tabBtn(int idx, String label) {
+      final active = _tab == idx;
+      return Expanded(
+        child: Press(
+          onTap: () => setState(() => _tab = idx),
+          selected: active,
+          label: label,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 40),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            decoration: BoxDecoration(
+              color: active ? p.sky.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(12.5, w: FontWeight.w800, c: active ? p.sky.onPrimary : p.soft)),
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: p.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Full-Page Header
+            Container(
+              padding: const EdgeInsets.fromLTRB(10, 8, 14, 12),
+              decoration: BoxDecoration(
+                color: p.surface,
+                border: Border(bottom: BorderSide(color: p.line)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Press(
+                        onTap: () => Navigator.of(context).pop(),
+                        label: copy.closeBtn,
+                        child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.back, size: 20, color: p.fg))),
+                      ),
+                      const SizedBox(width: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
+                        child: Text('BCT ${mod.book.toUpperCase()} · M${mod.index}', style: F.s(12, w: FontWeight.w800, c: p.sky.onPc)),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(copy.bctStudySub, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(12.5, w: FontWeight.w600, c: p.soft))),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(mod.titleOf(lang), style: F.s(18.5, w: FontWeight.w800, c: p.fg, h: 1.25)),
+                        const SizedBox(height: 4),
+                        Text(copy.pillarProgress(mp.pillarsDone), style: F.s(12.5, c: p.soft)),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: p.cardC,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: p.line),
+                          ),
+                          child: Row(
+                            children: [
+                              tabBtn(0, '${copy.tabVocab} (${mod.core.length})'),
+                              tabBtn(1, '${copy.tabGrammar} (${mod.grammar.length})'),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Study Guide Body
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_tab == 0)
+                      for (final w in mod.core)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: p.cardC,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: p.line),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text('${w.h}  ${w.p}', style: F.s(16.5, family: F.hz, w: FontWeight.w700, c: p.fg)),
+                                        const SizedBox(height: 2),
+                                        Text(w.t[lang] ?? w.t['en'] ?? w.t['id'] ?? '', style: F.s(13.5, c: p.soft, h: 1.35)),
+                                      ],
+                                    ),
+                                  ),
+                                  Spk(w.h, pinyin: w.p, size: 36),
+                                  WriteBtn(w.h, pinyin: w.p, meaning: w.t[lang] ?? w.t['en'] ?? '', size: 34),
+                                ],
+                              ),
+                              if (w.z != null && w.z!.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(12)),
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(w.z!, style: F.s(14.5, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35)),
+                                            if ((w.x?[lang] ?? w.x?['en'] ?? '').isNotEmpty) ...[
+                                              const SizedBox(height: 2),
+                                              Text(w.x?[lang] ?? w.x?['en'] ?? '', style: F.s(12.5, c: p.soft)),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                      Spk(w.z!, size: 30),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        )
+                    else
+                      for (final g in mod.grammar) _grammarStudyCard(th, p, copy, g, lang),
+                    const SizedBox(height: 8),
+                    _pillarTile(
+                      p,
+                      title: '${copy.pillar1Title} (${mp.wordsHeld}/${mp.wordsTotal})',
+                      done: mp.wordsDone,
+                      cta: copy.goAction,
+                      doneLabel: copy.doneChip,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        _bctWords(mod);
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    _pillarTile(
+                      p,
+                      title: '${copy.pillar2Title} (${mod.grammar.length})',
+                      done: mp.grammarDone,
+                      cta: copy.goAction,
+                      doneLabel: copy.doneChip,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        _bctGrammar(mod);
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    _pillarTile(
+                      p,
+                      title: copy.pillar3Title,
+                      done: mp.missionDone,
+                      cta: copy.goAction,
+                      doneLabel: copy.doneChip,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        _bctMission(mod);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

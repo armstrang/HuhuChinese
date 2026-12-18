@@ -31,6 +31,7 @@ import 'theme.dart';
 import 'tune.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
+import 'write_sheet.dart' show WriteBtn;
 import 'keyboard.dart';
 
 const partHz = {'listen': ('听力', 'tīnglì'), 'read': ('阅读', 'yuèdú'), 'write': ('书写', 'shūxiě')};
@@ -1705,8 +1706,8 @@ class _QViewState extends State<_QView> {
         ),
     ];
     final d = it.d;
-    // the sentence shows the word at work (not for questions that were the sentence already)
-    final showZ = d.z.isNotEmpty && const ['m', 'f', 's', 'l', 'p'].contains(q) && r.mock == null;
+    // Show the word in a real example sentence with audio during study runs (not mock exams)
+    final showZ = d.z.isNotEmpty && r.mock == null;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Paper(
@@ -1737,14 +1738,16 @@ class _QViewState extends State<_QView> {
                       style: F.s(12.5, c: p.soft),
                     ),
                   ),
+                  if (r.mock == null)
+                    WriteBtn(d.h, pinyin: d.p, meaning: app.m1(d), size: 32),
                   if (app.canSpeak())
                     Press(
                       onTap: () => speak(d.h),
                       scale: .9,
                       label: t.listenAgain,
                       child: SizedBox(
-                        width: 48,
-                        height: 48,
+                        width: 44,
+                        height: 44,
                         child: Center(child: Icon2(I.speaker, size: 20, color: th.acc)),
                       ),
                     ),
@@ -1753,9 +1756,32 @@ class _QViewState extends State<_QView> {
             ),
             if (showZ) ...[
               const SizedBox(height: 10),
-              _FbSentence(d: d),
-              const SizedBox(height: 2),
-              Text(app.tr(d), style: F.s(13, c: p.soft, h: 1.35)),
+              Container(
+                padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: p.line),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _FbSentence(d: d),
+                          if (app.tr(d).isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text(app.tr(d), style: F.s(13, c: p.soft, h: 1.35)),
+                          ],
+                        ],
+                      ),
+                    ),
+                    Spk(d.z, size: 30),
+                  ],
+                ),
+              ),
             ],
             if (note.isNotEmpty) ...[
               const SizedBox(height: 10),
