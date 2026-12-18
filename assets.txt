@@ -1,0 +1,11 @@
+i18n id: 1476 keys, sealed: realmM realmD gloss gateWelcome gate0 gate4 gateOn gateEnter gateSky gateNew gateKeep gateTitle gateLine gateIn gatePassed gateHere
+i18n en: 1476 keys, sealed: realmM realmD gloss gateWelcome gate0 gate4 gateOn gateEnter gateSky gateNew gateKeep gateTitle gateLine gateIn gatePassed gateHere
+i18n th: 1476 keys, sealed: realmM realmD gloss gateWelcome gate0 gate4 gateOn gateEnter gateSky gateNew gateKeep gateTitle gateLine gateIn gatePassed gateHere
+i18n vi: 1476 keys, sealed: realmM realmD gloss gateWelcome gate0 gate4 gateOn gateEnter gateSky gateNew gateKeep gateTitle gateLine gateIn gatePassed gateHere
+i18n probes: 8960
+speak: 1-dasar.txt a: 你觉得你的汉语进步了吗？… uses ['进步']
+story: 60 readings; HSK 4: dialogues 378 of 997 = 37.9%; with 20 readings 705 = 70.7% (target 70%); HSK 5: dialogues 444 of 1591 = 27.9%; with 20 readings 953 = 59.9% (target 60%); HSK 6: dialogues 415 of 1792 = 23.2%; with 20 readings 832 = 46.4% (target 60%)
+assets: 5375 words + 5562 sealed; bct.bin 310 KB, bct_words.bin 662 KB, core.json 797 KB, daily_talk.bin 554 KB, dikte.json 198 KB, ear.json 15 KB, en.json 334 KB, grammar.bin 1148 KB, id.json 344 KB, lesson.json 587 KB, mock.json 1063 KB, s-en.bin 134 KB, s-id.bin 120 KB, s-strokes.bin 1338 KB, s-th.bin 143 KB, s-vi.bin 129 KB, s0.bin 505 KB, speak.json 329 KB, story.json 532 KB, strokes.bin 1973 KB, talk_model.json 891 KB, th.json 692 KB, vi.json 398 KB
+sherpa-onnx AAR + Mandarin ASR model already present (SHA-256 checked):
+  AAR: 50.0 MB
+  ASR: decoder-epoch-20-avg-1-chunk-16-left-128.onnx 4.9M, encoder-epoch-20-avg-1-chunk-16-left-128.int8.onnx 66.9M, joiner-epoch-20-avg-1-chunk-16-left-128.int8.onnx 1.0M, tokens.txt 0.0M = 72.8 MB
