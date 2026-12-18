@@ -1211,7 +1211,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
         selected: active,
         label: label,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: const BoxConstraints(minHeight: 44),
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           decoration: BoxDecoration(
@@ -1235,8 +1235,9 @@ class _HskChapterPageState extends State<_HskChapterPage> {
       selected: on,
       label: label,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 36),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        constraints: const BoxConstraints(minHeight: 44),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: on ? p.sky.pc : p.cardC,
           borderRadius: BorderRadius.circular(999),
@@ -1432,32 +1433,32 @@ class _HskChapterPageState extends State<_HskChapterPage> {
                       else
                         Text(t.lsNoLesson, textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
                       const SizedBox(height: 8),
-                      // Quick direct pillar access row
+                      // Quick direct pillar access row (concise labels, 44dp touch targets, 8px spacing)
                       Row(
                         children: [
                           _quickPillarBtn(
                             p,
-                            label: copy.pillar1Title,
+                            label: copy.tabVocab,
                             done: live.wordsDone,
                             onTap: () {
                               Navigator.of(context).pop();
                               _hskWords(ch);
                             },
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           _quickPillarBtn(
                             p,
-                            label: copy.pillar2Title,
+                            label: copy.tabGrammar,
                             done: live.grammarDone,
                             onTap: () {
                               Navigator.of(context).pop();
                               _hskGrammar(ch);
                             },
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           _quickPillarBtn(
                             p,
-                            label: copy.pillar3Title,
+                            label: copy.tabMission,
                             done: live.missionDone,
                             onTap: () {
                               Navigator.of(context).pop();
@@ -1483,9 +1484,9 @@ class _HskChapterPageState extends State<_HskChapterPage> {
         onTap: onTap,
         label: label,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 38),
+          constraints: const BoxConstraints(minHeight: 44),
           alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           decoration: BoxDecoration(
             color: done ? p.good.withValues(alpha: 0.14) : p.cardC,
             borderRadius: BorderRadius.circular(12),
@@ -1495,7 +1496,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
             done ? '✓ $label' : label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: F.s(11.5, w: FontWeight.w700, c: done ? p.good : p.fg),
+            style: F.s(12.5, w: FontWeight.w700, c: done ? p.good : p.fg),
           ),
         ),
       ),
@@ -1527,8 +1528,8 @@ class _HskChapterPageState extends State<_HskChapterPage> {
                   },
                   label: copy.playDialogue,
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 38),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    constraints: const BoxConstraints(minHeight: 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: p.sky.primary,
                       borderRadius: BorderRadius.circular(999),
@@ -1550,6 +1551,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
           const SizedBox(height: 12),
           for (var i = 0; i < turns.length; i++) ...[
             Press(
+              key: ValueKey('${turns[i].talkId}_$i'),
               onTap: lessonCanHear()
                   ? () => lessonSay(turns[i].zh, py: turns[i].py, talkId: turns[i].talkId)
                   : null,
@@ -1558,9 +1560,11 @@ class _HskChapterPageState extends State<_HskChapterPage> {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: i.isOdd ? p.surface : p.cardC,
+                  color: turns[i].learner ? p.surface : p.cardC,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: p.line),
+                  border: Border.all(
+                    color: turns[i].learner ? p.good.withValues(alpha: 0.35) : p.line,
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1569,8 +1573,8 @@ class _HskChapterPageState extends State<_HskChapterPage> {
                       children: [
                         Expanded(
                           child: Text(
-                            l!.talkWhoFor(turns[i].talkId),
-                            style: F.s(12, w: FontWeight.w800, c: i.isOdd ? p.good : th.acc),
+                            castLabel(app, turns[i].learner ? l!.learner : l!.talkWhoFor(turns[i].talkId)),
+                            style: F.s(12.5, w: FontWeight.w800, c: turns[i].learner ? p.good : th.acc),
                           ),
                         ),
                         if (lessonCanHear()) Icon2(I.speaker, size: 16, color: p.soft),
@@ -1937,7 +1941,7 @@ class _BctModulePageState extends State<_BctModulePage> {
           selected: active,
           label: label,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 40),
+            constraints: const BoxConstraints(minHeight: 44),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(

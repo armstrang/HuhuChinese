@@ -1738,8 +1738,10 @@ class _QViewState extends State<_QView> {
                       style: F.s(12.5, c: p.soft),
                     ),
                   ),
-                  if (r.mock == null)
+                  if (r.mock == null) ...[
                     WriteBtn(d.h, pinyin: d.p, meaning: app.m1(d), size: 32),
+                    const SizedBox(width: 4),
+                  ],
                   if (app.canSpeak())
                     Press(
                       onTap: () => speak(d.h),
