@@ -408,6 +408,7 @@ class SyllabusCopy {
   String get tabDialog => _t('Dialog', 'Dialogue', 'บทสนทนา', 'Hội thoại');
   String get tabVocab => _t('Kosakata', 'Vocabulary', 'คำศัพท์', 'Từ vựng');
   String get tabGrammar => _t('Tata Bahasa', 'Grammar', 'ไวยากรณ์', 'Ngữ pháp');
+  String get tabMission => _t('Misi', 'Mission', 'ภารกิจ', 'Nhiệm vụ');
   String get playDialogue => _t('Putar Dialog', 'Play Dialogue', 'เล่นบทสนทนา', 'Nghe hội thoại');
   String get togglePinyin => _t('Pinyin', 'Pinyin', 'พินอิน', 'Pinyin');
   String get toggleTrans => _t('Arti', 'Meaning', 'คำแปล', 'Nghĩa');

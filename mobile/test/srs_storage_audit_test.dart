@@ -280,6 +280,7 @@ void main() {
         copy.tabDialog,
         copy.tabVocab,
         copy.tabGrammar,
+        copy.tabMission,
         copy.playDialogue,
         copy.togglePinyin,
         copy.toggleTrans,
