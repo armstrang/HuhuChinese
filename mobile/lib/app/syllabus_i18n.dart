@@ -403,4 +403,26 @@ class SyllabusCopy {
       ),
     };
   }
+
+  // Full-Page Chapter Textbook & BCT Study Classroom
+  String get tabDialog => _t('Dialog', 'Dialogue', 'บทสนทนา', 'Hội thoại');
+  String get tabVocab => _t('Kosakata', 'Vocabulary', 'คำศัพท์', 'Từ vựng');
+  String get tabGrammar => _t('Tata Bahasa', 'Grammar', 'ไวยากรณ์', 'Ngữ pháp');
+  String get playDialogue => _t('Putar Dialog', 'Play Dialogue', 'เล่นบทสนทนา', 'Nghe hội thoại');
+  String get togglePinyin => _t('Pinyin', 'Pinyin', 'พินอิน', 'Pinyin');
+  String get toggleTrans => _t('Arti', 'Meaning', 'คำแปล', 'Nghĩa');
+  String get studyGuideSub => _t('Buku Pelajaran Bab', 'Chapter Study Guide', 'คู่มือบทเรียน', 'Sách bài học');
+  String get exampleLabel => _t('Contoh kalimat', 'Example sentence', 'ประโยคตัวอย่าง', 'Câu ví dụ');
+  String get writeAction => _t('Tulis', 'Write', 'เขียน', 'Viết');
+  String get practiceWordsBtn => _t('Latih Kosakata Bab', 'Practice Chapter Words', 'ฝึกคำศัพท์ในบท', 'Luyện từ vựng bài');
+  String get practiceGrammarBtn => _t('Latih Pola Kalimat', 'Practice Grammar Patterns', 'ฝึกโครงสร้างประโยค', 'Luyện mẫu câu');
+  String get practiceMissionBtn => _t('Misi Dialog Bab', 'Chapter Dialogue Mission', 'ภารกิจบทสนทนา', 'Nhiệm vụ hội thoại');
+  String get trapLabel => _t('Jebakan Umum', 'Common Trap', 'ข้อควรระวัง', 'Lỗi thường gặp');
+  String get noDialogueYet => _t(
+    'Pelajari kosakata dan pola kalimat bab ini sebelum memulai latihan.',
+    'Study the chapter vocabulary and grammar patterns before starting practice.',
+    'ศึกษาคำศัพท์และไวยากรณ์ของบทนี้ก่อนเริ่มฝึกฝน',
+    'Học từ vựng và ngữ pháp của bài này trước khi luyện tập.',
+  );
+  String get bctStudySub => _t('Modul Belajar Bisnis', 'Business Study Module', 'โมดูลเรียนธุรกิจ', 'Mô-đun học thương mại');
 }

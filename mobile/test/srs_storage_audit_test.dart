@@ -272,4 +272,29 @@ void main() {
     expect(lm.lvInfo, isNull);
     expect(store.raw('xc_lvl'), isNull);
   });
+
+  test('Full-Page Chapter Textbook & BCT Classroom copy exists in all 4 languages', () {
+    for (final lang in const ['id', 'en', 'th', 'vi']) {
+      final copy = SyllabusCopy(lang);
+      for (final s in [
+        copy.tabDialog,
+        copy.tabVocab,
+        copy.tabGrammar,
+        copy.playDialogue,
+        copy.togglePinyin,
+        copy.toggleTrans,
+        copy.studyGuideSub,
+        copy.exampleLabel,
+        copy.writeAction,
+        copy.practiceWordsBtn,
+        copy.practiceGrammarBtn,
+        copy.practiceMissionBtn,
+        copy.trapLabel,
+        copy.noDialogueYet,
+        copy.bctStudySub,
+      ]) {
+        expect(s, isNotEmpty, reason: 'missing textbook string for $lang');
+      }
+    }
+  });
 }

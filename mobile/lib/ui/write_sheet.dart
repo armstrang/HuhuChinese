@@ -13,7 +13,6 @@ import '../app/haptics.dart';
 import '../data/strokes.dart';
 import 'glass.dart';
 import 'icons.dart';
-import 'sheet.dart';
 import 'theme.dart';
 import 'word_ui.dart';
 
@@ -67,7 +66,7 @@ class WriteBtn extends StatelessWidget {
   }
 }
 
-/// Opens the interactive 田字格 writing practice sheet for [hanzi].
+/// Opens the full-page interactive 田字格 writing classroom for [hanzi].
 Future<void> openWriteSheet(
   BuildContext context, {
   required String hanzi,
@@ -76,16 +75,16 @@ Future<void> openWriteSheet(
 }) {
   final chars = hanziChars(hanzi);
   if (chars.isEmpty) return Future.value();
-  return openSheet<void>(
-    context,
-    (_) => _WriteSheet(
-      hanzi: hanzi,
-      chars: chars,
-      pinyin: pinyin ?? '',
-      meaning: meaning ?? '',
+  return Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      settings: const RouteSettings(name: 'write'),
+      builder: (_) => _WriteSheet(
+        hanzi: hanzi,
+        chars: chars,
+        pinyin: pinyin ?? '',
+        meaning: meaning ?? '',
+      ),
     ),
-    draggable: false,
-    name: 'write',
   );
 }
 
@@ -405,102 +404,117 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
     final doneAll = sc != null && _doneStrokes >= sc.count;
     final showArrow = sc != null && !_playing && !doneAll && _misses >= 2;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 12, 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+    return Scaffold(
+      backgroundColor: p.bg,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(8, 6, 12, 10),
+              decoration: BoxDecoration(
+                color: p.surface,
+                border: Border(bottom: BorderSide(color: p.line)),
+              ),
+              child: Row(
+                children: [
+                  Press(
+                    onTap: () => Navigator.of(context).maybePop(),
+                    label: t.close,
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(child: Icon2(I.back, size: 20, color: p.fg)),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Flexible(
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              '${t.wrTitle} · ${widget.hanzi}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: F.s(18, w: FontWeight.w800, c: p.fg, h: 1.2),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Semantics(
+                                header: true,
+                                child: Text(
+                                  '${t.wrTitle} · ${widget.hanzi}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: F.s(18, w: FontWeight.w800, c: p.fg, h: 1.2),
+                                ),
+                              ),
                             ),
-                          ),
+                            if (widget.pinyin.isNotEmpty) ...[
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  widget.pinyin,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: F.s(13.5, w: FontWeight.w600, c: p.soft),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
-                        if (widget.pinyin.isNotEmpty) ...[
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              widget.pinyin,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: F.s(13.5, w: FontWeight.w600, c: p.soft),
-                            ),
+                        if (widget.meaning.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            widget.meaning,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: F.s(13, c: p.soft),
                           ),
                         ],
                       ],
                     ),
-                    if (widget.meaning.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        widget.meaning,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: F.s(13, c: p.soft),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Spk(widget.hanzi, pinyin: widget.pinyin.isEmpty ? null : widget.pinyin, size: 34),
-              CloseBtn(onTap: () => Navigator.of(context).maybePop()),
-            ],
-          ),
-        ),
-        Flexible(
-          child: SingleChildScrollView(
-            physics: _drawing ? const NeverScrollableScrollPhysics() : null,
-            padding: EdgeInsets.fromLTRB(20, 6, 20, 18 + bottom),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.chars.length > 1) ...[
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (var i = 0; i < widget.chars.length; i++)
-                        _CharTab(
-                          char: widget.chars[i],
-                          active: i == _charIdx,
-                          done: _completedChars.contains(i),
-                          onTap: () => _selectChar(i),
-                        ),
-                    ],
                   ),
-                  const SizedBox(height: 12),
+                  Spk(widget.hanzi, pinyin: widget.pinyin.isEmpty ? null : widget.pinyin, size: 36),
                 ],
-                if (_loading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 64),
-                    child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))),
-                  )
-                else if (sc == null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 48),
-                    child: Text(t.wrNone, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
-                  )
-                else ...[
-                  Center(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final maxSide = math.min(constraints.maxWidth, mq.size.height * 0.42);
-                        final side = maxSide.clamp(192.0, 276.0);
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                physics: _drawing ? const NeverScrollableScrollPhysics() : null,
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottom),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.chars.length > 1) ...[
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (var i = 0; i < widget.chars.length; i++)
+                            _CharTab(
+                              char: widget.chars[i],
+                              active: i == _charIdx,
+                              done: _completedChars.contains(i),
+                              onTap: () => _selectChar(i),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    if (_loading)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 64),
+                        child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))),
+                      )
+                    else if (sc == null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 48),
+                        child: Text(t.wrNone, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
+                      )
+                    else ...[
+                      Center(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final maxSide = math.min(constraints.maxWidth, mq.size.height * 0.46);
+                            final side = maxSide.clamp(210.0, 316.0);
                         _ensurePaths(sc, side);
                         return GestureDetector(
                           behavior: HitTestBehavior.opaque,
@@ -605,6 +619,8 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
           ),
         ),
       ],
+    ),
+      ),
     );
   }
 }

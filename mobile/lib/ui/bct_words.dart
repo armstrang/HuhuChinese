@@ -16,8 +16,17 @@ import 'widgets.dart';
 import 'word_ui.dart' show PhraseMic, Spk;
 import 'write_sheet.dart' show WriteBtn;
 
-void openBctWords(BuildContext context, [String book = 'b']) =>
-    openSheet(context, name: 'bctwords', (c) => BctWordsPage(book));
+void openBctWords(BuildContext context, [String book = 'b']) {
+  Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      settings: const RouteSettings(name: 'bctwords'),
+      builder: (c) => Scaffold(
+        backgroundColor: Th.of(c).p.bg,
+        body: BctWordsPage(book, onBack: () => Navigator.of(c).pop()),
+      ),
+    ),
+  );
+}
 
 class BctWordsPage extends StatefulWidget {
   final String book;
