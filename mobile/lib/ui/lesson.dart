@@ -19,7 +19,7 @@ import 'focus.dart';
 import 'glass.dart';
 import 'kit.dart' show Paper;
 import 'lesson/close_step.dart';
-import 'lesson/common.dart' show LMain;
+import 'lesson/common.dart' show LMain, lessonStopAudio;
 import 'lesson/pattern_step.dart';
 import 'lesson/quiz_step.dart';
 import 'lesson/reply_step.dart';
