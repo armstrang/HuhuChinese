@@ -252,4 +252,24 @@ void main() {
       dir.deleteSync(recursive: true);
     }
   });
+
+  test('LM.restoreLevel(clear: true) clears stale level state on rollback', () {
+    final vocab = Vocab([_word(1, 1, '好', 'hǎo', 'baik')]);
+    final store = Store(MemoryBackend())..open();
+    final lm = LM(store, vocab, random: LcgRandom(42), clock: () => 20000, tzOffset: 0);
+    lm.restoreLevel({'lv': 2, 'src': 'test', 'pt': [20000], 'hist': [[20000, 90]]});
+    expect(lm.lvInfo, isNotNull);
+    expect(lm.lvInfo!['lv'], equals(2));
+    expect(store.raw('xc_lvl'), isNotNull);
+
+    // Default (clear: false) keeps existing state when incoming json is null (legacy backups)
+    lm.restoreLevel(null);
+    expect(lm.lvInfo, isNotNull);
+    expect(lm.lvInfo!['lv'], equals(2));
+
+    // Rollback (clear: true) resets level cleanly when snapshot had no level entry
+    lm.restoreLevel(null, clear: true);
+    expect(lm.lvInfo, isNull);
+    expect(store.raw('xc_lvl'), isNull);
+  });
 }

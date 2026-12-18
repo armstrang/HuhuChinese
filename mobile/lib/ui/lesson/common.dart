@@ -49,6 +49,12 @@ Future<void> lessonSay(String zh, {String? py, String? talkId, int turn = 0, Str
   await speak(zh, pinyin: py);
 }
 
+/// stops any active lesson TTS or voice-pack clip on exit
+void lessonStopAudio() {
+  app.stopSpeaking();
+  unawaited(VoicePack.instance.stop());
+}
+
 /// a step's title and line under it (round 2: the step's seal moved into the step bar above, so it shows once)
 class StepHead extends StatelessWidget {
   final String seal, title;

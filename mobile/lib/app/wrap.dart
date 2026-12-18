@@ -287,8 +287,14 @@ class WrapBook {
 
   Json? exportJ() => _w.isEmpty ? null : {'w': _w};
 
-  void restore(Object? raw) {
-    if (raw is! Map || raw['w'] is! Map) return;
+  void restore(Object? raw, {bool clear = false}) {
+    if (raw is! Map || raw['w'] is! Map) {
+      if (clear && raw == null) {
+        j = {};
+        save();
+      }
+      return;
+    }
     j = {
       'w': {
         for (final e in (raw['w'] as Map).entries)

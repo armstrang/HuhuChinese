@@ -46,7 +46,13 @@ class LessonChapterHead extends StatefulWidget {
 }
 
 class _LessonChapterHeadState extends State<LessonChapterHead> {
-  late final Future<Lesson?> _l = loadLesson(app, widget.ch.id);
+  late Future<Lesson?> _l = loadLesson(app, widget.ch.id);
+
+  @override
+  void dispose() {
+    lessonStopAudio();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +100,11 @@ class _LessonChapterHeadState extends State<LessonChapterHead> {
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: () => openMeSheet(context).then((_) {
-                  if (mounted) setState(() {});
+                  if (mounted) {
+                    setState(() {
+                      _l = loadLesson(app, widget.ch.id);
+                    });
+                  }
                 }),
                 child: Text(t.meEdit(castLabel(app, 'ni')), style: F.s(13, w: FontWeight.w700, c: th.acc)),
               ),

@@ -1548,8 +1548,14 @@ class LM {
       (h.length < 3 || h[2] == 'test' || h[2] == 'bt') &&
       (h.length < 4 || const [1, 2, 3, 4].contains(h[3]));
 
-  void restoreLevel(Object? o) {
-    if (o is! Map) return;
+  void restoreLevel(Object? o, {bool clear = false}) {
+    if (o is! Map) {
+      if (clear && o == null) {
+        lvInfo = null;
+        ls.remove('xc_lvl');
+      }
+      return;
+    }
     final lv = o['lv'], src = o['src'];
     if (!(lv is num && lv >= 1 && lv <= 9 && const ['test', 'manual', 'bt'].contains(src))) return;
     int? num_(Object? x) => isFin(x) ? jsRound(x as num) : null;

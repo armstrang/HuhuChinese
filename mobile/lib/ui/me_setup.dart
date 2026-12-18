@@ -190,8 +190,11 @@ class _MeSetupState extends State<MeSetup> {
 /// the profile in a sheet (from the chapter sheet)
 Future<void> openMeSheet(BuildContext context) => openSheet<void>(
   context,
-  (ctx) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-    child: MeSetup(onDone: () => Navigator.of(ctx).maybePop()),
+  (ctx) => SafeArea(
+    top: false,
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: MeSetup(onDone: () => Navigator.of(ctx).maybePop()),
+    ),
   ),
 );

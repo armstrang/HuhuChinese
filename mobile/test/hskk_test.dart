@@ -75,6 +75,10 @@ void main() {
   test('tones from pinyin, with erhua', () {
     expect(hanTones('我不去学校', 'Wǒ bú qù xuéxiào'), [3, 2, 4, 2, 4]);
     expect(hanTones('一点儿', 'yìdiǎnr'), [4, 3, 5]);
+    // Regression: consonant-only tokens like HSK/BCT/GDP/PPT must not throw RangeError in _splitWord
+    expect(() => hanTones('考HSK', 'kǎo HSK'), returnsNormally);
+    expect(() => hanTones('看PPT', 'kàn PPT'), returnsNormally);
+    expect(() => hanTones('查GDP', 'chá GDP'), returnsNormally);
   });
 
   test('the log walks the bank without repeats and survives a backup', () {

@@ -138,6 +138,7 @@ class _LessonScreenState extends State<LessonScreen> {
 
   @override
   void dispose() {
+    lessonStopAudio();
     _scroll.dispose();
     super.dispose();
   }

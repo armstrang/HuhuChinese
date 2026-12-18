@@ -323,8 +323,15 @@ class RewardBook {
   Json? exportJ() => j.isEmpty ? null : (Map<String, dynamic>.from(j)..remove('p'));
 
   /// a restored copy, checked entry by entry
-  void restore(Object? raw) {
-    if (raw is! Map) return;
+  void restore(Object? raw, {bool clear = false}) {
+    if (raw is! Map) {
+      if (clear && raw == null) {
+        j = {};
+        a.lm.keep = {};
+        save();
+      }
+      return;
+    }
     final out = <String, dynamic>{};
     final g = raw['g'];
     if (g is Map) {

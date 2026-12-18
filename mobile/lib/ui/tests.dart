@@ -449,6 +449,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
   @override
   void dispose() {
     if (app.backHook == _onBack) app.backHook = null;
+    app.stopSpeaking();
     _tm?.cancel();
     super.dispose();
   }
@@ -851,6 +852,7 @@ class _TribScreenState extends State<TribScreen> {
   @override
   void dispose() {
     if (app.backHook == _onBack) app.backHook = null;
+    app.stopSpeaking();
     _btTimer?.cancel();
     _scroll.dispose();
     super.dispose();

@@ -49,6 +49,12 @@ class _TonePairsState extends State<TonePairsView> {
   }
 
   @override
+  void dispose() {
+    app.stopSpeaking();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {

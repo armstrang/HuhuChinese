@@ -714,9 +714,13 @@ class _PaperState extends State<PaperScreen> {
             style: F.s(30, family: F.hz, w: FontWeight.w700, c: th.acc),
           ),
           const SizedBox(width: 12),
-          Text(
-            L10.text(t.partN[s.k]),
-            style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg),
+          Expanded(
+            child: Text(
+              L10.text(t.partN[s.k]),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg),
+            ),
           ),
         ],
       ),

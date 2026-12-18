@@ -164,8 +164,14 @@ class EarBook {
   }
 
   /// a restored copy, checked
-  void restore(Object? raw) {
-    if (raw is! Map) return;
+  void restore(Object? raw, {bool clear = false}) {
+    if (raw is! Map) {
+      if (clear && raw == null) {
+        j = {};
+        save();
+      }
+      return;
+    }
     bool okKey(String k) {
       final ids = k.split('|');
       return ids.length == 2 && a.vocab.idx.containsKey(ids[0]) && a.vocab.idx.containsKey(ids[1]);

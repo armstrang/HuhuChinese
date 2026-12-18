@@ -52,6 +52,7 @@ class _EarState extends State<EarScreen> {
 
   @override
   void dispose() {
+    app.stopSpeaking();
     _scroll.dispose();
     super.dispose();
   }

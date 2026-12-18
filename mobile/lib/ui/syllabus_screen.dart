@@ -993,8 +993,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         final p = Th.of(ctx).p;
         return SafeArea(
           top: false,
-          child: Padding(
-            // the spring sheet (sheet.dart) is the paper; a little room for its grab handle
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(18) + const EdgeInsets.only(top: 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1193,8 +1192,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         final p = Th.of(ctx).p;
         return SafeArea(
           top: false,
-          child: Padding(
-            // the spring sheet (sheet.dart) is the paper; a little room for its grab handle
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(18) + const EdgeInsets.only(top: 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
