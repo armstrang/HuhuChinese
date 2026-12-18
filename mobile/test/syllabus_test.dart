@@ -114,6 +114,9 @@ void main() {
     for (final q in qs) {
       expect(q.options.length, 3);
       expect(q.answerIndex, inInclusiveRange(0, 2));
+      if (!q.isPinyin && q.word != null) {
+        expect(q.options[q.answerIndex], a.m(q.word!));
+      }
     }
 
     // Passing Chapter Test-Out unlocks the chapter

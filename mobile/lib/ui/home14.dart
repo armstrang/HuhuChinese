@@ -80,7 +80,7 @@ class _Home14State extends State<Home14> {
     final top = rb.localToGlobal(Offset.zero, ancestor: bb).dy + (_scroll.hasClients ? _scroll.offset : 0);
     final w = bb.size.width;
     final sc = math.max(w / 412, 1.0);
-    final cy = top - 36;
+    final cy = top - 46;
     final ex = (cy / sc - 168).clamp(0.0, 200.0);
     if ((sky.ex.value - ex).abs() > .5) sky.ex.value = ex;
     final over = _scroll.hasClients && _scroll.position.maxScrollExtent > .5;
@@ -637,10 +637,10 @@ class _HomeOrb extends StatelessWidget {
           ),
           if (showHint)
             Positioned(
-              bottom: -24,
-              left: -12,
-              right: -12,
-              // as wide as the orb at most and compact chrome at large text, so it never runs off the screen
+              bottom: 6,
+              left: -8,
+              right: -8,
+              // tucked cleanly on the lower rim of the orb so it never overlaps the Today card or Chapter Map button
               child: IgnorePointer(
                 child: Center(
                   child: Compact(
