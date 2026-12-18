@@ -76,13 +76,19 @@ Future<void> openWriteSheet(
   final chars = hanziChars(hanzi);
   if (chars.isEmpty) return Future.value();
   return Navigator.of(context).push<void>(
-    MaterialPageRoute(
+    PageRouteBuilder<void>(
       settings: const RouteSettings(name: 'write'),
-      builder: (_) => _WriteSheet(
+      transitionDuration: const Duration(milliseconds: 220),
+      reverseTransitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (_, _, _) => _WriteSheet(
         hanzi: hanzi,
         chars: chars,
         pinyin: pinyin ?? '',
         meaning: meaning ?? '',
+      ),
+      transitionsBuilder: (_, anim, _, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+        child: child,
       ),
     ),
   );
