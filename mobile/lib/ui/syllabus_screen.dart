@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../app/grammar.dart' show GPoint;
-import '../app/lesson.dart' show Lesson, LessonMarks, LessonNav, lessonSeals;
+import '../app/lesson.dart' show Lesson, LessonMarks, LessonNav, castLabel, lessonSeals;
 import '../app/syllabus.dart';
 import '../app/syllabus_i18n.dart';
 import '../app/syllabus_content.dart';
@@ -24,7 +24,7 @@ import 'lesson.dart' show loadLesson;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
 import 'lesson/common.dart' show LessonPic, lessonCanHear, lessonSay, lessonSmall, lessonStopAudio;
 import 'me_row.dart';
-import 'me_setup.dart' show castLabel, openMeSheet;
+import 'me_setup.dart' show openMeSheet;
 import 'sheet.dart' show openSheet;
 import 'syllabus_scroll.dart';
 import 'theme.dart';
