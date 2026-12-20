@@ -77,12 +77,30 @@ class AnswerBoxState extends State<AnswerBox> {
   String partial = '';
   double _kbSeen = 0;
 
-  /// put [s] into the field where the caret is (a key word tapped)
+  /// put [s] into the field where the caret is (a key word tapped). Pinyin the keyboard is still composing (shown
+  /// underlined in the field) stays the keyboard's: the word goes just before it and the composing range moves with
+  /// it, so the keyboard's own commit cannot cut the pinyin or write the word twice. With no caret yet (the field was
+  /// never focused) the word goes at the end. Each tap adds the word once more (a line may use a word twice).
   void insert(String s) {
     final v = _c.value;
-    final sel = v.selection.isValid ? v.selection : TextSelection.collapsed(offset: v.text.length);
-    final text = v.text.replaceRange(sel.start, sel.end, s);
-    _c.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: sel.start + s.length));
+    final n = v.text.length;
+    final comp = v.composing;
+    if (comp.isValid && !comp.isCollapsed && comp.end <= n) {
+      final sel = v.selection.isValid ? v.selection : TextSelection.collapsed(offset: comp.end);
+      int moved(int x) => x >= comp.start ? x + s.length : x;
+      _c.value = TextEditingValue(
+        text: v.text.replaceRange(comp.start, comp.start, s),
+        selection: TextSelection(baseOffset: moved(sel.baseOffset), extentOffset: moved(sel.extentOffset)),
+        composing: TextRange(start: comp.start + s.length, end: comp.end + s.length),
+      );
+    } else {
+      final sel = v.selection.isValid ? v.selection : TextSelection.collapsed(offset: n);
+      final a = sel.start.clamp(0, n), b = sel.end.clamp(a, n);
+      _c.value = TextEditingValue(
+        text: v.text.replaceRange(a, b, s),
+        selection: TextSelection.collapsed(offset: a + s.length),
+      );
+    }
     setState(() {});
   }
 
@@ -166,7 +184,12 @@ class AnswerBoxState extends State<AnswerBox> {
             // one row that scrolls sideways, so the dock stays low over the keyboard
             child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: widget.extra),
           ),
+        // Josh, 20 Dec 2026 ("tidak bisa buka keyboard sama sekali"): the field's row keeps its element when the dock's
+        // quote and key words come in above it. Unkeyed, the Column dropped the row and built a new TextField the
+        // moment the keyboard opened; the new one held no connection to the keyboard, so the keyboard closed again
+        // at once and the dock folded away.
         Row(
+          key: const ValueKey('answer-field'),
           children: [
             Expanded(
               child: TextField(

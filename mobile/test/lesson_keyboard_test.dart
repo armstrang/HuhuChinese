@@ -10,7 +10,7 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/ui/glass.dart' show noBlur;
 import 'package:xueci/ui/keyboard.dart';
-import 'package:xueci/ui/lesson/common.dart' show LMain;
+import 'package:xueci/ui/lesson/common.dart' show KeyChips, LMain;
 import 'package:xueci/ui/shell.dart' show XueCiApp;
 import 'package:xueci/ui/lesson/answers.dart';
 
@@ -41,12 +41,20 @@ Future<Rect?> _typeIn(WidgetTester t, int step, {double fs = 1, String id = 'h3-
   await t.ensureVisible(field);
   await t.tap(field);
   await t.pump();
+  final editing = t.state(find.descendant(of: field, matching: find.byType(EditableText)));
+  expect(t.testTextInput.isVisible, isTrue, reason: 'step $step: a tap on the field opens the keyboard');
   // the keyboard rises over a few frames, as the OS reports it
   for (final h in [60.0, 160.0, 260.0, _kb]) {
     t.view.viewInsets = FakeViewPadding(bottom: h * 2.625);
     await t.pump(const Duration(milliseconds: 16));
+    // Josh, 20 Dec 2026: the keyboard flashed up and closed at once. When the dock came in, the field was built
+    // anew and its new EditableText had no connection to the keyboard. The same field must stay, keyboard open.
+    expect(identical(t.state(find.descendant(of: field, matching: find.byType(EditableText))), editing), isTrue,
+        reason: 'step $step: the field is kept while the keyboard rises (${h.round()} dp)');
+    expect(t.testTextInput.isVisible, isTrue, reason: 'step $step: the keyboard stays open (${h.round()} dp)');
   }
   await t.pump(const Duration(milliseconds: 400));
+  expect(t.testTextInput.isVisible, isTrue, reason: 'step $step: the keyboard is still open');
   return t.getRect(field);
 }
 
@@ -98,6 +106,66 @@ void main() {
     }
     expect(seen, contains(LStep.scene.index));
     expect(seen.length, greaterThanOrEqualTo(3), reason: 'steps with a free answer: $seen');
+  });
+
+  testWidgets('景: a key word goes in where the caret is, never over what was typed or the pinyin being composed', (t) async {
+    final r = await _typeIn(t, LStep.scene.index);
+    expect(r, isNotNull);
+    final field = find.descendant(of: find.byType(AnswerBox), matching: find.byType(TextField));
+    TextEditingController c() => t.widget<TextField>(field).controller!;
+    final chips = find.byType(KeyChips);
+    expect(chips, findsWidgets, reason: 'HSK 3: the key words show at once');
+    final k = t.widget<KeyChips>(chips.first).keys.first.h;
+    Future<void> tapKey() async {
+      // the dock's own row of key words (the keyboard is open)
+      await t.tap(find.descendant(of: chips.last, matching: find.text(k)).first);
+      await t.pump(const Duration(milliseconds: 200));
+    }
+
+    // typed text, the caret in the middle: the word goes there, nothing is replaced
+    t.testTextInput.updateEditingValue(const TextEditingValue(text: '我想', selection: TextSelection.collapsed(offset: 1)));
+    await t.pump();
+    await tapKey();
+    expect(c().text, '我$k想');
+    expect(c().selection, TextSelection.collapsed(offset: 1 + k.length));
+    // the same key twice: the word twice (a line may need it twice)
+    await tapKey();
+    expect(c().text, '我$k$k想');
+    // pinyin still being composed stays the keyboard's: the word goes before it, the composing range moves along
+    t.testTextInput.updateEditingValue(const TextEditingValue(
+      text: '我xie',
+      selection: TextSelection.collapsed(offset: 4),
+      composing: TextRange(start: 1, end: 4),
+    ));
+    await t.pump();
+    await tapKey();
+    expect(c().text, '我${k}xie');
+    expect(c().value.composing, TextRange(start: 1 + k.length, end: 4 + k.length));
+    expect(t.testTextInput.isVisible, isTrue, reason: 'a key word tapped leaves the keyboard open');
+    await _leave(t);
+  });
+
+  testWidgets('景: a key word tapped before the field was ever focused goes at the end', (t) async {
+    await openLesson(t, 'h3-05', LStep.scene.index, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    t.view.physicalSize = const Size(360, 640) * 2.625;
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(() {
+      t.view.resetPhysicalSize();
+      t.view.resetDevicePixelRatio();
+    });
+    app.go('lesson');
+    await t.pumpWidget(const XueCiApp());
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 600));
+    final keys = t.widget<KeyChips>(find.byType(KeyChips).first).keys;
+    for (final k in keys.take(2)) {
+      await t.ensureVisible(find.text(k.h).first);
+      await t.tap(find.text(k.h).first);
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    final field = find.descendant(of: find.byType(AnswerBox), matching: find.byType(TextField));
+    expect(t.widget<TextField>(field).controller!.text, keys.take(2).map((k) => k.h).join());
+    await _leave(t);
   });
 
   testWidgets('the room: screens inside the stage see no bottom inset, the shell keeps the sky still', (t) async {
