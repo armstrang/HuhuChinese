@@ -1,6 +1,6 @@
-/// Step 2 仿: the chapter's dialogue, line by line, words tappable (a known word tapped counts as forgotten), then
-/// the learner's own lines said back one by one, scored offline (Good ≥ 85, Hard ≥ 60, else Again on the sound of
-/// their words). Without a microphone the lines are read aloud and not graded; without a Chinese voice listening
+/// Step 2 仿: the chapter's dialogue, line by line, words tappable (looking one up is not graded), then the learner's
+/// own lines said back one by one, scored offline on the first heard try only (Good ≥ 85, Hard ≥ 60, else Again on
+/// the sound of their words; later tries only show). Without a microphone the lines are read aloud and not graded; without a Chinese voice listening
 /// becomes reading, with one hint.
 library;
 
@@ -24,6 +24,10 @@ void lessonTapped(Lesson l, Word w) {
   LessonGrader(app).tapped(w);
 }
 
+/// a word tapped for its meaning in 仿: noted, not graded (Josh, 20 Dec 2026, plan v8 phase A: looking a word up
+/// while following the dialogue is not forgetting it)
+void lessonLooked(Lesson l, Word w) => l.evidence.tapped.add(w.id);
+
 class ShadowStep extends StatefulWidget {
   final Lesson l;
   final VoidCallback onNext;
@@ -35,6 +39,9 @@ class ShadowStep extends StatefulWidget {
 class _ShadowStepState extends State<ShadowStep> {
   int k = 0;
   bool said = false;
+
+  /// the own lines already graded: only the first heard try counts (plan v8 phase A); later tries only show
+  final graded = <int>{};
 
   List<DLine> get mine => widget.l.dialogue.where((d) => d.learner).take(shadowMost).toList();
 
@@ -72,7 +79,7 @@ class _ShadowStepState extends State<ShadowStep> {
             tr: d.tr,
             mine: d.learner,
             onPlay: lessonCanHear() ? () => lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part) : null,
-            onWord: (w) => lessonTapped(l, w),
+            onWord: (w) => lessonLooked(l, w),
           ),
         const SizedBox(height: 6),
         LCard(
@@ -94,8 +101,7 @@ class _ShadowStepState extends State<ShadowStep> {
                     ],
                   ),
                   onResult: (r) {
-                    final score = (r.share(cur.zh) * 100).round();
-                    LessonGrader(app).shadow(l.wordsIn(cur.zh), score);
+                    if (graded.add(k)) LessonGrader(app).shadow(l.wordsIn(cur.zh), (r.share(cur.zh) * 100).round());
                     setState(() => said = true);
                   },
                 )

@@ -17,6 +17,27 @@ import 'pattern_step.dart' show lessonPatternRight;
 /// characters of the model answer shown by "Bantu"
 const replyHelpChars = 2;
 
+/// the words "Bantu" shows (plan v8 phase A): the task's key words, and the words of the model answer that start in
+/// its first [replyHelpChars] characters
+Set<String> replyHelped(Lesson l, OpenTask task) {
+  final m = task.model.zh;
+  return {
+    for (final k in task.kw) ...l.wordsIn(k).map((w) => w.id),
+    if (m.length > replyHelpChars)
+      for (final w in l.wordsIn(m))
+        if (m.indexOf(w.h) case final i when i >= 0 && i < replyHelpChars) w.id,
+  };
+}
+
+/// the words a rejected answer [s] lacks: the task's key words not in it, or (a task with no key words) the model
+/// answer's words not in it
+Set<String> replyMissing(Lesson l, OpenTask task, String s) {
+  if (task.kw.isNotEmpty) {
+    return {for (final k in task.kw) if (!s.contains(k)) ...l.wordsIn(k).map((w) => w.id)};
+  }
+  return {for (final w in l.wordsIn(task.model.zh)) if (!s.contains(w.h)) w.id};
+}
+
 class ReplyBody extends StatefulWidget {
   final Lesson l;
   final OpenTask task;
@@ -51,10 +72,16 @@ class _ReplyBodyState extends State<ReplyBody> {
       }
     }
     if (right) {
-      LessonGrader(app).used(l.wordsIn(s), helped: helped, spoken: spoken);
+      // plan v8 phase A: "Bantu" makes only the words it showed count Hard; the rest of the answer counts as usual
+      final shown = helped ? replyHelped(l, task) : const <String>{};
+      final ws = l.wordsIn(s);
+      final g = LessonGrader(app);
+      g.used(ws.where((w) => !shown.contains(w.id)), spoken: spoken);
+      g.used(ws.where((w) => shown.contains(w.id)), helped: true, spoken: spoken);
       if (spoken) l.evidence.speak.add(score);
     } else {
-      l.evidence.failed.addAll(l.wordsIn(task.model.zh).map((w) => w.id));
+      // only the key words the answer lacks, not every word of the model answer
+      l.evidence.failed.addAll(replyMissing(l, task, s));
     }
     l.evidence.lastAnswer = s;
     setState(() {
