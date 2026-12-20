@@ -519,6 +519,13 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   shows the place of the painting the chapter uses (`LessonBlock.art` from `artlib.scenes`, names in
   `app/lesson/places.dart`, 4 languages + hanzi), or a `place:` line in the lesson file. The nine seals under the
   title are a `StepBar` (9 parts, the step's seal + name + n/9; a tap lists the steps). `lesson_scene_test.dart`.
+  Round 3 (Josh, 20 Dec 2026: "shadowing voice recognition aja dan muncul satu satu"): the 仿 Echo step
+  (`ui/lesson/shadow_step.dart`) shows the dialogue one line at a time like a chat; each line plays, a line to echo
+  waits for the mic (HSK 1–3 every line, HSK 4–6 你's lines), every hanzi is marked right / tone off (right at the
+  easy level only) / not heard, the first heard try is the grade, a pass moves on by itself after 1.4 s (never with
+  TalkBack). Word taps there open the meaning without counting as forgotten. The 景 key chips are written once and
+  show a check when used (`KeyChips.used`, `AnswerBox.onText`). Plan: `ui-audit/round3/echo-plan.md` in the channel
+  files; tests `echo_step_test.dart` (shots `echo-*`).
 
 ## Content checks (v2.0.6, bab-hidup p0)
 

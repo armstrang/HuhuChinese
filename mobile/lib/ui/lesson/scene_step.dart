@@ -27,10 +27,18 @@ class _SceneStepState extends State<SceneStep> {
   /// HSK 4–6 open the key words with Bantu (Josh, Dec 2026, round 2: shown at once at HSK 1–3)
   bool helped = false;
 
+  /// what the answer box holds now (to mark the key words already in it)
+  String text = '';
+
+  /// a key word: said, and written into the answer once (UI round 3, Josh 20 Dec 2026: a word tapped again was
+  /// written twice). The first try is not marked, so a key word used here never counts against the learner.
   void _key(LKey k) {
     if (lessonCanHear()) lessonSay(k.h, py: k.py);
+    if (text.contains(k.h)) return;
     _box.currentState?.insert(k.h);
   }
+
+  Set<String> get _used => {for (final k in widget.l.tryKeys) if (text.contains(k.h)) k.h};
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +104,7 @@ class _SceneStepState extends State<SceneStep> {
           if (showKeys) ...[
             Text(t.lsKeys, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
             const SizedBox(height: 8),
-            KeyChips(keys: keys, onTap: _key),
+            KeyChips(keys: keys, onTap: _key, used: _used),
             const SizedBox(height: 12),
           ],
           Text(talk ? t.lsFreeNote : t.lsFreeNoteType, style: F.s(15, c: p.fg, h: 1.4)),
@@ -113,9 +121,12 @@ class _SceneStepState extends State<SceneStep> {
               sub: l.revisit ? '' : q.trIn(app.lang),
               onPlay: playQ,
             ),
-            extra: showKeys ? KeyChips(keys: keys, onTap: _key, compact: true) : null,
+            extra: showKeys ? KeyChips(keys: keys, onTap: _key, compact: true, used: _used) : null,
+            onText: (s) => setState(() => text = s),
             onAnswer: (text, {spoken = false, score = 0}) {
               LessonMarks.saveTry(app, l.ch.id, text);
+              // the key words it used, for the lesson's record (help, never a mistake)
+              l.evidence.helped.addAll([for (final h in _used) ?app.vocab.wordOf(h)?.id]);
               setState(() => tried = text);
             },
           ),

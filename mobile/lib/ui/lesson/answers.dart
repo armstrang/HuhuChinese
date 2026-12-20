@@ -54,6 +54,9 @@ class AnswerBox extends StatefulWidget {
   /// an answer nobody marks (the 景 step's first try): "Skip for now" as a quiet button while empty, then "Save
   /// answer" (round 2: a main "Next" on an empty box read as being told to answer in hanzi at once)
   final bool free;
+
+  /// told the field's text whenever it changes (typed, a key word put in, or heard)
+  final ValueChanged<String>? onText;
   const AnswerBox({
     super.key,
     required this.target,
@@ -64,6 +67,7 @@ class AnswerBox extends StatefulWidget {
     this.ask,
     this.extra,
     this.free = false,
+    this.onText,
   });
   @override
   State<AnswerBox> createState() => AnswerBoxState();
@@ -84,6 +88,7 @@ class AnswerBoxState extends State<AnswerBox> {
     final text = v.text.replaceRange(sel.start, sel.end, s);
     _c.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: sel.start + s.length));
     setState(() {});
+    widget.onText?.call(text);
   }
 
   @override
@@ -135,6 +140,7 @@ class AnswerBoxState extends State<AnswerBox> {
     setState(() => busy = false);
     if (r == null || r.heard.isEmpty) return;
     _c.text = r.heard;
+    widget.onText?.call(r.heard);
     widget.onAnswer(r.heard, spoken: true, score: (r.share(widget.target) * 100).round());
   }
 
@@ -190,7 +196,10 @@ class AnswerBoxState extends State<AnswerBox> {
                 ),
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _send(),
-                onChanged: (_) => setState(() {}),
+                onChanged: (s) {
+                  setState(() {});
+                  widget.onText?.call(s);
+                },
               ),
             ),
             if (lessonCanTalk()) ...[

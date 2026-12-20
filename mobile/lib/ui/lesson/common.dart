@@ -215,20 +215,24 @@ class KeyChips extends StatelessWidget {
   final List<LKey> keys;
   final void Function(LKey k) onTap;
   final bool compact;
-  const KeyChips({super.key, required this.keys, required this.onTap, this.compact = false});
+
+  /// the key words already in the answer (UI round 3, Josh 20 Dec 2026): marked with a check, and a tap only says
+  /// them again instead of writing them a second time
+  final Set<String> used;
+  const KeyChips({super.key, required this.keys, required this.onTap, this.compact = false, this.used = const {}});
   @override
   Widget build(BuildContext context) => Wrap(
     spacing: 8,
     runSpacing: 8,
-    children: [for (final k in keys) _KeyChip(k: k, onTap: () => onTap(k), compact: compact)],
+    children: [for (final k in keys) _KeyChip(k: k, onTap: () => onTap(k), compact: compact, used: used.contains(k.h))],
   );
 }
 
 class _KeyChip extends StatefulWidget {
   final LKey k;
   final VoidCallback onTap;
-  final bool compact;
-  const _KeyChip({required this.k, required this.onTap, required this.compact});
+  final bool compact, used;
+  const _KeyChip({required this.k, required this.onTap, required this.compact, this.used = false});
   @override
   State<_KeyChip> createState() => _KeyChipState();
 }
@@ -250,17 +254,17 @@ class _KeyChipState extends State<_KeyChip> {
           if (mounted) setState(() => lit = false);
         });
       },
-      label: [k.h, k.py, k.mean].where((x) => x.isNotEmpty).join(', '),
+      label: [k.h, k.py, k.mean, if (widget.used) app.t.lsKeyUsed].where((x) => x.isNotEmpty).join(', '),
       child: AnimatedContainer(
         duration: motion(context, MD.tap),
         constraints: const BoxConstraints(minHeight: lessonTap, minWidth: lessonTap),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: lit ? Color.alphaBlend(th.acc.withValues(alpha: .12), p.surface) : p.surface,
+          color: lit || widget.used ? Color.alphaBlend(th.acc.withValues(alpha: .12), p.surface) : p.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: lit ? th.acc : p.line),
+          border: Border.all(color: lit || widget.used ? th.acc : p.line, width: widget.used ? 1.5 : 1),
         ),
-        child: widget.compact
+        child: _withCheck(widget.compact
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -285,8 +289,18 @@ class _KeyChipState extends State<_KeyChip> {
                       ),
                   ],
                 ),
-              ),
+              )),
       ),
+    );
+  }
+
+  /// a small check before the word once it is in the answer
+  Widget _withCheck(Widget child) {
+    if (!widget.used) return child;
+    final th = Th.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [Icon2(I.check, size: 16, color: th.acc), const SizedBox(width: 6), Flexible(child: child)],
     );
   }
 }
