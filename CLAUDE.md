@@ -529,7 +529,12 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   (`stepForStages`) so older versions still read backups (their `validMarks` refuses `st` > 9); old half-done
   chapters come in through `stagesFromStep`. The revisit keeps its five steps and alone grants 好; the role-play is a
   bonus on the close. The nine step widgets stay for the revisit; `lessonNineSteps` (tests only) opens the old flow.
-  BCT modules have no lesson yet.
+  v10.1 (Josh 21 Dec): Tiru 80+ per line, pass = ceil(0.8 × marked items), aids per level (`app/lesson/aids.dart`:
+  HSK 1 pinyin always + meaning once heard, HSK 2 pinyin free tap, HSK 3 a tap = help so not passed, HSK 4–6 none,
+  BCT as HSK 1–2). **BCT modules** are lessons too (`app/lesson/bct.dart`: `bctLessonChapter`, words as level
+  101/102 `Word`s graded through `App.bprog`, never the HSK memory, no revisit and no seal); their marks live in
+  `note['slb']` and the backup section `slb` (an older version refuses `sl` with a non-HSK id); the module page opens
+  the lesson.
 
 ## Content checks (v2.0.6, bab-hidup p0)
 

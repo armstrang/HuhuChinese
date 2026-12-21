@@ -214,7 +214,8 @@ class ChapterQuiz {
   /// 仿: the lines to say back, one by one: every line at HSK 1–3, the learner's own lines from HSK 4
   void _tiru() {
     for (final d in l.dialogue) {
-      if (d.zh.isEmpty || (_lv >= 4 && !d.learner)) continue;
+      // BCT says every line, as HSK 1–3 (plan v10)
+      if (d.zh.isEmpty || (_lv >= 4 && !l.isBct && !d.learner)) continue;
       items.add(QItem(QKind.shadow, ask: d.zh, sub: d.py, say: d.zh, q: 's'));
     }
   }
@@ -253,7 +254,7 @@ class ChapterQuiz {
   List<Word> _weak(Iterable<Word> ws) {
     final s = ws.toList();
     final at = {for (var i = 0; i < s.length; i++) s[i].id: i};
-    int lv(Word w) => a.lm.levelOf(a.lm.mem[w.id]);
+    int lv(Word w) => lessonLevelOf(a, w);
     return s..sort((x, y) => lv(x) != lv(y) ? lv(x) - lv(y) : at[x.id]! - at[y.id]!);
   }
 

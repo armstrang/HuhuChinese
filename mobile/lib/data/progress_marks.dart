@@ -1,9 +1,13 @@
 /// Shared schema for the parts of xc_note that travel in a backup.
 /// Missing sections are legacy data. An explicitly empty map is a valid reset.
-const progressSections = ['sy', 'sl', 'sp', 'tp'];
+const progressSections = ['sy', 'sl', 'sp', 'tp', 'slb'];
 const syllabusMarkLists = ['s0', 'g', 'm', 'st', 'ch', 'to', 'dn'];
 final syllabusId = RegExp(r'^[A-Za-z0-9:._-]{1,40}$');
 final lessonId = RegExp(r'^h[1-6]-\d\d$');
+
+/// a BCT module's lesson (plan v10): its marks travel in their own section `slb`, never in `sl`, which an older
+/// version checks against [lessonId] and refuses whole
+final bctLessonIdFormat = RegExp(r'^b[ab]-\d\d$');
 final patternIdFormat = RegExp(r'^[0-9a-z]{1,3}-\d{3}$');
 const lessonSteps = 9;
 const lessonDayLimit = 1 << 20;
@@ -40,8 +44,9 @@ bool validMarks(String key, Object? raw) {
           (k) => syllabusMarkLists.contains(k) || k == 's0s' || k == 'rj',
         );
   }
-  if (key == 'sl') {
-    return raw.keys.every((k) => lessonId.hasMatch('$k')) &&
+  if (key == 'sl' || key == 'slb') {
+    final ids = key == 'sl' ? lessonId : bctLessonIdFormat;
+    return raw.keys.every((k) => ids.hasMatch('$k')) &&
         raw.values.every(
           (v) =>
               v is Map &&

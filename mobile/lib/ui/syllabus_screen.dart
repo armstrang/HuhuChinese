@@ -22,7 +22,7 @@ import 'icons.dart';
 import 'kit.dart';
 import 'lesson.dart' show loadLesson;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
-import 'lesson/common.dart' show LessonPic, lessonCanHear, lessonSay, lessonSmall, lessonStopAudio;
+import 'lesson/common.dart' show LMain, LessonPic, lessonCanHear, lessonSay, lessonSmall, lessonStopAudio;
 import 'me_row.dart';
 import 'me_setup.dart' show openMeSheet;
 import 'sheet.dart' show openSheet;
@@ -2023,6 +2023,17 @@ class _BctModulePageState extends State<_BctModulePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // plan v10 (Josh, 21 Dec 2026): the module as a guided lesson in stages, like an HSK chapter
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: LMain(
+                        label: lessonCta(app, mod.id).$1,
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          LessonNav.open(app, mod.id);
+                        },
+                      ),
+                    ),
                     if (_tab == 0)
                       for (final w in mod.core)
                         Container(

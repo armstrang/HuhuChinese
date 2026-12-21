@@ -155,13 +155,19 @@ class LessonMarks {
     _put(a, chapterId, m);
   }
   static const maxDay = lessonDayLimit;
-  static Map<String, dynamic> _sl(App a) => a.note['sl'] is Map ? Map<String, dynamic>.from(a.note['sl'] as Map) : {};
+  /// the HSK chapters' marks (`note['sl']`); a BCT module's go in `note['slb']` (see [section])
+  static Map<String, dynamic> _sl(App a, [String key = 'sl']) =>
+      a.note[key] is Map ? Map<String, dynamic>.from(a.note[key] as Map) : {};
 
-  static LessonMark? of(App a, String chapterId) => LessonMark.of(_sl(a)[chapterId]);
+  /// where a chapter's mark lives: `sl` for HSK, `slb` for a BCT module (an older version refuses `sl` with other ids)
+  static String section(String chapterId) => bctLessonIdFormat.hasMatch(chapterId) ? 'slb' : 'sl';
+
+  static LessonMark? of(App a, String chapterId) => LessonMark.of(_sl(a, section(chapterId))[chapterId]);
 
   static void _put(App a, String chapterId, LessonMark m) {
-    final sl = _sl(a)..[chapterId] = m.toJson();
-    a.note['sl'] = sl;
+    final key = section(chapterId);
+    final sl = _sl(a, key)..[chapterId] = m.toJson();
+    a.note[key] = sl;
     a.saveNote();
   }
 
@@ -207,7 +213,8 @@ class LessonMarks {
     m.st = steps;
     m.q = math.max(m.q, quizPct.clamp(0, 100));
     m.sp = math.max(m.sp, speakAvg.clamp(0, 100));
-    if (!m.ok && (!again || m.rv == null)) m.rv = today + revisitAfter;
+    // a BCT module has no revisit and no seal (modules keep no seal)
+    if (section(chapterId) == 'sl' && !m.ok && (!again || m.rv == null)) m.rv = today + revisitAfter;
     _put(a, chapterId, m);
     SyllabusEngine.clearCache();
     a.changed();
@@ -299,12 +306,13 @@ class LessonMarks {
 
   // ---------------------------------------------------------------- backups (backup.dart)
   /// only known chapters with checked values; null when nothing is left
-  static Map<String, dynamic>? clean(Object? raw) {
+  static Map<String, dynamic>? clean(Object? raw, {bool bct = false}) {
     if (raw is! Map) return null;
+    final ids = bct ? bctLessonIdFormat : lessonId;
     final out = <String, dynamic>{};
     for (final e in raw.entries) {
       final id = '${e.key}';
-      if (!lessonId.hasMatch(id)) continue;
+      if (!ids.hasMatch(id)) continue;
       final m = LessonMark.of(e.value);
       if (m != null) out[id] = m.toJson();
     }
@@ -312,8 +320,8 @@ class LessonMarks {
   }
 
   /// two phones' lessons: the furthest step, the best scores, sealed on either, the newest try (by lesson day)
-  static Map<String, dynamic>? merge(Object? cur, Object? inc) {
-    final a = clean(cur), b = clean(inc);
+  static Map<String, dynamic>? merge(Object? cur, Object? inc, {bool bct = false}) {
+    final a = clean(cur, bct: bct), b = clean(inc, bct: bct);
     if (a == null) return b;
     if (b == null) return a;
     final out = <String, dynamic>{...a};
@@ -370,13 +378,22 @@ class LessonMarks {
   }
 
   /// sets what a restore brings (null = the backup said nothing: this phone's stay)
-  static void restore(App a, Object? sl, Object? sp, {bool merge = false}) {
+  static void restore(App a, Object? sl, Object? sp, {Object? slb, bool merge = false}) {
     if (sl != null) {
       final v = merge ? LessonMarks.merge(a.note['sl'], sl) : clean(sl);
       if (v == null) {
         a.note.remove('sl');
       } else {
         a.note['sl'] = v;
+      }
+    }
+    // the BCT modules' lessons (plan v10); a backup without them (an older version) leaves this phone's alone
+    if (slb != null) {
+      final v = merge ? LessonMarks.merge(a.note['slb'], slb, bct: true) : clean(slb, bct: true);
+      if (v == null) {
+        a.note.remove('slb');
+      } else {
+        a.note['slb'] = v;
       }
     }
     if (sp != null) {
@@ -387,6 +404,6 @@ class LessonMarks {
         a.note['sp'] = v;
       }
     }
-    if (sl != null || sp != null) a.saveNote();
+    if (sl != null || sp != null || slb != null) a.saveNote();
   }
 }

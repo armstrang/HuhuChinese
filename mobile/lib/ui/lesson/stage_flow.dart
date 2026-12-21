@@ -113,11 +113,8 @@ class StagePath extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            _StageName(
                               name,
-                              maxLines: 2,
-                              textAlign: TextAlign.center,
-                              overflow: TextOverflow.ellipsis,
                               style: F.s(12, w: here ? FontWeight.w800 : FontWeight.w600, c: here ? pk.fg : pk.soft, h: 1.2),
                             ),
                           ],
@@ -136,6 +133,28 @@ class StagePath extends StatelessWidget {
 
 /// where a stage stands: its opening, the 法 card, the questions, the listening, the result
 enum StagePhase { intro, card, run, listen, result }
+
+/// a stage's name under its seal: two lines at most, never broken inside a word (a word too long for the column,
+/// such as "Understand", is set smaller instead)
+class _StageName extends StatelessWidget {
+  final String name;
+  final TextStyle style;
+  const _StageName(this.name, {required this.style});
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (c, box) {
+      final scaler = MediaQuery.textScalerOf(c);
+      double width(String w) =>
+          (TextPainter(text: TextSpan(text: w, style: style), textDirection: TextDirection.ltr, textScaler: scaler)
+                ..layout())
+              .width;
+      final longest = name.split(' ').fold<double>(0, (m, w) => math.max(m, width(w)));
+      final text = Text(name, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: style);
+      if (longest <= box.maxWidth - 2) return text;
+      return FittedBox(fit: BoxFit.scaleDown, child: Text(name.replaceAll(' ', '\n'), textAlign: TextAlign.center, style: style));
+    },
+  );
+}
 
 /// one stage: its opening, (法: the pattern card), its questions or the listening, its result
 class StageScreen extends StatefulWidget {

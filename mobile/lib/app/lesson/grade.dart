@@ -6,7 +6,9 @@ library;
 
 import '../../data/words.dart';
 import '../../engine/learn.dart';
+import '../../data/bct.dart';
 import '../app.dart';
+import 'bct.dart';
 
 /// FSRS grades as the engine numbers them
 abstract final class LGrade {
@@ -38,6 +40,11 @@ class LessonGrader {
 
   /// one answer with the grade [g] on question type [q] (m meaning, f recall, s sound, l listening, c ordering)
   int answer(Word w, String q, int g) {
+    // a BCT word keeps its own progress (App.bprog), as the module's word pillar counts it
+    if (isBct(w.l)) {
+      a.bprog.answer(w.h, g > LGrade.again);
+      return g;
+    }
     final med = a.lm.medMs(q);
     final o = switch (g) {
       LGrade.again => Ans(q, false, ms: med),
@@ -81,7 +88,7 @@ class LessonGrader {
 
   /// a word tapped for its meaning: Again on meaning when it was known before (level ≥ 7), else nothing
   bool tapped(Word w) {
-    if (a.lm.levelOf(a.lm.mem[w.id]) < tapForgot) return false;
+    if (lessonLevelOf(a, w) < tapForgot) return false;
     answer(w, 'm', LGrade.again);
     return true;
   }

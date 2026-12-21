@@ -44,6 +44,11 @@ bool lessonNineSteps = false;
 
 /// the chapter of [id] at its level (null when there is none)
 SyllabusChapter? lessonChapter(App a, String id) {
+  // a BCT module (plan v10): read as a chapter, its words keep their own progress
+  if (isBctLesson(id)) {
+    final mod = bctModuleOf(a, id);
+    return mod == null ? null : bctLessonChapter(mod);
+  }
   final m = RegExp(r'^h(\d)-').firstMatch(id);
   if (m == null) return null;
   return SyllabusEngine.chaptersFor(a, int.parse(m.group(1)!)).where((c) => c.id == id).firstOrNull;
@@ -51,7 +56,12 @@ SyllabusChapter? lessonChapter(App a, String id) {
 
 /// loads what a lesson needs (dialogues, grammar, the blocks) and builds it
 Future<Lesson?> loadLesson(App a, String chapterId, {bool revisit = false}) async {
-  await Future.wait([a.ensureDailyTalk(), a.ensureGram(), LessonBook.ensure(a.bundle, fill: Me.filler(a).fillTree)]);
+  await Future.wait([
+    a.ensureDailyTalk(),
+    a.ensureGram(),
+    LessonBook.ensure(a.bundle, fill: Me.filler(a).fillTree),
+    if (isBctLesson(chapterId)) a.ensureBct(),
+  ]);
   final ch = lessonChapter(a, chapterId);
   if (ch == null) return null;
   return LessonBuilder.build(a, ch, book: LessonBook.cur, revisit: revisit);
@@ -243,6 +253,12 @@ class _LessonScreenState extends State<LessonScreen> {
   SyllabusChapter? get _nextChapter {
     final x = l;
     if (x == null || revisit) return null;
+    // a BCT module: the next module of its book
+    if (x.isBct) {
+      final mods = SyllabusEngine.bctModulesFor(app, x.ch.id[1]);
+      final k = mods.indexWhere((m) => m.id == x.ch.id);
+      return k < 0 || k + 1 >= mods.length ? null : bctLessonChapter(mods[k + 1]);
+    }
     final chs = SyllabusEngine.chaptersFor(app, x.ch.level);
     final i = chs.indexWhere((c) => c.id == x.ch.id);
     return i < 0 || i + 1 >= chs.length ? null : chs[i + 1];

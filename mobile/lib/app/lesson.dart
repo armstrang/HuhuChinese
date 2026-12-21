@@ -11,6 +11,7 @@ import '../data/words.dart';
 import 'app.dart';
 import 'daily_talk.dart';
 import 'grammar.dart';
+import 'lesson/bct.dart';
 import 'lesson/data.dart';
 import 'lesson/marks.dart';
 import 'lesson/places.dart';
@@ -19,6 +20,7 @@ import 'syllabus.dart';
 import 'syllabus_content.dart';
 
 export 'lesson/aids.dart';
+export 'lesson/bct.dart';
 export 'lesson/data.dart';
 export 'lesson/grade.dart';
 export 'lesson/marks.dart';
@@ -225,7 +227,7 @@ class Lesson {
   bool get keysOpen => ch.level <= 3;
 
   /// a lesson of a BCT module (its aids go as HSK 1–2 for now, plan v10.1)
-  bool get isBct => ch.id.startsWith('b');
+  bool get isBct => isBctLesson(ch.id);
 
   /// the place the scene picture shows: (name, hanzi); the painting place of the Chapter Map when nothing names it
   (String, String) placeIn(String lang) =>
@@ -488,7 +490,7 @@ class LessonBuilder {
       situation: situation,
       core: core,
       due: dueWords(a, ch),
-      startLevel: {for (final w in {...core, ...newWords}) w.id: a.lm.levelOf(a.lm.mem[w.id])},
+      startLevel: {for (final w in {...core, ...newWords}) w.id: lessonLevelOf(a, w)},
       revisit: revisit,
     );
   }
@@ -558,8 +560,7 @@ class LessonBuilder {
   /// "new for you" (the doc's 5.1A §1): core words not yet out of the red band (level < 7) or never seen; the
   /// scene's spots and the words the first dialogue says first; 4 when last week's recall was weak
   static List<Word> newFor(App a, List<Word> core, LessonBlock blk, List<DLine> d1) {
-    final lm = a.lm;
-    final fresh = [for (final w in core) if (lm.levelOf(lm.mem[w.id]) < LessonMarks.knownLevel) w];
+    final fresh = [for (final w in core) if (lessonLevelOf(a, w) < LessonMarks.knownLevel) w];
     if (fresh.isEmpty) return const [];
     final said = d1.map((l) => l.zh).join();
     int rank(Word w) => blk.spots.any((s) => s.h == w.h) ? 0 : (said.contains(w.h) ? 1 : 2);
@@ -585,6 +586,7 @@ class LessonBuilder {
 
   /// old words due now (lowest chance of recall first, at most 6), from levels up to the chapter's, outside it
   static List<Word> dueWords(App a, SyllabusChapter ch) {
+    if (isBctLesson(ch.id)) return const [];
     final lm = a.lm;
     final t = lm.now(), r = lm.dr();
     final mine = {for (final w in ch.words) w.id};

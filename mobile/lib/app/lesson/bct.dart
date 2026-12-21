@@ -1,0 +1,48 @@
+/// BCT modules as chapter lessons (plan v10, Josh 21 Dec 2026: "BCT now, with HSK"). A module becomes a chapter the
+/// lesson builder can read: its mission dialogue (daily_talk, id = the module's id), its core words, its BCT grammar
+/// points. Its words keep their own progress (`App.bprog`, as the module's word pillar counts them), never the HSK
+/// memory; its marks live in their own backup section `slb`, because an older version refuses the whole backup when
+/// `sl` holds an id that is not an HSK chapter. A module has no revisit and no seal (modules keep no seal).
+library;
+
+import '../../data/bct.dart';
+import '../../data/progress_marks.dart';
+import '../../data/words.dart';
+import '../app.dart';
+import '../syllabus.dart';
+
+/// a BCT module's id: ba-01 … bb-08
+final bctLessonId = bctLessonIdFormat;
+
+bool isBctLesson(String chapterId) => bctLessonId.hasMatch(chapterId);
+
+/// a BCT word as a lesson word (its level is the book's, 101 or 102, so it is never mistaken for an HSK word)
+Word bctLessonWord(BctW w) => Word(l: bctLevel(w.b), n: 0, u: 1, h: w.h, p: w.p, s: const [], z: w.z ?? '', zp: w.zp)
+  ..m.addAll(w.t)
+  ..t.addAll(w.x ?? const {});
+
+/// the module as a chapter: book A reads like HSK 2 (pieces to order), book B like HSK 4 (typed); its aids follow
+/// HSK 1–2 either way (`Lesson.isBct`)
+SyllabusChapter bctLessonChapter(BctModule m) => SyllabusChapter(
+  id: m.id,
+  level: m.book == 'b' ? 4 : 2,
+  index: m.index,
+  phase: m.phase,
+  zhTag: m.sealZh,
+  title: m.title,
+  dailyId: m.id,
+  words: [for (final w in m.core) bctLessonWord(w)],
+  core: m.core.length,
+  grammar: m.grammar,
+  rootChars: const [],
+  l1Tip: const {},
+);
+
+/// the module of [id], or null
+BctModule? bctModuleOf(App a, String id) {
+  if (!isBctLesson(id)) return null;
+  return SyllabusEngine.bctModulesFor(a, id[1]).where((m) => m.id == id).firstOrNull;
+}
+
+/// a lesson word's mastery level 0–20: the HSK memory, or the BCT word's own progress
+int lessonLevelOf(App a, Word w) => isBct(w.l) ? a.bprog.level(w.h) : a.lm.levelOf(a.lm.mem[w.id]);
