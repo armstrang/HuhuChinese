@@ -32,13 +32,14 @@ LessonBook fixtureBook() => LessonBook(
   }),
 );
 
-Future<void> openLesson(WidgetTester t, String id, int step, Map<String, String> saved, {String lang = 'id', bool revisit = false}) async {
+Future<void> openLesson(WidgetTester t, String id, int step, Map<String, String> saved,
+    {String lang = 'id', bool revisit = false, LessonBook Function()? book}) async {
   await t.runAsync(() async {
     SyllabusEngine.clearCache();
     await bootApp(saved, lang: lang);
     // 你's profile, so the lesson opens on its step (without one it asks for the profile first)
     app.note['me'] ??= {'g': 'f', 'n': '明月', 'c': 'id', 'k': 1};
-    LessonBook.cur = fixtureBook();
+    LessonBook.cur = book?.call() ?? fixtureBook();
     await loadLesson(app, id, revisit: revisit);
   });
   if (!revisit) {

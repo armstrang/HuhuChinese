@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../app/grammar.dart' show GPoint;
+import '../app/shadow.dart' show ShadowBook;
 import '../app/lesson.dart' show Lesson, LessonMarks, LessonNav, castLabel, lessonSeals;
 import '../app/syllabus.dart';
 import '../app/syllabus_i18n.dart';
@@ -22,6 +23,7 @@ import 'icons.dart';
 import 'kit.dart';
 import 'lesson.dart' show loadLesson;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
+import 'lesson/shadow_section.dart' show ShadowSection;
 import 'lesson/common.dart' show LMain, LessonPic, lessonCanHear, lessonSay, lessonSmall, lessonStopAudio;
 import 'me_row.dart';
 import 'me_setup.dart' show openMeSheet;
@@ -1388,11 +1390,18 @@ class _HskChapterPageState extends State<_HskChapterPage> {
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(18, 14, 18, 20),
-                    child: switch (_tab) {
-                      0 => _buildDialogTab(context, th, p, copy, ch, l, ready),
-                      1 => _buildVocabTab(context, th, p, copy, live, ch),
-                      _ => _buildGrammarTab(context, th, p, copy, ch),
-                    },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // plan v10.4: the chapter's Latihan bicara under its lesson (HSK 1–3; loaded with the lesson)
+                        if (ready) ShadowSection(ch: ch, book: ShadowBook.cur, onChanged: () => mounted ? setState(() {}) : null),
+                        switch (_tab) {
+                          0 => _buildDialogTab(context, th, p, copy, ch, l, ready),
+                          1 => _buildVocabTab(context, th, p, copy, live, ch),
+                          _ => _buildGrammarTab(context, th, p, copy, ch),
+                        },
+                      ],
+                    ),
                   ),
                 ),
 

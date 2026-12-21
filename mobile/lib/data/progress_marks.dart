@@ -1,6 +1,6 @@
 /// Shared schema for the parts of xc_note that travel in a backup.
 /// Missing sections are legacy data. An explicitly empty map is a valid reset.
-const progressSections = ['sy', 'sl', 'sp', 'tp', 'slb', 'lq'];
+const progressSections = ['sy', 'sl', 'sp', 'tp', 'slb', 'lq', 'sh'];
 const syllabusMarkLists = ['s0', 'g', 'm', 'st', 'ch', 'to', 'dn'];
 final syllabusId = RegExp(r'^[A-Za-z0-9:._-]{1,40}$');
 final lessonId = RegExp(r'^h[1-6]-\d\d$');
@@ -9,6 +9,9 @@ final lessonId = RegExp(r'^h[1-6]-\d\d$');
 /// version checks against [lessonId] and refuses whole
 final bctLessonIdFormat = RegExp(r'^b[ab]-\d\d$');
 final patternIdFormat = RegExp(r'^[0-9a-z]{1,3}-\d{3}$');
+
+/// a Latihan bicara talk (plan v10.4, `note['sh']`)
+final shadowTalkId = RegExp(r'^sh[1-3]-\d\d$');
 const lessonSteps = 9;
 const lessonDayLimit = 1 << 20;
 
@@ -83,6 +86,18 @@ bool validMarks(String key, Object? raw) {
         );
   }
   if (key == 'lq') return raw.length <= reviewMost && raw.entries.every((e) => validReviewEntry(e.key, e.value));
+  // Latihan bicara: {talk: [best 1–100 (0 = said without a score only), days practised, last day]}
+  if (key == 'sh') {
+    return raw.length <= 400 &&
+        raw.entries.every(
+          (e) =>
+              shadowTalkId.hasMatch('${e.key}') &&
+              e.value is List &&
+              (e.value as List).length == 3 &&
+              (e.value as List).every((n) => whole(n) && n < lessonDayLimit) &&
+              ((e.value as List)[0] as num) <= 100,
+        );
+  }
   if (key == 'sp') {
     return raw.keys.every((k) => patternIdFormat.hasMatch('$k')) &&
         raw.values.every(

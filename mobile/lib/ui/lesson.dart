@@ -13,6 +13,7 @@ import '../app/chapter_quiz.dart';
 import '../app/dikte.dart' show Dikte;
 import '../app/lesson.dart';
 import '../app/me.dart';
+import '../app/shadow.dart' show ShadowBook;
 import '../app/native.dart';
 import '../app/syllabus.dart';
 import '../data/words.dart';
@@ -64,6 +65,8 @@ Future<Lesson?> loadLesson(App a, String chapterId, {bool revisit = false}) asyn
     if (isBctLesson(chapterId)) a.ensureBct(),
     // the short lines the 写 dictation takes
     Dikte.load(a.bundle),
+    // the chapter's Latihan bicara lines, which its review round may hold (plan v10.4)
+    ShadowBook.ensure(a.bundle),
   ]);
   final ch = lessonChapter(a, chapterId);
   if (ch == null) return null;

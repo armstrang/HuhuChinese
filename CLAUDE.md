@@ -17,7 +17,7 @@ WebView version was removed from this repo (archived in `armstrang/Merdeka-Manda
 |---|---|
 | `content/vocab.json` | the words (one per line), canonical: edit here |
 | `content/speak/` | `daily_talk.json` (the daily conversations; HSK 3–6 second dialogues come from `talk2.py`, see *Syllabus Map*) and the HSKK bank, edited by hand: `1-dasar.txt`, `2-menengah.txt`, `3-lanjutan.txt` (sections `#R` repeat, `#S` retell, `#T` read aloud, `#Q` question \| keywords, `#R-latihan` extra repeats from word sentences) and `questions.tsv` (question → id/en/th/vi). Each level uses its own band's words (Dasar HSK 3, Menengah 4, Lanjutan 5–6) and nothing past `TOP`; every hanzi must be in the font subset (`hskk_test`) |
-| `content/shadow/` | HSK 1–3 shadowing conversations (120, not read by the app yet) and the HSKK items taken out of the lessons: `src/`, `tools/make_shadow.py`, `tools/make_hskk.py`, README.md; voice pack list in `docs/shadow-voice-pack.md` |
+| `content/shadow/` | HSK 1–3 shadowing conversations (120; the app reads them through `mobile/tool/make_shadow_app.py` → `assets/data/shadow.json`, see *Latihan bicara*) and the HSKK items taken out of the lessons: `src/`, `tools/make_shadow.py`, `tools/make_hskk.py`, README.md; voice pack list in `docs/shadow-voice-pack.md` |
 | `content/i18n/` | interface text: `base.js` (`I18N`, helper `r`), `id.js`, `en.js`, `th.js`, `vi.js` — **each key defined once per language**; strings, or arrow functions for text with numbers. Text past the gate sits between `/*<seal>*/ … /*</seal>*/` at the end of each file |
 | `content/grammar/` | the grammar book, edited by hand: `1.txt`…`6.txt` (HSK 3.0 syllabus) and `7.txt` (the advanced band, **sealed**). Block `= cat \| 中文名 \| formula`, `k:` words that show the point (they find example sentences and are the practice gap; empty = read only), optional `m:` regex, `id:/en:/th:/vi:` one short human line each, optional `ex:` own examples `汉字 \| pinyin \| id \| en \| th \| vi`; since v1.7 also `i:` frozen id, `n:` pinyin \| id \| en \| th \| vi (the name), `fs:` formula parts split by `+`/`，` with optional `part{id|en|th|vi}`, `w:` warning in 4 languages, `e:` ≥3 examples with `[slot word]` tags (words glossed from `content/grammar/terms.txt`, then the word list; `word{id|en|th|vi}` overrides). Categories W V P N A R C U S F K E. `mobile/tool/make_grammar.py` (run by make_assets) → `assets/data/grammar.json` (ids `l-nnn`, `ex` ≤3 and `pool` ≤40 word ids from levels ≤ l+1); level 7 goes into `s0.bin` (`x.gram`). Every hanzi must be in the font subset. v1.8: `t:` learning stage 1–10 (the list's order, names `gramStage`), `v: h2 n, yct n, bct A/B` the point's level in the other books; `x.txt` = points of the other books only (`i: x-nnn`, `l:` base level, never in the HSK 3.0 book or the tests); a sentence shows a point only where its word stands alone (`inside()`: 及 in 涉及 does not count) |
 | `content/tools/` | `sentence_pinyin.py` (field `zp`), `word_freq.py` (fields `f`, `g`) |
@@ -565,6 +565,23 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   (`screens_test` checks `SkyPainter.decorations` against the path). `GoBtn(fit: true)` (lesson `LMain`) shrinks a
   long label onto one line. `Native.androidTest` makes tests act as Android. Goldens of every stage screen:
   `test/goldens/lesson-v103/` (light/dark; `big-*` at 160 % text) and `stage-path-*`.
+  v10.4 (Josh "Setuju keduanya", mockup v10.4, spec `echo-plan-14.10.md`, Dec 2026): **Latihan bicara** 练 (HSK 1–3):
+  `make_shadow_app.py` (run by make_assets) gives each of the 120 talks of `content/shadow/shadow.json` a chapter of
+  its level (`r`: `p` its pattern is the lesson's `pat:`, `g` one of the chapter's grammar points, `f` neither: the
+  chapter with the fewest; at most ceil(talks ÷ chapters) a chapter, so 2–4 each) into `assets/data/shadow.json`.
+  `app/shadow.dart` (`ShadowBook`, read on demand by `loadLesson`; `shadowOpen` = 仿 passed or the lesson done;
+  `ShadowMarks` `note['sh']` {talkId: [best, days, last day]}, backup section `sh`, merge keeps the larger),
+  `ui/lesson/shadow_section.dart` (in the chapter sheet above the tabs: locked rows until 仿, Baru / Terbaik n),
+  `ui/lesson/shadow_talk.dart` (both speakers' lines one by one, slow voice then the mic, 1–100 per line, 80+ goes on
+  by itself; below 80, or helped at HSK 3, the line goes into the review queue (`ReviewQueue.missedLine`, the round
+  finds it through `Lesson.lineOf`/`shadowLines`); no mic = no score, due 3 days on; an end card with the average).
+  Three item types back (they had stood in for nearer ones in v10.3): **Cari di adegan** (`QKind.scene`, 识, first
+  when the chapter's painting is on the phone (`ArtImg.hasScene`) and it has ≥3 `spot:` words: tap each word's thing
+  in `LessonPic`, `SceneFindBox`, one miss allowed), **Pesan singkat** (`QKind.msg`, 懂: the lesson's `msg:` in a
+  phone (`PhoneMsg`), three meanings (the others from other chapters' `msg:` of the level), `reply:` shown after),
+  **Kejutan** (`QKind.surprise`, 懂: the `new:` line heard first, shown only after the speaker, answered with its
+  `nkw:` words; 写 then drops the same moment). `lesson_new_items_test` counts them over every chapter (6 chapters
+  have <3 spots); `shadow_talk_test`; shots `test/goldens/lesson-v104/`, `test/goldens/shadow/`.
 
 ## Content checks (v2.0.6, bab-hidup p0)
 

@@ -174,6 +174,14 @@ def main():
         import make_dikte
         dikte, _ = make_dikte.build(words)
         write(os.path.join(OUT_DATA, 'dikte.json'), json.dumps({'v': 1, 'l': dikte}, ensure_ascii=False, separators=(',', ':')))
+    # the HSK 1-3 shadowing talks, each with its Chapter Map chapter (make_shadow_app.py; plan v10.4)
+    import make_shadow_app
+    if os.path.exists(make_shadow_app.SRC):
+        shadow, shadow_problems = make_shadow_app.build()
+        for p in shadow_problems:
+            print('shadow:', p)
+        assert not shadow_problems, 'fix content/shadow first'
+        write(os.path.join(OUT_DATA, 'shadow.json'), json.dumps(shadow, ensure_ascii=False, separators=(',', ':')))
     # the guided lesson's blocks (content/lesson/<level>.txt, checked by make_lesson.py; none = an empty file)
     import make_lesson
     lesson, lesson_problems = make_lesson.build()

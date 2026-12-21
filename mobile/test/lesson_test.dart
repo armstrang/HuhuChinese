@@ -203,7 +203,8 @@ void main() {
             case QKind.pattern:
               expect(x.opts, isNotEmpty);
             case QKind.make || QKind.shadow || QKind.pinyin || QKind.match || QKind.speed || QKind.gap || QKind.fill ||
-                  QKind.drop || QKind.trans || QKind.lines || QKind.tf || QKind.dict:
+                  QKind.drop || QKind.trans || QKind.lines || QKind.tf || QKind.dict || QKind.scene || QKind.msg ||
+                  QKind.surprise:
               fail('$id: the chapter quiz has no ${x.kind} (stage questions only)');
           }
         }

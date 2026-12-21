@@ -71,6 +71,39 @@ class ReviewQueue {
     _put(a, q);
   }
 
+  /// the entry of a line of Latihan bicara (plan v10.4): a Tiru line of [chapterId], kept without a Lesson
+  static Map<String, dynamic> _lineJson(QItem x) =>
+      {'k': x.kind.name, 'a': x.ask, if (x.sub.isNotEmpty) 's': x.sub, if (x.say.isNotEmpty) 'y': x.say, 'q': x.q};
+
+  /// a line of Latihan bicara said under 80 (or helped at HSK 3): due the next day, as a missed question
+  static void missedLine(App a, String chapterId, QItem x) {
+    final q = _q(a);
+    final k = keyOf(chapterId, x);
+    final today = a.lm.today();
+    final had = q[k] is Map ? q[k] as Map : null;
+    q[k] = {
+      'c': chapterId,
+      'i': _lineJson(x),
+      'n': 0,
+      'd': today + days.first,
+      'l': today,
+      'm': ((had?['m'] as num?)?.toInt() ?? 0) + 1,
+    };
+    _trim(q);
+    _put(a, q);
+  }
+
+  /// a line of Latihan bicara said without a score: due in [days] days (a line already waiting keeps its day)
+  static void laterLine(App a, String chapterId, QItem x, {required int days}) {
+    final q = _q(a);
+    final k = keyOf(chapterId, x);
+    if (q[k] is Map) return;
+    final today = a.lm.today();
+    q[k] = {'c': chapterId, 'i': _lineJson(x), 'n': 0, 'd': today + days, 'l': today, 'm': 0};
+    _trim(q);
+    _put(a, q);
+  }
+
   /// the chapter has Tiru lines waiting for 回 (said without a score)
   static bool tiruLater(App a, String chapterId) => _q(a).values.any(
     (e) => e is Map && e['c'] == chapterId && e['i'] is Map && (e['i'] as Map)['k'] == QKind.shadow.name,
@@ -135,8 +168,9 @@ class ReviewQueue {
     var gone = false;
     for (final k in dueByChapter(a)[l.ch.id] ?? const <String>[]) {
       final x = QItem.fromJson(a, l, (q[k] as Map)['i']);
-      // a Tiru line the chapter no longer has (renumbered or retired content) would show an empty card: it goes
-      if (x == null || (x.kind == QKind.shadow && !l.dialogue.any((d) => d.zh == x.ask))) {
+      // a Tiru line the chapter no longer has (renumbered or retired content, in its dialogues or its Latihan bicara)
+      // would show an empty card: it goes
+      if (x == null || (x.kind == QKind.shadow && l.lineOf(x.ask) == null)) {
         q.remove(k);
         gone = true;
         continue;

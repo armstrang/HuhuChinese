@@ -27,6 +27,8 @@ import 'motion_fx.dart';
 import 'common.dart';
 import 'pattern_step.dart' show KeyLine;
 import 'shadow_step.dart' show lessonLooked;
+import 'scene_find.dart';
+import '../art_img.dart' show ArtImg;
 
 /// how often one line of 仿 can be said before moving on (the best try counts; only the first is graded)
 const tiruTries = 3;
@@ -234,6 +236,9 @@ class StageScreenState extends State<StageScreen> {
   final shownPy = <int>{}, shownTr = <int>{}, heard = <int>{}, helped = <int>{};
   static const dengarKey = 1000;
 
+  /// Kejutan's line heard (plan v10.4), keyed from here by the item
+  static const surpriseKey = 2000;
+
   /// 仿 (plan v8/v10, mockup): the other person's line "types" a moment before it comes in and plays; the mic waits
   /// while a line plays; the last try's characters said right; a pass moves on by itself after a moment
   bool typing = false, playing = false;
@@ -301,8 +306,15 @@ class StageScreenState extends State<StageScreen> {
     final rv = widget.review;
     // a spoken line in a round needs a microphone; without one it waits in the queue for another day
     quiz = rv != null
-        ? ChapterQuiz.review(app, l, [for (final (_, x) in rv) if ((x.kind != QKind.shadow || lessonCanTalk()) && (x.kind != QKind.dict || lessonCanHear())) x], seed: seed)
-        : ChapterQuiz.stage(app, l, s, seed: seed, canHear: lessonCanHear());
+        ? ChapterQuiz.review(app, l, [
+            for (final (_, x) in rv)
+              if ((x.kind != QKind.shadow || lessonCanTalk()) &&
+                  (x.kind != QKind.dict || lessonCanHear()) &&
+                  // a find in the picture needs the picture (Play may not have fetched it yet)
+                  (x.kind != QKind.scene || ArtImg.hasScene(l.sceneId)))
+                x,
+          ], seed: seed)
+        : ChapterQuiz.stage(app, l, s, seed: seed, canHear: lessonCanHear(), canSee: ArtImg.hasScene(l.sceneId));
   }
 
   void _start() {
@@ -331,7 +343,7 @@ class StageScreenState extends State<StageScreen> {
     _play();
   }
 
-  DLine? _lineOf(String zh) => l.dialogue.where((d) => d.zh == zh).firstOrNull;
+  DLine? _lineOf(String zh) => l.lineOf(zh);
 
   /// plan v10.3: at HSK 4–6 Tiru shadows only 你's lines; the other person's line before each is shown and played
   /// first (hanzi only, a listen button, not scored), so no line is said without what it answers
@@ -672,7 +684,8 @@ class StageScreenState extends State<StageScreen> {
   /// (the story, a message); a missing character keeps its pinyin, which is the question's cue
   Aid? _subAid(QItem x) => switch (x.kind) {
     QKind.mean => pyAid,
-    QKind.story || QKind.reply || QKind.fill || QKind.tf => trAid == Aid.afterHeard ? Aid.always : trAid,
+    QKind.story || QKind.reply || QKind.fill || QKind.tf || QKind.surprise => trAid == Aid.afterHeard ? Aid.always : trAid,
+    QKind.msg => pyAid,
     _ => null,
   };
 
@@ -890,6 +903,9 @@ class StageScreenState extends State<StageScreen> {
       QKind.lines => t.lsQLines,
       QKind.tf => t.lsQTf,
       QKind.dict => t.lsQDict,
+      QKind.scene => t.lsQScene,
+      QKind.msg => t.lsQMsg,
+      QKind.surprise => t.lsQSurprise,
     };
   }
 
@@ -897,12 +913,14 @@ class StageScreenState extends State<StageScreen> {
   String rightOf(QItem x) => switch (x.kind) {
     QKind.shadow => x.ask,
     QKind.match => [for (final w in x.ws) '${w.h} = ${app.m1(w)}'].join(' · '),
+    QKind.scene => x.pieces.join(' · '),
     QKind.speed => [for (final p in x.parts) '${p.ask} = ${p.opts[p.ans]}'].join(' · '),
     QKind.drop || QKind.fill => x.claim,
     QKind.gap => x.say,
     QKind.dict => '${x.say} · ${x.dk?.syl.join(' ') ?? ''}',
     // a task with no model answer shows the words it wants
-    QKind.reply => (x.task?.model.zh ?? '').isNotEmpty ? x.task!.model.zh : (x.task?.kw.join('、') ?? ''),
+    QKind.reply || QKind.surprise =>
+      (x.task?.model.zh ?? '').isNotEmpty ? x.task!.model.zh : (x.task?.kw.join('、') ?? ''),
     QKind.make => x.pieces.isNotEmpty ? x.whole : (x.ok.firstOrNull ?? ''),
     _ when x.pieces.isNotEmpty => x.whole,
     _ => x.ans < x.opts.length ? x.opts[x.ans] : '',
@@ -965,7 +983,7 @@ class StageScreenState extends State<StageScreen> {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
-    final hanziOpts = !{QKind.mean, QKind.tone, QKind.trans, QKind.tf}.contains(q.kind);
+    final hanziOpts = !{QKind.mean, QKind.tone, QKind.trans, QKind.tf, QKind.msg}.contains(q.kind);
     return [
       LCard(
         child: Column(
@@ -987,6 +1005,19 @@ class StageScreenState extends State<StageScreen> {
                   ),
                 ),
               )
+            else if (q.kind == QKind.msg)
+              PhoneMsg(
+                who: l.msgWho,
+                zh: q.ask,
+                py: q.sub,
+                showPy: _subAid(q) == Aid.always || shownPy.contains(i),
+                reply: ok == null ? null : q.claim,
+                replyWho: l.learner,
+              )
+            else if (q.kind == QKind.surprise)
+              _surpriseLine(context)
+            else if (q.kind == QKind.scene)
+              const SizedBox.shrink()
             else if (q.kind == QKind.reply || q.kind == QKind.fill || q.kind == QKind.tf)
               Bubble(
                 who: q.task?.who ?? l.other,
@@ -1023,7 +1054,18 @@ class StageScreenState extends State<StageScreen> {
           ],
         ),
       ),
-      if (q.kind == QKind.match)
+      if (q.kind == QKind.scene)
+        SceneFindBox(
+          key: ValueKey('s$tries-$i'),
+          l: l,
+          targets: q.pieces,
+          showPy: pyAid == Aid.always,
+          enabled: ok == null,
+          onDone: (r) => _answer(s: ChapterQuiz.marks(r)),
+        )
+      else if (q.kind == QKind.surprise && ok == null && !heard.contains(surpriseKey + i) && lessonCanHear())
+        const SizedBox.shrink()
+      else if (q.kind == QKind.match)
         MatchBox(
           key: ValueKey('s$tries-$i'),
           words: q.ws,
@@ -1069,10 +1111,13 @@ class StageScreenState extends State<StageScreen> {
           key: ValueKey('s$tries-$i'),
           target: rightOf(q),
           hint: q.kind == QKind.dict ? t.lsDictHint : t.lsHint,
-          talk: false,
+          talk: q.kind == QKind.surprise && lessonCanTalk(),
           ask: q.ask.isEmpty
               ? null
-              : AnswerAsk(q.ask, who: q.kind == QKind.reply ? (q.task?.who ?? l.other) : null, hanzi: q.kind == QKind.reply, sub: q.sub),
+              : AnswerAsk(q.ask,
+                  who: q.kind == QKind.reply || q.kind == QKind.surprise ? (q.task?.who ?? l.other) : null,
+                  hanzi: q.kind == QKind.reply || q.kind == QKind.surprise,
+                  sub: q.sub),
           onAnswer: (x, {spoken = false, score = 0}) => _answer(s: x, spoken: spoken),
         ),
       if (ok == null)
@@ -1097,6 +1142,50 @@ class StageScreenState extends State<StageScreen> {
     ];
   }
 
+  /// Kejutan: a big play button first; the line (and the answer box) once it was heard, or at once without a voice
+  Widget _surpriseLine(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final t = app.t;
+    final can = lessonCanHear();
+    final shown = !can || heard.contains(surpriseKey + i) || ok != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (can)
+          Center(
+            child: Press(
+              onTap: () {
+                lessonSay(q.say);
+                setState(() => heard.add(surpriseKey + i));
+              },
+              label: t.lsSurpriseHear,
+              child: Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(color: p.sky.pc, shape: BoxShape.circle),
+                alignment: Alignment.center,
+                child: Icon2(I.speaker, size: 32, color: p.sky.onPc),
+              ),
+            ),
+          ),
+        if (!shown) ...[
+          const SizedBox(height: 6),
+          Text(t.lsSurpriseHear, textAlign: TextAlign.center, style: F.s(13.5, c: p.soft)),
+        ] else ...[
+          const SizedBox(height: 10),
+          Bubble(
+            who: q.task?.who ?? l.other,
+            zh: q.ask,
+            tr: q.sub,
+            showPy: false,
+            showTr: _subAid(q) == Aid.always || shownTr.contains(i),
+          ),
+        ],
+      ],
+    );
+  }
+
   /// [line] with [word] blanked
   String _blank(String line, String word) => word.isEmpty ? line : line.replaceFirst(word, '＿' * word.runes.length);
 
@@ -1105,11 +1194,15 @@ class StageScreenState extends State<StageScreen> {
     final p = Th.of(context).p;
     final a = _subAid(q);
     if (q.sub.isEmpty) return const [];
+    // a surprise is heard first: nothing of it shows before its line was played
+    if (q.kind == QKind.surprise && ok == null && lessonCanHear() && !heard.contains(surpriseKey + i)) return const [];
+    // these show the line's second line in their own bubble or phone, so only the tap to open it comes here
+    final inBubble = q.kind == QKind.reply || q.kind == QKind.surprise || q.kind == QKind.msg;
     final text = Text(q.sub, textAlign: TextAlign.center, style: F.s(13.5, c: p.soft, h: 1.35));
-    if (a == null) return q.kind == QKind.reply ? const [] : [text];
-    final isPy = q.kind == QKind.mean;
+    if (a == null) return inBubble ? const [] : [text];
+    final isPy = q.kind == QKind.mean || q.kind == QKind.msg;
     final opened = isPy ? shownPy : shownTr;
-    if (a == Aid.always || opened.contains(i)) return q.kind == QKind.reply ? const [] : [text];
+    if (a == Aid.always || opened.contains(i)) return inBubble ? const [] : [text];
     if (a == Aid.none || ok != null) return const [];
     final r = _reveal(context, i, hasPy: isPy, hasTr: !isPy, item: i);
     return [if (r != null) Center(child: r)];

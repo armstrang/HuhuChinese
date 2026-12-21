@@ -756,3 +756,100 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
     ),
   );
 }
+
+/// Pesan singkat (plan v10.4): a message on a phone, from a cast member ([who], their id), its time "just now";
+/// once answered, 你's reply ([reply]) comes in under it as the story goes on
+class PhoneMsg extends StatelessWidget {
+  final String who, zh, py;
+  final bool showPy;
+  final String? reply;
+  final String replyWho;
+  const PhoneMsg({
+    super.key,
+    required this.who,
+    required this.zh,
+    this.py = '',
+    this.showPy = false,
+    this.reply,
+    this.replyWho = 'ni',
+  });
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final t = app.t;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: BoxDecoration(
+        color: p.bg,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: p.line, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // the phone's top: who wrote, and when
+          Row(
+            children: [
+              Avatar(who, size: 30),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(castLabel(app, who), style: F.s(14, w: FontWeight.w800, c: p.fg)),
+              ),
+              Text(t.lsMsgNow, style: F.s(12, c: p.soft)),
+            ],
+          ),
+          Divider(height: 18, color: p.line),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              decoration: BoxDecoration(
+                color: p.cardC,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(4),
+                  topRight: Radius.circular(16),
+                  bottomLeft: Radius.circular(16),
+                  bottomRight: Radius.circular(16),
+                ),
+                border: Border.all(color: p.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(zh, style: F.s(18, family: F.hz, c: p.fg, h: 1.4)),
+                  if (showPy && py.isNotEmpty) Text(py, style: F.s(12.5, c: p.soft, h: 1.3)),
+                ],
+              ),
+            ),
+          ),
+          if (reply != null && reply!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                decoration: BoxDecoration(
+                  color: Color.alphaBlend(th.acc.withValues(alpha: p.dark ? .22 : .12), p.cardC),
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(16),
+                    topRight: Radius.circular(4),
+                    bottomLeft: Radius.circular(16),
+                    bottomRight: Radius.circular(16),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(t.lsMsgReply, style: F.s(11.5, w: FontWeight.w700, c: p.soft)),
+                    Text(reply!, style: F.s(16, family: F.hz, c: p.fg, h: 1.4)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

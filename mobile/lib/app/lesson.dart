@@ -16,6 +16,7 @@ import 'lesson/data.dart';
 import 'lesson/marks.dart';
 import 'lesson/places.dart';
 import 'me.dart';
+import 'shadow.dart';
 import 'syllabus.dart';
 import 'syllabus_content.dart';
 
@@ -189,6 +190,9 @@ class Lesson {
   final List<Word> newWords;
   final Map<String, LSpot> spots;
   final List<DLine> dialogue, role;
+
+  /// the lines of the chapter's Latihan bicara talks (plan v10.4): the review round finds their Tiru lines here
+  final List<DLine> shadowLines;
   final GPoint? pattern;
   final DLine? patternLine;
   final List<MakeTask> make;
@@ -215,6 +219,7 @@ class Lesson {
     required this.spots,
     required this.dialogue,
     required this.role,
+    this.shadowLines = const [],
     required this.pattern,
     required this.patternLine,
     required this.make,
@@ -289,6 +294,10 @@ class Lesson {
   static const baseMinutes = 8, levelMinutesCap = 4, revisitMinutes = 4;
 
   /// the chapter words found in [text], each once, longest first
+  /// a line of the chapter by its hanzi: its dialogue first, then its Latihan bicara talks
+  DLine? lineOf(String zh) =>
+      dialogue.where((d) => d.zh == zh).firstOrNull ?? shadowLines.where((d) => d.zh == zh).firstOrNull;
+
   List<Word> wordsIn(String text, {Iterable<Word>? among}) {
     final pool = among ?? [...core, ...newWords];
     final out = <Word>[];
@@ -541,6 +550,10 @@ class LessonBuilder {
       spots: spots,
       dialogue: d1,
       role: learnerLines,
+      shadowLines: [
+        for (final t in ShadowBook.cur?.forChapter(ch.id) ?? const <ShadowTalk>[])
+          for (var k = 0; k < t.lines.length; k++) t.dline(k),
+      ],
       pattern: pat,
       patternLine: patLine,
       make: pat == null ? const [] : _make(a, ch, blk, pat, patLine, lex, lang),
