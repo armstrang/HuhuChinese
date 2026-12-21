@@ -1,0 +1,13 @@
+make_shadow.py check: 120 conversations, 0 errors, 0 notes
+HSK 1: 40 conversations, 240 lines, clips 240 (1.6 MB est.)
+  word tokens 1286, from lower levels 0 %; level words used 229 of 300 (76 %)
+  level words said 2+ times: 175 of 229 used
+HSK 2: 40 conversations, 320 lines, clips 320 (2.7 MB est.)
+  word tokens 2186, from lower levels 77 %; level words used 148 of 197 (75 %)
+  level words said 2+ times: 110 of 148 used
+HSK 3: 40 conversations, 400 lines, clips 400 (4.2 MB est.)
+  word tokens 3406, from lower levels 83 %; level words used 231 of 491 (47 %)
+  level words said 2+ times: 137 of 231 used
+All: 960 clips, 8.6 MB est. (Opus 24 kbps, 892 + 850 bytes per hanzi)
+Glossed phrases: 没问题 4, 杯 3
+Tips: 480; by sound: yi4 54, er 54, yi 54, t33 53, bu 37, z 23, x 23, q 23, v 23, ian 23, ptk 23, c 23, r 23, retro 22, e 22

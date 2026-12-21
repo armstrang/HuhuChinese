@@ -1,0 +1,961 @@
+clip	file	talk	line	speaker	gender	role	voice	speed	zh	hanzi	est_bytes
+sh1-01-00	sh1-01-00.webm	sh1-01	0	a	f	Mum	50	1.0	起床了！现在七点了。	8	7692
+sh1-01-01	sh1-01-01.webm	sh1-01	1	b	m	Son	64	1.0	妈妈，我想再睡一下。	8	7692
+sh1-01-02	sh1-01-02.webm	sh1-01	2	a	f	Mum	50	1.0	不可以，你八点上学。	8	7692
+sh1-01-03	sh1-01-03.webm	sh1-01	3	b	m	Son	64	1.0	今天是星期几？	6	5992
+sh1-01-04	sh1-01-04.webm	sh1-01	4	a	f	Mum	50	1.0	今天星期一，起床吧！	8	7692
+sh1-01-05	sh1-01-05.webm	sh1-01	5	b	m	Son	64	1.0	好，我现在起床。	6	5992
+sh1-02-00	sh1-02-00.webm	sh1-02	0	a	f	Wife	14	1.0	早上好！你想吃什么？	8	7692
+sh1-02-01	sh1-02-01.webm	sh1-02	1	b	m	Husband	72	0.95	我想吃鸡蛋和面包。	8	7692
+sh1-02-02	sh1-02-02.webm	sh1-02	2	a	f	Wife	14	1.0	要喝牛奶吗？	5	5142
+sh1-02-03	sh1-02-03.webm	sh1-02	3	b	m	Husband	72	0.95	不要牛奶，我喝茶。	7	6842
+sh1-02-04	sh1-02-04.webm	sh1-02	4	a	f	Wife	14	1.0	茶在这儿，有点儿热。	8	7692
+sh1-02-05	sh1-02-05.webm	sh1-02	5	b	m	Husband	72	0.95	谢谢，面包真好吃！	7	6842
+sh1-03-00	sh1-03-00.webm	sh1-03	0	a	f	Daughter	30	0.95	爸爸，我的手机呢？	7	6842
+sh1-03-01	sh1-03-01.webm	sh1-03	1	b	m	Dad	94	1.0	不在桌子上吗？	6	5992
+sh1-03-02	sh1-03-02.webm	sh1-03	2	a	f	Daughter	30	0.95	桌子上没有。	5	5142
+sh1-03-03	sh1-03-03.webm	sh1-03	3	b	m	Dad	94	1.0	你的房间里有吗？	7	6842
+sh1-03-04	sh1-03-04.webm	sh1-03	4	a	f	Daughter	30	0.95	在这儿！在椅子下边。	8	7692
+sh1-03-05	sh1-03-05.webm	sh1-03	5	b	m	Dad	94	1.0	好，你去上学吧。	6	5992
+sh1-04-00	sh1-04-00.webm	sh1-04	0	a	f	Classmate	50	1.0	喂，你今天怎么没有来？	9	8542
+sh1-04-01	sh1-04-01.webm	sh1-04	1	b	m	Sick friend	64	1.0	我生病了，在家休息。	8	7692
+sh1-04-02	sh1-04-02.webm	sh1-04	2	a	f	Classmate	50	1.0	你去医院了吗？	6	5992
+sh1-04-03	sh1-04-03.webm	sh1-04	3	b	m	Sick friend	64	1.0	去了，医生说没事。	7	6842
+sh1-04-04	sh1-04-04.webm	sh1-04	4	a	f	Classmate	50	1.0	那你多休息，多喝水。	8	7692
+sh1-04-05	sh1-04-05.webm	sh1-04	5	b	m	Sick friend	64	1.0	好的，谢谢你！	5	5142
+sh1-05-00	sh1-05-00.webm	sh1-05	0	a	f	Visitor	14	1.0	你家有猫吗？	5	5142
+sh1-05-01	sh1-05-01.webm	sh1-05	1	b	m	Cat owner	72	0.95	有，我家有两只猫。	7	6842
+sh1-05-02	sh1-05-02.webm	sh1-05	2	a	f	Visitor	14	1.0	它们叫什么名字？	7	6842
+sh1-05-03	sh1-05-03.webm	sh1-05	3	b	m	Cat owner	72	0.95	大的叫大白，小的叫小白。	10	9392
+sh1-05-04	sh1-05-04.webm	sh1-05	4	a	f	Visitor	14	1.0	我能看看它们吗？	7	6842
+sh1-05-05	sh1-05-05.webm	sh1-05	5	b	m	Cat owner	72	0.95	可以，我们现在去看吧！	9	8542
+sh1-06-00	sh1-06-00.webm	sh1-06	0	a	f	Mum	30	0.95	你会做饺子吗？	6	5992
+sh1-06-01	sh1-06-01.webm	sh1-06	1	b	m	Son	94	1.0	不会，我想学。	5	5142
+sh1-06-02	sh1-06-02.webm	sh1-06	2	a	f	Mum	30	0.95	好，你看我做一个。	7	6842
+sh1-06-03	sh1-06-03.webm	sh1-06	3	b	m	Son	94	1.0	我做了一个，好看吗？	8	7692
+sh1-06-04	sh1-06-04.webm	sh1-06	4	a	f	Mum	30	0.95	很好看！我们做三十个吧。	10	9392
+sh1-06-05	sh1-06-05.webm	sh1-06	5	b	m	Son	94	1.0	三十个？好，我能吃十个！	9	8542
+sh1-07-00	sh1-07-00.webm	sh1-07	0	a	m	Host	94	1.0	你来了！请坐。	5	5142
+sh1-07-01	sh1-07-01.webm	sh1-07	1	b	f	Guest	14	1.0	你家真大，真漂亮！	7	6842
+sh1-07-02	sh1-07-02.webm	sh1-07	2	a	m	Host	94	1.0	谢谢！你想喝什么？	7	6842
+sh1-07-03	sh1-07-03.webm	sh1-07	3	b	f	Guest	14	1.0	有茶吗？	3	3442
+sh1-07-04	sh1-07-04.webm	sh1-07	4	a	m	Host	94	1.0	有，请喝茶。	4	4292
+sh1-07-05	sh1-07-05.webm	sh1-07	5	b	f	Guest	14	1.0	谢谢，这茶很好喝。	7	6842
+sh1-08-00	sh1-08-00.webm	sh1-08	0	a	m	Classmate	64	1.0	中午你吃什么？	6	5992
+sh1-08-01	sh1-08-01.webm	sh1-08	1	b	f	Classmate	30	0.95	我吃米饭和菜，你呢？	8	7692
+sh1-08-02	sh1-08-02.webm	sh1-08	2	a	m	Classmate	64	1.0	我吃面条儿。	5	5142
+sh1-08-03	sh1-08-03.webm	sh1-08	3	b	f	Classmate	30	0.95	学校的面条儿好吃吗？	9	8542
+sh1-08-04	sh1-08-04.webm	sh1-08	4	a	m	Classmate	64	1.0	很好吃，也很便宜。	7	6842
+sh1-08-05	sh1-08-05.webm	sh1-08	5	b	f	Classmate	30	0.95	明天我也吃面条儿。	8	7692
+sh1-09-00	sh1-09-00.webm	sh1-09	0	a	f	Teacher	30	0.95	同学们，有问题吗？	7	6842
+sh1-09-01	sh1-09-01.webm	sh1-09	1	b	m	Student	94	1.0	老师，我有一个问题。	8	7692
+sh1-09-02	sh1-09-02.webm	sh1-09	2	a	f	Teacher	30	0.95	请说。	2	2592
+sh1-09-03	sh1-09-03.webm	sh1-09	3	b	m	Student	94	1.0	这个字怎么读？	6	5992
+sh1-09-04	sh1-09-04.webm	sh1-09	4	a	f	Teacher	30	0.95	这是“书”，你读一下。	7	6842
+sh1-09-05	sh1-09-05.webm	sh1-09	5	b	m	Student	94	1.0	书。谢谢老师！	5	5142
+sh1-10-00	sh1-10-00.webm	sh1-10	0	a	f	Friend	50	1.0	你会写汉字吗？	6	5992
+sh1-10-01	sh1-10-01.webm	sh1-10	1	b	m	Friend	64	1.0	会写一点儿。	5	5142
+sh1-10-02	sh1-10-02.webm	sh1-10	2	a	f	Friend	50	1.0	你写一下你的名字。	8	7692
+sh1-10-03	sh1-10-03.webm	sh1-10	3	b	m	Friend	64	1.0	好，你看，这是我的名字。	9	8542
+sh1-10-04	sh1-10-04.webm	sh1-10	4	a	f	Friend	50	1.0	真好看！你学了几年？	8	7692
+sh1-10-05	sh1-10-05.webm	sh1-10	5	b	m	Friend	64	1.0	两年了，我很喜欢写字。	9	8542
+sh1-11-00	sh1-11-00.webm	sh1-11	0	a	m	Classmate	64	1.0	那个人是谁？	5	5142
+sh1-11-01	sh1-11-01.webm	sh1-11	1	b	f	Classmate	30	0.95	她是我们的新老师。	8	7692
+sh1-11-02	sh1-11-02.webm	sh1-11	2	a	m	Classmate	64	1.0	她是中国人吗？	6	5992
+sh1-11-03	sh1-11-03.webm	sh1-11	3	b	f	Classmate	30	0.95	是，她是汉语老师。	7	6842
+sh1-11-04	sh1-11-04.webm	sh1-11	4	a	m	Classmate	64	1.0	她的课是明天吗？	7	6842
+sh1-11-05	sh1-11-05.webm	sh1-11	5	b	f	Classmate	30	0.95	是，上午九点。我们去看吧！	10	9392
+sh1-12-00	sh1-12-00.webm	sh1-12	0	a	f	Wife	30	0.95	家里没有水果了。	7	6842
+sh1-12-01	sh1-12-01.webm	sh1-12	1	b	m	Husband	94	1.0	我下班去超市买。	7	6842
+sh1-12-02	sh1-12-02.webm	sh1-12	2	a	f	Wife	30	0.95	也买一些牛奶和鸡蛋。	9	8542
+sh1-12-03	sh1-12-03.webm	sh1-12	3	b	m	Husband	94	1.0	好。还要什么？	5	5142
+sh1-12-04	sh1-12-04.webm	sh1-12	4	a	f	Wife	30	0.95	再买些苹果吧。	6	5992
+sh1-12-05	sh1-12-05.webm	sh1-12	5	b	m	Husband	94	1.0	好，苹果、牛奶、鸡蛋。	7	6842
+sh1-13-00	sh1-13-00.webm	sh1-13	0	a	f	Colleague	50	1.0	你今天来晚了。	6	5992
+sh1-13-01	sh1-13-01.webm	sh1-13	1	b	m	Colleague	64	1.0	对不起，我起床晚了。	8	7692
+sh1-13-02	sh1-13-02.webm	sh1-13	2	a	f	Colleague	50	1.0	你昨天几点睡觉？	7	6842
+sh1-13-03	sh1-13-03.webm	sh1-13	3	b	m	Colleague	64	1.0	两点。我看电视了。	7	6842
+sh1-13-04	sh1-13-04.webm	sh1-13	4	a	f	Colleague	50	1.0	你睡了五个小时，太少了！	10	9392
+sh1-13-05	sh1-13-05.webm	sh1-13	5	b	m	Colleague	64	1.0	今天晚上我早一点儿睡。	10	9392
+sh1-14-00	sh1-14-00.webm	sh1-14	0	a	f	Older sister	14	1.0	你在看什么？	5	5142
+sh1-14-01	sh1-14-01.webm	sh1-14	1	b	m	Younger brother	72	0.95	我在看电影。	5	5142
+sh1-14-02	sh1-14-02.webm	sh1-14	2	a	f	Older sister	14	1.0	是中国电影吗？	6	5992
+sh1-14-03	sh1-14-03.webm	sh1-14	3	b	m	Younger brother	72	0.95	是，很好看。你也来看吧。	9	8542
+sh1-14-04	sh1-14-04.webm	sh1-14	4	a	f	Older sister	14	1.0	好，我能坐这儿吗？	7	6842
+sh1-14-05	sh1-14-05.webm	sh1-14	5	b	m	Younger brother	72	0.95	可以，你坐这边吧。	7	6842
+sh1-15-00	sh1-15-00.webm	sh1-15	0	a	f	Daughter	30	0.95	妈妈，我穿哪件衣服？	8	7692
+sh1-15-01	sh1-15-01.webm	sh1-15	1	b	f	Mum	50	1.0	今天很冷，穿这件吧。	8	7692
+sh1-15-02	sh1-15-02.webm	sh1-15	2	a	f	Daughter	30	0.95	这件不好看。	5	5142
+sh1-15-03	sh1-15-03.webm	sh1-15	3	b	f	Mum	50	1.0	那件新的呢？	5	5142
+sh1-15-04	sh1-15-04.webm	sh1-15	4	a	f	Daughter	30	0.95	新的太小了！	5	5142
+sh1-15-05	sh1-15-05.webm	sh1-15	5	b	f	Mum	50	1.0	那穿你爸爸的吧！	7	6842
+sh1-16-00	sh1-16-00.webm	sh1-16	0	a	m	Friend	94	1.0	你在读什么书？	6	5992
+sh1-16-01	sh1-16-01.webm	sh1-16	1	b	f	Friend	14	1.0	一本中文书。	5	5142
+sh1-16-02	sh1-16-02.webm	sh1-16	2	a	m	Friend	94	1.0	这本书好看吗？	6	5992
+sh1-16-03	sh1-16-03.webm	sh1-16	3	b	f	Friend	14	1.0	很好看，字也不多。	7	6842
+sh1-16-04	sh1-16-04.webm	sh1-16	4	a	m	Friend	94	1.0	我可以看一下吗？	7	6842
+sh1-16-05	sh1-16-05.webm	sh1-16	5	b	f	Friend	14	1.0	可以，明天给你。	6	5992
+sh1-17-00	sh1-17-00.webm	sh1-17	0	a	f	Friend	14	1.0	这是你的新手机吗？	8	7692
+sh1-17-01	sh1-17-01.webm	sh1-17	1	b	m	Friend	72	0.95	对，我昨天去商店买了。	9	8542
+sh1-17-02	sh1-17-02.webm	sh1-17	2	a	f	Friend	14	1.0	真漂亮！多少钱？	6	5992
+sh1-17-03	sh1-17-03.webm	sh1-17	3	b	m	Friend	72	0.95	两千八百块。	5	5142
+sh1-17-04	sh1-17-04.webm	sh1-17	4	a	f	Friend	14	1.0	有点儿贵。	4	4292
+sh1-17-05	sh1-17-05.webm	sh1-17	5	b	m	Friend	72	0.95	不贵，我很喜欢。	6	5992
+sh1-18-00	sh1-18-00.webm	sh1-18	0	a	f	Teacher	30	0.95	这是谁的书？	5	5142
+sh1-18-01	sh1-18-01.webm	sh1-18	1	b	m	Student	94	1.0	不是我的。	4	4292
+sh1-18-02	sh1-18-02.webm	sh1-18	2	a	f	Teacher	30	0.95	书里有名字吗？	6	5992
+sh1-18-03	sh1-18-03.webm	sh1-18	3	b	m	Student	94	1.0	有，名字是小明。	6	5992
+sh1-18-04	sh1-18-04.webm	sh1-18	4	a	f	Teacher	30	0.95	小明是哪个同学？	7	6842
+sh1-18-05	sh1-18-05.webm	sh1-18	5	b	m	Student	94	1.0	他在外边，我去叫他。	8	7692
+sh1-19-00	sh1-19-00.webm	sh1-19	0	a	f	Daughter	50	1.0	爸爸，我今天上小学了！	9	8542
+sh1-19-01	sh1-19-01.webm	sh1-19	1	b	m	Dad	64	1.0	太好了！学校怎么样？	8	7692
+sh1-19-02	sh1-19-02.webm	sh1-19	2	a	f	Daughter	50	1.0	很大，有很多小朋友。	8	7692
+sh1-19-03	sh1-19-03.webm	sh1-19	3	b	m	Dad	64	1.0	你认识新朋友了吗？	8	7692
+sh1-19-04	sh1-19-04.webm	sh1-19	4	a	f	Daughter	50	1.0	认识了两个。	5	5142
+sh1-19-05	sh1-19-05.webm	sh1-19	5	b	m	Dad	64	1.0	真好！我们去吃饭吧。	8	7692
+sh1-20-00	sh1-20-00.webm	sh1-20	0	a	m	Friend	64	1.0	她是谁？	3	3442
+sh1-20-01	sh1-20-01.webm	sh1-20	1	b	m	Friend	72	0.95	她是我女朋友。	6	5992
+sh1-20-02	sh1-20-02.webm	sh1-20	2	a	m	Friend	64	1.0	你好！认识你很高兴。	8	7692
+sh1-20-03	sh1-20-03.webm	sh1-20	3	b	m	Friend	72	0.95	她也是大学生。	6	5992
+sh1-20-04	sh1-20-04.webm	sh1-20	4	a	m	Friend	64	1.0	你们是同学吗？	6	5992
+sh1-20-05	sh1-20-05.webm	sh1-20	5	b	m	Friend	72	0.95	是！和我们去吃饭吧。	8	7692
+sh1-21-00	sh1-21-00.webm	sh1-21	0	a	f	Colleague	30	0.95	今天忙吗？	4	4292
+sh1-21-01	sh1-21-01.webm	sh1-21	1	b	m	Colleague	94	1.0	非常忙，我没有吃午饭。	9	8542
+sh1-21-02	sh1-21-02.webm	sh1-21	2	a	f	Colleague	30	0.95	现在两点了！	5	5142
+sh1-21-03	sh1-21-03.webm	sh1-21	3	b	m	Colleague	94	1.0	我知道，工作太多了。	8	7692
+sh1-21-04	sh1-21-04.webm	sh1-21	4	a	f	Colleague	30	0.95	我有面包，你吃一个吧。	9	8542
+sh1-21-05	sh1-21-05.webm	sh1-21	5	b	m	Colleague	94	1.0	谢谢你，你真好！	6	5992
+sh1-22-00	sh1-22-00.webm	sh1-22	0	a	m	Friend	94	1.0	下班了，去吃晚饭吧？	8	7692
+sh1-22-01	sh1-22-01.webm	sh1-22	1	b	f	Friend	14	1.0	好，去哪儿吃？	5	5142
+sh1-22-02	sh1-22-02.webm	sh1-22	2	a	m	Friend	94	1.0	前边有个饭店，很好吃。	9	8542
+sh1-22-03	sh1-22-03.webm	sh1-22	3	b	f	Friend	14	1.0	贵不贵？	3	3442
+sh1-22-04	sh1-22-04.webm	sh1-22	4	a	m	Friend	94	1.0	不贵，饺子十五块。	7	6842
+sh1-22-05	sh1-22-05.webm	sh1-22	5	b	f	Friend	14	1.0	好，我们去吃饺子！	7	6842
+sh1-23-00	sh1-23-00.webm	sh1-23	0	a	f	Visitor	14	1.0	你好一点儿了吗？	7	6842
+sh1-23-01	sh1-23-01.webm	sh1-23	1	b	m	Patient	72	0.95	谢谢你，我好一点儿了。	9	8542
+sh1-23-02	sh1-23-02.webm	sh1-23	2	a	f	Visitor	14	1.0	医生说什么时候回家？	9	8542
+sh1-23-03	sh1-23-03.webm	sh1-23	3	b	m	Patient	72	0.95	医生说下个星期。	7	6842
+sh1-23-04	sh1-23-04.webm	sh1-23	4	a	f	Visitor	14	1.0	我给你买了苹果。	7	6842
+sh1-23-05	sh1-23-05.webm	sh1-23	5	b	m	Patient	72	0.95	谢谢，我很爱吃苹果。	8	7692
+sh1-24-00	sh1-24-00.webm	sh1-24	0	a	m	Younger brother	72	0.95	我们给妈妈买什么？	8	7692
+sh1-24-01	sh1-24-01.webm	sh1-24	1	b	f	Older sister	50	1.0	买一件新衣服吧。	7	6842
+sh1-24-02	sh1-24-02.webm	sh1-24	2	a	m	Younger brother	72	0.95	妈妈喜欢什么衣服？	8	7692
+sh1-24-03	sh1-24-03.webm	sh1-24	3	b	f	Older sister	50	1.0	她喜欢大的，不喜欢小的。	10	9392
+sh1-24-04	sh1-24-04.webm	sh1-24	4	a	m	Younger brother	72	0.95	那个商店的衣服很好。	9	8542
+sh1-24-05	sh1-24-05.webm	sh1-24	5	b	f	Older sister	50	1.0	好，我们下午去看看。	8	7692
+sh1-25-00	sh1-25-00.webm	sh1-25	0	a	f	Colleague	50	1.0	你明天去哪儿？	6	5992
+sh1-25-01	sh1-25-01.webm	sh1-25	1	b	m	Colleague	64	1.0	我坐火车去看朋友。	8	7692
+sh1-25-02	sh1-25-02.webm	sh1-25	2	a	f	Colleague	50	1.0	火车几点开？	5	5142
+sh1-25-03	sh1-25-03.webm	sh1-25	3	b	m	Colleague	64	1.0	早上七点半。	5	5142
+sh1-25-04	sh1-25-04.webm	sh1-25	4	a	f	Colleague	50	1.0	要坐几个小时？	6	5992
+sh1-25-05	sh1-25-05.webm	sh1-25	5	b	m	Colleague	64	1.0	四个小时，我在车上睡觉。	10	9392
+sh1-26-00	sh1-26-00.webm	sh1-26	0	a	m	Friend	64	1.0	明年你想去哪儿？	7	6842
+sh1-26-01	sh1-26-01.webm	sh1-26	1	b	f	Friend	30	0.95	我想去中国。	5	5142
+sh1-26-02	sh1-26-02.webm	sh1-26	2	a	m	Friend	64	1.0	坐飞机要几个小时？	8	7692
+sh1-26-03	sh1-26-03.webm	sh1-26	3	b	f	Friend	30	0.95	五六个小时。	5	5142
+sh1-26-04	sh1-26-04.webm	sh1-26	4	a	m	Friend	64	1.0	你去中国做什么？	7	6842
+sh1-26-05	sh1-26-05.webm	sh1-26	5	b	f	Friend	30	0.95	学汉语。我很想去！	7	6842
+sh1-27-00	sh1-27-00.webm	sh1-27	0	a	m	Friend	72	0.95	对不起，我来晚了。	7	6842
+sh1-27-01	sh1-27-01.webm	sh1-27	1	b	f	Friend	50	1.0	没关系。你坐什么车来？	9	8542
+sh1-27-02	sh1-27-02.webm	sh1-27	2	a	m	Friend	72	0.95	坐出租车，车很多。	7	6842
+sh1-27-03	sh1-27-03.webm	sh1-27	3	b	f	Friend	50	1.0	现在几点了？	5	5142
+sh1-27-04	sh1-27-04.webm	sh1-27	4	a	m	Friend	72	0.95	六点五十，电影七点。	8	7692
+sh1-27-05	sh1-27-05.webm	sh1-27	5	b	f	Friend	50	1.0	好，我们去看电影吧！	8	7692
+sh1-28-00	sh1-28-00.webm	sh1-28	0	a	f	Guest	50	1.0	今天的菜太好吃了！	8	7692
+sh1-28-01	sh1-28-01.webm	sh1-28	1	b	m	Host	64	1.0	谢谢！你还想吃吗？	7	6842
+sh1-28-02	sh1-28-02.webm	sh1-28	2	a	f	Guest	50	1.0	不吃了，我吃了很多。	8	7692
+sh1-28-03	sh1-28-03.webm	sh1-28	3	b	m	Host	64	1.0	喝一点儿茶吧。	6	5992
+sh1-28-04	sh1-28-04.webm	sh1-28	4	a	f	Guest	50	1.0	好，谢谢你做饭。	6	5992
+sh1-28-05	sh1-28-05.webm	sh1-28	5	b	m	Host	64	1.0	不客气，你再来！	6	5992
+sh1-29-00	sh1-29-00.webm	sh1-29	0	a	f	Friend	14	1.0	你会唱中文歌吗？	7	6842
+sh1-29-01	sh1-29-01.webm	sh1-29	1	b	m	Friend	72	0.95	会一点儿。	4	4292
+sh1-29-02	sh1-29-02.webm	sh1-29	2	a	f	Friend	14	1.0	你唱一个吧！	5	5142
+sh1-29-03	sh1-29-03.webm	sh1-29	3	b	m	Friend	72	0.95	好，这个歌很好听。	7	6842
+sh1-29-04	sh1-29-04.webm	sh1-29	4	a	f	Friend	14	1.0	真好听！我也想学。	7	6842
+sh1-29-05	sh1-29-05.webm	sh1-29	5	b	m	Friend	72	0.95	我给你写一下。	6	5992
+sh1-30-00	sh1-30-00.webm	sh1-30	0	a	m	Son	72	0.95	妈妈，我想和狗玩。	7	6842
+sh1-30-01	sh1-30-01.webm	sh1-30	1	b	f	Mum	50	1.0	好，你们在外边玩吧。	8	7692
+sh1-30-02	sh1-30-02.webm	sh1-30	2	a	m	Son	72	0.95	外边下雨了吗？	6	5992
+sh1-30-03	sh1-30-03.webm	sh1-30	3	b	f	Mum	50	1.0	没有下雨，有点儿冷。	8	7692
+sh1-30-04	sh1-30-04.webm	sh1-30	4	a	m	Son	72	0.95	好，我多穿一件衣服。	8	7692
+sh1-30-05	sh1-30-05.webm	sh1-30	5	b	f	Mum	50	1.0	真好！五点回家吃饭。	8	7692
+sh1-31-00	sh1-31-00.webm	sh1-31	0	a	f	Wife	50	1.0	今天晚上谁做饭？	7	6842
+sh1-31-01	sh1-31-01.webm	sh1-31	1	b	m	Husband	64	1.0	我做吧，你想吃什么？	8	7692
+sh1-31-02	sh1-31-02.webm	sh1-31	2	a	f	Wife	50	1.0	鸡蛋和米饭。	5	5142
+sh1-31-03	sh1-31-03.webm	sh1-31	3	b	m	Husband	64	1.0	家里有鸡蛋吗？	6	5992
+sh1-31-04	sh1-31-04.webm	sh1-31	4	a	f	Wife	50	1.0	没有了，我去买。	6	5992
+sh1-31-05	sh1-31-05.webm	sh1-31	5	b	m	Husband	64	1.0	好，我现在做米饭。	7	6842
+sh1-32-00	sh1-32-00.webm	sh1-32	0	a	m	Husband	64	1.0	我今天不想去上班了。	9	8542
+sh1-32-01	sh1-32-01.webm	sh1-32	1	b	f	Wife	30	0.95	怎么了？你病了吗？	7	6842
+sh1-32-02	sh1-32-02.webm	sh1-32	2	a	m	Husband	64	1.0	有点儿冷，不想吃东西。	9	8542
+sh1-32-03	sh1-32-03.webm	sh1-32	3	b	f	Wife	30	0.95	不要去公司了，在家休息。	10	9392
+sh1-32-04	sh1-32-04.webm	sh1-32	4	a	m	Husband	64	1.0	好，我给公司打电话。	8	7692
+sh1-32-05	sh1-32-05.webm	sh1-32	5	b	f	Wife	30	0.95	下午我们去看病吧。	8	7692
+sh1-33-00	sh1-33-00.webm	sh1-33	0	a	f	Younger sister	30	0.95	我能看一下你的电脑吗？	10	9392
+sh1-33-01	sh1-33-01.webm	sh1-33	1	b	m	Older brother	94	1.0	可以，你做什么？	6	5992
+sh1-33-02	sh1-33-02.webm	sh1-33	2	a	f	Younger sister	30	0.95	我想找一个饭店。	7	6842
+sh1-33-03	sh1-33-03.webm	sh1-33	3	b	m	Older brother	94	1.0	好，电脑在桌子上。	7	6842
+sh1-33-04	sh1-33-04.webm	sh1-33	4	a	f	Younger sister	30	0.95	谢谢，我看五分钟。	7	6842
+sh1-33-05	sh1-33-05.webm	sh1-33	5	b	m	Older brother	94	1.0	不客气，你看吧。	6	5992
+sh1-34-00	sh1-34-00.webm	sh1-34	0	a	f	Mum	50	1.0	喂，儿子，你怎么样？	7	6842
+sh1-34-01	sh1-34-01.webm	sh1-34	1	b	m	Son	64	1.0	妈妈，我很好，你呢？	7	6842
+sh1-34-02	sh1-34-02.webm	sh1-34	2	a	f	Mum	50	1.0	我也很好。你吃饭了吗？	9	8542
+sh1-34-03	sh1-34-03.webm	sh1-34	3	b	m	Son	64	1.0	吃了，在学校吃了米饭。	9	8542
+sh1-34-04	sh1-34-04.webm	sh1-34	4	a	f	Mum	50	1.0	学习忙吗？	4	4292
+sh1-34-05	sh1-34-05.webm	sh1-34	5	b	m	Son	64	1.0	不太忙。星期六我回家。	9	8542
+sh1-35-00	sh1-35-00.webm	sh1-35	0	a	f	Friend	14	1.0	你会开车吗？	5	5142
+sh1-35-01	sh1-35-01.webm	sh1-35	1	b	m	Friend	72	0.95	还不会，我正在学。	7	6842
+sh1-35-02	sh1-35-02.webm	sh1-35	2	a	f	Friend	14	1.0	你学了几个星期了？	8	7692
+sh1-35-03	sh1-35-03.webm	sh1-35	3	b	m	Friend	72	0.95	三个星期了，我很喜欢。	9	8542
+sh1-35-04	sh1-35-04.webm	sh1-35	4	a	f	Friend	14	1.0	你想买车吗？	5	5142
+sh1-35-05	sh1-35-05.webm	sh1-35	5	b	m	Friend	72	0.95	想，明年买。现在没有钱。	9	8542
+sh1-36-00	sh1-36-00.webm	sh1-36	0	a	m	Dad	72	0.95	孩子们在哪儿？	6	5992
+sh1-36-01	sh1-36-01.webm	sh1-36	1	b	f	Mum	50	1.0	他们在外边玩呢。	7	6842
+sh1-36-02	sh1-36-02.webm	sh1-36	2	a	m	Dad	72	0.95	在玩什么？	4	4292
+sh1-36-03	sh1-36-03.webm	sh1-36	3	b	f	Mum	50	1.0	在和小狗玩，很高兴。	8	7692
+sh1-36-04	sh1-36-04.webm	sh1-36	4	a	m	Dad	72	0.95	现在十二点了，吃午饭吧。	10	9392
+sh1-36-05	sh1-36-05.webm	sh1-36	5	b	f	Mum	50	1.0	好，我去叫他们。	6	5992
+sh1-37-00	sh1-37-00.webm	sh1-37	0	a	f	Office staff	50	1.0	先生，您找谁？	5	5142
+sh1-37-01	sh1-37-01.webm	sh1-37	1	b	m	Visitor	64	1.0	我找白先生。	5	5142
+sh1-37-02	sh1-37-02.webm	sh1-37	2	a	f	Office staff	50	1.0	请坐，他现在有点儿忙。	9	8542
+sh1-37-03	sh1-37-03.webm	sh1-37	3	b	m	Visitor	64	1.0	没关系，我坐一下。	7	6842
+sh1-37-04	sh1-37-04.webm	sh1-37	4	a	f	Office staff	50	1.0	您要喝茶吗？	5	5142
+sh1-37-05	sh1-37-05.webm	sh1-37	5	b	m	Visitor	64	1.0	喝一杯水吧，谢谢。	7	6842
+sh1-38-00	sh1-38-00.webm	sh1-38	0	a	f	Student	14	1.0	这里有人吗？	5	5142
+sh1-38-01	sh1-38-01.webm	sh1-38	1	b	m	Student	72	0.95	没有人，你坐吧。	6	5992
+sh1-38-02	sh1-38-02.webm	sh1-38	2	a	f	Student	14	1.0	谢谢。你也是学生吗？	8	7692
+sh1-38-03	sh1-38-03.webm	sh1-38	3	b	m	Student	72	0.95	是，我是大学生。	6	5992
+sh1-38-04	sh1-38-04.webm	sh1-38	4	a	f	Student	14	1.0	你在这儿看什么书？	8	7692
+sh1-38-05	sh1-38-05.webm	sh1-38	5	b	m	Student	72	0.95	汉语书，你也来看看吧！	9	8542
+sh1-39-00	sh1-39-00.webm	sh1-39	0	a	f	Friend	30	0.95	这是你的新房间吗？	8	7692
+sh1-39-01	sh1-39-01.webm	sh1-39	1	b	m	Friend	94	1.0	是，我上个星期来这儿住。	10	9392
+sh1-39-02	sh1-39-02.webm	sh1-39	2	a	f	Friend	30	0.95	房间很大，也很新。	7	6842
+sh1-39-03	sh1-39-03.webm	sh1-39	3	b	m	Friend	94	1.0	对，一个月三千块。	7	6842
+sh1-39-04	sh1-39-04.webm	sh1-39	4	a	f	Friend	30	0.95	你的学校在哪儿？	7	6842
+sh1-39-05	sh1-39-05.webm	sh1-39	5	b	m	Friend	94	1.0	在前边。我很喜欢这儿！	9	8542
+sh1-40-00	sh1-40-00.webm	sh1-40	0	a	f	Daughter	50	1.0	爸爸，你怎么去公司？	8	7692
+sh1-40-01	sh1-40-01.webm	sh1-40	1	b	m	Dad	64	1.0	我开车去公司。	6	5992
+sh1-40-02	sh1-40-02.webm	sh1-40	2	a	f	Daughter	50	1.0	你能开车去我学校吗？	9	8542
+sh1-40-03	sh1-40-03.webm	sh1-40	3	b	m	Dad	64	1.0	可以，你几点上学？	7	6842
+sh1-40-04	sh1-40-04.webm	sh1-40	4	a	f	Daughter	50	1.0	八点。我现在去穿衣服。	9	8542
+sh1-40-05	sh1-40-05.webm	sh1-40	5	b	m	Dad	64	1.0	好，七点半在外边见。	8	7692
+sh2-01-00	sh2-01-00.webm	sh2-01	0	a	m	Friend	64	1.0	早上好！你每天都跑步吗？	10	9392
+sh2-01-01	sh2-01-01.webm	sh2-01	1	b	f	Friend	30	0.95	对，我每天早上跑半个小时。	11	10242
+sh2-01-02	sh2-01-02.webm	sh2-01	2	a	m	Friend	64	1.0	你跑得真快！	5	5142
+sh2-01-03	sh2-01-03.webm	sh2-01	3	b	f	Friend	30	0.95	还可以。你也想跑步吗？	9	8542
+sh2-01-04	sh2-01-04.webm	sh2-01	4	a	m	Friend	64	1.0	想，但是我跑得很慢。	8	7692
+sh2-01-05	sh2-01-05.webm	sh2-01	5	b	f	Friend	30	0.95	没关系，我们一起慢慢跑。	10	9392
+sh2-01-06	sh2-01-06.webm	sh2-01	6	a	m	Friend	64	1.0	好！明天早上六点，在门口见？	11	10242
+sh2-01-07	sh2-01-07.webm	sh2-01	7	b	f	Friend	30	0.95	好，明天见！	4	4292
+sh2-02-00	sh2-02-00.webm	sh2-02	0	a	m	Classmate	72	0.95	下课了，我们去打篮球，好吗？	11	10242
+sh2-02-01	sh2-02-01.webm	sh2-02	1	b	m	Classmate	94	1.0	好啊，我们叫小明一起去吧。	11	10242
+sh2-02-02	sh2-02-02.webm	sh2-02	2	a	m	Classmate	72	0.95	他已经在外面等我们了。	10	9392
+sh2-02-03	sh2-02-03.webm	sh2-02	3	b	m	Classmate	94	1.0	太好了，球在你那儿吗？	9	8542
+sh2-02-04	sh2-02-04.webm	sh2-02	4	a	m	Classmate	72	0.95	在我的书包里。	6	5992
+sh2-02-05	sh2-02-05.webm	sh2-02	5	b	m	Classmate	94	1.0	我们打一个小时吧，六点回家。	12	11092
+sh2-02-06	sh2-02-06.webm	sh2-02	6	a	m	Classmate	72	0.95	好，妈妈让我七点前回家。	10	9392
+sh2-02-07	sh2-02-07.webm	sh2-02	7	b	m	Classmate	94	1.0	那我们快走吧！	6	5992
+sh2-03-00	sh2-03-00.webm	sh2-03	0	a	m	Husband	94	1.0	快要八点了，我要看足球。	10	9392
+sh2-03-01	sh2-03-01.webm	sh2-03	1	b	f	Wife	14	1.0	足球有什么意思？	7	6842
+sh2-03-02	sh2-03-02.webm	sh2-03	2	a	m	Husband	94	1.0	很有意思！你跟我一起看吧。	11	10242
+sh2-03-03	sh2-03-03.webm	sh2-03	3	b	f	Wife	14	1.0	好吧，你给我介绍一下。	9	8542
+sh2-03-04	sh2-03-04.webm	sh2-03	4	a	m	Husband	94	1.0	大家都想让球进门。	8	7692
+sh2-03-05	sh2-03-05.webm	sh2-03	5	b	f	Wife	14	1.0	你看，那个人跑得真快！	9	8542
+sh2-03-06	sh2-03-06.webm	sh2-03	6	a	m	Husband	94	1.0	对，我最喜欢他了！	7	6842
+sh2-03-07	sh2-03-07.webm	sh2-03	7	b	f	Wife	14	1.0	现在我觉得足球有意思了。	11	10242
+sh2-04-00	sh2-04-00.webm	sh2-04	0	a	f	Friend	14	1.0	你学过游泳吗？	6	5992
+sh2-04-01	sh2-04-01.webm	sh2-04	1	b	m	Friend	72	0.95	没有，我不会游泳。	7	6842
+sh2-04-02	sh2-04-02.webm	sh2-04	2	a	f	Friend	14	1.0	我可以教你，我从小就会游。	11	10242
+sh2-04-03	sh2-04-03.webm	sh2-04	3	b	m	Friend	72	0.95	真的吗？什么时候学？	8	7692
+sh2-04-04	sh2-04-04.webm	sh2-04	4	a	f	Friend	14	1.0	星期六上午去，你准备好了吗？	12	11092
+sh2-04-05	sh2-04-05.webm	sh2-04	5	b	m	Friend	72	0.95	水冷不冷？	4	4292
+sh2-04-06	sh2-04-06.webm	sh2-04	6	a	f	Friend	14	1.0	不冷，很舒服，你会喜欢的。	10	9392
+sh2-04-07	sh2-04-07.webm	sh2-04	7	b	m	Friend	72	0.95	好，那我们星期六去游泳！	10	9392
+sh2-05-00	sh2-05-00.webm	sh2-05	0	a	m	Colleague	72	0.95	你怎么了？身体不舒服吗？	10	9392
+sh2-05-01	sh2-05-01.webm	sh2-05	1	b	f	Colleague	50	1.0	我头疼，昨天睡得很晚。	9	8542
+sh2-05-02	sh2-05-02.webm	sh2-05	2	a	m	Colleague	72	0.95	你吃药了吗？	5	5142
+sh2-05-03	sh2-05-03.webm	sh2-05	3	b	f	Colleague	50	1.0	还没有，我没有药。	7	6842
+sh2-05-04	sh2-05-04.webm	sh2-05	4	a	m	Colleague	72	0.95	楼下有一个药店，我去给你买。	12	11092
+sh2-05-05	sh2-05-05.webm	sh2-05	5	b	f	Colleague	50	1.0	谢谢你！因为工作太多，所以我很累。	14	12792
+sh2-05-06	sh2-05-06.webm	sh2-05	6	a	m	Colleague	72	0.95	今天早一点儿回家休息吧。	11	10242
+sh2-05-07	sh2-05-07.webm	sh2-05	7	b	f	Colleague	50	1.0	好，我下午四点就走。	8	7692
+sh2-06-00	sh2-06-00.webm	sh2-06	0	a	f	Classmate	50	1.0	明天就要考试了，你准备好了吗？	13	11942
+sh2-06-01	sh2-06-01.webm	sh2-06	1	b	m	Classmate	64	1.0	还没有，书我还没有看完。	10	9392
+sh2-06-02	sh2-06-02.webm	sh2-06	2	a	f	Classmate	50	1.0	还有多少没有看？	7	6842
+sh2-06-03	sh2-06-03.webm	sh2-06	3	b	m	Classmate	64	1.0	还有一半。	4	4292
+sh2-06-04	sh2-06-04.webm	sh2-06	4	a	f	Classmate	50	1.0	你今天晚上别玩手机了！	10	9392
+sh2-06-05	sh2-06-05.webm	sh2-06	5	b	m	Classmate	64	1.0	我知道。你能帮我看看这个题吗？	13	11942
+sh2-06-06	sh2-06-06.webm	sh2-06	6	a	f	Classmate	50	1.0	可以，这个题我会做。	8	7692
+sh2-06-07	sh2-06-07.webm	sh2-06	7	b	m	Classmate	64	1.0	太好了，谢谢你！	6	5992
+sh2-07-00	sh2-07-00.webm	sh2-07	0	a	f	Mum	14	1.0	今天考得怎么样？	7	6842
+sh2-07-01	sh2-07-01.webm	sh2-07	1	b	m	Son	72	0.95	考得很好，题不太多。	8	7692
+sh2-07-02	sh2-07-02.webm	sh2-07	2	a	f	Mum	14	1.0	有没有你不会的题？	8	7692
+sh2-07-03	sh2-07-03.webm	sh2-07	3	b	m	Son	72	0.95	有一个，我写错了。	7	6842
+sh2-07-04	sh2-07-04.webm	sh2-07	4	a	f	Mum	14	1.0	没关系，下次你就会了。	9	8542
+sh2-07-05	sh2-07-05.webm	sh2-07	5	b	m	Son	72	0.95	老师说星期五告诉我们。	10	9392
+sh2-07-06	sh2-07-06.webm	sh2-07	6	a	f	Mum	14	1.0	好。你想吃什么？我给你做。	10	9392
+sh2-07-07	sh2-07-07.webm	sh2-07	7	b	m	Son	72	0.95	我想吃鱼，谢谢妈妈！	8	7692
+sh2-08-00	sh2-08-00.webm	sh2-08	0	a	m	Classmate	72	0.95	很长时间没有看见你了！	10	9392
+sh2-08-01	sh2-08-01.webm	sh2-08	1	b	f	Classmate	50	1.0	是啊！明天就开学了。	8	7692
+sh2-08-02	sh2-08-02.webm	sh2-08	2	a	m	Classmate	72	0.95	你从哪儿回来的？	7	6842
+sh2-08-03	sh2-08-03.webm	sh2-08	3	b	f	Classmate	50	1.0	从奶奶家，我在那儿住了一个月。	13	11942
+sh2-08-04	sh2-08-04.webm	sh2-08	4	a	m	Classmate	72	0.95	我们的新教室在几楼？	9	8542
+sh2-08-05	sh2-08-05.webm	sh2-08	5	b	f	Classmate	50	1.0	在三楼，左边第二个。	8	7692
+sh2-08-06	sh2-08-06.webm	sh2-08	6	a	m	Classmate	72	0.95	你准备好书包了吗？	8	7692
+sh2-08-07	sh2-08-07.webm	sh2-08	7	b	f	Classmate	50	1.0	准备好了。明天七点半，学校门口见！	14	12792
+sh2-09-00	sh2-09-00.webm	sh2-09	0	a	m	Son	94	1.0	妈妈，我们什么时候去奶奶家？	12	11092
+sh2-09-01	sh2-09-01.webm	sh2-09	1	b	f	Mum	14	1.0	下个星期，我们在奶奶家过年。	12	11092
+sh2-09-02	sh2-09-02.webm	sh2-09	2	a	m	Son	94	1.0	太好了！爷爷也在吗？	8	7692
+sh2-09-03	sh2-09-03.webm	sh2-09	3	b	f	Mum	14	1.0	在，他们都很想你。	7	6842
+sh2-09-04	sh2-09-04.webm	sh2-09	4	a	m	Son	94	1.0	我们给他们买什么？	8	7692
+sh2-09-05	sh2-09-05.webm	sh2-09	5	b	f	Mum	14	1.0	买一些水果、牛奶什么的。	10	9392
+sh2-09-06	sh2-09-06.webm	sh2-09	6	a	m	Son	94	1.0	我想给奶奶画花。	7	6842
+sh2-09-07	sh2-09-07.webm	sh2-09	7	b	f	Mum	14	1.0	真好，奶奶会很高兴的！	9	8542
+sh2-10-00	sh2-10-00.webm	sh2-10	0	a	f	Friend	14	1.0	星期六是小明的生日。	9	8542
+sh2-10-01	sh2-10-01.webm	sh2-10	1	b	m	Friend	72	0.95	我们在家给他过生日，怎么样？	12	11092
+sh2-10-02	sh2-10-02.webm	sh2-10	2	a	f	Friend	14	1.0	好啊！你会做饭吗？	7	6842
+sh2-10-03	sh2-10-03.webm	sh2-10	3	b	m	Friend	72	0.95	会一点儿，我做鱼和肉吧。	10	9392
+sh2-10-04	sh2-10-04.webm	sh2-10	4	a	f	Friend	14	1.0	我去商场买水果和奶茶。	10	9392
+sh2-10-05	sh2-10-05.webm	sh2-10	5	b	m	Friend	72	0.95	我们还要请谁？	6	5992
+sh2-10-06	sh2-10-06.webm	sh2-10	6	a	f	Friend	14	1.0	请他的同学，七八个人吧。	10	9392
+sh2-10-07	sh2-10-07.webm	sh2-10	7	b	m	Friend	72	0.95	好，我们别告诉他！	7	6842
+sh2-11-00	sh2-11-00.webm	sh2-11	0	a	m	Colleague	72	0.95	你家离公司远吗？	7	6842
+sh2-11-01	sh2-11-01.webm	sh2-11	1	b	f	Colleague	50	1.0	不太远，坐地铁二十分钟。	10	9392
+sh2-11-02	sh2-11-02.webm	sh2-11	2	a	m	Colleague	72	0.95	地铁里人多吗？	6	5992
+sh2-11-03	sh2-11-03.webm	sh2-11	3	b	f	Colleague	50	1.0	早上人非常多，我经常站着。	11	10242
+sh2-11-04	sh2-11-04.webm	sh2-11	4	a	m	Colleague	72	0.95	我坐公交车，路上要一个小时。	12	11092
+sh2-11-05	sh2-11-05.webm	sh2-11	5	b	f	Colleague	50	1.0	太长了！你也坐地铁吧。	9	8542
+sh2-11-06	sh2-11-06.webm	sh2-11	6	a	m	Colleague	72	0.95	但是我家离地铁站很远。	10	9392
+sh2-11-07	sh2-11-07.webm	sh2-11	7	b	f	Colleague	50	1.0	那你早上跑步去车站吧！	10	9392
+sh2-12-00	sh2-12-00.webm	sh2-12	0	a	f	Passenger	50	1.0	请问，十路车来了吗？	8	7692
+sh2-12-01	sh2-12-01.webm	sh2-12	1	b	m	Passenger	64	1.0	还没有，我也在等十路。	9	8542
+sh2-12-02	sh2-12-02.webm	sh2-12	2	a	f	Passenger	50	1.0	你等了多长时间了？	8	7692
+sh2-12-03	sh2-12-03.webm	sh2-12	3	b	m	Passenger	64	1.0	十五分钟了。可能路上车很多。	12	11092
+sh2-12-04	sh2-12-04.webm	sh2-12	4	a	f	Passenger	50	1.0	我九点要上班，快要晚了。	10	9392
+sh2-12-05	sh2-12-05.webm	sh2-12	5	b	m	Passenger	64	1.0	你可以打车，那边有出租车。	11	10242
+sh2-12-06	sh2-12-06.webm	sh2-12	6	a	f	Passenger	50	1.0	好，谢谢你！	4	4292
+sh2-12-07	sh2-12-07.webm	sh2-12	7	b	m	Passenger	64	1.0	不客气。啊，十路车来了！	9	8542
+sh2-13-00	sh2-13-00.webm	sh2-13	0	a	m	Husband	64	1.0	你的飞机几点？	6	5992
+sh2-13-01	sh2-13-01.webm	sh2-13	1	b	f	Wife	30	0.95	下午三点，我一点要到机场。	11	10242
+sh2-13-02	sh2-13-02.webm	sh2-13	2	a	m	Husband	64	1.0	我开车送你去吧。	7	6842
+sh2-13-03	sh2-13-03.webm	sh2-13	3	b	f	Wife	30	0.95	太好了！机票在你那儿吗？	10	9392
+sh2-13-04	sh2-13-04.webm	sh2-13	4	a	m	Husband	64	1.0	在你的手机里。	6	5992
+sh2-13-05	sh2-13-05.webm	sh2-13	5	b	f	Wife	30	0.95	对，我忘了。我们几点走？	9	8542
+sh2-13-06	sh2-13-06.webm	sh2-13	6	a	m	Husband	64	1.0	十二点走，路上要一个小时。	11	10242
+sh2-13-07	sh2-13-07.webm	sh2-13	7	b	f	Wife	30	0.95	好，我现在就去准备。	8	7692
+sh2-14-00	sh2-14-00.webm	sh2-14	0	a	f	Colleague	30	0.95	你是什么时候回来的？	9	8542
+sh2-14-01	sh2-14-01.webm	sh2-14	1	b	m	Colleague	94	1.0	我是昨天晚上回来的。	9	8542
+sh2-14-02	sh2-14-02.webm	sh2-14	2	a	f	Colleague	30	0.95	旅游怎么样？好玩儿吗？	9	8542
+sh2-14-03	sh2-14-03.webm	sh2-14	3	b	m	Colleague	94	1.0	非常好玩儿，我每天都在外面玩。	13	11942
+sh2-14-04	sh2-14-04.webm	sh2-14	4	a	f	Colleague	30	0.95	那儿的东西贵不贵？	8	7692
+sh2-14-05	sh2-14-05.webm	sh2-14	5	b	m	Colleague	94	1.0	不贵，吃饭很便宜。	7	6842
+sh2-14-06	sh2-14-06.webm	sh2-14	6	a	f	Colleague	30	0.95	我也想去那儿旅游。	8	7692
+sh2-14-07	sh2-14-07.webm	sh2-14	7	b	m	Colleague	94	1.0	好啊，下次我们一起去！	9	8542
+sh2-15-00	sh2-15-00.webm	sh2-15	0	a	m	Older brother	94	1.0	你在做什么？	5	5142
+sh2-15-01	sh2-15-01.webm	sh2-15	1	b	f	Younger sister	14	1.0	我在网上跟朋友说话。	9	8542
+sh2-15-02	sh2-15-02.webm	sh2-15	2	a	m	Older brother	94	1.0	是外国朋友吗？	6	5992
+sh2-15-03	sh2-15-03.webm	sh2-15	3	b	f	Younger sister	14	1.0	对，一个中国女孩儿，她教我汉语。	13	11942
+sh2-15-04	sh2-15-04.webm	sh2-15	4	a	m	Older brother	94	1.0	为什么不去上课？	7	6842
+sh2-15-05	sh2-15-05.webm	sh2-15	5	b	f	Younger sister	14	1.0	因为在网上学不要钱！	9	8542
+sh2-15-06	sh2-15-06.webm	sh2-15	6	a	m	Older brother	94	1.0	那你教她什么？	6	5992
+sh2-15-07	sh2-15-07.webm	sh2-15	7	b	f	Younger sister	14	1.0	我教她做我家的菜，她很喜欢！	12	11092
+sh2-16-00	sh2-16-00.webm	sh2-16	0	a	f	Older sister	14	1.0	你的新裤子真好看！	8	7692
+sh2-16-01	sh2-16-01.webm	sh2-16	1	b	m	Younger brother	72	0.95	谢谢，我是在网上买的。	9	8542
+sh2-16-02	sh2-16-02.webm	sh2-16	2	a	f	Older sister	14	1.0	网上的东西怎么样？	8	7692
+sh2-16-03	sh2-16-03.webm	sh2-16	3	b	m	Younger brother	72	0.95	很不错，比商店便宜一点儿。	11	10242
+sh2-16-04	sh2-16-04.webm	sh2-16	4	a	f	Older sister	14	1.0	多长时间能到？	6	5992
+sh2-16-05	sh2-16-05.webm	sh2-16	5	b	m	Younger brother	72	0.95	两天就到了。	5	5142
+sh2-16-06	sh2-16-06.webm	sh2-16	6	a	f	Older sister	14	1.0	你能帮我也买一条吗？我要黑色的。	14	12792
+sh2-16-07	sh2-16-07.webm	sh2-16	7	b	m	Younger brother	72	0.95	好，我现在就在网上买。	9	8542
+sh2-17-00	sh2-17-00.webm	sh2-17	0	a	m	Dad	72	0.95	你在画什么？	5	5142
+sh2-17-01	sh2-17-01.webm	sh2-17	1	b	f	Daughter	50	1.0	我在画我们家。	6	5992
+sh2-17-02	sh2-17-02.webm	sh2-17	2	a	m	Dad	72	0.95	这个高个子的人是谁？	9	8542
+sh2-17-03	sh2-17-03.webm	sh2-17	3	b	f	Daughter	50	1.0	是你啊，爸爸！	5	5142
+sh2-17-04	sh2-17-04.webm	sh2-17	4	a	m	Dad	72	0.95	我有这么高吗？	6	5992
+sh2-17-05	sh2-17-05.webm	sh2-17	5	b	f	Daughter	50	1.0	对，你比妈妈高很多。	8	7692
+sh2-17-06	sh2-17-06.webm	sh2-17	6	a	m	Dad	72	0.95	那个笑着的女孩儿是你吧？	11	10242
+sh2-17-07	sh2-17-07.webm	sh2-17	7	b	f	Daughter	50	1.0	是我！这画送给你，爸爸。	9	8542
+sh2-18-00	sh2-18-00.webm	sh2-18	0	a	f	Friend	50	1.0	你星期三晚上有时间吗？	10	9392
+sh2-18-01	sh2-18-01.webm	sh2-18	1	b	m	Friend	64	1.0	有，什么事？	4	4292
+sh2-18-02	sh2-18-02.webm	sh2-18	2	a	f	Friend	50	1.0	我想去学跳舞，你跟我一起去吧。	13	11942
+sh2-18-03	sh2-18-03.webm	sh2-18	3	b	m	Friend	64	1.0	我不会跳舞，一跳舞就累。	10	9392
+sh2-18-04	sh2-18-04.webm	sh2-18	4	a	f	Friend	50	1.0	没关系，老师教得很好。	9	8542
+sh2-18-05	sh2-18-05.webm	sh2-18	5	b	m	Friend	64	1.0	一个星期去几次？	7	6842
+sh2-18-06	sh2-18-06.webm	sh2-18	6	a	f	Friend	50	1.0	两次，每次一个小时。	8	7692
+sh2-18-07	sh2-18-07.webm	sh2-18	7	b	m	Friend	64	1.0	好吧，我跟你去看看。	8	7692
+sh2-19-00	sh2-19-00.webm	sh2-19	0	a	m	Grandpa	64	1.0	我的手表呢？我没有找到。	10	9392
+sh2-19-01	sh2-19-01.webm	sh2-19	1	b	f	Granddaughter	30	0.95	爷爷，您早上出门了吗？	9	8542
+sh2-19-02	sh2-19-02.webm	sh2-19	2	a	m	Grandpa	64	1.0	出去了，我去买了鱼。	8	7692
+sh2-19-03	sh2-19-03.webm	sh2-19	3	b	f	Granddaughter	30	0.95	回来的时候，您洗手了吗？	10	9392
+sh2-19-04	sh2-19-04.webm	sh2-19	4	a	m	Grandpa	64	1.0	洗了，在洗手间。	6	5992
+sh2-19-05	sh2-19-05.webm	sh2-19	5	b	f	Granddaughter	30	0.95	我去洗手间看看……在这儿！	10	9392
+sh2-19-06	sh2-19-06.webm	sh2-19	6	a	m	Grandpa	64	1.0	太好了！快拿过来。	7	6842
+sh2-19-07	sh2-19-07.webm	sh2-19	7	b	f	Granddaughter	30	0.95	给您，下次别忘了！	7	6842
+sh2-20-00	sh2-20-00.webm	sh2-20	0	a	m	Young man	72	0.95	您好，我帮您拿上去吧。	9	8542
+sh2-20-01	sh2-20-01.webm	sh2-20	1	b	f	Older woman	50	1.0	太谢谢你了！东西很多。	9	8542
+sh2-20-02	sh2-20-02.webm	sh2-20	2	a	m	Young man	72	0.95	您住几楼？	4	4292
+sh2-20-03	sh2-20-03.webm	sh2-20	3	b	f	Older woman	50	1.0	六楼，有点儿高。	6	5992
+sh2-20-04	sh2-20-04.webm	sh2-20	4	a	m	Young man	72	0.95	没关系，我每天都跑步。	9	8542
+sh2-20-05	sh2-20-05.webm	sh2-20	5	b	f	Older woman	50	1.0	你是新来的吗？我没有见过你。	12	11092
+sh2-20-06	sh2-20-06.webm	sh2-20	6	a	m	Young man	72	0.95	对，我上个月住进来的。	9	8542
+sh2-20-07	sh2-20-07.webm	sh2-20	7	b	f	Older woman	50	1.0	有时间来我家喝茶吧！	9	8542
+sh2-21-00	sh2-21-00.webm	sh2-21	0	a	f	Customer	50	1.0	这个包有几个颜色？	8	7692
+sh2-21-01	sh2-21-01.webm	sh2-21	1	b	m	Shop assistant	64	1.0	有三个：红色、黑色和白色。	10	9392
+sh2-21-02	sh2-21-02.webm	sh2-21	2	a	f	Customer	50	1.0	红色的好看还是黑色的好看？	12	11092
+sh2-21-03	sh2-21-03.webm	sh2-21	3	b	m	Shop assistant	64	1.0	都好看，买黑色的人最多。	10	9392
+sh2-21-04	sh2-21-04.webm	sh2-21	4	a	f	Customer	50	1.0	我的衣服很多是黑色的。	10	9392
+sh2-21-05	sh2-21-05.webm	sh2-21	5	b	m	Shop assistant	64	1.0	那您买红色的吧，很漂亮。	10	9392
+sh2-21-06	sh2-21-06.webm	sh2-21	6	a	f	Customer	50	1.0	好，就要红色的！	6	5992
+sh2-21-07	sh2-21-07.webm	sh2-21	7	b	m	Shop assistant	64	1.0	好的，两百八十块，谢谢您！	10	9392
+sh2-22-00	sh2-22-00.webm	sh2-22	0	a	m	Classmate	64	1.0	快一点儿！要上课了！	8	7692
+sh2-22-01	sh2-22-01.webm	sh2-22	1	b	f	Classmate	30	0.95	几点了？	3	3442
+sh2-22-02	sh2-22-02.webm	sh2-22	2	a	m	Classmate	64	1.0	七点五十五了，八点上课。	10	9392
+sh2-22-03	sh2-22-03.webm	sh2-22	3	b	f	Classmate	30	0.95	我们的教室在哪儿？	8	7692
+sh2-22-04	sh2-22-04.webm	sh2-22	4	a	m	Classmate	64	1.0	往前走，再往右，是二楼。	9	8542
+sh2-22-05	sh2-22-05.webm	sh2-22	5	b	f	Classmate	30	0.95	你跑得太快了，等等我！	9	8542
+sh2-22-06	sh2-22-06.webm	sh2-22	6	a	m	Classmate	64	1.0	我们到了，老师还没有来！	10	9392
+sh2-22-07	sh2-22-07.webm	sh2-22	7	b	f	Classmate	30	0.95	太好了，我们没有晚！	8	7692
+sh2-23-00	sh2-23-00.webm	sh2-23	0	a	f	Colleague	30	0.95	你的眼睛怎么了？	7	6842
+sh2-23-01	sh2-23-01.webm	sh2-23	1	b	m	Colleague	94	1.0	有点儿疼，我看手机看了很长时间。	14	12792
+sh2-23-02	sh2-23-02.webm	sh2-23	2	a	f	Colleague	30	0.95	你每天看多长时间？	8	7692
+sh2-23-03	sh2-23-03.webm	sh2-23	3	b	m	Colleague	94	1.0	六七个小时吧，因为工作。	10	9392
+sh2-23-04	sh2-23-04.webm	sh2-23	4	a	f	Colleague	30	0.95	太长了！你还是休息一下吧。	11	10242
+sh2-23-05	sh2-23-05.webm	sh2-23	5	b	m	Colleague	94	1.0	好，我去外面走走。	7	6842
+sh2-23-06	sh2-23-06.webm	sh2-23	6	a	f	Colleague	30	0.95	多看看远一点儿的东西。	10	9392
+sh2-23-07	sh2-23-07.webm	sh2-23	7	b	m	Colleague	94	1.0	好的，谢谢你告诉我。	8	7692
+sh2-24-00	sh2-24-00.webm	sh2-24	0	a	f	Wife	50	1.0	晚上吃鱼还是吃肉？	8	7692
+sh2-24-01	sh2-24-01.webm	sh2-24	1	b	m	Husband	64	1.0	吃鱼吧，我很长时间没有吃鱼了。	13	11942
+sh2-24-02	sh2-24-02.webm	sh2-24	2	a	f	Wife	50	1.0	你会做鱼吗？	5	5142
+sh2-24-03	sh2-24-03.webm	sh2-24	3	b	m	Husband	64	1.0	会啊，我从小就跟妈妈学。	10	9392
+sh2-24-04	sh2-24-04.webm	sh2-24	4	a	f	Wife	50	1.0	好，你做鱼，我做米饭。	8	7692
+sh2-24-05	sh2-24-05.webm	sh2-24	5	b	m	Husband	64	1.0	家里还有菜吗？	6	5992
+sh2-24-06	sh2-24-06.webm	sh2-24	6	a	f	Wife	50	1.0	没有了，我出去买一点儿吧。	11	10242
+sh2-24-07	sh2-24-07.webm	sh2-24	7	b	m	Husband	64	1.0	好，路上慢一点儿，外面下雨。	11	10242
+sh2-25-00	sh2-25-00.webm	sh2-25	0	a	m	Student	64	1.0	老师，你看！一只鸟飞进来了！	11	10242
+sh2-25-01	sh2-25-01.webm	sh2-25	1	b	f	Teacher	30	0.95	大家别动，也别说话。	8	7692
+sh2-25-02	sh2-25-02.webm	sh2-25	2	a	m	Student	64	1.0	它是从哪儿进来的？	8	7692
+sh2-25-03	sh2-25-03.webm	sh2-25	3	b	f	Teacher	30	0.95	从后面的门进来的。	8	7692
+sh2-25-04	sh2-25-04.webm	sh2-25	4	a	m	Student	64	1.0	它很小，很漂亮。	6	5992
+sh2-25-05	sh2-25-05.webm	sh2-25	5	b	f	Teacher	30	0.95	我们打开门，让它飞出去。	10	9392
+sh2-25-06	sh2-25-06.webm	sh2-25	6	a	m	Student	64	1.0	它飞出去了！再见，小鸟！	9	8542
+sh2-25-07	sh2-25-07.webm	sh2-25	7	b	f	Teacher	30	0.95	好，现在我们开始上课。	9	8542
+sh2-26-00	sh2-26-00.webm	sh2-26	0	a	f	Granddaughter	30	0.95	爷爷，您的花真漂亮！	8	7692
+sh2-26-01	sh2-26-01.webm	sh2-26	1	b	m	Grandpa	94	1.0	谢谢！你看，红色的花开着呢。	11	10242
+sh2-26-02	sh2-26-02.webm	sh2-26	2	a	f	Granddaughter	30	0.95	您每天都给花喝水吗？	9	8542
+sh2-26-03	sh2-26-03.webm	sh2-26	3	b	m	Grandpa	94	1.0	对，早上一次，晚上一次。	9	8542
+sh2-26-04	sh2-26-04.webm	sh2-26	4	a	f	Granddaughter	30	0.95	我能帮您给花喝水吗？	9	8542
+sh2-26-05	sh2-26-05.webm	sh2-26	5	b	m	Grandpa	94	1.0	好啊，你拿这个，慢一点儿。	10	9392
+sh2-26-06	sh2-26-06.webm	sh2-26	6	a	f	Granddaughter	30	0.95	这样可以吗？	5	5142
+sh2-26-07	sh2-26-07.webm	sh2-26	7	b	m	Grandpa	94	1.0	很好！你做得非常好。	8	7692
+sh2-27-00	sh2-27-00.webm	sh2-27	0	a	m	Friend	94	1.0	我的手机坏了。	6	5992
+sh2-27-01	sh2-27-01.webm	sh2-27	1	b	f	Friend	14	1.0	怎么坏了？	4	4292
+sh2-27-02	sh2-27-02.webm	sh2-27	2	a	m	Friend	94	1.0	我不知道，它不能打电话了。	11	10242
+sh2-27-03	sh2-27-03.webm	sh2-27	3	b	f	Friend	14	1.0	你要给谁打电话吗？	8	7692
+sh2-27-04	sh2-27-04.webm	sh2-27	4	a	m	Friend	94	1.0	我想给我妈妈打个电话。	10	9392
+sh2-27-05	sh2-27-05.webm	sh2-27	5	b	f	Friend	14	1.0	你拿我的手机打吧。	8	7692
+sh2-27-06	sh2-27-06.webm	sh2-27	6	a	m	Friend	94	1.0	谢谢！明天我去买一个新的。	11	10242
+sh2-27-07	sh2-27-07.webm	sh2-27	7	b	f	Friend	14	1.0	我知道一个商场，手机很便宜。	12	11092
+sh2-28-00	sh2-28-00.webm	sh2-28	0	a	f	Learner	14	1.0	这个词是什么意思？	8	7692
+sh2-28-01	sh2-28-01.webm	sh2-28	1	b	m	Chinese friend	72	0.95	哪个词？我看看。	6	5992
+sh2-28-02	sh2-28-02.webm	sh2-28	2	a	f	Learner	14	1.0	这个，“不错”。	4	4292
+sh2-28-03	sh2-28-03.webm	sh2-28	3	b	m	Chinese friend	72	0.95	“不错”就是“很好”的意思。	9	8542
+sh2-28-04	sh2-28-04.webm	sh2-28	4	a	f	Learner	14	1.0	我可以这样说吗：“你的汉语不错”？	13	11942
+sh2-28-05	sh2-28-05.webm	sh2-28	5	b	m	Chinese friend	72	0.95	可以！你说得很对。	7	6842
+sh2-28-06	sh2-28-06.webm	sh2-28	6	a	f	Learner	14	1.0	你教得真好，谢谢！	7	6842
+sh2-28-07	sh2-28-07.webm	sh2-28	7	b	m	Chinese friend	72	0.95	不客气，你的汉语也不错！	10	9392
+sh2-29-00	sh2-29-00.webm	sh2-29	0	a	m	Friend	72	0.95	让我介绍一下，这是我的同学。	12	11092
+sh2-29-01	sh2-29-01.webm	sh2-29	1	b	f	Friend	50	1.0	你好，我姓高。	5	5142
+sh2-29-02	sh2-29-02.webm	sh2-29	2	a	m	Friend	72	0.95	他从外国来，来中国一年了。	11	10242
+sh2-29-03	sh2-29-03.webm	sh2-29	3	b	f	Friend	50	1.0	他的汉语说得怎么样？	9	8542
+sh2-29-04	sh2-29-04.webm	sh2-29	4	a	m	Friend	72	0.95	说得非常好，比我说得好！	10	9392
+sh2-29-05	sh2-29-05.webm	sh2-29	5	b	f	Friend	50	1.0	他喜欢什么？	5	5142
+sh2-29-06	sh2-29-06.webm	sh2-29	6	a	m	Friend	72	0.95	他喜欢踢足球，也喜欢唱歌。	11	10242
+sh2-29-07	sh2-29-07.webm	sh2-29	7	b	f	Friend	50	1.0	我也是！下次我们一起去唱歌吧。	13	11942
+sh2-30-00	sh2-30-00.webm	sh2-30	0	a	f	Mum's friend	50	1.0	你都这么高了！	6	5992
+sh2-30-01	sh2-30-01.webm	sh2-30	1	b	m	Teenager	64	1.0	是啊，我比妈妈高了。	8	7692
+sh2-30-02	sh2-30-02.webm	sh2-30	2	a	f	Mum's friend	50	1.0	你今年多大了？	6	5992
+sh2-30-03	sh2-30-03.webm	sh2-30	3	b	m	Teenager	64	1.0	十五岁了，上高中了。	8	7692
+sh2-30-04	sh2-30-04.webm	sh2-30	4	a	f	Mum's friend	50	1.0	我记得你小时候个子很小。	11	10242
+sh2-30-05	sh2-30-05.webm	sh2-30	5	b	m	Teenager	64	1.0	我每天打篮球，所以个子高了。	12	11092
+sh2-30-06	sh2-30-06.webm	sh2-30	6	a	f	Mum's friend	50	1.0	真好！学习忙不忙？	7	6842
+sh2-30-07	sh2-30-07.webm	sh2-30	7	b	m	Teenager	64	1.0	有点儿忙。考试完了，我去看您！	12	11092
+sh2-31-00	sh2-31-00.webm	sh2-31	0	a	m	Friend	64	1.0	星期天的足球票，你买了吗？	11	10242
+sh2-31-01	sh2-31-01.webm	sh2-31	1	b	m	Friend	72	0.95	买了，在网上买的。	7	6842
+sh2-31-02	sh2-31-02.webm	sh2-31	2	a	m	Friend	64	1.0	票多少钱？	4	4292
+sh2-31-03	sh2-31-03.webm	sh2-31	3	b	m	Friend	72	0.95	一百多块，不太贵。	7	6842
+sh2-31-04	sh2-31-04.webm	sh2-31	4	a	m	Friend	64	1.0	会有很多人吗？	6	5992
+sh2-31-05	sh2-31-05.webm	sh2-31	5	b	m	Friend	72	0.95	可能有两万多人。	7	6842
+sh2-31-06	sh2-31-06.webm	sh2-31	6	a	m	Friend	64	1.0	那我们早一点儿出门吧。	10	9392
+sh2-31-07	sh2-31-07.webm	sh2-31	7	b	m	Friend	72	0.95	好，下午一点在车站见。	9	8542
+sh2-32-00	sh2-32-00.webm	sh2-32	0	a	f	Wife	30	0.95	你准备好了吗？我们要出门了。	12	11092
+sh2-32-01	sh2-32-01.webm	sh2-32	1	b	m	Husband	94	1.0	快好了，我在找手表。	8	7692
+sh2-32-02	sh2-32-02.webm	sh2-32	2	a	f	Wife	30	0.95	在床上，我看见了。	7	6842
+sh2-32-03	sh2-32-03.webm	sh2-32	3	b	m	Husband	94	1.0	在这儿。门票你拿了吗？	9	8542
+sh2-32-04	sh2-32-04.webm	sh2-32	4	a	f	Wife	30	0.95	在我的手机里。	6	5992
+sh2-32-05	sh2-32-05.webm	sh2-32	5	b	m	Husband	94	1.0	好，我们走吧。外面冷不冷？	10	9392
+sh2-32-06	sh2-32-06.webm	sh2-32	6	a	f	Wife	30	0.95	有点儿冷，你穿上这个吧。	10	9392
+sh2-32-07	sh2-32-07.webm	sh2-32	7	b	m	Husband	94	1.0	谢谢，现在可以走了。	8	7692
+sh2-33-00	sh2-33-00.webm	sh2-33	0	a	f	Friend	50	1.0	喂，你到车站了吗？	7	6842
+sh2-33-01	sh2-33-01.webm	sh2-33	1	b	m	Friend	64	1.0	到了，我在门口。你在哪儿？	10	9392
+sh2-33-02	sh2-33-02.webm	sh2-33	2	a	f	Friend	50	1.0	我也在门口，我怎么没有看见你？	13	11942
+sh2-33-03	sh2-33-03.webm	sh2-33	3	b	m	Friend	64	1.0	这个车站有两个门口。	9	8542
+sh2-33-04	sh2-33-04.webm	sh2-33	4	a	f	Friend	50	1.0	我在左边的门口，旁边有咖啡店。	13	11942
+sh2-33-05	sh2-33-05.webm	sh2-33	5	b	m	Friend	64	1.0	我在右边。你等一下，我过去。	11	10242
+sh2-33-06	sh2-33-06.webm	sh2-33	6	a	f	Friend	50	1.0	好，我在这儿等你。	7	6842
+sh2-33-07	sh2-33-07.webm	sh2-33	7	b	m	Friend	64	1.0	我看见你了！	5	5142
+sh2-34-00	sh2-34-00.webm	sh2-34	0	a	m	Flatmate	64	1.0	今天是晴天，我们洗衣服吧。	11	10242
+sh2-34-01	sh2-34-01.webm	sh2-34	1	b	f	Flatmate	30	0.95	好，你的衣服很多吧？	8	7692
+sh2-34-02	sh2-34-02.webm	sh2-34	2	a	m	Flatmate	64	1.0	是不是太多了？你看。	8	7692
+sh2-34-03	sh2-34-03.webm	sh2-34	3	b	f	Flatmate	30	0.95	这么多！你多长时间没有洗了？	12	11092
+sh2-34-04	sh2-34-04.webm	sh2-34	4	a	m	Flatmate	64	1.0	两个星期，我太忙了。	8	7692
+sh2-34-05	sh2-34-05.webm	sh2-34	5	b	f	Flatmate	30	0.95	那你洗白色的，我洗黑色的。	11	10242
+sh2-34-06	sh2-34-06.webm	sh2-34	6	a	m	Flatmate	64	1.0	好，下午衣服就可以穿了。	10	9392
+sh2-34-07	sh2-34-07.webm	sh2-34	7	b	f	Flatmate	30	0.95	下次别等两个星期了！	9	8542
+sh2-35-00	sh2-35-00.webm	sh2-35	0	a	f	Wife	30	0.95	今天星期天，你想做什么？	10	9392
+sh2-35-01	sh2-35-01.webm	sh2-35	1	b	m	Husband	94	1.0	我不想出门，太累了。	8	7692
+sh2-35-02	sh2-35-02.webm	sh2-35	2	a	f	Wife	30	0.95	那我们在家看电影吧。	9	8542
+sh2-35-03	sh2-35-03.webm	sh2-35	3	b	m	Husband	94	1.0	好，我想坐在床上看。	8	7692
+sh2-35-04	sh2-35-04.webm	sh2-35	4	a	f	Wife	30	0.95	你要喝什么？咖啡还是茶？	10	9392
+sh2-35-05	sh2-35-05.webm	sh2-35	5	b	m	Husband	94	1.0	绿茶吧，我不想喝咖啡。	9	8542
+sh2-35-06	sh2-35-06.webm	sh2-35	6	a	f	Wife	30	0.95	虽然没有出门，但是今天很舒服。	13	11942
+sh2-35-07	sh2-35-07.webm	sh2-35	7	b	m	Husband	94	1.0	对，有时休息一天很好。	9	8542
+sh2-36-00	sh2-36-00.webm	sh2-36	0	a	m	Friend	94	1.0	你明年想出国吗？	7	6842
+sh2-36-01	sh2-36-01.webm	sh2-36	1	b	f	Friend	14	1.0	想，我想去中国学习。	8	7692
+sh2-36-02	sh2-36-02.webm	sh2-36	2	a	m	Friend	94	1.0	为什么是中国？	6	5992
+sh2-36-03	sh2-36-03.webm	sh2-36	3	b	f	Friend	14	1.0	我从小就喜欢中国菜和汉字。	12	11092
+sh2-36-04	sh2-36-04.webm	sh2-36	4	a	m	Friend	94	1.0	你想去哪个大学？	7	6842
+sh2-36-05	sh2-36-05.webm	sh2-36	5	b	f	Friend	14	1.0	就是我姐姐的大学，她在那儿学习。	14	12792
+sh2-36-06	sh2-36-06.webm	sh2-36	6	a	m	Friend	94	1.0	太好了，你有姐姐在那儿。	10	9392
+sh2-36-07	sh2-36-07.webm	sh2-36	7	b	f	Friend	14	1.0	是啊，所以我很高兴。	8	7692
+sh2-37-00	sh2-37-00.webm	sh2-37	0	a	f	Grandma	14	1.0	孩子，你能教我上网吗？	9	8542
+sh2-37-01	sh2-37-01.webm	sh2-37	1	b	m	Grandson	72	0.95	可以，奶奶，您想做什么？	9	8542
+sh2-37-02	sh2-37-02.webm	sh2-37	2	a	f	Grandma	14	1.0	我想在网上看电视。	8	7692
+sh2-37-03	sh2-37-03.webm	sh2-37	3	b	m	Grandson	72	0.95	您看，打开这个，就可以看了。	11	10242
+sh2-37-04	sh2-37-04.webm	sh2-37	4	a	f	Grandma	14	1.0	这么快！但是字太小了。	9	8542
+sh2-37-05	sh2-37-05.webm	sh2-37	5	b	m	Grandson	72	0.95	我让字大一点儿，您看看。	10	9392
+sh2-37-06	sh2-37-06.webm	sh2-37	6	a	f	Grandma	14	1.0	现在好了，我能看见了。	9	8542
+sh2-37-07	sh2-37-07.webm	sh2-37	7	b	m	Grandson	72	0.95	您有问题就给我打电话。	10	9392
+sh2-38-00	sh2-38-00.webm	sh2-38	0	a	f	Mum	30	0.95	喂，你的书包在家里！	8	7692
+sh2-38-01	sh2-38-01.webm	sh2-38	1	b	m	Son	94	1.0	啊！我忘了拿。	5	5142
+sh2-38-02	sh2-38-02.webm	sh2-38	2	a	f	Mum	30	0.95	你现在在哪儿？	6	5992
+sh2-38-03	sh2-38-03.webm	sh2-38	3	b	m	Son	94	1.0	在学校门口。今天要考试！	10	9392
+sh2-38-04	sh2-38-04.webm	sh2-38	4	a	f	Mum	30	0.95	我给你送过去，你在门口等我。	12	11092
+sh2-38-05	sh2-38-05.webm	sh2-38	5	b	m	Son	94	1.0	谢谢妈妈！你要多长时间？	10	9392
+sh2-38-06	sh2-38-06.webm	sh2-38	6	a	f	Mum	30	0.95	我打车去，十分钟就到。	9	8542
+sh2-38-07	sh2-38-07.webm	sh2-38	7	b	m	Son	94	1.0	好，老师让我们八点进教室。	11	10242
+sh2-39-00	sh2-39-00.webm	sh2-39	0	a	m	Young man	94	1.0	您坐这儿吧。	5	5142
+sh2-39-01	sh2-39-01.webm	sh2-39	1	b	f	Older woman	14	1.0	谢谢！你不坐吗？	6	5992
+sh2-39-02	sh2-39-02.webm	sh2-39	2	a	m	Young man	94	1.0	我站着就可以，我很快就下车。	12	11092
+sh2-39-03	sh2-39-03.webm	sh2-39	3	b	f	Older woman	14	1.0	你在哪儿下车？	6	5992
+sh2-39-04	sh2-39-04.webm	sh2-39	4	a	m	Young man	94	1.0	下一站，我去医院看我奶奶。	11	10242
+sh2-39-05	sh2-39-05.webm	sh2-39	5	b	f	Older woman	14	1.0	你奶奶身体怎么样？	8	7692
+sh2-39-06	sh2-39-06.webm	sh2-39	6	a	m	Young man	94	1.0	已经好一点儿了，谢谢。	9	8542
+sh2-39-07	sh2-39-07.webm	sh2-39	7	b	f	Older woman	14	1.0	那就好！你快去吧。	7	6842
+sh2-40-00	sh2-40-00.webm	sh2-40	0	a	f	Classmate	14	1.0	我们一起走路回家吧。	9	8542
+sh2-40-01	sh2-40-01.webm	sh2-40	1	b	m	Classmate	72	0.95	好，你家离这儿远吗？	8	7692
+sh2-40-02	sh2-40-02.webm	sh2-40	2	a	f	Classmate	14	1.0	不远，走二十分钟就到了。	10	9392
+sh2-40-03	sh2-40-03.webm	sh2-40	3	b	m	Classmate	72	0.95	我们走这条路吧，我没有走过。	12	11092
+sh2-40-04	sh2-40-04.webm	sh2-40	4	a	f	Classmate	14	1.0	这条路上有很多花，很漂亮。	11	10242
+sh2-40-05	sh2-40-05.webm	sh2-40	5	b	m	Classmate	72	0.95	你看，那边有一个奶茶店！	10	9392
+sh2-40-06	sh2-40-06.webm	sh2-40	6	a	f	Classmate	14	1.0	我们去买两杯奶茶吧，我请你。	12	11092
+sh2-40-07	sh2-40-07.webm	sh2-40	7	b	m	Classmate	72	0.95	太好了！下次我请你。	8	7692
+sh3-01-00	sh3-01-00.webm	sh3-01	0	a	f	Resident	30	0.95	你好！你是新搬来的邻居吧？	11	10242
+sh3-01-01	sh3-01-01.webm	sh3-01	1	b	m	New neighbour	94	1.0	对，我上个星期刚搬过来，住在三零二。	15	13642
+sh3-01-02	sh3-01-02.webm	sh3-01	2	a	f	Resident	30	0.95	我住在你旁边，欢迎你！	9	8542
+sh3-01-03	sh3-01-03.webm	sh3-01	3	b	m	New neighbour	94	1.0	谢谢！这个小区环境真不错。	11	10242
+sh3-01-04	sh3-01-04.webm	sh3-01	4	a	f	Resident	30	0.95	是啊，附近有超市，也有公园。	11	10242
+sh3-01-05	sh3-01-05.webm	sh3-01	5	b	m	New neighbour	94	1.0	请问，附近有银行吗？	8	7692
+sh3-01-06	sh3-01-06.webm	sh3-01	6	a	f	Resident	30	0.95	有，出了小区往左走，五分钟就到了。	14	12792
+sh3-01-07	sh3-01-07.webm	sh3-01	7	b	m	New neighbour	94	1.0	太好了。以后有问题，我可以问你吗？	14	12792
+sh3-01-08	sh3-01-08.webm	sh3-01	8	a	f	Resident	30	0.95	当然可以！有事就来找我。	10	9392
+sh3-01-09	sh3-01-09.webm	sh3-01	9	b	m	New neighbour	94	1.0	谢谢你，你真热情！	7	6842
+sh3-02-00	sh3-02-00.webm	sh3-02	0	a	m	Downstairs neighbour	94	1.0	你好，我住在你楼下。	8	7692
+sh3-02-01	sh3-02-01.webm	sh3-02	1	b	f	Upstairs neighbour	14	1.0	你好！有什么事吗？	7	6842
+sh3-02-02	sh3-02-02.webm	sh3-02	2	a	m	Downstairs neighbour	94	1.0	昨天晚上十二点，你家声音有点儿大。	15	13642
+sh3-02-03	sh3-02-03.webm	sh3-02	3	b	f	Upstairs neighbour	14	1.0	真对不起！昨天是我儿子的生日。	13	11942
+sh3-02-04	sh3-02-04.webm	sh3-02	4	a	m	Downstairs neighbour	94	1.0	没关系，但是我早上六点要起床。	13	11942
+sh3-02-05	sh3-02-05.webm	sh3-02	5	b	f	Upstairs neighbour	14	1.0	我明白，以后我们会注意的。	11	10242
+sh3-02-06	sh3-02-06.webm	sh3-02	6	a	m	Downstairs neighbour	94	1.0	谢谢。晚上十点以后安静一点儿就好。	15	13642
+sh3-02-07	sh3-02-07.webm	sh3-02	7	b	f	Upstairs neighbour	14	1.0	好的。我觉得你说得很对。	10	9392
+sh3-02-08	sh3-02-08.webm	sh3-02	8	a	m	Downstairs neighbour	94	1.0	你儿子几岁了？	6	5992
+sh3-02-09	sh3-02-09.webm	sh3-02	9	b	f	Upstairs neighbour	14	1.0	十岁了。下次他过生日，请你来吃蛋糕！	15	13642
+sh3-03-00	sh3-03-00.webm	sh3-03	0	a	f	Mum	14	1.0	你怎么了？看起来不太舒服。	11	10242
+sh3-03-01	sh3-03-01.webm	sh3-03	1	b	m	Son	72	0.95	妈妈，我头疼，觉得很冷。	9	8542
+sh3-03-02	sh3-03-02.webm	sh3-03	2	a	f	Mum	14	1.0	可能是发烧了，我给你看看。	11	10242
+sh3-03-03	sh3-03-03.webm	sh3-03	3	b	m	Son	72	0.95	我昨天下雨的时候在外面踢球。	13	11942
+sh3-03-04	sh3-03-04.webm	sh3-03	4	a	f	Mum	14	1.0	所以感冒了。今天别去学校了。	12	11092
+sh3-03-05	sh3-03-05.webm	sh3-03	5	b	m	Son	72	0.95	可是今天有数学考试。	9	8542
+sh3-03-06	sh3-03-06.webm	sh3-03	6	a	f	Mum	14	1.0	身体更重要。我给老师打电话请假。	14	12792
+sh3-03-07	sh3-03-07.webm	sh3-03	7	b	m	Son	72	0.95	好吧。我应该吃药吗？	8	7692
+sh3-03-08	sh3-03-08.webm	sh3-03	8	a	f	Mum	14	1.0	先多喝热水，睡一会儿。	9	8542
+sh3-03-09	sh3-03-09.webm	sh3-03	9	b	m	Son	72	0.95	好，我现在就去睡觉。	8	7692
+sh3-04-00	sh3-04-00.webm	sh3-04	0	a	m	Colleague	72	0.95	这个周末你有时间吗？	9	8542
+sh3-04-01	sh3-04-01.webm	sh3-04	1	b	f	Colleague	50	1.0	有，怎么了？	4	4292
+sh3-04-02	sh3-04-02.webm	sh3-04	2	a	m	Colleague	72	0.95	公司有一个羽毛球比赛，你想参加吗？	15	13642
+sh3-04-03	sh3-04-03.webm	sh3-04	3	b	f	Colleague	50	1.0	我很喜欢打羽毛球，但是打得不太好。	15	13642
+sh3-04-04	sh3-04-04.webm	sh3-04	4	a	m	Colleague	72	0.95	没关系，我们两个人一起打。	11	10242
+sh3-04-05	sh3-04-05.webm	sh3-04	5	b	f	Colleague	50	1.0	好啊！你打得比我好吧？	9	8542
+sh3-04-06	sh3-04-06.webm	sh3-04	6	a	m	Colleague	72	0.95	我比你常打，可是经理打得比我更好。	15	13642
+sh3-04-07	sh3-04-07.webm	sh3-04	7	b	f	Colleague	50	1.0	那我们从今天开始练习吧！	11	10242
+sh3-04-08	sh3-04-08.webm	sh3-04	8	a	m	Colleague	72	0.95	好，下班以后去体育馆，怎么样？	12	11092
+sh3-04-09	sh3-04-09.webm	sh3-04	9	b	f	Colleague	50	1.0	没问题，我去买矿泉水。	9	8542
+sh3-05-00	sh3-05-00.webm	sh3-05	0	a	f	Mum	50	1.0	明天的运动会，你参加什么比赛？	13	11942
+sh3-05-01	sh3-05-01.webm	sh3-05	1	b	m	Son	64	1.0	我参加跑步，八百米。	8	7692
+sh3-05-02	sh3-05-02.webm	sh3-05	2	a	f	Mum	50	1.0	这一个月你天天锻炼，越来越快了。	14	12792
+sh3-05-03	sh3-05-03.webm	sh3-05	3	b	m	Son	64	1.0	可是我还是有点儿担心。	10	9392
+sh3-05-04	sh3-05-04.webm	sh3-05	4	a	f	Mum	50	1.0	别担心，你跑完就好，不用想第几。	13	11942
+sh3-05-05	sh3-05-05.webm	sh3-05	5	b	m	Son	64	1.0	妈妈，你明天能来看吗？	9	8542
+sh3-05-06	sh3-05-06.webm	sh3-05	6	a	f	Mum	50	1.0	当然能，我下午向公司请假了。	12	11092
+sh3-05-07	sh3-05-07.webm	sh3-05	7	b	m	Son	64	1.0	太好了！你要给我拍照。	9	8542
+sh3-05-08	sh3-05-08.webm	sh3-05	8	a	f	Mum	50	1.0	好。今天晚上你早一点儿睡觉。	12	11092
+sh3-05-09	sh3-05-09.webm	sh3-05	9	b	m	Son	64	1.0	知道了，我九点就上床。	9	8542
+sh3-06-00	sh3-06-00.webm	sh3-06	0	a	m	Classmate	64	1.0	下个星期就放假了，你回家吗？	12	11092
+sh3-06-01	sh3-06-01.webm	sh3-06	1	b	f	Classmate	30	0.95	回，我买好了高铁票。	8	7692
+sh3-06-02	sh3-06-02.webm	sh3-06	2	a	m	Classmate	64	1.0	你家在北方吗？那儿冬天很冷吧？	13	11942
+sh3-06-03	sh3-06-03.webm	sh3-06	3	b	f	Classmate	30	0.95	非常冷，还经常下雪。	8	7692
+sh3-06-04	sh3-06-04.webm	sh3-06	4	a	m	Classmate	64	1.0	我还没有看见过雪呢！	9	8542
+sh3-06-05	sh3-06-05.webm	sh3-06	5	b	f	Classmate	30	0.95	那你放假跟我一起去我家吧！	12	11092
+sh3-06-06	sh3-06-06.webm	sh3-06	6	a	m	Classmate	64	1.0	真的可以吗？你家人愿意吗？	11	10242
+sh3-06-07	sh3-06-07.webm	sh3-06	7	b	f	Classmate	30	0.95	当然，我妈妈特别喜欢客人。	11	10242
+sh3-06-08	sh3-06-08.webm	sh3-06	8	a	m	Classmate	64	1.0	太好了！那我也该去买票了。	11	10242
+sh3-06-09	sh3-06-09.webm	sh3-06	9	b	f	Classmate	30	0.95	快买吧，过节的时候票很难买。	12	11092
+sh3-07-00	sh3-07-00.webm	sh3-07	0	a	f	Colleague	30	0.95	你每天怎么来公司？	8	7692
+sh3-07-01	sh3-07-01.webm	sh3-07	1	b	m	Colleague	94	1.0	我骑自行车来，二十分钟。	10	9392
+sh3-07-02	sh3-07-02.webm	sh3-07	2	a	f	Colleague	30	0.95	骑车不累吗？	5	5142
+sh3-07-03	sh3-07-03.webm	sh3-07	3	b	m	Colleague	94	1.0	不累，又方便又能锻炼身体。	11	10242
+sh3-07-04	sh3-07-04.webm	sh3-07	4	a	f	Colleague	30	0.95	下雨的时候怎么办？	8	7692
+sh3-07-05	sh3-07-05.webm	sh3-07	5	b	m	Colleague	94	1.0	下雨的时候我穿雨衣，或者坐地铁。	14	12792
+sh3-07-06	sh3-07-06.webm	sh3-07	6	a	f	Colleague	30	0.95	我也想骑车上班，可是我家有点儿远。	15	13642
+sh3-07-07	sh3-07-07.webm	sh3-07	7	b	m	Colleague	94	1.0	你可以先坐地铁，再骑一会儿。	12	11092
+sh3-07-08	sh3-07-08.webm	sh3-07	8	a	f	Colleague	30	0.95	这个办法不错！我明天试试。	11	10242
+sh3-07-09	sh3-07-09.webm	sh3-07	9	b	m	Colleague	94	1.0	好，地铁站旁边有很多自行车。	12	11092
+sh3-08-00	sh3-08-00.webm	sh3-08	0	a	f	Friend	50	1.0	我们坐的高铁几点到上海？	11	10242
+sh3-08-01	sh3-08-01.webm	sh3-08	1	b	m	Friend	64	1.0	下午三点半，还有两个小时。	11	10242
+sh3-08-02	sh3-08-02.webm	sh3-08	2	a	f	Friend	50	1.0	高铁比飞机方便多了。	9	8542
+sh3-08-03	sh3-08-03.webm	sh3-08	3	b	m	Friend	64	1.0	对，不用很早去机场，也不用等很长时间。	16	14492
+sh3-08-04	sh3-08-04.webm	sh3-08	4	a	f	Friend	50	1.0	我有点儿饿了，车上有吃的吗？	12	11092
+sh3-08-05	sh3-08-05.webm	sh3-08	5	b	m	Friend	64	1.0	有，我去前面给你买一些。	10	9392
+sh3-08-06	sh3-08-06.webm	sh3-08	6	a	f	Friend	50	1.0	谢谢！我要一个面包和一杯咖啡。	13	11942
+sh3-08-07	sh3-08-07.webm	sh3-08	7	b	m	Friend	64	1.0	好，你在这儿看着我们的行李。	12	11092
+sh3-08-08	sh3-08-08.webm	sh3-08	8	a	f	Friend	50	1.0	好的。你看外面的山，真漂亮！	11	10242
+sh3-08-09	sh3-08-09.webm	sh3-08	9	b	m	Friend	64	1.0	是啊，我先拍照再去。	8	7692
+sh3-09-00	sh3-09-00.webm	sh3-09	0	a	m	Colleague	64	1.0	外面下雨了，你带伞了吗？	10	9392
+sh3-09-01	sh3-09-01.webm	sh3-09	1	b	f	Colleague	30	0.95	没有，早上是晴天，我没有带。	11	10242
+sh3-09-02	sh3-09-02.webm	sh3-09	2	a	m	Colleague	64	1.0	我有两把伞，借你一把。	9	8542
+sh3-09-03	sh3-09-03.webm	sh3-09	3	b	f	Colleague	30	0.95	太好了，谢谢！明天还给你。	10	9392
+sh3-09-04	sh3-09-04.webm	sh3-09	4	a	m	Colleague	64	1.0	不着急。你怎么回家？	8	7692
+sh3-09-05	sh3-09-05.webm	sh3-09	5	b	f	Colleague	30	0.95	坐公交车，车站离公司不远。	11	10242
+sh3-09-06	sh3-09-06.webm	sh3-09	6	a	m	Colleague	64	1.0	雨越下越大了，你小心一点儿。	12	11092
+sh3-09-07	sh3-09-07.webm	sh3-09	7	b	f	Colleague	30	0.95	如果雨太大，我就打车回去。	11	10242
+sh3-09-08	sh3-09-08.webm	sh3-09	8	a	m	Colleague	64	1.0	好，到家以后给我打个电话。	11	10242
+sh3-09-09	sh3-09-09.webm	sh3-09	9	b	f	Colleague	30	0.95	好的，你也早一点儿回家吧。	11	10242
+sh3-10-00	sh3-10-00.webm	sh3-10	0	a	f	Old classmate	30	0.95	好久不见！你最近怎么样？	10	9392
+sh3-10-01	sh3-10-01.webm	sh3-10	1	b	m	Old classmate	94	1.0	挺好的，我现在在一家银行工作。	13	11942
+sh3-10-02	sh3-10-02.webm	sh3-10	2	a	f	Old classmate	30	0.95	真不错！工作忙吗？	7	6842
+sh3-10-03	sh3-10-03.webm	sh3-10	3	b	m	Old classmate	94	1.0	比较忙，晚上经常八点才下班。	12	11092
+sh3-10-04	sh3-10-04.webm	sh3-10	4	a	f	Old classmate	30	0.95	我在一个小学教汉语。	9	8542
+sh3-10-05	sh3-10-05.webm	sh3-10	5	b	m	Old classmate	94	1.0	你以前就喜欢孩子，真好！	10	9392
+sh3-10-06	sh3-10-06.webm	sh3-10	6	a	f	Old classmate	30	0.95	你还常常和老同学聊天儿吗？	12	11092
+sh3-10-07	sh3-10-07.webm	sh3-10	7	b	m	Old classmate	94	1.0	不常聊，大家都太忙了。	9	8542
+sh3-10-08	sh3-10-08.webm	sh3-10	8	a	f	Old classmate	30	0.95	那我们这个周末一起吃饭吧，我请客。	15	13642
+sh3-10-09	sh3-10-09.webm	sh3-10	9	b	m	Old classmate	94	1.0	好啊，我再叫上几个老同学！	11	10242
+sh3-11-00	sh3-11-00.webm	sh3-11	0	a	m	Friend	94	1.0	你看，这些是我假期的照片。	11	10242
+sh3-11-01	sh3-11-01.webm	sh3-11	1	b	f	Friend	14	1.0	真漂亮！这是在哪儿？	8	7692
+sh3-11-02	sh3-11-02.webm	sh3-11	2	a	m	Friend	94	1.0	在海边，那儿的水特别干净。	11	10242
+sh3-11-03	sh3-11-03.webm	sh3-11	3	b	f	Friend	14	1.0	这个人是你吗？你笑得真开心！	12	11092
+sh3-11-04	sh3-11-04.webm	sh3-11	4	a	m	Friend	94	1.0	是我，那天我们在海里游了一下午。	14	12792
+sh3-11-05	sh3-11-05.webm	sh3-11	5	b	f	Friend	14	1.0	你能把这些照片发给我吗？	11	10242
+sh3-11-06	sh3-11-06.webm	sh3-11	6	a	m	Friend	94	1.0	可以，我用邮件发给你。	9	8542
+sh3-11-07	sh3-11-07.webm	sh3-11	7	b	f	Friend	14	1.0	谢谢！明年我也想去那儿。	10	9392
+sh3-11-08	sh3-11-08.webm	sh3-11	8	a	m	Friend	94	1.0	夏天去最好，春天水还有点儿冷。	13	11942
+sh3-11-09	sh3-11-09.webm	sh3-11	9	b	f	Friend	14	1.0	好，我七月放假的时候去。	10	9392
+sh3-12-00	sh3-12-00.webm	sh3-12	0	a	f	Daughter	14	1.0	妈妈，你教我做这个菜吧。	10	9392
+sh3-12-01	sh3-12-01.webm	sh3-12	1	b	f	Mum	30	0.95	好，你先尝尝我做的。	8	7692
+sh3-12-02	sh3-12-02.webm	sh3-12	2	a	f	Daughter	14	1.0	好吃！有一点儿甜。	7	6842
+sh3-12-03	sh3-12-03.webm	sh3-12	3	b	f	Mum	30	0.95	对，我加了一点儿糖，这是我们家的习惯。	16	14492
+sh3-12-04	sh3-12-04.webm	sh3-12	4	a	f	Daughter	14	1.0	除了糖，还要放什么？	8	7692
+sh3-12-05	sh3-12-05.webm	sh3-12	5	b	f	Mum	30	0.95	还有鸡蛋和一些菜，很简单。	11	10242
+sh3-12-06	sh3-12-06.webm	sh3-12	6	a	f	Daughter	14	1.0	我先做一次，你看看对不对。	11	10242
+sh3-12-07	sh3-12-07.webm	sh3-12	7	b	f	Mum	30	0.95	好，菜要先洗干净，再放进去。	11	10242
+sh3-12-08	sh3-12-08.webm	sh3-12	8	a	f	Daughter	14	1.0	做好了！你尝一下。	7	6842
+sh3-12-09	sh3-12-09.webm	sh3-12	9	b	f	Mum	30	0.95	很好吃！比我做的还好吃。	10	9392
+sh3-13-00	sh3-13-00.webm	sh3-13	0	a	m	Dad	72	0.95	我们先去看大熊猫，怎么样？	11	10242
+sh3-13-01	sh3-13-01.webm	sh3-13	1	b	f	Daughter	50	1.0	好！大熊猫在哪儿？	7	6842
+sh3-13-02	sh3-13-02.webm	sh3-13	2	a	m	Dad	72	0.95	看地图，往前走，过了河就到了。	12	11092
+sh3-13-03	sh3-13-03.webm	sh3-13	3	b	f	Daughter	50	1.0	爸爸，你看！它一边吃一边睡觉！	12	11092
+sh3-13-04	sh3-13-04.webm	sh3-13	4	a	m	Dad	72	0.95	对，大熊猫一天要吃很长时间。	12	11092
+sh3-13-05	sh3-13-05.webm	sh3-13	5	b	f	Daughter	50	1.0	它看起来很可爱，我可以拍照吗？	13	11942
+sh3-13-06	sh3-13-06.webm	sh3-13	6	a	m	Dad	72	0.95	可以，但是别大声说话。	9	8542
+sh3-13-07	sh3-13-07.webm	sh3-13	7	b	f	Daughter	50	1.0	好。下面我们去看什么？	9	8542
+sh3-13-08	sh3-13-08.webm	sh3-13	8	a	m	Dad	72	0.95	去看鸟吧，鸟园在东边。	9	8542
+sh3-13-09	sh3-13-09.webm	sh3-13	9	b	f	Daughter	50	1.0	太好了，我最喜欢小鸟了！	10	9392
+sh3-14-00	sh3-14-00.webm	sh3-14	0	a	f	Travel companion	50	1.0	我们是不是走错路了？	9	8542
+sh3-14-01	sh3-14-01.webm	sh3-14	1	b	m	Travel companion	64	1.0	我也不清楚，你看看地图。	10	9392
+sh3-14-02	sh3-14-02.webm	sh3-14	2	a	f	Travel companion	50	1.0	地图上，饭店在这个路口的东北。	13	11942
+sh3-14-03	sh3-14-03.webm	sh3-14	3	b	m	Travel companion	64	1.0	哪边是北？我不知道方向。	10	9392
+sh3-14-04	sh3-14-04.webm	sh3-14	4	a	f	Travel companion	50	1.0	现在是下午，太阳在西边。	10	9392
+sh3-14-05	sh3-14-05.webm	sh3-14	5	b	m	Travel companion	64	1.0	那我们应该往右边走。	9	8542
+sh3-14-06	sh3-14-06.webm	sh3-14	6	a	f	Travel companion	50	1.0	我们还是问问路边的人吧。	11	10242
+sh3-14-07	sh3-14-07.webm	sh3-14	7	b	m	Travel companion	64	1.0	好，你看那个阿姨，我去问她。	11	10242
+sh3-14-08	sh3-14-08.webm	sh3-14	8	a	f	Travel companion	50	1.0	她说什么？我们能找到吗？	10	9392
+sh3-14-09	sh3-14-09.webm	sh3-14	9	b	m	Travel companion	64	1.0	能，过两个红绿灯，饭店就在左边。	13	11942
+sh3-15-00	sh3-15-00.webm	sh3-15	0	a	m	Resident	64	1.0	电梯怎么不动了？	7	6842
+sh3-15-01	sh3-15-01.webm	sh3-15	1	b	f	Resident	30	0.95	电梯坏了，上面写着“今天检查”。	12	11092
+sh3-15-02	sh3-15-02.webm	sh3-15	2	a	m	Resident	64	1.0	我住十五楼，要爬楼梯了。	10	9392
+sh3-15-03	sh3-15-03.webm	sh3-15	3	b	f	Resident	30	0.95	我只住三楼，你比我累多了。	11	10242
+sh3-15-04	sh3-15-04.webm	sh3-15	4	a	m	Resident	64	1.0	没有办法，这也是锻炼身体。	11	10242
+sh3-15-05	sh3-15-05.webm	sh3-15	5	b	f	Resident	30	0.95	你的东西多吗？我帮你拿一个。	12	11092
+sh3-15-06	sh3-15-06.webm	sh3-15	6	a	m	Resident	64	1.0	谢谢，不用了，只有一个箱子。	11	10242
+sh3-15-07	sh3-15-07.webm	sh3-15	7	b	f	Resident	30	0.95	上个月电梯也被人玩坏了。	11	10242
+sh3-15-08	sh3-15-08.webm	sh3-15	8	a	m	Resident	64	1.0	希望明天电梯就能用了。	10	9392
+sh3-15-09	sh3-15-09.webm	sh3-15	9	b	f	Resident	30	0.95	我也希望。你慢一点儿，别着急！	12	11092
+sh3-16-00	sh3-16-00.webm	sh3-16	0	a	m	Friend	72	0.95	我的银行卡丢了！	7	6842
+sh3-16-01	sh3-16-01.webm	sh3-16	1	b	f	Friend	50	1.0	别着急，你最后一次用是什么时候？	14	12792
+sh3-16-02	sh3-16-02.webm	sh3-16	2	a	m	Friend	72	0.95	昨天下午，在超市买东西的时候。	13	11942
+sh3-16-03	sh3-16-03.webm	sh3-16	3	b	f	Friend	50	1.0	你得马上给银行打电话，把卡关了。	14	12792
+sh3-16-04	sh3-16-04.webm	sh3-16	4	a	m	Friend	72	0.95	对，我现在就打。号码是多少？	11	10242
+sh3-16-05	sh3-16-05.webm	sh3-16	5	b	f	Friend	50	1.0	银行的网站上有，你找一下。	11	10242
+sh3-16-06	sh3-16-06.webm	sh3-16	6	a	m	Friend	72	0.95	打完了，银行已经把卡关了。	11	10242
+sh3-16-07	sh3-16-07.webm	sh3-16	7	b	f	Friend	50	1.0	太好了。你要再去超市问问吗？	12	11092
+sh3-16-08	sh3-16-08.webm	sh3-16	8	a	m	Friend	72	0.95	要，可能有人看见了我的卡。	11	10242
+sh3-16-09	sh3-16-09.webm	sh3-16	9	b	f	Friend	50	1.0	我跟你一起去，以后要小心一点儿。	14	12792
+sh3-17-00	sh3-17-00.webm	sh3-17	0	a	f	Flatmate	50	1.0	今天太累了，我不想做饭。	10	9392
+sh3-17-01	sh3-17-01.webm	sh3-17	1	b	m	Flatmate	64	1.0	那我们叫外卖吧。你想吃什么？	12	11092
+sh3-17-02	sh3-17-02.webm	sh3-17	2	a	f	Flatmate	50	1.0	面条儿或者饺子都可以。	10	9392
+sh3-17-03	sh3-17-03.webm	sh3-17	3	b	m	Flatmate	64	1.0	我在手机上看看……这家饺子店很有名。	15	13642
+sh3-17-04	sh3-17-04.webm	sh3-17	4	a	f	Flatmate	50	1.0	好，我要二十个，你呢？	8	7692
+sh3-17-05	sh3-17-05.webm	sh3-17	5	b	m	Flatmate	64	1.0	我也要二十个，还要一些饮料。	12	11092
+sh3-17-06	sh3-17-06.webm	sh3-17	6	a	f	Flatmate	50	1.0	要多长时间能送到？	8	7692
+sh3-17-07	sh3-17-07.webm	sh3-17	7	b	m	Flatmate	64	1.0	上面说要三十分钟。	8	7692
+sh3-17-08	sh3-17-08.webm	sh3-17	8	a	f	Flatmate	50	1.0	太好了，我先去洗澡。	8	7692
+sh3-17-09	sh3-17-09.webm	sh3-17	9	b	m	Flatmate	64	1.0	好，外卖到了我叫你。	8	7692
+sh3-18-00	sh3-18-00.webm	sh3-18	0	a	m	Younger brother	64	1.0	姐姐，这个数学题我不会做。	11	10242
+sh3-18-01	sh3-18-01.webm	sh3-18	1	b	f	Older sister	30	0.95	我看看。你先把题读一遍。	10	9392
+sh3-18-02	sh3-18-02.webm	sh3-18	2	a	m	Younger brother	64	1.0	我读了三遍，还是不明白。	10	9392
+sh3-18-03	sh3-18-03.webm	sh3-18	3	b	f	Older sister	30	0.95	你看，这个问题其实很简单。	11	10242
+sh3-18-04	sh3-18-04.webm	sh3-18	4	a	m	Younger brother	64	1.0	对你来说简单，对我来说很难！	12	11092
+sh3-18-05	sh3-18-05.webm	sh3-18	5	b	f	Older sister	30	0.95	别着急，我们一起慢慢做。	10	9392
+sh3-18-06	sh3-18-06.webm	sh3-18	6	a	m	Younger brother	64	1.0	啊，我明白了！是这样做的。	10	9392
+sh3-18-07	sh3-18-07.webm	sh3-18	7	b	f	Older sister	30	0.95	对了！只有多练习，你才能做得快。	13	11942
+sh3-18-08	sh3-18-08.webm	sh3-18	8	a	m	Younger brother	64	1.0	后面还有五个题，你能再帮我吗？	13	11942
+sh3-18-09	sh3-18-09.webm	sh3-18	9	b	f	Older sister	30	0.95	你先自己做，做完了我给你检查。	13	11942
+sh3-19-00	sh3-19-00.webm	sh3-19	0	a	m	Student's father	72	0.95	老师，您好！我是小明的爸爸。	11	10242
+sh3-19-01	sh3-19-01.webm	sh3-19	1	b	f	Class teacher	50	1.0	您好！请坐。小明最近很努力。	11	10242
+sh3-19-02	sh3-19-02.webm	sh3-19	2	a	m	Student's father	72	0.95	真的吗？他的数学成绩怎么样？	12	11092
+sh3-19-03	sh3-19-03.webm	sh3-19	3	b	f	Class teacher	50	1.0	比上个学期提高了很多。	10	9392
+sh3-19-04	sh3-19-04.webm	sh3-19	4	a	m	Student's father	72	0.95	太好了！为了考好数学，他每天晚上都复习。	17	15342
+sh3-19-05	sh3-19-05.webm	sh3-19	5	b	f	Class teacher	50	1.0	看得出来。但是他上课的时候说话有点儿多。	18	16192
+sh3-19-06	sh3-19-06.webm	sh3-19	6	a	m	Student's father	72	0.95	对不起，我回家以后跟他说。	11	10242
+sh3-19-07	sh3-19-07.webm	sh3-19	7	b	f	Class teacher	50	1.0	没关系，他很聪明，也很热情。	11	10242
+sh3-19-08	sh3-19-08.webm	sh3-19	8	a	m	Student's father	72	0.95	我们在家应该怎么帮助他？	11	10242
+sh3-19-09	sh3-19-09.webm	sh3-19	9	b	f	Class teacher	50	1.0	多跟他聊聊天，让他多看书。	11	10242
+sh3-20-00	sh3-20-00.webm	sh3-20	0	a	f	Student	50	1.0	学校有一个唱歌的班，你愿意参加吗？	15	13642
+sh3-20-01	sh3-20-01.webm	sh3-20	1	b	m	Student	64	1.0	我很喜欢音乐，但是我唱歌不好听。	14	12792
+sh3-20-02	sh3-20-02.webm	sh3-20	2	a	f	Student	50	1.0	没关系，老师会教我们，每个人都能学。	15	13642
+sh3-20-03	sh3-20-03.webm	sh3-20	3	b	m	Student	64	1.0	一个星期上几次课？	8	7692
+sh3-20-04	sh3-20-04.webm	sh3-20	4	a	f	Student	50	1.0	两次，星期二和星期四晚上。	11	10242
+sh3-20-05	sh3-20-05.webm	sh3-20	5	b	m	Student	64	1.0	星期四我有课，可能会晚一点儿到。	14	12792
+sh3-20-06	sh3-20-06.webm	sh3-20	6	a	f	Student	50	1.0	好的。新年的时候，我们要在晚会上表演。	16	14492
+sh3-20-07	sh3-20-07.webm	sh3-20	7	b	m	Student	64	1.0	表演？我会害怕的！	7	6842
+sh3-20-08	sh3-20-08.webm	sh3-20	8	a	f	Student	50	1.0	大家一起唱，不用害怕。你试一试吧！	14	12792
+sh3-20-09	sh3-20-09.webm	sh3-20	9	b	m	Student	64	1.0	好吧，我愿意试试。星期二晚上见！	13	11942
+sh3-21-00	sh3-21-00.webm	sh3-21	0	a	f	Classmate	14	1.0	今天晚上的晚会几点开始？	11	10242
+sh3-21-01	sh3-21-01.webm	sh3-21	1	b	m	Classmate	72	0.95	七点，我们班有一个节目。	10	9392
+sh3-21-02	sh3-21-02.webm	sh3-21	2	a	f	Classmate	14	1.0	什么节目？是唱歌还是跳舞？	11	10242
+sh3-21-03	sh3-21-03.webm	sh3-21	3	b	m	Classmate	72	0.95	都有，一会儿唱歌，一会儿跳舞。	12	11092
+sh3-21-04	sh3-21-04.webm	sh3-21	4	a	f	Classmate	14	1.0	你也上去表演吗？	7	6842
+sh3-21-05	sh3-21-05.webm	sh3-21	5	b	m	Classmate	72	0.95	对，我跳舞，所以现在有点儿担心。	13	11942
+sh3-21-06	sh3-21-06.webm	sh3-21	6	a	f	Classmate	14	1.0	你练习了那么长时间，一定没问题。	14	12792
+sh3-21-07	sh3-21-07.webm	sh3-21	7	b	m	Classmate	72	0.95	谢谢！你会来看吗？	7	6842
+sh3-21-08	sh3-21-08.webm	sh3-21	8	a	f	Classmate	14	1.0	当然，我会坐在前面给你拍照。	12	11092
+sh3-21-09	sh3-21-09.webm	sh3-21	9	b	m	Classmate	72	0.95	太好了，表演完了我们一起去吃东西。	15	13642
+sh3-22-00	sh3-22-00.webm	sh3-22	0	a	m	Older man in the park	72	0.95	早！你也来公园锻炼吗？	9	8542
+sh3-22-01	sh3-22-01.webm	sh3-22	1	b	f	Young woman	50	1.0	是啊，叔叔，我从上个月起每天都来跑步。	16	14492
+sh3-22-02	sh3-22-02.webm	sh3-22	2	a	m	Older man in the park	72	0.95	很好！年轻人应该多锻炼。	10	9392
+sh3-22-03	sh3-22-03.webm	sh3-22	3	b	f	Young woman	50	1.0	您每天都来吗？	6	5992
+sh3-22-04	sh3-22-04.webm	sh3-22	4	a	m	Older man in the park	72	0.95	对，我已经坚持了十年了。	10	9392
+sh3-22-05	sh3-22-05.webm	sh3-22	5	b	f	Young woman	50	1.0	十年！所以您身体这么健康。	11	10242
+sh3-22-06	sh3-22-06.webm	sh3-22	6	a	m	Older man in the park	72	0.95	锻炼不难，难的是每天坚持。	11	10242
+sh3-22-07	sh3-22-07.webm	sh3-22	7	b	f	Young woman	50	1.0	您说得对。有时候我早上不想起床。	14	12792
+sh3-22-08	sh3-22-08.webm	sh3-22	8	a	m	Older man in the park	72	0.95	明天跟我们一起锻炼吧，人多更有意思。	16	14492
+sh3-22-09	sh3-22-09.webm	sh3-22	9	b	f	Young woman	50	1.0	好啊，明天早上六点我在这儿等您。	14	12792
+sh3-23-00	sh3-23-00.webm	sh3-23	0	a	f	Mum	50	1.0	奶奶下个星期出院，要来我们家住。	14	12792
+sh3-23-01	sh3-23-01.webm	sh3-23	1	b	m	Son	64	1.0	太好了！她需要我们做什么？	11	10242
+sh3-23-02	sh3-23-02.webm	sh3-23	2	a	f	Mum	50	1.0	她走路有点儿慢，需要人照顾。	12	11092
+sh3-23-03	sh3-23-03.webm	sh3-23	3	b	m	Son	64	1.0	放学以后我可以照顾她。	10	9392
+sh3-23-04	sh3-23-04.webm	sh3-23	4	a	f	Mum	50	1.0	你的房间在一楼，让奶奶住，好吗？	13	11942
+sh3-23-05	sh3-23-05.webm	sh3-23	5	b	m	Son	64	1.0	当然可以，我去楼上住。	9	8542
+sh3-23-06	sh3-23-06.webm	sh3-23	6	a	f	Mum	50	1.0	谢谢你。奶奶喜欢安静，晚上别玩游戏太晚。	17	15342
+sh3-23-07	sh3-23-07.webm	sh3-23	7	b	m	Son	64	1.0	我知道了。奶奶爱听新闻，我给她读报纸。	16	14492
+sh3-23-08	sh3-23-08.webm	sh3-23	8	a	f	Mum	50	1.0	你真是个好孩子，奶奶一定很高兴。	14	12792
+sh3-23-09	sh3-23-09.webm	sh3-23	9	b	m	Son	64	1.0	以前奶奶照顾我，现在我照顾她。	13	11942
+sh3-24-00	sh3-24-00.webm	sh3-24	0	a	f	Daughter	14	1.0	爸爸，我们可以养一只猫吗？	11	10242
+sh3-24-01	sh3-24-01.webm	sh3-24	1	b	m	Dad	72	0.95	养猫要花很多时间，你知道吗？	12	11092
+sh3-24-02	sh3-24-02.webm	sh3-24	2	a	f	Daughter	14	1.0	我知道。我每天给它准备吃的，还会打扫。	16	14492
+sh3-24-03	sh3-24-03.webm	sh3-24	3	b	m	Dad	72	0.95	你上学的时候谁照顾它？	10	9392
+sh3-24-04	sh3-24-04.webm	sh3-24	4	a	f	Daughter	14	1.0	猫可以自己在家，一点儿也不难。	13	11942
+sh3-24-05	sh3-24-05.webm	sh3-24	5	b	m	Dad	72	0.95	那你的作业呢？你会不会只想跟猫玩？	15	13642
+sh3-24-06	sh3-24-06.webm	sh3-24	6	a	f	Daughter	14	1.0	不会！我先做完作业，再跟它玩。	12	11092
+sh3-24-07	sh3-24-07.webm	sh3-24	7	b	m	Dad	72	0.95	好吧，我们周末去看看。	9	8542
+sh3-24-08	sh3-24-08.webm	sh3-24	8	a	f	Daughter	14	1.0	太好了！我想要一只白色的小猫。	13	11942
+sh3-24-09	sh3-24-09.webm	sh3-24	9	b	m	Dad	72	0.95	记住，你说的话要做到。	9	8542
+sh3-25-00	sh3-25-00.webm	sh3-25	0	a	m	Friend	72	0.95	你搬到新城市快一个月了，习惯了吗？	15	13642
+sh3-25-01	sh3-25-01.webm	sh3-25	1	b	f	Friend	50	1.0	差不多习惯了，这儿的环境很好。	13	11942
+sh3-25-02	sh3-25-02.webm	sh3-25	2	a	m	Friend	72	0.95	天气怎么样？	5	5142
+sh3-25-03	sh3-25-03.webm	sh3-25	3	b	f	Friend	50	1.0	比我们那儿冷，冬天常常刮风。	12	11092
+sh3-25-04	sh3-25-04.webm	sh3-25	4	a	m	Friend	72	0.95	吃的东西呢？你喜欢吗？	9	8542
+sh3-25-05	sh3-25-05.webm	sh3-25	5	b	f	Friend	50	1.0	除了面条儿，别的菜我都喜欢。	12	11092
+sh3-25-06	sh3-25-06.webm	sh3-25	6	a	m	Friend	72	0.95	工作的地方离你家远吗？	10	9392
+sh3-25-07	sh3-25-07.webm	sh3-25	7	b	f	Friend	50	1.0	不远，坐地铁三站就到了。	10	9392
+sh3-25-08	sh3-25-08.webm	sh3-25	8	a	m	Friend	72	0.95	那就好。你认识新朋友了吗？	11	10242
+sh3-25-09	sh3-25-09.webm	sh3-25	9	b	f	Friend	50	1.0	认识了几个同事，周末我们一起去爬山！	16	14492
+sh3-26-00	sh3-26-00.webm	sh3-26	0	a	f	Friend	50	1.0	你最喜欢哪个季节？	8	7692
+sh3-26-01	sh3-26-01.webm	sh3-26	1	b	m	Friend	64	1.0	我最喜欢秋天，又凉快又舒服。	12	11092
+sh3-26-02	sh3-26-02.webm	sh3-26	2	a	f	Friend	50	1.0	我喜欢春天，到处都是花。	10	9392
+sh3-26-03	sh3-26-03.webm	sh3-26	3	b	m	Friend	64	1.0	春天是很好，可是有时候风很大。	13	11942
+sh3-26-04	sh3-26-04.webm	sh3-26	4	a	f	Friend	50	1.0	那夏天呢？你喜欢夏天吗？	10	9392
+sh3-26-05	sh3-26-05.webm	sh3-26	5	b	m	Friend	64	1.0	不太喜欢，太热了，我一出门就想回家。	15	13642
+sh3-26-06	sh3-26-06.webm	sh3-26	6	a	f	Friend	50	1.0	可是夏天可以游泳，还可以吃冰激凌。	15	13642
+sh3-26-07	sh3-26-07.webm	sh3-26	7	b	m	Friend	64	1.0	你说得也对。冬天呢？	8	7692
+sh3-26-08	sh3-26-08.webm	sh3-26	8	a	f	Friend	50	1.0	冬天太冷了，我总是不想起床。	12	11092
+sh3-26-09	sh3-26-09.webm	sh3-26	9	b	m	Friend	64	1.0	看来每个季节都有好有不好。	12	11092
+sh3-27-00	sh3-27-00.webm	sh3-27	0	a	f	Colleague	14	1.0	你好，你是今天新来的同事吧？	12	11092
+sh3-27-01	sh3-27-01.webm	sh3-27	1	b	m	New colleague	72	0.95	是的，以后请大家多帮助我。	11	10242
+sh3-27-02	sh3-27-02.webm	sh3-27	2	a	f	Colleague	14	1.0	当然，咱们都是一个办公室的。	12	11092
+sh3-27-03	sh3-27-03.webm	sh3-27	3	b	m	New colleague	72	0.95	请问，经理的办公室在哪儿？	11	10242
+sh3-27-04	sh3-27-04.webm	sh3-27	4	a	f	Colleague	14	1.0	往前走，最后一个房间。	9	8542
+sh3-27-05	sh3-27-05.webm	sh3-27	5	b	m	New colleague	72	0.95	谢谢。中午大家一般在哪儿吃饭？	13	11942
+sh3-27-06	sh3-27-06.webm	sh3-27	6	a	f	Colleague	14	1.0	楼下有一个饭馆，又好吃又便宜。	13	11942
+sh3-27-07	sh3-27-07.webm	sh3-27	7	b	m	New colleague	72	0.95	太好了。今天中午我能跟你们一起去吗？	16	14492
+sh3-27-08	sh3-27-08.webm	sh3-27	8	a	f	Colleague	14	1.0	当然可以！十二点我来叫你。	11	10242
+sh3-27-09	sh3-27-09.webm	sh3-27	9	b	m	New colleague	72	0.95	谢谢你，第一天我就认识了新朋友。	14	12792
+sh3-28-00	sh3-28-00.webm	sh3-28	0	a	m	Employee	72	0.95	经理，我想跟您请假。	8	7692
+sh3-28-01	sh3-28-01.webm	sh3-28	1	b	f	Manager	50	1.0	好，什么时候？请几天？	8	7692
+sh3-28-02	sh3-28-02.webm	sh3-28	2	a	m	Employee	72	0.95	下个星期三和星期四，两天。	11	10242
+sh3-28-03	sh3-28-03.webm	sh3-28	3	b	f	Manager	50	1.0	可以问一下是什么事吗？	10	9392
+sh3-28-04	sh3-28-04.webm	sh3-28	4	a	m	Employee	72	0.95	我妹妹结婚，我得回家。	9	8542
+sh3-28-05	sh3-28-05.webm	sh3-28	5	b	f	Manager	50	1.0	这是好事！你手上的工作怎么办？	13	11942
+sh3-28-06	sh3-28-06.webm	sh3-28	6	a	m	Employee	72	0.95	我会在星期二以前做完，别的事我请同事帮忙。	19	17042
+sh3-28-07	sh3-28-07.webm	sh3-28	7	b	f	Manager	50	1.0	好，那没问题。你给我发一封邮件吧。	14	12792
+sh3-28-08	sh3-28-08.webm	sh3-28	8	a	m	Employee	72	0.95	好的，我今天下午就发。谢谢经理！	13	11942
+sh3-28-09	sh3-28-09.webm	sh3-28	9	b	f	Manager	50	1.0	不客气，请向你妹妹问好！	10	9392
+sh3-29-00	sh3-29-00.webm	sh3-29	0	a	m	Security officer	94	1.0	您好，请给我看一下您的护照和机票。	15	13642
+sh3-29-01	sh3-29-01.webm	sh3-29	1	b	f	Traveller	14	1.0	好的，给您。	4	4292
+sh3-29-02	sh3-29-02.webm	sh3-29	2	a	m	Security officer	94	1.0	请把包放在这儿，手机也拿出来。	13	11942
+sh3-29-03	sh3-29-03.webm	sh3-29	3	b	f	Traveller	14	1.0	电脑也要拿出来吗？	8	7692
+sh3-29-04	sh3-29-04.webm	sh3-29	4	a	m	Security officer	94	1.0	对，请放在这个盘子里。	9	8542
+sh3-29-05	sh3-29-05.webm	sh3-29	5	b	f	Traveller	14	1.0	我的箱子里有矿泉水，可以吗？	12	11092
+sh3-29-06	sh3-29-06.webm	sh3-29	6	a	m	Security officer	94	1.0	对不起，水不能带上飞机。	10	9392
+sh3-29-07	sh3-29-07.webm	sh3-29	7	b	f	Traveller	14	1.0	那我现在把它喝完吧。	9	8542
+sh3-29-08	sh3-29-08.webm	sh3-29	8	a	m	Security officer	94	1.0	好的。检查完了，您可以走了。	11	10242
+sh3-29-09	sh3-29-09.webm	sh3-29	9	b	f	Traveller	14	1.0	谢谢！喝了这么多水，我先去一下洗手间。	16	14492
+sh3-30-00	sh3-30-00.webm	sh3-30	0	a	f	Visitor	14	1.0	喂，我到你们小区门口了。	10	9392
+sh3-30-01	sh3-30-01.webm	sh3-30	1	b	m	Friend	72	0.95	好，你进来以后往前走，看见一个花园。	15	13642
+sh3-30-02	sh3-30-02.webm	sh3-30	2	a	f	Visitor	14	1.0	看见了，然后呢？	6	5992
+sh3-30-03	sh3-30-03.webm	sh3-30	3	b	m	Friend	72	0.95	花园的东边有一个楼，是八号楼。	13	11942
+sh3-30-04	sh3-30-04.webm	sh3-30	4	a	f	Visitor	14	1.0	东边是哪边？我不太清楚方向。	12	11092
+sh3-30-05	sh3-30-05.webm	sh3-30	5	b	m	Friend	72	0.95	在你的右边，有很多自行车的那个楼。	15	13642
+sh3-30-06	sh3-30-06.webm	sh3-30	6	a	f	Visitor	14	1.0	找到了！你住几层？	7	6842
+sh3-30-07	sh3-30-07.webm	sh3-30	7	b	m	Friend	72	0.95	五层，五零一。电梯在门口的左边。	13	11942
+sh3-30-08	sh3-30-08.webm	sh3-30	8	a	f	Visitor	14	1.0	好，我马上上去。	6	5992
+sh3-30-09	sh3-30-09.webm	sh3-30	9	b	m	Friend	72	0.95	我在门口等你，水果已经准备好了。	14	12792
+sh3-31-00	sh3-31-00.webm	sh3-31	0	a	m	Customer	72	0.95	你好，我想买一个洗衣机。	10	9392
+sh3-31-01	sh3-31-01.webm	sh3-31	1	b	f	Shop assistant	50	1.0	您家几口人？	5	5142
+sh3-31-02	sh3-31-02.webm	sh3-31	2	a	m	Customer	72	0.95	三口人，我、我爱人和孩子。	10	9392
+sh3-31-03	sh3-31-03.webm	sh3-31	3	b	f	Shop assistant	50	1.0	那您看看这个，又大又不贵。	11	10242
+sh3-31-04	sh3-31-04.webm	sh3-31	4	a	m	Customer	72	0.95	这个跟那个一样大吗？	9	8542
+sh3-31-05	sh3-31-05.webm	sh3-31	5	b	f	Shop assistant	50	1.0	一样大，但是那个声音比较大。	12	11092
+sh3-31-06	sh3-31-06.webm	sh3-31	6	a	m	Customer	72	0.95	我们家的孩子晚上要睡觉，要安静的。	15	13642
+sh3-31-07	sh3-31-07.webm	sh3-31	7	b	f	Shop assistant	50	1.0	那就买这个吧，它的声音没有那个那么大。	17	15342
+sh3-31-08	sh3-31-08.webm	sh3-31	8	a	m	Customer	72	0.95	好，多少钱？什么时候能送到？	11	10242
+sh3-31-09	sh3-31-09.webm	sh3-31	9	b	f	Shop assistant	50	1.0	两千九百块，明天上午给您送到家。	14	12792
+sh3-32-00	sh3-32-00.webm	sh3-32	0	a	f	Mum	50	1.0	今天过节，晚上我们一家人一起吃饭。	15	13642
+sh3-32-01	sh3-32-01.webm	sh3-32	1	b	m	Son	64	1.0	爷爷奶奶也来吗？	7	6842
+sh3-32-02	sh3-32-02.webm	sh3-32	2	a	f	Mum	50	1.0	来，他们下午就到。	7	6842
+sh3-32-03	sh3-32-03.webm	sh3-32	3	b	m	Son	64	1.0	吃完饭，我们去外面看月亮吧。	12	11092
+sh3-32-04	sh3-32-04.webm	sh3-32	4	a	f	Mum	50	1.0	好啊，听说今天的月亮特别大。	12	11092
+sh3-32-05	sh3-32-05.webm	sh3-32	5	b	m	Son	64	1.0	妈妈，你小时候怎么过节？	10	9392
+sh3-32-06	sh3-32-06.webm	sh3-32	6	a	f	Mum	50	1.0	我们坐在外面，一边吃水果，一边听故事。	16	14492
+sh3-32-07	sh3-32-07.webm	sh3-32	7	b	m	Son	64	1.0	什么故事？你能给我讲吗？	10	9392
+sh3-32-08	sh3-32-08.webm	sh3-32	8	a	f	Mum	50	1.0	晚上让奶奶给你讲，她讲得最好。	13	11942
+sh3-32-09	sh3-32-09.webm	sh3-32	9	b	m	Son	64	1.0	太好了！你看，月亮出来了，看上去真漂亮！	16	14492
+sh3-33-00	sh3-33-00.webm	sh3-33	0	a	m	Husband	64	1.0	你看今天的新闻了吗？	9	8542
+sh3-33-01	sh3-33-01.webm	sh3-33	1	b	f	Wife	30	0.95	还没有，有什么新闻？	8	7692
+sh3-33-02	sh3-33-02.webm	sh3-33	2	a	m	Husband	64	1.0	有一个关于我们城市的新闻。	12	11092
+sh3-33-03	sh3-33-03.webm	sh3-33	3	b	f	Wife	30	0.95	是什么？发生了什么事？	9	8542
+sh3-33-04	sh3-33-04.webm	sh3-33	4	a	m	Husband	64	1.0	明年这儿要有一个新的地铁站。	13	11942
+sh3-33-05	sh3-33-05.webm	sh3-33	5	b	f	Wife	30	0.95	真的吗？在哪儿？离我们家近吗？	12	11092
+sh3-33-06	sh3-33-06.webm	sh3-33	6	a	m	Husband	64	1.0	很近，就在小区东门的路口。	11	10242
+sh3-33-07	sh3-33-07.webm	sh3-33	7	b	f	Wife	30	0.95	太好了，以后上班方便多了。	11	10242
+sh3-33-08	sh3-33-08.webm	sh3-33	8	a	m	Husband	64	1.0	可是新闻上说，有的马路要关一年。	14	12792
+sh3-33-09	sh3-33-09.webm	sh3-33	9	b	f	Wife	30	0.95	没关系，一年以后就好了。	10	9392
+sh3-34-00	sh3-34-00.webm	sh3-34	0	a	f	Colleague	30	0.95	你的汉语水平越来越高了！	11	10242
+sh3-34-01	sh3-34-01.webm	sh3-34	1	b	m	Colleague	94	1.0	谢谢！我每天都学半个小时。	11	10242
+sh3-34-02	sh3-34-02.webm	sh3-34	2	a	f	Colleague	30	0.95	你是怎么学的？我也想学一门外语。	14	12792
+sh3-34-03	sh3-34-03.webm	sh3-34	3	b	m	Colleague	94	1.0	我常常听中文歌，也看中国电影。	13	11942
+sh3-34-04	sh3-34-04.webm	sh3-34	4	a	f	Colleague	30	0.95	这个办法很有意思，可是不难吗？	13	11942
+sh3-34-05	sh3-34-05.webm	sh3-34	5	b	m	Colleague	94	1.0	一开始很难，但是只要每天坚持，就能听懂。	17	15342
+sh3-34-06	sh3-34-06.webm	sh3-34	6	a	f	Colleague	30	0.95	你还用什么学？	6	5992
+sh3-34-07	sh3-34-07.webm	sh3-34	7	b	m	Colleague	94	1.0	我用词典查新词，还跟中国朋友聊天儿。	16	14492
+sh3-34-08	sh3-34-08.webm	sh3-34	8	a	f	Colleague	30	0.95	我想学汉语，你能给我介绍一个老师吗？	16	14492
+sh3-34-09	sh3-34-09.webm	sh3-34	9	b	m	Colleague	94	1.0	当然可以，我的老师人很好，也很认真。	15	13642
+sh3-35-00	sh3-35-00.webm	sh3-35	0	a	m	Friend	94	1.0	你来中国留学多长时间了？	11	10242
+sh3-35-01	sh3-35-01.webm	sh3-35	1	b	f	International student	14	1.0	快两年了，时间过得真快。	10	9392
+sh3-35-02	sh3-35-02.webm	sh3-35	2	a	m	Friend	94	1.0	刚来的时候，什么最难？	9	8542
+sh3-35-03	sh3-35-03.webm	sh3-35	3	b	f	International student	14	1.0	听不懂老师说话。我刚到学校就去上课了。	17	15342
+sh3-35-04	sh3-35-04.webm	sh3-35	4	a	m	Friend	94	1.0	现在呢？上课都能听懂了吗？	11	10242
+sh3-35-05	sh3-35-05.webm	sh3-35	5	b	f	International student	14	1.0	差不多都能听懂了，可是写汉字还是很难。	17	15342
+sh3-35-06	sh3-35-06.webm	sh3-35	6	a	m	Friend	94	1.0	你想家吗？	4	4292
+sh3-35-07	sh3-35-07.webm	sh3-35	7	b	f	International student	14	1.0	有时候想，我每个星期给家人打电话。	15	13642
+sh3-35-08	sh3-35-08.webm	sh3-35	8	a	m	Friend	94	1.0	学习完了以后，你想在中国工作吗？	14	12792
+sh3-35-09	sh3-35-09.webm	sh3-35	9	b	f	International student	14	1.0	我还没有决定，但是我想先把汉语学好！	16	14492
+sh3-36-00	sh3-36-00.webm	sh3-36	0	a	f	Friend	14	1.0	今天太热了，我们去吃冰激凌吧！	13	11942
+sh3-36-01	sh3-36-01.webm	sh3-36	1	b	m	Friend	72	0.95	好啊，路口那家店的冰激凌很有名。	14	12792
+sh3-36-02	sh3-36-02.webm	sh3-36	2	a	f	Friend	14	1.0	你喜欢吃哪一种？	7	6842
+sh3-36-03	sh3-36-03.webm	sh3-36	3	b	m	Friend	72	0.95	我喜欢西瓜的，又甜又凉快。	11	10242
+sh3-36-04	sh3-36-04.webm	sh3-36	4	a	f	Friend	14	1.0	我要一个香蕉的，再要一个牛奶的。	14	12792
+sh3-36-05	sh3-36-05.webm	sh3-36	5	b	m	Friend	72	0.95	两个？你吃得完吗？	7	6842
+sh3-36-06	sh3-36-06.webm	sh3-36	6	a	f	Friend	14	1.0	当然，天这么热，不一会儿就吃完了。	14	12792
+sh3-36-07	sh3-36-07.webm	sh3-36	7	b	m	Friend	72	0.95	别吃太多冰的，小心感冒。	10	9392
+sh3-36-08	sh3-36-08.webm	sh3-36	8	a	f	Friend	14	1.0	好吧，那牛奶的给你吃。	9	8542
+sh3-36-09	sh3-36-09.webm	sh3-36	9	b	m	Friend	72	0.95	谢谢！今天我请客，你别给钱。	11	10242
+sh3-37-00	sh3-37-00.webm	sh3-37	0	a	m	Friend	72	0.95	我们爬了两个小时了，快到山上了吗？	15	13642
+sh3-37-01	sh3-37-01.webm	sh3-37	1	b	f	Friend	50	1.0	快了，你看，我已经看见山上的小房子了。	16	14492
+sh3-37-02	sh3-37-02.webm	sh3-37	2	a	m	Friend	72	0.95	我有点儿累了，能休息一会儿吗？	13	11942
+sh3-37-03	sh3-37-03.webm	sh3-37	3	b	f	Friend	50	1.0	好，坐在这儿喝一点儿水吧。	11	10242
+sh3-37-04	sh3-37-04.webm	sh3-37	4	a	m	Friend	72	0.95	这儿的环境真好，比城市里好多了。	14	12792
+sh3-37-05	sh3-37-05.webm	sh3-37	5	b	f	Friend	50	1.0	是啊，我每个月都想来爬一次山。	13	11942
+sh3-37-06	sh3-37-06.webm	sh3-37	6	a	m	Friend	72	0.95	好，休息好了，我们走吧。	9	8542
+sh3-37-07	sh3-37-07.webm	sh3-37	7	b	f	Friend	50	1.0	到了！你看下面，城市变得那么小！	13	11942
+sh3-37-08	sh3-37-08.webm	sh3-37	8	a	m	Friend	72	0.95	太漂亮了！我们在这儿照相吧。	12	11092
+sh3-37-09	sh3-37-09.webm	sh3-37	9	b	f	Friend	50	1.0	好，我请那位叔叔给我们照。	11	10242
+sh3-38-00	sh3-38-00.webm	sh3-38	0	a	m	Colleague	94	1.0	你怎么才来？会议九点就开始了。	13	11942
+sh3-38-01	sh3-38-01.webm	sh3-38	1	b	f	Colleague	14	1.0	对不起，我迟到了。地铁出了问题。	13	11942
+sh3-38-02	sh3-38-02.webm	sh3-38	2	a	m	Colleague	94	1.0	经理问你了，我说你在路上。	11	10242
+sh3-38-03	sh3-38-03.webm	sh3-38	3	b	f	Colleague	14	1.0	谢谢你。会上说了什么重要的事？	13	11942
+sh3-38-04	sh3-38-04.webm	sh3-38	4	a	m	Colleague	94	1.0	下个月有新的工作，需要我们两个人一起做。	18	16192
+sh3-38-05	sh3-38-05.webm	sh3-38	5	b	f	Colleague	14	1.0	太好了！什么时候开始准备？	11	10242
+sh3-38-06	sh3-38-06.webm	sh3-38	6	a	m	Colleague	94	1.0	经理说星期五以前要给他一封邮件。	15	13642
+sh3-38-07	sh3-38-07.webm	sh3-38	7	b	f	Colleague	14	1.0	好，那我们今天下午先聊一下吧。	13	11942
+sh3-38-08	sh3-38-08.webm	sh3-38	8	a	m	Colleague	94	1.0	好，两点在三楼的会议室。	10	9392
+sh3-38-09	sh3-38-09.webm	sh3-38	9	b	f	Colleague	14	1.0	好，这次我一定不会迟到！	10	9392
+sh3-39-00	sh3-39-00.webm	sh3-39	0	a	f	Friend	14	1.0	我告诉你一件事，我下个月要结婚了！	15	13642
+sh3-39-01	sh3-39-01.webm	sh3-39	1	b	m	Friend	72	0.95	真的吗？太好了！我真为你高兴！	12	11092
+sh3-39-02	sh3-39-02.webm	sh3-39	2	a	f	Friend	14	1.0	谢谢！我们认识五年了。	9	8542
+sh3-39-03	sh3-39-03.webm	sh3-39	3	b	m	Friend	72	0.95	你们在哪儿结婚？	7	6842
+sh3-39-04	sh3-39-04.webm	sh3-39	4	a	f	Friend	14	1.0	在我出生的地方，一个很漂亮的小城市。	16	14492
+sh3-39-05	sh3-39-05.webm	sh3-39	5	b	m	Friend	72	0.95	我一定去！需要我为你们做什么吗？	14	12792
+sh3-39-06	sh3-39-06.webm	sh3-39	6	a	f	Friend	14	1.0	你照相照得很好，能帮我们拍照吗？	14	12792
+sh3-39-07	sh3-39-07.webm	sh3-39	7	b	m	Friend	72	0.95	没问题！我会带上我的相机。	11	10242
+sh3-39-08	sh3-39-08.webm	sh3-39	8	a	f	Friend	14	1.0	太谢谢你了！你真是我的好朋友。	13	11942
+sh3-39-09	sh3-39-09.webm	sh3-39	9	b	m	Friend	72	0.95	你结婚是很重要的事，我当然要帮忙。	15	13642
+sh3-40-00	sh3-40-00.webm	sh3-40	0	a	f	Host	30	0.95	欢迎欢迎！快请进！	7	6842
+sh3-40-01	sh3-40-01.webm	sh3-40	1	b	m	Guest	94	1.0	谢谢！这是我买的一些水果。	11	10242
+sh3-40-02	sh3-40-02.webm	sh3-40	2	a	f	Host	30	0.95	谢谢！请坐，先喝茶。	7	6842
+sh3-40-03	sh3-40-03.webm	sh3-40	3	b	m	Guest	94	1.0	你家真漂亮，我是第一次来。	11	10242
+sh3-40-04	sh3-40-04.webm	sh3-40	4	a	f	Host	30	0.95	我们去年搬的家，你以后常来。	12	11092
+sh3-40-05	sh3-40-05.webm	sh3-40	5	b	m	Guest	94	1.0	好的。你做了这么多菜！	9	8542
+sh3-40-06	sh3-40-06.webm	sh3-40	6	a	f	Host	30	0.95	不多，都是简单的菜。你尝尝这个鱼。	14	12792
+sh3-40-07	sh3-40-07.webm	sh3-40	7	b	m	Guest	94	1.0	太好吃了！我吃过两次这样的鱼，这个最好吃。	18	16192
+sh3-40-08	sh3-40-08.webm	sh3-40	8	a	f	Host	30	0.95	喜欢就多吃一点儿。	8	7692
+sh3-40-09	sh3-40-09.webm	sh3-40	9	b	m	Guest	94	1.0	谢谢你这么热情，下次请你们来我家。	15	13642
