@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:xueci/app/voice_stale.g.dart';
 import 'package:xueci/app/daily_talk.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/voice_pack.dart';
@@ -33,7 +34,8 @@ void main() {
   });
 
   test('with the pack: the variant clip first, then the plain one, never a missing one', () async {
-    VoicePack.debugClips = {'h1-01-0-zh', 'h1-01-0-ex', 'h1-01-3-zh-1'};
+    // a pack made after the Content 3.0 package (it has a clip only such a pack has)
+    VoicePack.debugClips = {'h1-01-0-zh', 'h1-01-0-ex', 'h1-01-3-zh-1', voiceNewClips.first};
     final asked = <Object?>[];
     Native.callTest = (m, a) async {
       if (m != 'voicePlay') return null;
@@ -50,8 +52,20 @@ void main() {
     expect(asked, ['h1-01-0-ex', 'h1-01-3-zh-1']);
   });
 
+  test("an older pack never says a line worded otherwise now: the phone's voice says it (Content 3.0)", () async {
+    expect(voiceStaleClips, contains('h1-01-3-zh-1'));
+    expect(voiceStaleClips, isNot(contains('h1-01-0-zh')), reason: 'a line that did not change keeps its clip');
+    VoicePack.debugClips = {'h1-01-0-zh', 'h1-01-3-zh-1'}; // voice-pack-v6: no clip that came with the package
+    expect(VoicePack.instance.clipFor('h1-01', 0), 'h1-01-0-zh');
+    expect(VoicePack.instance.clipFor('h1-01', 3, variant: 1), isNull);
+    expect(await const VoiceLine('h1-01', 3, variant: 1).play(), isFalse, reason: 'speak it with TTS');
+    // the same names in a pack made after the change play
+    VoicePack.debugClips = {'h1-01-0-zh', 'h1-01-3-zh-1', voiceNewClips.first};
+    expect(VoicePack.instance.clipFor('h1-01', 3, variant: 1), 'h1-01-3-zh-1');
+  });
+
   test('the flatmate (室友) is heard with 你\'s gender', () {
-    VoicePack.debugClips = {'h3-28-0-zh-m', 'h3-28-0-zh-f', 'h3-28-2-zh-1-m', 'h3-28-2-zh-1-f'};
+    VoicePack.debugClips = {'h3-28-0-zh-m', 'h3-28-0-zh-f', 'h3-28-2-zh-1-m', 'h3-28-2-zh-1-f', voiceNewClips.first};
     VoicePack.gender = () => 'f';
     expect(VoicePack.instance.clipFor('h3-28', 0), 'h3-28-0-zh-f');
     expect(VoicePack.instance.clipFor('h3-28', 2, variant: 1), 'h3-28-2-zh-1-f');

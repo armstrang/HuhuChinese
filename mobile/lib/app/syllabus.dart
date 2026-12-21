@@ -8,6 +8,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../data/bct.dart';
 import '../data/words.dart';
 import '../engine/learn.dart';
@@ -18,6 +20,7 @@ import 'syllabus_core.g.dart';
 import 'syllabus_core_v1.g.dart';
 import 'syllabus_core_v2.g.dart';
 import 'syllabus_core_v3.g.dart';
+import 'syllabus_core_v4.g.dart';
 import 'syllabus_story.g.dart';
 import 'syllabus_talk2.g.dart';
 import 'syllabus_tips.dart';
@@ -498,25 +501,28 @@ class SyllabusEngine {
   /// [frozen] 1: the chapters as they were before HSK 3–6 got a second dialogue (syllabus_core_v1.g.dart); 2: as they
   /// were before a chapter's patterns had to be used in its own dialogues (v2.1, syllabus_core_v2.g.dart); only to find
   /// the chapters finished under those rules once ([_keepOldSeals]); 3: as they were before the HSK 2025 content
-  /// patches (syllabus_core_v3.g.dart). Every frozen map reads the words and the grammar book as they were before those
-  /// patches (the words they added left out, the points at their old levels)
+  /// patches (syllabus_core_v3.g.dart). Every frozen map up to 3 reads the words and the grammar book as they were before
+  /// those patches (the words they added left out, the points at their old levels); 4: as they were before the Content
+  /// 3.0 package rewrote the dialogues (syllabus_core_v4.g.dart; words and grammar book as today)
   static List<SyllabusChapter> _buildHskLevel(App a, int lv, {int frozen = 0}) {
     final legacy = frozen == 1;
     final coreOf = switch (frozen) {
       1 => syllabusDialogCoreV1,
       2 => syllabusDialogCoreV2,
       3 => syllabusDialogCoreV3,
+      4 => syllabusDialogCoreV4,
       _ => syllabusDialogCore,
     };
     final gramOf = switch (frozen) {
       1 => syllabusGrammarV1,
       2 => syllabusGrammarV2,
       3 => syllabusGrammarV3,
+      4 => syllabusGrammarV4,
       _ => syllabusGrammar,
     };
     final specs = _hskSpecs(lv);
     // the frozen maps were made before the HSK 2025 patches added words: those words were in no chapter then
-    final allWords = frozen == 0 ? a.by(lv) : [for (final w in a.by(lv)) if (!syllabusWordsAfterV3.contains(w.id)) w];
+    final allWords = frozen == 0 || frozen == 4 ? a.by(lv) : [for (final w in a.by(lv)) if (!syllabusWordsAfterV3.contains(w.id)) w];
     final count = specs.length;
     if (count == 0) return const [];
 
@@ -581,7 +587,7 @@ class SyllabusEngine {
     //    put a point they lack at its place in the book's order (GBook.inBook is ordered by stage), as before
     //    The frozen maps read the book as it was before the HSK 2025 patches moved points between levels
     final gram = a.gram;
-    final gPts = frozen == 0
+    final gPts = frozen == 0 || frozen == 4
         ? gram?.inBook('h3', lv) ?? const <GPoint>[]
         : [if (gram != null) for (final id in syllabusBookV3[lv] ?? const <String>[]) ?gram.byId[id]];
     final gBuckets = List.generate(count, (_) => <GPoint>[]);
@@ -595,7 +601,7 @@ class SyllabusEngine {
     }
     for (var i = 0; i < gPts.length; i++) {
       // v3 placed only what its map lists, as the app did then
-      if (frozen == 0 || frozen == 3 || placedG.contains(gPts[i].id)) continue;
+      if (frozen == 0 || frozen >= 3 || placedG.contains(gPts[i].id)) continue;
       gBuckets[(i * count ~/ gPts.length).clamp(0, count - 1)].add(gPts[i]);
     }
     for (final b in gBuckets) {
@@ -794,8 +800,10 @@ class SyllabusEngine {
   /// dialogues ([_keepDone]) stay finished.
   /// And once more (`note['sy4']`, the HSK 2025 content patches): the chapters finished under the maps before them stay
   /// finished, and a BCT module whose patterns were all practised then keeps its grammar pillar ([_keepV3]).
+  /// And once more (`note['sy5']`, the Content 3.0 package): the chapters and BCT modules finished under the maps
+  /// before it stay finished ([_keepV4]).
   static void _keepOldSeals(App a) {
-    if (a.note['sy2'] == 1 && a.note['sy3'] == 1 && a.note['sy4'] == 1) return;
+    if (a.note['sy2'] == 1 && a.note['sy3'] == 1 && a.note['sy4'] == 1 && a.note['sy5'] == 1) return;
     if (a.note['sy2'] != 1) {
       _convertOld(a, null);
       a.note['sy2'] = 1;
@@ -807,6 +815,10 @@ class SyllabusEngine {
     if (a.note['sy4'] != 1) {
       _keepV3(a);
       a.note['sy4'] = 1;
+    }
+    if (a.note['sy5'] != 1) {
+      _keepV4(a);
+      a.note['sy5'] = 1;
     }
     a.saveNote(); // no changed(): this runs while a screen is being built
   }
@@ -824,6 +836,37 @@ class SyllabusEngine {
     _keepV3(a);
     a.saveNote();
   }
+
+  /// The marks of a backup made before the Content 3.0 package (`syv` below 5, applied already): what was finished
+  /// under the maps before it stays finished, as [_keepOldSeals] did on its phone.
+  static void adoptV4(App a) {
+    _keepV4(a);
+    a.saveNote();
+  }
+
+  /// The Content 3.0 package rewrote the chapter dialogues to the HSK 3.0 syllabus, so chapters and BCT modules have
+  /// other core words and patterns: every HSK chapter finished under the maps before it (syllabus_core_v4.g.dart)
+  /// goes into `sy.dn`, and so does every BCT module finished under them (a module in `sy.dn` stays done).
+  static void _keepV4(App a) {
+    _keepDone(a, 4);
+    final sy = _sy(a);
+    final dn = _strSet(sy, 'dn');
+    final before = dn.length;
+    for (final bk in const ['a', 'b']) {
+      for (final p in _bctProgress(a, bctModulesBeforeV4(a, bk), sy)) {
+        if (p.state == ChapterState.done) dn.add(p.mod.id);
+      }
+    }
+    if (dn.length != before) {
+      sy['dn'] = dn.toList()..sort();
+      a.note['sy'] = sy;
+    }
+  }
+
+  /// the BCT book [bk] as it was before the Content 3.0 package (tests read what [_keepV4] reads)
+  @visibleForTesting
+  static List<BctModule> bctModulesBeforeV4(App a, String bk) =>
+      _buildBctBook(a.lm.bct, bk, a.gram?.inBook('bct', bk == 'b' ? 2 : 1) ?? const [], frozen: 4);
 
   /// The HSK 2025 content patches gave chapters new words and patterns and moved patterns between levels and between
   /// the BCT books: every HSK chapter finished under the maps before them (syllabus_core_v3.g.dart) goes into `sy.dn`,
@@ -927,7 +970,11 @@ class SyllabusEngine {
     return _bctCache.putIfAbsent(bk, () => _buildBctBook(bank, bk, a.gram?.inBook('bct', bk == 'b' ? 2 : 1) ?? const []));
   }
 
-  static List<BctModule> _buildBctBook(BctBank? bank, String bk, List<GPoint> gPts) {
+  /// [frozen] 4: the modules as they were before the Content 3.0 package (syllabus_core_v4.g.dart), only to find the
+  /// modules finished then ([_keepV4])
+  static List<BctModule> _buildBctBook(BctBank? bank, String bk, List<GPoint> gPts, {int frozen = 0}) {
+    final coreMap = frozen == 4 ? syllabusBctCoreV4 : syllabusBctCore;
+    final gramMap = frozen == 4 ? syllabusBctGrammarV4 : syllabusBctGrammar;
     final specs = bk == 'a' ? _bctASpecs : _bctBSpecs;
     final words = bank?.words.where((w) => w.b == bk).toList() ?? const <BctW>[];
     final topics = <String>{for (final w in words) if (w.s.isNotEmpty) w.s}.toList()..sort();
@@ -964,7 +1011,7 @@ class SyllabusEngine {
     for (var i = 0; i < count; i++) {
       final id = 'b$bk-${(i + 1).toString().padLeft(2, '0')}';
       final c = <BctW>[
-        for (final h in syllabusBctCore[id] ?? const <String>[])
+        for (final h in coreMap[id] ?? const <String>[])
           if (byHan[h] != null) byHan[h]!,
       ];
       final have = {for (final w in c) w.h};
@@ -980,7 +1027,7 @@ class SyllabusEngine {
     final rank = {for (var k = 0; k < gPts.length; k++) gPts[k].id: k};
     final placed = <String>{};
     for (var i = 0; i < count; i++) {
-      for (final id in syllabusBctGrammar['b$bk-${(i + 1).toString().padLeft(2, '0')}'] ?? const <String>[]) {
+      for (final id in gramMap['b$bk-${(i + 1).toString().padLeft(2, '0')}'] ?? const <String>[]) {
         final k = rank[id];
         if (k != null && placed.add(id)) gBuckets[i].add(gPts[k]);
       }
@@ -1012,9 +1059,12 @@ class SyllabusEngine {
   static List<BctModuleProgress> bctProgressFor(App a, String book) {
     // the one-time steps run here too: a learner who opens BCT first never passed through progressFor (QA final F3)
     _keepOldSeals(a);
-    final mods = bctModulesFor(a, book);
-    final sy = _sy(a);
+    return _bctProgress(a, bctModulesFor(a, book), _sy(a));
+  }
+
+  static List<BctModuleProgress> _bctProgress(App a, List<BctModule> mods, Map<String, dynamic> sy) {
     final toSet = _strSet(sy, 'to');
+    final dn = _strSet(sy, 'dn');
     final gSet = _strSet(sy, 'g');
     final mSet = _strSet(sy, 'm');
 
@@ -1041,7 +1091,8 @@ class SyllabusEngine {
       final gDone = passedTo || legacy || gSet.contains(mod.id) || grammarPractised(a, mod.grammar);
       final mDone = passedTo || legacy || mSet.contains(mod.id);
       // like an HSK chapter, a module whose guided lesson was played to the end counts as done (plan v10)
-      final rawDone = passedTo || (wDone && gDone && mDone) || LessonMarks.finished(a, mod.id);
+      // a module finished before the Content 3.0 package changed its words and patterns stays done (sy.dn)
+      final rawDone = passedTo || (wDone && gDone && mDone) || LessonMarks.finished(a, mod.id) || dn.contains(mod.id);
 
       ChapterState st;
       if (rawDone) {

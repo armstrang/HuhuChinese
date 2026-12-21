@@ -11,6 +11,7 @@ import 'package:xueci/app/syllabus_core.g.dart';
 import 'package:xueci/app/syllabus_core_v1.g.dart';
 import 'package:xueci/app/syllabus_core_v2.g.dart';
 import 'package:xueci/app/syllabus_core_v3.g.dart';
+import 'package:xueci/app/syllabus_core_v4.g.dart';
 import 'package:xueci/app/syllabus_story.g.dart';
 import 'package:xueci/app/syllabus_talk2.g.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
@@ -442,6 +443,75 @@ void main() {
     expect(await applyRestore(b, asOld, mode: RestoreMode.replace, saveUndo: false), isTrue);
     expect((b.note['sy'] as Map)['dn'], contains(ch.id));
     expect((b.note['sy'] as Map)['g'], contains(mod.id));
+  });
+
+  test('what was finished before the Content 3.0 package stays finished (sy5): HSK chapters and BCT modules', () async {
+    final a = await bootFresh();
+    await a.ensureBct();
+    a.note['sy2'] = 1;
+    a.note['sy3'] = 1;
+    a.note['sy4'] = 1; // on the HSK 2025 patches' rules, not yet on the Content 3.0 package's
+    // an HSK 1 chapter whose core words the package changed
+    final lv = SyllabusEngine.progressFor(a, 1).map((p) => p.ch).toList();
+    a.note.remove('sy5');
+    final ix = lv.indexWhere((ch) {
+      final old = syllabusDialogCoreV4[ch.dailyId]!.toSet();
+      return ch.words.take(ch.core).any((w) => !old.contains(w.h));
+    });
+    expect(ix, greaterThanOrEqualTo(0));
+    final ch = lv[ix];
+    // finished under the old maps: the old core words strong, the old patterns practised, the dialogue played; the
+    // new core words not yet strong
+    final oldCore = syllabusDialogCoreV4[ch.dailyId]!.toSet();
+    for (final w in a.by(1).where((w) => oldCore.contains(w.h))) {
+      a.lm.answer(w, Ans('m', true, ms: 1500));
+      a.lm.mem[w.id]!.w[1] = 12;
+    }
+    for (final id in syllabusGrammarV4[ch.dailyId]!) {
+      a.gprog.j[id] = [1, 1, a.lm.now(), 1, 1];
+    }
+    // a BCT module finished under the old book: its old core words strong, its old patterns practised; the package
+    // gave it a pattern it did not have
+    final mods = [...SyllabusEngine.bctModulesFor(a, 'a'), ...SyllabusEngine.bctModulesFor(a, 'b')];
+    final before = {
+      for (final m in [...SyllabusEngine.bctModulesBeforeV4(a, 'a'), ...SyllabusEngine.bctModulesBeforeV4(a, 'b')]) m.id: m,
+    };
+    final mod = mods.firstWhere((m) {
+      final had = {for (final g in before[m.id]!.grammar) g.id};
+      return m.grammar.any((g) => g.practisable && !had.contains(g.id));
+    });
+    for (final w in before[mod.id]!.core) {
+      a.bprog.j[w.h] = [5, 30, a.lm.now(), 3, 3];
+    }
+    for (final g in before[mod.id]!.grammar) {
+      a.gprog.j[g.id] = [1, 1, a.lm.now(), 1, 1];
+    }
+    expect(SyllabusEngine.grammarPractised(a, mod.grammar), isFalse);
+    a.note['sy'] = {
+      'm': [ch.id, if (ch.talk2 != null) SyllabusEngine.talk2Mark(ch.id), mod.id],
+    };
+    a.saveNote();
+    SyllabusEngine.clearCache();
+    final list = SyllabusEngine.progressFor(a, 1);
+    expect(a.note['sy5'], 1);
+    expect((a.note['sy'] as Map)['dn'], contains(ch.id));
+    expect(list[ix].state, ChapterState.done);
+    expect((a.note['sy'] as Map)['dn'], contains(mod.id), reason: 'the module finished under the old core stays done');
+    final p = SyllabusEngine.bctProgressFor(a, mod.book).firstWhere((p) => p.mod.id == mod.id);
+    expect(p.state, ChapterState.done);
+    expect(p.grammarDone, isFalse, reason: 'its new pattern is not practised yet: only the freeze keeps it done');
+    // a backup made before the package (syv 4) brings the same marks back on a fresh phone
+    final s = (await readBackupBytes(a, makeBackupBytes(a, includeLogs: true)))!;
+    expect(s.syV4, isTrue);
+    (a.note['sy'] as Map).remove('dn');
+    final old = (await readBackupBytes(a, makeBackupBytes(a, includeLogs: true)))!;
+    final b = await bootFresh();
+    await b.ensureBct();
+    SyllabusEngine.progressFor(b, 1);
+    final asOld = Restore(stats: old.stats, at: old.at, mem: old.mem, logs: old.logs, hasGoal: old.hasGoal,
+        goal: old.goal, gram: old.gram, bct: old.bct, sy: old.sy, syNew: true, syDone: true, syV3: true);
+    expect(await applyRestore(b, asOld, mode: RestoreMode.replace, saveUndo: false), isTrue);
+    expect((b.note['sy'] as Map)['dn'], containsAll([ch.id, mod.id]));
   });
 
   test('a v2.0.7 learner who opens BCT first keeps the modules finished before the patches (QA final F3)', () async {

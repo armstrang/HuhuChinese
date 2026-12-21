@@ -11,6 +11,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'native.dart';
+import 'voice_stale.g.dart';
 
 class VoicePack {
   VoicePack._();
@@ -24,6 +25,19 @@ class VoicePack {
   static Set<String>? debugClips;
 
   Set<String> get _known => debugClips ?? _clips ?? const {};
+
+  /// the pack was made after the Content 3.0 package rewrote the dialogues (it has a clip only such a pack has)
+  bool get _current {
+    final k = _known;
+    if (!identical(k, _seenFor)) {
+      _seenFor = k;
+      _isCurrent = voiceNewClips.any(k.contains);
+    }
+    return _isCurrent;
+  }
+
+  Set<String>? _seenFor;
+  bool _isCurrent = false;
 
   /// 你's gender, 'm' or 'f' (set at boot from the profile; '' = none chosen yet, the male clip then)
   static String Function() gender = () => '';
@@ -50,7 +64,8 @@ class VoicePack {
     final known = _known;
     final g = gender() == 'f' ? 'f' : 'm';
     for (final n in [if (variant != null) ...['$base-$variant-$g', '$base-$variant'], '$base-$g', base]) {
-      if (known.contains(n)) return n;
+      // an older pack's clip of a line worded otherwise now: the phone's voice says the line as it is
+      if (known.contains(n)) return !_current && voiceStaleClips.contains(n) ? null : n;
     }
     return null;
   }
