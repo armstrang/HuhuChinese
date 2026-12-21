@@ -1,4 +1,4 @@
-# Shadowing voice pack: clip list (nothing recorded yet)
+# Shadowing voice pack: clip list (shadow-pack-v1 recorded 21 Dec 2026)
 
 Josh (21 Dec, "Ya, itu juga"): the shadowing conversations get **their own voice pack**; the chapter dialogues and
 their clips stay as they are (the chapter pack, voice-pack-v6 and its successors).
@@ -23,6 +23,12 @@ Unnamed people (friends, a mum, a shopkeeper), so no cast voice. Pools are make_
 | 94 | 1.0 | m | 135 |
 
 PENDING-JOSH: children and teenagers (son, daughter, younger brother, student…) use these adult voices, as the chapter pack does; Kokoro has no child voice.
+
+## Made (21 Dec 2026)
+`python3 mobile/tool/make_shadow_voice.py --gen --tts <kokoro dir> --asr <zipformer dir> --out <dir>` then `--zip <dir>`
+gives `shadow-pack-v1.zip` (index.json + clips/, 954 of 960 clips, 8.7 MB). Six clips that still failed the read-back
+after five takes are left out, so the phone's voice says them: sh1-34-01, sh2-20-02, sh3-03-07, sh3-04-05,
+sh3-17-04, sh3-28-01. The zip and its SHA-256 are handed to Josh for the release; nobody has listened to the clips.
 
 ## Suggested delivery (engineer's call)
 - A pack of its own: `shadow-pack-v1.zip`, release asset like voice-pack-v6; Play on-demand asset pack `:shadow_pack` (assets `shadow/`), the sideload APK carries it in assets, the same way as `voice_pack`.
