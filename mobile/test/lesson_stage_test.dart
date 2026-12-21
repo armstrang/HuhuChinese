@@ -19,10 +19,10 @@ import 'package:xueci/app/haptics.dart';
 import 'package:xueci/data/pinyin.dart' show plain, tone;
 import 'package:xueci/data/progress_marks.dart';
 import 'package:xueci/app/speech.dart' show isHan;
-import 'package:xueci/ui/glass.dart' show noBlur, Press;
+import 'package:xueci/ui/glass.dart' show noBlur, Press, Th, palFor;
 import 'package:xueci/ui/lesson/answers.dart';
 import 'package:xueci/ui/lesson/close_step.dart';
-import 'package:xueci/ui/lesson/common.dart' show Bubble;
+import 'package:xueci/ui/lesson/common.dart' show Bubble, lessonCanTalk;
 import 'package:xueci/ui/lesson/stage_flow.dart';
 import 'package:xueci/ui/shell.dart' show XueCiApp;
 
@@ -32,6 +32,13 @@ import 'contrast_test.dart' show check;
 import 'screens_test.dart' show loadFonts, sample, shot;
 
 StageScreenState _st(WidgetTester t) => t.state<StageScreenState>(find.byType(StageScreen));
+
+/// a phone of [size] dp from the start (a size changed later leaves the painting's pictures stretched)
+void _phone(WidgetTester t, [Size size = const Size(412, 1000)]) {
+  t.view.physicalSize = size * 2.625;
+  t.view.devicePixelRatio = 2.625;
+  addTearDown(t.view.reset);
+}
 
 Future<void> _pumps(WidgetTester t, [int n = 6]) async {
   for (var k = 0; k < n; k++) {
@@ -86,7 +93,7 @@ Future<void> _answer(WidgetTester t, {bool right = true}) async {
     await tapPress(find.byType(DropBox), '${app.t.lsGapHere} ${q.ans + 1}');
     await _pumps(t, 2);
   } else if (q.kind == QKind.dict) {
-    await t.enterText(find.byType(TextField).first, q.sub);
+    await t.enterText(find.byType(TextField).first, q.dk!.syl.join(' '));
     await t.pump();
     await _tapText(t, app.t.lsCheck);
   } else if (!q.open) {
@@ -126,6 +133,59 @@ Future<void> _runStage(WidgetTester t, {int wrong = 0}) async {
   }
   expect(s.phase, StagePhase.result);
 }
+
+/// a golden of the open lesson on a [size] phone at [fs] text: the stage [s6] leaves open, started unless [start] is
+/// false (past the 法 card), questions answered right until [until] holds; [then] runs before the picture
+Future<void> _stageGolden(
+  WidgetTester t,
+  String name, {
+  required String id,
+  required int s6,
+  required Map<String, String> saved,
+  bool start = true,
+  bool card = false,
+  bool Function(StageScreenState s)? until,
+  Future<void> Function()? then,
+  Size size = const Size(412, 892),
+  double fs = 1,
+  bool listen = false,
+  bool wait = true,
+}) async {
+  _phone(t, size);
+  t.platformDispatcher.textScaleFactorTestValue = fs;
+  addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  await openLesson(t, id, 0, {...sample(), ...saved});
+  app.note['back'] = app.lm.today(); // the welcome-back note is not part of these pictures
+  if (listen) {
+    app.canListen = true;
+    addTearDown(() => app.canListen = false);
+  }
+  app.note['sl'] = {id: (LessonMark(d: app.lm.today(), st: 0)..s6 = s6).toJson()};
+  app.go('lesson');
+  await t.pumpWidget(const XueCiApp());
+  await _pumps(t);
+  if (start) {
+    await _tapText(t, app.t.lsStStart);
+    if (!card && find.text(app.t.lsPolaGo).evaluate().isNotEmpty) await _tapText(t, app.t.lsPolaGo);
+    if (until != null) {
+      for (var k = 0; k < 16 && _st(t).phase == StagePhase.run && !until(_st(t)); k++) {
+        await _answer(t);
+      }
+      expect(until(_st(t)), isTrue, reason: '$name: the item was not found');
+      await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+    }
+  }
+  if (then != null) await then();
+  // the welcome-back note comes 0.9 s after the screen opens: let it come, then put it away
+  if (wait) await t.pump(const Duration(milliseconds: 1000));
+  app.toastV.value = null;
+  await t.pump(Duration(milliseconds: wait ? 700 : 100));
+  await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/lesson-v103/$name.png'));
+  await t.pumpWidget(const SizedBox());
+  await t.pump(const Duration(seconds: 8));
+}
+
+bool Function(StageScreenState) _kindIs(Set<QKind> ks) => (s) => s.phase == StagePhase.run && ks.contains(s.quiz.items[s.i].kind);
 
 void main() {
   setUpAll(() async {
@@ -597,6 +657,14 @@ void main() {
     expect(ReviewQueue.round(a, l).map((r) => r.$1), isNot(contains(k3)));
     expect((a.note[ReviewQueue.key] as Map).containsKey(k3), isFalse);
 
+    // a Tiru line the chapter no longer has leaves the queue too (QA m7: it showed an empty card)
+    final gone = QItem(QKind.shadow, ask: '这句话已经不在对话里了。', say: '这句话已经不在对话里了。', q: 's');
+    ReviewQueue.missed(a, l, gone);
+    final kg = ReviewQueue.keyOf(l.ch.id, gone);
+    ((a.note[ReviewQueue.key] as Map)[kg] as Map)['d'] = today;
+    expect(ReviewQueue.round(a, l).map((r) => r.$1), isNot(contains(kg)));
+    expect((a.note[ReviewQueue.key] as Map).containsKey(kg), isFalse);
+
     // backups: their own section, checked; merge keeps the one changed last
     final mine = Map<String, dynamic>.from(a.note[ReviewQueue.key] as Map);
     expect(validMarks('lq', mine), isTrue);
@@ -757,6 +825,302 @@ void main() {
     expect(find.descendant(of: find.byType(Confetti), matching: find.byType(CustomPaint)), findsNothing);
   });
 
+  // QA LR-B1: on Android the mic is always offered; when it is refused, the phone cannot listen, or it hears nothing
+  // twice, a line can still be followed ("Sudah kuikuti"): it passes, has no score and is not in the speaking average
+  for (final (name, answer) in [
+    ('the microphone refused', 'denied'),
+    ('no recognizer on the phone', '!'),
+    ('nothing heard, twice', '[]'),
+  ]) {
+    testWidgets('Tiru on Android, $name: the chapter can still be finished', (t) async {
+      Native.androidTest = true;
+      Native.callTest = (method, args) async => switch (method) {
+        'listenStart' => answer,
+        'listen' => '!',
+        'asrPrepare' => 'none',
+        _ => null,
+      };
+      addTearDown(() {
+        Native.androidTest = null;
+        Native.callTest = null;
+      });
+      _phone(t);
+      await openLesson(t, 'h1-01', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+      app.canListen = answer != '!';
+      addTearDown(() => app.canListen = false);
+      app.note['sl'] = {'h1-01': (LessonMark(d: app.lm.today(), st: 4)..s6 = 15).toJson()};
+      app.go('lesson');
+      await t.pumpWidget(const XueCiApp());
+      await _pumps(t);
+      await _tapText(t, app.t.lsStStart);
+      final st = _st(t);
+      expect(st.s, LStage.tiru);
+      expect(lessonCanTalk(), isTrue, reason: 'Android always offers the microphone');
+      final n = st.quiz.items.length;
+      for (var k = 0; k < n; k++) {
+        await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+        app.toastV.value = null;
+        if (k == 0) {
+          // the microphone is tried first; its failure shows the mic card: allow and try again
+          expect(find.text(app.t.lsFollowNoScore), findsNothing, reason: 'the mic comes first');
+          await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).last, warnIfMissed: false);
+          await _pumps(t, 2);
+          expect(find.text(app.t.lsMicTrouble), findsOneWidget);
+          expect(find.text(app.t.lsFollowNoScore), findsNothing, reason: 'one failure: try again first');
+          if (answer == 'denied') {
+            app.toastV.value = null;
+            await t.pump(const Duration(milliseconds: 300));
+            await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/stage-tiru-mic1.png'));
+          }
+          await _tapText(t, app.t.lsMicAllow);
+          await _pumps(t, 2);
+          app.toastV.value = null;
+          expect(find.text(app.t.lsFollowNoScore), findsOneWidget, reason: 'the second failure offers no score');
+          expect(find.text(app.t.lsMicOnceMore), findsOneWidget);
+          if (answer == 'denied') {
+            await t.pump(const Duration(milliseconds: 300));
+            await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/stage-tiru-mic2.png'));
+          }
+        }
+        expect(find.text(app.t.lsFollowNoScore), findsOneWidget);
+        await _tapText(t, app.t.lsFollowNoScore);
+        await _pumps(t, 2);
+      }
+      await _pumps(t);
+      final done = _st(t);
+      expect(done.phase, StagePhase.result);
+      expect(done.passed, isTrue, reason: 'Tiru can be passed without a microphone');
+      expect(done.best, isEmpty, reason: 'no score for a followed line');
+      expect(ReviewQueue.tiruLater(app, 'h1-01'), isTrue, reason: 'the lines said without a score come back in 回');
+      final due = [for (final e in (app.note[ReviewQueue.key] as Map).values) e['d']];
+      expect(due.every((d) => d == app.lm.today() + LessonMarks.revisitAfter), isTrue);
+      expect(LessonMarks.passedStages(app, 'h1-01') & (1 << LStage.tiru.index), isNot(0));
+      await t.pump(const Duration(seconds: 7));
+    });
+  }
+
+  for (final (name, saved) in [('light', {'hsk16_theme': '"light"', 'xc_onb': '1'}), ('dark', {'xc_onb': '1'})]) {
+    testWidgets('Tiru at HSK 4: the other person\'s line plays first above yours, dashed and not scored ($name)', (t) async {
+      final said = <String>[];
+      Native.callTest = (method, args) async {
+        if (method == 'speak' || method == 'speakScript') said.add('$args');
+        return method == 'listenStart' ? json.encode(['你']) : null;
+      };
+      addTearDown(() => Native.callTest = null);
+      _phone(t);
+      await openLesson(t, 'h4-01', 0, {...sample(), ...saved});
+      app.canListen = true;
+      addTearDown(() => app.canListen = false);
+      app.note['sl'] = {'h4-01': (LessonMark(d: app.lm.today(), st: 4)..s6 = 15).toJson()};
+      app.go('lesson');
+      await t.pumpWidget(const XueCiApp());
+      await _pumps(t);
+      await _tapText(t, app.t.lsStStart);
+      final s = _st(t);
+      expect(s.s, LStage.tiru);
+      // from HSK 4 only 你's lines are said; each comes with the line it answers
+      expect(s.quiz.items.length, greaterThanOrEqualTo(1));
+      await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+      await _pumps(t, 4);
+      expect(find.text(app.t.lsPartner), findsOneWidget, reason: 'the partner line is labelled, not scored');
+      final partner = find.byWidgetPredicate((w) => w is Bubble && w.dashed && w.dashColor != null);
+      expect(partner, findsOneWidget);
+      expect(find.byType(TiruScore), findsNothing, reason: 'nothing scored before the learner speaks');
+      await t.pump(const Duration(milliseconds: 300));
+      await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/stage-tiru-partner-$name.png'));
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 8));
+    });
+  }
+
+  testWidgets('Tiru at HSK 1–3 keeps every line and shows no partner label', (t) async {
+    Native.callTest = (method, args) async => method == 'listenStart' ? json.encode(['你']) : null;
+    addTearDown(() => Native.callTest = null);
+    await openLesson(t, 'h3-05', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    app.canListen = true;
+    addTearDown(() => app.canListen = false);
+    app.note['sl'] = {'h3-05': (LessonMark(d: app.lm.today(), st: 4)..s6 = 15).toJson()};
+    app.go('lesson');
+    await t.pumpWidget(const XueCiApp());
+    await _pumps(t);
+    await _tapText(t, app.t.lsStStart);
+    await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+    await _pumps(t, 4);
+    expect(find.text(app.t.lsPartner), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 8));
+  });
+
+  test('写 at HSK 1–2 and BCT is built from word tiles; typing starts at HSK 3', () async {
+    final a = await bootLesson();
+    await Dikte.load(a.bundle);
+    for (final id in ['h1-01', 'h1-05', 'h2-05', 'h2-10']) {
+      final l = LessonBuilder.build(a, chapter(a, id), book: fixtureBook())!;
+      expect(ChapterQuiz.writeTiles(l), isTrue, reason: id);
+      final q = ChapterQuiz.stage(a, l, LStage.rangkai, seed: 3);
+      expect(q.items.map((x) => x.kind), isNot(contains(QKind.reply)), reason: '$id: no hanzi typed');
+      expect(q.items, isNotEmpty, reason: id);
+    }
+    for (final id in ['h3-05', 'h4-01', 'h6-20']) {
+      final l = LessonBuilder.build(a, chapter(a, id), book: fixtureBook())!;
+      expect(ChapterQuiz.writeTiles(l), isFalse, reason: id);
+      expect(ChapterQuiz.stage(a, l, LStage.rangkai, seed: 3).items.map((x) => x.kind), contains(QKind.reply), reason: id);
+    }
+  });
+
+  // plan v10.3 (designer, round 3): the lesson's screens as goldens, light and dark (412×892); a few at 160 % text
+  for (final (th, saved) in [('light', {'hsk16_theme': '"light"', 'xc_onb': '1'}), ('dark', {'xc_onb': '1'})]) {
+    final cases = <(String, String, int, bool, bool Function(StageScreenState)?)>[
+      ('intro-h1', 'h1-01', 0, false, null),
+      ('intro-h4', 'h4-01', 0, false, null),
+      ('kata-match', 'h3-05', 0, true, _kindIs({QKind.match})),
+      ('kata-speed-h1', 'h1-01', 0, true, _kindIs({QKind.speed})),
+      ('kata-hanzi', 'h3-05', 0, true, _kindIs({QKind.pinyin, QKind.listen, QKind.char})),
+      ('dengar-h1', 'h1-01', 1, true, null),
+      ('dengar-h4', 'h4-01', 1, true, null),
+      ('pola-drop', 'h3-05', 3, true, _kindIs({QKind.drop, QKind.pattern})),
+      ('pola-build', 'h3-05', 3, true, _kindIs({QKind.make, QKind.order})),
+      ('paham-dialog', 'h3-05', 7, true, _kindIs({QKind.story, QKind.lines})),
+      ('rangkai-message', 'h3-05', 31, true, _kindIs({QKind.fill})),
+      ('paham-truefalse', 'h3-05', 7, true, _kindIs({QKind.tf, QKind.trans})),
+      ('tiru-ready', 'h1-01', 15, true, (s) => true),
+      ('rangkai-tiles-h1', 'h1-01', 31, true, _kindIs({QKind.order})),
+      ('rangkai-type-h3', 'h3-05', 31, true, _kindIs({QKind.reply})),
+      ('end', 'h3-05', 63, false, null),
+    ];
+    for (final (name, id, s6, start, until) in cases) {
+      testWidgets('lesson golden $name, $th', (t) async {
+        await _stageGolden(t, '$name-$th', id: id, s6: s6, saved: saved, start: start, until: until, then: name.startsWith('dengar')
+            ? () async {
+                for (var k = 0; k < 12; k++) {
+                  await t.pump(const Duration(milliseconds: 500));
+                }
+              }
+            : null);
+      });
+    }
+
+    testWidgets('lesson golden tiru-recording and tiru-pass, $th', (t) async {
+      var say = '';
+      var slow = true;
+      Native.callTest = (method, args) async {
+        if (method != 'listenStart') return null;
+        if (slow) await Future<void>.delayed(const Duration(seconds: 5));
+        return json.encode([say]);
+      };
+      addTearDown(() {
+        Native.callTest = null;
+        app.canListen = false;
+      });
+      await _stageGolden(t, 'tiru-recording-$th', id: 'h1-01', s6: 15, saved: saved, listen: true, until: (s) => true, then: () async {
+        await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+        await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).first, warnIfMissed: false);
+        await t.pump(const Duration(milliseconds: 400));
+      });
+      slow = false;
+      await _stageGolden(t, 'tiru-pass-$th', id: 'h1-01', s6: 15, saved: saved, listen: true, wait: false, until: (s) => true, then: () async {
+        await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+        say = _st(t).quiz.items[0].ask;
+        await t.pump(const Duration(milliseconds: 1000)); // the welcome-back note comes and goes first
+        app.toastV.value = null;
+        await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).first, warnIfMissed: false);
+        await t.pump(const Duration(milliseconds: 600));
+        expect(_st(t).best[0], greaterThanOrEqualTo(ChapterQuiz.shadowPass));
+      });
+    });
+
+    testWidgets('lesson golden result-pass, $th', (t) async {
+      await _stageGolden(t, 'result-pass-$th', id: 'h3-05', s6: 3, saved: saved, size: const Size(412, 1100), then: () async {
+        await _runStage(t);
+        expect(_st(t).passed, isTrue);
+      });
+    });
+
+    testWidgets('lesson golden revisit sealed 好, $th', (t) async {
+      _phone(t, const Size(412, 1100));
+      await openLesson(t, 'h3-05', 0, {...sample(), ...saved}, revisit: true);
+      final l = LessonBuilder.build(app, chapter(app, 'h3-05'), book: fixtureBook())!;
+      final p = palFor(th, th == 'dark' ? Brightness.dark : Brightness.light);
+      await t.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: MediaQuery(
+            data: const MediaQueryData(size: Size(412, 1100), disableAnimations: true),
+            child: Th(
+              p: p,
+              acc: p.sky.primary,
+              rc: p.realm(3),
+              low: true,
+              full: false,
+              fs: 1.0,
+              tick: 0,
+              child: Scaffold(
+                backgroundColor: p.bg,
+                body: SafeArea(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
+                    child: CloseStep(l: l, quizPct: 92, sealed: true, parts: const [(4, 4), (3, 3), (5, 6), (2, 2), (0, 0)]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pump(const Duration(seconds: 2));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/lesson-v103/revisit-sealed-$th.png'));
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 8));
+    });
+  }
+
+  // at 160 % text (light): the step opening, the 法 card, a failed result with its explanations, the two mic cards
+  final big = {'hsk16_theme': '"light"', 'xc_onb': '1'};
+  testWidgets('lesson golden at 160 %: opening, pattern card, failed result', (t) async {
+    await _stageGolden(t, 'big-intro', id: 'h3-05', s6: 0, saved: big, start: false, fs: 1.6);
+    await _stageGolden(t, 'big-pola-card', id: 'h3-05', s6: 3, saved: big, card: true, fs: 1.6);
+    await _stageGolden(t, 'big-result-fail', id: 'h3-05', s6: 3, saved: big, fs: 1.6, size: const Size(412, 1400), then: () async {
+      await _runStage(t, wrong: _st(t).quiz.items.length);
+    });
+  });
+
+  testWidgets('lesson golden at 160 %: the two mic cards', (t) async {
+    Native.androidTest = true;
+    Native.callTest = (method, args) async => switch (method) {
+      'listenStart' => 'denied',
+      'listen' => '!',
+      'asrPrepare' => 'none',
+      _ => null,
+    };
+    addTearDown(() {
+      Native.androidTest = null;
+      Native.callTest = null;
+    });
+    await _stageGolden(t, 'big-mic1', id: 'h1-01', s6: 15, saved: big, fs: 1.6, listen: true, until: (s) => true, then: () async {
+      await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).last, warnIfMissed: false);
+      await _pumps(t, 2);
+      expect(find.text(app.t.lsMicTrouble), findsOneWidget);
+    });
+    await _stageGolden(t, 'big-mic2', id: 'h1-01', s6: 15, saved: big, fs: 1.6, listen: true, until: (s) => true, then: () async {
+      await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).last, warnIfMissed: false);
+      await _pumps(t, 2);
+      await _tapText(t, app.t.lsMicAllow);
+      await _pumps(t, 2);
+      expect(find.text(app.t.lsFollowNoScore), findsOneWidget);
+    });
+    app.canListen = false;
+  });
+
+  test('a dictation needs a voice: without one, 写 has none (QA LR-M1)', () async {
+    final a = await bootLesson();
+    await Dikte.load(a.bundle);
+    for (final id in ['h1-01', 'h3-05', 'h5-10']) {
+      final l = LessonBuilder.build(a, chapter(a, id), book: fixtureBook())!;
+      final kinds = ChapterQuiz.stage(a, l, LStage.rangkai, seed: 3, canHear: false).items.map((x) => x.kind);
+      expect(kinds, isNot(contains(QKind.dict)), reason: id);
+    }
+  });
+
   test('the item types of plan v8 appear across the chapters, and their own rules hold', () async {
     final a = await bootLesson();
     await Dikte.load(a.bundle);
@@ -781,7 +1145,8 @@ void main() {
               expect(q.isRight(x, pick: x.ans), isTrue);
               expect(q.isRight(x, pick: (x.ans + 1) % (x.pieces.length + 1)), isFalse);
             case QKind.dict:
-              expect(q.isRight(x, text: x.sub), isTrue, reason: '${x.say} ${x.sub}');
+              expect(x.sub, isEmpty, reason: 'a dictation shows nothing of what is typed (QA LR-M1)');
+              expect(q.isRight(x, text: x.dk!.syl.join(' ')), isTrue, reason: x.say);
               expect(q.isRight(x, text: 'ma ma'), isFalse);
             case QKind.tf:
               expect(x.opts.length, 2);

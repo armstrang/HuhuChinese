@@ -78,19 +78,19 @@ List<(String, Rect, double)>? stageTrace;
 /// Home as it was the moment it left), made once and kept per mode: while a screen moves its picture is drawn over it,
 /// so nothing under it shows through and the painting changes with the screen
 final _grounds = <double, (Object, ui.Image)>{};
-ui.Image? skyGround(BuildContext context, Size size, double mode) {
+ui.Image? skyGround(BuildContext context, Size size, double mode, {bool bare = false}) {
   if (size.isEmpty) return null;
   final th = Th.themeOf(context);
   final dpr = MediaQuery.devicePixelRatioOf(context);
   final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   final still = calm || th.low || mode != 0;
-  final key = (th.p, th.low, size, dpr, sky.world.value, sky.gate.value, sky.ex.value, sky.pull.value, sky.rise.value, still ? 0.0 : qiT.value);
+  final key = (th.p, th.low, size, dpr, sky.world.value, sky.gate.value, sky.ex.value, sky.pull.value, sky.rise.value, still ? 0.0 : qiT.value, bare);
   final had = _grounds[mode];
   if (had != null && had.$1 == key) return had.$2;
   try {
     final rec = ui.PictureRecorder();
     final c = Canvas(rec)..scale(dpr);
-    SkyPainter(th.p, low: th.low, still: still, mode: mode, asShell: true).paint(c, size);
+    SkyPainter(th.p, low: th.low, still: still, mode: mode, asShell: true, bare: bare).paint(c, size);
     final pic = rec.endRecording();
     final img = pic.toImageSync((size.width * dpr).ceil(), (size.height * dpr).ceil());
     pic.dispose();
@@ -375,12 +375,14 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     blurLive.value = _kind == _Kind.none;
     // a page's picture stands on its painting (a tab screen's picture is drawn over the painting itself)
     if (_kind == _Kind.slide) {
-      _low.ground = skyGround(context, _size, SkyCtl.modeOf(from));
-      _top.ground = skyGround(context, _size, SkyCtl.modeOf(s));
+      _low.ground = skyGround(context, _size, SkyCtl.modeOf(from), bare: SkyCtl.bareOf(from));
+      _top.ground = skyGround(context, _size, SkyCtl.modeOf(s), bare: SkyCtl.bareOf(s));
     } else {
       _low.ground = null;
+      // the page that moves: the one opening, or the one leaving
+      final page = const [_Kind.zoom, _Kind.rise].contains(_kind) ? s : from;
       _top.ground = const [_Kind.zoom, _Kind.unzoom, _Kind.rise, _Kind.sink, _Kind.edgeOut].contains(_kind)
-          ? skyGround(context, _size, 1)
+          ? skyGround(context, _size, 1, bare: SkyCtl.bareOf(page))
           : null;
     }
     setState(() {});
@@ -491,8 +493,8 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       setState(() => _nb = nb);
       blurLive.value = false;
       // each screen slides with its own painting
-      _top.ground = skyGround(context, _size, SkyCtl.modeOf(_cur));
-      _low.ground = nb == null ? null : skyGround(context, _size, SkyCtl.modeOf(nb));
+      _top.ground = skyGround(context, _size, SkyCtl.modeOf(_cur), bare: SkyCtl.bareOf(_cur));
+      _low.ground = nb == null ? null : skyGround(context, _size, SkyCtl.modeOf(nb), bare: SkyCtl.bareOf(nb));
       if (first) _prepare(() {});
       _apply();
     }
@@ -553,8 +555,8 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     _vt.reset();
     _t.value = 1;
     blurLive.value = false;
-    _top.ground = skyGround(context, _size, 1);
-    _low.ground = skyGround(context, _size, SkyCtl.modeOf(app.backTarget()));
+    _top.ground = skyGround(context, _size, 1, bare: SkyCtl.bareOf(_cur));
+    _low.ground = skyGround(context, _size, SkyCtl.modeOf(app.backTarget()), bare: SkyCtl.bareOf(app.backTarget()));
     setState(() {});
     _prepare(() {});
     _apply();
@@ -792,7 +794,7 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
     _size = size;
     _moving = true;
     _low.ground = null;
-    _top.ground = skyGround(context, size, sky.m.value);
+    _top.ground = skyGround(context, size, sky.m.value, bare: sky.bare.value);
     _t.stop();
     _t.value = _open ? 0 : 1;
     final to = _open ? 1.015 : (_from != null ? -.04 : -.06);

@@ -422,5 +422,8 @@ class Native {
 
   List<String> sysLangs() => PlatformDispatcher.instance.locales.map((l) => l.toLanguageTag()).toList();
 
-  bool get isAndroid => !off && !kIsWeb && Platform.isAndroid;
+  bool get isAndroid => androidTest ?? (!off && !kIsWeb && Platform.isAndroid);
+
+  /// in tests: behave as the Android app (the lesson's microphone paths)
+  static bool? androidTest;
 }

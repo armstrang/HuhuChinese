@@ -656,6 +656,7 @@ mixin L10Keys {
   String get lsDictHint => s('lsDictHint');
   String get lsDone => s('lsDone');
   String get lsFalse => s('lsFalse');
+  String get lsFollowNoScore => s('lsFollowNoScore');
   String get lsFollowed => s('lsFollowed');
   String get lsFree => s('lsFree');
   String get lsFreeNote => s('lsFreeNote');
@@ -678,6 +679,9 @@ mixin L10Keys {
   String get lsListenNext => s('lsListenNext');
   String get lsListening => s('lsListening');
   String lsMatchOk(Object? a0) => f('lsMatchOk', [a0]);
+  String get lsMicAllow => s('lsMicAllow');
+  String get lsMicOnceMore => s('lsMicOnceMore');
+  String get lsMicTrouble => s('lsMicTrouble');
   String lsMin(Object? a0) => f('lsMin', [a0]);
   String get lsMissed => s('lsMissed');
   String get lsModel => s('lsModel');
@@ -687,12 +691,15 @@ mixin L10Keys {
   String get lsNoAns => s('lsNoAns');
   String get lsNoLesson => s('lsNoLesson');
   String get lsNoMic => s('lsNoMic');
+  String get lsNoScore => s('lsNoScore');
+  String lsNoScoreN(Object? a0) => f('lsNoScoreN', [a0]);
   String get lsNoVoice => s('lsNoVoice');
   String lsNotYet(Object? a0) => f('lsNotYet', [a0]);
   String get lsNotYetLbl => s('lsNotYetLbl');
   String get lsNotYetWhy => s('lsNotYetWhy');
   String get lsNowFit => s('lsNowFit');
   String lsOpened(Object? a0) => f('lsOpened', [a0]);
+  String get lsPartner => s('lsPartner');
   List<dynamic> get lsParts => v('lsParts') as List<dynamic>? ?? const [];
   String get lsPassListen => s('lsPassListen');
   String lsPassNeed(Object? a0, Object? a1) => f('lsPassNeed', [a0, a1]);
@@ -789,6 +796,8 @@ mixin L10Keys {
   String get lsStoryT => s('lsStoryT');
   String lsStreak(Object? a0) => f('lsStreak', [a0]);
   String get lsTaskDef => s('lsTaskDef');
+  String get lsTiruLater => s('lsTiruLater');
+  String get lsTiruWayOut => s('lsTiruWayOut');
   String get lsToEnd => s('lsToEnd');
   String get lsToneOff => s('lsToneOff');
   String get lsTrapT => s('lsTrapT');
@@ -800,6 +809,8 @@ mixin L10Keys {
   List<dynamic> get lsWhys => v('lsWhys') as List<dynamic>? ?? const [];
   String get lsWordsSub => s('lsWordsSub');
   String get lsWordsT => s('lsWordsT');
+  String get lsWriteTiles => s('lsWriteTiles');
+  String get lsWriteType => s('lsWriteType');
   String get lsYouAns => s('lsYouAns');
   String get lsYourTry => s('lsYourTry');
   String get lsYourTurn => s('lsYourTurn');

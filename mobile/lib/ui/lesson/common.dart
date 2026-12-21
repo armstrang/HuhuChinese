@@ -411,11 +411,15 @@ class Bubble extends StatelessWidget {
 
   /// a line still to say (Tiru): a dashed outline in the accent instead of the plain one
   final bool dashed;
+
+  /// the dashes' colour when not the accent (the other speaker's line in Tiru at HSK 4–6)
+  final Color? dashColor;
   final VoidCallback? onPlay;
   final void Function(Word w)? onWord;
   final Widget? below;
   const Bubble({
     this.dashed = false,
+    this.dashColor,
     super.key,
     required this.who,
     required this.zh,
@@ -479,7 +483,7 @@ class Bubble extends StatelessWidget {
         ],
       ),
     );
-    final body = dashed ? CustomPaint(foregroundPainter: _DashedEdge(radius, th.acc), child: box) : box;
+    final body = dashed ? CustomPaint(foregroundPainter: _DashedEdge(radius, dashColor ?? th.acc), child: box) : box;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -617,7 +621,7 @@ class LMain extends StatelessWidget {
     padding: const EdgeInsets.only(top: 8),
     child: Opacity(
       opacity: onTap == null ? .45 : 1,
-      child: IgnorePointer(ignoring: onTap == null, child: GoBtn(label: label, wide: true, onTap: onTap ?? () {})),
+      child: IgnorePointer(ignoring: onTap == null, child: GoBtn(label: label, wide: true, fit: true, onTap: onTap ?? () {})),
     ),
   );
 }

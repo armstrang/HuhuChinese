@@ -984,6 +984,9 @@ class App extends ChangeNotifier {
   bool micOK = false;
   bool _micDenied = false;
 
+  /// the microphone was refused and has not worked since (a lesson then lets the learner go on without it)
+  bool get micBlocked => _micDenied && !micOK;
+
   void micPermissionDenied() {
     micOK = false;
     toast(t.spkDenied, 5000);

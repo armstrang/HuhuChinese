@@ -546,6 +546,21 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   first answers in a row (`Hx.streak` at 3 and every 5th), a stage node stamps when it opens (`Unlock`), a passed
   stage (14 pieces) and a finished lesson or sealed revisit (26) rain paper (`Confetti`), `Hx.seal` on a pass; all
   still under `calmOf`. Background sound waits for Josh.
+  v10.3 (Josh "Ikut semua saran", QA LR-B1/LR-M1, Dec 2026): Tiru never strands a learner without a microphone. A
+  failed try (mic refused, no recognizer, nothing heard: `TiruMic.onTrouble`) shows the card *Mikrofon belum bisa
+  dipakai* with *Izinkan mikrofon dan coba lagi*; from the second failure (`micFails`, the whole stage; at once
+  off Android) *Dengar dan ulangi tanpa nilai* passes the line without a score (ring "–", *Tanpa nilai*; not in the
+  speaking average, `best` unset) and puts it in the review queue 3 days on (`ReviewQueue.later`; the close shows
+  *+ Tiru bab ini* when `tiruLater`); the stage result counts them. A score is always 1–100. At HSK 4–6 the other
+  person's line stands above yours (dashed, hanzi only, *Lawan bicara · tidak dinilai*) and plays first after the
+  typing dots (`_partnerOf`). 写 is word tiles at HSK 1–2 and BCT (`ChapterQuiz.writeTiles`), typed from HSK 3; a
+  dictation never shows its pinyin and is left out with no voice (`canHear`). The review queue drops a Tiru line
+  that is no longer in the dialogue. `LessonLex.pieces` keeps a character the word list does not know with the lone
+  character before it (印尼, not 是印 | 尼). The painting leaves the cranes, stars and sun disc out on the lesson
+  (`SkyCtl.bareOf`, `sky.bare`, `skyGround(bare:)`), so nothing crosses the step path or a long title
+  (`screens_test` checks `SkyPainter.decorations` against the path). `GoBtn(fit: true)` (lesson `LMain`) shrinks a
+  long label onto one line. `Native.androidTest` makes tests act as Android. Goldens of every stage screen:
+  `test/goldens/lesson-v103/` (light/dark; `big-*` at 160 % text) and `stage-path-*`.
 
 ## Content checks (v2.0.6, bab-hidup p0)
 

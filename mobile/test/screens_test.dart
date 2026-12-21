@@ -25,6 +25,10 @@ import 'package:xueci/ui/qi.dart' show qiOn, qiT;
 import 'package:xueci/ui/settings.dart';
 import 'package:xueci/ui/share.dart';
 import 'package:xueci/ui/shell.dart';
+import 'package:xueci/ui/sky.dart' show SkyPainter, sky;
+import 'package:xueci/ui/lesson/stage_flow.dart' show StagePath;
+import 'package:xueci/app/lesson/marks.dart' show LessonMark;
+import 'lesson_shots_test.dart' show openLesson;
 import 'package:xueci/ui/stage.dart' show stagePrepare;
 import 'package:xueci/ui/splash.dart';
 import 'package:xueci/ui/talk.dart' show talkScenarioOverride, talkSeed, talkListen;
@@ -778,4 +782,43 @@ void gateShots() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));
   });
+
+  // plan v10.3 (QA): the painting's decorations (cranes, stars, the sun) keep 8 dp clear of the lesson's step path,
+  // on a 412 and a 360 dp phone and at 160 % text
+  for (final (name, size, fs, saved) in [
+    ('light', const Size(412, 892), 1.0, {'hsk16_theme': '"light"', 'xc_onb': '1'}),
+    ('dark', const Size(412, 892), 1.0, {'xc_onb': '1'}),
+    ('small-dark', const Size(360, 760), 1.0, {'xc_onb': '1'}),
+    ('small-big-light', const Size(360, 760), 1.6, {'hsk16_theme': '"light"', 'xc_onb': '1'}),
+  ]) {
+    testWidgets('lesson step path: no decoration within 8 dp of its seals and names ($name)', (t) async {
+      await openLesson(t, 'h1-01', 0, {...sample(), ...saved});
+      app.note['sl'] = {'h1-01': (LessonMark(d: app.lm.today(), st: 2)..s6 = 3).toJson()};
+      await shot(t, 'stage-path-$name', size: size, fs: fs, before: () => app.go('lesson'), act: () async {
+        for (var k = 0; k < 6; k++) {
+          await t.pump(const Duration(milliseconds: 200));
+        }
+        app.toastV.value = null;
+        await t.pump();
+        expect(sky.bare.value, isTrue, reason: "the lesson's painting leaves the cranes and stars out");
+        final path = find.byType(StagePath);
+        expect(path, findsOneWidget);
+        final parts = [
+          for (final e in find.descendant(of: path, matching: find.byWidgetPredicate((w) => w is Text || w is Container)).evaluate())
+            if (e.renderObject case final RenderBox b when b.hasSize && b.size.width > 4 && b.size.height > 4)
+              b.localToGlobal(Offset.zero) & b.size,
+        ];
+        expect(parts, isNotEmpty);
+        final deco = SkyPainter.decorations(size, mode: sky.m.value, bare: sky.bare.value);
+        for (final d in deco) {
+          for (final r in parts) {
+            expect(d.overlaps(r.inflate(8)), isFalse, reason: "decoration $d crosses the path's $r");
+          }
+        }
+        // without the lesson's leave-out the cranes would cross it (the check can see them)
+        final all = SkyPainter.decorations(size, mode: sky.m.value);
+        expect(all.any((d) => parts.any((r) => d.overlaps(r.inflate(8)))), isTrue);
+      });
+    });
+  }
 }

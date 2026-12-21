@@ -273,6 +273,7 @@ class _ShellState extends State<Shell> {
       if (tabMove && !_splash) qiSweep(th.p.dark ? Colors.white : const Color(0xff1b1d27));
       // the painting stands tall on Home and low elsewhere
       final mode = SkyCtl.modeOf(s);
+      sky.bare.value = SkyCtl.bareOf(s);
       // v14 · sutra: a page rising from a tab screen leaves the painting still under it; the stage puts the page's
       // mode in place once the page covers the screen (no full repaint of the painting every frame of the rise)
       final opening = !closing && rootIndex(s) < 0 && !calm;

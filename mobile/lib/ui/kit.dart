@@ -134,6 +134,9 @@ class GoBtn extends StatelessWidget {
   final String? semantics;
   final VoidCallback? onTap;
   final bool short, wide;
+
+  /// a label too long for the row is set smaller, never cut (the lesson's long buttons)
+  final bool fit;
   final Ic icon;
   final Color? color;
   const GoBtn({
@@ -143,6 +146,7 @@ class GoBtn extends StatelessWidget {
     required this.onTap,
     this.short = false,
     this.wide = false,
+    this.fit = false,
     this.icon = I.play,
     this.color,
   });
@@ -152,12 +156,15 @@ class GoBtn extends StatelessWidget {
     final bg = color ?? th.acc;
     final on = color == null ? onAccOf(th) : Pal.on(bg);
     final h = short ? 46.0 : (wide ? 56.0 : 52.0);
-    final lab = Text(
+    final text = Text(
       label,
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      overflow: fit ? TextOverflow.visible : TextOverflow.ellipsis,
       style: F.s(wide ? 16 : 15.5, w: FontWeight.w700, c: on),
     );
+    final lab = fit
+        ? Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: text))
+        : text;
     final mark = Container(
       width: h - 14,
       height: h - 14,

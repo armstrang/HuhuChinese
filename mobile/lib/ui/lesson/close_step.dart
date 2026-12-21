@@ -111,6 +111,9 @@ class CloseStep extends StatelessWidget {
           )
         else
           Text(t.lsComeBack(LessonMarks.revisitAfter), style: F.s(15, w: FontWeight.w700, c: p.fg, h: 1.4)),
+        // plan v10.3: Tiru lines said without a score wait in 回
+        if (sealed == null && ReviewQueue.tiruLater(app, l.ch.id))
+          Text(t.lsTiruLater, style: F.s(14, w: FontWeight.w700, c: Th.of(context).acc, h: 1.4)),
         const SizedBox(height: 12),
         if (!l.revisit && tried.isNotEmpty) ...[
           Text(t.lsYourTry, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),

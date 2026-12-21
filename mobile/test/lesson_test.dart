@@ -505,6 +505,10 @@ void main() {
       expect(lex.pinyinOf(d.zh), isNotEmpty);
     }
     expect(lex.pieces('我叫王丹。').join(), '我叫王丹');
+    // characters the word list does not know stay together (QA v10.3: the tiles showed 是印 | 尼)
+    final ps = lex.pieces('我是印尼人，你呢？');
+    expect(ps.join(), '我是印尼人你呢');
+    expect(ps.any((p) => p.contains('印') != p.contains('尼')), isFalse, reason: '$ps ${lex.cut('我是印尼人')}');
     final Word w = l.core.first;
     expect(l.wordsIn('${w.h}。'), contains(w));
   });

@@ -119,9 +119,13 @@ class StagePath extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 4),
-                            _StageName(
-                              name,
-                              style: F.s(12, w: here ? FontWeight.w800 : FontWeight.w600, c: here ? pk.fg : pk.soft, h: 1.2),
+                            // a little room on each side, so two long names at large text never run together
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 2),
+                              child: _StageName(
+                                name,
+                                style: F.s(12, w: here ? FontWeight.w800 : FontWeight.w600, c: here ? pk.fg : pk.soft, h: 1.2),
+                              ),
                             ),
                           ],
                         ),
@@ -237,6 +241,17 @@ class StageScreenState extends State<StageScreen> {
 
   /// the last try's characters heard in the right syllable but another tone (shown apart, marked "nada")
   List<bool>? lastTone;
+
+  /// QA LR-B1 / plan v10.3: times the microphone could not be used in this stage (refused, no recognizer, nothing
+  /// heard). The first shows the mic card ("allow and try again"); from the second a line can be said without a
+  /// score, which passes, is not graded, is left out of the speaking average and comes back in 回 three days later
+  int micFails = 0;
+  final followedLines = <int>{};
+  static const failsToFollow = 2;
+  bool get canFollow => !lessonCanTalk() || micFails >= failsToFollow;
+
+  /// a tap on the mic card's button starts the microphone again
+  int micPoke = 0;
   Timer? _autoNext;
   int _pace = 0;
   static const typingMs = 720, autoNextMs = 1400;
@@ -275,7 +290,7 @@ class StageScreenState extends State<StageScreen> {
     final rv = widget.review;
     // a spoken line in a round needs a microphone; without one it waits in the queue for another day
     quiz = rv != null
-        ? ChapterQuiz.review(app, l, [for (final (_, x) in rv) if (x.kind != QKind.shadow || lessonCanTalk()) x], seed: seed)
+        ? ChapterQuiz.review(app, l, [for (final (_, x) in rv) if ((x.kind != QKind.shadow || lessonCanTalk()) && (x.kind != QKind.dict || lessonCanHear())) x], seed: seed)
         : ChapterQuiz.stage(app, l, s, seed: seed, canHear: lessonCanHear());
   }
 
@@ -307,6 +322,16 @@ class StageScreenState extends State<StageScreen> {
 
   DLine? _lineOf(String zh) => l.dialogue.where((d) => d.zh == zh).firstOrNull;
 
+  /// plan v10.3: at HSK 4–6 Tiru shadows only 你's lines; the other person's line before each is shown and played
+  /// first (hanzi only, a listen button, not scored), so no line is said without what it answers
+  DLine? _partnerOf(DLine d) {
+    if (s != LStage.tiru || reviewing || bct || l.ch.level < 4 || !d.learner) return null;
+    final k = l.dialogue.indexOf(d);
+    if (k <= 0) return null;
+    final p = l.dialogue[k - 1];
+    return p.learner || p.zh.isEmpty ? null : p;
+  }
+
   @visibleForTesting
   DLine? lineOf(String zh) => _lineOf(zh);
 
@@ -322,6 +347,25 @@ class StageScreenState extends State<StageScreen> {
   Future<void> _sayLine({bool replay = false}) async {
     final run = ++_pace;
     final d = _lineOf(q.ask);
+    final partner = d == null ? null : _partnerOf(d);
+    if (!replay && partner != null) {
+      // the other person speaks first: typing dots, then their line
+      if (!calmOf(context)) {
+        setState(() => typing = true);
+        await Future<void>.delayed(const Duration(milliseconds: typingMs));
+        if (!mounted || run != _pace) return;
+        setState(() => typing = false);
+      }
+      if (lessonCanHear()) {
+        setState(() => playing = true);
+        try {
+          await lessonSay(partner.zh, py: partner.py, talkId: partner.talkId, turn: partner.turn, part: partner.part);
+        } finally {
+          if (mounted && run == _pace) setState(() => playing = false);
+        }
+        if (!mounted || run != _pace) return;
+      }
+    }
     if (!replay && d != null && !d.learner && !calmOf(context)) {
       setState(() => typing = true);
       await Future<void>.delayed(const Duration(milliseconds: typingMs));
@@ -402,15 +446,28 @@ class StageScreenState extends State<StageScreen> {
     }
   }
 
+  /// plan v10.3: the line is played, the learner says it after it, and it passes without a score
+  Future<void> _followNoScore() async {
+    await _sayLine(replay: true);
+    if (mounted && phase == StagePhase.run) _lineDone(followed: true);
+  }
+
   void _lineDone({bool followed = false}) {
     _autoNext?.cancel();
     _pace++;
     typing = playing = false;
     lastOk = lastTone = null;
-    final b = followed ? 100 : (best[i] ?? 0);
-    best[i] = math.max(best[i] ?? 0, b);
-    quiz.first[i] = b >= ChapterQuiz.shadowPass && !helped.contains(i);
-    answered[i] = followed ? '' : '${best[i] ?? 0}';
+    if (followed) {
+      // said without a microphone: it passes, carries no score and grades nothing (plan v6, QA LR-B1)
+      followedLines.add(i);
+      quiz.first[i] = !helped.contains(i);
+      answered[i] = '';
+      if (!reviewing) ReviewQueue.later(app, l, q, days: LessonMarks.revisitAfter);
+    } else {
+      final b = best[i] ?? 0;
+      quiz.first[i] = b >= ChapterQuiz.shadowPass && !helped.contains(i);
+      answered[i] = '$b';
+    }
     _next();
   }
 
@@ -490,6 +547,7 @@ class StageScreenState extends State<StageScreen> {
       answered.clear();
       best.clear();
       said.clear();
+      followedLines.clear();
       shownPy.clear();
       shownTr.clear();
       heard.clear();
@@ -660,6 +718,14 @@ class StageScreenState extends State<StageScreen> {
             style: F.s(13.5, c: p.soft, h: 1.4),
           ),
         ],
+        // plan v10.3: 仿 says its way out when the microphone fails; 写 says how its answers are given
+        if (s == LStage.tiru || s == LStage.rangkai) ...[
+          const SizedBox(height: 4),
+          Text(
+            s == LStage.tiru ? t.lsTiruWayOut : (ChapterQuiz.writeTiles(l) ? t.lsWriteTiles : t.lsWriteType),
+            style: F.s(13.5, c: p.soft, h: 1.4),
+          ),
+        ],
         const SizedBox(height: 14),
         // the chapter's scene on every stage: where we are, who is there, what happens
         LCard(
@@ -821,7 +887,7 @@ class StageScreenState extends State<StageScreen> {
     QKind.speed => [for (final p in x.parts) '${p.ask} = ${p.opts[p.ans]}'].join(' · '),
     QKind.drop || QKind.fill => x.claim,
     QKind.gap => x.say,
-    QKind.dict => '${x.say} · ${x.sub}',
+    QKind.dict => '${x.say} · ${x.dk?.syl.join(' ') ?? ''}',
     // a task with no model answer shows the words it wants
     QKind.reply => (x.task?.model.zh ?? '').isNotEmpty ? x.task!.model.zh : (x.task?.kw.join('、') ?? ''),
     QKind.make => x.pieces.isNotEmpty ? x.whole : (x.ok.firstOrNull ?? ''),
@@ -1066,6 +1132,8 @@ class StageScreenState extends State<StageScreen> {
             target: q.ask,
             enabled: !playing && !typing,
             onScore: _said,
+            poke: micPoke,
+            onTrouble: () => setState(() => micFails++),
           )
         : null;
     return Column(
@@ -1084,7 +1152,13 @@ class StageScreenState extends State<StageScreen> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Row(
                   children: [
-                    if (best[k] != null) TiruScore(best[k]!, small: true),
+                    if (best[k] != null)
+                      TiruScore(best[k]!, small: true)
+                    else if (followedLines.contains(k)) ...[
+                      const TiruScore(null, small: true),
+                      const SizedBox(width: 8),
+                      Text(t.lsNoScore, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
+                    ],
                     const Spacer(),
                     if (canTalk)
                       TiruMic(
@@ -1095,6 +1169,21 @@ class StageScreenState extends State<StageScreen> {
                       ),
                   ],
                 ),
+              ),
+            ),
+        if (d != null && !typing)
+          if (_partnerOf(d) case final pd?)
+            Bubble(
+              who: l.talkWhoFor(pd.talkId),
+              zh: pd.zh,
+              showPy: false,
+              showTr: false,
+              dashed: true,
+              dashColor: p.fgA(.35),
+              onPlay: lessonCanHear() ? () => lessonSay(pd.zh, py: pd.py, talkId: pd.talkId, turn: pd.turn, part: pd.part) : null,
+              below: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(t.lsPartner, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
               ),
             ),
         if (typing)
@@ -1183,7 +1272,28 @@ class StageScreenState extends State<StageScreen> {
           ),
         if (!canTalk)
           LMain(label: t.lsFollowed, onTap: typing ? null : () => _lineDone(followed: true))
-        else ...[
+        else if (micFails > 0 && !passedNow) ...[
+          // plan v10.3: the mic card. First: allow the microphone and try again; from the second failure the line
+          // can be heard and repeated without a score (the microphone can still be tried once more)
+          Semantics(
+            liveRegion: true,
+            container: true,
+            child: LCard(
+              child: Text(t.lsMicTrouble, style: F.s(15, w: FontWeight.w800, c: p.fg, h: 1.35)),
+            ),
+          ),
+          if (canFollow) ...[
+            LMain(label: t.lsFollowNoScore, onTap: typing || playing ? null : _followNoScore),
+            Center(
+              child: TextButton(
+                onPressed: typing || playing ? null : () => setState(() => micPoke++),
+                style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
+                child: Text(t.lsMicOnceMore, style: F.s(14, w: FontWeight.w700, c: th.acc)),
+              ),
+            ),
+          ] else
+            LMain(label: t.lsMicAllow, onTap: typing || playing ? null : () => setState(() => micPoke++)),
+        ] else ...[
           LMain(label: t.lsNext, onTap: n == 0 ? null : _lineDone),
           if (n > 0 && n < tiruTries && !passedNow)
             Text(t.lsPassTiru, textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.4)),
@@ -1243,6 +1353,18 @@ class StageScreenState extends State<StageScreen> {
             ],
           ),
         ),
+        if (s == LStage.tiru && followedLines.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: p.line)),
+                child: Text(t.lsNoScoreN(followedLines.length), style: F.s(13, w: FontWeight.w700, c: p.soft)),
+              ),
+            ),
+          ),
         if (wrong.isNotEmpty) ...[
           Text(t.lsRemember, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
           const SizedBox(height: 6),
@@ -1340,23 +1462,25 @@ class _Why extends StatelessWidget {
 /// the score of a line said back: a plain number out of 100 in a ring whose colour is its band (80+ good, 60+ near,
 /// below not yet), nothing that moves (Josh, 20 Dec 2026: "langsung nilainya 1-100, tanpa ada animasi")
 class TiruScore extends StatelessWidget {
-  final int score;
+  /// 1–100 (plan v10.3: never 0); null = said without a score ("–")
+  final int? score;
   final bool small;
   const TiruScore(this.score, {super.key, this.small = false});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
-    final c = score >= ChapterQuiz.shadowPass ? p.good : (score >= LessonGrader.shadowHard ? p.gold : p.bad);
+    final sc = score?.clamp(1, 100);
+    final c = sc == null ? p.fgA(.3) : (sc >= ChapterQuiz.shadowPass ? p.good : (sc >= LessonGrader.shadowHard ? p.gold : p.bad));
     final d = small ? 36.0 : 56.0;
     return Semantics(
-      label: app.t.lsLineScore(score),
+      label: sc == null ? app.t.lsNoScore : app.t.lsLineScore(sc),
       excludeSemantics: true,
       child: Container(
         width: d,
         height: d,
         alignment: Alignment.center,
         decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c, width: small ? 2 : 3)),
-        child: Text('$score', textScaler: TextScaler.noScaling, style: F.s(small ? 14 : 20, w: FontWeight.w800, c: p.fg)),
+        child: Text(sc == null ? '–' : '$sc', textScaler: TextScaler.noScaling, style: F.s(small ? 14 : 20, w: FontWeight.w800, c: p.fg)),
       ),
     );
   }
@@ -1368,7 +1492,21 @@ class TiruMic extends StatefulWidget {
   final String target;
   final bool enabled, small;
   final void Function(int score, SpeakResult r) onScore;
-  const TiruMic({super.key, required this.target, required this.onScore, this.enabled = true, this.small = false});
+
+  /// the microphone could not be used: refused, no recognizer, or nothing was heard
+  final VoidCallback? onTrouble;
+
+  /// a new value starts listening (the mic card's "try again")
+  final int poke;
+  const TiruMic({
+    super.key,
+    required this.target,
+    required this.onScore,
+    this.onTrouble,
+    this.poke = 0,
+    this.enabled = true,
+    this.small = false,
+  });
 
   /// how long it listens for [target]
   static int limitMs(String target) => math.min(15000, 4000 + 450 * target.runes.where((r) => isHan(String.fromCharCode(r))).length);
@@ -1385,6 +1523,12 @@ class _TiruMicState extends State<TiruMic> {
   void initState() {
     super.initState();
     unawaited(app.prepareSpeech());
+  }
+
+  @override
+  void didUpdateWidget(TiruMic old) {
+    super.didUpdateWidget(old);
+    if (widget.poke != old.poke && !busy) _tap();
   }
 
   @override
@@ -1410,12 +1554,18 @@ class _TiruMicState extends State<TiruMic> {
     });
     if (!mounted) return;
     setState(() => busy = false);
-    if (r == null) return;
-    if (r.heard.isEmpty) {
-      setState(() => nothing = true);
+    if (r == null) {
+      // refused, or the phone cannot listen (a stop or a pause says nothing)
+      if (app.micBlocked || !app.canListen) widget.onTrouble?.call();
       return;
     }
-    final sc = speakScore(r, widget.target);
+    if (r.heard.isEmpty) {
+      setState(() => nothing = true);
+      widget.onTrouble?.call();
+      return;
+    }
+    // something was heard: the plain score runs 1–100 (Josh, 20 Dec 2026)
+    final sc = math.max(1, speakScore(r, widget.target));
     sc >= ChapterQuiz.shadowPass ? Hx.ok() : Hx.no();
     widget.onScore(sc, r);
   }

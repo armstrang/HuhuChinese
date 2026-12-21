@@ -59,6 +59,23 @@ class ReviewQueue {
     _put(a, q);
   }
 
+  /// a question put off (a Tiru line said without a score, plan v10.3): due in [days] days, from the first step; a
+  /// question already waiting keeps its own day
+  static void later(App a, Lesson l, QItem x, {required int days}) {
+    final q = _q(a);
+    final k = keyOf(l.ch.id, x);
+    if (q[k] is Map) return;
+    final today = a.lm.today();
+    q[k] = {'c': l.ch.id, 'i': x.toJson(l), 'n': 0, 'd': today + days, 'l': today, 'm': 0};
+    _trim(q);
+    _put(a, q);
+  }
+
+  /// the chapter has Tiru lines waiting for 回 (said without a score)
+  static bool tiruLater(App a, String chapterId) => _q(a).values.any(
+    (e) => e is Map && e['c'] == chapterId && e['i'] is Map && (e['i'] as Map)['k'] == QKind.shadow.name,
+  );
+
   /// the queue's questions missed in one stage try (a question right in the stage changes nothing)
   static void missedAll(App a, Lesson l, Iterable<QItem> xs) {
     for (final x in xs) {
@@ -118,7 +135,8 @@ class ReviewQueue {
     var gone = false;
     for (final k in dueByChapter(a)[l.ch.id] ?? const <String>[]) {
       final x = QItem.fromJson(a, l, (q[k] as Map)['i']);
-      if (x == null) {
+      // a Tiru line the chapter no longer has (renumbered or retired content) would show an empty card: it goes
+      if (x == null || (x.kind == QKind.shadow && !l.dialogue.any((d) => d.zh == x.ask))) {
         q.remove(k);
         gone = true;
         continue;

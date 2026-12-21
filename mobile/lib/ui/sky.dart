@@ -41,7 +41,14 @@ class SkyCtl {
   /// the extra height a tall screen gives the painting on Home (dp, ≤ 200)
   final ex = ValueNotifier<double>(0);
 
-  Listenable get all => Listenable.merge([m, pull, world, rise, dip, ex, gate]);
+  /// plan v10.3 (QA): the lesson's step path sits where the cranes and stars fly, and its long titles run under the
+  /// sun; there the painting leaves them and the sun's disc out (its soft halo stays), so nothing crosses the text
+  final bare = ValueNotifier<bool>(false);
+
+  Listenable get all => Listenable.merge([m, pull, world, rise, dip, ex, gate, bare]);
+
+  /// the screens whose painting leaves the cranes and stars out
+  static bool bareOf(String screen) => screen == 'lesson';
 
   /// the mode a screen asks for
   static double modeOf(String screen) => switch (screen) {
@@ -296,7 +303,9 @@ class SkyPainter extends CustomPainter {
   /// v14 · sutra: [asShell] draws the painting exactly as the screen shows it (its room on tall phones, the pull)
   /// with only the mode given: the picture a moving screen carries must match the live painting when it lands
   final bool asShell;
-  SkyPainter(this.p, {this.low = false, this.still = false, this.mode, this.plain = false, this.asShell = false})
+  /// a picture of a given screen's painting leaves the cranes and stars out when that screen does (null: the shared sky's)
+  final bool? bare;
+  SkyPainter(this.p, {this.low = false, this.still = false, this.mode, this.plain = false, this.asShell = false, this.bare})
     : super(repaint: Listenable.merge([if (mode == null) sky.all, if (!still) qiT]));
 
   @override
@@ -340,8 +349,9 @@ class SkyPainter extends CustomPainter {
           [0, (205 + fadeY * .8) / (410 + fadeY), (336 + fadeY) / (410 + fadeY)],
         ),
     );
+    final bare = !plain && (this.bare ?? sky.bare.value);
     // stars (night themes, and a few at dusk in the city)
-    if (s.stars) {
+    if (s.stars && !bare) {
       final sp = Paint()..color = const Color(0xFFF6EFE0);
       for (final (sx, sy, sr, dl) in _Layers.stars) {
         final tw = still ? .7 : .25 + .7 * (.5 + .5 * math.sin((t + dl) * math.pi / 2));
@@ -368,9 +378,10 @@ class SkyPainter extends CustomPainter {
         ]),
     );
     final disc = math.max(((m - .7) / .3).clamp(0.0, 1.0), kk) * sOp;
-    if (disc > .01) c.drawCircle(ctr, 24 * sScale, Paint()..color = s.sun.withValues(alpha: disc));
+    // (the lesson's long titles run under the corner: there only the soft halo shows)
+    if (disc > .01 && !bare) c.drawCircle(ctr, 24 * sScale, Paint()..color = s.sun.withValues(alpha: disc));
     // two cranes gliding
-    if (mo > .01 && !low) {
+    if (mo > .01 && !low && !bare) {
       final g = still ? 0.0 : (.5 - .5 * math.cos(t * math.pi / 16));
       final cp = Paint()
         ..style = PaintingStyle.stroke
@@ -537,6 +548,25 @@ class SkyPainter extends CustomPainter {
     }
   }
 
+  /// where the painting's small decorations land on a still painting of [size] in [mode] (screen coordinates): the
+  /// sun's disc, the two cranes and the stars (none of them when [bare]). Tests keep them clear of the text.
+  static List<Rect> decorations(Size size, {double mode = 1, bool bare = false}) {
+    final sc = math.max(size.width / 412, 1.0);
+    final x0 = (size.width - 412 * sc) / 2;
+    final m = mode.clamp(0.0, 1.0);
+    Rect out(Rect r) => Rect.fromLTRB(x0 + r.left * sc, r.top * sc, x0 + r.right * sc, r.bottom * sc);
+    final sScale = lerpD(1, .66, m);
+    final ctr = Offset(336 + 26 * m, 168 + lerpD(0, -132, m));
+    final disc = m > .7 ? 24 * sScale : 0.0;
+    return [
+      if (!bare) ...[
+        if (disc > 0) out(Rect.fromCircle(center: ctr, radius: disc)),
+        out(Rect.fromLTRB(226, 128 + lerpD(0, -40, m), 270, 150 + lerpD(0, -40, m))),
+        for (final (sx, sy, sr, _) in _Layers.stars) out(Rect.fromCircle(center: Offset(sx, sy), radius: sr + 1)),
+      ],
+    ];
+  }
+
   @override
-  bool shouldRepaint(SkyPainter o) => o.p != p || o.low != low || o.still != still || o.mode != mode;
+  bool shouldRepaint(SkyPainter o) => o.p != p || o.low != low || o.still != still || o.mode != mode || o.bare != bare;
 }

@@ -393,16 +393,24 @@ class LessonLex {
     // tokens, kept by clause: a piece never runs across a comma or a full stop while there are pieces enough
     final clauses = <List<String>>[[]];
     var latin = false;
-    for (final (t, _) in cut(s)) {
+    // a character the word list does not know stays with the lone character before it (a place or a name such as
+    // 印尼, whose 印 alone is a word): a piece never cuts them apart
+    var loose = false;
+    for (final (t, w) in cut(s)) {
       if (_han.hasMatch(t)) {
-        clauses.last.add(t);
+        final unknown = w == null && t.length == 1;
+        final c = clauses.last;
+        unknown && c.isNotEmpty && (loose || c.last.length == 1 && _han.hasMatch(c.last)) ? c.last += t : c.add(t);
+        loose = unknown;
         latin = false;
       } else if (_word.hasMatch(t)) {
         // letters and digits (HSK, 4G) stay one piece
         latin ? clauses.last.last += t : clauses.last.add(t);
         latin = true;
+        loose = false;
       } else {
         latin = false;
+        loose = false;
         if (clauses.last.isNotEmpty) clauses.add([]);
       }
     }

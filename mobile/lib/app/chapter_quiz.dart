@@ -281,7 +281,7 @@ class ChapterQuiz {
       case LStage.tiru:
         q._tiru();
       case LStage.rangkai:
-        q._rangkai();
+        q._rangkai(canHear);
     }
     return q;
   }
@@ -367,18 +367,37 @@ class ChapterQuiz {
   }
 
   /// 写: a sentence of the conversation in order, then the answers to the message and to the new moment (typed)
-  void _rangkai() {
+  void _rangkai([bool canHear = true]) {
     final own = [for (final d in l.dialogue) if (d.learner && d.zh != l.patternLine?.zh) d.zh];
     final o = _order(text: own.length > 1 ? own[1] : own.firstOrNull);
     if (o != null) items.add(o);
     final fi = _fill();
     if (fi != null) items.add(fi);
-    final dk = _dict();
+    // dictation needs a voice to hear the line (QA LR-M1: without one it showed its own answer)
+    final dk = canHear ? _dict() : null;
     if (dk != null) items.add(dk);
     final g = _gap(skip: {?o?.whole, ?fi?.claim});
     if (g != null && items.length < rangkaiMost) items.add(g);
-    items.add(_reply(l.reply));
-    if (l.situation.prompt.zh.isNotEmpty && l.situation.prompt.zh != l.reply.prompt.zh) items.add(_reply(l.situation));
+    final tasks = [l.reply, if (l.situation.prompt.zh.isNotEmpty && l.situation.prompt.zh != l.reply.prompt.zh) l.situation];
+    for (final t in tasks) {
+      // plan v10.3: HSK 1–2 build the answer from word tiles (no hanzi typed); typing from HSK 3
+      final tiles = writeTiles(l) ? _tilesFor(t) : null;
+      if (tiles != null) {
+        items.add(tiles);
+      } else if (!writeTiles(l)) {
+        items.add(_reply(t));
+      }
+    }
+  }
+
+  /// 写 is built from word tiles up to HSK 2 and in BCT (its aids are HSK 1's); typed from HSK 3
+  static bool writeTiles(Lesson l) => l.isBct || l.ch.level <= 2;
+
+  /// a free answer as tiles: the model answer's pieces to put in order, the question it answers shown
+  QItem? _tilesFor(OpenTask t) {
+    final ps = LessonLex.of(a).pieces(t.model.zh);
+    if (ps.length < 3) return null;
+    return QItem(QKind.order, ask: t.model.trIn(a.lang), sub: t.prompt.zh, pieces: ps, q: 'c');
   }
 
   /// the stages this lesson has, in order: 听 when there is a dialogue, the others when they have questions
@@ -725,7 +744,8 @@ class ChapterQuiz {
     ];
     if (pool.isEmpty) return null;
     final x = pool[_r.nextInt(pool.length)];
-    return QItem(QKind.dict, say: x.zh, dk: x, sub: x.syl.join(' '), q: 'l');
+    // the answer (its syllables) stays in [dk]: a dictation shows nothing of what is typed
+    return QItem(QKind.dict, say: x.zh, dk: x, q: 'l');
   }
 
   /// a due old word (not of this chapter): its meaning, wrong ones from the other due words and its look-alikes
