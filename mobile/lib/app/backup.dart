@@ -27,6 +27,7 @@ import 'me.dart';
 import 'grammar.dart' show gramBooks;
 import 'hskk.dart';
 import 'lesson/marks.dart' show LessonMarks;
+import 'lesson/review_queue.dart' show ReviewQueue;
 import 'mastery.dart';
 import 'native.dart';
 import 'speaking_i18n.dart' show SpeakingCopy;
@@ -153,6 +154,8 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs, bool heavy
     // the BCT modules' lessons (plan v10, `note['slb']`): their own section, since an older version refuses `sl`
     // with an id that is not an HSK chapter (it ignores a section it does not know)
     'slb': LessonMarks.clean(a.note['slb'], bct: true) ?? <String, dynamic>{},
+    // the lesson's review queue (`note['lq']`): its own section too
+    'lq': ReviewQueue.clean(a.note['lq']) ?? <String, dynamic>{},
     // Tone Pairs' tally (app.note['tp']); always written, so a full replace sets it exactly
     'tp': cleanTonePairs(a.note['tp']) ?? <String, dynamic>{},
     // 你's profile (app/me.dart, note['me']); left out until it was made
@@ -258,6 +261,9 @@ class Restore {
 
   /// the BCT modules' lesson marks (plan v10); null = the backup has none (an older version)
   final Object? slb;
+
+  /// the lesson's review queue; null = the backup has none (an older version)
+  final Object? lq;
   /// Tone Pairs' tally (`note['tp']`); null = the backup was made before it was backed up (keep this phone's)
   final Object? tp;
 
@@ -299,6 +305,7 @@ class Restore {
     this.syV3 = false,
     this.sl,
     this.slb,
+    this.lq,
     this.sp,
     this.tp,
     this.me,
@@ -408,6 +415,7 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
     syV3: o['syv'] is num && (o['syv'] as num) >= 4,
     sl: o.containsKey('sl') ? (o['sl'] ?? const <String, dynamic>{}) : null,
     slb: o.containsKey('slb') ? (o['slb'] ?? const <String, dynamic>{}) : null,
+    lq: o.containsKey('lq') ? (o['lq'] ?? const <String, dynamic>{}) : null,
     sp: o.containsKey('sp') ? (o['sp'] ?? const <String, dynamic>{}) : null,
     tp: o.containsKey('tp') ? (o['tp'] ?? const <String, dynamic>{}) : null,
     me: Me.clean(o['me']),
@@ -651,7 +659,7 @@ Future<bool> applyRestore(
 
 Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, bool confirmedFileImport, bool undo) async {
   if ((b.spk != null && !validSpeaking(b.spk)) ||
-      {'sy': b.sy, 'sl': b.sl, 'sp': b.sp, 'tp': b.tp, 'slb': b.slb}.entries.any((e) => e.value != null && !validMarks(e.key, e.value)) ||
+      {'sy': b.sy, 'sl': b.sl, 'sp': b.sp, 'tp': b.tp, 'slb': b.slb, 'lq': b.lq}.entries.any((e) => e.value != null && !validMarks(e.key, e.value)) ||
       (b.bct != null && !validProgressRows('xc_bct',b.bct)) ||
       (b.gram != null && !validProgressRows('xc_gram',b.gram)) ||
       !b.stats.values.every(validStatsRow)) {
@@ -824,6 +832,7 @@ Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, List<void F
   // a backup from before the syllabus marks were backed up says nothing about them: this phone's stay
   if (b.sy != null) _applySyllabusMarks(a, b, b.sy);
   LessonMarks.restore(a, b.sl, b.sp, slb: b.slb);
+  ReviewQueue.restore(a, b.lq);
   if (b.tp != null) setTonePairs(a, cleanTonePairs(b.tp));
   if (Me.fromJson(b.me) case final profile?) {
     Me.save(a, profile, fromRestore: true);
@@ -1297,6 +1306,7 @@ Future<bool> _applyMerge(App a, Restore b) async {
   if (mergedWraps != null) a.wraps.restore(mergedWraps);
   if (b.sy != null) _applySyllabusMarks(a, b, mergeSyllabusMarks(a.note['sy'], b.sy));
   LessonMarks.restore(a, b.sl, b.sp, slb: b.slb, merge: true);
+  ReviewQueue.restore(a, b.lq, merge: true);
   if (b.tp != null) setTonePairs(a, mergeTonePairs(a.note['tp'], b.tp));
   // merge: this phone's profile stays; a phone without one takes the backup's
   if (Me.of(a) == null) {

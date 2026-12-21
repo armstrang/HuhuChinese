@@ -141,6 +141,76 @@ class QItem {
 
   /// the sentence the pieces make
   String get whole => pieces.join();
+
+  /// the item as kept in the review queue (`note['lq']`): its words by id, the dictation line whole, a free answer
+  /// by which of the lesson's tasks it is
+  Map<String, dynamic> toJson(Lesson l) => {
+    'k': kind.name,
+    if (w != null) 'w': w!.id,
+    if (ask.isNotEmpty) 'a': ask,
+    if (sub.isNotEmpty) 's': sub,
+    if (say.isNotEmpty) 'y': say,
+    if (opts.isNotEmpty) 'o': opts,
+    if (ans != 0) 'n': ans,
+    if (pieces.isNotEmpty) 'p': pieces,
+    if (ok.isNotEmpty) 'ok': ok,
+    'q': q,
+    if (ws.isNotEmpty) 'ws': [for (final x in ws) x.id],
+    if (parts.isNotEmpty) 'pt': [for (final x in parts) x.toJson(l)],
+    if (claim.isNotEmpty) 'c': claim,
+    if (dk != null) 'dk': dk!.toJson(),
+    if (task != null) 't': identical(task, l.situation) ? 's' : 'r',
+  };
+
+  /// an item of the review queue back, with this lesson's words (null when a word or the line is gone)
+  static QItem? fromJson(App a, Lesson l, Object? j) {
+    if (j is! Map) return null;
+    final kind = QKind.values.where((k) => k.name == j['k']).firstOrNull;
+    if (kind == null) return null;
+    final known = {for (final x in [...l.core, ...l.newWords, ...l.due]) x.id: x};
+    Word? word(Object? id) => id is! String ? null : (known[id] ?? a.vocab.idx[id]);
+    List<String> strs(Object? x) => x is List ? [for (final y in x) '$y'] : const [];
+    final w = word(j['w']);
+    if (j['w'] != null && w == null) return null;
+    final ws = <Word>[];
+    for (final id in (j['ws'] is List ? j['ws'] as List : const [])) {
+      final x = word(id);
+      if (x == null) return null;
+      ws.add(x);
+    }
+    final parts = <QItem>[];
+    for (final x in (j['pt'] is List ? j['pt'] as List : const [])) {
+      final y = fromJson(a, l, x);
+      if (y == null) return null;
+      parts.add(y);
+    }
+    final dk = j['dk'] == null ? null : DikteLine.fromJson(j['dk']);
+    if (j['dk'] != null && dk == null) return null;
+    final opts = strs(j['o']);
+    final ans = j['n'] is num ? (j['n'] as num).toInt() : 0;
+    if (opts.isNotEmpty && (ans < 0 || ans >= opts.length)) return null;
+    return QItem(
+      kind,
+      w: w,
+      ask: '${j['a'] ?? ''}',
+      sub: '${j['s'] ?? ''}',
+      say: '${j['y'] ?? ''}',
+      opts: opts,
+      ans: ans,
+      pieces: strs(j['p']),
+      ok: strs(j['ok']),
+      q: '${j['q'] ?? 'm'}',
+      ws: ws,
+      parts: parts,
+      claim: '${j['c'] ?? ''}',
+      dk: dk,
+      task: switch (j['t']) {
+        's' => l.situation,
+        'r' => l.reply,
+        _ => null,
+      },
+    );
+  }
 }
 
 /// a sentence the same as one of [ok] apart from punctuation and spaces
@@ -156,6 +226,10 @@ class ChapterQuiz {
   final math.Random _r;
   final List<QItem> items;
   final Map<int, bool> first = {}, redo = {};
+
+  /// a review round: items of the review queue (this lesson's), in the order given
+  factory ChapterQuiz.review(App a, Lesson l, List<QItem> items, {int? seed}) =>
+      ChapterQuiz._(l, a, math.Random(seed ?? a.lm.now()), items);
 
   /// questions in a chapter quiz, in a revisit quiz; at least this many without options
   static const size = 8, revisitSize = 5, openMin = 2;

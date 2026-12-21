@@ -534,7 +534,14 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   BCT as HSK 1–2). **BCT modules** are lessons too (`app/lesson/bct.dart`: `bctLessonChapter`, words as level
   101/102 `Word`s graded through `App.bprog`, never the HSK memory, no revisit and no seal); their marks live in
   `note['slb']` and the backup section `slb` (an older version refuses `sl` with a non-HSK id); the module page opens
-  the lesson.
+  the lesson. **Review queue** (plan v8 D, `app/lesson/review_queue.dart`): every question missed on any try of a
+  stage goes into `note['lq']` (backup section `lq`, merged per question by the day it last changed), whole
+  (`QItem.toJson`/`fromJson`, words by id, the free answer by which task); due the next day, then 3, 7, 14, 30 days
+  after each right answer (then it leaves), a miss starts again from the next day. A round is one chapter's due
+  questions (≤ 8) opened with `LessonNav.open(app, id, review: true)`; Home's Today card shows "回 Ulang hari ini · n
+  soal · bab · ±m menit" when no 回 revisit is due (the revisit still goes first and alone grants 好). Tiru marks a
+  character heard in its syllable with another tone as "nada" (`SpeakResult.toneOff`), and the learner's line waits
+  in a dashed bubble (`Bubble.dashed`) until it scores 80.
 
 ## Content checks (v2.0.6, bab-hidup p0)
 

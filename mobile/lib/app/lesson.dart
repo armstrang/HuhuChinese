@@ -21,6 +21,7 @@ import 'syllabus_content.dart';
 
 export 'lesson/aids.dart';
 export 'lesson/bct.dart';
+export 'lesson/review_queue.dart';
 export 'lesson/data.dart';
 export 'lesson/grade.dart';
 export 'lesson/marks.dart';
@@ -66,9 +67,13 @@ String? roleName(String id) {
 class LessonNav {
   static String? chapterId;
   static bool revisit = false;
-  static void open(App a, String chapterId, {bool revisit = false}) {
+
+  /// a review round of the chapter (回 Ulang, the review queue) in place of its lesson
+  static bool review = false;
+  static void open(App a, String chapterId, {bool revisit = false, bool review = false}) {
     LessonNav.chapterId = chapterId;
     LessonNav.revisit = revisit;
+    LessonNav.review = review;
     a.go('lesson');
   }
 }

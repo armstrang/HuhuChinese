@@ -2,10 +2,12 @@
 // line 60+), a stage not passed is done again from its start, words are graded on the first try only, half-done
 // chapters of the nine steps carry over, and backups stay readable by older versions.
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
+import 'package:xueci/app/backup.dart' show debugPayloadJson;
 import 'package:xueci/app/chapter_quiz.dart';
 import 'package:xueci/app/dikte.dart' show Dikte;
 import 'package:xueci/app/lesson.dart';
@@ -532,6 +534,130 @@ void main() {
       expect(d.py, contains('Míng Yuè'));
       expect(RegExp(r'[\u4E00-\u9FFF]').hasMatch(d.py), isFalse, reason: d.py);
     }
+  });
+
+  test('review queue: every kind of question keeps whole, steps 1-3-7-14-30, a miss starts again, backups merge', () async {
+    final a = await bootLesson();
+    await Dikte.load(a.bundle);
+    expect(ReviewQueue.days.length, reviewSteps);
+    a.note.remove(ReviewQueue.key);
+    // every question of every stage comes back the same from the queue
+    final kinds = <QKind>{};
+    for (final id in ['h1-01', 'h3-05', 'h4-01', 'h6-20']) {
+      final l = LessonBuilder.build(a, chapter(a, id), book: fixtureBook())!;
+      for (final st in ChapterQuiz.present(a, l).where((s) => s != LStage.dengar)) {
+        for (final x in ChapterQuiz.stage(a, l, st, seed: 5).items) {
+          kinds.add(x.kind);
+          final back = QItem.fromJson(a, l, json.decode(json.encode(x.toJson(l))));
+          expect(back, isNotNull, reason: '${x.kind} ${x.ask}');
+          expect(back!.toJson(l), x.toJson(l));
+          expect(identical(back.task, x.task), isTrue);
+        }
+      }
+    }
+    expect(kinds, containsAll([QKind.match, QKind.reply, QKind.shadow, QKind.dict, QKind.order]));
+
+    final l = LessonBuilder.build(a, chapter(a, 'h3-05'), book: fixtureBook())!;
+    final xs = ChapterQuiz.stage(a, l, LStage.kata, seed: 1).items.take(3).toList();
+    final today = a.lm.today();
+    ReviewQueue.missedAll(a, l, xs);
+    expect(ReviewQueue.dueCount(a), 0, reason: 'due tomorrow, not today');
+    final q = a.note[ReviewQueue.key] as Map;
+    expect(q.length, 3);
+    for (final e in q.values) {
+      expect(e['d'], today + 1);
+      e['d'] = today;
+    }
+    expect(ReviewQueue.nextChapter(a), 'h3-05');
+    final round = ReviewQueue.round(a, l);
+    expect(round.length, 3);
+    // right four times: 3, 7, 14, 30 days on; the fifth takes it out
+    final k = round.first.$1;
+    for (final step in ReviewQueue.days.skip(1)) {
+      ReviewQueue.answered(a, k, true);
+      expect((a.note[ReviewQueue.key] as Map)[k]['d'], today + step);
+    }
+    ReviewQueue.answered(a, k, true);
+    expect((a.note[ReviewQueue.key] as Map).containsKey(k), isFalse);
+    // a miss starts again from tomorrow
+    final k2 = round[1].$1;
+    ReviewQueue.answered(a, k2, true);
+    ReviewQueue.answered(a, k2, false);
+    expect((a.note[ReviewQueue.key] as Map)[k2]['n'], 0);
+    expect((a.note[ReviewQueue.key] as Map)[k2]['d'], today + 1);
+    expect((a.note[ReviewQueue.key] as Map)[k2]['m'], 2);
+    // a question whose word left the lesson leaves the queue
+    final k3 = round[2].$1;
+    ((a.note[ReviewQueue.key] as Map)[k3] as Map)
+      ..['d'] = today
+      ..['i'] = {...((a.note[ReviewQueue.key] as Map)[k3]['i'] as Map), 'w': 'no-such-word'};
+    expect(ReviewQueue.round(a, l).map((r) => r.$1), isNot(contains(k3)));
+    expect((a.note[ReviewQueue.key] as Map).containsKey(k3), isFalse);
+
+    // backups: their own section, checked; merge keeps the one changed last
+    final mine = Map<String, dynamic>.from(a.note[ReviewQueue.key] as Map);
+    expect(validMarks('lq', mine), isTrue);
+    expect(validMarks('lq', {'x': {'c': 'h9-01', 'i': {'k': 'mean'}, 'n': 0, 'd': 1, 'l': 1}}), isFalse);
+    expect(validMarks('lq', {'x': {'c': 'h1-01', 'i': {'k': 'mean'}, 'n': 9, 'd': 1, 'l': 1}}), isFalse);
+    final theirs = {
+      k2: {...(mine[k2] as Map), 'n': 2, 'd': today + 7, 'l': today + 1},
+      'h1-01|mean|你|||': {'c': 'h1-01', 'i': {'k': 'mean', 'a': '你'}, 'n': 1, 'd': today + 3, 'l': today},
+    };
+    final merged = ReviewQueue.merge(mine, theirs)!;
+    expect(merged[k2]['n'], 2, reason: 'their answer came later');
+    expect(merged.containsKey('h1-01|mean|你|||'), isTrue);
+    final code = debugPayloadJson(a);
+    expect((json.decode(code) as Map)['lq'], isA<Map>());
+  });
+
+  testWidgets('a missed question comes back in the chapter\'s review round; the round moves it on', (t) async {
+    await openLesson(t, 'h1-01', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    app.note['sl'] = <String, dynamic>{};
+    app.note.remove(ReviewQueue.key);
+    app.go('lesson');
+    await t.pumpWidget(const XueCiApp());
+    await _pumps(t);
+    await _tapText(t, app.t.lsStStart);
+    final s = _st(t);
+    final n = s.quiz.items.length;
+    for (var k = 0; k < n; k++) {
+      await _answer(t, right: false);
+      if (_st(t).phase == StagePhase.run && _st(t).ok != null) await _tapText(t, app.t.lsNext);
+    }
+    await _pumps(t);
+    final q = app.note[ReviewQueue.key] as Map;
+    expect(q.length, n, reason: 'every question skipped');
+    final today = app.lm.today();
+    for (final e in q.values) {
+      e['d'] = today;
+    }
+    app.go('home');
+    await t.binding.setSurfaceSize(const Size(412, 892));
+    await _pumps(t, 8);
+    final line = app.t.lsReviewLine(math.min(n, ReviewQueue.perRound), chapter(app, 'h1-01').titleOf(app.lang),
+        ReviewQueue.minutes(n));
+    expect(find.text(line), findsOneWidget, reason: "the Today card's line");
+    await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/review-home.png'));
+    await t.binding.setSurfaceSize(null);
+    LessonNav.open(app, 'h1-01', review: true);
+    await _pumps(t);
+    expect(find.text(app.t.lsReviewWhat(math.min(n, ReviewQueue.perRound))), findsOneWidget);
+    await t.binding.setSurfaceSize(const Size(412, 1000));
+    await t.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/review-intro.png'));
+    await t.binding.setSurfaceSize(null);
+    await _tapText(t, app.t.lsReviewGo);
+    final r = _st(t);
+    expect(r.reviewing, isTrue);
+    for (var k = 0; k < r.quiz.items.length; k++) {
+      await _answer(t);
+      if (_st(t).phase == StagePhase.run && _st(t).ok != null) await _tapText(t, app.t.lsNext);
+    }
+    await _pumps(t);
+    expect(find.text(app.t.lsReviewGood), findsOneWidget);
+    final after = app.note[ReviewQueue.key] as Map;
+    expect(after.values.where((e) => e['n'] == 1 && e['d'] == today + 3).length, math.min(n, ReviewQueue.perRound));
+    LessonNav.review = false;
   });
 
   test('the item types of plan v8 appear across the chapters, and their own rules hold', () async {

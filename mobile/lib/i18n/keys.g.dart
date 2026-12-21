@@ -746,6 +746,16 @@ mixin L10Keys {
   String lsResScore(Object? a0, Object? a1) => f('lsResScore', [a0, a1]);
   String lsResume(Object? a0, Object? a1) => f('lsResume', [a0, a1]);
   String get lsRetry => s('lsRetry');
+  String get lsReview => s('lsReview');
+  String get lsReviewAgain => s('lsReviewAgain');
+  String get lsReviewDone => s('lsReviewDone');
+  String get lsReviewGo => s('lsReviewGo');
+  String get lsReviewGood => s('lsReviewGood');
+  String get lsReviewHow => s('lsReviewHow');
+  String lsReviewLine(Object? a0, Object? a1, Object? a2) => f('lsReviewLine', [a0, a1, a2]);
+  String get lsReviewNone => s('lsReviewNone');
+  String lsReviewSub(Object? a0, Object? a1) => f('lsReviewSub', [a0, a1]);
+  String lsReviewWhat(Object? a0) => f('lsReviewWhat', [a0]);
   String get lsRevisit => s('lsRevisit');
   String get lsRevisitSub => s('lsRevisitSub');
   String get lsRevisitT => s('lsRevisitT');

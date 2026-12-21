@@ -46,6 +46,9 @@ class DikteLine {
   final bool part; // one sentence of a longer line (its translation is the whole line's, so it is not shown)
   const DikteLine(this.talkId, this.turn, this.level, this.zh, this.syl, this.words, this.voice, {this.part = false});
 
+  /// the line as dikte.json has it (fromJson reads it back)
+  List<Object> toJson() => [talkId, turn, level, zh, syl.join(' '), [for (final w in words) [w.$1, w.$2]], voice ? 1 : 0];
+
   static DikteLine? fromJson(Object? x) {
     if (x is! List || x.length < 7) return null;
     final syl = '${x[4]}'.split(' ').where((s) => s.isNotEmpty).toList();

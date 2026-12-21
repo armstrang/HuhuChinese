@@ -20,7 +20,7 @@ import 'focus.dart';
 import 'glass.dart';
 import 'kit.dart' show Paper;
 import 'lesson/close_step.dart';
-import 'lesson/common.dart' show LMain, lessonStopAudio;
+import 'lesson/common.dart' show LMain, StepHead, lessonStopAudio;
 import 'lesson/pattern_step.dart';
 import 'lesson/quiz_step.dart';
 import 'lesson/reply_step.dart';
@@ -89,8 +89,14 @@ class _LessonScreenState extends State<LessonScreen> {
 
   bool get revisit => LessonNav.revisit;
 
+  /// a review round (回 Ulang) of the chapter's questions from the review queue
+  bool get reviewing => LessonNav.review;
+
+  /// the round's questions, taken once when the lesson loads
+  List<(String, QItem)> round = const [];
+
   /// plan v10: a first lesson goes by stages; the revisit keeps its five steps (it grants the 好 seal)
-  bool get staged => !revisit && !lessonNineSteps;
+  bool get staged => !revisit && !reviewing && !lessonNineSteps;
   List<LStep> get steps => revisit ? revisitSteps : LStep.values;
 
   /// the quiz per part, for the close (lost when the lesson is reopened at the close)
@@ -134,8 +140,9 @@ class _LessonScreenState extends State<LessonScreen> {
         setState(() {
           l = x;
           loading = false;
+          if (x != null && reviewing) round = ReviewQueue.round(app, x);
           if (x != null && staged) _openStages(x);
-          if (x != null && !revisit && !staged) {
+          if (x != null && !revisit && !staged && !reviewing) {
             var s = LessonMarks.resumeStep(app, x.ch.id);
             if (x.skips(s)) s = x.nextStep(s);
             at = math.min(s, LessonMarks.steps - 1);
@@ -252,6 +259,33 @@ class _LessonScreenState extends State<LessonScreen> {
     );
   }
 
+  /// 回 Ulang: the chapter's due questions in one round; nothing due (done elsewhere meanwhile) says so
+  Widget _reviewBody(Lesson x) {
+    final t = app.t;
+    if (round.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StepHead('回', t.lsReview, sub: x.ch.titleOf(app.lang)),
+          Text(t.lsReviewNone, style: F.s(15.5, c: Th.of(context).p.fg, h: 1.45)),
+          const SizedBox(height: 14),
+          LMain(label: t.lsReviewDone, onTap: () => backFrom(context)),
+        ],
+      );
+    }
+    return StageScreen(
+      key: ValueKey('review-${x.ch.id}'),
+      l: x,
+      s: LStage.paham,
+      index: 0,
+      count: 1,
+      review: round,
+      seed: lessonQuizSeed,
+      onPassed: (_) {},
+      onNext: () => backFrom(context),
+    );
+  }
+
   /// the chapter after this one at its level (null at the level's end)
   SyllabusChapter? get _nextChapter {
     final x = l;
@@ -271,6 +305,7 @@ class _LessonScreenState extends State<LessonScreen> {
   void _openNext(SyllabusChapter ch) {
     LessonNav.chapterId = ch.id;
     LessonNav.revisit = false;
+    LessonNav.review = false;
     setState(() {
       l = null;
       loading = true;
@@ -394,6 +429,8 @@ class _LessonScreenState extends State<LessonScreen> {
         ? const _Empty()
         // 你's profile no longer stands in front of the first lesson: until it is set, the lines use the default
         // (Me.filler). It is set from the Chapter Map (Josh, Dec 2026, UI/UX audit).
+        : reviewing
+        ? _reviewBody(x)
         : staged
         ? _stageBody(x)
         : _step(x);
@@ -408,7 +445,9 @@ class _LessonScreenState extends State<LessonScreen> {
               // round 2 (Josh, Dec 2026): the chapter's title alone in the capsule; the steps are a line of segments
               // with the step's seal and name under it (the nine brush boxes read as faded buttons)
               Capsule(title: title, onBack: () => backFrom(context)),
-              if (x != null && !staged)
+              if (x != null && reviewing)
+                const SizedBox.shrink()
+              else if (x != null && !staged)
                 StepBar(seals: seals, names: stepNames([for (final n in t.lsSteps) '$n'], revisit), at: at)
               else if (x != null && stages.isNotEmpty)
                 StagePath(

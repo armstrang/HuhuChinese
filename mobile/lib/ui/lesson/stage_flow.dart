@@ -182,7 +182,12 @@ class StageScreen extends StatefulWidget {
 
   /// a fixed order (screenshots and tests)
   final int? seed;
+
+  /// a review round (回 Ulang): the review queue's questions of this chapter, by key, in place of the stage's own;
+  /// no stage mark, no retry: each first answer moves its question in the queue
+  final List<(String, QItem)>? review;
   const StageScreen({
+    this.review,
     super.key,
     required this.l,
     required this.s,
@@ -249,11 +254,12 @@ class StageScreenState extends State<StageScreen> {
   Aid get pyAid => pinyinAid(l.ch.level, bct: bct);
   Aid get trAid => meaningAid(l.ch.level, bct: bct);
   LStage get s => widget.s;
+  bool get reviewing => widget.review != null;
   /// taken once: the host's flag can change while this stage is open
   late final bool gradeFirst = widget.grade;
   bool get grading => gradeFirst && tries == 0;
   QItem get q => quiz.items[i];
-  int get need => ChapterQuiz.needOf(s, quiz.items.length);
+  int get need => ChapterQuiz.needOf(reviewing ? LStage.paham : s, quiz.items.length);
 
   @override
   void initState() {
@@ -264,10 +270,19 @@ class StageScreenState extends State<StageScreen> {
 
   void _build() {
     final seed = widget.seed == null ? null : widget.seed! + tries;
-    quiz = ChapterQuiz.stage(app, l, s, seed: seed, canHear: lessonCanHear());
+    final rv = widget.review;
+    // a spoken line in a round needs a microphone; without one it waits in the queue for another day
+    quiz = rv != null
+        ? ChapterQuiz.review(app, l, [for (final (_, x) in rv) if (x.kind != QKind.shadow || lessonCanTalk()) x], seed: seed)
+        : ChapterQuiz.stage(app, l, s, seed: seed, canHear: lessonCanHear());
   }
 
   void _start() {
+    if (reviewing) {
+      setState(() => phase = StagePhase.run);
+      _play();
+      return;
+    }
     LessonMarks.stageTry(app, l.ch.id, s.index);
     setState(() {
       if (s == LStage.dengar) {
@@ -418,6 +433,19 @@ class StageScreenState extends State<StageScreen> {
       firstMissed = quiz.missed;
       firstParts = quiz.byPart;
     }
+    final rv = widget.review;
+    if (rv != null) {
+      // each first answer moves its question: right a step on, wrong back to tomorrow
+      final keyOf = {for (final (k, x) in rv) x: k};
+      for (var k = 0; k < quiz.items.length; k++) {
+        final key = keyOf[quiz.items[k]];
+        if (key != null) ReviewQueue.answered(app, key, quiz.first[k] == true);
+      }
+      setState(() => phase = StagePhase.result);
+      return;
+    }
+    // every question missed on any try comes back in the review queue
+    ReviewQueue.missedAll(app, l, [for (var k = 0; k < quiz.items.length; k++) if (quiz.first[k] == false) quiz.items[k]]);
     if (passed) widget.onPassed(_outcome());
     setState(() => phase = StagePhase.result);
   }
@@ -467,10 +495,11 @@ class StageScreenState extends State<StageScreen> {
     StagePhase.result => _result(context),
   };
 
-  String get _name => s.index < app.t.lsSt.length ? '${app.t.lsSt[s.index]}' : '';
+  String get _name => reviewing ? app.t.lsReview : (s.index < app.t.lsSt.length ? '${app.t.lsSt[s.index]}' : '');
 
-  Widget _head(BuildContext context, {String? sub}) =>
-      StepHead(stageSeals[s.index], _name, sub: sub ?? app.t.lsStepOf(widget.index + 1, widget.count));
+  Widget _head(BuildContext context, {String? sub}) => reviewing
+      ? StepHead('回', _name, sub: sub ?? app.t.lsReviewSub(quiz.items.length, ReviewQueue.minutes(quiz.items.length)))
+      : StepHead(stageSeals[s.index], _name, sub: sub ?? app.t.lsStepOf(widget.index + 1, widget.count));
 
   // ---------------------------------------------------------------- the aids (plan v10.1)
 
@@ -558,6 +587,27 @@ class StageScreenState extends State<StageScreen> {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
+    if (reviewing) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _head(context),
+          Text(t.lsReviewWhat(quiz.items.length), style: F.s(15.5, c: p.fg, h: 1.45)),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(padding: const EdgeInsets.only(top: 2, right: 8), child: Icon2(I.target, size: 18, color: th.acc)),
+              Expanded(child: Text(t.lsReviewHow, style: F.s(14.5, w: FontWeight.w700, c: p.fg, h: 1.4))),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text('${t.lsAidLv[aidBand(l.ch.level, bct: bct)]}', style: F.s(13.5, c: p.soft, h: 1.4)),
+          const SizedBox(height: 14),
+          LMain(label: t.lsReviewGo, onTap: quiz.items.isEmpty ? null : _start),
+        ],
+      );
+    }
     final (place, placeZh) = l.placeIn(app.lang);
     final what = s.index < t.lsStWhat.length ? '${t.lsStWhat[s.index]}' : '';
     final pass = switch (s) {
@@ -982,6 +1032,7 @@ class StageScreenState extends State<StageScreen> {
       children: [
         // the lines already said: their score stays; a tap on their mic is practice only
         for (var k = 0; k < i; k++)
+          if (!reviewing && quiz.items[k].kind == QKind.shadow)
           if (_lineOf(quiz.items[k].ask) case final dk?)
             _line(
               context,
@@ -1135,10 +1186,16 @@ class StageScreenState extends State<StageScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(passed ? t.lsResPass : t.lsResFail, style: F.s(16, w: FontWeight.w800, c: p.fg, h: 1.3)),
+                    Text(
+                      reviewing ? (passed ? t.lsReviewGood : t.lsReviewAgain) : (passed ? t.lsResPass : t.lsResFail),
+                      style: F.s(16, w: FontWeight.w800, c: p.fg, h: 1.3),
+                    ),
                     const SizedBox(height: 4),
                     Text(t.lsResScore(right, n), style: F.s(14, c: p.soft)),
-                    Text(s == LStage.tiru ? t.lsPassTiru : t.lsPassNeed(need, n), style: F.s(13, c: p.soft, h: 1.35)),
+                    Text(
+                      reviewing ? t.lsReviewHow : (s == LStage.tiru ? t.lsPassTiru : t.lsPassNeed(need, n)),
+                      style: F.s(13, c: p.soft, h: 1.35),
+                    ),
                   ],
                 ),
               ),
@@ -1150,7 +1207,9 @@ class StageScreenState extends State<StageScreen> {
           const SizedBox(height: 6),
           for (final k in wrong) _Why(x: quiz.items[k], yours: answered[k] ?? '', right: rightOf(quiz.items[k])),
         ],
-        if (passed)
+        if (reviewing)
+          LMain(label: t.lsReviewDone, onTap: widget.onNext)
+        else if (passed)
           LMain(label: widget.last ? t.lsToEnd : t.lsGoNext, onTap: widget.onNext)
         else
           LMain(label: t.lsRetry, onTap: _retry),

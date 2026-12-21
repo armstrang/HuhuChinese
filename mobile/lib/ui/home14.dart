@@ -18,7 +18,7 @@ import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/laoshi.dart';
 import '../app/laoshi_i18n.dart';
-import '../app/lesson.dart' show LessonMarks, LessonNav;
+import '../app/lesson.dart' show LessonMarks, LessonNav, ReviewQueue;
 import '../app/syllabus.dart';
 import '../app/syllabus_i18n.dart';
 import '../app/term_help.dart';
@@ -1087,6 +1087,11 @@ class _Today extends StatelessWidget {
     final lessonCh = lessonNext(app, snap);
     final rvId = LessonMarks.dueRevisit(app);
     final rvCh = rvId == null ? null : lessonChapter(app, rvId);
+    // plan v8: the review queue's round of the day, when no revisit is due (the revisit grants the seal: it goes first)
+    final rqId = rvCh == null ? ReviewQueue.nextChapter(app) : null;
+    final rqCh = rqId == null ? null : lessonChapter(app, rqId);
+    final rqN = rqId == null ? 0 : math.min(ReviewQueue.dueByChapter(app)[rqId]!.length, ReviewQueue.perRound);
+    final rqText = rqCh == null ? '' : t.lsReviewLine(rqN, rqCh.titleOf(app.lang), ReviewQueue.minutes(rqN));
     final ctaLabel = lessonCh != null ? lessonCta(app, lessonCh.id).$1 : switch (snap.nextKind) {
       NextPillarKind.stage0 => copy.ctaStage0(snap.stage0Done + 1),
       NextPillarKind.words => copy.ctaWords(snap.chapterTag, P.newToday, P.revToday),
@@ -1178,6 +1183,23 @@ class _Today extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '回 · ${t.lsBackTo(rvCh.titleOf(app.lang))}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: F.s(13, w: FontWeight.w700, c: Th.of(context).acc),
+                  ),
+                ),
+              ),
+            )
+          else if (rqCh != null)
+            Press(
+              onTap: () => LessonNav.open(app, rqCh.id, review: true),
+              label: rqText,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    rqText,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: F.s(13, w: FontWeight.w700, c: Th.of(context).acc),

@@ -1,6 +1,6 @@
 /// Shared schema for the parts of xc_note that travel in a backup.
 /// Missing sections are legacy data. An explicitly empty map is a valid reset.
-const progressSections = ['sy', 'sl', 'sp', 'tp', 'slb'];
+const progressSections = ['sy', 'sl', 'sp', 'tp', 'slb', 'lq'];
 const syllabusMarkLists = ['s0', 'g', 'm', 'st', 'ch', 'to', 'dn'];
 final syllabusId = RegExp(r'^[A-Za-z0-9:._-]{1,40}$');
 final lessonId = RegExp(r'^h[1-6]-\d\d$');
@@ -11,6 +11,26 @@ final bctLessonIdFormat = RegExp(r'^b[ab]-\d\d$');
 final patternIdFormat = RegExp(r'^[0-9a-z]{1,3}-\d{3}$');
 const lessonSteps = 9;
 const lessonDayLimit = 1 << 20;
+
+/// the review queue's steps (ReviewQueue.days.length) and the most entries a backup may carry
+const reviewSteps = 5, reviewMost = 600;
+
+/// one entry of the lesson's review queue (`note['lq']`): {c: chapter, i: the question, n: step, d: due day,
+/// l: day last changed, m: misses}
+bool validReviewEntry(Object? k, Object? v) {
+  bool whole(Object? n) => n is num && n.isFinite && n >= 0 && n == n.toInt() && n < lessonDayLimit;
+  return k is String &&
+      k.length <= 600 &&
+      v is Map &&
+      (lessonId.hasMatch('${v['c']}') || bctLessonIdFormat.hasMatch('${v['c']}')) &&
+      v['i'] is Map &&
+      (v['i'] as Map)['k'] is String &&
+      whole(v['n']) &&
+      (v['n'] as num) < reviewSteps &&
+      whole(v['d']) &&
+      whole(v['l']) &&
+      (v['m'] == null || whole(v['m']));
+}
 final tonePairKeys = List<String>.unmodifiable([
   for (var a = 1; a <= 4; a++)
     for (var b = 1; b <= 5; b++) '$a$b',
@@ -62,6 +82,7 @@ bool validMarks(String key, Object? raw) {
               (v['a6'] == null || (v['a6'] is List && (v['a6'] as List).length <= 6 && (v['a6'] as List).every(whole))),
         );
   }
+  if (key == 'lq') return raw.length <= reviewMost && raw.entries.every((e) => validReviewEntry(e.key, e.value));
   if (key == 'sp') {
     return raw.keys.every((k) => patternIdFormat.hasMatch('$k')) &&
         raw.values.every(
