@@ -195,11 +195,19 @@ class StageScreenState extends State<StageScreen> {
   /// 听: lines shown so far
   int shown = 1;
 
+  /// the aids (plan v10.1): what was opened, per line or question (听 lines are keyed from [dengarKey]), the lines
+  /// that were played, and the marked questions where a costing aid was opened (they are not passed)
+  final shownPy = <int>{}, shownTr = <int>{}, heard = <int>{}, helped = <int>{};
+  static const dengarKey = 1000;
+
   /// the first try's missed words and parts (what the close shows)
   List<Word> firstMissed = const [];
   List<(int, int)> firstParts = const [];
 
   Lesson get l => widget.l;
+  bool get bct => l.isBct;
+  Aid get pyAid => pinyinAid(l.ch.level, bct: bct);
+  Aid get trAid => meaningAid(l.ch.level, bct: bct);
   LStage get s => widget.s;
   /// taken once: the host's flag can change while this stage is open
   late final bool gradeFirst = widget.grade;
@@ -243,7 +251,9 @@ class StageScreenState extends State<StageScreen> {
   DLine? _lineOf(String zh) => l.dialogue.where((d) => d.zh == zh).firstOrNull;
 
   void _playLine(int k) {
-    if (!lessonCanHear() || k >= l.dialogue.length) return;
+    if (k >= l.dialogue.length) return;
+    heard.add(dengarKey + k);
+    if (!lessonCanHear()) return;
     final d = l.dialogue[k];
     lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part);
   }
@@ -252,6 +262,7 @@ class StageScreenState extends State<StageScreen> {
     if (!mounted || phase != StagePhase.run || i >= quiz.items.length || !lessonCanHear()) return;
     if (q.kind == QKind.listen) lessonSay(q.say);
     if (q.kind == QKind.shadow) {
+      heard.add(i);
       final d = _lineOf(q.ask);
       d == null ? lessonSay(q.ask, py: q.sub) : lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part);
     }
@@ -270,6 +281,8 @@ class StageScreenState extends State<StageScreen> {
       quiz.first[i] = r;
     }
     r ? Hx.ok() : Hx.no();
+    // a marked question where a costing aid was opened is not passed (its words are graded as answered)
+    if (helped.contains(i)) quiz.first[i] = false;
     answered[i] = skip ? '' : (pick >= 0 && pick < q.opts.length ? q.opts[pick] : s);
     setState(() {
       ok = r;
@@ -293,7 +306,7 @@ class StageScreenState extends State<StageScreen> {
   void _lineDone({bool followed = false}) {
     final b = followed ? 100 : (best[i] ?? 0);
     best[i] = math.max(best[i] ?? 0, b);
-    quiz.first[i] = b >= ChapterQuiz.shadowPass;
+    quiz.first[i] = b >= ChapterQuiz.shadowPass && !helped.contains(i);
     answered[i] = followed ? '' : '${best[i] ?? 0}';
     _next();
   }
@@ -340,6 +353,10 @@ class StageScreenState extends State<StageScreen> {
       answered.clear();
       best.clear();
       said.clear();
+      shownPy.clear();
+      shownTr.clear();
+      heard.clear();
+      helped.clear();
       phase = StagePhase.run;
     });
     LessonMarks.stageTry(app, l.ch.id, s.index);
@@ -370,6 +387,81 @@ class StageScreenState extends State<StageScreen> {
   Widget _head(BuildContext context, {String? sub}) =>
       StepHead(stageSeals[s.index], _name, sub: sub ?? app.t.lsStepOf(widget.index + 1, widget.count));
 
+  // ---------------------------------------------------------------- the aids (plan v10.1)
+
+  bool _visible(Aid a, Set<int> opened, int key) => switch (a) {
+    Aid.always => true,
+    Aid.afterHeard => heard.contains(key) || !lessonCanHear(),
+    Aid.tapFree || Aid.tapHelp => opened.contains(key),
+    Aid.none => false,
+  };
+
+  /// opens an aid; in a marked question a costing one marks it helped
+  void _open(Set<int> opened, int key, Aid a, {int? item}) {
+    setState(() {
+      opened.add(key);
+      if (item != null && aidCosts(a, marked: true)) helped.add(item);
+    });
+  }
+
+  /// the buttons that open the pinyin and the meaning behind a tap (nothing when there is nothing to open)
+  Widget? _reveal(BuildContext context, int key, {required bool hasPy, required bool hasTr, int? item}) {
+    final th = Th.of(context);
+    final t = app.t;
+    Widget btn(String label, VoidCallback onTap) => TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(lessonTap, lessonTap),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+      ),
+      child: Text(label, style: F.s(13.5, w: FontWeight.w700, c: th.acc)),
+    );
+    final tap = {Aid.tapFree, Aid.tapHelp};
+    final py = hasPy && tap.contains(pyAid) && !shownPy.contains(key);
+    final tr = hasTr && tap.contains(trAid) && !shownTr.contains(key);
+    if (!py && !tr) return null;
+    return Wrap(
+      spacing: 4,
+      children: [
+        if (py) btn(t.lsAidPy, () => _open(shownPy, key, pyAid, item: item)),
+        if (tr) btn(t.lsAidMean, () => _open(shownTr, key, trAid, item: item)),
+      ],
+    );
+  }
+
+  /// a line of the dialogue with the aids of this level; [item] = the marked line of 仿 it stands for
+  Widget _line(BuildContext context, DLine d, int key, {int? item, VoidCallback? onPlay}) => Bubble(
+    who: d.learner ? l.learner : l.talkWhoFor(d.talkId),
+    zh: d.zh,
+    py: d.py,
+    tr: d.tr,
+    mine: d.learner,
+    showPy: _visible(pyAid, shownPy, key),
+    showTr: _visible(trAid, shownTr, key),
+    onPlay: onPlay,
+    // a word looked up: free while listening; in a marked line it is help where help costs, and nothing to open
+    // where the level has no meanings
+    onWord: item == null
+        ? (w) => lessonLooked(l, w)
+        : switch (trAid) {
+            Aid.none => null,
+            Aid.tapHelp => (w) {
+              lessonLooked(l, w);
+              setState(() => helped.add(item));
+            },
+            _ => (w) => lessonLooked(l, w),
+          },
+    below: _reveal(context, key, hasPy: d.py.isNotEmpty, hasTr: d.tr.isNotEmpty, item: item),
+  );
+
+  /// the aid a question's second line is: the pinyin of a word (meaning questions), the meaning of a question
+  /// (the story, a message); a missing character keeps its pinyin, which is the question's cue
+  Aid? _subAid(QItem x) => switch (x.kind) {
+    QKind.mean => pyAid,
+    QKind.story || QKind.reply => trAid == Aid.afterHeard ? Aid.always : trAid,
+    _ => null,
+  };
+
   // ---------------------------------------------------------------- the stage's opening
 
   Widget _intro(BuildContext context) {
@@ -397,6 +489,13 @@ class StageScreenState extends State<StageScreen> {
             Expanded(child: Text(pass, style: F.s(14.5, w: FontWeight.w700, c: p.fg, h: 1.4))),
           ],
         ),
+        if (s != LStage.kata) ...[
+          const SizedBox(height: 4),
+          Text(
+            '${t.lsAidLv[aidBand(l.ch.level, bct: bct)]}',
+            style: F.s(13.5, c: p.soft, h: 1.4),
+          ),
+        ],
         const SizedBox(height: 14),
         // the chapter's scene on every stage: where we are, who is there, what happens
         LCard(
@@ -473,9 +572,21 @@ class StageScreenState extends State<StageScreen> {
                 for (final d in cases) ...[
                   const SizedBox(height: 6),
                   KeyLine(d.zh, g, size: 19),
-                  Text(d.py, style: F.s(12.5, c: p.soft, h: 1.3)),
-                  Text(d.tr, style: F.s(13.5, c: p.soft, h: 1.35)),
+                  if (pyAid == Aid.always) Text(d.py, style: F.s(12.5, c: p.soft, h: 1.3)),
+                  if (trAid != Aid.none) Text(d.tr, style: F.s(13.5, c: p.soft, h: 1.35)),
                 ],
+              ],
+              if (l.trap case final trap?) ...[
+                const SizedBox(height: 12),
+                Text(t.lsPolaWatch, style: F.s(13, w: FontWeight.w700, c: p.bad)),
+                const SizedBox(height: 4),
+                Text(
+                  trap.wrong,
+                  style: F.s(18, family: F.hz, c: p.soft, h: 1.35).copyWith(decoration: TextDecoration.lineThrough),
+                ),
+                KeyLine(trap.right, g, size: 18),
+                const SizedBox(height: 4),
+                Text(trap.whyIn(lang), style: F.s(13.5, c: p.fg, h: 1.4)),
               ],
             ],
           ),
@@ -503,15 +614,7 @@ class StageScreenState extends State<StageScreen> {
         for (var k = 0; k < math.min(shown, l.dialogue.length); k++)
           SpringIn(
             key: ValueKey('ln$k'),
-            child: Bubble(
-              who: l.dialogue[k].learner ? l.learner : l.talkWhoFor(l.dialogue[k].talkId),
-              zh: l.dialogue[k].zh,
-              py: l.dialogue[k].py,
-              tr: l.dialogue[k].tr,
-              mine: l.dialogue[k].learner,
-              onPlay: lessonCanHear() ? () => _playLine(k) : null,
-              onWord: (w) => lessonLooked(l, w),
-            ),
+            child: _line(context, l.dialogue[k], dengarKey + k, onPlay: lessonCanHear() ? () => _playLine(k) : null),
           ),
         LMain(label: all ? t.lsListenDone : t.lsListenNext, onTap: _listenNext),
       ],
@@ -610,7 +713,13 @@ class StageScreenState extends State<StageScreen> {
                 ),
               )
             else if (q.kind == QKind.reply)
-              Bubble(who: q.task?.who ?? l.other, zh: q.ask, tr: q.sub, showPy: false)
+              Bubble(
+                who: q.task?.who ?? l.other,
+                zh: q.ask,
+                tr: q.sub,
+                showPy: false,
+                showTr: _subAid(q) == Aid.always || shownTr.contains(i),
+              )
             else if (q.ask.isNotEmpty)
               Text(
                 q.ask,
@@ -619,8 +728,7 @@ class StageScreenState extends State<StageScreen> {
                     ? F.s(18, w: FontWeight.w700, c: p.fg, h: 1.4)
                     : F.s(q.ask.length > 8 ? 21 : 34, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35),
               ),
-            if (q.sub.isNotEmpty && q.kind != QKind.reply)
-              Text(q.sub, textAlign: TextAlign.center, style: F.s(13.5, c: p.soft, h: 1.35)),
+            ..._sub(context),
           ],
         ),
       ),
@@ -667,11 +775,26 @@ class StageScreenState extends State<StageScreen> {
           zh: ok! && q.open ? null : rightOf(q),
           py: q.w != null && q.kind != QKind.tone ? q.w!.p : null,
           tr: q.w != null ? app.m1(q.w!) : null,
-          note: ok! ? null : t.lsLater,
+          note: helped.contains(i) ? (ok! ? t.lsAidUsed : '${t.lsAidUsed} ${t.lsLater}') : (ok! ? null : t.lsLater),
         ),
         LMain(label: t.lsNext, onTap: _next),
       ],
     ];
+  }
+
+  /// the question's second line under its aid: shown, behind a tap, or left out
+  List<Widget> _sub(BuildContext context) {
+    final p = Th.of(context).p;
+    final a = _subAid(q);
+    if (q.sub.isEmpty) return const [];
+    final text = Text(q.sub, textAlign: TextAlign.center, style: F.s(13.5, c: p.soft, h: 1.35));
+    if (a == null) return q.kind == QKind.reply ? const [] : [text];
+    final isPy = q.kind == QKind.mean;
+    final opened = isPy ? shownPy : shownTr;
+    if (a == Aid.always || opened.contains(i)) return q.kind == QKind.reply ? const [] : [text];
+    if (a == Aid.none || ok != null) return const [];
+    final r = _reveal(context, i, hasPy: isPy, hasTr: !isPy, item: i);
+    return [if (r != null) Center(child: r)];
   }
 
   Widget _shadow(BuildContext context) {
@@ -685,16 +808,7 @@ class StageScreenState extends State<StageScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (d != null)
-          Bubble(
-            who: d.learner ? l.learner : l.talkWhoFor(d.talkId),
-            zh: d.zh,
-            py: d.py,
-            tr: d.tr,
-            mine: d.learner,
-            onPlay: lessonCanHear() ? _play : null,
-            onWord: (w) => lessonLooked(l, w),
-          ),
+        if (d != null) _line(context, d, i, item: i, onPlay: lessonCanHear() ? _play : null),
         LCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -707,15 +821,17 @@ class StageScreenState extends State<StageScreen> {
                   top: (c, res, busy, heard) => Column(
                     children: [
                       SpokenText(q.ask, res?.ok, size: 24),
-                      const SizedBox(height: 4),
-                      Text(q.sub, textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
+                      if (_visible(pyAid, shownPy, i)) ...[
+                        const SizedBox(height: 4),
+                        Text(q.sub, textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
+                      ],
                     ],
                   ),
                   onResult: (r) => _said(speakScore(r, q.ask)),
                 )
               else ...[
                 Text(q.ask, textAlign: TextAlign.center, style: F.s(22, family: F.hz, c: p.fg, h: 1.35)),
-                Text(q.sub, textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
+                if (_visible(pyAid, shownPy, i)) Text(q.sub, textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
                 const SizedBox(height: 8),
                 Text(t.lsNoMic, style: F.s(13.5, c: p.soft, h: 1.4)),
               ],
@@ -724,8 +840,10 @@ class StageScreenState extends State<StageScreen> {
                 Text(
                   t.lsLineScore(b),
                   textAlign: TextAlign.center,
-                  style: F.s(15, w: FontWeight.w800, c: b >= ChapterQuiz.shadowPass ? p.good : p.bad),
+                  style: F.s(15, w: FontWeight.w800, c: b >= ChapterQuiz.shadowPass && !helped.contains(i) ? p.good : p.bad),
                 ),
+                if (helped.contains(i))
+                  Text(t.lsAidUsed, textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.35)),
               ],
             ],
           ),

@@ -1875,12 +1875,12 @@ Object.assign(I18N.vi, {
     'Nghe một câu rồi nói theo. Điểm hiện ra ngay.',
     'Sắp xếp và viết câu bằng từ của bài này.',
   ],
-  lsPassNeed: (k, n) => `Qua khi đúng ít nhất ${k}/${n} câu (khoảng 80%).`,
+  lsPassNeed: (k, n) => `Qua khi đúng ít nhất ${k}/${n} câu (từ 80%).`,
   lsPassListen: 'Không chấm điểm. Nghe hết là qua.',
-  lsPassTiru: 'Qua khi mỗi câu đạt từ 60 điểm.',
+  lsPassTiru: 'Qua khi mỗi câu đạt từ 80 điểm.',
   lsStStart: 'Bắt đầu bước này',
   lsItemOf: (i, n, k) => `Câu ${i}/${n} · qua khi đúng ${k} câu`,
-  lsLineOf: (i, n) => `Câu ${i}/${n} · qua từ 60`,
+  lsLineOf: (i, n) => `Câu ${i}/${n} · qua từ 80`,
   lsLater: 'Lời giải thích ở cuối bước.',
   lsRightIs: 'Đáp án đúng',
   lsSkipQ: 'Bỏ qua (tính là sai)',
@@ -1916,6 +1916,16 @@ Object.assign(I18N.vi, {
   lsHearOpen: 'Nghe câu mở đầu',
   lsLineScore: n => `Điểm ${n}/100`,
   lsNewWords: 'Từ mới của bài này. Chạm để nghe.',
+  lsAidPy: 'Xem pinyin',
+  lsAidMean: 'Xem nghĩa',
+  lsAidUsed: 'Bạn đã mở gợi ý, nên câu này chưa được tính là qua.',
+  lsAidLv: [
+    'Pinyin luôn hiện. Nghĩa hiện sau khi câu được phát.',
+    'Chạm để xem pinyin, miễn phí. Nghĩa hiện sau khi câu được phát.',
+    'Chạm để xem pinyin và nghĩa. Ở câu được chấm điểm, mở ra thì câu đó chưa được tính là qua.',
+    'Không có pinyin và không có nghĩa.',
+  ],
+  lsPolaWatch: 'Cẩn thận',
 });
 
 /*<seal>*/

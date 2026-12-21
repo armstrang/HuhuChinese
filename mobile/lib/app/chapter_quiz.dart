@@ -238,11 +238,12 @@ class ChapterQuiz {
   static int needOf(LStage s, int n) => switch (s) {
     LStage.dengar => 0,
     LStage.tiru => n,
-    _ => n == 0 ? 0 : math.max(1, (n * 0.8).round()),
+    // plan v10.1 (Josh 21 Dec): 80 % rounded up, so 2 = 2/2, 3 = 3/3, 5 = 4/5, 8 = 7/8
+    _ => n == 0 ? 0 : (n * 0.8 - 1e-9).ceil(),
   };
 
-  /// a line said back passes from this score (plan v10)
-  static const shadowPass = 60;
+  /// a line said back passes from this score (plan v10.1, Josh 21 Dec 2026: 80, was 60)
+  static const shadowPass = 80;
 
   // ---------------------------------------------------------------- what the questions draw from
   int get _lv => l.ch.level;

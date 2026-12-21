@@ -18,6 +18,7 @@ import 'me.dart';
 import 'syllabus.dart';
 import 'syllabus_content.dart';
 
+export 'lesson/aids.dart';
 export 'lesson/data.dart';
 export 'lesson/grade.dart';
 export 'lesson/marks.dart';
@@ -222,6 +223,9 @@ class Lesson {
   /// 你 always plays the learner's part; the other person is the block's first other cast member (王丹 by default)
   /// HSK 1–3 see the key words of the first try at once; HSK 4–6 open them with Bantu (Josh, Dec 2026, round 2)
   bool get keysOpen => ch.level <= 3;
+
+  /// a lesson of a BCT module (its aids go as HSK 1–2 for now, plan v10.1)
+  bool get isBct => ch.id.startsWith('b');
 
   /// the place the scene picture shows: (name, hanzi); the painting place of the Chapter Map when nothing names it
   (String, String) placeIn(String lang) =>

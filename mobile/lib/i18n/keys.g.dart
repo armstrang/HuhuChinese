@@ -635,6 +635,10 @@ mixin L10Keys {
   String get listen => s('listen');
   String get listenAgain => s('listenAgain');
   String get loc => s('loc');
+  List<dynamic> get lsAidLv => v('lsAidLv') as List<dynamic>? ?? const [];
+  String get lsAidMean => s('lsAidMean');
+  String get lsAidPy => s('lsAidPy');
+  String get lsAidUsed => s('lsAidUsed');
   String get lsAlmost => s('lsAlmost');
   String get lsAskLabel => s('lsAskLabel');
   String get lsAskPlay => s('lsAskPlay');
@@ -697,6 +701,7 @@ mixin L10Keys {
   String get lsPolaCases => s('lsPolaCases');
   String get lsPolaGo => s('lsPolaGo');
   String get lsPolaUse => s('lsPolaUse');
+  String get lsPolaWatch => s('lsPolaWatch');
   String get lsQChar => s('lsQChar');
   String get lsQListen => s('lsQListen');
   String get lsQMean => s('lsQMean');

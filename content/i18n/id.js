@@ -1894,12 +1894,12 @@ Object.assign(I18N.id, {
     'Dengar satu baris, lalu tirukan. Nilainya langsung muncul.',
     'Susun dan tulis kalimat dari kata bab ini.',
   ],
-  lsPassNeed: (k, n) => `Lulus kalau minimal ${k} dari ${n} benar (sekitar 80%).`,
+  lsPassNeed: (k, n) => `Lulus kalau minimal ${k} dari ${n} benar (80% ke atas).`,
   lsPassListen: 'Tidak dinilai. Selesai mendengar berarti lulus.',
-  lsPassTiru: 'Lulus kalau tiap baris dapat nilai 60 ke atas.',
+  lsPassTiru: 'Lulus kalau tiap baris dapat nilai 80 ke atas.',
   lsStStart: 'Mulai langkah ini',
   lsItemOf: (i, n, k) => `Soal ${i} dari ${n} · lulus ${k} benar`,
-  lsLineOf: (i, n) => `Baris ${i} dari ${n} · lulus 60+`,
+  lsLineOf: (i, n) => `Baris ${i} dari ${n} · lulus 80+`,
   lsLater: 'Penjelasannya ada di akhir langkah.',
   lsRightIs: 'Yang benar',
   lsSkipQ: 'Lewati (dihitung salah)',
@@ -1935,6 +1935,16 @@ Object.assign(I18N.id, {
   lsHearOpen: 'Dengar baris pembuka',
   lsLineScore: n => `Nilai ${n} dari 100`,
   lsNewWords: 'Kata baru bab ini. Ketuk untuk mendengar.',
+  lsAidPy: 'Lihat pinyin',
+  lsAidMean: 'Lihat arti',
+  lsAidUsed: 'Kamu membuka bantuan, jadi soal ini belum dihitung lulus.',
+  lsAidLv: [
+    'Pinyin selalu tampil. Arti muncul setelah barisnya diputar.',
+    'Ketuk untuk melihat pinyin, gratis. Arti muncul setelah barisnya diputar.',
+    'Pinyin dan arti bisa dibuka dengan ketukan. Di soal yang dinilai, membukanya membuat soal itu belum dihitung lulus.',
+    'Tanpa pinyin dan tanpa arti.',
+  ],
+  lsPolaWatch: 'Hati-hati',
 });
 
 /*<seal>*/

@@ -136,12 +136,26 @@ void main() {
     expect(validMarks('sl', {'h1-01': {'st': 3, 'd': 300, 'a6': [1, 2, 3, 4, 5, 6, 7]}}), isFalse);
   });
 
-  test('every HSK chapter builds its stages; the pass marks are 80 % (听 none, 仿 every line)', () async {
+  test('aids per level (plan v10.1): HSK 1 pinyin always, 2 free tap, 3 tap = help, 4–6 none; BCT as HSK 1–2', () {
+    expect([for (var lv = 1; lv <= 6; lv++) pinyinAid(lv)], [Aid.always, Aid.tapFree, Aid.tapHelp, Aid.none, Aid.none, Aid.none]);
+    expect([for (var lv = 1; lv <= 6; lv++) meaningAid(lv)],
+        [Aid.afterHeard, Aid.afterHeard, Aid.tapHelp, Aid.none, Aid.none, Aid.none]);
+    expect(pinyinAid(4, bct: true), Aid.always);
+    expect(meaningAid(5, bct: true), Aid.afterHeard);
+    expect(aidCosts(Aid.tapHelp, marked: true), isTrue);
+    expect(aidCosts(Aid.tapHelp, marked: false), isFalse);
+    expect(aidCosts(Aid.tapFree, marked: true), isFalse);
+  });
+
+  test('every HSK chapter builds its stages; the pass marks are 80 % rounded up (听 none, 仿 every line)', () async {
     final a = await bootLesson();
+    expect(ChapterQuiz.needOf(LStage.kata, 2), 2);
+    expect(ChapterQuiz.needOf(LStage.kata, 3), 3);
     expect(ChapterQuiz.needOf(LStage.kata, 5), 4);
-    expect(ChapterQuiz.needOf(LStage.paham, 4), 3);
-    expect(ChapterQuiz.needOf(LStage.rangkai, 3), 2);
+    expect(ChapterQuiz.needOf(LStage.paham, 8), 7);
+    expect(ChapterQuiz.needOf(LStage.paham, 10), 8);
     expect(ChapterQuiz.needOf(LStage.pola, 1), 1);
+    expect(ChapterQuiz.shadowPass, 80);
     expect(ChapterQuiz.needOf(LStage.dengar, 0), 0);
     expect(ChapterQuiz.needOf(LStage.tiru, 7), 7);
     for (final id in ['h1-01', 'h2-05', 'h3-05', 'h4-01', 'h5-10', 'h6-20']) {
@@ -321,4 +335,34 @@ void main() {
       await t.pump(const Duration(seconds: 8));
     });
   }
+
+  testWidgets('HSK 3: a meaning opened on a marked line of 仿 leaves it not passed; HSK 4 shows no aids', (t) async {
+    await openLesson(t, 'h3-05', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    // 识 听 法 懂 passed: the lesson opens on 仿
+    app.note['sl'] = {'h3-05': (LessonMark(d: app.lm.today(), st: 4)..s6 = 15).toJson()};
+    app.go('lesson');
+    await t.pumpWidget(const XueCiApp());
+    await _pumps(t);
+    expect(_st(t).s, LStage.tiru);
+    await _tapText(t, app.t.lsStStart);
+    expect(find.text(app.t.lsAidMean), findsWidgets);
+    await _tapText(t, app.t.lsAidMean);
+    expect(_st(t).helped, contains(0));
+    await _tapText(t, app.t.lsFollowed);
+    expect(_st(t).quiz.first[0], isFalse, reason: 'help opened: the line is not passed');
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 8));
+
+    await openLesson(t, 'h4-01', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    app.note['sl'] = {'h4-01': (LessonMark(d: app.lm.today(), st: 4)..s6 = 15).toJson()};
+    app.go('lesson');
+    await t.pumpWidget(const XueCiApp());
+    await _pumps(t);
+    await _tapText(t, app.t.lsStStart);
+    expect(_st(t).s, LStage.tiru);
+    expect(find.text(app.t.lsAidMean), findsNothing);
+    expect(find.text(app.t.lsAidPy), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 8));
+  });
 }

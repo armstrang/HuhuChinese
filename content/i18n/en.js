@@ -1895,12 +1895,12 @@ Object.assign(I18N.en, {
     'Hear a line, then say it back. Your score shows right away.',
     'Put sentences together and write them with this chapter’s words.',
   ],
-  lsPassNeed: (k, n) => `Pass with at least ${k} of ${n} right (about 80%).`,
+  lsPassNeed: (k, n) => `Pass with at least ${k} of ${n} right (80% or more).`,
   lsPassListen: 'Not marked. Listening to the end is a pass.',
-  lsPassTiru: 'Pass when every line scores 60 or more.',
+  lsPassTiru: 'Pass when every line scores 80 or more.',
   lsStStart: 'Start this step',
   lsItemOf: (i, n, k) => `Question ${i} of ${n} · pass with ${k} right`,
-  lsLineOf: (i, n) => `Line ${i} of ${n} · pass at 60+`,
+  lsLineOf: (i, n) => `Line ${i} of ${n} · pass at 80+`,
   lsLater: 'The explanation comes at the end of the step.',
   lsRightIs: 'The right answer',
   lsSkipQ: 'Skip (counts as wrong)',
@@ -1936,6 +1936,16 @@ Object.assign(I18N.en, {
   lsHearOpen: 'Hear the opening line',
   lsLineScore: n => `Score ${n} of 100`,
   lsNewWords: 'New words in this chapter. Tap one to hear it.',
+  lsAidPy: 'Show pinyin',
+  lsAidMean: 'Show meaning',
+  lsAidUsed: 'You opened a hint, so this one doesn\'t count as passed.',
+  lsAidLv: [
+    'Pinyin always shows. The meaning shows once the line has played.',
+    'Tap to see pinyin, free. The meaning shows once the line has played.',
+    'Tap to see pinyin and meaning. In a marked question, opening them means it doesn\'t count as passed.',
+    'No pinyin and no meaning.',
+  ],
+  lsPolaWatch: 'Watch out',
 });
 
 /*<seal>*/
