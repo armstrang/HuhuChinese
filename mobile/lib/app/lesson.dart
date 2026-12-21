@@ -25,6 +25,10 @@ export 'lesson/marks.dart';
 /// the steps' seals, in order (step 9 = the lesson is finished)
 const lessonSeals = ['景', '识', '仿', '法', '演', '写', '用', '验', '结'];
 
+/// the seals of the lesson's stages since plan v10 (LStage): 识 words, 听 listen, 法 pattern, 懂 understand,
+/// 仿 say back, 写 put together
+const stageSeals = ['识', '听', '法', '懂', '仿', '写'];
+
 /// the revisit's steps: a scene without help, one role, one reply, the short quiz, the result
 const revisitSeals = ['景', '演', '写', '验', '回'];
 

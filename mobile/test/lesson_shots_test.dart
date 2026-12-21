@@ -57,8 +57,11 @@ Future<void> openLesson(WidgetTester t, String id, int step, Map<String, String>
 void main() {
   setUpAll(() async {
     noBlur = true;
+    // the nine steps of v2.0.6 (the revisit still uses 景 演 写 验 结); the stages are filmed in lesson_stage_test
+    lessonNineSteps = true;
     await loadFonts();
   });
+  tearDownAll(() => lessonNineSteps = false);
 
   const small = Size(360, 540);
   final themes = <(String, Map<String, String>, Size)>[

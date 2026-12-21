@@ -1,6 +1,9 @@
 /// The guided lesson's progress (docs/bab-hidup.md), inside the existing `note` map (no new progress key):
 /// - `note['sl']` = {chapterId: {st: step 0–8 (9 = finished), d: lesson day, rv: revisit day | null, sp: speaking
 ///   average, q: quiz %, rq: revisit quiz %, try: the try-first text, ok: 1 when sealed 好}}
+///   Since plan v10 (Dec 2026) also `s6`: the stages passed (bit k = stage k of 识 听 法 懂 仿 写) and `a6`: tries per
+///   stage. `st` stays on the old 0–9 scale (9 = finished) so a phone on an older version reads the same chapter as
+///   finished or under way; an entry without `s6` (written by an older version) counts its stages from `st`.
 /// - `note['sp']` = {grammarPointId: [day1, day2]}: days on which the chapter's pattern was used right
 /// Days are the app's day numbers (`LM.today`). Both travel in backups next to `sy` (backup.dart) and merge on
 /// restore: the furthest step, the best scores, the newest try.
@@ -19,9 +22,27 @@ class LessonMark {
   int sp, q, rq;
   String tryText;
   bool ok;
-  LessonMark({this.st = 0, this.d = 0, this.rv, this.sp = 0, this.q = 0, this.rq = 0, this.tryText = '', this.ok = false});
+
+  /// the stages passed (bits), and the tries per stage (plan v10)
+  int s6;
+  List<int> a6;
+  LessonMark({
+    this.st = 0,
+    this.d = 0,
+    this.rv,
+    this.sp = 0,
+    this.q = 0,
+    this.rq = 0,
+    this.tryText = '',
+    this.ok = false,
+    this.s6 = 0,
+    List<int>? a6,
+  }) : a6 = a6 ?? List.filled(LessonMarks.stages, 0);
 
   bool get finished => st >= LessonMarks.steps;
+
+  /// the stages passed: its own bits and what the old step [st] already covered
+  int get passed => s6 | LessonMarks.stagesFromStep(st);
 
   Map<String, dynamic> toJson() => {
     'st': st,
@@ -32,6 +53,8 @@ class LessonMark {
     'rq': rq,
     if (tryText.isNotEmpty) 'try': tryText,
     if (ok) 'ok': 1,
+    if (s6 != 0) 's6': s6,
+    if (a6.any((n) => n > 0)) 'a6': a6,
   };
 
   static LessonMark? of(Object? o) {
@@ -48,6 +71,11 @@ class LessonMark {
       rq: n(o['rq'], 0, 100),
       tryText: t is String ? (t.length > LessonMarks.maxTry ? t.substring(0, LessonMarks.maxTry) : t) : '',
       ok: o['ok'] == 1 || o['ok'] == true,
+      s6: n(o['s6'], 0, LessonMarks.allStages),
+      a6: [
+        for (var k = 0; k < LessonMarks.stages; k++)
+          o['a6'] is List && k < (o['a6'] as List).length ? n((o['a6'] as List)[k], 0, LessonMarks.maxTries) : 0,
+      ],
     );
   }
 }
@@ -81,6 +109,51 @@ class LessonMarks {
   static const knownLevel = 7;
 
   static const maxTry = 200;
+
+  // ---------------------------------------------------------------- the six stages (plan v10, Dec 2026)
+  /// 识 听 法 懂 仿 写
+  static const stages = 6;
+  static const allStages = (1 << stages) - 1;
+  static const maxTries = 999;
+
+  /// the stages an old step covers (a chapter started before plan v10, or written by an older version): 识 once
+  /// the words step was done (2), 听 once the shadowing step was reached (3), 法 after the pattern step (4), the rest
+  /// only after the quiz (8); the stages are locked in order, so a chapter left at 4–7 goes on at 懂
+  static int stagesFromStep(int st) => st >= 8 ? allStages : (st >= 4 ? 7 : (st >= 3 ? 3 : (st >= 2 ? 1 : 0)));
+
+  /// the old step to write for [n] stages passed in a row (never more than [stagesFromStep] gives back)
+  static int stepForStages(int n) => switch (n) {
+    <= 0 => 0,
+    1 => 2,
+    2 => 3,
+    < stages => 4,
+    _ => 8,
+  };
+
+  /// the stages passed in chapter [chapterId] (bits)
+  static int passedStages(App a, String chapterId) => of(a, chapterId)?.passed ?? 0;
+
+  /// tries per stage
+  static List<int> stageTries(App a, String chapterId) => of(a, chapterId)?.a6 ?? List.filled(stages, 0);
+
+  /// a try of stage [k] started
+  static void stageTry(App a, String chapterId, int k) {
+    a.store.pendingAnswers?.add(() => stageTry(a, chapterId, k));
+    final m = of(a, chapterId) ?? LessonMark(d: a.lm.today());
+    if (m.st == 0 && m.passed == 0) m.d = a.lm.today();
+    m.a6[k] = math.min(maxTries, m.a6[k] + 1);
+    _put(a, chapterId, m);
+  }
+
+  /// stage [k] passed; [inRow] = the stages passed in a row from the start (skipped ones counted) after it, so the
+  /// old step [st] moves on for older versions
+  static void stagePassed(App a, String chapterId, int k, {required int inRow}) {
+    a.store.pendingAnswers?.add(() => stagePassed(a, chapterId, k, inRow: inRow));
+    final m = of(a, chapterId) ?? LessonMark(d: a.lm.today());
+    m.s6 |= 1 << k;
+    if (!m.finished) m.st = math.max(m.st, math.min(steps - 1, stepForStages(inRow)));
+    _put(a, chapterId, m);
+  }
   static const maxDay = lessonDayLimit;
   static Map<String, dynamic> _sl(App a) => a.note['sl'] is Map ? Map<String, dynamic>.from(a.note['sl'] as Map) : {};
 
@@ -262,6 +335,9 @@ class LessonMarks {
         rq: math.max(x.rq, y.rq),
         tryText: newer.tryText.isNotEmpty ? newer.tryText : (x.tryText.isNotEmpty ? x.tryText : y.tryText),
         ok: ok,
+        // a field missing on one side (an older version wrote it) is no news, never "not passed"
+        s6: x.s6 | y.s6,
+        a6: [for (var k = 0; k < stages; k++) math.max(x.a6[k], y.a6[k])],
       ).toJson();
     });
     return out;

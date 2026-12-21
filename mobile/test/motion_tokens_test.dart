@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/ui/glass.dart';
+import 'package:xueci/ui/lesson.dart' show lessonNineSteps;
 import 'package:xueci/ui/lesson/common.dart' show LSecond;
 import 'package:xueci/ui/lesson/scene_step.dart';
 import 'package:xueci/ui/lesson/words_step.dart';
@@ -30,8 +31,11 @@ Iterable<(String, int, String)> _lines() sync* {
 void main() {
   setUpAll(() async {
     noBlur = true;
+    // the lesson's steps of v2.0.6 (the revisit still uses them; the stages share the same step switch)
+    lessonNineSteps = true;
     await loadFonts();
   });
+  tearDownAll(() => lessonNineSteps = false);
 
   test('the tokens keep their rules: leaving is quicker than arriving', () {
     expect([MD.tap, MD.fast, MD.base, MD.step, MD.slow, MD.ceremony], [120, 160, 220, 300, 420, 900]);

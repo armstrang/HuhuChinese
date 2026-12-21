@@ -10,6 +10,7 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/engine/model.dart';
+import 'package:xueci/ui/lesson.dart' show lessonNineSteps;
 import 'package:xueci/ui/glass.dart' show noBlur;
 import 'package:xueci/ui/lesson/common.dart' show Bubble, LMain;
 import 'package:xueci/ui/lesson/reply_step.dart';
@@ -62,8 +63,11 @@ List<LogE> _since(int n) => app.lm.allLog().sublist(n);
 void main() {
   setUpAll(() async {
     noBlur = true;
+    // these test the steps of v2.0.6 that the revisit still uses (a first lesson goes by stages since plan v10)
+    lessonNineSteps = true;
     await loadFonts();
   });
+  tearDownAll(() => lessonNineSteps = false);
 
   test('写: the words "Bantu" shows are the key words and the start of the model answer; missing = key words only',
       () async {

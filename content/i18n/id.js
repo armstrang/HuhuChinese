@@ -1883,6 +1883,60 @@ Object.assign(I18N.id, {
   dkNone: 'Belum ada kalimat untuk levelmu.',
 });
 
+// --- plan v10: the chapter lesson in locked stages ---
+Object.assign(I18N.id, {
+  lsSt: ['Kenal kata', 'Dengar', 'Pola', 'Paham', 'Tiru', 'Rangkai'],
+  lsStWhat: [
+    'Kenali kata baru bab ini lewat bunyi, arti dan hanzinya.',
+    'Dengarkan seluruh percakapan, baris demi baris. Tidak dinilai.',
+    'Satu pola kalimat dari cerita ini: kegunaannya, contohnya di cerita, lalu latihan.',
+    'Jawab soal tentang percakapan tadi.',
+    'Dengar satu baris, lalu tirukan. Nilainya langsung muncul.',
+    'Susun dan tulis kalimat dari kata bab ini.',
+  ],
+  lsPassNeed: (k, n) => `Lulus kalau minimal ${k} dari ${n} benar (sekitar 80%).`,
+  lsPassListen: 'Tidak dinilai. Selesai mendengar berarti lulus.',
+  lsPassTiru: 'Lulus kalau tiap baris dapat nilai 60 ke atas.',
+  lsStStart: 'Mulai langkah ini',
+  lsItemOf: (i, n, k) => `Soal ${i} dari ${n} · lulus ${k} benar`,
+  lsLineOf: (i, n) => `Baris ${i} dari ${n} · lulus 60+`,
+  lsLater: 'Penjelasannya ada di akhir langkah.',
+  lsRightIs: 'Yang benar',
+  lsSkipQ: 'Lewati (dihitung salah)',
+  lsResPass: 'Langkah ini lulus',
+  lsResFail: 'Belum lulus, coba sekali lagi',
+  lsResScore: (r, n) => `${r} dari ${n} benar`,
+  lsOpened: n => `Terbuka: ${n}`,
+  lsRetry: 'Ulangi langkah ini dari awal',
+  lsGoNext: 'Lanjut ke langkah berikutnya',
+  lsToEnd: 'Lihat hasil bab',
+  lsRemember: 'Yang perlu kamu ingat',
+  lsYouAns: 'Jawabanmu',
+  lsNoAns: '(dilewati)',
+  lsWhy: 'Kenapa',
+  lsWhys: [
+    'Dengarkan lagi bunyinya dan perhatikan nadanya.',
+    'Perhatikan bentuk hanzinya: bagian yang mirip bisa menipu.',
+    'Ingat pasangan kata dan artinya ini.',
+    'Kalimat ini memakai pola bab ini dengan urutan yang benar.',
+    'Jawabannya ada di percakapan tadi. Dengarkan lagi barisnya.',
+    'Tirukan lagi pelan-pelan, suku kata demi suku kata.',
+  ],
+  lsListenNext: 'Baris berikutnya',
+  lsListenDone: 'Selesai mendengar',
+  lsPolaUse: 'Kegunaan',
+  lsPolaCases: 'Contoh di cerita',
+  lsPolaGo: 'Mulai latihan',
+  lsFollowed: 'Sudah kuikuti',
+  lsBonus: 'Bonus: main peran',
+  lsStLocked: 'terkunci',
+  lsStPassed: 'lulus',
+  lsStNow: 'sedang dikerjakan',
+  lsHearOpen: 'Dengar baris pembuka',
+  lsLineScore: n => `Nilai ${n} dari 100`,
+  lsNewWords: 'Kata baru bab ini. Ketuk untuk mendengar.',
+});
+
 /*<seal>*/
 Object.assign(I18N.id, {
   realmM: [

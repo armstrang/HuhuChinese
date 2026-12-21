@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/ui/glass.dart' show noBlur;
+import 'package:xueci/ui/lesson.dart' show lessonNineSteps;
 import 'package:xueci/ui/lesson/answers.dart';
 import 'package:xueci/ui/lesson/common.dart' show LSecond;
 import 'package:xueci/ui/lesson/scene_step.dart';
@@ -56,8 +57,11 @@ Future<void> _leave(WidgetTester t) async {
 void main() {
   setUpAll(() async {
     noBlur = true;
+    // the lesson's steps of v2.0.6 (the revisit still uses them; the stages share the same step switch)
+    lessonNineSteps = true;
     await loadFonts();
   });
+  tearDownAll(() => lessonNineSteps = false);
 
   testWidgets('minor 5: the dock\'s Save reads as dimmed until something is typed', (t) async {
     final h = t.ensureSemantics();

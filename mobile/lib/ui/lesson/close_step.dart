@@ -30,6 +30,9 @@ class CloseStep extends StatelessWidget {
 
   /// opens the next chapter's lesson (null at the end of a level, or after the revisit)
   final VoidCallback? onNextChapter;
+
+  /// the role-play as a bonus after the stages (plan v10; null in the revisit)
+  final VoidCallback? onBonus;
   const CloseStep({
     super.key,
     required this.l,
@@ -38,6 +41,7 @@ class CloseStep extends StatelessWidget {
     this.sealed,
     this.parts,
     this.onNextChapter,
+    this.onBonus,
   });
 
   @override
@@ -122,6 +126,14 @@ class CloseStep extends StatelessWidget {
           Wrap(spacing: 6, runSpacing: 6, children: [for (final w in missed) WordChip(w: w, dot: p.bad)]),
         ],
         const SizedBox(height: 8),
+        if (onBonus != null)
+          Center(
+            child: TextButton(
+              onPressed: onBonus,
+              style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
+              child: Text(t.lsBonus, style: F.s(14.5, w: FontWeight.w700, c: Th.of(context).acc)),
+            ),
+          ),
         // one main button: the next chapter when there is one, else back; leaving stays a quiet link
         if (onNextChapter != null) ...[
           LMain(label: t.lsNextCh, onTap: onNextChapter),

@@ -51,7 +51,10 @@ bool validMarks(String key, Object? raw) {
                 (k) => !v.containsKey(k) || (whole(v[k]) && v[k] <= 100),
               ) &&
               ['d', 'rv'].every((k) => v[k] == null || whole(v[k])) &&
-              (v['try'] == null || v['try'] is String),
+              (v['try'] == null || v['try'] is String) &&
+              // plan v10: the stages passed (bits) and the tries per stage
+              (v['s6'] == null || (whole(v['s6']) && v['s6'] < 64)) &&
+              (v['a6'] == null || (v['a6'] is List && (v['a6'] as List).length <= 6 && (v['a6'] as List).every(whole))),
         );
   }
   if (key == 'sp') {

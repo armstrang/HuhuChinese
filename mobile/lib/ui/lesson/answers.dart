@@ -54,6 +54,9 @@ class AnswerBox extends StatefulWidget {
   /// an answer nobody marks (the 景 step's first try): "Skip for now" as a quiet button while empty, then "Save
   /// answer" (round 2: a main "Next" on an empty box read as being told to answer in hanzi at once)
   final bool free;
+
+  /// the microphone beside the field (plan v10: the mic is only for 仿 Tiru; the other steps are typed)
+  final bool talk;
   const AnswerBox({
     super.key,
     required this.target,
@@ -64,6 +67,7 @@ class AnswerBox extends StatefulWidget {
     this.ask,
     this.extra,
     this.free = false,
+    this.talk = true,
   });
   @override
   State<AnswerBox> createState() => AnswerBoxState();
@@ -108,7 +112,7 @@ class AnswerBoxState extends State<AnswerBox> {
   void initState() {
     super.initState();
     _focus.addListener(_onFocus);
-    if (lessonCanTalk()) unawaited(app.prepareSpeech());
+    if (widget.talk && lessonCanTalk()) unawaited(app.prepareSpeech());
   }
 
   @override
@@ -216,7 +220,7 @@ class AnswerBoxState extends State<AnswerBox> {
                 onChanged: (_) => setState(() {}),
               ),
             ),
-            if (lessonCanTalk()) ...[
+            if (widget.talk && lessonCanTalk()) ...[
               const SizedBox(width: 8),
               Press(
                 onTap: widget.enabled ? _mic : null,

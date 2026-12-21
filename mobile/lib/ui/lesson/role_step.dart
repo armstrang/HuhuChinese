@@ -18,7 +18,7 @@ import '../../app/voice_pack.dart';
 import '../glass.dart';
 import '../theme.dart';
 import 'common.dart';
-import 'pattern_step.dart' show sameSentence;
+import '../../app/chapter_quiz.dart' show sameSentence;
 import 'shadow_step.dart' show lessonTapped;
 
 /// the learner's turns played (a longer dialogue stops here)

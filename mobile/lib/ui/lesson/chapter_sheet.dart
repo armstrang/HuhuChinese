@@ -4,6 +4,8 @@
 /// as "Latihan bebas".
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../app/app.dart';
@@ -24,8 +26,20 @@ const sheetWordsMost = 8;
   final t = a.t;
   if (LessonMarks.revisitDue(a, chapterId)) return (t.lsRevisit, true);
   final m = LessonMarks.of(a, chapterId);
-  if (m != null && !m.finished && m.st > 0) return (t.lsResume(m.st + 1, LessonMarks.steps), false);
+  // plan v10: where the stages stand (a half-done chapter of the nine steps counts through stagesFromStep)
+  final done = m == null ? 0 : _bits(m.passed);
+  if (m != null && !m.finished && done > 0) {
+    return (t.lsResume(math.min(done + 1, LessonMarks.stages), LessonMarks.stages), false);
+  }
   return (t.lsStart, false);
+}
+
+int _bits(int x) {
+  var n = 0;
+  for (var v = x; v != 0; v >>= 1) {
+    n += v & 1;
+  }
+  return n;
 }
 
 /// the chapter whose lesson Home's Today card and the syllabus's next step open (its lesson not finished yet)

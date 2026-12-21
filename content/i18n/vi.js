@@ -1864,6 +1864,60 @@ Object.assign(I18N.vi, {
   dkNone: 'Chưa có câu cho trình độ của bạn.',
 });
 
+// --- plan v10: the chapter lesson in locked stages ---
+Object.assign(I18N.vi, {
+  lsSt: ['Làm quen từ', 'Nghe', 'Mẫu câu', 'Hiểu', 'Nói theo', 'Ghép câu'],
+  lsStWhat: [
+    'Làm quen với từ mới của bài qua âm, nghĩa và chữ Hán.',
+    'Nghe cả đoạn hội thoại, từng câu một. Phần này không chấm điểm.',
+    'Một mẫu câu trong câu chuyện này: dùng để làm gì, ví dụ trong truyện, rồi luyện tập.',
+    'Trả lời câu hỏi về đoạn hội thoại.',
+    'Nghe một câu rồi nói theo. Điểm hiện ra ngay.',
+    'Sắp xếp và viết câu bằng từ của bài này.',
+  ],
+  lsPassNeed: (k, n) => `Qua khi đúng ít nhất ${k}/${n} câu (khoảng 80%).`,
+  lsPassListen: 'Không chấm điểm. Nghe hết là qua.',
+  lsPassTiru: 'Qua khi mỗi câu đạt từ 60 điểm.',
+  lsStStart: 'Bắt đầu bước này',
+  lsItemOf: (i, n, k) => `Câu ${i}/${n} · qua khi đúng ${k} câu`,
+  lsLineOf: (i, n) => `Câu ${i}/${n} · qua từ 60`,
+  lsLater: 'Lời giải thích ở cuối bước.',
+  lsRightIs: 'Đáp án đúng',
+  lsSkipQ: 'Bỏ qua (tính là sai)',
+  lsResPass: 'Đã qua bước này',
+  lsResFail: 'Chưa qua, thử lại một lần nữa',
+  lsResScore: (r, n) => `Đúng ${r}/${n} câu`,
+  lsOpened: n => `Đã mở: ${n}`,
+  lsRetry: 'Làm lại bước này từ đầu',
+  lsGoNext: 'Sang bước tiếp theo',
+  lsToEnd: 'Xem kết quả bài',
+  lsRemember: 'Điều cần nhớ',
+  lsYouAns: 'Câu trả lời của bạn',
+  lsNoAns: '(bỏ qua)',
+  lsWhy: 'Vì sao',
+  lsWhys: [
+    'Nghe lại âm và chú ý thanh điệu.',
+    'Nhìn kỹ chữ Hán: những phần giống nhau dễ gây nhầm.',
+    'Hãy nhớ từ này cùng với nghĩa của nó.',
+    'Câu này dùng mẫu câu của bài theo đúng thứ tự.',
+    'Đáp án nằm trong đoạn hội thoại. Hãy nghe lại câu đó.',
+    'Nói lại thật chậm, từng âm tiết một.',
+  ],
+  lsListenNext: 'Câu tiếp theo',
+  lsListenDone: 'Nghe xong',
+  lsPolaUse: 'Dùng để làm gì',
+  lsPolaCases: 'Ví dụ trong truyện',
+  lsPolaGo: 'Bắt đầu luyện tập',
+  lsFollowed: 'Tôi đã nói theo',
+  lsBonus: 'Thêm: đóng vai',
+  lsStLocked: 'đang khóa',
+  lsStPassed: 'đã qua',
+  lsStNow: 'đang làm',
+  lsHearOpen: 'Nghe câu mở đầu',
+  lsLineScore: n => `Điểm ${n}/100`,
+  lsNewWords: 'Từ mới của bài này. Chạm để nghe.',
+});
+
 /*<seal>*/
 Object.assign(I18N.vi, {
   realmM: [

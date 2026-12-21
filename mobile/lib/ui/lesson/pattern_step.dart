@@ -6,19 +6,13 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../app/app.dart';
+import '../../app/chapter_quiz.dart' show sameSentence;
 import '../../app/grammar.dart';
 import '../../app/lesson.dart';
 import '../../app/haptics.dart';
 import '../glass.dart';
 import '../theme.dart';
 import 'common.dart';
-
-/// a sentence the same as one of [ok] apart from punctuation and spaces
-bool sameSentence(String a, Iterable<String> ok) {
-  String n(String s) => s.replaceAll(RegExp(r'[\s，。？！、,.?!：:；;“”"]'), '');
-  final x = n(a);
-  return ok.any((o) => n(o) == x);
-}
 
 /// the learner used the chapter's pattern right in [text] (counted once per answer)
 void lessonPatternRight(Lesson l) {

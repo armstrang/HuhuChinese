@@ -26,6 +26,7 @@ import 'lesson/reply_step.dart';
 import 'lesson/role_step.dart';
 import 'lesson/scene_step.dart';
 import 'lesson/shadow_step.dart';
+import 'lesson/stage_flow.dart';
 import 'lesson/use_step.dart';
 import 'lesson/words_step.dart';
 import 'motion.dart' show Enter, stepAxis, stepAxisIn, stepAxisOut, topStack;
@@ -37,6 +38,9 @@ const revisitSteps = [LStep.scene, LStep.role, LStep.reply, LStep.quiz, LStep.cl
 
 /// a fixed quiz (screenshots and tests)
 int? lessonQuizSeed;
+
+/// tests only: the nine steps of v2.0.6 in place of the stages (the steps the revisit still uses are tested this way)
+bool lessonNineSteps = false;
 
 /// the chapter of [id] at its level (null when there is none)
 SyllabusChapter? lessonChapter(App a, String id) {
@@ -71,10 +75,29 @@ class _LessonScreenState extends State<LessonScreen> {
   final _scroll = ScrollController();
 
   bool get revisit => LessonNav.revisit;
+
+  /// plan v10: a first lesson goes by stages; the revisit keeps its five steps (it grants the 好 seal)
+  bool get staged => !revisit && !lessonNineSteps;
   List<LStep> get steps => revisit ? revisitSteps : LStep.values;
 
   /// the quiz per part, for the close (lost when the lesson is reopened at the close)
   List<(int, int)>? parts;
+
+  // ---- plan v10: the lesson in locked stages (not the revisit, which keeps its five steps and grants the seal)
+
+  /// the stages this lesson has, and the place among them (stages.length = the close)
+  List<LStage> stages = const [];
+  int si = 0;
+
+  /// the stages passed (LessonMark.passed), the role-play bonus open, a finished lesson played again
+  int passedBits = 0;
+  bool bonus = false, replay = false;
+
+  /// stages already tried in this session (the words are graded on the first try only)
+  final tried = <LStage>{};
+
+  /// what the stages passed in this session came to (for the close)
+  final outcomes = <LStage, StageOutcome>{};
 
   @override
   void initState() {
@@ -98,7 +121,8 @@ class _LessonScreenState extends State<LessonScreen> {
         setState(() {
           l = x;
           loading = false;
-          if (x != null && !revisit) {
+          if (x != null && staged) _openStages(x);
+          if (x != null && !revisit && !staged) {
             var s = LessonMarks.resumeStep(app, x.ch.id);
             if (x.skips(s)) s = x.nextStep(s);
             at = math.min(s, LessonMarks.steps - 1);
@@ -107,6 +131,111 @@ class _LessonScreenState extends State<LessonScreen> {
           }
         });
       }),
+    );
+  }
+
+  /// the lesson's stages and where it opens: the first stage not passed (half-done chapters of the nine steps come
+  /// in through LessonMarks.stagesFromStep), or the first one when the lesson is played again
+  void _openStages(Lesson x) {
+    stages = ChapterQuiz.present(app, x);
+    passedBits = LessonMarks.passedStages(app, x.ch.id);
+    replay = LessonMarks.finished(app, x.ch.id);
+    quizPct = LessonMarks.of(app, x.ch.id)?.q ?? 0;
+    si = replay ? 0 : _firstOpen();
+    if (si >= stages.length && !replay) _finishStages(x);
+  }
+
+  bool _isPassed(LStage s) => passedBits & (1 << s.index) != 0;
+
+  /// the first stage not passed yet (stages.length when all are)
+  int _firstOpen() {
+    final k = stages.indexWhere((s) => !_isPassed(s));
+    return k < 0 ? stages.length : k;
+  }
+
+  /// the stages passed in a row from the start, absent ones counted (moves the old step on for older versions)
+  int _inRow() {
+    var n = 0;
+    for (final s in LStage.values) {
+      if (stages.contains(s) && !_isPassed(s)) break;
+      n++;
+    }
+    return n;
+  }
+
+  void _stagePassed(Lesson x, StageOutcome o) {
+    passedBits |= 1 << o.s.index;
+    outcomes[o.s] = o;
+    LessonMarks.stagePassed(app, x.ch.id, o.s.index, inRow: _inRow());
+  }
+
+  void _stageNext(Lesson x) {
+    final n = replay ? si + 1 : math.max(si + 1, _firstOpen());
+    if (n >= stages.length) _finishStages(x);
+    setState(() => si = math.min(n, stages.length));
+    _toTopAfterExit();
+  }
+
+  /// every stage passed: the lesson is finished (its mark, the revisit in three days). The score is what the marked
+  /// stages passed with in this session; stages passed in an earlier session passed with 80 % or more.
+  void _finishStages(Lesson x) {
+    var r = 0, n = 0, sp = 0;
+    final ps = List.filled(ChapterQuiz.parts, (0, 0));
+    final miss = <Word>[];
+    for (final o in outcomes.values) {
+      r += o.right;
+      n += o.asked;
+      if (o.s == LStage.tiru) sp = o.speak;
+      for (var k = 0; k < o.parts.length && k < ps.length; k++) {
+        ps[k] = (ps[k].$1 + o.parts[k].$1, ps[k].$2 + o.parts[k].$2);
+      }
+      miss.addAll(o.missed.where((w) => !miss.contains(w)));
+    }
+    quizPct = n == 0 ? math.max(quizPct, LessonMarks.sealQuiz) : (r * 100 / n).round();
+    parts = n == 0 ? null : ps;
+    missed = miss;
+    LessonMarks.finish(app, x.ch.id, quizPct: quizPct, speakAvg: sp > 0 ? sp : x.evidence.speakAvg);
+  }
+
+  /// a passed stage opened again from the path
+  void _openStage(LStage s) {
+    final k = stages.indexOf(s);
+    if (k < 0) return;
+    setState(() {
+      si = k;
+      bonus = false;
+    });
+    _toTopAfterExit();
+  }
+
+  Widget _stageBody(Lesson x) {
+    if (bonus) return RoleStep(l: x, onNext: () => setState(() => bonus = false));
+    if (si >= stages.length) {
+      return CloseStep(
+        l: x,
+        quizPct: quizPct,
+        missed: missed,
+        parts: parts,
+        onBonus: x.dialogue.any((d) => d.learner) ? () => setState(() => bonus = true) : null,
+        onNextChapter: switch (_nextChapter) {
+          final n? => () => _openNext(n),
+          null => null,
+        },
+      );
+    }
+    final s = stages[si];
+    final first = tried.add(s);
+    return StageScreen(
+      key: ValueKey('stage-${x.ch.id}-${s.name}'),
+      l: x,
+      s: s,
+      index: si,
+      count: stages.length,
+      grade: first,
+      last: !replay && stages.skip(si + 1).every(_isPassed) || si == stages.length - 1,
+      seed: lessonQuizSeed,
+      onPassed: (o) => _stagePassed(x, o),
+      onNext: () => _stageNext(x),
     );
   }
 
@@ -131,6 +260,13 @@ class _LessonScreenState extends State<LessonScreen> {
       missed = const [];
       parts = null;
       sealed = null;
+      stages = const [];
+      si = 0;
+      passedBits = 0;
+      bonus = false;
+      replay = false;
+      tried.clear();
+      outcomes.clear();
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
     _load();
@@ -239,6 +375,8 @@ class _LessonScreenState extends State<LessonScreen> {
         ? const _Empty()
         // 你's profile no longer stands in front of the first lesson: until it is set, the lines use the default
         // (Me.filler). It is set from the Chapter Map (Josh, Dec 2026, UI/UX audit).
+        : staged
+        ? _stageBody(x)
         : _step(x);
     return Stack(
       children: [
@@ -251,7 +389,15 @@ class _LessonScreenState extends State<LessonScreen> {
               // round 2 (Josh, Dec 2026): the chapter's title alone in the capsule; the steps are a line of segments
               // with the step's seal and name under it (the nine brush boxes read as faded buttons)
               Capsule(title: title, onBack: () => backFrom(context)),
-              if (x != null) StepBar(seals: seals, names: stepNames([for (final n in t.lsSteps) '$n'], revisit), at: at),
+              if (x != null && !staged)
+                StepBar(seals: seals, names: stepNames([for (final n in t.lsSteps) '$n'], revisit), at: at)
+              else if (x != null && stages.isNotEmpty)
+                StagePath(
+                  stages: stages,
+                  passed: passedBits,
+                  now: si < stages.length && !bonus ? stages[si] : null,
+                  onTap: _openStage,
+                ),
               // round 2 (P6): the steps move on the forward axis: the old one leaves left, then the page goes to the
               // top and the new one comes in from the right (no cut, no jump that can be seen)
               AnimatedSwitcher(
@@ -259,7 +405,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 reverseDuration: stepAxisOut(context),
                 layoutBuilder: topStack,
                 transitionBuilder: stepAxis(),
-                child: KeyedSubtree(key: ValueKey('st$at$loading'), child: body),
+                child: KeyedSubtree(key: ValueKey(staged ? 'sg$si$bonus$loading' : 'st$at$loading'), child: body),
               ),
             ],
           ),

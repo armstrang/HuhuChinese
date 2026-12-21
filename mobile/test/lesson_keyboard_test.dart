@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/lesson.dart';
+import 'package:xueci/ui/lesson.dart' show lessonNineSteps;
 import 'package:xueci/ui/glass.dart' show noBlur;
 import 'package:xueci/ui/keyboard.dart';
 import 'package:xueci/ui/lesson/common.dart' show KeyChips, LMain;
@@ -66,8 +67,11 @@ Future<void> _leave(WidgetTester t) async {
 void main() {
   setUpAll(() async {
     noBlur = true;
+    // these test the steps of v2.0.6 that the revisit still uses (a first lesson goes by stages since plan v10)
+    lessonNineSteps = true;
     await loadFonts();
   });
+  tearDownAll(() => lessonNineSteps = false);
 
   for (final fs in [1.0, 1.6]) {
     testWidgets('景: with the keyboard open the line, the field and the button stay above it (text ${fs}x)', (t) async {

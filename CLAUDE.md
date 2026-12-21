@@ -519,6 +519,17 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   shows the place of the painting the chapter uses (`LessonBlock.art` from `artlib.scenes`, names in
   `app/lesson/places.dart`, 4 languages + hanzi), or a `place:` line in the lesson file. The nine seals under the
   title are a `StepBar` (9 parts, the step's seal + name + n/9; a tap lists the steps). `lesson_scene_test.dart`.
+  **Stages (plan v10, Dec 2026, Josh: mockup v10)**: a first lesson goes by six locked stages `LStage` 识 Kenal kata ·
+  听 Dengar (not marked) · 法 Pola (card: use, examples from the dialogue, then practice) · 懂 Paham · 仿 Tiru (the only
+  mic: every line at HSK 1–3, 你's lines from HSK 4) · 写 Rangkai (typed); `ChapterQuiz.stage`/`present`/`needOf`,
+  UI `ui/lesson/stage_flow.dart` (`StagePath`, `StageScreen`), host `_stageBody` in `ui/lesson.dart`. Pass = 80 % of
+  first answers (`needOf`; 仿 every line 60+, best of `tiruTries`); a stage not passed is done again from its start;
+  answers appear at once, explanations at the stage's end; words are graded on the stage's first try of the session
+  only. Marks: `s6` (bit per stage passed) and `a6` (tries) in `note['sl']`, while `st` stays on the old 0–9 scale
+  (`stepForStages`) so older versions still read backups (their `validMarks` refuses `st` > 9); old half-done
+  chapters come in through `stagesFromStep`. The revisit keeps its five steps and alone grants 好; the role-play is a
+  bonus on the close. The nine step widgets stay for the revisit; `lessonNineSteps` (tests only) opens the old flow.
+  BCT modules have no lesson yet.
 
 ## Content checks (v2.0.6, bab-hidup p0)
 

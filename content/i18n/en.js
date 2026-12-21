@@ -1884,6 +1884,60 @@ Object.assign(I18N.en, {
   dkNone: 'No lines for your level yet.',
 });
 
+// --- plan v10: the chapter lesson in locked stages ---
+Object.assign(I18N.en, {
+  lsSt: ['Know the words', 'Listen', 'Pattern', 'Understand', 'Echo', 'Build'],
+  lsStWhat: [
+    'Get to know this chapter’s new words by their sound, meaning and characters.',
+    'Listen to the whole conversation, line by line. Not marked.',
+    'One sentence pattern from this story: what it’s for, where the story uses it, then practice.',
+    'Answer questions about the conversation.',
+    'Hear a line, then say it back. Your score shows right away.',
+    'Put sentences together and write them with this chapter’s words.',
+  ],
+  lsPassNeed: (k, n) => `Pass with at least ${k} of ${n} right (about 80%).`,
+  lsPassListen: 'Not marked. Listening to the end is a pass.',
+  lsPassTiru: 'Pass when every line scores 60 or more.',
+  lsStStart: 'Start this step',
+  lsItemOf: (i, n, k) => `Question ${i} of ${n} · pass with ${k} right`,
+  lsLineOf: (i, n) => `Line ${i} of ${n} · pass at 60+`,
+  lsLater: 'The explanation comes at the end of the step.',
+  lsRightIs: 'The right answer',
+  lsSkipQ: 'Skip (counts as wrong)',
+  lsResPass: 'Step passed',
+  lsResFail: 'Not passed yet, try once more',
+  lsResScore: (r, n) => `${r} of ${n} right`,
+  lsOpened: n => `Unlocked: ${n}`,
+  lsRetry: 'Do this step again from the start',
+  lsGoNext: 'Go to the next step',
+  lsToEnd: 'See the chapter result',
+  lsRemember: 'Worth remembering',
+  lsYouAns: 'Your answer',
+  lsNoAns: '(skipped)',
+  lsWhy: 'Why',
+  lsWhys: [
+    'Listen to the sound again and mind the tones.',
+    'Look closely at the character: similar parts can fool you.',
+    'Remember this word and its meaning together.',
+    'This sentence uses the chapter’s pattern in the right order.',
+    'The answer is in the conversation. Listen to that line again.',
+    'Say it again slowly, one syllable at a time.',
+  ],
+  lsListenNext: 'Next line',
+  lsListenDone: 'Done listening',
+  lsPolaUse: 'What it’s for',
+  lsPolaCases: 'In the story',
+  lsPolaGo: 'Start practice',
+  lsFollowed: 'I said it along',
+  lsBonus: 'Bonus: role play',
+  lsStLocked: 'locked',
+  lsStPassed: 'passed',
+  lsStNow: 'in progress',
+  lsHearOpen: 'Hear the opening line',
+  lsLineScore: n => `Score ${n} of 100`,
+  lsNewWords: 'New words in this chapter. Tap one to hear it.',
+});
+
 /*<seal>*/
 Object.assign(I18N.en, {
   realmM: [

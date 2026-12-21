@@ -89,6 +89,8 @@ class _QuizStepState extends State<QuizStep> {
       QKind.order => t.lsQOrder,
       QKind.story => t.lsQStory,
       QKind.reply => t.lsQReply,
+      QKind.make => q.pieces.isNotEmpty ? t.lsQOrder : t.lsPatMake,
+      QKind.shadow => t.lsShadowNow,
     };
   }
 

@@ -60,8 +60,11 @@ Future<void> _close(WidgetTester t) async {
 void main() {
   setUpAll(() async {
     noBlur = true;
+    // these test the steps of v2.0.6 that the revisit still uses (a first lesson goes by stages since plan v10)
+    lessonNineSteps = true;
     await loadFonts();
   });
+  tearDownAll(() => lessonNineSteps = false);
 
   test('every chapter has a painting, and every painting has a place name in 4 languages with hanzi', () {
     final blocks = LessonBook.parseBlocks(json.decode(File('assets/data/lesson.json').readAsStringSync()));

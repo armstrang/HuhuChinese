@@ -42,7 +42,20 @@ enum QKind {
 
   /// answer a line of the dialogue, by speaking or typing (no options)
   reply,
+
+  /// the chapter pattern used in an own sentence: pieces in order (HSK 1–2) or typed; right when it is one of
+  /// [QItem.ok] or (typed) uses the pattern (plan v10, step 法)
+  make,
+
+  /// a line of the dialogue said back (step 仿 Tiru): passed from [ChapterQuiz.shadowPass] (not answered with
+  /// [ChapterQuiz.answer])
+  shadow,
 }
+
+/// the stages of the chapter lesson since plan v10 (Josh, Dec 2026): 识 words, 听 listening (not marked), 法 the
+/// pattern, 懂 understanding, 仿 saying lines back, 写 putting sentences together; each locked until the one before
+/// is passed (80 %; 仿: every line 60 or more)
+enum LStage { kata, dengar, pola, paham, tiru, rangkai }
 
 class QItem {
   final QKind kind;
@@ -54,6 +67,9 @@ class QItem {
   final int ans;
   final List<String> pieces;
   final OpenTask? task;
+
+  /// the sentences accepted for [QKind.make]
+  final List<String> ok;
 
   /// the engine's question type used to grade [w] (m meaning, l listening, c form/order, f recall, s sound)
   final String q;
@@ -70,6 +86,7 @@ class QItem {
     this.ans = 0,
     this.pieces = const [],
     this.task,
+    this.ok = const [],
     this.q = 'm',
     this.of = -1,
   });
@@ -79,6 +96,13 @@ class QItem {
 
   /// the sentence the pieces make
   String get whole => pieces.join();
+}
+
+/// a sentence the same as one of [ok] apart from punctuation and spaces
+bool sameSentence(String a, Iterable<String> ok) {
+  String n(String s) => s.replaceAll(RegExp(r'[\s，。？！、,.?!：:；;“”"]'), '');
+  final x = n(a);
+  return ok.any((o) => n(o) == x);
 }
 
 class ChapterQuiz {
@@ -109,6 +133,116 @@ class ChapterQuiz {
     }
     return q;
   }
+
+  /// items per stage at most (plan v10: short steps); 仿 says every line it has
+  static const kataMost = 5, polaMost = 4, pahamMost = 4, rangkaiMost = 3;
+
+  /// one stage of the chapter lesson (plan v10), built from what the chapter has today: its words, pattern,
+  /// dialogue, reading and messages. [LStage.dengar] has no items (it is listened to, not marked).
+  static ChapterQuiz stage(App a, Lesson l, LStage s, {int? seed, bool canHear = true}) {
+    final q = ChapterQuiz._(l, a, math.Random(seed ?? a.lm.now()), []);
+    switch (s) {
+      case LStage.kata:
+        q._kata(canHear);
+      case LStage.dengar:
+        break;
+      case LStage.pola:
+        q._pola();
+      case LStage.paham:
+        q._paham();
+      case LStage.tiru:
+        q._tiru();
+      case LStage.rangkai:
+        q._rangkai();
+    }
+    return q;
+  }
+
+  /// 识: each word once, the forms taking turns (hear it, its meaning, the word for a meaning, its tones, a
+  /// missing character); new words first
+  void _kata(bool canHear) {
+    final ws = [...l.newWords, ..._weak(l.core).where((w) => !l.newWords.contains(w))];
+    final forms = <QItem? Function(Word)>[(w) => _listen(w, canHear), _mean, _word, _tone, _char];
+    var f = 0;
+    for (final w in ws) {
+      if (items.length >= kataMost) break;
+      for (var n = 0; n < forms.length; n++) {
+        final it = forms[(f + n) % forms.length](w);
+        if (it != null) {
+          items.add(it);
+          f = (f + n + 1) % forms.length;
+          break;
+        }
+      }
+    }
+  }
+
+  /// 法: which sentence uses the pattern (or its missing key), the learner's own sentences with it, then a line with
+  /// it in order
+  void _pola() {
+    final p = l.pattern;
+    if (p == null) return;
+    final pat = _pattern();
+    if (pat != null) items.add(pat);
+    for (final m in l.make) {
+      if (items.length >= polaMost) break;
+      // a sentence already asked for (the same meaning given) is not asked twice in one stage
+      if (m.ok.isEmpty || items.any((q) => q.ask == m.prompt)) continue;
+      items.add(QItem(QKind.make, ask: m.prompt, pieces: m.pieces, ok: m.ok, q: m.pieces.isEmpty ? 'f' : 'c'));
+    }
+    final line = l.patternLine?.zh;
+    if (items.length < polaMost && line != null && !items.any((q) => q.whole == line || q.ok.contains(line))) {
+      final o = _order(text: line);
+      if (o != null) items.add(o);
+    }
+  }
+
+  /// 懂: questions on the conversation (or the reading at HSK 4–6) and one due old word
+  void _paham() {
+    final seen = <String>{};
+    for (var k = 0; items.length < pahamMost && k < pahamMost + 2; k++) {
+      final it = _story(skip: k);
+      if (it != null && seen.add(it.ask)) items.add(it);
+    }
+    final d = l.due.firstOrNull;
+    if (items.length < pahamMost && d != null) {
+      final it = _due(d);
+      if (it != null) items.add(it);
+    }
+  }
+
+  /// 仿: the lines to say back, one by one: every line at HSK 1–3, the learner's own lines from HSK 4
+  void _tiru() {
+    for (final d in l.dialogue) {
+      if (d.zh.isEmpty || (_lv >= 4 && !d.learner)) continue;
+      items.add(QItem(QKind.shadow, ask: d.zh, sub: d.py, say: d.zh, q: 's'));
+    }
+  }
+
+  /// 写: a sentence of the conversation in order, then the answers to the message and to the new moment (typed)
+  void _rangkai() {
+    final own = [for (final d in l.dialogue) if (d.learner && d.zh != l.patternLine?.zh) d.zh];
+    final o = _order(text: own.length > 1 ? own[1] : own.firstOrNull);
+    if (o != null) items.add(o);
+    items.add(_reply(l.reply));
+    if (l.situation.prompt.zh.isNotEmpty && l.situation.prompt.zh != l.reply.prompt.zh) items.add(_reply(l.situation));
+  }
+
+  /// the stages this lesson has, in order: 听 when there is a dialogue, the others when they have questions
+  static List<LStage> present(App a, Lesson l) => [
+    for (final s in LStage.values)
+      if (s == LStage.dengar ? l.dialogue.isNotEmpty : stage(a, l, s, seed: 1).items.isNotEmpty) s,
+  ];
+
+  /// what the stage needs to pass: none for 听, every line for 仿, else 80 % of its items (at least one)
+  static int needOf(LStage s, int n) => switch (s) {
+    LStage.dengar => 0,
+    LStage.tiru => n,
+    _ => n == 0 ? 0 : math.max(1, (n * 0.8).round()),
+  };
+
+  /// a line said back passes from this score (plan v10)
+  static const shadowPass = 60;
 
   // ---------------------------------------------------------------- what the questions draw from
   int get _lv => l.ch.level;
@@ -389,8 +523,11 @@ class ChapterQuiz {
   int get openCount => items.where((q) => q.open).length;
 
   bool isRight(QItem q, {int pick = -1, String text = ''}) => switch (q.kind) {
+    QKind.make => sameSentence(text, q.ok) ||
+        (q.pieces.isNotEmpty ? text == q.whole : (l.pattern?.fits(text) ?? false) && text.runes.length >= 3),
     _ when q.pieces.isNotEmpty => text == q.whole,
     QKind.reply => q.task?.accepts(text) ?? false,
+    QKind.shadow => false,
     _ => pick == q.ans,
   };
 
@@ -403,6 +540,13 @@ class ChapterQuiz {
       final ws = l.wordsIn(text);
       if (ok) g.used(ws, spoken: spoken);
       if (ok && l.pattern != null && l.pattern!.fits(text)) LessonMarks.patternUsed(a, l.pattern!.id);
+    } else if (q.kind == QKind.make) {
+      if (ok) {
+        l.evidence.patternUsed = true;
+        if (l.pattern != null) LessonMarks.patternUsed(a, l.pattern!.id);
+        g.used(l.wordsIn(text));
+      }
+      if (l.pattern != null) a.gprog.answer(l.pattern!.id, ok);
     } else if (q.w != null) {
       g.quiz(q.w!, ok: ok, q: q.kind == QKind.order && spoken ? 's' : q.q);
     }
@@ -427,9 +571,10 @@ class ChapterQuiz {
         QKind.order => _reply(l.situation, of: e.key),
         QKind.story => _order(of: e.key),
         QKind.reply => _order(text: q.task?.model.zh, of: e.key),
+        QKind.make || QKind.shadow => null,
       };
       out.add(other ?? QItem(q.kind, w: q.w, ask: q.ask, sub: q.sub, say: q.say, opts: q.opts, ans: q.ans,
-          pieces: q.pieces, task: q.task, q: q.q, of: e.key));
+          pieces: q.pieces, task: q.task, ok: q.ok, q: q.q, of: e.key));
     }
     items.addAll(out);
     return out;
@@ -450,8 +595,9 @@ class ChapterQuiz {
     QKind.listen || QKind.tone => 0,
     QKind.char => 1,
     QKind.word || QKind.mean => 2,
-    QKind.pattern || QKind.order => 3,
+    QKind.pattern || QKind.order || QKind.make => 3,
     QKind.story || QKind.reply => 4,
+    QKind.shadow => 0,
   };
 
   static const parts = 5;

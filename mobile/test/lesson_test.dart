@@ -19,6 +19,7 @@ import 'package:xueci/data/words.dart';
 import 'package:xueci/engine/js.dart' show LcgRandom;
 import 'package:xueci/engine/model.dart';
 import 'package:xueci/ui/lesson.dart';
+import 'package:xueci/ui/lesson/stage_flow.dart';
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, clockMin;
@@ -201,6 +202,8 @@ void main() {
               if (w != null && x.kind != QKind.mean) expect(chapterWords.contains(w.h), isTrue, reason: '$id ${x.kind}');
             case QKind.pattern:
               expect(x.opts, isNotEmpty);
+            case QKind.make || QKind.shadow:
+              fail('$id: the chapter quiz has no ${x.kind} (stage questions only)');
           }
         }
       }
@@ -370,8 +373,9 @@ void main() {
     }
     expect(Me.of(app), isNull);
     expect(find.text(app.t.meTitle), findsNothing);
-    // (round 2: the step bar under the capsule says where the step stands)
-    expect(find.textContaining('1/9'), findsWidgets);
+    // (plan v10: the stage path under the capsule; the lesson opens on its first stage, 识 Kenal kata)
+    expect(find.byType(StagePath), findsOneWidget);
+    expect(t.widget<StageScreen>(find.byType(StageScreen)).s, LStage.kata);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));
   });
@@ -395,8 +399,10 @@ void main() {
     for (var k = 0; k < 10; k++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    expect(find.textContaining('5/9'), findsWidgets);
-    expect(find.textContaining(app.t.lsRoleT('你：明月')), findsOneWidget);
+    // plan v10: a chapter left at the old step 演 (four steps done) opens on its first stage not passed, 懂 Paham
+    // (识 听 法 count as passed), and a backup still carries st for older versions
+    expect(LessonMarks.passedStages(app, 'h3-05'), 7);
+    expect(t.widget<StageScreen>(find.byType(StageScreen)).s, LStage.paham);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));
   });
