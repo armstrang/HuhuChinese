@@ -1,8 +1,11 @@
-/// Recorded (generated "versi 2") voices for the chapter dialogues, delivered in the Play pack `:voice_pack`
-/// (docs/bab-hidup.md, VoicePack.kt, mobile/tool/make_voice.py). One clip per line of every HSK 1–6 chapter dialogue:
+/// Recorded (generated "versi 2") voices for the chapter dialogues and the Latihan bicara lines, delivered in the Play
+/// pack `:voice_pack` (docs/bab-hidup.md, VoicePack.kt, mobile/tool/make_voice.py, mobile/tool/fetch_voice_pack.sh).
+/// One clip per line of every HSK 1–6 chapter dialogue:
 /// `<talkId>-<turn>-<part>` (turn 0..3, 4 = the closing line; part 'zh' = the counterpart's line, 'ex' = the model
 /// answer), and `…-<variant>` for a line with a {slot} (one clip per variant of the dialogue). A line spoken by
 /// someone of 你's own gender (the unnamed flatmate 室友) has two clips, `…-m` and `…-f`; the one for [gender] plays.
+/// A Latihan bicara line (content/shadow/shadow.json) has the clip named in its `clip` field: `<talkId>-<line>`, the
+/// line as two digits (sh1-01-00), so a talk id and a line number find it too (the review queue's lines).
 /// When a clip is not there (pack not downloaded yet, a line that changed, tests), [play] answers false and the
 /// caller speaks with the phone's TTS, as before. Clips are never pitch-shifted; slow = time-stretched.
 library;
@@ -11,7 +14,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'native.dart';
-import 'voice_stale.g.dart';
 
 class VoicePack {
   VoicePack._();
@@ -25,19 +27,6 @@ class VoicePack {
   static Set<String>? debugClips;
 
   Set<String> get _known => debugClips ?? _clips ?? const {};
-
-  /// the pack was made after the Content 3.0 package rewrote the dialogues (it has a clip only such a pack has)
-  bool get _current {
-    final k = _known;
-    if (!identical(k, _seenFor)) {
-      _seenFor = k;
-      _isCurrent = voiceNewClips.any(k.contains);
-    }
-    return _isCurrent;
-  }
-
-  Set<String>? _seenFor;
-  bool _isCurrent = false;
 
   /// 你's gender, 'm' or 'f' (set at boot from the profile; '' = none chosen yet, the male clip then)
   static String Function() gender = () => '';
@@ -58,16 +47,35 @@ class VoicePack {
     } catch (_) {}
   }
 
+  static final _shadowTalk = RegExp(r'^sh\d-\d\d$');
+
   /// the clip's name for this line, or null when there is none
   String? clipFor(String talkId, int turn, {String part = 'zh', int? variant}) {
-    final base = '$talkId-$turn-$part';
     final known = _known;
+    if (_shadowTalk.hasMatch(talkId)) {
+      final n = shadowClip(talkId, turn);
+      return part == 'zh' && known.contains(n) ? n : null;
+    }
+    final base = '$talkId-$turn-$part';
     final g = gender() == 'f' ? 'f' : 'm';
     for (final n in [if (variant != null) ...['$base-$variant-$g', '$base-$variant'], '$base-$g', base]) {
-      // an older pack's clip of a line worded otherwise now: the phone's voice says the line as it is
-      if (known.contains(n)) return !_current && voiceStaleClips.contains(n) ? null : n;
+      if (known.contains(n)) return n;
     }
     return null;
+  }
+
+  /// the clip name of line [line] of the Latihan bicara talk [talkId] (as `clip` in content/shadow/shadow.json)
+  static String shadowClip(String talkId, int line) => '$talkId-${line.toString().padLeft(2, '0')}';
+
+  /// whether the clip [name] (as in the index) is on the phone
+  bool hasClip(String name) => name.isNotEmpty && _known.contains(name);
+
+  /// plays the clip [name] (as in the index); false = not available (speak with the phone's TTS instead)
+  Future<bool> playClip(String name, {bool slow = false}) async {
+    if (name.isEmpty) return false;
+    await prepare();
+    if (!_known.contains(name)) return false;
+    return Native.I.voicePlay(name, slow: slow);
   }
 
   /// whether a clip exists for this dialogue line ([part] 'zh' = the line, 'ex' = the model answer; [variant] = the

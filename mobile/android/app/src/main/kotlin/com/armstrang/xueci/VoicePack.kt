@@ -15,8 +15,9 @@ import com.google.android.play.core.assetpacks.model.AssetPackStatus
 import java.io.File
 
 /**
- * The chapter dialogue voices (v2.1, "versi 2"): one Opus/WebM clip per dialogue line, made by
- * mobile/tool/make_voice.py, in the folder `voice/` (`index.json` + `clips/<name>.webm`).
+ * The recorded voices (v2.1, "versi 2"): one Opus/WebM clip per chapter dialogue line (mobile/tool/make_voice.py)
+ * and per Latihan bicara line (mobile/tool/make_shadow_voice.py), in the folder `voice/` (`index.json` +
+ * `clips/<name>.webm`; mobile/tool/fetch_voice_pack.sh puts both packs there).
  *
  * - The APK shared outside Play carries them in its own assets (one file, like the speech model).
  * - The Google Play bundle carries them as the on-demand asset pack `voice_pack`. [index] starts a quiet download

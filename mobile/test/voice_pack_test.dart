@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:xueci/app/voice_stale.g.dart';
 import 'package:xueci/app/daily_talk.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/voice_pack.dart';
@@ -34,8 +33,7 @@ void main() {
   });
 
   test('with the pack: the variant clip first, then the plain one, never a missing one', () async {
-    // a pack made after the Content 3.0 package (it has a clip only such a pack has)
-    VoicePack.debugClips = {'h1-01-0-zh', 'h1-01-0-ex', 'h1-01-3-zh-1', voiceNewClips.first};
+    VoicePack.debugClips = {'h1-01-0-zh', 'h1-01-0-ex', 'h1-01-3-zh-1'};
     final asked = <Object?>[];
     Native.callTest = (m, a) async {
       if (m != 'voicePlay') return null;
@@ -52,20 +50,48 @@ void main() {
     expect(asked, ['h1-01-0-ex', 'h1-01-3-zh-1']);
   });
 
-  test("an older pack never says a line worded otherwise now: the phone's voice says it (Content 3.0)", () async {
-    expect(voiceStaleClips, contains('h1-01-3-zh-1'));
-    expect(voiceStaleClips, isNot(contains('h1-01-0-zh')), reason: 'a line that did not change keeps its clip');
-    VoicePack.debugClips = {'h1-01-0-zh', 'h1-01-3-zh-1'}; // voice-pack-v6: no clip that came with the package
-    expect(VoicePack.instance.clipFor('h1-01', 0), 'h1-01-0-zh');
-    expect(VoicePack.instance.clipFor('h1-01', 3, variant: 1), isNull);
-    expect(await const VoiceLine('h1-01', 3, variant: 1).play(), isFalse, reason: 'speak it with TTS');
-    // the same names in a pack made after the change play
-    VoicePack.debugClips = {'h1-01-0-zh', 'h1-01-3-zh-1', voiceNewClips.first};
-    expect(VoicePack.instance.clipFor('h1-01', 3, variant: 1), 'h1-01-3-zh-1');
+  test('Latihan bicara: a line plays its own clip, a line the pack left out is spoken with TTS', () async {
+    // content/shadow/shadow.json names each line's clip; the talk id and the line number find the same name
+    final book = json.decode(File('../content/shadow/shadow.json').readAsStringSync()) as Map;
+    final name = RegExp(r'^[a-z0-9-]{1,40}$'); // VoicePack.kt plays only such names
+    var n = 0;
+    for (final t in book['talks'] as List) {
+      final lines = (t as Map)['lines'] as List;
+      for (var k = 0; k < lines.length; k++) {
+        final clip = (lines[k] as Map)['clip'] as String;
+        expect(clip, VoicePack.shadowClip(t['id'] as String, k));
+        expect(name.hasMatch(clip), isTrue, reason: clip);
+        n++;
+      }
+    }
+    expect(n, 960);
+    // shadow-pack-v1 left sh1-34-01 out (and five more): the caller speaks it with TTS
+    VoicePack.debugClips = {'sh1-34-00', 'h1-01-0-zh'};
+    final asked = <Object?>[];
+    Native.callTest = (m, a) async {
+      if (m != 'voicePlay') return null;
+      asked.add([(a as Map)['name'], a['slow']]);
+      return true;
+    };
+    expect(VoicePack.instance.hasClip('sh1-34-00'), isTrue);
+    expect(VoicePack.instance.hasClip('sh1-34-01'), isFalse);
+    expect(VoicePack.instance.hasClip(''), isFalse);
+    expect(await VoicePack.instance.playClip('sh1-34-00', slow: true), isTrue);
+    expect(await VoicePack.instance.playClip('sh1-34-01'), isFalse);
+    expect(await VoicePack.instance.playClip(''), isFalse);
+    // the review queue's line of a talk (talk id + line number) finds the clip too, never a part other than the line
+    expect(VoicePack.instance.clipFor('sh1-34', 0), 'sh1-34-00');
+    expect(VoicePack.instance.clipFor('sh1-34', 1), isNull);
+    expect(VoicePack.instance.clipFor('sh1-34', 0, part: 'ex'), isNull);
+    expect(await const VoiceLine('sh1-34', 0).play(), isTrue);
+    expect(asked, [
+      ['sh1-34-00', true],
+      ['sh1-34-00', false],
+    ]);
   });
 
   test('the flatmate (室友) is heard with 你\'s gender', () {
-    VoicePack.debugClips = {'h3-28-0-zh-m', 'h3-28-0-zh-f', 'h3-28-2-zh-1-m', 'h3-28-2-zh-1-f', voiceNewClips.first};
+    VoicePack.debugClips = {'h3-28-0-zh-m', 'h3-28-0-zh-f', 'h3-28-2-zh-1-m', 'h3-28-2-zh-1-f'};
     VoicePack.gender = () => 'f';
     expect(VoicePack.instance.clipFor('h3-28', 0), 'h3-28-0-zh-f');
     expect(VoicePack.instance.clipFor('h3-28', 2, variant: 1), 'h3-28-2-zh-1-f');

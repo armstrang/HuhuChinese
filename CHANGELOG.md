@@ -9,6 +9,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Lines and questions you missed come back in a review round on later days.
 - Grammar points now show what they are for, an example from the chapter's story and practice.
 - Speaking practice: 120 new HSK 1–3 conversations to shadow, opened after a chapter's speaking step, plus HSKK-style speaking items.
+- Recorded voices for the 120 speaking practice conversations, and new recordings of the chapter dialogues that follow the updated lessons. The few lines without a recording are read by your phone's voice.
 - New question types, including Find in the scene, Short message and Surprise.
 - One story per chapter, with lesson content brought in line with the HSK 2025 syllabus. Chapters and BCT modules you already finished stay finished.
 

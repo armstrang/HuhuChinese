@@ -99,8 +99,9 @@ android {
         sourceSets.getByName("main").assets.srcDir("../art_pack/src/main/assets")
     }
 
-    // v2.1: the chapter dialogue voices (CI unpacks voice-pack-v1.zip into voice_pack/src/main/assets/voice/ when the
-    // release asset exists). Play: their own on-demand pack; the APK: inside its own assets, like the speech model.
+    // v2.1: the recorded voices (CI unpacks voice-pack-v7.zip and shadow-pack-v1.zip into
+    // voice_pack/src/main/assets/voice/, mobile/tool/fetch_voice_pack.sh). Play: their own on-demand pack; the APK:
+    // inside its own assets, like the speech model.
     val voiceClips = file("../voice_pack/src/main/assets/voice/index.json").exists()
     if (System.getenv("XC_PLAY") == "1") {
         if (voiceClips) assetPacks.add(":voice_pack")

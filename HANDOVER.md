@@ -121,9 +121,12 @@ helping AI in a `Co-Authored-By:` line (`CLAUDE.md` › *Rules*). Bigger work on
 
 ## 5. Voice pack
 
-- Chapter dialogue clips are not in git. CI fetches **`voice-pack-v6.zip`**, an asset on release **v2.0.7**:
-  24,924,906 bytes, SHA-256 `ec86118ce33ee88cddd703d55245fbd0a2176b14a3a738e13557e9f19a44282d`, the same hash
-  `mobile/tool/fetch_voice_pack.sh` checks (verified 16 Dec 2026).
+- Voice clips are not in git. CI fetches two assets on release **v2.0.7**, the same hashes
+  `mobile/tool/fetch_voice_pack.sh` checks, and unpacks both into one folder (verified 21 Dec 2026):
+  **`voice-pack-v7.zip`** (chapter dialogues, 1,142 clips) 23,151,590 bytes, SHA-256
+  `760ef6b5b8c1c7a74ced8598a9616e930efd0d2b9a25d4da230c66a6a971ce6e`; **`shadow-pack-v1.zip`** (Latihan bicara,
+  954 clips) 8,733,806 bytes, SHA-256 `f8ee2ea5c7d05aa429129c53d52e633e549b5e59aa6f1ec586435646333d1538`.
+  `voice-pack-v6.zip` stays on the release; nothing reads it now.
 - Alpha builds without the pack fall back to the phone's voice; official releases (`VOICE_REQUIRED=1`) fail without
   it. A new pack = a new asset name and a new hash in `fetch_voice_pack.sh`, same commit. How clips are made:
   `mobile/tool/make_voice.py` docstring and `CLAUDE.md` › *Chapter dialogue voices*.

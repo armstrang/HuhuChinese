@@ -688,13 +688,20 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   check it): a friend, classmate, flatmate or the manager is that cast member; a stranger (doctor, clerk, landlord…)
   is an unnamed role `role:<hanzi>:<m|f>` with a voice outside the cast (`make_voice.py ROLE_VOICES`), shown by its
   hanzi and no picture (`castLabel`/`roleName`, lesson.json `talks`, `Lesson.talkWhoFor`). Clips are **not in git**: made with `make_voice.py --gen` (sherpa-onnx, read back by the zipformer, see
-  its docstring), packed by `--zip` as `voice-pack-v6.zip` (v3: each dialogue in the voice of the person its chapter shows), which Josh uploads as a release asset; CI
-  (`tool/fetch_voice_pack.sh`, never fails) unpacks it into `mobile/android/voice_pack/src/main/assets/voice/`
-  (gitignored). Play (`XC_PLAY=1` and the clips there): on-demand pack `:voice_pack`, fetched quietly on an unmetered
-  network when a dialogue screen first asks (`voiceIndex`); APK: in its own assets (`noCompress` webm, MediaPlayer
-  by fd). Clips are named by place, not words: `voice_stale.g.dart` (`tool/make_voice_stale.py --base 01c22f9`) lists the
-  659 clips of voice-pack-v6 whose line changed with Content 3.0 (spoken with TTS instead) and the 38 names only a newer
-  pack has (one on the phone = nothing is skipped); delete it when a new pack is on the release. Dart: `VoicePack.instance.has/play/stop` (+ `variant`, `slow` = time-stretch, never pitch); `play` → false
+  its docstring), packed by `--zip` as `voice-pack-v7.zip` (v7: the Content 3.0 lines, 1,142 clips; four lines left
+  out because their clip did not read back, so TTS says them: h3-01-2-zh, h4-20-1-zh-0/-1, h4-40-2-zh), which Josh
+  uploads as a release asset. The Latihan bicara lines have their own pack, `shadow-pack-v1.zip`
+  (`make_shadow_voice.py`, 954 of 960 clips named by the line's `clip` in `content/shadow/shadow.json`, `<talk>-<nn>`;
+  sh1-34-01 sh2-20-02 sh3-03-07 sh3-04-05 sh3-17-04 sh3-28-01 left to TTS). CI (`tool/fetch_voice_pack.sh`, SHA-256 of
+  each zip checked; fails only with `VOICE_REQUIRED=1` in build-apk.yml) unpacks both into one folder
+  `mobile/android/voice_pack/src/main/assets/voice/` (gitignored; one `index.json` with both lists). Play (`XC_PLAY=1`
+  and the clips there): on-demand pack `:voice_pack` (≈31.6 MB), fetched quietly on an unmetered network when a
+  dialogue or Latihan bicara screen first asks (`voiceIndex`); APK: in its own assets (`noCompress` webm, MediaPlayer
+  by fd; +31.6 MB, +6.8 MB over the v6 pack). Clips are named by place, not words: when dialogues change before a new
+  pack, `tool/make_voice_stale.py --base <commit> --pack <zip>` lists the clips to skip (used for v6, retired with v7:
+  see its docstring). Dart: `VoicePack.instance.has/play/stop` (+ `variant`, `slow` = time-stretch, never pitch),
+  `playClip(name)` for a Latihan bicara line (`shadow_talk.dart` `_say`; a review-queue line `sh…` + line number
+  finds the same clip through `clipFor`); `play` → false
   means speak with TTS. `Spk(text, voice: VoiceLine(...))` does that fallback; daily talk passes its lines (a line
   with an adaptive bridge in front stays TTS). Licence: `content/story/VOICE-LICENSE.md`, `assets/legal/licenses.txt`.
 - **ABI splits & native libs (`XC_ABIS`, `packaging.jniLibs.excludes` in `build.gradle.kts`):** sideload/alpha APKs build

@@ -26,6 +26,7 @@ PENDING-JOSH: children and teenagers (son, daughter, younger brother, student…
 
 ## Suggested delivery (engineer's call)
 - A pack of its own: `shadow-pack-v1.zip`, release asset like voice-pack-v6; Play on-demand asset pack `:shadow_pack` (assets `shadow/`), the sideload APK carries it in assets, the same way as `voice_pack`.
+  Done otherwise (Dec 2026, simpler): `mobile/tool/fetch_voice_pack.sh` unpacks shadow-pack-v1.zip next to the chapter clips in `voice/` (one index), so it rides in the same Play pack `:voice_pack` and the same APK assets; `VoicePack.playClip(line.clip)` plays it, the phone's voice says a line without a clip.
 - A make step that reads shadow.json (talks → lines → `clip`, `zh`, speaker) and the voice/speed in clips.tsv, so generation needs no new mapping.
 - Glossed phrases (没问题, 杯) carry a `gloss` field per line in shadow.json (4 languages); the clip text is the plain hanzi.
 

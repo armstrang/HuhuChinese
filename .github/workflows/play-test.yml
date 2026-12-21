@@ -74,8 +74,8 @@ jobs:
         run: |
           pip install --quiet cairosvg pillow || true
           python3 mobile/tool/make_art.py --render --soft || echo "::warning title=Pictures not rendered::The app shows the hanzi instead"
-      # v2.1 chapter dialogue voices: only when the release asset voice-pack-v6.zip exists (PENDING-JOSH: Josh uploads
-      # it); never fails the build, without it the dialogues keep the phone's TTS
+      # recorded voices: the chapter dialogues (release asset voice-pack-v7.zip) and the Latihan bicara lines
+      # (shadow-pack-v1.zip), each SHA-256 checked; never fails the build, a missing pack leaves those lines to TTS
       - name: Fetch chapter dialogue voices (optional)
         continue-on-error: true
         env:

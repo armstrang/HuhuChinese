@@ -19,6 +19,7 @@ import '../../app/lesson/aids.dart';
 import '../../app/lesson/grade.dart';
 import '../../app/shadow.dart';
 import '../../app/speech.dart' show isHan, SpeakResult;
+import '../../app/voice_pack.dart';
 import '../../app/syllabus.dart' show SyllabusChapter;
 import '../../data/words.dart';
 import '../glass.dart';
@@ -106,6 +107,13 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
     super.dispose();
   }
 
+  /// a line's recording when the voice pack has it (time-stretched when slow, never pitch-shifted), else the phone's
+  /// voice: the six lines shadow-pack-v1 left out, a Play install before the pack is down, tests
+  Future<void> _say(ShadowLine l, {bool slow = true}) async {
+    if (await VoicePack.instance.playClip(l.clip, slow: slow)) return;
+    await speak(l.zh, pinyin: l.py, slow: slow);
+  }
+
   /// plays the line (slower), then the microphone opens
   Future<void> _play() async {
     if (!mounted || done) return;
@@ -116,7 +124,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
     }
     setState(() => playing = true);
     try {
-      await speak(line.zh, pinyin: line.py, slow: true);
+      await _say(line);
     } finally {
       if (mounted && run == _pace) {
         setState(() {
@@ -161,7 +169,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
 
   /// said without a score (no microphone): it goes on and comes back in three days
   Future<void> _follow() async {
-    if (lessonCanHear()) await speak(line.zh, pinyin: line.py, slow: true);
+    if (lessonCanHear()) await _say(line);
     if (!mounted || done) return;
     followed.add(i);
     _next();
@@ -338,7 +346,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
       mine: l.by == 'b',
       showPy: _visible(pyAid, shownPy, k),
       showTr: _visible(trAid, shownTr, k),
-      onPlay: lessonCanHear() ? () => speak(l.zh, pinyin: l.py, slow: current) : null,
+      onPlay: lessonCanHear() ? () => _say(l, slow: current) : null,
       below: switch ((reveal, below)) {
         (final r?, final b?) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [r, b]),
         (final r?, null) => r,
