@@ -13,6 +13,7 @@ import '../glass.dart';
 import '../kit.dart';
 import '../theme.dart';
 import 'common.dart';
+import 'motion_fx.dart' show Confetti;
 
 /// chips of the chapter's words shown at the end
 const closeWordsMost = 8;
@@ -52,10 +53,11 @@ class CloseStep extends StatelessWidget {
     final tried = LessonMarks.of(app, l.ch.id)?.tryText ?? '';
     final words = {...l.newWords, ...l.core}.take(closeWordsMost).toList();
     final ringC = quizPct >= LessonMarks.sealQuiz ? p.good : p.gold;
-    return Column(
+    final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         StepHead(l.revisit ? revisitSeals[4] : lessonSeals[8], l.revisit ? t.lsRevisitT : t.lsCloseT, sub: l.title),
+
         LCard(
           child: Row(
             children: [
@@ -148,5 +150,17 @@ class CloseStep extends StatelessWidget {
           LMain(label: t.lsDone, onTap: () => backFrom(context)),
       ],
     );
+    // a finished lesson (or a sealed revisit) rains paper once over its end (plan v8 E)
+    if (l.revisit && sealed != true) return body;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        body,
+        const Positioned(left: 0, right: 0, top: 0, height: confettiDp, child: Confetti(count: Confetti.lessonPieces, seed: 7)),
+      ],
+    );
   }
+
+  /// how far the confetti falls over the end
+  static const confettiDp = 420.0;
 }

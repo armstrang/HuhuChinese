@@ -1717,6 +1717,7 @@ Object.assign(I18N.th, {
   lsReviewAgain: 'ยังมีบางข้อต้องฝึกอีก พรุ่งนี้จะกลับมาอีก',
   lsReviewDone: 'เสร็จ',
   lsReviewNone: 'วันนี้ไม่มีข้อให้ทบทวนในบทนี้',
+  lsStreak: n => `ถูกติดกัน ${n} ข้อ`,
   lsReviewGo: 'เริ่ม',
   lsReviewSub: (n, m) => `${n} ข้อ · ~${m} นาที`,
   lsNext: 'ต่อไป',

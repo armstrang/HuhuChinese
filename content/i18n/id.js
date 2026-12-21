@@ -1736,6 +1736,7 @@ Object.assign(I18N.id, {
   lsReviewAgain: 'Beberapa masih perlu diulang. Besok muncul lagi.',
   lsReviewDone: 'Selesai',
   lsReviewNone: 'Tidak ada soal untuk diulang di bab ini hari ini.',
+  lsStreak: n => `${n} benar berturut-turut`,
   lsReviewGo: 'Mulai',
   lsReviewSub: (n, m) => `${n} soal · ±${m} menit`,
   lsNext: 'Lanjut',

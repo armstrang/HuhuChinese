@@ -15,6 +15,7 @@ import '../icons.dart';
 import '../keyboard.dart';
 import '../theme.dart';
 import 'common.dart';
+import 'motion_fx.dart' show Kick, KickKind;
 
 /// what the answer box answers: the line or the task, shown again right above the box while the keyboard is open
 /// (round 2, Dec 2026: on a phone the keyboard covered the clerk's line the learner was answering)
@@ -460,7 +461,10 @@ class Choices extends StatelessWidget {
             child: Press(
               onTap: () => picked == null ? onPick(k) : null,
               label: opts[k],
-              child: AnimatedContainer(
+              // the right option pops, a wrong pick shakes (plan v8 E)
+              child: Kick(
+                kind: picked == null ? KickKind.none : (k == ans ? KickKind.pop : (k == picked ? KickKind.shake : KickKind.none)),
+                child: AnimatedContainer(
                 duration: motion(context, MD.base),
                 constraints: const BoxConstraints(minHeight: lessonTap + 8),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -483,6 +487,7 @@ class Choices extends StatelessWidget {
                   opts[k],
                   style: hanzi ? F.s(21, family: F.hz, c: p.fg, h: 1.3) : F.s(15.5, w: FontWeight.w600, c: p.fg, h: 1.35),
                 ),
+              ),
               ),
             ),
           ),

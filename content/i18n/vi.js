@@ -1717,6 +1717,7 @@ Object.assign(I18N.vi, {
   lsReviewAgain: 'Vẫn còn vài câu cần ôn. Ngày mai chúng sẽ quay lại.',
   lsReviewDone: 'Xong',
   lsReviewNone: 'Hôm nay bài này không có câu nào cần ôn.',
+  lsStreak: n => `${n} câu đúng liên tiếp`,
   lsReviewGo: 'Bắt đầu',
   lsReviewSub: (n, m) => `${n} câu · ~${m} phút`,
   lsNext: 'Tiếp',

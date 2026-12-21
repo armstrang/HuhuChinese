@@ -23,6 +23,7 @@ import '../kit.dart' show ResultRing;
 import '../theme.dart';
 import '../motion.dart' show calmOf;
 import '../word_ui.dart' show speakErrText, speakScore;
+import 'motion_fx.dart';
 import 'common.dart';
 import 'pattern_step.dart' show KeyLine;
 import 'shadow_step.dart' show lessonLooked;
@@ -96,6 +97,7 @@ class StagePath extends StatelessWidget {
                         ? Icon2(I.lock, size: 16, color: p.soft)
                         : Text(stageSeals[s.index], textScaler: TextScaler.noScaling, style: F.s(19, family: F.brush, c: ink, h: 1)),
                   );
+                  final stamped = Unlock(open: done || here, child: node);
                   return Semantics(
                     button: done && onTap != null,
                     label: '${t.lsStepOf(k + 1, n)}: $name, $state',
@@ -112,7 +114,7 @@ class StagePath extends StatelessWidget {
                             Row(
                               children: [
                                 Expanded(child: Container(height: 2, color: k == 0 ? Colors.transparent : p.fgA(.14))),
-                                node,
+                                stamped,
                                 Expanded(child: Container(height: 2, color: k == n - 1 ? Colors.transparent : p.fgA(.14))),
                               ],
                             ),
@@ -362,9 +364,10 @@ class StageScreenState extends State<StageScreen> {
       r = quiz.isRight(q, pick: pick, text: s);
       quiz.first[i] = r;
     }
-    r ? Hx.ok() : Hx.no();
     // a marked question where a costing aid was opened is not passed (its words are graded as answered)
     if (helped.contains(i)) quiz.first[i] = false;
+    final st = streak;
+    !r ? Hx.no() : (st == streakFrom || (st > streakFrom && st % 5 == 0) ? Hx.streak() : Hx.ok());
     answered[i] = skip
         ? ''
         : (q.kind == QKind.match || q.kind == QKind.speed)
@@ -426,6 +429,24 @@ class StageScreenState extends State<StageScreen> {
   }
 
   int get right => quiz.first.values.where((v) => v).length;
+
+  /// right first answers in a row, up to this question (plan v8 E: 连 n from three)
+  int get streak {
+    var n = 0;
+    for (var k = i; k >= 0; k--) {
+      if (quiz.first[k] != true) {
+        if (k == i && !quiz.first.containsKey(k)) continue;
+        break;
+      }
+      n++;
+    }
+    return n;
+  }
+
+  static const streakFrom = 3;
+
+  /// how far the confetti falls over the result
+  static const confettiDp = 320.0;
   bool get passed => right >= need;
 
   void _finish() {
@@ -446,7 +467,10 @@ class StageScreenState extends State<StageScreen> {
     }
     // every question missed on any try comes back in the review queue
     ReviewQueue.missedAll(app, l, [for (var k = 0; k < quiz.items.length; k++) if (quiz.first[k] == false) quiz.items[k]]);
-    if (passed) widget.onPassed(_outcome());
+    if (passed) {
+      Hx.seal();
+      widget.onPassed(_outcome());
+    }
     setState(() => phase = StagePhase.result);
   }
 
@@ -820,6 +844,23 @@ class StageScreenState extends State<StageScreen> {
         Row(
           children: [
             Expanded(child: Text(head, style: F.s(13.5, w: FontWeight.w700, c: p.soft))),
+            if (streak >= streakFrom && s != LStage.tiru)
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: Kick(
+                  key: ValueKey('streak$streak'),
+                  kind: KickKind.pop,
+                  child: Semantics(
+                    label: t.lsStreak(streak),
+                    excludeSemantics: true,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(color: th.acc, borderRadius: BorderRadius.circular(999)),
+                      child: Text('连 $streak', style: F.s(13, w: FontWeight.w800, c: p.onAcc, family: F.hz)),
+                    ),
+                  ),
+                ),
+              ),
             Semantics(
               label: '$rights ✓, $wrongs ✗',
               excludeSemantics: true,
@@ -1168,7 +1209,7 @@ class StageScreenState extends State<StageScreen> {
     final n = quiz.items.length;
     final pct = n == 0 ? 0 : (right * 100 / n).round();
     final wrong = [for (var k = 0; k < n; k++) if (quiz.first[k] != true) k];
-    return Column(
+    final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _head(context),
@@ -1213,6 +1254,15 @@ class StageScreenState extends State<StageScreen> {
           LMain(label: widget.last ? t.lsToEnd : t.lsGoNext, onTap: widget.onNext)
         else
           LMain(label: t.lsRetry, onTap: _retry),
+      ],
+    );
+    if (!passed) return body;
+    // a passed stage rains a little paper over its result (plan v8 E); nothing with calm motion
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        body,
+        Positioned(left: 0, right: 0, top: 0, height: confettiDp, child: Confetti(seed: s.index + tries)),
       ],
     );
   }

@@ -13,6 +13,9 @@ import 'package:xueci/app/dikte.dart' show Dikte;
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/me.dart' show Me;
 import 'package:xueci/app/native.dart';
+import 'package:xueci/ui/motion.dart' show MD;
+import 'package:xueci/ui/lesson/motion_fx.dart';
+import 'package:xueci/app/haptics.dart';
 import 'package:xueci/data/pinyin.dart' show plain, tone;
 import 'package:xueci/data/progress_marks.dart';
 import 'package:xueci/app/speech.dart' show isHan;
@@ -658,6 +661,100 @@ void main() {
     final after = app.note[ReviewQueue.key] as Map;
     expect(after.values.where((e) => e['n'] == 1 && e['d'] == today + 3).length, math.min(n, ReviewQueue.perRound));
     LessonNav.review = false;
+  });
+
+  testWidgets('feel: 连 n from three right in a row, a pop and a shake, paper on a pass; nothing with calm motion', (t) async {
+    await openLesson(t, 'h3-05', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    app.note['sl'] = <String, dynamic>{};
+    app.go('lesson');
+    await t.pumpWidget(const XueCiApp());
+    await _pumps(t);
+    await _tapText(t, app.t.lsStStart);
+    Hx.record = true;
+    Hx.played.clear();
+    addTearDown(() => Hx.record = false);
+    final s = _st(t);
+    final n = s.quiz.items.length;
+    expect(n, greaterThanOrEqualTo(StageScreenState.streakFrom + 1));
+    for (var k = 0; k < StageScreenState.streakFrom; k++) {
+      Hx.fresh();
+      await _answer(t);
+      if (k == StageScreenState.streakFrom - 1) {
+        expect(find.text('连 ${StageScreenState.streakFrom}'), findsOneWidget);
+        expect(Hx.played, contains(Hx.streak));
+        await t.binding.setSurfaceSize(const Size(412, 1000));
+        await t.pump(const Duration(milliseconds: MD.step));
+        await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/feel-streak.png'));
+        await t.binding.setSurfaceSize(null);
+        await t.pump();
+      }
+      if (_st(t).phase == StagePhase.run && _st(t).ok != null) await _tapText(t, app.t.lsNext);
+    }
+    // a wrong pick shakes, the right one pops: both Kicks move for a moment
+    while (_st(t).phase == StagePhase.run && _st(t).q.opts.isEmpty) {
+      await _answer(t);
+      if (_st(t).phase == StagePhase.run && _st(t).ok != null) await _tapText(t, app.t.lsNext);
+    }
+    if (_st(t).phase == StagePhase.run) {
+      final q = _st(t).q;
+      final wrong = (q.ans + 1) % q.opts.length;
+      final opts = find.descendant(of: find.byType(Choices), matching: find.byType(Press));
+      await t.tap(opts.at(wrong), warnIfMissed: false);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: MD.step ~/ 4));
+      final moved = find.descendant(of: find.byType(Kick), matching: find.byType(Transform));
+      expect(moved, findsWidgets, reason: 'the pick shakes, the answer pops');
+      expect(find.text('连 ${StageScreenState.streakFrom}'), findsNothing, reason: 'a miss ends the run');
+      await _pumps(t, 2);
+      await _tapText(t, app.t.lsNext);
+    }
+    while (_st(t).phase == StagePhase.run) {
+      await _answer(t);
+      if (_st(t).phase == StagePhase.run && _st(t).ok != null) await _tapText(t, app.t.lsNext);
+    }
+    await t.binding.setSurfaceSize(const Size(412, 1000));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(_st(t).passed, isTrue);
+    expect(find.byType(Confetti), findsOneWidget);
+    await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/feel-confetti.png'));
+    await t.binding.setSurfaceSize(null);
+    expect(Hx.played, contains(Hx.seal));
+    await t.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('feel: a stage that opens stamps on the path once', (t) async {
+    Widget host(bool open) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(child: Unlock(open: open, child: const SizedBox(width: 40, height: 40))),
+    );
+    await t.pumpWidget(host(false));
+    expect(find.descendant(of: find.byType(Unlock), matching: find.byType(Transform)), findsNothing);
+    await t.pumpWidget(host(true));
+    await t.pump(const Duration(milliseconds: MD.tap));
+    expect(find.descendant(of: find.byType(Unlock), matching: find.byType(Transform)), findsOneWidget);
+    await t.pump(const Duration(milliseconds: MD.slow));
+    expect(find.descendant(of: find.byType(Unlock), matching: find.byType(Transform)), findsNothing, reason: 'settled');
+    await t.pumpWidget(host(true));
+    await t.pump(const Duration(milliseconds: MD.tap));
+    expect(find.descendant(of: find.byType(Unlock), matching: find.byType(Transform)), findsNothing, reason: 'once');
+  });
+
+  testWidgets('feel: with "remove animations" nothing moves and no paper falls', (t) async {
+    await openLesson(t, 'h3-05', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    app.note['sl'] = <String, dynamic>{};
+    app.go('lesson');
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await t.pumpWidget(const XueCiApp());
+    await _pumps(t);
+    await _tapText(t, app.t.lsStStart);
+    while (_st(t).phase == StagePhase.run) {
+      await _answer(t);
+      expect(find.descendant(of: find.byType(Kick), matching: find.byType(Transform)), findsNothing);
+      if (_st(t).phase == StagePhase.run && _st(t).ok != null) await _tapText(t, app.t.lsNext);
+    }
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.descendant(of: find.byType(Confetti), matching: find.byType(CustomPaint)), findsNothing);
   });
 
   test('the item types of plan v8 appear across the chapters, and their own rules hold', () async {

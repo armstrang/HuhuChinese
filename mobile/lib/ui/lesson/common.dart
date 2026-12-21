@@ -27,6 +27,7 @@ import '../peek.dart';
 import '../syllabus_scroll.dart' show ScrollPal, drawScene;
 import '../theme.dart';
 import '../word_ui.dart' show speak;
+import 'motion_fx.dart' show Burst;
 
 /// buttons and options keep this height even on small phones
 const lessonTap = 48.0;
@@ -538,7 +539,14 @@ class Verdict extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: F.s(15, w: FontWeight.w800, c: ok ? p.good : p.fg)),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Text(title, style: F.s(15, w: FontWeight.w800, c: ok ? p.good : p.fg)),
+                // a right answer's check bursts once (plan v8 E)
+                if (ok) Positioned(left: -14, top: -12, child: Burst(color: p.good)),
+              ],
+            ),
             if (zh != null && zh!.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(zh!, style: F.s(20, family: F.hz, c: p.fg, h: 1.35)),

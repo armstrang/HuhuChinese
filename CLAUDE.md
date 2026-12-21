@@ -541,7 +541,11 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   questions (≤ 8) opened with `LessonNav.open(app, id, review: true)`; Home's Today card shows "回 Ulang hari ini · n
   soal · bab · ±m menit" when no 回 revisit is due (the revisit still goes first and alone grants 好). Tiru marks a
   character heard in its syllable with another tone as "nada" (`SpeakResult.toneOff`), and the learner's line waits
-  in a dashed bubble (`Bubble.dashed`) until it scores 80.
+  in a dashed bubble (`Bubble.dashed`) until it scores 80. **Feel** (plan v8 E, `ui/lesson/motion_fx.dart`): the right
+  option pops and a wrong pick shakes (`Kick`), a right verdict's title bursts (`Burst`), 连 n shows from three right
+  first answers in a row (`Hx.streak` at 3 and every 5th), a stage node stamps when it opens (`Unlock`), a passed
+  stage (14 pieces) and a finished lesson or sealed revisit (26) rain paper (`Confetti`), `Hx.seal` on a pass; all
+  still under `calmOf`. Background sound waits for Josh.
 
 ## Content checks (v2.0.6, bab-hidup p0)
 

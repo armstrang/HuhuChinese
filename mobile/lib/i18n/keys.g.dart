@@ -787,6 +787,7 @@ mixin L10Keys {
   String get lsStepsHint => s('lsStepsHint');
   String get lsStepsT => s('lsStepsT');
   String get lsStoryT => s('lsStoryT');
+  String lsStreak(Object? a0) => f('lsStreak', [a0]);
   String get lsTaskDef => s('lsTaskDef');
   String get lsToEnd => s('lsToEnd');
   String get lsToneOff => s('lsToneOff');

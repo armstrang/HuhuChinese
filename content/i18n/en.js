@@ -1737,6 +1737,7 @@ Object.assign(I18N.en, {
   lsReviewAgain: 'A few still need work. They come back tomorrow.',
   lsReviewDone: 'Done',
   lsReviewNone: 'Nothing to review in this chapter today.',
+  lsStreak: n => `${n} right in a row`,
   lsReviewGo: 'Start',
   lsReviewSub: (n, m) => `${n} questions · ~${m} min`,
   lsNext: 'Next',
