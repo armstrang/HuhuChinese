@@ -78,6 +78,9 @@ void main() {
     expect(LessonMarks.of(a, 'ba-02')!.finished, isTrue);
     expect(LessonMarks.of(a, 'ba-02')!.rv, isNull);
     expect(LessonMarks.dueRevisit(a), isNull);
+    // and the module counts as done on its path, as a finished HSK chapter does
+    final mod = SyllabusEngine.bctProgressFor(a, 'a').firstWhere((m) => m.mod.id == 'ba-02');
+    expect(mod.state, ChapterState.done);
     // the section an older version reads stays HSK only; the BCT one is its own and checked on its own
     expect(validMarks('sl', {'ba-02': {'st': 9, 'd': 1}}), isFalse);
     expect(validMarks('slb', {'ba-02': {'st': 9, 'd': 1}}), isTrue);

@@ -1040,7 +1040,8 @@ class SyllabusEngine {
       final wDone = passedTo || legacy || (total > 0 && ratio >= 0.70);
       final gDone = passedTo || legacy || gSet.contains(mod.id) || grammarPractised(a, mod.grammar);
       final mDone = passedTo || legacy || mSet.contains(mod.id);
-      final rawDone = passedTo || (wDone && gDone && mDone);
+      // like an HSK chapter, a module whose guided lesson was played to the end counts as done (plan v10)
+      final rawDone = passedTo || (wDone && gDone && mDone) || LessonMarks.finished(a, mod.id);
 
       ChapterState st;
       if (rawDone) {
