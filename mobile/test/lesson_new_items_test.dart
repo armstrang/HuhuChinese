@@ -105,6 +105,10 @@ void main() {
           expect(s.ask, l.situation.prompt.zh);
           expect(s.task, same(l.situation));
           expect(s.opts, isEmpty);
+          // the example answer (nreply) says every keyword and is right
+          final model = l.situation.model.zh;
+          expect(model, isNotEmpty, reason: '${ch.id}: nreply');
+          expect(paham.isRight(s, text: model), isTrue, reason: ch.id);
           // its keywords answer it
           expect(paham.isRight(s, text: l.situation.kw.join()), isTrue, reason: ch.id);
           // 写 no longer asks the same moment again
@@ -120,7 +124,7 @@ void main() {
     expect(chapters, greaterThanOrEqualTo(96));
     expect(no['msg'], isEmpty);
     expect(no['surprise'], isEmpty);
-    expect(no['scene']!.length, lessThanOrEqualTo(6));
+    expect(no['scene'], isEmpty, reason: 'every chapter has three drawn spots (content 93e5b08)');
   });
 
   test('a find is right with one miss at most; its words are graded by meaning', () async {
@@ -220,6 +224,9 @@ void main() {
     await t.pump();
     await _tapText(t, app.t.lsCheck);
     expect(s.ok, isTrue, reason: 'its words answer the surprise');
+    // the example answer shows in the feedback
+    expect(find.textContaining(l.situation.model.zh), findsWidgets);
+    await _shot(t, 'surprise-answered');
     await _close(t);
   });
 }

@@ -1129,18 +1129,33 @@ class StageScreenState extends State<StageScreen> {
           ),
         )
       else ...[
-        Verdict(
-          ok: ok!,
-          title: ok! ? t.lsRight : t.lsRightIs,
-          zh: ok! && q.open ? null : rightOf(q),
-          py: q.w != null && q.kind != QKind.tone ? q.w!.p : null,
-          tr: q.w != null ? app.m1(q.w!) : null,
-          note: helped.contains(i) ? (ok! ? t.lsAidUsed : '${t.lsAidUsed} ${t.lsLater}') : (ok! ? null : t.lsLater),
-        ),
+        if (_model(q) case final m?)
+          // an open answer with an example (Kejutan's nreply): the example shows either way, named as one
+          Verdict(
+            ok: ok!,
+            title: ok! ? t.lsRight : t.lsModel,
+            label: ok! ? t.lsModel : null,
+            zh: m.zh,
+            py: _subAid(q) == Aid.always ? m.py : null,
+            tr: m.trIn(app.lang),
+            note: helped.contains(i) ? (ok! ? t.lsAidUsed : '${t.lsAidUsed} ${t.lsLater}') : (ok! ? null : t.lsLater),
+          )
+        else
+          Verdict(
+            ok: ok!,
+            title: ok! ? t.lsRight : t.lsRightIs,
+            zh: ok! && q.open ? null : rightOf(q),
+            py: q.w != null && q.kind != QKind.tone ? q.w!.p : null,
+            tr: q.w != null ? app.m1(q.w!) : null,
+            note: helped.contains(i) ? (ok! ? t.lsAidUsed : '${t.lsAidUsed} ${t.lsLater}') : (ok! ? null : t.lsLater),
+          ),
         LMain(label: t.lsNext, onTap: _next),
       ],
     ];
   }
+
+  /// the example answer an open question shows after it was answered (Kejutan's `nreply:`), or null
+  LLine? _model(QItem x) => x.kind == QKind.surprise && (x.task?.model.zh ?? '').isNotEmpty ? x.task!.model : null;
 
   /// Kejutan: a big play button first; the line (and the answer box) once it was heard, or at once without a voice
   Widget _surpriseLine(BuildContext context) {

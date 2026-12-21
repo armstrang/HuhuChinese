@@ -526,8 +526,9 @@ class _DashedEdge extends CustomPainter {
 class Verdict extends StatelessWidget {
   final bool ok;
   final String title;
-  final String? zh, py, tr, note;
-  const Verdict({super.key, required this.ok, required this.title, this.zh, this.py, this.tr, this.note});
+  /// [label] names the line under the title when it is an example, not the one right answer ("Contoh jawaban")
+  final String? zh, py, tr, note, label;
+  const Verdict({super.key, required this.ok, required this.title, this.zh, this.py, this.tr, this.note, this.label});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
@@ -553,6 +554,7 @@ class Verdict extends StatelessWidget {
             ),
             if (zh != null && zh!.isNotEmpty) ...[
               const SizedBox(height: 6),
+              if (label != null) Text(label!, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
               Text(zh!, style: F.s(20, family: F.hz, c: p.fg, h: 1.35)),
             ],
             if (py != null && py!.isNotEmpty) Text(py!, style: F.s(13, c: p.soft)),

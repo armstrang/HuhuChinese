@@ -580,8 +580,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   in `LessonPic`, `SceneFindBox`, one miss allowed), **Pesan singkat** (`QKind.msg`, 懂: the lesson's `msg:` in a
   phone (`PhoneMsg`), three meanings (the others from other chapters' `msg:` of the level), `reply:` shown after),
   **Kejutan** (`QKind.surprise`, 懂: the `new:` line heard first, shown only after the speaker, answered with its
-  `nkw:` words; 写 then drops the same moment). `lesson_new_items_test` counts them over every chapter (6 chapters
-  have <3 spots); `shadow_talk_test`; shots `test/goldens/lesson-v104/`, `test/goldens/shadow/`.
+  `nkw:` words, its `nreply:` shown after as *Contoh jawaban* (`Verdict.label`); 写 then drops the same moment).
+  `lesson_new_items_test` counts them over every chapter (since content 93e5b08 every chapter has ≥3 drawn spots); `shadow_talk_test`; shots `test/goldens/lesson-v104/`, `test/goldens/shadow/`.
 
 ## Content checks (v2.0.6, bab-hidup p0)
 
