@@ -248,10 +248,10 @@ spot: 筷子 | 0.64 0.78
 spot: 鸡蛋 | 0.30 0.62
 spot: 冰箱 | 0.86 0.36
 spot: 桌子 | 0.50 0.78
-pat: 3-012
-make: Bilang ujian hari ini agak susah. | Say today's test was fairly hard. | บอกว่าการสอบวันนี้ค่อนข้างยาก | Nói bài thi hôm nay khá khó. | 今天的考试比较难。 ; 今天的考试还比较难。
-make: Kemarin dingin, hari ini lebih dingin lagi. | Yesterday was cold, and today is even colder. | เมื่อวานหนาว วันนี้หนาวกว่าอีก | Hôm qua lạnh, hôm nay còn lạnh hơn. | 今天比昨天更冷。 ; 今天比昨天还冷。
-trap: overgen | 周末比平时比较方便。 | 周末比平时更方便。 | Dalam kalimat 比, jangan pakai 比较; pakai 更 atau 还. | In a 比 sentence, don't use 比较; use 更 or 还. | ในประโยค 比 ห้ามใช้ 比较 ให้ใช้ 更 หรือ 还 | Trong câu có 比, không dùng 比较; dùng 更 hoặc 还.
+pat: 3-016
+make: Bilang kamu makan dulu, lalu nonton film. | Say you'll eat first, then see a film. | บอกว่าคุณจะกินข้าวก่อน แล้วค่อยไปดูหนัง | Nói bạn ăn cơm trước, rồi đi xem phim. | 我先吃饭，再去看电影。 ; 我们先吃饭，再去看电影。 ; 先吃饭，再看电影。
+make: Bilang kamu kerjakan PR dulu, baru main. | Say you'll do your homework first, then play. | บอกว่าคุณจะทำการบ้านก่อน แล้วค่อยเล่น | Nói bạn làm bài tập trước, rồi mới chơi. | 我先写作业，再玩。 ; 我先做作业，再出去玩。 ; 先写作业，再玩。
+trap: order | 我再上一节课，先决定。 | 我先上一节课，再决定。 | 先 untuk yang pertama, 再 untuk yang sesudahnya. | 先 marks what comes first, 再 what comes after. | 先 คือสิ่งที่ทำก่อน 再 คือสิ่งที่ทำทีหลัง | 先 là việc làm trước, 再 là việc làm sau.
 msg: suhaimi | 我也想上周末班！我们星期六一起去吧。 | Wǒ yě xiǎng shàng zhōumò bān! Wǒmen xīngqīliù yìqǐ qù ba. | Aku juga mau ikut kelas akhir pekan! Sabtu kita pergi bareng yuk. | I want to do the weekend class too! Let's go together on Saturday. | เราก็อยากเรียนคลาสวันเสาร์อาทิตย์ วันเสาร์ไปด้วยกันนะ | Mình cũng muốn học lớp cuối tuần! Thứ Bảy mình đi cùng nhé.
 reply: 好啊！平时上班比较忙，周末就方便多了。 | Hǎo a! Píngshí shàngbān bǐjiào máng, zhōumò jiù fāngbiàn duō le. | Oke! Hari kerja aku agak sibuk, akhir pekan jauh lebih enak. | Sure! Weekdays are pretty busy at work; weekends are much easier. | ได้เลย วันธรรมดาทำงานค่อนข้างยุ่ง เสาร์อาทิตย์สะดวกกว่าเยอะ | Được đó! Ngày thường đi làm khá bận, cuối tuần tiện hơn nhiều.
 rkw: 平时 比较 忙
@@ -351,10 +351,10 @@ spot: 门 | 0.12 0.44
 spot: 手机 | 0.76 0.63
 spot: 椅子 | 0.84 0.78
 spot: 箱子 | 0.30 0.80
-pat: 3-019
-make: Kamu menunggu sejam, busnya akhirnya datang. | You waited an hour, and the bus finally came. | คุณรอมาชั่วโมงหนึ่ง ในที่สุดรถเมล์ก็มา | Bạn đợi một tiếng, cuối cùng xe buýt cũng đến. | 公交车终于来了。 ; 我等了一个小时，公交车终于来了。 ; 车终于来了。
-make: PR-mu akhirnya selesai. | Your homework is finally done. | การบ้านของคุณเสร็จเสียที | Bài tập của bạn cuối cùng cũng xong. | 我终于写完作业了。 ; 作业终于写完了。 ; 我终于把作业写完了。
-trap: choice | 最后有热水了！ | 终于有热水了！ | "Akhirnya!" setelah lama menunggu = 终于. 最后 artinya "yang terakhir / di akhir urutan". | "At last!" after a long wait is 终于. 最后 means "last / at the end of a sequence". | "ในที่สุด!" หลังรอนานใช้ 终于 ส่วน 最后 แปลว่า "สุดท้าย" ตามลำดับ | "Cuối cùng cũng…!" sau khi chờ lâu là 终于; 最后 là "sau cùng" theo thứ tự.
+pat: 4-001
+make: Bilang kamu harus berangkat kerja sekarang. | Say you have to go to work now. | บอกว่าคุณต้องไปทำงานแล้ว | Nói bạn phải đi làm bây giờ. | 我得去上班了。 ; 我现在得去上班了。 ; 我得去上班。
+make: Bilang ke temanmu: kamu harus banyak minum air. | Tell your friend they have to drink more water. | บอกเพื่อนว่าต้องดื่มน้ำเยอะๆ | Nói với bạn rằng bạn ấy phải uống nhiều nước. | 你得多喝水。 ; 你得多喝点水。
+trap: order | 得我去上班了。 | 我得去上班了。 | 得 (děi, harus) berdiri sesudah subjek, sebelum kata kerja. | 得 (děi, have to) goes after the subject and before the verb. | 得 (děi ต้อง) อยู่หลังประธาน หน้ากริยา | 得 (děi, phải) đứng sau chủ ngữ, trước động từ.
 msg: shiyou | 热水有了吗？我今天晚上想洗澡。 | Rè shuǐ yǒu le ma? Wǒ jīntiān wǎnshang xiǎng xǐzǎo. | Air panasnya sudah ada? Malam ini aku mau mandi. | Is there hot water now? I want a shower tonight. | น้ำร้อนมาแล้วยัง คืนนี้เราอยากอาบน้ำ | Có nước nóng chưa? Tối nay mình muốn tắm.
 reply: 有了！你回来就可以洗澡了。 | Yǒu le! Nǐ huílai jiù kěyǐ xǐzǎo le. | Sudah! Begitu pulang kamu bisa langsung mandi. | Yes! You can shower as soon as you're back. | มีแล้ว กลับมาก็อาบน้ำได้เลย | Có rồi! Bạn về là tắm được ngay.
 rkw: 回来 洗澡
@@ -377,10 +377,10 @@ spot: 裤子 | 0.88 0.53
 spot: 鞋 | 0.24 0.83
 spot: 手机 | 0.56 0.66
 spot: 钱 | 0.66 0.70
-pat: 3-069
-make: Kalau besok hujan, kalian tidak jadi pergi. | If it rains tomorrow, you won't go. | ถ้าพรุ่งนี้ฝนตก พวกคุณจะไม่ไป | Nếu mai trời mưa, các bạn sẽ không đi. | 要是明天下雨，我们就不去了。 ; 要是明天下雨，我们就不去。
-make: Kalau kamu lapar, makan duluan saja. | If you're hungry, go ahead and eat first. | ถ้าหิวก็กินก่อนเลย | Nếu bạn đói thì cứ ăn trước đi. | 要是你饿了，就先吃吧。 ; 你要是饿了，就先吃饭吧。
-trap: choice | 要是你到了，给我打电话。 | 你到了以后，给我打电话。 | 要是 = "kalau (mungkin terjadi)". Untuk "kalau sudah sampai" yang pasti terjadi, pakai 以后 atau 的时候. | 要是 means "if (it might happen)". For "when you arrive", which will happen, use 以后 or 的时候. | 要是 แปลว่า "ถ้า (อาจเกิดขึ้น)" ส่วน "พอถึงแล้ว" ซึ่งเกิดแน่ๆ ให้ใช้ 以后 หรือ 的时候 | 要是 là "nếu (có thể xảy ra)". Với "khi bạn đến", chắc chắn xảy ra, dùng 以后 hoặc 的时候.
+pat: 2-066
+make: Kalau besok hujan, kalian tidak jadi pergi. | If it rains tomorrow, you won't go. | ถ้าพรุ่งนี้ฝนตก พวกคุณจะไม่ไป | Nếu mai trời mưa, các bạn sẽ không đi. | 如果明天下雨，我们就不去了。 ; 如果明天下雨，我们就不去。 ; 要是明天下雨，我们就不去了。
+make: Kalau kamu lapar, makan duluan saja. | If you're hungry, go ahead and eat first. | ถ้าหิวก็กินก่อนเลย | Nếu bạn đói thì cứ ăn trước đi. | 如果你饿了，就先吃吧。 ; 你如果饿了，就先吃饭吧。 ; 要是你饿了，就先吃吧。
+trap: choice | 如果你到了，给我打电话。 | 你到了以后，给我打电话。 | 如果 = "kalau (mungkin terjadi)". Untuk "kalau sudah sampai" yang pasti terjadi, pakai 以后 atau 的时候. | 如果 means "if (it may happen)". For "when you arrive", which will happen, use 以后 or 的时候. | 如果 แปลว่า "ถ้า (อาจเกิดขึ้น)" ส่วน "พอถึงแล้ว" ซึ่งเกิดแน่ๆ ให้ใช้ 以后 หรือ 的时候 | 如果 là "nếu (có thể xảy ra)". Với "khi bạn đến", chắc chắn xảy ra, dùng 以后 hoặc 的时候.
 msg: liuxiaolu | 你爸爸多高？这件会不会太大？ | Nǐ bàba duō gāo? Zhè jiàn huì bu huì tài dà? | Ayahmu tingginya berapa? Yang ini nggak kegedean? | How tall is your dad? Won't this one be too big? | พ่อ{NAI}สูงเท่าไร ตัวนี้จะใหญ่ไปไหม | Bố bạn cao bao nhiêu? Cái này có to quá không?
 reply: 他一米七，不胖也不瘦，这件应该合适。 | Tā yì mǐ qī, bú pàng yě bú shòu, zhè jiàn yīnggāi héshì. | Dia 170 senti, nggak gemuk nggak kurus, yang ini mestinya pas. | He's 1.70 m, neither heavy nor thin. This one should fit. | พ่อสูงร้อยเจ็ดสิบ ไม่อ้วนไม่ผอม ตัวนี้น่าจะพอดี | Bố mình cao một mét bảy, không béo không gầy, cái này chắc vừa.
 rkw: 应该 合适

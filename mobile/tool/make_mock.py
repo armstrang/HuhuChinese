@@ -71,7 +71,7 @@ GROUPS = ('pic', 'picr', 'pair', 'gap', 'gapw', 'ins', 'po', 'form')  # question
 LETTERS = 'ABCDEFG'
 LOOKS = ('email', 'sms', 'web', 'notice', 'card', 'table', 'sign', 'chart', 'article')
 # the BCT papers: file, the HSK level their words may reach, the BCT word lists they add
-BCT = {101: ('bct-a.txt', 2, ('words-a.txt',)), 102: ('bct-b.txt', 5, ('words-a.txt', 'words.txt'))}
+BCT = {101: ('bct-a.txt', 3, ('words-a.txt',)), 102: ('bct-b.txt', 5, ('words-a.txt', 'words.txt'))}
 
 
 def is_han(c):
