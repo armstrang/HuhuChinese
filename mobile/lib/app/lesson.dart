@@ -303,7 +303,18 @@ class LessonLex {
   static int _sig = -1;
 
   /// hanzi → the word of the lowest level written so (HSK 1–6)
+  /// the learner's name and its pinyin: one piece, read as the profile says (明月 is no word of the list)
+  String meName = '', mePy = '';
+
   static LessonLex of(App a) {
+    final me = Me.filler(a);
+    final lex = _of(a);
+    lex.meName = me.name.isEmpty ? '' : me.callName;
+    lex.mePy = me.name.isEmpty ? '' : me.py;
+    return lex;
+  }
+
+  static LessonLex _of(App a) {
     final sig = a.vocab.data.length;
     if (_cur != null && _sig == sig) return _cur!;
     final m = <String, Word>{};
@@ -331,6 +342,11 @@ class LessonLex {
         i++;
         continue;
       }
+      if (mePy.isNotEmpty && s.startsWith(meName, i)) {
+        out.add((meName, null));
+        i += meName.length;
+        continue;
+      }
       var n = math.min(maxLen, s.length - i);
       for (; n > 1; n--) {
         if (byHan.containsKey(s.substring(i, i + n))) break;
@@ -349,6 +365,9 @@ class LessonLex {
       if (w != null) {
         if (b.isNotEmpty && !b.toString().endsWith(' ')) b.write(' ');
         b.write(w.p);
+      } else if (mePy.isNotEmpty && t == meName) {
+        if (b.isNotEmpty && !b.toString().endsWith(' ')) b.write(' ');
+        b.write(mePy);
       } else if (_han.hasMatch(t)) {
         if (b.isNotEmpty && !b.toString().endsWith(' ')) b.write(' ');
         b.write(t);

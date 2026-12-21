@@ -9,11 +9,15 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/chapter_quiz.dart';
 import 'package:xueci/app/dikte.dart' show Dikte;
 import 'package:xueci/app/lesson.dart';
+import 'package:xueci/app/me.dart' show Me;
 import 'package:xueci/app/native.dart';
+import 'package:xueci/data/pinyin.dart' show plain, tone;
 import 'package:xueci/data/progress_marks.dart';
+import 'package:xueci/app/speech.dart' show isHan;
 import 'package:xueci/ui/glass.dart' show noBlur, Press;
 import 'package:xueci/ui/lesson/answers.dart';
 import 'package:xueci/ui/lesson/close_step.dart';
+import 'package:xueci/ui/lesson/common.dart' show Bubble;
 import 'package:xueci/ui/lesson/stage_flow.dart';
 import 'package:xueci/ui/shell.dart' show XueCiApp;
 
@@ -464,6 +468,71 @@ void main() {
       });
     });
   }
+
+  /// a character of the word list in the same syllable as [h] with another tone
+  String? toneSlip(String h) {
+    final one = [for (final w in app.vocab.data) if (w.h.length == 1 && w.s.length == 1) w];
+    final me = one.where((w) => w.h == h).firstOrNull;
+    if (me == null) return null;
+    return one.where((w) => plain(w.s[0]) == plain(me.s[0]) && tone(w.s[0]) != tone(me.s[0]) && tone(w.s[0]) != 5).firstOrNull?.h;
+  }
+
+  testWidgets("Tiru: the learner's line waits dashed, a tone slip is marked apart from a character not said", (t) async {
+    var heard = '';
+    Native.callTest = (method, args) async => method == 'listenStart' ? json.encode([heard]) : null;
+    addTearDown(() => Native.callTest = null);
+    await openLesson(t, 'h1-01', 0, {...sample(), 'xc_onb': '1'});
+    app.canListen = true;
+    addTearDown(() => app.canListen = false);
+    app.note['sl'] = {'h1-01': (LessonMark(d: app.lm.today(), st: 4)..s6 = 15).toJson()};
+    app.go('lesson');
+    await t.pumpWidget(const XueCiApp());
+    await _pumps(t);
+    await _tapText(t, app.t.lsStStart);
+    await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+    final st = t.state<StageScreenState>(find.byType(StageScreen));
+    // go to the first line of 你
+    while (!st.lineOf(st.quiz.items[st.i].ask)!.learner) {
+      heard = st.quiz.items[st.i].ask;
+      await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).last, warnIfMissed: false);
+      await t.pump(const Duration(milliseconds: 600));
+      await t.pump(const Duration(milliseconds: StageScreenState.autoNextMs + 100));
+      await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+    }
+    expect(find.byWidgetPredicate((w) => w is Bubble && w.dashed), findsOneWidget);
+    // say it with the first character in another tone and the last two left out
+    final ask = st.quiz.items[st.i].ask;
+    final han = [for (final c in ask.runes.map(String.fromCharCode)) if (isHan(c)) c];
+    final slip = toneSlip(han.first);
+    expect(slip, isNotNull, reason: 'a character in the same syllable with another tone, for ${han.first}');
+    heard = slip! + han.sublist(1, han.length - 2).join();
+    await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).last, warnIfMissed: false);
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text(app.t.lsToneOff), findsOneWidget);
+    expect(find.bySemanticsLabel('${han.first}, ${app.t.lsToneOff}'), findsOneWidget);
+    expect(find.bySemanticsLabel(han.last), findsWidgets);
+    expect(find.byWidgetPredicate((w) => w is Bubble && w.dashed), findsOneWidget, reason: 'not passed yet');
+    await t.binding.setSurfaceSize(const Size(412, 1100));
+    await t.pump(const Duration(milliseconds: 300));
+    await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/stage-tiru-tone.png'));
+    await t.binding.setSurfaceSize(null);
+    await t.pump(const Duration(seconds: 7));
+  });
+
+  test("the learner's name reads as its pinyin in 你's lines, also when the profile was saved without it", () async {
+    final a = await bootLesson();
+    Me.save(a, const Me(g: 'f', name: '明月', country: 'id', look: 1));
+    expect(a.note['me'], isNot(contains('p')), reason: 'saved without its pinyin');
+    await a.ensureDailyTalk();
+    expect(Me.of(a)!.py, 'Míng Yuè');
+    final l = LessonBuilder.build(a, chapter(a, 'h1-01'), book: fixtureBook())!;
+    final mine = l.dialogue.where((d) => d.learner && d.zh.contains('明月')).toList();
+    expect(mine, isNotEmpty);
+    for (final d in mine) {
+      expect(d.py, contains('Míng Yuè'));
+      expect(RegExp(r'[\u4E00-\u9FFF]').hasMatch(d.py), isFalse, reason: d.py);
+    }
+  });
 
   test('the item types of plan v8 appear across the chapters, and their own rules hold', () async {
     final a = await bootLesson();

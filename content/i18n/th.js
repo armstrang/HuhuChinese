@@ -1936,6 +1936,7 @@ Object.assign(I18N.th, {
   lsGoodLbl: 'ดีมาก',
   lsNotYetLbl: 'ยังไม่คล่อง',
   lsAgainHan: 'ฝึกอีกครั้ง:',
+  lsToneOff: 'วรรณยุกต์',
   lsTyping: 'กำลังพิมพ์',
   lsPracticeScore: n => `ฝึก: ได้ ${n} คะแนน คะแนนของบรรทัดนี้ไม่เปลี่ยน`,
   lsAidPy: 'ดูพินอิน',

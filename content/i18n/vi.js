@@ -1936,6 +1936,7 @@ Object.assign(I18N.vi, {
   lsGoodLbl: 'Tốt',
   lsNotYetLbl: 'Chưa thạo',
   lsAgainHan: 'Luyện lại:',
+  lsToneOff: 'thanh điệu',
   lsTyping: 'Đang gõ',
   lsPracticeScore: n => `Luyện: ${n} điểm. Điểm của câu này không đổi.`,
   lsAidPy: 'Xem pinyin',

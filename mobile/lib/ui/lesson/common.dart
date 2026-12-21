@@ -407,10 +407,14 @@ class TapText extends StatelessWidget {
 class Bubble extends StatelessWidget {
   final String who, zh, py, tr;
   final bool mine, showPy, showTr;
+
+  /// a line still to say (Tiru): a dashed outline in the accent instead of the plain one
+  final bool dashed;
   final VoidCallback? onPlay;
   final void Function(Word w)? onWord;
   final Widget? below;
   const Bubble({
+    this.dashed = false,
     super.key,
     required this.who,
     required this.zh,
@@ -428,17 +432,18 @@ class Bubble extends StatelessWidget {
     final th = Th.of(context);
     final p = th.p;
     final bg = mine ? Color.alphaBlend(th.acc.withValues(alpha: p.dark ? .22 : .12), p.cardC) : p.cardC;
-    final body = Container(
+    final radius = BorderRadius.only(
+      topLeft: Radius.circular(mine ? 18 : 6),
+      topRight: Radius.circular(mine ? 6 : 18),
+      bottomLeft: const Radius.circular(18),
+      bottomRight: const Radius.circular(18),
+    );
+    final box = Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(mine ? 18 : 6),
-          topRight: Radius.circular(mine ? 6 : 18),
-          bottomLeft: const Radius.circular(18),
-          bottomRight: const Radius.circular(18),
-        ),
-        border: Border.all(color: p.line),
+        borderRadius: radius,
+        border: dashed ? null : Border.all(color: p.line),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -473,6 +478,7 @@ class Bubble extends StatelessWidget {
         ],
       ),
     );
+    final body = dashed ? CustomPaint(foregroundPainter: _DashedEdge(radius, th.acc), child: box) : box;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -486,6 +492,29 @@ class Bubble extends StatelessWidget {
       ),
     );
   }
+}
+
+/// the dashed outline of a line still to say
+class _DashedEdge extends CustomPainter {
+  final BorderRadius r;
+  final Color c;
+  _DashedEdge(this.r, this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final path = Path()..addRRect(r.toRRect(Offset.zero & s).deflate(.75));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = c;
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 10) {
+        canvas.drawPath(m.extractPath(d, math.min(d + 6, m.length)), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedEdge o) => o.c != c || o.r != r;
 }
 
 /// the verdict after an answer: right or not, and what fits (a model line), springing in

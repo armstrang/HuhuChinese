@@ -779,6 +779,7 @@ mixin L10Keys {
   String get lsStoryT => s('lsStoryT');
   String get lsTaskDef => s('lsTaskDef');
   String get lsToEnd => s('lsToEnd');
+  String get lsToneOff => s('lsToneOff');
   String get lsTrapT => s('lsTrapT');
   String get lsTrue => s('lsTrue');
   String get lsTry => s('lsTry');

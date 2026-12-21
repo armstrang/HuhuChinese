@@ -72,7 +72,16 @@ class Me {
   static const key = 'me';
 
   /// the learner's profile, or null before it was made
-  static Me? of(App a) => fromJson(a.note[key]);
+  static Me? of(App a) {
+    final m = fromJson(a.note[key]);
+    // a name saved without its pinyin (a character that was no word of its own then): read it now, so the pinyin
+    // line never shows a hanzi
+    if (m == null || m.name.isEmpty || m.py.isNotEmpty) return m;
+    final py = _pyOf[m.name] ??= pinyinOf(a, m.name);
+    return py.isEmpty ? m : m.copyWith(py: py);
+  }
+
+  static final _pyOf = <String, String>{};
 
   static Me? fromJson(Object? o) {
     if (o is! Map) return null;
@@ -189,6 +198,16 @@ class Me {
         if (w.h == ch && w.l <= 6) {
           p = w.p.toLowerCase();
           break;
+        }
+      }
+      // else the character's syllable in the first word that has it (明 in 明天)
+      if (p == null) {
+        for (final w in a.vocab.data) {
+          final i = w.h.indexOf(ch);
+          if (w.l <= 6 && i >= 0 && w.s.length == w.h.length && w.s[i].isNotEmpty) {
+            p = w.s[i].toLowerCase();
+            break;
+          }
         }
       }
       if (p == null) return '';

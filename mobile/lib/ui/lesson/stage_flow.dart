@@ -15,7 +15,7 @@ import '../../app/chapter_quiz.dart';
 import '../../app/haptics.dart';
 import '../../app/lesson.dart';
 import '../../app/native.dart';
-import '../../app/speech.dart' show isHan;
+import '../../app/speech.dart' show isHan, SpeakResult;
 import '../../data/words.dart';
 import '../glass.dart';
 import '../icons.dart';
@@ -227,6 +227,9 @@ class StageScreenState extends State<StageScreen> {
   /// while a line plays; the last try's characters said right; a pass moves on by itself after a moment
   bool typing = false, playing = false;
   List<bool>? lastOk;
+
+  /// the last try's characters heard in the right syllable but another tone (shown apart, marked "nada")
+  List<bool>? lastTone;
   Timer? _autoNext;
   int _pace = 0;
   static const typingMs = 720, autoNextMs = 1400;
@@ -286,6 +289,9 @@ class StageScreenState extends State<StageScreen> {
   }
 
   DLine? _lineOf(String zh) => l.dialogue.where((d) => d.zh == zh).firstOrNull;
+
+  @visibleForTesting
+  DLine? lineOf(String zh) => _lineOf(zh);
 
   void _playLine(int k) {
     if (k >= l.dialogue.length) return;
@@ -358,8 +364,9 @@ class StageScreenState extends State<StageScreen> {
 
   /// a line of 仿 said: the first heard try grades its words (on the first try of the stage); the best one counts;
   /// a pass moves on by itself after a moment (not with TalkBack, which reads the score first)
-  void _said(int score, [List<bool>? ok]) {
-    lastOk = ok;
+  void _said(int score, [SpeakResult? r]) {
+    lastOk = r?.ok;
+    lastTone = r?.toneOff;
     final n = (said[i] ?? 0) + 1;
     said[i] = n;
     if (n == 1) {
@@ -381,7 +388,7 @@ class StageScreenState extends State<StageScreen> {
     _autoNext?.cancel();
     _pace++;
     typing = playing = false;
-    lastOk = null;
+    lastOk = lastTone = null;
     final b = followed ? 100 : (best[i] ?? 0);
     best[i] = math.max(best[i] ?? 0, b);
     quiz.first[i] = b >= ChapterQuiz.shadowPass && !helped.contains(i);
@@ -508,7 +515,8 @@ class StageScreenState extends State<StageScreen> {
   }
 
   /// a line of the dialogue with the aids of this level; [item] = the marked line of 仿 it stands for
-  Widget _line(BuildContext context, DLine d, int key, {int? item, VoidCallback? onPlay, Widget? extra}) => Bubble(
+  Widget _line(BuildContext context, DLine d, int key, {int? item, VoidCallback? onPlay, Widget? extra, bool dashed = false}) => Bubble(
+    dashed: dashed,
     who: d.learner ? l.learner : l.talkWhoFor(d.talkId),
     zh: d.zh,
     py: d.py,
@@ -950,11 +958,17 @@ class StageScreenState extends State<StageScreen> {
     final canTalk = lessonCanTalk();
     final help = helped.contains(i);
     final passedNow = b != null && b >= ChapterQuiz.shadowPass && !help;
-    final missed = [
-      if (lastOk != null)
-        for (var k = 0; k < q.ask.length; k++)
-          if (k < lastOk!.length && !lastOk![k] && isHan(q.ask[k])) q.ask[k],
-    ];
+    // the characters to say again: (character, only its tone was off), each once; a tone slip stays apart
+    final chs = q.ask.runes.map(String.fromCharCode).toList();
+    final again = <String, bool>{};
+    if (lastOk != null) {
+      for (var k = 0; k < chs.length && k < lastOk!.length; k++) {
+        if (lastOk![k] || !isHan(chs[k])) continue;
+        final tone = lastTone != null && k < lastTone!.length && lastTone![k];
+        again[chs[k]] = (again[chs[k]] ?? true) && tone;
+      }
+    }
+    final missed = again.keys.toList();
     final mic = canTalk
         ? TiruMic(
             key: ValueKey('mic$tries-$i'),
@@ -1004,6 +1018,8 @@ class StageScreenState extends State<StageScreen> {
               d,
               i,
               item: i,
+              // the learner's own line waits in a dashed bubble until it is said well
+              dashed: d.learner && !passedNow,
               onPlay: lessonCanHear() ? () => _sayLine(replay: true) : null,
               extra: Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -1034,23 +1050,33 @@ class StageScreenState extends State<StageScreen> {
                           spacing: 6,
                           runSpacing: 6,
                           children: [
-                            for (final h in missed.toSet())
+                            for (final h in missed)
                               Press(
                                 onTap: lessonCanHear() ? () => lessonSay(h) : null,
-                                label: h,
+                                label: again[h]! ? '$h, ${t.lsToneOff}' : h,
                                 child: Container(
                                   constraints: const BoxConstraints(minWidth: lessonTap, minHeight: lessonTap),
-                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
                                     color: p.cardC,
                                     borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: p.gold, width: 1.5),
+                                    border: Border.all(color: again[h]! ? th.acc : p.gold, width: 1.5),
                                   ),
                                   // as wide as the character (an aligned Container would stretch over the row)
                                   child: Align(
                                     widthFactor: 1,
                                     heightFactor: 1,
-                                    child: Text(h, style: F.s(20, family: F.hz, c: p.fg)),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(h, style: F.s(20, family: F.hz, c: p.fg, h: 1.2)),
+                                        // said, but in another tone
+                                        if (again[h]!)
+                                          ExcludeSemantics(
+                                            child: Text(t.lsToneOff, style: F.s(11, w: FontWeight.w700, c: th.acc, h: 1.1)),
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1232,7 +1258,7 @@ class TiruScore extends StatelessWidget {
 class TiruMic extends StatefulWidget {
   final String target;
   final bool enabled, small;
-  final void Function(int score, List<bool> ok) onScore;
+  final void Function(int score, SpeakResult r) onScore;
   const TiruMic({super.key, required this.target, required this.onScore, this.enabled = true, this.small = false});
 
   /// how long it listens for [target]
@@ -1282,7 +1308,7 @@ class _TiruMicState extends State<TiruMic> {
     }
     final sc = speakScore(r, widget.target);
     sc >= ChapterQuiz.shadowPass ? Hx.ok() : Hx.no();
-    widget.onScore(sc, r.ok);
+    widget.onScore(sc, r);
   }
 
   @override

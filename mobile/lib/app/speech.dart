@@ -23,7 +23,11 @@ class SpeakResult {
   /// number of heard hanzi (used to apply a mild excess-insertion penalty)
   final int heardHan;
 
-  const SpeakResult(this.ok, this.heard, {this.heardHan = 0});
+  /// per character of the target: missed, but heard in the right syllable with another tone (the tone to work on,
+  /// apart from a character not said); empty on easy, where any tone counts
+  final List<bool> toneOff;
+
+  const SpeakResult(this.ok, this.heard, {this.heardHan = 0, this.toneOff = const []});
   int get right => ok.where((x) => x).length;
   bool get all => ok.every((x) => x);
 
@@ -278,7 +282,13 @@ SpeakResult scoreSpeech(
       bestScore = sc;
     }
   }
-  return best!;
+  final b = best!;
+  if (level == 'e' || b.all) return b;
+  // the same guess marked in any tone: what it hears there but not in the right tone is a tone slip
+  final hc = b.heard.runes.map(String.fromCharCode).where(isHan).toList();
+  final anyTone = _align(tc, hc, 'e', cs, targetSyls: targetSyls);
+  final off = [for (var k = 0; k < tc.length; k++) isHan(tc[k]) && !b.ok[k] && anyTone[k]];
+  return off.contains(true) ? SpeakResult(b.ok, b.heard, heardHan: b.heardHan, toneOff: off) : b;
 }
 
 /// Edit-distance alignment of the target's hanzi with the heard hanzi.

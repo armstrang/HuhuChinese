@@ -1955,6 +1955,7 @@ Object.assign(I18N.id, {
   lsGoodLbl: 'Bagus',
   lsNotYetLbl: 'Belum mahir',
   lsAgainHan: 'Latih lagi:',
+  lsToneOff: 'nada',
   lsTyping: 'Sedang mengetik',
   lsPracticeScore: n => `Latihan: nilai ${n}. Nilai baris ini tidak berubah.`,
   lsAidPy: 'Lihat pinyin',

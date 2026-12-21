@@ -1956,6 +1956,7 @@ Object.assign(I18N.en, {
   lsGoodLbl: 'Good',
   lsNotYetLbl: 'Not there yet',
   lsAgainHan: 'Practise again:',
+  lsToneOff: 'tone',
   lsTyping: 'Typing',
   lsPracticeScore: n => `Practice: ${n}. This line's score stays as it was.`,
   lsAidPy: 'Show pinyin',

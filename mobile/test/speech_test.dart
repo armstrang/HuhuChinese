@@ -28,6 +28,14 @@ void main() {
     expect(scoreSpeech('出来', ['除来'], 'e', cs).ok, [true, true]);
   });
 
+  test('a character heard in its syllable but another tone is a tone slip, apart from one not said', () {
+    final r = scoreSpeech('出来我喜欢你', ['除来我欢你'], 'n', cs);
+    expect(r.ok, [false, true, true, false, true, true]);
+    expect(r.toneOff, [true, false, false, false, false, false], reason: '除 is chú, said for 出 chū; 喜 was not said');
+    expect(scoreSpeech('出来', ['出来'], 'n', cs).toneOff, isEmpty);
+    expect(scoreSpeech('出来', ['除来'], 'e', cs).toneOff, isEmpty, reason: 'any tone counts on easy');
+  });
+
   test('a missing character is marked, the rest stay aligned', () {
     final r = scoreSpeech('我喜欢你', ['我欢你'], 'n', cs);
     expect(r.ok, [true, false, true, true]);
