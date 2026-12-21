@@ -98,7 +98,9 @@ jobs:
           rm -rf test/golden_ref test/failures
           if git fetch --depth=1 origin goldens-ref 2>/dev/null; then
             mkdir -p test/golden_ref
-            git archive FETCH_HEAD | tar -x -C test/golden_ref
+            # from the repository root: run inside mobile/, git archive keeps only mobile/ of the tree (and goldens-ref
+            # has its images at its root), so nothing was ever compared before (21 Dec 2026)
+            git -C .. archive FETCH_HEAD | tar -x -C test/golden_ref
             echo "references: $(ls test/golden_ref/*.png | wc -l) from goldens-ref $(git rev-parse --short FETCH_HEAD)" > ../ci-out/golden.txt
           else
             echo "references: none (no branch goldens-ref yet: run the workflow Refresh goldens)" > ../ci-out/golden.txt
