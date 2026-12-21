@@ -35,8 +35,11 @@ TRAP_KINDS = {'avoid', 'order', 'overgen', 'omit', 'choice'}
 HAN = re.compile(r'[㐀-鿿]+')
 HAN1 = re.compile(r'[㐀-鿿]')
 SINGLE = {'scene', 'cast', 'narr', 'task', 'try', 'kw', 'pat', 'msg', 'reply', 'rkw', 'new', 'nkw', 'nreply', 'story',
-          'allow', 'place'}
-MULTI = {'spot', 'make', 'trap', 'pair'}
+          'allow', 'place', 'notice', 'nbody', 'picbuild'}
+MULTI = {'spot', 'make', 'trap', 'pair', 'pickpic', 'nq'}
+NOTICE_KINDS = {'email', 'notice'}
+# picture items (content v2, plan v8): length of a notice body in hanzi per level
+NOTICE_LEN = {4: (40, 100), 5: (60, 120), 6: (70, 130)}
 
 
 def secret_words():
@@ -59,6 +62,19 @@ def line6(parts, where, problems):
         problems.append('%s: needs 汉字 | pinyin | id | en | th | vi' % where)
         return {'zh': parts[0] if parts else '', 'py': '', 'tr': {}}
     return {'zh': parts[0], 'py': parts[1], 'tr': dict(zip(LANGS, parts[2:]))}
+
+
+def abc(parts, where, problems):
+    """A=… | B=… | C=… | ans → (options, index)"""
+    opts = []
+    for k, p in zip('ABC', parts[:3]):
+        if not p.startswith(k + '='):
+            problems.append('%s: option %s must start with %s=' % (where, k, k))
+        opts.append(p[2:].strip())
+    if parts[3] not in ('A', 'B', 'C'):
+        problems.append('%s: ans must be A, B or C' % where)
+        return opts, 0
+    return opts, 'ABC'.index(parts[3])
 
 
 def words(val):
@@ -160,6 +176,41 @@ def parse_block(cid, lines, problems):
             q['opts'] = opts
             q['ans'] = 'ABC'.index(parts[9]) if parts[9] in ('A', 'B', 'C') else 0
             b['story'] = q
+        elif key == 'pickpic':
+            # listen, then pick the picture: a line of the chapter's dialogue (talk:turn:part) and three word pictures
+            if len(parts) != 11:
+                problems.append('%s: needs talk:turn:part | 汉字 | pinyin | A=… | B=… | C=… | ans | id | en | th | vi'
+                                % where)
+                continue
+            opts, ans = abc(parts[3:7], where, problems)
+            b.setdefault('pickpic', []).append({'ref': parts[0], 'zh': parts[1], 'py': parts[2], 'opts': opts,
+                                                'ans': ans, 'why': dict(zip(LANGS, parts[7:]))})
+        elif key == 'notice':
+            # an email or a notice to read (HSK 4–6): kind | from (cast id or a role's hanzi) | title | id | en | th | vi
+            if len(parts) != 7 or parts[0] not in NOTICE_KINDS:
+                problems.append('%s: needs email|notice | from | 汉字 title | id | en | th | vi' % where)
+                continue
+            b['notice'] = {'kind': parts[0], 'who': parts[1], 'title': {'zh': parts[2], 'tr': dict(zip(LANGS, parts[3:]))}}
+        elif key == 'nbody':
+            b['nbody'] = line6(parts, where, problems)
+        elif key == 'nq':
+            if len(parts) != 14:
+                problems.append('%s: needs 汉字 | pinyin | id | en | th | vi | A=… | B=… | C=… | ans | id | en | th | vi'
+                                % where)
+                continue
+            q = line6(parts[:6], where, problems)
+            q['opts'], q['ans'] = abc(parts[6:10], where, problems)
+            q['why'] = dict(zip(LANGS, parts[10:]))
+            b.setdefault('nq', []).append(q)
+        elif key == 'picbuild':
+            # a word picture + a given word → one sentence (HSK 4–6, step 写)
+            if len(parts) != 13:
+                problems.append('%s: needs picture | word | 汉字 | pinyin | id | en | th | vi | ok ; ok | id | en | th | vi'
+                                % where)
+                continue
+            ok = [parts[2]] + [a.strip() for a in parts[8].split(';') if a.strip()]
+            b['picbuild'] = {'pic': parts[0], 'word': parts[1], 'zh': parts[2], 'py': parts[3],
+                             'tr': dict(zip(LANGS, parts[4:8])), 'ok': ok, 'why': dict(zip(LANGS, parts[9:]))}
         else:
             problems.append('%s: unknown key' % where)
     return b
@@ -388,7 +439,59 @@ def chinese_of(b):
         out += [b['story']['zh']] + b['story']['opts']
     for p in b.get('pick', []):
         out += [p['say']['zh'], p['back']['zh']]
+    for p in b.get('pickpic', []):
+        out += [p['zh']] + p['opts']
+    if 'notice' in b:
+        out.append(b['notice']['title']['zh'])
+        if ROLE_HAN.fullmatch(b['notice']['who']):
+            out.append(b['notice']['who'])  # a role's name, shown as the sender
+    if 'nbody' in b:
+        out.append(b['nbody']['zh'])
+    for q in b.get('nq', []):
+        out += [q['zh']] + q['opts']
+    if 'picbuild' in b:
+        out += b['picbuild']['ok'] + [b['picbuild']['word'], b['picbuild']['pic']]
     return out
+
+
+ROLE_HAN = re.compile(r'[㐀-鿿]+')
+WORD_PICS = None
+
+
+def word_pics():
+    """hanzi of the word pictures (content/art/manifest.tsv rows L1…L4)"""
+    global WORD_PICS
+    if WORD_PICS is None:
+        WORD_PICS = set()
+        path = os.path.join(ROOT, 'content', 'art', 'manifest.tsv')
+        if os.path.isfile(path):
+            for raw in open(path, encoding='utf8'):
+                c = raw.split('\t')
+                if len(c) > 1 and re.fullmatch(r'L\d', c[0]):
+                    WORD_PICS.add(c[1])
+    return WORD_PICS
+
+
+def talk_line(ref):
+    """talk:turn:part → (text, translations, clip name or None) from content/speak/daily_talk.json"""
+    global TALKS
+    if TALKS is None:
+        TALKS = {t['id']: t for t in json.load(open(DAILY, encoding='utf8'))}
+    m = re.fullmatch(r'(h\d-\d\d):([0-4]):(zh|ex)', ref)
+    if not m or m.group(1) not in TALKS:
+        return None
+    t, turn, part = TALKS[m.group(1)], int(m.group(2)), m.group(3)
+    if turn == 4:
+        if part != 'zh':
+            return None
+        return t['close']['zh'], t['close'].get('tr', {}), '%s-4-zh' % t['id']
+    u = t['turns'][turn]
+    if part == 'zh':
+        return u['zh'], u.get('tr', {}), '%s-%d-zh' % (t['id'], turn)
+    return u['ex'], u.get('exTr', {}), None
+
+
+TALKS = None
 
 
 def check(cid, b, ctx, problems):
@@ -454,6 +557,56 @@ def check(cid, b, ctx, problems):
         problems.append("%s: at most 2 picks per turn (3 choices with the dialogue's own)" % cid)
     if 'make' in b and len(b['make']) != 2:
         problems.append('%s: make wants 2 lines' % cid)
+    check_pictures(cid, lv, b, chs, problems)
+
+
+def check_pictures(cid, lv, b, chs, problems):
+    """the picture items: a pickpic line is the chapter's own dialogue line (its text, translation and clip come from
+    daily_talk.json), every option has a word picture and only the answer is said in the line; a notice comes with
+    its body and 1–2 questions from HSK 4; a picbuild sentence says the given word and the picture's thing"""
+    pics = word_pics()
+    for i, p in enumerate(b.get('pickpic', [])):
+        got = talk_line(p['ref'])
+        if got is None or p['ref'].split(':')[0] not in chs.get(cid, []):
+            problems.append('%s: pickpic %s is no line of the chapter\'s dialogues' % (cid, p['ref']))
+            continue
+        if got[0] != p['zh']:
+            problems.append('%s: pickpic %s says %s, the dialogue %s' % (cid, p['ref'], p['zh'], got[0]))
+        p['tr'] = got[1]
+        if got[2]:
+            p['clip'] = got[2]
+        for o in p['opts']:
+            if pics and o not in pics:
+                problems.append('%s: pickpic option %s has no word picture' % (cid, o))
+        said = [o for o in p['opts'] if o in p['zh']]
+        if said != [p['opts'][p['ans']]]:
+            problems.append('%s: pickpic %s: the line must say the answer and no other option (%s)'
+                            % (cid, p['ref'], ' '.join(said) or '-'))
+    has = [k for k in ('notice', 'nbody', 'nq') if k in b]
+    if has and lv < 4:
+        problems.append('%s: notices start at HSK 4' % cid)
+    if has and len(has) != 3:
+        problems.append('%s: a notice needs notice:, nbody: and nq: (has %s)' % (cid, ' '.join(has)))
+    if 'nbody' in b:
+        n = len(HAN1.findall(b['nbody']['zh']))
+        lo, hi = NOTICE_LEN.get(lv, (0, 999))
+        if not lo <= n <= hi:
+            problems.append('%s: notice body has %d hanzi, wants %d–%d' % (cid, n, lo, hi))
+    if 'nq' in b and not 1 <= len(b['nq']) <= 2:
+        problems.append('%s: nq wants 1–2 questions' % cid)
+    if 'notice' in b:
+        who = b['notice']['who']
+        if not ROLE_HAN.fullmatch(who) and who not in cast_ids():
+            problems.append('%s: notice from unknown cast id %s' % (cid, who))
+    if 'picbuild' in b:
+        pb = b['picbuild']
+        if lv < 4:
+            problems.append('%s: picbuild starts at HSK 4' % cid)
+        if pics and pb['pic'] not in pics:
+            problems.append('%s: picbuild picture %s has no word picture' % (cid, pb['pic']))
+        for s in pb['ok']:
+            if pb['word'] not in s or pb['pic'] not in s:
+                problems.append('%s: picbuild sentence %s must say %s and %s' % (cid, s, pb['word'], pb['pic']))
 
 
 def build(src=SRC):

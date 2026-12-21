@@ -32,6 +32,7 @@ pair: 认识 知道
 story: 你明天去学校做什么？ | Nǐ míngtiān qù xuéxiào zuò shénme? | Besok kamu ke kampus untuk apa? | What are you going to do at school tomorrow? | พรุ่งนี้คุณไปโรงเรียนทำอะไร | Mai bạn đến trường làm gì? | A=看电影 | B=学汉语 | C=吃饭 | B
 pick: 2 | 我学习汉语一年了。 | Wǒ xuéxí Hànyǔ yì nián le. | Saya sudah belajar bahasa Mandarin satu tahun. | I have been studying Chinese for a year. | {PHOM}เรียนภาษาจีนมาหนึ่งปีแล้ว{KRAP} | Tôi học tiếng Trung được một năm rồi. | 一年了？你的汉语很好！ | Yì nián le? Nǐ de Hànyǔ hěn hǎo! | Satu tahun? Bahasa Mandarinmu bagus! | A year? Your Chinese is good! | หนึ่งปีแล้วเหรอ ภาษาจีนของคุณดีมากครับ | Một năm rồi à? Tiếng Trung của bạn tốt lắm!
 pick: 2 | 我学习汉语三个星期了。 | Wǒ xuéxí Hànyǔ sān gè xīngqī le. | Saya baru belajar bahasa Mandarin tiga minggu. | I have been studying Chinese for three weeks. | {PHOM}เรียนภาษาจีนมาสามสัปดาห์แล้ว{KRAP} | Tôi học tiếng Trung được ba tuần rồi. | 三个星期？没关系，我们都是同学！ | Sān gè xīngqī? Méi guānxi, wǒmen dōu shì tóngxué! | Tiga minggu? Tidak apa-apa, kita teman sekelas! | Three weeks? No worries, we are classmates! | สามสัปดาห์เหรอ ไม่เป็นไรครับ เราเป็นเพื่อนร่วมชั้นกัน | Ba tuần à? Không sao, chúng ta là bạn cùng lớp mà!
+pickpic: h1-01:4:zh | 太好了，那我们学校见！ | Tài hǎo le, nà wǒmen xuéxiào jiàn! | A=包子 | B=电视 | C=学校 | C | Kalimatnya menyebut 学校 (sekolah); 包子 dan 电视 tidak disebut. | The line says 学校 (school); 包子 and 电视 aren't mentioned. | ประโยคพูดถึง 学校 (โรงเรียน) ไม่ได้พูดถึง 包子 กับ 电视 | Câu nói có 学校 (trường học); không nhắc đến 包子 và 电视.
 
 ## h1-02
 scene: h1-02
@@ -61,6 +62,8 @@ pair: 包子 饺子
 story: 谁请你吃饭？ | Shéi qǐng nǐ chīfàn? | Siapa yang mengajakmu makan? | Who takes you out to eat? | ใครชวนคุณไปกินข้าว | Ai mời bạn đi ăn? | A=王丹 | B=艾娜 | C=苏海蜜 | C
 pick: 1 | 我想喝一杯水。 | Wǒ xiǎng hē yì bēi shuǐ. | Saya mau minum segelas air. | I would like a glass of water. | {PHOM}ขอน้ำเปล่าหนึ่งแก้ว{KRAP} | Tôi muốn uống một cốc nước. | 好的，一杯水。 | Hǎo de, yì bēi shuǐ. | Baik, segelas air. | Sure, a glass of water. | ได้ค่ะ น้ำหนึ่งแก้วค่ะ | Vâng, một cốc nước.
 pick: 1 | 请给我一杯热茶。 | Qǐng gěi wǒ yì bēi rè chá. | Tolong beri saya segelas teh panas. | A cup of hot tea, please. | ขอชาร้อนหนึ่งแก้ว{KRAP} | Cho tôi một cốc trà nóng. | 好的，一杯热茶。 | Hǎo de, yì bēi rè chá. | Baik, segelas teh panas. | Sure, a cup of hot tea. | ได้ค่ะ ชาร้อนหนึ่งแก้วค่ะ | Vâng, một cốc trà nóng.
+pickpic: h1-02:0:ex | 我想吃面条儿。 | Wǒ xiǎng chī miàn tiáor. | A=狗 | B=面条儿 | C=女儿 | B | Kalimatnya menyebut 面条儿 (mi); 狗 dan 女儿 tidak disebut. | The line says 面条儿 (noodles); 狗 and 女儿 aren't mentioned. | ประโยคพูดถึง 面条儿 (บะหมี่) ไม่ได้พูดถึง 狗 กับ 女儿 | Câu nói có 面条儿 (mì); không nhắc đến 狗 và 女儿.
+pickpic: h1-02:1:ex | 请给我一些茶。 | Qǐng gěi wǒ yìxiē chá. | A=歌 | B=朋友 | C=茶 | C | Kalimatnya menyebut 茶 (teh); 歌 dan 朋友 tidak disebut. | The line says 茶 (tea); 歌 and 朋友 aren't mentioned. | ประโยคพูดถึง 茶 (ชา) ไม่ได้พูดถึง 歌 กับ 朋友 | Câu nói có 茶 (trà); không nhắc đến 歌 và 朋友.
 
 ## h1-03
 scene: h1-03
@@ -90,6 +93,8 @@ pair: 多少 几
 story: 苹果多少钱一个？ | Píngguǒ duōshao qián yí ge? | Satu apel berapa harganya? | How much is one apple? | แอปเปิลลูกละเท่าไหร่ | Táo bao nhiêu tiền một quả? | A=一块 | B=两块 | C=十块 | B
 pick: 3 | 不要了，谢谢。 | Bú yào le, xièxie. | Tidak usah, terima kasih. | No, thank you. | ไม่เอาแล้ว{KRAP} ขอบคุณ{KRAP} | Thôi, cảm ơn. | 好，没关系。 | Hǎo, méi guānxi. | Oke, tidak apa-apa. | Okay, no problem. | ได้ครับ ไม่เป็นไรครับ | Được, không sao.
 pick: 3 | 我明天再来买。 | Wǒ míngtiān zài lái mǎi. | Besok saya datang beli lagi. | I will come back tomorrow to buy it. | พรุ่งนี้{PHOM}จะมาซื้ออีก{KRAP} | Mai tôi lại đến mua. | 好的，明天见！ | Hǎo de, míngtiān jiàn! | Baik, sampai besok! | Sure, see you tomorrow! | ได้เลยครับ พรุ่งนี้เจอกันครับ | Được, mai gặp nhé!
+pickpic: h1-03:0:zh | 你好！请问你想买什么水果？ | Nǐhǎo! qǐngwèn nǐ xiǎng mǎi shénme shuǐguǒ? | A=水果 | B=衣服 | C=杯子 | A | Kalimatnya menyebut 水果 (buah-buahan); 衣服 dan 杯子 tidak disebut. | The line says 水果 (fruit); 衣服 and 杯子 aren't mentioned. | ประโยคพูดถึง 水果 (ผลไม้) ไม่ได้พูดถึง 衣服 กับ 杯子 | Câu nói có 水果 (hoa quả); không nhắc đến 衣服 và 杯子.
+pickpic: h1-03:1:ex | 我看一下，苹果多少钱一个？ | Wǒ kàn yíxià, píngguǒ duōshao qián yí gè? | A=面条儿 | B=电影 | C=钱 | C | Kalimatnya menyebut 钱 (uang); 面条儿 dan 电影 tidak disebut. | The line says 钱 (money); 面条儿 and 电影 aren't mentioned. | ประโยคพูดถึง 钱 (เงิน) ไม่ได้พูดถึง 面条儿 กับ 电影 | Câu nói có 钱 (tiền); không nhắc đến 面条儿 và 电影.
 
 ## h1-04
 scene: h1-04
@@ -119,6 +124,7 @@ pair: 半 一半
 story: 你们明天几点见？ | Nǐmen míngtiān jǐ diǎn jiàn? | Besok kalian ketemu jam berapa? | What time are you meeting tomorrow? | พรุ่งนี้พวกคุณเจอกันกี่โมง | Mai các bạn gặp nhau lúc mấy giờ? | A=上午十点半 | B=下午三点 | C=下午两点 | B
 pick: 0 | 现在十点三十五分。 | Xiànzài shí diǎn sānshíwǔ fēn. | Sekarang jam sepuluh lewat tiga puluh lima. | It is 10:35 now. | ตอนนี้สิบโมงสามสิบห้านาที{KRAP} | Bây giờ là mười giờ ba mươi lăm phút. | 好，十点多了。 | Hǎo, shí diǎn duō le. | Oke, sudah lewat jam sepuluh. | Okay, it is past ten. | โอเค สิบโมงกว่าแล้วค่ะ | Được, hơn mười giờ rồi.
 pick: 0 | 我看看，十点半了。 | Wǒ kànkan, shí diǎn bàn le. | Saya lihat dulu, sudah setengah sebelas. | Let me see, it is half past ten. | ขอดูก่อนนะ{KRAPQ} สิบโมงครึ่งแล้ว{KRAP} | Để tôi xem, mười rưỡi rồi. | 好，我知道了。 | Hǎo, wǒ zhīdào le. | Oke, aku tahu sekarang. | Okay, got it. | โอเค รู้แล้วค่ะ | Được, tôi biết rồi.
+pickpic: h1-04:3:zh | 好！我们在哪儿见？在电影院吗？ | Hǎo! Wǒmen zài nǎr jiàn? Zài diànyǐngyuàn ma? | A=儿子 | B=电影院 | C=学生 | B | Kalimatnya menyebut 电影院 (bioskop); 儿子 dan 学生 tidak disebut. | The line says 电影院 (cinema); 儿子 and 学生 aren't mentioned. | ประโยคพูดถึง 电影院 (โรงภาพยนตร์) ไม่ได้พูดถึง 儿子 กับ 学生 | Câu nói có 电影院 (rạp chiếu phim); không nhắc đến 儿子 và 学生.
 
 ## h1-05
 scene: h1-05
@@ -148,6 +154,8 @@ pair: 姐姐 妹妹
 story: 你家有几口人？ | Nǐ jiā yǒu jǐ kǒu rén? | Keluargamu ada berapa orang? | How many people are in your family? | ครอบครัวคุณมีกี่คน | Nhà bạn có mấy người? | A=三口 | B=四口 | C=五口 | B
 pick: 3 | 星期天我在家看书。 | Xīngqītiān wǒ zài jiā kàn shū. | Hari Minggu saya membaca buku di rumah. | On Sundays I read at home. | วันอาทิตย์{PHOM}อ่านหนังสืออยู่บ้าน{KRAP} | Chủ nhật tôi ở nhà đọc sách. | 看书？你很喜欢学习！ | Kàn shū? Nǐ hěn xǐhuan xuéxí! | Baca buku? Kamu rajin sekali ya! | Reading? You really like learning! | อ่านหนังสือเหรอ ชอบเรียนจริงๆ นะครับ | Đọc sách à? Bạn chăm học thật!
 pick: 3 | 我家人不在这儿，我给他们打电话。 | Wǒ jiārén bú zài zhèr, wǒ gěi tāmen dǎ diànhuà. | Keluargaku tidak di sini, aku menelepon mereka. | My family is not here, so I call them. | ครอบครัว{PHOM}ไม่ได้อยู่ที่นี่ {PHOM}โทรหาพวกเขา{KRAP} | Gia đình tôi không ở đây, tôi gọi điện cho họ. | 他们会很高兴的！ | Tāmen huì hěn gāoxìng de! | Mereka pasti senang! | They will be really happy! | พวกเขาคงดีใจมากครับ | Họ sẽ vui lắm!
+pickpic: h1-05:1:zh | 你现在是学生吗？ | Nǐ xiànzài shì xuéshēng ma? | A=学生 | B=火车 | C=狗 | A | Kalimatnya menyebut 学生 (siswa); 火车 dan 狗 tidak disebut. | The line says 学生 (student); 火车 and 狗 aren't mentioned. | ประโยคพูดถึง 学生 (นักเรียน) ไม่ได้พูดถึง 火车 กับ 狗 | Câu nói có 学生 (học sinh); không nhắc đến 火车 và 狗.
+pickpic: h1-05:2:zh | 你喜欢现在的学校吗？ | Nǐ xǐhuan xiànzài de xuéxiào ma? | A=歌 | B=学校 | C=牛奶 | B | Kalimatnya menyebut 学校 (sekolah); 歌 dan 牛奶 tidak disebut. | The line says 学校 (school); 歌 and 牛奶 aren't mentioned. | ประโยคพูดถึง 学校 (โรงเรียน) ไม่ได้พูดถึง 歌 กับ 牛奶 | Câu nói có 学校 (trường học); không nhắc đến 歌 và 牛奶.
 
 ## h1-06
 scene: h1-06
@@ -177,6 +185,8 @@ pair: 哪儿 那儿
 story: 你和艾娜想去哪儿？ | Nǐ hé Ài Nà xiǎng qù nǎr? | Kamu dan 艾娜 mau ke mana? | Where do you and 艾娜 want to go? | คุณกับ 艾娜 อยากไปที่ไหน | Bạn và 艾娜 muốn đi đâu? | A=书店 | B=医院 | C=学校 | A
 pick: 2 | 去，请问怎么去？ | Qù, qǐngwèn zěnme qù? | Iya, ke sana lewat mana? | Yes, how do I get there? | ไป{KRAP} ไปยังไง{KRAPQ} | Có, đi thế nào ạ? | 你听我说。 | Nǐ tīng wǒ shuō. | Dengar ya, aku jelaskan. | Listen, I will explain. | ฟังนะคะ เดี๋ยวบอกให้ค่ะ | Bạn nghe tôi nói nhé.
 pick: 2 | 不去了，我要回家。 | Bú qù le, wǒ yào huí jiā. | Tidak jadi, saya mau pulang. | No, I am going home. | ไม่ไปแล้ว{KRAP} {PHOM}จะกลับบ้าน{KRAP} | Không đi nữa, tôi về nhà. | 好的，再见！ | Hǎo de, zàijiàn! | Baik, sampai jumpa! | Okay, goodbye! | ได้ค่ะ ลาก่อนค่ะ | Vâng, tạm biệt!
+pickpic: h1-18:2:zh | 你现在还要去电影院吗？ | Nǐ xiànzài hái yào qù diànyǐngyuàn ma? | A=茶 | B=电影院 | C=同学 | B | Kalimatnya menyebut 电影院 (bioskop); 茶 dan 同学 tidak disebut. | The line says 电影院 (cinema); 茶 and 同学 aren't mentioned. | ประโยคพูดถึง 电影院 (โรงภาพยนตร์) ไม่ได้พูดถึง 茶 กับ 同学 | Câu nói có 电影院 (rạp chiếu phim); không nhắc đến 茶 và 同学.
+pickpic: h1-18:3:zh | 电影院在那边，饭店的前边。还有问题吗？ | Diànyǐngyuàn zài nàbiān, fàndiàn de qiánbiān. Hái yǒu wèntí ma? | A=饺子 | B=桌子 | C=饭店 | C | Kalimatnya menyebut 饭店 (restoran); 饺子 dan 桌子 tidak disebut. | The line says 饭店 (restaurant); 饺子 and 桌子 aren't mentioned. | ประโยคพูดถึง 饭店 (ร้านอาหาร) ไม่ได้พูดถึง 饺子 กับ 桌子 | Câu nói có 饭店 (nhà hàng); không nhắc đến 饺子 và 桌子.
 
 ## h1-07
 scene: h1-07
@@ -205,6 +215,7 @@ pair: 坐 做
 story: 去那儿多少钱？ | Qù nàr duōshao qián? | Berapa ongkos ke sana? | How much does it cost to go there? | ไปที่นั่นราคาเท่าไร | Đi đến đó bao nhiêu tiền? | A=两块 | B=四块 | C=十块 | B
 pick: 0 | 我去学校。 | Wǒ qù xuéxiào. | Ke sekolah. | To the school. | ไปโรงเรียน{KRAP} | Tôi đi đến trường. | 去学校，是吧？ | Qù xuéxiào, shì ba? | Ke sekolah, ya? | To the school, right? | ไปโรงเรียนใช่ไหมครับ | Đi đến trường phải không?
 pick: 0 | 我去医院。 | Wǒ qù yīyuàn. | Ke rumah sakit. | To the hospital. | ไปโรงพยาบาล{KRAP} | Tôi đi bệnh viện. | 去医院？你没事吧？ | Qù yīyuàn? Nǐ méi shì ba? | Ke rumah sakit? Kamu tidak apa-apa? | The hospital? Are you okay? | ไปโรงพยาบาลเหรอครับ ไม่เป็นอะไรใช่ไหมครับ | Đi bệnh viện à? Bạn không sao chứ?
+pickpic: h1-19:2:ex | 我不知道，请问火车几点开？ | Wǒ bù zhīdào, qǐngwèn huǒchē jǐ diǎn kāi? | A=同学 | B=妈妈 | C=火车 | C | Kalimatnya menyebut 火车 (kereta api); 同学 dan 妈妈 tidak disebut. | The line says 火车 (train); 同学 and 妈妈 aren't mentioned. | ประโยคพูดถึง 火车 (รถไฟ) ไม่ได้พูดถึง 同学 กับ 妈妈 | Câu nói có 火车 (tàu hỏa); không nhắc đến 同学 và 妈妈.
 
 ## h1-08
 scene: h1-08
@@ -234,6 +245,8 @@ pair: 很 太
 story: 下午天气怎么样？ | Xiàwǔ tiānqì zěnmeyàng? | Sore nanti cuacanya bagaimana? | What will the weather be like this afternoon? | บ่ายนี้อากาศจะเป็นยังไง | Chiều nay thời tiết thế nào? | A=会下雨 | B=会下雪 | C=很热 | A
 pick: 0 | 今天天气不太好，有点儿冷。 | Jīntiān tiānqì bú tài hǎo, yǒudiǎnr lěng. | Cuaca hari ini kurang bagus, agak dingin. | The weather is not great today, a bit cold. | วันนี้อากาศไม่ค่อยดี{KRAP} หนาวนิดหน่อย | Hôm nay thời tiết không đẹp lắm, hơi lạnh. | 是吗？谢谢你。 | Shì ma? Xièxie nǐ. | Oh ya? Makasih. | Really? Thanks. | จริงเหรอ ขอบคุณนะคะ | Vậy à? Cảm ơn bạn.
 pick: 0 | 今天很热！ | Jīntiān hěn rè! | Hari ini panas sekali! | It is really hot today! | วันนี้ร้อนมาก{KRAP} | Hôm nay nóng lắm! | 太热了！我要多喝水。 | Tài rè le! Wǒ yào duō hē shuǐ. | Panas sekali! Aku harus banyak minum. | So hot! I need to drink lots of water. | ร้อนมาก ฉันต้องดื่มน้ำเยอะๆ ค่ะ | Nóng quá! Tôi phải uống nhiều nước.
+pickpic: h1-07:1:zh | 下午会不会下雨？ | Xiàwǔ huì bu huì xiàyǔ? | A=学生 | B=下雨 | C=歌 | B | Kalimatnya menyebut 下雨 (hujan); 学生 dan 歌 tidak disebut. | The line says 下雨 (rain); 学生 and 歌 aren't mentioned. | ประโยคพูดถึง 下雨 (ฝนตก) ไม่ได้พูดถึง 学生 กับ 歌 | Câu nói có 下雨 (mưa); không nhắc đến 学生 và 歌.
+pickpic: h1-07:3:ex | 我去学校，我多穿一件衣服。 | Wǒ qù xuéxiào, wǒ duō chuān yí jiàn yīfu. | A=牛奶 | B=学校 | C=书 | B | Kalimatnya menyebut 学校 (sekolah); 牛奶 dan 书 tidak disebut. | The line says 学校 (school); 牛奶 and 书 aren't mentioned. | ประโยคพูดถึง 学校 (โรงเรียน) ไม่ได้พูดถึง 牛奶 กับ 书 | Câu nói có 学校 (trường học); không nhắc đến 牛奶 và 书.
 
 ## h1-09
 scene: h1-09
@@ -263,6 +276,8 @@ pair: 听 听见
 story: 你们星期天几点见？ | Nǐmen xīngqītiān jǐ diǎn jiàn? | Hari Minggu kalian ketemu jam berapa? | What time are you meeting on Sunday? | วันอาทิตย์พวกคุณเจอกันกี่โมง | Chủ nhật các bạn gặp nhau lúc mấy giờ? | A=上午九点 | B=上午十点 | C=下午九点 | A
 pick: 0 | 我喜欢在家做饭。 | Wǒ xǐhuan zài jiā zuò fàn. | Saya suka masak di rumah. | I like cooking at home. | {PHOM}ชอบทำอาหารที่บ้าน{KRAP} | Tôi thích nấu ăn ở nhà. | 你会做饭？我想去你家吃！ | Nǐ huì zuò fàn? Wǒ xiǎng qù nǐ jiā chī! | Kamu bisa masak? Aku mau makan di rumahmu! | You can cook? I want to eat at your place! | ทำอาหารเป็นด้วยเหรอ ฉันอยากไปกินที่บ้านคุณค่ะ | Bạn biết nấu ăn à? Tôi muốn đến nhà bạn ăn!
 pick: 0 | 我喜欢和朋友去喝茶。 | Wǒ xǐhuan hé péngyou qù hē chá. | Saya suka minum teh bersama teman. | I like going for tea with friends. | {PHOM}ชอบไปดื่มชากับเพื่อน{KRAP} | Tôi thích đi uống trà với bạn bè. | 我也喜欢喝茶！ | Wǒ yě xǐhuan hē chá! | Aku juga suka minum teh! | I like tea too! | ฉันก็ชอบดื่มชาค่ะ | Tôi cũng thích uống trà!
+pickpic: h1-15:3:zh | 上午九点，我们在学校见，好吗？ | Shàngwǔ jiǔ diǎn, wǒmen zài xuéxiào jiàn, hǎo ma? | A=学校 | B=同学 | C=电话 | A | Kalimatnya menyebut 学校 (sekolah); 同学 dan 电话 tidak disebut. | The line says 学校 (school); 同学 and 电话 aren't mentioned. | ประโยคพูดถึง 学校 (โรงเรียน) ไม่ได้พูดถึง 同学 กับ 电话 | Câu nói có 学校 (trường học); không nhắc đến 同学 và 电话.
+pickpic: h1-15:0:ex | 我喜欢看电影和看书。 | Wǒ xǐhuan kàn diànyǐng hé kàn shū. | A=电影 | B=猫 | C=大学生 | A | Kalimatnya menyebut 电影 (film); 猫 dan 大学生 tidak disebut. | The line says 电影 (movie); 猫 and 大学生 aren't mentioned. | ประโยคพูดถึง 电影 (ภาพยนตร์) ไม่ได้พูดถึง 猫 กับ 大学生 | Câu nói có 电影 (phim); không nhắc đến 猫 và 大学生.
 
 ## h1-10
 scene: h1-10
@@ -291,4 +306,5 @@ pair: 吗 吧 呢
 story: 你们几点见？ | Nǐmen jǐ diǎn jiàn? | Kalian ketemu jam berapa? | What time do you meet? | พวกคุณเจอกันกี่โมง | Các bạn gặp nhau lúc mấy giờ? | A=五点 | B=六点 | C=七点 | B
 pick: 1 | 我们去吃中国菜吧。 | Wǒmen qù chī Zhōngguó cài ba. | Ayo makan masakan Tiongkok. | Let us have Chinese food. | ไปกินอาหารจีนกันเถอะ{KRAP} | Chúng ta đi ăn món Trung Quốc nhé. | 好，我也想吃中国菜！ | Hǎo, wǒ yě xiǎng chī Zhōngguó cài! | Oke, aku juga mau makan masakan Tiongkok! | Okay, I want Chinese food too! | ได้ ฉันก็อยากกินอาหารจีนค่ะ | Được, tôi cũng muốn ăn món Trung Quốc!
 pick: 1 | 我们去学校里的饭店吧。 | Wǒmen qù xuéxiào lǐ de fàndiàn ba. | Ayo ke restoran di dalam kampus. | Let us go to the restaurant at the school. | ไปร้านอาหารในมหาวิทยาลัยกันเถอะ{KRAP} | Chúng ta đến nhà hàng trong trường nhé. | 那个饭店的菜很好吃！ | Nàge fàndiàn de cài hěn hǎochī! | Masakan di restoran itu enak! | That restaurant's food is tasty! | ร้านนั้นอาหารอร่อยมากค่ะ | Món ăn ở nhà hàng đó ngon lắm!
-
+pickpic: h1-09:4:zh | 好，那我们六点在饭店见！ | Hǎo, nà wǒmen liù diǎn zài fàndiàn jiàn! | A=猫 | B=姐姐 | C=饭店 | C | Kalimatnya menyebut 饭店 (restoran); 猫 dan 姐姐 tidak disebut. | The line says 饭店 (restaurant); 猫 and 姐姐 aren't mentioned. | ประโยคพูดถึง 饭店 (ร้านอาหาร) ไม่ได้พูดถึง 猫 กับ 姐姐 | Câu nói có 饭店 (nhà hàng); không nhắc đến 猫 và 姐姐.
+pickpic: h1-09:1:ex | 我们去学校前边的饭店吧。 | Wǒmen qù xuéxiào qián biān de fàndiàn ba. | A=狗 | B=学校 | C=杯子 | B | Kalimatnya menyebut 学校 (sekolah); 狗 dan 杯子 tidak disebut. | The line says 学校 (school); 狗 and 杯子 aren't mentioned. | ประโยคพูดถึง 学校 (โรงเรียน) ไม่ได้พูดถึง 狗 กับ 杯子 | Câu nói có 学校 (trường học); không nhắc đến 狗 và 杯子.
