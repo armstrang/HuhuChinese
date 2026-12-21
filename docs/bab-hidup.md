@@ -98,6 +98,7 @@ pick: turn | 汉字 | pinyin | id | en | th | vi | 汉字 | pinyin | id | en | t
 rkw: 好 谢谢 帮                               keywords the reply must use (2–4)
 new: 汉字 situation line | pinyin | id | en | th | vi   step 6 new situation said by a cast member
 nkw: 词 词                                    keywords for the new-situation answer
+nreply: 汉字 example answer | pinyin | id | en | th | vi   你's model answer to new: (says every nkw word)
 pair: 遇到 见到                              confusable pair(s) for the quiz (one line each, space separated, 2–3)
 story: 汉字 question | pinyin | id | en | th | vi | A=… | B=… | C=… | ans  quiz item 7 (story understanding),
                                             options are short hanzi phrases, `ans` = A/B/C

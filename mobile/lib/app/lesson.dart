@@ -528,7 +528,7 @@ class LessonBuilder {
     // step 6: another moment at the place: the block's new line, or a later question of the same dialogue
     final sitQ = npcs[math.min(npcs.length - 1, d2.isNotEmpty ? 2 : 3)];
     final situation = blk.newLine != null
-        ? OpenTask(blk.newLine!, LLine('', '', const {}), blk.nkw, who: blk.newLine!.who)
+        ? OpenTask(blk.newLine!, blk.newReply ?? LLine('', '', const {}), blk.nkw, who: blk.newLine!.who)
         : fromTurn(sitQ);
 
     final newWords = revisit ? const <Word>[] : newFor(a, core, blk, d1);

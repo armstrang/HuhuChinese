@@ -24,6 +24,7 @@ reply: 我说从减少一次性塑料、自带水杯做起最容易坚持，再�
 rkw: 一次性 坚持 优先
 new: 我在犹豫要不要换电动车，可是我住的老小区没地方充电，你觉得值得吗？ | Wǒ zài yóuyù yào búyào huàn diàndòngchē, kěshì wǒ zhù de lǎo xiǎoqū méi dìfang chōngdiàn, nǐ juéde zhíde ma? | Aku ragu mau ganti mobil listrik atau tidak, tapi kompleks lamaku tidak ada tempat mengisi daya. Menurutmu layak? | I'm hesitating about switching to an electric car, but my old estate has nowhere to charge. Do you think it's worth it? | ฉันลังเลว่าจะเปลี่ยนเป็นรถไฟฟ้าดีไหม แต่หมู่บ้านเก่าที่ฉันอยู่ไม่มีที่ชาร์จ {NAI}ว่าคุ้มไหมคะ | Mình đang phân vân có nên đổi sang xe điện không, nhưng khu nhà cũ của mình không có chỗ sạc, cậu thấy có đáng không?
 nkw: 充电 补贴
+nreply: 如果有补贴就值得，不过你得先找到能充电的地方。 | Rúguǒ yǒu bǔtiē jiù zhídé, búguò nǐ děi xiān zhǎodào néng chōngdiàn de dìfang. | Kalau ada subsidi, layak; tapi kamu harus cari dulu tempat untuk mengisi daya. | It's worth it if there's a subsidy, but you'd need to find somewhere to charge first. | ถ้ามีเงินอุดหนุนก็คุ้ม แต่ต้องหาที่ชาร์จให้ได้ก่อน | Nếu có trợ cấp thì đáng, nhưng bạn phải tìm được chỗ sạc trước.
 pair: 政策 措施
 pair: 优先 首先
 story: 刘晓露买电动车最担心什么？ | Liú Xiǎolù mǎi diàndòngchē zuì dānxīn shénme? | Apa yang paling dikhawatirkan 刘晓露 soal membeli mobil listrik? | What worries 刘晓露 most about buying an electric car? | 刘晓露 กังวลเรื่องอะไรที่สุดเรื่องการซื้อรถยนต์ไฟฟ้า | 刘晓露 lo nhất điều gì khi mua xe điện? | A=车的颜色不好看 | B=开车太慢 | C=小区里没有地方充电 | C
@@ -49,6 +50,7 @@ reply: 当然要改。这正是本地化最容易被忽略的一环，请你帮�
 rkw: 忽略 本地化
 new: 说到明年的计划，你认为我们最应该提前准备应对哪种风险？ | Shuō dào míngnián de jìhuà, nǐ rènwéi wǒmen zuì yīnggāi tíqián zhǔnbèi yìngduì nǎ zhǒng fēngxiǎn? | Bicara soal rencana tahun depan, menurut Anda risiko apa yang paling perlu kita siapkan sejak awal? | Speaking of next year's plans, which risk do you think we should most prepare for in advance? | พูดถึงแผนปีหน้า คุณคิดว่าเราควรเตรียมรับมือความเสี่ยงแบบไหนล่วงหน้ามากที่สุดคะ | Nói đến kế hoạch năm sau, cậu cho rằng chúng ta nên chuẩn bị trước để đối phó với rủi ro nào nhất?
 nkw: 资金 风险
+nreply: 我认为最大的风险是资金，应该提前准备一笔钱。 | Wǒ rènwéi zuì dà de fēngxiǎn shì zījīn, yīnggāi tíqián zhǔnbèi yì bǐ qián. | Menurut saya risiko terbesar ada di dana; sebaiknya kita siapkan uang lebih awal. | I think the biggest risk is funding; we should set some money aside in advance. | {PHOM}คิดว่าความเสี่ยงที่ใหญ่ที่สุดคือเงินทุน ควรเตรียมเงินไว้ล่วงหน้า{KRAP} | Tôi cho rằng rủi ro lớn nhất là vốn, nên chuẩn bị trước một khoản tiền.
 pair: 忽略 忽视
 pair: 差异 差别
 story: 艾娜说印尼人常用什么付钱？ | Ài Nà shuō Yìnní rén chángyòng shénme fù qián? | Kata 艾娜, orang Indonesia biasanya bayar pakai apa? | According to 艾娜, what do people in Indonesia often pay with? | 艾娜 บอกว่าคนอินโดนีเซียมักจ่ายเงินด้วยอะไร | Theo 艾娜, người Indonesia thường trả tiền bằng gì? | A=现金 | B=电子钱包 | C=银行卡 | B
@@ -75,6 +77,7 @@ reply: 我理解你的感受。明天开会，我会先肯定双方的贡献，�
 rkw: 肯定 反馈
 new: 如果下个月的版本还是赶不完，你会怎么向我汇报？ | Rúguǒ xià gè yuè de bǎnběn háishi gǎn bù wán, nǐ huì zěnme xiàng wǒ huìbào? | Kalau versi bulan depan tetap tidak terkejar, bagaimana Anda akan melaporkannya ke saya? | If next month's version still can't be finished in time, how will you report it to me? | ถ้าเวอร์ชันเดือนหน้ายังทำไม่ทัน คุณจะรายงานฉันอย่างไรคะ | Nếu phiên bản tháng sau vẫn không kịp, cậu sẽ báo cáo với tôi thế nào?
 nkw: 原因 方案
+nreply: 我会先说明原因，再提出新的方案和完成时间。 | Wǒ huì xiān shuōmíng yuányīn, zài tíchū xīn de fāng'àn hé wánchéng shíjiān. | Saya akan menjelaskan penyebabnya dulu, lalu mengajukan rencana baru dan waktu selesainya. | I'd explain the reasons first, then propose a new plan and a finishing date. | {PHOM}จะอธิบายสาเหตุก่อน แล้วเสนอแผนใหม่กับเวลาที่จะเสร็จ{KRAP} | Tôi sẽ nói rõ nguyên nhân trước, rồi đưa ra phương án mới và thời gian hoàn thành.
 pair: 协调 调整
 pair: 尊重 尊敬
 story: 郑西莫觉得艾娜是什么样的人？ | Zhèng Xīmò juéde Àinà shì shénme yàng de rén? | Menurut 郑西莫, 艾娜 orang yang seperti apa? | What kind of person does 郑西莫 think 艾娜 is? | 郑西莫 คิดว่า 艾娜 เป็นคนแบบไหน | 郑西莫 thấy 艾娜 là người thế nào? | A=不太认真 | B=一向很认真，可能有点敏感 | C=很爱开玩笑 | B
@@ -100,6 +103,7 @@ reply: 肯定是骗子！正规平台不会向你要短信里的数字，千万�
 rkw: 透露 密码
 new: 你每天大概花多少时间刷手机？有没有给自己定一个时间限制？ | Nǐ měi tiān dàgài huā duōshao shíjiān shuā shǒujī? Yǒu méiyǒu gěi zìjǐ dìng yí gè shíjiān xiànzhì? | Tiap hari kamu kira-kira menghabiskan berapa lama main HP? Pernah menetapkan batas waktu untuk diri sendiri? | Roughly how much time do you spend scrolling on your phone every day? Have you set yourself a time limit? | แต่ละวัน{NAI}ใช้เวลาไถมือถือประมาณเท่าไร ตั้งเวลาจำกัดให้ตัวเองไว้ไหมครับ | Mỗi ngày cậu dành khoảng bao lâu lướt điện thoại? Có tự đặt giới hạn thời gian cho mình không?
 nkw: 限制 小时
+nreply: 以前大概两个小时，现在我给自己定了限制，每天最多一个小时。 | Yǐqián dàgài liǎng gè xiǎoshí, xiànzài wǒ gěi zìjǐ dìng le xiànzhì, měi tiān zuì duō yí gè xiǎoshí. | Dulu kira-kira dua jam; sekarang aku sudah membatasi diri, maksimal satu jam sehari. | It used to be about two hours. Now I've set myself a limit of one hour a day at most. | เมื่อก่อนประมาณสองชั่วโมง ตอนนี้เราตั้งข้อจำกัดให้ตัวเองแล้ว วันละไม่เกินหนึ่งชั่วโมง | Trước đây khoảng hai tiếng, giờ mình đã đặt giới hạn cho bản thân, mỗi ngày tối đa một tiếng.
 pair: 透露 透明
 pair: 隐私 秘密
 story: 客服让你马上做什么？ | Kèfú ràng nǐ mǎshàng zuò shénme? | Layanan pelanggan memintamu segera melakukan apa? | What does customer service ask you to do right away? | ฝ่ายบริการลูกค้าให้คุณทำอะไรทันที | Bộ phận chăm sóc khách hàng bảo bạn làm gì ngay? | A=修改密码 | B=说出短信里的数字 | C=马上买一部手机 | A
@@ -125,6 +129,7 @@ reply: 短期内受影响很正常。他们只模仿了表面，很难取代我�
 rkw: 模仿 取代
 new: 你打算推出会员系列，这需要多少成本？你预期多久能看到效果？ | Nǐ dǎsuàn tuīchū huìyuán xìliè, zhè xūyào duōshao chéngběn? Nǐ yùqī duōjiǔ néng kàndào xiàoguǒ? | Anda berencana meluncurkan seri keanggotaan. Butuh biaya berapa? Kapan Anda perkirakan hasilnya terlihat? | You plan to launch a membership range. How much will it cost, and how soon do you expect results? | คุณวางแผนจะออกระบบสมาชิก ต้องใช้ต้นทุนเท่าไร และคาดว่าจะเห็นผลเมื่อไรครับ | Cậu định ra mắt chuỗi hội viên, cần bao nhiêu chi phí? Cậu dự kiến bao lâu thấy hiệu quả?
 nkw: 成本 预期
+nreply: 成本大约五万，我预期三个月以后能看到效果。 | Chéngběn dàyuē wǔ wàn, wǒ yùqī sān gè yuè yǐhòu néng kàndào xiàoguǒ. | Biayanya sekitar lima puluh ribu; saya perkirakan hasilnya terlihat setelah tiga bulan. | The cost is about fifty thousand, and I expect to see results after three months. | ต้นทุนประมาณห้าหมื่น {PHOM}คาดว่าสามเดือนจะเห็นผล{KRAP} | Chi phí khoảng năm mươi nghìn, tôi dự kiến ba tháng sau sẽ thấy hiệu quả.
 pair: 模仿 模拟
 pair: 取代 代替
 story: 郑西莫让你先写什么，周五一起看？ | Zhèng Xīmò ràng nǐ xiān xiě shénme, zhōuwǔ yìqǐ kàn? | 郑西莫 memintamu menulis apa dulu untuk dilihat bersama hari Jumat? | What does 郑西莫 ask you to write first, to look at together on Friday? | 郑西莫 ให้คุณเขียนอะไรก่อน เพื่อดูด้วยกันวันศุกร์ | 郑西莫 bảo bạn viết gì trước để thứ Sáu cùng xem? | A=一封道歉信 | B=新产品的广告 | C=一份详细的计划 | C
@@ -151,6 +156,7 @@ reply: 我一般提前半个小时出门，避开人最多的时候，比开车�
 rkw: 提前 避开
 new: 如果市里征求市民意见，你最想提哪一条建议？ | Rúguǒ shì lǐ zhēngqiú shìmín yìjiàn, nǐ zuì xiǎng tí nǎ yì tiáo jiànyì? | Kalau kota mengumpulkan pendapat warga, usul apa yang paling ingin kamu sampaikan? | If the city asked for residents' opinions, which suggestion would you most want to make? | ถ้าเมืองเปิดรับความเห็นจากประชาชน {NAI}อยากเสนออะไรมากที่สุดครับ | Nếu thành phố lấy ý kiến người dân, cậu muốn đề xuất điều gì nhất?
 nkw: 单车 地铁站
+nreply: 我想建议在地铁站旁边多放一些共享单车。 | Wǒ xiǎng jiànyì zài dìtiě zhàn pángbiān duō fàng yìxiē gòngxiǎng dānchē. | Aku ingin mengusulkan lebih banyak sepeda sewa di dekat stasiun kereta bawah tanah. | I'd suggest putting more shared bikes next to the metro stations. | เราอยากเสนอให้มีจักรยานสาธารณะข้างสถานีรถไฟใต้ดินมากขึ้น | Mình muốn đề nghị đặt thêm xe đạp công cộng cạnh ga tàu điện ngầm.
 pair: 公共 公开
 pair: 便捷 便利
 story: 记者说新的地铁线开通多久了？ | Jìzhě shuō xīn de dìtiě xiàn kāitōng duō jiǔ le? | Kata wartawan, sudah berapa lama jalur kereta bawah tanah yang baru beroperasi? | According to the reporter, how long has the new metro line been open? | นักข่าวบอกว่ารถไฟใต้ดินสายใหม่เปิดมานานเท่าไรแล้ว | Phóng viên nói tuyến tàu điện ngầm mới đã mở được bao lâu? | A=一个星期 | B=一个月 | C=一年 | B
@@ -176,6 +182,7 @@ reply: 可以在网上直播教大家，题材也可以更贴近现代生活，�
 rkw: 直播 题材
 new: 下个月公司要办一个面向青少年的展览，你觉得用什么形式最能打动他们？ | Xià gè yuè gōngsī yào bàn yí gè miànxiàng qīngshàonián de zhǎnlǎn, nǐ juéde yòng shénme xíngshì zuì néng dǎdòng tāmen? | Bulan depan kantor mengadakan pameran untuk remaja. Menurutmu bentuk apa yang paling bisa menyentuh mereka? | Next month the company is holding an exhibition for teenagers. What format do you think would move them most? | เดือนหน้าบริษัทจะจัดนิทรรศการสำหรับวัยรุ่น {NAI}คิดว่ารูปแบบไหนจะโดนใจพวกเขาที่สุดคะ | Tháng sau công ty tổ chức một triển lãm dành cho thanh thiếu niên, cậu nghĩ hình thức nào dễ làm họ cảm động nhất?
 nkw: 亲自 视频
+nreply: 我觉得让他们亲自体验最好，再配上几个短视频。 | Wǒ juéde ràng tāmen qīnzì tǐyàn zuìhǎo, zài pèi shàng jǐ gè duǎn shìpín. | Menurutku paling baik mereka mencoba langsung sendiri, ditambah beberapa video pendek. | I think letting them try it themselves works best, along with a few short videos. | เราว่าให้เขาได้ลองเองดีที่สุด แล้วเสริมด้วยวิดีโอสั้น ๆ | Mình nghĩ để các em tự mình trải nghiệm là tốt nhất, kèm thêm vài video ngắn.
 pair: 继承 继续
 pair: 传统 传承
 story: 师傅剪那张纸用了多长时间？ | Shīfu jiǎn nà zhāng zhǐ yòng le duō cháng shíjiān? | Berapa lama sang master menggunting kertas itu? | How long did the master spend cutting that piece? | ช่างใช้เวลาตัดกระดาษแผ่นนั้นนานเท่าไร | Bà nghệ nhân cắt tờ giấy đó mất bao lâu? | A=整整两天 | B=两个小时 | C=一个月 | A
@@ -201,6 +208,7 @@ reply: 我会先列出长期的收获和代价，再和家人商量。如果收�
 rkw: 代价 商量
 new: 你觉得我做设计的背景，在产品经理这个新岗位上有什么优势？ | Nǐ juéde wǒ zuò shèjì de bèijǐng, zài chǎnpǐn jīnglǐ zhège xīn gǎngwèi shàng yǒu shénme yōushì? | Menurutmu latar belakangku di bidang desain punya kelebihan apa di posisi baru sebagai manajer produk? | What advantages do you think my design background gives me in the new product manager role? | เธอคิดว่าพื้นฐานด้านการออกแบบของฉันจะเป็นจุดแข็งอะไรในตำแหน่งผู้จัดการผลิตภัณฑ์คะ | Cậu nghĩ nền tảng làm thiết kế của mình có ưu thế gì ở vị trí quản lý sản phẩm mới?
 nkw: 用户 优势
+nreply: 你的优势是更懂用户，知道他们真正需要什么。 | Nǐ de yōushì shì gèng dǒng yònghù, zhīdào tāmen zhēnzhèng xūyào shénme. | Kelebihanmu adalah lebih memahami pengguna, tahu apa yang benar-benar mereka butuhkan. | Your advantage is that you understand users better and know what they really need. | ข้อดีคือเข้าใจผู้ใช้มากกว่า รู้ว่าเขาต้องการอะไรจริง ๆ | Ưu thế của bạn là hiểu người dùng hơn, biết họ thật sự cần gì.
 pair: 通过 经过
 pair: 兼职 业余
 story: 面试官说什么时候给答复？ | Miànshìguān shuō shénme shíhou gěi dáfù? | Kapan pewawancara bilang akan memberi jawaban? | When does the interviewer say they'll reply? | ผู้สัมภาษณ์บอกว่าจะให้คำตอบเมื่อไร | Người phỏng vấn nói khi nào sẽ trả lời? | A=明天 | B=下个月 | C=下周 | C
@@ -226,6 +234,7 @@ reply: 短期也许会少一点，但长期看，环境好了，游客反而更�
 rkw: 长期 反而
 new: 如果你要带一个旅行团去古镇，你会怎么设计行程，才能减少对当地的打扰？ | Rúguǒ nǐ yào dài yí gè lǚxíngtuán qù gǔzhèn, nǐ huì zěnme shèjì xíngchéng, cáinéng jiǎnshǎo duì dāngdì de dǎrǎo? | Kalau kamu membawa rombongan wisata ke kota tua, bagaimana kamu merancang rutenya supaya tidak terlalu mengganggu warga setempat? | If you were taking a tour group to an old town, how would you plan the itinerary to disturb the locals less? | ถ้า{NAI}ต้องพาทัวร์ไปเมืองโบราณ {NAI}จะออกแบบเส้นทางยังไงให้รบกวนคนท้องถิ่นน้อยที่สุดครับ | Nếu cậu dẫn một đoàn du lịch đến phố cổ, cậu sẽ thiết kế lịch trình thế nào để ít làm phiền người dân địa phương?
 nkw: 人数 本地
+nreply: 我会控制人数，请本地人当导游，让游客尊重当地的生活。 | Wǒ huì kòngzhì rénshù, qǐng běndì rén dāng dǎoyóu, ràng yóukè zūnzhòng dāngdì de shēnghuó. | Aku akan membatasi jumlah orang, meminta warga setempat jadi pemandu, dan membuat wisatawan menghormati kehidupan setempat. | I'd limit the group size, hire locals as guides, and get visitors to respect local life. | เราจะจำกัดจำนวนคน ให้คนท้องถิ่นเป็นไกด์ และให้นักท่องเที่ยวเคารพชีวิตของคนที่นั่น | Mình sẽ kiểm soát số người, mời người bản địa làm hướng dẫn viên, để du khách tôn trọng cuộc sống nơi đó.
 pair: 观光 旅游
 pair: 和谐 和平
 story: 村里正在讨论什么？ | Cūn lǐ zhèngzài tǎolùn shénme? | Apa yang sedang dibahas di desa itu? | What is the village discussing? | หมู่บ้านกำลังหารือเรื่องอะไร | Trong làng đang bàn về chuyện gì? | A=修一条新路 | B=限制每天的游客人数 | C=开一家大酒店 | B
@@ -252,6 +261,7 @@ reply: 你愿意说出来已经很好了。我们先从小事开始，比如每�
 rkw: 固定 睡觉
 new: 你压力大的时候，平时用什么方法让自己放松？ | Nǐ yālì dà de shíhou, píngshí yòng shénme fāngfǎ ràng zìjǐ fàngsōng? | Kalau sedang banyak tekanan, biasanya kamu pakai cara apa untuk santai? | When you're under a lot of pressure, what do you usually do to relax? | เวลาเครียดมาก ปกติ{NAI}ใช้วิธีไหนทำให้ตัวเองผ่อนคลายคะ | Khi áp lực lớn, bình thường cậu dùng cách gì để thư giãn?
 nkw: 游泳 放松
+nreply: 我会去游泳，游一个小时，整个人就放松了。 | Wǒ huì qù yóuyǒng, yóu yí gè xiǎoshí, zhěnggè rén jiù fàngsōng le. | Aku berenang; setelah satu jam berenang, seluruh badan langsung rileks. | I go swimming. After an hour in the pool I feel completely relaxed. | เราไปว่ายน้ำ ว่ายสักชั่วโมง ทั้งตัวก็ผ่อนคลาย | Mình đi bơi, bơi một tiếng là cả người thư giãn.
 pair: 疲劳 辛苦
 pair: 症状 状态
 story: 刘晓露最近有什么问题？ | Liú Xiǎolù zuìjìn yǒu shénme wèntí? | Apa masalah 刘晓露 belakangan ini? | What's been 刘晓露's problem lately? | ช่วงนี้ 刘晓露 มีปัญหาอะไร | Dạo này 刘晓露 gặp vấn đề gì? | A=失眠 | B=胃疼 | C=不想上班 | A
@@ -277,6 +287,7 @@ reply: 他问我当初为什么学中文，我说是因为一部中国电影，�
 rkw: 当初 电影
 new: 你对刚开始学中文的同学有什么建议？ | Nǐ duì gāng kāishǐ xué Zhōngwén de tóngxué yǒu shénme jiànyì? | Apa saranmu untuk teman-teman yang baru mulai belajar Mandarin? | What advice do you have for classmates who are just starting Chinese? | {NAI}มีคำแนะนำอะไรให้เพื่อนที่เพิ่งเริ่มเรียนภาษาจีนบ้างครับ | Cậu có lời khuyên gì cho các bạn mới bắt đầu học tiếng Trung?
 nkw: 开口 错
+nreply: 别怕出错，要多开口说，错了也没关系。 | Bié pà chūcuò, yào duō kāikǒu shuō, cuò le yě méiguānxi. | Jangan takut salah, banyaklah berbicara; salah pun tidak apa-apa. | Don't be afraid of mistakes. Speak up as much as you can; it's fine to get things wrong. | อย่ากลัวผิด ต้องกล้าพูดเยอะ ๆ ผิดก็ไม่เป็นไร | Đừng sợ sai, hãy mở miệng nói nhiều, sai cũng không sao.
 pair: 当初 当时
 pair: 回顾 回忆
 story: 这篇采访什么时候在学校的报纸上发表？ | Zhè piān cǎifǎng shénme shíhou zài xuéxiào de bàozhǐ shàng fābiǎo? | Kapan wawancara ini terbit di koran kampus? | When will this interview appear in the school paper? | บทสัมภาษณ์นี้จะลงหนังสือพิมพ์ของมหาวิทยาลัยเมื่อไร | Bài phỏng vấn này khi nào đăng trên báo trường? | A=今天下午 | B=下个月 | C=下周一 | C
@@ -289,11 +300,11 @@ narr: Sebuah unggahan tentang mesin kopi produksi timmu yang bocor menjadi viral
 task: Ada yang mengusulkan menghapus unggahan itu. Kemukakan dengan tegas apa yang harus dilakukan. | Someone suggests deleting the post. State firmly what should be done. | มีคนเสนอให้ลบโพสต์นั้น แสดงจุดยืนอย่างชัดเจนว่าควรทำอะไร | Có người đề nghị xóa bài đăng. Hãy khẳng định rõ ràng nên làm gì.
 try: 我认为绝对不能删帖。我们应该公开问题批次，真诚道歉，主动提出退换，这样事情才不至于越闹越大。 | Wǒ rènwéi juéduì bù néng shān tiě. Wǒmen yīnggāi gōngkāi wèntí pīcì, zhēnchéng dàoqiàn, zhǔdòng tíchū tuìhuàn, zhèyàng shìqing cái búzhìyú yuè nào yuè dà. | Menurut saya unggahan itu sama sekali tidak boleh dihapus. Kita harus mengumumkan batch yang bermasalah, minta maaf dengan tulus, dan menawarkan tukar atau kembalikan; dengan begitu masalahnya tidak sampai makin besar. | I believe we must never delete the post. We should publish the faulty batch, apologise sincerely and offer returns, so things don't spiral out of control. | {PHOM}คิดว่าห้ามลบโพสต์เด็ดขาด เราควรเปิดเผยล็อตที่มีปัญหา ขอโทษอย่างจริงใจ และเสนอเปลี่ยนคืนสินค้าเอง แบบนี้เรื่องถึงจะไม่บานปลาย{KRAP} | Tôi cho rằng tuyệt đối không được xóa bài. Chúng ta nên công khai lô hàng có vấn đề, thành thật xin lỗi, chủ động đề nghị đổi trả, như vậy sự việc mới không đến mức càng lúc càng lớn.
 kw: 不至于 道歉 公开
-spot: 机器 | 0.45 0.55
-spot: 手机 | 0.65 0.60
+spot: 杯子 | 0.45 0.55
+spot: 手机 | 0.65 0.55
 spot: 电脑 | 0.30 0.50
-spot: 屏幕 | 0.50 0.20
-spot: 文件 | 0.58 0.70
+spot: 电视 | 0.15 0.33
+spot: 报纸 | 0.58 0.70
 pat: 6-051
 make: Tulis untuk pernyataan resmi: setiap pelanggan yang membeli batch ini bisa menukar barangnya. | Write for the statement: every customer who bought this batch can exchange it. | เขียนในแถลงการณ์ว่าลูกค้าทุกคนที่ซื้อสินค้าล็อตนี้สามารถเปลี่ยนคืนได้ | Viết cho thông cáo: mọi khách hàng mua lô hàng này đều có thể đổi trả. | 凡是买到这批产品的顾客都能退换 ; 凡是买了这批产品的顾客都可以退换
 make: Bilang ke 郑西莫: semua mesin kopi dari batch ini akan kalian periksa ulang. | Tell 郑西莫 you'll recheck every coffee machine from this batch. | บอก 郑西莫 ว่าเครื่องชงกาแฟทุกเครื่องจากล็อตนี้จะตรวจใหม่ทั้งหมด | Nói với 郑西莫: tất cả máy pha cà phê lô này sẽ được kiểm tra lại. | 凡是这一批的咖啡机，我们都要重新检查 ; 凡是这批咖啡机，都要重新检查
@@ -303,6 +314,7 @@ reply: 清楚说明是哪个批次，真诚道歉，并承诺免费退换和补�
 rkw: 承诺 补偿
 new: 你们的咖啡机我才用了一周就坏了，我在网上发了评论，到现在都没人理我！ | Nǐmen de kāfēi jī wǒ cái yòng le yì zhōu jiù huài le, wǒ zài wǎngshàng fā le pínglùn, dào xiànzài dōu méi rén lǐ wǒ! | Mesin kopi kalian baru seminggu kupakai sudah rusak. Aku sudah tulis ulasan online, sampai sekarang tidak ada yang menanggapi! | Your coffee machine broke after just one week. I posted a review online and nobody has responded so far! | เครื่องชงกาแฟของพวกคุณผมเพิ่งใช้ได้สัปดาห์เดียวก็เสีย ผมโพสต์รีวิวออนไลน์แล้วก็ยังไม่มีใครสนใจเลย! | Máy pha cà phê của các anh tôi mới dùng một tuần đã hỏng, tôi đăng bình luận trên mạng mà đến giờ chẳng ai trả lời!
 nkw: 检测 抱歉
+nreply: 非常抱歉！请您把机器寄回来，我们马上安排检测，免费换新的。 | Fēicháng bàoqiàn! Qǐng nín bǎ jīqì jì huílai, wǒmen mǎshàng ānpái jiǎncè, miǎnfèi huàn xīn de. | Mohon maaf sekali! Silakan kirim mesinnya kembali, kami segera memeriksanya dan menggantinya dengan yang baru secara gratis. | We're very sorry! Please send the machine back; we'll test it right away and replace it free of charge. | ขออภัยเป็นอย่างยิ่ง{KRAP} รบกวนส่งเครื่องกลับมา เราจะรีบตรวจสอบและเปลี่ยนเครื่องใหม่ให้ฟรี{KRAP} | Thành thật xin lỗi! Xin gửi máy về, chúng tôi sẽ kiểm tra ngay và đổi máy mới miễn phí.
 pair: 危机 危险
 pair: 承诺 答应
 story: 顾客的机器出了什么问题？ | Gùkè de jīqì chū le shénme wèntí? | Mesin pelanggan itu bermasalah apa? | What went wrong with the customer's machine? | เครื่องของลูกค้ามีปัญหาอะไร | Máy của khách hàng bị làm sao? | A=开机五分钟就自动关了 | B=声音特别大 | C=颜色跟照片不一样 | A
@@ -328,6 +340,7 @@ reply: 按现在的电费计算，大概三年左右就能收回成本，以后�
 rkw: 收回 成本
 new: 你觉得怎样才能让低碳生活从少数人的选择，变成大家的习惯？ | Nǐ juéde zěnyàng cáinéng ràng dītàn shēnghuó cóng shǎoshù rén de xuǎnzé, biànchéng dàjiā de xíguàn? | Menurutmu bagaimana agar gaya hidup rendah karbon berubah dari pilihan segelintir orang menjadi kebiasaan semua orang? | How do you think low-carbon living can go from a choice of the few to everyone's habit? | {NAI}คิดว่าทำยังไงให้การใช้ชีวิตแบบคาร์บอนต่ำเปลี่ยนจากทางเลือกของคนส่วนน้อยเป็นนิสัยของทุกคนครับ | Cậu nghĩ làm thế nào để lối sống ít carbon từ lựa chọn của số ít trở thành thói quen của mọi người?
 nkw: 方便 省钱
+nreply: 要让低碳的选择更方便、更省钱，大家自然就会选。 | Yào ràng dītàn de xuǎnzé gèng fāngbiàn, gèng shěngqián, dàjiā zìrán jiù huì xuǎn. | Pilihan rendah karbon harus dibuat lebih praktis dan hemat; dengan begitu orang akan memilihnya sendiri. | Make the low-carbon choice more convenient and cheaper, and people will naturally choose it. | ต้องทำให้ทางเลือกคาร์บอนต่ำสะดวกและประหยัดกว่า แล้วทุกคนจะเลือกเอง{KRAP} | Phải làm cho lựa chọn ít carbon tiện hơn, tiết kiệm hơn, mọi người tự nhiên sẽ chọn.
 pair: 看待 对待
 pair: 机遇 机会
 story: 贷款以前，银行需要什么材料？ | Dàikuǎn yǐqián, yínháng xūyào shénme cáiliào? | Sebelum memberi pinjaman, bank butuh dokumen apa? | Before the loan, what documents does the bank need? | ก่อนปล่อยกู้ ธนาคารต้องการเอกสารอะไร | Trước khi cho vay, ngân hàng cần tài liệu gì? | A=员工的名单 | B=工厂最近三年的财务报告 | C=新设备的照片 | B
@@ -353,6 +366,7 @@ reply: 我反对。用户相信我们才把数据交给我们，信任一旦失�
 rkw: 反对 信任
 new: 很多用户根本不看隐私协议就点同意，我们怎样才算真正让他们知情？ | Hěn duō yònghù gēnběn bú kàn yǐnsī xiéyì jiù diǎn tóngyì, wǒmen zěnyàng cái suàn zhēnzhèng ràng tāmen zhīqíng? | Banyak pengguna sama sekali tidak membaca perjanjian privasi lalu langsung klik setuju. Bagaimana caranya kita benar-benar membuat mereka tahu? | Lots of users click agree without reading the privacy agreement at all. How can we truly make sure they're informed? | ผู้ใช้หลายคนไม่อ่านข้อตกลงความเป็นส่วนตัวเลยแล้วกดยอมรับ เราต้องทำยังไงถึงจะเรียกว่าให้เขารับรู้จริง ๆ ครับ | Nhiều người dùng chẳng đọc thỏa thuận quyền riêng tư đã bấm đồng ý, làm thế nào mới thật sự để họ được biết?
 nkw: 简单 清楚
+nreply: 我们应该用简单的话把重点写清楚，再让用户自己选择。 | Wǒmen yīnggāi yòng jiǎndān de huà bǎ zhòngdiǎn xiě qīngchu, zài ràng yònghù zìjǐ xuǎnzé. | Kita harus menulis poin pentingnya dengan jelas dalam bahasa sederhana, lalu biarkan pengguna memilih sendiri. | We should write the key points clearly in simple words and let users choose for themselves. | เราควรใช้คำง่าย ๆ เขียนประเด็นสำคัญให้ชัด แล้วให้ผู้ใช้เลือกเอง{KRAP} | Chúng ta nên dùng lời đơn giản viết rõ trọng điểm, rồi để người dùng tự lựa chọn.
 pair: 采集 收集
 pair: 决策 决定
 story: 参加研究的人每个月要做什么？ | Cānjiā yánjiū de rén měi gè yuè yào zuò shénme? | Orang yang ikut penelitian harus melakukan apa setiap bulan? | What do people in the study have to do every month? | คนที่เข้าร่วมงานวิจัยต้องทำอะไรทุกเดือน | Người tham gia nghiên cứu mỗi tháng phải làm gì? | A=来医院住一天 | B=填一份简单的问卷 | C=交一笔研究费 | B
@@ -364,11 +378,11 @@ narr: Kota sedang meminta pendapat warga soal biaya kemacetan di pusat kota. Kam
 task: Kemukakan posisimu: mendukung atau menolak, dan dengan syarat apa. | State your position: for or against, and on what condition. | แสดงจุดยืนของคุณ: เห็นด้วยหรือคัดค้าน และมีเงื่อนไขอะไร | Nêu lập trường của bạn: ủng hộ hay phản đối, với điều kiện gì.
 try: 我有条件地支持收拥堵费，前提是先把地铁和换乘停车场配齐。不能只靠限制而没有替代方案。 | Wǒ yǒu tiáojiàn de zhīchí shōu yōngdǔfèi, qiántí shì xiān bǎ dìtiě hé huànchéng tíngchēchǎng pèi qí. Bù néng zhǐ kào xiànzhì ér méiyǒu tìdài fāng'àn. | Saya mendukung biaya kemacetan dengan syarat: MRT dan tempat parkir transit harus dilengkapi dulu. Tidak bisa hanya membatasi tanpa memberi alternatif. | I support a congestion charge on one condition: the metro and park-and-ride car parks must be in place first. We can't just restrict without offering an alternative. | {PHOM}สนับสนุนการเก็บค่ารถติดแบบมีเงื่อนไข คือต้องทำรถไฟใต้ดินและลานจอดรถเปลี่ยนต่อให้พร้อมก่อน จะจำกัดอย่างเดียวโดยไม่มีทางเลือกอื่นไม่ได้{KRAP} | Tôi ủng hộ có điều kiện việc thu phí ùn tắc, tiền đề là phải hoàn thiện tàu điện ngầm và bãi đỗ xe trung chuyển trước. Không thể chỉ hạn chế mà không có phương án thay thế.
 kw: 前提 而 替代
-spot: 话筒 | 0.50 0.40
+spot: 杯子 | 0.45 0.74
 spot: 地图 | 0.20 0.30
-spot: 文件 | 0.60 0.66
+spot: 报纸 | 0.60 0.66
 spot: 椅子 | 0.35 0.80
-spot: 屏幕 | 0.75 0.20
+spot: 电视 | 0.75 0.20
 pat: 6-050
 make: Bilang di dengar pendapat: bangun dulu parkiran transit, kalau tidak, warga akan makin susah bepergian. | Say at the hearing: build the park-and-ride first, otherwise getting around will be harder for everyone. | พูดในเวทีรับฟังความเห็นว่าสร้างลานจอดรถเชื่อมต่อก่อน ไม่อย่างนั้นทุกคนจะเดินทางลำบากขึ้น | Nói tại buổi điều trần: xây bãi đỗ trung chuyển trước, nếu không mọi người đi lại sẽ khó hơn. | 先把换乘停车场建好，要不然大家出行会更不方便 ; 先建好换乘停车场，要不然出行更难
 make: Bilang ke 苏海蜜: cek aturannya sebelum menyetir ke luar kota, kalau tidak, nanti dihentikan lagi. | Tell 苏海蜜: check the rules before driving to another city, or you'll be stopped again. | บอก 苏海蜜 ว่าก่อนขับรถไปต่างเมืองให้เช็กกฎก่อน ไม่อย่างนั้นจะถูกเรียกหยุดอีก | Nói với 苏海蜜: trước khi lái xe đi tỉnh khác hãy xem quy định, nếu không lại bị chặn. | 开车去外地以前先查规定，要不然又会被拦下来 ; 你先查一下规定，要不然又会被拦
@@ -378,6 +392,7 @@ reply: 别着急，先把车停好，换地铁进城。以后出门以前，一�
 rkw: 地铁 规定
 new: 如果真的收拥堵费，你觉得这笔钱应该用在哪里？ | Rúguǒ zhēn de shōu yōngdǔfèi, nǐ juéde zhè bǐ qián yīnggāi yòng zài nǎlǐ? | Kalau biaya kemacetan benar-benar dipungut, menurutmu uangnya harus dipakai untuk apa? | If a congestion charge really is introduced, where do you think the money should go? | ถ้าเก็บค่ารถติดจริง {NAI}คิดว่าเงินก้อนนี้ควรเอาไปใช้ที่ไหนครับ | Nếu thật sự thu phí ùn tắc, cậu nghĩ khoản tiền này nên dùng vào đâu?
 nkw: 公共交通 公布
+nreply: 应该用在公共交通上，而且每年要公布钱花在了哪里。 | Yīnggāi yòng zài gōnggòng jiāotōng shàng, érqiě měi nián yào gōngbù qián huā zài le nǎlǐ. | Sebaiknya untuk transportasi umum, dan setiap tahun harus diumumkan uangnya dipakai untuk apa. | It should go to public transport, and every year they should publish where the money was spent. | ควรใช้กับขนส่งสาธารณะ และทุกปีต้องประกาศว่าเงินใช้ไปที่ไหน | Nên dùng cho giao thông công cộng, và mỗi năm phải công bố tiền đã chi vào đâu.
 pair: 处罚 惩罚
 pair: 前提 条件
 story: 警察为什么这次不罚款？ | Jǐngchá wèishénme zhè cì bù fákuǎn? | Kenapa polisi tidak memberi denda kali ini? | Why doesn't the police officer give a fine this time? | ทำไมครั้งนี้ตำรวจไม่ปรับ | Vì sao lần này cảnh sát không phạt tiền? | A=因为是第一次 | B=因为车很小 | C=因为今天是周末 | A
@@ -403,6 +418,7 @@ reply: 涨价不一定是真的，而且你买了也舍不得穿，这样的投�
 rkw: 舍不得 风险
 new: 完全不买我做不到。你觉得我应该怎么控制自己？ | Wánquán bù mǎi wǒ zuò bu dào. Nǐ juéde wǒ yīnggāi zěnme kòngzhì zìjǐ? | Sama sekali tidak beli, aku tidak sanggup. Menurutmu bagaimana aku mengendalikan diri? | I can't stop buying completely. How do you think I should control myself? | ให้เลิกซื้อเลยผมทำไม่ได้หรอก {NAI}ว่าผมควรควบคุมตัวเองยังไงครับ | Hoàn toàn không mua thì mình không làm được. Cậu thấy mình nên kiềm chế bản thân thế nào?
 nkw: 规则 季度
+nreply: 你可以给自己定个规则，每个季度只买一样真正需要的东西。 | Nǐ kěyǐ gěi zìjǐ dìng gè guīzé, měi gè jìdù zhǐ mǎi yíyàng zhēnzhèng xūyào de dōngxi. | Kamu bisa membuat aturan untuk diri sendiri: setiap kuartal hanya membeli satu barang yang benar-benar perlu. | You could set yourself a rule: buy only one thing you really need each quarter. | ลองตั้งกฎให้ตัวเองดูนะ ทุกไตรมาสซื้อแค่ของที่จำเป็นจริง ๆ อย่างเดียว | Bạn có thể đặt quy tắc cho mình, mỗi quý chỉ mua một món thật sự cần.
 pair: 理性 合理
 pair: 冲动 激动
 story: 苏海蜜的限量球鞋差不多花了多少钱？ | Sū Hǎimì de xiànliàng qiúxié chàbuduō huā le duōshao qián? | Kira-kira berapa harga sepatu edisi terbatas 苏海蜜? | Roughly how much did 苏海蜜's limited-edition sneakers cost? | รองเท้ารุ่นลิมิเต็ดของ 苏海蜜 ราคาประมาณเท่าไร | Đôi giày bản giới hạn của 苏海蜜 tốn khoảng bao nhiêu tiền? | A=一百块 | B=一年的工资 | C=两个月的工资 | C
@@ -428,6 +444,7 @@ reply: 能接受，不过希望钱的用途公开透明，每个季度把花钱�
 rkw: 透明 季度
 new: 你愿意作为居民代表，下周在讨论会上发言吗？ | Nǐ yuànyì zuòwéi jūmín dàibiǎo, xià zhōu zài tǎolùnhuì shàng fāyán ma? | Kamu bersedia jadi wakil warga dan bicara di rapat diskusi minggu depan? | Would you be willing to speak at next week's discussion meeting as residents' representative? | {NAI}ยินดีเป็นตัวแทนชาวบ้านไปพูดในที่ประชุมสัปดาห์หน้าไหมคะ | Cậu có sẵn lòng làm đại diện cư dân phát biểu ở buổi thảo luận tuần sau không?
 nkw: 邻居 意见
+nreply: 愿意。我会先听听邻居们的意见，再在会上替大家说。 | Yuànyì. Wǒ huì xiān tīngting línjūmen de yìjiàn, zài zài huì shàng tì dàjiā shuō. | Bersedia. Aku akan mendengar pendapat para tetangga dulu, lalu menyampaikannya di rapat untuk semua. | Yes. I'll listen to the neighbours' opinions first, then speak for everyone at the meeting. | ยินดี เราจะฟังความเห็นของเพื่อนบ้านก่อน แล้วค่อยพูดแทนทุกคนในที่ประชุม | Mình sẵn lòng. Mình sẽ nghe ý kiến của hàng xóm trước, rồi thay mọi người phát biểu trong buổi họp.
 pair: 维护 维修
 pair: 秩序 顺序
 story: 公园的讨论会定在什么时候？ | Gōngyuán de tǎolùn huì dìng zài shénme shíhou? | Kapan diskusi soal taman itu diadakan? | When is the meeting about the park? | การประชุมหารือเรื่องสวนกำหนดไว้เมื่อไร | Buổi thảo luận về công viên được định vào lúc nào? | A=下周六上午 | B=明天晚上 | C=下个月一号 | A
@@ -453,6 +470,7 @@ reply: 不一定要马上辞职，可以先利用周末试一试，看看自己�
 rkw: 辞职 适合
 new: 心情不好的时候，你有什么具体的办法让情绪好起来？ | Xīnqíng bù hǎo de shíhou, nǐ yǒu shénme jùtǐ de bànfǎ ràng qíngxù hǎo qǐlai? | Saat suasana hati sedang buruk, kamu punya cara konkret apa untuk memperbaiki suasana hati? | When you're in a bad mood, what concrete things do you do to lift your mood? | เวลาอารมณ์ไม่ดี {NAI}มีวิธีเฉพาะอะไรทำให้อารมณ์ดีขึ้นบ้างครับ | Khi tâm trạng không tốt, cậu có cách cụ thể nào để tâm trạng khá lên?
 nkw: 写 散步
+nreply: 我会把心里的事写下来，然后出去散步半个小时。 | Wǒ huì bǎ xīnlǐ de shì xiě xiàlai, ránhòu chūqu sànbù bàn gè xiǎoshí. | Aku menuliskan apa yang ada di hati, lalu jalan-jalan setengah jam. | I write down what's on my mind, then go for a half-hour walk. | เราจะเขียนเรื่องในใจออกมา แล้วออกไปเดินเล่นครึ่งชั่วโมง | Mình viết những chuyện trong lòng ra, rồi ra ngoài đi dạo nửa tiếng.
 pair: 焦虑 着急
 pair: 踏实 实在
 story: 今晚回去以后，苏海蜜打算做什么？ | Jīnwǎn huíqu yǐhòu, Sū Hǎimì dǎsuàn zuò shénme? | Apa rencana 苏海蜜 setelah pulang malam ini? | What does 苏海蜜 plan to do after getting home tonight? | คืนนี้กลับไปแล้ว 苏海蜜 ตั้งใจจะทำอะไร | Tối nay về nhà, 苏海蜜 định làm gì? | A=继续加班写报告 | B=早点关机，好好睡一觉 | C=出去看电影 | B
@@ -478,6 +496,7 @@ reply: 今年能提供六个名额，主要在软件开发和数据分析两个�
 rkw: 名额 导师
 new: 实习结束以后，表现好的学生有机会留下来工作吗？你的想法是什么？ | Shíxí jiéshù yǐhòu, biǎoxiàn hǎo de xuésheng yǒu jīhuì liú xiàlai gōngzuò ma? Nǐ de xiǎngfǎ shì shénme? | Setelah magang selesai, apakah mahasiswa yang berprestasi berkesempatan tetap bekerja? Bagaimana pendapat Anda? | After the internship, will students who perform well have a chance to stay on? What do you think? | หลังฝึกงานจบ นักศึกษาที่ทำผลงานดีมีโอกาสได้ทำงานต่อไหม คุณคิดอย่างไรครับ | Sau khi thực tập kết thúc, sinh viên làm tốt có cơ hội ở lại làm việc không? Ý cậu thế nào?
 nkw: 考核 优秀
+nreply: 有机会。实习结束有考核，成绩优秀的学生可以留下来。 | Yǒu jīhuì. Shíxí jiéshù yǒu kǎohé, chéngjì yōuxiù de xuéshēng kěyǐ liú xiàlai. | Ada kesempatan. Setelah magang ada penilaian; mahasiswa yang hasilnya sangat baik bisa tetap bekerja. | Yes. There is an assessment at the end, and students who do excellently can stay on. | มีโอกาส{KRAP} จบการฝึกงานจะมีการประเมิน นักศึกษาที่ผลงานดีเด่นอยู่ทำงานต่อได้ | Có cơ hội. Kết thúc thực tập có đánh giá, sinh viên xuất sắc có thể ở lại làm việc.
 pair: 名额 名单
 pair: 考察 考核
 story: 学院下个月会把什么发给你？ | Xuéyuàn xià gè yuè huì bǎ shénme fā gěi nǐ? | Bulan depan fakultas akan mengirimkan apa kepadamu? | What will the college send you next month? | เดือนหน้าคณะจะส่งอะไรให้คุณ | Tháng sau học viện sẽ gửi cho bạn cái gì? | A=学生的成绩单 | B=考试题 | C=合作协议 | C
@@ -503,6 +522,7 @@ reply: 当然，刚来的时候我也很孤独。最重要的是保持开放的�
 rkw: 孤独 心态
 new: 在雅加达，同事请我去家里吃饭的时候，有什么习俗我应该注意吗？ | Zài Yǎjiādá, tóngshì qǐng wǒ qù jiā lǐ chīfàn de shíhou, yǒu shénme xísú wǒ yīnggāi zhùyì ma? | Di Jakarta, kalau rekan kerja mengundangku makan di rumahnya, ada adat apa yang harus kuperhatikan? | In Jakarta, when a colleague invites me home for a meal, what customs should I pay attention to? | ที่จาการ์ตา ถ้าเพื่อนร่วมงานชวนไปกินข้าวที่บ้าน มีธรรมเนียมอะไรที่ผมควรระวังไหมครับ | Ở Jakarta, khi đồng nghiệp mời về nhà ăn cơm, có phong tục gì tôi nên chú ý không?
 nkw: 习俗 注意
+nreply: 要注意当地的习俗，比如用右手递东西，进门以前先脱鞋。 | Yào zhùyì dāngdì de xísú, bǐrú yòng yòushǒu dì dōngxi, jìnmén yǐqián xiān tuō xié. | Perhatikan adat setempat, misalnya memberi barang dengan tangan kanan dan melepas sepatu sebelum masuk rumah. | Pay attention to local customs, like passing things with your right hand and taking off your shoes before going in. | ต้องใส่ใจธรรมเนียมท้องถิ่น เช่นยื่นของด้วยมือขวา ถอดรองเท้าก่อนเข้าบ้าน | Phải chú ý phong tục địa phương, ví dụ đưa đồ bằng tay phải, cởi giày trước khi vào nhà.
 pair: 融入 融合
 pair: 孤独 寂寞
 story: 新同事在饭桌上闹了什么误会？ | Xīn tóngshì zài fànzhuō shàng nào le shénme wùhuì? | Salah paham apa yang dialami rekan kerja baru di meja makan? | What misunderstanding did the new colleague have at the dinner table? | เพื่อนร่วมงานใหม่เข้าใจผิดเรื่องอะไรที่โต๊ะอาหาร | Đồng nghiệp mới đã hiểu lầm gì trên bàn ăn? | A=同事给她夹菜，她说不用了 | B=她点的菜太多了 | C=她忘了带钱 | A

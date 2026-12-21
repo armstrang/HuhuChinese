@@ -34,8 +34,8 @@ CONTRACT_CAST = {'huhu': '虎虎', 'wangdan': '王丹', 'liuxiaolu': '刘晓露'
 TRAP_KINDS = {'avoid', 'order', 'overgen', 'omit', 'choice'}
 HAN = re.compile(r'[㐀-鿿]+')
 HAN1 = re.compile(r'[㐀-鿿]')
-SINGLE = {'scene', 'cast', 'narr', 'task', 'try', 'kw', 'pat', 'msg', 'reply', 'rkw', 'new', 'nkw', 'story', 'allow',
-          'place'}
+SINGLE = {'scene', 'cast', 'narr', 'task', 'try', 'kw', 'pat', 'msg', 'reply', 'rkw', 'new', 'nkw', 'nreply', 'story',
+          'allow', 'place'}
 MULTI = {'spot', 'make', 'trap', 'pair'}
 
 
@@ -129,7 +129,8 @@ def parse_block(cid, lines, problems):
             m = line6(parts[1:], where, problems)
             m['who'] = parts[0]
             b['msg'] = m
-        elif key in ('reply', 'new'):
+        elif key in ('reply', 'new', 'nreply'):
+            # nreply: an example answer to the new: line (the surprise task), said in the feedback as a model
             b[key] = line6(parts, where, problems)
         elif key == 'pick':
             # another right answer for the learner's turn of the first dialogue, and how the other person answers it
@@ -370,7 +371,7 @@ def char_levels(lex):
 def chinese_of(b):
     """every Chinese text of a block (the level check reads these)"""
     out = []
-    for k in ('try', 'msg', 'reply', 'new'):
+    for k in ('try', 'msg', 'reply', 'new', 'nreply'):
         if k in b:
             out.append(b[k]['zh'])
     out += b.get('kw', []) + b.get('rkw', []) + b.get('nkw', [])
@@ -430,6 +431,14 @@ def check(cid, b, ctx, problems):
             lines = [x for d in chs[cid] for x in dlg.get(d, [])]
             if not any(fits(pt, x) for x in lines):
                 problems.append('%s: pattern %s is in none of its dialogues (%s)' % (cid, pat, ' '.join(chs[cid])))
+    if 'new' in b and 'nreply' not in b:
+        problems.append('%s: new: has no example answer (nreply:)' % cid)
+    if 'nreply' in b:
+        if 'new' not in b:
+            problems.append('%s: nreply: without a new: line' % cid)
+        miss = [w for w in b.get('nkw', []) if w not in b['nreply']['zh']]
+        if miss:
+            problems.append('%s: nreply does not say %s' % (cid, ' '.join(miss)))
     ranges = (('kw', 2, 5), ('spot', 4, 8), ('rkw', 2, 4), ('pair', 0, 3), ('make', 0, 2))
     for key, lo, top in ranges:
         if key in b and not lo <= len(b[key]) <= top:
