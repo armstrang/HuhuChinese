@@ -6,6 +6,7 @@
 /// Compact persistence lives in `app.note['sy']` (< 1 KB) so all `xc_*` keys & cloud backups stay compatible.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -804,6 +805,15 @@ class SyllabusEngine {
   /// before it stay finished ([_keepV4]).
   static void _keepOldSeals(App a) {
     if (a.note['sy2'] == 1 && a.note['sy3'] == 1 && a.note['sy4'] == 1 && a.note['sy5'] == 1) return;
+    // QA R-M2: the steps read chapters' patterns (the grammar book) and BCT modules (the BCT bank), which a cold
+    // start loads after the first screen. Without them a chapter finished through its patterns or a module finished
+    // through its words would be missed for good, so the steps wait: the loads notify, the screen builds again and
+    // the steps run then. A load that failed leaves them for the next start.
+    if (!extrasReady(a)) {
+      if (a.gramLoading) unawaited(a.ensureGram());
+      if (a.bctLoading) unawaited(a.ensureBct());
+      return;
+    }
     if (a.note['sy2'] != 1) {
       _convertOld(a, null);
       a.note['sy2'] = 1;
@@ -822,6 +832,12 @@ class SyllabusEngine {
     }
     a.saveNote(); // no changed(): this runs while a screen is being built
   }
+
+  /// the grammar book and the BCT bank are loaded: the one-time steps can read what they need
+  static bool extrasReady(App a) => a.gram != null && a.lm.bct != null;
+
+  /// loads what the one-time steps read (a restore waits for it before it turns or adopts any mark)
+  static Future<void> loadExtras(App a) => Future.wait([a.ensureGram(), a.ensureBct()]);
 
   /// The marks of a backup made before v2.1 (`syv` below 3, applied already): its chapters finished under the old
   /// placement stay finished, as [_keepOldSeals] did on its phone.
@@ -962,7 +978,8 @@ class SyllabusEngine {
   static List<BctModule> bctModulesFor(App a, String book) {
     final bk = book == 'b' ? 'b' : 'a';
     final bank = a.lm.bct;
-    final sig = bank?.words.length ?? 0;
+    // the grammar book may arrive after the bank: a module built without its patterns is built again then
+    final sig = (bank?.words.length ?? 0) * 2 + (a.gram == null ? 0 : 1);
     if (sig != _bctCacheSig) {
       _bctCacheSig = sig;
       _bctCache.clear();

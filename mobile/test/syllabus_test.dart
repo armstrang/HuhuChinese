@@ -16,6 +16,7 @@ import 'package:xueci/app/syllabus_story.g.dart';
 import 'package:xueci/app/syllabus_talk2.g.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/app/syllabus_tips.dart';
+import 'package:xueci/data/store.dart' show MemoryBackend;
 import 'package:xueci/data/words.dart' show Word;
 import 'package:xueci/engine/learn.dart';
 import 'package:xueci/app/syllabus_content.dart';
@@ -24,7 +25,7 @@ import 'package:xueci/ui/syllabus_scroll.dart';
 import 'package:xueci/ui/qi.dart' show qiOn;
 import 'package:xueci/ui/shell.dart';
 
-import 'screens_test.dart' show bootApp, loadFonts;
+import 'screens_test.dart' show bootApp, clockMin, loadFonts;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -512,6 +513,60 @@ void main() {
         goal: old.goal, gram: old.gram, bct: old.bct, sy: old.sy, syNew: true, syDone: true, syV3: true);
     expect(await applyRestore(b, asOld, mode: RestoreMode.replace, saveUndo: false), isTrue);
     expect((b.note['sy'] as Map)['dn'], containsAll([ch.id, mod.id]));
+  });
+
+  // QA R-M2: a cold start loads the grammar book and the BCT bank after the first screen; the sy5 step must wait for
+  // them, or a chapter finished through its patterns and a module finished through its words reopen for good
+  test('sy5 waits for the grammar book and the BCT bank on a lazy cold start', () async {
+    final a = await bootFresh();
+    await a.ensureBct();
+    a.note['sy2'] = 1;
+    a.note['sy3'] = 1;
+    a.note['sy4'] = 1;
+    final lv = SyllabusEngine.progressFor(a, 1).map((p) => p.ch).toList();
+    // an HSK 1 chapter that needs its old patterns practised (no grammar mark): finished through grammar practice
+    final ch = lv.firstWhere((ch) => syllabusGrammarV4[ch.dailyId]!.isNotEmpty);
+    final oldCore = syllabusDialogCoreV4[ch.dailyId]!.toSet();
+    for (final w in a.by(1).where((w) => oldCore.contains(w.h))) {
+      a.lm.answer(w, Ans('m', true, ms: 1500));
+      a.lm.mem[w.id]!.w[1] = 12;
+    }
+    for (final id in syllabusGrammarV4[ch.dailyId]!) {
+      a.gprog.j[id] = [1, 1, a.lm.now(), 1, 1];
+    }
+    // a BCT module finished through its words (and its old patterns)
+    final mod = SyllabusEngine.bctModulesBeforeV4(a, 'a').first;
+    for (final w in mod.core) {
+      a.bprog.j[w.h] = [5, 30, a.lm.now(), 3, 3];
+    }
+    for (final g in mod.grammar) {
+      a.gprog.j[g.id] = [1, 1, a.lm.now(), 1, 1];
+    }
+    a.note['sy'] = {
+      'm': [ch.id, if (ch.talk2 != null) SyllabusEngine.talk2Mark(ch.id), mod.id],
+    };
+    a.note.remove('sy5');
+    a.saveNote();
+    a.store.set('xc_gram', a.gprog.j);
+    a.store.set('xc_bct', a.bprog.j);
+    a.lm.flush();
+    a.store.flush();
+    final saved = Map.of((a.store.backend as MemoryBackend).box);
+    // the same phone, started cold the way the app starts (lazyExtras)
+    SyllabusEngine.clearCache();
+    final b = await App.boot(
+        backend: MemoryBackend(saved), clock: () => clockMin, tzOffset: -420, sysLang: 'en', lazyExtras: true);
+    expect(SyllabusEngine.extrasReady(b), isFalse, reason: 'the first screen comes before the loads');
+    SyllabusEngine.progressFor(b, 1);
+    SyllabusEngine.bctProgressFor(b, 'a');
+    expect(b.note['sy5'], isNull, reason: 'the step waits for both loads');
+    expect(((b.note['sy'] as Map)['dn'] as List?) ?? const [], isNot(contains(mod.id)));
+    await SyllabusEngine.loadExtras(b);
+    final list = SyllabusEngine.progressFor(b, 1);
+    expect(b.note['sy5'], 1);
+    expect((b.note['sy'] as Map)['dn'], containsAll([ch.id, mod.id]));
+    expect(list.firstWhere((p) => p.ch.id == ch.id).state, ChapterState.done);
+    expect(SyllabusEngine.bctProgressFor(b, 'a').firstWhere((p) => p.mod.id == mod.id).state, ChapterState.done);
   });
 
   test('a v2.0.7 learner who opens BCT first keeps the modules finished before the patches (QA final F3)', () async {

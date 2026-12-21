@@ -827,15 +827,16 @@ void main() {
 
   // QA LR-B1: on Android the mic is always offered; when it is refused, the phone cannot listen, or it hears nothing
   // twice, a line can still be followed ("Sudah kuikuti"): it passes, has no score and is not in the speaking average
+  // (QA R-M1: a try that heard nothing is not a failure; the recognizer failing is)
   for (final (name, answer) in [
     ('the microphone refused', 'denied'),
     ('no recognizer on the phone', '!'),
-    ('nothing heard, twice', '[]'),
+    ('the recognizer failing, twice', '[]'),
   ]) {
     testWidgets('Tiru on Android, $name: the chapter can still be finished', (t) async {
       Native.androidTest = true;
       Native.callTest = (method, args) async => switch (method) {
-        'listenStart' => answer,
+        'listenStart' => _withErr(answer == '[]' ? 3 : null, answer),
         'listen' => '!',
         'asrPrepare' => 'none',
         _ => null,
@@ -881,6 +882,15 @@ void main() {
             await t.pump(const Duration(milliseconds: 300));
             await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/stage-tiru-mic2.png'));
           }
+        } else if (answer == '[]') {
+          // a recognizer that failed may work on the next line: the card waits for this line's own failures
+          expect(find.text(app.t.lsMicTrouble), findsNothing, reason: 'failures are counted per line');
+          await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).last, warnIfMissed: false);
+          await _pumps(t, 2);
+          expect(find.text(app.t.lsFollowNoScore), findsNothing);
+          await _tapText(t, app.t.lsMicAllow);
+          await _pumps(t, 2);
+          app.toastV.value = null;
         }
         expect(find.text(app.t.lsFollowNoScore), findsOneWidget);
         await _tapText(t, app.t.lsFollowNoScore);
@@ -1084,6 +1094,114 @@ void main() {
     });
   });
 
+  // QA R-M1: two silent taps with a working microphone are two tries, not two mic failures: the usual
+  // "nothing heard" line stays, no mic card, no way past the line without a score, and the next line starts clean
+  testWidgets('Tiru on Android, a working mic that heard nothing twice: no mic card, no no-score pass', (t) async {
+    Native.androidTest = true;
+    var heard = '[]';
+    Native.callTest = (method, args) async => switch (method) {
+      'listenStart' => _withErr(heard == '[]' ? 7 : null, heard),
+      'asrPrepare' => 'none',
+      _ => null,
+    };
+    addTearDown(() {
+      Native.androidTest = null;
+      Native.callTest = null;
+    });
+    _phone(t);
+    await openLesson(t, 'h1-01', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    app.canListen = true;
+    addTearDown(() => app.canListen = false);
+    app.note['sl'] = {'h1-01': (LessonMark(d: app.lm.today(), st: 4)..s6 = 15).toJson()};
+    app.go('lesson');
+    await t.pumpWidget(const XueCiApp());
+    await _pumps(t);
+    await _tapText(t, app.t.lsStStart);
+    final st = _st(t);
+    await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+    for (var k = 0; k < 2; k++) {
+      await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).last, warnIfMissed: false);
+      await _pumps(t, 2);
+      app.toastV.value = null;
+      expect(find.text(app.t.spkNothing), findsOneWidget, reason: 'the usual try-again line');
+      expect(find.text(app.t.lsMicTrouble), findsNothing, reason: 'silence is not a mic failure');
+      expect(find.text(app.t.lsFollowNoScore), findsNothing);
+    }
+    expect(st.lineFails, isEmpty);
+    // the line is said after all: it moves on, and the next line shows no card either
+    heard = json.encode([st.quiz.items[0].ask]);
+    await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).last, warnIfMissed: false);
+    await _pumps(t, 2);
+    expect(st.best[0], greaterThanOrEqualTo(ChapterQuiz.shadowPass));
+    await t.pump(const Duration(milliseconds: StageScreenState.autoNextMs + 100));
+    expect(st.i, 1);
+    await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+    expect(find.text(app.t.lsMicTrouble), findsNothing, reason: 'no card carried to the next line');
+    expect(st.followedLines, isEmpty);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 8));
+  });
+
+  // QA R-M1: in a review round a line followed without a score is not counted right and stays in the queue
+  testWidgets('review round: a Tiru line said without a score stays due and is not right', (t) async {
+    Native.androidTest = true;
+    Native.callTest = (method, args) async => switch (method) {
+      'listenStart' => 'denied',
+      'listen' => '!',
+      'asrPrepare' => 'none',
+      _ => null,
+    };
+    addTearDown(() {
+      Native.androidTest = null;
+      Native.callTest = null;
+      LessonNav.review = false;
+    });
+    _phone(t);
+    await openLesson(t, 'h1-01', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    app.canListen = true;
+    addTearDown(() => app.canListen = false);
+    app.note['sl'] = {'h1-01': (LessonMark(d: app.lm.today(), st: 4)..s6 = 15).toJson()};
+    app.note.remove(ReviewQueue.key);
+    // the Tiru lines put in the queue as said without a score, due today
+    final l = LessonBuilder.build(app, chapter(app, 'h1-01'), book: fixtureBook())!;
+    final lines = ChapterQuiz.stage(app, l, LStage.tiru, seed: 2).items.where((x) => x.kind == QKind.shadow).toList();
+    expect(lines, isNotEmpty);
+    for (final x in lines) {
+      ReviewQueue.later(app, l, x, days: 0);
+    }
+    final before = {for (final e in (app.note[ReviewQueue.key] as Map).entries) e.key: Map.of(e.value as Map)};
+    LessonNav.open(app, 'h1-01', review: true);
+    await t.pumpWidget(const XueCiApp());
+    await _pumps(t);
+    await _tapText(t, app.t.lsReviewGo);
+    final r = _st(t);
+    expect(r.reviewing, isTrue);
+    for (var k = 0; k < r.quiz.items.length; k++) {
+      await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+      app.toastV.value = null;
+      if (r.quiz.items[k].kind != QKind.shadow) break;
+      while (find.text(app.t.lsFollowNoScore).evaluate().isEmpty) {
+        if (find.text(app.t.lsMicAllow).evaluate().isNotEmpty) {
+          await _tapText(t, app.t.lsMicAllow);
+        } else {
+          await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).last, warnIfMissed: false);
+        }
+        await _pumps(t, 2);
+        app.toastV.value = null;
+      }
+      await _tapText(t, app.t.lsFollowNoScore);
+      await _pumps(t, 2);
+    }
+    await _pumps(t);
+    expect(r.phase, StagePhase.result);
+    expect(r.right, 0, reason: 'a line without a score is not right in a review round');
+    final after = app.note[ReviewQueue.key] as Map;
+    for (final k in before.keys) {
+      expect(after[k], before[k], reason: 'it stays in the queue as it was: $k');
+    }
+    await t.pump(const Duration(seconds: 7));
+  });
+
   testWidgets('lesson golden at 160 %: the two mic cards', (t) async {
     Native.androidTest = true;
     Native.callTest = (method, args) async => switch (method) {
@@ -1174,4 +1292,10 @@ void main() {
       });
     });
   }
+}
+
+/// the recognizer's answer, after an error event when [err] is set (ERROR_AUDIO = 3: the audio input failed)
+String _withErr(int? err, String answer) {
+  if (err != null) Native.I.listenEv?.call({'t': 'err', 'v': err});
+  return answer;
 }

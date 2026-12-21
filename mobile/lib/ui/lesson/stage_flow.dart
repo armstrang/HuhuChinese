@@ -242,13 +242,24 @@ class StageScreenState extends State<StageScreen> {
   /// the last try's characters heard in the right syllable but another tone (shown apart, marked "nada")
   List<bool>? lastTone;
 
-  /// QA LR-B1 / plan v10.3: times the microphone could not be used in this stage (refused, no recognizer, nothing
-  /// heard). The first shows the mic card ("allow and try again"); from the second a line can be said without a
-  /// score, which passes, is not graded, is left out of the speaking average and comes back in 回 three days later
-  int micFails = 0;
+  /// QA LR-B1 / plan v10.3, QA R-M1: times the microphone could not be used on each line (refused, no recognizer,
+  /// the recognizer failed; a silent try is not one: it only says "nothing heard, try again"). The first shows the
+  /// mic card ("allow and try again"); from the second on that line it can be said without a score, which passes,
+  /// is not graded, is left out of the speaking average and comes back in the review queue three days later. While
+  /// the microphone stays refused, later lines open the card (and, after two such failures, the way out) at once.
+  final lineFails = <int, int>{};
+  int micDown = 0;
   final followedLines = <int>{};
   static const failsToFollow = 2;
-  bool get canFollow => !lessonCanTalk() || micFails >= failsToFollow;
+  bool get _micGone => app.micBlocked || !app.canListen;
+  bool get micCard => (lineFails[i] ?? 0) > 0 || _micGone && micDown > 0;
+  bool get canFollow =>
+      !lessonCanTalk() || (lineFails[i] ?? 0) >= failsToFollow || _micGone && micDown >= failsToFollow;
+
+  void _micTrouble() => setState(() {
+        lineFails[i] = (lineFails[i] ?? 0) + 1;
+        micDown++;
+      });
 
   /// a tap on the mic card's button starts the microphone again
   int micPoke = 0;
@@ -459,8 +470,9 @@ class StageScreenState extends State<StageScreen> {
     lastOk = lastTone = null;
     if (followed) {
       // said without a microphone: it passes, carries no score and grades nothing (plan v6, QA LR-B1)
+      // QA R-M1: in a review round it is not counted right and stays in the queue, unsaid
       followedLines.add(i);
-      quiz.first[i] = !helped.contains(i);
+      quiz.first[i] = !reviewing && !helped.contains(i);
       answered[i] = '';
       if (!reviewing) ReviewQueue.later(app, l, q, days: LessonMarks.revisitAfter);
     } else {
@@ -517,7 +529,7 @@ class StageScreenState extends State<StageScreen> {
       final keyOf = {for (final (k, x) in rv) x: k};
       for (var k = 0; k < quiz.items.length; k++) {
         final key = keyOf[quiz.items[k]];
-        if (key != null) ReviewQueue.answered(app, key, quiz.first[k] == true);
+        if (key != null && !followedLines.contains(k)) ReviewQueue.answered(app, key, quiz.first[k] == true);
       }
       setState(() => phase = StagePhase.result);
       return;
@@ -548,6 +560,7 @@ class StageScreenState extends State<StageScreen> {
       best.clear();
       said.clear();
       followedLines.clear();
+      lineFails.clear();
       shownPy.clear();
       shownTr.clear();
       heard.clear();
@@ -1133,7 +1146,7 @@ class StageScreenState extends State<StageScreen> {
             enabled: !playing && !typing,
             onScore: _said,
             poke: micPoke,
-            onTrouble: () => setState(() => micFails++),
+            onTrouble: _micTrouble,
           )
         : null;
     return Column(
@@ -1272,7 +1285,7 @@ class StageScreenState extends State<StageScreen> {
           ),
         if (!canTalk)
           LMain(label: t.lsFollowed, onTap: typing ? null : () => _lineDone(followed: true))
-        else if (micFails > 0 && !passedNow) ...[
+        else if (micCard && !passedNow) ...[
           // plan v10.3: the mic card. First: allow the microphone and try again; from the second failure the line
           // can be heard and repeated without a score (the microphone can still be tried once more)
           Semantics(
@@ -1493,8 +1506,13 @@ class TiruMic extends StatefulWidget {
   final bool enabled, small;
   final void Function(int score, SpeakResult r) onScore;
 
-  /// the microphone could not be used: refused, no recognizer, or nothing was heard
+  /// the microphone could not be used: refused, no recognizer, or the recognizer failed. A try where nothing was
+  /// heard is not trouble (QA R-M1): it shows "nothing heard, try again" and stays a try
   final VoidCallback? onTrouble;
+
+  /// recognizer errors after which nothing could be heard at all: the offline model failed (-1), the audio input
+  /// failed (3, ERROR_AUDIO), the permission was taken away (9). No match (7), silence (6) and a stop (5) are not.
+  static const brokenErrs = {'-1', '3', '9'};
 
   /// a new value starts listening (the mic card's "try again")
   final int poke;
@@ -1561,7 +1579,7 @@ class _TiruMicState extends State<TiruMic> {
     }
     if (r.heard.isEmpty) {
       setState(() => nothing = true);
-      widget.onTrouble?.call();
+      if (TiruMic.brokenErrs.contains(err)) widget.onTrouble?.call();
       return;
     }
     // something was heard: the plain score runs 1–100 (Josh, 20 Dec 2026)

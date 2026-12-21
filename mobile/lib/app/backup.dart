@@ -657,6 +657,9 @@ Future<bool> applyRestore(
   if (a.restoring || (!fromDrive && a.driveSync.busy)) return false;
   a.restoring = true;
   try {
+    // QA R-M2: the marks are turned and adopted with the grammar book and the BCT bank, which a cold start (and a
+    // Drive sync right after it) may not have loaded yet
+    if (b.sy != null) await SyllabusEngine.loadExtras(a);
     return await _restoreOnce(a, b, mode, saveUndo, confirmedFileImport, false);
   } finally {
     a.restoring = false;
