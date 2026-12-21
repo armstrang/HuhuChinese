@@ -578,3 +578,8 @@
 可能 | 明天可能会下雨。 | Besok mungkin akan hujan. | It may rain tomorrow. | พรุ่งนี้อาจจะฝนตก | Ngày mai có thể sẽ mưa.
 一定 | 我一定准时到。 | Saya pasti tiba tepat waktu. | I will definitely arrive on time. | ผมจะมาถึงตรงเวลาแน่นอน | Tôi nhất định sẽ đến đúng giờ.
 应该 | 我们应该提前准备。 | Kita seharusnya bersiap lebih awal. | We should prepare in advance. | เราควรเตรียมตัวล่วงหน้า | Chúng ta nên chuẩn bị trước.
+食堂 | 我们公司的食堂中午十二点开门。 | Kantin kantor kami buka pukul dua belas siang. | Our company canteen opens at twelve noon. | โรงอาหารของบริษัทเราเปิดตอนเที่ยง | Nhà ăn của công ty chúng tôi mở cửa lúc mười hai giờ trưa.
+方式 | 您想用什么方式付款？ | Anda ingin membayar dengan cara apa? | How would you like to pay? | ท่านต้องการชำระเงินด้วยวิธีไหน | Ông bà muốn thanh toán bằng cách nào?
+愉快 | 希望我们合作愉快！ | Semoga kerja sama kita lancar! | Here is to a good partnership! | ขอให้ความร่วมมือของเราราบรื่น | Chúc chúng ta hợp tác vui vẻ!
+当天 | 货到了以后，我们当天就付款。 | Begitu barang tiba, kami bayar hari itu juga. | We pay on the same day the goods arrive. | ของมาถึงแล้ว เราจ่ายเงินภายในวันเดียวกัน | Hàng đến rồi, chúng tôi thanh toán ngay trong ngày.
+付 | 这次的运费我们来付。 | Ongkos kirim kali ini kami yang bayar. | We will pay the shipping this time. | ค่าขนส่งครั้งนี้เราจ่ายเอง | Lần này phí vận chuyển do chúng tôi trả.

@@ -54,7 +54,7 @@ void main() {
     await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': '"dark"', 'xc_onb': '1'}, lang: 'id'));
     final a = app.lm.bct!.wordsOf('a'), b = app.lm.bct!.wordsOf('b');
     expect(a.length, greaterThan(500));
-    expect(b.length, 4000);
+    expect(b.length, 3989); // 11 words moved to the BCT A list (content 3.0)
     BctRankInfo info() => bctRankInfo(app.bprog, app.lm.bct, app.lm.mocks);
     expect(info().rank, 0);
     void solid(List<dynamic> ws, int n) {

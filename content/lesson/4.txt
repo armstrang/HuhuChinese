@@ -271,10 +271,10 @@ spot: 盒子 | 0.58 0.64
 spot: 桌子 | 0.50 0.76
 spot: 窗户 | 0.82 0.30
 spot: 沙发 | 0.22 0.68
-pat: 4-007
-make: Bilang ke pemilik kamu selalu membayar sewa tepat waktu. | Tell the landlord you always pay the rent on time. | บอกเจ้าของห้องว่าคุณจ่ายค่าเช่าตรงเวลาเสมอ | Nói với chủ nhà bạn luôn trả tiền thuê đúng hạn. | 我一直按时交房租 ; 我每个月都按时交房租
-make: Janjikan ke pemilik bulan depan pun kamu akan membayar tepat waktu. | Promise the landlord you'll pay on time next month too. | สัญญากับเจ้าของห้องว่าเดือนหน้าก็จะจ่ายตรงเวลา | Hứa với chủ nhà tháng sau bạn cũng sẽ trả đúng hạn. | 下个月我也会按时交房租 ; 以后我也一定按时交房租
-trap: order | 我交房租按时 | 我按时交房租 | 按时 berdiri di depan kata kerja, tidak di akhir kalimat seperti "tepat waktu". | 按时 comes before the verb, not at the end like "on time". | 按时 อยู่หน้ากริยา ไม่ได้อยู่ท้ายประโยค | 按时 đứng trước động từ, không đặt cuối câu như "đúng hạn".
+pat: 3-027
+make: Minta pemilik rumah menuliskan harga barunya. | Ask the landlord to write the new price down. | ขอให้เจ้าของห้องเขียนราคาใหม่ไว้ | Nhờ chủ nhà viết giá mới ra. | 请您把新的价钱写下来。 ; 请把新的价钱写下来。 ; 您能把新的价钱写下来吗？
+make: Bilang kamu akan membersihkan rumah sebelum dia datang. | Say you will clean the flat before the landlord comes. | บอกว่าจะทำความสะอาดห้องก่อนเจ้าของห้องมา | Nói bạn sẽ dọn sạch nhà trước khi chủ nhà đến. | 您来以前，我会把房子打扫干净。 ; 我会把房子打扫干净。
+trap: order | 我把房子干净打扫。 | 我把房子打扫干净。 | 把 + benda + kata kerja + hasil: hasilnya (干净) sesudah kata kerja. | 把 + thing + verb + result: the result (干净) comes after the verb. | 把 + สิ่งของ + กริยา + ผล: ผล (干净) อยู่หลังกริยา | 把 + vật + động từ + kết quả: kết quả (干净) đứng sau động từ.
 msg: liuxiaolu | 房东同意少加一点了吗？ | Fángdōng tóngyì shǎo jiā yì diǎn le ma? | Pemilik rumah setuju naiknya lebih kecil? | Did the landlord agree to a smaller rise? | เจ้าของห้องยอมขึ้นน้อยลงไหมคะ | Chủ nhà đồng ý tăng ít hơn chưa?
 reply: 同意了，只加一半。这个周末我就把下个月的房租交了。 | Tóngyì le, zhǐ jiā yíbàn. Zhège zhōumò wǒ jiù bǎ xià gè yuè de fángzū jiāo le. | Setuju, naiknya cuma setengah. Akhir pekan ini saya langsung bayar sewa bulan depan. | Yes, only half the rise. I'll pay next month's rent this weekend. | ยอมแล้ว{KRAP} ขึ้นแค่ครึ่งเดียว สุดสัปดาห์นี้{PHOM}จะจ่ายค่าเช่าเดือนหน้าเลย{KRAP} | Đồng ý rồi, chỉ tăng một nửa. Cuối tuần này tôi đóng luôn tiền nhà tháng sau.
 rkw: 同意 把
@@ -321,10 +321,10 @@ spot: 手机 | 0.60 0.58
 spot: 纸 | 0.48 0.63
 spot: 桌子 | 0.50 0.78
 spot: 窗户 | 0.85 0.25
-pat: 4-019
-make: Kamu akan memeriksa bahannya, lalu mengirim hasilnya ke semua orang. | You'll check the materials and then send the results to everyone. | คุณจะตรวจเอกสาร แล้วส่งผลให้ทุกคน | Bạn sẽ kiểm tra tài liệu, rồi gửi kết quả cho mọi người. | 我会检查材料，并把结果发给大家 ; 我先检查一下，并把结果发给大家
-make: Rapat memutuskan rencana baru dan menyerahkannya ke 刘晓露. | The meeting decided on a new plan and handed it to 刘晓露. | ที่ประชุมตัดสินใจแผนใหม่ และมอบให้ 刘晓露 รับผิดชอบ | Cuộc họp quyết định kế hoạch mới và giao cho 刘晓露 phụ trách. | 会议决定了新计划，并交给刘晓露负责 ; 我们讨论了新计划，并请刘晓露负责
-trap: order | 我想学习实际工作，并我想帮大家 | 我想学习实际工作，并帮大家做一些事 | Setelah 并 langsung kata kerja; subjek tidak diulang setelah 并. | After 并 comes the verb directly; don't repeat the subject after 并. | หลัง 并 ตามด้วยกริยาเลย ไม่ต้องใส่ประธานซ้ำ | Sau 并 là động từ ngay; không lặp lại chủ ngữ sau 并.
+pat: 2-020
+make: Bilang kamu baru tahu kemarin bahwa bagian pemasaran butuh orang. | Say you only found out yesterday that marketing needs someone. | บอกว่าเพิ่งรู้เมื่อวานว่าฝ่ายการตลาดต้องการคน | Nói hôm qua bạn mới biết phòng thị trường cần người. | 我昨天才知道市场部需要人。 ; 我昨天才知道市场部要人。
+make: Bilang Senin depan kamu kebetulan ada waktu. | Say you happen to be free next Monday. | บอกว่าวันจันทร์หน้าคุณว่างพอดี | Nói thứ Hai tuần sau bạn vừa hay rảnh. | 下周一我正好有空。 ; 我下周一正好有空。
+trap: order | 我才昨天知道。 | 我昨天才知道。 | 才 sesudah kata waktu, sebelum kata kerja. | 才 comes after the time word and before the verb. | 才 อยู่หลังคำบอกเวลา หน้ากริยา | 才 đứng sau từ chỉ thời gian, trước động từ.
 msg: liuxiaolu | 听说你下周来我们组了？明天上午组里开会，你也来听听吧。 | Tīngshuō nǐ xià zhōu lái wǒmen zǔ le? Míngtiān shàngwǔ zǔ lǐ kāihuì, nǐ yě lái tīngtīng ba. | Katanya minggu depan kamu masuk tim kami? Besok pagi tim rapat, kamu ikut dengar juga ya. | I hear you're joining our team next week? We have a team meeting tomorrow morning, come and listen. | ได้ยินว่าสัปดาห์หน้าเธอจะมาอยู่ทีมเรา พรุ่งนี้เช้าทีมประชุม มาฟังด้วยนะคะ | Nghe nói tuần sau cậu chuyển sang nhóm mình? Sáng mai nhóm họp, cậu cũng đến nghe nhé.
 reply: 好的，我一定参加，正好可以认识大家，并了解一下新的工作。 | Hǎo de, wǒ yídìng cānjiā, zhènghǎo kěyǐ rènshi dàjiā, bìng liǎojiě yíxià xīn de gōngzuò. | Baik, saya pasti ikut, sekalian kenalan dengan semua dan memahami pekerjaan baru. | Sure, I'll be there. It's a good chance to meet everyone and learn about the new work. | ได้{KRAP} {PHOM}ไปแน่นอน จะได้รู้จักทุกคนและทำความเข้าใจงานใหม่ไปด้วย{KRAP} | Được, tôi nhất định đến, vừa hay làm quen với mọi người và tìm hiểu công việc mới.
 rkw: 参加 并
@@ -396,10 +396,10 @@ spot: 蛋糕 | 0.50 0.61
 spot: 桌子 | 0.52 0.76
 spot: 杯子 | 0.65 0.64
 spot: 手机 | 0.23 0.62
-pat: 4-012
-make: Kamu kaget: 苏海蜜 ternyata sudah menikah. | You're surprised: 苏海蜜 has actually got married. | คุณแปลกใจ 苏海蜜 แต่งงานแล้วจริง ๆ | Bạn ngạc nhiên: 苏海蜜 thế mà đã kết hôn rồi. | 苏海蜜竟然结婚了 ; 没想到他竟然已经结婚了
-make: Dulu kalian ternyata bisa menghafal dua ratus kata dalam satu malam. | Back then you actually memorised 200 words in one night. | ตอนนั้นพวกคุณท่องศัพท์ได้สองร้อยคำในคืนเดียวเชียว | Hồi đó các bạn thế mà học thuộc hai trăm từ trong một đêm. | 我们竟然一个晚上记住了两百个词 ; 当时我们竟然一晚上就记住了两百个词
-trap: order | 竟然他结婚了 | 他竟然结婚了 | 竟然 (ternyata, tak disangka) adalah keterangan: letaknya setelah subjek, sebelum kata kerja, bukan di awal kalimat. | 竟然 is an adverb: it goes after the subject and before the verb, not at the start of the sentence. | 竟然 (ไม่น่าเชื่อว่า) เป็นคำวิเศษณ์ ต้องอยู่หลังประธานและหน้ากริยา ไม่ใช่ต้นประโยค | 竟然 (thế mà) là trạng từ: đứng sau chủ ngữ, trước động từ, không đứng đầu câu.
+pat: 3-074
+make: Bilang kira-kira dua puluhan orang akan datang. | Say about twenty-odd people will come. | บอกว่าจะมีคนมายี่สิบกว่าคน | Nói sẽ có khoảng hơn hai mươi người đến. | 大概有二十多个人来。 ; 大概二十多个人会来。 ; 会有二十多个人来。
+make: Bilang tiap orang menghabiskan sekitar seratus lima puluh. | Say each person spends about a hundred and fifty. | บอกว่าแต่ละคนใช้ประมาณร้อยห้าสิบ | Nói mỗi người tiêu khoảng một trăm năm mươi. | 每个人一百五十块左右。 ; 每个人花一百五十块左右。
+trap: order | 每个人左右一百五十块。 | 每个人一百五十块左右。 | 左右 berdiri sesudah angka. | 左右 comes after the number. | 左右 อยู่หลังตัวเลข | 左右 đứng sau con số.
 msg: suhaimi | 好久不见！聚会定在哪个饭馆了？我可以带一个朋友去吗？ | Hǎojiǔ bújiàn! Jùhuì dìng zài nǎge fànguǎn le? Wǒ kěyǐ dài yí gè péngyou qù ma? | Lama nggak ketemu! Reuninya di restoran mana? Aku boleh bawa satu teman? | Long time no see! Which restaurant is the reunion at? Can I bring a friend? | ไม่เจอกันนานเลย งานเลี้ยงจัดที่ร้านไหนครับ ผมพาเพื่อนไปด้วยคนหนึ่งได้ไหมครับ | Lâu quá không gặp! Họp lớp ở nhà hàng nào thế? Mình dẫn theo một người bạn được không?
 reply: 定在地铁站旁边的那家饭馆，周六晚上六点。当然可以，欢迎你的朋友！ | Dìng zài dìtiě zhàn pángbiān de nà jiā fànguǎn, zhōuliù wǎnshang liù diǎn. Dāngrán kěyǐ, huānyíng nǐ de péngyou! | Di restoran sebelah stasiun MRT, Sabtu jam enam sore. Tentu boleh, temanmu juga disambut! | It's at the restaurant next to the metro station, Saturday at 6 p.m. Of course, your friend is welcome! | จัดที่ร้านข้างสถานีรถไฟใต้ดิน วันเสาร์หกโมงเย็น{KRAP} ได้อยู่แล้ว ยินดีต้อนรับเพื่อนของคุณ{KRAP} | Ở nhà hàng cạnh ga tàu điện ngầm, sáu giờ tối thứ Bảy. Tất nhiên được, chào đón bạn của cậu!
 rkw: 饭馆 欢迎

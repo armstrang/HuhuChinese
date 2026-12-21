@@ -71,6 +71,7 @@
 经常 | jīngcháng | sering | often | บ่อยๆ | thường xuyên
 有时候 | yǒu shíhou | kadang-kadang | sometimes | บางครั้ง | thỉnh thoảng
 已经 | yǐjīng | sudah | already | แล้ว | đã
+当天 | dàngtiān | hari itu juga | the same day | วันเดียวกัน | ngay trong ngày
 ## Numbers and money
 一 | yī | satu | one | หนึ่ง | một
 二 | èr | dua | two | สอง | hai
@@ -100,6 +101,8 @@
 找钱 | zhǎoqián | memberi kembalian | to give change | ทอนเงิน | thối tiền
 零钱 | língqián | uang receh | small change | เงินทอน | tiền lẻ
 总共 | zǒnggòng | total keseluruhan | altogether | รวมทั้งหมด | tổng cộng
+百分之 | bǎifēnzhī | persen | percent | เปอร์เซ็นต์ | phần trăm
+付 | fù | membayar | to pay | จ่าย | trả (tiền)
 ## Office and equipment
 办公室 | bàngōngshì | kantor, ruang kerja | office | ห้องทำงาน | văn phòng
 桌子 | zhuōzi | meja | desk, table | โต๊ะ | bàn
@@ -130,6 +133,7 @@
 门 | mén | pintu | door | ประตู | cửa
 钥匙 | yàoshi | kunci | key | กุญแจ | chìa khóa
 空调 | kōngtiáo | AC | air conditioner | เครื่องปรับอากาศ | điều hòa
+共享 | gòngxiǎng | berbagi | share | แบ่งปัน | chia sẻ
 ## Work and jobs
 工作 | gōngzuò | bekerja, pekerjaan | to work, job | ทำงาน/งาน | làm việc, công việc
 上班 | shàngbān | masuk kerja | to go to work | เข้างาน | đi làm
@@ -160,6 +164,8 @@
 帮忙 | bāngmáng | membantu | to help | ช่วย | giúp đỡ
 需要 | xūyào | membutuhkan | to need | ต้องการ | cần
 负责 | fùzé | bertanggung jawab | to be in charge | รับผิดชอบ | phụ trách
+加入 | jiārù | bergabung | join | เข้าร่วม | gia nhập
+报告 | bàogào | laporan | report | รายงาน | báo cáo
 ## Phone, email and messages
 打电话 | dǎ diànhuà | menelepon | to make a call | โทรศัพท์ | gọi điện thoại
 接电话 | jiē diànhuà | mengangkat telepon | to answer the phone | รับโทรศัพท์ | nghe điện thoại
@@ -176,6 +182,7 @@
 充电 | chōngdiàn | mengisi daya | to charge | ชาร์จไฟ | sạc pin
 地址 | dìzhǐ | alamat | address | ที่อยู่ | địa chỉ
 附件 | fùjiàn | lampiran | attachment | ไฟล์แนบ | tệp đính kèm
+联系 | liánxì | menghubungi | contact | ติดต่อ | liên hệ
 ## Appointments and meetings
 约 | yuē | membuat janji | to make an appointment | นัด | hẹn
 预约 | yùyuē | reservasi, janji | to book, appointment | จองล่วงหน้า | đặt lịch hẹn
@@ -194,6 +201,7 @@
 提前 | tíqián | lebih awal | in advance, earlier | ล่วงหน้า | trước
 有空 | yǒu kòng | ada waktu luang | to be free | ว่าง | rảnh
 方便 | fāngbiàn | nyaman, memudahkan | convenient | สะดวก | tiện
+确认 | quèrèn | memastikan | confirm | ยืนยัน | xác nhận
 ## Company and products
 公司 | gōngsī | perusahaan | company | บริษัท | công ty
 工厂 | gōngchǎng | pabrik | factory | โรงงาน | nhà máy
@@ -211,6 +219,7 @@
 旧 | jiù | lama, bekas | old, used | เก่า | cũ
 好 | hǎo | bagus | good | ดี | tốt
 坏 | huài | rusak, buruk | bad, broken | เสีย/แย่ | hỏng, xấu
+贸易 | màoyì | perdagangan | trade | การค้า | thương mại
 ## Buying and selling
 买 | mǎi | membeli | to buy | ซื้อ | mua
 卖 | mài | menjual | to sell | ขาย | bán
@@ -245,6 +254,7 @@
 顾客 | gùkè | pelanggan | customer | ลูกค้า | khách hàng
 服务员 | fúwùyuán | pelayan | waiter, attendant | พนักงานบริการ | nhân viên phục vụ
 售货员 | shòuhuòyuán | pramuniaga | shop assistant | พนักงานขายของ | nhân viên bán hàng
+销售 | xiāoshòu | penjualan | sales | การขาย | bán hàng
 ## Eating and hospitality
 吃 | chī | makan | to eat | กิน | ăn
 喝 | hē | minum | to drink | ดื่ม | uống
@@ -278,6 +288,7 @@
 饱 | bǎo | kenyang | full | อิ่ม | no
 素食 | sùshí | makanan vegetarian | vegetarian food | อาหารมังสวิรัติ | đồ chay
 清真 | qīngzhēn | halal | halal | ฮาลาล | halal
+食堂 | shítáng | kantin | canteen | โรงอาหาร | nhà ăn
 ## Travel, transport and hotels
 旅行 | lǚxíng | bepergian | to travel | ท่องเที่ยว | du lịch
 旅游 | lǚyóu | wisata | tourism | ท่องเที่ยว | du lịch
@@ -360,6 +371,8 @@
 药店 | yàodiàn | apotek | pharmacy | ร้านขายยา | hiệu thuốc
 警察 | jǐngchá | polisi | police | ตำรวจ | cảnh sát
 洗手间 | xǐshǒujiān | toilet | restroom | ห้องน้ำ | nhà vệ sinh
+税 | shuì | pajak | tax | ภาษี | thuế
+转账 | zhuǎnzhàng | transfer antar rekening | transfer | โอนบัญชี | chuyển khoản
 ## Weather and health
 天气 | tiānqì | cuaca | weather | อากาศ | thời tiết
 下雨 | xiàyǔ | hujan | to rain | ฝนตก | mưa
@@ -505,6 +518,7 @@
 一点儿 | yìdiǎnr | sedikit | a little | นิดหน่อย | một chút
 一些 | yìxiē | beberapa | some | บางส่วน | một vài
 全部 | quánbù | seluruh | all | ทั้งหมด | toàn bộ
+份 | fèn | porsi, salinan | portion, copy | ส่วน | phần
 ## Company basics
 成立 | chénglì | didirikan | to be founded | ก่อตั้ง | thành lập
 历史 | lìshǐ | sejarah | history | ประวัติศาสตร์ | lịch sử
@@ -551,6 +565,7 @@
 吨 | dūn | ton | ton | ตัน | tấn
 米 | mǐ | meter | meter | เมตร | mét
 厘米 | límǐ | sentimeter | centimeter | เซนติเมตร | xăng-ti-mét
+方式 | fāngshì | cara | way, method | วิธี | cách thức
 ## Production and quality basics
 生产 | shēngchǎn | memproduksi | to produce | ผลิต | sản xuất
 制造 | zhìzào | membuat | to manufacture | ผลิต | chế tạo
@@ -601,3 +616,4 @@
 可能 | kěnéng | mungkin | maybe | อาจจะ | có thể
 一定 | yídìng | pasti | surely | แน่นอน | nhất định
 应该 | yīnggāi | seharusnya | should | ควรจะ | nên
+愉快 | yúkuài | menyenangkan, lancar | pleasant | ราบรื่น, น่ายินดี | vui vẻ

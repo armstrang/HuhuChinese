@@ -9,7 +9,7 @@ h1-03 | role:老板:m | ni | Shopkeeper
 h1-04 | liuxiaolu | ni | School friend
 h1-05 | suhaimi | ni | New acquaintance
 h1-06 | role:店员:m | ni | Cafe barista
-h1-07 | role:邻居:f | ni | Neighbor
+h1-07 | suhaimi | ni | Food club senior
 h1-08 | role:店员:m | ni | Bookstore clerk
 h1-09 | aina | ni | Close friend
 h1-10 | wangdan | ni | New friend
@@ -51,11 +51,11 @@ h3-05 | liuxiaolu | ni | Office colleague
 h3-06 | role:师傅:m | ni | Repair technician
 h3-07 | aina | ni | Best friend
 h3-08 | liuxiaolu | ni | Club friend
-h3-09 | role:工作人员:f | ni | Station staff
-h3-10 | role:老师:f | ni | Course advisor
-h3-11 | role:教练:m | ni | Gym consultant
+h3-09 | role:客服:f | ni | Taxi company operator
+h3-10 | role:老师:f | ni | Cooking class teacher
+h3-11 | liuxiaolu | ni | Colleague
 h3-12 | role:师傅:m | ni | Phone repair technician
-h3-13 | shiyou | ni | Prospective roommate
+h3-13 | shiyou | ni | Flatmate
 h3-14 | role:工作人员:f | ni | Airline counter agent
 h3-15 | role:店员:f | ni | Bakery staff
 h3-16 | liuxiaolu | ni | Travel buddy
@@ -65,18 +65,18 @@ h3-19 | role:老师:m | ni | Cooking class instructor
 h3-20 | liuxiaolu | ni | Colleague
 h3-21 | role:前台:m | ni | Front desk clerk
 h3-22 | role:药剂师:m | ni | Pharmacist
-h3-23 | role:老师:f | ni | Teacher
-h3-24 | role:快递员:m | ni | Courier
+h3-23 | wangdan | ni | Close friend
+h3-24 | shiyou | ni | Flatmate
 h3-25 | liuxiaolu | ni | Colleague with a sick child
 h3-26 | role:图书管理员:m | ni | Librarian
-h3-27 | role:客服:f | ni | Taxi company operator
+h3-27 | role:司机:m | ni | Taxi driver
 h3-28 | shiyou | ni | Roommate
 h3-29 | role:工作人员:m | ni | Airport staff
 h3-30 | role:工作人员:f | ni | Tourist information staff
 h3-31 | role:师傅:m | ni | Repairman
 h3-32 | role:店员:f | ni | Shop assistant
-h4-01 | role:客服:f | ni | Customer service
-h4-02 | zhengximo | ni | HR interviewer
+h4-01 | role:店员:f | ni | Shoe shop assistant
+h4-02 | zhengximo | ni | Manager
 h4-03 | role:中介:m | ni | Rental agent
 h4-04 | role:银行职员:f | ni | Bank teller
 h4-05 | liuxiaolu | ni | Travel buddy
@@ -87,17 +87,17 @@ h4-09 | zhengximo | ni | Team manager
 h4-10 | aina | ni | Study partner
 h4-11 | role:房东:f | ni | Landlord
 h4-12 | role:客服:f | ni | Online store support
-h4-13 | zhengximo | ni | HR interviewer
-h4-14 | role:银行职员:m | ni | Bank account specialist
+h4-13 | zhengximo | ni | Manager
+h4-14 | role:银行职员:m | ni | Bank clerk
 h4-15 | role:医生:f | ni | Clinic doctor
 h4-16 | suhaimi | ni | Reunion organizer
 h4-17 | zhengximo | ni | Team manager
-h4-18 | liuxiaolu | ni | Book club friend
+h4-18 | liuxiaolu | ni | Friend
 h4-19 | role:警官:m | ni | Immigration officer
 h4-20 | role:店员:m | ni | Computer store advisor
-h4-21 | role:客服:f | ni | After-sales service agent
-h4-22 | zhengximo | ni | HR manager
-h4-23 | role:房东:m | ni | Landlord
+h4-21 | role:店员:f | ni | Shoe shop staff
+h4-22 | zhengximo | ni | Manager
+h4-23 | role:房东:f | ni | Landlord
 h4-24 | role:收银员:f | ni | Cashier
 h4-25 | role:导游:f | ni | Tour guide
 h4-26 | role:工作人员:m | ni | Baggage service agent
@@ -114,9 +114,9 @@ h4-36 | role:老朋友:f | ni | Old friend from the cooking group
 h4-37 | role:客户:m | ni | Client
 h4-38 | role:售票员:m | ni | Cinema ticket seller
 h4-39 | role:老师:f | ni | International office staff
-h4-40 | zhengximo | ni | Tech-savvy friend
+h4-40 | zhengximo | ni | Manager
 h5-01 | zhengximo | ni | Project lead
-h5-02 | role:经理:f | ni | Service supervisor
+h5-02 | role:经理:f | ni | Hotel night manager
 h5-03 | wangdan | ni | International colleague
 h5-04 | liuxiaolu | ni | Tech friend
 h5-05 | zhengximo | ni | Teammate
@@ -136,12 +136,12 @@ h5-18 | role:投资人:m | ni | Prospective investor
 h5-19 | zhengximo | ni | Office operations lead
 h5-20 | aina | ni | Bilingual class teacher
 h5-21 | role:客户:f | ni | Client representative
-h5-22 | role:经理:m | ni | Hotel manager
+h5-22 | role:经理:f | ni | Hotel night manager
 h5-23 | wangdan | ni | Chinese colleague
-h5-24 | liuxiaolu | ni | IT colleague
+h5-24 | wangdan | ni | IT colleague
 h5-25 | zhengximo | ni | Department manager
 h5-26 | role:顾问:f | ni | Course adviser
-h5-27 | role:房东:m | ni | Shop owner (landlord)
+h5-27 | role:房东:m | ni | Landlord of the bigger flat
 h5-28 | aina | ni | Event coordinator
 h5-29 | shiyou | ni | Roommate
 h5-30 | zhengximo | ni | Line manager
@@ -156,21 +156,21 @@ h5-38 | role:投资人:m | ni | Investor
 h5-39 | zhengximo | ni | Office admin colleague
 h5-40 | role:老师:f | ni | Kindergarten teacher
 h6-01 | role:主持人:f | ni | Forum moderator
-h6-02 | aina | ni | Business analyst
-h6-03 | liuxiaolu | ni | Senior colleague
+h6-02 | aina | ni | Teammate
+h6-03 | zhengximo | ni | Department manager
 h6-04 | role:主持人:m | ni | Podcast host
-h6-05 | zhengximo | ni | Startup co-founder
+h6-05 | zhengximo | ni | Co-founder
 h6-06 | role:记者:m | ni | TV reporter at the new metro line
 h6-07 | role:师傅:f | ni | Paper-cut master at the festival
-h6-08 | liuxiaolu | ni | Career mentor
+h6-08 | liuxiaolu | ni | Friend
 h6-09 | role:老板:f | ni | Village guesthouse owner
-h6-10 | role:教练:f | ni | Well-being coach
-h6-11 | role:记者:f | ni | Culture journalist
+h6-10 | liuxiaolu | ni | Friend
+h6-11 | role:记者:f | ni | Campus newspaper reporter
 h6-12 | zhengximo | ni | PR director
 h6-13 | role:主持人:m | ni | Forum moderator
 h6-14 | role:专员:f | ni | Privacy & security reviewer
 h6-15 | role:规划师:f | ni | Urban planner
-h6-16 | suhaimi | ni | Market research analyst
+h6-16 | suhaimi | ni | Friend
 h6-17 | role:主任:f | ni | Neighborhood council chair
 h6-18 | suhaimi | ni | Old friend
 h6-19 | role:教授:m | ni | Lab director professor

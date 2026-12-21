@@ -67,10 +67,10 @@ spot: 肉 | 0.55 0.45
 spot: 奶茶 | 0.69 0.48
 spot: 椅子 | 0.23 0.78
 spot: 门口 | 0.90 0.30
-pat: 2-010
-make: Perkenalkan gurumu dengan sopan. | Introduce your teacher politely. | แนะนำครูของคุณอย่างสุภาพ | Lịch sự giới thiệu thầy giáo của bạn. | 这位是我的老师。 ; 这位是我们的老师。
-make: Kamu pelayan. Tanya tamu dengan sopan: berapa orang? | You're the waiter. Ask the guests politely how many they are. | คุณเป็นพนักงาน ถามลูกค้าอย่างสุภาพว่ามากี่ท่าน | Bạn là phục vụ. Lịch sự hỏi khách đi mấy người. | 您几位？ ; 请问您几位？ ; 请问你们几位？
-trap: choice | 我们四位。 | 我们四个人。 | 位 itu sopan untuk orang lain; untuk dirimu sendiri pakai 个. | 位 is the polite word for others; for your own group, use 个. | 位 ใช้ยกย่องผู้อื่น ถ้าพูดถึงกลุ่มตัวเองใช้ 个 | 位 là cách nói lịch sự về người khác; nói về nhóm mình thì dùng 个.
+pat: 2-071
+make: Kamu pernah makan di restoran ini. Katakan. | You have eaten at this restaurant before. Say so. | คุณเคยกินที่ร้านนี้แล้ว บอกเขาสิ | Bạn đã từng ăn ở nhà hàng này. Hãy nói vậy. | 我在这个饭馆吃过饭。 ; 我来过这个饭馆。 ; 我吃过这个饭馆的菜。
+make: Kamu belum pernah makan ikan di sini. | You have never had the fish here. | คุณยังไม่เคยกินปลาที่นี่ | Bạn chưa từng ăn cá ở đây. | 我没吃过这儿的鱼。 ; 我没有吃过这儿的鱼。
+trap: choice | 我不来过这儿。 | 我没来过这儿。 | 过 disangkal dengan 没, bukan 不. | 过 is negated with 没, not 不. | 过 ปฏิเสธด้วย 没 ไม่ใช่ 不 | 过 phủ định bằng 没, không dùng 不.
 msg: aina | 我们几点去饭馆？我想吃鱼！ | Wǒmen jǐ diǎn qù fànguǎn? Wǒ xiǎng chī yú! | Kita ke restoran jam berapa? Aku mau makan ikan! | What time are we going to the restaurant? I want fish! | เราไปร้านกี่โมง ฉันอยากกินปลา | Mấy giờ mình đi nhà hàng? Mình muốn ăn cá!
 reply: 晚上七点。那儿的鱼很好吃！ | Wǎnshang qī diǎn. Nàr de yú hěn hǎochī! | Jam tujuh malam. Ikan di sana enak banget! | Seven this evening. The fish there is really good! | หนึ่งทุ่ม ปลาที่ร้านนั้นอร่อยมาก | Bảy giờ tối. Cá ở đó ngon lắm!
 rkw: 晚上 鱼
@@ -146,10 +146,10 @@ spot: 水 | 0.70 0.54
 spot: 钱 | 0.60 0.68
 spot: 手机 | 0.30 0.62
 spot: 门 | 0.90 0.50
-pat: 2-011
-make: Obat ini diminum dua kali sehari. | This medicine is taken twice a day. | ยานี้กินวันละสองครั้ง | Thuốc này uống hai lần một ngày. | 一天吃两次。 ; 这个药一天吃两次。 ; 药一天吃两次。
-make: Minggu ini kamu sudah tiga kali ke apotek. | You've been to the pharmacy three times this week. | สัปดาห์นี้คุณไปร้านขายยามาสามครั้งแล้ว | Tuần này bạn đã ra hiệu thuốc ba lần rồi. | 这个星期我去了三次药店。 ; 我这个星期去了三次药店。 ; 这个星期我去了药店三次。
-trap: order | 一天三次吃。 | 一天吃三次。 | Jumlah kali (次) datang sesudah kata kerja. | The number of times (次) comes after the verb. | จำนวนครั้ง (次) วางหลังกริยา | Số lần (次) đứng sau động từ.
+pat: 2-068
+make: Bilang kamu tidak ke kelas karena sakit kepala. | Say you didn't go to class because of a headache. | บอกว่าคุณไม่ได้ไปเรียนเพราะปวดหัว | Nói bạn không đi học vì đau đầu. | 因为头疼，所以我没去上课。 ; 因为我头疼，所以没去上课。 ; 我头疼，所以没去上课。
+make: Bilang kamu ke apotek karena temanmu sakit. | Say you went to the pharmacy because your friend is ill. | บอกว่าคุณไปร้านขายยาเพราะเพื่อนป่วย | Nói bạn đi hiệu thuốc vì bạn bạn bị ốm. | 因为朋友生病了，所以我去药店。 ; 因为我朋友生病了，所以我去药店。 ; 我朋友生病了，所以我去药店。
+trap: order | 因为他累了，他所以头疼。 | 因为他累了，所以他头疼。 | 所以 berdiri di awal bagian kedua, sebelum subjek. | 所以 opens the second part, before the subject. | 所以 อยู่ต้นประโยคหลัง หน้าประธาน | 所以 đứng đầu vế sau, trước chủ ngữ.
 msg: suhaimi | 药买了吗？我头很疼，也不想吃饭。 | Yào mǎi le ma? Wǒ tóu hěn téng, yě bù xiǎng chī fàn. | Obatnya sudah dibeli? Kepalaku sakit banget, nggak mau makan juga. | Did you get the medicine? My head really hurts and I don't feel like eating. | ซื้อยาแล้วยัง หัวเราปวดมาก ไม่อยากกินข้าวด้วย | Mua thuốc chưa? Mình đau đầu lắm, cũng không muốn ăn.
 reply: 买了，我快回来了。你多喝水，多休息。 | Mǎi le, wǒ kuài huílai le. Nǐ duō hē shuǐ, duō xiūxi. | Sudah, aku hampir sampai. Banyak minum dan istirahat ya. | Got it, I'm almost back. Drink lots of water and rest. | ซื้อแล้ว ใกล้ถึงแล้ว ดื่มน้ำเยอะๆ แล้วพักผ่อนนะ | Mua rồi, mình sắp về. Bạn uống nhiều nước, nghỉ ngơi nhiều vào.
 rkw: 买 喝 休息

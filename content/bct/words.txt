@@ -28,11 +28,9 @@
 人事 | rénshì | kepegawaian, SDM | personnel, HR | ฝ่ายบุคคล | nhân sự
 财务 | cáiwù | keuangan | finance, accounting | การเงิน | tài chính
 采购 | cǎigòu | pengadaan, membeli | purchasing | จัดซื้อ | mua hàng
-销售 | xiāoshòu | penjualan | sales | การขาย | bán hàng
 研发 | yánfā | riset dan pengembangan | R&D | วิจัยและพัฒนา | nghiên cứu phát triển
 ## Office and daily work
 办公 | bàngōng | bekerja di kantor | work in an office | ทำงานสำนักงาน | làm việc văn phòng
-报告 | bàogào | laporan | report | รายงาน | báo cáo
 汇报 | huìbào | melaporkan | report (to a superior) | รายงานต่อผู้บังคับบัญชา | báo cáo (lên cấp trên)
 进度 | jìndù | kemajuan, progres | progress | ความคืบหน้า | tiến độ
 截止 | jiézhǐ | batas akhir | deadline, cut off | ครบกำหนด | hết hạn
@@ -63,10 +61,8 @@
 说明 | shuōmíng | keterangan, menjelaskan | explain; instructions | ชี้แจง | giải thích, thuyết minh
 沟通 | gōutōng | berkomunikasi | communicate | สื่อสาร | trao đổi
 协调 | xiétiáo | mengoordinasikan | coordinate | ประสานงาน | điều phối
-联系 | liánxì | menghubungi | contact | ติดต่อ | liên hệ
 通话 | tōnghuà | bicara lewat telepon | phone call | สนทนาทางโทรศัพท์ | cuộc gọi
 答复 | dáfù | menjawab secara resmi | give a reply | ตอบ, ชี้แจง | trả lời chính thức
-确认 | quèrèn | memastikan | confirm | ยืนยัน | xác nhận
 核实 | héshí | memverifikasi | verify | ตรวจสอบ | xác minh
 演讲 | yǎnjiǎng | pidato, presentasi | speech | การบรรยาย | bài phát biểu
 发布 | fābù | merilis, mengumumkan | release, announce | ประกาศ, เผยแพร่ | công bố
@@ -88,7 +84,6 @@
 收据 | shōujù | kuitansi | receipt | ใบเสร็จ | biên lai
 报表 | bàobiǎo | laporan (tabel) | statement, report form | งบรายงาน | báo cáo (bảng biểu)
 审计 | shěnjì | audit | audit | ตรวจสอบบัญชี | kiểm toán
-税 | shuì | pajak | tax | ภาษี | thuế
 纳税 | nàshuì | membayar pajak | pay tax | เสียภาษี | nộp thuế
 申报 | shēnbào | melaporkan (pajak, bea) | declare, file | ยื่นแบบ | kê khai
 收款 | shōukuǎn | menerima pembayaran | receive payment | รับเงิน | thu tiền
@@ -96,7 +91,6 @@
 尾款 | wěikuǎn | sisa pembayaran | final balance | เงินงวดสุดท้าย | khoản còn lại
 定金 | dìngjīn | uang muka (tanda jadi) | deposit | เงินมัดจำ | tiền đặt cọc
 预付 | yùfù | bayar di muka | prepay | ชำระล่วงหน้า | trả trước
-转账 | zhuǎnzhàng | transfer antar rekening | transfer | โอนบัญชี | chuyển khoản
 余额 | yú'é | saldo | balance | ยอดคงเหลือ | số dư
 贷款 | dàikuǎn | pinjaman | loan | เงินกู้ | khoản vay
 利率 | lìlǜ | suku bunga | interest rate | อัตราดอกเบี้ย | lãi suất
@@ -122,7 +116,6 @@
 手续费 | shǒuxùfèi | biaya administrasi | handling fee | ค่าธรรมเนียม | phí thủ tục
 补贴 | bǔtiē | subsidi | subsidy | เงินอุดหนุน | trợ cấp
 ## Trade and logistics
-贸易 | màoyì | perdagangan | trade | การค้า | thương mại
 报关 | bàoguān | pemberitahuan pabean | customs declaration | ยื่นสำแดงศุลกากร | khai báo hải quan
 通关 | tōngguān | lolos bea cukai | clear customs | ผ่านพิธีศุลกากร | thông quan
 关税 | guānshuì | bea masuk | tariff | ภาษีศุลกากร | thuế quan
@@ -1069,7 +1062,6 @@
 线下 | xiànxià | luring | offline | ออฟไลน์ | ngoại tuyến
 远程 | yuǎnchéng | jarak jauh | remote | ระยะไกล | từ xa
 视频会议 | shìpín huìyì | rapat video | video conference | ประชุมทางวิดีโอ | họp video
-共享 | gòngxiǎng | berbagi | share | แบ่งปัน | chia sẻ
 应用程序 | yìngyòng chéngxù | aplikasi | application | แอปพลิเคชัน | ứng dụng
 界面 | jièmiàn | antarmuka | interface | หน้าจอ | giao diện
 功能 | gōngnéng | fungsi, fitur | function | ฟังก์ชัน | chức năng
@@ -3311,7 +3303,6 @@
 承办 | chéngbàn | menjadi pelaksana | undertake | รับจัด | nhận tổ chức
 协办 | xiébàn | ikut menyelenggarakan | co-organize | ร่วมจัด | đồng tổ chức
 参与 | cānyù | berpartisipasi | take part | มีส่วนร่วม | tham dự
-加入 | jiārù | bergabung | join | เข้าร่วม | gia nhập
 退出组织 | tuìchū zǔzhī | keluar organisasi | leave an organization | ออกจากองค์กร | rời tổ chức
 参赛 | cānsài | ikut lomba | enter a competition | เข้าแข่งขัน | tham gia thi đấu
 报名 | bàomíng | mendaftar | sign up | สมัคร | đăng ký
@@ -3422,7 +3413,6 @@
 栋 | dòng | unit (bangunan) | building | หลัง | tòa nhà
 层 | céng | lantai, lapisan | floor, layer | ชั้น | tầng
 间 | jiān | ruang | room | ห้อง | gian phòng
-份 | fèn | porsi, salinan | portion, copy | ส่วน | phần
 条 | tiáo | batang (panjang) | strip | เส้น | sợi, con
 根 | gēn | batang | stick | แท่ง | cây
 趟 | tàng | kali (perjalanan) | trip | เที่ยว | chuyến
@@ -3438,7 +3428,6 @@
 倍数 | bèishù | kelipatan | multiple | ตัวคูณ | bội số
 双倍 | shuāngbèi | dua kali lipat | double | สองเท่า | gấp đôi
 三倍 | sānbèi | tiga kali lipat | triple | สามเท่า | gấp ba
-百分之 | bǎifēnzhī | persen | percent | เปอร์เซ็นต์ | phần trăm
 千分之 | qiānfēnzhī | per seribu | per thousand | ต่อพัน | phần nghìn
 分之 | fēnzhī | per (pecahan) | fraction | ส่วน | phần
 亿 | yì | seratus juta | hundred million | ร้อยล้าน | trăm triệu

@@ -28,7 +28,7 @@ new: 你好！她是谁？你们是同学吗？ | Nǐ hǎo! Tā shì shéi? Nǐm
 nkw: 是 同学
 pair: 汉语 汉字
 pair: 认识 知道
-story: 王丹想和你做什么？ | Wáng Dān xiǎng hé nǐ zuò shénme? | 王丹 mau melakukan apa bersamamu? | What does 王丹 want to do with you? | 王丹 อยากทำอะไรกับคุณ | 王丹 muốn làm gì cùng bạn? | A=看电影 | B=学习汉语 | C=吃饭 | B
+story: 你明天去学校做什么？ | Nǐ míngtiān qù xuéxiào zuò shénme? | Besok kamu ke kampus untuk apa? | What are you going to do at school tomorrow? | พรุ่งนี้คุณไปโรงเรียนทำอะไร | Mai bạn đến trường làm gì? | A=看电影 | B=学汉语 | C=吃饭 | B
 pick: 2 | 我学习汉语一年了。 | Wǒ xuéxí Hànyǔ yì nián le. | Saya sudah belajar bahasa Mandarin satu tahun. | I have been studying Chinese for a year. | {PHOM}เรียนภาษาจีนมาหนึ่งปีแล้ว{KRAP} | Tôi học tiếng Trung được một năm rồi. | 一年了？你的汉语很好！ | Yì nián le? Nǐ de Hànyǔ hěn hǎo! | Satu tahun? Bahasa Mandarinmu bagus! | A year? Your Chinese is good! | หนึ่งปีแล้วเหรอ ภาษาจีนของคุณดีมากครับ | Một năm rồi à? Tiếng Trung của bạn tốt lắm!
 pick: 2 | 我学习汉语三个星期了。 | Wǒ xuéxí Hànyǔ sān gè xīngqī le. | Saya baru belajar bahasa Mandarin tiga minggu. | I have been studying Chinese for three weeks. | {PHOM}เรียนภาษาจีนมาสามสัปดาห์แล้ว{KRAP} | Tôi học tiếng Trung được ba tuần rồi. | 三个星期？没关系，我们都是同学！ | Sān gè xīngqī? Méi guānxi, wǒmen dōu shì tóngxué! | Tiga minggu? Tidak apa-apa, kita teman sekelas! | Three weeks? No worries, we are classmates! | สามสัปดาห์เหรอ ไม่เป็นไรครับ เราเป็นเพื่อนร่วมชั้นกัน | Ba tuần à? Không sao, chúng ta là bạn cùng lớp mà!
 
@@ -84,7 +84,7 @@ new: 我想买水果和牛奶。我们还有多少钱？ | Wǒ xiǎng mǎi shuǐ
 nkw: 块 钱
 pair: 买 卖
 pair: 多少 几
-story: 苹果多少钱？ | Píngguǒ duōshao qián? | Apelnya berapa harganya? | How much are the apples? | แอปเปิลราคาเท่าไหร่ | Táo giá bao nhiêu? | A=六块 | B=八块 | C=十块 | B
+story: 苹果多少钱一个？ | Píngguǒ duōshao qián yí ge? | Satu apel berapa harganya? | How much is one apple? | แอปเปิลลูกละเท่าไหร่ | Táo bao nhiêu tiền một quả? | A=一块 | B=两块 | C=十块 | B
 pick: 3 | 不要了，谢谢。 | Bú yào le, xièxie. | Tidak usah, terima kasih. | No, thank you. | ไม่เอาแล้ว{KRAP} ขอบคุณ{KRAP} | Thôi, cảm ơn. | 好，没关系。 | Hǎo, méi guānxi. | Oke, tidak apa-apa. | Okay, no problem. | ได้ครับ ไม่เป็นไรครับ | Được, không sao.
 pick: 3 | 我明天再来买。 | Wǒ míngtiān zài lái mǎi. | Besok saya datang beli lagi. | I will come back tomorrow to buy it. | พรุ่งนี้{PHOM}จะมาซื้ออีก{KRAP} | Mai tôi lại đến mua. | 好的，明天见！ | Hǎo de, míngtiān jiàn! | Baik, sampai besok! | Sure, see you tomorrow! | ได้เลยครับ พรุ่งนี้เจอกันครับ | Được, mai gặp nhé!
 
@@ -170,7 +170,7 @@ pair: 这边 那边
 pair: 哪儿 那儿
 story: 你和艾娜想去哪儿？ | Nǐ hé Ài Nà xiǎng qù nǎr? | Kamu dan 艾娜 mau ke mana? | Where do you and 艾娜 want to go? | คุณกับ 艾娜 อยากไปที่ไหน | Bạn và 艾娜 muốn đi đâu? | A=书店 | B=医院 | C=学校 | A
 pick: 2 | 去，请问怎么去？ | Qù, qǐngwèn zěnme qù? | Iya, ke sana lewat mana? | Yes, how do I get there? | ไป{KRAP} ไปยังไง{KRAPQ} | Có, đi thế nào ạ? | 你听我说。 | Nǐ tīng wǒ shuō. | Dengar ya, aku jelaskan. | Listen, I will explain. | ฟังนะคะ เดี๋ยวบอกให้ค่ะ | Bạn nghe tôi nói nhé.
-pick: 2 | 对，我要回家。 | Duì, wǒ yào huí jiā. | Ya, saya mau pulang. | Yes, I am going home. | ใช่{KRAP} {PHOM}จะกลับบ้าน{KRAP} | Đúng, tôi sẽ về nhà. | 好的，我也回家。 | Hǎo de, wǒ yě huí jiā. | Oke, aku juga mau pulang. | Okay, I am going home too. | ได้ค่ะ ฉันก็จะกลับบ้านเหมือนกันค่ะ | Được, tôi cũng về nhà.
+pick: 2 | 不去了，我要回家。 | Bú qù le, wǒ yào huí jiā. | Tidak jadi, saya mau pulang. | No, I am going home. | ไม่ไปแล้ว{KRAP} {PHOM}จะกลับบ้าน{KRAP} | Không đi nữa, tôi về nhà. | 好的，再见！ | Hǎo de, zàijiàn! | Baik, sampai jumpa! | Okay, goodbye! | ได้ค่ะ ลาก่อนค่ะ | Vâng, tạm biệt!
 
 ## h1-07
 scene: h1-07
@@ -240,10 +240,10 @@ spot: 书 | 0.30 0.60
 spot: 手机 | 0.54 0.56
 spot: 电脑 | 0.66 0.66
 spot: 椅子 | 0.22 0.76
-pat: 1-019
-make: Kamu suka kucing dan anjing. | You like cats and dogs. | คุณชอบแมวและหมา | Bạn thích mèo và chó. | 我喜欢猫和狗。
-make: Kamu dan 刘晓露 teman sekelas. | You and 刘晓露 are classmates. | คุณกับ 刘晓露 เป็นเพื่อนร่วมชั้นกัน | Bạn và 刘晓露 là bạn cùng lớp. | 我和刘晓露是同学。 ; 刘晓露和我是同学。
-trap: overgen | 我喜欢看书，和我喜欢唱歌。 | 我喜欢看书，也喜欢唱歌。 | 和 hanya menyambung kata benda, bukan dua kalimat. Pakai 也. | 和 only joins nouns, not two clauses: use 也. | 和 เชื่อมคำนามเท่านั้น ไม่ใช้เชื่อมสองประโยค ให้ใช้ 也 | 和 chỉ nối danh từ, không nối hai câu: dùng 也.
+pat: 1-017
+make: Kamu pergi menyanyi dengan 刘晓露. | You go singing with 刘晓露. | คุณไปร้องเพลงกับ 刘晓露 | Bạn đi hát với 刘晓露. | 我和刘晓露去唱歌。 ; 刘晓露和我去唱歌。
+make: Kamu makan malam dengan teman. | You have dinner with a friend. | คุณกินข้าวเย็นกับเพื่อน | Bạn ăn tối với bạn bè. | 我和朋友吃晚饭。 ; 我和朋友去吃晚饭。
+trap: order | 我去唱歌和刘晓露。 | 我和刘晓露去唱歌。 | 和 + orang berdiri sebelum kata kerja. | 和 + the person comes before the verb. | 和 + คน อยู่หน้ากริยา | 和 + người đứng trước động từ.
 msg: liuxiaolu | 星期天你想看电影吗？我很想看那个新电影。 | Xīngqītiān nǐ xiǎng kàn diànyǐng ma? Wǒ hěn xiǎng kàn nàge xīn diànyǐng. | Minggu ini kamu mau nonton? Aku pengin banget nonton film baru itu. | Want to see a movie on Sunday? I really want to see that new one. | วันอาทิตย์อยากดูหนังไหม ฉันอยากดูเรื่องใหม่นั้นมากเลย | Chủ nhật bạn muốn xem phim không? Mình rất muốn xem bộ phim mới đó.
 reply: 想！我和艾娜都想看。 | Xiǎng! Wǒ hé Ài Nà dōu xiǎng kàn. | Mau! Aku dan 艾娜 sama-sama mau nonton. | Yes! 艾娜 and I both want to see it. | อยากดู เรากับ 艾娜 อยากดูทั้งคู่ | Muốn chứ! Mình với 艾娜 đều muốn xem.
 rkw: 和 都 想
