@@ -202,7 +202,8 @@ void main() {
               if (w != null && x.kind != QKind.mean) expect(chapterWords.contains(w.h), isTrue, reason: '$id ${x.kind}');
             case QKind.pattern:
               expect(x.opts, isNotEmpty);
-            case QKind.make || QKind.shadow:
+            case QKind.make || QKind.shadow || QKind.pinyin || QKind.match || QKind.speed || QKind.gap || QKind.fill ||
+                  QKind.drop || QKind.trans || QKind.lines || QKind.tf || QKind.dict:
               fail('$id: the chapter quiz has no ${x.kind} (stage questions only)');
           }
         }

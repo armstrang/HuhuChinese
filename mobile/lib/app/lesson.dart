@@ -366,22 +366,49 @@ class LessonLex {
 
   /// [s] in 3–5 pieces to put in order (each piece whole words; punctuation dropped)
   List<String> pieces(String s, {int most = 5}) {
-    final toks = <String>[];
+    // tokens, kept by clause: a piece never runs across a comma or a full stop while there are pieces enough
+    final clauses = <List<String>>[[]];
     var latin = false;
     for (final (t, _) in cut(s)) {
       if (_han.hasMatch(t)) {
-        toks.add(t);
+        clauses.last.add(t);
         latin = false;
       } else if (_word.hasMatch(t)) {
         // letters and digits (HSK, 4G) stay one piece
-        latin ? toks.last += t : toks.add(t);
+        latin ? clauses.last.last += t : clauses.last.add(t);
         latin = true;
       } else {
         latin = false;
+        if (clauses.last.isNotEmpty) clauses.add([]);
       }
     }
+    if (clauses.last.isEmpty) clauses.removeLast();
+    final toks = [for (final c in clauses) ...c];
     if (toks.length < 2) return const [];
     final n = math.min(most, toks.length);
+    if (clauses.length > n) return _even(toks, n);
+    // pieces per clause, by its length, at least one each
+    final per = [for (final c in clauses) math.max(1, (c.length * n / toks.length).round())];
+    int sum() => per.fold(0, (a, b) => a + b);
+    while (sum() > n) {
+      var k = -1;
+      for (var i = 0; i < per.length; i++) {
+        if (per[i] > 1 && (k < 0 || per[i] > per[k])) k = i;
+      }
+      per[k]--;
+    }
+    while (sum() < n) {
+      var k = -1;
+      for (var i = 0; i < per.length; i++) {
+        if (per[i] < clauses[i].length && (k < 0 || clauses[i].length / per[i] > clauses[k].length / per[k])) k = i;
+      }
+      if (k < 0) break;
+      per[k]++;
+    }
+    return [for (var i = 0; i < clauses.length; i++) ..._even(clauses[i], per[i])];
+  }
+
+  static List<String> _even(List<String> toks, int n) {
     final out = <String>[];
     final per = toks.length / n;
     for (var k = 0; k < n; k++) {

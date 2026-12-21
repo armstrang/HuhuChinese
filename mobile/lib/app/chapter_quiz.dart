@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import '../data/pinyin.dart';
 import '../data/words.dart';
 import 'app.dart';
+import 'dikte.dart';
 import 'lesson.dart';
 
 enum QKind {
@@ -50,6 +51,39 @@ enum QKind {
   /// a line of the dialogue said back (step 仿 Tiru): passed from [ChapterQuiz.shadowPass] (not answered with
   /// [ChapterQuiz.answer])
   shadow,
+
+  // ---- plan v8/v10 item types (built from what a chapter has today; the picture and email items wait for the
+  // chapters' new content)
+
+  /// a word's pinyin, pick its hanzi
+  pinyin,
+
+  /// four words and their meanings to pair (right with at most one wrong pair); answered with [ChapterQuiz.marks]
+  match,
+
+  /// a quick round of meanings (right with at most one wrong); answered with [ChapterQuiz.marks]
+  speed,
+
+  /// a line of the dialogue with a word missing, pick it from a bank
+  gap,
+
+  /// the other person's line, then the learner's answer with a word missing: complete the chat bubble
+  fill,
+
+  /// the pattern's line without its key word: tap the gap where it goes ([QItem.ans] = the gap, from 0)
+  drop,
+
+  /// a line of the dialogue, pick its translation (HSK 4+)
+  trans,
+
+  /// three lines of the dialogue, put them in order
+  lines,
+
+  /// a statement about the dialogue (a question and an answer): true or false
+  tf,
+
+  /// hear a short line, type its pinyin (right when every syllable is)
+  dict,
 }
 
 /// the stages of the chapter lesson since plan v10 (Josh, Dec 2026): 识 words, 听 listening (not marked), 法 the
@@ -74,6 +108,13 @@ class QItem {
   /// the engine's question type used to grade [w] (m meaning, l listening, c form/order, f recall, s sound)
   final String q;
 
+  /// [QKind.match]: the words to pair; [QKind.speed]: its questions; [QKind.tf]: the answer it claims;
+  /// [QKind.dict]: the line to type
+  final List<Word> ws;
+  final List<QItem> parts;
+  final String claim;
+  final DikteLine? dk;
+
   /// the item it repeats (redo round), else -1
   final int of;
   const QItem(
@@ -89,10 +130,14 @@ class QItem {
     this.ok = const [],
     this.q = 'm',
     this.of = -1,
+    this.ws = const [],
+    this.parts = const [],
+    this.claim = '',
+    this.dk,
   });
 
-  /// no options: pieces to order or a free answer
-  bool get open => opts.isEmpty;
+  /// no options: pieces to order or a free answer (a pairing, a quick round and a gap to tap have their own boxes)
+  bool get open => opts.isEmpty && kind != QKind.match && kind != QKind.speed && kind != QKind.drop;
 
   /// the sentence the pieces make
   String get whole => pieces.join();
@@ -135,7 +180,16 @@ class ChapterQuiz {
   }
 
   /// items per stage at most (plan v10: short steps); 仿 says every line it has
-  static const kataMost = 5, polaMost = 4, pahamMost = 4, rangkaiMost = 3;
+  static const kataMost = 5, polaMost = 4, pahamMost = 4, rangkaiMost = 4;
+
+  /// a pairing and a quick round count right with at most this many wrong (plan v8)
+  static const marksSlack = 1;
+
+  /// words in a pairing, questions in a quick round
+  static const matchMost = 4, speedMost = 4;
+
+  /// a line short enough to type as pinyin in the 写 dictation
+  static const dictMostHan = 8, dictLeastHan = 3;
 
   /// one stage of the chapter lesson (plan v10), built from what the chapter has today: its words, pattern,
   /// dialogue, reading and messages. [LStage.dengar] has no items (it is listened to, not marked).
@@ -162,10 +216,16 @@ class ChapterQuiz {
   /// missing character); new words first
   void _kata(bool canHear) {
     final ws = [...l.newWords, ..._weak(l.core).where((w) => !l.newWords.contains(w))];
-    final forms = <QItem? Function(Word)>[(w) => _listen(w, canHear), _mean, _word, _tone, _char];
+    // the new words paired with their meanings first, then the forms taking turns, a quick round last
+    final m = _match(ws);
+    if (m != null) items.add(m);
+    final used = {for (final w in m?.ws ?? const <Word>[]) w.id};
+    final sp = _speed(ws.where((w) => !used.contains(w.id)).toList());
+    final room = kataMost - (sp == null ? 0 : 1);
+    final forms = <QItem? Function(Word)>[(w) => _listen(w, canHear), _mean, _pinyin, _word, _tone, _char];
     var f = 0;
     for (final w in ws) {
-      if (items.length >= kataMost) break;
+      if (items.length >= room) break;
       for (var n = 0; n < forms.length; n++) {
         final it = forms[(f + n) % forms.length](w);
         if (it != null) {
@@ -175,6 +235,7 @@ class ChapterQuiz {
         }
       }
     }
+    if (sp != null) items.add(sp);
   }
 
   /// 法: which sentence uses the pattern (or its missing key), the learner's own sentences with it, then a line with
@@ -184,6 +245,8 @@ class ChapterQuiz {
     if (p == null) return;
     final pat = _pattern();
     if (pat != null) items.add(pat);
+    final dr = _drop();
+    if (dr != null) items.add(dr);
     for (final m in l.make) {
       if (items.length >= polaMost) break;
       // a sentence already asked for (the same meaning given) is not asked twice in one stage
@@ -200,6 +263,15 @@ class ChapterQuiz {
   /// 懂: questions on the conversation (or the reading at HSK 4–6) and one due old word
   void _paham() {
     final seen = <String>{};
+    for (var k = 0; items.length < pahamMost - 2 && k < pahamMost + 2; k++) {
+      final it = _story(skip: k);
+      if (it != null && seen.add(it.ask)) items.add(it);
+    }
+    // a true-or-false, the lines in order, and (HSK 4+) a line's translation
+    for (final it in [_tf(), if (_lv >= 4) _trans(), _lines()]) {
+      if (items.length >= pahamMost) break;
+      if (it != null && seen.add(it.ask + it.claim + it.whole)) items.add(it);
+    }
     for (var k = 0; items.length < pahamMost && k < pahamMost + 2; k++) {
       final it = _story(skip: k);
       if (it != null && seen.add(it.ask)) items.add(it);
@@ -225,6 +297,12 @@ class ChapterQuiz {
     final own = [for (final d in l.dialogue) if (d.learner && d.zh != l.patternLine?.zh) d.zh];
     final o = _order(text: own.length > 1 ? own[1] : own.firstOrNull);
     if (o != null) items.add(o);
+    final fi = _fill();
+    if (fi != null) items.add(fi);
+    final dk = _dict();
+    if (dk != null) items.add(dk);
+    final g = _gap(skip: {?o?.whole, ?fi?.claim});
+    if (g != null && items.length < rangkaiMost) items.add(g);
     items.add(_reply(l.reply));
     if (l.situation.prompt.zh.isNotEmpty && l.situation.prompt.zh != l.reply.prompt.zh) items.add(_reply(l.situation));
   }
@@ -449,6 +527,133 @@ class ChapterQuiz {
     return QItem(QKind.story, ask: q.zh, sub: q.tr, say: q.zh, opts: o, ans: i, q: 'm');
   }
 
+  /// a word's pinyin → its hanzi
+  QItem? _pinyin(Word w, {int of = -1}) {
+    if (w.p.isEmpty) return null;
+    final (o, i) = _mix(w.h, _wrongWords(w, _words));
+    if (o.length < optsLeast) return null;
+    return QItem(QKind.pinyin, w: w, ask: w.p, say: w.h, opts: o, ans: i, q: 'f', of: of);
+  }
+
+  /// up to four words with different meanings, to pair
+  QItem? _match(List<Word> ws) {
+    final pick = <Word>[];
+    final means = <String>{};
+    for (final w in ws) {
+      final m = a.m1(w);
+      if (m.isEmpty || !means.add(m)) continue;
+      pick.add(w);
+      if (pick.length == matchMost) break;
+    }
+    if (pick.length < 3) return null;
+    return QItem(QKind.match, ws: pick, q: 'm');
+  }
+
+  /// a quick round: the meaning of up to four more words
+  QItem? _speed(List<Word> ws) {
+    final ps = [for (final w in ws) ?_mean(w)].take(speedMost).toList();
+    if (ps.length < 3) return null;
+    return QItem(QKind.speed, parts: ps, ws: [for (final p in ps) p.w!], q: 'm');
+  }
+
+  /// a line of the learner's (or the dialogue's) with one chapter word missing; the bank is that word and others
+  QItem? _gap({Set<String> skip = const {}}) {
+    for (final d in l.dialogue) {
+      if (d.zh.isEmpty || skip.contains(d.zh) || skip.contains(d.zh.replaceAll(RegExp(r'[，。？！]'), ''))) continue;
+      final w = l.wordsIn(d.zh).firstOrNull;
+      if (w == null) continue;
+      final (o, i) = _mix(w.h, _wrongWords(w, _words));
+      if (o.length < optsLeast) continue;
+      return QItem(QKind.gap, w: w, ask: d.zh.replaceFirst(w.h, '＿' * w.h.runes.length), say: d.zh, opts: o, ans: i, q: 'f');
+    }
+    return null;
+  }
+
+  /// the other person's line and the learner's answer to it with a chapter word missing
+  QItem? _fill() {
+    for (final d in l.dialogue) {
+      if (!d.learner || d.zh.isEmpty) continue;
+      final w = l.wordsIn(d.zh).firstOrNull;
+      final q = l.dialogue.where((x) => !x.learner && x.turn == d.turn && x.talkId == d.talkId).firstOrNull;
+      if (w == null || q == null) continue;
+      final (o, i) = _mix(w.h, _wrongWords(w, _words));
+      if (o.length < optsLeast) continue;
+      return QItem(QKind.fill, w: w, ask: q.zh, sub: q.tr, claim: d.zh, say: q.zh, opts: o, ans: i, q: 'f');
+    }
+    return null;
+  }
+
+  /// the pattern's line in pieces without its key word: which gap does it go in
+  QItem? _drop() {
+    final p = l.pattern;
+    final line = l.patternLine?.zh;
+    if (p == null || line == null) return null;
+    final key = p.keyIn(line);
+    if (key == null || key.isEmpty) return null;
+    final at = line.indexOf(key);
+    final before = line.substring(0, at), after = line.substring(at + key.length);
+    final lex = LessonLex.of(a);
+    // a side of one word stays one piece (pieces want two words or more); punctuation is dropped like in pieces
+    List<String> side(String x) {
+      final bare = x.replaceAll(RegExp(r'[，。？！、,.?!：:；;“”"\s]'), '');
+      if (bare.isEmpty) return const [];
+      final ps = lex.pieces(x, most: 3);
+      return ps.join() == bare ? ps : [bare];
+    }
+
+    final b = side(before);
+    final c = side(after);
+    if (b.length + c.length < 2) return null;
+    return QItem(QKind.drop, ask: key, pieces: [...b, ...c], ans: b.length, claim: line, q: 'p');
+  }
+
+  /// a line of the dialogue → its translation, among other lines' (HSK 4+)
+  QItem? _trans() {
+    final ls = [for (final d in l.dialogue) if (d.zh.isNotEmpty && d.tr.isNotEmpty) d];
+    if (ls.length < 3) return null;
+    final d = ls[_r.nextInt(ls.length)];
+    final (o, i) = _mix(d.tr, [for (final x in ls) if (x.tr != d.tr) x.tr]);
+    if (o.length < optsLeast) return null;
+    return QItem(QKind.trans, ask: d.zh, say: d.zh, opts: o, ans: i, q: 'm');
+  }
+
+  /// three lines of the dialogue in a row, to put in order
+  QItem? _lines() {
+    final ls = [for (final d in l.dialogue) if (d.zh.isNotEmpty) d.zh];
+    if (ls.length < 4) return null;
+    final from = _r.nextInt(ls.length - 2);
+    final ps = ls.sublist(from, from + 3);
+    if (ps.toSet().length < 3) return null;
+    return QItem(QKind.lines, pieces: ps, q: 'c');
+  }
+
+  /// a question of the dialogue with an answer that is (or is not) the one said: true or false
+  QItem? _tf() {
+    final qs = [for (final d in l.dialogue) if (!d.learner && d.part == 'zh') d];
+    if (qs.length < 2) return null;
+    final q = qs[_r.nextInt(qs.length)];
+    final right = l.dialogue.where((d) => d.learner && d.turn == q.turn && d.talkId == q.talkId).firstOrNull?.zh;
+    final others = [for (final d in l.dialogue) if (d.learner && d.turn != q.turn && d.zh != right) d.zh];
+    if (right == null) return null;
+    final truth = others.isEmpty || _r.nextBool();
+    final claim = truth ? right : others[_r.nextInt(others.length)];
+    return QItem(QKind.tf, ask: q.zh, sub: q.tr, claim: claim, opts: [a.t.lsTrue, a.t.lsFalse], ans: truth ? 0 : 1, q: 'm');
+  }
+
+  /// a short line of this chapter's dialogue (dikte.json), heard, to type as pinyin
+  QItem? _dict() {
+    final mine = {for (final d in l.dialogue) d.talkId};
+    bool fits(DikteLine x) => x.hanzi.length >= dictLeastHan && x.hanzi.length <= dictMostHan;
+    // a whole short line first; else one sentence of a longer line (said by the phone's voice)
+    final pool = [
+      for (final x in Dikte.lines)
+        if (mine.contains(x.talkId)) ...(fits(x) ? [x] : x.parts().where(fits)),
+    ];
+    if (pool.isEmpty) return null;
+    final x = pool[_r.nextInt(pool.length)];
+    return QItem(QKind.dict, say: x.zh, dk: x, sub: x.syl.join(' '), q: 'l');
+  }
+
   /// a due old word (not of this chapter): its meaning, wrong ones from the other due words and its look-alikes
   QItem? _due(Word w) {
     final wrong = <String>[
@@ -524,7 +729,13 @@ class ChapterQuiz {
   // ---------------------------------------------------------------- answering
   int get openCount => items.where((q) => q.open).length;
 
+  /// right and wrong of a pairing or a quick round, as answered ("1" right, "0" wrong, in order)
+  static String marks(List<bool> ok) => [for (final x in ok) x ? '1' : '0'].join();
+
   bool isRight(QItem q, {int pick = -1, String text = ''}) => switch (q.kind) {
+    QKind.match || QKind.speed => text.isNotEmpty && '0'.allMatches(text).length <= marksSlack,
+    QKind.drop => pick == q.ans,
+    QKind.dict => q.dk != null && markPinyin(q.dk!, text).every((m) => m == SylMark.right),
     QKind.make => sameSentence(text, q.ok) ||
         (q.pieces.isNotEmpty ? text == q.whole : (l.pattern?.fits(text) ?? false) && text.runes.length >= 3),
     _ when q.pieces.isNotEmpty => text == q.whole,
@@ -549,9 +760,18 @@ class ChapterQuiz {
         g.used(l.wordsIn(text));
       }
       if (l.pattern != null) a.gprog.answer(l.pattern!.id, ok);
+    } else if (q.kind == QKind.match || q.kind == QKind.speed) {
+      for (var k = 0; k < q.ws.length && k < text.length; k++) {
+        g.quiz(q.ws[k], ok: text[k] == '1', q: 'm');
+      }
+    } else if (q.kind == QKind.dict) {
+      for (final w in l.wordsIn(q.say)) {
+        g.quiz(w, ok: ok, q: 'l');
+      }
     } else if (q.w != null) {
       g.quiz(q.w!, ok: ok, q: q.kind == QKind.order && spoken ? 's' : q.q);
     }
+    if (q.kind == QKind.drop && l.pattern != null) a.gprog.answer(l.pattern!.id, ok);
     if (q.kind == QKind.pattern && l.pattern != null) a.gprog.answer(l.pattern!.id, ok);
     final root = q.of < 0 ? i : q.of;
     (q.of < 0 ? first : redo)[root] = ok;
@@ -574,6 +794,9 @@ class ChapterQuiz {
         QKind.story => _order(of: e.key),
         QKind.reply => _order(text: q.task?.model.zh, of: e.key),
         QKind.make || QKind.shadow => null,
+        QKind.pinyin => w == null ? null : _word(w, of: e.key),
+        QKind.match || QKind.speed || QKind.gap || QKind.fill || QKind.drop || QKind.trans || QKind.lines || QKind.tf ||
+        QKind.dict => null,
       };
       out.add(other ?? QItem(q.kind, w: q.w, ask: q.ask, sub: q.sub, say: q.say, opts: q.opts, ans: q.ans,
           pieces: q.pieces, task: q.task, ok: q.ok, q: q.q, of: e.key));
@@ -599,7 +822,11 @@ class ChapterQuiz {
     QKind.word || QKind.mean => 2,
     QKind.pattern || QKind.order || QKind.make => 3,
     QKind.story || QKind.reply => 4,
-    QKind.shadow => 0,
+    QKind.shadow || QKind.dict => 0,
+    QKind.pinyin => 1,
+    QKind.match || QKind.speed || QKind.gap => 2,
+    QKind.drop => 3,
+    QKind.fill || QKind.trans || QKind.lines || QKind.tf => 4,
   };
 
   static const parts = 5;

@@ -91,6 +91,8 @@ class _QuizStepState extends State<QuizStep> {
       QKind.reply => t.lsQReply,
       QKind.make => q.pieces.isNotEmpty ? t.lsQOrder : t.lsPatMake,
       QKind.shadow => t.lsShadowNow,
+      // the stages' own item types (the chapter quiz never has them)
+      _ => '',
     };
   }
 

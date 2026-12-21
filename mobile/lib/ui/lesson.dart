@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../app/chapter_quiz.dart';
+import '../app/dikte.dart' show Dikte;
 import '../app/lesson.dart';
 import '../app/me.dart';
 import '../app/native.dart';
@@ -61,6 +62,8 @@ Future<Lesson?> loadLesson(App a, String chapterId, {bool revisit = false}) asyn
     a.ensureGram(),
     LessonBook.ensure(a.bundle, fill: Me.filler(a).fillTree),
     if (isBctLesson(chapterId)) a.ensureBct(),
+    // the short lines the 写 dictation takes
+    Dikte.load(a.bundle),
   ]);
   final ch = lessonChapter(a, chapterId);
   if (ch == null) return null;

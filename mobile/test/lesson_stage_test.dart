@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/chapter_quiz.dart';
+import 'package:xueci/app/dikte.dart' show Dikte;
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/data/progress_marks.dart';
@@ -49,8 +50,36 @@ Future<void> _answer(WidgetTester t, {bool right = true}) async {
     await _tapText(t, right ? app.t.lsFollowed : app.t.lsSkipQ);
     return;
   }
+  Future<void> tapPress(Finder within, String label) async {
+    final f = find.descendant(of: within, matching: find.byWidgetPredicate((w) => w is Press && w.label == label));
+    await t.ensureVisible(f.first);
+    await t.tap(f.first, warnIfMissed: false);
+    await t.pump(const Duration(milliseconds: 80));
+  }
+
   if (!right) {
     await _tapText(t, app.t.lsSkipQ);
+  } else if (q.kind == QKind.match) {
+    for (final w in q.ws) {
+      await tapPress(find.byType(MatchBox), w.h);
+      await tapPress(find.byType(MatchBox), app.m1(w));
+    }
+    await _pumps(t, 2);
+  } else if (q.kind == QKind.speed) {
+    for (final part in q.parts) {
+      final opts = find.descendant(of: find.byType(SpeedBox), matching: find.byType(Press));
+      await t.ensureVisible(opts.at(part.ans));
+      await t.tap(opts.at(part.ans), warnIfMissed: false);
+      await t.pump(const Duration(milliseconds: 80));
+    }
+    await _pumps(t, 2);
+  } else if (q.kind == QKind.drop) {
+    await tapPress(find.byType(DropBox), '${app.t.lsGapHere} ${q.ans + 1}');
+    await _pumps(t, 2);
+  } else if (q.kind == QKind.dict) {
+    await t.enterText(find.byType(TextField).first, q.sub);
+    await t.pump();
+    await _tapText(t, app.t.lsCheck);
   } else if (!q.open) {
     final opts = find.descendant(of: find.byType(Choices), matching: find.byType(Press));
     await t.ensureVisible(opts.at(q.ans));
@@ -432,6 +461,59 @@ void main() {
         await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
         await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).first, warnIfMissed: false);
         await t.pump(const Duration(milliseconds: 600));
+      });
+    });
+  }
+
+  test('the item types of plan v8 appear across the chapters, and their own rules hold', () async {
+    final a = await bootLesson();
+    await Dikte.load(a.bundle);
+    final seen = <QKind>{};
+    for (final id in ['h1-01', 'h2-05', 'h3-05', 'h4-01', 'h5-10', 'h6-20']) {
+      final l = LessonBuilder.build(a, chapter(a, id), book: fixtureBook())!;
+      for (final st in ChapterQuiz.present(a, l).where((s) => s != LStage.dengar)) {
+        final q = ChapterQuiz.stage(a, l, st, seed: 3);
+        for (final x in q.items) {
+          seen.add(x.kind);
+          switch (x.kind) {
+            case QKind.match:
+              expect(x.ws.length, inInclusiveRange(3, ChapterQuiz.matchMost));
+              expect({for (final w in x.ws) a.m1(w)}.length, x.ws.length, reason: 'meanings tell the words apart');
+              expect(q.isRight(x, text: ChapterQuiz.marks([true, true, false, true].take(x.ws.length).toList())), isTrue);
+              expect(q.isRight(x, text: ChapterQuiz.marks([false, false, true, true].take(x.ws.length).toList())), isFalse);
+            case QKind.speed:
+              expect(x.parts.length, greaterThanOrEqualTo(3));
+            case QKind.drop:
+              expect(x.pieces.take(x.ans).join() + x.ask + x.pieces.skip(x.ans).join(),
+                  x.claim.replaceAll(RegExp(r'[，。？！、,.?!]'), ''));
+              expect(q.isRight(x, pick: x.ans), isTrue);
+              expect(q.isRight(x, pick: (x.ans + 1) % (x.pieces.length + 1)), isFalse);
+            case QKind.dict:
+              expect(q.isRight(x, text: x.sub), isTrue, reason: '${x.say} ${x.sub}');
+              expect(q.isRight(x, text: 'ma ma'), isFalse);
+            case QKind.tf:
+              expect(x.opts.length, 2);
+            case QKind.gap || QKind.fill || QKind.pinyin || QKind.trans:
+              expect(x.opts[x.ans], isNotEmpty);
+            default:
+              break;
+          }
+        }
+      }
+    }
+    expect(seen, containsAll([QKind.match, QKind.pinyin, QKind.drop, QKind.tf, QKind.lines, QKind.fill, QKind.gap, QKind.trans, QKind.dict, QKind.speed]));
+  });
+
+  for (final (name, id, stage) in [('match', 'h3-05', 0), ('pola', 'h3-05', 3), ('paham', 'h4-01', 7), ('rangkai', 'h3-05', 31)]) {
+    testWidgets('item shot, $name', (t) async {
+      await openLesson(t, id, 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+      app.note['sl'] = {id: (LessonMark(d: app.lm.today(), st: 0)..s6 = stage).toJson()};
+      await shot(t, 'stage-items-$name', size: const Size(412, 1100), before: () => app.go('lesson'), act: () async {
+        await _pumps(t);
+        await _tapText(t, app.t.lsStStart);
+        if (find.text(app.t.lsPolaGo).evaluate().isNotEmpty) await _tapText(t, app.t.lsPolaGo);
+        // the second question of pola / the first of the others
+        if (name == 'pola') await _answer(t, right: false);
       });
     });
   }

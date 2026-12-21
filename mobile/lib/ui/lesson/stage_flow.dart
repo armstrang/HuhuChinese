@@ -344,7 +344,11 @@ class StageScreenState extends State<StageScreen> {
     r ? Hx.ok() : Hx.no();
     // a marked question where a costing aid was opened is not passed (its words are graded as answered)
     if (helped.contains(i)) quiz.first[i] = false;
-    answered[i] = skip ? '' : (pick >= 0 && pick < q.opts.length ? q.opts[pick] : s);
+    answered[i] = skip
+        ? ''
+        : (q.kind == QKind.match || q.kind == QKind.speed)
+        ? app.t.lsMatchOk('1'.allMatches(s).length)
+        : (q.kind == QKind.drop ? q.pieces.take(pick).join() + q.ask + q.pieces.skip(pick).join() : (pick >= 0 && pick < q.opts.length ? q.opts[pick] : s));
     setState(() {
       ok = r;
       picked = pick;
@@ -536,7 +540,7 @@ class StageScreenState extends State<StageScreen> {
   /// (the story, a message); a missing character keeps its pinyin, which is the question's cue
   Aid? _subAid(QItem x) => switch (x.kind) {
     QKind.mean => pyAid,
-    QKind.story || QKind.reply => trAid == Aid.afterHeard ? Aid.always : trAid,
+    QKind.story || QKind.reply || QKind.fill || QKind.tf => trAid == Aid.afterHeard ? Aid.always : trAid,
     _ => null,
   };
 
@@ -715,12 +719,27 @@ class StageScreenState extends State<StageScreen> {
       QKind.reply => t.lsQReply,
       QKind.make => q.pieces.isNotEmpty ? t.lsQOrder : t.lsPatMake,
       QKind.shadow => t.lsShadowNow,
+      QKind.pinyin => t.lsQPy,
+      QKind.match => t.lsQMatch,
+      QKind.speed => t.lsQSpeed,
+      QKind.gap => t.lsQGap,
+      QKind.fill => t.lsQFill,
+      QKind.drop => t.lsQDrop(q.ask),
+      QKind.trans => t.lsQTrans,
+      QKind.lines => t.lsQLines,
+      QKind.tf => t.lsQTf,
+      QKind.dict => t.lsQDict,
     };
   }
 
   /// the right answer of a question, as shown
   String rightOf(QItem x) => switch (x.kind) {
     QKind.shadow => x.ask,
+    QKind.match => [for (final w in x.ws) '${w.h} = ${app.m1(w)}'].join(' · '),
+    QKind.speed => [for (final p in x.parts) '${p.ask} = ${p.opts[p.ans]}'].join(' · '),
+    QKind.drop || QKind.fill => x.claim,
+    QKind.gap => x.say,
+    QKind.dict => '${x.say} · ${x.sub}',
     // a task with no model answer shows the words it wants
     QKind.reply => (x.task?.model.zh ?? '').isNotEmpty ? x.task!.model.zh : (x.task?.kw.join('、') ?? ''),
     QKind.make => x.pieces.isNotEmpty ? x.whole : (x.ok.firstOrNull ?? ''),
@@ -768,7 +787,7 @@ class StageScreenState extends State<StageScreen> {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
-    final hanziOpts = q.kind != QKind.mean && q.kind != QKind.tone;
+    final hanziOpts = !{QKind.mean, QKind.tone, QKind.trans, QKind.tf}.contains(q.kind);
     return [
       LCard(
         child: Column(
@@ -776,7 +795,7 @@ class StageScreenState extends State<StageScreen> {
           children: [
             Text(_ask(), style: F.s(15, w: FontWeight.w800, c: p.soft)),
             const SizedBox(height: 10),
-            if (q.kind == QKind.listen && lessonCanHear())
+            if ((q.kind == QKind.listen || q.kind == QKind.dict) && lessonCanHear())
               Center(
                 child: Press(
                   onTap: () => lessonSay(q.say),
@@ -790,7 +809,7 @@ class StageScreenState extends State<StageScreen> {
                   ),
                 ),
               )
-            else if (q.kind == QKind.reply)
+            else if (q.kind == QKind.reply || q.kind == QKind.fill || q.kind == QKind.tf)
               Bubble(
                 who: q.task?.who ?? l.other,
                 zh: q.ask,
@@ -798,6 +817,10 @@ class StageScreenState extends State<StageScreen> {
                 showPy: false,
                 showTr: _subAid(q) == Aid.always || shownTr.contains(i),
               )
+            else if (q.kind == QKind.pinyin)
+              Text(q.ask, textAlign: TextAlign.center, style: F.s(30, w: FontWeight.w700, c: p.fg, h: 1.3))
+            else if (q.kind == QKind.dict)
+              Text(t.lsQRead, textAlign: TextAlign.center, style: F.s(14, c: p.soft))
             else if (q.ask.isNotEmpty)
               Text(
                 q.ask,
@@ -807,10 +830,46 @@ class StageScreenState extends State<StageScreen> {
                     : F.s(q.ask.length > 8 ? 21 : 34, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35),
               ),
             ..._sub(context),
+            if (q.kind == QKind.fill)
+              Bubble(
+                who: l.learner,
+                zh: ok == null ? _blank(q.claim, q.w?.h ?? '') : q.claim,
+                mine: true,
+                showPy: false,
+                showTr: false,
+              ),
+            if (q.kind == QKind.tf) ...[
+              const SizedBox(height: 6),
+              Text(t.lsClaimIs(q.claim), style: F.s(17, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.4)),
+            ],
           ],
         ),
       ),
-      if (!q.open)
+      if (q.kind == QKind.match)
+        MatchBox(
+          key: ValueKey('s$tries-$i'),
+          words: q.ws,
+          seed: i + 1 + tries,
+          enabled: ok == null,
+          onDone: (r) => _answer(s: ChapterQuiz.marks(r)),
+        )
+      else if (q.kind == QKind.speed)
+        SpeedBox(
+          key: ValueKey('s$tries-$i'),
+          parts: q.parts,
+          enabled: ok == null,
+          onDone: (r) => _answer(s: ChapterQuiz.marks(r)),
+        )
+      else if (q.kind == QKind.drop)
+        DropBox(
+          key: ValueKey('s$tries-$i'),
+          pieces: q.pieces,
+          word: q.ask,
+          picked: ok == null ? null : picked,
+          right: q.ans,
+          onPick: (k) => _answer(pick: k),
+        )
+      else if (!q.open)
         Choices(
           key: ValueKey('s$tries-$i'),
           opts: q.opts,
@@ -831,7 +890,7 @@ class StageScreenState extends State<StageScreen> {
         AnswerBox(
           key: ValueKey('s$tries-$i'),
           target: rightOf(q),
-          hint: t.lsHint,
+          hint: q.kind == QKind.dict ? t.lsDictHint : t.lsHint,
           talk: false,
           ask: q.ask.isEmpty
               ? null
@@ -859,6 +918,9 @@ class StageScreenState extends State<StageScreen> {
       ],
     ];
   }
+
+  /// [line] with [word] blanked
+  String _blank(String line, String word) => word.isEmpty ? line : line.replaceFirst(word, '＿' * word.runes.length);
 
   /// the question's second line under its aid: shown, behind a tap, or left out
   List<Widget> _sub(BuildContext context) {
@@ -1265,6 +1327,222 @@ class _TiruMicState extends State<TiruMic> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// a pairing: the words on the left, their meanings mixed on the right; a tap on a word, then on a meaning, pairs
+/// them (a tap on a paired word frees it). [onDone] gets, per word in order, whether its pair is right.
+class MatchBox extends StatefulWidget {
+  final List<Word> words;
+  final int seed;
+  final bool enabled;
+  final void Function(List<bool> right) onDone;
+  const MatchBox({super.key, required this.words, required this.onDone, this.seed = 0, this.enabled = true});
+  @override
+  State<MatchBox> createState() => _MatchBoxState();
+}
+
+class _MatchBoxState extends State<MatchBox> {
+  late final List<int> order = List.generate(widget.words.length, (k) => k)..shuffle(math.Random(widget.seed));
+
+  /// word index → meaning index (into [order]'s words)
+  final pair = <int, int>{};
+  int? left;
+
+  void _tapLeft(int k) {
+    if (!widget.enabled) return;
+    Hx.tick();
+    setState(() {
+      if (pair.containsKey(k)) {
+        pair.remove(k);
+        left = null;
+      } else {
+        left = k;
+      }
+    });
+  }
+
+  void _tapRight(int m) {
+    if (!widget.enabled || left == null || pair.containsValue(m)) return;
+    Hx.tick();
+    setState(() {
+      pair[left!] = m;
+      left = null;
+    });
+    if (pair.length == widget.words.length) {
+      widget.onDone([for (var k = 0; k < widget.words.length; k++) pair[k] == k]);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final done = !widget.enabled;
+    Widget cell(String text, {required bool hz, required bool on, required bool used, Color? edge, VoidCallback? onTap}) =>
+        Press(
+          onTap: onTap,
+          label: text,
+          selected: on,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: lessonTap + 4),
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            alignment: Alignment.centerLeft,
+            decoration: BoxDecoration(
+              color: on ? Color.alphaBlend(th.acc.withValues(alpha: .14), p.cardC) : p.cardC,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: edge ?? (on || used ? th.acc : p.line), width: on ? 2 : 1),
+            ),
+            child: Text(
+              text,
+              style: hz ? F.s(20, family: F.hz, c: p.fg) : F.s(14.5, w: FontWeight.w600, c: p.fg, h: 1.3),
+            ),
+          ),
+        );
+    String tag(int k) => pair[k] == null ? '' : '${pair.keys.toList().indexOf(k) + 1}';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            children: [
+              for (var k = 0; k < widget.words.length; k++)
+                cell(
+                  pair[k] == null ? widget.words[k].h : '${widget.words[k].h}  ${tag(k)}',
+                  hz: true,
+                  on: left == k,
+                  used: pair.containsKey(k),
+                  edge: done ? (pair[k] == k ? p.good : p.bad) : null,
+                  onTap: () => _tapLeft(k),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            children: [
+              for (final m in order)
+                cell(
+                  pair.containsValue(m)
+                      ? '${app.m1(widget.words[m])}  ${tag(pair.entries.firstWhere((e) => e.value == m).key)}'
+                      : app.m1(widget.words[m]),
+                  hz: false,
+                  on: false,
+                  used: pair.containsValue(m),
+                  onTap: () => _tapRight(m),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// a quick round: one meaning question after another, no feedback in between; [onDone] gets right/wrong per question
+class SpeedBox extends StatefulWidget {
+  final List<QItem> parts;
+  final bool enabled;
+  final void Function(List<bool> right) onDone;
+  const SpeedBox({super.key, required this.parts, required this.onDone, this.enabled = true});
+  @override
+  State<SpeedBox> createState() => _SpeedBoxState();
+}
+
+class _SpeedBoxState extends State<SpeedBox> {
+  int k = 0;
+  final got = <bool>[];
+
+  void _pick(int x) {
+    if (!widget.enabled || k >= widget.parts.length) return;
+    got.add(x == widget.parts[k].ans);
+    if (got.length == widget.parts.length) {
+      widget.onDone(List.of(got));
+      setState(() {});
+      return;
+    }
+    setState(() => k++);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    final at = math.min(k, widget.parts.length - 1);
+    final q = widget.parts[at];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('${at + 1} / ${widget.parts.length}', textAlign: TextAlign.center, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
+        Text(q.ask, textAlign: TextAlign.center, style: F.s(34, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35)),
+        const SizedBox(height: 8),
+        Choices(
+          key: ValueKey('sp$at'),
+          opts: q.opts,
+          ans: q.ans,
+          picked: null,
+          hanzi: false,
+          onPick: _pick,
+        ),
+      ],
+    );
+  }
+}
+
+/// the pattern's line in pieces with a gap before, between and after them: a tap on a gap puts the key word there
+class DropBox extends StatelessWidget {
+  final List<String> pieces;
+  final String word;
+  final int? picked;
+  final int right;
+  final void Function(int gap) onPick;
+  const DropBox({super.key, required this.pieces, required this.word, required this.right, required this.onPick, this.picked});
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final t = app.t;
+    Widget gap(int k) {
+      final chosen = picked == k;
+      final edge = picked == null ? th.acc : (k == right ? p.good : (chosen ? p.bad : p.line));
+      return Press(
+        onTap: picked == null ? () => onPick(k) : null,
+        label: '${t.lsGapHere} ${k + 1}',
+        child: Container(
+          constraints: const BoxConstraints(minWidth: lessonTap, minHeight: lessonTap),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: chosen ? Color.alphaBlend(th.acc.withValues(alpha: .14), p.cardC) : null,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: edge, width: 1.5),
+          ),
+          child: Align(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              chosen || (picked != null && k == right) ? word : '＋',
+              style: F.s(chosen || (picked != null && k == right) ? 20 : 16, family: F.hz, w: FontWeight.w700, c: th.acc),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (var k = 0; k <= pieces.length; k++) ...[
+            gap(k),
+            if (k < pieces.length) Text(pieces[k], style: F.s(21, family: F.hz, c: p.fg)),
+          ],
+        ],
+      ),
     );
   }
 }
