@@ -20,6 +20,7 @@ reply: 打开了，不用了，谢谢你！ | Dǎkāi le, búyòng le, xièxie n
 rkw: 打开 谢谢
 new: 王丹，会议室的门打不开，你有办法吗？ | Wáng Dān, huìyìshì de mén dǎ bu kāi, nǐ yǒu bànfǎ ma? | 王丹, pintu ruang rapat tidak bisa dibuka, ada cara? | 王丹, the meeting room door won't open. Any idea? | 王丹 ประตูห้องประชุมเปิดไม่ได้ มีวิธีไหม | 王丹, cửa phòng họp không mở được, bạn có cách không?
 nkw: 门 办法
+nreply: 我有办法，我去找人来开门。 | Wǒ yǒu bànfǎ, wǒ qù zhǎo rén lái kāi mén. | Aku ada cara, aku cari orang untuk membukakan pintunya. | I have an idea. I'll get someone to open the door. | เรามีวิธี เดี๋ยวไปหาคนมาเปิดประตู | Mình có cách, mình đi tìm người đến mở cửa.
 pair: 遇到 见到
 pair: 打不开 不能打开
 story: 王丹为什么需要帮忙？ | Wáng Dān wèishénme xūyào bāngmáng? | Kenapa 王丹 perlu bantuan? | Why does 王丹 need help? | ทำไม 王丹 ต้องการความช่วยเหลือ | Vì sao 王丹 cần giúp đỡ? | A=文件打不开 | B=电脑坏了 | C=开会迟到了 | A

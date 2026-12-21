@@ -26,6 +26,7 @@ reply: 好，我马上下来！ | Hǎo, wǒ mǎshàng xiàlai! | Oke, aku segera
 rkw: 马上 下来
 new: 明天比赛以后，我们出去走走吧。 | Míngtiān bǐsài yǐhòu, wǒmen chūqu zǒuzou ba. | Besok habis lomba, kita jalan-jalan keluar yuk. | After the contest tomorrow, let's go out for a walk. | พรุ่งนี้แข่งเสร็จแล้ว ออกไปเดินเล่นกันนะ | Mai thi xong, mình ra ngoài đi dạo nhé.
 nkw: 比赛 以后 出去
+nreply: 好啊，比赛以后我们出去吃点东西吧。 | Hǎo a, bǐsài yǐhòu wǒmen chūqu chī diǎn dōngxi ba. | Boleh, setelah lomba kita keluar cari makan ya. | Sure, after the contest let's go out for something to eat. | ได้เลย หลังแข่งเสร็จเราออกไปหาอะไรกินกันเถอะ | Được, sau cuộc thi mình ra ngoài ăn chút gì nhé.
 pair: 上来 上去
 pair: 下来 下去
 story: 你的房间里没有什么？ | Nǐ de fángjiān li méiyǒu shénme? | Di kamar kamu tidak ada apa? | What is missing in your room? | ในห้องของคุณไม่มีอะไร | Trong phòng của bạn không có gì? | A=水 | B=电视 | C=电话 | A
@@ -52,6 +53,7 @@ reply: 只是感冒，药吃三天就好了。 | Zhǐshì gǎnmào, yào chī s�
 rkw: 感冒 吃 天
 new: 你先回家休息吧，我去给你买药。 | Nǐ xiān huí jiā xiūxi ba, wǒ qù gěi nǐ mǎi yào. | Kamu pulang istirahat dulu, aku yang belikan obatnya. | You go home and rest first. I'll get your medicine. | {NAI}กลับบ้านไปพักก่อน เดี๋ยวเราไปซื้อยาให้ | Bạn về nhà nghỉ trước đi, mình đi mua thuốc cho bạn.
 nkw: 先 休息 药
+nreply: 谢谢你！我先回去休息，药买好了给我打电话。 | Xièxie nǐ! Wǒ xiān huíqu xiūxi, yào mǎihǎo le gěi wǒ dǎdiànhuà. | Makasih! Aku pulang istirahat dulu, telepon aku kalau obatnya sudah dibeli. | Thank you! I'll go back and rest first. Call me when you've got the medicine. | ขอบใจนะ เรากลับไปพักก่อน ซื้อยาได้แล้วโทรหาเราด้วย | Cảm ơn bạn! Mình về nghỉ trước, mua thuốc xong thì gọi mình nhé.
 pair: 发烧 感冒
 pair: 次 天
 story: 你发烧几天了？ | Nǐ fāshāo jǐ tiān le? | Kamu sudah demam berapa hari? | How long have you had a fever? | คุณมีไข้มากี่วันแล้ว | Bạn sốt mấy ngày rồi? | A=一天 | B=两天 | C=三天 | B
@@ -78,6 +80,7 @@ reply: 好，星期五中午见，这次我请客！ | Hǎo, xīngqīwǔ zhōngw
 rkw: 中午 见 请客
 new: 星期五你下班以后给我打电话吧。 | Xīngqīwǔ nǐ xiàbān yǐhòu gěi wǒ dǎ diànhuà ba. | Jumat, habis pulang kerja telepon aku ya. | On Friday, give me a call after work. | วันศุกร์เลิกงานแล้วโทรหาฉันนะ | Thứ Sáu tan làm thì gọi cho mình nhé.
 nkw: 下班 以后 打电话
+nreply: 好的，我下班以后给你打电话。 | Hǎo de, wǒ xiàbān yǐhòu gěi nǐ dǎdiànhuà. | Oke, aku telepon kamu setelah pulang kerja. | OK, I'll call you after work. | ได้ เลิกงานแล้วเราจะโทรหานะ | Được, tan làm mình sẽ gọi cho bạn.
 pair: 可以 能 会
 story: 你们换到哪天吃饭？ | Nǐmen huàn dào nǎ tiān chīfàn? | Makan siangnya pindah ke hari apa? | Which day did you move lunch to? | พวกคุณเลื่อนไปกินข้าววันไหน | Các bạn dời bữa ăn sang ngày nào? | A=星期三 | B=星期五 | C=星期天 | B
 
@@ -102,6 +105,7 @@ reply: 太谢谢你了！里面是我妈妈给我买的书。 | Tài xièxie nǐ
 rkw: 谢谢 里面 书
 new: 我把你的东西放在你的桌子上了。 | Wǒ bǎ nǐ de dōngxi fàng zài nǐ de zhuōzi shang le. | Barangmu kutaruh di atas mejamu. | I put your things on your desk. | เราวางของของ{NAI}ไว้บนโต๊ะ{NAI}แล้วนะ | Mình để đồ của bạn trên bàn bạn rồi đấy.
 nkw: 把 放 桌子
+nreply: 谢谢你！以后我会把东西放在自己的桌子上。 | Xièxie nǐ! Yǐhòu wǒ huì bǎ dōngxi fàng zài zìjǐ de zhuōzi shàng. | Makasih! Lain kali barang-barangku aku taruh di mejaku sendiri. | Thanks! From now on I'll put my things on my own desk. | ขอบใจนะ ต่อไปเราจะวางของไว้บนโต๊ะตัวเอง | Cảm ơn bạn! Sau này mình sẽ để đồ lên bàn của mình.
 pair: 拿 带 送
 story: 东西现在在哪儿？ | Dōngxi xiànzài zài nǎr? | Barangnya sekarang di mana? | Where are the things now? | ตอนนี้ของอยู่ที่ไหน | Đồ bây giờ ở đâu? | A=门口 | B=你的桌子上 | C=公司里 | B
 
@@ -127,6 +131,7 @@ reply: 在五楼，我们一起去吧。中午我请你喝咖啡！ | Zài wǔ l
 rkw: 楼 一起 咖啡
 new: 我的电脑太慢了，你的可以用一下吗？ | Wǒ de diànnǎo tài màn le, nǐ de kěyǐ yòng yíxià ma? | Komputerku lambat banget, boleh pinjam punyamu sebentar? | My computer is too slow. Can I use yours for a minute? | คอมฯ ของฉันช้ามาก ขอใช้ของ{NAI}แป๊บนึงได้ไหม | Máy tính của mình chậm quá, cho mình dùng của bạn một chút được không?
 nkw: 电脑 慢 用
+nreply: 可以，你用我的吧。你的电脑慢，要找人看看。 | Kěyǐ, nǐ yòng wǒ de ba. Nǐ de diànnǎo màn, yào zhǎo rén kànkan. | Boleh, pakai punyaku saja. Komputermu lambat, harus diperiksakan. | Sure, use mine. Yours is slow, so you should get someone to look at it. | ได้ ใช้ของเราเลย คอมเครื่องนั้นช้า ต้องหาคนมาดูหน่อย | Được, dùng của mình đi. Máy bạn chậm, phải nhờ người xem.
 pair: 打开 关
 pair: 看 看见
 story: 下午的会在几楼？ | Xiàwǔ de huì zài jǐ lóu? | Rapat sore di lantai berapa? | Which floor is the afternoon meeting on? | ประชุมบ่ายอยู่ชั้นไหน | Cuộc họp chiều ở tầng mấy? | A=三楼 | B=四楼 | C=五楼 | C
@@ -153,6 +158,7 @@ reply: 修好了，刚拿到。花了一个小时。 | Xiū hǎo le, gāng ná d
 rkw: 修 刚 小时
 new: 下次你要小心一点儿，修手机很贵的！ | Xià cì nǐ yào xiǎoxīn yìdiǎnr, xiū shǒujī hěn guì de! | Lain kali hati-hati ya, servis HP mahal lho! | Be more careful next time. Phone repairs are expensive! | ครั้งหน้าระวังหน่อยนะ ซ่อมมือถือแพงนะ | Lần sau bạn cẩn thận hơn nhé, sửa điện thoại đắt lắm đấy!
 nkw: 下次 小心 贵
+nreply: 我知道了，下次我一定小心，太贵了！ | Wǒ zhīdào le, xià cì wǒ yídìng xiǎoxīn, tài guì le! | Iya, lain kali aku pasti hati-hati, mahal banget! | I know. I'll definitely be careful next time. It's far too expensive! | รู้แล้ว ครั้งหน้าจะระวังแน่นอน แพงเกินไป | Mình biết rồi, lần sau nhất định cẩn thận, đắt quá!
 pair: 需要 要 想
 pair: 坏 修
 story: 修手机花了多长时间？ | Xiū shǒujī huā le duō cháng shíjiān? | Servis HP-nya makan waktu berapa lama? | How long did the repair take? | ซ่อมมือถือใช้เวลานานเท่าไร | Sửa điện thoại mất bao lâu? | A=半个小时 | B=一个小时 | C=两个小时 | B
@@ -180,6 +186,7 @@ reply: 好啊！两百块能买到很好的茶。 | Hǎo a! Liǎngbǎi kuài né
 rkw: 能 买 茶
 new: 我们再给他写一张生日卡吧！ | Wǒmen zài gěi tā xiě yì zhāng shēngrì kǎ ba! | Kita tulis kartu ulang tahun buat dia juga yuk! | Let's write him a birthday card too! | เราเขียนการ์ดวันเกิดให้เขาด้วยนะ | Mình viết thêm cho cậu ấy một tấm thiệp sinh nhật nhé!
 nkw: 写 生日 卡
+nreply: 好啊！我来写生日卡，你来画画。 | Hǎo a! Wǒ lái xiě shēngrì kǎ, nǐ lái huàhuà. | Boleh! Aku yang tulis kartu ulang tahunnya, kamu yang menggambar. | Good idea! I'll write the birthday card and you draw a picture. | ดีเลย เราเขียนการ์ดวันเกิด เธอวาดรูปนะ | Hay đấy! Mình viết thiệp sinh nhật, bạn vẽ tranh nhé.
 pair: 买 卖
 pair: 送 给
 story: 你们想送苏海蜜什么？ | Nǐmen xiǎng sòng Sū Hǎimì shénme? | Kalian mau kasih 苏海蜜 apa? | What do you want to give 苏海蜜? | พวกคุณอยากให้อะไร 苏海蜜 | Các bạn muốn tặng 苏海蜜 cái gì? | A=茶 | B=蛋糕 | C=衣服 | A
@@ -206,6 +213,7 @@ reply: 网上就能看，还有中文的字。 | Wǎngshang jiù néng kàn, há
 rkw: 网上 看 中文
 new: 我借的这本书有点儿难，看不懂的字我就查词典。 | Wǒ jiè de zhè běn shū yǒudiǎnr nán, kàn bu dǒng de zì wǒ jiù chá cídiǎn. | Buku yang kupinjam ini agak susah. Huruf yang nggak kumengerti, kucari di kamus. | This book I borrowed is a bit hard. When I don't know a character, I look it up in the dictionary. | หนังสือที่ฉันยืมมาเล่มนี้ค่อนข้างยาก ตัวไหนอ่านไม่ออกฉันก็เปิดพจนานุกรม | Quyển sách mình mượn hơi khó, chữ nào không hiểu thì mình tra từ điển.
 nkw: 借 的 书
+nreply: 你借的书看完了以后，也借给我看看吧。 | Nǐ jiè de shū kàn wán le yǐhòu, yě jiè gěi wǒ kànkan ba. | Kalau buku pinjamanmu sudah selesai dibaca, pinjamkan aku juga ya. | When you've finished the book you borrowed, lend it to me too. | หนังสือที่ยืมมา อ่านจบแล้วให้เรายืมอ่านบ้างนะ | Cuốn sách bạn mượn đọc xong thì cho mình mượn với nhé.
 pair: 借 还
 pair: 看 看见 读
 story: 刘晓露想做什么？ | Liú Xiǎolù xiǎng zuò shénme? | 刘晓露 mau melakukan apa? | What does 刘晓露 want to do? | 刘晓露 อยากทำอะไร | 刘晓露 muốn làm gì? | A=看那个电影 | B=买一本词典 | C=去看比赛 | A
@@ -232,6 +240,7 @@ reply: 找到了！司机一会儿就送过来。 | Zhǎo dào le! Sījī yíhu�
 rkw: 司机 一会儿 送
 new: 太好了！我们在超市门口等他吧。 | Tài hǎo le! Wǒmen zài chāoshì ménkǒu děng tā ba. | Syukurlah! Kita tunggu dia di depan supermarket ya. | Great! Let's wait for him outside the supermarket. | ดีจัง เรารอเขาที่หน้าซูเปอร์มาร์เก็ตกันนะ | Tốt quá! Mình đợi anh ấy ở cửa siêu thị nhé.
 nkw: 超市 门口 等
+nreply: 好，我们在超市门口等他，我给他打个电话。 | Hǎo, wǒmen zài chāoshì ménkǒu děng tā, wǒ gěi tā dǎ gè diànhuà. | Oke, kita tunggu dia di depan supermarket, aku telepon dia. | OK, let's wait for him outside the supermarket. I'll give him a call. | ได้ เรารอเขาที่หน้าซูเปอร์ เดี๋ยวเราโทรหาเขา | Được, mình đợi anh ấy ở cửa siêu thị, mình gọi điện cho anh ấy.
 pair: 让 给
 story: 艾娜的手机在哪儿？ | Ài Nà de shǒujī zài nǎr? | HP 艾娜 ada di mana? | Where is 艾娜's phone? | มือถือของ 艾娜 อยู่ที่ไหน | Điện thoại của 艾娜 ở đâu? | A=出租车上 | B=地铁上 | C=超市里 | A
 
@@ -257,6 +266,7 @@ reply: 好啊！平时上班比较忙，周末就方便多了。 | Hǎo a! Píng
 rkw: 平时 比较 忙
 new: 听说第一次课做中国菜，我们做完一起吃！ | Tīngshuō dì yī cì kè zuò Zhōngguó cài, wǒmen zuò wán yìqǐ chī! | Katanya kelas pertama masak masakan Tiongkok. Habis masak kita makan bareng! | I hear the first class is Chinese food. We'll eat it together afterwards! | ได้ยินว่าคลาสแรกทำอาหารจีน ทำเสร็จแล้วกินด้วยกันนะ | Nghe nói buổi đầu nấu món Trung, nấu xong mình cùng ăn!
 nkw: 听说 做 菜
+nreply: 我听说老师做菜很好吃，我们一起学吧！ | Wǒ tīngshuō lǎoshī zuò cài hěn hǎochī, wǒmen yìqǐ xué ba! | Kudengar gurunya pintar masak, ayo kita belajar bersama! | I hear the teacher's cooking is delicious. Let's learn together! | ได้ยินว่าครูทำอาหารอร่อยมาก ไปเรียนด้วยกันเถอะ | Mình nghe nói cô giáo nấu ăn rất ngon, mình cùng học nhé!
 pair: 比较 更
 pair: 平时 周末
 story: 你为什么想上周末班？ | Nǐ wèishénme xiǎng shàng zhōumò bān? | Kenapa kamu mau ikut kelas akhir pekan? | Why do you want the weekend class? | ทำไมคุณอยากเรียนคลาสวันเสาร์อาทิตย์ | Vì sao bạn muốn học lớp cuối tuần? | A=平时上班比较忙 | B=周末班比较便宜 | C=周末的老师更好 | A
@@ -283,6 +293,7 @@ reply: 对不起，我忘了洗，现在马上去洗。 | Duìbuqǐ, wǒ wàng l
 rkw: 忘 洗 马上
 new: 没关系，我没有生气。你能帮我买一些水果吗？买完放进冰箱就行。 | Méi guānxi, wǒ méiyǒu shēngqì. Nǐ néng bāng wǒ mǎi yìxiē shuǐguǒ ma? Mǎi wán fàng jìn bīngxiāng jiù xíng. | Nggak apa-apa, aku nggak marah. Bisa bantu beliin buah? Habis beli, taruh aja di kulkas. | No worries, I'm not angry. Could you buy some fruit for me? Just put it in the fridge after. | ไม่เป็นไร เราไม่ได้โกรธ ช่วยซื้อผลไม้ให้หน่อยได้ไหม ซื้อแล้วใส่ตู้เย็นไว้ก็พอ | Không sao, mình không giận đâu. Bạn mua giúp mình ít hoa quả được không? Mua xong để vào tủ lạnh là được.
 nkw: 生气 帮 冰箱
+nreply: 你不生气就好！我现在去帮你买，买完放进冰箱。 | Nǐ bù shēngqì jiù hǎo! Wǒ xiànzài qù bāng nǐ mǎi, mǎi wán fàngjìn bīngxiāng. | Syukurlah kamu tidak marah! Aku belikan sekarang, nanti kutaruh di kulkas. | Glad you're not angry! I'll go and buy it for you now and put it in the fridge. | ดีแล้วที่เธอไม่โกรธ เดี๋ยวเราไปซื้อให้ ซื้อแล้วจะใส่ตู้เย็นนะ | Bạn không giận là tốt rồi! Mình đi mua giúp bạn ngay, mua xong để vào tủ lạnh.
 pair: 帮忙 帮 帮助
 pair: 碗 盘子
 story: 室友生气了吗？ | Shìyǒu shēngqì le ma? | Apakah teman serumahmu marah? | Is your flatmate angry? | เพื่อนร่วมห้องโกรธไหม | Bạn cùng nhà có giận không? | A=生气了 | B=没有生气 | C=有点儿生气 | B
@@ -309,6 +320,7 @@ reply: 我换到明天上午九点了，谢谢你！ | Wǒ huàn dào míngtiān
 rkw: 换 明天 上午
 new: 已经为您换好了。明天请早两个小时到机场。 | Yǐjīng wèi nín huàn hǎo le. Míngtiān qǐng zǎo liǎng ge xiǎoshí dào jīchǎng. | Sudah kami gantikan untuk Anda. Besok tolong datang ke bandara dua jam lebih awal. | It's all changed for you. Please be at the airport two hours early tomorrow. | เปลี่ยนให้เรียบร้อยแล้วครับ พรุ่งนี้กรุณามาถึงสนามบินก่อนสองชั่วโมงนะครับ | Đã đổi xong cho anh rồi. Ngày mai anh vui lòng đến sân bay sớm hai tiếng nhé.
 nkw: 为 换 机场
+nreply: 谢谢您为我换票！我明天会早两个小时到机场。 | Xièxie nín wèi wǒ huàn piào! Wǒ míngtiān huì zǎo liǎng gè xiǎoshí dào jīchǎng. | Terima kasih sudah menukar tiket untuk saya! Besok saya datang ke bandara dua jam lebih awal. | Thank you for changing the ticket for me! I'll be at the airport two hours early tomorrow. | ขอบคุณที่เปลี่ยนตั๋วให้{KRAP} พรุ่งนี้{PHOM}จะไปถึงสนามบินก่อนสองชั่วโมง | Cảm ơn đã đổi vé giúp tôi! Ngày mai tôi sẽ đến sân bay sớm hai tiếng.
 pair: 为 给
 pair: 起飞 到
 story: 你的飞机换到了什么时候？ | Nǐ de fēijī huàn dào le shénme shíhou? | Penerbangan kamu pindah ke kapan? | When was your flight moved to? | เที่ยวบินของคุณเปลี่ยนเป็นเมื่อไร | Chuyến bay của bạn đổi sang lúc nào? | A=今天晚上 | B=明天上午 | C=明天下午 | B
@@ -335,6 +347,7 @@ reply: 两个多小时就到了，很快！ | Liǎng ge duō xiǎoshí jiù dào
 rkw: 小时 就 快
 new: 到了以后我们去爬山吧，山上特别漂亮。 | Dào le yǐhòu wǒmen qù pá shān ba, shān shang tèbié piàoliang. | Sampai di sana kita naik gunung yuk, di atas indah banget. | When we get there, let's climb the mountain. It's beautiful up there. | ไปถึงแล้วไปปีนเขากันนะ บนเขาสวยมาก | Tới nơi mình đi leo núi nhé, trên núi đẹp lắm.
 nkw: 以后 爬 山
+nreply: 好啊！到了以后先吃饭，然后去爬山。 | Hǎo a! Dào le yǐhòu xiān chīfàn, ránhòu qù páshān. | Boleh! Sampai sana makan dulu, lalu naik gunung. | Sure! When we get there, let's eat first and then climb. | ได้เลย ไปถึงแล้วกินข้าวก่อน แล้วค่อยไปปีนเขา | Được! Đến nơi mình ăn cơm trước, rồi đi leo núi.
 pair: 坐 骑 开
 story: 你们怎么去？ | Nǐmen zěnme qù? | Kalian pergi naik apa? | How are you getting there? | พวกคุณไปด้วยอะไร | Các bạn đi bằng gì? | A=坐飞机 | B=坐高铁 | C=开车 | B
 
@@ -360,6 +373,7 @@ reply: 有了！你回来就可以洗澡了。 | Yǒu le! Nǐ huílai jiù kěy�
 rkw: 回来 洗澡
 new: 我下个月还要来检查一次，那时候你在家吗？ | Wǒ xià ge yuè hái yào lái jiǎnchá yí cì, nà shíhou nǐ zài jiā ma? | Bulan depan saya datang lagi untuk mengecek. Waktu itu Anda di rumah? | I'll come back next month to check it again. Will you be home then? | เดือนหน้า{PHOM}จะมาตรวจอีกครั้ง ตอนนั้นคุณอยู่บ้านไหม | Tháng sau tôi còn đến kiểm tra một lần nữa, lúc đó bạn có ở nhà không?
 nkw: 检查 次
+nreply: 在家。你下次来检查以前，先给我打个电话吧。 | Zài jiā. Nǐ xià cì lái jiǎnchá yǐqián, xiān gěi wǒ dǎ gè diànhuà ba. | Ada di rumah. Sebelum datang memeriksa lagi, telepon saya dulu ya. | I'll be home. Before you come to check next time, please give me a call first. | อยู่{KRAP} ครั้งหน้าก่อนมาตรวจ โทรหา{PHOM}ก่อนนะ{KRAP} | Có ở nhà. Lần sau trước khi đến kiểm tra, anh gọi cho tôi trước nhé.
 pair: 终于 最后
 pair: 热 冷
 story: 你们家几天没有热水了？ | Nǐmen jiā jǐ tiān méiyǒu rè shuǐ le? | Sudah berapa hari kalian tidak punya air panas? | How many days have you had no hot water? | ที่บ้านพวกคุณไม่มีน้ำร้อนมากี่วันแล้ว | Nhà các bạn mất nước nóng mấy ngày rồi? | A=一天 | B=两天 | C=一个星期 | B
@@ -386,6 +400,7 @@ reply: 他一米七，不胖也不瘦，这件应该合适。 | Tā yì mǐ qī,
 rkw: 应该 合适
 new: 要是您爸爸穿了不合适，一个星期里都可以来换。 | Yàoshi nín bàba chuān le bù héshì, yí ge xīngqī li dōu kěyǐ lái huàn. | Kalau ayah Anda pakai dan kurang pas, dalam seminggu boleh datang menukar. | If your dad tries it and it doesn't fit, you can exchange it any time within a week. | ถ้าคุณพ่อใส่แล้วไม่พอดี มาเปลี่ยนได้ภายในหนึ่งสัปดาห์ค่ะ | Nếu bố anh mặc không vừa, trong vòng một tuần đều có thể đến đổi.
 nkw: 要是 合适 换
+nreply: 好的，要是不合适，我们下个星期来换。 | Hǎo de, yàoshi bù héshì, wǒmen xià gè xīngqī lái huàn. | Baik, kalau tidak pas, minggu depan kami datang menukarnya. | OK. If it doesn't fit, we'll come and exchange it next week. | ได้{KRAP} ถ้าไม่พอดี สัปดาห์หน้าจะมาเปลี่ยน{KRAP} | Vâng, nếu không vừa, tuần sau chúng tôi sẽ đến đổi.
 pair: 要是 如果
 pair: 合适 舒服
 story: 你给谁买大衣？ | Nǐ gěi shéi mǎi dàyī? | Kamu membeli mantel untuk siapa? | Who are you buying the coat for? | คุณซื้อเสื้อโค้ตให้ใคร | Bạn mua áo khoác cho ai? | A=你爸爸 | B=你自己 | C=苏海蜜 | A
@@ -413,5 +428,6 @@ reply: 睡觉以前别玩手机，早上去跑步。 | Shuìjiào yǐqián bié 
 rkw: 以前 手机 跑步
 new: 那我从今天晚上开始早一点儿睡！明天早上我们一起去跑步吧。 | Nà wǒ cóng jīntiān wǎnshang kāishǐ zǎo yìdiǎnr shuì! Míngtiān zǎoshang wǒmen yìqǐ qù pǎobù ba. | Kalau gitu mulai malam ini aku tidur lebih cepat! Besok pagi kita lari bareng yuk. | Then I'll start going to bed earlier tonight! Let's go running together tomorrow morning. | งั้นตั้งแต่คืนนี้ฉันจะนอนเร็วขึ้น พรุ่งนี้เช้าไปวิ่งด้วยกันนะ | Vậy từ tối nay mình sẽ ngủ sớm hơn! Sáng mai mình cùng đi chạy bộ nhé.
 nkw: 开始 跑步
+nreply: 好！我们明天早上七点开始跑步吧。 | Hǎo! Wǒmen míngtiān zǎoshang qī diǎn kāishǐ pǎobù ba. | Oke! Besok kita mulai lari jam tujuh pagi. | Great! Let's start running at seven tomorrow morning. | ได้ พรุ่งนี้เจ็ดโมงเช้าเราเริ่มวิ่งกันเลย | Được! Sáng mai bảy giờ mình bắt đầu chạy bộ nhé.
 pair: 看见 看 见
 story: 刘晓露昨天几点睡觉？ | Liú Xiǎolù zuótiān jǐ diǎn shuìjiào? | Kemarin 刘晓露 tidur jam berapa? | What time did 刘晓露 go to sleep yesterday? | เมื่อวาน 刘晓露 นอนกี่โมง | Hôm qua 刘晓露 ngủ lúc mấy giờ? | A=十一点 | B=十二点 | C=一点 | C

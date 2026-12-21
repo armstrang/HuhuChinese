@@ -25,6 +25,7 @@ reply: 快到了！我往左走，五分钟就到。 | Kuài dào le! Wǒ wǎng 
 rkw: 往 走 分钟
 new: 我们去商场吧。往左走还是往右走？ | Wǒmen qù shāngchǎng ba. Wǎng zuǒ zǒu háishi wǎng yòu zǒu? | Kita ke mal yuk. Belok kiri atau kanan? | Let's go to the mall. Left or right? | ไปห้างกันเถอะ เดินไปทางซ้ายหรือทางขวา | Mình đi trung tâm thương mại đi. Rẽ trái hay rẽ phải?
 nkw: 往 走
+nreply: 商场在那边，我们往右走吧。 | Shāngchǎng zài nàbiān, wǒmen wǎng yòu zǒu ba. | Malnya di sana, kita jalan ke kanan saja. | The mall's that way. Let's go right. | ห้างอยู่ทางนั้น เราเดินไปทางขวากันเถอะ | Trung tâm thương mại ở đằng kia, mình đi bên phải nhé.
 pair: 左 右
 pair: 往 在
 story: 你是第几次来这儿？ | Nǐ shì dì jǐ cì lái zhèr? | Ini kali keberapa kamu datang ke sini? | How many times have you been here? | คุณมาที่นี่เป็นครั้งที่เท่าไหร่ | Đây là lần thứ mấy bạn đến đây? | A=第一次 | B=第二次 | C=第三次 | A
@@ -51,6 +52,7 @@ reply: 买了，是上午九点的。 | Mǎi le, shì shàngwǔ jiǔ diǎn de. |
 rkw: 买 上午 的
 new: 火车上没有吃的，我去买一点儿。你想吃什么？ | Huǒchē shang méiyǒu chī de, wǒ qù mǎi yìdiǎnr. Nǐ xiǎng chī shénme? | Di kereta nggak ada makanan, aku beli dulu. Kamu mau makan apa? | There's no food on the train, so I'll buy some. What do you want? | บนรถไฟไม่มีของกิน เราไปซื้อมาหน่อย {NAI}อยากกินอะไร | Trên tàu không có đồ ăn, mình đi mua một ít. Bạn muốn ăn gì?
 nkw: 想 吃
+nreply: 我想吃面包，再买一杯水吧。 | Wǒ xiǎng chī miànbāo, zài mǎi yì bēi shuǐ ba. | Aku mau makan roti, beli segelas air juga ya. | I'd like some bread, and get a cup of water too. | เราอยากกินขนมปัง ซื้อน้ำอีกแก้วนะ | Mình muốn ăn bánh mì, mua thêm cốc nước nhé.
 pair: 票 机票 门票
 story: 你买了几点的票？ | Nǐ mǎi le jǐ diǎn de piào? | Kamu beli tiket jam berapa? | What time is the ticket you bought? | คุณซื้อตั๋วรอบกี่โมง | Bạn mua vé mấy giờ? | A=上午九点 | B=下午两点 | C=晚上九点 | A
 
@@ -76,6 +78,7 @@ reply: 晚上七点。那儿的鱼很好吃！ | Wǎnshang qī diǎn. Nàr de y�
 rkw: 晚上 鱼
 new: 这位是谁？你给我们介绍一下吧！ | Zhè wèi shì shéi? Nǐ gěi wǒmen jièshào yíxià ba! | Ini siapa? Kenalkan ke kami dong! | Who's this? Introduce us! | คนนี้คือใคร แนะนำให้เรารู้จักหน่อยสิ | Vị này là ai? Bạn giới thiệu cho tụi mình đi!
 nkw: 这位 是
+nreply: 这位是我的朋友王丹，他也学汉语。 | Zhè wèi shì wǒ de péngyou Wáng Dān, tā yě xué Hànyǔ. | Ini temanku 王丹, dia juga belajar bahasa Mandarin. | This is my friend 王丹. He studies Chinese too. | คนนี้คือเพื่อนของเรา 王丹 เขาก็เรียนภาษาจีนเหมือนกัน | Đây là bạn mình, 王丹, cậu ấy cũng học tiếng Trung.
 pair: 位 个
 pair: 姓 叫
 story: 你们晚上几点到？ | Nǐmen wǎnshang jǐ diǎn dào? | Malam ini kalian tiba jam berapa? | What time are you arriving this evening? | คืนนี้พวกคุณจะไปถึงกี่โมง | Tối nay mấy giờ các bạn đến? | A=六点 | B=七点 | C=八点 | B
@@ -102,6 +105,7 @@ reply: 买了！我还买了一条黑色的裤子。 | Mǎi le! Wǒ hái mǎi le
 rkw: 买 裤子 黑色
 new: 这条红色的裤子怎么样？我穿好看吗？ | Zhè tiáo hóngsè de kùzi zěnmeyàng? Wǒ chuān hǎokàn ma? | Celana merah ini gimana? Cocok nggak buatku? | What about these red trousers? Do they look good on me? | กางเกงสีแดงตัวนี้เป็นไง ฉันใส่แล้วสวยไหม | Cái quần đỏ này thế nào? Mình mặc có đẹp không?
 nkw: 好看
+nreply: 很好看！你穿红色的很漂亮。 | Hěn hǎokàn! Nǐ chuān hóngsè de hěn piàoliang. | Bagus sekali! Kamu cantik pakai yang merah. | They look great! Red suits you. | สวยมาก ใส่สีแดงแล้วดูดี | Đẹp lắm! Bạn mặc màu đỏ rất xinh.
 pair: 件 条
 pair: 红色 黑色 白色
 story: 这件衣服今天便宜多少钱？ | Zhè jiàn yīfu jīntiān piányi duōshao qián? | Hari ini baju itu lebih murah berapa? | How much cheaper is that top today? | วันนี้เสื้อตัวนั้นถูกลงเท่าไหร่ | Hôm nay cái áo đó rẻ hơn bao nhiêu? | A=十块 | B=二十块 | C=三十块 | B
@@ -128,6 +132,7 @@ reply: 我也换好了，换了三百。 | Wǒ yě huàn hǎo le, huàn le sānb
 rkw: 也 换
 new: 你有一百块吗？可以给我吗？我明天给你。 | Nǐ yǒu yìbǎi kuài ma? Kěyǐ gěi wǒ ma? Wǒ míngtiān gěi nǐ. | Kamu punya seratus? Boleh kasih aku dulu? Besok aku ganti. | Do you have a hundred? Could you give it to me? I'll pay you back tomorrow. | {NAI}มีร้อยหยวนไหม ให้ฉันยืมได้ไหม พรุ่งนี้คืนให้ | Bạn có một trăm không? Đưa mình được không? Mai mình trả.
 nkw: 给 你
+nreply: 有，我现在给你。 | Yǒu, wǒ xiànzài gěi nǐ. | Ada, aku kasih sekarang. | I do. Here, I'll give it to you now. | มี เดี๋ยวเราให้เลย | Có, mình đưa bạn luôn.
 pair: 给 送
 pair: 告诉 说
 story: 她请你做什么？ | Tā qǐng nǐ zuò shénme? | Petugas itu memintamu melakukan apa? | What does the clerk ask you to do? | พนักงานขอให้คุณทำอะไร | Nhân viên nhờ bạn làm gì? | A=明天再来 | B=给她打电话 | C=写名字，看看钱对不对 | C
@@ -155,6 +160,7 @@ reply: 买了，我快回来了。你多喝水，多休息。 | Mǎi le, wǒ ku�
 rkw: 买 喝 休息
 new: 这个药一天吃几次？每次吃几个？ | Zhège yào yì tiān chī jǐ cì? Měi cì chī jǐ ge? | Obat ini sehari berapa kali? Sekali minum berapa? | How many times a day do I take this? How many each time? | ยานี้กินวันละกี่ครั้ง ครั้งละกี่เม็ด | Thuốc này một ngày uống mấy lần? Mỗi lần mấy viên?
 nkw: 次 吃
+nreply: 一天吃三次，每次吃两个。 | Yì tiān chī sān cì, měi cì chī liǎng gè. | Tiga kali sehari, sekali minum dua butir. | Three times a day, two each time. | วันละสามครั้ง ครั้งละสองเม็ด | Một ngày uống ba lần, mỗi lần hai viên.
 pair: 次 一下
 pair: 药 药店
 story: 这个药一天吃几次？ | Zhège yào yì tiān chī jǐ cì? | Obat itu diminum berapa kali sehari? | How many times a day is the medicine taken? | ยานั้นกินวันละกี่ครั้ง | Thuốc đó uống mấy lần một ngày? | A=两次 | B=三次 | C=四次 | B
@@ -181,6 +187,7 @@ reply: 很不错！明天上课你看看吧。 | Hěn búcuò! Míngtiān shàng
 rkw: 不错 看看
 new: 我也想洗洗头，你等等我，好吗？ | Wǒ yě xiǎng xǐxi tóu, nǐ děngdeng wǒ, hǎo ma? | Aku juga mau keramas, tunggu aku sebentar ya? | I want to get my hair washed too. Can you wait for me a bit? | ฉันก็อยากสระผมด้วย รอฉันแป๊บนึงได้ไหม | Mình cũng muốn gội đầu, bạn đợi mình một chút nhé?
 nkw: 好 等
+nreply: 好，我在这儿等你。 | Hǎo, wǒ zài zhèr děng nǐ. | Oke, aku tunggu di sini. | Sure, I'll wait for you here. | ได้ เรารออยู่ตรงนี้นะ | Được, mình đợi bạn ở đây.
 pair: 头 头发
 pair: 一下 一会儿
 story: 下次来可以便宜多少钱？ | Xià cì lái kěyǐ piányi duōshao qián? | Lain kali datang, bisa lebih murah berapa? | How much cheaper is it next time? | ครั้งหน้ามาจะถูกลงเท่าไหร่ | Lần sau đến được rẻ hơn bao nhiêu? | A=五块 | B=十块 | C=二十块 | B
@@ -208,6 +215,7 @@ reply: 可以！我们在楼下见。 | Kěyǐ! Wǒmen zài lóu xià jiàn. | B
 rkw: 可以 见
 new: 你会打篮球吗？我们可以一起打。 | Nǐ huì dǎ lánqiú ma? Wǒmen kěyǐ yìqǐ dǎ. | Kamu bisa main basket? Kita bisa main bareng. | Do you play basketball? We could play together. | {NAI}เล่นบาสเป็นไหม เราเล่นด้วยกันได้นะ | Bạn biết chơi bóng rổ không? Tụi mình có thể chơi cùng.
 nkw: 会
+nreply: 我会打，下午我们一起去吧。 | Wǒ huì dǎ, xiàwǔ wǒmen yìqǐ qù ba. | Aku bisa, sore ini kita main bareng yuk. | I can. Let's play together this afternoon. | เราเล่นเป็น บ่ายนี้ไปเล่นด้วยกันเถอะ | Mình biết chơi, chiều nay mình cùng đi nhé.
 pair: 会 可以 能
 story: 一个月多少钱？ | Yí ge yuè duōshao qián? | Sebulan berapa? | How much is it for a month? | เดือนหนึ่งราคาเท่าไหร่ | Một tháng bao nhiêu tiền? | A=一百元 | B=两百元 | C=三百元 | B
 
@@ -233,6 +241,7 @@ reply: 好！我六点半到门口。 | Hǎo! Wǒ liù diǎn bàn dào ménkǒu.
 rkw: 好 门口
 new: 你想喝奶茶还是咖啡？我去买。 | Nǐ xiǎng hē nǎichá háishi kāfēi? Wǒ qù mǎi. | Kamu mau teh susu atau kopi? Aku yang beli. | Milk tea or coffee? I'll go and get it. | {NAI}อยากดื่มชานมหรือกาแฟ ฉันไปซื้อให้ | Bạn muốn uống trà sữa hay cà phê? Mình đi mua.
 nkw: 想 喝
+nreply: 我想喝奶茶，谢谢你！ | Wǒ xiǎng hē nǎichá, xièxie nǐ! | Aku mau teh susu, makasih! | I'd like milk tea, thanks! | เราอยากดื่มชานม ขอบใจนะ | Mình muốn uống trà sữa, cảm ơn bạn!
 pair: 还是 或者
 pair: 意思 有意思
 story: 电影是什么时候的？ | Diànyǐng shì shénme shíhou de? | Filmnya kapan? | When is the movie? | หนังฉายเมื่อไหร่ | Phim chiếu lúc nào? | A=星期六晚上七点 | B=星期天晚上七点 | C=星期六下午五点 | A
@@ -260,5 +269,6 @@ reply: 找到了！东西都在，我一会儿就回去。 | Zhǎo dào le! Dōn
 rkw: 找到 都 就
 new: 你的手机呢？你看看，是不是也忘在这儿了？ | Nǐ de shǒujī ne? Nǐ kànkan, shì bu shì yě wàng zài zhèr le? | HP-mu mana? Coba cek, jangan-jangan ketinggalan juga? | Where's your phone? Check whether you left that here too. | มือถือ{NAI}ล่ะ ดูสิ ลืมไว้ที่นี่ด้วยหรือเปล่า | Điện thoại của bạn đâu? Xem thử có phải cũng quên ở đây không?
 nkw: 在
+nreply: 我的手机在包里，没有忘在这儿。 | Wǒ de shǒujī zài bāo lǐ, méiyǒu wàng zài zhèr. | Ponselku ada di tas, tidak ketinggalan di sini. | My phone's in my bag. I didn't leave it here. | มือถือเราอยู่ในกระเป๋า ไม่ได้ลืมไว้ที่นี่ | Điện thoại mình ở trong túi, không để quên ở đây.
 pair: 回来 回去
 story: 你的东西是什么颜色的？ | Nǐ de dōngxi shì shénme yánsè de? | Barangmu warna apa? | What colour is your lost item? | ของของคุณสีอะไร | Đồ của bạn màu gì? | A=黑色 | B=白色 | C=红色 | A

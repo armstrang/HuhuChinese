@@ -26,6 +26,7 @@ reply: 你好，艾娜！我明天上课，明天见！ | Nǐ hǎo, Ài Nà! Wǒ
 rkw: 明天 上课 见
 new: 你好！她是谁？你们是同学吗？ | Nǐ hǎo! Tā shì shéi? Nǐmen shì tóngxué ma? | Halo! Dia siapa? Kalian teman sekelas? | Hi! Who's she? Are you two classmates? | สวัสดี เธอคนนี้คือใคร พวกคุณเป็นเพื่อนร่วมชั้นกันเหรอ | Chào bạn! Cô ấy là ai? Hai bạn học cùng lớp à?
 nkw: 是 同学
+nreply: 她是艾娜，我们是同学。 | Tā shì Ài Nà, wǒmen shì tóngxué. | Dia 艾娜, kami teman sekelas. | She's 艾娜. We're classmates. | เธอคือ 艾娜 เราเป็นเพื่อนร่วมชั้นกัน | Cô ấy là 艾娜, chúng mình là bạn cùng lớp.
 pair: 汉语 汉字
 pair: 认识 知道
 story: 你明天去学校做什么？ | Nǐ míngtiān qù xuéxiào zuò shénme? | Besok kamu ke kampus untuk apa? | What are you going to do at school tomorrow? | พรุ่งนี้คุณไปโรงเรียนทำอะไร | Mai bạn đến trường làm gì? | A=看电影 | B=学汉语 | C=吃饭 | B
@@ -54,6 +55,7 @@ reply: 想吃！给我买两个吧，谢谢！ | Xiǎng chī! Gěi wǒ mǎi liǎ
 rkw: 想 吃 两个
 new: 这儿的饺子很好吃，你想吃吗？我们再要一些吧！ | Zhèr de jiǎozi hěn hǎochī, nǐ xiǎng chī ma? Wǒmen zài yào yìxiē ba! | Pangsit di sini enak banget, kamu mau? Kita pesan lagi yuk! | The dumplings here are great. Want some? Let's order more! | เกี๊ยวร้านนี้อร่อยมาก {NAI}อยากกินไหม สั่งเพิ่มอีกหน่อยเถอะ | Sủi cảo ở đây ngon lắm, bạn muốn ăn không? Mình gọi thêm nhé!
 nkw: 要 吃
+nreply: 好，我想吃！我们再要十个吧。 | Hǎo, wǒ xiǎng chī! Wǒmen zài yào shí gè ba. | Oke, aku mau! Kita pesan sepuluh lagi ya. | OK, I'd love some! Let's order ten more. | ได้เลย เราอยากกิน สั่งเพิ่มอีกสิบลูกเถอะ | Được, mình muốn ăn! Mình gọi thêm mười cái nhé.
 pair: 想 要
 pair: 包子 饺子
 story: 谁请你吃饭？ | Shéi qǐng nǐ chīfàn? | Siapa yang mengajakmu makan? | Who takes you out to eat? | ใครชวนคุณไปกินข้าว | Ai mời bạn đi ăn? | A=王丹 | B=艾娜 | C=苏海蜜 | C
@@ -82,6 +84,7 @@ reply: 不贵，很便宜！我买了六个。 | Bú guì, hěn piányi! Wǒ mǎ
 rkw: 便宜 买 个
 new: 我想买水果和牛奶。我们还有多少钱？ | Wǒ xiǎng mǎi shuǐguǒ hé niúnǎi. Wǒmen hái yǒu duōshao qián? | Aku mau beli buah dan susu. Uang kita masih berapa? | I want to buy fruit and milk. How much money do we have left? | เราอยากซื้อผลไม้กับนม เรายังมีเงินเหลือเท่าไหร่ | Mình muốn mua trái cây và sữa. Mình còn bao nhiêu tiền?
 nkw: 块 钱
+nreply: 我们还有五十块钱，可以买。 | Wǒmen hái yǒu wǔ shí kuài qián, kěyǐ mǎi. | Kita masih punya lima puluh yuan, cukup untuk beli. | We still have fifty yuan. We can buy them. | เรายังมีเงินอีกห้าสิบหยวน ซื้อได้ | Mình còn năm mươi tệ, mua được.
 pair: 买 卖
 pair: 多少 几
 story: 苹果多少钱一个？ | Píngguǒ duōshao qián yí ge? | Satu apel berapa harganya? | How much is one apple? | แอปเปิลลูกละเท่าไหร่ | Táo bao nhiêu tiền một quả? | A=一块 | B=两块 | C=十块 | B
@@ -110,6 +113,7 @@ reply: 好！明天下午两点半见。 | Hǎo! Míngtiān xiàwǔ liǎng diǎn
 rkw: 好 半 见
 new: 现在几点了？我们今天下午还有课吗？ | Xiànzài jǐ diǎn le? Wǒmen jīntiān xiàwǔ hái yǒu kè ma? | Sekarang jam berapa? Sore ini kita masih ada kelas? | What time is it? Do we still have class this afternoon? | ตอนนี้กี่โมงแล้ว บ่ายนี้เรายังมีเรียนอีกไหม | Bây giờ mấy giờ rồi? Chiều nay mình còn tiết học không?
 nkw: 点 课
+nreply: 现在两点。我们下午三点有课。 | Xiànzài liǎng diǎn. Wǒmen xiàwǔ sān diǎn yǒu kè. | Sekarang jam dua. Jam tiga sore kita ada kelas. | It's two o'clock. We have class at three this afternoon. | ตอนนี้บ่ายสองโมง บ่ายสามโมงเรามีเรียน | Bây giờ là hai giờ. Ba giờ chiều mình có tiết học.
 pair: 上午 中午 下午
 pair: 半 一半
 story: 你们明天几点见？ | Nǐmen míngtiān jǐ diǎn jiàn? | Besok kalian ketemu jam berapa? | What time are you meeting tomorrow? | พรุ่งนี้พวกคุณเจอกันกี่โมง | Mai các bạn gặp nhau lúc mấy giờ? | A=上午十点半 | B=下午三点 | C=下午两点 | B
@@ -138,6 +142,7 @@ reply: 我爸爸是老师，我妈妈在公司工作。 | Wǒ bàba shì lǎosh�
 rkw: 爸爸 妈妈 工作
 new: 这是我妹妹，她也是大学生。你家有几口人？ | Zhè shì wǒ mèimei, tā yě shì dàxuéshēng. Nǐ jiā yǒu jǐ kǒu rén? | Ini adikku, dia juga mahasiswi. Keluargamu berapa orang? | This is my little sister, she's at university too. How many people are in your family? | นี่น้องสาวเรา เธอก็เป็นนักศึกษาเหมือนกัน บ้าน{NAI}มีกี่คน | Đây là em gái mình, em ấy cũng là sinh viên. Nhà bạn có mấy người?
 nkw: 家 有
+nreply: 我家有四个人：爸爸、妈妈、哥哥和我。 | Wǒ jiā yǒu sì gè rén: bàba, māma, gēge hé wǒ. | Di keluargaku ada empat orang: ayah, ibu, kakak laki-laki, dan aku. | There are four of us: Dad, Mum, my older brother and me. | บ้านเรามีสี่คน พ่อ แม่ พี่ชาย แล้วก็เรา | Nhà mình có bốn người: bố, mẹ, anh trai và mình.
 pair: 哥哥 弟弟
 pair: 姐姐 妹妹
 story: 你家有几口人？ | Nǐ jiā yǒu jǐ kǒu rén? | Keluargamu ada berapa orang? | How many people are in your family? | ครอบครัวคุณมีกี่คน | Nhà bạn có mấy người? | A=三口 | B=四口 | C=五口 | B
@@ -166,6 +171,7 @@ reply: 我在书店。你来书店吧！ | Wǒ zài shūdiàn. Nǐ lái shūdià
 rkw: 在 书店
 new: 我想吃饭。这里有饭店吗？在哪儿？ | Wǒ xiǎng chī fàn. Zhèli yǒu fàndiàn ma? Zài nǎr? | Aku mau makan. Di sini ada restoran? Di mana? | I'm hungry. Is there a restaurant here? Where? | ฉันอยากกินข้าว ที่นี่มีร้านอาหารไหม อยู่ตรงไหน | Mình muốn ăn cơm. Ở đây có nhà hàng không? Ở đâu?
 nkw: 在
+nreply: 有，饭店在那儿，在学校里。 | Yǒu, fàndiàn zài nàr, zài xuéxiào lǐ. | Ada, restorannya di sana, di dalam sekolah. | Yes, the restaurant's over there, inside the school. | มี ร้านอาหารอยู่ตรงนั้น อยู่ในโรงเรียน | Có, nhà hàng ở đằng kia, ở trong trường.
 pair: 这边 那边
 pair: 哪儿 那儿
 story: 你和艾娜想去哪儿？ | Nǐ hé Ài Nà xiǎng qù nǎr? | Kamu dan 艾娜 mau ke mana? | Where do you and 艾娜 want to go? | คุณกับ 艾娜 อยากไปที่ไหน | Bạn và 艾娜 muốn đi đâu? | A=书店 | B=医院 | C=学校 | A
@@ -194,6 +200,7 @@ reply: 谢谢你！我想坐出租车回学校。 | Xièxie nǐ! Wǒ xiǎng zuò
 rkw: 想 坐 出租车
 new: 星期天我们去饭店吃饭，你想坐出租车去吗？ | Xīngqītiān wǒmen qù fàndiàn chī fàn, nǐ xiǎng zuò chūzūchē qù ma? | Hari Minggu kita makan di restoran. Kamu mau naik taksi ke sana? | We're eating out on Sunday. Do you want to take a taxi there? | วันอาทิตย์เราไปกินข้าวที่ร้านกัน {NAI}อยากนั่งแท็กซี่ไปไหม | Chủ nhật mình đi ăn nhà hàng, bạn muốn đi taxi không?
 nkw: 想 坐
+nreply: 好，我想坐出租车去。 | Hǎo, wǒ xiǎng zuò chūzūchē qù. | Ya, aku mau naik taksi ke sana. | Yes, I'd like to take a taxi. | ได้ เราอยากนั่งแท็กซี่ไป | Được, mình muốn đi taxi.
 pair: 坐 做
 story: 去那儿多少钱？ | Qù nàr duōshao qián? | Berapa ongkos ke sana? | How much does it cost to go there? | ไปที่นั่นราคาเท่าไร | Đi đến đó bao nhiêu tiền? | A=两块 | B=四块 | C=十块 | B
 pick: 0 | 我去学校。 | Wǒ qù xuéxiào. | Ke sekolah. | To the school. | ไปโรงเรียน{KRAP} | Tôi đi đến trường. | 去学校，是吧？ | Qù xuéxiào, shì ba? | Ke sekolah, ya? | To the school, right? | ไปโรงเรียนใช่ไหมครับ | Đi đến trường phải không?
@@ -221,6 +228,7 @@ reply: 好，谢谢！今天真冷，我多穿一件。 | Hǎo, xièxie! Jīnti�
 rkw: 冷 穿
 new: 明天天气怎么样？会下雪吗？ | Míngtiān tiānqì zěnmeyàng? Huì xià xuě ma? | Besok cuacanya bagaimana? Bakal turun salju? | What's the weather like tomorrow? Will it snow? | พรุ่งนี้อากาศเป็นยังไง หิมะจะตกไหม | Mai thời tiết thế nào? Có tuyết không?
 nkw: 天气 会
+nreply: 明天天气很冷，会下雪。 | Míngtiān tiānqì hěn lěng, huì xià xuě. | Besok cuacanya dingin, akan turun salju. | Tomorrow will be cold. It's going to snow. | พรุ่งนี้อากาศหนาว หิมะจะตก | Ngày mai trời lạnh, sẽ có tuyết.
 pair: 一点儿 有点儿
 pair: 很 太
 story: 下午天气怎么样？ | Xiàwǔ tiānqì zěnmeyàng? | Sore nanti cuacanya bagaimana? | What will the weather be like this afternoon? | บ่ายนี้อากาศจะเป็นยังไง | Chiều nay thời tiết thế nào? | A=会下雨 | B=会下雪 | C=很热 | A
@@ -249,6 +257,7 @@ reply: 想！我和艾娜都想看。 | Xiǎng! Wǒ hé Ài Nà dōu xiǎng kàn
 rkw: 和 都 想
 new: 你喜欢什么歌？你会唱中文歌吗？ | Nǐ xǐhuan shénme gē? Nǐ huì chàng Zhōngwén gē ma? | Kamu suka lagu apa? Kamu bisa nyanyi lagu Mandarin? | What songs do you like? Can you sing a Chinese song? | ชอบเพลงอะไร ร้องเพลงจีนเป็นไหม | Bạn thích bài hát gì? Bạn biết hát bài tiếng Trung không?
 nkw: 喜欢 歌
+nreply: 我喜欢中文歌，我会唱。 | Wǒ xǐhuan Zhōngwén gē, wǒ huì chàng. | Aku suka lagu Mandarin, aku bisa menyanyikannya. | I like Chinese songs, and I can sing them. | เราชอบเพลงจีน เราร้องเป็น | Mình thích bài hát tiếng Trung, mình biết hát.
 pair: 看 看见
 pair: 听 听见
 story: 你们星期天几点见？ | Nǐmen xīngqītiān jǐ diǎn jiàn? | Hari Minggu kalian ketemu jam berapa? | What time are you meeting on Sunday? | วันอาทิตย์พวกคุณเจอกันกี่โมง | Chủ nhật các bạn gặp nhau lúc mấy giờ? | A=上午九点 | B=上午十点 | C=下午九点 | A
@@ -277,6 +286,7 @@ reply: 对不起！我在出租车上，五分钟到。 | Duìbuqǐ! Wǒ zài ch
 rkw: 在 出租车 分钟
 new: 明天星期六，我们去看电影，好吗？你几点可以？ | Míngtiān xīngqīliù, wǒmen qù kàn diànyǐng, hǎo ma? Nǐ jǐ diǎn kěyǐ? | Besok Sabtu, kita nonton yuk? Kamu bisa jam berapa? | Tomorrow's Saturday. Shall we see a movie? What time are you free? | พรุ่งนี้วันเสาร์ ไปดูหนังกันไหม {NAI}ว่างกี่โมง | Mai là thứ Bảy, mình đi xem phim nhé? Bạn rảnh lúc mấy giờ?
 nkw: 点 吧
+nreply: 好！下午两点吧。 | Hǎo! Xiàwǔ liǎng diǎn ba. | Boleh! Jam dua siang saja, ya. | Sure! Let's say two in the afternoon. | ได้เลย บ่ายสองโมงนะ | Được! Hai giờ chiều nhé.
 pair: 吗 吧 呢
 story: 你们几点见？ | Nǐmen jǐ diǎn jiàn? | Kalian ketemu jam berapa? | What time do you meet? | พวกคุณเจอกันกี่โมง | Các bạn gặp nhau lúc mấy giờ? | A=五点 | B=六点 | C=七点 | B
 pick: 1 | 我们去吃中国菜吧。 | Wǒmen qù chī Zhōngguó cài ba. | Ayo makan masakan Tiongkok. | Let us have Chinese food. | ไปกินอาหารจีนกันเถอะ{KRAP} | Chúng ta đi ăn món Trung Quốc nhé. | 好，我也想吃中国菜！ | Hǎo, wǒ yě xiǎng chī Zhōngguó cài! | Oke, aku juga mau makan masakan Tiongkok! | Okay, I want Chinese food too! | ได้ ฉันก็อยากกินอาหารจีนค่ะ | Được, tôi cũng muốn ăn món Trung Quốc!

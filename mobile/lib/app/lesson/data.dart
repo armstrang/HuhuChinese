@@ -108,6 +108,9 @@ class LessonBlock {
   final List<LMake> make;
   final List<LTrap> traps;
   final LLine? msg, reply, newLine;
+
+  /// an example answer to [newLine] (`nreply:`, fix-3.0): the surprise task's model, shown in its feedback
+  final LLine? newReply;
   final List<String> rkw, nkw, allow;
   final List<List<String>> pairs;
   final LAsk? story;
@@ -134,6 +137,7 @@ class LessonBlock {
     this.msg,
     this.reply,
     this.newLine,
+    this.newReply,
     this.rkw = const [],
     this.nkw = const [],
     this.allow = const [],
@@ -184,6 +188,7 @@ class LessonBlock {
     msg: LLine.of(j['msg']),
     reply: LLine.of(j['reply']),
     newLine: LLine.of(j['new']),
+    newReply: LLine.of(j['nreply']),
     rkw: _strs(j['rkw']),
     nkw: _strs(j['nkw']),
     allow: _strs(j['allow']),

@@ -23,6 +23,7 @@ reply: 换好了，大一号的正合适。周一我就穿这双去面试。 | H
 rkw: 换 合适 面试
 new: {ME}，你上个月在网上买的洗衣机怎么了？听说它突然停了？ | {ME}, nǐ shàng gè yuè zài wǎngshàng mǎi de xǐyījī zěnme le? Tīngshuō tā tūrán tíng le? | {ME}, mesin cuci yang kamu beli online bulan lalu kenapa? Katanya tiba-tiba mati? | {ME}, what happened to the washing machine you bought online last month? I heard it suddenly stopped? | {ME} เครื่องซักผ้าที่ซื้อทางเน็ตเดือนที่แล้วเป็นอะไรเหรอคะ ได้ยินว่ามันหยุดไปเฉย ๆ | {ME}, cái máy giặt cậu mua trên mạng tháng trước bị sao vậy? Nghe nói nó tự nhiên dừng?
 nkw: 免费 修理 师傅
+nreply: 对，它突然不动了。我问了，明天有师傅来免费修理。 | Duì, tā tūrán bú dòng le. Wǒ wèn le, míngtiān yǒu shīfu lái miǎnfèi xiūlǐ. | Iya, tiba-tiba mati. Sudah kutanya, besok ada teknisi yang datang memperbaiki gratis. | Yes, it suddenly stopped working. I asked, and a repairman is coming tomorrow to fix it for free. | ใช่ จู่ ๆ มันก็ไม่ทำงาน เราถามแล้ว พรุ่งนี้มีช่างมาซ่อมให้ฟรี | Ừ, tự nhiên nó không chạy. Mình hỏi rồi, mai có thợ đến sửa miễn phí.
 pair: 合适 适合
 pair: 换 还
 story: 你为什么回到商店？ | Nǐ wèishénme huídào shāngdiàn? | Kenapa kamu kembali ke toko? | Why do you go back to the shop? | ทำไมคุณจึงกลับไปที่ร้าน | Vì sao bạn quay lại cửa hàng? | A=鞋有点小 | B=鞋的颜色不好看 | C=想买新衣服 | A
@@ -49,6 +50,7 @@ reply: 谢谢郑经理！下周一上午九点我一定准时到。需要带什�
 rkw: 准时 材料
 new: 关于工资，我们每月给你三千，三个月以后再根据你的表现增加。你能接受吗？ | Guānyú gōngzī, wǒmen měi yuè gěi nǐ sān qiān, sān gè yuè yǐhòu zài gēnjù nǐ de biǎoxiàn zēngjiā. Nǐ néng jiēshòu ma? | Soal gaji, kami beri tiga ribu per bulan, tiga bulan lagi dinaikkan berdasarkan kinerja Anda. Bisa Anda terima? | About salary, we'll pay you three thousand a month and raise it after three months based on your performance. Can you accept that? | เรื่องเงินเดือน เราให้เดือนละสามพัน อีกสามเดือนจะขึ้นตามผลงานของคุณ คุณรับได้ไหมครับ | Về lương, mỗi tháng chúng tôi trả cậu ba nghìn, ba tháng sau sẽ tăng theo kết quả làm việc. Cậu có chấp nhận không?
 nkw: 接受 表现
+nreply: 我可以接受。我会好好表现，三个月以后请您再看看我的工作。 | Wǒ kěyǐ jiēshòu. Wǒ huì hǎohǎo biǎoxiàn, sān gè yuè yǐhòu qǐng nín zài kànkan wǒ de gōngzuò. | Saya bisa menerimanya. Saya akan bekerja dengan baik; tiga bulan lagi silakan Bapak nilai pekerjaan saya. | I can accept that. I'll do my best, and in three months please take another look at my work. | {PHOM}รับได้{KRAP} จะตั้งใจทำงาน อีกสามเดือนช่วยดูผลงานของ{PHOM}อีกครั้งนะ{KRAP} | Tôi có thể chấp nhận. Tôi sẽ cố gắng thể hiện tốt, ba tháng sau xin anh xem lại công việc của tôi.
 pair: 经历 经验
 pair: 首先 先
 story: 郑西莫说三个月以后会怎么样？ | Zhèng Xīmò shuō sān gè yuè yǐhòu huì zěnmeyàng? | Kata 郑西莫, apa yang terjadi tiga bulan lagi? | What does 郑西莫 say will happen after three months? | 郑西莫 บอกว่าอีกสามเดือนจะเป็นอย่างไร | 郑西莫 nói ba tháng sau sẽ thế nào? | A=换一个部门 | B=根据表现提高工资 | C=去别的城市上班 | B
@@ -75,6 +77,7 @@ reply: 房子很好。房东说垃圾要晚上八点以前扔，房租每个月�
 rkw: 垃圾 房租
 new: 这里离公司远吗？你以后每天怎么去上班？ | Zhèlǐ lí gōngsī yuǎn ma? Nǐ yǐhòu měi tiān zěnme qù shàngbān? | Dari sini ke kantor jauh nggak? Nanti tiap hari kamu berangkat kerja naik apa? | Is it far from the office? How will you get to work every day? | ที่นี่ไกลจากบริษัทไหมคะ ต่อไปจะไปทำงานยังไงทุกวัน | Ở đây có xa công ty không? Sau này mỗi ngày cậu đi làm bằng gì?
 nkw: 地铁 分钟
+nreply: 不太远，我坐地铁去，二十多分钟就到了。 | Bú tài yuǎn, wǒ zuò dìtiě qù, èr shí duō fēnzhōng jiù dào le. | Tidak terlalu jauh, aku naik kereta bawah tanah, dua puluh menitan sampai. | Not too far. I'll take the metro; it's just over twenty minutes. | ไม่ไกลมาก เรานั่งรถไฟใต้ดินไป ยี่สิบกว่านาทีก็ถึง | Không xa lắm, mình đi tàu điện ngầm, hơn hai mươi phút là tới.
 pair: 租 住
 pair: 规定 决定
 story: 房东说晚上十点以后要怎么样？ | Fángdōng shuō wǎnshang shí diǎn yǐhòu yào zěnmeyàng? | Kata pemilik rumah, apa yang harus dilakukan setelah jam sepuluh malam? | What does the landlord say about after ten at night? | เจ้าของห้องบอกว่าหลังสี่ทุ่มต้องทำอย่างไร | Chủ nhà nói sau mười giờ tối phải thế nào? | A=去楼下扔垃圾 | B=交房租 | C=不要大声说话 | C
@@ -100,6 +103,7 @@ reply: 办好了。我已经把卡号发给公司了，手机银行也开好了�
 rkw: 把 发给
 new: 我在超市付钱，手机突然没有信号了，我只带了一百块现金，不够，怎么办？ | Wǒ zài chāoshì fù qián, shǒujī tūrán méiyǒu xìnhào le, wǒ zhǐ dài le yì bǎi kuài xiànjīn, búgòu, zěnmebàn? | Aku lagi bayar di supermarket, HP tiba-tiba nggak ada sinyal, aku cuma bawa seratus yuan tunai, nggak cukup. Gimana? | I'm paying at the supermarket, my phone suddenly has no signal, and I only brought 100 yuan in cash. It's not enough. What do I do? | ฉันกำลังจ่ายเงินที่ซูเปอร์ โทรศัพท์ไม่มีสัญญาณขึ้นมาเฉย ๆ ฉันมีเงินสดแค่ร้อยหยวน ไม่พอ ทำยังไงดีคะ | Mình đang trả tiền ở siêu thị, điện thoại tự nhiên mất sóng, mình chỉ mang một trăm tệ tiền mặt, không đủ, làm sao bây giờ?
 nkw: 现金 取 银行
+nreply: 别着急，超市旁边有银行，我陪你去取现金。 | Bié zháojí, chāoshì pángbiān yǒu yínháng, wǒ péi nǐ qù qǔ xiànjīn. | Jangan panik, di sebelah supermarket ada bank, aku temani ambil uang tunai. | Don't worry, there's a bank next to the supermarket. I'll go with you to get cash. | ไม่ต้องรีบ ข้างซูเปอร์มีธนาคาร เราไปกดเงินสดเป็นเพื่อน | Đừng lo, cạnh siêu thị có ngân hàng, mình đi cùng bạn rút tiền mặt.
 pair: 密码 号码
 pair: 付 交
 story: 银行的人提醒你什么？ | Yínháng de rén tíxǐng nǐ shénme? | Petugas bank mengingatkan kamu soal apa? | What does the bank clerk warn you about? | พนักงานธนาคารเตือนคุณเรื่องอะไร | Nhân viên ngân hàng nhắc bạn điều gì? | A=每天都要带现金 | B=不要把密码告诉别人 | C=银行卡要放在家里 | B
@@ -125,6 +129,7 @@ reply: 好，我今天晚上就把机票订好，订好以后发给你。 | Hǎo
 rkw: 机票 订
 new: 导游说山里下午可能下雨，你带伞或者外套了吗？ | Dǎoyóu shuō shān lǐ xiàwǔ kěnéng xiàyǔ, nǐ dài sǎn huòzhě wàitào le ma? | Kata pemandu, di gunung sore nanti mungkin hujan. Kamu bawa payung atau jaket? | The guide says it may rain in the mountains this afternoon. Did you bring an umbrella or a jacket? | ไกด์บอกว่าบนเขาตอนบ่ายฝนอาจจะตก เธอเอาร่มหรือเสื้อคลุมมาไหมคะ | Hướng dẫn viên nói buổi chiều trên núi có thể mưa, cậu có mang ô hay áo khoác không?
 nkw: 外套 伞
+nreply: 带了，我带了一把伞，还有一件外套。 | Dài le, wǒ dài le yì bǎ sǎn, hái yǒu yí jiàn wàitào. | Bawa, aku bawa payung dan juga jaket. | Yes, I brought an umbrella and a jacket too. | เอามาแล้ว เราเอาร่มมาคันหนึ่ง แล้วก็เสื้อแจ็กเก็ตด้วย | Có, mình mang một cái ô, còn có cả áo khoác.
 pair: 旅行 旅游
 pair: 订 定
 story: 你为什么想去成都？ | Nǐ wèishénme xiǎng qù Chéngdū? | Kenapa kamu ingin ke 成都? | Why do you want to go to 成都? | ทำไมคุณอยากไป 成都 | Vì sao bạn muốn đi 成都? | A=机票很便宜 | B=能看熊猫，也能吃好吃的 | C=你的家在那儿 | B
@@ -152,6 +157,7 @@ reply: 能参加。飞机晚上十一点到，明天十点以前我一定到公�
 rkw: 参加 以前
 new: {ME}，我们等了半个小时，我的箱子还是没出来，怎么办？ | {ME}, wǒmen děng le bàn gè xiǎoshí, wǒ de xiāngzi háishi méi chūlai, zěnmebàn? | {ME}, kita sudah nunggu setengah jam, koperku masih belum keluar. Gimana? | {ME}, we've waited half an hour and my suitcase still hasn't come out. What should we do? | {ME} เรารอมาครึ่งชั่วโมงแล้ว กระเป๋าของผมยังไม่ออกมาเลย ทำยังไงดีครับ | {ME}, mình đợi nửa tiếng rồi mà vali của mình vẫn chưa ra, làm sao bây giờ?
 nkw: 行李 服务
+nreply: 别着急，我去行李服务台问一下。 | Bié zháojí, wǒ qù xíngli fúwù tái wèn yíxià. | Jangan khawatir, aku tanya ke layanan bagasi dulu. | Don't worry, I'll go and ask at the baggage service desk. | ไม่ต้องห่วง เดี๋ยวเราไปถามที่เคาน์เตอร์บริการกระเป๋า | Đừng lo, mình đi hỏi quầy dịch vụ hành lý.
 pair: 推迟 迟到
 pair: 由于 因为
 story: 飞机为什么推迟了？ | Fēijī wèishénme tuīchí le? | Kenapa pesawatnya tertunda? | Why was the flight delayed? | ทำไมเครื่องบินจึงล่าช้า | Vì sao máy bay bị hoãn? | A=天气不好 | B=飞机坏了 | C=人太多了 | A
@@ -179,6 +185,7 @@ reply: 少送了两杯。我已经打电话问了，他们会把钱还给我们�
 rkw: 把 还
 new: 明天中午郑经理要请客人吃饺子，你能帮忙打电话订一下，送到公司吗？ | Míngtiān zhōngwǔ Zhèng jīnglǐ yào qǐng kèrén chī jiǎozi, nǐ néng bāngmáng dǎdiànhuà dìng yíxià, sòngdào gōngsī ma? | Besok siang Pak 郑 mau mentraktir klien makan pangsit. Bisa bantu telepon pesan dan minta diantar ke kantor? | Tomorrow at noon Mr 郑 is treating a client to dumplings. Could you call to order and have them delivered to the office? | พรุ่งนี้เที่ยงคุณ郑จะเลี้ยงเกี๊ยวลูกค้า ช่วยโทรสั่งให้มาส่งที่บริษัทได้ไหมคะ | Trưa mai anh 郑 mời khách ăn sủi cảo, cậu gọi điện đặt giúp và bảo giao đến công ty được không?
 nkw: 送到 辣
+nreply: 没问题，我请他们十二点以前送到公司。客人能吃辣吗？ | Méi wèntí, wǒ qǐng tāmen shí èr diǎn yǐqián sòngdào gōngsī. Kèrén néng chī là ma? | Tidak masalah, aku minta mereka antar ke kantor sebelum jam dua belas. Tamunya bisa makan pedas? | No problem, I'll ask them to deliver to the office before twelve. Can the client eat spicy food? | ได้เลย เราจะบอกให้เขาส่งถึงบริษัทก่อนเที่ยง แขกกินเผ็ดได้ไหม | Không vấn đề, mình bảo họ giao đến công ty trước mười hai giờ. Khách ăn cay được không?
 pair: 送 寄
 pair: 抱歉 道歉
 story: 你点的饭有什么问题？ | Nǐ diǎn de fàn yǒu shénme wèntí? | Ada masalah apa dengan pesanan kamu? | What went wrong with your order? | อาหารที่คุณสั่งมีปัญหาอะไร | Đơn đồ ăn bạn đặt có vấn đề gì? | A=饺子太辣了 | B=送得太晚了 | C=少送了两杯饮料 | C
@@ -204,6 +211,7 @@ reply: 起得来！我今天早点睡，明天六点半在大门口等你。 | Q
 rkw: 起得来 等
 new: 我晚上总是看手机看到很晚，早上起不来，你有什么好办法吗？ | Wǒ wǎnshang zǒngshì kàn shǒujī kàndào hěn wǎn, zǎoshang qǐ bù lái, nǐ yǒu shénme hǎo bànfǎ ma? | Aku tiap malam main HP sampai larut, pagi susah bangun. Kamu punya cara bagus? | I'm always on my phone till late at night and can't get up in the morning. Any good ideas? | ฉันเล่นมือถือจนดึกทุกคืน เช้าตื่นไม่ไหว เธอมีวิธีดี ๆ ไหมคะ | Tối nào mình cũng xem điện thoại đến khuya, sáng không dậy nổi, cậu có cách nào hay không?
 nkw: 手机 习惯
+nreply: 我以前也有这个习惯。现在我睡觉以前不看手机，把它放远一点。 | Wǒ yǐqián yě yǒu zhège xíguàn. Xiànzài wǒ shuìjiào yǐqián bú kàn shǒujī, bǎ tā fàng yuǎn yìdiǎn. | Aku dulu juga punya kebiasaan ini. Sekarang sebelum tidur aku tidak lihat ponsel, kutaruh agak jauh. | I used to have that habit too. Now I don't look at my phone before bed; I put it further away. | เมื่อก่อนเราก็มีนิสัยนี้ ตอนนี้ก่อนนอนเราไม่ดูมือถือ เอาไปวางไว้ไกล ๆ | Trước đây mình cũng có thói quen này. Giờ trước khi ngủ mình không xem điện thoại, để nó xa một chút.
 pair: 方面 方法
 pair: 锻炼 运动
 story: 你每周跑步几次？ | Nǐ měi zhōu pǎobù jǐ cì? | Berapa kali seminggu kamu lari? | How many times a week do you run? | คุณวิ่งสัปดาห์ละกี่ครั้ง | Mỗi tuần bạn chạy bộ mấy lần? | A=一次 | B=三次 | C=每天都跑 | B
@@ -229,6 +237,7 @@ reply: 谢谢郑经理。如果不再发烧，我明天就回来上班。 | Xiè
 rkw: 发烧 上班
 new: {ME}，今天上午的会我帮你参加。客人问的问题，你希望我怎么回答？ | {ME}, jīntiān shàngwǔ de huì wǒ bāng nǐ cānjiā. Kèrén wèn de wèntí, nǐ xīwàng wǒ zěnme huídá? | {ME}, rapat klien pagi ini aku yang ikut. Kalau klien bertanya, kamu mau aku jawab bagaimana? | {ME}, I'll attend this morning's client meeting for you. How do you want me to answer the client's questions? | {ME} ประชุมลูกค้าเช้านี้ผมเข้าแทนให้นะ ถ้าลูกค้าถาม อยากให้ผมตอบยังไงครับ | {ME}, cuộc họp khách hàng sáng nay mình họp thay cậu. Khách hỏi gì thì cậu muốn mình trả lời thế nào?
 nkw: 材料 客人
+nreply: 谢谢你！材料我都发给你了，客人的问题你先记下来，我下午再回答。 | Xièxie nǐ! Cáiliào wǒ dōu fā gěi nǐ le, kèrén de wèntí nǐ xiān jì xiàlai, wǒ xiàwǔ zài huídá. | Makasih! Bahannya sudah kukirim semua; pertanyaan tamu catat dulu saja, sore nanti aku jawab. | Thanks! I've sent you all the materials. Just note down the client's questions and I'll answer them this afternoon. | ขอบใจนะ เอกสารเราส่งให้หมดแล้ว คำถามของแขกจดไว้ก่อน บ่ายนี้เราจะตอบเอง | Cảm ơn bạn! Tài liệu mình gửi hết rồi, câu hỏi của khách bạn cứ ghi lại, chiều mình trả lời.
 pair: 请假 放假
 pair: 证明 说明
 story: 谁帮你参加会议？ | Shuí bāng nǐ cānjiā huìyì? | Siapa yang menggantikan kamu di rapat klien? | Who attends the client meeting for you? | ใครเข้าประชุมลูกค้าแทนคุณ | Ai họp khách hàng thay bạn? | A=刘晓露 | B=郑西莫 | C=医生 | A
@@ -255,6 +264,7 @@ reply: 快做完了，我一定按时交。阅读部分还是有点难。 | Kuà
 rkw: 按时 阅读
 new: 考试的时候阅读部分时间不够，你打算怎么办？ | Kǎoshì de shíhou yuèdú bùfen shíjiān búgòu, nǐ dǎsuàn zěnmebàn? | Waktu ujian, waktu untuk bagian membaca nggak cukup. Kamu mau bagaimana? | In the exam there isn't enough time for the reading part. What will you do? | ตอนสอบเวลาสำหรับส่วนการอ่านไม่พอ คุณจะทำอย่างไรครับ | Lúc thi, phần đọc hiểu không đủ thời gian, cậu định làm thế nào?
 nkw: 问题 关键 句子
+nreply: 我先看问题，再找关键的句子，不会的先放一放。 | Wǒ xiān kàn wèntí, zài zhǎo guānjiàn de jùzi, bú huì de xiān fàng yí fàng. | Aku baca soalnya dulu, lalu cari kalimat kuncinya; yang tidak bisa aku lewati dulu. | I'll read the questions first, then look for the key sentences, and leave the ones I can't do for later. | เราจะอ่านคำถามก่อน แล้วหาประโยคสำคัญ ข้อที่ทำไม่ได้ข้ามไปก่อน | Mình đọc câu hỏi trước, rồi tìm câu then chốt, câu nào không biết thì để lại sau.
 pair: 按时 准时
 pair: 复习 练习
 story: 你的目标是什么？ | Nǐ de mùbiāo shì shénme? | Apa target kamu? | What is your goal? | เป้าหมายของคุณคืออะไร | Mục tiêu của bạn là gì? | A=年底通过考试 | B=去中国工作 | C=每天看电影 | A
@@ -280,6 +290,7 @@ reply: 同意了，只加一半。这个周末我就把下个月的房租交了�
 rkw: 同意 把
 new: 我下周要搬家了，房东说沙发上有一块很脏，可是那块本来就有。我该怎么说？ | Wǒ xià zhōu yào bānjiā le, fángdōng shuō shāfā shàng yǒu yí kuài hěn zāng, kěshì nà kuài běnlái jiù yǒu. Wǒ gāi zěnme shuō? | Minggu depan aku pindah. Pemilik rumah bilang ada bagian sofa yang kotor, padahal itu sudah ada dari dulu. Aku harus bilang apa? | I'm moving out next week. The landlord says a patch on the sofa is dirty, but it was already like that. What should I say? | สัปดาห์หน้าฉันจะย้ายออก เจ้าของห้องบอกว่าโซฟาตรงหนึ่งสกปรก แต่มันเป็นแบบนั้นมาตั้งแต่แรก ฉันควรพูดว่าอะไรดีคะ | Tuần sau mình chuyển nhà, chủ nhà nói có một chỗ trên ghế sofa rất bẩn, nhưng chỗ đó vốn đã như vậy. Mình nên nói thế nào?
 nkw: 本来 照片
+nreply: 你就说那块本来就有。要是搬进去的时候拍了照片，就给他看看。 | Nǐ jiù shuō nà kuài běnlái jiù yǒu. Yàoshi bān jìnqu de shíhou pāi le zhàopiàn, jiù gěi tā kànkan. | Bilang saja nodanya memang sudah ada. Kalau waktu pindah masuk kamu memotretnya, tunjukkan saja fotonya. | Just say it was already there. If you took photos when you moved in, show him. | บอกไปเลยว่ารอยนั้นมีอยู่แล้ว ถ้าตอนย้ายเข้าถ่ายรูปไว้ ก็เอาให้เขาดู | Bạn cứ nói vết đó vốn đã có. Nếu lúc dọn vào có chụp ảnh thì đưa ông ấy xem.
 pair: 增加 增长
 pair: 本来 原来
 story: 最后房租加了多少？ | Zuìhòu fángzū jiā le duōshao? | Akhirnya sewa naik berapa? | In the end, how much did the rent go up? | สุดท้ายค่าเช่าขึ้นเท่าไร | Cuối cùng tiền thuê tăng bao nhiêu? | A=一点都没加 | B=加了两百 | C=加了原来的一半 | C
@@ -305,6 +316,7 @@ reply: 发错颜色了。商店明天重新寄，还送了一张二十块的卡�
 rkw: 重新 作为
 new: 我想在网上买一件冬天穿的外套，可是不知道选多大的，你能帮我问问吗？ | Wǒ xiǎng zài wǎngshàng mǎi yí jiàn dōngtiān chuān de wàitào, kěshì bù zhīdào xuǎn duō dà de, nǐ néng bāng wǒ wènwèn ma? | Aku mau beli jaket musim dingin online, tapi nggak tahu pilih ukuran berapa. Bisa bantu tanyakan? | I want to buy a winter jacket online but don't know which size to choose. Could you help me ask? | ฉันอยากซื้อเสื้อคลุมหน้าหนาวทางเน็ต แต่ไม่รู้จะเลือกไซซ์ไหน ช่วยถามให้หน่อยได้ไหมคะ | Mình muốn mua áo khoác mùa đông trên mạng nhưng không biết chọn cỡ nào, cậu hỏi giúp mình được không?
 nkw: 号 合适
+nreply: 可以，你告诉我你平时穿多大号的，我问问哪个号合适。 | Kěyǐ, nǐ gàosu wǒ nǐ píngshí chuān duō dà hào de, wǒ wènwen nǎge hào héshì. | Bisa, kasih tahu ukuran yang biasa kamu pakai, nanti kutanyakan ukuran mana yang pas. | Sure. Tell me what size you usually wear and I'll ask which size will fit. | ได้ บอกเราหน่อยว่าปกติใส่ไซซ์อะไร เดี๋ยวเราถามให้ว่าไซซ์ไหนพอดี | Được, bạn nói mình thường mặc cỡ nào, mình hỏi xem cỡ nào vừa.
 pair: 重新 再
 pair: 收到 得到
 story: 商店给你寄错了什么？ | Shāngdiàn gěi nǐ jì cuò le shénme? | Apa yang salah dikirim toko ke kamu? | What did the shop get wrong for you? | ร้านส่งอะไรผิดให้คุณ | Cửa hàng gửi nhầm gì cho bạn? | A=杯子的颜色 | B=外套的大小 | C=寄到的地方 | A
@@ -330,6 +342,7 @@ reply: 好的，我一定参加，正好可以认识大家，并了解一下新�
 rkw: 参加 并
 new: 这是你的新电脑，密码在这张纸上。你先打开试试，能不能上网？ | Zhè shì nǐ de xīn diànnǎo, mìmǎ zài zhè zhāng zhǐ shàng. Nǐ xiān dǎkāi shìshì, néng bu néng shàngwǎng? | Ini komputer barumu, kata sandinya di kertas ini. Coba nyalakan dulu, bisa internetan nggak? | This is your new computer; the password is on this piece of paper. Turn it on and see if you can get online. | นี่คอมพิวเตอร์เครื่องใหม่ของคุณ รหัสผ่านอยู่บนกระดาษแผ่นนี้ ลองเปิดดูก่อนว่าเข้าเน็ตได้ไหมครับ | Đây là máy tính mới của cậu, mật khẩu ở trên tờ giấy này. Cậu mở thử xem có vào mạng được không?
 nkw: 打开 上网
+nreply: 好的，我打开了，已经可以上网了。谢谢！ | Hǎo de, wǒ dǎkāi le, yǐjīng kěyǐ shàngwǎng le. Xièxie! | Baik, sudah saya nyalakan, sudah bisa online. Terima kasih! | OK, it's on and I can already get online. Thank you! | ได้{KRAP} เปิดแล้ว ต่อเน็ตได้แล้ว ขอบคุณ{KRAP} | Vâng, tôi mở rồi, đã lên mạng được. Cảm ơn!
 pair: 熟悉 熟
 pair: 意见 主意
 story: 你为什么想去市场部门？ | Nǐ wèishénme xiǎng qù shìchǎng bùmén? | Kenapa kamu ingin pindah ke bagian pemasaran? | Why do you want to join the marketing department? | ทำไมคุณอยากไปแผนกการตลาด | Vì sao bạn muốn sang phòng thị trường? | A=工资更高 | B=想学习实际的工作 | C=离家更近 | B
@@ -355,6 +368,7 @@ reply: 卡已经停了。我下午三点以前带身份证去银行，马上就�
 rkw: 身份证 银行
 new: 我也想开手机银行，可是不知道短信提醒收不收钱。你知道吗？ | Wǒ yě xiǎng kāi shǒujī yínháng, kěshì bù zhīdào duǎnxìn tíxǐng shōu bu shōu qián. Nǐ zhīdào ma? | Aku juga mau pakai mobile banking, tapi nggak tahu pengingat SMS bayar atau nggak. Kamu tahu? | I want mobile banking too, but I don't know whether SMS alerts cost money. Do you know? | ฉันก็อยากเปิดโมบายแบงก์กิ้ง แต่ไม่รู้ว่าแจ้งเตือน SMS ต้องเสียเงินไหม เธอรู้ไหมคะ | Mình cũng muốn mở ngân hàng trên điện thoại, nhưng không biết báo tin nhắn có mất phí không. Cậu biết không?
 nkw: 免费 手机
+nreply: 我问过了，在手机上收通知是免费的。 | Wǒ wèn guò le, zài shǒujī shàng shōu tōngzhī shì miǎnfèi de. | Aku sudah tanya, terima notifikasi di ponsel itu gratis. | I asked. Getting notifications on your phone is free. | เราถามแล้ว รับแจ้งเตือนในมือถือฟรี | Mình hỏi rồi, nhận thông báo trên điện thoại là miễn phí.
 pair: 丢 掉
 pair: 任何 每
 story: 你打电话给银行做什么？ | Nǐ dǎdiànhuà gěi yínháng zuò shénme? | Kamu menelepon bank untuk apa? | Why do you call the bank? | คุณโทรหาธนาคารเพื่ออะไร | Bạn gọi cho ngân hàng để làm gì? | A=问工资的事 | B=把丢了的卡停了 | C=改手机号码 | B
@@ -380,6 +394,7 @@ reply: 好主意！我会准备好，再带点水和水果。 | Hǎo zhǔyi! Wǒ
 rkw: 准备 水果
 new: 医生说你的肚子是什么问题？以后要注意什么？ | Yīshēng shuō nǐ de dùzi shì shénme wèntí? Yǐhòu yào zhùyì shénme? | Dokter bilang perutmu kenapa? Ke depan harus hati-hati soal apa? | What did the doctor say about your stomach? What do you need to watch out for? | หมอบอกว่าท้องของเธอเป็นอะไร ต่อไปต้องระวังอะไรบ้างคะ | Bác sĩ nói bụng cậu bị sao? Sau này phải chú ý gì?
 nkw: 按时 咖啡
+nreply: 医生说我要按时吃饭，少喝咖啡。 | Yīshēng shuō wǒ yào ànshí chīfàn, shǎo hē kāfēi. | Kata dokter aku harus makan tepat waktu dan kurangi kopi. | The doctor said I need to eat at regular times and drink less coffee. | หมอบอกว่าเราต้องกินข้าวให้ตรงเวลา ดื่มกาแฟให้น้อยลง | Bác sĩ nói mình phải ăn đúng giờ, uống ít cà phê thôi.
 pair: 压力 力气
 pair: 放松 轻松
 story: 刘晓露周末想跟你做什么？ | Liú Xiǎolù zhōumò xiǎng gēn nǐ zuò shénme? | Akhir pekan 刘晓露 ingin mengajak kamu melakukan apa? | What does 刘晓露 want to do with you at the weekend? | สุดสัปดาห์ 刘晓露 อยากทำอะไรกับคุณ | Cuối tuần 刘晓露 muốn cùng bạn làm gì? | A=去爬山 | B=去医院 | C=在家加班 | A
@@ -405,6 +420,7 @@ reply: 定在地铁站旁边的那家饭馆，周六晚上六点。当然可以�
 rkw: 饭馆 欢迎
 new: 我们想在聚会上放以前的老照片。你那里有我们当时一起做菜的照片吗？ | Wǒmen xiǎng zài jùhuì shàng fàng yǐqián de lǎo zhàopiàn. Nǐ nàlǐ yǒu wǒmen dāngshí yìqǐ zuò cài de zhàopiàn ma? | Kami mau memutar foto-foto lama di reuni. Kamu punya foto waktu kita masak bersama dulu? | We want to show old photos at the reunion. Do you have photos from when we cooked together? | เราอยากฉายรูปเก่า ๆ ในงาน {NAI}มีรูปตอนเราทำอาหารด้วยกันไหม | Bọn mình muốn chiếu ảnh cũ ở buổi họp mặt. Cậu có ảnh hồi mình nấu ăn cùng nhau không?
 nkw: 照片 发
+nreply: 有，我手机里还有几张照片，现在就发给你。 | Yǒu, wǒ shǒujī lǐ hái yǒu jǐ zhāng zhàopiàn, xiànzài jiù fā gěi nǐ. | Ada, di ponselku masih ada beberapa foto, sekarang kukirim. | Yes, I still have a few photos on my phone. I'll send them to you now. | มี ในมือถือเรายังมีรูปอยู่หลายรูป เดี๋ยวส่งให้เลย | Có, trong điện thoại mình còn mấy tấm ảnh, mình gửi bạn ngay.
 pair: 竟然 突然
 story: 这次聚会大概有多少人报名了？ | Zhè cì jùhuì dàgài yǒu duōshao rén bàomíng le? | Kira-kira berapa orang yang sudah mendaftar reuni ini? | About how many people have signed up for the reunion? | งานครั้งนี้มีคนสมัครมาประมาณกี่คน | Khoảng bao nhiêu người đã đăng ký buổi họp mặt này? | A=十多个 | B=五十多个 | C=二十多个 | C
 
@@ -429,6 +445,7 @@ reply: 有一个客人打电话问货的事，我都记下来了，等你回来�
 rkw: 记下来 客人
 new: {ME}，刘晓露下周一回来。她那份客人的材料，你能在周五以前先准备好吗？ | {ME}, Liú Xiǎolù xià zhōuyī huílai. Tā nà fèn kèrén de cáiliào, nǐ néng zài zhōuwǔ yǐqián xiān zhǔnbèi hǎo ma? | {ME}, 刘晓露 kembali Senin depan. Berkas klien miliknya, bisakah Anda siapkan sebelum Jumat? | {ME}, 刘晓露 is back next Monday. Can you get her client file ready before Friday? | {ME} 刘晓露 จะกลับมาวันจันทร์หน้า เอกสารลูกค้าของเธอ คุณเตรียมให้เสร็จก่อนวันศุกร์ได้ไหมครับ | {ME}, thứ Hai tuần sau 刘晓露 về. Tài liệu khách hàng của cô ấy, cậu chuẩn bị xong trước thứ Sáu được không?
 nkw: 提前 完成
+nreply: 没问题，我会提前完成，周四下午先给您看。 | Méi wèntí, wǒ huì tíqián wánchéng, zhōusì xiàwǔ xiān gěi nín kàn. | Tidak masalah, saya akan menyelesaikannya lebih awal; Kamis sore saya tunjukkan ke Bapak. | No problem. I'll finish it early and show it to you on Thursday afternoon. | ไม่มีปัญหา{KRAP} {PHOM}จะทำให้เสร็จก่อน บ่ายวันพฤหัสจะเอาให้ดู{KRAP} | Không vấn đề, tôi sẽ hoàn thành trước, chiều thứ Năm đưa anh xem.
 pair: 负责 责任
 story: 刘晓露为什么不在公司？ | Liú Xiǎolù wèishénme bú zài gōngsī? | Kenapa 刘晓露 tidak ada di kantor? | Why isn't 刘晓露 at the office? | ทำไม 刘晓露 ไม่อยู่ที่บริษัท | Vì sao 刘晓露 không có ở công ty? | A=她生病了 | B=她回老家休息了 | C=她去别的公司了 | B
 
@@ -439,10 +456,10 @@ narr: Jumat malam, kamu, 王丹 dan 刘晓露 ke bioskop sepulang kerja. Kalian 
 task: Rekomendasikan sebuah film: katakan tentang apa dan kenapa layak ditonton. | Recommend a film: say what it's about and why it's worth seeing. | แนะนำหนังหนึ่งเรื่อง บอกว่าเกี่ยวกับอะไร และทำไมจึงน่าดู | Giới thiệu một bộ phim: nói phim về điều gì và vì sao đáng xem.
 try: 我想看这部关于普通人的电影，听说拍得特别好，很值得一看。 | Wǒ xiǎng kàn zhè bù guānyú pǔtōng rén de diànyǐng, tīngshuō pāi de tèbié hǎo, hěn zhíde yí kàn. | Saya mau nonton film tentang orang biasa ini. Katanya bagus sekali, layak ditonton. | I want to see this film about ordinary people. I hear it's really well made and worth watching. | {PHOM}อยากดูหนังเรื่องนี้ที่เกี่ยวกับคนธรรมดา ได้ยินว่าถ่ายทอดออกมาดีมาก น่าดูมาก{KRAP} | Tôi muốn xem bộ phim về người bình thường này, nghe nói làm rất hay, rất đáng xem.
 kw: 关于 值得
-spot: 票 | 0.35 0.60
-spot: 座位 | 0.55 0.70
-spot: 果汁 | 0.68 0.62
-spot: 小吃 | 0.75 0.66
+spot: 票 | 0.36 0.60
+spot: 手机 | 0.55 0.70
+spot: 饮料 | 0.65 0.62
+spot: 冰激凌 | 0.75 0.66
 spot: 电影 | 0.50 0.25
 pat: 4-015
 make: Kamu sedang membaca buku tentang sejarah Tiongkok. | You're reading a book about Chinese history. | คุณกำลังอ่านหนังสือเกี่ยวกับประวัติศาสตร์จีน | Bạn đang đọc một cuốn sách về lịch sử Trung Quốc. | 我在看一本关于中国历史的书 ; 我正在读关于中国历史的书
@@ -453,6 +470,7 @@ reply: 前三排太近了，我们看九点那场吧，要中间的两个座位�
 rkw: 九点 座位
 new: 电影看完了！你觉得这部电影最精彩的地方是什么？ | Diànyǐng kàn wán le! Nǐ juéde zhè bù diànyǐng zuì jīngcǎi de dìfang shì shénme? | Filmnya selesai! Menurutmu bagian paling seru dari film ini apa? | The film's over! What did you think was the best part? | หนังจบแล้ว เธอคิดว่าตอนไหนของหนังเรื่องนี้สนุกที่สุดคะ | Phim hết rồi! Cậu thấy đoạn nào của phim hay nhất?
 nkw: 精彩 最后
+nreply: 我觉得最后那一段最精彩，我差点儿哭了。 | Wǒ juéde zuìhòu nà yí duàn zuì jīngcǎi, wǒ chàdiǎnr kū le. | Menurutku bagian terakhir paling seru, aku hampir menangis. | I thought the ending was the best part. I almost cried. | เราว่าตอนสุดท้ายสนุกที่สุด เกือบร้องไห้แน่ะ | Mình thấy đoạn cuối hay nhất, mình suýt khóc.
 pair: 关于 对于
 pair: 普通 一般
 story: 你们最后看几点的电影？ | Nǐmen zuìhòu kàn jǐ diǎn de diànyǐng? | Akhirnya kalian nonton film jam berapa? | What time's showing do you finally choose? | สุดท้ายพวกคุณดูหนังรอบกี่โมง | Cuối cùng các bạn xem phim suất mấy giờ? | A=七点 | B=八点 | C=九点 | C
@@ -479,6 +497,7 @@ reply: 材料都交了，七个工作日以后就能去拿护照。谢谢你陪�
 rkw: 材料 护照
 new: 学校说下学期一个房间住两位同学。你对室友有什么要求吗？ | Xuéxiào shuō xià xuéqī yí gè fángjiān zhù liǎng wèi tóngxué. Nǐ duì shìyǒu yǒu shénme yāoqiú ma? | Kampus bilang semester depan satu kamar untuk dua orang. Kamu punya permintaan soal teman sekamar? | The school says next term there'll be two people per room. Any wishes about your roommate? | มหาวิทยาลัยบอกว่าเทอมหน้าอยู่ห้องละสองคน {NAI}มีความต้องการเรื่องรูมเมตไหมครับ | Trường nói học kỳ sau hai người một phòng. Cậu có yêu cầu gì về bạn cùng phòng không?
 nkw: 互相 口语
+nreply: 我希望室友是中国人，我们可以互相帮助，我也能练习口语。 | Wǒ xīwàng shìyǒu shì Zhōngguó rén, wǒmen kěyǐ hùxiāng bāngzhù, wǒ yě néng liànxí kǒuyǔ. | Aku harap teman sekamarku orang Tiongkok, kami bisa saling membantu dan aku bisa latihan bicara. | I'd like a Chinese roommate so we can help each other and I can practise speaking. | เราอยากได้รูมเมตเป็นคนจีน จะได้ช่วยกัน เราจะได้ฝึกพูดด้วย | Mình mong bạn cùng phòng là người Trung Quốc, có thể giúp đỡ nhau, mình cũng luyện nói được.
 pair: 证明 说明
 pair: 申请 请
 story: 交完材料以后要等多长时间？ | Jiāo wán cáiliào yǐhòu yào děng duō cháng shíjiān? | Setelah dokumen diserahkan, harus menunggu berapa lama? | After handing in the documents, how long is the wait? | หลังยื่นเอกสารแล้วต้องรอนานเท่าไร | Nộp xong hồ sơ thì phải đợi bao lâu? | A=七个工作日 | B=三个工作日 | C=一个月 | A
@@ -504,6 +523,7 @@ reply: 谢谢郑经理！选好了，这台只有一点三公斤，带出门很�
 rkw: 选 公斤
 new: 我的电脑最近特别慢，打开一个文件要等很久，你能帮我看看吗？ | Wǒ de diànnǎo zuìjìn tèbié màn, dǎkāi yí gè wénjiàn yào děng hěn jiǔ, nǐ néng bāng wǒ kànkan ma? | Komputerku belakangan lambat sekali, buka satu file harus menunggu lama. Bisa bantu lihat? | My computer has been really slow lately; opening one file takes ages. Could you take a look? | คอมพิวเตอร์ของผมช่วงนี้ช้ามาก เปิดไฟล์หนึ่งต้องรอนาน ช่วยดูให้หน่อยได้ไหมครับ | Máy tính của mình dạo này chậm lắm, mở một tệp phải đợi rất lâu, cậu xem giúp mình được không?
 nkw: 文件 整理
+nreply: 好的，可能是文件太多了，我帮你整理一下。 | Hǎo de, kěnéng shì wénjiàn tài duō le, wǒ bāng nǐ zhěnglǐ yíxià. | Oke, mungkin filenya terlalu banyak, aku bantu rapikan. | Sure, there may be too many files. I'll help you sort them out. | ได้ อาจเป็นเพราะไฟล์เยอะเกินไป เดี๋ยวเราช่วยจัดให้ | Được, có lẽ tệp quá nhiều, mình giúp cậu sắp xếp lại.
 pair: 公斤 斤
 pair: 数字 数量
 story: 你为什么选这台电脑？ | Nǐ wèishénme xuǎn zhè tái diànnǎo? | Kenapa kamu memilih komputer ini? | Why do you choose this computer? | ทำไมคุณจึงเลือกคอมพิวเตอร์เครื่องนี้ | Vì sao bạn chọn chiếc máy tính này? | A=颜色好看 | B=又轻又便宜 | C=郑西莫让你选 | B
