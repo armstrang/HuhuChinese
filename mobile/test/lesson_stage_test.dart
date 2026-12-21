@@ -1,11 +1,14 @@
 // plan v10 (Josh, Dec 2026): the chapter lesson in locked stages 识 听 法 懂 仿 写. A stage passes at 80 % (仿: every
 // line 60+), a stage not passed is done again from its start, words are graded on the first try only, half-done
 // chapters of the nine steps carry over, and backups stay readable by older versions.
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/chapter_quiz.dart';
 import 'package:xueci/app/lesson.dart';
+import 'package:xueci/app/native.dart';
 import 'package:xueci/data/progress_marks.dart';
 import 'package:xueci/ui/glass.dart' show noBlur, Press;
 import 'package:xueci/ui/lesson/answers.dart';
@@ -41,6 +44,8 @@ Future<void> _answer(WidgetTester t, {bool right = true}) async {
   final s = _st(t);
   final q = s.quiz.items[s.i];
   if (q.kind == QKind.shadow) {
+    // the other person's line "types" a moment before it comes in
+    await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
     await _tapText(t, right ? app.t.lsFollowed : app.t.lsSkipQ);
     return;
   }
@@ -345,6 +350,7 @@ void main() {
     await _pumps(t);
     expect(_st(t).s, LStage.tiru);
     await _tapText(t, app.t.lsStStart);
+    await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
     expect(find.text(app.t.lsAidMean), findsWidgets);
     await _tapText(t, app.t.lsAidMean);
     expect(_st(t).helped, contains(0));
@@ -359,10 +365,74 @@ void main() {
     await t.pumpWidget(const XueCiApp());
     await _pumps(t);
     await _tapText(t, app.t.lsStStart);
+    await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
     expect(_st(t).s, LStage.tiru);
     expect(find.text(app.t.lsAidMean), findsNothing);
     expect(find.text(app.t.lsAidPy), findsNothing);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));
   });
+
+  testWidgets('仿 Tiru: the line types, then the mic; a plain score; 80+ moves on by itself; the first try grades', (t) async {
+    var say = '我';
+    Native.callTest = (method, args) async => method == 'listenStart' ? json.encode([say]) : null;
+    addTearDown(() => Native.callTest = null);
+    await openLesson(t, 'h1-01', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    app.canListen = true;
+    addTearDown(() => app.canListen = false);
+    app.note['sl'] = {'h1-01': (LessonMark(d: app.lm.today(), st: 4)..s6 = 15).toJson()};
+    app.go('lesson');
+    await t.pumpWidget(const XueCiApp());
+    await _pumps(t);
+    expect(_st(t).s, LStage.tiru);
+    await _tapText(t, app.t.lsStStart);
+    final s = _st(t);
+    // HSK 1 says every line; the first is the other person's: it "types" first, the mic comes after
+    expect(s.quiz.items.length, greaterThanOrEqualTo(2));
+    expect(s.typing, isTrue);
+    expect(find.byType(TiruMic), findsNothing);
+    await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+    expect(s.typing, isFalse);
+    expect(find.byType(TiruMic), findsOneWidget);
+    // a poor first try: a plain score under 80, the characters to say again, graded once
+    final n = app.lm.allLog().length;
+    await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).first, warnIfMissed: false);
+    await t.pump(const Duration(milliseconds: 600));
+    expect(s.best[0], lessThan(ChapterQuiz.shadowPass));
+    expect(find.byType(TiruScore), findsOneWidget);
+    expect(find.text(app.t.lsNotYetLbl), findsOneWidget);
+    expect(find.text(app.t.lsAgainHan), findsOneWidget);
+    final graded = app.lm.allLog().length;
+    expect(graded, greaterThanOrEqualTo(n));
+    // a right try: 100, "Bagus", not graded again, and it moves on by itself
+    say = s.quiz.items[0].ask;
+    await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).first, warnIfMissed: false);
+    await t.pump(const Duration(milliseconds: 600));
+    expect(s.best[0], greaterThanOrEqualTo(ChapterQuiz.shadowPass));
+    expect(find.text(app.t.lsGoodLbl), findsOneWidget);
+    expect(app.lm.allLog().length, graded, reason: 'later tries are not graded');
+    await t.pump(const Duration(milliseconds: StageScreenState.autoNextMs + 100));
+    expect(s.i, 1, reason: 'a pass moves on by itself');
+    expect(s.quiz.first[0], isTrue);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 8));
+  });
+
+  for (final (name, saved) in [('light', {'hsk16_theme': '"light"', 'xc_onb': '1'}), ('dark', {'xc_onb': '1'})]) {
+    testWidgets('Tiru shot, $name', (t) async {
+      Native.callTest = (method, args) async => method == 'listenStart' ? json.encode(['你']) : null;
+      addTearDown(() => Native.callTest = null);
+      await openLesson(t, 'h1-01', 0, {...sample(), ...saved});
+      app.canListen = true;
+      addTearDown(() => app.canListen = false);
+      app.note['sl'] = {'h1-01': (LessonMark(d: app.lm.today(), st: 4)..s6 = 15).toJson()};
+      await shot(t, 'stage-tiru-$name', size: const Size(412, 1000), before: () => app.go('lesson'), act: () async {
+        await _pumps(t);
+        await _tapText(t, app.t.lsStStart);
+        await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+        await t.tap(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).first, warnIfMissed: false);
+        await t.pump(const Duration(milliseconds: 600));
+      });
+    });
+  }
 }

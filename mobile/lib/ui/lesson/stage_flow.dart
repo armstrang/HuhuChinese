@@ -5,6 +5,7 @@
 /// words are graded (FSRS) on the stage's first try of the session only; a try again only checks.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -13,12 +14,15 @@ import '../../app/app.dart';
 import '../../app/chapter_quiz.dart';
 import '../../app/haptics.dart';
 import '../../app/lesson.dart';
+import '../../app/native.dart';
+import '../../app/speech.dart' show isHan;
 import '../../data/words.dart';
 import '../glass.dart';
 import '../icons.dart';
 import '../kit.dart' show ResultRing;
 import '../theme.dart';
-import '../word_ui.dart' show SpeakArea, SpokenText, speakScore;
+import '../motion.dart' show calmOf;
+import '../word_ui.dart' show speakErrText, speakScore;
 import 'common.dart';
 import 'pattern_step.dart' show KeyLine;
 import 'shadow_step.dart' show lessonLooked;
@@ -219,6 +223,20 @@ class StageScreenState extends State<StageScreen> {
   final shownPy = <int>{}, shownTr = <int>{}, heard = <int>{}, helped = <int>{};
   static const dengarKey = 1000;
 
+  /// 仿 (plan v8/v10, mockup): the other person's line "types" a moment before it comes in and plays; the mic waits
+  /// while a line plays; the last try's characters said right; a pass moves on by itself after a moment
+  bool typing = false, playing = false;
+  List<bool>? lastOk;
+  Timer? _autoNext;
+  int _pace = 0;
+  static const typingMs = 720, autoNextMs = 1400;
+
+  @override
+  void dispose() {
+    _autoNext?.cancel();
+    super.dispose();
+  }
+
   /// the first try's missed words and parts (what the close shows)
   List<Word> firstMissed = const [];
   List<(int, int)> firstParts = const [];
@@ -277,14 +295,38 @@ class StageScreenState extends State<StageScreen> {
     lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part);
   }
 
-  void _play() {
-    if (!mounted || phase != StagePhase.run || i >= quiz.items.length || !lessonCanHear()) return;
-    if (q.kind == QKind.listen) lessonSay(q.say);
-    if (q.kind == QKind.shadow) {
-      heard.add(i);
-      final d = _lineOf(q.ask);
-      d == null ? lessonSay(q.ask, py: q.sub) : lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part);
+  /// the line of 仿 comes in: the other person's "types" first (not with calm motion), then it plays; the mic waits
+  Future<void> _sayLine({bool replay = false}) async {
+    final run = ++_pace;
+    final d = _lineOf(q.ask);
+    if (!replay && d != null && !d.learner && !calmOf(context)) {
+      setState(() => typing = true);
+      await Future<void>.delayed(const Duration(milliseconds: typingMs));
+      if (!mounted || run != _pace) return;
+      setState(() => typing = false);
     }
+    heard.add(i);
+    if (!lessonCanHear()) {
+      setState(() {});
+      return;
+    }
+    setState(() => playing = true);
+    try {
+      d == null ? await lessonSay(q.ask, py: q.sub) : await lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part);
+    } finally {
+      if (mounted && run == _pace) setState(() => playing = false);
+    }
+  }
+
+  void _play() {
+    if (!mounted || phase != StagePhase.run || i >= quiz.items.length) return;
+    if (q.kind == QKind.shadow) {
+      _sayLine();
+      return;
+    }
+    if (!lessonCanHear()) return;
+    if (q.kind == QKind.listen) lessonSay(q.say);
+    if (q.kind == QKind.shadow) _sayLine();
   }
 
   /// a question answered (or skipped: [skip]); graded only on the first try of the session
@@ -310,8 +352,10 @@ class StageScreenState extends State<StageScreen> {
     });
   }
 
-  /// a line of 仿 said: the first heard try grades its words (on the first try of the stage); the best one counts
-  void _said(int score) {
+  /// a line of 仿 said: the first heard try grades its words (on the first try of the stage); the best one counts;
+  /// a pass moves on by itself after a moment (not with TalkBack, which reads the score first)
+  void _said(int score, [List<bool>? ok]) {
+    lastOk = ok;
     final n = (said[i] ?? 0) + 1;
     said[i] = n;
     if (n == 1) {
@@ -320,9 +364,20 @@ class StageScreenState extends State<StageScreen> {
     }
     best[i] = math.max(best[i] ?? 0, score);
     setState(() {});
+    if (score >= ChapterQuiz.shadowPass && !helped.contains(i) && !MediaQuery.accessibleNavigationOf(context)) {
+      final at = i;
+      _autoNext?.cancel();
+      _autoNext = Timer(const Duration(milliseconds: autoNextMs), () {
+        if (mounted && phase == StagePhase.run && i == at) _lineDone();
+      });
+    }
   }
 
   void _lineDone({bool followed = false}) {
+    _autoNext?.cancel();
+    _pace++;
+    typing = playing = false;
+    lastOk = null;
     final b = followed ? 100 : (best[i] ?? 0);
     best[i] = math.max(best[i] ?? 0, b);
     quiz.first[i] = b >= ChapterQuiz.shadowPass && !helped.contains(i);
@@ -449,7 +504,7 @@ class StageScreenState extends State<StageScreen> {
   }
 
   /// a line of the dialogue with the aids of this level; [item] = the marked line of 仿 it stands for
-  Widget _line(BuildContext context, DLine d, int key, {int? item, VoidCallback? onPlay}) => Bubble(
+  Widget _line(BuildContext context, DLine d, int key, {int? item, VoidCallback? onPlay, Widget? extra}) => Bubble(
     who: d.learner ? l.learner : l.talkWhoFor(d.talkId),
     zh: d.zh,
     py: d.py,
@@ -470,7 +525,11 @@ class StageScreenState extends State<StageScreen> {
             },
             _ => (w) => lessonLooked(l, w),
           },
-    below: _reveal(context, key, hasPy: d.py.isNotEmpty, hasTr: d.tr.isNotEmpty, item: item),
+    below: switch ((_reveal(context, key, hasPy: d.py.isNotEmpty, hasTr: d.tr.isNotEmpty, item: item), extra)) {
+      (final r?, final e?) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [r, e]),
+      (final r?, null) => r,
+      (null, final e) => e,
+    },
   );
 
   /// the aid a question's second line is: the pinyin of a word (meaning questions), the meaning of a question
@@ -816,6 +875,9 @@ class StageScreenState extends State<StageScreen> {
     return [if (r != null) Center(child: r)];
   }
 
+  /// 仿: the conversation builds line by line. The lines said so far keep their score (their mic is only practice);
+  /// the current one has the mic inside its bubble, a plain score out of 100 after a try, and the characters to say
+  /// again. Without a microphone: "Sudah kuikuti" (not scored).
   Widget _shadow(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
@@ -824,54 +886,126 @@ class StageScreenState extends State<StageScreen> {
     final b = best[i];
     final n = said[i] ?? 0;
     final canTalk = lessonCanTalk();
+    final help = helped.contains(i);
+    final passedNow = b != null && b >= ChapterQuiz.shadowPass && !help;
+    final missed = [
+      if (lastOk != null)
+        for (var k = 0; k < q.ask.length; k++)
+          if (k < lastOk!.length && !lastOk![k] && isHan(q.ask[k])) q.ask[k],
+    ];
+    final mic = canTalk
+        ? TiruMic(
+            key: ValueKey('mic$tries-$i'),
+            target: q.ask,
+            enabled: !playing && !typing,
+            onScore: _said,
+          )
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (d != null) _line(context, d, i, item: i, onPlay: lessonCanHear() ? _play : null),
-        LCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (canTalk)
-                SpeakArea(
-                  key: ValueKey('t$tries-$i'),
-                  target: q.ask,
-                  pinyin: q.sub,
-                  top: (c, res, busy, heard) => Column(
-                    children: [
-                      SpokenText(q.ask, res?.ok, size: 24),
-                      if (_visible(pyAid, shownPy, i)) ...[
+        // the lines already said: their score stays; a tap on their mic is practice only
+        for (var k = 0; k < i; k++)
+          if (_lineOf(quiz.items[k].ask) case final dk?)
+            _line(
+              context,
+              dk,
+              k,
+              onPlay: lessonCanHear() ? () => lessonSay(dk.zh, py: dk.py, talkId: dk.talkId, turn: dk.turn, part: dk.part) : null,
+              extra: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  children: [
+                    if (best[k] != null) TiruScore(best[k]!, small: true),
+                    const Spacer(),
+                    if (canTalk)
+                      TiruMic(
+                        key: ValueKey('old$tries-$k'),
+                        target: dk.zh,
+                        small: true,
+                        onScore: (sc, _) => app.toast(t.lsPracticeScore(sc)),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        if (typing)
+          Semantics(
+            label: t.lsTyping,
+            child: Bubble(who: l.talkWhoFor(d?.talkId ?? l.ch.dailyId), zh: '…', showPy: false, showTr: false),
+          )
+        else if (d != null)
+          SpringIn(
+            key: ValueKey('cur$tries-$i'),
+            child: _line(
+              context,
+              d,
+              i,
+              item: i,
+              onPlay: lessonCanHear() ? () => _sayLine(replay: true) : null,
+              extra: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (mic != null) mic else Text(t.lsNoMic, style: F.s(13.5, c: p.soft, h: 1.4)),
+                    if (b != null) ...[
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          TiruScore(b),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              passedNow ? t.lsGoodLbl : t.lsNotYetLbl,
+                              style: F.s(16, w: FontWeight.w800, c: passedNow ? p.good : p.fg),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (help) Text(t.lsAidUsed, style: F.s(13, c: p.soft, h: 1.35)),
+                      if (missed.isNotEmpty && !passedNow) ...[
+                        const SizedBox(height: 8),
+                        Text(t.lsAgainHan, style: F.s(13, w: FontWeight.w700, c: p.soft)),
                         const SizedBox(height: 4),
-                        Text(q.sub, textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final h in missed.toSet())
+                              Press(
+                                onTap: lessonCanHear() ? () => lessonSay(h) : null,
+                                label: h,
+                                child: Container(
+                                  constraints: const BoxConstraints(minWidth: lessonTap, minHeight: lessonTap),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  decoration: BoxDecoration(
+                                    color: p.cardC,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: p.gold, width: 1.5),
+                                  ),
+                                  // as wide as the character (an aligned Container would stretch over the row)
+                                  child: Align(
+                                    widthFactor: 1,
+                                    heightFactor: 1,
+                                    child: Text(h, style: F.s(20, family: F.hz, c: p.fg)),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ],
                     ],
-                  ),
-                  onResult: (r) => _said(speakScore(r, q.ask)),
-                )
-              else ...[
-                Text(q.ask, textAlign: TextAlign.center, style: F.s(22, family: F.hz, c: p.fg, h: 1.35)),
-                if (_visible(pyAid, shownPy, i)) Text(q.sub, textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
-                const SizedBox(height: 8),
-                Text(t.lsNoMic, style: F.s(13.5, c: p.soft, h: 1.4)),
-              ],
-              if (b != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  t.lsLineScore(b),
-                  textAlign: TextAlign.center,
-                  style: F.s(15, w: FontWeight.w800, c: b >= ChapterQuiz.shadowPass && !helped.contains(i) ? p.good : p.bad),
+                  ],
                 ),
-                if (helped.contains(i))
-                  Text(t.lsAidUsed, textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.35)),
-              ],
-            ],
+              ),
+            ),
           ),
-        ),
         if (!canTalk)
-          LMain(label: t.lsFollowed, onTap: () => _lineDone(followed: true))
+          LMain(label: t.lsFollowed, onTap: typing ? null : () => _lineDone(followed: true))
         else ...[
           LMain(label: t.lsNext, onTap: n == 0 ? null : _lineDone),
-          if (n > 0 && n < tiruTries && (b ?? 0) < ChapterQuiz.shadowPass)
+          if (n > 0 && n < tiruTries && !passedNow)
             Text(t.lsPassTiru, textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.4)),
           if (n == 0)
             Center(
@@ -1002,6 +1136,135 @@ class _Why extends StatelessWidget {
           Text('${t.lsWhy}: $why', style: F.s(13.5, c: p.fg, h: 1.4)),
         ],
       ),
+    );
+  }
+}
+
+/// the score of a line said back: a plain number out of 100 in a ring whose colour is its band (80+ good, 60+ near,
+/// below not yet), nothing that moves (Josh, 20 Dec 2026: "langsung nilainya 1-100, tanpa ada animasi")
+class TiruScore extends StatelessWidget {
+  final int score;
+  final bool small;
+  const TiruScore(this.score, {super.key, this.small = false});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    final c = score >= ChapterQuiz.shadowPass ? p.good : (score >= LessonGrader.shadowHard ? p.gold : p.bad);
+    final d = small ? 36.0 : 56.0;
+    return Semantics(
+      label: app.t.lsLineScore(score),
+      excludeSemantics: true,
+      child: Container(
+        width: d,
+        height: d,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c, width: small ? 2 : 3)),
+        child: Text('$score', textScaler: TextScaler.noScaling, style: F.s(small ? 14 : 20, w: FontWeight.w800, c: p.fg)),
+      ),
+    );
+  }
+}
+
+/// the microphone of a line: one tap listens, a second (or the pause at the end) stops; red while it listens with
+/// one line of text, no sound level and no words appearing. Listens 4 s + 0.45 s a character, 15 s at most.
+class TiruMic extends StatefulWidget {
+  final String target;
+  final bool enabled, small;
+  final void Function(int score, List<bool> ok) onScore;
+  const TiruMic({super.key, required this.target, required this.onScore, this.enabled = true, this.small = false});
+
+  /// how long it listens for [target]
+  static int limitMs(String target) => math.min(15000, 4000 + 450 * target.runes.where((r) => isHan(String.fromCharCode(r))).length);
+
+  @override
+  State<TiruMic> createState() => _TiruMicState();
+}
+
+class _TiruMicState extends State<TiruMic> {
+  bool busy = false, nothing = false;
+  String err = '';
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(app.prepareSpeech());
+  }
+
+  @override
+  void dispose() {
+    if (busy) Native.I.listenStop();
+    super.dispose();
+  }
+
+  Future<void> _tap() async {
+    if (busy) {
+      Hx.tick();
+      Native.I.listenStop();
+      return;
+    }
+    app.stopSpeaking();
+    setState(() {
+      busy = true;
+      nothing = false;
+      err = '';
+    });
+    final r = await app.hear(widget.target, limitMs: TiruMic.limitMs(widget.target), onEvent: (ev) {
+      if (ev['t'] == 'err') err = '${ev['v']}';
+    });
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (r == null) return;
+    if (r.heard.isEmpty) {
+      setState(() => nothing = true);
+      return;
+    }
+    final sc = speakScore(r, widget.target);
+    sc >= ChapterQuiz.shadowPass ? Hx.ok() : Hx.no();
+    widget.onScore(sc, r.ok);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final t = app.t;
+    final d = widget.small ? 44.0 : 52.0;
+    final on = widget.enabled || busy;
+    final fill = widget.small ? Colors.transparent : (busy ? p.bad : (on ? p.sky.primary : p.fgA(.14)));
+    final ink = widget.small ? (busy ? p.bad : th.acc) : (on ? p.sky.onPrimary : p.soft);
+    final btn = Press(
+      onTap: on ? _tap : null,
+      label: busy ? t.lsRec : t.lsSay,
+      child: SizedBox(
+        width: d + 4,
+        height: d + 4,
+        child: Center(
+          child: Container(
+            width: d,
+            height: d,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: fill,
+              shape: BoxShape.circle,
+              border: widget.small ? Border.all(color: busy ? p.bad : th.acc, width: 1.5) : null,
+            ),
+            child: Icon2(busy ? I.pause : I.mic, size: widget.small ? 20 : 24, color: ink),
+          ),
+        ),
+      ),
+    );
+    if (widget.small) return btn;
+    return Row(
+      children: [
+        btn,
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            busy ? t.lsRec : (nothing ? speakErrText(err) : t.lsSay),
+            style: F.s(13.5, w: busy || nothing ? FontWeight.w700 : FontWeight.w500, c: busy ? p.bad : p.soft, h: 1.35),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -635,6 +635,7 @@ mixin L10Keys {
   String get listen => s('listen');
   String get listenAgain => s('listenAgain');
   String get loc => s('loc');
+  String get lsAgainHan => s('lsAgainHan');
   List<dynamic> get lsAidLv => v('lsAidLv') as List<dynamic>? ?? const [];
   String get lsAidMean => s('lsAidMean');
   String get lsAidPy => s('lsAidPy');
@@ -657,6 +658,7 @@ mixin L10Keys {
   String get lsFreeNote => s('lsFreeNote');
   String get lsFreeNoteType => s('lsFreeNoteType');
   String get lsGoNext => s('lsGoNext');
+  String get lsGoodLbl => s('lsGoodLbl');
   String get lsHearOpen => s('lsHearOpen');
   String get lsHelp => s('lsHelp');
   String get lsHint => s('lsHint');
@@ -682,6 +684,7 @@ mixin L10Keys {
   String get lsNoMic => s('lsNoMic');
   String get lsNoVoice => s('lsNoVoice');
   String lsNotYet(Object? a0) => f('lsNotYet', [a0]);
+  String get lsNotYetLbl => s('lsNotYetLbl');
   String get lsNotYetWhy => s('lsNotYetWhy');
   String get lsNowFit => s('lsNowFit');
   String lsOpened(Object? a0) => f('lsOpened', [a0]);
@@ -702,6 +705,7 @@ mixin L10Keys {
   String get lsPolaGo => s('lsPolaGo');
   String get lsPolaUse => s('lsPolaUse');
   String get lsPolaWatch => s('lsPolaWatch');
+  String lsPracticeScore(Object? a0) => f('lsPracticeScore', [a0]);
   String get lsQChar => s('lsQChar');
   String get lsQListen => s('lsQListen');
   String get lsQMean => s('lsQMean');
@@ -762,6 +766,7 @@ mixin L10Keys {
   String get lsToEnd => s('lsToEnd');
   String get lsTrapT => s('lsTrapT');
   String get lsTry => s('lsTry');
+  String get lsTyping => s('lsTyping');
   String get lsUseT => s('lsUseT');
   String get lsWhy => s('lsWhy');
   List<dynamic> get lsWhys => v('lsWhys') as List<dynamic>? ?? const [];
