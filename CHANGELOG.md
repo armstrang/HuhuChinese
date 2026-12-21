@@ -2,6 +2,16 @@
 
 Regular changes to main produce alpha test builds. An explicitly authorized final release publishes the signed APK to GitHub and prepares a Play-signed bundle.
 
+## v2.1.0
+
+- A new guided lesson for every HSK chapter and BCT module, in six steps that open one after another: words, listening, grammar, reading, speaking and writing. Each step passes at 80%, and anything you missed is explained at the end of the step.
+- Speaking: copy the conversation line by line and get a score from 1 to 100 for each line. Without a working microphone you can still go on without a score.
+- Lines and questions you missed come back in a review round on later days.
+- Grammar points now show what they are for, an example from the chapter's story and practice.
+- Speaking practice: 120 new HSK 1–3 conversations to shadow, opened after a chapter's speaking step, plus HSKK-style speaking items.
+- New question types, including Find in the scene, Short message and Surprise.
+- One story per chapter, with lesson content brought in line with the HSK 2025 syllabus. Chapters and BCT modules you already finished stay finished.
+
 ## v2.0.8
 
 - If you installed Huhu Chinese from the APK on GitHub: this version is signed with a new key, so it cannot install over the app you have. Save a backup file first (Backup & Sync), uninstall the old app, install this one and open your backup. You only need to do this once. The app from Google Play updates as usual.
