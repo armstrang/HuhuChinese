@@ -29,6 +29,7 @@ import 'home.dart' show TaiJi;
 import 'icons.dart';
 import 'kit.dart';
 import 'laoshi.dart';
+import 'live.dart' show lowRoom;
 import 'motion.dart';
 import 'orb.dart';
 import 'qi.dart';
@@ -47,11 +48,9 @@ import 'fx.dart' show IdleLoop;
 import 'huhu_tour_overlay.dart';
 
 class Home14 extends StatefulWidget {
-  /// tablets: the column at most this wide (centred), [extra] under the tiles (upright: word mastery opened out),
-  /// [side] beside the column (landscape: word mastery with the HSK lens and counts)
+  /// tablets: the column at most this wide (centred)
   final double maxW;
-  final Widget? extra, side;
-  const Home14({super.key, this.maxW = double.infinity, this.extra, this.side});
+  const Home14({super.key, this.maxW = double.infinity});
   @override
   State<Home14> createState() => _Home14State();
 }
@@ -118,6 +117,32 @@ class _Home14State extends State<Home14> {
     final bottom = mq.padding.bottom + 10 + 64 + 12; // above the tab bar
     final short = mq.size.height < 760;
     final orbS = short ? 128.0 : 156 + sky.ex.value * .5;
+    if (lowRoom(context)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && sky.ex.value != 0) sky.ex.value = 0;
+      });
+      return LowPanes(
+        left: [
+          const HomeTop14(short: true),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: HuhuTourAnchor(id: 'home.realm', child: Rise(1, child: const _RealmMark(short: true))),
+              ),
+              const SizedBox(width: 8),
+              // room for Huhu's sign, a little wider and lower than the orb
+              const SizedBox(width: 150, height: 136, child: Align(alignment: Alignment.topRight, child: _HomeOrb(size: 128))),
+            ],
+          ),
+        ],
+        right: [
+          HuhuTourAnchor(id: 'home.today', child: Rise(2, child: const _Today(short: true))),
+          const SizedBox(height: 8),
+          HuhuTourAnchor(id: 'home.tiles', child: Rise(3, child: const _Tiles(short: true))),
+        ],
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
     final pk = th.p.skyInk();
     final column = Column(
@@ -134,12 +159,6 @@ class _Home14State extends State<Home14> {
         HuhuTourAnchor(id: 'home.today', child: Rise(2, child: _Today(short: short))),
         SizedBox(height: short ? 8 : 10),
         HuhuTourAnchor(id: 'home.tiles', child: Rise(3, child: _Tiles(short: short))),
-        // a fixed height: the column measures itself (IntrinsicHeight) and the HSK lens inside cannot be asked to
-        // (only where there is room: an upright tablet ≥ 900 tall)
-        if (widget.extra != null && mq.size.height >= 900) ...[
-          const SizedBox(height: 18),
-          SizedBox(height: 236, child: Rise(4, child: widget.extra!)),
-        ],
       ],
     );
     // the content and the orb move together (pull, scroll)
@@ -181,22 +200,6 @@ class _Home14State extends State<Home14> {
         ),
       ),
     );
-    final body = widget.side == null
-        ? content
-        : Row(
-            children: [
-              Expanded(child: content),
-              Padding(
-                padding: EdgeInsets.fromLTRB(8, mq.padding.top + 12, 28, bottom),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440, minWidth: 320),
-                  child: Center(
-                    child: SingleChildScrollView(child: Rise(4, child: widget.side!)),
-                  ),
-                ),
-              ),
-            ],
-          );
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onVerticalDragStart: _over ? null : _pullStart,
@@ -239,10 +242,64 @@ class _Home14State extends State<Home14> {
             child: ValueListenableBuilder<double>(
               valueListenable: sky.pull,
               builder: (c, pull, child) => Transform.translate(offset: Offset(0, pull * .72), child: child),
-              child: body,
+              child: content,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- a phone lying down
+/// Home on a phone lying down (HSK and BCT): the painting's side with the greeting and the realm or the rank, the
+/// practice and the tiles beside it; each side scrolls on its own when it has to, nothing under the tab bar
+class LowPanes extends StatelessWidget {
+  final List<Widget> left, right;
+  const LowPanes({super.key, required this.left, required this.right});
+
+  static EdgeInsets _pad(MediaQueryData mq) =>
+      EdgeInsets.fromLTRB(0, mq.padding.top + 6, 0, mq.padding.bottom + 10 + 64 + 6);
+
+  /// the height a side has before it scrolls
+  static double roomOf(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    return mq.size.height - _pad(mq).vertical;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    const gap = 20.0;
+    final padL = math.max(16.0, mq.padding.left), padR = math.max(16.0, mq.padding.right);
+    final w = math.min(mq.size.width, 980 + padL + padR);
+    final pane = (w - padL - padR - gap) / 2;
+    Widget side(List<Widget> kids) => SizedBox(
+      width: pane,
+      // the pieces ask for the width they have to fit in: here it is the pane's
+      child: MediaQuery(
+        data: mq.copyWith(size: Size(pane + 32, mq.size.height)),
+        child: LayoutBuilder(
+          builder: (c, bc) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: bc.maxHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: kids,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return Padding(
+      padding: _pad(mq),
+      child: Center(
+        child: SizedBox(
+          width: w - padL - padR,
+          child: Row(children: [side(left), const SizedBox(width: gap), side(right)]),
+        ),
       ),
     );
   }
@@ -1398,7 +1455,8 @@ class _Tiles extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
+        // a phone lying down has no height to spare for the heading
+        if (MediaQuery.sizeOf(context).height >= 500) Padding(
           padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
           child: Text(
             copy.freePracticeHead,

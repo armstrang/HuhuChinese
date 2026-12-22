@@ -358,8 +358,16 @@ extension on _LaoshiScreenState {
     final track = found == null ? null : LaoshiCoach.trackOf(app, found.cause, bct: bct);
     final good = track != null && track.rounds.last.$2 * 5 >= track.rounds.last.$3 * 4 ? track.rounds.last : null;
     final gap = app.lm.sinceLast()?.gap ?? 0;
-    final head = done != null && found == null
+    // the exam's day and a rest day: something light at most, and the head says why
+    final off = newbie ? null : LaoshiCoach.dayOff(app, bct: bct);
+    final exam = bct ? LaoshiCoach.bctExamDays(app) : LaoshiCoach.examDays(app);
+    final examName = bct ? 'BCT ${app.bctBook.toUpperCase()}' : 'HSK ${LaoshiCoach.ready(app).level}';
+    final head = off == 'exam'
+        ? cc.examToday(examName)
+        : done != null && found == null
         ? cc.headDone(done.$1, done.$2)
+        : off != null
+        ? cc.headRest
         : found != null
         ? (good != null
               ? cc.headAgain(found.pairs.first.a.h, found.pairs.first.b.h, good.$2, good.$3)
@@ -371,14 +379,16 @@ extension on _LaoshiScreenState {
         : light
         ? (gap >= 2 && LaoshiEngine.energyOf(app) != LaoshiEnergy.tired ? cc.headBack(gap) : cc.headLight)
         : cc.headFew;
-    // HSK: the head says what comes first of today's advice, and the exam when it is near
-    final plan = bct || newbie || light || done != null ? null : LaoshiCoach.plan(app, snap, LaoshiCoach.minutesOf(app));
+    // the head says what comes first of today's advice, and the exam when it is near
+    final bctPlan = bct ? LaoshiCoach.bctPlan(app, snap) : null;
+    final plan = newbie || light || off != null || done != null
+        ? null
+        : (bctPlan ?? LaoshiCoach.plan(app, snap, LaoshiCoach.minutesOf(app)));
     final first = plan?.parts.firstOrNull;
-    final exam = LaoshiCoach.examDays(app);
-    final advice = first == null
+    final advice = first == null || exam == 0
         ? null
         : exam != null && exam <= 90
-        ? cc.headExam(LaoshiCoach.ready(app).level, exam, first)
+        ? cc.headExam(examName, exam, first)
         : first.kind == CoachPartKind.cause
         ? null
         : cc.headOf(first);
@@ -403,8 +413,8 @@ extension on _LaoshiScreenState {
                 ),
               ),
             ),
-            // HSK shows the pair as a row of today's advice (its proof a tap away); BCT keeps the card
-            if (found != null && (bct || done != null)) ...[
+            // the pair is a row of today's advice, its proof a tap away
+            if (found != null && done != null && off == null) ...[
               Paper(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
                 child: Column(
@@ -427,7 +437,7 @@ extension on _LaoshiScreenState {
                 ),
               ),
               const SizedBox(height: 12),
-            ] else if (done != null && any != null) ...[
+            ] else if (done != null && any != null && off == null) ...[
               Paper(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
                 child: _LRow(
@@ -448,7 +458,11 @@ extension on _LaoshiScreenState {
       ),
       HuhuTourAnchor(
         id: 'laoshi.stage',
-        child: bct || newbie ? _steps(context, snap, cc, bct ? found : null) : _practice(context, snap, cc, again: done != null),
+        child: newbie || (bctPlan != null && bctPlan.parts.isEmpty)
+            ? _steps(context, snap, cc)
+            : bctPlan != null
+            ? _bctPractice(context, bctPlan, cc, again: done != null)
+            : _practice(context, snap, cc, again: done != null),
       ),
       _H(cc.ask),
       HuhuTourAnchor(
@@ -497,7 +511,7 @@ extension on _LaoshiScreenState {
     final min = LaoshiCoach.minutesOf(app);
     final plan = LaoshiCoach.plan(app, snap, min);
     // everything of today is behind the learner
-    if (again && plan.parts.isEmpty) return const SizedBox();
+    if (plan.parts.isEmpty && (again || plan.light)) return const SizedBox();
     final tired = LaoshiEngine.energyOf(app) == LaoshiEnergy.tired;
     final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
     final pick = Row(
@@ -518,19 +532,6 @@ extension on _LaoshiScreenState {
       ],
     );
     final title = Semantics(header: true, child: Text(again ? cc.moreToday : (plan.light ? cc.today : cc.adviceToday), style: F.s(18, w: FontWeight.w800, c: p.fg)));
-    Widget row(CoachPart x, bool last) {
-      final (han, title, why) = coachPartText(x);
-      return _Why(
-        han: han,
-        title: title,
-        sub: why,
-        end: cc.min(x.minutes),
-        bar: x.kind == CoachPartKind.weak ? x.weak!.pct : null,
-        last: last,
-        onTap: x.kind == CoachPartKind.cause ? () => _open(LaoshiView.proof) : null,
-      );
-    }
-
     return Paper(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
       child: Column(
@@ -545,7 +546,13 @@ extension on _LaoshiScreenState {
           ] else
             Row(children: [Expanded(child: title), pick]),
           const SizedBox(height: 4),
-          for (final (i, x) in plan.parts.indexed) row(x, i == plan.parts.length - 1),
+          for (final (i, x) in plan.parts.indexed)
+            _row(
+              cc,
+              x,
+              i == plan.parts.length - 1,
+              onTap: x.kind == CoachPartKind.cause ? () => _open(LaoshiView.proof) : null,
+            ),
           const SizedBox(height: 8),
           MainBtn(
             cc.start(plan.minutes),
@@ -559,26 +566,67 @@ extension on _LaoshiScreenState {
               if (after != null) openCoachPart(context, after, _runAction);
             },
           ),
-          Center(
-            child: Press(
-              onTap: () => LaoshiEngine.setEnergy(app, tired || plan.light ? LaoshiEnergy.fresh : LaoshiEnergy.tired),
-              label: tired || plan.light ? cc.normal : cc.lighter,
-              child: Hit48(
-                Text(
-                  tired || plan.light ? cc.normal : cc.lighter,
-                  textAlign: TextAlign.center,
-                  style: F.s(14.5, w: FontWeight.w800, c: Th.of(context).acc),
-                ),
-              ),
-            ),
-          ),
+          _energyLink(context, cc, tired: tired || plan.light),
         ],
       ),
     );
   }
 
-  /// BCT and a new learner: the steps in their order, the button opens the first that is not done
-  Widget _steps(BuildContext context, LaoshiSnapshot snap, CoachCopy cc, CoachCase? found) {
+  /// BCT: today's advice; each part opens on its own, the button opens the first
+  Widget _bctPractice(BuildContext context, CoachPlan plan, CoachCopy cc, {bool again = false}) {
+    final p = Th.of(context).p;
+    void open(CoachPart x) => openCoachPart(context, x, _runAction);
+    final first = plan.parts.first;
+    return Paper(
+      padding: EdgeInsets.fromLTRB(16, 14, 16, plan.light ? 6 : 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              again ? cc.moreToday : (plan.light ? cc.today : cc.adviceToday),
+              style: F.s(18, w: FontWeight.w800, c: p.fg),
+            ),
+          ),
+          const SizedBox(height: 4),
+          for (final (i, x) in plan.parts.indexed)
+            _row(cc, x, i == plan.parts.length - 1, onTap: x.kind == CoachPartKind.cause ? () => _open(LaoshiView.proof) : () => open(x)),
+          const SizedBox(height: 8),
+          MainBtn(cc.start(first.minutes), wide: true, radius: 28, big: true, fit: true, onTap: () => open(first)),
+          if (plan.light) _energyLink(context, cc, tired: true),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(CoachCopy cc, CoachPart x, bool last, {VoidCallback? onTap}) {
+    final (han, title, why) = coachPartText(x);
+    return _Why(
+      han: han,
+      title: title,
+      sub: why,
+      end: cc.min(x.minutes),
+      bar: x.kind == CoachPartKind.weak ? x.weak!.pct : null,
+      last: last,
+      onTap: onTap,
+    );
+  }
+
+  /// lighter today, or back to the usual amount
+  Widget _energyLink(BuildContext context, CoachCopy cc, {required bool tired}) {
+    final text = tired ? cc.normal : cc.lighter;
+    return Center(
+      child: Press(
+        onTap: () => LaoshiEngine.setEnergy(app, tired ? LaoshiEnergy.fresh : LaoshiEnergy.tired),
+        label: text,
+        child: Hit48(Text(text, textAlign: TextAlign.center, style: F.s(14.5, w: FontWeight.w800, c: Th.of(context).acc))),
+      ),
+    );
+  }
+
+  /// a new learner: the steps in their order, the button opens the first that is not done
+  Widget _steps(BuildContext context, LaoshiSnapshot snap, CoachCopy cc) {
     final p = Th.of(context).p;
     final next = snap.steps.where((s) => !s.done).firstOrNull ?? snap.steps.firstOrNull;
     return Paper(
@@ -588,17 +636,9 @@ extension on _LaoshiScreenState {
         children: [
           Semantics(header: true, child: Text(cc.today, style: F.s(18, w: FontWeight.w800, c: p.fg))),
           const SizedBox(height: 4),
-          if (found != null)
-            _LRow(
-              lead: const _Num(1),
-              title: cc.tellApart(found.pairs.first.a.h, found.pairs.first.b.h),
-              sub: found.way == 1 ? cc.whyOther : cc.whyCause,
-              end: cc.min(1),
-              onTap: () => startBctCoach(found),
-            ),
           for (final (i, s) in snap.steps.indexed)
             _LRow(
-              lead: _Num(i + (found != null ? 2 : 1)),
+              lead: _Num(i + 1),
               title: s.title,
               sub: s.detail,
               end: s.done ? '✓' : cc.min(s.minutes),
@@ -608,14 +648,12 @@ extension on _LaoshiScreenState {
           if (next != null) ...[
             const SizedBox(height: 8),
             MainBtn(
-              cc.start(found != null ? 1 : next.minutes),
+              cc.start(next.minutes),
               wide: true,
               radius: 28,
               big: true,
               fit: true,
-              onTap: () => found != null
-                  ? startBctCoach(found)
-                  : _runAction(next.action, payload: next.payload, words: next.targetWords),
+              onTap: () => _runAction(next.action, payload: next.payload, words: next.targetWords),
             ),
           ],
         ],
@@ -928,6 +966,13 @@ void startBctCoach(CoachCase found) {
 /// agreed on
 void openCoachPart(BuildContext context, CoachPart x, Future<void> Function(LaoshiAction, {String? payload, List<Word> words}) run) {
   switch (x.kind) {
+    case CoachPartKind.cause:
+      // HSK asks its pairs inside the round; this is BCT's
+      startBctCoach(x.found!);
+    case CoachPartKind.weak:
+      app.setStudy('bct');
+      app.bctPendingWeak = x.weak!.q;
+      app.go('home');
     case CoachPartKind.lesson:
       final ch = SyllabusEngine.activeSnapshot(app).hskChapter;
       if (ch != null) LessonNav.open(app, ch.id);
@@ -952,9 +997,8 @@ void openCoachPart(BuildContext context, CoachPart x, Future<void> Function(Laos
   String chapter() => lessonChapter(app, x.chapter)?.titleOf(app.lang) ?? '';
   switch (x.kind) {
     case CoachPartKind.cause:
-      final found = LaoshiCoach.find(app);
-      final pair = found?.pairs.first;
-      if (found == null || pair == null) return ('音', cc.review(x.words), cc.whyCause);
+      final found = x.found!;
+      final pair = found.pairs.first;
       return (
         found.cause.sound ? '音' : '形',
         cc.tellApart(pair.a.h, pair.b.h),

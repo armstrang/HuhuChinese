@@ -20,7 +20,7 @@ import 'package:xueci/engine/js.dart';
 import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/home14.dart' show WorldSwitch;
 import 'package:xueci/ui/backup_sheet.dart';
-import 'package:xueci/ui/bct_study.dart' show StudyPick, bctStudySeed;
+import 'package:xueci/ui/bct_study.dart' show bctStudySeed;
 import 'package:xueci/ui/qi.dart' show qiOn, qiT;
 import 'package:xueci/ui/settings.dart';
 import 'package:xueci/ui/share.dart';
@@ -158,7 +158,7 @@ void main() {
         at = ms;
         expect(splashPlaying.value, ms < 1820);
         expect(
-          find.byWidgetPredicate((w) => w is WorldSwitch || w is StudyPick).hitTestable(),
+          find.byWidgetPredicate((w) => w is WorldSwitch).hitTestable(),
           ms < 1820 ? findsNothing : findsOneWidget,
         );
         await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/splash-$name-$ms.png'));

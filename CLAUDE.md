@@ -121,8 +121,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     idle). `flight.dart`: the Home orb flies into the Soul Sea orb (`Flight.orbToSoul`, an `OverlayEntry`).
     `home14.dart` = Home (phones ≥ 560 tall and tablets): greeting + date + `WorldSwitch`, mist capsule (days · 护 ·
     backup cloud · Settings), realm in brush with its stage in words, orb at the halo (tap: Laoshi Huhu), paper Today
-    card under `_MapHead`, pastel tiles. Tablets: the same column at most 600 wide, word mastery (`MasteryFull`) under it upright
-    (`extra`, fixed 236 tall: the column measures itself) or beside it in landscape (`side`). The Soul Sea orb shows a
+    card under `_MapHead`, pastel tiles. Tablets: the same column at most 600 wide; the word mastery card is gone
+    (Josh, 23 Dec 2026: old design; the counts are in Statistics). The Soul Sea orb shows a
     word tip that sticks to its point and turns with it (`WordOrb.tipI`).
   - `world_shift.dart`: HSK ↔ BCT passes behind a mist wall with 商/修. BCT world:
     - `bct_tower.dart`: the rank tower on the BCT home (five floors 实习→董事, lit by `BctRankInfo.prog`), brush rank
@@ -167,8 +167,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   the rest behind a tap. Don't add these back:
   - Home: `_MapHead` = the Chapter Map button as the Today card's head, card-wide (`MapInk` per `SkyPal`: three colours
     that drift with `qiT`, a light every 8 s, a three-stroke arrow in its own colour; words ≥ 4.5:1 on all three; still
-    with light effects or remove animations). Gone: the 初中后圆 strip, the HSK chip, the 2′ button (the old small-phone
-    Home in `home.dart` keeps it), the orb's label, the 初期 seal, the Peta Bab note. The goal is quiet text at the right.
+    with light effects or remove animations). Gone: the 初中后圆 strip, the HSK chip, the 2′ button, the orb's label, the 初期 seal, the Peta Bab note. The goal is quiet text at the right.
   - Chapter page (`_HskChapterPage`): the six stages as one bar + the stage in words; tabs Dialog · Kosakata n · Tata
     Bahasa n, each with its own practice row (`_trainRow`; the bottom bar holds only the lesson); the dialogue as bubbles;
     Latihan bicara under the dialogue, one row with a lock until 仿.
@@ -201,10 +200,17 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     5 min): `cause`, `weak` (`simWeak`; rests by `note['wk']`, shared with the day's session; none for listening without
     a voice), `due` (always keeps a place), and one page at most, opened after the round: `step` (agreed on in Tanya
     Laoshi) > `revisit` > `missed` (`ReviewQueue`, incl. Tiru lines under 80) / `gram` (`gramOf`: ≥4 answers, half wrong) /
-    `lesson` (light in the last 14 days before the exam). An HSK exam ≤30/≤90 days away adds weight. The words are in
+    `lesson` (light in the last 14 days before the exam). An exam ≤30/≤90 days away adds weight. The words are in
     `coachPartText`; `AdviceList` (realm sheet, look back) shows the same parts, `LM.advice` only when he has none. Not
-    yet: learning from which advice helped (needs real use), BCT mock results. `LaoshiSign` + the lit glass ball
+    yet: learning from which advice helped (needs real use). `LaoshiSign` + the lit glass ball
     (`LaoshiOrbAura`) mark Home's orb as his: don't remove the sign again.
+  - **Audit 23 Dec 2026, 1–8 and 10 (Josh)**: back from what opens at the end of Laoshi's round leads to him (`App.go`:
+    `from`). A weak kind asks only words already met (`_weakItems`, `bctMet`). `dayOff` = the exam's day or a rest day: one
+    light part and the head says why; "Aku kuat" (`fresh`) gives the usual amount. `ReviewQueue.nextChapter` puts HSK
+    before BCT. BCT has `bctPlan` (cause, `bctWeak` from the 101/102 papers, missed module questions, the steps; the BCT
+    exam's date), each part opens on its own (`openCoachPart`, `bctPendingWeak`, rests by `note['lh']['wkb']`). A phone
+    lying down shows Home and BCT Home in two panes (`LowPanes`); the old phone Home (`PlanCard`, `RealmRow`,
+    `StudyRow`…) is deleted, don't bring it back. Left open by Josh: the 20-minute round's length, the cut 回 line, the tour.
   - Laoshi: `dt` = today's practice done; `restsToday` keeps a pair for tomorrow; a solved or dismissed cause counts only
     mistakes made after that day. BCT has the same coach (`bct: true`, keys `trb okb nob dtb`) from `xc_bctl`
     (`BProg.log`/`note`, the last 400 quiz and card-check answers, this phone only, cleared with the answer history);
@@ -249,7 +255,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   frosted capsule: cultivation days, 护法 coin, backup cloud, Settings) → `RealmRow` (small orb beside the realm name and stage bars,
   ? top right) → `PlanCard` (Today: big numbers, one wide Start, 2 min + 试 below, goal link; `tight` on small
   phones/large text puts them in one row) → word mastery (one line: % + bar + "HSK n · words ⌄"; a tap opens the sheet with the HSK lens and counts) → tab bar.
-  Tablets: Home14 in a centred column with `MasteryFull` (HSK lens, bar, counts) under or beside it (v14 above). Don't add rows to Home without taking space elsewhere. Text follows the phone's size (clamped 0.85–1.6; compact chrome
+  Tablets: Home14 in a centred column (v14 above). Don't add rows to Home without taking space elsewhere. Text follows the phone's size (clamped 0.85–1.6; compact chrome
   uses `Compact`, half-way).
 - Tab bar (v1.4, Josh: like Gala): a capsule of three tabs **HSK · HSKK · Ujian** (`TabBar2`, `tabOf()`: home, list,
   card, quiz count as HSK) plus a separate **Soul Sea button** (`SoulOrbButton`, v1.6 Josh: a red seal with the realm's hanzi top to bottom, slightly askew, stamps again on a new realm (250 ms, fade with remove animations), gold line while open, label "<Soul Sea> · <realm>"; the black hole of v1.5 is gone, don't bring it back), 64 tall, icon with

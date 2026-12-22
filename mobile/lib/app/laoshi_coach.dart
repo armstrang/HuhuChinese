@@ -146,6 +146,7 @@ class CoachPart {
   final int heavyDay; // due: a full day ahead (index into the week), -1 = none
   final int heavyN;
   final LaoshiStep? step;
+  final CoachCase? found; // cause: the pairs
   final Weak? weak;
   final CoachGram? gram;
   final String chapter; // revisit, missed: whose
@@ -162,6 +163,7 @@ class CoachPart {
     this.heavyDay = -1,
     this.heavyN = 0,
     this.step,
+    this.found,
     this.weak,
     this.gram,
     this.chapter = '',
@@ -478,9 +480,29 @@ class LaoshiCoach {
   // ---------------------------------------------------------------- today's practice
   static const minuteChoices = [5, 10, 20];
 
+  /// a day without a full practice: 'exam' = the exam is today, 'rest' = one of the learner's rest days (Home says so
+  /// too). null: an ordinary day, or the learner asked for the usual amount
+  static String? dayOff(App a, {bool bct = false}) {
+    if (LaoshiEngine.energyOf(a) == LaoshiEnergy.fresh) return null;
+    if ((bct ? bctExamDays(a) : examDays(a)) == 0) return 'exam';
+    return a.lm.isRest(a.lm.today()) ? 'rest' : null;
+  }
+
+  /// days to the BCT exam of the book being studied, null without one (or once it is over)
+  static int? bctExamDays(App a) {
+    final x = a.bctExam;
+    if (x == null || x['res'] != null || x['lv'] != (a.bctBook == 'b' ? 102 : 101)) return null;
+    final d = a.lm.daysTo(x['date'] as String);
+    return d < 0 ? null : d;
+  }
+
+  /// the nearer the exam, the more what it asks for counts
+  static double _near(int? exam) => exam == null ? 0 : (exam <= 30 ? 40 : (exam <= 90 ? 15 : 0));
+
   /// a rest day for the head: tired today, two days or more away, or calm days agreed on
   static bool light(App a) {
     if (LaoshiEngine.energyOf(a) == LaoshiEnergy.tired) return true;
+    if (dayOff(a) != null) return true;
     if (LaoshiCounsel.activePact(a)?.kind == CounselPactKind.recovery) return true;
     final sl = a.lm.sinceLast();
     return !a.isNewbie() && sl != null && sl.gap >= 2 && LaoshiEngine.energyOf(a) != LaoshiEnergy.fresh;
@@ -534,12 +556,16 @@ class LaoshiCoach {
   }
 
   static List<Item> _weakItems(App a, Weak w, int n, Set<String> skip) {
-    final all = a.by(w.level).where((d) => !skip.contains(d.id)).toList();
-    final met = all.where((d) => a.lm.has(d.id)).toList();
-    final listen = w.q == 'l';
-    if (listen && !a.ttsOK) return const [];
-    // the words met at that level, or the whole level while there are too few of them
-    return a.lm.quizRound(met.length >= n ? met : all, n, w.q);
+    if (w.q == 'l' && !a.ttsOK) return const [];
+    // only words the learner has met: of the paper's level first, then of the levels under it
+    final pool = <Word>[];
+    for (var l = w.level; l >= 1 && pool.length < n; l--) {
+      final met = a.by(l).where((d) => a.lm.has(d.id) && !skip.contains(d.id)).toList();
+      final left = n - pool.length;
+      if (met.length > left) met.sort((x, y) => a.lm.rNow(x.id).compareTo(a.lm.rNow(y.id)));
+      pool.addAll(l == w.level ? met : met.take(left));
+    }
+    return a.lm.quizRound(pool, n, w.q);
   }
 
   /// the questions on the words of a finding
@@ -559,6 +585,7 @@ class LaoshiCoach {
       mins(ws.length),
       items: [for (final w in a.lm.spread(ws)) Item.q(w, q)],
       words: ws.length,
+      found: found,
       weight: weight,
     );
   }
@@ -581,15 +608,16 @@ class LaoshiCoach {
       // still known, but the nearest to fading of them: easy, and not wasted
       easy.sort((x, y) => x.$1.compareTo(y.$1));
       final ws = [for (final x in easy.take(5)) x.$2];
-      if (ws.length >= 3) {
+      final off = dayOff(a) != null;
+      if (off && ws.isEmpty) return const CoachPlan([], light: true);
+      if (ws.length >= 3 || off) {
         return CoachPlan([
           CoachPart(CoachPartKind.easy, 3, items: [for (final w in lm.spread(ws)) Item.q(w, 'm')], words: ws.length),
         ], light: true);
       }
     }
     final exam = examDays(a);
-    // the nearer the exam, the more what it asks for counts
-    final near = exam == null ? 0.0 : (exam <= 30 ? 40.0 : (exam <= 90 ? 15.0 : 0.0));
+    final near = _near(exam);
     final used = <String>{};
     final all = <CoachPart>[];
 
@@ -639,22 +667,8 @@ class LaoshiCoach {
         // Home's Today card asks for it too, and it alone gives the 好 seal
         pages.add(CoachPart(CoachPartKind.revisit, 5, chapter: rv, weight: 90));
       } else {
-        final by = ReviewQueue.dueByChapter(a, talk: canTalk(a))..removeWhere((id, _) => !id.startsWith('h'));
-        final id = ReviewQueue.nextChapter(a, talk: canTalk(a));
-        final keys = by[id];
-        if (id != null && keys != null) {
-          final n = math.min(keys.length, ReviewQueue.perRound);
-          pages.add(
-            CoachPart(
-              CoachPartKind.missed,
-              ReviewQueue.minutes(n),
-              chapter: id,
-              words: n,
-              lines: keys.take(n).where((k) => k.startsWith('$id|${QKind.shadow.name}|')).length,
-              weight: 55 + math.min(20, 2.5 * keys.length),
-            ),
-          );
-        }
+        final m = _missed(a, bct: false);
+        if (m != null) pages.add(m);
       }
       final gram = gramOf(a);
       if (gram != null) {
@@ -717,6 +731,81 @@ class LaoshiCoach {
     parts.sort((x, y) => y.weight.compareTo(x.weight));
     // the round asks its questions first; the page opens from its end
     return CoachPlan([...parts.where((p) => p.asks), ...parts.where((p) => !p.asks)]);
+  }
+
+  /// the round of missed lesson questions that waits, as a part of the advice
+  static CoachPart? _missed(App a, {required bool bct}) {
+    final id = ReviewQueue.nextChapter(a, talk: canTalk(a), bct: bct);
+    final keys = id == null ? null : ReviewQueue.dueByChapter(a, talk: canTalk(a))[id];
+    if (id == null || keys == null) return null;
+    final n = math.min(keys.length, ReviewQueue.perRound);
+    return CoachPart(
+      CoachPartKind.missed,
+      ReviewQueue.minutes(n),
+      chapter: id,
+      words: n,
+      lines: keys.take(n).where((k) => k.startsWith('$id|${QKind.shadow.name}|')).length,
+      weight: 55 + math.min(20, 2.5 * keys.length),
+    );
+  }
+
+  /// the words of the BCT book met so far (a practice of a weak kind never asks others)
+  static List<BctW> bctMet(App a) =>
+      [for (final w in a.lm.bct?.wordsOf(a.bctBook) ?? const <BctW>[]) if (a.bprog.seen(w.h)) w];
+
+  /// the kind of question weak in the simulations of the BCT book; it rests once it was practised today
+  static Weak? bctWeakToday(App a) {
+    final w = a.bctWeak;
+    if (w == null || _lh(a)['wkb'] == a.lm.today() || bctMet(a).length < 6) return null;
+    return w.q == 'l' && !a.ttsOK ? null : w;
+  }
+
+  /// today's advice for BCT: like [plan], but each part opens on its own. Empty for a new learner
+  static CoachPlan bctPlan(App a, LaoshiSnapshot snap) {
+    if (a.bprog.j.isEmpty) return const CoachPlan([]);
+    CoachPart stepPart(LaoshiStep s, double w, [int? min]) =>
+        CoachPart(CoachPartKind.step, min ?? s.minutes, step: s, weight: w);
+    if (dayOff(a, bct: true) != null) {
+      final calm = snap.steps.where((s) => s.id == 'bct_rev' || s.id == 'bct_calm').firstOrNull;
+      return CoachPlan([if (calm != null) stepPart(calm, 0, 2)], light: true);
+    }
+    if (LaoshiEngine.energyOf(a) == LaoshiEnergy.tired) {
+      return CoachPlan([for (final s in snap.steps) stepPart(s, 0)], light: true);
+    }
+    final near = _near(bctExamDays(a));
+    final all = <CoachPart>[];
+    final found = find(a, bct: true);
+    if (found != null && !restsToday(a, found.cause, bct: true)) {
+      final w = 50.0 + math.min(30, 5 * found.n) + 20 * found.n / math.max(1, found.total);
+      all.add(CoachPart(CoachPartKind.cause, 1, words: found.pairs.length * 2, found: found, weight: w));
+    }
+    final weak = bctWeakToday(a);
+    if (weak != null) {
+      all.add(CoachPart(CoachPartKind.weak, 2, weak: weak, weight: 55 + (60 - weak.pct).clamp(0, 40) * .7 + near));
+    }
+    final missed = _missed(a, bct: true);
+    if (missed != null) all.add(missed);
+    CoachPart? due;
+    for (final s in snap.steps) {
+      if (s.done) continue;
+      if (s.id == 'bct_rev') {
+        due = stepPart(s, 48 + math.min(30, a.bctInfo.due * 1.5));
+      } else {
+        final pact = s.id.startsWith('bct_pact');
+        all.add(stepPart(s, pact ? 200 : (s.id == 'bct_mock' ? 70 : (s.id == 'bct_topic' ? 45 : 40))));
+      }
+    }
+    all.sort((x, y) => y.weight.compareTo(x.weight));
+    // words whose time has come always keep a place
+    final parts = [...all.take(due == null ? 3 : 2), ?due]..sort((x, y) => y.weight.compareTo(x.weight));
+    return CoachPlan(parts);
+  }
+
+  /// a BCT round on a weak kind is over: once a day is enough
+  static void bctWeakDone(App a, int right, int asked) {
+    if (asked == 0) return;
+    _save(a, _lh(a)..['wkb'] = a.lm.today());
+    _markDone(a, right, asked, bct: true);
   }
 
   /// starts the round (one round for all its questions); false when there is nothing to ask

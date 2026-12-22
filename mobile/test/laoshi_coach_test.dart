@@ -8,10 +8,12 @@ import 'package:xueci/app/bct_engine.dart';
 import 'package:xueci/app/laoshi.dart';
 import 'package:xueci/app/laoshi_coach.dart';
 import 'package:xueci/app/laoshi_coach_i18n.dart';
+import 'package:xueci/app/lesson.dart' show ReviewQueue;
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/data/bct.dart';
 import 'package:xueci/data/words.dart';
+import 'package:xueci/engine/learn.dart' show LM;
 import 'package:xueci/engine/model.dart' show LogE;
 import 'package:xueci/ui/bct_study.dart';
 import 'package:xueci/ui/shell.dart';
@@ -330,7 +332,7 @@ void main() {
     expect(p.weak!.q, 'l');
     expect(p.weak!.pct, 45);
     expect(p.items.every((x) => x.q == 'l'), isTrue);
-    expect(CoachCopy('id').headExam(3, 20, p), 'Ujian HSK 3 tinggal 20 hari. Kita kejar mendengar dulu.');
+    expect(CoachCopy('id').headExam('HSK 3', 20, p), 'Ujian HSK 3 tinggal 20 hari. Kita kejar mendengar dulu.');
     // far away the pair mixed up most goes before it
     troubles(app, exam: 200);
     expect(planOf(10).parts.first.kind, CoachPartKind.cause);
@@ -389,6 +391,129 @@ void main() {
     expect(x.weak.$1, x.weak.$2);
     expect(app.note['wk'], app.lm.today());
     expect(LaoshiCoach.weakToday(app), isNull);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 8));
+  });
+
+  // ---- audit 23 Dec 2026, 1–4, 8, 10
+  Future<void> steps(WidgetTester t, [int n = 20]) async {
+    for (var i = 0; i < n; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  testWidgets('back from what opens at the end of his round leads to Laoshi, not into a new quiz', (t) async {
+    await t.runAsync(bootG);
+    LaoshiEngine.setEnergy(app, LaoshiEnergy.fresh);
+    troubles(app, exam: 200, queue: false, weak: false);
+    phoneView(t);
+    app.go('home');
+    await t.pumpWidget(const XueCiApp());
+    await steps(t);
+    app.go('laoshi');
+    LaoshiCoach.start(app, planOf(10));
+    await steps(t);
+    final r = app.runner.run!;
+    while (r.cur != null) {
+      final it = r.cur!;
+      app.runner.qPrepare(it);
+      it.typed ? app.runner.qTyped(it, it.d.p) : app.runner.qAnswer(it, it.ans);
+      app.runner.next();
+    }
+    app.changed();
+    await steps(t);
+    await t.tap(find.text(CoachCopy('id').pattern('把')).last);
+    await steps(t);
+    expect(app.screen, 'grammar');
+    expect(app.backTarget(), 'laoshi');
+    app.go(app.backTarget());
+    expect(app.backTarget(), 'home');
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 8));
+  });
+
+  testWidgets('a weak kind is practised on words already met only', (t) async {
+    await t.runAsync(bootG);
+    LaoshiEngine.setEnergy(app, LaoshiEnergy.fresh);
+    troubles(app);
+    for (final m in LaoshiCoach.minuteChoices) {
+      final x = planOf(m).parts.firstWhere((p) => p.kind == CoachPartKind.weak);
+      expect(x.items.every((i) => app.lm.has(i.d.id)), isTrue);
+    }
+    await t.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the exam day and a rest day ask for something light; the learner can still ask for more', (t) async {
+    await t.runAsync(bootG);
+    troubles(app, exam: 0);
+    expect(LaoshiCoach.dayOff(app), 'exam');
+    expect(kinds(10), [CoachPartKind.easy]);
+    app.lm.goal = null;
+    app.lm.rest = [for (var i = 0; i < 7; i++) i];
+    app.store.progressVer++;
+    expect(LaoshiCoach.dayOff(app), 'rest');
+    expect(kinds(20), [CoachPartKind.easy]);
+    LaoshiEngine.setEnergy(app, LaoshiEnergy.fresh);
+    expect(LaoshiCoach.dayOff(app), isNull);
+    expect(kinds(10).length, greaterThan(1));
+    await t.pump(const Duration(seconds: 1));
+  });
+
+  Map<String, Map<String, Object>> queue(String ch, int n) => {
+    for (var i = 0; i < n; i++)
+      '$ch|mean|q$i||': {'c': ch, 'i': {'k': 'mean', 'a': 'q$i'}, 'n': 0, 'd': app.lm.today(), 'l': app.lm.today() - 1, 'm': 1},
+  };
+
+  testWidgets('HSK questions are not hidden behind a longer BCT list, and the other way round', (t) async {
+    await t.runAsync(bootG);
+    app.note['lq'] = {...queue('h2-01', 2), ...queue('ba-01', 9)};
+    expect(ReviewQueue.nextChapter(app), 'h2-01');
+    expect(ReviewQueue.nextChapter(app, bct: true), 'ba-01');
+    app.note['lq'] = {...queue('ba-01', 9)};
+    expect(ReviewQueue.nextChapter(app), 'ba-01');
+    await t.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('BCT: the exam, the simulations and the missed questions are read', (t) async {
+    await t.runAsync(() async {
+      await boot();
+      app.setStudy('bct');
+      await app.ensureBct();
+    });
+    Native.I.ttsTest = 'ready';
+    addTearDown(() => Native.I.ttsTest = 'missing');
+    LaoshiSnapshot snap() => LaoshiEngine.compute(app, bctMode: true);
+    expect(LaoshiCoach.bctPlan(app, snap()).parts, isEmpty, reason: 'a new learner keeps the first steps');
+    for (final w in app.lm.bct!.wordsOf('a').take(30)) {
+      app.bprog.j[w.h] = [5, 2.0, app.lm.now() - 9 * 1440, 3, 2];
+    }
+    final now = app.lm.now();
+    app.lm.mocks = [
+      for (final k in [9, 2]) [now - k * 1440, 101, 180, 300, [48, 70, 62], 3000, 0, {'dq': [9, 20], 'rq': [16, 20]}],
+    ];
+    app.setBctExam({'lv': 101, 'date': LM.isoDay(app.lm.dayAfter(20))});
+    app.note['lq'] = queue('ba-01', 3);
+    app.store.progressVer++;
+    final p = LaoshiCoach.bctPlan(app, snap());
+    expect(p.parts.length, 3);
+    expect(p.parts.first.kind, CoachPartKind.weak);
+    expect(p.parts.map((x) => x.kind), contains(CoachPartKind.missed));
+    expect(p.parts.any((x) => x.step?.id == 'bct_rev'), isTrue);
+    phoneView(t);
+    app.go('laoshi');
+    await t.pumpWidget(const XueCiApp());
+    await steps(t);
+    expect(find.text('Ujian BCT A tinggal 20 hari. Kita kejar mendengar dulu.'), findsOneWidget);
+    await t.tap(find.text(CoachCopy('id').train('l')));
+    await steps(t);
+    final st = t.state(find.byType(BctStudyScreen)) as dynamic;
+    final qs = st.qs as List<BctQuizItem>;
+    expect(qs, hasLength(10));
+    expect(qs.every((q) => q.kind == BctQuizKind.listen && app.bprog.seen(q.w.h)), isTrue);
+    LaoshiCoach.bctWeakDone(app, 8, 10);
+    expect(LaoshiCoach.bctWeakToday(app), isNull);
+    app.setBctExam({'lv': 101, 'date': LM.isoDay(app.lm.dayAfter(0))});
+    expect(LaoshiCoach.bctPlan(app, snap()).parts.length, 1);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));
   });

@@ -1159,6 +1159,9 @@ class App extends ChangeNotifier {
 
   /// Laoshi asked for a round on the pairs of a finding
   CoachCase? bctPendingCoach;
+
+  /// a kind of question weak in the BCT simulations (weak.dart) to practise on the BCT home
+  String? bctPendingWeak;
   late GPractice gpr;
 
   Future<void> _initGram({bool lazy = false}) async {
@@ -1391,6 +1394,8 @@ class App extends ChangeNotifier {
       mockSec = null;
       mockPick = '';
     }
+    // a round Laoshi put together belongs to his page: back from what opens at its end leads to him, not into a new quiz
+    final from = screen == 'quiz' && runner.run?.coach != null ? 'laoshi' : screen;
     if (s != 'talk') talkActive = false;
     if (s != 'dailytalk') dailyTalkActive = false;
     if (s != 'placement') realmJumpPending = false;
@@ -1402,8 +1407,8 @@ class App extends ChangeNotifier {
     if (s != screen) {
       if (_roots.contains(s)) {
         cameFrom.clear();
-      } else if (!_openedFrom(screen, s)) {
-        cameFrom[s] = screen;
+      } else if (s != from && !_openedFrom(from, s)) {
+        cameFrom[s] = from;
       }
     }
     screen = s;

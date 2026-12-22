@@ -654,9 +654,10 @@ class _OrbPainter extends CustomPainter {
       final dep = (s.pz[i] + 1) / 2;
       if ((dep >= .5) != front) continue;
       final l = s.lights[i];
-      final b = l.d == null ? .35 : (.18 + .82 * l.rec);
+      // a new learner's few lights: on Home's glass they have to be seen
+      final b = l.d == null ? (s.widget.home ? 1.0 : .35) : (.18 + .82 * l.rec);
       final hit = focusC != null && l.d != null && s.feeds(l.d!, focus!);
-      final k = focusC == null ? 1.0 : (hit ? 1.45 : .38);
+      final k = focusC == null ? (l.d == null && s.widget.home ? 1.3 : 1.0) : (hit ? 1.45 : .38);
       final a = ((.14 + .86 * dep) * (.3 + .7 * b) * k).clamp(0.0, 1.0);
       final rr = (s.widget.home ? 2.6 : 1.9) * (.5 + .95 * dep) * (.55 + .55 * b) * sc * (hit ? 1.4 : 1) * (i == s.tipI ? 1.9 : 1);
       final col = hit ? focusC : (l.lv <= 1 ? p.sky.goldBar : p.sky.primary);

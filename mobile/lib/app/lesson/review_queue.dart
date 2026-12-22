@@ -202,8 +202,10 @@ class ReviewQueue {
   static int dueCount(App a, {bool talk = true}) => dueByChapter(a, talk: talk).values.fold(0, (s, v) => s + v.length);
 
   /// the chapter whose round comes next: the one with the most questions due (on a tie, the one due longest)
-  static String? nextChapter(App a, {bool talk = true}) {
-    final by = dueByChapter(a, talk: talk);
+  /// HSK chapters go before BCT modules, however many wait there ([bct]: only one of the two)
+  static String? nextChapter(App a, {bool talk = true, bool? bct}) {
+    if (bct == null) return nextChapter(a, talk: talk, bct: false) ?? nextChapter(a, talk: talk, bct: true);
+    final by = dueByChapter(a, talk: talk)..removeWhere((id, _) => id.startsWith('b') != bct);
     String? best;
     for (final e in by.entries) {
       if (best == null || e.value.length > by[best]!.length) best = e.key;

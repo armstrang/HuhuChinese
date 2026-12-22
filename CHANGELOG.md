@@ -19,7 +19,11 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Laoshi Huhu finds mistakes that repeat in your own answers, shows you the proof and builds one practice of 5, 10 or 20 minutes. Afterwards it checks whether the advice helped, and tries another way when it did not. It works on your phone, without internet.
 - Laoshi Huhu remembers when today's practice is done, asks a mixed-up pair again the next day, and leaves a solved mistake alone unless you make it again. It now finds repeated mistakes in BCT practice too.
 - Laoshi Huhu's advice now looks at more of what you do: your mock exam results, your exam date, grammar patterns that keep going wrong, lesson questions you missed and lines you still say under 80. You get three pieces of advice at most, the most important first, each with its reason. The realm sheet shows the same advice.
+- In BCT, Laoshi Huhu also reads your BCT mock exams, your BCT exam date and the module questions you missed.
+- On the day of your exam and on your rest days, Laoshi Huhu only suggests something light. You can still ask for the usual amount.
+- Held sideways, Home and BCT Home now show everything in two columns, with the Chapter Map and Laoshi Huhu.
 - Laoshi Huhu is easy to find again: his face and name are on Home's word orb, which is brighter, and on the roof of the BCT building. Tap either to open his page. The BCT word city opens from the blue seal beside the tabs.
+- Tablets: Home no longer shows the old word mastery card. The counts are in Statistics.
 - BCT quiz and cards and grammar practice have the same calm layout as the HSK quiz. BCT Home practises the words of the chapter it names.
 - Leaving a round in the middle asks first. Tone questions explain the right tone and the one you picked.
 - Phones held sideways show the Chapter Map and the quiz side by side; small phones no longer hide buttons behind the tab bar, and the sun or moon no longer covers text.

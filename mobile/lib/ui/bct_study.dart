@@ -26,7 +26,7 @@ import 'live.dart';
 import 'kit.dart';
 import 'laoshi.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
-import 'home14.dart' show GoBtnFlat, HomeTop14, MapCard;
+import 'home14.dart' show GoBtnFlat, HomeTop14, LowPanes, MapCard;
 import 'icons.dart';
 import 'run_view.dart' show CardFlip, CardSwipe, OptBtn, qtIcon;
 import 'sky.dart' show sky;
@@ -39,59 +39,6 @@ import 'write_sheet.dart' show WriteBtn;
 
 @visibleForTesting
 int? bctStudySeed;
-
-/// the HSK | BCT switch at the top of Home and of the BCT screen
-class StudyPick extends StatelessWidget {
-  final bool bct;
-  const StudyPick({super.key, required this.bct});
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final dur = motion(context, MD.base);
-    Widget seg(String label, bool on, VoidCallback f) => Press(
-      onTap: on ? () {} : f,
-      scale: .95,
-      selected: on,
-      label: label,
-      child: AnimatedContainer(
-        duration: dur,
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-        decoration: BoxDecoration(
-          color: on ? th.acc.withValues(alpha: .2) : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(
-          label,
-          style: F.s(13.5, w: FontWeight.w800, c: p.fg),
-        ),
-      ),
-    );
-    return ValueListenableBuilder<bool>(
-      valueListenable: splashPlaying,
-      builder: (_, playing, child) => Visibility(
-        visible: !playing,
-        maintainSize: true,
-        maintainAnimation: true,
-        maintainState: true,
-        child: child!,
-      ),
-      child: Glass(
-        frost: true,
-        radius: 999,
-        padding: const EdgeInsets.all(3),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            seg('HSK', !bct, () => app.setStudy('hsk')),
-            seg('BCT', bct, () => app.setStudy('bct')),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class BctStudyScreen extends StatefulWidget {
   const BctStudyScreen({super.key});
@@ -276,6 +223,35 @@ class _BctStudyState extends State<BctStudyScreen> {
     combo = 0;
     kind = 'coach';
     setState(() => mode = 'quiz');
+    _prefetchBct();
+    _scheduleQuizListen();
+  }
+
+  /// the kind of question weak in the simulations, on words already met
+  void _startWeak(String q) {
+    final want = switch (q) {
+      'l' => BctQuizKind.listen,
+      'c' || 't' => BctQuizKind.sentence,
+      'f' => BctQuizKind.recall,
+      _ => BctQuizKind.meaning,
+    };
+    final met = LaoshiCoach.bctMet(app);
+    final can = met.where((w) => BctEngine.supports(w, want, app.lang)).length >= 4;
+    BctGain.mark();
+    _fresh();
+    qs = BctEngine.buildQuiz(
+      words: met,
+      modes: [can ? want : BctQuizKind.meaning],
+      prog: app.bprog,
+      lang: app.lang,
+      rnd: _rnd,
+      count: 10,
+    );
+    i = 0;
+    right = 0;
+    combo = 0;
+    kind = 'weak';
+    setState(() => mode = qs.isEmpty ? 'home' : 'quiz');
     _prefetchBct();
     _scheduleQuizListen();
   }
@@ -545,6 +521,7 @@ class _BctStudyState extends State<BctStudyScreen> {
     if (i + 1 >= qs.length) {
       final c = _coach;
       if (c != null) _coachRes = LaoshiCoach.finishBct(app, c, _coachAns, _coachAt);
+      if (kind == 'weak') LaoshiCoach.bctWeakDone(app, _marks.where((x) => x).length, _marks.length);
       setState(() => mode = 'done');
       app.playSfx('done');
     } else {
@@ -631,6 +608,14 @@ class _BctStudyState extends State<BctStudyScreen> {
         if (mounted) _startCoach(found);
       });
     }
+    // Laoshi asked for the kind of question that is weak in the simulations
+    final weak = app.bctPendingWeak;
+    if (weak != null && app.lm.bct != null) {
+      app.bctPendingWeak = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _startWeak(weak);
+      });
+    }
     // the trade abacus asked for one kind of practice
     final act = app.bctPendingAct;
     if (act != null) {
@@ -701,6 +686,14 @@ class _BctStudyState extends State<BctStudyScreen> {
     final mq0 = MediaQuery.of(context);
     _short = mq0.size.height - mq0.padding.vertical < 790 * mq0.textScaler.scale(1).clamp(1.0, 1.15);
     final bottom = MediaQuery.paddingOf(context).bottom + 98;
+    if (mode == 'home' && lowRoom(context)) {
+      // the building takes what the greeting leaves over the tab bar
+      final h = (LowPanes.roomOf(context) - 100).clamp(150.0, 196.0);
+      return LowPanes(
+        left: [const HomeTop14(short: true), Rise(1, child: BctTowerMark(height: h, small: true))],
+        right: [_home(th)],
+      );
+    }
     Widget body = switch (mode) {
       'done' => _done(th),
       _ => _home(th),
@@ -1373,7 +1366,7 @@ class _BctStudyState extends State<BctStudyScreen> {
   Widget _done(Th th) {
     final p = th.p;
     final t = app.t;
-    final total = kind == 'quiz' || kind == 'coach' ? qs.length : deck.length;
+    final total = kind == 'quiz' || kind == 'coach' || kind == 'weak' ? qs.length : deck.length;
     return Glass(
       solid: true,
       radius: 30,
@@ -1418,12 +1411,12 @@ class _BctStudyState extends State<BctStudyScreen> {
             LaoshiClosingStrip(ok: right, total: total, bct: true),
           const SizedBox(height: 16),
           MainBtn(
-            kind == 'review' || kind == 'coach' ? t.back : t.bsAgain,
+            kind == 'review' || kind == 'coach' || kind == 'weak' ? t.back : t.bsAgain,
             wide: true,
             radius: 16,
             onTap: switch (kind) {
               'review' => _back,
-              'coach' => () => app.go('laoshi'),
+              'coach' || 'weak' => () => app.go('laoshi'),
               'module' => _startModule,
               'quiz' => _startQuiz,
               _ => _startCards,

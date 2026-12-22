@@ -103,21 +103,25 @@ class CoachCopy {
     't' => _t('memahami bacaan', 'reading', 'การอ่าน', 'phần đọc'),
     _ => _t('arti kata', 'word meanings', 'ความหมายของคำ', 'nghĩa của từ'),
   };
-  String headExam(int level, int days, CoachPart first) {
-    if (days == 0) {
-      return _t(
-        'Ujian HSK $level hari ini. Ulang yang ringan saja. Semoga lancar!',
-        'Your HSK $level exam is today. Only something light. Good luck!',
-        'วันนี้สอบ HSK $level ทบทวนเบาๆ ก็พอ ขอให้โชคดี!',
-        'Hôm nay thi HSK $level. Ôn nhẹ thôi. Chúc bạn may mắn!',
+  String examToday(String exam) => _t(
+        'Ujian $exam hari ini. Ulang yang ringan saja. Semoga lancar!',
+        'Your $exam exam is today. Only something light. Good luck!',
+        'วันนี้สอบ $exam ทบทวนเบาๆ ก็พอ ขอให้โชคดี!',
+        'Hôm nay thi $exam. Ôn nhẹ thôi. Chúc bạn may mắn!',
       );
-    }
+  String get headRest => _t(
+    'Hari ini hari istirahatmu. Kalau mau, cukup yang ringan.',
+    'Today is your rest day. If you like, just something light.',
+    'วันนี้เป็นวันพักของคุณ ถ้าอยากฝึก เอาแบบเบาๆ ก็พอ',
+    'Hôm nay là ngày nghỉ của bạn. Nếu muốn, chỉ cần bài nhẹ.',
+  );
+  String headExam(String exam, int days, CoachPart first) {
     final f = _focus(first);
     final left = _t(
-      'Ujian HSK $level tinggal $days hari.',
-      days == 1 ? 'Your HSK $level exam is tomorrow.' : 'Your HSK $level exam is in $days days.',
-      'อีก $days วันสอบ HSK $level',
-      'Còn $days ngày nữa là thi HSK $level.',
+      'Ujian $exam tinggal $days hari.',
+      days == 1 ? 'Your $exam exam is tomorrow.' : 'Your $exam exam is in $days days.',
+      'อีก $days วันสอบ $exam',
+      'Còn $days ngày nữa là thi $exam.',
     );
     return f == null
         ? '$left ${_t('Ini yang paling penting hari ini.', 'This matters most today.', 'นี่คือสิ่งสำคัญที่สุดวันนี้', 'Đây là điều quan trọng nhất hôm nay.')}'

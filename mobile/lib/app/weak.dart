@@ -27,10 +27,12 @@ class Weak {
 
 /// the weakest practisable kind in the learner's recent HSK simulations, or null (the BCT papers practise in their
 /// own world, whose words the HSK quiz does not hold)
-Weak? weakOf(List<List<dynamic>> mocks) {
+/// [bct] = 101 or 102: the papers of that BCT book instead
+Weak? weakOf(List<List<dynamic>> mocks, {int? bct}) {
   final withKinds = [
     for (final m in mocks)
-      if (m.length > 7 && m[7] is Map && m[1] is num && (m[1] as num) >= 1 && (m[1] as num) <= 9) m,
+      if (m.length > 7 && m[7] is Map && m[1] is num && (bct != null ? m[1] == bct : (m[1] as num) >= 1 && (m[1] as num) <= 9))
+        m,
   ];
   if (withKinds.isEmpty) return null;
   // by practice type: [[right, asked] per simulation that had it], newest last
@@ -63,4 +65,10 @@ Weak? weakOf(List<List<dynamic>> mocks) {
 
 extension WeakApp on App {
   Weak? get simWeak => memo('weak', () => weakOf(lm.mocks));
+
+  /// the same for the BCT book being studied
+  Weak? get bctWeak {
+    final l = bctBook == 'b' ? 102 : 101;
+    return memo('weak$l', () => weakOf(lm.mocks, bct: l));
+  }
 }
