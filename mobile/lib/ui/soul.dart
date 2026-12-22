@@ -315,7 +315,21 @@ class _SoulScreenState extends State<SoulScreen> {
             padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, 8),
             child: HuhuTourAnchor(
               id: 'stats.top',
-              child: Capsule(title: t.tabSoul, sub: spk.segStats, onBack: () => setState(() => app.soulTab = 0)),
+              child: ValueListenableBuilder(
+                valueListenable: StatsScreenState.sub,
+                builder: (context, v, _) => Capsule(
+                  title: switch (v) {
+                    StatsView.more => app.calm.moreT,
+                    StatsView.data => app.calm.dataT,
+                    StatsView.main => spk.segStats,
+                  },
+                  sub: v == StatsView.main ? t.tabSoul : spk.segStats,
+                  onBack: () {
+                    if (app.backHook != null && app.backHook!()) return;
+                    setState(() => app.soulTab = 0);
+                  },
+                ),
+              ),
             ),
           ),
           Expanded(

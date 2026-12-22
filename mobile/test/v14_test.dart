@@ -20,7 +20,6 @@ import 'package:xueci/ui/niaga.dart';
 import 'package:xueci/data/bct_topics.dart';
 import 'package:xueci/ui/hskk.dart' show hskkHubMode;
 import 'package:xueci/ui/talk.dart' show talkHubMode;
-import 'package:xueci/ui/tune.dart' show ScopeChip;
 import 'package:xueci/ui/word_city.dart';
 import 'package:xueci/app/bct_engine.dart' show BctEngine;
 
@@ -599,7 +598,7 @@ void main() {
       app.go('quiz');
       await t.pumpWidget(const XueCiApp());
       await t.pump(const Duration(milliseconds: 600));
-      await t.tap(find.byType(ScopeChip));
+      await t.tap(find.bySemanticsLabel(app.t.tuneT).first);
       for (var i = 0; i < 20; i++) {
         await t.pump(const Duration(milliseconds: 50));
       }

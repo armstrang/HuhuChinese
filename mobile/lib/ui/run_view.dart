@@ -26,7 +26,7 @@ import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'laoshi.dart';
-import 'motion.dart' show lerpD, calmOf, fadeThrough, throughIn, throughOut, topStack;
+import 'motion.dart' show Enter, HopTarget, lerpD, calmOf, fadeThrough, throughIn, throughOut, topStack;
 import 'theme.dart';
 import 'tune.dart';
 import 'widgets.dart';
@@ -208,7 +208,7 @@ class _RunScreenState extends State<RunScreen> {
     } else if (r.brk != null) {
       body = _BreakView(r);
     } else if (it == null) {
-      body = m != null ? _MockResult(r) : _Summary(r);
+      body = m != null ? _MockResult(r) : (r.coach != null ? const SizedBox() : _Summary(r));
     } else if (m != null && !m.shown.contains(it.part)) {
       body = _MockPart(r, it.part!);
     } else if (it.k == 'card') {
@@ -216,6 +216,9 @@ class _RunScreenState extends State<RunScreen> {
     } else {
       body = _QView(r, it, key: ValueKey(it));
     }
+    // a run on its way: no tab bar and no title, the question on top, the answers near the thumb, Next always in sight
+    if (m == null && it != null && r.brk == null && !r.exam) return _live(context, r, it, title, body);
+    if (it == null && r.brk == null && r.coach != null) return LaoshiDone(r);
     final tabs = !['session'].contains(widget.mode) && !app.inExam;
     // Cards and Quiz: the count sits at the right of the pill row, only the progress line below it
     final trail = (widget.mode == 'card' || widget.mode == 'quiz') && m == null && it != null && r.brk == null;
@@ -266,6 +269,86 @@ class _RunScreenState extends State<RunScreen> {
       ],
     );
   }
+
+  Widget _live(BuildContext context, Run r, Item it, String title, Widget body) {
+    final card = it.k == 'card';
+    final pad = MediaQuery.paddingOf(context);
+    return Padding(
+      padding: EdgeInsets.only(top: pad.top + 10),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _LiveHead(r, title: title),
+              ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: throughIn(context),
+                  reverseDuration: throughOut(context),
+                  layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]),
+                  transitionBuilder: fadeThrough,
+                  child: RepaintBoundary(
+                    key: ValueKey('${r.hashCode}:${r.i}'),
+                    child: card
+                        ? SingleChildScrollView(
+                            padding: EdgeInsets.fromLTRB(16, 12, 16, pad.bottom + 24),
+                            child: body,
+                          )
+                        : body,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// the one row over a run on its way: leave, a segment per item, the count, and (Cards, Quiz) what the round is made of
+class _LiveHead extends StatelessWidget {
+  final Run r;
+  final String title;
+  const _LiveHead(this.r, {required this.title});
+  @override
+  Widget build(BuildContext context) {
+    final t = app.t;
+    final n = r.items.length;
+    final i = math.min(r.i + 1, n);
+    final pk = Th.pal(context).skyInk();
+    return SkyZone(
+      child: Compact(
+        child: Row(
+          children: [
+            HopTarget(
+              child: RoundBtn(icon: I.close, onTap: () => backFrom(context), label: '${t.back}, $title'),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: _RunHead(r, bare: true)),
+            const SizedBox(width: 12),
+            Semantics(
+              label: r.mode == 'card' ? t.cardN(i, n) : t.qN(i, n),
+              excludeSemantics: true,
+              child: Text('$i/$n', style: F.s(15, w: FontWeight.w800, c: pk.fg, feat: F.tab)),
+            ),
+            if ((r.mode == 'quiz' || r.mode == 'card') && !app.mockMode) ...[
+              const SizedBox(width: 4),
+              RoundBtn(
+                icon: I.sliders,
+                onTap: () => openTune(context, r.mode),
+                label: r.mode == 'quiz' ? t.tuneT : t.tuneTc,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 // ---------------------------------------------------------------- the head of a run
@@ -304,7 +387,10 @@ class _RunCount extends StatelessWidget {
 class _RunHead extends StatelessWidget {
   final Run r;
   final bool barOnly;
-  const _RunHead(this.r, {this.barOnly = false});
+
+  /// the segments alone, inside [_LiveHead]'s row
+  final bool bare;
+  const _RunHead(this.r, {this.barOnly = false, this.bare = false});
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -313,14 +399,15 @@ class _RunHead extends StatelessWidget {
     final n = r.items.length;
     final i = math.min(r.i + 1, n);
     final it = r.cur;
-    final showCombo = !r.exam && r.combo >= 2 && it != null && r.brk == null;
+    final gap = bare && n > 12 ? 2.0 : 4.0;
+    final showCombo = !bare && !r.exam && r.combo >= 2 && it != null && r.brk == null;
     // a thin progress line across the whole width, under the row
     Widget withBar(Widget row) => Padding(
-      padding: EdgeInsets.only(bottom: 14, top: barOnly ? 4 : 0),
+      padding: bare ? EdgeInsets.zero : EdgeInsets.only(bottom: 14, top: barOnly ? 4 : 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!barOnly) ...[row, const SizedBox(height: 10)],
+          if (!barOnly && !bare) ...[row, const SizedBox(height: 10)],
           // v14 (prototype): one segment per item, gold when right, red when wrong, filling on its own
           if (n <= 30 && r.mock == null)
             Builder(
@@ -352,14 +439,14 @@ class _RunHead extends StatelessWidget {
                 final plus = cur != null && cur.k == 'q' && cur.done && cur.ok == true && !r.exam ? r.i : -1;
                 return LayoutBuilder(
                   builder: (c, bc) {
-                    final w = (bc.maxWidth - 4 * (n - 1)) / n;
+                    final w = (bc.maxWidth - gap * (n - 1)) / n;
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Row(
                           children: [
                             for (var k = 0; k < n; k++) ...[
-                              if (k > 0) const SizedBox(width: 4),
+                              if (k > 0) SizedBox(width: gap),
                               Expanded(
                                 child: _Seg(
                                   done: done(k),
@@ -375,7 +462,7 @@ class _RunHead extends StatelessWidget {
                         ),
                         if (plus >= 0 && plus < n)
                           Positioned(
-                            left: plus * (w + 4) + w / 2 - 20,
+                            left: plus * (w + gap) + w / 2 - 20,
                             width: 40,
                             top: -6,
                             child: IgnorePointer(
@@ -623,7 +710,7 @@ class _CardView extends StatelessWidget {
     final checking = it.st == 'check';
     // the card takes the room the screen has (head, pills, buttons and the tab bar around it)
     final mq = MediaQuery.of(context);
-    final room = mq.size.height - mq.padding.vertical - 370 - 80 * (mq.textScaler.scale(1) - 1).clamp(0, 1);
+    final room = mq.size.height - mq.padding.vertical - 268 - 80 * (mq.textScaler.scale(1) - 1).clamp(0, 1);
     final h = checking ? 230.0 : room.clamp(228.0, 520.0);
     final front = _Face(
       child: Stack(
@@ -717,7 +804,7 @@ class _CardView extends StatelessWidget {
       final row = Row(
         children: [
           Expanded(
-            child: _BigBtn(t.fcDont, color: p.sky.badBg, fg: p.bad, onTap: () => R.cardDont(it)),
+            child: _BigBtn(t.fcDont, color: Color.lerp(p.sky.badBg, p.surface, .12)!, fg: p.bad, onTap: () => R.cardDont(it)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1350,7 +1437,19 @@ class _QViewState extends State<_QView> {
   final _in = TextEditingController();
   final _focus = FocusNode();
   final _nextKey = GlobalKey();
-  bool _shown = false;
+
+  /// the finger stopped the way on after a right answer: the sheet stays until Next
+  bool _held = false;
+
+  /// a right answer goes on by itself: not with a screen reader, not when there is something to read about it
+  bool _auto(BuildContext context, Item it) =>
+      quizAutoOn &&
+      app.quizAuto &&
+      !_held &&
+      it.ok == true &&
+      it.alt is! Word &&
+      it.q != 'u' &&
+      !MediaQuery.accessibleNavigationOf(context);
 
   @override
   void initState() {
@@ -1391,7 +1490,12 @@ class _QViewState extends State<_QView> {
     final ok = it.ok == true;
     // the prompt sits alone in its glass card; the answers come below it, near the thumb (typing and putting
     // pieces in order stay inside the card)
-    if (q == 'u') return _speakQ(context, it);
+    if (q == 'u') {
+      return SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.paddingOf(context).bottom + 24),
+        child: _speakQ(context, it),
+      );
+    }
     final card = <Widget>[];
     final below = <Widget>[];
     final aid = r.mock != null ? 'mock' : 'practice';
@@ -1516,15 +1620,14 @@ class _QViewState extends State<_QView> {
         }
       } else {
         for (var i = 0; i < n; i++) {
-          if (i > 0) below.add(const SizedBox(height: 10));
+          // after a miss only the two that matter stay: the answer and the learner's own pick
+          if (ans && !ok && i != it.ans && i != it.pick) continue;
+          if (below.isNotEmpty) below.add(const SizedBox(height: 10));
           below.add(opt(i));
         }
       }
     }
-    if (ans && !_shown) {
-      _shown = true;
-      _toEnd();
-    }
+    if (!r.exam) return _fit(context, it, card, below, ans, ok);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1545,7 +1648,6 @@ class _QViewState extends State<_QView> {
           ),
         ),
         if (below.isNotEmpty) ...[const SizedBox(height: 16), ...below],
-        if (ans) _feedback(context, it, ok),
       ],
     );
   }
@@ -1642,165 +1744,264 @@ class _QViewState extends State<_QView> {
     );
   }
 
-  Widget _feedback(BuildContext context, Item it, bool ok) {
+  /// practice: the question fills the top, the answers sit low (the thumb's side), what follows the answer stands on
+  /// the bottom edge, so nothing scrolls away and Next never moves
+  Widget _fit(BuildContext context, Item it, List<Widget> card, List<Widget> below, bool ans, bool ok) {
+    final p = Th.pal(context);
+    final q = it.q!;
+    final boxed = q == 'p' || q == 'wo' || q == 'wh' && it.typed;
+    final prompt = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: card);
+    final auto = ans && _auto(context, it);
+    final pad = MediaQuery.paddingOf(context).bottom;
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) {
+        if (auto) setState(() => _held = true);
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: LayoutBuilder(
+              builder: (c, bc) => SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, ans ? 14 : pad + 22),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: math.max(0, bc.maxHeight - 12 - (ans ? 14 : pad + 22))),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const SizedBox.shrink(),
+                      if (boxed)
+                        Glass(
+                          solid: true,
+                          radius: 28,
+                          padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+                          child: prompt,
+                        )
+                      else
+                        // straight on the page: a soft light of paper behind it keeps it readable on every painting
+                        CustomPaint(
+                          painter: PaperLight(p.bg),
+                          child: Padding(padding: const EdgeInsets.symmetric(vertical: 26), child: prompt),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: below),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (auto)
+            _AutoNext(
+              onDone: () {
+                if (mounted && identical(app.runner.run?.cur, it) && app.screen == r.mode) app.runner.next();
+              },
+            )
+          else if (ans)
+            _sheet(context, it, ok),
+        ],
+      ),
+    );
+  }
+
+  /// what follows an answer, on the bottom edge: the word and its meaning, the pick, a sentence, Next
+  Widget _sheet(BuildContext context, Item it, bool ok) {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
     final R = app.runner;
     final q = it.q;
+    final d = it.d;
     final picked = !ok && q != 's' && q != 'p' && q != 't' && it.words != null && (it.pick ?? -1) >= 0
         ? it.words![it.pick!]
         : null;
     final amb = q == 'c' && !ok && picked != null && !it.heard && R.ambLeft() > 0;
-    // the options already show right and wrong; words are added only where the screen can't show it
-    final note = <Widget>[
-      if (q == 'p')
-        Text(
-          ok ? t.ok : t.ng,
-          textAlign: TextAlign.center,
-          style: F.s(17, w: FontWeight.w800, c: ok ? p.good : p.bad),
-        ),
-      if (q == 'p' && !ok) Center(child: Py(it.d, size: 18)),
-      if (q == 'p' && !ok && it.timedOut)
-        Text(
-          t.pyToneless,
-          textAlign: TextAlign.center,
-          style: F.s(13.5, c: p.soft),
-        ),
-      if (q == 'p' && ok && it.alt is Word)
-        Rich(
-          t.pyAlt((it.alt as Word).h),
-          style: F.s(13.5, c: p.soft),
-          align: TextAlign.center,
-        ),
-      if (it.heard && q == 'c')
-        Text(
-          t.ambDone,
-          textAlign: TextAlign.center,
-          style: F.s(13.5, w: FontWeight.w700, c: p.soft),
-        ),
-      if (picked != null && !(it.heard && q == 'c'))
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: '${t.picked} '),
-              TextSpan(
-                text: picked.h,
-                style: F.s(16, w: FontWeight.w900, family: F.hz, c: p.fg),
-              ),
-              TextSpan(text: ' ${picked.p} · ${app.m1(picked)}'),
-            ],
-          ),
-          textAlign: TextAlign.center,
-          style: F.s(13.5, c: p.soft),
-        ),
-      if (amb)
-        Center(
-          child: TextButton(
-            onPressed: () => R.qAmbig(it),
-            child: Text(
-              t.ambBtn,
-              style: F.s(14, w: FontWeight.w700, c: th.acc),
-            ),
-          ),
-        ),
-    ];
-    final d = it.d;
-    // Show the word in a real example sentence with audio during study runs (not mock exams)
-    final showZ = d.z.isNotEmpty && r.mock == null;
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Paper(
-        radius: 28,
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    Widget line(String s) => Padding(
+      padding: const EdgeInsets.only(top: 3),
+      child: Text(s, style: F.s(14, c: p.soft, h: 1.4)),
+    );
+    final info = <Widget>[
+      Semantics(
+        liveRegion: true,
+        child: Row(
           children: [
-            Semantics(
-              liveRegion: true,
-              child: Row(
+            Expanded(
+              child: Text(
+                '${ok ? t.fbRight : t.fbNotYet}. ${app.calm.means(d.h, app.m1(d))}',
+                style: F.s(18, w: FontWeight.w800, c: ok ? p.good : p.bad, h: 1.3),
+              ),
+            ),
+            WriteBtn(d.h, pinyin: d.p, meaning: app.m1(d), size: 32),
+            if (app.canSpeak())
+              Press(
+                onTap: () => speak(d.h),
+                scale: .9,
+                label: t.listenAgain,
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Center(child: Icon2(I.speaker, size: 22, color: th.acc)),
+                ),
+              ),
+          ],
+        ),
+      ),
+      if (q == 'p' && !ok) Align(alignment: Alignment.centerLeft, child: Py(d, size: 18)),
+      if (q == 'p' && !ok && it.timedOut) line(t.pyToneless),
+      if (q == 'p' && ok && it.alt is Word) Rich(t.pyAlt((it.alt as Word).h), style: F.s(14, c: p.soft)),
+      if (it.heard && q == 'c') line(t.ambDone),
+      if (picked != null && !(it.heard && q == 'c')) line(app.calm.youPicked(picked.h, picked.p, app.m1(picked))),
+      if (d.z.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SoftPill(ok ? t.fbRight : t.fbNotYet, bg: ok ? p.sky.okBg : p.sky.badBg, ink: ok ? p.good : p.bad),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: d.h,
-                            style: F.s(13, family: F.hz, w: FontWeight.w700, c: p.fg),
-                          ),
-                          TextSpan(text: ' ${t.fbMeans(app.m1(d))}'),
-                        ],
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: F.s(12.5, c: p.soft),
-                    ),
-                  ),
-                  if (r.mock == null) ...[
-                    WriteBtn(d.h, pinyin: d.p, meaning: app.m1(d), size: 32),
-                    const SizedBox(width: 4),
-                  ],
-                  if (app.canSpeak())
-                    Press(
-                      onTap: () => speak(d.h),
-                      scale: .9,
-                      label: t.listenAgain,
-                      child: SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: Center(child: Icon2(I.speaker, size: 20, color: th.acc)),
-                      ),
-                    ),
+                  _FbSentence(d: d),
+                  if (app.tr(d).isNotEmpty) line(app.tr(d)),
                 ],
               ),
             ),
-            if (showZ) ...[
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-                decoration: BoxDecoration(
-                  color: p.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: p.line),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _FbSentence(d: d),
-                          if (app.tr(d).isNotEmpty) ...[
-                            const SizedBox(height: 3),
-                            Text(app.tr(d), style: F.s(13, c: p.soft, h: 1.35)),
-                          ],
-                        ],
-                      ),
-                    ),
-                    Spk(d.z, size: 30),
-                  ],
+            Spk(d.z, size: 34),
+          ],
+        ),
+      ],
+      if (amb)
+        TextButton(
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(48, 48)),
+          onPressed: () => R.qAmbig(it),
+          child: Text(t.ambBtn, style: F.s(14, w: FontWeight.w700, c: th.acc)),
+        ),
+    ];
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .56),
+      child: Enter(
+        dy: 24,
+        child: BottomPaper(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: info),
                 ),
               ),
+              const SizedBox(height: 14),
+              KeyedSubtree(
+                key: _nextKey,
+                child: MainBtn(t.next, wide: true, radius: 28, big: true, onTap: R.next),
+              ),
             ],
-            if (note.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: note),
-            ],
-            const SizedBox(height: 14),
-            KeyedSubtree(
-              key: _nextKey,
-              child: GoBtn(label: t.next, onTap: R.next, wide: true, icon: I.chevRight),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Run get r => widget.r;
+}
+
+/// a soft oval of the page's own colour behind words written on the painting: no edge, no card
+class PaperLight extends CustomPainter {
+  final Color c;
+  const PaperLight(this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final w = s.width * .62, h = s.height * .74;
+    canvas
+      ..save()
+      ..translate(s.width / 2, s.height / 2)
+      ..scale(1, h / w);
+    canvas.drawCircle(
+      Offset.zero,
+      w,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [c, c.withValues(alpha: .9), c.withValues(alpha: .55), c.withValues(alpha: 0)],
+          stops: const [0, .5, .72, 1],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: w)),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PaperLight o) => o.c != c;
+}
+
+/// tests switch the quiz's own way on off (a timer would answer for them)
+bool quizAutoOn = true;
+
+/// a right answer: a line that fills in 1.5 s, then the next question; a touch anywhere keeps the page
+class _AutoNext extends StatefulWidget {
+  final VoidCallback onDone;
+  const _AutoNext({required this.onDone});
+  @override
+  State<_AutoNext> createState() => _AutoNextState();
+}
+
+class _AutoNextState extends State<_AutoNext> with SingleTickerProviderStateMixin {
+  late final _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) widget.onDone();
+    })
+    ..forward();
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 6, 20, MediaQuery.paddingOf(context).bottom + 24),
+      child: Row(
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(app.t.fbRight, style: F.s(17, w: FontWeight.w800, c: p.good)),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: AnimatedBuilder(
+              animation: _a,
+              builder: (c, _) => ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: SizedBox(
+                  height: 4,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(child: ColoredBox(color: p.fgA(.12))),
+                      FractionallySizedBox(
+                        widthFactor: _a.value,
+                        heightFactor: 1,
+                        child: ColoredBox(color: p.good),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Flexible(
+            flex: 0,
+            child: Text(app.calm.quizHold, style: F.s(14, c: p.soft)),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// the feedback's sentence: the word in the theme's colour
@@ -1922,7 +2123,11 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
   final th = Th.of(context);
   final p = th.p;
   final t = app.t;
-  final big = math.min(80.0, math.max(56.0, MediaQuery.sizeOf(context).width * .185));
+  final wide = MediaQuery.sizeOf(context).width;
+  // practice: the word has the top of the screen to itself
+  final big = aid == 'practice'
+      ? math.min(112.0, math.max(72.0, wide * (d.h.length > 2 ? .19 : .26)))
+      : math.min(80.0, math.max(56.0, wide * .185));
   Widget lead(String s) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Text(

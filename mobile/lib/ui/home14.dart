@@ -274,7 +274,10 @@ class HomeTop14 extends StatelessWidget {
     );
     return SkyZone(
       mist: true,
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+      Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
@@ -324,8 +327,6 @@ class HomeTop14 extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: short ? 8 : 10),
-                HuhuTourAnchor(id: 'home.world', child: Rise(0, child: WorldSwitch(bct: app.bctMode))),
               ],
             ),
           ),
@@ -399,6 +400,16 @@ class HomeTop14 extends StatelessWidget {
           ),
         ],
       ),
+          SizedBox(height: short ? 8 : 10),
+          // the world at the left; in the BCT world its level at the right, one tap (Josh, 23 Dec 2026)
+          Row(
+            children: [
+              HuhuTourAnchor(id: 'home.world', child: Rise(0, child: WorldSwitch(bct: app.bctMode))),
+              if (app.bctMode) ...[const Spacer(), const Rise(0, child: BctLevelSwitch())],
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -443,6 +454,36 @@ class _Coin extends StatelessWidget {
 }
 
 /// HSK | BCT: a lens on a spring that can also be dragged
+/// BCT A or B, beside the world switch: the card, the tiles, the map and the practice follow it
+class BctLevelSwitch extends StatelessWidget {
+  const BctLevelSwitch({super.key});
+  @override
+  Widget build(BuildContext context) {
+    // Th.of: a change of the app (the level) builds it again under the const head
+    final pk = Th.of(context).p.skyInk();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: Compact(max: 1.2, child: Text(app.calm.level, style: F.s(14, w: FontWeight.w700, c: pk.fg))),
+        ),
+        const SizedBox(width: 8),
+        SegPill(
+          items: const ['A', 'B'],
+          selected: app.bctBook == 'b' ? 1 : 0,
+          height: 36,
+          onSky: true,
+          label: app.t.bwBookL,
+          onSelect: (i) {
+            Hx.tick();
+            app.setBctBook(i == 1 ? 'b' : 'a');
+          },
+        ),
+      ],
+    );
+  }
+}
+
 class WorldSwitch extends StatefulWidget {
   final bool bct;
   const WorldSwitch({super.key, required this.bct});
@@ -726,6 +767,33 @@ class _RealmMark extends StatelessWidget {
 /// the grid sign, its name, the level and an arrow that comes out of the colour. The colours drift slowly along it and
 /// a soft light passes behind the words every 8 s, on the shared clock ([qiT]: it sleeps when nobody touches the
 /// phone); with light effects or "remove animations" the button stands still.
+/// Today's card with the Chapter Map button as its head (HSK Home and BCT Home)
+class MapCard extends StatelessWidget {
+  final String tag;
+  final bool short;
+  final Widget child;
+  const MapCard({super.key, required this.tag, this.short = false, required this.child});
+  @override
+  Widget build(BuildContext context) => Glass(
+    radius: 24,
+    padding: EdgeInsets.zero,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _MapHead(tag: tag, short: short),
+          Padding(
+            padding: EdgeInsets.fromLTRB(18, short ? 11 : 16, 18, short ? 12 : 18),
+            child: child,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _MapHead extends StatelessWidget {
   final String tag;
   final bool short;
@@ -742,7 +810,7 @@ class _MapHead extends StatelessWidget {
       child: Press(
         onTap: () => app.go('syllabus'),
         scale: .98,
-        label: '${copy.titleHsk} · $tag',
+        label: '${app.bctMode ? copy.titleBct : copy.titleHsk} · $tag',
         child: RepaintBoundary(
           child: CustomPaint(
             painter: _MapPaint(m, still),
@@ -763,7 +831,8 @@ class _MapHead extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(tag, maxLines: 1, style: F.s(15, w: FontWeight.w800, c: m.on, h: 1.2)),
+                    // BCT: the level stands in its own switch above
+                    if (!app.bctMode) Text(tag, maxLines: 1, style: F.s(15, w: FontWeight.w800, c: m.on, h: 1.2)),
                     const SizedBox(width: 9),
                     CustomPaint(size: const Size(42, 26), painter: _MapArrow(m.arrow)),
                   ],
@@ -801,7 +870,7 @@ class _MapPaint extends CustomPainter {
     );
     if (still || u < .45 || u > .8) return;
     // the light: a slanted soft band, crossing in the middle of each turn
-    final e = Curves.easeInOut.transform((u - .45) / .35);
+    final e = Curves.easeInOut.transform(((u - .45) / .35).clamp(0.0, 1.0));
     final w = s.width * .34, x = -w * 1.4 + (s.width + w * 2.4) * e;
     canvas.save();
     canvas.clipRect(Offset.zero & s);
@@ -898,24 +967,7 @@ class _Today extends StatelessWidget {
     final snap = SyllabusEngine.activeSnapshot(app);
 
     // the Chapter Map button is the card's head, flush with its edges; the day's practice under it
-    Widget card(Widget child) => Glass(
-      radius: 24,
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _MapHead(tag: snap.levelTag, short: short),
-            Padding(
-              padding: EdgeInsets.fromLTRB(18, short ? 11 : 16, 18, short ? 12 : 18),
-              child: child,
-            ),
-          ],
-        ),
-      ),
-    );
+    Widget card(Widget child) => MapCard(tag: snap.levelTag, short: short, child: child);
     final title = Text(
       L10.text(t.sessP[part]),
       style: F.s(short ? 19 : 21, family: F.news, w: FontWeight.w500, c: p.fg, ls: -.2, h: 1.15),

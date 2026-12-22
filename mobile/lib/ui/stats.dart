@@ -11,15 +11,19 @@ import 'package:flutter/rendering.dart' show SemanticsProperties;
 import 'package:flutter/services.dart';
 
 import '../app/app.dart';
+import '../app/laoshi_coach.dart' show LaoshiCoach;
+import '../app/laoshi_i18n.dart' show LaoshiCopy;
 import '../app/mastery.dart';
 import '../app/native.dart';
 import '../app/speaking_i18n.dart';
+import '../app/stats_analytics.dart' show AdvStats;
 import '../data/words.dart';
 import '../i18n/l10.dart';
 import 'focus.dart';
 import 'glass.dart';
 import 'home.dart' show LevelLens;
 import 'icons.dart';
+import 'kit.dart' show FillBar, Paper;
 import 'run_view.dart' show tName;
 import 'stats_adv.dart';
 import 'theme.dart';
@@ -33,7 +37,41 @@ class StatsScreen extends StatefulWidget {
   State<StatsScreen> createState() => StatsScreenState();
 }
 
+/// what the page shows: the answer (what to do today and where you stand), the history behind it, the data itself
+enum StatsView { main, more, data }
+
 class StatsScreenState extends State<StatsScreen> {
+  /// kept while the app runs, back to [StatsView.main] when the page is left
+  StatsView view = StatsView.main;
+
+  /// the page now open, for the header above (the Soul Sea's)
+  static final sub = ValueNotifier(StatsView.main);
+
+  void _show(StatsView v) {
+    sub.value = v;
+    setState(() {
+      view = v;
+      confirm = hist = false;
+      sel = null;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  bool get _here => (app.screen == 'soul' || app.screen == 'stats') && app.soulTab == 1;
+
+  /// the tab keeps this page while another is open: it starts from its first page again, and gives Back away
+  void _onApp() {
+    if (!mounted || _here) return;
+    if (app.backHook == _back) app.backHook = null;
+    if (view != StatsView.main) _show(StatsView.main);
+  }
+
+  bool _back() {
+    if (view == StatsView.main || !_here) return false;
+    _show(StatsView.main);
+    return true;
+  }
+
   int lv = app.level;
   String? sel;
   bool confirm = false, hist = false;
@@ -47,6 +85,8 @@ class StatsScreenState extends State<StatsScreen> {
   @override
   void initState() {
     super.initState();
+    app.addListener(_onApp);
+    WidgetsBinding.instance.addPostFrameCallback((_) => sub.value = view);
     if (rsOpen) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final c = researchKey.currentContext;
@@ -57,6 +97,8 @@ class StatsScreenState extends State<StatsScreen> {
 
   @override
   void dispose() {
+    app.removeListener(_onApp);
+    if (app.backHook == _back) app.backHook = null;
     _scroll.dispose();
     super.dispose();
   }
@@ -72,6 +114,11 @@ class StatsScreenState extends State<StatsScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
       });
+    }
+    if (view != StatsView.main && _here) {
+      app.backHook = _back;
+    } else if (app.backHook == _back) {
+      app.backHook = null;
     }
     final detailColor = p.dark ? p.fg : p.soft;
     final arr = app.by(lv);
@@ -94,6 +141,23 @@ class StatsScreenState extends State<StatsScreen> {
               Capsule(title: t.stTitle),
               const SizedBox(height: 12),
             ],
+            if (view == StatsView.main) _StatsMain(onShow: _show),
+            if (view == StatsView.data) ...[
+              Glass(
+                radius: 22,
+                padding: const EdgeInsets.all(2),
+                child: LevelLens(
+                  level: lv,
+                  onPick: (l) => setState(() {
+                    lv = l;
+                    confirm = false;
+                  }),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Paper(child: _foot(context)),
+            ],
+            if (view == StatsView.more) ...[
             const AdvStatsSection(),
             const SizedBox(height: 14),
             Glass(
@@ -168,6 +232,8 @@ class StatsScreenState extends State<StatsScreen> {
             ),
             const SizedBox(height: 12),
             _Scale(big: th.fs >= 1.15),
+            const SizedBox(height: 10),
+            Text(t.rsNote, style: F.s(13.5, c: p.soft, h: 1.45)),
             const SizedBox(height: 14),
             const _Insights(),
             const SizedBox(height: 14),
@@ -185,8 +251,7 @@ class StatsScreenState extends State<StatsScreen> {
                 for (var u = 1; u <= (app.vocab.units[lv] ?? 1); u++) _unit(context, arr.where((x) => x.u == u).toList(), u),
               ],
             ),
-            const SizedBox(height: 10),
-            _foot(context),
+            ],
           ],
         ),
         Positioned(
@@ -289,7 +354,7 @@ class StatsScreenState extends State<StatsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(t.rsNote, style: F.s(13.5, c: p.soft, h: 1.45)),
+        Text(app.calm.dataWarn, style: F.s(15, c: p.fg, h: 1.45)),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -301,12 +366,216 @@ class StatsScreenState extends State<StatsScreen> {
               label: t.rsAsk(lv),
               child: Glass(
                 radius: 999,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
                 child: Text(t.rsAsk(lv), style: F.s(13, w: FontWeight.w700, c: p.bad)),
               ),
             ),
-            GhostBtn(t.histDel, fontSize: 13, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), onTap: () => setState(() => hist = true)),
+            GhostBtn(t.histDel, fontSize: 13, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15), onTap: () => setState(() => hist = true)),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// the first page: today's answer with its button, three numbers, the levels, two ways on
+class _StatsMain extends StatelessWidget {
+  final ValueChanged<StatsView> onShow;
+  const _StatsMain({required this.onShow});
+
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final cc = app.calm;
+    final adv = app.memo('advStats', () => AdvStats.compute(app.lm));
+    final due = adv.forecast7.isEmpty ? 0 : adv.forecast7.first;
+    final f = app.memo('coachForget', () => LaoshiCoach.forget(app));
+    final days = app.memo('streak', app.lm.streak).days;
+    final wd = AdvStats.isoWeekdayOf(adv.todayEpochDay);
+    final names = LaoshiCopy(app.lang).dayShort(wd, adv.forecast7.length);
+    final most = adv.forecast7.fold<int>(1, math.max);
+    final base = app.lm.baseLevel();
+    // the levels begun and the next one
+    final levels = [
+      for (final l in app.vocab.levels)
+        if (l <= math.max(3, base + 1)) l,
+    ];
+    Widget h(String s) => Padding(
+      padding: const EdgeInsets.fromLTRB(4, 20, 4, 9),
+      child: Semantics(header: true, child: Text(s, style: F.s(14.5, w: FontWeight.w700, c: p.fg))),
+    );
+    Widget num(String v, String l) => Expanded(
+      child: MergeSemantics(
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(v, maxLines: 1, style: F.s(23, w: FontWeight.w800, c: p.fg, feat: F.tab, h: 1.2)),
+            ),
+            const SizedBox(height: 2),
+            Text(l, textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.3)),
+          ],
+        ),
+      ),
+    );
+    Widget way(String a, String b, StatsView v, {bool last = false}) => Press(
+      onTap: () => onShow(v),
+      scale: .985,
+      label: '$a, $b',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 60),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: p.line))),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(a, style: F.s(16, w: FontWeight.w800, c: p.fg)),
+                  Text(b, style: F.s(13.5, c: p.soft, h: 1.35)),
+                ],
+              ),
+            ),
+            Icon2(I.chevRight, size: 17, color: p.soft),
+          ],
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Paper(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  due > 0 ? cc.dueToday(due) : cc.dueNone,
+                  style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.3),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Semantics(
+                label: [for (var i = 0; i < adv.forecast7.length; i++) '${names[i]} ${adv.forecast7[i]}'].join(', '),
+                child: ExcludeSemantics(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (var i = 0; i < adv.forecast7.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 7),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              FittedBox(
+                                child: Text(
+                                  adv.forecast7[i] > 0 ? '${adv.forecast7[i]}' : ' ',
+                                  style: F.s(13.5, w: FontWeight.w800, c: p.fg, feat: F.tab),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Container(
+                                height: math.max(4, 62 * adv.forecast7[i] / most),
+                                decoration: BoxDecoration(
+                                  color: i == 0 ? th.acc : th.acc.withValues(alpha: .38),
+                                  borderRadius: BorderRadius.circular(7),
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  names[i],
+                                  maxLines: 1,
+                                  style: F.s(12.5, w: i == 0 ? FontWeight.w800 : FontWeight.w500, c: i == 0 ? p.fg : p.soft),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              if (due > 0) ...[
+                const SizedBox(height: 14),
+                MainBtn(
+                  cc.reviewNow,
+                  wide: true,
+                  radius: 26,
+                  onTap: () {
+                    app.setStudy('hsk');
+                    app.startPreemptReview(count: math.min(20, due));
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+        h(cc.memoryT),
+        Paper(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              num(f.words == 0 ? '–' : '${f.known}%', cc.kKnown),
+              num(adv.acc14Pct == null ? '–' : '${adv.acc14Pct}%', cc.kRight),
+              num(app.fmt(days), cc.kDays),
+            ],
+          ),
+        ),
+        h(cc.whereT),
+        Paper(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final l in levels)
+                () {
+                  final s = app.summary(app.by(l));
+                  final pct = s.n == 0 ? 0 : s.p.floor();
+                  return MergeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 62 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
+                            child: Text('HSK $l', style: F.s(15, w: FontWeight.w600, c: p.fg)),
+                          ),
+                          Expanded(
+                            child: FillBar(value: pct / 100, color: pct >= 50 ? p.good : p.gold, track: p.fgA(.10), height: 8),
+                          ),
+                          SizedBox(
+                            width: 52 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
+                            child: Text(
+                              '$pct%',
+                              textAlign: TextAlign.right,
+                              style: F.s(15, w: FontWeight.w800, c: p.fg, feat: F.tab),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }(),
+              const SizedBox(height: 4),
+              Text(cc.whereD, style: F.s(13.5, c: p.soft)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Paper(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          child: Column(
+            children: [
+              way(cc.moreT, cc.moreD, StatsView.more),
+              way(cc.dataT, cc.dataD, StatsView.data, last: true),
+            ],
+          ),
         ),
       ],
     );

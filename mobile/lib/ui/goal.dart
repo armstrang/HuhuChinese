@@ -10,6 +10,8 @@ import '../app/app.dart';
 import '../app/native.dart';
 import '../engine/learn.dart';
 import 'glass.dart';
+import 'icons.dart';
+import 'kit.dart' show Hit48;
 import 'sheet.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -38,6 +40,7 @@ class _GoalState extends State<_Goal> {
   late Map<String, dynamic> rem;
   final medKey = GlobalKey();
   bool notifOK = true;
+  bool _lvOpen = false, _more = false;
 
   @override
   void initState() {
@@ -177,16 +180,46 @@ class _GoalState extends State<_Goal> {
     }
     final chips = g['pace'] == 'min' ? minChips : newChips;
     final list = chips.contains(g['n']) ? chips : ([...chips, (g['n'] as num).toInt()]..sort());
-    final fcBg = cls == 'good'
-        ? Color.alphaBlend(p.good.withValues(alpha: .13), p.surface)
-        : cls == 'bad'
-        ? Color.alphaBlend(p.bad.withValues(alpha: .12), p.surface)
-        : p.fgA(.06);
     final dt = DateTime.parse(g['date'] as String);
+    final cc = app.calm;
+    final open = _more || widget.focus == 'rest';
+    final behind = cls == 'bad';
+    final line = bad || !tgt || pl.status == 'review' || pl.status == 'examweek' || behind
+        ? fc
+        : cc.goalLine(pl.newPerDay, pl.revPerDay, (g['lv'] as num).toInt(), pl.finish != null ? app.dateS(pl.finish!) : null);
+    // the parts set once and seldom touched again, in one line
+    final paceS = switch (g['pace']) {
+      'min' => t.gMinN(g['n'] as num),
+      'new' => t.gNewN(g['n'] as num),
+      _ => cc.paceAuto,
+    };
+    final rests = rest.isEmpty ? cc.noRest : cc.restOn([for (final w in rest) app.wkName(w, long: true)]);
+    Widget field(String label, String text, VoidCallback? tap, {bool on = false}) => Press(
+      onTap: tap,
+      scale: .98,
+      label: '$label: $text',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: p.sunk.withValues(alpha: .7),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: on ? th.acc : p.line, width: on ? 1.6 : 1),
+        ),
+        child: Row(
+          children: [
+            Expanded(child: Text(text, style: F.s(16, w: FontWeight.w600, c: p.fg))),
+            Icon2(I.chev, size: 14, color: p.soft),
+          ],
+        ),
+      ),
+    );
+    final lvField = field(t.gLv, 'HSK ${g['lv']}', () => setState(() => _lvOpen = !_lvOpen), on: _lvOpen);
+    final dateField = field(g['t'] == 'exam' ? t.gDateExam : t.gDate, app.dateS(dt), () => _pickDate(dt));
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
     return SheetBody(
       title: t.gT,
       children: [
-        Text(t.gLead, style: F.s(13.5, c: p.soft, h: 1.45)),
         if (widget.first && lm.lvInfo == null && lm.canTest())
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -204,9 +237,45 @@ class _GoalState extends State<_Goal> {
               ),
             ),
           ),
-        sec(t.gWhat, [row([seg('t', 'level', t.gLevel), seg('t', 'exam', t.gExam), seg('t', 'none', t.gNone)])]),
+        // the outcome first, and live: every choice below changes it at once
+        Semantics(
+          liveRegion: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!bad)
+                Text(
+                  cc.minADay(pl.minutes),
+                  style: F.s(34, w: FontWeight.w800, c: behind ? p.bad : p.fg, h: 1.15, ls: -.5),
+                ),
+              const SizedBox(height: 5),
+              Rich(line, style: F.s(15, c: behind || bad ? p.bad : p.fg, h: 1.5)),
+              if (fixes.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Wrap(spacing: 6, runSpacing: 6, children: fixes),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Container(height: 1, color: p.line),
+        sec(t.gWhat, [row([seg('t', 'exam', t.gExam), seg('t', 'level', t.gLevel), seg('t', 'none', t.gNone)])]),
         if (tgt) ...[
-          sec(t.gLv, [
+          if (big) ...[
+            sec(t.gLv, [lvField]),
+            sec(g['t'] == 'exam' ? t.gDateExam : t.gDate, [dateField]),
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 5, child: sec(t.gLv, [lvField])),
+                const SizedBox(width: 10),
+                Expanded(flex: 8, child: sec(g['t'] == 'exam' ? t.gDateExam : t.gDate, [dateField])),
+              ],
+            ),
+          if (_lvOpen) ...[
+            const SizedBox(height: 8),
             for (var r0 = 0; r0 < app.vocab.levels.length; r0 += 6)
               Padding(
                 padding: EdgeInsets.only(top: r0 > 0 ? 6 : 0),
@@ -218,32 +287,33 @@ class _GoalState extends State<_Goal> {
                       const Expanded(child: SizedBox()),
                 ]),
               ),
-          ]),
-          sec(g['t'] == 'exam' ? t.gDateExam : t.gDate, [
-            Press(
-              onTap: () async {
-                final first = lm.dayAfter(1);
-                final d = await showDatePicker(
-                  context: context,
-                  firstDate: first,
-                  lastDate: DateTime(first.year + 6),
-                  initialDate: dt.isBefore(first) ? first : dt,
-                );
-                if (!mounted) return;
-                if (d != null) setState(() => g['date'] = LM.isoDay(d));
-              },
-              scale: .99,
-              label: '${g['t'] == 'exam' ? t.gDateExam : t.gDate}: ${app.dateS(dt)}',
-              child: Glass(
-                solid: true,
-                radius: 13,
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Align(alignment: Alignment.centerLeft, child: Text(app.dateS(dt), style: F.s(15, c: p.fg))),
-              ),
-            ),
-          ]),
+          ],
         ],
+        const SizedBox(height: 10),
+        Press(
+          onTap: () => setState(() => _more = !open),
+          scale: .985,
+          label: '${cc.paceRest}, $paceS, $rests',
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 60),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(cc.paceRest, style: F.s(16, w: FontWeight.w800, c: p.fg)),
+                      Text('$paceS, $rests', style: F.s(14, c: p.soft, h: 1.35)),
+                    ],
+                  ),
+                ),
+                RotatedBox(quarterTurns: open ? 2 : 0, child: Icon2(I.chev, size: 15, color: p.soft)),
+              ],
+            ),
+          ),
+        ),
+        if (open) ...[
         sec(t.gPace, [
           row([seg('pace', 'min', t.gMin), seg('pace', 'new', t.gNew), if (tgt) seg('pace', 'auto', t.gAuto)]),
           if (g['pace'] != 'auto')
@@ -264,21 +334,6 @@ class _GoalState extends State<_Goal> {
               ),
             ),
         ]),
-        Semantics(
-          liveRegion: true,
-          child: Container(
-            margin: const EdgeInsets.only(top: 14),
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-            decoration: BoxDecoration(color: fcBg, borderRadius: BorderRadius.circular(14)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Rich(fc, style: F.s(13.5, c: p.fg, h: 1.45)),
-                if (fixes.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 9), child: Wrap(spacing: 6, runSpacing: 6, children: fixes)),
-              ],
-            ),
-          ),
-        ),
         if (app.canRemind)
           sec(t.remT, [
             Row(
@@ -361,17 +416,31 @@ class _GoalState extends State<_Goal> {
           ]),
           Padding(padding: const EdgeInsets.only(top: 8), child: Rich(t.medNote, style: F.s(13.5, c: p.soft, h: 1.45))),
         ]),
+        ],
         const SizedBox(height: 14),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            GhostBtn(widget.first ? t.gSkip : t.cancel, onTap: () => Navigator.of(context).pop()),
-            const SizedBox(width: 8),
-            GhostBtn(t.gSave, pri: true, onTap: bad ? null : save),
-          ],
-        ),
+        MainBtn(cc.saveGoal, wide: true, radius: 28, big: true, fit: true, onTap: bad ? null : save),
+        if (widget.first)
+          Center(
+            child: Press(
+              onTap: () => Navigator.of(context).pop(),
+              label: t.gSkip,
+              child: Hit48(Text(t.gSkip, style: F.s(14.5, w: FontWeight.w800, c: th.acc))),
+            ),
+          ),
       ],
     );
+  }
+
+  Future<void> _pickDate(DateTime dt) async {
+    final first = app.lm.dayAfter(1);
+    final d = await showDatePicker(
+      context: context,
+      firstDate: first,
+      lastDate: DateTime(first.year + 6),
+      initialDate: dt.isBefore(first) ? first : dt,
+    );
+    if (!mounted) return;
+    if (d != null) setState(() => g['date'] = LM.isoDay(d));
   }
 }
 
@@ -408,7 +477,7 @@ class _GSeg extends StatelessWidget {
           padding: pill ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
           alignment: pill ? null : Alignment.center,
           decoration: BoxDecoration(
-            color: on ? c : p.surface.withValues(alpha: p.dark ? .5 : .75),
+            color: on ? c : p.sunk.withValues(alpha: p.dark ? .5 : .7),
             borderRadius: BorderRadius.circular(pill ? 999 : 13),
             border: Border.all(color: on ? Colors.transparent : p.gEdge),
           ),

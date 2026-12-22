@@ -176,6 +176,22 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   - Koleksi: the newest rewards, the three nearest (one per kind of effort), then a sheet per group.
   - Ujian: "56%" only in the ring; the paper's size beside it. Realm sheet: name, path (tap a realm for its story), one
     bar, one piece of advice. The word list (Daftar) stays as it was: Josh did not want it changed.
+- **Seven screens redrawn (Josh, 22 Dec 2026: "saya suka perbaikan ini, implementasikan semaksimal mungkin")**: texts in
+  `app/calm_i18n.dart` (`app.calm`), shots `redesign_test` (`rd-*`: light, dark, 360×680, 160 % text; look at them).
+  - Quiz/Cards/session while running (`_live()` in run_view): no tab bar, `_LiveHead` (✕, segments, count, tune), feedback in
+    one sheet at the bottom. A right answer goes on after 1.5 s (`_AutoNext`; a touch holds it; `app.quizAuto`, ui key `qa`,
+    Settings switch; `quizAutoOn` is false in all tests through `test/flutter_test_config.dart`). Toasts go to the top there.
+  - Chapter Map: level row, `HandScroll` filling the room, `_ChapterCard` with one button; 你 is `MePill`. No `MeRow`,
+    phase strip or mascot. HSKK: `_LevelPill`, three modes, one `_MicCard`.
+  - BCT Home: `BctLevelSwitch` (A | B) beside HSK | BCT; `app.setBctBook` keeps it (ui key `bb`).
+  - Laoshi: `app/laoshi_coach.dart` (`LaoshiCoach`: `find` = a cause (tone, initial, final, shape) behind ≥5 wrong answers of
+    7/14/30 days, ≥2 with a pair; `plan` 5/10/20 min; one round = `Run.coach`; `finish` measures before/after: solved =
+    ≥80 % over two days, no gain after two days = the other way of asking). Notes in `note['lh']` (`tr` tracks, `no`
+    dismissed 14 days, `ok` solved, `mn` minutes), this phone only. Too little data = it says so, never a guess. Pages in
+    `ui/laoshi.dart` + `laoshi_pages.dart`; `laoshi_coach_test`.
+  - Statistics (`StatsView` main/more/data in stats.dart): today's reviews and one button, three numbers, levels; history and
+    word map on one page, deleting on another. Study goal: the result first and live; amount, reminder and rest days fold.
+  - Never write "FSRS" where users read it: "jadwal ulangan" / "reviews". Daftar kata stays as it was.
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left
   (`sheen`), a white glow inside the edge (top-weighted on dark), a rim bright along the top with a glint at the
@@ -453,8 +469,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **What's new**: after an update, existing learners see a short tour once (`openNews`, `t.news`, `whatsNewId` in
   settings.dart, the id seen in `note['wn']`; a first start marks it seen). When an update brings something worth telling,
   replace `news` in all four languages and bump `whatsNewId`; an empty `news` shows nothing.
-- **你 on the Chapter Map** (`ui/me_row.dart`): a row under the level chips (HSK 1–6, not BCT or stage 0) with 你's picture
-  and name, Ganti (opens `openMeSheet`) and a ? that explains who 你 is. The profile no longer stands in front of the
+- **你 on the Chapter Map** (`ui/me_row.dart`): `MePill` (HSK 1–6, not BCT or stage 0) with 你's picture and name; a tap
+  explains who 你 is and offers the change (`openMeHelp`). The profile no longer stands in front of the
   first lesson: until it is set, lines use `Me.filler` (male, 小明). The chapter sheet always offers the change.
 - **HSK 1–2 meanings** (`App.zhAid` = realm ≤ 2): Chinese labels get words beside them: the exam hero's 听力/阅读/书写
   (paper level ≤ 2), the 对/错 seal's caption (`zhOk`/`zhNg`), the stage on Home's realm line and `app.stageName` in the

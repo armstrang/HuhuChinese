@@ -200,11 +200,11 @@ void main() {
       expect(find.text('Conversation'), findsOneWidget);
       await t.tap(find.text('Conversation'));
       await t.pump(const Duration(milliseconds: 400));
-      expect(find.text("Today's situation"), findsOneWidget);
+      expect(find.text(app.calm.hkStart), findsWidgets);
       await t.tap(find.text('Shadowing'));
       await t.pump(const Duration(milliseconds: 400));
       expect(find.text("Today's sentence"), findsOneWidget);
-      await t.tap(find.descendant(of: find.byType(SegPill), matching: find.text('HSKK')));
+      await t.tap(find.descendant(of: find.byType(SegPill), matching: find.text(app.calm.hubHskk)));
       await t.pump(const Duration(milliseconds: 400));
 
       // 2. HSK Shadowing shows HSK 1-6 only (NOT BCT A/B) and hides pinyin on HSK 4.
@@ -259,6 +259,11 @@ void main() {
       await t.pump(const Duration(milliseconds: 500));
       expect(app.soulTab, 1);
       expect(find.text('Statistics'), findsOneWidget);
+      expect(find.text(app.calm.memoryT), findsOneWidget);
+      await t.ensureVisible(find.text(app.calm.moreT));
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.text(app.calm.moreT));
+      await t.pump(const Duration(milliseconds: 400));
       expect(find.text('12-Week Activity Heatmap'), findsOneWidget);
       expect(find.text('Less'), findsOneWidget);
       expect(find.text('More'), findsOneWidget);
@@ -267,11 +272,19 @@ void main() {
 
       // 6. Route 'stats' opens the single unified Soul Sea -> Statistics tab (zero duplicate page).
       app.go('home');
-      await t.pump(const Duration(milliseconds: 300));
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 100)); // the page has left
+      }
+      expect(app.backHook, isNull, reason: 'Home has Back for itself');
       app.go('stats');
       await t.pump(const Duration(milliseconds: 500));
       expect(app.soulTab, 1);
       expect(find.text('Soul Sea'), findsWidgets);
+      expect(find.text(app.calm.memoryT), findsOneWidget);
+      await t.ensureVisible(find.text(app.calm.moreT));
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.text(app.calm.moreT));
+      await t.pump(const Duration(milliseconds: 400));
       expect(find.text('12-Week Activity Heatmap'), findsOneWidget);
 
       // Collapsible HSK Word Map header appears and can expand cleanly.

@@ -14,86 +14,51 @@ import 'sheet.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-class MeRow extends StatelessWidget {
+class MePill extends StatelessWidget {
   /// called after the profile sheet closed, so the page can show the new name
   final VoidCallback onChanged;
-  const MeRow({super.key, required this.onChanged});
+  const MePill({super.key, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
     final set = Me.of(app);
     final me = Me.filler(app);
     final pic = ArtStore.I.has(ArtImg.personPath(me.art));
-    void change() => openMeSheet(context).then((_) => onChanged());
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
-      decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(16)),
-      child: Row(
-        children: [
-          Expanded(
-            child: Press(
-              onTap: change,
-              label: '${set?.label ?? '你'}. ${set == null ? t.meRowNew(me.callName) : t.meRowSub}. ${t.meChange}',
-              child: Row(
-                children: [
-                  ExcludeSemantics(
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: th.acc.withValues(alpha: .14)),
-                      child: pic
-                          ? ClipOval(child: ArtImg.person(me.art, size: 44))
-                          : Text('你', style: F.s(22, w: FontWeight.w900, family: F.hz, c: th.acc)),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ExcludeSemantics(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            set == null ? '你' : '你 · ${me.callName}',
-                            style: F.s(15, w: FontWeight.w800, family: F.hz, c: p.fg),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            set == null ? t.meRowNew(me.callName) : t.meRowSub,
-                            style: F.s(13, c: p.soft, h: 1.3),
-                          ),
-                          // under the text, so large text keeps the whole width (the row is the tap target)
-                          const SizedBox(height: 3),
-                          Text(t.meChange, style: F.s(14, w: FontWeight.w700, c: th.acc)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+    return Press(
+      // who 你 is comes first, with the button that changes it
+      onTap: () => openMeHelp(context, onChanged),
+      scale: .95,
+      label: '${set?.label ?? '你'}. ${app.t.meHelpL}',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+        child: ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: th.p.sky.pc),
+                child: pic
+                    ? ClipOval(child: ArtImg.person(me.art, size: 34))
+                    : Text('你', style: F.s(17, w: FontWeight.w900, family: F.hz, c: th.p.sky.onPc, h: 1)),
               ),
-            ),
-          ),
-          Press(
-            onTap: () => openMeHelp(context, onChanged),
-            label: t.meHelpL,
-            child: SizedBox(
-              width: 48,
-              height: 48,
-              child: Center(
-                child: Container(
-                  width: 28,
-                  height: 28,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: th.acc, width: 1.6)),
-                  child: Text('?', style: F.s(15, w: FontWeight.w800, c: th.acc, h: 1)),
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 96),
+                child: Text(
+                  me.callName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: F.s(15, w: FontWeight.w800, family: F.hz, c: th.p.fg),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

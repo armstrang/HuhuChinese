@@ -385,6 +385,8 @@ class I {
     fill: ['M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'],
     dots: [(18.5, 4.5, 1.3), (21.2, 8.6, .85)],
   );
+  /// what a round is made of (level, type, length)
+  static const sliders = Ic(stroke: ['M4 8h9M19 8h1M4 16h1M11 16h9M16 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6M8 13.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6'], width: 2);
   static const close = Ic(stroke: ['M6 6l12 12M18 6 6 18'], width: 2.4);
 
   // settings rows

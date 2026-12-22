@@ -20,15 +20,12 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/bct_rank.dart';
-import '../app/syllabus.dart';
-import '../app/syllabus_i18n.dart';
 import 'bct_stats.dart' show RankSeal, rankMeaning, stageName;
 import 'glass.dart';
 import 'icons.dart';
 import 'motion.dart';
 import 'sheet.dart';
 import 'theme.dart';
-import 'widgets.dart';
 import 'word_city.dart' show CityHooks;
 
 /// what the BCT progress was when a practice began; the tower shows the gain when it comes back
@@ -123,8 +120,6 @@ class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMix
 
     final label = '${t.brTitle}: ${rankMeaning(i.rank)}, ${stageName(i.stage)}. ${line(i.solid)}';
 
-    const zh = ['初', '中', '后', '圆'];
-    const seg = [(0.0, .25), (.25, .5), (.5, .8), (.8, 1.0)];
     return AnimatedBuilder(
       animation: Listenable.merge([_g, _chip]),
       builder: (c, _) {
@@ -167,7 +162,7 @@ class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMix
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '${rankMeaning(i.rank)}, ${t.bsBook(app.bctBook.toUpperCase())}',
+                                rankMeaning(i.rank),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: F.s(14.5, w: FontWeight.w600, c: pk.fg, h: 1.25).copyWith(shadows: shadow),
@@ -175,8 +170,6 @@ class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMix
                             ],
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        const _BizSeal(),
                       ],
                     ),
                   ),
@@ -248,114 +241,11 @@ class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMix
                 ),
               ],
             ),
-            const SizedBox(height: 18),
-            // the band: opens the 3D Business Syllabus Path (no duplicate openRankPath door)
-            SkyZone(
-              mist: true,
-              child: Builder(
-                builder: (ctx) {
-                  final copy = SyllabusCopy(app.lang);
-                  final snap = SyllabusEngine.activeSnapshot(app);
-                  return Press(
-                    onTap: () => app.go('syllabus'),
-                    scale: .975,
-                    label: '${copy.titleBct}. ${snap.chapterTag} ${snap.chapterTitle}',
-                    child: Glass(
-                      radius: 22,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 44),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          '${t.bsBook(app.bctBook.toUpperCase())} · ${snap.chapterTag}',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: F.s(13.5, w: FontWeight.w800, c: pk.fg),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text('· ${copy.mapBtn} ›', style: F.s(11.5, w: FontWeight.w700, c: pk.fg)),
-                                    ],
-                                  ),
-                                  Text(
-                                    snap.chapterTitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: F.s(12, c: pk.fg),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            for (var k = 0; k < 4; k++) ...[
-                              if (k > 0) const SizedBox(width: 6),
-                              Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                              SizedBox(
-                                width: 28,
-                                child: StackBar([
-                                  (((prog - seg[k].$1) / (seg[k].$2 - seg[k].$1)).clamp(0.0, 1.0), p.sky.goldBar),
-                                ], height: 4),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                zh[k],
-                                textScaler: TextScaler.noScaling,
-                                style: F.s(12, family: F.hz, w: FontWeight.w700, c: pk.fg),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              );
-                },
-              ),
-            ),
           ],
         );
       },
     );
   }
-}
-
-/// the small blue seal of the BCT world (商), top-aligned beside the rank like the stage seal beside the realm
-class _BizSeal extends StatelessWidget {
-  const _BizSeal();
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 8),
-    child: Transform.rotate(
-      angle: -.052,
-      child: Container(
-        width: 24,
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1E4F7A),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: const Color(0x66EAF2FB), width: 1.5),
-        ),
-        child: Text(
-          '商',
-          textAlign: TextAlign.center,
-          textScaler: TextScaler.noScaling,
-          style: F.s(12, w: FontWeight.w700, family: F.hz, c: const Color(0xFFEAF2FB), h: 1.15),
-        ),
-      ),
-    ),
-  );
 }
 
 /// the tower itself (prototype): five floors stacked from 实习 at the bottom, the reached ones filled with the theme's

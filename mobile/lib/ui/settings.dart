@@ -293,6 +293,14 @@ class _SettingsState extends State<_Settings> {
     }
   }
 
+  void _flipQuizAuto() {
+    Hx.tick();
+    app.quizAuto = !app.quizAuto;
+    app.saveUI();
+    app.changed();
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -422,6 +430,18 @@ class _SettingsState extends State<_Settings> {
                 child: _ManVoiceList(onPick: () => setState(() => manOpen = false)),
               ),
           ],
+          SRow(
+            icon: Icon2(I.quiz, size: 22, color: app.quizAuto ? th.acc : p.mute),
+            title: app.calm.quizAutoT,
+            sub: app.calm.quizAutoD,
+            chev: '',
+            trailing: Switch.adaptive(
+              value: app.quizAuto,
+              activeTrackColor: th.acc,
+              onChanged: (_) => _flipQuizAuto(),
+            ),
+            onTap: _flipQuizAuto,
+          ),
           SRow(
             icon: Icon2(I.speaker, size: 22, color: app.sfx ? th.acc : p.mute),
             title: t.sfxT,

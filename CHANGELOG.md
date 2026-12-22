@@ -13,6 +13,12 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - New question types, including Find in the scene, Short message and Surprise.
 - Home shows how many of the lesson's six steps you have passed, and with large text the lesson button is no longer hidden behind the tab bar.
 - A calmer look. Home opens the Chapter Map from one wide, colourful button in the colours of your theme. The chapter page, Soul Sea, Collection, Tests and the realm sheet show less at once: each number stands in one place, and the rest is a tap away.
+- Seven screens redrawn with less on them: Quiz, Chapter Map, HSKK, BCT Home, Laoshi Huhu, Statistics and Study goal.
+- Quiz: only the question, its answers and your progress. After a right answer the next question comes by itself; a touch keeps the page open, and Settings has a switch to turn it off.
+- Chapter Map: one scroll with your open chapter, its six steps and one button. BCT Home has a Level A or B switch, and your choice is kept.
+- Laoshi Huhu finds mistakes that repeat in your own answers, shows you the proof and builds one practice of 5, 10 or 20 minutes. Afterwards it checks whether the advice helped, and tries another way when it did not. It works on your phone, without internet.
+- Statistics opens with the words to review today. History, the word map and deleting data each have their own page.
+- Study goal shows the result first, and it changes as you choose.
 - The chapter page shows its dialogue as a conversation, and each tab has its own practice button.
 - Fixed: the five skill bars in the Soul Sea and the BCT statistics were always empty.
 - One story per chapter, with lesson content brought in line with the HSK 2025 syllabus. Chapters and BCT modules you already finished stay finished.

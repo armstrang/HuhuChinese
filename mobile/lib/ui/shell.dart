@@ -199,8 +199,22 @@ bool _showTabs(BuildContext context) {
       !kb &&
       !app.menuOpen &&
       !app.inExam &&
-      app.mockPick.isEmpty;
+      app.mockPick.isEmpty &&
+      !(s == 'laoshi' && laoshiSub.value) &&
+      !runLive;
 }
+
+/// a round of Cards or Quiz on its way: nothing but the question (its own bottom edge holds Next)
+bool get runLive {
+  if (app.screen != 'quiz' && app.screen != 'card') return false;
+  final r = app.runner.run;
+  // the round is made with the screen's first frame
+  if (r == null || r.mode != app.screen) return !app.mockMode;
+  return r.mock == null && (r.cur != null || r.coach != null) && r.brk == null;
+}
+
+/// screens whose main button stands on the bottom edge: a toast comes down from the top there, never over the button
+bool toastOnTop() => runLive || const ['session', 'syllabus', 'laoshi'].contains(app.screen);
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -360,11 +374,12 @@ class _ShellState extends State<Shell> {
                   ),
                 ),
               ),
-              const Positioned(
+              Positioned(
                 left: 0,
                 right: 0,
-                bottom: 0,
-                child: _Gated(child: RepaintBoundary(child: ToastHost())),
+                top: toastOnTop() ? 0 : null,
+                bottom: toastOnTop() ? null : 0,
+                child: const _Gated(child: RepaintBoundary(child: ToastHost())),
               ),
               const Positioned.fill(child: QiOver()),
               // HSK ↔ BCT: the mist wall over everything
@@ -739,6 +754,7 @@ class ToastHost extends StatelessWidget {
         final v = app.toastV.value;
         final floor = toastFloor.value;
         final tabs = _showTabs(c);
+        final top = toastOnTop();
         return IgnorePointer(
         ignoring: v == null,
         child: AnimatedSwitcher(
@@ -756,7 +772,9 @@ class ToastHost extends StatelessWidget {
               ? const SizedBox(key: ValueKey(0))
               : Padding(
                   key: ValueKey(v.id),
-                  padding: EdgeInsets.fromLTRB(24, 0, 24, math.max(bottom + (tabs ? 86 : 20), floor + 10)),
+                  padding: top
+                      ? EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(c).top + 66, 24, 0)
+                      : EdgeInsets.fromLTRB(24, 0, 24, math.max(bottom + (tabs ? 86 : 20), floor + 10)),
                   child: GestureDetector(
                     onTap: () => app.toastV.value = null,
                     child: Semantics(

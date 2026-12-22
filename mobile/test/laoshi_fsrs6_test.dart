@@ -10,6 +10,7 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/bct_prog.dart';
 import 'package:xueci/app/grammar.dart';
 import 'package:xueci/app/laoshi.dart';
+import 'package:xueci/app/laoshi_coach_i18n.dart';
 import 'package:xueci/app/laoshi_counsel.dart';
 import 'package:xueci/app/laoshi_i18n.dart';
 import 'package:xueci/data/store.dart';
@@ -163,7 +164,7 @@ void main() {
       expect(snapAfter.scrolls.firstWhere((s) => s.id == 'ear').discovered, isTrue);
       expect(snapAfter.scrolls.firstWhere((s) => s.id == 'grammar').snoozed, isTrue);
 
-      // Navigate to LaoshiScreen and exercise all 4 seals & Mirror sub-toggles
+      // Navigate to LaoshiScreen and open its three pages & the Mirror sub-toggles
       app.note['nav14'] = 1;
       app.note['back'] = app.lm.today();
       app.go('laoshi');
@@ -175,27 +176,32 @@ void main() {
       final copy = LaoshiCopy('id');
       expect(find.text(copy.brand), findsWidgets);
 
-      await t.tap(find.text(copy.sealMirror));
-      await t.pump(const Duration(milliseconds: 300));
-      expect(find.text(copy.subWeather), findsOneWidget);
+      // the page's three ways on: the mirror, the words often missed, the tools
+      final cc = CoachCopy('id');
+      Future<void> open(String label) async {
+        await t.ensureVisible(find.text(label));
+        await t.pump(const Duration(milliseconds: 200));
+        await t.tap(find.text(label));
+        await t.pump(const Duration(milliseconds: 400));
+      }
 
-      await t.tap(find.text(copy.subWeather));
-      await t.pump(const Duration(milliseconds: 300));
-      expect(find.text(copy.openSoulStats), findsOneWidget);
+      Future<void> back() async {
+        expect(app.backHook!(), isTrue);
+        await t.pump(const Duration(milliseconds: 400));
+      }
 
-      await t.tap(find.text(copy.sealMemory));
-      await t.pump(const Duration(milliseconds: 300));
+      await open(cc.wordsT);
       expect(find.text(copy.writeGridBtn), findsOneWidget);
-
-      await t.tap(find.text(copy.sealScrolls));
-      await t.pump(const Duration(milliseconds: 300));
+      await back();
+      await open(cc.toolsT);
       expect(find.text(copy.chapters[1]), findsOneWidget);
+      await back();
+      await open(cc.mirrorT);
+      expect(find.text(copy.subWeather), findsOneWidget);
+      await open(copy.subWeather);
 
       // Two-way bridge to Soul Sea focuses an element
-      await t.tap(find.text(copy.sealMirror));
-      await t.pump(const Duration(milliseconds: 300));
-      await t.tap(find.text(copy.openSoulStats));
-      await t.pump(const Duration(milliseconds: 400));
+      await open(copy.openSoulStats);
       expect(app.screen, 'soul');
 
       await t.pumpWidget(const SizedBox());
@@ -281,7 +287,9 @@ void main() {
       await t.pump(const Duration(milliseconds: 300));
 
       final cc = CounselCopy('id');
-      await t.tap(find.text(cc.heroBtnTitle));
+      await t.ensureVisible(find.text(CoachCopy('id').qMore));
+      await t.pump(const Duration(milliseconds: 200));
+      await t.tap(find.text(CoachCopy('id').qMore));
       for (var i = 0; i < 12; i++) {
         await t.pump(const Duration(milliseconds: 40));
       }
@@ -311,7 +319,6 @@ void main() {
       }
 
       expect(LaoshiCounsel.activePact(app)?.kind, CounselPactKind.toneEar);
-      expect(find.text(cc.heroPactLine(1, cc.pactName(CounselPactKind.toneEar))), findsOneWidget);
 
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 8));

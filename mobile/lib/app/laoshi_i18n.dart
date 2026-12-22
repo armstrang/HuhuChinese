@@ -162,7 +162,7 @@ class LaoshiCopy {
 
   // ---- Step Titles & Details ----
   String stepDueTitle(int n) =>
-      _t('Ulangi $n Kata Prioritas FSRS', 'Review $n FSRS Priority Words', 'ทบทวนคำเร่งด่วน FSRS $n คำ', 'Ôn $n từ ưu tiên FSRS');
+      _t('Ulang $n kata', 'Review $n words', 'ทบทวน $n คำ', 'Ôn $n từ');
   String get stepDueSub => _t(
     'Dipilih sebelum kurva ingat turun di bawah 90%',
     'Scheduled right before recall drops below 90%',
@@ -271,7 +271,7 @@ class LaoshiCopy {
   String stepBctReviewTitle(int n, String book) =>
       _t('Ulangi $n Kosakata BCT $book', 'Review $n BCT $book Words', 'ทบทวนคำศัพท์ BCT $book ($n คำ)', 'Ôn $n từ vựng BCT $book');
   String get stepBctReviewSub =>
-      _t('Istilah kerja yang jadwal FSRS-nya siap diulang', 'Workplace terms ready before recall fades', 'คำศัพท์ทำงานที่ถึงรอบทบทวนพอดี', 'Thuật ngữ công việc đúng hạn ôn FSRS');
+      _t('Kata kerja yang sudah waktunya diulang', 'Workplace terms ready before recall fades', 'คำศัพท์ทำงานที่ถึงรอบทบทวนพอดี', 'Từ công việc đã đến lúc ôn');
   String stepBctTopicTitle(String topicName) =>
       _t('Fokus Kantor: $topicName', 'Office Topic: $topicName', 'หัวข้องาน: $topicName', 'Chủ đề công sở: $topicName');
   String get stepBctTopicSub => _t(
@@ -452,8 +452,8 @@ class LaoshiCopy {
             'Giờ tập trung tốt nhất ${h.toString().padLeft(2, '0')}:00',
           );
     final fsrsStr = personalized
-        ? _t('FSRS-6 terkalibrasi ($revN ulasan)', 'FSRS-6 personalized ($revN reviews)', 'FSRS-6 ปรับจูนเฉพาะคุณ ($revN รอบ)', 'FSRS-6 đã cá nhân hóa ($revN lượt)')
-        : _t('FSRS-6 aktif ($revN ulasan)', 'FSRS-6 active ($revN reviews)', 'FSRS-6 ทำงานอยู่ ($revN รอบ)', 'FSRS-6 đang hoạt động ($revN lượt)');
+        ? _t('jadwal ulangan mengikuti ingatanmu ($revN jawaban)', 'your reviews follow your own memory ($revN answers)', 'ตารางทบทวนปรับตามความจำของคุณ ($revN คำตอบ)', 'lịch ôn theo trí nhớ của bạn ($revN câu trả lời)')
+        : _t('$revN jawaban tercatat', '$revN answers so far', 'บันทึกแล้ว $revN คำตอบ', 'đã ghi $revN câu trả lời');
     return '$hr · $fsrsStr';
   }
 
@@ -464,7 +464,7 @@ class LaoshiCopy {
       'vi' => const ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
       _ => const ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
     };
-    final tod = _t('Har', 'Tod', 'วัน', 'Nay');
+    final tod = _t('Kini', 'Now', 'วันนี้', 'Nay');
     return [
       for (var i = 0; i < count; i++) i == 0 ? tod : w[(todayWeekday - 1 + i) % 7],
     ];
@@ -495,7 +495,7 @@ class LaoshiCopy {
     'Thanh điệu dễ lẫn khi nghe nhanh. Chạm loa rồi đọc chậm theo thanh điệu.',
   );
   String get tipHighLapse => _t(
-    'Kata ini termasuk licin di memori. Sekali berhasil hari ini jadwal FSRS-nya akan melompat lebih aman.',
+    'Kata ini gampang lepas. Kalau hari ini benar, jarak ulangan berikutnya jadi lebih panjang.',
     'A slippery word right now — one clean recall today locks in a much calmer interval.',
     'คำนี้หลุดความจำบ่อย ลองทบทวนเบาๆ วันนี้อีกครั้งแล้วรอบจะยืดออกนานขึ้น',
     'Từ này hay trượt khỏi trí nhớ — nhớ đúng hôm nay sẽ giãn lịch ổn định hơn.',
@@ -520,7 +520,7 @@ class LaoshiCopy {
   String get snoozedTag => _t('Ditunda 3h', 'Snoozed 3d', 'พักไว้ 3 วัน', 'Tạm ẩn 3n');
 
   String scrollTitle(String id) => switch (id) {
-    'cards' => _t('Kartu & Kuis FSRS-6', 'FSRS-6 Cards & Quiz', 'การ์ดและควิซ FSRS-6', 'Thẻ & Trắc nghiệm FSRS-6'),
+    'cards' => _t('Kartu dan Kuis', 'Cards and Quiz', 'การ์ดและควิซ', 'Thẻ và Trắc nghiệm'),
     'grammar' => _t('Buku Tata Bahasa', 'Grammar Book', 'หนังสือไวยากรณ์', 'Sách ngữ pháp'),
     'sim' => _t('Simulasi CBT HSK/BCT', 'CBT Mock Exam', 'ข้อสอบจำลอง HSK/BCT', 'Thi thử HSK/BCT'),
     'stats' => _t('Statistik Lanjutan', 'Advanced Analytics', 'สถิติเชิงลึก', 'Thống kê chuyên sâu'),

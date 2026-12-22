@@ -837,7 +837,7 @@ void main() {
 
     expect(app.screen, 'syllabus');
     expect(find.byType(HandScroll), findsOneWidget);
-    expect(find.byType(HuhuMascot), findsOneWidget); // on the chapter card, never beside the chapters
+    expect(find.byType(HuhuMascot), findsNothing); // the painting and one card, nothing beside them
     expect(find.text('初期'), findsOneWidget);
     expect(tester.takeException(), isNull);
 

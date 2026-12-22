@@ -73,7 +73,7 @@ I18N.en = {
   rsYes: 'Yes, erase',
   rsNote:
     'Level 0–20 is an estimate of how long you will still remember a word, based on answers you have actually proven. To turn green, a word also needs a passed Recall (meaning → hanzi) and Tones question. Words from your earlier progress keep their level until you answer them again.',
-  rsAsk: l => `↺ Reset HSK ${l} progress`,
+  rsAsk: l => `Reset HSK ${l} progress`,
   rsDone: l => `HSK ${l} progress erased`,
   memoWord: 'mastery',
   matureWord: 'mastered',
@@ -485,8 +485,7 @@ I18N.en = {
   capNote: (n, a, b) =>
     `You’ve just reviewed the ${n} words in this round. Reviewing them again now adds only about ${a} days of memory per word; tomorrow, after sleep, about ${b} days. Rest is part of learning too.`,
   nightNote: 'It’s late. Tonight’s sleep is what moves today’s words into long-term memory. See you tomorrow.',
-  backMsg: (g, r) =>
-    `Welcome back after ${g} days. You still remember about ${r}% of your words. A break doesn’t undo your cultivation.`,
+  backMsg: (g, r) => `Welcome back! You still know about ${r}% of your words.`,
   showTr: 'Show translation',
   ambBtn: 'My choice fits too',
   ambDone: 'Thanks. This question doesn’t count, and the two words won’t be paired as options again.',

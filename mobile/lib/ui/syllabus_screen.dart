@@ -17,7 +17,6 @@ import '../app/term_help.dart';
 import 'daily_talk.dart' show dailyStart;
 import 'focus.dart' show Capsule;
 import 'glass.dart';
-import 'huhu_art.dart';
 import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'kit.dart';
@@ -30,6 +29,7 @@ import 'me_setup.dart' show openMeSheet;
 import 'sheet.dart' show openSheet;
 import 'syllabus_scroll.dart';
 import 'theme.dart';
+import 'widgets.dart' show MainBtn;
 import 'word_ui.dart' show Spk;
 import 'write_sheet.dart' show WriteBtn, openWriteSheet;
 
@@ -365,7 +365,7 @@ class SyllabusScreen extends StatefulWidget {
 }
 
 /// what one level shows: its scroll, the card of the chosen chapter and the numbers above them
-typedef _View = ({String tag, int done, int total, Widget scroll, Widget card, List<Widget> top, List<(int, int)> phases});
+typedef _View = ({String tag, int done, int total, Widget Function(double h) scroll, Widget card, List<Widget> top});
 
 class _SyllabusScreenState extends State<SyllabusScreen> {
   late int _selectedLv;
@@ -385,10 +385,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     _selectedLv = savedLv is num && savedLv.toInt() >= 0 && savedLv.toInt() <= 6
         ? savedLv.toInt()
         : (snap.inStage0 ? 0 : (snap.isBct ? 1 : snap.level.clamp(1, 6)));
-    final savedBct = app.note['sy_bct'];
-    _selectedBct = savedBct == 'a' || savedBct == 'b'
-        ? savedBct as String
-        : (app.bctBook == 'b' ? 'b' : 'a');
+    _selectedBct = app.bctBook == 'b' ? 'b' : 'a';
   }
 
   void _level(VoidCallback f) => setState(() {
@@ -404,8 +401,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
 
   void _selectBct(String bk) {
     _level(() => _selectedBct = bk);
-    app.note['sy_bct'] = bk;
-    app.saveNote();
+    app.setBctBook(bk);
   }
 
   @override
@@ -416,178 +412,120 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final isBct = app.bctMode;
     final v = isBct ? _bctView(context, p, copy) : (_selectedLv == 0 ? _stage0View(context, p, copy) : _hskView(context, p, copy));
     final hp = (mq.size.width - 640) / 2 > 16 ? (mq.size.width - 640) / 2 : 16.0;
-    // the plain names on this page, each explained once (v2.1)
-    final terms = [
-      if (TermHelp.show(app, TermHelp.jump)) TermHelp.jump,
-      if (v.done > 0 && TermHelp.show(app, TermHelp.done)) TermHelp.done,
-    ];
+    final cc = app.calm;
 
-    final chips = isBct
-        ? [
-            for (final bk in const ['a', 'b'])
-              _levelChip(p, label: 'BCT ${bk.toUpperCase()}', active: _selectedBct == bk, onTap: () => _selectBct(bk)),
-          ]
-        : [
-            for (var lv = 0; lv <= 6; lv++)
-              _levelChip(
-                p,
-                label: lv == 0 ? copy.stage0Tab : 'HSK $lv',
-                active: _selectedLv == lv,
-                credited: (lv == 0 && SyllabusEngine.isStage0Done(app)) || (lv > 0 && app.lm.realm() >= 2 && lv < app.lm.baseLevel()),
-                onTap: () => _selectHsk(lv),
-              ),
-          ];
-
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(0, mq.padding.top + 10, 0, mq.padding.bottom + 28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: hp),
-            child: HuhuTourAnchor(
-              id: 'syllabus.levels',
-              child: Capsule(
-                title: isBct ? copy.titleBct : copy.titleHsk,
-                sub: copy.scrollSub(v.tag, v.done, v.total),
-                trailing: [
-                  Press(
-                    onTap: () => _openRealmJumpSheet(context),
-                    label: copy.realmJumpBtn,
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      alignment: Alignment.center,
-                      child: Text(copy.realmJumpBtn, style: F.s(13, w: FontWeight.w700, c: p.fg)),
-                    ),
-                  ),
-                ],
-                lead: chips,
-              ),
-            ),
-          ),
-          // on a card: the page background (sky art in some themes) is too busy for 12 px text
-          for (final t in terms)
-            Padding(
-              padding: EdgeInsets.fromLTRB(hp, 8, hp, 0),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-                decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(14)),
-                child: TermLine(TermHelp.text(app, t)),
-              ),
-            ),
-          // 你 in the chapter stories: change it here, the question mark says who it is (UI/UX audit, Dec 2026)
-          if (!isBct && _selectedLv > 0)
-            Padding(
-              padding: EdgeInsets.fromLTRB(hp, 8, hp, 0),
-              child: MeRow(onChanged: () {
-                if (mounted) setState(() {});
-              }),
-            ),
-          for (final w in v.top) Padding(padding: EdgeInsets.fromLTRB(hp, 8, hp, 0), child: w),
-          const SizedBox(height: 10),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: hp - 8 < 4 ? 4 : hp - 8),
-            child: HuhuTourAnchor(id: 'syllabus.scroll', child: v.scroll),
-          ),
-          Padding(padding: EdgeInsets.fromLTRB(hp + 8, 4, hp + 8, 0), child: _phaseMap(p, copy, v.phases, isBct)),
-          const SizedBox(height: 12),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: hp),
-            child: HuhuTourAnchor(id: 'syllabus.card', child: v.card),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _levelChip(Pal p, {required String label, required bool active, bool credited = false, required VoidCallback onTap}) {
-    final acc = Th.of(context).acc;
-    return Press(
-      onTap: onTap,
-      label: label,
-      scale: .95,
-      child: active
-          ? Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: acc, borderRadius: BorderRadius.circular(999)),
-              child: Text(label, style: F.s(14, w: FontWeight.w800, c: onAccOf(Th.of(context)))),
-            )
-          : Glass(
-              radius: 999,
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Center(
-                widthFactor: 1,
-                child: Text(credited ? '$label ✓' : label, style: F.s(14, w: FontWeight.w700, c: p.fg)),
-              ),
-            ),
-    );
-  }
-
-  /// the four phases as a strip under the scroll; a tap rolls the scroll there
-  Widget _phaseMap(Pal p, SyllabusCopy copy, List<(int, int)> phases, bool bct) {
-    final sp = ScrollPal.of(p);
-    return Row(
+    // one screen, nothing to look for: the level on top, the painting in the room there is, the chosen chapter and its
+    // one button on the bottom edge (Josh, 23 Dec 2026)
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Row(
-            children: [
-              for (var i = 0; i < phases.length; i++)
-                if (phases[i].$1 > 0)
-                  Expanded(
-                    flex: phases[i].$1,
-                    child: Press(
-                      onTap: () => _scroll.currentState?.showPhase(i),
-                      label: copy.phaseJump(bct ? copy.bctPhaseName(i) : (phases.length == 1 ? copy.stage0Tab : copy.phaseName(i))),
-                      // audit 14 Dec: the bar is 6 dp to see, the finger area 48 dp
-                      child: SizedBox(
-                        height: 48,
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(3),
-                              child: SizedBox(
-                                height: 6,
-                                width: double.infinity,
-                                child: Stack(
-                                  children: [
-                                    Positioned.fill(child: ColoredBox(color: p.soft.withValues(alpha: .22))),
-                                    FractionallySizedBox(
-                                      widthFactor: phases[i].$2 / phases[i].$1,
-                                      child: ColoredBox(color: phases[i].$2 == phases[i].$1 ? sp.seal : sp.gold),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-            ],
+        Padding(
+          padding: EdgeInsets.fromLTRB(hp, mq.padding.top + 10, hp, 0),
+          child: HuhuTourAnchor(
+            id: 'syllabus.levels',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Capsule(
+                  title: isBct ? copy.titleBct : copy.titleHsk,
+                  sub: cc.chaptersDone(v.done, v.total, bct: isBct),
+                  trailing: [
+                    if (!isBct && _selectedLv > 0)
+                      MePill(onChanged: () {
+                        if (mounted) setState(() {});
+                      }),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _levels(p, copy, isBct),
+              ],
+            ),
           ),
         ),
-        const SizedBox(width: 10),
-        Compact(
-          max: 1.15,
-          child: Text(copy.scrollHint, style: F.s(12, c: p.soft)),
+        for (final w in v.top) Padding(padding: EdgeInsets.fromLTRB(hp, 10, hp, 0), child: w),
+        const SizedBox(height: 10),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (c, bc) {
+              final room = bc.maxHeight - 22;
+              final scroll = Padding(
+                padding: EdgeInsets.fromLTRB(hp - 14 < 2 ? 2 : hp - 14, 0, hp - 14 < 2 ? 2 : hp - 14, 10),
+                child: HuhuTourAnchor(
+                  id: 'syllabus.scroll',
+                  child: v.scroll(room.clamp(HandScroll.minHeight, 620.0)),
+                ),
+              );
+              // a small phone with large text: the painting keeps its size and the page scrolls under the card
+              return room < HandScroll.minHeight ? SingleChildScrollView(child: scroll) : Center(child: scroll);
+            },
+          ),
         ),
+        HuhuTourAnchor(id: 'syllabus.card', child: v.card),
       ],
     );
   }
 
-  List<(int, int)> _phaseCounts(Iterable<(int, bool)> items) {
-    final out = List.generate(4, (_) => (0, 0));
-    for (final (ph, done) in items) {
-      final i = ph.clamp(0, 3);
-      out[i] = (out[i].$1 + 1, out[i].$2 + (done ? 1 : 0));
-    }
-    return out;
+  /// every level in one row, one tap each: HSK 0–6 or BCT A · B
+  Widget _levels(Pal p, SyllabusCopy copy, bool isBct) {
+    final items = isBct
+        ? [
+            for (final bk in const ['a', 'b'])
+              (label: 'BCT ${bk.toUpperCase()}', text: bk.toUpperCase(), on: _selectedBct == bk, done: false, tap: () => _selectBct(bk)),
+          ]
+        : [
+            for (var lv = 0; lv <= 6; lv++)
+              (
+                label: lv == 0 ? copy.stage0Tab : 'HSK $lv',
+                text: '$lv',
+                on: _selectedLv == lv,
+                done: (lv == 0 && SyllabusEngine.isStage0Done(app)) || (lv > 0 && app.lm.realm() >= 2 && lv < app.lm.baseLevel()),
+                tap: () => _selectHsk(lv),
+              ),
+          ];
+    final th = Th.of(context);
+    return Compact(
+      max: 1.2,
+      child: SkyZone(
+        mist: true,
+        child: Glass(
+          radius: 999,
+          padding: const EdgeInsets.fromLTRB(16, 3, 3, 3),
+          child: Builder(
+            builder: (c) {
+              final pk = Th.pal(c);
+              return Row(
+                children: [
+                  ExcludeSemantics(child: Text(isBct ? 'BCT' : 'HSK', style: F.s(15, w: FontWeight.w800, c: pk.fg))),
+                  const SizedBox(width: 8),
+                  for (final it in items)
+                    Expanded(
+                      child: Press(
+                        onTap: it.tap,
+                        scale: .92,
+                        selected: it.on,
+                        label: it.done ? '${it.label}, ${copy.stateSealed()}' : it.label,
+                        child: Container(
+                          height: 48,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: it.on ? th.acc : null,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            it.done && !it.on ? '${it.text}✓' : it.text,
+                            maxLines: 1,
+                            style: F.s(16, w: it.on ? FontWeight.w800 : FontWeight.w600, c: it.on ? onAccOf(th) : pk.fg),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   String _stateWord(SyllabusCopy copy, ChapterState s) => switch (s) {
@@ -628,7 +566,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       );
     }
     final btReady = app.lm.btOpen() && app.lm.canTest() && lv == app.lm.baseLevel();
-    final scroll = HandScroll(
+    HandScroll scroll(double h) => HandScroll(
+      height: h,
       key: _scroll,
       id: 'h$lv',
       label: copy.scrollLabel('HSK $lv'),
@@ -679,40 +618,35 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         ),
     ];
     final cp = list[sel];
-    final next = sel + 1 < list.length ? list[sel + 1] : null;
     return (
       tag: 'HSK $lv',
       done: list.where((cp) => cp.mastered).length,
       total: list.length,
       scroll: scroll,
       top: top,
-      phases: _phaseCounts([for (final cp in list) (cp.ch.phase, cp.mastered)]),
-      card: _hskCard(context, p, copy, cp, sel > 0 ? list[sel - 1].ch : null, next),
+      card: _hskCard(context, p, copy, cp, sel > 0 ? list[sel - 1].ch : null),
     );
   }
 
-  Widget _hskCard(BuildContext context, Pal p, SyllabusCopy copy, ChapterProgress cp, SyllabusChapter? prev, ChapterProgress? next) {
+  Widget _hskCard(BuildContext context, Pal p, SyllabusCopy copy, ChapterProgress cp, SyllabusChapter? prev) {
     final ch = cp.ch;
-    final scene = sceneFor(ch.zhTag);
-    final dueN = cp.state == ChapterState.active ? app.memo('plan', () => app.lm.plan()).revToday : 0;
-    final strong = cp.wordsSeen;
+    final t = app.t;
+    const stages = LessonMarks.stages;
+    final passed = LessonMarks.passedStages(app, ch.id);
+    final at = [for (var k = 0; k < stages; k++) k].where((k) => passed & (1 << k) == 0).firstOrNull;
+    final locked = cp.state == ChapterState.locked;
     return _ChapterCard(
-      seal: hanNum(ch.index),
-      state: cp.state,
-      over: '${copy.chapterN(ch.index)} · ${ch.zhTag}',
-      place: '${sceneZh[scene]} · ${sceneName(scene, app.lang)}',
       title: ch.titleOf(app.lang),
-      lockedText: cp.state == ChapterState.locked ? copy.lockedDesc(prev?.titleOf(app.lang) ?? '') : null,
-      pillars: [
-        ('词', copy.pillWords(strong, cp.wordsTotal), cp.wordsDone, () => _hskWords(ch)),
-        ('语', copy.pillGrammar(ch.grammar.length, cp.grammarDone), cp.grammarDone, () => _hskGrammar(ch)),
-        (
-          '话',
-          cp.talksTotal > 1 && !cp.missionDone ? copy.pillTalks(cp.talksDone, cp.talksTotal) : copy.pillMission(cp.missionDone),
-          cp.missionDone,
-          () => _hskMission(ch),
-        ),
-      ],
+      lockedText: locked ? copy.lockedDesc(prev?.titleOf(app.lang) ?? '') : null,
+      steps: locked || cp.state == ChapterState.testOut
+          ? const []
+          : [for (var k = 0; k < stages; k++) cp.mastered || passed & (1 << k) != 0 ? 2 : (k == at ? 1 : 0)],
+      line: switch (cp.state) {
+        ChapterState.testOut => app.calm.testOutLine,
+        ChapterState.locked => null,
+        _ when cp.mastered || at == null => copy.stepsAll(stages),
+        _ => copy.stepAt(at + 1, stages, '${t.lsSt[at]}'),
+      },
       go: switch (cp.state) {
         ChapterState.testOut => (copy.testOutGo, () => _openChapterTestOut(context, ch)),
         ChapterState.locked => null,
@@ -725,15 +659,21 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         _ when !cp.grammarDone => (copy.nextGrammar, () => _hskGrammar(ch)),
         _ => (copy.nextMission, () => _hskMission(ch)),
       },
-      review: dueN > 0 ? (copy.reviewLine(dueN), () => _openReviewPopover(context, dueN)) : null,
-      detail: cp.state == ChapterState.locked || cp.state == ChapterState.testOut
-          ? null
-          : (copy.openDetailAction, () => _openHskChapterSheet(context, cp)),
-      jump: next != null && next.state == ChapterState.testOut
-          ? (copy.testOutNext(next.ch.index), () => _openChapterTestOut(context, next.ch))
-          : null,
-      huhu: () => _huhuPopover(context, copy.huhuStudyQuote(ch.titleOf(app.lang), (3 - cp.pillarsDone).clamp(0, 3)), false),
+      detail: locked || cp.state == ChapterState.testOut ? null : () => _openHskChapterSheet(context, cp),
+      jump: _selectedLv > app.lm.baseLevel()
+          ? (copy.realmJumpBtn, () => _openRealmJumpSheet(context))
+          : (cp.state == ChapterState.active
+                ? (app.calm.skipChapter, () => _openChapterTestOut(context, ch))
+                : (locked ? (copy.realmJumpBtn, () => _openRealmJumpSheet(context)) : null)),
+      term: _term(cp.mastered, _selectedLv > app.lm.baseLevel() || locked),
     );
+  }
+
+  /// the plain names on the card, each explained once (v2.1)
+  String? _term(bool done, bool jump) {
+    if (jump && TermHelp.show(app, TermHelp.jump)) return TermHelp.text(app, TermHelp.jump);
+    if (done && TermHelp.show(app, TermHelp.done)) return TermHelp.text(app, TermHelp.done);
+    return null;
   }
 
   // ---- Stage 0 ----
@@ -751,7 +691,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final sel = picked >= 0 && picked < n ? picked : open;
     final ready = credited || doneN >= n;
     final lesson = copy.stage0Lesson(sel);
-    final scroll = HandScroll(
+    HandScroll scroll(double h) => HandScroll(
+      height: h,
       key: _scroll,
       id: 's0',
       label: copy.scrollLabel(copy.stage0Tab),
@@ -806,18 +747,11 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       total: n,
       scroll: scroll,
       top: top,
-      phases: [(n, credited ? n : doneN)],
       card: _ChapterCard(
-        seal: hanNum(sel + 1),
-        state: states[sel],
-        over: copy.lessonN(sel + 1),
-        place: '${sceneZh[stage0Scenes[sel]]} · ${sceneName(stage0Scenes[sel], app.lang)}',
         title: lesson.$1,
-        body: lesson.$2,
+        line: states[sel] == ChapterState.locked ? null : lesson.$2,
         lockedText: states[sel] == ChapterState.locked ? copy.lockedDesc(copy.stage0Lesson(sel - 1).$1) : null,
-        pillars: const [],
         go: states[sel] == ChapterState.locked ? null : (copy.openLesson, () => openStage0LessonSheet(context, sel)),
-        huhu: () => _huhuPopover(context, copy.huhuStudyQuote(lesson.$1, states[sel] == ChapterState.done ? 0 : 1), false),
       ),
     );
   }
@@ -846,7 +780,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     }
     final examReady = app.bctInfo.waitExam;
     final tag = 'BCT ${book.toUpperCase()}';
-    final scroll = HandScroll(
+    HandScroll scroll(double h) => HandScroll(
+      height: h,
       key: _scroll,
       id: 'b$book',
       label: copy.scrollLabel(tag),
@@ -886,27 +821,27 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     );
     final mp = list[sel];
     final mod = mp.mod;
-    final next = sel + 1 < list.length ? list[sel + 1] : null;
-    final scene = sceneFor(mod.sealZh);
     return (
       tag: tag,
       done: list.where((mp) => mp.mastered).length,
       total: list.length,
       scroll: scroll,
       top: const [],
-      phases: _phaseCounts([for (final mp in list) (mp.mod.phase, mp.mastered)]),
       card: _ChapterCard(
-        seal: hanNum(mod.index),
-        state: mp.state,
-        over: '${copy.moduleN(mod.index)} · ${mod.sealZh}',
-        place: '${sceneZh[scene]} · ${sceneName(scene, app.lang)}',
         title: mod.titleOf(app.lang),
         lockedText: mp.state == ChapterState.locked ? copy.lockedDesc(sel > 0 ? list[sel - 1].mod.titleOf(app.lang) : '') : null,
-        pillars: [
-          ('词', copy.pillWords(mp.wordsHeld, mp.wordsTotal), mp.wordsDone, () => _bctWords(mod)),
-          ('语', copy.pillGrammar(mod.grammar.length, mp.grammarDone), mp.grammarDone, () => _bctGrammar(mod)),
-          ('话', copy.pillMission(mp.missionDone), mp.missionDone, () => _bctMission(mod)),
-        ],
+        steps: mp.state == ChapterState.locked || mp.state == ChapterState.testOut
+            ? const []
+            : () {
+                final done = [mp.wordsDone, mp.grammarDone, mp.missionDone];
+                final at = done.indexOf(false);
+                return [for (var k = 0; k < 3; k++) done[k] || mp.mastered ? 2 : (k == at ? 1 : 0)];
+              }(),
+        line: switch (mp.state) {
+          ChapterState.testOut => app.calm.testOutLine,
+          ChapterState.locked => null,
+          _ => copy.pillWords(mp.wordsHeld, mp.wordsTotal),
+        },
         go: switch (mp.state) {
           ChapterState.testOut => (copy.testOutGo, () => _openBctTestOut(context, mod)),
           ChapterState.locked => null,
@@ -917,27 +852,11 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         },
         detail: mp.state == ChapterState.locked || mp.state == ChapterState.testOut
             ? null
-            : (copy.openDetailAction, () => _openBctModuleSheet(context, mp)),
-        jump: next != null && next.state == ChapterState.testOut
-            ? (copy.testOutNext(next.mod.index), () => _openBctTestOut(context, next.mod))
-            : null,
-        bct: true,
-        huhu: () => _huhuPopover(context, copy.huhuStudyQuote(mod.titleOf(app.lang), (3 - mp.pillarsDone).clamp(0, 3)), true),
+            : () => _openBctModuleSheet(context, mp),
+        jump: mp.state == ChapterState.active ? (app.calm.skipChapter, () => _openBctTestOut(context, mod)) : null,
       ),
     );
   }
-
-  void _huhuPopover(BuildContext context, String quote, bool bct) => _openSimplePopover(
-    context,
-    badge: 'Laoshi Huhu · 虎虎',
-    title: '虎虎',
-    body: quote,
-    cta: SyllabusCopy(app.lang).huhuAsk,
-    onCta: () {
-      Navigator.of(context).pop();
-      app.go('laoshi');
-    },
-  );
 
   // ---- Interactive Popovers & Sheets ----
   void _onTapHskNode(BuildContext context, ChapterProgress cp, SyllabusChapter? prev) {
@@ -1043,21 +962,6 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
           },
         ),
       ),
-    );
-  }
-
-  void _openReviewPopover(BuildContext context, int dueN) {
-    final copy = SyllabusCopy(app.lang);
-    _openSimplePopover(
-      context,
-      badge: 'FSRS-6',
-      title: copy.reviewNodeTitle,
-      body: copy.reviewNodeSub(dueN),
-      cta: copy.reviewNodeCta,
-      onCta: () {
-        Navigator.of(context).pop();
-        app.startPreemptReview(count: 10);
-      },
     );
   }
 
@@ -2548,203 +2452,133 @@ Future<void> _bctMission(BctModule mod) async {
 }
 
 /// the chosen chapter under the scroll: its seal, name and place, the three pillars, one main action
+/// the chosen chapter on the page's bottom edge: its name (a tap opens the chapter's page), where it stands, one button
 class _ChapterCard extends StatelessWidget {
-  final String seal, over, title;
-  final String? body, lockedText, place; // place: where it stands in the painting
-  final ChapterState state;
-  final List<(String, String, bool, VoidCallback)> pillars; // hanzi, line, done, action
-  final (String, VoidCallback)? go, review, detail, jump;
-  final VoidCallback huhu;
-  final bool bct;
+  final String title;
+  final String? line, lockedText, term;
+  final List<int> steps; // 2 done, 1 to do now, 0 later
+  final (String, VoidCallback)? go, jump;
+  final VoidCallback? detail;
   const _ChapterCard({
-    required this.seal,
-    required this.state,
-    required this.over,
     required this.title,
-    this.body,
+    this.line,
     this.lockedText,
-    this.place,
-    required this.pillars,
+    this.term,
+    this.steps = const [],
     required this.go,
-    this.review,
     this.detail,
     this.jump,
-    required this.huhu,
-    this.bct = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final s = p.sky;
-    final done = state == ChapterState.done || state == ChapterState.credited;
-    final tones = [(s.pea, s.peaInk), (s.lav, s.lavInk), (s.skyt, s.skytInk)];
-    Widget link((String, VoidCallback) l) => Press(
-      onTap: l.$2,
-      label: l.$1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          widthFactor: 1,
-          child: Text(l.$1, style: F.s(13.5, w: FontWeight.w700, c: s.primary)),
-        ),
-      ),
-    );
-    return Paper(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: done ? Pal.sealRedB : null,
-                  border: done ? null : Border.all(color: state == ChapterState.locked ? p.soft : p.fg, width: 2),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                // audit 14 Dec: fixed 46 dp box, so the hanzi keeps its size at large text
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    state == ChapterState.testOut ? '破' : seal,
-                    maxLines: 1,
-                    softWrap: false,
-                    textScaler: TextScaler.noScaling,
-                    style: TextStyle(
-                      fontFamily: F.hz,
-                      fontWeight: FontWeight.w900,
-                      fontSize: seal.runes.length > 1 ? 16 : 23,
-                      height: 1.05,
-                      color: done ? Pal.sealInk : (state == ChapterState.testOut ? ScrollPal.of(p).sealText : p.fg),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(over, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(12.5, w: FontWeight.w600, c: p.soft)),
-                    const SizedBox(height: 2),
-                    Semantics(
-                      header: true,
-                      child: Text(title, style: F.s(21, family: F.news, w: FontWeight.w500, c: p.fg, h: 1.18)),
-                    ),
-                    if (place != null) ...[
-                      const SizedBox(height: 3),
-                      Text(place!, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(12.5, c: p.soft)),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              Press(
-                onTap: huhu,
-                label: SyllabusCopy(app.lang).huhuAsk,
-                child: SizedBox(width: 48, height: 48, child: Center(child: HuhuMascot(pose: HuhuPose.study, bct: bct, size: 44))),
-              ),
-            ],
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
+    final head = Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(title, style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.25)),
           ),
-          if (body != null) ...[
-            const SizedBox(height: 8),
-            Text(body!, style: F.s(14, c: p.soft, h: 1.45)),
-          ],
-          if (lockedText != null) ...[
-            const SizedBox(height: 10),
-            Text(lockedText!, style: F.s(14, c: p.soft, h: 1.45)),
-          ],
-          if (pillars.isNotEmpty && lockedText == null && state != ChapterState.testOut) ...[
-            const SizedBox(height: 14),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        ),
+        if (detail != null) Icon2(I.chevRight, size: 18, color: p.soft),
+      ],
+    );
+    final Widget? link = jump == null
+        ? null
+        : Press(
+            onTap: jump!.$2,
+            label: jump!.$1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Align(
+                widthFactor: 1,
+                alignment: big ? Alignment.centerLeft : Alignment.centerRight,
+                child: Text(jump!.$1, style: F.s(14, w: FontWeight.w800, c: th.acc)),
+              ),
+            ),
+          );
+    final text = line ?? lockedText;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .5),
+      child: BottomPaper(
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = 0; i < pillars.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: Press(
-                      onTap: pillars[i].$4,
-                      label: pillars[i].$2,
-                      scale: .96,
-                      child: Container(
-                        constraints: const BoxConstraints(minHeight: 72),
-                        padding: const EdgeInsets.fromLTRB(6, 9, 6, 9),
-                        decoration: BoxDecoration(
-                          color: tones[i % 3].$1,
-                          borderRadius: BorderRadius.circular(14),
-                          border: pillars[i].$3 ? Border.all(color: tones[i % 3].$2.withValues(alpha: .5), width: 1.5) : null,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              pillars[i].$1,
-                              style: TextStyle(
-                                fontFamily: F.hz,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 18,
-                                height: 1.2,
-                                color: tones[i % 3].$2,
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (detail == null)
+                          head
+                        else
+                          Press(
+                            onTap: detail,
+                            scale: .98,
+                            label: '$title, ${app.calm.openChapter}',
+                            child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: head),
+                          ),
+                        if (steps.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          ExcludeSemantics(
+                            child: Row(
+                              children: [
+                                for (var k = 0; k < steps.length; k++) ...[
+                                  if (k > 0) const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Container(
+                                      height: 6,
+                                      decoration: BoxDecoration(
+                                        color: steps[k] == 2 ? p.good : (steps[k] == 1 ? p.gold : p.line),
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                        if (big) ...[
+                          if (text != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(text, style: F.s(14, c: p.soft, h: 1.45)),
+                            ),
+                          ?link,
+                        ] else
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  child: Text(text ?? '', style: F.s(14, c: p.soft, h: 1.45)),
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              pillars[i].$2,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: F.s(12, w: FontWeight.w700, c: tones[i % 3].$2, h: 1.25),
-                            ),
-                          ],
-                        ),
-                      ),
+                              if (link != null) ...[const SizedBox(width: 12), link],
+                            ],
+                          ),
+                        if (term != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: TermLine(term!)),
+                      ],
                     ),
                   ),
+                ),
+                if (go != null) ...[
+                  const SizedBox(height: 6),
+                  MainBtn(go!.$1, wide: true, radius: 28, big: true, fit: true, onTap: go!.$2),
                 ],
               ],
             ),
-          ],
-          if (go != null) ...[
-            const SizedBox(height: 14),
-            GoBtn(label: go!.$1, onTap: go!.$2, wide: true),
-          ],
-          if (review != null) ...[
-            const SizedBox(height: 10),
-            Press(
-              onTap: review!.$2,
-              label: review!.$1,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 44),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(color: s.pc, borderRadius: BorderRadius.circular(14)),
-                child: Row(
-                  children: [
-                    Icon2(I.flame, size: 18, color: s.onPc),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(review!.$1, style: F.s(13.5, w: FontWeight.w700, c: s.onPc))),
-                    Icon2(I.chevRight, size: 14, color: s.onPc),
-                  ],
-                ),
-              ),
-            ),
-          ],
-          if (detail != null || jump != null) ...[
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 18,
-              children: [
-                if (detail != null) link(detail!),
-                if (jump != null) link(jump!),
-              ],
-            ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }

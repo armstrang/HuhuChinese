@@ -73,7 +73,7 @@ I18N.vi = {
   rsYes: 'Có, xóa',
   rsNote:
     'Mức 0–20 là ước tính bạn còn nhớ một từ trong bao lâu, dựa trên những câu bạn thật sự trả lời đúng. Để thành xanh, từ đó còn phải qua câu Nhớ lại (nghĩa → chữ Hán) và câu Thanh điệu. Từ thuộc tiến độ cũ giữ nguyên mức cho đến khi bạn trả lời lại.',
-  rsAsk: l => `↺ Học lại tiến độ HSK ${l}`,
+  rsAsk: l => `Học lại tiến độ HSK ${l}`,
   rsDone: l => `Đã xóa tiến độ HSK ${l}`,
   memoWord: 'mức thuộc',
   matureWord: 'thuộc hẳn',
@@ -473,8 +473,7 @@ I18N.vi = {
   capNote: (n, a, b) =>
     `Bạn vừa ôn ${n} từ trong lượt này. Ôn lại ngay bây giờ chỉ thêm khoảng ${a} ngày ghi nhớ mỗi từ; để đến mai, sau một giấc ngủ, sẽ thêm khoảng ${b} ngày. Nghỉ ngơi cũng là một phần của việc học.`,
   nightNote: 'Khuya rồi. Giấc ngủ đêm nay sẽ đưa các từ hôm nay vào trí nhớ dài hạn. Mai gặp lại nhé.',
-  backMsg: (g, r) =>
-    `Chào mừng bạn quay lại sau ${g} ngày. Bạn vẫn nhớ khoảng ${r}% số từ. Nghỉ một thời gian không xóa tu vi của bạn.`,
+  backMsg: (g, r) => `Chào mừng bạn quay lại! Bạn vẫn nhớ khoảng ${r}% số từ.`,
   showTr: 'Xem bản dịch',
   ambBtn: 'Lựa chọn của tôi cũng đúng',
   ambDone: 'Cảm ơn bạn. Câu này không tính, và hai từ này sẽ không bị ghép làm lựa chọn cùng nhau nữa.',

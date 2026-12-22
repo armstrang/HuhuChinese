@@ -73,7 +73,7 @@ I18N.id = {
   rsYes: 'Ya, hapus',
   rsNote:
     'Tingkat 0–20 adalah perkiraan berapa lama kamu masih ingat sebuah kata, dihitung dari jawabanmu yang sudah terbukti. Supaya hijau, kata itu juga harus pernah lulus soal Ingat (arti → hanzi) dan Nada. Kata dari progres lama tetap di tingkatnya sampai kamu menjawabnya lagi.',
-  rsAsk: l => `↺ Mulai ulang progres HSK ${l}`,
+  rsAsk: l => `Mulai ulang progres HSK ${l}`,
   rsDone: l => `Progres HSK ${l} sudah dihapus`,
   memoWord: 'penguasaan',
   matureWord: 'matang',
@@ -488,8 +488,7 @@ I18N.id = {
     `${n} kata di ronde ini baru saja kamu ulang. Kalau diulang lagi sekarang, ingatannya cuma bertambah sekitar ${a} hari per kata; besok setelah tidur bisa sekitar ${b} hari. Istirahat juga bagian dari belajar.`,
   nightNote:
     'Sudah malam. Tidurmu malam ini yang menyimpan kata-kata hari ini ke ingatan jangka panjang. Lanjut besok, ya.',
-  backMsg: (g, r) =>
-    `Selamat datang lagi setelah ${g} hari. Kamu masih ingat sekitar ${r}% kata. Istirahat tidak menghapus kultivasimu.`,
+  backMsg: (g, r) => `Selamat datang lagi! Kamu masih ingat sekitar ${r}% kata.`,
   showTr: 'Lihat terjemahan',
   ambBtn: 'Pilihanku juga cocok',
   ambDone: 'Terima kasih. Soal ini tidak dihitung, dan dua kata itu tidak akan dipasangkan lagi sebagai pilihan.',

@@ -507,6 +507,9 @@ class SegPill extends StatefulWidget {
   final Set<int> locked;
   final double height;
   final bool onSky;
+
+  /// the whole row: every item as wide as the next
+  final bool wide;
   final String? label;
   const SegPill({
     super.key,
@@ -516,6 +519,7 @@ class SegPill extends StatefulWidget {
     this.locked = const {},
     this.height = 36,
     this.onSky = false,
+    this.wide = false,
     this.label,
   });
   @override
@@ -592,11 +596,12 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
     // (the finger band above and below the pill was hidden from it); the segments' own nodes step aside then
     final tall = _r.length == n;
     Widget row = Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: widget.wide ? MainAxisSize.max : MainAxisSize.min,
       children: [
         // too long for the row (long names, large text): each item shares the width and its words shrink to fit
         for (var i = 0; i < n; i++)
           Flexible(
+            fit: widget.wide ? FlexFit.tight : FlexFit.loose,
             child: Press(
               key: _keys[i],
               onTap: () => _pick(i),
@@ -606,10 +611,10 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: widget.height - pad * 2, minWidth: 44),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: EdgeInsets.symmetric(horizontal: widget.wide ? 6 : 14),
                   // shrink-wrapped: the pill keeps its natural width unless the row is too narrow for it
                   child: Center(
-                    widthFactor: 1,
+                    widthFactor: widget.wide ? null : 1,
                     child: AnimatedBuilder(
                       animation: _x,
                       builder: (c, _) {
@@ -628,7 +633,7 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
                               Text(
                                 widget.items[i],
                                 maxLines: 1,
-                                style: F.s(13, w: FontWeight.w700, c: col),
+                                style: F.s(widget.wide ? 14.5 : 13, w: FontWeight.w700, c: col),
                               ),
                             ],
                           ),
@@ -735,7 +740,8 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
 
 /// a kind of practice: its hanzi on a small seal, its name and a line (HSKK's 跟 词 读 答)
 class KindCard extends StatelessWidget {
-  final String han, name, sub;
+  final String han, name;
+  final String sub; // for TalkBack: the card under the row shows it
   final bool on;
   final VoidCallback onTap;
   const KindCard({
@@ -758,10 +764,10 @@ class KindCard extends StatelessWidget {
       label: '$name, $sub',
       child: AnimatedContainer(
         duration: motion(context, MD.base),
-        constraints: const BoxConstraints(minHeight: 104),
+        constraints: const BoxConstraints(minHeight: 86),
         padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
         decoration: BoxDecoration(
-          color: p.cardC,
+          color: on ? s.pc : p.cardC,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: on ? th.acc : p.line, width: on ? 2 : 1),
           boxShadow: sh(
@@ -800,15 +806,6 @@ class KindCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: F.s(12.5, w: FontWeight.w600, c: p.fg, h: 1.2),
             ),
-            if (sub.isNotEmpty) ...[
-              const SizedBox(height: 2),
-              Text(
-                sub,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: F.s(11.5, c: p.soft),
-              ),
-            ],
           ],
         ),
       ),
@@ -1002,6 +999,29 @@ class Paper extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) => Glass(radius: radius, inner: false, padding: padding, child: child);
+}
+
+/// paper that stands on the screen's bottom edge with the screen's one main button (Quiz, the Chapter Map, Laoshi)
+class BottomPaper extends StatelessWidget {
+  final Widget child;
+  const BottomPaper({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .10), blurRadius: 18, offset: const Offset(0, -4))],
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        border: Border(top: BorderSide(color: p.line)),
+      ),
+      padding: EdgeInsets.fromLTRB(18, 16, 18, MediaQuery.paddingOf(context).bottom + 18),
+      child: child,
+    );
+  }
 }
 
 /// a thin bar that fills on a spring the first time it is seen

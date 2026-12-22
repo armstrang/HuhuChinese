@@ -145,7 +145,7 @@ void main() {
       size: const Size(412, 1000),
       before: () => app.go('syllabus'),
       act: () async {
-        final open = find.textContaining('3 Pilar');
+        final open = find.bySemanticsLabel(RegExp(app.calm.openChapter));
         if (open.evaluate().isNotEmpty) {
           await t.tap(open.first);
           await t.pump(const Duration(milliseconds: 900));
@@ -162,7 +162,7 @@ void main() {
       size: const Size(412, 1000),
       before: () => app.go('syllabus'),
       act: () async {
-        final open = find.textContaining('3 Pilar');
+        final open = find.bySemanticsLabel(RegExp(app.calm.openChapter));
         if (open.evaluate().isNotEmpty) {
           await t.tap(open.first);
           await t.pump(const Duration(milliseconds: 900));
@@ -184,7 +184,7 @@ void main() {
       size: const Size(412, 1000),
       before: () => app.go('syllabus'),
       act: () async {
-        final open = find.textContaining('3 Pilar');
+        final open = find.bySemanticsLabel(RegExp(app.calm.openChapter));
         if (open.evaluate().isNotEmpty) {
           await t.tap(open.first);
           await t.pump(const Duration(milliseconds: 900));
@@ -206,7 +206,7 @@ void main() {
       size: const Size(412, 1000),
       before: () => app.go('syllabus'),
       act: () async {
-        final open = find.textContaining('3 Pilar');
+        final open = find.bySemanticsLabel(RegExp(app.calm.openChapter));
         if (open.evaluate().isNotEmpty) {
           await t.tap(open.first);
           await t.pump(const Duration(milliseconds: 900));

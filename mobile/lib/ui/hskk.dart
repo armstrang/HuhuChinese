@@ -79,73 +79,156 @@ class HskkScreen extends StatefulWidget {
   State<HskkScreen> createState() => _HskkScreenState();
 }
 
-/// v14 · hidup: today's speaking at a glance (answers and their mean score, all three modes) and the last 7 days as
-/// small bars; nothing when there was no speaking this week
-class _SpeakStrip extends StatelessWidget {
-  const _SpeakStrip();
+/// the level at the right of the title, with a chevron: a tap opens every choice
+class _LevelPill extends StatelessWidget {
+  final String text;
+  final VoidCallback onTap;
+  const _LevelPill(this.text, {required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Press(
+      onTap: onTap,
+      scale: .95,
+      label: '${app.calm.pickLevel}: $text',
+      child: Compact(
+        max: 1.3,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: p.cardC,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: p.line),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(text, maxLines: 1, style: F.s(15, w: FontWeight.w800, c: p.fg)),
+              const SizedBox(width: 6),
+              Icon2(I.chev, size: 14, color: p.soft),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// one practice on one card: its name, what it asks, anything to see first, and the microphone low on the card
+class _MicCard extends StatelessWidget {
+  final String title, body, micLabel;
+  final String? foot;
+  final VoidCallback? onMic;
+  final List<Widget> children;
+
+  /// the kinds' row stands above it (HSKK tasks)
+  final bool under;
+  const _MicCard({
+    required this.title,
+    required this.body,
+    required this.micLabel,
+    required this.onMic,
+    this.foot,
+    this.under = false,
+    this.children = const [],
+  });
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final t = app.t;
-    final days = app.spkLog.days(app.lm.today());
-    if (days.every((d) => d.$1 == 0)) return const SizedBox.shrink();
-    final today = days.last;
-    final hi = days.fold<int>(1, (a, d) => math.max(a, d.$1));
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Semantics(
-        label:
-            '${today.$1 > 0 ? t.spkToday(today.$1, today.$2) : t.spkTodayNone}. ${t.spkWeekL}: ${days.map((d) => d.$1).join(', ')}',
-        child: ExcludeSemantics(
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(14, 9, 12, 9),
-            decoration: BoxDecoration(
-              color: p.cardC.withValues(alpha: .92),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: p.line),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    today.$1 > 0 ? t.spkToday(today.$1, today.$2) : t.spkTodayNone,
-                    maxLines: 2,
-                    style: F.s(13, w: FontWeight.w600, c: p.fg, feat: F.tab),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  height: 22,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+    final mq = MediaQuery.of(context);
+    // the card takes the room under the head and over the tab bar
+    final room = mq.size.height - mq.padding.vertical - 30 - 48 - 14 - 48 - 14 - (under ? 98 : 0) - 104;
+    return Glass(
+      radius: 28,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: CustomPaint(
+          painter: _Hills(th.acc.withValues(alpha: p.dark ? .10 : .08)),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: room.clamp(300.0, 600.0)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 26, 20, 18),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (var i = 0; i < days.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 3),
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0, end: days[i].$1 / hi),
-                          duration: motion(context, 600 + 60 * i),
-                          curve: Curves.easeOutCubic,
-                          builder: (c, v, _) => Container(
-                            width: 6,
-                            height: math.max(3, 22 * v),
-                            decoration: BoxDecoration(
-                              color: i == days.length - 1 ? th.acc : th.acc.withValues(alpha: .35),
-                              borderRadius: BorderRadius.circular(2),
+                      Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: F.s(23, w: FontWeight.w800, c: p.fg, h: 1.2),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(body, textAlign: TextAlign.center, style: F.s(15, c: p.soft, h: 1.45)),
+                      ...children,
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    child: Column(
+                      children: [
+                        Center(
+                          child: Container(
+                            padding: const EdgeInsets.all(13),
+                            decoration: BoxDecoration(shape: BoxShape.circle, color: th.acc.withValues(alpha: .09)),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(shape: BoxShape.circle, color: th.acc.withValues(alpha: .11)),
+                              child: BigMic(onTap: onMic),
                             ),
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        Text(
+                          micLabel,
+                          textAlign: TextAlign.center,
+                          style: F.s(17, w: FontWeight.w800, c: p.fg),
+                        ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                  if (foot != null)
+                    Text(foot!, textAlign: TextAlign.center, style: F.s(13, c: p.fg, h: 1.4))
+                  else
+                    const SizedBox.shrink(),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// two quiet hills along the card's foot
+class _Hills extends CustomPainter {
+  final Color c;
+  const _Hills(this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final paint = Paint()..color = c;
+    Path hill(double base, double a, double k) {
+      final path = Path()..moveTo(0, s.height);
+      for (var x = 0.0; x <= s.width; x += 6) {
+        path.lineTo(x, s.height - base - a * math.sin(x / s.width * math.pi * 2.4 + k));
+      }
+      return path
+        ..lineTo(s.width, s.height)
+        ..close();
+    }
+
+    canvas
+      ..drawPath(hill(112, 26, 3.6), paint)
+      ..drawPath(hill(68, 20, 1.2), paint);
+  }
+
+  @override
+  bool shouldRepaint(_Hills o) => o.c != c;
 }
 
 /// the hub's mode while the app runs (0 HSKK, 1 shadowing, 2 conversation)
@@ -182,78 +265,46 @@ class _HskkScreenState extends State<HskkScreen> {
     final paperN = {for (final (kk, n) in hkPaper(lv)) kk: n};
 
     void start() => locked ? app.toast(t.hkLocked(hkBand(lv))) : app.startHk(lv, k: k);
-    final mq = MediaQuery.of(context);
-    final micFirst = mq.size.height / mq.textScaler.scale(1) < 760;
-    final mic = Column(
-      children: [
-        Center(child: BigMic(onTap: start)),
-        // what the kind asks (the preview says it itself when there is nothing to show yet)
-        if (locked || next != null) ...[
-          const SizedBox(height: 10),
-          Text(
-            locked ? t.hkLocked(hkBand(lv)) : L10.text(_kindDesc(k)),
-            textAlign: TextAlign.center,
-            style: F.s(12.5, c: p.soft, h: 1.4),
-          ),
-        ],
-      ],
-    );
+    final n = paperN[k];
+    final int did = app.spkLog.count(lv, k) % (n ?? 1);
 
-    final preview = Paper(
-      radius: 26,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: SoftPill(hkKindName(k)))),
-              const SizedBox(width: 8),
-              Text(
-                paperN[k] != null ? t.hkPaperN(paperN[k]!) : t.hkDone(app.spkLog.count(lv, k)),
-                style: F.s(12, c: p.soft),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              for (var j = 0; j < math.max(1, paperN[k] ?? 1); j++) ...[
-                if (j > 0) const SizedBox(width: 4),
-                Expanded(
-                  child: Container(
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: j < (app.spkLog.count(lv, k) % math.max(1, paperN[k] ?? 1)) ? p.sky.goldBar : p.fgA(.12),
-                      borderRadius: BorderRadius.circular(2),
+    // one card holds the whole practice: what it asks, how far it is, the next item when it may be seen, the microphone
+    final preview = _MicCard(
+      title: hkKindName(k),
+      body: L10.text(_kindDesc(k)),
+      onMic: start,
+      micLabel: locked ? t.hkLocked(hkBand(lv)) : (n != null && did > 0 ? app.calm.hkGoOn(did + 1) : app.calm.hkStart),
+      foot: t.hkNote,
+      under: true,
+      children: [
+        if (n != null && n > 1 && !locked) ...[
+          const SizedBox(height: 16),
+          Center(
+            child: SizedBox(
+              width: 230,
+              child: Row(
+                children: [
+                  for (var j = 0; j < n; j++) ...[
+                    if (j > 0) const SizedBox(width: 5),
+                    Expanded(
+                      child: Container(
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: j < did ? th.acc : p.fgA(.12),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 14),
-          if (next == null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 18),
-              child: Text(
-                L10.text(_kindDesc(k)),
-                textAlign: TextAlign.center,
-                style: F.s(14, c: p.soft, h: 1.4),
+                  ],
+                ],
               ),
-            )
-          else if (hkHeard(k)) ...[
-            // a heard part, as in the exam: no text before it is answered
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Center(child: Icon2(I.speaker, size: 34, color: p.soft)),
             ),
-            Text(
-              L10.text(_kindDesc(k)),
-              textAlign: TextAlign.center,
-              style: F.s(13.5, c: p.soft, h: 1.4),
-            ),
-          ] else ...[
+          ),
+          const SizedBox(height: 8),
+          Text(app.calm.hkDid(did, n), textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
+        ],
+        if (next != null && !hkHeard(k)) ...[
+          const SizedBox(height: 16),
             Center(
               child: Ruby(zh: next.zh, py: k == 't' && lv > 1 ? '' : next.py, size: k == 't' || k == 's' ? 20 : 28),
             ),
@@ -277,8 +328,7 @@ class _HskkScreenState extends State<HskkScreen> {
               ),
             ],
           ],
-        ],
-      ),
+      ],
     );
 
     // v14 · hidup (Josh: the free practice at the bottom was messy): three modes at the top, one big action each
@@ -286,33 +336,6 @@ class _HskkScreenState extends State<HskkScreen> {
     final List<Widget> body;
     if (mode == 0) {
       body = [
-        Rise(
-          1,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: SegPill(
-              items: [hkName(1), hkName(2), hkName(3)],
-              selected: lv - 1,
-              locked: {
-                for (var l = 1; l <= 3; l++)
-                  if (l > open) l - 1,
-              },
-              onSky: true,
-              label: t.hkTitle,
-              onSelect: (i) {
-                if (i + 1 > open) {
-                  app.toast(t.hkLocked(hkBand(i + 1)));
-                  return;
-                }
-                Hx.tick();
-                app.hkLv = i + 1;
-                app.saveUI();
-                app.changed();
-              },
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
         Rise(
           2,
           child: LayoutBuilder(
@@ -361,9 +384,6 @@ class _HskkScreenState extends State<HskkScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        // audit 14 Dec: on short phones or large text the mic sat under the tab bar on first view; there it comes
-        // right under the kinds, with the preview of what it asks after it
-        if (micFirst) ...[mic, const SizedBox(height: 18)],
         Rise(
           3,
           child: AnimatedSwitcher(
@@ -374,7 +394,6 @@ class _HskkScreenState extends State<HskkScreen> {
             child: KeyedSubtree(key: ValueKey('$lv$k${next?.id}'), child: preview),
           ),
         ),
-        if (!micFirst) ...[const SizedBox(height: 22), mic],
       ];
     } else if (mode == 1) {
       body = _shadowMode(context, spk);
@@ -389,15 +408,26 @@ class _HskkScreenState extends State<HskkScreen> {
           child: ListView(
             padding: EdgeInsets.fromLTRB(16, 30, 16, bottom),
             children: [
-              ScreenTitle(title: t.hkTitle2, sub: t.hkSub2),
+              Row(
+                children: [
+                  Expanded(child: ScreenTitle(title: t.hkTitle2)),
+                  const SizedBox(width: 10),
+                  _LevelPill(
+                    mode == 0 ? 'HSKK ${hkName(lv)}' : 'HSK $_shLv',
+                    onTap: () => _pickLevel(context, mode),
+                  ),
+                ],
+              ),
               const SizedBox(height: 14),
               Rise(
                 0,
                 child: HuhuTourAnchor(
                   id: 'hskk.modes',
                   child: SegPill(
-                    items: [t.hubHskk, t.hubShadow, t.hubTalk],
+                    items: [app.calm.hubHskk, t.hubShadow, t.hubTalk],
                     selected: mode,
+                    height: 48,
+                    wide: true,
                     onSky: true,
                     label: t.hkTitle2,
                     onSelect: (i) {
@@ -407,7 +437,6 @@ class _HskkScreenState extends State<HskkScreen> {
                   ),
                 ),
               ),
-              const _SpeakStrip(),
               const SizedBox(height: 14),
               // the mode's page comes in alone, a short slide and fade
               HuhuTourAnchor(
@@ -432,8 +461,6 @@ class _HskkScreenState extends State<HskkScreen> {
                   style: F.s(12, c: p.mute, h: 1.4),
                 ),
               ],
-              const SizedBox(height: 18),
-              if (mode == 0) Text(t.hkNote, style: F.s(12, c: p.mute, h: 1.4)),
             ],
           ),
         ),
@@ -441,35 +468,67 @@ class _HskkScreenState extends State<HskkScreen> {
     );
   }
 
-  /// a level of HSK 1–6 for the free practice: "HSK" then the six numbers
-  Widget _hskPick(int lv, ValueChanged<int> pick) {
-    final pk = Th.of(context).p.skyInk();
-    return Row(
-      children: [
-        SkyZone(
-          child: Text(
-            'HSK',
-            style: F.s(13, w: FontWeight.w700, c: pk.fg),
+  /// the level in one place for all three modes: a pill in the head, a short sheet with every choice
+  void _pickLevel(BuildContext context, int mode) {
+    final t = app.t;
+    openSheet<void>(context, name: 'hkLevel', (c) {
+      final th = Th.of(c);
+      final p = th.p;
+      Widget row(String name, bool on, bool locked, String? sub, VoidCallback tap) => Press(
+        onTap: () {
+          if (locked) {
+            app.toast(sub ?? '');
+            return;
+          }
+          Hx.tick();
+          Navigator.of(c).pop();
+          tap();
+        },
+        scale: .98,
+        selected: on,
+        label: sub == null ? name : '$name, $sub',
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: on ? p.sky.pc : p.sunk.withValues(alpha: .6),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: on ? th.acc : p.line, width: on ? 1.6 : 1),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: F.s(16, w: FontWeight.w800, c: on ? p.sky.onPc : (locked ? p.soft : p.fg))),
+                    if (sub != null) Text(sub, style: F.s(13, c: on ? p.sky.onPc : p.soft)),
+                  ],
+                ),
+              ),
+              if (locked) Icon2(I.lock, size: 17, color: p.soft),
+            ],
           ),
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: SegPill(
-              items: [for (var l = 1; l <= 6; l++) '$l'],
-              selected: lv - 1,
-              onSky: true,
-              label: 'HSK',
-              onSelect: (i) {
-                Hx.tick();
-                pick(i + 1);
-              },
-            ),
-          ),
-        ),
-      ],
-    );
+      );
+      return SheetBody(
+        title: app.calm.pickLevel,
+        children: [
+          const SizedBox(height: 6),
+          if (mode == 0)
+            for (var l = 1; l <= 3; l++)
+              row('HSKK ${hkName(l)}', app.hkLv == l, l > app.hkOpenTo, l > app.hkOpenTo ? t.hkLocked(hkBand(l)) : hkBand(l), () {
+                app.hkLv = l;
+                app.saveUI();
+                app.changed();
+              })
+          else
+            for (var l = 1; l <= 6; l++) row('HSK $l', _shLv == l, false, null, () => setState(() => _shLv = l)),
+        ],
+      );
+    });
   }
 
   /// shadowing: the level, today's sentence of that level laid out with its pinyin, the microphone that starts a round
@@ -485,81 +544,51 @@ class _HskkScreenState extends State<HskkScreen> {
     final py = (w?.zp ?? '').replaceAll(RegExp('[{}]'), '').trim();
     final showPy = lv <= 3;
     return [
-      Rise(1, child: _hskPick(lv, (l) => setState(() => _shLv = l))),
-      const SizedBox(height: 14),
       Rise(
-        2,
-        child: Paper(
-          radius: 26,
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  SoftPill(t.hubTodaySent),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      t.hubSentences(app.fmt(pool.length)),
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: F.s(12, c: p.soft, feat: F.tab),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              if (w != null) ...[
-                Center(
-                  child: showPy
-                      ? Ruby(zh: w.z.trim(), py: py, size: 22)
-                      : Text(
-                          w.z.trim(),
-                          textAlign: TextAlign.center,
-                          locale: const Locale('zh', 'CN'),
-                          style: F.s(22, family: F.hz, w: FontWeight.w500, c: p.fg, h: 1.45),
-                        ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  app.tr(w),
-                  textAlign: TextAlign.center,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: F.s(13, c: p.soft, h: 1.4),
-                ),
-                if (app.ttsOK) ...[
-                  const SizedBox(height: 12),
-                  Center(
-                    child: Tonal(
-                      label: t.hkListen2,
-                      height: 42,
-                      lead: Icon2(I.speaker, size: 16, color: p.sky.onPc),
-                      onTap: () => speak(w.z.trim()),
-                    ),
-                  ),
-                ],
-              ],
-            ],
-          ),
-        ),
-      ),
-      const SizedBox(height: 22),
-      Center(
-        child: BigMic(
-          onTap: () {
+        1,
+        child: _MicCard(
+          title: t.hubTodaySent,
+          body: t.hubSentences(app.fmt(pool.length)),
+          micLabel: app.calm.hkStart,
+          onMic: () {
             shadowStart = lv;
             app.go('shadowing');
           },
+          children: [
+            if (w != null) ...[
+              const SizedBox(height: 22),
+              Center(
+                child: showPy
+                    ? Ruby(zh: w.z.trim(), py: py, size: 24)
+                    : Text(
+                        w.z.trim(),
+                        textAlign: TextAlign.center,
+                        locale: const Locale('zh', 'CN'),
+                        style: F.s(24, family: F.hz, w: FontWeight.w500, c: p.fg, h: 1.45),
+                      ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                app.tr(w),
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: F.s(14, c: p.soft, h: 1.4),
+              ),
+              if (app.ttsOK) ...[
+                const SizedBox(height: 14),
+                Center(
+                  child: Tonal(
+                    label: t.hkListen2,
+                    height: 48,
+                    lead: Icon2(I.speaker, size: 16, color: p.sky.onPc),
+                    onTap: () => speak(w.z.trim()),
+                  ),
+                ),
+              ],
+            ],
+          ],
         ),
-      ),
-      const SizedBox(height: 10),
-      Text(
-        spk.shadowHskSub,
-        textAlign: TextAlign.center,
-        style: F.s(12.5, c: p.soft, h: 1.4),
       ),
     ];
   }
@@ -585,91 +614,49 @@ class _HskkScreenState extends State<HskkScreen> {
 
     final first = sc != null && sc.turns.isNotEmpty ? sc.turns.first : null;
     return [
-      Rise(1, child: _hskPick(lv, (l) => setState(() => _shLv = l))),
-      const SizedBox(height: 14),
       Rise(
-        2,
-        child: Paper(
-          radius: 26,
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-          child: sc == null
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Text(
-                    spk.dailySub,
-                    textAlign: TextAlign.center,
-                    style: F.s(13.5, c: p.soft, h: 1.4),
+        1,
+        child: _MicCard(
+          title: sc?.titleIn(app.lang) ?? t.hubToday,
+          body: sc?.roleIn(app.lang) ?? spk.dailySub,
+          micLabel: app.calm.hkStart,
+          onMic: sc == null ? null : () => go(sc),
+          children: [
+            if (first != null) ...[
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                decoration: BoxDecoration(
+                  color: p.sunk.withValues(alpha: .7),
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(6),
+                    topRight: Radius.circular(18),
+                    bottomLeft: Radius.circular(18),
+                    bottomRight: Radius.circular(18),
                   ),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        SoftPill(t.hubToday),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            t.hubTopics(app.fmt(list.length)),
-                            textAlign: TextAlign.end,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: F.s(12, c: p.soft, feat: F.tab),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
+                    if (lv <= 3 && first.py.isNotEmpty) Text(first.py, style: F.s(13, c: p.soft, h: 1.3)),
                     Text(
-                      sc.titleIn(app.lang),
-                      style: F.s(21, family: F.news, w: FontWeight.w500, c: p.fg, h: 1.2),
+                      first.zh,
+                      locale: const Locale('zh', 'CN'),
+                      style: F.s(20, family: F.hz, w: FontWeight.w500, c: p.fg, h: 1.4),
                     ),
-                    const SizedBox(height: 2),
-                    Text(sc.roleIn(app.lang), style: F.s(13, c: p.soft, h: 1.35)),
-                    if (first != null) ...[
-                      const SizedBox(height: 14),
-                      Container(
-                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                        decoration: BoxDecoration(
-                          color: p.sunk.withValues(alpha: .7),
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(6),
-                            topRight: Radius.circular(18),
-                            bottomLeft: Radius.circular(18),
-                            bottomRight: Radius.circular(18),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (lv <= 3 && first.py.isNotEmpty) Text(first.py, style: F.s(12.5, c: p.soft, h: 1.3)),
-                            Text(
-                              first.zh,
-                              locale: const Locale('zh', 'CN'),
-                              style: F.s(19, family: F.hz, w: FontWeight.w500, c: p.fg, h: 1.4),
-                            ),
-                            Text(first.tr[app.lang] ?? first.tr['en'] ?? '', style: F.s(12.5, c: p.soft, h: 1.35)),
-                          ],
-                        ),
-                      ),
-                    ],
+                    Text(first.tr[app.lang] ?? first.tr['en'] ?? '', style: F.s(13, c: p.soft, h: 1.35)),
                   ],
                 ),
+              ),
+            ],
+          ],
         ),
-      ),
-      const SizedBox(height: 22),
-      Center(child: BigMic(onTap: sc == null ? null : () => go(sc))),
-      const SizedBox(height: 10),
-      Text(
-        spk.dailySub,
-        textAlign: TextAlign.center,
-        style: F.s(12.5, c: p.soft, h: 1.4),
       ),
       if (list.length > 1) ...[
         SecTitle(t.hubOther),
         NoPager(
           child: SizedBox(
-            height: 92,
+            height: 92 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,

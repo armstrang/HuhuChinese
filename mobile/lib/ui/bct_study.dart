@@ -12,6 +12,7 @@ import '../app/bct_engine.dart';
 import '../app/laoshi.dart';
 import '../app/laoshi_i18n.dart';
 import '../app/speech.dart' show SpeakResult;
+import '../app/syllabus.dart' show SyllabusEngine;
 import '../data/bct.dart';
 import '../data/pinyin.dart';
 import '../i18n/l10.dart';
@@ -24,9 +25,10 @@ import 'huhu_tour_overlay.dart';
 import 'kit.dart';
 import 'laoshi.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
-import 'home14.dart' show HomeTop14;
+import 'home14.dart' show GoBtnFlat, HomeTop14, MapCard;
 import 'icons.dart';
 import 'run_view.dart' show CardFlip, CardSwipe, OptBtn, qtIcon;
+import 'sky.dart' show sky;
 import 'splash.dart';
 import 'stage.dart' show ZoomSwap;
 import 'theme.dart';
@@ -593,22 +595,21 @@ class _BctStudyState extends State<BctStudyScreen> {
               children: [
                 if (mode == 'home') ...[
                   const HomeTop14(short: false),
-                  const SizedBox(height: 22),
-                  // v14: the rank tower stands where the orb stands in the HSK world, with a calm Laoshi Orb beside it
+                  SizedBox(height: 22 + _extra(context)),
+                  // v14: the rank tower stands where the orb stands in the HSK world; Laoshi Huhu waits over the rank's
+                  // name, clear of the tower
                   Rise(
                     1,
                     child: Stack(
                       clipBehavior: Clip.none,
-                      alignment: Alignment.center,
                       children: [
                         const BctTowerMark(),
                         Positioned(
-                          right: 12,
-                          top: 4,
+                          left: 0,
+                          top: 34,
                           child: Builder(
                             builder: (ctx) {
-                              final p = Th.of(ctx).p;
-                              final sp = p.sky;
+                              final sp = Th.of(ctx).p.sky;
                               final copy = LaoshiCopy(app.lang);
                               return LaoshiOrbAura(
                                 mood: LaoshiEngine.moodOf(app),
@@ -618,8 +619,8 @@ class _BctStudyState extends State<BctStudyScreen> {
                                   scale: 0.93,
                                   label: copy.orbSemantics,
                                   child: Container(
-                                    width: 44,
-                                    height: 44,
+                                    width: 48,
+                                    height: 48,
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
@@ -680,6 +681,20 @@ class _BctStudyState extends State<BctStudyScreen> {
     );
   }
 
+  /// a tall phone: the tower and the card come down into the free room, the painted city with them (its roofs stay
+  /// behind the card, not behind the rank's name)
+  double _extra(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final e = mq.textScaler.scale(1) > 1.2 ? 0.0 : (mq.size.height - mq.padding.vertical - 816).clamp(0.0, 110.0);
+    final want = 90 + e;
+    if (app.screen == 'home' && (sky.ex.value - want).abs() > .5) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && app.screen == 'home' && app.bctMode) sky.ex.value = want;
+      });
+    }
+    return e;
+  }
+
   // ------------------------------------------------------------ home
   /// v14 (prototype): the BCT home mirrors Home: the book switch, "Latihan kerja" on paper (the words waiting or new,
   /// Start, the first due words), four pastel tiles
@@ -696,135 +711,63 @@ class _BctStudyState extends State<BctStudyScreen> {
     final held = ws.where((w) => app.bprog.held(w.h)).length;
     final info = app.bctInfo;
     final acc = info.answers >= 10 ? (info.right * 100 / info.answers).round() : -1;
-    final chips = (rev > 0 ? ready : ws.where((w) => !app.bprog.seen(w.h)).toList()).take(4).toList();
-    Widget chip(BctW w) => Container(
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: 11),
-      decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(11)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: app.bprog.held(w.h) ? p.good : (app.bprog.seen(w.h) ? p.sYellow : p.bad),
-            ),
-          ),
-          const SizedBox(width: 7),
-          Text(
-            w.h,
-            locale: const Locale('zh', 'CN'),
-            style: F.s(15.5, family: F.hz, w: FontWeight.w700, c: p.sky.onPc),
-          ),
-        ],
-      ),
+    final snap = SyllabusEngine.activeSnapshot(app);
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
+    final left = Text(
+      n == 0 ? L10.text(t.bctAllDone) : (rev > 0 ? app.calm.toReview(rev) : app.calm.newWords(neu)),
+      style: F.s(14, c: p.soft, h: 1.35),
     );
+    final right = Text(app.calm.about(min), style: F.s(14, w: FontWeight.w600, c: p.soft));
     final today = HuhuTourAnchor(
       id: 'bct.hero',
-      child: Paper(
-        padding: const EdgeInsets.fromLTRB(18, 16, 16, 14),
+      child: MapCard(
+        tag: snap.levelTag,
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    t.bctTodayT,
-                    style: F.s(23, family: F.news, w: FontWeight.w500, c: p.fg, ls: -.2, h: 1.15),
-                  ),
-                ),
-              ),
-              if (n > 0) SoftPill(t.todoMin(min)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          RollNum(
-                            n,
-                            format: app.fmt,
-                            style: F.s(46, w: FontWeight.w300, c: p.fg, feat: F.tab, h: 1, ls: -1),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(t.bctWordsUnit, style: F.s(14, c: p.soft)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Rich(
-                      n == 0 ? t.bctAllDone : t.todoSub(rev, neu),
-                      style: F.s(12.5, c: p.soft),
-                      boldColor: p.good,
-                    ),
-                  ],
-                ),
-              ),
-              GoBtn(label: t.todoGo, onTap: ws.isEmpty ? null : (rev > 0 ? _startReview : _startCards)),
-            ],
-          ),
-          if (chips.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            SizedBox(
-              height: 32,
-              child: ClipRect(
-                child: OverflowBox(
-                  alignment: Alignment.centerLeft,
-                  maxWidth: double.infinity,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final w in chips) ...[chip(w), const SizedBox(width: 6)],
-                      if (n > chips.length)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Text(
-                            t.todoMore(n - chips.length),
-                            style: F.s(12.5, w: FontWeight.w600, c: p.soft),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                snap.chapterTitle,
+                maxLines: big ? 3 : 2,
+                overflow: TextOverflow.ellipsis,
+                style: F.s(18, w: FontWeight.w800, c: p.fg, h: 1.2),
               ),
             ),
+            const SizedBox(height: 12),
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  for (var k = 0; k < snap.pillarsTotal; k++) ...[
+                    if (k > 0) const SizedBox(width: 6),
+                    Expanded(
+                      child: Container(
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: k < snap.pillarsDone ? p.good : (k == snap.pillarsDone ? p.gold : p.line),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            if (big) ...[left, if (n > 0) right] else Row(children: [Expanded(child: left), if (n > 0) right]),
+            const SizedBox(height: 14),
+            GoBtnFlat(
+              label: app.calm.startPractice,
+              height: 52,
+              onTap: ws.isEmpty ? null : (rev > 0 ? _startReview : _startCards),
+            ),
           ],
-        ],
-      ),
+        ),
       ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: SegPill(
-            items: [t.bsBook('A'), t.bsBook('B')],
-            selected: app.bctBook == 'b' ? 1 : 0,
-            // it sits where the painting has faded into the page: page ink, not sky ink
-            height: 34,
-            label: t.bwBookL,
-            onSelect: (k) => setState(() => app.bctBook = k == 1 ? 'b' : 'a'),
-          ),
-        ),
-        const SizedBox(height: 12),
         Rise(3, child: today),
         const SizedBox(height: 10),
         Rise(

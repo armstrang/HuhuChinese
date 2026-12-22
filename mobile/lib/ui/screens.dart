@@ -127,7 +127,10 @@ void wireSheets() {
     if (s != null && s.gap >= 2 && s.recall != null && app.note['back'] != day) {
       app.note['back'] = day;
       app.saveNote();
-      Timer(const Duration(milliseconds: 900), () => app.toast(app.t.backMsg(s.gap, s.recall), 6500));
+      // only where the day starts: over another page it would cover that page's controls
+      Timer(const Duration(milliseconds: 900), () {
+        if (app.screen == 'home') app.toast(app.t.backMsg(s.gap, s.recall), 6500);
+      });
     }
     // the gate: its ceremony was not finished (or a v1.x breakthrough to 飞升 opened it)
     final lv = app.lm.lvInfo;

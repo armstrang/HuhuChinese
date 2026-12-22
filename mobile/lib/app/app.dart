@@ -39,6 +39,7 @@ import 'mastery.dart';
 import 'native.dart';
 import 'rewards.dart';
 import 'runner.dart';
+import 'calm_i18n.dart';
 import 'speaking_i18n.dart';
 import 'speech.dart';
 import 'stats_analytics.dart';
@@ -421,6 +422,7 @@ class App extends ChangeNotifier {
   /// phone has one), 'same' (one voice for both) or a voice name; the woman speaks with the main voice. Pitch is
   /// never shifted: a shifted voice sounds robotic (Josh, alpha-69)
   String ttsVoiceM = 'auto';
+  bool quizAuto = true; // Quiz: a right answer goes on by itself (Settings › Study)
   bool sfx = true; // crisp offline UI sound cues (jade/wood tones; toggleable in Settings)
   String theme = 'auto';
   // Josh: glassy by default. Audit 14 Dec (I10), Josh 14 Dec "ya": full look by default, stepping down once when the
@@ -443,6 +445,9 @@ class App extends ChangeNotifier {
     return {'lv': lv, 'date': d, if (r == 1 || r == 0 || r == -1) 'res': r};
   }
 
+  /// the copy of the screens redrawn in Dec 2026
+  CalmCopy get calm => CalmCopy(lang);
+
   void setBctExam(Map<String, dynamic>? x) {
     bctExam = checkBctExam(x);
     saveUI();
@@ -462,10 +467,12 @@ class App extends ChangeNotifier {
     if (hkLv != 1) 'hk': hkLv,
     if (gramBook != 'h3') 'gb': gramBook,
     if (study != 'hsk') 'sm': study,
+    if (bctBook == 'b') 'bb': 'b',
     if ((ttsRate - 0.9).abs() > 0.01) 'tr': ttsRate,
     if (ttsVoice != null && ttsVoice!.isNotEmpty) 'tv': ttsVoice,
     if (ttsVoiceM != 'auto') 'tm': ttsVoiceM,
     if (!sfx) 'sfx': 0,
+    if (!quizAuto) 'qa': 0,
     if (hx != 'full') 'hx': hx,
     'bx': ?bctExam,
   });
@@ -529,6 +536,7 @@ class App extends ChangeNotifier {
       if (hk is num && hkLevels.contains(hk.toInt())) hkLv = hk.toInt();
       if (gramBooks.contains(ui['gb'])) gramBook = ui['gb'] as String; // a book without points: see _initGram
       if (ui['sm'] == 'bct') study = 'bct';
+      if (ui['bb'] == 'b') bctBook = 'b';
       final tr = ui['tr'];
       if (tr is num && tr.isFinite) ttsRate = tr.toDouble().clamp(0.65, 1.25);
       final tv = ui['tv'];
@@ -538,6 +546,7 @@ class App extends ChangeNotifier {
       final tm = ui['tm'];
       if (tm is String && tm.isNotEmpty) ttsVoiceM = tm;
       if (ui['sfx'] == 0) sfx = false;
+      if (ui['qa'] == 0) quizAuto = false;
       bctExam = checkBctExam(ui['bx']);
     }
     final th = store.get('hsk16_theme', null);
@@ -1126,7 +1135,17 @@ class App extends ChangeNotifier {
   Future<BctBank?>? _bctFut;
   late GProg gprog;
   late BProg bprog;
-  String bctBook = 'a'; // the BCT study screen's book (not saved)
+  String bctBook = 'a'; // the BCT level (book A or B): one choice for Home, the Chapter Map and the practice
+
+  /// the BCT level picked on Home or on the Chapter Map
+  void setBctBook(String bk) {
+    bctBook = bk == 'b' ? 'b' : 'a';
+    note['sy_bct'] = bctBook;
+    saveNote();
+    saveUI();
+    changed();
+  }
+
 
   /// v14 商海: practise one building (topic) of the book; the BCT study screen takes it on its next build (not saved)
   String? bctPendingTopic;

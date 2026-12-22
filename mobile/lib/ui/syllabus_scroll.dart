@@ -118,6 +118,9 @@ class _Lay {
   static const step = 108.0, padL = 66.0, gap = 18.0, noteW = 92.0, gateW = 196.0, padR = 36.0;
   static const wave = [-12.0, 8.0, -4.0, 12.0, -8.0];
 
+  /// a tall painting has room to climb: the path swings between the hills and the river
+  static const tallWave = [.62, -.72, .46, -1.0, .8, -.5];
+
   double get cy => h * .5;
 
   factory _Lay.of(List<ScrollStation> s, Map<int, ScrollNote> notes, double h) {
@@ -141,7 +144,11 @@ class _Lay {
         phase = s[i].phase;
         start = phase == s.first.phase ? 0 : x;
       }
-      l.st.add(Offset(x + step / 2, l.cy + wave[i % wave.length]));
+      final room = math.max(0.0, (h - 330) / 2);
+      final dy = room > 20
+          ? tallWave[i % tallWave.length] * math.min(room, 110) + math.min(room, 60) * .12
+          : wave[i % wave.length];
+      l.st.add(Offset(x + step / 2, l.cy + dy));
       x += step;
     }
     closePhase();
@@ -165,6 +172,9 @@ class HandScroll extends StatefulWidget {
   final VoidCallback onGate;
   final String label;
   final int focus;
+
+  /// the painting's height; the Chapter Map gives it the room between its head and its card
+  final double height;
   const HandScroll({
     super.key,
     required this.id,
@@ -178,9 +188,10 @@ class HandScroll extends StatefulWidget {
     required this.onGate,
     required this.label,
     required this.focus,
+    this.height = minHeight,
   });
 
-  static const height = 300.0;
+  static const minHeight = 300.0;
 
   @override
   State<HandScroll> createState() => HandScrollState();
@@ -214,7 +225,7 @@ class HandScrollState extends State<HandScroll> {
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
     final sp = ScrollPal.of(p);
-    final lay = _lay = _Lay.of(widget.stations, widget.notes, HandScroll.height);
+    final lay = _lay = _Lay.of(widget.stations, widget.notes, widget.height);
     return LayoutBuilder(
       builder: (context, box) {
         final view = box.maxWidth - 28;
@@ -230,7 +241,7 @@ class HandScrollState extends State<HandScroll> {
           container: true,
           label: widget.label,
           child: SizedBox(
-            height: HandScroll.height + 12,
+            height: widget.height + 12,
             child: Stack(
               children: [
                 Positioned(
@@ -258,7 +269,7 @@ class HandScrollState extends State<HandScroll> {
                           physics: const BouncingScrollPhysics(),
                           child: SizedBox(
                             width: lay.width,
-                            height: HandScroll.height,
+                            height: widget.height,
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
@@ -349,7 +360,7 @@ class HandScrollState extends State<HandScroll> {
 
   Widget _station(ScrollPal sp, ScrollStation s, Offset c) => Positioned(
     left: c.dx - _Lay.step / 2,
-    top: c.dy - 26,
+    top: c.dy - 30,
     width: _Lay.step,
     child: Press(
       onTap: s.onTap,
@@ -363,7 +374,7 @@ class HandScrollState extends State<HandScroll> {
           Compact(
             max: 1.15,
             child: Container(
-              constraints: const BoxConstraints(maxWidth: 96),
+              constraints: const BoxConstraints(maxWidth: 104),
               padding: const EdgeInsets.fromLTRB(5, 2, 5, 3),
               decoration: BoxDecoration(
                 color: sp.plate,
@@ -378,7 +389,7 @@ class HandScrollState extends State<HandScroll> {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: F.s(
-                  11.5,
+                  12.5,
                   w: s.selected ? FontWeight.w800 : FontWeight.w700,
                   c: s.state == ChapterState.locked ? sp.soft : sp.ink,
                   h: 1.22,
@@ -393,7 +404,7 @@ class HandScrollState extends State<HandScroll> {
 
   Widget _note(ScrollPal sp, ScrollNote n, double x) => Positioned(
     left: x - 43,
-    top: HandScroll.height * .2,
+    top: widget.height * .2,
     width: 86,
     child: Press(
       onTap: n.onTap,
@@ -553,16 +564,15 @@ class _Seal extends StatelessWidget {
         ),
       ),
       ChapterState.active => Container(
-        width: size,
-        height: size,
+        width: size + 8,
+        height: size + 8,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: sp.silk,
-          border: Border.all(color: sp.ink, width: 2.6),
-          borderRadius: BorderRadius.circular(6),
-          boxShadow: [BoxShadow(color: sp.accent.withValues(alpha: .22), blurRadius: 8, spreadRadius: 2)],
+          color: sp.seal,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [BoxShadow(color: sp.seal.withValues(alpha: .22), spreadRadius: 5)],
         ),
-        child: glyph(zh, han(sp.ink)),
+        child: glyph(zh, han(Pal.sealInk, fs: two ? 20 : 29)),
       ),
       ChapterState.testOut => CustomPaint(
         painter: _Dashed(sp.seal, 1.8),
@@ -585,7 +595,7 @@ class _Seal extends StatelessWidget {
         ),
       ),
     };
-    return SizedBox(width: size + 12, height: size + 4, child: Center(child: seal));
+    return SizedBox(width: size + 20, height: size + 12, child: Center(child: seal));
   }
 }
 
@@ -694,8 +704,9 @@ class _Painting extends CustomPainter {
         ..close();
     }
 
-    canvas.drawPath(range(h * .30, 22, 1.3, h * .72), Paint()..color = sp.far.withValues(alpha: sp.dark ? .30 : .26));
-    canvas.drawPath(range(h * .46, 16, .8, h * .78), Paint()..color = sp.mid.withValues(alpha: sp.dark ? .26 : .2));
+    if (h > 380) canvas.drawCircle(Offset(286, h * .17), 21, Paint()..color = sp.sealHi.withValues(alpha: sp.dark ? .4 : .32));
+    canvas.drawPath(range(h * .30, 22, 1.3, h * .95), Paint()..color = sp.far.withValues(alpha: sp.dark ? .30 : .26));
+    canvas.drawPath(range(h * .46, 16, .8, h * .95), Paint()..color = sp.mid.withValues(alpha: sp.dark ? .26 : .2));
     // snow on the winter peaks
     final winter = l.phases[3];
     if (winter != null) {
@@ -836,7 +847,7 @@ class _Painting extends CustomPainter {
 
   @override
   bool shouldRepaint(_Painting o) =>
-      o.sp.silk != sp.silk || o.sp.ink != sp.ink || o.l.width != l.width || o.seed != seed || !_same(o.s, s);
+      o.sp.silk != sp.silk || o.sp.ink != sp.ink || o.l.width != l.width || o.l.h != l.h || o.seed != seed || !_same(o.s, s);
 
   bool _same(List<ScrollStation> a, List<ScrollStation> b) {
     if (a.length != b.length) return false;

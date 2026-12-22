@@ -48,7 +48,7 @@ class SkyCtl {
   Listenable get all => Listenable.merge([m, pull, world, rise, dip, ex, gate, bare]);
 
   /// the screens whose painting leaves the cranes and stars out
-  static bool bareOf(String screen) => screen == 'lesson';
+  static bool bareOf(String screen) => const ['lesson', 'quiz', 'card', 'session', 'syllabus', 'laoshi'].contains(screen);
 
   /// the mode a screen asks for
   static double modeOf(String screen) => switch (screen) {

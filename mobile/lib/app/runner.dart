@@ -3,6 +3,7 @@
 /// few items later (at most twice per word). Tiredness offers one short break per sitting (调息).
 library;
 
+import 'laoshi_coach.dart' show CoachRun;
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -58,6 +59,7 @@ class Run {
   final int lv;
   final void Function(int right, int words)? after;
   final MockRun? mock;
+  CoachRun? coach;
   int? end; // the clock of the simulation's section (ms)
   Timer? timer;
   bool timeUp = false, closed = false;
@@ -79,7 +81,10 @@ class Pending {
   final String mode;
   final List<Item> items;
   final void Function(int right, int words)? after;
-  Pending(this.mode, this.items, {this.after});
+
+  /// put together by Laoshi Huhu: its end is Laoshi's page (laoshi_coach.dart)
+  final CoachRun? coach;
+  Pending(this.mode, this.items, {this.after, this.coach});
 }
 
 /// a sitting: answers with gaps of 10 minutes at most (for the rest offer)
@@ -113,10 +118,12 @@ class Runner {
     void Function(int, int)? after;
     var exam = false;
     MockRun? mock;
+    CoachRun? coach;
     final lv = a.level;
     if (pending != null && pending!.mode == mode) {
       items = pending!.items;
       after = pending!.after;
+      coach = pending!.coach;
       pending = null;
     } else if (mode == 'card') {
       items = [for (final d in lm.cardDeck(a.runPool(), a.cN)) Item.card(d)];
@@ -136,7 +143,9 @@ class Runner {
     } else {
       items = lm.quizRound(a.runPool(), a.qN, a.qType);
     }
-    return run = Run(mode, items, exam: exam, lv: lv, after: after, mock: mock)..quick = mode == 'session' && a.sessionQuick;
+    return run = Run(mode, items, exam: exam, lv: lv, after: after, mock: mock)
+      ..quick = mode == 'session' && a.sessionQuick
+      ..coach = coach;
   }
 
   /// a kind of question weak in the simulations (app/weak.dart): up to six questions of it, once a day, spread through

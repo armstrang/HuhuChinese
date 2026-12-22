@@ -862,10 +862,10 @@ class LaoshiCounsel {
                   'Khi lượng thẻ quá cao, tâm trí tự nhiên muốn né — đó không phải lười, mà là tín hiệu cần thu nhỏ khối lượng hôm nay để lấy lại cảm giác làm chủ.',
                 ),
           diagnosis: t(
-            'Untuk 3 hari ke depan, kita hentikan kata baru dan cukup cicil porsi kecil 5–10 kartu per duduk. Mengulang sedikit dengan pikiran tenang jauh lebih efektif menstabilkan FSRS-6 daripada memaksa habis saat tegang.',
-            'For the next 3 days, we pause new words and clear small 5–10 card bites. Calm micro-reviews stabilize FSRS-6 far better than forcing through while stressed.',
-            'อีก 3 วันข้างหน้า เราจะพักคำใหม่และทยอยเก็บครั้งละ 5–10 การ์ด การทบทวนสั้นๆ แบบใจนิ่งช่วยให้ความจำ FSRS-6 มั่นคงกว่าการฝืนทำให้หมดตอนเครียด',
-            'Trong 3 ngày tới, ta tạm dừng từ mới và chia nhỏ 5–10 thẻ mỗi lượt. Ôn ngắn trong tâm thế thoải mái giúp ổn định FSRS-6 tốt hơn nhiều so với ép học khi căng.',
+            'Untuk 3 hari ke depan, kita hentikan kata baru dan cukup cicil porsi kecil 5–10 kartu per duduk. Mengulang sedikit dengan pikiran tenang jauh lebih menguatkan ingatan daripada memaksa habis saat tegang.',
+            'For the next 3 days, we pause new words and clear small 5–10 card bites. Calm micro-reviews steady your memory far better than forcing through while stressed.',
+            'อีก 3 วันข้างหน้า เราจะพักคำใหม่และทยอยเก็บครั้งละ 5–10 การ์ด การทบทวนสั้นๆ แบบใจนิ่งช่วยให้ความจำ มั่นคงกว่าการฝืนทำให้หมดตอนเครียด',
+            'Trong 3 ngày tới, ta tạm dừng từ mới và chia nhỏ 5–10 thẻ mỗi lượt. Ôn ngắn trong tâm thế thoải mái giúp giữ trí nhớ tốt hơn nhiều so với ép học khi căng.',
           ),
           tip: t(
             'Prinsip belajar Mandarin yang awet di Tiongkok disebut 细水长流 (xì shuǐ cháng liú — air kecil yang mengalir panjang): 5 kartu setiap hari mengalahkan 80 kartu sekali lalu berhenti.',
@@ -936,7 +936,7 @@ class LaoshiCounsel {
             'Thay vì nạp thêm nhiều từ mới, cách bứt phá nhanh nhất là chậm lại 1 giây trước khi chọn và xử lý dứt điểm 3–4 từ hay sai nhất đang kéo tụt độ chính xác.',
           ),
           tip: t(
-            'Usaha kecil mengingat kembali tepat sebelum lupa — meski terasa agak berat — justru melipatgandakan daya tahan memori FSRS-6 jauh lebih kuat daripada membaca ulang daftar dengan mudah.',
+            'Usaha kecil mengingat kembali tepat sebelum lupa — meski terasa agak berat — justru melipatgandakan daya tahan ingatan jauh lebih kuat daripada membaca ulang daftar dengan mudah.',
             'That slight effort to recall right before forgetting — even when it feels harder — multiplies long-term retention far more than effortless re-reading.',
             'ความพยายามนึกคำตอบในช่วงที่ใกล้จะลืม แม้จะรู้สึกหน่วงนิดหน่อย แต่ช่วยเพิ่มความทนทานของความจำได้มากกว่าการอ่านทวนง่ายๆ หลายเท่า',
             'Nỗ lực nho nhỏ để nhớ lại ngay sát lúc sắp quên — dù cảm giác hơi nặng — lại nhân độ bền trí nhớ gấp nhiều lần việc đọc lướt lại dễ dàng.',
@@ -986,10 +986,10 @@ class LaoshiCounsel {
             'Chào mừng bạn quay lại. Nghỉ một quãng không hề có lỗi — người đi xa nhất chính là người bình tĩnh quay lại mỗi khi cuộc sống bận rộn.',
           ),
           diagnosis: t(
-            'Jangan langsung mengejar semua antrean hari ini. Mulailah dengan 5 kartu akrab untuk menghangatkan jalur ingatanmu dulu — dalam 2–3 hari ritme alami FSRS-6 akan otomatis rapi kembali.',
-            'Do not chase the whole backlog today. Start with 5 familiar cards to re-warm your memory pathways — within 2–3 days your FSRS-6 cadence will naturally rebalance.',
-            'ไม่ต้องรีบเก็บค้างทั้งหมดในวันนี้ เริ่มจาก 5 คำที่คุ้นเคยเพื่ออุ่นเส้นทางความจำก่อน ภายใน 2–3 วันจังหวะ FSRS-6 จะกลับมาสมดุลเอง',
-            'Đừng cố dọn sạch toàn bộ thẻ tồn hôm nay. Hãy bắt đầu với 5 thẻ quen để làm ấm mạch trí nhớ — chỉ sau 2–3 ngày nhịp FSRS-6 sẽ tự cân bằng lại.',
+            'Jangan langsung mengejar semua antrean hari ini. Mulailah dengan 5 kartu akrab untuk menghangatkan jalur ingatanmu dulu — dalam 2–3 hari jadwal ulanganmu rapi lagi.',
+            'Do not chase the whole backlog today. Start with 5 familiar cards to re-warm your memory pathways — within 2–3 days your reviews settle down again.',
+            'ไม่ต้องรีบเก็บค้างทั้งหมดในวันนี้ เริ่มจาก 5 คำที่คุ้นเคยเพื่ออุ่นเส้นทางความจำก่อน ภายใน 2–3 วันจังหวะ จะกลับมาสมดุลเอง',
+            'Đừng cố dọn sạch toàn bộ thẻ tồn hôm nay. Hãy bắt đầu với 5 thẻ quen để làm ấm mạch trí nhớ — chỉ sau 2–3 ngày lịch ôn sẽ ổn lại.',
           ),
           tip: t(
             'Otak mengenali kembali jauh lebih cepat daripada belajar dari nol: satu sentuhan hangat hari ini langsung membangunkan banyak kosakata yang tadi terasa tertidur.',

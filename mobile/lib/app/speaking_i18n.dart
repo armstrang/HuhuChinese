@@ -110,10 +110,10 @@ class SpeakingCopy {
   String get advAcc14 => _t('Akurasi 14h', '14d accuracy', 'ความแม่นยำ 14 วัน', 'Độ chính xác 14 ngày');
   String get advSpeed => _t('Kecepatan median', 'Median speed', 'ความเร็วเฉลี่ย', 'Tốc độ trung vị');
   String get advMemory => _t(
-    'Daya Ingat FSRS & Proyeksi 7 Hari',
-    'FSRS Memory & 7-Day Forecast',
-    'ความจำ FSRS และคาดการณ์ 7 วัน',
-    'Trí nhớ FSRS & Dự báo 7 ngày',
+    'Ingatan dan 7 hari ke depan',
+    'Memory and the next 7 days',
+    'ความจำและ 7 วันข้างหน้า',
+    'Trí nhớ và 7 ngày tới',
   );
   String get advStability => _t('Stabilitas memori', 'Memory stability', 'ความเสถียรของความจำ', 'Độ bền trí nhớ');
   String get advForecast => _t(
