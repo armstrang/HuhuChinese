@@ -191,6 +191,16 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     `ui/laoshi.dart` + `laoshi_pages.dart`; `laoshi_coach_test`.
   - Statistics (`StatsView` main/more/data in stats.dart): today's reviews and one button, three numbers, levels; history and
     word map on one page, deleting on another. Study goal: the result first and live; amount, reminder and rest days fold.
+  - **Audit 23 Dec 2026 (Josh: "kerjakan semuanya 1-15")**: `ui/live.dart` is the one frame of a round (`LiveFrame`,
+    `LiveHead`, `LiveFit`, `LiveSheet`, `AutoNext`, `PaperLight`): HSK quiz, BCT quiz and cards (on Home), grammar practice.
+    Rounds inside another screen set `liveIn` through `syncLive` (no tab bar, painting low and bare). `askLeave` before a
+    round with answers is left. `lowRoom` = a phone lying down: two panes (quiz, Chapter Map). `SkyCtl.bareOf` lists the
+    screens whose words stand where the sun, moon and cranes would be: add a new text-heavy screen there.
+  - Laoshi: `dt` = today's practice done; `restsToday` keeps a pair for tomorrow; a solved or dismissed cause counts only
+    mistakes made after that day. BCT has the same coach (`bct: true`, keys `trb okb nob dtb`) from `xc_bctl`
+    (`BProg.log`/`note`, the last 400 quiz and card-check answers, this phone only, cleared with the answer history);
+    its round runs on the BCT study screen (`app.bctPendingCoach`). `BctEngine.buildQuestion` puts one look-alike or
+    other-tone word among the choices. BCT Home's card = the words of the module it names (`_startModule`).
   - Never write "FSRS" where users read it: "jadwal ulangan" / "reviews". Daftar kata stays as it was.
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left

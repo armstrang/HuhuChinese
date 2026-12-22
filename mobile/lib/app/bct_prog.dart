@@ -55,6 +55,24 @@ class BProg {
     ls.set('xc_bct', j);
   }
 
+  static const logMost = 400;
+
+  /// the last answers of the BCT quiz and card checks, oldest first: [minute, word, question, right 1/0, picked word?].
+  /// Laoshi reads them for mistakes that repeat; on this phone only.
+  List<List<dynamic>> get log {
+    final o = ls.get('xc_bctl', null);
+    return o is List ? [for (final x in o) if (x is List && x.length >= 4 && x[0] is num && x[1] is String) x] : [];
+  }
+
+  /// [q]: 'm' meaning, 'f' recall, 'l' listening, 's' tones, 'c' sentence
+  void note(String id, String q, bool ok, [String? picked]) {
+    final l = log;
+    ls.set('xc_bctl', [
+      ...l.skip(math.max(0, l.length - logMost + 1)),
+      [lm.now(), id, q, ok ? 1 : 0, ?picked],
+    ]);
+  }
+
   /// Replaces the previous unchecked claim with a miss (undo for "I was wrong").
   void undoToMiss(String id, List<num>? prev) {
     ls.pendingAnswers?.add(() {

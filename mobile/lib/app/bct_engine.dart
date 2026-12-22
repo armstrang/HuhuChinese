@@ -18,7 +18,11 @@ class BctQuizItem {
   final List<String> opts;
   final int ans;
   int? pick;
-  BctQuizItem(this.w, this.kind, this.opts, this.ans);
+
+  /// the word behind each choice (empty: the choices are not words, as in a tone question)
+  final List<BctW> words;
+  BctQuizItem(this.w, this.kind, this.opts, this.ans, [this.words = const []]);
+  BctW? get picked => pick != null && pick! >= 0 && pick! < words.length ? words[pick!] : null;
 }
 
 class BctCardCheck {
@@ -26,7 +30,8 @@ class BctCardCheck {
   final List<String> opts;
   final int ans;
   int? pick;
-  BctCardCheck(this.kind, this.opts, this.ans);
+  final List<BctW> words;
+  BctCardCheck(this.kind, this.opts, this.ans, [this.words = const []]);
 }
 
 class BctEngine {
@@ -176,12 +181,23 @@ class BctEngine {
     return out;
   }
 
+  /// how it sounds, tones included
+  static String _soundKey(BctW w) => w.p.toLowerCase().replaceAll(RegExp(r"[\s'’]"), '');
+
+  /// the same syllables with other tones, or a shared character in a word of the same length
+  static bool nearOf(BctW a, BctW b) {
+    if (a.h.length != b.h.length) return false;
+    if (plain(a.p) == plain(b.p)) return true;
+    return a.h.runes.toSet().intersection(b.h.runes.toSet()).isNotEmpty;
+  }
+
   static BctQuizItem? buildQuestion({
     required BctW word,
     required BctQuizKind kind,
     required List<BctW> pool,
     required String lang,
     required math.Random rnd,
+    BctW? must, // a word that has to be among the choices (the one it gets mixed up with)
   }) {
     if (kind == BctQuizKind.speak) {
       if (word.h.trim().isEmpty) return null;
@@ -197,11 +213,12 @@ class BctEngine {
     final answer = isMeaning ? meaningOf(word, lang) : word.h;
     if (answer.isEmpty) return null;
     final wordSenses = _senses(word, lang).toSet();
-    final wordPk = plain(word.p);
+    final wordPy = _soundKey(word);
 
     // Sample fresh distractors per question (never reusing the same slice from index 0!).
     final distractors = <String>[];
     final seen = <String>{answer};
+    final byVal = <String, BctW>{answer: word};
     final sameTopic = pool.where((o) => o.h != word.h && o.s == word.s && word.s.isNotEmpty).toList()..shuffle(rnd);
     final rest = pool.where((o) => o.h != word.h && (o.s != word.s || word.s.isEmpty)).toList()..shuffle(rnd);
 
@@ -209,19 +226,29 @@ class BctEngine {
       final val = isMeaning ? meaningOf(o, lang) : o.h;
       if (val.isEmpty || seen.contains(val)) return false;
       // Exclude homophones in listening mode so two choices are never audibly identical.
-      if (kind == BctQuizKind.listen && plain(o.p) == wordPk) return false;
+      if (kind == BctQuizKind.listen && _soundKey(o) == wordPy) return false;
       // Exclude synonymous words (shared meaning sense) in meaning, recall, and sentence modes.
       final oSenses = _senses(o, lang);
       if (oSenses.any(wordSenses.contains)) return false;
       return true;
     }
 
+    // one choice that is easy to mix up comes first: another tone, or a shared character
+    final near = [?must, ...(pool.where((o) => o.h != word.h && nearOf(word, o)).toList()..shuffle(rnd)).take(1)];
+    for (final o in near) {
+      if (!okDistractor(o) || distractors.length >= 2) continue;
+      final val = isMeaning ? meaningOf(o, lang) : o.h;
+      seen.add(val);
+      byVal[val] = o;
+      distractors.add(val);
+    }
     for (final src in [sameTopic, rest]) {
       for (final o in src) {
         if (distractors.length >= 3) break;
         if (!okDistractor(o)) continue;
         final val = isMeaning ? meaningOf(o, lang) : o.h;
         seen.add(val);
+        byVal[val] = o;
         distractors.add(val);
       }
       if (distractors.length >= 3) break;
@@ -231,12 +258,15 @@ class BctEngine {
       for (final o in [...sameTopic, ...rest]) {
         if (distractors.length >= 3) break;
         final val = isMeaning ? meaningOf(o, lang) : o.h;
-        if (val.isNotEmpty && seen.add(val)) distractors.add(val);
+        if (val.isNotEmpty && seen.add(val)) {
+          byVal[val] = o;
+          distractors.add(val);
+        }
       }
     }
     if (distractors.isEmpty) return null;
     final opts = [answer, ...distractors]..shuffle(rnd);
-    return BctQuizItem(word, kind, opts, opts.indexOf(answer));
+    return BctQuizItem(word, kind, opts, opts.indexOf(answer), [for (final o in opts) byVal[o]!]);
   }
 
   /// Builds a quick card verification check (meaning or tone) for a BCT flashcard claim.
@@ -251,6 +281,6 @@ class BctEngine {
     final kind = canTone && rnd.nextDouble() < 0.4 ? BctQuizKind.tone : BctQuizKind.meaning;
     final q = buildQuestion(word: word, kind: kind, pool: pool, lang: lang, rnd: rnd);
     if (q == null) return null;
-    return BctCardCheck(kind, q.opts, q.ans);
+    return BctCardCheck(kind, q.opts, q.ans, q.words);
   }
 }

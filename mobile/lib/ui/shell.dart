@@ -29,6 +29,7 @@ import 'home.dart';
 import 'huhu_tour_overlay.dart';
 import 'keyboard.dart';
 import 'kit.dart';
+import 'live.dart';
 import 'laoshi.dart';
 import 'lens.dart';
 import 'memory_fit.dart';
@@ -206,6 +207,7 @@ bool _showTabs(BuildContext context) {
 
 /// a round of Cards or Quiz on its way: nothing but the question (its own bottom edge holds Next)
 bool get runLive {
+  if (liveOn(app.screen)) return true;
   if (app.screen != 'quiz' && app.screen != 'card') return false;
   final r = app.runner.run;
   // the round is made with the screen's first frame
@@ -287,7 +289,7 @@ class _ShellState extends State<Shell> {
       if (tabMove && !_splash) qiSweep(th.p.dark ? Colors.white : const Color(0xff1b1d27));
       // the painting stands tall on Home and low elsewhere
       final mode = SkyCtl.modeOf(s);
-      sky.bare.value = SkyCtl.bareOf(s);
+      sky.bare.value = SkyCtl.bareOf(s) || liveOn(s);
       // v14 · sutra: a page rising from a tab screen leaves the painting still under it; the stage puts the page's
       // mode in place once the page covers the screen (no full repaint of the painting every frame of the rise)
       final opening = !closing && rootIndex(s) < 0 && !calm;

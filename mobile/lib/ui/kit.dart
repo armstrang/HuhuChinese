@@ -404,6 +404,7 @@ class HanTile extends StatelessWidget {
       rippleColor: ink,
       label: sub.isEmpty ? name : '$name, $sub',
       child: Container(
+        width: short ? double.infinity : null,
         constraints: BoxConstraints(minHeight: short ? 64 : 56),
         padding: EdgeInsets.symmetric(horizontal: short ? 4 : 12, vertical: 6),
         decoration: BoxDecoration(
@@ -436,11 +437,10 @@ class HanTile extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: F.s(14, w: FontWeight.w600, c: p.fg),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(name, maxLines: 1, style: F.s(14, w: FontWeight.w600, c: p.fg)),
                         ),
                         if (sub.isNotEmpty)
                           Text(

@@ -25,8 +25,9 @@ import 'bct_words.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
+import 'live.dart';
 import 'laoshi.dart';
-import 'motion.dart' show Enter, HopTarget, lerpD, calmOf, fadeThrough, throughIn, throughOut, topStack;
+import 'motion.dart' show HopTarget, lerpD, calmOf, fadeThrough, throughIn, throughOut, topStack;
 import 'theme.dart';
 import 'tune.dart';
 import 'widgets.dart';
@@ -176,8 +177,22 @@ class _RunScreenState extends State<RunScreen> {
         return true;
       }
     }
+    // a round with answers in it and questions left: ask, once
+    if (r != null && m == null && !r.exam && r.brk == null && r.cur != null && r.mode == app.screen && !_leave) {
+      final left = r.items.length - r.i - (r.cur!.done || r.cur!.st == 'back' ? 1 : 0);
+      if (left > 0 && (r.i > 0 || r.cur!.done || r.cur!.st == 'back')) {
+        askLeave(context, left, () {
+          if (!mounted) return;
+          _leave = true;
+          backFrom(context);
+        });
+        return true;
+      }
+    }
     return false;
   }
+
+  bool _leave = false;
 
   @override
   Widget build(BuildContext context) {
@@ -277,7 +292,7 @@ class _RunScreenState extends State<RunScreen> {
       padding: EdgeInsets.only(top: pad.top + 10),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
+          constraints: BoxConstraints(maxWidth: liveWidth(context)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1605,7 +1620,19 @@ class _QViewState extends State<_QView> {
         dim: ans && i != it.ans && i != it.pick,
         onTap: it.done ? null : () => R.qAnswer(it, i),
       );
-      if (tile) {
+      if (tile && ans && !ok && (it.pick ?? -1) >= 0) {
+        // after a miss only the two that matter stay, side by side: nothing hides behind the sheet
+        final two = [it.ans, it.pick!]..sort();
+        below.add(
+          Row(
+            children: [
+              Expanded(child: opt(two[0])),
+              const SizedBox(width: 10),
+              Expanded(child: opt(two[1])),
+            ],
+          ),
+        );
+      } else if (tile) {
         for (var i = 0; i < n; i += 2) {
           if (i > 0) below.add(const SizedBox(height: 10));
           below.add(
@@ -1747,63 +1774,25 @@ class _QViewState extends State<_QView> {
   /// practice: the question fills the top, the answers sit low (the thumb's side), what follows the answer stands on
   /// the bottom edge, so nothing scrolls away and Next never moves
   Widget _fit(BuildContext context, Item it, List<Widget> card, List<Widget> below, bool ans, bool ok) {
-    final p = Th.pal(context);
     final q = it.q!;
     final boxed = q == 'p' || q == 'wo' || q == 'wh' && it.typed;
-    final prompt = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: card);
     final auto = ans && _auto(context, it);
-    final pad = MediaQuery.paddingOf(context).bottom;
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) {
         if (auto) setState(() => _held = true);
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: LayoutBuilder(
-              builder: (c, bc) => SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(16, 12, 16, ans ? 14 : pad + 22),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: math.max(0, bc.maxHeight - 12 - (ans ? 14 : pad + 22))),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const SizedBox.shrink(),
-                      if (boxed)
-                        Glass(
-                          solid: true,
-                          radius: 28,
-                          padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-                          child: prompt,
-                        )
-                      else
-                        // straight on the page: a soft light of paper behind it keeps it readable on every painting
-                        CustomPaint(
-                          painter: PaperLight(p.bg),
-                          child: Padding(padding: const EdgeInsets.symmetric(vertical: 26), child: prompt),
-                        ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 16),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: below),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (auto)
-            _AutoNext(
-              onDone: () {
-                if (mounted && identical(app.runner.run?.cur, it) && app.screen == r.mode) app.runner.next();
-              },
-            )
-          else if (ans)
-            _sheet(context, it, ok),
-        ],
+      child: LiveFit(
+        boxed: boxed,
+        prompt: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: card),
+        answers: below,
+        foot: auto
+            ? AutoNext(
+                onDone: () {
+                  if (mounted && identical(app.runner.run?.cur, it) && app.screen == r.mode) app.runner.next();
+                },
+              )
+            : (ans ? _sheet(context, it, ok) : null),
       ),
     );
   }
@@ -1831,7 +1820,7 @@ class _QViewState extends State<_QView> {
           children: [
             Expanded(
               child: Text(
-                '${ok ? t.fbRight : t.fbNotYet}. ${app.calm.means(d.h, app.m1(d))}',
+                '${ok ? t.fbRight : t.fbNotYet}. ${q == 's' ? app.calm.reads(d.h, _said(d.s)) : app.calm.means(d.h, app.m1(d))}',
                 style: F.s(18, w: FontWeight.w800, c: ok ? p.good : p.bad, h: 1.3),
               ),
             ),
@@ -1850,6 +1839,12 @@ class _QViewState extends State<_QView> {
           ],
         ),
       ),
+      // a tone question is about the sound: the right tones and the picked ones, the meaning after them
+      if (q == 's') ...[
+        if (!ok && it.tones != null && (it.pick ?? -1) >= 0) line(app.calm.youPickedTone(_said(it.tones![it.pick!]))),
+        line(app.calm.means(d.h, app.m1(d))),
+      ],
+      if (q == 'l' || q == 'f') Align(alignment: Alignment.centerLeft, child: Py(d, size: 16)),
       if (q == 'p' && !ok) Align(alignment: Alignment.centerLeft, child: Py(d, size: 18)),
       if (q == 'p' && !ok && it.timedOut) line(t.pyToneless),
       if (q == 'p' && ok && it.alt is Word) Rich(t.pyAlt((it.alt as Word).h), style: F.s(14, c: p.soft)),
@@ -1880,128 +1875,19 @@ class _QViewState extends State<_QView> {
           child: Text(t.ambBtn, style: F.s(14, w: FontWeight.w700, c: th.acc)),
         ),
     ];
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .56),
-      child: Enter(
-        dy: 24,
-        child: BottomPaper(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: info),
-                ),
-              ),
-              const SizedBox(height: 14),
-              KeyedSubtree(
-                key: _nextKey,
-                child: MainBtn(t.next, wide: true, radius: 28, big: true, onTap: R.next),
-              ),
-            ],
-          ),
-        ),
+    return LiveSheet(
+      lines: info,
+      button: KeyedSubtree(
+        key: _nextKey,
+        child: MainBtn(t.next, wide: true, radius: 28, big: true, onTap: R.next),
       ),
     );
   }
+
+  /// "chū, nada 1"; a longer word only its pinyin (the tones stand on it)
+  String _said(List<String> syl) => syl.length == 1 ? '${syl[0]}, ${app.calm.toneN(tone(syl[0]))}' : pyOpt(syl);
 
   Run get r => widget.r;
-}
-
-/// a soft oval of the page's own colour behind words written on the painting: no edge, no card
-class PaperLight extends CustomPainter {
-  final Color c;
-  const PaperLight(this.c);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final w = s.width * .62, h = s.height * .74;
-    canvas
-      ..save()
-      ..translate(s.width / 2, s.height / 2)
-      ..scale(1, h / w);
-    canvas.drawCircle(
-      Offset.zero,
-      w,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [c, c.withValues(alpha: .9), c.withValues(alpha: .55), c.withValues(alpha: 0)],
-          stops: const [0, .5, .72, 1],
-        ).createShader(Rect.fromCircle(center: Offset.zero, radius: w)),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(PaperLight o) => o.c != c;
-}
-
-/// tests switch the quiz's own way on off (a timer would answer for them)
-bool quizAutoOn = true;
-
-/// a right answer: a line that fills in 1.5 s, then the next question; a touch anywhere keeps the page
-class _AutoNext extends StatefulWidget {
-  final VoidCallback onDone;
-  const _AutoNext({required this.onDone});
-  @override
-  State<_AutoNext> createState() => _AutoNextState();
-}
-
-class _AutoNextState extends State<_AutoNext> with SingleTickerProviderStateMixin {
-  late final _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))
-    ..addStatusListener((s) {
-      if (s == AnimationStatus.completed) widget.onDone();
-    })
-    ..forward();
-
-  @override
-  void dispose() {
-    _a.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 6, 20, MediaQuery.paddingOf(context).bottom + 24),
-      child: Row(
-        children: [
-          Semantics(
-            liveRegion: true,
-            child: Text(app.t.fbRight, style: F.s(17, w: FontWeight.w800, c: p.good)),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: AnimatedBuilder(
-              animation: _a,
-              builder: (c, _) => ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: SizedBox(
-                  height: 4,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(child: ColoredBox(color: p.fgA(.12))),
-                      FractionallySizedBox(
-                        widthFactor: _a.value,
-                        heightFactor: 1,
-                        child: ColoredBox(color: p.good),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Flexible(
-            flex: 0,
-            child: Text(app.calm.quizHold, style: F.s(14, c: p.soft)),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// the feedback's sentence: the word in the theme's colour

@@ -337,7 +337,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 50));
     }
     expect(app.screen, 'home');
-    expect(find.text(app.t.card), findsWidgets);
+    expect(runLive, isTrue); // a round of cards on this building
     app.setStudy('hsk');
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));

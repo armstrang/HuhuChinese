@@ -33,7 +33,7 @@ import 'kit.dart';
 import 'laoshi_counsel_sheet.dart';
 import 'motion.dart';
 import 'qi.dart';
-import 'run_view.dart' show PaperLight;
+import 'live.dart' show PaperLight;
 import 'theme.dart';
 import 'widgets.dart' show MainBtn;
 import 'word_ui.dart';
@@ -306,7 +306,7 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
     final cc = CoachCopy(app.lang);
     final snap = LaoshiEngine.compute(app, bctMode: _bct, budgetMin: _bct ? null : 20, focusElOverride: _focusEl);
     var view = _view;
-    final found = view == LaoshiView.proof ? LaoshiCoach.find(app) : null;
+    final found = view == LaoshiView.proof ? LaoshiCoach.find(app, bct: _bct) : null;
     if (view == LaoshiView.proof && found == null) view = LaoshiView.main;
     final sub = view != LaoshiView.main;
     if (laoshiSub.value != sub) {

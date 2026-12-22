@@ -8,7 +8,9 @@ import 'package:xueci/app/laoshi_coach_i18n.dart';
 import 'package:xueci/data/words.dart';
 import 'package:xueci/engine/model.dart' show LogE;
 import 'package:xueci/ui/hskk.dart' show hskkHubMode;
-import 'package:xueci/ui/run_view.dart';
+import 'package:xueci/ui/bct_study.dart';
+import 'package:xueci/ui/live.dart';
+import 'package:xueci/ui/run_view.dart' show OptBtn;
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample, shot;
@@ -214,6 +216,69 @@ void main() {
         await t.ensureVisible(find.text(app.calm.paceRest));
         await steps(t, 4);
         await t.tap(find.text(app.calm.paceRest));
+        await steps(t);
+      });
+    });
+  }
+
+  // the same screens on a phone lying down and on tablets
+  for (final (n, size) in const [('land', Size(892, 412)), ('tab', Size(800, 1280)), ('tabland', Size(1280, 800))]) {
+    for (final s in const ['quiz', 'wrong', 'syllabus', 'hskk', 'laoshi']) {
+      testWidgets('wide $n $s', (t) async {
+        await t.runAsync(() async {
+          await bootApp({...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'}, lang: 'id');
+          await app.loadSpk();
+        });
+        if (s == 'laoshi') mixUp(app);
+        await shot(t, 'rd-$n-$s', size: size, before: () => app.go(s == 'wrong' ? 'quiz' : s), act: () async {
+          if (s != 'wrong') return;
+          final it = app.runner.run!.cur!;
+          app.runner.qAnswer(it, (it.ans + 1) % 4);
+          await steps(t);
+        });
+      });
+    }
+  }
+
+  for (final (name, ui, size, scale) in _looks) {
+    testWidgets('rounds $name', (t) async {
+      await t.runAsync(() async {
+        await bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: 'id');
+        await app.ensureBct();
+        await app.ensureGram();
+      });
+      bctStudySeed = 3;
+      addTearDown(() => bctStudySeed = null);
+      for (final q in const ['s', 'c', 'l']) {
+        app.qType = q;
+        await shot(t, 'rd-q-$q-$name', size: size, fs: scale, before: () => app.go('quiz'), act: () async {
+          final it = app.runner.run!.cur!;
+          app.runner.qAnswer(it, (it.ans + 1) % 4);
+          await steps(t);
+        });
+        app.go('home');
+      }
+      app.setStudy('bct');
+      await shot(t, 'rd-bctq-$name', size: size, fs: scale, before: () {
+        app.go('home');
+        app.bctPendingAct = 'quiz';
+      }, act: () => steps(t, 20));
+      await shot(t, 'rd-bctq-wrong-$name', size: size, fs: scale, before: () => app.bctPendingAct = 'quiz', act: () async {
+        await steps(t, 20);
+        final o = find.byKey(const ValueKey('bct-quiz-option-0'));
+        await t.tap(o);
+        await steps(t);
+        // this one may have been right: the next is answered too
+      });
+      await shot(t, 'rd-bctcard-$name', size: size, fs: scale, before: () => app.bctPendingAct = 'new', act: () => steps(t, 20));
+      app.setStudy('hsk');
+      app.gramPoint = app.gram!.byId.keys.firstWhere((k) => k.startsWith('2-'));
+      await shot(t, 'rd-gram-$name', size: size, fs: scale, before: () => app.go('grammar'), act: () async {
+        Scrollable.ensureVisible(t.element(find.text(app.t.gramPractice)), alignment: .4);
+        await steps(t, 10);
+        await t.tap(find.text(app.t.gramPractice));
+        await steps(t, 20);
+        if (find.byType(OptBtn).evaluate().isNotEmpty) await t.tap(find.byType(OptBtn).first);
         await steps(t);
       });
     });

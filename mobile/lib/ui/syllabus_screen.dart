@@ -19,6 +19,7 @@ import 'focus.dart' show Capsule;
 import 'glass.dart';
 import 'huhu_tour_overlay.dart';
 import 'icons.dart';
+import 'live.dart' show lowRoom;
 import 'kit.dart';
 import 'lesson.dart' show loadLesson;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
@@ -416,6 +417,68 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
 
     // one screen, nothing to look for: the level on top, the painting in the room there is, the chosen chapter and its
     // one button on the bottom edge (Josh, 23 Dec 2026)
+    // a phone lying down: the painting on the left, the level and the chapter on the right
+    final low = lowRoom(context);
+    final head = Capsule(
+      title: isBct ? copy.titleBct : copy.titleHsk,
+      sub: cc.chaptersDone(v.done, v.total, bct: isBct),
+      trailing: [
+        if (!isBct && _selectedLv > 0)
+          MePill(onChanged: () {
+            if (mounted) setState(() {});
+          }),
+      ],
+    );
+    if (low) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            flex: 6,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(padding: EdgeInsets.fromLTRB(mq.padding.left + 16, mq.padding.top + 8, 8, 6), child: head),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(mq.padding.left + 6, 0, 0, mq.padding.bottom + 8),
+                    child: HuhuTourAnchor(
+                      id: 'syllabus.scroll',
+                      child: v.scroll(
+                        (mq.size.height - mq.padding.vertical - 76).clamp(HandScroll.minHeight, 620.0),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            flex: 5,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(12, mq.padding.top + 8, mq.padding.right + 16, 10),
+                  child: HuhuTourAnchor(id: 'syllabus.levels', child: _levels(p, copy, isBct)),
+                ),
+                for (final w in v.top)
+                  Padding(padding: EdgeInsets.fromLTRB(12, 0, mq.padding.right + 16, 8), child: w),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: SingleChildScrollView(
+                      reverse: true,
+                      child: HuhuTourAnchor(id: 'syllabus.card', child: v.card),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -426,16 +489,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Capsule(
-                  title: isBct ? copy.titleBct : copy.titleHsk,
-                  sub: cc.chaptersDone(v.done, v.total, bct: isBct),
-                  trailing: [
-                    if (!isBct && _selectedLv > 0)
-                      MePill(onChanged: () {
-                        if (mounted) setState(() {});
-                      }),
-                  ],
-                ),
+                head,
                 const SizedBox(height: 10),
                 _levels(p, copy, isBct),
               ],

@@ -17,6 +17,10 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Quiz: only the question, its answers and your progress. After a right answer the next question comes by itself; a touch keeps the page open, and Settings has a switch to turn it off.
 - Chapter Map: one scroll with your open chapter, its six steps and one button. BCT Home has a Level A or B switch, and your choice is kept.
 - Laoshi Huhu finds mistakes that repeat in your own answers, shows you the proof and builds one practice of 5, 10 or 20 minutes. Afterwards it checks whether the advice helped, and tries another way when it did not. It works on your phone, without internet.
+- Laoshi Huhu remembers when today's practice is done, asks a mixed-up pair again the next day, and leaves a solved mistake alone unless you make it again. It now finds repeated mistakes in BCT practice too.
+- BCT quiz and cards and grammar practice have the same calm layout as the HSK quiz. BCT Home practises the words of the chapter it names.
+- Leaving a round in the middle asks first. Tone questions explain the right tone and the one you picked.
+- Phones held sideways show the Chapter Map and the quiz side by side; small phones no longer hide buttons behind the tab bar, and the sun or moon no longer covers text.
 - Statistics opens with the words to review today. History, the word map and deleting data each have their own page.
 - Study goal shows the result first, and it changes as you choose.
 - The chapter page shows its dialogue as a conversation, and each tab has its own practice button.

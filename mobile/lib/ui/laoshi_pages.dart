@@ -351,18 +351,27 @@ extension on _LaoshiScreenState {
     final bct = _bct;
     final newbie = !bct && app.isNewbie();
     final light = !bct && LaoshiCoach.light(app);
-    final found = bct || newbie || light ? null : LaoshiCoach.find(app);
+    final done = newbie ? null : LaoshiCoach.doneToday(app, bct: bct);
+    final any = newbie || light ? null : LaoshiCoach.find(app, bct: bct);
+    // its round of today is over: the pair waits for tomorrow
+    final found = any != null && LaoshiCoach.restsToday(app, any.cause, bct: bct) ? null : any;
+    final track = found == null ? null : LaoshiCoach.trackOf(app, found.cause, bct: bct);
+    final good = track != null && track.rounds.last.$2 * 5 >= track.rounds.last.$3 * 4 ? track.rounds.last : null;
     final gap = app.lm.sinceLast()?.gap ?? 0;
-    final head = bct
+    final head = done != null && found == null
+        ? cc.headDone(done.$1, done.$2)
+        : found != null
+        ? (good != null
+              ? cc.headAgain(found.pairs.first.a.h, found.pairs.first.b.h, good.$2, good.$3)
+              : _findingText(cc, found))
+        : bct
         ? (snap.weakestBctTopic != null ? cc.bctWeak(bctTopicName(snap.weakestBctTopic!, app.lang)) : cc.bctHead)
         : newbie
         ? cc.headNew
         : light
         ? (gap >= 2 && LaoshiEngine.energyOf(app) != LaoshiEnergy.tired ? cc.headBack(gap) : cc.headLight)
-        : found != null
-        ? _findingText(cc, found)
         : cc.headFew;
-    final last = bct ? null : LaoshiCoach.lastResult(app);
+    final last = LaoshiCoach.lastResult(app, bct: bct);
     final rl = LaoshiCoach.ready(app).level;
     return _page(context, LaoshiCopy(app.lang).brand, [
       HuhuTourAnchor(
@@ -406,14 +415,29 @@ extension on _LaoshiScreenState {
                 ),
               ),
               const SizedBox(height: 12),
-            ] else if (!bct && !newbie && !light) ...[
+            ] else if (done != null && any != null) ...[
+              Paper(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                child: _LRow(
+                  han: '再',
+                  title: cc.onceMore(any.pairs.first.a.h, any.pairs.first.b.h),
+                  sub: cc.onceMoreD,
+                  end: cc.tomorrow,
+                  last: true,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ] else if (done == null && !bct && !newbie && !light) ...[
               Paper(child: Text(cc.fewLine, style: F.s(14.5, c: p.soft, h: 1.45))),
               const SizedBox(height: 12),
             ],
           ],
         ),
       ),
-      HuhuTourAnchor(id: 'laoshi.stage', child: bct || newbie ? _steps(context, snap, cc) : _practice(context, snap, cc)),
+      HuhuTourAnchor(
+        id: 'laoshi.stage',
+        child: bct || newbie ? _steps(context, snap, cc, bct ? found : null) : _practice(context, snap, cc, again: done != null),
+      ),
       _H(cc.ask),
       HuhuTourAnchor(
         id: 'laoshi.tabs',
@@ -456,10 +480,12 @@ extension on _LaoshiScreenState {
   }
 
   /// today's practice: its parts with their reasons, one button for all of them
-  Widget _practice(BuildContext context, LaoshiSnapshot snap, CoachCopy cc) {
+  Widget _practice(BuildContext context, LaoshiSnapshot snap, CoachCopy cc, {bool again = false}) {
     final p = Th.of(context).p;
     final min = LaoshiCoach.minutesOf(app);
     final plan = LaoshiCoach.plan(app, snap, min);
+    // everything of today is behind the learner
+    if (again && plan.parts.isEmpty) return const SizedBox();
     final tired = LaoshiEngine.energyOf(app) == LaoshiEnergy.tired;
     final ch = SyllabusEngine.activeSnapshot(app).hskChapter?.titleOf(app.lang) ?? '';
     final found = LaoshiCoach.find(app);
@@ -481,7 +507,7 @@ extension on _LaoshiScreenState {
         Text(cc.minutes, style: F.s(14, c: p.soft)),
       ],
     );
-    final title = Semantics(header: true, child: Text(cc.today, style: F.s(18, w: FontWeight.w800, c: p.fg)));
+    final title = Semantics(header: true, child: Text(again ? cc.moreToday : cc.today, style: F.s(18, w: FontWeight.w800, c: p.fg)));
     (String, String) say(CoachPart x) => switch (x.kind) {
       CoachPartKind.cause => (
         cc.tellApart(found!.pairs.first.a.h, found.pairs.first.b.h),
@@ -551,7 +577,7 @@ extension on _LaoshiScreenState {
   }
 
   /// BCT and a new learner: the steps in their order, the button opens the first that is not done
-  Widget _steps(BuildContext context, LaoshiSnapshot snap, CoachCopy cc) {
+  Widget _steps(BuildContext context, LaoshiSnapshot snap, CoachCopy cc, CoachCase? found) {
     final p = Th.of(context).p;
     final next = snap.steps.where((s) => !s.done).firstOrNull ?? snap.steps.firstOrNull;
     return Paper(
@@ -561,9 +587,17 @@ extension on _LaoshiScreenState {
         children: [
           Semantics(header: true, child: Text(cc.today, style: F.s(18, w: FontWeight.w800, c: p.fg))),
           const SizedBox(height: 4),
+          if (found != null)
+            _LRow(
+              lead: const _Num(1),
+              title: cc.tellApart(found.pairs.first.a.h, found.pairs.first.b.h),
+              sub: found.way == 1 ? cc.whyOther : cc.whyCause,
+              end: cc.min(1),
+              onTap: () => startBctCoach(found),
+            ),
           for (final (i, s) in snap.steps.indexed)
             _LRow(
-              lead: _Num(i + 1),
+              lead: _Num(i + (found != null ? 2 : 1)),
               title: s.title,
               sub: s.detail,
               end: s.done ? '✓' : cc.min(s.minutes),
@@ -573,12 +607,14 @@ extension on _LaoshiScreenState {
           if (next != null) ...[
             const SizedBox(height: 8),
             MainBtn(
-              cc.start(next.minutes),
+              cc.start(found != null ? 1 : next.minutes),
               wide: true,
               radius: 28,
               big: true,
               fit: true,
-              onTap: () => _runAction(next.action, payload: next.payload, words: next.targetWords),
+              onTap: () => found != null
+                  ? startBctCoach(found)
+                  : _runAction(next.action, payload: next.payload, words: next.targetWords),
             ),
           ],
         ],
@@ -687,12 +723,12 @@ extension on _LaoshiScreenState {
             radius: 28,
             big: true,
             fit: true,
-            onTap: () => LaoshiCoach.startCause(app),
+            onTap: () => _bct ? startBctCoach(f) : LaoshiCoach.startCause(app),
           ),
           Press(
             onTap: () {
               _back();
-              LaoshiCoach.dismiss(app, f.cause);
+              LaoshiCoach.dismiss(app, f.cause, bct: _bct);
               app.toast(cc.notMineOk);
             },
             label: cc.notMine,
@@ -880,6 +916,13 @@ extension on _LaoshiScreenState {
   );
 }
 
+/// the pairs of a BCT finding, on the BCT study screen
+void startBctCoach(CoachCase found) {
+  app.setStudy('bct');
+  app.bctPendingCoach = found;
+  app.go('home');
+}
+
 /// opens what comes after the questions: the chapter's lesson, or the step agreed on
 void openCoachPart(BuildContext context, CoachPart x, Future<void> Function(LaoshiAction, {String? payload, List<Word> words}) run) {
   if (x.kind == CoachPartKind.lesson) {
@@ -957,7 +1000,7 @@ class LaoshiDone extends StatelessWidget {
             : _LRow(
                 han: '再',
                 title: cc.onceMore(pair.a.h, pair.b.h),
-                sub: x.changed ? cc.otherWayD : cc.onceMoreD,
+                sub: x.changed ? cc.otherWayD : (x.worse ? cc.worseD : cc.onceMoreD),
                 end: cc.tomorrow,
               ),
       if (dueNext > 0) _LRow(han: '词', title: cc.review(dueNext), sub: cc.dueTomorrowD, end: cc.tomorrow, last: true),
@@ -981,7 +1024,7 @@ class LaoshiDone extends StatelessWidget {
                         header: true,
                         liveRegion: true,
                         child: Text(
-                          cc.done(solved: x.solved, better: x.better, changed: x.changed, found: x.cause != null),
+                          cc.doneOf(x),
                           textAlign: TextAlign.center,
                           style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.25),
                         ),

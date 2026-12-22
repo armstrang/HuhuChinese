@@ -250,6 +250,32 @@ class _Home14State extends State<Home14> {
 
 // ---------------------------------------------------------------- the greeting and the capsule
 /// the greeting, the HSK | BCT switch and the capsule (Home and the BCT home)
+/// today, in full where it fits, else the day and month alone: never cut off
+class _Date extends StatelessWidget {
+  final TextStyle style;
+  const _Date(this.style);
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final long = app.todayLong();
+    final tp = TextPainter(
+      text: TextSpan(text: long, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: mq.textScaler,
+      maxLines: 1,
+    )..layout();
+    // the column beside the capsule, less the greeting's two characters (Home measures itself: no LayoutBuilder here)
+    final room = math.min(mq.size.width, 640) - 32 - 10 - 198 - 10 - mq.textScaler.scale(28);
+    final fits = tp.width <= room;
+    tp.dispose();
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(fits ? long : app.dateS(app.lm.dayDate(app.lm.today())), maxLines: 1, style: style),
+    );
+  }
+}
+
 class HomeTop14 extends StatelessWidget {
   final bool short;
   const HomeTop14({super.key, required this.short});
@@ -302,12 +328,7 @@ class HomeTop14 extends StatelessWidget {
                         Flexible(
                           child: switch (app.memo('wrapDue', app.wraps.due)) {
                             final w? => WrapPill(w),
-                            _ => Text(
-                              app.todayLong(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: F.s(13, c: pk.soft),
-                            ),
+                            _ => _Date(F.s(13, c: pk.soft)),
                           },
                         ),
                       ],

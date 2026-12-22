@@ -7,11 +7,13 @@ library;
 
 import 'dart:math' as math;
 
+import '../data/bct.dart';
 import '../data/pinyin.dart';
 import '../data/words.dart';
 import '../engine/learn.dart' show LM;
 import '../engine/model.dart' show Item, LogE;
 import 'app.dart';
+import 'bct_engine.dart';
 import 'laoshi.dart';
 import 'laoshi_counsel.dart';
 import 'lesson.dart' show LessonMarks;
@@ -139,7 +141,12 @@ class CoachResult {
   final (int, int) before, today;
 
   /// better: today beats before; solved: two rounds on two days ≥ 80 %; changed: it did not help, another way next time
-  final bool better, solved, changed;
+  final bool solved, changed;
+  int? get _pb => CoachTrack.pct(before);
+  int? get _pn => CoachTrack.pct(today);
+  bool get better => _pn != null && (_pb == null ? _pn! >= 60 : _pn! > _pb!);
+  bool get worse => _pn != null && _pb != null && _pn! < _pb!;
+  bool get strong => _pn != null && _pn! >= 80 && !better && !worse;
   final int due, dueRight;
   final Word? missed;
   final CoachPart? after;
@@ -149,7 +156,6 @@ class CoachResult {
     this.pairs = const [],
     this.before = (0, 0),
     this.today = (0, 0),
-    this.better = false,
     this.solved = false,
     this.changed = false,
     this.due = 0,
@@ -198,22 +204,46 @@ class LaoshiCoach {
         : <String, int>{};
   }
 
-  static List<CoachTrack> tracks(App a) {
-    final l = _lh(a)['tr'];
+  /// BCT keeps its own notes beside HSK's
+  static String _k(String key, bool bct) => bct ? '${key}b' : key;
+
+  static List<CoachTrack> tracks(App a, {bool bct = false}) {
+    final l = _lh(a)[_k('tr', bct)];
     return l is List ? [for (final x in l) ?CoachTrack.fromJson(x)] : [];
   }
 
-  static void _saveTracks(App a, List<CoachTrack> l, {CoachCause? solved}) {
-    final m = _lh(a);
-    m['tr'] = [for (final t in l.skip(math.max(0, l.length - 4))) t.toJson()];
-    if (solved != null) m['ok'] = {..._days(a, 'ok'), solved.name: a.lm.today()};
+  static void _saveTracks(App a, List<CoachTrack> l, {CoachCause? solved, bool bct = false}) {
+    final m = _lh(a), ok = _k('ok', bct);
+    m[_k('tr', bct)] = [for (final t in l.skip(math.max(0, l.length - 4))) t.toJson()];
+    if (solved != null) m[ok] = {..._days(a, ok), solved.name: a.lm.today()};
     _save(a, m);
   }
 
+  /// today's practice was done: how many right of how many (null: not yet)
+  static (int, int)? doneToday(App a, {bool bct = false}) {
+    final d = _lh(a)[_k('dt', bct)];
+    if (d is! List || d.length < 3 || d.any((x) => x is! num) || d[0] != a.lm.today()) return null;
+    return ((d[1] as num).toInt(), (d[2] as num).toInt());
+  }
+
+  static void _markDone(App a, int right, int asked, {bool bct = false}) {
+    if (asked == 0) return;
+    final was = doneToday(a, bct: bct) ?? (0, 0);
+    _save(a, _lh(a)..[_k('dt', bct)] = [a.lm.today(), was.$1 + right, was.$2 + asked]);
+  }
+
+  /// the record of a finding's last rounds, or null
+  static CoachTrack? trackOf(App a, CoachCause c, {bool bct = false}) =>
+      tracks(a, bct: bct).where((t) => t.cause == c && t.rounds.isNotEmpty).lastOrNull;
+
+  /// its round of today is behind the learner: the next one is tomorrow's
+  static bool restsToday(App a, CoachCause c, {bool bct = false}) =>
+      trackOf(a, c, bct: bct)?.rounds.last.$1 == a.lm.today();
+
   /// "not my problem": the finding rests for two weeks, the next one comes up
-  static void dismiss(App a, CoachCause c) {
-    final m = _lh(a);
-    m['no'] = {..._days(a, 'no'), c.name: a.lm.today()};
+  static void dismiss(App a, CoachCause c, {bool bct = false}) {
+    final m = _lh(a), no = _k('no', bct);
+    m[no] = {..._days(a, no), c.name: a.lm.today()};
     _save(a, m);
     a.changed();
   }
@@ -267,14 +297,36 @@ class LaoshiCoach {
 
   static bool _open(App a, Word? w) => w != null && (a.band || w.l <= 6);
 
-  /// the finding that stands today, or null: too few wrong answers, or none with a pattern
-  static CoachCase? find(App a) => a.memo('coachCase${_sig(a)}', () => _find(a));
+  /// a BCT word as the pages show it
+  static Word _bctWord(BctW w) => Word(
+    l: bctLevel(w.b),
+    n: 0,
+    u: 1,
+    h: w.h,
+    p: w.p,
+    s: BctEngine.splitSyllables(w),
+    z: w.z ?? '',
+    zp: w.zp,
+  )
+    ..m.addAll(w.t)
+    ..t.addAll(w.x ?? const {});
 
-  static CoachCase? _find(App a) {
+  /// wrong answers of the last 30 days: day, word, the picked word, a question about the tones alone
+  static List<(int, Word, Word?, bool)> _misses(App a, bool bct) {
     final lm = a.lm, today = lm.today();
-    final no = _days(a, 'no'), ok = _days(a, 'ok');
-    bool rests(CoachCause c) => today - (no[c.name] ?? -99) < 14 || today - (ok[c.name] ?? -99) < 7;
-    final miss = <(int, CoachCause?, Word?, Word?)>[];
+    final out = <(int, Word, Word?, bool)>[];
+    if (bct) {
+      final by = lm.bct?.wordByHanzi ?? const <String, BctW>{};
+      for (final e in a.bprog.log.reversed) {
+        final day = lm.dayOf(e[0] as num);
+        if (today - day > 30) break;
+        final w = by[e[1]];
+        if (e[3] == 1 || w == null) continue;
+        final x = e.length > 4 ? by[e[4]] : null;
+        out.add((day, _bctWord(w), x == null ? null : _bctWord(x), e[2] == 's'));
+      }
+      return out;
+    }
     for (final e in _log(lm)) {
       final day = lm.dayOf(e.t);
       if (today - day > 30) break;
@@ -282,13 +334,28 @@ class LaoshiCoach {
       final w = lm.idx[e.id];
       if (!_open(a, w)) continue;
       final x = e.x == null ? null : lm.idx[e.x!];
+      out.add((day, w!, _open(a, x) ? x : null, e.q == 's'));
+    }
+    return out;
+  }
+
+  /// the finding that stands today, or null: too few wrong answers, or none with a pattern
+  static CoachCase? find(App a, {bool bct = false}) => bct && a.lm.bct == null
+      ? null
+      : a.memo('coachCase$bct${_sig(a)}', () => _find(a, bct));
+
+  static CoachCase? _find(App a, bool bct) {
+    final today = a.lm.today();
+    final no = _days(a, _k('no', bct)), ok = _days(a, _k('ok', bct));
+    bool rests(CoachCause c) => today - (no[c.name] ?? -99) < 14 || today - (ok[c.name] ?? -99) < 7;
+    // what was solved or set aside starts from zero: only mistakes made after that day bring it back
+    bool old(CoachCause c, int day) => day <= math.max(no[c.name] ?? -99, ok[c.name] ?? -99);
+    final miss = <(int, CoachCause?, Word, Word?)>[];
+    for (final (day, w, x, toneQ) in _misses(a, bct)) {
       // the tone question has no other word: a wrong tone is a wrong tone
-      miss.add((
-        day,
-        _open(a, x) ? causeOf(w!, x!) : (e.q == 's' ? CoachCause.tone : null),
-        w,
-        _open(a, x) ? x : null,
-      ));
+      final c = x != null ? causeOf(w, x) : (toneQ ? CoachCause.tone : null);
+      if (c != null && old(c, day)) continue;
+      miss.add((day, c, w, x));
     }
     for (final days in const [7, 14, 30]) {
       final now = miss.where((m) => today - m.$1 < days).toList();
@@ -298,7 +365,7 @@ class LaoshiCoach {
       for (final (_, c, w, x) in now) {
         if (c == null) continue;
         counts[c] = (counts[c] ?? 0) + 1;
-        if (w == null || x == null) continue;
+        if (x == null) continue;
         final m = pairs[c] ??= {};
         final key = '${w.id}|${x.id}', back = '${x.id}|${w.id}';
         final k = m.containsKey(back) ? back : key;
@@ -316,7 +383,7 @@ class LaoshiCoach {
         total: now.length,
         counts: counts,
         pairs: ps.take(3).toList(),
-        way: tracks(a).where((t) => t.cause == c).lastOrNull?.way ?? 0,
+        way: tracks(a, bct: bct).where((t) => t.cause == c).lastOrNull?.way ?? 0,
       );
     }
     return null;
@@ -332,10 +399,19 @@ class LaoshiCoach {
   }
 
   /// answers of the last 30 days on [ids] in the questions this cause is about: right, asked (ten at most)
-  static (int, int) _before(App a, CoachCause c, Set<String> ids, int until) {
+  static (int, int) _before(App a, CoachCause c, Set<String> ids, int until, {bool bct = false}) {
     final lm = a.lm, today = lm.today();
     final qs = c.sound ? const {'l', 's'} : const {'m', 'f', 'c', 't'};
     var r = 0, n = 0;
+    if (bct) {
+      for (final e in a.bprog.log.reversed) {
+        if (n >= 10 || today - lm.dayOf(e[0] as num) > 30) break;
+        if ((e[0] as num) >= until || !ids.contains(e[1]) || !qs.contains(e[2])) continue;
+        n++;
+        if (e[3] == 1) r++;
+      }
+      return (r, n);
+    }
     for (final e in _log(lm)) {
       if (n >= 10 || today - lm.dayOf(e.t) > 30) break;
       if (e.t >= until || e.f & 16 != 0 || !ids.contains(e.id) || !qs.contains(e.q)) continue;
@@ -359,11 +435,33 @@ class LaoshiCoach {
   static CoachPlan plan(App a, LaoshiSnapshot snap, int minutes) =>
       a.memo('coachPlan$minutes:${_sig(a)}', () => _plan(a, snap, minutes));
 
+  /// the questions on the words of a finding
+  static CoachPart _causePart(App a, CoachCase found, int minutes, int Function(int) mins) {
+    final way = found.way;
+    final q = found.cause.sound ? (way == 0 && a.ttsOK ? 'l' : 's') : (way == 0 ? 'm' : 'f');
+    final ws = <Word>[];
+    final used = <String>{};
+    for (final p in found.pairs) {
+      for (final w in [p.a, p.b]) {
+        if (used.add(w.id)) ws.add(w);
+      }
+    }
+    if (minutes <= 5 && ws.length > 4) ws.length = 4;
+    return CoachPart(
+      CoachPartKind.cause,
+      mins(ws.length),
+      items: [for (final w in a.lm.spread(ws)) Item.q(w, q)],
+      words: ws.length,
+    );
+  }
+
+  static int _mins(App a, int n) => math.max(1, (n * (a.lm.pace().rev + 3).clamp(7.0, 24.0) / 60).round());
+
   static CoachPlan _plan(App a, LaoshiSnapshot snap, int minutes) {
     final lm = a.lm;
     // a question and reading what follows it
     final sec = (lm.pace().rev + 3).clamp(7.0, 24.0);
-    int mins(int n) => math.max(1, (n * sec / 60).round());
+    int mins(int n) => _mins(a, n);
     if (light(a)) {
       final easy = <(double, Word)>[];
       lm.mem.forEach((id, e) {
@@ -384,24 +482,11 @@ class LaoshiCoach {
     final parts = <CoachPart>[];
     final used = <String>{};
     final found = find(a);
-    if (found != null) {
-      final way = found.way;
-      final q = found.cause.sound ? (way == 0 && a.ttsOK ? 'l' : 's') : (way == 0 ? 'm' : 'f');
-      final ws = <Word>[];
-      for (final p in found.pairs) {
-        for (final w in [p.a, p.b]) {
-          if (used.add(w.id)) ws.add(w);
-        }
-      }
-      if (minutes <= 5 && ws.length > 4) {
-        for (final w in ws.sublist(4)) {
-          used.remove(w.id);
-        }
-        ws.length = 4;
-      }
-      parts.add(
-        CoachPart(CoachPartKind.cause, mins(ws.length), items: [for (final w in lm.spread(ws)) Item.q(w, q)], words: ws.length),
-      );
+    // its round of today is done: the pairs come back tomorrow, not twice in one day
+    if (found != null && !restsToday(a, found.cause)) {
+      final part = _causePart(a, found, minutes, mins);
+      used.addAll([for (final it in part.items) it.d.id]);
+      parts.add(part);
     }
     // the chapter's lesson, or what was agreed in Tanya Laoshi, closes a practice of ten minutes or more
     CoachPart? last;
@@ -434,8 +519,10 @@ class LaoshiCoach {
         due++;
         soon.add((lm.rNow(id) - 9, w!));
       } else {
+        // not yet due: ahead of a full day, but never a word already asked today
         final d = lm.nextDue(id);
-        if (d != null && d <= math.max(2, snap.cliffDay)) soon.add((d, w!));
+        final today = e.w.length > 2 && lm.dayOf(e.w[2]) == lm.today();
+        if (d != null && !today && d <= math.max(2, snap.cliffDay)) soon.add((d, w!));
       }
     });
     soon.sort((x, y) => x.$1.compareTo(y.$1));
@@ -476,8 +563,7 @@ class LaoshiCoach {
   static bool startCause(App a) {
     final found = find(a);
     if (found == null) return false;
-    final p = _plan(a, LaoshiEngine.compute(a, bctMode: false), 10).parts.where((x) => x.kind == CoachPartKind.cause).firstOrNull;
-    return p != null && start(a, CoachPlan([p]));
+    return start(a, CoachPlan([_causePart(a, found, 10, (n) => _mins(a, n))]));
   }
 
   // ---------------------------------------------------------------- did it help?
@@ -504,39 +590,17 @@ class LaoshiCoach {
         }
       }
     }
+    _markDone(a, right + dueRight, asked + due);
     var before = (0, 0);
     var solved = false, changed = false;
     if (found != null && asked > 0) {
-      final all = tracks(a);
-      var t = all.where((x) => x.cause == found.cause).lastOrNull;
-      final today = a.lm.today();
-      // a finding that came back after more than three weeks starts a new record
-      if (t == null || today - (t.rounds.lastOrNull?.$1 ?? t.start) > 21) {
-        t = CoachTrack(found.cause, today, found.way, _before(a, found.cause, ids, c.at), []);
-        all.add(t);
-      }
-      before = t.rounds.isEmpty ? t.before : t.now;
-      t.rounds.add((today, right, asked));
-      final now = t.now;
-      final days = {for (final x in t.rounds.skip(math.max(0, t.rounds.length - 2))) x.$1};
-      if (days.length >= 2 && now.$2 >= 4) {
-        final p = CoachTrack.pct(now)!, b = CoachTrack.pct(t.before);
-        if (p >= 80) {
-          solved = true;
-        } else if (b != null && p <= b + 5) {
-          t.way = 1 - t.way;
-          changed = true;
-        }
-      }
-      _saveTracks(a, all, solved: solved ? found.cause : null);
+      (before, solved, changed) = _record(a, found, ids, right, asked, c.at);
     }
-    final pb = CoachTrack.pct(before), pn = CoachTrack.pct((right, asked));
     return c.result = CoachResult(
       cause: asked > 0 ? found?.cause : null,
       pairs: found?.pairs ?? const [],
       before: before,
       today: (right, asked),
-      better: pn != null && (pb == null ? pn >= 60 : pn > pb),
       solved: solved,
       changed: changed,
       due: due,
@@ -547,9 +611,67 @@ class LaoshiCoach {
     );
   }
 
+  /// a round on [found] is over: before, solved, changed
+  static ((int, int), bool, bool) _record(
+    App a,
+    CoachCase found,
+    Set<String> ids,
+    int right,
+    int asked,
+    int at, {
+    bool bct = false,
+  }) {
+    var solved = false, changed = false;
+    final all = tracks(a, bct: bct);
+    var t = all.where((x) => x.cause == found.cause).lastOrNull;
+    final today = a.lm.today();
+    // a finding that came back after more than three weeks starts a new record
+    if (t == null || today - (t.rounds.lastOrNull?.$1 ?? t.start) > 21) {
+      t = CoachTrack(found.cause, today, found.way, _before(a, found.cause, ids, at, bct: bct), []);
+      all.add(t);
+    }
+    final before = t.rounds.isEmpty ? t.before : t.now;
+    t.rounds.add((today, right, asked));
+    final now = t.now;
+    final days = {for (final x in t.rounds.skip(math.max(0, t.rounds.length - 2))) x.$1};
+    if (days.length >= 2 && now.$2 >= 4) {
+      final p = CoachTrack.pct(now)!, b = CoachTrack.pct(t.before);
+      if (p >= 80) {
+        solved = true;
+      } else if (b != null && p <= b + 5) {
+        t.way = 1 - t.way;
+        changed = true;
+      }
+    }
+    _saveTracks(a, all, solved: solved ? found.cause : null, bct: bct);
+    return (before, solved, changed);
+  }
+
+  /// the end of a BCT round on [found]: [answers] = each word's first answer in it; [at] = when it began
+  static CoachResult finishBct(App a, CoachCase found, Map<String, bool> answers, int at) {
+    final ids = {for (final p in found.pairs) ...[p.a.h, p.b.h]};
+    final mine = [for (final e in answers.entries) if (ids.contains(e.key)) e.value];
+    final rest = [for (final e in answers.entries) if (!ids.contains(e.key)) e.value];
+    final right = mine.where((x) => x).length;
+    _markDone(a, answers.values.where((x) => x).length, answers.length, bct: true);
+    final (before, solved, changed) = mine.isEmpty
+        ? ((0, 0), false, false)
+        : _record(a, found, ids, right, mine.length, at, bct: true);
+    return CoachResult(
+      cause: mine.isEmpty ? null : found.cause,
+      pairs: found.pairs,
+      before: before,
+      today: (right, mine.length),
+      solved: solved,
+      changed: changed,
+      due: rest.length,
+      dueRight: rest.where((x) => x).length,
+    );
+  }
+
   /// the last piece of advice that has a before and an after
-  static CoachTrack? lastResult(App a) =>
-      tracks(a).where((t) => t.before.$2 >= 2 && t.rounds.isNotEmpty && t.now.$2 >= 2).lastOrNull;
+  static CoachTrack? lastResult(App a, {bool bct = false}) =>
+      tracks(a, bct: bct).where((t) => t.before.$2 >= 2 && t.rounds.isNotEmpty && t.now.$2 >= 2).lastOrNull;
 
   // ---------------------------------------------------------------- questions answered from the learner's own numbers
   /// ready for the HSK exam? The level, the days left (null: no date), the three skills in % of the level's words

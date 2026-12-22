@@ -102,4 +102,20 @@ class CalmCopy {
   );
   String get dataT => _t('Kelola data belajar', 'Manage study data', 'จัดการข้อมูลการเรียน', 'Quản lý dữ liệu học');
   String get dataD => _t('Mulai ulang satu level, hapus riwayat', 'Restart a level, delete history', 'เริ่มระดับใหม่ ลบประวัติ', 'Học lại một cấp, xóa lịch sử');
+
+  // ---- a round on its way
+  String reads(String h, String py) => _t('$h dibaca $py', '$h is read $py', '$h อ่านว่า $py', '$h đọc là $py');
+  String youPickedTone(String py) => _t('Kamu memilih $py', 'You picked $py', 'คุณเลือก $py', 'Bạn chọn $py');
+  String toneN(int n) => n > 4
+      ? _t('nada netral', 'neutral tone', 'เสียงเบา', 'thanh nhẹ')
+      : _t('nada $n', 'tone $n', 'เสียง $n', 'thanh $n');
+  String get leaveT => _t('Keluar dari latihan ini?', 'Leave this practice?', 'ออกจากแบบฝึกนี้ไหม', 'Rời bài luyện này?');
+  String leaveD(int n) => _t(
+    'Masih ada $n soal. Jawaban yang sudah masuk tetap tersimpan.',
+    '${n == 1 ? '1 question is' : '$n questions are'} left. The answers you gave are kept.',
+    'ยังเหลืออีก $n ข้อ คำตอบที่ทำไปแล้วบันทึกไว้แล้ว',
+    'Còn $n câu. Các câu đã trả lời vẫn được lưu.',
+  );
+  String get leaveStay => _t('Lanjutkan latihan', 'Keep going', 'ทำต่อ', 'Luyện tiếp');
+  String get leaveGo => _t('Keluar', 'Leave', 'ออก', 'Rời đi');
 }

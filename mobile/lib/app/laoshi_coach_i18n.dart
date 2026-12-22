@@ -2,7 +2,7 @@
 /// of it. Short, plain, one fact in one place.
 library;
 
-import 'laoshi_coach.dart' show CoachCause;
+import 'laoshi_coach.dart' show CoachCause, CoachResult;
 import 'speaking_i18n.dart' show spkText;
 
 class CoachCopy {
@@ -255,13 +255,30 @@ class CoachCopy {
   String get fiveAdv => _t('Yang paling penting ditanya dulu, jadi 5 menit tetap berguna.', 'The most important come first, so 5 minutes still count.', 'เรื่องสำคัญมาก่อน 5 นาทีจึงคุ้มค่า', 'Câu quan trọng nhất hỏi trước, nên 5 phút vẫn có ích.');
 
   // ---- after the practice
-  String done({required bool solved, required bool better, required bool changed, required bool found}) => solved
-      ? _t('Masalah ini sudah beres', 'This one is solved', 'เรื่องนี้แก้ได้แล้ว', 'Vấn đề này đã xong')
-      : (changed
-            ? _t('Cara ini belum membantu', 'This way has not helped yet', 'วิธีนี้ยังไม่ช่วย', 'Cách này chưa giúp được')
-            : (found && better
-                  ? _t('Ada kemajuan', 'You are getting there', 'มีความก้าวหน้า', 'Có tiến bộ')
-                  : _t('Latihan selesai', 'Practice done', 'ฝึกเสร็จแล้ว', 'Luyện xong')));
+  String doneOf(CoachResult x) {
+    if (x.solved) return _t('Masalah ini sudah beres', 'This one is solved', 'เรื่องนี้แก้ได้แล้ว', 'Vấn đề này đã xong');
+    if (x.changed) return _t('Cara ini belum membantu', 'This way has not helped yet', 'วิธีนี้ยังไม่ช่วย', 'Cách này chưa giúp được');
+    if (x.cause != null) {
+      if (x.better) return _t('Ada kemajuan', 'You are getting there', 'มีความก้าวหน้า', 'Có tiến bộ');
+      if (x.worse) return _t('Hari ini lebih sulit', 'Harder today', 'วันนี้ยากกว่าเดิม', 'Hôm nay khó hơn');
+      if (x.strong) return _t('Masih kuat', 'Still strong', 'ยังแม่นอยู่', 'Vẫn vững');
+    }
+    return _t('Latihan selesai', 'Practice done', 'ฝึกเสร็จแล้ว', 'Luyện xong');
+  }
+  String get worseD => _t('Wajar. Kita ulang pelan-pelan', 'That happens. We go over it again', 'เป็นเรื่องปกติ เราจะค่อยๆ ทบทวน', 'Chuyện thường. Mình ôn lại từ từ');
+  String headDone(int right, int n) => _t(
+    'Latihan hari ini beres. $right dari $n benar.',
+    'Today’s practice is done. $right of $n right.',
+    'แบบฝึกวันนี้เสร็จแล้ว ถูก $right จาก $n ข้อ',
+    'Bài hôm nay đã xong. Đúng $right trên $n câu.',
+  );
+  String headAgain(String a, String b, int right, int n) => _t(
+    'Terakhir $a dan $b benar $right dari $n. Kita cek sekali lagi.',
+    'Last time $a and $b went $right of $n. One more check.',
+    'ครั้งก่อน $a กับ $b ถูก $right จาก $n ข้อ มาเช็กอีกครั้ง',
+    'Lần trước $a và $b đúng $right trên $n. Mình kiểm tra lại nhé.',
+  );
+  String get moreToday => _t('Mau lanjut?', 'Want more?', 'อยากฝึกต่อไหม', 'Muốn luyện thêm?');
   String doneSub(int min) => _t('$min menit selesai', min == 1 ? '1 minute done' : '$min minutes done', 'เสร็จใน $min นาที', 'Xong trong $min phút');
   String get before => _t('Sebelumnya', 'Before', 'ก่อนหน้า', 'Trước đó');
   String get now => _t('Hari ini', 'Today', 'วันนี้', 'Hôm nay');

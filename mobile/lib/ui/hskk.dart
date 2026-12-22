@@ -140,16 +140,19 @@ class _MicCard extends StatelessWidget {
     final mq = MediaQuery.of(context);
     // the card takes the room under the head and over the tab bar
     final room = mq.size.height - mq.padding.vertical - 30 - 48 - 14 - 48 - 14 - (under ? 98 : 0) - 104;
-    return Glass(
+    // a small phone: everything closer together, so the microphone and its word stand clear of the tab bar; the note
+    // goes under the card
+    final tight = room < 440;
+    final card = Glass(
       radius: 28,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: CustomPaint(
           painter: _Hills(th.acc.withValues(alpha: p.dark ? .10 : .08)),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: room.clamp(300.0, 600.0)),
+            constraints: BoxConstraints(minHeight: room.clamp(tight ? 260.0 : 300.0, 600.0)),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 26, 20, 18),
+              padding: EdgeInsets.fromLTRB(20, tight ? 14 : 26, 20, tight ? 10 : 18),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,29 +163,29 @@ class _MicCard extends StatelessWidget {
                       Text(
                         title,
                         textAlign: TextAlign.center,
-                        style: F.s(23, w: FontWeight.w800, c: p.fg, h: 1.2),
+                        style: F.s(tight ? 20 : 23, w: FontWeight.w800, c: p.fg, h: 1.2),
                       ),
-                      const SizedBox(height: 8),
-                      Text(body, textAlign: TextAlign.center, style: F.s(15, c: p.soft, h: 1.45)),
+                      SizedBox(height: tight ? 4 : 8),
+                      Text(body, textAlign: TextAlign.center, style: F.s(tight ? 14 : 15, c: p.soft, h: 1.35)),
                       ...children,
                     ],
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    padding: EdgeInsets.symmetric(vertical: tight ? 8 : 18),
                     child: Column(
                       children: [
                         Center(
                           child: Container(
-                            padding: const EdgeInsets.all(13),
+                            padding: EdgeInsets.all(tight ? 5 : 13),
                             decoration: BoxDecoration(shape: BoxShape.circle, color: th.acc.withValues(alpha: .09)),
                             child: Container(
-                              padding: const EdgeInsets.all(12),
+                              padding: EdgeInsets.all(tight ? 5 : 12),
                               decoration: BoxDecoration(shape: BoxShape.circle, color: th.acc.withValues(alpha: .11)),
                               child: BigMic(onTap: onMic),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: tight ? 5 : 12),
                         Text(
                           micLabel,
                           textAlign: TextAlign.center,
@@ -191,7 +194,7 @@ class _MicCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (foot != null)
+                  if (foot != null && !tight)
                     Text(foot!, textAlign: TextAlign.center, style: F.s(13, c: p.fg, h: 1.4))
                   else
                     const SizedBox.shrink(),
@@ -201,6 +204,15 @@ class _MicCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (!tight || foot == null) return card;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        card,
+        const SizedBox(height: 10),
+        Text(foot!, textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.4)),
+      ],
     );
   }
 }

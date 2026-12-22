@@ -12,6 +12,7 @@ import '../app/grammar.dart';
 import '../data/words.dart';
 import 'focus.dart';
 import 'glass.dart';
+import 'live.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'icons.dart';
 import 'run_view.dart' show OptBtn, OrderPad;
@@ -42,6 +43,7 @@ class _GrammarState extends State<GrammarScreen> {
   List<GItem>? run; // practice
   bool review = false; // the run mixes the level's points
   int i = 0, right = 0;
+  bool _leave = false, _held = false;
 
   @override
   void initState() {
@@ -74,6 +76,7 @@ class _GrammarState extends State<GrammarScreen> {
   @override
   void dispose() {
     if (app.backHook == _back) app.backHook = null;
+    dropLive('grammar');
     _scroll.dispose();
     super.dispose();
   }
@@ -86,6 +89,19 @@ class _GrammarState extends State<GrammarScreen> {
 
   /// back: out of a run, then out of a point, then off the screen; back on the list, it is where it was
   bool _back() {
+    final r = run;
+    if (r != null && i < r.length && !_leave) {
+      final left = r.length - i - (r[i].ok != null ? 1 : 0);
+      if (left > 0 && (i > 0 || r[i].ok != null)) {
+        askLeave(context, left, () {
+          if (!mounted) return;
+          _leave = true;
+          _back();
+          _leave = false;
+        });
+        return true;
+      }
+    }
     if (run != null) {
       setState(() => run = null);
     } else if (pt != null) {
@@ -130,6 +146,7 @@ class _GrammarState extends State<GrammarScreen> {
     it.pick = pick;
     it.ok = ok;
     it.item.done = true;
+    _held = false;
     if (ok) right++;
     app.gprog.answer(it.p.id, ok);
     app.runner.studied();
@@ -158,6 +175,21 @@ class _GrammarState extends State<GrammarScreen> {
       },
       lead: run == null && pt == null && b != null ? [_lvPill(context)] : const [],
     );
+    final live = b != null && run != null && i < run!.length;
+    syncLive(this, 'grammar', live);
+    if (live) {
+      final items = run!;
+      return LiveFrame(
+        head: LiveHead(marks: [for (final x in items) x.ok], i: i, title: title, onClose: _back),
+        child: AnimatedSwitcher(
+          duration: throughIn(context),
+          reverseDuration: throughOut(context),
+          layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]),
+          transitionBuilder: fadeThrough,
+          child: RepaintBoundary(key: ValueKey(items[i]), child: _run(context)),
+        ),
+      );
+    }
     if (b != null && run == null && pt == null) {
       return Stack(
         children: [
@@ -183,8 +215,8 @@ class _GrammarState extends State<GrammarScreen> {
             : Text(t.dataFail, textAlign: TextAlign.center, style: F.s(15, c: p.soft, h: 1.45)),
       );
     } else if (run != null) {
-      bodyKey = 'run:$i:${i >= run!.length}';
-      body = _run(context);
+      bodyKey = 'run:end';
+      body = _end(context, run!);
     } else {
       bodyKey = 'pt:${pt!.id}';
       body = _point(context, pt!);
@@ -836,40 +868,32 @@ class _GrammarState extends State<GrammarScreen> {
     final p = th.p;
     final t = app.t;
     final items = run!;
-    if (i >= items.length) return _end(context, items);
     final it = items[i];
     final judged = it.ok != null;
-    final hz = F.s(22, w: FontWeight.w600, c: p.fg, family: F.zh, h: 1.5);
-    final c = <Widget>[
-      Padding(
-        padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
-        child: Row(
+    final ok = it.ok == true;
+    final hz = F.s(24, w: FontWeight.w600, c: p.fg, family: F.zh, h: 1.5);
+    final auto = ok && quizAutoOn && app.quizAuto && !_held && !MediaQuery.accessibleNavigationOf(context);
+    void next() => setState(() => i++);
+    final info = review ? it.p.title(app.vocab.lang) : '${it.p.zh} · ${it.p.formula}';
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) {
+        if (auto) setState(() => _held = true);
+      },
+      child: LiveFit(
+        prompt: Column(
           children: [
-            Expanded(
-              child: Text(
-                review ? it.p.title(app.vocab.lang) : '${it.p.zh} · ${it.p.formula}',
-                locale: _zh,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: F.s(13, c: p.soft, family: F.zh),
-              ),
-            ),
             Text(
-              '${i + 1}/${items.length}',
-              style: F.s(13, w: FontWeight.w800, c: p.soft, feat: F.tab),
+              info,
+              locale: _zh,
+              textAlign: TextAlign.center,
+              style: F.s(14, w: FontWeight.w700, c: th.acc, family: F.zh, h: 1.4),
             ),
-          ],
-        ),
-      ),
-      Glass(
-        radius: 22,
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+            const SizedBox(height: 8),
             Text(
               it.kind == 'gap' ? t.gramGap : t.gramOrder,
-              style: F.s(13.5, w: FontWeight.w700, c: p.soft),
+              textAlign: TextAlign.center,
+              style: F.s(15, c: p.soft),
             ),
             const SizedBox(height: 10),
             if (it.kind == 'gap')
@@ -882,89 +906,90 @@ class _GrammarState extends State<GrammarScreen> {
                 _tr(it.d),
                 style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.45),
               ),
-            if (judged) ...[
-              const SizedBox(height: 4),
-              if ((it.d.zp ?? '').isNotEmpty) Text(it.d.zp!.replaceAll(_gramBraceRe, ''), style: F.s(13, c: p.soft, h: 1.4)),
-              if (_tr(it.d).isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text(_tr(it.d), style: F.s(13.5, c: p.fg.withValues(alpha: .8), h: 1.4)),
-                ),
-            ],
           ],
         ),
-      ),
-      const SizedBox(height: 14),
-      if (it.kind == 'gap')
-        for (var k = 0; k < it.opts.length; k++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: OptBtn(
-              n: k + 1,
-              label: Text(
-                it.opts[k],
-                locale: _zh,
-                style: F.s(19, w: FontWeight.w700, c: p.fg, family: F.zh),
-              ),
-              state: !judged ? null : (k == it.ans ? true : (k == it.pick ? false : null)),
-              picked: k == it.pick,
-              onTap: judged ? null : () => _judge(it, k == it.ans, k),
-            ),
-          )
-      else if (!judged)
-        OrderPad(it.item, key: ValueKey(it), onDone: (o) => _judge(it, gOrderOk(it, o)))
-      else
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final s in it.right)
-                Tile(
-                  radius: 12,
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                  child: Text(
-                    s,
+        answers: [
+          if (it.kind == 'gap') ...[
+            for (var k = 0; k < it.opts.length; k++)
+              // after a miss only the two that matter stay
+              if (it.ok != false || k == it.ans || k == it.pick)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: OptBtn(
+                  n: k + 1,
+                  label: Text(
+                    it.opts[k],
                     locale: _zh,
-                    style: F.s(17, w: FontWeight.w700, c: p.fg, family: F.zh),
+                    style: F.s(19, w: FontWeight.w700, c: p.fg, family: F.zh),
                   ),
+                  state: !judged ? null : (k == it.ans ? true : (k == it.pick ? false : null)),
+                  picked: k == it.pick,
+                  onTap: judged ? null : () => _judge(it, k == it.ans, k),
                 ),
-            ],
-          ),
-        ),
-      if (judged) ...[
-        const SizedBox(height: 10),
+              )
+          ] else if (!judged)
+            OrderPad(it.item, key: ValueKey(it), onDone: (o) => _judge(it, gOrderOk(it, o)))
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final s in it.right)
+                    Tile(
+                      radius: 12,
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                      child: Text(
+                        s,
+                        locale: _zh,
+                        style: F.s(17, w: FontWeight.w700, c: p.fg, family: F.zh),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+        foot: auto
+            ? AutoNext(
+                onDone: () {
+                  if (mounted && run != null && i < run!.length && identical(run![i], it) && app.screen == 'grammar') next();
+                },
+              )
+            : (judged ? _after(it, ok, next) : null),
+      ),
+    );
+  }
+
+  /// what follows an answer: right or the answer, the sentence with its pinyin and meaning, Next
+  Widget _after(GItem it, bool ok, VoidCallback next) {
+    final p = Th.pal(context);
+    final t = app.t;
+    final py = it.d.zp?.replaceAll(_gramBraceRe, '');
+    return LiveSheet(
+      lines: [
         Semantics(
           liveRegion: true,
           child: Row(
             children: [
-              Icon2(it.ok! ? I.check : I.close, size: 18, color: it.ok! ? p.good : p.bad, width: 2.4),
-              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  it.ok! ? t.gramRight : (it.kind == 'gap' ? '${t.gramWrong} ${it.opts[it.ans]}' : t.gramWrong),
-                  style: F.s(14.5, w: FontWeight.w800, c: it.ok! ? p.good : p.bad),
+                  ok ? t.gramRight : (it.kind == 'gap' ? '${t.gramWrong} ${it.opts[it.ans]}' : t.gramWrong),
+                  style: F.s(18, w: FontWeight.w800, c: ok ? p.good : p.bad, h: 1.3),
                 ),
               ),
               Spk(it.d.z, size: 34),
-              PhraseMic(target: it.d.z, pinyin: it.d.zp?.replaceAll(_gramBraceRe, ''), translation: _tr(it.d), size: 34),
+              PhraseMic(target: it.d.z, pinyin: py, translation: _tr(it.d), size: 34),
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        MainBtn(
-          t.ptNext,
-          wide: true,
-          big: true,
-          onTap: () {
-            setState(() => i++);
-            _top();
-          },
-        ),
+        const SizedBox(height: 6),
+        _marked(it.d.z, it.p, F.s(18, w: FontWeight.w600, c: p.fg, family: F.zh, h: 1.45), ok ? p.good : Th.of(context).acc),
+        if ((py ?? '').isNotEmpty) Text(py!, style: F.s(14, c: p.soft, h: 1.4)),
+        if (_tr(it.d).isNotEmpty) Text(_tr(it.d), style: F.s(14, c: p.soft, h: 1.4)),
       ],
-    ];
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: c);
+      button: MainBtn(t.next, wide: true, radius: 28, big: true, onTap: next),
+    );
   }
 
   String _tr(Word d) => d.t[app.vocab.lang] ?? d.t['en'] ?? d.t['id'] ?? '';

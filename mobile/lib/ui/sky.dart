@@ -47,8 +47,11 @@ class SkyCtl {
 
   Listenable get all => Listenable.merge([m, pull, world, rise, dip, ex, gate, bare]);
 
-  /// the screens whose painting leaves the cranes and stars out
-  static bool bareOf(String screen) => const ['lesson', 'quiz', 'card', 'session', 'syllabus', 'laoshi'].contains(screen);
+  /// the screens whose painting leaves the cranes, stars and the sun or moon out: words stand where they would be
+  static bool bareOf(String screen) => const {
+    'lesson', 'quiz', 'card', 'session', 'syllabus', 'laoshi', 'grammar', 'hskk', 'hkrun', 'talk', 'dailytalk', //
+    'shadowing', 'bctshadow', 'ear', 'placement', 'bt', 'paper',
+  }.contains(screen);
 
   /// the mode a screen asks for
   static double modeOf(String screen) => switch (screen) {

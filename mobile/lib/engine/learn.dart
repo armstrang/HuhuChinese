@@ -3299,6 +3299,7 @@ class LM {
 
   void clearLog() {
     clearLogs();
+    ls.remove('xc_bctl');
     W = List.of(fsrs.w0);
     wMeta = null;
     ls.remove('xc_w');

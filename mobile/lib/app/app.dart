@@ -36,6 +36,7 @@ import 'ear.dart';
 import 'grammar.dart';
 import 'hskk.dart';
 import 'mastery.dart';
+import 'laoshi_coach.dart' show CoachCase;
 import 'native.dart';
 import 'rewards.dart';
 import 'runner.dart';
@@ -1155,6 +1156,9 @@ class App extends ChangeNotifier {
 
   /// the syllabus asked for cards on one module's words (hanzi); the BCT study screen takes it on its next build
   List<String>? bctPendingWords;
+
+  /// Laoshi asked for a round on the pairs of a finding
+  CoachCase? bctPendingCoach;
   late GPractice gpr;
 
   Future<void> _initGram({bool lazy = false}) async {
