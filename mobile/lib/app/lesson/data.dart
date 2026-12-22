@@ -88,6 +88,85 @@ class LPick {
   }
 }
 
+/// a picture item (content v2, plan v8): one of the chapter's dialogue lines heard, then the word's picture picked
+/// among three ([opts] words with a word picture, [ans] the one the line says); [clip] its voice-pack clip, if any
+class LPicHear {
+  final LLine line;
+  final List<String> opts;
+  final int ans;
+  final Map<String, String> why;
+  final String? clip;
+  const LPicHear(this.line, this.opts, this.ans, this.why, {this.clip});
+
+  static LPicHear? of(Object? o) {
+    final line = LLine.of(o);
+    if (line == null || o is! Map) return null;
+    final opts = _strs(o['opts']);
+    final a = o['ans'];
+    if (opts.length < 2 || a is! num || a < 0 || a >= opts.length) return null;
+    return LPicHear(line, opts, a.toInt(), _tr(o['why']), clip: o['clip'] is String ? o['clip'] as String : null);
+  }
+
+  String whyIn(String lang) => _in(why, lang);
+}
+
+/// a question on a notice or an email, with why the answer is right
+class LNoticeQ {
+  final LAsk ask;
+  final Map<String, String> why;
+  const LNoticeQ(this.ask, this.why);
+  String whyIn(String lang) => _in(why, lang);
+}
+
+/// an email (from a cast id) or a notice (from a role's hanzi: 房东, 银行…) to read, HSK 4–6 (`notice:`, `nbody:`,
+/// `nq:`); answered with 1–2 questions
+class LNotice {
+  /// 'email' or 'notice'
+  final String kind;
+  final String who;
+  final String title;
+  final Map<String, String> titleTr;
+  final LLine body;
+  final List<LNoticeQ> qs;
+  const LNotice(this.kind, this.who, this.title, this.titleTr, this.body, this.qs);
+
+  bool get email => kind == 'email';
+  String titleIn(String lang) => _in(titleTr, lang);
+
+  static LNotice? of(Object? head, Object? body, Object? qs) {
+    final b = LLine.of(body);
+    if (head is! Map || b == null || head['who'] is! String) return null;
+    final t = head['title'];
+    final title = t is Map && t['zh'] is String ? t['zh'] as String : '';
+    final list = [
+      for (final q in (qs is List ? qs : const []))
+        if (LAsk.of(q) case final a?) LNoticeQ(a, _tr((q as Map)['why'])),
+    ];
+    if (title.isEmpty || list.isEmpty) return null;
+    return LNotice(head['kind'] == 'email' ? 'email' : 'notice', head['who'] as String, title,
+        t is Map ? _tr(t['tr']) : const {}, b, list);
+  }
+}
+
+/// a word picture and a given word into one sentence (HSK 4–6, step 写, `picbuild:`): [model] and the other
+/// accepted sentences [ok] (model first) each say both
+class LPicBuild {
+  final String pic, word;
+  final LLine model;
+  final List<String> ok;
+  final Map<String, String> why;
+  const LPicBuild(this.pic, this.word, this.model, this.ok, this.why);
+
+  static LPicBuild? of(Object? o) {
+    final m = LLine.of(o);
+    if (m == null || o is! Map || o['pic'] is! String || o['word'] is! String) return null;
+    final ok = _strs(o['ok']);
+    return LPicBuild(o['pic'] as String, o['word'] as String, m, ok.isEmpty ? [m.zh] : ok, _tr(o['why']));
+  }
+
+  String whyIn(String lang) => _in(why, lang);
+}
+
 /// one chapter's hand-written block (every field optional)
 class LessonBlock {
   final String? scene;
@@ -115,6 +194,11 @@ class LessonBlock {
   final List<List<String>> pairs;
   final LAsk? story;
   final List<LPick> picks;
+
+  /// the picture items (content v2): lines to hear and pick a picture for, a notice or email, a picture + word
+  final List<LPicHear> picHear;
+  final LNotice? notice;
+  final LPicBuild? picBuild;
 
   /// the art template the scene picture is drawn on (artlib/scenes.py, written by make_lesson.py), and the block's
   /// own name for the place (`place:` id/en/th/vi/zh); the 景 step names the place the picture shows (round 2)
@@ -144,6 +228,9 @@ class LessonBlock {
     this.pairs = const [],
     this.story,
     this.picks = const [],
+    this.picHear = const [],
+    this.notice,
+    this.picBuild,
     this.art,
     this.placeName = const {},
   });
@@ -197,6 +284,9 @@ class LessonBlock {
         if (_strs(p).length >= 2) _strs(p),
     ],
     story: LAsk.of(j['story']),
+    picHear: [for (final x in (j['pickpic'] is List ? j['pickpic'] as List : const [])) ?LPicHear.of(x)],
+    notice: LNotice.of(j['notice'], j['nbody'], j['nq']),
+    picBuild: LPicBuild.of(j['picbuild']),
   );
 
   String narrIn(String lang) => _in(narr, lang);

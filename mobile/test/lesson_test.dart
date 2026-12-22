@@ -204,7 +204,7 @@ void main() {
               expect(x.opts, isNotEmpty);
             case QKind.make || QKind.shadow || QKind.pinyin || QKind.match || QKind.speed || QKind.gap || QKind.fill ||
                   QKind.drop || QKind.trans || QKind.lines || QKind.tf || QKind.dict || QKind.scene || QKind.msg ||
-                  QKind.surprise:
+                  QKind.surprise || QKind.picHear || QKind.notice || QKind.picBuild:
               fail('$id: the chapter quiz has no ${x.kind} (stage questions only)');
           }
         }

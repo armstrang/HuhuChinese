@@ -97,6 +97,19 @@ enum QKind {
 
   /// Kejutan: the new moment's line (`new:`), heard first, then answered by speaking or typing (its keywords)
   surprise,
+
+  // ---- content v2 (mockup v8, the content team's picture items, Dec 2026)
+
+  /// Dengar & pilih gambar: a dialogue line heard ([QItem.say], its clip [QItem.clip]), the picture of the word it
+  /// says picked among three ([QItem.opts] words with a word picture); needs a voice
+  picHear,
+
+  /// Baca email / pengumuman (HSK 4–6): the block's notice ([LessonBlock.notice]) read, a question on it
+  notice,
+
+  /// Gambar + kata → kalimat (HSK 4–6): a word picture ([QItem.claim]) and a given word ([QItem.ask]) typed into one
+  /// sentence; right when it is one of [QItem.ok] or says both and is a sentence of its own
+  picBuild,
 }
 
 /// the stages of the chapter lesson since plan v10 (Josh, Dec 2026): 识 words, 听 listening (not marked), 法 the
@@ -128,6 +141,13 @@ class QItem {
   final String claim;
   final DikteLine? dk;
 
+  /// why the answer is right, in the learner's language (the content's `why`), shown at the stage's end; else the
+  /// part's default line
+  final String why;
+
+  /// the voice-pack clip of [say] ([QKind.picHear]), else ''
+  final String clip;
+
   /// the item it repeats (redo round), else -1
   final int of;
   const QItem(
@@ -147,6 +167,8 @@ class QItem {
     this.parts = const [],
     this.claim = '',
     this.dk,
+    this.why = '',
+    this.clip = '',
   });
 
   /// no options: pieces to order or a free answer (a pairing, a quick round and a gap to tap have their own boxes)
@@ -172,6 +194,8 @@ class QItem {
     if (parts.isNotEmpty) 'pt': [for (final x in parts) x.toJson(l)],
     if (claim.isNotEmpty) 'c': claim,
     if (dk != null) 'dk': dk!.toJson(),
+    if (why.isNotEmpty) 'wy': why,
+    if (clip.isNotEmpty) 'cl': clip,
     if (task != null) 't': identical(task, l.situation) ? 's' : 'r',
   };
 
@@ -180,6 +204,9 @@ class QItem {
     if (j is! Map) return null;
     final kind = QKind.values.where((k) => k.name == j['k']).firstOrNull;
     if (kind == null) return null;
+    // a notice or a picture + word read their material from the chapter's block: gone with it
+    if (kind == QKind.notice && l.block.notice == null) return null;
+    if (kind == QKind.picBuild && l.block.picBuild == null) return null;
     final known = {for (final x in [...l.core, ...l.newWords, ...l.due]) x.id: x};
     Word? word(Object? id) => id is! String ? null : (known[id] ?? a.vocab.idx[id]);
     List<String> strs(Object? x) => x is List ? [for (final y in x) '$y'] : const [];
@@ -217,6 +244,8 @@ class QItem {
       parts: parts,
       claim: '${j['c'] ?? ''}',
       dk: dk,
+      why: '${j['wy'] ?? ''}',
+      clip: '${j['cl'] ?? ''}',
       task: switch (j['t']) {
         's' => l.situation,
         'r' => l.reply,
@@ -310,6 +339,8 @@ class ChapterQuiz {
     // plan v10.4: a quick win first, the things of the chapter's place found in its picture
     final sc = canSee ? _scene() : null;
     if (sc != null) items.add(sc);
+    // content v2: a line of the dialogue heard, its word's picture picked (needs a voice); they take the forms' room
+    if (canHear) items.addAll(_picHear());
     // the new words paired with their meanings first, then the forms taking turns, a quick round last
     final m = _match(ws);
     if (m != null) items.add(m);
@@ -365,6 +396,11 @@ class ChapterQuiz {
     for (final it in [_msg(), _surprise()]) {
       if (it != null && seen.add(it.ask)) items.add(it);
     }
+    // content v2 (HSK 4–6): a notice or an email to read, its questions
+    for (final it in _notice()) {
+      if (items.length >= pahamMost) break;
+      if (seen.add(it.ask)) items.add(it);
+    }
     // a true-or-false, the lines in order, and (HSK 4+) a line's translation
     for (final it in [_tf(), if (_lv >= 4) _trans(), _lines()]) {
       if (items.length >= pahamMost) break;
@@ -402,6 +438,9 @@ class ChapterQuiz {
     if (dk != null) items.add(dk);
     final g = _gap(skip: {?o?.whole, ?fi?.claim});
     if (g != null && items.length < rangkaiMost) items.add(g);
+    // content v2 (HSK 4–6): a picture and a word into one sentence
+    final pb = _picBuild();
+    if (pb != null) items.add(pb);
     // the new moment is answered in 懂 as the surprise (plan v10.4), not twice
     final tasks = [
       l.reply,
@@ -822,6 +861,53 @@ class ChapterQuiz {
     return QItem(QKind.surprise, ask: t.prompt.zh, sub: t.prompt.trIn(a.lang), say: t.prompt.zh, task: t, q: 'f');
   }
 
+  /// picture items heard: HSK 1–3 up to 2, HSK 4–6 one (the content's own counts)
+  static const picHearMost = 2, picHearMostHigh = 1;
+
+  /// Dengar & pilih gambar: the block's lines, each with its word (graded by sound when it is a word of the list)
+  List<QItem> _picHear() {
+    final most = _lv >= 4 && !l.isBct ? picHearMostHigh : picHearMost;
+    final lex = LessonLex.of(a);
+    return [
+      for (final p in l.block.picHear.take(most))
+        QItem(QKind.picHear,
+            w: lex.byHan[p.opts[p.ans]],
+            say: p.line.zh,
+            sub: p.line.trIn(a.lang),
+            opts: p.opts,
+            ans: p.ans,
+            clip: p.clip ?? '',
+            why: p.whyIn(a.lang),
+            q: 'l'),
+    ];
+  }
+
+  /// Baca email / pengumuman: one question per `nq:` line of the block's notice
+  List<QItem> _notice() {
+    final n = l.block.notice;
+    if (n == null) return const [];
+    return [
+      for (final x in n.qs) QItem(QKind.notice, ask: x.ask.q.zh, sub: x.ask.q.trIn(a.lang), opts: x.ask.opts, ans: x.ask.ans,
+          why: x.whyIn(a.lang), q: 'm'),
+    ];
+  }
+
+  /// Gambar + kata → kalimat: the picture's word and the given word (graded by recall when it is a word of the list)
+  QItem? _picBuild() {
+    final b = l.block.picBuild;
+    if (b == null) return null;
+    return QItem(QKind.picBuild,
+        w: LessonLex.of(a).byHan[b.word], ask: b.word, claim: b.pic, sub: b.model.trIn(a.lang), ok: b.ok,
+        why: b.whyIn(a.lang), q: 'f');
+  }
+
+  /// a sentence of its own with the picture's word and the given word: more than the two words, Chinese only
+  static bool picBuildFits(String text, String pic, String word) {
+    final x = text.replaceAll(RegExp(r'[\s，。？！、,.?!：:；;“”"]'), '');
+    if (!x.contains(pic) || !x.contains(word) || RegExp(r'[A-Za-z0-9]').hasMatch(x)) return false;
+    return x.runes.length >= pic.runes.length + word.runes.length + 2;
+  }
+
   QItem _reply(OpenTask t, {int of = -1}) =>
       QItem(QKind.reply, ask: t.prompt.zh, sub: t.prompt.trIn(a.lang), say: t.prompt.zh, task: t, q: 'f', of: of);
 
@@ -894,6 +980,7 @@ class ChapterQuiz {
         (q.pieces.isNotEmpty ? text == q.whole : (l.pattern?.fits(text) ?? false) && text.runes.length >= 3),
     _ when q.pieces.isNotEmpty => text == q.whole,
     QKind.reply || QKind.surprise => q.task?.accepts(text) ?? false,
+    QKind.picBuild => sameSentence(text, q.ok) || picBuildFits(text, q.claim, q.ask),
     QKind.shadow => false,
     _ => pick == q.ans,
   };
@@ -961,11 +1048,11 @@ class ChapterQuiz {
         QKind.make || QKind.shadow => null,
         QKind.pinyin => w == null ? null : _word(w, of: e.key),
         QKind.match || QKind.speed || QKind.gap || QKind.fill || QKind.drop || QKind.trans || QKind.lines || QKind.tf ||
-        QKind.dict || QKind.scene || QKind.msg => null,
+        QKind.dict || QKind.scene || QKind.msg || QKind.picHear || QKind.notice || QKind.picBuild => null,
         QKind.surprise => _order(text: q.task?.model.zh, of: e.key),
       };
       out.add(other ?? QItem(q.kind, w: q.w, ask: q.ask, sub: q.sub, say: q.say, opts: q.opts, ans: q.ans,
-          pieces: q.pieces, task: q.task, ok: q.ok, q: q.q, of: e.key));
+          pieces: q.pieces, task: q.task, ok: q.ok, q: q.q, claim: q.claim, why: q.why, clip: q.clip, of: e.key));
     }
     items.addAll(out);
     return out;
@@ -992,7 +1079,9 @@ class ChapterQuiz {
     QKind.pinyin => 1,
     QKind.match || QKind.speed || QKind.gap || QKind.scene => 2,
     QKind.drop => 3,
-    QKind.fill || QKind.trans || QKind.lines || QKind.tf || QKind.msg || QKind.surprise => 4,
+    QKind.fill || QKind.trans || QKind.lines || QKind.tf || QKind.msg || QKind.surprise || QKind.notice => 4,
+    QKind.picHear => 0,
+    QKind.picBuild => 3,
   };
 
   static const parts = 5;

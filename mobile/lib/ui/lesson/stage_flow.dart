@@ -28,6 +28,7 @@ import 'common.dart';
 import 'pattern_step.dart' show KeyLine;
 import 'shadow_step.dart' show lessonLooked;
 import 'scene_find.dart';
+import 'pic_items.dart';
 import '../art_img.dart' show ArtImg;
 
 /// how often one line of 仿 can be said before moving on (the best try counts; only the first is graded)
@@ -310,6 +311,7 @@ class StageScreenState extends State<StageScreen> {
             for (final (_, x) in rv)
               if ((x.kind != QKind.shadow || lessonCanTalk()) &&
                   (x.kind != QKind.dict || lessonCanHear()) &&
+                  (x.kind != QKind.picHear || lessonCanHear()) &&
                   // a find in the picture needs the picture (Play may not have fetched it yet)
                   (x.kind != QKind.scene || ArtImg.hasScene(l.sceneId)))
                 x,
@@ -416,7 +418,7 @@ class StageScreenState extends State<StageScreen> {
     }
     if (!lessonCanHear()) return;
     if (q.kind == QKind.listen) lessonSay(q.say);
-    if (q.kind == QKind.shadow) _sayLine();
+    if (q.kind == QKind.picHear) lessonSay(q.say, clip: q.clip);
   }
 
   /// a question answered (or skipped: [skip]); graded only on the first try of the session
@@ -686,6 +688,10 @@ class StageScreenState extends State<StageScreen> {
     QKind.mean => pyAid,
     QKind.story || QKind.reply || QKind.fill || QKind.tf || QKind.surprise => trAid == Aid.afterHeard ? Aid.always : trAid,
     QKind.msg => pyAid,
+    // the notice's question is read like the story's; a line heard or a picture's model sentence would give the
+    // answer away, so they show only after the answer
+    QKind.notice => trAid == Aid.afterHeard ? Aid.always : trAid,
+    QKind.picHear || QKind.picBuild => Aid.none,
     _ => null,
   };
 
@@ -906,6 +912,9 @@ class StageScreenState extends State<StageScreen> {
       QKind.scene => t.lsQScene,
       QKind.msg => t.lsQMsg,
       QKind.surprise => t.lsQSurprise,
+      QKind.picHear => t.lsQPicHear,
+      QKind.notice => t.lsQNotice,
+      QKind.picBuild => t.lsQPicBuild,
     };
   }
 
@@ -922,6 +931,7 @@ class StageScreenState extends State<StageScreen> {
     QKind.reply || QKind.surprise =>
       (x.task?.model.zh ?? '').isNotEmpty ? x.task!.model.zh : (x.task?.kw.join('、') ?? ''),
     QKind.make => x.pieces.isNotEmpty ? x.whole : (x.ok.firstOrNull ?? ''),
+    QKind.picBuild => x.ok.firstOrNull ?? '',
     _ when x.pieces.isNotEmpty => x.whole,
     _ => x.ans < x.opts.length ? x.opts[x.ans] : '',
   };
@@ -984,6 +994,7 @@ class StageScreenState extends State<StageScreen> {
     final p = th.p;
     final t = app.t;
     final hanziOpts = !{QKind.mean, QKind.tone, QKind.trans, QKind.tf, QKind.msg}.contains(q.kind);
+    final notice = q.kind == QKind.notice ? l.block.notice : null;
     return [
       LCard(
         child: Column(
@@ -991,10 +1002,10 @@ class StageScreenState extends State<StageScreen> {
           children: [
             Text(_ask(), style: F.s(15, w: FontWeight.w800, c: p.soft)),
             const SizedBox(height: 10),
-            if ((q.kind == QKind.listen || q.kind == QKind.dict) && lessonCanHear())
+            if ((q.kind == QKind.listen || q.kind == QKind.dict || q.kind == QKind.picHear) && lessonCanHear())
               Center(
                 child: Press(
-                  onTap: () => lessonSay(q.say),
+                  onTap: () => lessonSay(q.say, clip: q.clip),
                   label: t.lsQListen,
                   child: Container(
                     width: 80,
@@ -1016,6 +1027,12 @@ class StageScreenState extends State<StageScreen> {
               )
             else if (q.kind == QKind.surprise)
               _surpriseLine(context)
+            else if (notice != null) ...[
+              NoticeDoc(notice),
+              const SizedBox(height: 12),
+              Text(q.ask, textAlign: TextAlign.center, style: F.s(19, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.4)),
+            ] else if (q.kind == QKind.picBuild)
+              PicBuildCue(pic: q.claim, word: q.ask)
             else if (q.kind == QKind.scene)
               const SizedBox.shrink()
             else if (q.kind == QKind.reply || q.kind == QKind.fill || q.kind == QKind.tf)
@@ -1089,6 +1106,14 @@ class StageScreenState extends State<StageScreen> {
           right: q.ans,
           onPick: (k) => _answer(pick: k),
         )
+      else if (q.kind == QKind.picHear)
+        PicChoices(
+          key: ValueKey('s$tries-$i'),
+          opts: q.opts,
+          ans: q.ans,
+          picked: ok == null ? null : picked,
+          onPick: (k) => _answer(pick: k),
+        )
       else if (!q.open)
         Choices(
           key: ValueKey('s$tries-$i'),
@@ -1112,7 +1137,7 @@ class StageScreenState extends State<StageScreen> {
           target: rightOf(q),
           hint: q.kind == QKind.dict ? t.lsDictHint : t.lsHint,
           talk: q.kind == QKind.surprise && lessonCanTalk(),
-          ask: q.ask.isEmpty
+          ask: q.ask.isEmpty || q.kind == QKind.picBuild
               ? null
               : AnswerAsk(q.ask,
                   who: q.kind == QKind.reply || q.kind == QKind.surprise ? (q.task?.who ?? l.other) : null,
@@ -1140,6 +1165,16 @@ class StageScreenState extends State<StageScreen> {
             tr: m.trIn(app.lang),
             note: helped.contains(i) ? (ok! ? t.lsAidUsed : '${t.lsAidUsed} ${t.lsLater}') : (ok! ? null : t.lsLater),
           )
+        else if (q.kind == QKind.picHear)
+          // the line heard, now shown, with its meaning; the picked picture is already marked
+          Verdict(
+            ok: ok!,
+            title: ok! ? t.lsRight : t.lsRightIs,
+            zh: ok! ? q.say : rightOf(q),
+            py: ok! || q.w == null ? null : q.w!.p,
+            tr: ok! || q.w == null || app.m1(q.w!).isEmpty ? q.sub : app.m1(q.w!),
+            note: ok! ? null : t.lsLater,
+          )
         else
           Verdict(
             ok: ok!,
@@ -1155,7 +1190,12 @@ class StageScreenState extends State<StageScreen> {
   }
 
   /// the example answer an open question shows after it was answered (Kejutan's `nreply:`), or null
-  LLine? _model(QItem x) => x.kind == QKind.surprise && (x.task?.model.zh ?? '').isNotEmpty ? x.task!.model : null;
+  LLine? _model(QItem x) => switch (x.kind) {
+    QKind.surprise when (x.task?.model.zh ?? '').isNotEmpty => x.task!.model,
+    // a picture + word: any sentence of its own that says both is right, so the model shows as an example
+    QKind.picBuild => l.block.picBuild?.model,
+    _ => null,
+  };
 
   /// Kejutan: a big play button first; the line (and the answer box) once it was heard, or at once without a voice
   Widget _surpriseLine(BuildContext context) {
@@ -1553,8 +1593,8 @@ class _Why extends StatelessWidget {
     final p = Th.of(context).p;
     final t = app.t;
     final k = x.kind == QKind.shadow ? 5 : ChapterQuiz.partOf(x.kind);
-    final why = k < t.lsWhys.length ? '${t.lsWhys[k]}' : '';
-    final ask = x.kind == QKind.listen ? (x.w?.h ?? x.say) : x.ask;
+    final why = x.why.isNotEmpty ? x.why : (k < t.lsWhys.length ? '${t.lsWhys[k]}' : '');
+    final ask = x.kind == QKind.listen ? (x.w?.h ?? x.say) : (x.kind == QKind.picHear ? x.say : x.ask);
     final mine = x.kind == QKind.shadow
         ? (yours.isEmpty ? t.lsNoAns : t.lsLineScore(int.tryParse(yours) ?? 0))
         : (yours.isEmpty ? t.lsNoAns : yours);

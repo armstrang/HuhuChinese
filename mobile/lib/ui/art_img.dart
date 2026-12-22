@@ -139,6 +139,9 @@ class ArtStore {
 
 class ArtImg extends StatelessWidget {
   final Word? word;
+
+  /// a word picture named by its hanzi alone ([ArtImg.han]: a word the list may not hold, e.g. 面条儿)
+  final String? han;
   final String? scene;
   final String? person;
   final double? size;
@@ -147,6 +150,7 @@ class ArtImg extends StatelessWidget {
 
   const ArtImg.word(Word w, {super.key, this.size = 96})
       : word = w,
+        han = null,
         scene = null,
         person = null,
         width = null,
@@ -155,15 +159,28 @@ class ArtImg extends StatelessWidget {
   const ArtImg.scene(String sceneId, {super.key, this.width, this.height})
       : scene = sceneId,
         word = null,
+        han = null,
         person = null,
         size = null;
 
   const ArtImg.person(String castId, {super.key, this.size = 56})
       : person = castId,
         word = null,
+        han = null,
         scene = null,
         width = null,
         height = null;
+
+  const ArtImg.han(String hanzi, {super.key, this.size = 96})
+      : han = hanzi,
+        word = null,
+        scene = null,
+        person = null,
+        width = null,
+        height = null;
+
+  /// whether a picture exists for this hanzi
+  static bool hasHan(String hanzi) => ArtStore.I.has(wordPath(hanzi));
 
   /// the file of a word's picture: its hanzi's code points in hex (make_art.py word_file builds the same name)
   static String wordPath(String hanzi) => 'words/${hanzi.runes.map((r) => r.toRadixString(16)).join('_')}.webp';
@@ -191,19 +208,20 @@ class ArtImg extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final w = word;
-    if (w != null) {
+    final hz = w?.h ?? han;
+    if (hz != null) {
       final s = size ?? 96;
-      final path = wordPath(w.h);
-      if (ArtStore.I.has(path)) return _Pic(path: path, width: s, height: s, label: _label(w));
+      final path = wordPath(hz);
+      if (ArtStore.I.has(path)) return _Pic(path: path, width: s, height: s, label: w == null ? hz : _label(w));
       return SizedBox(
         width: s,
         height: s,
         child: Center(
           child: Text(
-            w.h,
+            hz,
             locale: const Locale('zh', 'CN'),
             maxLines: 1,
-            style: F.s(s * _hzShare / (w.h.length > 2 ? _hzLong : 1), family: F.hz, w: FontWeight.w500),
+            style: F.s(s * _hzShare / (hz.length > 2 ? _hzLong : 1), family: F.hz, w: FontWeight.w500),
           ),
         ),
       );

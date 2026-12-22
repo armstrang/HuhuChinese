@@ -710,6 +710,8 @@ mixin L10Keys {
   String get lsPatSeen => s('lsPatSeen');
   String get lsPatT => s('lsPatT');
   String get lsPatUsed => s('lsPatUsed');
+  String get lsPicHearAgain => s('lsPicHearAgain');
+  String get lsPicWord => s('lsPicWord');
   String get lsPick => s('lsPick');
   String get lsPickThen => s('lsPickThen');
   String get lsPieces => s('lsPieces');
@@ -730,9 +732,12 @@ mixin L10Keys {
   String get lsQMatch => s('lsQMatch');
   String get lsQMean => s('lsQMean');
   String get lsQMsg => s('lsQMsg');
+  String get lsQNotice => s('lsQNotice');
   String get lsQOrder => s('lsQOrder');
   String get lsQPat => s('lsQPat');
   String get lsQPatKey => s('lsQPatKey');
+  String get lsQPicBuild => s('lsQPicBuild');
+  String get lsQPicHear => s('lsQPicHear');
   String get lsQPy => s('lsQPy');
   String get lsQRead => s('lsQRead');
   String get lsQReply => s('lsQReply');

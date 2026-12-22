@@ -582,6 +582,20 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   **Kejutan** (`QKind.surprise`, 懂: the `new:` line heard first, shown only after the speaker, answered with its
   `nkw:` words, its `nreply:` shown after as *Contoh jawaban* (`Verdict.label`); 写 then drops the same moment).
   `lesson_new_items_test` counts them over every chapter (since content 93e5b08 every chapter has ≥3 drawn spots); `shadow_talk_test`; shots `test/goldens/lesson-v104/`, `test/goldens/shadow/`.
+  v10.5 (content v2, Dec 2026; content dbdedfd, mockup v8's items): three **picture items** from the lesson files'
+  `pickpic:`, `notice:`/`nbody:`/`nq:` and `picbuild:` (format in `docs/bab-hidup.md`; `make_lesson.py` checks them and
+  adds each heard line's translation and clip). **Dengar & pilih gambar** (`QKind.picHear`, 识, after the find in the
+  picture: a dialogue line heard, its voice clip first (`lessonSay(clip:)`), then TTS; three word pictures with their
+  hanzi (`PicChoices`, `ArtImg.han`, the hanzi alone when the pack is missing); HSK 1–3 up to 2, HSK 4–6 one; none
+  without a voice; the line and its meaning show after the pick). **Baca email / pengumuman** (`QKind.notice`, 懂,
+  HSK 4–6: `NoticeDoc` prints the block's notice with the paper pages' `PaperDoc`, email with 发件人/主题, a notice
+  with its title and who put it up; one question per `nq:`). **Gambar + kata → kalimat** (`QKind.picBuild`, 写,
+  HSK 4–6: a word picture and the word to use (`PicBuildCue`), typed; right when it is one of the accepted sentences
+  or a sentence of its own that says both (`ChapterQuiz.picBuildFits`: Chinese only, two more characters than the two
+  words), the model shows after as *Contoh jawaban*). Their `why:` lines (`QItem.why`) replace the part's default at
+  the stage's end; the review queue keeps `why` and the clip. `lesson_pic_items_test` (96 chapters: 117 heard, 60
+  notices with 100 questions, 60 picture + word); shots `test/goldens/lesson-v105/` (`PICART=<dir>` with word
+  pictures rendered from `content/art/words` shows the real ones).
 
 ## Content checks (v2.0.6, bab-hidup p0)
 

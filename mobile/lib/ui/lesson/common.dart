@@ -44,8 +44,9 @@ bool lessonCanHear() => app.canSpeak() && app.ttsOK;
 bool lessonCanTalk() => Native.I.isAndroid || app.canListen;
 
 /// plays a dialogue line: the voice pack's recording when there is one, else the phone's voice
-Future<void> lessonSay(String zh, {String? py, String? talkId, int turn = 0, String part = 'zh'}) async {
+Future<void> lessonSay(String zh, {String? py, String? talkId, int turn = 0, String part = 'zh', String clip = ''}) async {
   if (zh.isEmpty) return;
+  if (clip.isNotEmpty && await VoicePack.instance.playClip(clip)) return;
   if (talkId != null && await VoicePack.instance.play(talkId, turn, part: part)) return;
   await speak(zh, pinyin: py);
 }
