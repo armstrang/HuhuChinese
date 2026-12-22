@@ -81,12 +81,12 @@ class HuhuTourCopy {
       ),
       HuhuTourStep(
         anchorId: 'home.syllabus',
-        title: _t('Peta Silabus Terstruktur', 'Structured Syllabus Map', 'แผนที่หลักสูตรเป็นลำดับขั้น', 'Bản đồ lộ trình bài bản'),
+        title: _t('Peta Bab', 'Chapter Map', 'แผนที่บท', 'Bản đồ bài'),
         body: _t(
-          'Buka Peta Silabus dari sini untuk belajar berurutan dari Tahap 0 (audio nada & aksara) hingga HSK 6 dengan 3 pilar tiap bab.',
-          'Open the Syllabus Map here to follow a guided path from Stage 0 (tone audio & characters) through HSK 6 with 3 pillars per chapter.',
-          'เปิดแผนที่หลักสูตรจากตรงนี้เพื่อเรียนเป็นขั้นจากขั้น 0 (เสียงวรรณยุกต์) ถึง HSK 6',
-          'Mở Bản đồ lộ trình từ đây để học bài bản từ Giai đoạn 0 (thanh điệu) đến HSK 6 với 3 trụ cột mỗi bài.',
+          'Buka Peta Bab dari sini. Belajarnya berurutan, dari Tahap 0 (nada dan aksara) sampai HSK 6, dengan enam langkah di tiap bab.',
+          'Open the Chapter Map here. You go in order, from Stage 0 (tones and characters) to HSK 6, with six steps in every chapter.',
+          'เปิดแผนที่บทจากตรงนี้ เรียนเรียงกันตั้งแต่ขั้น 0 (เสียงวรรณยุกต์) ถึง HSK 6 แต่ละบทมีหกขั้น',
+          'Mở Bản đồ bài từ đây. Bạn học lần lượt từ Giai đoạn 0 (thanh điệu) đến HSK 6, mỗi bài có sáu bước.',
         ),
       ),
       HuhuTourStep(
@@ -184,7 +184,7 @@ class HuhuTourCopy {
         anchorId: 'laoshi.header',
         title: _t('Laoshi Huhu · Mentor Offline', 'Laoshi Huhu · Offline Mentor', 'เหล่าซือหู่หู่ · ครูออฟไลน์', 'Lão sư Huhu · Cố vấn ngoại tuyến'),
         body: _t(
-          'Laoshi Huhu menganalisis seluruh log belajarmu langsung di HP tanpa internet, lalu menyelaraskan saran dengan bab aktif di Peta Silabus.',
+          'Laoshi Huhu menganalisis seluruh log belajarmu langsung di HP tanpa internet, lalu menyelaraskan saran dengan bab aktif di Peta Bab.',
           'Laoshi Huhu analyzes your study logs directly on-device with no internet, aligning advice with your active Syllabus chapter.',
           'เหล่าซือหู่หู่ช่วยวิเคราะห์ประวัติการเรียนบนเครื่องแบบออฟไลน์ และจัดแผนให้ตรงกับบทเรียนปัจจุบัน',
           'Lão sư Huhu phân tích toàn bộ lịch sử học trực tiếp trên máy và khớp kế hoạch với bài hiện tại trên Lộ trình.',

@@ -1,5 +1,9 @@
 # Handover: Huhu Chinese
 
+> **22 Dec 2026:** released since this was written: v2.0.8 (17 Dec) and v2.0.9 (18 Dec), both signed with the sideload
+> key. `main` holds v2.1.0 (six-stage lessons, content 3.0, voice-pack-v7), not released. Drive sync works in the GitHub
+> APK and, Josh says (22 Dec), in the Play version. Section 1 below describes 16 Dec.
+
 Entry point for an agent picking up this repo with no earlier context. Written 16 Dec 2026 against `main` at
 `8c3a213`. Read this first, then [`CLAUDE.md`](CLAUDE.md) (the full project notes: layout, rules, how every part of
 the app works). Where this file and `CLAUDE.md` disagree, check the code; this file is newer.

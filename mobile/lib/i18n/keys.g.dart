@@ -648,6 +648,9 @@ mixin L10Keys {
   String get lsAvoid => s('lsAvoid');
   String lsBackTo(Object? a0) => f('lsBackTo', [a0]);
   String get lsBonus => s('lsBonus');
+  String lsCarriedN(Object? a0) => f('lsCarriedN', [a0]);
+  String get lsCarry => s('lsCarry');
+  String lsCarryNote(Object? a0) => f('lsCarryNote', [a0]);
   String get lsCheck => s('lsCheck');
   String lsClaimIs(Object? a0) => f('lsClaimIs', [a0]);
   String get lsClear => s('lsClear');
@@ -675,6 +678,7 @@ mixin L10Keys {
   String get lsLearned => s('lsLearned');
   String lsLineOf(Object? a0, Object? a1) => f('lsLineOf', [a0, a1]);
   String lsLineScore(Object? a0) => f('lsLineScore', [a0]);
+  String lsLinesLeft(Object? a0) => f('lsLinesLeft', [a0]);
   String get lsListenDone => s('lsListenDone');
   String get lsListenNext => s('lsListenNext');
   String get lsListening => s('lsListening');
@@ -756,6 +760,7 @@ mixin L10Keys {
   String get lsRecAgain => s('lsRecAgain');
   String get lsRecSaved => s('lsRecSaved');
   String get lsRecStop => s('lsRecStop');
+  String lsRedoLines(Object? a0) => f('lsRedoLines', [a0]);
   String get lsRemember => s('lsRemember');
   String lsReplyT(Object? a0) => f('lsReplyT', [a0]);
   String get lsResFail => s('lsResFail');
@@ -817,6 +822,8 @@ mixin L10Keys {
   String get lsTrapT => s('lsTrapT');
   String get lsTrue => s('lsTrue');
   String get lsTry => s('lsTry');
+  String get lsTryMore => s('lsTryMore');
+  String lsTryOf(Object? a0, Object? a1) => f('lsTryOf', [a0, a1]);
   String get lsTyping => s('lsTyping');
   String get lsUseT => s('lsUseT');
   String get lsWhy => s('lsWhy');

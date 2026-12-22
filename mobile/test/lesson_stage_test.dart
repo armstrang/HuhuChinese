@@ -19,6 +19,8 @@ import 'package:xueci/app/haptics.dart';
 import 'package:xueci/data/pinyin.dart' show plain, tone;
 import 'package:xueci/data/progress_marks.dart';
 import 'package:xueci/app/speech.dart' show isHan;
+import 'package:xueci/app/syllabus.dart' show SyllabusEngine;
+import 'package:xueci/ui/lesson.dart' show loadLesson;
 import 'package:xueci/ui/glass.dart' show noBlur, Press, Th, palFor;
 import 'package:xueci/ui/lesson/answers.dart';
 import 'package:xueci/ui/lesson/close_step.dart';
@@ -514,6 +516,116 @@ void main() {
     expect(s.quiz.first[0], isTrue);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));
+  });
+
+  // audit 22 Dec 2026: one line that never reached 80 locked the lesson for good, and a redo asked every line again
+  testWidgets('仿 Tiru: a redo asks only the open lines; after three tries a line may be carried and the stage passes', (t) async {
+    var say = '我';
+    Native.callTest = (method, args) async => method == 'listenStart' ? json.encode([say]) : null;
+    addTearDown(() => Native.callTest = null);
+    _phone(t, const Size(412, 1600));
+    await openLesson(t, 'h1-01', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    app.canListen = true;
+    addTearDown(() => app.canListen = false);
+    app.note['sl'] = {'h1-01': (LessonMark(d: app.lm.today(), st: 4)..s6 = 15).toJson()};
+    app.go('lesson');
+    await t.pumpWidget(const XueCiApp());
+    await _pumps(t);
+    await _tapText(t, app.t.lsStStart);
+    final s = _st(t);
+    Future<void> ready() async {
+      await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    Future<void> speak(String x) async {
+      say = x;
+      final mic = find.descendant(of: find.byKey(ValueKey('mic${s.tries}-${s.i}')), matching: find.byType(Press)).first;
+      await t.ensureVisible(mic);
+      await t.pump();
+      await t.tap(mic, warnIfMissed: false);
+      await t.pump(const Duration(milliseconds: 600));
+    }
+
+    final n = s.quiz.items.length;
+    await ready();
+    for (var k = 0; k < n; k++) {
+      expect(s.i, k);
+      if (k == 0 || k == 2) {
+        // one poor try, then on: the line stays open
+        await speak('我');
+        expect(find.text(app.t.lsCarry), findsNothing);
+        await _tapText(t, app.t.lsNext);
+      } else {
+        await speak(s.quiz.items[k].ask);
+        await t.pump(const Duration(milliseconds: StageScreenState.autoNextMs + 100));
+      }
+      await ready();
+    }
+    expect(s.phase, StagePhase.result);
+    expect(s.passed, isFalse);
+    expect(s.open, [0, 2]);
+    final kept = s.best[1];
+    await _tapText(t, app.t.lsRedoLines(2));
+    await ready();
+    expect(s.i, 0);
+    // said right now: on to the other open line, not to the next one
+    await speak(s.quiz.items[0].ask);
+    await t.pump(const Duration(milliseconds: StageScreenState.autoNextMs + 100));
+    await ready();
+    expect(s.i, 2);
+    expect(s.best[1], kept, reason: 'a passed line keeps its score');
+    // the second and the third try in all: now it may be carried
+    await speak('我');
+    expect(find.text(app.t.lsCarry), findsNothing);
+    await speak('我');
+    expect(find.text(app.t.lsCarry), findsOneWidget);
+    await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/stage-tiru-carry.png'));
+    await _tapText(t, app.t.lsCarry);
+    expect(s.phase, StagePhase.result);
+    expect(s.passed, isTrue);
+    expect(s.carried, {2});
+    expect(LessonMarks.passedStages(app, 'h1-01') & (1 << LStage.tiru.index), isNot(0));
+    expect((app.note[ReviewQueue.key] as Map).values.any((e) => e['i']['a'] == s.quiz.items[2].ask), isTrue,
+        reason: 'it comes back in the review');
+    expect(find.text(app.t.lsGoNext), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 8));
+  });
+
+  test('every chapter and module: 法 and 写 leave room for one mistake; every line of 仿 fits the listening time', () async {
+    final a = await bootLesson();
+    await SyllabusEngine.loadExtras(a);
+    await Dikte.load(a.bundle);
+    for (final lang in ['id', 'en', 'th', 'vi']) {
+      await a.setLang(lang);
+      final ids = [
+        for (var lv = 1; lv <= 6; lv++) for (final c in SyllabusEngine.chaptersFor(a, lv)) c.id,
+        for (final b in ['a', 'b']) for (final m in SyllabusEngine.bctModulesFor(a, b)) m.id,
+      ];
+      expect(ids.length, 112);
+      for (final id in ids) {
+        final l = (await loadLesson(a, id))!;
+        for (final seed in [1, 2]) {
+          for (final s in [LStage.pola, LStage.rangkai]) {
+            for (final hear in [true, false]) {
+              final q = ChapterQuiz.stage(a, l, s, seed: seed, canHear: hear);
+              expect(ChapterQuiz.needOf(s, q.items.length), lessThan(q.items.length), reason: '$lang $id $s hear=$hear');
+              for (final x in q.items.where((x) => x.opts.isNotEmpty)) {
+                expect(x.opts.toSet().length, x.opts.length, reason: '$lang $id ${x.kind} ${x.opts}');
+              }
+              final asks = [for (final x in q.items) if (x.kind == QKind.trans || x.kind == QKind.order) '${x.kind}${x.ask}${x.whole}'];
+              expect(asks.toSet().length, asks.length, reason: '$id $s twice');
+              expect(q.items.where((x) => x.kind == QKind.order && x.ask.isEmpty), isEmpty, reason: '$id $s: an order with no meaning');
+            }
+          }
+        }
+        for (final x in ChapterQuiz.stage(a, l, LStage.tiru, seed: 1).items) {
+          final n = x.ask.runes.where((r) => isHan(String.fromCharCode(r))).length;
+          expect(n * 1000 / TiruMic.limitMs(x.ask), lessThanOrEqualTo(2.3), reason: '$id ${x.ask}');
+        }
+      }
+    }
   });
 
   for (final (name, saved) in [('light', {'hsk16_theme': '"light"', 'xc_onb': '1'}), ('dark', {'xc_onb': '1'})]) {

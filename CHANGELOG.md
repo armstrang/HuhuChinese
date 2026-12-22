@@ -4,14 +4,21 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 
 ## v2.1.0
 
-- A new guided lesson for every HSK chapter and BCT module, in six steps that open one after another: words, listening, grammar, reading, speaking and writing. Each step passes at 80%, and anything you missed is explained at the end of the step.
-- Speaking: copy the conversation line by line and get a score from 1 to 100 for each line. Without a working microphone you can still go on without a score.
+- A new guided lesson for every HSK chapter and BCT module, in six steps that open one after another: words, listening, grammar, reading, speaking and writing. Most steps pass with one mistake to spare, and anything you missed is explained at the end of the step.
+- Speaking: copy the conversation line by line and get a score from 1 to 100 for each line. After three tries you can move on, and only the lines that need it are repeated. Without a working microphone you can still go on without a score.
 - Lines and questions you missed come back in a review round on later days.
 - Grammar points now show what they are for, an example from the chapter's story and practice.
 - Speaking practice: 120 new HSK 1–3 conversations to shadow, opened after a chapter's speaking step, plus HSKK-style speaking items.
 - Recorded voices for the 120 speaking practice conversations, and new recordings of the chapter dialogues that follow the updated lessons. The few lines without a recording are read by your phone's voice.
 - New question types, including Find in the scene, Short message and Surprise.
+- Home shows how many of the lesson's six steps you have passed, and with large text the lesson button is no longer hidden behind the tab bar.
 - One story per chapter, with lesson content brought in line with the HSK 2025 syllabus. Chapters and BCT modules you already finished stay finished.
+
+## v2.0.9
+
+- The chapter page is now a full page, with the dialogue, its speakers and bigger buttons. BCT modules have a page of their own.
+- Writing hanzi and the chapter test-out open as full pages, and quiz answers are explained in more detail.
+- Fixes across backup and Drive merging, rewards, audio that kept playing after you left a screen, and the Home orb covering other parts.
 
 ## v2.0.8
 

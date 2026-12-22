@@ -16,7 +16,7 @@ class SyllabusCopy {
   };
 
   // Navigation & headers
-  String get titleHsk => _t('Peta Silabus', 'Syllabus Map', 'แผนที่หลักสูตร', 'Lộ trình học');
+  String get titleHsk => _t('Peta Bab', 'Chapter Map', 'แผนที่บท', 'Bản đồ bài');
   String get titleBct => _t('Kurikulum Bisnis', 'Business Path', 'หลักสูตรธุรกิจ', 'Lộ trình thương mại');
   String get mapBtn => _t('Peta Bab', 'Chapter Map', 'แผนที่บท', 'Bản đồ bài');
   String get backHome => _t('Beranda', 'Home', 'หน้าหลัก', 'Trang chủ');
@@ -54,6 +54,13 @@ class SyllabusCopy {
     '$done/3 done · $newW chapter words · $revW review · ~$mins min',
     'ผ่าน $done/3 · คำใหม่ $newW · ทบทวน $revW · ~$mins นาที',
     'Xong $done/3 · $newW từ bài · $revW ôn · ~$mins phút',
+  );
+  /// the same line while the chapter's guided lesson is under way: its stages passed, not the three unlock pillars
+  String lessonMeta(int done, int total, int newW, int revW, int mins) => _t(
+    'Langkah $done/$total · $newW kata bab · $revW ulas · ~$mins mnt',
+    'Step $done/$total · $newW chapter words · $revW review · ~$mins min',
+    'ขั้น $done/$total · คำใหม่ $newW · ทบทวน $revW · ~$mins นาที',
+    'Bước $done/$total · $newW từ bài · $revW ôn · ~$mins phút',
   );
   String bctMeta(int done, int dueW, int mins) => _t(
     '$done/3 tuntas · $dueW kata bisnis · ~$mins mnt',
@@ -273,7 +280,7 @@ class SyllabusCopy {
   );
 
   // Soul Sea / BCT 5-Skill Card
-  String get soulCardTitle => _t('Peta Silabus & 5 Keterampilan', 'Syllabus & 5-Skill Balance', 'หลักสูตรและสมดุล 5 ทักษะ', 'Lộ trình & Cân bằng 5 kỹ năng');
+  String get soulCardTitle => _t('Peta Bab & 5 Keterampilan', 'Chapters & 5-Skill Balance', 'หลักสูตรและสมดุล 5 ทักษะ', 'Lộ trình & Cân bằng 5 kỹ năng');
   String soulChaptersStat(int done, int total, String lvTag) => _t(
     '$lvTag · $done/$total bab tuntas',
     '$lvTag · $done/$total chapters mastered',

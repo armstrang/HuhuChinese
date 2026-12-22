@@ -8,7 +8,7 @@ per-word mastery, a goal-driven daily plan. By **Armstrang** (GitHub `armstrang`
 Mandarin". Josh writes in Indonesian: **reply in Indonesian**. Goal: a proper **Google Play** release; plan and open
 decisions in `docs/play-store.md`.
 
-The app is **Flutter** (Dart, `mobile/`). Released versions: latest **v2.0.8** (Dec 2026); `mobile/pubspec.yaml` `version` follows the latest release. Test builds are pre-releases tagged `v1.0-alpha-N` (the tag name stays for the numbering), versionName `<pubspec version>-alpha.N`. The earlier
+The app is **Flutter** (Dart, `mobile/`). Released versions: latest **v2.0.9** (18 Dec 2026), next **2.1.0**; `mobile/pubspec.yaml` `version` is that of the next build. Test builds are pre-releases tagged `v1.0-alpha-N` (the tag name stays for the numbering), versionName `<pubspec version>-alpha.N`. The earlier
 WebView version was removed from this repo (archived in `armstrang/Merdeka-Mandarin`; don't bring it back).
 
 ## Layout
@@ -42,7 +42,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **Progress keys never change** (users' data): `mm_stats`, `mm_lang`, `hsk16_ui`, `hsk16_theme`, `hsk16_known`, `xc_mem`,
   `xc_log`, `xc_logA`, `xc_goal`, `xc_w`, `xc_fit`, `xc_onb`, `xc_lvl` (+ `th`, `pt`, `gate`, `gs`, `stab`, `hist`),
   `xc_rem`, `xc_tests`, `xc_rest`, `xc_game`, `xc_amb`, `xc_note`, `xc_schema`, `xc_days`, `xc_bk`, `xc_res`, `xc_fx`,
-  `xc_fxd`, `xc_mock`, `xc_legacy`, `xc_dn`, `xc_spk` (v1.4: HSKK — `n` where each list's walk stands, `c` counts, `m` mocks), `xc_gram` (v1.6: grammar point id → [d, s, t, n, right], FSRS with the learner's parameters; in backup codes as `gram`); `xc_rw` (Dec 2026 rewards: `g` earned, `u` unit seals, `t` title worn, `p` waiting for the sheet, `c` charms, `f` failed breakthroughs; backup `rw`), `xc_ear` (Sharp Ear: `p` pair → days right, `w` own confusions; backup `ear`), `note['tp']` (Tone Pairs tally; backup `tp`), `xc_wrap` (weekly look-back rows by Monday's day, `seen`; backup `wrap`); Android SharedPreferences `reminder`, `widget`. Schema `xc_schema` = 3; a data format
+  `xc_fxd`, `xc_mock`, `xc_legacy`, `xc_dn`, `xc_spk` (v1.4: HSKK — `n` where each list's walk stands, `c` counts, `m` mocks), `xc_gram` (v1.6: grammar point id → [d, s, t, n, right], FSRS with the learner's parameters; in backup codes as `gram`); `xc_rw` (Dec 2026 rewards: `g` earned, `u` unit seals, `t` title worn, `p` waiting for the sheet, `c` charms, `f` failed breakthroughs; backup `rw`), `xc_ear` (Sharp Ear: `p` pair → days right, `w` own confusions; backup `ear`), `note['tp']` (Tone Pairs tally; backup `tp`), `xc_wrap` (weekly look-back rows by Monday's day, `seen`; backup `wrap`); Android SharedPreferences `reminder`, `widget`. Schema `xc_schema` = 4; a data format
   change = a new migration + schema + a test in `store_test`; migrations never delete keys.
 - **Saving progress without re-encoding** (v2.0.7): `xc_log`/`xc_logA`, `xc_mem` and `mm_stats` are written with
   `encodeLog`/`encodeMem`/`encodeNumRows` (`engine/model.dart`), which reuse each entry's JSON and must give exactly
@@ -525,7 +525,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   听 Dengar (not marked) · 法 Pola (card: use, examples from the dialogue, then practice) · 懂 Paham · 仿 Tiru (the only
   mic: every line at HSK 1–3, 你's lines from HSK 4) · 写 Rangkai (typed); `ChapterQuiz.stage`/`present`/`needOf`,
   UI `ui/lesson/stage_flow.dart` (`StagePath`, `StageScreen`), host `_stageBody` in `ui/lesson.dart`. Pass = 80 % of
-  first answers (`needOf`; 仿 every line 60+, best of `tiruTries`); a stage not passed is done again from its start;
+  first answers (`needOf`; 仿 every line, see the audit note below); a stage not passed is done again from its start;
   answers appear at once, explanations at the stage's end; words are graded on the stage's first try of the session
   only. Marks: `s6` (bit per stage passed) and `a6` (tries) in `note['sl']`, while `st` stays on the old 0–9 scale
   (`stepForStages`) so older versions still read backups (their `validMarks` refuses `st` > 9); old half-done
@@ -548,6 +548,13 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   first answers in a row (`Hx.streak` at 3 and every 5th), a stage node stamps when it opens (`Unlock`), a passed
   stage (14 pieces) and a finished lesson or sealed revisit (26) rain paper (`Confetti`), `Hx.seal` on a pass; all
   still under `calmOf`. Background sound waits for Josh.
+  **Audit 22 Dec 2026** (Josh: "Perbaiki"): a line of Tiru under 80 no longer locks the lesson. After `tiruTries` (3)
+  scored tries, counted over redos (`triesOf`), it may be carried (`carried`, *Lanjut dulu*): it keeps its score, the
+  stage passes and the line comes back in 回 the next day; a redo (`_redoLines`) asks only the lines still open. The
+  mic listens 30 s at most (`TiruMic.limitMs`). 法 and 写 have at least five questions, so 80 % leaves room for one
+  mistake (`_egMean`/`_egOrder` from the grammar point's examples). Never make a stage that a learner with a working
+  microphone cannot leave. Home's Today card counts these stages (`lessonMeta`) while the lesson is under way, not
+  the three pillars.
   v10.3 (Josh "Ikut semua saran", QA LR-B1/LR-M1, Dec 2026): Tiru never strands a learner without a microphone. A
   failed try (mic refused, no recognizer, the recognizer failing: `TiruMic.onTrouble`, `TiruMic.brokenErrs`; a try
   that heard nothing is only a try, QA R-M1) shows the card *Mikrofon belum bisa dipakai* with *Izinkan mikrofon dan

@@ -887,7 +887,8 @@ class _StageStrip extends StatelessWidget {
         ],
       );
     // "Peta Bab" explained once, under the strip (v2.1)
-    final note = TermHelp.show(app, TermHelp.map);
+    // not at large text: there it pushed the lesson button under the tab bar (audit 22 Dec 2026)
+    final note = MediaQuery.textScalerOf(context).scale(1) <= 1.25 && TermHelp.show(app, TermHelp.map);
     return Padding(
       padding: EdgeInsets.only(bottom: short ? 8 : 10),
       child: !note
@@ -1086,6 +1087,11 @@ class _Today extends StatelessWidget {
     final quick = min >= 4;
     // 2.1: the chapter's guided lesson until it is played to the end; a revisit due takes the meta line
     final lessonCh = lessonNext(app, snap);
+    // its six stages are what the bar and the meta line count; the pillars only when no lesson is under way
+    final segs = lessonCh != null ? LessonMarks.stages : snap.pillarsTotal;
+    final segsDone = lessonCh != null
+        ? [for (var k = 0; k < segs; k++) if (LessonMarks.passedStages(app, lessonCh.id) & (1 << k) != 0) k].length
+        : snap.pillarsDone;
     final rvId = LessonMarks.dueRevisit(app);
     final rvCh = rvId == null ? null : lessonChapter(app, rvId);
     // plan v8: the review queue's round of the day, when no revisit is due (the revisit grants the seal: it goes first)
@@ -1153,18 +1159,18 @@ class _Today extends StatelessWidget {
             },
           ),
           const SizedBox(height: 6),
-          // Slim 3-segment pillar mastery bar (safe at 360px & 1.6x text scale)
+          // Slim segment bar: the lesson's six stages, else the pillars (safe at 360px & 1.6x text scale)
           Row(
             children: [
-              for (var k = 0; k < snap.pillarsTotal; k++) ...[
+              for (var k = 0; k < segs; k++) ...[
                 if (k > 0) const SizedBox(width: 6),
                 Expanded(
                   child: Container(
                     height: 6,
                     decoration: BoxDecoration(
-                      color: k < snap.pillarsDone
+                      color: k < segsDone
                           ? p.good
-                          : (k == snap.pillarsDone ? p.gold : p.line),
+                          : (k == segsDone ? p.gold : p.line),
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -1210,7 +1216,11 @@ class _Today extends StatelessWidget {
             )
           else
             Text(
-              copy.chapterMeta(snap.pillarsDone, P.newToday, P.revToday, min),
+              lessonCh != null
+                  ? copy.lessonMeta(segsDone, segs, P.newToday, P.revToday, min)
+                  : (snap.inStage0
+                        ? copy.stage0Meta(snap.stage0Done, SyllabusEngine.stage0Total)
+                        : copy.chapterMeta(snap.pillarsDone, P.newToday, P.revToday, min)),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: F.s(12, c: p.soft),

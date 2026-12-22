@@ -1,7 +1,8 @@
 /// The chapter lesson in locked stages (plan v10, Josh Dec 2026; mockup v10): 识 Kenal kata · 听 Dengar · 法 Pola ·
 /// 懂 Paham · 仿 Tiru · 写 Rangkai. Each stage opens with what it is and what passes it, over the chapter's scene; then
 /// its questions one at a time with the right answer at once and the explanation kept for the end; then the result.
-/// 80 % passes (听 is not marked, 仿 wants every line at 60+); a stage not passed is done again from its start. The
+/// 80 % passes (听 is not marked; 仿 wants every line at 80+, or [tiruTries] tries of it); a stage not passed is done
+/// again from its start, 仿 only its lines still open. The
 /// words are graded (FSRS) on the stage's first try of the session only; a try again only checks.
 library;
 
@@ -31,7 +32,8 @@ import 'scene_find.dart';
 import 'pic_items.dart';
 import '../art_img.dart' show ArtImg;
 
-/// how often one line of 仿 can be said before moving on (the best try counts; only the first is graded)
+/// after this many scored tries of a line of 仿 the learner may go on under 80 (audit 22 Dec 2026: one line under 80
+/// locked the lesson for good); the line keeps its score and comes back in 回 the next day
 const tiruTries = 3;
 
 /// how many lines of the dialogue the 法 card shows as its examples
@@ -228,6 +230,13 @@ class StageScreenState extends State<StageScreen> {
 
   /// 仿: best score and tries per line
   final best = <int, int>{}, said = <int, int>{};
+
+  /// 仿: scored tries per line over the whole stage (a redo goes on counting), the lines left under 80 after
+  /// [tiruTries] of them, and the lines a redo still asks (null = all)
+  final triesOf = <int, int>{};
+  final carried = <int>{};
+  Set<int>? redo;
+  bool get mayCarry => !reviewing && (triesOf[i] ?? 0) >= tiruTries;
 
   /// 听: lines shown so far
   int shown = 1;
@@ -456,6 +465,7 @@ class StageScreenState extends State<StageScreen> {
     lastTone = r?.toneOff;
     final n = (said[i] ?? 0) + 1;
     said[i] = n;
+    triesOf[i] = (triesOf[i] ?? 0) + 1;
     if (n == 1) {
       if (grading) LessonGrader(app).shadow(l.wordsIn(q.ask), score);
       l.evidence.speak.add(score);
@@ -491,19 +501,26 @@ class StageScreenState extends State<StageScreen> {
       if (!reviewing) ReviewQueue.later(app, l, q, days: LessonMarks.revisitAfter);
     } else {
       final b = best[i] ?? 0;
-      quiz.first[i] = b >= ChapterQuiz.shadowPass && !helped.contains(i);
+      final ok = b >= ChapterQuiz.shadowPass && !helped.contains(i);
+      quiz.first[i] = ok;
       answered[i] = '$b';
+      // under 80 after enough tries: it does not hold the stage back; _finish puts it in the review queue
+      if (!ok && mayCarry) carried.add(i);
     }
     _next();
   }
 
   void _next() {
-    if (i + 1 >= quiz.items.length) {
+    var n = i + 1;
+    while (n < quiz.items.length && redo != null && !redo!.contains(n)) {
+      n++;
+    }
+    if (n >= quiz.items.length) {
       _finish();
       return;
     }
     setState(() {
-      i++;
+      i = n;
       ok = null;
       picked = -1;
       text = '';
@@ -530,7 +547,7 @@ class StageScreenState extends State<StageScreen> {
 
   /// how far the confetti falls over the result
   static const confettiDp = 320.0;
-  bool get passed => right >= need;
+  bool get passed => right + carried.length >= need;
 
   void _finish() {
     if (tries == 0) {
@@ -561,10 +578,40 @@ class StageScreenState extends State<StageScreen> {
 
   StageOutcome _outcome() {
     final sp = s == LStage.tiru && best.isNotEmpty ? (best.values.reduce((a, b) => a + b) / best.length).round() : 0;
-    return StageOutcome(s, right, quiz.items.length, speak: sp, missed: firstMissed, parts: firstParts);
+    // a carried line is marked by its speaking score, not once more in the lesson's quiz score
+    return StageOutcome(s, right + carried.length, quiz.items.length, speak: sp, missed: firstMissed, parts: firstParts);
+  }
+
+  /// the lines of 仿 a redo asks again
+  List<int> get open => [
+    for (var k = 0; k < quiz.items.length; k++)
+      if (quiz.first[k] != true && !carried.contains(k)) k,
+  ];
+
+  /// 仿 again: only the lines still open; the lines passed keep their scores
+  void _redoLines() {
+    final left = open;
+    tries++;
+    setState(() {
+      redo = left.toSet();
+      for (final k in left) {
+        for (final m in <Map<int, Object>>[quiz.first, best, said, answered, lineFails]) {
+          m.remove(k);
+        }
+        helped.remove(k);
+        shownPy.remove(k);
+        shownTr.remove(k);
+      }
+      i = left.first;
+      ok = null;
+      phase = StagePhase.run;
+    });
+    LessonMarks.stageTry(app, l.ch.id, s.index);
+    _play();
   }
 
   void _retry() {
+    if (s == LStage.tiru) return _redoLines();
     tries++;
     _build();
     setState(() {
@@ -949,7 +996,7 @@ class StageScreenState extends State<StageScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _head(context, sub: tries > 0 ? t.lsRetry : null),
+        _head(context, sub: tries == 0 ? null : (redo != null ? t.lsRedoLines(redo!.length) : t.lsRetry)),
         Row(
           children: [
             Expanded(child: Text(head, style: F.s(13.5, w: FontWeight.w700, c: p.soft))),
@@ -1378,9 +1425,16 @@ class StageScreenState extends State<StageScreen> {
                           TiruScore(b),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
-                              passedNow ? t.lsGoodLbl : t.lsNotYetLbl,
-                              style: F.s(16, w: FontWeight.w800, c: passedNow ? p.good : p.fg),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  passedNow ? t.lsGoodLbl : t.lsNotYetLbl,
+                                  style: F.s(16, w: FontWeight.w800, c: passedNow ? p.good : p.fg),
+                                ),
+                                if (!passedNow && !reviewing && (triesOf[i] ?? 0) <= tiruTries)
+                                  Text(t.lsTryOf(triesOf[i] ?? 0, tiruTries), style: F.s(13.5, c: p.soft, h: 1.35)),
+                              ],
                             ),
                           ),
                         ],
@@ -1457,8 +1511,17 @@ class StageScreenState extends State<StageScreen> {
           ] else
             LMain(label: t.lsMicAllow, onTap: typing || playing ? null : () => setState(() => micPoke++)),
         ] else ...[
-          LMain(label: t.lsNext, onTap: n == 0 ? null : _lineDone),
-          if (n > 0 && n < tiruTries && !passedNow)
+          LMain(label: n > 0 && !passedNow && mayCarry ? t.lsCarry : t.lsNext, onTap: n == 0 ? null : _lineDone),
+          if (n > 0 && !passedNow && mayCarry) ...[
+            Text(t.lsCarryNote(b ?? 0), textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.4)),
+            Center(
+              child: TextButton(
+                onPressed: typing || playing ? null : () => setState(() => micPoke++),
+                style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
+                child: Text(t.lsTryMore, style: F.s(14, w: FontWeight.w700, c: th.acc)),
+              ),
+            ),
+          ] else if (n > 0 && !passedNow)
             Text(t.lsPassTiru, textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.4)),
           if (n == 0)
             Center(
@@ -1501,7 +1564,7 @@ class StageScreenState extends State<StageScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      reviewing ? (passed ? t.lsReviewGood : t.lsReviewAgain) : (passed ? t.lsResPass : t.lsResFail),
+                      reviewing ? (passed ? t.lsReviewGood : t.lsReviewAgain) : (passed ? t.lsResPass : (s == LStage.tiru ? t.lsLinesLeft(open.length) : t.lsResFail)),
                       style: F.s(16, w: FontWeight.w800, c: p.fg, h: 1.3),
                     ),
                     const SizedBox(height: 4),
@@ -1528,6 +1591,11 @@ class StageScreenState extends State<StageScreen> {
               ),
             ),
           ),
+        if (s == LStage.tiru && passed && carried.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(t.lsCarriedN(carried.length), style: F.s(13.5, c: p.soft, h: 1.4)),
+          ),
         if (wrong.isNotEmpty) ...[
           Text(t.lsRemember, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
           const SizedBox(height: 6),
@@ -1538,7 +1606,7 @@ class StageScreenState extends State<StageScreen> {
         else if (passed)
           LMain(label: widget.last ? t.lsToEnd : t.lsGoNext, onTap: widget.onNext)
         else
-          LMain(label: t.lsRetry, onTap: _retry),
+          LMain(label: s == LStage.tiru ? t.lsRedoLines(open.length) : t.lsRetry, onTap: _retry),
       ],
     );
     if (!passed) return body;
@@ -1650,7 +1718,8 @@ class TiruScore extends StatelessWidget {
 }
 
 /// the microphone of a line: one tap listens, a second (or the pause at the end) stops; red while it listens with
-/// one line of text, no sound level and no words appearing. Listens 4 s + 0.45 s a character, 15 s at most.
+/// one line of text, no sound level and no words appearing. Listens 4 s + 0.45 s a character, 30 s at most
+/// (15 s cut the longest HSK 5–6 lines short, audit 22 Dec 2026).
 class TiruMic extends StatefulWidget {
   final String target;
   final bool enabled, small;
@@ -1677,7 +1746,7 @@ class TiruMic extends StatefulWidget {
   });
 
   /// how long it listens for [target]
-  static int limitMs(String target) => math.min(15000, 4000 + 450 * target.runes.where((r) => isHan(String.fromCharCode(r))).length);
+  static int limitMs(String target) => math.min(30000, 4000 + 450 * target.runes.where((r) => isHan(String.fromCharCode(r))).length);
 
   @override
   State<TiruMic> createState() => _TiruMicState();

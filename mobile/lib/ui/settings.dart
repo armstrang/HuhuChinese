@@ -1054,7 +1054,7 @@ void openTour(BuildContext context, bool first) {
 // ---------------------------------------------------------------- what's new
 /// Bump [whatsNewId] and replace the `news` list in content/i18n when an update brings something worth a short
 /// tour. The sheet shows once per id, after the first start; the id seen is kept in `note['wn']` (ui-only).
-const whatsNewId = 1;
+const whatsNewId = 2;
 
 void markNewsSeen() {
   app.note['wn'] = whatsNewId;
@@ -1085,11 +1085,12 @@ Widget _tourArt(BuildContext context, int i) {
 
 Widget _newsArt(BuildContext context, int i) {
   final th = Th.of(context);
+  Widget seal(String h, Color c) => Text(h, style: F.s(40, w: FontWeight.w900, family: F.hz, c: c));
   return switch (i) {
-    0 => Text('你', style: F.s(40, w: FontWeight.w900, family: F.hz, c: th.acc)),
-    1 => Text('对', style: F.s(40, w: FontWeight.w900, family: F.hz, c: th.p.gold)),
-    2 => Text('HSK', style: F.s(26, w: FontWeight.w800, c: th.acc)),
-    _ => Icon2(I.tour, size: 34, color: th.acc),
+    0 => seal('学', th.acc),
+    1 => seal('仿', th.p.gold),
+    2 => seal('回', th.acc),
+    _ => seal('练', th.p.gold),
   };
 }
 

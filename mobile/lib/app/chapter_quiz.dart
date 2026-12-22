@@ -14,6 +14,7 @@ import '../data/pinyin.dart';
 import '../data/words.dart';
 import 'app.dart';
 import 'dikte.dart';
+import 'grammar.dart' show GEx;
 import 'lesson.dart';
 
 enum QKind {
@@ -296,7 +297,7 @@ class ChapterQuiz {
   }
 
   /// items per stage at most (plan v10: short steps); 仿 says every line it has
-  static const kataMost = 5, polaMost = 4, pahamMost = 5, rangkaiMost = 4;
+  static const kataMost = 5, polaMost = 5, pahamMost = 5, rangkaiMost = 5;
 
   /// Cari di adegan: words to find, the most and the fewest (a scene with fewer things has no such item)
   static const sceneMost = 4, sceneLeast = 3;
@@ -383,6 +384,39 @@ class ChapterQuiz {
       final o = _order(text: line);
       if (o != null) items.add(o);
     }
+    // five questions, so that 80 % leaves room for one mistake (audit 22 Dec 2026: with four, all had to be right):
+    // the pattern's own examples, one by its meaning, then in pieces
+    final more = [for (final e in p.eg) ?_egMean(e), for (final e in p.eg) ?_egOrder(e)];
+    for (final it in more) {
+      if (items.length >= polaMost) break;
+      if (items.any((q) => _bare(q) == _bare(it))) continue;
+      items.add(it);
+    }
+  }
+
+  static String _han(String z) => z.replaceAll(RegExp(r'[，。？！、,.?!：:；;“”"\s]'), '');
+
+  /// the sentence a pattern question is about, without punctuation (so none comes twice in a stage)
+  static String _bare(QItem q) => _han(
+    q.pieces.isNotEmpty && q.kind != QKind.drop ? q.whole : (q.claim.isNotEmpty ? q.claim : (q.say.isNotEmpty ? q.say : q.ask)),
+  );
+
+  /// an example of the pattern and what it means, among its other examples' meanings (one answer only, by design)
+  QItem? _egMean(GEx e) {
+    String tr(GEx x) => x.tr[a.lang] ?? x.tr['en'] ?? '';
+    final mine = tr(e);
+    if (mine.isEmpty) return null;
+    final (o, i) = _mix(mine, {for (final x in l.pattern!.eg) if (tr(x).isNotEmpty && tr(x) != mine) tr(x)}.toList());
+    if (o.length < optsLeast) return null;
+    return QItem(QKind.trans, ask: e.z, say: e.z, opts: o, ans: i, q: 'm');
+  }
+
+  /// an example of the pattern in pieces, asked by its meaning
+  QItem? _egOrder(GEx e) {
+    final ps = LessonLex.of(a).pieces(e.z);
+    final tr = e.tr[a.lang] ?? e.tr['en'] ?? '';
+    if (ps.length < 3 || tr.isEmpty) return null;
+    return QItem(QKind.order, ask: tr, pieces: ps, q: 'c');
   }
 
   /// 懂: questions on the conversation (or the reading at HSK 4–6) and one due old word
@@ -450,10 +484,17 @@ class ChapterQuiz {
       // plan v10.3: HSK 1–2 build the answer from word tiles (no hanzi typed); typing from HSK 3
       final tiles = writeTiles(l) ? _tilesFor(t) : null;
       if (tiles != null) {
-        items.add(tiles);
+        // the answer may be a line already asked for in pieces above: not twice in one stage
+        if (!items.any((q) => _bare(q) == _bare(tiles))) items.add(tiles);
       } else if (!writeTiles(l)) {
         items.add(_reply(t));
       }
+    }
+    // five questions here too, for the same reason as in 法: another line of the dialogue in pieces
+    for (final z in [...own, for (final d in l.dialogue) if (!d.learner && d.zh.isNotEmpty) d.zh]) {
+      if (items.length >= rangkaiMost) break;
+      final it = _order(text: z);
+      if (it != null && !items.any((q) => _bare(q) == _bare(it))) items.add(it);
     }
   }
 
@@ -661,7 +702,8 @@ class ChapterQuiz {
     return null;
   }
 
-  String _trOf(String zh) => l.dialogue.where((d) => d.zh == zh).firstOrNull?.tr ?? '';
+  // the pattern's line may come from the chapter's other dialogue: its own meaning then, or the question had none
+  String _trOf(String zh) => [...l.dialogue, ?l.patternLine].where((d) => d.zh == zh).firstOrNull?.tr ?? '';
 
   /// a question on the chapter's reading (HSK 4–6), the block's story line, or which answer fits the dialogue
   QItem? _story({int skip = 0}) {
