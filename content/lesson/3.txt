@@ -30,6 +30,8 @@ nreply: 好啊，比赛以后我们出去吃点东西吧。 | Hǎo a, bǐsài y�
 pair: 上来 上去
 pair: 下来 下去
 story: 你的房间里没有什么？ | Nǐ de fángjiān li méiyǒu shénme? | Di kamar kamu tidak ada apa? | What is missing in your room? | ในห้องของคุณไม่มีอะไร | Trong phòng của bạn không có gì? | A=水 | B=电视 | C=电话 | A
+pickpic: h3-01:0:zh | 您好，欢迎来我们酒店！请问您叫什么名字？ | Nínhǎo, huānyíng lái wǒmen jiǔdiàn! Qǐngwèn nín jiào shénme míngzi? | A=酒店 | B=饭馆 | C=书店 | A | Kalimatnya menyebut 酒店 (hotel); 饭馆 dan 书店 tidak disebut. | The line says 酒店 (hotel); 饭馆 and 书店 aren't mentioned. | ประโยคพูดถึง 酒店 (โรงแรม) ไม่ได้พูดถึง 饭馆 กับ 书店 | Câu nói có 酒店 (khách sạn); không nhắc đến 饭馆 và 书店.
+pickpic: h3-01:1:zh | 找到了，两个晚上，有早饭。您对房间有什么要求吗？ | Zhǎodào le, liǎng gè wǎnshang, yǒu zǎofàn. Nín duì fángjiān yǒu shénme yāoqiú ma? | A=早饭 | B=冰激凌 | C=方便面 | A | Kalimatnya menyebut 早饭 (sarapan); 冰激凌 dan 方便面 tidak disebut. | The line says 早饭 (breakfast); 冰激凌 and 方便面 aren't mentioned. | ประโยคพูดถึง 早饭 (อาหารเช้า) ไม่ได้พูดถึง 冰激凌 กับ 方便面 | Câu nói có 早饭 (bữa sáng); không nhắc đến 冰激凌 và 方便面.
 
 ## h3-02
 scene: h3-02
@@ -57,6 +59,8 @@ nreply: 谢谢你！我先回去休息，药买好了给我打电话。 | Xièxi
 pair: 发烧 感冒
 pair: 次 天
 story: 你发烧几天了？ | Nǐ fāshāo jǐ tiān le? | Kamu sudah demam berapa hari? | How long have you had a fever? | คุณมีไข้มากี่วันแล้ว | Bạn sốt mấy ngày rồi? | A=一天 | B=两天 | C=三天 | B
+pickpic: h3-02:1:zh | 这样几天了？有没有吃过什么药？ | Zhèyàng jǐ tiān le? Yǒu méiyǒu chī guò shénme yào? | A=药 | B=音乐 | C=电影 | A | Kalimatnya menyebut 药 (obat); 音乐 dan 电影 tidak disebut. | The line says 药 (medicine); 音乐 and 电影 aren't mentioned. | ประโยคพูดถึง 药 (ยา) ไม่ได้พูดถึง 音乐 กับ 电影 | Câu nói có 药 (thuốc); không nhắc đến 音乐 và 电影.
+pickpic: h3-22:4:zh | 这是找您的钱，希望您早点好起来！ | Zhè shì zhǎo nín de qián, xīwàng nín zǎodiǎn hǎo qǐlai! | A=雨衣 | B=钱 | C=礼物 | B | Kalimatnya menyebut 钱 (uang); 雨衣 dan 礼物 tidak disebut. | The line says 钱 (money); 雨衣 and 礼物 aren't mentioned. | ประโยคพูดถึง 钱 (เงิน) ไม่ได้พูดถึง 雨衣 กับ 礼物 | Câu nói có 钱 (tiền); không nhắc đến 雨衣 và 礼物.
 
 ## h3-03
 scene: h3-03
@@ -83,6 +87,8 @@ nkw: 下班 以后 打电话
 nreply: 好的，我下班以后给你打电话。 | Hǎo de, wǒ xiàbān yǐhòu gěi nǐ dǎdiànhuà. | Oke, aku telepon kamu setelah pulang kerja. | OK, I'll call you after work. | ได้ เลิกงานแล้วเราจะโทรหานะ | Được, tan làm mình sẽ gọi cho bạn.
 pair: 可以 能 会
 story: 你们换到哪天吃饭？ | Nǐmen huàn dào nǎ tiān chīfàn? | Makan siangnya pindah ke hari apa? | Which day did you move lunch to? | พวกคุณเลื่อนไปกินข้าววันไหน | Các bạn dời bữa ăn sang ngày nào? | A=星期三 | B=星期五 | C=星期天 | B
+pickpic: h3-23:2:zh | 还是去学校旁边的老地方吗？ | Háishi qù xuéxiào pángbiān de lǎo dìfang ma? | A=超市 | B=学校 | C=洗手间 | B | Kalimatnya menyebut 学校 (sekolah); 超市 dan 洗手间 tidak disebut. | The line says 学校 (school); 超市 and 洗手间 aren't mentioned. | ประโยคพูดถึง 学校 (โรงเรียน) ไม่ได้พูดถึง 超市 กับ 洗手间 | Câu nói có 学校 (trường học); không nhắc đến 超市 và 洗手间.
+pickpic: h3-03:3:ex | 吃中国菜吧，我想吃鱼。 | Chī zhōngguó cài ba, wǒ xiǎng chī yú. | A=鱼 | B=面包 | C=水果 | A | Kalimatnya menyebut 鱼 (ikan); 面包 dan 水果 tidak disebut. | The line says 鱼 (fish); 面包 and 水果 aren't mentioned. | ประโยคพูดถึง 鱼 (ปลา) ไม่ได้พูดถึง 面包 กับ 水果 | Câu nói có 鱼 (cá); không nhắc đến 面包 và 水果.
 
 ## h3-04
 scene: h3-04
@@ -108,6 +114,8 @@ nkw: 把 放 桌子
 nreply: 谢谢你！以后我会把东西放在自己的桌子上。 | Xièxie nǐ! Yǐhòu wǒ huì bǎ dōngxi fàng zài zìjǐ de zhuōzi shàng. | Makasih! Lain kali barang-barangku aku taruh di mejaku sendiri. | Thanks! From now on I'll put my things on my own desk. | ขอบใจนะ ต่อไปเราจะวางของไว้บนโต๊ะตัวเอง | Cảm ơn bạn! Sau này mình sẽ để đồ lên bàn của mình.
 pair: 拿 带 送
 story: 东西现在在哪儿？ | Dōngxi xiànzài zài nǎr? | Barangnya sekarang di mana? | Where are the things now? | ตอนนี้ของอยู่ที่ไหน | Đồ bây giờ ở đâu? | A=门口 | B=你的桌子上 | C=公司里 | B
+pickpic: h3-04:3:zh | 明白了。需要我发张照片给您吗？ | Míngbai le. Xūyào wǒ fā zhāng zhàopiàn gěi nín ma? | A=地图 | B=照片 | C=门票 | B | Kalimatnya menyebut 照片 (foto); 地图 dan 门票 tidak disebut. | The line says 照片 (photo); 地图 and 门票 aren't mentioned. | ประโยคพูดถึง 照片 (รูปถ่าย) ไม่ได้พูดถึง 地图 กับ 门票 | Câu nói có 照片 (ảnh); không nhắc đến 地图 và 门票.
+pickpic: h3-04:4:zh | 没问题，照片马上发到您手机上！ | Méi wèntí, zhàopiàn mǎshàng fā dào nín shǒujī shàng! | A=电脑 | B=花 | C=手机 | C | Kalimatnya menyebut 手机 (ponsel); 电脑 dan 花 tidak disebut. | The line says 手机 (mobile phone); 电脑 and 花 aren't mentioned. | ประโยคพูดถึง 手机 (โทรศัพท์มือถือ) ไม่ได้พูดถึง 电脑 กับ 花 | Câu nói có 手机 (điện thoại di động); không nhắc đến 电脑 và 花.
 
 ## h3-05
 scene: h3-05
@@ -135,6 +143,8 @@ nreply: 可以，你用我的吧。你的电脑慢，要找人看看。 | Kěyǐ
 pair: 打开 关
 pair: 看 看见
 story: 下午的会在几楼？ | Xiàwǔ de huì zài jǐ lóu? | Rapat sore di lantai berapa? | Which floor is the afternoon meeting on? | ประชุมบ่ายอยู่ชั้นไหน | Cuộc họp chiều ở tầng mấy? | A=三楼 | B=四楼 | C=五楼 | C
+pickpic: h3-05:0:zh | 看你一直在看电脑，遇到什么问题了吗？ | Kàn nǐ yìzhí zài kàn diànnǎo, yùdào shénme wèntí le ma? | A=电脑 | B=手机 | C=啤酒 | A | Kalimatnya menyebut 电脑 (komputer); 手机 dan 啤酒 tidak disebut. | The line says 电脑 (computer); 手机 and 啤酒 aren't mentioned. | ประโยคพูดถึง 电脑 (คอมพิวเตอร์) ไม่ได้พูดถึง 手机 กับ 啤酒 | Câu nói có 电脑 (máy tính); không nhắc đến 手机 và 啤酒.
+pickpic: h3-25:4:zh | 你是个好同事！我妈妈好了我请你吃饭。 | Nǐ shì gè hǎo tóngshì! Wǒ māma hǎo le wǒ qǐng nǐ chīfàn. | A=妈妈 | B=小孩儿 | C=爸爸 | A | Kalimatnya menyebut 妈妈 (ibu); 小孩儿 dan 爸爸 tidak disebut. | The line says 妈妈 (mom); 小孩儿 and 爸爸 aren't mentioned. | ประโยคพูดถึง 妈妈 (แม่) ไม่ได้พูดถึง 小孩儿 กับ 爸爸 | Câu nói có 妈妈 (mẹ); không nhắc đến 小孩儿 và 爸爸.
 
 ## h3-06
 scene: h3-06
@@ -163,6 +173,8 @@ pair: 需要 要 想
 pair: 坏 修
 story: 修手机花了多长时间？ | Xiū shǒujī huā le duō cháng shíjiān? | Servis HP-nya makan waktu berapa lama? | How long did the repair take? | ซ่อมมือถือใช้เวลานานเท่าไร | Sửa điện thoại mất bao lâu? | A=半个小时 | B=一个小时 | C=两个小时 | B
 allow: 修
+pickpic: h3-06:0:zh | 您好，请问您的手机出了什么问题？ | Nínhǎo, qǐngwèn nín de shǒujī chū le shénme wèntí? | A=手机 | B=笔记本 | C=银行 | A | Kalimatnya menyebut 手机 (ponsel); 笔记本 dan 银行 tidak disebut. | The line says 手机 (mobile phone); 笔记本 and 银行 aren't mentioned. | ประโยคพูดถึง 手机 (โทรศัพท์มือถือ) ไม่ได้พูดถึง 笔记本 กับ 银行 | Câu nói có 手机 (điện thoại di động); không nhắc đến 笔记本 và 银行.
+pickpic: h3-06:3:zh | 好的。您朋友也需要看一下手机吗？ | Hǎo de. Nín péngyou yě xūyào kàn yíxià shǒujī ma? | A=朋友 | B=大学生 | C=运动员 | A | Kalimatnya menyebut 朋友 (teman); 大学生 dan 运动员 tidak disebut. | The line says 朋友 (friend); 大学生 and 运动员 aren't mentioned. | ประโยคพูดถึง 朋友 (เพื่อน) ไม่ได้พูดถึง 大学生 กับ 运动员 | Câu nói có 朋友 (bạn); không nhắc đến 大学生 và 运动员.
 
 ## h3-07
 scene: h3-07
@@ -190,6 +202,8 @@ nreply: 好啊！我来写生日卡，你来画画。 | Hǎo a! Wǒ lái xiě sh
 pair: 买 卖
 pair: 送 给
 story: 你们想送苏海蜜什么？ | Nǐmen xiǎng sòng Sū Hǎimì shénme? | Kalian mau kasih 苏海蜜 apa? | What do you want to give 苏海蜜? | พวกคุณอยากให้อะไร 苏海蜜 | Các bạn muốn tặng 苏海蜜 cái gì? | A=茶 | B=蛋糕 | C=衣服 | A
+pickpic: h3-07:1:zh | 这个很好！你想花多少钱？ | Zhège hěn hǎo! Nǐ xiǎng huā duōshao qián? | A=照片 | B=钱 | C=箱子 | B | Kalimatnya menyebut 钱 (uang); 照片 dan 箱子 tidak disebut. | The line says 钱 (money); 照片 and 箱子 aren't mentioned. | ประโยคพูดถึง 钱 (เงิน) ไม่ได้พูดถึง 照片 กับ 箱子 | Câu nói có 钱 (tiền); không nhắc đến 照片 và 箱子.
+pickpic: h3-15:2:zh | 明白，蛋糕上要写什么话？ | Míngbai, dàngāo shàng yào xiě shénme huà? | A=包子 | B=蛋糕 | C=午饭 | B | Kalimatnya menyebut 蛋糕 (kue); 包子 dan 午饭 tidak disebut. | The line says 蛋糕 (cake); 包子 and 午饭 aren't mentioned. | ประโยคพูดถึง 蛋糕 (เค้ก) ไม่ได้พูดถึง 包子 กับ 午饭 | Câu nói có 蛋糕 (bánh ngọt); không nhắc đến 包子 và 午饭.
 
 ## h3-08
 scene: h3-08
@@ -217,6 +231,8 @@ nreply: 你借的书看完了以后，也借给我看看吧。 | Nǐ jiè de sh�
 pair: 借 还
 pair: 看 看见 读
 story: 刘晓露想做什么？ | Liú Xiǎolù xiǎng zuò shénme? | 刘晓露 mau melakukan apa? | What does 刘晓露 want to do? | 刘晓露 อยากทำอะไร | 刘晓露 muốn làm gì? | A=看那个电影 | B=买一本词典 | C=去看比赛 | A
+pickpic: h3-08:3:zh | 这个电影在哪儿能看到？网上有吗？ | Zhège diànyǐng zài nǎr néng kàndào? Wǎngshang yǒu ma? | A=药 | B=电影 | C=歌 | B | Kalimatnya menyebut 电影 (film); 药 dan 歌 tidak disebut. | The line says 电影 (movie); 药 and 歌 aren't mentioned. | ประโยคพูดถึง 电影 (ภาพยนตร์) ไม่ได้พูดถึง 药 กับ 歌 | Câu nói có 电影 (phim); không nhắc đến 药 và 歌.
+pickpic: h3-26:0:zh | 你好，欢迎来图书馆。你想借什么书？ | Nǐhǎo, huānyíng lái túshūguǎn. Nǐ xiǎng jiè shénme shū? | A=图书馆 | B=街 | C=办公室 | A | Kalimatnya menyebut 图书馆 (perpustakaan); 街 dan 办公室 tidak disebut. | The line says 图书馆 (library); 街 and 办公室 aren't mentioned. | ประโยคพูดถึง 图书馆 (ห้องสมุด) ไม่ได้พูดถึง 街 กับ 办公室 | Câu nói có 图书馆 (thư viện); không nhắc đến 街 và 办公室.
 
 ## h3-09
 scene: h3-09
@@ -243,6 +259,8 @@ nkw: 超市 门口 等
 nreply: 好，我们在超市门口等他，我给他打个电话。 | Hǎo, wǒmen zài chāoshì ménkǒu děng tā, wǒ gěi tā dǎ gè diànhuà. | Oke, kita tunggu dia di depan supermarket, aku telepon dia. | OK, let's wait for him outside the supermarket. I'll give him a call. | ได้ เรารอเขาที่หน้าซูเปอร์ เดี๋ยวเราโทรหาเขา | Được, mình đợi anh ấy ở cửa siêu thị, mình gọi điện cho anh ấy.
 pair: 让 给
 story: 艾娜的手机在哪儿？ | Ài Nà de shǒujī zài nǎr? | HP 艾娜 ada di mana? | Where is 艾娜's phone? | มือถือของ 艾娜 อยู่ที่ไหน | Điện thoại của 艾娜 ở đâu? | A=出租车上 | B=地铁上 | C=超市里 | A
+pickpic: h3-27:3:zh | 你朋友是外国人吧？ | Nǐ péngyou shì wàiguó rén ba? | A=学生 | B=朋友 | C=老师 | B | Kalimatnya menyebut 朋友 (teman); 学生 dan 老师 tidak disebut. | The line says 朋友 (friend); 学生 and 老师 aren't mentioned. | ประโยคพูดถึง 朋友 (เพื่อน) ไม่ได้พูดถึง 学生 กับ 老师 | Câu nói có 朋友 (bạn); không nhắc đến 学生 và 老师.
+pickpic: h3-09:0:zh | 您好，这里是出租车公司。请问有什么能帮您？ | Nínhǎo, zhèlǐ shì chūzūchē gōngsī. Qǐngwèn yǒu shénme néng bāng nín? | A=火车 | B=自行车 | C=出租车 | C | Kalimatnya menyebut 出租车 (taksi); 火车 dan 自行车 tidak disebut. | The line says 出租车 (taxi); 火车 and 自行车 aren't mentioned. | ประโยคพูดถึง 出租车 (แท็กซี่) ไม่ได้พูดถึง 火车 กับ 自行车 | Câu nói có 出租车 (taxi); không nhắc đến 火车 và 自行车.
 
 ## h3-10
 scene: h3-10
@@ -270,6 +288,8 @@ nreply: 我听说老师做菜很好吃，我们一起学吧！ | Wǒ tīngshuō 
 pair: 比较 更
 pair: 平时 周末
 story: 你为什么想上周末班？ | Nǐ wèishénme xiǎng shàng zhōumò bān? | Kenapa kamu mau ikut kelas akhir pekan? | Why do you want the weekend class? | ทำไมคุณอยากเรียนคลาสวันเสาร์อาทิตย์ | Vì sao bạn muốn học lớp cuối tuần? | A=平时上班比较忙 | B=周末班比较便宜 | C=周末的老师更好 | A
+pickpic: h3-19:3:zh | 做饭穿的衣服我们这里都有，不用自己带。 | Zuòfàn chuān de yīfu wǒmen zhèlǐ dōu yǒu, búyòng zìjǐ dài. | A=衣服 | B=鞋 | C=裙子 | A | Kalimatnya menyebut 衣服 (baju); 鞋 dan 裙子 tidak disebut. | The line says 衣服 (clothes); 鞋 and 裙子 aren't mentioned. | ประโยคพูดถึง 衣服 (เสื้อผ้า) ไม่ได้พูดถึง 鞋 กับ 裙子 | Câu nói có 衣服 (quần áo); không nhắc đến 鞋 và 裙子.
+pickpic: h3-19:3:ex | 那太方便了，谢谢老师！ | Nà tài fāngbiàn le, xièxie lǎoshī! | A=客人 | B=运动员 | C=老师 | C | Kalimatnya menyebut 老师 (guru); 客人 dan 运动员 tidak disebut. | The line says 老师 (teacher); 客人 and 运动员 aren't mentioned. | ประโยคพูดถึง 老师 (ครู) ไม่ได้พูดถึง 客人 กับ 运动员 | Câu nói có 老师 (giáo viên); không nhắc đến 客人 và 运动员.
 
 ## h3-11
 scene: h3-11
@@ -297,6 +317,8 @@ nreply: 你不生气就好！我现在去帮你买，买完放进冰箱。 | Nǐ
 pair: 帮忙 帮 帮助
 pair: 碗 盘子
 story: 室友生气了吗？ | Shìyǒu shēngqì le ma? | Apakah teman serumahmu marah? | Is your flatmate angry? | เพื่อนร่วมห้องโกรธไหม | Bạn cùng nhà có giận không? | A=生气了 | B=没有生气 | C=有点儿生气 | B
+pickpic: h3-28:1:zh | 买点水果和饮料就行，不用太多。 | Mǎidiǎn shuǐguǒ hé yǐnliào jiù xíng, búyòng tài duō. | A=水果 | B=午饭 | C=鸡 | A | Kalimatnya menyebut 水果 (buah-buahan); 午饭 dan 鸡 tidak disebut. | The line says 水果 (fruit); 午饭 and 鸡 aren't mentioned. | ประโยคพูดถึง 水果 (ผลไม้) ไม่ได้พูดถึง 午饭 กับ 鸡 | Câu nói có 水果 (hoa quả); không nhắc đến 午饭 và 鸡.
+pickpic: h3-28:3:zh | 你太好了！买完把东西放进冰箱就行。 | Nǐ tài hǎo le! Mǎi wán bǎ dōngxi fàngjìn bīngxiāng jiù xíng. | A=冰箱 | B=门 | C=灯 | A | Kalimatnya menyebut 冰箱 (kulkas); 门 dan 灯 tidak disebut. | The line says 冰箱 (refrigerator); 门 and 灯 aren't mentioned. | ประโยคพูดถึง 冰箱 (ตู้เย็น) ไม่ได้พูดถึง 门 กับ 灯 | Câu nói có 冰箱 (tủ lạnh); không nhắc đến 门 và 灯.
 
 ## h3-12
 scene: h3-12
@@ -324,6 +346,8 @@ nreply: 谢谢您为我换票！我明天会早两个小时到机场。 | Xièxi
 pair: 为 给
 pair: 起飞 到
 story: 你的飞机换到了什么时候？ | Nǐ de fēijī huàn dào le shénme shíhou? | Penerbangan kamu pindah ke kapan? | When was your flight moved to? | เที่ยวบินของคุณเปลี่ยนเป็นเมื่อไร | Chuyến bay của bạn đổi sang lúc nào? | A=今天晚上 | B=明天上午 | C=明天下午 | B
+pickpic: h3-14:4:zh | 不客气，明天请早两个小时到机场。路上小心！ | Búkèqi, míngtiān qǐng zǎo liǎng gè xiǎoshí dào jīchǎng. Lùshang xiǎoxīn! | A=书店 | B=药店 | C=机场 | C | Kalimatnya menyebut 机场 (bandara); 书店 dan 药店 tidak disebut. | The line says 机场 (airport); 书店 and 药店 aren't mentioned. | ประโยคพูดถึง 机场 (สนามบิน) ไม่ได้พูดถึง 书店 กับ 药店 | Câu nói có 机场 (sân bay); không nhắc đến 书店 và 药店.
+pickpic: h3-14:3:zh | 已经为您换好了，新的时间发到您手机上了，请看一下。 | Yǐjīng wèi nín huàn hǎo le, xīn de shíjiān fā dào nín shǒujī shàng le, qǐng kàn yíxià. | A=手机 | B=钱 | C=电脑 | A | Kalimatnya menyebut 手机 (ponsel); 钱 dan 电脑 tidak disebut. | The line says 手机 (mobile phone); 钱 and 电脑 aren't mentioned. | ประโยคพูดถึง 手机 (โทรศัพท์มือถือ) ไม่ได้พูดถึง 钱 กับ 电脑 | Câu nói có 手机 (điện thoại di động); không nhắc đến 钱 và 电脑.
 
 ## h3-13
 scene: h3-13
@@ -350,6 +374,8 @@ nkw: 以后 爬 山
 nreply: 好啊！到了以后先吃饭，然后去爬山。 | Hǎo a! Dào le yǐhòu xiān chīfàn, ránhòu qù páshān. | Boleh! Sampai sana makan dulu, lalu naik gunung. | Sure! When we get there, let's eat first and then climb. | ได้เลย ไปถึงแล้วกินข้าวก่อน แล้วค่อยไปปีนเขา | Được! Đến nơi mình ăn cơm trước, rồi đi leo núi.
 pair: 坐 骑 开
 story: 你们怎么去？ | Nǐmen zěnme qù? | Kalian pergi naik apa? | How are you getting there? | พวกคุณไปด้วยอะไร | Các bạn đi bằng gì? | A=坐飞机 | B=坐高铁 | C=开车 | B
+pickpic: h3-16:2:zh | 好！住的地方，你想住离老街近的宾馆吗？ | Hǎo! Zhù de dìfang, nǐ xiǎng zhù lí lǎo jiē jìn de bīnguǎn ma? | A=洗手间 | B=图书馆 | C=宾馆 | C | Kalimatnya menyebut 宾馆 (hotel); 洗手间 dan 图书馆 tidak disebut. | The line says 宾馆 (hotel); 洗手间 and 图书馆 aren't mentioned. | ประโยคพูดถึง 宾馆 (โรงแรม) ไม่ได้พูดถึง 洗手间 กับ 图书馆 | Câu nói có 宾馆 (khách sạn); không nhắc đến 洗手间 và 图书馆.
+pickpic: h3-30:4:zh | 好了，怎么走都画在这儿了。玩得开心，多照几张好照片！ | Hǎo le, zěnme zǒu dōu huà zài zhèr le. Wán de kāixīn, duō zhào jǐ zhāng hǎo zhàopiàn! | A=礼物 | B=照片 | C=钱 | B | Kalimatnya menyebut 照片 (foto); 礼物 dan 钱 tidak disebut. | The line says 照片 (photo); 礼物 and 钱 aren't mentioned. | ประโยคพูดถึง 照片 (รูปถ่าย) ไม่ได้พูดถึง 礼物 กับ 钱 | Câu nói có 照片 (ảnh); không nhắc đến 礼物 và 钱.
 
 ## h3-14
 scene: h3-14
@@ -377,6 +403,7 @@ nreply: 在家。你下次来检查以前，先给我打个电话吧。 | Zài j
 pair: 终于 最后
 pair: 热 冷
 story: 你们家几天没有热水了？ | Nǐmen jiā jǐ tiān méiyǒu rè shuǐ le? | Sudah berapa hari kalian tidak punya air panas? | How many days have you had no hot water? | ที่บ้านพวกคุณไม่มีน้ำร้อนมากี่วันแล้ว | Nhà các bạn mất nước nóng mấy ngày rồi? | A=一天 | B=两天 | C=一个星期 | B
+pickpic: h3-17:0:zh | 喂，你好！你说房子里什么东西坏了？ | Wèi, nǐhǎo! Nǐ shuō fángzi lǐ shénme dōngxi huài le? | A=桌子 | B=房子 | C=电视 | B | Kalimatnya menyebut 房子 (rumah); 桌子 dan 电视 tidak disebut. | The line says 房子 (house); 桌子 and 电视 aren't mentioned. | ประโยคพูดถึง 房子 (บ้าน) ไม่ได้พูดถึง 桌子 กับ 电视 | Câu nói có 房子 (nhà); không nhắc đến 桌子 và 电视.
 
 ## h3-15
 scene: h3-15
@@ -405,6 +432,8 @@ pair: 要是 如果
 pair: 合适 舒服
 story: 你给谁买大衣？ | Nǐ gěi shéi mǎi dàyī? | Kamu membeli mantel untuk siapa? | Who are you buying the coat for? | คุณซื้อเสื้อโค้ตให้ใคร | Bạn mua áo khoác cho ai? | A=你爸爸 | B=你自己 | C=苏海蜜 | A
 allow: 要是
+pickpic: h3-32:4:zh | 不客气，希望您爸爸喜欢！ | Búkèqi, xīwàng nín bàba xǐhuan! | A=爸爸 | B=女儿 | C=哥哥 | A | Kalimatnya menyebut 爸爸 (ayah); 女儿 dan 哥哥 tidak disebut. | The line says 爸爸 (dad); 女儿 and 哥哥 aren't mentioned. | ประโยคพูดถึง 爸爸 (พ่อ) ไม่ได้พูดถึง 女儿 กับ 哥哥 | Câu nói có 爸爸 (bố); không nhắc đến 女儿 và 哥哥.
+pickpic: h3-18:4:zh | 好的，大衣帮您包好了，希望您爸爸冬天不再怕冷！ | Hǎo de, dàyī bāng nín bāo hǎo le, xīwàng nín bàba dōngtiān bú zài pà lěng! | A=衣服 | B=鞋 | C=大衣 | C | Kalimatnya menyebut 大衣 (mantel); 衣服 dan 鞋 tidak disebut. | The line says 大衣 (overcoat); 衣服 and 鞋 aren't mentioned. | ประโยคพูดถึง 大衣 (เสื้อโค้ต) ไม่ได้พูดถึง 衣服 กับ 鞋 | Câu nói có 大衣 (áo khoác dài); không nhắc đến 衣服 và 鞋.
 
 ## h3-16
 scene: h3-16
@@ -431,3 +460,5 @@ nkw: 开始 跑步
 nreply: 好！我们明天早上七点开始跑步吧。 | Hǎo! Wǒmen míngtiān zǎoshang qī diǎn kāishǐ pǎobù ba. | Oke! Besok kita mulai lari jam tujuh pagi. | Great! Let's start running at seven tomorrow morning. | ได้ พรุ่งนี้เจ็ดโมงเช้าเราเริ่มวิ่งกันเลย | Được! Sáng mai bảy giờ mình bắt đầu chạy bộ nhé.
 pair: 看见 看 见
 story: 刘晓露昨天几点睡觉？ | Liú Xiǎolù zuótiān jǐ diǎn shuìjiào? | Kemarin 刘晓露 tidur jam berapa? | What time did 刘晓露 go to sleep yesterday? | เมื่อวาน 刘晓露 นอนกี่โมง | Hôm qua 刘晓露 ngủ lúc mấy giờ? | A=十一点 | B=十二点 | C=一点 | C
+pickpic: h3-11:0:zh | 下班以后你要去跑步吗？我也想去。 | Xiàbān yǐhòu nǐ yào qù pǎobù ma? Wǒ yě xiǎng qù. | A=跑步 | B=足球 | C=羽毛球 | A | Kalimatnya menyebut 跑步 (lari (olahraga)); 足球 dan 羽毛球 tidak disebut. | The line says 跑步 (jog); 足球 and 羽毛球 aren't mentioned. | ประโยคพูดถึง 跑步 (วิ่งออกกำลังกาย) ไม่ได้พูดถึง 足球 กับ 羽毛球 | Câu nói có 跑步 (chạy bộ); không nhắc đến 足球 và 羽毛球.
+pickpic: h3-20:0:zh | 你最近看起来身体特别好！是不是每天都睡得很早？ | Nǐ zuìjìn kàn qǐlai shēntǐ tèbié hǎo! Shì bu shì měi tiān dōu shuì de hěn zǎo? | A=脚 | B=身体 | C=眼睛 | B | Kalimatnya menyebut 身体 (badan); 脚 dan 眼睛 tidak disebut. | The line says 身体 (body); 脚 and 眼睛 aren't mentioned. | ประโยคพูดถึง 身体 (ร่างกาย) ไม่ได้พูดถึง 脚 กับ 眼睛 | Câu nói có 身体 (cơ thể); không nhắc đến 脚 và 眼睛.

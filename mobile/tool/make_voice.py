@@ -20,8 +20,9 @@ dialogue's role with the rules in `role_voice` below (PENDING-JOSH: Josh reviews
 Usage (repo root):
   python3 mobile/tool/make_voice.py --check          every chapter dialogue line has a mapped voice (no deps)
   python3 mobile/tool/make_voice.py --map            (re)write content/story/voices.tsv from the role rules
-  python3 mobile/tool/make_voice.py --zip <out dir>  pack <out dir> as <out dir>/../voice-pack-v6.zip (index.json +
-      clips/*.webm, stored): the release asset CI unpacks into the Play pack (mobile/tool/fetch_voice_pack.sh)
+  python3 mobile/tool/make_voice.py --zip <out dir>  pack <out dir> as <out dir>/../voice-pack-v7.zip (index.json +
+      clips/*.webm, stored): the release asset CI unpacks into the Play pack (mobile/tool/fetch_voice_pack.sh); a clip
+      that still fails its read-back is left out (the phone's voice says that line)
   nice -n 19 python3 mobile/tool/make_voice.py --gen --tts <kokoro dir> --asr <zipformer dir> --out <dir>
       [--threads 2] [--only h1-01,h1-02]
       needs sherpa-onnx, numpy, soundfile, pypinyin and ffmpeg (libopus). Resumable: a clip whose text and voice are
@@ -84,7 +85,7 @@ ME_TOKEN = re.compile(r'\{(ME|TA|GUO)\}')
 CHAPTER_TALK = re.compile(r'^h[1-6]-\d\d$')
 SLOT = re.compile(r'\{(\w+)\}')
 SENTENCE = re.compile(r'[^。！？]+[。！？]?')
-PACK = 'voice-pack-v6.zip'  # v6: h3-07, h4-10, h5-10, h5-18 follow their lesson narration; v3: each dialogue voiced by the person its chapter shows (audit fix); v2 had no 你 clips, re<k> picks
+PACK = 'voice-pack-v7.zip'  # v7: the Content 3.0 lines (697 clips made again or new, 449 kept from v6); v6: h3-07, h4-10, h5-10, h5-18 follow their lesson narration; v3: each dialogue voiced by the person its chapter shows (audit fix); v2 had no 你 clips, re<k> picks
 CLOSE_TURN = 4  # the closing line is turn 4 (after the four turns)
 
 SR = 24000             # Kokoro's sample rate; the clips keep it
@@ -448,6 +449,12 @@ def make_zip(out, talks, vmap):
     want = {n: (t, w) for n, t, w in clips(talks, vmap)}
     names = sorted(n for n, c in index.items() if n in want and (c['text'], c['voice']) == want[n]
                    and os.path.exists(os.path.join(out, n + '.webm')))
+    # a clip that still does not read back after its retakes is left out: the app speaks that line with the phone's
+    # voice (it reads 806 or 32G better than a clip that may say them wrong)
+    bad = [n for n in names if index[n].get('ser', 0) > MAX_SER]
+    names = [n for n in names if n not in bad]
+    for n in bad:
+        print(f'left out (does not read back): {n} {index[n]["text"]} → {index[n].get("heard", "")}')
     path = os.path.join(os.path.dirname(os.path.abspath(out)), PACK)
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_STORED) as z:
         z.writestr('index.json', json.dumps({'v': 1, 'clips': names}, separators=(',', ':')))

@@ -103,7 +103,23 @@ pair: 遇到 见到                              confusable pair(s) for the quiz
 story: 汉字 question | pinyin | id | en | th | vi | A=… | B=… | C=… | ans  quiz item 7 (story understanding),
                                             options are short hanzi phrases, `ans` = A/B/C
 allow: 词                                    words above the level allowed in this block (rare)
+pickpic: h1-02:0:ex | 汉字 | pinyin | A=词 | B=词 | C=词 | ans | id | en | th | vi
+                                            picture items (content v2, plan v8): listen, then pick the picture. The
+                                            line is one of the chapter's dialogue lines (talk:turn:zh|ex, turn 4 = the
+                                            close; make_lesson adds its translation and, for a zh line, its clip
+                                            name); the three options are words with a word picture, only the answer is
+                                            said in the line; why one line per language. HSK 1–3 up to 2, HSK 4–6 1
+notice: email|notice | from | 汉字 title | id | en | th | vi    an email (from a cast id) or a notice (from a
+                                            role's hanzi: 房东, 银行…) to read, HSK 4–6, built from the msg: moment
+nbody: 汉字 | pinyin | id | en | th | vi       its text: HSK 4 40–100 hanzi, HSK 5 60–120, HSK 6 70–130
+nq: 汉字 | pinyin | id | en | th | vi | A=… | B=… | C=… | ans | id | en | th | vi    a question on it with why;
+                                            HSK 4 1 line, HSK 5–6 2
+picbuild: 词 picture | 词 given | 汉字 model | pinyin | id | en | th | vi | ok ; ok | id | en | th | vi
+                                            picture + word into a sentence (HSK 4–6, step 写): a word picture and a
+                                            given word; the model and the other accepted sentences each say both
 ```
+`tools/build.py` in the content folder (pic-items) writes these five keys from its sources; `make_lesson.py` checks them
+(level, fonts, a word picture for every option and picture, the line's text against daily_talk.json).
 Chapters without a block still get a lesson built from what exists (dialogue, words, grammar), with neutral defaults.
 `mobile/tool/make_lesson.py` checks every block and writes `mobile/assets/data/lesson.json` (run by make_assets).
 

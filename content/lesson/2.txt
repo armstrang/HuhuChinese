@@ -55,6 +55,7 @@ nkw: 想 吃
 nreply: 我想吃面包，再买一杯水吧。 | Wǒ xiǎng chī miànbāo, zài mǎi yì bēi shuǐ ba. | Aku mau makan roti, beli segelas air juga ya. | I'd like some bread, and get a cup of water too. | เราอยากกินขนมปัง ซื้อน้ำอีกแก้วนะ | Mình muốn ăn bánh mì, mua thêm cốc nước nhé.
 pair: 票 机票 门票
 story: 你买了几点的票？ | Nǐ mǎi le jǐ diǎn de piào? | Kamu beli tiket jam berapa? | What time is the ticket you bought? | คุณซื้อตั๋วรอบกี่โมง | Bạn mua vé mấy giờ? | A=上午九点 | B=下午两点 | C=晚上九点 | A
+pickpic: h2-03:4:zh | 好了，这是你们的票。明天早一点儿来车站！ | Hǎo le, zhè shì nǐmen de piào. Míngtiān zǎo yìdiǎnr lái chēzhàn! | A=车站 | B=电影院 | C=超市 | A | Kalimatnya menyebut 车站 (halte); 电影院 dan 超市 tidak disebut. | The line says 车站 (bus stop); 电影院 and 超市 aren't mentioned. | ประโยคพูดถึง 车站 (ป้ายรถ) ไม่ได้พูดถึง 电影院 กับ 超市 | Câu nói có 车站 (bến xe); không nhắc đến 电影院 và 超市.
 
 ## h2-03
 scene: h2-03
@@ -82,6 +83,8 @@ nreply: 这位是我的朋友王丹，他也学汉语。 | Zhè wèi shì wǒ de
 pair: 位 个
 pair: 姓 叫
 story: 你们晚上几点到？ | Nǐmen wǎnshang jǐ diǎn dào? | Malam ini kalian tiba jam berapa? | What time are you arriving this evening? | คืนนี้พวกคุณจะไปถึงกี่โมง | Tối nay mấy giờ các bạn đến? | A=六点 | B=七点 | C=八点 | B
+pickpic: h2-04:2:zh | 你们来过我们饭馆吗？ | Nǐmen lái guo wǒmen fànguǎn ma? | A=书店 | B=饭馆 | C=酒店 | B | Kalimatnya menyebut 饭馆 (rumah makan); 书店 dan 酒店 tidak disebut. | The line says 饭馆 (restaurant); 书店 and 酒店 aren't mentioned. | ประโยคพูดถึง 饭馆 (ร้านอาหาร) ไม่ได้พูดถึง 书店 กับ 酒店 | Câu nói có 饭馆 (quán ăn); không nhắc đến 书店 và 酒店.
+pickpic: h2-04:0:zh | 喂，你好！这里是学校饭馆。你有什么事？ | Wèi, nǐhǎo! Zhèlǐ shì xuéxiào fànguǎn. Nǐ yǒu shénme shì? | A=学校 | B=酒店 | C=书店 | A | Kalimatnya menyebut 学校 (sekolah); 酒店 dan 书店 tidak disebut. | The line says 学校 (school); 酒店 and 书店 aren't mentioned. | ประโยคพูดถึง 学校 (โรงเรียน) ไม่ได้พูดถึง 酒店 กับ 书店 | Câu nói có 学校 (trường học); không nhắc đến 酒店 và 书店.
 
 ## h2-04
 scene: h2-04
@@ -109,6 +112,8 @@ nreply: 很好看！你穿红色的很漂亮。 | Hěn hǎokàn! Nǐ chuān hón
 pair: 件 条
 pair: 红色 黑色 白色
 story: 这件衣服今天便宜多少钱？ | Zhè jiàn yīfu jīntiān piányi duōshao qián? | Hari ini baju itu lebih murah berapa? | How much cheaper is that top today? | วันนี้เสื้อตัวนั้นถูกลงเท่าไหร่ | Hôm nay cái áo đó rẻ hơn bao nhiêu? | A=十块 | B=二十块 | C=三十块 | B
+pickpic: h2-06:0:zh | 你好！你想买什么衣服？ | Nǐhǎo! Nǐ xiǎng mǎi shénme yīfu? | A=衣服 | B=裤子 | C=肉 | A | Kalimatnya menyebut 衣服 (baju); 裤子 dan 肉 tidak disebut. | The line says 衣服 (clothes); 裤子 and 肉 aren't mentioned. | ประโยคพูดถึง 衣服 (เสื้อผ้า) ไม่ได้พูดถึง 裤子 กับ 肉 | Câu nói có 衣服 (quần áo); không nhắc đến 裤子 và 肉.
+pickpic: h2-06:3:zh | 这件今天便宜二十块。你还想看看裤子吗？ | Zhè jiàn jīntiān piányi èr shí kuài. Nǐ hái xiǎng kànkan kùzi ma? | A=裤子 | B=衣服 | C=学校 | A | Kalimatnya menyebut 裤子 (celana); 衣服 dan 学校 tidak disebut. | The line says 裤子 (trousers); 衣服 and 学校 aren't mentioned. | ประโยคพูดถึง 裤子 (กางเกง) ไม่ได้พูดถึง 衣服 กับ 学校 | Câu nói có 裤子 (quần); không nhắc đến 衣服 và 学校.
 
 ## h2-05
 scene: h2-05
@@ -137,6 +142,7 @@ pair: 给 送
 pair: 告诉 说
 story: 她请你做什么？ | Tā qǐng nǐ zuò shénme? | Petugas itu memintamu melakukan apa? | What does the clerk ask you to do? | พนักงานขอให้คุณทำอะไร | Nhân viên nhờ bạn làm gì? | A=明天再来 | B=给她打电话 | C=写名字，看看钱对不对 | C
 allow: 换
+pickpic: h2-12:3:zh | 请你在这儿写一下名字，再看看钱对不对。 | Qǐng nǐ zài zhèr xiě yíxià míngzi, zài kànkan qián duì bu duì. | A=手表 | B=机票 | C=钱 | C | Kalimatnya menyebut 钱 (uang); 手表 dan 机票 tidak disebut. | The line says 钱 (money); 手表 and 机票 aren't mentioned. | ประโยคพูดถึง 钱 (เงิน) ไม่ได้พูดถึง 手表 กับ 机票 | Câu nói có 钱 (tiền); không nhắc đến 手表 và 机票.
 
 ## h2-06
 scene: h2-06
@@ -164,6 +170,8 @@ nreply: 一天吃三次，每次吃两个。 | Yì tiān chī sān cì, měi cì
 pair: 次 一下
 pair: 药 药店
 story: 这个药一天吃几次？ | Zhège yào yì tiān chī jǐ cì? | Obat itu diminum berapa kali sehari? | How many times a day is the medicine taken? | ยานั้นกินวันละกี่ครั้ง | Thuốc đó uống mấy lần một ngày? | A=两次 | B=三次 | C=四次 | B
+pickpic: h2-18:4:zh | 不客气，希望他身体快点儿好！ | Búkèqi, xīwàng tā shēntǐ kuàidiǎnr hǎo! | A=身体 | B=眼睛 | C=手 | A | Kalimatnya menyebut 身体 (badan); 眼睛 dan 手 tidak disebut. | The line says 身体 (body); 眼睛 and 手 aren't mentioned. | ประโยคพูดถึง 身体 (ร่างกาย) ไม่ได้พูดถึง 眼睛 กับ 手 | Câu nói có 身体 (cơ thể); không nhắc đến 眼睛 và 手.
+pickpic: h2-18:3:zh | 这个药三十块。让他多喝水，多休息。 | Zhège yào sān shí kuài. Ràng tā duō hēshuǐ, duō xiūxi. | A=药 | B=电影 | C=歌 | A | Kalimatnya menyebut 药 (obat); 电影 dan 歌 tidak disebut. | The line says 药 (medicine); 电影 and 歌 aren't mentioned. | ประโยคพูดถึง 药 (ยา) ไม่ได้พูดถึง 电影 กับ 歌 | Câu nói có 药 (thuốc); không nhắc đến 电影 và 歌.
 
 ## h2-07
 scene: h2-07
@@ -218,6 +226,8 @@ nkw: 会
 nreply: 我会打，下午我们一起去吧。 | Wǒ huì dǎ, xiàwǔ wǒmen yìqǐ qù ba. | Aku bisa, sore ini kita main bareng yuk. | I can. Let's play together this afternoon. | เราเล่นเป็น บ่ายนี้ไปเล่นด้วยกันเถอะ | Mình biết chơi, chiều nay mình cùng đi nhé.
 pair: 会 可以 能
 story: 一个月多少钱？ | Yí ge yuè duōshao qián? | Sebulan berapa? | How much is it for a month? | เดือนหนึ่งราคาเท่าไหร่ | Một tháng bao nhiêu tiền? | A=一百元 | B=两百元 | C=三百元 | B
+pickpic: h2-10:2:zh | 早上七点到晚上十点。你今天想游泳吗？ | Zǎoshang qī diǎn dào wǎnshang shí diǎn. Nǐ jīntiān xiǎng yóuyǒng ma? | A=游泳 | B=跳舞 | C=足球 | A | Kalimatnya menyebut 游泳 (berenang); 跳舞 dan 足球 tidak disebut. | The line says 游泳 (swim); 跳舞 and 足球 aren't mentioned. | ประโยคพูดถึง 游泳 (ว่ายน้ำ) ไม่ได้พูดถึง 跳舞 กับ 足球 | Câu nói có 游泳 (bơi lội); không nhắc đến 跳舞 và 足球.
+pickpic: h2-10:1:zh | 这儿可以跑步，也可以游泳。一个月两百块。 | Zhèr kěyǐ pǎobù, yě kěyǐ yóuyǒng. Yí gè yuè liǎng bǎi kuài. | A=跑步 | B=跳舞 | C=篮球 | A | Kalimatnya menyebut 跑步 (lari (olahraga)); 跳舞 dan 篮球 tidak disebut. | The line says 跑步 (jog); 跳舞 and 篮球 aren't mentioned. | ประโยคพูดถึง 跑步 (วิ่งออกกำลังกาย) ไม่ได้พูดถึง 跳舞 กับ 篮球 | Câu nói có 跑步 (chạy bộ); không nhắc đến 跳舞 và 篮球.
 
 ## h2-09
 scene: h2-09
@@ -272,3 +282,5 @@ nkw: 在
 nreply: 我的手机在包里，没有忘在这儿。 | Wǒ de shǒujī zài bāo lǐ, méiyǒu wàng zài zhèr. | Ponselku ada di tas, tidak ketinggalan di sini. | My phone's in my bag. I didn't leave it here. | มือถือเราอยู่ในกระเป๋า ไม่ได้ลืมไว้ที่นี่ | Điện thoại mình ở trong túi, không để quên ở đây.
 pair: 回来 回去
 story: 你的东西是什么颜色的？ | Nǐ de dōngxi shì shénme yánsè de? | Barangmu warna apa? | What colour is your lost item? | ของของคุณสีอะไร | Đồ của bạn màu gì? | A=黑色 | B=白色 | C=红色 | A
+pickpic: h2-17:4:zh | 不客气！下次走的时候看一下桌子就好了。 | Búkèqi! Xià cì zǒu de shíhou kàn yíxià zhuōzi jiù hǎo le. | A=电视 | B=门 | C=桌子 | C | Kalimatnya menyebut 桌子 (meja); 电视 dan 门 tidak disebut. | The line says 桌子 (table); 电视 and 门 aren't mentioned. | ประโยคพูดถึง 桌子 (โต๊ะ) ไม่ได้พูดถึง 电视 กับ 门 | Câu nói có 桌子 (cái bàn); không nhắc đến 电视 và 门.
+pickpic: h2-17:1:ex | 我坐在门口旁边，是黑色的。 | Wǒ zuò zài ménkǒu pángbiān, shì hēisè de. | A=绿色 | B=黑色 | C=红色 | B | Kalimatnya menyebut 黑色 (hitam); 绿色 dan 红色 tidak disebut. | The line says 黑色 (black); 绿色 and 红色 aren't mentioned. | ประโยคพูดถึง 黑色 (สีดำ) ไม่ได้พูดถึง 绿色 กับ 红色 | Câu nói có 黑色 (màu đen); không nhắc đến 绿色 và 红色.
