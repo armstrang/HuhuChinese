@@ -15,6 +15,7 @@ import 'chapter_quiz.dart';
 import 'lesson.dart' show DLine;
 import 'lesson/marks.dart' show LessonMarks;
 import 'lesson/review_queue.dart';
+import 'syllabus.dart' show SyllabusEngine;
 
 /// one line of a talk; [by] is `a` or `b`
 class ShadowLine {
@@ -170,9 +171,21 @@ class ShadowBook {
   }
 }
 
-/// the chapter's Latihan bicara is open: its lesson's 仿 Tiru stage was passed (HSK 1–3 only)
-bool shadowOpen(App a, String chapterId) =>
-    LessonMarks.passedStages(a, chapterId) & (1 << LStage.tiru.index) != 0 || LessonMarks.finished(a, chapterId);
+/// the chapter's Latihan bicara is open (HSK 1–3 only): its lesson's 仿 Tiru stage was passed, the lesson was played to
+/// the end, or the Chapter Map counts the chapter as finished in any other way (its pillars, a test-out, a seal kept by
+/// the freezes in `sy.dn`, or a level credited by the realm), as Josh asked for chapters finished before the lessons
+/// (QA N4). It only reads: nothing is saved, sealed or queued by opening it.
+bool shadowOpen(App a, String chapterId) {
+  if (LessonMarks.passedStages(a, chapterId) & (1 << LStage.tiru.index) != 0 || LessonMarks.finished(a, chapterId)) {
+    return true;
+  }
+  final m = RegExp(r'^h([1-6])-\d\d$').firstMatch(chapterId);
+  if (m == null) return false;
+  for (final p in SyllabusEngine.progressFor(a, int.parse(m.group(1)!))) {
+    if (p.ch.id == chapterId) return p.mastered;
+  }
+  return false;
+}
 
 /// best averages per talk (`note['sh']`)
 class ShadowMarks {

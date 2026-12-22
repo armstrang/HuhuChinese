@@ -148,8 +148,9 @@ void main() {
   });
 
   testWidgets('the chapter sheet section: locked until 仿 Tiru passes, then New, then the best average', (t) async {
-    await _boot(t, 'h1-01', tiru: false);
-    final ch = chapter(app, 'h1-01');
+    // the sample learner stands at HSK 2 (realm 2): HSK 1 is credited on the map, so its section is open (QA N4)
+    await _boot(t, 'h2-01', tiru: false);
+    final ch = chapter(app, 'h2-01');
     final talks = ShadowBook.cur!.forChapter(ch.id);
     var rebuilt = 0;
     navKey.currentState!.push(MaterialPageRoute<void>(
@@ -345,6 +346,71 @@ void main() {
     expect(due.every((d) => d == app.lm.today() + LessonMarks.revisitAfter), isTrue);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('QA N4: a chapter the map counts as finished opens Latihan bicara; reading it saves nothing', (t) async {
+    await _boot(t, 'h2-01', tiru: false);
+    Map<String, dynamic> sy() => app.note['sy'] is Map ? Map<String, dynamic>.from(app.note['sy'] as Map) : {};
+    void setSy(Map<String, dynamic> v) => app.note['sy'] = v;
+    // a level the realm credits (the sample learner stands at HSK 2): open without any lesson
+    expect(SyllabusEngine.progressFor(app, 1).first.state, ChapterState.credited);
+    expect(shadowOpen(app, 'h1-05'), isTrue);
+    // unfinished: the first chapter is the active one, the second waits behind it: both stay locked
+    expect(shadowOpen(app, 'h2-01'), isFalse);
+    expect(shadowOpen(app, 'h2-02'), isFalse);
+    // finished before the update: a seal kept in sy.dn by the freezes (no lesson marks at all)
+    setSy({...sy(), 'dn': ['h2-02']});
+    expect(LessonMarks.of(app, 'h2-02'), isNull);
+    expect(shadowOpen(app, 'h2-02'), isTrue);
+    // finished by the chapter test: open
+    setSy({...sy(), 'dn': <String>[], 'to': ['h2-03']});
+    expect(shadowOpen(app, 'h2-03'), isTrue);
+    expect(shadowOpen(app, 'h2-02'), isFalse, reason: 'the seal taken away: locked again');
+    // finished through the new lesson (played to the end, 仿 bit not set): open
+    final m = LessonMarks.of(app, 'h2-01')!
+      ..s6 = 0
+      ..st = LessonMarks.steps;
+    app.note['sl'] = {'h2-01': m.toJson()};
+    expect(shadowOpen(app, 'h2-01'), isTrue);
+    // reading it changes nothing saved: progress, seals, marks, the review queue
+    SyllabusEngine.progressFor(app, 2); // the map has drawn this level already when the sheet opens
+    final before = jsonEncode(app.note);
+    final memBefore = app.lm.mem.length;
+    for (final id in ['h1-01', 'h2-01', 'h2-02', 'h2-03', 'h2-04', 'h3-01']) {
+      shadowOpen(app, id);
+    }
+    expect(jsonEncode(app.note), before);
+    expect(app.lm.mem.length, memBefore);
+    expect(app.note[ReviewQueue.key], isNull);
+    // the sheet shows the rows open for a sealed chapter, each New
+    setSy({...sy(), 'dn': ['h2-02']});
+    final ch = chapter(app, 'h2-02');
+    final talks = ShadowBook.cur!.forChapter(ch.id);
+    navKey.currentState!.push(MaterialPageRoute<void>(
+      builder: (_) => Scaffold(body: SingleChildScrollView(child: ShadowSection(ch: ch, book: ShadowBook.cur))),
+    ));
+    await _pumps(t);
+    expect(find.text(app.t.shLocked), findsNothing);
+    expect(find.text(app.t.shNew), findsNWidgets(talks.length));
+    await t.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('QA N4: a restored backup with a finished chapter opens its Latihan bicara', (t) async {
+    await _boot(t, 'h2-01', tiru: false);
+    app.note['sy'] = {
+      ...(app.note['sy'] is Map ? Map<String, dynamic>.from(app.note['sy'] as Map) : <String, dynamic>{}),
+      'dn': ['h2-02'],
+    };
+    final bytes = makeBackupBytes(app, includeLogs: true);
+    // a phone with nothing finished
+    app.note['sy'] = <String, dynamic>{};
+    expect(shadowOpen(app, 'h2-02'), isFalse);
+    final r = (await t.runAsync(() => readBackupBytes(app, bytes)))!;
+    await t.runAsync(() => applyRestore(app, r, mode: RestoreMode.replace, saveUndo: false));
+    expect(shadowOpen(app, 'h2-02'), isTrue);
+    expect(shadowOpen(app, 'h2-03'), isFalse, reason: 'the next chapter is not finished');
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 30));
   });
 
   testWidgets('the backup carries `sh`: replace sets it, merge keeps the better score', (t) async {

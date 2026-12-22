@@ -569,7 +569,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `make_shadow_app.py` (run by make_assets) gives each of the 120 talks of `content/shadow/shadow.json` a chapter of
   its level (`r`: `p` its pattern is the lesson's `pat:`, `g` one of the chapter's grammar points, `f` neither: the
   chapter with the fewest; at most ceil(talks ÷ chapters) a chapter, so 2–4 each) into `assets/data/shadow.json`.
-  `app/shadow.dart` (`ShadowBook`, read on demand by `loadLesson`; `shadowOpen` = 仿 passed or the lesson done;
+  `app/shadow.dart` (`ShadowBook`, read on demand by `loadLesson`; `shadowOpen` = 仿 passed, the lesson done, or the Chapter Map counts the chapter finished (`ChapterProgress.mastered`: pillars, test-out, a seal kept in `sy.dn`, a level the realm credits; Josh, QA N4), read only;
   `ShadowMarks` `note['sh']` {talkId: [best, days, last day]}, backup section `sh`, merge keeps the larger),
   `ui/lesson/shadow_section.dart` (in the chapter sheet above the tabs: locked rows until 仿, Baru / Terbaik n),
   `ui/lesson/shadow_talk.dart` (both speakers' lines one by one, slow voice then the mic, 1–100 per line, 80+ goes on
