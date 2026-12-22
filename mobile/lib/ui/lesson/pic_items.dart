@@ -127,11 +127,14 @@ class PicBuildCue extends StatelessWidget {
         Semantics(
           label: '${app.t.lsPicWord}: $word',
           excludeSemantics: true,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          // a wrap, so the label goes over the word when large text leaves no room beside it (QA m6)
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
               Text(app.t.lsPicWord, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-              const SizedBox(width: 8),
               Container(
                 constraints: const BoxConstraints(minHeight: lessonTap),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),

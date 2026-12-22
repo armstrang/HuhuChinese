@@ -4,6 +4,12 @@
 /// (its own backup section: an older version ignores it) as {key: {c: chapter id, i: the question, n: step,
 /// d: the day it is due, l: the day it last changed, m: misses}}.
 /// The 回 revisit three days after a lesson stays as it was (it alone grants the 好 seal); this queue is beside it.
+///
+/// A question that leaves is not deleted but rested (QA N1, Dec 2026): it stays as an entry that is never due, with
+/// `x` saying why and `l` the day it left. Backups and Drive sync merge the queue per question by the day it last
+/// changed, so a deleted question came back from the Drive copy made before it left; a rested one wins over that copy.
+/// Rested entries go first when the queue is full. `u` counts the rounds a Tiru line was followed without a score
+/// (no working microphone): such a line rests after [unscoredMost], so lines that cannot be scored never pile up.
 library;
 
 import 'dart:math' as math;
@@ -21,6 +27,28 @@ class ReviewQueue {
 
   /// questions kept at most (the ones furthest along go first), questions in one round, seconds per question
   static const most = 300, perRound = 8, secondsEach = 20;
+
+  /// rounds a line may be followed without a score before it rests (a line put off without a score already counts
+  /// one: it rests after one more such round)
+  static const unscoredMost = 2;
+
+  /// why a question rested: it was learned (all its steps right), it is no longer in the lesson, it could not be
+  /// scored
+  static const outLearned = 'ok', outGone = 'gone', outUnscored = 'u';
+
+  /// an entry still in play (not rested)
+  static bool live(Object? e) => e is Map && e['x'] == null;
+
+  /// the day a rested entry is "due": never
+  static const _never = lessonDayLimit - 1;
+
+  /// [k] rests: kept, never due, changed today (so a merge keeps it over an older copy where it was still due)
+  static void _rest(Map<String, dynamic> q, String k, int today, String why) {
+    final e = q[k];
+    if (e is! Map) return;
+    final n = math.min((e['n'] as num?)?.toInt() ?? 0, reviewSteps - 1);
+    q[k] = {...e, 'n': n, 'd': _never, 'l': today, 'x': why};
+  }
 
   static Map<String, dynamic> _q(App a) {
     final v = a.note[key];
@@ -64,9 +92,10 @@ class ReviewQueue {
   static void later(App a, Lesson l, QItem x, {required int days}) {
     final q = _q(a);
     final k = keyOf(l.ch.id, x);
+    // a question already waiting keeps its day; one that rested stays rested (no pile of unscored lines)
     if (q[k] is Map) return;
     final today = a.lm.today();
-    q[k] = {'c': l.ch.id, 'i': x.toJson(l), 'n': 0, 'd': today + days, 'l': today, 'm': 0};
+    q[k] = {'c': l.ch.id, 'i': x.toJson(l), 'n': 0, 'd': today + days, 'l': today, 'm': 0, 'u': 1};
     _trim(q);
     _put(a, q);
   }
@@ -99,15 +128,33 @@ class ReviewQueue {
     final k = keyOf(chapterId, x);
     if (q[k] is Map) return;
     final today = a.lm.today();
-    q[k] = {'c': chapterId, 'i': _lineJson(x), 'n': 0, 'd': today + days, 'l': today, 'm': 0};
+    q[k] = {'c': chapterId, 'i': _lineJson(x), 'n': 0, 'd': today + days, 'l': today, 'm': 0, 'u': 1};
     _trim(q);
     _put(a, q);
   }
 
   /// the chapter has Tiru lines waiting for 回 (said without a score)
   static bool tiruLater(App a, String chapterId) => _q(a).values.any(
-    (e) => e is Map && e['c'] == chapterId && e['i'] is Map && (e['i'] as Map)['k'] == QKind.shadow.name,
+    (e) => live(e) && e['c'] == chapterId && e['i'] is Map && (e['i'] as Map)['k'] == QKind.shadow.name,
   );
+
+  /// the unscored rounds an entry has had; a line put off without a score before `u` existed (m 0) counts one
+  static int _unscored(Map e) => (e['u'] as num?)?.toInt() ?? ((e['m'] as num?)?.toInt() == 0 ? 1 : 0);
+
+  /// a round's Tiru line followed without a score (no working microphone, QA N1): not right, not wrong; it comes
+  /// back in three days, and rests after [unscoredMost] such rounds. With a working microphone a try that heard
+  /// nothing is only a try (QA R-M1): the line is not followed, so this never runs for it
+  static void followed(App a, String k) {
+    final q = _q(a);
+    final e = q[k];
+    if (!live(e)) return;
+    final m = e as Map;
+    final today = a.lm.today();
+    final u = _unscored(m) + 1;
+    q[k] = {...m, 'u': u, 'd': today + LessonMarks.revisitAfter, 'l': today};
+    if (u >= unscoredMost) _rest(q, k, today, outUnscored);
+    _put(a, q);
+  }
 
   /// the queue's questions missed in one stage try (a question right in the stage changes nothing)
   static void missedAll(App a, Lesson l, Iterable<QItem> xs) {
@@ -120,14 +167,15 @@ class ReviewQueue {
   static void answered(App a, String k, bool right) {
     final q = _q(a);
     final e = q[k];
-    if (e is! Map) return;
+    if (!live(e)) return;
+    e as Map;
     final today = a.lm.today();
     if (!right) {
       q[k] = {...e, 'n': 0, 'd': today + days.first, 'l': today, 'm': ((e['m'] as num?)?.toInt() ?? 0) + 1};
     } else {
       final n = ((e['n'] as num?)?.toInt() ?? 0) + 1;
       if (n >= days.length) {
-        q.remove(k);
+        _rest(q, k, today, outLearned);
       } else {
         q[k] = {...e, 'n': n, 'd': today + days[n], 'l': today};
       }
@@ -136,11 +184,14 @@ class ReviewQueue {
   }
 
   /// the questions due today (and before), per chapter
-  static Map<String, List<String>> dueByChapter(App a) {
+  /// [talk]: the phone can say lines back (a round without it leaves Tiru lines out, so they are not counted)
+  static Map<String, List<String>> dueByChapter(App a, {bool talk = true}) {
     final today = a.lm.today();
     final out = <String, List<String>>{};
     final q = _q(a);
-    final keys = q.keys.where((k) => q[k] is Map && ((q[k]['d'] as num?) ?? 1 << 30) <= today).toList()
+    bool counts(Object? e) =>
+        live(e) && ((e as Map)['d'] as num? ?? 1 << 30) <= today && (talk || (e['i'] as Map?)?['k'] != QKind.shadow.name);
+    final keys = q.keys.where((k) => counts(q[k])).toList()
       ..sort((x, y) => (q[x]['d'] as num).compareTo(q[y]['d'] as num));
     for (final k in keys) {
       (out['${q[k]['c']}'] ??= []).add(k);
@@ -148,11 +199,11 @@ class ReviewQueue {
     return out;
   }
 
-  static int dueCount(App a) => dueByChapter(a).values.fold(0, (s, v) => s + v.length);
+  static int dueCount(App a, {bool talk = true}) => dueByChapter(a, talk: talk).values.fold(0, (s, v) => s + v.length);
 
   /// the chapter whose round comes next: the one with the most questions due (on a tie, the one due longest)
-  static String? nextChapter(App a) {
-    final by = dueByChapter(a);
+  static String? nextChapter(App a, {bool talk = true}) {
+    final by = dueByChapter(a, talk: talk);
     String? best;
     for (final e in by.entries) {
       if (best == null || e.value.length > by[best]!.length) best = e.key;
@@ -166,12 +217,13 @@ class ReviewQueue {
     final q = _q(a);
     final out = <(String, QItem)>[];
     var gone = false;
+    final today = a.lm.today();
     for (final k in dueByChapter(a)[l.ch.id] ?? const <String>[]) {
       final x = QItem.fromJson(a, l, (q[k] as Map)['i']);
       // a Tiru line the chapter no longer has (renumbered or retired content, in its dialogues or its Latihan bicara)
       // would show an empty card: it goes
       if (x == null || (x.kind == QKind.shadow && l.lineOf(x.ask) == null)) {
-        q.remove(k);
+        _rest(q, k, today, outGone);
         gone = true;
         continue;
       }
@@ -184,11 +236,15 @@ class ReviewQueue {
   /// minutes a round of [n] questions takes, about
   static int minutes(int n) => math.max(1, (math.min(n, perRound) * secondsEach / 60).round());
 
-  /// the furthest along go first when the queue is full
+  /// when the queue is full: rested entries go first (the oldest first), then lines that could not be scored, then
+  /// the questions furthest along
   static void _trim(Map<String, dynamic> q) {
     if (q.length <= most) return;
+    int rank(Object? e) => !live(e) ? 0 : (_unscored(e as Map) > 0 && (e['i'] as Map?)?['k'] == QKind.shadow.name ? 1 : 2);
     final keys = q.keys.toList()
       ..sort((x, y) {
+        final rx = rank(q[x]), ry = rank(q[y]);
+        if (rx != ry) return rx.compareTo(ry);
         final nx = (q[x]['n'] as num?) ?? 0, ny = (q[y]['n'] as num?) ?? 0;
         return nx != ny ? ny.compareTo(nx) : ((q[x]['l'] as num?) ?? 0).compareTo((q[y]['l'] as num?) ?? 0);
       });

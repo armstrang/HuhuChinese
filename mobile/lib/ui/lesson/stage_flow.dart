@@ -543,7 +543,9 @@ class StageScreenState extends State<StageScreen> {
       final keyOf = {for (final (k, x) in rv) x: k};
       for (var k = 0; k < quiz.items.length; k++) {
         final key = keyOf[quiz.items[k]];
-        if (key != null && !followedLines.contains(k)) ReviewQueue.answered(app, key, quiz.first[k] == true);
+        if (key == null) continue;
+        // a line followed without a score is neither right nor wrong; it rests after a few such rounds (QA N1)
+        followedLines.contains(k) ? ReviewQueue.followed(app, key) : ReviewQueue.answered(app, key, quiz.first[k] == true);
       }
       setState(() => phase = StagePhase.result);
       return;

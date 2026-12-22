@@ -641,7 +641,14 @@ void main() {
       expect((a.note[ReviewQueue.key] as Map)[k]['d'], today + step);
     }
     ReviewQueue.answered(a, k, true);
-    expect((a.note[ReviewQueue.key] as Map).containsKey(k), isFalse);
+    // learned: it rests (kept, never due), so an older backup or Drive copy cannot bring it back (QA N1)
+    expect(ReviewQueue.live((a.note[ReviewQueue.key] as Map)[k]), isFalse);
+    expect((a.note[ReviewQueue.key] as Map)[k]['x'], ReviewQueue.outLearned);
+    expect((a.note[ReviewQueue.key] as Map)[k]['l'], today);
+    expect(validMarks('lq', a.note[ReviewQueue.key]), isTrue, reason: 'an older version still reads it');
+    final stale = {k: {...((a.note[ReviewQueue.key] as Map)[k] as Map), 'n': 4, 'd': today, 'l': today - 30}..remove('x')};
+    expect(ReviewQueue.live(ReviewQueue.merge(a.note[ReviewQueue.key], stale)![k]), isFalse,
+        reason: 'the Drive copy from before it was learned does not bring it back');
     // a miss starts again from tomorrow
     final k2 = round[1].$1;
     ReviewQueue.answered(a, k2, true);
@@ -655,7 +662,7 @@ void main() {
       ..['d'] = today
       ..['i'] = {...((a.note[ReviewQueue.key] as Map)[k3]['i'] as Map), 'w': 'no-such-word'};
     expect(ReviewQueue.round(a, l).map((r) => r.$1), isNot(contains(k3)));
-    expect((a.note[ReviewQueue.key] as Map).containsKey(k3), isFalse);
+    expect(ReviewQueue.live((a.note[ReviewQueue.key] as Map)[k3]), isFalse);
 
     // a Tiru line the chapter no longer has leaves the queue too (QA m7: it showed an empty card)
     final gone = QItem(QKind.shadow, ask: '这句话已经不在对话里了。', say: '这句话已经不在对话里了。', q: 's');
@@ -663,7 +670,7 @@ void main() {
     final kg = ReviewQueue.keyOf(l.ch.id, gone);
     ((a.note[ReviewQueue.key] as Map)[kg] as Map)['d'] = today;
     expect(ReviewQueue.round(a, l).map((r) => r.$1), isNot(contains(kg)));
-    expect((a.note[ReviewQueue.key] as Map).containsKey(kg), isFalse);
+    expect((a.note[ReviewQueue.key] as Map)[kg]['x'], ReviewQueue.outGone);
 
     // backups: their own section, checked; merge keeps the one changed last
     final mine = Map<String, dynamic>.from(a.note[ReviewQueue.key] as Map);
@@ -679,6 +686,56 @@ void main() {
     expect(merged.containsKey('h1-01|mean|你|||'), isTrue);
     final code = debugPayloadJson(a);
     expect((json.decode(code) as Map)['lq'], isA<Map>());
+  });
+
+  test('QA N1: unscored lines never pile up; a missed line rests after two unscored rounds; old stuck lines', () async {
+    final a = await bootLesson();
+    a.note.remove(ReviewQueue.key);
+    final l = LessonBuilder.build(a, chapter(a, 'h1-01'), book: fixtureBook())!;
+    final lines = ChapterQuiz.stage(a, l, LStage.tiru, seed: 2).items.where((x) => x.kind == QKind.shadow).toList();
+    final today = a.lm.today();
+    Map q() => a.note[ReviewQueue.key] as Map;
+    // a line missed with a working mic (under 80), then the mic stops working: two unscored rounds, then it rests
+    ReviewQueue.missed(a, l, lines[0]);
+    final k0 = ReviewQueue.keyOf(l.ch.id, lines[0]);
+    ReviewQueue.followed(a, k0);
+    expect(ReviewQueue.live(q()[k0]), isTrue);
+    expect(q()[k0]['d'], today + LessonMarks.revisitAfter, reason: 'back in three days, not again today');
+    expect(q()[k0]['m'], 1, reason: 'not counted wrong');
+    ReviewQueue.followed(a, k0);
+    expect(q()[k0]['x'], ReviewQueue.outUnscored);
+    // a line put off without a score in the lesson rests after one unscored round
+    ReviewQueue.later(a, l, lines[1], days: 0);
+    final k1 = ReviewQueue.keyOf(l.ch.id, lines[1]);
+    ReviewQueue.followed(a, k1);
+    expect(ReviewQueue.live(q()[k1]), isFalse);
+    // and once rested it is not put off again by the next lesson try
+    ReviewQueue.later(a, l, lines[1], days: 0);
+    expect(ReviewQueue.live(q()[k1]), isFalse);
+    // a line already stuck in an updated phone's queue (put off before `u` existed: m 0) rests after one more round
+    final k2 = ReviewQueue.keyOf(l.ch.id, lines[2]);
+    a.note[ReviewQueue.key] = {
+      ...q(),
+      k2: {'c': 'h1-01', 'i': lines[2].toJson(l), 'n': 0, 'd': today - 9, 'l': today - 12, 'm': 0},
+    };
+    expect(ReviewQueue.dueCount(a), 1);
+    expect(ReviewQueue.dueCount(a, talk: false), 0, reason: 'a phone that cannot say lines back is not sent to them');
+    ReviewQueue.followed(a, k2);
+    expect(ReviewQueue.live(q()[k2]), isFalse);
+    expect(ReviewQueue.dueCount(a), 0);
+    // a missed line said again with a mic still moves the usual way
+    ReviewQueue.missed(a, l, lines[0]);
+    expect(ReviewQueue.live(q()[k0]), isTrue, reason: 'missed again: back in play');
+    // when the queue is full, rested entries and unscored lines go before questions that moved on
+    final full = <String, dynamic>{
+      for (var n = 0; n < ReviewQueue.most; n++)
+        'h1-01|mean|w$n|||': {'c': 'h1-01', 'i': {'k': 'mean', 'a': 'w$n'}, 'n': 1 + n % 3, 'd': today + 3, 'l': today - 1},
+      k1: q()[k1],
+      k2: q()[k2],
+    };
+    final trimmed = ReviewQueue.clean(full)!;
+    expect(trimmed.length, ReviewQueue.most);
+    expect(trimmed.keys.where((k) => k.contains('|mean|w')).length, ReviewQueue.most, reason: 'no moved-on question lost');
   });
 
   testWidgets('a missed question comes back in the chapter\'s review round; the round moves it on', (t) async {
@@ -1142,8 +1199,9 @@ void main() {
     await t.pump(const Duration(seconds: 8));
   });
 
-  // QA R-M1: in a review round a line followed without a score is not counted right and stays in the queue
-  testWidgets('review round: a Tiru line said without a score stays due and is not right', (t) async {
+  // QA R-M1: in a review round a line followed without a score is not counted right. QA N1: a line put off without a
+  // score rests after such a round, so lines that cannot be scored do not pile up in 回
+  testWidgets('review round: a Tiru line said without a score is not right; put off once, it rests', (t) async {
     Native.androidTest = true;
     Native.callTest = (method, args) async => switch (method) {
       'listenStart' => 'denied',
@@ -1196,9 +1254,13 @@ void main() {
     expect(r.phase, StagePhase.result);
     expect(r.right, 0, reason: 'a line without a score is not right in a review round');
     final after = app.note[ReviewQueue.key] as Map;
+    // the round's lines (at most a round's worth) rest; a line past the round stays due for the next one
+    final rested = before.keys.where((k) => after[k]['x'] == ReviewQueue.outUnscored).length;
+    expect(rested, r.quiz.items.length, reason: 'second time without a score: each line of the round rests');
     for (final k in before.keys) {
-      expect(after[k], before[k], reason: 'it stays in the queue as it was: $k');
+      expect(after[k]['m'], before[k]!['m'], reason: 'not counted wrong either');
     }
+    expect(ReviewQueue.dueCount(app), before.length - rested, reason: 'Home points only at lines not yet tried');
     await t.pump(const Duration(seconds: 7));
   });
 

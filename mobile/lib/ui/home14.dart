@@ -38,6 +38,7 @@ import 'splash.dart';
 import 'syllabus_screen.dart' show TermLine, launchSyllabusNextStep;
 import 'lesson.dart' show lessonChapter;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
+import 'lesson/common.dart' show lessonCanTalk;
 import 'theme.dart';
 import 'world_shift.dart';
 import 'exam_date.dart';
@@ -1088,9 +1089,9 @@ class _Today extends StatelessWidget {
     final rvId = LessonMarks.dueRevisit(app);
     final rvCh = rvId == null ? null : lessonChapter(app, rvId);
     // plan v8: the review queue's round of the day, when no revisit is due (the revisit grants the seal: it goes first)
-    final rqId = rvCh == null ? ReviewQueue.nextChapter(app) : null;
+    final rqId = rvCh == null ? ReviewQueue.nextChapter(app, talk: lessonCanTalk()) : null;
     final rqCh = rqId == null ? null : lessonChapter(app, rqId);
-    final rqN = rqId == null ? 0 : math.min(ReviewQueue.dueByChapter(app)[rqId]!.length, ReviewQueue.perRound);
+    final rqN = rqId == null ? 0 : math.min(ReviewQueue.dueByChapter(app, talk: lessonCanTalk())[rqId]!.length, ReviewQueue.perRound);
     final rqText = rqCh == null ? '' : t.lsReviewLine(rqN, rqCh.titleOf(app.lang), ReviewQueue.minutes(rqN));
     final ctaLabel = lessonCh != null ? lessonCta(app, lessonCh.id).$1 : switch (snap.nextKind) {
       NextPillarKind.stage0 => copy.ctaStage0(snap.stage0Done + 1),

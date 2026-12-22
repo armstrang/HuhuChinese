@@ -539,7 +539,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   the lesson. **Review queue** (plan v8 D, `app/lesson/review_queue.dart`): every question missed on any try of a
   stage goes into `note['lq']` (backup section `lq`, merged per question by the day it last changed), whole
   (`QItem.toJson`/`fromJson`, words by id, the free answer by which task); due the next day, then 3, 7, 14, 30 days
-  after each right answer (then it leaves), a miss starts again from the next day. A round is one chapter's due
+  after each right answer (then it leaves), a miss starts again from the next day. A question that leaves is kept as a rested entry (`x`: `ok` learned, `gone`, `u` unscored; never due, `l` = the day it left), because backups and Drive sync merge the queue per question by `l` and a deleted one came back from the older Drive copy (QA N1, Dec 2026); rested entries go first when the queue is full. A Tiru or Latihan bicara line followed without a score in a round (`ReviewQueue.followed`) is neither right nor wrong: it comes back in three days and rests after `unscoredMost` (2) such rounds, a line put off without a score counting one (also one stuck from before, `m` 0), so lines that cannot be scored never pile up; Home leaves Tiru lines out of its count when the phone cannot say lines back (`dueByChapter(talk:)`). A round is one chapter's due
   questions (≤ 8) opened with `LessonNav.open(app, id, review: true)`; Home's Today card shows "回 Ulang hari ini · n
   soal · bab · ±m menit" when no 回 revisit is due (the revisit still goes first and alone grants 好). Tiru marks a
   character heard in its syllable with another tone as "nada" (`SpeakResult.toneOff`), and the learner's line waits
@@ -593,7 +593,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   HSK 4–6: a word picture and the word to use (`PicBuildCue`), typed; right when it is one of the accepted sentences
   or a sentence of its own that says both (`ChapterQuiz.picBuildFits`: Chinese only, two more characters than the two
   words), the model shows after as *Contoh jawaban*). Their `why:` lines (`QItem.why`) replace the part's default at
-  the stage's end; the review queue keeps `why` and the clip. `lesson_pic_items_test` (96 chapters: 117 heard, 60
+  the stage's end; the review queue keeps `why` and the clip. `lesson_stage_keyboard_test` (QA items 8, 9): the keyboard over every typed stage item (写 reply, 懂 surprise, 法 own sentence, dictation, picture + word; text 1.0/1.6) and landscape (stage, Tiru, Latihan bicara; a typed answer survives turning). `lesson_pic_items_test` (96 chapters: 117 heard, 60
   notices with 100 questions, 60 picture + word); shots `test/goldens/lesson-v105/` (`PICART=<dir>` with word
   pictures rendered from `content/art/words` shows the real ones).
 
