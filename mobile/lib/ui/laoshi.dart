@@ -31,6 +31,7 @@ import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'laoshi_counsel_sheet.dart';
+import 'lesson.dart' show lessonChapter;
 import 'motion.dart';
 import 'qi.dart';
 import 'live.dart' show PaperLight;
@@ -43,7 +44,70 @@ part 'laoshi_stages.dart';
 part 'laoshi_painters.dart';
 part 'laoshi_pages.dart';
 
-/// Subtle mood-breathing aura around the Home / Laoshi / BCT Orb driven by the shared `qiT` clock.
+/// Huhu's face with his name: the way to him on Home's orb and on the roof of the BCT tower (Josh, 23 Dec 2026: without
+/// it nobody sees that the orb is Laoshi Huhu). The control around it carries the label.
+class LaoshiSign extends StatelessWidget {
+  final bool bct, small;
+  const LaoshiSign({super.key, this.bct = false, this.small = false});
+  static double heightOf(bool small) => small ? 42 : 50;
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final d = heightOf(small);
+    final dark = p.dark;
+    List<BoxShadow>? drop(double a) => th.low
+        ? null
+        : [BoxShadow(color: Colors.black.withValues(alpha: a), blurRadius: 10, offset: const Offset(0, 3))];
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: d,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.centerLeft,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(left: d / 2),
+              child: Container(
+                padding: EdgeInsets.fromLTRB(d / 2 + 6, small ? 5 : 8, small ? 11 : 14, small ? 5 : 8),
+                decoration: BoxDecoration(
+                  color: p.cardC,
+                  border: Border.all(color: dark ? p.sky.goldBar.withValues(alpha: .7) : p.line, width: 1),
+                  borderRadius: BorderRadius.circular(99),
+                  boxShadow: drop(.16),
+                ),
+                child: Compact(
+                  max: 1.15,
+                  child: Text(
+                    LaoshiCopy(app.lang).brand,
+                    maxLines: 1,
+                    style: F.s(small ? 13 : 14, w: FontWeight.w800, c: p.fg, h: 1.2),
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              width: d,
+              height: d,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: p.sky.mint,
+                border: Border.all(color: dark ? p.sky.goldBar : p.cardC, width: dark ? 1.5 : 3),
+                boxShadow: drop(.22),
+              ),
+              child: ClipOval(
+                child: Center(child: HuhuMascot(pose: HuhuPose.study, bct: bct, size: d * .84)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The glass ball of Home's orb and its slow breath, on the shared `qiT` clock: lit from the top left, so the words'
+/// lights stand out on the painting by day as by night.
 class LaoshiOrbAura extends StatelessWidget {
   final LaoshiMood mood;
   final Widget child;
@@ -58,7 +122,16 @@ class LaoshiOrbAura extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sp = Th.of(context).p.sky;
+    final p = Th.of(context).p, sp = p.sky;
+    final dark = p.dark;
+    final glass = RadialGradient(
+      center: const Alignment(-.3, -.4),
+      radius: 1.05,
+      colors: dark
+          ? [Color.lerp(p.cardC, sp.halo, .42)!, Color.lerp(p.cardC, sp.halo, .16)!, p.cardC]
+          : [p.cardC, Color.lerp(p.cardC, sp.halo, .3)!, Color.lerp(p.cardC, sp.goldBar, .3)!],
+      stops: const [0, .5, 1],
+    );
     final tint = switch (mood) {
       LaoshiMood.calm => sp.skytInk,
       LaoshiMood.alert => sp.primary,
@@ -76,7 +149,8 @@ class LaoshiOrbAura extends StatelessWidget {
           padding: EdgeInsets.all(pad),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: tint.withValues(alpha: 0.34 + 0.22 * phase), width: 1.5),
+            border: Border.all(color: (dark ? sp.goldBar : sp.primary).withValues(alpha: .5 + .2 * phase), width: 1.8),
+            gradient: glass,
             boxShadow: noBlur
                 ? null
                 : [

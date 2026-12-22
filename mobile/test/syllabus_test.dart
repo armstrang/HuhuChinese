@@ -23,6 +23,7 @@ import 'package:xueci/app/syllabus_content.dart';
 import 'package:xueci/ui/huhu_art.dart';
 import 'package:xueci/ui/syllabus_scroll.dart';
 import 'package:xueci/ui/qi.dart' show qiOn;
+import 'package:xueci/ui/syllabus_screen.dart' show SyllabusScreen;
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, clockMin, loadFonts;
@@ -837,7 +838,8 @@ void main() {
 
     expect(app.screen, 'syllabus');
     expect(find.byType(HandScroll), findsOneWidget);
-    expect(find.byType(HuhuMascot), findsNothing); // the painting and one card, nothing beside them
+    // Home (its orb wears Huhu's sign) may still be leaving
+    expect(find.descendant(of: find.byType(SyllabusScreen), matching: find.byType(HuhuMascot)), findsNothing); // the painting and one card, nothing beside them
     expect(find.text('初期'), findsOneWidget);
     expect(tester.takeException(), isNull);
 

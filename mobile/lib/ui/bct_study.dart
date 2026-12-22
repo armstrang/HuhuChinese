@@ -11,8 +11,6 @@ import '../app/app.dart';
 import '../app/bct_engine.dart';
 import '../app/laoshi_coach.dart' show CoachCase, CoachResult, LaoshiCoach;
 import '../app/laoshi_coach_i18n.dart' show CoachCopy;
-import '../app/laoshi.dart';
-import '../app/laoshi_i18n.dart';
 import '../app/speech.dart' show SpeakResult;
 import '../app/syllabus.dart' show SyllabusEngine;
 import '../data/bct.dart';
@@ -720,52 +718,15 @@ class _BctStudyState extends State<BctStudyScreen> {
               children: [
                 if (mode == 'home') ...[
                   HomeTop14(short: _short),
-                  SizedBox(height: _short ? 0 : 22 + _extra(context)),
-                  // v14: the rank tower stands where the orb stands in the HSK world; Laoshi Huhu waits over the rank's
-                  // name, clear of the tower
-                  Rise(
-                    1,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        const BctTowerMark(),
-                        Positioned(
-                          left: 0,
-                          top: 34,
-                          child: Builder(
-                            builder: (ctx) {
-                              final sp = Th.of(ctx).p.sky;
-                              final copy = LaoshiCopy(app.lang);
-                              return LaoshiOrbAura(
-                                mood: LaoshiEngine.moodOf(app),
-                                pad: 4,
-                                child: Press(
-                                  onTap: () => app.go('laoshi'),
-                                  scale: 0.93,
-                                  label: copy.orbSemantics,
-                                  child: Container(
-                                    width: 48,
-                                    height: 48,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: sp.pc,
-                                      border: Border.all(color: sp.primary, width: 1.5),
-                                    ),
-                                    child: Text(
-                                      copy.sealZh,
-                                      textScaler: TextScaler.noScaling,
-                                      style: F.s(15, family: F.hz, w: FontWeight.w700, c: sp.onPc, h: 1),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  // v14: the rank tower stands where the orb stands in the HSK world, with Laoshi Huhu's sign on its roof
+                  ...() {
+                    final room = _short ? 0.0 : 22 + _extra(context);
+                    final h = _short ? 196.0 : math.min(BctTowerMark.full, 196 + room);
+                    return [
+                      SizedBox(height: math.max(0, room - (h - 196))),
+                      Rise(1, child: BctTowerMark(height: h, small: _short)),
+                    ];
+                  }(),
                   if (!_short) const SizedBox(height: 4),
                 ] else
                   Capsule(

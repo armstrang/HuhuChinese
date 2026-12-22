@@ -18,6 +18,7 @@ import '../i18n/l10.dart' show jsTruthy;
 import '../app/bct_rank.dart';
 import '../app/native.dart';
 import 'bct_study.dart';
+import 'bct_tower.dart' show BctTowerMark;
 import 'daily_talk.dart';
 import 'exam.dart';
 import 'fx.dart';
@@ -709,6 +710,8 @@ class _SoulStampState extends State<SoulOrbButton> with TickerProviderStateMixin
             app.changed();
           }
         } else {
+          // from the BCT home the rank tower becomes the word city
+          if (bct && app.screen == 'home' && BctTowerMark.openCity()) return;
           app.go(bct ? 'bctstats' : 'soul');
         }
       },

@@ -3,18 +3,20 @@
 /// The realm changes only through a test: the placement test, or a breakthrough (突破) once the stage is 圆满.
 library;
 
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
-import '../app/weak.dart';
+import '../app/laoshi.dart' show LaoshiEngine;
+import '../app/laoshi_coach.dart' show CoachPart, LaoshiCoach;
+import '../app/laoshi_coach_i18n.dart' show CoachCopy;
 import '../app/runner.dart';
 import '../engine/learn.dart';
 import '../engine/model.dart';
 import '../i18n/l10.dart';
 import 'glass.dart';
 import 'icons.dart';
+import 'laoshi.dart' show coachPartText;
 import 'kit.dart' show FillBar, TextLink;
 import 'run_view.dart' show tName;
 import 'sheet.dart';
@@ -723,9 +725,8 @@ bool stabRun() {
     'conf' => (t.advConf((x['a'] as dynamic).h, (x['b'] as dynamic).h, x['n']), t.advConfWhy, t.advGo),
     'unstable' => (t.advUnst(x['P']), t.advUnstWhy, t.stabGo),
     'makeup' => (t.advMk, t.advMkWhy, t.advStart),
-    'gram' => (t.gramAdv(n(), x['L'] as int >= 7 ? 'HSK ${x['L']}+' : h), '${x['zh']} · ${x['f']}', t.gramGo),
-    'weak' => (t.wkAdv(t.wkName(x['q'] as String)), t.wkWhy(x['sims'], x['asked'], x['pct']), t.advGo),
-    'ear' => (t.earAdv(n()), t.earAdvWhy, t.advGo),
+    // Laoshi Huhu's own list (laoshi_coach.dart): the same words, the way to his page
+    'lh' => (coachPartText(x['part'] as CoachPart).$2, coachPartText(x['part'] as CoachPart).$3, CoachCopy(app.lang).seeIt),
     _ => (t.advDao(x['p']), t.advDaoWhy, ''),
   };
 }
@@ -738,10 +739,6 @@ void advGo(Json x, int L) {
       stabRun();
     case 'makeup':
       app.go('bt');
-    case 'gram':
-      app.gramLevel = x['L'] as int;
-      app.gramPoint = x['id'] as String?;
-      app.go('grammar');
     case 'f' || 's':
       final q = x['k'] as String;
       app.runner.pending = Pending('quiz', [for (final d in (x['words'] as List)) Item.q(d, q)]);
@@ -749,15 +746,9 @@ void advGo(Json x, int L) {
     case 'skill':
       app.runner.pending = Pending('quiz', app.lm.quizRound(app.by(L), roundQ, x['q'] as String));
       app.go('quiz');
-    case 'weak':
-      final lv = (x['L'] as int).clamp(1, 9);
-      // the words met at that level, or the whole level while fewer than a round were met
-      final met = app.by(lv).where((d) => app.lm.has(d.id)).toList();
-      final pool = met.length >= roundQ ? met : app.by(lv);
-      app.runner.pending = Pending('quiz', app.lm.quizRound(pool, roundQ, x['q'] as String));
-      app.go('quiz');
-    case 'ear':
-      app.go('ear');
+    case 'lh':
+      app.setStudy('hsk');
+      app.go('laoshi');
     case 'conf':
       final a = x['a'], b = x['b'];
       app.runner.pending = Pending('quiz', [Item.q(a, 'm'), Item.q(b, 'm'), Item.q(a, 'f'), Item.q(b, 'f')]);
@@ -765,20 +756,6 @@ void advGo(Json x, int L) {
     default:
       app.startSession(app.lm.plan().todayLeft == 0);
   }
-}
-
-/// the grammar book's part of the guidance: how many of the level's points are not strong yet, the first of them
-Json? gramAdvice(int L) {
-  final b = app.gram;
-  if (b == null) return null;
-  final lv = b.levels.contains(L) ? L : (L > 6 && b.levels.contains(7) ? 7 : -1);
-  if (lv < 0) return null;
-  final weak = b.level(lv).where((x) => x.practisable && (!app.gprog.held(x.id) || app.gprog.due(x.id))).toList();
-  if (weak.length < 3) return null;
-  // the ones already started and fading first, then the first not practised
-  final due = weak.where((x) => app.gprog.due(x.id)).toList();
-  final first = due.isNotEmpty ? due.first : weak.first;
-  return {'k': 'gram', 'n': weak.length, 'L': lv, 'id': first.id, 'zh': first.zh, 'f': first.formula};
 }
 
 class AdviceList extends StatelessWidget {
@@ -793,17 +770,14 @@ class AdviceList extends StatelessWidget {
     final th = Th.of(context);
     final p = th.p;
     final a = app.memo('advice', app.lm.advice);
-    final all = [...a.items];
-    // v1.6: the level's grammar points not yet strong (third, after the two most pressing)
-    final g = gramAdvice(a.L);
-    if (g != null) all.insert(math.min(2, all.length), g);
-    // Dec 2026: a kind weak in the simulations (with its evidence), the sound-alike pairs the learner mixes up
-    final w = app.simWeak;
-    if (w != null && w.level <= 9) {
-      all.insert(math.min(1, all.length), {'k': 'weak', 'q': w.q, 'L': w.level, 'sims': w.sims, 'asked': w.asked, 'pct': w.pct});
+    // one brain (23 Dec 2026): what the realm itself asks for (a test, a shaky or a make-up realm), then today's advice
+    // as Laoshi Huhu gives it; the older list only speaks when he has nothing
+    final all = [for (final x in a.items) if (const {'test', 'unstable', 'makeup'}.contains(x['k'])) x];
+    if (!app.isNewbie()) {
+      final plan = LaoshiCoach.plan(app, LaoshiEngine.compute(app, bctMode: false, budgetMin: 20), LaoshiCoach.minutesOf(app));
+      all.addAll([for (final x in plan.parts) {'k': 'lh', 'part': x}]);
     }
-    final own = app.memo('earOwn', () => app.ear.own().where((x) => !app.ear.isPassed(x.key)).length);
-    if (own >= 2) all.insert(math.min(2, all.length), {'k': 'ear', 'n': own});
+    if (all.isEmpty) all.addAll(a.items);
     if (all.isEmpty) return Rich(app.t.advNone, style: F.s(13.5, c: p.soft, h: 1.45));
     final items = all.take(max).toList();
     return Column(
@@ -812,7 +786,9 @@ class AdviceList extends StatelessWidget {
         for (var i = 0; i < items.length; i++)
           Builder(
             builder: (c) {
-              final (tt, why, btn) = advText(items[i]);
+              final (tt, why, b0) = advText(items[i]);
+              // Laoshi's page holds all of his advice: one way to it is enough
+              final btn = !wide && items[i]['k'] == 'lh' ? (i == items.length - 1 ? app.t.advGo : '') : b0;
               void go() {
                 before?.call();
                 advGo(items[i], a.L);

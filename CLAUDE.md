@@ -128,7 +128,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     - `bct_tower.dart`: the rank tower on the BCT home (five floors 实习→董事, lit by `BctRankInfo.prog`), brush rank
       name + a mist pill, mist band; the band and the name open the 商路 sheet (`openRankPath`: every rank and what it
       asks); `BctGain` (marked when a practice starts) makes a "+n" chip rise and the floor glow when solid words grew;
-      tapping the tower runs `TowerMorph` (its floors fly on 28 dp bows into the city's buildings, the city appears at
+      a tap on the building opens Laoshi Huhu (his `LaoshiSign` stands on the roof; Josh, 23 Dec 2026), and the blue seal
+      beside the tab bar runs `TowerMorph` (`BctTowerMark.openCity`) (its floors fly on 28 dp bows into the city's buildings, the city appears at
       .84–.98 and lights up only after, `CityHooks`).
     - `word_city.dart` (商海, BCT stats): one building per topic, one window per word, always the same window
       (new/met/growing/solid, a breathing lamp = due); slides with a spring that stops at a building, far shore at
@@ -196,6 +197,14 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     Rounds inside another screen set `liveIn` through `syncLive` (no tab bar, painting low and bare). `askLeave` before a
     round with answers is left. `lowRoom` = a phone lying down: two panes (quiz, Chapter Map). `SkyCtl.bareOf` lists the
     screens whose words stand where the sun, moon and cranes would be: add a new text-heavy screen there.
+  - **One brain for advice (Josh, 23 Dec 2026)**: `LaoshiCoach.plan` weighs `CoachPart`s (`weight`) and keeps ≤3 (≤2 at
+    5 min): `cause`, `weak` (`simWeak`; rests by `note['wk']`, shared with the day's session; none for listening without
+    a voice), `due` (always keeps a place), and one page at most, opened after the round: `step` (agreed on in Tanya
+    Laoshi) > `revisit` > `missed` (`ReviewQueue`, incl. Tiru lines under 80) / `gram` (`gramOf`: ≥4 answers, half wrong) /
+    `lesson` (light in the last 14 days before the exam). An HSK exam ≤30/≤90 days away adds weight. The words are in
+    `coachPartText`; `AdviceList` (realm sheet, look back) shows the same parts, `LM.advice` only when he has none. Not
+    yet: learning from which advice helped (needs real use), BCT mock results. `LaoshiSign` + the lit glass ball
+    (`LaoshiOrbAura`) mark Home's orb as his: don't remove the sign again.
   - Laoshi: `dt` = today's practice done; `restsToday` keeps a pair for tomorrow; a solved or dismissed cause counts only
     mistakes made after that day. BCT has the same coach (`bct: true`, keys `trb okb nob dtb`) from `xc_bctl`
     (`BProg.log`/`note`, the last 400 quiz and card-check answers, this phone only, cleared with the answer history);

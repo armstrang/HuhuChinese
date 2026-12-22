@@ -1,10 +1,11 @@
 /// v14 BCT world: the rank tower stands where the orb stands in the HSK world. Five floors, 实习 at the bottom to 董事
 /// at the top (`BctRank.names`): floors reached are built and lit, the current floor is lit as far as its solid words
-/// go (`BctRankInfo.prog`), the floors above are faint panes, and a gold flag waits on the roof. Beside it the rank in
+/// go (`BctRankInfo.prog`), the floors above are empty panes; Laoshi Huhu's sign stands on the roof and a tap on the
+/// building opens him. Beside it the rank in
 /// brush with its meaning and stage; under it a mist band with the four stage bars and what the next rank needs.
 ///
 /// Motion:
-/// - tapping the tower turns it into the city: its frame grows into the 商海 card while each floor flies on a bow
+/// - the blue seal beside the tab bar turns the tower into the city: its frame grows into the 商海 card while each floor flies on a bow
 ///   (28 dp) to one of the buildings around the chosen one, a step after the floor below, changing colour on the way;
 ///   the real city appears under them at .84–.98 and only then lights up from the left (`TowerMorph`);
 /// - after a practice that made words solid, a chip "+n" rises from the tower, the floor fills on a spring with a
@@ -20,9 +21,11 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/bct_rank.dart';
+import '../app/laoshi_i18n.dart';
 import 'bct_stats.dart' show RankSeal, rankMeaning, stageName;
 import 'glass.dart';
 import 'icons.dart';
+import 'laoshi.dart' show LaoshiSign;
 import 'motion.dart';
 import 'sheet.dart';
 import 'theme.dart';
@@ -42,7 +45,20 @@ class BctGain {
 }
 
 class BctTowerMark extends StatefulWidget {
-  const BctTowerMark({super.key});
+  /// the height of the tower with Laoshi Huhu's sign on its roof; [full] = both at their own size
+  final double height;
+  final bool small;
+  static const full = 236.0;
+  const BctTowerMark({super.key, this.height = full, this.small = false});
+
+  /// the tower turns into the city (from the seal beside the tab bar); false when no tower is on the screen
+  static bool openCity() {
+    final s = _BctTowerMarkState._now;
+    if (s == null || !s.mounted) return false;
+    s._openCity();
+    return true;
+  }
+
   @override
   State<BctTowerMark> createState() => _BctTowerMarkState();
 }
@@ -50,13 +66,21 @@ class BctTowerMark extends StatefulWidget {
 class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMixin {
   late final AnimationController _g = AnimationController.unbounded(vsync: this, value: 1);
   late final AnimationController _chip = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  static _BctTowerMarkState? _now;
   int _gain = 0;
   double _p0 = 0;
   final _towerKey = GlobalKey();
   Timer? _later;
 
   @override
+  void initState() {
+    super.initState();
+    _now = this;
+  }
+
+  @override
   void dispose() {
+    if (_now == this) _now = null;
     _later?.cancel();
     _g.dispose();
     _chip.dispose();
@@ -118,6 +142,8 @@ class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMix
       return t.brWords(app.fmt(solid), app.fmt(BctRank.thr[i.rank + 1]));
     }
 
+    // the tower keeps its shape: what the sign takes of the height it gives back in width
+    final th0 = widget.height - 40, tw = 120 * th0 / 196;
     final label = '${t.brTitle}: ${rankMeaning(i.rank)}, ${stageName(i.stage)}. ${line(i.solid)}';
 
     return AnimatedBuilder(
@@ -178,35 +204,52 @@ class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMix
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
+                    // the building is Laoshi Huhu's (Josh, 23 Dec 2026); the word city opens from the blue seal
                     Press(
-                      onTap: _openCity,
+                      onTap: () => app.go('laoshi'),
                       scale: .96,
-                      label: label,
+                      label: '${LaoshiCopy(app.lang).orbSemantics}. $label',
                       child: SizedBox(
-                        key: _towerKey,
-                        width: 120,
-                        height: 196,
-                        child: ValueListenableBuilder<double?>(
-                          valueListenable: CityHooks.morph,
-                          builder: (c, m, child) => Opacity(opacity: m == null ? 1 : 0, child: child),
-                          child: RepaintBoundary(
-                            child: TweenAnimationBuilder<double>(
-                              // the floors fill from the left the first time the tower is seen
-                              tween: Tween(begin: 0, end: 1),
-                              duration: motion(context, 1200),
-                              curve: Curves.easeOutCubic,
-                              builder: (c, v, _) => CustomPaint(
-                                painter: TowerPainter(
-                                  rank: i.rank,
-                                  prog: prog,
-                                  ink: pk.fg,
-                                  sky: p.sky,
-                                  glow: growing ? math.sin(math.pi * g.clamp(0.0, 1.0)) : 0,
-                                  grow: v,
+                        width: 156,
+                        height: widget.height,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Positioned(
+                              right: 0,
+                              bottom: 0,
+                              child: SizedBox(
+                                key: _towerKey,
+                                width: tw,
+                                height: th0,
+                                child: ValueListenableBuilder<double?>(
+                                  valueListenable: CityHooks.morph,
+                                  builder: (c, m, child) => Opacity(opacity: m == null ? 1 : 0, child: child),
+                                  child: RepaintBoundary(
+                                    child: TweenAnimationBuilder<double>(
+                                      // the floors fill from the left the first time the tower is seen
+                                      tween: Tween(begin: 0, end: 1),
+                                      duration: motion(context, 1200),
+                                      curve: Curves.easeOutCubic,
+                                      builder: (c, v, _) => CustomPaint(
+                                        painter: TowerPainter(
+                                          rank: i.rank,
+                                          prog: prog,
+                                          ink: pk.fg,
+                                          wall: p.cardC,
+                                          winInk: p.fg,
+                                          sky: p.sky,
+                                          glow: growing ? math.sin(math.pi * g.clamp(0.0, 1.0)) : 0,
+                                          grow: v,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                            Positioned(right: 0, top: 0, child: LaoshiSign(bct: true, small: widget.small)),
+                          ],
                         ),
                       ),
                     ),
@@ -215,7 +258,7 @@ class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMix
                       Positioned(
                         left: -20,
                         right: -20,
-                        top: 118 - 34 * ss(0, .5, ch) - 30 * ss(.78, 1, ch),
+                        top: widget.height - th0 + 118 * th0 / 196 - 34 * ss(0, .5, ch) - 30 * ss(.78, 1, ch),
                         child: IgnorePointer(
                           child: Opacity(
                             opacity: chipOp,
@@ -250,11 +293,12 @@ class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMix
 
 /// the tower itself (prototype): five floors stacked from 实习 at the bottom, the reached ones filled with the theme's
 /// ink and lit windows, the current one filled as far as its words go, the ones above as outlines; each floor's name
-/// beside it (the current one bold), a roof slab, a mast and a gold flag, a ground line
+/// beside it (the current one bold), a paper wall, a roof slab with the sign's posts, a ground line
 class TowerPainter extends CustomPainter {
   final int rank;
   final double prog;
-  final Color ink;
+  final Color ink; // the sky's: names, poles, ground
+  final Color wall, winInk; // the house itself
   final SkyPal sky;
   final double glow; // 0–1: the current floor glowing gold (a gain)
   final double grow; // 0–1: the fill of the current floor coming in
@@ -262,12 +306,12 @@ class TowerPainter extends CustomPainter {
     required this.rank,
     required this.prog,
     required this.ink,
+    required this.wall,
+    required this.winInk,
     required this.sky,
     this.glow = 0,
     this.grow = 1,
   });
-
-  static const roof = 26.0;
 
   /// floor [f] (0 = the bottom one) in a tower of size [s] (the prototype's 120 × 196)
   static Rect floorRect(Size s, int f) {
@@ -283,6 +327,14 @@ class TowerPainter extends CustomPainter {
     final kx = s.width / 120, ky = s.height / 196;
     final pri = sky.primary;
     final rad = Radius.circular(4 * kx);
+    // the sign's two posts, the wall behind the floors
+    for (final x in [16.0, 45.0]) {
+      c.drawRect(Rect.fromLTWH(x * kx, 0, 3 * kx, 28 * ky), Paint()..color = ink.withValues(alpha: .6));
+    }
+    c.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(-5 * kx, 34 * ky, 74 * kx, 159 * ky), Radius.circular(7 * kx)),
+      Paint()..color = wall.withValues(alpha: .96),
+    );
     for (var f = 0; f < floors; f++) {
       final r = floorRect(s, f);
       final rr = RRect.fromRectAndRadius(r, rad);
@@ -313,7 +365,7 @@ class TowerPainter extends CustomPainter {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5
-            ..color = ink.withValues(alpha: .35),
+            ..color = winInk.withValues(alpha: .45),
         );
       }
       // seven windows across the floor, lit (the sun's colour) where the floor is filled
@@ -324,7 +376,7 @@ class TowerPainter extends CustomPainter {
           Radius.circular(kx),
         );
         final on = (wx + 2 * kx) / r.width <= fill;
-        c.drawRRect(wr, Paint()..color = on ? sky.sun.withValues(alpha: .9) : ink.withValues(alpha: .18));
+        c.drawRRect(wr, Paint()..color = on ? sky.sun.withValues(alpha: .9) : winInk.withValues(alpha: .3));
       }
       // the floor's name
       final name = BctRank.names[f];
@@ -333,10 +385,10 @@ class TowerPainter extends CustomPainter {
         text: TextSpan(
           text: name,
           style: F.s(
-            (current ? 13 : 11) * kx,
+            math.max(10.5, (current ? 13 : 11) * kx),
             family: F.hz,
             w: current ? FontWeight.w700 : FontWeight.w500,
-            c: ink.withValues(alpha: f <= rank ? 1 : .55),
+            c: ink.withValues(alpha: f <= rank ? 1 : .7),
           ),
           locale: const Locale('zh', 'CN'),
         ),
@@ -344,28 +396,11 @@ class TowerPainter extends CustomPainter {
       )..layout();
       tp.paint(c, Offset(74 * kx, r.center.dy - tp.height / 2));
     }
-    // the roof slab, the mast and the flag (gold), the ground
-    final top = floorRect(s, floors - 1);
+    // the roof slab and the ground
     c.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(8 * kx, top.top - 20 * ky, 48 * kx, 12 * ky), Radius.circular(3 * kx)),
-      Paint()..color = ink.withValues(alpha: .18),
-    );
-    final mx = 30 * kx;
-    c.drawLine(
-      Offset(mx, top.top - 20 * ky),
-      Offset(mx, top.top - 32 * ky),
-      Paint()
-        ..color = ink.withValues(alpha: .5)
-        ..strokeWidth = 1.5,
-    );
-    final fy = top.top - 40 * ky;
-    c.drawPath(
-      Path()
-        ..moveTo(mx, fy)
-        ..lineTo(mx + 9 * kx, fy + 4 * ky)
-        ..lineTo(mx, fy + 8 * ky)
-        ..close(),
-      Paint()..color = sky.goldBar,
+      RRect.fromRectAndRadius(Rect.fromLTWH(-9 * kx, 27 * ky, 82 * kx, 9 * ky), Radius.circular(3 * kx)),
+      // on a dark sky over a light house the theme's ink would be lost
+      Paint()..color = wall.computeLuminance() > .5 && ink.computeLuminance() > .5 ? sky.goldBar : pri,
     );
     c.drawRRect(
       RRect.fromRectAndRadius(Rect.fromLTWH(-4 * kx, 192 * ky, 72 * kx, 3 * ky), Radius.circular(1.5 * kx)),
@@ -375,7 +410,7 @@ class TowerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(TowerPainter o) =>
-      o.rank != rank || o.prog != prog || o.ink != ink || o.sky != sky || o.glow != glow || o.grow != grow;
+      o.rank != rank || o.prog != prog || o.ink != ink || o.wall != wall || o.winInk != winInk || o.sky != sky || o.glow != glow || o.grow != grow;
 }
 
 // ---------------------------------------------------------------- the tower becomes the city

@@ -2,7 +2,7 @@
 /// of it. Short, plain, one fact in one place.
 library;
 
-import 'laoshi_coach.dart' show CoachCause, CoachResult;
+import 'laoshi_coach.dart' show CoachCause, CoachPair, CoachPart, CoachPartKind, CoachResult;
 import 'speaking_i18n.dart' show spkText;
 
 class CoachCopy {
@@ -83,6 +83,109 @@ class CoachCopy {
     'Chủ đề yếu nhất: $topic.',
   );
   String get bctHead => _t('Ini latihan kerjamu hari ini.', 'Here is your work practice for today.', 'นี่คือแบบฝึกภาษาทำงานของวันนี้', 'Đây là bài luyện công việc hôm nay.');
+
+  // ---- the advice of today: what, and why
+  String get adviceToday => _t('Saran hari ini', 'Advice for today', 'คำแนะนำวันนี้', 'Lời khuyên hôm nay');
+
+  /// what the first piece of advice is about, inside a sentence
+  String? _focus(CoachPart x) => switch (x.kind) {
+    CoachPartKind.weak => _skill(x.weak!.q),
+    CoachPartKind.gram => _t('pola ${x.gram!.han}', 'the ${x.gram!.han} pattern', 'รูปประโยค ${x.gram!.han}', 'mẫu câu ${x.gram!.han}'),
+    CoachPartKind.cause => _t('kata yang tertukar', 'the words you mix up', 'คำที่สับสน', 'các từ hay nhầm'),
+    CoachPartKind.due => _t('kata yang mulai lupa', 'the words that fade', 'คำที่เริ่มลืม', 'các từ sắp quên'),
+    CoachPartKind.missed => _t('soal yang pernah salah', 'the questions you missed', 'ข้อที่เคยผิด', 'các câu từng sai'),
+    _ => null,
+  };
+  String _skill(String q) => switch (q) {
+    'l' => _t('mendengar', 'listening', 'การฟัง', 'phần nghe'),
+    'c' => _t('melengkapi kalimat', 'completing sentences', 'การเติมประโยค', 'điền câu'),
+    'f' => _t('mengingat hanzi', 'recalling characters', 'การจำตัวอักษรจีน', 'nhớ chữ Hán'),
+    't' => _t('memahami bacaan', 'reading', 'การอ่าน', 'phần đọc'),
+    _ => _t('arti kata', 'word meanings', 'ความหมายของคำ', 'nghĩa của từ'),
+  };
+  String headExam(int level, int days, CoachPart first) {
+    if (days == 0) {
+      return _t(
+        'Ujian HSK $level hari ini. Ulang yang ringan saja. Semoga lancar!',
+        'Your HSK $level exam is today. Only something light. Good luck!',
+        'วันนี้สอบ HSK $level ทบทวนเบาๆ ก็พอ ขอให้โชคดี!',
+        'Hôm nay thi HSK $level. Ôn nhẹ thôi. Chúc bạn may mắn!',
+      );
+    }
+    final f = _focus(first);
+    final left = _t(
+      'Ujian HSK $level tinggal $days hari.',
+      days == 1 ? 'Your HSK $level exam is tomorrow.' : 'Your HSK $level exam is in $days days.',
+      'อีก $days วันสอบ HSK $level',
+      'Còn $days ngày nữa là thi HSK $level.',
+    );
+    return f == null
+        ? '$left ${_t('Ini yang paling penting hari ini.', 'This matters most today.', 'นี่คือสิ่งสำคัญที่สุดวันนี้', 'Đây là điều quan trọng nhất hôm nay.')}'
+        : '$left ${_t('Kita kejar $f dulu.', 'First we work on $f.', 'เรามาเน้น$fก่อน', 'Mình tập trung vào $f trước.')}';
+  }
+
+  /// the head without an exam near: the first piece of advice in a sentence, null when it has no finding of its own
+  String? headOf(CoachPart x) => switch (x.kind) {
+    CoachPartKind.weak => _t(
+      'Di simulasi, ${_skill(x.weak!.q)} paling sering bikin nilaimu turun.',
+      'In the mock exams, ${_skill(x.weak!.q)} costs you the most points.',
+      'ในข้อสอบจำลอง ${_skill(x.weak!.q)}ทำให้คุณเสียคะแนนมากที่สุด',
+      'Trong đề mô phỏng, ${_skill(x.weak!.q)} làm bạn mất điểm nhiều nhất.',
+    ),
+    CoachPartKind.gram => _t(
+      'Pola ${x.gram!.han} masih sering salah.',
+      'The ${x.gram!.han} pattern still goes wrong often.',
+      'รูปประโยค ${x.gram!.han} ยังผิดบ่อย',
+      'Mẫu câu ${x.gram!.han} vẫn hay sai.',
+    ),
+    CoachPartKind.missed => _t(
+      'Ada soal pelajaran yang perlu kamu coba lagi.',
+      'Some lesson questions are waiting for another try.',
+      'มีข้อในบทเรียนที่ควรลองใหม่',
+      'Có câu trong bài học cần bạn thử lại.',
+    ),
+    CoachPartKind.revisit => _t(
+      'Hari ini waktunya kembali ke satu bab.',
+      'Today is the day to go back to a chapter.',
+      'วันนี้ถึงเวลากลับไปทบทวนบทหนึ่ง',
+      'Hôm nay là lúc quay lại một bài.',
+    ),
+    _ => null,
+  };
+  String train(String q) => _t('Latih ${_skill(q)}', 'Practise ${_skill(q)}', 'ฝึก${_skill(q)}', 'Luyện ${_skill(q)}');
+  String whyWeak(int pct, int sims) => _t(
+    'Benar $pct% di $sims simulasi terakhir.',
+    '$pct% right in your last $sims mock exams.',
+    'ถูก $pct% ในข้อสอบจำลอง $sims ชุดล่าสุด',
+    'Đúng $pct% trong $sims đề mô phỏng gần nhất.',
+  );
+  String get safeMark => _t('Batas aman 60%', 'Safe mark 60%', 'ระดับปลอดภัย 60%', 'Mức an toàn 60%');
+  String pattern(String han) => _t('Pola $han', 'The $han pattern', 'รูปประโยค $han', 'Mẫu câu $han');
+  String whyGram(int wrong, int asked) => _t(
+    'Salah $wrong dari $asked kali.',
+    'Wrong $wrong of $asked times.',
+    'ผิด $wrong จาก $asked ครั้ง',
+    'Sai $wrong trên $asked lần.',
+  );
+  String whyPair(CoachCause c, CoachPair p) {
+    final n = _t('Tertukar ${p.n} kali.', p.n == 1 ? 'Mixed up once.' : 'Mixed up ${p.n} times.', 'สับสน ${p.n} ครั้ง', 'Nhầm ${p.n} lần.');
+    final d = switch (c) {
+      CoachCause.tone => _t('Bunyinya sama, nadanya beda.', 'Same sound, another tone.', 'เสียงเดียวกัน ต่างวรรณยุกต์', 'Cùng âm, khác thanh.'),
+      CoachCause.initial => _t('Bunyi awalnya mirip.', 'The first sounds are close.', 'เสียงต้นคล้ายกัน', 'Âm đầu gần giống.'),
+      CoachCause.finale => _t('Bunyi akhirnya mirip.', 'The endings are close.', 'เสียงท้ายคล้ายกัน', 'Âm cuối gần giống.'),
+      CoachCause.shape => _t('Hanzinya mirip.', 'The characters look alike.', 'ตัวอักษรคล้ายกัน', 'Chữ gần giống.'),
+    };
+    return '$n $d';
+  }
+  String missedT(int n, int lines) => lines >= n && n > 0
+      ? _t('Ucapkan lagi $n kalimat', n == 1 ? 'Say 1 line again' : 'Say $n lines again', 'พูดอีกครั้ง $n ประโยค', 'Nói lại $n câu')
+      : _t('Ulang $n soal pelajaran', n == 1 ? 'Redo 1 lesson question' : 'Redo $n lesson questions', 'ทำข้อในบทเรียนซ้ำ $n ข้อ', 'Làm lại $n câu trong bài');
+  String whyMissed(int n, int lines, String chapter) => lines >= n && n > 0
+      ? _t('Nilaimu belum 80 di $chapter.', 'Not yet 80 in $chapter.', 'ยังไม่ถึง 80 ใน $chapter', 'Chưa đạt 80 ở $chapter.')
+      : _t('Pernah salah di $chapter.', 'You missed them in $chapter.', 'เคยผิดใน $chapter', 'Từng sai ở $chapter.');
+  String revisitT(String chapter) => _t('Kembali ke $chapter', 'Back to $chapter', 'กลับไปที่ $chapter', 'Quay lại $chapter');
+  String get whyRevisit => _t('Cek apakah masih ingat', 'See whether it stayed', 'ดูว่ายังจำได้ไหม', 'Xem bạn còn nhớ không');
+  String get seeIt => _t('Lihat saran Laoshi', 'See Laoshi’s advice', 'ดูคำแนะนำของเหล่าซือ', 'Xem lời khuyên của Laoshi');
 
   // ---- today's practice
   String get today => _t('Latihan hari ini', 'Today’s practice', 'แบบฝึกวันนี้', 'Bài luyện hôm nay');

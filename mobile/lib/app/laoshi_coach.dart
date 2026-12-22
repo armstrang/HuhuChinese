@@ -1,6 +1,12 @@
 /// Laoshi Huhu's way of working (Dec 2026, Josh: "pusat kepintaran"): find what goes wrong in the learner's own
 /// answers, show the proof, put one practice together, look whether it helped, change the way when it did not.
 ///
+/// One brain for every piece of advice (23 Dec 2026, Josh: "kepintaran untuk rekomendasi"): [LaoshiCoach.plan] weighs
+/// what the app knows (mistakes in the log, the simulations, the grammar points, the lessons' missed questions and the
+/// lines said under 80, a revisit due, the words due, the exam's date) and keeps at most three parts, the heaviest
+/// first, each with its reason. Laoshi's page, the realm sheet and the look back read the same list; Home's Today card
+/// takes its revisit and its missed questions from the same two places.
+///
 /// Everything comes from the answer log on the phone; nothing is guessed: too few answers = no finding. What was tried
 /// and how it went is kept in `note['lh']['tr']` (a few numbers per finding, this phone only).
 library;
@@ -15,10 +21,14 @@ import '../engine/model.dart' show Item, LogE;
 import 'app.dart';
 import 'bct_engine.dart';
 import 'laoshi.dart';
+import 'chapter_quiz.dart' show QKind;
+import 'grammar.dart' show GPoint;
 import 'laoshi_counsel.dart';
-import 'lesson.dart' show LessonMarks;
+import 'lesson.dart' show LessonMarks, ReviewQueue;
+import 'native.dart' show Native;
 import 'runner.dart' show Pending, Run;
 import 'syllabus.dart';
+import 'weak.dart';
 
 /// what a wrong answer had in common with the right one
 enum CoachCause {
@@ -101,7 +111,30 @@ class CoachTrack {
   }
 }
 
-enum CoachPartKind { cause, due, easy, lesson, step }
+enum CoachPartKind {
+  cause, // two words mixed up
+  weak, // a kind of question weak in the simulations
+  due,
+  easy,
+  gram, // a grammar point that keeps going wrong
+  revisit, // a chapter's 回 is due
+  missed, // questions missed in a lesson, lines said under 80
+  lesson,
+  step, // agreed on in Tanya Laoshi
+}
+
+/// a grammar point that keeps going wrong: [wrong] of [asked] answers so far
+class CoachGram {
+  final GPoint p;
+  final int wrong, asked;
+  const CoachGram(this.p, this.wrong, this.asked);
+
+  /// what stands for it in a row: its word when it is a short one, else 法
+  String get han {
+    final k = p.keys.isEmpty ? '' : p.keys.first;
+    return k.isNotEmpty && k.length <= 2 ? k : '法';
+  }
+}
 
 /// one part of today's practice
 class CoachPart {
@@ -113,6 +146,13 @@ class CoachPart {
   final int heavyDay; // due: a full day ahead (index into the week), -1 = none
   final int heavyN;
   final LaoshiStep? step;
+  final Weak? weak;
+  final CoachGram? gram;
+  final String chapter; // revisit, missed: whose
+  final int lines; // missed: how many of [words] are lines to say
+
+  /// how much it matters today; the plan is in this order
+  final double weight;
   const CoachPart(
     this.kind,
     this.minutes, {
@@ -122,7 +162,15 @@ class CoachPart {
     this.heavyDay = -1,
     this.heavyN = 0,
     this.step,
+    this.weak,
+    this.gram,
+    this.chapter = '',
+    this.lines = 0,
+    this.weight = 0,
   });
+
+  /// its questions, asked in the round (the others open a page of their own)
+  bool get asks => items.isNotEmpty;
 }
 
 class CoachPlan {
@@ -131,7 +179,7 @@ class CoachPlan {
   const CoachPlan(this.parts, {this.light = false});
   int get minutes => parts.fold(0, (a, p) => a + p.minutes);
   List<Item> get items => [for (final p in parts) ...p.items];
-  CoachPart? get after => parts.where((p) => p.items.isEmpty).firstOrNull;
+  CoachPart? get after => parts.where((p) => !p.asks).firstOrNull;
 }
 
 /// what the end of a round says
@@ -148,6 +196,10 @@ class CoachResult {
   bool get worse => _pn != null && _pb != null && _pn! < _pb!;
   bool get strong => _pn != null && _pn! >= 80 && !better && !worse;
   final int due, dueRight;
+
+  /// the weak kind of question practised in it: which, right, asked
+  final String? weakQ;
+  final (int, int) weak;
   final Word? missed;
   final CoachPart? after;
   final int minutes;
@@ -160,6 +212,8 @@ class CoachResult {
     this.changed = false,
     this.due = 0,
     this.dueRight = 0,
+    this.weakQ,
+    this.weak = (0, 0),
     this.missed,
     this.after,
     this.minutes = 0,
@@ -433,10 +487,63 @@ class LaoshiCoach {
   }
 
   static CoachPlan plan(App a, LaoshiSnapshot snap, int minutes) =>
-      a.memo('coachPlan$minutes:${_sig(a)}', () => _plan(a, snap, minutes));
+      a.memo('coachPlan$minutes:${_sig(a)}:${_sigOf(a)}', () => _plan(a, snap, minutes));
+
+  /// what the plan reads outside the progress store (the notes, what loads after the first screen)
+  static String _sigOf(App a) =>
+      '${a.gram != null}|${a.note['wk']}|${LessonMarks.dueRevisit(a)}|${ReviewQueue.dueCount(a, talk: canTalk(a))}';
+
+  /// the phone can say lines back (as Home counts them)
+  static bool canTalk(App a) => Native.I.isAndroid || a.canListen;
+
+  /// days to the HSK exam the learner set, null without one (or once it is over)
+  static int? examDays(App a) {
+    final d = ready(a).days;
+    return d == null || d < 0 ? null : d;
+  }
+
+  /// the grammar point that goes wrong most: half or more of at least four answers, practised in the last 60 days and
+  /// not today
+  static CoachGram? gramOf(App a) {
+    final b = a.gram;
+    if (b == null) return null;
+    final lm = a.lm;
+    CoachGram? best;
+    var top = 0.0;
+    for (final e in a.gprog.j.entries) {
+      final n = a.gprog.n(e.key), wrong = n - (e.value[4]).toInt();
+      if (n < 4 || wrong * 2 < n || a.gprog.held(e.key)) continue;
+      final ago = lm.today() - lm.dayOf(e.value[2]);
+      if (ago < 1 || ago > 60) continue;
+      final p = b.byId[e.key];
+      if (p == null || p.nh || !p.practisable || (!a.band && p.l > 6)) continue;
+      // the share wrong, a little more for more answers behind it
+      final v = wrong / n + n.clamp(0, 12) / 100;
+      if (v > top) {
+        top = v;
+        best = CoachGram(p, wrong, n);
+      }
+    }
+    return best;
+  }
+
+  /// the kind of question weak in the simulations; it rests once it was practised today (here or in the session)
+  static Weak? weakToday(App a) {
+    final w = a.simWeak;
+    return w == null || w.level > (a.band ? 9 : 6) || a.note['wk'] == a.lm.today() ? null : w;
+  }
+
+  static List<Item> _weakItems(App a, Weak w, int n, Set<String> skip) {
+    final all = a.by(w.level).where((d) => !skip.contains(d.id)).toList();
+    final met = all.where((d) => a.lm.has(d.id)).toList();
+    final listen = w.q == 'l';
+    if (listen && !a.ttsOK) return const [];
+    // the words met at that level, or the whole level while there are too few of them
+    return a.lm.quizRound(met.length >= n ? met : all, n, w.q);
+  }
 
   /// the questions on the words of a finding
-  static CoachPart _causePart(App a, CoachCase found, int minutes, int Function(int) mins) {
+  static CoachPart _causePart(App a, CoachCase found, int minutes, int Function(int) mins, {double weight = 0}) {
     final way = found.way;
     final q = found.cause.sound ? (way == 0 && a.ttsOK ? 'l' : 's') : (way == 0 ? 'm' : 'f');
     final ws = <Word>[];
@@ -452,6 +559,7 @@ class LaoshiCoach {
       mins(ws.length),
       items: [for (final w in a.lm.spread(ws)) Item.q(w, q)],
       words: ws.length,
+      weight: weight,
     );
   }
 
@@ -479,37 +587,93 @@ class LaoshiCoach {
         ], light: true);
       }
     }
-    final parts = <CoachPart>[];
+    final exam = examDays(a);
+    // the nearer the exam, the more what it asks for counts
+    final near = exam == null ? 0.0 : (exam <= 30 ? 40.0 : (exam <= 90 ? 15.0 : 0.0));
     final used = <String>{};
+    final all = <CoachPart>[];
+
     final found = find(a);
     // its round of today is done: the pairs come back tomorrow, not twice in one day
     if (found != null && !restsToday(a, found.cause)) {
-      final part = _causePart(a, found, minutes, mins);
+      final w = 50.0 + math.min(30, 5 * found.n) + 20 * found.n / math.max(1, found.total);
+      final part = _causePart(a, found, minutes, mins, weight: w);
       used.addAll([for (final it in part.items) it.d.id]);
-      parts.add(part);
+      all.add(part);
     }
-    // the chapter's lesson, or what was agreed in Tanya Laoshi, closes a practice of ten minutes or more
-    CoachPart? last;
-    if (minutes >= 10) {
-      final pact = LaoshiCounsel.activePact(a)?.kind;
-      final want = switch (pact) {
-        CounselPactKind.grammar => 'hsk_gram',
-        CounselPactKind.speakCulture => 'hsk_talk',
-        CounselPactKind.examSprint => 'hsk_exam_pact',
-        CounselPactKind.toneEar => 'hsk_ear',
-        _ => null,
-      };
-      final step = want == null ? null : snap.steps.where((s) => s.id == want).firstOrNull;
-      final ch = SyllabusEngine.activeSnapshot(a).hskChapter;
-      if (step != null) {
-        last = CoachPart(CoachPartKind.step, step.minutes, step: step);
-      } else if (!a.bctMode && ch != null && !LessonMarks.finished(a, ch.id)) {
-        last = CoachPart(CoachPartKind.lesson, minutes >= 20 ? 6 : 4);
+
+    final weak = weakToday(a);
+    if (weak != null) {
+      final items = _weakItems(a, weak, (minutes * 60 * .35 / sec).floor().clamp(5, 20), used);
+      if (items.length >= 4) {
+        used.addAll([for (final it in items) it.d.id]);
+        all.add(
+          CoachPart(
+            CoachPartKind.weak,
+            mins(items.length),
+            items: items,
+            words: items.length,
+            weak: weak,
+            weight: 55 + (60 - weak.pct).clamp(0, 40) * .7 + near,
+          ),
+        );
       }
     }
-    final left = math.max(2, minutes - parts.fold(0, (x, p) => x + p.minutes) - (last?.minutes ?? 0));
-    final n = math.max(4, (left * 60 / sec).floor());
-    final write = LaoshiCounsel.activePact(a)?.kind == CounselPactKind.hanziWrite;
+
+    // what opens a page of its own: one of them at most, after the questions
+    final pages = <CoachPart>[];
+    final pact = LaoshiCounsel.activePact(a)?.kind;
+    final want = switch (pact) {
+      CounselPactKind.grammar => 'hsk_gram',
+      CounselPactKind.speakCulture => 'hsk_talk',
+      CounselPactKind.examSprint => 'hsk_exam_pact',
+      CounselPactKind.toneEar => 'hsk_ear',
+      _ => null,
+    };
+    final step = want == null ? null : snap.steps.where((s) => s.id == want).firstOrNull;
+    // agreed on in Tanya Laoshi: it goes before what the numbers say
+    if (step != null) pages.add(CoachPart(CoachPartKind.step, step.minutes, step: step, weight: 200));
+    if (!a.bctMode) {
+      final rv = LessonMarks.dueRevisit(a);
+      if (rv != null && rv.startsWith('h')) {
+        // Home's Today card asks for it too, and it alone gives the 好 seal
+        pages.add(CoachPart(CoachPartKind.revisit, 5, chapter: rv, weight: 90));
+      } else {
+        final by = ReviewQueue.dueByChapter(a, talk: canTalk(a))..removeWhere((id, _) => !id.startsWith('h'));
+        final id = ReviewQueue.nextChapter(a, talk: canTalk(a));
+        final keys = by[id];
+        if (id != null && keys != null) {
+          final n = math.min(keys.length, ReviewQueue.perRound);
+          pages.add(
+            CoachPart(
+              CoachPartKind.missed,
+              ReviewQueue.minutes(n),
+              chapter: id,
+              words: n,
+              lines: keys.take(n).where((k) => k.startsWith('$id|${QKind.shadow.name}|')).length,
+              weight: 55 + math.min(20, 2.5 * keys.length),
+            ),
+          );
+        }
+      }
+      final gram = gramOf(a);
+      if (gram != null) {
+        pages.add(
+          CoachPart(CoachPartKind.gram, 3, gram: gram, weight: 42 + 35 * gram.wrong / gram.asked + near * .4),
+        );
+      }
+      final ch = SyllabusEngine.activeSnapshot(a).hskChapter;
+      if (ch != null && !LessonMarks.finished(a, ch.id)) {
+        // two weeks before the exam what is known comes before what is new
+        final late = exam != null && exam <= 14;
+        pages.add(CoachPart(CoachPartKind.lesson, minutes >= 20 ? 6 : 4, weight: late ? 15 : 45));
+      }
+    }
+    pages.sort((x, y) => y.weight.compareTo(x.weight));
+    // five minutes are for the questions alone
+    if (pages.isNotEmpty && minutes >= 10) all.add(pages.first);
+
+    // words whose time has come always keep a place: without them the rest does not stay
     final soon = <(double, Word)>[];
     var due = 0;
     lm.mem.forEach((id, e) {
@@ -525,9 +689,15 @@ class LaoshiCoach {
         if (d != null && !today && d <= math.max(2, snap.cliffDay)) soon.add((d, w!));
       }
     });
-    soon.sort((x, y) => x.$1.compareTo(y.$1));
-    final ws = [for (final x in soon.take(n)) x.$2];
-    if (ws.isNotEmpty) {
+    all.sort((x, y) => y.weight.compareTo(x.weight));
+    final slots = minutes <= 5 ? 2 : 3;
+    final parts = all.take(soon.isEmpty ? slots : slots - 1).toList();
+    if (soon.isNotEmpty) {
+      final left = math.max(2, minutes - parts.fold(0, (x, p) => x + p.minutes));
+      final n = math.max(4, (left * 60 / sec).floor());
+      final write = pact == CounselPactKind.hanziWrite;
+      soon.sort((x, y) => x.$1.compareTo(y.$1));
+      final ws = [for (final x in soon.take(n)) x.$2];
       final heavy = due < ws.length && snap.cliffDay > 0;
       parts.add(
         CoachPart(
@@ -538,11 +708,15 @@ class LaoshiCoach {
           soon: due == 0,
           heavyDay: heavy ? snap.cliffDay : -1,
           heavyN: heavy ? snap.cliffCount : 0,
+          weight: due == 0 ? 46 : 48 + math.min(30, due * 1.5),
         ),
       );
     }
-    if (last != null) parts.add(last);
-    return CoachPlan(parts);
+    // nothing to ask: the page is the practice, however short the time
+    if (parts.isEmpty && pages.isNotEmpty) parts.add(pages.first);
+    parts.sort((x, y) => y.weight.compareTo(x.weight));
+    // the round asks its questions first; the page opens from its end
+    return CoachPlan([...parts.where((p) => p.asks), ...parts.where((p) => !p.asks)]);
   }
 
   /// starts the round (one round for all its questions); false when there is nothing to ask
@@ -572,7 +746,9 @@ class LaoshiCoach {
     if (c.result case final done?) return done;
     final found = c.found;
     final ids = {if (found != null) for (final p in found.pairs) ...[p.a.id, p.b.id]};
-    var right = 0, asked = 0, due = 0, dueRight = 0;
+    final weak = c.plan.parts.where((p) => p.kind == CoachPartKind.weak).firstOrNull;
+    final weakIds = {if (weak != null) for (final it in weak.items) it.d.id};
+    var right = 0, asked = 0, due = 0, dueRight = 0, wAsked = 0, wRight = 0;
     Word? missed;
     final seen = <String>{};
     for (final it in r.items) {
@@ -581,6 +757,9 @@ class LaoshiCoach {
       if (ids.contains(it.d.id)) {
         asked++;
         if (it.ok!) right++;
+      } else if (weakIds.contains(it.d.id)) {
+        wAsked++;
+        if (it.ok!) wRight++;
       } else {
         due++;
         if (it.ok!) {
@@ -590,7 +769,12 @@ class LaoshiCoach {
         }
       }
     }
-    _markDone(a, right + dueRight, asked + due);
+    _markDone(a, right + dueRight + wRight, asked + due + wAsked);
+    if (wAsked > 0) {
+      // as in the day's session: once a day is enough
+      a.note['wk'] = a.lm.today();
+      a.saveNote();
+    }
     var before = (0, 0);
     var solved = false, changed = false;
     if (found != null && asked > 0) {
@@ -605,6 +789,8 @@ class LaoshiCoach {
       changed: changed,
       due: due,
       dueRight: dueRight,
+      weakQ: wAsked > 0 ? weak!.weak!.q : null,
+      weak: (wRight, wAsked),
       missed: missed,
       after: c.plan.after,
       minutes: math.max(1, ((r.t1 ?? DateTime.now().millisecondsSinceEpoch) - r.t0) ~/ 60000),

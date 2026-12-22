@@ -371,6 +371,17 @@ extension on _LaoshiScreenState {
         : light
         ? (gap >= 2 && LaoshiEngine.energyOf(app) != LaoshiEnergy.tired ? cc.headBack(gap) : cc.headLight)
         : cc.headFew;
+    // HSK: the head says what comes first of today's advice, and the exam when it is near
+    final plan = bct || newbie || light || done != null ? null : LaoshiCoach.plan(app, snap, LaoshiCoach.minutesOf(app));
+    final first = plan?.parts.firstOrNull;
+    final exam = LaoshiCoach.examDays(app);
+    final advice = first == null
+        ? null
+        : exam != null && exam <= 90
+        ? cc.headExam(LaoshiCoach.ready(app).level, exam, first)
+        : first.kind == CoachPartKind.cause
+        ? null
+        : cc.headOf(first);
     final last = LaoshiCoach.lastResult(app, bct: bct);
     final rl = LaoshiCoach.ready(app).level;
     return _page(context, LaoshiCopy(app.lang).brand, [
@@ -387,12 +398,13 @@ extension on _LaoshiScreenState {
                   children: [
                     const _HuhuFace(74),
                     const SizedBox(width: 13),
-                    Expanded(child: Text(head, style: F.s(19, w: FontWeight.w800, c: p.fg, h: 1.3))),
+                    Expanded(child: Text(advice ?? head, style: F.s(19, w: FontWeight.w800, c: p.fg, h: 1.3))),
                   ],
                 ),
               ),
             ),
-            if (found != null) ...[
+            // HSK shows the pair as a row of today's advice (its proof a tap away); BCT keeps the card
+            if (found != null && (bct || done != null)) ...[
               Paper(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
                 child: Column(
@@ -427,7 +439,7 @@ extension on _LaoshiScreenState {
                 ),
               ),
               const SizedBox(height: 12),
-            ] else if (done == null && !bct && !newbie && !light) ...[
+            ] else if (done == null && !bct && !newbie && !light && (first == null || first.kind == CoachPartKind.lesson)) ...[
               Paper(child: Text(cc.fewLine, style: F.s(14.5, c: p.soft, h: 1.45))),
               const SizedBox(height: 12),
             ],
@@ -487,8 +499,6 @@ extension on _LaoshiScreenState {
     // everything of today is behind the learner
     if (again && plan.parts.isEmpty) return const SizedBox();
     final tired = LaoshiEngine.energyOf(app) == LaoshiEnergy.tired;
-    final ch = SyllabusEngine.activeSnapshot(app).hskChapter?.titleOf(app.lang) ?? '';
-    final found = LaoshiCoach.find(app);
     final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
     final pick = Row(
       mainAxisSize: MainAxisSize.min,
@@ -507,22 +517,20 @@ extension on _LaoshiScreenState {
         Text(cc.minutes, style: F.s(14, c: p.soft)),
       ],
     );
-    final title = Semantics(header: true, child: Text(again ? cc.moreToday : cc.today, style: F.s(18, w: FontWeight.w800, c: p.fg)));
-    (String, String) say(CoachPart x) => switch (x.kind) {
-      CoachPartKind.cause => (
-        cc.tellApart(found!.pairs.first.a.h, found.pairs.first.b.h),
-        found.way == 1 ? cc.whyOther : cc.whyCause,
-      ),
-      CoachPartKind.easy => (cc.review(x.words), cc.easyWhy),
-      CoachPartKind.due => (
-        cc.review(x.words),
-        x.heavyDay > 0
-            ? cc.whyHeavy(cc.day(AdvStats.isoWeekdayOf(app.memo('advStats', () => AdvStats.compute(app.lm)).todayEpochDay + x.heavyDay)), x.heavyN)
-            : (x.soon ? cc.whySoon : cc.whyDue),
-      ),
-      CoachPartKind.lesson => (cc.goOn(ch), cc.whyLesson),
-      CoachPartKind.step => (x.step!.title, x.step!.detail),
-    };
+    final title = Semantics(header: true, child: Text(again ? cc.moreToday : (plan.light ? cc.today : cc.adviceToday), style: F.s(18, w: FontWeight.w800, c: p.fg)));
+    Widget row(CoachPart x, bool last) {
+      final (han, title, why) = coachPartText(x);
+      return _Why(
+        han: han,
+        title: title,
+        sub: why,
+        end: cc.min(x.minutes),
+        bar: x.kind == CoachPartKind.weak ? x.weak!.pct : null,
+        last: last,
+        onTap: x.kind == CoachPartKind.cause ? () => _open(LaoshiView.proof) : null,
+      );
+    }
+
     return Paper(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
       child: Column(
@@ -537,14 +545,7 @@ extension on _LaoshiScreenState {
           ] else
             Row(children: [Expanded(child: title), pick]),
           const SizedBox(height: 4),
-          for (final (i, x) in plan.parts.indexed)
-            _LRow(
-              lead: _Num(i + 1),
-              title: say(x).$1,
-              sub: say(x).$2,
-              end: cc.min(x.minutes),
-              last: i == plan.parts.length - 1,
-            ),
+          for (final (i, x) in plan.parts.indexed) row(x, i == plan.parts.length - 1),
           const SizedBox(height: 8),
           MainBtn(
             cc.start(plan.minutes),
@@ -923,15 +924,160 @@ void startBctCoach(CoachCase found) {
   app.go('home');
 }
 
-/// opens what comes after the questions: the chapter's lesson, or the step agreed on
+/// opens what comes after the questions: a lesson, its revisit or its missed questions, a pattern's page, or the step
+/// agreed on
 void openCoachPart(BuildContext context, CoachPart x, Future<void> Function(LaoshiAction, {String? payload, List<Word> words}) run) {
-  if (x.kind == CoachPartKind.lesson) {
-    final ch = SyllabusEngine.activeSnapshot(app).hskChapter;
-    if (ch != null) LessonNav.open(app, ch.id);
-    return;
+  switch (x.kind) {
+    case CoachPartKind.lesson:
+      final ch = SyllabusEngine.activeSnapshot(app).hskChapter;
+      if (ch != null) LessonNav.open(app, ch.id);
+    case CoachPartKind.revisit:
+      LessonNav.open(app, x.chapter, revisit: true);
+    case CoachPartKind.missed:
+      LessonNav.open(app, x.chapter, review: true);
+    case CoachPartKind.gram:
+      app.setStudy('hsk');
+      app.gramLevel = x.gram!.p.l;
+      app.gramPoint = x.gram!.p.id;
+      app.go('grammar');
+    default:
+      final s = x.step;
+      if (s != null) run(s.action, payload: s.payload, words: s.targetWords);
   }
-  final s = x.step;
-  if (s != null) run(s.action, payload: s.payload, words: s.targetWords);
+}
+
+/// a part of today's advice in words: its sign, what to do, why
+(String, String, String) coachPartText(CoachPart x) {
+  final cc = CoachCopy(app.lang);
+  String chapter() => lessonChapter(app, x.chapter)?.titleOf(app.lang) ?? '';
+  switch (x.kind) {
+    case CoachPartKind.cause:
+      final found = LaoshiCoach.find(app);
+      final pair = found?.pairs.first;
+      if (found == null || pair == null) return ('音', cc.review(x.words), cc.whyCause);
+      return (
+        found.cause.sound ? '音' : '形',
+        cc.tellApart(pair.a.h, pair.b.h),
+        found.way == 1 ? cc.whyOther : cc.whyPair(found.cause, pair),
+      );
+    case CoachPartKind.weak:
+      final w = x.weak!;
+      final han = switch (w.q) {
+        'l' => '听',
+        'c' => '句',
+        'f' => '写',
+        't' => '读',
+        _ => '词',
+      };
+      return (han, cc.train(w.q), cc.whyWeak(w.pct, w.sims));
+    case CoachPartKind.easy:
+      return ('词', cc.review(x.words), cc.easyWhy);
+    case CoachPartKind.due:
+      final why = x.heavyDay > 0
+          ? cc.whyHeavy(
+              cc.day(AdvStats.isoWeekdayOf(app.memo('advStats', () => AdvStats.compute(app.lm)).todayEpochDay + x.heavyDay)),
+              x.heavyN,
+            )
+          : (x.soon ? cc.whySoon : cc.whyDue);
+      return ('词', cc.review(x.words), why);
+    case CoachPartKind.gram:
+      return (x.gram!.han, cc.pattern(x.gram!.han == '法' ? x.gram!.p.zh : x.gram!.han), cc.whyGram(x.gram!.wrong, x.gram!.asked));
+    case CoachPartKind.revisit:
+      return ('回', cc.revisitT(chapter()), cc.whyRevisit);
+    case CoachPartKind.missed:
+      return (x.lines >= x.words ? '说' : '回', cc.missedT(x.words, x.lines), cc.whyMissed(x.words, x.lines, chapter()));
+    case CoachPartKind.lesson:
+      return ('课', cc.goOn(SyllabusEngine.activeSnapshot(app).hskChapter?.titleOf(app.lang) ?? ''), cc.whyLesson);
+    case CoachPartKind.step:
+      return ('学', x.step!.title, x.step!.detail);
+  }
+}
+
+/// one piece of advice: its sign, what to do and for how long, why; [bar] = a result in % against the 60 % mark
+class _Why extends StatelessWidget {
+  final String han, title, sub, end;
+  final int? bar;
+  final bool last;
+  final VoidCallback? onTap;
+  const _Why({required this.han, required this.title, required this.sub, required this.end, this.bar, this.last = false, this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    final b = bar;
+    final body = Container(
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: last ? null : BoxDecoration(border: Border(bottom: BorderSide(color: p.line))),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(
+            child: Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(13)),
+              child: Text(
+                han,
+                textScaler: TextScaler.noScaling,
+                locale: const Locale('zh', 'CN'),
+                style: F.s(han.length > 1 ? 16 : 21, family: F.hz, w: FontWeight.w700, c: p.sky.onPc, h: 1.1),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: Text(title, style: F.s(16.5, w: FontWeight.w800, c: p.fg, h: 1.25))),
+                    const SizedBox(width: 10),
+                    Text(end, style: F.s(14, c: p.soft, h: 1.45)),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Expanded(child: Text(sub, style: F.s(14.5, c: p.soft, h: 1.4))),
+                    if (onTap != null) Icon2(I.chevRight, size: 17, color: p.soft),
+                  ],
+                ),
+                if (b != null) ...[
+                  const SizedBox(height: 7),
+                  LayoutBuilder(
+                    builder: (context, bc) => SizedBox(
+                      height: 14,
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            top: 4,
+                            child: FillBar(value: (b / 100).clamp(0.0, 1.0), color: p.bad, track: p.fgA(.10), height: 6),
+                          ),
+                          Positioned(left: bc.maxWidth * .6 - 1, top: 0, bottom: 0, child: Container(width: 2, color: p.fg)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Align(
+                    alignment: const Alignment(.35, 0),
+                    child: Text(CoachCopy(app.lang).safeMark, style: F.s(13, c: p.soft)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (onTap == null) return MergeSemantics(child: body);
+    return Press(onTap: onTap, scale: .985, label: '$title, $end, $sub', child: body);
+  }
 }
 
 /// the end of a round Laoshi put together: did it help, what was reviewed, what comes next
@@ -947,12 +1093,11 @@ class LaoshiDone extends StatelessWidget {
     final x = LaoshiCoach.finish(app, r);
     final mq = MediaQuery.of(context);
     final side = math.max(16.0, (mq.size.width - 640) / 2);
-    final ch = SyllabusEngine.activeSnapshot(app).hskChapter?.titleOf(app.lang) ?? '';
     final snap = LaoshiEngine.compute(app, bctMode: false);
     final dueNext = snap.forecast7.length > 1 ? snap.forecast7[1] : 0;
     final pair = x.pairs.firstOrNull;
     final after = x.after;
-    final afterT = after == null ? null : (after.kind == CoachPartKind.lesson ? cc.goOn(ch) : after.step?.title);
+    final afterT = after == null ? null : coachPartText(after).$2;
     Widget dots(String name, (int, int) v) => MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.only(top: 12),
@@ -973,7 +1118,7 @@ class LaoshiDone extends StatelessWidget {
                   spacing: 5,
                   runSpacing: 5,
                   children: [
-                    for (var i = 0; i < math.min(10, v.$2); i++)
+                    for (var i = 0; i < math.min(20, v.$2); i++)
                       Container(
                         width: 16,
                         height: 16,
@@ -1050,6 +1195,18 @@ class LaoshiDone extends StatelessWidget {
                       ],
                     ),
                   ),
+                if (x.weakQ != null) ...[
+                  const SizedBox(height: 12),
+                  Paper(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(cc.train(x.weakQ!), style: F.s(17, w: FontWeight.w800, c: p.fg)),
+                        dots(cc.now, x.weak),
+                      ],
+                    ),
+                  ),
+                ],
                 if (x.due > 0) ...[
                   const SizedBox(height: 12),
                   Paper(

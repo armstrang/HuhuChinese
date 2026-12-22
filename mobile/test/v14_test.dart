@@ -16,6 +16,7 @@ import 'package:xueci/ui/sky.dart';
 import 'package:xueci/ui/splash.dart' show splashReplay, splashPlaying;
 import 'package:xueci/ui/theme.dart';
 import 'package:xueci/ui/bct_tower.dart';
+import 'package:xueci/ui/laoshi.dart' show LaoshiSign;
 import 'package:xueci/ui/niaga.dart';
 import 'package:xueci/data/bct_topics.dart';
 import 'package:xueci/ui/hskk.dart' show hskkHubMode;
@@ -383,8 +384,18 @@ void main() {
     for (var i = 0; i < 60; i++) {
       await t.pump(const Duration(milliseconds: 50));
     }
-    // the tower turns into the city
-    await t.tap(find.bySemanticsLabel(RegExp('^${app.t.brTitle}')).first);
+    // the building is Laoshi Huhu's
+    await t.tap(find.byType(LaoshiSign).last);
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    expect(app.screen, 'laoshi');
+    app.go('home');
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    // from the seal the tower turns into the city
+    await t.tap(find.bySemanticsLabel(RegExp('^${app.t.bstTitle} ·')).first);
     var shots = 0;
     var mid = false;
     for (var i = 0; i < 30; i++) {

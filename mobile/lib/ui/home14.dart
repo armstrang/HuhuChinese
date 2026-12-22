@@ -665,35 +665,45 @@ class _HomeOrb extends StatelessWidget {
     final st = app.realmStage(r);
     final n = r == 0 ? 16 : 150, stage = st?.i ?? 0;
     final t = app.t;
-    final copy = LaoshiCopy(app.lang);
+    final small = size < 160;
     return NoPager(
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          SizedBox.square(
-            dimension: size,
-            // the orb flies into Laoshi Huhu (Flight); it is hidden here while its copy is on the way
-            child: ValueListenableBuilder<double?>(
-              valueListenable: Flight.t,
-              builder: (c, v, child) => Opacity(opacity: v == null ? 1 : 0, child: child),
-              child: LaoshiOrbAura(
-                mood: LaoshiEngine.moodOf(app),
-                pad: 4,
-                child: Builder(
-                  builder: (c) => WordOrb(
-                    count: n,
-                    home: true,
-                    realm: r,
-                    stage: stage,
-                    semanticsLabel: '${copy.brand}, ${t.orbL(app.fmt(n))}',
-                    onTap: () => Flight.orbToLaoshi(c, realm: r, stage: stage, count: n),
+      child: Builder(
+        // the box the flight starts from is the orb's own
+        builder: (c) {
+          void open() => Flight.orbToLaoshi(c, realm: r, stage: stage, count: n);
+          return Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              SizedBox.square(
+                dimension: size,
+                // the orb flies into Laoshi Huhu (Flight); it is hidden here while its copy is on the way
+                child: ValueListenableBuilder<double?>(
+                  valueListenable: Flight.t,
+                  builder: (c, v, child) => Opacity(opacity: v == null ? 1 : 0, child: child),
+                  child: LaoshiOrbAura(
+                    mood: LaoshiEngine.moodOf(app),
+                    pad: 4,
+                    child: WordOrb(
+                      count: n,
+                      home: true,
+                      realm: r,
+                      stage: stage,
+                      semanticsLabel: '${LaoshiCopy(app.lang).orbSemantics}, ${t.orbL(app.fmt(n))}',
+                      onTap: open,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-        ],
+              // whose orb this is (Josh, 23 Dec 2026); the orb carries the label for TalkBack
+              Positioned(
+                right: small ? 0 : 4,
+                bottom: -4,
+                child: ExcludeSemantics(child: Press(onTap: open, scale: .96, child: LaoshiSign(small: small))),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

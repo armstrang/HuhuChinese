@@ -5,7 +5,9 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/laoshi.dart';
 import 'package:xueci/app/laoshi_coach.dart';
 import 'package:xueci/app/laoshi_coach_i18n.dart';
+import 'package:xueci/app/native.dart';
 import 'package:xueci/data/words.dart';
+import 'package:xueci/engine/learn.dart' show LM;
 import 'package:xueci/engine/model.dart' show LogE;
 import 'package:xueci/ui/hskk.dart' show hskkHubMode;
 import 'package:xueci/ui/bct_study.dart';
@@ -44,8 +46,61 @@ void mixUp(App a) {
   a.store.progressVer++;
 }
 
+/// everything Laoshi's advice reads: an exam in 20 days, listening weak in two simulations, a pattern that keeps going
+/// wrong, lesson questions missed yesterday
+void troubles(App a, {int exam = 20, bool gram = true, bool queue = true, bool weak = true}) {
+  final lm = a.lm, now = lm.now();
+  Native.I.ttsTest = 'ready'; // a phone with a voice: listening can be practised
+  addTearDown(() => Native.I.ttsTest = 'missing');
+  lm.goal = {'t': 'exam', 'lv': 3, 'date': LM.isoDay(lm.dayAfter(exam)), 'pace': 'auto'};
+  if (weak) {
+    lm.mocks = [
+      for (final k in [9, 2])
+        [now - k * 1440, 3, 180, 300, [48, 70, 62], 3000, 0, {'dq': [9, 20], 'rq': [16, 20], 'py': [9, 10]}],
+    ];
+  }
+  if (gram) {
+    final p = a.gram!.pts.firstWhere((x) => x.l == 3 && !x.nh && x.practisable && x.keys.contains('把'));
+    a.gprog.j[p.id] = [6, 1.2, now - 2 * 1440, 6, 2];
+  }
+  if (queue) {
+    final t = lm.today();
+    a.note['lq'] = {
+      for (var i = 0; i < 4; i++)
+        'h2-01|mean|q$i||': {'c': 'h2-01', 'i': {'k': 'mean', 'a': 'q$i'}, 'n': 0, 'd': t, 'l': t - 1, 'm': 1},
+    };
+  }
+  a.store.progressVer++;
+}
+
 void main() {
   setUpAll(loadFonts);
+
+  for (final (name, ui, size, scale) in _looks) {
+    testWidgets('advice $name', (t) async {
+      await t.runAsync(() async {
+        await bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'th' : 'id');
+        await app.ensureGram();
+      });
+      mixUp(app);
+      troubles(app);
+      app.changed();
+      await shot(t, 'rd-adv-$name', size: size, fs: scale, before: () => app.go('laoshi'));
+      app.note.remove('lq');
+      troubles(app, queue: false, weak: false);
+      app.lm.mocks = [];
+      app.store.progressVer++;
+      app.changed();
+      await shot(t, 'rd-adv-gram-$name', size: size, fs: scale, before: () => app.go('laoshi'));
+      app.go('home');
+      await shot(t, 'rd-realm-$name', size: size, fs: scale, act: () async {
+        app.openRealm!(navKey.currentContext!);
+        for (var i = 0; i < 20; i++) {
+          await t.pump(const Duration(milliseconds: 40));
+        }
+      });
+    });
+  }
 
   for (final (name, ui, size, scale) in _looks) {
     testWidgets('quiz $name', (t) async {
@@ -120,9 +175,12 @@ void main() {
       app.changed();
       await shot(t, 'rd-lh-main-$name', size: size, fs: scale, before: () => app.go('laoshi'));
       await shot(t, 'rd-lh-proof-$name', size: size, fs: scale, act: () async {
-        await t.ensureVisible(find.text(cc.seeProof));
+        // the pair is a row of today's advice; a tap shows its proof
+        final pair = LaoshiCoach.find(app)!.pairs.first;
+        final row = find.text(cc.tellApart(pair.a.h, pair.b.h));
+        await t.ensureVisible(row);
         await steps(t, 4);
-        await t.tap(find.text(cc.seeProof));
+        await t.tap(row);
         await steps(t);
       });
       await shot(t, 'rd-lh-ready-$name', size: size, fs: scale, before: () => app.go('laoshi'), act: () async {
