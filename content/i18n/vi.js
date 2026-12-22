@@ -377,7 +377,7 @@ I18N.vi = {
   testLocked: 'Đã dùng lượt kiểm tra của tuần này',
   testWhy:
     'Mỗi tuần một bài kiểm tra (xếp cấp hoặc đột phá). Một tuần cho trí nhớ thời gian lớn lên, nên lần sau sẽ thấy tiến bộ thật.',
-  soulMore: 'Xem thêm',
+  soulMore: 'Mở Thức Hải',
   soulGo: 'Thức Hải',
   soulT: '识海 · Thức Hải',
   btT: 'Đột phá',
@@ -1575,6 +1575,8 @@ Object.assign(I18N.vi, {
   rwNewN: n => `${n} phần thưởng mới`,
   rwOpenAll: 'Xem bộ sưu tập',
   rwNote: 'Phần thưởng không quay số và không mua được; tất cả đến từ việc luyện tập của bạn. Phần thưởng 护法 là lời cảm ơn dành cho người ủng hộ và không tính ở đây.',
+  rwHave: 'Đã nhận được',
+  rwNear: 'Sắp nhận được',
   rwCharmT: 'Bùa hộ mệnh',
   rwCharm: n => `Bùa: ${n} trên 2`,
   rwCharmWhy: 'Cứ 30 ngày chuỗi bạn được một lá bùa (giữ tối đa 2). Nếu bỏ lỡ một ngày và ngày nghỉ của tuần đó đã dùng, một lá bùa sẽ giữ chuỗi ngày cho bạn.',
@@ -1653,7 +1655,7 @@ Object.assign(I18N.vi, {
   pcWords: n => `${n} từ`,
   pcSolid: n => `${n} vững`,
   pcGrow: 'Đang lớn',
-  pcStats: 'Thống kê',
+  pcStats: 'Xem toàn bộ thống kê',
   pcPt: 'Kiểm tra xếp lớp',
   rwPatronOn: 'Cảm ơn bạn đã là 护法. Huy hiệu và cả bốn danh hiệu là của bạn, và bạn có thể mang danh hiệu.',
   rwPatronOff: 'Lời cảm ơn dành cho người ủng hộ: một huy hiệu và bốn danh hiệu. Bất kỳ khoản ủng hộ nào cũng mở tất cả. Không bài luyện nào bị khóa.',
@@ -1673,7 +1675,6 @@ Object.assign(I18N.vi, {
 // --- bab-hidup: p0 ---
 Object.assign(I18N.vi, {
   // one-line explanations of the interface's plain names, each shown once (lib/app/term_help.dart)
-  termMap: "Bản đồ bài: mọi bài trong cấp của bạn, theo thứ tự.",
   termJump: "Đổi cấp: bài kiểm tra ngắn đưa bạn đến đúng cấp nếu bạn đã tiến bộ ngoài ứng dụng.",
   termDone: "Đã xong: bạn đã nắm từ, mẫu câu và hội thoại của bài đó.",
   // the hidden review mode for Josh (seven taps on About's heading; lib/ui/review_sheet.dart)

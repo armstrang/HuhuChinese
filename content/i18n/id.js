@@ -387,7 +387,7 @@ I18N.id = {
   testLocked: 'Jatah tes minggu ini sudah terpakai',
   testWhy:
     'Satu tes seminggu, entah penempatan atau terobosan. Seminggu itu memberi waktu ingatanmu tumbuh, jadi tes berikutnya benar-benar memperlihatkan kemajuan.',
-  soulMore: 'Lihat lebih lanjut',
+  soulMore: 'Buka Lautan Jiwa',
   soulGo: 'Lautan Jiwa',
   soulT: '识海 · Lautan Jiwa',
   btT: 'Terobosan',
@@ -1594,6 +1594,8 @@ Object.assign(I18N.id, {
   rwNewN: n => `${n} hadiah baru`,
   rwOpenAll: 'Lihat koleksi',
   rwNote: 'Hadiah tidak diundi dan tidak bisa dibeli; semuanya dari latihanmu. Penghargaan 护法 adalah tanda terima kasih untuk donatur dan tidak dihitung di sini.',
+  rwHave: 'Sudah kamu dapat',
+  rwNear: 'Hampir dapat',
   rwCharmT: 'Jimat',
   rwCharm: n => `Jimat: ${n} dari 2`,
   rwCharmWhy: 'Setiap 30 hari streak, kamu dapat satu jimat (paling banyak 2). Kalau satu hari terlewat dan jatah libur minggu itu sudah terpakai, satu jimat menjaga streak-mu.',
@@ -1672,7 +1674,7 @@ Object.assign(I18N.id, {
   pcWords: n => `${n} kata`,
   pcSolid: n => `${n} kokoh`,
   pcGrow: 'Tumbuh',
-  pcStats: 'Statistik',
+  pcStats: 'Lihat statistik lengkap',
   pcPt: 'Tes penempatan',
   rwPatronOn: 'Terima kasih sudah menjadi 护法. Lencana dan keempat gelar ini milikmu, dan gelarnya bisa kamu pakai.',
   rwPatronOff: 'Penghargaan untuk donatur: satu lencana dan empat gelar. Semuanya terbuka dengan donasi apa pun. Tidak ada latihan yang dikunci.',
@@ -1692,7 +1694,6 @@ Object.assign(I18N.id, {
 // --- bab-hidup: p0 ---
 Object.assign(I18N.id, {
   // one-line explanations of the interface's plain names, each shown once (lib/app/term_help.dart)
-  termMap: "Peta Bab: semua bab di levelmu, urut dari awal sampai akhir.",
   termJump: "Pindah level: tes singkat untuk pindah ke level yang pas kalau kemampuanmu naik di luar aplikasi.",
   termDone: "Selesai: kata, pola, dan dialog bab itu sudah kamu kuasai.",
   // the hidden review mode for Josh (seven taps on About's heading; lib/ui/review_sheet.dart)

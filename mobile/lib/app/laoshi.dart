@@ -238,16 +238,6 @@ class LaoshiEngine {
     a.saveNote();
   }
 
-  static bool hintSeen(App a) => _lhMap(a)['hint'] == 1;
-
-  static void markHintSeen(App a) {
-    final m = _lhMap(a);
-    if (m['hint'] == 1) return;
-    m['hint'] = 1;
-    _saveLh(a, m);
-    a.changed();
-  }
-
   static LaoshiEnergy energyOf(App a) {
     final m = _lhMap(a);
     final e = m['e'];

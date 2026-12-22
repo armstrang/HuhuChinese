@@ -49,18 +49,36 @@ class SyllabusCopy {
     'สำเร็จ $done/$total · เสียง พินอิน และขีด · ~4 นาที',
     'Xong $done/$total · Thanh điệu, Pinyin & Nét · ~4 phút',
   );
-  String chapterMeta(int done, int newW, int revW, int mins) => _t(
-    '$done/3 tuntas · $newW kata bab · $revW ulas · ~$mins mnt',
-    '$done/3 done · $newW chapter words · $revW review · ~$mins min',
-    'ผ่าน $done/3 · คำใหม่ $newW · ทบทวน $revW · ~$mins นาที',
-    'Xong $done/3 · $newW từ bài · $revW ôn · ~$mins phút',
+  String chapterMeta(int done, int mins) => _t(
+    '$done/3 tuntas · ~$mins mnt',
+    '$done/3 done · ~$mins min',
+    'ผ่าน $done/3 · ~$mins นาที',
+    'Xong $done/3 · ~$mins phút',
   );
-  /// the same line while the chapter's guided lesson is under way: its stages passed, not the three unlock pillars
-  String lessonMeta(int done, int total, int newW, int revW, int mins) => _t(
-    'Langkah $done/$total · $newW kata bab · $revW ulas · ~$mins mnt',
-    'Step $done/$total · $newW chapter words · $revW review · ~$mins min',
-    'ขั้น $done/$total · คำใหม่ $newW · ทบทวน $revW · ~$mins นาที',
-    'Bước $done/$total · $newW từ bài · $revW ôn · ~$mins phút',
+  /// the same line while the chapter's guided lesson is under way: the stage it stands at, not the unlock pillars
+  String lessonMeta(int at, int total, int mins) => _t(
+    'Langkah $at dari $total · ~$mins mnt',
+    'Step $at of $total · ~$mins min',
+    'ขั้น $at จาก $total · ~$mins นาที',
+    'Bước $at/$total · ~$mins phút',
+  );
+  /// the chapter page: the lesson's stage to do now, or all of them passed
+  String stepAt(int at, int total, String name) => _t(
+    'Langkah $at dari $total · $name',
+    'Step $at of $total · $name',
+    'ขั้น $at จาก $total · $name',
+    'Bước $at/$total · $name',
+  );
+  String stepsAll(int total) => _t('$total langkah selesai', 'All $total steps done', 'ครบ $total ขั้นแล้ว', 'Đã xong $total bước');
+  String get trainVocab => _t('Latih kosakata', 'Practise the words', 'ฝึกคำศัพท์', 'Luyện từ vựng');
+  String get trainGrammar => _t('Latih tata bahasa', 'Practise the grammar', 'ฝึกไวยากรณ์', 'Luyện ngữ pháp');
+  String get trainMission => _t('Misi bicara', 'Speaking mission', 'ภารกิจพูด', 'Nhiệm vụ nói');
+  String get trainMissionSub => _t('Pakai dialog ini dengan kata-katamu', 'Use this dialogue in your own words', 'ใช้บทสนทนานี้ด้วยคำของคุณ', 'Dùng hội thoại này theo lời của bạn');
+  String shadowLocked(int n) => _t(
+    '$n percakapan · terbuka setelah langkah Tiru',
+    n == 1 ? '1 conversation · opens after the Repeat step' : '$n conversations · open after the Repeat step',
+    '$n บทสนทนา · เปิดหลังขั้นพูดตาม',
+    '$n hội thoại · mở sau bước Nhắc lại',
   );
   String bctMeta(int done, int dueW, int mins) => _t(
     '$done/3 tuntas · $dueW kata bisnis · ~$mins mnt',

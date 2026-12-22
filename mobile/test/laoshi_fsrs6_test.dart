@@ -104,7 +104,6 @@ void main() {
         final c = LaoshiCopy(lang);
         final samples = [
           c.brand,
-          c.homeHint,
           c.orbSemantics,
           c.verdictNewbieHsk(),
           c.verdictNewbieBct(),

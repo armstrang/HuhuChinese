@@ -13,6 +13,7 @@ import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/shadow.dart';
 import 'package:xueci/app/syllabus.dart';
+import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/data/progress_marks.dart';
 import 'package:xueci/ui/glass.dart' show noBlur, Press;
 import 'package:xueci/ui/lesson/shadow_section.dart';
@@ -162,9 +163,12 @@ void main() {
     ));
     await _pumps(t);
     expect(find.text(app.t.shTitle), findsOneWidget);
-    expect(find.text(app.t.shLocked), findsNWidgets(talks.length));
+    // locked: one row for all of them, which says what opens them (22 Dec 2026)
+    final locked = SyllabusCopy(app.lang).shadowLocked(talks.length);
+    expect(find.text(locked), findsOneWidget);
+    expect(find.text(talks.first.titleIn(app.lang)), findsNothing);
     app.toastV.value = null;
-    await t.tap(find.text(talks.first.titleIn(app.lang)));
+    await t.tap(find.text(locked));
     await t.pump();
     expect(app.toastV.value?.msg, app.t.shLockedMsg);
     expect(find.byType(ShadowTalkScreen), findsNothing, reason: 'a locked talk does not open');
@@ -181,7 +185,7 @@ void main() {
       ),
     ));
     await _pumps(t);
-    expect(find.text(app.t.shLocked), findsNothing);
+    expect(find.text(locked), findsNothing);
     expect(find.text(app.t.shNew), findsNWidgets(talks.length));
     ShadowMarks.finished(app, talks.first.id, 87);
     navKey.currentState!.pop();

@@ -1,7 +1,7 @@
 /// Home v14 "Kabut Hidup" (phones): the painting is the head of the screen and the information floats on it in mist
 /// glass; below it, tidy paper. Top to bottom: the greeting (早安 and the date, the HSK | BCT switch) and the capsule
-/// (cultivation days · 护法 · Settings); the realm in brush with its stage seal, and the word orb where the sun was;
-/// the stage band (mist glass); today's practice (paper); four pastel tiles. The content sits in thumb reach: on a
+/// (cultivation days · 护法 · Settings); the realm in brush with its stage in words, and the word orb where the sun was;
+/// today's practice (paper) under the wide Chapter Map button; four pastel tiles. The content sits in thumb reach: on a
 /// tall phone the spare room goes to the sky (≤ 200 dp) and the mountains, the halo and the orb come down with it.
 ///
 /// Pull the painting down: the layers move apart (.20 / .36 / .58), 学而时习之 appears; past 84 dp a tick and a
@@ -9,6 +9,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -21,7 +22,6 @@ import '../app/laoshi_i18n.dart';
 import '../app/lesson.dart' show LessonMarks, LessonNav, ReviewQueue;
 import '../app/syllabus.dart';
 import '../app/syllabus_i18n.dart';
-import '../app/term_help.dart';
 import '../i18n/l10.dart';
 import 'flight.dart';
 import 'glass.dart';
@@ -35,7 +35,7 @@ import 'qi.dart';
 import 'sky.dart';
 import 'stage.dart';
 import 'splash.dart';
-import 'syllabus_screen.dart' show TermLine, launchSyllabusNextStep;
+import 'syllabus_screen.dart' show launchSyllabusNextStep;
 import 'lesson.dart' show lessonChapter;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
 import 'lesson/common.dart' show lessonCanTalk;
@@ -604,8 +604,6 @@ class _HomeOrb extends StatelessWidget {
     final n = r == 0 ? 16 : 150, stage = st?.i ?? 0;
     final t = app.t;
     final copy = LaoshiCopy(app.lang);
-    final sp = Th.of(context).p.sky;
-    final showHint = !LaoshiEngine.hintSeen(app);
     return NoPager(
       child: Stack(
         clipBehavior: Clip.none,
@@ -627,43 +625,12 @@ class _HomeOrb extends StatelessWidget {
                     realm: r,
                     stage: stage,
                     semanticsLabel: '${copy.brand}, ${t.orbL(app.fmt(n))}',
-                    onTap: () {
-                      LaoshiEngine.markHintSeen(app);
-                      Flight.orbToLaoshi(c, realm: r, stage: stage, count: n);
-                    },
+                    onTap: () => Flight.orbToLaoshi(c, realm: r, stage: stage, count: n),
                   ),
                 ),
               ),
             ),
           ),
-          if (showHint)
-            Positioned(
-              bottom: 6,
-              left: -8,
-              right: -8,
-              // tucked cleanly on the lower rim of the orb so it never overlaps the Today card or Chapter Map button
-              child: IgnorePointer(
-                child: Center(
-                  child: Compact(
-                    max: 1.15,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: sp.pc,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: sp.primary, width: 1),
-                      ),
-                      child: Text(
-                        copy.homeHint,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: F.s(11, w: FontWeight.w700, c: sp.onPc, h: 1),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -723,13 +690,15 @@ class _RealmMark extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      // HSK 1–2: the seal's 初期/中期… also in words (UI/UX audit, Dec 2026)
-                      app.zhAid && r > 0 && st != null ? '$meaning · ${L10.text(t.stageM[st.i])}' : meaning,
+                    Compact(
+                      max: 1.2,
+                      child: Text(
+                      // the stage in words (Josh, 22 Dec 2026: the small 初期 seal went, one name on the painting)
+                      r > 0 && st != null ? '$meaning · ${L10.text(t.stageM[st.i])}' : meaning,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: F.s(14.5, w: FontWeight.w600, c: pk.fg, h: 1.25).copyWith(shadows: shadow),
-                    ),
+                    )),
                     if (note != null) ...[
                       const SizedBox(height: 4),
                       Text(
@@ -744,7 +713,6 @@ class _RealmMark extends StatelessWidget {
                   ],
                 ),
               ),
-              if (r > 0 && st != null) ...[const SizedBox(width: 10), StageSeal(stage: st.i)],
             ],
           ),
         ),
@@ -753,183 +721,166 @@ class _RealmMark extends StatelessWidget {
   }
 }
 
-/// the small red seal of the stage: 初期 / 中期 / 后期 / 圆满, top to bottom, a little askew
-class StageSeal extends StatelessWidget {
-  final int stage;
-  final double w;
-  const StageSeal({super.key, required this.stage, this.w = 24});
-  @override
-  Widget build(BuildContext context) {
-    const names = ['初期', '中期', '后期', '圆满'];
-    final chars = names[stage.clamp(0, 3)].characters.toList();
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Transform.rotate(
-        angle: -.052,
-        child: Container(
-          width: w,
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          decoration: BoxDecoration(
-            color: const Color(0xFFB4321F),
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: const Color(0x66FBEBDA), width: 1.5),
-          ),
-          child: Column(
-            children: [
-              for (final c in chars)
-                Text(
-                  c,
-                  textScaler: TextScaler.noScaling,
-                  style: F.s(12, w: FontWeight.w700, family: F.hz, c: const Color(0xFFFBEBDA), h: 1.15),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------- integrated stage + 3D path strip (inside Today card)
-class _StageStrip extends StatelessWidget {
-  final ActivePathSnapshot snap;
+// ---------------------------------------------------------------- the Chapter Map button, the head of the Today card
+/// The way to the chapter map, as wide as the card (Josh, 22 Dec 2026: bright, so people see where the syllabus is):
+/// the grid sign, its name, the level and an arrow that comes out of the colour. The colours drift slowly along it and
+/// a soft light passes behind the words every 8 s, on the shared clock ([qiT]: it sleeps when nobody touches the
+/// phone); with light effects or "remove animations" the button stands still.
+class _MapHead extends StatelessWidget {
+  final String tag;
   final bool short;
-  const _StageStrip({required this.snap, required this.short});
+  const _MapHead({required this.tag, required this.short});
 
   @override
   Widget build(BuildContext context) {
-    final p = Th.of(context).p;
+    final th = Th.of(context);
+    final m = th.p.sky.map;
     final copy = SyllabusCopy(app.lang);
-    final r = app.lm.realm();
-    final st = app.realmStage(r);
-    final share = st?.share ?? 0;
-    const seg = [(0.0, .25), (.25, .5), (.5, .8), (.8, .8001)];
-    const zh = ['初', '中', '后', '圆'];
-    final cur = st?.i ?? 0;
-
-    final row = Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Pal.sealRedA, Pal.sealRedB]),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              snap.levelTag,
-              style: F.s(11.5, w: FontWeight.w800, c: Pal.sealInk),
-            ),
-          ),
-          const SizedBox(width: 8),
-          for (var k = 0; k < 4; k++) ...[
-            if (k > 0) const SizedBox(width: 5),
-            Opacity(
-              opacity: k <= cur || r == 0 ? 1 : .48,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _SegBar(
-                    width: 18,
-                    value: r == 0
-                        ? (k == 0 ? (snap.stage0Done / SyllabusEngine.stage0Total).clamp(0.0, 1.0) : 0)
-                        : ((share - seg[k].$1) / (seg[k].$2 - seg[k].$1)).clamp(0.0, 1.0),
-                    track: p.line,
-                    fill: p.gold,
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    zh[k],
-                    textScaler: TextScaler.noScaling,
-                    style: F.s(11, family: F.hz, w: FontWeight.w700, c: p.fg),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(width: 8),
-          // the button keeps to the right and shortens its name on a narrow phone ("Peta Bab" / "Chapter Map", v2.1)
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: HuhuTourAnchor(
-                id: 'home.syllabus',
-                child: Press(
-                  onTap: () => app.go('syllabus'),
-                  scale: .95,
-                  label: '${copy.titleHsk} · ${snap.levelTag}',
-                  child: Hit48(Container(
-                    constraints: const BoxConstraints(minHeight: 38),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: p.sky.pc,
-                      borderRadius: BorderRadius.circular(12),
+    final still = th.low || !qiOn || calmOf(context);
+    return HuhuTourAnchor(
+      id: 'home.syllabus',
+      child: Press(
+        onTap: () => app.go('syllabus'),
+        scale: .98,
+        label: '${copy.titleHsk} · $tag',
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: _MapPaint(m, still),
+            child: Container(
+              constraints: BoxConstraints(minHeight: short ? 52 : 60),
+              padding: const EdgeInsets.fromLTRB(18, 8, 16, 8),
+              child: Compact(
+                max: 1.25,
+                child: Row(
+                  children: [
+                    Icon2(I.grid, size: 23, color: m.on),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(copy.mapBtn, maxLines: 1, style: F.s(19, w: FontWeight.w800, c: m.on, h: 1.2)),
+                      ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            copy.mapBtn,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: F.s(12, w: FontWeight.w800, c: p.sky.onPc),
-                          ),
-                        ),
-                        const SizedBox(width: 2),
-                        Icon2(I.chevRight, size: 13, color: p.sky.onPc),
-                      ],
-                    ),
-                  )),
+                    const SizedBox(width: 8),
+                    Text(tag, maxLines: 1, style: F.s(15, w: FontWeight.w800, c: m.on, h: 1.2)),
+                    const SizedBox(width: 9),
+                    CustomPaint(size: const Size(42, 26), painter: _MapArrow(m.arrow)),
+                  ],
                 ),
               ),
             ),
           ),
-        ],
-      );
-    // "Peta Bab" explained once, under the strip (v2.1)
-    // not at large text: there it pushed the lesson button under the tab bar (audit 22 Dec 2026)
-    final note = MediaQuery.textScalerOf(context).scale(1) <= 1.25 && TermHelp.show(app, TermHelp.map);
-    return Padding(
-      padding: EdgeInsets.only(bottom: short ? 8 : 10),
-      child: !note
-          ? row
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [row, const SizedBox(height: 6), TermLine(TermHelp.text(app, TermHelp.map))],
-            ),
+        ),
+      ),
     );
   }
 }
 
-/// a stage segment that fills on a spring the first time it is seen (transform only)
-class _SegBar extends StatelessWidget {
-  final double value;
-  final double width;
-  final Color track, fill;
-  const _SegBar({required this.value, required this.track, required this.fill, this.width = 28});
+class _MapPaint extends CustomPainter {
+  final MapInk m;
+  final bool still;
+  _MapPaint(this.m, this.still) : super(repaint: still ? null : qiT);
+
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(2),
-    child: SizedBox(
-      width: width,
-      height: 4,
-      child: Stack(
-        children: [
-          Positioned.fill(child: ColoredBox(color: track)),
-          Positioned.fill(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: value),
-              duration: motion(context, 1200),
-              curve: Curves.easeOutCubic,
-              builder: (c, v, child) =>
-                  FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: v, child: child),
-              child: ColoredBox(color: fill),
-            ),
-          ),
-        ],
+  void paint(Canvas canvas, Size s) {
+    final u = still ? 0.0 : (qiT.value / 8) % 1;
+    // one turn of the colours is twice the button's width along x; the slant (15°) repeats without a seam
+    const cs = .9659, sn = .2588;
+    final w2 = s.width * 2, from = Offset(-w2 * u, 0), len = w2 * cs;
+    canvas.drawRect(
+      Offset.zero & s,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          from,
+          from + Offset(len * cs, len * sn),
+          [m.a, m.b, m.c, m.b, m.a],
+          const [0, .25, .5, .75, 1],
+          TileMode.repeated,
+        ),
+    );
+    if (still || u < .45 || u > .8) return;
+    // the light: a slanted soft band, crossing in the middle of each turn
+    final e = Curves.easeInOut.transform((u - .45) / .35);
+    final w = s.width * .34, x = -w * 1.4 + (s.width + w * 2.4) * e;
+    canvas.save();
+    canvas.clipRect(Offset.zero & s);
+    canvas.translate(x, 0);
+    canvas.skew(-.325, 0);
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w + s.height * .4, s.height),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(w, 0),
+          const [Color(0x00FFFFFF), Color(0x12FFFFFF), Color(0x47FFFFFF), Color(0x12FFFFFF), Color(0x00FFFFFF)],
+          const [0, .25, .5, .75, 1],
+        ),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_MapPaint o) => o.m != m || o.still != still;
+}
+
+/// three strokes to the right, each clearer than the one before
+class _MapArrow extends CustomPainter {
+  final Color c;
+  _MapArrow(this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final pn = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        Offset(s.width, 0),
+        [c.withValues(alpha: 0), c.withValues(alpha: .55), c, c],
+        const [0, .55, .8, 1],
+      );
+    for (final x in const [4.0, 16.0, 28.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(x, 3)
+          ..lineTo(x + 10, 13)
+          ..lineTo(x, 23),
+        pn,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MapArrow o) => o.c != c;
+}
+
+/// the card's one action: a plain wide button in the theme's ink colour
+class GoBtnFlat extends StatelessWidget {
+  final String label;
+  final double height;
+  final VoidCallback? onTap;
+  const GoBtnFlat({super.key, required this.label, required this.onTap, this.height = 50});
+  @override
+  Widget build(BuildContext context) {
+    final sp = Th.of(context).p.sky;
+    return Press(
+      onTap: onTap,
+      scale: .97,
+      label: label,
+      child: Container(
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(color: sp.primary, borderRadius: BorderRadius.circular(999)),
+        alignment: Alignment.center,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(label, maxLines: 1, style: F.s(15, w: FontWeight.w800, c: sp.onPrimary)),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 // ---------------------------------------------------------------- unified curriculum & today's practice (paper)
@@ -946,8 +897,25 @@ class _Today extends StatelessWidget {
     final copy = SyllabusCopy(app.lang);
     final snap = SyllabusEngine.activeSnapshot(app);
 
-    Widget card(Widget child) =>
-        Glass(radius: 24, padding: EdgeInsets.fromLTRB(16, short ? 10 : 14, 14, short ? 12 : 14), child: child);
+    // the Chapter Map button is the card's head, flush with its edges; the day's practice under it
+    Widget card(Widget child) => Glass(
+      radius: 24,
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _MapHead(tag: snap.levelTag, short: short),
+            Padding(
+              padding: EdgeInsets.fromLTRB(18, short ? 11 : 16, 18, short ? 12 : 18),
+              child: child,
+            ),
+          ],
+        ),
+      ),
+    );
     final title = Text(
       L10.text(t.sessP[part]),
       style: F.s(short ? 19 : 21, family: F.news, w: FontWeight.w500, c: p.fg, ls: -.2, h: 1.15),
@@ -958,9 +926,6 @@ class _Today extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _StageStrip(snap: snap, short: short),
-            Divider(height: 1, color: p.line),
-            SizedBox(height: short ? 8 : 10),
             Semantics(
               header: true,
               child: Text(
@@ -1023,9 +988,6 @@ class _Today extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _StageStrip(snap: snap, short: short),
-            Divider(height: 1, color: p.line),
-            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
@@ -1066,9 +1028,6 @@ class _Today extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _StageStrip(snap: snap, short: short),
-            Divider(height: 1, color: p.line),
-            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(child: title),
@@ -1084,7 +1043,6 @@ class _Today extends StatelessWidget {
       );
     }
 
-    final quick = min >= 4;
     // 2.1: the chapter's guided lesson until it is played to the end; a revisit due takes the meta line
     final lessonCh = lessonNext(app, snap);
     // its six stages are what the bar and the meta line count; the pillars only when no lesson is under way
@@ -1108,57 +1066,75 @@ class _Today extends StatelessWidget {
       NextPillarKind.nextChapter => copy.ctaNextChapter(snap.chapterTag),
     };
 
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
+    final under = big || MediaQuery.sizeOf(context).width < 350;
+    // the line under the bar: a revisit due, the review queue's round, else where the chapter stands
+    final due = rvCh != null || rqCh != null;
+    final dueText = rvCh != null ? '回 · ${t.lsBackTo(rvCh.titleOf(app.lang))}' : rqText;
+    final Widget line = due
+        ? Press(
+            onTap: () => rvCh != null ? LessonNav.open(app, rvCh.id, revisit: true) : LessonNav.open(app, rqCh!.id, review: true),
+            label: rvCh != null ? t.lsBackTo(rvCh.titleOf(app.lang)) : rqText,
+            child: ConstrainedBox(
+              // audit 14 Dec: 48 dp to tap, two lines for long translated titles
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  dueText,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: F.s(13, w: FontWeight.w700, c: th.acc),
+                ),
+              ),
+            ),
+          )
+        : Text(
+            lessonCh != null
+                ? copy.lessonMeta(math.min(segsDone + 1, segs), segs, min)
+                : (snap.inStage0
+                      ? copy.stage0Meta(snap.stage0Done, SyllabusEngine.stage0Total)
+                      : copy.chapterMeta(snap.pillarsDone, min)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: F.s(13, c: p.soft),
+          );
+    // the goal, quiet at the right end: the exam's countdown (red when behind), else the goal itself; a tap opens it
+    final ex = examPill(context);
+    final gs = ex?.text ?? app.goalChip();
+    final goal = Press(
+      onTap: () => app.openGoal?.call(context, false),
+      scale: .96,
+      label: ex == null ? gs : '$gs · ${app.goalChip()}',
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: 48, maxWidth: under ? double.infinity : math.min(MediaQuery.sizeOf(context).width * .42, 220)),
+        child: Align(
+          alignment: under ? Alignment.centerLeft : Alignment.centerRight,
+          widthFactor: under ? null : 1,
+          child: Text(
+            gs,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: F.s(13, w: FontWeight.w600, c: ex?.ink ?? p.soft),
+          ),
+        ),
+      ),
+    );
+
     return card(
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _StageStrip(snap: snap, short: short),
-          Divider(height: 1, color: p.line),
-          SizedBox(height: short ? 7 : 9),
-          // Active chapter title + exam/time goal pill. Audit 14 Dec: at large text the pill took the row and left
-          // the title as "Bab 1 …"; above 125 % the pill goes under the title
-          Builder(
-            builder: (c) {
-              final big = MediaQuery.textScalerOf(c).scale(1) > 1.25;
-              final title = Semantics(
-                header: true,
-                child: Text(
-                  '${snap.chapterTag} · ${snap.chapterTitle}',
-                  maxLines: big ? 2 : 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: F.s(short ? 15.5 : 16.5, w: FontWeight.w800, c: p.fg, h: 1.2),
-                ),
-              );
-              final ex = examPill(c);
-              final s = ex?.text ?? t.todoMin(min);
-              final goal = pill(
-                s,
-                bg: ex?.bg,
-                ink: ex?.ink,
-                onTap: () => app.openGoal?.call(context, false),
-                label: '$s · ${app.goalChip()}',
-              );
-              if (big) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [title, goal],
-                );
-              }
-              // no LayoutBuilder here: the tablet layout measures this card with IntrinsicHeight
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(child: title),
-                  const SizedBox(width: 8),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: math.min(MediaQuery.sizeOf(c).width * .45, 240)),
-                    child: goal,
-                  ),
-                ],
-              );
-            },
+          Semantics(
+            header: true,
+            child: Text(
+              '${snap.chapterTag} · ${snap.chapterTitle}',
+              maxLines: big ? 2 : 1,
+              overflow: TextOverflow.ellipsis,
+              style: F.s(short ? 16 : 18, w: FontWeight.w800, c: p.fg, h: 1.2),
+            ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: short ? 8 : 12),
           // Slim segment bar: the lesson's six stages, else the pillars (safe at 360px & 1.6x text scale)
           Row(
             children: [
@@ -1178,108 +1154,21 @@ class _Today extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 6),
-          if (rvCh != null)
-            Press(
-              onTap: () => LessonNav.open(app, rvCh.id, revisit: true),
-              label: t.lsBackTo(rvCh.titleOf(app.lang)),
-              child: ConstrainedBox(
-                // audit 14 Dec: 48 dp to tap, two lines for long translated titles
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '回 · ${t.lsBackTo(rvCh.titleOf(app.lang))}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: F.s(13, w: FontWeight.w700, c: Th.of(context).acc),
-                  ),
-                ),
-              ),
-            )
-          else if (rqCh != null)
-            Press(
-              onTap: () => LessonNav.open(app, rqCh.id, review: true),
-              label: rqText,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    rqText,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: F.s(13, w: FontWeight.w700, c: Th.of(context).acc),
-                  ),
-                ),
-              ),
-            )
-          else
-            Text(
-              lessonCh != null
-                  ? copy.lessonMeta(segsDone, segs, P.newToday, P.revToday, min)
-                  : (snap.inStage0
-                        ? copy.stage0Meta(snap.stage0Done, SyllabusEngine.stage0Total)
-                        : copy.chapterMeta(snap.pillarsDone, P.newToday, P.revToday, min)),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: F.s(12, c: p.soft),
-            ),
-          SizedBox(height: short ? 8 : 11),
-          // 1-Click Direct Execution CTA + 2-minute quick option
-          Row(
-            children: [
-              if (quick) ...[
-                Press(
-                  onTap: () => app.startSession(false, quick: true),
-                  scale: .92,
-                  label: t.quickL,
-                  child: Container(
-                    width: short ? 44 : 48,
-                    height: short ? 44 : 48,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: p.sky.pc),
-                    alignment: Alignment.center,
-                    child: Text(
-                      '2′',
-                      style: F.s(15, w: FontWeight.w800, c: p.sky.onPc, feat: F.tab),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
+          // large text or a very narrow phone: the goal goes under the line
+          if (under) ...[
+            const SizedBox(height: 6),
+            line,
+            goal,
+          ] else
+            Row(
+              children: [
+                Expanded(child: line),
+                const SizedBox(width: 10),
+                goal,
               ],
-              Expanded(
-                child: Press(
-                  onTap: () => launchSyllabusNextStep(context),
-                  scale: .97,
-                  label: ctaLabel,
-                  child: Container(
-                    height: short ? 44 : 48,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: p.sky.primary,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    alignment: Alignment.center,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            ctaLabel,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: F.s(13, w: FontWeight.w800, c: p.sky.onPrimary),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Icon2(I.chevRight, size: 15, color: p.sky.onPrimary),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          SizedBox(height: short ? 0 : 4),
+          GoBtnFlat(label: ctaLabel, height: short ? 46 : 50, onTap: () => launchSyllabusNextStep(context)),
         ],
       ),
     );

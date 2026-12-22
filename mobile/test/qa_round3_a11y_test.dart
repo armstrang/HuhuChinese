@@ -15,7 +15,7 @@ void main() {
   });
 
   for (final (screen, labels) in [
-    ('exam', ['Simulasi HSK', 'Simulasi HSKK', 'Terobosan']),
+    ('exam', ['HSK', 'HSKK', 'Terobosan']),
     ('home', ['HSK', 'BCT']),
   ]) {
     testWidgets('$screen: each segment is one 48 dp node TalkBack can press', (t) async {

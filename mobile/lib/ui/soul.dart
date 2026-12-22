@@ -21,7 +21,6 @@ import 'soul_dial.dart';
 import 'realm.dart';
 import 'splash.dart' show Rise;
 import 'stats.dart';
-import 'syllabus_screen.dart' show SyllabusSoulCard;
 import 'theme.dart';
 import 'widgets.dart';
 import 'rewards.dart' show CollectionRow, openReward;
@@ -368,8 +367,11 @@ class _SoulScreenState extends State<SoulScreen> {
                         Text('· ${app.m1(d)}', style: F.s(13, c: p.soft)),
                       ],
                     )
+                  : words > 0
+                  // the word picked shows here; the place is kept so nothing jumps
+                  ? const SizedBox(height: 14)
                   : Text(
-                      words > 0 ? t.soulHint : t.orbEmpty,
+                      t.orbEmpty,
                       textAlign: TextAlign.center,
                       style: F.s(12, c: p.mute, h: 1.4),
                     ),
@@ -380,11 +382,7 @@ class _SoulScreenState extends State<SoulScreen> {
       ],
     );
     final cards = <Widget>[
-      const Journey(),
-      const SizedBox(height: 10),
-      // the word mastery and the path in one card (Josh, Dec 2026)
-      const PathCard(),
-      const SyllabusSoulCard(),
+      const SoulProgress(),
       // the collection of rewards and the look backs (Josh, Dec 2026: the guidance, trial, days, rest and history
       // cards went; the guidance stays in the realm sheet, the days in the header's calendar)
       const CollectionRow(),

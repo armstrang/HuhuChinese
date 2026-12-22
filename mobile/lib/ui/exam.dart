@@ -23,7 +23,6 @@ import 'kit.dart';
 import 'niaga.dart' show ledgerDays;
 import 'splash.dart';
 import 'theme.dart';
-import 'widgets.dart';
 
 class ExamScreen extends StatefulWidget {
   const ExamScreen({super.key});
@@ -106,7 +105,7 @@ class _ExamScreenState extends State<ExamScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SegPill(
-                items: [t.exHsk, t.exHskk, t.btT],
+                items: ['HSK', 'HSKK', t.btT],
                 selected: _exTab,
                 height: 38,
                 label: t.exPick,
@@ -148,7 +147,7 @@ class _ExamScreenState extends State<ExamScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ScreenTitle(title: hskWorld ? t.exTitle : t.exTitleBct, sub: hskWorld ? t.exSub : t.exSubBct),
+                ScreenTitle(title: hskWorld ? t.exTitle : t.exTitleBct, sub: hskWorld ? null : t.exSubBct),
                 const SizedBox(height: 16),
                 for (var i = 0; i < cards.length; i++) ...[
                   if (i > 0) const SizedBox(height: 12),
@@ -820,25 +819,8 @@ class _MockHero extends StatelessWidget {
     final t = app.t;
     final L = app.level.clamp(1, 6);
     final paper = paperShape(L);
-    final mocks = [
-      for (final m in app.lm.mocks)
-        if (m.length > 3 && m[1] == L) m,
-    ];
-    String? weak;
-    if (mocks.isNotEmpty && mocks.last.length > 4 && mocks.last[4] is List) {
-      final parts = mocks.last[4] as List;
-      var lo = 101;
-      for (var i = 0; i < parts.length && i < 3; i++) {
-        final v = parts[i];
-        if (v is num && v < lo && paper.n[i] > 0) {
-          lo = v.toInt();
-          weak = L10.text(t.partN[LM.mockSections[i]]);
-        }
-      }
-    }
     final rd = ready(L);
     const tones = [Pastel.lav, Pastel.pea, Pastel.mint];
-    const zh = {'listen': '听力', 'read': '阅读', 'write': '书写'};
     return Paper(
       radius: 26,
       padding: const EdgeInsets.fromLTRB(18, 18, 16, 16),
@@ -847,7 +829,7 @@ class _MockHero extends StatelessWidget {
         children: [
           Row(
             children: [
-              _ReadyRing(value: rd, color: th.acc, track: p.sunk, label: t.exReadyL),
+              _ReadyRing(value: rd, color: th.acc, track: p.sunk, label: t.exReadyL, unit: '%'),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -861,7 +843,11 @@ class _MockHero extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Rich(weak != null ? t.exWeak2(rd, weak) : t.exReadyLine(rd), style: F.s(13, c: p.soft, h: 1.35)),
+                    // the ring says how ready; here what the paper is (Josh, 22 Dec 2026: one number, once)
+                    Text(
+                      '${t.exQs(paper.n.fold<int>(0, (a, b) => a + b))} · ${t.exMin(paper.min.fold<int>(0, (a, b) => a + b))}',
+                      style: F.s(14, c: p.soft, h: 1.35),
+                    ),
                   ],
                 ),
               ),
@@ -906,47 +892,25 @@ class _MockHero extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    // with large text the pair shrinks to fit instead of overflowing
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            zh[sec] ?? '',
-                                            style: F.s(13, family: F.hz, w: FontWeight.w700, c: ink),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          RollNum(
-                                            v,
-                                            format: (x) => '$x%',
-                                            style: F.s(14, w: FontWeight.w700, c: ink, feat: F.tab),
-                                          ),
-                                        ],
+                                    // with large text a line shrinks to fit; the three tiles keep one height
+                                    for (final (s, z, w) in [
+                                      (L10.text(t.partN[sec]), 14.0, FontWeight.w800),
+                                      (
+                                        i == lo && secs.length > 1 ? t.elWeakTag : t.exQs(paper.n[i]),
+                                        12.0,
+                                        i == lo && secs.length > 1 ? FontWeight.w700 : FontWeight.w500,
                                       ),
-                                    ),
-                                    // HSK 1–2: the section's name in words under its hanzi (UI/UX audit, Dec 2026)
-                                    if (L <= 2)
-                                      Text(
-                                        L10.text(t.partN[sec]),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: F.s(11.5, w: FontWeight.w600, c: ink),
+                                    ])
+                                      SizedBox(
+                                        height: MediaQuery.textScalerOf(c).scale(z) * 1.4,
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerLeft,
+                                          child: Text(s, maxLines: 1, style: F.s(z, w: w, c: ink)),
+                                        ),
                                       ),
-                                    const SizedBox(height: 6),
-                                    FillBar(value: v / 100, color: ink, track: ink.withValues(alpha: .18), height: 4),
-                                    const SizedBox(height: 5),
-                                    Text(
-                                      i == lo && secs.length > 1 ? t.elWeakTag : t.exQs(paper.n[i]),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: F.s(
-                                        11.5,
-                                        w: i == lo && secs.length > 1 ? FontWeight.w700 : FontWeight.w500,
-                                        c: ink,
-                                      ),
-                                    ),
+                                    const SizedBox(height: 8),
+                                    FillBar(value: v / 100, color: ink, track: ink.withValues(alpha: .18), height: 5),
                                   ],
                                 ),
                               ),
@@ -960,12 +924,7 @@ class _MockHero extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(t.exMin(paper.min.fold<int>(0, (a, b) => a + b)), style: F.s(12, c: p.soft)),
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
           GoBtn(label: t.exStart, onTap: onStart, wide: true, icon: I.chevRight),
         ],
       ),
@@ -1183,7 +1142,8 @@ class _ReadyRing extends StatelessWidget {
   final Color color, track;
   final String label;
   final String? center; // in place of the number (nothing measured yet)
-  const _ReadyRing({required this.value, required this.color, required this.track, required this.label, this.center});
+  final String unit; // after the number
+  const _ReadyRing({required this.value, required this.color, required this.track, required this.label, this.center, this.unit = ''});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
@@ -1202,9 +1162,9 @@ class _ReadyRing extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    center ?? '${(v * 100).round()}',
+                    center ?? '${(v * 100).round()}$unit',
                     textScaler: TextScaler.noScaling,
-                    style: F.s(30, w: FontWeight.w300, c: p.fg, feat: F.tab, h: 1, ls: -1),
+                    style: F.s(unit.isEmpty ? 30 : 25, w: unit.isEmpty ? FontWeight.w300 : FontWeight.w800, c: p.fg, feat: F.tab, h: 1, ls: -1),
                   ),
                   Text(
                     label,
@@ -1285,7 +1245,7 @@ class _BctHero extends StatelessWidget {
         children: [
           Row(
             children: [
-              _ReadyRing(value: ready(book), color: th.acc, track: p.sunk, label: t.exReadyL),
+              _ReadyRing(value: ready(book), color: th.acc, track: p.sunk, label: t.exReadyL, unit: '%'),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(

@@ -53,6 +53,13 @@ class CityPal {
   List<Color> get win => [winNew, winKnown, winGrow, winSolid, winSolidGlow];
 }
 
+/// the Chapter Map button (Home): three colours that drift along it, the words on them, the arrow's own colour.
+/// Words keep 4.5:1 on all three (Josh, 22 Dec 2026)
+class MapInk {
+  final Color a, b, c, on, arrow;
+  const MapInk(this.a, this.b, this.c, this.on, this.arrow);
+}
+
 class SkyPal {
   final String key; // pagi, sore, malam, giok, giokm
   final bool dark, jade, stars;
@@ -71,6 +78,7 @@ class SkyPal {
   final Color okBg, badBg;
   final Color outer;
   final CityPal city;
+  final MapInk map;
   const SkyPal({
     required this.key,
     required this.dark,
@@ -110,10 +118,12 @@ class SkyPal {
     required this.badBg,
     required this.outer,
     required this.city,
+    required this.map,
   });
 
   static const pagi = SkyPal(
     key: 'pagi',
+    map: MapInk(Color(0xFFB5123E), Color(0xFFDB2B1A), Color(0xFFCC4A08), Color(0xFFFFFFFF), Color(0xFFFFD978)),
     dark: false,
     stars: false,
     sky1: Color(0xFF9CB5D8),
@@ -182,6 +192,7 @@ class SkyPal {
 
   static const sore = SkyPal(
     key: 'sore',
+    map: MapInk(Color(0xFF1456D9), Color(0xFF6D3BE0), Color(0xFFC026A8), Color(0xFFFFFFFF), Color(0xFF9BE8FF)),
     dark: false,
     stars: false,
     sky1: Color(0xFF86A0C8),
@@ -250,6 +261,7 @@ class SkyPal {
 
   static const malam = SkyPal(
     key: 'malam',
+    map: MapInk(Color(0xFFFF7AA8), Color(0xFFFF8A5C), Color(0xFFFFC53D), Color(0xFF2A0E08), Color(0xFF8E1245)),
     dark: true,
     stars: true,
     sky1: Color(0xFF0D1227),
@@ -318,6 +330,7 @@ class SkyPal {
 
   static const giok = SkyPal(
     key: 'giok',
+    map: MapInk(Color(0xFF006E7A), Color(0xFF00805A), Color(0xFF527A00), Color(0xFFFFFFFF), Color(0xFFFFE98A)),
     dark: false,
     jade: true,
     stars: false,
@@ -387,6 +400,7 @@ class SkyPal {
 
   static const giokm = SkyPal(
     key: 'giokm',
+    map: MapInk(Color(0xFF2FD8E6), Color(0xFF2EE6B8), Color(0xFFFFD84D), Color(0xFF062019), Color(0xFF0B4F8A)),
     dark: true,
     jade: true,
     stars: true,

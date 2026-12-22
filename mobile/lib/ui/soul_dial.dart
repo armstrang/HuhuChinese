@@ -11,7 +11,6 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../app/haptics.dart';
-import '../app/laoshi_i18n.dart';
 import '../data/words.dart';
 import '../engine/learn.dart';
 import '../i18n/l10.dart';
@@ -458,23 +457,11 @@ class ElPanel extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 6,
-                          children: [
-                            Text(
-                              name,
-                              style: F.s(17, w: FontWeight.w600, c: p.fg),
-                            ),
-                            if (tag != null)
-                              SoftPill(
-                                tag,
-                                bg: a == lo ? p.sky.pea : p.sky.mint,
-                                ink: a == lo ? p.sky.peaInk : p.sky.mintInk,
-                              ),
-                          ],
+                        Text(
+                          name,
+                          style: F.s(17, w: FontWeight.w800, c: p.fg),
                         ),
-                        Text('${atz[a]!.$1} ${atz[a]!.$2}', style: F.s(12, c: p.soft)),
+                        Text(tag ?? '${atz[a]!.$1} ${atz[a]!.$2}', style: F.s(13, c: p.soft)),
                       ],
                     ),
                   ),
@@ -498,23 +485,16 @@ class ElPanel extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text(L10.text(t.attrD[a]), style: F.s(14, c: p.soft, h: 1.5)),
-              const SizedBox(height: 8),
-              FillBar(value: (v ?? 0) / 100, color: ec, height: 6),
-              const SizedBox(height: 8),
-              Text(L10.text(t.attrTip[a]), style: F.s(14, c: p.fg, h: 1.5)),
-              const SizedBox(height: 10),
-              GoBtn(label: t.elGo(e.$2, name), onTap: () => _go(a), wide: true, icon: I.chevRight, color: ec),
-              const SizedBox(height: 6),
-              Tonal(
-                height: 48,
-                label: LaoshiCopy(app.lang).askLaoshiFromSoul,
-                onTap: () {
-                  app.laoshiFocusEl = a;
-                  app.laoshiInitTab = 0;
-                  app.go('laoshi');
-                },
+              const SizedBox(height: 12),
+              FillBar(value: (v ?? 0) / 100, color: ec, height: 7),
+              const SizedBox(height: 14),
+              // what the element means and how to strengthen it: the "?" (Josh, 22 Dec 2026: less to read here)
+              GoBtn(
+                label: t.elGo('', name).replaceAll(RegExp(r'\s+'), ' ').trim(),
+                onTap: () => _go(a),
+                wide: true,
+                icon: I.chevRight,
+                color: ec,
               ),
               const SizedBox(height: 8),
               Row(
@@ -538,189 +518,6 @@ class ElPanel extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// "Perjalananmu": three numbers on paper (cultivation days, solid words, accuracy of the last 7 days), the practice
-/// of the last 14 days as bars (scrub to read a day); the level's mastery went into the path card (realm.dart PathCard)
-class Journey extends StatefulWidget {
-  const Journey({super.key});
-  @override
-  State<Journey> createState() => _JourneyState();
-}
-
-class _JourneyState extends State<Journey> {
-  int _pick = -1;
-
-  /// answers per day for the last 14 days (oldest first)
-  static List<int> _days() {
-    final lm = app.lm;
-    final now = lm.now();
-    final day0 = (now ~/ 1440) - 13;
-    final out = List<int>.filled(14, 0);
-    for (final list in [lm.logR, lm.logA]) {
-      for (var i = list.length - 1; i >= 0; i--) {
-        final e = list[i];
-        final d = e.t ~/ 1440 - day0;
-        if (d < 0) break;
-        if (d < 14 && e.f & (8 | 16) == 0) out[d]++;
-      }
-    }
-    return out;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
-    final streak = app.memo('streak', app.lm.streak);
-    final live = app.memo('tileLive', app.tileLive);
-    final r = app.lm.realm();
-    final st = app.realmStage(r);
-    final days = app.memo('days14', _days);
-    final hi = days.fold<int>(1, math.max);
-    // the three numbers in one short strip (Josh, Dec 2026: the three tiles merged and made compact), each with its
-    // tile's colour as a dot so it is still found at a glance
-    Widget cell(String label, String value, String? unit, Pastel tone) {
-      final (_, ink) = pastelOf(p, tone);
-      return Semantics(
-        label: '$label: $value${unit == null ? '' : ' $unit'}',
-        excludeSemantics: true,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Column(
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: value, style: F.s(22, w: FontWeight.w600, c: p.fg, ls: -.5)),
-                      if (unit != null) TextSpan(text: ' $unit', style: F.s(12, c: p.soft)),
-                    ],
-                  ),
-                  maxLines: 1,
-                  style: F.s(12, feat: F.tab),
-                ),
-              ),
-              const SizedBox(height: 3),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4, right: 5),
-                    child: Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
-                    ),
-                  ),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 2,
-                      textAlign: TextAlign.center,
-                      style: F.s(12, c: p.soft, h: 1.25),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    Widget rule() => Container(width: 1, height: 34, color: p.line);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SecTitle(t.jrT),
-        Paper(
-          radius: 22,
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            children: [
-              Expanded(child: cell(t.jrDays, app.fmt(streak.days), null, Pastel.lav)),
-              rule(),
-              Expanded(child: cell(t.jrSolid, app.fmt(st?.solid ?? 0), null, Pastel.mint)),
-              rule(),
-              Expanded(child: cell(t.jrAcc, live.acc >= 0 ? '${live.acc}' : '–', live.acc >= 0 ? '%' : null, Pastel.pea)),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Paper(
-          radius: 24,
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      t.jrDaily,
-                      style: F.s(15.5, w: FontWeight.w600, c: p.fg),
-                    ),
-                  ),
-                  Text(
-                    _pick >= 0 ? t.jrDayN(days[_pick]) : t.jrScrub,
-                    style: F.s(12, c: p.soft, feat: F.tab),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              LayoutBuilder(
-                builder: (c, bc) {
-                  void at(Offset o) {
-                    final i = (o.dx / bc.maxWidth * 14).floor().clamp(0, 13);
-                    if (i != _pick) {
-                      Hx.tick();
-                      setState(() => _pick = i);
-                    }
-                  }
-
-                  return GestureDetector(
-                    onTapDown: (d) => at(d.localPosition),
-                    onHorizontalDragUpdate: (d) => at(d.localPosition),
-                    child: SizedBox(
-                      height: 92,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          for (var i = 0; i < 14; i++)
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 2.5),
-                                child: TweenAnimationBuilder<double>(
-                                  tween: Tween(begin: 0, end: days[i] / hi),
-                                  duration: motion(context, 700 + 30 * i),
-                                  curve: const Cubic(.3, 1.4, .5, 1),
-                                  builder: (c, v, _) => Container(
-                                    height: 6 + 80 * v.clamp(0.0, 1.2),
-                                    decoration: BoxDecoration(
-                                      color: i == 13 || i == _pick ? th.acc : p.sunk,
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

@@ -15,9 +15,10 @@ import '../engine/model.dart';
 import '../i18n/l10.dart';
 import 'glass.dart';
 import 'icons.dart';
-import 'kit.dart' show Tonal;
+import 'kit.dart' show FillBar, TextLink;
 import 'run_view.dart' show tName;
 import 'sheet.dart';
+import 'syllabus_screen.dart' show SkillBars;
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -27,7 +28,8 @@ Color rcol(BuildContext c, int r) => Th.pal(c).realm(r, band: app.band);
 class RealmHead extends StatelessWidget {
   final int r;
   final bool big;
-  const RealmHead(this.r, {super.key, this.big = false});
+  final String? stage; // named after the level
+  const RealmHead(this.r, {super.key, this.big = false, this.stage});
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
@@ -35,7 +37,7 @@ class RealmHead extends StatelessWidget {
     final lc = rcol(context, r);
     return Semantics(
       container: true,
-      label: '${app.rn[r]} ${app.rpy[r]}, ${L10.text(t.realmM[r])}${r > 0 ? ', ${app.realmHSK(r)}' : ''}',
+      label: '${app.rn[r]} ${app.rpy[r]}, ${L10.text(t.realmM[r])}${r > 0 ? ', ${app.realmHSK(r)}' : ''}${stage == null ? '' : ', $stage'}',
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 4),
@@ -52,10 +54,14 @@ class RealmHead extends StatelessWidget {
               Text(app.rpy[r], style: F.s(12.5, c: p.soft, ls: 1)),
               const SizedBox(height: 1),
               Text(
-                '${L10.text(t.realmM[r])}${r > 0 ? ' · ${app.realmHSK(r)}' : ''}',
+                '${L10.text(t.realmM[r])}${r > 0 && stage == null ? ' · ${app.realmHSK(r)}' : ''}',
                 textAlign: TextAlign.center,
                 style: F.s(14, w: FontWeight.w800, c: p.fg),
               ),
+              if (stage != null) ...[
+                const SizedBox(height: 1),
+                Text('${app.realmHSK(r)} · $stage', textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
+              ],
             ],
           ),
         ),
@@ -414,236 +420,92 @@ class StageBox extends StatelessWidget {
   }
 }
 
-/// the Soul Sea's card for the way (Josh, Dec 2026: the word mastery and the path of cultivation in one compact card):
-/// the path of the realms, where the realm stands (stage and %), the four stage bars, one line on what comes next,
-/// the level's words (new · growing · solid, solid as the stage counts it) and the tests beside the statistics
-class PathCard extends StatelessWidget {
-  const PathCard({super.key});
+/// what comes next on the way, in one line: the words to the next stage and when, or the open breakthrough
+String realmNext(int r, int i) {
+  final t = app.t;
+  final lm = app.lm;
+  if (r < 1) return t.pcUntested;
+  if (lm.isFinal(r)) return r >= 10 ? t.stTop : t.stAll;
+  if (i == 3) {
+    final c = app.memo('btChance', lm.btChance);
+    return t.stOpen + (c == null ? '' : ' ${t.btChance(c < 5 ? '<5' : c > 95 ? '>95' : c)}');
+  }
+  final fc = app.memo('forecast', lm.forecast);
+  final dn = fc?['dNext'] as num?;
+  final s = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), app.stageName(i + 1));
+  return dn != null && dn != 0 ? '$s · ${t.pcEta(app.dateS(lm.dayAfter(dn)))}' : s;
+}
+
+/// progress inside the realm as one bar: how far to 圆满, and the next step (the realm sheet, the Soul Sea)
+class RealmBar extends StatelessWidget {
+  final String title;
+  final bool stage; // the realm and its stage named under the title
+  const RealmBar({super.key, required this.title, this.stage = false});
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     final t = app.t;
     final lm = app.lm;
     final r = lm.realm();
-    final L = r < 1 ? lm.baseLevel() : lm.realmLevel(r);
-    final sr = r < 1 ? L : r;
+    final sr = r < 1 ? lm.baseLevel() : r;
     final st = app.memo('stageL@$sr', () => lm.stage(sr));
     final lc = rcol(context, sr);
     final i = st?.i ?? 0;
     final pct = st == null ? 0 : ((st.share / .8).clamp(0, 1) * 100).round();
-    final sol = st == null ? 0.0 : st.share - st.testShare;
-    // the level's words: solid (as the stage counts it), growing (met, not solid yet), new
-    final (nNew, nGrow, nSolid) = app.memo('pcWords$L', () {
-      var a = 0, b = 0, c = 0;
-      for (final d in app.by(L)) {
-        final e = lm.mem[d.id];
-        if (lm.solid(e)) {
-          c++;
-        } else if (e != null || app.lvl(d) >= 0) {
-          b++;
-        } else {
-          a++;
-        }
-      }
-      return (a, b, c);
-    });
-    final total = nNew + nGrow + nSolid;
-
-    // what comes next, in one line
-    String note;
-    if (r < 1) {
-      note = t.pcUntested;
-    } else if (lm.isFinal(r)) {
-      note = r >= 10 ? t.stTop : t.stAll;
-    } else if (i == 3) {
-      final c = app.memo('btChance', lm.btChance);
-      note = t.stOpen + (c == null ? '' : ' ${t.btChance(c < 5 ? '<5' : c > 95 ? '>95' : c)}');
-    } else {
-      final fc = app.memo('forecast', lm.forecast);
-      final dn = fc?['dNext'] as num?;
-      note = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), app.stageName(i + 1));
-      if (dn != null && dn != 0) note += ' · ${t.pcEta(app.dateS(lm.dayAfter(dn)))}';
-    }
-
-    double fill(double x, int k) => ((x - StageBox.th4[k]) / (StageBox.th4[k + 1] - StageBox.th4[k])).clamp(0, 1).toDouble();
-    const flex = [25, 25, 30, 20];
-    final head = r < 1
-        ? TextSpan(
-            children: [
-              TextSpan(text: t.pcToward),
-              const TextSpan(text: ' '),
-              TextSpan(text: app.rn[L], style: F.s(17, w: FontWeight.w900, family: F.hz, c: p.fg)),
-              TextSpan(text: ' · HSK $L'),
-            ],
-          )
-        : TextSpan(
-            children: [
-              TextSpan(text: app.rn[r], style: F.s(17, w: FontWeight.w900, family: F.hz, c: lc)),
-              TextSpan(text: ' ${App.sn[i]}', style: F.s(17, w: FontWeight.w900, family: F.hz, c: p.fg)),
-              TextSpan(text: ' · ${app.realmHSK(r)}'),
-            ],
-          );
-
-    final pt = lm.ptOpen();
-    final sb = app.memo('stability', lm.stability);
-    final simple = r < 1 && pt == 'first' && sb.ok && !lm.btOpen();
-    final stats = Tonal(label: t.pcStats, onTap: () => app.openStatsFull());
-
-    Widget dot(Color c) => Container(
-      width: 8,
-      height: 8,
-      margin: const EdgeInsets.only(right: 6),
-      decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-    );
-    Widget key(Color c, String l, int n) => Row(
-      mainAxisSize: MainAxisSize.min,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        dot(c),
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: '$l ', style: F.s(13, c: p.soft)),
-              TextSpan(text: app.fmt(n), style: F.s(13, w: FontWeight.w800, c: p.fg, feat: F.tab)),
-            ],
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: Semantics(header: true, child: Text(title, style: F.s(17, w: FontWeight.w800, c: p.fg))),
+            ),
+            Text('$pct%', style: F.s(20, w: FontWeight.w800, c: lc, feat: F.tab)),
+          ],
         ),
+        if (stage)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              r < 1
+                  ? '${t.pcToward} ${L10.text(t.realmM[sr])} · HSK $sr'
+                  : '${L10.text(t.realmM[r])} · ${L10.text(t.stageM[i])}',
+              style: F.s(13.5, w: FontWeight.w600, c: p.soft),
+            ),
+          ),
+        const SizedBox(height: 10),
+        FillBar(value: pct / 100, color: lc, height: 8),
+        const SizedBox(height: 9),
+        Rich(realmNext(r, i), style: F.s(13.5, c: p.soft, h: 1.45)),
       ],
     );
+  }
+}
 
+/// the Soul Sea's one progress card (Josh, 22 Dec 2026: the numbers, the 14-day bars, the path and the skills stood in
+/// four cards that said the same): the way to the next stage, the five skills, a test when one is open, the statistics
+class SoulProgress extends StatelessWidget {
+  const SoulProgress({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    final t = app.t;
     return Glass(
-      radius: 26,
-      padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
+      radius: 24,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Shd('修炼之路', 'xiūliàn zhī lù', t.pathM, top: 0),
-          RealmPath(r, quiet: true),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(
-                child: Text.rich(head, style: F.s(15, w: FontWeight.w800, c: p.fg)),
-              ),
-              Text('$pct%', style: F.s(24, w: FontWeight.w800, c: lc, feat: F.tab)),
-            ],
-          ),
-          Semantics(
-            label: '$pct%, ${App.sn[i]} ${L10.text(t.stageM[i])}',
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 5),
-              child: Row(
-                children: [
-                  for (var k = 0; k < 4; k++) ...[
-                    if (k > 0) const SizedBox(width: 3),
-                    Expanded(
-                      flex: flex[k],
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: Container(
-                          height: 8,
-                          color: p.sunk,
-                          child: Stack(
-                            children: [
-                              if (st != null && st.testShare > 0)
-                                FractionallySizedBox(
-                                  widthFactor: fill(st.share, k),
-                                  heightFactor: 1,
-                                  child: CustomPaint(painter: _Stripes(lc)),
-                                ),
-                              FractionallySizedBox(
-                                widthFactor: fill(sol, k),
-                                heightFactor: 1,
-                                child: Container(
-                                  decoration: BoxDecoration(color: lc, borderRadius: BorderRadius.circular(99)),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          ExcludeSemantics(
-            child: Row(
-              children: [
-                for (var k = 0; k < 4; k++) ...[
-                  if (k > 0) const SizedBox(width: 3),
-                  Expanded(
-                    flex: flex[k],
-                    child: Text(
-                      App.sn[k],
-                      textAlign: k == 0 ? TextAlign.left : (k == 3 ? TextAlign.right : TextAlign.center),
-                      style: F.s(13, w: FontWeight.w900, family: F.hz, c: k == i && r >= 1 ? lc : p.mute, h: 1.2),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Rich(note, style: F.s(13.5, c: p.soft, h: 1.45)),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1, color: p.line),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: 'HSK $L', style: F.s(15, w: FontWeight.w800, c: p.fg)),
-                      TextSpan(text: ' · ${t.pcWords(app.fmt(total))}', style: F.s(14, c: p.soft)),
-                    ],
-                  ),
-                ),
-              ),
-              Text(t.pcSolid(app.fmt(nSolid)), style: F.s(14, c: p.soft, feat: F.tab)),
-            ],
-          ),
-          const SizedBox(height: 9),
-          Semantics(
-            label: '${t.jrNew} ${app.fmt(nNew)}, ${t.pcGrow} ${app.fmt(nGrow)}, ${t.jrSolidL} ${app.fmt(nSolid)}',
-            child: StackBar(
-              total == 0 ? const [] : [(nSolid / total, p.good), (nGrow / total, p.sYellow)],
-              height: 9,
-              track: p.sunk,
-            ),
-          ),
-          const SizedBox(height: 9),
-          ExcludeSemantics(
-            child: Wrap(
-              spacing: 16,
-              runSpacing: 4,
-              children: [
-                key(p.mute, t.jrNew, nNew),
-                key(p.sYellow, t.pcGrow, nGrow),
-                key(p.good, t.jrSolidL, nSolid),
-              ],
-            ),
-          ),
+          RealmBar(title: t.jrT, stage: true),
+          const SizedBox(height: 12),
+          const TestBtns(note: false),
+          Divider(height: 1, color: p.line),
           const SizedBox(height: 14),
-          if (simple)
-            Row(
-              children: [
-                Expanded(
-                  child: MainBtn(t.pcPt, wide: true, fit: true, onTap: () => app.go('placement')),
-                ),
-                const SizedBox(width: 10),
-                Expanded(child: stats),
-              ],
-            )
-          else ...[
-            const TestBtns(note: false),
-            stats,
-          ],
+          const SkillBars(),
+          const SizedBox(height: 4),
+          TextLink(t.pcStats, onTap: () => app.openStatsFull()),
         ],
       ),
     );
@@ -922,7 +784,10 @@ Json? gramAdvice(int L) {
 class AdviceList extends StatelessWidget {
   final int max;
   final VoidCallback? before;
-  const AdviceList({super.key, required this.max, this.before});
+
+  /// one piece of advice with its button as wide as the card (the realm sheet)
+  final bool wide;
+  const AdviceList({super.key, required this.max, this.before, this.wide = false});
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -948,6 +813,30 @@ class AdviceList extends StatelessWidget {
           Builder(
             builder: (c) {
               final (tt, why, btn) = advText(items[i]);
+              void go() {
+                before?.call();
+                advGo(items[i], a.L);
+              }
+
+              if (wide) {
+                return Glass(
+                  inner: true,
+                  radius: 20,
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Rich(tt, style: F.s(16, w: FontWeight.w800, c: p.fg, h: 1.35)),
+                      const SizedBox(height: 2),
+                      Rich(why, style: F.s(13.5, c: p.soft, h: 1.45)),
+                      if (btn.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        MainBtn(btn, wide: true, onTap: go),
+                      ],
+                    ],
+                  ),
+                );
+              }
               return Padding(
                 padding: EdgeInsets.only(top: i > 0 ? 8 : 0),
                 child: Glass(
@@ -980,10 +869,7 @@ class AdviceList extends StatelessWidget {
                         btn,
                         fontSize: 13.5,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        onTap: () {
-                          before?.call();
-                          advGo(items[i], a.L);
-                        },
+                        onTap: go,
                       ),
                     ],
                   ],
@@ -1000,49 +886,38 @@ class AdviceList extends StatelessWidget {
 /// the realm sheet: opened by the realm orb on Home
 void openRealmSheet(BuildContext context) {
   openSheet(context, name: 'realm', (c) {
-    final p = Th.pal(c);
-    final th = Th.of(c);
     final t = app.t;
     final lm = app.lm;
-    final info = lm.lvInfo;
     final r = lm.realm();
-    final cur = lm.curLevel();
+    final st = app.realmStage(r);
     void close() => Navigator.of(c).pop();
-    final src = info == null
-        ? t.lvSrcDefault
-        : r == 0 && info['src'] == 'manual'
-        ? t.lvSrcOld(info['lv'])
-        : info['src'] == 'bt'
-        ? t.lvSrcBt(app.dateS(app.tDate(info['at'] as num)))
-        : t.lvSrcTest(app.dateS(app.tDate(info['at'] as num)));
-    final how = r >= 1 && (lm.grades()[r] ?? 0) > 0 ? realmHow(c, r, r) : null;
-    final note = F.s(13, c: p.soft, h: 1.45);
     return SheetBody(
       title: t.lvT,
       children: [
-        RealmHead(r, big: true),
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text('$src${r > 0 && cur > app.realmLv(r) ? ' ${t.lvAhead(cur)}' : ''}', textAlign: TextAlign.center, style: note),
-        ),
-        if (how != null) Padding(padding: const EdgeInsets.only(top: 6), child: Center(child: how)),
-        const SizedBox(height: 10),
-        RealmPath(r),
-        StageBox(r),
-        TestBtns(before: close),
-        Shd('指点', 'zhǐdiǎn', t.advM),
-        AdviceList(max: 2, before: close),
+        // one name, one bar, one next step (Josh, 22 Dec 2026); a tap on a realm of the path tells its story
+        RealmHead(r, big: true, stage: r > 0 && st != null ? L10.text(t.stageM[st.i]) : null),
         const SizedBox(height: 12),
-        GhostBtn(
-          '${t.soulMore} ›',
-          wide: true,
-          lead: Text('识海', style: F.s(14, w: FontWeight.w900, family: F.hz, c: th.acc)),
-          onTap: () {
-            close();
-            app.go('soul');
-          },
+        RealmPath(r, quiet: true),
+        const SizedBox(height: 8),
+        Glass(
+          inner: true,
+          radius: 20,
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: RealmBar(title: t.progT),
         ),
-        Padding(padding: const EdgeInsets.only(top: 8), child: Rich(t.lvNote, style: F.s(13.5, c: p.soft, h: 1.45))),
+        const SizedBox(height: 12),
+        TestBtns(note: false, before: close),
+        AdviceList(max: 1, before: close, wide: true),
+        const SizedBox(height: 4),
+        Center(
+          child: TextLink(
+            t.soulMore,
+            onTap: () {
+              close();
+              app.go('soul');
+            },
+          ),
+        ),
       ],
     );
   });

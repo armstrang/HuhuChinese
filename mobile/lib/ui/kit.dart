@@ -297,6 +297,51 @@ class Hit48 extends StatelessWidget {
   );
 }
 
+/// a quiet way on: words in the accent colour and a chevron, 48 dp to tap
+class TextLink extends StatelessWidget {
+  final String text;
+  final VoidCallback? onTap;
+  const TextLink(this.text, {super.key, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final c = Th.of(context).acc;
+    return Press(
+      onTap: onTap,
+      scale: .97,
+      label: text,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: Text(text, style: F.s(14.5, w: FontWeight.w800, c: c))),
+            const SizedBox(width: 4),
+            Icon2(I.chevRight, size: 15, color: c),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// a hanzi on a small tinted square, the lead of a quiet row
+class HanMark extends StatelessWidget {
+  final String han;
+  final double size;
+  const HanMark(this.han, {super.key, this.size = 40});
+  @override
+  Widget build(BuildContext context) {
+    final s = Th.of(context).p.sky;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: s.pc, borderRadius: BorderRadius.circular(size * .3)),
+      child: Text(han, textScaler: TextScaler.noScaling, style: F.s(size * .46, family: F.hz, w: FontWeight.w700, c: s.onPc, h: 1)),
+    );
+  }
+}
+
 /// the four pastel colours of the tiles (lavender, mint, peach, sky)
 enum Pastel { lav, mint, pea, sky }
 

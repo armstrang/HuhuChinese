@@ -153,4 +153,70 @@ void main() {
       },
     );
   });
+
+  testWidgets('lesson: sheet tab vocab', (t) async {
+    await openLesson(t, 'h3-05', 2, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    await shot(
+      t,
+      'lesson-sheet-vocab',
+      size: const Size(412, 1000),
+      before: () => app.go('syllabus'),
+      act: () async {
+        final open = find.textContaining('3 Pilar');
+        if (open.evaluate().isNotEmpty) {
+          await t.tap(open.first);
+          await t.pump(const Duration(milliseconds: 900));
+        }
+        for (var k = 0; k < 6; k++) {
+          await t.pump(const Duration(milliseconds: 250));
+        }
+        await t.tap(find.textContaining('Kosakata '));
+        await t.pump(const Duration(milliseconds: 600));
+      },
+    );
+  });
+
+  testWidgets('lesson: sheet tab gram', (t) async {
+    await openLesson(t, 'h3-05', 2, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    await shot(
+      t,
+      'lesson-sheet-gram',
+      size: const Size(412, 1000),
+      before: () => app.go('syllabus'),
+      act: () async {
+        final open = find.textContaining('3 Pilar');
+        if (open.evaluate().isNotEmpty) {
+          await t.tap(open.first);
+          await t.pump(const Duration(milliseconds: 900));
+        }
+        for (var k = 0; k < 6; k++) {
+          await t.pump(const Duration(milliseconds: 250));
+        }
+        await t.tap(find.textContaining('Tata Bahasa '));
+        await t.pump(const Duration(milliseconds: 600));
+      },
+    );
+  });
+
+  testWidgets('lesson: sheet end', (t) async {
+    await openLesson(t, 'h3-05', 2, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
+    await shot(
+      t,
+      'lesson-sheet-end',
+      size: const Size(412, 1000),
+      before: () => app.go('syllabus'),
+      act: () async {
+        final open = find.textContaining('3 Pilar');
+        if (open.evaluate().isNotEmpty) {
+          await t.tap(open.first);
+          await t.pump(const Duration(milliseconds: 900));
+        }
+        for (var k = 0; k < 6; k++) {
+          await t.pump(const Duration(milliseconds: 250));
+        }
+        await t.ensureVisible(find.text('Misi bicara'));
+        await t.pump(const Duration(milliseconds: 600));
+      },
+    );
+  });
 }

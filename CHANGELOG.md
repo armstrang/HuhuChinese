@@ -12,6 +12,9 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Recorded voices for the 120 speaking practice conversations, and new recordings of the chapter dialogues that follow the updated lessons. The few lines without a recording are read by your phone's voice.
 - New question types, including Find in the scene, Short message and Surprise.
 - Home shows how many of the lesson's six steps you have passed, and with large text the lesson button is no longer hidden behind the tab bar.
+- A calmer look. Home opens the Chapter Map from one wide, colourful button in the colours of your theme. The chapter page, Soul Sea, Collection, Tests and the realm sheet show less at once: each number stands in one place, and the rest is a tap away.
+- The chapter page shows its dialogue as a conversation, and each tab has its own practice button.
+- Fixed: the five skill bars in the Soul Sea and the BCT statistics were always empty.
 - One story per chapter, with lesson content brought in line with the HSK 2025 syllabus. Chapters and BCT modules you already finished stay finished.
 
 ## v2.0.9

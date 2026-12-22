@@ -1207,9 +1207,11 @@ mixin L10Keys {
   String get rwCharmUsed => s('rwCharmUsed');
   String get rwCharmWhy => s('rwCharmWhy');
   String rwGot(Object? a0) => f('rwGot', [a0]);
+  String get rwHave => s('rwHave');
   String get rwHow => s('rwHow');
   String get rwLocked => s('rwLocked');
   String get rwMedals => s('rwMedals');
+  String get rwNear => s('rwNear');
   String get rwNew1 => s('rwNew1');
   String rwNewN(Object? a0) => f('rwNewN', [a0]);
   String get rwNote => s('rwNote');
@@ -1468,7 +1470,6 @@ mixin L10Keys {
   String get talkYes => s('talkYes');
   String get termDone => s('termDone');
   String get termJump => s('termJump');
-  String get termMap => s('termMap');
   String get terms => s('terms');
   String get testLeaveD => s('testLeaveD');
   String get testLeaveGo => s('testLeaveGo');

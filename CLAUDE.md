@@ -120,8 +120,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   - `orb.dart` `WordOrb`: the trackball word orb (Home and Soul Sea; momentum, slow turn that comes back, sleeps when
     idle). `flight.dart`: the Home orb flies into the Soul Sea orb (`Flight.orbToSoul`, an `OverlayEntry`).
     `home14.dart` = Home (phones ≥ 560 tall and tablets): greeting + date + `WorldSwitch`, mist capsule (days · 护 ·
-    backup cloud · Settings), realm in brush + `StageSeal`, orb at the halo (tap: it flies into the Soul Sea), mist band, paper Today
-    card, pastel tiles. Tablets: the same column at most 600 wide, word mastery (`MasteryFull`) under it upright
+    backup cloud · Settings), realm in brush with its stage in words, orb at the halo (tap: Laoshi Huhu), paper Today
+    card under `_MapHead`, pastel tiles. Tablets: the same column at most 600 wide, word mastery (`MasteryFull`) under it upright
     (`extra`, fixed 236 tall: the column measures itself) or beside it in landscape (`side`). The Soul Sea orb shows a
     word tip that sticks to its point and turns with it (`WordOrb.tipI`).
   - `world_shift.dart`: HSK ↔ BCT passes behind a mist wall with 商/修. BCT world:
@@ -162,6 +162,20 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     Quiz/Cards and the result card, HSKK hub and paper, Ujian progress, back targets, frame meter, page rise/sink and
     `SealHop`, haptics), are in `docs/history/look-and-motion.md`. Read the round you touch before changing motion,
     pages, Home, the HSKK hub, Ujian progress, haptics or the frame meter: what they describe is still how the app works.
+- **Less at once (Josh, 22 Dec 2026, mockups "sebelum/sesudah")**: one number in one place, one main button a card,
+  the rest behind a tap. Don't add these back:
+  - Home: `_MapHead` = the Chapter Map button as the Today card's head, card-wide (`MapInk` per `SkyPal`: three colours
+    that drift with `qiT`, a light every 8 s, a three-stroke arrow in its own colour; words ≥ 4.5:1 on all three; still
+    with light effects or remove animations). Gone: the 初中后圆 strip, the HSK chip, the 2′ button (the old small-phone
+    Home in `home.dart` keeps it), the orb's label, the 初期 seal, the Peta Bab note. The goal is quiet text at the right.
+  - Chapter page (`_HskChapterPage`): the six stages as one bar + the stage in words; tabs Dialog · Kosakata n · Tata
+    Bahasa n, each with its own practice row (`_trainRow`; the bottom bar holds only the lesson); the dialogue as bubbles;
+    Latihan bicara under the dialogue, one row with a lock until 仿.
+  - Soul Sea: dial, `ElPanel` (no texts, no Laoshi button), `SoulProgress` (realm.dart: `RealmBar` + `SkillBars` + a test
+    when one is open + statistics), Koleksi/Kilas balik. `Journey` and `PathCard` are gone.
+  - Koleksi: the newest rewards, the three nearest (one per kind of effort), then a sheet per group.
+  - Ujian: "56%" only in the ring; the paper's size beside it. Realm sheet: name, path (tap a realm for its story), one
+    bar, one piece of advice. The word list (Daftar) stays as it was: Josh did not want it changed.
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left
   (`sheen`), a white glow inside the edge (top-weighted on dark), a rim bright along the top with a glint at the
@@ -297,7 +311,6 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   - `app/weak.dart`: `xc_mock` rows of written papers keep `{kind: [right, asked]}` at index 7 (index 6 then 0/1); a practice type (`weakQ`) is weak when <60 % in 2 of its last 3 papers with ≥8 questions, until the latest is ≥70 %; `Runner._withWeak` puts ≤6 such questions into the day's session once a day (`note['wk']`); the guidance shows it with its evidence (`'weak'`), and own sound-alike confusions (`'ear'`).
   - Soul Sea (Josh): the guidance, today's trial, cultivation days, rest and realm history cards are gone (guidance stays in the realm sheet, days in the header calendar); the three journey tiles are one short strip.
   - 护法 donor awards (Josh, Dec 2026: silhouettes with their names before, all open after any donation; policy text calls them "penghargaan"): `rwPatron` in reward_data.dart (badge `hufa` = the shield, titles `pHufa` 护法, `pZongmen` 宗门恩人, `pJishi` 济世, `pHudao` 护道者, quotes 101–105 outside the audited 36), given by `RewardBook.check()` when `app.patron`, kept in `xc_rw.g` but not in `rw.count` / the "n of 26"; the titles are wearable (`RwDef.wearable`). Their part of Koleksi sits before the unit seals; `openDonate` shows the new-reward sheet after a first donation. Pictures in art/badges.html (`guard()`, scrolls on a gold sunburst).
-  - Soul Sea `PathCard` (realm.dart; Josh, Dec 2026: word mastery and the path in one compact card, mockup "path"): path (`RealmPath(quiet: true)`), realm + stage + %, stage bars, one next line, the level's new/growing/solid (solid = `LM.solid`, as the stage counts), placement + Statistik side by side for 凡人, else `TestBtns` + Statistik. Journey keeps the strip and the 14-day bars.
   - Look back as a picture: `drawRecap` in share.dart (1080×1350, dark ink like the cultivation card: period, four numbers, the week's seven days or the weeks/months as bars, up to five reward pictures, the realm); the share button sits in the recap's capsule; `openPngShare` is the shared preview sheet.
   - The real BCT exam (`App.bctExam`, hsk16_ui `bx` = {lv 101|102, date, res}, in the backup's ui): set in Ujian BCT's hero (`openBctExamSheet`, exam_date.dart), counts down there (`bctExamPill`), asked after the date (`askBctExamResult`, only when the HSK question did not ask that start); a pass counts for 金榜 (`examPassed`). It plans nothing.
   - The brush subset (`make_v14_fonts.py BRUSH`) now holds every reward name; the source font comes from google/fonts `ofl/mashanzheng` (a sparse git clone works in cloud sessions).

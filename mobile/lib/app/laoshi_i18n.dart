@@ -18,12 +18,6 @@ class LaoshiCopy {
   // ---- Brand & Navigation ----
   String get brand => _t('Laoshi Huhu', 'Huhu Laoshi', 'เหล่าซือหูหู่', 'Lão Sư Huhu');
   String get sealZh => '老师';
-  String get homeHint => _t(
-    'Ketuk Orb · Laoshi Huhu',
-    'Tap Orb · Huhu Laoshi',
-    'แตะวงกลม · เหล่าซือหูหู่',
-    'Chạm Quả cầu · Lão Sư Huhu',
-  );
   String get orbSemantics => _t(
     'Laoshi Huhu, pembimbing belajarmu',
     'Huhu Laoshi, your study guide',

@@ -31,7 +31,7 @@ void main() {
             size: size,
             before: () => app.go('exam'),
             act: () async {
-              final label = [app.t.exHsk, app.t.exHskk, app.t.btT][i];
+              final label = ['HSK', 'HSKK', app.t.btT][i];
               await t.tap(find.text(label).first, warnIfMissed: false);
               await t.pump(const Duration(milliseconds: 400));
               expect(find.text(app.t.exBct), findsNothing);

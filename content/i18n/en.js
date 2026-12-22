@@ -389,7 +389,7 @@ I18N.en = {
   testLocked: 'This week’s test is used',
   testWhy:
     'One test a week, placement or breakthrough. The week gives your memory time to grow, so the next test shows real progress.',
-  soulMore: 'See more',
+  soulMore: 'Open the Soul Sea',
   soulGo: 'Sea of Consciousness',
   soulT: '识海 · Sea of Consciousness',
   btT: 'Breakthrough',
@@ -1595,6 +1595,8 @@ Object.assign(I18N.en, {
   rwNewN: n => `${n} new rewards`,
   rwOpenAll: 'See the collection',
   rwNote: 'Rewards are never drawn by luck and never bought; they all come from your practice. The 护法 awards are a thank-you for donors and are not counted here.',
+  rwHave: 'Already yours',
+  rwNear: 'Almost yours',
   rwCharmT: 'Charm',
   rwCharm: n => `Charms: ${n} of 2`,
   rwCharmWhy: 'Every 30 days of streak give you a charm (2 at most). If you miss a day and that week’s free day is already used, a charm keeps your streak.',
@@ -1673,7 +1675,7 @@ Object.assign(I18N.en, {
   pcWords: n => `${n} words`,
   pcSolid: n => `${n} solid`,
   pcGrow: 'Growing',
-  pcStats: 'Statistics',
+  pcStats: 'See all statistics',
   pcPt: 'Placement test',
   rwPatronOn: 'Thank you for being a 护法. The badge and all four titles are yours, and you can wear the titles.',
   rwPatronOff: 'A thank-you for donors: one badge and four titles. Any donation opens them all. No practice is ever locked.',
@@ -1693,7 +1695,6 @@ Object.assign(I18N.en, {
 // --- bab-hidup: p0 ---
 Object.assign(I18N.en, {
   // one-line explanations of the interface's plain names, each shown once (lib/app/term_help.dart)
-  termMap: "Chapter Map: every chapter of your level, in order.",
   termJump: "Change level: a short test that moves you to the right level if you grew outside the app.",
   termDone: "Done: you have the chapter's words, patterns and dialogues.",
   // the hidden review mode for Josh (seven taps on About's heading; lib/ui/review_sheet.dart)
