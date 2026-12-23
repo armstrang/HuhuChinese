@@ -233,7 +233,7 @@ def marks(pid):
     return list(stagekit.MARKS)
 
 
-from . import stagekit, panels_h1  # noqa: E402  (they use the helpers above)
+from . import stagekit, panels_h1, panels_h2, panels_h2b  # noqa: E402  (they use the helpers above)
 
-PANELS = {k.replace("_", "-"): f for m in (panels_h1, panels_h1.panels_h1b) for k, f in vars(m).items() if k.startswith("h1_")}
-PANELS.update({k.replace("_", "-"): f for k, f in list(globals().items()) if k.startswith("h2_")})
+PANELS = {k.replace("_", "-"): f for m in (vars(panels_h1), vars(panels_h1.panels_h1b), dict(globals()), vars(panels_h2), vars(panels_h2b))
+          for k, f in m.items() if k[0] == "h" and k[1:2].isdigit() and k[2:3] == "_"}

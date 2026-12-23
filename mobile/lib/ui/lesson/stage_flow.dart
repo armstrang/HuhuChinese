@@ -1129,7 +1129,22 @@ class StageScreenState extends State<StageScreen> {
           child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (q.ask.isNotEmpty || q.kind != QKind.pattern) _askRow(context, _ask()) else ...[_askRow(context, _name), const SizedBox(height: 6), Text(_ask(), style: latin(_ask()))],
+            // a picture question is one card: the picture, the question on the paper under it (it reads on every sky)
+            if (q.kind == QKind.see)
+              Paper(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ClipRRect(
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                      child: StoryPic(q.claim, height: widget.room < 560 ? 130 : null),
+                    ),
+                    Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 14), child: _askRow(context, _ask())),
+                  ],
+                ),
+              )
+            else if (q.ask.isNotEmpty || q.kind != QKind.pattern) _askRow(context, _ask()) else ...[_askRow(context, _name), const SizedBox(height: 6), Text(_ask(), style: latin(_ask()))],
             const SizedBox(height: 8),
             if ((q.kind == QKind.listen || q.kind == QKind.dict || q.kind == QKind.picHear) && lessonCanHear())
               Center(
@@ -1161,7 +1176,7 @@ class StageScreenState extends State<StageScreen> {
               const SizedBox(height: 12),
               Text(q.ask, style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.4)),
             ] else if (q.kind == QKind.see)
-              StoryPic(q.claim, radius: 24, height: widget.room < 560 ? 130 : null)
+              const SizedBox.shrink()
             else if (q.kind == QKind.picBuild)
               PicBuildCue(pic: q.claim, word: q.ask)
             else if (q.kind == QKind.scene)
