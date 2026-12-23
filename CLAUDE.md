@@ -249,6 +249,13 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
       `StatsView.data` = back up and delete only (each asks in a sheet); `StatsView.notes` = the other numbers, from Study history.
     - Alike in HSK and BCT: `CardAnswers`, `OopsBtn`, `askStyle`; `BctLevelSwitch(book:, onPick:)` is the only A | B picker (not in the word
       list). Home's toasts stand under the world switch (`toastOnSky`). `StageBox` is gone: `RealmBar`.
+  - **No empty question pages (Josh, 23 Dec 2026: "menyisakan ruang kosong banyak banget", "kerjakan semua")**; shots
+    `test/room_test.dart` → `goldens/rm-*`. `ui/answer_room.dart` fills every page with one question: `AskPage` (answers rest at
+    the bottom as tall as the page allows, the question in the middle of what is above), `AnsRoom` (the height of one answer;
+    `OptBtn`, `Choices`, `MatchBox`, `HearTile` and the paper's choices read it), `roomy` (large pieces and a tall line in
+    `OrderPad`, `PiecesBox`, dictation), `FillPage` (a card takes what its buttons leave; side by side on a phone lying down).
+    A new question goes through `LiveFit(rows:, tile:, keep:)` or `_QPage` (tests.dart); a listening button is 104 dp. Read
+    `AnsRoom` from a context inside the page (a `Builder`), not from the State. The head of a test is written in the sky's ink.
   - Still open: a phone lying down (the tab bar covers content on Tests, HSKK, Statistics, Laoshi, Soul Sea, List).
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left

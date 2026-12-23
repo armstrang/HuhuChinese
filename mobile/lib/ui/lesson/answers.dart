@@ -14,6 +14,7 @@ import '../glass.dart';
 import '../icons.dart';
 import '../keyboard.dart';
 import '../theme.dart';
+import '../answer_room.dart';
 import 'common.dart';
 import 'motion_fx.dart' show Kick, KickKind;
 
@@ -382,12 +383,13 @@ class _PiecesBoxState extends State<PiecesBox> {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
+    final big = roomy(context);
     Widget chip(int k, {bool placed = false}) => Press(
       onTap: () => placed ? null : _tap(k),
       label: widget.pieces[k],
       child: Container(
-        constraints: const BoxConstraints(minHeight: lessonTap, minWidth: lessonTap),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        constraints: BoxConstraints(minHeight: big ? 60 : lessonTap, minWidth: big ? 60 : lessonTap),
+        padding: EdgeInsets.symmetric(horizontal: big ? 17 : 14),
         decoration: BoxDecoration(
           color: placed ? Color.alphaBlend(th.acc.withValues(alpha: .14), p.cardC) : p.cardC,
           borderRadius: BorderRadius.circular(14),
@@ -397,7 +399,7 @@ class _PiecesBoxState extends State<PiecesBox> {
         child: Align(
           widthFactor: 1,
           heightFactor: 1,
-          child: Text(widget.pieces[k], style: F.s(20, family: F.hz, c: p.fg)),
+          child: Text(widget.pieces[k], style: F.s(big ? 25 : 20, family: F.hz, w: big ? FontWeight.w600 : FontWeight.w400, c: p.fg)),
         ),
       ),
     );
@@ -405,16 +407,16 @@ class _PiecesBoxState extends State<PiecesBox> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          constraints: const BoxConstraints(minHeight: lessonTap + 16),
-          padding: const EdgeInsets.all(8),
+          constraints: BoxConstraints(minHeight: big ? 148 : lessonTap + 16),
+          padding: EdgeInsets.all(big ? 12 : 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(big ? 24 : 16),
             border: Border.all(color: p.line),
             color: p.surface,
           ),
           child: Wrap(spacing: 6, runSpacing: 6, children: [for (final k in picked) chip(k, placed: true)]),
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: big ? 16 : 10),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -466,7 +468,7 @@ class Choices extends StatelessWidget {
                 kind: picked == null ? KickKind.none : (k == ans ? KickKind.pop : (k == picked ? KickKind.shake : KickKind.none)),
                 child: AnimatedContainer(
                 duration: motion(context, MD.base),
-                constraints: const BoxConstraints(minHeight: 64),
+                constraints: BoxConstraints(minHeight: AnsRoom.of(context) ?? 64),
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
                 alignment: Alignment.centerLeft,
                 decoration: BoxDecoration(
@@ -486,12 +488,12 @@ class Choices extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: AnsText(child: Text(
                         opts[k],
                         style: hanzi
                             ? F.s(opts[k].runes.length > 12 ? 20 : 25, family: F.hz, w: FontWeight.w600, c: picked == null || k == ans || k == picked ? p.fg : p.soft, h: 1.3)
                             : F.s(17, w: FontWeight.w600, c: picked == null || k == ans || k == picked ? p.fg : p.soft, h: 1.35),
-                      ),
+                      )),
                     ),
                     if (picked != null && (k == ans || k == picked)) ...[
                       const SizedBox(width: 10),

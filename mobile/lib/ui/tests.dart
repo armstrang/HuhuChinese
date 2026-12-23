@@ -26,16 +26,17 @@ import 'gate_rite.dart';
 import 'goal.dart';
 import 'glass.dart';
 import 'icons.dart';
-import 'kit.dart' show FillBar, GoBtn, Paper;
+import 'kit.dart' show FillBar, GoBtn, Hit48, Paper;
 import 'realm.dart';
 import 'syllabus_screen.dart' show launchSyllabusNextStep;
 import 'sheet.dart';
 import 'shell.dart' show navKey;
-import 'run_view.dart' show OptBtn, DottedBox, OrderPad, qPrompt, qOptLabel;
+import 'run_view.dart' show OptBtn, OrderPad, qPrompt, qOptLabel;
 import 'theme.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
 import 'keyboard.dart';
+import 'live.dart' show LiveFit, liveWidth;
 
 PtState? _pt;
 Item? _ptIt;
@@ -145,6 +146,45 @@ class _Page extends StatelessWidget {
   }
 }
 
+/// a question of a test: its title, where it stands and its clock on top, the question fills the rest
+class _QPage extends StatelessWidget {
+  final String title;
+  final List<Widget> Function(BuildContext context) head;
+  final Widget child;
+  const _QPage({required this.title, required this.head, required this.child});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 10),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: liveWidth(context)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Capsule(title: title),
+                  const SizedBox(height: 12),
+                  // written on the painting: its own ink
+                  SkyZone(
+                    child: Builder(
+                      builder: (c) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: head(c)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(child: child),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _Card extends StatelessWidget {
   final List<Widget> children;
   const _Card(this.children);
@@ -194,9 +234,9 @@ Widget _head(BuildContext context, int i, int n) {
     padding: const EdgeInsets.only(bottom: 10),
     child: Row(
       children: [
-        Text(app.t.qN(i, n), style: F.s(12.5, c: th.p.soft, feat: F.tab)),
+        Text(app.t.qN(i, n), style: F.s(14, c: th.p.soft, feat: F.tab)),
         const Spacer(),
-        SizedBox(width: 120, child: StackBar([((i - 1) / math.max(1, n)).clamp(0.0, 1.0)].map((x) => (x, th.acc)).toList(), height: 5)),
+        SizedBox(width: 120, child: StackBar([((i - 1) / math.max(1, n)).clamp(0.0, 1.0)].map((x) => (x, th.p.sky.goldBar)).toList(), height: 5)),
       ],
     ),
   );
@@ -298,12 +338,16 @@ class _QCardState extends State<_QCard> {
       );
     }
     c.add(qPrompt(context, it, aid: widget.aid));
+    // the question in the middle of the page, its answers as large as the page allows, "don't know" under them
+    final ask = [...c];
+    c.clear();
+    var rows = 0;
     if (it.q == 'wo') {
-      c.addAll([const SizedBox(height: 10), OrderPad(it, key: ValueKey(it), onDone: busy ? null : widget.onOrder)]);
-      if (pt) c.add(Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.ptOrderNote, textAlign: TextAlign.center, style: F.s(12, c: p.soft))));
+      rows = 2;
+      c.addAll([OrderPad(it, key: ValueKey(it), onDone: busy ? null : widget.onOrder)]);
+      if (pt) c.add(Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.ptOrderNote, textAlign: TextAlign.center, style: F.s(14, c: p.soft))));
     } else if (_typing) {
       c.addAll([
-        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
@@ -343,41 +387,40 @@ class _QCardState extends State<_QCard> {
       ]);
     } else {
       final n = it.words?.length ?? it.tones!.length;
-      c.add(const SizedBox(height: 14));
+      rows = n;
       for (var i = 0; i < n; i++) {
-        if (i > 0) c.add(const SizedBox(height: 8));
+        if (i > 0) c.add(const SizedBox(height: 10));
         c.add(OptBtn(n: i + 1, label: qOptLabel(context, it.q == 'pm' || it.q == 'lm' ? (Item.q(it.d, 'm')..words = it.words) : it, i), selected: widget.pick == i, onTap: busy ? null : () => widget.onPick(i)));
       }
-      if (it.q == 'pm') c.add(Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.ptBoth, textAlign: TextAlign.center, style: F.s(12, c: p.soft))));
+      if (it.q == 'pm') c.add(Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.ptBoth, textAlign: TextAlign.center, style: F.s(14, c: p.soft))));
     }
-    {
-      c.add(const SizedBox(height: 10));
-      c.add(
-        Press(
-          onTap: busy ? null : () => widget.onPick(-1),
-          scale: .97,
-          label: t.idk,
-          child: Container(
-            decoration: BoxDecoration(
-              color: widget.pick == -1 ? th.acc.withValues(alpha: .14) : null,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: DottedBox(
-              child: Padding(
-                padding: const EdgeInsets.all(11),
-                child: Text(t.idk, textAlign: TextAlign.center, style: F.s(14, w: FontWeight.w700, c: p.soft)),
+    c.add(
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Center(
+          child: Press(
+            onTap: busy ? null : () => widget.onPick(-1),
+            scale: .97,
+            label: t.idk,
+            child: Hit48(
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(t.idk, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w800, c: widget.pick == -1 ? p.fg : th.acc)),
+                  if (pt) Text(t.ptIdkNote, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
+                ],
               ),
             ),
           ),
         ),
-      );
-      if (pt) c.add(Padding(padding: const EdgeInsets.only(top: 6), child: Text(t.ptIdkNote, textAlign: TextAlign.center, style: F.s(12, c: p.soft))));
-    }
-    return Glass(
-      solid: true,
-      radius: 30,
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: c),
+      ),
+    );
+    return LiveFit(
+      near: const {'c', 'f', 't'}.contains(it.q),
+      rows: rows,
+      extra: (pt ? 60 : 56) + (it.q == 'pm' ? 28 : 0),
+      prompt: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: ask),
+      answers: c,
     );
   }
 }
@@ -388,7 +431,7 @@ class _Clock extends StatelessWidget {
   const _Clock(this.sec, {super.key});
   @override
   Widget build(BuildContext context) {
-    final p = Th.themePal(context);
+    final p = Th.pal(context);
     return RepaintBoundary(
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 1, end: 0),
@@ -720,25 +763,27 @@ class _PlacementScreenState extends State<PlacementScreen> {
         });
       }
       final n = _pt!.items.length;
-      final th = Th.of(context);
-      body = [
+      return _QPage(
+        title: t.ptT,
+        head: (context) => [
         Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.only(bottom: 4),
           child: Row(
             children: [
-              Text(t.qN(n + 1, LM.ptN), style: F.s(12.5, c: th.p.soft, feat: F.tab)),
+              Text(t.qN(n + 1, LM.ptN), style: F.s(14, c: Th.pal(context).soft, feat: F.tab)),
               const SizedBox(width: 12),
-              Expanded(child: StackBar([((n) / LM.ptN).clamp(0.0, 1.0)].map((x) => (x, th.acc)).toList(), height: 5)),
+              Expanded(child: StackBar([((n) / LM.ptN).clamp(0.0, 1.0)].map((x) => (x, Th.pal(context).sky.goldBar)).toList(), height: 5)),
               const SizedBox(width: 12),
               _Clock(it.limit ?? 20, key: ValueKey(it)),
             ],
           ),
         ),
-        _EnterQ(
+        ],
+        child: _EnterQ(
           key: ValueKey(it),
           child: _QCard(key: ValueKey(it), it: it, pick: pick, onPick: _pick, onTyped: _typed, onOrder: _order, aid: 'pt'),
         ),
-      ];
+      );
     }
     return _Page(title: t.ptT, children: body);
   }
@@ -981,6 +1026,8 @@ class _TribScreenState extends State<TribScreen> {
             ? _failed(context, _btRes!)
             : _btRes == null && _bt == null && app.lm.btOpen() && app.lm.canTest()
             ? _opening(context)
+            : _btRes == null && _bt != null && _bt!.i < _bt!.items.length
+            ? _question(context)
             : _Page(title: t.btT, scroll: _scroll, children: _body(context)),
         const Positioned.fill(child: BoltLayer()),
       ],
@@ -1018,8 +1065,6 @@ class _TribScreenState extends State<TribScreen> {
   }
 
   List<Widget> _body(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
     final t = app.t;
     final lm = app.lm;
     final r = lm.realm();
@@ -1039,11 +1084,13 @@ class _TribScreenState extends State<TribScreen> {
       if (!lm.canTest()) return [lockedCard(context)];
       return const [];
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _done());
+    return const [];
+  }
+
+  Widget _question(BuildContext context) {
+    final t = app.t;
     final st = _bt!;
-    if (st.i >= st.items.length) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _done());
-      return const [];
-    }
     final it = st.items[st.i];
     final s = st.strikes.firstWhere((x) => x.k == it.strike);
     if (!identical(bolted, it) && pick == null) {
@@ -1056,7 +1103,11 @@ class _TribScreenState extends State<TribScreen> {
         });
       }
     }
-    return [
+    return _QPage(
+      title: t.btT,
+      head: (context) {
+        final p = Th.pal(context);
+        return [
       _head(context, st.i + 1, st.items.length),
       // the strikes as a row of seals: done, current, still to come
       Padding(
@@ -1080,10 +1131,10 @@ class _TribScreenState extends State<TribScreen> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: done ? th.acc.withValues(alpha: .18) : null,
-                            border: Border.all(color: cur ? th.acc : (done ? th.acc.withValues(alpha: .5) : p.line), width: 1.5),
+                            color: done || cur ? p.fg.withValues(alpha: .12) : null,
+                            border: Border.all(color: cur ? p.fg : p.fg.withValues(alpha: done ? .5 : .3), width: cur ? 2 : 1.5),
                           ),
-                          child: Text(x.hz, style: F.s(14, w: FontWeight.w900, family: F.hz, c: cur || done ? th.acc : p.mute, h: 1)),
+                          child: Text(x.hz, style: F.s(14, w: FontWeight.w900, family: F.hz, c: cur || done ? p.fg : p.soft, h: 1)),
                         ),
                       ),
                     );
@@ -1098,12 +1149,12 @@ class _TribScreenState extends State<TribScreen> {
         child: Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: s.hz, style: F.s(16, w: FontWeight.w900, family: F.hz, c: th.acc)),
+              TextSpan(text: s.hz, style: F.s(16, w: FontWeight.w900, family: F.hz, c: p.fg)),
               TextSpan(text: ' ${L10.text(t.strike[s.k])}'),
             ],
           ),
           textAlign: TextAlign.center,
-          style: F.s(13, w: FontWeight.w700, c: p.soft),
+          style: F.s(14, w: FontWeight.w700, c: p.fg),
         ),
       ),
       if (it.limit != null)
@@ -1113,18 +1164,20 @@ class _TribScreenState extends State<TribScreen> {
             borderRadius: BorderRadius.circular(99),
             child: Container(
               height: 5,
-              color: p.sunk,
+              color: p.fg.withValues(alpha: .16),
               alignment: Alignment.centerLeft,
               child: TweenAnimationBuilder<double>(
                 key: ValueKey(it),
                 tween: Tween(begin: 1, end: 0),
                 duration: Duration(seconds: it.limit!),
-                builder: (c, v, _) => FractionallySizedBox(widthFactor: v, heightFactor: 1, child: ColoredBox(color: th.acc)),
+                builder: (c, v, _) => FractionallySizedBox(widthFactor: v, heightFactor: 1, child: ColoredBox(color: p.sky.goldBar)),
               ),
             ),
           ),
         ),
-      _EnterQ(
+        ];
+      },
+      child: _EnterQ(
         key: ValueKey(it),
         child: _QCard(
           key: ValueKey(it),
@@ -1135,7 +1188,7 @@ class _TribScreenState extends State<TribScreen> {
           onOrder: (o) => _pick(o.join() == (app.lm.ptPieces(it.d) ?? const []).join() ? -2 : -4),
         ),
       ),
-    ];
+    );
   }
 
   Widget _result(BuildContext context, TribResult x) {

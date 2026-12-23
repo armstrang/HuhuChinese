@@ -2,6 +2,9 @@
 /// screen's header, the round play button, the loading skeleton, a coloured mark under a syllable.
 library;
 
+import 'answer_room.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
@@ -121,7 +124,7 @@ class HearTile extends StatelessWidget {
       label: state == null ? label : '$label, ${state! ? app.t.earRight : app.t.earWrong}',
       child: AnimatedContainer(
         duration: motion(context, MD.base),
-        constraints: BoxConstraints(minHeight: height),
+        constraints: BoxConstraints(minHeight: math.max(height, AnsRoom.of(context) ?? 0)),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -129,7 +132,7 @@ class HearTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: c ?? p.line, width: c == null ? 1 : 2),
         ),
-        child: child,
+        child: AnsText(tile: true, child: child),
       ),
     );
   }

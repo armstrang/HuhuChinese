@@ -17,6 +17,7 @@ import '../app/speaking_i18n.dart' show SpeakingCopy;
 import '../app/speech.dart' show isHan;
 import '../engine/learn.dart';
 import '../i18n/l10.dart';
+import 'answer_room.dart';
 import 'glass.dart';
 import 'calm_kit.dart';
 import 'icons.dart';
@@ -25,6 +26,7 @@ import 'sheet.dart' show openSheet;
 import 'theme.dart';
 import 'widgets.dart';
 import 'keyboard.dart';
+import 'live.dart' show lowRoom;
 
 part 'paper_result.dart';
 
@@ -780,12 +782,16 @@ class _PaperState extends State<PaperScreen> {
       ),
     );
     final split = _splitOf(pg, listen);
+    // one recording, one question: they fill the page together
+    final one = listen && const {'pq', 'pq2', 'dq', 'dq2', 'dq4'}.contains(pg.u.k) && !lowRoom(context);
     return Column(
       children: [
         head,
-        if (listen) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10), child: _player(context)),
+        if (listen && !one) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10), child: _player(context)),
         Expanded(
-          child: split == null
+          child: one
+              ? _onePage(context, pg)
+              : split == null
               ? ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: _content(context, pg))
               : _SplitPane(key: ValueKey('split${r.si}-${r.pi}'), top: split.top, bottom: split.bottom, label: t.ppDivider),
         ),
@@ -822,12 +828,70 @@ class _PaperState extends State<PaperScreen> {
     return null;
   }
 
-  Widget _player(BuildContext context) {
+  /// a recording and its one question: the big button in the middle, the answers under it as large as the page allows
+  Widget _onePage(BuildContext context, PPage pg) {
+    final u = pg.u;
+    final pics = u.k == 'pq' || u.k == 'pq2';
+    return LayoutBuilder(
+      builder: (c, bc) => SingleChildScrollView(
+        controller: _scroll,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        child: AskPage(
+          room: math.max(0, bc.maxHeight - 12),
+          rows: pics ? 1 : u.opt.length,
+          tile: pics,
+          extra: 48,
+          prompt: Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: _player(context, big: true)),
+          answers: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [_qHead(context, pg, 0), pics ? _picChoices(context, pg) : _choices(context, pg, 0, u.opt)],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _player(BuildContext context, {bool big = false}) {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
     final can = !_playOn && plays < maxPlays;
     final label = _playOn ? t.ppPlaying : (can ? t.ppPlay : t.ppPlayed);
+    if (big) {
+      final on = can || _playOn;
+      return Center(
+        child: Press(
+          onTap: can ? _play : null,
+          label: label,
+          scale: .95,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 104,
+                height: 104,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: on ? p.sky.primary : p.sunk),
+                alignment: Alignment.center,
+                child: Icon2(can ? I.play : I.speaker, size: 42, color: on ? p.sky.onPrimary : p.soft, width: 2.2),
+              ),
+              const SizedBox(height: 14),
+              _Wave(on: _playOn, bars: 18),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(label, style: F.s(16, w: FontWeight.w700, c: on ? p.fg : p.soft)),
+                  if (maxPlays > 1 && maxPlays < paperPlaysFree) ...[
+                    const SizedBox(width: 6),
+                    Text('×${maxPlays - plays}', style: F.s(16, w: FontWeight.w800, c: p.soft, feat: F.tab)),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Center(
       child: Press(
         onTap: can ? _play : null,
@@ -969,7 +1033,7 @@ class _PaperState extends State<PaperScreen> {
     final p = th.p;
     final r = run!;
     final got = r.ans[pg.key(pg.qi[i])];
-    return Column(
+    return Builder(builder: (context) => Column(
       children: [
         for (final o in opts)
           Padding(
@@ -980,6 +1044,7 @@ class _PaperState extends State<PaperScreen> {
               label: '${o.a}. ${o.z}',
               scale: .98,
               child: Container(
+                constraints: BoxConstraints(minHeight: (AnsRoom.of(context) ?? 8) - 8),
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                 decoration: BoxDecoration(
                   color: got == o.a ? th.acc.withValues(alpha: .14) : p.cardC,
@@ -995,14 +1060,14 @@ class _PaperState extends State<PaperScreen> {
                         style: F.s(14, w: FontWeight.w800, c: got == o.a ? th.acc : p.soft),
                       ),
                     ),
-                    Expanded(child: ZhText(o.z, size: 17, py: o.p)),
+                    Expanded(child: AnsText(child: ZhText(o.z, size: 17, py: o.p))),
                   ],
                 ),
               ),
             ),
           ),
       ],
-    );
+    ));
   }
 
   /// one question, three pictures side by side (HSK 1–2 listening)
@@ -1021,8 +1086,7 @@ class _PaperState extends State<PaperScreen> {
               selected: got == o.a,
               label: o.a,
               scale: .96,
-              child: AspectRatio(
-                aspectRatio: .9,
+              child: _PicBox(
                 child: Container(
                   decoration: BoxDecoration(
                     color: got == o.a ? th.acc.withValues(alpha: .14) : p.cardC,
@@ -2493,5 +2557,16 @@ class _PaperLoading extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// a picture to pick: a little taller than wide, as tall as its page allows
+class _PicBox extends StatelessWidget {
+  final Widget child;
+  const _PicBox({required this.child});
+  @override
+  Widget build(BuildContext context) {
+    final h = AnsRoom.of(context);
+    return h == null ? AspectRatio(aspectRatio: .9, child: child) : SizedBox(height: h, child: child);
   }
 }

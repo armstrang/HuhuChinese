@@ -14,6 +14,7 @@ import '../app/dikte.dart';
 import '../app/haptics.dart';
 import '../app/syllabus.dart' show SyllabusEngine;
 import '../app/voice_pack.dart';
+import 'answer_room.dart';
 import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
@@ -243,9 +244,11 @@ class _DikteState extends State<DikteView> {
     final from = _from(line);
     return LiveFit(
       near: true,
+      rows: mode == DkMode.pinyin ? 0 : 2,
+      keep: mode != DkMode.pinyin,
       prompt: Column(
         children: [
-          PlayDisc(onTap: _say, size: 96),
+          PlayDisc(onTap: _say, size: 104),
           QuietLink(t.dkSlow, onTap: () => _say(slow: true)),
           Text(
             mode == DkMode.pinyin ? t.dkQPy : t.dkQHz,
@@ -255,7 +258,7 @@ class _DikteState extends State<DikteView> {
           if (from.isNotEmpty) Text(from, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
         ],
       ),
-      answers: [if (mode == DkMode.pinyin) _typeArea(context) else _orderArea(context)],
+      answers: [if (mode == DkMode.pinyin) _typeArea(context) else Builder(builder: _orderArea)],
       foot: _checked
           ? LiveSheet(lines: [_feedback(context, line)], button: GoBtn(label: t.earNext, wide: true, onTap: _next))
           : null,
@@ -308,13 +311,14 @@ class _DikteState extends State<DikteView> {
     final p = th.p;
     final t = app.t;
     final parts = _shuffled ?? const <String>[];
-    final hz = F.s(19, w: FontWeight.w800, family: F.zh, c: p.fg);
+    final big = roomy(context);
+    final hz = F.s(big ? 25 : 19, w: FontWeight.w800, family: F.zh, c: p.fg);
     Widget piece(String s, VoidCallback? onTap, {bool placed = false, bool? ok}) => Press(
       onTap: onTap,
       scale: .94,
       label: s,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+        padding: EdgeInsets.symmetric(horizontal: big ? 16 : 13, vertical: big ? 13 : 9),
         decoration: BoxDecoration(
           color: ok == null ? p.surface : Color.alphaBlend((ok ? p.good : p.bad).withValues(alpha: .16), p.surface),
           borderRadius: BorderRadius.circular(14),
@@ -328,9 +332,12 @@ class _DikteState extends State<DikteView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          constraints: const BoxConstraints(minHeight: 58),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.line, width: 1.5))),
+          constraints: BoxConstraints(minHeight: big ? 132 : 58),
+          padding: EdgeInsets.symmetric(horizontal: big ? 14 : 4, vertical: big ? 14 : 8),
+          alignment: big ? Alignment.centerLeft : null,
+          decoration: big
+              ? BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(24), border: Border.all(color: p.line))
+              : BoxDecoration(border: Border(bottom: BorderSide(color: p.line, width: 1.5))),
           child: Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -345,7 +352,7 @@ class _DikteState extends State<DikteView> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: big ? 20 : 14),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -356,7 +363,7 @@ class _DikteState extends State<DikteView> {
           ],
         ),
         if (!_checked) ...[
-          const SizedBox(height: 16),
+          SizedBox(height: big ? 24 : 16),
           Row(
             children: [
               Expanded(
@@ -366,7 +373,7 @@ class _DikteState extends State<DikteView> {
               const SizedBox(width: 10),
               Expanded(
                 flex: 3,
-                child: GoBtn(label: t.dkCheck, icon: I.check, onTap: full ? _check : null),
+                child: GoBtn(label: t.dkCheck, icon: I.check, wide: true, onTap: full ? _check : null),
               ),
             ],
           ),

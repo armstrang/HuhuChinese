@@ -52,6 +52,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Speaking practice tells you what your phone still needs when it cannot hear you, and offers another practice.
 - Fixed: wrong numbers in the placement test's description, and an empty picture for the automatic theme.
 - One story per chapter, with lesson content brought in line with the HSK 2025 syllabus. Chapters and BCT modules you already finished stay finished.
+- Questions now use the whole screen: bigger answers within reach of your thumb, bigger pieces to put in order and a bigger listen button, in the quiz, cards, lessons, tests and simulations.
 
 ## v2.0.9
 

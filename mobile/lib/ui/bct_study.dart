@@ -28,7 +28,8 @@ import 'laoshi.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'home14.dart' show GoBtnFlat, HomeTop14, LowPanes, MapCard;
 import 'icons.dart';
-import 'run_view.dart' show CardAnswers, CardFlip, CardSwipe, OopsBtn, OptBtn, askStyle, qtIcon;
+import 'answer_room.dart' show FillPage;
+import 'run_view.dart' show CardAnswers, CardCheck, CardFlip, CardPage, CardSwipe, OopsBtn, OptBtn, askStyle, qtIcon;
 import 'sky.dart' show sky;
 import 'splash.dart';
 import 'stage.dart' show NoPager, ZoomSwap;
@@ -672,10 +673,7 @@ class _BctStudyState extends State<BctStudyScreen> {
               child: RepaintBoundary(
                 key: ValueKey('$mode:$i:${qs.hashCode}:${deck.hashCode}'),
                 child: mode == 'cards'
-                    ? SingleChildScrollView(
-                        padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.paddingOf(context).bottom + 24),
-                        child: _cards(th),
-                      )
+                    ? CardPage(child: (room) => _cards(th, room))
                     : _quiz(th),
               ),
             ),
@@ -893,20 +891,12 @@ class _BctStudyState extends State<BctStudyScreen> {
   }
 
   // ------------------------------------------------------------ cards
-  Widget _cards(Th th) {
+  Widget _cards(Th th, double room) {
     final p = th.p;
     final t = app.t;
     final word = deck[i];
     final result = _cardResult;
     final check = _cardCheck;
-    final mq = MediaQuery.of(context);
-    final height = result == null && check != null
-        ? 228.0
-        : (mq.size.height -
-                  mq.padding.vertical -
-                  268 -
-                  80 * (mq.textScaler.scale(1) - 1).clamp(0, 1))
-              .clamp(218.0, 520.0);
     final message = switch (result) {
       'ok' => t.resOk,
       'over' => t.resOver,
@@ -1006,25 +996,21 @@ class _BctStudyState extends State<BctStudyScreen> {
         ),
       ),
     );
-    return Column(
+    return FillPage(
+      room: room,
+      top: CardSwipe(
+        enabled: result == null && check == null,
+        onLeft: () => _cardAnswer('no'),
+        onRight: () => _claimCard(word),
+        child: CardFlip(on: result != null, front: frontFace, back: backFace),
+      ),
+      bottom: AnimatedSize(
+        duration: motion(context, MD.base),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AnimatedContainer(
-          duration: motion(context, MD.base),
-          curve: Curves.easeOutCubic,
-          height: height,
-          child: CardSwipe(
-            enabled: result == null && check == null,
-            onLeft: () => _cardAnswer('no'),
-            onRight: () => _claimCard(word),
-            child: CardFlip(
-              on: result != null,
-              front: frontFace,
-              back: backFace,
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
         if (result != null) ...[
           Semantics(
             liveRegion: true,
@@ -1053,31 +1039,11 @@ class _BctStudyState extends State<BctStudyScreen> {
             ],
           ),
         ] else if (check != null)
-          Glass(
-            radius: 22,
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  check.kind == BctQuizKind.tone ? t.chkTone : t.chkMean,
-                  textAlign: TextAlign.center,
-                  style: F.s(13, w: FontWeight.w800, c: th.acc),
-                ),
-                for (final (index, option) in check.opts.indexed) ...[
-                  const SizedBox(height: 8),
-                  OptBtn(
-                    n: index + 1,
-                    label: Text(
-                      option,
-                      style: F.s(15, w: FontWeight.w600, c: p.fg),
-                    ),
-                    onTap: () =>
-                        _cardAnswer(index == check.ans ? 'ok' : 'over', index),
-                  ),
-                ],
-              ],
-            ),
+          CardCheck(
+            ask: check.kind == BctQuizKind.tone ? t.chkTone : t.chkMean,
+            room: room,
+            opts: check.opts,
+            onPick: (k) => _cardAnswer(k == check.ans ? 'ok' : 'over', k),
           )
         else ...[
           Text(
@@ -1089,6 +1055,8 @@ class _BctStudyState extends State<BctStudyScreen> {
           CardAnswers(onDont: () => _cardAnswer('no'), onKnow: () => _claimCard(word)),
         ],
       ],
+        ),
+      ),
     );
   }
 
@@ -1120,7 +1088,7 @@ class _BctStudyState extends State<BctStudyScreen> {
               ? null
               : const Locale('zh', 'CN'),
           style: F.s(
-            tile ? 22 : 16,
+            tile ? 35 : 16,
             family: q.kind == BctQuizKind.meaning || q.kind == BctQuizKind.tone
                 ? F.ui
                 : F.hz,
@@ -1219,6 +1187,9 @@ class _BctStudyState extends State<BctStudyScreen> {
       },
       child: LiveFit(
         near: near,
+        rows: tile ? 2 : q.opts.length,
+        tile: tile,
+        keep: auto,
         prompt: Column(
           crossAxisAlignment: near ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
           children: [
@@ -1241,7 +1212,7 @@ class _BctStudyState extends State<BctStudyScreen> {
                     child: Spk(q.w.h, pinyin: q.w.p, size: 36),
                   ),
               ] else if (q.kind == BctQuizKind.listen)
-                Spk(q.w.h, pinyin: q.w.p, size: 76)
+                Spk(q.w.h, pinyin: q.w.p, size: 104)
               else ...[
                 if (q.kind == BctQuizKind.sentence) ...[
                   Text(

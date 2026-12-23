@@ -27,6 +27,7 @@ import 'paper.dart' show trainKind;
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
+import 'answer_room.dart';
 import 'live.dart';
 import 'laoshi.dart';
 import 'motion.dart' show HopTarget, lerpD, calmOf, fadeThrough, throughIn, throughOut, topStack;
@@ -231,12 +232,44 @@ class _RunScreenState extends State<RunScreen> {
     } else if (m != null && !m.shown.contains(it.part)) {
       body = _MockPart(r, it.part!);
     } else if (it.k == 'card') {
-      body = _CardView(r, it, key: ValueKey(it));
+      body = CardPage(child: (room) => _CardView(r, it, key: ValueKey(it), room: room));
     } else {
       body = _QView(r, it, key: ValueKey(it));
     }
     // a run on its way: no tab bar and no title, the question on top, the answers near the thumb, Next always in sight
     if (m == null && it != null && r.brk == null && !r.exam) return _live(context, r, it, title, body);
+    // the BCT practice's questions: its title and clock on top, the question and its answers fill the rest
+    if (m != null && it != null && r.brk == null) {
+      return Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 10),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: liveWidth(context)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [Capsule(title: title), const SizedBox(height: 12), SkyZone(child: _RunHead(r))],
+                  ),
+                ),
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: throughIn(context),
+                    reverseDuration: throughOut(context),
+                    layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]),
+                    transitionBuilder: fadeThrough,
+                    child: RepaintBoundary(key: ValueKey('${r.hashCode}:${r.i}:${m.shown.contains(it.part)}'), child: body),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     if (it == null && r.brk == null && r.coach != null) return LaoshiDone(r);
     final tabs = !['session'].contains(widget.mode) && !app.inExam;
     // Cards and Quiz: the count sits at the right of the pill row, only the progress line below it
@@ -290,7 +323,6 @@ class _RunScreenState extends State<RunScreen> {
   }
 
   Widget _live(BuildContext context, Run r, Item it, String title, Widget body) {
-    final card = it.k == 'card';
     final pad = MediaQuery.paddingOf(context);
     return Padding(
       padding: EdgeInsets.only(top: pad.top + 10),
@@ -312,12 +344,7 @@ class _RunScreenState extends State<RunScreen> {
                   transitionBuilder: fadeThrough,
                   child: RepaintBoundary(
                     key: ValueKey('${r.hashCode}:${r.i}'),
-                    child: card
-                        ? SingleChildScrollView(
-                            padding: EdgeInsets.fromLTRB(16, 12, 16, pad.bottom + 24),
-                            child: body,
-                          )
-                        : body,
+                    child: body,
                   ),
                 ),
               ),
@@ -556,22 +583,31 @@ class _RunHead extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 10),
         child: Row(
           children: [
-            Text(
-              partHz[k]!.$1,
-              style: F.s(16, w: FontWeight.w900, family: F.hz, c: th.acc),
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                L10.text(t.partN[k]),
-                style: F.s(13, w: FontWeight.w700, c: p.fg),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  children: [
+                    Text(
+                      partHz[k]!.$1,
+                      style: F.s(16, w: FontWeight.w900, family: F.hz, c: p.fg),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      L10.text(t.partN[k]),
+                      style: F.s(14, w: FontWeight.w700, c: p.fg),
+                    ),
+                    const SizedBox(width: 6),
+                    Text('${its.indexOf(it) + 1}/${its.length}', style: small),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 6),
-            Text('${its.indexOf(it) + 1}/${its.length}', style: small),
-            const Spacer(),
+            const SizedBox(width: 12),
             if (m.sec == k) ...[const _Clock(), const SizedBox(width: 12)],
-            Text(t.qN(r.i + 1, n), style: small),
+            // (large text: the part's own count is enough)
+            if (MediaQuery.textScalerOf(context).scale(1) <= 1.25) Text(t.qN(r.i + 1, n), style: small),
           ],
         ),
       );
@@ -716,7 +752,10 @@ class _ClockState extends State<_Clock> {
 class _CardView extends StatelessWidget {
   final Run r;
   final Item it;
-  const _CardView(this.r, this.it, {super.key});
+
+  /// the page's height: the card takes what its buttons leave
+  final double room;
+  const _CardView(this.r, this.it, {super.key, required this.room});
   @override
   Widget build(BuildContext context) {
     final R = app.runner;
@@ -727,10 +766,6 @@ class _CardView extends StatelessWidget {
     final d = it.d;
     final back = it.st == 'back';
     final checking = it.st == 'check';
-    // the card takes the room the screen has (head, pills, buttons and the tab bar around it)
-    final mq = MediaQuery.of(context);
-    final room = mq.size.height - mq.padding.vertical - 268 - 80 * (mq.textScaler.scale(1) - 1).clamp(0, 1);
-    final h = checking ? 230.0 : room.clamp(228.0, 520.0);
     final front = _Face(
       child: Stack(
         children: [
@@ -791,26 +826,24 @@ class _CardView extends StatelessWidget {
         ],
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AnimatedContainer(
-          duration: motion(context, MD.base),
-          curve: Curves.easeOutCubic,
-          height: h,
-          child: _Deck(
-            behind: !checking && r.i + 1 < r.items.length && r.items[r.i + 1].k == 'card',
-            child: CardSwipe(
-              enabled: it.st == 'front',
-              onLeft: () => app.runner.cardDont(it),
-              onRight: () => app.runner.cardKnow(it),
-              child: CardFlip(on: back, front: front, back: backFace),
-            ),
-          ),
+    return FillPage(
+      room: room,
+      top: _Deck(
+        behind: !checking && r.i + 1 < r.items.length && r.items[r.i + 1].k == 'card',
+        child: CardSwipe(
+          enabled: it.st == 'front',
+          onLeft: () => app.runner.cardDont(it),
+          onRight: () => app.runner.cardKnow(it),
+          child: CardFlip(on: back, front: front, back: backFace),
         ),
-        const SizedBox(height: 16),
-        _cardAct(context),
-      ],
+      ),
+      // (the card shrinks and grows as what is under it does)
+      bottom: AnimatedSize(
+        duration: motion(context, MD.base),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: _cardAct(context),
+      ),
     );
   }
 
@@ -837,31 +870,11 @@ class _CardView extends StatelessWidget {
     if (it.st == 'check') {
       final c = it.check!;
       final tone = it.checkQ == 'cs';
-      return Glass(
-        radius: 24,
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              tone ? t.chkTone : t.chkMean,
-              textAlign: TextAlign.center,
-              style: F.s(13, w: FontWeight.w800, c: th.acc),
-            ),
-            const SizedBox(height: 8),
-            for (var i = 0; i < (tone ? c.tones!.length : c.words!.length); i++) ...[
-              if (i > 0) const SizedBox(height: 8),
-              OptBtn(
-                n: i + 1,
-                label: Text(
-                  tone ? pyOpt(c.tones![i]) : app.m1(c.words![i]),
-                  style: F.s(15, w: FontWeight.w600, c: p.fg),
-                ),
-                onTap: () => R.cardCheck(it, i),
-              ),
-            ],
-          ],
-        ),
+      return CardCheck(
+        ask: tone ? t.chkTone : t.chkMean,
+        room: room,
+        opts: tone ? [for (final x in c.tones!) pyOpt(x)] : [for (final x in c.words!) app.m1(x)],
+        onPick: (i) => R.cardCheck(it, i),
       );
     }
     final msg = switch (it.res) {
@@ -904,6 +917,49 @@ class _CardView extends StatelessWidget {
       ],
     );
   }
+}
+
+/// the quick check after "I know it" (HSK and BCT cards): the question in one line, its answers as large as the page allows
+class CardCheck extends StatelessWidget {
+  final String ask;
+  final double room;
+  final List<String> opts;
+  final void Function(int i) onPick;
+  const CardCheck({super.key, required this.ask, required this.room, required this.opts, required this.onPick});
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    return AnsRoom(
+      h: ansRow(room, room - 280, opts.length),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(ask, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w800, c: th.acc)),
+          const SizedBox(height: 10),
+          for (final (i, s) in opts.indexed) ...[
+            if (i > 0) const SizedBox(height: 10),
+            OptBtn(n: i + 1, label: Text(s, style: F.s(16, w: FontWeight.w600, c: th.p.fg)), onTap: () => onPick(i)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// a page of cards: [child] gets the height it has, and scrolls when that is too little
+class CardPage extends StatelessWidget {
+  final Widget Function(double room) child;
+  const CardPage({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (c, bc) {
+      final end = MediaQuery.paddingOf(context).bottom + 20;
+      return SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(16, 12, 16, end),
+        child: child(math.max(0, bc.maxHeight - 12 - end)),
+      );
+    },
+  );
 }
 
 class _Face extends StatelessWidget {
@@ -1274,12 +1330,15 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
             child: widget.label,
           );
     final Widget content = widget.tile
-        ? SizedBox(height: 84, child: Center(child: label))
+        ? SizedBox(
+            height: math.max(84, (AnsRoom.of(context) ?? 0) - 20),
+            child: Center(child: AnsText(tile: true, child: label)),
+          )
         : ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 30),
+            constraints: BoxConstraints(minHeight: math.max(30, (AnsRoom.of(context) ?? 0) - 34)),
             child: Row(
               children: [
-                Expanded(child: label),
+                Expanded(child: AnsText(child: label)),
                 if (stamp != null) const SizedBox(width: 44),
               ],
             ),
@@ -1320,7 +1379,7 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
           solid: true,
           radius: r,
           color: fill,
-          padding: widget.tile ? const EdgeInsets.all(10) : const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+          padding: widget.tile ? const EdgeInsets.all(10) : EdgeInsets.symmetric(horizontal: 18, vertical: (AnsRoom.of(context) ?? 64) < 64 ? 11 : 17),
           shadow: state == true && widget.picked
               ? sh([
                   BoxShadow(
@@ -1533,11 +1592,13 @@ class _QViewState extends State<_QView> {
     }
     final card = <Widget>[];
     final below = <Widget>[];
+    var rows = 0;
+    var tiles = false;
     final aid = r.mock != null ? 'mock' : 'practice';
     card.add(qPrompt(context, it, aid: aid));
     if (q == 'wo') {
-      card.add(const SizedBox(height: 14));
-      card.add(OrderPad(it));
+      below.add(OrderPad(it));
+      rows = 2;
     } else if (q == 'p' || (q == 'wh' && it.typed)) {
       // typed pinyin; on the HSK simulation also the character for the pinyin (书写 根据拼音写汉字), typed with the
       // phone's own Chinese keyboard
@@ -1628,6 +1689,8 @@ class _QViewState extends State<_QView> {
       final n = q == 'lj' ? 2 : (it.words?.length ?? it.tones!.length);
       // hanzi and tones read best as big tiles in a 2×2 grid; meanings and sentences as rows
       final tile = n == 4 && !const ['m', 't', 'lt', 'lj'].contains(q);
+      tiles = tile;
+      rows = tile ? 2 : n;
       Widget opt(int i) => OptBtn(
         n: i + 1,
         tile: tile,
@@ -1674,29 +1737,7 @@ class _QViewState extends State<_QView> {
         }
       }
     }
-    if (!r.exam) return _fit(context, it, card, below, ans, ok);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Glass(
-          solid: true,
-          radius: 32,
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
-          child: ConstrainedBox(
-            // room for a big hanzi; a line of text gets a lower card (no empty half)
-            constraints: BoxConstraints(
-              minHeight: q == 'p' || q == 'wo' ? 0 : (const ['m', 's', 'l'].contains(q) ? 196 : 150),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: card,
-            ),
-          ),
-        ),
-        if (below.isNotEmpty) ...[const SizedBox(height: 16), ...below],
-      ],
-    );
+    return _fit(context, it, card, below, ans, ok, rows, tiles);
   }
 
   /// after an answer: scroll to the end, so Next sits above the tab bar (the page's bottom padding keeps it clear;
@@ -1793,9 +1834,9 @@ class _QViewState extends State<_QView> {
 
   /// practice: the question fills the top, the answers sit low (the thumb's side), what follows the answer stands on
   /// the bottom edge, so nothing scrolls away and Next never moves
-  Widget _fit(BuildContext context, Item it, List<Widget> card, List<Widget> below, bool ans, bool ok) {
+  Widget _fit(BuildContext context, Item it, List<Widget> card, List<Widget> below, bool ans, bool ok, int rows, bool tile) {
     final q = it.q!;
-    final boxed = q == 'p' || q == 'wo' || q == 'wh' && it.typed;
+    final boxed = q == 'p' || q == 'wh' && it.typed;
     final auto = ans && _auto(context, it);
     return Listener(
       behavior: HitTestBehavior.translucent,
@@ -1805,6 +1846,10 @@ class _QViewState extends State<_QView> {
       child: LiveFit(
         boxed: boxed,
         near: _near(q),
+        rows: rows,
+        tile: tile,
+        // a right answer that goes on by itself: the page stays as it is
+        keep: auto,
         prompt: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: card),
         answers: below,
         foot: auto
@@ -2029,7 +2074,7 @@ bool _near(String q) => const {'f', 'c', 't'}.contains(q);
 
 /// a meaning that is asked: the biggest thing on the screen, smaller as it gets longer
 TextStyle askStyle(String m, Color c, {bool large = false}) =>
-    F.s(m.length <= 14 && !large ? 46 : (m.length <= 40 ? 35 : 25), w: FontWeight.w800, c: c, h: 1.14, ls: -.8);
+    F.s(large ? (m.length <= 40 ? 35 : 25) : m.length <= 9 ? 60 : m.length <= 14 ? 46 : (m.length <= 40 ? 35 : 25), w: FontWeight.w800, c: c, h: 1.14, ls: -.8);
 
 Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
   final d = it.d;
@@ -2038,11 +2083,9 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
   final p = th.p;
   final t = app.t;
   final wide = MediaQuery.sizeOf(context).width;
-  // practice: the word has the top of the screen to itself
-  final big = aid == 'practice'
-      ? math.min(112.0, math.max(72.0, wide * (d.h.length > 2 ? .19 : .26)))
-      : math.min(80.0, math.max(56.0, wide * .185));
-  final near = aid == 'practice' && _near(q);
+  // the word has the top of the screen to itself, in practice and in a test
+  final big = math.min(112.0, math.max(d.h.length > 3 ? 56.0 : 72.0, wide * (d.h.length > 3 ? .15 : (d.h.length > 2 ? .19 : .26))));
+  final near = _near(q);
   final al = near ? TextAlign.start : TextAlign.center;
   Widget at(Widget w) => near ? Align(alignment: Alignment.centerLeft, child: w) : Center(child: w);
   Widget lead(String s) => Padding(
@@ -2144,9 +2187,9 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
         ),
       ]);
     case 'l':
-      c.addAll([lead(t.qListen), Center(child: aid == 'mock' ? _Play(it, d.h) : Spk(d.h, size: 76))]);
+      c.addAll([lead(t.qListen), Center(child: aid == 'mock' ? _Play(it, d.h) : Spk(d.h, size: 104))]);
     case 'lm':
-      c.addAll([lead(t.ptListenM), Center(child: Spk(d.h, size: 76))]);
+      c.addAll([lead(t.ptListenM), Center(child: Spk(d.h, size: 104))]);
     default:
       final help = clozeAid(d, aid);
       c.addAll([
@@ -2252,13 +2295,13 @@ class _PlayState extends State<_Play> {
           scale: .9,
           label: lbl,
           child: Container(
-            width: 76,
-            height: 76,
+            width: 104,
+            height: 104,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: th.acc.withValues(alpha: _speaking ? .26 : (on ? .15 : .07)),
             ),
-            child: Center(child: Icon2(I.speaker, size: 36, color: (on || _speaking) ? th.acc : p.mute)),
+            child: Center(child: Icon2(I.speaker, size: 44, color: (on || _speaking) ? th.acc : p.mute)),
           ),
         ),
         const SizedBox(height: 6),
@@ -2293,14 +2336,15 @@ class _OrderState extends State<OrderPad> {
     final it = widget.it;
     final parts = it.parts ?? const <String>[];
     final end = _endPunctRe.firstMatch(it.d.z.trim())?.group(0) ?? '';
-    final hz = F.s(19, w: FontWeight.w800, family: F.zh, c: p.fg);
+    final big = roomy(context);
+    final hz = F.s(big ? 25 : 19, w: FontWeight.w800, family: F.zh, c: p.fg);
     Widget piece(String s, VoidCallback? onTap, {bool placed = false}) => Press(
       onTap: onTap,
       scale: .94,
       label: s,
       child: Tile(
         radius: 14,
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+        padding: EdgeInsets.symmetric(horizontal: big ? 16 : 13, vertical: big ? 13 : 9),
         child: Text(
           s,
           style: placed ? hz.copyWith(color: th.acc) : hz,
@@ -2314,11 +2358,12 @@ class _OrderState extends State<OrderPad> {
       children: [
         // the sentence so far
         Container(
-          constraints: const BoxConstraints(minHeight: 58),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: p.line, width: 1.5)),
-          ),
+          constraints: BoxConstraints(minHeight: big ? 132 : 58),
+          padding: EdgeInsets.symmetric(horizontal: big ? 14 : 4, vertical: big ? 14 : 8),
+          alignment: big ? Alignment.centerLeft : null,
+          decoration: big
+              ? BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(24), border: Border.all(color: p.line))
+              : BoxDecoration(border: Border(bottom: BorderSide(color: p.line, width: 1.5))),
           child: Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -2330,7 +2375,7 @@ class _OrderState extends State<OrderPad> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: big ? 20 : 14),
         // the pieces left
         Wrap(
           spacing: 8,
@@ -2341,7 +2386,7 @@ class _OrderState extends State<OrderPad> {
               if (!_pick.contains(k)) piece(parts[k], it.done ? null : () => setState(() => _pick.add(k))),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: big ? 24 : 16),
         Row(
           children: [
             Expanded(
@@ -2989,40 +3034,33 @@ class _MockPart extends StatelessWidget {
   const _MockPart(this.r, this.k);
   @override
   Widget build(BuildContext context) {
-    final p = Th.pal(context);
     final t = app.t;
     final m = r.mock!;
     final i = m.m.parts.indexWhere((x) => x.k == k);
     final pp = m.m.parts[i];
-    return Glass(
-      solid: true,
-      radius: 30,
-      padding: const EdgeInsets.fromLTRB(18, 24, 18, 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            partHz[k]!.$1,
-            textAlign: TextAlign.center,
-            style: F.s(56, w: FontWeight.w900, family: F.hz, c: p.t(1)),
+    return Column(
+      children: [
+        Expanded(
+          child: HeadScroll(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SkySay(
+                  '${partHz[k]!.$1}\n${L10.text(t.partN[k])}',
+                  over: t.mkPartT(i + 1, m.m.parts.length),
+                  sub: L10.text((m.m.book.isNotEmpty ? t.mkBctPartD : t.mkPartD)[k], [pp.n]),
+                ),
+                QuietLine(t.mkTime((pp.sec / 60).round())),
+              ],
+            ),
           ),
-          Text(
-            partHz[k]!.$2,
-            textAlign: TextAlign.center,
-            style: F.s(14, c: p.soft),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${t.mkPartT(i + 1, m.m.parts.length)} · ${L10.text(t.partN[k])}',
-            textAlign: TextAlign.center,
-            style: F.s(18, w: FontWeight.w800, c: p.fg),
-          ),
-          _Note(L10.text((m.m.book.isNotEmpty ? t.mkBctPartD : t.mkPartD)[k], [pp.n])),
-          _Note(t.mkTime((pp.sec / 60).round())),
-          const SizedBox(height: 10),
-          MainBtn(t.mkPartGo, wide: true, radius: 16, onTap: () => app.runner.mockPart(k)),
-        ],
-      ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 14),
+          child: GoBtn(label: t.mkPartGo, wide: true, onTap: () => app.runner.mockPart(k)),
+        ),
+      ],
     );
   }
 }

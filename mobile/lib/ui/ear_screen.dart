@@ -308,6 +308,9 @@ class _EarState extends State<EarScreen> {
     }
 
     return LiveFit(
+      rows: 1,
+      tile: true,
+      keep: true,
       prompt: HearPrompt(
         ask: ask,
         onPlay: _say,

@@ -23,6 +23,7 @@ import '../icons.dart';
 import '../calm_kit.dart';
 import '../gram_kit.dart' show gramName;
 import '../kit.dart' show Hit48, Paper;
+import '../answer_room.dart';
 import '../live.dart' show PaperLight;
 import '../../app/grammar.dart' show GPoint;
 import '../theme.dart';
@@ -957,7 +958,26 @@ class StageScreenState extends State<StageScreen> {
       return widget.room < 480 ? _page(top: lines, low: act) : RestPage(room: widget.room, top: lines, low: act);
     }
     final items = _item(context);
-    return _page(top: const [], low: items);
+    // the question in the middle of the page, its answers below as large as the page allows; what follows an answer has
+    // its room from the start ([_after]), so nothing moves
+    final scene = q.kind == QKind.scene;
+    final rows = q.kind == QKind.match
+        ? q.ws.length
+        : q.kind == QKind.order || q.open && q.pieces.isNotEmpty
+        ? 2
+        : q.kind == QKind.speed
+        ? q.parts.first.opts.length
+        : q.open || scene || q.kind == QKind.drop || q.kind == QKind.picHear || q.kind == QKind.surprise
+        ? 0
+        : q.opts.length;
+    final up = scene ? 2 : 1;
+    return AskPage(
+      room: widget.room,
+      rows: rows,
+      extra: q.kind == QKind.speed ? 180 : 132,
+      prompt: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: items.take(up).toList()),
+      answers: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: items.skip(up).toList()),
+    );
   }
 
   /// what to do with this question: the stage's character and one line, 连 n beside it
@@ -1031,11 +1051,11 @@ class StageScreenState extends State<StageScreen> {
                   onTap: () => lessonSay(q.say, clip: q.clip),
                   label: t.lsQListen,
                   child: Container(
-                    width: 80,
-                    height: 80,
+                    width: 104,
+                    height: 104,
                     decoration: BoxDecoration(color: p.sky.primary, shape: BoxShape.circle),
                     alignment: Alignment.center,
-                    child: Icon2(I.speaker, size: 34, color: p.sky.onPrimary),
+                    child: Icon2(I.speaker, size: 44, color: p.sky.onPrimary),
                   ),
                 ),
               )
@@ -1165,7 +1185,7 @@ class StageScreenState extends State<StageScreen> {
         // the room for what follows the answer is kept from the start: nothing on the page moves
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: 124 + 26 * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 1)),
-          child: ok == null ? Align(alignment: Alignment.topCenter, heightFactor: 1, child: _skip(context)) : _after(context),
+          child: ok == null ? Align(alignment: Alignment.bottomCenter, heightFactor: 1, child: _skip(context)) : _after(context),
         )
       else if (ok == null)
         _skip(context)
@@ -1281,11 +1301,11 @@ class StageScreenState extends State<StageScreen> {
               },
               label: t.lsSurpriseHear,
               child: Container(
-                width: 72,
-                height: 72,
+                width: 104,
+                height: 104,
                 decoration: BoxDecoration(color: p.sky.primary, shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: Icon2(I.speaker, size: 32, color: p.sky.onPrimary),
+                child: Icon2(I.speaker, size: 44, color: p.sky.onPrimary),
               ),
             ),
           ),
@@ -1922,7 +1942,7 @@ class _MatchBoxState extends State<MatchBox> {
           label: text,
           selected: on,
           child: Container(
-            constraints: const BoxConstraints(minHeight: lessonTap + 4),
+            constraints: BoxConstraints(minHeight: math.max(lessonTap + 4, (AnsRoom.of(context) ?? 0) - 8)),
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             alignment: Alignment.centerLeft,
@@ -1933,7 +1953,7 @@ class _MatchBoxState extends State<MatchBox> {
             ),
             child: Text(
               text,
-              style: hz ? F.s(20, family: F.hz, c: p.fg) : F.s(14.5, w: FontWeight.w600, c: p.fg, h: 1.3),
+              style: hz ? F.s(25, family: F.hz, w: FontWeight.w600, c: p.fg) : F.s(16, w: FontWeight.w600, c: p.fg, h: 1.3),
             ),
           ),
         );
@@ -2011,9 +2031,9 @@ class _SpeedBoxState extends State<SpeedBox> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('${at + 1} / ${widget.parts.length}', textAlign: TextAlign.center, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-        Text(q.ask, textAlign: TextAlign.center, style: F.s(34, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35)),
-        const SizedBox(height: 8),
+        Text('${at + 1} / ${widget.parts.length}', textAlign: TextAlign.center, style: F.s(14, w: FontWeight.w700, c: p.soft)),
+        Text(q.ask, textAlign: TextAlign.center, style: F.s(52, raw: true, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.3)),
+        const SizedBox(height: 16),
         Choices(
           key: ValueKey('sp$at'),
           opts: q.opts,

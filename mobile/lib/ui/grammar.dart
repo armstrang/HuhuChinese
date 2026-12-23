@@ -658,7 +658,7 @@ class _GrammarState extends State<GrammarScreen> {
     final it = items[i];
     final judged = it.ok != null;
     final ok = it.ok == true;
-    final hz = F.s(24, w: FontWeight.w600, c: p.fg, family: F.zh, h: 1.5);
+    final hz = F.s(it.d.z.length > 14 ? 25 : 35, w: FontWeight.w600, c: p.fg, family: F.zh, h: 1.5);
     final auto = ok && quizAutoOn && app.quizAuto && !_held && !MediaQuery.accessibleNavigationOf(context);
     void next() => setState(() => i++);
     final info = review ? it.p.title(app.vocab.lang) : '${it.p.zh} · ${it.p.formula}';
@@ -668,6 +668,8 @@ class _GrammarState extends State<GrammarScreen> {
         if (auto) setState(() => _held = true);
       },
       child: LiveFit(
+        rows: it.kind == 'gap' ? it.opts.length : 2,
+        keep: auto,
         prompt: Column(
           children: [
             Text(
@@ -680,7 +682,7 @@ class _GrammarState extends State<GrammarScreen> {
             Text(
               it.kind == 'gap' ? t.gramGap : t.gramOrder,
               textAlign: TextAlign.center,
-              style: F.s(15, c: p.soft),
+              style: F.s(16, c: p.soft),
             ),
             const SizedBox(height: 10),
             if (it.kind == 'gap')
@@ -691,7 +693,8 @@ class _GrammarState extends State<GrammarScreen> {
               // the meaning as the guide: the pieces have to say this
               Text(
                 _tr(it.d),
-                style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.45),
+                textAlign: TextAlign.center,
+                style: F.s(25, w: FontWeight.w700, c: p.fg, h: 1.3),
               ),
           ],
         ),

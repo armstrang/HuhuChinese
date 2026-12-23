@@ -194,6 +194,9 @@ class _TonePairsState extends State<TonePairsView> {
     }
 
     return LiveFit(
+      rows: 2,
+      tile: true,
+      keep: true,
       prompt: HearPrompt(ask: d.whichTone, onPlay: _say, word: done ? HeardWord(w.h, w.p, app.m1(w)) : null),
       answers: [
         for (var row = 0; row < 2; row++) ...[

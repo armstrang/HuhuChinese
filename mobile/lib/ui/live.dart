@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
+import 'answer_room.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
@@ -188,10 +189,29 @@ class LiveFit extends StatefulWidget {
   /// the prompt in a card (typing, putting in order), else straight on the page
   final bool boxed;
 
-  /// the prompt stands right over its answers (a meaning or a sentence to read), else in the middle of the room above
-  /// them (one big word, a sound)
+  /// the prompt is read (a meaning, a sentence): at the left, and right over the answers that stay once it is answered;
+  /// else one big word or a sound in the middle
   final bool near;
-  const LiveFit({super.key, required this.prompt, required this.answers, this.foot, this.boxed = false, this.near = false});
+
+  /// how many answer rows grow with the page ([tile] = two tiles a row), and what else stands with them (answer_room.dart)
+  final int rows;
+  final bool tile;
+  final double extra;
+
+  /// the answers keep their size with a [foot] under them (nothing moves once it is answered)
+  final bool keep;
+  const LiveFit({
+    super.key,
+    required this.prompt,
+    required this.answers,
+    this.foot,
+    this.boxed = false,
+    this.near = false,
+    this.rows = 0,
+    this.tile = false,
+    this.extra = 0,
+    this.keep = false,
+  });
   @override
   State<LiveFit> createState() => _LiveFitState();
 }
@@ -199,18 +219,23 @@ class LiveFit extends StatefulWidget {
 class _LiveFitState extends State<LiveFit> {
   bool _scrolled = false;
 
-  Widget _ask(Color bg, {bool inside = false}) => widget.boxed
+  Widget _ask(Color bg, {bool inside = false, double top = 26}) => widget.boxed
       ? Glass(solid: true, radius: 28, padding: const EdgeInsets.fromLTRB(20, 22, 20, 22), child: widget.prompt)
       // a soft light of paper behind it keeps it readable on every painting
       : CustomPaint(
           painter: PaperLight(bg, inside: inside),
-          child: Padding(padding: EdgeInsets.fromLTRB(widget.near ? 4 : 0, 26, widget.near ? 4 : 0, widget.near ? 12 : 26), child: widget.prompt),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(widget.near ? 4 : 0, inside ? 26 : top, widget.near ? 4 : 0, widget.near ? 12 : (inside ? 26 : top)),
+            child: widget.prompt,
+          ),
         );
 
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     final foot = widget.foot;
+    // an answered question makes room for what follows it
+    final grow = foot == null || widget.keep;
     final pad = MediaQuery.paddingOf(context).bottom;
     final end = foot != null ? 14.0 : pad + 22;
     final answers = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.answers);
@@ -258,19 +283,15 @@ class _LiveFitState extends State<LiveFit> {
                   // the light behind the words has no edge of its own; once the page scrolls it stays under the head
                   clipBehavior: _scrolled ? Clip.hardEdge : Clip.none,
                   padding: EdgeInsets.fromLTRB(16, 12, 16, end),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: room),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisAlignment: tall
-                          ? MainAxisAlignment.center
-                          : (widget.near ? MainAxisAlignment.end : MainAxisAlignment.spaceBetween),
-                      children: [
-                        if (!tall) const SizedBox.shrink(),
-                        _ask(p.bg),
-                        Padding(padding: EdgeInsets.only(top: tall ? 56 : 16), child: answers),
-                      ],
-                    ),
+                  child: AskPage(
+                    room: room,
+                    near: widget.near && !grow,
+                    together: tall ? 56 : null,
+                    rows: grow ? widget.rows : 0,
+                    tile: widget.tile,
+                    extra: widget.extra + 16,
+                    prompt: _ask(p.bg, top: room < 560 ? 8 : 26),
+                    answers: Padding(padding: const EdgeInsets.only(top: 16), child: answers),
                   ),
                 ),
               );
