@@ -200,6 +200,8 @@ class _DikteState extends State<DikteView> {
           ),
           const SizedBox(height: 16),
           SegPill(
+            wide: true,
+            height: 48,
             items: [t.dkModePy, t.dkModeHz],
             selected: mode.index,
             onSelect: (k) => setState(() => mode = _lastMode = DkMode.values[k]),

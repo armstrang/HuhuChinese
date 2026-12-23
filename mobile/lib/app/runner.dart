@@ -37,7 +37,10 @@ class MockRun {
   String? sec; // the section whose clock runs
   int secT0 = 0;
   final Set<String> late = {}; // sections that ran out of time
-  MockRun(this.m);
+
+  /// the questions missed once more: never saved as a simulation
+  final bool redo;
+  MockRun(this.m, {this.redo = false});
 }
 
 class Brk {
@@ -680,7 +683,7 @@ class Runner {
     m.r = lm.mockScore(m.m);
     final prev = lm.mocks.where((x) => x[1] == m.m.L).toList();
     m.prev = prev.isEmpty ? null : prev.last;
-    lm.mockSave(m.m, m.r!, m.used);
+    if (!m.redo) lm.mockSave(m.m, m.r!, m.used);
     m.adv = mockAdvice(m);
     lm.updWeak();
     a.inExam = false;
@@ -788,6 +791,37 @@ class Runner {
   String practiceQ(String q) {
     final p = const {'ls': 'l', 'lj': 'l', 'lt': 't', 'wh': 'f', 'wo': 'c'}[q] ?? q;
     return p == 'l' && !ttsOK ? 'm' : p;
+  }
+
+  /// the simulation's wrong questions as they stood, section by section (BCT: its words are no HSK words, so it never
+  /// becomes an HSK quiz)
+  void mockRedo(MockRun old) {
+    final items = <Item>[];
+    final parts = <({String k, int n, int sec})>[];
+    for (final p in old.m.parts) {
+      final all = old.m.items.where((it) => it.part == p.k).length;
+      final bad = [
+        for (final it in old.m.items)
+          if (it.part == p.k && it.ok != true)
+            Item.q(it.d, it.q!, part: it.part)
+              ..words = it.words
+              ..tones = it.tones
+              ..parts = it.parts
+              ..ans = it.ans
+              ..typed = it.typed,
+      ];
+      if (bad.isEmpty) continue;
+      items.addAll(bad);
+      parts.add((k: p.k, n: bad.length, sec: math.max(180, (p.sec * bad.length / math.max(1, all) / 60).ceil() * 60)));
+    }
+    if (items.isEmpty) return;
+    reset();
+    final o = old.m;
+    final m = MockRun(Mock(o.L, parts, items, parts.fold(0, (a, p) => a + p.sec), o.skipped, o.short, o.book), redo: true)
+      ..started = true
+      ..t0 = nowMs();
+    run = Run('quiz', items, exam: true, lv: o.L, mock: m);
+    a.changed();
   }
 
   /// a practice round from the exam's mistakes (the quiz type goes back to Recognise)

@@ -23,7 +23,9 @@ import '../app/speech.dart';
 import '../i18n/l10.dart';
 import 'glass.dart';
 import 'huhu_tour_overlay.dart';
+import 'calm_kit.dart';
 import 'icons.dart';
+import 'speech_setup.dart';
 import 'kit.dart';
 import 'motion.dart' show fadeThrough, fadeThroughFlat, throughIn, throughOut, topStack;
 import 'paper.dart' show SceneImg;
@@ -1143,12 +1145,17 @@ class _HkRunState extends State<HkRunScreen> {
     final p = Th.pal(context);
     final t = app.t;
     final title = run.mock ? '${t.hkMockTitle} · ${hkName(run.lv)}' : hkKindName(run.k);
+    // the opening and the results are pages with a head of their own
+    final page = const {_Ph.intro, _Ph.end, _Ph.mockEnd}.contains(ph);
+    final pk = p.skyInk();
     return SafeArea(
+      bottom: !page,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
           child: Column(
             children: [
+              if (!page)
               Padding(
                 padding: const EdgeInsets.fromLTRB(6, 6, 16, 0),
                 child: Row(
@@ -1157,10 +1164,10 @@ class _HkRunState extends State<HkRunScreen> {
                       onTap: _back,
                       scale: .9,
                       label: app.t.close,
-                      child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.close, size: 20, color: p.fg, width: 2.2))),
+                      child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.close, size: 20, color: pk.fg, width: 2.2))),
                     ),
                     Expanded(
-                      child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(16, w: FontWeight.w800, c: p.fg)),
+                      child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(16, w: FontWeight.w800, c: pk.fg)),
                     ),
                     if (tasks.isNotEmpty && ph != _Ph.intro && ph != _Ph.mockEnd && ph != _Ph.end)
                       Text('${i + 1}/${tasks.length}', style: F.s(13.5, w: FontWeight.w700, c: p.soft, feat: F.tab)),
@@ -1206,78 +1213,24 @@ class _HkRunState extends State<HkRunScreen> {
     ],
   );
 
-  // the mock's opening: its parts, a check before starting, how it works
+  // the mock's opening: how much, its parts, what the phone still needs
   Widget _intro(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
-    final needTts = Native.I.isAndroid && !app.ttsOK;
-    final checks = [(app.micOK, t.hkChkMic), (app.ttsOK, t.hkChkTts), (null, t.hkChkQuiet)];
-    return _scroll(
-      [
-        _MockHead(lv: run.lv),
-        if (needTts) ...[
-          const SizedBox(height: 12),
-          _Note(t.ttsNo, warn: true),
-        ],
-        const SizedBox(height: 18),
-        Text(
-          t.hkParts,
-          style: F.s(20, family: F.news, w: FontWeight.w500, c: p.fg),
+    final p = Th.pal(context);
+    final t = app.t, d = app.dna;
+    return CalmPage(
+      title: t.hkMockTitle,
+      onBack: _back,
+      bottom: BottomAct(label: t.hkStart, onTap: tasks.isEmpty ? null : _startMock),
+      children: [
+        SkySay('${d.qs(hkMockN(run.lv))}\n${d.about(hkMockMin(run.lv))}', over: hkName(run.lv)),
+        CalmList([for (final (k, n) in hkPaper(run.lv)) CalmRow(han: _kindHan(k), title: hkKindName(k), sub: d.qs(n))], indent: true),
+        if (SpeechSetup.missing(tts: true)) ...[CalmH(d.prepT), const SpeechSetup(tts: true)],
+        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text(d.ownClock, style: F.s(16, c: p.soft, h: 1.45)),
         ),
-        const SizedBox(height: 10),
-        for (final (k, n) in hkPaper(run.lv)) ...[
-          Glass(
-            radius: 18,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            child: Row(
-              children: [
-                _KindDot(k),
-                const SizedBox(width: 12),
-                Expanded(child: Text(hkKindName(k), style: F.s(15, w: FontWeight.w700, c: p.fg))),
-                Text('$n', style: F.s(14, w: FontWeight.w800, c: p.soft)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-        ],
-        const SizedBox(height: 10),
-        Text(
-          t.hkBefore,
-          style: F.s(20, family: F.news, w: FontWeight.w500, c: p.fg),
-        ),
-        const SizedBox(height: 8),
-        for (final (ok, label) in checks)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Row(
-              children: [
-                Container(
-                  width: 22,
-                  height: 22,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: ok == true ? p.good : Colors.transparent,
-                    border: Border.all(color: ok == true ? p.good : p.line, width: 1.5),
-                  ),
-                  child: ok == true ? Icon2(I.check, size: 13, color: p.onAcc, width: 3) : null,
-                ),
-                const SizedBox(width: 10),
-                Expanded(child: Text(label, style: F.s(14.5, c: p.fg))),
-              ],
-            ),
-          ),
-        const SizedBox(height: 12),
-        Text(t.hkMockRule(hkBand(run.lv)), style: F.s(13, c: p.soft, h: 1.45)),
       ],
-      bottom: MainBtn(
-        needTts ? t.ttsAskGo : t.hkStart,
-        big: true,
-        wide: true,
-        icon: needTts ? I.speaker : I.play,
-        onTap: tasks.isEmpty ? null : _startMock,
-      ),
     );
   }
 
@@ -1607,48 +1560,153 @@ class _HkRunState extends State<HkRunScreen> {
   }
 
   Widget _practiceEnd(BuildContext context) {
-    final p = Th.pal(context);
-    final t = app.t;
+    final d = app.dna, t = app.t;
     final avg = tasks.isEmpty ? 0 : (tasks.fold<int>(0, (a, x) => a + x.score) / tasks.length).round();
-    return _scroll(
-      [
-        const SizedBox(height: 30),
-        Center(child: _KindDot(run.k, size: 64)),
-        const SizedBox(height: 14),
-        Text(hkKindName(run.k), textAlign: TextAlign.center, style: F.s(20, w: FontWeight.w800, c: p.fg)),
-        const SizedBox(height: 16),
-        Center(child: ScoreRing(avg)),
-        const SizedBox(height: 16),
-        for (final x in tasks)
+    return CalmPage(
+      title: hkKindName(run.k),
+      onBack: _back,
+      bottom: BottomAct(
+        label: t.hkRetry,
+        onTap: () {
+          final b = app.spkBank;
+          if (b != null) _practiceRound(b);
+        },
+        link: t.tourDone,
+        onLink: () => app.go(app.hkFrom),
+      ),
+      children: [
+        ScoreHero(value: avg, max: 100, cut: 60, cutLabel: d.targetAt(60), good: avg >= 60, verdict: avg >= 60 ? d.overTarget : d.underTarget, sub: d.qs(tasks.length)),
+        LaoshiAdvice(head: hkWhy(tasks.reduce((a, b) => b.score < a.score ? b : a)), items: hkAdvice([for (final x in tasks) x], null)),
+        CalmH(d.yourAnswers),
+        HkAnswers(tasks),
+        _guide(context),
+      ],
+    );
+  }
+}
+
+Widget _guide(BuildContext context) => Padding(
+  padding: const EdgeInsets.fromLTRB(6, 14, 6, 6),
+  child: Text(app.dna.guide, style: F.s(14, c: Th.pal(context).soft, h: 1.4)),
+);
+
+/// why an answer got its score, in one sentence
+String hkWhy(HkTask x) {
+  final d = app.dna;
+  if (x.heard.trim().isEmpty && x.said == null) return d.hkSilent;
+  if (x.score >= 76) return d.hkGood;
+  if (x.it.k == 'q' || x.it.k == 'a') {
+    // the question said back is no answer
+    String han(String s) => s.runes.map(String.fromCharCode).where(isHan).join();
+    final h = han(x.heard), q = han(x.it.zh);
+    if (h.length >= 4 && q.contains(h)) return d.hkRepeat;
+  }
+  final talk = x.talk;
+  if (talk != null && talk.miss.isNotEmpty && talk.hit.length < talk.miss.length) return d.hkFew;
+  if (x.said != null) return app.t.hkRepeatHow;
+  return d.hkShort;
+}
+
+/// Laoshi's advice after speaking: the weakest part ([onTrain] opens it), then how to make an answer longer
+List<Advice> hkAdvice(List<HkTask> tasks, void Function(String k)? onTrain) {
+  final d = app.dna;
+  final by = <String, List<int>>{};
+  for (final x in tasks) {
+    (by[x.it.k] ??= []).add(x.score);
+  }
+  final avg = {for (final e in by.entries) e.key: (e.value.fold<int>(0, (a, b) => a + b) / e.value.length).round()};
+  if (avg.isEmpty) return const [];
+  final weak = avg.entries.reduce((a, b) => b.value < a.value ? b : a);
+  final talks = tasks.where((x) => const {'q', 'a', 'g', 's', 'p'}.contains(x.it.k)).toList();
+  return [
+    if (onTrain != null && weak.value < 90)
+      (han: _kindHan(weak.key), title: d.train(hkKindShort(weak.key)), sub: d.weakestScore(weak.value), onTap: () => onTrain(weak.key)),
+    if (talks.isNotEmpty && talks.any((x) => x.score < 80)) (han: '句', title: d.reasonT, sub: d.reasonD, onTap: null),
+    if (onTrain == null && weak.value < 60)
+      (han: '读', title: app.t.hubShadow, sub: app.t.hkRepeatHow, onTap: () => app.go('shadowing')),
+  ];
+}
+
+/// every answer: what it was about, its score; open, the question with its meaning, what was heard and why
+class HkAnswers extends StatefulWidget {
+  final List<HkTask> tasks;
+  const HkAnswers(this.tasks, {super.key});
+  @override
+  State<HkAnswers> createState() => _HkAnswersState();
+}
+
+class _HkAnswersState extends State<HkAnswers> {
+  late int? _open = widget.tasks.isEmpty
+      ? null
+      : widget.tasks.indexed.reduce((a, b) => b.$2.score < a.$2.score ? b : a).$1;
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final t = app.t, d = app.dna;
+    const zh = Locale('zh', 'CN');
+    return CalmList([
+      for (final (i, x) in widget.tasks.indexed) ...[
+        Press(
+          onTap: () => setState(() => _open = _open == i ? null : i),
+          scale: .985,
+          selected: _open == i,
+          label: '${hkKindShort(x.it.k)}, ${x.it.trIn(app.lang)}, ${x.score}',
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 16, 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(hkKindShort(x.it.k), style: F.s(14, c: p.soft)),
+                      Text(
+                        x.it.img.isNotEmpty || x.it.trIn(app.lang).isEmpty ? x.it.zh : x.it.trIn(app.lang),
+                        maxLines: _open == i ? null : 1,
+                        overflow: _open == i ? null : TextOverflow.ellipsis,
+                        style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.35),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text('${x.score}', style: F.s(17, w: FontWeight.w800, c: x.score >= 60 ? p.fg : p.sky.primary, feat: F.tab)),
+                const SizedBox(width: 8),
+                AnimatedRotation(
+                  turns: _open == i ? .25 : 0,
+                  duration: motion(context, MD.fast),
+                  child: Icon2(I.chevRight, size: 17, color: p.soft),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_open == i)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Glass(
-              radius: 16,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                children: [
-                  Expanded(child: Text(x.it.zh, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(15, family: F.zh, c: p.fg))),
-                  const SizedBox(width: 10),
-                  Text('${x.score}', style: F.s(15, w: FontWeight.w800, c: x.score >= 76 ? p.good : (x.score > 50 ? p.gold : p.bad))),
+            padding: const EdgeInsets.fromLTRB(20, 14, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (x.said != null)
+                  _MarkedText(it: x.it, ok: x.said!.ok, size: 20)
+                else ...[
+                  if (x.it.k != 'p' && x.it.k != 'g') Text(x.it.zh, locale: zh, style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.45)),
+                  const SizedBox(height: 10),
+                  Text(d.heard, style: F.s(14, c: p.soft)),
+                  Text(
+                    x.heard.isEmpty ? t.hkNothing : x.heard,
+                    locale: x.heard.isEmpty ? null : zh,
+                    style: F.s(17, family: x.heard.isEmpty ? F.ui : F.hz, c: p.fg, h: 1.5),
+                  ),
                 ],
-              ),
+                const SizedBox(height: 10),
+                Text(hkWhy(x), style: F.s(16, c: p.soft, h: 1.4)),
+              ],
             ),
           ),
       ],
-      bottom: Row(
-        children: [
-          Expanded(child: GhostBtn(t.back, wide: true, onTap: () => app.go(app.hkFrom))),
-          const SizedBox(width: 10),
-          Expanded(
-            flex: 2,
-            child: MainBtn(t.hkRetry, big: true, wide: true, onTap: () {
-              final b = app.spkBank;
-              if (b != null) _practiceRound(b);
-            }),
-          ),
-        ],
-      ),
-    );
+    ]);
   }
 }
 
@@ -1818,32 +1876,6 @@ class _PyChip extends StatelessWidget {
   }
 }
 
-class _MockHead extends StatelessWidget {
-  final int lv;
-  const _MockHead({required this.lv});
-  @override
-  Widget build(BuildContext context) {
-    final t = app.t;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(colors: [Color(0xffa23a2c), Color(0xff5b3f9e)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(t.hkMockT, style: F.s(12, w: FontWeight.w800, c: Colors.white.withValues(alpha: .85), ls: 1.2)),
-          const SizedBox(height: 4),
-          Text('HSKK ${hkName(lv)}', style: F.s(25, w: FontWeight.w800, c: Colors.white)),
-          const SizedBox(height: 4),
-          Text(t.hkMockS(hkMockN(lv), hkMockMin(lv)), style: F.s(14, c: Colors.white.withValues(alpha: .9))),
-        ],
-      ),
-    );
-  }
-}
-
 // =================================================================== the mock's result
 class _HkResult extends StatelessWidget {
   final HkMock mock;
@@ -1852,145 +1884,44 @@ class _HkResult extends StatelessWidget {
   const _HkResult({required this.mock, required this.onTrain, required this.onDone});
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+    final t = app.t, d = app.dna;
     final parts = mock.partScores();
     final total = mock.total();
     final weak = parts.entries.isEmpty ? null : parts.entries.reduce((a, b) => b.value < a.value ? b : a);
     final hist = [for (final m in app.spkLog.mocks) if (m[1] == mock.lv) (m[2] as num).toInt()];
-    return Column(
+    // the sentence Laoshi says is about the answer that went worst
+    final worst = mock.tasks.isEmpty ? null : mock.tasks.reduce((a, b) => b.score < a.score ? b : a);
+    return CalmPage(
+      title: t.hkMockTitle,
+      onBack: onDone,
+      bottom: BottomAct(
+        label: weak == null || weak.value >= 90 ? t.tourDone : d.train(hkKindShort(weak.key)),
+        onTap: weak == null || weak.value >= 90 ? onDone : () => onTrain(weak.key),
+        link: weak == null || weak.value >= 90 ? null : t.tourDone,
+        onLink: onDone,
+      ),
       children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-            children: [
-              Row(
-                children: [
-                  Transform.rotate(
-                    angle: -.05,
-                    child: Container(
-                      width: 78,
-                      height: 78,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Pal.sealRedA, Pal.sealRedB],
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('$total', style: F.s(32, w: FontWeight.w800, c: Pal.sealInk, h: 1)),
-                          Text('/100', style: F.s(11, w: FontWeight.w700, c: Pal.sealInk)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(header: true, child: Text(t.hkResult, style: F.s(19, w: FontWeight.w800, c: p.fg))),
-                        const SizedBox(height: 3),
-                        Text(total >= 60 ? t.hkAbove : t.hkBelow, style: F.s(14, w: FontWeight.w700, c: total >= 60 ? p.good : p.soft)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              for (final e in parts.entries)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Glass(
-                    radius: 18,
-                    padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            _KindDot(e.key, size: 26),
-                            const SizedBox(width: 10),
-                            Expanded(child: Text(hkKindName(e.key), style: F.s(14.5, w: FontWeight.w700, c: p.fg))),
-                            Text('${e.value}', style: F.s(18, w: FontWeight.w800, c: e.value >= 60 ? p.good : p.gold)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(3),
-                          child: LinearProgressIndicator(value: e.value / 100, minHeight: 6, backgroundColor: p.line, color: e.value >= 60 ? p.good : p.gold),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              if (weak != null) ...[
-                const SizedBox(height: 6),
-                _Note(t.hkWeak(hkKindShort(weak.key))),
-                const SizedBox(height: 8),
-                GhostBtn(t.hkTrain, wide: true, onTap: () => onTrain(weak.key)),
-              ],
-              const SizedBox(height: 16),
-              Text(
-                t.hkHeard,
-                style: F.s(13, w: FontWeight.w700, c: p.soft),
-              ),
-              const SizedBox(height: 8),
-              for (final x in mock.tasks)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Glass(
-                    radius: 16,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: x.said != null
-                                  ? _MarkedText(it: x.it, ok: x.said!.ok, size: 15)
-                                  : Text(x.it.zh, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(13, family: F.zh, c: p.mute, h: 1.4)),
-                            ),
-                            const SizedBox(width: 10),
-                            Text('${x.score}', style: F.s(16, w: FontWeight.w800, c: x.score >= 60 ? p.good : p.gold)),
-                          ],
-                        ),
-                        if (x.said == null) ...[
-                          const SizedBox(height: 4),
-                          Text(x.heard.isEmpty ? t.hkNothing : x.heard, maxLines: 4, overflow: TextOverflow.ellipsis, style: F.s(14.5, family: x.heard.isEmpty ? F.ui : F.zh, c: x.heard.isEmpty ? p.mute : p.fg, h: 1.45)),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              if (hist.length > 1) ...[
-                const SizedBox(height: 10),
-                Text(
-                  t.hkHist,
-                  style: F.s(20, family: F.news, w: FontWeight.w500, c: p.fg),
-                ),
-                const SizedBox(height: 6),
-                Text(hist.reversed.take(8).join(' · '), style: F.s(14, w: FontWeight.w700, c: p.soft, feat: F.tab)),
-              ],
-              const SizedBox(height: 10),
-              Text(t.hkNote, style: F.s(12, c: p.mute, h: 1.4)),
-            ],
+        ScoreHero(
+          value: total,
+          max: 100,
+          cut: 60,
+          cutLabel: d.targetAt(60),
+          good: total >= 60,
+          verdict: total >= 60 ? d.overTarget : d.underTarget,
+          sub: hkName(mock.lv),
+        ),
+        PartRow([for (final e in parts.entries) (hkKindShort(e.key), '${e.value}', null)]),
+        if (worst != null) LaoshiAdvice(head: worst.score >= 76 ? d.hkTop : hkWhy(worst), items: hkAdvice(mock.tasks, onTrain)),
+        CalmH(d.yourAnswers),
+        HkAnswers(mock.tasks),
+        if (hist.length > 1) CalmH(t.hkHist),
+        if (hist.length > 1)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(hist.reversed.take(8).join(', '), style: F.s(16, w: FontWeight.w700, c: Th.pal(context).soft, feat: F.tab)),
           ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 14),
-          child: MainBtn(app.t.tourDone, big: true, wide: true, onTap: onDone),
-        ),
+        _guide(context),
       ],
     );
   }
 }
-

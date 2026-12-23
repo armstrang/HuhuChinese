@@ -80,7 +80,7 @@ Future<Uint8List> drawCard() async {
     return w0;
   }
 
-  TextStyle tx(double size, FontWeight wt, Color c, {double? ls}) => F.s(size, w: wt, c: c, ls: ls, h: 1);
+  TextStyle tx(double size, FontWeight wt, Color c, {double? ls}) => F.s(size, raw: true, w: wt, c: c, ls: ls, h: 1);
   TextStyle hz(double size, Color c, {List<Shadow>? sh}) =>
       F.s(size, w: FontWeight.w900, family: F.hz, c: c, h: 1).copyWith(shadows: sh);
   TextStyle fit(String s, FontWeight wt, double size, double max, Color c) {
@@ -275,7 +275,7 @@ Future<Uint8List> drawRecap(Recap w, String period) async {
     return w0;
   }
 
-  TextStyle tx(double size, FontWeight wt, Color c, {String? family}) => F.s(size, w: wt, c: c, family: family ?? F.ui, h: 1);
+  TextStyle tx(double size, FontWeight wt, Color c, {String? family}) => F.s(size, raw: true, w: wt, c: c, family: family ?? F.ui, h: 1);
   TextStyle fit(String s, double size, double max, FontWeight wt, Color c, {String? family}) {
     var z = size;
     var st = tx(z, wt, c, family: family);

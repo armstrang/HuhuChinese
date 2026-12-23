@@ -149,7 +149,7 @@ class MainBtn extends StatelessWidget {
     final c = color ?? th.acc;
     // v14 (prototype): a solid pill of the theme's ink colour, its own text colour on it, a soft coloured shadow
     final padding = big ? const EdgeInsets.symmetric(horizontal: 22, vertical: 17) : this.padding;
-    final fontSize = big ? 16.5 : this.fontSize;
+    final fontSize = big ? 17.0 : this.fontSize;
     final on = onTap != null;
     final fg = color == null && th.acc == th.p.sky.primary ? th.p.sky.onPrimary : Pal.on(c);
     final body = Container(
@@ -174,7 +174,8 @@ class MainBtn extends StatelessWidget {
         mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (icon != null) ...[Icon2(icon!, size: 15, color: fg), const SizedBox(width: 7)],
+          // one form for the main button: words only (the microphone stays, it says what the button opens)
+          if (icon != null && (!big || icon == I.mic || icon == I.lock)) ...[Icon2(icon!, size: 17, color: fg), const SizedBox(width: 8)],
           ?lead,
           Flexible(
             child: fit

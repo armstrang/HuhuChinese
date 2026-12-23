@@ -53,6 +53,7 @@ class MainActivity : FlutterActivity() {
     private var donate: Donate? = null
     private var listenResult: MethodChannel.Result? = null
     private var micResult: MethodChannel.Result? = null
+    private var micAskResult: MethodChannel.Result? = null
     private var talkMicResult: MethodChannel.Result? = null
     private var widgetWord: String? = null
     private val pendingBackups = BackupInbox()
@@ -418,6 +419,16 @@ class MainActivity : FlutterActivity() {
                 "artRead" -> artPack.read(call.arguments as? String ?: "") { bytes -> result.success(bytes) }
                 "artFetch" -> artPack.fetch { r -> result.success(r) }
                 "micGranted" -> result.success(micGranted())
+                // a page that prepares a speaking exercise asks for the microphone before the first answer
+                "micRequest" -> {
+                    if (micGranted()) {
+                        result.success(true)
+                    } else {
+                        micAskResult?.success(false)
+                        micAskResult = result
+                        ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC_ASK)
+                    }
+                }
                 "listenStart" -> {
                     val args = call.arguments as? Map<*, *>
                     listenLimit = ((args?.get("limitMs") ?: call.arguments) as? Number)?.toLong() ?: Listen.LIMIT_MS
@@ -741,6 +752,10 @@ class MainActivity : FlutterActivity() {
             talkMicResult = null
             if (micGranted()) recordTalk(pending) else pending.success(mapOf("denied" to true))
         }
+        if (requestCode == REQ_MIC_ASK) {
+            micAskResult?.success(micGranted())
+            micAskResult = null
+        }
         if (requestCode == REQ_MIC) {
             val r = micResult ?: return
             micResult = null
@@ -868,6 +883,7 @@ class MainActivity : FlutterActivity() {
         private const val REQ_LISTEN = 7301
         private const val REQ_MIC = 7302
         private const val REQ_TALK_MIC = 7303
+        private const val REQ_MIC_ASK = 7304
         private const val REQ_BACKUP_SAVE = 7304
         private const val REQ_BACKUP_PICK = 7305
         private const val REQ_DRIVE_SIGNIN = 7306

@@ -342,6 +342,9 @@ class PSec {
 class PaperRun {
   final int L;
   final bool short;
+
+  /// a round of the questions missed (never saved as a simulation)
+  final bool redo;
   final List<PSec> secs;
   final Map<String, String> ans = {};
   final Set<String> flags = {}; // questions marked to come back to (the star), for this sitting only
@@ -350,7 +353,7 @@ class PaperRun {
   int secT0 = 0; // when the open section started (ms)
   int used = 0; // seconds used in the sections before
   bool saved = false;
-  PaperRun(this.L, this.short, this.secs);
+  PaperRun(this.L, this.short, this.secs, {this.redo = false});
 
   PSec get sec => secs[si];
   PPage get page => sec.pages[pi];
@@ -482,6 +485,22 @@ PaperRun buildPaper(MockBank bank, int L, {bool short = false, math.Random? rnd}
     }
   }
   return PaperRun(L, short, secs);
+}
+
+/// the questions of [r] answered wrong, on the same pages; the time is their share of each section's (3 minutes at least)
+PaperRun? paperRedo(PaperRun r) {
+  final secs = <PSec>[];
+  for (final s in r.secs) {
+    final pages = <PPage>[];
+    for (final p in s.pages) {
+      final bad = [for (final i in p.qi) if (paperRight(r, p, i) != true) i];
+      if (bad.isNotEmpty) pages.add(PPage(p.part, p.u, bad)..first = p.first + p.qi.indexOf(bad.first));
+    }
+    if (pages.isEmpty) continue;
+    final n = pages.fold<int>(0, (a, p) => a + p.n);
+    secs.add(PSec(s.k, pages, math.max(180, (s.sec * n / math.max(1, s.n) / 60).ceil() * 60)));
+  }
+  return secs.isEmpty ? null : PaperRun(r.L, r.short, secs, redo: true);
 }
 
 /// remember the pages of a paper as seen (the next papers take others first)

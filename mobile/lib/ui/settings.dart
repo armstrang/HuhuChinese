@@ -1362,6 +1362,7 @@ class ThemeSwatches extends StatelessWidget {
     Widget pv(String k) {
       if (k == 'auto') {
         return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final s in const [SkyPal.pagi, SkyPal.sore, SkyPal.malam])
               Expanded(

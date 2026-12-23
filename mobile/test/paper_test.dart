@@ -274,7 +274,7 @@ void main() {
           await tapText(app.t.mkPartGo);
           continue;
         }
-        if (find.text(app.t.mkRevT).evaluate().isNotEmpty) break;
+        if (find.text(app.dna.adviceT).evaluate().isNotEmpty) break;
         // one shot of each kind of page
         final kind = _kindOnScreen(L);
         if (kind != null && !names.contains(kind)) {
@@ -290,7 +290,7 @@ void main() {
       }
       await t.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
       await snap('result');
-      expect(find.text(app.t.mkRevT), findsOneWidget);
+      expect(find.text(app.dna.adviceT), findsOneWidget);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 8));
     });

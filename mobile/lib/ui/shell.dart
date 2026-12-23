@@ -130,6 +130,7 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
     if (s == AppLifecycleState.resumed) {
       app.followTimeZone();
       Native.I.ttsStatus().then((_) => app.changed());
+      if (!App.underTest) unawaited(app.recheckSpeech());
       if (!App.underTest) unawaited(app.driveSync.syncIfDue(app));
       app.changed();
     }
@@ -212,12 +213,14 @@ bool get runLive {
   if (app.screen != 'quiz' && app.screen != 'card') return false;
   final r = app.runner.run;
   // the round is made with the screen's first frame
-  if (r == null || r.mode != app.screen) return !app.mockMode;
-  return r.mock == null && (r.cur != null || r.coach != null) && r.brk == null;
+  if (r == null || r.mode != app.screen) return true;
+  // a simulation, its opening and its result: their button stands on the bottom edge
+  if (r.mock != null) return true;
+  return (r.cur != null || r.coach != null) && r.brk == null;
 }
 
 /// screens whose main button stands on the bottom edge: a toast comes down from the top there, never over the button
-bool toastOnTop() => runLive || const ['session', 'syllabus', 'laoshi'].contains(app.screen);
+bool toastOnTop() => runLive || const ['session', 'syllabus', 'laoshi', 'paper'].contains(app.screen);
 
 class Shell extends StatefulWidget {
   const Shell({super.key});

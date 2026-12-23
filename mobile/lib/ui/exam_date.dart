@@ -123,6 +123,8 @@ void openBctExamSheet(BuildContext context) {
             Text(t.bxLead, style: F.s(14, c: p.soft, h: 1.45)),
             const SizedBox(height: 14),
             SegPill(
+              wide: true,
+              height: 48,
               items: const ['BCT（A）', 'BCT（B）'],
               selected: lv == 102 ? 1 : 0,
               label: t.bxT,

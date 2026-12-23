@@ -75,7 +75,7 @@ class UnitSeal extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             '$unit',
-            style: F.s(size * .4, w: FontWeight.w800, c: on ? cream : p.soft, feat: F.tab, h: 1),
+            style: F.s(size * .4, raw: true, w: FontWeight.w800, c: on ? cream : p.soft, feat: F.tab, h: 1),
           ),
         ),
       ),

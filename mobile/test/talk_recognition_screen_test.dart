@@ -220,18 +220,16 @@ void main() {
     for (var i = 0; i < lateDelivery.patience; i++) {
       await send(t, ['苹果香蕉']);
     }
-    expect(find.text(app.t.talkResults), findsOneWidget);
+    expect(find.text(app.dna.adviceT), findsOneWidget);
     expect(find.byType(BigMic), findsNothing);
-    expect(find.text('Selesai'), findsOneWidget);
-    final history = find.text(app.t.talkViewThread);
-    await t.ensureVisible(history);
+    final history = find.text(app.dna.seeTalk);
     await t.tap(history);
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text('0/10'), findsWidgets);
     expect(find.text('苹果香蕉'), findsWidgets);
     await t.tap(find.text(app.t.talkBackResults));
     await t.pump();
-    expect(find.text(app.t.talkResults), findsOneWidget);
+    expect(find.text(app.dna.adviceT), findsOneWidget);
   });
 
   testWidgets('the wrong item scenario is accessible from the BCT screen', (t) async {

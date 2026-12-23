@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'motion.dart' show calmOf, fadeThroughFlat, throughIn, throughOut, topStack;
+import '../app/runner.dart' show Pending;
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/paper.dart';
@@ -17,12 +18,15 @@ import '../app/speech.dart' show isHan;
 import '../engine/learn.dart';
 import '../i18n/l10.dart';
 import 'glass.dart';
+import 'calm_kit.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'sheet.dart' show openSheet;
 import 'theme.dart';
 import 'widgets.dart';
 import 'keyboard.dart';
+
+part 'paper_result.dart';
 
 enum _Ph { load, intro, sec, page, result }
 
@@ -224,7 +228,7 @@ class _PaperState extends State<PaperScreen> {
 
   void _save() {
     final r = run!;
-    if (r.saved) return;
+    if (r.saved || r.redo) return;
     r.saved = true;
     final s = paperScore(r);
     int? by(String k) {
@@ -486,6 +490,7 @@ class _PaperState extends State<PaperScreen> {
   Widget build(BuildContext context) {
     if (app.screen == 'paper') app.backHook = _back;
     final p = Th.pal(context);
+    final pk = p.skyInk();
     final t = app.t;
     final r = run;
     final inPage = ph == _Ph.page && r != null;
@@ -499,6 +504,8 @@ class _PaperState extends State<PaperScreen> {
           constraints: BoxConstraints(maxWidth: sideBySide ? 1180 : 720),
           child: Column(
             children: [
+              // the result is a page of its own (its head scrolls with it)
+              if (ph != _Ph.result)
               Padding(
                 padding: const EdgeInsets.fromLTRB(6, 6, 16, 0),
                 child: Row(
@@ -511,7 +518,7 @@ class _PaperState extends State<PaperScreen> {
                         width: 48,
                         height: 48,
                         child: Center(
-                          child: Icon2(ph == _Ph.result || ph == _Ph.intro ? I.back : I.close, size: 20, color: p.fg, width: 2.2),
+                          child: Icon2(ph == _Ph.result || ph == _Ph.intro ? I.back : I.close, size: 20, color: pk.fg, width: 2.2),
                         ),
                       ),
                     ),
@@ -522,7 +529,7 @@ class _PaperState extends State<PaperScreen> {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: F.s(20, family: F.news, w: FontWeight.w500, c: p.fg),
+                          style: F.s(20, family: F.news, w: FontWeight.w500, c: pk.fg),
                         ),
                       ),
                     ),
@@ -573,12 +580,25 @@ class _PaperState extends State<PaperScreen> {
     _Ph.intro => _intro(context),
     _Ph.sec => _secIntro(context),
     _Ph.page => _page(context),
-    _Ph.result => _PaperResult(run: run!, onAgain: _again, onDone: () => app.go(app.backTarget())),
+    _Ph.result => _PaperResult(run: run!, title: paperBct(L) ? (L == 101 ? app.t.ppBctA : app.t.ppBctB) : app.t.mkIntroT(L), onAgain: _again, onRedo: _redo),
   };
 
   void _again() {
     _build();
     setState(() => ph = _Ph.intro);
+  }
+
+  /// the questions answered wrong once more, on their own pages; nothing of it is kept as a simulation
+  void _redo() {
+    final r = paperRedo(run!);
+    if (r == null) return;
+    for (final c in _inputs.values) {
+      c.clear();
+    }
+    run = r..started = true;
+    app.inExam = true;
+    app.changed();
+    setState(() => ph = _Ph.sec);
   }
 
   Widget _frame(List<Widget> children, {Widget? bottom}) => Column(
@@ -606,12 +626,13 @@ class _PaperState extends State<PaperScreen> {
     final noTts = !app.lm.ttsReady();
     final prev = app.lm.mocks.where((x) => x[1] == L).toList();
     return _frame([
-      Text(paperBct(L) ? t.ppBctIntro : t.mkIntro, style: F.s(14.5, c: p.soft, h: 1.45)),
+      Text(paperBct(L) ? t.ppBctIntro : t.mkIntro, style: F.s(16, c: p.skyInk().soft, h: 1.45)),
       const SizedBox(height: 14),
       SegPill(
+        wide: true,
+        height: 48,
         items: [t.mkLenFull, t.mkLenShort],
         selected: short ? 1 : 0,
-        height: 38,
         label: t.mkIntroT(L),
         onSelect: (i) => setState(() {
           short = i == 1;
@@ -2510,275 +2531,6 @@ class _SplitPaneState extends State<_SplitPane> {
           ],
         );
       },
-    );
-  }
-}
-
-// ---------------------------------------------------------------- the result
-class _PaperResult extends StatefulWidget {
-  final PaperRun run;
-  final VoidCallback onAgain, onDone;
-  const _PaperResult({required this.run, required this.onAgain, required this.onDone});
-  @override
-  State<_PaperResult> createState() => _PaperResultState();
-}
-
-class _PaperResultState extends State<_PaperResult> {
-  final _open = <String>{};
-
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
-    final r = widget.run;
-    final s = paperScore(r);
-    final need = (s.max * 0.6).round();
-    final lang = app.lang;
-    String tr(Map<String, String> m) => m[lang] ?? m['en'] ?? m['id'] ?? '';
-    return ListView(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.paddingOf(context).bottom + 20),
-      children: [
-        Paper(
-          radius: 24,
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${s.total}',
-                    style: F.s(44, w: FontWeight.w800, c: p.fg, feat: F.tab, h: 1),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 6, bottom: 6),
-                    child: Text(
-                      '/ ${s.max}',
-                      style: F.s(16, w: FontWeight.w700, c: p.soft, feat: F.tab),
-                    ),
-                  ),
-                  const Spacer(),
-                  if (!paperBct(r.L))
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: (s.pass ? p.good : p.bad).withValues(alpha: .14),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      s.pass ? t.mkPassY : t.mkPassN,
-                      style: F.s(13, w: FontWeight.w800, c: s.pass ? p.good : p.bad, ls: .6),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(paperBct(r.L) ? t.ppBctNoPass : t.mkNeed(need, s.max), style: F.s(13, c: p.soft, h: 1.4)),
-              const SizedBox(height: 14),
-              for (final part in s.parts) ...[
-                Row(
-                  children: [
-                    SizedBox(
-                      width: 92,
-                      child: Text(
-                        L10.text(t.partN[part.k]),
-                        style: F.s(14, w: FontWeight.w700, c: p.fg),
-                      ),
-                    ),
-                    Expanded(
-                      child: FillBar(value: part.score / 100, color: th.acc),
-                    ),
-                    const SizedBox(width: 10),
-                    SizedBox(
-                      width: 36,
-                      child: Text(
-                        '${part.score}',
-                        textAlign: TextAlign.right,
-                        style: F.s(14, w: FontWeight.w800, c: p.fg, feat: F.tab),
-                      ),
-                    ),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 92, top: 2, bottom: 8),
-                  child: Text(t.mkRight(part.right, part.n), style: F.s(12, c: p.soft)),
-                ),
-              ],
-              Text(t.mkUsed(_mins(r.used), _mins(r.secs.fold(0, (a, x) => a + x.sec))), style: F.s(12.5, c: p.soft)),
-            ],
-          ),
-        ),
-        const SizedBox(height: 18),
-        Text(
-          t.mkRevT,
-          style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg),
-        ),
-        if (r.secs.any((x) => x.pages.any((g) => g.u.k == 'mk'))) ...[
-          const SizedBox(height: 6),
-          Text(t.ppGuide, style: F.s(13, c: p.soft, h: 1.4)),
-        ],
-        if (r.secs.any((x) => x.pages.any((g) => paperEssay(g.u.k)))) ...[
-          const SizedBox(height: 6),
-          Text(paperBct(r.L) ? t.ppBctEsGuide : t.ppEsGuide, style: F.s(13, c: p.soft, h: 1.4)),
-        ],
-        const SizedBox(height: 10),
-        for (final sec in r.secs)
-          for (final pg in sec.pages) _pageReview(context, pg, tr),
-        const SizedBox(height: 16),
-        MainBtn(t.mkAgain, onTap: widget.onAgain, wide: true, radius: 16, color: p.sunk),
-        const SizedBox(height: 10),
-        MainBtn(t.tourDone, onTap: widget.onDone, wide: true, radius: 16),
-      ],
-    );
-  }
-
-  static String _mins(int s) => '${(s / 60).round()}′';
-
-  Widget _pageReview(BuildContext context, PPage pg, String Function(Map<String, String>) tr) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
-    final r = widget.run;
-    final u = pg.u;
-    final open = _open.contains(u.id);
-    final script = <String>[
-      for (final l in u.say) '${l.w.isEmpty ? '' : '${l.w}：'}${l.z}',
-      ...u.head,
-      if (u.text.isNotEmpty) u.text.replaceAll('__', '').replaceAll('|', '　').replaceAll('/', '\n'),
-      if (u.k == 'mt')
-        for (final o in u.opt) '${o.a}  ${o.z}',
-      if (u.k == 'po')
-        for (final o in u.opt) '${o.a}  ${o.z}',
-    ];
-    final model = u.k == 'mk' || paperEssay(u.k);
-    final allRight = [for (var i = 0; i < pg.n; i++) paperRight(r, pg, pg.qi[i])].every((x) => x == true);
-    String optText(String a) {
-      if (u.k == 'mt' || u.k == 'tf') return a;
-      for (final o in [...u.opt, ...u.img]) {
-        if (o.a == a) return u.img.isNotEmpty ? a : '$a  ${o.z}';
-      }
-      if (paperTalks.contains(u.k) || paperTexts.contains(u.k)) {
-        for (final q in u.qs) {
-          for (final o in q.opt) {
-            if (o.a == a) return '$a  ${o.z}';
-          }
-        }
-      }
-      return a;
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Paper(
-        radius: 18,
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Press(
-              onTap: () => setState(() => open ? _open.remove(u.id) : _open.add(u.id)),
-              label: pg.part.zh,
-              child: Row(
-                children: [
-                  Text(
-                    '${pg.first}${pg.n > 1 ? '–${pg.first + pg.n - 1}' : ''}',
-                    style: F.s(14, w: FontWeight.w800, c: p.fg, feat: F.tab),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      pg.part.zh,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: F.s(13.5, family: F.hz, c: p.soft),
-                    ),
-                  ),
-                  Icon2(allRight ? I.check : I.close, size: 16, color: allRight ? p.good : p.bad, width: 2.4),
-                  const SizedBox(width: 6),
-                  AnimatedRotation(
-                    turns: open ? .5 : 0,
-                    duration: motion(context, MD.fast),
-                    child: Icon2(I.chev, size: 14, color: p.soft, width: 2),
-                  ),
-                ],
-              ),
-            ),
-            if (open) ...[
-              const SizedBox(height: 10),
-              if (script.isNotEmpty) ...[
-                Text(
-                  u.say.isEmpty ? t.ppText : t.ppHeard,
-                  style: F.s(12, w: FontWeight.w700, c: p.mute),
-                ),
-                const SizedBox(height: 4),
-                for (final l in script)
-                  Text(
-                    l,
-                    style: F.s(15.5, family: F.hz, c: p.fg, h: 1.5),
-                  ),
-                if (tr(u.tr).isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(tr(u.tr), style: F.s(13, c: p.soft, h: 1.4)),
-                  ),
-                const SizedBox(height: 10),
-              ],
-              for (var i = 0; i < pg.n; i++)
-                () {
-                  final qi = pg.qi[i];
-                  final ok = paperRight(r, pg, qi) == true;
-                  final got = r.ans[pg.key(qi)];
-                  final q = u.qs.isEmpty ? null : u.qs[qi];
-                  final lines = <String>[
-                    if (q != null && q.z.isNotEmpty) q.z.replaceAll('{}', '（${q.py}）').replaceAll('/', '　'),
-                    if (q != null && q.ask.isNotEmpty) q.ask,
-                    if (u.ask.isNotEmpty) u.ask,
-                  ];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: 30,
-                          child: Text(
-                            '${pg.first + i}',
-                            style: F.s(13.5, w: FontWeight.w800, c: ok ? p.good : p.bad, feat: F.tab),
-                          ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              for (final l in lines)
-                                Text(
-                                  l,
-                                  style: F.s(15, family: F.hz, c: p.fg, h: 1.45),
-                                ),
-                              if (q != null && tr(q.tr).isNotEmpty) Text(tr(q.tr), style: F.s(12.5, c: p.soft, h: 1.35)),
-                              const SizedBox(height: 3),
-                              Text(
-                                '${t.mkYour}: ${got == null || got.isEmpty ? t.mkNone : optText(got)}',
-                                style: F.s(13.5, w: FontWeight.w600, c: ok ? p.good : p.bad),
-                              ),
-                              if (!ok || model)
-                                Text(
-                                  '${model ? t.ppModel : t.mkAns}: ${model ? u.ex.join('　') : optText(paperAnswer(pg, qi))}',
-                                  style: F.s(13.5, w: FontWeight.w600, c: p.fg),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }(),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

@@ -478,7 +478,7 @@ class _RitePainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: s,
-        style: F.s(fs, w: w, c: col),
+        style: F.s(fs, raw: true, w: w, c: col),
       ),
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,

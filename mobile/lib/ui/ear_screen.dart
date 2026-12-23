@@ -150,6 +150,8 @@ class _EarState extends State<EarScreen> {
               // the three listening practices; hidden while one of them runs
               if (earMode == 0 ? run == null : _head?.onBack == null) ...[
                 SegPill(
+                  wide: true,
+                  height: 48,
                   items: [t.earModeEar, t.earModeTone, t.earModeDk],
                   selected: earMode,
                   onSky: true,

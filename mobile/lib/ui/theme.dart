@@ -556,8 +556,29 @@ class F {
   static FontWeight _titleW(FontWeight w) =>
       FontWeight.values.firstWhere((x) => x.value >= math.min(900, w.value + 200));
 
+  /// Josh, 23 Dec 2026 ("gaya seragam"): seven sizes for the words of the interface, so every screen speaks in the same
+  /// voices: 80 the one big number, 35 what a page says, 25 its title, 20 a section, 17 a line that matters, 16 text to
+  /// read, 14 a small line. 12 is kept for labels inside pictures and charts. Hanzi and brush keep their own sizes.
+  static double snap(double z) => z >= 40
+      ? z
+      : z >= 30
+      ? 35
+      : z >= 23
+      ? 25
+      : z >= 19
+      ? 20
+      : z > 16.4
+      ? 17
+      : z >= 15
+      ? 16
+      : z >= 12
+      ? 14
+      : 12;
+
+  /// [raw]: a size worked out from a picture's own measure (painters, share cards), left as it is
   static TextStyle s(
     double size, {
+    bool raw = false,
     FontWeight w = FontWeight.w400,
     Color? c,
     double? h,
@@ -567,6 +588,7 @@ class F {
     List<FontFeature>? feat,
   }) {
     final title = family == news;
+    if (!raw && (title || family == ui)) size = snap(size);
     return TextStyle(
       fontFamily: title ? ui : family,
       fontFamilyFallback: switch (family) {

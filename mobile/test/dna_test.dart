@@ -1,0 +1,241 @@
+// the screens polished on 23 Dec 2026 (mocks n0–n9, p1–p8, r01–r12, v1–v2): look at test/goldens/dna-*
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:xueci/app/app.dart';
+import 'package:xueci/app/hskk.dart';
+import 'package:xueci/app/paper.dart';
+import 'package:xueci/app/talk/dialog.dart';
+import 'package:xueci/ui/paper.dart' show PaperScreen, paperNow, paperSeed;
+import 'package:xueci/ui/hskk.dart' show hkTestMock;
+import 'package:xueci/ui/shell.dart';
+import 'package:xueci/ui/talk.dart';
+import 'package:xueci/ui/word_ui.dart' show BigMic;
+
+import 'paper_test.dart' show bankFromDisk;
+import 'screens_test.dart' show bootApp, loadFonts, sample;
+
+const small = Size(360, 680);
+const phone = Size(412, 892);
+const looks = [
+  ('light', '"light"', phone, 1.0),
+  ('dark', '"dark"', phone, 1.0),
+  ('small', '"light"', small, 1.0),
+  ('big', '"giok"', phone, 1.6),
+];
+
+Future<void> steps(WidgetTester t, [int n = 14]) async {
+  for (var i = 0; i < n; i++) {
+    await t.pump(const Duration(milliseconds: 40));
+  }
+}
+
+Future<void> snap(WidgetTester t, String n) async {
+  await t.runAsync(() => Future.delayed(const Duration(milliseconds: 80)));
+  await steps(t, 10);
+  await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/dna-$n.png'));
+}
+
+/// answers for a whole paper: right but for one in [every]
+void fillPaper(PaperRun r, {int every = 3}) {
+  var k = 0;
+  for (final s in r.secs) {
+    for (final pg in s.pages) {
+      for (final i in pg.qi) {
+        k++;
+        if (k % (every * 4) == 0) continue;
+        final a = paperAnswer(pg, i);
+        r.ans[pg.key(i)] = k % every == 0 ? (a == 'A' ? 'B' : 'A') : a;
+      }
+    }
+  }
+}
+
+/// the app on a phone of [size], after [go]
+Future<void> open(WidgetTester t, Size size, double scale, void Function() go) async {
+  t.view.physicalSize = size * 2.0;
+  t.view.devicePixelRatio = 2.0;
+  t.platformDispatcher.textScaleFactorTestValue = scale;
+  addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  addTearDown(t.view.reset);
+  app.deviceCores = 8;
+  go();
+  await t.pumpWidget(const XueCiApp());
+  await steps(t, 24);
+}
+
+Future<void> close(WidgetTester t) async {
+  await t.pumpWidget(const SizedBox());
+  await t.pump(const Duration(seconds: 8));
+}
+
+void main() {
+  setUpAll(loadFonts);
+
+  for (final (name, ui, size, scale) in looks) {
+    for (final L in [3, 101]) {
+      if (L == 101 && name == 'small') continue;
+      testWidgets('paper result $L $name', (t) async {
+        paperSeed = 7;
+        var clock = 1000000;
+        final real = paperNow;
+        paperNow = () => clock;
+        addTearDown(() {
+          paperSeed = null;
+          paperNow = real;
+        });
+        await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'vi' : 'id'));
+        app.lm.ttsReady = () => true;
+        MockBank.testBank = bankFromDisk();
+        t.view.physicalSize = size * 2.0;
+        t.view.devicePixelRatio = 2.0;
+        t.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        addTearDown(t.view.reset);
+        app.deviceCores = 8;
+        app.startPaper(L);
+        await t.pumpWidget(const XueCiApp());
+        await steps(t, 20);
+        final st = t.state(find.byType(PaperScreen)) as dynamic;
+        fillPaper(st.run as PaperRun);
+        await t.tap(find.text(app.t.mkStart).last);
+        await steps(t, 25);
+        for (var s = 0; s < (st.run as PaperRun).secs.length; s++) {
+          await t.tap(find.text(app.t.mkPartGo).hitTestable().last);
+          await steps(t, 20);
+          clock += 3600 * 1000;
+          await t.pump(const Duration(seconds: 1));
+          await t.pump(const Duration(seconds: 5));
+          await steps(t, 20);
+        }
+        expect(find.text(app.dna.adviceT), findsOneWidget);
+        await snap(t, 'paper$L-$name');
+        await t.drag(find.byType(SingleChildScrollView).last, const Offset(0, -620));
+        await snap(t, 'paper$L-$name-2');
+        final n = app.lm.mocks.length;
+        // the wrong ones again: their own pages, and nothing is saved
+        final wrong = paperRedo(st.run as PaperRun)!.total;
+        await t.tap(find.text(app.dna.redo(wrong)));
+        await steps(t, 25);
+        expect((st.run as PaperRun).total, wrong);
+        for (var s = 0; s < (st.run as PaperRun).secs.length; s++) {
+          await t.tap(find.text(app.t.mkPartGo).hitTestable().last);
+          await steps(t, 20);
+          clock += 3600 * 1000;
+          await t.pump(const Duration(seconds: 1));
+          await t.pump(const Duration(seconds: 5));
+          await steps(t, 20);
+        }
+        expect(app.lm.mocks.length, n);
+        expect(find.text(app.dna.redoRound), findsOneWidget);
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 8));
+      });
+    }
+  }
+
+  for (final (name, ui, size, scale) in looks) {
+    testWidgets('mock $name', (t) async {
+      await t.runAsync(() async {
+        await bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'en' : 'id');
+        await app.ensureBct();
+      });
+      await open(t, size, scale, () {
+        app.mockBook = 'a';
+        app.mockShort = false;
+        app.mockMode = true;
+        app.go('quiz');
+      });
+      await snap(t, 'bctintro-$name');
+      final R = app.runner;
+      R.mockStart();
+      final m = R.run!.mock!;
+      for (final (k, it) in m.m.items.indexed) {
+        it.done = true;
+        it.ok = k % 3 != 0;
+        if (it.words != null) it.pick = it.ok! ? it.ans : (it.ans + 1) % 4 % it.words!.length;
+      }
+      m.used = 600;
+      R.run!.i = R.run!.items.length;
+      app.changed();
+      await steps(t, 20);
+      expect(find.text(app.dna.adviceT), findsOneWidget);
+      await snap(t, 'bctres-$name');
+      await t.drag(find.byType(SingleChildScrollView).last, const Offset(0, -560));
+      await snap(t, 'bctres-$name-2');
+      final n = app.lm.mocks.length;
+      final wrong = m.m.items.where((x) => x.ok != true).length;
+      R.mockRedo(m);
+      await steps(t, 20);
+      expect(R.run!.items.length, wrong);
+      for (final it in R.run!.items) {
+        it.done = true;
+        it.ok = true;
+      }
+      R.run!.i = R.run!.items.length;
+      app.changed();
+      await steps(t, 20);
+      expect(app.lm.mocks.length, n);
+      expect(find.text(app.dna.headAll), findsOneWidget);
+      await close(t);
+    });
+  }
+
+  for (final (name, ui, size, scale) in looks) {
+    testWidgets('hskk $name', (t) async {
+      await t.runAsync(() async {
+        await bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'th' : 'id');
+        await app.loadSpk();
+      });
+      await open(t, size, scale, () => app.startHk(2, mock: true));
+      await snap(t, 'hkintro-$name');
+      final b = app.spkBank!;
+      final ts = [
+        for (final (k, n) in hkPaper(2))
+          for (final x in b.of(2, k).take(n)) HkTask(x)
+            ..score = k == 'q' ? 48 : (k == 's' ? 82 : 75)
+            ..heard = x.zh.substring(0, x.zh.length ~/ 2),
+      ];
+      hkTestMock = HkMock(2, ts, 0);
+      addTearDown(() => hkTestMock = null);
+      app.go('exam');
+      await steps(t, 24);
+      app.startHk(2, mock: true);
+      await steps(t, 24);
+      expect(find.text(app.dna.adviceT), findsOneWidget);
+      await snap(t, 'hkres-$name');
+      await t.drag(find.byType(SingleChildScrollView).last, const Offset(0, -500));
+      await snap(t, 'hkres-$name-2');
+      hkTestMock = null;
+      await close(t);
+    });
+    testWidgets('talk $name', (t) async {
+      await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'en' : 'id'));
+      talkScenarioOverride = lateDelivery;
+      addTearDown(() => talkScenarioOverride = null);
+      app.setStudy('bct');
+      app.canListen = false;
+      await open(t, size, scale, () => app.go('talk'));
+      await snap(t, 'talkgate-$name');
+      expect(find.text(app.dna.noMicOther), findsOneWidget);
+      app.go('home');
+      await steps(t, 20);
+      app.canListen = true;
+      app.go('talk');
+      await steps(t, 24);
+      for (final x in name == 'dark'
+          ? ['不知道。', '不行。', '没办法。', '你自己看吧。', '不可能。', '算了。', '再见。']
+          : ['真的非常抱歉，给您添麻烦了。', '因为海关查验，所以晚了三天。', '我们今天重新发货，星期四之前送到。', '这次给您打九折，作为补偿。', '谢谢您的理解，期待我们继续合作。']) {
+        talkListen = ({onEvent, limitMs = 0}) async => [x];
+        if (find.byType(BigMic).evaluate().isEmpty) break;
+        await t.tap(find.byType(BigMic));
+        await steps(t, 12);
+        await t.tap(find.text(app.t.talkSend));
+        await steps(t, 16);
+      }
+      talkListen = null;
+      expect(find.text(app.dna.adviceT), findsOneWidget);
+      await snap(t, 'talkres-$name');
+      await close(t);
+    });
+  }
+}

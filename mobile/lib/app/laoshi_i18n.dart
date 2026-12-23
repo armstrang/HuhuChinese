@@ -535,7 +535,7 @@ class LaoshiCopy {
   String scrollWhy(String id) => switch (id) {
     'cards' => _t('Jadwal ulang cerdas agar ingatan bertahan >90%.', 'Adaptive timing keeps long-term recall above 90%.', 'วางเวลาทบทวนอัตโนมัติให้จำได้เกิน 90%', 'Tự điều chỉnh lịch ôn để giữ trí nhớ >90%.'),
     'grammar' => _t('451 pola kalimat + susun kalimat aktif.', '451 grammar patterns with sentence gap drills.', '451 โครงสร้างประโยคพร้อมแบบฝึกประกอบคำ', '451 mẫu câu kèm bài tập ghép câu.'),
-    'sim' => _t('Kertas ujian resmi berwaktu + pelacak titik lemah.', 'Timed test paper plus automatic weak-skill tracking.', 'ข้อสอบจับเวลาจริงพร้อมจับจุดอ่อนอัตโนมัติ', 'Đề thi bấm giờ và phát hiện điểm yếu tự động.'),
+    'sim' => _t('Soal buatan kami, pakai waktu.', 'Our own questions, against the clock.', 'ข้อสอบที่เราเขียนเอง จับเวลา', 'Câu hỏi do chúng tôi soạn, có bấm giờ.'),
     'stats' => _t('Peta aktivitas 12 minggu & proyeksi antrean kartu.', '12-week activity heatmap & 7-day memory forecast.', 'แผนที่ความต่อเนื่อง 12 สัปดาห์และคาดการณ์รอบทบทวน', 'Bản đồ hoạt động 12 tuần & dự báo 7 ngày.'),
     'write' => _t('Panduan urutan goresan agar huruf mirip tak tertukar.', 'Guided stroke order locks tricky Hanzi differences.', 'ฝึกลำดับขีดเพื่อให้จำอักษรที่คล้ายกันแม่นขึ้น', 'Luyện đúng thứ tự nét để khỏi nhầm chữ na ná.'),
     'ear' => _t('Latih sadar pasangan bunyi mirip Nada 2↔3 & zh/z.', 'Trains tone contours and tricky initial pairs from logs.', 'ฝึกแยกคู่เสียงวรรณยุกต์และพยัญชนะที่มักสับสน', 'Luyện cặp thanh điệu & âm đầu bạn hay nhầm.'),

@@ -105,9 +105,10 @@ class _ExamScreenState extends State<ExamScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SegPill(
+                wide: true,
+                height: 48,
                 items: ['HSK', 'HSKK', t.btT],
                 selected: _exTab,
-                height: 38,
                 label: t.exPick,
                 onSelect: (i) => setState(() => _exTab = i),
               ),
@@ -446,9 +447,10 @@ class _BctProgressCardState extends State<_BctProgressCard> {
           ),
           const SizedBox(height: 12),
           SegPill(
+            wide: true,
+            height: 48,
             items: [t.prgRank, t.prgMock, t.prgLedger],
             selected: _bprgTab,
-            height: 34,
             label: t.prgT,
             onSelect: (k) => setState(() => _bprgTab = k),
           ),
@@ -690,9 +692,10 @@ class _ProgressCardState extends State<_ProgressCard> {
           ),
           const SizedBox(height: 12),
           SegPill(
+            wide: true,
+            height: 48,
             items: [t.prgSolid, t.prgMock, t.prgAcc],
             selected: _prgTab,
-            height: 34,
             label: t.prgT,
             onSelect: (i) => setState(() => _prgTab = i),
           ),

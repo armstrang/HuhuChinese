@@ -306,6 +306,9 @@ class Native {
   }
 
   Future<bool> micGranted() async => (await _call<bool>('micGranted')) ?? false;
+
+  /// asks for the microphone (Android's own question); false = refused, also when the phone no longer asks
+  Future<bool> micRequest() async => (await _call<bool>('micRequest')) ?? false;
   Future<void> openAppSettings() => _call('openAppSettings');
 
   // ---- daily reminder ----

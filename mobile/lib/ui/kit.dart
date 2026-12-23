@@ -127,8 +127,8 @@ class SecTitle extends StatelessWidget {
   }
 }
 
-/// the Start button: a pill of the accent, the label, a round light mark with [icon]; [wide] fills the row with the
-/// label at the left
+/// the one main button of a screen (Josh, 23 Dec 2026: "gaya seragam"): a pill of the accent with its words in the
+/// middle, nothing else in it (a lock when it cannot be used yet). [wide] fills the row.
 class GoBtn extends StatelessWidget {
   final String label;
   final String? semantics;
@@ -137,7 +137,7 @@ class GoBtn extends StatelessWidget {
 
   /// a label too long for the row is set smaller, never cut (the lesson's long buttons)
   final bool fit;
-  final Ic icon;
+  final Ic? icon;
   final Color? color;
   const GoBtn({
     super.key,
@@ -146,8 +146,8 @@ class GoBtn extends StatelessWidget {
     required this.onTap,
     this.short = false,
     this.wide = false,
-    this.fit = false,
-    this.icon = I.play,
+    this.fit = true,
+    this.icon,
     this.color,
   });
   @override
@@ -155,22 +155,13 @@ class GoBtn extends StatelessWidget {
     final th = Th.of(context);
     final bg = color ?? th.acc;
     final on = color == null ? onAccOf(th) : Pal.on(bg);
-    final h = short ? 46.0 : (wide ? 56.0 : 52.0);
+    final h = short ? 48.0 : 56.0;
     final text = Text(
       label,
       maxLines: 1,
+      textAlign: TextAlign.center,
       overflow: fit ? TextOverflow.visible : TextOverflow.ellipsis,
-      style: F.s(wide ? 16 : 15.5, w: FontWeight.w700, c: on),
-    );
-    final lab = fit
-        ? Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: text))
-        : text;
-    final mark = Container(
-      width: h - 14,
-      height: h - 14,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: on),
-      alignment: Alignment.center,
-      child: Icon2(icon, size: icon == I.play ? 13 : 16, color: bg, width: 2.4),
+      style: F.s(17, w: FontWeight.w700, c: on),
     );
     return Press(
       onTap: onTap,
@@ -182,11 +173,12 @@ class GoBtn extends StatelessWidget {
         opacity: onTap == null ? .5 : 1,
         child: Container(
           height: h,
-          padding: EdgeInsets.fromLTRB(wide ? 24 : 20, 0, 7, 0),
+          width: wide ? double.infinity : null,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(999),
-            boxShadow: sh([
+            boxShadow: th.low ? null : sh([
               BoxShadow(
                 color: bg.withValues(alpha: .5),
                 offset: const Offset(0, 12),
@@ -197,10 +189,10 @@ class GoBtn extends StatelessWidget {
           ),
           child: Row(
             mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (wide) Expanded(child: lab) else Flexible(child: lab),
-              const SizedBox(width: 12),
-              mark,
+              if (icon == I.lock) ...[Icon2(I.lock, size: 16, color: on, width: 2.2), const SizedBox(width: 8)],
+              Flexible(child: fit ? FittedBox(fit: BoxFit.scaleDown, child: text) : text),
             ],
           ),
         ),
@@ -633,7 +625,7 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
                               Text(
                                 widget.items[i],
                                 maxLines: 1,
-                                style: F.s(widget.wide ? 14.5 : 13, w: FontWeight.w700, c: col),
+                                style: F.s(widget.wide ? 16 : 14, w: i == widget.selected ? FontWeight.w800 : FontWeight.w600, c: col),
                               ),
                             ],
                           ),

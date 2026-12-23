@@ -313,7 +313,7 @@ class _OpeningPainter extends CustomPainter {
         _en ??= TextPainter(
           text: TextSpan(
             text: 'Huhu Chinese',
-            style: F.s(s._name, w: FontWeight.w800, c: ink, ls: -.4),
+            style: F.s(s._name, raw: true, w: FontWeight.w800, c: ink, ls: -.4),
           ),
           textDirection: TextDirection.ltr,
         )..layout();

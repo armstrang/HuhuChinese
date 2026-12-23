@@ -41,6 +41,7 @@ import 'native.dart';
 import 'rewards.dart';
 import 'runner.dart';
 import 'calm_i18n.dart';
+import 'dna_i18n.dart';
 import 'speaking_i18n.dart';
 import 'speech.dart';
 import 'stats_analytics.dart';
@@ -448,6 +449,7 @@ class App extends ChangeNotifier {
 
   /// the copy of the screens redrawn in Dec 2026
   CalmCopy get calm => CalmCopy(lang);
+  DnaCopy get dna => DnaCopy(lang);
 
   void setBctExam(Map<String, dynamic>? x) {
     bctExam = checkBctExam(x);
@@ -1002,6 +1004,38 @@ class App extends ChangeNotifier {
     toast(t.spkDenied, 5000);
     if (_micDenied) Future.delayed(const Duration(milliseconds: 1400), Native.I.openAppSettings);
     _micDenied = true;
+    notifyListeners();
+  }
+
+  /// a page that prepares a speaking exercise: Android's question, or the app's settings once it no longer asks
+  Future<void> askMic() async {
+    final again = _micDenied;
+    micOK = await Native.I.micRequest();
+    if (micOK) {
+      _micDenied = false;
+    } else {
+      if (again) unawaited(Native.I.openAppSettings());
+      _micDenied = true;
+    }
+    notifyListeners();
+  }
+
+  /// the phone's own recognizer is missing: get the offline one ready, else the app that brings one
+  Future<void> addRecognizer() async {
+    await prepareSpeech();
+    canListen = await Native.I.canListen();
+    if (!canListen) unawaited(Native.I.openUrl('https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox'));
+    notifyListeners();
+  }
+
+  /// back from the phone's settings: what was allowed or installed there counts at once
+  Future<void> recheckSpeech() async {
+    if (!Native.I.isAndroid) return;
+    final mic = await Native.I.micGranted(), ear = await Native.I.canListen();
+    if (mic == micOK && ear == canListen) return;
+    micOK = mic;
+    canListen = ear;
+    if (mic) _micDenied = false;
     notifyListeners();
   }
 

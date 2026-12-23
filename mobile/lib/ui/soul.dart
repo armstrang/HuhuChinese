@@ -159,7 +159,7 @@ class WheelPainter extends CustomPainter {
       }
       final at = pt(mid, r);
       final txt = v == null ? '–' : '$v';
-      final st = F.s(w * .042, w: FontWeight.w800);
+      final st = F.s(w * .042, raw: true, w: FontWeight.w800);
       final outline = TextPainter(
         text: TextSpan(
           text: txt,
