@@ -191,14 +191,13 @@ void main() {
       }
 
       await open(cc.wordsT);
-      expect(find.text(copy.writeGridBtn), findsOneWidget);
+      expect(find.text(app.dna.writeIt), findsOneWidget);
       await back();
       await open(cc.toolsT);
-      expect(find.text(copy.chapters[1]), findsOneWidget);
+      expect(find.text(app.dna.toolsEar), findsOneWidget);
       await back();
       await open(cc.mirrorT);
-      expect(find.text(copy.subWeather), findsOneWidget);
-      await open(copy.subWeather);
+      expect(find.textContaining('%'), findsWidgets);
 
       // Two-way bridge to Soul Sea focuses an element
       await open(copy.openSoulStats);

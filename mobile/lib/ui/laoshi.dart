@@ -5,7 +5,6 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -18,12 +17,14 @@ import '../app/laoshi_i18n.dart';
 import '../app/stats_analytics.dart' show AdvStats;
 import '../app/syllabus.dart';
 import '../app/haptics.dart';
-import '../app/lesson.dart' show LessonNav;
+import '../app/lesson.dart' show LessonMarks, LessonNav;
 import '../app/runner.dart' show Run;
 import '../data/bct_topics.dart' show bctTopicName;
 import '../data/pinyin.dart' show bareSyl, tone;
 import '../data/words.dart' show Word;
 import 'backup_sheet.dart';
+import 'calm_kit.dart';
+import 'paper.dart' show trainKind;
 import 'focus.dart' show Capsule;
 import 'glass.dart';
 import 'huhu_art.dart';
@@ -34,6 +35,7 @@ import 'laoshi_counsel_sheet.dart';
 import 'lesson.dart' show lessonChapter;
 import 'motion.dart';
 import 'qi.dart';
+import 'sheet.dart';
 import 'live.dart' show PaperLight;
 import 'theme.dart';
 import 'widgets.dart' show MainBtn;
@@ -41,7 +43,6 @@ import 'word_ui.dart';
 import 'write_sheet.dart';
 
 part 'laoshi_stages.dart';
-part 'laoshi_painters.dart';
 part 'laoshi_pages.dart';
 
 /// Huhu's face with his name: the way to him on Home's orb and on the roof of the BCT tower (Josh, 23 Dec 2026: without
@@ -273,9 +274,7 @@ enum LaoshiView { main, proof, ready, forget, five, mirror, words, tools }
 class _LaoshiScreenState extends State<LaoshiScreen> {
   LaoshiView _view = LaoshiView.main;
   LaoshiView _from = LaoshiView.main; // where the open page goes back to
-  int _mirrorSub = 0; // 0=5 Pilar Radar, 1=7 Hari Weather
   int _leechIdx = 0;
-  int _chapter = 0; // 0=Dasar, 1=Suara, 2=Kerja
   bool get _bct => app.bctMode;
   String? _focusEl;
   final _scroll = ScrollController();
@@ -325,6 +324,11 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
       app.laoshiInitTab = null;
     }
   }
+
+  bool _short = false; // the BCT card shows what fits in five minutes
+  void _setShort(bool v) => setState(() => _short = v);
+
+  void _pickWord(int i) => setState(() => _leechIdx = i);
 
   void _open(LaoshiView v) {
     setState(() {
@@ -376,8 +380,6 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
   @override
   Widget build(BuildContext context) {
     if (app.screen == 'laoshi') app.backHook = _back;
-    final copy = LaoshiCopy(app.lang);
-    final cc = CoachCopy(app.lang);
     final snap = LaoshiEngine.compute(app, bctMode: _bct, budgetMin: _bct ? null : 20, focusElOverride: _focusEl);
     var view = _view;
     final found = view == LaoshiView.proof ? LaoshiCoach.find(app, bct: _bct) : null;
@@ -390,9 +392,6 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
         app.changed(); // the tab bar goes and comes
       });
     }
-    Widget stage(String title, Widget child) => _page(context, title, [
-      Paper(padding: const EdgeInsets.fromLTRB(16, 14, 16, 16), child: child),
-    ]);
     return AnimatedSwitcher(
       duration: throughIn(context),
       reverseDuration: throughOut(context),
@@ -403,48 +402,10 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
         child: switch (view) {
           LaoshiView.main => _main(context, snap),
           LaoshiView.proof => _proof(context, found!),
-          LaoshiView.mirror => stage(
-            cc.mirrorT,
-            _MirrorStage(
-              snap: snap,
-              copy: copy,
-              subTab: _mirrorSub,
-              scrollable: false,
-              onSubTab: (i) => setState(() => _mirrorSub = i),
-              onSwitchToMemory: () => _open(LaoshiView.words),
-              onRun: _runAction,
-            ),
-          ),
-          LaoshiView.words => stage(
-            cc.wordsT,
-            _MemoryStage(
-              snap: snap,
-              copy: copy,
-              selectedIdx: _leechIdx.clamp(0, math.max(0, snap.leeches.length - 1)),
-              scrollable: false,
-              onSelect: (i) => setState(() => _leechIdx = i),
-              onWrite: (l) => openWriteSheet(context, hanzi: l.hanzi, pinyin: l.pinyin, meaning: l.meaning),
-              onRun: _runAction,
-            ),
-          ),
-          LaoshiView.tools => stage(
-            cc.toolsT,
-            _ScrollsStage(
-              snap: snap,
-              copy: copy,
-              chapter: _chapter,
-              scrollable: false,
-              onChapter: (c) => setState(() => _chapter = c),
-              onOpenScroll: (s) {
-                LaoshiEngine.markScrollSeen(app, s.id);
-                _runAction(s.action);
-              },
-              onSnooze: (s) {
-                LaoshiEngine.snoozeScroll(app, s.id);
-                setState(() {});
-              },
-            ),
-          ),
+          LaoshiView.mirror => _mirror(context, snap),
+          LaoshiView.words => _words(context, snap),
+          LaoshiView.tools => _tools(context, snap),
+          LaoshiView.ready => _ready(context, snap),
           _ => _answer(context, snap, view),
         },
       ),

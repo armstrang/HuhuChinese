@@ -200,8 +200,8 @@ void main() {
         await steps(t, 4);
         await t.tap(find.text(cc.qForget));
         await steps(t);
-        await t.ensureVisible(find.text(cc.qFive));
-        await steps(t, 4);
+        await t.tap(find.text(app.dna.askOther));
+        await steps(t, 20);
         await t.tap(find.text(cc.qFive));
         await steps(t);
       });

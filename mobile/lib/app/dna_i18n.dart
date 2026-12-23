@@ -140,7 +140,15 @@ class DnaCopy {
   String finishLevel(int l) => _t('Tuntaskan HSK $l', 'Finish HSK $l', 'ทำ HSK $l ให้จบ', 'Hoàn thành HSK $l');
   String minADay(int n) => _t('$n menit sehari', '$n minutes a day', 'วันละ $n นาที', '$n phút mỗi ngày');
   String goChapter(int l) => _t('Lanjut bab HSK $l', 'Go on with the HSK $l chapters', 'เรียนบท HSK $l ต่อ', 'Học tiếp các bài HSK $l');
-  String get chapterD => _t('Satu bab setiap dua atau tiga hari', 'One chapter every two or three days', 'สองสามวันต่อหนึ่งบท', 'Hai ba ngày một bài');
+  String oneChapter(int days) => days <= 1
+      ? _t('Satu bab sehari', 'One chapter a day', 'วันละหนึ่งบท', 'Mỗi ngày một bài')
+      : _t('Satu bab tiap $days hari', 'One chapter every $days days', '$days วันต่อหนึ่งบท', '$days ngày một bài');
+  String chaptersLeft(int n) => _t('$n bab lagi', n == 1 ? '1 chapter left' : '$n chapters left', 'อีก $n บท', 'còn $n bài');
+  String readyBct(String b) => _t('Siap BCT $b?', 'Ready for BCT $b?', 'พร้อมสอบ BCT $b ไหม', 'Sẵn sàng BCT $b?');
+  String bctShare(String b, int pct) => _t('Kata BCT $b yang sudah kuat $pct%.', '$pct% of the BCT $b words are strong.', 'คำ BCT $b ที่แม่นแล้ว $pct%', '$pct% từ BCT $b đã vững.');
+  String wordsOf(String b) => _t('Kuatkan kata $b', 'Strengthen the $b words', 'ฝึกคำ $b ให้แม่น', 'Củng cố từ $b');
+  String get talkClientT => _t('Bicara dengan klien', 'Talk to a client', 'คุยกับลูกค้า', 'Nói chuyện với khách');
+  String get noExamDate => _t('Tanggal ujian belum dipasang', 'No exam date set yet', 'ยังไม่ได้ตั้งวันสอบ', 'Chưa đặt ngày thi');
   String get twoPapers => _t('Dua simulasi lengkap', 'Two full papers', 'ข้อสอบเต็มสองชุด', 'Hai đề đầy đủ');
   String get twoPapersD => _t('Dua minggu sebelum ujian', 'Two weeks before the exam', 'สองสัปดาห์ก่อนสอบ', 'Hai tuần trước kỳ thi');
   String get startStep1 => _t('Mulai langkah 1', 'Start step 1', 'เริ่มขั้นที่ 1', 'Bắt đầu bước 1');
@@ -259,4 +267,5 @@ class DnaCopy {
   String get hkTop => _t('Suaramu jelas dan lengkap.', 'Clear and complete.', 'ชัดเจนและครบถ้วน', 'Rõ ràng và đầy đủ.');
   String get tryIt => _t('Coba ucapkan juga, boleh dilewati.', 'Try saying it too, or skip.', 'ลองพูดด้วยก็ได้ ข้ามได้', 'Thử nói luôn, hoặc bỏ qua.');
   String get whichTone => _t('Nada apa ini?', 'Which tones are these?', 'นี่คือเสียงอะไร', 'Đây là thanh gì?');
+  String get onlyFive => _t('Aku cuma punya 5 menit', 'I only have 5 minutes', 'มีเวลาแค่ 5 นาที', 'Mình chỉ có 5 phút');
 }

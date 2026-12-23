@@ -269,21 +269,21 @@ class LaoshiCopy {
 
   // BCT steps
   String stepBctReviewTitle(int n, String book) =>
-      _t('Ulangi $n Kosakata BCT $book', 'Review $n BCT $book Words', 'ทบทวนคำศัพท์ BCT $book ($n คำ)', 'Ôn $n từ vựng BCT $book');
+      _t('Ulang $n kata', 'Review $n words', 'ทบทวน $n คำ', 'Ôn $n từ');
   String get stepBctReviewSub =>
-      _t('Kata kerja yang sudah waktunya diulang', 'Workplace terms ready before recall fades', 'คำศัพท์ทำงานที่ถึงรอบทบทวนพอดี', 'Từ công việc đã đến lúc ôn');
+      _t('Kata kantor yang waktunya diulang', 'Work words that are due today', 'คำศัพท์ทำงานที่ถึงรอบทบทวนพอดี', 'Từ công việc đã đến lúc ôn');
   String stepBctTopicTitle(String topicName) =>
-      _t('Fokus Kantor: $topicName', 'Office Topic: $topicName', 'หัวข้องาน: $topicName', 'Chủ đề công sở: $topicName');
+      topicName;
   String get stepBctTopicSub => _t(
-    'Perkuat topik kerja terlemah lewat kartu target',
-    'Strengthen your lowest workplace pillar step by step',
+    'Kartu dari topik terlemahmu',
+    'Cards from your weakest topic',
     'เสริมหมวดงานที่ยังน้อยให้สมดุลขึ้นทีละขั้น',
     'Củng cố mảng từ công việc yếu nhất từng bước',
   );
-  String get stepBctTalkTitle => _t('Simulasi Bicara BCT', 'BCT Client Roleplay', 'ฝึกคุยธุรกิจ BCT', 'Thực hành nói BCT');
+  String get stepBctTalkTitle => _t('Bicara dengan klien', 'Talk to a client', 'คุยกับลูกค้า', 'Nói chuyện với khách');
   String get stepBctTalkSub => _t(
-    'Latih respons cepat rapat, negosiasi & komplain',
-    'Handle real meetings, quotes & client requests',
+    'Rapat, tawar-menawar, atau keluhan',
+    'A meeting, a deal or a complaint',
     'ซ้อมโต้ตอบการประชุม ต่อรอง และดูแลลูกค้า',
     'Luyện phản xạ họp, đàm phán & xử lý khách hàng',
   );
@@ -297,19 +297,17 @@ class LaoshiCopy {
   String stepBctMockTitle(String book) =>
       _t('Simulasi Ujian BCT $book', 'BCT $book Mock Test', 'ข้อสอบจำลอง BCT $book', 'Thi thử BCT $book');
   String get stepBctMockSub => _t(
-    'Kunci pangkat berikutnya dengan 1 putaran latihan',
-    'Complete 1 mock round to unlock your next rank',
+    'Lulus satu kali untuk naik pangkat',
+    'Pass once to reach the next rank',
     'ทำข้อสอบจำลอง 1 รอบเพื่อเปิดระดับถัดไป',
     'Hoàn thành 1 lượt thi thử để mở bậc mới',
   );
 
-  // ---- Tab 1: Cermin (5-Axis Radar & 7-Day Weather) ----
-  String get subRadar => _t('5 Pilar', '5 Pillars', '5 ด้าน', '5 Trụ cột');
-  String get subWeather => _t('7 Hari', '7 Days', '7 วัน', '7 Ngày');
+  // ---- the mirror
   String get axisRecall => _t('Ingat', 'Recall', 'ความจำ', 'Nhớ lâu');
   String get axisListen => _t('Dengar', 'Listen', 'การฟัง', 'Nghe');
   String get axisMeaning => _t('Arti', 'Meaning', 'ความหมาย', 'Nghĩa');
-  String get axisGrammar => _t('Bahasa', 'Grammar', 'ไวยากรณ์', 'Ngữ pháp');
+  String get axisGrammar => _t('Tata bahasa', 'Grammar', 'ไวยากรณ์', 'Ngữ pháp');
   String get axisActive => _t('Aktif', 'Active', 'สม่ำเสมอ', 'Tích cực');
 
   String get bctAxisMeeting => _t('Rapat', 'Meetings', 'ประชุม', 'Họp hành');
@@ -520,16 +518,16 @@ class LaoshiCopy {
   String get snoozedTag => _t('Ditunda 3h', 'Snoozed 3d', 'พักไว้ 3 วัน', 'Tạm ẩn 3n');
 
   String scrollTitle(String id) => switch (id) {
-    'cards' => _t('Kartu dan Kuis', 'Cards and Quiz', 'การ์ดและควิซ', 'Thẻ và Trắc nghiệm'),
-    'grammar' => _t('Buku Tata Bahasa', 'Grammar Book', 'หนังสือไวยากรณ์', 'Sách ngữ pháp'),
-    'sim' => _t('Simulasi CBT HSK/BCT', 'CBT Mock Exam', 'ข้อสอบจำลอง HSK/BCT', 'Thi thử HSK/BCT'),
-    'stats' => _t('Statistik Lanjutan', 'Advanced Analytics', 'สถิติเชิงลึก', 'Thống kê chuyên sâu'),
-    'write' => _t('Tulis Hanzi 田字格', 'Hanzi Writing 田字格', 'ฝึกเขียนอักษร 田字格', 'Luyện viết chữ 田字格'),
-    'ear' => _t('Telinga Tajam', 'Sharp Ear', 'หูไว', 'Tai thính'),
-    'dailytalk' => _t('Percakapan Harian HSK', 'HSK Daily Talk', 'สนทนาประจำวัน HSK', 'Hội thoại HSK hằng ngày'),
-    'bct_talk' => _t('Bicara BCT', 'BCT Business Talk', 'ฝึกพูดธุรกิจ BCT', 'Luyện nói BCT'),
-    'shadow' => _t('Shadowing Kalimat', 'Sentence Shadowing', 'ฝึกพูดตามประโยค', 'Đọc đuổi theo câu'),
-    _ => _t('Kilas Balik & Backup', 'Recap & Drive Sync', 'สรุปสัปดาห์และสำรองข้อมูล', 'Tổng kết & Sao lưu Drive'),
+    'cards' => _t('Kartu dan kuis', 'Cards and quiz', 'การ์ดและควิซ', 'Thẻ và Trắc nghiệm'),
+    'grammar' => _t('Tata bahasa', 'Grammar', 'หนังสือไวยากรณ์', 'Sách ngữ pháp'),
+    'sim' => _t('Simulasi ujian', 'Mock exam', 'ข้อสอบจำลอง HSK/BCT', 'Thi thử HSK/BCT'),
+    'stats' => _t('Statistik', 'Statistics', 'สถิติ', 'Thống kê'),
+    'write' => _t('Tulis hanzi', 'Write hanzi', 'เขียนอักษรจีน', 'Viết chữ Hán'),
+    'ear' => _t('Telinga tajam', 'Sharp ear', 'หูไว', 'Tai thính'),
+    'dailytalk' => _t('Percakapan harian', 'Daily talk', 'สนทนาประจำวัน', 'Hội thoại hằng ngày'),
+    'bct_talk' => _t('Bicara BCT', 'BCT talk', 'ฝึกพูดธุรกิจ BCT', 'Luyện nói BCT'),
+    'shadow' => _t('Shadowing', 'Shadowing', 'ฝึกพูดตามประโยค', 'Đọc đuổi theo câu'),
+    _ => _t('Cadangan data', 'Backup', 'สำรองข้อมูล', 'Sao lưu'),
   };
 
   String scrollWhy(String id) => switch (id) {

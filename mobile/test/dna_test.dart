@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/hskk.dart';
+import 'package:xueci/app/laoshi_coach_i18n.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/paper.dart';
 import 'package:xueci/app/talk/dialog.dart';
@@ -15,6 +16,7 @@ import 'package:xueci/ui/talk.dart';
 import 'package:xueci/ui/word_ui.dart' show BigMic;
 
 import 'paper_test.dart' show bankFromDisk;
+import 'redesign_test.dart' show mixUp, troubles;
 import 'screens_test.dart' show bootApp, loadFonts, sample;
 
 const small = Size(360, 680);
@@ -298,6 +300,59 @@ void main() {
       app.go('quiz');
       await steps(t, 24);
       await snap(t, 'quizc-$name');
+      await close(t);
+    });
+  }
+
+  Future<void> tapText(WidgetTester t, String x, {bool last = false}) async {
+    final f = last ? find.text(x).last : find.text(x).first;
+    await t.ensureVisible(f);
+    await steps(t, 6);
+    await t.tap(f);
+    await steps(t, 24);
+  }
+
+  for (final (name, ui, size, scale) in looks) {
+    testWidgets('laoshi $name', (t) async {
+      await t.runAsync(() async {
+        await bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'en' : 'id');
+        await app.ensureGram();
+      });
+      mixUp(app);
+      troubles(app, exam: 133);
+      app.changed();
+      final cc = CoachCopy(app.lang);
+      await open(t, size, scale, () => app.go('laoshi'));
+      await tapText(t, cc.toolsT);
+      await snap(t, 'tools-$name');
+      expect(app.backHook!(), isTrue);
+      await steps(t, 20);
+      await tapText(t, cc.mirrorT);
+      await snap(t, 'mirror-$name');
+      app.backHook!();
+      await steps(t, 20);
+      await tapText(t, cc.wordsT);
+      await snap(t, 'words-$name');
+      app.backHook!();
+      await steps(t, 20);
+      await tapText(t, cc.qReady(3));
+      await snap(t, 'ready-$name');
+      await tapText(t, app.dna.askOther);
+      await snap(t, 'askother-$name');
+      await close(t);
+    });
+
+    testWidgets('laoshi bct $name', (t) async {
+      await t.runAsync(() async {
+        await bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'th' : 'id');
+        app.setStudy('bct');
+        await app.ensureBct();
+      });
+      app.changed();
+      await open(t, size, scale, () => app.go('laoshi'));
+      await snap(t, 'lhbct-$name');
+      await tapText(t, app.dna.readyBct('A'));
+      await snap(t, 'readybct-$name');
       await close(t);
     });
   }

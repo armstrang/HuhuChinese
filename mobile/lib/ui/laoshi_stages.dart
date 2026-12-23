@@ -1,813 +1,409 @@
 part of 'laoshi.dart';
 
-class _MirrorStage extends StatelessWidget {
-  final LaoshiSnapshot snap;
-  final LaoshiCopy copy;
-  final int subTab;
-  final bool scrollable;
-  final ValueChanged<int> onSubTab;
-  final VoidCallback onSwitchToMemory;
-  final Future<void> Function(LaoshiAction action, {String? payload, List<Word> words}) onRun;
+/// The pages that open from Laoshi Huhu's main one (Josh, 23 Dec 2026, mocks p3, p4 and r03): the mirror (the weakest
+/// skill largest, the pair that is mixed up side by side), the words that keep going wrong, the tools.
+extension _LaoshiStages on _LaoshiScreenState {
+  Widget _calmPage(BuildContext context, String title, List<Widget> children, {Widget? bottom}) => CalmPage(
+    title: title,
+    controller: _scroll,
+    bottom: bottom,
+    onBack: () {
+      if (!_back()) app.go(app.backTarget());
+    },
+    children: children,
+  );
 
-  const _MirrorStage({
-    required this.snap,
-    required this.copy,
-    required this.subTab,
-    required this.scrollable,
-    required this.onSubTab,
-    required this.onSwitchToMemory,
-    required this.onRun,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    final sp = p.sky;
-    final radarSummary = snap.pillars.map((e) => '${e.label} ${e.score}%').join(', ');
-    final weatherSummary = [
-      for (var i = 0; i < math.min(snap.forecast7.length, snap.dayLabels.length); i++)
-        '${snap.dayLabels[i]} ${snap.forecast7[i]}',
-    ].join(', ');
-
-    final innerContent = subTab == 0
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Semantics(
-                label: '${copy.subRadar}: $radarSummary',
-                child: SizedBox(
-                  height: 174,
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: _RadarPainter(
-                        pillars: snap.pillars,
-                        weakIdx: snap.weakPillarIndex,
-                        lineColor: p.line,
-                        fillColor: sp.primary,
-                        dotBg: p.cardC,
-                        labelColor: p.fg,
-                        subColor: p.soft,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              _ForensicBox(
-                forensic: snap.forensic,
-                onTapAction: () {
-                  if (snap.forensic.kind == ForensicKind.visualTwin) {
-                    onSwitchToMemory();
-                  } else if (snap.forensic.action != null) {
-                    onRun(snap.forensic.action!);
-                  }
-                },
-              ),
-            ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Semantics(
-                label: '${copy.subWeather}: $weatherSummary',
-                child: SizedBox(
-                  height: 146,
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: _WeatherPainter(
-                        counts: snap.forecast7,
-                        labels: snap.dayLabels,
-                        cliffDay: snap.cliffDay,
-                        barColor: sp.primary,
-                        cliffColor: sp.goldBar,
-                        mutedBarColor: p.sunk,
-                        textColor: p.fg,
-                        subColor: p.soft,
-                        gridColor: p.line,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                decoration: BoxDecoration(
-                  color: p.sunk,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: p.line, width: 1),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            snap.cliffDay > 0 && snap.cliffDay < snap.dayLabels.length
-                                ? copy.weatherCliffMsg(snap.cliffCount, snap.dayLabels[snap.cliffDay])
-                                : copy.weatherBalanced,
-                            style: F.s(13, w: FontWeight.w700, c: p.fg, h: 1.25),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            copy.peakHourLine(snap.peakHour, snap.fsrsPersonalized, snap.fsrsReviewCount),
-                            style: F.s(12, c: p.soft, h: 1.3),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (snap.cliffDay > 0 && !snap.bct) ...[
-                      const SizedBox(width: 8),
-                      Press(
-                        onTap: () => onRun(LaoshiAction.preempt),
-                        scale: 0.94,
-                        label: copy.preemptBtn(math.min(10, (snap.cliffCount / 3).ceil().clamp(6, 12))),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 64, minHeight: 44),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: sp.pc,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: sp.primary, width: 1),
-                            ),
-                            child: Text(
-                              copy.preemptBtn(math.min(10, (snap.cliffCount / 3).ceil().clamp(6, 12))),
-                              style: F.s(12.5, w: FontWeight.w700, c: sp.onPc, h: 1),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: scrollable ? MainAxisSize.max : MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            for (final (idx, label) in [(0, copy.subRadar), (1, copy.subWeather)]) ...[
-              if (idx > 0) const SizedBox(width: 8),
-              Expanded(
-                child: Press(
-                  onTap: () => onSubTab(idx),
-                  scale: 0.95,
-                  selected: subTab == idx,
-                  label: label,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Container(
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: subTab == idx ? sp.pc : p.sunk,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: subTab == idx ? sp.primary : p.line, width: 1),
-                      ),
-                      child: Text(
-                        label,
-                        style: F.s(12.5, w: FontWeight.w700, c: subTab == idx ? sp.onPc : p.fg, h: 1),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 10),
-        if (scrollable)
-          Expanded(
-            child: SingleChildScrollView(child: innerContent),
-          )
-        else
-          innerContent,
-        const SizedBox(height: 10),
-        Tonal(
-          height: 44,
-          label: snap.bct ? copy.openBctStats : copy.openSoulStats,
-          onTap: () {
-            if (snap.bct) {
-              app.setStudy('bct');
-              app.go('bctstats');
-            } else {
-              app.soulPendingEl = snap.weakSoulEl;
-              app.setStudy('hsk');
-              app.go('soul');
-            }
-          },
-        ),
-      ],
-    );
+  /// opens the practice that lifts one of the mirror's skills
+  void _trainPillar(LaoshiPillar x) {
+    switch (x.key) {
+      case 'recall':
+        _runAction(LaoshiAction.session);
+      case 'listen':
+        _runAction(LaoshiAction.ear);
+      case 'meaning':
+        trainKind(app.lm.baseLevel().clamp(1, 6), 'm');
+      case 'grammar':
+        _runAction(LaoshiAction.grammar);
+      case 'active':
+        _runAction(LaoshiAction.dailyTalk);
+      case 'bct_speak':
+        _runAction(LaoshiAction.bctTalk);
+      default:
+        _runAction(LaoshiAction.bctNew);
+    }
   }
-}
 
-class _ForensicBox extends StatelessWidget {
-  final LaoshiForensic forensic;
-  final VoidCallback onTapAction;
-
-  const _ForensicBox({
-    required this.forensic,
-    required this.onTapAction,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    final sp = p.sky;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: p.sunk,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: p.line, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  forensic.headline,
-                  style: F.s(13, w: FontWeight.w700, c: p.fg, h: 1.25),
-                ),
-              ),
-              if (forensic.actionLabel != null) ...[
-                const SizedBox(width: 8),
-                Press(
-                  onTap: onTapAction,
-                  scale: 0.94,
-                  label: forensic.actionLabel!,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: sp.pc,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        forensic.actionLabel!,
-                        style: F.s(11.5, w: FontWeight.w700, c: sp.onPc, h: 1),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            forensic.detail,
-            style: F.s(12, c: p.soft, h: 1.35),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MemoryStage extends StatelessWidget {
-  final LaoshiSnapshot snap;
-  final LaoshiCopy copy;
-  final int selectedIdx;
-  final bool scrollable;
-  final ValueChanged<int> onSelect;
-  final Future<void> Function(LaoshiLeech leech) onWrite;
-  final Future<void> Function(LaoshiAction action, {String? payload, List<Word> words}) onRun;
-
-  const _MemoryStage({
-    required this.snap,
-    required this.copy,
-    required this.selectedIdx,
-    required this.scrollable,
-    required this.onSelect,
-    required this.onWrite,
-    required this.onRun,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _mirror(BuildContext context, LaoshiSnapshot snap) {
     final th = Th.of(context);
     final p = th.p;
-    final sp = p.sky;
-    if (snap.leeches.isEmpty) {
-      return Center(child: Text(copy.fxFreshHeadline, style: F.s(13.5, c: p.soft)));
-    }
-    final cur = snap.leeches[selectedIdx];
-    final hskDrillWords = [
-      if (cur.word != null) cur.word!,
-      for (final l in snap.leeches)
-        if (l.word != null && l.word!.id != cur.word?.id) l.word!,
-    ];
-
-    final detailCard = AnimatedSwitcher(
-      duration: motion(context, MD.fast),
-      transitionBuilder: inkSwap,
-      child: Container(
-        key: ValueKey(cur.hanzi),
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        decoration: BoxDecoration(
-          color: p.sunk,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: p.line, width: 1),
-        ),
+    final d = app.dna, cc = CoachCopy(app.lang), copy = LaoshiCopy(app.lang);
+    final weak = snap.pillars[snap.weakPillarIndex.clamp(0, snap.pillars.length - 1)];
+    final rest = [
+      for (final x in snap.pillars)
+        if (x.key != weak.key) x,
+    ]..sort((a, b) => a.score - b.score);
+    final even = rest.isEmpty || rest.first.score - weak.score < 5;
+    final found = LaoshiCoach.find(app, bct: _bct);
+    final fx = snap.forensic;
+    return _calmPage(context, cc.mirrorT, [
+      HuhuSays(even ? d.evenAll : d.behind(weak.label)),
+      Paper(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 58,
-                  height: 58,
-                  decoration: BoxDecoration(
-                    color: p.cardC,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: p.line, width: 1),
-                  ),
-                  child: CustomPaint(
-                    painter: _TianGridPainter(p.line),
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Text(
-                            cur.hanzi,
-                            style: F.s(26, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1),
-                          ),
-                        ),
-                      ),
+            MergeSemantics(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Text(weak.label, style: F.s(17, w: FontWeight.w800, c: p.fg)),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Text('${weak.score}%', style: F.s(35, w: FontWeight.w800, c: th.acc, h: 1.1, ls: -.8, feat: F.tab)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            FillBar(value: weak.score / 100, color: th.acc, height: 12),
+            const SizedBox(height: 14),
+            for (final x in rest)
+              MergeSemantics(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Row(
                     children: [
-                      Text(
-                        cur.pinyin,
-                        style: F.s(14, w: FontWeight.w700, c: p.fg, h: 1.2),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        cur.meaning,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: F.s(13, w: FontWeight.w500, c: p.soft, h: 1.25),
+                      Expanded(flex: 4, child: Text(x.label, style: F.s(16, c: p.fg, h: 1.25))),
+                      const SizedBox(width: 10),
+                      Expanded(flex: 7, child: FillBar(value: x.score / 100, color: th.acc.withValues(alpha: .5), height: 7)),
+                      const SizedBox(width: 10),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 46),
+                        child: Text('${x.score}%', textAlign: TextAlign.right, style: F.s(16, c: p.soft, feat: F.tab)),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Spk(cur.hanzi, pinyin: cur.pinyin, size: 44),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                SoftPill(
-                  cur.isStarter ? copy.starterBadge : copy.recallBadge(cur.recallPct),
-                  bg: cur.isStarter ? sp.mint : sp.pc,
-                  ink: cur.isStarter ? sp.mintInk : sp.onPc,
-                ),
-                if (cur.confusedWith != null)
-                  SoftPill(
-                    copy.confusedTwinBadge(cur.confusedWith!),
-                    bg: sp.lav,
-                    ink: sp.lavInk,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              cur.tip,
-              style: F.s(12.5, c: p.fg, h: 1.38),
-            ),
-            if (cur.morphemeAnchor != null && cur.morphemeSiblings.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                decoration: BoxDecoration(
-                  color: p.cardC,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: p.line, width: 1),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 20,
-                          height: 20,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: sp.skyt,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            '构',
-                            textScaler: TextScaler.noScaling,
-                            style: F.s(11, family: F.hz, w: FontWeight.w700, c: sp.skytInk, h: 1),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            copy.morphemeFamilyLabel(cur.morphemeAnchor!),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: F.s(11.5, w: FontWeight.w700, c: p.soft, h: 1.2),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 5,
-                      children: [
-                        for (final sib in cur.morphemeSiblings)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: p.sunk,
-                              borderRadius: BorderRadius.circular(9),
-                              border: Border.all(color: p.line, width: 1),
-                            ),
-                            child: Text(
-                              '${sib.hanzi} · ${sib.meaning}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: F.s(11.5, w: FontWeight.w600, c: p.fg, h: 1.15),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
               ),
-            ],
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: Tonal(
-                    height: 46,
-                    label: copy.writeGridBtn,
-                    onTap: () => onWrite(cur),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Press(
-                    onTap: () {
-                      if (hskDrillWords.isNotEmpty) {
-                        onRun(LaoshiAction.leechDrill, words: hskDrillWords);
-                      } else if (cur.bctWord != null && cur.bctWord!.s.isNotEmpty) {
-                        onRun(LaoshiAction.bctTopic, payload: cur.bctWord!.s);
-                      } else {
-                        onRun(LaoshiAction.bctReview);
-                      }
-                    },
-                    scale: 0.955,
-                    ripple: 999,
-                    rippleColor: onAccOf(th),
-                    label: copy.slowDrillBtn,
-                    child: Container(
-                      height: 46,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(
-                        color: th.acc,
-                        borderRadius: BorderRadius.circular(999),
-                        boxShadow: sh([
-                          BoxShadow(
-                            color: th.acc.withValues(alpha: 0.35),
-                            offset: const Offset(0, 8),
-                            blurRadius: 18,
-                            spreadRadius: -10,
-                          ),
-                        ]),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon2(I.play, size: 12, color: onAccOf(th), width: 2.3),
-                          const SizedBox(width: 7),
-                          Flexible(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                copy.slowDrillBtn,
-                                maxLines: 1,
-                                style: F.s(14, w: FontWeight.w700, c: onAccOf(th), h: 1),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            const SizedBox(height: 14),
+            GoBtn(label: d.train(weak.label), wide: true, onTap: () => _trainPillar(weak)),
           ],
         ),
       ),
-    );
+      if (found != null) ...[
+        CalmH(d.mixedUp),
+        Paper(
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(padding: const EdgeInsets.fromLTRB(12, 18, 12, 16), child: _MixedPair(found.pairs.first)),
+              Padding(padding: const EdgeInsets.only(left: 20), child: Container(height: 1, color: p.line)),
+              CalmRow(title: d.trainDiff, onTap: () => _open(LaoshiView.proof)),
+            ],
+          ),
+        ),
+      ] else if (fx.kind != ForensicKind.fresh) ...[
+        const SizedBox(height: 12),
+        CalmList([
+          CalmRow(
+            title: fx.headline,
+            sub: fx.detail,
+            onTap: fx.action == null && fx.kind != ForensicKind.visualTwin
+                ? null
+                : () => fx.kind == ForensicKind.visualTwin ? _open(LaoshiView.words) : _runAction(fx.action!),
+          ),
+        ]),
+      ],
+      const SizedBox(height: 8),
+      QuietLink(
+        snap.bct ? copy.openBctStats : copy.openSoulStats,
+        onTap: () {
+          if (snap.bct) {
+            app.setStudy('bct');
+            app.go('bctstats');
+          } else {
+            app.soulPendingEl = snap.weakSoulEl;
+            app.setStudy('hsk');
+            app.go('soul');
+          }
+        },
+      ),
+    ]);
+  }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: scrollable ? MainAxisSize.max : MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            for (var i = 0; i < snap.leeches.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: Press(
-                  onTap: () => onSelect(i),
-                  scale: 0.94,
-                  selected: i == selectedIdx,
-                  label: snap.leeches[i].hanzi,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 58),
+  Widget _words(BuildContext context, LaoshiSnapshot snap) {
+    final th = Th.of(context);
+    final p = th.p;
+    final pk = p.skyInk();
+    final d = app.dna, cc = CoachCopy(app.lang), copy = LaoshiCopy(app.lang);
+    final all = snap.leeches;
+    if (all.isEmpty) return _calmPage(context, cc.wordsT, [HuhuSays(copy.fxFreshHeadline)]);
+    final at = _leechIdx.clamp(0, all.length - 1);
+    final x = all[at];
+    // on a dark painting its own light ink, else the accent
+    final on = !p.dark && pk.fg != p.fg ? pk.fg : th.acc;
+    final drill = [
+      if (x.word != null) x.word!,
+      for (final l in all)
+        if (l.word != null && l.word!.id != x.word?.id) l.word!,
+    ];
+    return _calmPage(
+      context,
+      cc.wordsT,
+      [
+        SkyZone(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(
+              children: [
+                for (final (i, l) in all.indexed)
+                  Press(
+                    onTap: () => _pickWord(i),
+                    scale: .95,
+                    selected: i == at,
+                    label: '${l.hanzi}, ${l.meaning}',
                     child: Container(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.fromLTRB(6, 8, 6, 7),
-                      decoration: BoxDecoration(
-                        color: i == selectedIdx ? sp.pc : p.sunk,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: i == selectedIdx ? sp.primary : p.line, width: 1),
-                      ),
+                      constraints: const BoxConstraints(minWidth: 48, minHeight: 52),
+                      padding: const EdgeInsets.symmetric(horizontal: 13),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              snap.leeches[i].hanzi,
-                              style: F.s(
-                                18,
-                                family: F.hz,
-                                w: FontWeight.w700,
-                                c: i == selectedIdx ? sp.onPc : p.fg,
-                                h: 1,
-                              ),
-                            ),
+                          Text(
+                            l.hanzi,
+                            locale: const Locale('zh', 'CN'),
+                            style: F.s(20, family: F.hz, w: FontWeight.w700, c: i == at ? on : pk.soft, h: 1.2),
                           ),
                           const SizedBox(height: 5),
                           Container(
                             width: 24,
                             height: 3,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(2),
-                              color: snap.leeches[i].isStarter
-                                  ? p.good
-                                  : (snap.leeches[i].recallPct >= 85
-                                      ? p.good
-                                      : (snap.leeches[i].recallPct >= 65 ? sp.goldBar : p.bad)),
-                            ),
+                            decoration: BoxDecoration(color: i == at ? on : Colors.transparent, borderRadius: BorderRadius.circular(2)),
                           ),
                         ],
                       ),
                     ),
                   ),
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (scrollable)
-          Expanded(
-            child: SingleChildScrollView(child: detailCard),
-          )
-        else
-          detailCard,
-      ],
-    );
-  }
-}
-
-class _ScrollsStage extends StatelessWidget {
-  final LaoshiSnapshot snap;
-  final LaoshiCopy copy;
-  final int chapter;
-  final bool scrollable;
-  final ValueChanged<int> onChapter;
-  final ValueChanged<LaoshiScroll> onOpenScroll;
-  final ValueChanged<LaoshiScroll> onSnooze;
-
-  const _ScrollsStage({
-    required this.snap,
-    required this.copy,
-    required this.chapter,
-    required this.scrollable,
-    required this.onChapter,
-    required this.onOpenScroll,
-    required this.onSnooze,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    final sp = p.sky;
-    final list = snap.scrolls.where((s) => s.chapter == chapter).toList();
-
-    final rows = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < list.length; i++) ...[
-          if (i > 0) const SizedBox(height: 8),
-          _ScrollRow(
-            item: list[i],
-            copy: copy,
-            onOpen: () => onOpenScroll(list[i]),
-            onSnooze: () => onSnooze(list[i]),
-          ),
-        ],
-      ],
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: scrollable ? MainAxisSize.max : MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            for (var i = 0; i < copy.chapters.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: Press(
-                  onTap: () => onChapter(i),
-                  scale: 0.94,
-                  selected: i == chapter,
-                  label: copy.chapters[i],
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Container(
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      decoration: BoxDecoration(
-                        color: i == chapter ? sp.pc : p.sunk,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: i == chapter ? sp.primary : p.line, width: 1),
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          copy.chapters[i],
-                          style: F.s(12, w: FontWeight.w700, c: i == chapter ? sp.onPc : p.fg, h: 1),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 10),
-        if (scrollable)
-          Expanded(
-            child: SingleChildScrollView(child: rows),
-          )
-        else
-          rows,
-      ],
-    );
-  }
-}
-
-class _ScrollRow extends StatelessWidget {
-  final LaoshiScroll item;
-  final LaoshiCopy copy;
-  final VoidCallback onOpen;
-  final VoidCallback onSnooze;
-
-  const _ScrollRow({
-    required this.item,
-    required this.copy,
-    required this.onOpen,
-    required this.onSnooze,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    final sp = p.sky;
-    final tag = item.discovered
-        ? copy.discoveredTag
-        : (item.snoozed ? copy.snoozedTag : (item.recommended ? copy.recommendedTag : null));
-    final tagBg = item.discovered ? sp.mint : (item.recommended ? sp.lav : p.surface);
-    final tagInk = item.discovered ? sp.mintInk : (item.recommended ? sp.lavInk : p.soft);
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-      decoration: BoxDecoration(
-        color: p.sunk,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: item.recommended ? sp.primary : p.line, width: 1),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: item.discovered ? sp.mint : sp.pc,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              item.seal,
-              textScaler: TextScaler.noScaling,
-              style: F.s(15, family: F.hz, w: FontWeight.w700, c: item.discovered ? sp.mintInk : sp.onPc, h: 1),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.title,
-                  style: F.s(13, w: FontWeight.w700, c: p.fg, h: 1.2),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  item.why,
-                  style: F.s(11.5, c: p.soft, h: 1.3),
-                ),
-                if (tag != null) ...[
-                  const SizedBox(height: 4),
-                  SoftPill(tag, bg: tagBg, ink: tagInk),
-                ],
               ],
             ),
           ),
-          const SizedBox(width: 6),
-          Column(
-            mainAxisSize: MainAxisSize.min,
+        ),
+        AnimatedSwitcher(
+          duration: motion(context, MD.fast),
+          transitionBuilder: inkSwap,
+          layoutBuilder: topStack,
+          child: Column(
+            key: ValueKey(x.hanzi),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Press(
-                onTap: onOpen,
-                scale: 0.94,
-                label: '${copy.openToolBtn} ${item.title}',
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 56, minHeight: 44),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: sp.pc,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      copy.openToolBtn,
-                      style: F.s(12, w: FontWeight.w700, c: sp.onPc, h: 1),
-                    ),
+              SkyBlock(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 22),
+                child: Press(
+                  onTap: () => speak(x.hanzi, pinyin: x.pinyin),
+                  label: '${x.hanzi}, ${x.pinyin}, ${x.meaning}, ${app.t.earPlay}',
+                  child: Column(
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          x.hanzi,
+                          textScaler: TextScaler.noScaling,
+                          locale: const Locale('zh', 'CN'),
+                          style: F.s(120, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.18),
+                        ),
+                      ),
+                      Text(x.pinyin, style: F.s(20, w: FontWeight.w700, c: p.fg)),
+                      Text(x.meaning, textAlign: TextAlign.center, style: F.s(17, c: p.soft, h: 1.35)),
+                    ],
                   ),
                 ),
               ),
-              if (!item.discovered && !item.snoozed)
-                Press(
-                  onTap: onSnooze,
-                  scale: 0.94,
-                  label: '${copy.snoozeBtn} ${item.title}',
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: 56, minHeight: 44),
-                    child: Center(
-                      child: Text(
-                        copy.snoozeBtn,
-                        style: F.s(11.5, w: FontWeight.w600, c: p.soft, h: 1),
-                      ),
+              Paper(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (!x.isStarter && x.wrongCount > 0) ...[
+                      Text(d.wrongOf(x.wrongCount), style: F.s(20, w: FontWeight.w800, c: p.fg)),
+                      const SizedBox(height: 4),
+                    ],
+                    // known today and still often missed: it slips between days (never "remembers 100 %" beside it)
+                    Text(
+                      x.confusedWith != null ? d.mixD(x.confusedWith!) : (!x.isStarter && x.wrongCount >= 3 ? d.slipsD : x.tip),
+                      style: F.s(16, c: p.soft, h: 1.45),
                     ),
+                  ],
+                ),
+              ),
+              if (x.morphemeSiblings.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Paper(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(d.sameChar, style: F.s(16, c: p.soft)),
+                      for (final s in x.morphemeSiblings.take(2))
+                        Press(
+                          onTap: () => speak(s.hanzi),
+                          label: '${s.hanzi}, ${s.meaning}',
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 50),
+                            child: Row(
+                              children: [
+                                Text(s.hanzi, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg)),
+                                const SizedBox(width: 16),
+                                Expanded(child: Text(s.meaning, textAlign: TextAlign.right, style: F.s(16, c: p.soft, h: 1.25))),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
+              ],
             ],
           ),
-        ],
+        ),
+      ],
+      bottom: BottomAct(
+        label: d.trainWord(x.hanzi),
+        onTap: () {
+          if (drill.isNotEmpty) {
+            _runAction(LaoshiAction.leechDrill, words: drill);
+          } else if (x.bctWord != null && x.bctWord!.s.isNotEmpty) {
+            _runAction(LaoshiAction.bctTopic, payload: x.bctWord!.s);
+          } else {
+            _runAction(LaoshiAction.bctReview);
+          }
+        },
+        link: d.writeIt,
+        onLink: () => openWriteSheet(context, hanzi: x.hanzi, pinyin: x.pinyin, meaning: x.meaning),
+      ),
+    );
+  }
+
+  Widget _tools(BuildContext context, LaoshiSnapshot snap) {
+    final p = Th.of(context).p;
+    final d = app.dna, cc = CoachCopy(app.lang);
+    final by = {for (final s in snap.scrolls) s.id: s};
+    void go(LaoshiScroll s) {
+      LaoshiEngine.markScrollSeen(app, s.id);
+      _runAction(s.action);
+    }
+
+    // one pick on top: the pair that is mixed up, else the tool that would help and was never opened
+    final found = LaoshiCoach.find(app, bct: _bct);
+    final pick = found != null && found.cause.sound ? by['ear'] : snap.scrolls.where((s) => s.recommended).firstOrNull;
+    final why = pick == null
+        ? ''
+        : found != null && pick.id == 'ear'
+        ? cc.tellApart(found.pairs.first.a.h, found.pairs.first.b.h)
+        : pick.why;
+    Widget group(String title, List<String> ids, (Color, Color) tone) => Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: CalmList([
+        for (final (i, id) in ids.where((id) => by[id] != null && id != pick?.id).indexed)
+          i == 0
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 2),
+                      child: Semantics(header: true, child: Text(title, style: F.s(16, c: p.soft))),
+                    ),
+                    _tool(by[id]!, tone, go),
+                  ],
+                )
+              : _tool(by[id]!, tone, go),
+      ], indent: true),
+    );
+    return _calmPage(context, cc.toolsT, [
+      if (pick != null) ...[
+        Paper(
+          padding: EdgeInsets.zero,
+          child: Press(
+            onTap: () => go(pick),
+            scale: .985,
+            label: '${d.todayTool}, ${pick.title}, $why',
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              child: Row(
+                children: [
+                  const HuhuFace(60),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(d.todayTool, style: F.s(14, c: p.soft)),
+                        Text(pick.title, style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.25)),
+                        Text(why, style: F.s(16, c: p.soft, h: 1.35)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon2(I.chevRight, size: 17, color: p.soft),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
+      group(d.toolsWords, const ['cards', 'grammar', 'write'], (p.sky.pc, p.sky.onPc)),
+      group(d.toolsEar, const ['ear', 'dailytalk', 'shadow', 'bct_talk'], (p.sky.mint, p.sky.mintInk)),
+      group(d.toolsExam, const ['sim', 'stats', 'backup'], (p.sky.lav, p.sky.lavInk)),
+    ]);
+  }
+
+  Widget _tool(LaoshiScroll s, (Color, Color) tone, void Function(LaoshiScroll) go) => CalmRow(
+    han: s.seal,
+    tone: tone,
+    title: s.title,
+    // the simulations are our own questions: said where they are opened
+    sub: s.id == 'sim' ? s.why : null,
+    onTap: () => go(s),
+  );
+}
+
+/// two words that are taken for each other, side by side in the colours of their tones; a tap says one
+class _MixedPair extends StatelessWidget {
+  final CoachPair pair;
+  const _MixedPair(this.pair);
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    Widget side(Word w) => Expanded(
+      child: Press(
+        onTap: app.canSpeak() ? () => speak(w.h, pinyin: w.p) : null,
+        scale: .97,
+        label: '${w.h}, ${w.p}, ${app.m1(w)}',
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                w.h,
+                textScaler: TextScaler.noScaling,
+                locale: const Locale('zh', 'CN'),
+                style: F.s(60, family: F.hz, w: FontWeight.w700, c: w.s.length == 1 ? p.t(tone(w.s.first)) : p.fg, h: 1.15),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(w.p, textAlign: TextAlign.center, style: F.s(17, w: FontWeight.w800, c: p.fg)),
+            Text(app.m1(w), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(16, c: p.soft, h: 1.3)),
+          ],
+        ),
+      ),
+    );
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [side(pair.a), Container(width: 1, color: p.line), side(pair.b)],
       ),
     );
   }

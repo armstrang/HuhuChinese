@@ -162,12 +162,10 @@ class _HuhuFace extends StatelessWidget {
 /// a row of a list card: a hanzi, a name with a line under it, what stands at its right
 class _LRow extends StatelessWidget {
   final String? han;
-  final Widget? lead;
   final String title;
   final String? sub, end;
-  final VoidCallback? onTap;
   final bool last;
-  const _LRow({this.han, this.lead, required this.title, this.sub, this.end, this.onTap, this.last = false});
+  const _LRow({this.han, required this.title, this.sub, this.end, this.last = false});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
@@ -177,7 +175,7 @@ class _LRow extends StatelessWidget {
       decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: p.line))),
       child: Row(
         children: [
-          if (lead != null || han != null) ...[lead ?? HanMark(han!), const SizedBox(width: 13)],
+          if (han != null) ...[HanMark(han!), const SizedBox(width: 13)],
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -189,12 +187,10 @@ class _LRow extends StatelessWidget {
             ),
           ),
           if (end != null) ...[const SizedBox(width: 10), Text(end!, style: F.s(14, c: p.soft))],
-          if (onTap != null) ...[const SizedBox(width: 8), Icon2(I.chevRight, size: 17, color: p.soft)],
         ],
       ),
     );
-    if (onTap == null) return MergeSemantics(child: row);
-    return Press(onTap: onTap, scale: .985, label: sub == null ? title : '$title, $sub', child: row);
+    return MergeSemantics(child: row);
   }
 }
 
@@ -253,10 +249,9 @@ class _H extends StatelessWidget {
 class _Skill extends StatelessWidget {
   final String name;
   final int value;
-  final double? mark;
   final String? text;
   final Color? color;
-  const _Skill(this.name, this.value, {this.mark, this.text, this.color});
+  const _Skill(this.name, this.value, {this.text, this.color});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
@@ -285,13 +280,6 @@ class _Skill extends StatelessWidget {
                       top: 4,
                       child: FillBar(value: (value / 100).clamp(0.0, 1.0), color: c, track: p.fgA(.10), height: 8),
                     ),
-                    if (mark != null)
-                      Positioned(
-                        left: bc.maxWidth * mark! - 1,
-                        top: 0,
-                        bottom: 0,
-                        child: Container(width: 2, color: p.fg),
-                      ),
                   ],
                 ),
               ),
@@ -373,7 +361,7 @@ extension on _LaoshiScreenState {
               ? cc.headAgain(found.pairs.first.a.h, found.pairs.first.b.h, good.$2, good.$3)
               : _findingText(cc, found))
         : bct
-        ? (snap.weakestBctTopic != null ? cc.bctWeak(bctTopicName(snap.weakestBctTopic!, app.lang)) : cc.bctHead)
+        ? (snap.weakestBctTopic != null && app.bctInfo.seen > 0 ? cc.bctWeak(bctTopicName(snap.weakestBctTopic!, app.lang)) : cc.bctHead)
         : newbie
         ? cc.headNew
         : light
@@ -400,19 +388,7 @@ extension on _LaoshiScreenState {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CustomPaint(
-              painter: PaperLight(p.bg),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 4, 0, 14),
-                child: Row(
-                  children: [
-                    const _HuhuFace(74),
-                    const SizedBox(width: 13),
-                    Expanded(child: Text(advice ?? head, style: F.s(19, w: FontWeight.w800, c: p.fg, h: 1.3))),
-                  ],
-                ),
-              ),
-            ),
+            HuhuSays(advice ?? head),
             // the pair is a row of today's advice, its proof a tap away
             if (found != null && done != null && off == null) ...[
               Paper(
@@ -475,33 +451,19 @@ extension on _LaoshiScreenState {
               _Chip(cc.qForget, () => _open(LaoshiView.forget)),
               _Chip(cc.qReady(rl), () => _open(LaoshiView.ready)),
             ],
+            if (bct) _Chip(app.dna.readyBct(app.bctBook.toUpperCase()), () => _open(LaoshiView.ready)),
             _Chip(bct || newbie ? cc.otherTrouble : cc.qMore, () => _counsel(snap)),
           ],
         ),
       ),
       const SizedBox(height: 14),
-      Paper(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-        child: Column(
-          children: [
-            if (last != null)
-              _LRow(
-                han: '验',
-                title: cc.resultT,
-                sub: cc.resultLine(last.cause, CoachTrack.pct(last.before)!, CoachTrack.pct(last.now)!),
-              ),
-            _LRow(han: '镜', title: cc.mirrorT, sub: cc.mirrorD, onTap: () => _open(LaoshiView.mirror)),
-            _LRow(han: '字', title: cc.wordsT, sub: cc.wordsD, onTap: () => _open(LaoshiView.words)),
-            _LRow(
-              han: '秘',
-              title: cc.toolsT,
-              sub: cc.toolsD(snap.discoveredCount, snap.scrolls.length),
-              last: true,
-              onTap: () => _open(LaoshiView.tools),
-            ),
-          ],
-        ),
-      ),
+      CalmList([
+        if (last != null)
+          CalmRow(han: '验', title: cc.resultT, sub: cc.resultLine(last.cause, CoachTrack.pct(last.before)!, CoachTrack.pct(last.now)!)),
+        CalmRow(han: '镜', title: cc.mirrorT, onTap: () => _open(LaoshiView.mirror)),
+        CalmRow(han: '字', title: cc.wordsT, onTap: () => _open(LaoshiView.words)),
+        CalmRow(han: '秘', title: cc.toolsT, onTap: () => _open(LaoshiView.tools)),
+      ], indent: true),
     ]);
   }
 
@@ -582,18 +544,24 @@ extension on _LaoshiScreenState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              again ? cc.moreToday : (plan.light ? cc.today : cc.adviceToday),
-              style: F.s(18, w: FontWeight.w800, c: p.fg),
+          MergeSemantics(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(again ? cc.moreToday : cc.today, style: F.s(20, w: FontWeight.w800, c: p.fg)),
+                  ),
+                ),
+                Text(app.dna.totalMin(plan.parts.fold<int>(0, (a, x) => a + x.minutes)), style: F.s(16, c: p.soft, feat: F.tab)),
+              ],
             ),
           ),
           const SizedBox(height: 4),
           for (final (i, x) in plan.parts.indexed)
             _row(cc, x, i == plan.parts.length - 1, onTap: x.kind == CoachPartKind.cause ? () => _open(LaoshiView.proof) : () => open(x)),
           const SizedBox(height: 8),
-          MainBtn(cc.start(first.minutes), wide: true, radius: 28, big: true, fit: true, onTap: () => open(first)),
+          GoBtn(label: app.dna.startWith(coachPartText(first).$2), wide: true, onTap: () => open(first)),
           if (plan.light) _energyLink(context, cc, tired: true),
         ],
       ),
@@ -628,38 +596,65 @@ extension on _LaoshiScreenState {
   /// a new learner: the steps in their order, the button opens the first that is not done
   Widget _steps(BuildContext context, LaoshiSnapshot snap, CoachCopy cc) {
     final p = Th.of(context).p;
-    final next = snap.steps.where((s) => !s.done).firstOrNull ?? snap.steps.firstOrNull;
+    // only a little time: what fits in five minutes
+    var spent = 0;
+    final list = [
+      for (final (i, x) in snap.steps.indexed)
+        if (!_short || i == 0 || (spent += x.minutes) + snap.steps.first.minutes <= 5) x,
+    ];
+    final next = list.where((s) => !s.done).firstOrNull ?? list.firstOrNull;
+    final total = list.fold<int>(0, (a, x) => a + x.minutes);
     return Paper(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(header: true, child: Text(cc.today, style: F.s(18, w: FontWeight.w800, c: p.fg))),
+          MergeSemantics(
+            child: Row(
+              children: [
+                Expanded(child: Semantics(header: true, child: Text(cc.today, style: F.s(20, w: FontWeight.w800, c: p.fg)))),
+                Text(app.dna.totalMin(total), style: F.s(16, c: p.soft, feat: F.tab)),
+              ],
+            ),
+          ),
           const SizedBox(height: 4),
-          for (final (i, s) in snap.steps.indexed)
-            _LRow(
-              lead: _Num(i + 1),
+          for (final (i, s) in list.indexed)
+            _Why(
+              han: _stepHan(s.action),
               title: s.title,
               sub: s.detail,
               end: s.done ? '✓' : cc.min(s.minutes),
-              last: i == snap.steps.length - 1,
+              last: i == list.length - 1,
               onTap: () => _runAction(s.action, payload: s.payload, words: s.targetWords),
             ),
           if (next != null) ...[
             const SizedBox(height: 8),
-            MainBtn(
-              cc.start(next.minutes),
+            GoBtn(
+              label: app.dna.startWith(next.title),
               wide: true,
-              radius: 28,
-              big: true,
-              fit: true,
               onTap: () => _runAction(next.action, payload: next.payload, words: next.targetWords),
             ),
           ],
+          if (_short || total > 5)
+            QuietLink(_short ? cc.normal : app.dna.onlyFive, onTap: () => _setShort(!_short))
+          else
+            const SizedBox(height: 8),
         ],
       ),
     );
   }
+
+  static String _stepHan(LaoshiAction a) => switch (a) {
+    LaoshiAction.bctReview || LaoshiAction.session || LaoshiAction.quick || LaoshiAction.preempt => '词',
+    LaoshiAction.bctTopic || LaoshiAction.bctNew || LaoshiAction.leechDrill => '卡',
+    LaoshiAction.bctTalk || LaoshiAction.dailyTalk => '谈',
+    LaoshiAction.shadowBct || LaoshiAction.shadowHsk => '声',
+    LaoshiAction.bctMock || LaoshiAction.exam || LaoshiAction.placement => '考',
+    LaoshiAction.grammar => '语',
+    LaoshiAction.writeSheet => '写',
+    LaoshiAction.ear => '耳',
+    _ => '学',
+  };
 
   Widget _proof(BuildContext context, CoachCase f) {
     final p = Th.of(context).p;
@@ -782,43 +777,12 @@ extension on _LaoshiScreenState {
   Widget _answer(BuildContext context, LaoshiSnapshot snap, LaoshiView v) {
     final p = Th.of(context).p;
     final cc = CoachCopy(app.lang);
-    final rd = LaoshiCoach.ready(app);
     late final String q, verdict, detail, advice;
     var body = <Widget>[];
-    String? note;
     CounselPactKind? pact;
     VoidCallback? act;
     String? actL;
     switch (v) {
-      case LaoshiView.ready:
-        final low = [
-          if (rd.listen < 60) (cc.listening, rd.listen),
-          if (rd.write < 60) (cc.writing, rd.write),
-          if (rd.read < 60) (cc.reading, rd.read),
-        ]..sort((a, b) => a.$2.compareTo(b.$2));
-        final ok = low.isEmpty;
-        q = cc.qReady(rd.level);
-        verdict = cc.readyV(ok, rd.days);
-        detail = [
-          if (rd.days != null && rd.days! >= 0) cc.examIn(rd.days!),
-          if (!ok) cc.behind([for (final x in low) x.$1]),
-        ].join(' ');
-        body = [
-          _Skill(cc.reading, rd.read, mark: .6),
-          _Skill(cc.writing, rd.write, mark: .6),
-          _Skill(cc.listening, rd.listen, mark: .6),
-        ];
-        note = cc.readyNote(rd.level);
-        pact = ok
-            ? CounselPactKind.examSprint
-            : (low.first.$1 == cc.listening
-                  ? CounselPactKind.toneEar
-                  : (low.first.$1 == cc.writing ? CounselPactKind.hanziWrite : CounselPactKind.examSprint));
-        advice = switch (pact) {
-          CounselPactKind.toneEar => cc.advListen,
-          CounselPactKind.hanziWrite => cc.advWrite,
-          _ => cc.advExam,
-        };
       case LaoshiView.forget:
         final f = LaoshiCoach.forget(app);
         final k = f.late >= math.max(12, f.words * .15) ? 0 : (f.fresh >= 60 ? 1 : (f.known >= 85 ? 2 : 3));
@@ -856,95 +820,182 @@ extension on _LaoshiScreenState {
         };
         actL = cc.useFive;
     }
-    return _page(context, cc.ask, [
-      Align(
-        alignment: Alignment.centerRight,
-        child: Container(
-          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
-          padding: const EdgeInsets.fromLTRB(18, 13, 18, 13),
-          decoration: BoxDecoration(
-            color: p.sky.primary,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(22),
-              topRight: Radius.circular(22),
-              bottomLeft: Radius.circular(22),
-              bottomRight: Radius.circular(6),
-            ),
+    return _calmPage(
+      context,
+      q,
+      [
+        HuhuSays(verdict),
+        Paper(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (detail.isNotEmpty) Text(detail, style: F.s(17, c: p.fg, h: 1.45)),
+              const SizedBox(height: 6),
+              ...body,
+            ],
           ),
-          child: Text(q, style: F.s(16, w: FontWeight.w700, c: p.sky.onPrimary)),
         ),
+        if (pact != null) CalmH(cc.adviceT) else const SizedBox(height: 12),
+        Paper(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          child: Text(advice, style: F.s(17, c: p.fg, h: 1.45)),
+        ),
+      ],
+      bottom: BottomAct(
+        label: actL ?? cc.use,
+        onTap:
+            act ??
+            () {
+              LaoshiCounsel.setPact(app, pact!, v.name);
+              app.toast(cc.used);
+              _toMain();
+            },
+        link: app.dna.askOther,
+        onLink: () => _askOther(context, snap, v),
       ),
-      const SizedBox(height: 14),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    );
+  }
+
+  /// the other questions, one tap away
+  void _askOther(BuildContext context, LaoshiSnapshot snap, LaoshiView v) {
+    final cc = CoachCopy(app.lang);
+    final rd = LaoshiCoach.ready(app);
+    openSheet(context, name: 'askother', (c) {
+      Widget row(String text, VoidCallback onTap) => CalmRow(
+        title: text,
+        onTap: () {
+          Navigator.of(c).pop();
+          onTap();
+        },
+      );
+      return SheetBody(
+        title: cc.ask,
         children: [
-          const _HuhuFace(48),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Paper(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+          CalmList([
+            if (v != LaoshiView.ready) row(_bct ? app.dna.readyBct(app.bctBook.toUpperCase()) : cc.qReady(rd.level), () => _open(LaoshiView.ready)),
+            if (!_bct && v != LaoshiView.forget) row(cc.qForget, () => _open(LaoshiView.forget)),
+            if (!_bct && v != LaoshiView.five) row(cc.qFive, () => _open(LaoshiView.five)),
+            row(cc.otherTrouble, () => _counsel(snap)),
+          ]),
+        ],
+      );
+    });
+  }
+
+  /// ready for the exam? The answer, how far it is, then three steps in their order (mock n7)
+  Widget _ready(BuildContext context, LaoshiSnapshot snap) {
+    final th = Th.of(context);
+    final p = th.p;
+    final cc = CoachCopy(app.lang), d = app.dna;
+    final bct = _bct;
+    final book = app.bctBook.toUpperCase();
+    final rd = LaoshiCoach.ready(app);
+    final days = bct ? LaoshiCoach.bctExamDays(app) : LaoshiCoach.examDays(app);
+    final min = math.max(5, app.lm.plan().minutes);
+
+    /// the exam's own words, and the level under it that has to stand first
+    int pct(int l) => (((app.realmStage(l)?.share ?? 0) * 100).round()).clamp(0, 100);
+    final info = app.bctInfo;
+    final own = bct
+        ? (100 * (app.bctBook == 'b' ? info.solidB : info.solidA) / math.max(1, app.bctBook == 'b' ? info.totalB : info.totalA)).round()
+        : pct(rd.level);
+    final under = !bct && rd.level > 1 ? pct(rd.level - 1) : 100;
+    final base = under < 80;
+    final ok = bct ? own >= 60 : rd.read >= 60 && rd.write >= 60 && rd.listen >= 60;
+    // the chapters still open at the exam's level, spread over the days that are left before the two papers
+    final chs = bct ? const <SyllabusChapter>[] : SyllabusEngine.chaptersFor(app, rd.level);
+    final open = chs.where((c) => !LessonMarks.finished(app, c.id)).toList();
+    final room = days == null ? 0 : math.max(1, days - 14);
+    final next = open.firstOrNull;
+    final steps = <(String, String, VoidCallback)>[
+      if (bct) ...[
+        (d.wordsOf('BCT $book'), d.minADay(min), () => _runAction(LaoshiAction.bctReview)),
+        (d.talkClientT, LaoshiCopy(app.lang).scrollTitle('bct_talk'), () => _runAction(LaoshiAction.bctTalk)),
+      ] else ...[
+        if (base) (d.finishLevel(rd.level - 1), d.minADay(min), () => _runAction(LaoshiAction.session)),
+        if (next != null)
+          (
+            d.goChapter(rd.level),
+            days == null || room ~/ open.length < 1 ? d.chaptersLeft(open.length) : d.oneChapter(room ~/ open.length),
+            () => LessonNav.open(app, next.id),
+          )
+        else if (!base)
+          (d.finishLevel(rd.level), d.minADay(min), () => _runAction(LaoshiAction.session)),
+      ],
+      (d.twoPapers, d.twoPapersD, () => app.startPaper(bct ? (app.bctBook == 'b' ? 102 : 101) : math.min(6, rd.level))),
+    ];
+    final shown = base ? under : own;
+    final shownText = bct
+        ? d.bctShare(book, own)
+        : base
+        ? d.levelNow(rd.level - 1, under)
+        : d.levelGood(rd.level, own);
+    return _calmPage(
+      context,
+      bct ? d.readyBct(book) : cc.qReady(rd.level),
+      [
+        HuhuSays(cc.readyV(ok, days)),
+        Paper(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (days != null)
+                MergeSemantics(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(verdict, style: F.s(19, w: FontWeight.w800, c: p.fg, h: 1.3)),
-                      if (detail.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(detail, style: F.s(15, c: p.fg, h: 1.5)),
-                      ],
-                      const SizedBox(height: 6),
-                      ...body,
-                      if (note != null) ...[
-                        const SizedBox(height: 4),
-                        Text(note, style: F.s(13.5, c: p.soft, h: 1.4)),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Paper(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (pact != null) Text(cc.adviceT, style: F.s(16.5, w: FontWeight.w800, c: p.fg)),
-                      const SizedBox(height: 4),
-                      Text(advice, style: F.s(15, c: p.fg, h: 1.5)),
-                      const SizedBox(height: 12),
-                      MainBtn(
-                        actL ?? cc.use,
-                        wide: true,
-                        radius: 26,
-                        fit: true,
-                        onTap:
-                            act ??
-                            () {
-                              LaoshiCounsel.setPact(app, pact!, v.name);
-                              app.toast(cc.used);
-                              _toMain();
-                            },
+                      Text('$days', textScaler: TextScaler.noScaling, style: F.s(46, w: FontWeight.w800, c: p.fg, h: 1.05, ls: -1.4, feat: F.tab)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Text(d.daysToExam, textAlign: TextAlign.right, style: F.s(16, c: p.soft)),
+                        ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
+                )
+              else
+                Text(d.noExamDate, style: F.s(17, w: FontWeight.w700, c: p.fg)),
+              const SizedBox(height: 10),
+              FillBar(value: shown / 100, color: th.acc, height: 10),
+              const SizedBox(height: 10),
+              Text(shownText, style: F.s(16, c: p.soft, h: 1.4)),
+            ],
           ),
-        ],
-      ),
-      _H(cc.follow),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          if (v != LaoshiView.ready) _Chip(cc.qReady(rd.level), () => _open(LaoshiView.ready)),
-          if (v != LaoshiView.forget) _Chip(cc.qForget, () => _open(LaoshiView.forget)),
-          if (v != LaoshiView.five) _Chip(cc.qFive, () => _open(LaoshiView.five)),
-          if (v == LaoshiView.ready) _Chip(cc.qMock, () => _runAction(LaoshiAction.exam)),
-          _Chip(cc.otherTrouble, () => _counsel(snap)),
-        ],
-      ),
-    ]);
+        ),
+        CalmH(d.inOrder),
+        CalmList([
+          for (final (i, (title, sub, go)) in steps.indexed)
+            Press(
+              onTap: go,
+              scale: .985,
+              label: '${i + 1}. $title, $sub',
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 13, 16, 13),
+                child: Row(
+                  children: [
+                    _Num(i + 1),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.3)),
+                          Text(sub, style: F.s(16, c: p.soft, h: 1.35)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ]),
+      ],
+      bottom: BottomAct(label: d.startStep1, onTap: steps.first.$3, link: d.askOther, onLink: () => _askOther(context, snap, LaoshiView.ready)),
+    );
   }
 
   void _counsel(LaoshiSnapshot snap) => openLaoshiCounseling(
