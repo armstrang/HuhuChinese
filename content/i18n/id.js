@@ -272,9 +272,6 @@ I18N.id = {
   lvNote: 'Ranah cuma mengarahkan latihan harian. Semua level tetap bisa dibuka di Daftar, Kartu, dan Kuis.',
   ptT: 'Tes penempatan',
   ptStart: 'Tes penempatan · 60 soal',
-  ptIntroT: 'Cari tahu levelmu',
-  ptIntro: '60 soal, sekitar 15 menit. Soalnya makin sulit kalau kamu benar dan makin mudah kalau salah.',
-  ptIntro2: 'Ini ujian. Setiap soal punya batas waktu. <b>“Tidak tahu” dan waktu habis dihitung salah.</b> Ada soal pilihan, ketik pinyin, dengar lalu pilih arti, dan susun kalimat.',
   ptRead: 'Ketik pinyin kata ini',
   ptStep1: '1 · Ketik pinyin',
   ptStep2: '2 · Pilih arti',
@@ -391,9 +388,6 @@ I18N.id = {
   soulGo: 'Lautan Jiwa',
   soulT: '识海 · Lautan Jiwa',
   btT: 'Terobosan',
-  btIntroT: m => `Terobosan menuju ${m}`,
-  btIntro2:
-    'Satu tes seminggu. Kalau keluar setelah 10 soal, tetap dihitung sebagai jatah minggu ini. Tidak tahu? Tekan “Tidak tahu”.',
   btBegin: 'Mulai terobosan',
   btNotOpen: 'Terobosan terbuka di tahap 圆满 (Sempurna), saat 80% kata level ini sudah kokoh.',
   btPassT: 'Terobosan berhasil',
@@ -555,7 +549,6 @@ I18N.id = {
         'Di sekeliling bola ada cincin <b>lima elemen</b> (五行 wǔxíng). Tiap elemen mengukur satu sisi belajarmu, dan angkanya dihitung dari jawabanmu sendiri. Tiap segmen terisi searah jarum jam menuju elemen berikutnya: kayu menumbuhkan api, api tanah, tanah logam, logam air, air kayu. Kalau kelimanya penuh, cincinnya tertutup. Elemen terlemah dapat saran, yang terkuat memberimu gelar:',
         '@elements',
         '<b>Petunjuk Guru (指点 zhǐdiǎn)</b> berisi hal-hal yang paling cepat membawamu maju: kata yang tinggal satu jawaban lagi jadi kokoh, kata yang sudah waktunya diulang, keterampilan terlemah, dan kata yang sering tertukar. Masing-masing ada tombol latihannya.',
-        '<b>Ujian Hari Ini (今日试炼 jīnrì shìliàn)</b> adalah satu target kecil sehari untuk keterampilanmu yang paling lemah, sedikit di atas kemampuanmu minggu ini. Tanpa hadiah acak, tanpa hitung mundur.',
       ],
     ],
     ['gloss', 'Istilah kultivasi', ['@gloss']],
@@ -653,7 +646,6 @@ I18N.id = {
     tp: 'Terobosan: tes untuk naik ke ranah berikutnya.',
     sh: 'Lautan Jiwa: halaman ingatanmu, berisi bola jiwa, lima elemen, dan progres.',
     wx: 'Lima Elemen: lima sisi kemampuanmu (tanah, kayu, air, logam, api).',
-    sl: 'Ujian Hari Ini: satu target kecil sehari untuk keterampilan terlemahmu.',
     xl: 'Hari Kultivasi: hari-hari latihan berturut-turut.',
     bg: 'Meditasi tertutup: hari istirahat pilihanmu.',
     tx: 'Atur napas: jeda 5 menit saat mulai lelah.',
@@ -704,7 +696,6 @@ I18N.id = {
   ppModel: 'Contoh',
   ppHeard: 'Rekaman',
   ppText: 'Teks',
-  ppNoPic: 'Gambar di sini digambar ulang dengan gaya aplikasi, bukan foto seperti di kertas asli.',
   ppSheet: 'Lembar jawaban',
   ppFlag: 'Tandai soal ini',
   ppUnflag: 'Hapus tanda',
@@ -716,8 +707,6 @@ I18N.id = {
   ppCellHere: 'halaman ini',
   ppBctA: 'Simulasi BCT (A)',
   ppBctB: 'Simulasi BCT (B)',
-  ppBctIntro:
-    'Susunannya mengikuti contoh soal resmi BCT: bagian, jumlah soal, waktu, dan berapa kali rekaman diputar. Soalnya ditulis untuk Huhu Chinese, bukan soal resmi. Di akhir kamu dapat nilai tiap bagian dan pembahasan semua soal.',
   ppBctNoPass: 'BCT tidak punya nilai lulus. Nilai ini panduan dari Huhu Chinese untuk melihat bagian mana yang perlu dilatih.',
   ppBctEsGuide:
     'Nilai tulisan hanya panduan: cukup panjang dan menyebut hal yang diminta. Penguji asli juga menilai isi, tata bahasa, dan bentuk surat, jadi bandingkan dengan contoh.',
@@ -748,12 +737,8 @@ I18N.id = {
     fan: 'Terjemahan',
   },
   strikeSkip: 'dilewati',
-  strikeQ: 'soal',
   strikeTime: s => `${s} detik per soal`,
   strikeNoTts: 'HP ini belum punya suara Mandarin, jadi sambaran 听 dilewati. Mutu 完美 butuh semua sambaran.',
-  btRule: c =>
-    `Lulus kalau tiap sambaran minimal 70% benar dan totalnya minimal ${c}%. Jawabannya baru dikoreksi di akhir.`,
-  btQuality: 'Selisihnya menentukan mutu fondasi (道基 dàojī): 下品, 中品, 上品, atau 完美 kalau tidak ada yang salah.',
   btFailStrike: s => `Sambaran yang belum kuat: ${s}.`,
   gradeM: [
     '',
@@ -777,8 +762,6 @@ I18N.id = {
   ptClosed: 'Tes penempatan hanya pintu masuk. Sekarang ranah naik lewat terobosan (突破), satu per satu.',
   ptClosedT: 'Pintu masuk sudah dilewati',
   ptRetakeNote: d => `Ini kesempatan ulang satu-satunya (sampai ${d}). Hasilnya menggantikan tes pertama.`,
-  ptOnce:
-    'Tes ini menentukan ranah awalmu, paling tinggi 渡劫. Kamu boleh mengulangnya sekali dalam 14 hari. Setelah itu ranah hanya naik lewat terobosan.',
   stTop: 'Kamu sudah sampai di puncak jalan kultivasi.',
   recog: 'diakui lewat tes penempatan, tanpa terobosan',
   advUnst: p => `Stabilkan ranahmu: kata HSK ${p} mulai pudar`,
@@ -920,8 +903,6 @@ I18N.id = {
     read: 'Membaca',
     write: 'Menulis',
   },
-  mkIntro:
-    'Susunannya mengikuti ujian HSK 3.0 yang baru. Tiap bagian punya waktunya sendiri, dan tidak ada koreksi selama ujian. Di akhir kamu dapat nilai per bagian, pembahasan tiap soal, dan saran latihan.',
   mkRows: (n, m) => `${n} soal · ±${m} menit`,
   mkTime: m => `Waktu ${m} menit`,
   mkPass: (need, max) => `lulus dengan ${need} dari ${max} poin`,
@@ -930,7 +911,6 @@ I18N.id = {
   mkNoTts: 'HP ini belum punya suara Mandarin, jadi bagian mendengar dilewati. Nilai dihitung dari bagian lain.',
   mkNote:
     'Nilai ini perkiraan dari kosakata di aplikasi, bukan nilai resmi. Batas lulus resmi HSK 3.0 belum diumumkan, jadi di sini dipakai 60%.',
-  mkLast: (t, max, d) => `Simulasi terakhir: ${t} dari ${max} (${d}).`,
   mkStart: 'Mulai simulasi',
   mkPartT: (i, n) => `Bagian ${i} dari ${n}`,
   mkPartD: {
@@ -1007,8 +987,6 @@ I18N.id = {
   qtLj: 'Sama atau beda',
   qtWo: 'Susun kalimat',
   qtWh: 'Hanzi dari pinyin',
-  mkLenFull: 'Lengkap',
-  mkLenShort: 'Pendek',
   quickL: 'Latihan singkat, sekitar 2 menit',
   quickS: '2 menit saja',
   tSpeak: 'Ucapkan',
@@ -2055,7 +2033,6 @@ Object.assign(I18N.id, {
     tp: 'Terobosan: tes untuk naik ke ranah berikutnya.',
     sh: 'Lautan Jiwa: halaman ingatanmu, berisi bola jiwa, lima elemen, dan progres.',
     wx: 'Lima Elemen: lima sisi kemampuanmu (tanah, kayu, air, logam, api).',
-    sl: 'Ujian Hari Ini: satu target kecil sehari untuk keterampilan terlemahmu.',
     xl: 'Hari Kultivasi: hari-hari latihan berturut-turut.',
     bg: 'Meditasi tertutup: hari istirahat pilihanmu.',
     tx: 'Atur napas: jeda 5 menit saat mulai lelah.',

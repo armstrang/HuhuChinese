@@ -244,8 +244,8 @@ class LevelLine extends StatelessWidget {
 /// the head of a word: hanzi, pinyin, speaker, writing practice
 class WordHead extends StatelessWidget {
   final Word d;
-  final double hz;
-  const WordHead(this.d, {super.key, this.hz = 26});
+  final double hz, py;
+  const WordHead(this.d, {super.key, this.hz = 26, this.py = 14});
   @override
   Widget build(BuildContext context) => Wrap(
     crossAxisAlignment: WrapCrossAlignment.center,
@@ -253,7 +253,7 @@ class WordHead extends StatelessWidget {
     runSpacing: 2,
     children: [
       Hz(d, size: hz, weight: FontWeight.w900, family: F.hz),
-      Py(d, size: 14, weight: FontWeight.w700),
+      Py(d, size: py, weight: FontWeight.w700),
       Spk(d.h, pinyin: d.p),
       WriteBtn(d.h, pinyin: d.p, meaning: app.m1(d)),
     ],

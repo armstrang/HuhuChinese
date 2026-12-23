@@ -274,154 +274,6 @@ class _RealmPathState extends State<RealmPath> {
   }
 }
 
-/// progress inside the realm: four stage segments (初期 <25 %, 中期 25–50 %, 后期 50–80 %, 圆满 ≥80 % of the level's words
-/// solid), the next step, and the forecast (pace of the last 14 days) or, at 圆满, the chance to pass a breakthrough
-class StageBox extends StatelessWidget {
-  final int r;
-  const StageBox(this.r, {super.key});
-  static const th4 = [0.0, .25, .5, .8, 1.0];
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    final t = app.t;
-    final lm = app.lm;
-    final L = r < 1 ? lm.baseLevel() : r;
-    final st = app.memo('stageL@$L', () => lm.stage(L));
-    if (st == null) return const SizedBox();
-    final lc = rcol(context, r < 1 ? L : r);
-    final i = st.i;
-    final pct = ((st.share / .8).clamp(0, 1) * 100).round();
-    final fc = r >= 1 && !lm.isFinal(r) ? app.memo('forecast', lm.forecast) : null;
-    final sol = st.share - st.testShare;
-    double fill(double x, int k) => ((x - th4[k]) / (th4[k + 1] - th4[k])).clamp(0, 1).toDouble();
-    String note;
-    if (r < 1) {
-      note = t.prepNote;
-    } else if (lm.isFinal(r)) {
-      note = r >= 10 ? t.stTop : t.stAll;
-    } else if (i == 3) {
-      final c = app.memo('btChance', lm.btChance);
-      note = t.stOpen + (c == null ? '' : ' ${t.btChance(c < 5 ? '<5' : c > 95 ? '>95' : c)}');
-    } else {
-      note = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), app.stageName(i + 1));
-    }
-    String? eta;
-    if (fc != null && i < 3) {
-      final dn = fc['dNext'] as num?, df = fc['dFull'] as num?;
-      eta = dn != null && dn != 0
-          ? '<b>${t.etaL}:</b> ${t.etaNext(app.dateS(lm.dayAfter(dn)))}${df != null && df > dn ? ' · ${t.etaFull(app.dateS(lm.dayAfter(df)))}' : ''} · ${t.perWeek(app.fmt(fc['week'] as num))}'
-          : t.etaNone;
-    }
-    const flex = [25, 25, 30, 20];
-    return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(
-                child: Text(
-                  r < 1 ? t.prepT(app.rn[L], L) : t.progT,
-                  style: F.s(13, w: FontWeight.w800, c: p.soft),
-                ),
-              ),
-              Text('$pct%', style: F.s(22, w: FontWeight.w800, c: lc, feat: F.tab)),
-            ],
-          ),
-          Semantics(
-            label: '$pct%, ${App.sn[i]} ${L10.text(t.stageM[i])}',
-            child: Padding(
-              padding: const EdgeInsets.only(top: 6, bottom: 4),
-              child: Row(
-                children: [
-                  for (var k = 0; k < 4; k++) ...[
-                    if (k > 0) const SizedBox(width: 3),
-                    Expanded(
-                      flex: flex[k],
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: Container(
-                          height: 9,
-                          color: p.sunk,
-                          child: Stack(
-                            children: [
-                              if (st.testShare > 0)
-                                FractionallySizedBox(
-                                  widthFactor: fill(st.share, k),
-                                  heightFactor: 1,
-                                  child: CustomPaint(painter: _Stripes(lc)),
-                                ),
-                              FractionallySizedBox(
-                                widthFactor: fill(sol, k),
-                                heightFactor: 1,
-                                child: Container(
-                                  decoration: BoxDecoration(color: lc, borderRadius: BorderRadius.circular(99)),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          ExcludeSemantics(
-            child: Row(
-              children: [
-                for (var k = 0; k < 4; k++) ...[
-                  if (k > 0) const SizedBox(width: 3),
-                  Expanded(
-                    flex: flex[k],
-                    child: Column(
-                      children: [
-                        Text(App.sn[k], style: F.s(13, w: FontWeight.w900, family: F.hz, c: k == i ? lc : p.mute, h: 1.15)),
-                        Text(
-                          App.spy[k],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: F.s(10, c: k == i ? lc : p.mute, h: 1.15),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 9),
-          Text.rich(
-            TextSpan(
-              style: F.s(13.5, w: FontWeight.w700, c: p.fg, h: 1.4),
-              children: [
-                TextSpan(text: App.sn[i], style: F.s(13.5, w: FontWeight.w900, family: F.hz, c: lc)),
-                TextSpan(text: ' ${L10.text(t.stageM[i])} · ${t.stShare(app.fmt(st.solid), app.fmt(st.total))}'),
-              ],
-            ),
-          ),
-          if (st.test > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 3),
-              child: Text(t.stTest(app.fmt(st.test)), style: F.s(13.5, c: p.soft, h: 1.45)),
-            ),
-          const SizedBox(height: 4),
-          Rich(note, style: F.s(13.5, c: p.soft, h: 1.45)),
-          if (eta != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Rich(eta, style: F.s(13.5, c: p.soft, h: 1.45), boldColor: p.fg),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 /// what comes next on the way, in one line: the words to the next stage and when, or the open breakthrough
 String realmNext(int r, int i) {
   final t = app.t;
@@ -474,13 +326,13 @@ class RealmBar extends StatelessWidget {
               r < 1
                   ? '${t.pcToward} ${L10.text(t.realmM[sr])} · HSK $sr'
                   : '${L10.text(t.realmM[r])} · ${L10.text(t.stageM[i])}',
-              style: F.s(13.5, w: FontWeight.w600, c: p.soft),
+              style: F.s(16, w: FontWeight.w600, c: p.soft),
             ),
           ),
         const SizedBox(height: 10),
         FillBar(value: pct / 100, color: lc, height: 8),
         const SizedBox(height: 9),
-        Rich(realmNext(r, i), style: F.s(13.5, c: p.soft, h: 1.45)),
+        Rich(realmNext(r, i), style: F.s(16, c: p.soft, h: 1.45)),
       ],
     );
   }
@@ -512,25 +364,6 @@ class SoulProgress extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Stripes extends CustomPainter {
-  final Color c;
-  _Stripes(this.c);
-  @override
-  void paint(Canvas canvas, Size s) {
-    canvas.clipRect(Offset.zero & s);
-    canvas.drawRect(Offset.zero & s, Paint()..color = c.withValues(alpha: .25));
-    final pn = Paint()
-      ..color = c.withValues(alpha: .45)
-      ..strokeWidth = 3 / 1.414;
-    for (double x = -s.height; x < s.width + s.height; x += 6 / 1.414 * 1.414) {
-      canvas.drawLine(Offset(x, s.height), Offset(x + s.height, 0), pn);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Stripes o) => o.c != c;
 }
 
 /// the tests: a stabilising trial when the realm is unstable, the breakthrough at 圆满 (a make-up tribulation for a

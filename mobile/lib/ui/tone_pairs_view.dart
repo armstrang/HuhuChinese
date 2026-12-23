@@ -42,8 +42,21 @@ class _TonePairsState extends State<TonePairsView> {
   void _head() => widget.onHead(
     run != null && i < run!.length
         ? PracticeHead(null, _leave, marks: [for (final q in run!) q.picked == null ? null : q.ok], i: i)
-        : PracticeHead(app.t.tpSub, null),
+        : PracticeHead(
+            app.t.tpSub,
+            run == null ? null : _leave,
+            ended: run != null,
+            start: run == null || _weakNow.isEmpty ? (run == null ? app.t.earGo : app.t.earAgain) : app.t.tpWeakNow,
+            onStart: app.canSpeak() && tp.available(widget.upTo).isNotEmpty ? _start : null,
+          ),
   );
+
+  /// the pairs to go over: weak on the record, else the ones missed just now
+  List<String> get _weakNow {
+    final weak = tp.weak().where(tp.available(widget.upTo).contains).toList();
+    if (weak.isEmpty && run != null) weak.addAll({for (final q in run!) if (!q.ok) q.key});
+    return weak;
+  }
 
   void _leave() {
     app.stopSpeaking();
@@ -137,38 +150,24 @@ class _TonePairsState extends State<TonePairsView> {
   }
 
   Widget _intro(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
+    final p = Th.of(context).p;
     final t = app.t;
     final av = tp.available(widget.upTo);
     final weak = tp.weak().where(av.contains).length;
-    return Paper(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Text('声', style: F.s(44, family: F.brush, c: th.acc, h: 1)),
-              const SizedBox(width: 14),
-              Expanded(child: Text(t.tpIntro, style: F.s(14.5, c: p.fg, h: 1.45))),
-            ],
-          ),
-          const SizedBox(height: 16),
-          TonePairGrid(tp: tp, upTo: widget.upTo),
-          const SizedBox(height: 10),
-          Text(t.tpRows, style: F.s(12.5, c: p.soft, h: 1.4)),
-          Text(t.tpLegend, style: F.s(12.5, c: p.soft, h: 1.4)),
-          const SizedBox(height: 12),
-          Text(t.tpWeakN(weak), style: F.s(13.5, w: FontWeight.w700, c: p.soft, h: 1.4)),
-          const SizedBox(height: 16),
-          if (!app.canSpeak())
-            Text(t.earNoTts, style: F.s(14, c: p.bad, h: 1.4))
-          else if (av.isEmpty)
-            Text(t.tpNoWords, style: F.s(14.5, c: p.fg, h: 1.4))
-          else
-            GoBtn(label: t.earGo, wide: true, onTap: _start),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Paper(child: TonePairGrid(tp: tp, upTo: widget.upTo)),
+        const SizedBox(height: 14),
+        if (!app.canSpeak())
+          QuietLine(t.earNoTts, color: p.bad)
+        else if (av.isEmpty)
+          QuietLine(t.tpNoWords)
+        else ...[
+          QuietLine(t.tpWeakN(weak)),
+          QuietLine('${t.tpRows} ${t.tpLegend}'),
         ],
-      ),
+      ],
     );
   }
 
@@ -251,9 +250,7 @@ class _TonePairsState extends State<TonePairsView> {
   Widget _end(BuildContext context) {
     final t = app.t, d = app.dna;
     final n = run!.length;
-    final weak = tp.weak().where(tp.available(widget.upTo).contains).toList();
-    // no pair is weak on the record yet: the ones missed just now
-    if (weak.isEmpty) weak.addAll({for (final q in run!) if (!q.ok) q.key});
+    final weak = _weakNow;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -270,9 +267,6 @@ class _TonePairsState extends State<TonePairsView> {
               ),
           ],
         ),
-        const SizedBox(height: 18),
-        GoBtn(label: weak.isEmpty ? t.earAgain : t.tpWeakNow, wide: true, onTap: _start),
-        QuietLink(t.wrFinish, onTap: _leave),
       ],
     );
   }

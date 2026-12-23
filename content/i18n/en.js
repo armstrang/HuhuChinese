@@ -273,9 +273,6 @@ I18N.en = {
   lvNote: 'Your realm only steers your daily practice. Every level stays open in List, Cards and Quiz.',
   ptT: 'Placement test',
   ptStart: 'Placement test · 60 questions',
-  ptIntroT: 'Find your level',
-  ptIntro: '60 questions, about 15 minutes. They get harder when you’re right and easier when you’re wrong.',
-  ptIntro2: 'This is an exam. Every question has a time limit. <b>“Don’t know” and running out of time count as wrong.</b> You’ll choose answers, type pinyin, listen and pick the meaning, and build sentences.',
   ptRead: 'Type the pinyin of this word',
   ptStep1: '1 · Type the pinyin',
   ptStep2: '2 · Pick the meaning',
@@ -393,8 +390,6 @@ I18N.en = {
   soulGo: 'Sea of Consciousness',
   soulT: '识海 · Sea of Consciousness',
   btT: 'Breakthrough',
-  btIntroT: m => `Breakthrough to ${m}`,
-  btIntro2: 'One test a week. Leaving after 10 questions still uses up this week’s test. Don’t know? Tap “Don’t know”.',
   btBegin: 'Start the breakthrough',
   btNotOpen: 'The breakthrough opens at 圆满 (Perfection), once 80% of this level’s words are solid.',
   btPassT: 'Breakthrough!',
@@ -552,7 +547,6 @@ I18N.en = {
         'Around the orb is the ring of the <b>five elements</b> (五行 wǔxíng). Each one measures one side of your learning, and every number comes from your own answers. Each segment fills clockwise towards the next element: wood feeds fire, fire earth, earth metal, metal water, water wood. When all five are full, the ring closes. Your weakest element gets a tip, your strongest gives you a title:',
         '@elements',
         '<b>Master’s guidance (指点 zhǐdiǎn)</b> lists what will move you forward fastest: words one answer away from solid, words due for review, your weakest skill, and words you mix up. Each has a button to practise it.',
-        '<b>Today’s trial (今日试炼 jīnrì shìliàn)</b> is one small target a day for your weakest skill, a little above where you are this week. No random rewards, no countdowns.',
       ],
     ],
     ['gloss', 'Cultivation terms', ['@gloss']],
@@ -650,7 +644,6 @@ I18N.en = {
     tp: 'Breakthrough: a 20-question test to rise to the next realm.',
     sh: 'Sea of Consciousness: the page of your memory, with the soul orb, five elements and progress.',
     wx: 'Five Elements: five measures of your skill (earth, wood, water, metal, fire).',
-    sl: 'Today’s Trial: one daily target for your weakest skill.',
     xl: 'Cultivation Days: days of practice in a row.',
     bg: 'Secluded meditation: a rest day you choose.',
     tx: 'Regulating the breath: a 5-minute break when you tire.',
@@ -701,7 +694,6 @@ I18N.en = {
   ppModel: 'Example',
   ppHeard: 'Recording',
   ppText: 'Text',
-  ppNoPic: 'The pictures are drawn in the app’s style, not photos as on the real paper.',
   ppSheet: 'Answer sheet',
   ppFlag: 'Mark this question',
   ppUnflag: 'Remove the mark',
@@ -713,8 +705,6 @@ I18N.en = {
   ppCellHere: 'this page',
   ppBctA: 'BCT (A) mock exam',
   ppBctB: 'BCT (B) mock exam',
-  ppBctIntro:
-    'It follows the official BCT sample papers: the parts, the number of questions, the time and how often each recording plays. The questions are written for Huhu Chinese, not official ones. At the end you get a score for each part and every question explained.',
   ppBctNoPass: 'The BCT has no pass mark. This score is a Huhu Chinese guide to show which part needs practice.',
   ppBctEsGuide:
     'The writing score is a guide: long enough and covering what the task asks. Real examiners also mark content, grammar and letter form, so compare with the example.',
@@ -745,13 +735,8 @@ I18N.en = {
     fan: 'Translation',
   },
   strikeSkip: 'left out',
-  strikeQ: 'questions',
   strikeTime: s => `${s} seconds a question`,
   strikeNoTts: 'This phone has no Chinese voice, so the 听 strike is left out. 完美 needs every strike.',
-  btRule: c =>
-    `Passed when every strike has at least 70% right and the whole at least ${c}%. No feedback until the end.`,
-  btQuality:
-    'The margin sets the foundation’s quality (道基 dàojī): 下品, 中品, 上品, or 完美 with not a single mistake.',
   btFailStrike: s => `Strikes not yet strong enough: ${s}.`,
   gradeM: [
     '',
@@ -777,8 +762,6 @@ I18N.en = {
     'The placement test is the way in. From here your realm rises only by breaking through (突破), one realm at a time.',
   ptClosedT: 'The way in is behind you',
   ptRetakeNote: d => `This is your one retake (until ${d}). Its result replaces the first test’s.`,
-  ptOnce:
-    'This test sets your starting realm, at most 渡劫. You get one retake within 14 days; after that your realm rises only by breaking through.',
   stTop: 'The summit of the path has been reached.',
   recog: 'recognised by the placement test, not broken through',
   advUnst: p => `Steady your realm: HSK ${p} words are fading`,
@@ -919,8 +902,6 @@ I18N.en = {
     read: 'Reading',
     write: 'Writing',
   },
-  mkIntro:
-    'Laid out like the new HSK 3.0 exam. Each section has its own time, and nothing is marked while you work. At the end you get a score for each section, every question explained, and advice on what to practise.',
   mkRows: (n, m) => `${n} questions · about ${m} min`,
   mkTime: m => `${m} minutes`,
   mkPass: (need, max) => `pass with ${need} of ${max} points`,
@@ -929,7 +910,6 @@ I18N.en = {
   mkNoTts: 'This phone has no Chinese voice, so the listening part is left out. The score comes from the other parts.',
   mkNote:
     'This score is an estimate from the app’s vocabulary, not an official score. HSK 3.0 pass marks haven’t been published yet, so 60% is used here.',
-  mkLast: (t, max, d) => `Last mock exam: ${t} of ${max} (${d}).`,
   mkStart: 'Start the exam',
   mkPartT: (i, n) => `Part ${i} of ${n}`,
   mkPartD: {
@@ -1008,8 +988,6 @@ I18N.en = {
   qtLj: 'Same or different',
   qtWo: 'Build the sentence',
   qtWh: 'Hanzi from pinyin',
-  mkLenFull: 'Full',
-  mkLenShort: 'Short',
   quickL: 'Quick practice, about 2 minutes',
   quickS: 'Just 2 minutes',
   tSpeak: 'Speak',
@@ -2056,7 +2034,6 @@ Object.assign(I18N.en, {
     tp: 'Breakthrough: a 20-question test to rise to the next realm.',
     sh: 'Sea of Consciousness: the page of your memory, with the soul orb, five elements and progress.',
     wx: 'Five Elements: five measures of your skill (earth, wood, water, metal, fire).',
-    sl: 'Today’s Trial: one daily target for your weakest skill.',
     xl: 'Cultivation Days: days of practice in a row.',
     bg: 'Secluded meditation: a rest day you choose.',
     tx: 'Regulating the breath: a 5-minute break when you tire.',

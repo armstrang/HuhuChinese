@@ -344,4 +344,56 @@ class DnaCopy {
   String rightOfN(int r, int n) => _t('$r dari $n', '$r of $n', '$r จาก $n', '$r/$n');
   String get moduleDone => _t('Bagus. Modul ini selesai.', 'Good. This module is done.', 'ดีมาก โมดูลนี้จบแล้ว', 'Tốt. Xong mô-đun này.');
   String get wholeAgain => _t('Ulangi kalimatnya pelan-pelan.', 'Say the whole line again, slowly.', 'พูดทั้งประโยคอีกครั้งช้า ๆ', 'Nói lại cả câu, thật chậm.');
+  String get fullOne => _t('Versi lengkap, seperti ujian aslinya.', 'The full paper, like the real exam.', 'ฉบับเต็ม เหมือนสอบจริง', 'Đề đầy đủ, như thi thật.');
+  String get shortOne => _t('Versi pendek, sepertiga dari soal lengkap.', 'The short paper, a third of the full one.', 'ฉบับสั้น หนึ่งในสามของฉบับเต็ม', 'Đề ngắn, bằng một phần ba đề đầy đủ.');
+  String get toFull => _t('Pilih versi lengkap', 'Take the full one', 'เลือกฉบับเต็ม', 'Chọn đề đầy đủ');
+  String get toShort => _t('Pilih versi pendek', 'Take the short one', 'เลือกฉบับสั้น', 'Chọn đề ngắn');
+  String get ourOwn2 => _t('Soalnya buatan kami, bukan soal resmi.', 'Our own questions, not official ones.', 'ข้อสอบเราเขียนเอง ไม่ใช่ข้อสอบทางการ', 'Câu hỏi do chúng tôi soạn, không phải đề chính thức.');
+  String lastTime(int s, int max, String d) => _t('Terakhir $s dari $max, $d.', 'Last time $s of $max, $d.', 'ครั้งก่อน $s จาก $max, $d', 'Lần trước $s/$max, $d.');
+  String get startsYou => _t('Kamu mulai belajar dari level hasil tes ini.', 'You start learning at the level this test finds.', 'คุณจะเริ่มเรียนจากระดับที่ทดสอบได้', 'Bạn bắt đầu học từ cấp mà bài này tìm ra.');
+  String get ptPick => _t('Pilih arti dan susun kalimat', 'Pick meanings, build sentences', 'เลือกความหมาย เรียงประโยค', 'Chọn nghĩa và xếp câu');
+  String get ptPickD => _t('Makin sering benar, makin sulit', 'The more you get right, the harder it gets', 'ยิ่งตอบถูก ยิ่งยากขึ้น', 'Càng đúng nhiều càng khó');
+  String get ptEar => _t('Dengar, pilih artinya', 'Listen, pick the meaning', 'ฟังแล้วเลือกความหมาย', 'Nghe rồi chọn nghĩa');
+  String get ptType => _t('Ketik pinyin', 'Type the pinyin', 'พิมพ์พินอิน', 'Gõ pinyin');
+  String get ptClock => _t(
+    'Tiap soal ada batas waktunya. “Tidak tahu” dan waktu habis dihitung salah.',
+    'Every question has a time limit. “Don’t know” and running out of time count as wrong.',
+    'ทุกข้อมีเวลาจำกัด “ไม่รู้” และหมดเวลานับว่าผิด',
+    'Câu nào cũng có giới hạn thời gian. “Không biết” và hết giờ tính là sai.',
+  );
+  String get ptOnce => _t(
+    'Boleh diulang sekali dalam 14 hari. Setelah itu kamu naik lewat terobosan.',
+    'You can retake it once within 14 days. After that you move up by breakthrough.',
+    'สอบซ้ำได้หนึ่งครั้งภายใน 14 วัน หลังจากนั้นเลื่อนขั้นด้วยการทะลวงขั้น',
+    'Được làm lại một lần trong 14 ngày. Sau đó bạn lên cấp bằng đột phá.',
+  );
+  String toRealm(String r) => _t('menuju $r', 'on to $r', 'สู่ $r', 'tiến tới $r');
+  String passRule(int c) => _t(
+    'Lulus kalau $c% benar, dan 70% di tiap bagian.',
+    'Pass with $c% right, and 70% in every part.',
+    'ผ่านเมื่อถูก $c% และทุกส่วนอย่างน้อย 70%',
+    'Qua khi đúng $c%, và mỗi phần đúng 70%.',
+  );
+  String get oneAWeek => _t(
+    'Seminggu sekali. Keluar setelah 10 soal tetap dihitung.',
+    'Once a week. Leaving after 10 questions still counts.',
+    'สัปดาห์ละครั้ง ออกหลังทำ 10 ข้อก็นับ',
+    'Mỗi tuần một lần. Thoát sau 10 câu vẫn tính.',
+  );
+  String get endScore => _t('Nilai muncul di akhir.', 'The result comes at the end.', 'ผลจะแสดงตอนท้าย', 'Kết quả hiện ở cuối.');
+  String get makeupT => _t('Terobosan susulan', 'Make-up breakthrough', 'ทะลวงขั้นชดเชย', 'Đột phá bù');
+  String pairsDone(int n, int all) => _t('$n dari $all pasangan lulus', '$n of $all pairs passed', 'ผ่าน $n จาก $all คู่', 'Đạt $n/$all cặp');
+  String get earSay => _t('Dengarkan, lalu pilih yang kamu dengar.', 'Listen, then pick what you heard.', 'ฟังแล้วเลือกคำที่ได้ยิน', 'Nghe rồi chọn từ bạn nghe được.');
+  String get earRule => _t('Satu pasangan lulus setelah benar di 3 hari berbeda.', 'A pair is passed once it is right on 3 different days.', 'คู่หนึ่งผ่านเมื่อถูกใน 3 วันที่ต่างกัน', 'Một cặp đạt khi đúng trong 3 ngày khác nhau.');
+  String get toneRow => _t('Nada dua suku kata', 'Tones of two syllables', 'วรรณยุกต์สองพยางค์', 'Thanh điệu hai âm tiết');
+  String get dkRow => _t('Tulis kalimat yang kamu dengar', 'Write the sentence you hear', 'เขียนประโยคที่ได้ยิน', 'Viết câu bạn nghe được');
+  String get dataSay => _t('Yang dihapus tidak bisa kembali. Cadangkan dulu.', 'What you delete does not come back. Back up first.', 'ลบแล้วเอาคืนไม่ได้ สำรองข้อมูลก่อน', 'Đã xóa thì không lấy lại được. Hãy sao lưu trước.');
+  String get backupNow => _t('Cadangkan sekarang', 'Back up now', 'สำรองข้อมูลตอนนี้', 'Sao lưu ngay');
+  String get backupNone => _t('Belum pernah dicadangkan', 'Never backed up', 'ยังไม่เคยสำรอง', 'Chưa sao lưu lần nào');
+  String get deleteT => _t('Hapus', 'Delete', 'ลบ', 'Xóa');
+  String get redoLevel => _t('Mulai ulang satu level', 'Restart one level', 'เริ่มระดับหนึ่งใหม่', 'Học lại một cấp');
+  String get redoLevelD => _t('Kata di level itu kembali ke awal', 'The words of that level go back to the start', 'คำในระดับนั้นกลับไปเริ่มต้น', 'Các từ của cấp đó trở về ban đầu');
+  String get dropLogD => _t('Hafalan kata tetap ada', 'What you know stays', 'คำที่จำได้ยังอยู่', 'Từ đã nhớ vẫn còn');
+  String get notesT => _t('Catatan lain', 'More numbers', 'ตัวเลขเพิ่มเติม', 'Số liệu khác');
+  String get notesD => _t('Tiap jenis soal, jadwal ulangan, riset', 'By question type, review timing, research', 'แยกตามชนิดคำถาม กำหนดทบทวน งานวิจัย', 'Theo loại câu, lịch ôn, nghiên cứu');
 }

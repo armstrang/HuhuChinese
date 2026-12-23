@@ -257,7 +257,7 @@ void main() {
       app.go('home');
       await shot(t, 'rd-stats-data-$name', size: size, fs: scale, before: stats, act: () async {
         await open(app.calm.dataT);
-        expect(find.text(app.t.rsAsk(app.level)), findsOneWidget);
+        expect(find.text(app.dna.redoLevel), findsOneWidget);
       });
     });
 

@@ -151,7 +151,8 @@ void main() {
   testWidgets('leaving the talk gives the toast its usual place above the tab bar again', (t) async {
     await _talk(t);
     expect(toastFloor.value, greaterThan(0));
-    app.go('home');
+    // (Home keeps its toasts at the top, under the world switch)
+    app.go('exam');
     await t.pump(const Duration(milliseconds: 600));
     await t.pump(const Duration(milliseconds: 600));
     expect(toastFloor.value, 0);

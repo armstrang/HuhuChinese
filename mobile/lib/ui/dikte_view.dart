@@ -64,6 +64,7 @@ class _DikteState extends State<DikteView> {
         loading = false;
         bank = r[1] as DailyBank?;
       });
+      _head();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _head();
@@ -80,8 +81,18 @@ class _DikteState extends State<DikteView> {
   }
 
   void _head() => widget.onHead(
-    run != null && i < run!.length ? PracticeHead(null, _leave, marks: _done, i: i) : PracticeHead(app.t.dkSub, null),
+    run != null && i < run!.length
+        ? PracticeHead(null, _leave, marks: _done, i: i)
+        : PracticeHead(
+            app.t.dkSub,
+            run == null ? null : _leave,
+            ended: run != null,
+            start: run == null ? app.t.dkGo(dkRoundN) : app.t.earAgain,
+            onStart: !loading && app.canSpeak() && !_none ? _start : null,
+          ),
   );
+
+  bool get _none => Dikte.failed || dk.candidates(widget.upTo, mode).isEmpty;
 
   void _leave() {
     app.stopSpeaking();
@@ -193,40 +204,29 @@ class _DikteState extends State<DikteView> {
   }
 
   Widget _intro(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
+    final p = Th.of(context).p;
     final t = app.t;
-    final none = dk.candidates(widget.upTo, mode).isEmpty;
-    return Paper(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Text('听', style: F.s(44, family: F.brush, c: th.acc, h: 1)),
-              const SizedBox(width: 14),
-              Expanded(child: Text(t.dkIntro, style: F.s(14.5, c: p.fg, h: 1.45))),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SegPill(
-            wide: true,
-            height: 48,
-            items: [t.dkModePy, t.dkModeHz],
-            selected: mode.index,
-            onSelect: (k) => setState(() => mode = _lastMode = DkMode.values[k]),
-          ),
-          const SizedBox(height: 10),
-          Text(mode == DkMode.pinyin ? t.dkHowPy : t.dkHowHz, style: F.s(13.5, c: p.soft, h: 1.45)),
-          const SizedBox(height: 18),
-          if (!app.canSpeak())
-            Text(t.earNoTts, style: F.s(14, c: p.bad, h: 1.4))
-          else if (none || Dikte.failed)
-            Text(t.dkNone, style: F.s(14.5, c: p.fg, h: 1.4))
-          else
-            GoBtn(label: t.dkGo(dkRoundN), wide: true, onTap: _start),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegPill(
+          wide: true,
+          height: 48,
+          items: [t.dkModePy, t.dkModeHz],
+          selected: mode.index,
+          onSelect: (k) {
+            setState(() => mode = _lastMode = DkMode.values[k]);
+            _head();
+          },
+        ),
+        const SizedBox(height: 14),
+        if (!app.canSpeak())
+          QuietLine(t.earNoTts, color: p.bad)
+        else if (_none)
+          QuietLine(t.dkNone)
+        else
+          QuietLine(mode == DkMode.pinyin ? t.dkHowPy : t.dkHowHz),
+      ],
     );
   }
 
@@ -490,9 +490,6 @@ class _DikteState extends State<DikteView> {
               ),
           ],
         ),
-        const SizedBox(height: 18),
-        GoBtn(label: t.earAgain, wide: true, onTap: _start),
-        QuietLink(t.wrFinish, onTap: _leave),
       ],
     );
   }

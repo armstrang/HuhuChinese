@@ -807,12 +807,8 @@ void gateShots() {
         expect(sky.bare.value, isTrue, reason: "the lesson's painting leaves the cranes and stars out");
         final path = find.byType(StageHead);
         expect(path, findsOneWidget);
-        final parts = [
-          for (final e in find.descendant(of: path, matching: find.byWidgetPredicate((w) => w is Text || w is Container)).evaluate())
-            if (e.renderObject case final RenderBox b when b.hasSize && b.size.width > 4 && b.size.height > 4)
-              b.localToGlobal(Offset.zero) & b.size,
-        ];
-        expect(parts, isNotEmpty);
+        // the head is drawn as one thing: its close button, the six parts and the count
+        final parts = [t.getRect(path)];
         final deco = SkyPainter.decorations(size, mode: sky.m.value, bare: sky.bare.value);
         for (final d in deco) {
           for (final r in parts) {

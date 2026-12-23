@@ -785,7 +785,7 @@ class _CardView extends StatelessWidget {
         children: [
           // the word's picture (art_img.dart) on the back only: on the front it would give the meaning away
           if (ArtImg.hasWord(d)) ...[ArtImg.word(d, size: _artCard), const SizedBox(height: 10)],
-          WordHead(d, hz: 56),
+          WordHead(d, hz: 56, py: 20),
           const SizedBox(height: 8),
           WordBody(d, mean: 20),
         ],
@@ -820,17 +820,7 @@ class _CardView extends StatelessWidget {
     final t = app.t;
     final R = app.runner;
     if (it.st == 'front') {
-      final row = Row(
-        children: [
-          Expanded(
-            child: _BigBtn(t.fcDont, color: Color.lerp(p.sky.badBg, p.surface, .12)!, fg: p.bad, onTap: () => R.cardDont(it)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _BigBtn(t.fcKnow, color: p.sky.okBg, fg: p.good, onTap: () => R.cardKnow(it)),
-          ),
-        ],
-      );
+      final row = CardAnswers(onDont: () => R.cardDont(it), onKnow: () => R.cardKnow(it));
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -903,9 +893,7 @@ class _CardView extends StatelessWidget {
         Row(
           children: [
             if (it.res == 'trust') ...[
-              Expanded(
-                child: _BigBtn(t.oops, color: p.sky.badBg, fg: p.bad, onTap: () => R.cardOops(it)),
-              ),
+              Expanded(child: OopsBtn(onTap: () => R.cardOops(it))),
               const SizedBox(width: 10),
             ],
             Expanded(
@@ -1144,6 +1132,34 @@ class _CardFlipState extends State<CardFlip> {
         },
       ),
     );
+  }
+}
+
+/// "don't know" and "I know it" under a card: the same two colours in HSK and BCT
+class CardAnswers extends StatelessWidget {
+  final VoidCallback onDont, onKnow;
+  const CardAnswers({super.key, required this.onDont, required this.onKnow});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    return Row(
+      children: [
+        Expanded(child: _BigBtn(app.t.fcDont, color: Color.lerp(p.sky.badBg, p.surface, .12)!, fg: p.bad, onTap: onDont)),
+        const SizedBox(width: 10),
+        Expanded(child: _BigBtn(app.t.fcKnow, color: p.sky.okBg, fg: p.good, onTap: onKnow)),
+      ],
+    );
+  }
+}
+
+/// "I was wrong", beside Next
+class OopsBtn extends StatelessWidget {
+  final VoidCallback onTap;
+  const OopsBtn({super.key, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    return _BigBtn(app.t.oops, color: p.sky.badBg, fg: p.bad, onTap: onTap);
   }
 }
 
@@ -2011,6 +2027,10 @@ Widget qTileLabel(BuildContext context, Item it, int i, {bool py = false}) {
 /// a question that is read, not looked at: its text stands large at the left, right over the answers
 bool _near(String q) => const {'f', 'c', 't'}.contains(q);
 
+/// a meaning that is asked: the biggest thing on the screen, smaller as it gets longer
+TextStyle askStyle(String m, Color c, {bool large = false}) =>
+    F.s(m.length <= 14 && !large ? 46 : (m.length <= 40 ? 35 : 25), w: FontWeight.w800, c: c, h: 1.14, ls: -.8);
+
 Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
   final d = it.d;
   final q = it.q!;
@@ -2047,7 +2067,7 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
     m0,
     textAlign: al,
     style: near
-        ? F.s(m0.length <= 14 && !large ? 46 : (m0.length <= 40 ? 35 : 25), w: FontWeight.w800, c: p.fg, h: 1.14, ls: -.8)
+        ? askStyle(m0, p.fg, large: large)
         : F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2),
   );
   final c = <Widget>[];

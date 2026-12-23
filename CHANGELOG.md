@@ -17,6 +17,11 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Quiz: only the question, its answers and your progress. After a right answer the next question comes by itself; a touch keeps the page open, and Settings has a switch to turn it off.
 - Settings is one short page now: one row for each choice with what is chosen at its end.
 - BCT simulation results show the picture of a true-or-false question and say in words whether it matched. Sharp Ear tells you what you heard and plays it again.
+- The lesson steps and Speaking practice have a calmer page: what the step is about at the top, one line to say at a time, and the button always at the bottom. A line under 80 names the characters to say again. The end of a chapter shows your results, the words that are still shaky and what comes next.
+- The exam simulations, the placement test and the breakthrough open with the same short page: how many questions, how long, what is in it and what passes it.
+- A chapter's words are one list now. Tap a word for its example sentence and how to write it. Manage study data only holds what you can back up or delete; the other numbers moved to Study history.
+- Sharp Ear lets you pick one of its three practices from a list. BCT cards and quiz look like the HSK ones, and Help has larger text.
+- Fixed: messages on Home covered the practice tiles, notes under HSKK stood behind the tab bar, and some labels were cut off with large text.
 - The Mandarin voices have clear names now, in two groups: Female and Male. A new default female voice is used unless you picked one yourself. In simulations the man and the woman get voices to match when your phone has them.
 - The voice speed you choose now also changes the recorded conversations. A full simulation is always read at normal speed, as in the exam.
 - Fixed: on a chapter's Dialogue tab every line could play the first line's recording. When a voice cannot speak, the app now tells you instead of staying silent.

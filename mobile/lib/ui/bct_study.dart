@@ -28,7 +28,7 @@ import 'laoshi.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'home14.dart' show GoBtnFlat, HomeTop14, LowPanes, MapCard;
 import 'icons.dart';
-import 'run_view.dart' show CardFlip, CardSwipe, OptBtn, qtIcon;
+import 'run_view.dart' show CardAnswers, CardFlip, CardSwipe, OopsBtn, OptBtn, askStyle, qtIcon;
 import 'sky.dart' show sky;
 import 'splash.dart';
 import 'stage.dart' show NoPager, ZoomSwap;
@@ -944,7 +944,7 @@ class _BctStudyState extends State<BctStudyScreen> {
                     style: F.s(
                       word.h.length > 2 ? 82 : 120,
                       family: F.hz,
-                      w: FontWeight.w900,
+                      w: FontWeight.w500,
                       h: 1,
                       c: p.fg,
                     ),
@@ -978,7 +978,7 @@ class _BctStudyState extends State<BctStudyScreen> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   _toneHz(word, p, size: 52),
-                  _tonePy(word, p, size: 16),
+                  _tonePy(word, p, size: 20),
                   Spk(word.h, pinyin: word.p, size: 34),
                   PhraseMic(
                     target: word.h,
@@ -1043,17 +1043,12 @@ class _BctStudyState extends State<BctStudyScreen> {
             children: [
               if (result == 'trust') ...[
                 Expanded(
-                  child: GhostBtn(
-                    t.oops,
-                    wide: true,
-                    big: true,
-                    onTap: _cardOops,
-                  ),
+                  child: OopsBtn(onTap: _cardOops),
                 ),
                 const SizedBox(width: 10),
               ],
               Expanded(
-                child: MainBtn(t.next, wide: true, big: true, onTap: _cardNext),
+                child: GoBtn(label: t.next, wide: true, icon: I.chevRight, onTap: _cardNext),
               ),
             ],
           ),
@@ -1091,33 +1086,17 @@ class _BctStudyState extends State<BctStudyScreen> {
             style: F.s(15, c: p.soft, h: 1.35),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: GhostBtn(
-                  t.fcDont,
-                  wide: true,
-                  big: true,
-                  onTap: () => _cardAnswer('no'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: MainBtn(
-                  t.fcKnow,
-                  wide: true,
-                  big: true,
-                  onTap: () => _claimCard(word),
-                ),
-              ),
-            ],
-          ),
+          CardAnswers(onDont: () => _cardAnswer('no'), onKnow: () => _claimCard(word)),
         ],
       ],
     );
   }
 
   // ------------------------------------------------------------ quiz
+  /// the asked word as large as the HSK quiz writes it
+  double _askHz(BuildContext context, String h) =>
+      math.min(112.0, math.max(56.0, MediaQuery.sizeOf(context).width * (h.length > 3 ? .15 : h.length > 2 ? .19 : .26)));
+
   Widget _quiz(Th th) {
     final p = th.p;
     final t = app.t;
@@ -1228,6 +1207,10 @@ class _BctStudyState extends State<BctStudyScreen> {
     };
     final ok = done && q.pick == q.ans;
     final auto = ok && quizAutoOn && app.quizAuto && !_held && !MediaQuery.accessibleNavigationOf(context);
+    // read, not looked at: large at the left, right over the answers, like the HSK quiz
+    final near = q.kind == BctQuizKind.recall || q.kind == BctQuizKind.sentence;
+    final al = near ? TextAlign.start : TextAlign.center;
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.25;
     final two = done && !ok && q.pick! >= 0 ? ([q.ans, q.pick!]..sort()) : null;
     return Listener(
       behavior: HitTestBehavior.translucent,
@@ -1235,45 +1218,44 @@ class _BctStudyState extends State<BctStudyScreen> {
         if (auto) setState(() => _held = true);
       },
       child: LiveFit(
+        near: near,
         prompt: Column(
+          crossAxisAlignment: near ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
           children: [
-              Text(
-                prompt,
-                style: F.s(15, c: p.soft),
-              ),
-              const SizedBox(height: 10),
+              Text(prompt, textAlign: al, style: F.s(16, c: p.soft)),
+              SizedBox(height: near ? 6 : 12),
               if (q.kind == BctQuizKind.meaning || q.kind == BctQuizKind.tone) ...[
                 if (done)
-                  _toneHz(q.w, p, size: 64)
+                  _toneHz(q.w, p, size: _askHz(context, q.w.h))
                 else
                   Text(
                     q.w.h,
                     textAlign: TextAlign.center,
                     locale: const Locale('zh', 'CN'),
-                    style: F.s(64, family: F.hz, c: p.fg),
+                    style: F.s(_askHz(context, q.w.h), family: F.hz, w: FontWeight.w500, c: p.fg, h: 1.15),
                   ),
-                if (q.kind == BctQuizKind.meaning || done) _tonePy(q.w, p, size: 16),
+                if (q.kind == BctQuizKind.meaning || done) _tonePy(q.w, p, size: 20),
                 if (q.kind == BctQuizKind.meaning || done)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Spk(q.w.h, pinyin: q.w.p, size: 36),
                   ),
               ] else if (q.kind == BctQuizKind.listen)
-                Spk(q.w.h, pinyin: q.w.p, size: 54)
+                Spk(q.w.h, pinyin: q.w.p, size: 76)
               else ...[
                 if (q.kind == BctQuizKind.sentence) ...[
                   Text(
                     q.w.z!.replaceAll(q.w.h, '＿＿'),
-                    textAlign: TextAlign.center,
                     locale: const Locale('zh', 'CN'),
-                    style: F.s(24, family: F.zh, c: p.fg, h: 1.45),
+                    style: F.s(25, family: F.zh, w: FontWeight.w600, c: p.fg, h: 1.45),
                   ),
                   const SizedBox(height: 8),
                 ],
                 Text(
                   _m(q.w),
-                  textAlign: TextAlign.center,
-                  style: F.s(19, c: p.fg),
+                  style: q.kind == BctQuizKind.sentence
+                      ? F.s(16, c: p.soft, h: 1.4)
+                      : askStyle(_m(q.w), p.fg, large: large),
                 ),
               ],
           ],

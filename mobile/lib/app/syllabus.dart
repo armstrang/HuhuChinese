@@ -491,7 +491,8 @@ class SyllabusEngine {
   // ---- Thematic HSK 1–6 Chapter Partitioning (100% lossless, zero dropped words) ----
   static List<SyllabusChapter> chaptersFor(App a, int level) {
     final lv = level.clamp(1, 6);
-    final sig = a.vocab.data.length * 31 + (a.gram?.pts.length ?? 0);
+    // (the word list itself too: a second app in one process has words of its own)
+    final sig = Object.hash(identityHashCode(a.vocab), a.vocab.data.length, a.gram?.pts.length ?? 0);
     if (sig != _cacheSig) {
       _cacheSig = sig;
       _hskCache.clear();

@@ -19,7 +19,12 @@ class PracticeHead {
   /// a round on its way: per question right, wrong or not answered yet, and the one asked now
   final List<bool?>? marks;
   final int i;
-  const PracticeHead(this.sub, this.onBack, {this.marks, this.i = 0});
+
+  /// outside a round: its button (null: nothing to start), and whether the page is a round's result
+  final VoidCallback? onStart;
+  final String? start;
+  final bool ended;
+  const PracticeHead(this.sub, this.onBack, {this.marks, this.i = 0, this.onStart, this.start, this.ended = false});
 }
 
 /// a question that is heard: the big button in the painting's middle, what is asked under it; once answered the word

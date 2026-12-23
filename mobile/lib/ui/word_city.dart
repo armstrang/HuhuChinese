@@ -21,6 +21,7 @@ import '../app/bct_engine.dart' show BctEngine;
 import '../data/bct.dart';
 import '../data/bct_topics.dart';
 import 'glass.dart';
+import 'home14.dart' show BctLevelSwitch;
 import 'icons.dart';
 import 'kit.dart';
 import 'motion.dart';
@@ -360,14 +361,7 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
           children: [
             Align(
               alignment: Alignment.centerRight,
-              child: SegPill(
-                items: [t.bsBook('A'), t.bsBook('B')],
-                selected: _book == 'b' ? 1 : 0,
-                height: 34,
-                onSky: true,
-                label: t.bwBookL,
-                onSelect: (i) => _setBook(i == 1 ? 'b' : 'a'),
-              ),
+              child: BctLevelSwitch(book: _book, onPick: _setBook),
             ),
             const SizedBox(height: 10),
             Container(

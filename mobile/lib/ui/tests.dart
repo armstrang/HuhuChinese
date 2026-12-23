@@ -147,14 +147,13 @@ class _Page extends StatelessWidget {
 
 class _Card extends StatelessWidget {
   final List<Widget> children;
-  final CrossAxisAlignment cross;
-  const _Card(this.children, {this.cross = CrossAxisAlignment.center});
+  const _Card(this.children);
   @override
   Widget build(BuildContext context) => Glass(
     solid: true,
     radius: 30,
     padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
-    child: Column(crossAxisAlignment: cross, children: children),
+    child: Column(children: children),
   );
 }
 
@@ -177,10 +176,16 @@ Widget _note(BuildContext context, String s, {TextAlign? align}) => Padding(
     child: Rich(
       s,
       align: align ?? (plainText(s).length > 72 ? TextAlign.start : TextAlign.center),
-      style: F.s(14.5, c: Th.pal(context).soft, h: 1.45),
+      style: F.s(16, c: Th.pal(context).soft, h: 1.45),
       boldColor: Th.pal(context).fg,
     ),
   ),
+);
+
+/// a quiet line under an opening's list
+Widget _quiet(BuildContext context, String s) => Padding(
+  padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+  child: Rich(s, style: F.s(16, c: Th.pal(context).soft, h: 1.45)),
 );
 
 Widget _head(BuildContext context, int i, int n) {
@@ -581,7 +586,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
             children: [
               _note(c, t.ptResN(r.right, r.n, r.idk), align: TextAlign.start),
               if (why != null) _note(c, why, align: TextAlign.start),
-              if (rr >= 1 && rr <= 6) StageBox(rr),
+              if (rr >= 1 && rr <= 6) ...[const SizedBox(height: 14), RealmBar(title: t.progT)],
             ],
           ),
         ),
@@ -662,7 +667,6 @@ class _PlacementScreenState extends State<PlacementScreen> {
     _own();
     final t = app.t;
     final lm = app.lm;
-    final p = Th.pal(context);
     List<Widget> body;
     if (_ptRes != null) return _placed(context, _ptRes!);
     if (_pt == null) {
@@ -680,18 +684,23 @@ class _PlacementScreenState extends State<PlacementScreen> {
           ]),
         ];
       } else {
-        body = [
-          _Card([
-            _big(context, '测', c: p.t(3)),
-            _h3(context, t.ptIntroT),
-            _note(context, t.ptIntro),
-            _note(context, t.ptIntro2),
-            if (!app.ttsOK) _note(context, t.ptNoTts),
-            _note(context, o == 'retake' ? t.ptRetakeNote(app.dateS(app.tDate(lm.ptRetakeUntil()))) : t.ptOnce),
+        final d = app.dna;
+        return CalmPage(
+          title: t.ptT,
+          bottom: BottomAct(label: t.ptBegin, onTap: _begin),
+          children: [
+            SkySay('${d.qs(LM.ptN)}\n${d.about(15)}', sub: d.startsYou),
+            CalmList([
+              CalmRow(han: '选', title: d.ptPick, sub: d.ptPickD),
+              if (app.ttsOK) CalmRow(han: '听', title: d.ptEar),
+              CalmRow(han: '拼', title: d.ptType),
+            ], indent: true),
             const SizedBox(height: 14),
-            MainBtn(t.ptBegin, wide: true, onTap: _begin),
-          ]),
-        ];
+            _quiet(context, d.ptClock),
+            if (!app.ttsOK) _quiet(context, t.ptNoTts),
+            _quiet(context, o == 'retake' ? t.ptRetakeNote(app.dateS(app.tDate(lm.ptRetakeUntil()))) : d.ptOnce),
+          ],
+        );
       }
     } else {
       if (_ptIt == null) {
@@ -970,8 +979,40 @@ class _TribScreenState extends State<TribScreen> {
       children: [
         _btRes != null && !_btRes!.pass
             ? _failed(context, _btRes!)
+            : _btRes == null && _bt == null && app.lm.btOpen() && app.lm.canTest()
+            ? _opening(context)
             : _Page(title: t.btT, scroll: _scroll, children: _body(context)),
         const Positioned.fill(child: BoltLayer()),
+      ],
+    );
+  }
+
+  /// the opening: how much it is, what is in it, what passes it
+  Widget _opening(BuildContext context) {
+    final t = app.t, d = app.dna;
+    final lm = app.lm;
+    final r = lm.realm();
+    final mk = lm.makeupOpen();
+    final l = mk ? 6 : lm.realmLevel(r);
+    final list = LM.strikes.where((s) => (!s.band || l >= 7) && (!s.tts || app.ttsOK)).toList();
+    final n = list.fold(0, (a, s) => a + s.n);
+    return CalmPage(
+      title: mk ? d.makeupT : t.btT,
+      controller: _scroll,
+      bottom: BottomAct(label: t.btBegin, onTap: _begin),
+      children: [
+        SkySay('${d.qs(n)}\n${d.toRealm(app.rn[mk ? 7 : r + 1])}', sub: d.passRule((LM.cutOf(l) * 100).round())),
+        CalmList([
+          for (final s in list)
+            CalmRow(
+              han: s.hz,
+              title: strikeName(s.k),
+              sub: s.timed ? '${d.qs(s.n)}, ${t.strikeTime(LM.limitOf(l))}' : d.qs(s.n),
+            ),
+        ], indent: true),
+        const SizedBox(height: 14),
+        if (!app.ttsOK) _quiet(context, t.strikeNoTts),
+        _quiet(context, '${d.oneAWeek} ${d.endScore}'),
       ],
     );
   }
@@ -988,7 +1029,7 @@ class _TribScreenState extends State<TribScreen> {
         return [
           _Card([
             RealmHead(r),
-            StageBox(r),
+            RealmBar(title: t.progT, stage: true),
             _note(context, app.memo('stability', lm.stability).ok ? t.btNotOpen : t.btUnstable),
             const SizedBox(height: 12),
             MainBtn(t.sumHome, wide: true, onTap: () => app.go('home')),
@@ -996,70 +1037,7 @@ class _TribScreenState extends State<TribScreen> {
         ];
       }
       if (!lm.canTest()) return [lockedCard(context)];
-      final mk = lm.makeupOpen();
-      final l = mk ? 6 : lm.realmLevel(r);
-      final to = mk ? 7 : r + 1;
-      final cut = (LM.cutOf(l) * 100).round();
-      final list = LM.strikes.where((s) => (!s.band || l >= 7) && (!s.tts || app.ttsOK)).toList();
-      return [
-        _Card([
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(app.rn[r], style: F.s(34, w: FontWeight.w900, family: F.hz, c: rcol(context, r), ls: 2)),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('→', style: F.s(22, c: p.soft))),
-              Text(mk ? '补劫' : app.rn[to], style: F.s(34, w: FontWeight.w900, family: F.hz, c: rcol(context, to), ls: 2)),
-            ],
-          ),
-          _h3(context, mk ? t.mkIntroT(null) : t.btIntroT(L10.text(t.realmM[to]))),
-          const SizedBox(height: 4),
-          for (final s in list)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 7),
-              child: Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: th.acc.withValues(alpha: .5), width: 1.5)),
-                    child: Text(s.hz, style: F.s(17, w: FontWeight.w900, family: F.hz, c: p.dark ? th.acc : Color.lerp(th.acc, p.fg, .50), h: 1)),
-                  ),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(L10.text(t.strike[s.k]), style: F.s(14, w: FontWeight.w800, c: p.fg, h: 1.3)),
-                        Text(
-                          '${s.n} ${t.strikeQ}${s.timed ? ' · ${t.strikeTime(LM.limitOf(l))}' : ''}',
-                          style: F.s(12, c: p.soft, h: 1.3),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          Tile(
-            margin: const EdgeInsets.only(top: 12, bottom: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            radius: 16,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Rich(t.btRule(cut), style: F.s(13, c: p.fg, h: 1.45)),
-                const SizedBox(height: 6),
-                Rich(t.btQuality, style: F.s(13, c: p.fg, h: 1.45)),
-                if (!app.ttsOK) ...[const SizedBox(height: 6), Rich(t.strikeNoTts, style: F.s(13.5, c: p.soft, h: 1.45))],
-                const SizedBox(height: 6),
-                Rich(t.btIntro2, style: F.s(13.5, c: p.soft, h: 1.45)),
-              ],
-            ),
-          ),
-          MainBtn(t.btBegin, wide: true, onTap: _begin),
-        ], cross: CrossAxisAlignment.stretch),
-      ];
+      return const [];
     }
     final st = _bt!;
     if (st.i >= st.items.length) {

@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
+import '../app/dikte.dart' show dkRoundN;
 import '../app/ear.dart';
 import '../app/haptics.dart';
 import '../data/words.dart' show Word;
@@ -19,7 +20,7 @@ import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'dikte_view.dart';
-import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
+import 'motion.dart' show fadeThrough, throughIn, throughOut;
 import 'live.dart';
 import 'practice_kit.dart';
 import 'theme.dart';
@@ -173,7 +174,7 @@ class _EarState extends State<EarScreen> {
       body = DikteView(key: _dikte, upTo: upTo, onHead: head);
     } else if (run == null) {
       key = 'intro';
-      body = _intro(context);
+      body = const SizedBox.shrink();
     } else if (i >= run!.length) {
       key = 'end';
       body = _end(context);
@@ -201,87 +202,71 @@ class _EarState extends State<EarScreen> {
               ),
       );
     }
-    return Stack(
-      children: [
-        SingleChildScrollView(
-          controller: _scroll,
-          padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, pad.bottom + 98),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Capsule(title: t.earT, sub: earMode != 0 ? _head?.sub : t.earSub),
-              const SizedBox(height: 12),
-              // the three listening practices
-              SegPill(
-                wide: true,
-                height: 48,
-                items: [t.earModeEar, t.earModeTone, t.earModeDk],
-                selected: earMode,
-                onSky: true,
-                onSelect: (k) => setState(() {
-                  app.stopSpeaking();
-                  earMode = k;
-                  _head = null;
-                }),
-              ),
-              const SizedBox(height: 14),
-              earMode != 0
-                  ? body
-                  : AnimatedSwitcher(
-                      duration: throughIn(context),
-                      reverseDuration: throughOut(context),
-                      layoutBuilder: topStack,
-                      transitionBuilder: fadeThrough,
-                      child: RepaintBoundary(key: ValueKey(key), child: body),
-                    ),
-            ],
-          ),
-        ),
-        FloatTitle(controller: _scroll, title: t.earT),
-      ],
-    );
-  }
-
-  Widget _intro(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+    final d = app.dna;
+    final ended = earMode == 0 ? run != null : _head?.ended ?? false;
+    void mode(int k) => setState(() {
+      app.stopSpeaking();
+      earMode = k;
+      _head = null;
+    });
     final ear = app.ear;
-    if (ear.loading) return const PracticeSkeleton();
-    final total = ear.total(upTo), done = ear.passedUpTo(upTo);
     final own = ear.own().where((x) => !ear.isPassed(x.key)).length;
-    final due = ear.due(upTo);
-    return Paper(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final VoidCallback? start = earMode != 0
+        ? _head?.onStart
+        : (!ear.loading && app.canSpeak() && ear.due(upTo).isNotEmpty ? _start : null);
+    final label = earMode != 0 ? _head?.start ?? t.earGo : (ended ? t.earAgain : t.earGo);
+    return BottomRoom(
+      bottom: BottomAct(
+        label: label,
+        onTap: start,
+        link: ended ? t.wrFinish : null,
+        onLink: () => earMode == 0 ? setState(() => run = null) : _head?.onBack?.call(),
+      ),
+      child: Stack(
         children: [
-          Row(
-            children: [
-              Text(
-                '耳',
-                style: F.s(44, family: F.brush, c: th.acc, h: 1),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(t.earIntro, style: F.s(14.5, c: p.fg, h: 1.45)),
-              ),
-            ],
+          SingleChildScrollView(
+            controller: _scroll,
+            padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Capsule(title: t.earT),
+                const SizedBox(height: 12),
+                if (!ended) ...[
+                  SkySay(
+                    switch (earMode) { 2 => '${d.qs(dkRoundN)}\n${d.about(3)}', 1 => '${d.qs(10)}\n${d.about(3)}', _ => '${d.qs(10)}\n${d.about(2)}' },
+                    sub: switch (earMode) { 2 => t.dkIntro, 1 => t.tpIntro, _ => d.earSay },
+                  ),
+                  // the three listening practices
+                  CalmList([
+                    PickRow(
+                      han: '耳',
+                      title: t.earModeEar,
+                      sub: ear.loading ? t.earSub : d.pairsDone(ear.passedUpTo(upTo), ear.total(upTo)),
+                      on: earMode == 0,
+                      onTap: () => mode(0),
+                    ),
+                    PickRow(han: '声', title: t.earModeTone, sub: d.toneRow, on: earMode == 1, onTap: () => mode(1)),
+                    PickRow(han: '写', title: t.earModeDk, sub: d.dkRow, on: earMode == 2, onTap: () => mode(2)),
+                  ], indent: true),
+                  const SizedBox(height: 14),
+                ],
+                if (earMode != 0)
+                  body
+                else if (ended)
+                  body
+                else if (!app.canSpeak())
+                  QuietLine(t.earNoTts, color: Th.of(context).p.bad)
+                else if (!ear.loading && ear.due(upTo).isEmpty)
+                  QuietLine(t.earNone)
+                else ...[
+                  QuietLine(d.earRule),
+                  if (own > 0) QuietLine(t.earOwnN(own)),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(height: 16),
-          Text(
-            t.earPassed(done, total, 'HSK $upTo'),
-            style: F.s(13.5, w: FontWeight.w700, c: p.soft),
-          ),
-          const SizedBox(height: 6),
-          FillBar(value: total == 0 ? 0 : done / total, color: th.acc, height: 6),
-          if (own > 0) ...[const SizedBox(height: 10), Text(t.earOwnN(own), style: F.s(13.5, c: p.soft, h: 1.4))],
-          const SizedBox(height: 18),
-          if (!app.canSpeak())
-            Text(t.earNoTts, style: F.s(14, c: p.bad, h: 1.4))
-          else if (due.isEmpty)
-            Text(t.earNone, style: F.s(14.5, c: p.fg, h: 1.4))
-          else
-            GoBtn(label: t.earGo, wide: true, onTap: _start),
+          FloatTitle(controller: _scroll, title: t.earT),
         ],
       ),
     );
@@ -428,9 +413,6 @@ class _EarState extends State<EarScreen> {
               ),
           ],
         ),
-        const SizedBox(height: 18),
-        GoBtn(label: t.earAgain, wide: true, onTap: _start),
-        QuietLink(t.wrFinish, onTap: () => backFrom(context)),
       ],
     );
   }

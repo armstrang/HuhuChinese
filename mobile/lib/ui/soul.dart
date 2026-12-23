@@ -322,6 +322,7 @@ class _SoulScreenState extends State<SoulScreen> {
                     StatsView.more => app.dna.historyT,
                     StatsView.words => app.dna.wordMap,
                     StatsView.data => app.calm.dataT,
+                    StatsView.notes => app.dna.notesT,
                     StatsView.main => spk.segStats,
                   },
                   sub: v == StatsView.main ? t.tabSoul : null,

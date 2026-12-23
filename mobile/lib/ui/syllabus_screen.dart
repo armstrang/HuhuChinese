@@ -22,6 +22,7 @@ import 'focus.dart' show Capsule;
 import 'glass.dart';
 import 'gram_kit.dart' show GramList;
 import 'huhu_tour_overlay.dart';
+import 'home14.dart' show BctLevelSwitch;
 import 'icons.dart';
 import 'live.dart' show lowRoom;
 import 'kit.dart';
@@ -524,14 +525,18 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     );
   }
 
-  /// every level in one row, one tap each: HSK 0–6 or BCT A · B
+  /// every HSK level in one row, one tap each; BCT A | B is the switch of its Home
   Widget _levels(Pal p, SyllabusCopy copy, bool isBct) {
-    final items = isBct
-        ? [
-            for (final bk in const ['a', 'b'])
-              (label: 'BCT ${bk.toUpperCase()}', text: bk.toUpperCase(), on: _selectedBct == bk, done: false, tap: () => _selectBct(bk)),
-          ]
-        : [
+    if (isBct) {
+      return Align(
+        alignment: Alignment.centerRight,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Center(widthFactor: 1, child: BctLevelSwitch(book: _selectedBct, onPick: _selectBct)),
+        ),
+      );
+    }
+    final items = [
             for (var lv = 0; lv <= 6; lv++)
               (
                 label: lv == 0 ? copy.stage0Tab : 'HSK $lv',
@@ -554,7 +559,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
               final pk = Th.pal(c);
               return Row(
                 children: [
-                  ExcludeSemantics(child: Text(isBct ? 'BCT' : 'HSK', style: F.s(15, w: FontWeight.w800, c: pk.fg))),
+                  ExcludeSemantics(child: Text('HSK', style: F.s(15, w: FontWeight.w800, c: pk.fg))),
                   const SizedBox(width: 8),
                   for (final it in items)
                     Expanded(
@@ -1220,6 +1225,16 @@ class _HskChapterPageState extends State<_HskChapterPage> {
           bottom: ready && l == null
               ? Text(t.lsNoLesson, textAlign: TextAlign.center, style: F.s(14, c: p.soft))
               : BottomAct(
+                  // the open tab's own practice: always the quiet link under the lesson (mock a3)
+                  link: switch (_tab) {
+                    1 => '${copy.trainVocab}${live.wordsDone ? ' ✓' : ''}',
+                    2 => '${copy.trainGrammar}${live.grammarDone ? ' ✓' : ''}',
+                    _ => null,
+                  },
+                  onLink: () {
+                    Navigator.of(context).pop();
+                    _tab == 1 ? _hskWords(ch) : _hskGrammar(ch);
+                  },
                   label: ctaLabel,
                   onTap: l == null
                       ? null
@@ -1459,89 +1474,10 @@ class _HskChapterPageState extends State<_HskChapterPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _trainRow(
-          p,
-          han: '词',
-          label: copy.trainVocab,
-          done: live.wordsDone,
-          onTap: () {
-            Navigator.of(context).pop();
-            _hskWords(ch);
-          },
-        ),
-        for (final w in words)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: p.cardC,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: p.line),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: p.surface,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: p.line),
-                      ),
-                      child: Text(w.h, style: F.s(22, family: F.hz, w: FontWeight.w700, c: p.fg)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(w.p, style: F.s(14.5, w: FontWeight.w700, c: th.acc)),
-                          const SizedBox(height: 2),
-                          Text(app.m1(w), style: F.s(13.5, w: FontWeight.w600, c: p.fg, h: 1.35)),
-                        ],
-                      ),
-                    ),
-                    Spk(w.h, pinyin: w.p, size: 36),
-                    WriteBtn(w.h, pinyin: w.p, meaning: app.m1(w), size: 34),
-                  ],
-                ),
-                if (w.z.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: p.surface,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(copy.exampleLabel, style: F.s(11, w: FontWeight.w700, c: p.soft)),
-                              const SizedBox(height: 2),
-                              Text(w.z, style: F.s(15, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35)),
-                              if (app.tr(w).isNotEmpty) ...[
-                                const SizedBox(height: 2),
-                                Text(app.tr(w), style: F.s(12.5, c: p.soft, h: 1.35)),
-                              ],
-                            ],
-                          ),
-                        ),
-                        Spk(w.z, size: 32),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+        WordRows([
+          for (final w in words)
+            (h: w.h, p: w.p, m: app.m1(w), z: w.z, tr: app.tr(w)),
+        ]),
         // Optional Root Stroke Boost
         if (ch.rootChars.isNotEmpty) ...[
           const SizedBox(height: 6),
@@ -1605,14 +1541,6 @@ class _HskChapterPageState extends State<_HskChapterPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GramList(ch.grammar),
-        const SizedBox(height: 6),
-        QuietLink(
-          '${copy.trainGrammar}${live.grammarDone ? ' ✓' : ''}',
-          onTap: () {
-            Navigator.of(context).pop();
-            _hskGrammar(ch);
-          },
-        ),
       ],
     );
   }
@@ -1727,7 +1655,13 @@ class _BctModulePageState extends State<_BctModulePage> {
     return _StudyPage(
       title: mod.titleOf(lang),
       sub: 'BCT ${mod.book.toUpperCase()} · M${mod.index}',
-      bottom: BottomAct(label: lessonCta(app, mod.id).$1, onTap: () => out(() => LessonNav.open(app, mod.id))),
+      bottom: BottomAct(
+        label: lessonCta(app, mod.id).$1,
+        onTap: () => out(() => LessonNav.open(app, mod.id)),
+        // the tab's own practice, always the quiet link under the lesson (mock a3)
+        link: _tab == 0 ? '${copy.trainVocab}${mp.wordsDone ? ' ✓' : ''}' : '${copy.trainGrammar}${mp.grammarDone ? ' ✓' : ''}',
+        onLink: () => out(() => _tab == 0 ? _bctWords(mod) : _bctGrammar(mod)),
+      ),
       children: [
         SegPill(
           items: [copy.tabVocab, copy.tabGrammar],
@@ -1739,68 +1673,13 @@ class _BctModulePageState extends State<_BctModulePage> {
         ),
         const SizedBox(height: 12),
         if (_tab == 0) ...[
-          _trainRow(p, han: '词', label: copy.trainVocab, sub: '${mp.wordsHeld}/${mp.wordsTotal}', done: mp.wordsDone, onTap: () => out(() => _bctWords(mod))),
           _trainRow(p, han: '说', label: copy.trainMission, done: mp.missionDone, onTap: () => out(() => _bctMission(mod))),
-                      for (final w in mod.core)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: p.cardC,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: p.line),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text('${w.h}  ${w.p}', style: F.s(16.5, family: F.hz, w: FontWeight.w700, c: p.fg)),
-                                        const SizedBox(height: 2),
-                                        Text(w.t[lang] ?? w.t['en'] ?? w.t['id'] ?? '', style: F.s(13.5, c: p.soft, h: 1.35)),
-                                      ],
-                                    ),
-                                  ),
-                                  Spk(w.h, pinyin: w.p, size: 36),
-                                  WriteBtn(w.h, pinyin: w.p, meaning: w.t[lang] ?? w.t['en'] ?? '', size: 34),
-                                ],
-                              ),
-                              if (w.z != null && w.z!.isNotEmpty) ...[
-                                const SizedBox(height: 8),
-                                Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(12)),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(w.z!, style: F.s(14.5, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35)),
-                                            if ((w.x?[lang] ?? w.x?['en'] ?? '').isNotEmpty) ...[
-                                              const SizedBox(height: 2),
-                                              Text(w.x?[lang] ?? w.x?['en'] ?? '', style: F.s(12.5, c: p.soft)),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
-                                      Spk(w.z!, size: 30),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        )
+          WordRows([
+            for (final w in mod.core)
+              (h: w.h, p: w.p, m: w.t[lang] ?? w.t['en'] ?? w.t['id'] ?? '', z: w.z ?? '', tr: w.x?[lang] ?? w.x?['en'] ?? ''),
+          ]),
         ] else ...[
           GramList(mod.grammar),
-          const SizedBox(height: 6),
-          QuietLink('${copy.trainGrammar}${mp.grammarDone ? ' ✓' : ''}', onTap: () => out(() => _bctGrammar(mod))),
         ],
       ],
     );
@@ -2299,5 +2178,98 @@ class TermLine extends StatelessWidget {
         Expanded(child: Text(text, style: F.s(12, c: p.soft, h: 1.3))),
       ],
     );
+  }
+}
+
+/// the words of a chapter or a module as one list: the hanzi, how it sounds, what it means; a tap opens the sentence
+/// it lives in and the way to write it (mock a3)
+class WordRows extends StatefulWidget {
+  final List<({String h, String p, String m, String z, String tr})> words;
+  const WordRows(this.words, {super.key});
+  @override
+  State<WordRows> createState() => _WordRowsState();
+}
+
+class _WordRowsState extends State<WordRows> {
+  /// the first one stands open and shows what a tap does
+  int? open = 0;
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return CalmList([
+      for (final (i, w) in widget.words.indexed)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    expanded: open == i,
+                    child: Press(
+                    onTap: () => setState(() => open = open == i ? null : i),
+                    scale: .99,
+                    label: '${w.h}, ${w.p}, ${w.m}',
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 13, 4, 13),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 74,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(w.h, locale: const Locale('zh', 'CN'), style: F.s(26, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.2)),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(w.m, style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.3)),
+                                Text(w.p, style: F.s(16, c: p.soft, h: 1.3)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    ),
+                  ),
+                ),
+                Spk(w.h, pinyin: w.p, size: 40),
+                const SizedBox(width: 8),
+              ],
+            ),
+            AnimatedSize(
+              duration: motion(context, MD.base),
+              alignment: Alignment.topCenter,
+              child: open != i
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(104, 0, 8, 14),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (w.z.isNotEmpty)
+                                  Text(w.z, locale: const Locale('zh', 'CN'), style: F.s(18, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.4)),
+                                if (w.tr.isNotEmpty) Text(w.tr, style: F.s(16, c: p.soft, h: 1.4)),
+                              ],
+                            ),
+                          ),
+                          if (w.z.isNotEmpty) Spk(w.z, size: 40),
+                          WriteBtn(w.h, pinyin: w.p, meaning: w.m, size: 40),
+                        ],
+                      ),
+                    ),
+            ),
+          ],
+        ),
+    ]);
   }
 }

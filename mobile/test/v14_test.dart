@@ -314,7 +314,7 @@ void main() {
     expect(lay.b.skip(1).any((k) => find.text(nm(k)).evaluate().isNotEmpty), isTrue);
     await expectLater(find.byType(XueCiApp), matchesGoldenFile('v14/city-slide.png'));
     // the other book: a city of 75 buildings
-    await t.tap(find.descendant(of: city, matching: find.text(app.t.bsBook('B'))));
+    await t.tap(find.descendant(of: city, matching: find.text('B')));
     for (var i = 0; i < 40; i++) {
       await t.pump(const Duration(milliseconds: 50));
     }

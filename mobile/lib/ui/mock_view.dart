@@ -60,19 +60,14 @@ class _MockIntro extends StatelessWidget {
 
     return CalmPage(
       title: title,
-      bottom: BottomAct(label: t.mkStart, onTap: app.runner.mockStart),
+      bottom: BottomAct(
+        label: t.mkStart,
+        onTap: app.runner.mockStart,
+        link: m.short ? d.toFull : d.toShort,
+        onLink: () => app.runner.mockLength(!m.short),
+      ),
       children: [
-        SkySay('${d.qs(n)}\n${d.mins((m.sec / 60).round())}'),
-        const SizedBox(height: 6),
-        SegPill(
-          wide: true,
-          height: 48,
-          items: [t.mkLenFull, t.mkLenShort],
-          selected: m.short ? 1 : 0,
-          label: title,
-          onSelect: (i) => app.runner.mockLength(i == 1),
-        ),
-        const SizedBox(height: 12),
+        SkySay('${d.qs(n)}\n${d.about((m.sec / 60).round())}', sub: m.short ? d.shortOne : d.fullOne),
         if (bct)
           CalmList([
             row(null, t.mkBctSecAll, d.outOf(max), off: false),

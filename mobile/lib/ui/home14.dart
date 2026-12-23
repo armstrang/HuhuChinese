@@ -547,7 +547,10 @@ class _Coin extends StatelessWidget {
 /// HSK | BCT: a lens on a spring that can also be dragged
 /// BCT A or B, beside the world switch: the card, the tiles, the map and the practice follow it
 class BctLevelSwitch extends StatelessWidget {
-  const BctLevelSwitch({super.key});
+  /// a page that keeps its own choice; none = the app's (Home, the map)
+  final String? book;
+  final ValueChanged<String>? onPick;
+  const BctLevelSwitch({super.key, this.book, this.onPick});
   @override
   Widget build(BuildContext context) {
     // Th.of: a change of the app (the level) builds it again under the const head
@@ -561,13 +564,13 @@ class BctLevelSwitch extends StatelessWidget {
         const SizedBox(width: 8),
         SegPill(
           items: const ['A', 'B'],
-          selected: app.bctBook == 'b' ? 1 : 0,
+          selected: (book ?? app.bctBook) == 'b' ? 1 : 0,
           height: 36,
           onSky: true,
           label: app.t.bwBookL,
           onSelect: (i) {
             Hx.tick();
-            app.setBctBook(i == 1 ? 'b' : 'a');
+            (onPick ?? app.setBctBook)(i == 1 ? 'b' : 'a');
           },
         ),
       ],

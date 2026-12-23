@@ -506,8 +506,8 @@ class _PaperState extends State<PaperScreen> {
           constraints: BoxConstraints(maxWidth: sideBySide ? 1180 : 720),
           child: Column(
             children: [
-              // the result is a page of its own (its head scrolls with it)
-              if (ph != _Ph.result)
+              // the opening and the result are pages of their own (its head scrolls with it)
+              if (ph != _Ph.result && ph != _Ph.intro)
               Padding(
                 padding: const EdgeInsets.fromLTRB(6, 6, 16, 0),
                 child: Row(
@@ -520,7 +520,7 @@ class _PaperState extends State<PaperScreen> {
                         width: 48,
                         height: 48,
                         child: Center(
-                          child: Icon2(ph == _Ph.result || ph == _Ph.intro ? I.back : I.close, size: 20, color: pk.fg, width: 2.2),
+                          child: Icon2(I.close, size: 20, color: pk.fg, width: 2.2),
                         ),
                       ),
                     ),
@@ -614,8 +614,7 @@ class _PaperState extends State<PaperScreen> {
 
   // the opening: the paper's sections, full or short, the rules
   Widget _intro(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
+    final p = Th.pal(context);
     final t = app.t;
     final r = run;
     // Audit 14 Dec (I12): no paper for this level is said as such (it used to say the voice was missing), with a way back
@@ -625,88 +624,45 @@ class _PaperState extends State<PaperScreen> {
         bottom: MainBtn(t.back, wide: true, onTap: () => app.go(app.backTarget())),
       );
     }
+    final d = app.dna;
     final noTts = !app.lm.ttsReady();
-    final prev = app.lm.mocks.where((x) => x[1] == L).toList();
-    return _frame([
-      Text(paperBct(L) ? t.ppBctIntro : t.mkIntro, style: F.s(16, c: p.skyInk().soft, h: 1.45)),
-      const SizedBox(height: 14),
-      SegPill(
-        wide: true,
-        height: 48,
-        items: [t.mkLenFull, t.mkLenShort],
-        selected: short ? 1 : 0,
-        label: t.mkIntroT(L),
-        onSelect: (i) => setState(() {
-          short = i == 1;
+    final last = app.lm.mocks.where((x) => x[1] == L).lastOrNull;
+    final n = r.secs.fold(0, (a, s) => a + s.n);
+    final min = r.secs.fold(0, (a, s) => a + (s.sec / 60).round());
+    return CalmPage(
+      title: paperBct(L) ? (L == 101 ? t.ppBctA : t.ppBctB) : t.mkIntroT(L),
+      onBack: _back,
+      bottom: BottomAct(
+        label: t.mkStart,
+        onTap: _start,
+        link: short ? d.toFull : d.toShort,
+        onLink: () => setState(() {
+          short = !short;
           _build();
         }),
       ),
-      const SizedBox(height: 14),
-      for (final s in r.secs) ...[
-        Paper(
-          radius: 20,
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          child: Row(
-            children: [
-              Text(
-                _secZh(s.k),
-                style: F.s(18, family: F.hz, w: FontWeight.w700, c: th.acc),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      L10.text(t.partN[s.k]),
-                      style: F.s(15.5, w: FontWeight.w700, c: p.fg),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      t.mkRows(s.n, (s.sec / 60).round()),
-                      style: F.s(13, c: p.soft, feat: F.tab),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
+      children: [
+        SkySay('${d.qs(n)}\n${d.about(min)}', sub: short ? d.shortOne : d.fullOne),
+        CalmList([
+          for (final s in r.secs)
+            CalmRow(han: _secZh(s.k).characters.first, title: L10.text(t.partN[s.k]), sub: '${d.qs(s.n)}, ${d.mins((s.sec / 60).round())}'),
+        ], indent: true),
+        const SizedBox(height: 14),
+        if (noTts) _line(t.mkNoTts, warn: true),
+        _line('${maxPlays >= paperPlaysFree ? t.ppPlaysFree : t.ppPlays(maxPlays)}${maxPlays > paperPlaysOfficial(L) ? ' ${t.ppPlaysEasy(paperPlaysOfficial(L))}' : ''}'),
+        _line(t.ppNoBack),
+        _line(d.ourOwn2),
+        if (last != null) _line(d.lastTime((last[2] as num).round(), (last[3] as num).round(), app.dateS(app.tDate(last[0] as num)))),
       ],
-      const SizedBox(height: 8),
-      _note(t.ppNoBack),
-      _note(maxPlays >= paperPlaysFree ? t.ppPlaysFree : t.ppPlays(maxPlays)),
-      if (maxPlays > paperPlaysOfficial(L)) _note(t.ppPlaysEasy(paperPlaysOfficial(L))),
-      if (r.secs.any((s) => s.pages.any((g) => g.u.img.isNotEmpty))) _note(t.ppNoPic),
-      if (noTts) _note(t.mkNoTts, warn: true),
-      if (prev.isNotEmpty) ...[
-        const SizedBox(height: 8),
-        Text(t.mkLast(prev.last[2], prev.last[3], app.dateS(app.tDate(prev.last[0] as num))), style: F.s(13, c: p.soft)),
-      ],
-    ], bottom: GoBtn(label: t.mkStart, wide: true, icon: I.chevRight, onTap: _start));
+    );
   }
 
-  Widget _note(String s, {bool warn = false}) {
+  /// a quiet line under the list
+  Widget _line(String s, {bool warn = false}) {
     final p = Th.pal(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 7, right: 10),
-            child: Container(
-              width: 5,
-              height: 5,
-              decoration: BoxDecoration(color: warn ? p.bad : p.mute, shape: BoxShape.circle),
-            ),
-          ),
-          Expanded(
-            child: Text(s, style: F.s(13.5, c: warn ? p.bad : p.soft, h: 1.4)),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+      child: Text(s, style: F.s(16, c: warn ? p.bad : p.soft, h: 1.45)),
     );
   }
 
@@ -714,9 +670,7 @@ class _PaperState extends State<PaperScreen> {
   String _secZh(String k) => k == 'write' && L == 102 ? '写作' : (const {'listen': '听力', 'read': '阅读', 'write': '书写'}[k] ?? '');
 
   Widget _secIntro(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+    final t = app.t, d = app.dna;
     final r = run!;
     final s = r.sec;
     final parts = <PPart>[];
@@ -724,60 +678,33 @@ class _PaperState extends State<PaperScreen> {
       if (!parts.contains(pg.part)) parts.add(pg.part);
     }
     int count(PPart part) => s.pages.where((x) => x.part == part).fold(0, (a, x) => a + x.n);
-    return _frame([
-      Text(
-        t.mkPartT(r.si + 1, r.secs.length),
-        style: F.s(13, w: FontWeight.w700, c: p.soft),
-      ),
-      const SizedBox(height: 6),
-      Row(
-        children: [
-          Text(
-            _secZh(s.k),
-            style: F.s(30, family: F.hz, w: FontWeight.w700, c: th.acc),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              L10.text(t.partN[s.k]),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg),
+    return Column(
+      children: [
+        Expanded(
+          child: HeadScroll(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SkySay(
+                  '${d.qs(s.n)}\n${d.mins((s.sec / 60).round())}',
+                  over: '${t.mkPartT(r.si + 1, r.secs.length)}: ${_secZh(s.k)}',
+                ),
+                CalmList([
+                  for (final part in parts) CalmRow(title: part.zh, hanTitle: true, sub: '第${'一二三四五'[part.no - 1]}部分', end: '${count(part)}'),
+                ]),
+                const SizedBox(height: 14),
+                if (r.si > 0) _line(t.ppNoBack),
+              ],
             ),
           ),
-        ],
-      ),
-      const SizedBox(height: 6),
-      Text(t.mkTime((s.sec / 60).round()), style: F.s(14, c: p.soft)),
-      const SizedBox(height: 16),
-      for (final part in parts) ...[
-        Paper(
-          radius: 18,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Row(
-            children: [
-              Text(
-                '第${'一二三四五'[part.no - 1]}部分',
-                style: F.s(14, family: F.hz, w: FontWeight.w700, c: p.soft),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  part.zh,
-                  style: F.s(15, family: F.hz, w: FontWeight.w600, c: p.fg),
-                ),
-              ),
-              Text(
-                '${count(part)}',
-                style: F.s(15, w: FontWeight.w800, c: p.fg, feat: F.tab),
-              ),
-            ],
-          ),
         ),
-        const SizedBox(height: 8),
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 14),
+          child: GoBtn(label: t.mkPartGo, wide: true, onTap: _openSection),
+        ),
       ],
-      if (r.si > 0) _note(t.ppNoBack),
-    ], bottom: GoBtn(label: t.mkPartGo, wide: true, icon: I.chevRight, onTap: _openSection));
+    );
   }
 
   // ---------------------------------------------------------------- one page

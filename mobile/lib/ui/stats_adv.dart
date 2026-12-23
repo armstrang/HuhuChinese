@@ -16,8 +16,8 @@ import 'kit.dart';
 import 'theme.dart';
 
 class StudyHistory extends StatefulWidget {
-  final VoidCallback onWords;
-  const StudyHistory({super.key, required this.onWords});
+  final VoidCallback onWords, onNotes;
+  const StudyHistory({super.key, required this.onWords, required this.onNotes});
   @override
   State<StudyHistory> createState() => _StudyHistoryState();
 }
@@ -68,7 +68,10 @@ class _StudyHistoryState extends State<StudyHistory> {
         _calendar(context, adv),
         const SizedBox(height: 12),
         _right(context, adv),
-        CalmList([CalmRow(title: d.wordMap, onTap: widget.onWords)]),
+        CalmList([
+          CalmRow(title: d.wordMap, onTap: widget.onWords),
+          CalmRow(title: d.notesT, sub: d.notesD, onTap: widget.onNotes),
+        ]),
       ],
     );
   }

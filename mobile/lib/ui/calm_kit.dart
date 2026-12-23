@@ -393,6 +393,52 @@ class CalmRow extends StatelessWidget {
   }
 }
 
+/// one of a few ways to do the same thing: a hanzi, its name, a line, a mark on the one chosen
+class PickRow extends StatelessWidget {
+  final String han, title, sub;
+  final bool on;
+  final VoidCallback onTap;
+  const PickRow({super.key, required this.han, required this.title, required this.sub, required this.on, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    return Press(
+      onTap: onTap,
+      scale: .985,
+      selected: on,
+      label: '$title, $sub',
+      child: CalmRow(
+        han: han,
+        title: title,
+        sub: sub,
+        trailing: Container(
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: on ? th.acc : null,
+            border: on ? null : Border.all(color: p.soft.withValues(alpha: .7), width: 1.6),
+          ),
+          child: on ? Center(child: Icon2(I.check, size: 15, color: p.onAcc, width: 3)) : null,
+        ),
+      ),
+    );
+  }
+}
+
+/// a quiet line under a list or an opening
+class QuietLine extends StatelessWidget {
+  final String text;
+  final Color? color;
+  const QuietLine(this.text, {super.key, this.color});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+    child: Text(text, style: F.s(16, c: color ?? Th.pal(context).soft, h: 1.45)),
+  );
+}
+
 /// the result of a test: one large number, the verdict, a bar with the line to cross
 class ScoreHero extends StatelessWidget {
   final int value, max;

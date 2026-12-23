@@ -198,7 +198,7 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
 bool _showTabs(BuildContext context) {
   final s = app.screen;
   final kb = MediaQuery.viewInsetsOf(context).bottom > 80;
-  return !const ['session', 'placement', 'bt', 'hkrun', 'shadowing', 'bctshadow', 'paper', 'syllabus', 'lesson', 'settings'].contains(s) &&
+  return !const ['session', 'placement', 'bt', 'hkrun', 'shadowing', 'bctshadow', 'paper', 'syllabus', 'lesson', 'settings', 'ear'].contains(s) &&
       !(s == 'talk' && app.talkActive) &&
       !(s == 'dailytalk' && app.dailyTalkActive) &&
       !kb &&
@@ -227,7 +227,7 @@ bool get runLive {
 /// switch (with large text the room is under the practices, so it stays low)
 bool toastOnSky(BuildContext c) => !runLive && app.screen == 'home' && !homeBig(c) && !lowRoom(c);
 
-bool toastOnTop() => runLive || const ['session', 'syllabus', 'laoshi', 'paper', 'grammar'].contains(app.screen);
+bool toastOnTop() => runLive || const ['session', 'syllabus', 'laoshi', 'paper', 'grammar', 'ear', 'placement', 'bt'].contains(app.screen);
 
 class Shell extends StatefulWidget {
   const Shell({super.key});

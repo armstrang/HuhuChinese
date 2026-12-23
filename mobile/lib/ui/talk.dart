@@ -21,6 +21,7 @@ import '../app/talk/recognition.dart';
 import '../i18n/l10.dart';
 import 'calm_kit.dart';
 import 'glass.dart';
+import 'home14.dart' show BctLevelSwitch;
 import 'icons.dart';
 import 'kit.dart';
 import 'motion.dart';
@@ -958,13 +959,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     return [
       Align(
         alignment: Alignment.centerLeft,
-        child: SegPill(
-          items: const ['BCT A', 'BCT B'],
-          selected: _shBook == 'b' ? 1 : 0,
-          onSky: true,
-          label: t.bwBookL,
-          onSelect: (i) => setState(() => _shBook = i == 1 ? 'b' : 'a'),
-        ),
+        child: BctLevelSwitch(book: _shBook, onPick: (b) => setState(() => _shBook = b)),
       ),
       const SizedBox(height: 14),
       Paper(

@@ -176,14 +176,10 @@ mixin L10Keys {
   String get btFailT => s('btFailT');
   String btGo(Object? a0) => f('btGo', [a0]);
   String get btGrow => s('btGrow');
-  String get btIntro2 => s('btIntro2');
-  String btIntroT(Object? a0) => f('btIntroT', [a0]);
   String get btNotOpen => s('btNotOpen');
   String btPass(Object? a0, Object? a1) => f('btPass', [a0, a1]);
   String get btPassT => s('btPassT');
   String get btPractice => s('btPractice');
-  String get btQuality => s('btQuality');
-  String btRule(Object? a0) => f('btRule', [a0]);
   String btScore(Object? a0, Object? a1) => f('btScore', [a0, a1]);
   String get btT => s('btT');
   String btToast(Object? a0) => f('btToast', [a0]);
@@ -897,12 +893,8 @@ mixin L10Keys {
   String get mkGo => s('mkGo');
   String get mkHistT => s('mkHistT');
   String get mkIdk => s('mkIdk');
-  String get mkIntro => s('mkIntro');
   String mkIntroT(Object? a0) => f('mkIntroT', [a0]);
-  String mkLast(Object? a0, Object? a1, Object? a2) => f('mkLast', [a0, a1, a2]);
   String get mkLeave => s('mkLeave');
-  String get mkLenFull => s('mkLenFull');
-  String get mkLenShort => s('mkLenShort');
   String mkNeed(Object? a0, Object? a1) => f('mkNeed', [a0, a1]);
   String get mkNoTts => s('mkNoTts');
   String get mkNone => s('mkNone');
@@ -996,7 +988,6 @@ mixin L10Keys {
   String get ppBctA => s('ppBctA');
   String get ppBctB => s('ppBctB');
   String get ppBctEsGuide => s('ppBctEsGuide');
-  String get ppBctIntro => s('ppBctIntro');
   String get ppBctNoPass => s('ppBctNoPass');
   String get ppCellDone => s('ppCellDone');
   String get ppCellFlag => s('ppCellFlag');
@@ -1019,7 +1010,6 @@ mixin L10Keys {
   String get ppMtHow => s('ppMtHow');
   String get ppNext => s('ppNext');
   String get ppNoBack => s('ppNoBack');
-  String get ppNoPic => s('ppNoPic');
   String get ppOrdClear => s('ppOrdClear');
   String get ppOrdHint => s('ppOrdHint');
   String get ppPick => s('ppPick');
@@ -1068,15 +1058,11 @@ mixin L10Keys {
   String ptDone(Object? a0) => f('ptDone', [a0]);
   String get ptGoal => s('ptGoal');
   String get ptIdkNote => s('ptIdkNote');
-  String get ptIntro => s('ptIntro');
-  String get ptIntro2 => s('ptIntro2');
-  String get ptIntroT => s('ptIntroT');
   String get ptListenM => s('ptListenM');
   String get ptLvT => s('ptLvT');
   String ptLvWhy(Object? a0, Object? a1, Object? a2) => f('ptLvWhy', [a0, a1, a2]);
   String get ptNext => s('ptNext');
   String get ptNoTts => s('ptNoTts');
-  String get ptOnce => s('ptOnce');
   String get ptOrderNote => s('ptOrderNote');
   String get ptPer => s('ptPer');
   String get ptRead => s('ptRead');
@@ -1340,7 +1326,6 @@ mixin L10Keys {
   String streakU(Object? a0) => f('streakU', [a0]);
   Map<String, dynamic> get strike => (v('strike') as Map?)?.cast<String, dynamic>() ?? const {};
   String get strikeNoTts => s('strikeNoTts');
-  String get strikeQ => s('strikeQ');
   String get strikeSkip => s('strikeSkip');
   String strikeTime(Object? a0) => f('strikeTime', [a0]);
   String strkBest(Object? a0) => f('strkBest', [a0]);

@@ -22,12 +22,15 @@ import 'focus.dart';
 import 'glass.dart';
 import 'home.dart' show LevelLens;
 import 'icons.dart';
-import 'kit.dart' show FillBar, Paper;
+import 'kit.dart' show FillBar, GoBtn, Paper;
 import 'run_view.dart' show tName;
 import 'stats_adv.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
+import 'sheet.dart';
+import 'calm_kit.dart';
+import 'backup_sheet.dart' show bkCloudSub, openBackup;
 
 class StatsScreen extends StatefulWidget {
   final bool embedded;
@@ -37,11 +40,11 @@ class StatsScreen extends StatefulWidget {
 }
 
 /// what the page shows: the answer (what to do today and where you stand), the history behind it, every word, the data
-enum StatsView { main, more, words, data }
+enum StatsView { main, more, words, data, notes }
 
 class StatsScreenState extends State<StatsScreen> {
   /// kept while the app runs, back to [StatsView.main] when the page is left
-  StatsView view = rsOpen ? StatsView.data : StatsView.main;
+  StatsView view = rsOpen ? StatsView.notes : StatsView.main;
 
   /// the page now open, for the header above (the Soul Sea's)
   static final sub = ValueNotifier(StatsView.main);
@@ -50,7 +53,6 @@ class StatsScreenState extends State<StatsScreen> {
     sub.value = v;
     setState(() {
       view = v;
-      confirm = hist = false;
       sel = null;
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
@@ -67,13 +69,12 @@ class StatsScreenState extends State<StatsScreen> {
 
   bool _back() {
     if (view == StatsView.main || !_here) return false;
-    _show(view == StatsView.words ? StatsView.more : StatsView.main);
+    _show(view == StatsView.words || view == StatsView.notes ? StatsView.more : StatsView.main);
     return true;
   }
 
   int lv = app.level;
   String? sel;
-  bool confirm = false, hist = false;
   bool mcOpen = false;
   static bool rsOpen = false;
   final _scroll = ScrollController();
@@ -139,24 +140,9 @@ class StatsScreenState extends State<StatsScreen> {
               const SizedBox(height: 12),
             ],
             if (view == StatsView.main) _StatsMain(onShow: _show),
-            if (view == StatsView.data) ...[
-              Glass(
-                radius: 22,
-                padding: const EdgeInsets.all(2),
-                child: LevelLens(
-                  level: lv,
-                  onPick: (l) => setState(() {
-                    lv = l;
-                    confirm = false;
-                  }),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Paper(child: _foot(context)),
-              const SizedBox(height: 14),
-              const _Insights(),
-            ],
-            if (view == StatsView.more) StudyHistory(onWords: () => _show(StatsView.words)),
+            if (view == StatsView.data) ..._data(context),
+            if (view == StatsView.notes) const _Insights(),
+            if (view == StatsView.more) StudyHistory(onWords: () => _show(StatsView.words), onNotes: () => _show(StatsView.notes)),
             if (view == StatsView.words) ...[
             Glass(
               radius: 22,
@@ -166,7 +152,6 @@ class StatsScreenState extends State<StatsScreen> {
                 onPick: (l) => setState(() {
                   lv = l;
                   sel = null;
-                  confirm = false;
                 }),
               ),
             ),
@@ -298,81 +283,74 @@ class StatsScreenState extends State<StatsScreen> {
     );
   }
 
-  Widget _foot(BuildContext context) {
-    final p = Th.pal(context);
-    final t = app.t;
-    if (confirm || hist) {
-      return Glass(
-        solid: true,
-        radius: 18,
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(confirm ? t.rsQ(lv) : t.histQ, style: F.s(14, c: p.fg, h: 1.4)),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(child: GhostBtn(t.cancel, wide: true, onTap: () => setState(() => confirm = hist = false))),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: MainBtn(
-                    confirm ? t.rsYes : t.histYes,
-                    wide: true,
-                    radius: 16,
-                    color: p.bad,
-                    onTap: () {
-                      if (confirm) {
-                        for (final d in app.by(lv)) {
-                          app.lm.stats.remove(d.id);
-                          app.lm.forget(d.id);
-                        }
-                        app.lm.saveStats();
-                        app.runner.reset();
-                        app.toast(t.rsDone(lv));
-                      } else {
-                        app.lm.clearLog();
-                        app.toast(t.histDone);
-                      }
-                      setState(() {
-                        confirm = hist = false;
-                        sel = null;
-                      });
-                      app.changed();
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(app.calm.dataWarn, style: F.s(15, c: p.fg, h: 1.45)),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            Press(
-              onTap: () => setState(() => confirm = true),
-              scale: 1.04,
-              label: t.rsAsk(lv),
-              child: Glass(
-                radius: 999,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                child: Text(t.rsAsk(lv), style: F.s(13, w: FontWeight.w700, c: p.bad)),
-              ),
-            ),
-            GhostBtn(t.histDel, fontSize: 13, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15), onTap: () => setState(() => hist = true)),
-          ],
-        ),
-      ],
-    );
+  /// what can be deleted, after the way to keep it (mock a3): each asks once more in its own sheet
+  List<Widget> _data(BuildContext context) {
+    final t = app.t, d = app.dna;
+    return [
+      SkyBlock(
+        padding: const EdgeInsets.fromLTRB(4, 8, 4, 18),
+        child: Text(d.dataSay, style: F.s(17, w: FontWeight.w600, c: Th.pal(context).fg, h: 1.4)),
+      ),
+      CalmList([CalmRow(title: d.backupNow, sub: app.bkAge() == null ? d.backupNone : bkCloudSub(), onTap: () => openBackup(context))]),
+      CalmH(d.deleteT),
+      CalmList([
+        CalmRow(title: d.redoLevel, sub: d.redoLevelD, onTap: () => _askLevel(context)),
+        CalmRow(title: t.histDel, sub: d.dropLogD, onTap: () => _askLog(context)),
+      ]),
+    ];
   }
+
+  void _askLevel(BuildContext context) {
+    var l = lv;
+    openSheet(context, name: 'redo-level', (c) => StatefulBuilder(
+      builder: (c, set) => SheetBody(
+        title: app.dna.redoLevel,
+        children: [
+          LevelLens(level: l, onPick: (x) => set(() => l = x)),
+          const SizedBox(height: 14),
+          Text(app.t.rsQ(l), style: F.s(16, c: Th.themePal(c).fg, h: 1.45)),
+          const SizedBox(height: 16),
+          GoBtn(
+            label: app.t.rsYes,
+            wide: true,
+            color: Th.themePal(c).bad,
+            onTap: () {
+              Navigator.of(c).pop();
+              for (final w in app.by(l)) {
+                app.lm.stats.remove(w.id);
+                app.lm.forget(w.id);
+              }
+              app.lm.saveStats();
+              app.runner.reset();
+              app.toast(app.t.rsDone(l));
+              app.changed();
+            },
+          ),
+          QuietLink(app.t.cancel, onTap: () => Navigator.of(c).pop()),
+        ],
+      ),
+    ));
+  }
+
+  void _askLog(BuildContext context) => openSheet(context, name: 'drop-log', (c) => SheetBody(
+    title: app.t.histDel,
+    children: [
+      Text(app.t.histQ, style: F.s(16, c: Th.themePal(c).fg, h: 1.45)),
+      const SizedBox(height: 16),
+      GoBtn(
+        label: app.t.histYes,
+        wide: true,
+        color: Th.themePal(c).bad,
+        onTap: () {
+          Navigator.of(c).pop();
+          app.lm.clearLog();
+          app.toast(app.t.histDone);
+          app.changed();
+        },
+      ),
+      QuietLink(app.t.cancel, onTap: () => Navigator.of(c).pop()),
+    ],
+  ));
 }
 
 /// the first page: today's answer with its button, three numbers, the levels, two ways on
