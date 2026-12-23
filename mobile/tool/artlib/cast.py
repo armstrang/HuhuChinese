@@ -252,8 +252,8 @@ def person(k, x=0, y=0, s=1.0, arm="down", legs="stand", mood="smile", flip=Fals
     the hands (centred at the hands, drawn in person units)"""
     SEEN.append("ni" if k.startswith("ni-") else k)
     p = CAST[k]
-    out = [_hair_back(k, p["hair"])]
     sit = legs == "sit"
+    out = [tr(_hair_back(k, p["hair"]), 0, 14) if sit else _hair_back(k, p["hair"])]  # long hair sits down too
     bot = -38 if not sit else -24
     lift = 14 if sit else 0  # the upper body moves down when seated
     if not bust:
@@ -308,7 +308,7 @@ H_OR = "#F39A3D"
 H_CREAM = "#FFF4E2"
 
 
-def _huhu_head():
+def _huhu_head(sleep=False):
     head = ("M0 -25C16 -25 27 -16 27 -3C27 1 30 3 31 6C28 6 26 5 25 6C22 16 12 23 0 23C-12 23 -22 16 -25 6"
             "C-26 5 -28 6 -31 6C-30 3 -27 1 -27 -3C-27 -16 -16 -25 0 -25Z")
     return (circ(-19.5, -21, 9.5, H_OR, 1.8) + circ(19.5, -21, 9.5, H_OR, 1.8)
@@ -319,9 +319,10 @@ def _huhu_head():
             + line("M25.5 -6.5Q21 -6 19 -3.5M26 -0.5Q22 0 20 2M24 5.5Q21 5.5 19.5 7.5", 2.2)
             + f'<ellipse cx="0" cy="11" rx="14" ry="9.5" fill="{H_CREAM}"/>'
             + f'<circle cx="-6.5" cy="10" r="7" fill="{H_CREAM}"/><circle cx="6.5" cy="10" r="7" fill="{H_CREAM}"/>'
-            + f'<ellipse cx="-9.5" cy="-2" rx="3.6" ry="4.1" fill="{INK}"/><ellipse cx="9.5" cy="-2" rx="3.6" ry="4.1" '
-              f'fill="{INK}"/><circle cx="-8.3" cy="-3.6" r="1.3" fill="#fff"/><circle cx="10.7" cy="-3.6" r="1.3" '
-              f'fill="#fff"/>'
+            + (line("M-13.5 -2.5Q-9.5 1.5 -5.5 -2.5M5.5 -2.5Q9.5 1.5 13.5 -2.5", 2) if sleep else
+               f'<ellipse cx="-9.5" cy="-2" rx="3.6" ry="4.1" fill="{INK}"/><ellipse cx="9.5" cy="-2" rx="3.6" ry="4.1" '
+               f'fill="{INK}"/><circle cx="-8.3" cy="-3.6" r="1.3" fill="#fff"/><circle cx="10.7" cy="-3.6" r="1.3" '
+               f'fill="#fff"/>')
             + path("M-3.4 5.4Q0 4 3.4 5.4Q2.6 8.4 0 8.8Q-2.6 8.4 -3.4 5.4Z", "#E57D84", 1)
             + line("M0 8.8V10.4M0 10.4Q-2 13 -4.6 11.6M0 10.4Q2 13 4.6 11.6", 1.2)
             + f'<ellipse cx="-17.5" cy="7" rx="3.6" ry="2.4" fill="#FF8F8F" opacity=".45"/>'
@@ -329,7 +330,7 @@ def _huhu_head():
 
 
 def huhu(x=0, y=0, s=1.0, pose="sit", flip=False):
-    """Huhu sitting (or waving) with its bottom at (x, y); about 56 units tall at s = 1"""
+    """Huhu sitting (waving, or asleep) with its bottom at (x, y); about 56 units tall at s = 1"""
     SEEN.append("huhu")
     tail = path("M16 -6Q30 -4 31 -16Q32 -24 26 -26", "none", 6.4) + line("M16 -6Q30 -4 31 -16Q32 -24 26 -26", 3.6,
                                                                           H_OR)
@@ -342,5 +343,5 @@ def huhu(x=0, y=0, s=1.0, pose="sit", flip=False):
         body += _limb(12, -19, 18, -27, H_OR, 7) + circ(19, -29, 4.8, H_OR, 1.6) + ell(-11, -11, 4, 5, H_OR, 1.6)
     else:
         body += ell(-11, -11, 4, 5, H_OR, 1.6) + ell(11, -11, 4, 5, H_OR, 1.6)
-    body += tr(_huhu_head(), 0, -43, .62)
+    body += tr(_huhu_head(pose == "sleep"), 0, -43, .62)
     return tr(body, x, y, s, flip=flip)

@@ -6,6 +6,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 
 - A new guided lesson for every HSK chapter and BCT module, in six steps that open one after another: words, listening, grammar, reading, speaking and writing. Most steps pass with one mistake to spare, and anything you missed is explained at the end of the step.
 - Speaking: copy the conversation line by line and get a score from 1 to 100 for each line. After three tries you can move on, and only the lines that need it are repeated. Without a working microphone you can still go on without a score.
+- HSK 1 is told in pictures. Each chapter's conversation is a small story you can see, new words are circled in the scene where they appear, three pictures show what the grammar pattern means, and some questions are about a picture. The other levels follow.
 - Lines and questions you missed come back in a review round on later days.
 - Grammar points now show what they are for, an example from the chapter's story and practice.
 - Speaking practice: 120 new HSK 1–3 conversations to shadow, opened after a chapter's speaking step, plus HSKK-style speaking items.

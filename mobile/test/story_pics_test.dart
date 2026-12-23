@@ -62,14 +62,14 @@ const _looks = <_Look>[
   ('big', 'giok', Size(412, 892), 1.6),
 ];
 
-Future<void> _open(WidgetTester t, _Look k, int s6, {bool voice = false, bool sheet = false}) async {
+Future<void> _open(WidgetTester t, _Look k, int s6, {bool voice = false, bool sheet = false, String id = 'h2-01'}) async {
   t.view.physicalSize = k.$3 * 2.625;
   t.view.devicePixelRatio = 2.625;
   t.platformDispatcher.textScaleFactorTestValue = k.$4;
   addTearDown(t.view.reset);
   addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
   StoryPics.preview = true;
-  ArtStore.testIndex = _paths('h2-01');
+  ArtStore.testIndex = _paths(id);
   ArtStore.testRead = (p) async => _pic(p);
   if (voice) {
     Native.I.ttsTest = 'ready';
@@ -78,10 +78,10 @@ Future<void> _open(WidgetTester t, _Look k, int s6, {bool voice = false, bool sh
       Native.I.ttsTest = 'missing';
     });
   }
-  await openLesson(t, 'h2-01', 0, {...sample(), 'hsk16_theme': '"${k.$2}"', 'xc_onb': '1'}, book: _book);
+  await openLesson(t, id, 0, {if (id == 'h2-01') ...sample(), 'hsk16_theme': '"${k.$2}"', 'xc_onb': '1'}, book: _book);
   if (voice) app.ttsTest = true;
   app.note['back'] = app.lm.today();
-  app.note['sl'] = {'h2-01': (LessonMark(d: app.lm.today(), st: 0)..s6 = s6).toJson()};
+  app.note['sl'] = {id: (LessonMark(d: app.lm.today(), st: 0)..s6 = s6).toJson()};
   app.go(sheet ? 'syllabus' : 'lesson');
   await t.pumpWidget(const XueCiApp());
   await _pumps(t);
@@ -245,5 +245,35 @@ void main() {
       await _shot(t, 'see-right-$n');
       await _close(t);
     });
+  }
+
+  // every chapter of the finished levels, in the app (look at them: goldens/story/<chapter>-…)
+  for (final id in [
+    for (final k in (_raw()['ch'] as Map).keys)
+      if ((_raw()['pics'] as List).contains(int.parse('$k'[1]))) '$k',
+  ]) {
+    for (final k in [_looks.first, _looks.last]) {
+      final n = k.$1;
+      testWidgets('$id: its words, pattern and questions, $n', (t) async {
+        await _open(t, k, 0, voice: true, id: id);
+        await _tap(t, app.t.lsStStart);
+        expect(_st(t).phase, StagePhase.seen);
+        await _shot(t, '$id-word-$n');
+        await _close(t);
+        await _open(t, k, 3, id: id);
+        await _tap(t, app.t.lsStStart);
+        expect(find.byType(PatternPics), findsOneWidget);
+        await _shot(t, '$id-pattern-$n');
+        await _tap(t, app.t.lsPolaGo);
+        expect(_st(t).q.kind, QKind.see);
+        await _shot(t, '$id-q-$n');
+        await _close(t);
+        await _open(t, k, 7, id: id);
+        await _tap(t, app.t.lsStStart);
+        expect(_st(t).q.kind, QKind.see);
+        await _shot(t, '$id-see-$n');
+        await _close(t);
+      });
+    }
   }
 }

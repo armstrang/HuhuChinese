@@ -226,5 +226,14 @@ def who(pid):
     return list(cast.SEEN)
 
 
-PANELS = {k[1:].replace("_", "-"): f for k, f in list(globals().items()) if k.startswith("h") and k[1:2].isdigit()}
-PANELS = {("h" + k).replace("hh", "h"): f for k, f in PANELS.items()}
+def marks(pid):
+    """where the picture's words are seen: [(word, x, y, rx, ry)] in units"""
+    stagekit.MARKS.clear()
+    PANELS[pid]()
+    return list(stagekit.MARKS)
+
+
+from . import stagekit, panels_h1  # noqa: E402  (they use the helpers above)
+
+PANELS = {k.replace("_", "-"): f for m in (panels_h1, panels_h1.panels_h1b) for k, f in vars(m).items() if k.startswith("h1_")}
+PANELS.update({k.replace("_", "-"): f for k, f in list(globals().items()) if k.startswith("h2_")})

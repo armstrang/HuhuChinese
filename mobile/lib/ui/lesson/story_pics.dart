@@ -54,10 +54,13 @@ class StoryPics {
   static List<DLine> first(Lesson l) =>
       l.dialogue.isEmpty ? const [] : [for (final d in l.dialogue) if (d.talkId == l.dialogue.first.talkId) d];
 
-  /// the sentence to read with a word: the line of the same picture that says it, else its own example
+  /// the sentence to read with a word: what its picture says (the line of the exchange, or the pattern picture's phrase),
+  /// else its own example
   static (String zh, String tr) sentence(Lesson l, Word w) {
     final m = of(l, w), at = m?.pic;
     if (m != null && m.own) return (w.z, app.tr(w));
+    final p = m != null && m.pic.startsWith('p') ? l.block.patPics.elementAtOrNull((int.tryParse(m.pic.substring(1)) ?? 0) - 1) : null;
+    if (p != null && p.zh.contains(w.h)) return (p.zh, p.trIn(app.lang));
     final said = first(l).where((d) => d.zh.contains(w.h));
     final d = said.where((d) => ofTurn(d) == at).firstOrNull ?? said.firstOrNull;
     return d == null ? (w.z, app.tr(w)) : (d.zh, d.tr);

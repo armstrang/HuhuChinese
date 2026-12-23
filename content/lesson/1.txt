@@ -29,6 +29,34 @@ nkw: 是 同学
 nreply: 她是艾娜，我们是同学。 | Tā shì Ài Nà, wǒmen shì tóngxué. | Dia 艾娜, kami teman sekelas. | She's 艾娜. We're classmates. | เธอคือ 艾娜 เราเป็นเพื่อนร่วมชั้นกัน | Cô ấy là 艾娜, chúng mình là bạn cùng lớp.
 pair: 汉语 汉字
 pair: 认识 知道
+see: 3 | 我学习汉语六个月了。 | 我学习汉语三个月了。 | 我学习汉语六年了。 | Di gelembungnya tertulis 六个月, enam bulan. | The bubble says 六个月, six months. | ในบอลลูนเขียนว่า 六个月 หกเดือน | Trong bóng thoại ghi 六个月, sáu tháng.
+see: 4 | 他们去学校。 | 他们去医院。 | 他们去饭店。 | Panahnya menuju gedung 学校. | The arrow points to the building marked 学校. | ลูกศรชี้ไปที่ตึก 学校 | Mũi tên chỉ về tòa nhà 学校.
+patpic: 他是小学生。 | Tā shì xiǎoxuéshēng. | Dia murid SD | He's a primary school pupil | เขาเป็นนักเรียนประถม | Em ấy là học sinh tiểu học
+patpic: 他是中学生。 | Tā shì zhōngxuéshēng. | Dia murid sekolah menengah | He's a secondary school student | เขาเป็นนักเรียนมัธยม | Cậu ấy là học sinh trung học
+patpic: 她们是大学生。 | Tāmen shì dàxuéshēng. | Mereka mahasiswa | They're university students | พวกเธอเป็นนักศึกษา | Họ là sinh viên đại học
+mark: 汉字 | 1 0.500 0.200 0.111 0.072
+mark: 中文 | 1 0.500 0.200 0.111 0.072
+mark: 你好 | 1 0.233 0.440 0.100 0.061
+mark: 新 | 1
+mark: 对不起 | 1
+mark: 人 | 1 0.500 0.730 0.222 0.161
+mark: 国 | 2 0.500 0.520 0.106 0.106
+mark: 不 | 2
+mark: 中国 | 3 0.172 0.460 0.111 0.061
+mark: 月 | 3 0.839 0.440 0.128 0.061
+mark: 年 | 3
+mark: 天 | 3
+mark: 学习 | 3 0.500 0.200 0.122 0.072
+mark: 汉语 | 3 0.683 0.695 0.067 0.056
+mark: 学校 | 4 0.739 0.440 0.211 0.183
+mark: 来 | 4
+mark: 朋友 | 4 0.306 0.750 0.161 0.139
+mark: 高兴 | 4 0.383 0.740 0.089 0.150
+mark: 谢谢 | 4
+mark: 小学 | p1 0.500 0.250 0.139 0.050
+mark: 小学生 | p1 0.500 0.790 0.094 0.122
+mark: 中学生 | p2 0.500 0.730 0.094 0.150
+mark: 大学生 | p3 0.500 0.725 0.178 0.156
 story: 你明天去学校做什么？ | Nǐ míngtiān qù xuéxiào zuò shénme? | Besok kamu ke kampus untuk apa? | What are you going to do at school tomorrow? | พรุ่งนี้คุณไปโรงเรียนทำอะไร | Mai bạn đến trường làm gì? | A=看电影 | B=学汉语 | C=吃饭 | B
 pick: 2 | 我学习汉语一年了。 | Wǒ xuéxí Hànyǔ yì nián le. | Saya sudah belajar bahasa Mandarin satu tahun. | I have been studying Chinese for a year. | {PHOM}เรียนภาษาจีนมาหนึ่งปีแล้ว{KRAP} | Tôi học tiếng Trung được một năm rồi. | 一年了？你的汉语很好！ | Yì nián le? Nǐ de Hànyǔ hěn hǎo! | Satu tahun? Bahasa Mandarinmu bagus! | A year? Your Chinese is good! | หนึ่งปีแล้วเหรอ ภาษาจีนของคุณดีมากครับ | Một năm rồi à? Tiếng Trung của bạn tốt lắm!
 pick: 2 | 我学习汉语三个星期了。 | Wǒ xuéxí Hànyǔ sān gè xīngqī le. | Saya baru belajar bahasa Mandarin tiga minggu. | I have been studying Chinese for three weeks. | {PHOM}เรียนภาษาจีนมาสามสัปดาห์แล้ว{KRAP} | Tôi học tiếng Trung được ba tuần rồi. | 三个星期？没关系，我们都是同学！ | Sān gè xīngqī? Méi guānxi, wǒmen dōu shì tóngxué! | Tiga minggu? Tidak apa-apa, kita teman sekelas! | Three weeks? No worries, we are classmates! | สามสัปดาห์เหรอ ไม่เป็นไรครับ เราเป็นเพื่อนร่วมชั้นกัน | Ba tuần à? Không sao, chúng ta là bạn cùng lớp mà!
@@ -59,6 +87,34 @@ nkw: 要 吃
 nreply: 好，我想吃！我们再要十个吧。 | Hǎo, wǒ xiǎng chī! Wǒmen zài yào shí gè ba. | Oke, aku mau! Kita pesan sepuluh lagi ya. | OK, I'd love some! Let's order ten more. | ได้เลย เราอยากกิน สั่งเพิ่มอีกสิบลูกเถอะ | Được, mình muốn ăn! Mình gọi thêm mười cái nhé.
 pair: 想 要
 pair: 包子 饺子
+see: 1 | 我想吃面条儿。 | 我想吃包子。 | 我想吃米饭。 | Di gelembungmu ada semangkuk mi: 面条儿. | Your bubble shows a bowl of noodles: 面条儿. | ในบอลลูนมีบะหมี่หนึ่งชาม: 面条儿 | Trong bóng thoại của bạn có tô mì: 面条儿.
+see: 3 | 我要热的。 | 我要冷的。 | 我不要茶。 | Kamu menunjuk teh yang mengepul: 热. | You point at the steaming tea: 热. | คุณชี้ไปที่ชาที่มีควันร้อน: 热 | Bạn chỉ vào tách trà bốc khói: 热.
+patpic: 请坐。 | Qǐng zuò. | Silakan duduk | Please sit down | เชิญนั่ง | Mời ngồi
+patpic: 请喝茶。 | Qǐng hē chá. | Silakan minum teh | Please have some tea | เชิญดื่มชา | Mời uống trà
+patpic: 请吃包子。 | Qǐng chī bāozi. | Silakan makan bakpao | Please have a steamed bun | เชิญกินซาลาเปา | Mời ăn bánh bao
+mark: 面条儿 | 1 0.533 0.240 0.128 0.100
+mark: 吃 | 1 0.533 0.240 0.128 0.100
+mark: 晚饭 | 1
+mark: 杯子 | 1 0.350 0.710 0.056 0.056
+mark: 茶 | 2 0.811 0.280 0.117 0.094
+mark: 喝 | 2 0.811 0.280 0.117 0.094
+mark: 水 | 2 0.233 0.250 0.053 0.067
+mark: 牛奶 | 2 0.331 0.250 0.053 0.067
+mark: 热 | 3 0.572 0.650 0.117 0.100
+mark: 饺子 | 4 0.417 0.195 0.056 0.044
+mark: 包子 | 4 0.517 0.195 0.056 0.044
+mark: 米饭 | 4 0.617 0.200 0.050 0.050
+mark: 鸡蛋 | 4 0.417 0.375 0.050 0.044
+mark: 面包 | 4 0.617 0.380 0.053 0.044
+mark: 午饭 | 4
+mark: 菜 | 4 0.517 0.375 0.050 0.050
+mark: 这些 | 4 0.517 0.375 0.050 0.050
+mark: 不要 | 4 0.656 0.640 0.094 0.111
+mark: 还 | 4
+mark: 做饭 | p1 0.339 0.220 0.117 0.094
+mark: 椅子 | p1 0.583 0.830 0.072 0.106
+mark: 桌子 | p1 0.803 0.840 0.172 0.100
+mark: 早饭 | p3 0.522 0.670 0.106 0.089
 story: 谁请你吃饭？ | Shéi qǐng nǐ chīfàn? | Siapa yang mengajakmu makan? | Who takes you out to eat? | ใครชวนคุณไปกินข้าว | Ai mời bạn đi ăn? | A=王丹 | B=艾娜 | C=苏海蜜 | C
 pick: 1 | 我想喝一杯水。 | Wǒ xiǎng hē yì bēi shuǐ. | Saya mau minum segelas air. | I would like a glass of water. | {PHOM}ขอน้ำเปล่าหนึ่งแก้ว{KRAP} | Tôi muốn uống một cốc nước. | 好的，一杯水。 | Hǎo de, yì bēi shuǐ. | Baik, segelas air. | Sure, a glass of water. | ได้ค่ะ น้ำหนึ่งแก้วค่ะ | Vâng, một cốc nước.
 pick: 1 | 请给我一杯热茶。 | Qǐng gěi wǒ yì bēi rè chá. | Tolong beri saya segelas teh panas. | A cup of hot tea, please. | ขอชาร้อนหนึ่งแก้ว{KRAP} | Cho tôi một cốc trà nóng. | 好的，一杯热茶。 | Hǎo de, yì bēi rè chá. | Baik, segelas teh panas. | Sure, a cup of hot tea. | ได้ค่ะ ชาร้อนหนึ่งแก้วค่ะ | Vâng, một cốc trà nóng.
@@ -90,6 +146,39 @@ nkw: 块 钱
 nreply: 我们还有五十块钱，可以买。 | Wǒmen hái yǒu wǔ shí kuài qián, kěyǐ mǎi. | Kita masih punya lima puluh yuan, cukup untuk beli. | We still have fifty yuan. We can buy them. | เรายังมีเงินอีกห้าสิบหยวน ซื้อได้ | Mình còn năm mươi tệ, mua được.
 pair: 买 卖
 pair: 多少 几
+see: 3 | 苹果一个两块钱。 | 苹果一个五块钱。 | 苹果五个两块钱。 | Di papannya tertulis 一个两块钱: satu apel dua yuan. | The sign says 一个两块钱: one apple is two yuan. | ป้ายเขียนว่า 一个两块钱 ลูกละสองหยวน | Bảng ghi 一个两块钱: một quả hai tệ.
+see: 1 | 我想买苹果。 | 我想买衣服。 | 我想买杯子。 | Yang ada di gelembungmu apel: 苹果. | What's in your bubble is an apple: 苹果. | ในบอลลูนของคุณคือแอปเปิล: 苹果 | Trong bóng thoại của bạn là quả táo: 苹果.
+patpic: 你买什么？ | Nǐ mǎi shénme? | Kamu beli apa? | What are you buying? | คุณซื้ออะไร | Bạn mua gì?
+patpic: 你要几个？ | Nǐ yào jǐ ge? | Kamu mau berapa buah? | How many do you want? | คุณเอากี่ลูก | Bạn lấy mấy quả?
+patpic: 哪个便宜？ | Nǎge piányi? | Yang mana yang murah? | Which one is cheap? | อันไหนถูก | Cái nào rẻ?
+mark: 水果 | 1 0.494 0.620 0.094 0.089
+mark: 苹果 | 1 0.861 0.310 0.094 0.083
+mark: 买 | 1 0.861 0.310 0.094 0.083
+mark: 卖 | 1 0.267 0.640 0.094 0.117
+mark: 东西 | 1 0.322 0.670 0.278 0.072
+mark: 好吃 | 2 0.489 0.640 0.144 0.078
+mark: 这个 | 2 0.489 0.640 0.144 0.078
+mark: 多少 | 2 0.728 0.290 0.072 0.067
+mark: 五 | 3 0.494 0.670 0.211 0.061
+mark: 几 | 3 0.494 0.670 0.211 0.061
+mark: 个 | 3 0.494 0.670 0.211 0.061
+mark: 钱 | 3 0.472 0.465 0.189 0.056
+mark: 块 | 3 0.472 0.465 0.189 0.056
+mark: 两 | 3 0.472 0.465 0.189 0.056
+mark: 一 | 3 0.339 0.670 0.050 0.050
+mark: 六 | 4 0.139 0.300 0.089 0.089
+mark: 号 | 4 0.139 0.300 0.089 0.089
+mark: 那个 | 4 0.139 0.670 0.083 0.083
+mark: 再 | 4
+mark: 便宜 | p3 0.183 0.790 0.139 0.044
+mark: 百 | p3 0.183 0.790 0.139 0.044
+mark: 元 | p3 0.183 0.790 0.139 0.044
+mark: 哪个 | p3 0.183 0.790 0.139 0.044
+mark: 零 | p3 0.183 0.790 0.139 0.044
+mark: 贵 | p3 0.500 0.790 0.100 0.044
+mark: 二 | p3 0.500 0.790 0.100 0.044
+mark: 千 | p3 0.500 0.790 0.100 0.044
+mark: 哪些 | p3 0.339 0.590 0.278 0.117
 story: 苹果多少钱一个？ | Píngguǒ duōshao qián yí ge? | Satu apel berapa harganya? | How much is one apple? | แอปเปิลลูกละเท่าไหร่ | Táo bao nhiêu tiền một quả? | A=一块 | B=两块 | C=十块 | B
 pick: 3 | 不要了，谢谢。 | Bú yào le, xièxie. | Tidak usah, terima kasih. | No, thank you. | ไม่เอาแล้ว{KRAP} ขอบคุณ{KRAP} | Thôi, cảm ơn. | 好，没关系。 | Hǎo, méi guānxi. | Oke, tidak apa-apa. | Okay, no problem. | ได้ครับ ไม่เป็นไรครับ | Được, không sao.
 pick: 3 | 我明天再来买。 | Wǒ míngtiān zài lái mǎi. | Besok saya datang beli lagi. | I will come back tomorrow to buy it. | พรุ่งนี้{PHOM}จะมาซื้ออีก{KRAP} | Mai tôi lại đến mua. | 好的，明天见！ | Hǎo de, míngtiān jiàn! | Baik, sampai besok! | Sure, see you tomorrow! | ได้เลยครับ พรุ่งนี้เจอกันครับ | Được, mai gặp nhé!
@@ -121,6 +210,40 @@ nkw: 点 课
 nreply: 现在两点。我们下午三点有课。 | Xiànzài liǎng diǎn. Wǒmen xiàwǔ sān diǎn yǒu kè. | Sekarang jam dua. Jam tiga sore kita ada kelas. | It's two o'clock. We have class at three this afternoon. | ตอนนี้บ่ายสองโมง บ่ายสามโมงเรามีเรียน | Bây giờ là hai giờ. Ba giờ chiều mình có tiết học.
 pair: 上午 中午 下午
 pair: 半 一半
+see: 2 | 明天星期三。 | 今天星期三。 | 昨天星期三。 | 星期三 ada di kolom 明天, besok. | 星期三 is in the 明天 column: tomorrow. | 星期三 อยู่ในช่อง 明天 พรุ่งนี้ | 星期三 nằm ở cột 明天, ngày mai.
+see: 1 | 现在十点半。 | 现在三点半。 | 现在八点。 | Jarum pendek lewat angka sepuluh, jarum panjang di enam: 十点半. | The short hand is past ten, the long one on six: 十点半. | เข็มสั้นเลยเลขสิบ เข็มยาวชี้เลขหก: 十点半 | Kim ngắn qua số mười, kim dài ở số sáu: 十点半.
+patpic: 上午八点 | shàngwǔ bā diǎn | jam delapan pagi | eight in the morning | แปดโมงเช้า | tám giờ sáng
+patpic: 下午三点 | xiàwǔ sān diǎn | jam tiga sore | three in the afternoon | บ่ายสามโมง | ba giờ chiều
+patpic: 晚上七点 | wǎnshang qī diǎn | jam tujuh malam | seven in the evening | หนึ่งทุ่ม | bảy giờ tối
+mark: 点 | 1 0.500 0.270 0.128 0.128
+mark: 半 | 1 0.500 0.270 0.128 0.128
+mark: 分 | 1 0.500 0.270 0.128 0.128
+mark: 十 | 1 0.500 0.270 0.128 0.128
+mark: 现在 | 1 0.500 0.270 0.128 0.128
+mark: 时间 | 1 0.500 0.270 0.128 0.128
+mark: 时候 | 1 0.500 0.270 0.128 0.128
+mark: 分钟 | 1 0.500 0.270 0.128 0.128
+mark: 上午 | 1 0.125 0.260 0.089 0.094
+mark: 上课 | 1
+mark: 明天 | 2 0.692 0.270 0.100 0.094
+mark: 三 | 2 0.692 0.270 0.100 0.094
+mark: 星期 | 2 0.692 0.270 0.100 0.094
+mark: 今天 | 2 0.500 0.270 0.094 0.089
+mark: 昨天 | 2 0.308 0.270 0.094 0.089
+mark: 今年 | 2 0.500 0.240 0.300 0.122
+mark: 去年 | 2 0.500 0.240 0.300 0.122
+mark: 明年 | 2 0.500 0.240 0.300 0.122
+mark: 日 | 2 0.500 0.240 0.300 0.122
+mark: 岁 | 2
+mark: 下午 | 3 0.500 0.225 0.100 0.100
+mark: 电影院 | 4 0.500 0.140 0.194 0.061
+mark: 见 | 4 0.500 0.750 0.389 0.144
+mark: 早 | p1 0.833 0.310 0.122 0.122
+mark: 八 | p1 0.833 0.310 0.122 0.122
+mark: 上学 | p1 0.594 0.710 0.178 0.161
+mark: 白天 | p2 0.183 0.340 0.139 0.139
+mark: 晚上 | p3 0.183 0.340 0.139 0.139
+mark: 七 | p3 0.833 0.310 0.122 0.122
 story: 你们明天几点见？ | Nǐmen míngtiān jǐ diǎn jiàn? | Besok kalian ketemu jam berapa? | What time are you meeting tomorrow? | พรุ่งนี้พวกคุณเจอกันกี่โมง | Mai các bạn gặp nhau lúc mấy giờ? | A=上午十点半 | B=下午三点 | C=下午两点 | B
 pick: 0 | 现在十点三十五分。 | Xiànzài shí diǎn sānshíwǔ fēn. | Sekarang jam sepuluh lewat tiga puluh lima. | It is 10:35 now. | ตอนนี้สิบโมงสามสิบห้านาที{KRAP} | Bây giờ là mười giờ ba mươi lăm phút. | 好，十点多了。 | Hǎo, shí diǎn duō le. | Oke, sudah lewat jam sepuluh. | Okay, it is past ten. | โอเค สิบโมงกว่าแล้วค่ะ | Được, hơn mười giờ rồi.
 pick: 0 | 我看看，十点半了。 | Wǒ kànkan, shí diǎn bàn le. | Saya lihat dulu, sudah setengah sebelas. | Let me see, it is half past ten. | ขอดูก่อนนะ{KRAPQ} สิบโมงครึ่งแล้ว{KRAP} | Để tôi xem, mười rưỡi rồi. | 好，我知道了。 | Hǎo, wǒ zhīdào le. | Oke, aku tahu sekarang. | Okay, got it. | โอเค รู้แล้วค่ะ | Được, tôi biết rồi.
@@ -151,6 +274,38 @@ nkw: 家 有
 nreply: 我家有四个人：爸爸、妈妈、哥哥和我。 | Wǒ jiā yǒu sì gè rén: bàba, māma, gēge hé wǒ. | Di keluargaku ada empat orang: ayah, ibu, kakak laki-laki, dan aku. | There are four of us: Dad, Mum, my older brother and me. | บ้านเรามีสี่คน พ่อ แม่ พี่ชาย แล้วก็เรา | Nhà mình có bốn người: bố, mẹ, anh trai và mình.
 pair: 哥哥 弟弟
 pair: 姐姐 妹妹
+see: 1 | 我家有四口人。 | 我家有三口人。 | 我家有五口人。 | Hitung orang di fotonya: empat, 四口人. | Count the people in the photo: four, 四口人. | นับคนในรูป: สี่คน 四口人 | Đếm người trong ảnh: bốn, 四口人.
+see: 4 | 他们在家看电视。 | 他们在学校看书。 | 他们在饭店吃饭。 | Mereka duduk di rumah, di depan TV: 电视. | They sit at home in front of the TV: 电视. | พวกเขานั่งอยู่บ้านหน้าทีวี: 电视 | Họ ngồi ở nhà trước tivi: 电视.
+patpic: 我有哥哥。 | Wǒ yǒu gēge. | Aku punya kakak laki-laki | I have an older brother | ฉันมีพี่ชาย | Mình có anh trai
+patpic: 我有姐姐和妹妹。 | Wǒ yǒu jiějie hé mèimei. | Aku punya kakak dan adik perempuan | I have an older and a younger sister | ฉันมีพี่สาวและน้องสาว | Mình có chị gái và em gái
+patpic: 我没有弟弟。 | Wǒ méiyǒu dìdi. | Aku tidak punya adik laki-laki | I don't have a younger brother | ฉันไม่มีน้องชาย | Mình không có em trai
+mark: 爸爸 | 1 0.325 0.370 0.058 0.117
+mark: 妈妈 | 1 0.444 0.380 0.058 0.117
+mark: 妹妹 | 1 0.561 0.400 0.053 0.106
+mark: 女儿 | 1 0.561 0.400 0.053 0.106
+mark: 儿子 | 1 0.675 0.370 0.058 0.117
+mark: 家人 | 1 0.500 0.320 0.267 0.161
+mark: 口 | 1 0.500 0.320 0.267 0.161
+mark: 和 | 1 0.500 0.320 0.267 0.161
+mark: 学生 | 2 0.628 0.730 0.094 0.144
+mark: 老师 | 3 0.139 0.710 0.094 0.156
+mark: 同学 | 3 0.694 0.730 0.189 0.150
+mark: 都 | 3 0.694 0.730 0.189 0.150
+mark: 大家 | 3 0.694 0.730 0.189 0.150
+mark: 男朋友 | 3
+mark: 电视 | 4 0.139 0.450 0.128 0.128
+mark: 饭 | 4 0.617 0.860 0.172 0.056
+mark: 好玩儿 | 4
+mark: 哥哥 | p1 0.656 0.700 0.106 0.167
+mark: 医生 | p1 0.656 0.700 0.106 0.167
+mark: 先生 | p1 0.656 0.700 0.106 0.167
+mark: 工作 | p1 0.656 0.700 0.106 0.167
+mark: 上班 | p1 0.656 0.700 0.106 0.167
+mark: 下班 | p1
+mark: 姐姐 | p2 0.572 0.710 0.094 0.161
+mark: 孩子 | p2 0.783 0.790 0.094 0.122
+mark: 小朋友 | p2 0.783 0.790 0.094 0.122
+mark: 弟弟 | p3 0.694 0.780 0.083 0.122
 story: 你家有几口人？ | Nǐ jiā yǒu jǐ kǒu rén? | Keluargamu ada berapa orang? | How many people are in your family? | ครอบครัวคุณมีกี่คน | Nhà bạn có mấy người? | A=三口 | B=四口 | C=五口 | B
 pick: 3 | 星期天我在家看书。 | Xīngqītiān wǒ zài jiā kàn shū. | Hari Minggu saya membaca buku di rumah. | On Sundays I read at home. | วันอาทิตย์{PHOM}อ่านหนังสืออยู่บ้าน{KRAP} | Chủ nhật tôi ở nhà đọc sách. | 看书？你很喜欢学习！ | Kàn shū? Nǐ hěn xǐhuan xuéxí! | Baca buku? Kamu rajin sekali ya! | Reading? You really like learning! | อ่านหนังสือเหรอ ชอบเรียนจริงๆ นะครับ | Đọc sách à? Bạn chăm học thật!
 pick: 3 | 我家人不在这儿，我给他们打电话。 | Wǒ jiārén bú zài zhèr, wǒ gěi tāmen dǎ diànhuà. | Keluargaku tidak di sini, aku menelepon mereka. | My family is not here, so I call them. | ครอบครัว{PHOM}ไม่ได้อยู่ที่นี่ {PHOM}โทรหาพวกเขา{KRAP} | Gia đình tôi không ở đây, tôi gọi điện cho họ. | 他们会很高兴的！ | Tāmen huì hěn gāoxìng de! | Mereka pasti senang! | They will be really happy! | พวกเขาคงดีใจมากครับ | Họ sẽ vui lắm!
@@ -182,6 +337,33 @@ nkw: 在
 nreply: 有，饭店在那儿，在学校里。 | Yǒu, fàndiàn zài nàr, zài xuéxiào lǐ. | Ada, restorannya di sana, di dalam sekolah. | Yes, the restaurant's over there, inside the school. | มี ร้านอาหารอยู่ตรงนั้น อยู่ในโรงเรียน | Có, nhà hàng ở đằng kia, ở trong trường.
 pair: 这边 那边
 pair: 哪儿 那儿
+see: 2 | 书店在超市后边。 | 书店在超市前边。 | 超市在书店后边。 | Supermarketnya di depan, toko bukunya di belakang: 后边. | The supermarket is in front, the bookshop behind it: 后边. | ซูเปอร์มาร์เก็ตอยู่ข้างหน้า ร้านหนังสืออยู่ข้างหลัง: 后边 | Siêu thị ở phía trước, hiệu sách ở phía sau: 后边.
+see: 4 | 电影院在饭店前边。 | 电影院在饭店后边。 | 饭店在电影院前边。 | Bioskopnya berdiri di depan restoran: 前边. | The cinema stands in front of the restaurant: 前边. | โรงหนังอยู่หน้าร้านอาหาร: 前边 | Rạp phim nằm trước nhà hàng: 前边.
+patpic: 她在书店看书。 | Tā zài shūdiàn kàn shū. | Dia membaca di toko buku | She reads in the bookshop | เธออ่านหนังสือที่ร้านหนังสือ | Cô ấy đọc sách ở hiệu sách
+patpic: 他在饭店吃饭。 | Tā zài fàndiàn chī fàn. | Dia makan di restoran | He eats at the restaurant | เขากินข้าวที่ร้านอาหาร | Anh ấy ăn ở nhà hàng
+patpic: 他在家睡觉。 | Tā zài jiā shuìjiào. | Dia tidur di rumah | He sleeps at home | เขานอนอยู่ที่บ้าน | Anh ấy ngủ ở nhà
+mark: 找 | 1 0.461 0.220 0.117 0.089
+mark: 怎么 | 1
+mark: 书店 | 1 0.461 0.220 0.117 0.089
+mark: 这儿 | 1 0.211 0.790 0.189 0.117
+mark: 这边 | 1 0.211 0.790 0.189 0.117
+mark: 这里 | 1 0.211 0.790 0.189 0.117
+mark: 后 | 2 0.631 0.230 0.311 0.106
+mark: 那儿 | 2 0.631 0.230 0.311 0.106
+mark: 那里 | 2 0.631 0.230 0.311 0.106
+mark: 超市 | 2 0.444 0.560 0.144 0.128
+mark: 商店 | 2 0.822 0.560 0.144 0.128
+mark: 那些 | 2 0.633 0.560 0.339 0.133
+mark: 哪 | 3 0.656 0.220 0.167 0.106
+mark: 一点儿 | 3
+mark: 那边 | 4 0.753 0.650 0.183 0.133
+mark: 外 | 4
+mark: 外边 | 4
+mark: 下课 | 4
+mark: 再见 | 4 0.133 0.730 0.094 0.150
+mark: 不客气 | 4 0.133 0.730 0.094 0.150
+mark: 正在 | p1 0.500 0.670 0.106 0.111
+mark: 房间 | p3
 story: 你和艾娜想去哪儿？ | Nǐ hé Ài Nà xiǎng qù nǎr? | Kamu dan 艾娜 mau ke mana? | Where do you and 艾娜 want to go? | คุณกับ 艾娜 อยากไปที่ไหน | Bạn và 艾娜 muốn đi đâu? | A=书店 | B=医院 | C=学校 | A
 pick: 2 | 去，请问怎么去？ | Qù, qǐngwèn zěnme qù? | Iya, ke sana lewat mana? | Yes, how do I get there? | ไป{KRAP} ไปยังไง{KRAPQ} | Có, đi thế nào ạ? | 你听我说。 | Nǐ tīng wǒ shuō. | Dengar ya, aku jelaskan. | Listen, I will explain. | ฟังนะคะ เดี๋ยวบอกให้ค่ะ | Bạn nghe tôi nói nhé.
 pick: 2 | 不去了，我要回家。 | Bú qù le, wǒ yào huí jiā. | Tidak jadi, saya mau pulang. | No, I am going home. | ไม่ไปแล้ว{KRAP} {PHOM}จะกลับบ้าน{KRAP} | Không đi nữa, tôi về nhà. | 好的，再见！ | Hǎo de, zàijiàn! | Baik, sampai jumpa! | Okay, goodbye! | ได้ค่ะ ลาก่อนค่ะ | Vâng, tạm biệt!
@@ -212,6 +394,25 @@ new: 星期天我们去饭店吃饭，你想坐出租车去吗？ | Xīngqītiā
 nkw: 想 坐
 nreply: 好，我想坐出租车去。 | Hǎo, wǒ xiǎng zuò chūzūchē qù. | Ya, aku mau naik taksi ke sana. | Yes, I'd like to take a taxi. | ได้ เราอยากนั่งแท็กซี่ไป | Được, mình muốn đi taxi.
 pair: 坐 做
+see: 2 | 我们两个人。 | 我们四个人。 | 我们三个人。 | Yang mau naik kamu dan 刘晓露: 两个人. | It's you and 刘晓露 who travel: 两个人. | คนที่จะขึ้นคือคุณกับ 刘晓露: 两个人 | Người đi là bạn và 刘晓露: 两个人.
+see: 4 | 火车去大学。 | 火车去医院。 | 火车去商店。 | Keretanya menuju gedung 大学. | The train heads for the building marked 大学. | รถไฟมุ่งหน้าไปที่ตึก 大学 | Tàu chạy về phía tòa nhà 大学.
+patpic: 我想喝水。 | Wǒ xiǎng hē shuǐ. | Aku ingin minum air | I want to drink water | ฉันอยากดื่มน้ำ | Mình muốn uống nước
+patpic: 我要去医院。 | Wǒ yào qù yīyuàn. | Aku mau ke rumah sakit | I'm going to the hospital | ฉันจะไปโรงพยาบาล | Mình phải đi bệnh viện
+patpic: 我想回大学。 | Wǒ xiǎng huí dàxué. | Aku ingin kembali ke kampus | I want to go back to the university | ฉันอยากกลับมหาวิทยาลัย | Mình muốn về trường đại học
+mark: 大学 | 1 0.694 0.240 0.081 0.081
+mark: 火车 | 1 0.267 0.170 0.128 0.056
+mark: 去 | 1 0.761 0.240 0.161 0.100
+mark: 四 | 2 0.406 0.670 0.083 0.050
+mark: 你们 | 2 0.769 0.730 0.206 0.161
+mark: 这 | 3 0.475 0.650 0.067 0.067
+mark: 知道 | 3 0.806 0.250 0.161 0.094
+mark: 开 | 3 0.806 0.250 0.161 0.094
+mark: 飞机 | 4 0.194 0.180 0.094 0.067
+mark: 到 | 4 0.850 0.410 0.133 0.150
+mark: 上 | 4 0.356 0.580 0.339 0.117
+mark: 小时 | 4 0.603 0.300 0.078 0.050
+mark: 医院 | p2 0.678 0.290 0.156 0.111
+mark: 回 | p3 0.678 0.290 0.156 0.111
 story: 去那儿多少钱？ | Qù nàr duōshao qián? | Berapa ongkos ke sana? | How much does it cost to go there? | ไปที่นั่นราคาเท่าไร | Đi đến đó bao nhiêu tiền? | A=两块 | B=四块 | C=十块 | B
 pick: 0 | 我去学校。 | Wǒ qù xuéxiào. | Ke sekolah. | To the school. | ไปโรงเรียน{KRAP} | Tôi đi đến trường. | 去学校，是吧？ | Qù xuéxiào, shì ba? | Ke sekolah, ya? | To the school, right? | ไปโรงเรียนใช่ไหมครับ | Đi đến trường phải không?
 pick: 0 | 我去医院。 | Wǒ qù yīyuàn. | Ke rumah sakit. | To the hospital. | ไปโรงพยาบาล{KRAP} | Tôi đi bệnh viện. | 去医院？你没事吧？ | Qù yīyuàn? Nǐ méi shì ba? | Ke rumah sakit? Kamu tidak apa-apa? | The hospital? Are you okay? | ไปโรงพยาบาลเหรอครับ ไม่เป็นอะไรใช่ไหมครับ | Đi bệnh viện à? Bạn không sao chứ?
@@ -242,6 +443,30 @@ nkw: 天气 会
 nreply: 明天天气很冷，会下雪。 | Míngtiān tiānqì hěn lěng, huì xià xuě. | Besok cuacanya dingin, akan turun salju. | Tomorrow will be cold. It's going to snow. | พรุ่งนี้อากาศหนาว หิมะจะตก | Ngày mai trời lạnh, sẽ có tuyết.
 pair: 一点儿 有点儿
 pair: 很 太
+see: 2 | 下雨了，他们在家休息。 | 下雪了，他们在家休息。 | 下雨了，他们去学校。 | Di luar hujan, dan mereka duduk santai di rumah. | It's raining outside, and they're resting at home. | ข้างนอกฝนตก พวกเขานั่งพักอยู่บ้าน | Bên ngoài trời mưa, họ ngồi nghỉ ở nhà.
+see: 3 | 他们很喜欢下雪。 | 他们不喜欢下雪。 | 他们很喜欢下雨。 | Saljunya turun dan ada hati di gelembungmu: 喜欢. | Snow is falling and there's a heart in your bubble: 喜欢. | หิมะตก และในบอลลูนของคุณมีหัวใจ: 喜欢 | Tuyết rơi và bóng thoại của bạn có trái tim: 喜欢.
+patpic: 今天很热。 | Jīntiān hěn rè. | Hari ini panas | It's hot today | วันนี้ร้อน | Hôm nay nóng
+patpic: 今天非常冷。 | Jīntiān fēicháng lěng. | Hari ini dingin sekali | It's really cold today | วันนี้หนาวมาก | Hôm nay rất lạnh
+patpic: 衣服太大了。 | Yīfu tài dà le. | Bajunya kebesaran | The clothes are too big | เสื้อใหญ่เกินไป | Áo rộng quá
+mark: 天气 | 1 0.500 0.200 0.117 0.117
+mark: 早上 | 1 0.500 0.200 0.117 0.117
+mark: 起床 | 1
+mark: 觉得 | 1
+mark: 有点儿 | 1 0.644 0.590 0.100 0.089
+mark: 雨 | 2 0.222 0.330 0.172 0.156
+mark: 下雨 | 2 0.222 0.330 0.172 0.156
+mark: 下 | 2 0.222 0.330 0.172 0.156
+mark: 休息 | 2 0.667 0.700 0.267 0.167
+mark: 睡 | 2 0.667 0.700 0.267 0.167
+mark: 雪 | 3 0.833 0.670 0.133 0.172
+mark: 好看 | 3 0.833 0.670 0.133 0.172
+mark: 爱 | 3 0.661 0.240 0.075 0.067
+mark: 衣服 | 4 0.683 0.670 0.100 0.083
+mark: 件 | 4 0.683 0.670 0.100 0.083
+mark: 穿 | 4 0.683 0.670 0.100 0.083
+mark: 多 | 4 0.683 0.670 0.100 0.083
+mark: 冷 | 4 0.153 0.270 0.117 0.117
+mark: 生病 | p2 0.489 0.500 0.094 0.094
 story: 下午天气怎么样？ | Xiàwǔ tiānqì zěnmeyàng? | Sore nanti cuacanya bagaimana? | What will the weather be like this afternoon? | บ่ายนี้อากาศจะเป็นยังไง | Chiều nay thời tiết thế nào? | A=会下雨 | B=会下雪 | C=很热 | A
 pick: 0 | 今天天气不太好，有点儿冷。 | Jīntiān tiānqì bú tài hǎo, yǒudiǎnr lěng. | Cuaca hari ini kurang bagus, agak dingin. | The weather is not great today, a bit cold. | วันนี้อากาศไม่ค่อยดี{KRAP} หนาวนิดหน่อย | Hôm nay thời tiết không đẹp lắm, hơi lạnh. | 是吗？谢谢你。 | Shì ma? Xièxie nǐ. | Oh ya? Makasih. | Really? Thanks. | จริงเหรอ ขอบคุณนะคะ | Vậy à? Cảm ơn bạn.
 pick: 0 | 今天很热！ | Jīntiān hěn rè! | Hari ini panas sekali! | It is really hot today! | วันนี้ร้อนมาก{KRAP} | Hôm nay nóng lắm! | 太热了！我要多喝水。 | Tài rè le! Wǒ yào duō hē shuǐ. | Panas sekali! Aku harus banyak minum. | So hot! I need to drink lots of water. | ร้อนมาก ฉันต้องดื่มน้ำเยอะๆ ค่ะ | Nóng quá! Tôi phải uống nhiều nước.
@@ -273,6 +498,27 @@ nkw: 喜欢 歌
 nreply: 我喜欢中文歌，我会唱。 | Wǒ xǐhuan Zhōngwén gē, wǒ huì chàng. | Aku suka lagu Mandarin, aku bisa menyanyikannya. | I like Chinese songs, and I can sing them. | เราชอบเพลงจีน เราร้องเป็น | Mình thích bài hát tiếng Trung, mình biết hát.
 pair: 看 看见
 pair: 听 听见
+see: 1 | 我喜欢看电影和看书。 | 我喜欢唱歌和看书。 | 我喜欢看电影和唱歌。 | Di gelembungmu ada film dan buku. | Your bubble shows a film and a book. | ในบอลลูนของคุณมีหนังกับหนังสือ | Bóng thoại của bạn có phim và sách.
+see: 4 | 我们九点在学校见。 | 我们九点在饭店见。 | 我们三点在学校见。 | Jamnya menunjuk sembilan, tempatnya 学校. | The clock shows nine, and the place is 学校. | นาฬิกาบอกเก้าโมง ที่ 学校 | Đồng hồ chỉ chín giờ, nơi hẹn là 学校.
+patpic: 我和妈妈看书。 | Wǒ hé māma kàn shū. | Aku membaca bersama ibu | I read with my mum | ฉันอ่านหนังสือกับแม่ | Mình đọc sách với mẹ
+patpic: 我和朋友唱歌。 | Wǒ hé péngyou chàng gē. | Aku bernyanyi bersama teman | I sing with a friend | ฉันร้องเพลงกับเพื่อน | Mình hát với bạn
+patpic: 我和弟弟玩。 | Wǒ hé dìdi wán. | Aku bermain bersama adik laki-laki | I play with my little brother | ฉันเล่นกับน้องชาย | Mình chơi với em trai
+mark: 电影 | 1 0.661 0.250 0.089 0.089
+mark: 看 | 1 0.661 0.250 0.089 0.089
+mark: 书 | 1 0.839 0.250 0.083 0.083
+mark: 本 | 1 0.839 0.250 0.083 0.083
+mark: 星期天 | 1 0.175 0.185 0.161 0.083
+mark: 做 | 1 0.744 0.250 0.206 0.117
+mark: 唱 | 2 0.267 0.550 0.106 0.100
+mark: 歌 | 2 0.267 0.550 0.106 0.100
+mark: 听 | 2 0.867 0.290 0.089 0.089
+mark: 太 | 3 0.822 0.230 0.139 0.067
+mark: 九 | 4 0.506 0.390 0.086 0.086
+mark: 睡觉 | p1 0.883 0.840 0.094 0.111
+mark: 晚 | p1 0.142 0.245 0.106 0.106
+mark: 读书 | p1 0.489 0.670 0.117 0.072
+mark: 读 | p1 0.489 0.670 0.117 0.072
+mark: 玩 | p3 0.500 0.800 0.289 0.133
 story: 你们星期天几点见？ | Nǐmen xīngqītiān jǐ diǎn jiàn? | Hari Minggu kalian ketemu jam berapa? | What time are you meeting on Sunday? | วันอาทิตย์พวกคุณเจอกันกี่โมง | Chủ nhật các bạn gặp nhau lúc mấy giờ? | A=上午九点 | B=上午十点 | C=下午九点 | A
 pick: 0 | 我喜欢在家做饭。 | Wǒ xǐhuan zài jiā zuò fàn. | Saya suka masak di rumah. | I like cooking at home. | {PHOM}ชอบทำอาหารที่บ้าน{KRAP} | Tôi thích nấu ăn ở nhà. | 你会做饭？我想去你家吃！ | Nǐ huì zuò fàn? Wǒ xiǎng qù nǐ jiā chī! | Kamu bisa masak? Aku mau makan di rumahmu! | You can cook? I want to eat at your place! | ทำอาหารเป็นด้วยเหรอ ฉันอยากไปกินที่บ้านคุณค่ะ | Bạn biết nấu ăn à? Tôi muốn đến nhà bạn ăn!
 pick: 0 | 我喜欢和朋友去喝茶。 | Wǒ xǐhuan hé péngyou qù hē chá. | Saya suka minum teh bersama teman. | I like going for tea with friends. | {PHOM}ชอบไปดื่มชากับเพื่อน{KRAP} | Tôi thích đi uống trà với bạn bè. | 我也喜欢喝茶！ | Wǒ yě xǐhuan hē chá! | Aku juga suka minum teh! | I like tea too! | ฉันก็ชอบดื่มชาค่ะ | Tôi cũng thích uống trà!
@@ -303,6 +549,27 @@ new: 明天星期六，我们去看电影，好吗？你几点可以？ | Míngt
 nkw: 点 吧
 nreply: 好！下午两点吧。 | Hǎo! Xiàwǔ liǎng diǎn ba. | Boleh! Jam dua siang saja, ya. | Sure! Let's say two in the afternoon. | ได้เลย บ่ายสองโมงนะ | Được! Hai giờ chiều nhé.
 pair: 吗 吧 呢
+see: 3 | 我坐出租车去。 | 我坐火车去。 | 我开车去。 | Kamu duduk di taksi, sopirnya yang menyetir. | You're a passenger in a taxi; the driver drives. | คุณนั่งแท็กซี่ คนขับเป็นคนขับ | Bạn ngồi taxi, tài xế lái xe.
+see: 4 | 我们六点在饭店见。 | 我们六点在学校见。 | 我们九点在饭店见。 | Jarum pendeknya di angka enam, tulisannya 饭店. | The short hand is on six, and the sign says 饭店. | เข็มสั้นชี้เลขหก ป้ายเขียนว่า 饭店 | Kim ngắn chỉ số sáu, biển ghi 饭店.
+patpic: 你喝茶吗？ | Nǐ hē chá ma? | Kamu minum teh? | Do you drink tea? | คุณดื่มชาไหม | Bạn uống trà không?
+patpic: 我们去吃饭吧！ | Wǒmen qù chī fàn ba! | Ayo kita pergi makan! | Let's go and eat! | ไปกินข้าวกันเถอะ | Mình đi ăn đi!
+patpic: 我吃面条儿，你呢？ | Wǒ chī miàntiáor, nǐ ne? | Aku makan mi, kamu? | I'm having noodles, and you? | ฉันกินบะหมี่ แล้วคุณล่ะ | Mình ăn mì, còn bạn?
+mark: 电脑 | 1 0.600 0.640 0.072 0.067
+mark: 电话 | 1 0.792 0.495 0.047 0.047
+mark: 听见 | 1 0.822 0.480 0.089 0.072
+mark: 打电话 | 1 0.206 0.590 0.111 0.111
+mark: 手机 | 1 0.792 0.495 0.047 0.047
+mark: 家 | 1 0.750 0.500 0.233 0.250
+mark: 喂 | 1 0.094 0.380 0.078 0.061
+mark: 饭店 | 2 0.561 0.660 0.161 0.128
+mark: 店 | 2 0.561 0.660 0.161 0.128
+mark: 前 | 2 0.561 0.660 0.161 0.128
+mark: 出租车 | 3 0.456 0.650 0.328 0.183
+mark: 坐 | 3 0.456 0.650 0.328 0.183
+mark: 车 | 3 0.456 0.650 0.328 0.183
+mark: 开车 | 3 0.517 0.560 0.072 0.067
+mark: 公司 | 3 0.164 0.170 0.139 0.061
+mark: 说话 | p1 0.478 0.700 0.306 0.167
 story: 你们几点见？ | Nǐmen jǐ diǎn jiàn? | Kalian ketemu jam berapa? | What time do you meet? | พวกคุณเจอกันกี่โมง | Các bạn gặp nhau lúc mấy giờ? | A=五点 | B=六点 | C=七点 | B
 pick: 1 | 我们去吃中国菜吧。 | Wǒmen qù chī Zhōngguó cài ba. | Ayo makan masakan Tiongkok. | Let us have Chinese food. | ไปกินอาหารจีนกันเถอะ{KRAP} | Chúng ta đi ăn món Trung Quốc nhé. | 好，我也想吃中国菜！ | Hǎo, wǒ yě xiǎng chī Zhōngguó cài! | Oke, aku juga mau makan masakan Tiongkok! | Okay, I want Chinese food too! | ได้ ฉันก็อยากกินอาหารจีนค่ะ | Được, tôi cũng muốn ăn món Trung Quốc!
 pick: 1 | 我们去学校里的饭店吧。 | Wǒmen qù xuéxiào lǐ de fàndiàn ba. | Ayo ke restoran di dalam kampus. | Let us go to the restaurant at the school. | ไปร้านอาหารในมหาวิทยาลัยกันเถอะ{KRAP} | Chúng ta đến nhà hàng trong trường nhé. | 那个饭店的菜很好吃！ | Nàge fàndiàn de cài hěn hǎochī! | Masakan di restoran itu enak! | That restaurant's food is tasty! | ร้านนั้นอาหารอร่อยมากค่ะ | Món ăn ở nhà hàng đó ngon lắm!

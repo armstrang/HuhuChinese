@@ -262,10 +262,12 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     gantian, atau berdua atau bertiga, adegannya sangat murni"): one to three in a picture, only who the scene needs, never a group lined up;
     everybody in the chapter's `cast:` has a turn, the other friends and Huhu take theirs in the pattern pictures, and over a level the whole
     fixed cast is seen (`make_art.py --check`, `panel_problems`). Every chapter gets the same set: `<chapter>-1…4` (one per exchange of dialogue 1) and `-p1…p3` (what its pattern means),
-    drawn in `tool/artlib/panels.py` (360×200; signs = hanzi of the chapter as outlines, `sign()`, cut once into `glyphs.json`), plus in
+    drawn in `tool/artlib/panels.py` + `panels_h1.py`, `panels_h1b.py`… with the shared pieces of `stagekit.py` (rooms, windows with
+    weather, clocks, bubbles, `wd`/`wc` = a word picture by its ink box, `boxes.json`; `at(word, …)` notes where a word is seen and
+    `make_art.py --marks h1-01` prints the `mark:` lines; a word nobody can point at gets the picture without a ring) (360×200; signs = hanzi of the chapter as outlines, `sign()`, cut once into `glyphs.json`), plus in
     `content/lesson`: ≥2 `see:` questions, 3 `patpic:` phrases and a `mark:` for each word its dialogue does not say (or says in another
     sense: `| own`). `make_lesson.py` refuses a chapter with half a set and writes `pics` = the levels whose chapters are ALL done: only those
-    show them (`StoryPics.on`, `ui/lesson/story_pics.dart`; `StoryPics.preview` in tests). Done: h2-01 (the example); then HSK 1, 2, 3, 4–6.
+    show them (`StoryPics.on`, `ui/lesson/story_pics.dart`; `StoryPics.preview` in tests). Done: HSK 1 (24 Dec 2026, shown) and h2-01; then HSK 2, 3, 4–6.
     Screens: chapter page (`StoryDialogue`), 识 (`WordSeen`, the new words before their questions), 听 (one exchange a page), 法
     (`PatternPics`), `QKind.see` in 法 and 懂. **Sound only where it teaches** (Josh): lines and new words are tapped to be heard; picture
     questions and pattern phrases have no speaker. After drawing: `make_art.py`, `--render`, `story_pics_test` → look at `goldens/story/`.
