@@ -9,6 +9,7 @@ import 'package:xueci/app/native.dart';
 import 'package:xueci/app/talk/dialog.dart';
 import 'package:xueci/ui/qi.dart' show qiOn;
 import 'package:xueci/ui/shell.dart';
+import 'package:xueci/ui/speech_setup.dart' show SpeechGate;
 import 'package:xueci/ui/talk.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
@@ -87,7 +88,9 @@ void main() {
       await t.tap(find.byType(BigMic));
       await t.pump(const Duration(milliseconds: 500));
       expect(app.toastV.value?.msg, app.t.spkDenied);
-      expect(find.byType(BigMic), findsOneWidget);
+      // the talk has not begun: the page says what the phone still needs, with another way to practise
+      expect(find.byType(SpeechGate), findsOneWidget);
+      expect(find.text(app.dna.noMicOther), findsOneWidget);
       expect(find.text(app.t.talkNoHear), findsNothing);
       await t.pump(const Duration(seconds: 6));
     });

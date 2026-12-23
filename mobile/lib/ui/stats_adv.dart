@@ -24,6 +24,7 @@ class StudyHistory extends StatefulWidget {
 
 class _StudyHistoryState extends State<StudyHistory> {
   int? _day; // the day tapped in the calendar
+  bool _speed = false; // the chart was tapped: how fast the answers were
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +220,9 @@ class _StudyHistoryState extends State<StudyHistory> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Paper(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-        child: MergeSemantics(
+        child: Press(
+          onTap: adv.medianSec == null ? null : () => setState(() => _speed = !_speed),
+          scale: .99,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -244,6 +247,10 @@ class _StudyHistoryState extends State<StudyHistory> {
                 ),
               ] else
                 Text(end, style: F.s(14, c: p.soft)),
+              if (_speed && adv.medianSec != null) ...[
+                const SizedBox(height: 8),
+                Text(d.speed(adv.medianSec!.toStringAsFixed(1)), style: F.s(16, c: p.fg)),
+              ],
             ],
           ),
         ),

@@ -1229,8 +1229,17 @@ class _HskChapterPageState extends State<_HskChapterPage> {
                         },
                 ),
           children: [
-            // the guided lesson's stages in one bar (which one is next is on the button's lesson and in the label)
-            if (l != null)
+            SegPill(
+              items: [copy.tabDialog, copy.tabVocab, copy.tabGrammar],
+              selected: _tab,
+              wide: true,
+              height: 48,
+              onSky: true,
+              onSelect: (i) => setState(() => _tab = i),
+            ),
+            const SizedBox(height: 12),
+            // the guided lesson's stages in one bar, on the dialogue's tab
+            if (l != null && _tab == 0)
               Semantics(
                 label: at == null ? copy.stepsAll(stages) : copy.stepAt(at + 1, stages, '${t.lsSt[at]}'),
                 child: Padding(
@@ -1253,15 +1262,6 @@ class _HskChapterPageState extends State<_HskChapterPage> {
                   ),
                 ),
               ),
-            SegPill(
-              items: [copy.tabDialog, copy.tabVocab, copy.tabGrammar],
-              selected: _tab,
-              wide: true,
-              height: 48,
-              onSky: true,
-              onSelect: (i) => setState(() => _tab = i),
-            ),
-            const SizedBox(height: 12),
             switch (_tab) {
               0 => _buildDialogTab(context, th, p, copy, live, ch, l, ready),
               1 => _buildVocabTab(context, th, p, copy, live, ch),

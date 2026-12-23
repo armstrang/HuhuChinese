@@ -276,4 +276,5 @@ class DnaCopy {
   String get justBegun => _t('Baru mulai', 'Just starting', 'เพิ่งเริ่ม', 'Mới bắt đầu');
   String stepOf(int a, int b) => _t('Langkah $a dari $b', 'Step $a of $b', 'ขั้นที่ $a จาก $b', 'Bước $a trên $b');
   String get placedT => _t('Hasil tes awal', 'Placement result', 'ผลทดสอบวัดระดับ', 'Kết quả xếp lớp');
+  String speed(String sec) => _t('Rata-rata $sec detik per jawaban', 'About $sec seconds an answer', 'เฉลี่ย $sec วินาทีต่อคำตอบ', 'Khoảng $sec giây mỗi câu');
 }

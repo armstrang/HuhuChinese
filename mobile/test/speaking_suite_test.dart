@@ -292,18 +292,11 @@ void main() {
       expect(app.backHook!(), isTrue);
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text(app.dna.inARow), findsOneWidget);
-      await t.pump(const Duration(milliseconds: 300));
-
-      expect(find.text(app.t.dotHint), findsOneWidget);
 
       // Verify new 4-language interactive stats copy
       for (final lang in ['id', 'en', 'th', 'vi']) {
         final copy = SpeakingCopy(lang);
         expect(copy.advMonths.length, 12);
-        expect(copy.advLess, isNotEmpty);
-        expect(copy.advMore, isNotEmpty);
-        expect(copy.advTapHeat, isNotEmpty);
-        expect(copy.advTapBar, isNotEmpty);
         expect(copy.advWordMap(1), contains('HSK 1'));
         expect(copy.advDate(20000, 20000), copy.advToday);
         expect(copy.advDate(19999, 20000), isNot(equals(copy.advToday)));

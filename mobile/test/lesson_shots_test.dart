@@ -170,7 +170,7 @@ void main() {
         for (var k = 0; k < 6; k++) {
           await t.pump(const Duration(milliseconds: 250));
         }
-        await t.tap(find.textContaining('Kosakata '));
+        await t.tap(find.text('Kosakata'));
         await t.pump(const Duration(milliseconds: 600));
       },
     );
@@ -192,7 +192,7 @@ void main() {
         for (var k = 0; k < 6; k++) {
           await t.pump(const Duration(milliseconds: 250));
         }
-        await t.tap(find.textContaining('Tata Bahasa '));
+        await t.tap(find.text('Tata Bahasa'));
         await t.pump(const Duration(milliseconds: 600));
       },
     );
