@@ -6,9 +6,11 @@ import 'package:xueci/app/hskk.dart';
 import 'package:xueci/app/laoshi_coach_i18n.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/paper.dart';
+import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/app/talk/dialog.dart';
 import 'package:xueci/ui/paper.dart' show PaperScreen, paperNow, paperSeed;
 import 'package:xueci/ui/ear_screen.dart' show earMode;
+import 'package:xueci/ui/gram_kit.dart' show GramExample;
 import 'package:xueci/ui/hskk.dart' show hkTestMock;
 import 'package:xueci/ui/practice_kit.dart';
 import 'package:xueci/ui/shell.dart';
@@ -353,6 +355,86 @@ void main() {
       await snap(t, 'lhbct-$name');
       await tapText(t, app.dna.readyBct('A'));
       await snap(t, 'readybct-$name');
+      await close(t);
+    });
+  }
+
+  for (final (name, ui, size, scale) in looks) {
+    testWidgets('history $name', (t) async {
+      await t.runAsync(() async {
+        await bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'vi' : 'id');
+      });
+      app.rw.check();
+      app.wraps.keep();
+      await open(t, size, scale, () {
+        app.go('stats');
+        app.soulTab = 1;
+      });
+      await tapText(t, app.dna.historyT);
+      await snap(t, 'history-$name');
+      await tapText(t, app.dna.wordMap);
+      await snap(t, 'wordmap-$name');
+      app.go('home');
+      await steps(t, 30);
+      app.recapOpen = app.wraps.archive().where((x) => x.kind == 'week' && !x.empty).firstOrNull;
+      app.go('recap');
+      await steps(t, 30);
+      await snap(t, 'recap-$name');
+      app.go('home');
+      await steps(t, 30);
+      app.recapOpen = app.wraps.archive().where((x) => x.kind != 'week' && !x.empty).firstOrNull;
+      app.go('recap');
+      await steps(t, 30);
+      await snap(t, 'recapm-$name');
+      await close(t);
+    });
+  }
+
+  for (final (name, ui, size, scale) in looks) {
+    testWidgets('gram $name', (t) async {
+      await t.runAsync(() async {
+        await bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'en' : 'id');
+        await app.ensureGram();
+        await app.ensureDailyTalk();
+      });
+      final two = app.gram!.inBook('h3', 2);
+      for (final (i, x) in two.indexed) {
+        if (i % 4 == 3) continue;
+        app.gprog.j[x.id] = [5, i % 3 == 0 ? 14 : 3, app.lm.now() - 1440, 4, 4];
+      }
+      app.gramLevel = 2;
+      await open(t, size, scale, () => app.go('grammar'));
+      await snap(t, 'gram-$name');
+      app.go('home');
+      await steps(t, 40);
+      app.gramPoint = '1-037';
+      app.go('grammar');
+      await steps(t, 40);
+      await snap(t, 'point-$name');
+      await t.tap(find.byType(GramExample).first, warnIfMissed: false);
+      app.go('home');
+      await steps(t, 40);
+      app.go('syllabus');
+      await steps(t, 40);
+      await snap(t, 'map-$name');
+      await close(t);
+    });
+    testWidgets('chapter $name', (t) async {
+      await t.runAsync(() async {
+        await bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'vi' : 'id');
+        await app.ensureGram();
+        await app.ensureDailyTalk();
+      });
+      await open(t, size, scale, () => app.go('syllabus'));
+      await t.tap(find.bySemanticsLabel(RegExp(app.calm.openChapter)).first);
+      await steps(t, 24);
+      await t.runAsync(() => Future.delayed(const Duration(milliseconds: 600)));
+      await steps(t, 20);
+      await snap(t, 'chapter-$name');
+      await tapText(t, SyllabusCopy(app.lang).tabGrammar);
+      await snap(t, 'chgram-$name');
+      await tapText(t, SyllabusCopy(app.lang).tabVocab);
+      await snap(t, 'chwords-$name');
       await close(t);
     });
   }

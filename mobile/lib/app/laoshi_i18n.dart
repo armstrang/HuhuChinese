@@ -455,13 +455,15 @@ class LaoshiCopy {
     return '$hr · $fsrsStr';
   }
 
+  /// Monday first
+  List<String> get dayNames => switch (lang) {
+    'en' => const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    'th' => const ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'],
+    'vi' => const ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
+    _ => const ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+  };
   List<String> dayShort(int todayWeekday, int count) {
-    final w = switch (lang) {
-      'en' => const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-      'th' => const ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'],
-      'vi' => const ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
-      _ => const ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
-    };
+    final w = dayNames;
     final tod = _t('Kini', 'Now', 'วันนี้', 'Nay');
     return [
       for (var i = 0; i < count; i++) i == 0 ? tod : w[(todayWeekday - 1 + i) % 7],

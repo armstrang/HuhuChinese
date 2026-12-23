@@ -253,7 +253,7 @@ void main() {
       }
 
       await shot(t, 'rd-stats-$name', size: size, fs: scale, before: stats);
-      await shot(t, 'rd-stats-more-$name', size: size, fs: scale, before: stats, act: () => open(app.calm.moreT));
+      await shot(t, 'rd-stats-more-$name', size: size, fs: scale, before: stats, act: () => open(app.dna.historyT));
       app.go('home');
       await shot(t, 'rd-stats-data-$name', size: size, fs: scale, before: stats, act: () async {
         await open(app.calm.dataT);

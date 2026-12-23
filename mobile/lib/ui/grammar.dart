@@ -10,13 +10,15 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/grammar.dart';
 import '../data/words.dart';
+import 'calm_kit.dart';
 import 'focus.dart';
+import 'gram_kit.dart';
 import 'glass.dart';
 import 'live.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'icons.dart';
+import 'kit.dart' show FillBar, GoBtn, Paper;
 import 'run_view.dart' show OptBtn, OrderPad;
-import 'settings.dart' show SGroup, Seg;
 import 'theme.dart';
 import 'widgets.dart';
 import 'word_ui.dart' show PhraseMic, Spk;
@@ -77,6 +79,7 @@ class _GrammarState extends State<GrammarScreen> {
   void dispose() {
     if (app.backHook == _back) app.backHook = null;
     dropLive('grammar');
+    gramSubPage.value = false;
     _scroll.dispose();
     super.dispose();
   }
@@ -167,16 +170,26 @@ class _GrammarState extends State<GrammarScreen> {
     final pad = MediaQuery.paddingOf(context);
     final bottom = pad.bottom + 96;
     final hp = math.max(16.0, (MediaQuery.sizeOf(context).width - 680) / 2);
-    final title = run != null ? (review ? t.gram : run![0].p.title(app.vocab.lang)) : (pt?.title(app.vocab.lang) ?? t.gram);
+    final title = run != null
+        ? (review ? t.gram : gramName(run![0].p, app.vocab.lang))
+        : (pt == null ? t.gram : gramName(pt!, app.vocab.lang));
     final capsule = Capsule(
       title: title,
       onBack: () {
         if (!_back()) backFrom(context);
       },
-      lead: run == null && pt == null && b != null ? [_lvPill(context)] : const [],
+      side: run == null && pt == null && b != null ? _lvPill(context) : null,
     );
     final live = b != null && run != null && i < run!.length;
     syncLive(this, 'grammar', live);
+    final sub = b != null && (run != null || (pt != null && pt!.practisable));
+    if (gramSubPage.value != sub) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        gramSubPage.value = sub;
+        app.changed(); // the tab bar goes and comes
+      });
+    }
     if (live) {
       final items = run!;
       return LiveFrame(
@@ -206,13 +219,13 @@ class _GrammarState extends State<GrammarScreen> {
         padding: const EdgeInsets.all(32),
         child: app.gramLoading
             ? Center(
-                child: SizedBox(
-                  width: 26,
-                  height: 26,
-                  child: CircularProgressIndicator(strokeWidth: 2.5, color: Th.of(context).acc),
-                ),
+                child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.5, color: Th.of(context).acc)),
               )
-            : Text(t.dataFail, textAlign: TextAlign.center, style: F.s(15, c: p.soft, h: 1.45)),
+            : Text(
+                t.dataFail,
+                textAlign: TextAlign.center,
+                style: F.s(15, c: p.soft, h: 1.45),
+              ),
       );
     } else if (run != null) {
       bodyKey = 'run:end';
@@ -221,23 +234,45 @@ class _GrammarState extends State<GrammarScreen> {
       bodyKey = 'pt:${pt!.id}';
       body = _point(context, pt!);
     }
+    final done = run;
+    final act = b == null
+        ? null
+        : done != null
+        ? BottomAct(
+            label: t.gramAgain,
+            onTap: () => _start(review ? app.gpr.review(app.gramBook, lv, app.gprog) : app.gpr.run(done[0].p), mixed: review),
+            link: t.gramList,
+            onLink: () {
+              setState(() {
+                run = null;
+                pt = null;
+              });
+              _top();
+            },
+          )
+        : pt!.practisable
+        ? BottomAct(label: t.gramPractice, onTap: () => _start(app.gpr.run(pt!)))
+        : null;
     return Stack(
       children: [
-        SingleChildScrollView(
-          controller: _scroll,
-          padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, bottom),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              capsule,
-              AnimatedSwitcher(
-                duration: throughIn(context),
-                reverseDuration: throughOut(context),
-                layoutBuilder: topStack,
-                transitionBuilder: fadeThrough,
-                child: RepaintBoundary(key: ValueKey(bodyKey), child: body),
-              ),
-            ],
+        BottomRoom(
+          bottom: act,
+          child: SingleChildScrollView(
+            controller: _scroll,
+            padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, act == null ? bottom : 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                capsule,
+                AnimatedSwitcher(
+                  duration: throughIn(context),
+                  reverseDuration: throughOut(context),
+                  layoutBuilder: topStack,
+                  transitionBuilder: fadeThrough,
+                  child: RepaintBoundary(key: ValueKey(bodyKey), child: body),
+                ),
+              ],
+            ),
           ),
         ),
         FloatTitle(controller: _scroll, title: title),
@@ -246,8 +281,7 @@ class _GrammarState extends State<GrammarScreen> {
   }
 
   Widget _lvPill(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
+    final p = Th.pal(context);
     final t = app.t;
     return HeadPill(
       label: '${t.pickLv}: ${gramBookLv(app.gramBook, lv)}',
@@ -277,7 +311,10 @@ class _GrammarState extends State<GrammarScreen> {
                       label: '${gramBookLv(app.gramBook, l)}, ${t.gramHeld(held, pts.length)}',
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), color: on ? pp.l(l).withValues(alpha: .12) : null),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(15),
+                          color: on ? pp.l(l).withValues(alpha: .12) : null,
+                        ),
                         child: Row(
                           children: [
                             Dot(pp.l(l), size: 10),
@@ -298,13 +335,47 @@ class _GrammarState extends State<GrammarScreen> {
                     );
                   },
                 ),
+              // the other books
+              for (final g in gramBooks)
+                if (g != app.gramBook && app.gram!.levelsOf(g).isNotEmpty)
+                  Press(
+                    onTap: () {
+                      Navigator.pop(c);
+                      app.gramBook = g;
+                      app.saveUI();
+                      setState(() => lv = _near(app.gramLvBy[g] ?? lv));
+                      app.gramLvBy[g] = lv;
+                      _keep = 0;
+                      _top();
+                    },
+                    scale: .97,
+                    label: gramBookName(g),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        border: Border(top: BorderSide(color: pp.line)),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              gramBookName(g),
+                              style: F.s(15, w: FontWeight.w700, c: pp.fg),
+                            ),
+                          ),
+                          Icon2(I.chevRight, size: 15, color: pp.soft),
+                        ],
+                      ),
+                    ),
+                  ),
             ],
           ),
         );
       }, width: 320),
       child: Text(
         gramBookLv(app.gramBook, lv),
-        style: F.s(15, w: FontWeight.w800, c: p.dark ? Color.lerp(th.acc, Colors.white, .45)! : th.acc),
+        style: F.s(16, w: FontWeight.w800, c: p.fg),
       ),
     );
   }
@@ -313,12 +384,8 @@ class _GrammarState extends State<GrammarScreen> {
   Widget _listView(BuildContext context, GBook b, Widget capsule, EdgeInsets padding) {
     final th = Th.of(context);
     final p = th.p;
-    final t = app.t;
+    final d = app.dna;
     final bk = app.gramBook;
-    final books = [
-      for (final g in gramBooks)
-        if (b.levelsOf(g).isNotEmpty) g,
-    ];
     final pts = b.inBook(bk, lv);
     final held = pts.where((x) => app.gprog.held(x.id)).length;
     final canMix = pts.any((x) => x.practisable);
@@ -330,12 +397,6 @@ class _GrammarState extends State<GrammarScreen> {
       entries.add('${app.t.gramStage['$st'] ?? st}');
       entries.addAll(inSt);
     }
-    final sub = switch (bk) {
-      'h2' => t.gramSubH2('$lv'),
-      'bct' => t.gramSubBct(lv == 1 ? 'A' : 'B'),
-      'yct' => t.gramSubYct('$lv'),
-      _ => t.gramSub(gramLvName(lv).substring(4)),
-    };
     return ListView.builder(
       controller: _scroll,
       padding: padding,
@@ -346,53 +407,37 @@ class _GrammarState extends State<GrammarScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               capsule,
-              if (books.length > 1)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 2, 0, 10),
-                  child: Seg(
-                    options: [for (final g in books) (g, gramBookName(g), null)],
-                    value: bk,
-                    label: t.gram,
-                    onPick: (g) {
-                      if (g == app.gramBook) return;
-                      app.gramBook = g;
-                      app.saveUI();
-                      setState(() => lv = _near(app.gramLvBy[g] ?? lv));
-                      app.gramLvBy[g] = lv;
-                      _keep = 0;
-                      _top();
-                    },
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-                child: Text(sub, style: F.s(13.5, c: p.soft, h: 1.4)),
-              ),
-              Glass(
-                radius: 22,
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+              const SizedBox(height: 10),
+              Paper(
+                padding: const EdgeInsets.fromLTRB(20, 14, 14, 14),
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            t.gramHeld(held, pts.length),
-                            style: F.s(14.5, w: FontWeight.w700, c: p.fg),
-                          ),
+                    Expanded(
+                      child: MergeSemantics(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '$held',
+                                    style: F.s(25, w: FontWeight.w800, c: p.fg, feat: F.tab),
+                                  ),
+                                  TextSpan(text: ' ${d.ofN(pts.length)} ${d.strongPat}'),
+                                ],
+                              ),
+                              style: F.s(16, c: p.soft, h: 1.3),
+                            ),
+                            const SizedBox(height: 8),
+                            FillBar(value: pts.isEmpty ? 0 : held / pts.length, color: th.acc, height: 7),
+                          ],
                         ),
-                        Text(
-                          app.pctTxt(pts.isEmpty ? 0 : held / pts.length),
-                          style: F.s(14.5, w: FontWeight.w800, c: p.fg, feat: F.tab),
-                        ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    StackBar([(pts.isEmpty ? 0.0 : (held / pts.length).clamp(0.0, 1.0), p.l(lv))], height: 7),
                     if (canMix) ...[
-                      const SizedBox(height: 12),
-                      MainBtn(t.gramReview, wide: true, icon: I.quiz, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)),
+                      const SizedBox(width: 16),
+                      GoBtn(label: d.practise, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)),
                     ],
                   ],
                 ),
@@ -401,41 +446,38 @@ class _GrammarState extends State<GrammarScreen> {
           );
         }
         final item = entries[idx - 1];
-        if (item is String) {
-          return Padding(
-            padding: const EdgeInsets.only(top: 14, left: 4, bottom: 6),
-            child: Semantics(
-              header: true,
-              child: Text(
-                item,
-                style: F.s(20, family: F.news, w: FontWeight.w500, c: p.fg),
-              ),
-            ),
-          );
-        }
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 7),
-          child: Glass(
-            radius: 18,
-            solid: true,
-            child: _row(c, item as GPoint),
+        if (item is String) return CalmH(item);
+        // the points of a stage are one paper, drawn row by row (a level has up to a hundred)
+        final first = entries[idx - 2] is String;
+        final last = idx == entries.length || entries[idx] is String;
+        const r = Radius.circular(26);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: p.cardC,
+            borderRadius: BorderRadius.vertical(top: first ? r : Radius.zero, bottom: last ? r : Radius.zero),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!first)
+                Padding(
+                  padding: const EdgeInsets.only(left: 20),
+                  child: Container(height: 1, color: p.line),
+                ),
+              _row(c, item as GPoint),
+            ],
           ),
         );
       },
     );
   }
 
+  /// a point: its sentence, what it is for, how strong it is
   Widget _row(BuildContext context, GPoint x) {
-    final th = Th.of(context);
-    final p = th.p;
+    final p = Th.pal(context);
     final lang = app.vocab.lang;
-    final st = _status(x);
-    final eg = x.egFor(app.gramBook);
-    final e = eg.isEmpty ? null : eg.first;
-    final keySlots = {
-      for (var i = 0; i < x.parts.length; i++)
-        if (x.parts[i].key) i + 1,
-    };
+    final e = x.egFor(app.gramBook).firstOrNull;
+    final n = gramStrength(x.id);
     return Press(
       onTap: () {
         _leaveList();
@@ -443,401 +485,146 @@ class _GrammarState extends State<GrammarScreen> {
         _top();
       },
       scale: .985,
-      label: '${x.title(lang)}, ${x.zh}${st.$1.isEmpty ? '' : ', ${st.$1}'}',
+      label: '${gramName(x, lang)}, ${e?.z ?? x.formula}${x.practisable ? ', ${app.dna.strength(n)}' : ''}',
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        padding: const EdgeInsets.fromLTRB(20, 13, 18, 13),
         child: Row(
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    x.title(lang),
-                    style: F.s(15.5, w: FontWeight.w800, c: p.fg, h: 1.3),
-                  ),
-                  if (e != null) ...[
-                    const SizedBox(height: 3),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          for (final w in e.w)
-                            TextSpan(
-                              text: w.h,
-                              style: TextStyle(fontFamily: F.zh, color: keySlots.contains(w.slot) ? _acc(th) : p.fg, fontWeight: FontWeight.w700),
-                            ),
-                          TextSpan(
-                            text: '  ${e.tr[lang] ?? e.tr['en'] ?? ''}',
-                            style: TextStyle(color: p.soft, fontWeight: FontWeight.w400),
-                          ),
-                        ],
-                      ),
-                      locale: _zh,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: F.s(13.5, h: 1.4),
-                    ),
-                  ],
-                  const SizedBox(height: 3),
-                  Text(
-                    '${x.zh}${x.npy.isEmpty ? '' : ' · ${x.npy}'}',
-                    locale: _zh,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: F.s(11.5, c: p.mute, h: 1.3),
-                  ),
+                  e != null
+                      ? GramHan(x, e)
+                      : Text(
+                          x.formula,
+                          locale: _zh,
+                          style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.35),
+                        ),
+                  const SizedBox(height: 1),
+                  Text(gramName(x, lang), style: F.s(16, c: p.soft, h: 1.35)),
                 ],
               ),
             ),
-            const SizedBox(width: 10),
-            if (st.$2 != null) ...[Dot(st.$2!, size: 9), const SizedBox(width: 8)],
-            Icon2(I.chevRight, size: 15, color: p.mute),
+            if (x.practisable) ...[const SizedBox(width: 14), StrengthDots(n)],
           ],
         ),
       ),
     );
   }
 
-  /// the books a point is in, with its level in each (v1.8, Josh: the same pattern shows in every book that has it)
-  Widget _books(Th th, GPoint x) {
-    final p = th.p;
-    final ins = [
-      for (final b in gramBooks)
-        if (x.lvIn(b) != null) (b, x.lvIn(b)!),
-    ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-      child: Semantics(
-        container: true,
-        label: '${app.t.gramIn} ${ins.map((e) => '${gramBookName(e.$1)} ${gramBookLv(e.$1, e.$2)}').join(', ')}',
-        child: ExcludeSemantics(
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                app.t.gramIn,
-                style: F.s(12, c: p.soft, w: FontWeight.w600),
-              ),
-              for (final (b, l) in ins)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    color: b == app.gramBook ? p.l(x.l).withValues(alpha: p.dark ? .22 : .14) : p.fgA(.06),
-                    border: Border.all(color: b == app.gramBook ? p.l(x.l).withValues(alpha: .55) : p.fgA(.12)),
-                  ),
-                  child: Text(
-                    b == 'h3' || b == 'h2' ? '${gramBookName(b)} · ${l >= 7 ? gramBookLv(b, l) : l}' : gramBookLv(b, l),
-                    style: F.s(12, w: FontWeight.w700, c: p.fg),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Color _acc(Th th) => th.p.dark ? Color.lerp(th.acc, Colors.white, .4)! : th.acc;
-
-  /// the colour of a formula part: the grammar word takes the accent, the slots take their own colours in turn
-  Color _partColor(Th th, GPoint x, int slot) {
-    if (slot < 1 || slot > x.parts.length) return th.p.fgA(.18);
-    if (x.parts[slot - 1].key) return _acc(th);
-    var k = 0;
-    for (var i = 0; i < slot - 1; i++) {
-      if (!x.parts[i].key) k++;
-    }
-    const dark = [Color(0xFF8CC8FF), Color(0xFF7FE0B0), Color(0xFFFFB86B), Color(0xFFFF9EC7), Color(0xFF7FD9E0)];
-    const light = [Color(0xFF1D63B0), Color(0xFF16774A), Color(0xFFA2540A), Color(0xFFB02A63), Color(0xFF0B6E77)];
-    return (th.p.dark ? dark : light)[k % 5];
-  }
-
-  /// a point's state: words and a colour (null: not practised)
-  (String, Color?) _status(GPoint x) {
-    final p = Th.pal(context);
-    final t = app.t;
-    final g = app.gprog;
-    if (g.n(x.id) == 0) return (x.practisable ? t.gramNew : '', null);
-    if (g.held(x.id) && !g.due(x.id)) return (t.gramOk, p.good);
-    if (g.due(x.id)) return (t.gramDue, p.bad);
-    return (t.gramGrow, p.sYellow);
-  }
-
   // ------------------------------------------------------------------ a point
+  /// its formula large on the painting, one explanation, the examples (Josh, 23 Dec 2026, mock r01)
   Widget _point(BuildContext context, GPoint x) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+    final p = Th.pal(context);
+    final d = app.dna;
     final lang = app.vocab.lang;
-    final st = _status(x);
-    final w = x.warn?[lang] ?? x.warn?['en'];
-    final u = x.use?[lang] ?? x.use?['en'];
+    final w = x.warn?[lang] ?? x.warn?['en'] ?? '';
+    final u = x.use?[lang] ?? x.use?['en'] ?? '';
+    final text = u.isEmpty ? x.text(lang) : u;
+    final right = gramRight(w);
+    final eg = x.egFor(app.gramBook);
+    final books = [
+      for (final b in gramBooks)
+        if (x.lvIn(b) case final l?) b == 'h3' || b == 'h2' ? '${gramBookName(b)} (${l >= 7 ? gramBookLv(b, l) : l})' : gramBookLv(b, l),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-          child: Text(
-            [x.zh, if (x.npy.isNotEmpty) x.npy, '${t.gramStage['${x.t}'] ?? ''}'].join(' · '),
-            locale: _zh,
-            style: F.s(12.5, c: p.soft, h: 1.4),
-          ),
-        ),
-        _books(th, x),
-        Glass(
-          radius: 22,
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        const SizedBox(height: 8),
+        SkyBlock(padding: const EdgeInsets.fromLTRB(4, 14, 4, 22), child: _formula(context, x, lang)),
+        Paper(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Text(
-                    t.gramFormula,
-                    style: F.s(12.5, w: FontWeight.w700, c: p.soft),
-                  ),
-                  const Spacer(),
-                  if (st.$2 != null) ...[
-                    Dot(st.$2!, size: 8),
-                    const SizedBox(width: 6),
-                    Text(
-                      st.$1,
-                      style: F.s(12, w: FontWeight.w700, c: p.soft),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 10),
-              if (x.parts.isEmpty)
-                Text(
-                  x.formula,
-                  locale: _zh,
-                  style: F.s(19, w: FontWeight.w800, c: _acc(th), family: F.zh, h: 1.4),
-                )
-              else
-                _formula(th, x, lang),
-              const SizedBox(height: 12),
-              Rich(x.text(lang), style: F.s(14.5, c: p.fg, h: 1.5)),
-              if (u != null && u.isNotEmpty) ...[
+              Rich(text, style: F.s(17, c: p.fg, h: 1.5)),
+              if (w.isNotEmpty && (right != null || !gramSaid(w, text))) ...[
                 const SizedBox(height: 14),
-                Text(
-                  t.gramUse,
-                  style: F.s(12.5, w: FontWeight.w700, c: p.soft),
-                ),
-                const SizedBox(height: 6),
-                Rich(u, style: F.s(14.5, c: p.fg, h: 1.5)),
-              ],
-              if (w != null && w.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-                  decoration: BoxDecoration(
-                    color: p.sYellow.withValues(alpha: p.dark ? .1 : .12),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: p.sYellow.withValues(alpha: .4)),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '!',
-                        style: F.s(14, w: FontWeight.w900, c: p.dark ? p.sYellow : const Color(0xFF7A5200), h: 1.35),
-                      ),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        child: Text(
-                          w,
-                          locale: _zh,
-                          style: F.s(13.5, c: p.dark ? const Color(0xFFF3D58C) : const Color(0xFF6B4700), h: 1.4),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                Container(height: 1, color: p.line),
+                const SizedBox(height: 14),
+                GramWarn(w),
               ],
             ],
           ),
         ),
-        // the practice button sits above the examples so it is never below the fold
-        const SizedBox(height: 14),
-        if (x.practisable)
-          MainBtn(t.gramPractice, wide: true, big: true, icon: I.quiz, onTap: () => _start(app.gpr.run(x)))
-        else
+        if (eg.isNotEmpty) ...[
+          CalmH(app.t.gramEx),
+          CalmList([for (final e in eg) GramExample(x, e)]),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Text(
-              t.gramRead,
-              textAlign: TextAlign.center,
-              style: F.s(13.5, c: p.soft, h: 1.45),
-            ),
+            padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+            child: Text(d.tapWords, style: F.s(14, c: p.soft, h: 1.4)),
           ),
-        if (x.eg.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          SGroup(t.gramEx, [for (final e in x.egFor(app.gramBook)) _example(th, x, e, lang)]),
         ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 4),
+          child: Text(
+            [x.zh, if (x.npy.isNotEmpty) x.npy, ...books].join(' · '),
+            locale: _zh,
+            style: F.s(14, c: p.soft, h: 1.45),
+          ),
+        ),
+        if (!x.practisable)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(app.t.gramRead, style: F.s(14, c: p.soft, h: 1.45)),
+          ),
       ],
     );
   }
 
-  /// the formula: a box per part (hanzi, meaning, pinyin) in the part's colour, the signs between them
-  Widget _formula(Th th, GPoint x, String lang) {
+  /// the formula: each part in hanzi with what it is under it, the signs between them
+  Widget _formula(BuildContext context, GPoint x, String lang) {
+    final th = Th.of(context);
     final p = th.p;
-    final kids = <Widget>[];
-    for (var i = 0; i < x.parts.length; i++) {
-      final q = x.parts[i];
-      final c = _partColor(th, x, i + 1);
-      if (i > 0) {
-        final sep = i - 1 < x.seps.length ? x.seps[i - 1] : '+';
-        kids.add(
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(
-              sep,
-              style: F.s(17, w: FontWeight.w600, c: p.mute),
-            ),
-          ),
-        );
-      }
-      final g = q.g?[lang] ?? q.g?['en'];
-      kids.add(
-        MergeSemantics(
-          child: Container(
-            constraints: const BoxConstraints(minWidth: 64, maxWidth: 220),
-            padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
-            decoration: BoxDecoration(
-              color: c.withValues(alpha: p.dark ? .14 : .1),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: c.withValues(alpha: .45)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  q.t,
-                  locale: _zh,
-                  textAlign: TextAlign.center,
-                  style: F.s(19, w: FontWeight.w800, c: c, family: F.zh, h: 1.25),
-                ),
-                if (g != null && g.isNotEmpty)
-                  Text(
-                    g,
-                    textAlign: TextAlign.center,
-                    style: F.s(12, w: FontWeight.w700, c: c, h: 1.3),
-                  ),
-                if (q.py.isNotEmpty)
-                  Text(
-                    q.py,
-                    textAlign: TextAlign.center,
-                    style: F.s(10.5, c: p.soft, h: 1.3),
-                  ),
-              ],
-            ),
-          ),
-        ),
+    if (x.parts.isEmpty) {
+      return Text(
+        x.formula,
+        locale: _zh,
+        textAlign: TextAlign.center,
+        style: F.s(29, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.35),
       );
     }
-    return Wrap(spacing: 6, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.start, children: kids);
-  }
-
-  /// an example word by word: hanzi over a line in its part's colour, then pinyin and meaning, then the sentence
-  Widget _example(Th th, GPoint x, GEx e, String lang) {
-    final p = th.p;
-    final tr = e.tr[lang] ?? e.tr['en'] ?? '';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 13, 8, 13),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (e.c.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      app.t.gramCtx[e.c] ?? '',
-                      style: F.s(12, w: FontWeight.w700, c: p.soft),
+    final size = x.parts.length > 4 ? 25.0 : 29.0;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 14,
+      runSpacing: 14,
+      children: [
+        for (final (i, q) in x.parts.indexed)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // the sign stays with the part it leads to
+              if (i > 0)
+                Padding(
+                  padding: const EdgeInsets.only(right: 14),
+                  child: Text(i - 1 < x.seps.length ? x.seps[i - 1] : '+', style: F.s(20, w: FontWeight.w500, c: p.soft, h: size * 1.3 / 20)),
+                ),
+              Flexible(
+                child: MergeSemantics(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 190),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          q.t,
+                          locale: _zh,
+                          textAlign: TextAlign.center,
+                          style: F.s(size, family: F.hz, w: FontWeight.w700, c: q.key ? th.acc : p.fg, h: 1.3),
+                        ),
+                        if ((q.g?[lang] ?? q.g?['en'] ?? '').isNotEmpty)
+                          Text(q.g![lang] ?? q.g!['en']!, textAlign: TextAlign.center, style: F.s(16, c: p.soft, h: 1.25)),
+                      ],
                     ),
                   ),
-                Semantics(
-                  label: '${e.z}. ${e.py}. ${_glosses(e, lang)}',
-                  excludeSemantics: true,
-                  child: Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      for (final w in e.w)
-                        if (w.punct)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                              w.h,
-                              locale: _zh,
-                              style: F.s(19, w: FontWeight.w700, c: p.soft, family: F.zh),
-                            ),
-                          )
-                        else
-                          _tok(th, x, w, lang),
-                    ],
-                  ),
                 ),
-                if (tr.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 9),
-                    child: Text(tr, style: F.s(13.5, c: p.soft, h: 1.4)),
-                  ),
-              ],
-            ),
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Spk(e.z, size: 34),
-              PhraseMic(target: e.z, pinyin: e.py, translation: tr, size: 34),
+              ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  /// what a screen reader says for the words of an example: "hanzi: meaning; …"
-  String _glosses(GEx e, String lang) => [
-    for (final w in e.w)
-      if (!w.punct && (w.g?[lang] ?? w.g?['en'] ?? '').isNotEmpty) '${w.h}: ${w.g?[lang] ?? w.g?['en']}',
-  ].join('; ');
-
-  Widget _tok(Th th, GPoint x, GTok w, String lang) {
-    final p = th.p;
-    final c = _partColor(th, x, w.slot);
-    final key = w.slot > 0 && w.slot <= x.parts.length && x.parts[w.slot - 1].key;
-    final g = w.g?[lang] ?? w.g?['en'] ?? '';
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 150),
-      child: IntrinsicWidth(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              w.h,
-              locale: _zh,
-              style: F.s(20, w: FontWeight.w700, c: key ? _acc(th) : p.fg, family: F.zh, h: 1.3),
-            ),
-            Container(
-              height: 3,
-              margin: const EdgeInsets.only(top: 2, bottom: 3),
-              decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(2)),
-            ),
-            if (w.py.isNotEmpty) Text(w.py, style: F.s(11.5, c: p.soft, h: 1.25)),
-            if (g.isNotEmpty) Text(g, style: F.s(11.5, c: p.fg.withValues(alpha: .85), h: 1.25)),
-          ],
-        ),
-      ),
+      ],
     );
   }
 
@@ -913,20 +700,20 @@ class _GrammarState extends State<GrammarScreen> {
             for (var k = 0; k < it.opts.length; k++)
               // after a miss only the two that matter stay
               if (it.ok != false || k == it.ans || k == it.pick)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: OptBtn(
-                  n: k + 1,
-                  label: Text(
-                    it.opts[k],
-                    locale: _zh,
-                    style: F.s(19, w: FontWeight.w700, c: p.fg, family: F.zh),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: OptBtn(
+                    n: k + 1,
+                    label: Text(
+                      it.opts[k],
+                      locale: _zh,
+                      style: F.s(19, w: FontWeight.w700, c: p.fg, family: F.zh),
+                    ),
+                    state: !judged ? null : (k == it.ans ? true : (k == it.pick ? false : null)),
+                    picked: k == it.pick,
+                    onTap: judged ? null : () => _judge(it, k == it.ans, k),
                   ),
-                  state: !judged ? null : (k == it.ans ? true : (k == it.pick ? false : null)),
-                  picked: k == it.pick,
-                  onTap: judged ? null : () => _judge(it, k == it.ans, k),
                 ),
-              )
           ] else if (!judged)
             OrderPad(it.item, key: ValueKey(it), onDone: (o) => _judge(it, gOrderOk(it, o)))
           else
@@ -994,70 +781,47 @@ class _GrammarState extends State<GrammarScreen> {
 
   String _tr(Word d) => d.t[app.vocab.lang] ?? d.t['en'] ?? d.t['id'] ?? '';
 
+  /// the round's end: the score, what Laoshi would do about the misses, every pattern with its strength
   Widget _end(BuildContext context, List<GItem> items) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+    final d = app.dna;
+    final lang = app.vocab.lang;
     final pts = {for (final it in items) it.p.id: it.p}.values.toList();
+    final missed = {
+      for (final it in items)
+        if (it.ok == false) it.p.id: it.p,
+    }.values.toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 6),
-        Glass(
-          radius: 22,
-          padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-          child: Column(
-            children: [
-              Text(
-                '$right/${items.length}',
-                style: F.s(40, w: FontWeight.w800, c: right >= items.length * .8 ? p.good : p.fg, feat: F.tab, h: 1.1),
+        const SizedBox(height: 8),
+        ScoreHero(value: right, max: items.length, verdict: d.outOf(items.length)),
+        LaoshiAdvice(
+          head: missed.isEmpty ? d.headAll : d.headOpen(gramName(missed.first, lang)),
+          items: [
+            for (final x in missed.take(3))
+              (
+                han: '语',
+                title: gramName(x, lang),
+                sub: x.formula,
+                onTap: () {
+                  setState(() {
+                    run = null;
+                    pt = x;
+                  });
+                  _top();
+                },
               ),
-              const SizedBox(height: 6),
-              Text(t.gramDone(right, items.length), style: F.s(15, c: p.soft)),
-            ],
-          ),
+          ],
         ),
-        SGroup(t.gram, [
-          for (final x in pts)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      x.title(app.vocab.lang),
-                      style: F.s(15, w: FontWeight.w700, c: p.fg),
-                    ),
-                  ),
-                  if (_status(x).$2 != null) ...[Dot(_status(x).$2!, size: 8), const SizedBox(width: 6)],
-                  Text(_status(x).$1, style: F.s(12.5, c: p.soft)),
-                ],
-              ),
-            ),
-        ]),
-        const SizedBox(height: 18),
-        MainBtn(
-          t.gramAgain,
-          wide: true,
-          big: true,
-          onTap: () => _start(review ? app.gpr.review(app.gramBook, lv, app.gprog) : app.gpr.run(items[0].p), mixed: review),
-        ),
-        const SizedBox(height: 10),
-        GhostBtn(
-          t.gramList,
-          wide: true,
-          onTap: () {
-            setState(() {
-              run = null;
-              pt = null;
-            });
-            _top();
-          },
-        ),
+        CalmH(app.t.gram),
+        CalmList([for (final x in pts) CalmRow(title: gramName(x, lang), trailing: StrengthDots(gramStrength(x.id)))]),
       ],
     );
   }
 }
+
+/// true while a point's page or a round's end is open: its own button stands where the tab bar was
+final gramSubPage = ValueNotifier<bool>(false);
 
 /// the category names (a map in the texts)
 class L10t {

@@ -15,7 +15,6 @@ import '../app/laoshi_coach.dart' show LaoshiCoach;
 import '../app/laoshi_i18n.dart' show LaoshiCopy;
 import '../app/mastery.dart';
 import '../app/native.dart';
-import '../app/speaking_i18n.dart';
 import '../app/stats_analytics.dart' show AdvStats;
 import '../data/words.dart';
 import '../i18n/l10.dart';
@@ -37,12 +36,12 @@ class StatsScreen extends StatefulWidget {
   State<StatsScreen> createState() => StatsScreenState();
 }
 
-/// what the page shows: the answer (what to do today and where you stand), the history behind it, the data itself
-enum StatsView { main, more, data }
+/// what the page shows: the answer (what to do today and where you stand), the history behind it, every word, the data
+enum StatsView { main, more, words, data }
 
 class StatsScreenState extends State<StatsScreen> {
   /// kept while the app runs, back to [StatsView.main] when the page is left
-  StatsView view = StatsView.main;
+  StatsView view = rsOpen ? StatsView.data : StatsView.main;
 
   /// the page now open, for the header above (the Soul Sea's)
   static final sub = ValueNotifier(StatsView.main);
@@ -68,7 +67,7 @@ class StatsScreenState extends State<StatsScreen> {
 
   bool _back() {
     if (view == StatsView.main || !_here) return false;
-    _show(StatsView.main);
+    _show(view == StatsView.words ? StatsView.more : StatsView.main);
     return true;
   }
 
@@ -76,7 +75,6 @@ class StatsScreenState extends State<StatsScreen> {
   String? sel;
   bool confirm = false, hist = false;
   bool mcOpen = false;
-  bool _mapOpen = false;
   static bool rsOpen = false;
   final _scroll = ScrollController();
   int _top = app.scrollTop;
@@ -108,7 +106,6 @@ class StatsScreenState extends State<StatsScreen> {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
-    final spk = SpeakingCopy(app.lang);
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -156,10 +153,11 @@ class StatsScreenState extends State<StatsScreen> {
               ),
               const SizedBox(height: 14),
               Paper(child: _foot(context)),
+              const SizedBox(height: 14),
+              const _Insights(),
             ],
-            if (view == StatsView.more) ...[
-            const AdvStatsSection(),
-            const SizedBox(height: 14),
+            if (view == StatsView.more) StudyHistory(onWords: () => _show(StatsView.words)),
+            if (view == StatsView.words) ...[
             Glass(
               radius: 22,
               padding: const EdgeInsets.all(2),
@@ -230,27 +228,19 @@ class StatsScreenState extends State<StatsScreen> {
                 );
               },
             ),
-            const SizedBox(height: 12),
-            _Scale(big: th.fs >= 1.15),
-            const SizedBox(height: 10),
-            Text(t.rsNote, style: F.s(13.5, c: p.soft, h: 1.45)),
             const SizedBox(height: 14),
-            const _Insights(),
-            const SizedBox(height: 14),
-            // Collapsible word dot map keeps the unified Statistik tab scannable while preserving full per-word drilldown
-            _Fold(
-              title: spk.advWordMap(lv),
-              sub: '${t.words(app.fmt(s.n))} · ${t.matureN(app.fmt(s.mature))}',
-              open: _mapOpen,
-              onToggle: (v) => setState(() {
-                _mapOpen = v;
-                if (!v) sel = null;
-              }),
-              children: [
-                Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(t.dotHint, style: F.s(13.5, c: p.soft))),
-                for (var u = 1; u <= (app.vocab.units[lv] ?? 1); u++) _unit(context, arr.where((x) => x.u == u).toList(), u),
-              ],
+            Paper(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(t.dotHint, style: F.s(14, c: p.soft))),
+                  for (var u = 1; u <= (app.vocab.units[lv] ?? 1); u++) _unit(context, arr.where((x) => x.u == u).toList(), u),
+                ],
+              ),
             ),
+            const SizedBox(height: 12),
+            Text(t.rsNote, style: F.s(14, c: p.soft, h: 1.45)),
             ],
           ],
         ),
@@ -572,7 +562,7 @@ class _StatsMain extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
           child: Column(
             children: [
-              way(cc.moreT, cc.moreD, StatsView.more),
+              way(app.dna.historyT, cc.moreD, StatsView.more),
               way(cc.dataT, cc.dataD, StatsView.data, last: true),
             ],
           ),
@@ -666,42 +656,6 @@ class _Detail extends StatelessWidget {
 }
 
 /// the 1–20 colour scale under the counts
-class _Scale extends StatelessWidget {
-  final bool big;
-  const _Scale({required this.big});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    final t = app.t;
-    final labelH = (16 * MediaQuery.textScalerOf(context).scale(1)).clamp(16.0, 32.0);
-    return LayoutBuilder(
-      builder: (c, bc) {
-        final w = bc.maxWidth / 20;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: Row(children: [for (var i = 1; i <= 20; i++) Container(width: w, height: 10, color: levelColor(p, i))]),
-            ),
-            const SizedBox(height: 4),
-            SizedBox(
-              height: labelH,
-              child: Stack(
-                children: [
-                  for (final (i, s) in [(1, '1'), (7, '7'), if (!big) (14, '14')])
-                    Positioned(left: (i - 1) * w, child: Text(s, style: F.s(11, c: p.soft))),
-                  Positioned(right: 0, child: Text('20 · ${t.matureWord}', style: F.s(11, c: p.soft))),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
 class _Insights extends StatefulWidget {
   const _Insights();
   @override

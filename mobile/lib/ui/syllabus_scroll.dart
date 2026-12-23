@@ -283,7 +283,7 @@ class HandScrollState extends State<HandScroll> {
                                 ),
                                 for (final e in lay.phases.entries) _phaseTitle(sp, e.key, e.value.$1),
                                 for (var i = 0; i < widget.stations.length; i++)
-                                  _station(sp, widget.stations[i], lay.st[i]),
+                                  _station(sp, widget.stations[i], lay.st[i], named: i == _at || i == _at + 1),
                                 for (final e in widget.notes.entries)
                                   if (lay.noteX[e.key] != null) _note(sp, e.value, lay.noteX[e.key]!),
                                 _gate(sp, lay),
@@ -358,7 +358,10 @@ class HandScrollState extends State<HandScroll> {
     );
   }
 
-  Widget _station(ScrollPal sp, ScrollStation s, Offset c) => Positioned(
+  int get _at => widget.stations.indexWhere((s) => s.selected);
+
+  /// only the chosen chapter and the one after it carry a name (Josh, 23 Dec 2026): nothing is cut at the edge
+  Widget _station(ScrollPal sp, ScrollStation s, Offset c, {required bool named}) => Positioned(
     left: c.dx - _Lay.step / 2,
     top: c.dy - 30,
     width: _Lay.step,
@@ -370,8 +373,8 @@ class HandScrollState extends State<HandScroll> {
         mainAxisSize: MainAxisSize.min,
         children: [
           _Seal(state: s.state, zh: s.zh, sp: sp, selected: s.selected),
-          const SizedBox(height: 7),
-          Compact(
+          if (named) const SizedBox(height: 7),
+          if (named) Compact(
             max: 1.15,
             child: Container(
               constraints: const BoxConstraints(maxWidth: 104),

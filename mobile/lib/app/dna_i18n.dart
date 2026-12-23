@@ -159,11 +159,11 @@ class DnaCopy {
   String get inARow => _t('hari berturut-turut', 'days in a row', 'วันติดต่อกัน', 'ngày liên tiếp');
   String get longest => _t('Rekor terpanjangmu', 'Your longest run', 'นานที่สุดของคุณ', 'Kỷ lục của bạn');
   String record(int n) => _t('Rekormu $n hari', 'Your record is $n days', 'สถิติของคุณ $n วัน', 'Kỷ lục của bạn: $n ngày');
-  String usualHour(String h) => _t('Biasanya kamu belajar jam $h', 'You usually study at $h', 'ปกติเรียนตอน $h', 'Bạn thường học lúc $h');
   String get less => _t('Sedikit', 'Less', 'น้อย', 'Ít');
   String get more => _t('Banyak', 'More', 'มาก', 'Nhiều');
   String get rightT => _t('Jawaban benar', 'Right answers', 'ตอบถูก', 'Trả lời đúng');
-  String ago14(int p) => _t('14 hari lalu, $p%', '14 days ago, $p%', '14 วันก่อน $p%', '14 ngày trước, $p%');
+  String agoN(int n, int p) => _t('$n hari lalu, $p%', n == 1 ? 'yesterday, $p%' : '$n days ago, $p%', '$n วันก่อน $p%', '$n ngày trước, $p%');
+  String agoD(int n) => _t('$n hari lalu', n == 1 ? 'yesterday' : '$n days ago', '$n วันก่อน', '$n ngày trước');
   String get today => _t('hari ini', 'today', 'วันนี้', 'hôm nay');
   String get wordMap => _t('Peta kata', 'Word map', 'แผนที่คำ', 'Bản đồ từ');
   String get wordMapD => _t('Setiap kata: baru, tumbuh, kuat', 'Every word: new, growing, strong', 'ทุกคำ: ใหม่ กำลังโต แน่น', 'Mọi từ: mới, đang lớn, vững');
@@ -268,4 +268,9 @@ class DnaCopy {
   String get tryIt => _t('Coba ucapkan juga, boleh dilewati.', 'Try saying it too, or skip.', 'ลองพูดด้วยก็ได้ ข้ามได้', 'Thử nói luôn, hoặc bỏ qua.');
   String get whichTone => _t('Nada apa ini?', 'Which tones are these?', 'นี่คือเสียงอะไร', 'Đây là thanh gì?');
   String get onlyFive => _t('Aku cuma punya 5 menit', 'I only have 5 minutes', 'มีเวลาแค่ 5 นาที', 'Mình chỉ có 5 phút');
+  String cellSay(String day, int n) => _t('$day: $n jawaban', '$day: $n answers', '$day: $n คำตอบ', '$day: $n câu trả lời');
+  String bestDay(String day) => _t('Paling rajin hari $day.', 'Busiest on $day.', 'ขยันที่สุดวัน$day', 'Chăm nhất vào $day.');
+  String solidNow(int n) => _t('$n kata jadi kuat.', n == 1 ? '1 word became strong.' : '$n words became strong.', '$n คำแม่นขึ้น', '$n từ đã vững.');
+  String fading(int n) => _t('$n kata mulai pudar.', n == 1 ? '1 word is fading.' : '$n words are fading.', '$n คำเริ่มเลือน', '$n từ bắt đầu phai.');
+  String then(String x) => _t('lalu $x', 'then $x', 'แล้ว$x', 'rồi $x');
 }

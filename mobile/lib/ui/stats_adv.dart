@@ -1,8 +1,5 @@
-/// Advanced Statistics visualization widgets rendered inside Soul Sea's `Statistik` tab and `StatsScreen`:
-/// 1. 12-Week Activity Heatmap + Streak & Peak Hour KPIs
-/// 2. 14-Day Activity & Accuracy Bar Chart + Median Response Speed
-/// 3. FSRS Memory Stability Distribution + 7-Day Review Forecast
-/// 4. Cross-Mode Mastery Dashboard (HSK 1–6, Grammar, BCT, HSKK)
+/// The study history (Josh, 23 Dec 2026, mock p5): one number, the calendar of twelve weeks (darker = more answers), how
+/// right the answers were, and the way to the word map.
 library;
 
 import 'dart:math' as math;
@@ -10,676 +7,318 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
+import '../app/laoshi_i18n.dart';
 import '../app/speaking_i18n.dart';
 import '../app/stats_analytics.dart';
+import 'calm_kit.dart';
 import 'glass.dart';
+import 'kit.dart';
 import 'theme.dart';
-import 'widgets.dart';
 
-class AdvStatsSection extends StatefulWidget {
-  const AdvStatsSection({super.key});
-
+class StudyHistory extends StatefulWidget {
+  final VoidCallback onWords;
+  const StudyHistory({super.key, required this.onWords});
   @override
-  State<AdvStatsSection> createState() => _AdvStatsSectionState();
+  State<StudyHistory> createState() => _StudyHistoryState();
 }
 
-class _AdvStatsSectionState extends State<AdvStatsSection> {
-  int? _pickedHeatIdx;
-  int? _pickedTrendIdx;
+class _StudyHistoryState extends State<StudyHistory> {
+  int? _day; // the day tapped in the calendar
 
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final c = SpeakingCopy(app.lang);
+    final p = Th.pal(context);
+    final d = app.dna;
     final adv = app.memo('advStats', () => AdvStats.compute(app.lm));
-    final detailColor = p.dark ? p.fg : p.soft;
-
+    final now = adv.currentStreak;
+    final best = math.max(adv.bestStreak, now);
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _heatmapCard(th, p, c, adv, detailColor),
+        SkyBlock(
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 20),
+          child: MergeSemantics(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  app.fmt(now),
+                  textScaler: TextScaler.noScaling,
+                  style: F.s(big ? 60 : 76, w: FontWeight.w800, c: p.fg, h: 1, ls: -3, feat: F.tab),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(d.inARow, style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.2)),
+                        if (best > 0) Text(best > now ? d.record(best) : d.longest, style: F.s(16, c: p.soft, h: 1.3)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        _calendar(context, adv),
         const SizedBox(height: 12),
-        _trendCard(th, p, c, adv, detailColor),
-        const SizedBox(height: 12),
-        _memoryCard(th, p, c, adv, detailColor),
-        const SizedBox(height: 12),
-        _crossModeCard(th, p, c, detailColor),
+        _right(context, adv),
+        CalmList([CalmRow(title: d.wordMap, onTap: widget.onWords)]),
       ],
     );
   }
 
-  Widget _kpi(Pal p, Color detailColor, String val, String lbl, {Color? dotColor}) => Expanded(
-    child: Tile(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-      radius: 14,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+  Widget _calendar(BuildContext context, AdvStats adv) {
+    final th = Th.of(context);
+    final p = th.p;
+    final d = app.dna;
+    final c = SpeakingCopy(app.lang);
+    final week = LaoshiCopy(app.lang).dayNames;
+    final today = adv.todayEpochDay;
+    final wd = AdvStats.isoWeekdayOf(today);
+    final from = today - (wd - 1) - 77; // the Monday eleven weeks back
+    int count(int day) {
+      final i = day - (today - 83);
+      return i < 0 || i > 83 ? 0 : adv.heatmap84[i];
+    }
+
+    final most = adv.heatmap84.fold<int>(0, math.max);
+    final tones = [p.fgA(.08), th.acc.withValues(alpha: .34), th.acc.withValues(alpha: .67), th.acc];
+    Color tone(int n) => tones[n <= 0 ? 0 : (n >= most * .7 ? 3 : (n >= most * .3 ? 2 : 1))];
+    DateTime date(int day) => DateTime.utc(1970).add(Duration(days: day));
+    final picked = _day;
+    return Paper(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      child: LayoutBuilder(
+        builder: (context, bc) {
+          const cols = 12, gap = 5.0, axis = 34.0;
+          final cell = math.min(26.0, (bc.maxWidth - axis - gap * (cols - 1)) / cols);
+          final grid = cell * cols + gap * (cols - 1);
+          final step = cell + gap;
+          final small = F.s(14, c: p.soft, h: 1.1);
+          // a month's name over the first week that begins in it (never two names on one another)
+          final months = <(int, String)>[];
+          var was = -1;
+          for (var w = 0; w < cols; w++) {
+            final m = date(from + w * 7).month;
+            if (m != was && (months.isEmpty || w - months.last.$1 >= 2)) months.add((w, c.advMonths[m - 1]));
+            was = m;
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (dotColor != null) ...[
-                Dot(dotColor, size: 7),
-                const SizedBox(width: 5),
-              ],
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(val, maxLines: 1, style: F.s(18, w: FontWeight.w800, c: p.fg, feat: F.tab)),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 1),
-          Text(lbl, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(11, c: detailColor, h: 1.25)),
-        ],
-      ),
-    ),
-  );
-
-  Widget _heatmapCard(Th th, Pal p, SpeakingCopy c, AdvStats adv, Color detailColor) {
-    final maxDay = adv.heatmap84.fold<int>(0, math.max);
-    final swatches = [
-      p.fgA(.07),
-      th.acc.withValues(alpha: .28),
-      th.acc.withValues(alpha: .52),
-      th.acc.withValues(alpha: .78),
-      th.acc,
-    ];
-    Color cellColor(int count) {
-      if (count <= 0) return swatches[0];
-      if (maxDay <= 1) return swatches[2];
-      final ratio = count / maxDay;
-      if (ratio < .25) return swatches[1];
-      if (ratio < .55) return swatches[2];
-      if (ratio < .80) return swatches[3];
-      return swatches[4];
-    }
-
-    final peakTxt = adv.peakHour == null
-        ? '–'
-        : '${adv.peakHour!.toString().padLeft(2, '0')}:00';
-
-    // Compute short month labels across the 12 week columns without crowding.
-    const cols = 12;
-    const rows = 7;
-    final colMonths = List<String>.filled(cols, '');
-    var prevMonth = -1;
-    var lastLabeledCol = -3;
-    for (var w = 0; w < cols; w++) {
-      final epochDay = adv.todayEpochDay - (83 - w * 7);
-      final dt = DateTime.utc(1970, 1, 1).add(Duration(days: epochDay));
-      if (dt.month != prevMonth && w - lastLabeledCol >= 2) {
-        colMonths[w] = c.advMonths[dt.month - 1];
-        lastLabeledCol = w;
-      }
-      prevMonth = dt.month;
-    }
-
-    // Weekday label per row (0..6) matching the calendar weekday of today - (6 - row).
-    final weekDays = c.wWeekDays;
-    final rowLbls = List<String>.generate(rows, (d) {
-      final iso = AdvStats.isoWeekdayOf(adv.todayEpochDay - (6 - d));
-      return weekDays[iso - 1];
-    });
-
-    final picked = _pickedHeatIdx;
-    final pickedText = picked != null && picked >= 0 && picked < adv.heatmap84.length
-        ? '${c.advDate(adv.todayEpochDay - (83 - picked), adv.todayEpochDay)} · ${c.advAnswers(adv.heatmap84[picked])}'
-        : null;
-
-    return Glass(
-      radius: 24,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(c.advHeatmap, style: F.s(16.5, w: FontWeight.w800, c: p.fg)),
-          const SizedBox(height: 10),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _kpi(p, detailColor, c.advDaysVal(adv.currentStreak), c.advCurStreak, dotColor: adv.litToday ? p.sGreen : p.sYellow),
-                const SizedBox(width: 8),
-                _kpi(p, detailColor, c.advDaysVal(adv.bestStreak), c.advBestStreak),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _kpi(p, detailColor, app.fmt(adv.activeDays), c.advActiveDays),
-                const SizedBox(width: 8),
-                _kpi(p, detailColor, peakTxt, c.advPeakHour),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          // 12 columns (weeks) × 7 rows (days) with weekday & month axes + tap-to-inspect
-          LayoutBuilder(
-            builder: (_, bc) {
-              const axisW = 20.0;
-              const gap = 4.0;
-              final availW = math.max(120.0, bc.maxWidth - axisW - 6);
-              final cell = ((availW - gap * (cols - 1)) / cols).clamp(10.0, 21.0);
-              final gridW = cell * cols + gap * (cols - 1);
-              final gridH = cell * rows + gap * (rows - 1);
-              return Center(
-                child: SizedBox(
-                  width: axisW + 6 + gridW,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Month axis row
-                      Padding(
-                        padding: const EdgeInsets.only(left: axisW + 6, bottom: 4),
-                        child: SizedBox(
-                          width: gridW,
-                          height: 14,
-                          child: MediaQuery.withNoTextScaling(
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                for (var w = 0; w < cols; w++)
-                                  if (colMonths[w].isNotEmpty)
-                                    Positioned(
-                                      left: w * (cell + gap),
-                                      top: 0,
-                                      child: Text(
-                                        colMonths[w],
-                                        maxLines: 1,
-                                        style: F.s(10, w: FontWeight.w700, c: detailColor),
-                                      ),
-                                    ),
-                              ],
-                            ),
-                          ),
+              MediaQuery.withNoTextScaling(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ExcludeSemantics(
+                      child: SizedBox(
+                        height: 24,
+                        child: Stack(
+                          children: [for (final (w, m) in months) Positioned(left: axis + w * step, top: 0, child: Text(m, style: small))],
                         ),
                       ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                    SizedBox(
+                      height: cell * 7 + gap * 6,
+                      child: Stack(
                         children: [
-                          // Weekday axis column (rows 0, 2, 4, 6)
-                          SizedBox(
-                            width: axisW,
-                            height: gridH,
-                            child: MediaQuery.withNoTextScaling(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  for (var d = 0; d < rows; d++)
-                                    SizedBox(
-                                      height: cell,
-                                      child: Center(
-                                        child: (d == 0 || d == 2 || d == 4 || d == 6)
-                                            ? FittedBox(
-                                                fit: BoxFit.scaleDown,
-                                                child: Text(
-                                                  rowLbls[d],
-                                                  maxLines: 1,
-                                                  style: F.s(9.5, w: FontWeight.w700, c: detailColor),
-                                                ),
-                                              )
-                                            : const SizedBox.shrink(),
-                                      ),
-                                    ),
-                                ],
+                          for (final r in const [0, 2, 4, 6])
+                            Positioned(
+                              left: 0,
+                              top: r * step,
+                              height: cell,
+                              width: axis - 6,
+                              child: ExcludeSemantics(
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(week[r], maxLines: 1, style: small)),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          // Interactive 12×7 cell grid (single hit surface for performance & a11y)
-                          Semantics(
-                            label: '${c.advHeatmap} · ${pickedText ?? c.advTapHeat}',
-                            button: true,
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTapUp: (det) {
-                                final step = cell + gap;
-                                final col = (det.localPosition.dx / step).floor().clamp(0, cols - 1);
-                                final row = (det.localPosition.dy / step).floor().clamp(0, rows - 1);
-                                final idx = col * rows + row;
-                                setState(() => _pickedHeatIdx = _pickedHeatIdx == idx ? null : idx);
-                              },
-                              child: SizedBox(
-                                width: gridW,
-                                height: gridH,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    for (var w = 0; w < cols; w++)
-                                      Column(
-                                        children: [
-                                          for (var d = 0; d < rows; d++) ...[
-                                            if (d > 0) const SizedBox(height: gap),
-                                            Builder(
-                                              builder: (_) {
-                                                final idx = w * rows + d;
-                                                final isPicked = _pickedHeatIdx == idx;
-                                                final isToday = w == cols - 1 && d == rows - 1;
-                                                return Container(
-                                                  width: cell,
-                                                  height: cell,
-                                                  decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(4),
-                                                    color: cellColor(adv.heatmap84[idx]),
-                                                    border: isPicked
-                                                        ? Border.all(color: p.fg, width: 1.8)
-                                                        : isToday
-                                                        ? Border.all(color: p.fg.withValues(alpha: .55), width: 1.2)
-                                                        : null,
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                  ],
+                          Positioned(
+                            left: axis,
+                            top: 0,
+                            width: grid,
+                            bottom: 0,
+                            child: Semantics(
+                              label: '${d.historyT}. ${app.lm.studyDays().length}',
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTapUp: (x) {
+                                  final day = from + (x.localPosition.dx ~/ step).clamp(0, cols - 1) * 7 + (x.localPosition.dy ~/ step).clamp(0, 6);
+                                  setState(() => _day = day > today || _day == day ? null : day);
+                                },
+                                child: CustomPaint(
+                                  painter: _CalPainter(
+                                    colors: [for (var i = 0; i < 84; i++) from + i > today ? null : tone(count(from + i))],
+                                    cell: cell,
+                                    gap: gap,
+                                    ring: (picked ?? today) - from,
+                                    ink: p.fg,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 10),
-          // Selected day detail + intensity legend
-          Wrap(
-            spacing: 10,
-            runSpacing: 6,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                pickedText ?? c.advTapHeat,
-                style: F.s(
-                  11.5,
-                  w: pickedText != null ? FontWeight.w800 : FontWeight.w500,
-                  c: pickedText != null ? p.fg : detailColor,
-                  feat: F.tab,
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(height: 12),
+              picked != null
+                  ? Text(
+                      d.cellSay(c.advDate(picked, today), count(picked)),
+                      style: F.s(14, w: FontWeight.w700, c: p.fg, h: 1.2),
+                    )
+                  : ExcludeSemantics(
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        children: [
+                          Text(d.less, style: F.s(14, c: p.soft, h: 1.2)),
+                          for (final x in tones)
+                            Container(
+                              width: 14,
+                              height: 14,
+                              decoration: BoxDecoration(color: x, borderRadius: BorderRadius.circular(4)),
+                            ),
+                          Text(d.more, style: F.s(14, c: p.soft, h: 1.2)),
+                        ],
+                      ),
+                    ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// the share of right answers over the last fourteen days (nothing before the first answers)
+  Widget _right(BuildContext context, AdvStats adv) {
+    final th = Th.of(context);
+    final p = th.p;
+    final d = app.dna;
+    final n = adv.trend14.length;
+    final pts = [
+      for (final (i, x) in adv.trend14.indexed)
+        if (x.total > 0) (i, x.accPct),
+    ];
+    if (pts.isEmpty) return const SizedBox.shrink();
+    final last = pts.last, first = pts.first;
+    final back = n - 1 - last.$1;
+    final end = back == 0 ? d.today : d.agoD(back);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Paper(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+        child: MergeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Row(
-                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(c.advLess, style: F.s(10.5, c: detailColor)),
-                  const SizedBox(width: 5),
-                  for (var i = 0; i < swatches.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 3),
-                    Container(
-                      width: 9,
-                      height: 9,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(2.5),
-                        color: swatches[i],
-                      ),
-                    ),
-                  ],
-                  const SizedBox(width: 5),
-                  Text(c.advMore, style: F.s(10.5, c: detailColor)),
+                  Expanded(child: Text(d.rightT, style: F.s(17, w: FontWeight.w800, c: p.fg))),
+                  Text('${last.$2}%', style: F.s(25, w: FontWeight.w800, c: th.acc, feat: F.tab)),
                 ],
               ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _trendCard(Th th, Pal p, SpeakingCopy c, AdvStats adv, Color detailColor) {
-    final maxTot = adv.trend14.fold<int>(0, (m, d) => math.max(m, d.total));
-    final accTxt = adv.acc14Pct == null ? '–' : '${adv.acc14Pct}%';
-    final spdTxt = adv.medianSec == null ? '–' : '${adv.medianSec!.toStringAsFixed(1)}s';
-    final pickedBar = _pickedTrendIdx != null && _pickedTrendIdx! >= 0 && _pickedTrendIdx! < adv.trend14.length
-        ? adv.trend14[_pickedTrendIdx!]
-        : null;
-    final pickedBarTxt = pickedBar == null
-        ? null
-        : '${c.advDate(pickedBar.day, adv.todayEpochDay)} · ${c.advAnswers(pickedBar.total)}'
-            '${pickedBar.total > 0 ? ' · ${c.advAccShort} ${pickedBar.accPct}%' : ''}';
-
-    return Glass(
-      radius: 24,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(c.advTrend14, style: F.s(16.5, w: FontWeight.w800, c: p.fg))),
-              const SizedBox(width: 8),
-              Text('$accTxt · $spdTxt', style: F.s(12.5, w: FontWeight.w700, c: detailColor, feat: F.tab)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          if (maxTot == 0)
-            Text(c.advNoData, style: F.s(13, c: p.soft, h: 1.4))
-          else ...[
-            LayoutBuilder(
-              builder: (_, bc) => Semantics(
-                label: '${c.advTrend14} · ${pickedBarTxt ?? c.advTapBar}',
-                button: true,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (det) {
-                    final w = math.max(1.0, bc.maxWidth);
-                    final idx = ((det.localPosition.dx / w) * adv.trend14.length).floor().clamp(0, adv.trend14.length - 1);
-                    setState(() => _pickedTrendIdx = _pickedTrendIdx == idx ? null : idx);
-                  },
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (var i = 0; i < adv.trend14.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 4),
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              if (adv.trend14[i].total > 0)
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    '${adv.trend14[i].total}',
-                                    maxLines: 1,
-                                    style: F.s(
-                                      10,
-                                      w: FontWeight.w700,
-                                      c: _pickedTrendIdx == i ? p.fg : detailColor,
-                                      feat: F.tab,
-                                    ),
-                                  ),
-                                ),
-                              const SizedBox(height: 2),
-                              Container(
-                                height: adv.trend14[i].total == 0
-                                    ? 5
-                                    : math.max(8, (adv.trend14[i].total / maxTot) * 58),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(5),
-                                  border: _pickedTrendIdx == i ? Border.all(color: p.fg, width: 1.6) : null,
-                                  color: adv.trend14[i].total == 0
-                                      ? p.fgA(.08)
-                                      : adv.trend14[i].accPct >= 80
-                                      ? p.sGreen
-                                      : adv.trend14[i].accPct >= 60
-                                      ? p.sYellow
-                                      : p.sRed,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+              if (pts.length > 1) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 76,
+                  child: RepaintBoundary(child: CustomPaint(painter: _LinePainter(pts, th.acc, p.cardC))),
                 ),
-              ),
-            ),
-            const SizedBox(height: 5),
-            // Date axis markers (start, midpoint, today)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    c.advDate(adv.trend14.first.day, adv.todayEpochDay),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: F.s(10.5, c: detailColor, feat: F.tab),
-                  ),
-                ),
-                Flexible(
-                  child: Text(
-                    c.advDate(adv.trend14[7].day, adv.todayEpochDay),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: F.s(10.5, c: detailColor, feat: F.tab),
-                  ),
-                ),
-                Flexible(
-                  child: Text(
-                    c.advToday,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: F.s(10.5, w: FontWeight.w700, c: p.fg),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            // Tap detail + accuracy color legend
-            Wrap(
-              spacing: 10,
-              runSpacing: 6,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  pickedBarTxt ?? c.advTapBar,
-                  style: F.s(
-                    11.5,
-                    w: pickedBarTxt != null ? FontWeight.w800 : FontWeight.w500,
-                    c: pickedBarTxt != null ? p.fg : detailColor,
-                    feat: F.tab,
-                  ),
-                ),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
+                const SizedBox(height: 8),
+                Row(
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Dot(p.sGreen, size: 7),
-                        const SizedBox(width: 4),
-                        Text('≥80%', style: F.s(10.5, c: detailColor, feat: F.tab)),
-                      ],
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Dot(p.sYellow, size: 7),
-                        const SizedBox(width: 4),
-                        Text('60–79%', style: F.s(10.5, c: detailColor, feat: F.tab)),
-                      ],
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Dot(p.sRed, size: 7),
-                        const SizedBox(width: 4),
-                        Text('<60%', style: F.s(10.5, c: detailColor, feat: F.tab)),
-                      ],
-                    ),
+                    Expanded(child: Text(d.agoN(n - 1 - first.$1, first.$2), style: F.s(14, c: p.soft))),
+                    Text(end, style: F.s(14, c: p.soft)),
                   ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _kpi(
-                    p,
-                    detailColor,
-                    accTxt,
-                    c.advAcc14,
-                    dotColor: (adv.acc14Pct ?? 0) >= 80 ? p.sGreen : p.sYellow,
-                  ),
-                  const SizedBox(width: 8),
-                  _kpi(p, detailColor, spdTxt, c.advSpeed),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _memoryCard(Th th, Pal p, SpeakingCopy c, AdvStats adv, Color detailColor) {
-    final totalMem = adv.stabilityBuckets.fold<int>(0, (a, b) => a + b);
-    final bucketLabels = const ['<1d', '1–7d', '7–30d', '30–90d', '90d+'];
-    final bucketColors = [p.sRed, p.sYellow, th.acc, p.sGreen, p.gold];
-    final maxFc = adv.forecast7.fold<int>(0, math.max);
-
-    return Glass(
-      radius: 24,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(c.advMemory, style: F.s(16.5, w: FontWeight.w800, c: p.fg)),
-          const SizedBox(height: 10),
-          Text(
-            c.advStability,
-            style: F.s(12.5, w: FontWeight.w700, c: detailColor),
-          ),
-          const SizedBox(height: 6),
-          if (totalMem == 0)
-            Text(c.advNoData, style: F.s(13, c: p.soft, h: 1.4))
-          else ...[
-            StackBar([
-              for (var i = 0; i < 5; i++) (adv.stabilityBuckets[i] / totalMem, bucketColors[i]),
-            ], height: 10),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 10,
-              runSpacing: 6,
-              children: [
-                for (var i = 0; i < 5; i++)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Dot(bucketColors[i], size: 8),
-                      const SizedBox(width: 5),
-                      Text(
-                        '${bucketLabels[i]}: ${app.fmt(adv.stabilityBuckets[i])}',
-                        style: F.s(12, w: FontWeight.w600, c: detailColor, feat: F.tab),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 14),
-          Text(
-            c.advForecast,
-            style: F.s(12.5, w: FontWeight.w700, c: detailColor),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (var i = 0; i < 7; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          '${adv.forecast7[i]}',
-                          maxLines: 1,
-                          style: F.s(10.5, w: FontWeight.w700, c: i == 0 ? p.fg : detailColor, feat: F.tab),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Container(
-                        height: maxFc == 0 || adv.forecast7[i] == 0
-                            ? 5
-                            : math.max(8, (adv.forecast7[i] / maxFc) * 40),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          color: i == 0 ? th.acc : th.acc.withValues(alpha: .42),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          i == 0 ? c.advToday : '+${i}d',
-                          maxLines: 1,
-                          style: F.s(10, w: i == 0 ? FontWeight.w800 : FontWeight.w600, c: i == 0 ? p.fg : detailColor),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ] else
+                Text(end, style: F.s(14, c: p.soft)),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
+}
 
-  Widget _crossModeCard(Th th, Pal p, SpeakingCopy c, Color detailColor) {
-    final gramTotal = app.gram?.pts.length ?? 451;
-    final gramPracticed = app.gprog.j.length;
-    final bctTotal = app.lm.bct?.words.length ?? 4579;
-    final bctPracticed = app.bprog.j.length;
-    final hskkCount = app.spkLog.countLevel(1) + app.spkLog.countLevel(2) + app.spkLog.countLevel(3);
-
-    Widget barRow(String label, double ratio, String trailing, Color col) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          SizedBox(width: 72, child: Text(label, style: F.s(13, w: FontWeight.w700, c: p.fg))),
-          Expanded(child: StackBar([(ratio.clamp(0.0, 1.0), col)], height: 7)),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 54,
-            child: Text(trailing, textAlign: TextAlign.right, style: F.s(12, w: FontWeight.w700, c: detailColor, feat: F.tab)),
-          ),
-        ],
-      ),
-    );
-
-    return Glass(
-      radius: 24,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(c.advCrossMode, style: F.s(16.5, w: FontWeight.w800, c: p.fg)),
-          const SizedBox(height: 10),
-          for (var lv = 1; lv <= 6; lv++)
-            Builder(
-              builder: (_) {
-                final s = app.summary(app.by(lv));
-                return barRow('HSK $lv', s.p / 100.0, '${s.p.round()}%', p.l(lv));
-              },
-            ),
-          const SizedBox(height: 10),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _kpi(p, detailColor, '$gramPracticed/$gramTotal', c.advGrammar),
-                const SizedBox(width: 8),
-                _kpi(p, detailColor, '${app.fmt(bctPracticed)}/${app.fmt(bctTotal)}', c.advBctWords),
-                const SizedBox(width: 8),
-                _kpi(p, detailColor, app.fmt(hskkCount), c.advHskk),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+class _CalPainter extends CustomPainter {
+  final List<Color?> colors;
+  final double cell, gap;
+  final int ring;
+  final Color ink;
+  const _CalPainter({required this.colors, required this.cell, required this.gap, required this.ring, required this.ink});
+  @override
+  void paint(Canvas c, Size s) {
+    final f = Paint();
+    for (final (i, x) in colors.indexed) {
+      if (x == null) continue;
+      final r = RRect.fromRectAndRadius(
+        Rect.fromLTWH((i ~/ 7) * (cell + gap), (i % 7) * (cell + gap), cell, cell),
+        Radius.circular(cell * .28),
+      );
+      c.drawRRect(r, f..color = x);
+      if (i == ring) {
+        c.drawRRect(
+          r.deflate(.75),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5
+            ..color = ink,
+        );
+      }
+    }
   }
+
+  @override
+  bool shouldRepaint(_CalPainter o) => o.ring != ring || o.cell != cell || o.ink != ink || !identical(o.colors, colors);
+}
+
+class _LinePainter extends CustomPainter {
+  final List<(int, int)> pts;
+  final Color acc, paper;
+  const _LinePainter(this.pts, this.acc, this.paper);
+  @override
+  void paint(Canvas c, Size s) {
+    final lo = pts.map((x) => x.$2).reduce(math.min).toDouble(), hi = pts.map((x) => x.$2).reduce(math.max).toDouble();
+    // a small change stays small: at least forty points from top to bottom
+    final span = math.max(40.0, hi - lo);
+    final base = math.max(0.0, math.min(lo - (span - (hi - lo)) / 2, 100 - span));
+    final x0 = pts.first.$1, w = (pts.last.$1 - x0).toDouble();
+    Offset at((int, int) p) => Offset((p.$1 - x0) / w * (s.width - 6), 7 + (s.height - 18) * (1 - (p.$2 - base) / span));
+    final line = Path()..moveTo(at(pts.first).dx, at(pts.first).dy);
+    for (final p in pts.skip(1)) {
+      line.lineTo(at(p).dx, at(p).dy);
+    }
+    final end = at(pts.last);
+    final area = Path.from(line)
+      ..lineTo(end.dx, s.height)
+      ..lineTo(0, s.height)
+      ..close();
+    c.drawPath(area, Paint()..color = acc.withValues(alpha: .11));
+    c.drawPath(
+      line,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round
+        ..color = acc,
+    );
+    c.drawCircle(end, 7.5, Paint()..color = paper);
+    c.drawCircle(end, 5, Paint()..color = acc);
+  }
+
+  @override
+  bool shouldRepaint(_LinePainter o) => o.acc != acc || !identical(o.pts, pts);
 }

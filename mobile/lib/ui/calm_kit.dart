@@ -93,33 +93,49 @@ class CalmPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
+    final side = math.max(16.0, (mq.size.width - 640) / 2);
+    return BottomRoom(
+      bottom: bottom,
+      child: SingleChildScrollView(
+        controller: controller,
+        padding: EdgeInsets.fromLTRB(side, bare ? 8 : mq.padding.top + 10, side, bottom == null ? mq.padding.bottom + 98 : 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!bare) ...[Capsule(title: title, onBack: onBack, trailing: trailing), const SizedBox(height: 12)],
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// a page with its button(s) at rest on the bottom edge: the page runs out under them in a soft edge, no second sheet
+class BottomRoom extends StatelessWidget {
+  final Widget child;
+  final Widget? bottom;
+
+  /// the tab bar stays under it
+  final bool tabs;
+  const BottomRoom({super.key, required this.child, this.bottom, this.tabs = false});
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
     final p = Th.pal(context);
     final side = math.max(16.0, (mq.size.width - 640) / 2);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SingleChildScrollView(
-            controller: controller,
-            padding: EdgeInsets.fromLTRB(side, bare ? 8 : mq.padding.top + 10, side, bottom == null ? mq.padding.bottom + 98 : 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!bare) ...[Capsule(title: title, onBack: onBack, trailing: trailing), const SizedBox(height: 12)],
-                ...children,
-              ],
-            ),
-          ),
-        ),
+        Expanded(child: child),
         if (bottom != null)
-          // the page runs out under the button: a soft edge, no second sheet of paper
           DecoratedBox(
             decoration: BoxDecoration(
               color: p.bg,
               boxShadow: [BoxShadow(color: p.bg, blurRadius: 16, spreadRadius: 6, offset: const Offset(0, -6))],
             ),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(side, 4, side, mq.padding.bottom + 14),
+              padding: EdgeInsets.fromLTRB(side, 4, side, mq.padding.bottom + (tabs ? 96 : 14)),
               child: bottom,
             ),
           ),

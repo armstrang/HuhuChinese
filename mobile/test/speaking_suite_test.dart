@@ -8,7 +8,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:xueci/ui/stats.dart' show StatsScreen;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/bct_engine.dart';
@@ -260,15 +259,13 @@ void main() {
       expect(app.soulTab, 1);
       expect(find.text('Statistics'), findsOneWidget);
       expect(find.text(app.calm.memoryT), findsOneWidget);
-      await t.ensureVisible(find.text(app.calm.moreT));
+      await t.ensureVisible(find.text(app.dna.historyT));
       await t.pump(const Duration(milliseconds: 300));
-      await t.tap(find.text(app.calm.moreT));
+      await t.tap(find.text(app.dna.historyT));
       await t.pump(const Duration(milliseconds: 400));
-      expect(find.text('12-Week Activity Heatmap'), findsOneWidget);
+      expect(find.text(app.dna.inARow), findsOneWidget);
       expect(find.text('Less'), findsOneWidget);
-      expect(find.text('More'), findsOneWidget);
-      expect(find.text('Tap a cell for detail'), findsOneWidget);
-      expect(find.text('14-Day Activity & Accuracy'), findsOneWidget);
+      expect(find.text(app.dna.rightT), findsOneWidget);
 
       // 6. Route 'stats' opens the single unified Soul Sea -> Statistics tab (zero duplicate page).
       app.go('home');
@@ -281,19 +278,20 @@ void main() {
       expect(app.soulTab, 1);
       expect(find.text('Soul Sea'), findsWidgets);
       expect(find.text(app.calm.memoryT), findsOneWidget);
-      await t.ensureVisible(find.text(app.calm.moreT));
+      await t.ensureVisible(find.text(app.dna.historyT));
       await t.pump(const Duration(milliseconds: 300));
-      await t.tap(find.text(app.calm.moreT));
+      await t.tap(find.text(app.dna.historyT));
       await t.pump(const Duration(milliseconds: 400));
-      expect(find.text('12-Week Activity Heatmap'), findsOneWidget);
+      expect(find.text(app.dna.inARow), findsOneWidget);
 
-      // Collapsible HSK Word Map header appears and can expand cleanly.
-      final mapLabel = 'HSK ${app.level} Word Map';
-      final statsScroll = find.descendant(of: find.byType(StatsScreen), matching: find.byType(Scrollable)).first;
-      await t.scrollUntilVisible(find.text(mapLabel), 300, scrollable: statsScroll);
+      // the word map is a page of its own; back leads to the history, then to the statistics
+      await t.ensureVisible(find.text(app.dna.wordMap));
+      await t.tap(find.text(app.dna.wordMap));
       await t.pump(const Duration(milliseconds: 300));
-      expect(find.text(mapLabel), findsOneWidget);
-      await t.tap(find.text(mapLabel));
+      expect(find.text(app.t.dotHint), findsOneWidget);
+      expect(app.backHook!(), isTrue);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(app.dna.inARow), findsOneWidget);
       await t.pump(const Duration(milliseconds: 300));
 
       expect(find.text(app.t.dotHint), findsOneWidget);

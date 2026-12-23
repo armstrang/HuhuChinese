@@ -92,8 +92,7 @@ class CalmCopy {
   String get kDays => _t('hari beruntun', 'days in a row', 'วันติดต่อกัน', 'ngày liên tiếp');
   String get whereT => _t('Sampai mana kamu', 'How far you are', 'คุณมาถึงไหนแล้ว', 'Bạn đã đi tới đâu');
   String get whereD => _t('Penguasaan kata di tiap level', 'Word mastery in each level', 'ความเชี่ยวชาญคำในแต่ละระดับ', 'Mức nắm từ ở mỗi cấp');
-  String get moreT => _t('Riwayat dan peta kata', 'History and word map', 'ประวัติและแผนที่คำ', 'Lịch sử và bản đồ từ');
-  String get moreD => _t('Hari belajar, kecepatan, setiap kata', 'Study days, speed, every word', 'วันที่เรียน ความเร็ว ทุกคำ', 'Ngày học, tốc độ, từng từ');
+  String get moreD => _t('Hari belajar, jawaban benar, peta kata', 'Study days, right answers, word map', 'วันที่เรียน คำตอบที่ถูก แผนที่คำ', 'Ngày học, câu đúng, bản đồ từ');
   String get dataWarn => _t(
     'Yang dihapus di sini tidak bisa dikembalikan. Buat cadangan dulu kalau ragu.',
     'What you delete here cannot be undone. Make a backup first if you are unsure.',

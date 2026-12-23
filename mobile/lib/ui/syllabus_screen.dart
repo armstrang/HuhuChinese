@@ -4,6 +4,8 @@
 /// level jump.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
@@ -14,9 +16,11 @@ import '../app/syllabus.dart';
 import '../app/syllabus_i18n.dart';
 import '../app/syllabus_content.dart';
 import '../app/term_help.dart';
+import 'calm_kit.dart';
 import 'daily_talk.dart' show dailyStart;
 import 'focus.dart' show Capsule;
 import 'glass.dart';
+import 'gram_kit.dart' show GramList;
 import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'live.dart' show lowRoom;
@@ -24,10 +28,11 @@ import 'kit.dart';
 import 'lesson.dart' show loadLesson;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
 import 'lesson/shadow_section.dart' show ShadowSection;
-import 'lesson/common.dart' show LMain, LessonPic, lessonCanHear, lessonSay, lessonSmall, lessonStopAudio;
+import 'lesson/common.dart' show LessonPic, lessonCanHear, lessonSay, lessonSmall, lessonStopAudio;
 import 'me_row.dart';
 import 'me_setup.dart' show openMeSheet;
 import 'sheet.dart' show openSheet;
+import 'sky.dart' show PaintedSky;
 import 'syllabus_scroll.dart';
 import 'theme.dart';
 import 'widgets.dart' show MainBtn;
@@ -1158,36 +1163,13 @@ class _HskChapterPageState extends State<_HskChapterPage> {
   bool _showPinyin = true;
   bool _showTrans = true;
 
+  final _scroll = ScrollController();
+
   @override
   void dispose() {
+    _scroll.dispose();
     lessonStopAudio();
     super.dispose();
-  }
-
-  Widget _tabChip(Pal p, {required int idx, required String label}) {
-    final active = _tab == idx;
-    return Expanded(
-      child: Press(
-        onTap: () => setState(() => _tab = idx),
-        selected: active,
-        label: label,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          decoration: BoxDecoration(
-            color: active ? p.sky.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: F.s(12.5, w: FontWeight.w800, c: active ? p.sky.onPrimary : p.soft),
-          ),
-        ),
-      ),
-    );
   }
 
   Widget _togglePill(Pal p, {required String label, required bool on, required VoidCallback onTap}) {
@@ -1226,204 +1208,68 @@ class _HskChapterPageState extends State<_HskChapterPage> {
     // the first stage not passed yet (all passed: none)
     final at = [for (var k = 0; k < stages; k++) if (passed & (1 << k) == 0) k].firstOrNull;
 
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        child: FutureBuilder<Lesson?>(
-          future: _lessonFuture,
-          builder: (context, snap) {
-            final l = snap.data;
-            final ready = snap.connectionState == ConnectionState.done;
-            return Column(
-              children: [
-                // Full-Page Classroom Header
-                Container(
-                  padding: const EdgeInsets.fromLTRB(10, 8, 14, 12),
-                  decoration: BoxDecoration(
-                    color: p.surface,
-                    border: Border(bottom: BorderSide(color: p.line)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Press(
-                            onTap: () => Navigator.of(context).pop(),
-                            label: copy.closeBtn,
-                            child: SizedBox(
-                              width: 48,
-                              height: 48,
-                              child: Center(child: Icon2(I.back, size: 20, color: p.fg)),
-                            ),
-                          ),
-                          const Spacer(),
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: Text(
-                              'HSK ${ch.level} · ${copy.chapterN(ch.index)}',
-                              style: F.s(13, w: FontWeight.w600, c: p.soft),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Semantics(
-                              header: true,
-                              child: Text(ch.titleOf(app.lang), style: F.s(22, w: FontWeight.w800, c: p.fg, h: 1.25)),
-                            ),
-                            // the guided lesson's stages in one bar, the one to do now in words under it
-                            if (l != null) ...[
-                              const SizedBox(height: 12),
-                              ExcludeSemantics(
-                                child: Row(
-                                  children: [
-                                    for (var k = 0; k < stages; k++) ...[
-                                      if (k > 0) const SizedBox(width: 5),
-                                      Expanded(
-                                        child: Container(
-                                          height: 6,
-                                          decoration: BoxDecoration(
-                                            color: passed & (1 << k) != 0 ? p.good : (k == at ? p.gold : p.line),
-                                            borderRadius: BorderRadius.circular(999),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 7),
-                              Text(
-                                at == null ? copy.stepsAll(stages) : copy.stepAt(at + 1, stages, '${t.lsSt[at]}'),
-                                style: F.s(13, c: p.soft),
-                              ),
-                            ],
-                            const SizedBox(height: 12),
-                            // 3-Tab Study Guide Strip
-                            Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: p.cardC,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: p.line),
-                              ),
-                              child: Row(
-                                children: [
-                                  _tabChip(p, idx: 0, label: copy.tabDialog),
-                                  _tabChip(p, idx: 1, label: '${copy.tabVocab} ${ch.pillarWords.length}'),
-                                  _tabChip(p, idx: 2, label: '${copy.tabGrammar} ${ch.grammar.length}'),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Scrollable Study Guide Body
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(18, 14, 18, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        switch (_tab) {
-                          0 => _buildDialogTab(context, th, p, copy, live, ch, l, ready),
-                          1 => _buildVocabTab(context, th, p, copy, live, ch),
-                          _ => _buildGrammarTab(context, th, p, copy, live, ch),
+    return FutureBuilder<Lesson?>(
+      future: _lessonFuture,
+      builder: (context, snap) {
+        final l = snap.data;
+        final ready = snap.connectionState == ConnectionState.done;
+        return _StudyPage(
+          title: ch.titleOf(app.lang),
+          sub: 'HSK ${ch.level} · ${copy.chapterN(ch.index)}',
+          scroll: _scroll,
+          bottom: ready && l == null
+              ? Text(t.lsNoLesson, textAlign: TextAlign.center, style: F.s(14, c: p.soft))
+              : BottomAct(
+                  label: ctaLabel,
+                  onTap: l == null
+                      ? null
+                      : () {
+                          Navigator.of(context).pop();
+                          LessonNav.open(app, ch.id, revisit: revisit);
                         },
-                      ],
-                    ),
-                  ),
                 ),
-
-                // Sticky Full-Page Bottom Action Bar
-                Container(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                  decoration: BoxDecoration(
-                    color: p.surface,
-                    border: Border(top: BorderSide(color: p.line)),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // the guided lesson's stages in one bar (which one is next is on the button's lesson and in the label)
+            if (l != null)
+              Semantics(
+                label: at == null ? copy.stepsAll(stages) : copy.stepAt(at + 1, stages, '${t.lsSt[at]}'),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                  child: Row(
                     children: [
-                      if (!ready || l != null)
-                        Press(
-                          onTap: l == null
-                              ? null
-                              : () {
-                                  Navigator.of(context).pop();
-                                  LessonNav.open(app, ch.id, revisit: revisit);
-                                },
-                          label: ctaLabel,
+                      for (var k = 0; k < stages; k++) ...[
+                        if (k > 0) const SizedBox(width: 5),
+                        Expanded(
                           child: Container(
-                            constraints: const BoxConstraints(minHeight: 50),
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            height: 6,
                             decoration: BoxDecoration(
-                              color: l == null ? p.line : p.sky.primary,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Text(
-                              ctaLabel,
-                              style: F.s(15, w: FontWeight.w800, c: l == null ? p.soft : p.sky.onPrimary),
+                              color: passed & (1 << k) != 0 ? p.good : (k == at ? p.gold : p.skyInk().fg.withValues(alpha: .18)),
+                              borderRadius: BorderRadius.circular(999),
                             ),
                           ),
-                        )
-                      else
-                        Text(t.lsNoLesson, textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
+                        ),
+                      ],
                     ],
                   ),
                 ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  /// a tab's own practice, one quiet row: a hanzi, its name, a tick once that part of the chapter is done
-  Widget _trainRow(Pal p, {required String han, required String label, String? sub, required bool done, required VoidCallback onTap}) {
-    return Press(
-      onTap: onTap,
-      scale: .98,
-      label: '$label${done ? ', ✓' : ''}',
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
-        constraints: const BoxConstraints(minHeight: 60),
-        decoration: BoxDecoration(
-          color: p.cardC,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: p.line),
-        ),
-        child: Row(
-          children: [
-            HanMark(han),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: F.s(15, w: FontWeight.w800, c: p.fg)),
-                  if (sub != null) Text(sub, style: F.s(12.5, c: p.soft, h: 1.35)),
-                ],
               ),
+            SegPill(
+              items: [copy.tabDialog, copy.tabVocab, copy.tabGrammar],
+              selected: _tab,
+              wide: true,
+              height: 48,
+              onSky: true,
+              onSelect: (i) => setState(() => _tab = i),
             ),
-            const SizedBox(width: 8),
-            if (done) Text('✓', style: F.s(16, w: FontWeight.w800, c: p.good)) else Icon2(I.chevRight, size: 17, color: p.soft),
+            const SizedBox(height: 12),
+            switch (_tab) {
+              0 => _buildDialogTab(context, th, p, copy, live, ch, l, ready),
+              1 => _buildVocabTab(context, th, p, copy, live, ch),
+              _ => _buildGrammarTab(context, th, p, copy, live, ch),
+            },
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -1752,138 +1598,93 @@ class _HskChapterPageState extends State<_HskChapterPage> {
   }
 
   Widget _buildGrammarTab(BuildContext context, Th th, Pal p, SyllabusCopy copy, ChapterProgress live, SyllabusChapter ch) {
-    final lang = app.lang;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _trainRow(
-          p,
-          han: '语',
-          label: copy.trainGrammar,
-          done: live.grammarDone,
+        GramList(ch.grammar),
+        const SizedBox(height: 6),
+        QuietLink(
+          '${copy.trainGrammar}${live.grammarDone ? ' ✓' : ''}',
           onTap: () {
             Navigator.of(context).pop();
             _hskGrammar(ch);
           },
         ),
-        for (final g in ch.grammar) _grammarStudyCard(th, p, copy, g, lang),
-        if (ch.tipOf(lang).isNotEmpty) ...[
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: p.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: p.gold.withValues(alpha: 0.45)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(copy.tipL1Label, style: F.s(12.5, w: FontWeight.w800, c: p.gold)),
-                const SizedBox(height: 4),
-                Text(ch.tipOf(lang), style: F.s(13.5, c: p.fg, h: 1.5)),
-              ],
-            ),
-          ),
-        ],
       ],
     );
   }
 }
 
-/// Shared rich grammar study card used in both HSK Chapter Textbook and BCT Module Classroom.
-Widget _grammarStudyCard(Th th, Pal p, SyllabusCopy copy, GPoint g, String lang) {
-  final warn = g.warn?[lang] ?? g.warn?['en'] ?? '';
-  final firstEg = g.eg.firstOrNull;
-  final firstOwn = g.own.firstOrNull;
-  return Container(
-    margin: const EdgeInsets.only(bottom: 12),
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: p.cardC,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: p.line),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(g.formula, style: F.s(18, family: F.hz, w: FontWeight.w800, c: th.acc, h: 1.35)),
-        const SizedBox(height: 4),
-        Text(g.title(lang), style: F.s(14, w: FontWeight.w700, c: p.fg)),
-        if (g.text(lang).isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Text(g.text(lang), style: F.s(13.5, c: p.soft, h: 1.5)),
-        ],
-        if (firstEg != null) ...[
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(12)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(firstEg.z, style: F.s(15.5, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.35)),
-                      if (firstEg.py.isNotEmpty) Text(firstEg.py, style: F.s(12.5, c: p.soft)),
-                      if ((firstEg.tr[lang] ?? firstEg.tr['en'] ?? '').isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(firstEg.tr[lang] ?? firstEg.tr['en'] ?? '', style: F.s(12.5, c: p.fg, h: 1.35)),
-                      ],
-                    ],
-                  ),
-                ),
-                Spk(firstEg.z, pinyin: firstEg.py, size: 32),
-              ],
-            ),
-          ),
-        ] else if (firstOwn != null) ...[
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(12)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(firstOwn.zh, style: F.s(15.5, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.35)),
-                      if (firstOwn.py.isNotEmpty) Text(firstOwn.py, style: F.s(12.5, c: p.soft)),
-                      if ((firstOwn.tr[lang] ?? firstOwn.tr['en'] ?? '').isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(firstOwn.tr[lang] ?? firstOwn.tr['en'] ?? '', style: F.s(12.5, c: p.fg, h: 1.35)),
-                      ],
-                    ],
-                  ),
-                ),
-                Spk(firstOwn.zh, pinyin: firstOwn.py, size: 32),
-              ],
+/// a chapter's or a module's page: the painting, its name, what it holds, one button on the bottom edge
+class _StudyPage extends StatelessWidget {
+  final String title, sub;
+  final List<Widget> children;
+  final Widget bottom;
+  final ScrollController? scroll;
+  const _StudyPage({required this.title, required this.sub, required this.children, required this.bottom, this.scroll});
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final side = math.max(16.0, (mq.size.width - 680) / 2);
+    return Scaffold(
+      backgroundColor: Th.pal(context).bg,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const PaintedSky(live: false),
+          BottomRoom(
+            bottom: bottom,
+            child: SingleChildScrollView(
+              controller: scroll,
+              padding: EdgeInsets.fromLTRB(side, mq.padding.top + 10, side, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Capsule(title: title, sub: sub, onBack: () => Navigator.of(context).pop()),
+                  const SizedBox(height: 12),
+                  ...children,
+                ],
+              ),
             ),
           ),
         ],
-        if (warn.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: p.gold.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: p.gold.withValues(alpha: 0.4)),
-            ),
+      ),
+    );
+  }
+}
+
+/// a tab's own practice, one quiet row: a hanzi, its name, a tick once that part of the chapter is done
+Widget _trainRow(Pal p, {required String han, required String label, String? sub, required bool done, required VoidCallback onTap}) {
+  return Press(
+    onTap: onTap,
+    scale: .98,
+    label: '$label${done ? ', ✓' : ''}',
+    child: Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+      constraints: const BoxConstraints(minHeight: 60),
+      decoration: BoxDecoration(
+        color: p.cardC,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: p.line),
+      ),
+      child: Row(
+        children: [
+          HanMark(han),
+          const SizedBox(width: 12),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('⚠ ${copy.trapLabel}', style: F.s(12, w: FontWeight.w800, c: p.gold)),
-                const SizedBox(height: 3),
-                Text(warn, style: F.s(12.5, c: p.fg, h: 1.45)),
+                Text(label, style: F.s(15, w: FontWeight.w800, c: p.fg)),
+                if (sub != null) Text(sub, style: F.s(12.5, c: p.soft, h: 1.35)),
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          if (done) Text('✓', style: F.s(16, w: FontWeight.w800, c: p.good)) else Icon2(I.chevRight, size: 17, color: p.soft),
         ],
-      ],
+      ),
     ),
   );
 }
@@ -1915,108 +1716,28 @@ class _BctModulePageState extends State<_BctModulePage> {
     final mod = mp.mod;
     final lang = app.lang;
 
-    Widget tabBtn(int idx, String label) {
-      final active = _tab == idx;
-      return Expanded(
-        child: Press(
-          onTap: () => setState(() => _tab = idx),
-          selected: active,
-          label: label,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 44),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(
-              color: active ? p.sky.primary : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(12.5, w: FontWeight.w800, c: active ? p.sky.onPrimary : p.soft)),
-          ),
-        ),
-      );
+    void out(void Function() go) {
+      Navigator.of(context).pop();
+      go();
     }
 
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Full-Page Header
-            Container(
-              padding: const EdgeInsets.fromLTRB(10, 8, 14, 12),
-              decoration: BoxDecoration(
-                color: p.surface,
-                border: Border(bottom: BorderSide(color: p.line)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Press(
-                        onTap: () => Navigator.of(context).pop(),
-                        label: copy.closeBtn,
-                        child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.back, size: 20, color: p.fg))),
-                      ),
-                      const SizedBox(width: 4),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
-                        child: Text('BCT ${mod.book.toUpperCase()} · M${mod.index}', style: F.s(12, w: FontWeight.w800, c: p.sky.onPc)),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(copy.bctStudySub, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(12.5, w: FontWeight.w600, c: p.soft))),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(mod.titleOf(lang), style: F.s(18.5, w: FontWeight.w800, c: p.fg, h: 1.25)),
-                        const SizedBox(height: 4),
-                        Text(copy.pillarProgress(mp.pillarsDone), style: F.s(12.5, c: p.soft)),
-                        const SizedBox(height: 12),
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: p.cardC,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: p.line),
-                          ),
-                          child: Row(
-                            children: [
-                              tabBtn(0, '${copy.tabVocab} (${mod.core.length})'),
-                              tabBtn(1, '${copy.tabGrammar} (${mod.grammar.length})'),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Study Guide Body
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(18, 14, 18, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // plan v10 (Josh, 21 Dec 2026): the module as a guided lesson in stages, like an HSK chapter
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: LMain(
-                        label: lessonCta(app, mod.id).$1,
-                        onTap: () {
-                          Navigator.of(context).pop();
-                          LessonNav.open(app, mod.id);
-                        },
-                      ),
-                    ),
-                    if (_tab == 0)
+    return _StudyPage(
+      title: mod.titleOf(lang),
+      sub: 'BCT ${mod.book.toUpperCase()} · M${mod.index}',
+      bottom: BottomAct(label: lessonCta(app, mod.id).$1, onTap: () => out(() => LessonNav.open(app, mod.id))),
+      children: [
+        SegPill(
+          items: [copy.tabVocab, copy.tabGrammar],
+          selected: _tab,
+          wide: true,
+          height: 48,
+          onSky: true,
+          onSelect: (i) => setState(() => _tab = i),
+        ),
+        const SizedBox(height: 12),
+        if (_tab == 0) ...[
+          _trainRow(p, han: '词', label: copy.trainVocab, sub: '${mp.wordsHeld}/${mp.wordsTotal}', done: mp.wordsDone, onTap: () => out(() => _bctWords(mod))),
+          _trainRow(p, han: '说', label: copy.trainMission, done: mp.missionDone, onTap: () => out(() => _bctMission(mod))),
                       for (final w in mod.core)
                         Container(
                           margin: const EdgeInsets.only(bottom: 10),
@@ -2073,94 +1794,15 @@ class _BctModulePageState extends State<_BctModulePage> {
                             ],
                           ),
                         )
-                    else
-                      for (final g in mod.grammar) _grammarStudyCard(th, p, copy, g, lang),
-                    const SizedBox(height: 8),
-                    _pillarTile(
-                      p,
-                      title: '${copy.pillar1Title} (${mp.wordsHeld}/${mp.wordsTotal})',
-                      done: mp.wordsDone,
-                      cta: copy.goAction,
-                      doneLabel: copy.doneChip,
-                      onTap: () {
-                        Navigator.of(context).pop();
-                        _bctWords(mod);
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                    _pillarTile(
-                      p,
-                      title: '${copy.pillar2Title} (${mod.grammar.length})',
-                      done: mp.grammarDone,
-                      cta: copy.goAction,
-                      doneLabel: copy.doneChip,
-                      onTap: () {
-                        Navigator.of(context).pop();
-                        _bctGrammar(mod);
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                    _pillarTile(
-                      p,
-                      title: copy.pillar3Title,
-                      done: mp.missionDone,
-                      cta: copy.goAction,
-                      doneLabel: copy.doneChip,
-                      onTap: () {
-                        Navigator.of(context).pop();
-                        _bctMission(mod);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+        ] else ...[
+          GramList(mod.grammar),
+          const SizedBox(height: 6),
+          QuietLink('${copy.trainGrammar}${mp.grammarDone ? ' ✓' : ''}', onTap: () => out(() => _bctGrammar(mod))),
+        ],
+      ],
     );
   }
 }
-
-Widget _pillarTile(
-  Pal p, {
-  required String title,
-  required bool done,
-  required String cta,
-  required String doneLabel,
-  required VoidCallback onTap,
-}) =>
-    Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: done ? p.good.withValues(alpha: 0.5) : p.line),
-      ),
-      child: Row(
-        children: [
-          Expanded(child: Text(title, style: F.s(13, w: FontWeight.w700, c: p.fg))),
-          const SizedBox(width: 8),
-          Press(
-            onTap: onTap,
-            label: done ? doneLabel : cta,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 44),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: done ? p.good.withValues(alpha: 0.16) : p.sky.primary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                done ? doneLabel : cta,
-                style: F.s(12, w: FontWeight.w800, c: done ? p.good : p.sky.onPrimary),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
 
 /// Interactive 8–10 question full-page Chapter Test-Out (>= 80% unlocks the locked chapter).
 class _TestOutPage extends StatefulWidget {

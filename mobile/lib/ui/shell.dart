@@ -25,6 +25,7 @@ import 'fx.dart';
 import 'flight.dart' show SealFlight;
 import 'frame_meter.dart';
 import 'glass.dart';
+import 'grammar.dart' show gramSubPage;
 import 'hskk.dart';
 import 'home.dart';
 import 'huhu_tour_overlay.dart';
@@ -204,6 +205,7 @@ bool _showTabs(BuildContext context) {
       !app.inExam &&
       app.mockPick.isEmpty &&
       !(s == 'laoshi' && laoshiSub.value) &&
+      !(s == 'grammar' && gramSubPage.value) &&
       !runLive;
 }
 
@@ -220,7 +222,7 @@ bool get runLive {
 }
 
 /// screens whose main button stands on the bottom edge: a toast comes down from the top there, never over the button
-bool toastOnTop() => runLive || const ['session', 'syllabus', 'laoshi', 'paper'].contains(app.screen);
+bool toastOnTop() => runLive || const ['session', 'syllabus', 'laoshi', 'paper', 'grammar'].contains(app.screen);
 
 class Shell extends StatefulWidget {
   const Shell({super.key});

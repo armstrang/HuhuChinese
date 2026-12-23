@@ -319,11 +319,12 @@ class _SoulScreenState extends State<SoulScreen> {
                 valueListenable: StatsScreenState.sub,
                 builder: (context, v, _) => Capsule(
                   title: switch (v) {
-                    StatsView.more => app.calm.moreT,
+                    StatsView.more => app.dna.historyT,
+                    StatsView.words => app.dna.wordMap,
                     StatsView.data => app.calm.dataT,
                     StatsView.main => spk.segStats,
                   },
-                  sub: v == StatsView.main ? t.tabSoul : spk.segStats,
+                  sub: v == StatsView.main ? t.tabSoul : null,
                   onBack: () {
                     if (app.backHook != null && app.backHook!()) return;
                     setState(() => app.soulTab = 0);

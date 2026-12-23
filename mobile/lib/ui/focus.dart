@@ -36,7 +36,11 @@ class Capsule extends StatelessWidget {
 
   /// v14: a short line under the title (what this page is)
   final String? sub;
+
+  /// one pill at the right of the title (a level), on its own glass
+  final Widget? side;
   const Capsule({
+    this.side,
     super.key,
     required this.title,
     this.sub,
@@ -123,6 +127,7 @@ class Capsule extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (side != null) ...[const SizedBox(width: 8), side!],
                   if (trailing.isNotEmpty)
                     Glass(
                       radius: 999,
@@ -186,7 +191,7 @@ class HeadPill extends StatelessWidget {
             if (icon != null) ...[icon!, const SizedBox(width: 8)],
             child,
             const SizedBox(width: 5),
-            Icon2(I.chev, size: 14, color: p.mute),
+            Icon2(I.chev, size: 14, color: p.soft),
           ],
         ),
       ),

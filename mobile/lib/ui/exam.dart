@@ -679,13 +679,16 @@ class _ProgressCardState extends State<_ProgressCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          // side by side, or the title on a line of its own when the text is large
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Text(
-                  t.prgT,
-                  style: F.s(20, family: F.news, w: FontWeight.w500, c: p.fg),
-                ),
+              Text(
+                t.prgT,
+                style: F.s(20, family: F.news, w: FontWeight.w500, c: p.fg),
               ),
               if (wk > 0) SoftPill('↑ ${t.prgWeek(app.fmt(wk))}', bg: p.sky.mint, ink: p.sky.mintInk),
             ],
