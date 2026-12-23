@@ -461,12 +461,12 @@ class _PaperState extends State<PaperScreen> {
       plays++;
       playing = script.isEmpty ? -1 : script.first.row;
     });
-    final other = app.otherVoice;
+    final man = app.otherVoice, woman = app.womanVoice;
     final lines = [
       for (var i = 0; i < script.length; i++)
         TtsLine(
           script[i].line.z,
-          voice: script[i].line.w == '男' ? other : null,
+          voice: switch (script[i].line.w) { '男' => man, '女' => woman, _ => null },
           gapMs: i == script.length - 1 ? 0 : (script[i + 1].row != script[i].row ? 2600 : 600),
           row: script[i].row,
         ),
@@ -474,6 +474,8 @@ class _PaperState extends State<PaperScreen> {
     await app.sayScript(
       lines,
       id: 'pp:$seq',
+      // a full simulation is always read at Normal speed, like the exam (Josh, 23 Dec 2026); a short one is practice
+      rate: short ? null : ttsRates[1],
       onRow: (row) {
         if (mounted && seq == _playSeq && row != playing) setState(() => playing = row);
       },

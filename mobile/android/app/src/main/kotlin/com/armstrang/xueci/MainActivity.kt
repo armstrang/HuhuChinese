@@ -111,7 +111,9 @@ class MainActivity : FlutterActivity() {
     private val artPack: ArtPack by lazy { ArtPack(applicationContext) }
 
     /** v2.1: the chapter dialogue voices (Play pack voice_pack, or the APK's own assets) */
-    private val voicePack: VoicePack by lazy { VoicePack(applicationContext) }
+    private val voicePack: VoicePack by lazy {
+        VoicePack(applicationContext) { invokeUi("ttsEv", "{\"t\":\"muted\"}") }
+    }
     private var voiceUsed = false
 
     private val neuralAsrL = lazy {
@@ -293,7 +295,9 @@ class MainActivity : FlutterActivity() {
                 }
                 "ttsStatus" -> {
                     val force = call.arguments == true
-                    if (force || speech.state != "ready") speech.refresh(forceRebind = force)
+                    // asked at every speaker tap: a phone without a Mandarin voice must answer "missing" here, so nothing
+                    // starts the engine again (that would answer "init"); onResume looks again after the phone's settings
+                    if (force) speech.refresh(forceRebind = true)
                     result.success(speech.state)
                 }
                 "ttsVoices" -> result.success(speech.voicesJson())
@@ -343,6 +347,7 @@ class MainActivity : FlutterActivity() {
                     val rate = (call.argument<Number>("rate")?.toFloat() ?: 0.9f)
                     listener.unmuteNow()
                     talkRecording.pause()
+                    if (voiceUsed) voicePack.stop()
                     speech.speakScript(lines, rate, call.argument<String>("id"))
                     result.success(null)
                 }
@@ -474,7 +479,7 @@ class MainActivity : FlutterActivity() {
                     talkRecording.pause()
                     if (ownUsed) ownVoice.stop()
                     val name = call.argument<String>("name") ?: ""
-                    voicePack.play(name, call.argument<Boolean>("slow") == true) { ok -> result.success(ok) }
+                    voicePack.play(name, (call.argument<Number>("speed")?.toFloat() ?: 1f)) { ok -> result.success(ok) }
                 }
                 "voiceStop" -> { if (voiceUsed) voicePack.stop(); if (ownUsed) ownVoice.stop(); result.success(null) }
                 // the learner's own recordings of 你's lines (OwnVoice): keep the last talkRecord, play, list, delete

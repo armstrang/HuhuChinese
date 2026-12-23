@@ -41,16 +41,17 @@ void main() {
     await t.runAsync(() => bootApp({'hsk16_theme': '"light"', 'xc_onb': '1'}));
     TtsVoiceInfo v(String n, int q, {bool on = false, bool off = true}) =>
         TtsVoiceInfo(name: n, locale: 'zh-CN', quality: q, offline: off, active: on);
-    app.ttsVoices = [v('cmn-cn-x-cce-local', 400, on: true), v('cmn-cn-x-ccd-local', 300), v('cmn-cn-x-ccc-network', 400, off: false)];
+    app.ttsVoices = [v('cmn-cn-x-ssa-local', 400, on: true), v('cmn-cn-x-ccc-local', 400), v('cmn-cn-x-ccd-network', 400, off: false)];
     app.ttsVoiceM = 'auto';
-    expect(app.otherVoice, isNull, reason: 'a worse offline voice and an online one are not used');
-    app.ttsVoices = [...app.ttsVoices, v('cmn-cn-x-ssa-local', 400)];
-    expect(app.otherVoice, 'cmn-cn-x-ssa-local');
+    expect(app.otherVoice, isNull, reason: 'never a second woman for the man, never an online voice');
+    app.ttsVoices = [...app.ttsVoices, v('cmn-cn-x-cce-local', 300), v('cmn-cn-x-ccd-local', 300)];
+    expect(app.otherVoice, 'cmn-cn-x-ccd-local', reason: 'Man 1');
+    expect(app.womanVoice, isNull, reason: 'the main voice is a woman already');
     app.ttsVoiceM = 'same';
     expect(app.otherVoice, isNull);
-    app.ttsVoiceM = 'cmn-cn-x-ccd-local';
-    expect(app.otherVoice, 'cmn-cn-x-ccd-local', reason: 'the learner may pick any offline voice');
-    app.ttsVoiceM = 'cmn-cn-x-ccc-network';
+    app.ttsVoiceM = 'cmn-cn-x-cce-local';
+    expect(app.otherVoice, 'cmn-cn-x-cce-local', reason: 'the learner may pick any offline voice');
+    app.ttsVoiceM = 'cmn-cn-x-ccd-network';
     expect(app.otherVoice, isNull, reason: 'never an online voice');
     app.ttsVoiceM = 'auto';
     app.ttsVoices = const [];

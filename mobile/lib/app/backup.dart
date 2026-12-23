@@ -1360,7 +1360,7 @@ Future<void> _applyUiPrefs(App a, Restore b) async {
     if (ui['hk'] is num && hkLevels.contains((ui['hk'] as num).toInt())) a.hkLv = (ui['hk'] as num).toInt();
     if (gramBooks.contains(ui['gb'])) a.gramBook = ui['gb'] as String;
     if (ui['sm'] == 'bct' || ui['sm'] == 'hsk') a.study = ui['sm'] as String;
-    if (ui['tr'] is num) a.setTtsRate((ui['tr'] as num).toDouble(), silent: true);
+    if (ui['tr'] is num) a.setTtsRate((ui['tr'] as num).toDouble());
     if (ui['tv'] is String && (ui['tv'] as String).isNotEmpty) a.setTtsVoice(ui['tv'] as String, silent: true);
     if (ui['bx'] != null) a.bctExam = App.checkBctExam(ui['bx']);
   }

@@ -100,7 +100,7 @@ class _LessonChapterHeadState extends State<LessonChapterHead> {
                 zh: first.zh,
                 py: first.py,
                 tr: first.tr,
-                onPlay: lessonCanHear() ? () => lessonSay(first.zh, py: first.py, talkId: first.talkId) : null,
+                onPlay: lineCanHear(first) ? () => lessonSay(first.zh, py: first.py, talkId: first.talkId, turn: first.turn, part: first.part) : null,
               ),
             ],
             if (l?.pattern != null)

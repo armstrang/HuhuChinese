@@ -316,12 +316,12 @@ void main() {
   group('Backup zip-bomb protection & extended fields round-trip', () {
     test('rejects oversized raw-deflate payload (zip-bomb guard) and round-trips ttsRate/ttsVoice', () async {
       await bootApp({}, lang: 'id');
-      app.setTtsRate(1.05, silent: true);
+      app.setTtsRate(1.05);
       await app.setTtsVoice('cmn-cn-x-ccc-local', silent: true);
       final code = makeCode(app);
 
       // Reset preferences and verify applyCode restores them.
-      app.setTtsRate(0.7, silent: true);
+      app.setTtsRate(0.7);
       await app.setTtsVoice(null, silent: true);
       final r = await readCode(app, code);
       expect(r, isNotNull);
@@ -420,7 +420,7 @@ void main() {
       expect(app.ttsVoiceLabel(null), app.t.ttsVoiceDef);
       expect(app.ttsVoiceLabel('neural:m1'), app.t.ttsVoiceDef);
       expect(app.ttsVoiceLabel('system'), app.t.ttsVoiceDef);
-      expect(app.ttsVoiceLabel('cmn-cn-x-ccc-local'), 'ccc');
+      expect(app.ttsVoiceLabel('cmn-cn-x-ccc-local'), app.t.ttsVoiceDef, reason: 'a voice this phone does not have');
 
       await app.setTtsVoice('cmn-cn-x-ccc-local', silent: true);
       expect(app.ttsVoice, 'cmn-cn-x-ccc-local');

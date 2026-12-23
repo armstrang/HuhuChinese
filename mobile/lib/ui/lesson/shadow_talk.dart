@@ -114,11 +114,14 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
     await speak(l.zh, pinyin: l.py, slow: slow);
   }
 
+  /// the phone's voice, or the line's recording when the phone has no Mandarin voice
+  bool _canHear(ShadowLine l) => lessonCanHear() || app.canSpeak() && VoicePack.instance.hasClip(l.clip);
+
   /// plays the line (slower), then the microphone opens
   Future<void> _play() async {
     if (!mounted || done) return;
     final run = ++_pace;
-    if (!lessonCanHear()) {
+    if (!_canHear(line)) {
       setState(() => heard.add(i));
       return;
     }
@@ -169,7 +172,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
 
   /// said without a score (no microphone): it goes on and comes back in three days
   Future<void> _follow() async {
-    if (lessonCanHear()) await _say(line);
+    if (_canHear(line)) await _say(line);
     if (!mounted || done) return;
     followed.add(i);
     _next();
@@ -233,7 +236,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
 
   bool _visible(Aid a, Set<int> opened, int k) => switch (a) {
         Aid.always => true,
-        Aid.afterHeard => heard.contains(k) || !lessonCanHear(),
+        Aid.afterHeard => heard.contains(k) || !_canHear(talk.lines[k]),
         Aid.tapFree || Aid.tapHelp => opened.contains(k),
         Aid.none => false,
       };
@@ -346,7 +349,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
       mine: l.by == 'b',
       showPy: _visible(pyAid, shownPy, k),
       showTr: _visible(trAid, shownTr, k),
-      onPlay: lessonCanHear() ? () => _say(l, slow: current) : null,
+      onPlay: _canHear(l) ? () => _say(l, slow: current) : null,
       below: switch ((reveal, below)) {
         (final r?, final b?) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [r, b]),
         (final r?, null) => r,

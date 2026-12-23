@@ -160,7 +160,7 @@ class _RoleStepState extends State<RoleStep> {
             tr: x.tr,
             mine: x.learner,
             showPy: !l.revisit,
-            onPlay: lessonCanHear() ? () => lessonSay(x.zh, py: x.py, talkId: x.talkId, turn: x.turn, part: x.part) : null,
+            onPlay: lineCanHear(x) ? () => lessonSay(x.zh, py: x.py, talkId: x.talkId, turn: x.turn, part: x.part) : null,
             onWord: (w) => lessonTapped(l, w),
           ),
         LCard(
@@ -215,7 +215,7 @@ class _RoleStepState extends State<RoleStep> {
                     py: b.py,
                     tr: b.tr,
                     showPy: !l.revisit,
-                    onPlay: lessonCanHear()
+                    onPlay: lineCanHear(b)
                         ? () => lessonSay(b.zh, py: b.py, talkId: b.talkId, turn: b.turn, part: b.part)
                         : null,
                     onWord: (w) => lessonTapped(l, w),

@@ -3,9 +3,12 @@ package com.armstrang.xueci
 import android.content.Context
 import android.content.res.AssetFileDescriptor
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.PlaybackParams
 import android.net.ConnectivityManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import com.google.android.play.core.assetpacks.AssetPackManager
@@ -13,6 +16,7 @@ import com.google.android.play.core.assetpacks.AssetPackManagerFactory
 import com.google.android.play.core.assetpacks.AssetPackStateUpdateListener
 import com.google.android.play.core.assetpacks.model.AssetPackStatus
 import java.io.File
+import kotlin.math.abs
 
 /**
  * The recorded voices (v2.1, "versi 2"): one Opus/WebM clip per chapter dialogue line (mobile/tool/make_voice.py)
@@ -24,10 +28,11 @@ import java.io.File
  *   the first time a dialogue screen asks, only on an unmetered network and never with a dialog
  *   (PENDING-JOSH: when to fetch); until it is there the app speaks with the phone's TTS.
  *
- * Plays one clip at a time with a MediaPlayer; never changes the pitch (slow = time-stretched at pitch 1).
+ * Plays one clip at a time with a MediaPlayer; never changes the pitch (its speed is a time-stretch at pitch 1).
+ * Other sound (music) goes quiet while a clip plays, as with the phone's voice ([SpeechEngine]).
  * Call everything on the main thread.
  */
-class VoicePack(context: Context) {
+class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
     private val appCtx = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
 
@@ -44,6 +49,10 @@ class VoicePack(context: Context) {
     private val inAssets: Boolean by lazy {
         runCatching { appCtx.assets.open("$DIR/$INDEX").close() }.isSuccess
     }
+
+    private val audio = appCtx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private var focusRequest: AudioFocusRequest? = null
+    private var hasFocus = false
 
     private var player: MediaPlayer? = null
     private var playDone: ((Boolean) -> Unit)? = null
@@ -109,7 +118,7 @@ class VoicePack(context: Context) {
      * Plays the clip [name] (as in the index, without `.webm`). [done] gets true once it has finished or was
      * stopped, false when it could not be played (the caller speaks the line with TTS instead).
      */
-    fun play(name: String, slow: Boolean, done: (Boolean) -> Unit) {
+    fun play(name: String, speed: Float, done: (Boolean) -> Unit) {
         stop()
         if (!NAME.matches(name)) return done(false)
         val file = packDir()?.let { File(it, "$CLIPS/$name.webm") }
@@ -134,9 +143,11 @@ class VoicePack(context: Context) {
             started = false
             mp.setOnPreparedListener { ready ->
                 if (player !== ready) return@setOnPreparedListener
-                if (slow) {
-                    runCatching { ready.playbackParams = PlaybackParams().setSpeed(SLOW_SPEED).setPitch(1f) }
+                if (abs(speed - 1f) > 0.02f) {
+                    runCatching { ready.playbackParams = PlaybackParams().setSpeed(speed.coerceIn(0.5f, 1.5f)).setPitch(1f) }
                 }
+                checkVolume()
+                requestFocus()
                 started = runCatching { ready.start() }.isSuccess
                 if (!started) end(false)
             }
@@ -168,9 +179,50 @@ class VoicePack(context: Context) {
         player = null
         runCatching { p?.stop() }
         runCatching { p?.release() }
+        abandonFocus()
         val d = playDone
         playDone = null
         d?.invoke(ok)
+    }
+
+    private fun checkVolume() {
+        val am = audio ?: return
+        if (runCatching { am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 }.getOrDefault(false)) onMuted()
+    }
+
+    private fun requestFocus() {
+        val am = audio ?: return
+        hasFocus = runCatching {
+            if (Build.VERSION.SDK_INT >= 26) {
+                val req = focusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    .setAudioAttributes(attrs)
+                    .setOnAudioFocusChangeListener { change ->
+                        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                            main.post { stop() }
+                        }
+                    }
+                    .build()
+                    .also { focusRequest = it }
+                am.requestAudioFocus(req)
+            } else {
+                @Suppress("DEPRECATION")
+                am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            }
+        }.getOrNull() == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+    }
+
+    private fun abandonFocus() {
+        val am = audio ?: return
+        if (!hasFocus) return
+        hasFocus = false
+        runCatching {
+            if (Build.VERSION.SDK_INT >= 26) {
+                focusRequest?.let { am.abandonAudioFocusRequest(it) }
+            } else {
+                @Suppress("DEPRECATION")
+                am.abandonAudioFocus(null)
+            }
+        }
     }
 
     fun release() {
@@ -183,7 +235,6 @@ class VoicePack(context: Context) {
         private const val DIR = "voice"
         private const val INDEX = "index.json"
         private const val CLIPS = "clips"
-        private const val SLOW_SPEED = 0.75f
         private val NAME = Regex("^[a-z0-9-]{1,40}$")
     }
 }

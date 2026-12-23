@@ -940,7 +940,7 @@ class _HkRunState extends State<HkRunScreen> {
       played++;
     });
     // one queue on the phone: the engine says it whole, nothing cuts it off, and it ends when the voice ends
-    await app.sayScript([TtsLine(it.zh)], id: 'hk:$seq:${it.id}', rate: slow ? math.max(0.6, app.ttsRate * 0.72) : null);
+    await app.sayScript([TtsLine(it.zh)], id: 'hk:$seq:${it.id}', rate: run.mock ? ttsRates[1] : (slow ? math.max(0.6, app.ttsRate * 0.72) : null));
     if (!mounted || seq != _playSeq) return;
     setState(() => _playingTts = false);
     if (ph != _Ph.listen) return;

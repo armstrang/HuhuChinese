@@ -28,7 +28,7 @@ import 'kit.dart';
 import 'lesson.dart' show loadLesson;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
 import 'lesson/shadow_section.dart' show ShadowSection;
-import 'lesson/common.dart' show LessonPic, lessonCanHear, lessonSay, lessonSmall, lessonStopAudio;
+import 'lesson/common.dart' show LessonPic, lessonCanHear, lineCanHear, lessonSay, lessonSmall, lessonStopAudio;
 import 'me_row.dart';
 import 'me_setup.dart' show openMeSheet;
 import 'sheet.dart' show openSheet;
@@ -1326,7 +1326,10 @@ class _HskChapterPageState extends State<_HskChapterPage> {
               zh: turns[i].zh,
               py: _showPinyin ? turns[i].py : '',
               tr: _showTrans ? turns[i].tr : '',
-              onTap: lessonCanHear() ? () => lessonSay(turns[i].zh, py: turns[i].py, talkId: turns[i].talkId) : null,
+              // its own line's recording (without the turn every line played the first one's)
+              onTap: lineCanHear(turns[i])
+                  ? () => lessonSay(turns[i].zh, py: turns[i].py, talkId: turns[i].talkId, turn: turns[i].turn, part: turns[i].part)
+                  : null,
             ),
           Align(
             alignment: Alignment.centerLeft,

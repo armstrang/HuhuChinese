@@ -43,6 +43,7 @@ import 'runner.dart';
 import 'calm_i18n.dart';
 import 'dna_i18n.dart';
 import 'speaking_i18n.dart';
+import 'tts_voices.dart';
 import 'speech.dart';
 import 'stats_analytics.dart';
 import 'wrap.dart';
@@ -576,7 +577,15 @@ class App extends ChangeNotifier {
       }
     });
     // speech: the engine starts with the activity; its state arrives now or a moment later (ttsReady)
-    Native.I.ttsChanged = notifyListeners;
+    var had = Native.I.ttsState;
+    Native.I.ttsChanged = () {
+      final now = Native.I.ttsState;
+      // the voices can be read only once the engine is ready (at boot it is often still starting)
+      if (now == 'ready' && (had != 'ready' || ttsVoices.isEmpty)) unawaited(loadTtsVoices());
+      had = now;
+      notifyListeners();
+    };
+    VoicePack.rate = () => ttsRate / 0.9;
     Native.I.ttsEv = _onTtsEv;
     if (Native.I.isAndroid) {
       if (ttsVoice != null) await Native.I.ttsSetVoice(ttsVoice);
@@ -584,6 +593,10 @@ class App extends ChangeNotifier {
       unawaited(loadTtsVoices());
     }
   }
+
+  /// the phone cannot speak Mandarin (missing / unsupported / none): asks to install a voice (word_ui.dart)
+  void Function(String state)? onTtsMissing;
+  int _lastFailToast = 0;
 
   void _onTtsEv(Map ev) {
     final kind = '${ev['t'] ?? ''}';
@@ -597,6 +610,19 @@ class App extends ChangeNotifier {
       if (now - _lastMutedToast > 10000) {
         _lastMutedToast = now;
         toast(t.ttsMuted, 3500);
+      }
+    }
+    // never a silent tap: no Mandarin voice on the phone, or the voice could not speak (an online one without internet)
+    if (kind == 'error') {
+      final st = '${ev['state'] ?? ''}';
+      if (st == 'missing' || st == 'unsupported' || st == 'none') {
+        onTtsMissing?.call(st);
+      } else {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        if (now - _lastFailToast > 10000) {
+          _lastFailToast = now;
+          toast(dna.voiceFail, 3500);
+        }
       }
     }
   }
@@ -801,21 +827,29 @@ class App extends ChangeNotifier {
     return ttsVoices;
   }
 
-  void setTtsRate(double rate, {bool silent = false}) {
+  void setTtsRate(double rate) {
     final clamped = rate.clamp(0.65, 1.25).toDouble();
     if ((ttsRate - clamped).abs() < 0.005) return;
     ttsRate = clamped;
     saveUI();
     notifyListeners();
-    if (!silent) toast('${clamped.toStringAsFixed(clamped == 1.05 ? 2 : 1)}×');
   }
 
+  /// the phone's Mandarin voices as people: women, men, others (tts_voices.dart)
+  List<TtsPerson> get voicePeople => ttsPeople(ttsVoices);
+
+  /// a voice's name as people read it: Woman 1, Man 2 …
   String ttsVoiceLabel(String? id) {
-    final v = (id != null && id.isNotEmpty) ? id : null;
-    if (v == null || v == 'system' || v.startsWith('neural:')) return t.ttsVoiceDef;
-    final m = RegExp(r'^(?:cmn|zh)[-_][a-zA-Z]{2,4}[-_]x[-_](.+)$').firstMatch(v);
-    if (m != null) return m.group(1)!.replaceAll('-local', '').replaceAll('-network', '');
-    return v;
+    if (id == null || id.isEmpty || id == 'system' || id.startsWith('neural:')) return t.ttsVoiceDef;
+    final k = voiceKey(id);
+    final who = voicePeople.where((x) => x.key == k).firstOrNull;
+    if (who == null) return t.ttsVoiceDef;
+    final base = switch (who.sex) {
+      VoiceSex.woman => t.ttsVoiceF1,
+      VoiceSex.man => t.ttsVoiceM1,
+      VoiceSex.other => dna.voiceOther1,
+    };
+    return base.replaceFirst('1', '${who.no}');
   }
 
   Future<void> setTtsVoice(String? name, {bool silent = false}) async {
@@ -824,7 +858,11 @@ class App extends ChangeNotifier {
         : null;
     ttsVoice = clean;
     saveUI();
-    if (Native.I.isAndroid) await Native.I.ttsSetVoice(clean);
+    if (Native.I.isAndroid) {
+      await Native.I.ttsSetVoice(clean);
+      // which one speaks now has changed: the simulations' second voice is chosen beside it
+      await loadTtsVoices();
+    }
     notifyListeners();
     if (!silent) {
       speakText('你好，欢迎练习中文。', id: '_voice_preview');
@@ -911,24 +949,38 @@ class App extends ChangeNotifier {
     return done.future;
   }
 
-  /// the voice the man speaks with in a recording, or null = the main voice (one voice for both speakers): the
-  /// learner's pick ([ttsVoiceM]) when the phone still has it offline, else on 'auto' a second offline Mandarin
-  /// voice of the same accent that is at least as good as the main one (a male-sounding name first)
+  TtsVoiceInfo? get _mainVoice => ttsVoices.where((v) => v.active).firstOrNull;
+
+  /// the voice the man speaks with in a recording, or null = the main voice: the learner's pick ([ttsVoiceM]) when the
+  /// phone still has it offline, else on 'auto' the first man's voice on the phone (offline only); with none, another
+  /// voice as good as the main one that is not known to be a woman's
   String? get otherVoice {
     if (ttsVoiceM == 'same') return null;
-    final now = ttsVoices.where((v) => v.active).firstOrNull;
+    final now = _mainVoice;
     final offline = ttsVoices.where((v) => !v.builtin && v.offline);
     if (ttsVoiceM != 'auto') {
       return offline.any((v) => v.name == ttsVoiceM) && ttsVoiceM != now?.name ? ttsVoiceM : null;
     }
-    if (now == null) return null;
-    final male = RegExp(r'(?<!fe)male|smtm|[-_]m\d', caseSensitive: false);
-    final c = offline.where((v) => !v.active && v.locale == now.locale && v.quality >= now.quality).toList()
-      ..sort((a, b) {
-        final ma = male.hasMatch(a.name) ? 1 : 0, mb = male.hasMatch(b.name) ? 1 : 0;
-        return ma != mb ? mb - ma : b.quality.compareTo(a.quality);
-      });
+    if (now == null || voiceSex(now.name) == VoiceSex.man) return null;
+    final man = _offlineOf(VoiceSex.man, now);
+    if (man != null) return man;
+    final c = offline
+        .where((v) => !v.active && v.locale == now.locale && v.quality >= now.quality && voiceSex(v.name) == VoiceSex.other)
+        .toList();
     return c.isEmpty ? null : c.first.name;
+  }
+
+  /// the voice the woman speaks with in a recording, or null = the main voice: only when the main voice is a man's
+  String? get womanVoice {
+    final now = _mainVoice;
+    if (ttsVoiceM == 'same' || now == null || voiceSex(now.name) != VoiceSex.man) return null;
+    return _offlineOf(VoiceSex.woman, now);
+  }
+
+  /// the first offline voice of [s] on the phone, one of the main voice's accent first
+  String? _offlineOf(VoiceSex s, TtsVoiceInfo now) {
+    final all = voicePeople.where((x) => x.sex == s && x.voice.offline && !x.voice.active).toList();
+    return (all.where((x) => x.voice.locale == now.locale).firstOrNull ?? all.firstOrNull)?.voice.name;
   }
 
   /// what Settings shows for the man's voice: the pick, or on 'auto' the voice found (or "one voice")
@@ -947,7 +999,7 @@ class App extends ChangeNotifier {
     final m = otherVoice;
     unawaited(
       sayScript([
-        const TtsLine('您好，请问您贵姓？', gapMs: 600),
+        TtsLine('您好，请问您贵姓？', gapMs: 600, voice: womanVoice),
         TtsLine('我姓王，很高兴认识您。', voice: m),
       ], id: '_voice_pair'),
     );

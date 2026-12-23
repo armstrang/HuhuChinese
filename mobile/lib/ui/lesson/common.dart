@@ -40,6 +40,10 @@ bool lessonSmall(BuildContext c) => MediaQuery.sizeOf(c).height < lessonSmallH;
 /// a Chinese voice: the downloaded voice pack or the phone's own voice
 bool lessonCanHear() => app.canSpeak() && app.ttsOK;
 
+/// a dialogue line can be heard: with the phone's voice, or its recording when the phone has no Mandarin voice
+bool lineCanHear(DLine d) =>
+    lessonCanHear() || app.canSpeak() && VoicePack.instance.has(d.talkId, d.turn, part: d.part);
+
 /// the microphone with the offline recognizer (Android); elsewhere answers are typed
 bool lessonCanTalk() => Native.I.isAndroid || app.canListen;
 

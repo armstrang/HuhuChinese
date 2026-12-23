@@ -490,6 +490,13 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   ALPHA_8 tinted by `@color/ww_han`; look "Kertas" by day, "Malam" in dark mode (`values(-night)/colors.xml ww_*`);
   tone colours per syllable view (`setColorInt` day/night). A tap on the hanzi → `MainActivity` extra `xueci_word`
   → `Native.takeWord`/`openWord` → `App.openWidgetWord` (List at that level and unit, searching the hanzi).
+- **Voices as people (Josh, 23 Dec 2026)**: `app/tts_voices.dart` `ttsPeople` merges the offline and online copy of a voice and
+  names it Perempuan n / Laki-laki n / Suara n; `ssa` = Perempuan 1 = the default (Kotlin `OWN_CHOICE`; Josh did not like
+  `ccc`), a voice the learner picked stays. Simulations: 男 = `App.otherVoice` (auto = the first offline man, never a second
+  woman), 女 = `App.womanVoice` when the main voice is a man's. Full simulations and HSKK mocks read at Normal
+  (`ttsRates[1]`); clips follow the learner's speed (`VoicePack.speed`). A voice that fails sends an `error` event with
+  `state` → `App.onTtsMissing` or the `voiceFail` toast. Clips need media sound on (else "muted" → toast). Polyphones in
+  listening questions (39 single hanzi) stay as they are: Josh said no. Later notes about `auto` = "a second voice" are old.
 - **Mandarin voice (v1.4)**: `askTts` (word_ui.dart) asks to open the phone's voice settings when the voice is
   missing, at the first speaker tap of each app start (`ttsAskedRun`), a toast after that; Settings › Study has a
   Mandarin voice row (`Native.ttsNow`). There is no ask at start any more: a first start opens the tour (not the goal

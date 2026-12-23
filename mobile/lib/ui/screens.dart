@@ -32,6 +32,7 @@ import 'recap.dart';
 import 'ear_screen.dart';
 import 'exam_date.dart';
 import 'start_queue.dart';
+import 'word_ui.dart' show ttsTrouble;
 
 class StatsScreenHost extends StatelessWidget {
   const StatsScreenHost({super.key});
@@ -72,6 +73,7 @@ void wireSheets() {
   app.openRealm = openRealmSheet;
   app.openShare = openShareSheet;
   app.openSettings = openSettings;
+  app.onTtsMissing = ttsTrouble;
   app.openBackupSheet = openBackup;
   app.openStreak = openStreak;
   app.openDonate = openDonate;

@@ -500,9 +500,11 @@ void runs() {
     await t.runAsync(() => bootApp({...sample(), 'xc_onb': '1'}, lang: 'id'));
     Native.I.ttsTest = 'ready';
     Native.callTest = (m, a) async => m == 'ttsVoices'
-        ? '[{"name":"cmn-cn-x-cce-local","locale":"zh-CN","quality":400,"offline":true,"active":true},'
+        ? '[{"name":"cmn-cn-x-ssa-local","locale":"zh-CN","quality":400,"offline":true,"active":true},'
+              '{"name":"cmn-cn-x-ssa-network","locale":"zh-CN","quality":400,"offline":false,"active":false},'
+              '{"name":"cmn-cn-x-cce-network","locale":"zh-CN","quality":400,"offline":false,"active":false},'
               '{"name":"cmn-cn-x-ccd-local","locale":"zh-CN","quality":400,"offline":true,"active":false},'
-              '{"name":"cmn-cn-x-ssa-local","locale":"zh-CN","quality":300,"offline":true,"active":false}]'
+              '{"name":"cmn-cn-x-ccc-local","locale":"zh-CN","quality":300,"offline":true,"active":false}]'
         : null;
     await t.runAsync(app.loadTtsVoices);
     t.view.physicalSize = const Size(412, 1400) * 2.625;
@@ -519,7 +521,11 @@ void runs() {
       await t.pump(const Duration(milliseconds: 200));
     }
     expect(find.text(app.t.ttsManSame), findsOneWidget);
-    expect(find.text('ccd'), findsWidgets);
+    // people, not the engine's codes: two women, the app's own first, and one man
+    expect(find.text(app.dna.voiceWomen), findsOneWidget);
+    expect(find.text(app.t.ttsVoiceF1), findsOneWidget);
+    expect(find.text(app.t.ttsVoiceM1), findsWidgets);
+    expect(find.text('ccd'), findsNothing);
     await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/sheet-settings-voices.png'));
     Native.callTest = null;
     await t.pumpWidget(const SizedBox());

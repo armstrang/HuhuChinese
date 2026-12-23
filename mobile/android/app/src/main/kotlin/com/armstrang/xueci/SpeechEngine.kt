@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -46,7 +47,9 @@ class SpeechEngine(
         private set
 
     /** what to say once the engine is ready (asked while it was still starting) */
-    private var pending: (() -> Unit)? = null
+    private class Ask(val sid: String?, val run: () -> Unit)
+    private var pending: Ask? = null
+    private var initAt = 0L
     private var utteranceSeq = 0
     private var activeFinalId: String? = null
     /** the caller's id of each request (by sequence number), sent back with its events as "sid" */
@@ -66,6 +69,8 @@ class SpeechEngine(
     /** Re-probe voice availability (e.g. after returning from Android TTS Settings). */
     fun refresh(forceRebind: Boolean = false) {
         if (released) return
+        // still starting (onCreate's start, then onResume): starting again would only throw that start away
+        if (!forceRebind && tts != null && state == "init" && SystemClock.elapsedRealtime() - initAt < INIT_WAIT_MS) return
         val sysDefault = currentSystemDefaultEngine()
         val engineChanged = boundEngine != null && sysDefault != null && !triedGoogleFallback && sysDefault != boundEngine
         val t = tts
@@ -122,7 +127,7 @@ class SpeechEngine(
         val p = pitch.coerceIn(0.5f, 2.0f)
         when (state) {
             "ready" -> speakNow(clean, clampedRate, pauseMs, p, sid)
-            "init" -> pending = { speakNow(clean, clampedRate, pauseMs, p, sid) }
+            "init" -> pending = Ask(sid) { speakNow(clean, clampedRate, pauseMs, p, sid) }
             else -> emit("error", mapOf("code" to -100, "state" to state, "sid" to sid))
         }
     }
@@ -146,7 +151,7 @@ class SpeechEngine(
         val clampedRate = rate.coerceIn(0.45f, 1.5f)
         when (state) {
             "ready" -> scriptNow(clean, clampedRate, sid)
-            "init" -> pending = { scriptNow(clean, clampedRate, sid) }
+            "init" -> pending = Ask(sid) { scriptNow(clean, clampedRate, sid) }
             else -> emit("error", mapOf("code" to -100, "state" to state, "sid" to sid))
         }
     }
@@ -190,6 +195,7 @@ class SpeechEngine(
             old?.shutdown()
         }
         state = "init"
+        initAt = SystemClock.elapsedRealtime()
         boundEngine = enginePkg ?: currentSystemDefaultEngine()
 
         // Capture in a 1-element array so synchronous OnInitListener callbacks never observe null.
@@ -208,8 +214,8 @@ class SpeechEngine(
                         return@post
                     }
                     state = "none"
-                    pending = null
                     onState(state)
+                    dropPending()
                     return@post
                 }
                 tts = engine
@@ -228,9 +234,9 @@ class SpeechEngine(
                 if (state == "ready") {
                     val run = pending
                     pending = null
-                    run?.invoke()
+                    run?.run?.invoke()
                 } else {
-                    pending = null
+                    dropPending()
                 }
             }
         }
@@ -239,12 +245,19 @@ class SpeechEngine(
             else TextToSpeech(appCtx, listener)
         } catch (_: Exception) {
             state = "none"
-            pending = null
             onState(state)
+            dropPending()
             return
         }
         holder[0] = created
         tts = created
+    }
+
+    /** what was asked while the engine was starting cannot be said: tell the app, so the tap is not simply silent */
+    private fun dropPending() {
+        val ask = pending ?: return
+        pending = null
+        emit("error", mapOf("code" to -100, "state" to state, "sid" to ask.sid))
     }
 
     private fun isGoogleTtsInstalled(existing: TextToSpeech? = null): Boolean {
@@ -310,6 +323,8 @@ class SpeechEngine(
                 compareByDescending<Voice> { !it.isNetworkConnectionRequired }
                     .thenByDescending { isMandarinCn(it.locale) }
                     .thenByDescending { it.locale.country.equals("CN", ignoreCase = true) }
+                    // Josh, 23 Dec 2026: Google's second woman, not its first (tts_voices.dart offers it first too)
+                    .thenByDescending { it.name.contains(OWN_CHOICE, ignoreCase = true) }
                     .thenByDescending { it.quality }
                     .thenBy { it.latency }
                     .thenBy { it.name },
@@ -472,9 +487,13 @@ class SpeechEngine(
         activeFinalId = finalId
 
         var ok = true
+        // a word or two: some phones wake the audio path late and lose the first syllable (as in scriptNow)
+        val lead = segments.sumOf { it.length } <= SHORT_CHARS &&
+            runCatching { t.playSilentUtterance(150L, TextToSpeech.QUEUE_FLUSH, "xc${seq}_lead") }
+                .getOrDefault(TextToSpeech.ERROR) == TextToSpeech.SUCCESS
         for (i in segments.indices) {
             val id = "xc${seq}_$i"
-            val mode = if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+            val mode = if (i == 0 && !lead) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
             val r = runCatching { t.speak(segments[i], mode, null, id) }.getOrDefault(TextToSpeech.ERROR)
             if (r != TextToSpeech.SUCCESS) {
                 ok = false
@@ -545,5 +564,8 @@ class SpeechEngine(
 
     companion object {
         private const val GOOGLE_TTS_PKG = "com.google.android.tts"
+        private const val OWN_CHOICE = "-x-ssa-"
+        private const val SHORT_CHARS = 4
+        private const val INIT_WAIT_MS = 8000L
     }
 }

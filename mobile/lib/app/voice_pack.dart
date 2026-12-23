@@ -31,6 +31,12 @@ class VoicePack {
   /// 你's gender, 'm' or 'f' (set at boot from the profile; '' = none chosen yet, the male clip then)
   static String Function() gender = () => '';
 
+  /// the learner's speed for Mandarin (Settings › Mandarin voice), 1 = Normal (set at boot)
+  static double Function() rate = () => 1;
+
+  /// how fast a clip plays: the learner's speed, slower still when [slow]; never the pitch
+  static double speed({bool slow = false}) => (rate() * (slow ? .75 : 1)).clamp(.6, 1.25).toDouble();
+
   /// Asks the phone which clips it has (cheap; once it answered with an index it is not asked again). On a Play
   /// install without the pack this also lets the phone start a quiet download for a later visit.
   Future<void> prepare() {
@@ -75,7 +81,7 @@ class VoicePack {
     if (name.isEmpty) return false;
     await prepare();
     if (!_known.contains(name)) return false;
-    return Native.I.voicePlay(name, slow: slow);
+    return Native.I.voicePlay(name, speed: speed(slow: slow));
   }
 
   /// whether a clip exists for this dialogue line ([part] 'zh' = the line, 'ex' = the model answer; [variant] = the
@@ -89,7 +95,7 @@ class VoicePack {
     await prepare();
     final name = clipFor(talkId, turn, part: part, variant: variant);
     if (name == null) return false;
-    return Native.I.voicePlay(name, slow: slow);
+    return Native.I.voicePlay(name, speed: speed(slow: slow));
   }
 
   /// stops a clip that is playing

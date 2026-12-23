@@ -66,7 +66,7 @@ class _ShadowStepState extends State<ShadowStep> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         StepHead(lessonSeals[2], t.lsShadowT, sub: t.lsShadowSub),
-        if (!lessonCanHear())
+        if (!l.dialogue.every(lineCanHear))
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Text(t.lsNoVoice, style: F.s(13.5, c: p.soft, h: 1.4)),
@@ -78,7 +78,7 @@ class _ShadowStepState extends State<ShadowStep> {
             py: d.py,
             tr: d.tr,
             mine: d.learner,
-            onPlay: lessonCanHear() ? () => lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part) : null,
+            onPlay: lineCanHear(d) ? () => lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part) : null,
             onWord: (w) => lessonLooked(l, w),
           ),
         const SizedBox(height: 6),

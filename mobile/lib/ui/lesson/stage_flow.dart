@@ -398,8 +398,8 @@ class StageScreenState extends State<StageScreen> {
   void _playLine(int k) {
     if (k >= l.dialogue.length) return;
     heard.add(dengarKey + k);
-    if (!lessonCanHear()) return;
     final d = l.dialogue[k];
+    if (!lineCanHear(d)) return;
     lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part);
   }
 
@@ -416,7 +416,7 @@ class StageScreenState extends State<StageScreen> {
         if (!mounted || run != _pace) return;
         setState(() => typing = false);
       }
-      if (lessonCanHear()) {
+      if (lineCanHear(partner)) {
         setState(() => playing = true);
         try {
           await lessonSay(partner.zh, py: partner.py, talkId: partner.talkId, turn: partner.turn, part: partner.part);
@@ -433,7 +433,7 @@ class StageScreenState extends State<StageScreen> {
       setState(() => typing = false);
     }
     heard.add(i);
-    if (!lessonCanHear()) {
+    if (!(d == null ? lessonCanHear() : lineCanHear(d))) {
       setState(() {});
       return;
     }
@@ -889,7 +889,7 @@ class StageScreenState extends State<StageScreen> {
               CastRow(l.cast),
               const SizedBox(height: 8),
               Text(l.narr.isNotEmpty ? l.narr : t.lsAt(place), style: F.s(14, c: p.fg, h: 1.45)),
-              if (first != null && lessonCanHear())
+              if (first != null && lineCanHear(first))
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
@@ -983,7 +983,7 @@ class StageScreenState extends State<StageScreen> {
       top: [
         _askRow(context, _name),
         const SizedBox(height: 12),
-        if (!lessonCanHear())
+        if (!l.dialogue.every(lineCanHear))
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Text(t.lsNoVoice, style: F.s(13.5, c: p.soft, h: 1.4)),
@@ -991,7 +991,7 @@ class StageScreenState extends State<StageScreen> {
         for (var k = 0; k < math.min(shown, l.dialogue.length); k++)
           SpringIn(
             key: ValueKey('ln$k'),
-            child: _line(context, l.dialogue[k], dengarKey + k, onPlay: lessonCanHear() ? () => _playLine(k) : null),
+            child: _line(context, l.dialogue[k], dengarKey + k, onPlay: lineCanHear(l.dialogue[k]) ? () => _playLine(k) : null),
           ),
       ],
       low: [LMain(label: all ? t.lsListenDone : t.lsListenNext, onTap: _listenNext)],
@@ -1480,7 +1480,7 @@ class StageScreenState extends State<StageScreen> {
               context,
               dk,
               k,
-              onPlay: lessonCanHear() ? () => lessonSay(dk.zh, py: dk.py, talkId: dk.talkId, turn: dk.turn, part: dk.part) : null,
+              onPlay: lineCanHear(dk) ? () => lessonSay(dk.zh, py: dk.py, talkId: dk.talkId, turn: dk.turn, part: dk.part) : null,
               extra: Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Row(
@@ -1513,7 +1513,7 @@ class StageScreenState extends State<StageScreen> {
               showTr: false,
               dashed: true,
               dashColor: p.fgA(.35),
-              onPlay: lessonCanHear() ? () => lessonSay(pd.zh, py: pd.py, talkId: pd.talkId, turn: pd.turn, part: pd.part) : null,
+              onPlay: lineCanHear(pd) ? () => lessonSay(pd.zh, py: pd.py, talkId: pd.talkId, turn: pd.turn, part: pd.part) : null,
               below: Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(t.lsPartner, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
@@ -1534,7 +1534,7 @@ class StageScreenState extends State<StageScreen> {
               item: i,
               // the learner's own line waits in a dashed bubble until it is said well
               dashed: d.learner && !passedNow,
-              onPlay: lessonCanHear() ? () => _sayLine(replay: true) : null,
+              onPlay: lineCanHear(d) ? () => _sayLine(replay: true) : null,
               extra: Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Column(

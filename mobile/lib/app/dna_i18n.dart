@@ -300,4 +300,18 @@ class DnaCopy {
   String get sTones => _t('Bantuan dan nada', 'Help and tones', 'วิธีใช้และวรรณยุกต์', 'Trợ giúp và thanh điệu');
   String get sRate => _t('Beri bintang', 'Rate the app', 'ให้ดาว', 'Đánh giá');
   String get sLegal => _t('Privasi dan ketentuan', 'Privacy and terms', 'ความเป็นส่วนตัวและข้อกำหนด', 'Quyền riêng tư và điều khoản');
+  // ---- the Mandarin voices (23 Dec 2026)
+  String get voiceFail => _t(
+    'Suaranya gagal diputar. Coba lagi, atau pilih suara lain di Pengaturan.',
+    'The voice could not play. Try again, or pick another voice in Settings.',
+    'เล่นเสียงไม่ได้ ลองอีกครั้ง หรือเลือกเสียงอื่นในการตั้งค่า',
+    'Không phát được giọng đọc. Thử lại, hoặc chọn giọng khác trong Cài đặt.',
+  );
+  String get voiceWomen => _t('Perempuan', 'Female', 'ผู้หญิง', 'Nữ');
+  String get voiceMen => _t('Laki-laki', 'Male', 'ผู้ชาย', 'Nam');
+  String get voiceOthers => _t('Suara lain', 'Other voices', 'เสียงอื่น', 'Giọng khác');
+  String get voiceOther1 => _t('Suara 1', 'Voice 1', 'เสียง 1', 'Giọng 1');
+  String get voiceOwn => _t('Bawaan', 'Default', 'ค่าเริ่มต้น', 'Mặc định');
+  String get voiceNet => _t('Perlu internet', 'Needs internet', 'ต้องใช้อินเทอร์เน็ต', 'Cần internet');
+  String get voiceTw => _t('Aksen Taiwan', 'Taiwan accent', 'สำเนียงไต้หวัน', 'Giọng Đài Loan');
 }

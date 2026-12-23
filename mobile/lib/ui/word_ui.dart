@@ -28,24 +28,27 @@ import 'write_sheet.dart' show WriteBtn;
 final _braceRe = RegExp(r'\{([^}]*)\}');
 final _braceStripRe = RegExp(r'[{}]');
 
+/// the phone cannot speak Mandarin: ask once a start to install a voice, then a toast
+void ttsTrouble(String st) {
+  if (st == 'none') {
+    app.toast(app.t.ttsNone);
+    return;
+  }
+  final c = navKey.currentContext;
+  if (st == 'missing' && c != null && c.mounted && !ttsAskedRun) {
+    askTts(c);
+    return;
+  }
+  app.toast(app.t.ttsMissing);
+  if (st == 'unsupported') Future.delayed(const Duration(milliseconds: 1200), Native.I.openTtsSettings);
+}
+
 /// speak a word or sentence (Android TextToSpeech, zh-CN); routes through [app.speakText] for normalization,
 /// polyphonic disambiguation, multi-segment pauses, and user speech rate.
 Future<bool> speak(String text, {String? pinyin, double? rate, bool slow = false, String? id}) async {
   final st = await Native.I.ttsStatus();
-  if (st == 'missing' || st == 'unsupported') {
-    final c = navKey.currentContext;
-    if (c != null && c.mounted && st == 'missing' && !ttsAskedRun) {
-      askTts(c);
-    } else if (st == 'missing') {
-      app.toast(app.t.ttsMissing);
-    } else {
-      app.toast(app.t.ttsMissing);
-      Future.delayed(const Duration(milliseconds: 1200), Native.I.openTtsSettings);
-    }
-    return false;
-  }
-  if (st == 'none') {
-    app.toast(app.t.ttsNone);
+  if (st == 'missing' || st == 'unsupported' || st == 'none') {
+    ttsTrouble(st);
     return false;
   }
   return app.speakText(text, pinyin: pinyin, rate: rate, slow: slow, id: id);

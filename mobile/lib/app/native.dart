@@ -266,8 +266,8 @@ class Native {
   Future<String?> voiceIndex() => _call<String>('voiceIndex');
 
   /// plays one clip; true once it was heard (or stopped), false when it could not play
-  Future<bool> voicePlay(String name, {bool slow = false}) async =>
-      await _call<bool>('voicePlay', {'name': name, 'slow': slow}) ?? false;
+  Future<bool> voicePlay(String name, {double speed = 1}) async =>
+      await _call<bool>('voicePlay', {'name': name, 'speed': speed}) ?? false;
   Future<void> voiceStop() => _call('voiceStop');
 
   // ---- the learner's own recordings of 你's lines (v2.1 你, OwnVoice.kt) ----

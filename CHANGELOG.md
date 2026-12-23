@@ -17,6 +17,9 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Quiz: only the question, its answers and your progress. After a right answer the next question comes by itself; a touch keeps the page open, and Settings has a switch to turn it off.
 - Settings is one short page now: one row for each choice with what is chosen at its end.
 - BCT simulation results show the picture of a true-or-false question and say in words whether it matched. Sharp Ear tells you what you heard and plays it again.
+- The Mandarin voices have clear names now, in two groups: Female and Male. A new default female voice is used unless you picked one yourself. In simulations the man and the woman get voices to match when your phone has them.
+- The voice speed you choose now also changes the recorded conversations. A full simulation is always read at normal speed, as in the exam.
+- Fixed: on a chapter's Dialogue tab every line could play the first line's recording. When a voice cannot speak, the app now tells you instead of staying silent.
 - Chapter Map: one scroll with your open chapter, its six steps and one button. BCT Home has a Level A or B switch, and your choice is kept.
 - Laoshi Huhu finds mistakes that repeat in your own answers, shows you the proof and builds one practice of 5, 10 or 20 minutes. Afterwards it checks whether the advice helped, and tries another way when it did not. It works on your phone, without internet.
 - Laoshi Huhu remembers when today's practice is done, asks a mixed-up pair again the next day, and leaves a solved mistake alone unless you make it again. It now finds repeated mistakes in BCT practice too.

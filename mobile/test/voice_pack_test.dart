@@ -24,6 +24,15 @@ void main() {
     Native.callTest = null;
   });
 
+  test('a recording follows the learner\'s speed, never past what stays clear', () {
+    addTearDown(() => VoicePack.rate = () => 1);
+    VoicePack.rate = () => 0.7 / 0.9;
+    expect(VoicePack.speed(), closeTo(.78, .01));
+    expect(VoicePack.speed(slow: true), .6);
+    VoicePack.rate = () => 1.05 / 0.9;
+    expect(VoicePack.speed(), closeTo(1.17, .01));
+  });
+
   test('without the pack nothing plays: the caller speaks with TTS', () async {
     expect(VoicePack.instance.has('h1-01', 0), isFalse);
     expect(await VoicePack.instance.play('h1-01', 0), isFalse);
@@ -70,7 +79,7 @@ void main() {
     final asked = <Object?>[];
     Native.callTest = (m, a) async {
       if (m != 'voicePlay') return null;
-      asked.add([(a as Map)['name'], a['slow']]);
+      asked.add([(a as Map)['name'], a['speed']]);
       return true;
     };
     expect(VoicePack.instance.hasClip('sh1-34-00'), isTrue);
@@ -85,8 +94,8 @@ void main() {
     expect(VoicePack.instance.clipFor('sh1-34', 0, part: 'ex'), isNull);
     expect(await const VoiceLine('sh1-34', 0).play(), isTrue);
     expect(asked, [
-      ['sh1-34-00', true],
-      ['sh1-34-00', false],
+      ['sh1-34-00', .75],
+      ['sh1-34-00', 1.0],
     ]);
   });
 

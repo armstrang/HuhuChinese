@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
+import '../app/voice_pack.dart';
 import '../app/chapter_quiz.dart';
 import '../app/dikte.dart' show Dikte;
 import '../app/lesson.dart';
@@ -69,6 +70,8 @@ Future<Lesson?> loadLesson(App a, String chapterId, {bool revisit = false}) asyn
     Dikte.load(a.bundle),
     // the chapter's Latihan bicara lines, which its review round may hold (plan v10.4)
     ShadowBook.ensure(a.bundle),
+    // which lines have a recording: they are heard also on a phone without a Mandarin voice
+    VoicePack.instance.prepare(),
   ]);
   final ch = lessonChapter(a, chapterId);
   if (ch == null) return null;
