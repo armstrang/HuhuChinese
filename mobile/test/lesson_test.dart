@@ -376,7 +376,7 @@ void main() {
     expect(Me.of(app), isNull);
     expect(find.text(app.t.meTitle), findsNothing);
     // (plan v10: the stage path under the capsule; the lesson opens on its first stage, 识 Kenal kata)
-    expect(find.byType(StagePath), findsOneWidget);
+    expect(find.byType(StageHead), findsOneWidget);
     expect(t.widget<StageScreen>(find.byType(StageScreen)).s, LStage.kata);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));

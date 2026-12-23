@@ -9,6 +9,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -18,17 +19,21 @@ import '../../app/haptics.dart';
 import '../../app/lesson/aids.dart';
 import '../../app/lesson/grade.dart';
 import '../../app/shadow.dart';
-import '../../app/speech.dart' show isHan, SpeakResult;
+import '../../app/speech.dart' show SpeakResult;
 import '../../app/voice_pack.dart';
 import '../../app/syllabus.dart' show SyllabusChapter;
 import '../../data/words.dart';
+import '../calm_kit.dart';
 import '../glass.dart';
 import '../icons.dart';
-import '../motion.dart' show MD, calmOf;
+import '../kit.dart' show RoundBtn;
+import '../lesson.dart' show StageHead;
+import '../sky.dart' show PaintedSky;
 import '../theme.dart';
 import '../word_ui.dart' show speak;
 import 'common.dart';
-import 'stage_flow.dart' show TiruMic, TiruScore;
+import 'say_line.dart';
+import 'stage_flow.dart' show RestPage, StageView, TiruMic, TiruScore;
 
 /// opens [talk] of [ch] over the chapter sheet; [onDone] runs when it is closed (the sheet shows the new best)
 Future<void> openShadowTalk(BuildContext context, SyllabusChapter ch, ShadowTalk talk, {VoidCallback? onDone}) async {
@@ -75,9 +80,6 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
   Timer? _auto;
   int _pace = 0;
 
-  /// the page follows the line being said to the bottom (the lines said stay above it)
-  final _scroll = ScrollController();
-
   /// the words graded on the first try of each line, once a day per talk (as 仿 Tiru)
   late final bool grading = !ShadowMarks.practisedToday(app, talk.id);
 
@@ -102,7 +104,6 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
   @override
   void dispose() {
     _auto?.cancel();
-    _scroll.dispose();
     lessonStopAudio();
     super.dispose();
   }
@@ -198,16 +199,8 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
       return;
     }
     setState(() => i = k + 1);
-    _toCurrent();
     _play();
   }
-
-  /// brings the line being said into view once it is laid out
-  void _toCurrent() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_scroll.hasClients) return;
-        final to = _scroll.position.maxScrollExtent;
-        calmOf(context) ? _scroll.jumpTo(to) : _scroll.animateTo(to, duration: motion(context, MD.step), curve: Curves.easeOutCubic);
-      });
 
   /// the average of the lines said with a score (null: none)
   int? get average {
@@ -248,317 +241,194 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
+    final p = Th.of(context).p;
     final t = app.t;
+    final mq = MediaQuery.of(context);
+    final hp = math.max(16.0, (mq.size.width - 680) / 2);
+    final low = mq.padding.bottom + 16;
     return Scaffold(
       backgroundColor: p.bg,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(6, 6, 16, 0),
-              child: Row(
-                children: [
-                  Press(
-                    onTap: () => Navigator.of(context).maybePop(),
-                    label: t.shBack,
-                    child: SizedBox(width: lessonTap, height: lessonTap, child: Center(child: Icon2(I.back, size: 20, color: p.fg))),
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(t.shTitle, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
-                        Text(
-                          talk.titleIn(app.lang),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: F.s(19, w: FontWeight.w800, c: p.fg, h: 1.2),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+      body: Stack(
+        children: [
+          const Positioned.fill(child: PaintedSky(live: false)),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(hp, mq.padding.top + 10, hp, 0),
+                child: done
+                    ? Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: RoundBtn(icon: I.back, onTap: () => Navigator.of(context).maybePop(), label: t.shBack),
+                      )
+                    : StageHead(
+                        view: StageView(slim: true, i: i + 1, n: talk.lines.length, part: i / talk.lines.length),
+                        stages: const [],
+                        passed: 0,
+                        at: 0,
+                        title: talk.titleIn(app.lang),
+                        onClose: () => Navigator.of(context).maybePop(),
+                        onOpen: (_) {},
+                      ),
               ),
-            ),
-            if (!done) _progress(p),
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                child: done ? _end(context) : _run(context),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) => HeadScroll(
+                    padding: EdgeInsets.fromLTRB(hp, 8, hp, low),
+                    child: done ? _end(context, box.maxHeight - 8 - low) : _run(context, box.maxHeight - 8 - low),
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  /// one part per line: through, the one being said, still to come
-  Widget _progress(Pal p) => Semantics(
-        label: '${i + 1} / ${talk.lines.length}',
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Row(
-            children: [
-              for (var k = 0; k < talk.lines.length; k++) ...[
-                if (k > 0) const SizedBox(width: 4),
-                Expanded(
-                  child: Container(
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: k < i ? p.good : (k == i ? p.sky.primary : p.line),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
+  bool _tapAid(Aid a) => a == Aid.tapFree || a == Aid.tapHelp;
 
-  Widget _bubble(BuildContext context, int k, {bool current = false, Widget? below}) {
-    final l = talk.lines[k];
-    final th = Th.of(context);
-    final t = app.t;
-    Widget btn(String label, VoidCallback onTap) => TextButton(
-          onPressed: onTap,
-          style: TextButton.styleFrom(minimumSize: const Size(lessonTap, lessonTap), padding: const EdgeInsets.symmetric(horizontal: 8)),
-          child: Text(label, style: F.s(13.5, w: FontWeight.w700, c: th.acc)),
-        );
-    final tap = {Aid.tapFree, Aid.tapHelp};
-    final py = current && l.py.isNotEmpty && tap.contains(pyAid) && !shownPy.contains(k);
-    final tr = current && l.trIn(app.lang).isNotEmpty && tap.contains(trAid) && !shownTr.contains(k);
-    final reveal = py || tr
-        ? Wrap(spacing: 4, children: [
-            if (py) btn(t.lsAidPy, () => _open(shownPy, k, pyAid)),
-            if (tr) btn(t.lsAidMean, () => _open(shownTr, k, trAid)),
-          ])
-        : null;
-    return Bubble(
-      dashed: current,
-      who: talk.roleIn(l.by, app.lang),
-      zh: l.zh,
-      py: l.py,
-      tr: l.trIn(app.lang),
-      mine: l.by == 'b',
-      showPy: _visible(pyAid, shownPy, k),
-      showTr: _visible(trAid, shownTr, k),
-      onPlay: _canHear(l) ? () => _say(l, slow: current) : null,
-      below: switch ((reveal, below)) {
-        (final r?, final b?) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [r, b]),
-        (final r?, null) => r,
-        (null, final b) => b,
-      },
-    );
-  }
+  Widget _page(double room, List<Widget> top, List<Widget> low) => room < 480
+      ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...top, const SizedBox(height: 12), ...low])
+      : RestPage(room: room, top: top, low: low);
 
-  Widget _run(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+  /// one line at a time, large, as 仿 Tiru (mock a1)
+  Widget _run(BuildContext context, double room) {
+    final p = Th.of(context).p;
+    final t = app.t, d = app.dna;
     final n = said[i] ?? 0;
     final b = best[i];
-    final passedNow = b != null && b >= ChapterQuiz.shadowPass && !helped.contains(i);
+    final help = helped.contains(i);
+    final passedNow = b != null && b >= ChapterQuiz.shadowPass && !help;
     final last = i == talk.lines.length - 1;
-    // the characters to say again: each once, a tone slip apart (as 仿 Tiru)
-    final chs = line.zh.runes.map(String.fromCharCode).toList();
-    final again = <String, bool>{};
-    if (lastOk != null) {
-      for (var k = 0; k < chs.length && k < lastOk!.length; k++) {
-        if (lastOk![k] || !isHan(chs[k])) continue;
-        final tone = lastTone != null && k < lastTone!.length && lastTone![k];
-        again[chs[k]] = (again[chs[k]] ?? true) && tone;
-      }
-    }
-    final tip = n > 0 ? ShadowBook.cur?.tipFor(line, app.lang) ?? '' : '';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(t.shSub, style: F.s(14, c: p.soft, h: 1.4)),
-        const SizedBox(height: 12),
-        for (var k = 0; k < i; k++)
-          _bubble(
-            context,
-            k,
-            below: Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(
-                children: [
-                  if (followed.contains(k)) ...[
-                    const TiruScore(null, small: true),
-                    const SizedBox(width: 8),
-                    Text(t.lsNoScore, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
-                  ] else
-                    TiruScore(best[k] ?? 1, small: true),
-                ],
+    final tr = line.trIn(app.lang);
+    final py2 = line.py.isNotEmpty && _tapAid(pyAid) && !shownPy.contains(i);
+    final tr2 = tr.isNotEmpty && _tapAid(trAid) && !shownTr.contains(i);
+    final can = _canHear(line);
+    return _page(
+      room,
+      [
+        SizedBox(height: ((room - 560) * .3).clamp(0.0, 96.0)),
+        SpringIn(
+          key: ValueKey('shl$i'),
+          child: SayLine(
+            seal: '练',
+            ask: last ? '${d.repeatAfter(talk.roleIn(line.by, app.lang))} · ${t.shLastLine}' : d.repeatAfter(talk.roleIn(line.by, app.lang)),
+            zh: line.zh,
+            py: _visible(pyAid, shownPy, i) ? line.py : null,
+            tr: _visible(trAid, shownTr, i) ? tr : null,
+            ok: passedNow ? null : lastOk,
+            reveal: py2 || tr2
+                ? Wrap(
+                    spacing: 18,
+                    children: [
+                      if (py2) QuietLink(t.lsAidPy, onTap: () => _open(shownPy, i, pyAid)),
+                      if (tr2) QuietLink(t.lsAidMean, onTap: () => _open(shownTr, i, trAid)),
+                    ],
+                  )
+                : null,
+          ),
+        ),
+        if (b != null)
+          SayScore(
+            score: b,
+            passed: passedNow,
+            again: sayAgain(line.zh, lastOk, lastTone),
+            note: help ? t.shHelped : null,
+            tip: n > 0 ? ShadowBook.cur?.tipFor(line, app.lang) : null,
+          ),
+      ],
+      [
+        if (!lessonCanTalk())
+          LMain(label: t.lsFollowed, onTap: playing ? null : _follow)
+        else if (passedNow)
+          LMain(label: t.lsNext, onTap: _next)
+        else ...[
+          MicBar(
+            mic: TiruMic(
+              key: ValueKey('shmic$i'),
+              target: line.zh,
+              big: true,
+              enabled: !playing && heard.contains(i),
+              onScore: _said,
+              onTrouble: _micTrouble,
+              poke: micPoke,
+              note: playing ? t.shListen : null,
+            ),
+            onHear: can ? (playing ? () {} : _play) : null,
+          ),
+          if (micCard) ...[
+            Semantics(
+              liveRegion: true,
+              container: true,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(t.lsMicTrouble, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w800, c: p.fg, h: 1.35)),
               ),
             ),
-          ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Text(
-            last ? '${t.shYourTurn} · ${t.shLastLine}' : t.shYourTurn,
-            style: F.s(13, w: FontWeight.w800, c: th.acc),
-          ),
-        ),
-        _bubble(
-          context,
-          i,
-          current: true,
-          below: Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (lessonCanTalk())
-                  TiruMic(
-                    key: ValueKey('shmic$i'),
-                    target: line.zh,
-                    enabled: !playing && heard.contains(i),
-                    onScore: _said,
-                    onTrouble: _micTrouble,
-                    poke: micPoke,
-                  ),
-                if (b != null) ...[
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      TiruScore(b),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          passedNow ? t.lsGoodLbl : t.lsNotYetLbl,
-                          style: F.s(15, w: FontWeight.w800, c: passedNow ? p.good : p.fg),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-                if (again.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(t.lsAgainHan, style: F.s(13, w: FontWeight.w700, c: p.soft)),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      for (final h in again.keys)
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(h, style: F.s(20, family: F.hz, c: p.fg, h: 1.2)),
-                            if (again[h]!) Text(t.lsToneOff, style: F.s(11, w: FontWeight.w700, c: th.acc, h: 1.1)),
-                          ],
-                        ),
-                    ],
-                  ),
-                ],
-                if (tip.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(t.shTip, style: F.s(12.5, w: FontWeight.w800, c: p.soft)),
-                  Text(tip, style: F.s(13.5, c: p.fg, h: 1.4)),
-                ],
-              ],
-            ),
-          ),
-        ),
-        if (!heard.contains(i)) Text(t.shListen, textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.4)),
-        if (helped.contains(i)) Text(t.shHelped, textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.4)),
-        ..._actions(context, n: n, passedNow: passedNow),
+            if (canFollow) ...[
+              LMain(label: t.lsFollowNoScore, onTap: playing ? null : _follow),
+              QuietLink(t.lsMicOnceMore, onTap: playing ? null : () => setState(() => micPoke++)),
+            ] else
+              LMain(label: t.lsMicAllow, onTap: playing ? null : () => setState(() => micPoke++)),
+          ] else
+            // under 80, or helped: the microphone is there to try again; going on meets the line again in 回
+            SizedBox(height: 48, child: n == 0 ? null : QuietLink(t.shNextLater, onTap: _next)),
+        ],
       ],
     );
   }
 
-  List<Widget> _actions(BuildContext context, {required int n, required bool passedNow}) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
-    Widget quiet(String label, VoidCallback? onTap, {Color? c}) => Center(
-          child: TextButton(
-            onPressed: onTap,
-            style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
-            child: Text(label, textAlign: TextAlign.center, style: F.s(14, w: FontWeight.w700, c: c ?? th.acc)),
-          ),
-        );
-    if (!lessonCanTalk()) return [LMain(label: t.lsFollowed, onTap: playing ? null : _follow)];
-    if (micCard && !passedNow) {
-      return [
-        Semantics(
-          liveRegion: true,
-          container: true,
-          child: LCard(child: Text(t.lsMicTrouble, style: F.s(15, w: FontWeight.w800, c: p.fg, h: 1.35))),
-        ),
-        if (canFollow) ...[
-          LMain(label: t.lsFollowNoScore, onTap: playing ? null : _follow),
-          quiet(t.lsMicOnceMore, playing ? null : () => setState(() => micPoke++)),
-        ] else
-          LMain(label: t.lsMicAllow, onTap: playing ? null : () => setState(() => micPoke++)),
-      ];
-    }
-    if (passedNow) return [LMain(label: t.lsNext, onTap: _next)];
-    if (n == 0) return [quiet(t.shPlay, playing ? null : _play)];
-    // under 80, or helped: try again, or go on and meet it again in 回
-    return [
-      LMain(label: t.shTryAgain, onTap: playing ? null : () => setState(() => micPoke++)),
-      quiet(t.shNextLater, _next, c: p.soft),
-    ];
-  }
-
-  Widget _end(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
+  Widget _end(BuildContext context, double room) {
+    final p = Th.of(context).p;
     final t = app.t;
     final avg = average;
     final backs = back.toList()..sort();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(t.shDone, style: F.s(19, w: FontWeight.w800, c: p.fg)),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  TiruScore(avg),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(avg == null ? t.shAvgNone : t.shAvg, style: F.s(15, w: FontWeight.w700, c: p.fg, h: 1.35))),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                backs.isEmpty ? t.shAllPass : t.shToReview(backs.length),
-                style: F.s(14.5, w: FontWeight.w700, c: backs.isEmpty ? p.good : p.fg, h: 1.4),
-              ),
-              for (final k in backs)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Row(
+    return _page(
+      room,
+      [
+        SkySay(t.shDone, sub: talk.titleIn(app.lang)),
+        CalmList([
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+            child: Row(
+              children: [
+                TiruScore(avg),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TiruScore(followed.contains(k) ? null : (best[k] ?? 1), small: true),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(talk.lines[k].zh, style: F.s(16, family: F.hz, c: p.fg, h: 1.3))),
+                      Text(avg == null ? t.shAvgNone : t.shAvg, style: F.s(17, w: FontWeight.w800, c: p.fg, h: 1.3)),
+                      Text(backs.isEmpty ? t.shAllPass : t.shToReview(backs.length), style: F.s(16, c: p.soft, h: 1.4)),
                     ],
                   ),
                 ),
-            ],
+              ],
+            ),
           ),
-        ),
+          for (final k in backs)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 11, 18, 11),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      talk.lines[k].zh,
+                      locale: const Locale('zh', 'CN'),
+                      style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  TiruScore(followed.contains(k) ? null : (best[k] ?? 1), small: true),
+                ],
+              ),
+            ),
+        ]),
+      ],
+      [
         LMain(label: t.shBack, onTap: () => Navigator.of(context).maybePop()),
-        Center(
-          child: TextButton(
-            onPressed: _again,
-            style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
-            child: Text(t.shAgain, style: F.s(14, w: FontWeight.w700, c: th.acc)),
-          ),
-        ),
+        QuietLink(t.shAgain, onTap: _again),
       ],
     );
   }

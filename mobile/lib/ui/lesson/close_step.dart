@@ -8,12 +8,15 @@ import 'package:flutter/material.dart';
 import '../../app/app.dart';
 import '../../app/lesson.dart';
 import '../../data/words.dart';
+import '../calm_kit.dart';
 import '../focus.dart' show backFrom;
 import '../glass.dart';
 import '../kit.dart';
+import '../peek.dart';
 import '../theme.dart';
 import 'common.dart';
 import 'motion_fx.dart' show Confetti;
+import 'stage_flow.dart' show RestPage;
 
 /// chips of the chapter's words shown at the end
 const closeWordsMost = 8;
@@ -34,8 +37,12 @@ class CloseStep extends StatelessWidget {
 
   /// the role-play as a bonus after the stages (plan v10; null in the revisit)
   final VoidCallback? onBonus;
+
+  /// how tall the page is under its head: the button rests on the bottom edge
+  final double room;
   const CloseStep({
     super.key,
+    this.room = 0,
     required this.l,
     required this.quizPct,
     this.missed = const [],
@@ -48,111 +55,121 @@ class CloseStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
-    final t = app.t;
+    final t = app.t, d = app.dna;
     final ev = l.evidence;
     final tried = LessonMarks.of(app, l.ch.id)?.tryText ?? '';
     final words = {...l.newWords, ...l.core}.take(closeWordsMost).toList();
-    final ringC = quizPct >= LessonMarks.sealQuiz ? p.good : p.gold;
-    final body = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        StepHead(l.revisit ? revisitSeals[4] : lessonSeals[8], l.revisit ? t.lsRevisitT : t.lsCloseT, sub: l.title),
-
-        LCard(
+    var right = 0, asked = 0;
+    for (final (r, n) in parts ?? const <(int, int)>[]) {
+      right += r;
+      asked += n;
+    }
+    Widget row(String name, String value, {bool? good}) => MergeSemantics(
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 54),
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+        child: Row(
+          children: [
+            Expanded(child: Text(name, style: F.s(16, w: FontWeight.w600, c: p.fg))),
+            const SizedBox(width: 12),
+            Text(value, style: F.s(17, w: FontWeight.w800, c: good == true ? p.good : p.fg, feat: F.tab)),
+          ],
+        ),
+      ),
+    );
+    Widget lines(String name, List<Word> ws) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(name, style: F.s(16, w: FontWeight.w600, c: p.fg)),
+          const SizedBox(height: 2),
+          Wrap(
+            spacing: 18,
+            children: [
+              for (final w in ws)
+                Press(
+                  onTap: () => Peek.show(context, w),
+                  label: '${w.h}, ${app.m1(w)}',
+                  child: Hit48(Text(w.h, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.fg))),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+    // the seal, the day to come back, or what the seal still wants: Laoshi says it
+    final (head, sub) = switch (sealed) {
+      true => (t.lsSealed, ''),
+      false => (t.lsNotYet(LessonMarks.revisitRetry), t.lsNotYetWhy),
+      // a BCT module has no revisit and no seal
+      null => l.isBct ? (d.moduleDone, '') : (d.backIn(LessonMarks.revisitAfter), d.backWhy),
+    };
+    final top = <Widget>[
+      SkySay(l.revisit ? t.lsRevisitT : t.lsCloseT, sub: l.title),
+      CalmList([
+        row(
+          d.quizR,
+          asked > 0 ? d.rightOfN(right, asked) : '$quizPct%',
+          good: quizPct >= LessonMarks.sealQuiz,
+        ),
+        if (ev.speak.isNotEmpty) row(d.speakR, '${ev.speakAvg}', good: ev.speakAvg >= LessonMarks.sealSpeak),
+        if (words.isNotEmpty) lines(d.wordsR, words),
+        if (missed.isNotEmpty) lines(d.wordsAgain(missed.length), missed),
+        if (!l.revisit && tried.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.lsYourTry, style: F.s(14, c: p.soft)),
+                Text(tried, style: F.s(20, family: F.hz, c: p.fg, h: 1.4)),
+                const SizedBox(height: 8),
+                Text(t.lsNowFit, style: F.s(14, c: p.soft)),
+                Text(l.tryTask.model.zh, style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.4)),
+              ],
+            ),
+          ),
+      ]),
+      const SizedBox(height: 12),
+      CalmList([
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
           child: Row(
             children: [
-              ResultRing(
-                value: quizPct / 100,
-                color: ringC,
-                size: 96,
-                child: Text('$quizPct%', style: F.s(22, w: FontWeight.w800, c: p.fg)),
-              ),
-              const SizedBox(width: 16),
+              if (sealed == true) const Stamp(child: GoodSeal(size: 56)) else const HuhuFace(56),
+              const SizedBox(width: 14),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(parts == null ? t.lsQuizPct(quizPct) : t.lsQuizT, style: F.s(15, w: FontWeight.w700, c: p.fg)),
-                    // each part of the chapter: sound, characters, words, pattern, story
-                    for (var k = 0; k < (parts?.length ?? 0); k++)
-                      if (parts![k].$2 > 0 && k < t.lsParts.length)
-                        Text(
-                          '${t.lsParts[k]}  ${parts![k].$1}/${parts![k].$2}',
-                          style: F.s(13.5, w: FontWeight.w600, c: parts![k].$1 == parts![k].$2 ? p.good : p.soft, h: 1.35),
-                        ),
-                    if (ev.speak.isNotEmpty) Text(t.lsSpeakN(ev.speakAvg), style: F.s(14, c: p.soft)),
-                    if (ev.patternUsed) Text(t.lsPatUsed, style: F.s(13.5, c: p.good, h: 1.35)),
-                  ],
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(d.adviceT, style: F.s(14, c: p.soft)),
+                      Text(head, style: F.s(17, w: FontWeight.w800, c: p.fg, h: 1.3)),
+                      if (sub.isNotEmpty) Text(sub, style: F.s(14, c: p.soft, h: 1.4)),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        if (sealed == true)
-          LCard(
-            child: Row(
-              children: [
-                const Stamp(child: GoodSeal(size: 64)),
-                const SizedBox(width: 14),
-                Expanded(child: Text(t.lsSealed, style: F.s(15, w: FontWeight.w700, c: p.fg, h: 1.4))),
-              ],
-            ),
-          )
-        else if (sealed == false)
-          LCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.lsNotYet(LessonMarks.revisitRetry), style: F.s(15, w: FontWeight.w700, c: p.fg, h: 1.4)),
-                const SizedBox(height: 4),
-                Text(t.lsNotYetWhy, style: F.s(13.5, c: p.soft, h: 1.4)),
-              ],
-            ),
-          )
-        else
-          Text(t.lsComeBack(LessonMarks.revisitAfter), style: F.s(15, w: FontWeight.w700, c: p.fg, h: 1.4)),
         // plan v10.3: Tiru lines said without a score wait in 回
-        if (sealed == null && ReviewQueue.tiruLater(app, l.ch.id))
-          Text(t.lsTiruLater, style: F.s(14, w: FontWeight.w700, c: Th.of(context).acc, h: 1.4)),
-        const SizedBox(height: 12),
-        if (!l.revisit && tried.isNotEmpty) ...[
-          Text(t.lsYourTry, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-          Bubble(who: l.learner, zh: tried, mine: true, showPy: false, showTr: false),
-          Text(t.lsNowFit, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-          Bubble(who: l.learner, zh: l.tryTask.model.zh, py: l.tryTask.model.py, mine: true, showTr: false),
-        ],
-        Text(t.lsLearned, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-        const SizedBox(height: 6),
-        Wrap(spacing: 6, runSpacing: 6, children: [for (final w in words) WordChip(w: w)]),
-        if (missed.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(t.lsMissed, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 6, runSpacing: 6, children: [for (final w in missed) WordChip(w: w, dot: p.bad)]),
-        ],
-        const SizedBox(height: 8),
-        if (onBonus != null)
-          Center(
-            child: TextButton(
-              onPressed: onBonus,
-              style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
-              child: Text(t.lsBonus, style: F.s(14.5, w: FontWeight.w700, c: Th.of(context).acc)),
-            ),
-          ),
-        // one main button: the next chapter when there is one, else back; leaving stays a quiet link
-        if (onNextChapter != null) ...[
-          LMain(label: t.lsNextCh, onTap: onNextChapter),
-          Center(
-            child: TextButton(
-              onPressed: () => backFrom(context),
-              style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
-              child: Text(t.lsDone, style: F.s(14.5, w: FontWeight.w700, c: Th.of(context).acc)),
-            ),
-          ),
-        ] else
-          LMain(label: t.lsDone, onTap: () => backFrom(context)),
-      ],
-    );
+        if (sealed == null && ReviewQueue.tiruLater(app, l.ch.id)) CalmRow(han: '仿', title: t.lsTiruLater),
+        if (onBonus != null) CalmRow(han: '演', title: d.rolePlay, sub: d.rolePlayD, onTap: onBonus),
+      ]),
+    ];
+    // one main button: the next chapter when there is one, else back; leaving stays a quiet link
+    final low = <Widget>[
+      if (onNextChapter != null) ...[
+        LMain(label: t.lsNextCh, onTap: onNextChapter),
+        QuietLink(t.lsDone, onTap: () => backFrom(context)),
+      ] else
+        LMain(label: t.lsDone, onTap: () => backFrom(context)),
+    ];
+    final body = room < 300
+        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...top, const SizedBox(height: 12), ...low])
+        : RestPage(room: room, top: top, low: low);
     // a finished lesson (or a sealed revisit) rains paper once over its end (plan v8 E)
     if (l.revisit && sealed != true) return body;
     return Stack(

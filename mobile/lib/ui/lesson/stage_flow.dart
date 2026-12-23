@@ -21,7 +21,8 @@ import '../../data/words.dart';
 import '../glass.dart';
 import '../icons.dart';
 import '../calm_kit.dart';
-import '../kit.dart' show Hit48;
+import '../gram_kit.dart' show gramName;
+import '../kit.dart' show Hit48, Paper;
 import '../live.dart' show PaperLight;
 import '../../app/grammar.dart' show GPoint;
 import '../theme.dart';
@@ -31,6 +32,7 @@ import 'motion_fx.dart';
 import 'common.dart';
 import 'pattern_step.dart' show KeyLine;
 import 'shadow_step.dart' show lessonLooked;
+import 'say_line.dart';
 import 'scene_find.dart';
 import 'pic_items.dart';
 import '../art_img.dart' show ArtImg;
@@ -54,125 +56,8 @@ class StageOutcome {
   const StageOutcome(this.s, this.right, this.asked, {this.speak = 0, this.missed = const [], this.parts = const []});
 }
 
-/// the stages as a row of seals joined by a line: passed (filled), this one (ringed), locked (ink, a lock); a tap
-/// on a passed one opens it again
-class StagePath extends StatelessWidget {
-  final List<LStage> stages;
-
-  /// LessonMark.passed: one bit per LStage
-  final int passed;
-
-  /// the stage open now (null at the close)
-  final LStage? now;
-  final void Function(LStage s)? onTap;
-  const StagePath({super.key, required this.stages, required this.passed, this.now, this.onTap});
-
-  bool _done(LStage s) => passed & (1 << s.index) != 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    // the names stand straight on the painting: its own ink
-    final pk = p.skyInk();
-    final t = app.t;
-    final n = stages.length;
-    return Padding(
-      padding: const EdgeInsets.only(top: 2, bottom: 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var k = 0; k < n; k++)
-            Expanded(
-              child: Builder(
-                builder: (c) {
-                  final s = stages[k];
-                  final done = _done(s), here = s == now;
-                  final name = s.index < t.lsSt.length ? '${t.lsSt[s.index]}' : '';
-                  final state = here ? t.lsStNow : (done ? t.lsStPassed : t.lsStLocked);
-                  final fill = done && !here ? th.acc : Colors.transparent;
-                  final ink = done && !here ? p.onAcc : (here ? th.acc : p.soft);
-                  final node = Container(
-                    width: 40,
-                    height: 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: fill,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: here || done ? th.acc : p.fgA(.22), width: here ? 2.5 : 1.5),
-                    ),
-                    child: !done && !here
-                        ? Icon2(I.lock, size: 16, color: p.soft)
-                        : Text(stageSeals[s.index], textScaler: TextScaler.noScaling, style: F.s(19, family: F.brush, c: ink, h: 1)),
-                  );
-                  final stamped = Unlock(open: done || here, child: node);
-                  return Semantics(
-                    button: done && onTap != null,
-                    label: '${t.lsStepOf(k + 1, n)}: $name, $state',
-                    excludeSemantics: true,
-                    onTap: done && onTap != null ? () => onTap!(s) : null,
-                    child: Press(
-                      onTap: done && onTap != null ? () => onTap!(s) : null,
-                      label: name,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: lessonTap),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(child: Container(height: 2, color: k == 0 ? Colors.transparent : p.fgA(.14))),
-                                stamped,
-                                Expanded(child: Container(height: 2, color: k == n - 1 ? Colors.transparent : p.fgA(.14))),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            // a little room on each side, so two long names at large text never run together
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 2),
-                              child: _StageName(
-                                name,
-                                style: F.s(12, w: here ? FontWeight.w800 : FontWeight.w600, c: here ? pk.fg : pk.soft, h: 1.2),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 /// where a stage stands: its opening, the 法 card, the questions, the listening, the result
 enum StagePhase { intro, card, run, listen, result }
-
-/// a stage's name under its seal: two lines at most, never broken inside a word (a word too long for the column,
-/// such as "Understand", is set smaller instead)
-class _StageName extends StatelessWidget {
-  final String name;
-  final TextStyle style;
-  const _StageName(this.name, {required this.style});
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (c, box) {
-      final scaler = MediaQuery.textScalerOf(c);
-      double width(String w) =>
-          (TextPainter(text: TextSpan(text: w, style: style), textDirection: TextDirection.ltr, textScaler: scaler)
-                ..layout())
-              .width;
-      final longest = name.split(' ').fold<double>(0, (m, w) => math.max(m, width(w)));
-      final text = Text(name, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: style);
-      if (longest <= box.maxWidth - 2) return text;
-      return FittedBox(fit: BoxFit.scaleDown, child: Text(name.replaceAll(' ', '\n'), textAlign: TextAlign.center, style: style));
-    },
-  );
-}
 
 /// what a stage tells its page: whether it is on its way (the head is then ✕, the steps as a line, the count), the
 /// question it is at, and how much of the stage is done (0–1)
@@ -671,7 +556,7 @@ class StageScreenState extends State<StageScreen> {
   }
 
   StageView get _view => switch (phase) {
-    StagePhase.intro => const StageView(),
+    StagePhase.intro => const StageView(slim: true),
     StagePhase.card => const StageView(slim: true),
     StagePhase.listen => StageView(
       slim: true,
@@ -719,11 +604,11 @@ class StageScreenState extends State<StageScreen> {
     ),
   );
 
-  String get _name => reviewing ? app.t.lsReview : (s.index < app.t.lsSt.length ? '${app.t.lsSt[s.index]}' : '');
+  /// a page to read: [top] scrolls, [low] rests on the bottom edge whatever is above it (a very low window scrolls whole)
+  Widget _fixed({required List<Widget> top, required List<Widget> low}) =>
+      widget.room < 300 ? _page(top: top, low: low) : RestPage(room: widget.room, top: top, low: low);
 
-  Widget _head(BuildContext context, {String? sub}) => reviewing
-      ? StepHead('回', _name, sub: sub ?? app.t.lsReviewSub(quiz.items.length, ReviewQueue.minutes(quiz.items.length)))
-      : StepHead(stageSeals[s.index], _name, sub: sub ?? app.t.lsStepOf(widget.index + 1, widget.count));
+  String get _name => reviewing ? app.t.lsReview : (s.index < app.t.lsSt.length ? '${app.t.lsSt[s.index]}' : '');
 
   // ---------------------------------------------------------------- the aids (plan v10.1)
 
@@ -767,9 +652,8 @@ class StageScreenState extends State<StageScreen> {
     );
   }
 
-  /// a line of the dialogue with the aids of this level; [item] = the marked line of 仿 it stands for
-  Widget _line(BuildContext context, DLine d, int key, {int? item, VoidCallback? onPlay, Widget? extra, bool dashed = false}) => Bubble(
-    dashed: dashed,
+  /// a line of the dialogue with the aids of this level
+  Widget _line(BuildContext context, DLine d, int key, {VoidCallback? onPlay}) => Bubble(
     who: d.learner ? l.learner : l.talkWhoFor(d.talkId),
     zh: d.zh,
     py: d.py,
@@ -778,24 +662,19 @@ class StageScreenState extends State<StageScreen> {
     showPy: _visible(pyAid, shownPy, key),
     showTr: _visible(trAid, shownTr, key),
     onPlay: onPlay,
-    // a word looked up: free while listening; in a marked line it is help where help costs, and nothing to open
-    // where the level has no meanings
-    onWord: item == null
-        ? (w) => lessonLooked(l, w)
-        : switch (trAid) {
-            Aid.none => null,
-            Aid.tapHelp => (w) {
-              lessonLooked(l, w);
-              setState(() => helped.add(item));
-            },
-            _ => (w) => lessonLooked(l, w),
-          },
-    below: switch ((_reveal(context, key, hasPy: d.py.isNotEmpty, hasTr: d.tr.isNotEmpty, item: item), extra)) {
-      (final r?, final e?) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [r, e]),
-      (final r?, null) => r,
-      (null, final e) => e,
-    },
+    onWord: (w) => lessonLooked(l, w),
+    below: _reveal(context, key, hasPy: d.py.isNotEmpty, hasTr: d.tr.isNotEmpty),
   );
+
+  /// a word of a marked line looked up: help where help costs, nothing to open where the level has no meanings
+  void Function(Word w)? _wordHelp(int item) => switch (trAid) {
+    Aid.none => null,
+    Aid.tapHelp => (w) {
+      lessonLooked(l, w);
+      setState(() => helped.add(item));
+    },
+    _ => (w) => lessonLooked(l, w),
+  };
 
   /// the aid a question's second line is: the pinyin of a word (meaning questions), the meaning of a question
   /// (the story, a message); a missing character keeps its pinyin, which is the question's cue
@@ -815,106 +694,83 @@ class StageScreenState extends State<StageScreen> {
   Widget _intro(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final t = app.t;
+    final t = app.t, dn = app.dna;
+    final aid = '${t.lsAidLv[aidBand(l.ch.level, bct: bct)]}';
     if (reviewing) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _head(context),
-          Text(t.lsReviewWhat(quiz.items.length), style: F.s(15.5, c: p.fg, h: 1.45)),
-          const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(padding: const EdgeInsets.only(top: 2, right: 8), child: Icon2(I.target, size: 18, color: th.acc)),
-              Expanded(child: Text(t.lsReviewHow, style: F.s(14.5, w: FontWeight.w700, c: p.fg, h: 1.4))),
-            ],
+      final n = quiz.items.length;
+      return _fixed(
+        top: [
+          SkySay(_name, sub: t.lsReviewSub(n, ReviewQueue.minutes(n))),
+          Paper(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            child: Text(t.lsReviewWhat(n), style: F.s(16, c: p.fg, h: 1.45)),
           ),
-          const SizedBox(height: 4),
-          Text('${t.lsAidLv[aidBand(l.ch.level, bct: bct)]}', style: F.s(13.5, c: p.soft, h: 1.4)),
-          const SizedBox(height: 14),
-          LMain(label: t.lsReviewGo, onTap: quiz.items.isEmpty ? null : _start),
+          _line2(context, t.lsReviewHow),
+          _line2(context, aid),
         ],
+        low: [LMain(label: t.lsReviewGo, onTap: quiz.items.isEmpty ? null : _start)],
       );
     }
     final (place, placeZh) = l.placeIn(app.lang);
-    final what = s.index < t.lsStWhat.length ? '${t.lsStWhat[s.index]}' : '';
-    final pass = switch (s) {
-      LStage.dengar => t.lsPassListen,
-      LStage.tiru => t.lsPassTiru,
-      _ => t.lsPassNeed(need, quiz.items.length),
+    final pass = t.lsPassNeed(need, quiz.items.length);
+    final say = switch (s) {
+      LStage.kata => pass,
+      LStage.dengar => t.lsStWhat[1],
+      LStage.pola => '${dn.patOne} $pass',
+      LStage.tiru => dn.tiruWhat,
+      _ => '${t.lsStWhat[s.index]} $pass',
     };
     final first = l.dialogue.firstOrNull;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _head(context),
-        Text(what, style: F.s(15.5, c: p.fg, h: 1.45)),
-        const SizedBox(height: 6),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(padding: const EdgeInsets.only(top: 2, right: 8), child: Icon2(I.target, size: 18, color: th.acc)),
-            Expanded(child: Text(pass, style: F.s(14.5, w: FontWeight.w700, c: p.fg, h: 1.4))),
-          ],
-        ),
-        if (s != LStage.kata) ...[
-          const SizedBox(height: 4),
-          Text(
-            '${t.lsAidLv[aidBand(l.ch.level, bct: bct)]}',
-            style: F.s(13.5, c: p.soft, h: 1.4),
-          ),
-        ],
-        // plan v10.3: 仿 says its way out when the microphone fails; 写 says how its answers are given
-        if (s == LStage.tiru || s == LStage.rangkai) ...[
-          const SizedBox(height: 4),
-          Text(
-            s == LStage.tiru ? t.lsTiruWayOut : (ChapterQuiz.writeTiles(l) ? t.lsWriteTiles : t.lsWriteType),
-            style: F.s(13.5, c: p.soft, h: 1.4),
-          ),
-        ],
-        const SizedBox(height: 14),
-        // the chapter's scene on every stage: where we are, who is there, what happens
-        LCard(
-          child: Column(
+    final hear = first != null && lineCanHear(first);
+    final words = s == LStage.kata ? l.newWords.take(ChapterQuiz.kataMost * 2).toList() : const <Word>[];
+    return _fixed(
+      top: [
+        SkySay(_name, sub: '$say'),
+        // the chapter's scene on every stage: where we are and what happens
+        CalmList([
+          Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               LessonPic(
                 sceneId: l.sceneId,
                 place: l.place,
-                height: lessonSmall(context) ? 96 : 130,
-                label: placeZh.isEmpty ? place : '$place · $placeZh',
+                height: lessonSmall(context) ? 110 : 150,
+                radius: 0,
+                // the painting shows where we are; the ink drawing of a place says its name
+                label: ArtImg.hasScene(l.sceneId) ? null : (placeZh.isEmpty ? place : '$place · $placeZh'),
               ),
-              const SizedBox(height: 10),
-              CastRow(l.cast),
-              const SizedBox(height: 8),
-              Text(l.narr.isNotEmpty ? l.narr : t.lsAt(place), style: F.s(14, c: p.fg, h: 1.45)),
-              if (first != null && lineCanHear(first))
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () => lessonSay(first.zh, py: first.py, talkId: first.talkId, turn: first.turn, part: first.part),
-                    style: TextButton.styleFrom(minimumSize: const Size(lessonTap, lessonTap)),
-                    icon: Icon2(I.speaker, size: 18, color: th.acc),
-                    label: Text(t.lsHearOpen, style: F.s(14, w: FontWeight.w700, c: th.acc)),
-                  ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(20, 6, hear ? 6 : 20, 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(l.narr.isNotEmpty ? l.narr : t.lsAt(place), style: F.s(16, c: p.fg, h: 1.45)),
+                      ),
+                    ),
+                    if (hear)
+                      Press(
+                        onTap: () => lessonSay(first.zh, py: first.py, talkId: first.talkId, turn: first.turn, part: first.part),
+                        label: t.lsHearOpen,
+                        child: Hit48(Icon2(I.speaker, size: 21, color: th.acc)),
+                      ),
+                  ],
                 ),
+              ),
             ],
           ),
-        ),
-        if (s == LStage.kata && l.newWords.isNotEmpty) ...[
-          Text(t.lsNewWords, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-          const SizedBox(height: 6),
-          LCard(
-            child: Column(
-              children: [
-                for (final w in l.newWords.take(ChapterQuiz.kataMost * 2)) _WordRow(w: w),
-              ],
-            ),
-          ),
+        ]),
+        if (words.isNotEmpty) ...[
+          CalmH(dn.nWords(words.length)),
+          CalmList([for (final w in words) _WordRow(w: w)]),
         ],
-        LMain(label: t.lsStStart, onTap: _start),
+        // how much help there is; 仿 says its way out when the microphone fails; 写 how its answers are given
+        if (s != LStage.kata) _line2(context, aid),
+        if (s == LStage.tiru || s == LStage.rangkai)
+          _line2(context, s == LStage.tiru ? t.lsTiruWayOut : (ChapterQuiz.writeTiles(l) ? t.lsWriteTiles : t.lsWriteType)),
       ],
+      low: [LMain(label: t.lsStStart, onTap: _start)],
     );
   }
 
@@ -930,46 +786,90 @@ class StageScreenState extends State<StageScreen> {
       if (l.patternLine != null) l.patternLine!,
       ...l.dialogue.where((d) => d != l.patternLine && g.fits(d.zh)),
     ].take(polaCasesMost).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final n = g.formula.runes.length;
+    final trap = l.trap;
+    Widget side(Ic mark, Color c, Widget child) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _head(context, sub: g.title(lang)),
-        LCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(g.formula, style: F.s(19, family: F.hz, w: FontWeight.w700, c: th.acc, h: 1.35)),
-              const SizedBox(height: 10),
-              Text(t.lsPolaUse, style: F.s(13, w: FontWeight.w700, c: p.soft)),
-              const SizedBox(height: 2),
-              Text(g.text(lang), style: F.s(14.5, c: p.fg, h: 1.45)),
-              if (cases.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(t.lsPolaCases, style: F.s(13, w: FontWeight.w700, c: p.soft)),
-                for (final d in cases) ...[
-                  const SizedBox(height: 6),
-                  KeyLine(d.zh, g, size: 19),
-                  if (pyAid == Aid.always) Text(d.py, style: F.s(12.5, c: p.soft, h: 1.3)),
-                  if (trAid != Aid.none) Text(d.tr, style: F.s(13.5, c: p.soft, h: 1.35)),
-                ],
-              ],
-              if (l.trap case final trap?) ...[
-                const SizedBox(height: 12),
-                Text(t.lsPolaWatch, style: F.s(13, w: FontWeight.w700, c: p.bad)),
-                const SizedBox(height: 4),
+        Padding(padding: const EdgeInsets.only(top: 6), child: Icon2(mark, size: 18, color: c, width: 2.5)),
+        const SizedBox(width: 10),
+        Expanded(child: child),
+      ],
+    );
+    return _fixed(
+      top: [
+        SkyBlock(
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 20),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              children: [
                 Text(
-                  trap.wrong,
-                  style: F.s(18, family: F.hz, c: p.soft, h: 1.35).copyWith(decoration: TextDecoration.lineThrough),
+                  g.formula,
+                  textAlign: TextAlign.center,
+                  locale: const Locale('zh', 'CN'),
+                  style: F.s(n > 20 ? 25 : (n > 11 ? 30 : 40), raw: true, family: F.hz, w: FontWeight.w700, c: th.acc, h: 1.25),
                 ),
-                KeyLine(trap.right, g, size: 18),
-                const SizedBox(height: 4),
-                Text(trap.whyIn(lang), style: F.s(13.5, c: p.fg, h: 1.4)),
+                const SizedBox(height: 6),
+                Semantics(
+                  header: true,
+                  child: Text(gramName(g, lang), textAlign: TextAlign.center, style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.3)),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Paper(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(g.text(lang), style: F.s(16, c: p.fg, h: 1.45)),
+              if (trap != null) ...[
+                Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Container(height: 1, color: p.line)),
+                Semantics(label: '${t.lsRight} ', child: side(I.check, p.good, KeyLine(trap.right, g, size: 20))),
+                const SizedBox(height: 6),
+                Semantics(
+                  label: '${t.lsPolaWatch} ',
+                  child: side(I.close, p.bad, Text(trap.wrong, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, c: p.soft, h: 1.4))),
+                ),
+                const SizedBox(height: 8),
+                Text(trap.whyIn(lang), style: F.s(16, c: p.soft, h: 1.4)),
               ],
             ],
           ),
         ),
-        LMain(label: t.lsPolaGo, onTap: _toRun),
+        if (cases.isNotEmpty) ...[
+          CalmH(app.dna.fromStory),
+          CalmList([
+            for (final d in cases)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 13, 8, 13),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          KeyLine(d.zh, g, size: 20),
+                          if (pyAid == Aid.always) Text(d.py, style: F.s(16, c: th.acc, h: 1.4)),
+                          if (trAid != Aid.none) Text(d.tr, style: F.s(16, c: p.soft, h: 1.4)),
+                        ],
+                      ),
+                    ),
+                    if (lineCanHear(d))
+                      Press(
+                        onTap: () => lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part),
+                        label: t.listen,
+                        child: Hit48(Icon2(I.speaker, size: 21, color: th.acc)),
+                      ),
+                  ],
+                ),
+              ),
+          ]),
+        ],
       ],
+      low: [LMain(label: t.lsPolaGo, onTap: _toRun)],
     );
   }
 
@@ -1053,12 +953,8 @@ class StageScreenState extends State<StageScreen> {
 
   Widget _run(BuildContext context) {
     if (q.kind == QKind.shadow) {
-      final t = app.t;
       final (lines, act) = _shadow(context);
-      return _page(
-        top: [_askRow(context, redo != null ? t.lsRedoLines(redo!.length) : _ask()), const SizedBox(height: 10), ...lines],
-        low: act,
-      );
+      return widget.room < 480 ? _page(top: lines, low: act) : RestPage(room: widget.room, top: lines, low: act);
     }
     final items = _item(context);
     return _page(top: const [], low: items);
@@ -1435,228 +1331,126 @@ class StageScreenState extends State<StageScreen> {
     return [if (r != null) Align(alignment: Alignment.centerLeft, child: r)];
   }
 
-  /// 仿: the conversation builds line by line. The lines said so far keep their score (their mic is only practice);
-  /// the current one has the mic inside its bubble, a plain score out of 100 after a try, and the characters to say
-  /// again. Without a microphone: "Sudah kuikuti" (not scored).
-  /// (the lines, and what stands on the bottom edge)
+  /// 仿: one line at a time, large (mock a1): who says it, the line with what went wrong marked in it, the score of the
+  /// best try, and the microphone at the thumb. At HSK 4–6 the other person's line stands small above yours.
+  /// (the line, and what stands on the bottom edge)
   (List<Widget>, List<Widget>) _shadow(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+    final p = Th.of(context).p;
+    final t = app.t, dn = app.dna;
     final d = _lineOf(q.ask);
     final b = best[i];
     final n = said[i] ?? 0;
     final canTalk = lessonCanTalk();
     final help = helped.contains(i);
     final passedNow = b != null && b >= ChapterQuiz.shadowPass && !help;
-    // the characters to say again: (character, only its tone was off), each once; a tone slip stays apart
-    final chs = q.ask.runes.map(String.fromCharCode).toList();
-    final again = <String, bool>{};
-    if (lastOk != null) {
-      for (var k = 0; k < chs.length && k < lastOk!.length; k++) {
-        if (lastOk![k] || !isHan(chs[k])) continue;
-        final tone = lastTone != null && k < lastTone!.length && lastTone![k];
-        again[chs[k]] = (again[chs[k]] ?? true) && tone;
-      }
-    }
-    final missed = again.keys.toList();
-    final mic = canTalk
-        ? TiruMic(
-            key: ValueKey('mic$tries-$i'),
-            target: q.ask,
-            enabled: !playing && !typing,
-            onScore: _said,
-            poke: micPoke,
-            onTrouble: _micTrouble,
+    final busy = typing || playing;
+    final canHear = d == null ? lessonCanHear() : lineCanHear(d);
+    final tries3 = triesOf[i] ?? 0;
+    final mic = canTalk && !typing && !passedNow
+        ? MicBar(
+            mic: TiruMic(
+              key: ValueKey('mic$tries-$i'),
+              target: q.ask,
+              big: true,
+              note: n > 0 && !reviewing && tries3 <= tiruTries ? t.lsTryOf(tries3, tiruTries) : null,
+              enabled: !busy,
+              onScore: _said,
+              poke: micPoke,
+              onTrouble: _micTrouble,
+            ),
+            onHear: canHear ? () => _sayLine(replay: true) : null,
           )
         : null;
+    final pd = d == null || typing ? null : _partnerOf(d);
+    final gap = ((widget.room - 560) * .3).clamp(0.0, 96.0);
     return (
       [
-        // the lines already said: their score stays; a tap on their mic is practice only
-        for (var k = 0; k < i; k++)
-          if (!reviewing && quiz.items[k].kind == QKind.shadow)
-          if (_lineOf(quiz.items[k].ask) case final dk?)
-            _line(
-              context,
-              dk,
-              k,
-              onPlay: lineCanHear(dk) ? () => lessonSay(dk.zh, py: dk.py, talkId: dk.talkId, turn: dk.turn, part: dk.part) : null,
-              extra: Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Row(
-                  children: [
-                    if (best[k] != null)
-                      TiruScore(best[k]!, small: true)
-                    else if (followedLines.contains(k)) ...[
-                      const TiruScore(null, small: true),
-                      const SizedBox(width: 8),
-                      Text(t.lsNoScore, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
-                    ],
-                    const Spacer(),
-                    if (canTalk)
-                      TiruMic(
-                        key: ValueKey('old$tries-$k'),
-                        target: dk.zh,
-                        small: true,
-                        onScore: (sc, _) => app.toast(t.lsPracticeScore(sc)),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-        if (d != null && !typing)
-          if (_partnerOf(d) case final pd?)
-            Bubble(
-              who: l.talkWhoFor(pd.talkId),
-              zh: pd.zh,
-              showPy: false,
-              showTr: false,
-              dashed: true,
-              dashColor: p.fgA(.35),
-              onPlay: lineCanHear(pd) ? () => lessonSay(pd.zh, py: pd.py, talkId: pd.talkId, turn: pd.turn, part: pd.part) : null,
-              below: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(t.lsPartner, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
-              ),
-            ),
-        if (typing)
-          Semantics(
-            label: t.lsTyping,
-            child: Bubble(who: l.talkWhoFor(d?.talkId ?? l.ch.dailyId), zh: '…', showPy: false, showTr: false),
-          )
-        else if (d != null)
-          SpringIn(
-            key: ValueKey('cur$tries-$i'),
-            child: _line(
-              context,
-              d,
-              i,
-              item: i,
-              // the learner's own line waits in a dashed bubble until it is said well
-              dashed: d.learner && !passedNow,
-              onPlay: lineCanHear(d) ? () => _sayLine(replay: true) : null,
-              extra: Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (mic != null) mic else Text(t.lsNoMic, style: F.s(13.5, c: p.soft, h: 1.4)),
-                    if (b != null) ...[
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          TiruScore(b),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  passedNow ? t.lsGoodLbl : t.lsNotYetLbl,
-                                  style: F.s(16, w: FontWeight.w800, c: passedNow ? p.good : p.fg),
-                                ),
-                                if (!passedNow && !reviewing && (triesOf[i] ?? 0) <= tiruTries)
-                                  Text(t.lsTryOf(triesOf[i] ?? 0, tiruTries), style: F.s(13.5, c: p.soft, h: 1.35)),
-                              ],
-                            ),
+        SizedBox(height: gap),
+        SpringIn(
+          key: ValueKey('cur$tries-$i-$typing'),
+          child: SayLine(
+            seal: reviewing ? '回' : stageSeals[s.index],
+            ask: d == null
+                ? _ask()
+                : d.learner
+                ? dn.yourPart
+                : dn.repeatAfter(castLabel(app, l.talkWhoFor(d.talkId))),
+            zh: typing ? null : q.ask,
+            py: _visible(pyAid, shownPy, i) ? (d?.py ?? q.sub) : null,
+            tr: _visible(trAid, shownTr, i) ? d?.tr : null,
+            ok: passedNow ? null : lastOk,
+            onWord: _wordHelp(i),
+            reveal: typing || d == null ? null : _reveal(context, i, hasPy: d.py.isNotEmpty, hasTr: d.tr.isNotEmpty, item: i),
+            before: pd == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: Row(
+                      children: [
+                        Avatar(l.talkWhoFor(pd.talkId), size: 34),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(pd.zh, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, c: p.fg, h: 1.35)),
+                              Text(t.lsPartner, style: F.s(14, c: p.soft)),
+                            ],
                           ),
-                        ],
-                      ),
-                      if (help) Text(t.lsAidUsed, style: F.s(13, c: p.soft, h: 1.35)),
-                      if (missed.isNotEmpty && !passedNow) ...[
-                        const SizedBox(height: 8),
-                        Text(t.lsAgainHan, style: F.s(13, w: FontWeight.w700, c: p.soft)),
-                        const SizedBox(height: 4),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final h in missed)
-                              Press(
-                                onTap: lessonCanHear() ? () => lessonSay(h) : null,
-                                label: again[h]! ? '$h, ${t.lsToneOff}' : h,
-                                child: Container(
-                                  constraints: const BoxConstraints(minWidth: lessonTap, minHeight: lessonTap),
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: p.cardC,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: again[h]! ? th.acc : p.gold, width: 1.5),
-                                  ),
-                                  // as wide as the character (an aligned Container would stretch over the row)
-                                  child: Align(
-                                    widthFactor: 1,
-                                    heightFactor: 1,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(h, style: F.s(20, family: F.hz, c: p.fg, h: 1.2)),
-                                        // said, but in another tone
-                                        if (again[h]!)
-                                          ExcludeSemantics(
-                                            child: Text(t.lsToneOff, style: F.s(11, w: FontWeight.w700, c: th.acc, h: 1.1)),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
                         ),
+                        if (lineCanHear(pd))
+                          Press(
+                            onTap: () => lessonSay(pd.zh, py: pd.py, talkId: pd.talkId, turn: pd.turn, part: pd.part),
+                            label: t.listen,
+                            child: Hit48(Icon2(I.speaker, size: 20, color: Th.of(context).acc)),
+                          ),
                       ],
-                    ],
-                  ],
-                ),
-              ),
-            ),
+                    ),
+                  ),
+          ),
+        ),
+        if (b != null)
+          SayScore(
+            score: b,
+            passed: passedNow,
+            again: sayAgain(q.ask, lastOk, lastTone),
+            note: help ? t.lsAidUsed : (!passedNow && mayCarry ? t.lsCarryNote(b) : null),
           ),
       ],
       [
-        const SizedBox(height: 12),
-        if (!canTalk)
-          LMain(label: t.lsFollowed, onTap: typing ? null : () => _lineDone(followed: true))
-        else if (micCard && !passedNow) ...[
-          // plan v10.3: the mic card. First: allow the microphone and try again; from the second failure the line
-          // can be heard and repeated without a score (the microphone can still be tried once more)
-          Semantics(
-            liveRegion: true,
-            container: true,
-            child: LCard(
-              child: Text(t.lsMicTrouble, style: F.s(15, w: FontWeight.w800, c: p.fg, h: 1.35)),
-            ),
-          ),
-          if (canFollow) ...[
-            LMain(label: t.lsFollowNoScore, onTap: typing || playing ? null : _followNoScore),
-            Center(
-              child: TextButton(
-                onPressed: typing || playing ? null : () => setState(() => micPoke++),
-                style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
-                child: Text(t.lsMicOnceMore, style: F.s(14, w: FontWeight.w700, c: th.acc)),
+        if (!canTalk) ...[
+          _line2(context, t.lsNoMic),
+          LMain(label: t.lsFollowed, onTap: typing ? null : () => _lineDone(followed: true)),
+        ] else if (passedNow)
+          LMain(label: t.lsNext, onTap: _lineDone)
+        else ...[
+          ?mic,
+          if (micCard) ...[
+            // plan v10.3: the microphone does not work. First: allow it and try again; from the second failure the line
+            // can be heard and repeated without a score (the microphone can still be tried once more)
+            Semantics(
+              liveRegion: true,
+              container: true,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(t.lsMicTrouble, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w800, c: p.fg, h: 1.35)),
               ),
             ),
-          ] else
-            LMain(label: t.lsMicAllow, onTap: typing || playing ? null : () => setState(() => micPoke++)),
-        ] else ...[
-          LMain(label: n > 0 && !passedNow && mayCarry ? t.lsCarry : t.lsNext, onTap: n == 0 ? null : _lineDone),
-          if (n > 0 && !passedNow && mayCarry) ...[
-            Text(t.lsCarryNote(b ?? 0), textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.4)),
-            Center(
-              child: TextButton(
-                onPressed: typing || playing ? null : () => setState(() => micPoke++),
-                style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
-                child: Text(t.lsTryMore, style: F.s(14, w: FontWeight.w700, c: th.acc)),
-              ),
-            ),
-          ] else if (n > 0 && !passedNow)
-            Text(t.lsPassTiru, textAlign: TextAlign.center, style: F.s(13, c: p.soft, h: 1.4)),
-          if (n == 0)
-            Center(
-              child: TextButton(
-                onPressed: () => _lineDone(),
-                style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
-                child: Text(t.lsSkipQ, style: F.s(14, w: FontWeight.w700, c: p.soft)),
-              ),
-            ),
+            if (canFollow) ...[
+              LMain(label: t.lsFollowNoScore, onTap: busy ? null : _followNoScore),
+              QuietLink(t.lsMicOnceMore, onTap: busy ? null : () => setState(() => micPoke++)),
+            ] else
+              LMain(label: t.lsMicAllow, onTap: busy ? null : () => setState(() => micPoke++)),
+          ] else if (mic != null)
+            n == 0
+                ? Center(
+                    child: Press(
+                      onTap: _lineDone,
+                      label: t.lsSkipQ,
+                      child: Hit48(Text(t.lsSkipQ, style: F.s(16, c: p.soft))),
+                    ),
+                  )
+                : QuietLink(mayCarry ? t.lsCarry : t.lsNext, onTap: _lineDone),
         ],
       ],
     );
@@ -1683,7 +1477,7 @@ class StageScreenState extends State<StageScreen> {
         : d.rightNeed(_name, right, n, need);
     final trap = l.trap;
     final canRead = s == LStage.pola && !passed && !reviewing && l.pattern != null;
-    final body = _page(
+    final body = _fixed(
       top: [
         SkySay(say, sub: sub),
         if (tiru && followedLines.isNotEmpty) _line2(context, t.lsNoScoreN(followedLines.length)),
@@ -1746,22 +1540,28 @@ class _WordRow extends StatelessWidget {
     final p = Th.of(context).p;
     return Press(
       onTap: lessonCanHear() ? () => lessonSay(w.h, py: w.p) : null,
+      scale: .985,
       label: '${w.h}, ${w.p}, ${app.m1(w)}',
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: lessonTap),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 60),
+        padding: const EdgeInsets.fromLTRB(20, 8, 16, 8),
         child: Row(
           children: [
-            SizedBox(width: 88, child: Text(w.h, style: F.s(22, family: F.hz, c: p.fg, h: 1.3))),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 68),
+              child: Text(w.h, locale: const Locale('zh', 'CN'), style: F.s(25, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.3)),
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(w.p, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-                  Text(app.m1(w), maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.fg, h: 1.3)),
+                  Text(app.m1(w), maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.3)),
+                  Text(w.p, style: F.s(14, c: p.soft, h: 1.35)),
                 ],
               ),
             ),
-            if (lessonCanHear()) Icon2(I.speaker, size: 18, color: p.soft),
+            if (lessonCanHear()) Icon2(I.speaker, size: 20, color: p.soft),
           ],
         ),
       ),
@@ -1823,16 +1623,84 @@ class TiruScore extends StatelessWidget {
     final p = Th.of(context).p;
     final sc = score?.clamp(1, 100);
     final c = sc == null ? p.fgA(.3) : (sc >= ChapterQuiz.shadowPass ? p.good : (sc >= LessonGrader.shadowHard ? p.gold : p.bad));
-    final d = small ? 36.0 : 56.0;
+    final d = small ? 36.0 : 64.0;
     return Semantics(
       label: sc == null ? app.t.lsNoScore : app.t.lsLineScore(sc),
       excludeSemantics: true,
-      child: Container(
+      child: SizedBox(
         width: d,
         height: d,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c, width: small ? 2 : 3)),
-        child: Text(sc == null ? '–' : '$sc', textScaler: TextScaler.noScaling, style: F.s(small ? 14 : 20, w: FontWeight.w800, c: p.fg)),
+        child: CustomPaint(
+          painter: _ScoreRing(sc == null ? 1 : sc / 100, c, p.fgA(p.dark ? .2 : .1), small ? 3 : 6),
+          child: Center(
+            child: Text(sc == null ? '–' : '$sc', textScaler: TextScaler.noScaling, style: F.s(small ? 14 : 20, w: FontWeight.w800, c: p.fg)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ScoreRing extends CustomPainter {
+  final double v, w;
+  final Color c, track;
+  const _ScoreRing(this.v, this.c, this.track, this.w);
+  @override
+  void paint(Canvas cv, Size z) {
+    final r = Rect.fromLTWH(w / 2, w / 2, z.width - w, z.height - w);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeCap = StrokeCap.round;
+    cv.drawArc(r, 0, math.pi * 2, false, paint..color = track);
+    cv.drawArc(r, -math.pi / 2, math.pi * 2 * v, false, paint..color = c);
+  }
+
+  @override
+  bool shouldRepaint(_ScoreRing o) => o.v != v || o.c != c || o.track != track || o.w != w;
+}
+
+/// a page that is read: [top] scrolls, [low] rests on the bottom edge. It goes to the edges of the window, so nothing
+/// is cut at its sides
+class RestPage extends StatelessWidget {
+  final double room;
+  final List<Widget> top, low;
+  const RestPage({super.key, required this.room, required this.top, required this.low});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    final full = MediaQuery.sizeOf(context).width;
+    return SizedBox(
+      height: room,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final side = math.max(0.0, (full - box.maxWidth) / 2);
+          return OverflowBox(
+            minWidth: full,
+            maxWidth: full,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: HeadScroll(
+                    padding: EdgeInsets.fromLTRB(side, 0, side, 28),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: top),
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: p.bg,
+                    boxShadow: [BoxShadow(color: p.bg, blurRadius: 14, spreadRadius: 4, offset: const Offset(0, -4))],
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: side),
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: low),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -1844,6 +1712,10 @@ class TiruScore extends StatelessWidget {
 class TiruMic extends StatefulWidget {
   final String target;
   final bool enabled, small;
+
+  /// the page's own microphone (84 dp, its line of text under it); [note] stands there while nothing else is to say
+  final bool big;
+  final String? note;
   final void Function(int score, SpeakResult r) onScore;
 
   /// the microphone could not be used: refused, no recognizer, or the recognizer failed. A try where nothing was
@@ -1864,6 +1736,8 @@ class TiruMic extends StatefulWidget {
     this.poke = 0,
     this.enabled = true,
     this.small = false,
+    this.big = false,
+    this.note,
   });
 
   /// how long it listens for [target]
@@ -1933,7 +1807,7 @@ class _TiruMicState extends State<TiruMic> {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
-    final d = widget.small ? 44.0 : 52.0;
+    final d = widget.small ? 44.0 : (widget.big ? 84.0 : 52.0);
     final on = widget.enabled || busy;
     final fill = widget.small ? Colors.transparent : (busy ? p.bad : (on ? p.sky.primary : p.fgA(.14)));
     final ink = widget.small ? (busy ? p.bad : th.acc) : (on ? p.sky.onPrimary : p.soft);
@@ -1941,8 +1815,8 @@ class _TiruMicState extends State<TiruMic> {
       onTap: on ? _tap : null,
       label: busy ? t.lsRec : t.lsSay,
       child: SizedBox(
-        width: d + 4,
-        height: d + 4,
+        width: d + (widget.big ? 16 : 4),
+        height: d + (widget.big ? 16 : 4),
         child: Center(
           child: Container(
             width: d,
@@ -1952,13 +1826,32 @@ class _TiruMicState extends State<TiruMic> {
               color: fill,
               shape: BoxShape.circle,
               border: widget.small ? Border.all(color: busy ? p.bad : th.acc, width: 1.5) : null,
+              // a ring of its own colour: the one thing to press on the page
+              boxShadow: widget.big ? [BoxShadow(color: fill.withValues(alpha: fill.a * .16), spreadRadius: 8)] : null,
             ),
-            child: Icon2(busy ? I.pause : I.mic, size: widget.small ? 20 : 24, color: ink),
+            child: Icon2(busy ? I.pause : I.mic, size: widget.small ? 20 : (widget.big ? 36 : 24), color: ink),
           ),
         ),
       ),
     );
     if (widget.small) return btn;
+    if (widget.big) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          btn,
+          const SizedBox(height: 8),
+          Semantics(
+            liveRegion: busy || nothing,
+            child: Text(
+              busy ? t.lsRec : (nothing ? speakErrText(err) : (widget.note ?? t.lsSay)),
+              textAlign: TextAlign.center,
+              style: F.s(16, w: busy || nothing ? FontWeight.w700 : FontWeight.w500, c: busy ? p.bad : p.soft, h: 1.35),
+            ),
+          ),
+        ],
+      );
+    }
     return Row(
       children: [
         btn,

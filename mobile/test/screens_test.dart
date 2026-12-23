@@ -26,7 +26,7 @@ import 'package:xueci/ui/settings.dart';
 import 'package:xueci/ui/share.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/sky.dart' show SkyPainter, sky;
-import 'package:xueci/ui/lesson/stage_flow.dart' show StagePath;
+import 'package:xueci/ui/lesson.dart' show StageHead;
 import 'package:xueci/app/lesson/marks.dart' show LessonMark;
 import 'lesson_shots_test.dart' show openLesson;
 import 'package:xueci/ui/stage.dart' show stagePrepare;
@@ -805,7 +805,7 @@ void gateShots() {
         app.toastV.value = null;
         await t.pump();
         expect(sky.bare.value, isTrue, reason: "the lesson's painting leaves the cranes and stars out");
-        final path = find.byType(StagePath);
+        final path = find.byType(StageHead);
         expect(path, findsOneWidget);
         final parts = [
           for (final e in find.descendant(of: path, matching: find.byWidgetPredicate((w) => w is Text || w is Container)).evaluate())

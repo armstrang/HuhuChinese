@@ -252,11 +252,13 @@ class SoftPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Th.of(context).p.sky;
     final w = Container(
-      height: 26,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      constraints: const BoxConstraints(minHeight: 26),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(color: bg ?? s.pc, borderRadius: BorderRadius.circular(999)),
       child: Center(
         widthFactor: 1,
+        // as tall as its words: large text was cut off at the bottom
+        heightFactor: 1,
         child: Text(
           text,
           maxLines: 1,

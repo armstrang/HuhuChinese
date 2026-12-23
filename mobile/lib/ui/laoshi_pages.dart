@@ -573,7 +573,8 @@ extension on _LaoshiScreenState {
     return _Why(
       han: han,
       title: title,
-      sub: why,
+      // large text: the reasons step aside, so the one button stays on the screen (a tap still opens the proof)
+      sub: homeBig(context) ? '' : why,
       end: cc.min(x.minutes),
       bar: x.kind == CoachPartKind.weak ? x.weak!.pct : null,
       last: last,
@@ -1131,10 +1132,11 @@ class _Why extends StatelessWidget {
                     Expanded(child: Text(title, style: F.s(16.5, w: FontWeight.w800, c: p.fg, h: 1.25))),
                     const SizedBox(width: 10),
                     Text(end, style: F.s(14, c: p.soft, h: 1.45)),
+                    if (sub.isEmpty && onTap != null) ...[const SizedBox(width: 6), Icon2(I.chevRight, size: 17, color: p.soft)],
                   ],
                 ),
-                const SizedBox(height: 2),
-                Row(
+                if (sub.isNotEmpty) const SizedBox(height: 2),
+                if (sub.isNotEmpty) Row(
                   children: [
                     Expanded(child: Text(sub, style: F.s(14.5, c: p.soft, h: 1.4))),
                     if (onTap != null) Icon2(I.chevRight, size: 17, color: p.soft),

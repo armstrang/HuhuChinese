@@ -288,7 +288,8 @@ class _HskkScreenState extends State<HskkScreen> {
       body: L10.text(_kindDesc(k)),
       onMic: start,
       micLabel: locked ? t.hkLocked(hkBand(lv)) : (n != null && did > 0 ? app.calm.hkGoOn(did + 1) : app.calm.hkStart),
-      foot: t.hkNote,
+      // one note: what the marks are worth, or what the phone still needs (two stood here, one behind the tab bar)
+      foot: app.canListen ? t.hkNote : t.hkNoListen,
       under: true,
       children: [
         if (n != null && n > 1 && !locked) ...[
@@ -467,14 +468,6 @@ class _HskkScreenState extends State<HskkScreen> {
                   ),
                 ),
               ),
-              if (!app.canListen) ...[
-                const SizedBox(height: 10),
-                Text(
-                  t.hkNoListen,
-                  textAlign: TextAlign.center,
-                  style: F.s(12, c: p.mute, h: 1.4),
-                ),
-              ],
             ],
           ),
         ),
@@ -564,6 +557,7 @@ class _HskkScreenState extends State<HskkScreen> {
           title: t.hubTodaySent,
           body: t.hubSentences(app.fmt(pool.length)),
           micLabel: app.calm.hkStart,
+          foot: app.canListen ? null : t.hkNoListen,
           onMic: () {
             shadowStart = lv;
             app.go('shadowing');
@@ -634,6 +628,7 @@ class _HskkScreenState extends State<HskkScreen> {
           title: sc?.titleIn(app.lang) ?? t.hubToday,
           body: sc?.roleIn(app.lang) ?? spk.dailySub,
           micLabel: app.calm.hkStart,
+          foot: app.canListen ? null : t.hkNoListen,
           onMic: sc == null ? null : () => go(sc),
           children: [
             if (first != null) ...[

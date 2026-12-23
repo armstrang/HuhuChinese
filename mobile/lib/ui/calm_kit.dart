@@ -111,6 +111,47 @@ class CalmPage extends StatelessWidget {
   }
 }
 
+/// a scroll under a fixed head: at its top the light behind the first words may reach up behind the head (a straight cut
+/// through it showed as a line); once it scrolls, it ends at the head as usual
+class HeadScroll extends StatefulWidget {
+  final ScrollController? controller;
+  final EdgeInsetsGeometry padding;
+  final Widget child;
+  const HeadScroll({super.key, this.controller, this.padding = EdgeInsets.zero, required this.child});
+  @override
+  State<HeadScroll> createState() => _HeadScrollState();
+}
+
+class _HeadScrollState extends State<HeadScroll> {
+  bool _top = true;
+  @override
+  Widget build(BuildContext context) => NotificationListener<ScrollNotification>(
+    onNotification: (n) {
+      final top = n.metrics.pixels <= 1;
+      if (n.depth == 0 && top != _top) setState(() => _top = top);
+      return false;
+    },
+    child: ClipRect(
+      clipper: _HeadClip(_top),
+      child: SingleChildScrollView(
+        controller: widget.controller,
+        clipBehavior: Clip.none,
+        padding: widget.padding,
+        child: widget.child,
+      ),
+    ),
+  );
+}
+
+class _HeadClip extends CustomClipper<Rect> {
+  final bool top;
+  const _HeadClip(this.top);
+  @override
+  Rect getClip(Size s) => Rect.fromLTRB(0, top ? -160 : 0, s.width, s.height);
+  @override
+  bool shouldReclip(_HeadClip o) => o.top != top;
+}
+
 /// a page with its button(s) at rest on the bottom edge: the page runs out under them in a soft edge, no second sheet
 class BottomRoom extends StatelessWidget {
   final Widget child;

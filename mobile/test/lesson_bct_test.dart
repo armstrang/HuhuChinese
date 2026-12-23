@@ -111,7 +111,7 @@ void main() {
       for (var k = 0; k < 8; k++) {
         await t.pump(const Duration(milliseconds: 250));
       }
-      expect(find.byType(StagePath), findsOneWidget);
+      expect(find.byType(StageHead), findsOneWidget);
       expect(t.widget<StageScreen>(find.byType(StageScreen)).s, LStage.kata);
     });
   });

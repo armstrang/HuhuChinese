@@ -314,4 +314,34 @@ class DnaCopy {
   String get voiceOwn => _t('Bawaan', 'Default', 'ค่าเริ่มต้น', 'Mặc định');
   String get voiceNet => _t('Perlu internet', 'Needs internet', 'ต้องใช้อินเทอร์เน็ต', 'Cần internet');
   String get voiceTw => _t('Aksen Taiwan', 'Taiwan accent', 'สำเนียงไต้หวัน', 'Giọng Đài Loan');
+
+  // ---- the pages of the design audit (23 Dec 2026, mocks a1–a4)
+  String nWords(int n) => _t('$n kata baru', n == 1 ? '1 new word' : '$n new words', '$n คำใหม่', '$n từ mới');
+  String nearly(int n) => _t('Hampir. Butuh $n.', 'Nearly. You need $n.', 'เกือบแล้ว ต้องได้ $n', 'Gần được rồi. Cần $n.');
+  String repeatAfter(String who) => _t('Tirukan $who', 'Repeat after $who', 'พูดตาม $who', 'Nói theo $who');
+  String get yourPart => _t('Ucapkan bagianmu', 'Say your line', 'พูดบทของคุณ', 'Nói câu của bạn');
+  String get patOne => _t('Satu pola dari cerita ini.', 'One pattern from this story.', 'หนึ่งรูปแบบจากเรื่องนี้', 'Một mẫu câu từ câu chuyện này.');
+  String get tiruWhat => _t(
+    'Dengar satu baris, lalu tirukan. Lulus kalau nilainya 80.',
+    'Hear a line, then repeat it. A score of 80 passes.',
+    'ฟังทีละบรรทัด แล้วพูดตาม ได้ 80 คะแนนถือว่าผ่าน',
+    'Nghe một câu rồi nói theo. Đạt 80 điểm là qua.',
+  );
+  String get fromStory => _t('Dari cerita', 'From the story', 'จากเรื่อง', 'Trong câu chuyện');
+  String get quizR => _t('Kuis', 'Quiz', 'ควิซ', 'Câu hỏi');
+  String get speakR => _t('Ucapan', 'Speaking', 'การพูด', 'Phát âm');
+  String get wordsR => _t('Kata bab ini', 'Words of this chapter', 'คำในบทนี้', 'Từ của bài này');
+  String backIn(int n) => _t('Ulang bab ini $n hari lagi.', 'Come back to this chapter in $n days.', 'กลับมาบทนี้ในอีก $n วัน', 'Quay lại bài này sau $n ngày.');
+  String get backWhy => _t(
+    'Kalau masih ingat, segel 好 jadi milikmu.',
+    'If you still remember it, the 好 seal is yours.',
+    'ถ้ายังจำได้ ตราประทับ 好 จะเป็นของคุณ',
+    'Nếu vẫn nhớ, con dấu 好 là của bạn.',
+  );
+  String get rolePlay => _t('Main peran', 'Role-play', 'สวมบทบาท', 'Đóng vai');
+  String get rolePlayD => _t('Pakai dialog tadi dengan suaramu', 'The same dialogue, in your voice', 'บทสนทนาเดิม ด้วยเสียงคุณ', 'Hội thoại vừa rồi, bằng giọng bạn');
+  String wordsAgain(int n) => _t('$n kata masih goyah', n == 1 ? '1 word is still shaky' : '$n words are still shaky', '$n คำยังไม่แน่น', '$n từ còn chưa chắc');
+  String rightOfN(int r, int n) => _t('$r dari $n', '$r of $n', '$r จาก $n', '$r/$n');
+  String get moduleDone => _t('Bagus. Modul ini selesai.', 'Good. This module is done.', 'ดีมาก โมดูลนี้จบแล้ว', 'Tốt. Xong mô-đun này.');
+  String get wholeAgain => _t('Ulangi kalimatnya pelan-pelan.', 'Say the whole line again, slowly.', 'พูดทั้งประโยคอีกครั้งช้า ๆ', 'Nói lại cả câu, thật chậm.');
 }

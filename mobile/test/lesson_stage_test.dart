@@ -20,11 +20,11 @@ import 'package:xueci/data/pinyin.dart' show plain, tone;
 import 'package:xueci/data/progress_marks.dart';
 import 'package:xueci/app/speech.dart' show isHan;
 import 'package:xueci/app/syllabus.dart' show SyllabusEngine;
-import 'package:xueci/ui/lesson.dart' show loadLesson;
+import 'package:xueci/ui/lesson.dart';
 import 'package:xueci/ui/glass.dart' show noBlur, Press, Th, palFor;
 import 'package:xueci/ui/lesson/answers.dart';
 import 'package:xueci/ui/lesson/close_step.dart';
-import 'package:xueci/ui/lesson/common.dart' show Bubble, lessonCanTalk;
+import 'package:xueci/ui/lesson/common.dart' show lessonCanTalk;
 import 'package:xueci/ui/lesson/stage_flow.dart';
 import 'package:xueci/ui/shell.dart' show XueCiApp;
 
@@ -288,7 +288,7 @@ void main() {
     app.go('lesson');
     await t.pumpWidget(const XueCiApp());
     await _pumps(t);
-    expect(find.byType(StagePath), findsOneWidget);
+    expect(find.byType(StageHead), findsOneWidget);
     var s = _st(t);
     expect(s.s, LStage.kata);
     expect(s.phase, StagePhase.intro);
@@ -336,7 +336,7 @@ void main() {
         continue;
       }
       if (s.s == LStage.pola) {
-        expect(find.text(app.t.lsPolaUse), findsOneWidget);
+        expect(find.text(app.dna.fromStory), findsOneWidget);
         await _tapText(t, app.t.lsPolaGo);
       }
       await _runStage(t);
@@ -350,8 +350,8 @@ void main() {
     expect(m.passed, LessonMarks.allStages);
     expect(m.rv, app.lm.today() + LessonMarks.revisitAfter, reason: 'the 回 revisit in three days still grants 好');
     expect(m.ok, isFalse);
-    expect(find.text(app.t.lsBonus), findsOneWidget);
-    await _tapText(t, app.t.lsBonus);
+    expect(find.text(app.dna.rolePlay), findsOneWidget);
+    await _tapText(t, app.dna.rolePlay);
     expect(find.byType(StageScreen), findsNothing);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 8));
@@ -426,11 +426,10 @@ void main() {
         for (final n in tt.lsSt) '$n',
         for (final n in tt.lsStWhat) '$n',
         tt.lsStepOf(3, 6),
-        tt.lsPolaUse,
-        tt.lsPolaCases,
-        tt.lsNewWords,
+        app.dna.fromStory,
+        app.dna.tiruWhat,
       };
-      bool ours(String x) => mine.contains(x) || x.startsWith(tt.lsPassNeed(1, 1).split(' ').first);
+      bool ours(String x) => mine.contains(x) || x.contains(tt.lsPassNeed(4, 5)) || x.contains(app.dna.patOne);
       final a = (await check(t, key, '$theme/stage-intro')).where((x) => ours(x.text)).toList();
       expect(a, isEmpty, reason: a.join('\n'));
       await _tapText(t, tt.lsStStart);
@@ -501,7 +500,7 @@ void main() {
     expect(s.best[0], lessThan(ChapterQuiz.shadowPass));
     expect(find.byType(TiruScore), findsOneWidget);
     expect(find.text(app.t.lsNotYetLbl), findsOneWidget);
-    expect(find.text(app.t.lsAgainHan), findsOneWidget);
+    expect(find.text(app.dna.wholeAgain), findsOneWidget, reason: 'nearly every character: the line marks them itself');
     final graded = app.lm.allLog().length;
     expect(graded, greaterThanOrEqualTo(n));
     // a right try: 100, "Bagus", not graded again, and it moves on by itself
@@ -654,7 +653,7 @@ void main() {
     return one.where((w) => plain(w.s[0]) == plain(me.s[0]) && tone(w.s[0]) != tone(me.s[0]) && tone(w.s[0]) != 5).firstOrNull?.h;
   }
 
-  testWidgets("Tiru: the learner's line waits dashed, a tone slip is marked apart from a character not said", (t) async {
+  testWidgets("Tiru: the learner's own line says so, a tone slip is marked apart from a character not said", (t) async {
     var heard = '';
     Native.callTest = (method, args) async => method == 'listenStart' ? json.encode([heard]) : null;
     addTearDown(() => Native.callTest = null);
@@ -676,7 +675,7 @@ void main() {
       await t.pump(const Duration(milliseconds: StageScreenState.autoNextMs + 100));
       await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
     }
-    expect(find.byWidgetPredicate((w) => w is Bubble && w.dashed), findsOneWidget);
+    expect(find.text(app.dna.yourPart), findsOneWidget);
     // say it with the first character in another tone and the last two left out
     final ask = st.quiz.items[st.i].ask;
     final han = [for (final c in ask.runes.map(String.fromCharCode)) if (isHan(c)) c];
@@ -688,7 +687,6 @@ void main() {
     expect(find.text(app.t.lsToneOff), findsOneWidget);
     expect(find.bySemanticsLabel('${han.first}, ${app.t.lsToneOff}'), findsOneWidget);
     expect(find.bySemanticsLabel(han.last), findsWidgets);
-    expect(find.byWidgetPredicate((w) => w is Bubble && w.dashed), findsOneWidget, reason: 'not passed yet');
     await t.binding.setSurfaceSize(const Size(412, 1100));
     await t.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/stage-tiru-tone.png'));
@@ -1079,7 +1077,7 @@ void main() {
   }
 
   for (final (name, saved) in [('light', {'hsk16_theme': '"light"', 'xc_onb': '1'}), ('dark', {'xc_onb': '1'})]) {
-    testWidgets('Tiru at HSK 4: the other person\'s line plays first above yours, dashed and not scored ($name)', (t) async {
+    testWidgets('Tiru at HSK 4: the other person\'s line plays first above yours, not scored ($name)', (t) async {
       final said = <String>[];
       Native.callTest = (method, args) async {
         if (method == 'speak' || method == 'speakScript') said.add('$args');
@@ -1102,8 +1100,6 @@ void main() {
       await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
       await _pumps(t, 4);
       expect(find.text(app.t.lsPartner), findsOneWidget, reason: 'the partner line is labelled, not scored');
-      final partner = find.byWidgetPredicate((w) => w is Bubble && w.dashed && w.dashColor != null);
-      expect(partner, findsOneWidget);
       expect(find.byType(TiruScore), findsNothing, reason: 'nothing scored before the learner speaks');
       await t.pump(const Duration(milliseconds: 300));
       await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/stage-tiru-partner-$name.png'));

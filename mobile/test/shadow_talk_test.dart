@@ -219,8 +219,8 @@ void main() {
     final s = _sh(t);
     for (var k = 0; k < talk.lines.length; k++) {
       expect(s.i, k);
-      expect(find.text(k == talk.lines.length - 1 ? '${app.t.shYourTurn} · ${app.t.shLastLine}' : app.t.shYourTurn),
-          findsOneWidget);
+      final who = app.dna.repeatAfter(talk.roleIn(talk.lines[k].by, app.lang));
+      expect(find.text(k == talk.lines.length - 1 ? '$who · ${app.t.shLastLine}' : who), findsOneWidget);
       say = talk.lines[k].zh;
       await _mic(t);
       expect(s.best[k], 100);
@@ -254,7 +254,7 @@ void main() {
     final s = _sh(t);
     await _mic(t);
     expect(s.best[0], lessThan(ChapterQuiz.shadowPass));
-    expect(find.text(app.t.shTryAgain), findsOneWidget);
+    expect(find.byType(TiruMic), findsOneWidget, reason: 'the microphone stays to try again');
     expect(find.text(app.t.shNextLater), findsOneWidget);
     await t.pump(const Duration(milliseconds: ShadowTalkScreenState.autoNextMs + 100));
     expect(s.i, 0, reason: 'under 80 does not move on by itself');

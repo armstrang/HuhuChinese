@@ -27,6 +27,7 @@ import 'calm_kit.dart';
 import 'paper.dart' show trainKind;
 import 'focus.dart' show Capsule;
 import 'glass.dart';
+import 'home14.dart' show homeBig;
 import 'huhu_art.dart';
 import 'huhu_tour_overlay.dart';
 import 'icons.dart';

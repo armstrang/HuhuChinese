@@ -647,7 +647,6 @@ mixin L10Keys {
   String lsAt(Object? a0) => f('lsAt', [a0]);
   String get lsAvoid => s('lsAvoid');
   String lsBackTo(Object? a0) => f('lsBackTo', [a0]);
-  String get lsBonus => s('lsBonus');
   String lsCarriedN(Object? a0) => f('lsCarriedN', [a0]);
   String get lsCarry => s('lsCarry');
   String lsCarryNote(Object? a0) => f('lsCarryNote', [a0]);
@@ -655,7 +654,6 @@ mixin L10Keys {
   String lsClaimIs(Object? a0) => f('lsClaimIs', [a0]);
   String get lsClear => s('lsClear');
   String get lsCloseT => s('lsCloseT');
-  String lsComeBack(Object? a0) => f('lsComeBack', [a0]);
   String get lsDictHint => s('lsDictHint');
   String get lsDone => s('lsDone');
   String get lsFalse => s('lsFalse');
@@ -675,7 +673,6 @@ mixin L10Keys {
   String lsItemOf(Object? a0, Object? a1, Object? a2) => f('lsItemOf', [a0, a1, a2]);
   String get lsKeys => s('lsKeys');
   String get lsLater => s('lsLater');
-  String get lsLearned => s('lsLearned');
   String lsLineOf(Object? a0, Object? a1) => f('lsLineOf', [a0, a1]);
   String lsLineScore(Object? a0) => f('lsLineScore', [a0]);
   String lsLinesLeft(Object? a0) => f('lsLinesLeft', [a0]);
@@ -687,11 +684,9 @@ mixin L10Keys {
   String get lsMicOnceMore => s('lsMicOnceMore');
   String get lsMicTrouble => s('lsMicTrouble');
   String lsMin(Object? a0) => f('lsMin', [a0]);
-  String get lsMissed => s('lsMissed');
   String get lsModel => s('lsModel');
   String get lsMsgNow => s('lsMsgNow');
   String get lsMsgReply => s('lsMsgReply');
-  String get lsNewWords => s('lsNewWords');
   String get lsNext => s('lsNext');
   String get lsNextCh => s('lsNextCh');
   String get lsNoAns => s('lsNoAns');
@@ -721,11 +716,8 @@ mixin L10Keys {
   String get lsPieces => s('lsPieces');
   String get lsPlayMine => s('lsPlayMine');
   String get lsPlayStop => s('lsPlayStop');
-  String get lsPolaCases => s('lsPolaCases');
   String get lsPolaGo => s('lsPolaGo');
-  String get lsPolaUse => s('lsPolaUse');
   String get lsPolaWatch => s('lsPolaWatch');
-  String lsPracticeScore(Object? a0) => f('lsPracticeScore', [a0]);
   String get lsQChar => s('lsQChar');
   String get lsQDict => s('lsQDict');
   String lsQDrop(Object? a0) => f('lsQDrop', [a0]);
@@ -797,7 +789,6 @@ mixin L10Keys {
   String get lsSkipNow => s('lsSkipNow');
   String get lsSkipQ => s('lsSkipQ');
   String lsSolid(Object? a0, Object? a1) => f('lsSolid', [a0, a1]);
-  String lsSpeakN(Object? a0) => f('lsSpeakN', [a0]);
   List<dynamic> get lsSt => v('lsSt') as List<dynamic>? ?? const [];
   String get lsStLocked => s('lsStLocked');
   String get lsStNow => s('lsStNow');
@@ -822,7 +813,6 @@ mixin L10Keys {
   String get lsTrapT => s('lsTrapT');
   String get lsTrue => s('lsTrue');
   String get lsTry => s('lsTry');
-  String get lsTryMore => s('lsTryMore');
   String lsTryOf(Object? a0, Object? a1) => f('lsTryOf', [a0, a1]);
   String get lsTyping => s('lsTyping');
   String get lsUseT => s('lsUseT');
@@ -1258,13 +1248,9 @@ mixin L10Keys {
   String get shNew => s('shNew');
   String get shNextLater => s('shNextLater');
   String get shNone => s('shNone');
-  String get shPlay => s('shPlay');
-  String get shSub => s('shSub');
   String get shTip => s('shTip');
   String get shTitle => s('shTitle');
   String shToReview(Object? a0) => f('shToReview', [a0]);
-  String get shTryAgain => s('shTryAgain');
-  String get shYourTurn => s('shYourTurn');
   String get shareFail => s('shareFail');
   String get shareGo => s('shareGo');
   String get shareL => s('shareL');

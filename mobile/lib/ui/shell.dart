@@ -28,6 +28,7 @@ import 'glass.dart';
 import 'grammar.dart' show gramSubPage;
 import 'hskk.dart';
 import 'home.dart';
+import 'home14.dart' show homeBig;
 import 'huhu_tour_overlay.dart';
 import 'keyboard.dart';
 import 'kit.dart';
@@ -222,6 +223,10 @@ bool get runLive {
 }
 
 /// screens whose main button stands on the bottom edge: a toast comes down from the top there, never over the button
+/// Home's four practices stand right over the tab bar: a toast comes down over the open sky there, under the HSK | BCT
+/// switch (with large text the room is under the practices, so it stays low)
+bool toastOnSky(BuildContext c) => !runLive && app.screen == 'home' && !homeBig(c) && !lowRoom(c);
+
 bool toastOnTop() => runLive || const ['session', 'syllabus', 'laoshi', 'paper', 'grammar'].contains(app.screen);
 
 class Shell extends StatefulWidget {
@@ -385,8 +390,8 @@ class _ShellState extends State<Shell> {
               Positioned(
                 left: 0,
                 right: 0,
-                top: toastOnTop() ? 0 : null,
-                bottom: toastOnTop() ? null : 0,
+                top: toastOnTop() || toastOnSky(context) ? 0 : null,
+                bottom: toastOnTop() || toastOnSky(context) ? null : 0,
                 child: const _Gated(child: RepaintBoundary(child: ToastHost())),
               ),
               const Positioned.fill(child: QiOver()),
@@ -764,7 +769,8 @@ class ToastHost extends StatelessWidget {
         final v = app.toastV.value;
         final floor = toastFloor.value;
         final tabs = _showTabs(c);
-        final top = toastOnTop();
+        final onSky = toastOnSky(c);
+        final top = onSky || toastOnTop();
         return IgnorePointer(
         ignoring: v == null,
         child: AnimatedSwitcher(
@@ -783,7 +789,7 @@ class ToastHost extends StatelessWidget {
               : Padding(
                   key: ValueKey(v.id),
                   padding: top
-                      ? EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(c).top + 66, 24, 0)
+                      ? EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(c).top + (onSky ? 116 : 66), 24, 0)
                       : EdgeInsets.fromLTRB(24, 0, 24, math.max(bottom + (tabs ? 86 : 20), floor + 10)),
                   child: GestureDetector(
                     onTap: () => app.toastV.value = null,

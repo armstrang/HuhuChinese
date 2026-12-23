@@ -18,6 +18,7 @@ import '../app/shadow.dart' show ShadowBook;
 import '../app/native.dart';
 import '../app/syllabus.dart';
 import '../data/words.dart';
+import 'calm_kit.dart' show HeadScroll;
 import 'focus.dart';
 import 'live.dart' show askLeave;
 import 'glass.dart';
@@ -237,7 +238,7 @@ class _LessonScreenState extends State<LessonScreen> {
   }
 
   /// what the open stage shows in the head
-  final _view = ValueNotifier<StageView>(const StageView());
+  final _view = ValueNotifier<StageView>(const StageView(slim: true));
 
   /// leaving a stage on its way asks first (its answers are not kept)
   bool _back() {
@@ -258,6 +259,7 @@ class _LessonScreenState extends State<LessonScreen> {
     if (si >= stages.length) {
       return CloseStep(
         l: x,
+        room: room,
         quizPct: quizPct,
         missed: missed,
         parts: parts,
@@ -424,7 +426,7 @@ class _LessonScreenState extends State<LessonScreen> {
     });
   }
 
-  Widget _step(Lesson x) => switch (steps[at]) {
+  Widget _step(Lesson x, double room) => switch (steps[at]) {
     LStep.scene => SceneStep(l: x, onNext: _next),
     LStep.words => WordsStep(l: x, onNext: _next),
     LStep.shadow => ShadowStep(l: x, onNext: _next),
@@ -435,6 +437,7 @@ class _LessonScreenState extends State<LessonScreen> {
     LStep.quiz => QuizStep(l: x, onDone: _quizDone, seed: lessonQuizSeed),
     LStep.close => CloseStep(
       l: x,
+      room: room,
       quizPct: quizPct,
       missed: missed,
       sealed: revisit ? sealed : null,
@@ -465,17 +468,28 @@ class _LessonScreenState extends State<LessonScreen> {
         ? _reviewBody(x, room)
         : staged
         ? _stageBody(x, room)
-        : _step(x);
+        : _step(x, room);
     final onStage = x != null && (reviewing ? round.isNotEmpty : staged && si < stages.length && !bonus);
+    final ended = x != null && !reviewing && (staged ? si >= stages.length && !bonus : steps[at] == LStep.close);
     return ValueListenableBuilder<StageView>(
       valueListenable: _view,
       builder: (context, v, _) {
         // a stage on its way: ✕, the steps as a line and the count; the page belongs to the question (mock p1)
-        final slim = v.slim && onStage;
+        final stage = v.slim && onStage;
+        // the chapter's end has only its way back; its own words are the title (mock a1)
+        final slim = stage || ended;
         final low = pad.bottom + (slim ? 16 : 40);
         return Column(
           children: [
-            slim
+            ended
+                ? Padding(
+                    padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, 0),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: RoundBtn(icon: I.back, onTap: () => backFrom(context), label: '${t.back}, $title'),
+                    ),
+                  )
+                : stage
                 ? Padding(
                     padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, 0),
                     child: StageHead(
@@ -495,7 +509,7 @@ class _LessonScreenState extends State<LessonScreen> {
               child: LayoutBuilder(
                 builder: (context, box) => Stack(
                   children: [
-                    SingleChildScrollView(
+                    HeadScroll(
                       controller: _scroll,
                       padding: EdgeInsets.fromLTRB(hp, slim ? 8 : pad.top + 10, hp, low),
                       child: Column(
@@ -507,14 +521,7 @@ class _LessonScreenState extends State<LessonScreen> {
                           if (x == null || reviewing || slim)
                             const SizedBox.shrink()
                           else if (!staged)
-                            StepBar(seals: seals, names: stepNames([for (final n in t.lsSteps) '$n'], revisit), at: at)
-                          else if (stages.isNotEmpty)
-                            StagePath(
-                              stages: stages,
-                              passed: passedBits,
-                              now: si < stages.length && !bonus ? stages[si] : null,
-                              onTap: _openStage,
-                            ),
+                            StepBar(seals: seals, names: stepNames([for (final n in t.lsSteps) '$n'], revisit), at: at),
                           // round 2 (P6): the steps move on the forward axis: the old one leaves left, then the page goes
                           // to the top and the new one comes in from the right (no cut, no jump that can be seen)
                           AnimatedSwitcher(

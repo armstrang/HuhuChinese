@@ -15,6 +15,7 @@ import '../app/syllabus.dart' show ChapterState;
 import '../app/syllabus_content.dart';
 import 'glass.dart';
 import 'stage.dart' show NoPager;
+import 'icons.dart';
 import 'theme.dart';
 
 /// one chapter on the scroll
@@ -333,7 +334,10 @@ class HandScrollState extends State<HandScroll> {
           child: Container(
             padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
             decoration: BoxDecoration(color: sp.plate, borderRadius: BorderRadius.circular(8)),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -350,6 +354,11 @@ class HandScrollState extends State<HandScroll> {
                     ),
                   ),
                 ],
+              ],
+            ),
+                // what it says, for who cannot read it yet
+                if (widget.phaseZh.length == 4)
+                  Compact(max: 1.15, child: Text(widget.phaseNames[phase.clamp(0, widget.phaseNames.length - 1)].split(' · ').first, style: F.s(14, w: FontWeight.w600, c: sp.ink, h: 1.25))),
               ],
             ),
           ),
@@ -406,15 +415,15 @@ class HandScrollState extends State<HandScroll> {
   );
 
   Widget _note(ScrollPal sp, ScrollNote n, double x) => Positioned(
-    left: x - 43,
+    left: x - 50,
     top: widget.height * .2,
-    width: 86,
+    width: 100,
     child: Press(
       onTap: n.onTap,
-      label: n.title,
+      label: n.title.replaceAll('\n', ', '),
       scale: .95,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 96),
+        constraints: const BoxConstraints(minHeight: 72),
         padding: const EdgeInsets.fromLTRB(8, 8, 7, 8),
         decoration: BoxDecoration(
           color: sp.plate,
@@ -426,9 +435,9 @@ class HandScrollState extends State<HandScroll> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 18,
-                height: 18,
+              Row(children: [Container(
+                width: 22,
+                height: 22,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: n.open ? sp.seal : null,
@@ -440,18 +449,21 @@ class HandScrollState extends State<HandScroll> {
                   style: TextStyle(
                     fontFamily: F.hz,
                     fontWeight: FontWeight.w900,
-                    fontSize: 11,
+                    fontSize: 13,
                     height: 1.1,
                     color: n.open ? Pal.sealInk : sp.soft,
                   ),
                 ),
               ),
+              if (!n.open) ...[const Spacer(), Icon2(I.lock, size: 15, color: sp.soft)],
+              ]),
               const SizedBox(height: 6),
               Text(
-                n.title,
+                // locked: its name and a lock; a tap says what opens it (the whole sentence stood here eight lines long)
+                n.open ? n.title : n.title.split('\n').first,
                 maxLines: 6,
                 overflow: TextOverflow.ellipsis,
-                style: F.s(10.5, w: FontWeight.w700, c: n.open ? sp.ink : sp.soft, h: 1.3),
+                style: F.s(14, w: FontWeight.w700, c: n.open ? sp.ink : sp.soft, h: 1.3),
               ),
             ],
           ),

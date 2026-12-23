@@ -100,6 +100,9 @@ class LessonPic extends StatelessWidget {
 
   /// the place's name on a pill at the picture's lower left (the 景 step, round 2)
   final String? label;
+
+  /// the corners (0 inside a paper that rounds its own)
+  final double radius;
   const LessonPic({
     super.key,
     required this.sceneId,
@@ -108,6 +111,7 @@ class LessonPic extends StatelessWidget {
     this.spots = const [],
     this.onSpot,
     this.label,
+    this.radius = 20,
   });
   /// the widest the picture's box gets (width : height). The scene is 3 : 2 and fills the box by cropping (BoxFit.cover),
   /// so a wider box cuts its top and bottom; make_art.py keeps every thing to find inside the band a 2 : 1 box still
@@ -132,7 +136,7 @@ class LessonPic extends StatelessWidget {
     final sp = ScrollPal.of(p);
     final art = ArtImg.hasScene(sceneId);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(radius),
       child: LayoutBuilder(
         builder: (c, box) {
           final w = box.maxWidth;
@@ -414,17 +418,10 @@ class Bubble extends StatelessWidget {
   final String who, zh, py, tr;
   final bool mine, showPy, showTr;
 
-  /// a line still to say (Tiru): a dashed outline in the accent instead of the plain one
-  final bool dashed;
-
-  /// the dashes' colour when not the accent (the other speaker's line in Tiru at HSK 4–6)
-  final Color? dashColor;
   final VoidCallback? onPlay;
   final void Function(Word w)? onWord;
   final Widget? below;
   const Bubble({
-    this.dashed = false,
-    this.dashColor,
     super.key,
     required this.who,
     required this.zh,
@@ -453,7 +450,7 @@ class Bubble extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: radius,
-        border: dashed ? null : Border.all(color: p.line),
+        border: Border.all(color: p.line),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,7 +485,6 @@ class Bubble extends StatelessWidget {
         ],
       ),
     );
-    final body = dashed ? CustomPaint(foregroundPainter: _DashedEdge(radius, dashColor ?? th.acc), child: box) : box;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -496,35 +492,12 @@ class Bubble extends StatelessWidget {
         mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
         children: [
           if (!mine) ...[Avatar(who, size: 34), const SizedBox(width: 8)],
-          Flexible(child: body),
+          Flexible(child: box),
           if (mine) ...[const SizedBox(width: 8), Avatar(who, size: 34)],
         ],
       ),
     );
   }
-}
-
-/// the dashed outline of a line still to say
-class _DashedEdge extends CustomPainter {
-  final BorderRadius r;
-  final Color c;
-  _DashedEdge(this.r, this.c);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final path = Path()..addRRect(r.toRRect(Offset.zero & s).deflate(.75));
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = c;
-    for (final m in path.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += 10) {
-        canvas.drawPath(m.extractPath(d, math.min(d + 6, m.length)), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedEdge o) => o.c != c || o.r != r;
 }
 
 /// the verdict after an answer: right or not, and what fits (a model line), springing in
