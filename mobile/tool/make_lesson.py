@@ -36,7 +36,9 @@ HAN = re.compile(r'[㐀-鿿]+')
 HAN1 = re.compile(r'[㐀-鿿]')
 SINGLE = {'scene', 'cast', 'narr', 'task', 'try', 'kw', 'pat', 'msg', 'reply', 'rkw', 'new', 'nkw', 'nreply', 'story',
           'allow', 'place', 'notice', 'nbody', 'picbuild'}
-MULTI = {'spot', 'make', 'trap', 'pair', 'pickpic', 'nq'}
+MULTI = {'spot', 'make', 'trap', 'pair', 'pickpic', 'nq', 'see', 'patpic', 'mark'}
+# the story pictures every chapter of a level has before the level shows any (Josh, 23 Dec 2026; artlib/panels.py)
+STORY_PICS, PAT_PICS, SEE_MIN = 4, 3, 2
 NOTICE_KINDS = {'email', 'notice'}
 # picture items (content v2, plan v8): length of a notice body in hanzi per level
 NOTICE_LEN = {4: (40, 100), 5: (60, 120), 6: (70, 130)}
@@ -185,6 +187,25 @@ def parse_block(cid, lines, problems):
             opts, ans = abc(parts[3:7], where, problems)
             b.setdefault('pickpic', []).append({'ref': parts[0], 'zh': parts[1], 'py': parts[2], 'opts': opts,
                                                 'ans': ans, 'why': dict(zip(LANGS, parts[7:]))})
+        elif key == 'see':
+            # a question on a story picture: which sentence says what the picture shows (the first one does)
+            if len(parts) != 8 or parts[0] not in '1234':
+                problems.append('%s: needs picture | right 汉字 | wrong | wrong | why id | en | th | vi' % where)
+                continue
+            b.setdefault('see', []).append({'pic': parts[0], 'opts': parts[1:4], 'why': dict(zip(LANGS, parts[4:]))})
+        elif key == 'patpic':
+            # what the pattern means, seen: one line per picture p1, p2, p3
+            b.setdefault('patpic', []).append(line6(parts, where, problems))
+        elif key == 'mark':
+            # where a word is in the story pictures: word | picture [x y rx ry] (rx, ry = parts of the width;
+            # one of them = a circle; none = the whole picture)
+            # `| own`: the line that holds its hanzi uses it in another sense, so its own example is read with it
+            own = len(parts) == 3 and parts[2] == 'own'
+            at = parts[1].split() if len(parts) == 2 or own else []
+            if not at or len(at) not in (1, 4, 5) or not re.fullmatch(r'[1-4]|p[1-3]', at[0]):
+                problems.append('%s: needs word | picture [x y rx ry] [| own]' % where)
+                continue
+            b.setdefault('mark', {})[parts[0]] = [at[0]] + [float(v) for v in at[1:]] + (['own'] if own else [])
         elif key == 'notice':
             # an email or a notice to read (HSK 4–6): kind | from (cast id or a role's hanzi) | title | id | en | th | vi
             if len(parts) != 7 or parts[0] not in NOTICE_KINDS:
@@ -441,6 +462,9 @@ def chinese_of(b):
         out += [p['say']['zh'], p['back']['zh']]
     for p in b.get('pickpic', []):
         out += [p['zh']] + p['opts']
+    for q in b.get('see', []):
+        out += q['opts']
+    out += [q['zh'] for q in b.get('patpic', [])] + list(b.get('mark', {}))
     if 'notice' in b:
         out.append(b['notice']['title']['zh'])
         if ROLE_HAN.fullmatch(b['notice']['who']):
@@ -564,6 +588,8 @@ def check_pictures(cid, lv, b, chs, problems):
     """the picture items: a pickpic line is the chapter's own dialogue line (its text, translation and clip come from
     daily_talk.json), every option has a word picture and only the answer is said in the line; a notice comes with
     its body and 1–2 questions from HSK 4; a picbuild sentence says the given word and the picture's thing"""
+    if any(k in b for k in ('see', 'patpic', 'mark')):
+        check_story_pics(cid, b, chs, problems)
     pics = word_pics()
     for i, p in enumerate(b.get('pickpic', [])):
         got = talk_line(p['ref'])
@@ -607,6 +633,34 @@ def check_pictures(cid, lv, b, chs, problems):
         for s in pb['ok']:
             if pb['word'] not in s or pb['pic'] not in s:
                 problems.append('%s: picbuild sentence %s must say %s and %s' % (cid, s, pb['word'], pb['pic']))
+
+
+def core_words():
+    """{first dialogue id: its chapter's words} (syllabus_core.g.dart)"""
+    src = open(os.path.join(ROOT, 'mobile', 'lib', 'app', 'syllabus_core.g.dart'), encoding='utf8').read()
+    i = src.index('syllabusDialogCore')
+    return {m[0]: re.findall(r"'([^']+)'", m[1])
+            for m in re.findall(r"'(h\d-\d\d)': \[([^\]]*)\]", src[i:src.index('};', i)])}
+
+
+def check_story_pics(cid, b, chs, problems):
+    """a chapter with story pictures has the whole set, and every word of it can be seen: marked, or said in a line of
+    the first dialogue (that exchange's picture)"""
+    have = {f[:-4] for f in os.listdir(os.path.join(ROOT, 'content', 'art', 'panels'))}
+    want = [str(k + 1) for k in range(STORY_PICS)] + ['p%d' % (k + 1) for k in range(PAT_PICS)]
+    miss = [k for k in want if '%s-%s' % (cid, k) not in have]
+    if miss:
+        problems.append('%s: no story picture %s (artlib/panels.py, then make_art.py)' % (cid, ' '.join(miss)))
+    if len(b.get('patpic', [])) != PAT_PICS or len(b.get('see', [])) < SEE_MIN:
+        problems.append('%s: story pictures need %d patpic: and at least %d see: lines' % (cid, PAT_PICS, SEE_MIN))
+    for q in b.get('see', []):
+        if len(set(q['opts'])) != 3:
+            problems.append('%s: a see: question has the same sentence twice' % cid)
+    d = chs[cid][0]
+    said = ''.join((talk_line('%s:%d:%s' % (d, t, part)) or ('',))[0] for t in range(STORY_PICS + 1) for part in ('zh', 'ex'))
+    for w in core_words().get(d, []):
+        if w not in b.get('mark', {}) and w not in said:
+            problems.append('%s: %s is in no story picture (mark:)' % (cid, w))
 
 
 def build(src=SRC):
@@ -659,7 +713,12 @@ def build(src=SRC):
             c = blocks[cid].get('cast') or []
             if c and c[0] != 'ni':
                 problems.append('%s: the cast starts with ni (你, the learner)' % cid)
-    return {'v': 1, 'ch': {k: blocks[k] for k in sorted(blocks)}}, problems
+    # a level shows its story pictures once every one of its chapters has them, so none looks half done
+    by = {}
+    for cid in blocks:
+        by.setdefault(cid[1], []).append('patpic' in blocks[cid])
+    pics = [int(lv) for lv in sorted(by) if all(by[lv])]
+    return {'v': 1, 'pics': pics, 'ch': {k: blocks[k] for k in sorted(blocks)}}, problems
 
 
 def main(argv):

@@ -110,6 +110,42 @@ class LPicHear {
   String whyIn(String lang) => _in(why, lang);
 }
 
+/// where a word is in the chapter's story pictures: the picture (1–4, p1–p3) and the ring around the thing (x, y as
+/// 0..1 of the picture; rx, ry as parts of its width); no ring = the whole picture says it
+class PicMark {
+  final String pic;
+  final double x, y, rx, ry;
+
+  /// the dialogue's line that holds its hanzi means something else (地铁站 for 站 "stand"): its own example is read
+  final bool own;
+  const PicMark(this.pic, [this.x = 0, this.y = 0, this.rx = 0, this.ry = 0, this.own = false]);
+  bool get ring => rx > 0;
+
+  static PicMark? of(Object? o) {
+    if (o is! List || o.isEmpty || o.first is! String) return null;
+    final n = [for (final v in o.skip(1)) if (v is num) v.toDouble()];
+    final own = o.last == 'own';
+    if (n.isEmpty) return PicMark(o.first as String, 0, 0, 0, 0, own);
+    if (n.length < 3) return null;
+    return PicMark(o.first as String, n[0], n[1], n[2], n.length > 3 ? n[3] : n[2], own);
+  }
+}
+
+/// a question on a story picture: three sentences, the first says what it shows
+class LSee {
+  final String pic;
+  final List<String> opts;
+  final Map<String, String> why;
+  const LSee(this.pic, this.opts, this.why);
+  static LSee? of(Object? o) {
+    if (o is! Map || o['pic'] is! String) return null;
+    final opts = _strs(o['opts']);
+    return opts.length < 3 ? null : LSee(o['pic'] as String, opts, _tr(o['why']));
+  }
+
+  String whyIn(String lang) => _in(why, lang);
+}
+
 /// a question on a notice or an email, with why the answer is right
 class LNoticeQ {
   final LAsk ask;
@@ -200,6 +236,11 @@ class LessonBlock {
   final LNotice? notice;
   final LPicBuild? picBuild;
 
+  /// the story pictures: a word's place in them, questions on them, the pattern's three phrases
+  final Map<String, PicMark> marks;
+  final List<LSee> see;
+  final List<LLine> patPics;
+
   /// the art template the scene picture is drawn on (artlib/scenes.py, written by make_lesson.py), and the block's
   /// own name for the place (`place:` id/en/th/vi/zh); the 景 step names the place the picture shows (round 2)
   final String? art;
@@ -231,6 +272,9 @@ class LessonBlock {
     this.picHear = const [],
     this.notice,
     this.picBuild,
+    this.marks = const {},
+    this.see = const [],
+    this.patPics = const [],
     this.art,
     this.placeName = const {},
   });
@@ -287,6 +331,13 @@ class LessonBlock {
     picHear: [for (final x in (j['pickpic'] is List ? j['pickpic'] as List : const [])) ?LPicHear.of(x)],
     notice: LNotice.of(j['notice'], j['nbody'], j['nq']),
     picBuild: LPicBuild.of(j['picbuild']),
+    marks: {
+      if (j['mark'] case final Map m)
+        for (final e in m.entries)
+          '${e.key}': ?PicMark.of(e.value),
+    },
+    see: [for (final x in (j['see'] is List ? j['see'] as List : const [])) ?LSee.of(x)],
+    patPics: [for (final x in (j['patpic'] is List ? j['patpic'] as List : const [])) ?LLine.of(x)],
   );
 
   String narrIn(String lang) => _in(narr, lang);
@@ -315,7 +366,10 @@ class LStory {
 class LessonBook {
   final Map<String, LessonBlock> blocks;
   final Map<String, LStory> stories;
-  LessonBook(this.blocks, this.stories);
+
+  /// the levels whose every chapter has its story pictures (make_lesson.py)
+  final Set<int> pics;
+  LessonBook(this.blocks, this.stories, [this.pics = const {}]);
 
   static LessonBook? cur;
   static Future<LessonBook>? _loading;
@@ -330,8 +384,10 @@ class LessonBook {
     if (c != null) return Future.value(c);
     return _loading ??= () async {
       Object? f(Object? o) => fill == null ? o : fill(o);
-      final b = LessonBook(parseBlocks(f(await _read(bundle, 'assets/data/lesson.json'))),
-          parseStories(f(await _read(bundle, 'assets/data/story.json'))));
+      final raw = f(await _read(bundle, 'assets/data/lesson.json'));
+      final b = LessonBook(parseBlocks(raw), parseStories(f(await _read(bundle, 'assets/data/story.json'))), {
+        for (final x in (raw is Map && raw['pics'] is List ? raw['pics'] as List : const [])) if (x is num) x.toInt(),
+      });
       cur = b;
       _loading = null;
       return b;

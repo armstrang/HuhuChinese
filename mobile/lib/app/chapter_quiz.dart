@@ -111,6 +111,10 @@ enum QKind {
   /// Gambar + kata → kalimat (HSK 4–6): a word picture ([QItem.claim]) and a given word ([QItem.ask]) typed into one
   /// sentence; right when it is one of [QItem.ok] or says both and is a sentence of its own
   picBuild,
+
+  /// Lihat gambar: a story picture ([QItem.claim], its id), the sentence (or the pattern's phrase) that says what it
+  /// shows picked among three
+  see,
 }
 
 /// the stages of the chapter lesson since plan v10 (Josh, Dec 2026): 识 words, 听 listening (not marked), 法 the
@@ -314,7 +318,8 @@ class ChapterQuiz {
   /// one stage of the chapter lesson (plan v10), built from what the chapter has today: its words, pattern,
   /// dialogue, reading and messages. [LStage.dengar] has no items (it is listened to, not marked).
   /// [canSee]: the chapter's place picture is there to find things in (Cari di adegan)
-  static ChapterQuiz stage(App a, Lesson l, LStage s, {int? seed, bool canHear = true, bool canSee = false}) {
+  /// [pics]: the chapter's story pictures are there (questions are asked on them)
+  static ChapterQuiz stage(App a, Lesson l, LStage s, {int? seed, bool canHear = true, bool canSee = false, bool pics = false}) {
     final q = ChapterQuiz._(l, a, math.Random(seed ?? a.lm.now()), []);
     switch (s) {
       case LStage.kata:
@@ -322,9 +327,9 @@ class ChapterQuiz {
       case LStage.dengar:
         break;
       case LStage.pola:
-        q._pola();
+        q._pola(pics);
       case LStage.paham:
-        q._paham();
+        q._paham(pics);
       case LStage.tiru:
         q._tiru();
       case LStage.rangkai:
@@ -366,9 +371,11 @@ class ChapterQuiz {
 
   /// 法: which sentence uses the pattern (or its missing key), the learner's own sentences with it, then a line with
   /// it in order
-  void _pola() {
+  void _pola([bool pics = false]) {
     final p = l.pattern;
     if (p == null) return;
+    // what it means is seen first: one of the pattern's pictures, its phrase picked among the three
+    if (pics) items.add(_seePattern());
     final pat = _pattern();
     if (pat != null) items.add(pat);
     final dr = _drop();
@@ -420,14 +427,17 @@ class ChapterQuiz {
   }
 
   /// 懂: questions on the conversation (or the reading at HSK 4–6) and one due old word
-  void _paham() {
+  void _paham([bool pics = false]) {
     final seen = <String>{};
-    for (var k = 0; items.length < pahamMost - 4 && k < pahamMost + 2; k++) {
+    if (pics) items.addAll([for (final x in l.block.see.take(seeMost)) _see(x)]);
+    final head = pics ? items.length + 1 : pahamMost - 4;
+    for (var k = 0; items.length < head && k < pahamMost + 2; k++) {
       final it = _story(skip: k);
       if (it != null && seen.add(it.ask)) items.add(it);
     }
     // plan v10.4: a short message on the phone, then a surprise to answer
     for (final it in [_msg(), _surprise()]) {
+      if (items.length >= pahamMost) break;
       if (it != null && seen.add(it.ask)) items.add(it);
     }
     // content v2 (HSK 4–6): a notice or an email to read, its questions
@@ -926,6 +936,21 @@ class ChapterQuiz {
     ];
   }
 
+  /// picture questions in the 懂 stage
+  static const seeMost = 2;
+
+  QItem _see(LSee x) {
+    final (o, i) = _mix(x.opts.first, x.opts.sublist(1));
+    return QItem(QKind.see, claim: '${l.ch.id}-${x.pic}', opts: o, ans: i, why: x.whyIn(a.lang), q: 'm');
+  }
+
+  QItem _seePattern() {
+    final all = l.block.patPics;
+    final k = _r.nextInt(all.length);
+    final (o, i) = _mix(all[k].zh, [for (final x in all) if (x != all[k]) x.zh]);
+    return QItem(QKind.see, claim: '${l.ch.id}-p${k + 1}', opts: o, ans: i, why: all[k].trIn(a.lang), q: 'm');
+  }
+
   /// Baca email / pengumuman: one question per `nq:` line of the block's notice
   List<QItem> _notice() {
     final n = l.block.notice;
@@ -1092,7 +1117,7 @@ class ChapterQuiz {
         QKind.make || QKind.shadow => null,
         QKind.pinyin => w == null ? null : _word(w, of: e.key),
         QKind.match || QKind.speed || QKind.gap || QKind.fill || QKind.drop || QKind.trans || QKind.lines || QKind.tf ||
-        QKind.dict || QKind.scene || QKind.msg || QKind.picHear || QKind.notice || QKind.picBuild => null,
+        QKind.dict || QKind.scene || QKind.msg || QKind.picHear || QKind.notice || QKind.picBuild || QKind.see => null,
         QKind.surprise => _order(text: q.task?.model.zh, of: e.key),
       };
       out.add(other ?? QItem(q.kind, w: q.w, ask: q.ask, sub: q.sub, say: q.say, opts: q.opts, ans: q.ans,
@@ -1123,7 +1148,7 @@ class ChapterQuiz {
     QKind.pinyin => 1,
     QKind.match || QKind.speed || QKind.gap || QKind.scene => 2,
     QKind.drop => 3,
-    QKind.fill || QKind.trans || QKind.lines || QKind.tf || QKind.msg || QKind.surprise || QKind.notice => 4,
+    QKind.fill || QKind.trans || QKind.lines || QKind.tf || QKind.msg || QKind.surprise || QKind.notice || QKind.see => 4,
     QKind.picHear => 0,
     QKind.picBuild => 3,
   };

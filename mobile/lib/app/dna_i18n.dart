@@ -394,6 +394,8 @@ class DnaCopy {
   String get redoLevel => _t('Mulai ulang satu level', 'Restart one level', 'เริ่มระดับหนึ่งใหม่', 'Học lại một cấp');
   String get redoLevelD => _t('Kata di level itu kembali ke awal', 'The words of that level go back to the start', 'คำในระดับนั้นกลับไปเริ่มต้น', 'Các từ của cấp đó trở về ban đầu');
   String get dropLogD => _t('Hafalan kata tetap ada', 'What you know stays', 'คำที่จำได้ยังอยู่', 'Từ đã nhớ vẫn còn');
+  String get seeWhat => _t('Kalimat mana yang cocok dengan gambarnya?', 'Which sentence fits the picture?', 'ประโยคไหนตรงกับภาพ', 'Câu nào đúng với bức tranh?');
+  String get seeFirst => _t('Lihat dulu artinya', 'See what it means first', 'ดูความหมายก่อน', 'Xem nghĩa trước');
   String get notesT => _t('Catatan lain', 'More numbers', 'ตัวเลขเพิ่มเติม', 'Số liệu khác');
   String get notesD => _t('Tiap jenis soal, jadwal ulangan, riset', 'By question type, review timing, research', 'แยกตามชนิดคำถาม กำหนดทบทวน งานวิจัย', 'Theo loại câu, lịch ôn, nghiên cứu');
 }

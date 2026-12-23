@@ -143,6 +143,9 @@ class ArtImg extends StatelessWidget {
   /// a word picture named by its hanzi alone ([ArtImg.han]: a word the list may not hold, e.g. 面条儿)
   final String? han;
   final String? scene;
+
+  /// a story picture of a chapter ([ArtImg.panel]), drawn without the card's own corners
+  final String? panelId;
   final String? person;
   final double? size;
   final double? width;
@@ -154,10 +157,20 @@ class ArtImg extends StatelessWidget {
         scene = null,
         person = null,
         width = null,
-        height = null;
+        height = null,
+        panelId = null;
 
   const ArtImg.scene(String sceneId, {super.key, this.width, this.height})
       : scene = sceneId,
+        word = null,
+        han = null,
+        person = null,
+        size = null,
+        panelId = null;
+
+  const ArtImg.panel(String id, {super.key, required this.width, required this.height})
+      : panelId = id,
+        scene = null,
         word = null,
         han = null,
         person = null,
@@ -169,7 +182,8 @@ class ArtImg extends StatelessWidget {
         han = null,
         scene = null,
         width = null,
-        height = null;
+        height = null,
+        panelId = null;
 
   const ArtImg.han(String hanzi, {super.key, this.size = 96})
       : han = hanzi,
@@ -177,7 +191,8 @@ class ArtImg extends StatelessWidget {
         scene = null,
         person = null,
         width = null,
-        height = null;
+        height = null,
+        panelId = null;
 
   /// whether a picture exists for this hanzi
   static bool hasHan(String hanzi) => ArtStore.I.has(wordPath(hanzi));
@@ -185,6 +200,7 @@ class ArtImg extends StatelessWidget {
   /// the file of a word's picture: its hanzi's code points in hex (make_art.py word_file builds the same name)
   static String wordPath(String hanzi) => 'words/${hanzi.runes.map((r) => r.toRadixString(16)).join('_')}.webp';
   static String scenePath(String id) => 'scenes/$id.webp';
+  static String panelPath(String id) => 'panels/$id.webp';
   static String personPath(String id) => 'cast/$id.webp';
 
   /// whether a picture exists for this word (false while the pack is missing)
@@ -192,6 +208,9 @@ class ArtImg extends StatelessWidget {
 
   /// whether a picture exists for this scene
   static bool hasScene(String sceneId) => ArtStore.I.has(scenePath(sceneId));
+
+  /// a story picture is 9 : 5 (900 × 500)
+  static const panelAspect = 1.8;
 
   /// a scene's picture is 3 : 2 (720 × 480)
   static const sceneAspect = 1.5;
@@ -225,6 +244,12 @@ class ArtImg extends StatelessWidget {
           ),
         ),
       );
+    }
+    final pn = panelId;
+    if (pn != null) {
+      final path = panelPath(pn);
+      if (!ArtStore.I.has(path)) return SizedBox(width: width, height: height);
+      return _Pic(path: path, width: width!, height: height!, square: true);
     }
     final sc = scene;
     if (sc != null) {
@@ -263,7 +288,10 @@ class _Pic extends StatefulWidget {
   final double width, height;
   final String? label;
   final bool round;
-  const _Pic({required this.path, required this.width, required this.height, this.label, this.round = false});
+
+  /// no corners and no hairline of its own (it lies inside a paper)
+  final bool square;
+  const _Pic({required this.path, required this.width, required this.height, this.label, this.round = false, this.square = false});
   @override
   State<_Pic> createState() => _PicState();
 }
@@ -341,8 +369,8 @@ class _PicState extends State<_Pic> {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: dark ? _paper.withValues(alpha: _dimDark) : _paper,
-        borderRadius: BorderRadius.circular(widget.round ? short / 2 : short * _corner),
-        border: Border.all(color: _ink),
+        borderRadius: widget.square ? null : BorderRadius.circular(widget.round ? short / 2 : short * _corner),
+        border: widget.square ? null : Border.all(color: _ink),
       ),
       child: child,
     );

@@ -70,37 +70,21 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('苹果')), findsOneWidget);
   });
 
-  for (final th in ['light', 'dark']) {
-    testWidgets('the card back with its picture, $th', (t) async {
-      await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': '"$th"'}, lang: 'id'));
-      final idx = File('$_pack/index.txt');
-      ArtStore.testIndex = idx.existsSync()
-          ? idx.readAsLinesSync().where((l) => l.isNotEmpty).toSet()
-          : {for (final l in [1, 2]) for (final w in app.by(l)) ArtImg.wordPath(w.h)};
-      ArtStore.testRead = _read;
-      // shot() by hand: the picture is decoded (outside the fake clock) once the card shows its back
-      t.view.physicalSize = const Size(412, 892) * 2.625;
-      t.view.devicePixelRatio = 2.625;
-      app.deviceCores = 8;
-      app.go('card');
-      await t.pumpWidget(const XueCiApp());
-      await t.pump(const Duration(milliseconds: 600));
-      final it = app.runner.run!.cur!;
-      expect(ArtImg.hasWord(it.d), isTrue, reason: '${it.d.h} has no picture');
-      app.runner.cardDont(it);
-      await t.pump(const Duration(milliseconds: 100));
-      final b = await t.runAsync(() => ArtStore.I.bytes(ArtImg.wordPath(it.d.h)));
-      await t.pump(const Duration(milliseconds: 50));
-      await t.pump(const Duration(milliseconds: 400));
-      final ctx = t.element(find.byType(ArtImg).first);
-      await t.runAsync(() => precacheImage(MemoryImage(b!), ctx));
-      await t.pump(const Duration(milliseconds: 100));
-      await t.pump(const Duration(milliseconds: 700)); // the fade: one frame starts it, the next ends it
-      expect(find.byType(Image), findsWidgets);
-      await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/art-card-$th.png'));
-      await t.pumpWidget(const SizedBox());
-      await t.pump(const Duration(seconds: 8));
-      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    });
-  }
+  testWidgets('a card back shows no word picture: only some words have one (Josh, 23 Dec 2026)', (t) async {
+    await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': '"light"'}, lang: 'id'));
+    ArtStore.testIndex = {for (final l in [1, 2]) for (final w in app.by(l)) ArtImg.wordPath(w.h)};
+    ArtStore.testRead = _read;
+    t.view.physicalSize = const Size(412, 892) * 2.625;
+    t.view.devicePixelRatio = 2.625;
+    addTearDown(t.view.reset);
+    app.go('card');
+    await t.pumpWidget(const XueCiApp());
+    await t.pump(const Duration(milliseconds: 600));
+    app.runner.cardDont(app.runner.run!.cur!);
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(milliseconds: 700));
+    expect(find.byType(ArtImg), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 8));
+  });
 }

@@ -29,6 +29,7 @@ import 'kit.dart';
 import 'lesson.dart' show loadLesson;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
 import 'lesson/shadow_section.dart' show ShadowSection;
+import 'lesson/story_pics.dart' show StoryDialogue, StoryPic, StoryPics;
 import 'lesson/common.dart' show LessonPic, lessonCanHear, lineCanHear, lessonSay, lessonSmall, lessonStopAudio;
 import 'me_row.dart';
 import 'me_setup.dart' show openMeSheet;
@@ -1279,7 +1280,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
               ),
             switch (_tab) {
               0 => _buildDialogTab(context, th, p, copy, live, ch, l, ready),
-              1 => _buildVocabTab(context, th, p, copy, live, ch),
+              1 => _buildVocabTab(context, th, p, copy, live, ch, l),
               _ => _buildGrammarTab(context, th, p, copy, live, ch),
             },
           ],
@@ -1294,7 +1295,8 @@ class _HskChapterPageState extends State<_HskChapterPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (l != null) ...[
+        // (with story pictures the first of them opens the page)
+        if (l != null && !StoryPics.on(l)) ...[
           LessonPic(sceneId: l.sceneId, place: l.place, height: lessonSmall(context) ? 110 : 150),
           const SizedBox(height: 12),
         ],
@@ -1331,7 +1333,8 @@ class _HskChapterPageState extends State<_HskChapterPage> {
             ],
           ),
           const SizedBox(height: 6),
-          for (var i = 0; i < turns.length; i++)
+          if (l != null && StoryPics.on(l)) StoryDialogue(l, py: _showPinyin, tr: _showTrans),
+          for (var i = l != null && StoryPics.on(l) ? StoryPics.first(l).length : 0; i < turns.length; i++)
             _turn(
               p,
               th,
@@ -1469,15 +1472,19 @@ class _HskChapterPageState extends State<_HskChapterPage> {
     );
   }
 
-  Widget _buildVocabTab(BuildContext context, Th th, Pal p, SyllabusCopy copy, ChapterProgress live, SyllabusChapter ch) {
+  Widget _buildVocabTab(BuildContext context, Th th, Pal p, SyllabusCopy copy, ChapterProgress live, SyllabusChapter ch, Lesson? l) {
     final words = ch.pillarWords;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WordRows([
           for (final w in words)
-            (h: w.h, p: w.p, m: app.m1(w), z: w.z, tr: app.tr(w)),
-        ]),
+            if (l != null && StoryPics.on(l) ? StoryPics.sentence(l, w) : (w.z, app.tr(w)) case (final z, final tr)) (h: w.h, p: w.p, m: app.m1(w), z: z, tr: tr),
+        ], pic: l == null || !StoryPics.on(l) ? null : (h) {
+          final w = words.where((x) => x.h == h).firstOrNull;
+          final m = w == null ? null : StoryPics.of(l, w);
+          return m == null ? null : StoryPic(StoryPics.id(l, m.pic), mark: m, radius: 18, label: app.m1(w!));
+        }),
         // Optional Root Stroke Boost
         if (ch.rootChars.isNotEmpty) ...[
           const SizedBox(height: 6),
@@ -2185,7 +2192,10 @@ class TermLine extends StatelessWidget {
 /// it lives in and the way to write it (mock a3)
 class WordRows extends StatefulWidget {
   final List<({String h, String p, String m, String z, String tr})> words;
-  const WordRows(this.words, {super.key});
+
+  /// the word's place in the chapter's story, over its sentence (null: none)
+  final Widget? Function(String h)? pic;
+  const WordRows(this.words, {super.key, this.pic});
   @override
   State<WordRows> createState() => _WordRowsState();
 }
@@ -2247,7 +2257,11 @@ class _WordRowsState extends State<WordRows> {
               alignment: Alignment.topCenter,
               child: open != i
                   ? const SizedBox(width: double.infinity)
-                  : Padding(
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                      if (widget.pic?.call(w.h) case final x?) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: x),
+                      Padding(
                       padding: const EdgeInsets.fromLTRB(104, 0, 8, 14),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2266,7 +2280,7 @@ class _WordRowsState extends State<WordRows> {
                           WriteBtn(w.h, pinyin: w.p, meaning: w.m, size: 40),
                         ],
                       ),
-                    ),
+                    )]),
             ),
           ],
         ),

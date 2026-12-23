@@ -27,7 +27,7 @@ CHAPTERS = {
     "h1-08": ("home", "ni:phone", "伞 雨"),
     "h1-09": ("classroom", "ni:down liuxiaolu:point:talk wangdan:down:smile", "书 电影"),
     "h1-10": ("home", "ni:phone", "手机 电话"),
-    "h2-01": ("street", "ni:point man:point:smile", "地铁 地图"),
+    "h2-01": ("downtown", "ni:point man:point:smile", "地铁 出租车"),
     "h2-02": ("station", "ni:point clerk:down:smile suhaimi:down:smile", "票 箱子"),
     "h2-03": ("restaurant", "ni:phone aina:wave:happy liuxiaolu:down:smile wangdan:down:smile", "手机 桌子"),
     "h2-04": ("clothes_shop", "ni:hold clerk:down:smile liuxiaolu:point:talk", "衣服 裤子"),
@@ -174,6 +174,16 @@ OFF = {
 # named people the 景 story puts in the scene though the lesson's cast: line leaves them out (for content-curriculum)
 EXTRA: dict[str, dict[str, str]] = {}
 
+# things to find that the place itself holds (a building, the road): no word picture is laid over them
+STANDS = {"downtown": ("地铁", "路", "商场")}
+
+
+
+def drawn(cid, word):
+    """whether the chapter's scene shows this word: a word picture, or a thing the place itself holds"""
+    return word in W or word in STANDS.get(CHAPTERS[cid][0], ())
+
+
 PERSON_S = .94
 NI_S = 1.04          # 你 stands in front, nearer the viewer than the others
 NI_FEET = 238        # 你's feet: at the bottom edge, so a wide crop may cut the legs and never the head
@@ -289,7 +299,7 @@ def compose(cid, spots=None):
     out = [pl.back]
     ppl = people_of(cid)
     if spots:
-        placed = [(w, fx * SW, fy * SH, THING_S) for w, fx, fy in spots if w in W]
+        placed = [(w, fx * SW, fy * SH, THING_S) for w, fx, fy in spots if drawn(cid, w)]
     else:
         placed = [(w,) + tuple(sl) for w, sl in zip([t for t in things.split() if t in W], pl.slots)]
     xs = place_people(pl, ppl, placed)
@@ -309,8 +319,9 @@ def compose(cid, spots=None):
         where.append((k, x / SW, (y - 86 * PERSON_S) / SH, person_box(pl, k, arm, x)))
     # things high on the wall go behind the people, things on tables and counters in front; a lesson's spots on top;
     # 你 nearest of all, in front of everything but the things to find
+    stands = STANDS.get(place_id, ())
     wall = [p for p in placed if p[-1] == "w"]
-    rest = [p for p in placed if p not in wall]
+    rest = [p for p in placed if p not in wall and p[0] not in stands]
     out += [thing(*p[:4]) for p in wall] + back_figs + [pl.front] + figs + [front_fig] + [thing(*p[:4]) for p in rest]
     pts = [(p[0], round(p[1] / SW, 3), round(p[2] / SH, 3)) for p in placed]
     # each person with the box they cover (x0 y0 x1 y1 as 0..1), so a test can check no thing to find sits on them
@@ -336,7 +347,7 @@ def clashes(cid, spots=None):
     """[(word, person)] where a thing to find sits on someone in the picture (QA UR2-4)"""
     pl = PLACES[CHAPTERS[cid][0]]()
     ppl = people_of(cid)
-    placed = [(w, fx * SW, fy * SH) for w, fx, fy in (spots or []) if w in W]
+    placed = [(w, fx * SW, fy * SH) for w, fx, fy in (spots or []) if drawn(cid, w)]
     xs = place_people(pl, ppl, [p + (THING_S,) for p in placed])
     return [(w, k) for w, x, y in placed for (k, arm, _), px in zip(ppl, xs)
             if _on(thing_box(x, y), person_box(pl, k, arm, px))]
@@ -349,14 +360,14 @@ def fit_spots(cid, spots):
     ppl = people_of(cid)
     cur = [list(s) for s in spots]
     for _ in range(3):
-        placed = [(w, x * SW, y * SH, THING_S) for w, x, y in cur if w in W]
+        placed = [(w, x * SW, y * SH, THING_S) for w, x, y in cur if drawn(cid, w)]
         xs = place_people(pl, ppl, placed)
         boxes = [person_box(pl, k, arm, px) for (k, arm, _), px in zip(ppl, xs)]
         moved = False
         for i, (w, x, y) in enumerate(cur):
-            if w not in W:
+            if not drawn(cid, w):
                 continue
-            others = [(ox * SW, oy * SH) for j, (ow, ox, oy) in enumerate(cur) if j != i and ow in W]
+            others = [(ox * SW, oy * SH) for j, (ow, ox, oy) in enumerate(cur) if j != i and drawn(cid, ow)]
 
             def bad(fx, fy):
                 if not (BAND_X[0] <= fx <= BAND_X[1] and BAND_Y[0] <= fy <= BAND_Y[1]):

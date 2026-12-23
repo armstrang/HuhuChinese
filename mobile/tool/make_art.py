@@ -2,9 +2,10 @@
 models. The drawings live in mobile/tool/artlib/ (cast, places, word pictures).
 
     python3 mobile/tool/make_art.py              writes the SVG sources (committed) into content/art/:
-                                                 cast/, scenes/ (one per chapter), words/, manifest.tsv,
+                                                 cast/, scenes/ (one per chapter), panels/ (the chapters' story and
+                                                 pattern pictures, artlib/panels.py), words/, manifest.tsv,
                                                  LICENSES.tsv, scene_spots.tsv, words_todo.tsv
-    python3 mobile/tool/make_art.py --render     renders them to WebP (words 256 px, scenes 720 px, cast 256 px)
+    python3 mobile/tool/make_art.py --render     renders them to WebP (words 256 px, scenes 720 px, panels 900 px, cast 256 px)
                                                  into the art pack's assets (git-ignored build output):
                                                  mobile/android/art_pack/src/main/assets/art/ + index.txt
     python3 mobile/tool/make_art.py --check      every manifest entry has a licence, no SVG holds text; every scene
@@ -33,13 +34,14 @@ LESSON = os.path.join(ROOT, 'content', 'lesson')
 from artlib import words_food, words_things, words_world, words_people, words_do  # noqa: E402,F401 (registers)
 from artlib.cast import person, face, huhu, NAMED, NI, SHIYOU, CAST  # noqa: E402
 from artlib.ink import svg, fmt, tr  # noqa: E402
-from artlib.scenes import CHAPTERS, OFF, EXTRA, UNNAMED, compose, clashes, fit_spots, people_of, BAND_X, BAND_Y  # noqa: E402
+from artlib.scenes import CHAPTERS, OFF, EXTRA, UNNAMED, compose, clashes, drawn as is_drawn, fit_spots, people_of, BAND_X, BAND_Y  # noqa: E402
+from artlib.panels import PANELS, PW, PH, who as panel_who  # noqa: E402
 from artlib.places import PLACES  # noqa: E402
 from artlib.wordbase import W  # noqa: E402
 
 SOURCE = 'karya sendiri'
 LICENCE = 'own work (Huhu Chinese), drawn in code by mobile/tool/make_art.py; no third-party assets'
-WORD_PX, SCENE_PX, CAST_PX = 256, 720, 256
+WORD_PX, SCENE_PX, CAST_PX, PANEL_PX = 256, 720, 256, 900
 WORD_BOX = 100
 SCENE_W, SCENE_H = 360, 240
 MAX_LEVEL = 6  # words past this level are never named here
@@ -153,12 +155,37 @@ def scene_problems():
         for w, k in clashes(cid, spots.get(cid)):
             problems.append(f'{cid}: {w} sits on {k} (make_art.py --fit-spots)')
         for w, x, y in spots.get(cid, []):
-            if w in W and not (BAND_X[0] <= x <= BAND_X[1] and BAND_Y[0] <= y <= BAND_Y[1]):
+            if is_drawn(cid, w) and not (BAND_X[0] <= x <= BAND_X[1] and BAND_Y[0] <= y <= BAND_Y[1]):
                 problems.append(f'{cid}: {w} at {x} {y} is outside the band (make_art.py --fit-spots)')
     return problems
 
 
 BOARD_W, BOARD_H, BOARD_TOP = 400, 136, 96  # the row of six: from above the tallest hair to below the feet
+
+
+FIXED_CAST = ('huhu', 'wangdan', 'liuxiaolu', 'suhaimi', 'zhengximo', 'aina')
+STORY_PEOPLE = 3
+
+
+def panel_problems():
+    """story pictures (Josh, 23 Dec 2026): one to three characters in each, everybody of the chapter's cast: has a turn,
+    and over a finished level each of the fixed cast is seen (zhengximo, the office manager, from HSK 4)"""
+    problems, casts, seen = [], lesson_casts(), {}
+    for pid in PANELS:
+        cid, there = pid.rsplit('-', 1)[0], panel_who(pid)
+        if not 1 <= len(there) <= STORY_PEOPLE:
+            problems.append(f'{pid}: {len(there)} characters, wanted 1 to {STORY_PEOPLE}')
+        seen.setdefault(cid, set()).update(there)
+    for cid, there in seen.items():
+        problems += [f'{cid}: {k} is in cast: but in no story picture' for k in casts.get(cid, ())
+                     if k not in there and not any(t.startswith(k + '-') for t in there)]
+    for lv in sorted({c[1] for c in casts}):
+        chs = [c for c in casts if c[1] == lv]
+        if all(c in seen for c in chs):
+            there = set().union(*(seen[c] for c in chs))
+            problems += [f'HSK {lv}: {k} is in no story picture' for k in FIXED_CAST
+                         if k not in there and not (k == 'zhengximo' and int(lv) < 4)]
+    return problems
 
 
 def cast_board():
@@ -214,7 +241,10 @@ def sources():
     cast_rows = [(cid, CHAPTERS[cid][0], ' '.join(k for k, _, _ in people_of(cid)),
                   '; '.join(f'{k}: {why}' for k, why in OFF.get(cid, {}).items()),
                   '; '.join(f'{k}: {why}' for k, why in EXTRA.get(cid, {}).items())) for cid in CHAPTERS]
-    no_art = [(cid, w) for cid in CHAPTERS for w, _, _ in spots.get(cid, []) if w not in W]
+    no_art = [(cid, w) for cid in CHAPTERS for w, _, _ in spots.get(cid, []) if not is_drawn(cid, w)]
+    for k, f in PANELS.items():  # the chapters' story and pattern pictures
+        files[f'panels/{k}.svg'] = svg(f(), PW, PH)
+        rows.append((k, '', f'panels/{k}.svg'))
     words = vocab()
     known = {w['h']: w for w in sorted(words, key=lambda w: (-w['l'], not w.get('k')))}  # the lowest level, the main reading
     for h in W:
@@ -227,7 +257,7 @@ def sources():
 
 def write_sources():
     files, rows, spot_rows, todo, cast_rows, no_art = sources()
-    for sub in ('cast', 'scenes', 'words'):
+    for sub in ('cast', 'scenes', 'panels', 'words'):
         d = os.path.join(ART, sub)
         os.makedirs(d, exist_ok=True)
         for fn in os.listdir(d):  # a word dropped from the drawings leaves no stale file behind
@@ -273,7 +303,7 @@ def write_sources():
         if p.startswith('words/'):
             by_level[i] = by_level.get(i, 0) + 1
     print(f'art: {nw} word pictures ({", ".join(f"{k} {v}" for k, v in sorted(by_level.items()))}), '
-          f'{len(ssz)} scenes, {sum(1 for p in files if p.startswith("cast/"))} cast; '
+          f'{len(ssz)} scenes, {sum(1 for p in files if p.startswith("cast/"))} cast, {len(PANELS)} story pictures; '
           f'word SVG {sizes[0]}-{sizes[-1]} B (median {sizes[len(sizes) // 2]}), '
           f'scene SVG {ssz[0]}-{ssz[-1]} B (median {ssz[len(ssz) // 2]}); {len(todo)} HSK 1-3 n/v with no picture yet')
     return check()
@@ -303,7 +333,7 @@ def check():
                 problems.append(f'{cols[2]}: links or embeds another picture')
             if cols[0].startswith('L') and int(cols[0][1:]) > MAX_LEVEL:
                 problems.append(f'{cols[2]}: word level')
-    problems += scene_problems()
+    problems += scene_problems() + panel_problems()
     for fn in ('manifest.tsv', 'LICENSES.tsv', 'scene_spots.tsv', 'words_todo.tsv', 'scene_cast.tsv', 'spots_no_art.tsv'):
         p = os.path.join(ART, fn)
         if os.path.isfile(p):
@@ -347,7 +377,7 @@ def render(soft=False, out=PACK):
     for cols in rows:
         rel = cols[2]
         kind = rel.split('/')[0]
-        px = SCENE_PX if kind == 'scenes' else WORD_PX if kind == 'words' else CAST_PX
+        px = SCENE_PX if kind == 'scenes' else PANEL_PX if kind == 'panels' else WORD_PX if kind == 'words' else CAST_PX
         with open(os.path.join(ART, rel), encoding='utf-8') as g:
             png = to_png(cairosvg, g.read(), px)
         img = Image.open(io.BytesIO(png)).convert('RGB')

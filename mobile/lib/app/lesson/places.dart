@@ -14,6 +14,7 @@ const artPlaceNames = <String, Map<String, String>>{
   'home': {'id': 'Rumah', 'en': 'Home', 'th': 'บ้าน', 'vi': 'Nhà', 'zh': '家'},
   'bedroom': {'id': 'Kamar tidur', 'en': 'Bedroom', 'th': 'ห้องนอน', 'vi': 'Phòng ngủ', 'zh': '卧室'},
   'street': {'id': 'Jalan', 'en': 'Street', 'th': 'ถนน', 'vi': 'Đường phố', 'zh': '街上'},
+  'downtown': {'id': 'Jalan', 'en': 'Street', 'th': 'ถนน', 'vi': 'Đường phố', 'zh': '街上'},
   'station': {'id': 'Stasiun', 'en': 'Station', 'th': 'สถานี', 'vi': 'Nhà ga', 'zh': '车站'},
   'airport': {'id': 'Bandara', 'en': 'Airport', 'th': 'สนามบิน', 'vi': 'Sân bay', 'zh': '机场'},
   'park': {'id': 'Taman', 'en': 'Park', 'th': 'สวนสาธารณะ', 'vi': 'Công viên', 'zh': '公园'},

@@ -68,10 +68,7 @@ class _WordRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (ArtImg.hasWord(w))
-                ClipRRect(borderRadius: BorderRadius.circular(12), child: ArtImg.word(w, size: pic))
-              else
-                Container(
+              Container(
                   width: pic,
                   height: pic,
                   alignment: Alignment.center,
@@ -88,8 +85,7 @@ class _WordRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // the hanzi is in the picture's place while the art is missing: then the pinyin alone
-                    Text(ArtImg.hasWord(w) ? '${w.h}  ${w.p}' : w.p, style: F.s(17, family: F.hz, w: FontWeight.w600, c: p.fg)),
+                    Text(w.p, style: F.s(17, family: F.hz, w: FontWeight.w600, c: p.fg)),
                     Text(app.m1(w), maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(13.5, c: p.soft, h: 1.3)),
                   ],
                 ),

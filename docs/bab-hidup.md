@@ -103,6 +103,9 @@ pair: 遇到 见到                              confusable pair(s) for the quiz
 story: 汉字 question | pinyin | id | en | th | vi | A=… | B=… | C=… | ans  quiz item 7 (story understanding),
                                             options are short hanzi phrases, `ans` = A/B/C
 allow: 词                                    words above the level allowed in this block (rare)
+see: 2 | 对的句子 | 错 | 错 | id | en | th | vi        # a question on story picture 1–4: the first sentence is what it shows, then why (≥2 a chapter)
+patpic: 汉字 | pinyin | id | en | th | vi              # the phrase of pattern picture p1, p2, p3 (three lines, in order)
+mark: 词 | 3 0.53 0.42 0.19 0.18 | own             # where a word is seen: picture, ring centre x y (0–1), rx ry (parts of the width); no numbers = the whole picture; own = read its own example
 pickpic: h1-02:0:ex | 汉字 | pinyin | A=词 | B=词 | C=词 | ans | id | en | th | vi
                                             picture items (content v2, plan v8): listen, then pick the picture. The
                                             line is one of the chapter's dialogue lines (talk:turn:zh|ex, turn 4 = the

@@ -124,7 +124,8 @@ void main() {
         final m = RegExp(r'^spot:\s*(\S+)\s*\|\s*([\d.]+)\s+([\d.]+)').firstMatch(l);
         if (m == null) continue;
         final key = '$ch ${m.group(1)}';
-        if (!File('../content/art/words/${hex(m.group(1)!)}.svg').existsSync()) {
+        // (a thing the place itself holds, such as a building, is drawn without a word picture: scenes.py STANDS)
+        if (!drawn.containsKey(key) && !File('../content/art/words/${hex(m.group(1)!)}.svg').existsSync()) {
           if (!noArt.contains(key)) unlisted.add(key);
           continue;
         }

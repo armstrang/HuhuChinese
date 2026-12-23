@@ -27,7 +27,7 @@ import '../answer_room.dart';
 import '../live.dart' show PaperLight;
 import '../../app/grammar.dart' show GPoint;
 import '../theme.dart';
-import '../motion.dart' show calmOf;
+import '../motion.dart' show calmOf, fadeThrough, throughIn, throughOut, topStack;
 import '../word_ui.dart' show speakErrText, speakScore;
 import 'motion_fx.dart';
 import 'common.dart';
@@ -36,7 +36,8 @@ import 'shadow_step.dart' show lessonLooked;
 import 'say_line.dart';
 import 'scene_find.dart';
 import 'pic_items.dart';
-import '../art_img.dart' show ArtImg;
+import '../art_img.dart' show ArtImg, ArtStore;
+import 'story_pics.dart';
 
 /// after this many scored tries of a line of 仿 the learner may go on under 80 (audit 22 Dec 2026: one line under 80
 /// locked the lesson for good); the line keeps its score and comes back in 回 the next day
@@ -58,7 +59,8 @@ class StageOutcome {
 }
 
 /// where a stage stands: its opening, the 法 card, the questions, the listening, the result
-enum StagePhase { intro, card, run, listen, result }
+/// (识 with story pictures: [seen], the new words one by one in the story)
+enum StagePhase { intro, seen, card, run, listen, result }
 
 /// what a stage tells its page: whether it is on its way (the head is then ✕, the steps as a line, the count), the
 /// question it is at, and how much of the stage is done (0–1)
@@ -234,10 +236,11 @@ class StageScreenState extends State<StageScreen> {
                   (x.kind != QKind.dict || lessonCanHear()) &&
                   (x.kind != QKind.picHear || lessonCanHear()) &&
                   // a find in the picture needs the picture (Play may not have fetched it yet)
+                  (x.kind != QKind.see || ArtStore.I.has(ArtImg.panelPath(x.claim))) &&
                   (x.kind != QKind.scene || ArtImg.hasScene(l.sceneId)))
                 x,
           ], seed: seed)
-        : ChapterQuiz.stage(app, l, s, seed: seed, canHear: lessonCanHear(), canSee: ArtImg.hasScene(l.sceneId));
+        : ChapterQuiz.stage(app, l, s, seed: seed, canHear: lessonCanHear(), canSee: ArtImg.hasScene(l.sceneId), pics: StoryPics.on(l));
   }
 
   void _start() {
@@ -251,15 +254,48 @@ class StageScreenState extends State<StageScreen> {
       if (s == LStage.dengar) {
         phase = StagePhase.listen;
         shown = 1;
+      } else if (s == LStage.kata && phase == StagePhase.intro && seenWords.isNotEmpty) {
+        phase = StagePhase.seen;
+        seenAt = 0;
       } else if (s == LStage.pola && phase == StagePhase.intro && l.pattern != null) {
         phase = StagePhase.card;
       } else {
         phase = StagePhase.run;
       }
     });
+    if (phase == StagePhase.seen) _sayWord();
     if (phase == StagePhase.listen) _playLine(0);
     if (phase == StagePhase.run) _play();
   }
+
+  /// the new words met in the story's pictures before they are asked (none without the pictures)
+  late final List<Word> seenWords = [
+    if (!reviewing && StoryPics.on(l)) ...l.newWords.where((w) => StoryPics.of(l, w) != null).take(ChapterQuiz.kataMost * 2),
+  ];
+  int seenAt = 0;
+  void _sayWord() {
+    if (lessonCanHear()) lessonSay(seenWords[seenAt].h, py: seenWords[seenAt].p);
+  }
+
+  void _seenNext() {
+    if (seenAt + 1 >= seenWords.length) return _toRun();
+    setState(() => seenAt++);
+    _sayWord();
+  }
+
+  Widget _seen(BuildContext context) => _fixed(
+    top: [
+      const SizedBox(height: 4),
+      AnimatedSwitcher(
+        duration: throughIn(context),
+        reverseDuration: throughOut(context),
+        layoutBuilder: topStack,
+        transitionBuilder: fadeThrough,
+        child: WordSeen(l, seenWords[seenAt], key: ValueKey(seenAt), tall: math.max(0, widget.room - 104)),
+      ),
+    ],
+    low: [LMain(label: app.t.lsNext, onTap: _seenNext)],
+  );
 
   void _toRun() {
     setState(() => phase = StagePhase.run);
@@ -559,6 +595,7 @@ class StageScreenState extends State<StageScreen> {
   StageView get _view => switch (phase) {
     StagePhase.intro => const StageView(slim: true),
     StagePhase.card => const StageView(slim: true),
+    StagePhase.seen => StageView(slim: true, i: seenAt + 1, n: seenWords.length),
     StagePhase.listen => StageView(
       slim: true,
       i: math.min(shown, l.dialogue.length),
@@ -585,6 +622,7 @@ class StageScreenState extends State<StageScreen> {
     }
     return switch (phase) {
       StagePhase.intro => _intro(context),
+      StagePhase.seen => _seen(context),
       StagePhase.card => _card(context),
       StagePhase.listen => _listen(context),
       StagePhase.run => _run(context),
@@ -723,7 +761,7 @@ class StageScreenState extends State<StageScreen> {
     };
     final first = l.dialogue.firstOrNull;
     final hear = first != null && lineCanHear(first);
-    final words = s == LStage.kata ? l.newWords.take(ChapterQuiz.kataMost * 2).toList() : const <Word>[];
+    final words = s == LStage.kata && seenWords.isEmpty ? l.newWords.take(ChapterQuiz.kataMost * 2).toList() : const <Word>[];
     return _fixed(
       top: [
         SkySay(_name, sub: '$say'),
@@ -820,6 +858,10 @@ class StageScreenState extends State<StageScreen> {
             ),
           ),
         ),
+        if (StoryPics.on(l)) ...[
+          PatternPics(l, py: pyAid == Aid.always || pyAid == Aid.tapFree, tr: trAid != Aid.none),
+          const SizedBox(height: 14),
+        ],
         Paper(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
           child: Column(
@@ -876,24 +918,67 @@ class StageScreenState extends State<StageScreen> {
 
   // ---------------------------------------------------------------- 听: the dialogue, one line at a time
 
+  /// with story pictures one exchange stands on the page at a time: its picture and its lines
+  bool _with(int k) {
+    if (!StoryPics.on(l)) return true;
+    final d = l.dialogue[k], at = l.dialogue[math.min(shown, l.dialogue.length) - 1];
+    if (d.talkId != at.talkId) return false;
+    return d.talkId != l.dialogue.first.talkId || StoryPics.ofTurn(d) == StoryPics.ofTurn(at);
+  }
+
+  /// line [k] opens a new picture of the first dialogue's story
+  bool _opens(int k) {
+    final d = l.dialogue[k];
+    if (d.talkId != l.dialogue.first.talkId) return false;
+    return k == 0 || StoryPics.ofTurn(l.dialogue[k - 1]) != StoryPics.ofTurn(d);
+  }
+
   Widget _listen(BuildContext context) {
-    final p = Th.of(context).p;
     final t = app.t;
     final all = shown >= l.dialogue.length;
-    return _page(
+    return (StoryPics.on(l) ? _fixed : _page)(
       top: [
-        _askRow(context, _name),
-        const SizedBox(height: 12),
-        if (!l.dialogue.every(lineCanHear))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(t.lsNoVoice, style: F.s(13.5, c: p.soft, h: 1.4)),
+        // written on the painting: its own ink
+        SkyZone(
+          child: Builder(
+            builder: (c) {
+              final sk = Th.of(c).p;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      ExcludeSemantics(child: Text(stageSeals[s.index], textScaler: TextScaler.noScaling, style: F.s(20, family: F.brush, c: sk.fg, h: 1))),
+                      const SizedBox(width: 9),
+                      Expanded(child: Text(_name, style: F.s(16, c: sk.fg, h: 1.3))),
+                    ],
+                  ),
+                  if (!l.dialogue.every(lineCanHear))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(t.lsNoVoice, style: F.s(14, c: sk.fg, h: 1.4)),
+                    ),
+                ],
+              );
+            },
           ),
-        for (var k = 0; k < math.min(shown, l.dialogue.length); k++)
+        ),
+        const SizedBox(height: 12),
+        for (var k = 0; k < math.min(shown, l.dialogue.length); k++) if (_with(k)) ...[
+          // the picture of an exchange comes in with its first line
+          if (StoryPics.on(l) && _opens(k))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: SpringIn(
+                key: ValueKey('pic$k'),
+                child: StoryPic(StoryPics.id(l, StoryPics.ofTurn(l.dialogue[k])), radius: 24, label: l.dialogue[k].tr),
+              ),
+            ),
           SpringIn(
             key: ValueKey('ln$k'),
             child: _line(context, l.dialogue[k], dengarKey + k, onPlay: lineCanHear(l.dialogue[k]) ? () => _playLine(k) : null),
           ),
+        ],
       ],
       low: [LMain(label: all ? t.lsListenDone : t.lsListenNext, onTap: _listenNext)],
     );
@@ -931,6 +1016,7 @@ class StageScreenState extends State<StageScreen> {
       QKind.picHear => t.lsQPicHear,
       QKind.notice => t.lsQNotice,
       QKind.picBuild => t.lsQPicBuild,
+      QKind.see => app.dna.seeWhat,
     };
   }
 
@@ -1074,7 +1160,9 @@ class StageScreenState extends State<StageScreen> {
               NoticeDoc(notice),
               const SizedBox(height: 12),
               Text(q.ask, style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.4)),
-            ] else if (q.kind == QKind.picBuild)
+            ] else if (q.kind == QKind.see)
+              StoryPic(q.claim, radius: 24, height: widget.room < 560 ? 130 : null)
+            else if (q.kind == QKind.picBuild)
               PicBuildCue(pic: q.claim, word: q.ask)
             else if (q.kind == QKind.scene)
               const SizedBox.shrink()
@@ -1613,6 +1701,11 @@ class _Why extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (x.kind == QKind.see)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: SizedBox(width: 160, child: StoryPic(x.claim, radius: 14)),
+              ),
             if (ask.isNotEmpty) Text(ask, style: F.s(16, family: askHan ? F.hz : F.ui, c: p.soft, h: 1.4)),
             if (this.p != null && hanRight && ChapterQuiz.partOf(x.kind) == 3)
               KeyLine(right, this.p!, size: 20)

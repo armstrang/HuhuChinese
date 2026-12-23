@@ -160,6 +160,18 @@ def street():
     return Place(back, "", stand=(90, 180, 250), floor=222, slots=[(170, 206, 64), (320, 206, 56)], sky=True)
 
 
+def downtown():
+    """the street where the way is asked (h2-01): the subway entrance and the mall stand on the ground"""
+    from .panels import houses, mall, metro
+    back = (rect(-4, -4, SW + 8, 160, "#E6EEF3", 0, 0.1)
+            + houses(((-6, 44, 70, "#E7D8C2"), (46, 42, 104, "#D9E3EC"), (92, 36, 74, "#EBD3CB"), (336, 40, 90, "#E7D8C2")), 150)
+            + mall(134, 150, 112, 108) + metro(254, 150, 1.12)
+            + rect(-4, 150, SW + 8, 40, "#B9B2AC", 0, 0.1) + line("M0 150H360")
+            + "".join(line(f"M{x} 170H{x + 20}", 3, WHITE) for x in range(10, 360, 46))
+            + rect(-4, 190, SW + 8, 60, "#E3DACB", 0, 0.1) + line("M0 190H360"))
+    return Place(back, "", stand=(90, 180, 250), floor=228, slots=[(290, 124, 40), (320, 206, 56)], sky=True)
+
+
 def station():
     board = rect(110, 22, 140, 44, INK, 4, 1) + "".join(rect(122, 32 + i * 10, 116 - (i % 2) * 30, 5, c, 1, 0.1)
                                                         for i, c in enumerate((SUN, WHITE, WHITE)))
@@ -426,7 +438,7 @@ def village():
     return Place(back, "", stand=(90, 170, 260), floor=222, slots=[(150, 204, 44), (330, 206, 40)], sky=True)
 
 
-PLACES = {f.__name__: f for f in (classroom, restaurant, cafe, shop, clothes_shop, home, bedroom, street, station,
+PLACES = {f.__name__: f for f in (classroom, restaurant, cafe, shop, clothes_shop, home, bedroom, street, downtown, station,
                                   airport, park, bank, hospital, pharmacy, barber, gym, cinema, hotel, post_office,
                                   office, meeting, library, repair, stage, green_city, heritage, lab, corridor, studio,
                                   shoe_shop, hotel_room, kitchen, pantry, service_hall, mall, village)}

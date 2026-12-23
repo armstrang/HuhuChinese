@@ -244,9 +244,13 @@ def _legs(p, legs):
             + ell(-7.5, -1, 7, 3, sh, 1.4) + ell(7.5, -1, 7, 3, sh, 1.4))
 
 
+SEEN = []  # who was drawn since it was last cleared (panels.who)
+
+
 def person(k, x=0, y=0, s=1.0, arm="down", legs="stand", mood="smile", flip=False, bust=False, hold=""):
     """character k with the feet at (x, y); bust = waist up (behind a desk or counter); hold = a drawing put in
     the hands (centred at the hands, drawn in person units)"""
+    SEEN.append("ni" if k.startswith("ni-") else k)
     p = CAST[k]
     out = [_hair_back(k, p["hair"])]
     sit = legs == "sit"
@@ -326,6 +330,7 @@ def _huhu_head():
 
 def huhu(x=0, y=0, s=1.0, pose="sit", flip=False):
     """Huhu sitting (or waving) with its bottom at (x, y); about 56 units tall at s = 1"""
+    SEEN.append("huhu")
     tail = path("M16 -6Q30 -4 31 -16Q32 -24 26 -26", "none", 6.4) + line("M16 -6Q30 -4 31 -16Q32 -24 26 -26", 3.6,
                                                                           H_OR)
     body = (shadow(0, 0, 20, 3) + tail
