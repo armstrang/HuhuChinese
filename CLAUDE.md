@@ -267,9 +267,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     `make_art.py --marks h1-01` prints the `mark:` lines; a word nobody can point at gets the picture without a ring) (360×200; signs = hanzi of the chapter as outlines, `sign()`, cut once into `glyphs.json`), plus in
     `content/lesson`: ≥2 `see:` questions, 3 `patpic:` phrases and a `mark:` for each word its dialogue does not say (or says in another
     sense: `| own`). `make_lesson.py` refuses a chapter with half a set and writes `pics` = the levels whose chapters are ALL done: only those
-    show them (`StoryPics.on`, `ui/lesson/story_pics.dart`; `StoryPics.preview` in tests). Done and shown: HSK 1, 2, 3 and 4 (24 Dec 2026); then HSK 5–6.
+    show them (`StoryPics.on`, `ui/lesson/story_pics.dart`; `StoryPics.preview` in tests). Done and shown: HSK 1 to 5 (24 Dec 2026); then HSK 6.
     **From HSK 3 a chapter has eleven**: `-5…-8` follow its second dialogue (`Lesson.second`: on the chapter page under its title, and over the
-    role play of the revisit; the 听 stage keeps dialogue 1). Drawn in `panels_h3a…d.py`, `panels_h4a…d.py` (from HSK 4 on `from .sets import *` = every shared piece; the manager 郑希墨 is `boss()`). A word one can't point at stands in `PLAIN` (stagekit): its
+    role play of the revisit; the 听 stage keeps dialogue 1). Drawn in `panels_h3a…d.py`, `panels_h4a…d.py`, `panels_h5a…d.py` (from HSK 4 on `from .sets import *` = every shared piece, HSK 5 `from .sets5 import *` = those and more: office, screens, signs, robot, bins; the manager 郑希墨 is `boss()`). A word one can't point at stands in `PLAIN` (stagekit): its
     picture without a ring. A word the line uses in another sense (长 in 多长时间) gets a scene of its own meaning and `own=True`.
     Screens: chapter page (`StoryDialogue`), 识 (`WordSeen`, the new words before their questions), 听 (one exchange a page), 法
     (`PatternPics`), `QKind.see` in 法 and 懂 (one card: the picture, the question on the paper under it). **Sound only where it teaches** (Josh): lines and new words are tapped to be heard; picture
