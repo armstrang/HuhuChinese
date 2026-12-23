@@ -1258,7 +1258,8 @@ class _Today extends StatelessWidget {
     final Widget line = due
         ? Press(
             onTap: () => rvCh != null ? LessonNav.open(app, rvCh.id, revisit: true) : LessonNav.open(app, rqCh!.id, review: true),
-            label: rvCh != null ? t.lsBackTo(rvCh.titleOf(app.lang)) : rqText,
+            // which chapter it comes from is said, not written: the line stays one line (Josh, mock s4)
+            label: rvCh != null ? t.lsBackTo(rvCh.titleOf(app.lang)) : '$rqText, ${rqCh!.titleOf(app.lang)}',
             child: ConstrainedBox(
               // audit 14 Dec: 48 dp to tap, two lines for long translated titles
               constraints: const BoxConstraints(minHeight: 48),

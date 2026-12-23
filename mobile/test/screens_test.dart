@@ -512,10 +512,8 @@ void runs() {
     await t.pump(const Duration(milliseconds: 600));
     app.openSettings!(navKey.currentContext!);
     await t.pump(const Duration(milliseconds: 800));
-    expect(find.text(app.t.ttsManT), findsOneWidget);
-    await t.ensureVisible(find.text(app.t.ttsManT));
-    await t.pump(const Duration(milliseconds: 300));
-    t.widget<SRow>(find.ancestor(of: find.text(app.t.ttsManT), matching: find.byType(SRow)).first).onTap!();
+    await t.pump(const Duration(milliseconds: 800));
+    await t.tap(find.text(app.dna.sVoice));
     for (var i = 0; i < 4; i++) {
       await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
       await t.pump(const Duration(milliseconds: 200));

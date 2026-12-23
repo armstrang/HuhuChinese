@@ -18,7 +18,8 @@ import '../app/speech.dart';
 import '../app/native.dart';
 import '../app/speaking_i18n.dart';
 import '../i18n/l10.dart';
-import 'calm_kit.dart' show QuietLink;
+import 'calm_kit.dart';
+import 'focus.dart' show backFrom;
 import 'glass.dart';
 import 'kit.dart';
 import 'sky.dart';
@@ -39,114 +40,6 @@ const privacyUrl = 'https://armstrang.github.io/HuhuChinese/privacy/';
 const termsUrl = 'https://armstrang.github.io/HuhuChinese/terms/';
 
 // ---------------------------------------------------------------- shared pieces
-/// a group of rows with a small caps heading
-class SGroup extends StatelessWidget {
-  final String title;
-  final List<Widget> children;
-  const SGroup(this.title, this.children, {super.key});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 6),
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: F.s(18, family: F.news, w: FontWeight.w500, c: p.fg),
-              ),
-            ),
-          ),
-          // one glass for the group, hairlines between the rows
-          Glass(
-            radius: 22,
-            solid: true,
-            child: GlassFlat(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < children.length; i++) ...[
-                    if (i > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 16, right: 16),
-                        child: Container(height: 1, color: p.fgA(p.dark ? .08 : .07)),
-                      ),
-                    children[i],
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// a settings row: icon, title (and a line under it), a chevron
-class SRow extends StatelessWidget {
-  final Widget? icon;
-  final String title;
-  final String? sub;
-  final Widget? subW;
-  final String chev;
-  final VoidCallback? onTap;
-  final Widget? trailing;
-  const SRow({
-    super.key,
-    this.icon,
-    required this.title,
-    this.sub,
-    this.subW,
-    this.chev = '›',
-    this.onTap,
-    this.trailing,
-  });
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    return Press(
-      onTap: onTap,
-      scale: .985,
-      label: sub != null ? '$title, $sub' : title,
-      child: Glass(
-        solid: true,
-        radius: 18,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 32),
-          child: Row(
-            children: [
-              if (icon != null) ...[icon!, const SizedBox(width: 12)],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      style: F.s(15, w: FontWeight.w700, c: p.fg, h: 1.3),
-                    ),
-                    if (subW != null) subW! else if (sub != null) Text(sub!, style: F.s(13, c: p.soft, h: 1.35)),
-                  ],
-                ),
-              ),
-              ?trailing,
-              const SizedBox(width: 8),
-              Text(chev, style: F.s(18, c: p.mute, h: 1)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// a segmented choice (theme, effects)
 class Seg extends StatelessWidget {
   final List<(String, String, Widget?)> options; // value, label, icon
@@ -245,55 +138,24 @@ String bkLastLine() {
 }
 
 // ---------------------------------------------------------------- Settings
-void openSettings(BuildContext context) {
-  openSheet(context, name: 'settings', (c) => const _Settings());
-}
+/// Settings is a page of its own (Josh, 23 Dec 2026, mock s1): one row a choice with what is chosen now at its end; what
+/// needs more room opens in a sheet
+void openSettings(BuildContext context) => app.go('settings');
 
-class _Settings extends StatefulWidget {
-  const _Settings();
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
   @override
-  State<_Settings> createState() => _SettingsState();
+  State<SettingsScreen> createState() => _SettingsState();
 }
 
-class _SettingsState extends State<_Settings> {
-  bool langOpen = false;
-  bool voiceOpen = false;
-  bool manOpen = false;
-  bool _loadingVoices = false;
-
-  /// rows that open another sheet or screen close Settings first, so sheets never stack
-  void from(VoidCallback f) {
-    final nav = Navigator.of(context);
-    final ctx = nav.context;
-    nav.pop();
+class _SettingsState extends State<SettingsScreen> {
+  /// what plays over Home (the opening, the tours): Home first
+  void _home(void Function(BuildContext) f) {
+    app.go('home');
+    final ctx = Navigator.of(context).context;
     Future.microtask(() {
-      if (ctx.mounted) f();
+      if (ctx.mounted) f(ctx);
     });
-  }
-
-  String _nearestRateKey(double rate) {
-    var best = ttsRates[1];
-    var bestDiff = (rate - best).abs();
-    for (final r in ttsRates) {
-      final d = (rate - r).abs();
-      if (d < bestDiff) {
-        best = r;
-        bestDiff = d;
-      }
-    }
-    return best.toString();
-  }
-
-  Future<void> _toggleVoices() async {
-    final next = !voiceOpen;
-    setState(() {
-      voiceOpen = next;
-      if (next) _loadingVoices = true;
-    });
-    if (next) {
-      await app.loadTtsVoices();
-      if (mounted) setState(() => _loadingVoices = false);
-    }
   }
 
   void _flipQuizAuto() {
@@ -304,347 +166,347 @@ class _SettingsState extends State<_Settings> {
     setState(() {});
   }
 
+  void _flipSfx() {
+    Hx.tick();
+    app.setSfx(!app.sfx);
+    if (app.sfx) app.playSfx('ok');
+    setState(() {});
+  }
+
+  String _goal() {
+    final g = app.lm.goal;
+    return g != null && g['t'] == 'exam' ? 'HSK ${g['lv']}' : app.goalChip();
+  }
+
+  (String, Color?) _backup(Pal p) {
+    final ds = app.driveSync.state;
+    if (ds.syncing) return (SpeakingCopy(app.lang).bkDriveSyncing, null);
+    if (ds.connected && ds.lastSyncMs > 0 && !ds.pendingUpload) return ('Google Drive', null);
+    final a = app.bkAge();
+    return (a == null ? app.dna.sBackupNone : app.dna.sDays(a), app.bkDue() ? p.sky.primary : null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    final t = app.t, d = app.dna;
+    final voiceOk = !Native.I.isAndroid || Native.I.ttsNow == 'ready';
+    final speeds = t.ttsSpeedL;
+    final si = ttsRates.indexOf(_nearestRate(app.ttsRate));
+    return CalmPage(
+      title: t.setT,
+      onBack: () => backFrom(context),
+      children: [
+        SkyBlock(
+          padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+                child: Semantics(header: true, child: Text(t.theme, style: F.s(16, w: FontWeight.w700, c: p.soft))),
+              ),
+              const ThemeSwatches(),
+            ],
+          ),
+        ),
+        _SetGroup(t.setStudy, [
+          _SetRow(d.sGoal, value: _goal(), onTap: () => app.openGoal?.call(context, false)),
+          _SetRow(d.sLang, value: t.name, onTap: () => _langSheet(context)),
+          _SetRow(
+            d.sVoice,
+            value: !voiceOk ? d.sVoiceNone : (si >= 0 && si < speeds.length ? L10.text(speeds[si]) : ''),
+            ink: voiceOk ? null : p.sky.primary,
+            onTap: () => _voiceSheet(context),
+          ),
+          if (app.canListen)
+            _SetRow(d.sSpeak, value: L10.text(t.spkLv[math.max(0, spkLevels.indexOf(app.spk))]), onTap: () => _speakSheet(context)),
+          _SetRow(d.sQuiz, on: app.quizAuto, onTap: _flipQuizAuto),
+        ]),
+        _SetGroup(d.sLook, [
+          _SetRow(t.fxT, value: L10.text(t.fxM[app.fxPref]), onTap: () => _fxSheet(context)),
+          _SetRow(t.hxT, value: L10.text(t.hxM[app.hx]), onTap: () => _hxSheet(context)),
+          _SetRow(d.sSfx, on: app.sfx, onTap: _flipSfx),
+        ]),
+        _SetGroup(t.setData, [
+          ListenableBuilder(
+            listenable: app.driveSync,
+            builder: (c, _) {
+              final (v, ink) = _backup(p);
+              return _SetRow(d.sBackup, value: v, ink: ink, onTap: () => openBackup(context));
+            },
+          ),
+          _SetRow(d.sResearch, onTap: openResearch),
+        ]),
+        _SetGroup(d.sHelp, [
+          _SetRow(d.sGuides, onTap: () => _guideSheet(context)),
+          _SetRow(d.sTones, onTap: () => app.openInfo?.call(context, null)),
+          _SetRow(d.sRate, out: true, onTap: () => Native.I.openPlayPage()),
+          _SetRow(d.sLegal, onTap: () => _legalSheet(context)),
+        ]),
+      ],
+    );
+  }
+
+  /// closes the sheet, then Home and what plays over it
+  VoidCallback _over(BuildContext c, void Function(BuildContext) f) => () {
+    Navigator.of(c).pop();
+    _home(f);
+  };
+
+  void _guideSheet(BuildContext context) {
+    final t = app.t, h = HuhuTourCopy(app.lang);
+    openSheet(
+      context,
+      name: 'guides',
+      (c) => SheetBody(
+        title: app.dna.sGuides,
+        children: [
+          CalmList([
+            _SetRow(t.openingRow, onTap: _over(c, (_) => splashReplay.value = 'full')),
+            _SetRow(t.openingShort, onTap: _over(c, (_) => splashReplay.value = 'short')),
+            _SetRow(t.tourRow, onTap: _over(c, (x) => openTour(x, false))),
+            _SetRow(
+              h.replayRow,
+              onTap: _over(c, (_) {
+                app.toast(HuhuTourCopy(app.lang).replayToast);
+                HuhuTour.I.replayFromSettings(app);
+              }),
+            ),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  void _legalSheet(BuildContext context) => openSheet(
+    context,
+    name: 'legal',
+    (c) => SheetBody(
+      title: app.dna.sLegal,
+      children: [
+        CalmList([
+          _SetRow(app.t.privacy, out: true, onTap: () => Native.I.openUrl(privacyUrl)),
+          _SetRow(app.t.terms, out: true, onTap: () => Native.I.openUrl(termsUrl)),
+        ]),
+      ],
+    ),
+  );
+}
+
+double _nearestRate(double rate) => ttsRates.reduce((a, b) => (rate - b).abs() < (rate - a).abs() ? b : a);
+
+/// a sheet of Settings that follows what is picked in it
+void _setSheet(BuildContext context, String name, String Function() title, List<Widget> Function(BuildContext c, Pal p) body) => openSheet(
+  context,
+  name: name,
+  (_) => ListenableBuilder(
+    listenable: app,
+    builder: (c, _) => SheetBody(title: title(), children: body(c, Th.pal(c))),
+  ),
+);
+
+Widget _note(String s, Pal p) => Padding(
+  padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+  child: Text(s, style: F.s(16, c: p.soft, h: 1.45)),
+);
+
+void _langSheet(BuildContext context) => _setSheet(context, 'lang', () => app.dna.sLang, (c, p) => [
+  _LangList(onPick: () => Navigator.of(c).pop()),
+]);
+
+void _fxSheet(BuildContext context) => _setSheet(context, 'fx', () => app.t.fxT, (c, p) => [
+  Seg(
+    label: app.t.fxT,
+    value: app.fxPref,
+    options: [for (final k in fxModes) (k, L10.text(app.t.fxM[k]), null)],
+    onPick: (v) {
+      if (v != app.fxPref) app.setFx(v);
+    },
+  ),
+  _note(app.t.fxNote(app.fxPref, app.fxDetect()), p),
+]);
+
+void _hxSheet(BuildContext context) => _setSheet(context, 'hx', () => app.t.hxT, (c, p) => [
+  Seg(
+    label: app.t.hxT,
+    value: app.hx,
+    options: [for (final k in const ['full', 'soft', 'off']) (k, L10.text(app.t.hxM[k]), null)],
+    onPick: (v) {
+      if (v == app.hx) return;
+      app.hx = v;
+      app.saveUI();
+      app.changed();
+      // the new strength, felt at once
+      Hx.tick();
+    },
+  ),
+  _note(app.t.hxNote(app.hx), p),
+]);
+
+void _speakSheet(BuildContext context) => _setSheet(context, 'spk', () => app.t.spkLvT, (c, p) => [
+  Seg(
+    label: app.t.spkLvT,
+    value: app.spk,
+    options: [for (var i = 0; i < spkLevels.length; i++) (spkLevels[i], L10.text(app.t.spkLv[i]), null)],
+    onPick: (v) {
+      app.spk = v;
+      app.saveUI();
+      app.changed();
+    },
+  ),
+  _note(L10.text(app.t.spkLvD[math.max(0, spkLevels.indexOf(app.spk))]), p),
+]);
+
+void _voiceSheet(BuildContext context) {
+  openSheet(context, name: 'voice', (_) => const _VoiceSheet());
+}
+
+/// the Mandarin voice: whether it is there, its speed, which one, and the man's voice in the simulations
+class _VoiceSheet extends StatefulWidget {
+  const _VoiceSheet();
+  @override
+  State<_VoiceSheet> createState() => _VoiceSheetState();
+}
+
+class _VoiceSheetState extends State<_VoiceSheet> {
+  bool loading = false;
+  bool get _voices => app.ttsOK && (Native.I.isAndroid || app.ttsVoices.isNotEmpty);
+
+  @override
+  void initState() {
+    super.initState();
+    if (_voices) _load();
+  }
+
+  Future<void> _load() async {
+    loading = true;
+    await app.loadTtsVoices();
+    if (mounted) setState(() => loading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: app,
+    builder: (context, _) {
+      final p = Th.pal(context);
+      final t = app.t;
+      Widget head(String s) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 20, 4, 6),
+        child: Semantics(header: true, child: Text(s, style: F.s(17, w: FontWeight.w800, c: p.fg))),
+      );
+      return SheetBody(
+        title: app.dna.sVoice,
+        children: [
+          if (Native.I.isAndroid)
+            CalmList([
+              _SetRow(
+                Native.I.ttsNow == 'ready' ? t.ttsOk : t.ttsNo,
+                out: true,
+                onTap: Native.I.openTtsSettings,
+              ),
+            ]),
+          head(t.ttsSpeedT),
+          Seg(
+            label: t.ttsSpeedT,
+            value: _nearestRate(app.ttsRate).toString(),
+            options: [
+              for (final (i, r) in ttsRates.indexed) (r.toString(), i < t.ttsSpeedL.length ? L10.text(t.ttsSpeedL[i]) : '$r×', null),
+            ],
+            onPick: (v) {
+              app.setTtsRate(double.tryParse(v) ?? 0.9);
+              if (app.ttsOK) app.speakText('你好', id: '_rate_preview');
+            },
+          ),
+          if (_voices) ...[
+            head(t.ttsVoiceT),
+            _VoiceList(loading: loading, onPick: () {}),
+            head(t.ttsManT),
+            _ManVoiceList(onPick: () {}),
+          ],
+        ],
+      );
+    },
+  );
+}
+
+/// a group of Settings: its name over its rows, on one paper
+class _SetGroup extends StatelessWidget {
+  final String title;
+  final List<Widget> rows;
+  const _SetGroup(this.title, this.rows);
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Paper(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // on the paper, not on the page: the painting stays while the page scrolls under it
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 2),
+            child: Semantics(header: true, child: Text(title, style: F.s(16, c: Th.pal(context).soft))),
+          ),
+          for (final (i, w) in rows.indexed) ...[
+            if (i > 0) Padding(padding: const EdgeInsets.only(left: 20), child: Container(height: 1, color: Th.pal(context).line)),
+            w,
+          ],
+          const SizedBox(height: 4),
+        ],
+      ),
+    ),
+  );
+}
+
+/// one choice: its name, what is chosen now (or a switch), a chevron; [out] leaves the app. Large text puts the value
+/// under the name
+class _SetRow extends StatelessWidget {
+  final String title;
+  final String? value;
+  final Color? ink;
+  final bool? on;
+  final bool out;
+  final VoidCallback onTap;
+  const _SetRow(this.title, {this.value, this.ink, this.on, this.out = false, required this.onTap});
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final t = app.t;
-    final ctx = Navigator.of(context).context;
-    final speedLabels = t.ttsSpeedL;
-    final curVoice = app.ttsVoice;
-    return SheetBody(
-      title: t.setT,
-      children: [
-        // backup & sync first (Josh, Dec 2026): the same cloud as on Home
-        SGroup(SpeakingCopy(app.lang).bkGroup, [
-          ListenableBuilder(
-            listenable: app.driveSync,
-            builder: (_, _) {
-              final ds = app.driveSync.state;
-              final synced = ds.connected && ds.lastSyncMs > 0 && !ds.syncing && !ds.pendingUpload;
-              return SRow(
-                icon: Icon2(bkCloudIc(), size: 22, color: app.bkDue() ? p.sYellow : th.acc),
-                title: synced ? SpeakingCopy(app.lang).bkDriveSynced : t.bkBtn,
-                sub: bkCloudSub(),
-                onTap: () => from(() => openBackup(ctx)),
-              );
-            },
-          ),
-        ]),
-        SGroup(t.langHead, [
-          SRow(
-            icon: Icon2(I.globe, size: 22, color: th.acc),
-            title: t.name,
-            sub: app.langPref == 'auto' ? t.auto : null,
-            trailing: Text(app.lang.toUpperCase(), style: F.s(13, c: p.soft)),
-            chev: langOpen ? '⌄' : '›',
-            onTap: () => setState(() => langOpen = !langOpen),
-          ),
-          if (langOpen)
-            Glass(
-              solid: true,
-              radius: 18,
-              padding: const EdgeInsets.all(4),
-              child: _LangList(onPick: () => setState(() => langOpen = false)),
-            ),
-        ]),
-        SGroup(t.setStudy, [
-          SRow(
-            icon: Icon2(I.target, size: 22, color: th.acc),
-            title: t.setGoalT,
-            sub: app.goalChip(),
-            onTap: () => from(() => app.openGoal?.call(ctx, false)),
-          ),
-          if (Native.I.isAndroid)
-            SRow(
-              icon: Icon2(I.speaker, size: 22, color: Native.I.ttsNow == 'ready' ? th.acc : p.sYellow),
-              title: t.ttsRow,
-              sub: Native.I.ttsNow == 'ready' ? t.ttsOk : t.ttsNo,
-              chev: '↗',
-              onTap: Native.I.openTtsSettings,
-            ),
-          Glass(
-            solid: true,
-            radius: 18,
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
+    final val = value == null || value!.isEmpty
+        ? null
+        : Text(value!, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(16, w: ink == null ? FontWeight.w500 : FontWeight.w700, c: ink ?? p.soft));
+    final row = Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.fromLTRB(20, 6, 16, 6),
+      child: Row(
+        children: [
+          Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(t.ttsSpeedT, style: F.s(15, w: FontWeight.w700, c: p.fg)),
-                const SizedBox(height: 8),
-                Seg(
-                  label: t.ttsSpeedT,
-                  value: _nearestRateKey(app.ttsRate),
-                  options: [
-                    for (var i = 0; i < ttsRates.length; i++)
-                      (
-                        ttsRates[i].toString(),
-                        i < speedLabels.length
-                            ? L10.text(speedLabels[i])
-                            : '${ttsRates[i].toStringAsFixed(ttsRates[i] == 1.05 ? 2 : 1)}×',
-                        null,
-                      ),
-                  ],
-                  onPick: (v) {
-                    final r = double.tryParse(v) ?? 0.9;
-                    app.setTtsRate(r);
-                    if (app.ttsOK) app.speakText('你好', id: '_rate_preview');
-                  },
-                ),
+                Text(title, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.3)),
+                if (big && val != null) val,
               ],
             ),
           ),
-          if (app.ttsOK && (Native.I.isAndroid || app.ttsVoices.isNotEmpty)) ...[
-            SRow(
-              icon: Icon2(I.speaker, size: 22, color: th.acc),
-              title: t.ttsVoiceT,
-              sub: app.ttsVoiceLabel(curVoice),
-              chev: voiceOpen ? '⌄' : '›',
-              onTap: _toggleVoices,
-            ),
-            if (voiceOpen)
-              Glass(
-                solid: true,
-                radius: 18,
-                padding: const EdgeInsets.all(4),
-                child: _VoiceList(
-                  loading: _loadingVoices,
-                  onPick: () => setState(() => voiceOpen = false),
-                ),
-              ),
-            SRow(
-              icon: Icon2(I.speaker, size: 22, color: th.acc),
-              title: t.ttsManT,
-              sub: app.ttsManLabel(),
-              chev: manOpen ? '⌄' : '›',
-              onTap: () async {
-                setState(() => manOpen = !manOpen);
-                if (manOpen) {
-                  await app.loadTtsVoices();
-                  if (mounted) setState(() {});
-                }
-              },
-            ),
-            if (manOpen)
-              Glass(
-                solid: true,
-                radius: 18,
-                padding: const EdgeInsets.all(4),
-                child: _ManVoiceList(onPick: () => setState(() => manOpen = false)),
-              ),
+          if (!big && val != null) ...[
+            const SizedBox(width: 12),
+            ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .42), child: val),
           ],
-          SRow(
-            icon: Icon2(I.quiz, size: 22, color: app.quizAuto ? th.acc : p.mute),
-            title: app.calm.quizAutoT,
-            sub: app.calm.quizAutoD,
-            chev: '',
-            trailing: Switch.adaptive(
-              value: app.quizAuto,
-              activeTrackColor: th.acc,
-              onChanged: (_) => _flipQuizAuto(),
-            ),
-            onTap: _flipQuizAuto,
-          ),
-          SRow(
-            icon: Icon2(I.speaker, size: 22, color: app.sfx ? th.acc : p.mute),
-            title: t.sfxT,
-            sub: t.sfxD,
-            chev: '',
-            trailing: Switch.adaptive(
-              value: app.sfx,
-              activeTrackColor: th.acc,
-              onChanged: (v) {
-                Hx.tick();
-                app.setSfx(v);
-                if (v) app.playSfx('ok');
-              },
-            ),
-            onTap: () {
-              final next = !app.sfx;
-              Hx.tick();
-              app.setSfx(next);
-              if (next) app.playSfx('ok');
-            },
-          ),
-          if (app.canListen)
-            Glass(
-              solid: true,
-              radius: 18,
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(t.spkLvT, style: F.s(15, w: FontWeight.w700, c: p.fg)),
-                  const SizedBox(height: 8),
-                  Seg(
-                    label: t.spkLvT,
-                    value: app.spk,
-                    options: [for (var i = 0; i < spkLevels.length; i++) (spkLevels[i], L10.text(t.spkLv[i]), null)],
-                    onPick: (v) {
-                      app.spk = v;
-                      app.saveUI();
-                      app.changed();
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  Text(L10.text(t.spkLvD[spkLevels.indexOf(app.spk)]), style: F.s(13.5, c: p.soft, h: 1.45)),
-                ],
-              ),
-            ),
-        ]),
-        SGroup(t.setData, [
-          SRow(
-            icon: Icon2(I.flask, size: 22, color: th.acc),
-            title: t.rsT,
-            onTap: () => from(openResearch),
-          ),
-        ]),
-        SGroup(t.setLook, [
-          Glass(
-            solid: true,
-            radius: 18,
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  t.theme,
-                  style: F.s(15, w: FontWeight.w700, c: p.fg),
-                ),
-                const SizedBox(height: 8),
-                const ThemeSwatches(),
-              ],
-            ),
-          ),
-          Glass(
-            solid: true,
-            radius: 18,
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  t.fxT,
-                  style: F.s(15, w: FontWeight.w700, c: p.fg),
-                ),
-                const SizedBox(height: 8),
-                Seg(
-                  label: t.fxT,
-                  value: app.fxPref,
-                  options: [for (final k in fxModes) (k, L10.text(t.fxM[k]), null)],
-                  onPick: (v) {
-                    if (v != app.fxPref) app.setFx(v);
-                  },
-                ),
-                const SizedBox(height: 8),
-                Text(t.fxNote(app.fxPref, app.fxDetect()), style: F.s(13.5, c: p.soft, h: 1.45)),
-              ],
-            ),
-          ),
-          Glass(
-            solid: true,
-            radius: 18,
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(t.hxT, style: F.s(15, w: FontWeight.w700, c: p.fg)),
-                const SizedBox(height: 8),
-                Seg(
-                  label: t.hxT,
-                  value: app.hx,
-                  options: [for (final k in const ['full', 'soft', 'off']) (k, L10.text(t.hxM[k]), null)],
-                  onPick: (v) {
-                    if (v == app.hx) return;
-                    app.hx = v;
-                    app.saveUI();
-                    app.changed();
-                    // the new strength, felt at once
-                    Hx.tick();
-                  },
-                ),
-                const SizedBox(height: 8),
-                Text(t.hxNote(app.hx), style: F.s(13.5, c: p.soft, h: 1.45)),
-              ],
-            ),
-          ),
-        ]),
-        SGroup(t.setHelp, [
-          SRow(
-            icon: Icon2(I.replay, size: 22, color: th.acc),
-            title: t.openingRow,
-            subW: Align(
-              alignment: Alignment.centerLeft,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => from(() => splashReplay.value = 'short'),
-                child: Semantics(
-                  button: true,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Text(
-                      t.openingShort,
-                      style: F.s(13, w: FontWeight.w700, c: p.fg).copyWith(decoration: TextDecoration.underline),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            onTap: () => from(() => splashReplay.value = 'full'),
-          ),
-          SRow(
-            icon: Icon2(I.tour, size: 22, color: th.acc),
-            title: t.tourRow,
-            onTap: () => from(() => openTour(ctx, false)),
-          ),
-          SRow(
-            icon: Text('虎', locale: const Locale('zh', 'CN'), style: F.s(18, w: FontWeight.w800, c: p.gold, family: F.zh, h: 1)),
-            title: HuhuTourCopy(app.lang).replayRow,
-            sub: HuhuTourCopy(app.lang).replaySub,
-            onTap: () => from(() {
-              app.toast(HuhuTourCopy(app.lang).replayToast);
-              HuhuTour.I.replayFromSettings(app);
-            }),
-          ),
-          SRow(
-            icon: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: '妈',
-                    style: TextStyle(color: p.t(1)),
-                  ),
-                  TextSpan(
-                    text: '骂',
-                    style: TextStyle(color: p.t(4)),
-                  ),
-                ],
-              ),
-              style: F.s(15, w: FontWeight.w900, family: F.hz, h: 1.4),
-            ),
-            title: t.infoBtn,
-            onTap: () => from(() => app.openInfo?.call(ctx, null)),
-          ),
-          SRow(
-            icon: Icon2(I.star, size: 22, color: th.acc),
-            title: t.rateRow,
-            chev: '↗',
-            onTap: () => Native.I.openPlayPage(),
-          ),
-          SRow(
-            icon: Icon2(I.shield, size: 22, color: th.acc),
-            title: t.privacy,
-            chev: '↗',
-            onTap: () => Native.I.openUrl(privacyUrl),
-          ),
-          SRow(
-            icon: Icon2(I.qExam, size: 22, color: th.acc),
-            title: t.terms,
-            chev: '↗',
-            onTap: () => Native.I.openUrl(termsUrl),
-          ),
-        ]),
-      ],
+          const SizedBox(width: 10),
+          if (on != null)
+            ExcludeSemantics(child: Switch.adaptive(value: on!, activeTrackColor: th.acc, onChanged: (_) => onTap()))
+          else
+            out ? ExcludeSemantics(child: Text('↗', style: F.s(17, c: p.soft, h: 1))) : Icon2(I.chevRight, size: 17, color: p.soft),
+        ],
+      ),
+    );
+    return Semantics(
+      toggled: on,
+      child: Press(onTap: onTap, scale: .985, label: [title, ?value].join(', '), child: row),
     );
   }
 }
@@ -1423,7 +1285,7 @@ class ThemeSwatches extends StatelessWidget {
                             child: Text(
                               L10.text(t.th[k]),
                               maxLines: 1,
-                              style: F.s(14, w: k == app.theme ? FontWeight.w800 : FontWeight.w500, c: k == app.theme ? p.fg : p.soft, h: 1.2),
+                              style: F.s(14, w: k == app.theme ? FontWeight.w800 : FontWeight.w500, c: p.fg, h: 1.2),
                             ),
                           ),
                         ],

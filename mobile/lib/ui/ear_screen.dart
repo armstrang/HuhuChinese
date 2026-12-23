@@ -12,9 +12,11 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/ear.dart';
 import '../app/haptics.dart';
+import '../data/words.dart' show Word;
 import 'calm_kit.dart';
 import 'focus.dart';
 import 'glass.dart';
+import 'icons.dart';
 import 'kit.dart';
 import 'dikte_view.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
@@ -82,6 +84,19 @@ class _EarState extends State<EarScreen> {
     } else {
       await speak(q.said.h, pinyin: q.said.p, id: 'ear$i');
     }
+  }
+
+  /// the sound once more after the answer: the clock of the question stays as it was
+  void _replay() {
+    final keep = t0;
+    unawaited(_say());
+    t0 = keep;
+  }
+
+  String _heard(EarQ q) {
+    String w(Word d) => '${d.h} (${d.p})';
+    final s = q.second;
+    return s == null || s.id == q.said.id ? w(q.said) : '${w(q.said)} ${app.dna.and2} ${w(s)}';
   }
 
   /// 0 or 1 = the option picked, -1 = passed over (counts as wrong)
@@ -338,15 +353,50 @@ class _EarState extends State<EarScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  GoBtn(label: t.earNext, wide: true, onTap: _next),
-                  const SizedBox(height: 8),
+                  // what it was, over the buttons; the sound can be had again (Josh, 23 Dec 2026, mock s2)
                   Semantics(
                     liveRegion: true,
-                    child: Text(
-                      picked == ans ? t.earRight : t.earWrong,
-                      textAlign: TextAlign.center,
-                      style: F.s(16, w: FontWeight.w800, c: picked == ans ? p.good : p.bad),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(picked == ans ? t.earRight : t.earWrong, style: F.s(18, w: FontWeight.w800, c: picked == ans ? p.good : p.bad)),
+                          if (picked != ans) Text(app.dna.heardWas(_heard(q)), style: F.s(16, c: p.fg, h: 1.35)),
+                        ],
+                      ),
                     ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Press(
+                        onTap: _replay,
+                        scale: .96,
+                        label: t.earPlay,
+                        child: Container(
+                          height: 56,
+                          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .46),
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                          decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon2(I.speaker, size: 22, color: p.sky.onPc),
+                              const SizedBox(width: 9),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(t.earPlay, style: F.s(16, w: FontWeight.w700, c: p.sky.onPc)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: GoBtn(label: t.earNext, wide: true, onTap: _next)),
+                    ],
                   ),
                 ],
               ),

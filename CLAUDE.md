@@ -235,6 +235,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   - Home: a new learner sees one way in and the test as a row; large text (`homeBig`) = no greeting, a small orb, no goal
     line, four plain tiles. Breakthrough: `_BreakHero` (realm → next, one bar to 80 %), a failed one shows how little is
     missing. The tour and "what's new" are told by Huhu's badges. Themes = one sliding row.
+  - 23 Dec 2026, mocks s1–s4: Settings = a page (route `settings`, no tab bar): `_SetGroup`/`_SetRow`, one row a choice; what needs room
+    opens a sheet (voice, effects, haptics, guides, legal); group names stay inside the paper (the painting does not scroll).
+    True-or-false in a paper's result = picture + words (`fits`/`fitsNot`). Home's review line = one line, no chapter name.
   - Still open: a phone lying down (the tab bar covers content on Tests, HSKK, Statistics, Laoshi, Soul Sea, List).
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left

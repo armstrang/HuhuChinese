@@ -15,7 +15,6 @@ import 'package:xueci/ui/ear_screen.dart' show earMode;
 import 'package:xueci/ui/gram_kit.dart' show GramExample;
 import 'package:xueci/ui/hskk.dart' show hkTestMock;
 import 'package:xueci/ui/practice_kit.dart';
-import 'package:xueci/i18n/l10.dart';
 import 'package:xueci/ui/settings.dart' show openNews, whatsNewId;
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/tests.dart' show btEnd, ptJump;
@@ -56,7 +55,7 @@ void fillPaper(PaperRun r, {int every = 3}) {
         k++;
         if (k % (every * 4) == 0) continue;
         final a = paperAnswer(pg, i);
-        r.ans[pg.key(i)] = k % every == 0 ? (a == 'A' ? 'B' : 'A') : a;
+        r.ans[pg.key(i)] = k % every == 0 ? (a == '√' ? '×' : a == '×' ? '√' : a == 'A' ? 'B' : 'A') : a;
       }
     }
   }
@@ -475,11 +474,26 @@ void main() {
       await steps(t, 20);
       app.openSettings!(navKey.currentContext!);
       await steps(t, 24);
-      Scrollable.ensureVisible(t.element(find.text(L10.text(app.t.th['auto'])).first), alignment: .4);
-      await steps(t, 6);
       await snap(t, 'set-$name');
-      Navigator.of(navKey.currentContext!).pop();
+      await t.drag(find.text(app.dna.sQuiz), const Offset(0, -600));
       await steps(t, 20);
+      await snap(t, 'set-2-$name');
+      Future<void> sheet(String row, String shot) async {
+        await t.ensureVisible(find.text(row).first);
+        await steps(t, 4);
+        await t.tap(find.text(row).first);
+        await steps(t, 24);
+        await snap(t, shot);
+        Navigator.of(navKey.currentContext!).pop();
+        await steps(t, 20);
+      }
+
+      await sheet(app.dna.sVoice, 'set-voice-$name');
+      await sheet(app.t.fxT, 'set-fx-$name');
+      await sheet(app.dna.sLang, 'set-lang-$name');
+      await sheet(app.dna.sGuides, 'set-guides-$name');
+      app.go('home');
+      await steps(t, 24);
       app.go('exam');
       await steps(t, 40);
       await tapText(t, app.t.btT);

@@ -277,4 +277,27 @@ class DnaCopy {
   String stepOf(int a, int b) => _t('Langkah $a dari $b', 'Step $a of $b', 'ขั้นที่ $a จาก $b', 'Bước $a trên $b');
   String get placedT => _t('Hasil tes awal', 'Placement result', 'ผลทดสอบวัดระดับ', 'Kết quả xếp lớp');
   String speed(String sec) => _t('Rata-rata $sec detik per jawaban', 'About $sec seconds an answer', 'เฉลี่ย $sec วินาทีต่อคำตอบ', 'Khoảng $sec giây mỗi câu');
+
+  // ---- the four put right on 23 Dec 2026 (mocks s1–s4)
+  String heardWas(String w) => _t('Yang tadi terdengar $w.', 'What you heard was $w.', 'คำที่ได้ยินคือ $w', 'Từ vừa nghe là $w.');
+  String get and2 => _t('dan', 'and', 'และ', 'và');
+  String get fits => _t('Cocok', 'Matches', 'ตรงกัน', 'Khớp');
+  String get fitsNot => _t('Tidak cocok', 'Does not match', 'ไม่ตรงกัน', 'Không khớp');
+  String get sGoal => _t('Tujuan dan pengingat', 'Goal and reminder', 'เป้าหมายและแจ้งเตือน', 'Mục tiêu và nhắc nhở');
+  String get sLang => _t('Bahasa', 'Language', 'ภาษา', 'Ngôn ngữ');
+  String get sVoice => _t('Suara Mandarin', 'Mandarin voice', 'เสียงภาษาจีน', 'Giọng tiếng Trung');
+  String get sVoiceNone => _t('Belum terpasang', 'Not installed', 'ยังไม่ได้ติดตั้ง', 'Chưa cài');
+  String get sSpeak => _t('Penilaian bicara', 'Speaking marks', 'การให้คะแนนพูด', 'Chấm điểm nói');
+  String get sQuiz => _t('Kuis lanjut sendiri', 'Quiz moves on by itself', 'ควิซไปข้อต่อไปเอง', 'Tự sang câu tiếp');
+  String get sLook => _t('Tampilan dan suara', 'Look and sound', 'หน้าตาและเสียง', 'Giao diện và âm thanh');
+  String get sSfx => _t('Bunyi jawaban', 'Answer sounds', 'เสียงตอนตอบ', 'Âm thanh trả lời');
+  String get sBackup => _t('Cadangan', 'Backup', 'สำรองข้อมูล', 'Sao lưu');
+  String get sBackupNone => _t('Belum ada', 'None yet', 'ยังไม่มี', 'Chưa có');
+  String sDays(int n) => n <= 0 ? _t('Hari ini', 'Today', 'วันนี้', 'Hôm nay') : _t('$n hari lalu', n == 1 ? 'Yesterday' : '$n days ago', '$n วันก่อน', '$n ngày trước');
+  String get sResearch => _t('Data untuk riset', 'Data for research', 'ข้อมูลเพื่อการวิจัย', 'Dữ liệu cho nghiên cứu');
+  String get sHelp => _t('Bantuan', 'Help', 'ความช่วยเหลือ', 'Trợ giúp');
+  String get sGuides => _t('Panduan dan pembuka', 'Guides and opening', 'คำแนะนำและฉากเปิด', 'Hướng dẫn và mở đầu');
+  String get sTones => _t('Bantuan dan nada', 'Help and tones', 'วิธีใช้และวรรณยุกต์', 'Trợ giúp và thanh điệu');
+  String get sRate => _t('Beri bintang', 'Rate the app', 'ให้ดาว', 'Đánh giá');
+  String get sLegal => _t('Privasi dan ketentuan', 'Privacy and terms', 'ความเป็นส่วนตัวและข้อกำหนด', 'Quyền riêng tư và điều khoản');
 }

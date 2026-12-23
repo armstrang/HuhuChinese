@@ -50,7 +50,7 @@ class SkyCtl {
   /// the screens whose painting leaves the cranes, stars and the sun or moon out: words stand where they would be
   static bool bareOf(String screen) => const {
     'lesson', 'quiz', 'card', 'session', 'syllabus', 'laoshi', 'grammar', 'hskk', 'hkrun', 'talk', 'dailytalk', //
-    'shadowing', 'bctshadow', 'ear', 'placement', 'bt', 'paper',
+    'shadowing', 'bctshadow', 'ear', 'placement', 'bt', 'paper', 'settings',
   }.contains(screen);
 
   /// the mode a screen asks for

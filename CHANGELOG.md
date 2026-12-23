@@ -15,6 +15,8 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - A calmer look. Home opens the Chapter Map from one wide, colourful button in the colours of your theme. The chapter page, Soul Sea, Collection, Tests and the realm sheet show less at once: each number stands in one place, and the rest is a tap away.
 - Seven screens redrawn with less on them: Quiz, Chapter Map, HSKK, BCT Home, Laoshi Huhu, Statistics and Study goal.
 - Quiz: only the question, its answers and your progress. After a right answer the next question comes by itself; a touch keeps the page open, and Settings has a switch to turn it off.
+- Settings is one short page now: one row for each choice with what is chosen at its end.
+- BCT simulation results show the picture of a true-or-false question and say in words whether it matched. Sharp Ear tells you what you heard and plays it again.
 - Chapter Map: one scroll with your open chapter, its six steps and one button. BCT Home has a Level A or B switch, and your choice is kept.
 - Laoshi Huhu finds mistakes that repeat in your own answers, shows you the proof and builds one practice of 5, 10 or 20 minutes. Afterwards it checks whether the advice helped, and tries another way when it did not. It works on your phone, without internet.
 - Laoshi Huhu remembers when today's practice is done, asks a mixed-up pair again the next day, and leaves a solved mistake alone unless you make it again. It now finds repeated mistakes in BCT practice too.

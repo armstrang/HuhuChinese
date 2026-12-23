@@ -77,7 +77,7 @@ void main() {
 
     Hx.fresh();
     await t.tap(
-      find.byWidgetPredicate((w) => w is Icon2 && w.icon == I.gear).first,
+      find.byWidgetPredicate((w) => w is Icon2 && w.icon == I.cloud).first,
     );
     await t.pump();
     await t.pump(const Duration(seconds: 1));

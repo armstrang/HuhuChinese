@@ -60,6 +60,7 @@ class FocusScreenHost extends StatelessWidget {
     'koleksi' => const RewardsScreen(),
     'recap' => const RecapScreen(),
     'ear' => const EarScreen(),
+    'settings' => const SettingsScreen(),
     _ => const SizedBox(),
   };
 }

@@ -252,8 +252,12 @@ class _PaperResultState extends State<_PaperResult> {
     final q = u.qs.isEmpty ? null : u.qs[qi];
     final got = (r.ans[key] ?? '').trim();
     final essay = u.k == 'mk' || paperEssay(u.k);
-    final right = _opt(pg, qi, paperAnswer(pg, qi));
-    final mine = got.isEmpty ? null : _opt(pg, qi, got);
+    // a picture and a word, √ or ×: said in words, with the picture beside it (Josh, 23 Dec 2026, mock s3)
+    final tf = u.k == 'tf';
+    ({String text, String img}) opt(String a) =>
+        tf ? (text: a == '√' ? app.dna.fits : app.dna.fitsNot, img: '') : _opt(pg, qi, a);
+    final right = opt(paperAnswer(pg, qi));
+    final mine = got.isEmpty ? null : opt(got);
     final green = Pal.mix(p.good, .86, p.fg);
     final hz = F.s(18, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.45);
     // what was asked, as short as it can be said
@@ -304,6 +308,7 @@ class _PaperResultState extends State<_PaperResult> {
                 child: Text('${pg.first + pg.qi.indexOf(qi)}', style: F.s(16, c: p.soft, feat: F.tab)),
               ),
             ),
+            if (tf && q != null && q.img.isNotEmpty) ...[pic(q.img), const SizedBox(width: 14)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,8 +327,29 @@ class _PaperResultState extends State<_PaperResult> {
                     )
                   else if (ask.isNotEmpty)
                     Text(ask, locale: const Locale('zh', 'CN'), style: hz),
+                  if (tf && q != null && _tr(q.tr).isNotEmpty) Text(_tr(q.tr), style: F.s(14, c: p.soft, h: 1.35)),
                   const SizedBox(height: 4),
-                  if (essay) ...[
+                  if (tf)
+                    Wrap(
+                      spacing: 12,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon2(I.check, size: 15, color: green, width: 2.8),
+                            const SizedBox(width: 7),
+                            Flexible(child: Text(right.text, style: F.s(16, w: FontWeight.w700, c: green, h: 1.4))),
+                          ],
+                        ),
+                        Text(
+                          mine == null ? t.mkNone : mine.text,
+                          style: F
+                              .s(16, c: p.soft, h: 1.4)
+                              .copyWith(decoration: mine == null ? null : TextDecoration.lineThrough, decorationColor: p.soft),
+                        ),
+                      ],
+                    )
+                  else if (essay) ...[
                     Text(mine == null ? t.mkNone : got, style: F.s(16, family: mine == null ? F.ui : F.hz, c: p.soft, h: 1.4)),
                     for (final x in u.ex.take(1))
                       Padding(
@@ -367,7 +393,7 @@ class _PaperResultState extends State<_PaperResult> {
                       Text(u.say.isEmpty ? t.ppText : t.ppHeard, style: F.s(14, w: FontWeight.w700, c: p.soft)),
                       for (final l in script) Text(l, locale: const Locale('zh', 'CN'), style: F.s(16, family: F.hz, c: p.fg, h: 1.5)),
                     ],
-                    if (tr.isNotEmpty)
+                    if (tr.isNotEmpty && !tf)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(tr, style: F.s(14, c: p.soft, h: 1.4)),
@@ -398,7 +424,8 @@ class _PaperResultState extends State<_PaperResult> {
     final model = u.k == 'mk' || paperEssay(u.k);
     final allRight = [for (final i in pg.qi) paperRight(r, pg, i)].every((x) => x == true);
     String optText(PPage pg, int qi, String a) {
-      if (u.k == 'tf' || u.img.isNotEmpty) return a;
+      if (u.k == 'tf') return a == '√' ? app.dna.fits : app.dna.fitsNot;
+      if (u.img.isNotEmpty) return a;
       final o = _opt(pg, qi, a);
       return o.text == a ? a : '$a  ${o.text}';
     }

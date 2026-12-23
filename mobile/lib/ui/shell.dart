@@ -197,7 +197,7 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
 bool _showTabs(BuildContext context) {
   final s = app.screen;
   final kb = MediaQuery.viewInsetsOf(context).bottom > 80;
-  return !const ['session', 'placement', 'bt', 'hkrun', 'shadowing', 'bctshadow', 'paper', 'syllabus', 'lesson'].contains(s) &&
+  return !const ['session', 'placement', 'bt', 'hkrun', 'shadowing', 'bctshadow', 'paper', 'syllabus', 'lesson', 'settings'].contains(s) &&
       !(s == 'talk' && app.talkActive) &&
       !(s == 'dailytalk' && app.dailyTalkActive) &&
       !kb &&
