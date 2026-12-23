@@ -126,7 +126,8 @@ class LiveHead extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: switch (marks[k]) {
                               true => p.sky.goldBar,
-                              false => p.sky.primary,
+                              // (a dark painting over a light page: its accent would sink into it)
+                              false => !p.dark && pk.fg != p.fg ? pk.fg : p.sky.primary,
                               _ => pk.fg.withValues(alpha: k == i ? .5 : .22),
                             },
                             borderRadius: BorderRadius.circular(2),
@@ -186,7 +187,11 @@ class LiveFit extends StatefulWidget {
 
   /// the prompt in a card (typing, putting in order), else straight on the page
   final bool boxed;
-  const LiveFit({super.key, required this.prompt, required this.answers, this.foot, this.boxed = false});
+
+  /// the prompt stands right over its answers (a meaning or a sentence to read), else in the middle of the room above
+  /// them (one big word, a sound)
+  final bool near;
+  const LiveFit({super.key, required this.prompt, required this.answers, this.foot, this.boxed = false, this.near = false});
   @override
   State<LiveFit> createState() => _LiveFitState();
 }
@@ -199,7 +204,7 @@ class _LiveFitState extends State<LiveFit> {
       // a soft light of paper behind it keeps it readable on every painting
       : CustomPaint(
           painter: PaperLight(bg, inside: inside),
-          child: Padding(padding: const EdgeInsets.symmetric(vertical: 26), child: widget.prompt),
+          child: Padding(padding: EdgeInsets.fromLTRB(widget.near ? 4 : 0, 26, widget.near ? 4 : 0, widget.near ? 12 : 26), child: widget.prompt),
         );
 
   @override
@@ -257,7 +262,9 @@ class _LiveFitState extends State<LiveFit> {
                     constraints: BoxConstraints(minHeight: room),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisAlignment: tall ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: tall
+                          ? MainAxisAlignment.center
+                          : (widget.near ? MainAxisAlignment.end : MainAxisAlignment.spaceBetween),
                       children: [
                         if (!tall) const SizedBox.shrink(),
                         _ask(p.bg),

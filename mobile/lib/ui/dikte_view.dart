@@ -14,10 +14,12 @@ import '../app/dikte.dart';
 import '../app/haptics.dart';
 import '../app/syllabus.dart' show SyllabusEngine;
 import '../app/voice_pack.dart';
+import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
+import 'live.dart';
 import 'practice_kit.dart';
 import 'theme.dart';
 import 'keyboard.dart';
@@ -45,6 +47,7 @@ class _DikteState extends State<DikteView> {
   DailyBank? bank;
   List<DikteLine>? run;
   int i = 0, right = 0;
+  List<bool?> _done = const [];
   final _typed = TextEditingController();
   final _focus = FocusNode();
   List<String>? _pieces, _shuffled;
@@ -77,7 +80,7 @@ class _DikteState extends State<DikteView> {
   }
 
   void _head() => widget.onHead(
-    run != null && i < run!.length ? PracticeHead('${i + 1} / ${run!.length}', _leave) : PracticeHead(app.t.dkSub, null),
+    run != null && i < run!.length ? PracticeHead(null, _leave, marks: _done, i: i) : PracticeHead(app.t.dkSub, null),
   );
 
   void _leave() {
@@ -93,6 +96,7 @@ class _DikteState extends State<DikteView> {
       run = r;
       i = 0;
       right = 0;
+      _done = List.filled(r.length, null);
     });
     _prepare();
     _head();
@@ -129,6 +133,7 @@ class _DikteState extends State<DikteView> {
       ok ? Hx.ok() : Hx.no();
       setState(() {
         _marks = m;
+        _done = [..._done]..[i] = ok;
         if (ok) right++;
       });
     } else {
@@ -138,9 +143,11 @@ class _DikteState extends State<DikteView> {
       ok ? Hx.ok() : Hx.no();
       setState(() {
         _placed = pl;
+        _done = [..._done]..[i] = ok;
         if (ok) right++;
       });
     }
+    _head();
   }
 
   void _next() {
@@ -173,10 +180,13 @@ class _DikteState extends State<DikteView> {
       key = 'q$i';
       body = _q(context, run![i]);
     }
+    final live = run != null && i < run!.length && !loading;
     return AnimatedSwitcher(
+      // (see tone_pairs_view.dart: a round fills the screen)
+      key: ValueKey(live),
       duration: throughIn(context),
       reverseDuration: throughOut(context),
-      layoutBuilder: topStack,
+      layoutBuilder: live ? (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]) : topStack,
       transitionBuilder: fadeThrough,
       child: RepaintBoundary(key: ValueKey(key), child: body),
     );
@@ -231,42 +241,24 @@ class _DikteState extends State<DikteView> {
     final p = Th.of(context).p;
     final t = app.t;
     final from = _from(line);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Paper(
-          child: Column(
-            children: [
-              Text(
-                mode == DkMode.pinyin ? t.dkQPy : t.dkQHz,
-                textAlign: TextAlign.center,
-                style: F.s(17, w: FontWeight.w700, c: p.fg),
-              ),
-              if (from.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(from, textAlign: TextAlign.center, style: F.s(12.5, c: p.soft)),
-              ],
-              const SizedBox(height: 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  PlayDisc(onTap: _say, size: 84),
-                  const SizedBox(width: 14),
-                  Tonal(label: t.dkSlow, height: 44, onTap: () => _say(slow: true)),
-                ],
-              ),
-            ],
+    return LiveFit(
+      near: true,
+      prompt: Column(
+        children: [
+          PlayDisc(onTap: _say, size: 96),
+          QuietLink(t.dkSlow, onTap: () => _say(slow: true)),
+          Text(
+            mode == DkMode.pinyin ? t.dkQPy : t.dkQHz,
+            textAlign: TextAlign.center,
+            style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.25),
           ),
-        ),
-        const SizedBox(height: 14),
-        if (mode == DkMode.pinyin) _typeArea(context) else _orderArea(context),
-        if (_checked) ...[
-          const SizedBox(height: 14),
-          _feedback(context, line),
-          const SizedBox(height: 14),
-          GoBtn(label: t.earNext, wide: true, onTap: _next),
+          if (from.isNotEmpty) Text(from, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
         ],
-      ],
+      ),
+      answers: [if (mode == DkMode.pinyin) _typeArea(context) else _orderArea(context)],
+      foot: _checked
+          ? LiveSheet(lines: [_feedback(context, line)], button: GoBtn(label: t.earNext, wide: true, onTap: _next))
+          : null,
     );
   }
 
@@ -413,8 +405,9 @@ class _DikteState extends State<DikteView> {
             SylMark.wrong => p.bad,
           };
     final tr = line.part ? '' : dikteTr(_scenario(line.talkId), line.turn, app.lang);
-    return Paper(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+    return Semantics(
+      liveRegion: true,
+      container: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -477,19 +470,30 @@ class _DikteState extends State<DikteView> {
   }
 
   Widget _end(BuildContext context) {
-    final p = Th.of(context).p;
-    final t = app.t;
-    return Paper(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(t.dkDone(right, run!.length), style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg)),
-          const SizedBox(height: 18),
-          GoBtn(label: t.earAgain, wide: true, onTap: _start),
-          const SizedBox(height: 10),
-          Tonal(label: t.wrFinish, onTap: _leave),
-        ],
-      ),
+    final t = app.t, d = app.dna;
+    final n = run!.length;
+    final ch = _done.indexed.where((x) => x.$2 == false).map((x) => run![x.$1]).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ScoreHero(value: right, max: n, verdict: d.outOf(n)),
+        LaoshiAdvice(
+          head: ch.isEmpty ? d.headAll : t.dkDone(right, n),
+          items: [
+            // the lines missed, to hear again slowly
+            for (final x in ch.take(3))
+              (
+                han: '听',
+                title: x.zh,
+                sub: '${t.earPlay}, ${t.dkSlow.toLowerCase()}',
+                onTap: () => speak(x.zh, slow: true, id: 'dkend'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        GoBtn(label: t.earAgain, wide: true, onTap: _start),
+        QuietLink(t.wrFinish, onTap: _leave),
+      ],
     );
   }
 }

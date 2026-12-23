@@ -1902,7 +1902,7 @@ Object.assign(I18N.th, {
   lsLineOf: (i, n) => `บรรทัด ${i} จาก ${n} · ผ่านที่ 80+`,
   lsLater: 'คำอธิบายอยู่ท้ายขั้นนี้',
   lsRightIs: 'คำตอบที่ถูก',
-  lsSkipQ: 'ข้าม (นับว่าผิด)',
+  lsSkipQ: 'ข้าม นับว่าผิด',
   lsResPass: 'ผ่านขั้นนี้แล้ว',
   lsResFail: 'ยังไม่ผ่าน ลองอีกครั้ง',
   lsResScore: (r, n) => `ถูก ${r} จาก ${n} ข้อ`,

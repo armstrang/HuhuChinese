@@ -1921,7 +1921,7 @@ Object.assign(I18N.en, {
   lsLineOf: (i, n) => `Line ${i} of ${n} · pass at 80+`,
   lsLater: 'The explanation comes at the end of the step.',
   lsRightIs: 'The right answer',
-  lsSkipQ: 'Skip (counts as wrong)',
+  lsSkipQ: 'Skip, counts as wrong',
   lsResPass: 'Step passed',
   lsResFail: 'Not passed yet, try once more',
   lsResScore: (r, n) => `${r} of ${n} right`,

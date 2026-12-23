@@ -9,12 +9,150 @@ import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'theme.dart';
+import 'word_ui.dart' show speak;
 
 /// what a practice shows in the screen's capsule: a progress line ("3 / 10") and how to leave its run (null: none)
 class PracticeHead {
   final String? sub;
   final VoidCallback? onBack;
-  const PracticeHead(this.sub, this.onBack);
+
+  /// a round on its way: per question right, wrong or not answered yet, and the one asked now
+  final List<bool?>? marks;
+  final int i;
+  const PracticeHead(this.sub, this.onBack, {this.marks, this.i = 0});
+}
+
+/// a question that is heard: the big button in the painting's middle, what is asked under it; once answered the word
+/// itself takes its place ([word]), so the page stays one thing
+class HearPrompt extends StatelessWidget {
+  final String ask;
+  final VoidCallback onPlay;
+  final Widget? word;
+  const HearPrompt({super.key, required this.ask, required this.onPlay, this.word});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    // as tall as the word that follows, so nothing below it moves
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 172),
+      child: AnimatedSwitcher(
+        duration: motion(context, MD.base),
+        child: word != null
+            ? Center(key: const ValueKey('w'), child: word)
+            : Column(
+                key: const ValueKey('q'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Press(
+                    onTap: onPlay,
+                    scale: .94,
+                    label: app.t.earPlay,
+                    child: Container(
+                      width: 104,
+                      height: 104,
+                      decoration: BoxDecoration(color: p.sky.primary, shape: BoxShape.circle),
+                      alignment: Alignment.center,
+                      child: Icon2(I.speaker, size: 42, color: p.sky.onPrimary),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(ask, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.3)),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// the word that was heard: big, its pinyin, its meaning; a tap says it again
+class HeardWord extends StatelessWidget {
+  final String h, py, m;
+  final double size;
+  const HeardWord(this.h, this.py, this.m, {super.key, this.size = 80});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    return Press(
+      onTap: () => speak(h, pinyin: py),
+      label: '$h, $py, $m, ${app.t.earPlay}',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              h,
+              textScaler: TextScaler.noScaling,
+              locale: const Locale('zh', 'CN'),
+              style: F.s(size, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.15),
+            ),
+          ),
+          Text(py, textAlign: TextAlign.center, style: F.s(20, w: FontWeight.w700, c: p.fg, h: 1.3)),
+          Text(m, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(16, c: p.soft, h: 1.3)),
+        ],
+      ),
+    );
+  }
+}
+
+/// one answer of two or four, big enough for a thumb; right and wrong told by the edge, the fill and a mark
+class HearTile extends StatelessWidget {
+  final Widget child;
+  final String label;
+  final VoidCallback? onTap;
+
+  /// null = not answered; true = the right one; false = the wrong pick; anything else stays plain ([dim])
+  final bool? state;
+  final bool dim;
+  final double height;
+  const HearTile({super.key, required this.child, required this.label, this.onTap, this.state, this.dim = false, this.height = 88});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    final c = state == null ? null : (state! ? p.good : p.bad);
+    return Press(
+      onTap: onTap,
+      scale: .95,
+      label: state == null ? label : '$label, ${state! ? app.t.earRight : app.t.earWrong}',
+      child: AnimatedContainer(
+        duration: motion(context, MD.base),
+        constraints: BoxConstraints(minHeight: height),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: c == null ? p.surface : Color.alphaBlend(c.withValues(alpha: .15), p.surface),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: c ?? p.line, width: c == null ? 1 : 2),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// under the answers, always the same height: the way past the question, then [after] once it is answered
+class HearFoot extends StatelessWidget {
+  final VoidCallback onSkip;
+  final Widget? after;
+  const HearFoot({super.key, required this.onSkip, this.after});
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.paddingOf(context).bottom + 14),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 104),
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: 1,
+        child:
+            after ??
+            Press(
+              onTap: onSkip,
+              label: app.t.lsSkipQ,
+              child: Hit48(Text(app.t.lsSkipQ, style: F.s(16, c: Th.of(context).p.soft))),
+            ),
+      ),
+    ),
+  );
 }
 
 /// the big round "hear it" button of a question
@@ -32,9 +170,9 @@ class PlayDisc extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(color: p.sky.pc, shape: BoxShape.circle),
+        decoration: BoxDecoration(color: p.sky.primary, shape: BoxShape.circle),
         alignment: Alignment.center,
-        child: Icon2(I.speaker, size: size * .46, color: p.sky.onPc),
+        child: Icon2(I.speaker, size: size * .42, color: p.sky.onPrimary),
       ),
     );
   }

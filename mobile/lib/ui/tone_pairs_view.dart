@@ -11,11 +11,14 @@ import '../app/haptics.dart';
 import '../app/tone_pairs.dart';
 import '../data/pinyin.dart';
 import 'glass.dart';
+import 'calm_kit.dart';
 import 'kit.dart';
+import 'lesson/stage_flow.dart' show TiruMic;
+import 'live.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'practice_kit.dart';
 import 'theme.dart';
-import 'word_ui.dart' show speak, Spk, SpeakArea, speakScore;
+import 'word_ui.dart' show speak;
 
 /// the pair as the learner reads it: "2 + 4", "3 + ringan"
 String pairLabel(String k) => '${k[0]} + ${k[1] == '5' ? app.t.tpNeu : k[1]}';
@@ -38,7 +41,7 @@ class _TonePairsState extends State<TonePairsView> {
 
   void _head() => widget.onHead(
     run != null && i < run!.length
-        ? PracticeHead('${i + 1} / ${run!.length}', _leave)
+        ? PracticeHead(null, _leave, marks: [for (final q in run!) q.picked == null ? null : q.ok], i: i)
         : PracticeHead(app.t.tpSub, null),
   );
 
@@ -88,11 +91,17 @@ class _TonePairsState extends State<TonePairsView> {
     setState(() {
       if (q.ok) right++;
     });
+    _head();
   }
+
+  int? _said; // the score of the word said after its answer
 
   void _next() {
     app.stopSpeaking();
-    setState(() => i++);
+    setState(() {
+      i++;
+      _said = null;
+    });
     _head();
     if (i >= run!.length) {
       Hx.win();
@@ -115,10 +124,13 @@ class _TonePairsState extends State<TonePairsView> {
       key = 'q$i';
       body = _q(context, run![i]);
     }
+    final live = run != null && i < run!.length;
     return AnimatedSwitcher(
+      // a round fills the screen, the opening and the end stand in the page: two switchers, never one between them
+      key: ValueKey(live),
       duration: throughIn(context),
       reverseDuration: throughOut(context),
-      layoutBuilder: topStack,
+      layoutBuilder: live ? (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]) : topStack,
       transitionBuilder: fadeThrough,
       child: RepaintBoundary(key: ValueKey(key), child: body),
     );
@@ -161,155 +173,107 @@ class _TonePairsState extends State<TonePairsView> {
   }
 
   Widget _q(BuildContext context, TpQ q) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+    final p = Th.of(context).p;
+    final t = app.t, d = app.dna;
     final done = q.picked != null;
     final w = q.word;
     Widget opt(String k) {
       final isAns = k == q.key, isPick = k == q.picked;
-      return Press(
-        onTap: done ? null : () => _pick(k),
-        scale: .95,
+      return HearTile(
         label: pairLabel(k),
-        child: AnimatedContainer(
-          duration: motion(context, MD.base),
-          height: 84,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: !done
-                ? p.surface
-                : isAns
-                ? Color.alphaBlend(p.good.withValues(alpha: .16), p.surface)
-                : isPick
-                ? Color.alphaBlend(p.bad.withValues(alpha: .14), p.surface)
-                : p.surface,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: done && isAns ? p.good : (done && isPick ? p.bad : p.line),
-              width: done && (isAns || isPick) ? 2 : 1,
-            ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(pairLabel(k), style: F.s(21, w: FontWeight.w800, c: p.fg)),
-              const SizedBox(height: 2),
-              Text(pairMa(k), style: F.s(14, c: p.soft)),
-            ],
-          ),
+        onTap: done ? null : () => _pick(k),
+        state: !done ? null : (isAns ? true : (isPick ? false : null)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(pairMa(k), style: F.s(25, w: FontWeight.w800, c: done && !isAns && !isPick ? p.soft : p.fg, h: 1.2)),
+            const SizedBox(height: 2),
+            Text(t.tpPair(k[0], k[1] == '5' ? t.tpNeu : k[1]), textAlign: TextAlign.center, style: F.s(16, c: p.soft)),
+          ],
         ),
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Paper(
-          child: Column(
-            children: [
-              Text(t.tpQ, textAlign: TextAlign.center, style: F.s(17, w: FontWeight.w700, c: p.fg)),
-              const SizedBox(height: 16),
-              PlayDisc(onTap: _say),
-              const SizedBox(height: 8),
-              Text(t.earPlay, style: F.s(12.5, c: p.soft)),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
+    return LiveFit(
+      prompt: HearPrompt(ask: d.whichTone, onPlay: _say, word: done ? HeardWord(w.h, w.p, app.m1(w)) : null),
+      answers: [
         for (var row = 0; row < 2; row++) ...[
           if (row == 1) const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: opt(q.opts[row * 2])),
-              const SizedBox(width: 12),
-              Expanded(child: opt(q.opts[row * 2 + 1])),
-            ],
-          ),
-        ],
-        if (done) ...[
-          const SizedBox(height: 14),
-          Paper(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-            child: Column(
+          IntrinsicHeight(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  q.ok ? t.earRight : t.tpWrong,
-                  style: F.s(15, w: FontWeight.w800, c: q.ok ? p.good : p.bad),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Text(w.h, style: F.s(30, family: F.hz, w: FontWeight.w600, c: p.fg)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(w.p, style: F.s(16, w: FontWeight.w700, c: p.fg)),
-                          Text(app.m1(w), maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(13.5, c: p.soft)),
-                        ],
-                      ),
-                    ),
-                    Spk(w.h, pinyin: w.p, size: 36),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(t.tpPair(q.key[0], q.key[1] == '5' ? t.tpNeu : q.key[1]), style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-                if (q.key == '33') Text(t.tp33, style: F.s(13, c: p.soft, h: 1.4)),
+                Expanded(child: opt(q.opts[row * 2])),
+                const SizedBox(width: 12),
+                Expanded(child: opt(q.opts[row * 2 + 1])),
               ],
             ),
           ),
-          // say it: only where the phone can listen (the offline model, or its recognizer)
-          if (app.canListen) ...[
-            const SizedBox(height: 14),
-            Paper(
-              child: SpeakArea(
-                key: ValueKey('say$i'),
-                target: w.h,
-                pinyin: w.p,
-                top: (c, res, busy, heard) => Text(
-                  busy && heard.isNotEmpty ? heard : t.tpSay,
-                  textAlign: TextAlign.center,
-                  style: F.s(16, w: FontWeight.w700, c: p.fg),
-                ),
-                onResult: (r) => tp.spoken(q, speakScore(r, w.h)),
-              ),
-            ),
-          ],
-          const SizedBox(height: 14),
-          GoBtn(label: t.earNext, wide: true, onTap: _next),
         ],
       ],
+      foot: HearFoot(
+        onSkip: () => _pick(''),
+        after: !done
+            ? null
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      // say it too: only where the phone can listen (the offline model, or its recognizer)
+                      if (app.canListen) ...[
+                        TiruMic(
+                          key: ValueKey('say$i'),
+                          target: w.h,
+                          small: true,
+                          onScore: (sc, _) {
+                            tp.spoken(q, sc);
+                            setState(() => _said = sc);
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(child: GoBtn(label: t.earNext, wide: true, onTap: _next)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _said != null ? t.lsLineScore(_said!) : (q.key == '33' ? t.tp33 : (app.canListen ? d.tryIt : (q.ok ? t.earRight : t.tpWrong))),
+                    style: F.s(14, c: p.soft, h: 1.35),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 
   Widget _end(BuildContext context) {
-    final p = Th.of(context).p;
-    final t = app.t;
+    final t = app.t, d = app.dna;
+    final n = run!.length;
     final weak = tp.weak().where(tp.available(widget.upTo).contains).toList();
-    return Paper(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(t.earDone(right, run!.length), style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg)),
-          if (weak.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text(t.tpWeakNow, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [for (final k in weak) SoftPill('${pairLabel(k)} · ${pairMa(k)}')],
-            ),
+    // no pair is weak on the record yet: the ones missed just now
+    if (weak.isEmpty) weak.addAll({for (final q in run!) if (!q.ok) q.key});
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ScoreHero(value: right, max: n, verdict: d.outOf(n)),
+        LaoshiAdvice(
+          head: weak.isEmpty ? d.headAll : d.headOpen(pairMa(weak.first)),
+          items: [
+            for (final k in weak.take(3))
+              (
+                han: '声',
+                title: pairMa(k),
+                sub: t.tpPair(k[0], k[1] == '5' ? t.tpNeu : k[1]),
+                onTap: null,
+              ),
           ],
-          const SizedBox(height: 18),
-          GoBtn(label: t.earAgain, wide: true, onTap: _start),
-          const SizedBox(height: 10),
-          Tonal(label: t.wrFinish, onTap: _leave),
-        ],
-      ),
+        ),
+        const SizedBox(height: 18),
+        GoBtn(label: weak.isEmpty ? t.earAgain : t.tpWeakNow, wide: true, onTap: _start),
+        QuietLink(t.wrFinish, onTap: _leave),
+      ],
     );
   }
 }

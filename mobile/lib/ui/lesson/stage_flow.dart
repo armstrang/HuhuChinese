@@ -20,7 +20,10 @@ import '../../app/speech.dart' show isHan, SpeakResult;
 import '../../data/words.dart';
 import '../glass.dart';
 import '../icons.dart';
-import '../kit.dart' show ResultRing;
+import '../calm_kit.dart';
+import '../kit.dart' show Hit48;
+import '../live.dart' show PaperLight;
+import '../../app/grammar.dart' show GPoint;
 import '../theme.dart';
 import '../motion.dart' show calmOf;
 import '../word_ui.dart' show speakErrText, speakScore;
@@ -171,6 +174,23 @@ class _StageName extends StatelessWidget {
   );
 }
 
+/// what a stage tells its page: whether it is on its way (the head is then ✕, the steps as a line, the count), the
+/// question it is at, and how much of the stage is done (0–1)
+class StageView {
+  final bool slim;
+  final int i, n;
+  final double part;
+
+  /// questions still open after answers were given (leaving asks first)
+  final int left;
+  const StageView({this.slim = false, this.i = 0, this.n = 0, this.part = 0, this.left = 0});
+  @override
+  bool operator ==(Object other) =>
+      other is StageView && other.slim == slim && other.i == i && other.n == n && other.part == part && other.left == left;
+  @override
+  int get hashCode => Object.hash(slim, i, n, part, left);
+}
+
 /// one stage: its opening, (法: the pattern card), its questions or the listening, its result
 class StageScreen extends StatefulWidget {
   final Lesson l;
@@ -197,8 +217,14 @@ class StageScreen extends StatefulWidget {
   /// a review round (回 Ulang): the review queue's questions of this chapter, by key, in place of the stage's own;
   /// no stage mark, no retry: each first answer moves its question in the queue
   final List<(String, QItem)>? review;
+
+  /// how tall the page is under its head (the question stands low, near the thumb), and what the head shows
+  final double room;
+  final ValueNotifier<StageView>? view;
   const StageScreen({
     this.review,
+    this.room = 0,
+    this.view,
     super.key,
     required this.l,
     required this.s,
@@ -644,14 +670,54 @@ class StageScreenState extends State<StageScreen> {
     _playLine(shown - 1);
   }
 
-  @override
-  Widget build(BuildContext context) => switch (phase) {
-    StagePhase.intro => _intro(context),
-    StagePhase.card => _card(context),
-    StagePhase.listen => _listen(context),
-    StagePhase.run => _run(context),
-    StagePhase.result => _result(context),
+  StageView get _view => switch (phase) {
+    StagePhase.intro => const StageView(),
+    StagePhase.card => const StageView(slim: true),
+    StagePhase.listen => StageView(
+      slim: true,
+      i: math.min(shown, l.dialogue.length),
+      n: l.dialogue.length,
+      part: shown / math.max(1, l.dialogue.length + 1),
+    ),
+    StagePhase.run => StageView(
+      slim: true,
+      i: i + 1,
+      n: quiz.items.length,
+      part: (i + (ok == null ? 0 : 1)) / math.max(1, quiz.items.length),
+      left: answered.isEmpty ? 0 : quiz.items.length - i - (ok == null ? 0 : 1),
+    ),
+    StagePhase.result => StageView(slim: true, part: right / math.max(1, quiz.items.length)),
   };
+
+  @override
+  Widget build(BuildContext context) {
+    final v = widget.view;
+    if (v != null && v.value != _view) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) v.value = _view;
+      });
+    }
+    return switch (phase) {
+      StagePhase.intro => _intro(context),
+      StagePhase.card => _card(context),
+      StagePhase.listen => _listen(context),
+      StagePhase.run => _run(context),
+      StagePhase.result => _result(context),
+    };
+  }
+
+  /// the page in its two parts: [top] from the top, [low] resting on the bottom edge
+  Widget _page({required List<Widget> top, required List<Widget> low}) => ConstrainedBox(
+    constraints: BoxConstraints(minHeight: widget.room),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: top),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: low),
+      ],
+    ),
+  );
 
   String get _name => reviewing ? app.t.lsReview : (s.index < app.t.lsSt.length ? '${app.t.lsSt[s.index]}' : '');
 
@@ -913,10 +979,10 @@ class StageScreenState extends State<StageScreen> {
     final p = Th.of(context).p;
     final t = app.t;
     final all = shown >= l.dialogue.length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _head(context, sub: t.lsLineOf(math.min(shown, l.dialogue.length), l.dialogue.length).split(' · ').first),
+    return _page(
+      top: [
+        _askRow(context, _name),
+        const SizedBox(height: 12),
         if (!lessonCanHear())
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -927,8 +993,8 @@ class StageScreenState extends State<StageScreen> {
             key: ValueKey('ln$k'),
             child: _line(context, l.dialogue[k], dengarKey + k, onPlay: lessonCanHear() ? () => _playLine(k) : null),
           ),
-        LMain(label: all ? t.lsListenDone : t.lsListenNext, onTap: _listenNext),
       ],
+      low: [LMain(label: all ? t.lsListenDone : t.lsListenNext, onTap: _listenNext)],
     );
   }
 
@@ -986,54 +1052,48 @@ class StageScreenState extends State<StageScreen> {
   };
 
   Widget _run(BuildContext context) {
+    if (q.kind == QKind.shadow) {
+      final t = app.t;
+      final (lines, act) = _shadow(context);
+      return _page(
+        top: [_askRow(context, redo != null ? t.lsRedoLines(redo!.length) : _ask()), const SizedBox(height: 10), ...lines],
+        low: act,
+      );
+    }
+    final items = _item(context);
+    return _page(top: const [], low: items);
+  }
+
+  /// what to do with this question: the stage's character and one line, 连 n beside it
+  Widget _askRow(BuildContext context, String text) {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
-    final n = quiz.items.length;
-    final rights = quiz.first.values.where((v) => v).length;
-    final wrongs = quiz.first.length - rights;
-    final head = s == LStage.tiru ? t.lsLineOf(i + 1, n) : t.lsItemOf(i + 1, n, need);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Row(
       children: [
-        _head(context, sub: tries == 0 ? null : (redo != null ? t.lsRedoLines(redo!.length) : t.lsRetry)),
-        Row(
-          children: [
-            Expanded(child: Text(head, style: F.s(13.5, w: FontWeight.w700, c: p.soft))),
-            if (streak >= streakFrom && s != LStage.tiru)
-              Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: Kick(
-                  key: ValueKey('streak$streak'),
-                  kind: KickKind.pop,
-                  child: Semantics(
-                    label: t.lsStreak(streak),
-                    excludeSemantics: true,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(color: th.acc, borderRadius: BorderRadius.circular(999)),
-                      child: Text('连 $streak', style: F.s(13, w: FontWeight.w800, c: p.onAcc, family: F.hz)),
-                    ),
-                  ),
-                ),
-              ),
-            Semantics(
-              label: '$rights ✓, $wrongs ✗',
+        ExcludeSemantics(
+          child: Text(
+            reviewing ? '回' : stageSeals[s.index],
+            textScaler: TextScaler.noScaling,
+            style: F.s(20, family: F.brush, c: th.acc, h: 1),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Expanded(child: Text(text, style: F.s(16, c: p.soft, h: 1.3))),
+        if (streak >= streakFrom && s != LStage.tiru)
+          Kick(
+            key: ValueKey('streak$streak'),
+            kind: KickKind.pop,
+            child: Semantics(
+              label: t.lsStreak(streak),
               excludeSemantics: true,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon2(I.check, size: 15, color: p.good),
-                  Text(' $rights   ', style: F.s(13.5, w: FontWeight.w800, c: p.soft)),
-                  Icon2(I.close, size: 15, color: p.bad),
-                  Text(' $wrongs', style: F.s(13.5, w: FontWeight.w800, c: p.soft)),
-                ],
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(color: th.acc, borderRadius: BorderRadius.circular(999)),
+                child: Text('连 $streak', style: F.s(14, w: FontWeight.w800, c: p.onAcc, family: F.hz)),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        if (q.kind == QKind.shadow) _shadow(context) else ..._item(context),
+          ),
       ],
     );
   }
@@ -1044,13 +1104,31 @@ class StageScreenState extends State<StageScreen> {
     final t = app.t;
     final hanziOpts = !{QKind.mean, QKind.tone, QKind.trans, QKind.tf, QKind.msg}.contains(q.kind);
     final notice = q.kind == QKind.notice ? l.block.notice : null;
+    final bigScale = MediaQuery.textScalerOf(context).scale(1) > 1.25;
+    // its answers are choices on the page: they mark themselves, so one line under them is enough
+    final choice = !q.open && !{QKind.scene, QKind.match, QKind.speed, QKind.drop, QKind.picHear}.contains(q.kind);
+    TextStyle latin(String x) =>
+        F.s(x.length > 60 || bigScale && x.length > 24 ? 20 : (x.length > 34 || bigScale ? 25 : 35), w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.4);
+    TextStyle han(String x) => F.s(
+      x.runes.length > 14 ? 25 : (x.runes.length > 5 ? 30 : 46),
+      raw: true,
+      family: F.hz,
+      w: FontWeight.w700,
+      c: p.fg,
+      h: 1.3,
+    );
+    final askIsHan = q.ask.runes.any((r) => isHan(String.fromCharCode(r)));
     return [
-      LCard(
-        child: Column(
+      // the question stands on the page itself; where the painting shows through, a light of paper is behind it
+      CustomPaint(
+        painter: PaperLight(p.bg),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 12, 4, 20),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_ask(), style: F.s(15, w: FontWeight.w800, c: p.soft)),
-            const SizedBox(height: 10),
+            if (q.ask.isNotEmpty || q.kind != QKind.pattern) _askRow(context, _ask()) else ...[_askRow(context, _name), const SizedBox(height: 6), Text(_ask(), style: latin(_ask()))],
+            const SizedBox(height: 8),
             if ((q.kind == QKind.listen || q.kind == QKind.dict || q.kind == QKind.picHear) && lessonCanHear())
               Center(
                 child: Press(
@@ -1059,9 +1137,9 @@ class StageScreenState extends State<StageScreen> {
                   child: Container(
                     width: 80,
                     height: 80,
-                    decoration: BoxDecoration(color: p.sky.pc, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: p.sky.primary, shape: BoxShape.circle),
                     alignment: Alignment.center,
-                    child: Icon2(I.speaker, size: 36, color: p.sky.onPc),
+                    child: Icon2(I.speaker, size: 34, color: p.sky.onPrimary),
                   ),
                 ),
               )
@@ -1079,7 +1157,7 @@ class StageScreenState extends State<StageScreen> {
             else if (notice != null) ...[
               NoticeDoc(notice),
               const SizedBox(height: 12),
-              Text(q.ask, textAlign: TextAlign.center, style: F.s(19, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.4)),
+              Text(q.ask, style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.4)),
             ] else if (q.kind == QKind.picBuild)
               PicBuildCue(pic: q.claim, word: q.ask)
             else if (q.kind == QKind.scene)
@@ -1092,18 +1170,10 @@ class StageScreenState extends State<StageScreen> {
                 showPy: false,
                 showTr: _subAid(q) == Aid.always || shownTr.contains(i),
               )
-            else if (q.kind == QKind.pinyin)
-              Text(q.ask, textAlign: TextAlign.center, style: F.s(30, w: FontWeight.w700, c: p.fg, h: 1.3))
             else if (q.kind == QKind.dict)
-              Text(t.lsQRead, textAlign: TextAlign.center, style: F.s(14, c: p.soft))
+              Text(t.lsQRead, style: F.s(16, c: p.soft))
             else if (q.ask.isNotEmpty)
-              Text(
-                q.ask,
-                textAlign: TextAlign.center,
-                style: q.kind == QKind.word || q.kind == QKind.order || q.kind == QKind.make || q.pieces.isNotEmpty
-                    ? F.s(18, w: FontWeight.w700, c: p.fg, h: 1.4)
-                    : F.s(q.ask.length > 8 ? 21 : 34, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35),
-              ),
+              Text(q.ask, locale: askIsHan ? const Locale('zh', 'CN') : null, style: askIsHan ? han(q.ask) : latin(q.ask)),
             ..._sub(context),
             if (q.kind == QKind.fill)
               Bubble(
@@ -1115,9 +1185,10 @@ class StageScreenState extends State<StageScreen> {
               ),
             if (q.kind == QKind.tf) ...[
               const SizedBox(height: 6),
-              Text(t.lsClaimIs(q.claim), style: F.s(17, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.4)),
+              Text(t.lsClaimIs(q.claim), style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.4)),
             ],
           ],
+        ),
         ),
       ),
       if (q.kind == QKind.scene)
@@ -1194,14 +1265,14 @@ class StageScreenState extends State<StageScreen> {
                   sub: q.sub),
           onAnswer: (x, {spoken = false, score = 0}) => _answer(s: x, spoken: spoken),
         ),
-      if (ok == null)
-        Center(
-          child: TextButton(
-            onPressed: () => _answer(skip: true),
-            style: TextButton.styleFrom(minimumSize: const Size(lessonTap * 2, lessonTap)),
-            child: Text(t.lsSkipQ, style: F.s(14, w: FontWeight.w700, c: p.soft)),
-          ),
+      if (choice)
+        // the room for what follows the answer is kept from the start: nothing on the page moves
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: 124 + 26 * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 1)),
+          child: ok == null ? Align(alignment: Alignment.topCenter, heightFactor: 1, child: _skip(context)) : _after(context),
         )
+      else if (ok == null)
+        _skip(context)
       else ...[
         if (_model(q) case final m?)
           // an open answer with an example (Kejutan's nreply): the example shows either way, named as one
@@ -1238,6 +1309,55 @@ class StageScreenState extends State<StageScreen> {
     ];
   }
 
+  Widget _skip(BuildContext context) => Center(
+    child: Press(
+      onTap: () => _answer(skip: true),
+      label: app.t.lsSkipQ,
+      child: Hit48(Text(app.t.lsSkipQ, style: F.s(16, c: Th.of(context).p.soft))),
+    ),
+  );
+
+  /// under the choices once answered: right, or what is right and what it means; the way on
+  Widget _after(BuildContext context) {
+    final p = Th.of(context).p;
+    final t = app.t;
+    final w = q.w;
+    final right = rightOf(q);
+    final sub = helped.contains(i)
+        ? (ok! ? t.lsAidUsed : '${t.lsAidUsed} ${t.lsLater}')
+        : w != null
+        ? '${w.h} ${w.p}, ${app.m1(w)}'
+        : (ok! ? '' : app.dna.backLater);
+    return SpringIn(
+      child: Semantics(
+        liveRegion: true,
+        container: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 2, 6, 4),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(ok! ? t.lsRight : '${t.lsRightIs}: $right', style: F.s(17, w: FontWeight.w800, c: ok! ? p.good : p.fg, h: 1.3)),
+                      if (sub.isNotEmpty) Text(sub, style: F.s(16, c: p.soft, h: 1.35)),
+                    ],
+                  ),
+                  if (ok!) Positioned(left: -14, top: -12, child: Burst(color: p.good)),
+                ],
+              ),
+            ),
+            LMain(label: t.lsNext, onTap: _next),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// the example answer an open question shows after it was answered (Kejutan's `nreply:`), or null
   LLine? _model(QItem x) => switch (x.kind) {
     QKind.surprise when (x.task?.model.zh ?? '').isNotEmpty => x.task!.model,
@@ -1267,9 +1387,9 @@ class StageScreenState extends State<StageScreen> {
               child: Container(
                 width: 72,
                 height: 72,
-                decoration: BoxDecoration(color: p.sky.pc, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: p.sky.primary, shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: Icon2(I.speaker, size: 32, color: p.sky.onPc),
+                child: Icon2(I.speaker, size: 32, color: p.sky.onPrimary),
               ),
             ),
           ),
@@ -1302,20 +1422,24 @@ class StageScreenState extends State<StageScreen> {
     if (q.kind == QKind.surprise && ok == null && lessonCanHear() && !heard.contains(surpriseKey + i)) return const [];
     // these show the line's second line in their own bubble or phone, so only the tap to open it comes here
     final inBubble = q.kind == QKind.reply || q.kind == QKind.surprise || q.kind == QKind.msg;
-    final text = Text(q.sub, textAlign: TextAlign.center, style: F.s(13.5, c: p.soft, h: 1.35));
+    final text = Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(q.sub, style: F.s(17, c: p.soft, h: 1.35)),
+    );
     if (a == null) return inBubble ? const [] : [text];
     final isPy = q.kind == QKind.mean || q.kind == QKind.msg;
     final opened = isPy ? shownPy : shownTr;
     if (a == Aid.always || opened.contains(i)) return inBubble ? const [] : [text];
     if (a == Aid.none || ok != null) return const [];
     final r = _reveal(context, i, hasPy: isPy, hasTr: !isPy, item: i);
-    return [if (r != null) Center(child: r)];
+    return [if (r != null) Align(alignment: Alignment.centerLeft, child: r)];
   }
 
   /// 仿: the conversation builds line by line. The lines said so far keep their score (their mic is only practice);
   /// the current one has the mic inside its bubble, a plain score out of 100 after a try, and the characters to say
   /// again. Without a microphone: "Sudah kuikuti" (not scored).
-  Widget _shadow(BuildContext context) {
+  /// (the lines, and what stands on the bottom edge)
+  (List<Widget>, List<Widget>) _shadow(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
@@ -1346,9 +1470,8 @@ class StageScreenState extends State<StageScreen> {
             onTrouble: _micTrouble,
           )
         : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return (
+      [
         // the lines already said: their score stays; a tap on their mic is practice only
         for (var k = 0; k < i; k++)
           if (!reviewing && quiz.items[k].kind == QKind.shadow)
@@ -1487,6 +1610,9 @@ class StageScreenState extends State<StageScreen> {
               ),
             ),
           ),
+      ],
+      [
+        const SizedBox(height: 12),
         if (!canTalk)
           LMain(label: t.lsFollowed, onTap: typing ? null : () => _lineDone(followed: true))
         else if (micCard && !passedNow) ...[
@@ -1539,74 +1665,52 @@ class StageScreenState extends State<StageScreen> {
   // ---------------------------------------------------------------- the result and the explanations
 
   Widget _result(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+    final t = app.t, d = app.dna;
     final n = quiz.items.length;
-    final pct = n == 0 ? 0 : (right * 100 / n).round();
+    final tiru = s == LStage.tiru;
     final wrong = [for (var k = 0; k < n; k++) if (quiz.first[k] != true) k];
-    final body = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _head(context),
-        LCard(
-          child: Row(
-            children: [
-              ResultRing(
-                value: pct / 100,
-                color: passed ? p.good : p.gold,
-                size: 88,
-                child: Text('$pct%', style: F.s(20, w: FontWeight.w800, c: p.fg)),
+    final say = reviewing
+        ? (passed ? t.lsReviewGood : t.lsReviewAgain)
+        : passed
+        ? t.lsResPass
+        : tiru
+        ? t.lsLinesLeft(open.length)
+        : d.moreToPass(need - right);
+    final sub = reviewing || passed
+        ? '$_name: ${t.lsResScore(right, n)}'
+        : tiru
+        ? t.lsPassTiru
+        : d.rightNeed(_name, right, n, need);
+    final trap = l.trap;
+    final canRead = s == LStage.pola && !passed && !reviewing && l.pattern != null;
+    final body = _page(
+      top: [
+        SkySay(say, sub: sub),
+        if (tiru && followedLines.isNotEmpty) _line2(context, t.lsNoScoreN(followedLines.length)),
+        if (tiru && passed && carried.isNotEmpty) _line2(context, t.lsCarriedN(carried.length)),
+        if (wrong.isNotEmpty)
+          CalmList([
+            for (final k in wrong)
+              _Why(
+                x: quiz.items[k],
+                yours: answered[k] ?? '',
+                right: rightOf(quiz.items[k]),
+                p: l.pattern,
+                // the chapter's own warning explains the question made from it
+                why: quiz.items[k].why.isEmpty && trap != null && quiz.items[k].opts.contains(trap.right) ? trap.whyIn(app.lang) : quiz.items[k].why,
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      reviewing ? (passed ? t.lsReviewGood : t.lsReviewAgain) : (passed ? t.lsResPass : (s == LStage.tiru ? t.lsLinesLeft(open.length) : t.lsResFail)),
-                      style: F.s(16, w: FontWeight.w800, c: p.fg, h: 1.3),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(t.lsResScore(right, n), style: F.s(14, c: p.soft)),
-                    Text(
-                      reviewing ? t.lsReviewHow : (s == LStage.tiru ? t.lsPassTiru : t.lsPassNeed(need, n)),
-                      style: F.s(13, c: p.soft, h: 1.35),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (s == LStage.tiru && followedLines.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: p.line)),
-                child: Text(t.lsNoScoreN(followedLines.length), style: F.s(13, w: FontWeight.w700, c: p.soft)),
-              ),
-            ),
-          ),
-        if (s == LStage.tiru && passed && carried.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(t.lsCarriedN(carried.length), style: F.s(13.5, c: p.soft, h: 1.4)),
-          ),
-        if (wrong.isNotEmpty) ...[
-          Text(t.lsRemember, style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-          const SizedBox(height: 6),
-          for (final k in wrong) _Why(x: quiz.items[k], yours: answered[k] ?? '', right: rightOf(quiz.items[k])),
-        ],
+          ]),
+        if (wrong.isNotEmpty && !reviewing) _line2(context, d.backLater),
+        const SizedBox(height: 16),
+      ],
+      low: [
         if (reviewing)
           LMain(label: t.lsReviewDone, onTap: widget.onNext)
         else if (passed)
           LMain(label: widget.last ? t.lsToEnd : t.lsGoNext, onTap: widget.onNext)
         else
-          LMain(label: s == LStage.tiru ? t.lsRedoLines(open.length) : t.lsRetry, onTap: _retry),
+          LMain(label: tiru ? t.lsRedoLines(open.length) : d.redoStep, onTap: _retry),
+        if (canRead) QuietLink(d.readAgain, onTap: _readAgain),
       ],
     );
     if (!passed) return body;
@@ -1618,6 +1722,18 @@ class StageScreenState extends State<StageScreen> {
         Positioned(left: 0, right: 0, top: 0, height: confettiDp, child: Confetti(seed: s.index + tries)),
       ],
     );
+  }
+
+  Widget _line2(BuildContext context, String text) => Padding(
+    padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+    child: Text(text, style: F.s(14, c: Th.of(context).p.soft, h: 1.4)),
+  );
+
+  /// 法: back to the pattern's card; its button starts the questions again
+  void _readAgain() {
+    _retry();
+    app.stopSpeaking();
+    setState(() => phase = StagePhase.card);
   }
 }
 
@@ -1653,38 +1769,43 @@ class _WordRow extends StatelessWidget {
   }
 }
 
-/// one wrong answer explained: the question, the learner's answer, the right one, why
+/// one wrong answer explained: what was asked, the right sentence (the pattern's words in the accent), its own reason;
+/// where there is no reason of its own nothing is said (no line that fits every question)
 class _Why extends StatelessWidget {
   final QItem x;
-  final String yours, right;
-  const _Why({required this.x, required this.yours, required this.right});
+  final String yours, right, why;
+  final GPoint? p;
+  const _Why({required this.x, required this.yours, required this.right, this.why = '', this.p});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
     final t = app.t;
-    final k = x.kind == QKind.shadow ? 5 : ChapterQuiz.partOf(x.kind);
-    final why = x.why.isNotEmpty ? x.why : (k < t.lsWhys.length ? '${t.lsWhys[k]}' : '');
-    final ask = x.kind == QKind.listen ? (x.w?.h ?? x.say) : (x.kind == QKind.picHear ? x.say : x.ask);
-    final mine = x.kind == QKind.shadow
-        ? (yours.isEmpty ? t.lsNoAns : t.lsLineScore(int.tryParse(yours) ?? 0))
-        : (yours.isEmpty ? t.lsNoAns : yours);
-    return LCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (ask.isNotEmpty && x.kind != QKind.shadow)
-            Text(ask, style: F.s(16, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35)),
-          if (x.kind != QKind.shadow) ...[
-            const SizedBox(height: 4),
-            Text('${t.lsYouAns}: $mine', style: F.s(13.5, c: p.bad, h: 1.35)),
+    final ask = x.kind == QKind.listen ? '' : (x.kind == QKind.picHear ? x.say : (x.kind == QKind.shadow ? '' : x.ask));
+    final askHan = ask.runes.any((r) => isHan(String.fromCharCode(r)));
+    final hanRight = right.runes.any((r) => isHan(String.fromCharCode(r)));
+    final w = x.w;
+    final lines = x.kind == QKind.shadow ? (yours.isEmpty ? t.lsNoAns : t.lsLineScore(int.tryParse(yours) ?? 0)) : '';
+    // a word's own meaning is its reason; one already shown as the answer is not said twice
+    final word = w == null || right.contains(app.m1(w)) ? '' : app.dna.meansThat('${w.h} (${w.p})', app.m1(w));
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 18, 15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (ask.isNotEmpty) Text(ask, style: F.s(16, family: askHan ? F.hz : F.ui, c: p.soft, h: 1.4)),
+            if (this.p != null && hanRight && ChapterQuiz.partOf(x.kind) == 3)
+              KeyLine(right, this.p!, size: 20)
+            else
+              Text(right, style: F.s(hanRight ? 20 : 17, family: hanRight ? F.hz : F.ui, w: FontWeight.w700, c: p.fg, h: 1.4)),
+            if (lines.isNotEmpty) Text(lines, style: F.s(14, c: p.soft, h: 1.4)),
+            if (why.isNotEmpty || word.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(why.isNotEmpty ? why : word, style: F.s(16, c: p.fg, h: 1.4)),
+              ),
           ],
-          const SizedBox(height: 2),
-          Text('${t.lsRightIs}: $right', style: F.s(14.5, w: FontWeight.w700, c: p.good, h: 1.35)),
-          if (x.kind == QKind.shadow) Text('${t.lsYouAns}: $mine', style: F.s(13.5, c: p.bad, h: 1.35)),
-          if (x.w != null) Text('${x.w!.h} ${x.w!.p} · ${app.m1(x.w!)}', style: F.s(13, c: p.soft, h: 1.35)),
-          const SizedBox(height: 4),
-          Text('${t.lsWhy}: $why', style: F.s(13.5, c: p.fg, h: 1.4)),
-        ],
+        ),
       ),
     );
   }

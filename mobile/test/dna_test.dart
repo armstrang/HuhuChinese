@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/hskk.dart';
+import 'package:xueci/app/native.dart';
 import 'package:xueci/app/paper.dart';
 import 'package:xueci/app/talk/dialog.dart';
 import 'package:xueci/ui/paper.dart' show PaperScreen, paperNow, paperSeed;
+import 'package:xueci/ui/ear_screen.dart' show earMode;
 import 'package:xueci/ui/hskk.dart' show hkTestMock;
+import 'package:xueci/ui/practice_kit.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/talk.dart';
 import 'package:xueci/ui/word_ui.dart' show BigMic;
@@ -235,6 +238,66 @@ void main() {
       talkListen = null;
       expect(find.text(app.dna.adviceT), findsOneWidget);
       await snap(t, 'talkres-$name');
+      await close(t);
+    });
+  }
+
+  for (final (name, ui, size, scale) in looks) {
+    testWidgets('ear $name', (t) async {
+      await t.runAsync(() async {
+        await bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'th' : 'id');
+        await app.ear.load(app.bundle);
+      });
+      app.canListen = true;
+      app.ttsTest = true;
+      Native.I.ttsTest = 'ready';
+      addTearDown(() {
+        earMode = 0;
+        app.ttsTest = false;
+        Native.I.ttsTest = 'missing';
+      });
+      for (final m in [0, 1]) {
+        earMode = m;
+        await open(t, size, scale, () => app.go('ear'));
+        await snap(t, 'ear$m-intro-$name');
+        await t.ensureVisible(find.text(app.t.earGo));
+        await t.tap(find.text(app.t.earGo));
+        await steps(t, 24);
+        await snap(t, 'ear$m-q-$name');
+        // a right answer, then a skip, to the end
+        for (var k = 0; k < 12 && find.byType(HearFoot).evaluate().isNotEmpty; k++) {
+          if (k == 0) {
+            await t.tap(find.byType(HearTile).first);
+          } else {
+            await t.tap(find.text(app.t.lsSkipQ).hitTestable().last);
+          }
+          await steps(t, 12);
+          if (k == 0) await snap(t, 'ear$m-done-$name');
+          await t.tap(find.text(app.t.earNext).hitTestable().last);
+          await steps(t, 16);
+        }
+        expect(find.text(app.dna.adviceT), findsOneWidget);
+        await snap(t, 'ear$m-end-$name');
+        app.go('home');
+        await steps(t, 40);
+        await close(t);
+      }
+    });
+    testWidgets('quiz $name', (t) async {
+      await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1', 'hsk16_ui': '{"level":2,"qt":"f"}'}, lang: name == 'small' ? 'vi' : 'id'));
+      await open(t, size, scale, () => app.go('quiz'));
+      await snap(t, 'quizf-$name');
+      final it = app.runner.run!.cur!;
+      app.runner.qAnswer(it, (it.ans + 1) % 4);
+      await steps(t, 20);
+      await snap(t, 'quizf-wrong-$name');
+      app.go('home');
+      app.qType = 'c';
+      app.runner.reset();
+      await steps(t);
+      app.go('quiz');
+      await steps(t, 24);
+      await snap(t, 'quizc-$name');
       await close(t);
     });
   }

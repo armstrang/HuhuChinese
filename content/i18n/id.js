@@ -1920,7 +1920,7 @@ Object.assign(I18N.id, {
   lsLineOf: (i, n) => `Baris ${i} dari ${n} · lulus 80+`,
   lsLater: 'Penjelasannya ada di akhir langkah.',
   lsRightIs: 'Yang benar',
-  lsSkipQ: 'Lewati (dihitung salah)',
+  lsSkipQ: 'Lewati, dihitung salah',
   lsResPass: 'Langkah ini lulus',
   lsResFail: 'Belum lulus, coba sekali lagi',
   lsResScore: (r, n) => `${r} dari ${n} benar`,

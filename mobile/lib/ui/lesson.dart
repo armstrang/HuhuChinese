@@ -18,8 +18,10 @@ import '../app/native.dart';
 import '../app/syllabus.dart';
 import '../data/words.dart';
 import 'focus.dart';
+import 'live.dart' show askLeave;
 import 'glass.dart';
-import 'kit.dart' show Paper;
+import 'icons.dart';
+import 'kit.dart' show FillBar, Paper, RoundBtn;
 import 'lesson/close_step.dart';
 import 'lesson/common.dart' show LMain, StepHead, lessonStopAudio;
 import 'lesson/pattern_step.dart';
@@ -231,7 +233,24 @@ class _LessonScreenState extends State<LessonScreen> {
     _toTopAfterExit();
   }
 
-  Widget _stageBody(Lesson x) {
+  /// what the open stage shows in the head
+  final _view = ValueNotifier<StageView>(const StageView());
+
+  /// leaving a stage on its way asks first (its answers are not kept)
+  bool _back() {
+    final v = _view.value;
+    if (_leave || !v.slim || v.left <= 0) return false;
+    askLeave(context, v.left, () {
+      if (!mounted) return;
+      _leave = true;
+      backFrom(context);
+    });
+    return true;
+  }
+
+  bool _leave = false;
+
+  Widget _stageBody(Lesson x, double room) {
     if (bonus) return RoleStep(l: x, onNext: () => setState(() => bonus = false));
     if (si >= stages.length) {
       return CloseStep(
@@ -257,13 +276,15 @@ class _LessonScreenState extends State<LessonScreen> {
       grade: first,
       last: !replay && stages.skip(si + 1).every(_isPassed) || si == stages.length - 1,
       seed: lessonQuizSeed,
+      room: room,
+      view: _view,
       onPassed: (o) => _stagePassed(x, o),
       onNext: () => _stageNext(x),
     );
   }
 
   /// 回 Ulang: the chapter's due questions in one round; nothing due (done elsewhere meanwhile) says so
-  Widget _reviewBody(Lesson x) {
+  Widget _reviewBody(Lesson x, double room) {
     final t = app.t;
     if (round.isEmpty) {
       return Column(
@@ -284,6 +305,8 @@ class _LessonScreenState extends State<LessonScreen> {
       count: 1,
       review: round,
       seed: lessonQuizSeed,
+      room: room,
+      view: _view,
       onPassed: (_) {},
       onNext: () => backFrom(context),
     );
@@ -332,6 +355,8 @@ class _LessonScreenState extends State<LessonScreen> {
   @override
   void dispose() {
     lessonStopAudio();
+    if (app.backHook == _back) app.backHook = null;
+    _view.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -426,55 +451,209 @@ class _LessonScreenState extends State<LessonScreen> {
     final x = l;
     final title = x?.ch.titleOf(app.lang) ?? '';
     final seals = revisit ? revisitSeals : lessonSeals;
-    final Widget body = loading
+    if (app.screen == 'lesson') app.backHook = _back;
+    Widget page(double room) => loading
         ? const _Skeleton()
         : x == null
         ? const _Empty()
         // 你's profile no longer stands in front of the first lesson: until it is set, the lines use the default
         // (Me.filler). It is set from the Chapter Map (Josh, Dec 2026, UI/UX audit).
         : reviewing
-        ? _reviewBody(x)
+        ? _reviewBody(x, room)
         : staged
-        ? _stageBody(x)
+        ? _stageBody(x, room)
         : _step(x);
-    return Stack(
-      children: [
-        SingleChildScrollView(
-          controller: _scroll,
-          padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, pad.bottom + 40),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // round 2 (Josh, Dec 2026): the chapter's title alone in the capsule; the steps are a line of segments
-              // with the step's seal and name under it (the nine brush boxes read as faded buttons)
-              Capsule(title: title, onBack: () => backFrom(context)),
-              if (x != null && reviewing)
-                const SizedBox.shrink()
-              else if (x != null && !staged)
-                StepBar(seals: seals, names: stepNames([for (final n in t.lsSteps) '$n'], revisit), at: at)
-              else if (x != null && stages.isNotEmpty)
-                StagePath(
-                  stages: stages,
-                  passed: passedBits,
-                  now: si < stages.length && !bonus ? stages[si] : null,
-                  onTap: _openStage,
+    final onStage = x != null && (reviewing ? round.isNotEmpty : staged && si < stages.length && !bonus);
+    return ValueListenableBuilder<StageView>(
+      valueListenable: _view,
+      builder: (context, v, _) {
+        // a stage on its way: ✕, the steps as a line and the count; the page belongs to the question (mock p1)
+        final slim = v.slim && onStage;
+        final low = pad.bottom + (slim ? 16 : 40);
+        return Column(
+          children: [
+            slim
+                ? Padding(
+                    padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, 0),
+                    child: StageHead(
+                      view: v,
+                      stages: reviewing ? const [] : stages,
+                      passed: passedBits,
+                      at: si,
+                      title: title,
+                      onClose: () {
+                        if (!_back()) backFrom(context);
+                      },
+                      onOpen: _openStage,
+                    ),
+                  )
+                : const SizedBox.shrink(),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) => Stack(
+                  children: [
+                    SingleChildScrollView(
+                      controller: _scroll,
+                      padding: EdgeInsets.fromLTRB(hp, slim ? 8 : pad.top + 10, hp, low),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // round 2 (Josh, Dec 2026): the chapter's title alone in the capsule; the steps are a line of
+                          // segments with the step's seal and name under it (nine brush boxes read as faded buttons)
+                          slim ? const SizedBox.shrink() : Capsule(title: title, onBack: () => backFrom(context)),
+                          if (x == null || reviewing || slim)
+                            const SizedBox.shrink()
+                          else if (!staged)
+                            StepBar(seals: seals, names: stepNames([for (final n in t.lsSteps) '$n'], revisit), at: at)
+                          else if (stages.isNotEmpty)
+                            StagePath(
+                              stages: stages,
+                              passed: passedBits,
+                              now: si < stages.length && !bonus ? stages[si] : null,
+                              onTap: _openStage,
+                            ),
+                          // round 2 (P6): the steps move on the forward axis: the old one leaves left, then the page goes
+                          // to the top and the new one comes in from the right (no cut, no jump that can be seen)
+                          AnimatedSwitcher(
+                            duration: stepAxisIn(context),
+                            reverseDuration: stepAxisOut(context),
+                            layoutBuilder: topStack,
+                            transitionBuilder: stepAxis(),
+                            child: KeyedSubtree(
+                              key: ValueKey(staged ? 'sg$si$bonus$loading' : 'st$at$loading'),
+                              child: page(slim ? math.max(0, box.maxHeight - 8 - low) : 0),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (!slim) FloatTitle(controller: _scroll, title: title),
+                  ],
                 ),
-              // round 2 (P6): the steps move on the forward axis: the old one leaves left, then the page goes to the
-              // top and the new one comes in from the right (no cut, no jump that can be seen)
-              AnimatedSwitcher(
-                duration: stepAxisIn(context),
-                reverseDuration: stepAxisOut(context),
-                layoutBuilder: topStack,
-                transitionBuilder: stepAxis(),
-                child: KeyedSubtree(key: ValueKey(staged ? 'sg$si$bonus$loading' : 'st$at$loading'), child: body),
               ),
-            ],
-          ),
-        ),
-        FloatTitle(controller: _scroll, title: title),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
+}
+
+/// the head of a stage on its way: ✕, a segment per step (this one fills as its questions go), where the question
+/// stands; a tap on the line names the steps and opens a passed one again
+class StageHead extends StatelessWidget {
+  final StageView view;
+  final List<LStage> stages;
+  final int passed, at;
+  final String title;
+  final VoidCallback onClose;
+  final void Function(LStage s) onOpen;
+  const StageHead({
+    super.key,
+    required this.view,
+    required this.stages,
+    required this.passed,
+    required this.at,
+    required this.title,
+    required this.onClose,
+    required this.onOpen,
+  });
+
+  String _nameOf(LStage s) => s.index < app.t.lsSt.length ? '${app.t.lsSt[s.index]}' : '';
+  bool _done(int k) => passed & (1 << stages[k].index) != 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final pk = p.skyInk();
+    final t = app.t;
+    final n = math.max(1, stages.length);
+    final name = stages.isEmpty ? t.lsReview : '${t.lsStepOf(at + 1, n)}, ${_nameOf(stages[at])}';
+    final line = Row(
+      children: [
+        for (var k = 0; k < n; k++) ...[
+          if (k > 0) const SizedBox(width: 6),
+          Expanded(
+            child: FillBar(
+              value: k == at || stages.isEmpty ? view.part : (_done(k) || k < at ? 1 : 0),
+              color: p.dark || pk.fg == p.fg ? p.sky.primary : pk.fg,
+              track: pk.fg.withValues(alpha: .2),
+            ),
+          ),
+        ],
+      ],
+    );
+    return SkyZone(
+      child: Compact(
+        child: Row(
+          children: [
+            RoundBtn(icon: I.close, onTap: onClose, label: '${t.back}, $title'),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Press(
+                onTap: stages.isEmpty ? null : () => _steps(context),
+                label: name,
+                child: SizedBox(height: 48, child: Center(child: line)),
+              ),
+            ),
+            if (view.n > 0) ...[
+              const SizedBox(width: 12),
+              Semantics(
+                label: t.qN(view.i, view.n),
+                excludeSemantics: true,
+                child: Text('${view.i}/${view.n}', style: F.s(16, w: FontWeight.w800, c: pk.fg, feat: F.tab)),
+              ),
+            ],
+            const SizedBox(width: 4),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _steps(BuildContext context) => openSheet(context, name: 'steps', (c) {
+    final th = Th.of(c);
+    final p = th.p;
+    final t = app.t;
+    return SheetBody(
+      title: app.dna.stepsT,
+      children: [
+        for (final (k, s) in stages.indexed)
+          Press(
+            onTap: _done(k) && k != at
+                ? () {
+                    Navigator.of(c).pop();
+                    onOpen(s);
+                  }
+                : null,
+            label: '${_nameOf(s)}, ${k == at ? t.lsStNow : (_done(k) ? t.lsStPassed : t.lsStLocked)}',
+            child: SizedBox(
+              height: 56,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 40,
+                    child: Text(
+                      stageSeals[s.index],
+                      textScaler: TextScaler.noScaling,
+                      style: F.s(25, family: F.brush, c: _done(k) || k == at ? th.acc : p.soft, h: 1),
+                    ),
+                  ),
+                  Expanded(child: Text(_nameOf(s), style: F.s(17, w: k == at ? FontWeight.w800 : FontWeight.w600, c: p.fg))),
+                  if (k == at)
+                    Text(t.lsStNow, style: F.s(14, w: FontWeight.w700, c: th.acc))
+                  else if (_done(k))
+                    Icon2(I.check, size: 18, color: p.good, width: 2.8)
+                  else
+                    Icon2(I.lock, size: 17, color: p.soft),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  });
 }
 
 /// the names of the steps shown: the nine, or the revisit's five (景 演 写 验 回)

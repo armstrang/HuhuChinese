@@ -1788,6 +1788,7 @@ class _QViewState extends State<_QView> {
       },
       child: LiveFit(
         boxed: boxed,
+        near: _near(q),
         prompt: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: card),
         answers: below,
         foot: auto
@@ -1990,7 +1991,7 @@ Widget qTileLabel(BuildContext context, Item it, int i, {bool py = false}) {
   final hz = Text(
     o.h,
     maxLines: 1,
-    style: F.s(28, w: FontWeight.w600, family: F.hz, c: p.fg, h: 1.1),
+    style: F.s(35, w: FontWeight.w600, family: F.hz, c: p.fg, h: 1.1),
     locale: const Locale('zh', 'CN'),
   );
   return FittedBox(
@@ -2007,6 +2008,9 @@ Widget qTileLabel(BuildContext context, Item it, int i, {bool py = false}) {
 
 /// a question's prompt (shared by Quiz, the session, the placement test, the tribulation and the HSK simulation);
 /// [aid]: practice, test or mock (how much a sentence gap is helped, see [clozeAid])
+/// a question that is read, not looked at: its text stands large at the left, right over the answers
+bool _near(String q) => const {'f', 'c', 't'}.contains(q);
+
 Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
   final d = it.d;
   final q = it.q!;
@@ -2018,29 +2022,33 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
   final big = aid == 'practice'
       ? math.min(112.0, math.max(72.0, wide * (d.h.length > 2 ? .19 : .26)))
       : math.min(80.0, math.max(56.0, wide * .185));
+  final near = aid == 'practice' && _near(q);
+  final al = near ? TextAlign.start : TextAlign.center;
+  Widget at(Widget w) => near ? Align(alignment: Alignment.centerLeft, child: w) : Center(child: w);
   Widget lead(String s) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: EdgeInsets.only(bottom: near ? 6 : 12),
     child: Text(
       s,
-      textAlign: TextAlign.center,
-      style: F.s(13.5, c: p.soft),
+      textAlign: al,
+      style: F.s(16, c: p.soft),
     ),
   );
   Widget rest() {
     final m = app.m(d).split(';').skip(1).map((x) => x.trim()).where((x) => x.isNotEmpty).join('; ');
     return m.isEmpty
         ? const SizedBox.shrink()
-        : Text(
-            m,
-            textAlign: TextAlign.center,
-            style: F.s(12.5, c: p.soft, style: app.lang == 'th' ? FontStyle.normal : FontStyle.italic),
-          );
+        : Text(m, textAlign: al, style: F.s(16, c: p.soft, h: 1.35));
   }
 
+  // a short meaning is the biggest thing on the screen
+  final m0 = app.m1(d);
+  final large = MediaQuery.textScalerOf(context).scale(1) > 1.25;
   Widget m1() => Text(
-    app.m1(d),
-    textAlign: TextAlign.center,
-    style: F.s(22, w: FontWeight.w800, c: p.fg),
+    m0,
+    textAlign: al,
+    style: near
+        ? F.s(m0.length <= 14 && !large ? 46 : (m0.length <= 40 ? 35 : 25), w: FontWeight.w800, c: p.fg, h: 1.14, ls: -.8)
+        : F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2),
   );
   final c = <Widget>[];
   // placement: read the hanzi (type its pinyin; then, for pm, pick its meaning)
@@ -2068,8 +2076,8 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
     case 't':
       c.addAll([
         lead(t.qTrans),
-        Center(child: ExampleText(d, size: 24)),
-        if (aid == 'mock' ? app.lm.mockL <= 2 : d.l <= 3) Center(child: ZpText(d, plainWord: true)),
+        at(ExampleText(d, size: 25)),
+        if (aid == 'mock' ? app.lm.mockL <= 2 : d.l <= 3) at(ZpText(d, plainWord: true)),
       ]);
     case 'ls' || 'lt':
       c.addAll([lead(q == 'ls' ? t.qHeard : t.qHeardT), Center(child: _Play(it, d.z))]);
@@ -2123,20 +2131,20 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
       final help = clozeAid(d, aid);
       c.addAll([
         lead(t.qCloze),
-        Center(child: ExampleText(d, size: 24, gap: true)),
-        if (help.py) Center(child: ZpText(d, gap: true)),
+        at(ExampleText(d, size: 25, gap: true)),
+        if (help.py) at(ZpText(d, gap: true)),
         if (help.tr || (it.hint && !it.done))
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               app.tr(d),
-              textAlign: TextAlign.center,
-              style: F.s(13.5, c: p.soft, h: 1.4),
+              textAlign: al,
+              style: F.s(16, c: p.soft, h: 1.4),
             ),
           )
         else if (aid == 'practice' && !it.done)
-          Center(
-            child: TextButton(
+          at(
+            TextButton(
               onPressed: () {
                 it.hint = true;
                 app.changed();

@@ -12,16 +12,17 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/ear.dart';
 import '../app/haptics.dart';
+import 'calm_kit.dart';
 import 'focus.dart';
 import 'glass.dart';
-import 'icons.dart';
 import 'kit.dart';
 import 'dikte_view.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
+import 'live.dart';
 import 'practice_kit.dart';
 import 'theme.dart';
 import 'tone_pairs_view.dart';
-import 'word_ui.dart' show speak, Spk;
+import 'word_ui.dart' show speak;
 
 /// the mode shown: 0 sound-alike words, 1 Tone Pairs, 2 Dictation (kept while the app runs, not stored)
 int earMode = 0;
@@ -53,6 +54,8 @@ class _EarState extends State<EarScreen> {
   @override
   void dispose() {
     app.stopSpeaking();
+    if (app.backHook == _back) app.backHook = null;
+    dropLive('ear');
     _scroll.dispose();
     super.dispose();
   }
@@ -81,10 +84,11 @@ class _EarState extends State<EarScreen> {
     }
   }
 
+  /// 0 or 1 = the option picked, -1 = passed over (counts as wrong)
   void _pick(int k) {
     if (picked != null) return;
     final q = run![i];
-    final ok = q.form == 2 ? (k == 0) == q.same : (k == 0 ? q.pair.a : q.pair.b).id == q.said.id;
+    final ok = k >= 0 && (q.form == 2 ? (k == 0) == q.same : (k == 0 ? q.pair.a : q.pair.b).id == q.said.id);
     app.ear.answer(q, ok, DateTime.now().millisecondsSinceEpoch - t0);
     ok ? Hx.ok() : Hx.no();
     setState(() {
@@ -107,19 +111,51 @@ class _EarState extends State<EarScreen> {
     unawaited(_say());
   }
 
+  bool get _own => run != null && i < run!.length;
+  bool get _live => earMode == 0 ? _own : _head?.marks != null;
+
+  void _close() {
+    if (earMode == 0) {
+      app.stopSpeaking();
+      setState(() => run = null);
+    } else {
+      _head?.onBack?.call();
+    }
+  }
+
+  /// leaving a round on its way asks once there are answers in it
+  bool _back() {
+    if (!_live) return false;
+    final marks = earMode == 0 ? [for (final q in run!) q.ok] : _head!.marks!;
+    final open = marks.where((x) => x == null).length;
+    if (open == marks.length || open == 0) {
+      _close();
+    } else {
+      askLeave(context, open, () {
+        if (mounted) _close();
+      });
+    }
+    return true;
+  }
+
+  final _tone = GlobalKey(), _dikte = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
     final t = app.t;
+    if (app.screen == 'ear') app.backHook = _back;
+    syncLive(this, 'ear', _live);
     final pad = MediaQuery.paddingOf(context);
     final hp = math.max(16.0, (MediaQuery.sizeOf(context).width - 680) / 2);
     final String key;
     final Widget body;
+    void head(PracticeHead h) => setState(() => _head = h);
     if (earMode == 1) {
       key = 'tp';
-      body = TonePairsView(upTo: upTo, onHead: (h) => setState(() => _head = h));
+      body = TonePairsView(key: _tone, upTo: upTo, onHead: head);
     } else if (earMode == 2) {
       key = 'dk';
-      body = DikteView(upTo: upTo, onHead: (h) => setState(() => _head = h));
+      body = DikteView(key: _dikte, upTo: upTo, onHead: head);
     } else if (run == null) {
       key = 'intro';
       body = _intro(context);
@@ -130,46 +166,59 @@ class _EarState extends State<EarScreen> {
       key = 'q$i';
       body = _q(context, run![i]);
     }
+    // a round has the screen to itself, like every other round in the app
+    if (_live) {
+      return LiveFrame(
+        head: LiveHead(
+          marks: earMode == 0 ? [for (final q in run!) q.ok] : _head!.marks!,
+          i: earMode == 0 ? i : _head!.i,
+          title: t.earT,
+          onClose: _back,
+        ),
+        child: earMode != 0
+            ? body
+            : AnimatedSwitcher(
+                duration: throughIn(context),
+                reverseDuration: throughOut(context),
+                layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]),
+                transitionBuilder: fadeThrough,
+                child: RepaintBoundary(key: ValueKey(key), child: body),
+              ),
+      );
+    }
     return Stack(
       children: [
         SingleChildScrollView(
           controller: _scroll,
-          padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, pad.bottom + 40),
+          padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, pad.bottom + 98),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Capsule(
-                title: t.earT,
-                sub: earMode != 0
-                    ? _head?.sub
-                    : (run != null && i < run!.length ? '${i + 1} / ${run!.length}' : t.earSub),
-                onBack: earMode != 0
-                    ? _head?.onBack
-                    : (run != null && i < run!.length ? () => setState(() => run = null) : null),
+              Capsule(title: t.earT, sub: earMode != 0 ? _head?.sub : t.earSub),
+              const SizedBox(height: 12),
+              // the three listening practices
+              SegPill(
+                wide: true,
+                height: 48,
+                items: [t.earModeEar, t.earModeTone, t.earModeDk],
+                selected: earMode,
+                onSky: true,
+                onSelect: (k) => setState(() {
+                  app.stopSpeaking();
+                  earMode = k;
+                  _head = null;
+                }),
               ),
-              // the three listening practices; hidden while one of them runs
-              if (earMode == 0 ? run == null : _head?.onBack == null) ...[
-                SegPill(
-                  wide: true,
-                  height: 48,
-                  items: [t.earModeEar, t.earModeTone, t.earModeDk],
-                  selected: earMode,
-                  onSky: true,
-                  onSelect: (k) => setState(() {
-                    app.stopSpeaking();
-                    earMode = k;
-                    _head = null;
-                  }),
-                ),
-                const SizedBox(height: 14),
-              ],
-              AnimatedSwitcher(
-                duration: throughIn(context),
-                reverseDuration: throughOut(context),
-                layoutBuilder: topStack,
-                transitionBuilder: fadeThrough,
-                child: RepaintBoundary(key: ValueKey(key), child: body),
-              ),
+              const SizedBox(height: 14),
+              earMode != 0
+                  ? body
+                  : AnimatedSwitcher(
+                      duration: throughIn(context),
+                      reverseDuration: throughOut(context),
+                      layoutBuilder: topStack,
+                      transitionBuilder: fadeThrough,
+                      child: RepaintBoundary(key: ValueKey(key), child: body),
+                    ),
             ],
           ),
         ),
@@ -224,148 +273,115 @@ class _EarState extends State<EarScreen> {
   }
 
   Widget _q(BuildContext context, EarQ q) {
-    final th = Th.of(context);
-    final p = th.p;
+    final p = Th.of(context).p;
     final t = app.t;
     final ask = switch (q.form) {
       2 => t.earQ2,
       3 => t.earQ3,
       _ => t.earQ1,
     };
-    final opts = q.form == 2 ? [t.earSame, t.earDiff] : [q.pair.a.h, q.pair.b.h];
+    final done = picked != null;
     final ans = q.form == 2 ? (q.same ? 0 : 1) : (q.pair.a.id == q.said.id ? 0 : 1);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Paper(
-          child: Column(
-            children: [
-              Text(
-                ask,
-                textAlign: TextAlign.center,
-                style: F.s(17, w: FontWeight.w700, c: p.fg),
-              ),
-              const SizedBox(height: 16),
-              Press(
-                onTap: _say,
-                scale: .94,
-                label: t.earPlay,
-                child: Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(color: p.sky.pc, shape: BoxShape.circle),
-                  alignment: Alignment.center,
-                  child: Icon2(I.speaker, size: 44, color: p.sky.onPc),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(t.earPlay, style: F.s(12.5, c: p.soft)),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Row(
+    Widget option(int k) {
+      final d = k == 0 ? q.pair.a : q.pair.b;
+      final word = q.form == 2 ? (k == 0 ? t.earSame : t.earDiff) : d.h;
+      return HearTile(
+        label: word,
+        height: 116,
+        onTap: done ? null : () => _pick(k),
+        state: !done ? null : (k == ans ? true : (k == picked ? false : null)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            for (var k = 0; k < 2; k++) ...[
-              if (k == 1) const SizedBox(width: 12),
-              Expanded(
-                child: Press(
-                  onTap: () => _pick(k),
-                  scale: .95,
-                  label: opts[k],
-                  child: AnimatedContainer(
-                    duration: motion(context, MD.base),
-                    height: 96,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: picked == null
-                          ? p.surface
-                          : k == ans
-                          ? Color.alphaBlend(p.good.withValues(alpha: .16), p.surface)
-                          : k == picked
-                          ? Color.alphaBlend(p.bad.withValues(alpha: .14), p.surface)
-                          : p.surface,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(
-                        color: picked != null && k == ans ? p.good : (picked == k ? p.bad : p.line),
-                        width: picked != null && (k == ans || k == picked) ? 2 : 1,
-                      ),
-                    ),
-                    child: Text(
-                      opts[k],
-                      style: q.form == 2
-                          ? F.s(18, w: FontWeight.w700, c: p.fg)
-                          : F.s(34, family: F.hz, w: FontWeight.w600, c: p.fg),
-                    ),
-                  ),
-                ),
-              ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(word, style: q.form == 2 ? F.s(20, w: FontWeight.w800, c: p.fg) : F.s(35, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.15)),
+            ),
+            // both words are told apart by their sound: the pinyin and meaning come with the answer
+            if (done && q.form != 2) ...[
+              Text(d.p, style: F.s(16, w: FontWeight.w700, c: p.fg)),
+              Text(app.m1(d), maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.soft)),
             ],
           ],
         ),
-        if (picked != null) ...[
-          const SizedBox(height: 14),
-          Paper(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  picked == ans ? t.earRight : t.earWrong,
-                  style: F.s(15, w: FontWeight.w800, c: picked == ans ? p.good : p.bad),
-                ),
-                const SizedBox(height: 8),
-                for (final d in [q.pair.a, q.pair.b])
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(
-                      children: [
-                        Text(
-                          d.h,
-                          style: F.s(22, family: F.hz, w: FontWeight.w600, c: p.fg),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text('${d.p} · ${app.m1(d)}', style: F.s(13.5, c: p.soft)),
-                        ),
-                        Spk(d.h, pinyin: d.p, size: 36),
-                      ],
+      );
+    }
+
+    return LiveFit(
+      prompt: HearPrompt(
+        ask: ask,
+        onPlay: _say,
+        word: !done
+            ? null
+            : q.form == 2
+            ? Row(
+                children: [
+                  for (final d in [q.said, q.second!]) Expanded(child: HeardWord(d.h, d.p, app.m1(d), size: 60)),
+                ],
+              )
+            : HeardWord(q.said.h, q.said.p, app.m1(q.said)),
+      ),
+      answers: [
+        Row(
+          children: [
+            Expanded(child: option(0)),
+            const SizedBox(width: 12),
+            Expanded(child: option(1)),
+          ],
+        ),
+      ],
+      foot: HearFoot(
+        onSkip: () => _pick(-1),
+        after: !done
+            ? null
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  GoBtn(label: t.earNext, wide: true, onTap: _next),
+                  const SizedBox(height: 8),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      picked == ans ? t.earRight : t.earWrong,
+                      textAlign: TextAlign.center,
+                      style: F.s(16, w: FontWeight.w800, c: picked == ans ? p.good : p.bad),
                     ),
                   ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          GoBtn(label: t.earNext, wide: true, onTap: _next),
-        ],
-      ],
+                ],
+              ),
+      ),
     );
   }
 
   Widget _end(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+    final t = app.t, d = app.dna;
     final n = run!.length;
-    return Paper(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            t.earDone(right, n),
-            style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            t.earPassed(app.ear.passedUpTo(upTo), app.ear.total(upTo), 'HSK $upTo'),
-            style: F.s(14, c: p.soft, h: 1.4),
-          ),
-          const SizedBox(height: 18),
-          GoBtn(label: t.earAgain, wide: true, onTap: _start),
-          const SizedBox(height: 10),
-          Tonal(label: t.wrFinish, onTap: () => backFrom(context)),
-        ],
-      ),
+    // the pairs missed in this round, the first ones to hear again
+    final miss = <String, EarQ>{
+      for (final q in run!)
+        if (q.ok != true) q.pair.key: q,
+    }.values.toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ScoreHero(value: right, max: n, verdict: d.outOf(n), sub: t.earPassed(app.ear.passedUpTo(upTo), app.ear.total(upTo), 'HSK $upTo')),
+        LaoshiAdvice(
+          head: miss.isEmpty ? d.headAll : d.headOpen('${miss.first.pair.a.h} / ${miss.first.pair.b.h}'),
+          items: [
+            for (final q in miss.take(3))
+              (
+                han: '听',
+                title: '${q.pair.a.h} ${q.pair.a.p} / ${q.pair.b.h} ${q.pair.b.p}',
+                sub: t.earPlay,
+                onTap: () => app.sayScript([TtsLine(q.pair.a.h, gapMs: 700), TtsLine(q.pair.b.h)], id: 'earend'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        GoBtn(label: t.earAgain, wide: true, onTap: _start),
+        QuietLink(t.wrFinish, onTap: () => backFrom(context)),
+      ],
     );
   }
 }

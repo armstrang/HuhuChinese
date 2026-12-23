@@ -1901,7 +1901,7 @@ Object.assign(I18N.vi, {
   lsLineOf: (i, n) => `Câu ${i}/${n} · qua từ 80`,
   lsLater: 'Lời giải thích ở cuối bước.',
   lsRightIs: 'Đáp án đúng',
-  lsSkipQ: 'Bỏ qua (tính là sai)',
+  lsSkipQ: 'Bỏ qua, tính là sai',
   lsResPass: 'Đã qua bước này',
   lsResFail: 'Chưa qua, thử lại một lần nữa',
   lsResScore: (r, n) => `Đúng ${r}/${n} câu`,

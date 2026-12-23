@@ -646,7 +646,9 @@ class ChapterQuiz {
     final t = l.trap;
     if (t != null) {
       final (o, i) = _mix(t.right, [t.wrong]);
-      return QItem(QKind.pattern, ask: l.make.firstOrNull?.prompt ?? '', opts: o, ans: i, q: 'p', of: of);
+      // the meaning of this very sentence, or none: another sentence's meaning over it would mislead
+      final m = l.make.where((m) => sameSentence(t.right, m.ok)).firstOrNull;
+      return QItem(QKind.pattern, ask: m?.prompt ?? _trOf(t.right), opts: o, ans: i, q: 'p', of: of, why: t.whyIn(a.lang));
     }
     // the dialogue's line with the pattern, else its examples: the first where its key (or its match) shows
     String line = '', key = '';

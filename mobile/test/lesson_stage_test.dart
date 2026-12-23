@@ -297,12 +297,12 @@ void main() {
     final n = s.quiz.items.length;
     final logBefore = app.lm.logR.length + app.lm.logA.length;
     await _runStage(t, wrong: n - s.need + 1);
-    expect(find.text(app.t.lsResFail), findsOneWidget);
-    expect(find.text(app.t.lsRemember), findsOneWidget, reason: 'the explanations of the wrong ones');
+    expect(find.text(app.dna.moreToPass(1)), findsOneWidget);
+    expect(find.text(app.dna.backLater), findsWidgets, reason: 'the wrong ones are listed and come back');
     expect(LessonMarks.passedStages(app, 'h1-01') & 1, 0);
     final graded = app.lm.logR.length + app.lm.logA.length;
     expect(graded, greaterThan(logBefore), reason: 'the first try grades the words');
-    await _tapText(t, app.t.lsRetry);
+    await _tapText(t, app.dna.redoStep);
     s = _st(t);
     expect(s.phase, StagePhase.run);
     expect(s.i, 0);

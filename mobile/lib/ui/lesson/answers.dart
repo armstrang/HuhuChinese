@@ -457,7 +457,7 @@ class Choices extends StatelessWidget {
       children: [
         for (var k = 0; k < opts.length; k++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 10),
             child: Press(
               onTap: () => picked == null ? onPick(k) : null,
               label: opts[k],
@@ -466,8 +466,8 @@ class Choices extends StatelessWidget {
                 kind: picked == null ? KickKind.none : (k == ans ? KickKind.pop : (k == picked ? KickKind.shake : KickKind.none)),
                 child: AnimatedContainer(
                 duration: motion(context, MD.base),
-                constraints: const BoxConstraints(minHeight: lessonTap + 8),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                constraints: const BoxConstraints(minHeight: 64),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
                 alignment: Alignment.centerLeft,
                 decoration: BoxDecoration(
                   color: picked == null
@@ -477,15 +477,27 @@ class Choices extends StatelessWidget {
                       : k == picked
                       ? Color.alphaBlend(p.bad.withValues(alpha: .14), p.cardC)
                       : p.cardC,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(24),
                   border: Border.all(
                     color: picked != null && k == ans ? p.good : (picked == k ? p.bad : p.line),
                     width: picked != null && (k == ans || k == picked) ? 2 : 1,
                   ),
                 ),
-                child: Text(
-                  opts[k],
-                  style: hanzi ? F.s(21, family: F.hz, c: p.fg, h: 1.3) : F.s(15.5, w: FontWeight.w600, c: p.fg, h: 1.35),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        opts[k],
+                        style: hanzi
+                            ? F.s(opts[k].runes.length > 12 ? 20 : 25, family: F.hz, w: FontWeight.w600, c: picked == null || k == ans || k == picked ? p.fg : p.soft, h: 1.3)
+                            : F.s(17, w: FontWeight.w600, c: picked == null || k == ans || k == picked ? p.fg : p.soft, h: 1.35),
+                      ),
+                    ),
+                    if (picked != null && (k == ans || k == picked)) ...[
+                      const SizedBox(width: 10),
+                      Icon2(k == ans ? I.check : I.close, size: 20, color: k == ans ? p.good : p.bad, width: 2.8),
+                    ],
+                  ],
                 ),
               ),
               ),
