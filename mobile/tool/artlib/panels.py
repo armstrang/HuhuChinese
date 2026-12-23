@@ -69,7 +69,7 @@ def _cut(ch):
 def sign(text, cx, y, size, fill=WHITE):
     """hanzi on a sign as outlines (no <text>, no font needed to show it), centred on cx with its foot at y"""
     k = size / 1000
-    wide = lambda ch: .58 if ch.isascii() else 1  # figures stand closer than hanzi
+    wide = lambda ch: .3 if ch in "il.:!" else .9 if ch in "mw" else .58 if ch.isascii() else 1  # figures stand closer than hanzi
     out, x = "", cx - size * sum(map(wide, text)) / 2
     for ch in text:
         d = ""
@@ -234,7 +234,7 @@ def marks(pid):
     return list(stagekit.MARKS)
 
 
-from . import stagekit, panels_h1, panels_h2, panels_h2b, panels_h3a, panels_h3b, panels_h3c, panels_h3d  # noqa: E402  (they use the helpers above)
+from . import stagekit, panels_h1, panels_h2, panels_h2b, panels_h3a, panels_h3b, panels_h3c, panels_h3d, panels_h4a, panels_h4b, panels_h4c, panels_h4d  # noqa: E402  (they use the helpers above)
 
-PANELS = {k.replace("_", "-"): f for m in (vars(panels_h1), vars(panels_h1.panels_h1b), dict(globals()), vars(panels_h2), vars(panels_h2b), vars(panels_h3a), vars(panels_h3b), vars(panels_h3c), vars(panels_h3d))
+PANELS = {k.replace("_", "-"): f for m in (vars(panels_h1), vars(panels_h1.panels_h1b), dict(globals()), vars(panels_h2), vars(panels_h2b), vars(panels_h3a), vars(panels_h3b), vars(panels_h3c), vars(panels_h3d), vars(panels_h4a), vars(panels_h4b), vars(panels_h4c), vars(panels_h4d))
           for k, f in m.items() if k[0] == "h" and k[1:2].isdigit() and k[2:3] == "_"}

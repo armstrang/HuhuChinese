@@ -337,7 +337,7 @@ class WordSeen extends StatelessWidget {
                     ),
                   ),
                   Text(w.p, style: F.s(20, w: FontWeight.w600, c: p.fg, h: 1.35)),
-                  Text(app.m1(w), textAlign: TextAlign.center, style: F.s(17, c: p.soft, h: 1.4)),
+                  Text(app.m(w), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(17, c: p.soft, h: 1.4)),
                 ],
               ),
             ),

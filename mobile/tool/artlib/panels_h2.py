@@ -191,7 +191,7 @@ def h2_04_p3():
 # ---------------------------------------------------------------- 5 Menukar uang di bank
 def note(cx, cy, text, fill, s=1.0):
     """a bank note with its value in hanzi"""
-    return tr(rect(-26, -14, 52, 28, fill, 2, 1.8 / s) + circ(-17, 0, 5.4, WHITE, 1.2 / s) + sign(text, 7, 5.2, 14, INK), cx, cy, s)
+    return tr(rect(-26, -14, 52, 28, fill, 2, 1.8 / s) + circ(-17, 0, 5.4, WHITE, 1.2 / s) + sign(text, 7, 5.2 if len(text) < 3 else 3.8, 14 if len(text) < 3 else 11, INK), cx, cy, s)
 
 
 def _bank(sg="换钱"):
