@@ -116,7 +116,8 @@ class _Home14State extends State<Home14> {
     final mq = MediaQuery.of(context);
     final bottom = mq.padding.bottom + 10 + 64 + 12; // above the tab bar
     final short = mq.size.height < 760;
-    final orbS = short ? 128.0 : 156 + sky.ex.value * .5;
+    final big = homeBig(context);
+    final orbS = big ? 104.0 : (short ? 128.0 : 156 + sky.ex.value * .5);
     if (lowRoom(context)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && sky.ex.value != 0) sky.ex.value = 0;
@@ -149,8 +150,8 @@ class _Home14State extends State<Home14> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HomeTop14(short: short),
-        const Spacer(),
-        SizedBox(height: short ? 10 : 18),
+        if (!big) const Spacer(),
+        SizedBox(height: big ? 26 : (short ? 10 : 18)),
         KeyedSubtree(
           key: _realmKey,
           child: HuhuTourAnchor(id: 'home.realm', child: Rise(1, child: _RealmMark(short: short))),
@@ -355,6 +356,8 @@ class HomeTop14 extends StatelessWidget {
         child: Center(child: child),
       ),
     );
+    // large text: the worlds stand where the greeting was, so the four practices stay on the screen (mock n5)
+    final big = homeBig(context);
     return SkyZone(
       mist: true,
       child: Column(
@@ -364,7 +367,7 @@ class HomeTop14 extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Column(
+            child: big ? const Align(alignment: Alignment.centerLeft, child: _Worlds()) : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // the wordmark's place for the opening's flight; seven taps here are the easter egg
@@ -478,11 +481,11 @@ class HomeTop14 extends StatelessWidget {
           ),
         ],
       ),
-          SizedBox(height: short ? 8 : 10),
+          if (!big || app.bctMode) SizedBox(height: short ? 8 : 10),
           // the world at the left; in the BCT world its level at the right, one tap (Josh, 23 Dec 2026)
-          Row(
+          if (!big || app.bctMode) Row(
             children: [
-              HuhuTourAnchor(id: 'home.world', child: Rise(0, child: WorldSwitch(bct: app.bctMode))),
+              if (!big) const _Worlds(),
               if (app.bctMode) ...[const Spacer(), const Rise(0, child: BctLevelSwitch())],
             ],
           ),
@@ -503,6 +506,16 @@ class HomeTop14 extends StatelessWidget {
     };
   }
 }
+
+class _Worlds extends StatelessWidget {
+  const _Worlds();
+  @override
+  Widget build(BuildContext context) =>
+      HuhuTourAnchor(id: 'home.world', child: Rise(0, child: WorldSwitch(bct: app.bctMode)));
+}
+
+/// Home with large text on an upright phone: fewer words, a smaller orb
+bool homeBig(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) > 1.25 && !lowRoom(context);
 
 /// the 护 coin: still (no pulse, no dot; donations stay honest)
 class _Coin extends StatelessWidget {
@@ -823,7 +836,12 @@ class _RealmMark extends StatelessWidget {
                       max: 1.2,
                       child: Text(
                       // the stage in words (Josh, 22 Dec 2026: the small 初期 seal went, one name on the painting)
-                      r > 0 && st != null ? '$meaning · ${L10.text(t.stageM[st.i])}' : meaning,
+                      // a new learner has only begun; large text keeps the stage alone
+                      app.isNewbie()
+                          ? app.dna.justBegun
+                          : r > 0 && st != null
+                          ? (homeBig(context) ? L10.text(t.stageM[st.i]) : '$meaning · ${L10.text(t.stageM[st.i])}')
+                          : meaning,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: F.s(14.5, w: FontWeight.w600, c: pk.fg, h: 1.25).copyWith(shadows: shadow),
@@ -1061,7 +1079,10 @@ class _Today extends StatelessWidget {
       style: F.s(short ? 19 : 21, family: F.news, w: FontWeight.w500, c: p.fg, ls: -.2, h: 1.15),
     );
 
+    // a new learner: one clear way in, the test as a quiet row (Josh, 23 Dec 2026, mock n1)
     if (app.isNewbie()) {
+      final d = app.dna;
+      final first = snap.inStage0 && snap.stage0Done == 0;
       return card(
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1069,19 +1090,42 @@ class _Today extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                t.nbT,
-                style: F.s(short ? 19 : 21, family: F.news, w: FontWeight.w500, c: p.fg),
+                first || !snap.inStage0 ? d.startZeroT : copy.ctaStage0(snap.stage0Done + 1),
+                style: F.s(short ? 18 : 20, w: FontWeight.w800, c: p.fg, h: 1.25),
               ),
             ),
-            const SizedBox(height: 8),
-            _Way(
-              pri: true,
-              title: snap.inStage0 ? copy.ctaStage0(snap.stage0Done + 1) : t.nbZero,
-              sub: snap.inStage0 ? copy.stage0Meta(snap.stage0Done, SyllabusEngine.stage0Total) : t.nbZeroS,
-              onTap: () => launchSyllabusNextStep(context),
+            const SizedBox(height: 2),
+            Text(
+              first || !snap.inStage0 ? d.startZeroD : copy.stage0Meta(snap.stage0Done, SyllabusEngine.stage0Total),
+              style: F.s(15, c: p.soft, h: 1.35),
             ),
-            const SizedBox(height: 8),
-            _Way(pri: false, title: t.nbTest, sub: t.nbTestS, onTap: () => app.go('placement')),
+            SizedBox(height: short ? 10 : 14),
+            GoBtnFlat(label: first || !snap.inStage0 ? d.startZero : t.next, height: short ? 48 : 54, onTap: () => launchSyllabusNextStep(context)),
+            SizedBox(height: short ? 6 : 12),
+            Container(height: 1, color: p.line),
+            Press(
+              onTap: () => app.go('placement'),
+              scale: .985,
+              label: '${d.studiedT} ${d.studiedD}',
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(0, short ? 6 : 12, 0, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(d.studiedT, style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.3)),
+                          Text(d.studiedD, style: F.s(14, c: p.soft, h: 1.35)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon2(I.chevRight, size: 17, color: p.soft),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       );
@@ -1231,7 +1275,7 @@ class _Today extends StatelessWidget {
           )
         : Text(
             lessonCh != null
-                ? copy.lessonMeta(math.min(segsDone + 1, segs), segs, min)
+                ? (big ? app.dna.stepOf(math.min(segsDone + 1, segs), segs) : copy.lessonMeta(math.min(segsDone + 1, segs), segs, min))
                 : (snap.inStage0
                       ? copy.stage0Meta(snap.stage0Done, SyllabusEngine.stage0Total)
                       : copy.chapterMeta(snap.pillarsDone, min)),
@@ -1268,15 +1312,16 @@ class _Today extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              '${snap.chapterTag} · ${snap.chapterTitle}',
+              // large text: the name alone
+              big ? snap.chapterTitle : '${snap.chapterTag} · ${snap.chapterTitle}',
               maxLines: big ? 2 : 1,
               overflow: TextOverflow.ellipsis,
-              style: F.s(short ? 16 : 18, w: FontWeight.w800, c: p.fg, h: 1.2),
+              style: F.s(short || big ? 16 : 18, w: FontWeight.w800, c: p.fg, h: 1.2),
             ),
           ),
-          SizedBox(height: short ? 8 : 12),
-          // Slim segment bar: the lesson's six stages, else the pillars (safe at 360px & 1.6x text scale)
-          Row(
+          if (!big) SizedBox(height: short ? 8 : 12),
+          // Slim segment bar: the lesson's six stages, else the pillars (large text: the line below says it)
+          if (!big) Row(
             children: [
               for (var k = 0; k < segs; k++) ...[
                 if (k > 0) const SizedBox(width: 6),
@@ -1296,9 +1341,10 @@ class _Today extends StatelessWidget {
           ),
           // large text or a very narrow phone: the goal goes under the line
           if (under) ...[
-            const SizedBox(height: 6),
+            SizedBox(height: big ? 2 : 6),
             line,
-            goal,
+            // large text leaves the goal to Settings, so the four practices stay on the screen (Josh, mock n5)
+            if (!big) goal else const SizedBox(height: 10),
           ] else
             Row(
               children: [
@@ -1308,7 +1354,7 @@ class _Today extends StatelessWidget {
               ],
             ),
           SizedBox(height: short ? 0 : 4),
-          GoBtnFlat(label: ctaLabel, height: short ? 46 : 50, onTap: () => launchSyllabusNextStep(context)),
+          GoBtnFlat(label: big && lessonCh == null ? t.next : ctaLabel, height: short && !big ? 46 : 52, onTap: () => launchSyllabusNextStep(context)),
         ],
       ),
     );
@@ -1322,53 +1368,6 @@ class _Today extends StatelessWidget {
       if (lm.idx[id] != null && lm.rEff(id, e, t) < r) n++;
     });
     return n;
-  }
-}
-
-/// one of the two ways in for a new learner
-class _Way extends StatelessWidget {
-  final bool pri;
-  final String title, sub;
-  final VoidCallback onTap;
-  const _Way({required this.pri, required this.title, required this.sub, required this.onTap});
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final bg = pri ? th.acc : p.sky.pc;
-    final fg = pri ? onAccOf(th) : p.sky.onPc;
-    return Press(
-      onTap: onTap,
-      scale: .98,
-      label: '$title. $sub',
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: F.s(15.5, w: FontWeight.w800, c: fg),
-                  ),
-                  Text(sub, style: F.s(12.5, c: fg)),
-                ],
-              ),
-            ),
-            pri
-                ? Icon2(I.play, size: 16, color: fg)
-                : Transform.rotate(
-                    angle: -math.pi / 2,
-                    child: Icon2(I.chev, size: 16, color: fg),
-                  ),
-          ],
-        ),
-      ),
-    );
   }
 }
 
@@ -1446,25 +1445,16 @@ class _Tiles extends StatelessWidget {
   const _Tiles({required this.short});
   @override
   Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    final copy = SyllabusCopy(app.lang);
     final t = app.t;
+    // a new learner and large text: the names alone, two by two
+    final bare = app.isNewbie() || homeBig(context);
+    final short = this.short && !bare;
     final subs = [for (final x in t.tileSub) L10.text(x)];
     final live = app.memo('tileLive', app.tileLive);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // a phone lying down has no height to spare for the heading
-        if (MediaQuery.sizeOf(context).height >= 500) Padding(
-          padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
-          child: Text(
-            copy.freePracticeHead,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: F.s(11.5, w: FontWeight.w700, c: p.soft),
-          ),
-        ),
         TileGrid(
       short: short,
       label: t.studyL,
@@ -1472,7 +1462,7 @@ class _Tiles extends StatelessWidget {
         HanTile(
           han: '卡',
           name: t.card,
-          sub: live.due > 0 ? t.tileDue(live.due) : subs[0],
+          sub: bare ? '' : (live.due > 0 ? t.tileDue(live.due) : subs[0]),
           tone: Pastel.lav,
           short: short,
           onTap: () => app.go('card'),
@@ -1480,7 +1470,7 @@ class _Tiles extends StatelessWidget {
         HanTile(
           han: '问',
           name: t.quiz,
-          sub: live.acc >= 0 ? t.tileAcc(live.acc) : subs[1],
+          sub: bare ? '' : (live.acc >= 0 ? t.tileAcc(live.acc) : subs[1]),
           tone: Pastel.mint,
           short: short,
           onTap: () => app.go('quiz'),
@@ -1488,7 +1478,7 @@ class _Tiles extends StatelessWidget {
         HanTile(
           han: '语',
           name: t.gram,
-          sub: live.gTotal > 0 ? t.tileGram(live.gHeld, live.gTotal) : subs[2],
+          sub: bare ? '' : (live.gTotal > 0 ? t.tileGram(live.gHeld, live.gTotal) : subs[2]),
           tone: Pastel.pea,
           short: short,
           onTap: () => app.go('grammar'),
@@ -1496,7 +1486,7 @@ class _Tiles extends StatelessWidget {
         HanTile(
           han: '词',
           name: t.list,
-          sub: t.tileWords(app.fmt(live.words)),
+          sub: bare ? '' : t.tileWords(app.fmt(live.words)),
           tone: Pastel.sky,
           short: short,
           onTap: () => app.go('list'),

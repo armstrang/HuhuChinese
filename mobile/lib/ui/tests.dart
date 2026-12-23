@@ -17,13 +17,18 @@ import '../app/syllabus.dart' show SyllabusEngine;
 import '../engine/learn.dart';
 import '../engine/model.dart';
 import '../i18n/l10.dart';
+import '../data/words.dart' show Word;
+import 'calm_kit.dart';
 import 'donate.dart';
+import 'exam.dart' show strikeName;
 import 'focus.dart';
 import 'gate_rite.dart';
 import 'goal.dart';
 import 'glass.dart';
 import 'icons.dart';
+import 'kit.dart' show FillBar, GoBtn, Paper;
 import 'realm.dart';
+import 'syllabus_screen.dart' show launchSyllabusNextStep;
 import 'sheet.dart';
 import 'shell.dart' show navKey;
 import 'run_view.dart' show OptBtn, DottedBox, OrderPad, qPrompt, qOptLabel;
@@ -84,6 +89,21 @@ void ptJump(bool Function(Item it)? want, {bool Function(Item it)? right}) {
     _ptRes = lm.ptResult(_pt!);
     lm.placementDone(_ptRes!);
   }
+  app.changed();
+}
+
+/// screenshots: the whole tribulation answered ([right] by its number in the test), its result on the screen
+@visibleForTesting
+void btEnd(bool Function(Item it, int i) right) {
+  final st = _bt;
+  if (st == null) return;
+  for (; st.i < st.items.length; st.i++) {
+    final ok = right(st.items[st.i], st.i);
+    st.items[st.i].r = ok ? 'ok' : 'ng';
+    if (ok) st.right++;
+  }
+  _btTimer?.cancel();
+  _btRes = app.lm.btFinish(st);
   app.changed();
 }
 
@@ -527,48 +547,112 @@ class _PlacementScreenState extends State<PlacementScreen> {
     if (mounted) setState(() {});
   }
 
-  /// each level: right answers of the questions it got, and whether it was passed
-  Widget _levels(BuildContext context, PtResult r) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
-    final rows = <Widget>[];
-    for (var l = 1; l <= r.lvN.length; l++) {
-      final n = r.lvN[l - 1], ok = r.lvOk[l - 1];
-      if (n == 0) continue;
-      final pass = l <= r.m;
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.only(bottom: 7),
-          child: Row(
-            children: [
-              SizedBox(width: 56, child: Text('HSK $l', style: F.s(13.5, w: FontWeight.w800, c: p.fg))),
-              Expanded(child: StackBar([(ok / n, pass ? p.good : p.bad)], height: 7)),
-              SizedBox(width: 54, child: Text('$ok/$n', textAlign: TextAlign.right, style: F.s(13, c: p.soft, feat: F.tab))),
-              SizedBox(width: 22, child: Text(pass ? '✓' : '×', textAlign: TextAlign.right, style: F.s(13, w: FontWeight.w800, c: pass ? p.good : p.bad))),
-            ],
-          ),
-        ),
-      );
-    }
+  /// where the learner starts, what each level gave, and what to do now (Josh, 23 Dec 2026, mocks r11 and v2)
+  Widget _placed(BuildContext context, PtResult r) {
+    final p = Th.pal(context);
+    final t = app.t, d = app.dna, lm = app.lm;
+    final rr = lm.realm(), lv = lm.baseLevel();
     final next = r.m + 1;
     String? why;
     if (next <= r.lvN.length && r.lvN[next - 1] > 0) {
-      final n = r.lvN[next - 1], ok = r.lvOk[next - 1];
-      why = t.ptLvWhy(next, (ok * 100 / n).round(), next >= 5 ? 80 : 75);
+      why = t.ptLvWhy(next, (r.lvOk[next - 1] * 100 / r.lvN[next - 1]).round(), next >= 5 ? 80 : 75);
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 8),
-          child: Text(
-            t.ptLvT,
-            style: F.s(13, w: FontWeight.w700, c: p.soft),
+    void goal() {
+      app.go('home');
+      Timer(const Duration(milliseconds: 300), () {
+        final c = navKey.currentContext;
+        if (c != null) openGoal(c, false, null, lv);
+      });
+    }
+
+    final snap = SyllabusEngine.activeSnapshot(app);
+    return CalmPage(
+      title: d.placedT,
+      onBack: () => app.go('home'),
+      bottom: BottomAct(
+        label: d.startLearning,
+        onTap: () => launchSyllabusNextStep(context),
+        link: d.details,
+        onLink: () => openSheet(
+          context,
+          name: 'ptdetails',
+          (c) => SheetBody(
+            title: d.placedT,
+            children: [
+              _note(c, t.ptResN(r.right, r.n, r.idk), align: TextAlign.start),
+              if (why != null) _note(c, why, align: TextAlign.start),
+              if (rr >= 1 && rr <= 6) StageBox(rr),
+            ],
           ),
         ),
-        ...rows,
-        if (why != null) _note(context, why, align: TextAlign.start),
+      ),
+      children: [
+        SkyBlock(
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 22),
+          child: Column(
+            children: [
+              FittedBox(
+                child: Text(app.rn[rr], textScaler: TextScaler.noScaling, style: F.s(80, family: F.brush, c: p.fg, h: 1.15)),
+              ),
+              const SizedBox(height: 6),
+              Semantics(
+                header: true,
+                child: Text(d.startAt('HSK $lv'), textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.3)),
+              ),
+              const SizedBox(height: 4),
+              Text(r.m > 0 ? d.knownTo(r.m) : d.fromStart, textAlign: TextAlign.center, style: F.s(17, c: p.soft, h: 1.4)),
+            ],
+          ),
+        ),
+        if (r.lvN.any((n) => n > 0))
+          Paper(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: Column(
+              children: [
+                for (var l = 1; l <= r.lvN.length; l++)
+                  if (r.lvN[l - 1] > 0)
+                    MergeSemantics(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 40),
+                        child: Row(
+                          children: [
+                            Text('HSK $l', style: F.s(16, c: p.fg)),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: FillBar(
+                                value: r.lvOk[l - 1] / r.lvN[l - 1],
+                                color: l <= r.m ? p.good : p.sky.primary,
+                                height: 8,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(minWidth: 52),
+                              child: Text(
+                                '${r.lvOk[l - 1]}/${r.lvN[l - 1]}${l <= r.m ? ' ✓' : ''}',
+                                textAlign: TextAlign.right,
+                                style: F.s(16, c: p.fg, feat: F.tab),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+              ],
+            ),
+          ),
+        LaoshiAdvice(
+          head: d.hereOrder,
+          items: [
+            (
+              han: '课',
+              title: snap.inStage0 ? d.startZeroT : '${snap.chapterTag} · ${snap.chapterTitle}',
+              sub: d.firstLesson,
+              onTap: () => launchSyllabusNextStep(context),
+            ),
+            (han: '标', title: d.setGoal, sub: d.setGoalD, onTap: goal),
+          ],
+        ),
       ],
     );
   }
@@ -580,43 +664,8 @@ class _PlacementScreenState extends State<PlacementScreen> {
     final lm = app.lm;
     final p = Th.pal(context);
     List<Widget> body;
-    if (_ptRes != null) {
-      final r = _ptRes!, rr = lm.realm();
-      body = [
-        _Card([
-          Text(t.ptResT, style: F.s(14, w: FontWeight.w800, c: p.soft)),
-          const SizedBox(height: 6),
-          RealmHead(rr, big: true),
-          _note(context, t.ptResN(r.right, r.n, r.idk)),
-          _note(context, r.m > 0 ? t.ptResM(r.m) : t.ptRes0),
-          if (r.lvN.isNotEmpty) _levels(context, r),
-          if (rr >= 1 && rr <= 6) StageBox(rr),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(child: GhostBtn(t.sumHome, wide: true, onTap: () => app.go('home'))),
-              const SizedBox(width: 10),
-              Expanded(
-                child: MainBtn(
-                  t.ptGoal,
-                  wide: true,
-                  onTap: () {
-                    final lv = lm.baseLevel();
-                    app.go('home');
-                    Timer(const Duration(milliseconds: 300), () {
-                      final c = navKey.currentContext;
-                      if (c != null) openGoal(c, false, null, lv);
-                    });
-                  },
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _SoulBtn(),
-        ], cross: CrossAxisAlignment.stretch),
-      ];
-    } else if (_pt == null) {
+    if (_ptRes != null) return _placed(context, _ptRes!);
+    if (_pt == null) {
       final o = lm.ptOpen();
       if (o == 'wait') {
         body = [lockedCard(context)];
@@ -705,16 +754,6 @@ class _EnterQ extends StatelessWidget {
       child: child,
     );
   }
-}
-
-class _SoulBtn extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => GhostBtn(
-    '${app.t.soulGo} ›',
-    wide: true,
-    lead: Text('识海', style: F.s(14, w: FontWeight.w900, family: F.hz, c: Th.of(context).acc)),
-    onTap: () => app.go('soul'),
-  );
 }
 
 // ---------------------------------------------------------------- the tribulation
@@ -929,7 +968,9 @@ class _TribScreenState extends State<TribScreen> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        _Page(title: t.btT, scroll: _scroll, children: _body(context)),
+        _btRes != null && !_btRes!.pass
+            ? _failed(context, _btRes!)
+            : _Page(title: t.btT, scroll: _scroll, children: _body(context)),
         const Positioned.fill(child: BoltLayer()),
       ],
     );
@@ -1123,7 +1164,6 @@ class _TribScreenState extends State<TribScreen> {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
-    final lm = app.lm;
     final to = x.makeup ? 7 : x.r;
     final rows = Column(
       children: [
@@ -1173,8 +1213,7 @@ class _TribScreenState extends State<TribScreen> {
           ),
       ],
     );
-    if (x.pass) {
-      return _Card([
+    return _Card([
         Text('${x.makeup ? '补劫' : '突破'} · ${t.btPassT}', style: F.s(14, w: FontWeight.w800, c: p.soft)),
         const SizedBox(height: 6),
         RealmHead(to, big: true),
@@ -1200,74 +1239,128 @@ class _TribScreenState extends State<TribScreen> {
             ],
           ),
       ]);
-    }
-    final failed = x.strikes.where((s) => !s.pass).map((s) => s.hz).join(' ');
-    return _Card([
-      _big(context, '未破'),
-      _h3(context, t.btFailT),
-      _note(context, t.btFail(x.right, x.n, (x.need * 100).round())),
-      rows,
-      _note(context, '${failed.isNotEmpty ? t.btFailStrike(failed) : ''} ${t.btGrow}'.trim()),
-      if (x.weak.isNotEmpty) ...[
-        Padding(
-          padding: const EdgeInsets.only(top: 6, bottom: 6),
-          child: Text(t.btWeak, style: F.s(12, w: FontWeight.w800, c: p.soft)),
-        ),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final d in x.weak.take(12))
-              Tile(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                radius: 999,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Hz(d, size: 16, weight: FontWeight.w900, family: F.hz),
-                    const SizedBox(width: 6),
-                    Flexible(child: Text(app.m1(d), maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(12.5, c: p.fg))),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ],
-      Padding(
-        padding: const EdgeInsets.only(top: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon2(I.lock, size: 14, color: p.soft),
-            const SizedBox(width: 6),
-            Flexible(child: Text(t.testNext(app.dateS(app.tDate(lm.nextTestAt()))), style: F.s(12, c: p.soft))),
-          ],
-        ),
-      ),
-      const SizedBox(height: 12),
-      Row(
+  }
+
+  bool _others = false;
+
+  /// how little is missing, which parts held you back, the words to practise (Josh, 23 Dec 2026, mock r10)
+  Widget _failed(BuildContext context, TribResult x) {
+    final p = Th.pal(context);
+    final t = app.t, d = app.dna, lm = app.lm;
+    final need = (x.need * x.n).ceil(), miss = math.max(0, need - x.right);
+    final held = x.strikes.where((s) => !s.pass && !s.skipped).toList();
+    final others = x.strikes.where((s) => s.pass || s.skipped).toList();
+    final weak = x.weak.take(12).toList();
+    CalmRow row(String hz, String k, bool skipped, int right, int n) =>
+        CalmRow(han: hz, title: strikeName(k), end: skipped ? t.strikeSkip : '$right/$n');
+    return CalmPage(
+      title: t.btT,
+      controller: _scroll,
+      onBack: () => app.go('home'),
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: GhostBtn(t.sumHome, wide: true, onTap: () => app.go('home'))),
-          const SizedBox(width: 10),
-          Expanded(
-            child: x.weak.isNotEmpty
-                ? MainBtn(
-                    t.btPractice,
-                    wide: true,
-                    onTap: () {
-                      app.runner.pending = Pending('quiz', [for (final d in x.weak.take(12)) Item.q(d, lm.pickType(d))]);
-                      app.go('quiz');
-                    },
-                  )
-                : MainBtn(t.soulGo, wide: true, onTap: () => app.go('soul')),
+          weak.isNotEmpty
+              ? GoBtn(
+                  label: d.trainWords(weak.length),
+                  wide: true,
+                  onTap: () {
+                    app.runner.pending = Pending('quiz', [for (final w in weak) Item.q(w, lm.pickType(w))]);
+                    app.go('quiz');
+                  },
+                )
+              : GoBtn(label: t.soulGo, wide: true, onTap: () => app.go('soul')),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+            child: Text(
+              d.againOn(app.dateS(app.tDate(lm.nextTestAt()))),
+              textAlign: TextAlign.center,
+              style: F.s(16, c: p.soft, h: 1.3),
+            ),
           ),
         ],
       ),
-    ]);
+      children: [
+        SkyBlock(
+          padding: const EdgeInsets.fromLTRB(4, 10, 4, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  miss <= 4 ? d.nearlyT : d.notThroughT,
+                  style: F.s(MediaQuery.textScalerOf(context).scale(1) > 1.25 ? 25 : 35, w: FontWeight.w800, c: p.fg, h: 1.14, ls: -.5),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(miss > 0 ? d.rightShort(x.right, x.n, miss) : d.rightOf(x.right, x.n), style: F.s(17, c: p.soft, h: 1.4)),
+              const SizedBox(height: 12),
+              CutBar(value: x.n == 0 ? 0 : x.right / x.n, cut: x.need, label: d.needsN(need)),
+            ],
+          ),
+        ),
+        if (held.isNotEmpty) ...[
+          CalmH(d.heldBack),
+          CalmList([
+            for (final s in held) row(s.hz, s.k, s.skipped, s.right, s.n),
+            if (others.isNotEmpty)
+              CalmRow(title: d.othersOk(others.length), open: _others, onTap: () => setState(() => _others = !_others)),
+            if (_others)
+              for (final s in others) row(s.hz, s.k, s.skipped, s.right, s.n),
+          ], indent: true),
+        ],
+        if (weak.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Paper(
+            padding: EdgeInsets.zero,
+            child: Press(
+              onTap: () => _weakSheet(context, weak),
+              scale: .985,
+              label: '${d.wordsToTrain(weak.length)}: ${weak.map((w) => w.h).join(', ')}',
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 16, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(d.wordsToTrain(weak.length), style: F.s(17, w: FontWeight.w800, c: p.fg))),
+                        Icon2(I.chevRight, size: 17, color: p.soft),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      weak.map((w) => w.h).join('   '),
+                      locale: const Locale('zh', 'CN'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: F.s(25, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.35),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
   }
+
+  void _weakSheet(BuildContext context, List<Word> weak) => openSheet(
+    context,
+    name: 'btweak',
+    (c) => SheetBody(
+      title: app.dna.wordsToTrain(weak.length),
+      children: [
+        CalmList([
+          for (final w in weak)
+            CalmRow(title: w.h, hanTitle: true, sub: '${w.p} · ${app.m1(w)}', onTap: () => speak(w.h, pinyin: w.p)),
+        ]),
+      ],
+    ),
+  );
 }
 
 /// the foundation's quality after a breakthrough: 上品筑基 shàngpǐn zhùjī

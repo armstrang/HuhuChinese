@@ -16,6 +16,7 @@ import '../engine/learn.dart';
 import '../i18n/l10.dart';
 import 'bct_tower.dart' show openRankPath;
 import 'exam_date.dart' show bctExamPill, openBctExamSheet;
+import 'calm_kit.dart';
 import 'glass.dart';
 import 'huhu_tour_overlay.dart';
 import 'icons.dart';
@@ -723,81 +724,6 @@ class _ProgressCardState extends State<_ProgressCard> {
   }
 }
 
-/// the realm's way to the breakthrough as four stages (初 中 后 圆, wide as their share), filled to [pct] with a marker
-/// where it stands, and when 圆满 is expected
-class _StagePath extends StatelessWidget {
-  final int pct;
-  const _StagePath({required this.pct});
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
-    const cuts = [0, 25, 50, 80, 100], names = ['初', '中', '后', '圆'];
-    final fc = app.memo('forecast', app.lm.forecast);
-    final dFull = (fc?['dFull'] as num?)?.toInt();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: pct.clamp(0, 100).toDouble()),
-          duration: motion(context, MD.ceremony),
-          curve: Curves.easeOutCubic,
-          builder: (c, v, _) => Row(
-            children: [
-              for (var i = 0; i < 4; i++) ...[
-                if (i > 0) const SizedBox(width: 4),
-                Expanded(
-                  flex: cuts[i + 1] - cuts[i],
-                  child: Column(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: SizedBox(
-                          height: 8,
-                          child: Stack(
-                            children: [
-                              Positioned.fill(child: ColoredBox(color: p.fgA(.10))),
-                              FractionallySizedBox(
-                                widthFactor: ((v - cuts[i]) / (cuts[i + 1] - cuts[i])).clamp(0.0, 1.0),
-                                heightFactor: 1,
-                                child: ColoredBox(color: i == 3 ? p.sky.goldBar : th.acc),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        names[i],
-                        style: F.s(12.5, family: F.hz, w: FontWeight.w700, c: v >= cuts[i] ? p.fg : p.soft),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 4),
-        Row(
-          children: [
-            Text(
-              '$pct%',
-              style: F.s(12, w: FontWeight.w700, c: p.fg, feat: F.tab),
-            ),
-            const Spacer(),
-            Text(
-              dFull != null ? t.prgEta(app.dateS(DateTime.now().add(Duration(days: dFull)))) : '圆满 80%',
-              style: F.s(12, c: p.soft, feat: F.tab),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
 /// v14: the simulation of your level: a readiness ring (the share of the level's words you would recall now), the
 /// weakest part of the last simulation, the parts with their minutes, a Start that grows into the simulation, and the
 /// last simulations as a line that draws itself, with the pass mark at 60.
@@ -953,10 +879,8 @@ class _HeroFrame extends StatelessWidget {
   final Widget line;
   final List<_Part> parts;
   final String? foot;
-  final Widget? extra;
   final Widget button;
   const _HeroFrame({
-    this.extra,
     required this.ring,
     required this.title,
     required this.line,
@@ -1055,7 +979,6 @@ class _HeroFrame extends StatelessWidget {
               ],
             ),
           ],
-          if (extra != null) ...[const SizedBox(height: 14), extra!],
           if (foot != null) ...[
             const SizedBox(height: 8),
             Align(
@@ -1113,33 +1036,144 @@ class _BreakHero extends StatelessWidget {
   const _BreakHero();
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
+    final p = Th.of(context).p;
     final t = app.t;
+    final d = app.dna;
     final lm = app.lm;
     final r = lm.realm();
+    void go() => app.openRealm?.call(context);
+    // not measured yet: the placement test comes first
+    if (r == 0) {
+      return Paper(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(header: true, child: Text(t.exRealm, style: F.s(20, w: FontWeight.w800, c: p.fg))),
+            const SizedBox(height: 4),
+            Text(t.exRealmD, style: F.s(16, c: p.soft, h: 1.45)),
+            const SizedBox(height: 16),
+            GoBtn(label: t.exRealm, wide: true, onTap: go),
+          ],
+        ),
+      );
+    }
     final pct = app.realmPct(r);
     final mk = lm.makeupOpen();
-    final open = r > 0 && lm.btOpen();
-    final l = mk ? 6 : lm.realmLevel(math.max(1, r));
-    const tones = [Pastel.lav, Pastel.pea, Pastel.mint, Pastel.sky];
+    final open = lm.btOpen();
+    final last = lm.isFinal(r);
+    final l = mk ? 6 : lm.realmLevel(r);
     final strikes = LM.strikes.where((s) => (!s.band || l >= 7) && (!s.tts || app.ttsOK)).toList();
-    void go() => app.openRealm?.call(context);
-    return _HeroFrame(
-      ring: _ReadyRing(value: pct, color: p.sky.goldBar, track: p.sunk, label: '圆满'),
-      title: r == 0 ? t.exRealm : t.btT,
-      line: Text(r == 0 ? t.exRealmD : (open ? t.stOpen : t.exBreakLine(pct)), style: F.s(13, c: p.soft, h: 1.35)),
-      parts: [
-        for (var i = 0; i < strikes.length; i++)
-          _Part(strikes[i].hz, '${strikes[i].n}', L10.text(t.strike[strikes[i].k]), tones[i % 4]),
+    final fc = app.memo('forecast', lm.forecast);
+    final dFull = (fc?['dFull'] as num?)?.toInt();
+    final brush = F.s(46, family: F.brush, c: p.fg, h: 1.1);
+    final next = last || mk ? null : app.rn[r + 1];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Paper(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                label: next == null ? app.rn[r] : '${app.rn[r]} → $next',
+                excludeSemantics: true,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    children: [
+                      Text(app.rn[r], textScaler: TextScaler.noScaling, style: brush),
+                      if (next != null) ...[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text('→', textScaler: TextScaler.noScaling, style: F.s(29, w: FontWeight.w500, c: p.soft)),
+                        ),
+                        Text(next, textScaler: TextScaler.noScaling, style: brush.copyWith(color: p.soft)),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              MergeSemantics(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('$pct%', style: F.s(35, w: FontWeight.w800, c: p.fg, h: 1.1, ls: -.8, feat: F.tab)),
+                    const SizedBox(width: 10),
+                    if (!last)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(open ? d.isOpen : d.opensAt(80), textAlign: TextAlign.right, style: F.s(16, c: open ? p.good : p.soft)),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 6),
+              CutBar(value: pct / 100, cut: last ? null : .8, color: open ? p.good : null),
+              if (!last && !open && dFull != null) ...[
+                const SizedBox(height: 8),
+                Text(d.opensAbout(app.dateS(DateTime.now().add(Duration(days: dFull)))), style: F.s(16, c: p.soft, h: 1.4)),
+              ],
+              const SizedBox(height: 16),
+              GoBtn(
+                label: open ? t.exBtGo : d.strengthen(lm.realmLevel(r)),
+                wide: true,
+                onTap: open ? go : () => app.startSession(app.memo('plan', () => lm.plan()).status == 'done'),
+              ),
+              if (!open) QuietLink(t.exBtSee, onTap: go),
+            ],
+          ),
+        ),
+        if (!last) ...[
+          const SizedBox(height: 12),
+          Paper(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(header: true, child: Text(d.inTest, style: F.s(17, w: FontWeight.w800, c: p.fg))),
+                    ),
+                    Text(d.passPct((LM.cutOf(l) * 100).round()), style: F.s(16, c: p.soft)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                for (final s in strikes)
+                  MergeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: Text(strikeName(s.k), style: F.s(16, c: p.fg, h: 1.3))),
+                          const SizedBox(width: 12),
+                          Text(d.qs(s.n), style: F.s(16, c: p.soft, feat: F.tab, h: 1.3)),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ],
-      extra: r == 0 ? null : _StagePath(pct: pct),
-      foot: r == 0 ? null : '${t.exQs(strikes.fold<int>(0, (a, s) => a + s.n))} · ${(LM.cutOf(l) * 100).round()}%',
-      button: r == 0 || open
-          ? GoBtn(label: r == 0 ? t.exRealm : t.exBtGo, wide: true, icon: I.chevRight, onTap: go)
-          : GoBtn(label: t.exBtSee, wide: true, icon: I.lock, color: p.sunk, onTap: go),
     );
   }
+}
+
+/// a strike in one plain name: of "Recall · type the pinyin" what is done in it
+String strikeName(String k) => L10.text(app.t.strike[k]).split(' · ').last.capital;
+
+extension on String {
+  String get capital => isEmpty ? this : '${characters.first.toUpperCase()}${characters.skip(1)}';
 }
 
 /// a ring that fills to the readiness, the number in the middle

@@ -1,4 +1,6 @@
 // the screens polished on 23 Dec 2026 (mocks n0–n9, p1–p8, r01–r12, v1–v2): look at test/goldens/dna-*
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
@@ -13,7 +15,10 @@ import 'package:xueci/ui/ear_screen.dart' show earMode;
 import 'package:xueci/ui/gram_kit.dart' show GramExample;
 import 'package:xueci/ui/hskk.dart' show hkTestMock;
 import 'package:xueci/ui/practice_kit.dart';
+import 'package:xueci/i18n/l10.dart';
+import 'package:xueci/ui/settings.dart' show openNews, whatsNewId;
 import 'package:xueci/ui/shell.dart';
+import 'package:xueci/ui/tests.dart' show btEnd, ptJump;
 import 'package:xueci/ui/talk.dart';
 import 'package:xueci/ui/word_ui.dart' show BigMic;
 
@@ -435,6 +440,60 @@ void main() {
       await snap(t, 'chgram-$name');
       await tapText(t, SyllabusCopy(app.lang).tabVocab);
       await snap(t, 'chwords-$name');
+      await close(t);
+    });
+  }
+
+  for (final (name, ui, size, scale) in looks) {
+    final lang = name == 'small' ? 'en' : 'id';
+    testWidgets('start $name', (t) async {
+      await t.runAsync(() => bootApp({'hsk16_theme': ui, 'xc_onb': '1'}, lang: lang));
+      app.note['wn'] = whatsNewId;
+      await open(t, size, scale, () => app.go('home'));
+      await snap(t, 'new-$name');
+      app.go('placement');
+      final rnd = math.Random(3);
+      ptJump(null, right: (it) => rnd.nextDouble() < const [0, .98, .97, .95, .9, .5, .2][it.l!]);
+      await steps(t, 40);
+      await snap(t, 'placed-$name');
+      await tapText(t, app.dna.details);
+      await snap(t, 'placed-more-$name');
+      await close(t);
+    });
+    testWidgets('homes $name', (t) async {
+      await t.runAsync(() async {
+        await bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: lang);
+      });
+      troubles(app, exam: 133);
+      app.note['wn'] = whatsNewId;
+      await open(t, size, scale, () => app.go('home'));
+      await snap(t, 'home-$name');
+      openNews(navKey.currentContext!);
+      await steps(t, 24);
+      await snap(t, 'news-$name');
+      Navigator.of(navKey.currentContext!).pop();
+      await steps(t, 20);
+      app.openSettings!(navKey.currentContext!);
+      await steps(t, 24);
+      Scrollable.ensureVisible(t.element(find.text(L10.text(app.t.th['auto'])).first), alignment: .4);
+      await steps(t, 6);
+      await snap(t, 'set-$name');
+      Navigator.of(navKey.currentContext!).pop();
+      await steps(t, 20);
+      app.go('exam');
+      await steps(t, 40);
+      await tapText(t, app.t.btT);
+      await snap(t, 'break-$name');
+      await close(t);
+    });
+    testWidgets('trib $name', (t) async {
+      await t.runAsync(() => bootApp({...sample(strong: true), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: lang));
+      app.ttsTest = true;
+      await open(t, size, scale, () => app.go('bt'));
+      await tapText(t, app.t.btBegin);
+      btEnd((it, i) => it.strike != 'yi' && (it.strike != 'su' || i % 2 == 0));
+      await steps(t, 20);
+      await snap(t, 'fail-$name');
       await close(t);
     });
   }

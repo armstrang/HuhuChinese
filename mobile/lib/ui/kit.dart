@@ -432,7 +432,7 @@ class HanTile extends StatelessWidget {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: Text(name, maxLines: 1, style: F.s(14, w: FontWeight.w600, c: p.fg)),
+                          child: Text(name, maxLines: 1, style: F.s(sub.isEmpty ? 16 : 14, w: sub.isEmpty ? FontWeight.w700 : FontWeight.w600, c: p.fg)),
                         ),
                         if (sub.isNotEmpty)
                           Text(

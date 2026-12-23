@@ -273,4 +273,7 @@ class DnaCopy {
   String solidNow(int n) => _t('$n kata jadi kuat.', n == 1 ? '1 word became strong.' : '$n words became strong.', '$n คำแม่นขึ้น', '$n từ đã vững.');
   String fading(int n) => _t('$n kata mulai pudar.', n == 1 ? '1 word is fading.' : '$n words are fading.', '$n คำเริ่มเลือน', '$n từ bắt đầu phai.');
   String then(String x) => _t('lalu $x', 'then $x', 'แล้ว$x', 'rồi $x');
+  String get justBegun => _t('Baru mulai', 'Just starting', 'เพิ่งเริ่ม', 'Mới bắt đầu');
+  String stepOf(int a, int b) => _t('Langkah $a dari $b', 'Step $a of $b', 'ขั้นที่ $a จาก $b', 'Bước $a trên $b');
+  String get placedT => _t('Hasil tes awal', 'Placement result', 'ผลทดสอบวัดระดับ', 'Kết quả xếp lớp');
 }

@@ -18,6 +18,7 @@ import '../app/speech.dart';
 import '../app/native.dart';
 import '../app/speaking_i18n.dart';
 import '../i18n/l10.dart';
+import 'calm_kit.dart' show QuietLink;
 import 'glass.dart';
 import 'kit.dart';
 import 'sky.dart';
@@ -26,7 +27,9 @@ import 'home.dart' show Incense;
 import 'icons.dart';
 import 'backup_sheet.dart';
 import 'sheet.dart';
+import 'rewards.dart' show RwBadge;
 import 'splash.dart' show splashReplay;
+import 'stage.dart' show NoPager;
 import 'start_queue.dart' show startAsk;
 import 'stats.dart' show openResearch;
 import 'theme.dart';
@@ -1093,30 +1096,13 @@ void openNews(BuildContext context) {
   );
 }
 
-Widget _tourArt(BuildContext context, int i) {
-  final th = Th.of(context);
-  return switch (i) {
-    0 => Text('学', style: F.s(40, w: FontWeight.w900, family: F.hz, c: th.acc)),
-    1 => Text('老师', style: F.s(26, w: FontWeight.w900, family: F.hz, c: th.p.gold)),
-    2 => Icon2(I.grid, size: 34, color: th.acc),
-    _ => Text('你', style: F.s(40, w: FontWeight.w900, family: F.hz, c: th.acc)),
-  };
-}
-
-Widget _newsArt(BuildContext context, int i) {
-  final th = Th.of(context);
-  Widget seal(String h, Color c) => Text(h, style: F.s(40, w: FontWeight.w900, family: F.hz, c: c));
-  return switch (i) {
-    0 => seal('学', th.acc),
-    1 => seal('仿', th.p.gold),
-    2 => seal('回', th.acc),
-    _ => seal('练', th.p.gold),
-  };
-}
+/// Huhu tells it himself, in one of his costumes (Josh, 23 Dec 2026, mock n8)
+String _tourArt(int i) => const ['start', 'bt1', 'guomu', 'r7'][i % 4];
+String _newsArt(int i) => const ['start', 'spk50', 'r30', 'ear20'][i % 4];
 
 class _Tour extends StatefulWidget {
   final List<dynamic> steps;
-  final Widget Function(BuildContext, int) art;
+  final String Function(int) art;
   final String? head;
   final String lastLabel;
   final VoidCallback? onLast;
@@ -1137,17 +1123,42 @@ class _TourState extends State<_Tour> {
     final last = i == steps.length - 1;
     return SheetBody(
       close: false,
-      padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+      padding: const EdgeInsets.fromLTRB(22, 24, 22, 12),
       children: [
         if (widget.head != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              widget.head!,
-              textAlign: TextAlign.center,
-              style: F.s(13, w: FontWeight.w700, c: th.acc, ls: .4),
-            ),
+          Text(widget.head!, textAlign: TextAlign.center, style: F.s(14, w: FontWeight.w700, c: p.soft)),
+        const SizedBox(height: 10),
+        // the texts change under a still button: each step takes the height of the longest
+        AnimatedSwitcher(
+          duration: throughIn(context),
+          reverseDuration: throughOut(context),
+          transitionBuilder: fadeThrough,
+          layoutBuilder: topStack,
+          child: Column(
+            key: ValueKey(i),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(child: ExcludeSemantics(child: RwBadge(widget.art(i), size: 148))),
+              const SizedBox(height: 16),
+              Semantics(
+                header: true,
+                child: Text(
+                  L10.text(step[0]),
+                  textAlign: TextAlign.center,
+                  style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.3),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Rich(
+                L10.text(step[1]),
+                align: TextAlign.center,
+                style: F.s(16, c: p.soft, h: 1.45),
+                boldColor: p.fg,
+              ),
+            ],
           ),
+        ),
+        const SizedBox(height: 18),
         Semantics(
           label: '${i + 1} / ${steps.length}',
           child: ExcludeSemantics(
@@ -1166,68 +1177,20 @@ class _TourState extends State<_Tour> {
             ),
           ),
         ),
-        Center(
-          child: Container(
-            width: 96,
-            height: 96,
-            margin: const EdgeInsets.only(top: 18, bottom: 6),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: th.acc.withValues(alpha: .14)),
-            child: Container(
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  center: Alignment(-.32, -.68),
-                  radius: 1.1,
-                  colors: [Color.fromRGBO(255, 255, 255, .6), Color.fromRGBO(255, 255, 255, 0)],
-                  stops: [0, .52],
-                ),
-              ),
-              child: ExcludeSemantics(child: widget.art(context, i)),
-            ),
-          ),
-        ),
-        Semantics(
-          header: true,
-          child: Text(
-            L10.text(step[0]),
-            textAlign: TextAlign.center,
-            style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.3),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Rich(
-          L10.text(step[1]),
-          align: TextAlign.center,
-          style: F.s(14, c: p.soft, h: 1.5),
-          boldColor: p.fg,
-        ),
         const SizedBox(height: 18),
-        Row(
-          children: [
-            if (!last) ...[
-              Expanded(
-                child: GhostBtn(t.tourSkip, wide: true, onTap: () => Navigator.of(context).pop()),
-              ),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              child: MainBtn(
-                last ? widget.lastLabel : t.tourNext,
-                wide: true,
-                onTap: () {
-                  if (!last) {
-                    setState(() => i++);
-                  } else {
-                    widget.onLast?.call();
-                    Navigator.of(context).pop();
-                  }
-                },
-              ),
-            ),
-          ],
+        GoBtn(
+          label: last ? widget.lastLabel : t.tourNext,
+          wide: true,
+          onTap: () {
+            if (!last) {
+              setState(() => i++);
+            } else {
+              widget.onLast?.call();
+              Navigator.of(context).pop();
+            }
+          },
         ),
+        if (!last) QuietLink(t.tourSkip, onTap: () => Navigator.of(context).pop()) else const SizedBox(height: 10),
       ],
     );
   }
@@ -1418,46 +1381,50 @@ class ThemeSwatches extends StatelessWidget {
       );
     }
 
+    // one row that slides, the chosen one in view (Josh, 23 Dec 2026, mock r12)
     return Semantics(
       container: true,
       label: t.theme,
-      child: LayoutBuilder(
-        builder: (c, bc) {
-          const gap = 8.0;
-          final w = (bc.maxWidth - gap * 2) / 3;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
+      child: NoPager(
+        child: _ScrollFrom(math.max(0, themes.indexOf(app.theme) - 2) * 84.0, (c) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          controller: c,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final k in themes)
-                SizedBox(
-                  width: w,
+              for (final (i, k) in themes.indexed)
+                Padding(
+                  padding: EdgeInsets.only(left: i == 0 ? 0 : 8),
                   child: Press(
                     onTap: () => pick(context, k),
                     scale: .95,
                     selected: k == app.theme,
                     label: L10.text(t.th[k]),
-                    child: AnimatedContainer(
-                      duration: motion(context, MD.base),
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        color: p.cardC,
-                        border: Border.all(color: k == app.theme ? th.acc : p.line, width: k == app.theme ? 2 : 1),
-                      ),
+                    child: SizedBox(
+                      width: 76,
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: SizedBox(height: 46, child: pv(k)),
+                          AnimatedContainer(
+                            duration: motion(context, MD.base),
+                            height: 92,
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: k == app.theme ? th.acc : Colors.transparent, width: 3),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: SizedBox(width: double.infinity, child: pv(k)),
+                            ),
                           ),
                           const SizedBox(height: 6),
-                          Text(
-                            L10.text(t.th[k]),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: F.s(12.5, w: FontWeight.w700, c: p.fg),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              L10.text(t.th[k]),
+                              maxLines: 1,
+                              style: F.s(14, w: k == app.theme ? FontWeight.w800 : FontWeight.w500, c: k == app.theme ? p.fg : p.soft, h: 1.2),
+                            ),
                           ),
                         ],
                       ),
@@ -1465,9 +1432,30 @@ class ThemeSwatches extends StatelessWidget {
                   ),
                 ),
             ],
-          );
-        },
+          ),
+        )),
       ),
     );
   }
+}
+
+/// a sideways row that starts at [from]
+class _ScrollFrom extends StatefulWidget {
+  final double from;
+  final Widget Function(ScrollController) build;
+  const _ScrollFrom(this.from, this.build);
+  @override
+  State<_ScrollFrom> createState() => _ScrollFromState();
+}
+
+class _ScrollFromState extends State<_ScrollFrom> {
+  late final _c = ScrollController(initialScrollOffset: widget.from);
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.build(_c);
 }

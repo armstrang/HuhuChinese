@@ -462,7 +462,7 @@ class _GSeg extends StatelessWidget {
       label,
       maxLines: pill ? 1 : 2,
       textAlign: TextAlign.center,
-      style: F.s(13, w: on ? FontWeight.w800 : FontWeight.w700, c: fg, h: 1.2),
+      style: F.s(14, w: on ? FontWeight.w800 : FontWeight.w600, c: fg, h: 1.2),
     );
     return Semantics(
       button: true,
@@ -473,12 +473,12 @@ class _GSeg extends StatelessWidget {
         scale: .96,
         child: AnimatedContainer(
           duration: motion(context, MD.base),
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           padding: pill ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
           alignment: pill ? null : Alignment.center,
           decoration: BoxDecoration(
             color: on ? c : p.sunk.withValues(alpha: p.dark ? .5 : .7),
-            borderRadius: BorderRadius.circular(pill ? 999 : 13),
+            borderRadius: BorderRadius.circular(999),
             border: Border.all(color: on ? Colors.transparent : p.gEdge),
           ),
           child: ExcludeSemantics(
