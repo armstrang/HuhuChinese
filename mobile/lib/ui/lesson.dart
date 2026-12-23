@@ -683,7 +683,9 @@ class StepBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
-    final p = th.p;
+    // written on the painting: its own ink (a dark sky over a light page hid the names on the jade themes)
+    final p = th.p.skyInk();
+    final acc = p.fg == th.p.fg ? th.acc : p.fg;
     final t = app.t;
     final n = seals.length;
     final name = at < names.length ? names[at] : '';
@@ -715,7 +717,7 @@ class StepBar extends StatelessWidget {
                           curve: Curves.easeOutCubic,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: k == at ? th.acc : (k < at ? th.acc.withValues(alpha: .5) : p.fgA(.14)),
+                            color: k == at ? acc : (k < at ? acc.withValues(alpha: .5) : p.fgA(.14)),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -731,7 +733,7 @@ class StepBar extends StatelessWidget {
                       key: ValueKey('seal$at'),
                       ms: MD.step,
                       scale: 1.15,
-                      child: Text(seals[at], textScaler: TextScaler.noScaling, style: F.s(20, family: F.brush, c: th.acc, h: 1)),
+                      child: Text(seals[at], textScaler: TextScaler.noScaling, style: F.s(20, family: F.brush, c: acc, h: 1)),
                     ),
                     const SizedBox(width: 8),
                     Flexible(

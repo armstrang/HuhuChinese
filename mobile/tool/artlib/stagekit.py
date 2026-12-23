@@ -15,13 +15,20 @@ from . import cast
 from .wordbase import W
 from .panels import PW, PH, SKY, sign, area
 
-MARKS = []  # (word, x, y, rx, ry) of the picture being drawn
+MARKS = []  # (word, x, y, rx, ry, own) of the picture being drawn
 
 
-def at(word, x=None, y=None, rx=None, ry=None):
-    """the word(s) is seen here; draws nothing. Without a place: the whole picture, no ring (a word one can't point at)"""
+# words one can't point at: their picture is shown whole, a ring on one thing in it would teach the wrong meaning
+PLAIN = set("""要求 需要 而且 注意 应该 担心 如果 刚刚 记 后来 同意 半天 好久 放心 把 安全 收 受 一般 接 遇到 突然 愿意 参加 行 明白 回答 一定 小心 发现 奇怪
+    打算 出生 的话 除了 热情 过节 或者 主要 讲 帮助 关于 文化 常 急 忘记 刚 刚才 比较 决定 节 提高 水平 方便 马上 当然 只能 怎么办 可是 着急 变 变化 只要 特别 最好 只是 一直 以前
+    别的 差不多 终于 听说 声 一边 最近 健康 习惯 办法 才 坚持 完成 解决 结束 大概 合适 还 为 开心 生气 地点 急""".split())
+
+
+def at(word, x=None, y=None, rx=None, ry=None, own=False):
+    """the word(s) is seen here; draws nothing. Without a place: the whole picture, no ring (a word one can't point at).
+    own: the line only holds its hanzi inside another word (海 in 苏海蜜), so its own example is read with it"""
     for w in word.split():
-        MARKS.append((w, x, y, rx, ry or rx))
+        MARKS.append((w, None, None, None, None, own) if w in PLAIN else (w, x, y, rx, ry or rx, own))
     return ""
 
 

@@ -173,17 +173,19 @@ def mark_lines(cid):
     says the word when there is one"""
     from artlib.panels import marks
     from make_lesson import chapters, core_words, talk_line
-    d = chapters()[cid][0]
-    said = [''.join((talk_line(f'{d}:{t}:{p}') or ('',))[0] for t in ((k, 4) if k == 3 else (k,)) for p in ('zh', 'ex')) for k in range(4)]
+    talks = chapters()[cid]
+    d = talks[0]
+    said = [''.join((talk_line(f'{x}:{t}:{p}') or ('',))[0] for t in ((k, 4) if k == 3 else (k,)) for p in ('zh', 'ex'))
+            for x in talks for k in range(4)]
     level = {w['h'] for w in vocab() if str(w['l']) == cid[1]}
     out = {}
     for pid in [p for p in PANELS if p.rsplit('-', 1)[0] == cid]:
         pic = pid.rsplit('-', 1)[1]
-        for w, x, y, rx, ry in marks(pid):
+        for w, x, y, rx, ry, own in marks(pid):
             here = pic.isdigit() and w in said[int(pic) - 1]
             if (w in core_words()[d] or not any(w in q for q in said) and w in level) and (w not in out or here and not out[w][0]):
                 ring = '' if x is None else f' {x / PW:.3f} {y / PH:.3f} {rx / PW:.3f} {ry / PW:.3f}'
-                out[w] = (here, f'mark: {w} | {pic}{ring}')
+                out[w] = (here, f'mark: {w} | {pic}{ring}' + (' | own' if own else ''))
     return [v[1] for v in out.values()]
 
 

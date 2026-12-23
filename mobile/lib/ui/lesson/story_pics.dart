@@ -1,5 +1,5 @@
 /// The chapter's story pictures (Josh, 23 Dec 2026: "maksimalkan di silabus"): what is said can be seen. Four pictures
-/// follow the first dialogue (one per exchange), three show what the pattern means, and every word of the chapter has
+/// follow the first dialogue (one per exchange), four more the second one (HSK 3 up), three show what the pattern means, and every word of the chapter has
 /// its place in one of them (content/lesson `mark:`, artlib/panels.py). A level shows them once all its chapters have
 /// the whole set ([StoryPics.on]), so no chapter looks half done; without the pictures on the phone each screen stays
 /// as it was.
@@ -28,7 +28,7 @@ class StoryPics {
   /// tests and Josh's preview: show the pictures of a chapter before its level is complete
   static bool preview = false;
 
-  /// one picture per exchange of the first dialogue
+  /// one picture per exchange of a dialogue: 1–4 the first, 5–8 the second
   static const turns = 4;
 
   static String id(Lesson l, String pic) => '${l.ch.id}-$pic';
@@ -40,17 +40,21 @@ class StoryPics {
       ArtStore.I.has(ArtImg.panelPath(id(l, '1')));
 
   /// the picture of a dialogue line: its exchange's, the farewell belongs to the last one
-  static String ofTurn(DLine d) => '${(d.turn < turns ? d.turn : turns - 1) + 1}';
+  static String ofTurn(Lesson l, DLine d) =>
+      '${(d.turn < turns ? d.turn : turns - 1) + 1 + (l.second.isNotEmpty && d.talkId == l.second.first.talkId ? turns : 0)}';
 
   /// where a word is seen: its mark, else the picture of the first line that says it
   static PicMark? of(Lesson l, Word w) {
     final m = l.block.marks[w.h];
     if (m != null) return m;
-    final d = first(l).where((d) => d.zh.contains(w.h)).firstOrNull;
-    return d == null ? null : PicMark(ofTurn(d));
+    final d = said(l).where((d) => d.zh.contains(w.h)).firstOrNull;
+    return d == null ? null : PicMark(ofTurn(l, d));
   }
 
-  /// the first dialogue's lines (the pictures follow this one)
+  /// every line the pictures follow
+  static Iterable<DLine> said(Lesson l) => [...first(l), ...l.second];
+
+  /// the first dialogue's lines
   static List<DLine> first(Lesson l) =>
       l.dialogue.isEmpty ? const [] : [for (final d in l.dialogue) if (d.talkId == l.dialogue.first.talkId) d];
 
@@ -61,8 +65,8 @@ class StoryPics {
     if (m != null && m.own) return (w.z, app.tr(w));
     final p = m != null && m.pic.startsWith('p') ? l.block.patPics.elementAtOrNull((int.tryParse(m.pic.substring(1)) ?? 0) - 1) : null;
     if (p != null && p.zh.contains(w.h)) return (p.zh, p.trIn(app.lang));
-    final said = first(l).where((d) => d.zh.contains(w.h));
-    final d = said.where((d) => ofTurn(d) == at).firstOrNull ?? said.firstOrNull;
+    final lines = said(l).where((d) => d.zh.contains(w.h));
+    final d = lines.where((d) => ofTurn(l, d) == at).firstOrNull ?? lines.firstOrNull;
     return d == null ? (w.z, app.tr(w)) : (d.zh, d.tr);
   }
 }
@@ -144,22 +148,23 @@ class _RingPaint extends CustomPainter {
   bool shouldRepaint(_RingPaint o) => o.v != v || o.m != m;
 }
 
-/// the first dialogue as a story: each exchange its picture, then what the two say (a tap on a line says it)
+/// a dialogue as a story (the first, or the [second]): each exchange its picture, then what the two say (a tap on a line says it)
 class StoryDialogue extends StatelessWidget {
   final Lesson l;
   final bool py, tr;
 
   /// how many lines are shown (the 听 stage lets them in one by one); null = all
   final int? shown;
-  const StoryDialogue(this.l, {super.key, this.py = true, this.tr = true, this.shown});
+  final bool second;
+  const StoryDialogue(this.l, {super.key, this.py = true, this.tr = true, this.shown, this.second = false});
 
   @override
   Widget build(BuildContext context) {
-    final lines = StoryPics.first(l);
+    final lines = second ? l.second : StoryPics.first(l);
     final n = shown == null ? lines.length : shown!.clamp(0, lines.length);
     final by = <String, List<DLine>>{};
     for (final d in lines.take(n)) {
-      (by[StoryPics.ofTurn(d)] ??= []).add(d);
+      (by[StoryPics.ofTurn(l, d)] ??= []).add(d);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -253,13 +258,14 @@ class PatternPics extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
             child: Row(
               children: [
-                SizedBox(width: small ? 128 : 158, child: StoryPic(StoryPics.id(l, 'p${k + 1}'), radius: 16, label: x.trIn(app.lang))),
+                SizedBox(width: small ? 128 : 148, child: StoryPic(StoryPics.id(l, 'p${k + 1}'), radius: 16, label: x.trIn(app.lang))),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(x.zh, locale: const Locale('zh', 'CN'), style: F.s(25, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.3)),
+                      Text(x.zh, locale: const Locale('zh', 'CN'), // a longer sentence a size smaller, so it does not leave one hanzi alone on its second line
+                          style: F.s(x.zh.length > 7 ? 20 : 25, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.3)),
                       if (py) Text(x.py, style: F.s(14, c: p.soft, h: 1.35)),
                       if (tr) Text(x.trIn(app.lang), style: F.s(16, c: p.fg, h: 1.35)),
                     ],

@@ -191,6 +191,11 @@ class Lesson {
   final Map<String, LSpot> spots;
   final List<DLine> dialogue, role;
 
+  /// the chapter's second conversation (HSK 3 up; empty else) and its title: read on the chapter page with its own
+  /// story pictures, played in the revisit
+  final List<DLine> second;
+  final String secondTitle;
+
   /// the lines of the chapter's Latihan bicara talks (plan v10.4): the review round finds their Tiru lines here
   final List<DLine> shadowLines;
   final GPoint? pattern;
@@ -219,6 +224,8 @@ class Lesson {
     required this.spots,
     required this.dialogue,
     required this.role,
+    this.second = const [],
+    this.secondTitle = '',
     this.shadowLines = const [],
     required this.pattern,
     required this.patternLine,
@@ -550,6 +557,8 @@ class LessonBuilder {
       spots: spots,
       dialogue: d1,
       role: learnerLines,
+      second: d2,
+      secondTitle: s2?.titleIn(lang) ?? '',
       shadowLines: [
         for (final t in ShadowBook.cur?.forChapter(ch.id) ?? const <ShadowTalk>[])
           for (var k = 0; k < t.lines.length; k++) t.dline(k),

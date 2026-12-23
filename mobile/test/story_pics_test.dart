@@ -29,7 +29,8 @@ final _stand = File('test/fixtures/art/scene-h1-01.webp').readAsBytesSync();
 Uint8List _pic(String p) => File('$_art/$p').existsSync() ? File('$_art/$p').readAsBytesSync() : _stand;
 
 Set<String> _paths(String id) => {
-  for (final k in ['1', '2', '3', '4', 'p1', 'p2', 'p3']) ArtImg.panelPath('$id-$k'),
+  for (final k in ['1', '2', '3', '4', '5', '6', '7', '8', 'p1', 'p2', 'p3'])
+    if (File('../content/art/panels/$id-$k.svg').existsSync()) ArtImg.panelPath('$id-$k'),
   ArtImg.scenePath(id),
 };
 
@@ -62,7 +63,7 @@ const _looks = <_Look>[
   ('big', 'giok', Size(412, 892), 1.6),
 ];
 
-Future<void> _open(WidgetTester t, _Look k, int s6, {bool voice = false, bool sheet = false, String id = 'h2-01'}) async {
+Future<void> _open(WidgetTester t, _Look k, int s6, {bool voice = false, bool sheet = false, bool revisit = false, String id = 'h2-01'}) async {
   t.view.physicalSize = k.$3 * 2.625;
   t.view.devicePixelRatio = 2.625;
   t.platformDispatcher.textScaleFactorTestValue = k.$4;
@@ -78,10 +79,11 @@ Future<void> _open(WidgetTester t, _Look k, int s6, {bool voice = false, bool sh
       Native.I.ttsTest = 'missing';
     });
   }
-  await openLesson(t, id, 0, {if (id == 'h2-01') ...sample(), 'hsk16_theme': '"${k.$2}"', 'xc_onb': '1'}, book: _book);
+  await openLesson(t, id, 0, {if (id == 'h2-01') ...sample(), if (sheet && id != 'h2-01') 'xc_lvl': '{"r":3,"lv":3,"src":"test","at":1,"m":2,"pt":[1],"hist":[[3,1,"test"]]}', 'hsk16_theme': '"${k.$2}"', 'xc_onb': '1'}, book: _book, revisit: revisit);
   if (voice) app.ttsTest = true;
   app.note['back'] = app.lm.today();
-  app.note['sl'] = {id: (LessonMark(d: app.lm.today(), st: 0)..s6 = s6).toJson()};
+  if (!revisit) app.note['sl'] = {id: (LessonMark(d: app.lm.today(), st: 0)..s6 = s6).toJson()};
+  app.note['sy_lv'] = int.parse(id[1]);
   app.go(sheet ? 'syllabus' : 'lesson');
   await t.pumpWidget(const XueCiApp());
   await _pumps(t);
@@ -134,7 +136,8 @@ void main() {
         expect(StoryPics.of(l, w), isNotNull, reason: '${e.key}: ${w.h}');
         expect(StoryPics.sentence(l, w).$1.contains(w.h), isTrue, reason: '${e.key}: ${w.h} in its sentence');
       }
-      for (final k in ['1', '2', '3', '4', 'p1', 'p2', 'p3']) {
+      // the second dialogue (HSK 3 up) has its own four
+      for (final k in ['1', '2', '3', '4', if (l.second.isNotEmpty) ...['5', '6', '7', '8'], 'p1', 'p2', 'p3']) {
         expect(File('../content/art/panels/${e.key}-$k.svg').existsSync(), isTrue);
       }
       final pola = ChapterQuiz.stage(a, l, LStage.pola, seed: 3, pics: true);
@@ -243,6 +246,32 @@ void main() {
       await _pumps(t, 2);
       expect(s.ok, isTrue);
       await _shot(t, 'see-right-$n');
+      await _close(t);
+    });
+  }
+
+  for (final k in _looks) {
+    final n = k.$1;
+    testWidgets('the second conversation has its own pictures on the chapter page, $n', (t) async {
+      await _open(t, k, 0, sheet: true, id: 'h3-01');
+      await t.tap(find.bySemanticsLabel(RegExp(app.calm.openChapter)).first);
+      await _pumps(t);
+      expect(find.byType(StoryDialogue), findsNWidgets(2));
+      expect(find.descendant(of: find.byType(StoryDialogue), matching: find.byType(StoryPic)), findsNWidgets(StoryPics.turns * 2));
+      final second = find.descendant(of: find.byType(StoryDialogue).last, matching: find.byType(StoryPic));
+      await t.ensureVisible(second.first);
+      await _shot(t, 'second-$n');
+      await _close(t);
+    });
+
+    testWidgets('回: the role play stands under its picture, $n', (t) async {
+      await _open(t, k, 0, id: 'h3-01', revisit: true);
+      // past the scene
+      for (var i = 0; i < 3 && find.byType(StoryPic).evaluate().isEmpty; i++) {
+        await _tap(t, find.text(app.t.lsSkipNow).evaluate().isNotEmpty ? app.t.lsSkipNow : app.t.lsNext);
+      }
+      expect(find.byType(StoryPic), findsOneWidget);
+      await _shot(t, 'role-$n');
       await _close(t);
     });
   }

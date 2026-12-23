@@ -923,14 +923,14 @@ class StageScreenState extends State<StageScreen> {
     if (!StoryPics.on(l)) return true;
     final d = l.dialogue[k], at = l.dialogue[math.min(shown, l.dialogue.length) - 1];
     if (d.talkId != at.talkId) return false;
-    return d.talkId != l.dialogue.first.talkId || StoryPics.ofTurn(d) == StoryPics.ofTurn(at);
+    return d.talkId != l.dialogue.first.talkId || StoryPics.ofTurn(l, d) == StoryPics.ofTurn(l, at);
   }
 
   /// line [k] opens a new picture of the first dialogue's story
   bool _opens(int k) {
     final d = l.dialogue[k];
     if (d.talkId != l.dialogue.first.talkId) return false;
-    return k == 0 || StoryPics.ofTurn(l.dialogue[k - 1]) != StoryPics.ofTurn(d);
+    return k == 0 || StoryPics.ofTurn(l, l.dialogue[k - 1]) != StoryPics.ofTurn(l, d);
   }
 
   Widget _listen(BuildContext context) {
@@ -971,7 +971,7 @@ class StageScreenState extends State<StageScreen> {
               padding: const EdgeInsets.only(bottom: 12),
               child: SpringIn(
                 key: ValueKey('pic$k'),
-                child: StoryPic(StoryPics.id(l, StoryPics.ofTurn(l.dialogue[k])), radius: 24, label: l.dialogue[k].tr),
+                child: StoryPic(StoryPics.id(l, StoryPics.ofTurn(l, l.dialogue[k])), radius: 24, label: l.dialogue[k].tr),
               ),
             ),
           SpringIn(

@@ -18,6 +18,7 @@ import '../../app/voice_pack.dart';
 import '../glass.dart';
 import '../theme.dart';
 import 'common.dart';
+import 'story_pics.dart' show StoryPic, StoryPics;
 import '../../app/chapter_quiz.dart' show sameSentence;
 import 'shadow_step.dart' show lessonTapped;
 
@@ -151,7 +152,12 @@ class _RoleStepState extends State<RoleStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        StepHead(l.revisit ? revisitSeals[1] : lessonSeals[4], t.lsRoleT(castLabel(app, l.learner)), sub: t.lsRoleSub),
+        StepHead(l.revisit ? revisitSeals[1] : lessonSeals[4], t.lsRoleT(castLabel(app, l.learner)), sub: StoryPics.on(l) ? null : t.lsRoleSub),
+        // the exchange's story picture: the talk is remembered from what is seen
+        if (StoryPics.on(l)) ...[
+          StoryPic(StoryPics.id(l, StoryPics.ofTurn(l, turn)), radius: 24, label: turn.tr),
+          const SizedBox(height: 12),
+        ],
         for (final x in shown.sublist(from))
           Bubble(
             who: x.learner ? l.learner : l.talkWhoFor(x.talkId),

@@ -189,7 +189,7 @@ def parse_block(cid, lines, problems):
                                                 'ans': ans, 'why': dict(zip(LANGS, parts[7:]))})
         elif key == 'see':
             # a question on a story picture: which sentence says what the picture shows (the first one does)
-            if len(parts) != 8 or parts[0] not in '1234':
+            if len(parts) != 8 or parts[0] not in '12345678':
                 problems.append('%s: needs picture | right 汉字 | wrong | wrong | why id | en | th | vi' % where)
                 continue
             b.setdefault('see', []).append({'pic': parts[0], 'opts': parts[1:4], 'why': dict(zip(LANGS, parts[4:]))})
@@ -202,7 +202,7 @@ def parse_block(cid, lines, problems):
             # `| own`: the line that holds its hanzi uses it in another sense, so its own example is read with it
             own = len(parts) == 3 and parts[2] == 'own'
             at = parts[1].split() if len(parts) == 2 or own else []
-            if not at or len(at) not in (1, 4, 5) or not re.fullmatch(r'[1-4]|p[1-3]', at[0]):
+            if not at or len(at) not in (1, 4, 5) or not re.fullmatch(r'[1-8]|p[1-3]', at[0]):
                 problems.append('%s: needs word | picture [x y rx ry] [| own]' % where)
                 continue
             b.setdefault('mark', {})[parts[0]] = [at[0]] + [float(v) for v in at[1:]] + (['own'] if own else [])
@@ -645,9 +645,9 @@ def core_words():
 
 def check_story_pics(cid, b, chs, problems):
     """a chapter with story pictures has the whole set, and every word of it can be seen: marked, or said in a line of
-    the first dialogue (that exchange's picture)"""
+    its dialogues (that exchange's picture: 1-4 the first dialogue, 5-8 the second)"""
     have = {f[:-4] for f in os.listdir(os.path.join(ROOT, 'content', 'art', 'panels'))}
-    want = [str(k + 1) for k in range(STORY_PICS)] + ['p%d' % (k + 1) for k in range(PAT_PICS)]
+    want = [str(k + 1) for k in range(STORY_PICS * len(chs[cid]))] + ['p%d' % (k + 1) for k in range(PAT_PICS)]
     miss = [k for k in want if '%s-%s' % (cid, k) not in have]
     if miss:
         problems.append('%s: no story picture %s (artlib/panels.py, then make_art.py)' % (cid, ' '.join(miss)))
@@ -657,7 +657,7 @@ def check_story_pics(cid, b, chs, problems):
         if len(set(q['opts'])) != 3:
             problems.append('%s: a see: question has the same sentence twice' % cid)
     d = chs[cid][0]
-    said = ''.join((talk_line('%s:%d:%s' % (d, t, part)) or ('',))[0] for t in range(STORY_PICS + 1) for part in ('zh', 'ex'))
+    said = ''.join((talk_line('%s:%d:%s' % (x, t, part)) or ('',))[0] for x in chs[cid] for t in range(STORY_PICS + 1) for part in ('zh', 'ex'))
     for w in core_words().get(d, []):
         if w not in b.get('mark', {}) and w not in said:
             problems.append('%s: %s is in no story picture (mark:)' % (cid, w))

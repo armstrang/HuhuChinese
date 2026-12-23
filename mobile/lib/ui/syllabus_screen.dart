@@ -1334,6 +1334,11 @@ class _HskChapterPageState extends State<_HskChapterPage> {
           ),
           const SizedBox(height: 6),
           if (l != null && StoryPics.on(l)) StoryDialogue(l, py: _showPinyin, tr: _showTrans),
+          // the second conversation (HSK 3 up), told in its own four pictures
+          if (l != null && StoryPics.on(l) && l.second.isNotEmpty) ...[
+            CalmH(l.secondTitle),
+            StoryDialogue(l, py: _showPinyin, tr: _showTrans, second: true),
+          ],
           for (var i = l != null && StoryPics.on(l) ? StoryPics.first(l).length : 0; i < turns.length; i++)
             _turn(
               p,
