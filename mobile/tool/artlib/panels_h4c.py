@@ -11,7 +11,7 @@ def _home(win="day"):
 
 def h4_11_1():
     """你租房子的时间下个月就要结束了，你打算再租一年吗？ / 打算再租一年。"""
-    return _home() + person("gma", 102, 197, 1.2, arm="point", mood="talk") + say(136, 42, 92, 54, 112, 88, paper(112, 42, 32, 42, "", 3) + sign("？", 154, 52, 26, SEAL)) + person(NI, 226, 197, 1.12, arm="wave") + say(262, 42, 116, 56, 236, 92, wc("房子", 230, 42, 40) + sign("一年", 288, 51, 24, SEAL)) + at("租", 262, 42, 62, 34) + at("满", own=True) + at("算")
+    return _home() + person("gma", 102, 197, 1.2, arm="point", mood="talk") + say(136, 42, 92, 54, 112, 88, paper(112, 42, 32, 42, "", 3) + sign("？", 154, 52, 26, SEAL)) + person(NI, 226, 197, 1.12, arm="wave") + say(262, 42, 116, 56, 236, 92, wc("房子", 230, 42, 40) + sign("一年", 288, 51, 24, SEAL)) + at("租", 262, 42, 62, 34) + at("满", own=True) + at("算", own=True)
 
 
 def h4_11_2():

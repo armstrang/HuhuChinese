@@ -193,7 +193,7 @@ def _fest(sg="读书节"):
 
 def h5_08_5():
     """欢迎大家来当志愿者！你以前当过志愿者吗？ / 我在大学的时候参加过运动会，当时主要负责接待客人。"""
-    return _fest() + tree(40, 152, .9) + person("aina", 142, 197, 1.12, arm="wave", mood="laugh") + person(NI, 232, 197, 1.12, arm="wave") + panel(272, 58, 78, 60, wc("跑步", 292, 88, 40) + folk(326, 106, 1.3, SEAL)) + at("当", 232, 138, 40, 60) + at("接待", 326, 92, 24, 26)
+    return _fest() + tree(40, 152, .9) + person("aina", 142, 197, 1.12, arm="wave", mood="laugh") + person(NI, 232, 197, 1.12, arm="wave") + panel(272, 58, 78, 60, wc("跑步", 292, 88, 40) + folk(326, 106, 1.3, SEAL)) + at("当", 232, 138, 40, 60, own=True) + at("接待", 326, 92, 24, 26)
 
 
 def h5_08_6():

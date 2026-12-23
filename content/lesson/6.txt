@@ -27,6 +27,28 @@ nkw: 充电 补贴
 nreply: 如果有补贴就值得，不过你得先找到能充电的地方。 | Rúguǒ yǒu bǔtiē jiù zhídé, búguò nǐ děi xiān zhǎodào néng chōngdiàn de dìfang. | Kalau ada subsidi, layak; tapi kamu harus cari dulu tempat untuk mengisi daya. | It's worth it if there's a subsidy, but you'd need to find somewhere to charge first. | ถ้ามีเงินอุดหนุนก็คุ้ม แต่ต้องหาที่ชาร์จให้ได้ก่อน | Nếu có trợ cấp thì đáng, nhưng bạn phải tìm được chỗ sạc trước.
 pair: 政策 措施
 pair: 优先 首先
+see: 4 | 垃圾分得好，可以换礼物。 | 买东西多，可以换礼物。 | 这里没有垃圾桶。 | Ada tiga tempat sampah, lalu panah ke hadiah. | There are three bins, and the arrow goes to a present. | มีถังขยะสามใบ แล้วลูกศรชี้ไปที่ของขวัญ | Có ba thùng rác, mũi tên chỉ sang món quà.
+see: 6 | 我上班的时候给车充电。 | 我晚上在家给车充电。 | 我的车没有电了。 | Kamu di dalam kantor, mobilnya mengisi daya di bawah. | You are up in the office while the car charges below. | คุณอยู่ในบริษัท รถชาร์จไฟอยู่ข้างล่าง | Bạn ở trong công ty, xe sạc điện ở dưới.
+patpic: 这里的湖美丽而安静。 | Zhèlǐ de hú měilì ér ānjìng. | Danau di sini indah dan tenang | The lake here is beautiful and quiet | ทะเลสาบที่นี่สวยและเงียบสงบ | Hồ ở đây đẹp và yên tĩnh
+patpic: 他点了咖啡与蛋糕。 | Tā diǎnle kāfēi yǔ dàngāo. | Dia memesan kopi dan kue | He ordered coffee and cake | เขาสั่งกาแฟกับเค้ก | Anh ấy gọi cà phê và bánh ngọt
+patpic: 爷爷同奶奶去散步。 | Yéye tóng nǎinai qù sànbù. | Kakek jalan-jalan dengan nenek | Grandpa goes for a walk with grandma | คุณปู่ไปเดินเล่นกับคุณย่า | Ông đi dạo cùng bà
+mark: 再生 | 1 0.506 0.900 0.069 0.061
+mark: 划分 | 2 0.572 0.250 0.167 0.106
+mark: 投票 | 2 0.872 0.270 0.078 0.089
+mark: 单调 | 3 0.472 0.240 0.083 0.100
+mark: 时尚 | 3 0.806 0.260 0.144 0.106
+mark: 潮流 | 3 0.806 0.260 0.144 0.106
+mark: 与其 | 3
+mark: 推行 | 4 0.767 0.630 0.200 0.100
+mark: 恰好 | 4
+mark: 以往 | 5 0.256 0.550 0.228 0.222
+mark: 支出 | 5 0.667 0.710 0.050 0.044
+mark: 显著 | 5 0.667 0.710 0.050 0.044
+mark: 二氧化碳 | 5 0.419 0.310 0.078 0.056
+mark: 趁 | 6 0.681 0.225 0.111 0.072
+mark: 不安 | 7 0.144 0.180 0.117 0.067
+mark: 补贴 | 8 0.728 0.240 0.089 0.111
+mark: 政策 | 8 0.461 0.250 0.144 0.111
 story: 刘晓露买电动车最担心什么？ | Liú Xiǎolù mǎi diàndòngchē zuì dānxīn shénme? | Apa yang paling dikhawatirkan 刘晓露 soal membeli mobil listrik? | What worries 刘晓露 most about buying an electric car? | 刘晓露 กังวลเรื่องอะไรที่สุดเรื่องการซื้อรถยนต์ไฟฟ้า | 刘晓露 lo nhất điều gì khi mua xe điện? | A=车的颜色不好看 | B=开车太慢 | C=小区里没有地方充电 | C
 pickpic: h6-21:0:ex | 最明显的是日常支出显著减少了，充电一次的钱比加一次油便宜得多。 | Zuì míngxiǎn de shì rìcháng zhīchū xiǎnzhù jiǎnshǎo le, chōngdiàn yí cì de qián bǐ jiā yí cì yóu piányi de duō. | A=钱 | B=地图 | C=机票 | A | Kalimatnya menyebut 钱 (uang); 地图 dan 机票 tidak disebut. | The line says 钱 (money); 地图 and 机票 aren't mentioned. | ประโยคพูดถึง 钱 (เงิน) ไม่ได้พูดถึง 地图 กับ 机票 | Câu nói có 钱 (tiền); không nhắc đến 地图 và 机票.
 notice: notice | 论坛 | 低碳生活论坛安排 | Jadwal forum hidup rendah karbon | Low-carbon living forum programme | กำหนดการฟอรั่มชีวิตคาร์บอนต่ำ | Lịch trình diễn đàn sống ít các-bon
@@ -59,6 +81,42 @@ nkw: 资金 风险
 nreply: 我认为最大的风险是资金，应该提前准备一笔钱。 | Wǒ rènwéi zuì dà de fēngxiǎn shì zījīn, yīnggāi tíqián zhǔnbèi yì bǐ qián. | Menurut saya risiko terbesar ada di dana; sebaiknya kita siapkan uang lebih awal. | I think the biggest risk is funding; we should set some money aside in advance. | {PHOM}คิดว่าความเสี่ยงที่ใหญ่ที่สุดคือเงินทุน ควรเตรียมเงินไว้ล่วงหน้า{KRAP} | Tôi cho rằng rủi ro lớn nhất là vốn, nên chuẩn bị trước một khoản tiền.
 pair: 忽略 忽视
 pair: 差异 差别
+see: 3 | 电子钱包放在最前面。 | 银行卡放在最前面。 | 这里只能用现金。 | Dompet elektronik paling atas dan dicentang. | The e-wallet is at the top, with a tick. | กระเป๋าเงินอิเล็กทรอนิกส์อยู่บนสุดและมีเครื่องหมายถูก | Ví điện tử nằm trên cùng, có dấu tích.
+see: 6 | 这笔钱两年后要用。 | 这笔钱明天就要用。 | 这笔钱十年后才用。 | Di kalender tertulis 两年, lalu panah ke kantong uang. | The calendar says 两年, and the arrow goes to the money bag. | ปฏิทินเขียนว่า 两年 แล้วลูกศรชี้ถุงเงิน | Lịch ghi 两年, mũi tên chỉ sang túi tiền.
+patpic: 这个城市现代化了。 | Zhège chéngshì xiàndàihuà le. | Kota ini jadi modern | This city has become modern | เมืองนี้ทันสมัยขึ้นแล้ว | Thành phố này đã hiện đại hóa
+patpic: 她穿着中式衣服。 | Tā chuānzhe zhōngshì yīfu. | Dia memakai baju gaya Tionghoa | She is wearing Chinese-style clothes | เธอใส่เสื้อผ้าสไตล์จีน | Cô ấy mặc áo kiểu Trung Hoa
+patpic: 老师讲安全的重要性。 | Lǎoshī jiǎng ānquán de zhòngyàoxìng. | Guru menjelaskan pentingnya keamanan | The teacher explains the importance of safety | ครูอธิบายความสำคัญของความปลอดภัย | Cô giáo nói về tầm quan trọng của an toàn
+mark: 差异 | 1 0.439 0.240 0.172 0.111
+mark: 精准 | 1 0.778 0.240 0.150 0.100
+mark: 印 | 1 0.539 0.110 0.056 0.033 | own
+mark: 环 | 2 0.528 0.235 0.061 0.061
+mark: 忽略 | 2 0.528 0.235 0.061 0.061
+mark: 渠道 | 3 0.528 0.305 0.111 0.117
+mark: 货币 | 3 0.844 0.220 0.117 0.067
+mark: 进度 | 4 0.306 0.155 0.122 0.069
+mark: 汇报 | 4 0.306 0.155 0.122 0.069
+mark: 运营 | 4 0.544 0.230 0.056 0.083
+mark: 陷入 | 4 0.878 0.280 0.106 0.106
+mark: 法规 | 4 0.878 0.630 0.069 0.083
+mark: 收益 | 5 0.406 0.190 0.117 0.083
+mark: 基金 | 5 0.422 0.620 0.064 0.075
+mark: 款 | 5 0.422 0.620 0.064 0.075
+mark: 未必 | 5
+mark: 中等 | 6 0.400 0.240 0.050 0.067
+mark: 股票 | 6 0.514 0.580 0.106 0.078
+mark: 股市 | 6 0.514 0.580 0.106 0.078
+mark: 期限 | 6 0.667 0.210 0.078 0.072
+mark: 看重 | 7 0.544 0.230 0.072 0.083
+mark: 供给 | 7
+mark: 供应 | 7
+mark: 周期 | 7
+mark: 循环 | 7
+mark: 事项 | 8 0.594 0.360 0.144 0.094
+mark: 理财 | 8 0.300 0.700 0.044 0.039
+mark: 上市 | 8
+mark: 定价 | 8
+mark: 房价 | 8
+mark: 推销 | 8
 story: 艾娜说印尼人常用什么付钱？ | Ài Nà shuō Yìnní rén chángyòng shénme fù qián? | Kata 艾娜, orang Indonesia biasanya bayar pakai apa? | According to 艾娜, what do people in Indonesia often pay with? | 艾娜 บอกว่าคนอินโดนีเซียมักจ่ายเงินด้วยอะไร | Theo 艾娜, người Indonesia thường trả tiền bằng gì? | A=现金 | B=电子钱包 | C=银行卡 | B
 allow: 印尼
 pickpic: h6-02:1:zh | 有同事说，本地化就是把应用翻译成印尼语，翻译好就行了。你同意吗？ | Yǒu tóngshì shuō, běndì huà jiùshì bǎ yìngyòng fānyì chéng Yìnní yǔ, fānyì hǎo jiù xíng le. Nǐ tóngyì ma? | A=邻居 | B=病人 | C=同事 | C | Kalimatnya menyebut 同事 (rekan kerja); 邻居 dan 病人 tidak disebut. | The line says 同事 (colleague); 邻居 and 病人 aren't mentioned. | ประโยคพูดถึง 同事 (เพื่อนร่วมงาน) ไม่ได้พูดถึง 邻居 กับ 病人 | Câu nói có 同事 (đồng nghiệp); không nhắc đến 邻居 và 病人.
@@ -92,6 +150,33 @@ nkw: 原因 方案
 nreply: 我会先说明原因，再提出新的方案和完成时间。 | Wǒ huì xiān shuōmíng yuányīn, zài tíchū xīn de fāng'àn hé wánchéng shíjiān. | Saya akan menjelaskan penyebabnya dulu, lalu mengajukan rencana baru dan waktu selesainya. | I'd explain the reasons first, then propose a new plan and a finishing date. | {PHOM}จะอธิบายสาเหตุก่อน แล้วเสนอแผนใหม่กับเวลาที่จะเสร็จ{KRAP} | Tôi sẽ nói rõ nguyên nhân trước, rồi đưa ra phương án mới và thời gian hoàn thành.
 pair: 协调 调整
 pair: 尊重 尊敬
+see: 5 | 我们两个做了一样的事。 | 我们两个一起去旅行。 | 我一个人做完了。 | Dua grafiknya sama persis: kerjaannya dobel. | The two charts are just the same: the work was done twice. | กราฟสองอันเหมือนกัน งานจึงซ้ำกัน | Hai biểu đồ giống hệt nhau: việc bị làm hai lần.
+see: 7 | 我想请她喝杯咖啡。 | 我想请她看电影。 | 我不想跟她说话。 | Di gelembungmu ada secangkir kopi. | There is a cup of coffee in your bubble. | ในบอลลูนของคุณมีกาแฟหนึ่งแก้ว | Trong bong bóng của bạn có một tách cà phê.
+patpic: 据说，这里有大熊猫。 | Jùshuō, zhèlǐ yǒu dàxióngmāo. | Katanya di sini ada panda | They say there are pandas here | ว่ากันว่าที่นี่มีแพนด้า | Nghe nói ở đây có gấu trúc
+patpic: 据新闻报道，明天下大雪。 | Jù xīnwén bàodào, míngtiān xià dà xuě. | Menurut berita, besok salju lebat | According to the news, heavy snow tomorrow | ตามข่าว พรุ่งนี้หิมะตกหนัก | Theo tin tức, mai tuyết rơi dày
+patpic: 据老人说，树有一百多岁。 | Jù lǎorén shuō, shù yǒu yìbǎi duō suì. | Kata orang tua, pohonnya berumur 100 tahun lebih | The old man says the tree is over a hundred | ตามที่ผู้เฒ่าเล่า ต้นไม้อายุกว่าร้อยปี | Theo lời ông cụ, cây đã hơn trăm tuổi
+mark: 协调 | 1 0.661 0.650 0.128 0.183
+mark: 版本 | 1 0.525 0.220 0.081 0.067
+mark: 认可 | 2 0.494 0.250 0.156 0.106
+mark: 反馈 | 2 0.789 0.240 0.111 0.094
+mark: 机制 | 3 0.744 0.250 0.094 0.083
+mark: 一向 | 3
+mark: 才能 | 3 | own
+mark: 职位 | 4 0.228 0.620 0.117 0.122
+mark: 职务 | 4 0.228 0.620 0.117 0.122
+mark: 中旬 | 4
+mark: 分工 | 5 0.611 0.220 0.150 0.094
+mark: 职责 | 5 0.611 0.220 0.150 0.094
+mark: 冲突 | 5 0.611 0.220 0.150 0.094
+mark: 尴尬 | 6 0.494 0.600 0.167 0.122
+mark: 气氛 | 6 0.494 0.600 0.167 0.122
+mark: 当面 | 6 0.494 0.630 0.339 0.183
+mark: 纠正 | 7 0.756 0.210 0.144 0.072
+mark: 消除 | 7 0.667 0.210 0.061 0.061
+mark: 露 | 7 | own
+mark: 倾听 | 8 0.217 0.650 0.117 0.172
+mark: 听取 | 8 0.217 0.650 0.117 0.172
+mark: 立场 | 8
 story: 郑西莫觉得艾娜是什么样的人？ | Zhèng Xīmò juéde Àinà shì shénme yàng de rén? | Menurut 郑西莫, 艾娜 orang yang seperti apa? | What kind of person does 郑西莫 think 艾娜 is? | 郑西莫 คิดว่า 艾娜 เป็นคนแบบไหน | 郑西莫 thấy 艾娜 là người thế nào? | A=不太认真 | B=一向很认真，可能有点敏感 | C=很爱开玩笑 | B
 pickpic: h6-23:2:ex | 我打算主动请她喝杯咖啡，跟她解释我没有那个意思，同时纠正一下我说话的方式。 | Wǒ dǎsuàn zhǔdòng qǐng tā hē bēi kāfēi, gēn tā jiěshì wǒ méiyǒu nàge yìsi, tóngshí jiūzhèng yíxià wǒ shuōhuà de fāngshì. | A=咖啡 | B=奶茶 | C=啤酒 | A | Kalimatnya menyebut 咖啡 (kopi); 奶茶 dan 啤酒 tidak disebut. | The line says 咖啡 (coffee); 奶茶 and 啤酒 aren't mentioned. | ประโยคพูดถึง 咖啡 (กาแฟ) ไม่ได้พูดถึง 奶茶 กับ 啤酒 | Câu nói có 咖啡 (cà phê); không nhắc đến 奶茶 và 啤酒.
 notice: email | zhengximo | 关于下个月的版本 | Tentang versi bulan depan | About next month's version | เรื่องเวอร์ชันเดือนหน้า | Về phiên bản tháng sau
@@ -124,6 +209,29 @@ nkw: 限制 小时
 nreply: 以前大概两个小时，现在我给自己定了限制，每天最多一个小时。 | Yǐqián dàgài liǎng gè xiǎoshí, xiànzài wǒ gěi zìjǐ dìng le xiànzhì, měi tiān zuì duō yí gè xiǎoshí. | Dulu kira-kira dua jam; sekarang aku sudah membatasi diri, maksimal satu jam sehari. | It used to be about two hours. Now I've set myself a limit of one hour a day at most. | เมื่อก่อนประมาณสองชั่วโมง ตอนนี้เราตั้งข้อจำกัดให้ตัวเองแล้ว วันละไม่เกินหนึ่งชั่วโมง | Trước đây khoảng hai tiếng, giờ mình đã đặt giới hạn cho bản thân, mỗi ngày tối đa một tiếng.
 pair: 透露 透明
 pair: 隐私 秘密
+see: 4 | 我每天只看一个小时手机。 | 我每天看十个小时手机。 | 我从来不用手机。 | HP dan jam: jarumnya di angka satu. | A phone and a clock: the hand is at one. | มือถือกับนาฬิกา เข็มชี้เลขหนึ่ง | Điện thoại và đồng hồ: kim chỉ số một.
+see: 5 | 昨晚我一直在家。 | 昨晚我去外地了。 | 昨晚我在公司加班。 | Di gelembungnya ada rumah dan bulan. | The bubble shows a home and the moon. | ในบอลลูนมีบ้านกับพระจันทร์ | Trong bong bóng có ngôi nhà và mặt trăng.
+patpic: 看到礼物，她不禁笑了。 | Kàndào lǐwù, tā bùjīn xiào le. | Melihat hadiah, dia tak kuasa menahan senyum | Seeing the present, she couldn't help smiling | พอเห็นของขวัญ เธออดยิ้มไม่ได้ | Thấy món quà, cô ấy không nén được nụ cười
+patpic: 他亲眼看到了大熊猫。 | Tā qīnyǎn kàndàole dàxióngmāo. | Dia melihat panda dengan mata sendiri | He saw a panda with his own eyes | เขาเห็นแพนด้ากับตาตัวเอง | Anh ấy tận mắt thấy gấu trúc
+patpic: 妈妈特意来接我。 | Māma tèyì lái jiē wǒ. | Ibu khusus datang menjemputku | Mum came specially to pick me up | แม่ตั้งใจมารับฉันโดยเฉพาะ | Mẹ đặc biệt đến đón tôi
+mark: 多媒体 | 1 0.500 0.670 0.161 0.072
+mark: 新媒体 | 1 0.500 0.670 0.161 0.072
+mark: 隐藏 | 1 0.594 0.230 0.061 0.094
+mark: 透明 | 2 0.606 0.220 0.072 0.094
+mark: 议论 | 2 0.500 0.670 0.161 0.072
+mark: 谈论 | 2 0.500 0.670 0.161 0.072
+mark: 争论 | 2 0.500 0.670 0.161 0.072
+mark: 被动 | 3 0.578 0.230 0.078 0.094
+mark: 消耗 | 3 0.578 0.230 0.078 0.094
+mark: 交际 | 3 0.500 0.670 0.161 0.072
+mark: 特意 | 4
+mark: 头脑 | 4 0.867 0.230 0.061 0.089
+mark: 清醒 | 4 0.867 0.230 0.061 0.089
+mark: 异常 | 5 0.317 0.240 0.128 0.094
+mark: 定位 | 5 0.356 0.210 0.044 0.050
+mark: 透露 | 7 0.272 0.220 0.161 0.078
+mark: 订单 | 7 0.878 0.200 0.053 0.067
+mark: 以便 | 8
 story: 客服让你马上做什么？ | Kèfú ràng nǐ mǎshàng zuò shénme? | Layanan pelanggan memintamu segera melakukan apa? | What does customer service ask you to do right away? | ฝ่ายบริการลูกค้าให้คุณทำอะไรทันที | Bộ phận chăm sóc khách hàng bảo bạn làm gì ngay? | A=修改密码 | B=说出短信里的数字 | C=马上买一部手机 | A
 pickpic: h6-04:2:zh | 您对年轻听众用手机有什么建议？ | Nín duì niánqīng tīngzhòng yòng shǒujī yǒu shénme jiànyì? | A=电脑 | B=姐姐 | C=手机 | C | Kalimatnya menyebut 手机 (ponsel); 电脑 dan 姐姐 tidak disebut. | The line says 手机 (mobile phone); 电脑 and 姐姐 aren't mentioned. | ประโยคพูดถึง 手机 (โทรศัพท์มือถือ) ไม่ได้พูดถึง 电脑 กับ 姐姐 | Câu nói có 手机 (điện thoại di động); không nhắc đến 电脑 và 姐姐.
 notice: notice | 平台 | 账号安全提醒 | Peringatan keamanan akun | Account security reminder | คำเตือนความปลอดภัยของบัญชี | Nhắc nhở an toàn tài khoản
@@ -156,6 +264,28 @@ nkw: 成本 预期
 nreply: 成本大约五万，我预期三个月以后能看到效果。 | Chéngběn dàyuē wǔ wàn, wǒ yùqī sān gè yuè yǐhòu néng kàndào xiàoguǒ. | Biayanya sekitar lima puluh ribu; saya perkirakan hasilnya terlihat setelah tiga bulan. | The cost is about fifty thousand, and I expect to see results after three months. | ต้นทุนประมาณห้าหมื่น {PHOM}คาดว่าสามเดือนจะเห็นผล{KRAP} | Chi phí khoảng năm mươi nghìn, tôi dự kiến ba tháng sau sẽ thấy hiệu quả.
 pair: 模仿 模拟
 pair: 取代 代替
+see: 1 | 别人的产品便宜一半。 | 别人的产品贵一倍。 | 两个产品完全不一样。 | Yang kiri 100, yang kanan 50. | The left one is 100, the right one 50. | อันซ้าย 100 อันขวา 50 | Bên trái 100, bên phải 50.
+see: 6 | 我们的排名掉到了第五。 | 我们的排名是第一。 | 我们的用户越来越多。 | Baris nomor 5 yang diwarnai, dan garisnya turun. | Row 5 is the coloured one, and the line goes down. | แถวที่ 5 มีสี และเส้นกราฟลง | Hàng số 5 được tô màu, và đường biểu đồ đi xuống.
+patpic: 天气虽冷，他还在跑步。 | Tiānqì suī lěng, tā hái zài pǎobù. | Meski dingin, dia tetap lari | Though it's cold, he is still running | ถึงอากาศหนาว เขาก็ยังวิ่ง | Trời tuy lạnh, anh ấy vẫn chạy bộ
+patpic: 房子虽小，但很舒服。 | Fángzi suī xiǎo, dàn hěn shūfu. | Rumahnya kecil, tapi nyaman | The place is small, but comfortable | บ้านแม้เล็กแต่สบาย | Nhà tuy nhỏ nhưng thoải mái
+patpic: 他虽老，但很健康。 | Tā suī lǎo, dàn hěn jiànkāng. | Dia tua, tapi sehat | He is old, but healthy | เขาแม้แก่แต่แข็งแรง | Ông tuy già nhưng khỏe mạnh
+mark: 策略 | 1 0.833 0.190 0.133 0.078
+mark: 核心 | 2 0.533 0.220 0.042 0.042
+mark: 抄 | 2 0.750 0.230 0.078 0.078
+mark: 模仿 | 2 0.750 0.230 0.078 0.078
+mark: 支撑 | 3 0.600 0.360 0.144 0.056
+mark: 活跃 | 4 0.744 0.220 0.100 0.078
+mark: 设想 | 4
+mark: 策划 | 4
+mark: 取代 | 5 0.533 0.280 0.081 0.128
+mark: 崭新 | 5 0.533 0.280 0.081 0.128
+mark: 排名 | 6 0.700 0.400 0.150 0.039
+mark: 虽 | 6
+mark: 系列 | 7 0.606 0.220 0.156 0.072
+mark: 福利 | 7 0.894 0.210 0.058 0.058
+mark: 打造 | 7
+mark: 预期 | 8 0.817 0.220 0.083 0.075
+mark: 潜力 | 8 0.517 0.220 0.089 0.078
 story: 郑西莫让你先写什么，周五一起看？ | Zhèng Xīmò ràng nǐ xiān xiě shénme, zhōuwǔ yìqǐ kàn? | 郑西莫 memintamu menulis apa dulu untuk dilihat bersama hari Jumat? | What does 郑西莫 ask you to write first, to look at together on Friday? | 郑西莫 ให้คุณเขียนอะไรก่อน เพื่อดูด้วยกันวันศุกร์ | 郑西莫 bảo bạn viết gì trước để thứ Sáu cùng xem? | A=一封道歉信 | B=新产品的广告 | C=一份详细的计划 | C
 pickpic: h6-05:2:zh | 那我们接下来应该把钱花在哪儿？ | Nà wǒmen jiē xiàlai yīnggāi bǎ qián huā zài nǎr? | A=钱 | B=手表 | C=伞 | A | Kalimatnya menyebut 钱 (uang); 手表 dan 伞 tidak disebut. | The line says 钱 (money); 手表 and 伞 aren't mentioned. | ประโยคพูดถึง 钱 (เงิน) ไม่ได้พูดถึง 手表 กับ 伞 | Câu nói có 钱 (tiền); không nhắc đến 手表 và 伞.
 notice: email | zhengximo | 会员系列的成本 | Anggaran seri keanggotaan | Membership range budget | งบประมาณซีรีส์สมาชิก | Ngân sách dòng sản phẩm hội viên
@@ -189,6 +319,45 @@ nkw: 单车 地铁站
 nreply: 我想建议在地铁站旁边多放一些共享单车。 | Wǒ xiǎng jiànyì zài dìtiě zhàn pángbiān duō fàng yìxiē gòngxiǎng dānchē. | Aku ingin mengusulkan lebih banyak sepeda sewa di dekat stasiun kereta bawah tanah. | I'd suggest putting more shared bikes next to the metro stations. | เราอยากเสนอให้มีจักรยานสาธารณะข้างสถานีรถไฟใต้ดินมากขึ้น | Mình muốn đề nghị đặt thêm xe đạp công cộng cạnh ga tàu điện ngầm.
 pair: 公共 公开
 pair: 便捷 便利
+see: 4 | 地铁站旁边有共享单车。 | 地铁站旁边有出租车。 | 地铁站旁边有公园。 | Di samping stasiun ada dua sepeda. | There are two bikes beside the station. | ข้างสถานีมีจักรยานสองคัน | Cạnh ga có hai chiếc xe đạp.
+see: 6 | 早上七点，车里很挤。 | 早上七点，车里没有人。 | 晚上十点，车里很挤。 | Jamnya tujuh, dan gerbongnya penuh orang. | It is seven o'clock, and the car is full of people. | เจ็ดโมง และในรถเต็มไปด้วยคน | Bảy giờ, và toa tàu đầy người.
+patpic: 他一到家便睡了。 | Tā yí dào jiā biàn shuì le. | Begitu sampai rumah dia langsung tidur | He fell asleep as soon as he got home | พอถึงบ้านเขาก็หลับเลย | Vừa về đến nhà anh ấy đã ngủ
+patpic: 一按，门便开了。 | Yí àn, mén biàn kāi le. | Ditekan sekali, pintunya langsung terbuka | One press, and the door opens | พอกดปุ๊บ ประตูก็เปิด | Vừa ấn, cửa liền mở
+patpic: 水开了，便可以喝茶了。 | Shuǐ kāi le, biàn kěyǐ hē chá le. | Airnya mendidih, kita bisa minum teh | The water has boiled, so we can have tea | น้ำเดือดแล้ว ก็ดื่มชาได้ | Nước sôi rồi thì uống trà được
+mark: 优先 | 1 0.633 0.160 0.289 0.056
+mark: 优化 | 1 0.633 0.160 0.289 0.056
+mark: 便捷 | 1 0.833 0.150 0.083 0.050
+mark: 公 | 1 0.833 0.150 0.083 0.050
+mark: 单纯 | 1 0.644 0.360 0.161 0.050
+mark: 机动车 | 1 0.644 0.360 0.161 0.050
+mark: 线 | 1 0.161 0.130 0.111 0.047
+mark: 窗口 | 2 0.450 0.410 0.117 0.172
+mark: 人为 | 2 0.450 0.410 0.117 0.172 | own
+mark: 简化 | 2 0.900 0.260 0.078 0.131
+mark: 数字化 | 2 0.900 0.260 0.078 0.131
+mark: 依赖 | 2 0.900 0.260 0.078 0.131
+mark: 心目 | 3 0.633 0.220 0.289 0.103
+mark: 样 | 3 0.633 0.220 0.289 0.103
+mark: 理念 | 3 0.633 0.220 0.289 0.103
+mark: 中 | 3 0.633 0.220 0.289 0.103 | own
+mark: 氛围 | 3 0.658 0.290 0.067 0.067
+mark: 城镇 | 3 0.589 0.260 0.194 0.083
+mark: 都市 | 3 0.589 0.260 0.194 0.083
+mark: 打动 | 4
+mark: 规划 | 4 0.792 0.450 0.200 0.233
+mark: 日后 | 4
+mark: 往后 | 4
+mark: 民众 | 4 0.678 0.650 0.122 0.183
+mark: 群众 | 4 0.678 0.650 0.122 0.183
+mark: 拥挤 | 6 0.450 0.210 0.156 0.100
+mark: 高峰 | 6 0.450 0.210 0.156 0.100
+mark: 避 | 6 0.794 0.220 0.161 0.078
+mark: 通道 | 7 0.606 0.245 0.150 0.044
+mark: 输送 | 7 0.606 0.245 0.150 0.044
+mark: 路况 | 7 0.606 0.245 0.150 0.044
+mark: 货车 | 8
+mark: 运送 | 8
+mark: 衣食住行 | 8
 story: 记者说新的地铁线开通多久了？ | Jìzhě shuō xīn de dìtiě xiàn kāitōng duō jiǔ le? | Kata wartawan, sudah berapa lama jalur kereta bawah tanah yang baru beroperasi? | According to the reporter, how long has the new metro line been open? | นักข่าวบอกว่ารถไฟใต้ดินสายใหม่เปิดมานานเท่าไรแล้ว | Phóng viên nói tuyến tàu điện ngầm mới đã mở được bao lâu? | A=一个星期 | B=一个月 | C=一年 | B
 pickpic: h6-06:2:ex | 我所希望的城市，到处都有公园，走路安全舒服，邻居之间的氛围也很亲切。 | Wǒ suǒ xīwàng de chéngshì, dàochù dōu yǒu gōngyuán, zǒulù ānquán shūfu, línjū zhījiān de fēnwéi yě hěn qīnqiè. | A=药店 | B=公园 | C=饭店 | B | Kalimatnya menyebut 公园 (taman); 药店 dan 饭店 tidak disebut. | The line says 公园 (park); 药店 and 饭店 aren't mentioned. | ประโยคพูดถึง 公园 (สวนสาธารณะ) ไม่ได้พูดถึง 药店 กับ 饭店 | Câu nói có 公园 (công viên); không nhắc đến 药店 và 饭店.
 notice: notice | 地铁公司 | 早高峰出行建议 | Saran perjalanan jam sibuk pagi | Morning rush-hour travel tips | คำแนะนำการเดินทางช่วงเร่งด่วนเช้า | Gợi ý đi lại giờ cao điểm sáng
@@ -221,6 +390,33 @@ nkw: 亲自 视频
 nreply: 我觉得让他们亲自体验最好，再配上几个短视频。 | Wǒ juéde ràng tāmen qīnzì tǐyàn zuìhǎo, zài pèi shàng jǐ gè duǎn shìpín. | Menurutku paling baik mereka mencoba langsung sendiri, ditambah beberapa video pendek. | I think letting them try it themselves works best, along with a few short videos. | เราว่าให้เขาได้ลองเองดีที่สุด แล้วเสริมด้วยวิดีโอสั้น ๆ | Mình nghĩ để các em tự mình trải nghiệm là tốt nhất, kèm thêm vài video ngắn.
 pair: 继承 继续
 pair: 传统 传承
+see: 2 | 把剪纸放在衣服上。 | 把衣服送给老师傅。 | 把剪纸贴在窗户上。 | Panahnya dari guntingan kertas ke kaus dan cangkir. | The arrow goes from the paper cutting to a shirt and a mug. | ลูกศรจากกระดาษตัดไปที่เสื้อและแก้ว | Mũi tên từ hình cắt giấy sang áo và cốc.
+see: 8 | 先把纸折起来，再剪。 | 先剪，再把纸折起来。 | 这张纸不用剪。 | Kertasnya dilipat dulu, baru jadi 福. | The paper is folded first, then it becomes 福. | พับกระดาษก่อน แล้วจึงกลายเป็น 福 | Giấy được gấp trước, rồi thành chữ 福.
+patpic: 就算下雨，他也去跑步。 | Jiùsuàn xià yǔ, tā yě qù pǎobù. | Biarpun hujan, dia tetap lari | Even if it rains, he goes running | ถึงฝนตก เขาก็ไปวิ่ง | Dù trời mưa, anh ấy vẫn chạy bộ
+patpic: 就算很贵，她也想买。 | Jiùsuàn hěn guì, tā yě xiǎng mǎi. | Biarpun mahal, dia tetap mau beli | Even if it's expensive, she wants it | ถึงจะแพง เธอก็อยากซื้อ | Dù rất đắt, cô ấy vẫn muốn mua
+patpic: 就算输了，也很开心。 | Jiùsuàn shū le, yě hěn kāixīn. | Biarpun kalah, tetap senang | Even though we lost, we're happy | ถึงแพ้ก็ยังมีความสุข | Dù thua vẫn rất vui
+mark: 前提 | 1 0.833 0.230 0.128 0.089
+mark: 古人 | 1 0.792 0.250 0.083 0.067
+mark: 遗产 | 1 0.792 0.250 0.083 0.067
+mark: 民俗 | 1 0.792 0.250 0.083 0.067
+mark: 融入 | 2 0.761 0.230 0.144 0.083
+mark: 元素 | 2 0.761 0.230 0.144 0.083
+mark: 当代 | 2 0.761 0.230 0.144 0.083
+mark: 传承 | 2 0.517 0.220 0.067 0.067
+mark: 激发 | 3 0.794 0.230 0.133 0.089
+mark: 就算 | 3
+mark: 延续 | 4 0.508 0.700 0.183 0.133
+mark: 生命力 | 4 0.508 0.700 0.183 0.133
+mark: 文艺 | 4 0.500 0.190 0.378 0.083
+mark: 文科 | 4
+mark: 图案 | 5 0.544 0.310 0.144 0.144
+mark: 精美 | 5 0.544 0.310 0.144 0.144
+mark: 家家户户 | 6 0.511 0.280 0.133 0.078
+mark: 继承 | 6 0.817 0.220 0.139 0.081
+mark: 徒弟 | 6 0.817 0.220 0.139 0.081
+mark: 题材 | 7 0.822 0.215 0.133 0.072
+mark: 贴近 | 7 0.822 0.215 0.133 0.072
+mark: 折 | 8 0.553 0.240 0.150 0.072
 story: 师傅剪那张纸用了多长时间？ | Shīfu jiǎn nà zhāng zhǐ yòng le duō cháng shíjiān? | Berapa lama sang master menggunting kertas itu? | How long did the master spend cutting that piece? | ช่างใช้เวลาตัดกระดาษแผ่นนั้นนานเท่าไร | Bà nghệ nhân cắt tờ giấy đó mất bao lâu? | A=整整两天 | B=两个小时 | C=一个月 | A
 pickpic: h6-27:4:zh | 哪儿的话，谁都是从剪坏开始的。来，先把纸这样折一下。 | Nǎr dehuà, shéi dōu shì cóng jiǎn huài kāishǐ de. Lái, xiān bǎ zhǐ zhèyàng zhé yíxià. | A=课本 | B=本子 | C=纸 | C | Kalimatnya menyebut 纸 (kertas); 课本 dan 本子 tidak disebut. | The line says 纸 (paper); 课本 and 本子 aren't mentioned. | ประโยคพูดถึง 纸 (กระดาษ) ไม่ได้พูดถึง 课本 กับ 本子 | Câu nói có 纸 (giấy); không nhắc đến 课本 và 本子.
 notice: notice | 文化节 | 剪纸体验课 | Kelas mencoba seni gunting kertas | Paper-cutting taster class | คลาสทดลองตัดกระดาษ | Lớp trải nghiệm cắt giấy
@@ -253,6 +449,30 @@ nkw: 用户 优势
 nreply: 你的优势是更懂用户，知道他们真正需要什么。 | Nǐ de yōushì shì gèng dǒng yònghù, zhīdào tāmen zhēnzhèng xūyào shénme. | Kelebihanmu adalah lebih memahami pengguna, tahu apa yang benar-benar mereka butuhkan. | Your advantage is that you understand users better and know what they really need. | ข้อดีคือเข้าใจผู้ใช้มากกว่า รู้ว่าเขาต้องการอะไรจริง ๆ | Ưu thế của bạn là hiểu người dùng hơn, biết họ thật sự cần gì.
 pair: 通过 经过
 pair: 兼职 业余
+see: 3 | 发展机会排在第一。 | 工资排在第一。 | 团队排在第一。 | Nomor 1 adalah 机会. | Number 1 is 机会. | อันดับ 1 คือ 机会 | Số 1 là 机会.
+see: 6 | 她要跟三个部门沟通。 | 她只跟一个部门沟通。 | 她不用跟别人沟通。 | Tiga papan menunjuk ke 刘晓露: 技术, 市场, 客服. | Three signs point to 刘晓露: 技术, 市场, 客服. | สามป้ายชี้ไปที่ 刘晓露: 技术 市场 客服 | Ba tấm biển chỉ vào 刘晓露: 技术, 市场, 客服.
+patpic: 爸爸喝茶，至于我，喝牛奶。 | Bàba hē chá, zhìyú wǒ, hē niúnǎi. | Ayah minum teh; aku, minum susu | Dad drinks tea; as for me, I drink milk | พ่อดื่มชา ส่วนฉันดื่มนม | Bố uống trà, còn con thì uống sữa
+patpic: 至于鞋，明天再买。 | Zhìyú xié, míngtiān zài mǎi. | Kalau sepatunya, besok saja beli | As for the shoes, we'll buy them tomorrow | ส่วนรองเท้า ค่อยซื้อพรุ่งนี้ | Còn giày thì mai mua
+patpic: 至于洗碗，你来吧！ | Zhìyú xǐ wǎn, nǐ lái ba! | Kalau cuci piring, kamu saja! | As for the dishes, they're yours! | ส่วนล้างจาน เธอทำนะ! | Còn rửa bát thì bạn làm nhé!
+mark: 倾向 | 1 0.372 0.200 0.133 0.078
+mark: 大师 | 1 0.722 0.230 0.067 0.089
+mark: 高手 | 1 0.722 0.230 0.067 0.089
+mark: 特长 | 1 0.722 0.230 0.067 0.089
+mark: 学问 | 1 0.722 0.135 0.128 0.033
+mark: 识 | 1 0.722 0.135 0.128 0.033
+mark: 兼职 | 2 0.850 0.320 0.056 0.039
+mark: 可行 | 2 0.656 0.200 0.061 0.050
+mark: 验证 | 2 0.656 0.200 0.061 0.050
+mark: 技巧 | 3
+mark: 技艺 | 3
+mark: 代价 | 4 0.522 0.240 0.094 0.072
+mark: 步骤 | 4 0.728 0.220 0.183 0.083
+mark: 思路 | 4 0.333 0.220 0.056 0.072
+mark: 原本 | 5 0.528 0.240 0.089 0.089
+mark: 频繁 | 6 0.644 0.220 0.200 0.094
+mark: 同行 | 6
+mark: 至于 | 7
+mark: 畅通 | 8
 story: 面试官说什么时候给答复？ | Miànshìguān shuō shénme shíhou gěi dáfù? | Kapan pewawancara bilang akan memberi jawaban? | When does the interviewer say they'll reply? | ผู้สัมภาษณ์บอกว่าจะให้คำตอบเมื่อไร | Người phỏng vấn nói khi nào sẽ trả lời? | A=明天 | B=下个月 | C=下周 | C
 pickpic: h6-28:1:zh | 但是产品经理需要协调很多部门，她之前有过这方面的经验吗？ | Dànshì chǎnpǐn jīnglǐ xūyào xiétiáo hěn duō bùmén, tā zhīqián yǒu guò zhè fāngmiàn de jīngyàn ma? | A=学生 | B=经理 | C=老师 | B | Kalimatnya menyebut 经理 (manajer); 学生 dan 老师 tidak disebut. | The line says 经理 (manager); 学生 and 老师 aren't mentioned. | ประโยคพูดถึง 经理 (ผู้จัดการ) ไม่ได้พูดถึง 学生 กับ 老师 | Câu nói có 经理 (giám đốc); không nhắc đến 学生 và 老师.
 notice: email | 公司 | 产品经理职位 | Posisi manajer produk | Product manager position | ตำแหน่งผู้จัดการผลิตภัณฑ์ | Vị trí quản lý sản phẩm
@@ -285,6 +505,26 @@ nkw: 人数 本地
 nreply: 我会控制人数，请本地人当导游，让游客尊重当地的生活。 | Wǒ huì kòngzhì rénshù, qǐng běndì rén dāng dǎoyóu, ràng yóukè zūnzhòng dāngdì de shēnghuó. | Aku akan membatasi jumlah orang, meminta warga setempat jadi pemandu, dan membuat wisatawan menghormati kehidupan setempat. | I'd limit the group size, hire locals as guides, and get visitors to respect local life. | เราจะจำกัดจำนวนคน ให้คนท้องถิ่นเป็นไกด์ และให้นักท่องเที่ยวเคารพชีวิตของคนที่นั่น | Mình sẽ kiểm soát số người, mời người bản địa làm hướng dẫn viên, để du khách tôn trọng cuộc sống nơi đó.
 pair: 观光 旅游
 pair: 和谐 和平
+see: 4 | 每天最多来三百人。 | 每天最多来三千人。 | 每天来多少人都行。 | Di papan tertulis 300人. | The board says 300人. | ป้ายเขียนว่า 300人 | Biển ghi 300人.
+see: 5 | 推开窗户就能看到山。 | 推开窗户就能看到海。 | 房间里没有窗户。 | Di luar jendela ada gunung dan burung. | Outside the window there are mountains and a bird. | นอกหน้าต่างมีภูเขากับนก | Ngoài cửa sổ có núi và một chú chim.
+patpic: 天亮了，她醒过来了。 | Tiān liàng le, tā xǐng guòlái le. | Hari terang, dia terbangun | It's light, and she has woken up | ฟ้าสว่างแล้ว เธอตื่นขึ้นมา | Trời sáng, cô ấy đã tỉnh dậy
+patpic: 灯一关，房间暗下来了。 | Dēng yì guān, fángjiān àn xiàlái le. | Lampu dimatikan, kamarnya jadi gelap | The light goes off and the room grows dark | พอปิดไฟ ห้องก็มืดลง | Vừa tắt đèn, phòng tối lại
+patpic: 它吃得太多，胖起来了。 | Tā chī de tài duō, pàng qǐlái le. | Dia kebanyakan makan, jadi gemuk | It ate too much and got fat | มันกินมากไป เลยอ้วนขึ้น | Nó ăn nhiều quá nên béo lên
+mark: 热门 | 1 0.478 0.220 0.122 0.067
+mark: 周边 | 1 0.772 0.240 0.111 0.100
+mark: 引导 | 1 0.772 0.240 0.111 0.100
+mark: 名胜 | 1 0.772 0.240 0.111 0.100
+mark: 治理 | 1
+mark: 生态 | 1
+mark: 打卡 | 2 0.461 0.210 0.100 0.067
+mark: 地方 | 2 0.750 0.250 0.128 0.083 | own
+mark: 观光 | 2 0.461 0.210 0.100 0.067
+mark: 古迹 | 3
+mark: 游人 | 4 0.489 0.230 0.139 0.083
+mark: 风光 | 5 0.597 0.290 0.172 0.122
+mark: 景观 | 5 0.597 0.290 0.172 0.122
+mark: 原始 | 6 0.644 0.390 0.294 0.183
+mark: 和谐 | 7 0.650 0.220 0.222 0.089
 story: 村里正在讨论什么？ | Cūn lǐ zhèngzài tǎolùn shénme? | Apa yang sedang dibahas di desa itu? | What is the village discussing? | หมู่บ้านกำลังหารือเรื่องอะไร | Trong làng đang bàn về chuyện gì? | A=修一条新路 | B=限制每天的游客人数 | C=开一家大酒店 | B
 pickpic: h6-29:4:zh | 那你去后山看看村里人怎么做茶吧，晚上回来我请你尝尝。 | Nà nǐ qù hòu shān kàn kàn cūn lǐ rén zěnme zuò chá ba, wǎnshang huílái wǒ qǐng nǐ cháng cháng. | A=咖啡 | B=茶 | C=奶茶 | B | Kalimatnya menyebut 茶 (teh); 咖啡 dan 奶茶 tidak disebut. | The line says 茶 (tea); 咖啡 and 奶茶 aren't mentioned. | ประโยคพูดถึง 茶 (ชา) ไม่ได้พูดถึง 咖啡 กับ 奶茶 | Câu nói có 茶 (trà); không nhắc đến 咖啡 và 奶茶.
 notice: notice | 村委会 | 游客限流通知 | Pemberitahuan pembatasan wisatawan | Visitor limit notice | ประกาศจำกัดจำนวนนักท่องเที่ยว | Thông báo giới hạn khách
@@ -318,6 +558,28 @@ nkw: 游泳 放松
 nreply: 我会去游泳，游一个小时，整个人就放松了。 | Wǒ huì qù yóuyǒng, yóu yí gè xiǎoshí, zhěnggè rén jiù fàngsōng le. | Aku berenang; setelah satu jam berenang, seluruh badan langsung rileks. | I go swimming. After an hour in the pool I feel completely relaxed. | เราไปว่ายน้ำ ว่ายสักชั่วโมง ทั้งตัวก็ผ่อนคลาย | Mình đi bơi, bơi một tiếng là cả người thư giãn.
 pair: 疲劳 辛苦
 pair: 症状 状态
+see: 4 | 周末去海边，不看手机。 | 周末在家看手机。 | 周末去公司加班。 | HP disilang, lalu panah ke laut. | The phone is crossed out, and the arrow goes to the sea. | มือถือถูกกากบาท แล้วลูกศรชี้ไปทะเล | Điện thoại bị gạch chéo, mũi tên chỉ ra biển.
+see: 8 | 睡觉前不看手机。 | 睡觉前看一会儿手机。 | 睡觉前喝一杯咖啡。 | HP disilang, baru tempat tidur. | The phone is crossed out, then comes the bed. | มือถือถูกกากบาท แล้วจึงเป็นเตียง | Điện thoại bị gạch chéo, rồi mới tới giường.
+patpic: 要下雨了，非带伞不可。 | Yào xià yǔ le, fēi dài sǎn bùkě. | Mau hujan, harus bawa payung | It's going to rain, you must take an umbrella | ฝนจะตก ต้องเอาร่มไปให้ได้ | Sắp mưa rồi, nhất định phải mang ô
+patpic: 牙太疼，非看医生不可。 | Yá tài téng, fēi kàn yīshēng bùkě. | Giginya sakit sekali, harus ke dokter | His tooth hurts so much he must see a doctor | ปวดฟันมาก ต้องไปหาหมอให้ได้ | Răng đau quá, nhất định phải đi khám
+patpic: 他非买这双鞋不可！ | Tā fēi mǎi zhè shuāng xié bùkě! | Dia harus beli sepatu ini! | He simply must buy these shoes! | เขาต้องซื้อรองเท้าคู่นี้ให้ได้! | Cậu ấy nhất định phải mua đôi giày này!
+mark: 深夜 | 1 0.183 0.190 0.072 0.072
+mark: 明明 | 1
+mark: 岗位 | 1 0.756 0.300 0.061 0.044
+mark: 歇 | 2 0.683 0.350 0.072 0.039
+mark: 灰心 | 2 0.228 0.560 0.122 0.133
+mark: 区分 | 3 0.667 0.220 0.078 0.094
+mark: 当下 | 4 0.831 0.220 0.103 0.083
+mark: 节奏 | 4 0.831 0.220 0.103 0.083
+mark: 减压 | 4 0.831 0.220 0.103 0.083
+mark: 迈 | 4
+mark: 身心 | 4 0.831 0.220 0.103 0.083
+mark: 心灵 | 4 0.831 0.220 0.103 0.083
+mark: 散 | 4 0.831 0.220 0.103 0.083 | own
+mark: 症状 | 5 0.767 0.240 0.083 0.089
+mark: 疲劳 | 5 0.767 0.240 0.083 0.089
+mark: 保健 | 5
+mark: 摆脱 | 8 0.633 0.220 0.061 0.078
 story: 刘晓露最近有什么问题？ | Liú Xiǎolù zuìjìn yǒu shénme wèntí? | Apa masalah 刘晓露 belakangan ini? | What's been 刘晓露's problem lately? | ช่วงนี้ 刘晓露 มีปัญหาอะไร | Dạo này 刘晓露 gặp vấn đề gì? | A=失眠 | B=胃疼 | C=不想上班 | A
 pickpic: h6-30:0:zh | 你好，欢迎你来。你说想聊聊朋友的事情，她最近怎么了？ | Nǐhǎo, huānyíng nǐ lái. Nǐ shuō xiǎng liáo liáo péngyou de shìqing, tā zuìjìn zěnme le? | A=同学 | B=朋友 | C=老师 | B | Kalimatnya menyebut 朋友 (teman); 同学 dan 老师 tidak disebut. | The line says 朋友 (friend); 同学 and 老师 aren't mentioned. | ประโยคพูดถึง 朋友 (เพื่อน) ไม่ได้พูดถึง 同学 กับ 老师 | Câu nói có 朋友 (bạn); không nhắc đến 同学 và 老师.
 notice: notice | 公司 | 员工心理支持服务 | Layanan dukungan psikologis karyawan | Staff wellbeing support | บริการดูแลจิตใจพนักงาน | Dịch vụ hỗ trợ tâm lý nhân viên
@@ -350,6 +612,26 @@ nkw: 开口 错
 nreply: 别怕出错，要多开口说，错了也没关系。 | Bié pà chūcuò, yào duō kāikǒu shuō, cuò le yě méiguānxi. | Jangan takut salah, banyaklah berbicara; salah pun tidak apa-apa. | Don't be afraid of mistakes. Speak up as much as you can; it's fine to get things wrong. | อย่ากลัวผิด ต้องกล้าพูดเยอะ ๆ ผิดก็ไม่เป็นไร | Đừng sợ sai, hãy mở miệng nói nhiều, sai cũng không sao.
 pair: 当初 当时
 pair: 回顾 回忆
+see: 5 | 我想不看字幕也能听懂。 | 我不喜欢看电影。 | 我想当电影演员。 | Di bawah filmnya ada tulisan 你好吗？ | Under the film are the words 你好吗？ | ใต้ภาพยนตร์มีตัวหนังสือ 你好吗？ | Dưới bộ phim có dòng chữ 你好吗？
+see: 6 | 我把“妈”说成了“马”。 | 我把“马”画成了“牛”。 | 我的声调从来不错。 | Di gelembungnya mǎ dan mā dibandingkan. | The bubble compares mǎ and mā. | ในบอลลูนเทียบ mǎ กับ mā | Trong bong bóng so sánh mǎ và mā.
+patpic: 雨太大，算了，不去了。 | Yǔ tài dà, suànle, bú qù le. | Hujannya deras, sudahlah, tidak jadi pergi | It's pouring; never mind, I'm not going | ฝนตกหนัก ช่างเถอะ ไม่ไปแล้ว | Mưa to quá, thôi, không đi nữa
+patpic: 太贵了，算了吧。 | Tài guì le, suànle ba. | Mahal sekali, sudahlah | Too expensive; forget it | แพงไป ช่างเถอะ | Đắt quá, thôi vậy
+patpic: 鱼跑了，算了，回家吧！ | Yú pǎo le, suànle, huí jiā ba! | Ikannya lepas, sudahlah, pulang saja! | The fish got away; oh well, let's go home! | ปลาหนีไปแล้ว ช่างเถอะ กลับบ้านกัน! | Cá chạy mất rồi, thôi, về nhà!
+mark: 启发 | 1 0.322 0.190 0.094 0.069
+mark: 担忧 | 1 0.806 0.210 0.128 0.078
+mark: 母 | 1
+mark: 声调 | 2 0.800 0.230 0.150 0.069
+mark: 当初 | 2
+mark: 前景 | 2
+mark: 回报 | 3 0.822 0.210 0.122 0.083
+mark: 访谈 | 4 0.228 0.560 0.117 0.111
+mark: 通讯 | 4 0.228 0.560 0.117 0.111
+mark: 字幕 | 5 0.686 0.350 0.178 0.031
+mark: 回顾 | 5 0.686 0.240 0.211 0.111
+mark: 场面 | 6 0.661 0.250 0.172 0.094
+mark: 算了 | 7 0.528 0.220 0.067 0.067
+mark: 动力 | 8 0.894 0.220 0.044 0.072
+mark: 犯 | 8 0.511 0.230 0.047 0.047
 story: 这篇采访什么时候在学校的报纸上发表？ | Zhè piān cǎifǎng shénme shíhou zài xuéxiào de bàozhǐ shàng fābiǎo? | Kapan wawancara ini terbit di koran kampus? | When will this interview appear in the school paper? | บทสัมภาษณ์นี้จะลงหนังสือพิมพ์ของมหาวิทยาลัยเมื่อไร | Bài phỏng vấn này khi nào đăng trên báo trường? | A=今天下午 | B=下个月 | C=下周一 | C
 pickpic: h6-31:3:zh | 最后，你对刚开始学中文的同学有什么建议？ | Zuìhòu, nǐ duì gāng kāishǐ xué zhōngwén de tóngxué yǒu shénme jiànyì? | A=客人 | B=同学 | C=经理 | B | Kalimatnya menyebut 同学 (teman sekelas); 客人 dan 经理 tidak disebut. | The line says 同学 (classmate); 客人 and 经理 aren't mentioned. | ประโยคพูดถึง 同学 (เพื่อนร่วมชั้น) ไม่ได้พูดถึง 客人 กับ 经理 | Câu nói có 同学 (bạn học); không nhắc đến 客人 và 经理.
 notice: email | 记者 | 采访稿确认 | Konfirmasi naskah wawancara | Please check the interview | ยืนยันบทสัมภาษณ์ | Xác nhận bài phỏng vấn
@@ -383,6 +665,36 @@ nkw: 检测 抱歉
 nreply: 非常抱歉！请您把机器寄回来，我们马上安排检测，免费换新的。 | Fēicháng bàoqiàn! Qǐng nín bǎ jīqì jì huílai, wǒmen mǎshàng ānpái jiǎncè, miǎnfèi huàn xīn de. | Mohon maaf sekali! Silakan kirim mesinnya kembali, kami segera memeriksanya dan menggantinya dengan yang baru secara gratis. | We're very sorry! Please send the machine back; we'll test it right away and replace it free of charge. | ขออภัยเป็นอย่างยิ่ง{KRAP} รบกวนส่งเครื่องกลับมา เราจะรีบตรวจสอบและเปลี่ยนเครื่องใหม่ให้ฟรี{KRAP} | Thành thật xin lỗi! Xin gửi máy về, chúng tôi sẽ kiểm tra ngay và đổi máy mới miễn phí.
 pair: 危机 危险
 pair: 承诺 答应
+see: 2 | 坏的可以免费换新的。 | 坏的不能换。 | 坏的要自己修。 | Dari mesin yang bocor panahnya ke mesin baru. | The arrow goes from the leaking machine to a new one. | ลูกศรจากเครื่องที่รั่วไปเครื่องใหม่ | Mũi tên từ máy bị rò sang máy mới.
+see: 8 | 三天以内会有结果。 | 三个月以后才有结果。 | 今天就有结果。 | Hari ketiga yang diberi garis merah. | The third day is the one framed in red. | วันที่สามมีกรอบแดง | Ngày thứ ba được đóng khung đỏ.
+patpic: 凡是学生，都可以免费看。 | Fánshì xuésheng, dōu kěyǐ miǎnfèi kàn. | Semua pelajar boleh nonton gratis | All students can watch for free | นักเรียนทุกคนดูฟรี | Phàm là học sinh đều được xem miễn phí
+patpic: 凡是甜的，他都爱吃。 | Fánshì tián de, tā dōu ài chī. | Semua yang manis dia suka | He loves anything sweet | อะไรที่หวานเขาชอบหมด | Hễ là đồ ngọt anh ấy đều thích
+patpic: 凡是下雪天，孩子都很开心。 | Fánshì xià xuě tiān, háizi dōu hěn kāixīn. | Tiap hari bersalju, anak-anak senang | On every snowy day the children are happy | วันที่หิมะตก เด็ก ๆ ดีใจทุกครั้ง | Hễ ngày tuyết rơi là bọn trẻ đều vui
+mark: 新款 | 1 0.389 0.280 0.078 0.078
+mark: 公众 | 1 0.850 0.220 0.064 0.078
+mark: 初步 | 1 0.850 0.220 0.064 0.078
+mark: 缺陷 | 2 0.511 0.260 0.072 0.089
+mark: 补偿 | 2 0.889 0.250 0.061 0.067
+mark: 凡是 | 2
+mark: 不至于 | 2
+mark: 评论 | 3 0.450 0.240 0.167 0.111
+mark: 混 | 3 0.450 0.240 0.167 0.111
+mark: 检测 | 3 0.789 0.210 0.064 0.075
+mark: 危机 | 3 0.450 0.240 0.167 0.111
+mark: 引发 | 3 0.450 0.240 0.167 0.111
+mark: 理 | 3
+mark: 监督 | 4 0.864 0.390 0.072 0.050
+mark: 公开 | 4 0.864 0.390 0.072 0.050
+mark: 流程 | 4 0.647 0.310 0.128 0.078
+mark: 严 | 4
+mark: 名气 | 4
+mark: 关联 | 4
+mark: 电饭锅 | 4
+mark: 投诉 | 5 0.722 0.210 0.061 0.072
+mark: 本身 | 6 0.706 0.210 0.078 0.072
+mark: 承诺 | 7 0.628 0.220 0.078 0.056
+mark: 答复 | 7 0.828 0.220 0.106 0.067
+mark: 结果 | 8 0.606 0.270 0.072 0.106 | own
 story: 顾客的机器出了什么问题？ | Gùkè de jīqì chū le shénme wèntí? | Mesin pelanggan itu bermasalah apa? | What went wrong with the customer's machine? | เครื่องของลูกค้ามีปัญหาอะไร | Máy của khách hàng bị làm sao? | A=开机五分钟就自动关了 | B=声音特别大 | C=颜色跟照片不一样 | A
 notice: notice | 公司 | 关于部分咖啡机的说明 | Keterangan tentang sebagian mesin kopi | Statement on some coffee machines | คำชี้แจงเรื่องเครื่องชงกาแฟบางส่วน | Thông báo về một số máy pha cà phê
 nbody: 近日有用户反映我们的咖啡机漏水。经过检查，确实有少数同一批次的产品存在问题，我们非常抱歉。购买了这一批次产品的用户，可以免费退换，并获得一百元的补偿。批次号印在机器底部，详情请咨询客服。 | Jìnrì yǒu yònghù fǎnyìng wǒmen de kāfēi jī lòu shuǐ. Jīngguò jiǎnchá, quèshí yǒu shǎoshù tóngyī pī cì de chǎnpǐn cúnzài wèntí, wǒmen fēicháng bàoqiàn. Gòumǎi le zhè yì pī cì chǎnpǐn de yònghù, kěyǐ miǎnfèi tuì huàn, bìng huòdé yì bǎi yuán de bǔcháng. Pī cì hào yìn zài jīqì dǐ bù, xiáng qíng qǐng zīxún kèfú. | Belakangan ada pengguna yang melaporkan mesin kopi kami bocor. Setelah diperiksa, memang ada sebagian kecil produk dari satu batch yang bermasalah; kami sangat menyesal. Pengguna yang membeli produk batch ini bisa menukar atau mengembalikannya gratis dan mendapat kompensasi seratus yuan. Nomor batch tercetak di bagian bawah mesin; untuk detail hubungi layanan pelanggan. | Recently some users reported that our coffee machines leak. After checking, a small number of products from one batch do have a problem, and we sincerely apologise. Users who bought this batch can exchange or return it free of charge and receive 100 yuan in compensation. The batch number is printed on the bottom of the machine; please ask customer service for details. | ช่วงนี้มีผู้ใช้แจ้งว่าเครื่องชงกาแฟของเรามีน้ำรั่ว หลังตรวจสอบพบว่ามีสินค้าล็อตเดียวกันจำนวนเล็กน้อยมีปัญหาจริง เราขออภัยอย่างยิ่ง ผู้ใช้ที่ซื้อสินค้าล็อตนี้เปลี่ยนหรือคืนได้ฟรี และได้รับค่าชดเชยหนึ่งร้อยหยวน หมายเลขล็อตพิมพ์อยู่ใต้เครื่อง รายละเอียดสอบถามฝ่ายบริการลูกค้า | Gần đây có người dùng phản ánh máy pha cà phê của chúng tôi bị rò nước. Qua kiểm tra, quả thật có một số ít sản phẩm cùng một lô có vấn đề, chúng tôi vô cùng xin lỗi. Người dùng mua sản phẩm lô này được đổi trả miễn phí và nhận bồi thường một trăm tệ. Số lô in ở đáy máy, chi tiết xin hỏi bộ phận chăm sóc khách hàng.
@@ -414,6 +726,39 @@ nkw: 方便 省钱
 nreply: 要让低碳的选择更方便、更省钱，大家自然就会选。 | Yào ràng dītàn de xuǎnzé gèng fāngbiàn, gèng shěngqián, dàjiā zìrán jiù huì xuǎn. | Pilihan rendah karbon harus dibuat lebih praktis dan hemat; dengan begitu orang akan memilihnya sendiri. | Make the low-carbon choice more convenient and cheaper, and people will naturally choose it. | ต้องทำให้ทางเลือกคาร์บอนต่ำสะดวกและประหยัดกว่า แล้วทุกคนจะเลือกเอง{KRAP} | Phải làm cho lựa chọn ít carbon tiện hơn, tiết kiệm hơn, mọi người tự nhiên sẽ chọn.
 pair: 看待 对待
 pair: 机遇 机会
+see: 4 | 老房子改造以后更省电。 | 老房子都不要了。 | 新房子用电更多。 | Di atap rumahnya sekarang ada panel surya, dan listriknya turun. | The house now has solar panels, and its electricity goes down. | บนหลังคามีแผงโซลาร์ และค่าไฟลดลง | Trên mái nhà có tấm pin mặt trời, và điện giảm.
+see: 7 | 三年能收回成本。 | 五个月能收回成本。 | 十年能收回成本。 | Di gelembungmu tertulis 三年. | Your bubble says 三年. | ในบอลลูนของคุณเขียนว่า 三年 | Bong bóng của bạn ghi 三年.
+patpic: 这就是我所喜欢的城市。 | Zhè jiù shì wǒ suǒ xǐhuan de chéngshì. | Inilah kota yang kusuka | This is the city that I love | นี่คือเมืองที่ฉันชอบ | Đây chính là thành phố mà tôi thích
+patpic: 老师所说的，她都记下来。 | Lǎoshī suǒ shuō de, tā dōu jì xiàlái. | Semua yang dikatakan guru dia catat | She writes down all that the teacher says | ทุกอย่างที่ครูพูด เธอจดไว้หมด | Những gì cô giáo nói, cô ấy đều ghi lại
+patpic: 我所需要的，只是睡一觉。 | Wǒ suǒ xūyào de, zhǐshì shuì yí jiào. | Yang kubutuhkan cuma tidur | All I need is some sleep | สิ่งที่ฉันต้องการคือได้นอนสักงีบ | Điều tôi cần chỉ là ngủ một giấc
+mark: 前期 | 1 0.467 0.410 0.044 0.056
+mark: 伴随 | 1 0.467 0.410 0.044 0.056
+mark: 看待 | 1 0.467 0.410 0.044 0.056
+mark: 机遇 | 1 0.756 0.410 0.128 0.067
+mark: 恰恰 | 1 0.756 0.410 0.128 0.067
+mark: 业 | 1 0.756 0.410 0.128 0.067
+mark: 论坛 | 1 0.500 0.125 0.167 0.050
+mark: 贷款 | 2 0.667 0.430 0.061 0.061
+mark: 金融 | 2 0.667 0.430 0.061 0.061
+mark: 激励 | 2 0.661 0.420 0.233 0.072
+mark: 采购 | 2 0.661 0.420 0.233 0.072
+mark: 利息 | 2 0.661 0.420 0.233 0.072
+mark: 道德 | 3 0.506 0.420 0.072 0.061
+mark: 纯 | 3 0.506 0.420 0.072 0.061
+mark: 低碳 | 3 0.778 0.430 0.139 0.067
+mark: 层面 | 3
+mark: 改造 | 4 0.739 0.440 0.083 0.067
+mark: 节能 | 4 0.739 0.440 0.083 0.067
+mark: 能源 | 4 0.894 0.430 0.050 0.056
+mark: 能量 | 4 0.894 0.430 0.050 0.056
+mark: 大幅 | 4 0.894 0.430 0.050 0.056
+mark: 新能源 | 4 0.894 0.430 0.050 0.056
+mark: 太阳能 | 4 0.739 0.330 0.061 0.033
+mark: 突破 | 4 0.694 0.430 0.233 0.072
+mark: 看好 | 4 0.694 0.430 0.233 0.072
+mark: 成 | 5 0.856 0.240 0.061 0.067
+mark: 活力 | 6
+mark: 财务 | 8 0.594 0.240 0.067 0.078
 story: 贷款以前，银行需要什么材料？ | Dàikuǎn yǐqián, yínháng xūyào shénme cáiliào? | Sebelum memberi pinjaman, bank butuh dokumen apa? | Before the loan, what documents does the bank need? | ก่อนปล่อยกู้ ธนาคารต้องการเอกสารอะไร | Trước khi cho vay, ngân hàng cần tài liệu gì? | A=员工的名单 | B=工厂最近三年的财务报告 | C=新设备的照片 | B
 pickpic: h6-33:3:ex | 没问题，我让财务部门这周整理好，周五以前发到您的邮箱。 | Méi wèntí, wǒ ràng cáiwù bùmén zhè zhōu zhěnglǐ hǎo, zhōu wǔ yǐqián fā dào nín de yóuxiāng. | A=邮箱 | B=身体 | C=邮件 | A | Kalimatnya menyebut 邮箱 (kotak surat); 身体 dan 邮件 tidak disebut. | The line says 邮箱 (mailbox); 身体 and 邮件 aren't mentioned. | ประโยคพูดถึง 邮箱 (ตู้จดหมาย) ไม่ได้พูดถึง 身体 กับ 邮件 | Câu nói có 邮箱 (hộp thư); không nhắc đến 身体 và 邮件.
 notice: notice | 银行 | 绿色贷款说明 | Keterangan pinjaman hijau | About green loans | เรื่องสินเชื่อสีเขียว | Về khoản vay xanh
@@ -446,6 +791,28 @@ nkw: 简单 清楚
 nreply: 我们应该用简单的话把重点写清楚，再让用户自己选择。 | Wǒmen yīnggāi yòng jiǎndān de huà bǎ zhòngdiǎn xiě qīngchu, zài ràng yònghù zìjǐ xuǎnzé. | Kita harus menulis poin pentingnya dengan jelas dalam bahasa sederhana, lalu biarkan pengguna memilih sendiri. | We should write the key points clearly in simple words and let users choose for themselves. | เราควรใช้คำง่าย ๆ เขียนประเด็นสำคัญให้ชัด แล้วให้ผู้ใช้เลือกเอง{KRAP} | Chúng ta nên dùng lời đơn giản viết rõ trọng điểm, rồi để người dùng tự lựa chọn.
 pair: 采集 收集
 pair: 决策 决定
+see: 2 | 第三个开关关上了。 | 三个开关都打开了。 | 第一个开关关上了。 | Saklar di baris 三 warnanya abu-abu. | The switch in row 三 is grey. | สวิตช์ในแถว 三 เป็นสีเทา | Công tắc ở hàng 三 màu xám.
+see: 7 | 名字换成了一个号码。 | 名字写得很清楚。 | 号码换成了名字。 | Panahnya dari orang ke 027. | The arrow goes from the person to 027. | ลูกศรจากคนไปที่ 027 | Mũi tên từ người sang 027.
+patpic: 灯是红的，就是说不能走。 | Dēng shì hóng de, jiùshìshuō bù néng zǒu. | Lampunya merah, artinya tidak boleh jalan | The light is red, that is, you can't go | ไฟแดง ก็คือห้ามเดิน | Đèn đỏ, tức là không được đi
+patpic: 窗户黑了，就是说他睡了。 | Chuānghu hēi le, jiùshìshuō tā shuì le. | Jendelanya gelap, artinya dia sudah tidur | The windows are dark, that is, he's asleep | หน้าต่างมืดแล้ว ก็คือเขาหลับแล้ว | Cửa sổ tối rồi, tức là anh ấy đã ngủ
+patpic: 她在笑，就是说考得很好。 | Tā zài xiào, jiùshìshuō kǎo de hěn hǎo. | Dia tertawa, artinya ujiannya bagus | She's laughing, that is, the test went well | เธอหัวเราะ ก็คือสอบได้ดี | Cô ấy cười, tức là thi rất tốt
+mark: 采集 | 1 0.450 0.290 0.078 0.131
+mark: 血压 | 1 0.450 0.335 0.067 0.036
+mark: 分级 | 2 0.556 0.250 0.111 0.100
+mark: 开关 | 2 0.728 0.255 0.061 0.094
+mark: 识别 | 3 0.578 0.220 0.067 0.078
+mark: 即便 | 3
+mark: 决策 | 3 0.700 0.650 0.122 0.183
+mark: 坚决 | 3 0.700 0.650 0.122 0.183
+mark: 资本 | 4 0.522 0.220 0.061 0.072
+mark: 拖 | 4 0.333 0.200 0.069 0.069
+mark: 涉及 | 5 0.850 0.200 0.119 0.072
+mark: 患者 | 5 0.728 0.660 0.122 0.178
+mark: 隐私 | 6 0.736 0.215 0.089 0.061
+mark: 档案 | 6 0.372 0.210 0.069 0.089
+mark: 撤回 | 7 0.850 0.220 0.067 0.067
+mark: 录像 | 7
+mark: 录制 | 7
 story: 参加研究的人每个月要做什么？ | Cānjiā yánjiū de rén měi gè yuè yào zuò shénme? | Orang yang ikut penelitian harus melakukan apa setiap bulan? | What do people in the study have to do every month? | คนที่เข้าร่วมงานวิจัยต้องทำอะไรทุกเดือน | Người tham gia nghiên cứu mỗi tháng phải làm gì? | A=来医院住一天 | B=填一份简单的问卷 | C=交一笔研究费 | B
 pickpic: h6-14:0:ex | 原则是只采集必要的数据，能在用户手机上处理的，就优先在手机上处理，不上传到网上。 | Yuánzé shì zhī cǎijí bìyào de shùjù, néng zài yònghù shǒujī shàng chǔlǐ de, jiù yōuxiān zài shǒujī shàng chǔlǐ, bú shàngchuán dào wǎngshang. | A=笔记本 | B=儿子 | C=手机 | C | Kalimatnya menyebut 手机 (ponsel); 笔记本 dan 儿子 tidak disebut. | The line says 手机 (mobile phone); 笔记本 and 儿子 aren't mentioned. | ประโยคพูดถึง 手机 (โทรศัพท์มือถือ) ไม่ได้พูดถึง 笔记本 กับ 儿子 | Câu nói có 手机 (điện thoại di động); không nhắc đến 笔记本 và 儿子.
 notice: notice | 应用 | 隐私说明（简版） | Kebijakan privasi (versi singkat) | Privacy notice (short version) | คำชี้แจงความเป็นส่วนตัว (ฉบับย่อ) | Thông báo quyền riêng tư (bản ngắn)
@@ -478,6 +845,24 @@ nkw: 公共交通 公布
 nreply: 应该用在公共交通上，而且每年要公布钱花在了哪里。 | Yīnggāi yòng zài gōnggòng jiāotōng shàng, érqiě měi nián yào gōngbù qián huā zài le nǎlǐ. | Sebaiknya untuk transportasi umum, dan setiap tahun harus diumumkan uangnya dipakai untuk apa. | It should go to public transport, and every year they should publish where the money was spent. | ควรใช้กับขนส่งสาธารณะ และทุกปีต้องประกาศว่าเงินใช้ไปที่ไหน | Nên dùng cho giao thông công cộng, và mỗi năm phải công bố tiền đã chi vào đâu.
 pair: 处罚 惩罚
 pair: 前提 条件
+see: 5 | 早上七点到九点不能进。 | 晚上七点到九点可以进。 | 外地车什么时候都能进。 | Di rambunya tertulis 7点到9点. | The sign says 7点到9点. | ป้ายเขียนว่า 7点到9点 | Biển báo ghi 7点到9点.
+see: 8 | 停好车，再坐地铁。 | 坐地铁，再去开车。 | 一直开到市中心。 | Urutannya: belok kanan, P, lalu kereta bawah tanah. | First turn right, then P, then the metro. | เลี้ยวขวา แล้ว P แล้วรถไฟใต้ดิน | Rẽ phải, rồi P, rồi tàu điện ngầm.
+patpic: 快点儿，要不然会迟到。 | Kuài diǎnr, yàoburán huì chídào. | Cepat, kalau tidak nanti telat | Hurry, or you'll be late | เร็วหน่อย ไม่งั้นจะสาย | Nhanh lên, không thì muộn mất
+patpic: 多穿点儿，要不然会感冒。 | Duō chuān diǎnr, yàoburán huì gǎnmào. | Pakai baju tebal, kalau tidak nanti flu | Wrap up, or you'll catch a cold | ใส่เสื้อหนา ๆ ไม่งั้นจะเป็นหวัด | Mặc thêm vào, không thì cảm lạnh
+patpic: 快吃吧，要不然就凉了。 | Kuài chī ba, yàoburán jiù liáng le. | Ayo makan, kalau tidak nanti dingin | Eat up, or it'll get cold | รีบกินเถอะ ไม่งั้นจะเย็น | Ăn nhanh đi, không thì nguội mất
+mark: 配套 | 1 0.689 0.220 0.128 0.078
+mark: 征求 | 1 0.222 0.620 0.122 0.128
+mark: 于 | 1
+mark: 收取 | 2 0.589 0.250 0.106 0.089
+mark: 例外 | 2 0.833 0.250 0.100 0.089
+mark: 给予 | 2 0.833 0.250 0.100 0.089
+mark: 人士 | 2 0.833 0.250 0.100 0.089
+mark: 专用 | 3 0.656 0.220 0.172 0.078
+mark: 评估 | 4 0.625 0.245 0.147 0.117
+mark: 公告 | 6 0.417 0.240 0.086 0.103
+mark: 处罚 | 6 0.806 0.210 0.094 0.069
+mark: 警告 | 7 0.589 0.210 0.061 0.061
+mark: 转 | 8 0.406 0.240 0.067 0.078 | own
 story: 警察为什么这次不罚款？ | Jǐngchá wèishénme zhè cì bù fákuǎn? | Kenapa polisi tidak memberi denda kali ini? | Why doesn't the police officer give a fine this time? | ทำไมครั้งนี้ตำรวจไม่ปรับ | Vì sao lần này cảnh sát không phạt tiền? | A=因为是第一次 | B=因为车很小 | C=因为今天是周末 | A
 pickpic: h6-15:2:zh | 收来的钱用在哪里，市民最关心。您觉得应该怎么管理？ | Shōu lái de qián yòng zài nǎlǐ, shìmín zuì guānxīn. Nín juéde yīnggāi zěnme guǎnlǐ? | A=钱 | B=机票 | C=地图 | A | Kalimatnya menyebut 钱 (uang); 机票 dan 地图 tidak disebut. | The line says 钱 (money); 机票 and 地图 aren't mentioned. | ประโยคพูดถึง 钱 (เงิน) ไม่ได้พูดถึง 机票 กับ 地图 | Câu nói có 钱 (tiền); không nhắc đến 机票 và 地图.
 notice: notice | 交通管理部门 | 外地车辆进城规定 | Aturan kendaraan luar kota masuk kota | Rules for out-of-town cars | ระเบียบรถต่างถิ่นเข้าเมือง | Quy định xe ngoại tỉnh vào thành phố
@@ -510,6 +895,30 @@ nkw: 规则 季度
 nreply: 你可以给自己定个规则，每个季度只买一样真正需要的东西。 | Nǐ kěyǐ gěi zìjǐ dìng gè guīzé, měi gè jìdù zhǐ mǎi yíyàng zhēnzhèng xūyào de dōngxi. | Kamu bisa membuat aturan untuk diri sendiri: setiap kuartal hanya membeli satu barang yang benar-benar perlu. | You could set yourself a rule: buy only one thing you really need each quarter. | ลองตั้งกฎให้ตัวเองดูนะ ทุกไตรมาสซื้อแค่ของที่จำเป็นจริง ๆ อย่างเดียว | Bạn có thể đặt quy tắc cho mình, mỗi quý chỉ mua một món thật sự cần.
 pair: 理性 合理
 pair: 冲动 激动
+see: 5 | 这双鞋只卖一千双。 | 这双鞋只要一千块。 | 这双鞋哪儿都能买到。 | Di papannya tertulis 限量 1000. | The sign says 限量 1000. | ป้ายเขียนว่า 限量 1000 | Biển ghi 限量 1000.
+see: 8 | 先卖旧鞋，再买新鞋。 | 先买新鞋，再买旧鞋。 | 以后再也不买鞋了。 | Sepatu jadi uang dulu, baru satu sepatu lagi. | The shoe becomes money first, then one more shoe. | รองเท้ากลายเป็นเงินก่อน แล้วจึงซื้ออีกคู่ | Giày thành tiền trước, rồi mới thêm một đôi.
+patpic: 他好不容易爬上来了。 | Tā hǎobù róngyì pá shànglái le. | Dengan susah payah dia sampai di puncak | With great effort he made it to the top | กว่าเขาจะปีนขึ้นมาได้ก็แทบแย่ | Vất vả lắm anh ấy mới leo lên được
+patpic: 她好不容易买到了票。 | Tā hǎobù róngyì mǎidàole piào. | Susah payah akhirnya dia dapat tiket | After much trouble she got a ticket | กว่าเธอจะซื้อตั๋วได้ | Khó khăn lắm cô ấy mới mua được vé
+patpic: 孩子好不容易睡着了。 | Háizi hǎobù róngyì shuìzháo le. | Susah payah akhirnya anaknya tidur | At long last the child is asleep | กว่าลูกจะหลับได้ | Mãi con mới ngủ được
+mark: 性价比 | 1 0.606 0.220 0.075 0.056
+mark: 解读 | 1 0.717 0.230 0.172 0.094
+mark: 看似 | 1 0.717 0.230 0.172 0.094
+mark: 流量 | 2 0.628 0.210 0.067 0.078
+mark: 一阵 | 2 0.628 0.210 0.067 0.078
+mark: 本土 | 2 0.453 0.250 0.092 0.100
+mark: 店铺 | 2 0.453 0.250 0.092 0.100
+mark: 冲击 | 3 0.867 0.230 0.067 0.106
+mark: 创意 | 3 0.522 0.250 0.147 0.111
+mark: 造型 | 3 0.522 0.250 0.147 0.111
+mark: 理性 | 4 0.569 0.215 0.094 0.061
+mark: 款式 | 4 0.233 0.950 0.067 0.033
+mark: 酷 | 5 0.486 0.400 0.122 0.083
+mark: 限 | 5 0.486 0.180 0.156 0.042
+mark: 好不 | 5
+mark: 投资 | 6 0.267 0.190 0.133 0.081
+mark: 算是 | 6 0.267 0.190 0.133 0.081
+mark: 青春 | 7 0.422 0.260 0.150 0.094
+mark: 装备 | 8 0.436 0.930 0.111 0.039
 story: 苏海蜜的限量球鞋差不多花了多少钱？ | Sū Hǎimì de xiànliàng qiúxié chàbuduō huā le duōshao qián? | Kira-kira berapa harga sepatu edisi terbatas 苏海蜜? | Roughly how much did 苏海蜜's limited-edition sneakers cost? | รองเท้ารุ่นลิมิเต็ดของ 苏海蜜 ราคาประมาณเท่าไร | Đôi giày bản giới hạn của 苏海蜜 tốn khoảng bao nhiêu tiền? | A=一百块 | B=一年的工资 | C=两个月的工资 | C
 pickpic: h6-36:2:zh | 你说得也对。可我身边的朋友都在买，我不买就感觉跟不上潮流。 | Nǐ shuō de yě duì. Kě wǒ shēnbiān de péngyou dōu zài mǎi, wǒ bù mǎi jiù gǎnjué gēn bú shàng cháoliú. | A=同事 | B=大学生 | C=朋友 | C | Kalimatnya menyebut 朋友 (teman); 同事 dan 大学生 tidak disebut. | The line says 朋友 (friend); 同事 and 大学生 aren't mentioned. | ประโยคพูดถึง 朋友 (เพื่อน) ไม่ได้พูดถึง 同事 กับ 大学生 | Câu nói có 朋友 (bạn); không nhắc đến 同事 và 大学生.
 notice: notice | 球鞋店 | 限量版球鞋发售规则 | Aturan penjualan sepatu edisi terbatas | Limited-edition trainer release rules | กติกาการขายรองเท้าผ้าใบรุ่นลิมิเต็ด | Quy tắc mở bán giày phiên bản giới hạn
@@ -542,6 +951,28 @@ nkw: 邻居 意见
 nreply: 愿意。我会先听听邻居们的意见，再在会上替大家说。 | Yuànyì. Wǒ huì xiān tīngting línjūmen de yìjiàn, zài zài huì shàng tì dàjiā shuō. | Bersedia. Aku akan mendengar pendapat para tetangga dulu, lalu menyampaikannya di rapat untuk semua. | Yes. I'll listen to the neighbours' opinions first, then speak for everyone at the meeting. | ยินดี เราจะฟังความเห็นของเพื่อนบ้านก่อน แล้วค่อยพูดแทนทุกคนในที่ประชุม | Mình sẵn lòng. Mình sẽ nghe ý kiến của hàng xóm trước, rồi thay mọi người phát biểu trong buổi họp.
 pair: 维护 维修
 pair: 秩序 顺序
+see: 2 | 车停在地下，人在上面玩。 | 车停在公园中间。 | 地下有一个商店。 | Mobil di bawah tanah, taman di atasnya. | The cars are underground, the park is above. | รถอยู่ใต้ดิน สวนอยู่ข้างบน | Xe ở dưới lòng đất, công viên ở trên.
+see: 6 | 晚上九点以后不放音乐。 | 早上九点以后不放音乐。 | 晚上九点开始跳舞。 | Jamnya sembilan, dan pengeras suaranya disilang. | The clock says nine, and the speaker is crossed out. | นาฬิกาบอกเก้าโมง และลำโพงถูกกากบาท | Đồng hồ chỉ chín giờ, và loa bị gạch chéo.
+patpic: 他为了健康而跑步。 | Tā wèile jiànkāng ér pǎobù. | Dia lari demi kesehatan | He runs for the sake of his health | เขาวิ่งเพื่อสุขภาพ | Ông ấy chạy bộ vì sức khỏe
+patpic: 她为了考试而学到半夜。 | Tā wèile kǎoshì ér xué dào bànyè. | Demi ujian dia belajar sampai tengah malam | For the exam she studies until midnight | เธอเรียนถึงเที่ยงคืนเพื่อสอบ | Vì kỳ thi, cô ấy học đến nửa đêm
+patpic: 他为了省钱而走路上班。 | Tā wèile shěng qián ér zǒulù shàngbān. | Demi hemat, dia jalan kaki ke kantor | To save money he walks to work | เขาเดินไปทำงานเพื่อประหยัดเงิน | Để tiết kiệm, anh ấy đi bộ đi làm
+mark: 主张 | 1 0.783 0.220 0.139 0.081
+mark: 争议 | 1 0.461 0.225 0.131 0.100
+mark: 热议 | 1 0.461 0.225 0.131 0.100
+mark: 规范 | 2 0.856 0.170 0.078 0.067
+mark: 平方 | 2
+mark: 平方米 | 2
+mark: 公益 | 3 0.558 0.240 0.078 0.083
+mark: 引入 | 3 0.558 0.240 0.078 0.083
+mark: 维护 | 3 0.883 0.240 0.050 0.067
+mark: 后期 | 3 0.883 0.240 0.050 0.067
+mark: 秩序 | 3
+mark: 文明 | 3
+mark: 栋 | 4 0.906 0.490 0.089 0.150
+mark: 事务 | 4
+mark: 空地 | 5 0.611 0.890 0.172 0.078
+mark: 民间 | 6 0.600 0.270 0.067 0.089
+mark: 户 | 7 0.428 0.170 0.122 0.050
 story: 公园的讨论会定在什么时候？ | Gōngyuán de tǎolùn huì dìng zài shénme shíhou? | Kapan diskusi soal taman itu diadakan? | When is the meeting about the park? | การประชุมหารือเรื่องสวนกำหนดไว้เมื่อไร | Buổi thảo luận về công viên được định vào lúc nào? | A=下周六上午 | B=明天晚上 | C=下个月一号 | A
 pickpic: h6-37:0:ex | 我非常支持。现在那里堆满了垃圾，改成公园以后，环境会好很多。 | Wǒ fēicháng zhīchí. Xiànzài nàlǐ duī mǎn le lājī, gǎi chéng gōngyuán yǐhòu, huánjìng huì hǎo hěn duō. | A=电影院 | B=公园 | C=宾馆 | B | Kalimatnya menyebut 公园 (taman); 电影院 dan 宾馆 tidak disebut. | The line says 公园 (park); 电影院 and 宾馆 aren't mentioned. | ประโยคพูดถึง 公园 (สวนสาธารณะ) ไม่ได้พูดถึง 电影院 กับ 宾馆 | Câu nói có 公园 (công viên); không nhắc đến 电影院 và 宾馆.
 notice: notice | 居委会 | 空地用途，请您投票 | Jajak pendapat penggunaan lahan kosong | Consultation on the empty plot | ขอความเห็นเรื่องการใช้ที่ดินว่าง | Lấy ý kiến về việc dùng bãi đất trống
@@ -574,6 +1005,29 @@ nkw: 写 散步
 nreply: 我会把心里的事写下来，然后出去散步半个小时。 | Wǒ huì bǎ xīnlǐ de shì xiě xiàlai, ránhòu chūqu sànbù bàn gè xiǎoshí. | Aku menuliskan apa yang ada di hati, lalu jalan-jalan setengah jam. | I write down what's on my mind, then go for a half-hour walk. | เราจะเขียนเรื่องในใจออกมา แล้วออกไปเดินเล่นครึ่งชั่วโมง | Mình viết những chuyện trong lòng ra, rồi ra ngoài đi dạo nửa tiếng.
 pair: 焦虑 着急
 pair: 踏实 实在
+see: 5 | 他离开公司，开了面包店。 | 他离开面包店，去了公司。 | 他在公司里卖面包。 | Panahnya dari 公司 ke roti. | The arrow goes from the 公司 to the bread. | ลูกศรจาก 公司 ไปที่ขนมปัง | Mũi tên từ 公司 sang bánh mì.
+see: 7 | 他每天四点起床。 | 他每天八点起床。 | 他每天很晚才睡。 | Jamnya empat, dan masih ada bulan. | The clock says four, and the moon is still out. | นาฬิกาบอกสี่โมง และยังมีพระจันทร์ | Đồng hồ chỉ bốn giờ, trăng vẫn còn.
+patpic: 吃了药，不但不好，反而更疼。 | Chīle yào, búdàn bù hǎo, fǎn'ér gèng téng. | Sudah minum obat, bukannya sembuh, malah tambah sakit | The medicine didn't help; it hurts even more | กินยาแล้วไม่ดีขึ้น กลับปวดกว่าเดิม | Uống thuốc không đỡ mà còn đau hơn
+patpic: 他不但不走，反而更高兴。 | Tā búdàn bù zǒu, fǎn'ér gèng gāoxìng. | Bukannya pergi, dia malah tambah senang | He doesn't leave; he's even happier | เขาไม่ไป กลับยิ่งดีใจ | Cậu bé không đi mà còn vui hơn
+patpic: 他不但不帮忙，反而玩手机。 | Tā búdàn bù bāngmáng, fǎn'ér wán shǒujī. | Bukannya bantu, dia malah main HP | Instead of helping, he plays on his phone | เขาไม่ช่วย กลับเล่นมือถือ | Cậu ấy không giúp mà còn nghịch điện thoại
+mark: 衡量 | 1 0.583 0.270 0.100 0.078
+mark: 反思 | 1
+mark: 内涵 | 1
+mark: 含义 | 1
+mark: 焦虑 | 2 0.783 0.225 0.075 0.089
+mark: 强迫 | 2 0.311 0.220 0.094 0.078
+mark: 急救 | 2 0.572 0.230 0.100 0.089
+mark: 机械 | 3 0.550 0.230 0.061 0.061
+mark: 动态 | 3 0.789 0.230 0.106 0.094
+mark: 调节 | 3 0.789 0.230 0.106 0.094
+mark: 专注 | 3 0.789 0.230 0.106 0.094
+mark: 暖 | 4 0.239 0.630 0.122 0.122
+mark: 欢乐 | 4 0.494 0.550 0.361 0.167
+mark: 一辈子 | 4 0.494 0.550 0.361 0.167
+mark: 寿命 | 5
+mark: 长寿 | 5
+mark: 冲动 | 6 0.628 0.250 0.089 0.083
+mark: 踏实 | 7 0.883 0.220 0.056 0.061
 story: 今晚回去以后，苏海蜜打算做什么？ | Jīnwǎn huíqu yǐhòu, Sū Hǎimì dǎsuàn zuò shénme? | Apa rencana 苏海蜜 setelah pulang malam ini? | What does 苏海蜜 plan to do after getting home tonight? | คืนนี้กลับไปแล้ว 苏海蜜 ตั้งใจจะทำอะไร | Tối nay về nhà, 苏海蜜 định làm gì? | A=继续加班写报告 | B=早点关机，好好睡一觉 | C=出去看电影 | B
 pickpic: h6-38:0:ex | 那几年工作压力太大，身体也出了问题，我意识到不能再这样下去了。 | Nà jǐ nián gōngzuò yālì tài dà, shēntǐ yě chū le wèntí, wǒ yìshí dào bù néng zài zhèyàng xiàqù le. | A=身体 | B=牙刷 | C=手 | A | Kalimatnya menyebut 身体 (badan); 牙刷 dan 手 tidak disebut. | The line says 身体 (body); 牙刷 and 手 aren't mentioned. | ประโยคพูดถึง 身体 (ร่างกาย) ไม่ได้พูดถึง 牙刷 กับ 手 | Câu nói có 身体 (cơ thể); không nhắc đến 牙刷 và 手.
 notice: email | suhaimi | 周末书店试营业 | Toko buku coba buka akhir pekan | Weekend bookshop trial | ร้านหนังสือทดลองเปิดสุดสัปดาห์ | Hiệu sách mở thử cuối tuần
@@ -606,6 +1060,32 @@ nkw: 考核 优秀
 nreply: 有机会。实习结束有考核，成绩优秀的学生可以留下来。 | Yǒu jīhuì. Shíxí jiéshù yǒu kǎohé, chéngjì yōuxiù de xuéshēng kěyǐ liú xiàlai. | Ada kesempatan. Setelah magang ada penilaian; mahasiswa yang hasilnya sangat baik bisa tetap bekerja. | Yes. There is an assessment at the end, and students who do excellently can stay on. | มีโอกาส{KRAP} จบการฝึกงานจะมีการประเมิน นักศึกษาที่ผลงานดีเด่นอยู่ทำงานต่อได้ | Có cơ hội. Kết thúc thực tập có đánh giá, sinh viên xuất sắc có thể ở lại làm việc.
 pair: 名额 名单
 pair: 考察 考核
+see: 2 | 先申请专利，再写论文。 | 先写论文，再申请专利。 | 专利和论文都不要。 | Nomor 1 adalah 专利, nomor 2 论文. | Number 1 is 专利, number 2 is 论文. | ข้อ 1 คือ 专利 ข้อ 2 คือ 论文 | Số 1 là 专利, số 2 là 论文.
+see: 5 | 今年可以来六个学生。 | 今年可以来十个学生。 | 今年不要学生。 | Hitung orangnya: ada enam. | Count the people: there are six. | นับคนดู มีหกคน | Đếm thử: có sáu người.
+patpic: 他常与朋友见面。 | Tā cháng yǔ péngyou jiànmiàn. | Dia sering bertemu temannya | He often meets with friends | เขาพบเพื่อนบ่อย ๆ | Anh ấy hay gặp bạn bè
+patpic: 她同妈妈一起做饭。 | Tā tóng māma yìqǐ zuò fàn. | Dia masak bersama ibunya | She cooks together with her mother | เธอทำอาหารกับแม่ | Cô bé nấu ăn cùng mẹ
+patpic: 孩子与小老虎一起玩。 | Háizi yǔ xiǎo lǎohǔ yìqǐ wán. | Anak itu main dengan harimau kecil | The child plays with the little tiger | เด็กเล่นกับเสือน้อย | Bé chơi cùng hổ con
+mark: 借助 | 1 0.544 0.220 0.050 0.081
+mark: 落地 | 1 0.544 0.220 0.050 0.081
+mark: 高新技术 | 1 0.700 0.220 0.217 0.089
+mark: 专利 | 2 0.617 0.220 0.078 0.061
+mark: 课题 | 2 0.872 0.220 0.064 0.078
+mark: 场景 | 2
+mark: 清晰 | 2
+mark: 通用 | 2
+mark: 学位 | 3 0.794 0.260 0.100 0.078
+mark: 进展 | 4 0.467 0.250 0.128 0.078
+mark: 为期 | 4 0.378 0.120 0.056 0.033
+mark: 对接 | 4 0.817 0.210 0.117 0.067
+mark: 率 | 4
+mark: 十足 | 4
+mark: 名额 | 5 0.567 0.230 0.094 0.089
+mark: 选拔 | 6 0.539 0.230 0.072 0.083
+mark: 考察 | 6 0.806 0.250 0.117 0.078
+mark: 导师 | 7 0.617 0.250 0.072 0.078
+mark: 杂 | 7 0.372 0.200 0.117 0.078
+mark: 要么 | 7 0.372 0.200 0.117 0.078
+mark: 考核 | 8 0.522 0.220 0.064 0.078
 story: 学院下个月会把什么发给你？ | Xuéyuàn xià gè yuè huì bǎ shénme fā gěi nǐ? | Bulan depan fakultas akan mengirimkan apa kepadamu? | What will the college send you next month? | เดือนหน้าคณะจะส่งอะไรให้คุณ | Tháng sau học viện sẽ gửi cho bạn cái gì? | A=学生的成绩单 | B=考试题 | C=合作协议 | C
 pickpic: h6-39:1:zh | 太好了。那你们会怎么选拔学生？需要考试吗？ | Tài hǎo le. Nà nǐmen huì zěnme xuǎnbá xuéshēng? Xūyào kǎoshì ma? | A=运动员 | B=医生 | C=学生 | C | Kalimatnya menyebut 学生 (siswa); 运动员 dan 医生 tidak disebut. | The line says 学生 (student); 运动员 and 医生 aren't mentioned. | ประโยคพูดถึง 学生 (นักเรียน) ไม่ได้พูดถึง 运动员 กับ 医生 | Câu nói có 学生 (học sinh); không nhắc đến 运动员 và 医生.
 notice: email | 教授 | 实习合作安排 | Pengaturan kerja sama magang | Internship partnership arrangements | การจัดความร่วมมือฝึกงาน | Sắp xếp hợp tác thực tập
@@ -638,6 +1118,29 @@ nkw: 习俗 注意
 nreply: 要注意当地的习俗，比如用右手递东西，进门以前先脱鞋。 | Yào zhùyì dāngdì de xísú, bǐrú yòng yòushǒu dì dōngxi, jìnmén yǐqián xiān tuō xié. | Perhatikan adat setempat, misalnya memberi barang dengan tangan kanan dan melepas sepatu sebelum masuk rumah. | Pay attention to local customs, like passing things with your right hand and taking off your shoes before going in. | ต้องใส่ใจธรรมเนียมท้องถิ่น เช่นยื่นของด้วยมือขวา ถอดรองเท้าก่อนเข้าบ้าน | Phải chú ý phong tục địa phương, ví dụ đưa đồ bằng tay phải, cởi giày trước khi vào nhà.
 pair: 融入 融合
 pair: 孤独 寂寞
+see: 1 | 我说话客气，同事很直接。 | 我说话直接，同事很客气。 | 我和同事都不说话。 | Panah 我 berbelok, panah 同事 lurus. | The arrow over 我 winds about, the one over 同事 is straight. | ลูกศรของ 我 คดไปมา ของ 同事 ตรง | Mũi tên của 我 uốn lượn, của 同事 thẳng.
+see: 7 | 别人给你夹菜，说声谢谢。 | 别人给你夹菜，不要吃。 | 自己夹菜，不要说话。 | Di gelembungmu ada hati dan 谢谢. | In your bubble there is a heart and 谢谢. | ในบอลลูนของคุณมีหัวใจกับ 谢谢 | Trong bong bóng của bạn có trái tim và 谢谢.
+patpic: 爷爷生于1950年。 | Yéye shēng yú yī jiǔ wǔ líng nián. | Kakek lahir tahun 1950 | Grandpa was born in 1950 | คุณปู่เกิดปี 1950 | Ông sinh năm 1950
+patpic: 大熊猫生活于中国。 | Dàxióngmāo shēnghuó yú Zhōngguó. | Panda hidup di Tiongkok | Giant pandas live in China | แพนด้าอาศัยอยู่ในจีน | Gấu trúc sống ở Trung Quốc
+patpic: 这座桥建于1900年。 | Zhè zuò qiáo jiàn yú yī jiǔ líng líng nián. | Jembatan ini dibangun tahun 1900 | This bridge was built in 1900 | สะพานนี้สร้างในปี 1900 | Cây cầu này xây năm 1900
+mark: 遭遇 | 1 0.683 0.240 0.206 0.106
+mark: 回头 | 1
+mark: 桥梁 | 3 0.683 0.230 0.128 0.072
+mark: 母语 | 3 0.506 0.290 0.044 0.044
+mark: 多元 | 3 0.861 0.290 0.044 0.044
+mark: 认同 | 3
+mark: 外来 | 3
+mark: 待 | 3 | own
+mark: 扇 | 4 0.489 0.240 0.044 0.122
+mark: 广阔 | 4 0.661 0.235 0.133 0.100
+mark: 学会 | 4
+mark: 外交 | 4
+mark: 孤独 | 5 0.589 0.250 0.067 0.083
+mark: 方言 | 5 0.739 0.230 0.072 0.078
+mark: 俱乐部 | 6 0.544 0.220 0.067 0.067
+mark: 习俗 | 6 0.883 0.140 0.042 0.056
+mark: 夹 | 7 0.478 0.200 0.094 0.072
+mark: 场合 | 7 0.444 0.240 0.142 0.108
 story: 新同事在饭桌上闹了什么误会？ | Xīn tóngshì zài fànzhuō shàng nào le shénme wùhuì? | Salah paham apa yang dialami rekan kerja baru di meja makan? | What misunderstanding did the new colleague have at the dinner table? | เพื่อนร่วมงานใหม่เข้าใจผิดเรื่องอะไรที่โต๊ะอาหาร | Đồng nghiệp mới đã hiểu lầm gì trên bàn ăn? | A=同事给她夹菜，她说不用了 | B=她点的菜太多了 | C=她忘了带钱 | A
 allow: 雅加达 迷茫
 pickpic: h6-20:3:zh | 这个说法真美！最后请给正在学外语的朋友说一句话。 | Zhège shuōfǎ zhēn měi! Zuìhòu qǐng gěi zhèngzài xué wàiyǔ de péngyou shuō yí jù huà. | A=经理 | B=画家 | C=朋友 | C | Kalimatnya menyebut 朋友 (teman); 经理 dan 画家 tidak disebut. | The line says 朋友 (friend); 经理 and 画家 aren't mentioned. | ประโยคพูดถึง 朋友 (เพื่อน) ไม่ได้พูดถึง 经理 กับ 画家 | Câu nói có 朋友 (bạn); không nhắc đến 经理 và 画家.

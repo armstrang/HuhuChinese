@@ -427,7 +427,7 @@ mark: 改变 | 2 0.586 0.240 0.206 0.117
 mark: 方面 | 2 0.586 0.240 0.206 0.117
 mark: 掉 | 3 0.328 0.420 0.078 0.117 | own
 mark: 互相 | 4 0.494 0.680 0.322 0.172
-mark: 啊 | 4
+mark: 啊 | 4 | own
 mark: 加入 | 5 0.689 0.650 0.122 0.183
 mark: 公里 | 6 0.492 0.465 0.122 0.072
 mark: 汗 | 7 0.694 0.470 0.128 0.094
@@ -584,7 +584,7 @@ patpic: 窗户被他打破了。 | Chuānghu bèi tā dǎpò le. | Jendelanya di
 patpic: 自行车让人骑走了。 | Zìxíngchē ràng rén qízǒu le. | Sepedanya dibawa orang | Someone rode off with the bike | จักรยานถูกคนขี่ไปแล้ว | Xe đạp bị người ta đạp đi rồi
 mark: 租 | 1 0.728 0.210 0.172 0.094
 mark: 满 | 1 | own
-mark: 算 | 1
+mark: 算 | 1 | own
 mark: 低价 | 2 0.333 0.240 0.083 0.111
 mark: 高价 | 2 0.647 0.230 0.094 0.117
 mark: 增加 | 2 0.500 0.220 0.089 0.061

@@ -200,7 +200,7 @@ def h4_08_3():
 
 def h4_08_4():
     """我们周五下班一起去公园跑步吧，互相提醒。 / 好啊。"""
-    return _pantry() + person("liuxiaolu", 104, 197, 1.12, arm="point", mood="happy") + person("wangdan", 176, 197, 1.05, mood="happy") + person(NI, 254, 197, 1.12, arm="wave", flip=True) + say(186, 42, 146, 60, 116, 90, day(142, 42, "五", 36, 38, on=True) + wc("公园", 212, 42, 58)) + at("互相", 178, 136, 116, 62) + at("啊")
+    return _pantry() + person("liuxiaolu", 104, 197, 1.12, arm="point", mood="happy") + person("wangdan", 176, 197, 1.05, mood="happy") + person(NI, 254, 197, 1.12, arm="wave", flip=True) + say(186, 42, 146, 60, 116, 90, day(142, 42, "五", 36, 38, on=True) + wc("公园", 212, 42, 58)) + at("互相", 178, 136, 116, 62) + at("啊", own=True)
 
 
 def h4_08_5():

@@ -234,7 +234,7 @@ def marks(pid):
     return list(stagekit.MARKS)
 
 
-from . import stagekit, panels_h1, panels_h2, panels_h2b, panels_h3a, panels_h3b, panels_h3c, panels_h3d, panels_h4a, panels_h4b, panels_h4c, panels_h4d, panels_h5a, panels_h5b, panels_h5c, panels_h5d  # noqa: E402  (they use the helpers above)
+from . import stagekit, panels_h1, panels_h2, panels_h2b, panels_h3a, panels_h3b, panels_h3c, panels_h3d, panels_h4a, panels_h4b, panels_h4c, panels_h4d, panels_h5a, panels_h5b, panels_h5c, panels_h5d, panels_h6a, panels_h6b, panels_h6c, panels_h6d  # noqa: E402  (they use the helpers above)
 
-PANELS = {k.replace("_", "-"): f for m in (vars(panels_h1), vars(panels_h1.panels_h1b), dict(globals()), vars(panels_h2), vars(panels_h2b), vars(panels_h3a), vars(panels_h3b), vars(panels_h3c), vars(panels_h3d), vars(panels_h4a), vars(panels_h4b), vars(panels_h4c), vars(panels_h4d), vars(panels_h5a), vars(panels_h5b), vars(panels_h5c), vars(panels_h5d))
+PANELS = {k.replace("_", "-"): f for m in (vars(panels_h1), vars(panels_h1.panels_h1b), dict(globals()), vars(panels_h2), vars(panels_h2b), vars(panels_h3a), vars(panels_h3b), vars(panels_h3c), vars(panels_h3d), vars(panels_h4a), vars(panels_h4b), vars(panels_h4c), vars(panels_h4d), vars(panels_h5a), vars(panels_h5b), vars(panels_h5c), vars(panels_h5d), vars(panels_h6a), vars(panels_h6b), vars(panels_h6c), vars(panels_h6d))
           for k, f in m.items() if k[0] == "h" and k[1:2].isdigit() and k[2:3] == "_"}
