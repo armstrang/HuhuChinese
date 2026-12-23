@@ -217,6 +217,25 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     its round runs on the BCT study screen (`app.bctPendingCoach`). `BctEngine.buildQuestion` puts one look-alike or
     other-tone word among the choices. BCT Home's card = the words of the module it names (`_startModule`).
   - Never write "FSRS" where users read it: "jadwal ulangan" / "reviews". Daftar kata stays as it was.
+- **Polished screens (Josh, 23 Dec 2026: "saya suka dna nya", "kita kerjakan semua"; mocks and rules in the Project doc
+  `claude/huhu-mock-poles-layar.md`)**: one big thing on the painting, one paper list under it, one button at rest on the
+  bottom edge, a quiet link for the second way. Text sizes 14/16/17/20/25/35 (`F.snap`). New texts: `app/dna_i18n.dart`
+  (`app.dna`, 4 languages). Shots: `test/dna_test.dart` → `test/goldens/dna-*` (light, dark, 360×680, giok at 160 %: look at them).
+  - Pieces in `ui/calm_kit.dart`: `CalmPage`, `BottomRoom`, `BottomAct`, `SkyBlock` (words on the painting; a paper of
+    their own where the sky is dark over a light page), `SkySay`, `HuhuSays`, `CalmList`/`CalmRow`/`CalmH`, `ScoreHero`,
+    `CutBar`, `PartRow`, `LaoshiAdvice`. **Every result keeps Laoshi's advice** (Josh): simulations, BCT, HSKK, talk,
+    Sharp Ear, grammar, placement. Wrong ones again: `paperRedo` / `Runner.mockRedo` (never saved as a result).
+  - Lesson stages: `StageView`/`StageHead`, a reason per missed question. Quiz: `LiveFit.near`, the prompt at the left just
+    above its answers. Speaking screens without a microphone or recognizer: `ui/speech_setup.dart` (`SpeechGate`).
+  - Laoshi (`laoshi_stages.dart`): mirror (weakest skill largest, the mixed-up pair), words often missed, tools in three
+    groups with one pick on top, `_ready` = days, the level to finish first, three steps (HSK and BCT).
+  - Statistics: `StatsView` main / more (`StudyHistory` in stats_adv.dart) / words / data. Look back = one page. Grammar:
+    `ui/gram_kit.dart` (`GramHan`, `GramExample`, `GramWarn`, `GramList`, `StrengthDots`); the other books are in the level
+    menu. Chapter and BCT module pages = `_StudyPage` on the painting. The scroll names only the chosen chapter and the next.
+  - Home: a new learner sees one way in and the test as a row; large text (`homeBig`) = no greeting, a small orb, no goal
+    line, four plain tiles. Breakthrough: `_BreakHero` (realm → next, one bar to 80 %), a failed one shows how little is
+    missing. The tour and "what's new" are told by Huhu's badges. Themes = one sliding row.
+  - Still open: a phone lying down (the tab bar covers content on Tests, HSKK, Statistics, Laoshi, Soul Sea, List).
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left
   (`sheen`), a white glow inside the edge (top-weighted on dark), a rim bright along the top with a glint at the

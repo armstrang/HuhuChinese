@@ -10,11 +10,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
+import 'package:xueci/app/laoshi_coach.dart';
+import 'package:xueci/app/laoshi_coach_i18n.dart';
+import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/ui/backup_sheet.dart';
 import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/sheet.dart' show SheetOpen;
 import 'package:xueci/ui/qi.dart';
 import 'package:xueci/ui/shell.dart';
+import 'package:xueci/ui/tests.dart' show btEnd, ptJump;
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
 
@@ -171,6 +175,16 @@ Future<List<Finding>> check(WidgetTester t, GlobalKey key, String where, {Render
   return out;
 }
 
+void _lh(int tab) {
+  app.laoshiInitTab = tab;
+  app.go('laoshi');
+}
+
+void _stats() {
+  app.go('stats');
+  app.soulTab = 1;
+}
+
 void main() {
   setUpAll(() async {
     noBlur = true;
@@ -226,9 +240,33 @@ void main() {
           app.go('home');
         },
       ),
+      // the pages redrawn on 23 Dec 2026
+      ('lh-mirror', () => _lh(1)),
+      ('lh-words', () => _lh(2)),
+      ('lh-tools', () => _lh(3)),
+      ('lh-ready', () => app.go('laoshi')),
+      ('history', _stats),
+      ('wordmap', _stats),
+      ('recap', () {
+        app.wraps.keep();
+        app.recapOpen = app.wraps.archive().where((x) => !x.empty).firstOrNull;
+        app.go('recap');
+      }),
+      ('gram', () {
+        app.gramLevel = 2;
+        app.go('grammar');
+      }),
+      ('point', () {
+        app.gramPoint = '1-037';
+        app.go('grammar');
+      }),
+      ('chapter', () => app.go('syllabus')),
+      ('placed', () => app.go('placement')),
+      ('btfail', () => app.go('bt')),
+      ('breakthrough', () => app.go('exam')),
     ]) {
       testWidgets('contrast $theme $name', (t) async {
-        final saved = name == 'home-new' || name == 'placement' ? <String, String>{'xc_onb': '1'} : {...sample(strong: name == 'bt'), 'xc_onb': '1'};
+        final saved = name == 'home-new' || name == 'placement' || name == 'placed' ? <String, String>{'xc_onb': '1'} : {...sample(strong: name == 'bt' || name == 'btfail'), 'xc_onb': '1'};
         saved['hsk16_theme'] = '"$theme"';
         await t.runAsync(() => bootApp(saved));
         t.view.physicalSize = Size(
@@ -247,6 +285,28 @@ void main() {
         if (name == 'info') app.openInfo!(c, 'realm');
         if (name == 'streak') app.openStreak!(c);
         if (name == 'backup') openBackup(c);
+        Future<void> tap(String x) async {
+          await t.ensureVisible(find.text(x).last);
+          await t.pump(const Duration(milliseconds: 100));
+          await t.tap(find.text(x).last);
+          await t.pump(const Duration(milliseconds: 700));
+        }
+
+        if (name == 'lh-ready') await tap(CoachCopy(app.lang).qReady(LaoshiCoach.ready(app).level));
+        if (name == 'history' || name == 'wordmap') await tap(app.dna.historyT);
+        if (name == 'wordmap') await tap(app.dna.wordMap);
+        if (name == 'chapter') {
+          await t.tap(find.bySemanticsLabel(RegExp(app.calm.openChapter)).first);
+          await t.pump(const Duration(milliseconds: 700));
+          await t.pump(const Duration(milliseconds: 700));
+          await tap(SyllabusCopy(app.lang).tabGrammar);
+        }
+        if (name == 'placed') ptJump(null, right: (it) => it.l! <= 2);
+        if (name == 'btfail') {
+          await tap(app.t.btBegin);
+          btEnd((it, i) => it.strike != 'yi');
+        }
+        if (name == 'breakthrough') await tap(app.t.btT);
         await t.pump(const Duration(milliseconds: 700));
         // a sheet rises on a spring that starts with the frame that builds it: one more frame shows it in place
         await t.pump(const Duration(milliseconds: 700));

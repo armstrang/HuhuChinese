@@ -171,20 +171,27 @@ class StatsScreenState extends State<StatsScreen> {
               ),
             ),
             const SizedBox(height: 14),
+            Paper(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
             Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: app.pctTxt(s.p), style: F.s(28, w: FontWeight.w800, c: p.fg, ls: -.5, feat: F.tab)),
-                  TextSpan(text: ' ${t.memoWord}', style: F.s(13, c: detailColor)),
+                  TextSpan(text: app.pctTxt(s.p), style: F.s(25, w: FontWeight.w800, c: p.fg, ls: -.5, feat: F.tab)),
+                  TextSpan(text: ' ${t.memoWord}', style: F.s(16, c: p.soft)),
                 ],
               ),
             ),
             Text(
               'HSK $lv · ${t.words(app.fmt(s.n))} · ${t.practiced(app.fmt(s.n - s.none))} · ${t.matureN(app.fmt(s.mature))}',
-              style: F.s(12.5, c: detailColor),
+              style: F.s(14, c: p.soft),
             ),
             const SizedBox(height: 10),
             SizedBox(height: 12, child: MiniBar(s, width: double.infinity)),
+                ],
+              ),
+            ),
             const SizedBox(height: 10),
             // the four bands as an even 2 × 2 grid
             Builder(

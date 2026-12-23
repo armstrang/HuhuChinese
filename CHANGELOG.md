@@ -31,6 +31,16 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Study goal shows the result first, and it changes as you choose.
 - The chapter page shows its dialogue as a conversation, and each tab has its own practice button.
 - Fixed: the five skill bars in the Soul Sea and the BCT statistics were always empty.
+- A new look for the pages around your practice: one main thing at the top, one list under it and one button at the bottom. Text is larger and buttons and tabs look the same everywhere.
+- Every result now ends with Laoshi Huhu's advice: exam simulations, BCT practice, HSKK, client talks, Sharp Ear, grammar and the placement test. You can redo only the questions you missed.
+- A lesson step you did not pass shows why each answer was wrong and lets you read the pattern again.
+- Study history shows a twelve-week calendar that gets darker the more you practise. The weekly look back is one page.
+- Grammar shows a real sentence first, with three dots for how strong each pattern is. Tap an example to read it word by word.
+- Laoshi Huhu answers "Ready for the exam?" with the days left and three steps in order, for HSK and BCT.
+- The breakthrough test shows how close you are and what is in it. If you miss it, you see how little was missing and which words to practise.
+- New learners get one clear button to start. With large text, Home keeps all four practices on the screen.
+- Speaking practice tells you what your phone still needs when it cannot hear you, and offers another practice.
+- Fixed: wrong numbers in the placement test's description, and an empty picture for the automatic theme.
 - One story per chapter, with lesson content brought in line with the HSK 2025 syllabus. Chapters and BCT modules you already finished stay finished.
 
 ## v2.0.9
