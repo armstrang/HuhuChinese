@@ -115,8 +115,7 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
-        <!-- the phone's own speech recognizer (speaking practice): it records in its own window, so the app needs no
-             microphone permission -->
+        <!-- the phone's own speech recognizer: used when the app's offline model cannot be (Listen.kt) -->
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>

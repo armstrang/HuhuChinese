@@ -297,6 +297,16 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     - The revisit (`_revisitBody` in `ui/lesson.dart`, Josh: "Setuju"): opening → role (`RoleStep(room:)`) → one quiz (`StageScreen(given:)`) →
       end, on the pages of the stages. The unmarked free-answer step and the five-step bar are gone. Shots `revisit_test` → `goldens/rv-*`.
     - Culture notes (`ui/culture_page.dart`): one page a note (`openNote`) and a list of all (`NotesPage`). No "save" button: they are always there.
+  - **Whole-app audit, 24 Dec 2026 (Josh: "Kerjakan semua", 10 findings; Project doc `claude/huhu-audit-menyeluruh.md`)**; `home_words_test` → `goldens/hw-*`:
+    - Home's Today card always holds both: the lesson (the big button) and the day's words (`_WordsRow` → `startSession`: due + new, mixed kinds).
+      Never let the lesson, the day being done or a rest day hide the other: with the lesson alone 554 of 568 words were overdue after 60 days,
+      and a user wrote about it (GitHub issue #16). No minutes beside the lesson's step (they were the words' minutes).
+    - Quiz: `qMix` ('x', Campur: `LM.pickType` per word), rounds of 5/10/20/50/100; over 30 `LiveHead` draws one line. A new `qType` user must go
+      through `Runner.typeOf`. Handlers that take an item check `_mine(it)` (a tap on a page sliding away).
+    - Shadowing = `LiveFrame` + `SayLine`/`SayScore`/`MicBar` (level behind the sliders button); daily talk list = `SegPill` + `CalmList`; Bicara
+      BCT = `PickRow`s + one button. `SoftSize` instead of `AnimatedSize`.
+    - Play pictures: `store_listing_test` (2 = a chapter in pictures), captions in `art/make_listing.py`. The website still shows 2.0.9: change it
+      with the release, since Pages goes live on every push.
   - Still open: a phone lying down (the tab bar covers content on Tests, HSKK, Statistics, Laoshi, Soul Sea, List).
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left

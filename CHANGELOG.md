@@ -13,6 +13,10 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Recorded voices for the 120 speaking practice conversations, and new recordings of the chapter dialogues that follow the updated lessons. The few lines without a recording are read by your phone's voice.
 - New question types, including Find in the scene, Short message and Surprise.
 - Home shows how many of the lesson's six steps you have passed, and with large text the lesson button is no longer hidden behind the tab bar.
+- Home always shows both today's lesson and your word practice, with how many words are waiting. Before, the word practice was hard to find while a lesson was open, and the lesson disappeared once the day's words were done.
+- Quiz: a new Mixed kind asks each word the way you need it most, and a round can have 50 or 100 questions.
+- Shadowing, daily conversations and Speak BCT have the same calm pages as the lessons.
+- Fixed: the light practice on a meditation day could open empty.
 - A calmer look. Home opens the Chapter Map from one wide, colourful button in the colours of your theme. The chapter page, Soul Sea, Collection, Tests and the realm sheet show less at once: each number stands in one place, and the rest is a tap away.
 - Seven screens redrawn with less on them: Quiz, Chapter Map, HSKK, BCT Home, Laoshi Huhu, Statistics and Study goal.
 - Quiz: only the question, its answers and your progress. After a right answer the next question comes by itself; a touch keeps the page open, and Settings has a switch to turn it off.
