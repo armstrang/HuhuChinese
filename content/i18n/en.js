@@ -1152,7 +1152,6 @@ I18N.en = {
   talkFix: 'Fix',
   talkModels: 'Example sentences',
   talkMeaning: 'Meaning',
-  talkLevelPick: 'Choose a practice level',
   talkLevelAHint: 'Keywords, pinyin, and meanings',
   talkLevelBHint: 'Conversation in Hanzi',
   talkResults: 'Practice results',

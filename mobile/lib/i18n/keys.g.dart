@@ -1403,7 +1403,6 @@ mixin L10Keys {
   String get talkHeardL => s('talkHeardL');
   String get talkLevelAHint => s('talkLevelAHint');
   String get talkLevelBHint => s('talkLevelBHint');
-  String get talkLevelPick => s('talkLevelPick');
   String get talkListen => s('talkListen');
   String get talkListeningRec => s('talkListeningRec');
   String get talkMeaning => s('talkMeaning');

@@ -1135,7 +1135,6 @@ I18N.th = {
   talkFix: 'แก้',
   talkModels: 'ประโยคตัวอย่าง',
   talkMeaning: 'ความหมาย',
-  talkLevelPick: 'เลือกระดับฝึก',
   talkLevelAHint: 'คำสำคัญ พินอิน และความหมาย',
   talkLevelBHint: 'สนทนาด้วยตัวอักษรจีน',
   talkResults: 'ผลการฝึก',

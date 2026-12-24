@@ -1151,7 +1151,6 @@ I18N.id = {
   talkFix: 'Perbaiki',
   talkModels: 'Contoh kalimat',
   talkMeaning: 'Arti',
-  talkLevelPick: 'Pilih level latihan',
   talkLevelAHint: 'Kata kunci, pinyin, dan arti',
   talkLevelBHint: 'Percakapan dalam Hanzi',
   talkResults: 'Hasil latihan',

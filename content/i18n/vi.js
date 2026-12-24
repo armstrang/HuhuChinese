@@ -1133,7 +1133,6 @@ I18N.vi = {
   talkFix: 'Sửa',
   talkModels: 'Câu mẫu',
   talkMeaning: 'Nghĩa',
-  talkLevelPick: 'Chọn cấp độ luyện tập',
   talkLevelAHint: 'Từ khóa, pinyin và nghĩa',
   talkLevelBHint: 'Hội thoại bằng chữ Hán',
   talkResults: 'Kết quả luyện tập',

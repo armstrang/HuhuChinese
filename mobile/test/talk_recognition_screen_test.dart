@@ -171,6 +171,8 @@ void main() {
     expect(find.byType(BigMic), findsNothing);
     await t.tap(find.text('BCT A'));
     await t.pump();
+    await t.tap(find.text(app.mapc.clientGo));
+    await t.pump();
     expect(find.text('BCT B'), findsNothing);
     expect(find.byKey(const ValueKey('talk-hints')), findsOneWidget); // v14: the hint words as chips
     var milliseconds = 0;

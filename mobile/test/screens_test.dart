@@ -374,11 +374,11 @@ void runs() {
         app.go('talk');
       },
       act: () async {
-        expect(find.text(app.t.talkLevelPick), findsOneWidget);
         final a = t.getCenter(find.text('BCT A'));
         final b = t.getCenter(find.text('BCT B'));
-        expect((a.dy - b.dy).abs(), lessThan(1));
-        expect(a.dy, inInclusiveRange(200, 450));
+        // one under the other, both above the button that rests over the tab bar
+        expect(b.dy, greaterThan(a.dy));
+        expect(b.dy, lessThan(t.getCenter(find.text(app.mapc.clientGo)).dy));
       },
     );
   });
