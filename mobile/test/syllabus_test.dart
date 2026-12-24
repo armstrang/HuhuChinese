@@ -111,17 +111,6 @@ void main() {
     final sess = a.lm.session(true, preferredNew: pref);
     expect(sess, isNotEmpty);
 
-    // Chapter Test-Out generator builds 8 valid 3-option questions
-    final qs = SyllabusEngine.buildChapterTestOut(a, p0[1].ch, count: 8);
-    expect(qs.length, 8);
-    for (final q in qs) {
-      expect(q.options.length, 3);
-      expect(q.answerIndex, inInclusiveRange(0, 2));
-      if (!q.isPinyin && q.word != null) {
-        expect(q.options[q.answerIndex], a.m(q.word!));
-      }
-    }
-
     // Passing Chapter Test-Out unlocks the chapter
     SyllabusEngine.passChapterTestOut(a, p0[1].ch);
     final p1 = SyllabusEngine.progressFor(a, 1);
@@ -612,9 +601,7 @@ void main() {
         c.titleHsk,
         c.titleBct,
         c.mapBtn,
-        c.freePracticeHead,
         c.stage0Header,
-        c.realmJumpDesc,
         c.soulCardTitle,
         for (var i = 0; i < 4; i++) c.phaseName(i),
         for (var i = 0; i < 4; i++) c.bctPhaseName(i),
@@ -623,10 +610,6 @@ void main() {
           for (var i = 0; i < 4; i++) ...[c.cultureGift(lv, i).$1, c.cultureGift(lv, i).$2],
         for (var b = 1; b <= 2; b++)
           for (var i = 0; i < 4; i++) ...[c.cultureGift(b, i, bct: true).$1, c.cultureGift(b, i, bct: true).$2],
-        c.reviewNodeTitle,
-        c.reviewNodeSub(3),
-        c.testOutPassDesc,
-        c.realmExamWaitDesc,
         c.chestBadge,
         c.scrollLabel('HSK 2'),
         c.noteLocked,

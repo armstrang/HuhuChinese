@@ -16,7 +16,9 @@ import '../app/syllabus.dart';
 import '../app/syllabus_i18n.dart';
 import '../app/syllabus_content.dart';
 import '../app/term_help.dart';
+import '../app/chapter_test.dart' show SkipTest;
 import 'calm_kit.dart';
+import 'chapter_test.dart' show openSkipTest;
 import 'daily_talk.dart' show dailyStart;
 import 'focus.dart' show Capsule;
 import 'glass.dart';
@@ -27,6 +29,8 @@ import 'icons.dart';
 import 'live.dart' show lowRoom;
 import 'kit.dart';
 import 'lesson.dart' show loadLesson;
+import 'level_end.dart' show levelEnd;
+import 'stage0_page.dart' show openStage0Lesson;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
 import 'lesson/shadow_section.dart' show ShadowSection;
 import 'lesson/story_pics.dart' show StoryDialogue, StoryPic, StoryPics;
@@ -45,13 +49,12 @@ import 'write_sheet.dart' show WriteBtn, openWriteSheet;
 /// Launches the learner straight into the next uncompleted pillar without extra intermediate screens.
 Future<void> launchSyllabusNextStep(BuildContext context) async {
   final snap = SyllabusEngine.activeSnapshot(app);
-  final copy = SyllabusCopy(app.lang);
 
   if (snap.inStage0) {
     final flags = SyllabusEngine.stage0Flags(app);
     final nextIdx = flags.indexWhere((x) => !x);
     if (nextIdx >= 0) {
-      openStage0LessonSheet(context, nextIdx);
+      openStage0Lesson(context, nextIdx);
     } else {
       app.go('syllabus');
     }
@@ -118,250 +121,10 @@ Future<void> launchSyllabusNextStep(BuildContext context) async {
         app.go('hskk');
       }
     case NextPillarKind.nextChapter:
-      app.toast(copy.crackUnlockedLabel);
-      app.go('syllabus');
+      // the level's chapters are all done: what its end asks for
+      levelEnd().go();
     case NextPillarKind.stage0:
       app.go('syllabus');
-  }
-}
-
-/// Opens the Stage 0 foundation lesson as a full page (reading + listen-only tone audio + instant check).
-void openStage0LessonSheet(BuildContext context, int index) {
-  final copy = SyllabusCopy(app.lang);
-  final lesson = copy.stage0Lesson(index);
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      settings: const RouteSettings(name: 'syllabus_stage0'),
-      builder: (_) => _Stage0LessonPage(index: index, lesson: lesson),
-    ),
-  );
-}
-
-class _Stage0LessonPage extends StatefulWidget {
-  final int index;
-  final (String, String, String, String, List<String>, int) lesson;
-  const _Stage0LessonPage({required this.index, required this.lesson});
-  @override
-  State<_Stage0LessonPage> createState() => _Stage0LessonPageState();
-}
-
-class _Stage0LessonPageState extends State<_Stage0LessonPage> {
-  int? _picked;
-  // the answers turned round by the lesson's number, so the right one (written first in the copy) is not
-  // always on top: lesson 1 last, 2 in the middle, 3 first, 4 last
-  late final List<int> _order = () {
-    final n = widget.lesson.$5.length;
-    final r = (widget.index + 1) % n;
-    return [for (var i = 0; i < n; i++) (i + r) % n];
-  }();
-
-  @override
-  void dispose() {
-    final cur = app.activeTts.value;
-    if (cur != null && cur.startsWith('s0_${widget.index}_')) {
-      app.stopSpeaking();
-    }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    final copy = SyllabusCopy(app.lang);
-    final (title, sub, body, qPrompt, opts, ans) = widget.lesson;
-    final samples = copy.stage0AudioSamples(widget.index);
-    final right = _picked == ans;
-
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 14, 6),
-              child: Row(
-                children: [
-                  Press(
-                    onTap: () => Navigator.of(context).pop(),
-                    label: copy.closeBtn,
-                    child: SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Center(child: Icon2(I.back, size: 20, color: p.fg)),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
-                    child: Text('0.${widget.index + 1}', style: F.s(12, w: FontWeight.w800, c: p.sky.onPc)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(title, style: F.s(16, w: FontWeight.w800, c: p.fg)),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(sub, style: F.s(13, w: FontWeight.w600, c: p.soft)),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: p.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: p.line),
-                      ),
-                      child: Text(body, style: F.s(14, c: p.fg, h: 1.55)),
-                    ),
-                    if (samples.isNotEmpty) ...[
-                      const SizedBox(height: 16),
-                      Text(copy.stage0ToneTitle, style: F.s(13.5, w: FontWeight.w800, c: p.fg)),
-                      const SizedBox(height: 4),
-                      Text(copy.stage0ToneNote, style: F.s(12.5, c: p.soft, h: 1.4)),
-                      const SizedBox(height: 10),
-                      ValueListenableBuilder<String?>(
-                        valueListenable: app.activeTts,
-                        builder: (_, active, _) => Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var si = 0; si < samples.length; si++) ...[
-                              if (si > 0) const SizedBox(height: 8),
-                              Builder(
-                                builder: (_) {
-                                  final (tag, zh, py, desc) = samples[si];
-                                  final ttsId = 's0_${widget.index}_$si';
-                                  final playing = active == ttsId;
-                                  return Press(
-                                    onTap: () {
-                                      if (playing) {
-                                        app.stopSpeaking();
-                                        return;
-                                      }
-                                      app.speakText(zh, pinyin: py.split('→').last.trim(), slow: true, id: ttsId);
-                                    },
-                                    label: '$tag $zh $py',
-                                    child: Container(
-                                      constraints: const BoxConstraints(minHeight: 54),
-                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                      decoration: BoxDecoration(
-                                        color: playing ? p.sky.pc.withValues(alpha: 0.45) : p.surface,
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: playing ? p.sky.primary : p.line,
-                                          width: playing ? 1.5 : 1,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                            decoration: BoxDecoration(
-                                              color: p.sky.pc,
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                            child: Text(tag, style: F.s(11.5, w: FontWeight.w800, c: p.sky.onPc)),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Text(zh, style: F.s(20, w: FontWeight.w700, c: p.fg, family: F.zh)),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text(py, style: F.s(13, w: FontWeight.w700, c: p.fg)),
-                                                Text(desc, style: F.s(12, c: p.soft)),
-                                              ],
-                                            ),
-                                          ),
-                                          Icon2(I.speaker, size: 18, color: playing ? p.sky.primary : p.soft),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 18),
-                    Text(qPrompt, style: F.s(13.5, w: FontWeight.w700, c: p.fg)),
-                    const SizedBox(height: 8),
-                    for (var idx = 0; idx < _order.length; idx++) ...[
-                      if (idx > 0) const SizedBox(height: 8),
-                      Builder(
-                        builder: (_) {
-                          final i = _order[idx];
-                          return Press(
-                            onTap: () => setState(() => _picked = i),
-                            label: opts[i],
-                            child: Container(
-                              constraints: const BoxConstraints(minHeight: 48),
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: _picked == i
-                                    ? (i == ans ? p.good.withValues(alpha: 0.16) : p.bad.withValues(alpha: 0.16))
-                                    : p.surface,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: _picked == i ? (i == ans ? p.good : p.bad) : p.line,
-                                  width: _picked == i ? 1.6 : 1,
-                                ),
-                              ),
-                              alignment: Alignment.centerLeft,
-                              child: Text(opts[i], style: F.s(13.5, w: FontWeight.w700, c: p.fg)),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
-              decoration: BoxDecoration(
-                color: p.bg,
-                border: Border(top: BorderSide(color: p.line)),
-              ),
-              child: Press(
-                onTap: () {
-                  SyllabusEngine.completeStage0Lesson(app, widget.index);
-                  Navigator.of(context).pop();
-                  if (SyllabusEngine.isStage0Done(app)) {
-                    app.toast(copy.stage0CompleteToast);
-                  } else {
-                    app.toast('0.${widget.index + 1} ${copy.doneChip}');
-                  }
-                },
-                label: right ? copy.doneChip : copy.markDoneAction,
-                child: Container(
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: right ? p.good : p.sky.primary,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Text(
-                    right ? copy.doneChip : copy.markDoneAction,
-                    style: F.s(14, w: FontWeight.w800, c: right ? Colors.white : p.sky.onPrimary),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 
@@ -378,7 +141,8 @@ typedef _View = ({String tag, int done, int total, Widget Function(double h) scr
 class _SyllabusScreenState extends State<SyllabusScreen> {
   late int _selectedLv;
   late String _selectedBct;
-  String? _pick; // the chapter the card shows (null = the open one)
+  String? _pick; // the chapter the card shows (null = the open one), [_gate] = the level's end
+  static const _gate = 'gate';
   final _scroll = GlobalKey<HandScrollState>();
 
   @override
@@ -389,10 +153,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
 
   void _syncDefaultLevel() {
     final snap = SyllabusEngine.activeSnapshot(app);
-    final savedLv = app.note['sy_lv'];
-    _selectedLv = savedLv is num && savedLv.toInt() >= 0 && savedLv.toInt() <= 6
-        ? savedLv.toInt()
-        : (snap.inStage0 ? 0 : (snap.isBct ? 1 : snap.level.clamp(1, 6)));
+    // where the learner stands; the level left a moment ago only on the way back from what was opened here
+    _selectedLv = app.mapLv ?? (snap.inStage0 ? 0 : (snap.isBct ? 1 : snap.level.clamp(1, 6)));
     _selectedBct = app.bctBook == 'b' ? 'b' : 'a';
   }
 
@@ -403,8 +165,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
 
   void _selectHsk(int lv) {
     _level(() => _selectedLv = lv);
-    app.note['sy_lv'] = lv;
-    app.saveNote();
+    app.mapLv = lv;
   }
 
   void _selectBct(String bk) {
@@ -593,15 +354,25 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     );
   }
 
-  String _stateWord(SyllabusCopy copy, ChapterState s) => switch (s) {
-    ChapterState.done || ChapterState.credited => copy.stateSealed(),
+  /// how a finished chapter's seal looks
+  SealLook _look(ChapterProgress cp) =>
+      LessonMarks.sealed(app, cp.ch.id) ? SealLook.good : (cp.learned ? SealLook.learned : SealLook.skipped);
+
+  String _stateWord(SyllabusCopy copy, ChapterState s, [SealLook look = SealLook.learned]) => switch (s) {
+    ChapterState.done || ChapterState.credited => switch (look) {
+      SealLook.good => app.mapc.sayGood,
+      SealLook.learned => app.mapc.sayLearned,
+      _ => s == ChapterState.credited ? app.mapc.sayBelow : app.mapc.saySkipped,
+    },
     ChapterState.active => copy.stateActive(),
     ChapterState.testOut => copy.stateTestOut(),
     ChapterState.locked => copy.stateLocked(),
   };
 
   /// the chapter to show first: the open one, else one that can be tested out, else the first unfinished, else the last
+  /// (every chapter finished: the gate, which stands past the last one)
   int _openIndex(List<ChapterState> states) {
+    if (states.every((s) => s == ChapterState.done || s == ChapterState.credited)) return states.length;
     var i = states.indexOf(ChapterState.active);
     if (i < 0) i = states.indexOf(ChapterState.testOut);
     if (i < 0) i = states.indexWhere((s) => s == ChapterState.locked);
@@ -616,7 +387,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final states = [for (final cp in list) cp.state];
     final open = _openIndex(states);
     final picked = _pick == null ? -1 : list.indexWhere((cp) => cp.ch.id == _pick);
-    final sel = picked >= 0 ? picked : open;
+    // past the last chapter: the gate
+    final sel = _pick == _gate ? list.length : (picked >= 0 ? picked : open);
     final notes = <int, ScrollNote>{};
     for (var ph = 0; ph < 4; ph++) {
       final inPh = list.where((cp) => cp.ch.phase == ph).toList();
@@ -642,7 +414,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       gateZh: '劫',
       gateLabel: copy.realmExamGateHsk,
       gateReady: btReady,
-      onGate: () => _openRealmExamPopover(context, btReady, bct: false),
+      gateSelected: sel == list.length,
+      onGate: () => setState(() => _pick = _gate),
       notes: notes,
       stations: [
         for (var i = 0; i < list.length; i++)
@@ -651,17 +424,20 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
             final ch = cp.ch;
             final title = ch.titleOf(app.lang);
             final scene = sceneFor(ch.zhTag);
+            final due = LessonMarks.revisitDue(app, ch.id);
             return ScrollStation(
               zh: hanNum(ch.index),
               label: '${ch.index}. $title',
-              aria: '${copy.chapterN(ch.index)}, $title, ${_stateWord(copy, cp.state)}, ${copy.placeAt(sceneName(scene, app.lang))}',
+              aria: '${copy.chapterN(ch.index)}, $title, ${_stateWord(copy, cp.state, _look(cp))}${due ? ', ${app.mapc.sayDue}' : ''}, ${copy.placeAt(sceneName(scene, app.lang))}',
               state: cp.state,
+              look: _look(cp),
+              due: due,
               phase: ch.phase,
               scene: scene,
               selected: i == sel,
               onTap: () {
                 if (i == sel) {
-                  _onTapHskNode(context, cp, i > 0 ? list[i - 1].ch : null);
+                  _onTapHskNode(context, cp);
                 } else {
                   setState(() => _pick = ch.id);
                 }
@@ -670,78 +446,96 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
           }(),
       ],
     );
-    final top = <Widget>[
-      if (app.lm.realm() >= 2 && lv < app.lm.baseLevel())
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: p.good.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: p.good.withValues(alpha: 0.5)),
-          ),
-          child: Text(copy.creditedBanner(lv), style: F.s(12.5, w: FontWeight.w700, c: p.fg), textAlign: TextAlign.center),
-        ),
-    ];
-    final cp = list[sel];
     return (
       tag: 'HSK $lv',
       done: list.where((cp) => cp.mastered).length,
       total: list.length,
       scroll: scroll,
-      top: top,
-      card: _hskCard(context, p, copy, cp, sel > 0 ? list[sel - 1].ch : null),
+      top: const [],
+      card: sel == list.length ? _gateCard(lv) : _hskCard(context, p, copy, list[sel], sel > 0 ? list[sel - 1].ch : null),
+    );
+  }
+
+  /// the end of a level: how far the breakthrough is, and the one thing to do about it
+  Widget _gateCard(int lv) {
+    final m = app.mapc, base = app.lm.baseLevel();
+    if (lv > base) return _levelLocked(lv, m.up(lv + 1), lv == 6 ? m.last : null);
+    if (lv < base) {
+      return _ChapterCard(
+        title: m.passedLv(lv),
+        line: m.passedLvD,
+        go: (m.toLv(base), () => _selectHsk(base)),
+      );
+    }
+    final e = levelEnd();
+    return _ChapterCard(title: e.title, line: e.line, share: e.share, go: (e.cta, e.go));
+  }
+
+  /// a level above the learner's own: the test that can open it, or how long until it can be taken
+  Widget _levelLocked(int lv, String title, [String? other]) {
+    final m = app.mapc;
+    final wait = app.lm.realm() >= 1 ? SyllabusEngine.realmJumpDaysLeft(app) : 0;
+    return _ChapterCard(
+      title: other ?? title,
+      lockedText: wait > 0 ? '${m.levelLocked(lv)} ${m.jumpWait(wait)}.' : m.levelLocked(lv),
+      go: wait > 0 ? (m.toLv(app.lm.baseLevel()), () => _selectHsk(app.lm.baseLevel())) : (m.jumpT, _changeLevel),
     );
   }
 
   Widget _hskCard(BuildContext context, Pal p, SyllabusCopy copy, ChapterProgress cp, SyllabusChapter? prev) {
     final ch = cp.ch;
-    final t = app.t;
+    final t = app.t, m = app.mapc;
     const stages = LessonMarks.stages;
+    if (ch.level > app.lm.baseLevel()) return _levelLocked(ch.level, ch.titleOf(app.lang));
+    if (cp.state == ChapterState.locked) {
+      return _ChapterCard(
+        title: ch.titleOf(app.lang),
+        lockedText: m.locked(prev?.titleOf(app.lang) ?? ''),
+        go: (m.toOpen, () => setState(() => _pick = null)),
+      );
+    }
     final passed = LessonMarks.passedStages(app, ch.id);
     final at = [for (var k = 0; k < stages; k++) k].where((k) => passed & (1 << k) == 0).firstOrNull;
-    final locked = cp.state == ChapterState.locked;
+    final test = cp.state == ChapterState.testOut;
+    final due = LessonMarks.revisitDue(app, ch.id);
+    final finished = LessonMarks.finished(app, ch.id);
+    final look = _look(cp);
+    final back = (LessonMarks.of(app, ch.id)?.rv ?? 0) - app.lm.today();
+    // skipped: no steps are drawn green that were never taken
+    final plain = cp.mastered && look == SealLook.skipped && passed == 0;
     return _ChapterCard(
       title: ch.titleOf(app.lang),
-      lockedText: locked ? copy.lockedDesc(prev?.titleOf(app.lang) ?? '') : null,
-      steps: locked || cp.state == ChapterState.testOut
+      steps: test || plain
           ? const []
-          : [for (var k = 0; k < stages; k++) cp.mastered || passed & (1 << k) != 0 ? 2 : (k == at ? 1 : 0)],
-      line: switch (cp.state) {
-        ChapterState.testOut => app.calm.testOutLine,
-        ChapterState.locked => null,
-        _ when cp.mastered || at == null => copy.stepsAll(stages),
-        _ => copy.stepAt(at + 1, stages, '${t.lsSt[at]}'),
-      },
-      go: switch (cp.state) {
-        ChapterState.testOut => (copy.testOutGo, () => _openChapterTestOut(context, ch)),
-        ChapterState.locked => null,
-        _ when !LessonMarks.finished(app, ch.id) || LessonMarks.revisitDue(app, ch.id) => (
-          lessonCta(app, ch.id).$1,
-          () => LessonNav.open(app, ch.id, revisit: lessonCta(app, ch.id).$2),
-        ),
-        _ when cp.mastered => (copy.againWords, () => _hskWords(ch)),
-        _ when !cp.wordsDone => (copy.nextWords, () => _hskWords(ch)),
-        _ when !cp.grammarDone => (copy.nextGrammar, () => _hskGrammar(ch)),
-        _ => (copy.nextMission, () => _hskMission(ch)),
-      },
-      detail: locked || cp.state == ChapterState.testOut ? null : () => _openHskChapterSheet(context, cp),
-      jump: _selectedLv > app.lm.baseLevel()
-          ? (copy.realmJumpBtn, () => _openRealmJumpSheet(context))
-          : (cp.state == ChapterState.active
-                ? (app.calm.skipChapter, () => _openChapterTestOut(context, ch))
-                : (locked ? (copy.realmJumpBtn, () => _openRealmJumpSheet(context)) : null)),
-      term: _term(cp.mastered, _selectedLv > app.lm.baseLevel() || locked),
+          : [for (var k = 0; k < stages; k++) cp.learned || passed & (1 << k) != 0 ? 2 : (k == at ? 1 : 0)],
+      line: test
+          ? app.calm.testOutLine
+          : look == SealLook.good
+          ? m.good
+          : plain
+          ? (cp.state == ChapterState.credited ? m.below : m.skipped)
+          : cp.learned || at == null
+          ? (finished && !due && back > 0 ? m.backIn(back) : copy.stepsAll(stages))
+          : copy.stepAt(at + 1, stages, '${t.lsSt[at]}'),
+      go: test
+          ? (m.testGo, () => _openChapterTestOut(context, ch, locked: true))
+          : !finished || due
+          ? (lessonCta(app, ch.id).$1, () => LessonNav.open(app, ch.id, revisit: lessonCta(app, ch.id).$2))
+          : (copy.againWords, () => _hskWords(ch)),
+      detail: test ? null : () => _openHskChapterSheet(context, cp),
+      jump: cp.state == ChapterState.active ? (app.calm.skipChapter, () => _openChapterTestOut(context, ch)) : null,
+      term: _term(cp.mastered && cp.learned),
     );
   }
 
   /// the plain names on the card, each explained once (v2.1)
-  String? _term(bool done, bool jump) {
-    if (jump && TermHelp.show(app, TermHelp.jump)) return TermHelp.text(app, TermHelp.jump);
-    if (done && TermHelp.show(app, TermHelp.done)) return TermHelp.text(app, TermHelp.done);
-    return null;
-  }
+  String? _term(bool done) => done && TermHelp.show(app, TermHelp.done) ? TermHelp.text(app, TermHelp.done) : null;
 
   // ---- Stage 0 ----
+  void _toHsk1() {
+    if (mounted) _selectHsk(1);
+  }
+
   _View _stage0View(BuildContext context, Pal p, SyllabusCopy copy) {
     final flags = SyllabusEngine.stage0Flags(app);
     final doneN = SyllabusEngine.stage0DoneCount(app);
@@ -751,7 +545,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         ? ChapterState.done
         : ((i == 0 || flags[i - 1]) ? ChapterState.active : ChapterState.locked);
     final states = [for (var i = 0; i < n; i++) st(i)];
-    final open = _openIndex(states);
+    final open = _openIndex(states).clamp(0, n - 1);
     final picked = _pick == null ? -1 : int.tryParse(_pick!.replaceFirst('s0-', '')) ?? -1;
     final sel = picked >= 0 && picked < n ? picked : open;
     final ready = credited || doneN >= n;
@@ -767,7 +561,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       gateZh: 'HSK 1',
       gateLabel: copy.gateHsk1,
       gateReady: ready,
-      onGate: ready ? () => _level(() => _selectedLv = 1) : () => app.toast(copy.lockedLabel),
+      onGate: ready ? _toHsk1 : () => app.toast(app.mapc.locked(copy.stage0Lesson(n - 1).$1)),
       stations: [
         for (var i = 0; i < n; i++)
           ScrollStation(
@@ -780,7 +574,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
             selected: i == sel,
             onTap: () {
               if (i == sel && states[i] != ChapterState.locked) {
-                openStage0LessonSheet(context, i);
+                openStage0Lesson(context, i, onHsk1: _toHsk1);
               } else {
                 setState(() => _pick = 's0-$i');
               }
@@ -789,7 +583,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       ],
     );
     final top = <Widget>[
-      if (!credited)
+      if (!ready)
         Row(
           children: [
             Expanded(child: Text(copy.stage0Header, style: F.s(14, w: FontWeight.w700, c: p.fg))),
@@ -799,8 +593,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
               height: 48,
               onTap: () {
                 SyllabusEngine.skipStage0(app);
-                app.toast(copy.stage0SkippedToast);
-                _level(() => _selectedLv = 1);
+                _toHsk1();
               },
             ),
           ],
@@ -815,8 +608,13 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       card: _ChapterCard(
         title: lesson.$1,
         line: states[sel] == ChapterState.locked ? null : lesson.$2,
-        lockedText: states[sel] == ChapterState.locked ? copy.lockedDesc(copy.stage0Lesson(sel - 1).$1) : null,
-        go: states[sel] == ChapterState.locked ? null : (copy.openLesson, () => openStage0LessonSheet(context, sel)),
+        lockedText: states[sel] == ChapterState.locked ? app.mapc.locked(copy.stage0Lesson(sel - 1).$1) : null,
+        go: ready
+            ? (app.mapc.toHsk1, _toHsk1)
+            : states[sel] == ChapterState.locked
+            ? (app.mapc.toOpen, () => setState(() => _pick = null))
+            : (copy.openLesson, () => openStage0Lesson(context, sel, onHsk1: _toHsk1)),
+        jump: ready ? (copy.openLesson, () => openStage0Lesson(context, sel, onHsk1: _toHsk1)) : null,
       ),
     );
   }
@@ -828,7 +626,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final states = [for (final mp in list) mp.state];
     final open = _openIndex(states);
     final picked = _pick == null ? -1 : list.indexWhere((mp) => mp.mod.id == _pick);
-    final sel = picked >= 0 ? picked : open;
+    final sel = _pick == _gate ? list.length : (picked >= 0 ? picked : open);
     final notes = <int, ScrollNote>{};
     for (var ph = 0; ph < 4; ph++) {
       final inPh = list.where((mp) => mp.mod.phase == ph).toList();
@@ -856,7 +654,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       gateZh: '考',
       gateLabel: copy.realmExamGateBct,
       gateReady: examReady,
-      onGate: () => _openRealmExamPopover(context, examReady, bct: true),
+      gateSelected: sel == list.length,
+      onGate: () => setState(() => _pick = _gate),
       notes: notes,
       stations: [
         for (var i = 0; i < list.length; i++)
@@ -868,14 +667,15 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
             return ScrollStation(
               zh: hanNum(mod.index),
               label: '${mod.index}. $title',
-              aria: '${copy.moduleN(mod.index)}, $title, ${_stateWord(copy, mp.state)}, ${copy.placeAt(sceneName(scene, app.lang))}',
+              aria: '${copy.moduleN(mod.index)}, $title, ${_stateWord(copy, mp.state, mp.learned ? SealLook.learned : SealLook.skipped)}, ${copy.placeAt(sceneName(scene, app.lang))}',
               state: mp.state,
+              look: mp.learned ? SealLook.learned : SealLook.skipped,
               phase: mod.phase,
               scene: scene,
               selected: i == sel,
               onTap: () {
                 if (i == sel) {
-                  _onTapBctNode(context, mp, i > 0 ? list[i - 1].mod : null);
+                  _onTapBctNode(context, mp);
                 } else {
                   setState(() => _pick = mod.id);
                 }
@@ -884,79 +684,82 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
           }(),
       ],
     );
-    final mp = list[sel];
-    final mod = mp.mod;
     return (
       tag: tag,
       done: list.where((mp) => mp.mastered).length,
       total: list.length,
       scroll: scroll,
       top: const [],
-      card: _ChapterCard(
+      card: sel == list.length ? _bctGateCard(list) : _bctCard(context, copy, list, sel),
+    );
+  }
+
+  /// the BCT rank exam: how many words are missing, or the way to it (never HSK's change-level test)
+  Widget _bctGateCard(List<BctModuleProgress> list) {
+    final m = app.mapc, i = app.bctInfo;
+    final last = list.where((x) => !x.mastered).firstOrNull ?? list.lastOrNull;
+    return _ChapterCard(
+      title: m.bctGate,
+      line: i.waitExam ? m.bctReady(i.examBook.toUpperCase()) : (i.toNext == 0 ? m.bctTop : m.bctNeed(i.toNext)),
+      go: i.waitExam || last == null || i.toNext == 0
+          ? (m.bctGo, () => app.go('exam'))
+          : (SyllabusCopy(app.lang).trainVocab, () => _bctWords(last.mod)),
+    );
+  }
+
+  /// a module is learnt like a chapter: its button opens its lesson, its bar is the lesson's stages
+  Widget _bctCard(BuildContext context, SyllabusCopy copy, List<BctModuleProgress> list, int sel) {
+    final mp = list[sel], mod = mp.mod, m = app.mapc;
+    const stages = LessonMarks.stages;
+    if (mp.state == ChapterState.locked) {
+      return _ChapterCard(
         title: mod.titleOf(app.lang),
-        lockedText: mp.state == ChapterState.locked ? copy.lockedDesc(sel > 0 ? list[sel - 1].mod.titleOf(app.lang) : '') : null,
-        steps: mp.state == ChapterState.locked || mp.state == ChapterState.testOut
-            ? const []
-            : () {
-                final done = [mp.wordsDone, mp.grammarDone, mp.missionDone];
-                final at = done.indexOf(false);
-                return [for (var k = 0; k < 3; k++) done[k] || mp.mastered ? 2 : (k == at ? 1 : 0)];
-              }(),
-        line: switch (mp.state) {
-          ChapterState.testOut => app.calm.testOutLine,
-          ChapterState.locked => null,
-          _ => copy.pillWords(mp.wordsHeld, mp.wordsTotal),
-        },
-        go: switch (mp.state) {
-          ChapterState.testOut => (copy.testOutGo, () => _openBctTestOut(context, mod)),
-          ChapterState.locked => null,
-          _ when mp.mastered => (copy.againWords, () => _bctWords(mod)),
-          _ when !mp.wordsDone => (copy.nextWords, () => _bctWords(mod)),
-          _ when !mp.grammarDone => (copy.nextGrammar, () => _bctGrammar(mod)),
-          _ => (copy.nextMission, () => _bctMission(mod)),
-        },
-        detail: mp.state == ChapterState.locked || mp.state == ChapterState.testOut
-            ? null
-            : () => _openBctModuleSheet(context, mp),
-        jump: mp.state == ChapterState.active ? (app.calm.skipChapter, () => _openBctTestOut(context, mod)) : null,
-      ),
+        lockedText: m.locked(sel > 0 ? list[sel - 1].mod.titleOf(app.lang) : ''),
+        go: (m.toOpen, () => setState(() => _pick = null)),
+      );
+    }
+    final passed = LessonMarks.passedStages(app, mod.id);
+    final at = [for (var k = 0; k < stages; k++) k].where((k) => passed & (1 << k) == 0).firstOrNull;
+    final test = mp.state == ChapterState.testOut;
+    final plain = mp.mastered && !mp.learned && passed == 0;
+    return _ChapterCard(
+      title: mod.titleOf(app.lang),
+      steps: test || plain
+          ? const []
+          : [for (var k = 0; k < stages; k++) mp.learned || passed & (1 << k) != 0 ? 2 : (k == at ? 1 : 0)],
+      line: test
+          ? app.calm.testOutLine
+          : plain
+          ? m.skipped
+          : mp.learned || at == null
+          ? copy.stepsAll(stages)
+          : copy.stepAt(at + 1, stages, '${app.t.lsSt[at]}'),
+      go: test
+          ? (m.testGo, () => _openBctTestOut(context, mod, locked: true))
+          : LessonMarks.finished(app, mod.id)
+          ? (copy.againWords, () => _bctWords(mod))
+          : (lessonCta(app, mod.id).$1, () => LessonNav.open(app, mod.id)),
+      detail: test ? null : () => _openBctModuleSheet(context, mp),
+      jump: mp.state == ChapterState.active ? (app.calm.skipChapter, () => _openBctTestOut(context, mod)) : null,
     );
   }
 
   // ---- Interactive Popovers & Sheets ----
-  void _onTapHskNode(BuildContext context, ChapterProgress cp, SyllabusChapter? prev) {
-    final copy = SyllabusCopy(app.lang);
+  void _onTapHskNode(BuildContext context, ChapterProgress cp) {
     if (cp.state == ChapterState.testOut) {
-      _openChapterTestOut(context, cp.ch);
+      _openChapterTestOut(context, cp.ch, locked: true);
       return;
     }
-    if (cp.state == ChapterState.locked) {
-      _openSimplePopover(
-        context,
-        badge: copy.lockedLabel,
-        title: '${cp.ch.index}. ${cp.ch.titleOf(app.lang)}',
-        body: copy.lockedDesc(prev?.titleOf(app.lang) ?? ''),
-      );
-      return;
-    }
+    if (cp.state == ChapterState.locked) return; // its card says what opens it
     _openHskChapterSheet(context, cp);
   }
 
-  void _onTapBctNode(BuildContext context, BctModuleProgress mp, BctModule? prev) {
-    final copy = SyllabusCopy(app.lang);
+  void _onTapBctNode(BuildContext context, BctModuleProgress mp) {
     if (mp.state == ChapterState.testOut) {
-      _openBctTestOut(context, mp.mod);
+      _openBctTestOut(context, mp.mod, locked: true);
       return;
     }
-    if (mp.state == ChapterState.locked) {
-      _openSimplePopover(
-        context,
-        badge: copy.lockedLabel,
-        title: 'M${mp.mod.index} · ${mp.mod.titleOf(app.lang)}',
-        body: copy.lockedDesc(prev?.titleOf(app.lang) ?? ''),
-      );
-      return;
-    }
+    if (mp.state == ChapterState.locked) return;
     _openBctModuleSheet(context, mp);
   }
 
@@ -988,46 +791,23 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     );
   }
 
-  void _openChapterTestOut(BuildContext context, SyllabusChapter ch) {
-    final qs = SyllabusEngine.buildChapterTestOut(app, ch, count: 8);
-    if (qs.isEmpty) {
-      SyllabusEngine.passChapterTestOut(app, ch);
-      setState(() {});
-      return;
-    }
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        settings: const RouteSettings(name: 'syllabus_testout'),
-        builder: (_) => _TestOutPage(
-          questions: qs,
-          onPass: () {
-            SyllabusEngine.passChapterTestOut(app, ch);
-            if (mounted) setState(() {});
-          },
-        ),
-      ),
-    );
-  }
+  void _openChapterTestOut(BuildContext context, SyllabusChapter ch, {bool locked = false}) => openSkipTest(
+    context,
+    SkipTest.chapter(ch),
+    passed: _next,
+    learn: locked ? null : () => LessonNav.open(app, ch.id),
+  );
 
-  void _openBctTestOut(BuildContext context, BctModule mod) {
-    final qs = SyllabusEngine.buildBctTestOut(app, mod, count: 8);
-    if (qs.isEmpty) {
-      SyllabusEngine.passBctModuleTestOut(app, mod);
-      setState(() {});
-      return;
-    }
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        settings: const RouteSettings(name: 'syllabus_testout'),
-        builder: (_) => _TestOutPage(
-          questions: qs,
-          onPass: () {
-            SyllabusEngine.passBctModuleTestOut(app, mod);
-            if (mounted) setState(() {});
-          },
-        ),
-      ),
-    );
+  void _openBctTestOut(BuildContext context, BctModule mod, {bool locked = false}) => openSkipTest(
+    context,
+    SkipTest.module(mod),
+    passed: _next,
+    learn: locked ? null : () => LessonNav.open(app, mod.id),
+  );
+
+  /// a chapter was passed: the card goes on to the one that is open now
+  void _next() {
+    if (mounted) setState(() => _pick = null);
   }
 
   void _openCultureChest(BuildContext context, String key, int lv, int phase, {required bool bct}) {
@@ -1048,44 +828,11 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     );
   }
 
-  void _openRealmExamPopover(BuildContext context, bool ready, {required bool bct}) {
-    final copy = SyllabusCopy(app.lang);
-    _openSimplePopover(
-      context,
-      badge: bct ? 'BCT' : '圆满',
-      title: bct ? copy.realmExamGateBct : copy.realmExamGateHsk,
-      body: ready ? copy.realmExamReadyDesc : copy.realmExamWaitDesc,
-      cta: ready ? copy.realmExamGo : copy.realmJumpBtn,
-      onCta: () {
-        Navigator.of(context).pop();
-        if (ready) {
-          app.go(bct ? 'exam' : 'bt');
-        } else {
-          _openRealmJumpSheet(context);
-        }
-      },
-    );
-  }
-
-  void _openRealmJumpSheet(BuildContext context) {
-    final copy = SyllabusCopy(app.lang);
-    final waitDays = SyllabusEngine.realmJumpDaysLeft(app);
-    final canGo = waitDays == 0;
-    _openSimplePopover(
-      context,
-      badge: canGo ? copy.realmJumpBtn : copy.realmJumpWait(waitDays),
-      title: copy.realmJumpTitle,
-      body: copy.realmJumpDesc,
-      cta: canGo ? copy.realmJumpGo : null,
-      onCta: canGo
-          ? () {
-              Navigator.of(context).pop();
-              // the wait is recorded by the placement test when it really begins (ui/tests.dart)
-              app.realmJumpPending = true;
-              app.go('placement');
-            }
-          : null,
-    );
+  /// the change-level test (a learner without a realm gets the placement test itself)
+  void _changeLevel() {
+    // the wait is recorded by the test when it really begins (ui/tests.dart)
+    app.realmJumpPending = true;
+    app.go('placement');
   }
 
   void _openSimplePopover(
@@ -1698,188 +1445,6 @@ class _BctModulePageState extends State<_BctModulePage> {
   }
 }
 
-/// Interactive 8–10 question full-page Chapter Test-Out (>= 80% unlocks the locked chapter).
-class _TestOutPage extends StatefulWidget {
-  final List<TestOutQuestion> questions;
-  final VoidCallback onPass;
-  const _TestOutPage({required this.questions, required this.onPass});
-  @override
-  State<_TestOutPage> createState() => _TestOutPageState();
-}
-
-class _TestOutPageState extends State<_TestOutPage> {
-  int _idx = 0;
-  int _right = 0;
-  bool _finished = false;
-  bool _applied = false;
-
-  void _pick(int optIdx) {
-    if (_finished) return;
-    if (optIdx == widget.questions[_idx].answerIndex) _right++;
-    if (_idx + 1 >= widget.questions.length) {
-      final pct = (_right * 100 / widget.questions.length).round();
-      setState(() => _finished = true);
-      if (pct >= 80 && !_applied) {
-        _applied = true;
-        widget.onPass();
-      }
-    } else {
-      setState(() => _idx++);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    final copy = SyllabusCopy(app.lang);
-    final total = widget.questions.length;
-    final frac = total > 0 ? (_finished ? 1.0 : (_idx + 1) / total) : 1.0;
-
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 14, 6),
-              child: Row(
-                children: [
-                  Press(
-                    onTap: () => Navigator.of(context).pop(),
-                    label: copy.closeBtn,
-                    child: SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Center(child: Icon2(I.back, size: 20, color: p.fg)),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      copy.testOutHeader(_finished ? total : _idx + 1, total),
-                      style: F.s(15, w: FontWeight.w800, c: p.gold),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: frac,
-                  minHeight: 5,
-                  backgroundColor: p.line,
-                  valueColor: AlwaysStoppedAnimation<Color>(p.gold),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(18, 22, 18, 24),
-                    child: _finished
-                        ? _buildResult(p, copy, total)
-                        : _buildQuestion(p, copy, total, widget.questions[_idx]),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuestion(Pal p, SyllabusCopy copy, int total, TestOutQuestion q) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(q.isPinyin ? copy.testOutPromptPinyin : copy.testOutPromptMeaning, style: F.s(13.5, w: FontWeight.w600, c: p.soft)),
-      const SizedBox(height: 12),
-      Container(
-        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
-        decoration: BoxDecoration(
-          color: p.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: p.line),
-        ),
-        child: Column(
-          children: [
-            Text(q.prompt, locale: const Locale('zh', 'CN'), style: F.s(34, family: F.hz, w: FontWeight.w700, c: p.fg)),
-            if (q.sub.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(q.sub, style: F.s(15, c: p.soft)),
-            ],
-          ],
-        ),
-      ),
-      const SizedBox(height: 18),
-      for (var i = 0; i < q.options.length; i++) ...[
-        if (i > 0) const SizedBox(height: 10),
-        Press(
-          onTap: () => _pick(i),
-          label: q.options[i],
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 54),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: p.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: p.line),
-            ),
-            alignment: Alignment.centerLeft,
-            child: Text(q.options[i], style: F.s(15, w: FontWeight.w700, c: p.fg)),
-          ),
-        ),
-      ],
-      const SizedBox(height: 16),
-      Text(copy.testOutNeed, textAlign: TextAlign.center, style: F.s(12.5, c: p.soft)),
-    ],
-  );
-
-  Widget _buildResult(Pal p, SyllabusCopy copy, int total) {
-    final pct = (total > 0 ? (_right * 100 / total).round() : 0);
-    final pass = pct >= 80;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: pass ? Pal.sealRedA : p.surface,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            alignment: Alignment.center,
-            child: Text(pass ? '破' : '再', style: F.s(26, family: F.hz, w: FontWeight.w800, c: pass ? Pal.sealInk : p.soft)),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(pass ? copy.testOutPass(pct) : copy.testOutFail(pct), textAlign: TextAlign.center, style: F.s(18, w: FontWeight.w800, c: p.fg)),
-        const SizedBox(height: 8),
-        Text(pass ? copy.testOutPassDesc : copy.testOutFailDesc, textAlign: TextAlign.center, style: F.s(13.5, c: p.soft, h: 1.5)),
-        const SizedBox(height: 24),
-        Press(
-          onTap: () => Navigator.of(context).pop(),
-          label: copy.closeBtn,
-          child: Container(
-            height: 50,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: p.sky.primary, borderRadius: BorderRadius.circular(16)),
-            child: Text(copy.closeBtn, style: F.s(14, w: FontWeight.w800, c: p.sky.onPrimary)),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// the five skills as bars (the Soul Sea's progress card and the BCT statistics)
 class SkillBars extends StatelessWidget {
   const SkillBars({super.key});
@@ -2036,8 +1601,7 @@ Future<void> _bctMission(BctModule mod) async {
     dailyStart = mod.id;
     app.go('dailytalk');
   } else {
-    SyllabusEngine.markMissionDone(app, mod.id);
-    app.go('talk');
+    app.toast(app.mapc.noTalk);
   }
 }
 
@@ -2049,12 +1613,16 @@ class _ChapterCard extends StatelessWidget {
   final List<int> steps; // 2 done, 1 to do now, 0 later
   final (String, VoidCallback)? go, jump;
   final VoidCallback? detail;
+
+  /// how much of the level is known, with the line where the breakthrough opens
+  final double? share;
   const _ChapterCard({
     required this.title,
     this.line,
     this.lockedText,
     this.term,
     this.steps = const [],
+    this.share,
     required this.go,
     this.detail,
     this.jump,
@@ -2116,6 +1684,10 @@ class _ChapterCard extends StatelessWidget {
                             label: '$title, ${app.calm.openChapter}',
                             child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: head),
                           ),
+                        if (share != null) ...[
+                          const SizedBox(height: 10),
+                          CutBar(value: share!, cut: .8, label: app.mapc.opens80, color: p.gold),
+                        ],
                         if (steps.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           ExcludeSemantics(

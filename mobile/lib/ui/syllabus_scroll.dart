@@ -18,6 +18,10 @@ import 'stage.dart' show NoPager;
 import 'icons.dart';
 import 'theme.dart';
 
+/// how a finished chapter was finished: learned (a full red seal), skipped by a test or below the learner's level (an
+/// outline), sealed 好 at its revisit (a gold 好 on the corner)
+enum SealLook { learned, skipped, good }
+
 /// one chapter on the scroll
 class ScrollStation {
   final String zh; // the seal's text: the chapter's number in hanzi
@@ -27,6 +31,8 @@ class ScrollStation {
   final int phase; // 0..3
   final Scene scene;
   final bool selected;
+  final SealLook look;
+  final bool due; // its revisit is due: a small 回
   final VoidCallback onTap;
   const ScrollStation({
     required this.zh,
@@ -36,6 +42,8 @@ class ScrollStation {
     required this.phase,
     required this.scene,
     required this.selected,
+    this.look = SealLook.learned,
+    this.due = false,
     required this.onTap,
   });
 }
@@ -169,9 +177,11 @@ class HandScroll extends StatefulWidget {
   final List<String> phaseZh; // 初期 …, in the brush
   final List<String> phaseNames; // read by TalkBack
   final String gateZh, gateLabel;
-  final bool gateReady;
+  final bool gateReady, gateSelected;
   final VoidCallback onGate;
   final String label;
+
+  /// the chapter it opens on; past the last one = the gate
   final int focus;
 
   /// the painting's height; the Chapter Map gives it the room between its head and its card
@@ -186,6 +196,7 @@ class HandScroll extends StatefulWidget {
     required this.gateZh,
     required this.gateLabel,
     required this.gateReady,
+    this.gateSelected = false,
     required this.onGate,
     required this.label,
     required this.focus,
@@ -216,6 +227,48 @@ class HandScrollState extends State<HandScroll> {
     );
   }
 
+  /// where the scroll rests so that the chosen chapter stands in it with its name, and the next one's name too when
+  /// there is room for both ([_namesNext]); nothing is cut at the edge
+  double _rest(_Lay l, int i, double view) {
+    final max = math.max(0.0, l.width - view);
+    if (l.st.isEmpty) return 0;
+    if (i >= l.st.length) return (l.gateX - view / 2).clamp(0.0, max);
+    final x = l.st[i].dx;
+    var at = x - view * .42;
+    if (_namesNext(l, i, view)) at = math.max(at, l.st[i + 1].dx + _side - view);
+    return at.clamp(0.0, max);
+  }
+
+  /// half a name and the shade of the roller
+  static const _side = 52.0 + 14;
+  bool _namesNext(_Lay l, int i, double view) =>
+      i >= 0 && i + 1 < l.st.length && l.st[i + 1].dx - l.st[i].dx + 2 * _side <= view;
+
+  /// rolls to the chapter [i] (past the last one: the gate)
+  void showStation(int i) {
+    final c = _c, l = _lay;
+    if (c == null || l == null || !c.hasClients) return;
+    final to = _rest(l, i, c.position.viewportDimension);
+    if (motion(context, MD.slow) == Duration.zero) {
+      c.jumpTo(to);
+    } else {
+      c.animateTo(to, duration: motion(context, MD.slow), curve: Curves.easeOutCubic);
+    }
+  }
+
+  @override
+  void didUpdateWidget(HandScroll oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.id != widget.id) return;
+    int sel(HandScroll w) => w.gateSelected ? w.stations.length : w.stations.indexWhere((s) => s.selected);
+    final now = sel(widget);
+    if (now >= 0 && now != sel(oldWidget)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showStation(now);
+      });
+    }
+  }
+
   @override
   void dispose() {
     _c?.dispose();
@@ -233,9 +286,7 @@ class HandScrollState extends State<HandScroll> {
         if (_for != widget.id || _c == null) {
           final old = _c;
           if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
-          final f = widget.stations.isEmpty ? 0.0 : lay.st[widget.focus.clamp(0, widget.stations.length - 1)].dx;
-          final max = math.max(0.0, lay.width - view);
-          _c = ScrollController(initialScrollOffset: (f - view * .42).clamp(0.0, max));
+          _c = ScrollController(initialScrollOffset: _rest(lay, widget.focus, view));
           _for = widget.id;
         }
         return Semantics(
@@ -284,7 +335,7 @@ class HandScrollState extends State<HandScroll> {
                                 ),
                                 for (final e in lay.phases.entries) _phaseTitle(sp, e.key, e.value.$1),
                                 for (var i = 0; i < widget.stations.length; i++)
-                                  _station(sp, widget.stations[i], lay.st[i], named: i == _at || i == _at + 1),
+                                  _station(sp, widget.stations[i], lay.st[i], named: i == _at || i == _at + 1 && _namesNext(lay, _at, view)),
                                 for (final e in widget.notes.entries)
                                   if (lay.noteX[e.key] != null) _note(sp, e.value, lay.noteX[e.key]!),
                                 _gate(sp, lay),
@@ -381,7 +432,7 @@ class HandScrollState extends State<HandScroll> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Seal(state: s.state, zh: s.zh, sp: sp, selected: s.selected),
+          _Seal(state: s.state, look: s.look, due: s.due, zh: s.zh, sp: sp, selected: s.selected),
           if (named) const SizedBox(height: 7),
           if (named) Compact(
             max: 1.15,
@@ -487,6 +538,9 @@ class HandScrollState extends State<HandScroll> {
             width: 50,
             height: 50,
             alignment: Alignment.center,
+            foregroundDecoration: widget.gateSelected && !widget.gateReady
+                ? BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: sp.seal, width: 3))
+                : null,
             decoration: BoxDecoration(
               color: widget.gateReady ? sp.seal : sp.plate,
               borderRadius: BorderRadius.circular(8),
@@ -511,7 +565,11 @@ class HandScrollState extends State<HandScroll> {
             max: 1.15,
             child: Container(
               padding: const EdgeInsets.fromLTRB(6, 2, 6, 3),
-              decoration: BoxDecoration(color: sp.plate, borderRadius: BorderRadius.circular(6)),
+              decoration: BoxDecoration(
+                color: sp.plate,
+                borderRadius: BorderRadius.circular(6),
+                border: widget.gateSelected ? Border(bottom: BorderSide(color: sp.accent, width: 3)) : null,
+              ),
               child: Text(
                 widget.gateLabel,
                 maxLines: 2,
@@ -530,10 +588,12 @@ class HandScrollState extends State<HandScroll> {
 /// a chapter's seal: red and stamped once finished, wet ink while open, 破 to test out, pencil while locked
 class _Seal extends StatelessWidget {
   final ChapterState state;
+  final SealLook look;
+  final bool due;
   final String zh;
   final ScrollPal sp;
   final bool selected;
-  const _Seal({required this.state, required this.zh, required this.sp, required this.selected});
+  const _Seal({required this.state, this.look = SealLook.learned, this.due = false, required this.zh, required this.sp, required this.selected});
   @override
   Widget build(BuildContext context) {
     const size = 50.0;
@@ -552,6 +612,21 @@ class _Seal extends StatelessWidget {
       child: Text(s, maxLines: 1, softWrap: false, textScaler: TextScaler.noScaling, style: st),
     );
     final Widget seal = switch (state) {
+      // skipped by a test, or below the learner's level: the outline of a seal, not the seal itself
+      ChapterState.done || ChapterState.credited when look == SealLook.skipped => Transform.rotate(
+        angle: (zh.hashCode.isEven ? 4 : -5) * math.pi / 180,
+        child: Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: sp.plate,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: sp.sealText, width: 2),
+          ),
+          child: glyph(zh, han(sp.sealText)),
+        ),
+      ),
       ChapterState.done || ChapterState.credited => Transform.rotate(
         angle: (zh.hashCode.isEven ? 4 : -5) * math.pi / 180,
         child: Container(
@@ -610,7 +685,35 @@ class _Seal extends StatelessWidget {
         ),
       ),
     };
-    return SizedBox(width: size + 20, height: size + 12, child: Center(child: seal));
+    // a corner mark: 回 its revisit is due, 好 sealed at its revisit
+    final mark = due ? '回' : (look == SealLook.good && (state == ChapterState.done || state == ChapterState.credited) ? '好' : null);
+    return SizedBox(
+      width: size + 20,
+      height: size + 12,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          seal,
+          if (mark != null)
+            Positioned(
+              right: -1,
+              top: -3,
+              child: Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: due ? sp.plate : sp.gold,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: due ? sp.sealText : sp.silk, width: due ? 1.8 : 2),
+                ),
+                child: glyph(mark, han(due ? sp.sealText : const Color(0xFF3A2A12), fs: 14)),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

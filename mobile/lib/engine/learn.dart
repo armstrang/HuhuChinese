@@ -2232,6 +2232,20 @@ class LM {
     });
   }
 
+  /// the change-level test of a learner who has a realm (the Chapter Map, once in 14 days): it can only lift the realm,
+  /// never lower it, and leaves the placement's own retake alone. True when it did.
+  bool placementJump(PtResult res) {
+    final r = math.min(6, res.m + 1);
+    noteTest();
+    if (r <= realm()) return false;
+    setRealm(r, 'test', {
+      'm': res.m,
+      'per': res.per,
+      'th': [r2(res.mean), r2(math.max(0.15, res.sd))],
+    });
+    return true;
+  }
+
   // ---------------------------------------------------------------- what the placement test says about words
   List<double>? testTh() {
     final i = lvInfo;

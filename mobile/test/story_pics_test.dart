@@ -83,7 +83,7 @@ Future<void> _open(WidgetTester t, _Look k, int s6, {bool voice = false, bool sh
   if (voice) app.ttsTest = true;
   app.note['back'] = app.lm.today();
   if (!revisit) app.note['sl'] = {id: (LessonMark(d: app.lm.today(), st: 0)..s6 = s6).toJson()};
-  app.note['sy_lv'] = int.parse(id[1]);
+  app.mapLv = int.parse(id[1]);
   app.go(sheet ? 'syllabus' : 'lesson');
   await t.pumpWidget(const XueCiApp());
   await _pumps(t);

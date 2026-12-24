@@ -1,11 +1,9 @@
 import 'app.dart';
 
-/// The interface's plain names (v2.1, Josh's content review): "Pindah level" for the
-/// level test, "Selesai" for a finished chapter; the cultivation words stay in realms and seals, not on buttons. Each
+/// The interface's plain names (v2.1, Josh's content review): "Selesai" for a finished chapter; the cultivation words stay in realms and seals, not on buttons. Each
 /// name gets a one-line explanation under it the first time it is on screen; it stays for that run of the app and
 /// is not shown again. The names explained are kept in `note['tm']` (no new progress key).
 class TermHelp {
-  static const jump = 'jump';
   static const done = 'done';
 
   /// explained during this run: the line stays until the app starts again
@@ -23,10 +21,7 @@ class TermHelp {
     return true;
   }
 
-  static String text(App a, String term) => switch (term) {
-    jump => a.t.termJump,
-    _ => a.t.termDone,
-  };
+  static String text(App a, String term) => a.t.termDone;
 
   /// for tests: forget this run's lines
   static void reset() => _now.clear();

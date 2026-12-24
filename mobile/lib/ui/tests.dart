@@ -41,6 +41,10 @@ import 'live.dart' show LiveFit, liveWidth;
 PtState? _pt;
 Item? _ptIt;
 PtResult? _ptRes;
+
+/// this placement is the Chapter Map's change-level test: it only lifts the realm ([LM.placementJump])
+bool _ptJump = false;
+bool _ptRose = true;
 Trib? _bt;
 TribResult? _btRes;
 
@@ -53,6 +57,8 @@ void leaveTest() {
   _pt = null;
   _ptIt = null;
   _ptRes = null;
+  _ptJump = false;
+  _ptRose = true;
   _bt = null;
   _btRes = null;
 }
@@ -68,6 +74,8 @@ void _own() {
   _pt = null;
   _ptIt = null;
   _ptRes = null;
+  _ptJump = false;
+  _ptRose = true;
   _bt = null;
   _btRes = null;
 }
@@ -522,9 +530,17 @@ class _PlacementScreenState extends State<PlacementScreen> {
     super.dispose();
   }
 
+  /// which way in is open: the first test, its retake, or the Chapter Map's change-level test of a learner who has a
+  /// realm already (its own 14 days, and one test a week like every other)
+  String? _way() => app.realmJumpPending && app.lm.realm() >= 1
+      ? (SyllabusEngine.canRealmJump(app) ? 'jump' : null)
+      : app.lm.ptOpen();
+
   void _begin() {
-    final o = app.lm.ptOpen();
-    if (o == 'first' || o == 'retake') {
+    final o = _way();
+    _ptJump = o == 'jump';
+    _ptRose = true;
+    if (o == 'first' || o == 'retake' || o == 'jump') {
       app.lm.ptTts = app.ttsOK;
       _pt = app.lm.ptStart();
       // the Syllabus Map's change-level test: its 14-day wait starts now, not when its button was tapped
@@ -582,8 +598,12 @@ class _PlacementScreenState extends State<PlacementScreen> {
     _tm?.cancel();
     final lm = app.lm;
     final r = _ptRes = lm.ptResult(_pt!);
-    lm.placementDone(r);
-    Hx.seal();
+    if (_ptJump) {
+      _ptRose = lm.placementJump(r);
+    } else {
+      lm.placementDone(r);
+    }
+    if (_ptRose) Hx.seal();
     app.runner.reset();
     final l = lm.baseLevel();
     if (l != app.level) {
@@ -591,7 +611,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
     } else {
       app.changed();
     }
-    app.toast(app.t.ptDone(app.rn[lm.realm()]));
+    if (_ptRose) app.toast(app.t.ptDone(app.rn[lm.realm()]));
     if (mounted) setState(() {});
   }
 
@@ -645,10 +665,10 @@ class _PlacementScreenState extends State<PlacementScreen> {
               const SizedBox(height: 6),
               Semantics(
                 header: true,
-                child: Text(d.startAt('HSK $lv'), textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.3)),
+                child: Text(!_ptRose ? 'HSK $lv' : d.startAt('HSK $lv'), textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.3)),
               ),
               const SizedBox(height: 4),
-              Text(r.m > 0 ? d.knownTo(r.m) : d.fromStart, textAlign: TextAlign.center, style: F.s(17, c: p.soft, h: 1.4)),
+              Text(!_ptRose ? app.mapc.jumpStay(lv) : (r.m > 0 ? d.knownTo(r.m) : d.fromStart), textAlign: TextAlign.center, style: F.s(17, c: p.soft, h: 1.4)),
             ],
           ),
         ),
@@ -713,7 +733,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
     List<Widget> body;
     if (_ptRes != null) return _placed(context, _ptRes!);
     if (_pt == null) {
-      final o = lm.ptOpen();
+      final o = _way();
       if (o == 'wait') {
         body = [lockedCard(context)];
       } else if (o == null) {
@@ -728,11 +748,12 @@ class _PlacementScreenState extends State<PlacementScreen> {
         ];
       } else {
         final d = app.dna;
+        final jump = o == 'jump';
         return CalmPage(
-          title: t.ptT,
+          title: jump ? app.mapc.jumpT : t.ptT,
           bottom: BottomAct(label: t.ptBegin, onTap: _begin),
           children: [
-            SkySay('${d.qs(LM.ptN)}\n${d.about(15)}', sub: d.startsYou),
+            SkySay('${d.qs(LM.ptN)}\n${d.about(15)}', sub: jump ? app.mapc.jumpD : d.startsYou),
             CalmList([
               CalmRow(han: '选', title: d.ptPick, sub: d.ptPickD),
               if (app.ttsOK) CalmRow(han: '听', title: d.ptEar),
@@ -741,7 +762,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
             const SizedBox(height: 14),
             _quiet(context, d.ptClock),
             if (!app.ttsOK) _quiet(context, t.ptNoTts),
-            _quiet(context, o == 'retake' ? t.ptRetakeNote(app.dateS(app.tDate(lm.ptRetakeUntil()))) : d.ptOnce),
+            _quiet(context, jump ? app.mapc.jumpRule : (o == 'retake' ? t.ptRetakeNote(app.dateS(app.tDate(lm.ptRetakeUntil()))) : d.ptOnce)),
           ],
         );
       }
@@ -764,7 +785,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
       }
       final n = _pt!.items.length;
       return _QPage(
-        title: t.ptT,
+        title: _ptJump ? app.mapc.jumpT : t.ptT,
         head: (context) => [
         Padding(
           padding: const EdgeInsets.only(bottom: 4),

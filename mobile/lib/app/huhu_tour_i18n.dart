@@ -148,23 +148,23 @@ class HuhuTourCopy {
     'syllabus' => [
       HuhuTourStep(
         anchorId: 'syllabus.levels',
-        title: _t('Pilih Tahap 0–HSK 6 & Tes Pindah Level', 'Stage 0–HSK 6 & Level Jump', 'เลือกขั้น 0–HSK 6 และสอบเปลี่ยนระดับ', 'Chọn Giai đoạn 0–HSK 6 & Thi đổi cấp'),
+        title: _t('Pilih level', 'Pick a level', 'เลือกระดับ', 'Chọn cấp'),
         body: _t(
-          'Pemula mulai dari Tahap 0 (nada & aksara). Sudah punya dasar? Ketuk level yang lebih tinggi, lalu Pindah level.',
-          'Beginners start at Stage 0 (tones & characters). Already have a base? Tap a higher level, then Change level.',
-          'ผู้เริ่มต้นเริ่มที่ขั้น 0 (เสียงวรรณยุกต์) ถ้ามีพื้นฐานแล้ว แตะระดับที่สูงกว่า แล้วแตะเปลี่ยนระดับ',
-          'Người mới bắt đầu từ Giai đoạn 0 (thanh điệu & chữ Hán). Đã có nền tảng? Chạm cấp cao hơn rồi chọn Đổi cấp.',
+          'Pemula mulai dari Tahap 0 (nada & aksara). Sudah punya dasar? Ketuk level yang lebih tinggi, lalu Tes pindah level.',
+          'Beginners start at Stage 0 (tones & characters). Already have a base? Tap a higher level, then Change-level test.',
+          'ผู้เริ่มต้นเริ่มที่ขั้น 0 (เสียงวรรณยุกต์) ถ้ามีพื้นฐานแล้ว แตะระดับที่สูงกว่า แล้วแตะสอบเปลี่ยนระดับ',
+          'Người mới bắt đầu từ Giai đoạn 0 (thanh điệu & chữ Hán). Đã có nền tảng? Chạm cấp cao hơn rồi chọn Thi đổi cấp.',
         ),
         gatePose: true,
       ),
       HuhuTourStep(
         anchorId: 'syllabus.scroll',
-        title: _t('Gulungan Bab & Uji Loncat 破', 'Chapter Scroll & 破 Test-Out', 'ม้วนบทเรียนและสอบข้ามบท 破', 'Cuộn bài học & Thi nhảy bài 破'),
+        title: _t('Gulungan bab', 'The chapter scroll', 'ม้วนบทเรียน', 'Cuộn bài học'),
         body: _t(
-          'Ketuk titik bab di gulungan ini. Tiap bab punya 3 pilar wajib: Kosakata, Tata Bahasa, dan Misi Dialog — atau pecahkan segel lewat Uji Loncat 破.',
-          'Tap any chapter node on this scroll. Each chapter pairs Vocabulary, Grammar, and a Dialogue Mission — or break the seal via 破 Test-Out.',
-          'แตะบทเรียนบนม้วนนี้ แต่ละบทมี 3 แกนหลัก: คำศัพท์ ไวยากรณ์ และบทสนทนา หรือสอบข้ามบท 破 ได้เลย',
-          'Chạm từng bài trên cuộn này. Mỗi bài gồm 3 trụ cột: Từ vựng, Ngữ pháp và Hội thoại — hoặc thi nhảy bài 破.',
+          'Ketuk satu cap untuk melihat babnya. Tiap bab punya enam langkah. Cap 破 artinya bab itu bisa dilewati dengan tes singkat.',
+          'Tap a seal to see its chapter. Each chapter has six steps. A 破 seal means you can skip that chapter with a short test.',
+          'แตะตราเพื่อดูบทนั้น แต่ละบทมีหกขั้น ตรา 破 คือบทที่ข้ามได้ด้วยแบบทดสอบสั้นๆ',
+          'Chạm một con dấu để xem bài đó. Mỗi bài có sáu bước. Dấu 破 nghĩa là bạn có thể bỏ qua bài bằng một bài thi ngắn.',
         ),
       ),
       HuhuTourStep(

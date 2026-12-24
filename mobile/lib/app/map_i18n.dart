@@ -1,0 +1,204 @@
+/// 4-language (id, en, th, vi) copy of the Chapter Map after its audit (Josh, 24 Dec 2026): locked chapters, the test
+/// that skips a chapter, Stage 0's lessons, the end of a level, the change-level test.
+library;
+
+import 'speaking_i18n.dart' show spkText;
+
+class MapCopy {
+  final String lang;
+  const MapCopy(this.lang);
+  String _t(String id, String en, String th, String vi) => spkText(lang, id, en, th, vi);
+
+  // ---- a locked chapter
+  String locked(String before) => _t(
+    'Terbuka setelah "$before" selesai.',
+    'Opens after "$before" is done.',
+    'เปิดเมื่อจบ "$before"',
+    'Mở khi xong "$before".',
+  );
+  String get toOpen => _t('Ke bab yang terbuka', 'Go to the open chapter', 'ไปบทที่เปิดอยู่', 'Đến bài đang mở');
+  String levelLocked(int lv) => _t(
+    'HSK $lv terbuka setelah kamu naik level. Kalau sudah bisa, langsung ambil tesnya.',
+    'HSK $lv opens when you move up a level. If you already know it, take the test.',
+    'HSK $lv เปิดเมื่อคุณเลื่อนระดับ ถ้ารู้แล้ว สอบได้เลย',
+    'HSK $lv mở khi bạn lên cấp. Nếu đã biết, hãy làm bài thi luôn.',
+  );
+  String jumpWait(int days) => _t('Tes berikutnya $days hari lagi', 'Next test in $days days', 'สอบได้อีกใน $days วัน', 'Thi lại sau $days ngày');
+
+  // ---- the change-level test
+  String get jumpT => _t('Tes pindah level', 'Change-level test', 'สอบเปลี่ยนระดับ', 'Thi đổi cấp');
+  String get jumpD => _t(
+    'untuk masuk ke level yang pas',
+    'to find the level that fits',
+    'เพื่อเข้าระดับที่เหมาะ',
+    'để vào đúng cấp',
+  );
+  String get jumpRule => _t(
+    'Levelmu tidak akan turun. Tes ini bisa diambil lagi setelah 14 hari.',
+    'Your level will not go down. You can take this test again after 14 days.',
+    'ระดับของคุณจะไม่ลดลง สอบได้อีกครั้งหลัง 14 วัน',
+    'Cấp của bạn sẽ không giảm. Có thể thi lại sau 14 ngày.',
+  );
+  String jumpStay(int lv) => _t(
+    'Belum cukup untuk naik. Kamu tetap di HSK $lv.',
+    'Not enough to move up yet. You stay at HSK $lv.',
+    'ยังไม่พอที่จะเลื่อน คุณยังอยู่ที่ HSK $lv',
+    'Chưa đủ để lên cấp. Bạn vẫn ở HSK $lv.',
+  );
+
+  // ---- a finished chapter
+  String get skipped => _t(
+    'Dilewati lewat tes. Pelajarannya tetap bisa dibuka.',
+    'Skipped by a test. Its lesson is still there for you.',
+    'ข้ามด้วยการสอบ ยังเปิดบทเรียนได้',
+    'Đã bỏ qua bằng bài thi. Vẫn có thể mở bài học.',
+  );
+  String get below => _t(
+    'Di bawah levelmu. Pelajarannya tetap bisa dibuka.',
+    'Below your level. Its lesson is still there for you.',
+    'ต่ำกว่าระดับของคุณ ยังเปิดบทเรียนได้',
+    'Dưới cấp của bạn. Vẫn có thể mở bài học.',
+  );
+  String get good => _t('Sudah dapat cap 好', 'Sealed with 好', 'ได้ตรา 好 แล้ว', 'Đã có dấu 好');
+  String backIn(int days) => _t(
+    'Ulang $days hari lagi untuk cap 好',
+    'Come back in $days days for the 好 seal',
+    'กลับมาทบทวนใน $days วันเพื่อรับตรา 好',
+    'Ôn lại sau $days ngày để nhận dấu 好',
+  );
+  String get sayLearned => _t('selesai dipelajari', 'learned', 'เรียนจบแล้ว', 'đã học xong');
+  String get saySkipped => _t('dilewati lewat tes', 'skipped by a test', 'ข้ามด้วยการสอบ', 'đã bỏ qua bằng bài thi');
+  String get sayBelow => _t('di bawah levelmu', 'below your level', 'ต่ำกว่าระดับของคุณ', 'dưới cấp của bạn');
+  String get sayGood => _t('selesai dengan cap 好', 'done, sealed with 好', 'จบแล้ว ได้ตรา 好', 'đã xong, có dấu 好');
+  String get sayDue => _t('waktunya diulang', 'time to come back', 'ถึงเวลาทบทวน', 'đến lúc ôn lại');
+
+  // ---- the test that skips a chapter
+  String get testT => _t('Tes lewati bab', 'Skip a chapter', 'สอบข้ามบท', 'Thi bỏ qua bài');
+  String get testWhat => _t(
+    'kata dan pola yang diajarkan di bab ini',
+    'the words and patterns this chapter teaches',
+    'คำและโครงสร้างที่บทนี้สอน',
+    'từ và mẫu câu bài này dạy',
+  );
+  String get testWords => _t('Kata', 'Words', 'คำศัพท์', 'Từ vựng');
+  String get testWordsD => _t('Arti, hanzi, dan pinyin', 'Meaning, hanzi and pinyin', 'ความหมาย อักษรจีน และพินอิน', 'Nghĩa, chữ Hán và pinyin');
+  String get testWordsD2 => _t('Arti dan hanzi', 'Meaning and hanzi', 'ความหมายและอักษรจีน', 'Nghĩa và chữ Hán');
+  String get testPat => _t('Pola kalimat', 'Sentence patterns', 'โครงสร้างประโยค', 'Mẫu câu');
+  String get testPatD => _t('Isi bagian yang kosong', 'Fill in the gap', 'เติมช่องว่าง', 'Điền vào chỗ trống');
+  String testRule(int need, int n) => _t(
+    'Benar $need dari $n, babnya dilewati dan bab berikutnya terbuka.',
+    '$need of $n right skips the chapter and opens the next one.',
+    'ถูก $need จาก $n ข้อ จะข้ามบทนี้และเปิดบทถัดไป',
+    'Đúng $need/$n thì bỏ qua bài này và mở bài sau.',
+  );
+  String get testNew => _t(
+    'Soalnya berganti setiap kali tes.',
+    'The questions change every time.',
+    'คำถามเปลี่ยนทุกครั้ง',
+    'Câu hỏi thay đổi mỗi lần thi.',
+  );
+  String get testGo => _t('Mulai tes', 'Start the test', 'เริ่มสอบ', 'Bắt đầu thi');
+  String get askMeaning => _t('Apa artinya?', 'What does it mean?', 'แปลว่าอะไร', 'Nghĩa là gì?');
+  String get askHanzi => _t('Yang mana hanzinya?', 'Which hanzi is it?', 'อักษรจีนคือตัวไหน', 'Chữ Hán nào đúng?');
+  String get askPinyin => _t('Bagaimana dibacanya?', 'How is it read?', 'อ่านว่าอย่างไร', 'Đọc thế nào?');
+  String get askGap => _t('Isi yang kosong', 'Fill in the gap', 'เติมช่องว่าง', 'Điền vào chỗ trống');
+  String get missedT => _t('Yang masih salah', 'What went wrong', 'ข้อที่ผิด', 'Những câu sai');
+  String get passHead => _t(
+    'Bab ini kamu lewati. Bab berikutnya sudah terbuka.',
+    'You skipped this chapter. The next one is open.',
+    'ข้ามบทนี้แล้ว บทถัดไปเปิดแล้ว',
+    'Bạn đã bỏ qua bài này. Bài sau đã mở.',
+  );
+  String get failHead => _t(
+    'Sebagian masih baru buatmu. Pelajari babnya dulu.',
+    'Some of it is still new to you. Learn the chapter first.',
+    'บางส่วนยังใหม่สำหรับคุณ เรียนบทนี้ก่อน',
+    'Một phần còn mới với bạn. Hãy học bài này trước.',
+  );
+  String get failHeadLocked => _t(
+    'Sebagian masih baru buatmu. Selesaikan dulu bab yang terbuka.',
+    'Some of it is still new to you. Finish the open chapter first.',
+    'บางส่วนยังใหม่สำหรับคุณ เรียนบทที่เปิดอยู่ก่อน',
+    'Một phần còn mới với bạn. Hãy xong bài đang mở trước.',
+  );
+  String get missedWords => _t('Latih kata yang salah', 'Practise the words you missed', 'ฝึกคำที่ผิด', 'Luyện các từ sai');
+  String get missedWordsD => _t('Dengan kartu, sebentar saja', 'With cards, only a moment', 'ด้วยการ์ด แป๊บเดียว', 'Bằng thẻ, chỉ một lát');
+  String get patterns => _t('Baca lagi pola kalimatnya', 'Read the patterns again', 'อ่านโครงสร้างอีกครั้ง', 'Đọc lại mẫu câu');
+  String get patternsD => _t('Lengkap dengan contoh', 'With examples', 'พร้อมตัวอย่าง', 'Có ví dụ');
+  String get toMap => _t('Kembali ke peta', 'Back to the map', 'กลับไปที่แผนที่', 'Về bản đồ');
+  String get again => _t('Coba lagi, soalnya lain', 'Try again, other questions', 'ลองใหม่ คำถามใหม่', 'Thử lại, câu hỏi khác');
+  String get noTest => _t(
+    'Tesnya belum siap. Coba lagi sebentar lagi.',
+    'The test is not ready yet. Try again in a moment.',
+    'ข้อสอบยังไม่พร้อม ลองใหม่อีกสักครู่',
+    'Bài thi chưa sẵn sàng. Thử lại sau giây lát.',
+  );
+  String get noTalk => _t(
+    'Dialognya belum bisa dibuka. Coba lagi sebentar lagi.',
+    'The dialogue cannot open yet. Try again in a moment.',
+    'ยังเปิดบทสนทนาไม่ได้ ลองใหม่อีกสักครู่',
+    'Chưa mở được hội thoại. Thử lại sau giây lát.',
+  );
+
+  // ---- Stage 0
+  String get answerFirst => _t('Jawab dulu soalnya', 'Answer the question first', 'ตอบคำถามก่อน', 'Trả lời câu hỏi trước');
+  String get tryAgain => _t('Belum tepat. Coba pilih lagi.', 'Not quite. Pick again.', 'ยังไม่ถูก ลองเลือกใหม่', 'Chưa đúng. Chọn lại nhé.');
+  String get rightOne => _t('Benar!', 'Right!', 'ถูกต้อง!', 'Đúng rồi!');
+  String get check => _t('Cek sebentar', 'Quick check', 'เช็กสักนิด', 'Kiểm tra nhanh');
+  String next(int n) => _t('Lanjut ke 0.$n', 'Go on to 0.$n', 'ไปต่อที่ 0.$n', 'Tiếp tục 0.$n');
+  String get toHsk1 => _t('Mulai HSK 1', 'Start HSK 1', 'เริ่ม HSK 1', 'Bắt đầu HSK 1');
+
+  // ---- the end of a level
+  String allDone(int lv) => _t('Semua bab HSK $lv selesai', 'All HSK $lv chapters done', 'จบ HSK $lv ทุกบทแล้ว', 'Đã xong mọi bài HSK $lv');
+  String up(int lv) => _t('Naik ke HSK $lv', 'Up to HSK $lv', 'ขึ้นสู่ HSK $lv', 'Lên HSK $lv');
+  String get last => _t('Terobosan terakhir', 'The last breakthrough', 'ด่านสุดท้าย', 'Lần đột phá cuối');
+  String passedLv(int lv) => _t('HSK $lv sudah kamu lewati', 'You are past HSK $lv', 'คุณผ่าน HSK $lv แล้ว', 'Bạn đã qua HSK $lv');
+  String get passedLvD => _t('Babnya tetap bisa dibuka kapan saja.', 'Its chapters stay open.', 'เปิดบทได้ทุกเมื่อ', 'Các bài vẫn luôn mở.');
+  String toLv(int lv) => _t('Ke HSK $lv', 'Go to HSK $lv', 'ไป HSK $lv', 'Đến HSK $lv');
+  String strong(int pct, int lv) => _t(
+    '$pct% HSK $lv sudah kamu kuasai. Terobosan terbuka di 80%.',
+    'You know $pct% of HSK $lv. The breakthrough opens at 80%.',
+    'คุณรู้ HSK $lv แล้ว $pct% ด่านเปิดที่ 80%',
+    'Bạn đã nắm $pct% HSK $lv. Đột phá mở ở 80%.',
+  );
+  String get opens80 => _t('terbuka 80%', 'opens at 80%', 'เปิดที่ 80%', 'mở ở 80%');
+  String get strengthen => _t('Kuatkan kata yang belum hafal', 'Strengthen the weak words', 'ฝึกคำที่ยังไม่แม่น', 'Củng cố từ chưa vững');
+  String get ready => _t('Kamu sudah siap. Ambil terobosannya.', 'You are ready. Take the breakthrough.', 'คุณพร้อมแล้ว เข้าด่านได้เลย', 'Bạn đã sẵn sàng. Hãy đột phá.');
+  String get breakGo => _t('Mulai terobosan', 'Start the breakthrough', 'เริ่มฝ่าด่าน', 'Bắt đầu đột phá');
+  String breakWait(int days) => _t(
+    'Kamu sudah siap. Terobosan bisa diambil $days hari lagi.',
+    'You are ready. The breakthrough opens in $days days.',
+    'คุณพร้อมแล้ว เข้าด่านได้ในอีก $days วัน',
+    'Bạn đã sẵn sàng. Đột phá sau $days ngày nữa.',
+  );
+  String place(int lv) => _t(
+    'Ambil tes penempatan supaya HSK $lv terbuka.',
+    'Take the placement test to open HSK $lv.',
+    'สอบวัดระดับเพื่อเปิด HSK $lv',
+    'Làm bài xếp lớp để mở HSK $lv.',
+  );
+  String get placeGo => _t('Ambil tes penempatan', 'Take the placement test', 'สอบวัดระดับ', 'Làm bài xếp lớp');
+  String chaptersFirst(int lv) => _t(
+    'HSK $lv terbuka setelah babnya selesai dan kamu ikut tes penempatan.',
+    'HSK $lv opens after the chapters and the placement test.',
+    'HSK $lv เปิดหลังเรียนครบทุกบทและสอบวัดระดับ',
+    'HSK $lv mở sau khi xong các bài và làm bài xếp lớp.',
+  );
+
+  // ---- the BCT gate
+  String get bctGate => _t('Ujian pangkat BCT', 'BCT rank exam', 'สอบเลื่อนตำแหน่ง BCT', 'Thi thăng bậc BCT');
+  String bctNeed(int n) => _t(
+    '$n kata lagi harus kuat supaya ujiannya terbuka.',
+    '$n more words must be strong before the exam opens.',
+    'ต้องจำแม่นอีก $n คำ ข้อสอบจึงจะเปิด',
+    'Cần vững thêm $n từ thì bài thi mới mở.',
+  );
+  String bctReady(String book) => _t(
+    'Katamu sudah cukup. Ikuti simulasi BCT $book untuk naik pangkat.',
+    'You know enough words. Take the BCT $book paper to rise.',
+    'คำของคุณพอแล้ว ทำข้อสอบจำลอง BCT $book เพื่อเลื่อนตำแหน่ง',
+    'Bạn đã đủ từ. Làm đề BCT $book để thăng bậc.',
+  );
+  String get bctGo => _t('Buka Ujian BCT', 'Open the BCT exam', 'เปิดหน้าสอบ BCT', 'Mở phần thi BCT');
+  String get bctTop => _t('Kamu sudah di pangkat tertinggi.', 'You are at the top rank.', 'คุณอยู่ตำแหน่งสูงสุดแล้ว', 'Bạn đã ở bậc cao nhất.');
+}

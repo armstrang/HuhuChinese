@@ -1655,7 +1655,6 @@ Object.assign(I18N.th, {
 // --- bab-hidup: p0 ---
 Object.assign(I18N.th, {
   // one-line explanations of the interface's plain names, each shown once (lib/app/term_help.dart)
-  termJump: "เปลี่ยนระดับ: แบบทดสอบสั้นๆ ที่พาคุณไปยังระดับที่เหมาะ ถ้าคุณเก่งขึ้นจากนอกแอป",
   termDone: "เสร็จแล้ว: คุณได้คำ ไวยากรณ์ และบทสนทนาของบทนั้นแล้ว",
   // the hidden review mode for Josh (seven taps on About's heading; lib/ui/review_sheet.dart)
   rvTitle: "โหมดตรวจ",

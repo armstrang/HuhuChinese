@@ -36,6 +36,8 @@ import 'qi.dart';
 import 'sky.dart';
 import 'stage.dart';
 import 'splash.dart';
+import 'calm_kit.dart' show CutBar;
+import 'level_end.dart' show levelEnd;
 import 'syllabus_screen.dart' show launchSyllabusNextStep;
 import 'lesson.dart' show lessonChapter;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
@@ -1244,7 +1246,9 @@ class _Today extends StatelessWidget {
     final rqCh = rqId == null ? null : lessonChapter(app, rqId);
     final rqN = rqId == null ? 0 : math.min(ReviewQueue.dueByChapter(app, talk: lessonCanTalk())[rqId]!.length, ReviewQueue.perRound);
     final rqText = rqCh == null ? '' : t.lsReviewLine(rqN, rqCh.titleOf(app.lang), ReviewQueue.minutes(rqN));
-    final ctaLabel = lessonCh != null ? lessonCta(app, lessonCh.id).$1 : switch (snap.nextKind) {
+    // every chapter of the level finished: how far the next level is, and what to do about it
+    final end = !snap.isBct && snap.levelDone ? levelEnd() : null;
+    final ctaLabel = end != null ? end.cta : lessonCh != null ? lessonCta(app, lessonCh.id).$1 : switch (snap.nextKind) {
       NextPillarKind.stage0 => copy.ctaStage0(snap.stage0Done + 1),
       NextPillarKind.words => copy.ctaWords(snap.chapterTag, P.newToday, P.revToday),
       NextPillarKind.grammar => copy.ctaGrammar(snap.chapterTag),
@@ -1278,12 +1282,14 @@ class _Today extends StatelessWidget {
             ),
           )
         : Text(
-            lessonCh != null
+            end != null
+                ? end.line
+                : lessonCh != null
                 ? (big ? app.dna.stepOf(math.min(segsDone + 1, segs), segs) : copy.lessonMeta(math.min(segsDone + 1, segs), segs, min))
                 : (snap.inStage0
                       ? copy.stage0Meta(snap.stage0Done, SyllabusEngine.stage0Total)
                       : copy.chapterMeta(snap.pillarsDone, min)),
-            maxLines: 1,
+            maxLines: end != null ? 2 : 1,
             overflow: TextOverflow.ellipsis,
             style: F.s(13, c: p.soft),
           );
@@ -1317,7 +1323,7 @@ class _Today extends StatelessWidget {
             header: true,
             child: Text(
               // large text: the name alone
-              big ? snap.chapterTitle : '${snap.chapterTag} · ${snap.chapterTitle}',
+              end != null ? end.title : (big ? snap.chapterTitle : '${snap.chapterTag} · ${snap.chapterTitle}'),
               maxLines: big ? 2 : 1,
               overflow: TextOverflow.ellipsis,
               style: F.s(short || big ? 16 : 18, w: FontWeight.w800, c: p.fg, h: 1.2),
@@ -1325,7 +1331,9 @@ class _Today extends StatelessWidget {
           ),
           if (!big) SizedBox(height: short ? 8 : 12),
           // Slim segment bar: the lesson's six stages, else the pillars (large text: the line below says it)
-          if (!big) Row(
+          if (!big && end != null)
+            (end.share != null ? CutBar(value: end.share!, cut: .8, color: p.gold) : const SizedBox.shrink())
+          else if (!big) Row(
             children: [
               for (var k = 0; k < segs; k++) ...[
                 if (k > 0) const SizedBox(width: 6),
@@ -1358,7 +1366,7 @@ class _Today extends StatelessWidget {
               ],
             ),
           SizedBox(height: short ? 0 : 4),
-          GoBtnFlat(label: big && lessonCh == null ? t.next : ctaLabel, height: short && !big ? 46 : 52, onTap: () => launchSyllabusNextStep(context)),
+          GoBtnFlat(label: big && lessonCh == null && end == null ? t.next : ctaLabel, height: short && !big ? 46 : 52, onTap: () => end != null ? end.go() : launchSyllabusNextStep(context)),
         ],
       ),
     );

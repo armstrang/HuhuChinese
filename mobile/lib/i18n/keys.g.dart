@@ -1440,7 +1440,6 @@ mixin L10Keys {
   String get talkViewThread => s('talkViewThread');
   String get talkYes => s('talkYes');
   String get termDone => s('termDone');
-  String get termJump => s('termJump');
   String get terms => s('terms');
   String get testLeaveD => s('testLeaveD');
   String get testLeaveGo => s('testLeaveGo');

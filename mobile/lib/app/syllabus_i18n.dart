@@ -19,11 +19,7 @@ class SyllabusCopy {
   String get titleHsk => _t('Peta Bab', 'Chapter Map', 'แผนที่บท', 'Bản đồ bài');
   String get titleBct => _t('Kurikulum Bisnis', 'Business Path', 'หลักสูตรธุรกิจ', 'Lộ trình thương mại');
   String get mapBtn => _t('Peta Bab', 'Chapter Map', 'แผนที่บท', 'Bản đồ bài');
-  String get backHome => _t('Beranda', 'Home', 'หน้าหลัก', 'Trang chủ');
   String get stage0Tab => _t('Tahap 0', 'Stage 0', 'ขั้น 0', 'Giai đoạn 0');
-  String get realmJumpBtn => _t('Pindah level', 'Change level', 'เปลี่ยนระดับ', 'Đổi cấp');
-  String get freePracticeHead => _t('Latihan Bebas & Kamus', 'Free Practice & Dictionary', 'ฝึกอิสระและพจนานุกรม', 'Luyện tự do & Từ điển');
-  String get freePracticeSub => _t('Di luar jalur utama', 'Outside main path', 'นอกเส้นทางหลัก', 'Ngoài lộ trình chính');
 
   // Phase names (初期 · 中期 · 后期 · 圆满)
   String phaseName(int i) => switch (i) {
@@ -41,7 +37,6 @@ class SyllabusCopy {
   };
 
   // Home Unified Card
-  String get startBadge => _t('MULAI', 'START', 'เริ่ม', 'BẮT ĐẦU');
   String get stage0HomeTitle => _t('Fondasi Pra-HSK · 4 Pelajaran', 'Pre-HSK Foundation · 4 Lessons', 'พื้นฐานก่อน HSK · 4 บทเรียน', 'Nền tảng tiền HSK · 4 bài');
   String stage0Meta(int done, int total) => _t(
     '$done/$total selesai · Nada, Pinyin & Goresan · ~4 mnt',
@@ -80,12 +75,6 @@ class SyllabusCopy {
     '$n บทสนทนา · เปิดหลังขั้นพูดตาม',
     '$n hội thoại · mở sau bước Nhắc lại',
   );
-  String bctMeta(int done, int dueW, int mins) => _t(
-    '$done/3 tuntas · $dueW kata bisnis · ~$mins mnt',
-    '$done/3 done · $dueW work words · ~$mins min',
-    'ผ่าน $done/3 · คำธุรกิจ $dueW · ~$mins นาที',
-    'Xong $done/3 · $dueW từ công việc · ~$mins phút',
-  );
 
   // 1-Click Direct CTAs
   String ctaStage0(int n) => _t(
@@ -121,14 +110,10 @@ class SyllabusCopy {
     'พร้อมทุกบท · สอบเลื่อนขั้น',
     'Đủ bài · Thi lên cấp',
   );
-  String get newbiePlacementHint => _t('Sudah punya dasar Mandarin?', 'Already know some Mandarin?', 'มีพื้นฐานจีนอยู่แล้ว?', 'Đã có nền tảng tiếng Trung?');
-  String get newbiePlacementAction => _t('Tes Penempatan', 'Placement Test', 'สอบวัดระดับ', 'Kiểm tra xếp lớp');
 
   // Stage 0 Lessons
   String get stage0Header => _t('Bangun Pondasi Sebelum Kata Pertama', 'Build Your Base Before Word One', 'สร้างพื้นฐานก่อนเริ่มคำแรก', 'Xây nền vững trước từ đầu tiên');
   String get stage0Skip => _t('Lewati ke HSK 1', 'Skip to HSK 1', 'ข้ามไป HSK 1', 'Bỏ qua sang HSK 1');
-  String get stage0SkippedToast => _t('Tahap 0 dilewati — mulai di HSK 1 Bab 1', 'Stage 0 skipped — starting at HSK 1 Ch. 1', 'ข้ามขั้น 0 แล้ว — เริ่มที่ HSK 1 บท 1', 'Đã bỏ qua Giai đoạn 0 — vào HSK 1 Bài 1');
-  String get stage0CompleteToast => _t('Tahap 0 tuntas! HSK 1 Bab 1 kini terbuka.', 'Stage 0 complete! HSK 1 Ch. 1 is now open.', 'ผ่านขั้น 0 แล้ว! เปิด HSK 1 บท 1 เรียบร้อย', 'Xong Giai đoạn 0! Đã mở HSK 1 Bài 1.');
   String get stage0ToneTitle => _t('Dengarkan Nada', 'Listen to the Tones', 'ฟังเสียงวรรณยุกต์', 'Nghe các thanh điệu');
   String get stage0ToneNote => _t(
     'Ketuk untuk mendengarkan tiap nada, lalu coba praktikkan sendiri.',
@@ -202,36 +187,13 @@ class SyllabusCopy {
   };
 
   // Path & Popover Copy
-  String creditedBanner(int lv) => _t(
-    'HSK $lv diakui lulus via penempatan — bebas dibuka kapan saja untuk ulasan.',
-    'HSK $lv credited via placement — open any chapter anytime to review.',
-    'ผ่าน HSK $lv จากการวัดระดับแล้ว — เปิดทบทวนบทใดก็ได้ทุกเมื่อ',
-    'HSK $lv đã được công nhận qua xếp lớp — mở ôn bất kỳ bài nào lúc nào cũng được.',
-  );
-  String get reviewNodeTitle => _t('Ulangan hari ini', 'Today\'s review', 'ทบทวนวันนี้', 'Ôn tập hôm nay');
-  String reviewNodeSub(int n) => _t('$n kata menunggu diulang hari ini. Ulang dulu supaya tidak lupa.', '$n words are waiting for review today. Review them first so they stay.', 'วันนี้มี $n คำรอทบทวน ทบทวนก่อนจะได้ไม่ลืม', 'Hôm nay có $n từ chờ ôn. Ôn trước để không quên.');
-  String get reviewNodeCta => _t('Mulai Ulasan Singkat', 'Start Quick Review', 'เริ่มทบทวนสั้นๆ', 'Bắt đầu ôn nhanh');
 
   String get chestBadge => _t('Catatan budaya · Hadiah fase', 'Culture note · Phase gift', 'เกร็ดวัฒนธรรม · ของขวัญประจำช่วง', 'Ghi chú văn hóa · Quà giai đoạn');
   String get chestSaveCta => _t('Simpan Catatan Budaya', 'Keep Culture Note', 'เก็บเกร็ดวัฒนธรรม', 'Lưu ghi chú văn hóa');
   String get chestSavedToast => _t('Catatan budaya tersimpan!', 'Culture note saved!', 'บันทึกเกร็ดวัฒนธรรมแล้ว!', 'Đã lưu ghi chú văn hóa!');
   String get chestLockedToast => _t('Tuntaskan semua bab fase ini untuk membuka catatannya.', 'Finish this phase\'s chapters to open its note.', 'เรียนจบทุกบทในช่วงนี้เพื่อเปิดเกร็ดวัฒนธรรม', 'Hoàn thành các bài giai đoạn này để mở ghi chú.');
 
-  String get crackLabel => _t('破 Uji Loncat', '破 Test-Out', '破 สอบข้ามบท', '破 Thi nhảy bài');
-  String get crackUnlockedLabel => _t('Terbuka ✓', 'Unlocked ✓', 'ปลดล็อกแล้ว ✓', 'Đã mở ✓');
-  String get lockedLabel => _t('Terkunci Ketat', 'Locked', 'ล็อกอยู่', 'Đang khóa');
-  String lockedDesc(String prevTitle) => _t(
-    'Tuntaskan 3 pilar di "$prevTitle" dulu. Kalau kamu sudah menguasai materinya, ambil uji loncat 破 di bab yang terbuka.',
-    'Finish the 3 pillars in "$prevTitle" first. If you already know this, take the 破 test-out on the open chapter.',
-    'ทำครบ 3 แกนหลักใน "$prevTitle" ก่อน ถ้ารู้เนื้อหานี้แล้ว ให้สอบข้ามบท 破 ที่บทที่เปิดอยู่',
-    'Hoàn thành 3 trụ cột ở "$prevTitle" trước — hoặc thi nhảy bài nếu bạn đã vững phần này.',
-  );
-
   // 3-Pillar Chapter Detail
-  String pillarProgress(int done) => _t('Syarat buka bab berikutnya: $done/3 pilar wajib', 'Next chapter unlock: $done/3 core pillars', 'เงื่อนไขเปิดบทถัดไป: $done/3 แกนหลัก', 'Điều kiện mở bài sau: $done/3 trụ cột');
-  String get pillar1Title => _t('1. Kosakata inti bab, 70% kuat', '1. Chapter core words, 70% strong', '1. คำศัพท์หลักของบท จำแม่น 70%', '1. Từ vựng cốt lõi, 70% đã vững');
-  String get pillar2Title => _t('2. Pola Tata Bahasa Bab', '2. Chapter Grammar Patterns', '2. โครงสร้างไวยากรณ์ประจำบท', '2. Mẫu ngữ pháp trong bài');
-  String get pillar3Title => _t('3. Misi Dialog Nyata', '3. Real Dialogue Mission', '3. ภารกิจบทสนทนาจริง', '3. Nhiệm vụ hội thoại thực tế');
   String get bonusStrokeTitle => _t('Bonus Penguat Tulis · Aksara Akar (Opsional)', 'Writing Boost · Root Characters (Optional)', 'เสริมการเขียน · อักษรรากสำคัญ (ไม่บังคับ)', 'Bổ trợ viết · Chữ gốc (Tùy chọn)');
   String bonusStrokeDesc(String chars) => _t(
     'Fokus latih goresan pada aksara paling produktif: $chars. Menguatkan skor Tulis di Lautan Jiwa tanpa mengganjal pembukaan bab.',
@@ -240,62 +202,15 @@ class SyllabusCopy {
     'Tập trung viết các chữ gốc năng suất cao: $chars. Tăng điểm Viết mà không chặn mở bài kế tiếp.',
   );
   String get tipL1Label => _t('Catatan Bahasa Ibu', 'Language Note', 'จุดระวังภาษาแม่', 'Lưu ý tiếng mẹ đẻ');
-  String get rootFamilyLabel => _t('Keluarga Aksara', 'Character Family', 'ตระกูลอักษร', 'Họ chữ Hán');
   String get doneChip => _t('Tuntas ✓', 'Done ✓', 'ผ่านแล้ว ✓', 'Xong ✓');
-  String get goAction => _t('Kerjakan', 'Practice', 'ฝึกเลย', 'Thực hành');
-  String get markDoneAction => _t('Tandai Selesai', 'Mark Done', 'ทำเครื่องหมายผ่าน', 'Đánh dấu xong');
-  String get openDetailAction => _t('Lihat 3 Pilar', 'View 3 Pillars', 'ดู 3 แกนหลัก', 'Xem 3 trụ cột');
-  String get directStartAction => _t('Lanjut Langsung', 'Continue Now', 'เรียนต่อทันที', 'Học tiếp ngay');
   String get closeBtn => _t('Tutup', 'Close', 'ปิด', 'Đóng');
 
   // Test-Out & Realm Jump
-  String testOutHeader(int step, int total) => _t('Uji Loncat Bab (破) · $step/$total', 'Chapter Test-Out (破) · $step/$total', 'สอบข้ามบท (破) · $step/$total', 'Thi nhảy bài (破) · $step/$total');
-  String get testOutNeed => _t('Syarat lulus ≥ 80% untuk membuka bab ini.', 'Score ≥ 80% to unlock this chapter.', 'ต้องได้ ≥ 80% เพื่อปลดล็อกบทนี้', 'Đạt ≥ 80% để mở khóa bài này.');
-  String testOutPass(int pct) => _t('Segel Terpecahkan! Lulus $pct%', 'Seal Broken! Passed $pct%', 'ทำลายผนึกสำเร็จ! ผ่าน $pct%', 'Phá ấn thành công! Đạt $pct%');
-  String testOutFail(int pct) => _t('Belum Mencapai 80% ($pct%)', 'Under 80% ($pct%)', 'ยังไม่ถึง 80% ($pct%)', 'Chưa đạt 80% ($pct%)');
-  String get testOutPassDesc => _t('Bab ini sekarang terbuka, dan kata intinya masuk ke ulangan harianmu.', 'This chapter is open now, and its core words join your daily review.', 'ปลดล็อกบทนี้แล้ว และคำหลักของบทจะอยู่ในการทบทวนประจำวัน', 'Bài này đã mở, và từ cốt lõi của bài sẽ vào phần ôn hằng ngày.');
-  String get testOutFailDesc => _t('Bab tetap terkunci agar fondasimu kuat. Pelajari bab sebelumnya dulu ya.', 'Stays locked to keep your base solid. Finish the current chapter first.', 'ยังคงล็อกไว้เพื่อให้พื้นฐานแน่น เรียนบทก่อนหน้าให้มั่นคงก่อนนะ', 'Vẫn khóa để giữ nền vững. Hãy hoàn thành bài hiện tại trước.');
-  String get testOutPromptMeaning => _t('Pilih arti yang tepat:', 'Pick the right meaning:', 'เลือกความหมายที่ถูกต้อง:', 'Chọn nghĩa đúng:');
-  String get testOutPromptPinyin => _t('Pilih bacaan Pinyin yang tepat:', 'Pick the right Pinyin:', 'เลือกพินอินที่ถูกต้อง:', 'Chọn Pinyin đúng:');
 
-  String get realmJumpTitle => _t('Tes pindah level', 'Change-level test', 'สอบเปลี่ยนระดับ', 'Thi đổi cấp');
-  String get realmJumpDesc => _t(
-    'Khusus jika kemampuan Mandarin-mu meningkat pesat di luar aplikasi. Tes adaptif ini akan menempatkan silabusmu langsung di level yang sesuai (jeda 14 hari sekali).',
-    'For learners whose Mandarin grew fast outside the app. This adaptive test places your syllabus at the right level (14-day cooldown).',
-    'สำหรับผู้ที่พัฒนาเร็วจากนอกแอป แบบทดสอบนี้จะวางหลักสูตรให้ตรงระดับทันที (เว้นระยะ 14 วัน)',
-    'Dành cho người tiến bộ nhanh ngoài ứng dụng. Bài kiểm tra thích ứng đặt lộ trình đúng cấp ngay (chờ 14 ngày).',
-  );
-  String realmJumpWait(int days) => _t('Tersedia $days hari lagi', 'Available in $days days', 'ใช้ได้อีกครั้งในอีก $days วัน', 'Mở lại sau $days ngày');
-  String get realmJumpGo => _t('Mulai tes pindah level', 'Start the change-level test', 'เริ่มสอบเปลี่ยนระดับ', 'Bắt đầu thi đổi cấp');
   String get realmExamGateHsk => _t('Ujian Ranah · 圆满', 'Realm Exam · 圆满', 'สอบเลื่อนขั้น · 圆满', 'Thi lên cấp · 圆满');
   String get realmExamGateBct => _t('Ujian Pangkat BCT', 'BCT Rank Exam', 'สอบเลื่อนตำแหน่ง BCT', 'Thi thăng bậc BCT');
-  String get realmExamWaitDesc => _t(
-    'Terbuka sendiri saat kamu sampai di 圆满 dan kata-katamu sudah kuat.',
-    'Opens by itself once you reach 圆满 and your words hold.',
-    'เปิดเองเมื่อคุณถึงช่วง 圆满 และจำคำได้แม่นแล้ว',
-    'Tự mở khi bạn đạt 圆满 và các từ đã nhớ chắc.',
-  );
-  String get realmExamReadyDesc => _t(
-    'Fondasi ranahmu sudah matang! Ikuti Ujian Ranah untuk resmi membuka silabus tingkat berikutnya.',
-    'Your realm foundation is ready! Take the Realm Exam to unlock the next level syllabus.',
-    'พื้นฐานระดับนี้พร้อมแล้ว! เข้าสอบเลื่อนขั้นเพื่อเปิดหลักสูตรระดับถัดไป',
-    'Nền tảng cấp này đã vững! Thi lên cấp để mở lộ trình bậc tiếp theo.',
-  );
-  String get realmExamGo => _t('Masuk Ujian Ranah', 'Enter Realm Exam', 'เข้าสอบเลื่อนขั้น', 'Vào thi lên cấp');
 
   // Huhu Mascot Dialogue on Path
-  String huhuStudyQuote(String chTitle, int left) => _t(
-    'Bab "$chTitle" tinggal $left pilar wajib lagi! Selesaikan pelan-pelan supaya ingatan tetap kokoh.',
-    '"$chTitle" only has $left core pillar(s) left! Keep a calm pace so memories hold.',
-    'บท "$chTitle" เหลืออีกแค่ $left แกนหลักเท่านั้น! ค่อยๆ ไปให้ความจำแน่นนะ',
-    'Bài "$chTitle" chỉ còn $left trụ cột nữa! Học đều tay để nhớ thật chắc nhé.',
-  );
-  String get huhuGateQuote => _t(
-    'Merasa bab di balik gerbang ini sudah kamu kuasai? Ketuk batu retak 破 untuk Uji Loncat Bab!',
-    'Already confident with the chapter ahead? Tap the cracked stone 破 to Test-Out!',
-    'มั่นใจเนื้อหาหลังประตูนี้แล้วใช่ไหม? แตะหินร้าว 破 เพื่อสอบข้ามบทได้เลย!',
-    'Đã vững bài phía sau cổng này? Chạm viên đá nứt 破 để thi nhảy bài ngay!',
-  );
 
   // Soul Sea / BCT 5-Skill Card
   String get soulCardTitle => _t('Peta Bab & 5 Keterampilan', 'Chapters & 5-Skill Balance', 'หลักสูตรและสมดุล 5 ทักษะ', 'Lộ trình & Cân bằng 5 kỹ năng');
@@ -313,51 +228,25 @@ class SyllabusCopy {
     _ => _t('Tata Bahasa · 语', 'Grammar · 语', 'ไวยากรณ์ · 语', 'Ngữ pháp · 语'),
   };
 
-
   // The hand scroll (Dec 2026)
   String chapterN(int n) => _t('Bab $n', 'Chapter $n', 'บทที่ $n', 'Bài $n');
   String moduleN(int n) => _t('Modul $n', 'Module $n', 'โมดูล $n', 'Mô-đun $n');
   String lessonN(int n) => _t('Pelajaran 0.$n', 'Lesson 0.$n', 'บทเรียน 0.$n', 'Bài 0.$n');
-  String scrollSub(String lvTag, int done, int total) => _t(
-    '$lvTag · $done/$total bab selesai',
-    '$lvTag · $done/$total done',
-    '$lvTag · เสร็จ $done/$total บท',
-    '$lvTag · Xong $done/$total bài',
-  );
-  String get scrollHint => _t('Geser gulungan', 'Swipe the scroll', 'เลื่อนม้วนภาพ', 'Vuốt cuộn tranh');
   String scrollLabel(String lvTag) => _t(
     'Gulungan $lvTag. Geser ke kiri atau kanan untuk melihat semua bab.',
     '$lvTag scroll. Swipe left or right to see every chapter.',
     'ม้วนภาพ $lvTag เลื่อนซ้ายหรือขวาเพื่อดูทุกบท',
     'Cuộn tranh $lvTag. Vuốt trái hoặc phải để xem mọi bài.',
   );
-  String phaseJump(String name) => _t('Ke $name', 'Go to $name', 'ไปที่ $name', 'Đến $name');
   String stateSealed() => _t('selesai', 'done', 'เสร็จแล้ว', 'đã xong');
   String stateActive() => _t('sedang dipelajari', 'in progress', 'กำลังเรียน', 'đang học');
   String stateTestOut() => _t('bisa diuji loncat', 'can be tested out', 'สอบข้ามได้', 'có thể thi nhảy');
   String stateLocked() => _t('terkunci', 'locked', 'ล็อกอยู่', 'đang khóa');
-  String pillWords(int a, int b) => _t('Kata $a/$b kuat', 'Words $a/$b strong', 'คำ $a/$b แม่น', 'Từ $a/$b vững');
-  String pillGrammar(int n, bool done) => done
-      ? _t('Pola ✓', 'Patterns ✓', 'ไวยากรณ์ ✓', 'Mẫu câu ✓')
-      : n > 0
-      ? _t('Pola · $n', 'Patterns · $n', 'ไวยากรณ์ · $n', 'Mẫu câu · $n')
-      : _t('Pola kalimat', 'Sentence patterns', 'โครงสร้างประโยค', 'Mẫu câu');
-  String pillMission(bool done) => done ? _t('Misi ✓', 'Mission ✓', 'ภารกิจ ✓', 'Nhiệm vụ ✓') : _t('Misi belum', 'Mission to do', 'ยังไม่ทำภารกิจ', 'Chưa làm nhiệm vụ');
-  /// a chapter with two dialogues, not both played yet
-  String pillTalks(int n, int total) => _t('Misi $n/$total', 'Mission $n/$total', 'ภารกิจ $n/$total', 'Nhiệm vụ $n/$total');
-  String get nextWords => _t('Lanjut: kata bab ini', 'Next: this chapter\'s words', 'ต่อไป: คำศัพท์บทนี้', 'Tiếp: từ của bài này');
-  String get nextGrammar => _t('Lanjut: pola kalimatnya', 'Next: its sentence patterns', 'ต่อไป: โครงสร้างประโยค', 'Tiếp: mẫu câu của bài');
-  String get nextMission => _t('Lanjut: misi bicara', 'Next: the speaking mission', 'ต่อไป: ภารกิจพูด', 'Tiếp: nhiệm vụ nói');
   String get againWords => _t('Ulangi kata bab ini', 'Practise these words again', 'ฝึกคำบทนี้อีกครั้ง', 'Ôn lại từ bài này');
   String get openLesson => _t('Buka pelajaran', 'Open the lesson', 'เปิดบทเรียน', 'Mở bài học');
-  String get testOutGo => _t('Mulai uji loncat', 'Start the test-out', 'เริ่มสอบข้ามบท', 'Bắt đầu thi nhảy');
-  String testOutNext(int n) => _t('Sudah bisa? Uji loncat bab $n', 'Know it already? Test out of chapter $n', 'รู้แล้ว? สอบข้ามบทที่ $n', 'Đã biết? Thi nhảy bài $n');
-  String reviewLine(int n) => _t('$n kata menunggu diulang hari ini', '$n words waiting for review today', 'วันนี้มี $n คำรอทบทวน', 'Hôm nay $n từ chờ ôn');
   String get noteLabel => _t('Catatan budaya', 'Culture note', 'เกร็ดวัฒนธรรม', 'Ghi chú văn hóa');
   String get noteLocked => _t('Terbuka setelah fase ini tuntas', 'Opens when this phase is done', 'เปิดเมื่อจบช่วงนี้', 'Mở khi xong giai đoạn này');
-  String get noteNew => _t('Siap dibaca', 'Ready to read', 'พร้อมอ่าน', 'Sẵn sàng đọc');
   String get gateHsk1 => _t('Gerbang HSK 1', 'Gate to HSK 1', 'ประตูสู่ HSK 1', 'Cổng vào HSK 1');
-  String get huhuAsk => _t('Tanya Laoshi Huhu', 'Ask Laoshi Huhu', 'ถาม Laoshi Huhu', 'Hỏi Laoshi Huhu');
   String placeAt(String place) => _t('di $place', 'at the $place', 'ที่$place', 'ở $place');
 
   // Cultural gift notes per phase (0..3)

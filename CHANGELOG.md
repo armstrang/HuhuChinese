@@ -27,6 +27,9 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - The voice speed you choose now also changes the recorded conversations. A full simulation is always read at normal speed, as in the exam.
 - Fixed: on a chapter's Dialogue tab every line could play the first line's recording. When a voice cannot speak, the app now tells you instead of staying silent.
 - Chapter Map: one scroll with your open chapter, its six steps and one button. BCT Home has a Level A or B switch, and your choice is kept.
+- Chapter Map: the test to skip a chapter only asks what that chapter teaches, with new questions every time, and shows what you missed. Skipped chapters look different from learned ones, and chapters with a 好 seal or a review due are marked.
+- Chapter Map: the change-level test can be taken again every 14 days and never lowers your level. After the last chapter of a level, Home and the map show how close you are to the breakthrough and what to do next.
+- Fixed: picking a level in the word list could move your place on the Chapter Map, the first tone lessons could be finished without an answer, and HSK conversations counted as BCT speaking.
 - Laoshi Huhu finds mistakes that repeat in your own answers, shows you the proof and builds one practice of 5, 10 or 20 minutes. Afterwards it checks whether the advice helped, and tries another way when it did not. It works on your phone, without internet.
 - Laoshi Huhu remembers when today's practice is done, asks a mixed-up pair again the next day, and leaves a solved mistake alone unless you make it again. It now finds repeated mistakes in BCT practice too.
 - Laoshi Huhu's advice now looks at more of what you do: your mock exam results, your exam date, grammar patterns that keep going wrong, lesson questions you missed and lines you still say under 80. You get three pieces of advice at most, the most important first, each with its reason. The realm sheet shows the same advice.

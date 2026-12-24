@@ -1671,7 +1671,6 @@ Object.assign(I18N.id, {
 // --- bab-hidup: p0 ---
 Object.assign(I18N.id, {
   // one-line explanations of the interface's plain names, each shown once (lib/app/term_help.dart)
-  termJump: "Pindah level: tes singkat untuk pindah ke level yang pas kalau kemampuanmu naik di luar aplikasi.",
   termDone: "Selesai: kata, pola, dan dialog bab itu sudah kamu kuasai.",
   // the hidden review mode for Josh (seven taps on About's heading; lib/ui/review_sheet.dart)
   rvTitle: "Mode periksa",

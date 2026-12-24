@@ -124,7 +124,11 @@ class ChapterProgress {
     required this.passedTestOut,
     this.talksDone = 0,
     this.talksTotal = 1,
+    this.learned = false,
   });
+
+  /// finished by learning it (its lesson, or its words, patterns and dialogues), not only by a test
+  final bool learned;
 
   int get pillarsDone => (wordsDone ? 1 : 0) + (grammarDone ? 1 : 0) + (missionDone ? 1 : 0);
   bool get mastered => state == ChapterState.done || state == ChapterState.credited;
@@ -181,29 +185,14 @@ class BctModuleProgress {
     required this.wordsDone,
     required this.grammarDone,
     required this.missionDone,
+    this.learned = false,
   });
+
+  /// finished by learning it, not only by a test
+  final bool learned;
 
   int get pillarsDone => (wordsDone ? 1 : 0) + (grammarDone ? 1 : 0) + (missionDone ? 1 : 0);
   bool get mastered => state == ChapterState.done || state == ChapterState.credited;
-}
-
-/// One Test-Out question (8–10 per chapter test-out; >= 80% unlocks the chapter).
-class TestOutQuestion {
-  final String prompt;
-  final String sub;
-  final List<String> options;
-  final int answerIndex;
-  final Word? word;
-  final bool isPinyin;
-
-  const TestOutQuestion({
-    required this.prompt,
-    required this.sub,
-    required this.options,
-    required this.answerIndex,
-    this.word,
-    this.isPinyin = false,
-  });
 }
 
 /// 5-skill competence snapshot (Listen, Speak, Read, Write, Grammar: 0–100).
@@ -241,6 +230,9 @@ class ActivePathSnapshot {
   final int chaptersDone;
   final int chaptersTotal;
   final NextPillarKind nextKind;
+
+  /// every chapter of the level is finished: what comes next is the level's end, not a chapter
+  final bool levelDone;
   final SyllabusChapter? hskChapter;
   final BctModule? bctModule;
 
@@ -259,6 +251,7 @@ class ActivePathSnapshot {
     required this.chaptersDone,
     required this.chaptersTotal,
     required this.nextKind,
+    this.levelDone = false,
     this.hskChapter,
     this.bctModule,
   });
@@ -459,7 +452,7 @@ class SyllabusEngine {
     final m = _strSet(sy, 'm')..add(mod.id);
     sy['m'] = m.toList()..sort();
     var seeded = 0;
-    for (final w in mod.words) {
+    for (final w in mod.core) {
       if (!a.bprog.seen(w.h) && seeded < 12) {
         a.bprog.answer(w.h, true);
         seeded++;
@@ -468,13 +461,12 @@ class SyllabusEngine {
     _saveSy(a, sy);
   }
 
-  // ---- 14-Day Realm Jump Cooldown ----
+  // ---- 14-Day Realm Jump Cooldown (its own wait, and one test a week like every other) ----
   static int realmJumpDaysLeft(App a) {
-    final last = (_sy(a)['rj'] as num?)?.toDouble();
-    if (last == null || last <= 0) return 0;
-    final diff = a.lm.now() - last;
-    if (diff >= realmJumpCooldownMinutes) return 0;
-    return ((realmJumpCooldownMinutes - diff) / 1440).ceil().clamp(1, realmJumpCooldownDays);
+    final last = (_sy(a)['rj'] as num?)?.toDouble() ?? 0;
+    final own = last <= 0 ? 0.0 : realmJumpCooldownMinutes - (a.lm.now() - last);
+    final left = math.max(own, (a.lm.nextTestAt() - a.lm.now()).toDouble());
+    return left <= 0 ? 0 : (left / 1440).ceil().clamp(1, realmJumpCooldownDays);
   }
 
   static bool canRealmJump(App a) => realmJumpDaysLeft(a) == 0;
@@ -726,6 +718,7 @@ class SyllabusEngine {
         passedTestOut: r.passedTo,
         talksDone: all || r.mDone ? r.ch.talks.length : r.talks,
         talksTotal: r.ch.talks.length,
+        learned: r.learned,
       ));
     }
     return out;
@@ -745,6 +738,7 @@ class SyllabusEngine {
     bool passedTo,
     bool sealed,
     bool rawDone,
+    bool learned,
   }) _pillars(App a, SyllabusChapter ch, Set<String> toSet, Set<String> gSet, Set<String> mSet, Set<String> dnSet,
       Set<String> stSet) {
     // the word pillar: 70 % of the chapter's core words strong (out of the red band, level ≥ 7:
@@ -790,6 +784,7 @@ class SyllabusEngine {
       passedTo: passedTo,
       sealed: sealed,
       rawDone: rawDone,
+      learned: LessonMarks.finished(a, ch.id) || (!passedTo && (sealed || (wDone && gDone && mDone))),
     );
   }
 
@@ -1133,6 +1128,7 @@ class SyllabusEngine {
         wordsDone: wDone,
         grammarDone: gDone,
         missionDone: mDone,
+        learned: LessonMarks.finished(a, mod.id) || (!passedTo && rawDone),
       ));
     }
     return out;
@@ -1211,11 +1207,13 @@ class SyllabusEngine {
       );
     }
 
-    final lv = (a.lm.realm() >= 1 ? a.lm.baseLevel() : a.level).clamp(1, 6);
+    // where the learner stands, never the level the word list happens to show (audit, 24 Dec 2026)
+    final lv = a.lm.baseLevel().clamp(1, 6);
     final list = progressFor(a, lv);
     final doneN = list.where((x) => x.mastered).length;
     final active = list.where((x) => x.state == ChapterState.active).firstOrNull ?? (list.isNotEmpty ? list.last : null);
     final btReady = a.lm.btOpen() && a.lm.canTest();
+    final levelDone = list.isNotEmpty && list.every((x) => x.mastered);
     final chTag = active != null
         ? (lang == 'en'
             ? 'Ch. ${active.ch.index}'
@@ -1223,6 +1221,8 @@ class SyllabusEngine {
         : 'HSK $lv';
     final nextKind = btReady
         ? NextPillarKind.realmExam
+        : levelDone
+        ? NextPillarKind.nextChapter
         : (active == null
             ? NextPillarKind.words
             : (!active.wordsDone
@@ -1245,7 +1245,8 @@ class SyllabusEngine {
       chaptersDone: doneN,
       chaptersTotal: list.length,
       nextKind: nextKind,
-      hskChapter: active?.ch,
+      levelDone: levelDone,
+      hskChapter: levelDone ? null : active?.ch,
     );
   }
 
@@ -1271,109 +1272,33 @@ class SyllabusEngine {
     };
   }
 
-  // ---- Interactive Chapter Test-Out Question Generator (8–10 mixed items) ----
-  static List<TestOutQuestion> buildChapterTestOut(App a, SyllabusChapter ch, {int count = 8}) {
-    final pool = ch.words.isNotEmpty ? ch.words : a.by(ch.level);
-    final levelPool = a.by(ch.level);
-    if (pool.isEmpty || levelPool.length < 3) return const [];
-    final rng = math.Random(ch.id.hashCode ^ a.lm.today());
-    final picked = List<Word>.from(pool)..shuffle(rng);
-    final qs = <TestOutQuestion>[];
-    final target = math.min(count, picked.length);
-
-    for (var i = 0; i < target; i++) {
-      final w = picked[i];
-      final askPinyin = i % 3 == 1 && ch.level <= 3;
-      final want = askPinyin ? w.p : a.m(w);
-      if (want.isEmpty) continue;
-      final distractors = <Word>[];
-      final cand = List<Word>.from(levelPool)..shuffle(rng);
-      for (final d in cand) {
-        if (d.id == w.id) continue;
-        final val = askPinyin ? d.p : a.m(d);
-        if (val.isEmpty || val == want) continue;
-        if (distractors.any((x) => (askPinyin ? x.p : a.m(x)) == val)) continue;
-        distractors.add(d);
-        if (distractors.length >= 2) break;
-      }
-      if (distractors.length < 2) continue;
-      final opts = <String>[
-        want,
-        askPinyin ? distractors[0].p : a.m(distractors[0]),
-        askPinyin ? distractors[1].p : a.m(distractors[1]),
-      ];
-      final correct = opts[0];
-      opts.shuffle(rng);
-      qs.add(TestOutQuestion(
-        prompt: w.h,
-        sub: askPinyin ? a.m(w) : (ch.level <= 3 ? w.p : ''),
-        options: opts,
-        answerIndex: opts.indexOf(correct),
-        word: w,
-        isPinyin: askPinyin,
-      ));
-    }
-    return qs;
-  }
-
-  static List<TestOutQuestion> buildBctTestOut(App a, BctModule mod, {int count = 8}) {
-    final all = a.lm.bct?.words.where((w) => w.b == mod.book).toList() ?? const <BctW>[];
-    final pool = mod.words.isNotEmpty ? mod.words : all;
-    if (pool.isEmpty || all.length < 3) return const [];
-    final rng = math.Random(mod.id.hashCode ^ a.lm.today());
-    final picked = List<BctW>.from(pool)..shuffle(rng);
-    final qs = <TestOutQuestion>[];
-    final target = math.min(count, picked.length);
-    String trOf(BctW w) => w.t[a.lang] ?? w.t['en'] ?? w.t['id'] ?? w.p;
-
-    for (var i = 0; i < target; i++) {
-      final w = picked[i];
-      final want = trOf(w);
-      final dists = <String>[];
-      final cand = List<BctW>.from(all)..shuffle(rng);
-      for (final d in cand) {
-        if (d.h == w.h) continue;
-        final v = trOf(d);
-        if (v.isEmpty || v == want || dists.contains(v)) continue;
-        dists.add(v);
-        if (dists.length >= 2) break;
-      }
-      if (dists.length < 2) continue;
-      final opts = [want, dists[0], dists[1]]..shuffle(rng);
-      qs.add(TestOutQuestion(
-        prompt: w.h,
-        sub: mod.book == 'a' ? w.p : '',
-        options: opts,
-        answerIndex: opts.indexOf(want),
-      ));
-    }
-    return qs;
-  }
-
   // ---- 5-Skill CLEC Competence Telemetry (Listen, Speak, Read, Write, Grammar) ----
   static FiveSkills computeFiveSkills(App a) {
     final lm = a.lm;
     final sy = _sy(a);
-    final missions = _strSet(sy, 'm').length;
-    final strokes = _strSet(sy, 'st').length;
+    // what a skip test filled in was never said or practised: it is no speaking and no grammar
+    final tested = _strSet(sy, 'to');
+    int marks(String key, String of) => _strSet(sy, key).where((id) => id.startsWith(of) && !tested.contains(id)).length;
 
     if (a.bctMode) {
       final info = a.bctInfo;
       final total = math.max(1, info.total);
       final base = ((info.solid / total) * 100).round().clamp(0, 100);
       final acc = info.answers >= 5 ? ((info.right * 100) / info.answers).round().clamp(0, 100) : base;
+      // only the BCT modules' own marks (nine HSK missions used to make BCT speaking 100 %)
+      final missions = marks('m', 'ba-') + marks('m', 'bb-');
       final speak = (base * 0.6 + missions * 12).round().clamp(0, 100);
-      final gram = (base * 0.7 + _strSet(sy, 'g').length * 10).round().clamp(0, 100);
+      final gram = (base * 0.7 + (marks('g', 'ba-') + marks('g', 'bb-')) * 10).round().clamp(0, 100);
       return FiveSkills(
         listen: ((base + acc) ~/ 2).clamp(0, 100),
         speak: speak,
         read: acc,
-        write: (base * 0.65 + strokes * 10).round().clamp(0, 100),
+        write: (base * 0.65).round().clamp(0, 100),
         grammar: gram,
       );
     }
 
-    final lv = (lm.realm() >= 1 ? lm.baseLevel() : a.level).clamp(1, 6);
+    final lv = lm.baseLevel().clamp(1, 6);
     final lvWords = a.by(lv);
     var listenSum = 0.0, readSum = 0.0, writeSum = 0.0, nMem = 0;
     final now = lm.now();
@@ -1390,16 +1315,16 @@ class SyllabusEngine {
     final read = nMem == 0 ? 0 : (((readSum / nMem) * 0.65 + cov * 0.35) * 100).round().clamp(0, 100);
     final listen = nMem == 0 ? 0 : (((listenSum / nMem) * 0.65 + cov * 0.35) * 100).round().clamp(0, 100);
     final writeBase = nMem == 0 ? 0 : (((writeSum / nMem) * 0.55 + cov * 0.30) * 100).round();
-    final write = (writeBase + strokes * 8).clamp(0, 100);
+    final write = (writeBase + marks('st', 'h$lv-') * 8).clamp(0, 100);
 
     final gPts = a.gram?.inBook('h3', lv) ?? const <GPoint>[];
     final gHeld = gPts.where((p) => a.gprog.j.containsKey(p.id)).length;
-    final gMark = _strSet(sy, 'g').where((id) => id.startsWith('h$lv-')).length;
+    final gMark = marks('g', 'h$lv-');
     final grammar = gPts.isEmpty
         ? (gMark * 12).clamp(0, 100)
         : (((gHeld / gPts.length) * 85) + gMark * 4).round().clamp(0, 100);
 
-    final mLv = _strSet(sy, 'm').where((id) => id.startsWith('h$lv-')).length;
+    final mLv = marks('m', 'h$lv-');
     final speak = (listen * 0.45 + mLv * 14).round().clamp(0, 100);
 
     return FiveSkills(listen: listen, speak: speak, read: read, write: write, grammar: grammar);
@@ -1495,13 +1420,13 @@ const _hsk1Specs = <_HskSpec>[
 
 // HSK 2: 10 thematic chapters (~20 words/chapter, aligned with daily_talk h2-01..20)
 const _hsk2Specs = <_HskSpec>[
-  _HskSpec('问路·交通', 'h2-01', {'id': 'Tanya Arah & Naik Taksi', 'en': 'Directions & Taking a Taxi', 'th': 'ถามทางและนั่งแท็กซี่', 'vi': 'Hỏi đường & Đi taxi'},
+  _HskSpec('问路·交通', 'h2-01', {'id': 'Bertanya Arah Jalan', 'en': 'Asking for Directions', 'th': 'ถามทาง', 'vi': 'Hỏi đường'},
     {'路', '往', '拐', '直', '离', '附', '近', '口', '桥', '红', '绿', '灯', '司', '机', '车', '站', '场'}, _tipTimePlace),
   _HskSpec('订票·旅行', 'h2-03', {'id': 'Tiket Kereta & Perjalanan', 'en': 'Train Tickets & Travel', 'th': 'ซื้อตั๋วรถไฟและท่องเที่ยว', 'vi': 'Mua vé tàu & Du lịch'},
     {'票', '张', '旅', '游', '景', '区', '护', '照', '行', '李', '准', '备', '发', '到', '达', '早', '晚'}, _tipMeasureWord),
-  _HskSpec('订座·做客', 'h2-04', {'id': 'Reservasi & Jamuan Makan', 'en': 'Reservations & Hosting', 'th': 'จองโต๊ะและเชิญเพื่อนทานข้าว', 'vi': 'Đặt bàn & Mời khách'},
+  _HskSpec('订座·做客', 'h2-04', {'id': 'Memesan Meja di Restoran', 'en': 'Booking a Table', 'th': 'จองโต๊ะที่ร้านอาหาร', 'vi': 'Đặt bàn ở nhà hàng'},
     {'订', '位', '桌', '餐', '厅', '点', '味', '道', '辣', '咸', '酸', '饱', '饿', '请', '客', '厨'}, _tipLeAspect),
-  _HskSpec('衣服·尺码', 'h2-06', {'id': 'Belanja Baju & Tawar Harga', 'en': 'Clothes, Sizes & Bargaining', 'th': 'ซื้อเสื้อผ้าและต่อราคา', 'vi': 'Mua quần áo & Mặc cả'},
+  _HskSpec('衣服·尺码', 'h2-06', {'id': 'Belanja Baju & Ukuran', 'en': 'Clothes & Sizes', 'th': 'ซื้อเสื้อผ้าและเลือกขนาด', 'vi': 'Mua quần áo & Chọn cỡ'},
     {'穿', '件', '条', '双', '鞋', '裤', '裙', '颜', '色', '白', '黑', '红', '蓝', '黄', '合', '适', '折'}, _tipMeasureWord),
   _HskSpec('银行·换钱', 'h2-12', {'id': 'Tukar Uang di Bank', 'en': 'Exchanging Money at a Bank', 'th': 'แลกเงินที่ธนาคาร', 'vi': 'Đổi tiền ở ngân hàng'},
     {'银', '行', '换', '钱', '卡', '存', '取', '码', '付', '万', '千', '百', '块', '元', '零', '签', '字'}, _tipTimePlace),
@@ -1522,14 +1447,14 @@ const _hsk3Specs = <_HskSpec>[
   _HskSpec('办入住·酒店', 'h3-01', {'id': 'Check-in & Fasilitas Hotel', 'en': 'Hotel Check-in & Requests', 'th': 'เช็กอินและสิ่งอำนวยความสะดวกโรงแรม', 'vi': 'Nhận phòng khách sạn'}, {'酒', '店', '房', '间', '退', '押', '钥', '匙', '梯', '净', '安', '静'}, _tipTimePlace),
   _HskSpec('看病·药房', 'h3-02', {'id': 'Ke Dokter & Apotek', 'en': 'Visiting a Doctor', 'th': 'ไปหาหมอและร้านยา', 'vi': 'Đi khám bác sĩ & nhà thuốc'}, {'医', '院', '检', '查', '症', '状', '打', '针', '健', '康', '护'}, _tipLeAspect),
   _HskSpec('改时间·预约', 'h3-03', {'id': 'Mengatur & Mengubah Janji', 'en': 'Rescheduling an Appointment', 'th': 'เลื่อนนัดหมาย', 'vi': 'Sắp xếp & đổi lịch hẹn'}, {'约', '改', '推', '迟', '提', '前', '确', '认', '临', '时', '碰'}, _tipTimePlace),
-  _HskSpec('寄快递·物流', 'h3-04', {'id': 'Kirim Paket di Ekspedisi', 'en': 'Sending a Package', 'th': 'ส่งพัสดุไปรษณีย์', 'vi': 'Gửi bưu kiện chuyển phát'}, {'寄', '快', '递', '重', '填', '单', '保', '碎', '箱', '收'}, _tipBaBei),
+  _HskSpec('寄快递·物流', 'h3-04', {'id': 'Menerima Paket di Rumah', 'en': 'Receiving a Package', 'th': 'รับพัสดุที่บ้าน', 'vi': 'Nhận bưu kiện tại nhà'}, {'寄', '快', '递', '重', '填', '单', '保', '碎', '箱', '收'}, _tipBaBei),
   _HskSpec('同事·互助', 'h3-05', {'id': 'Minta Bantuan Rekan Kerja', 'en': 'Asking a Colleague for Help', 'th': 'ขอความช่วยเหลือเพื่อนร่วมงาน', 'vi': 'Nhờ đồng nghiệp giúp đỡ'}, {'同', '事', '帮', '忙', '麻', '烦', '解', '决', '办', '公', '资', '料'}, _tipModifierDe),
   _HskSpec('维修·电子', 'h3-06', {'id': 'Perbaiki Barang Elektronik', 'en': 'Repairing Electronics', 'th': 'ซ่อมอุปกรณ์อิเล็กทรอนิกส์', 'vi': 'Sửa chữa thiết bị điện tử'}, {'坏', '修', '屏', '幕', '电', '池', '充', '保', '质', '检'}, _tipBaBei),
   _HskSpec('生日·礼物', 'h3-07', {'id': 'Ulang Tahun & Memilih Hadiah', 'en': 'Birthdays & Choosing Gifts', 'th': 'วันเกิดและเลือกของขวัญ', 'vi': 'Sinh nhật & Chọn quà'}, {'礼', '物', '蛋', '糕', '祝', '贺', '惊', '喜', '挑', '选', '送'}, _tipMeasureWord),
   _HskSpec('电影·读书', 'h3-08', {'id': 'Membahas Film & Buku', 'en': 'Discussing Movies & Books', 'th': 'คุยเรื่องหนังและหนังสือ', 'vi': 'Thảo luận phim & sách'}, {'感', '动', '剧', '情', '角', '色', '作', '者', '印', '象', '推', '荐'}, _tipModifierDe),
   _HskSpec('失物·招领', 'h3-09', {'id': 'Lapor Barang Tertinggal', 'en': 'Lost & Found Inquiry', 'th': 'แจ้งของหาย', 'vi': 'Báo mất & tìm đồ'}, {'丢', '忘', '落', '包', '证', '联', '系', '登', '记', '认', '领'}, _tipLeAspect),
   _HskSpec('报班·课程', 'h3-10', {'id': 'Daftar Kelas & Kursus', 'en': 'Enrolling in a Course', 'th': 'สมัครเรียนคอร์ส', 'vi': 'Đăng ký khóa học'}, {'报', '名', '课', '程', '水', '平', '练', '习', '成', '绩', '提', '高'}, _tipTimePlace),
-  _HskSpec('合租·室友', 'h3-13', {'id': 'Mencari Teman Sekamar', 'en': 'Finding a Roommate', 'th': 'หาเพื่อนร่วมห้อง', 'vi': 'Tìm bạn ở ghép'}, {'租', '室', '友', '习', '惯', '卫', '生', '分', '摊', '厨', '房'}, _tipAdjNoShi),
+  _HskSpec('合租·室友', 'h3-13', {'id': 'Hidup Bareng Teman Serumah', 'en': 'Living with a Flatmate', 'th': 'อยู่ร่วมบ้านกับเพื่อน', 'vi': 'Sống cùng bạn chung nhà'}, {'租', '室', '友', '习', '惯', '卫', '生', '分', '摊', '厨', '房'}, _tipAdjNoShi),
   _HskSpec('改签·航班', 'h3-14', {'id': 'Ubah Jadwal Tiket Pesawat', 'en': 'Rescheduling a Flight', 'th': 'เปลี่ยนตั๋วเครื่องบิน', 'vi': 'Đổi lịch vé máy bay'}, {'航', '班', '登', '机', '改', '签', '延', '误', '座', '舱', '差', '价'}, _tipBaBei),
   _HskSpec('计划·假期', 'h3-16', {'id': 'Merencanakan Liburan Bersama', 'en': 'Planning a Holiday Together', 'th': 'วางแผนเที่ยวด้วยกัน', 'vi': 'Lên kế hoạch du lịch chung'}, {'假', '期', '打', '算', '攻', '略', '风', '景', '拍', '照', '预'}, _tipTimePlace),
   _HskSpec('报修·住房', 'h3-17', {'id': 'Lapor Kerusakan ke Pemilik Kos', 'en': 'Reporting a Home Issue', 'th': 'แจ้งซ่อมหอพัก', 'vi': 'Báo hỏng đồ cho chủ nhà'}, {'空', '调', '漏', '响', '房', '东', '联', '系', '师', '傅', '尽', '快'}, _tipBaBei),
@@ -1564,8 +1489,8 @@ final _hsk4Specs = _makeLevelSpecs(4, const [
   ('学习·方法', 'h4-10', 'Tips Belajar Mandarin', 'Mandarin Study Methods', 'วิธีเรียนภาษาจีน', 'Kinh nghiệm học tiếng Trung', '积累方法坚持效率记忆'),
   ('续租·谈判', 'h4-11', 'Negosiasi Perpanjangan Sewa', 'Lease Renewal Talk', 'เจรจาต่อสัญญาเช่า', 'Đàm phán gia hạn thuê', '续租涨价商量条件合理'),
   ('网购·维权', 'h4-12', 'Salah Kirim Belanja Online', 'Wrong Online Order', 'แก้ปัญหาส่งของผิด', 'Xử lý giao nhầm đơn', '网购客服核对寄回运费'),
-  ('实习·科技', 'h4-13', 'Wawancara Magang Tech', 'Tech Internship Interview', 'สัมภาษณ์ฝึกงานสายเทค', 'Phỏng vấn thực tập công nghệ', '实习项目团队技术能力'),
-  ('开户·理财', 'h4-14', 'Rekening & Mobile Banking', 'Account & Mobile Bank', 'เปิดบัญชีและแอปธนาคาร', 'Mở tài khoản & Mobile Banking', '证件办理开通密码限额'),
+  ('实习·科技', 'h4-13', 'Pindah ke Bagian Pemasaran', 'Moving to Marketing', 'ย้ายไปแผนกการตลาด', 'Chuyển sang phòng tiếp thị', '实习项目团队技术能力'),
+  ('开户·理财', 'h4-14', 'Kartu Bank Hilang', 'A Lost Bank Card', 'บัตรธนาคารหาย', 'Mất thẻ ngân hàng', '证件办理开通密码限额'),
   ('体检·减压', 'h4-15', 'Konsultasi Stres & Pola Makan', 'Stress & Diet Checkup', 'ปรึกษาหมอเรื่องเครียด', 'Tư vấn bác sĩ về stress', '检查指标睡眠营养建议'),
   ('聚会·组织', 'h4-16', 'Mengatur Reuni Alumni', 'Organizing a Reunion', 'จัดงานเลี้ยงรุ่น', 'Tổ chức họp lớp', '组织通知统计场地回忆'),
   ('交接·责任', 'h4-17', 'Cuti & Serah Terima Kerja', 'Leave & Work Handover', 'ส่งมอบงานก่อนลา', 'Bàn giao công việc', '交接清单文档紧急联系'),

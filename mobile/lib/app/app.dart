@@ -42,6 +42,7 @@ import 'rewards.dart';
 import 'runner.dart';
 import 'calm_i18n.dart';
 import 'dna_i18n.dart';
+import 'map_i18n.dart';
 import 'speaking_i18n.dart';
 import 'tts_voices.dart';
 import 'speech.dart';
@@ -451,6 +452,7 @@ class App extends ChangeNotifier {
   /// the copy of the screens redrawn in Dec 2026
   CalmCopy get calm => CalmCopy(lang);
   DnaCopy get dna => DnaCopy(lang);
+  MapCopy get mapc => MapCopy(lang);
 
   void setBctExam(Map<String, dynamic>? x) {
     bctExam = checkBctExam(x);
@@ -1442,6 +1444,16 @@ class App extends ChangeNotifier {
   /// begins (Josh, Dec 2026: backing out of it no longer costs 14 days)
   bool realmJumpPending = false;
 
+  /// the level the Chapter Map was left on, for the way back from a lesson or a practice opened there; coming from a tab
+  /// it always opens where the learner stands, and so it does after a new realm
+  int? get mapLv => _mapLv != null && _mapBase == lm.baseLevel() ? _mapLv : null;
+  int? _mapLv;
+  int _mapBase = 0;
+  set mapLv(int? lv) {
+    _mapLv = lv;
+    _mapBase = lm.baseLevel();
+  }
+
   /// v14 · cepat (Josh: "back from inside BCT A/B lands on Home"): back returns where the screen was opened from
   String backTarget() {
     if (screen == 'stats') return prevScreen;
@@ -1493,6 +1505,7 @@ class App extends ChangeNotifier {
     if (s != screen) {
       if (_roots.contains(s)) {
         cameFrom.clear();
+        _mapLv = null;
       } else if (s != from && !_openedFrom(from, s)) {
         cameFrom[s] = from;
       }

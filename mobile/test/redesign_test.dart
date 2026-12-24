@@ -120,8 +120,10 @@ void main() {
       await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': ui}, lang: 'id'));
       await shot(t, 'rd-map-$name', size: size, fs: scale, before: () => app.go('syllabus'));
       if (name == 'big') return;
-      app.note['sy_lv'] = name == 'dark' ? 5 : 0;
-      await shot(t, 'rd-map2-$name', size: size, fs: scale, before: () => app.go('home'), after: () => app.go('syllabus'));
+      await shot(t, 'rd-map2-$name', size: size, fs: scale, before: () => app.go('home'), after: () {
+        app.mapLv = name == 'dark' ? 5 : 0;
+        app.go('syllabus');
+      });
       if (name == 'dark') return;
       app.setStudy('bct');
       await shot(t, 'rd-map-bct-$name', size: size, fs: scale, before: () => app.go('home'), after: () => app.go('syllabus'));

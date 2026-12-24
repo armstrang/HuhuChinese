@@ -1653,7 +1653,6 @@ Object.assign(I18N.vi, {
 // --- bab-hidup: p0 ---
 Object.assign(I18N.vi, {
   // one-line explanations of the interface's plain names, each shown once (lib/app/term_help.dart)
-  termJump: "Đổi cấp: bài kiểm tra ngắn đưa bạn đến đúng cấp nếu bạn đã tiến bộ ngoài ứng dụng.",
   termDone: "Đã xong: bạn đã nắm từ, mẫu câu và hội thoại của bài đó.",
   // the hidden review mode for Josh (seven taps on About's heading; lib/ui/review_sheet.dart)
   rvTitle: "Chế độ duyệt",

@@ -501,44 +501,37 @@ class CutBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
-    return LayoutBuilder(
-      builder: (context, bc) {
-        final x = (cut ?? 0) * bc.maxWidth;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 20,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 5,
-                    child: FillBar(value: value.clamp(0.0, 1.0), color: color ?? p.sky.primary, track: p.fgA(p.dark ? .20 : .12), height: 10),
-                  ),
-                  if (cut != null)
-                    Positioned(
-                      left: x - 1.5,
-                      top: 0,
-                      bottom: 0,
-                      child: Container(width: 3, decoration: BoxDecoration(color: p.fg, borderRadius: BorderRadius.circular(2))),
-                    ),
-                ],
+    // no LayoutBuilder: the bar also stands in pages that measure their own height
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 20,
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 5,
+                child: FillBar(value: value.clamp(0.0, 1.0), color: color ?? p.sky.primary, track: p.fgA(p.dark ? .20 : .12), height: 10),
               ),
-            ),
-            if (cut != null && label != null)
-              Align(
-                alignment: Alignment((cut! * 2 - 1).clamp(-1.0, 1.0), 0),
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text(label!, style: F.s(14, c: p.soft)),
+              if (cut != null)
+                Align(
+                  alignment: Alignment((cut! * 2 - 1).clamp(-1.0, 1.0), 0),
+                  child: Container(width: 3, decoration: BoxDecoration(color: p.fg, borderRadius: BorderRadius.circular(2))),
                 ),
-              ),
-          ],
-        );
-      },
+            ],
+          ),
+        ),
+        if (cut != null && label != null)
+          Align(
+            alignment: Alignment((cut! * 2 - 1).clamp(-1.0, 1.0), 0),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(label!, style: F.s(14, c: p.soft)),
+            ),
+          ),
+      ],
     );
   }
 }
