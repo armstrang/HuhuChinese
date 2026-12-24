@@ -15,7 +15,6 @@ import '../../app/haptics.dart';
 import '../../app/lesson.dart';
 import '../../app/native.dart';
 import '../../app/own_voice.dart';
-import '../../app/voice_pack.dart';
 import '../glass.dart';
 import '../theme.dart';
 import 'common.dart';
