@@ -820,124 +820,80 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// the hub: a client, or BCT sentences to shadow. The client's page asks only which of the two talks; its button rests
+  /// above the tab bar
   Widget _levelPicker(Th th, double bottom) {
     final t = app.t;
     final p = th.p;
-    Widget card(PracticeLevel level) {
-      final a = level == PracticeLevel.a;
-      final label = a ? 'BCT A' : 'BCT B';
-      final detail = a ? t.talkLevelAHint : t.talkLevelBHint;
-      return Press(
-        label: '$label. $detail',
-        onTap: () {
-          app.talkActive = true;
-          setState(() {
-            _level = level;
-            _start();
-          });
-          app.changed();
-        },
-        child: Paper(
-          radius: 24,
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: a ? th.acc : p.sky.pc, borderRadius: BorderRadius.circular(12)),
-                alignment: Alignment.center,
-                child: Text(
-                  a ? 'A' : 'B',
-                  style: F.s(18, w: FontWeight.w700, c: a ? onAccOf(th) : p.sky.onPc),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                label,
-                style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg),
-              ),
-              const SizedBox(height: 4),
-              Text(detail, style: F.s(14, c: p.soft, h: 1.4)),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Icon2(I.chevRight, size: 18, color: th.acc),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return LayoutBuilder(
-      builder: (context, box) {
-        final stack = box.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 280;
-        return Align(
-          alignment: Alignment.topCenter,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(16, 14, 16, 108 + bottom),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // v14 · hidup: two modes at the top, like the HSKK hub: talk to a client, or shadow BCT sentences
-                    SegPill(
-                      wide: true,
-                      height: 48,
-                      items: [t.hubClient, t.hubShadow],
-                      selected: talkHubMode,
-                      onSky: true,
-                      label: t.talkTitle,
-                      onSelect: (i) {
-                        Hx.tick();
-                        setState(() => talkHubMode = i);
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    if (talkHubMode == 1)
-                      ..._bctShadow(th)
-                    else ...[
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          t.talkLevelPick,
-                          style: F.s(20, family: F.news, w: FontWeight.w500, c: p.fg),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      if (stack) ...[
-                        card(PracticeLevel.a),
-                        const SizedBox(height: 12),
-                        card(PracticeLevel.b),
-                      ] else
-                        IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(child: card(PracticeLevel.a)),
-                              const SizedBox(width: 12),
-                              Expanded(child: card(PracticeLevel.b)),
-                            ],
-                          ),
-                        ),
-                      const SizedBox(height: 14),
-                      Text(t.talkTimeNote, style: F.s(13, c: p.soft, h: 1.4)),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
+    final client = talkHubMode != 1;
+    Widget pick(PracticeLevel level) => PickRow(
+      han: level == PracticeLevel.a ? 'A' : 'B',
+      title: level == PracticeLevel.a ? 'BCT A' : 'BCT B',
+      sub: level == PracticeLevel.a ? t.talkLevelAHint : t.talkLevelBHint,
+      on: _pickLv == level,
+      onTap: () {
+        Hx.tick();
+        setState(() => _pickLv = level);
       },
     );
+    return BottomRoom(
+      tabs: true,
+      bottom: client
+          ? GoBtn(
+              label: app.mapc.clientGo,
+              wide: true,
+              onTap: () {
+                app.talkActive = true;
+                setState(() {
+                  _level = _pickLv;
+                  _start();
+                });
+                app.changed();
+              },
+            )
+          : null,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(16, 14, 16, client ? 20 : 108 + bottom),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // v14 · hidup: two modes at the top, like the HSKK hub: talk to a client, or shadow BCT sentences
+                SegPill(
+                  wide: true,
+                  height: 48,
+                  items: [t.hubClient, t.hubShadow],
+                  selected: talkHubMode,
+                  onSky: true,
+                  label: t.talkTitle,
+                  onSelect: (i) {
+                    Hx.tick();
+                    setState(() => talkHubMode = i);
+                  },
+                ),
+                const SizedBox(height: 18),
+                if (!client)
+                  ..._bctShadow(th)
+                else ...[
+                  HuhuSays(app.mapc.clientSay),
+                  CalmList(indent: true, [pick(PracticeLevel.a), pick(PracticeLevel.b)]),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 14, 6, 0),
+                    child: Text(t.talkTimeNote, style: F.s(16, c: p.soft, h: 1.4)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
+
+  late PracticeLevel _pickLv = app.bctBook == 'b' ? PracticeLevel.b : PracticeLevel.a;
 
   /// shadowing BCT sentences: the book, today's sentence of it, the microphone that starts a round
   List<Widget> _bctShadow(Th th) {

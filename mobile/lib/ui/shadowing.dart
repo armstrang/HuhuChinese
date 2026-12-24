@@ -14,10 +14,16 @@ import '../app/app.dart';
 import '../app/daily_talk.dart' show DailyDifficulty;
 import '../app/speaking_i18n.dart';
 import '../app/speech.dart';
+import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
+import 'kit.dart' show RoundBtn;
+import 'lesson/common.dart' show LMain, SpringIn;
+import 'lesson/say_line.dart';
+import 'lesson/stage_flow.dart' show TiruMic;
+import 'live.dart';
+import 'sheet.dart';
 import 'theme.dart';
-import 'widgets.dart';
 import 'word_ui.dart';
 
 class _ShadowItem {
@@ -50,7 +56,8 @@ class _ShadowingState extends State<ShadowingScreen> {
   int _idx = 0;
   bool _loading = false;
   bool _done = false;
-  bool _peekTr = false;
+  bool _peekTr = false, _noMic = false;
+  List<bool>? _ok, _tone;
   final Map<int, int> _scores = {};
 
   bool get _showPinyin => widget.bctOnly ? _bctBook == 'a' : DailyDifficulty.forLevel(_hskLv).showPinyin;
@@ -72,9 +79,18 @@ class _ShadowingState extends State<ShadowingScreen> {
     super.dispose();
   }
 
-  bool _back() {
+  void _leave() {
     app.stopSpeaking();
     app.go(widget.bctOnly ? 'talk' : 'hskk');
+  }
+
+  bool _back() {
+    // on the way with sentences said: leaving asks first
+    if (!_done && _scores.isNotEmpty) {
+      askLeave(context, _round.length - _idx, _leave);
+    } else {
+      _leave();
+    }
     return true;
   }
 
@@ -97,7 +113,7 @@ class _ShadowingState extends State<ShadowingScreen> {
         _round = pool.take(_roundSize).toList();
         _idx = 0;
         _done = false;
-        _peekTr = false;
+        _clear();
         _scores.clear();
       });
       return;
@@ -127,9 +143,14 @@ class _ShadowingState extends State<ShadowingScreen> {
       _round = pool.take(_roundSize).toList();
       _idx = 0;
       _done = false;
-      _peekTr = false;
+      _clear();
       _scores.clear();
     });
+  }
+
+  void _clear() {
+    _peekTr = false;
+    _ok = _tone = null;
   }
 
   void _pickBct(String book) {
@@ -144,9 +165,8 @@ class _ShadowingState extends State<ShadowingScreen> {
     _buildRound();
   }
 
-  void _onSpoken(SpeakResult r) {
+  void _onSpoken(int sc, SpeakResult r) {
     if (_idx >= _round.length) return;
-    final sc = speakScore(r, _round[_idx].zh);
     // the first try of a sentence counts in the day's speaking
     if (_scores[_idx] == null) {
       app.spkLog.spoke(app.lm.today(), sc);
@@ -155,6 +175,8 @@ class _ShadowingState extends State<ShadowingScreen> {
     setState(() {
       final prev = _scores[_idx];
       _scores[_idx] = prev == null ? sc : math.max(prev, sc);
+      _ok = r.ok;
+      _tone = r.toneOff;
     });
   }
 
@@ -166,7 +188,7 @@ class _ShadowingState extends State<ShadowingScreen> {
     } else {
       setState(() {
         _idx++;
-        _peekTr = false;
+        _clear();
       });
     }
   }
@@ -177,280 +199,164 @@ class _ShadowingState extends State<ShadowingScreen> {
     return (sum / _scores.length).round();
   }
 
-  String _diffBadge(SpeakingCopy c) {
-    if (!_showPinyin) return c.noPinyinBadge;
-    if (!_autoShowTr) return c.midBadge;
-    return c.guidedBadge;
+  static const _pass = 80;
+
+  String get _title {
+    final c = SpeakingCopy(app.lang);
+    return widget.bctOnly ? c.shadowBctTitle : c.shadowHskTitle;
   }
+
+  /// the level of the sentences, behind one button (it is chosen on the page before)
+  void _pickLevel() => openSheet(context, name: 'shlv', (c) {
+    Widget row(String name, bool on, void Function() pick) => CalmRow(
+      title: name,
+      trailing: on ? Icon2(I.check, size: 18, color: Th.of(c).acc) : null,
+      onTap: () {
+        Navigator.of(c).pop();
+        pick();
+      },
+    );
+    return SheetBody(
+      title: app.calm.pickLevel,
+      children: [
+        CalmList([
+          if (widget.bctOnly) ...[
+            row('BCT A', _bctBook == 'a', () => _pickBct('a')),
+            row('BCT B', _bctBook == 'b', () => _pickBct('b')),
+          ] else
+            for (var lv = 1; lv <= 6; lv++) row('HSK $lv', _hskLv == lv, () => _pickHskLv(lv)),
+        ]),
+      ],
+    );
+  });
 
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
     final c = SpeakingCopy(app.lang);
-    final bottom = MediaQuery.paddingOf(context).bottom;
-
-    Widget bctChip(String key, String label) {
-      final on = _bctBook == key;
-      return Press(
-        onTap: () => _pickBct(key),
-        label: label,
-        selected: on,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            color: on ? th.acc.withValues(alpha: .18) : Colors.transparent,
-          ),
-          child: Text(label, style: F.s(13.5, w: on ? FontWeight.w800 : FontWeight.w600, c: on ? th.acc : p.soft)),
-        ),
+    final p = Th.pal(context);
+    if (_done) return _end(c);
+    if (_loading || _round.isEmpty) {
+      return CalmPage(
+        title: _title,
+        onBack: _back,
+        children: [
+          const SizedBox(height: 60),
+          if (_loading)
+            const Center(child: CircularProgressIndicator.adaptive())
+          else
+            Text(c.shadowEmpty, textAlign: TextAlign.center, style: F.s(16, c: p.soft)),
+        ],
       );
     }
-
-    return SafeArea(
-      bottom: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 10, 16, 4),
-                child: Row(
-                  children: [
-                    Press(
-                      onTap: _back,
-                      label: app.t.back,
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Center(child: Icon2(I.back, size: 20, color: p.fg, width: 2.2)),
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              widget.bctOnly ? c.shadowBctTitle : c.shadowHskTitle,
-                              style: F.s(21, w: FontWeight.w800, c: p.fg, ls: -.4),
-                            ),
-                          ),
-                          if (_round.isNotEmpty && !_done)
-                            Text(
-                              '${_round[_idx].badge} · ${_idx + 1}/${_round.length}',
-                              style: F.s(12.5, c: p.soft, feat: F.tab),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (_scores.isNotEmpty)
-                      Glass(
-                        radius: 999,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        child: Text(
-                          '${c.shadowAvg} $_avgScore%',
-                          style: F.s(12.5, w: FontWeight.w800, c: th.acc, feat: F.tab),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, bottom + 24),
-                  children: [
-                    if (widget.bctOnly)
-                      Center(
-                        child: Glass(
-                          radius: 999,
-                          padding: const EdgeInsets.all(4),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              bctChip('a', 'BCT A'),
-                              bctChip('b', 'BCT B'),
-                            ],
-                          ),
-                        ),
-                      )
-                    else
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            for (var lv = 1; lv <= 6; lv++) ...[
-                              if (lv > 1) const SizedBox(width: 8),
-                              Press(
-                                onTap: () => _pickHskLv(lv),
-                                label: 'HSK $lv',
-                                selected: _hskLv == lv,
-                                child: Glass(
-                                  radius: 999,
-                                  color: _hskLv == lv ? p.l(lv).withValues(alpha: .2) : null,
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                  child: Text(
-                                    'HSK $lv',
-                                    style: F.s(13, w: _hskLv == lv ? FontWeight.w800 : FontWeight.w600, c: _hskLv == lv ? p.l(lv) : p.soft),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    const SizedBox(height: 10),
-                    // Clear graduated difficulty badge
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(999),
-                          color: (_showPinyin ? th.acc : p.gold).withValues(alpha: .14),
-                        ),
-                        child: Text(
-                          _diffBadge(c),
-                          style: F.s(12, w: FontWeight.w700, c: _showPinyin ? th.acc : p.gold),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    if (_loading)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 48),
-                        child: Center(child: CircularProgressIndicator.adaptive()),
-                      )
-                    else if (_round.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 40),
-                        child: Text(c.shadowEmpty, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
-                      )
-                    else if (_done)
-                      _summaryCard(th, c)
-                    else
-                      _practiceCard(th, c, _round[_idx]),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+    return LiveFrame(
+      head: LiveHead(
+        marks: [for (var k = 0; k < _round.length; k++) _scores[k] == null ? null : _scores[k]! >= _pass],
+        i: _idx,
+        title: _title,
+        onClose: _back,
+        trailing: RoundBtn(icon: I.sliders, onTap: _pickLevel, label: '${app.calm.pickLevel}: ${_round[_idx].badge}'),
       ),
+      child: _run(c, _round[_idx]),
     );
   }
 
-  Widget _practiceCard(Th th, SpeakingCopy c, _ShadowItem item) {
-    final p = th.p;
+  /// one sentence at a time, large; the microphone at the thumb (the same pieces as 仿 Tiru)
+  Widget _run(SpeakingCopy c, _ShadowItem item) {
     final t = app.t;
-    final tried = _scores.containsKey(_idx);
-    final showTr = _autoShowTr || _peekTr || tried;
-    return SpeakArea(
-      key: ValueKey('sh-${widget.bctOnly ? _bctBook : _hskLv}-$_idx-${item.zh}'),
-      target: item.zh,
-      onResult: _onSpoken,
-      top: (ctx, res, busy, heard) => Glass(
-        solid: true,
-        radius: 28,
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Spk(item.zh, size: 36),
-                const SizedBox(width: 8),
-                Text(item.badge, style: F.s(12.5, w: FontWeight.w800, c: th.acc)),
-              ],
+    final mq = MediaQuery.of(context);
+    final best = _scores[_idx];
+    final passed = best != null && best >= _pass;
+    final showTr = _autoShowTr || _peekTr || best != null;
+    final low = lowRoom(context);
+    final line = SpringIn(
+      key: ValueKey('sh$_idx${item.zh}'),
+      child: SayLine(
+        seal: '练',
+        ask: '${item.badge} · ${t.hkRepeatHow}',
+        zh: item.zh,
+        py: _showPinyin ? item.py : null,
+        tr: showTr ? item.tr : null,
+        ok: passed ? null : _ok,
+        reveal: showTr || item.tr.isEmpty ? null : QuietLink(c.peekTr, onTap: () => setState(() => _peekTr = true)),
+      ),
+    );
+    final act = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (passed)
+          LMain(label: _idx + 1 >= _round.length ? c.finish : t.next, onTap: _next)
+        else ...[
+          MicBar(
+            mic: TiruMic(
+              key: ValueKey('shm$_idx${item.zh}'),
+              target: item.zh,
+              big: true,
+              onScore: _onSpoken,
+              onTrouble: () => setState(() => _noMic = true),
             ),
-            const SizedBox(height: 14),
-            SpokenText(item.zh, res?.ok, size: item.zh.length > 16 ? 24 : 30),
-            if (_showPinyin && item.py.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(item.py, textAlign: TextAlign.center, style: F.s(14.5, c: p.soft, h: 1.4)),
-            ],
-            if (item.tr.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              if (showTr)
-                Text(item.tr, textAlign: TextAlign.center, style: F.s(14, c: p.fg, h: 1.4))
-              else
-                Press(
-                  onTap: () => setState(() => _peekTr = true),
-                  label: c.peekTr,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(999),
-                      color: p.fgA(.06),
-                      border: Border.all(color: p.line),
-                    ),
-                    child: Text(c.peekTr, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
-                  ),
-                ),
-            ],
-            if (busy) ...[
-              const SizedBox(height: 12),
-              Text(
-                heard.isEmpty ? t.spkListening : heard,
-                textAlign: TextAlign.center,
-                style: F.s(
-                  heard.isEmpty ? 15 : 19,
-                  w: FontWeight.w700,
-                  c: p.soft,
-                  family: heard.isEmpty ? F.ui : F.zh,
+            onHear: app.canSpeak() ? () => speak(item.zh) : null,
+          ),
+          if (_noMic)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(t.lsMicTrouble, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w700, c: Th.pal(context).fg, h: 1.35)),
+            ),
+          QuietLink(best == null ? c.shadowSkip : t.next, onTap: _next),
+        ],
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) => Padding(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, mq.padding.bottom + 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: low ? 0 : ((box.maxHeight - 520) * .3).clamp(8.0, 110.0)),
+                    line,
+                    if (best != null) SayScore(score: best, passed: passed, again: sayAgain(item.zh, _ok, _tone)),
+                  ],
                 ),
               ),
-            ],
-            const SizedBox(height: 10),
-            Text(c.shadowHint, textAlign: TextAlign.center, style: F.s(12, c: p.mute, h: 1.35)),
+            ),
+            const SizedBox(height: 8),
+            act,
           ],
         ),
       ),
-      after: Row(
-        children: [
-          if (!tried)
-            Expanded(child: GhostBtn(c.shadowSkip, wide: true, onTap: _next))
-          else
-            Expanded(
-              child: MainBtn(
-                _idx + 1 >= _round.length ? c.finish : t.next,
-                wide: true,
-                big: true,
-                radius: 22,
-                onTap: _next,
-              ),
-            ),
-        ],
-      ),
     );
   }
 
-  Widget _summaryCard(Th th, SpeakingCopy c) {
-    final p = th.p;
-    final avg = _avgScore;
-    return Glass(
-      solid: true,
-      radius: 28,
-      padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(child: ScoreRing(avg)),
-          const SizedBox(height: 14),
-          Text(c.shadowDone, textAlign: TextAlign.center, style: F.s(21, w: FontWeight.w800, c: p.fg)),
-          const SizedBox(height: 6),
-          Text(
-            '${_scores.length}/${_round.length} · ${c.shadowAvg} $avg%',
-            textAlign: TextAlign.center,
-            style: F.s(14, c: p.soft, feat: F.tab),
-          ),
-          const SizedBox(height: 20),
-          MainBtn(c.shadowAgain, wide: true, big: true, radius: 22, onTap: _buildRound),
-          const SizedBox(height: 10),
-          GhostBtn(app.t.back, wide: true, onTap: _back),
+  Widget _end(SpeakingCopy c) {
+    final weak = [for (final e in _scores.entries) if (e.value < _pass) _round[e.key]];
+    return CalmPage(
+      title: _title,
+      onBack: _back,
+      bottom: BottomAct(label: c.shadowAgain, onTap: _buildRound, link: app.t.back, onLink: _back),
+      children: [
+        SkySay(
+          _scores.isEmpty ? c.shadowDone : '${c.shadowAvg} $_avgScore',
+          sub: _scores.isEmpty ? null : app.mapc.shadowSaid(_scores.length, _round.length),
+        ),
+        if (weak.isNotEmpty) ...[
+          CalmH(app.mapc.shadowWeak),
+          CalmList([
+            for (final x in weak)
+              CalmRow(
+                title: x.zh,
+                hanTitle: true,
+                sub: x.tr,
+                trailing: app.canSpeak() ? Icon2(I.speaker, size: 18, color: Th.of(context).acc) : null,
+                onTap: app.canSpeak() ? () => speak(x.zh) : null,
+              ),
+          ]),
         ],
-      ),
+      ],
     );
   }
 }

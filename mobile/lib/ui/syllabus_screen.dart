@@ -1792,9 +1792,7 @@ class _WordRowsState extends State<WordRows> {
                 const SizedBox(width: 8),
               ],
             ),
-            AnimatedSize(
-              duration: motion(context, MD.base),
-              alignment: Alignment.topCenter,
+            SoftSize(
               child: open != i
                   ? const SizedBox(width: double.infinity)
                   : Column(

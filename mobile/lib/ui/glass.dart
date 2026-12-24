@@ -61,6 +61,25 @@ Duration motion(BuildContext context, int ms) =>
     ? Duration.zero
     : Duration(milliseconds: ms);
 
+/// a box that grows and shrinks with what is in it, in [MD.base]; at once where nothing moves (remove animations, a page
+/// still arriving): there an [AnimatedSize] of no length asks for a new layout in the middle of its own
+class SoftSize extends StatelessWidget {
+  final Widget child;
+  final Curve curve;
+  const SoftSize({super.key, required this.child, this.curve = Curves.easeOutCubic});
+  @override
+  Widget build(BuildContext context) {
+    final d = motion(context, MD.base);
+    return AnimatedSize(
+      // (one millisecond is one frame, and keeps the same element when the page comes to rest)
+      duration: d == Duration.zero ? const Duration(milliseconds: 1) : d,
+      curve: curve,
+      alignment: Alignment.topCenter,
+      child: child,
+    );
+  }
+}
+
 /// a scroll that moves with [motion]: a zero duration (a screen arriving during a move, remove animations) jumps
 void scrollSoft(ScrollController c, double to, Duration d, {Curve curve = Curves.easeOutCubic}) {
   if (!c.hasClients) return;

@@ -16,6 +16,7 @@ import 'package:xueci/app/speaking_i18n.dart';
 import 'package:xueci/app/stats_analytics.dart';
 import 'package:xueci/app/syllabus_talk2.g.dart';
 import 'package:xueci/data/bct.dart';
+import 'package:xueci/ui/lesson/say_line.dart' show SayLine;
 import 'package:xueci/ui/kit.dart' show SegPill;
 import 'package:xueci/ui/shell.dart';
 
@@ -210,12 +211,24 @@ void main() {
       app.go('shadowing');
       await t.pump(const Duration(milliseconds: 500));
       await t.pump(const Duration(milliseconds: 500)); // (v14 · sutra: touches wait until the page has arrived)
+      Future<void> levels() async {
+        await t.tap(find.bySemanticsLabel(RegExp('^${app.calm.pickLevel}')).first);
+        for (var i = 0; i < 8; i++) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      final sayLine = find.byType(SayLine);
+      expect(t.widget<SayLine>(sayLine).py, isNotEmpty);
+      await levels();
       expect(find.text('HSK 1'), findsOneWidget);
       expect(find.text('HSK 6'), findsOneWidget);
       expect(find.text('BCT A'), findsNothing);
       await t.tap(find.text('HSK 4'));
-      await t.pump(const Duration(milliseconds: 300));
-      expect(find.text('Hanzi Only · No Pinyin'), findsOneWidget);
+      for (var i = 0; i < 8; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(t.widget<SayLine>(sayLine).py, isNull);
 
       // 3. Speak BCT hosts BCT Sentence Shadowing (BCT A & BCT B only).
       app.go('talk');
@@ -227,16 +240,21 @@ void main() {
       await t.pump(const Duration(milliseconds: 500));
       await t.pump(const Duration(milliseconds: 300));
       await t.pump(); // v14 · sutra: the slower rise comes to rest in the last frame
-      expect(find.text('BCT A'), findsAtLeastNWidgets(1));
+      await levels();
+      expect(find.text('BCT A'), findsOneWidget);
       expect(find.text('BCT B'), findsOneWidget);
       expect(find.text('HSK 1'), findsNothing);
+      await t.tap(find.text('BCT B'));
+      for (var i = 0; i < 8; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
 
       // 4. DailyTalkScreen opens HSK 1 topic list and Local AI chat cleanly.
       app.go('dailytalk');
       await t.pump(const Duration(milliseconds: 500));
       await t.pump(const Duration(milliseconds: 500)); // (touches wait until the page has arrived)
       expect(find.text('HSK Daily Conversation'), findsOneWidget);
-      await t.tap(find.text('HSK 1'));
+      await t.tap(find.descendant(of: find.byType(SegPill), matching: find.text('1')));
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text('Self-introduction'), findsOneWidget);
       await t.tap(find.text('Self-introduction'));

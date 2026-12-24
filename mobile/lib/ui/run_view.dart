@@ -786,8 +786,12 @@ class _CardView extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                FittedBox(
+                  // large text on a phone lying down: one line that shrinks, never a word broken in two
+                  fit: BoxFit.scaleDown,
+                  child: Text(
                   d.h,
+                  maxLines: 1,
                   style: F.s(
                     math.min(150, math.max(72, MediaQuery.sizeOf(context).width * (d.h.length > 2 ? .2 : .3))),
                     w: FontWeight.w500,
@@ -797,6 +801,7 @@ class _CardView extends StatelessWidget {
                   ),
                   locale: const Locale('zh', 'CN'),
                   textScaler: TextScaler.linear(th.fsd),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Spk(
@@ -836,10 +841,7 @@ class _CardView extends StatelessWidget {
         ),
       ),
       // (the card shrinks and grows as what is under it does)
-      bottom: AnimatedSize(
-        duration: motion(context, MD.base),
-        curve: Curves.easeOutCubic,
-        alignment: Alignment.topCenter,
+      bottom: SoftSize(
         child: _cardAct(context),
       ),
     );

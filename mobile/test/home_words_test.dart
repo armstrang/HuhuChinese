@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/engine/learn.dart';
-import 'package:xueci/engine/model.dart';
+import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/shell.dart';
 
 import 'dna_test.dart' show close, looks, open, steps;
-import 'peta_bab_test.dart' show boot, tapText;
+import 'peta_bab_test.dart' show boot;
 import 'screens_test.dart' show loadFonts;
 
 Future<void> snap(WidgetTester t, String n) async {
@@ -65,6 +65,20 @@ void main() {
     });
   }
 
+  // the speaking screens that had kept the old look: one thing on the painting, the action low
+  for (final (name, ui, size, scale) in looks) {
+    final lang = switch (name) { 'small' => 'vi', 'dark' => 'th', _ => 'id' };
+    for (final (n, screen, bct) in [('daily', 'dailytalk', false), ('shadow', 'shadowing', false), ('client', 'talk', true)]) {
+      testWidgets('$n $name', (t) async {
+        await boot(t, ui: ui, lang: lang);
+        if (bct) app.study = 'bct';
+        await open(t, size, scale, () => app.go(screen));
+        await snap(t, '$n-$name');
+        await close(t);
+      });
+    }
+  }
+
   testWidgets('a mixed round of 100 asks several kinds of question', (t) async {
     await boot(t);
     finishDay();
@@ -76,6 +90,35 @@ void main() {
     expect({for (final it in r.items) it.q}.length, greaterThan(2));
     await snap(t, 'mix-round');
     await close(t);
+  });
+
+  testWidgets('cards on a phone lying down with large text: the word stays whole', (t) async {
+    await boot(t, lang: 'vi');
+    await open(t, const Size(892, 412), 1.5, () => app.go('card'));
+    expect(t.takeException(), isNull);
+    app.runner.cardKnow(app.runner.run!.items.first);
+    await steps(t, 14);
+    expect(t.takeException(), isNull);
+    await close(t);
+  });
+
+  testWidgets('a box that grows at once does not ask for a layout inside its own', (t) async {
+    Widget box(double h) => MediaQuery(
+      data: const MediaQueryData(disableAnimations: true),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(alignment: Alignment.topLeft, child: SoftSize(child: SizedBox(width: 50, height: h))),
+      ),
+    );
+    await boot(t);
+    await t.pumpWidget(box(20));
+    for (final h in [60.0, 30.0, 90.0]) {
+      await t.pumpWidget(box(h));
+      await t.pump(const Duration(milliseconds: 16));
+      await t.pump(const Duration(milliseconds: 16));
+      expect(t.takeException(), isNull);
+    }
+    expect(t.getSize(find.byType(SoftSize)).height, 90);
   });
 
   testWidgets('a tap on a page that is sliding away does nothing', (t) async {

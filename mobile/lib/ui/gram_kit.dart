@@ -225,10 +225,7 @@ class _GramListState extends State<GramList> {
               open: open == x.id,
               onTap: () => setState(() => open = open == x.id ? null : x.id),
             ),
-            AnimatedSize(
-              duration: motion(context, MD.base),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
+            SoftSize(
               child: open == x.id ? _body(context, x, lang) : const SizedBox(width: double.infinity),
             ),
           ],

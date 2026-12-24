@@ -21,6 +21,17 @@ class MapCopy {
       ? _t('Besok $tomorrow kata. Mau tambah 5?', '$tomorrow words tomorrow. Add 5 more?', 'พรุ่งนี้ $tomorrow คำ เพิ่มอีก 5 ไหม', 'Mai có $tomorrow từ. Thêm 5 từ nhé?')
       : _t('Mau tambah 5 kata baru?', 'Add 5 new words?', 'เพิ่มอีก 5 คำใหม่ไหม', 'Thêm 5 từ mới nhé?');
 
+  // ---- shadowing's end, the client talk's opening
+  String shadowSaid(int n, int of) => _t('$n dari $of kalimat diucapkan', '$n of $of sentences said', 'พูดแล้ว $n จาก $of ประโยค', 'Đã nói $n trên $of câu');
+  String get shadowWeak => _t('Masih perlu diulang', 'Say these again', 'ลองพูดอีกครั้ง', 'Cần nói lại');
+  String get clientSay => _t(
+    'Klienmu sedang kesal. Tenangkan dia dengan suaramu.',
+    'Your client is upset. Calm them down with your voice.',
+    'ลูกค้ากำลังไม่พอใจ พูดให้เขาใจเย็นลง',
+    'Khách hàng đang bực. Hãy nói để họ dịu lại.',
+  );
+  String get clientGo => _t('Mulai bicara', 'Start talking', 'เริ่มคุย', 'Bắt đầu nói');
+
   // ---- the quiz's mixed kind
   String get mix => _t('Campur', 'Mixed', 'คละแบบ', 'Hỗn hợp');
   String get lenQ => _t('Jumlah soal', 'Questions', 'จำนวนข้อ', 'Số câu');

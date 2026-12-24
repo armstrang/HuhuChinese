@@ -18,9 +18,11 @@ import '../app/speaking_i18n.dart';
 import '../app/syllabus.dart';
 import '../app/talk/nlu.dart' show TalkNlu;
 import '../app/voice_pack.dart';
+import '../app/haptics.dart';
+import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
-import 'kit.dart' show Hit48;
+import 'kit.dart' show Hit48, SegPill;
 import 'theme.dart';
 import 'toast_floor.dart';
 import 'widgets.dart';
@@ -418,9 +420,9 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                       onTap: _back,
                       label: app.t.back,
                       child: SizedBox(
-                        width: 44,
-                        height: 44,
-                        child: Center(child: Icon2(I.back, size: 20, color: p.fg, width: 2.2)),
+                        width: 48,
+                        height: 48,
+                        child: Center(child: Icon2(I.back, size: 20, color: p.skyInk().fg, width: 2.2)),
                       ),
                     ),
                     Expanded(
@@ -433,13 +435,13 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                               sc == null ? c.dailyTitle : sc.titleIn(app.lang),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: F.s(21, w: FontWeight.w800, c: p.fg, ls: -.4),
+                              style: F.s(21, w: FontWeight.w800, c: p.skyInk().fg, ls: -.4),
                             ),
                           ),
                           if (sc != null && ses != null)
                             Text(
                               'HSK ${sc.level} · ${sc.roleIn(app.lang)} · ${c.dailyTurnBadge(math.min(ses.turnIndex + 1, sc.turns.length), sc.turns.length)}',
-                              style: F.s(12.5, c: p.soft),
+                              style: F.s(12.5, c: p.skyInk().soft),
                             ),
                         ],
                       ),
@@ -504,59 +506,26 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     );
   }
 
+  /// the situations of a level: the level on one row, one paper list under it
   Widget _picker(Th th, SpeakingCopy c, double bottom) {
     final p = th.p;
     final list = _bank?.byLevel(_lv) ?? const <DailyScenario>[];
-    final diff = DailyDifficulty.forLevel(_lv);
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 8, 16, 98 + bottom),
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (var lv = 1; lv <= 6; lv++) ...[
-                if (lv > 1) const SizedBox(width: 8),
-                Press(
-                  onTap: () => setState(() => _lv = lv),
-                  label: 'HSK $lv',
-                  selected: _lv == lv,
-                  child: Glass(
-                    radius: 999,
-                    color: _lv == lv ? p.l(lv).withValues(alpha: .2) : null,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    child: Text(
-                      'HSK $lv',
-                      style: F.s(13, w: _lv == lv ? FontWeight.w800 : FontWeight.w600, c: _lv == lv ? p.l(lv) : p.soft),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+        SegPill(
+          wide: true,
+          height: 48,
+          onSky: true,
+          items: [for (var lv = 1; lv <= 6; lv++) '$lv'],
+          selected: _lv - 1,
+          label: 'HSK',
+          onSelect: (i) {
+            Hx.tick();
+            setState(() => _lv = i + 1);
+          },
         ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(child: Text(c.dailyPick, style: F.s(13, w: FontWeight.w800, c: p.mute))),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                color: (diff.showPinyin ? th.acc : p.gold).withValues(alpha: .14),
-              ),
-              child: Text(
-                _diffBadge(_lv, c),
-                style: F.s(11.5, w: FontWeight.w700, c: diff.showPinyin ? th.acc : p.gold),
-              ),
-            ),
-          ],
-        ),
-        if (list.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Text(c.dailyCount(list.length), style: F.s(12, c: p.soft, feat: F.tab)),
-        ],
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
         if (_loading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 48),
@@ -565,49 +534,12 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
         else if (list.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 36),
-            child: Text(c.dailyLoadErr, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
+            child: Text(c.dailyLoadErr, textAlign: TextAlign.center, style: F.s(16, c: p.soft)),
           )
         else
-          for (var idx = 0; idx < list.length; idx++) ...[
-            if (idx > 0) const SizedBox(height: 10),
-            Press(
-              onTap: () => _startScenario(list[idx]),
-              label: list[idx].titleIn(app.lang),
-              child: Glass(
-                radius: 22,
-                padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: p.l(_lv).withValues(alpha: .16),
-                      ),
-                      child: Text(
-                        '${idx + 1}',
-                        style: F.s(14, w: FontWeight.w800, c: p.l(_lv), feat: F.tab),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(list[idx].titleIn(app.lang), style: F.s(15.5, w: FontWeight.w800, c: p.fg)),
-                          const SizedBox(height: 2),
-                          Text(list[idx].roleIn(app.lang), style: F.s(12.5, c: p.soft)),
-                        ],
-                      ),
-                    ),
-                    Icon2(I.chevRight, size: 17, color: p.mute),
-                  ],
-                ),
-              ),
-            ),
-          ],
+          CalmList([
+            for (final s in list) CalmRow(title: s.titleIn(app.lang), sub: s.roleIn(app.lang), onTap: () => _startScenario(s)),
+          ]),
       ],
     );
   }

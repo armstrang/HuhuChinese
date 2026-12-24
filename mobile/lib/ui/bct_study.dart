@@ -1004,10 +1004,7 @@ class _BctStudyState extends State<BctStudyScreen> {
         onRight: () => _claimCard(word),
         child: CardFlip(on: result != null, front: frontFace, back: backFace),
       ),
-      bottom: AnimatedSize(
-        duration: motion(context, MD.base),
-        curve: Curves.easeOutCubic,
-        alignment: Alignment.topCenter,
+      bottom: SoftSize(
         child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

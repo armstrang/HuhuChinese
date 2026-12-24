@@ -908,9 +908,7 @@ class _Fold extends StatelessWidget {
             ),
           ),
         ),
-        AnimatedSize(
-          duration: motion(context, MD.base),
-          alignment: Alignment.topCenter,
+        SoftSize(
           child: open
               ? Padding(padding: const EdgeInsets.only(top: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children))
               : const SizedBox(width: double.infinity),
