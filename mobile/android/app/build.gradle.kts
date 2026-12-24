@@ -160,6 +160,7 @@ dependencies {
     if (sherpaAar.exists()) {
         implementation(files(sherpaAar))
     }
+    testImplementation("junit:junit:4.13.2")
 }
 
 flutter {

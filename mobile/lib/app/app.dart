@@ -142,7 +142,15 @@ class App extends ChangeNotifier {
           }
         }
       } else if (resume) {
-        // only what the interrupted move left out is filled in (Store.open resume), so nothing on the phone changes
+        // only what the interrupted move left out is filled in (Store.open resume), so nothing on the phone changes;
+        // if nothing remains to import, clear xc_legacy so Native.legacy() is not called on every future launch.
+        if (leg == null || leg.isEmpty) {
+          try {
+            be.write({'xc_legacy': null});
+          } on FileSystemException {
+            unreadable = true;
+          }
+        }
       } else if (retry) {
         try {
           be.write({'xc_legacy': null});

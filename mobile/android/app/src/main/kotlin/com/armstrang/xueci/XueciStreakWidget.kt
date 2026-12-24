@@ -58,11 +58,19 @@ class XueciStreakWidget : AppWidgetProvider() {
 
         private const val EPOCH_2026_MS = 1_767_225_600_000L // 2026-01-01T00:00:00Z
 
+        /** pure calendar-day math since 2026-01-01 (matches Flutter fsrs.dart epochMs) */
+        fun epochDayFor(nowMs: Long, offsetMs: Int): Int =
+            Math.floorDiv(nowMs + offsetMs - EPOCH_2026_MS, 86_400_000L).toInt()
+
+        /** non-negative day delta since [litDay]; 0 when litDay is unset/negative or in the future */
+        fun effectiveDayDelta(litDay: Int, today: Int): Int =
+            if (litDay >= 0 && today > litDay) (today - litDay) else 0
+
         /** today as the phone's own calendar day since 2026-01-01 (matches Flutter fsrs.dart epochMs; the realm widget asks too) */
         fun localEpochDay(): Int {
             val now = System.currentTimeMillis()
             val offset = TimeZone.getDefault().getOffset(now)
-            return Math.floorDiv(now + offset - EPOCH_2026_MS, 86_400_000L).toInt()
+            return epochDayFor(now, offset)
         }
 
         private fun views(c: Context, opts: Bundle?): RemoteViews {
@@ -103,7 +111,7 @@ class XueciStreakWidget : AppWidgetProvider() {
             val savedLit = o.optBoolean("lit", false)
             val litDay = o.optInt("litDay", -1)
             val today = localEpochDay()
-            val dayDelta = if (litDay > 0 && today > litDay) (today - litDay) else 0
+            val dayDelta = effectiveDayDelta(litDay, today)
 
             // If local midnight rolled over since Flutter last synced, flip automatically to "At Risk"
             val litNow = savedLit && dayDelta == 0

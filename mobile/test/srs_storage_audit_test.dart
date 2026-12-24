@@ -343,4 +343,36 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(ran, isTrue, reason: 'maybeOptimize() must re-fit after rollover cap when >=100 new logs exist');
   });
+
+  test('FSRS handles backwards clock jump, timezone shift, and 30k log cap without NaN or crash', () {
+    final store = Store(MemoryBackend());
+    store.open();
+    final w = _word(1, 1, '天', 'tiān', 'w0');
+    var clock = 50000;
+    final lm = LM(store, Vocab([w]), random: LcgRandom(19), clock: () => clock, tzOffset: 0);
+
+    lm.answer(w, Ans('m', true, ms: 1200));
+    final first = lm.mem[w.id]!;
+    expect(first.w![1].isFinite, isTrue);
+
+    // Clock jumps backwards by 10,000 minutes
+    clock = 40000;
+    lm.answer(w, Ans('m', true, ms: 900));
+    final afterBack = lm.mem[w.id]!;
+    expect(afterBack.w![0].isFinite, isTrue);
+    expect(afterBack.w![1].isFinite && afterBack.w![1] > 0, isTrue);
+    expect(lm.rEff(w.id, afterBack, clock).isFinite, isTrue);
+
+    // Timezone shift (e.g. UTC -> UTC+7 crossing midnight)
+    final lmTz = LM(store, Vocab([w]), random: LcgRandom(19), clock: () => 50000, tzOffset: -420);
+    expect(lmTz.rEff(w.id, lmTz.mem[w.id]!, 50000).isFinite, isTrue);
+
+    // 30k log rollover cap keeps the newest 30,000 entries sorted chronologically
+    final big = [for (var i = 0; i < 30500; i++) LogE(i, w.id, 'm', 3, 800, null, 0)];
+    lm.restoreLogs(big);
+    final kept = lm.allLog();
+    expect(kept.length, equals(30000));
+    expect(kept.first.t, equals(500));
+    expect(kept.last.t, equals(30499));
+  });
 }
