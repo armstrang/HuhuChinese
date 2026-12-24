@@ -104,6 +104,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
 
   @override
   void dispose() {
+    _pace++;
     _auto?.cancel();
     lessonStopAudio();
     super.dispose();
@@ -112,7 +113,9 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
   /// a line's recording when the voice pack has it (time-stretched when slow, never pitch-shifted), else the phone's
   /// voice: the six lines shadow-pack-v1 left out, a Play install before the pack is down, tests
   Future<void> _say(ShadowLine l, {bool slow = true}) async {
+    final run = _pace;
     if (await VoicePack.instance.playClip(l.clip, slow: slow)) return;
+    if (!mounted || run != _pace) return;
     await speak(l.zh, pinyin: l.py, slow: slow);
   }
 

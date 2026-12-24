@@ -90,6 +90,7 @@ class _PaperState extends State<PaperScreen> {
 
   @override
   void dispose() {
+    if (app.backHook == _back) app.backHook = null;
     _tick?.cancel();
     _left.dispose();
     _playSeq++;

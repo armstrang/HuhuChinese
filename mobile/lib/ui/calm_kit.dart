@@ -483,7 +483,7 @@ class ScoreHero extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            CutBar(value: value / math.max(1, max), cut: cut == null ? null : cut! / max, label: cutLabel, color: c),
+            CutBar(value: value / math.max(1, max), cut: cut == null ? null : cut! / math.max(1, max), label: cutLabel, color: c),
           ],
         ),
       ),
