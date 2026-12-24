@@ -302,6 +302,11 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
   void dispose() {
     app.removeListener(_onApp);
     if (app.backHook == _back) app.backHook = null;
+    app.stopSpeaking();
+    if (laoshiSub.value) {
+      laoshiSub.value = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) => app.changed());
+    }
     _scroll.dispose();
     super.dispose();
   }

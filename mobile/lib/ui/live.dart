@@ -86,7 +86,7 @@ Future<void> _ask(BuildContext context, String body, VoidCallback onLeave) async
       ],
     ),
   );
-  if (go == true) onLeave();
+  if (go == true && context.mounted) onLeave();
 }
 
 /// the one row over a round: leave, a segment per item, the count, one more button

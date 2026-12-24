@@ -189,6 +189,33 @@ void main() {
       expect(await a.driveSync.syncNow(a), isTrue);
       expect(known(a, 1), 0);
     });
+
+    test('same-minute local practice after a deletion survives Drive sync', () async {
+      final a = await phone();
+      learn(a, 1, 30);
+      expect(await a.driveSync.syncNow(a), isTrue);
+      now += 60;
+      Deletions.level(a, 1);
+      Deletions.history(a);
+      // Practice in the very same minute as the local deletion
+      learn(a, 1, 2);
+      expect(await a.driveSync.syncNow(a), isTrue);
+      expect((known(a, 1), a.lm.allLog().length), (2, 2));
+    });
+
+    test('stale local FSRS fit resets when another phone deletes history', () async {
+      final a = await phone(), b = await phone();
+      final w = List<double>.of(a.lm.W);
+      a.lm.replace(a.lm.mem, w: w, wm: {'w': w, 'n': 100, 'at': now});
+      expect(a.lm.wMeta, isNotNull);
+      expect(await a.driveSync.syncNow(a), isTrue);
+      expect(await b.driveSync.syncNow(b), isTrue);
+      now += 60;
+      Deletions.history(b);
+      expect(await b.driveSync.syncNow(b), isTrue);
+      expect(await a.driveSync.syncNow(a), isTrue);
+      expect(a.lm.wMeta, isNull);
+    });
   });
 
   for (final scr in ['paper', 'placement', 'lesson']) {

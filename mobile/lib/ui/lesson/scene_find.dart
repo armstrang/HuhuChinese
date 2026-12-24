@@ -77,11 +77,14 @@ class SceneFindBoxState extends State<SceneFindBox> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Column(
-                  children: [
-                    Text(target, style: F.s(30, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.3)),
-                    if (widget.showPy && w != null && w.p.isNotEmpty) Text(w.p, style: F.s(14, c: p.soft)),
-                  ],
+                Flexible(
+                  child: Column(
+                    children: [
+                      Text(target, textAlign: TextAlign.center, style: F.s(30, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.3)),
+                      if (widget.showPy && w != null && w.p.isNotEmpty)
+                        Text(w.p, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
+                    ],
+                  ),
                 ),
                 if (lessonCanHear()) ...[
                   const SizedBox(width: 6),

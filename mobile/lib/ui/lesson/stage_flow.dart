@@ -215,6 +215,7 @@ class StageScreenState extends State<StageScreen> {
   @override
   void dispose() {
     _autoNext?.cancel();
+    lessonStopAudio();
     super.dispose();
   }
 
@@ -456,10 +457,19 @@ class StageScreenState extends State<StageScreen> {
     }
   }
 
+  bool _following = false;
+
   /// plan v10.3: the line is played, the learner says it after it, and it passes without a score
   Future<void> _followNoScore() async {
-    await _sayLine(replay: true);
-    if (mounted && phase == StagePhase.run) _lineDone(followed: true);
+    if (_following || phase != StagePhase.run) return;
+    final at = i;
+    _following = true;
+    try {
+      await _sayLine(replay: true);
+      if (mounted && phase == StagePhase.run && i == at) _lineDone(followed: true);
+    } finally {
+      _following = false;
+    }
   }
 
   void _lineDone({bool followed = false}) {

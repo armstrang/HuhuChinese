@@ -385,7 +385,10 @@ class ChapterQuiz {
     final p = l.pattern;
     if (p == null) return;
     // what it means is seen first: one of the pattern's pictures, its phrase picked among the three
-    if (pics) items.add(_seePattern());
+    if (pics) {
+      final sp = _seePattern();
+      if (sp != null) items.add(sp);
+    }
     final pat = _pattern();
     if (pat != null) items.add(pat);
     final dr = _drop();
@@ -988,8 +991,9 @@ class ChapterQuiz {
     return QItem(QKind.see, claim: '${l.ch.id}-${x.pic}', opts: o, ans: i, why: x.whyIn(a.lang), q: 'm');
   }
 
-  QItem _seePattern() {
+  QItem? _seePattern() {
     final all = l.block.patPics;
+    if (all.isEmpty) return null;
     final k = _r.nextInt(all.length);
     final (o, i) = _mix(all[k].zh, [for (final x in all) if (x != all[k]) x.zh]);
     return QItem(QKind.see, claim: '${l.ch.id}-p${k + 1}', opts: o, ans: i, why: all[k].trIn(a.lang), q: 'm');
@@ -1186,7 +1190,7 @@ class ChapterQuiz {
         QKind.surprise => _order(text: q.task?.model.zh, of: e.key),
       };
       out.add(other ?? QItem(q.kind, w: q.w, ask: q.ask, sub: q.sub, say: q.say, opts: q.opts, ans: q.ans,
-          pieces: q.pieces, task: q.task, ok: q.ok, q: q.q, claim: q.claim, why: q.why, clip: q.clip, of: e.key));
+          pieces: q.pieces, task: q.task, ok: q.ok, q: q.q, ws: q.ws, parts: q.parts, dk: q.dk, claim: q.claim, why: q.why, clip: q.clip, of: e.key));
     }
     items.addAll(out);
     return out;

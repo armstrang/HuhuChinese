@@ -1179,12 +1179,8 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
 
   // 1. Merge FSRS word memory (per word, latest review wins + preserve earliest firstSeen/firstSolid)
   // what was deleted on purpose stays deleted: rows last touched before it are left out on both sides
-  bool past(Map<String, List<int>> d, String id, Mem? m) {
-    final u = Deletions.until(d, '${lm.idx[id]?.l}');
-    return u > 0 && (m == null || _memLastT(m) <= u);
-  }
-
-  var del = Deletions.of(a.note[Deletions.key]);
+  final localDel = Deletions.of(a.note[Deletions.key]);
+  var del = Map<String, List<int>>.from(localDel);
   if (fromDrive) {
     del = Deletions.join(del, Deletions.of(b.del));
   } else {
@@ -1194,16 +1190,35 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
       if (u == 0) continue;
       final holds = k == Deletions.log
           ? (b.logs ?? const <LogE>[]).any((e) => e.t <= u)
-          : b.stats.keys.any((id) => '${lm.idx[id]?.l}' == k && past(del, id, b.mem?[id]));
+          : b.stats.keys.any((id) => '${lm.idx[id]?.l}' == k && (() {
+              final m = b.mem?[id];
+              return m == null || _memLastT(m) <= u;
+            })());
       if (holds) del[k] = [math.max(lm.now(), del[k]![0] + 1), 0];
     }
   }
+  bool past(Map<String, List<int>> d, String id, Mem? m) {
+    final u = Deletions.until(d, '${lm.idx[id]?.l}');
+    return u > 0 && (m == null || _memLastT(m) <= u);
+  }
+  // Same-minute local practice performed right after a local deletion survives merge
+  // unless a strictly newer tombstone arrived from another device.
+  bool pastLocal(String id, Mem? m) {
+    final k = '${lm.idx[id]?.l}';
+    final lu = Deletions.until(localDel, k);
+    final du = Deletions.until(del, k);
+    if (du <= 0) return false;
+    if (m == null) return du > lu;
+    final mt = _memLastT(m);
+    return du > lu ? mt <= du : mt < lu;
+  }
   Deletions.put(a, del);
+  final localLogUntil = Deletions.until(localDel, Deletions.log);
   final logUntil = Deletions.until(del, Deletions.log);
 
   final mergedMem = <String, Mem>{
     for (final e in lm.mem.entries)
-      if (!past(del, e.key, e.value)) e.key: e.value.clone(),
+      if (!pastLocal(e.key, e.value)) e.key: e.value.clone(),
   };
   if (b.mem != null) {
     b.mem!.forEach((id, inc) {
@@ -1216,7 +1231,7 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
   // 2. Merge per-word stats (keep higher practice counts and max level)
   final mergedStats = <String, List<num>>{
     for (final e in lm.stats.entries)
-      if (!past(del, e.key, lm.mem[e.key])) e.key: List<num>.of(e.value),
+      if (!pastLocal(e.key, lm.mem[e.key])) e.key: List<num>.of(e.value),
   };
   b.stats.forEach((id, inc) {
     if (past(del, id, b.mem?[id])) return;
@@ -1232,7 +1247,10 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
 
   // No event IDs in legacy logs. Preserve the larger multiplicity of each
   // complete event (including chosen distractor and flags) without doubling it.
-  final kept = [for (final e in lm.allLog()) if (e.t > logUntil) e];
+  final kept = [
+    for (final e in lm.allLog())
+      if (logUntil == 0 || (logUntil > localLogUntil ? e.t > logUntil : e.t >= localLogUntil)) e,
+  ];
   if (kept.length < lm.allLog().length) lm.restoreLogs(kept);
   if (b.logs != null && b.logs!.isNotEmpty) {
     final events = List<LogE>.of(kept);
@@ -1263,15 +1281,17 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
   final bwmN = bwm != null && bwm['n'] is num ? (bwm['n'] as num) : 0;
   final curAt = lm.wMeta != null && lm.wMeta!['at'] is num ? (lm.wMeta!['at'] as num) : 0;
   final curN = lm.wMeta != null && lm.wMeta!['n'] is num ? (lm.wMeta!['n'] as num) : 0;
+  final curFitValid = lm.wMeta != null &&
+      (logUntil == 0 || (logUntil > localLogUntil ? curAt > logUntil : curAt >= localLogUntil));
   final incFitNewer =
       b.w != null &&
       bwm != null &&
       bwmAt > logUntil &&
-      (lm.wMeta == null || bwmAt > curAt || (bwmAt == curAt && bwmN > curN));
+      (!curFitValid || bwmAt > curAt || (bwmAt == curAt && bwmN > curN));
   // a fit made from a history that was deleted goes with it
   final incFit = logUntil == 0;
-  final useW = incFitNewer ? b.w! : (lm.wMeta != null || !incFit ? lm.params : (b.w ?? lm.params));
-  final useWm = incFitNewer ? b.wm : (lm.wMeta ?? (incFit ? b.wm : null));
+  final Object? useW = incFitNewer ? b.w : (curFitValid ? lm.params : (incFit ? b.w : null));
+  final Object? useWm = incFitNewer ? b.wm : (curFitValid ? lm.wMeta : (incFit ? b.wm : null));
   lm.replace(mergedMem, goal_: useGoal, w: useW, wm: useWm);
 
   // 5. Merge level/realm, study days, mocks, tests, rest, amb, game

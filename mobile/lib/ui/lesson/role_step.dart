@@ -5,6 +5,7 @@
 /// (`pick:` in content/lesson), the learner first picks one (all are right) and the other person answers that one.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -366,6 +367,15 @@ class _OwnRecordState extends State<_OwnRecord> {
   }
 
   @override
+  void dispose() {
+    if (recording) {
+      unawaited(Native.I.talkRecordStop());
+      unawaited(Native.I.talkAudioClear());
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final t = app.t;
     final p = Th.of(context).p;
@@ -402,7 +412,7 @@ class _PlayMineState extends State<_PlayMine> {
   Future<void> _play() async {
     if (playing) {
       setState(() => playing = false);
-      await VoicePack.instance.stop();
+      lessonStopAudio();
       return;
     }
     setState(() => playing = true);
@@ -413,7 +423,7 @@ class _PlayMineState extends State<_PlayMine> {
 
   @override
   void dispose() {
-    if (playing) VoicePack.instance.stop();
+    if (playing) lessonStopAudio();
     super.dispose();
   }
 

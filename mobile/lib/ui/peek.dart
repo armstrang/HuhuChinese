@@ -17,6 +17,8 @@ import 'widgets.dart';
 class Peek {
   static OverlayEntry? _e;
   static SpringValue? _t;
+  static bool Function()? _prevBack;
+  static bool Function()? _hook;
   static final hidden = ValueNotifier<String?>(null); // the chip that has grown into the card (hidden meanwhile)
 
   static bool get open => _e != null;
@@ -50,16 +52,20 @@ class Peek {
     );
     ov.insert(_e!);
     t.to(1, Spr.bounce, calm: calm);
-    app.backHook = () {
+    _prevBack = app.backHook;
+    final hook = _hook = () {
       close();
       return true;
     };
+    app.backHook = hook;
   }
 
   static void close() {
     final t = _t, e = _e;
     if (t == null || e == null) return;
-    app.backHook = null;
+    if (app.backHook == _hook) app.backHook = _prevBack;
+    _prevBack = null;
+    _hook = null;
     t.to(
       0,
       Spr.close,

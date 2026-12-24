@@ -55,6 +55,7 @@ class _DikteState extends State<DikteView> {
   final List<int> _pick = [];
   List<SylMark>? _marks; // pinyin mode, once checked
   List<bool>? _placed; // order mode, once checked
+  int _saySeq = 0;
 
   @override
   void initState() {
@@ -74,6 +75,7 @@ class _DikteState extends State<DikteView> {
 
   @override
   void dispose() {
+    _saySeq++;
     _typed.dispose();
     _focus.dispose();
     app.stopSpeaking();
@@ -96,6 +98,7 @@ class _DikteState extends State<DikteView> {
   bool get _none => Dikte.failed || dk.candidates(widget.upTo, mode).isEmpty;
 
   void _leave() {
+    _saySeq++;
     app.stopSpeaking();
     setState(() => run = null);
     _head();
@@ -129,9 +132,13 @@ class _DikteState extends State<DikteView> {
 
   /// the recorded voice for a whole dialogue line when the voice pack has it, else the phone's voice
   Future<void> _say({bool slow = false}) async {
-    final line = run![i];
+    final seq = ++_saySeq;
+    final r = run;
+    if (r == null || i >= r.length) return;
+    final line = r[i];
     app.stopSpeaking();
     if (!slow && line.voice && line.turn >= 0 && await VoicePack.instance.play(line.talkId, line.turn)) return;
+    if (!mounted || seq != _saySeq) return;
     await speak(line.zh, slow: slow, id: 'dk$i');
   }
 
