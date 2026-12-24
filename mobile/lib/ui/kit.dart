@@ -50,7 +50,7 @@ class ScreenTitle extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 2),
                     child: Text(
                       over!,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: F.s(12.5, c: pk.soft),
                     ),

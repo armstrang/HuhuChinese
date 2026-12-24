@@ -2,7 +2,7 @@
 
 Salin teks di bawah ke **Play Console → Grow → Store presence → Main store listing**.
 Bahasa utama: **Indonesia**; tambahkan **English**, **ไทย** dan **Tiếng Việt** sebagai terjemahan.
-**22 Des 2026, v2.1.0:** pelajaran enam langkah, 5.375 kata, catatan rilis baru; bagian Thai dan Vietnam yang baru perlu dicek penutur asli. Diperbarui 12 Des 2026 untuk **v2.0.7** (audit pemasaran): judul seragam di keempat bahasa (Inggris = judul yang sudah tayang di Play), deskripsi singkat dibuka dengan gratis, tanpa iklan, tanpa akun, offline; bagian baru tentang pelajaran berpandu, 你 sebagai tokoh utama, suara dialog, gambar, bacaan HSK 4–6 (v2.0.6); catatan rilis v2.0.7 (juga menyebut Pasangan Nada dan Dikte); bagian Menulis hanzi, Percakapan harian, Istirahat dan Widget dikeluarkan dari deskripsi lengkap supaya muat di 4.000 karakter (fiturnya tetap ada). Teks Thai dan Vietnam bagian baru perlu dicek penutur asli. Riwayat: v2.0.5 (11 Des) memperkenalkan nama Huhu Chinese dan sinkronisasi Google Drive. Josh ingin deskripsi dan catatan rilis bahasa Inggris dipakai di Play. **14 Des 2026:** pembuka deskripsi lengkap tidak lagi menjelaskan 学词 (sisa nama XueCi), path screenshot dibetulkan ke `store/listing/`, catatan Data safety menyebut model suara yang diunduh sekali.
+**24 Des 2026, v2.1.0:** teks latihan harian, cerita bergambar, Laoshi Huhu, catatan rilis dan screenshot baru. **22 Des 2026:** pelajaran enam langkah, 5.375 kata, catatan rilis baru; bagian Thai dan Vietnam yang baru perlu dicek penutur asli. Diperbarui 12 Des 2026 untuk **v2.0.7** (audit pemasaran): judul seragam di keempat bahasa (Inggris = judul yang sudah tayang di Play), deskripsi singkat dibuka dengan gratis, tanpa iklan, tanpa akun, offline; bagian baru tentang pelajaran berpandu, 你 sebagai tokoh utama, suara dialog, gambar, bacaan HSK 4–6 (v2.0.6); catatan rilis v2.0.7 (juga menyebut Pasangan Nada dan Dikte); bagian Menulis hanzi, Percakapan harian, Istirahat dan Widget dikeluarkan dari deskripsi lengkap supaya muat di 4.000 karakter (fiturnya tetap ada). Teks Thai dan Vietnam bagian baru perlu dicek penutur asli. Riwayat: v2.0.5 (11 Des) memperkenalkan nama Huhu Chinese dan sinkronisasi Google Drive. Josh ingin deskripsi dan catatan rilis bahasa Inggris dipakai di Play. **14 Des 2026:** pembuka deskripsi lengkap tidak lagi menjelaskan 学词 (sisa nama XueCi), path screenshot dibetulkan ke `store/listing/`, catatan Data safety menyebut model suara yang diunduh sekali.
 
 | Bagian | File / isi |
 |---|---|
@@ -25,25 +25,25 @@ Gratis tanpa iklan dan akun. Pelajaran HSK 1–6, simulasi ujian, bisa offline.
 
 Huhu Chinese membantu kamu menghafal semua kosakata HSK 1 sampai 6 dari silabus HSK 3.0: 5.375 kata, lengkap dengan pinyin, arti, dan contoh kalimat berpinyin. Teman belajarmu Huhu, anak harimau dengan 王 di dahinya. Ada juga jalur Mandarin bisnis (BCT) dan latihan bicara.
 
-Kenapa kata yang kamu hafal minggu lalu bisa hilang? Karena cara mengulangnya. Huhu Chinese dibangun dari riset tentang ingatan: kamu mengulang dengan jeda, bukan sekaligus. Kamu diminta mengingat, bukan sekadar membaca ulang.
+Kenapa kata yang kamu hafal minggu lalu bisa hilang? Karena cara mengulangnya. Huhu Chinese dibangun dari riset tentang ingatan: kamu mengulang dengan jeda, bukan sekaligus.
 
 PELAJARAN BERPANDU, KAMU TOKOH UTAMANYA
-Tiap bab HSK 1–6 punya pelajaran enam langkah: kenal kata, dengar, pola, paham, tiru, dan rangkai. Kamu jadi 你 dalam ceritanya, bersama tokoh yang sama dari bab ke bab. Tiap tokoh punya suaranya sendiri, dan banyak kata punya gambar buatan Huhu. Bab HSK 4–6 punya bacaan bertingkat. Kembali beberapa hari kemudian untuk meraih segel 好 bab itu.
+Tiap bab HSK 1–6 punya pelajaran enam langkah: kenal kata, dengar, pola, paham, tiru, dan rangkai. Kamu jadi 你 dalam ceritanya, bersama tokoh yang sama dari bab ke bab. Ceritanya digambar, jadi kamu paham dengan melihat, dan tiap tokoh punya suaranya sendiri. Bab HSK 4–6 punya bacaan bertingkat. Kembali beberapa hari kemudian untuk meraih segel 好 bab itu.
 
 LATIHAN SETIAP HARI
-Buka aplikasi, ketuk Mulai. Isinya kata yang hampir kamu lupa, beberapa kata baru, dan latihan untuk kelemahanmu, termasuk jenis soal yang masih lemah di simulasimu. Pilih tujuanmu: naik level sebelum tanggal tertentu, siap ujian HSK, atau santai tanpa target.
+Di Beranda ada dua hal: pelajaran hari ini dan latihan kata. Latihan kata berisi kata yang hampir kamu lupa, beberapa kata baru, dan jenis soal yang masih lemah di simulasimu. Laoshi Huhu mencari penyebab kesalahan yang berulang dan membuat latihan 5, 10, atau 20 menit. Pilih tujuanmu: naik level sebelum tanggal tertentu, siap ujian HSK, atau santai tanpa target.
 
 NAIK RANAH SEPERTI PENDEKAR
 Levelmu adalah ranah kultivasi, dari 凡人 sampai 飞升. Ranah hanya naik kalau ingatanmu benar-benar menguat. Kuatkan kata di levelmu sampai tahap 圆满, lalu hadapi 雷劫: ujian arti, pinyin, pendengaran, kalimat, tata bahasa, dan kecepatan.
 
 LAUTAN JIWA
-Semua katamu tampil sebagai satu bola cahaya yang bersinar saat kamu masih ingat. Lima elemen menunjukkan sisi belajarmu yang kuat dan yang lemah, dan satu kartu menunjukkan jalan ranahmu.
+Semua katamu tampil sebagai satu bola cahaya yang bersinar saat kamu masih ingat. Lima elemen menunjukkan sisi belajarmu yang kuat dan yang lemah.
 
 HADIAH DAN KILAS BALIK
-Kumpulkan medali Huhu berkostum, gelar yang bisa kamu pakai, pusaka streak, dan segel untuk tiap unit yang semua katanya kokoh. Tiap hadiah membawa satu kutipan klasik Tiongkok beserta artinya. Hadiah tidak diundi dan tidak bisa dibeli. Tiap Senin ada kilas balik minggu lalu, tiap tanggal 1 bulan lalu, dan bisa kamu bagikan sebagai gambar. Satu hari terlewat? Jimat menjaga streak-mu.
+Kumpulkan medali Huhu berkostum, gelar yang bisa kamu pakai, pusaka streak, dan segel untuk tiap unit yang semua katanya kokoh. Tiap hadiah membawa satu kutipan klasik Tiongkok beserta artinya. Hadiah tidak diundi dan tidak bisa dibeli. Tiap Senin ada kilas balik minggu lalu, tiap tanggal 1 bulan lalu, dan bisa kamu bagikan sebagai gambar.
 
 KARTU, KUIS, DAN TELINGA TAJAM
-Geser ke kanan untuk "Saya tahu", ke kiri untuk "Belum tahu". Bilang tahu? Buktikan dulu. Kuis melatih arti, hanzi, nada, pendengaran, isi kalimat, ketik pinyin, dan terjemahan. Telinga tajam melatihmu membedakan kata yang mirip bunyinya, dari kata yang sering kamu tukar.
+Geser ke kanan untuk "Saya tahu", ke kiri untuk "Belum tahu". Bilang tahu? Buktikan dulu. Kuis melatih arti, hanzi, nada, pendengaran, kalimat, dan terjemahan, satu jenis atau campur. Telinga tajam melatihmu membedakan kata yang mirip bunyinya, dari kata yang sering kamu tukar.
 
 BUKU TATA BAHASA
 451 pola tata bahasa HSK 3.0 dengan rumus berwarna, contoh kalimat, dan latihan isi celah serta menyusun kalimat.
@@ -63,7 +63,7 @@ Tanpa iklan, tanpa akun. Belajar dan latihan jalan tanpa internet. Kalau mau, ka
 Daftar kata dan pinyin berdasarkan data terbuka hsk30. Huhu Chinese adalah aplikasi independen dan tidak berafiliasi dengan penyelenggara ujian HSK atau BCT. Soal simulasi ditulis untuk Huhu Chinese, bukan soal resmi.
 
 **Catatan rilis** (maks. 500):
-v2.1.0: Pelajaran baru enam langkah untuk tiap bab HSK dan modul BCT. Tirukan percakapan baris demi baris dan lihat nilaimu. Soal yang salah kembali di hari lain. Ada 120 percakapan baru untuk latihan bicara HSK 1–3, lengkap dengan suara. Bab yang sudah selesai tetap selesai.
+v2.1.0: Tiap bab HSK sekarang diceritakan dengan gambar, dalam enam langkah. Beranda selalu menampilkan pelajaran dan latihan kata. Laoshi Huhu mencari penyebab kesalahan yang berulang. Kuis punya soal campuran sampai 100 soal. Ada 120 percakapan baru untuk latihan bicara HSK 1–3. Tampilan lebih tenang di seluruh aplikasi. Bab yang sudah selesai tetap selesai.
 
 ---
 
@@ -81,22 +81,22 @@ Huhu Chinese helps you learn every HSK 1 to 6 word from the HSK 3.0 syllabus: 5,
 Why do the words you learned last week slip away? It's how you review them. Huhu Chinese is built on memory research: you review with gaps, not all at once. You're asked to recall, not just reread.
 
 GUIDED LESSONS, WITH YOU IN THE STORY
-Every HSK 1–6 chapter has a six-step lesson: words, listening, a pattern, reading, speaking and writing. You are 你 in the story, with the same characters from chapter to chapter. Each character speaks with their own voice, and many words have Huhu's own drawings. HSK 4–6 chapters add graded readings. Come back a few days later to earn the chapter's 好 seal.
+Every HSK 1–6 chapter has a six-step lesson: words, listening, a pattern, reading, speaking and writing. You are 你 in the story, with the same characters from chapter to chapter. The story is drawn, so you understand by seeing, and each character speaks with their own voice. HSK 4–6 chapters add graded readings. Come back a few days later to earn the chapter's 好 seal.
 
 A LITTLE EVERY DAY
-Open the app and tap Start. You get the words you're about to forget, a few new ones, and practice on your weak spots, including question types that stay weak in your mock exams. Pick a goal: a level by a date, the HSK exam, or no target at all. Short on time? There's a 2-minute practice.
+Home has two things for you: today's lesson and word practice. Word practice brings the words you're about to forget, a few new ones, and question types that stay weak in your mock exams. Laoshi Huhu finds the cause of mistakes that repeat and builds a practice of 5, 10 or 20 minutes. Pick a goal: a level by a date, the HSK exam, or no target at all.
 
 RISE LIKE A CULTIVATOR
 Your level is a cultivation realm, from 凡人 to 飞升. A realm only rises when your memory really gets stronger. Make your level's words solid until the 圆满 stage, then face the 雷劫: a test of meaning, pinyin, listening, sentences, grammar and speed.
 
 THE SOUL SEA
-All your words become one orb of light. The words you still remember shine brightest. Five elements show which side of your learning is strong and which needs work, and one card shows your path through the realms.
+All your words become one orb of light. The words you still remember shine brightest. Five elements show which side of your learning is strong and which needs work.
 
 REWARDS AND LOOK BACKS
 Collect medals of Huhu in costume, titles you can wear, streak treasures and a seal for every unit whose words are all solid. Each reward carries a classical Chinese line and its meaning. Nothing is drawn by luck or bought. Every Monday a look back at last week, on the 1st at last month, and you can share it as a picture. Missed a day? A charm keeps your streak.
 
 CARDS, QUIZ AND SHARP EAR
-Swipe right for "I know it", left for "Don't know". Say you know it? Prove it first. The quiz covers meanings, hanzi, tones, listening, sentence gaps, typed pinyin and translation. Sharp Ear trains you to tell apart words that sound alike, starting with the ones you mix up.
+Swipe right for "I know it", left for "Don't know". Say you know it? Prove it first. The quiz covers meanings, hanzi, tones, listening, sentences and translation, one kind or mixed. Sharp Ear trains you to tell apart words that sound alike, starting with the ones you mix up.
 
 GRAMMAR BOOK
 451 HSK 3.0 patterns with coloured formulas, example sentences, and gap and word-order practice.
@@ -116,7 +116,7 @@ No ads, no account. Learning and practice work without internet. You can donate 
 Word list and pinyin based on the open hsk30 data. Huhu Chinese is an independent app and is not affiliated with the organisers of the HSK or BCT exams. Mock exam questions are written for Huhu Chinese and are not official exam material.
 
 **Release notes** (max 500):
-v2.1.0: New six-step lessons for every HSK chapter and BCT module. Repeat the conversation line by line and see your score. Questions you missed come back on another day. 120 new voiced conversations for HSK 1–3 speaking practice. Chapters you finished stay finished.
+v2.1.0: Every HSK chapter is now told in pictures, in six steps. Home always shows your lesson and your word practice. Laoshi Huhu finds the cause of mistakes that repeat. The quiz has mixed questions, up to 100. 120 new conversations for HSK 1–3 speaking practice. A calmer look across the app. Chapters you finished stay finished.
 
 ---
 
@@ -134,16 +134,16 @@ Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK
 ทำไมคำที่ท่องเมื่อสัปดาห์ก่อนถึงหายไป? เพราะวิธีทบทวน Huhu Chinese สร้างจากงานวิจัยเรื่องความจำ คุณทบทวนแบบเว้นช่วง ไม่ใช่อัดทีเดียว และต้องนึกให้ออก ไม่ใช่แค่อ่านซ้ำ
 
 บทเรียนนำทาง โดยมีคุณเป็นตัวเอก
-ทุกบทของ HSK 1–6 มีบทเรียน 6 ขั้น ได้แก่ คำศัพท์ การฟัง รูปประโยค การอ่านเข้าใจ การพูดตาม และการเขียน คุณคือ 你 ในเรื่อง กับตัวละครชุดเดิมในทุกบท ตัวละครแต่ละตัวมีเสียงของตัวเอง และคำศัพท์จำนวนมากมีภาพวาดของฮูฮู บท HSK 4–6 มีบทอ่านตามระดับ กลับมาอีกครั้งในอีกไม่กี่วันเพื่อรับตรา 好 ประจำบท
+ทุกบทของ HSK 1–6 มีบทเรียน 6 ขั้น ได้แก่ คำศัพท์ การฟัง รูปประโยค การอ่านเข้าใจ การพูดตาม และการเขียน คุณคือ 你 ในเรื่อง กับตัวละครชุดเดิมในทุกบท เรื่องเล่าด้วยภาพ คุณจึงเข้าใจจากการดู และตัวละครแต่ละตัวมีเสียงของตัวเอง บท HSK 4–6 มีบทอ่านตามระดับ กลับมาอีกครั้งในอีกไม่กี่วันเพื่อรับตรา 好 ประจำบท
 
 ฝึกทุกวัน
-เปิดแอปแล้วแตะเริ่ม จะได้คำที่ใกล้ลืม คำใหม่ไม่กี่คำ และการฝึกจุดอ่อน รวมถึงประเภทข้อสอบที่ยังอ่อนในการสอบจำลอง เลือกเป้าหมาย: ขึ้นระดับภายในวันที่กำหนด เตรียมสอบ HSK หรือเรียนสบาย ๆ ไม่ว่าง? มีการฝึก 2 นาที
+หน้าแรกมีสองอย่างคือ บทเรียนวันนี้และฝึกคำศัพท์ ฝึกคำศัพท์มีคำที่ใกล้ลืม คำใหม่ไม่กี่คำ และประเภทข้อสอบที่ยังอ่อนในการสอบจำลอง เหล่าซือหูหู่หาสาเหตุของข้อผิดที่เกิดซ้ำแล้วจัดแบบฝึก 5, 10 หรือ 20 นาที เลือกเป้าหมาย: ขึ้นระดับภายในวันที่กำหนด เตรียมสอบ HSK หรือเรียนสบาย ๆ
 
 ขึ้นขั้นแบบผู้บำเพ็ญ
 ระดับของคุณคือขั้นการบำเพ็ญ จาก 凡人 ถึง 飞升 ขั้นจะขึ้นเมื่อความจำแข็งแรงจริงเท่านั้น ทำให้คำในระดับมั่นคงจนถึง 圆满 แล้วฝ่า 雷劫: บททดสอบความหมาย พินอิน การฟัง ประโยค ไวยากรณ์ และความเร็ว
 
 ทะเลวิญญาณ
-คำทั้งหมดของคุณกลายเป็นลูกแก้วแสง คำที่ยังจำได้จะสว่างที่สุด ธาตุทั้งห้าบอกว่าด้านไหนแข็งแรงและด้านไหนต้องฝึก และการ์ดหนึ่งใบแสดงเส้นทางขั้นของคุณ
+คำทั้งหมดของคุณกลายเป็นลูกแก้วแสง คำที่ยังจำได้จะสว่างที่สุด ธาตุทั้งห้าบอกว่าด้านไหนแข็งแรงและด้านไหนต้องฝึก
 
 รางวัลและการย้อนดู
 สะสมเหรียญฮูฮูในชุดต่าง ๆ ฉายาที่สวมได้ สมบัติการฝึกต่อเนื่อง และตราประทับของทุกหน่วยที่คำมั่นคงครบ ทุกรางวัลมีวรรคทองจีนโบราณพร้อมความหมาย ไม่มีการสุ่มและซื้อไม่ได้ ทุกวันจันทร์ย้อนดูสัปดาห์ก่อน ทุกวันที่ 1 ย้อนดูเดือนก่อน และแชร์เป็นภาพได้ พลาดไปวันหนึ่ง? เครื่องรางช่วยรักษาการฝึกต่อเนื่องไว้
@@ -169,7 +169,7 @@ Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK
 รายการคำและพินอินอิงจากข้อมูลเปิด hsk30 Huhu Chinese เป็นแอปอิสระ ไม่เกี่ยวข้องกับผู้จัดสอบ HSK หรือ BCT ข้อสอบจำลองเขียนขึ้นสำหรับ Huhu Chinese ไม่ใช่ข้อสอบจริง
 
 **บันทึกการอัปเดต** (สูงสุด 500):
-v2.1.0: บทเรียนใหม่หกขั้นสำหรับทุกบท HSK และทุกโมดูล BCT พูดตามบทสนทนาทีละบรรทัดแล้วดูคะแนน ข้อที่ผิดจะกลับมาในวันอื่น มีบทสนทนาใหม่พร้อมเสียง 120 เรื่องสำหรับฝึกพูด HSK 1–3 บทที่เรียนจบแล้วยังนับว่าจบ
+v2.1.0: ทุกบท HSK เล่าด้วยภาพในหกขั้น หน้าแรกแสดงทั้งบทเรียนและฝึกคำศัพท์เสมอ เหล่าซือหูหู่หาสาเหตุของข้อผิดที่เกิดซ้ำ แบบทดสอบมีแบบคละ ได้ถึง 100 ข้อ มีบทสนทนาใหม่ 120 เรื่องสำหรับฝึกพูด HSK 1–3 หน้าตาทั้งแอปดูสบายตาขึ้น บทที่เรียนจบแล้วยังนับว่าจบ
 
 ---
 
@@ -187,16 +187,16 @@ Huhu Chinese giúp bạn ghi nhớ toàn bộ từ vựng HSK 1 đến 6 theo gi
 Vì sao từ bạn học tuần trước lại quên? Do cách ôn. Huhu Chinese dựa trên nghiên cứu về trí nhớ: bạn ôn cách quãng chứ không dồn một lần, và phải tự nhớ lại chứ không chỉ đọc lại.
 
 BÀI HỌC CÓ HƯỚNG DẪN, BẠN LÀ NHÂN VẬT CHÍNH
-Mỗi chương HSK 1–6 có bài học sáu bước: từ vựng, nghe, mẫu câu, đọc hiểu, nói theo và viết. Bạn là 你 trong câu chuyện, cùng những nhân vật quen thuộc qua từng chương. Mỗi nhân vật có giọng nói riêng, và nhiều từ có hình vẽ riêng của Huhu. Các chương HSK 4–6 có thêm bài đọc theo cấp độ. Quay lại sau vài ngày để nhận dấu 好 của chương.
+Mỗi chương HSK 1–6 có bài học sáu bước: từ vựng, nghe, mẫu câu, đọc hiểu, nói theo và viết. Bạn là 你 trong câu chuyện, cùng những nhân vật quen thuộc qua từng chương. Câu chuyện được kể bằng tranh nên bạn hiểu bằng cách nhìn, và mỗi nhân vật có giọng nói riêng. Các chương HSK 4–6 có thêm bài đọc theo cấp độ. Quay lại sau vài ngày để nhận dấu 好 của chương.
 
 MỖI NGÀY MỘT CHÚT
-Mở ứng dụng, chạm Bắt đầu. Bạn nhận những từ sắp quên, vài từ mới và bài luyện cho điểm yếu, kể cả dạng câu hỏi còn yếu trong bài thi thử. Chọn mục tiêu: lên cấp trước một ngày, sẵn sàng thi HSK, hoặc học thoải mái. Bận? Có bài luyện 2 phút.
+Trang chủ có hai việc: bài học hôm nay và luyện từ. Phần luyện từ gồm những từ sắp quên, vài từ mới và dạng câu hỏi còn yếu trong bài thi thử. Lão Sư Huhu tìm nguyên nhân của lỗi lặp lại và soạn bài luyện 5, 10 hoặc 20 phút. Chọn mục tiêu: lên cấp trước một ngày, sẵn sàng thi HSK, hoặc học thoải mái.
 
 TU LUYỆN LÊN CẢNH GIỚI
 Cấp độ của bạn là cảnh giới tu luyện, từ 凡人 đến 飞升. Cảnh giới chỉ tăng khi trí nhớ thật sự vững hơn. Làm vững từ của cấp đến giai đoạn 圆满, rồi vượt 雷劫: bài thử về nghĩa, pinyin, nghe, câu, ngữ pháp và tốc độ.
 
 BIỂN LINH HỒN
-Mọi từ của bạn thành một quả cầu ánh sáng. Từ bạn còn nhớ sáng nhất. Năm nguyên tố cho thấy mặt mạnh và mặt cần luyện, và một thẻ cho thấy con đường cảnh giới của bạn.
+Mọi từ của bạn thành một quả cầu ánh sáng. Từ bạn còn nhớ sáng nhất. Năm nguyên tố cho thấy mặt mạnh và mặt cần luyện.
 
 PHẦN THƯỞNG VÀ NHÌN LẠI
 Sưu tầm huy chương Huhu trong các bộ trang phục, danh hiệu để mang, bảo vật chuỗi ngày và con dấu cho mỗi bài mà mọi từ đều vững. Mỗi phần thưởng kèm một câu cổ văn Trung Hoa và nghĩa. Không quay số, không mua được. Thứ Hai nhìn lại tuần trước, ngày 1 nhìn lại tháng trước, và có thể chia sẻ thành ảnh. Lỡ một ngày? Bùa hộ mệnh giữ chuỗi ngày cho bạn.
@@ -222,7 +222,7 @@ Không quảng cáo, không cần tài khoản. Học và luyện không cần i
 Danh sách từ và pinyin dựa trên dữ liệu mở hsk30. Huhu Chinese là ứng dụng độc lập, không liên kết với đơn vị tổ chức kỳ thi HSK hay BCT. Đề thi thử được viết cho Huhu Chinese, không phải đề chính thức.
 
 **Ghi chú phát hành** (tối đa 500):
-v2.1.0: Bài học mới sáu bước cho mọi chương HSK và mô-đun BCT. Nói theo hội thoại từng câu và xem điểm. Câu sai sẽ quay lại vào ngày khác. 120 hội thoại mới có giọng đọc để luyện nói HSK 1–3. Bài bạn đã học xong vẫn được giữ nguyên.
+v2.1.0: Mỗi chương HSK giờ được kể bằng tranh trong sáu bước. Trang chủ luôn có bài học và phần luyện từ. Lão Sư Huhu tìm nguyên nhân của lỗi lặp lại. Bài kiểm tra có dạng hỗn hợp, đến 100 câu. Thêm 120 hội thoại để luyện nói HSK 1–3. Giao diện nhẹ nhàng hơn. Bài đã học xong vẫn được giữ nguyên.
 
 ---
 ## Isian lain di Play Console

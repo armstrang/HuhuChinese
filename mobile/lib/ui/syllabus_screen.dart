@@ -1409,11 +1409,10 @@ class SkillBars extends StatelessWidget {
               children: [
                 SizedBox(
                   width: big ? 138 : 112,
-                  child: Text(
-                    copy.skillName(i),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: F.s(13, w: FontWeight.w600, c: p.fg),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(copy.skillName(i), maxLines: 1, style: F.s(13, w: FontWeight.w600, c: p.fg)),
                   ),
                 ),
                 const SizedBox(width: 8),

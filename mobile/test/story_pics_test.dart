@@ -36,6 +36,12 @@ Set<String> _paths(String id) => {
 };
 
 Map _raw() => json.decode(File('assets/data/lesson.json').readAsStringSync()) as Map;
+/// the chapter's drawings for another test's screens
+void storyArt(String id) {
+  ArtStore.testIndex = _paths(id);
+  ArtStore.testRead = (p) async => _pic(p);
+}
+
 LessonBook storyBook([Set<int> pics = const {}]) => _book(pics);
 LessonBook _book([Set<int> pics = const {}]) => LessonBook(LessonBook.parseBlocks(Me.filler(app).fillTree(_raw())), const {}, pics);
 

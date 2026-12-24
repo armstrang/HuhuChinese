@@ -365,7 +365,7 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
                               const SizedBox(height: 2),
                               Text(
                                 '${t.abFeeds(_rodHz[k], _rodHz[(k + 1) % 5])} · ${vals.v[k]}',
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: F.s(12.5, c: p.soft, feat: F.tab),
                               ),

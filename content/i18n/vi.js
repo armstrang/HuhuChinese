@@ -847,20 +847,20 @@ I18N.vi = {
   newsHead: 'Có gì mới',
   news: [
     [
-      'Bài học mới, sáu bước',
-      'Mỗi bài và mô-đun BCT giờ có sáu bước: từ vựng, nghe, mẫu câu, đọc hiểu, nói theo và viết. Bài bạn đã học xong vẫn được giữ nguyên.',
+      'Bài học kể bằng tranh',
+      'Mỗi bài HSK giờ là một câu chuyện nhỏ trong sáu bước: từ vựng, nghe, mẫu câu, đọc hiểu, nói theo và viết. Bài đã học xong vẫn được giữ nguyên.',
+    ],
+    [
+      'Bài học và luyện từ ở Trang chủ',
+      'Cả hai luôn nằm trên một thẻ. Trong bài kiểm tra, chọn Hỗn hợp để gặp nhiều dạng câu, đến 100 câu.',
+    ],
+    [
+      'Lão Sư Huhu tìm nguyên nhân',
+      'Lão Sư xem những lỗi lặp lại rồi soạn một lượt luyện 5, 10 hoặc 20 phút. Chạm vào quả cầu ở Trang chủ.',
     ],
     [
       'Nói theo hội thoại',
-      'Nói theo từng câu và xem điểm của mình. Bạn chỉ cần nói lại những câu chưa tốt.',
-    ],
-    [
-      'Câu sai sẽ quay lại',
-      'Những câu bạn chưa làm được sẽ xuất hiện lại vào ngày khác. Hãy tìm 回 ở Trang chủ.',
-    ],
-    [
-      'Luyện nói HSK 1–3',
-      'Có 120 hội thoại mới để nói theo. Chúng mở sau bước nói theo của bài đó.',
+      'Nói theo từng câu và xem điểm của mình. HSK 1–3 có 120 hội thoại mới.',
     ],
   ],
   tabHome: 'Trang chủ',

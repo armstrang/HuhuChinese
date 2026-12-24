@@ -862,20 +862,20 @@ I18N.id = {
   newsHead: 'Yang baru',
   news: [
     [
-      'Pelajaran baru: enam langkah',
-      'Tiap bab dan modul BCT sekarang punya enam langkah: Kenal kata, Dengar, Pola, Paham, Tiru, dan Rangkai. Bab yang sudah kamu selesaikan tetap selesai.',
+      'Pelajaran bergambar, enam langkah',
+      'Tiap bab HSK sekarang diceritakan dengan gambar: kenal kata, dengar, pola, paham, tiru, dan rangkai. Bab yang sudah kamu selesaikan tetap selesai.',
+    ],
+    [
+      'Pelajaran dan latihan kata di Beranda',
+      'Dua-duanya selalu ada di satu kartu. Di kuis, pilih Campur untuk soal beragam, sampai 100 soal.',
+    ],
+    [
+      'Laoshi Huhu mencari penyebabnya',
+      'Ia melihat kesalahan yang berulang, lalu membuat satu latihan 5, 10, atau 20 menit. Ketuk bola di Beranda.',
     ],
     [
       'Tirukan percakapannya',
-      'Ucapkan dialog baris demi baris dan lihat nilaimu. Yang belum pas saja yang perlu diulang.',
-    ],
-    [
-      'Yang salah kembali lagi',
-      'Soal yang belum kamu kuasai muncul lagi di hari lain. Cari tanda 回 di Beranda.',
-    ],
-    [
-      'Latihan bicara HSK 1–3',
-      'Ada 120 percakapan baru untuk ditirukan. Terbuka setelah langkah Tiru di babnya.',
+      'Ucapkan baris demi baris dan lihat nilaimu. Untuk HSK 1–3 ada 120 percakapan baru.',
     ],
   ],
   tabHome: 'Beranda',

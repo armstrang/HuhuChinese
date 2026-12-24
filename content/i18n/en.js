@@ -861,20 +861,20 @@ I18N.en = {
   newsHead: 'What\'s new',
   news: [
     [
-      'New lessons in six steps',
-      'Every chapter and BCT module now has six steps: words, listening, pattern, reading, speaking and writing. Chapters you finished stay finished.',
+      'Lessons told in pictures',
+      'Every HSK chapter is now a small story in six steps: words, listening, pattern, reading, speaking and writing. Chapters you finished stay finished.',
+    ],
+    [
+      'Lesson and word practice on Home',
+      'Both are always on one card. In the quiz, pick Mixed for every kind of question, up to 100.',
+    ],
+    [
+      'Laoshi Huhu finds the cause',
+      'He looks at mistakes that repeat and builds one practice of 5, 10 or 20 minutes. Tap the orb on Home.',
     ],
     [
       'Say the conversation',
-      'Repeat the dialogue line by line and see your score. You only redo the lines that need it.',
-    ],
-    [
-      'Mistakes come back',
-      'Questions you missed return on another day. Look for 回 on Home.',
-    ],
-    [
-      'Speaking practice for HSK 1–3',
-      'There are 120 new conversations to repeat. They open after the speaking step of their chapter.',
+      'Repeat it line by line and see your score. There are 120 new conversations for HSK 1–3.',
     ],
   ],
   tabHome: 'Home',

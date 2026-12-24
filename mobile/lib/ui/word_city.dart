@@ -466,7 +466,9 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
                                     borderRadius: BorderRadius.circular(999),
                                     border: Border.all(color: const Color(0x59F6D68C)),
                                   ),
-                                  child: Text.rich(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text.rich(
                                     TextSpan(
                                       children: [
                                         TextSpan(
@@ -482,9 +484,8 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
                                       ],
                                     ),
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                     style: F.s(12.5, w: FontWeight.w600, c: const Color(0xFFF6E7C4)),
-                                  ),
+                                  )),
                                 ),
                               ),
                             ),

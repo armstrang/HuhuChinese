@@ -2,7 +2,7 @@
 // written to store/device/s26-<lang>/ by
 //   STORE=1 flutter test --no-pub --update-goldens test/store_listing_test.dart
 // then art/make_device_bars.py draws the status bar. Order = the order on the Play page:
-// 1 home, 2 soul sea, 3 quiz, 4 grammar book, 5 exams, 6 BCT study, 7 HSKK, 8 Speak BCT (the angry client).
+// 1 home, 2 a chapter told in pictures, 3 quiz, 4 soul sea, 5 exams, 6 BCT study, 7 HSKK, 8 Speak BCT (the angry client).
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -16,7 +16,11 @@ import 'package:xueci/ui/word_ui.dart' show BigMic;
 import 'package:xueci/ui/talk.dart'
     show talkListen, talkScenarioOverride, talkSeed;
 
+import 'package:xueci/app/lesson.dart' show LessonBook;
+import 'package:xueci/ui/art_img.dart' show ArtStore;
+
 import 'screens_test.dart' show bootApp, freezeBctBackground, loadFonts, sample;
+import 'story_pics_test.dart' show storyArt;
 
 class Dev {
   final String name;
@@ -99,7 +103,7 @@ void main() {
     });
     testWidgets('$dir soul', skip: !on, (t) async {
       await t.runAsync(() => _boot(s(), lang: lang));
-      await _shot(t, d, '$dir/2-soul', before: () => app.go('soul'));
+      await _shot(t, d, '$dir/4-soul', before: () => app.go('soul'));
     });
     testWidgets('$dir quiz', skip: !on, (t) async {
       await t.runAsync(
@@ -107,17 +111,28 @@ void main() {
       );
       await _shot(t, d, '$dir/3-quiz', before: () => app.go('quiz'));
     });
-    testWidgets('$dir grammar', skip: !on, (t) async {
-      await t.runAsync(() => _boot(s(), lang: lang));
-      app.gprog.answer('2-001', true);
-      app.gprog.answer('2-002', false);
+    // the chapter told in pictures
+    testWidgets('$dir story', skip: !on, (t) async {
+      storyArt('h2-01');
+      addTearDown(() => ArtStore.testIndex = null);
+      await t.runAsync(() async {
+        await _boot(s(), lang: lang);
+        await LessonBook.ensure(app.bundle);
+        await app.ensureDailyTalk();
+        await app.ensureGram();
+      });
       await _shot(
         t,
         d,
-        '$dir/4-grammar',
-        before: () {
-          app.gramLevel = 2;
-          app.go('grammar');
+        '$dir/2-story',
+        before: () => app.go('syllabus'),
+        act: () async {
+          await t.pump(const Duration(milliseconds: 800));
+          await t.tap(find.bySemanticsLabel(RegExp(app.calm.openChapter)).first);
+          for (var k = 0; k < 6; k++) {
+            await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+            await t.pump(const Duration(milliseconds: 300));
+          }
         },
       );
     });
