@@ -1376,7 +1376,7 @@ class _Today extends StatelessWidget {
           if (!wordsOnly) ...[
             SizedBox(height: short || big ? 4 : 10),
             Container(height: 1, color: p.line),
-            _WordsRow(rev: P.revToday, fresh: P.newToday, rest: P.rest, min: min),
+            WordsRow(rev: P.revToday, fresh: P.newToday, rest: P.rest, min: min),
           ],
         ],
       ),
@@ -1395,10 +1395,14 @@ class _Today extends StatelessWidget {
 }
 
 /// the day's words, always one tap away under the lesson: what fades and what is new, mixed kinds of question
-class _WordsRow extends StatelessWidget {
+class WordsRow extends StatelessWidget {
   final int rev, fresh, min;
   final bool rest;
-  const _WordsRow({required this.rev, required this.fresh, required this.rest, required this.min});
+
+  /// BCT Home: its own round, and what the row says once nothing waits
+  final VoidCallback? onTap;
+  final String? doneSub;
+  const WordsRow({super.key, required this.rev, required this.fresh, this.rest = false, required this.min, this.onTap, this.doneSub});
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -1411,10 +1415,10 @@ class _WordsRow extends StatelessWidget {
     final sub = rest
         ? t.restLight
         : done
-        ? m.wordsMore(app.memo('dueTomorrow', () => _Today._dueTomorrow()))
+        ? doneSub ?? m.wordsMore(app.memo('dueTomorrow', () => _Today._dueTomorrow()))
         : m.wordsCount(rev, fresh, big ? 0 : min);
     return Press(
-      onTap: () => rest ? app.startSession(false, quick: true) : app.startSession(done),
+      onTap: onTap ?? () => rest ? app.startSession(false, quick: true) : app.startSession(done),
       scale: .985,
       label: '$title, $sub',
       child: ConstrainedBox(

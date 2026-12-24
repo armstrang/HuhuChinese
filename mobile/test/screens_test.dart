@@ -317,7 +317,7 @@ void runs() {
       before: () => app.setStudy('bct'),
       act: () async {
         // v14 · 100 %: today's work on paper, then the four tiles (the review schedule left with the prototype)
-        expect(find.text(app.calm.startPractice), findsOneWidget);
+        expect(find.text(app.mapc.wordsToday), findsOneWidget);
         expect(find.text(app.t.bctWordsT), findsOneWidget);
       },
     );

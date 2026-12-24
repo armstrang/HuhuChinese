@@ -17,6 +17,11 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Quiz: a new Mixed kind asks each word the way you need it most, and a round can have 50 or 100 questions.
 - Shadowing, daily conversations and Speak BCT have the same calm pages as the lessons.
 - Fixed: the light practice on a meditation day could open empty.
+- Fixed: with Google Drive sync on, a quiz, cards or today's practice could start over from the first question while you were still in it.
+- Fixed: progress you deleted could come back from Google Drive. It now stays deleted, also on your other phones.
+- BCT Home opens the module's lesson, and the words waiting from every module have their own row under it. It no longer says you have met every word of the book when you have only met the module's.
+- Widgets: Start asks first when a test, a lesson or a talk is under way, works again next to the streak widget, and yesterday's tick is gone after midnight.
+- Fixed: the look back at a month or a year left out its last days when you opened it before the week was over, and your own voice recording could pick up the other speaker.
 - A calmer look. Home opens the Chapter Map from one wide, colourful button in the colours of your theme. The chapter page, Soul Sea, Collection, Tests and the realm sheet show less at once: each number stands in one place, and the rest is a tap away.
 - Seven screens redrawn with less on them: Quiz, Chapter Map, HSKK, BCT Home, Laoshi Huhu, Statistics and Study goal.
 - Quiz: only the question, its answers and your progress. After a right answer the next question comes by itself; a touch keeps the page open, and Settings has a switch to turn it off.

@@ -23,6 +23,7 @@ import '../engine/js.dart';
 import '../engine/model.dart';
 import '../i18n/l10.dart' show jsTruthy;
 import 'app.dart';
+import 'deletions.dart';
 import 'me.dart';
 import 'grammar.dart' show gramBooks;
 import 'hskk.dart';
@@ -163,6 +164,8 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs, bool heavy
     'tp': cleanTonePairs(a.note['tp']) ?? <String, dynamic>{},
     // 你's profile (app/me.dart, note['me']); left out until it was made
     if (Me.clean(a.note[Me.key]) != null) 'me': Me.clean(a.note[Me.key]),
+    // what was deleted on purpose (app/deletions.dart): its own section, so a sync never brings it back
+    if (a.note[Deletions.key] is Map) Deletions.key: a.note[Deletions.key],
     'days': days.length > 730 ? days.sublist(days.length - 730) : days,
     'ui': {
       'level': a.level,
@@ -279,6 +282,9 @@ class Restore {
 
   /// 你's profile (`note['me']`); null = none in the backup (keep this phone's)
   final Object? me;
+
+  /// what was deleted on purpose (app/deletions.dart); null = nothing, or an older version
+  final Object? del;
   final Map<String, Mem>? mem;
   final List<LogE>? logs;
   final bool hasGoal;
@@ -321,6 +327,7 @@ class Restore {
     this.sp,
     this.tp,
     this.me,
+    this.del,
   });
   bool get gate => lvl is Map && jsTruthy((lvl as Map)['gate']);
   int get logCount => logs?.length ?? 0;
@@ -433,6 +440,7 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
     sp: o.containsKey('sp') ? (o['sp'] ?? const <String, dynamic>{}) : null,
     tp: o.containsKey('tp') ? (o['tp'] ?? const <String, dynamic>{}) : null,
     me: Me.clean(o['me']),
+    del: o[Deletions.key],
   );
 }
 
@@ -637,7 +645,7 @@ Future<bool> _undoLocked(App a) async {
   if (bytes == null || bytes.isEmpty) return false;
   final snap = await readBackupBytes(a, bytes);
   if (snap == null) return false;
-  final ok = await _restoreOnce(a, snap, RestoreMode.replace, false, false, true);
+  final ok = await _restoreOnce(a, snap, RestoreMode.replace, false, false, true, false);
   if (ok) {
     await clearUndoSnapshot();
     // QA audit 14 Dec: the Drive copy still holds what was just undone, and the next sync's merge used to bring it
@@ -669,15 +677,15 @@ Future<bool> applyRestore(
     // QA R-M2: the marks are turned and adopted with the grammar book and the BCT bank, which a cold start (and a
     // Drive sync right after it) may not have loaded yet
     if (b.sy != null) await SyllabusEngine.loadExtras(a);
-    return await _restoreOnce(a, b, mode, saveUndo, confirmedFileImport, false);
+    return await _restoreOnce(a, b, mode, saveUndo, confirmedFileImport, false, fromDrive);
   } finally {
     a.restoring = false;
   }
 }
 
-Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, bool confirmedFileImport, bool undo) async {
+Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, bool confirmedFileImport, bool undo, bool fromDrive) async {
   if ((b.spk != null && !validSpeaking(b.spk)) ||
-      {'sy': b.sy, 'sl': b.sl, 'sp': b.sp, 'tp': b.tp, 'slb': b.slb, 'lq': b.lq, 'sh': b.sh}.entries.any((e) => e.value != null && !validMarks(e.key, e.value)) ||
+      {'sy': b.sy, 'sl': b.sl, 'sp': b.sp, 'tp': b.tp, 'slb': b.slb, 'lq': b.lq, 'sh': b.sh, 'del': b.del}.entries.any((e) => e.value != null && !validMarks(e.key, e.value)) ||
       (b.bct != null && !validProgressRows('xc_bct',b.bct)) ||
       (b.gram != null && !validProgressRows('xc_gram',b.gram)) ||
       !b.stats.values.every(validStatsRow)) {
@@ -736,7 +744,7 @@ Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, boo
   }
   var committed = false;
   try {
-    committed = await _commitRestore(a, b, mode, saveUndo, undo, repair, recovery);
+    committed = await _commitRestore(a, b, mode, saveUndo, undo, repair, recovery, fromDrive);
     return committed;
   } finally {
     if (retired != null && original != null) {
@@ -753,7 +761,7 @@ Future<bool> _restoreOnce(App a, Restore b, RestoreMode mode, bool saveUndo, boo
   }
 }
 
-Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, bool undo, bool repair, Set<String> recovery) async {
+Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, bool undo, bool repair, Set<String> recovery, bool fromDrive) async {
   // this phone's own Syllabus marks follow the two-dialogue rules before anything of the backup arrives
   if (b.sy != null) SyllabusEngine.beforeRestore(a);
   // v2.0.8: the restore writes part after part. When one part fails on odd data, everything goes back to this
@@ -772,7 +780,7 @@ Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, b
   a.store.pendingAnswers = answers;
   var writeFailed = false;
   try {
-    final applied = mode == RestoreMode.merge ? await _applyMerge(a, b) : await _applyReplace(a, b, rollback: undo);
+    final applied = mode == RestoreMode.merge ? await _applyMerge(a, b, fromDrive: fromDrive) : await _applyReplace(a, b, rollback: undo);
     if (recovery.contains('xc_note')) a.saveNote();
     writeFailed = true;
     if (applied && (repair ? await a.store.persistRecovery(recovery) : await a.store.persist())) {
@@ -791,7 +799,7 @@ Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, b
       final back = await _parsePayloadMap(a, json.decode(before));
       if (back != null) {
         a.store.pendingAnswers = null;
-        await _applyReplace(a, back, rollback: true, replay: answers);
+        await _applyReplace(a, back, rollback: true, replay: answers, exact: true);
         if (!await a.store.persist()) writeFailed = true;
         if (answers.isNotEmpty) a.noteDriveDirty();
       }
@@ -806,7 +814,9 @@ Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, b
   }
 }
 
-Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, List<void Function()> replay = const []}) async {
+Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, bool exact = false, List<void Function()> replay = const []}) async {
+  final del = Deletions.of(b.del);
+  Deletions.put(a, exact ? del : Deletions.replaced(Deletions.of(a.note[Deletions.key]), del, a.lm.now()));
   final lm = a.lm;
   // Clear prior answer logs, then restore logs if this backup carries them (HUHU2).
   lm.clearLogs();
@@ -1163,16 +1173,41 @@ Map<String, dynamic>? _mergeWraps(Map<String, dynamic>? cur, Object? raw) {
   return w.isEmpty ? null : {'w': w};
 }
 
-Future<bool> _applyMerge(App a, Restore b) async {
+Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
   final lm = a.lm;
   final wasNewbie = a.isNewbie();
 
   // 1. Merge FSRS word memory (per word, latest review wins + preserve earliest firstSeen/firstSolid)
+  // what was deleted on purpose stays deleted: rows last touched before it are left out on both sides
+  bool past(Map<String, List<int>> d, String id, Mem? m) {
+    final u = Deletions.until(d, '${lm.idx[id]?.l}');
+    return u > 0 && (m == null || _memLastT(m) <= u);
+  }
+
+  var del = Deletions.of(a.note[Deletions.key]);
+  if (fromDrive) {
+    del = Deletions.join(del, Deletions.of(b.del));
+  } else {
+    // a file opened by hand brings back what it holds
+    for (final k in del.keys.toList()) {
+      final u = Deletions.until(del, k);
+      if (u == 0) continue;
+      final holds = k == Deletions.log
+          ? (b.logs ?? const <LogE>[]).any((e) => e.t <= u)
+          : b.stats.keys.any((id) => '${lm.idx[id]?.l}' == k && past(del, id, b.mem?[id]));
+      if (holds) del[k] = [math.max(lm.now(), del[k]![0] + 1), 0];
+    }
+  }
+  Deletions.put(a, del);
+  final logUntil = Deletions.until(del, Deletions.log);
+
   final mergedMem = <String, Mem>{
-    for (final e in lm.mem.entries) e.key: e.value.clone(),
+    for (final e in lm.mem.entries)
+      if (!past(del, e.key, e.value)) e.key: e.value.clone(),
   };
   if (b.mem != null) {
     b.mem!.forEach((id, inc) {
+      if (past(del, id, inc)) return;
       final prev = mergedMem[id];
       mergedMem[id] = prev == null ? inc.clone() : _mergeMem(prev, inc);
     });
@@ -1180,9 +1215,11 @@ Future<bool> _applyMerge(App a, Restore b) async {
 
   // 2. Merge per-word stats (keep higher practice counts and max level)
   final mergedStats = <String, List<num>>{
-    for (final e in lm.stats.entries) e.key: List<num>.of(e.value),
+    for (final e in lm.stats.entries)
+      if (!past(del, e.key, lm.mem[e.key])) e.key: List<num>.of(e.value),
   };
   b.stats.forEach((id, inc) {
+    if (past(del, id, b.mem?[id])) return;
     final prev = mergedStats[id];
     if (prev == null) {
       mergedStats[id] = List<num>.of(inc);
@@ -1195,14 +1232,17 @@ Future<bool> _applyMerge(App a, Restore b) async {
 
   // No event IDs in legacy logs. Preserve the larger multiplicity of each
   // complete event (including chosen distractor and flags) without doubling it.
+  final kept = [for (final e in lm.allLog()) if (e.t > logUntil) e];
+  if (kept.length < lm.allLog().length) lm.restoreLogs(kept);
   if (b.logs != null && b.logs!.isNotEmpty) {
-    final events = List<LogE>.of(lm.allLog());
+    final events = List<LogE>.of(kept);
     final remaining = <(int, String, String, int, int, String?, int), int>{};
     (int, String, String, int, int, String?, int) key(LogE e) => (e.t, e.id, e.q, e.g, e.ms, e.x, e.f);
     for (final e in events) {
       remaining.update(key(e), (n) => n + 1, ifAbsent: () => 1);
     }
     for (final e in b.logs!) {
+      if (e.t <= logUntil) continue;
       final id = key(e);
       final copies = remaining[id] ?? 0;
       if (copies > 0) {
@@ -1211,7 +1251,7 @@ Future<bool> _applyMerge(App a, Restore b) async {
         events.add(e);
       }
     }
-    lm.restoreLogs(events);
+    if (events.length > kept.length) lm.restoreLogs(events);
   }
 
   // 4. Commit merged stats, memory, goal, and FSRS params
@@ -1226,9 +1266,12 @@ Future<bool> _applyMerge(App a, Restore b) async {
   final incFitNewer =
       b.w != null &&
       bwm != null &&
+      bwmAt > logUntil &&
       (lm.wMeta == null || bwmAt > curAt || (bwmAt == curAt && bwmN > curN));
-  final useW = incFitNewer ? b.w! : (lm.wMeta != null ? lm.params : (b.w ?? lm.params));
-  final useWm = incFitNewer ? b.wm : (lm.wMeta ?? b.wm);
+  // a fit made from a history that was deleted goes with it
+  final incFit = logUntil == 0;
+  final useW = incFitNewer ? b.w! : (lm.wMeta != null || !incFit ? lm.params : (b.w ?? lm.params));
+  final useWm = incFitNewer ? b.wm : (lm.wMeta ?? (incFit ? b.wm : null));
   lm.replace(mergedMem, goal_: useGoal, w: useW, wm: useWm);
 
   // 5. Merge level/realm, study days, mocks, tests, rest, amb, game
@@ -1239,6 +1282,10 @@ Future<bool> _applyMerge(App a, Restore b) async {
     for (final x in b.days as List) {
       if (x is num) daySet.add(x.toInt());
     }
+  }
+  if (logUntil > 0) {
+    final logDays = {for (final e in lm.allLog()) lm.dayOf(e.t)};
+    daySet.removeWhere((d) => d <= lm.dayOf(logUntil) && !logDays.contains(d));
   }
   final mergedDays = daySet.toList()..sort();
 
@@ -1339,7 +1386,13 @@ Future<bool> _applyMerge(App a, Restore b) async {
   if (wasNewbie) {
     await _applyUiPrefs(a, b);
   }
-  a.setLevel(a.level);
+  if (wasNewbie) {
+    a.setLevel(a.level);
+  } else {
+    // never setLevel here: it drops the round on the screen, and a Drive sync runs in the middle of one (audit,
+    // 24 Dec 2026: half a minute of thinking sent the quiz back to its first question)
+    a.redraw();
+  }
   return true;
 }
 

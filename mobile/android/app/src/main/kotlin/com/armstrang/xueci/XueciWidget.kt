@@ -177,12 +177,15 @@ class XueciWidget : AppWidgetProvider() {
             }
             val r = o.optString("r", "凡人")
             v.setContentDescription(R.id.w_realm_img, "$r ${o.optString("py", "")}. ${o.optString("m", "")}")
-            val t = o.optString("t", "")
+            // drawn after midnight, before the app was opened: yesterday's practice and its tick are not today's
+            val litDay = o.optInt("litDay", -1)
+            val today = litDay < 0 || XueciStreakWidget.localEpochDay() <= litDay
+            val t = if (today) o.optString("t", "") else ""
             val tl = o.optString("tl", "")
             val p = o.optInt("p", 0).coerceIn(0, 100)
             if (small) {
                 v.setProgressBar(R.id.w_ring, 100, p, false)
-                v.setTextViewText(R.id.w_today, t)
+                v.setTextViewText(R.id.w_today, if (today) t else o.optString("go", ""))
                 return v
             }
             v.setTextViewText(R.id.w_py, o.optString("py", ""))
@@ -193,7 +196,7 @@ class XueciWidget : AppWidgetProvider() {
             v.setViewVisibility(R.id.w_today, if (t.isEmpty()) View.GONE else View.VISIBLE)
             v.setTextViewText(R.id.w_today, if (tl.isEmpty()) t else "$tl · $t")
             v.setViewVisibility(R.id.w_days, View.VISIBLE)
-            v.setTextViewText(R.id.w_days, (if (o.optBoolean("lit", false)) "香 ✓ " else "香 ") + o.optString("d", ""))
+            v.setTextViewText(R.id.w_days, (if (today && o.optBoolean("lit", false)) "香 ✓ " else "香 ") + o.optString("d", ""))
             val go = o.optString("go", "")
             if (go.isNotEmpty()) {
                 val start = Intent(c, MainActivity::class.java)

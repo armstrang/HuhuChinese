@@ -307,6 +307,16 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
       BCT = `PickRow`s + one button. `SoftSize` instead of `AnimatedSize`.
     - Play pictures: `store_listing_test` (2 = a chapter in pictures), captions in `art/make_listing.py`. The website still shows 2.0.9: change it
       with the release, since Pages goes live on every push.
+  - **Deep audit, evening of 24 Dec 2026 (Josh: "Perbaiki semua sekarang", 9 findings; Project doc `claude/huhu-audit-mendalam-24des.md`)**;
+    `deep_audit2_test` → `goldens/bh-*`:
+    - A merge never calls `setLevel` (it resets the runner; Drive syncs in the middle of a round): `App.redraw`.
+    - Deleting progress goes through `app/deletions.dart` (`note['del']` {level | 'log': [set at, deleted up to]}, backup section `del`,
+      the entry set last wins), never `lm.forget` / `clearLog` alone: a sync would bring it back. A file opened by hand takes it back.
+    - What leaves a screen from outside (a widget) goes through `app.askBusy` (`askBusyLeave` in screens.dart).
+    - BCT Home's button = the module's lesson (`launchSyllabusNextStep` too), `WordsRow` under it = due words of the whole book + new ones of
+      the module (`_startDay`, 12). `_long` makes the building smaller so the four tiles stay over the tab bar.
+    - Widget PendingIntent codes: 11, 12 realm, 13 streak, 200000+ word (extras do not tell two intents apart).
+    - `WrapBook._rows` adds the running week.
   - Still open: a phone lying down (the tab bar covers content on Tests, HSKK, Statistics, Laoshi, Soul Sea, List).
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left

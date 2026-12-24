@@ -56,6 +56,7 @@ class MainActivity : FlutterActivity() {
     private var micAskResult: MethodChannel.Result? = null
     private var talkMicResult: MethodChannel.Result? = null
     private var widgetWord: String? = null
+    private var wordAsked = false // the app has asked for the word that opened it
     private val pendingBackups = BackupInbox()
     private var listenLimit = Listen.LIMIT_MS
     private var listenConversation = false
@@ -229,7 +230,11 @@ class MainActivity : FlutterActivity() {
         super.onCreate(savedInstanceState)
         boostRefresh(REFRESH_HOLD_OPEN_MS)
         volumeControlStream = AudioManager.STREAM_MUSIC
-        widgetWord = intent?.getStringExtra(XueciWordWidget.EXTRA_WORD)
+        // only a fresh tap on a widget: an activity put back after Android closed the app, or opened from Recents, still
+        // carries the intent of the tap that first started it (audit, 24 Dec 2026)
+        val replay = savedInstanceState != null ||
+            ((intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        widgetWord = if (replay) null else intent?.getStringExtra(XueciWordWidget.EXTRA_WORD)
         val inbox = savedInstanceState?.getStringArrayList(BACKUP_INBOX)
         if (inbox == null) {
             handleBackupViewIntent(intent)
@@ -315,6 +320,7 @@ class MainActivity : FlutterActivity() {
                     listener.unmuteNow()
                     talkRecording.pause()
                     if (voiceUsed) voicePack.stop()
+                    if (ownUsed) ownVoice.stop()
                     speech.speak(text, rate, pitch, call.argument<String>("id"))
                     result.success(null)
                 }
@@ -327,6 +333,7 @@ class MainActivity : FlutterActivity() {
                     listener.unmuteNow()
                     talkRecording.pause()
                     if (voiceUsed) voicePack.stop()
+                    if (ownUsed) ownVoice.stop()
                     speech.speakSegments(segments, rate, pauseMs, pitch, call.argument<String>("id"))
                     result.success(null)
                 }
@@ -348,6 +355,7 @@ class MainActivity : FlutterActivity() {
                     listener.unmuteNow()
                     talkRecording.pause()
                     if (voiceUsed) voicePack.stop()
+                    if (ownUsed) ownVoice.stop()
                     speech.speakScript(lines, rate, call.argument<String>("id"))
                     result.success(null)
                 }
@@ -403,7 +411,7 @@ class MainActivity : FlutterActivity() {
                     widgetIo.execute { XueciWordWidget.save(applicationContext, data) }
                     result.success(null)
                 }
-                "takeWord" -> { result.success(widgetWord); widgetWord = null }
+                "takeWord" -> { wordAsked = true; result.success(widgetWord); widgetWord = null }
                 "donProducts" -> {
                     val a = JSONArray(call.arguments as String)
                     don().products((0 until a.length()).map { a.getString(it) }) { main.post { result.success(it) } }
@@ -442,6 +450,7 @@ class MainActivity : FlutterActivity() {
                     // Stop any active TTS or BCT recording before opening the speech recognizer.
                     speech.stop()
                     if (voiceUsed) voicePack.stop()
+                    if (ownUsed) ownVoice.stop()
                     talkRecording.stop()
                     talkRecording.pause()
                     if (micGranted()) {
@@ -605,6 +614,9 @@ class MainActivity : FlutterActivity() {
     // ---------------------------------------------------------------- speaking practice
     private fun recordTalk(result: MethodChannel.Result) {
         speech.stop()
+        // a clip still playing would be in the recording (audit, 24 Dec 2026)
+        if (voiceUsed) voicePack.stop()
+        if (ownUsed) ownVoice.stop()
         neuralAsr.cancelLive()
         listener.end()
         listener.unmuteNow()
@@ -833,7 +845,8 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         handleBackupViewIntent(intent)
         val w = intent.getStringExtra(XueciWordWidget.EXTRA_WORD) ?: return
-        if (::channel.isInitialized) invokeUi("openWord", w) else widgetWord = w
+        // a tap that arrives while the app is still starting waits until it asks
+        if (wordAsked) invokeUi("openWord", w) else widgetWord = w
     }
 
     override fun onResume() {

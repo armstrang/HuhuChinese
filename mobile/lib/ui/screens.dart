@@ -19,6 +19,7 @@ import 'fx.dart';
 import 'goal.dart';
 import 'grammar.dart';
 import 'info.dart';
+import 'live.dart' show askLeaveBusy, liveIn;
 import 'settings.dart';
 import 'shell.dart' show navKey;
 import 'realm.dart';
@@ -33,6 +34,46 @@ import 'ear_screen.dart';
 import 'exam_date.dart';
 import 'start_queue.dart';
 import 'word_ui.dart' show ttsTrouble;
+
+bool _asking = false;
+
+/// something on the screen that would be lost, or left half done, by going somewhere else
+bool get _underWay {
+  final r = app.runner.run;
+  return app.inExam ||
+      const {'lesson', 'hkrun', 'shadowing'}.contains(app.screen) ||
+      testRunning ||
+      app.talkActive ||
+      app.dailyTalkActive ||
+      liveIn.value != null ||
+      (r != null && r.cur != null && r.tot > 0);
+}
+
+/// A widget's button while something is under way: asks first and answers true ([go] runs on the learner's yes). Pages
+/// and sheets lying over the screen close on the way.
+bool askBusyLeave(VoidCallback go) {
+  if (_asking) return true;
+  final nav = navKey.currentState;
+  final c = navKey.currentContext;
+  if (nav == null || c == null) return false;
+  Route<dynamic>? top;
+  nav.popUntil((r) {
+    top = r;
+    return true;
+  });
+  // a page of its own over the screen: a chapter's skip test, a talk said line by line, a Stage 0 lesson
+  final page = top is PageRoute && !top!.isFirst;
+  if (!_underWay && !page) {
+    nav.popUntil((r) => r.isFirst);
+    return false;
+  }
+  _asking = true;
+  askLeaveBusy(c, () {
+    nav.popUntil((r) => r.isFirst);
+    go();
+  }).whenComplete(() => _asking = false);
+  return true;
+}
 
 class StatsScreenHost extends StatelessWidget {
   const StatsScreenHost({super.key});
@@ -106,6 +147,7 @@ void wireSheets() {
       app.driveSync.refreshStatus().then((_) => app.driveSync.syncIfDue(app));
     }
     // v1.4 the word widget: a tap on its hanzi opens that word in the List (at start, or while the app runs)
+    app.askBusy = askBusyLeave;
     Native.I.openWord = app.openWidgetWord;
     Native.I.takeWord().then((w) {
       if (w != null && w.isNotEmpty) app.openWidgetWord(w);

@@ -49,6 +49,10 @@ bool _ptRose = true;
 Trib? _bt;
 TribResult? _btRes;
 
+/// a level test or a breakthrough with questions still open
+bool get testRunning =>
+    (app.screen == 'placement' && _pt != null && _ptRes == null) || (app.screen == 'bt' && _bt != null && _btRes == null);
+
 /// called before every screen change (App.beforeShow): leaving a test after 10 answers counts as this week's test
 void leaveTest() {
   final lm = app.lm;

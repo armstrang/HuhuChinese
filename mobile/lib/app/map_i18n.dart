@@ -21,6 +21,10 @@ class MapCopy {
       ? _t('Besok $tomorrow kata. Mau tambah 5?', '$tomorrow words tomorrow. Add 5 more?', 'พรุ่งนี้ $tomorrow คำ เพิ่มอีก 5 ไหม', 'Mai có $tomorrow từ. Thêm 5 từ nhé?')
       : _t('Mau tambah 5 kata baru?', 'Add 5 new words?', 'เพิ่มอีก 5 คำใหม่ไหม', 'Thêm 5 từ mới nhé?');
 
+  String wordsLater(int tomorrow) => tomorrow > 0
+      ? _t('Besok $tomorrow kata diulang', '$tomorrow words to review tomorrow', 'พรุ่งนี้ทบทวน $tomorrow คำ', 'Mai ôn $tomorrow từ')
+      : _t('Belum ada kata yang perlu diulang', 'No words need a review yet', 'ยังไม่มีคำที่ต้องทบทวน', 'Chưa có từ nào cần ôn');
+
   // ---- shadowing's end, the client talk's opening
   String shadowSaid(int n, int of) => _t('$n dari $of kalimat diucapkan', '$n of $of sentences said', 'พูดแล้ว $n จาก $of ประโยค', 'Đã nói $n trên $of câu');
   String get shadowWeak => _t('Masih perlu diulang', 'Say these again', 'ลองพูดอีกครั้ง', 'Cần nói lại');

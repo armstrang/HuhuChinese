@@ -11,6 +11,7 @@ import '../app/app.dart';
 import '../app/bct_engine.dart';
 import '../app/laoshi_coach.dart' show CoachCase, CoachResult, LaoshiCoach;
 import '../app/laoshi_coach_i18n.dart' show CoachCopy;
+import '../app/lesson.dart' show LessonMarks, LessonNav, ReviewQueue;
 import '../app/speech.dart' show SpeakResult;
 import '../app/syllabus.dart' show SyllabusEngine;
 import '../data/bct.dart';
@@ -26,7 +27,10 @@ import 'live.dart';
 import 'kit.dart';
 import 'laoshi.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
-import 'home14.dart' show GoBtnFlat, HomeTop14, LowPanes, MapCard;
+import 'home14.dart' show GoBtnFlat, HomeTop14, LowPanes, MapCard, WordsRow;
+import 'lesson.dart' show lessonChapter;
+import 'lesson/chapter_sheet.dart' show lessonCta;
+import 'lesson/common.dart' show lessonCanTalk;
 import 'icons.dart';
 import 'answer_room.dart' show FillPage;
 import 'run_view.dart' show CardAnswers, CardCheck, CardFlip, CardPage, CardSwipe, OopsBtn, OptBtn, askStyle, qtIcon;
@@ -183,10 +187,23 @@ class _BctStudyState extends State<BctStudyScreen> {
     _coachRes = null;
   }
 
-  /// today's card: the words of the chapter it names, those due first, then the new ones
-  void _startModule() {
+  /// the day's words: what is due in the whole book, the new ones from the open module; a third of the round is new
+  /// while both wait, so neither shuts the other out
+  static const _dayRound = 12;
+  ({int due, int fresh}) _dayWords() {
     final core = SyllabusEngine.activeSnapshot(app).bctModule?.core ?? _words;
-    _openCards(BctEngine.pickDeck(core, app.bprog, _rnd, count: 12), 'module');
+    final due = _words.where((w) => app.bprog.due(w.h)).length;
+    final unseen = core.where((w) => !app.bprog.seen(w.h)).length;
+    return (due: due, fresh: math.min(unseen, math.max(4, _dayRound - due)));
+  }
+
+  void _startDay() {
+    final n = _dayWords();
+    if (n.due + n.fresh == 0) return _startCards();
+    final core = SyllabusEngine.activeSnapshot(app).bctModule?.core ?? _words;
+    final due = BctEngine.reviewDeck(_words, app.bprog, limit: _dayRound - n.fresh);
+    final fresh = core.where((w) => !app.bprog.seen(w.h)).take(n.fresh);
+    _openCards([...due, ...fresh]..shuffle(_rnd), 'day');
   }
 
   /// Laoshi's round: the pairs that get mixed up, each word with the other among its choices, then a few due words
@@ -682,7 +699,8 @@ class _BctStudyState extends State<BctStudyScreen> {
       );
     }
     final mq0 = MediaQuery.of(context);
-    _short = mq0.size.height - mq0.padding.vertical < 790 * mq0.textScaler.scale(1).clamp(1.0, 1.15);
+    _long = SyllabusEngine.activeSnapshot(app).bctModule != null || app.bctInfo.waitExam;
+    _short = mq0.size.height - mq0.padding.vertical < (_long ? 856 : 790) * mq0.textScaler.scale(1).clamp(1.0, 1.15);
     final bottom = MediaQuery.paddingOf(context).bottom + 98;
     if (mode == 'home' && lowRoom(context)) {
       // the building takes what the greeting leaves over the tab bar
@@ -712,9 +730,10 @@ class _BctStudyState extends State<BctStudyScreen> {
                   // v14: the rank tower stands where the orb stands in the HSK world, with Laoshi Huhu's sign on its roof
                   ...() {
                     final room = _short ? 0.0 : 22 + _extra(context);
-                    final h = _short ? 196.0 : math.min(BctTowerMark.full, 196 + room);
+                    final tight = _long && mq0.textScaler.scale(1) <= 1.25;
+                    final h = _short ? (tight ? (mq0.size.height - mq0.padding.vertical - 522).clamp(150.0, 196.0) : 196.0) : math.min(BctTowerMark.full, 196 + room);
                     return [
-                      SizedBox(height: math.max(0, room - (h - 196))),
+                      SizedBox(height: _short ? 0 : math.max(0, room - (h - 196))),
                       Rise(1, child: BctTowerMark(height: h, small: _short)),
                     ];
                   }(),
@@ -748,11 +767,14 @@ class _BctStudyState extends State<BctStudyScreen> {
 
   bool _short = false;
 
+  /// the card has the lesson and the day's words: the building gives way so the four practices stay on the screen
+  bool _long = false;
+
   /// a tall phone: the tower and the card come down into the free room, the painted city with them (its roofs stay
   /// behind the card, not behind the rank's name)
   double _extra(BuildContext context) {
     final mq = MediaQuery.of(context);
-    final e = mq.textScaler.scale(1) > 1.2 ? 0.0 : (mq.size.height - mq.padding.vertical - 816).clamp(0.0, 110.0);
+    final e = mq.textScaler.scale(1) > 1.2 ? 0.0 : (mq.size.height - mq.padding.vertical - (_long ? 880 : 816)).clamp(0.0, 110.0);
     final want = 90 + e;
     if (app.screen == 'home' && (sky.ex.value - want).abs() > .5) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -772,23 +794,44 @@ class _BctStudyState extends State<BctStudyScreen> {
     final now = app.lm.now();
     final rev = ws.where((w) => (app.bprog.reviewAt(w.h) ?? double.infinity) <= now).length;
     final snap = SyllabusEngine.activeSnapshot(app);
-    // the card counts the words of the chapter it names; everything else that is due waits under Cards
-    final core = snap.bctModule?.core ?? ws;
-    final mine = math.min(12, core.where((w) => app.bprog.due(w.h)).length);
-    final neu = math.min(12 - mine, core.where((w) => !app.bprog.seen(w.h)).length);
-    final n = mine + neu;
-    final min = math.max(1, (n * 7 / 60).round());
+    final day = _dayWords();
+    final min = math.max(1, ((day.due + day.fresh) * 7 / 60).round());
     final held = ws.where((w) => app.bprog.held(w.h)).length;
     final info = app.bctInfo;
     final acc = info.answers >= 10 ? (info.right * 100 / info.answers).round() : -1;
     final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
-    final left = Text(
-      n == 0
-          ? L10.text(t.bctAllDone)
-          : [if (mine > 0) app.calm.toReview(mine), if (neu > 0) app.calm.newWords(neu)].join(' · '),
-      style: F.s(14, c: p.soft, h: 1.35),
-    );
-    final right = Text(app.calm.about(min), style: F.s(14, w: FontWeight.w600, c: p.soft));
+    // the module's guided lesson is the button; every module done: the rank's exam, or the words alone
+    final mod = snap.bctModule;
+    final marks = mod == null ? 0 : LessonMarks.passedStages(app, mod.id);
+    const segs = LessonMarks.stages;
+    final segsDone = [for (var k = 0; k < segs; k++) if (marks & (1 << k) != 0) k].length;
+    final exam = mod == null && info.waitExam;
+    final words = day.due + day.fresh > 0;
+    // the questions missed in the lessons, back for a round
+    final rqId = ReviewQueue.nextChapter(app, talk: lessonCanTalk(), bct: true);
+    final rqCh = rqId == null ? null : lessonChapter(app, rqId);
+    final rqN = rqCh == null ? 0 : ReviewQueue.nextRound(app, talk: lessonCanTalk(), bct: true).$1;
+    final rqText = rqCh == null ? '' : t.lsReviewLine(rqN, rqCh.titleOf(app.lang), ReviewQueue.minutes(rqN));
+    final Widget line = rqCh != null
+        ? Press(
+            onTap: () => LessonNav.open(app, rqCh.id, review: true),
+            label: rqText,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(rqText, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(13, w: FontWeight.w700, c: th.acc)),
+              ),
+            ),
+          )
+        : Text(
+            mod != null
+                ? app.dna.stepOf(math.min(segsDone + 1, segs), segs)
+                : app.calm.toReview(day.due),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: F.s(13, c: p.soft),
+          );
     final today = HuhuTourAnchor(
       id: 'bct.hero',
       child: MapCard(
@@ -800,39 +843,55 @@ class _BctStudyState extends State<BctStudyScreen> {
             Semantics(
               header: true,
               child: Text(
-                snap.chapterTitle,
-                maxLines: big ? 3 : 2,
+                mod == null || big ? snap.chapterTitle : '${snap.chapterTag} · ${snap.chapterTitle}',
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: F.s(18, w: FontWeight.w800, c: p.fg, h: 1.2),
+                style: F.s(_short || big ? 16 : 18, w: FontWeight.w800, c: p.fg, h: 1.2),
               ),
             ),
-            const SizedBox(height: 12),
-            ExcludeSemantics(
-              child: Row(
-                children: [
-                  for (var k = 0; k < snap.pillarsTotal; k++) ...[
-                    if (k > 0) const SizedBox(width: 6),
-                    Expanded(
-                      child: Container(
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: k < snap.pillarsDone ? p.good : (k == snap.pillarsDone ? p.gold : p.line),
-                          borderRadius: BorderRadius.circular(999),
+            if (mod != null && !big) ...[
+              SizedBox(height: _short ? 8 : 12),
+              ExcludeSemantics(
+                child: Row(
+                  children: [
+                    for (var k = 0; k < segs; k++) ...[
+                      if (k > 0) const SizedBox(width: 6),
+                      Expanded(
+                        child: Container(
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: k < segsDone ? p.good : (k == segsDone ? p.gold : p.line),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            if (big) ...[left, if (n > 0) right] else Row(children: [Expanded(child: left), if (n > 0) right]),
-            SizedBox(height: _short ? 10 : 14),
+            ],
+            if (mod != null || rqCh != null || day.due > 0) ...[SizedBox(height: _short ? 6 : 10), line],
+            SizedBox(height: _short ? 8 : 12),
             GoBtnFlat(
-              label: app.calm.startPractice,
-              height: _short ? 48 : 52,
-              onTap: ws.isEmpty ? null : _startModule,
+              label: mod != null
+                  ? lessonCta(app, mod.id).$1
+                  : exam
+                  ? app.mapc.bctGate
+                  : app.calm.startPractice,
+              height: _short && !big ? 46 : 52,
+              onTap: ws.isEmpty ? null : () => mod != null ? LessonNav.open(app, mod.id) : exam ? app.go('exam') : _startDay(),
             ),
+            if (ws.isNotEmpty && (mod != null || exam)) ...[
+              SizedBox(height: _short || big ? 4 : 10),
+              Container(height: 1, color: p.line),
+              WordsRow(
+                rev: day.due,
+                fresh: day.fresh,
+                min: min,
+                onTap: _startDay,
+                doneSub: words ? null : app.mapc.wordsLater(app.bprog.reviewDays(ws.map((w) => w.h), days: 2)[1]),
+              ),
+            ],
           ],
         ),
       ),
@@ -1367,7 +1426,7 @@ class _BctStudyState extends State<BctStudyScreen> {
             onTap: switch (kind) {
               'review' => _back,
               'coach' || 'weak' => () => app.go('laoshi'),
-              'module' => _startModule,
+              'day' => _startDay,
               'quiz' => _startQuiz,
               _ => _startCards,
             },

@@ -252,7 +252,7 @@ void main() {
     phoneView(t);
     await t.pumpWidget(const XueCiApp());
     await t.pump(const Duration(milliseconds: 900));
-    await t.tap(find.text(app.calm.startPractice));
+    await t.tap(find.text(app.mapc.wordsToday));
     for (var i = 0; i < 10; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }

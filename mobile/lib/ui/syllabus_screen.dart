@@ -63,6 +63,11 @@ Future<void> launchSyllabusNextStep(BuildContext context) async {
 
   if (snap.isBct) {
     final mod = snap.bctModule;
+    // the module's guided lesson, as a chapter's in HSK: cards alone never finished a module (audit, 24 Dec 2026)
+    if (mod != null && !LessonMarks.finished(app, mod.id)) {
+      LessonNav.open(app, mod.id);
+      return;
+    }
     switch (snap.nextKind) {
       case NextPillarKind.realmExam:
         app.go('exam');

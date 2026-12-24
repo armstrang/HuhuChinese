@@ -115,6 +115,13 @@ class CalmCopy {
     'ยังเหลืออีก $n ข้อ คำตอบที่ทำไปแล้วบันทึกไว้แล้ว',
     'Còn $n câu. Các câu đã trả lời vẫn được lưu.',
   );
+  /// a widget was tapped while a test, a lesson or a talk is on its way
+  String get leaveBusy => _t(
+    'Masih ada yang berjalan. Kalau pindah sekarang, bagian yang belum selesai tidak tersimpan.',
+    'Something is still under way. If you leave now, the unfinished part is not saved.',
+    'ยังมีสิ่งที่ทำค้างอยู่ ถ้าออกตอนนี้ ส่วนที่ยังไม่เสร็จจะไม่ถูกบันทึก',
+    'Bạn đang làm dở. Nếu rời đi bây giờ, phần chưa xong sẽ không được lưu.',
+  );
   String get leaveStay => _t('Lanjutkan latihan', 'Keep going', 'ทำต่อ', 'Luyện tiếp');
   String get leaveGo => _t('Keluar', 'Leave', 'ออก', 'Rời đi');
 }

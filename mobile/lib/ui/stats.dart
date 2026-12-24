@@ -11,6 +11,7 @@ import 'package:flutter/rendering.dart' show SemanticsProperties;
 import 'package:flutter/services.dart';
 
 import '../app/app.dart';
+import '../app/deletions.dart';
 import '../app/laoshi_coach.dart' show LaoshiCoach;
 import '../app/laoshi_i18n.dart' show LaoshiCopy;
 import '../app/mastery.dart';
@@ -316,11 +317,7 @@ class StatsScreenState extends State<StatsScreen> {
             color: Th.themePal(c).bad,
             onTap: () {
               Navigator.of(c).pop();
-              for (final w in app.by(l)) {
-                app.lm.stats.remove(w.id);
-                app.lm.forget(w.id);
-              }
-              app.lm.saveStats();
+              Deletions.level(app, l);
               app.runner.reset();
               app.toast(app.t.rsDone(l));
               app.changed();
@@ -343,7 +340,7 @@ class StatsScreenState extends State<StatsScreen> {
         color: Th.themePal(c).bad,
         onTap: () {
           Navigator.of(c).pop();
-          app.lm.clearLog();
+          Deletions.history(app);
           app.toast(app.t.histDone);
           app.changed();
         },

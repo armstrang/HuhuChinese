@@ -1,6 +1,6 @@
 /// Shared schema for the parts of xc_note that travel in a backup.
 /// Missing sections are legacy data. An explicitly empty map is a valid reset.
-const progressSections = ['sy', 'sl', 'sp', 'tp', 'slb', 'lq', 'sh'];
+const progressSections = ['sy', 'sl', 'sp', 'tp', 'slb', 'lq', 'sh', 'del'];
 const syllabusMarkLists = ['s0', 'g', 'm', 'st', 'ch', 'to', 'dn'];
 final syllabusId = RegExp(r'^[A-Za-z0-9:._-]{1,40}$');
 final lessonId = RegExp(r'^h[1-6]-\d\d$');
@@ -84,6 +84,16 @@ bool validMarks(String key, Object? raw) {
               (v['s6'] == null || (whole(v['s6']) && v['s6'] < 64)) &&
               (v['a6'] == null || (v['a6'] is List && (v['a6'] as List).length <= 6 && (v['a6'] as List).every(whole))),
         );
+  }
+  // what the learner deleted (app/deletions.dart): {level or log: [set at, deleted up to]}
+  if (key == 'del') {
+    return raw.entries.every(
+      (e) =>
+          RegExp(r'^([1-9]|log)$').hasMatch('${e.key}') &&
+          e.value is List &&
+          (e.value as List).length == 2 &&
+          (e.value as List).every(whole),
+    );
   }
   if (key == 'lq') return raw.length <= reviewMost && raw.entries.every((e) => validReviewEntry(e.key, e.value));
   // Latihan bicara: {talk: [best 1–100 (0 = said without a score only), days practised, last day]}

@@ -384,7 +384,9 @@ void main() {
     for (var i = 0; i < 60; i++) {
       await t.pump(const Duration(milliseconds: 50));
     }
-    // the building is Laoshi Huhu's
+    // the building is Laoshi Huhu's (a message under the world switch may lie over his sign for a moment)
+    app.toastV.value = null;
+    await t.pump(const Duration(milliseconds: 500));
     await t.tap(find.byType(LaoshiSign).last);
     for (var i = 0; i < 20; i++) {
       await t.pump(const Duration(milliseconds: 50));

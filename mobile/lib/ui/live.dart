@@ -60,7 +60,12 @@ bool lowRoom(BuildContext context) {
 double liveWidth(BuildContext context) => lowRoom(context) ? 860 : 640;
 
 /// "Leave this round?" with what is still open; the answers given are kept either way
-Future<void> askLeave(BuildContext context, int left, VoidCallback onLeave) async {
+Future<void> askLeave(BuildContext context, int left, VoidCallback onLeave) => _ask(context, app.calm.leaveD(left), onLeave);
+
+/// the same question for a way out that does not know what is left (a widget's button)
+Future<void> askLeaveBusy(BuildContext context, VoidCallback onLeave) => _ask(context, app.calm.leaveBusy, onLeave);
+
+Future<void> _ask(BuildContext context, String body, VoidCallback onLeave) async {
   final cc = app.calm;
   final go = await openSheet<bool>(
     context,
@@ -68,7 +73,7 @@ Future<void> askLeave(BuildContext context, int left, VoidCallback onLeave) asyn
     (c) => SheetBody(
       title: cc.leaveT,
       children: [
-        Text(cc.leaveD(left), style: F.s(15.5, c: Th.pal(c).fg, h: 1.5)),
+        Text(body, style: F.s(15.5, c: Th.pal(c).fg, h: 1.5)),
         const SizedBox(height: 18),
         MainBtn(cc.leaveStay, wide: true, radius: 28, big: true, fit: true, onTap: () => Navigator.of(c).pop(false)),
         Center(

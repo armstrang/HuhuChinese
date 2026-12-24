@@ -731,6 +731,9 @@ class App extends ChangeNotifier {
   DateTime tDate(num t) => lm.dayDate(lm.dayOf(t));
 
   // ---------------------------------------------------------------- level, unit, language, theme
+  /// the screens show what changed; the round, the search and the list stay where they are
+  void redraw() => notifyListeners();
+
   void setLevel(int l) {
     if (l != level) qUnit = 0; // a unit belongs to its level
     level = l;
@@ -1720,7 +1723,7 @@ class App extends ChangeNotifier {
         some(spkLog.j) ||
         some(ear.j) ||
         some(rw.exportJ()) ||
-        progressSections.any((k) => some(note[k]));
+        progressSections.any((k) => k != 'del' && some(note[k]));
   }
 
   /// the goal in a few words (plan card chip, Settings)
@@ -2016,6 +2019,17 @@ class App extends ChangeNotifier {
 
   /// the word widget opened a word: its level and unit in the List, the word found by its hanzi
   void openWidgetWord(String id) {
+    // the practice it asks for is already on the screen
+    if (id == '!session' && screen == 'session' && runner.run?.cur != null) return;
+    // a test, a lesson or a talk is on its way: ask before it is dropped (audit, 24 Dec 2026)
+    final ask = askBusy;
+    if (ask == null || !ask(() => _openWidgetWord(id))) _openWidgetWord(id);
+  }
+
+  /// set by the screens: true when something is under way and the learner is being asked (then [go] runs on their yes)
+  bool Function(VoidCallback go)? askBusy;
+
+  void _openWidgetWord(String id) {
     // v14: the realm widget's Start
     if (id == '!session') {
       if (bctMode) setStudy('hsk');

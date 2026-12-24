@@ -56,7 +56,8 @@ class XueciStreakWidget : AppWidgetProvider() {
             }
         }
 
-        private fun localEpochDay(): Int {
+        /** today as the phone's own calendar day (the realm widget asks too) */
+        fun localEpochDay(): Int {
             val now = System.currentTimeMillis()
             val offset = TimeZone.getDefault().getOffset(now)
             return ((now + offset) / 86_400_000L).toInt()
@@ -70,7 +71,9 @@ class XueciStreakWidget : AppWidgetProvider() {
             val open = Intent(c, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             v.setOnClickPendingIntent(
                 R.id.ws_root,
-                PendingIntent.getActivity(c, 12, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                // a code of its own: 11 and 12 are the realm widget's, and an intent's extras do not tell two apart, so with 12
+                // here that widget's Start lost its way to today's practice (audit, 24 Dec 2026)
+                PendingIntent.getActivity(c, 13, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
             )
 
             val o = try {
