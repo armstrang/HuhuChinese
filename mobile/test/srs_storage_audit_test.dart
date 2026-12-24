@@ -353,14 +353,14 @@ void main() {
 
     lm.answer(w, Ans('m', true, ms: 1200));
     final first = lm.mem[w.id]!;
-    expect(first.w![1].isFinite, isTrue);
+    expect(first.w[1].isFinite, isTrue);
 
     // Clock jumps backwards by 10,000 minutes
     clock = 40000;
     lm.answer(w, Ans('m', true, ms: 900));
     final afterBack = lm.mem[w.id]!;
-    expect(afterBack.w![0].isFinite, isTrue);
-    expect(afterBack.w![1].isFinite && afterBack.w![1] > 0, isTrue);
+    expect(afterBack.w[0].isFinite, isTrue);
+    expect(afterBack.w[1].isFinite && afterBack.w[1] > 0, isTrue);
     expect(lm.rEff(w.id, afterBack, clock).isFinite, isTrue);
 
     // Timezone shift (e.g. UTC -> UTC+7 crossing midnight)
