@@ -15,10 +15,11 @@ import 'sky.dart';
 import 'theme.dart';
 
 /// bump when the painting changes, so the widgets get the new one
-const skyArtVersion = 1;
+const skyArtVersion = 2;
 
-/// the widget's picture: 4×2 cells ≈ 2.2 : 1, at 2.5× (a phone's density) → 900 × 410 px
-const _w = 900, _h = 410;
+/// the widget's picture: 4×2 cells ≈ 2.2 : 1, as wide as the widget shows it (`SKY_W` in XueciWidget.kt; small enough
+/// to pass to the launcher), so nothing is loaded larger than it is drawn
+const _w = 640, _h = 292;
 
 /// paints one sky into a PNG: the pages' low painting cut from the top down past the hills
 Future<List<int>?> paintWidgetSky(String theme) async {

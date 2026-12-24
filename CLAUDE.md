@@ -154,7 +154,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   - Widgets: the realm widget (4×2, and a 2×2 ring version picked by size) shows the app's painting: `widget_sky.dart`
     paints the plain HSK sky (`SkyPainter(plain: true)`, no city, nothing of the gate) for pagi/sore/malam into
     `files/widget_sky_*.png` once per `skyArtVersion` (`note['wsky']`); `XueciWidget.kt` picks one (dark mode →
-    malam, else pagi before 15:00, sore after), scales it to 640 px, draws the realm with the app's brush as a bitmap,
+    malam, else pagi before 15:00, sore after) (640 px wide, painted at that size), draws the realm with the app's brush as a bitmap,
     Start = `!session` through the word widget's extra. Refreshes hourly. `gate_rite.dart`: the sealed ceremony (texts in seal blocks,
     door characters from `app.sealedX`). `v14_test.dart` = springs, gestures, flights, every theme into `test/v14/`
     (not committed).
@@ -804,14 +804,15 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **R8 minification & resource shrinking** (`mobile/android/app/build.gradle.kts`, `mobile/android/gradle.properties`):
   release builds enable `isMinifyEnabled = true`, `isShrinkResources = true`, and `android.enableR8.fullMode=true`.
   All keep / suppress rules live in `mobile/android/app/proguard-rules.pro`:
-  - `io.flutter.**`: Flutter Android embedding & plugin entrypoints (JNI + method channel `"xueci/native"`).
+  - No broad library keeps (25 Dec 2026, after Play Console's "R8 optimization" advice): Flutter, Play Billing, Play
+    services and the manifest's components bring their own rules, so `-keep class some.library.** { *; }` is never
+    added back. Dex 2.45 → 1.81 MB. Checked by running `:app:minifyReleaseWithR8` with old and new rules: every class
+    and member `libflutter.so` and sherpa name, and every manifest component, is still there. Not yet run on a phone.
   - `-dontwarn com.google.android.play.core.{splitcompat,splitinstall,tasks}.**`: silences missing-class errors from
     Flutter's optional deferred-components embedding without adding a Play Core dependency.
-  - `MainActivity`, `XueciWidget`, `XueciWordWidget`, `ReminderReceiver`: OS-instantiated manifest components.
   - `-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod` + `-keepclasseswithmembers` for
     `@android.webkit.JavascriptInterface`: keeps the anonymous `XcLegacy` bridge class and `done(String)` used by
     `assets/legacy.html` under R8 `fullMode`.
-  - `com.android.billingclient.api.**`: Google Play Billing 8 client (`Donate.kt`; AAR also bundles consumer rules).
   - `com.k2fsa.sherpa.onnx.**` + `native <methods>`: JNI classes, constructors, fields, and native methods read by name
     from `libsherpa-onnx-jni.so` (`NeuralAsr.kt`).
   - Play Asset Delivery (`com.google.android.play:asset-delivery`, `AsrPack.kt`) ships its own consumer rules; no

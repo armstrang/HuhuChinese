@@ -20,6 +20,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Fixed: with Google Drive sync on, a quiz, cards or today's practice could start over from the first question while you were still in it.
 - Fixed: progress you deleted could come back from Google Drive. It now stays deleted, also on your other phones.
 - BCT Home opens the module's lesson, and the words waiting from every module have their own row under it. It no longer says you have met every word of the book when you have only met the module's.
+- Smaller app code, and the realm widget uses less memory when it loads its sky.
 - Widgets: Start asks first when a test, a lesson or a talk is under way, works again next to the streak widget, and yesterday's tick is gone after midnight.
 - Fixed: the look back at a month or a year left out its last days when you opened it before the week was over, and your own voice recording could pick up the other speaker.
 - A calmer look. Home opens the Chapter Map from one wide, colourful button in the colours of your theme. The chapter page, Soul Sea, Collection, Tests and the realm sheet show less at once: each number stands in one place, and the rest is a tap away.

@@ -95,7 +95,10 @@ class XueciWidget : AppWidgetProvider() {
         private fun night(c: Context) =
             (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-        /** the painted sky for now, scaled to 640 px across (small enough to pass to the launcher), or null */
+        /** the sky's width in pixels; `_w` in lib/ui/widget_sky.dart paints it this wide */
+        private const val SKY_W = 640
+
+        /** the painted sky for now, loaded no wider than SKY_W (small enough to pass to the launcher), or null */
         private fun sky(c: Context): Bitmap? {
             val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
             val key = when {
@@ -106,15 +109,21 @@ class XueciWidget : AppWidgetProvider() {
             val f = File(c.filesDir, "widget_sky_$key.png")
             if (!f.exists()) return null
             return try {
-                val o = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 }
-                val b = BitmapFactory.decodeFile(f.path, o) ?: return null
-                if (b.width <= 640) {
-                    b
-                } else {
-                    val s = Bitmap.createScaledBitmap(b, 640, max(1, b.height * 640 / b.width), true)
-                    if (s != b) b.recycle()
-                    s
+                // the size first, then only the pixels the widget needs
+                val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(f.path, o)
+                if (o.outWidth <= 0) return null
+                o.inJustDecodeBounds = false
+                o.inPreferredConfig = Bitmap.Config.RGB_565
+                o.inSampleSize = 1
+                while (o.outWidth / (o.inSampleSize * 2) >= SKY_W) o.inSampleSize *= 2
+                val w = o.outWidth / o.inSampleSize
+                if (w > SKY_W) {
+                    o.inScaled = true
+                    o.inDensity = w
+                    o.inTargetDensity = SKY_W
                 }
+                BitmapFactory.decodeFile(f.path, o)?.apply { density = c.resources.displayMetrics.densityDpi }
             } catch (_: Throwable) {
                 null
             }

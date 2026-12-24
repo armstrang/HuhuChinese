@@ -1,10 +1,7 @@
-# Keep Flutter engine & embedding entrypoints (called via JNI from libflutter.so and Dart method channels)
--keep class io.flutter.app.** { *; }
--keep class io.flutter.plugin.** { *; }
--keep class io.flutter.util.** { *; }
--keep class io.flutter.view.** { *; }
--keep class io.flutter.** { *; }
--keep class io.flutter.plugins.** { *; }
+# Only what is reached by name and what no library keeps for itself. Flutter (@Keep on what libflutter.so calls, plus
+# flutter_proguard_rules.pro), Play Billing, Play services and the manifest's components (aapt writes their rules) bring
+# their own; never add `-keep class some.library.** { *; }` again: it stops R8 from shrinking and optimising (Play
+# Console, 25 Dec 2026).
 
 # Flutter's Android embedding references optional Play Core deferred-components classes
 # (PlayStoreDeferredComponentManager / FlutterPlayStoreSplitApplication).
@@ -12,13 +9,6 @@
 -dontwarn com.google.android.play.core.splitcompat.**
 -dontwarn com.google.android.play.core.splitinstall.**
 -dontwarn com.google.android.play.core.tasks.**
-
-# Keep Android components declared in AndroidManifest.xml (instantiated by the OS via reflection)
--keep class com.armstrang.xueci.MainActivity { *; }
--keep class com.armstrang.xueci.XueciWidget { *; }
--keep class com.armstrang.xueci.XueciWordWidget { *; }
--keep class com.armstrang.xueci.XueciStreakWidget { *; }
--keep class com.armstrang.xueci.ReminderReceiver { *; }
 
 # Keep @JavascriptInterface bridge class & method used by legacy v1.x WebView migration
 # (assets/legacy.html -> XcLegacy.done). -keepclasseswithmembers keeps the anonymous object class
@@ -28,9 +18,7 @@
     @android.webkit.JavascriptInterface <methods>;
 }
 
-# Keep Google Play Billing & Google Play Services Auth client API classes
--keep class com.android.billingclient.api.** { *; }
--keep class com.google.android.gms.auth.** { *; }
+# Optional parts of Play services that the app does not carry
 -dontwarn com.google.android.gms.**
 
 # Keep sherpa-onnx JNI classes, constructors, fields, and native methods accessed by name from libsherpa-onnx-jni.so
