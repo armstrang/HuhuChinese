@@ -268,10 +268,8 @@ void main() {
 
     testWidgets('回: the role play stands under its picture, $n', (t) async {
       await _open(t, k, 0, id: 'h3-01', revisit: true);
-      // past the scene
-      for (var i = 0; i < 3 && find.byType(StoryPic).evaluate().isEmpty; i++) {
-        await _tap(t, find.text(app.t.lsSkipNow).evaluate().isNotEmpty ? app.t.lsSkipNow : app.t.lsNext);
-      }
+      // past the opening
+      await _tap(t, app.mapc.rvGo);
       expect(find.byType(StoryPic), findsOneWidget);
       await _shot(t, 'role-$n');
       await _close(t);
