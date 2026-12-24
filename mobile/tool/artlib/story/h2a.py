@@ -1,30 +1,79 @@
-"""HSK 2, chapters 2 to 5 (chapter 1 is in panels.py; see there for the rules). The first term goes on: a holiday trip with 苏海蜜,
+"""HSK 2, chapters 1 to 5. The first term goes on: a holiday trip with 苏海蜜,
 dinner with everyone, new clothes, the bank, the hairdresser, sport, a film, a lost bag."""
 
-from .ink import (INK, WHITE, SEAL, INDIGO, JADE, OCHRE, SUN, PURPLE, WOOD, WOOD_D, SKYW, GREY_L, PINK, circ, ell, rect, path, line,
-                  flat, dot, tr)
-from .cast import person, huhu
-from .panels import NI, WALK, GRASS, sign, area, arrow, suitcase
-from .stagekit import (at, wd, wc, room, outside, sun, moon, cloud, window, board, clock, table, counter, building, tree, say, think, ask,
-                       cross, tag, lantern, book, unseen)
-from .panels_h1b import _halves, _sell
+from .kit import *  # noqa: F401,F403
 
-SUNNY = "#D9EAF5"
+# ---------------------------------------------------------------- h2-01 asking the way
+# Josh, 23 Dec 2026: the characters take turns, two or three in a scene, and only who the story puts there. You are on
+# your way to meet 刘晓露 at the station, so she waits there; the other friends take their turn in the pattern pictures.
+def h2_01_1():
+    """你在找路吗？ / 请问，地铁站怎么走？"""
+    sky, ground = pavement()
+    return (sky + houses(((-6, 44, 62, "#E7D8C2"), (46, 46, 92, "#D9E3EC"), (100, 40, 66, "#EBD3CB"), (228, 42, 84, "#E7D8C2"),
+                          (278, 40, 58, "#D9E3EC"), (326, 44, 96, "#EBD3CB")), 140) + ground + leaf_tree(24, 168, 50, LEAF)
+            + person(NI, 142, 197, 1.12, arm="hold", mood="sad", hold=OPEN_MAP)
+            + person("man", 226, 197, 1.12, arm="wave", mood="smile", flip=True) + bubble(100, 62)
+            + at("打开", 140, 140, 36) + at("懂", 101, 62, 32) + at("路", 295, 150, 47, 16))
 
 
-def shirt(cx, cy, s=1.0, fill=WHITE):
-    """a plain shirt on nothing, centred"""
-    return tr(path("M-13 -20Q0 -13 13 -20L30 -8L23 6L16 2V22H-16V2L-23 6L-30 -8Z", fill, 1.8 / s) + line("M-8 -18Q0 -12 8 -18", 1.4 / s), cx, cy, s)
+def h2_01_2():
+    """你往前走，到商场那儿往左走。 seen from above, the learner from behind"""
+    return (area(-4, -4, PW + 8, PH + 8, GRASS) + area(218, -4, 50, PH + 8, "#C9C2BB")
+            + area(-4, 88, 224, 40, "#C9C2BB") + "".join(line(f"M243 {y}v12", 2.4, WHITE) for y in range(4, 78, 26))
+            + "".join(line(f"M{x} 108h12", 2.4, WHITE) for x in range(8, 80, 26))
+            + leaf_tree(40, 176, 40, LEAF) + leaf_tree(96, 186, 34, LEAF) + leaf_tree(300, 58, 40, LEAF)
+            + metro(14, 86, .98) + mall(106, 86, 102, 80)
+            + person(NI_BACK, 243, 199, .58) + arrow("M243 138V108H100M116 92L100 108L116 124")
+            + person("man", 318, 190, .92, arm="point", mood="smile", flip=True)
+            + at("走", 243, 166, 32))
 
 
-def ringing(x, y):
-    return line(f"M{x} {y}q8 8 0 18M{x + 8} {y - 6}q12 14 0 30", 2.6, SEAL)
+def h2_01_3():
+    """对。离这儿不远，就在商场旁边。"""
+    sky, ground = pavement()
+    return (sky + houses(((-8, 40, 70, "#EBD3CB"),), 140) + mall(132, 140, 120, 112) + metro(48, 140, 1.12)
+            + stop(296, 140) + ground
+            + person(NI, 196, 197, .86, arm="cheer", mood="happy") + person("man", 250, 197, .86, mood="smile")
+            + arrow("M172 178H96M108 167L96 178L108 189", 5)
+            + at("商场", 191, 84, 68, 65) + at("地铁", 88, 108, 50) + at("近 远 离", 133, 178, 47, 22) + at("站", 223, 156, 47, 43, own=True) + at("车站", 299, 96, 43))
+
+
+def h2_01_4():
+    """你是第一次来这儿吗？ / 是的，我第一次来这儿旅游。"""
+    sky, ground = pavement()
+    return (sky + houses(((90, 40, 60, "#D9E3EC"), (138, 44, 84, "#EBD3CB"), (192, 44, 62, "#E7D8C2")), 140)
+            + hotel(4, 140) + metro(268, 140, 1.24) + ground + tr(W["出租车"](), 62, 108, .6)
+            + person("liuxiaolu", 262, 158, .74, arm="wave", mood="happy")
+            + person("man", 140, 197, .98, arm="wave", mood="happy") + person(NI, 204, 197, .98, arm="wave", mood="happy", flip=True)
+            + suitcase(238, 198, .95)
+            + at("酒店", 41, 88, 43, 58) + at("打车", 92, 138, 32) + at("旅游", 238, 180, 25) + at("路上", 180, 150, 72, 18) + at("别 错"))
+
+
+def _way(d, who):
+    """a crossing from above, the way to go, and who goes it"""
+    return (area(-4, -4, PW + 8, PH + 8, GRASS) + area(148, -4, 64, PH + 8, "#C9C2BB")
+            + area(-4, 62, PW + 8, 60, "#C9C2BB") + leaf_tree(60, 44, 38, LEAF) + leaf_tree(300, 184, 42, LEAF)
+            + leaf_tree(52, 186, 34, LEAF) + leaf_tree(292, 46, 34, LEAF) + who + arrow(d, 9))
+
+
+def h2_01_p1():
+    return (at("往") + _way("M180 104V22M156 46L180 22L204 46", person(NI_BACK, 180, 198, .78) + huhu(126, 197, .8)))
+
+
+def h2_01_p2():
+    return (at("左 左边", 130, 92, 61) + _way("M180 108V92H78M102 68L78 92L102 116",
+                person("aina", 204, 198, .8, mood="happy") + person("liuxiaolu", 166, 198, .8, arm="point", flip=True)))
+
+
+def h2_01_p3():
+    return (at("右 右边", 230, 92, 61) + _way("M180 108V92H282M258 68L282 92L258 116",
+                person("wangdan", 156, 198, .78, mood="happy") + person("suhaimi", 194, 198, .78, arm="point")))
 
 
 # ---------------------------------------------------------------- 2 Membeli tiket kereta pulang kampung
 def h2_02_1():
     """你要买哪天的火车票？ / 我要买明天的火车票。"""
-    return (_sell() + lantern(200, 0, 4) + lantern(344, 0, 4) + person(NI, 238, 197, 1.12, arm="point", flip=True) + person("suhaimi", 314, 197, 1.12, mood="happy")
+    return (sell() + lantern(200, 0, 4) + lantern(344, 0, 4) + person(NI, 238, 197, 1.12, arm="point", flip=True) + person("suhaimi", 314, 197, 1.12, mood="happy")
             + say(272, 54, 100, 62, 244, 96, wc("票", 272, 66, 34) + sign("明天", 272, 47, 21, SEAL))
             + at("票", 272, 66, 24) + at("过年", 344, 18, 20, 24) + at("回去"))
 
@@ -42,14 +91,14 @@ def h2_02_2():
 
 def h2_02_3():
     """你们几个人？ / 我们两个人。"""
-    return (_sell(mood="talk") + person(NI, 234, 197, 1.12, arm="cheer") + person("suhaimi", 310, 197, 1.12, arm="wave", mood="happy")
+    return (sell(mood="talk") + person(NI, 234, 197, 1.12, arm="cheer") + person("suhaimi", 310, 197, 1.12, arm="wave", mood="happy")
             + say(276, 46, 88, 40, 246, 88, text="两个人", size=23) + at("出门", 272, 146, 74, 58))
 
 
 def h2_02_4():
     """两个人三百块。请你给我写一下名字和电话。"""
     form = rect(206, 118, 74, 40, WHITE, 2, 1.8) + sign("名字", 226, 134, 13, INK) + sign("电话", 226, 151, 13, INK) + line("M242 134H274M242 151H274", 1.6)
-    return (_sell(mood="happy", arm="point") + tag("三百块", 146, 138, 16) + counter(8, 290, 156) + form + person(NI, 318, 197, 1.12, arm="point", flip=True)
+    return (sell(mood="happy", arm="point") + tag("三百块", 146, 138, 16) + counter(8, 290, 156) + form + person(NI, 318, 197, 1.12, arm="point", flip=True)
             + line("M278 120l-10 12", 4, SEAL))
 
 
@@ -74,8 +123,6 @@ def h2_02_p3():
 
 
 # ---------------------------------------------------------------- 3 Menelepon restoran
-def _phone(x, y):
-    return rect(x, y, 7, 13, INK, 2, 1)
 
 
 def _menu(x, y, hs, w=92):
@@ -87,8 +134,8 @@ def h2_03_1():
     """喂，你好！这里是学校饭馆。 / 我们今天晚上想来吃饭。"""
     left = area(-4, -4, 184, 154, "#F3E0CC") + area(-4, 150, 184, 60, "#E3C9A3") + line("M0 150H180", 1.6) + rect(16, 14, 92, 34, SEAL, 3) + sign("饭馆", 62, 40, 25)
     right = area(180, -4, 184, 154, "#F6EBDD") + area(180, 150, 184, 60, "#E6D3B5") + line("M180 150H360", 1.6) + window(294, 14, 50, 56, "night")
-    return (_halves(left, right) + person("clerk", 84, 208, 1.12, arm="phone", mood="talk", bust=True) + _phone(95, 108) + counter(14, 166, 154)
-            + person(NI, 262, 197, 1.12, arm="phone") + _phone(273, 93) + ringing(292, 88) + say(148, 86, 46, 34, 116, 106, text="喂", size=23)
+    return (halves(left, right) + person("clerk", 84, 208, 1.12, arm="phone", mood="talk", bust=True) + handset(95, 108) + counter(14, 166, 154)
+            + person(NI, 262, 197, 1.12, arm="phone") + handset(273, 93) + ringing(292, 88) + say(148, 86, 46, 34, 116, 106, text="喂", size=23)
             + at("饭馆", 62, 31, 54, 24))
 
 
@@ -96,13 +143,13 @@ def h2_03_2():
     """你们几个人？几点来？ / 我们四个人，晚上七点到。"""
     four = "".join(circ(x, 40, 6.5, INDIGO, 1.5) + path(f"M{x - 9} 61Q{x - 9} 49 {x} 49Q{x + 9} 49 {x + 9} 61Z", INDIGO, 1.5) for x in (168, 190, 212, 234))
     return (room("#F6EBDD") + window(14, 16, 54, 60, "night") + person("wangdan", 78, 197, 1.12, mood="happy") + person(NI, 180, 197, 1.12, arm="phone")
-            + _phone(191, 93) + person("liuxiaolu", 292, 197, 1.12, mood="happy") + say(230, 48, 152, 58, 196, 92, four + clock(276, 48, 22, 7))
+            + handset(191, 93) + person("liuxiaolu", 292, 197, 1.12, mood="happy") + say(230, 48, 152, 58, 196, 92, four + clock(276, 48, 22, 7))
             + at("位", 201, 50, 50, 28))
 
 
 def h2_03_3():
     """你们来过我们饭馆吗？ / 没来过，朋友说这儿的鱼很好吃。"""
-    return (room("#F6EBDD") + person("suhaimi", 92, 197, 1.15, arm="point", mood="happy") + person(NI, 266, 197, 1.12, arm="phone") + _phone(277, 93)
+    return (room("#F6EBDD") + person("suhaimi", 92, 197, 1.15, arm="point", mood="happy") + person(NI, 266, 197, 1.12, arm="phone") + handset(277, 93)
             + say(190, 46, 104, 62, 122, 84, wc("鱼", 190, 46, 56)) + at("鱼 介绍", 190, 46, 58, 38))
 
 
@@ -110,7 +157,7 @@ def h2_03_4():
     """我们的鱼非常好吃！请问你叫什么名字？"""
     note = rect(206, 116, 74, 34, WHITE, 2, 1.8) + sign("姓名", 230, 138, 17, INK) + line("M252 138H274", 1.6)
     return (room("#F3E0CC", "#E3C9A3") + rect(20, 14, 92, 34, SEAL, 3) + sign("饭馆", 66, 40, 25) + _menu(232, 10, ["鱼", "肉", "面条", "绿茶", "红茶", "奶茶"], 100)
-            + person("clerk", 140, 208, 1.2, arm="phone", mood="happy", bust=True) + _phone(152, 100) + counter(20, 340, 156) + wd("鱼", 60, 151, 54) + note
+            + person("clerk", 140, 208, 1.2, arm="phone", mood="happy", bust=True) + handset(152, 100) + counter(20, 340, 156) + wd("鱼", 60, 151, 54) + note
             + at("肉", 278, 34, 17) + at("面", 308, 34, 17) + at("绿茶", 248, 67, 16) + at("红茶", 278, 67, 16)
             + at("姓", 243, 133, 44, 24) + at("准备", 140, 140, 118, 34))
 
@@ -132,11 +179,7 @@ def h2_03_p3():
 
 
 # ---------------------------------------------------------------- 4 Belanja baju & ukuran
-RED, GREEN = "#C6412C", "#2E8B57"
-
-
-def _rail(x0, x1, y=34):
-    return line(f"M{x0} {y}H{x1}M{x0 + 6} {y}V152M{x1 - 6} {y}V152", 4, WOOD_D)
+RED, PINE = "#C6412C", "#2E8B57"
 
 
 def _hung(cx, y, fill, s=1.0):
@@ -145,7 +188,7 @@ def _hung(cx, y, fill, s=1.0):
 
 def h2_04_1():
     """你想买什么衣服？ / 我想买那件白色的衣服。"""
-    return (room("#F2E6E0") + _rail(26, 204) + _hung(64, 34, RED, 1.05) + _hung(116, 34, WHITE, 1.05) + _hung(168, 34, GREEN, 1.05)
+    return (room("#F2E6E0") + rail(26, 204) + _hung(64, 34, RED, 1.05) + _hung(116, 34, WHITE, 1.05) + _hung(168, 34, PINE, 1.05)
             + person("clerk", 58, 197, 1.05, mood="talk") + person(NI, 246, 197, 1.12, arm="point", flip=True) + person("liuxiaolu", 320, 197, 1.12, mood="smile")
             + at("白色", 116, 64, 32, 28) + at("红色", 64, 64, 32, 28) + at("绿色", 168, 64, 32, 28))
 
@@ -184,14 +227,11 @@ def h2_04_p2():
 
 
 def h2_04_p3():
-    return (room("#F2E6E0") + person("liuxiaolu", 112, 197, 1.2, arm="hold", mood="talk", hold=shirt(0, 6, .85, GREEN)) + person("clerk", 270, 197, 1.2, mood="happy")
+    return (room("#F2E6E0") + person("liuxiaolu", 112, 197, 1.2, arm="hold", mood="talk", hold=shirt(0, 6, .85, PINE)) + person("clerk", 270, 197, 1.2, mood="happy")
             + ask(160, 50, 128, 82))
 
 
 # ---------------------------------------------------------------- 5 Menukar uang di bank
-def note(cx, cy, text, fill, s=1.0):
-    """a bank note with its value in hanzi"""
-    return tr(rect(-26, -14, 52, 28, fill, 2, 1.8 / s) + circ(-17, 0, 5.4, WHITE, 1.2 / s) + sign(text, 7, 5.2 if len(text) < 3 else 3.8, 14 if len(text) < 3 else 11, INK), cx, cy, s)
 
 
 def _bank(sg="换钱"):
@@ -201,9 +241,6 @@ def _bank(sg="换钱"):
 
 def _glass(x0, x1):
     return rect(x0, 62, x1 - x0, 92, "#DCE8F2", 2, 1.8)
-
-
-HUNDRED, TWENTY = "#EFA9A0", "#E9CF8F"
 
 
 def h2_05_1():

@@ -1,15 +1,6 @@
-"""HSK 5, chapters 6 to 10 (see panels_h5a.py)"""
+"""HSK 5, chapters 6 to 10"""
 
-from .sets5 import *  # noqa: F401,F403
-from .panels_h5a import _night, old_town  # noqa: F401
-from .panels_h4b import _dumpling  # noqa: F401
-
-
-def lesson(x, base, w):
-    """a teacher on a screen"""
-    h = w * .64
-    y = base - h - 7
-    return screen(x, base, w, rect(x - w / 2 + 9, y + 3, w * .42, h * .5, "#2F4A3C", 1, 1.2) + line(f"M{x - w / 2 + 14} {y + 12}h{w * .24:.0f}M{x - w / 2 + 14} {y + 19}h{w * .16:.0f}", 1.6, WHITE) + unseen(lambda: person("teacher", x + w * .2, y + h + 5 * w / 84, .62 * w / 84, bust=True, mood="happy")))
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 6 Belajar daring
@@ -36,10 +27,6 @@ def h5_06_4():
     return office() + person("liuxiaolu", 74, 197, 1.12, mood="happy", arm="wave") + person(NI, 238, 197, 1.12, arm="point") + say(216, 42, 184, 62, 242, 94, moon(142, 30, 7) + clock(168, 44, 19, 7) + wc("读书", 206, 44, 40) + line("M230 18V66", 1.2) + day(254, 42, "周末", 38, 38) + columns(282, 60, 22, 26, (.5, 1))) + at("心态")
 
 
-def _counsel(mood="talk"):
-    return operator(282, mood)
-
-
 def h5_06_5():
     """您之前在网上留言，想咨询我们的数据分析证书课程，对吗？ / 我一点基础都没有，能跟得上吗？"""
     pos = rect(214, 12, 62, 56, "#FBEFCB", 2, 1.8) + sign("第十届", 245, 34, 17, SEAL) + wc("足球", 245, 52, 24)
@@ -50,10 +37,6 @@ def h5_06_6():
     """这门课每周大概要花八个小时，您能保证吗？ / 我工作日晚上能学一个小时，周末再多学几个小时。"""
     ds = "".join(rect(24 + i * 23, 20, 20, 34, "#FBE9D6" if i > 4 else WHITE, 2, 1.6) + rect(24 + i * 23, 20, 20, 8, SEAL if i > 4 else GREY, 2, 1.2) + "".join(rect(28 + i * 23, 47 - k * 6, 12, 4.4, JADE, 1, .8) for k in range(1 if i < 5 else 2 if i == 5 else 1)) for i in range(7))
     return halves(cosy(-4, 206), svc(), 200) + panel(16, 10, 172, 56, ds) + person(NI, 92, 197, 1.12, arm="phone") + held(NI, 92) + operator(282) + tag("8小时", 262, 40, 20) + at("足够", 102, 38, 84, 30)
-
-
-def cert(cx, cy, w=60, t="证书"):
-    return rect(cx - w / 2, cy - w * .36, w, w * .72, WHITE, 2, 2) + rect(cx - w / 2 + 4, cy - w * .36 + 4, w - 8, w * .72 - 8, "none", 1, 1.2).replace(INK, OCHRE) + sign(t, cx, cy + 1, w * .24, INK) + circ(cx + w * .26, cy + w * .2, w * .1, SEAL, 1.2)
 
 
 def h5_06_7():
@@ -74,7 +57,7 @@ def h5_06_p1():
 def h5_06_p2():
     """一旦开始看手机，他就停不下来。"""
     b, over = bed(120, 186, 214, INDIGO)
-    return _night(-4, 368) + panel(18, 12, 132, 56, clock(48, 40, 19, 10) + arrow("M72 40H94M84 30L95 40L84 50", 4.4) + clock(122, 40, 19, 2)) + b + lying("wangdan", 120, 186, "happy") + over + tr(wc("手机", 0, 0, 40), 206, 88, 1, rot=14) + line("M178 80l-10 -4M182 96l-12 3", 2.6, SUN)
+    return night(-4, 368) + panel(18, 12, 132, 56, clock(48, 40, 19, 10) + arrow("M72 40H94M84 30L95 40L84 50", 4.4) + clock(122, 40, 19, 2)) + b + lying("wangdan", 120, 186, "happy") + over + tr(wc("手机", 0, 0, 40), 206, 88, 1, rot=14) + line("M178 80l-10 -4M182 96l-12 3", 2.6, SUN)
 
 
 def h5_06_p3():
@@ -98,11 +81,6 @@ def h5_07_2():
     return _newflat() + person("elder", 82, 197, 1.12, mood="talk") + person(NI, 218, 197, 1.12, arm="point", flip=True) + person(SM, 304, 197, 1.08, arm="wave", mood="happy") + say(214, 42, 156, 60, 222, 92, tag("三千", 172, 42, 20) + sign("×", 206, 49, 20, INK) + day(248, 42, "两年", 44, 42)) + at("长远", 248, 42, 28) + at("爱护")
 
 
-def appliance(x, base, s=1.0):
-    """a fridge, a washing machine"""
-    return tr(rect(0, -78, 38, 78, WHITE, 3, 2) + line("M0 -50H38M6 -64V-56M6 -44V-30", 2) + rect(46, -46, 42, 46, WHITE, 3, 2) + circ(67, -20, 13, SKYW, 1.8) + rect(51, -42, 14, 6, GREY_L, 1, 1.1), x, base, s)
-
-
 def h5_07_3():
     """签两年的话确实稳定！每月少收两百，家电维修还是由我负责。 / 周末我们就签合同吧！"""
     return _newflat() + appliance(258, 154, 1.0) + wrench(302, 42, 1.0) + paper(176, 52, 62, 76, "合同", 4) + tr(wd("笔", 0, 0, 30), 202, 90) + person("elder", 96, 197, 1.12, arm="point", mood="happy") + person(NI, 212, 197, 1.05, arm="point", flip=True) + at("合同 签", 176, 52, 42, 46) + at("家电", 302, 114, 52, 46) + at("维修", 302, 46, 22, 28)
@@ -112,10 +90,6 @@ def h5_07_4():
     """你有什么需要我维修或者更换的东西吗？ / 厨房的水管有点漏水，麻烦您找人修一下。"""
     sink = rect(214, 100, 130, 54, WOOD, 2, 2) + rect(208, 92, 142, 10, GREY_L, 2, 2) + line("M272 92V66Q272 56 284 56Q296 56 296 66V74", 5, GREY) + rect(236, 108, 86, 42, "#6A6260", 1, 1.4) + line("M262 102V124H296V150", 7) + line("M262 102V124H296V150", 4, GREY_L) + "".join(tr(path("M0 -8Q-6 2 0 5Q6 2 0 -8Z", WATER, 1.6), x, y, 1.1) for x, y in ((280, 136), (270, 146), (286, 148))) + ell(276, 178, 44, 6, WATER, 1.4)
     return room("#EEF1EA", "#D5CDBD") + line("M20 26H128", 2.4) + "".join(line(f"M{x} 26v8", 1.6) + circ(x, 46, 12, c, 1.8) for x, c in ((36, GREY), (72, GREY_L), (108, GREY))) + sink + person("elder", 84, 197, 1.12, mood="talk", arm="point") + person(NI, 178, 197, 1.12, arm="point") + at("漏", 278, 138, 38, 40) + at("更换")
-
-
-def _signing():
-    return _newflat() + table(92, 250, 154)
 
 
 def h5_07_5():
@@ -230,16 +204,10 @@ def h5_08_p3():
 
 
 # ---------------------------------------------------------------- 9 Belanja daring
-def _sofa(x=70, w=190):
-    return rect(x + 8, 104, w - 16, 60, JADE, 12) + rect(x, 128, 22, 56, JADE, 9) + rect(x + w - 22, 128, 22, 56, JADE, 9)
 
 
 def _evening():
     return room("#EFE6DC", "#D3BFA0") + window(18, 14, 60, 56, "night")
-
-
-def lamp(cx, base):
-    return wd("灯", cx, base, 40)
 
 
 def h5_09_1():
@@ -248,15 +216,10 @@ def h5_09_1():
     return _evening() + p + person(SM, 88, 197, 1.05, arm="point", mood="talk") + person(NI, 238, 197, 1.05, arm="wave") + table(292, 354, 156) + lamp(322, 156) + at("日用品", 130, 34, 34, 24) + at("产品 体验", 236, 48, 42, 36) + at("便利店", own=True) + at("台灯", 322, 128, 28, 34)
 
 
-def _live(cx, cy, w=70, t=""):
-    """a shopping host on a phone"""
-    return big_phone(cx, cy, w, rect(cx - w / 2 + 4, cy - w * .85 + 8, w - 8, w * 1.7 - 16, "#F6D9D2", 2, 1) + unseen(lambda: person("woman", cx, cy + w * .92, w / 62, arm="wave", mood="laugh", bust=True)) + rect(cx - w / 2 + 4, cy + w * .42, w - 8, w * .28, WHITE, 1, 1.2) + (sign(t, cx, cy + w * .63, w * .21, SEAL) if t else "") + rect(cx - w / 2 + 8, cy - w * .85 + 12, w * .4, w * .19, SEAL, 2, 1) + sign("直播", cx - w / 2 + 8 + w * .2, cy - w * .85 + 12 + w * .155, w * .14, WHITE))
-
-
 def h5_09_2():
     """现在直播卖东西特别火，可是很多人一激动就买了。 / 我习惯先放进购物车，冷静两天，真的需要才买。"""
     cart = path("M-20 -16H-12L-6 8H14L20 -10H-10", "none", 3.2) + circ(-3, 15, 3.6, INK, .8) + circ(11, 15, 3.6, INK, .8) + rect(-4, -20, 14, 10, SEAL, 1, 1.4)
-    return _evening() + _live(128, 60, 60) + person(SM, 66, 197, 1.12, arm="point", mood="talk") + person(NI, 240, 197, 1.12, arm="wave") + say(256, 42, 150, 58, 246, 92, tr(cart, 208, 44, .9) + arrow("M232 44H250M241 35L251 44L241 53", 4) + day(276, 42, "两天", 36, 38) + TICK(312, 44, .9)) + at("直播", 128, 60, 38, 56) + at("消费 消费者", 208, 42, 26, 24)
+    return _evening() + live(128, 60, 60) + person(SM, 66, 197, 1.12, arm="point", mood="talk") + person(NI, 240, 197, 1.12, arm="wave") + say(256, 42, 150, 58, 246, 92, tr(cart, 208, 44, .9) + arrow("M232 44H250M241 35L251 44L241 53", 4) + day(276, 42, "两天", 36, 38) + TICK(312, 44, .9)) + at("直播", 128, 60, 38, 56) + at("消费 消费者", 208, 42, 26, 24)
 
 
 def h5_09_3():
@@ -265,23 +228,14 @@ def h5_09_3():
     return _evening() + p + person(SM, 78, 197, 1.12, arm="point", mood="talk") + person(NI, 226, 197, 1.0, arm="wave") + at("销量", 125, 48, 26, 36) + at("好评", 184, 34, 32, 12) + at("客服", 248, 50, 30, 36) + at("挑选 真实", 187, 49, 94, 44) + at("评", 184, 47, 32, 26)
 
 
-def sweater(cx, cy, s=1.0, fill=INDIGO):
-    return shirt(cx, cy, s, fill)
-
-
 def h5_09_4():
     """如果网上买的东西和描述的不一样，你一般怎么处理？ / 我会先拍照片留下证据，再联系客服申请退货。"""
     return _evening() + big_phone(124, 58, 56, shirt(124, 58, .72, INDIGO)) + line("M160 52H180M160 64H180M176 44L164 72", 3.6, SEAL) + person(SM, 72, 197, 1.05, mood="worry") + carton(214, 154, .9, open_=True) + table(182, 250, 156) + shirt(214, 88, .85, "#9BA88A") + person(NI, 290, 197, 1.12, arm="point", flip=True) + handset(252, 104) + line("M246 96l-8 -5M244 110h-9", 2.6, SUN) + at("描述", 124, 58, 34, 46) + at("证据", 252, 104, 24)
 
 
-def brush(cx, cy, s=1.0):
-    """an electric toothbrush"""
-    return tr(rect(-6, -4, 12, 40, WHITE, 5, 2) + circ(0, 10, 3, JADE, 1.2) + rect(-2, -26, 4, 24, GREY_L, 1, 1.4) + rect(-5, -34, 10, 12, INDIGO, 3, 1.6), cx, cy, s)
-
-
 def h5_09_5():
     """这个直播间的电动牙刷只要九十九块，还送一个小礼物！ / 我想先在别的平台比较一下价格。"""
-    return _evening() + _live(152, 72, 78, "99块") + brush(212, 56, 1.0) + line("M224 40q6 6 0 12M228 34q10 12 0 24", 2.4, SEAL) + person(SM, 72, 197, 1.12, arm="point", mood="laugh") + person(NI, 276, 197, 1.12, arm="wave", flip=True) + at("主持", 152, 70, 40, 40) + at("电动", 214, 56, 26, 44) + at("平台")
+    return _evening() + live(152, 72, 78, "99块") + brush(212, 56, 1.0) + line("M224 40q6 6 0 12M228 34q10 12 0 24", 2.4, SEAL) + person(SM, 72, 197, 1.12, arm="point", mood="laugh") + person(NI, 276, 197, 1.12, arm="wave", flip=True) + at("主持", 152, 70, 40, 40) + at("电动", 214, 56, 26, 44) + at("平台")
 
 
 def h5_09_6():

@@ -256,24 +256,19 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     `OrderPad`, `PiecesBox`, dictation), `FillPage` (a card takes what its buttons leave; side by side on a phone lying down).
     A new question goes through `LiveFit(rows:, tile:, keep:)` or `_QPage` (tests.dart); a listening button is 104 dp. Read
     `AnsRoom` from a context inside the page (a `Builder`), not from the State. The head of a test is written in the sky's ink.
-  - **Learning by seeing (Josh, 23 Dec 2026: "belajar dan memahami dengan cara melihat", "maksimalkan di silabus")**: pictures belong to the
-    chapters, not to single words (some words with a picture and some without looked bad, so card backs, the peek and the revisit's word list
-    show none). **The characters take turns** (Josh, same day: "benar-benar pas,
-    gantian, atau berdua atau bertiga, adegannya sangat murni"): one to three in a picture, only who the scene needs, never a group lined up;
-    everybody in the chapter's `cast:` has a turn, the other friends and Huhu take theirs in the pattern pictures, and over a level the whole
-    fixed cast is seen (`make_art.py --check`, `panel_problems`). Every chapter gets the same set: `<chapter>-1…4` (one per exchange of dialogue 1) and `-p1…p3` (what its pattern means),
-    drawn in `tool/artlib/panels.py` + `panels_h1.py`, `panels_h1b.py`, `panels_h2.py`, `panels_h2b.py`… with the shared pieces of `stagekit.py` (rooms, windows with
-    weather, clocks, bubbles, `wd`/`wc` = a word picture by its ink box, `boxes.json`; `at(word, …)` notes where a word is seen and
-    `make_art.py --marks h1-01` prints the `mark:` lines; a word nobody can point at gets the picture without a ring) (360×200; signs = hanzi of the chapter as outlines, `sign()`, cut once into `glyphs.json`), plus in
-    `content/lesson`: ≥2 `see:` questions, 3 `patpic:` phrases and a `mark:` for each word its dialogue does not say (or says in another
-    sense: `| own`). `make_lesson.py` refuses a chapter with half a set and writes `pics` = the levels whose chapters are ALL done: only those
-    show them (`StoryPics.on`, `ui/lesson/story_pics.dart`; `StoryPics.preview` in tests). Done and shown: all six levels (24 Dec 2026).
-    **From HSK 3 a chapter has eleven**: `-5…-8` follow its second dialogue (`Lesson.second`: on the chapter page under its title, and over the
-    role play of the revisit; the 听 stage keeps dialogue 1). Drawn in `panels_h3a…d.py`, `panels_h4a…d.py`, `panels_h5a…d.py` (from HSK 4 on `from .sets import *` = every shared piece, HSK 5 `from .sets5 import *`, HSK 6 `from .sets6 import *`, `panels_h6a…d.py`, = those and more: office, screens, signs, robot, bins, electric cars, locks, stages, contracts; the manager 郑希墨 is `boss()`). A word one can't point at stands in `PLAIN` (stagekit): its
-    picture without a ring. A word the line uses in another sense (长 in 多长时间) gets a scene of its own meaning and `own=True`.
-    Screens: chapter page (`StoryDialogue`), 识 (`WordSeen`, the new words before their questions), 听 (one exchange a page), 法
-    (`PatternPics`), `QKind.see` in 法 and 懂 (one card: the picture, the question on the paper under it). **Sound only where it teaches** (Josh): lines and new words are tapped to be heard; picture
-    questions and pattern phrases have no speaker. After drawing: `make_art.py`, `--render`, `story_pics_test` → look at `goldens/story/`.
+  - **Learning by seeing (Josh, 23 Dec 2026: "belajar dan memahami dengan cara melihat", "maksimalkan di silabus")**: every HSK 1–6
+    chapter is told in pictures. **How to change or add one: `docs/story-pictures.md`** (drawings `mobile/tool/artlib/story/`, tool
+    `mobile/tool/story_pics.py`: `sheet`, `marks`, `pieces`, `check`). Pictures belong to the chapters, not to single words (some words
+    with a picture and some without looked bad, so card backs, the peek and the revisit's word list show none). **The characters take
+    turns** (Josh: "benar-benar pas, gantian, atau berdua atau bertiga, adegannya sangat murni"): one to three in a picture, only who
+    the scene needs, never a group lined up; over a level the whole fixed cast is seen.
+    Data in `content/lesson`: ≥2 `see:` questions, 3 `patpic:` phrases, and `mark:` lines, which only `story_pics.py marks` writes (from
+    `at()` in the drawings). `make_lesson.py` refuses a chapter with half a set and writes `pics` = the levels whose chapters are all done:
+    only those show them (`StoryPics.on`, `ui/lesson/story_pics.dart`; `StoryPics.preview` in tests). All six levels since 24 Dec 2026.
+    Screens: chapter page (`StoryDialogue`; the second dialogue under its title, `Lesson.second`, and over the revisit's role play), 识
+    (`WordSeen`, the new words before their questions), 听 (one exchange a page, dialogue 1), 法 (`PatternPics`), `QKind.see` in 法 and 懂
+    (one card: the picture, the question on the paper under it). **Sound only where it teaches** (Josh): lines and new words are tapped to be
+    heard; picture questions and pattern phrases have no speaker.
   - Still open: a phone lying down (the tab bar covers content on Tests, HSKK, Statistics, Laoshi, Soul Sea, List).
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left
@@ -738,7 +733,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `content/art/{cast,scenes,words}/` with `manifest.tsv` and `LICENSES.tsv` (every row "karya sendiri"); `--check`
   (no `<text>`, no images or links, a licence per row), `--render` (cairosvg + Pillow: WebP, words 256 px, scenes
   720 px, into the git-ignored `mobile/android/art_pack/src/main/assets/art/` with `index.txt`), `--samples DIR`.
-  The drawing lives in `mobile/tool/artlib/` (palette in `ink.py`, the fixed cast in `cast.py`, place templates in
+  The drawing lives in `mobile/tool/artlib/` (palette in `ink.py`, the chapters' story pictures in `story/`, the fixed cast in `cast.py`, place templates in
   `places.py`, one scene per chapter in `scenes.py`, word pictures in `words_*.py`). A `spot:` line in a lesson
   file places a thing in its chapter's scene (`lesson_keyboard_test` checks that every one with a word picture is
   drawn). Never third-party art, photos or AI image models; no text inside.

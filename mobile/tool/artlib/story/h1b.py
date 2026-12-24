@@ -1,13 +1,9 @@
-"""HSK 1, chapters 6 to 10 (see panels_h1.py)"""
+"""HSK 1, chapters 6 to 10"""
 
-from .ink import (INK, WHITE, SEAL, INDIGO, JADE, OCHRE, SUN, ORANGE, PURPLE, WOOD, WOOD_D, SKYW, WATER, GREY, GREY_L, LEAF, circ, ell,
-                  rect, path, line, flat, dot, tr)
-from .cast import person, huhu
-from .panels import NI, SKY, WALK, GRASS, ROAD, PW, sign, area, arrow, pavement
-from .stagekit import (at, wd, wc, room, outside, sun, moon, cloud, drops, flakes, window, clock, table, counter, building, tree,
-                       say, think, ask, heart, tag, board)
+from .kit import *  # noqa: F401,F403
 
-SUNNY, WET, SNOWY = "#D9EAF5", "#C6CFD7", "#DCE5EE"
+
+WET, SNOWY = "#C6CFD7", "#DCE5EE"
 
 
 # ---------------------------------------------------------------- 6 Mencari toko buku di mal
@@ -74,19 +70,11 @@ def h1_06_p3():
 
 
 # ---------------------------------------------------------------- 7 Tiket kereta pulang ke kampus
-def _wicket(text="火车站"):
-    """the ticket window: clerk behind glass"""
-    return (rect(14, 16, 164, 134, "#E7EEF4", 3) + rect(14, 16, 164, 32, SEAL, 3) + sign(text, 96, 41, 24)
-            + rect(34, 58, 124, 92, SKYW, 2, 1.8))
-
-
-def _sell(text="火车站", mood="talk", arm="down"):
-    return room("#F1ECE4", "#DAD2C6") + _wicket(text) + person("clerk", 96, 208, 1.12, arm=arm, mood=mood, bust=True) + counter(8, 184, 152)
 
 
 def h1_07_1():
     """你要去哪里？ / 我要买去大学的火车票。"""
-    return (_sell() + person(NI, 244, 197, 1.12, arm="point", flip=True) + person("liuxiaolu", 316, 197, 1.12, mood="smile")
+    return (sell() + person(NI, 244, 197, 1.12, arm="point", flip=True) + person("liuxiaolu", 316, 197, 1.12, mood="smile")
             + say(274, 48, 110, 64, 250, 94, wc("学校", 250, 48, 48) + wc("票", 300, 50, 36))
             + at("大学", 250, 48, 29) + at("火车", 96, 34, 46, 20) + at("去", 274, 48, 58, 36))
 
@@ -94,13 +82,13 @@ def h1_07_1():
 def h1_07_2():
     """你们几个人？ / 我们两个人。"""
     two = "".join(circ(x, 40, 7, INDIGO, 1.6) + path(f"M{x - 11} 62Q{x - 11} 49 {x} 49Q{x + 11} 49 {x + 11} 62Z", INDIGO, 1.6) for x in (262, 292))
-    return (_sell() + tag("四块", 146, 134, 18) + person(NI, 240, 197, 1.12, arm="wave", flip=True) + person("liuxiaolu", 314, 197, 1.12, arm="wave", mood="happy")
+    return (sell() + tag("四块", 146, 134, 18) + person(NI, 240, 197, 1.12, arm="wave", flip=True) + person("liuxiaolu", 314, 197, 1.12, arm="wave", mood="happy")
             + say(277, 50, 72, 46, 254, 92, two) + at("四", 146, 134, 30, 18) + at("你们", 277, 146, 74, 58))
 
 
 def h1_07_3():
     """这是你们的票。你知道火车几点开吗？ / 我不知道。"""
-    return (_sell(arm="point", mood="happy") + wc("票", 166, 134, 32) + wc("票", 176, 124, 32) + person(NI, 256, 197, 1.12)
+    return (sell(arm="point", mood="happy") + wc("票", 166, 134, 32) + wc("票", 176, 124, 32) + person(NI, 256, 197, 1.12)
             + say(290, 50, 108, 58, 266, 94, wc("火车", 266, 52, 44) + clock(314, 50, 19, None))
             + at("这", 171, 130, 24) + at("知道 开", 290, 50, 58, 34))
 
@@ -203,21 +191,11 @@ def h1_09_1():
             + at("电影 看", 238, 50, 32) + at("书 本", 302, 50, 30) + at("星期天", 63, 37, 58, 30) + at("做", 268, 50, 74, 42))
 
 
-def _notes(cx, cy, s=1.0):
-    return tr(line("M-14 6V-14L4 -18V2", 3) + ell(-18, 7, 5, 4, INK, 1) + ell(0, 3, 5, 4, INK, 1) + line("M18 14V-4", 2.6, SEAL)
-              + ell(15, 15, 4, 3.2, SEAL, .1) + line("M18 -4q8 2 6 9", 2.4, SEAL), cx, cy, s)
-
-
-def _singer(k, x, s, flip=False):
-    return person(k, x, 197, s, arm="hold", mood="happy", flip=flip) + line(f"M{x} {197 - 50 * s:.0f}V{197 - 68 * s:.0f}", 4.6) + \
-        circ(x, 197 - 71 * s, 5.4 * s, GREY, 1.8)
-
-
 def h1_09_2():
     """你喜欢唱歌吗？ / 我也很喜欢唱歌。"""
     return (room("#E9DFF0", "#D9C8B0") + rect(138, 122, 80, 40, WOOD_D, 2) + line("M178 122V162", 1.4) + wd("电视", 178, 123, 74)
-            + _singer("liuxiaolu", 96, 1.12) + _singer(NI, 260, 1.12, True)
-            + _notes(54, 58) + _notes(312, 58) + at("唱 歌", 96, 110, 38, 36) + at("听", 312, 58, 32))
+            + singer("liuxiaolu", 96, 1.12) + singer(NI, 260, 1.12, True)
+            + notes(54, 58) + notes(312, 58) + at("唱 歌", 96, 110, 38, 36) + at("听", 312, 58, 32))
 
 
 def h1_09_3():
@@ -246,8 +224,8 @@ def h1_09_p1():
 
 
 def h1_09_p2():
-    return (_duo(_singer("wangdan", 116, 1.2) + _singer("liuxiaolu", 236, 1.2, True), "#E9DFF0")
-            + _notes(58, 56, 1.1) + _notes(300, 56, 1.1) + _notes(178, 40, 1.1))
+    return (_duo(singer("wangdan", 116, 1.2) + singer("liuxiaolu", 236, 1.2, True), "#E9DFF0")
+            + notes(58, 56, 1.1) + notes(300, 56, 1.1) + notes(178, 40, 1.1))
 
 
 def h1_09_p3():
@@ -257,16 +235,13 @@ def h1_09_p3():
 
 
 # ---------------------------------------------------------------- 10 Bertemu teman di telepon
-def _halves(a, b, x=180):
-    """two places at once (a phone call): a on the left, b on the right"""
-    return a + area(x, -4, PW - x + 4, 210, WHITE) + b + line(f"M{x} -4V204", 5, WHITE) + line(f"M{x - 3} -4V204M{x + 3} -4V204", 1.4)
 
 
 def h1_10_1():
     """喂，你现在在哪儿呢？ / 我在家呢，你有什么事？"""
     left = area(-4, -4, 184, 154, "#33436C") + area(-4, 150, 184, 60, WALK) + line("M0 150H180", 1.6) + moon(40, 32, 11) + building(98, 150, 74, 96, "学校", door=False)
     right = area(180, -4, 184, 154, "#F6EBDD") + area(180, 150, 184, 60, "#E6D3B5") + line("M180 150H360", 1.6) + window(200, 14, 50, 56, "night") + wd("猫", 334, 196, 36)
-    return (_halves(left, right) + person("aina", 74, 197, 1.12, arm="phone", mood="talk") + rect(84, 98, 7, 13, INK, 2, 1)
+    return (halves(left, right) + person("aina", 74, 197, 1.12, arm="phone", mood="talk") + rect(84, 98, 7, 13, INK, 2, 1)
             + person(NI, 270, 197, 1.12, arm="phone") + rect(281, 93, 7, 13, INK, 2, 1) + line("M300 84q8 8 0 18M308 78q12 14 0 30", 2.6, SEAL)
             + say(34, 76, 48, 36, 56, 96, text="喂", size=24)
             + rect(188, 142, 56, 6, WOOD, 1) + line("M194 148V178M238 148V178", 3) + wd("电脑", 216, 143, 38)

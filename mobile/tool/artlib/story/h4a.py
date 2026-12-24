@@ -1,17 +1,12 @@
-"""HSK 4, chapters 1 to 5: eleven pictures a chapter (see panels_h3a.py; the pieces are in sets.py)"""
+"""HSK 4, chapters 1 to 5: eleven pictures a chapter"""
 
-from .sets import *  # noqa: F401,F403
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 1 Tukar atau retur barang
 def _shoes():
     sh = "".join(rect(20, y, 116, 6, WOOD_D, 1) for y in (74, 104)) + "".join(wd("鞋", 42 + i * 36, 74, 30) for i in range(3)) + "".join(tr(wd("鞋", 0, 0, 30).replace(SEAL, c), 42 + i * 36, 104) for i, c in enumerate((INDIGO, OCHRE, JADE)))
     return room("#F1EAE0", "#D9CDBB") + rect(26, 8, 104, 34, SEAL, 3) + sign("鞋店", 78, 34.5, 26) + sh
-
-
-def leather(cx, base, w=44):
-    """the black leather shoes of the story"""
-    return tr(wd("鞋", 0, 0, w).replace(SEAL, "#4A3F3A"), cx, base)
 
 
 def h4_01_1():
@@ -224,36 +219,30 @@ def h4_03_p3():
 
 
 # ---------------------------------------------------------------- 4 Layanan bank
-def _bankhall():
-    return room("#E9EEF2", "#D5D2CB") + rect(16, 10, 92, 34, INDIGO, 3) + sign("银行", 62, 36.5, 25)
-
-
-def atm(x, y=150):
-    return rect(x, y - 96, 56, 96, GREY_L, 4) + rect(x + 8, y - 86, 40, 28, SKYW, 2, 1.6) + rect(x + 14, y - 50, 28, 14, WHITE, 1, 1.4) + "".join(dot(x + 19 + (i % 3) * 9, y - 46 + (i // 3) * 6, 1.4) for i in range(6)) + rect(x + 10, y - 28, 36, 6, INK, 1, 1)
 
 
 def h4_04_1():
     """请问今天要办什么？ / 我想办一张这儿的银行卡，方便用手机付钱。"""
-    return (_bankhall() + desk("woman", mood="talk") + atm(300) + person(NI, 208, 197, 1.12) + person("liuxiaolu", 268, 197, 1.05, mood="smile") + say(218, 42, 132, 58, 212, 92, wc("信用卡", 184, 42, 46) + arrow("M214 42H228M222 35L229 42L222 49", 3.4) + big_phone(256, 42, 26, wc("超市", 256, 42, 18)))
+    return (bankhall() + desk("woman", mood="talk") + atm(300) + person(NI, 208, 197, 1.12) + person("liuxiaolu", 268, 197, 1.05, mood="smile") + say(218, 42, 132, 58, 212, 92, wc("信用卡", 184, 42, 46) + arrow("M214 42H228M222 35L229 42L222 49", 3.4) + big_phone(256, 42, 26, wc("超市", 256, 42, 18)))
             + at("取 存", 328, 102, 34, 54) + at("网购 线上", 256, 42, 22, 28))
 
 
 def h4_04_2():
     """请提供您的护照、手机号和地址。 / 请帮我把手机银行和短信提醒一起办好。"""
     three = panel(120, 8, 132, 66, wc("护照", 144, 41, 38) + wc("手机", 186, 41, 42) + wc("家", 228, 41, 38))
-    return _bankhall() + desk("woman", mood="talk", arm="point") + three + person(NI, 240, 197, 1.05, arm="wave") + person("liuxiaolu", 312, 197, 1.05, mood="happy") + at("提供", 186, 41, 68, 36)
+    return bankhall() + desk("woman", mood="talk", arm="point") + three + person(NI, 240, 197, 1.05, arm="wave") + person("liuxiaolu", 312, 197, 1.05, mood="happy") + at("提供", 186, 41, 68, 36)
 
 
 def h4_04_3():
     """请在这里按一个六位数的密码。 / 谢谢您的耐心办理！"""
     pad = rect(150, 12, 92, 96, INK, 6) + rect(158, 20, 76, 20, WHITE, 2, 1) + sign("＊＊＊＊＊＊", 196, 36, 11, INK) + "".join(rect(160 + (i % 3) * 25, 46 + (i // 3) * 19, 21, 15, GREY_L, 2, 1.2) + sign(str(i + 1), 170.5 + (i % 3) * 25, 58 + (i // 3) * 19, 12, INK) for i in range(9))
-    return _bankhall() + desk("woman", mood="happy") + pad + person(NI, 282, 197, 1.12, arm="point", flip=True) + wc("信用卡", 316, 40, 50) + at("密码", 196, 60, 52, 54) + at("办理 够 完全 耐心")
+    return bankhall() + desk("woman", mood="happy") + pad + person(NI, 282, 197, 1.12, arm="point", flip=True) + wc("信用卡", 316, 40, 50) + at("密码", 196, 60, 52, 54) + at("办理 够 完全 耐心")
 
 
 def h4_04_4():
     """接到这种电话一定要小心。 / 我已经把密码改了。"""
     bad = unseen(lambda: person("man", 188, 96, .8, arm="phone", bust=True)) + rect(178, 23, 20, 7, INK, 3, 1)
-    return (_bankhall() + desk("woman", mood="worry", arm="point") + panel(140, 8, 106, 84, bad + sign("密码？", 222, 58, 0.1, SEAL)) + forbid(192, 50, 38) + person(NI, 266, 197, 1.12, arm="phone") + held(NI, 266) + cross(318, 90, 12) + at("改 任何"))
+    return (bankhall() + desk("woman", mood="worry", arm="point") + panel(140, 8, 106, 84, bad + sign("密码？", 222, 58, 0.1, SEAL)) + forbid(192, 50, 38) + person(NI, 266, 197, 1.12, arm="phone") + held(NI, 266) + cross(318, 90, 12) + at("改 任何"))
 
 
 def _till(sg="超市"):
@@ -285,7 +274,7 @@ def h4_04_8():
 
 def h4_04_p1():
     """她把钱存进银行了。"""
-    return _bankhall() + desk("man", mood="happy", arm="point") + person("liuxiaolu", 236, 197, 1.2, arm="point", mood="happy", flip=True) + note(176, 110, "一百", HUNDRED, 1.1) + note(184, 100, "一百", HUNDRED, 1.1) + arrow("M214 62H160M173 51L160 62L173 73", 6) + at("存", 180, 105, 40, 30)
+    return bankhall() + desk("man", mood="happy", arm="point") + person("liuxiaolu", 236, 197, 1.2, arm="point", mood="happy", flip=True) + note(176, 110, "一百", HUNDRED, 1.1) + note(184, 100, "一百", HUNDRED, 1.1) + arrow("M214 62H160M173 51L160 62L173 73", 6) + at("存", 180, 105, 40, 30)
 
 
 def h4_04_p2():
@@ -301,35 +290,29 @@ def h4_04_p3():
 
 
 # ---------------------------------------------------------------- 5 Merencanakan liburan
-def panda(cx, base, s=1.0):
-    return tr(wd("大熊猫", 0, 0, 60), cx, base, s)
 
 
 def h4_05_1():
     """你最想去哪个地方旅游？ / 我很想去成都，既能看熊猫，又能吃很辣的菜。"""
     pep = path("M0 -14Q12 -12 12 2Q10 14 -6 18Q4 6 -2 -8Z", "#D9402E", 1.6) + line("M0 -14Q0 -20 5 -22", 2.6, JADE)
-    return (_flat5("night") + person("liuxiaolu", 92, 208, 1.12, arm="point", mood="talk", bust=True) + person("wangdan", 170, 208, 1.12, mood="happy", bust=True) + person(NI, 266, 208, 1.12, arm="wave", bust=True) + table(30, 330, 154) + wd("地图", 216, 154, 40) + say(268, 46, 140, 70, 268, 102, wc("大熊猫", 232, 46, 54) + wc("面条", 290, 48, 40) + tr(pep, 320, 44, 1.0)) + at("既", 268, 46, 72, 40) + at("旅行"))
-
-
-def _flat5(win="day"):
-    return room("#F6EBDD", "#E0CBA8") + window(20, 14, 62, 58, win)
+    return (flat5("night") + person("liuxiaolu", 92, 208, 1.12, arm="point", mood="talk", bust=True) + person("wangdan", 170, 208, 1.12, mood="happy", bust=True) + person(NI, 266, 208, 1.12, arm="wave", bust=True) + table(30, 330, 154) + wd("地图", 216, 154, 40) + say(268, 46, 140, 70, 268, 102, wc("大熊猫", 232, 46, 54) + wc("面条", 290, 48, 40) + tr(pep, 320, 44, 1.0)) + at("既", 268, 46, 72, 40) + at("旅行"))
 
 
 def h4_05_2():
     """成都很棒！你是想跟导游一起走，还是我们自己安排？ / 我更喜欢自己安排。"""
     guide = unseen(lambda: person("woman", 122, 92, .72, arm="wave", mood="talk", bust=True)) + line("M140 26V52", 2) + path("M140 26H158L152 33L158 40H140Z", SEAL, 1.4)
     route = rect(236, 12, 108, 74, "#FBF3E6", 3, 1.8) + line("M250 74Q264 34 290 52T326 30", 3.4, SEAL) + circ(250, 74, 4, INDIGO, 1.2) + path("M326 30Q316 16 326 12Q336 16 326 30Z", SEAL, 1.4)
-    return (_flat5("night") + panel(98, 12, 76, 74, guide) + sign("？", 206, 62, 34, SEAL) + route + person("liuxiaolu", 134, 197, .98, arm="point", mood="talk") + person(NI, 264, 197, .98, arm="wave") + at("导游", 134, 50, 36, 40) + at("安排", 290, 48, 58, 40) + at("目的地", 326, 24, 18) + at("棒"))
+    return (flat5("night") + panel(98, 12, 76, 74, guide) + sign("？", 206, 62, 34, SEAL) + route + person("liuxiaolu", 134, 197, .98, arm="point", mood="talk") + person(NI, 264, 197, .98, arm="wave") + at("导游", 134, 50, 36, 40) + at("安排", 290, 48, 58, 40) + at("目的地", 326, 24, 18) + at("棒"))
 
 
 def h4_05_3():
     """我们提前订机票和酒店吧。 / 放假前一天晚上出发最好。"""
-    return (_flat5("night") + laptop(180, 88, 120, wc("机票", 156, 50, 42) + wc("酒店", 206, 50, 36)) + person("liuxiaolu", 70, 197, 1.05, arm="point", mood="talk") + person("wangdan", 180, 208, 1.0, mood="smile", bust=True) + table(116, 244, 160) + person(NI, 294, 197, 1.05, arm="wave") + day(306, 38, "五", 44, 44, on=True) + moon(342, 38, 8) + at("订", 180, 50, 62, 44) + at("出行", 306, 38, 34, 30))
+    return (flat5("night") + laptop(180, 88, 120, wc("机票", 156, 50, 42) + wc("酒店", 206, 50, 36)) + person("liuxiaolu", 70, 197, 1.05, arm="point", mood="talk") + person("wangdan", 180, 208, 1.0, mood="smile", bust=True) + table(116, 244, 160) + person(NI, 294, 197, 1.05, arm="wave") + day(306, 38, "五", 44, 44, on=True) + moon(342, 38, 8) + at("订", 180, 50, 62, 44) + at("出行", 306, 38, 34, 30))
 
 
 def h4_05_4():
     """你负责机票，我来订酒店，怎么样？ / 好。"""
-    return (_flat5("night") + person("liuxiaolu", 120, 197, 1.12, arm="point", mood="happy") + say(130, 42, 66, 52, 124, 90, wc("酒店", 130, 42, 42)) + person(NI, 262, 197, 1.12, arm="wave") + say(276, 42, 72, 52, 266, 92, wc("机票", 276, 42, 48)) + at("计划", 204, 42, 118, 36))
+    return (flat5("night") + person("liuxiaolu", 120, 197, 1.12, arm="point", mood="happy") + say(130, 42, 66, 52, 124, 90, wc("酒店", 130, 42, 42)) + person(NI, 262, 197, 1.12, arm="wave") + say(276, 42, 72, 52, 266, 92, wc("机票", 276, 42, 48)) + at("计划", 204, 42, 118, 36))
 
 
 def h4_05_5():

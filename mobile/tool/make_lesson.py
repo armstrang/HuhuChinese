@@ -37,7 +37,7 @@ HAN1 = re.compile(r'[㐀-鿿]')
 SINGLE = {'scene', 'cast', 'narr', 'task', 'try', 'kw', 'pat', 'msg', 'reply', 'rkw', 'new', 'nkw', 'nreply', 'story',
           'allow', 'place', 'notice', 'nbody', 'picbuild'}
 MULTI = {'spot', 'make', 'trap', 'pair', 'pickpic', 'nq', 'see', 'patpic', 'mark'}
-# the story pictures every chapter of a level has before the level shows any (Josh, 23 Dec 2026; artlib/panels.py)
+# the story pictures every chapter of a level has before the level shows any (Josh, 23 Dec 2026; artlib/story/)
 STORY_PICS, PAT_PICS, SEE_MIN = 4, 3, 2
 NOTICE_KINDS = {'email', 'notice'}
 # picture items (content v2, plan v8): length of a notice body in hanzi per level
@@ -650,7 +650,7 @@ def check_story_pics(cid, b, chs, problems):
     want = [str(k + 1) for k in range(STORY_PICS * len(chs[cid]))] + ['p%d' % (k + 1) for k in range(PAT_PICS)]
     miss = [k for k in want if '%s-%s' % (cid, k) not in have]
     if miss:
-        problems.append('%s: no story picture %s (artlib/panels.py, then make_art.py)' % (cid, ' '.join(miss)))
+        problems.append('%s: no story picture %s (artlib/story/, then make_art.py)' % (cid, ' '.join(miss)))
     if len(b.get('patpic', [])) != PAT_PICS or len(b.get('see', [])) < SEE_MIN:
         problems.append('%s: story pictures need %d patpic: and at least %d see: lines' % (cid, PAT_PICS, SEE_MIN))
     for q in b.get('see', []):

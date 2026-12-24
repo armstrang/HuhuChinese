@@ -162,7 +162,7 @@ def street():
 
 def downtown():
     """the street where the way is asked (h2-01): the subway entrance and the mall stand on the ground"""
-    from .panels import houses, mall, metro
+    from .story.base import houses, mall, metro
     back = (rect(-4, -4, SW + 8, 160, "#E6EEF3", 0, 0.1)
             + houses(((-6, 44, 70, "#E7D8C2"), (46, 42, 104, "#D9E3EC"), (92, 36, 74, "#EBD3CB"), (336, 40, 90, "#E7D8C2")), 150)
             + mall(134, 150, 112, 108) + metro(254, 150, 1.12)

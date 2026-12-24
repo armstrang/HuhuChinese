@@ -1,29 +1,9 @@
-"""HSK 3, chapters 13 to 16 (see panels_h3a.py)"""
+"""HSK 3, chapters 13 to 16"""
 
-from .ink import (INK, WHITE, SEAL, INDIGO, JADE, OCHRE, SUN, ORANGE, PINK, PURPLE, WOOD, WOOD_D, SKYW, WATER, GREY, GREY_L, circ, ell, rect, path, line,
-                  flat, dot, tr)
-from .cast import person, huhu
-from .panels import NI, WALK, GRASS, SKY, sign, area, arrow, suitcase, OPEN_MAP
-from .stagekit import (at, wd, wc, room, outside, sun, moon, cloud, drops, flakes, window, board, clock, table, counter, building, tree, say, think, ask, cross, tag, unseen, book, heart, lantern)
-from .panels_h1b import _halves
-from .panels_h2 import SUNNY, note, ringing, _phone, HUNDRED, _rail
-from .panels_h2b import bolt, bed, lying, _no
-from .panels_h3a import held, day, bars, carton, _bedroom, courier
-from .panels_h3b import TICK, big_phone, cake, _office, screen
-from .panels_h3c import SM, _flat
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 13 Merencanakan liburan bersama
-def old_house(x, y, w, h, fill="#F6E3B8", lamp=True):
-    """a house of the old street: a curved tile roof, red lanterns"""
-    c = x + w / 2
-    return (rect(x, y - h, w, h, fill, 1, 1.8) + path(f"M{x - 9} {y - h + 4}Q{x + 4} {y - h - 4} {x + 8} {y - h - 18}H{x + w - 8}Q{x + w - 4} {y - h - 4} {x + w + 9} {y - h + 4}Z", "#5E6A78", 1.8)
-            + rect(c - 9, y - 30, 18, 30, "#7E3B2A", 1, 1.6) + rect(x + 6, y - h + 14, 13, 14, WHITE, 1, 1.2) + rect(x + w - 19, y - h + 14, 13, 14, WHITE, 1, 1.2)
-            + (ell(x + 5, y - h + 40, 5, 6, SEAL, 1.4) + ell(x + w - 5, y - h + 40, 5, 6, SEAL, 1.4) if lamp else ""))
-
-
-def old_street(x, y, s=1.0, n=3):
-    return tr("".join(old_house(i * 62, 0, 50, 58 + (i % 2) * 14, ("#F6E3B8", "#F1EBDF", "#F3D9C3")[i % 3]) for i in range(n)), x, y, s)
 
 
 def h3_13_1():
@@ -31,11 +11,6 @@ def h3_13_1():
     cal = rect(10, 10, 74, 60, WHITE, 3) + rect(10, 10, 74, 11, SEAL, 2, 1.4) + "".join(rect(16 + (i % 5) * 13, 27 + (i // 5) * 13, 10, 10, SUN if 6 <= i <= 8 else GREY_L, 2, 1) for i in range(15))
     return (room("#E8EEF2", "#CFC9C0") + cal + person("liuxiaolu", 94, 197, 1.12, mood="talk", arm="point") + say(154, 44, 108, 62, 106, 92, wc("海", 128, 44, 44) + sign("？", 156, 54, 24, SEAL) + old_street(172, 66, .52, 1)) + person(NI, 256, 197, 1.12, arm="wave") + say(292, 44, 108, 62, 264, 92, old_street(249, 68, .56, 3))
             + at("街", 292, 48, 52, 32) + at("放假 假期", 47, 40, 44, 36))
-
-
-def fast_train(x, y, s=1.0):
-    """a high-speed train, its nose to the right at x"""
-    return tr(path("M-250 0V-54H-60Q-22 -50 4 -14Q8 0 -4 0Z", WHITE, 2) + path("M-250 -16H2Q8 -4 -4 0H-250Z", INDIGO, 1.6) + "".join(rect(-240 + i * 26, -44, 18, 14, SKYW, 2, 1.3) for i in range(7)) + path("M-52 -48Q-28 -44 -14 -28H-40Z", INK, 1.4) + line("M-250 4H10", 3, GREY), x, y, s)
 
 
 def h3_13_2():
@@ -51,7 +26,7 @@ def h3_13_3():
 
 def h3_13_4():
     """我在网上买高铁票，你找一找宾馆和好吃的地方。 / 我今天晚上找好了发给你。"""
-    return (_flat("night") + person("liuxiaolu", 122, 208, 1.12, arm="point", mood="laugh", bust=True) + person(NI, 246, 208, 1.12, arm="point", bust=True) + table(20, 346, 154) + screen(182, 154, 58, wc("高铁", 182, 126, 36)) + screen(310, 154, 58, wc("宾馆", 310, 126, 28))
+    return (room_at_home("night") + person("liuxiaolu", 122, 208, 1.12, arm="point", mood="laugh", bust=True) + person(NI, 246, 208, 1.12, arm="point", bust=True) + table(20, 346, 154) + screen(182, 154, 58, wc("高铁", 182, 126, 36)) + screen(310, 154, 58, wc("宾馆", 310, 126, 28))
             + say(174, 42, 72, 52, 132, 96, wc("票", 174, 42, 44)) + say(300, 42, 104, 54, 256, 96, wc("宾馆", 276, 42, 38) + wc("面条", 322, 42, 36)) + at("开心", 122, 116, 34, 34))
 
 
@@ -61,21 +36,12 @@ def h3_13_5():
     return (room("#F6EADB", "#DFC9A8") + rect(18, 12, 112, 34, JADE, 3) + sign("欢迎", 74, 38, 26) + post + person("woman", 74, 208, 1.12, arm="point", mood="talk", bust=True) + counter(6, 160, 154) + wd("地图", 134, 151, 38) + person(NI, 246, 197, 1.12) + person("wangdan", 314, 197, 1.12, mood="happy") + at("有名", 192, 50, 52, 50))
 
 
-def boat(cx, y, w=130, riders=""):
-    k = w / 130
-    return riders + tr(path("M-65 -22Q-58 10 -30 12H30Q58 10 65 -22Q40 -10 0 -10Q-40 -10 -65 -22Z", WOOD_D, 2.2), cx, y, k)
-
-
 def h3_13_6():
     """最有名的是这条河，可以坐船看两边。 / 请给我两张船票，我和朋友一起。"""
     tk = lambda x, y, r: tr(rect(-22, -13, 44, 26, "#CFE3F2", 3, 1.6) + wc("船", 0, 0, 22), x, y, 1, rot=r)
     return (outside(SUNNY, WATER, 104) + old_street(-6, 104, .84, 3) + old_street(222, 104, .84, 3) + "".join(line(f"M{x} {y}q8 -6 16 0t16 0", 2, WHITE) for x, y in ((20, 130), (300, 126), (60, 184), (280, 180), (150, 190), (16, 160), (316, 154)))
             + boat(180, 164, 190, person(NI, 150, 176, .96, arm="wave", bust=True) + person("liuxiaolu", 212, 176, .96, arm="point", mood="happy", bust=True)) + tk(176, 26, -8) + tk(200, 40, 8)
             + at("船", 180, 154, 100, 34) + at("河", 180, 146, 176, 48) + at("张", 188, 32, 38, 26))
-
-
-def fall_tree(cx, base, s=1.0, c=ORANGE):
-    return tree(cx, base, s).replace("#5E9E6E", c)
 
 
 def h3_13_7():
@@ -128,7 +94,7 @@ def _bath(x0=-4, w=368):
 
 def h3_14_1():
     """你说房子里什么东西坏了？ / 洗澡没有热水了，已经两天了。"""
-    return (_halves(_bath(-4, 206), _cosy2(200), 200) + shower(24, 26) + person(NI, 134, 197, 1.12, arm="phone") + held(NI, 134) + bars(50, 24, 1.2) + person("elder", 282, 197, 1.12, arm="phone", mood="talk") + held("elder", 282) + say(296, 42, 76, 58, 286, 92, wc("房子", 296, 42, 46))
+    return (halves(_bath(-4, 206), _cosy2(200), 200) + shower(24, 26) + person(NI, 134, 197, 1.12, arm="phone") + held(NI, 134) + bars(50, 24, 1.2) + person("elder", 282, 197, 1.12, arm="phone", mood="talk") + held("elder", 282) + say(296, 42, 76, 58, 286, 92, wc("房子", 296, 42, 46))
             + at("洗澡", 50, 78, 40, 64) + at("房子", 296, 42, 32, 32))
 
 
@@ -144,7 +110,7 @@ def h3_14_2():
 
 def h3_14_3():
     """他明天下午两点有时间，你在家吗？ / 我在家，请他来以前给我打个电话。"""
-    return (_halves(_cosy2(-4), _flat2(180)) + person("elder", 76, 197, 1.12, arm="phone", mood="talk") + held("elder", 76) + say(82, 42, 112, 60, 80, 92, day(54, 42, "明天", 42, 42) + clock(108, 42, 21, 2)) + person(NI, 266, 197, 1.12, arm="phone") + held(NI, 266) + say(276, 42, 92, 56, 268, 92, wc("电话", 254, 42, 36) + wc("门", 298, 42, 38))
+    return (halves(_cosy2(-4), _flat2(180)) + person("elder", 76, 197, 1.12, arm="phone", mood="talk") + held("elder", 76) + say(82, 42, 112, 60, 80, 92, day(54, 42, "明天", 42, 42) + clock(108, 42, 21, 2)) + person(NI, 266, 197, 1.12, arm="phone") + held(NI, 266) + say(276, 42, 92, 56, 268, 92, wc("电话", 254, 42, 36) + wc("门", 298, 42, 38))
             + at("以前", 276, 42, 50, 34))
 
 
@@ -155,15 +121,7 @@ def _flat2(x0):
 def h3_14_4():
     """修的钱都是我的。还有别的东西坏了吗？ / 别的地方都很好，谢谢您！"""
     ok = "".join(wc(h, x, 40, z) + TICK(x + 10, 58, .62) for h, x, z in (("灯", 236, 36), ("冰箱", 278, 36), ("洗衣机", 322, 36)))
-    return (_halves(_cosy2(-4), _flat2(180)) + person("elder", 84, 197, 1.12, arm="point", mood="happy", flip=False) + note(132, 116, "一百", HUNDRED, .95) + rect(212, 12, 136, 60, WHITE, 12, 1.8) + ok + person(NI, 266, 197, 1.12, arm="phone") + held(NI, 266) + at("别的", 280, 42, 74, 36) + at("声", 266, 100, 30))
-
-
-def toolbox(cx, base, s=1.0):
-    return tr(path("M-12 -26V-34H12V-26", "none", 3) + rect(-26, -26, 52, 26, SEAL, 3) + line("M-26 -15H26", 1.8) + rect(-5, -19, 10, 8, SUN, 1, 1.4), cx, base, s)
-
-
-def wrench(cx, cy, s=1.0, rot=0):
-    return tr(line("M0 -4V26", 6, GREY) + path("M-8 -16V-6Q-8 0 0 0Q8 0 8 -6V-16L3 -10H-3Z", GREY, 1.6), cx, cy, s, rot=rot)
+    return (halves(_cosy2(-4), _flat2(180)) + person("elder", 84, 197, 1.12, arm="point", mood="happy", flip=False) + note(132, 116, "一百", HUNDRED, .95) + rect(212, 12, 136, 60, WHITE, 12, 1.8) + ok + person(NI, 266, 197, 1.12, arm="phone") + held(NI, 266) + at("别的", 280, 42, 74, 36) + at("声", 266, 100, 30))
 
 
 def h3_14_5():
@@ -177,7 +135,7 @@ def h3_14_6():
     left = _bath(-4, 188)
     right = _cosy2(180)
     stove = rect(286, 150, 80, 56, WHITE, 2) + rect(280, 144, 90, 8, GREY_L, 2) + rect(300, 122, 48, 20, GREY, 4) + line("M348 128H362", 4) + line("M312 114q5 -6 0 -12M324 114q5 -6 0 -12M336 114q5 -6 0 -12", 2.4, GREY)
-    return (_halves(left, right) + line("M132 150V50H112", 4.4, GREY) + circ(132, 92, 11, SEAL, 2) + person("clerk", 72, 197, 1.12, arm="point", mood="smile") + wrench(114, 98, .9, 60) + toolbox(150, 197, .9) + clock(36, 34, 20, 2) + stove + person(NI, 240, 197, 1.12, arm="point") + clock(222, 34, 20, 2, 30)
+    return (halves(left, right) + line("M132 150V50H112", 4.4, GREY) + circ(132, 92, 11, SEAL, 2) + person("clerk", 72, 197, 1.12, arm="point", mood="smile") + wrench(114, 98, .9, 60) + toolbox(150, 197, .9) + clock(36, 34, 20, 2) + stove + person(NI, 240, 197, 1.12, arm="point") + clock(222, 34, 20, 2, 30)
             + at("一边", 284, 134, 62, 58) + at("差不多", 222, 34, 28))
 
 
@@ -210,12 +168,6 @@ def h3_14_p3():
 
 
 # ---------------------------------------------------------------- 15 Membeli mantel untuk Ayah
-BLACK, BLUE = "#3A3432", "#3E6FA8"
-
-
-def coat(cx, cy, s=1.0, fill=BLACK):
-    """a long winter coat"""
-    return tr(path("M-14 -40L-24 -34L-38 14L-26 18L-22 4V42H22V4L26 18L38 14L24 -34L14 -40L0 -26Z", fill, 2 / s) + line("M0 -26V42", 1.6 / s, GREY_L if fill == BLACK else INK) + "".join(circ(5, y, 2, SUN, .8) for y in (-10, 6, 22)) + path("M-14 -40L0 -26L14 -40L18 -28L4 -14L0 -20L-4 -14L-18 -28Z", fill, 1.4 / s), cx, cy, s)
 
 
 def _store(goods=""):
@@ -229,7 +181,7 @@ def dadpic(cx, base, s=1.0, fat=1.0, shirt_=None):
 
 def h3_15_1():
     """冬天的大衣刚到，您是给自己买还是给家里人买？ / 我想给我爸爸买一件大衣。"""
-    return (_store(_rail(118, 222, 26) + coat(146, 76, .92) + coat(192, 76, .92, BLUE)) + person("woman", 70, 197, 1.12, arm="point", mood="talk") + person(NI, 252, 197, 1.12) + person("liuxiaolu", 322, 197, 1.12, mood="happy") + say(286, 42, 104, 62, 262, 92, dadpic(262, 70, .5) + coat(306, 44, .54))
+    return (_store(rail(118, 222, 26) + coat(146, 76, .92) + coat(192, 76, .92, BLUE)) + person("woman", 70, 197, 1.12, arm="point", mood="talk") + person(NI, 252, 197, 1.12) + person("liuxiaolu", 322, 197, 1.12, mood="happy") + say(286, 42, 104, 62, 262, 92, dadpic(262, 70, .5) + coat(306, 44, .54))
             + at("大衣", 168, 76, 58, 44))
 
 
@@ -243,7 +195,7 @@ def h3_15_2():
 
 def h3_15_3():
     """穿这个号就合适。我们有黑色和蓝色的。 / 就要黑色吧。"""
-    return (_store(_rail(122, 262, 14) + line("M160 14v14M224 14v14", 2) + coat(160, 74, 1.12) + coat(224, 74, 1.12, BLUE)) + person("woman", 70, 197, 1.12, arm="point", mood="talk") + person(NI, 300, 197, 1.12, arm="point", flip=True) + f'<rect x="114" y="20" width="92" height="110" rx="10" fill="none" stroke="{SEAL}" stroke-width="3.6"/>'
+    return (_store(rail(122, 262, 14) + line("M160 14v14M224 14v14", 2) + coat(160, 74, 1.12) + coat(224, 74, 1.12, BLUE)) + person("woman", 70, 197, 1.12, arm="point", mood="talk") + person(NI, 300, 197, 1.12, arm="point", flip=True) + f'<rect x="114" y="20" width="92" height="110" rx="10" fill="none" stroke="{SEAL}" stroke-width="3.6"/>'
             + at("合适", 160, 74, 50, 58) + at("蓝", 224, 74, 44, 56))
 
 
@@ -295,16 +247,11 @@ def h3_15_p3():
 
 
 # ---------------------------------------------------------------- 16 Kebiasaan tidur & sehat
-def night_bed(cx, cy, w=70, k=NI):
-    """someone asleep, for a bubble"""
-    b, over = bed(0, 80, 176, PURPLE)
-    s = w / 176
-    return unseen(lambda: tr(b + lying(k, 0, 80) + over, cx - w / 2, cy - 40 * s, s))
 
 
 def h3_16_1():
     """你最近看起来身体特别好！ / 我最近每天十一点以前睡觉，早上还去跑步。"""
-    return (_office() + person("liuxiaolu", 86, 197, 1.12, arm="point", mood="talk") + person(NI, 200, 197, 1.12, arm="cheer") + say(200, 42, 174, 62, 200, 92, night_bed(148, 50, 58) + clock(196, 42, 19, 11) + wc("跑步", 250, 42, 46))
+    return (office() + person("liuxiaolu", 86, 197, 1.12, arm="point", mood="talk") + person(NI, 200, 197, 1.12, arm="cheer") + say(200, 42, 174, 62, 200, 92, night_bed(148, 50, 58) + clock(196, 42, 19, 11) + wc("跑步", 250, 42, 46))
             + at("最近 健康", 200, 124, 42, 70))
 
 
@@ -316,7 +263,7 @@ def h3_16_2():
 
 def h3_16_3():
     """你吃饭有什么要注意的吗？ / 我多吃水果，少喝奶茶，每天都吃早饭。"""
-    return (_office() + rect(104, 8, 188, 84, WHITE, 14, 1.8) + wc("水果", 138, 50, 54) + TICK(150, 80, .7) + wc("奶茶", 198, 48, 46) + cross(202, 74, 9) + wc("早饭", 256, 50, 52) + TICK(268, 80, .7) + path("M206 91L212 104L222 91", WHITE, 1.8) + person("liuxiaolu", 84, 197, 1.05, mood="smile") + person(NI, 214, 197, .94, arm="wave"))
+    return (office() + rect(104, 8, 188, 84, WHITE, 14, 1.8) + wc("水果", 138, 50, 54) + TICK(150, 80, .7) + wc("奶茶", 198, 48, 46) + cross(202, 74, 9) + wc("早饭", 256, 50, 52) + TICK(268, 80, .7) + path("M206 91L212 104L222 91", WHITE, 1.8) + person("liuxiaolu", 84, 197, 1.05, mood="smile") + person(NI, 214, 197, .94, arm="wave"))
 
 
 def h3_16_4():
@@ -325,26 +272,18 @@ def h3_16_4():
     right = area(180, -4, 190, 210, "#33436C") + area(180, 156, 190, 50, "#52618A") + line("M180 156H360", 1.6)
     b1, o1 = bed(-34, 180, 200, PURPLE)
     b2, o2 = bed(196, 180, 200, INDIGO)
-    return (_halves(left, right) + clock(140, 40, 22, 11) + moon(44, 40, 12) + clock(330, 40, 22, 11) + b1 + lying("liuxiaolu", -34, 180) + o1 + b2 + lying(NI, 196, 180) + o2 + line("M214 24V44", 2) + path("M200 60L208 44H220L228 60Z", "#8D8AA0", 1.8)
+    return (halves(left, right) + clock(140, 40, 22, 11) + moon(44, 40, 12) + clock(330, 40, 22, 11) + b1 + lying("liuxiaolu", -34, 180) + o1 + b2 + lying(NI, 196, 180) + o2 + line("M214 24V44", 2) + path("M200 60L208 44H220L228 60Z", "#8D8AA0", 1.8)
             + at("坚持", 180, 120, 160, 60) + at("关 灯", 214, 50, 26, 24, own=True))
-
-
-def _park():
-    return outside(SUNNY, GRASS, 146) + tree(34, 148, 1.1) + tree(84, 146, .8) + tree(330, 148, 1.1) + sun(278, 30, 10) + rect(226, 126, 50, 6, WOOD, 1, 1.8) + rect(226, 112, 50, 6, WOOD, 1, 1.8) + line("M234 112V146M268 112V146", 2.6)
-
-
-def _run(k, x, y, s=1.0, mood="happy"):
-    return line(f"M{x - 34 * s:.0f} {y - 60 * s:.0f}h-14M{x - 32 * s:.0f} {y - 44 * s:.0f}h-20M{x - 34 * s:.0f} {y - 28 * s:.0f}h-12", 2.4, GREY) + person(k, x, y, s, arm="point", legs="walk", mood=mood)
 
 
 def h3_16_5():
     """下班以后你要去跑步吗？ / 好啊，我们一起去公园跑步吧。"""
-    return (_office() + clock(120, 38, 22, 5, 30) + person("liuxiaolu", 90, 197, 1.12, arm="point", mood="happy") + person(NI, 206, 197, 1.12, arm="wave") + say(236, 42, 108, 62, 216, 92, wc("公园", 236, 42, 62)) + at("公园", 236, 42, 60, 38))
+    return (office() + clock(120, 38, 22, 5, 30) + person("liuxiaolu", 90, 197, 1.12, arm="point", mood="happy") + person(NI, 206, 197, 1.12, arm="wave") + say(236, 42, 108, 62, 216, 92, wc("公园", 236, 42, 62)) + at("公园", 236, 42, 60, 38))
 
 
 def h3_16_6():
     """你每次跑多长时间？ / 我们先跑半个小时，慢一点。"""
-    return _park() + clock(160, 40, 26, 6, 30) + _run("liuxiaolu", 140, 197, 1.05, "worry") + _run(NI, 238, 197, 1.05) + at("锻炼 练 健康", 190, 142, 100, 54)
+    return park() + clock(160, 40, 26, 6, 30) + runner("liuxiaolu", 140, 197, 1.05, "worry") + runner(NI, 238, 197, 1.05) + at("锻炼 练 健康", 190, 142, 100, 54)
 
 
 def h3_16_7():
@@ -355,7 +294,7 @@ def h3_16_7():
 
 def h3_16_8():
     """那我们明天也一起跑，怎么样？ / 好啊，我们一起坚持！"""
-    return _park() + day(180, 40, "明天", 52, 50, on=True) + person("liuxiaolu", 134, 197, 1.12, arm="wave", mood="happy") + person(NI, 226, 197, 1.12, arm="wave", flip=True) + at("坚持", 180, 120, 46, 40)
+    return park() + day(180, 40, "明天", 52, 50, on=True) + person("liuxiaolu", 134, 197, 1.12, arm="wave", mood="happy") + person(NI, 226, 197, 1.12, arm="wave", flip=True) + at("坚持", 180, 120, 46, 40)
 
 
 def h3_16_p1():
@@ -371,4 +310,4 @@ def h3_16_p2():
 
 def h3_16_p3():
     """小狗看起来很开心。"""
-    return (_park() + wd("狗", 206, 192, 92) + person("aina", 112, 197, 1.2, arm="point", mood="laugh") + heart(238, 92, 1.0) + at("养", 206, 156, 54, 44))
+    return (park() + wd("狗", 206, 192, 92) + person("aina", 112, 197, 1.2, arm="point", mood="laugh") + heart(238, 92, 1.0) + at("养", 206, 156, 54, 44))

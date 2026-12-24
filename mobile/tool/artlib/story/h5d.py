@@ -1,15 +1,9 @@
-"""HSK 5, chapters 16 to 20 (see panels_h5a.py)"""
+"""HSK 5, chapters 16 to 20"""
 
-from .sets5 import *  # noqa: F401,F403
-from .panels_h5a import _night  # noqa: F401
-from .panels_h5b import cert  # noqa: F401
-from .panels_h5c import jar, lens  # noqa: F401
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 16 AI dan penerjemah
-def flag(x, y, c=SEAL):
-    """a tour guide's flag"""
-    return line(f"M{x} {y}V{y - 44}", 2.6) + path(f"M{x} {y - 44}H{x + 28}L{x + 22} {y - 35}L{x + 28} {y - 26}H{x}Z", c, 1.8)
 
 
 def _river():
@@ -51,10 +45,6 @@ def h5_16_5():
         + at("软件", 262, 46, 20, 28) + at("自动", 323, 92, 32, 62) + at("工业 产业", 126, 41, 34, 32) + at("事业 就业 离职")
 
 
-def scales(cx, cy, s=1.0):
-    return tr(line("M0 -24V20M-26 -18H26M-14 22H14", 3) + line("M-26 -18L-34 2M-26 -18L-18 2M26 -18L18 2M26 -18L34 2", 1.6) + path("M-36 2H-16Q-18 11 -26 11Q-34 11 -36 2Z", SUN, 1.8) + path("M16 2H36Q34 11 26 11Q18 11 16 2Z", SUN, 1.8), cx, cy, s)
-
-
 def h5_16_6():
     """你觉得他有哪些优势，是机器很难代替的？ / 他对法律很熟悉，而且跟客户沟通的能力也比较强。"""
     return room("#E8EEF2", "#D2CFC8") + chart(20, 12, 78, 60) + person("man", 80, 208, 1.12, mood="talk", bust=True) + table(8, 172, 154) + laptop(136, 154, 46) + person(NI, 238, 200, 1.12, legs="sit") + rect(206, 182, 64, 8, INDIGO, 3) + say(238, 46, 150, 70, 242, 104, scales(196, 46, .95) + line("M236 18V74", 1.2) + folk(262, 62, 1.3, ORANGE) + folk(296, 62, 1.3, SEAL) + say(279, 26, 28, 15, 279, 36)) \
@@ -89,16 +79,10 @@ def h5_16_p3():
 
 
 # ---------------------------------------------------------------- 17 Tetangga merenovasi
-def hammer(cx, cy, s=1.0, rot=0):
-    return tr(line("M0 0V30", 6, WOOD_D) + rect(-14, -12, 28, 14, GREY, 2, 1.8), cx, cy, s, rot=rot)
 
 
 def _stairs():
     return room("#EFEAE2", "#CDC3B4")
-
-
-def bang(cx, cy, s=1.0):
-    return tr(line("M-20 -8l-11 -5M-20 6l-12 4M20 -8l11 -5M20 6l12 4M0 -18v-11", 3.2, SEAL), cx, cy, s)
 
 
 def h5_17_1():
@@ -239,8 +223,6 @@ def h5_18_p3():
 
 
 # ---------------------------------------------------------------- 19 Kantor hemat energi
-def cup(cx, base, s=1.0, straw=True):
-    return tr((line("M3 -22L8 -38", 2.8, SEAL) if straw else "") + path("M-10 -24H10L7 0H-7Z", "#E8F2F8", 1.8) + rect(-12, -27, 24, 5, WHITE, 1, 1.5), cx, base, s)
 
 
 def _pantry5():
@@ -273,28 +255,25 @@ def h5_19_4():
     return room("#E8EEF2", "#CFC9C0") + window(16, 14, 60, 56) + big_phone(153, 68, 54, grp) + boss(94, 197, 1.12, arm="point", mood="laugh") + person("liuxiaolu", 212, 197, 1.05, arm="wave", mood="happy") + person(NI, 290, 197, 1.12, arm="cheer") + at("力")
 
 
-def light_(cx, y=0, on=True):
-    return line(f"M{cx} {y}V{y + 16}", 2.4) + path(f"M{cx - 15} {y + 30}Q{cx - 13} {y + 16} {cx} {y + 16}Q{cx + 13} {y + 16} {cx + 15} {y + 30}Z", INK, 1.6) + circ(cx, y + 31, 6, SUN if on else GREY_L, 1.4) + (line(f"M{cx - 16} {y + 38}l-6 7M{cx} {y + 41}v9M{cx + 16} {y + 38}l6 7", 2.4, SUN) if on else "")
-
-
 def h5_19_5():
     """这个月公司的电费比上个月多了三千块。 / 很多人下班以后不关电脑和空调，这样浪费了很多电。"""
-    return room("#D9DCEA", "#BFBCC4") + window(16, 14, 60, 58, "night") + bolt(110, 40, 1.8) + sign("+3000", 154, 50, 22, SEAL) + light_(228) + light_(322) + ac(278, 78, .8) + boss(86, 197, 1.12, mood="worry", arm="point") + person(NI, 186, 197, 1.12, arm="point") + table(232, 354, 156) + screen(268, 156, 52) + screen(326, 156, 52)
+    return room("#D9DCEA", "#BFBCC4") + window(16, 14, 60, 58, "night") + bolt(110, 40, 1.8) + sign("+3000", 154, 50, 22, SEAL) + light(228) + light(322) + ac_on(278, 78, .8) + boss(86, 197, 1.12, mood="worry", arm="point") + person(NI, 186, 197, 1.12, arm="point") + table(232, 354, 156) + screen(268, 156, 52) + screen(326, 156, 52)
 
 
-def ac(cx, cy, s=1.0):
+def ac_on(cx, cy, s=1.0):
+    """the air conditioner, blowing"""
     return tr(rect(-32, -11, 64, 22, WHITE, 4, 2) + line("M-26 5H26", 2) + dot(24, -4, 2, JADE) + line("M-16 16q4 6 0 12M0 16q4 6 0 12M16 16q4 6 0 12", 2, WATER), cx, cy, s)
 
 
 def h5_19_6():
     """我们怎么让大家养成随手关电的习惯？ / 可以在每个门口贴一张纸提醒大家。"""
     dr = rect(208, 30, 70, 122, WOOD_D, 2) + rect(215, 37, 56, 115, "#F4EBDD", 1, 1.4)
-    return room("#E8EEF2", "#CFC9C0") + window(16, 14, 60, 56) + dr + rect(158, 46, 40, 56, SUN, 1, 2) + tr(light_(0, 0, False), 178, 50, .9) + cross(178, 78, 9) + rect(292, 78, 16, 26, WHITE, 2, 1.8) + rect(296, 84, 8, 13, GREY_L, 1, 1.2) + boss(96, 197, 1.12, mood="talk", arm="point") + person(NI, 248, 197, 1.12, arm="point") + at("贴", 178, 74, 28, 36) + at("随手", 296, 92, 22, 22)
+    return room("#E8EEF2", "#CFC9C0") + window(16, 14, 60, 56) + dr + rect(158, 46, 40, 56, SUN, 1, 2) + tr(light(0, 0, False), 178, 50, .9) + cross(178, 78, 9) + rect(292, 78, 16, 26, WHITE, 2, 1.8) + rect(296, 84, 8, 13, GREY_L, 1, 1.2) + boss(96, 197, 1.12, mood="talk", arm="point") + person(NI, 248, 197, 1.12, arm="point") + at("贴", 178, 74, 28, 36) + at("随手", 296, 92, 22, 22)
 
 
 def h5_19_7():
     """夏天空调开得太低，有人觉得冷，有人觉得热，怎么办？ / 我建议把空调统一设置在二十六度。"""
-    return room("#E8EEF2", "#CFC9C0") + ac(66, 30, 1.2) + boss(74, 197, 1.05, mood="talk", arm="point") + panel(116, 10, 92, 64, thermo(136, 42, .72) + sign("26度", 178, 50, 22, INDIGO)) + person(NI, 206, 197, 1.05, arm="wave") + person("liuxiaolu", 296, 197, 1.12, mood="happy", arm="point") + wd("大衣", 336, 122, 34) + at("度 统一", 178, 43, 32, 20)
+    return room("#E8EEF2", "#CFC9C0") + ac_on(66, 30, 1.2) + boss(74, 197, 1.05, mood="talk", arm="point") + panel(116, 10, 92, 64, thermo(136, 42, .72) + sign("26度", 178, 50, 22, INDIGO)) + person(NI, 206, 197, 1.05, arm="wave") + person("liuxiaolu", 296, 197, 1.12, mood="happy", arm="point") + wd("大衣", 336, 122, 34) + at("度 统一", 178, 43, 32, 20)
 
 
 def h5_19_8():

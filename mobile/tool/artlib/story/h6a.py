@@ -1,7 +1,7 @@
 """HSK 6, chapters 1 to 5: a green city, a new market, a quarrel in the team, privacy, a copied product. Eleven pictures a
-chapter: 1–4 the first dialogue, 5–8 the second, p1–p3 the pattern (sets6.py holds the pieces)."""
+chapter: 1–4 the first dialogue, 5–8 the second, p1–p3 the pattern."""
 
-from .sets6 import *  # noqa: F401,F403
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 1 Gaya hidup hijau

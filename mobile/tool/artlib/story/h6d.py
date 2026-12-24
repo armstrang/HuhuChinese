@@ -1,8 +1,7 @@
 """HSK 6, chapters 16 to 20: limited sneakers, the empty lot, from office to bakery, the university lab, between two
-cultures (see panels_h6a.py)"""
+cultures"""
 
-from .sets6 import *  # noqa: F401,F403
-from .panels_h6b import design  # noqa: F401
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 16 Sepatu edisi terbatas
@@ -133,10 +132,6 @@ def _lot(y=False):
 def h6_17_5():
     """小区南边那块空地，打算改成一个小公园，您有什么意见吗？ / 现在那里堆满了垃圾，改成公园以后，环境会好很多。"""
     return _estate() + path("M140 206L166 152H278L300 206Z", "#C9B896", 2) + _lot() + left("woman", 100, "point", "talk") + notepen(142, 118) + ni(318, "wave", s=1.08) + say(222, 42, 122, 62, 306, 98, ppark(222, 68, 1.0)) + at("空地", 220, 178, 62, 28)
-
-
-def notepen(x, y=132):
-    return tr(rect(-9, -12, 18, 24, WHITE, 2, 1.6) + line("M-5 -6H5M-5 0H5M-5 6H2", 1.3, GREY) + line("M8 8L16 -6", 3.4, INDIGO), x, y)
 
 
 def h6_17_6():
@@ -386,10 +381,6 @@ def h6_20_4():
     """请给正在学外语的朋友说一句话。 / 每学会一门语言，就像推开一扇新的窗户，你会看到更广阔的世界。"""
     w = rect(188, 12, 100, 70, SUNNY, 1, 2) + mount(240, 80, .66) + sun(268, 26, 6) + path("M188 12L166 4V92L188 82Z", WOOD, 2) + path("M288 12L310 4V92L288 82Z", WOOD, 2)
     return _talk20("laugh", "wave", third=True) + w + at("扇", 176, 48, 16, 44) + at("广阔", 238, 47, 48, 36) + at("学会 外交", 238, 47, 48, 36)
-
-
-def _oldcity():
-    return outside("#F6E7D3", "#D6C8B2") + old_street(8, 150, .9, 3)
 
 
 def h6_20_5():

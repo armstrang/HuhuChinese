@@ -1,7 +1,6 @@
-"""HSK 6, chapters 6 to 10: the new metro line, paper cutting, a job in another city, the mountain village, a late call
-(see panels_h6a.py)"""
+"""HSK 6, chapters 6 to 10: the new metro line, paper cutting, a job in another city, the mountain village, a late call"""
 
-from .sets6 import *  # noqa: F401,F403
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 6 Jalur MRT baru
@@ -182,11 +181,6 @@ def _cafe8():
     return room("#F2E7DA", "#D5BD9B") + window(16, 14, 60, 56, "afternoon")
 
 
-def design(cx, cy, s=1.0):
-    """a design being drawn"""
-    return tr(rect(-18, -20, 36, 40, WHITE, 2, 1.8) + circ(-6, -8, 6, SUN, 1.4) + path("M2 10L10 -4L16 10Z", JADE, 1.4) + rect(-13, 5, 11, 9, INDIGO, 1, 1.4) + path("M14 2L22 -16L27 -13L19 5L13 8Z", ORANGE, 1.4), cx, cy, s)
-
-
 def h6_08_1():
     """你更倾向一直做设计，还是什么都学一点？ / 先在一个核心领域打好基础，再慢慢学习相关的能力。"""
     tt = rect(206, 20, 84, 14, SUN, 2, 1.8) + rect(238, 34, 20, 40, INDIGO, 2, 1.8) + sign("设", 248, 52, 14) + sign("计", 248, 69, 14)
@@ -256,10 +250,6 @@ def h6_08_p3():
 # ---------------------------------------------------------------- 9 Desa pegunungan
 def _village(sky=SUNNY):
     return outside(sky, GRASS) + mount(110, 150, 1.9) + mount(300, 150, 1.5, "#9DBE93")
-
-
-def vhouse(x, y=150, w=74, h=52):
-    return old_house(x, y, w, h)
 
 
 def h6_09_1():

@@ -1,12 +1,6 @@
-"""HSK 5, chapters 11 to 15 (see panels_h5a.py)"""
+"""HSK 5, chapters 11 to 15"""
 
-from .sets5 import *  # noqa: F401,F403
-from .panels_h5a import _night, site  # noqa: F401
-from .panels_h5b import cert  # noqa: F401
-
-
-def lens(cx, cy, s=1.0):
-    return tr(line("M8 8L20 20", 6, INK) + circ(0, 0, 12, "#E3F1F8", 3), cx, cy, s)
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 11 Presentasi akhir tahun
@@ -147,9 +141,6 @@ def h5_12_p3():
 
 
 # ---------------------------------------------------------------- 13 Dua tim
-def horn(cx, cy, s=1.0):
-    """a megaphone"""
-    return tr(path("M-14 -6L12 -18V18L-14 6Z", SEAL, 2) + rect(-24, -6, 10, 12, WHITE, 2, 1.8) + line("M-12 7L-8 20", 5) + line("M20 -10l8 -5M22 0h9M20 10l8 5", 2.6, SEAL), cx, cy, s)
 
 
 def h5_13_1():
@@ -173,11 +164,6 @@ def h5_13_3():
 def h5_13_4():
     """以后每天我们开一个短会，你看行吗？ / 每天保持沟通能把风险降到最低。"""
     return office() + person("liuxiaolu", 82, 197, 1.12, mood="happy", arm="wave") + person(NI, 238, 197, 1.12, arm="wave") + say(108, 42, 104, 58, 92, 92, clock(82, 42, 19, 9, 10) + meeting(130, 48, .74)) + say(240, 42, 84, 58, 242, 92, warn(222, 42, .75) + arrow("M256 26V56M246 46L256 57L266 46", 4.4)) + at("时刻", 82, 42, 24)
-
-
-def painter(cx, base, s=1.0):
-    """the designer at a drawing screen"""
-    return folk(cx, base, s, ORANGE)
 
 
 def h5_13_5():
@@ -224,12 +210,6 @@ def h5_13_p3():
 # ---------------------------------------------------------------- 14 Menabung di bank
 def _bank5(**kw):
     return room("#E8EEF2", "#D2CFC8") + rect(16, 10, 72, 34, INDIGO, 3) + sign("银行", 52, 36, 24) + desk("woman", 74, (4, 150), **kw)
-
-
-def jar(cx, base, s=1.0, n=6):
-    """savings in a jar"""
-    c = "".join(circ(-9 + (i % 3) * 9, -7 - (i // 3) * 8, 5.4, SUN, 1.2) for i in range(n))
-    return tr(rect(-17, -40, 34, 40, "#E8F2F8", 6, 2) + c + rect(-14, -47, 28, 8, GREY, 2, 1.6), cx, base, s)
 
 
 def h5_14_1():
@@ -282,7 +262,7 @@ def h5_14_8():
 def h5_14_p1():
     """她把手机一放就睡着了。"""
     b, over = bed(110, 186, 226, PURPLE)
-    return _night(-4, 368) + moon(50, 42, 13) + clock(110, 42, 24, 11) + rect(52, 134, 54, 52, WOOD_D, 2, 2) + wd("手机", 78, 134, 20) + b + lying("liuxiaolu", 110, 186, "sleep") + over + line("M214 74h13l-13 14h13M232 56h16l-16 17h16", 3, WHITE)
+    return night(-4, 368) + moon(50, 42, 13) + clock(110, 42, 24, 11) + rect(52, 134, 54, 52, WOOD_D, 2, 2) + wd("手机", 78, 134, 20) + b + lying("liuxiaolu", 110, 186, "sleep") + over + line("M214 74h13l-13 14h13M232 56h16l-16 17h16", 3, WHITE)
 
 
 def h5_14_p2():
@@ -298,10 +278,6 @@ def h5_14_p3():
 
 # ---------------------------------------------------------------- 15 Memilah sampah
 GREENB, REDB, BLUEB, GREYB = "#3F8A5B", "#B23A2A", "#2F5D93", "#7B7570"
-
-
-def bin_(x, base, c, s=1.0, t="", open_=False):
-    return tr(rect(-17, -48, 34, 48, c, 3, 2) + (tr(rect(-20, -8, 40, 8, c, 2, 2), -4, -52, 1, rot=-28) if open_ else rect(-20, -55, 40, 8, c, 2, 2)) + (circ(0, -26, 11, WHITE, 1.4) + sign(t, 0, -21, 13, c) if t else ""), x, base, s)
 
 
 def _bins(x=214, base=154, s=1.0, d=44):
@@ -338,10 +314,6 @@ def h5_15_4():
 def h5_15_5():
     """这些剩饭剩菜应该扔进哪个桶？ / 剩饭剩菜属于厨房垃圾，要扔进绿色的桶。"""
     return _yard() + bin_(238, 166, GREENB, 1.35, "厨", True) + bin_(296, 160, REDB, .95, "害") + bin_(336, 160, BLUEB, .95, "收") + person("woman", 96, 197, 1.12, arm="point", mood="talk") + wd("鱼", 142, 108, 36) + arrow("M166 76Q200 50 226 76M228 62L227 77L213 74", 4.4) + person(NI, 180, 197, 1.0, arm="point") + at("属于", 238, 124, 34, 46)
-
-
-def battery(cx, cy, s=1.0):
-    return tr(rect(-9, -16, 18, 34, SUN, 2, 1.8) + rect(-9, 2, 18, 16, INK, 1, 1) + rect(-4, -21, 8, 6, GREY, 1, 1.4) + sign("+", 0, -1, 13, INK), cx, cy, s)
 
 
 def h5_15_6():

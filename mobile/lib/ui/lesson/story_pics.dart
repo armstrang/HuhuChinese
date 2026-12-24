@@ -1,6 +1,6 @@
 /// The chapter's story pictures (Josh, 23 Dec 2026: "maksimalkan di silabus"): what is said can be seen. Four pictures
 /// follow the first dialogue (one per exchange), four more the second one (HSK 3 up), three show what the pattern means, and every word of the chapter has
-/// its place in one of them (content/lesson `mark:`, artlib/panels.py). A level shows them once all its chapters have
+/// its place in one of them (content/lesson `mark:`, artlib/story/). A level shows them once all its chapters have
 /// the whole set ([StoryPics.on]), so no chapter looks half done; without the pictures on the phone each screen stays
 /// as it was.
 ///

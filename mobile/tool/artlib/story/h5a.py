@@ -1,15 +1,7 @@
 """HSK 5, chapters 1 to 5: a customer of your own, the noisy hotel, dinner with customers, working from home, three tasks at
-once. Eleven pictures a chapter: 1–4 the first dialogue, 5–8 the second, p1–p3 the pattern (sets5.py holds the pieces)."""
+once. Eleven pictures a chapter: 1–4 the first dialogue, 5–8 the second, p1–p3 the pattern."""
 
-from .sets5 import *  # noqa: F401,F403
-
-
-def site(x, base, w=84, badge=True):
-    """the shop page the customer wants"""
-    h = w * .64
-    y = base - h - 7
-    b = rect(x - w / 2 + 5, y, w - 10, 9, INDIGO, 0, .8) + "".join(rect(x - w / 2 + 10 + i * (w * .27), y + 14, w * .22, h - 30, SKYW, 1, 1) for i in range(3))
-    return screen(x, base, w, b) + (off(x + w * .34, y + h * .34, s=w / 110) if badge else "")
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 1 Mengatur ulang jadwal
@@ -81,22 +73,10 @@ def h5_01_p3():
     return old_town() + big_phone(190, 74, 70, batt + cross(190, 108, 9)) + person("aina", 108, 197, 1.2, arm="point", mood="worry") + ask(140, 34, 118, 80)
 
 
-def old_town():
-    return outside(SUNNY, "#E3DACB") + building(8, 150, 58, 88, "", "#F3E3C9", SEAL) + building(254, 150, 52, 100, "", "#E3ECF5", INDIGO) + building(306, 150, 54, 76, "", "#F3E3C9", JADE)
-
-
 # ---------------------------------------------------------------- 2 Kamar hotel yang bising
 def _roadwork(x, y, w=64, h=54):
     """what the hotel window shows at night: a digger's lamp and the broken road"""
     return rect(x, y, w, h, WOOD_D, 2, 2) + rect(x + 5, y + 5, w - 10, h - 10, "#2F3E66", 1, 1.2) + path(f"M{x + 5} {y + h - 5}V{y + h - 16}H{x + w - 5}V{y + h - 5}Z", "#6A6260", 1) + rect(x + 12, y + h - 28, 18, 13, SUN, 1, 1.4) + line(f"M{x + 28} {y + h - 24}L{x + 40} {y + 14}L{x + 50} {y + 24}V{y + h - 16}", 3, SUN) + circ(x + 16, y + h - 13, 3.4, INK, .8) + circ(x + 27, y + h - 13, 3.4, INK, .8)
-
-
-def noise(cx, cy, s=1.0, flip=False):
-    return tr(line("M0 -8q6 8 0 16M9 -13q10 13 0 26", 3, SEAL), cx, cy, s, flip=flip)
-
-
-def ac(cx, cy, s=1.0):
-    return tr(rect(-32, -11, 64, 22, WHITE, 4, 2) + line("M-26 5H26", 2) + dot(24, -4, 2, JADE), cx, cy, s)
 
 
 def _front(t="服务台", x0=-4, w=150):
@@ -200,16 +180,6 @@ def h5_03_3():
 def h5_03_4():
     """明天艾娜第一次跟客户吃饭，你会给她什么建议？ / 多问多听，遇到不懂的习惯就直接请教。"""
     return office() + day(118, 38, "明天", 48, 46) + person("wangdan", 74, 197, 1.12, mood="talk", arm="point") + person("aina", 176, 197, 1.12, mood="smile") + person(NI, 262, 197, 1.12, arm="wave", flip=True) + say(252, 42, 122, 60, 256, 92, sign("？", 216, 54, 30, SEAL) + wc("耳朵", 252, 42, 34) + TICK(290, 44, 1.2)) + at("请教", 234, 42, 42, 30) + at("期待", 176, 134, 40, 62)
-
-
-def round_table(cx, cy, r=36, me=2):
-    """a dinner table from above, its door on the right: the host faces it"""
-    s = circ(cx, cy, r * .62, "#F3DCC0", 2) + circ(cx, cy, r * .28, WHITE, 1.4)
-    cols = (SEAL, SUN, "#6F8F78", GREY_L, GREY_L, GREY_L)
-    for i, c in enumerate(cols):
-        a = math.pi + i * math.pi / 3
-        s += circ(cx + r * math.cos(a), cy + r * math.sin(a), 8.4, c, 1.8)
-    return s
 
 
 def h5_03_5():
@@ -382,11 +352,7 @@ def h5_05_p1():
 def h5_05_p2():
     """音乐太大，他难以睡着。"""
     b, over = bed(16, 190, 176, INDIGO)
-    return halves(_night(-4, 210), room_party(200), 202) + clock(40, 40, 22, 12) + b + lying("suhaimi", 16, 190, "worry") + over + noise(180, 80, 1.3, True) + person("teenb", 280, 197, 1.2, arm="cheer", mood="laugh") + notes(246, 50, 1.2) + notes(318, 44, 1.0)
-
-
-def _night(x, w):
-    return area(x, -4, w, 164, "#3E3A5E") + area(x, 156, w, 60, "#5A5273") + line(f"M{x} 156h{w}", 1.6)
+    return halves(night(-4, 210), room_party(200), 202) + clock(40, 40, 22, 12) + b + lying("suhaimi", 16, 190, "worry") + over + noise(180, 80, 1.3, True) + person("teenb", 280, 197, 1.2, arm="cheer", mood="laugh") + notes(246, 50, 1.2) + notes(318, 44, 1.0)
 
 
 def room_party(x):

@@ -1,17 +1,13 @@
 """HSK 6, chapters 11 to 15: the campus paper, the leaking coffee machine, a green loan, a health app, a car in the wrong
-street (see panels_h6a.py)"""
+street"""
 
-from .sets6 import *  # noqa: F401,F403
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 11 Wawancara koran kampus
 def news(cx, cy, w=48, h=58, t="校报", photo=True):
     """the campus paper"""
     return rect(cx - w / 2, cy - h / 2, w, h, WHITE, 1, 1.8) + rect(cx - w / 2, cy - h / 2, w, h * .26, SEAL, 1, 1.4) + sign(t, cx, cy - h * .31, h * .2) + (rect(cx - w * .4, cy - h * .16, w * .34, h * .3, SKYW, 1, 1.1) if photo else "") + "".join(line(f"M{cx + (.02 if i < 3 and photo else -.4) * w:.1f} {cy - h * .12 + i * h * .13:.1f}H{cx + w * .4:.1f}", 1.4, GREY) for i in range(5))
-
-
-def notepen(x, y=132):
-    return tr(rect(-9, -12, 18, 24, WHITE, 2, 1.6) + line("M-5 -6H5M-5 0H5M-5 6H2", 1.3, GREY) + line("M8 8L16 -6", 3.4, INDIGO), x, y)
 
 
 def _press11(**k):

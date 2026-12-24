@@ -3,14 +3,15 @@ models. The drawings live in mobile/tool/artlib/ (cast, places, word pictures).
 
     python3 mobile/tool/make_art.py              writes the SVG sources (committed) into content/art/:
                                                  cast/, scenes/ (one per chapter), panels/ (the chapters' story and
-                                                 pattern pictures, artlib/panels.py), words/, manifest.tsv,
+                                                 pattern pictures, artlib/story/), words/, manifest.tsv,
                                                  LICENSES.tsv, scene_spots.tsv, words_todo.tsv
     python3 mobile/tool/make_art.py --render     renders them to WebP (words 256 px, scenes 720 px, panels 900 px, cast 256 px)
                                                  into the art pack's assets (git-ignored build output):
                                                  mobile/android/art_pack/src/main/assets/art/ + index.txt
-    python3 mobile/tool/make_art.py --check      every manifest entry has a licence, no SVG holds text; every scene
+    python3 mobile/tool/make_art.py --check      the SVGs are what the code draws, each has a licence and holds no text; every scene
                                                  draws its lesson's cast: (minus scenes.py OFF, plus EXTRA) in a known place, and
-                                                 no thing to find sits on a person or outside the band a 2 : 1 crop shows
+                                                 no thing to find sits on a person or outside the band a 2 : 1 crop shows; the story
+                                                 pictures' own rules (story_pics.py)
     python3 mobile/tool/make_art.py --fit-spots  moves the lessons' `spot:` points (content/lesson/<level>.txt) as
                                                  little as needed to pass that check, then writes the sources
     python3 mobile/tool/make_art.py --samples D  the style samples for Josh (contact sheet + single PNGs) into D
@@ -35,7 +36,7 @@ from artlib import words_food, words_things, words_world, words_people, words_do
 from artlib.cast import person, face, huhu, NAMED, NI, SHIYOU, CAST  # noqa: E402
 from artlib.ink import svg, fmt, tr  # noqa: E402
 from artlib.scenes import CHAPTERS, OFF, EXTRA, UNNAMED, compose, clashes, drawn as is_drawn, fit_spots, people_of, BAND_X, BAND_Y  # noqa: E402
-from artlib.panels import PANELS, PW, PH, who as panel_who  # noqa: E402
+from artlib.story import PANELS, PW, PH  # noqa: E402
 from artlib.places import PLACES  # noqa: E402
 from artlib.wordbase import W  # noqa: E402
 
@@ -163,53 +164,6 @@ def scene_problems():
 BOARD_W, BOARD_H, BOARD_TOP = 400, 136, 96  # the row of six: from above the tallest hair to below the feet
 
 
-FIXED_CAST = ('huhu', 'wangdan', 'liuxiaolu', 'suhaimi', 'zhengximo', 'aina')
-STORY_PEOPLE = 3
-
-
-def mark_lines(cid):
-    """the chapter's `mark:` lines for content/lesson from what its pictures say with stagekit.at(): its core words and the
-    level's words its dialogue does not say (HSK 1–2 chapters get those too, syllabus.dart), in the picture of the line that
-    says the word when there is one"""
-    from artlib.panels import marks
-    from make_lesson import chapters, core_words, talk_line
-    talks = chapters()[cid]
-    d = talks[0]
-    said = [''.join((talk_line(f'{x}:{t}:{p}') or ('',))[0] for t in ((k, 4) if k == 3 else (k,)) for p in ('zh', 'ex'))
-            for x in talks for k in range(4)]
-    level = {w['h'] for w in vocab() if str(w['l']) == cid[1]}
-    out = {}
-    for pid in [p for p in PANELS if p.rsplit('-', 1)[0] == cid]:
-        pic = pid.rsplit('-', 1)[1]
-        for w, x, y, rx, ry, own in marks(pid):
-            here = pic.isdigit() and w in said[int(pic) - 1]
-            if (w in core_words()[d] or not any(w in q for q in said) and w in level) and (w not in out or here and not out[w][0]):
-                ring = '' if x is None else f' {x / PW:.3f} {y / PH:.3f} {rx / PW:.3f} {ry / PW:.3f}'
-                out[w] = (here, f'mark: {w} | {pic}{ring}' + (' | own' if own else ''))
-    return [v[1] for v in out.values()]
-
-
-def panel_problems():
-    """story pictures (Josh, 23 Dec 2026): one to three characters in each, everybody of the chapter's cast: has a turn,
-    and over a finished level each of the fixed cast is seen (zhengximo, the office manager, from HSK 4)"""
-    problems, casts, seen = [], lesson_casts(), {}
-    for pid in PANELS:
-        cid, there = pid.rsplit('-', 1)[0], panel_who(pid)
-        if not 1 <= len(there) <= STORY_PEOPLE:
-            problems.append(f'{pid}: {len(there)} characters, wanted 1 to {STORY_PEOPLE}')
-        seen.setdefault(cid, set()).update(there)
-    for cid, there in seen.items():
-        problems += [f'{cid}: {k} is in cast: but in no story picture' for k in casts.get(cid, ())
-                     if k not in there and not any(t.startswith(k + '-') for t in there)]
-    for lv in sorted({c[1] for c in casts}):
-        chs = [c for c in casts if c[1] == lv]
-        if all(c in seen for c in chs):
-            there = set().union(*(seen[c] for c in chs))
-            problems += [f'HSK {lv}: {k} is in no story picture' for k in FIXED_CAST
-                         if k not in there and not (k == 'zhengximo' and int(lv) < 4)]
-    return problems
-
-
 def cast_board():
     """all six, standing in a row (the style sample)"""
     body = ''.join(person(k, 40 + i * 62, 214, 1.0, arm='wave' if k == 'suhaimi' else 'down', mood='smile')
@@ -333,8 +287,17 @@ def write_sources():
 
 def check():
     """every manifest entry has a licence and its file; no SVG holds text; nothing past HSK 6 is named"""
+    import story_pics
     from make_assets import SECRET
     problems = []
+    for p, s in sources()[0].items():  # a drawing changed and the sources were not written again
+        try:
+            with open(os.path.join(ART, p), encoding='utf-8') as f:
+                same = f.read() == s
+        except OSError:
+            same = False
+        if not same:
+            problems.append(f'{p}: not the picture the code draws (run make_art.py)')
     with open(os.path.join(ART, 'manifest.tsv'), encoding='utf-8') as f:
         for n, raw in enumerate(f, 1):
             if raw.startswith('#') or not raw.strip():
@@ -355,7 +318,7 @@ def check():
                 problems.append(f'{cols[2]}: links or embeds another picture')
             if cols[0].startswith('L') and int(cols[0][1:]) > MAX_LEVEL:
                 problems.append(f'{cols[2]}: word level')
-    problems += scene_problems() + panel_problems()
+    problems += scene_problems() + story_pics.problems(vocab(), lesson_casts())
     for fn in ('manifest.tsv', 'LICENSES.tsv', 'scene_spots.tsv', 'words_todo.tsv', 'scene_cast.tsv', 'spots_no_art.tsv'):
         p = os.path.join(ART, fn)
         if os.path.isfile(p):
@@ -456,9 +419,6 @@ def samples(dst):
 def main(argv):
     if '--check' in argv:
         return check()
-    if '--marks' in argv:
-        print('\n'.join(mark_lines(argv[argv.index('--marks') + 1])))
-        return 0
     if '--fit-spots' in argv:
         fit_lesson_spots()
     if '--render' in argv:

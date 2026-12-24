@@ -1,48 +1,27 @@
-"""HSK 3, chapters 5 to 8 (see panels_h3a.py)"""
+"""HSK 3, chapters 5 to 8"""
 
-from .ink import (INK, WHITE, SEAL, INDIGO, JADE, OCHRE, SUN, ORANGE, PINK, PURPLE, WOOD, WOOD_D, SKYW, WATER, GREY, GREY_L, circ, ell, rect, path, line,
-                  flat, dot, tr)
-from .cast import person, huhu
-from .panels import NI, WALK, GRASS, SKY, sign, area, arrow, suitcase, mall
-from .stagekit import (at, wd, wc, room, outside, sun, moon, cloud, window, board, clock, table, counter, building, tree, say, think, ask, cross, tag, unseen, book, heart, lantern)
-from .panels_h1b import _halves, _notes
-from .panels_h2 import SUNNY, note, ringing, _phone, HUNDRED
-from .panels_h2b import bolt, bed, lying, _no
-from .panels_h3a import held, day, bars, meeting, _work, _cosy, _porch, carton
-
-TICK = lambda x, y, s=1.0: line(f"M{x} {y}l{7 * s:g} {8 * s:g}l{13 * s:g} {-17 * s:g}", 5 * s, JADE)
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 5 Minta bantuan rekan kerja
-def _office(fy=150):
-    shelf = rect(300, 20, 48, 84, WOOD_D, 2) + "".join(rect(305 + i * 9.6, 26 + r * 40 + (i % 2) * 3, 8, 32 - (i % 2) * 3, c, 1, 1.2) for r in range(2) for i, c in
-                                                     enumerate((INDIGO, WHITE, SEAL, JADE) if r else (WHITE, OCHRE, INDIGO, WHITE)))
-    return room("#E8EEF2", "#CFC9C0", fy) + window(16, 14, 66, 56) + shelf
-
-
-def screen(x, base, w, body="", s=1.0):
-    """a computer seen from the side of the learner: what it shows is what we look at"""
-    h = w * .64
-    return (rect(x - w / 2, base - h - 12, w, h, INK, 4) + rect(x - w / 2 + 5, base - h - 7, w - 10, h - 10, WHITE, 2, 1) + body
-            + rect(x - 5, base - 12, 10, 9, GREY, 0, 1.4) + rect(x - 18, base - 4, 36, 5, GREY, 2, 1.6))
 
 
 def h3_05_1():
     """看你一直在看电脑，遇到什么问题了吗？ / 这个邮件我打不开。"""
-    return (_office() + person("liuxiaolu", 66, 197, 1.12, arm="point", mood="talk") + person(NI, 154, 208, 1.12, bust=True) + table(112, 330, 154)
+    return (office() + person("liuxiaolu", 66, 197, 1.12, arm="point", mood="talk") + person(NI, 154, 208, 1.12, bust=True) + table(112, 330, 154)
             + screen(246, 154, 116, wc("邮件", 246, 105, 46) + cross(250, 106, 14)) + bars(182, 88, 1.0) + at("邮件", 246, 104, 50, 34) + at("遇到", 172, 104, 40, 34) + at("办公室", 180, 100, 170, 90) + at("关系"))
 
 
 def h3_05_2():
     """我帮你换一个电脑打开吧。你什么时候要用？ / 今天下午两点开会要用。"""
-    return (_office() + person("liuxiaolu", 110, 208, 1.12, mood="talk", bust=True) + table(10, 200, 154) + screen(48, 154, 66, wc("邮件", 48, 122, 28)) + wd("咖啡", 174, 155, 26) + person(NI, 250, 197, 1.12)
+    return (office() + person("liuxiaolu", 110, 208, 1.12, mood="talk", bust=True) + table(10, 200, 154) + screen(48, 154, 66, wc("邮件", 48, 122, 28)) + wd("咖啡", 174, 155, 26) + person(NI, 250, 197, 1.12)
             + say(222, 42, 128, 62, 246, 92, clock(186, 42, 22, 2) + meeting(246, 48, .82)) + at("会议", 246, 42, 40, 32))
 
 
 def h3_05_3():
     """打开了，我发到你电脑上了！ / 中午请你喝咖啡！"""
     opened = path("M222 92L246 74L270 92V120H222Z", "#CFE0F0", 1.8) + rect(228, 82, 36, 26, WHITE, 1, 1.4) + line("M234 89H258M234 95H258M234 101H250", 1.6, GREY) + path("M222 92L246 110L270 92V120H222Z", "#DCE8F2", 1.8)
-    return (_office() + person("liuxiaolu", 62, 197, 1.12, arm="cheer", mood="happy") + person(NI, 154, 208, 1.12, bust=True) + table(112, 330, 154) + screen(246, 154, 116, opened + TICK(278, 100, .8))
+    return (office() + person("liuxiaolu", 62, 197, 1.12, arm="cheer", mood="happy") + person(NI, 154, 208, 1.12, bust=True) + table(112, 330, 154) + screen(246, 154, 116, opened + TICK(278, 100, .8))
             + say(146, 44, 62, 50, 152, 100, wc("咖啡", 146, 44, 36)) + at("完成 解决", 246, 98, 54, 36))
 
 
@@ -55,7 +34,7 @@ def h3_05_4():
 
 def h3_05_5():
     """你现在忙不忙？我有件事想请你帮忙。 / 不忙，你说吧。"""
-    return (_office() + person("liuxiaolu", 252, 197, 1.12, arm="phone", mood="worry") + held("liuxiaolu", 252) + person(NI, 112, 208, 1.12, arm="wave", bust=True) + table(10, 206, 154) + wd("电脑", 46, 155, 50) + wd("书", 176, 155, 40)
+    return (office() + person("liuxiaolu", 252, 197, 1.12, arm="phone", mood="worry") + held("liuxiaolu", 252) + person(NI, 112, 208, 1.12, arm="wave", bust=True) + table(10, 206, 154) + wd("电脑", 46, 155, 50) + wd("书", 176, 155, 40)
             + say(200, 44, 56, 44, 236, 86, sign("！", 200, 55, 30, SEAL)) + at("同事", 252, 132, 44, 64))
 
 
@@ -78,13 +57,13 @@ def h3_05_7():
 def h3_05_8():
     """会开完以后，你能给我打个电话吗？ / 会一结束我就给你打电话。"""
     door = rect(16, 26, 84, 126, WOOD_D, 2) + rect(23, 33, 70, 119, "#7E3B2A", 1) + rect(30, 40, 56, 26, WHITE, 2, 1.4) + sign("会议室", 58, 59, 16, INK)
-    return (_halves(_work(-4, 188) + door + clock(134, 38, 22, 3), _cosy(180, 190)) + person(NI, 136, 197, 1.05, arm="phone") + held(NI, 136, 1.05) + window(198, 14, 50, 54) + person("liuxiaolu", 274, 197, 1.12, arm="phone", mood="happy") + held("liuxiaolu", 274)
+    return (halves(work(-4, 188) + door + clock(134, 38, 22, 3), cosy(180, 190)) + person(NI, 136, 197, 1.05, arm="phone") + held(NI, 136, 1.05) + window(198, 14, 50, 54) + person("liuxiaolu", 274, 197, 1.12, arm="phone", mood="happy") + held("liuxiaolu", 274)
             + person("mom", 328, 197, .98, arm="hold", mood="smile", hold=wc("茶", 0, 0, 26)) + at("结束", 58, 92, 46, 62) + at("行", 274, 120, 38, 50))
 
 
 def h3_05_p1():
     """门打不开。"""
-    return (room("#E9E3D6", "#CFC4B2") + _porch(176, 104) + person("wangdan", 142, 197, 1.2, arm="point", mood="worry") + bars(254, 92, 1.3) + rect(258, 104, 16, 14, SUN, 2, 1.8) + line("M261 104V98Q266 92 271 98V104", 2.6))
+    return (room("#E9E3D6", "#CFC4B2") + porch(176, 104) + person("wangdan", 142, 197, 1.2, arm="point", mood="worry") + bars(254, 92, 1.3) + rect(258, 104, 16, 14, SUN, 2, 1.8) + line("M261 104V98Q266 92 271 98V104", 2.6))
 
 
 def h3_05_p2():
@@ -100,12 +79,6 @@ def h3_05_p3():
 
 
 # ---------------------------------------------------------------- 6 Memperbaiki layar HP
-def big_phone(cx, cy, w=56, body="", broken=False):
-    h = w * 1.7
-    s = rect(cx - w / 2, cy - h / 2, w, h, INK, 8) + rect(cx - w / 2 + 4, cy - h / 2 + 8, w - 8, h - 16, "#B9C3CC" if broken else "#DCE8F2", 2, 1) + body
-    if broken:
-        s += tr(line("M-8 -8L-22 -32M-8 -8L20 -34M-8 -8L22 6M-8 -8L6 34M-8 -8L-22 14M4 -22L16 -4M-18 2L-2 16", 1.8), cx, cy, w / 56)
-    return s
 
 
 def _repair(sg="手机"):
@@ -186,13 +159,6 @@ def h3_06_p3():
 # ---------------------------------------------------------------- 7 Ulang tahun & beli hadiah
 def tea_box(cx, base, s=1.0, fill=JADE):
     return tr(rect(-17, -40, 34, 40, fill, 3) + rect(-19, -46, 38, 8, fill, 2) + circ(0, -19, 12, WHITE, 1.4) + sign("茶", 0, -13, 17, INK), cx, base, s)
-
-
-def cake(cx, base, w=60, candle=True, body=""):
-    """a birthday cake, two layers"""
-    k = w / 60
-    c = "".join(line(f"M{x} -40v-10", 2.6, INDIGO) + ell(x, -54, 2.2, 3.4, SUN, 1) for x in (-10, 0, 10)) if candle else ""
-    return tr(ell(0, 0, 38, 6, WHITE, 1.8) + path("M-30 -2V-20Q0 -13 30 -20V-2Q0 6 -30 -2Z", "#F6D9C8", 1.8) + ell(0, -20, 30, 6, WHITE, 1.8) + path("M-20 -20V-36Q0 -30 20 -36V-20Q0 -14 -20 -20Z", PINK, 1.8) + ell(0, -37, 20, 5, WHITE, 1.8) + c + body, cx, base, k)
 
 
 def party_boy(x, y, s=1.0):
@@ -289,11 +255,6 @@ def h3_07_p3():
 def _library():
     row = lambda x, y, n: "".join(rect(x + i * 10.4, y + (i % 3) * 3, 9, 34 - (i % 3) * 3, c, 1, 1.2) for i, c in zip(range(n), (SEAL, INDIGO, SUN, JADE, PURPLE, OCHRE, WHITE, SEAL, INDIGO, JADE)))
     return room("#F1E9DA", "#D8C4A0") + rect(14, 50, 110, 92, WOOD_D, 2) + row(18, 56, 10) + line("M14 94H124", 2.4) + row(18, 102, 10) + rect(14, 10, 110, 32, INDIGO, 3) + sign("图书馆", 69, 34, 24)
-
-
-def skyline(x, y, s=1.0):
-    return tr("".join(rect(a, -h, w, h, c, 1, 1.6) + "".join(rect(a + 4 + i * 8, -h + 6 + r * 10, 4, 5, SUN, 0, .6) for i in range(int((w - 4) // 8)) for r in range(int((h - 8) // 10))) for a, w, h, c in
-                      ((0, 20, 40, INDIGO), (20, 24, 62, "#4A5F86"), (44, 18, 48, INDIGO), (62, 24, 74, "#4A5F86"), (86, 20, 36, INDIGO))), x, y, s)
 
 
 def h3_08_1():

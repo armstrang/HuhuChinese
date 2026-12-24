@@ -1,28 +1,26 @@
-"""Pieces the story pictures share (panels.py and one panels_h<level>.py per level): rooms, windows, boards, clocks,
-tables, speech and thought bubbles, price tags. 360 x 200 units; people stand with their feet near y = 197.
+"""Rooms, windows, boards, clocks, tables, speech and thought bubbles, price tags, and the places of the words. 360 x 200
+units; people stand with their feet near y = 197.
 
-[at] notes where a word is seen while a picture is drawn: `make_art.py --marks h1-01` prints the chapter's `mark:` lines
-for content/lesson, so the ring always sits on the thing that was drawn."""
+[at] notes where a word is seen while a picture is drawn: `story_pics.py marks h1-01` writes the chapter's `mark:` lines
+into content/lesson, so the ring always sits on the thing that was drawn."""
 
 import functools
 import json
 import math
 import os
 
-from .ink import (INK, WHITE, SEAL, INDIGO, OCHRE, JADE, SUN, WOOD, WOOD_D, SKYW, GREY, GREY_L, LEAF, ORANGE, circ, ell, rect,
+from ..ink import (INK, WHITE, SEAL, INDIGO, OCHRE, JADE, SUN, WOOD, WOOD_D, SKYW, GREY, GREY_L, LEAF, ORANGE, circ, ell, rect,
                   path, line, flat, dot, tr)
-from . import cast
-from .wordbase import W
-from .panels import PW, PH, SKY, sign, area
+from .. import cast
+from ..wordbase import W
+from .base import PW, PH, SKY, sign, area
 
 MARKS = []  # (word, x, y, rx, ry, own) of the picture being drawn
 
 
 # words one can't point at: their picture is shown whole, a ring on one thing in it would teach the wrong meaning
-PLAIN = set("""要求 需要 而且 注意 应该 担心 如果 刚刚 记 后来 同意 半天 好久 放心 把 安全 收 受 一般 接 遇到 突然 愿意 参加 行 明白 回答 一定 小心 发现 奇怪
-    打算 出生 的话 除了 热情 过节 或者 主要 讲 帮助 关于 文化 常 急 忘记 刚 刚才 比较 决定 节 提高 水平 方便 马上 当然 只能 怎么办 可是 着急 变 变化 只要 特别 最好 只是 一直 以前
-    别的 差不多 终于 听说 声 一边 最近 健康 习惯 办法 才 坚持 完成 解决 结束 大概 合适 还 为 开心 生气 地点 急
-    寿命 长寿 中旬 才能 保健 古迹 打动 日后 往后 母 外交 学会 当初 前景 文科 严 层面 平方 平方米 秩序 文明 事务 恰好 一向 回头 迈 明明 畅通 至于 虽 好不 率 十足 场景 清晰 通用 即便 就算 特意 以便 设想 策划 未必""".split())
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "plain_words.txt"), encoding="utf-8") as _f:
+    PLAIN = set(_f.read().split())
 
 
 def at(word, x=None, y=None, rx=None, ry=None, own=False):
@@ -58,7 +56,7 @@ def _box(h):
         import io
         import cairosvg
         from PIL import Image
-        from .ink import svg
+        from ..ink import svg
         im = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg(unseen(W[h]), 128, 128, bg="").encode(), output_width=512)))
         b = im.getchannel("A").point(lambda v: 255 if v > 90 else 0).getbbox()  # the soft shadow does not count
         _boxes()[h] = [round(v / 4, 1) for v in b]

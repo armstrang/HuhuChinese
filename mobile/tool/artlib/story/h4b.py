@@ -1,6 +1,6 @@
-"""HSK 4, chapters 6 to 10 (see panels_h4a.py)"""
+"""HSK 4, chapters 6 to 10"""
 
-from .sets import *  # noqa: F401,F403
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 6 Penerbangan tertunda
@@ -127,10 +127,6 @@ def h4_07_4():
     return room("#E8EEF2", "#CFC9C0") + panel(66, 14, 228, 56, "".join(star(98 + i * 41, 42, 1.7) for i in range(5))) + person(NI, 180, 197, 1.12, arm="cheer") + person("liuxiaolu", 268, 197, 1.05, mood="happy", arm="wave") + bagged(48, 197, 1.0) + rect(82, 176, 40, 21, WHITE, 3, 1.8) + rect(79, 170, 46, 8, GREY_L, 3, 1.8) + rect(130, 180, 32, 17, WATER, 3, 1.8) + path("M138 180Q136 164 146 162Q144 170 154 168Q156 176 153 180Z", WHITE, 1.6) + at("盒子", 102, 183, 26, 16) + at("纸巾", 146, 178, 20, 20)
 
 
-def _dumpling(**kw):
-    return room("#F9EBDA", "#E3C9A3") + rect(20, 10, 108, 34, SEAL, 3) + sign("饺子店", 74, 35.5, 26) + desk("woman", 76, (6, 158), **kw)
-
-
 def h4_07_5():
     """您想点什么？ / 我要两份饺子和一碗汤，送到公司。"""
     soup = lambda x, y, w: wd("碗", x, y, w) + line(f"M{x - 6} {y - w * .62:.0f}q4 -6 0 -11M{x + 5} {y - w * .62:.0f}q4 -6 0 -11", 2, GREY)
@@ -224,10 +220,6 @@ def h4_08_8():
     """那明天早上六点半，我们在小区大门口见。 / 一定准时到。"""
     gate = rect(110, 48, 14, 102, WOOD_D, 2) + rect(236, 48, 14, 102, WOOD_D, 2) + rect(98, 30, 164, 32, SEAL, 4) + sign("小区", 180, 55, 25)
     return outside("#F6E1C8", "#E3DACB") + sun(38, 40, 11) + building(4, 150, 70, 78, "", "#E7D8C2", WOOD_D) + building(286, 150, 70, 92, "", "#D9E3EC", INDIGO) + gate + clock(180, 98, 24, 6, 30) + person("elder", 124, 197, 1.05, arm="wave", mood="happy") + person(NI, 238, 197, 1.05, arm="wave", flip=True)
-
-
-def barbell(cx, cy, w=110):
-    return line(f"M{cx - w / 2} {cy}H{cx + w / 2}", 5, GREY) + "".join(rect(cx + d * w / 2 - 5, cy - h / 2, 10, h, INK, 3, 1) for d, h in ((-1, 44), (1, 44), (-.8, 32), (.8, 32)))
 
 
 def h4_08_p1():

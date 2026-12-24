@@ -1,12 +1,7 @@
-"""HSK 1: ten chapters in pictures (see panels.py). The story: 你's first month in a new city. 王丹 sits next to you in class,
+"""HSK 1: ten chapters in pictures. The story: 你's first month in a new city. 王丹 sits next to you in class,
 苏海蜜 takes you to eat, 刘晓露 and 艾娜 become friends; Huhu takes a turn now and then."""
 
-from .ink import (INK, WHITE, SEAL, INDIGO, JADE, OCHRE, SUN, ORANGE, PURPLE, WOOD, WOOD_D, SKYW, WATER, GREY_L, LEAF, PINK, circ,
-                  ell, rect, path, line, flat, dot, tr)
-from .cast import person, huhu, CAST
-from .panels import NI, SKY, WALK, GRASS, PW, sign, area, arrow, suitcase, houses, pavement
-from .stagekit import (at, unseen, wd, wc, room, outside, sun, moon, cloud, drops, flakes, window, board, clock, table, counter, building,
-                       tree, say, think, ask, heart, cross, tag, lantern, chair, book)
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 1 Perkenalan diri
@@ -327,6 +322,3 @@ def h1_05_p3():
              f'stroke="{INK}" stroke-width="2.4" stroke-dasharray="5 6"/></g>')
     return (room("#F6EBDD") + window(20, 20, 56, 60) + person("aina", 130, 197, 1.25, arm="down", mood="worry") + ghost + cross(286, 116, 10)
             + at("弟弟", 250, 156, 30, 44))
-
-
-from . import panels_h1b  # noqa: E402,F401

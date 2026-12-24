@@ -1,8 +1,6 @@
-"""HSK 4, chapters 16 to 20 (see panels_h4a.py)"""
+"""HSK 4, chapters 16 to 20"""
 
-from .sets import *  # noqa: F401,F403
-from .panels_h4a import panda
-from .panels_h4c import mug
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 16 Reuni teman kelas memasak
@@ -33,13 +31,9 @@ def h4_16_4():
     return _campus() + day(164, 36, "三", 46, 46, on=True) + person("suhaimi", 96, 197, 1.12, arm="phone", mood="talk") + held("suhaimi", 96) + person(NI, 234, 197, 1.12, arm="point") + phone + at("通知", 306, 74, 32, 30) + at("邀请", 306, 86, 36, 48) + at("联系", 96, 128, 44, 60)
 
 
-def _party():
-    return room("#F9E6DA", "#E0C3A2") + lantern(40) + lantern(320)
-
-
 def h4_16_5():
     """好久不见！你一点儿都没有变，还是那么年轻！ / 你也是！我们已经两年没有见了吧，你现在在哪儿工作？"""
-    return _party() + person("woman", 122, 197, 1.2, arm="cheer", mood="laugh") + person(NI, 226, 197, 1.2, arm="wave", flip=True) + table(286, 366, 156) + wd("鱼", 326, 156, 48) + star(174, 60, 1.1)
+    return party() + person("woman", 122, 197, 1.2, arm="cheer", mood="laugh") + person(NI, 226, 197, 1.2, arm="wave", flip=True) + table(286, 366, 156) + wd("鱼", 326, 156, 48) + star(174, 60, 1.1)
 
 
 def h4_16_6():
@@ -57,7 +51,7 @@ def h4_16_7():
 
 def h4_16_8():
     """真想回到那时候！那我们留个电话，以后周末常联系，好吗？ / 你下次出差来我们城市一定要找我！"""
-    return _party() + person("woman", 108, 197, 1.2, arm="point", mood="happy") + person(NI, 252, 197, 1.2, arm="point", flip=True) + big_phone(166, 100, 30, folk(166, 106, .8, SEAL)) + big_phone(196, 100, 30, folk(196, 106, .8, JADE)) + ringing(222, 52) + tr(ringing(0, 0), 140, 52, 1, flip=True)
+    return party() + person("woman", 108, 197, 1.2, arm="point", mood="happy") + person(NI, 252, 197, 1.2, arm="point", flip=True) + big_phone(166, 100, 30, folk(166, 106, .8, SEAL)) + big_phone(196, 100, 30, folk(196, 106, .8, JADE)) + ringing(222, 52) + tr(ringing(0, 0), 140, 52, 1, flip=True)
 
 
 def h4_16_p1():
@@ -143,9 +137,6 @@ def h4_17_p3():
 
 
 # ---------------------------------------------------------------- 18 Memilih film Jumat malam
-def film(x, y, w, h, body, t=""):
-    """a poster on the cinema wall"""
-    return rect(x, y, w, h, INK, 3, 2) + rect(x + 5, y + 5, w - 10, h - 10, "#F3E3C9", 1, 1) + body + (rect(x + 5, y + h - 25, w - 10, 20, INK, 0, .01) + sign(t, x + w / 2, y + h - 9, 15, WHITE) if t else "")
 
 
 def _cinema(t="电影"):
@@ -306,10 +297,6 @@ def h4_19_p3():
     """快吃，否则菜就冷了。"""
     steam = "".join(line(f"M{x} 108q5 -7 0 -14", 2.4, GREY) for x in (230, 246, 262))
     return room("#FBEEDC", "#E0CBA8") + lantern(46) + person("gma", 96, 208, 1.2, arm="point", mood="talk", bust=True) + person("wangdan", 186, 208, 1.2, arm="phone", mood="smile", bust=True) + handset(197, 105) + table(40, 336, 154) + wd("鱼", 246, 154, 56) + wd("米饭", 298, 154, 32) + steam + flake6(306, 60)
-
-
-def flake6(cx, cy, r=17):
-    return line("".join(f"M{cx + r * math.cos(a):.1f} {cy + r * math.sin(a):.1f}L{cx - r * math.cos(a):.1f} {cy - r * math.sin(a):.1f}" for a in (0, math.pi / 3, 2 * math.pi / 3)), 4, WATER) + "".join(circ(cx + r * math.cos(a), cy + r * math.sin(a), 3.2, WATER, 1) for a in (i * math.pi / 3 for i in range(6)))
 
 
 # ---------------------------------------------------------------- 20 Laptop kerja

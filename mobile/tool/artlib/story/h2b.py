@@ -1,43 +1,16 @@
-"""HSK 2, chapters 6 to 10 (see panels_h2.py)"""
+"""HSK 2, chapters 6 to 10"""
 
-from .ink import (INK, WHITE, SEAL, INDIGO, JADE, OCHRE, SUN, PURPLE, WOOD, WOOD_D, SKYW, WATER, GREY, GREY_L, circ, ell, rect, path, line,
-                  flat, dot, tr)
-from .cast import person
-from .panels import NI, WALK, GRASS, sign, area, arrow
-from .stagekit import (at, wd, wc, room, outside, sun, moon, cloud, drops, window, board, clock, table, counter, building, tree, say, think, ask,
-                       heart, cross, tag, unseen)
-from .panels_h1b import _notes, _singer
-from .panels_h2 import SUNNY, note, TWENTY
-
-
-def bolt(cx, cy, s=1.0):
-    """pain"""
-    return tr(path("M-3 -12L8 -12L2 -3L9 -3L-6 13L-1 1L-8 1Z", "#E2543C", 1.6), cx, cy, s)
-
-
-def bed(x, y, w=200, fill=INDIGO):
-    """a bed, its pillow on the left; returns (behind, over the sleeper)"""
-    return (rect(x, y - 62, 14, 62, WOOD_D, 4) + rect(x + w - 6, y - 44, 12, 44, WOOD_D, 4) + rect(x + 10, y - 38, w - 12, 28, WHITE, 4)
-            + ell(x + 46, y - 44, 30, 12, WHITE),
-            path(f"M{x + 74} {y - 40}Q{x + 80} {y - 58} {x + 104} {y - 56}L{x + w - 20} {y - 52}Q{x + w - 8} {y - 50} {x + w - 8} {y - 10}H{x + 74}Z", fill))
-
-
-def lying(k, x, y, mood="sleep", s=1.0):
-    return tr(person(k, 0, 0, 1.0, mood=mood, bust=True), x + 134, y - 41, s, rot=-90)
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 6 Membelikan obat sakit kepala
-def _pharmacy(sg="药店", goods=True):
-    shelf = rect(20, 92, 118, 6, WOOD_D, 1) + "".join(rect(26 + i * 18, 72 - (i % 2) * 5, 12, 20 + (i % 2) * 5, c, 2, 1.4) for i, c in
-                                                     enumerate((JADE, WHITE, SEAL, SUN, INDIGO, WHITE)))
-    return room("#E9F0EC", "#D7DDD6") + rect(30, 14, 92, 34, JADE, 3) + sign(sg, 76, 40, 25) + (shelf if goods else "")
 
 
 def h2_06_1():
     """你哪儿不舒服？ / 不是我，是我朋友头疼。"""
     sick = unseen(lambda: person("suhaimi", 232, 104, .84, mood="worry", bust=True))
     wash = rect(306, 34, 46, 118, WOOD_D, 2) + wc("洗手间", 329, 70, 34)
-    return (_pharmacy() + person("doctor", 78, 208, 1.12, mood="talk", bust=True) + counter(10, 160, 154) + wash
+    return (pharmacy() + person("doctor", 78, 208, 1.12, mood="talk", bust=True) + counter(10, 160, 154) + wash
             + say(232, 44, 92, 76, 236, 94, sick + bolt(262, 26, .9) + bolt(202, 26, .9)) + person(NI, 236, 197, 1.12)
             + at("头 疼", 232, 36, 48, 36) + at("药店", 76, 31, 54, 24) + at("洗手间", 329, 92, 28, 64) + at("身体", 232, 44, 50, 42))
 
@@ -57,7 +30,7 @@ def h2_06_3():
     for i, ic in enumerate((sun(166, 34, 7), sun(230, 34, 10), moon(292, 34, 10))):
         plan += ic + pill(156 + i * 64, 68) + pill(176 + i * 64, 68)
     plan += line("M198 18V84M262 18V84", 1.2)
-    return (_pharmacy(goods=False) + plan + person("doctor", 82, 208, 1.12, arm="point", mood="talk", bust=True) + wd("药", 160, 153, 40)
+    return (pharmacy(goods=False) + plan + person("doctor", 82, 208, 1.12, arm="point", mood="talk", bust=True) + wd("药", 160, 153, 40)
             + counter(10, 230, 154) + person(NI, 290, 197, 1.08, arm="wave", flip=True) + at("药 拿", 160, 134, 28, 28) + at("每", 230, 52, 98, 44) + at("记得 手", 262, 110, 22))
 
 
@@ -144,7 +117,7 @@ def h2_07_p1():
 
 def h2_07_p2():
     phones = line("M190 86Q190 62 212 62Q234 62 234 86", 4) + rect(185, 84, 10, 16, SEAL, 4, 1.6) + rect(229, 84, 10, 16, SEAL, 4, 1.6)
-    return (room("#E9DFF0") + person("suhaimi", 104, 197, 1.2, arm="point", mood="talk") + person("aina", 212, 197, 1.3, mood="happy") + phones + _notes(292, 58, 1.2) + _notes(48, 52, 1.0))
+    return (room("#E9DFF0") + person("suhaimi", 104, 197, 1.2, arm="point", mood="talk") + person("aina", 212, 197, 1.3, mood="happy") + phones + notes(292, 58, 1.2) + notes(48, 52, 1.0))
 
 
 def h2_07_p3():
@@ -165,14 +138,10 @@ def h2_08_1():
             + say(248, 46, 150, 78, 216, 94, run + wc("游泳", 284, 48, 62)) + at("跑步 跑", 208, 46, 34, 36) + at("游泳 游", 284, 48, 38, 32) + at("运动", 66, 31, 54, 24))
 
 
-def _pool(x, y, w, h):
-    return rect(x, y, w, h, WATER, 6) + "".join(line(f"M{x + 10 + (r % 2) * 10} {y + 14 + r * 14}q8 -6 16 0t16 0t16 0" + ("t16 0t16 0" if w > 120 else ""), 1.8, WHITE) for r in range(int((h - 10) // 14)))
-
-
 def h2_08_2():
     """这儿可以跑步，也可以游泳。一个月两百块。 / 不贵。"""
     mill = rect(30, 162, 92, 10, INK, 4) + line("M112 162L122 96H98", 4.4) + rect(90, 88, 26, 12, SKYW, 2, 1.6)
-    return (_gym() + tag("一个月两百块", 252, 32, 20) + mill + person("suhaimi", 66, 164, .92, arm="wave", mood="happy") + _pool(152, 104, 194, 64)
+    return (_gym() + tag("一个月两百块", 252, 32, 20) + mill + person("suhaimi", 66, 164, .92, arm="wave", mood="happy") + pool(152, 104, 194, 64)
             + person("wangdan", 214, 195, .94, arm="wave", mood="happy", bust=True) + rect(156, 134, 186, 30, WATER, 0, .01) + line("M166 146q8 -6 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0M176 158q8 -6 16 0t16 0t16 0t16 0t16 0t16 0", 1.8, WHITE)
             + at("等"))
 
@@ -192,13 +161,6 @@ def h2_08_4():
             + say(272, 44, 92, 38, 238, 86, text="太好了", size=23))
 
 
-BALL = circ(0, 0, 17, WHITE) + path("M0 -9L9 -2L5 8H-5L-9 -2Z", INK, 1) + line("M0 -9V-17M9 -2L16 -5M5 8L10 15M-5 8L-10 15M-9 -2L-16 -5", 1.6)
-
-
-def _no(cx, cy, r=24):
-    return circ(cx, cy, r, "none", 0.1) + f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{SEAL}" stroke-width="5.4"/>' + line(f"M{cx - r * .7:.0f} {cy - r * .7:.0f}L{cx + r * .7:.0f} {cy + r * .7:.0f}", 5.4, SEAL)
-
-
 def h2_08_p1():
     goal = line("M250 152V84H350V152", 4.4, WHITE) + line("M250 152V84H350V152", 1.4) + line("M266 84V152M282 84V152M298 84V152M314 84V152M330 84V152M250 100H350M250 118H350M250 136H350", .8, GREY)
     return (outside(SUNNY, GRASS) + sun(40, 34, 11) + goal + person("kid", 210, 197, 1.5, arm="cheer", mood="happy") + person("suhaimi", 92, 197, 1.2, arm="cheer", mood="happy") + tr(BALL, 154, 180)
@@ -207,7 +169,7 @@ def h2_08_p1():
 
 def h2_08_p2():
     return (outside() + building(200, 150, 150, 116, "医院") + wc("篮球", 120, 176, 32) + person("teeng", 78, 197, 1.35, arm="hold", mood="worry")
-            + rect(130, 32, 60, 60, WHITE, 6) + wc("篮球", 160, 62, 34) + _no(160, 62, 24) + line("M160 92V152", 4, GREY) + at("篮球 打", 160, 62, 34))
+            + rect(130, 32, 60, 60, WHITE, 6) + wc("篮球", 160, 62, 34) + forbid(160, 62, 24) + line("M160 92V152", 4, GREY) + at("篮球 打", 160, 62, 34))
 
 
 def h2_08_p3():
@@ -268,8 +230,6 @@ def h2_09_p3():
 
 
 # ---------------------------------------------------------------- 10 Tas tertinggal di kafe
-def black_bag(cx, base, s=1.0):
-    return tr(path("M-11 -34Q-11 -50 0 -50Q11 -50 11 -34", "none", 3.4 / s) + path("M-26 -36H26L23 0H-23Z", "#3A3432", 2 / s) + rect(-7, -26, 14, 9, SUN, 2, 1.4 / s), cx, base, s)
 
 
 def _cafe():
@@ -305,19 +265,14 @@ def h2_10_4():
             + person("aina", 292, 197, 1.08, arm="wave", mood="happy", flip=True) + at("里面", 180, 114, 58, 30) + at("本子", 152, 92, 21, 24) + at("笔", 182, 88, 21, 24))
 
 
-def _then(a, b, who):
-    """first a, then b"""
-    return room("#F6EBDD") + rect(14, 12, 134, 92, WHITE, 8) + a + rect(212, 12, 134, 92, WHITE, 8) + b + arrow("M156 58H200M188 44L202 58L188 72", 7) + who
-
-
 def h2_10_p1():
-    return _then(building(34, 94, 94, 72, "学校"), wc("家", 279, 58, 72), person("wangdan", 180, 198, .92, arm="wave", mood="happy") + wd("书包", 226, 196, 28)
+    return then(building(34, 94, 94, 72, "学校"), wc("家", 279, 58, 72), person("wangdan", 180, 198, .92, arm="wave", mood="happy") + wd("书包", 226, 196, 28)
                  + at("书包", 226, 178, 24))
 
 
 def h2_10_p2():
-    return _then(wc("碗", 81, 58, 76), wc("睡觉", 279, 58, 88), person("suhaimi", 180, 198, .88, mood="sleep"))
+    return then(wc("碗", 81, 58, 76), wc("睡觉", 279, 58, 88), person("suhaimi", 180, 198, .88, mood="sleep"))
 
 
 def h2_10_p3():
-    return _then(wc("家", 81, 58, 72), wc("手机", 268, 58, 64) + line("M294 36q9 22 0 44M304 28q14 30 0 60", 3, SEAL), person("aina", 180, 198, .92, arm="phone", mood="talk"))
+    return then(wc("家", 81, 58, 72), wc("手机", 268, 58, 64) + line("M294 36q9 22 0 44M304 28q14 30 0 60", 3, SEAL), person("aina", 180, 198, .92, arm="phone", mood="talk"))

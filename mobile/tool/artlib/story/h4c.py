@@ -1,7 +1,6 @@
-"""HSK 4, chapters 11 to 15 (see panels_h4a.py)"""
+"""HSK 4, chapters 11 to 15"""
 
-from .sets import *  # noqa: F401,F403
-from .panels_h4a import _bankhall, _flat5
+from .kit import *  # noqa: F401,F403
 
 
 # ---------------------------------------------------------------- 11 Negosiasi perpanjangan sewa
@@ -74,59 +73,50 @@ def h4_11_p3():
 
 
 # ---------------------------------------------------------------- 12 Salah kirim
-def mug(cx, base, w=20, fill=WHITE):
-    return tr(rect(-9, -20, 18, 20, fill, 2, 1.8) + path("M9 -16Q17 -16 17 -10Q17 -4 9 -4", "none", 2.6), cx, base, w / 20)
-
-
-BLK = "#3A3432"
-
-
-def _svc(x0=200):
-    return area(x0, -4, 370 - x0, 154, "#FBF0DC") + area(x0, 150, 370 - x0, 60, "#DDCBAA") + line(f"M{x0} 150H360", 1.6)
 
 
 def h4_12_1():
     """您刚收到的东西有什么问题？ / 我订的是二十个白色的杯子，但是收到的全是黑色的。"""
-    return halves(work(-4, 206), _svc(), 200) + carton(150, 196, .9, open_=True) + "".join(mug(x, y, 17, BLK) for x, y in ((128, 160), (148, 158), (168, 160))) + person(NI, 66, 197, 1.12, arm="phone") + held(NI, 66) + say(100, 42, 128, 56, 72, 92, mug(56, 56, 22) + TICK(80, 44, .7) + mug(116, 56, 22, BLK) + cross(148, 44, 9)) + operator(282) \
+    return halves(work(-4, 206), svc(), 200) + carton(150, 196, .9, open_=True) + "".join(mug(x, y, 17, BLK) for x, y in ((128, 160), (148, 158), (168, 160))) + person(NI, 66, 197, 1.12, arm="phone") + held(NI, 66) + say(100, 42, 128, 56, 72, 92, mug(56, 56, 22) + TICK(80, 44, .7) + mug(116, 56, 22, BLK) + cross(148, 44, 9)) + operator(282) \
         + at("错误", 122, 44, 34, 28) + at("全", 148, 148, 38, 24)
 
 
 def h4_12_2():
     """请问您能把杯子的照片发给我看一下吗？ / 寄东西的钱谁出？"""
     pic = area(74, 34, 52, 62, "#F1EBDF") + mug(88, 82, 16, BLK) + mug(110, 82, 16, BLK) + mug(99, 60, 16, BLK)
-    return halves(work(-4, 206), _svc(), 200) + big_phone(100, 66, 62, pic) + arrow("M142 60Q172 40 214 58M199 46L216 59L200 70", 6) + person(NI, 44, 197, 1.05, arm="point") + operator(290) + person("liuxiaolu", 156, 197, .98, mood="smile") + at("发送", 178, 52, 46, 24) + at("寄")
+    return halves(work(-4, 206), svc(), 200) + big_phone(100, 66, 62, pic) + arrow("M142 60Q172 40 214 58M199 46L216 59L200 70", 6) + person(NI, 44, 197, 1.05, arm="point") + operator(290) + person("liuxiaolu", 156, 197, .98, mood="smile") + at("发送", 178, 52, 46, 24) + at("寄")
 
 
 def h4_12_3():
     """寄东西的钱都由我们出。 / 帮我重新发白色的杯子。"""
-    return halves(work(-4, 206), _svc(), 200) + person(NI, 66, 197, 1.12, arm="phone") + held(NI, 66) + say(110, 44, 140, 64, 74, 94, mug(60, 58, 24) + arrow("M94 46H110M102 38L110 46L102 54", 4) + day(142, 44, "五", 40, 42, on=True)) + operator(282) + tr(wc("钱", 0, 0, 34), 234, 44) + at("重新", 68, 48, 26) + at("由 麻烦")
+    return halves(work(-4, 206), svc(), 200) + person(NI, 66, 197, 1.12, arm="phone") + held(NI, 66) + say(110, 44, 140, 64, 74, 94, mug(60, 58, 24) + arrow("M94 46H110M102 38L110 46L102 54", 4) + day(142, 44, "五", 40, 42, on=True)) + operator(282) + tr(wc("钱", 0, 0, 34), 234, 44) + at("重新", 68, 48, 26) + at("由 麻烦")
 
 
 def h4_12_4():
     """明天就能到。另外送您一张下次可以少付二十块的卡，作为我们的道歉。"""
     c = rect(228, 14, 122, 52, SUN, 5) + rect(233, 19, 112, 42, WHITE, 3, 1.4) + sign("少付二十块", 289, 46, 20, SEAL)
-    return halves(work(-4, 206), _svc(), 200) + courier(138, arm="point", mood="happy", flip=True) + carton(82, 128, .8) + mug(82, 80, 20) + person(NI, 40, 197, 1.05, arm="wave") + c + operator(282, "smile") + at("快递", 112, 130, 62, 68) + at("道歉", 289, 40, 66, 30) + at("作为 祝 顺利")
+    return halves(work(-4, 206), svc(), 200) + courier(138, arm="point", mood="happy", flip=True) + carton(82, 128, .8) + mug(82, 80, 20) + person(NI, 40, 197, 1.05, arm="wave") + c + operator(282, "smile") + at("快递", 112, 130, 62, 68) + at("道歉", 289, 40, 66, 30) + at("作为 祝 顺利")
 
 
 def h4_12_5():
     """对这个杯子有什么想了解的吗？ / 我们公司要买二十个，可以便宜一点吗？"""
-    return halves(work(-4, 206), _svc(), 200) + person(NI, 70, 208, 1.12, bust=True) + table(6, 194, 154) + screen(142, 154, 84, mug(124, 128, 20) + sign("×20", 163, 124, 16, SEAL)) + say(70, 40, 74, 44, 72, 92, tag("便宜？", 70, 40, 16)) + person("man", 282, 208, 1.12, mood="talk", bust=True) + headset(282) + table(214, 352, 156) + mug(330, 156, 22) + at("顾客", 70, 126, 40, 40)
+    return halves(work(-4, 206), svc(), 200) + person(NI, 70, 208, 1.12, bust=True) + table(6, 194, 154) + screen(142, 154, 84, mug(124, 128, 20) + sign("×20", 163, 124, 16, SEAL)) + say(70, 40, 74, 44, 72, 92, tag("便宜？", 70, 40, 16)) + person("man", 282, 208, 1.12, mood="talk", bust=True) + headset(282) + table(214, 352, 156) + mug(330, 156, 22) + at("顾客", 70, 126, 40, 40)
 
 
 def h4_12_6():
     """您要白色的还是黑色的？ / 要白色的。上面能写我们公司的名字吗？"""
-    return halves(work(-4, 206), _svc(), 200) + person("man", 282, 208, 1.12, mood="talk", bust=True) + headset(282) + table(214, 352, 156) + say(282, 44, 124, 60, 282, 100, mug(242, 58, 24) + sign("？", 283, 54, 26, SEAL) + mug(318, 58, 24, BLK)) + person(NI, 60, 197, 1.12, arm="point") + mug(138, 112, 74) + sign("公司", 138, 84, 25, INDIGO)
+    return halves(work(-4, 206), svc(), 200) + person("man", 282, 208, 1.12, mood="talk", bust=True) + headset(282) + table(214, 352, 156) + say(282, 44, 124, 60, 282, 100, mug(242, 58, 24) + sign("？", 283, 54, 26, SEAL) + mug(318, 58, 24, BLK)) + person(NI, 60, 197, 1.12, arm="point") + mug(138, 112, 74) + sign("公司", 138, 84, 25, INDIGO)
 
 
 def h4_12_7():
     """写名字要多等两天。 / 你们保证星期五以前能到吗？"""
     ds = "".join(day(x, 36, t, 36, 38, on=t == "五") for x, t in zip((36, 76, 116, 160), "二三四五"))
-    return halves(work(-4, 206), _svc(), 200) + ds + person(NI, 92, 197, 1.05, arm="phone") + held(NI, 92, 1.05) + person("man", 282, 208, 1.12, mood="happy", arm="wave", bust=True) + headset(282) + table(214, 352, 156) + TICK(250, 60, 1.6) + at("保证", 256, 58, 30)
+    return halves(work(-4, 206), svc(), 200) + ds + person(NI, 92, 197, 1.05, arm="phone") + held(NI, 92, 1.05) + person("man", 282, 208, 1.12, mood="happy", arm="wave", bust=True) + headset(282) + table(214, 352, 156) + TICK(250, 60, 1.6) + at("保证", 256, 58, 30)
 
 
 def h4_12_8():
     """如果晚了，我们把钱全部还给您。 / 那我现在就买，麻烦早点寄给我。"""
-    return halves(work(-4, 206), _svc(), 200) + person("man", 282, 208, 1.12, mood="happy", bust=True) + headset(282) + table(214, 352, 156) + say(286, 44, 112, 56, 284, 100, wc("钱", 262, 44, 44) + arrow("M318 58Q330 36 304 32M316 24L303 32L311 44", 4)) + person(NI, 76, 197, 1.12, arm="point") + big_phone(140, 82, 64, mug(134, 76, 26) + TICK(130, 100, 1.1)) + at("全部", 262, 44, 30, 26)
+    return halves(work(-4, 206), svc(), 200) + person("man", 282, 208, 1.12, mood="happy", bust=True) + headset(282) + table(214, 352, 156) + say(286, 44, 112, 56, 284, 100, wc("钱", 262, 44, 44) + arrow("M318 58Q330 36 304 32M316 24L303 32L311 44", 4)) + person(NI, 76, 197, 1.12, arm="point") + big_phone(140, 82, 64, mug(134, 76, 26) + TICK(130, 100, 1.1)) + at("全部", 262, 44, 30, 26)
 
 
 def h4_12_p1():
@@ -211,40 +201,40 @@ def h4_13_p3():
 # ---------------------------------------------------------------- 14 Kartu bank hilang
 def h4_14_1():
     """我的银行卡丢了，昨天已经打电话停了，今天想办一张新卡。"""
-    return _bankhall() + desk("man", mood="talk") + person(NI, 214, 197, 1.12, arm="point", flip=True) + wd("护照", 166, 124, 26) + say(268, 44, 140, 62, 224, 92, wc("信用卡", 226, 44, 40) + cross(226, 46, 12) + arrow("M252 44H270M261 36L270 44L261 52", 4) + wc("信用卡", 302, 44, 44) + star(326, 26, .6)) + at("停", 226, 44, 32, 26) + at("线下", 76, 130, 72, 60)
+    return bankhall() + desk("man", mood="talk") + person(NI, 214, 197, 1.12, arm="point", flip=True) + wd("护照", 166, 124, 26) + say(268, 44, 140, 62, 224, 92, wc("信用卡", 226, 44, 40) + cross(226, 46, 12) + arrow("M252 44H270M261 36L270 44L261 52", 4) + wc("信用卡", 302, 44, 44) + star(326, 26, .6)) + at("停", 226, 44, 32, 26) + at("线下", 76, 130, 72, 60)
 
 
 def h4_14_2():
     """请写一下这张表。新卡还是用来发工资吗？ / 公司每个月把工资发到这张卡上。"""
-    return _bankhall() + desk("man", arm="point", mood="talk") + paper(142, 138, 36, 28, "", 3) + person(NI, 210, 197, 1.12) + say(264, 44, 164, 62, 218, 92, building(196, 70, 40, 46, "公司", "#E3ECF5", INDIGO, door=False) + arrow("M242 46H256M249 39L256 46L249 53", 3.4) + wc("钱", 280, 46, 34) + arrow("M300 46H312M305 39L312 46L305 53", 3.4) + wc("信用卡", 328, 46, 26)) + at("工资", 280, 46, 24) + at("现有")
+    return bankhall() + desk("man", arm="point", mood="talk") + paper(142, 138, 36, 28, "", 3) + person(NI, 210, 197, 1.12) + say(264, 44, 164, 62, 218, 92, building(196, 70, 40, 46, "公司", "#E3ECF5", INDIGO, door=False) + arrow("M242 46H256M249 39L256 46L249 53", 3.4) + wc("钱", 280, 46, 34) + arrow("M300 46H312M305 39L312 46L305 53", 3.4) + wc("信用卡", 328, 46, 26)) + at("工资", 280, 46, 24) + at("现有")
 
 
 def h4_14_3():
     """我帮您把手机银行和短信提醒一起办好吧，这样每次花钱都能马上看到。"""
     msg = rect(166, 34, 64, 24, "#CFE8D6", 5, 1.4) + sign("—50", 198, 51, 0.1, INK) + wc("钱", 182, 46, 18) + sign("50", 208, 52, 15, SEAL) + rect(166, 66, 64, 24, SKYW, 5, 1.4) + wc("钱", 182, 78, 18) + sign("20", 208, 84, 15, SEAL)
-    return _bankhall() + big_phone(198, 74, 78, msg) + desk("man", mood="happy", arm="point") + person(NI, 290, 197, 1.12, arm="point", flip=True) + at("短信 提醒", 198, 62, 42, 40) + at("获取 转发")
+    return bankhall() + big_phone(198, 74, 78, msg) + desk("man", mood="happy", arm="point") + person(NI, 290, 197, 1.12, arm="point", flip=True) + at("短信 提醒", 198, 62, 42, 40) + at("获取 转发")
 
 
 def h4_14_4():
     """请在这里按一个六位数的密码，不要用生日。 / 以后我会把卡和密码分开放。"""
     pad = rect(134, 12, 78, 78, INK, 6) + rect(141, 19, 64, 15, WHITE, 2, 1) + sign("＊＊＊＊＊＊", 173, 31, 9, INK) + "".join(rect(143 + (i % 3) * 21, 39 + (i // 3) * 16, 17, 12, GREY_L, 2, 1.1) for i in range(9))
-    return _bankhall() + pad + desk("man", mood="smile") + person(NI, 226, 197, 1.05, arm="wave") + say(286, 42, 116, 58, 238, 98, wc("信用卡", 258, 42, 36) + line("M286 20V64", 1.6, GREY) + paper(314, 42, 28, 36, "密码", 2))
+    return bankhall() + pad + desk("man", mood="smile") + person(NI, 226, 197, 1.05, arm="wave") + say(286, 42, 116, 58, 238, 98, wc("信用卡", 258, 42, 36) + line("M286 20V64", 1.6, GREY) + paper(314, 42, 28, 36, "密码", 2))
 
 
 def h4_14_5():
     """我的银行卡丢了。不管有没有人用过，我都想马上把它停了。"""
     left = area(-4, -4, 206, 154, "#EAF1EC") + area(-4, 150, 206, 60, "#D7DDD6") + line("M0 150H200", 1.6) + rect(12, 10, 84, 32, JADE, 3) + sign("超市", 54, 34.5, 23)
-    return halves(left, _svc(), 200) + person(NI, 92, 197, 1.12, arm="phone") + held(NI, 92) + say(148, 46, 78, 56, 104, 92, wc("信用卡", 136, 46, 38) + sign("？", 168, 55, 24, SEAL)) + wd("水果", 160, 196, 40) + bars(66, 96, 1.0) + person("man", 282, 208, 1.12, mood="worry", bust=True) + headset(282) + table(214, 352, 156) + at("不管 不便")
+    return halves(left, svc(), 200) + person(NI, 92, 197, 1.12, arm="phone") + held(NI, 92) + say(148, 46, 78, 56, 104, 92, wc("信用卡", 136, 46, 38) + sign("？", 168, 55, 24, SEAL)) + wd("水果", 160, 196, 40) + bars(66, 96, 1.0) + person("man", 282, 208, 1.12, mood="worry", bust=True) + headset(282) + table(214, 352, 156) + at("不管 不便")
 
 
 def h4_14_6():
     """请告诉我护照号码的最后四位。 / 三二五八。"""
-    return halves(area(-4, -4, 206, 154, "#EAF1EC") + area(-4, 150, 206, 60, "#D7DDD6") + line("M0 150H200", 1.6), _svc(), 200) + person(NI, 54, 197, 1.12, arm="phone") + held(NI, 54) + tr(rect(90, 34, 96, 66, "#7E2E1B", 4, 2) + rect(96, 40, 84, 54, WHITE, 2, 1.2) + circ(114, 58, 9, "#E7BE98", 1.4) + path("M100 82Q100 70 114 70Q128 70 128 82Z", INDIGO, 1.4) + line("M136 54H172M136 64H166", 2, GREY) + rect(133, 74, 42, 16, SUN, 2, .01) + sign("3258", 154, 87, 15, INK), 0, 0) + person("man", 282, 208, 1.12, mood="talk", bust=True) + headset(282) + table(214, 352, 156)
+    return halves(area(-4, -4, 206, 154, "#EAF1EC") + area(-4, 150, 206, 60, "#D7DDD6") + line("M0 150H200", 1.6), svc(), 200) + person(NI, 54, 197, 1.12, arm="phone") + held(NI, 54) + tr(rect(90, 34, 96, 66, "#7E2E1B", 4, 2) + rect(96, 40, 84, 54, WHITE, 2, 1.2) + circ(114, 58, 9, "#E7BE98", 1.4) + path("M100 82Q100 70 114 70Q128 70 128 82Z", INDIGO, 1.4) + line("M136 54H172M136 64H166", 2, GREY) + rect(133, 74, 42, 16, SUN, 2, .01) + sign("3258", 154, 87, 15, INK), 0, 0) + person("man", 282, 208, 1.12, mood="talk", bust=True) + headset(282) + table(214, 352, 156)
 
 
 def h4_14_7():
     """卡已经停了，请放心。您要重新办一张新卡吗？ / 需要。"""
-    return halves(area(-4, -4, 206, 154, "#EAF1EC") + area(-4, 150, 206, 60, "#D7DDD6") + line("M0 150H200", 1.6), _svc(), 200) + person("man", 282, 208, 1.12, mood="happy", bust=True) + headset(282) + table(214, 352, 156) + say(282, 44, 124, 58, 282, 100, wc("信用卡", 254, 44, 40) + forbid(254, 44, 20) + TICK(302, 46, 1.3)) + person(NI, 80, 197, 1.12, arm="phone") + held(NI, 80) + say(116, 44, 88, 56, 88, 92, wc("信用卡", 106, 46, 44) + star(140, 32, .8))
+    return halves(area(-4, -4, 206, 154, "#EAF1EC") + area(-4, 150, 206, 60, "#D7DDD6") + line("M0 150H200", 1.6), svc(), 200) + person("man", 282, 208, 1.12, mood="happy", bust=True) + headset(282) + table(214, 352, 156) + say(282, 44, 124, 58, 282, 100, wc("信用卡", 254, 44, 40) + forbid(254, 44, 20) + TICK(302, 46, 1.3)) + person(NI, 80, 197, 1.12, arm="phone") + held(NI, 80) + say(116, 44, 88, 56, 88, 92, wc("信用卡", 106, 46, 44) + star(140, 32, .8))
 
 
 def h4_14_8():
@@ -303,12 +293,12 @@ def h4_15_6():
 
 def h4_15_7():
     """你可以试试散步或者听听音乐，别老看手机。 / 好主意。"""
-    return _flat5() + person("liuxiaolu", 100, 197, 1.12, arm="point", mood="happy") + say(172, 42, 156, 62, 112, 92, tr(tree(0, 0, .56), 116, 70) + unseen(lambda: person(NI, 142, 70, .44, legs="walk")) + notes(180, 44, .9) + wc("手机", 226, 42, 36) + cross(226, 44, 11)) + person(NI, 280, 197, 1.12, arm="wave") + at("散步", 132, 46, 36, 30) + at("主意", 172, 42, 80, 36) + at("好处")
+    return flat5() + person("liuxiaolu", 100, 197, 1.12, arm="point", mood="happy") + say(172, 42, 156, 62, 112, 92, tr(tree(0, 0, .56), 116, 70) + unseen(lambda: person(NI, 142, 70, .44, legs="walk")) + notes(180, 44, .9) + wc("手机", 226, 42, 36) + cross(226, 44, 11)) + person(NI, 280, 197, 1.12, arm="wave") + at("散步", 132, 46, 36, 30) + at("主意", 172, 42, 80, 36) + at("好处")
 
 
 def h4_15_8():
     """这个周六早上八点我来接你，记得穿双舒服的鞋。 / 好的，再带点水和水果。"""
-    return _flat5() + day(122, 40, "六", 44, 44, on=True) + clock(180, 40, 22, 8) + person("liuxiaolu", 104, 197, 1.12, arm="wave", mood="happy") + person(NI, 226, 197, 1.12, arm="wave") + table(276, 354, 156) + wd("水", 292, 156, 18) + wd("水果", 326, 156, 34) + wd("鞋", 176, 197, 36) + wc("山", 296, 44, 66)
+    return flat5() + day(122, 40, "六", 44, 44, on=True) + clock(180, 40, 22, 8) + person("liuxiaolu", 104, 197, 1.12, arm="wave", mood="happy") + person(NI, 226, 197, 1.12, arm="wave") + table(276, 354, 156) + wd("水", 292, 156, 18) + wd("水果", 326, 156, 34) + wd("鞋", 176, 197, 36) + wc("山", 296, 44, 66)
 
 
 def h4_15_p1():

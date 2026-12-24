@@ -58,6 +58,7 @@ jobs:
         run: |
           npm install --silent --no-save --prefix mobile/tool acorn@8.15.0 > ci-out/assets.txt 2>&1
           python3 mobile/tool/make_assets.py >> ci-out/assets.txt 2>&1
+          python3 mobile/tool/make_art.py --check >> ci-out/assets.txt 2>&1  # the pictures and their marks match the drawings
 
       - name: Pub get
         id: pub
