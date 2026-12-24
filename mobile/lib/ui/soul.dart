@@ -328,7 +328,12 @@ class _SoulScreenState extends State<SoulScreen> {
                   sub: v == StatsView.main ? t.tabSoul : null,
                   onBack: () {
                     if (app.backHook != null && app.backHook!()) return;
-                    setState(() => app.soulTab = 0);
+                    if (app.screen == 'stats') {
+                      app.soulTab = 0;
+                      app.go('soul');
+                    } else {
+                      setState(() => app.soulTab = 0);
+                    }
                   },
                 ),
               ),

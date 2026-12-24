@@ -41,7 +41,7 @@ bool _asking = false;
 bool get _underWay {
   final r = app.runner.run;
   return app.inExam ||
-      const {'lesson', 'hkrun', 'shadowing'}.contains(app.screen) ||
+      const {'lesson', 'hkrun', 'shadowing', 'bctshadow'}.contains(app.screen) ||
       testRunning ||
       app.talkActive ||
       app.dailyTalkActive ||

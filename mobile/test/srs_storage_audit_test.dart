@@ -298,4 +298,49 @@ void main() {
       }
     }
   });
+
+  test('optimize() discards stale fit if clearLog() runs mid-flight; maybeOptimize() handles rollover cap', () async {
+    final store = Store(MemoryBackend());
+    store.open();
+    final words = [for (var i = 0; i < 6; i++) _word(1, i + 1, '词$i', 'ci$i', 'w$i')];
+    var clock = 10000;
+    final lm = LM(store, Vocab(words), random: LcgRandom(7), clock: () => clock, tzOffset: 0);
+    // Build >= minFit spaced reviews across multiple days so optimize() runs the runner.
+    for (var day = 0; day < 25; day++) {
+      clock = 10000 + day * 1440;
+      for (final w in words) {
+        lm.answer(w, Ans('m', day % 4 != 0, ms: 1500));
+      }
+    }
+    final staleW = List<double>.of(lm.W)..[0] = (lm.W[0] + 0.25).clamp(LM.lb(0), LM.ub(0));
+    final res = await lm.optimize(
+      true,
+      runner: (job) async {
+        lm.clearLog();
+        return (w: staleW, ll: 0.1, ll0: 0.9, n: 150);
+      },
+    );
+    expect(res, isNull, reason: 'fit started before clearLog() must be discarded');
+    expect(lm.wMeta, isNull);
+
+    // Rollover cap: with lastLen >= 28000 and >= 100 log entries after lastAt, maybeOptimize() still fires.
+    clock = 100000;
+    for (var day = 0; day < 25; day++) {
+      clock = 100000 + day * 1440;
+      for (final w in words) {
+        lm.answer(w, Ans('m', true, ms: 1500));
+      }
+    }
+    store.set('xc_fit', {'at': 99000, 'len': 29950});
+    clock = 100000 + 30 * 1440;
+    var ran = false;
+    lm.maybeOptimize(
+      runner: (job) async {
+        ran = true;
+        return (w: List<double>.of(lm.W), ll: 0.5, ll0: 0.5, n: 150);
+      },
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(ran, isTrue, reason: 'maybeOptimize() must re-fit after rollover cap when >=100 new logs exist');
+  });
 }

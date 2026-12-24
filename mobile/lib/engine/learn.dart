@@ -3217,6 +3217,7 @@ class LM {
   // ---------------------------------------------------------------- personalising the model (see learn_opt.dart)
   static const minFit = 100;
   bool _fitting = false;
+  int _optGen = 0;
 
   /// the gate opened and the sealed words joined the word list: drop everything built from it
   void bandAdded() {
@@ -3256,6 +3257,7 @@ class LM {
   }
 
   void replace(Map<String, Mem>? m, {Object? goal_ = const _Missing(), Object? w, Object? wm}) {
+    _optGen++;
     mem = m ?? {};
     if (goal_ is! _Missing) {
       goal = validGoal(goal_) ? Map<String, dynamic>.from(goal_ as Map) : null;
@@ -3297,6 +3299,7 @@ class LM {
 
   /// Clears answer logs only (used before applying a backup restore so old local logs don't mix with restored data).
   void clearLogs() {
+    _optGen++;
     logR = [];
     logA = [];
     _logCache = null;
@@ -3310,6 +3313,7 @@ class LM {
 
   /// Restores answer logs from a HUHU2 file/cloud backup or merged log list (capped at 30,000 entries).
   void restoreLogs(List<LogE> entries) {
+    _optGen++;
     final sorted = List<LogE>.of(entries)..sort((a, b) => a.t.compareTo(b.t));
     final trimmed = sorted.length > 30000 ? sorted.sublist(sorted.length - 30000) : sorted;
     if (trimmed.length >= 2000) {

@@ -108,8 +108,10 @@ class MainActivity : FlutterActivity() {
     }
     private val speech: SpeechEngine by speechL
 
-    private val asrPack: AsrPack by lazy { AsrPack(applicationContext) }
-    private val artPack: ArtPack by lazy { ArtPack(applicationContext) }
+    private val asrPackL = lazy { AsrPack(applicationContext) }
+    private val asrPack: AsrPack by asrPackL
+    private val artPackL = lazy { ArtPack(applicationContext) }
+    private val artPack: ArtPack by artPackL
 
     /** v2.1: the chapter dialogue voices (Play pack voice_pack, or the APK's own assets) */
     private val voicePack: VoicePack by lazy {
@@ -143,12 +145,20 @@ class MainActivity : FlutterActivity() {
         Listen(this) { ev -> invokeUi("listenEv", ev) }
     }
     private val listener: Listen by listenerL
+    private var listenGen = 0
 
     private fun startListeningNow(done: (String?) -> Unit) {
+        val gen = ++listenGen
         if (neuralAsr.isBundled()) {
             neuralAsr.startLive(listenLimit, listenConversation, listenHotwords) { ans ->
                 if (ans == "!") {
-                    listener.start(listenLimit, listenConversation) { fallback -> main.post { done(fallback) } }
+                    main.post {
+                        if (gen != listenGen || isDestroyed) {
+                            done(null)
+                        } else {
+                            listener.start(listenLimit, listenConversation) { fallback -> main.post { done(fallback) } }
+                        }
+                    }
                 } else {
                     main.post { done(ans) }
                 }
@@ -368,6 +378,7 @@ class MainActivity : FlutterActivity() {
                 "stopSpeaking" -> {
                     speech.stop()
                     if (voiceUsed) voicePack.stop()
+                    if (ownUsed) ownVoice.stop()
                     result.success(null)
                 }
                 "openTtsSettings" -> result.success(openTtsSettings())
@@ -408,7 +419,7 @@ class MainActivity : FlutterActivity() {
                 }
                 "setWords" -> {
                     val data = call.arguments as String
-                    widgetIo.execute { XueciWordWidget.save(applicationContext, data) }
+                    widgetIo.execute { runCatching { XueciWordWidget.save(applicationContext, data) } }
                     result.success(null)
                 }
                 "takeWord" -> { wordAsked = true; result.success(widgetWord); widgetWord = null }
@@ -550,6 +561,7 @@ class MainActivity : FlutterActivity() {
                     }
                 }
                 "listenStop" -> {
+                    listenGen++
                     micResult?.success(null)
                     micResult = null
                     neuralAsr.stopLive()
@@ -866,6 +878,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onPause() {
+        listenGen++
         speech.stop()
         if (voiceUsed) voicePack.stop()
         if (ownUsed) ownVoice.stop()
@@ -886,6 +899,8 @@ class MainActivity : FlutterActivity() {
         if (voiceUsed) voicePack.release()
         if (ownUsed) ownVoice.release()
         if (neuralAsrL.isInitialized()) neuralAsr.release()
+        if (asrPackL.isInitialized()) asrPack.release()
+        if (artPackL.isInitialized()) artPack.release()
         if (listenerL.isInitialized()) listener.release()
         if (uiSoundL.isInitialized()) uiSound.release()
         if (speechL.isInitialized()) speech.release()

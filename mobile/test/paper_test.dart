@@ -202,6 +202,18 @@ void main() {
         final short = buildPaper(b, L, short: true);
         expect(short.total, lessThan(r.total * 0.5), reason: 'HSK $L short');
         expect(short.total, greaterThan(r.total * 0.25), reason: 'HSK $L short');
+        final shortParts = <String, int>{};
+        for (var si = 0; si < short.secs.length; si++) {
+          expect(short.secs[si].sec, lessThanOrEqualTo(r.secs[si].sec), reason: 'HSK $L short sec ${short.secs[si].k} time');
+          for (final p in short.secs[si].pages) {
+            shortParts[p.part.k] = (shortParts[p.part.k] ?? 0) + p.n;
+          }
+        }
+        for (final k in ['es', 'el']) {
+          if (want.containsKey(k)) {
+            expect(shortParts[k] ?? 0, lessThanOrEqualTo(want[k]!), reason: 'HSK $L short $k count');
+          }
+        }
       }
     }
     // a sentence without the word, or too short, is not counted

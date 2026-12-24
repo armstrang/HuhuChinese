@@ -159,9 +159,13 @@ class _BackupState extends State<_Backup> {
       _msg = '';
       _bad = false;
     });
-    final parsed = await readBackupBytes(app, bytes);
+    Restore? parsed;
+    try {
+      parsed = await readBackupBytes(app, bytes);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
     if (!mounted) return;
-    setState(() => _busy = false);
     if (parsed == null) {
       _say(c.bkBadFile, true);
       return;
@@ -228,12 +232,13 @@ class _BackupState extends State<_Backup> {
       _msg = '';
       _bad = false;
     });
-    final bytes = await Native.I.pickBackupFile();
-    if (!mounted) return;
-    if (bytes == null || bytes.isEmpty) {
-      setState(() => _busy = false);
-      return;
+    Uint8List? bytes;
+    try {
+      bytes = await Native.I.pickBackupFile();
+    } finally {
+      if (mounted && (bytes == null || bytes.isEmpty)) setState(() => _busy = false);
     }
+    if (!mounted || bytes == null || bytes.isEmpty) return;
     await _inspectBytes(bytes);
   }
 
@@ -243,9 +248,13 @@ class _BackupState extends State<_Backup> {
     final c = SpeakingCopy(app.lang);
     setState(() => _busy = true);
     final nav = Navigator.of(context);
-    final ok = await applyRestore(app, b, mode: mode, saveUndo: true, confirmedFileImport: true);
+    var ok = false;
+    try {
+      ok = await applyRestore(app, b, mode: mode, saveUndo: true, confirmedFileImport: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
     if (!mounted) return;
-    setState(() => _busy = false);
     if (ok) {
       nav.pop();
       final done = mode == RestoreMode.merge ? c.bkMergedOk : app.t.bkDone;
@@ -259,15 +268,19 @@ class _BackupState extends State<_Backup> {
   }
 
   Future<void> _undo() async {
-    if (_busy) return;
+    if (_busy || app.driveSync.busy) return;
     final c = SpeakingCopy(app.lang);
     setState(() {
       _busy = true;
       _askUndo = false;
     });
-    final ok = await restoreUndoSnapshot(app);
+    var ok = false;
+    try {
+      ok = await restoreUndoSnapshot(app);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
     if (!mounted) return;
-    setState(() => _busy = false);
     await _refreshUndo();
     // Audit 14 Dec (C3): a failed Undo is said. A failed undo puts nothing back, so progress now is unchanged.
     app.toast(ok ? c.bkUndoDone : c.bkUndoFail, ok ? 3500 : 5000);
@@ -299,8 +312,14 @@ class _BackupState extends State<_Backup> {
   }
 
   Future<void> _driveDisconnect() async {
+    if (_busy || app.driveSync.busy) return;
     final c = SpeakingCopy(app.lang);
-    await app.driveSync.disconnect();
+    setState(() => _busy = true);
+    try {
+      await app.driveSync.disconnect();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
     if (!mounted) return;
     app.toast(c.bkDriveDisconnected);
   }
@@ -532,7 +551,7 @@ class _BackupState extends State<_Backup> {
                   Text(c.bkUndoAsk(bkDate(_undoAt!), app.driveSync.state.connected),
                       style: F.s(13.5, w: FontWeight.w700, c: p.fg, h: 1.4)),
                   const SizedBox(height: 8),
-                  MainBtn(c.bkUndoYes, wide: true, radius: 14, color: p.bad, onTap: _busy ? null : _undo),
+                  MainBtn(c.bkUndoYes, wide: true, radius: 14, color: p.bad, onTap: (_busy || ds.syncing || app.driveSync.busy) ? null : _undo),
                   Align(
                     alignment: Alignment.centerRight,
                     child: GhostBtn(t.cancel, onTap: () => setState(() => _askUndo = false)),

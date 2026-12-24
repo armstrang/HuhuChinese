@@ -175,12 +175,21 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
     return out;
   }
 
+  bool _following = false;
+
   /// said without a score (no microphone): it goes on and comes back in three days
   Future<void> _follow() async {
-    if (_canHear(line)) await _say(line);
-    if (!mounted || done) return;
-    followed.add(i);
-    _next();
+    if (_following || done) return;
+    final at = i;
+    setState(() => _following = true);
+    try {
+      if (_canHear(line)) await _say(line);
+      if (!mounted || done || i != at) return;
+      followed.add(i);
+      _next();
+    } finally {
+      if (mounted) setState(() => _following = false);
+    }
   }
 
   /// the line is through: under 80 or helped, it comes back in 回 tomorrow; without a score, in three days
@@ -352,7 +361,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
       ],
       [
         if (!lessonCanTalk())
-          LMain(label: t.lsFollowed, onTap: playing ? null : _follow)
+          LMain(label: t.lsFollowed, onTap: playing || _following ? null : _follow)
         else if (passedNow)
           LMain(label: t.lsNext, onTap: _next)
         else ...[

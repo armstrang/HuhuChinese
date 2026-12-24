@@ -43,17 +43,25 @@ class OwnVoice(context: Context) {
             return
         }
         pending = done
+        var made: MediaPlayer? = null
         try {
-            val mp = MediaPlayer().apply {
-                setAudioAttributes(attrs)
-                setDataSource(f.absolutePath)
-                setOnPreparedListener { it.start() }
-                setOnCompletionListener { finish(true) }
-                setOnErrorListener { _, _, _ -> finish(false); true }
-            }
+            val mp = MediaPlayer()
+            made = mp
             player = mp
+            mp.setAudioAttributes(attrs)
+            mp.setDataSource(f.absolutePath)
+            mp.setOnPreparedListener {
+                if (player !== it) return@setOnPreparedListener
+                runCatching { it.start() }.onFailure { finish(false) }
+            }
+            mp.setOnCompletionListener { if (player === it) finish(true) }
+            mp.setOnErrorListener { it, _, _ ->
+                if (player === it) finish(false)
+                true
+            }
             mp.prepareAsync()
         } catch (_: Exception) {
+            if (player == null && made != null) runCatching { made.release() }
             finish(false)
         }
     }

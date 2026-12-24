@@ -272,6 +272,7 @@ class HopTarget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
       final rb = context.findRenderObject();
       // only at rest: while the page moves its place is not yet its place
       if (rb is RenderBox && rb.attached && rb.hasSize && SealHop.resting()) {

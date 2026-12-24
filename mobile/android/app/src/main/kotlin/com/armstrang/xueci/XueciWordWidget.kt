@@ -106,10 +106,13 @@ class XueciWordWidget : AppWidgetProvider() {
             synchronized(this) {
                 val dst = File(c.filesDir, FILE)
                 val tmp = File(c.filesDir, "$FILE.tmp")
-                tmp.writeText(json)
-                if (!tmp.renameTo(dst)) {
-                    dst.writeText(json)
-                    tmp.delete()
+                try {
+                    tmp.writeText(json)
+                    if (!tmp.renameTo(dst)) {
+                        dst.writeText(json)
+                    }
+                } finally {
+                    if (tmp.exists()) tmp.delete()
                 }
                 cache = null
             }

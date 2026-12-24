@@ -28,6 +28,7 @@ import '../app/haptics.dart';
 import 'frame_meter.dart';
 import 'glass.dart';
 import 'motion.dart';
+import 'peek.dart';
 import 'qi.dart' show qiT;
 import 'sky.dart';
 
@@ -598,7 +599,27 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   }
 
   void _goBack() {
+    if (Peek.open) {
+      Peek.close();
+      springTo(_t, 1, Spr.bounce).whenCompleteOrCancel(() {
+        if (!mounted) return;
+        _edging = false;
+        blurLive.value = true;
+        setState(() {});
+        _low.reset();
+        _top.reset();
+        _gen++;
+        _pictured = false;
+        _snapSync();
+      });
+      return;
+    }
+    final before = _cur;
     if (app.backHook != null && app.backHook!()) {
+      if (_cur != before) {
+        _edging = false;
+        return;
+      }
       springTo(_t, 1, Spr.bounce).whenCompleteOrCancel(() {
         if (!mounted) return;
         _edging = false;

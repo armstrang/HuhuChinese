@@ -476,7 +476,7 @@ class _Clock extends StatelessWidget {
 }
 
 bool _leavingTest = false;
-void _confirmLeaveTest(BuildContext context) {
+void _confirmLeaveTest(BuildContext context, {void Function(bool leave)? onDone}) {
   if (_leavingTest) return;
   _leavingTest = true;
   final t = app.t;
@@ -499,7 +499,9 @@ void _confirmLeaveTest(BuildContext context) {
     ),
   ).then((leave) {
     _leavingTest = false;
-    if (leave == true) app.go('home');
+    final go = leave == true;
+    onDone?.call(go);
+    if (go) app.go('home');
   });
 }
 
@@ -524,7 +526,17 @@ class _PlacementScreenState extends State<PlacementScreen> {
 
   bool _onBack() {
     if (_pt != null && _ptRes == null && _pt!.items.isNotEmpty) {
-      _confirmLeaveTest(context);
+      final it = _ptIt;
+      final pausedAt = nowMs();
+      _tm?.cancel();
+      final remMs = it == null ? 0 : math.max(1000, ((it.limit ?? 20) * 1000) - (pausedAt - t0));
+      _confirmLeaveTest(context, onDone: (leave) {
+        if (leave || !mounted || _ptIt != it || it == null || pick != null) return;
+        t0 += nowMs() - pausedAt;
+        _tm = Timer(Duration(milliseconds: remMs), () {
+          if (mounted && _ptIt == it && pick == null) _answer(it, false, r: 'to');
+        });
+      });
       return true;
     }
     return false;
@@ -967,7 +979,20 @@ class _TribScreenState extends State<TribScreen> {
 
   bool _onBack() {
     if (_bt != null && _btRes == null && _bt!.i > 0) {
-      _confirmLeaveTest(context);
+      final st = _bt!;
+      final it = st.i < st.items.length ? st.items[st.i] : null;
+      final pausedAt = nowMs();
+      _btTimer?.cancel();
+      final remMs = it?.limit == null ? 0 : math.max(1000, (it!.limit! * 1000) - (pausedAt - t0));
+      _confirmLeaveTest(context, onDone: (leave) {
+        if (leave || !mounted || _bt != st || it == null || pick != null || st.i >= st.items.length || st.items[st.i] != it) return;
+        t0 += nowMs() - pausedAt;
+        if (it.limit != null) {
+          _btTimer = Timer(Duration(milliseconds: remMs), () {
+            if (mounted && _bt == st && st.i < st.items.length && st.items[st.i] == it && pick == null) _pick(-3);
+          });
+        }
+      });
       return true;
     }
     return false;
@@ -1115,7 +1140,9 @@ class _TribScreenState extends State<TribScreen> {
       if (!lm.canTest()) return [lockedCard(context)];
       return const [];
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _done());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _bt != null && _btRes == null) _done();
+    });
     return const [];
   }
 

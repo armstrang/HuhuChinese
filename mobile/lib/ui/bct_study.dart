@@ -30,7 +30,7 @@ import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'home14.dart' show GoBtnFlat, HomeTop14, LowPanes, MapCard, WordsRow;
 import 'lesson.dart' show lessonChapter;
 import 'lesson/chapter_sheet.dart' show lessonCta;
-import 'lesson/common.dart' show lessonCanTalk;
+import 'lesson/common.dart' show lessonCanHear, lessonCanShowItem, lessonCanTalk;
 import 'icons.dart';
 import 'answer_room.dart' show FillPage;
 import 'run_view.dart' show CardAnswers, CardCheck, CardFlip, CardPage, CardSwipe, OopsBtn, OptBtn, askStyle, qtIcon;
@@ -808,9 +808,9 @@ class _BctStudyState extends State<BctStudyScreen> {
     final exam = mod == null && info.waitExam;
     final words = day.due + day.fresh > 0;
     // the questions missed in the lessons, back for a round
-    final rqId = ReviewQueue.nextChapter(app, talk: lessonCanTalk(), bct: true);
+    final rqId = ReviewQueue.nextChapter(app, talk: lessonCanTalk(), hear: lessonCanHear(), canShow: lessonCanShowItem, bct: true);
     final rqCh = rqId == null ? null : lessonChapter(app, rqId);
-    final rqN = rqCh == null ? 0 : ReviewQueue.nextRound(app, talk: lessonCanTalk(), bct: true).$1;
+    final rqN = rqCh == null ? 0 : ReviewQueue.nextRound(app, talk: lessonCanTalk(), hear: lessonCanHear(), canShow: lessonCanShowItem, bct: true).$1;
     final rqText = rqCh == null ? '' : t.lsReviewLine(rqN, rqCh.titleOf(app.lang), ReviewQueue.minutes(rqN));
     final Widget line = rqCh != null
         ? Press(

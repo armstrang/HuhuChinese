@@ -794,6 +794,8 @@ class _HkRunState extends State<HkRunScreen> {
   int played = 0;
   bool _playingTts = false;
   int _playSeq = 0;
+  int _speakSeq = 0;
+  bool _askingLeave = false;
   bool showText = false, showPy = false, showTr = false;
   int? _speakStart;
   int? _speechBegin;
@@ -822,6 +824,7 @@ class _HkRunState extends State<HkRunScreen> {
   void dispose() {
     _tick?.cancel();
     _playSeq++;
+    _speakSeq++;
     if (busy) Native.I.listenStop();
     app.stopSpeaking();
     Native.I.listenEv = null;
@@ -881,6 +884,7 @@ class _HkRunState extends State<HkRunScreen> {
   void _enter() {
     _tick?.cancel();
     _playSeq++;
+    _speakSeq++;
     _playingTts = false;
     live = null;
     partial = '';
@@ -894,7 +898,7 @@ class _HkRunState extends State<HkRunScreen> {
     if (hkHeard(k)) {
       setState(() => ph = _Ph.listen);
       Future.delayed(const Duration(milliseconds: 450), () {
-        if (mounted && ph == _Ph.listen && played == 0 && !_playingTts) _play();
+        if (mounted && !_askingLeave && ph == _Ph.listen && played == 0 && !_playingTts) _play();
       });
     } else {
       _countdown(_Ph.prep, hkPrepSec(k, it.lv), then: _speak);
@@ -922,7 +926,7 @@ class _HkRunState extends State<HkRunScreen> {
   /// reads the text out (TTS) with punctuation-aware fallback timeout and double-tap protection;
   /// a mock test then listens by itself.
   Future<void> _play({bool slow = false}) async {
-    if (_playingTts) return;
+    if (_playingTts || _askingLeave) return;
     if (!app.ttsOK) {
       await speak(it.zh); // opens the guide when the voice is missing
       return;
@@ -938,11 +942,13 @@ class _HkRunState extends State<HkRunScreen> {
     await app.sayScript([TtsLine(it.zh)], id: 'hk:$seq:${it.id}', rate: run.mock ? ttsRates[1] : (slow ? math.max(0.6, app.ttsRate * 0.72) : null));
     if (!mounted || seq != _playSeq) return;
     setState(() => _playingTts = false);
-    if (ph != _Ph.listen) return;
+    if (_askingLeave || ph != _Ph.listen) return;
     if (run.mock && played >= maxPlays) _speak();
   }
 
   Future<void> _speak() async {
+    if (busy || _askingLeave) return;
+    final seq = ++_speakSeq;
     _tick?.cancel();
     _playSeq++;
     _playingTts = false;
@@ -978,7 +984,7 @@ class _HkRunState extends State<HkRunScreen> {
       limitMs: secs * 1000 + 600,
       hotwords: hotwords,
       onEvent: (ev) {
-        if (!mounted) return;
+        if (!mounted || seq != _speakSeq) return;
         switch (ev['t']) {
           case 'begin':
             _speechBegin ??= DateTime.now().millisecondsSinceEpoch;
@@ -996,7 +1002,7 @@ class _HkRunState extends State<HkRunScreen> {
       },
     );
     _tick?.cancel();
-    if (!mounted) return;
+    if (!mounted || seq != _speakSeq) return;
     final t0 = _speechBegin ?? _speakStart ?? 0;
     final used = math.max(1, ((DateTime.now().millisecondsSinceEpoch - t0) / 1000).round());
     busy = false;
@@ -1114,23 +1120,40 @@ class _HkRunState extends State<HkRunScreen> {
   }
 
   Future<void> _askLeave() async {
+    if (_askingLeave) return;
+    _askingLeave = true;
+    final pausedPh = ph;
+    final pausedLeft = _leftV.value;
+    _tick?.cancel();
+    _playSeq++;
+    _playingTts = false;
+    app.stopSpeaking();
     final t = app.t;
-    final yes = await openSheet<bool>(
-      context,
-      (c) => SheetBody(
-        title: t.hkMockTitle,
-        children: [
-          Lead(t.hkLeave),
-          const SizedBox(height: 6),
-          MainBtn(t.hkLeaveYes, big: true, wide: true, onTap: () => Navigator.of(c).pop(true)),
-          const SizedBox(height: 10),
-          GhostBtn(t.back, wide: true, onTap: () => Navigator.of(c).pop(false)),
-        ],
-      ),
-    );
-    if (yes == true && mounted) {
+    bool? yes;
+    try {
+      yes = await openSheet<bool>(
+        context,
+        (c) => SheetBody(
+          title: t.hkMockTitle,
+          children: [
+            Lead(t.hkLeave),
+            const SizedBox(height: 6),
+            MainBtn(t.hkLeaveYes, big: true, wide: true, onTap: () => Navigator.of(c).pop(true)),
+            const SizedBox(height: 10),
+            GhostBtn(t.back, wide: true, onTap: () => Navigator.of(c).pop(false)),
+          ],
+        ),
+      );
+    } finally {
+      _askingLeave = false;
+    }
+    if (!mounted) return;
+    if (yes == true) {
+      _speakSeq++;
       app.stopSpeaking();
       app.go(app.hkFrom);
+    } else if (pausedPh == _Ph.prep && ph == _Ph.prep && pausedLeft > 0) {
+      _countdown(_Ph.prep, pausedLeft, then: _speak);
     }
   }
 
