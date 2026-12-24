@@ -604,7 +604,7 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
       child: w,
     );
     final sem = Semantics(
-      button: widget.button && on,
+      button: widget.button,
       selected: widget.selected,
       label: widget.label,
       enabled: on,
@@ -647,10 +647,21 @@ class _ReachBox extends RenderProxyBox {
     super.detach();
   }
 
+  static bool _isHidden(RenderObject node) {
+    RenderObject? p = node.parent;
+    while (p != null) {
+      if (p is RenderOffstage && p.offstage) return true;
+      if (p is RenderOpacity && p.opacity == 0) return true;
+      if (p is RenderIgnorePointer && p.ignoring) return true;
+      p = p.parent;
+    }
+    return false;
+  }
+
   bool _onAnother(Offset local) {
     final g = localToGlobal(local);
     for (final o in _live) {
-      if (identical(o, this) || !o.attached || !o.hasSize) continue;
+      if (identical(o, this) || !o.attached || !o.hasSize || _isHidden(o)) continue;
       if ((o.localToGlobal(Offset.zero) & o.size).contains(g)) return true;
     }
     return false;

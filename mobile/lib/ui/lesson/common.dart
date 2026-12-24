@@ -175,8 +175,8 @@ class LessonPic extends StatelessWidget {
                     for (final (i, s) in spots.indexed) (i, s, scenePoint(s.x, s.y, w, h)),
                   ].where((e) => e.$3.dx >= 8 && e.$3.dx <= w - 8 && e.$3.dy >= 8 && e.$3.dy <= h - 8))
                     Positioned(
-                      left: at.dx - lessonTap / 2,
-                      top: at.dy - lessonTap / 2,
+                      left: (at.dx - lessonTap / 2).clamp(0.0, math.max(0.0, w - lessonTap)),
+                      top: (at.dy - lessonTap / 2).clamp(0.0, math.max(0.0, h - lessonTap)),
                       child: Press(
                         onTap: () => onSpot?.call(s.h),
                         label: s.h,
@@ -617,7 +617,7 @@ class LMain extends StatelessWidget {
     padding: const EdgeInsets.only(top: 8),
     child: Opacity(
       opacity: onTap == null ? .45 : 1,
-      child: IgnorePointer(ignoring: onTap == null, child: GoBtn(label: label, wide: true, fit: true, onTap: onTap ?? () {})),
+      child: IgnorePointer(ignoring: onTap == null, child: GoBtn(label: label, wide: true, fit: true, onTap: onTap)),
     ),
   );
 }
@@ -637,7 +637,7 @@ class LSecond extends StatelessWidget {
       child: Opacity(
         opacity: onTap == null ? .45 : 1,
         child: Press(
-          onTap: onTap ?? () {},
+          onTap: onTap,
           label: label,
           child: Container(
             constraints: const BoxConstraints(minHeight: lessonTap + 4),

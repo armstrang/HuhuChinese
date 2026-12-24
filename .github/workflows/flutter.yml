@@ -227,6 +227,10 @@ jobs:
         run: |
           rc=0
           XC_ABIS=arm64-v8a flutter build apk --release --target-platform android-arm64 > ../ci-out/compile.txt 2>&1 || rc=$?
+          if [ "$rc" -eq 0 ]; then
+            echo "=== Kotlin unit tests ===" >> ../ci-out/compile.txt
+            (cd android && ./gradlew :app:testDebugUnitTest --no-daemon) >> ../ci-out/compile.txt 2>&1 || rc=$?
+          fi
           if [ -f build/app/outputs/mapping/release/missing_rules.txt ]; then
             echo "=== R8 missing_rules.txt ===" >> ../ci-out/compile.txt
             cat build/app/outputs/mapping/release/missing_rules.txt >> ../ci-out/compile.txt

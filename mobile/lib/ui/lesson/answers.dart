@@ -240,7 +240,7 @@ class AnswerBoxState extends State<AnswerBox> {
             if (docked) ...[
               const SizedBox(width: 8),
               Opacity(
-                opacity: _c.text.trim().isEmpty ? .45 : 1,
+                opacity: _c.text.trim().isEmpty || !widget.enabled ? .45 : 1,
                 // QA retest of UI round 2 (minor 5): with nothing typed the button takes no tap, so TalkBack reads
                 // it as dimmed (a do-nothing tap was read as an active button)
                 child: Press(

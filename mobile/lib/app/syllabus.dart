@@ -832,29 +832,26 @@ class SyllabusEngine {
   /// The marks of a backup made before v2.1 (`syv` below 3, applied already): its chapters finished under the old
   /// placement stay finished, as [_keepOldSeals] did on its phone.
   static void adoptOldDone(App a) {
-    _keepDone(a, 2);
-    a.saveNote();
+    if (_keepDone(a, 2)) a.saveNote();
   }
 
   /// The marks of a backup made before the HSK 2025 content patches (`syv` below 4, applied already): what was finished
   /// under the maps before them stays finished, as [_keepOldSeals] did on its phone.
   static void adoptV3(App a) {
-    _keepV3(a);
-    a.saveNote();
+    if (_keepV3(a)) a.saveNote();
   }
 
   /// The marks of a backup made before the Content 3.0 package (`syv` below 5, applied already): what was finished
   /// under the maps before it stays finished, as [_keepOldSeals] did on its phone.
   static void adoptV4(App a) {
-    _keepV4(a);
-    a.saveNote();
+    if (_keepV4(a)) a.saveNote();
   }
 
   /// The Content 3.0 package rewrote the chapter dialogues to the HSK 3.0 syllabus, so chapters and BCT modules have
   /// other core words and patterns: every HSK chapter finished under the maps before it (syllabus_core_v4.g.dart)
   /// goes into `sy.dn`, and so does every BCT module finished under them (a module in `sy.dn` stays done).
-  static void _keepV4(App a) {
-    _keepDone(a, 4);
+  static bool _keepV4(App a) {
+    var changed = _keepDone(a, 4);
     final sy = _sy(a);
     final dn = _strSet(sy, 'dn');
     final before = dn.length;
@@ -866,7 +863,9 @@ class SyllabusEngine {
     if (dn.length != before) {
       sy['dn'] = dn.toList()..sort();
       a.note['sy'] = sy;
+      changed = true;
     }
+    return changed;
   }
 
   /// the BCT book [bk] as it was before the Content 3.0 package (tests read what [_keepV4] reads)
@@ -877,10 +876,10 @@ class SyllabusEngine {
   /// The HSK 2025 content patches gave chapters new words and patterns and moved patterns between levels and between
   /// the BCT books: every HSK chapter finished under the maps before them (syllabus_core_v3.g.dart) goes into `sy.dn`,
   /// and every BCT module whose patterns were all practised then gets its grammar mark (`sy.g`: modules keep no seal).
-  static void _keepV3(App a) {
-    _keepDone(a, 3);
+  static bool _keepV3(App a) {
+    var changed = _keepDone(a, 3);
     final gram = a.gram;
-    if (gram == null) return;
+    if (gram == null) return changed;
     final sy = _sy(a);
     final g = _strSet(sy, 'g');
     final before = g.length;
@@ -891,17 +890,19 @@ class SyllabusEngine {
     if (g.length != before) {
       sy['g'] = g.toList()..sort();
       a.note['sy'] = sy;
+      changed = true;
     }
+    return changed;
   }
 
   /// Every HSK chapter finished under the frozen maps [frozen] (2: syllabus_core_v2.g.dart, the placement before v2.1;
   /// 3: syllabus_core_v3.g.dart, before the HSK 2025 patches) goes into `sy.dn`, so a chapter that gained a pattern or
   /// a word later is not taken back from anyone.
-  static void _keepDone(App a, int frozen) {
+  static bool _keepDone(App a, int frozen) {
     final sy = _sy(a);
     final mSet = _strSet(sy, 'm');
     // nothing can be finished without a mission mark, unless the learner knew most words already
-    if (mSet.isEmpty && a.lm.mem.length < 40) return;
+    if (mSet.isEmpty && a.lm.mem.length < 40) return false;
     final dn = _strSet(sy, 'dn');
     final before = dn.length;
     final toSet = _strSet(sy, 'to');
@@ -916,7 +917,9 @@ class SyllabusEngine {
     if (dn.length != before) {
       sy['dn'] = dn.toList()..sort();
       a.note['sy'] = sy;
+      return true;
     }
+    return false;
   }
 
   /// Before a backup's marks are applied: this phone's own marks are turned to the two-dialogue rules first, so the

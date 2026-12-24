@@ -1225,7 +1225,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
                   },
                   label: live.strokeBonusDone ? copy.doneChip : copy.writeAction,
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
+                    constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
                       color: live.strokeBonusDone ? p.good.withValues(alpha: 0.16) : p.sky.primary,
@@ -1475,7 +1475,7 @@ class SyllabusSoulCard extends StatelessWidget {
                 onTap: () => app.go('syllabus'),
                 label: copy.mapBtn,
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 40),
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                   decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(12)),
                   child: Row(
