@@ -48,7 +48,7 @@ void realm(int r) => app.lm.setRealm(r, 'test', {'m': r - 1, 'per': const [1, 0,
 
 void skipAll(int lv, [int n = 99]) {
   for (final c in SyllabusEngine.chaptersFor(app, lv).take(n)) {
-    SyllabusEngine.passChapterTestOut(app, c);
+    SyllabusEngine.passChapterTestOut(app, c, known: c.pillarWords.take(7)); // (as a passed test does)
   }
 }
 
