@@ -609,6 +609,7 @@ class ChapterQuiz {
               ? loose
               : fits)
           .add(h);
+      if (sure.length >= optsMost - 1) break; // enough: the sentences need not be searched further
     }
     final out = [...sure, ...loose];
     return out.length >= optsLeast - 1 ? out : [...out, ...fits];
