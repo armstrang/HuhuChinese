@@ -224,8 +224,8 @@ void main() {
       expect(copy.stage0ToneNote, isNotEmpty);
       final s0 = copy.stage0AudioSamples(0);
       final s1 = copy.stage0AudioSamples(1);
-      expect(s0.length, equals(5));
-      expect(s1.length, equals(3));
+      expect(s0.length, equals(8)); // five tones, then j · zh, q · ch, x · sh
+      expect(s1.length, equals(4)); // 3 + 3, 不, 一 yí, 一 yì
       expect(copy.stage0AudioSamples(2), isEmpty);
       for (final row in [...s0, ...s1]) {
         expect(row.$1, isNotEmpty);
