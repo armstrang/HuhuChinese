@@ -68,7 +68,7 @@ void main() {
     expect(app.screen, 'home');
   });
 
-  testWidgets('the change-level test waits 14 days only once it really begins', (t) async {
+  testWidgets('the change-level test waits 14 days only once it is finished or well under way', (t) async {
     await t.runAsync(() => bootApp({'xc_onb': '1'}));
     t.view.physicalSize = const Size(412, 892) * 2.625;
     t.view.devicePixelRatio = 2.625;
@@ -88,7 +88,7 @@ void main() {
     expect(app.realmJumpPending, isFalse);
     expect(SyllabusEngine.canRealmJump(app), isTrue);
 
-    // asked for again and begun: the 14 days start now
+    // asked for again and begun: nothing is spent yet (they start at its end, or when it is left after ten answers)
     app.realmJumpPending = true;
     app.go('placement');
     await t.pump(const Duration(milliseconds: 600));
@@ -100,7 +100,7 @@ void main() {
     await t.tap(find.text(app.t.ptBegin));
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text(app.t.ptBegin), findsNothing);
-    expect(SyllabusEngine.realmJumpDaysLeft(app), 14);
+    expect(SyllabusEngine.realmJumpDaysLeft(app), 0);
     expect(app.realmJumpPending, isFalse);
 
     await t.pumpWidget(const SizedBox());
