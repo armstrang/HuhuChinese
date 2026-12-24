@@ -14,6 +14,7 @@ import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * 护法: voluntary donations through Google Play Billing. The products are consumable one-time products that unlock
@@ -25,6 +26,7 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
         .setListener(this)
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .build()
+    @Volatile
     private var details: Map<String, ProductDetails> = emptyMap()
     private var buying: ((String) -> Unit)? = null
 
@@ -126,12 +128,12 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
                 done(0)
                 return@queryPurchasesAsync
             }
-            var left = paid.size
-            var n = 0
+            val left = AtomicInteger(paid.size)
+            val n = AtomicInteger(0)
             for (p in paid) {
                 consume(p) { ok ->
-                    if (ok) n++
-                    if (--left == 0) done(n)
+                    if (ok) n.incrementAndGet()
+                    if (left.decrementAndGet() == 0) done(n.get())
                 }
             }
         }
@@ -145,7 +147,7 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
     /** ok | pending | cancel | error */
     fun buy(id: String, done: (String) -> Unit) = connect { ok ->
         val pd = details[id]
-        if (!ok || pd == null) {
+        if (!ok || pd == null || buying != null) {
             done("error")
             return@connect
         }

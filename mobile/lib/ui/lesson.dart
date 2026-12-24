@@ -25,7 +25,7 @@ import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart' show FillBar, Paper, RoundBtn;
 import 'lesson/close_step.dart';
-import 'lesson/common.dart' show LMain, LessonPic, StepHead, lessonCanHear, lessonCanTalk, lessonSmall, lessonStopAudio;
+import 'lesson/common.dart' show LMain, LessonPic, StepHead, lessonCanHear, lessonCanShowItem, lessonCanTalk, lessonSmall, lessonStopAudio;
 import 'lesson/pattern_step.dart';
 import 'lesson/quiz_step.dart';
 import 'lesson/reply_step.dart';
@@ -231,7 +231,7 @@ class _LessonScreenState extends State<LessonScreen> {
       if (id == x.ch.id) return x;
       final ch = lessonChapter(app, id);
       return ch == null ? null : LessonBuilder.build(app, ch, book: LessonBook.cur);
-    }, talk: lessonCanTalk(), bct: x.isBct);
+    }, talk: lessonCanTalk(), hear: lessonCanHear(), canShow: lessonCanShowItem, bct: x.isBct);
     rounds++;
   }
 
@@ -391,7 +391,7 @@ class _LessonScreenState extends State<LessonScreen> {
       onNext: () => backFrom(context),
       // more waiting: another round from its end, never an endless one by itself
       onMore: () => setState(() => _openRound(x)),
-      moreLeft: () => ReviewQueue.dueCount(app, talk: lessonCanTalk(), bct: x.isBct),
+      moreLeft: () => ReviewQueue.dueCount(app, talk: lessonCanTalk(), hear: lessonCanHear(), canShow: lessonCanShowItem, bct: x.isBct),
     );
   }
 

@@ -56,11 +56,13 @@ class XueciStreakWidget : AppWidgetProvider() {
             }
         }
 
-        /** today as the phone's own calendar day (the realm widget asks too) */
+        private const val EPOCH_2026_MS = 1_767_225_600_000L // 2026-01-01T00:00:00Z
+
+        /** today as the phone's own calendar day since 2026-01-01 (matches Flutter fsrs.dart epochMs; the realm widget asks too) */
         fun localEpochDay(): Int {
             val now = System.currentTimeMillis()
             val offset = TimeZone.getDefault().getOffset(now)
-            return ((now + offset) / 86_400_000L).toInt()
+            return Math.floorDiv(now + offset - EPOCH_2026_MS, 86_400_000L).toInt()
         }
 
         private fun views(c: Context, opts: Bundle?): RemoteViews {
@@ -133,7 +135,7 @@ class XueciStreakWidget : AppWidgetProvider() {
 
             if (wide) {
                 v.setTextViewText(R.id.ws_best, o.optString("stBest", "Best ${savedBest}d"))
-                val t = o.optString("t", "")
+                val t = if (dayDelta == 0) o.optString("t", "") else ""
                 v.setViewVisibility(R.id.ws_today, if (t.isEmpty()) View.GONE else View.VISIBLE)
                 v.setTextViewText(R.id.ws_today, t)
 

@@ -190,10 +190,11 @@ void main() {
       expect(known(a, 1), 0);
     });
 
-    test('same-minute local practice after a deletion survives Drive sync', () async {
-      final a = await phone();
+    test('same-minute local practice after a deletion survives Drive sync on both phones', () async {
+      final a = await phone(), b = await phone();
       learn(a, 1, 30);
       expect(await a.driveSync.syncNow(a), isTrue);
+      expect(await b.driveSync.syncNow(b), isTrue);
       now += 60;
       Deletions.level(a, 1);
       Deletions.history(a);
@@ -201,6 +202,39 @@ void main() {
       learn(a, 1, 2);
       expect(await a.driveSync.syncNow(a), isTrue);
       expect((known(a, 1), a.lm.allLog().length), (2, 2));
+      expect(await b.driveSync.syncNow(b), isTrue);
+      expect((known(b, 1), b.lm.allLog().length), (2, 2));
+    });
+
+    test('restoreUndoSnapshot persists drivePending after releasing restoring lock', () async {
+      final a = await phone();
+      learn(a, 1, 10);
+      final file = makeBackupBytes(a);
+      now += 60;
+      learn(a, 1, 5, from: 10);
+      expect(await applyRestore(a, (await readBackupBytes(a, file))!, mode: RestoreMode.replace), isTrue);
+      a.setPendingDriveWrite(false);
+      expect(a.pendingDriveWrite, isFalse);
+      now += 1;
+      expect(await restoreUndoSnapshot(a), isTrue);
+      expect(a.restoring, isFalse);
+      expect(a.pendingDriveWrite, isTrue);
+      expect(a.note['drivePending'], isTrue);
+    });
+
+    test('BCT-only progress keeps local UI prefs during Drive merge', () async {
+      final a = await phone(), b = await phone();
+      // Phone b has cloud progress with English UI pref
+      learn(b, 1, 5);
+      await b.setLang('en');
+      expect(await b.driveSync.syncNow(b), isTrue);
+      // Phone a has only BCT progress (isNewbie == true, hasAnyProgress == true) and Indonesian UI pref
+      await a.setLang('id');
+      a.bprog.answer('你好', true);
+      expect(a.isNewbie(), isTrue);
+      expect(a.hasAnyProgress(), isTrue);
+      expect(await a.driveSync.syncNow(a), isTrue);
+      expect(a.lang, 'id');
     });
 
     test('stale local FSRS fit resets when another phone deletes history', () async {

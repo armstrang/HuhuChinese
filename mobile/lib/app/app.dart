@@ -569,6 +569,7 @@ class App extends ChangeNotifier {
     final n = store.get('xc_note', {});
     note = n is Map ? Map<String, dynamic>.from(n) : {};
     _noteProgress = _progressSnapshot();
+    _lastDirtySig = driveSig();
     await _ensureLocaleData(lang);
     lm.ttsReady = () => ttsOK;
     loadRem();

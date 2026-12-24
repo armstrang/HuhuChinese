@@ -502,4 +502,23 @@ void main() {
       await t.pump(const Duration(seconds: 6));
     });
   }
+
+  test('ShadowBook.tipFor substitutes {c} and {u} with zero raw placeholders across all languages', () {
+    final book = ShadowBook.parse(json.decode(File('assets/data/shadow.json').readAsStringSync()));
+    var checked = 0;
+    for (final talk in book.talks) {
+      for (final line in talk.lines) {
+        if (line.tipKind.isEmpty) continue;
+        for (final lang in const ['id', 'en', 'th', 'vi']) {
+          final tip = book.tipFor(line, lang);
+          expect(tip, isNot(contains('{c}')), reason: '${talk.id} $lang: $tip');
+          expect(tip, isNot(contains('{u}')), reason: '${talk.id} $lang: $tip');
+          expect(tip, isNot(contains('{w}')), reason: '${talk.id} $lang: $tip');
+          expect(tip, isNot(contains('{p}')), reason: '${talk.id} $lang: $tip');
+          checked++;
+        }
+      }
+    }
+    expect(checked, greaterThan(0));
+  });
 }

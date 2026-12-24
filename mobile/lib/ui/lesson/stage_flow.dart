@@ -789,7 +789,12 @@ class StageScreenState extends State<StageScreen> {
           ),
           _line2(context, t.lsReviewHow),
         ],
-        low: [LMain(label: t.lsReviewGo, onTap: quiz.items.isEmpty ? null : _start)],
+        low: [
+          if (quiz.items.isEmpty)
+            LMain(label: t.back, onTap: () => widget.onNext())
+          else
+            LMain(label: t.lsReviewGo, onTap: _start),
+        ],
       );
     }
     final (place, placeZh) = l.placeIn(app.lang);

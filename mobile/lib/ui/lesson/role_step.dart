@@ -352,9 +352,11 @@ class _OwnRecordState extends State<_OwnRecord> {
   }
 
   Future<void> _record() async {
+    if (recording) return;
     Hx.tap.play();
     setState(() => recording = true);
     final out = await Native.I.talkRecord(); // ends at stop (or after 30 s)
+    if (!mounted) return;
     final ok = out != null && await OwnVoice.instance.keep(widget.name);
     await Native.I.talkAudioClear();
     if (!mounted) return;
@@ -407,21 +409,26 @@ class _PlayMine extends StatefulWidget {
 
 class _PlayMineState extends State<_PlayMine> {
   bool playing = false;
+  int _playSeq = 0;
 
   Future<void> _play() async {
     if (playing) {
+      _playSeq++;
       setState(() => playing = false);
       lessonStopAudio();
       return;
     }
+    final seq = ++_playSeq;
     setState(() => playing = true);
     await OwnVoice.instance.known();
-    await playBack(widget.lines(), (d) => lessonSay(d.zh, py: d.py), () => !mounted || !playing);
-    if (mounted) setState(() => playing = false);
+    if (!mounted || seq != _playSeq) return;
+    await playBack(widget.lines(), (d) => lessonSay(d.zh, py: d.py), () => !mounted || seq != _playSeq);
+    if (mounted && seq == _playSeq) setState(() => playing = false);
   }
 
   @override
   void dispose() {
+    _playSeq++;
     if (playing) lessonStopAudio();
     super.dispose();
   }

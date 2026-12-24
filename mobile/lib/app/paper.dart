@@ -438,8 +438,8 @@ PaperRun buildPaper(MockBank bank, int L, {bool short = false, math.Random? rnd}
       full += part.n;
       final pool = bank.of(L, part.k)..shuffle(r);
       pool.sort((a, b) => (recent.contains(a.id) ? 1 : 0) - (recent.contains(b.id) ? 1 : 0));
-      // a short paper asks about a third of each part (at least two), a page cut to what is left of it
-      final want = short ? math.max(2, (part.n / 3).round()) : part.n;
+      // a short paper asks about a third of each part (at least two, never more than the full part)
+      final want = short ? math.min(part.n, math.max(2, (part.n / 3).round())) : part.n;
       ({List<PPage> pages, int got}) fill(List<PUnit> order) {
         final out = <PPage>[];
         var got = 0;

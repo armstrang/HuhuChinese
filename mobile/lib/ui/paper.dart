@@ -210,10 +210,15 @@ class _PaperState extends State<PaperScreen> {
     return n;
   }
 
+  BuildContext? _sheetCtx;
+
   void _endSection() {
     final r = run!;
     _stopAudio();
     _tick?.cancel();
+    final sc = _sheetCtx;
+    _sheetCtx = null;
+    if (sc != null && sc.mounted) Navigator.of(sc).maybePop();
     r.used += ((paperNow() - r.secT0) / 1000).round().clamp(0, r.sec.sec);
     FocusManager.instance.primaryFocus?.unfocus();
     if (r.si + 1 < r.secs.length) {
@@ -296,8 +301,10 @@ class _PaperState extends State<PaperScreen> {
   }
 
   /// opens a page of the open section (from the answer sheet), on the question asked for
-  void _jump(int pi, int i) {
-    final r = run!;
+  void _jump(int pi, int i, {int? secIndex}) {
+    if (!mounted || ph != _Ph.page) return;
+    final r = run;
+    if (r == null || (secIndex != null && r.si != secIndex) || pi < 0 || pi >= r.sec.pages.length) return;
     if (pi == r.pi) {
       setState(() => active = i);
       return;
@@ -314,7 +321,9 @@ class _PaperState extends State<PaperScreen> {
   /// 答题卡: every question of the open section, answered / marked / here; a tap opens it
   void _openSheet() {
     final r = run!;
+    final secIndex = r.si;
     openSheet(context, name: 'answersheet', (c) {
+      _sheetCtx = c;
       final th = Th.of(c);
       final p = th.p;
       final t = app.t;
@@ -356,7 +365,7 @@ class _PaperState extends State<PaperScreen> {
                           Press(
                             onTap: () {
                               Navigator.of(c).maybePop();
-                              _jump(x.pi, x.i);
+                              _jump(x.pi, x.i, secIndex: secIndex);
                             },
                             label: [
                               '${x.no}',
@@ -415,7 +424,7 @@ class _PaperState extends State<PaperScreen> {
           ],
         ),
       );
-    });
+    }).whenComplete(() => _sheetCtx = null);
   }
 
   // ---------------------------------------------------------------- the recording
@@ -2017,29 +2026,29 @@ class PaperDoc extends StatelessWidget {
         // a business card: company, the name large, the title, then the contact lines
         return Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
-            child: AspectRatio(
-              aspectRatio: 1.7,
-              child: frame(
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (u.head.isNotEmpty) Text(u.head[0], style: small.copyWith(fontWeight: FontWeight.w700)),
-                    const Spacer(),
-                    if (u.head.length > 1)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(u.head[1], style: F.s(24, family: F.hz, w: FontWeight.w700, c: p.fg)),
-                          if (u.head.length > 2) ...[const SizedBox(width: 10), Text(u.head[2], style: small)],
-                        ],
-                      ),
-                    const Spacer(),
-                    for (final l in lines) Text(l, style: F.s(13, family: F.hz, c: p.soft, h: 1.35)),
-                  ],
-                ),
-                radius: 10,
+            constraints: const BoxConstraints(maxWidth: 380, minHeight: 190),
+            child: frame(
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (u.head.isNotEmpty) Text(u.head[0], style: small.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 12),
+                  if (u.head.length > 1)
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      children: [
+                        Text(u.head[1], style: F.s(24, family: F.hz, w: FontWeight.w700, c: p.fg)),
+                        if (u.head.length > 2) Text(u.head[2], style: small),
+                      ],
+                    ),
+                  const SizedBox(height: 12),
+                  for (final l in lines) Text(l, style: F.s(13, family: F.hz, c: p.soft, h: 1.35)),
+                ],
               ),
+              radius: 10,
             ),
           ),
         );

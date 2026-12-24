@@ -11,6 +11,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../app/app.dart';
+import '../../app/chapter_quiz.dart' show QKind;
 import '../../app/haptics.dart';
 import '../../app/lesson.dart';
 import '../../app/me.dart';
@@ -47,16 +48,32 @@ bool lineCanHear(DLine d) =>
 /// the microphone with the offline recognizer (Android); elsewhere answers are typed
 bool lessonCanTalk() => Native.I.isAndroid || app.canListen;
 
+int _lessonSaySeq = 0;
+
+/// whether a picture-based review item's art is already on the phone
+bool lessonCanShowItem(String kind, String claim, String chId) {
+  if (kind == QKind.see.name) return ArtStore.I.has(ArtImg.panelPath(claim));
+  if (kind == QKind.scene.name) {
+    final sceneId = LessonBook.cur?.block(chId).scene ?? chId;
+    return ArtImg.hasScene(sceneId);
+  }
+  return true;
+}
+
 /// plays a dialogue line: the voice pack's recording when there is one, else the phone's voice
 Future<void> lessonSay(String zh, {String? py, String? talkId, int turn = 0, String part = 'zh', String clip = ''}) async {
   if (zh.isEmpty) return;
+  final seq = ++_lessonSaySeq;
   if (clip.isNotEmpty && await VoicePack.instance.playClip(clip)) return;
+  if (seq != _lessonSaySeq) return;
   if (talkId != null && await VoicePack.instance.play(talkId, turn, part: part)) return;
+  if (seq != _lessonSaySeq) return;
   await speak(zh, pinyin: py);
 }
 
 /// stops any active lesson TTS or voice-pack clip on exit
 void lessonStopAudio() {
+  _lessonSaySeq++;
   app.stopSpeaking();
   unawaited(VoicePack.instance.stop());
 }

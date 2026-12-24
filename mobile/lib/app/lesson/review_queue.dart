@@ -186,12 +186,26 @@ class ReviewQueue {
 
   /// the questions due today (and before), per chapter
   /// [talk]: the phone can say lines back (a round without it leaves Tiru lines out, so they are not counted)
-  static Map<String, List<String>> dueByChapter(App a, {bool talk = true}) {
+  /// [hear]: the phone can speak Mandarin (without it dict/picHear wait)
+  /// [canShow]: optional predicate checking whether a picture-based item's art is on the phone
+  static Map<String, List<String>> dueByChapter(
+    App a, {
+    bool talk = true,
+    bool hear = true,
+    bool Function(String kind, String claim, String chId)? canShow,
+  }) {
     final today = a.lm.today();
     final out = <String, List<String>>{};
     final q = _q(a);
-    bool counts(Object? e) =>
-        live(e) && ((e as Map)['d'] as num? ?? 1 << 30) <= today && (talk || (e['i'] as Map?)?['k'] != QKind.shadow.name);
+    bool counts(Object? e) {
+      if (!live(e) || ((e as Map)['d'] as num? ?? 1 << 30) > today) return false;
+      final item = e['i'] as Map?;
+      final k = '${item?['k'] ?? ''}';
+      if (!talk && k == QKind.shadow.name) return false;
+      if (!hear && (k == QKind.dict.name || k == QKind.picHear.name)) return false;
+      if (canShow != null && !canShow(k, '${item?['c'] ?? ''}', '${e['c'] ?? ''}')) return false;
+      return true;
+    }
     final keys = q.keys.where((k) => counts(q[k])).toList()
       ..sort((x, y) => (q[x]['d'] as num).compareTo(q[y]['d'] as num));
     for (final k in keys) {
@@ -200,13 +214,25 @@ class ReviewQueue {
     return out;
   }
 
-  static int dueCount(App a, {bool talk = true, bool? bct}) => _dueKeys(a, talk: talk, bct: bct).length;
+  static int dueCount(
+    App a, {
+    bool talk = true,
+    bool hear = true,
+    bool Function(String kind, String claim, String chId)? canShow,
+    bool? bct,
+  }) => _dueKeys(a, talk: talk, hear: hear, canShow: canShow, bct: bct).length;
 
   /// the questions due, the longest waiting first (on one day a chapter's together); HSK or BCT only with [bct]
-  static List<(String, String)> _dueKeys(App a, {bool talk = true, bool? bct}) {
+  static List<(String, String)> _dueKeys(
+    App a, {
+    bool talk = true,
+    bool hear = true,
+    bool Function(String kind, String claim, String chId)? canShow,
+    bool? bct,
+  }) {
     final q = _q(a);
     final out = <(String, String)>[
-      for (final e in dueByChapter(a, talk: talk).entries)
+      for (final e in dueByChapter(a, talk: talk, hear: hear, canShow: canShow).entries)
         if (bct == null || e.key.startsWith('b') == bct)
           for (final k in e.value) (e.key, k),
     ];
@@ -217,26 +243,48 @@ class ReviewQueue {
 
   /// the chapter whose question comes first in the next round. A round mixes chapters, but never HSK and BCT: HSK
   /// goes first, however many wait in BCT ([bct]: only one of the two)
-  static String? nextChapter(App a, {bool talk = true, bool? bct}) {
-    if (bct == null) return nextChapter(a, talk: talk, bct: false) ?? nextChapter(a, talk: talk, bct: true);
-    return _dueKeys(a, talk: talk, bct: bct).firstOrNull?.$1;
+  static String? nextChapter(
+    App a, {
+    bool talk = true,
+    bool hear = true,
+    bool Function(String kind, String claim, String chId)? canShow,
+    bool? bct,
+  }) {
+    if (bct == null) {
+      return nextChapter(a, talk: talk, hear: hear, canShow: canShow, bct: false) ??
+          nextChapter(a, talk: talk, hear: hear, canShow: canShow, bct: true);
+    }
+    return _dueKeys(a, talk: talk, hear: hear, canShow: canShow, bct: bct).firstOrNull?.$1;
   }
 
   /// how many questions the next round has, and how many of them are lines to say
-  static (int, int) nextRound(App a, {bool talk = true, required bool bct}) {
-    final ks = _dueKeys(a, talk: talk, bct: bct).take(perRound);
+  static (int, int) nextRound(
+    App a, {
+    bool talk = true,
+    bool hear = true,
+    bool Function(String kind, String claim, String chId)? canShow,
+    required bool bct,
+  }) {
+    final ks = _dueKeys(a, talk: talk, hear: hear, canShow: canShow, bct: bct).take(perRound);
     return (ks.length, ks.where((k) => k.$2.startsWith('${k.$1}|${QKind.shadow.name}|')).length);
   }
 
   /// the next round: at most [perRound] questions of any chapter ([lessonOf] builds a chapter's lesson); questions that
   /// no longer fit their lesson (a word or a line gone) leave the queue
-  static List<(String, QItem, Lesson)> round(App a, Lesson? Function(String id) lessonOf, {bool talk = true, bool bct = false}) {
+  static List<(String, QItem, Lesson)> round(
+    App a,
+    Lesson? Function(String id) lessonOf, {
+    bool talk = true,
+    bool hear = true,
+    bool Function(String kind, String claim, String chId)? canShow,
+    bool bct = false,
+  }) {
     final q = _q(a);
     final out = <(String, QItem, Lesson)>[];
     final lessons = <String, Lesson?>{};
     var gone = false;
     final today = a.lm.today();
-    for (final (id, k) in _dueKeys(a, talk: talk, bct: bct)) {
+    for (final (id, k) in _dueKeys(a, talk: talk, hear: hear, canShow: canShow, bct: bct)) {
       if (out.length >= perRound) break;
       final l = lessons.containsKey(id) ? lessons[id] : lessons[id] = lessonOf(id);
       final x = l == null ? null : QItem.fromJson(a, l, (q[k] as Map)['i']);
@@ -245,6 +293,9 @@ class ReviewQueue {
       if (x == null || (x.kind == QKind.shadow && l!.lineOf(x.ask) == null)) {
         _rest(q, k, today, outGone);
         gone = true;
+        continue;
+      }
+      if (canShow != null && (x.kind == QKind.see || x.kind == QKind.scene) && !canShow(x.kind.name, x.claim, l!.ch.id)) {
         continue;
       }
       out.add((k, x, l!));

@@ -93,12 +93,14 @@ extension LMOptimizer on LM {
     final meta = _seqsWithMeta();
     if (meta.spaced < LM.minFit && !force) return null;
     if (meta.spaced == 0) return null;
+    final gen = _optGen;
     _fitting = true;
     try {
       final tzz = tz;
       final s = meta.seqs, pr = meta.priors, dd = meta.dds;
       ({List<double> w, double ll, double ll0, int n}) job() => fsrs.fitParams(s, tzz, priors: pr, dds: dd);
       final res = runner != null ? await runner(job) : job();
+      if (_optGen != gen) return null;
       ls.set('xc_fit', {'at': now(), 'len': _logLen});
       final used = res.ll < res.ll0 - 0.002;
       if (used) {
@@ -180,7 +182,15 @@ extension LMOptimizer on LM {
   }) {
     final o = ls.get('xc_fit', null);
     final l = _logLen;
-    if (o is Map && (now() - ((o['at'] as num?) ?? 0) < 1440 || l - ((o['len'] as num?) ?? 0) < 100)) return;
+    if (o is Map) {
+      final lastAt = (o['at'] as num?)?.toInt() ?? 0;
+      final lastLen = (o['len'] as num?)?.toInt() ?? 0;
+      if (now() - lastAt < 1440) return;
+      final enough = l < lastLen ||
+          l - lastLen >= 100 ||
+          (lastLen >= 28000 && allLog().where((e) => e.t > lastAt).length >= 100);
+      if (!enough) return;
+    }
     optimize(false, runner: runner).catchError((_) => null);
   }
 }

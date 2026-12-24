@@ -42,7 +42,7 @@ import 'level_end.dart' show levelEnd;
 import 'syllabus_screen.dart' show launchSyllabusNextStep;
 import 'lesson.dart' show lessonChapter;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
-import 'lesson/common.dart' show lessonCanTalk;
+import 'lesson/common.dart' show lessonCanHear, lessonCanShowItem, lessonCanTalk;
 import 'theme.dart';
 import 'world_shift.dart';
 import 'exam_date.dart';
@@ -1248,9 +1248,9 @@ class _Today extends StatelessWidget {
     final rvCh = rvId == null ? null : lessonChapter(app, rvId);
     // plan v8: the review queue's round of the day; with a revisit due as well one line opens both (audit, 24 Dec 2026:
     // the revisit used to hide the round for good)
-    final rqId = ReviewQueue.nextChapter(app, talk: lessonCanTalk());
+    final rqId = ReviewQueue.nextChapter(app, talk: lessonCanTalk(), hear: lessonCanHear(), canShow: lessonCanShowItem);
     final rqCh = rqId == null ? null : lessonChapter(app, rqId);
-    final rqN = rqCh == null ? 0 : ReviewQueue.nextRound(app, talk: lessonCanTalk(), bct: rqCh.id.startsWith('b')).$1;
+    final rqN = rqCh == null ? 0 : ReviewQueue.nextRound(app, talk: lessonCanTalk(), hear: lessonCanHear(), canShow: lessonCanShowItem, bct: rqCh.id.startsWith('b')).$1;
     final both = rvCh != null && rqCh != null;
     final rqText = rqCh == null ? '' : t.lsReviewLine(rqN, rqCh.titleOf(app.lang), ReviewQueue.minutes(rqN));
     // every chapter of the level finished: how far the next level is, and what to do about it

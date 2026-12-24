@@ -44,6 +44,7 @@ import 'shadowing.dart';
 import 'sky.dart';
 import 'splash.dart';
 import 'paper.dart';
+import 'peek.dart';
 import 'stage.dart';
 import 'lesson.dart';
 import 'syllabus_screen.dart';
@@ -422,6 +423,7 @@ class _ShellState extends State<Shell> {
   }
 
   void _scheduleTour(String screen, bool bctMode) {
+    if ((screen == 'stats' || screen == 'soul') && app.soulTab != 0) return;
     HuhuTour.I.maybeScheduleForScreen(
       app,
       screen,
@@ -454,6 +456,10 @@ Widget screenFor(String s) => switch (s) {
 void back(BuildContext context) {
   if (HuhuTour.I.active) {
     HuhuTour.I.dismiss(app);
+    return;
+  }
+  if (Peek.open) {
+    Peek.close();
     return;
   }
   if (app.backHook != null && app.backHook!()) return;

@@ -30,7 +30,11 @@ class Native {
   static final Native I = Native._();
   Native._() {
     _ch.setMethodCallHandler((c) async {
-      if (c.method == 'notifResult') _notif?.complete(c.arguments == true);
+      if (c.method == 'notifResult') {
+        final n = _notif;
+        _notif = null;
+        if (n != null && !n.isCompleted) n.complete(c.arguments == true);
+      }
       if (c.method == 'listenEv' && c.arguments is String) {
         try {
           listenEv?.call(json.decode(c.arguments as String) as Map);
@@ -318,9 +322,14 @@ class Native {
   Future<String> notifStatus() async => await _call<String>('notifStatus') ?? 'unsupported';
   Future<bool> requestNotifications() async {
     if (off || !Platform.isAndroid) return false;
-    _notif = Completer();
+    final prev = _notif;
+    if (prev != null && !prev.isCompleted) prev.complete(false);
+    final c = _notif = Completer<bool>();
     await _call('requestNotifications');
-    return _notif!.future.timeout(const Duration(seconds: 60), onTimeout: () => false);
+    return c.future.timeout(const Duration(seconds: 60), onTimeout: () {
+      if (identical(_notif, c)) _notif = null;
+      return false;
+    });
   }
 
   Future<void> openNotifSettings() => _call('openNotifSettings');

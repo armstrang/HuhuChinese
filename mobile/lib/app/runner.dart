@@ -157,7 +157,7 @@ class Runner {
   List<Item> _withWeak(List<Item> items) {
     final w = a.simWeak;
     final today = lm.today();
-    if (w == null || w.level > 9 || a.note['wk'] == today || items.isEmpty) return items;
+    if (w == null || w.level > 9 || (w.q == 'l' && !a.ttsOK) || a.note['wk'] == today || items.isEmpty) return items;
     final pool = a.by(w.level).where((d) => lm.has(d.id)).toList();
     if (pool.length < 6) return items;
     final skip = {for (final it in items) it.d.id};

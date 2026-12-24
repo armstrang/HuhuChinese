@@ -22,8 +22,8 @@ class ShadowLine {
   final String by, zh, py, clip;
   final Map<String, String> tr;
 
-  /// the sound tip shown after a try: its kind (a key of [ShadowBook.tips]), the word and its pinyin
-  final String tipKind, tipWord, tipPy;
+  /// the sound tip shown after a try: its kind (a key of [ShadowBook.tips]), the word, pinyin, and optional pair
+  final String tipKind, tipWord, tipPy, tipC, tipU;
   const ShadowLine({
     required this.by,
     required this.zh,
@@ -33,6 +33,8 @@ class ShadowLine {
     this.tipKind = '',
     this.tipWord = '',
     this.tipPy = '',
+    this.tipC = '',
+    this.tipU = '',
   });
 
   String trIn(String lang) => tr[lang] ?? tr['en'] ?? '';
@@ -91,11 +93,15 @@ class ShadowBook {
 
   ShadowTalk? byId(String id) => talks.where((t) => t.id == id).firstOrNull;
 
-  /// the tip for [l], its word and pinyin filled in (empty when it has none)
+  /// the tip for [l], its word, pinyin, and optional sound pair filled in (empty when it has none)
   String tipFor(ShadowLine l, String lang) {
     final t = tips[l.tipKind];
     if (t == null) return '';
-    return (t[lang] ?? t['en'] ?? '').replaceAll('{w}', l.tipWord).replaceAll('{p}', l.tipPy);
+    return (t[lang] ?? t['en'] ?? '')
+        .replaceAll('{w}', l.tipWord)
+        .replaceAll('{p}', l.tipPy)
+        .replaceAll('{c}', l.tipC)
+        .replaceAll('{u}', l.tipU);
   }
 
   /// reads shadow.json once; a missing or broken file gives an empty book, never an error
@@ -141,6 +147,8 @@ class ShadowBook {
               tipKind: x['tip'] is Map ? '${(x['tip'] as Map)['k'] ?? ''}' : '',
               tipWord: x['tip'] is Map ? '${(x['tip'] as Map)['w'] ?? ''}' : '',
               tipPy: x['tip'] is Map ? '${(x['tip'] as Map)['p'] ?? ''}' : '',
+              tipC: x['tip'] is Map ? '${(x['tip'] as Map)['c'] ?? ''}' : '',
+              tipU: x['tip'] is Map ? '${(x['tip'] as Map)['u'] ?? ''}' : '',
             ),
       ];
       if (lines.isEmpty) continue;

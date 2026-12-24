@@ -127,9 +127,11 @@ class AsrPack(context: Context) {
                     if (asked || act == null || act.isFinishing) return@post
                     asked = true
                     runCatching {
-                        m.showConfirmationDialog(act).addOnSuccessListener { code ->
-                            if (code != Activity.RESULT_OK) main.post { finish(m, "fail") }
-                        }
+                        m.showConfirmationDialog(act)
+                            .addOnSuccessListener { code ->
+                                if (code != Activity.RESULT_OK) main.post { finish(m, "fail") }
+                            }
+                            .addOnFailureListener { main.post { finish(m, "fail") } }
                     }
                 }
                 AssetPackStatus.FAILED, AssetPackStatus.CANCELED -> finish(m, "fail")
@@ -146,6 +148,18 @@ class AsrPack(context: Context) {
         val calls = waiting.toList()
         waiting.clear()
         for (c in calls) c(result)
+    }
+
+    fun release() {
+        val m = manager
+        if (m != null) {
+            finish(m, "fail")
+        } else {
+            listener = null
+            val calls = waiting.toList()
+            waiting.clear()
+            for (c in calls) c("fail")
+        }
     }
 
     companion object {

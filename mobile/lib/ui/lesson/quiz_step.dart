@@ -176,7 +176,8 @@ class _QuizStepState extends State<QuizStep> {
             zh: switch (q.kind) {
               _ when q.pieces.isNotEmpty => q.whole,
               QKind.reply => q.task?.model.zh,
-              _ => ok! ? null : q.opts[q.ans],
+              QKind.make => q.ok.firstOrNull,
+              _ => ok! || q.ans < 0 || q.ans >= q.opts.length ? null : q.opts[q.ans],
             },
             py: q.w != null && q.kind != QKind.tone ? q.w!.p : null,
             tr: q.w != null ? app.m1(q.w!) : null,

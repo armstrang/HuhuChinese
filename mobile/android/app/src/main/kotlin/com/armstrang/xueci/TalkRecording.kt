@@ -59,12 +59,29 @@ class TalkRecording(
     private var player: MediaPlayer? = null
     private var requestedPosition = 0
     private var preparing = false
+    private var startGen = 0
+    private var pendingStart: ((Map<String, Any>?) -> Unit)? = null
+    private var playDone: ((Boolean) -> Unit)? = null
     private var focusRequest: AudioFocusRequest? = null
     private var hasFocus = false
 
+    private fun cancelPendingStart() {
+        startGen++
+        val p = pendingStart
+        pendingStart = null
+        p?.invoke(null)
+    }
+
+    private fun finishPlay(ok: Boolean) {
+        preparing = false
+        val cb = playDone
+        playDone = null
+        cb?.invoke(ok)
+    }
+
     @SuppressLint("MissingPermission")
     fun start(finish: (Map<String, Any>?) -> Unit) {
-        if (capture != null) {
+        if (capture != null || pendingStart != null) {
             finish(null)
             return
         }
@@ -72,9 +89,16 @@ class TalkRecording(
         clear()
         // Wait briefly for any prior AudioRecord.release() to finish so rapid re-record never hits STATE_UNINITIALIZED.
         if (prev != null) {
+            val gen = ++startGen
+            pendingStart = finish
             io.execute {
                 runCatching { prev.released.await(450, TimeUnit.MILLISECONDS) }
-                main.post { startInternal(finish) }
+                main.post {
+                    if (gen != startGen) return@post
+                    val cb = pendingStart ?: return@post
+                    pendingStart = null
+                    startInternal(cb)
+                }
             }
             return
         }
@@ -167,6 +191,7 @@ class TalkRecording(
     }
 
     fun stop() {
+        cancelPendingStart()
         val active = capture ?: return
         synchronized(active) {
             if (!active.stopping.getAndSet(true)) runCatching { active.input.stop() }
@@ -180,7 +205,7 @@ class TalkRecording(
         active?.finish?.invoke(null)
         pcm = null
         requestedPosition = 0
-        preparing = false
+        finishPlay(false)
         abandonFocus()
         runCatching { player?.release() }
         player = null
@@ -262,6 +287,7 @@ class TalkRecording(
             return
         }
         preparing = true
+        playDone = done
         io.execute {
             val file = try {
                 val f = File.createTempFile(PREFIX, ".wav", appCtx.cacheDir)
@@ -272,9 +298,8 @@ class TalkRecording(
             }
             main.post {
                 if (file == null || pcm !== data) {
-                    preparing = false
                     file?.delete()
-                    done(false)
+                    finishPlay(false)
                     return@post
                 }
                 try {
@@ -283,40 +308,44 @@ class TalkRecording(
                         setAudioAttributes(playbackAttrs)
                         setDataSource(file.absolutePath)
                         setOnPreparedListener { readyPlayer ->
-                            preparing = false
                             if (player !== readyPlayer) {
                                 runCatching { readyPlayer.release() }
-                                done(false)
                                 return@setOnPreparedListener
                             }
                             requestFocus()
                             if (requestedPosition > 0) runCatching { readyPlayer.seekTo(requestedPosition) }
-                            runCatching { readyPlayer.start() }
-                            done(true)
+                            val started = runCatching { readyPlayer.start() }.isSuccess
+                            if (!started) {
+                                resetPlayer()
+                                return@setOnPreparedListener
+                            }
+                            finishPlay(true)
                         }
-                        setOnCompletionListener {
+                        setOnCompletionListener { completedPlayer ->
+                            if (player !== completedPlayer) return@setOnCompletionListener
                             requestedPosition = 0
                             abandonFocus()
                             onDone()
                         }
-                        setOnErrorListener { _, _, _ ->
-                            resetPlayer()
-                            onDone()
+                        setOnErrorListener { failedPlayer, _, _ ->
+                            if (player === failedPlayer) {
+                                resetPlayer()
+                                onDone()
+                            }
                             true
                         }
                     }
                     player = mp
                     mp.prepareAsync()
                 } catch (_: Exception) {
-                    preparing = false
                     resetPlayer()
-                    done(false)
                 }
             }
         }
     }
 
     private fun resetPlayer() {
+        finishPlay(false)
         abandonFocus()
         runCatching { player?.release() }
         player = null

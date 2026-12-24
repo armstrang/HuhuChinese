@@ -627,11 +627,22 @@ const undoneKey = 'udo';
 Future<bool> restoreUndoSnapshot(App a) async {
   if (a.restoring || a.driveSync.busy) return false;
   a.restoring = true;
+  var ok = false;
   try {
-    return await _undoLocked(a);
+    ok = await _undoLocked(a);
   } finally {
     a.restoring = false;
   }
+  if (ok) {
+    // QA audit 14 Dec: the Drive copy still holds what was just undone, and the next sync's merge used to bring it
+    // back. Until this phone has uploaded once, a Drive copy made before now is not merged (DriveSyncController).
+    // Mark dirty AFTER restoring = false so note['drivePending'] persists to disk immediately.
+    a.note[undoneKey] = a.nowMs();
+    a.saveNote();
+    a.driveSync.markDirty(a);
+    await a.store.persist();
+  }
+  return ok;
 }
 
 Future<bool> _undoLocked(App a) async {
@@ -648,11 +659,6 @@ Future<bool> _undoLocked(App a) async {
   final ok = await _restoreOnce(a, snap, RestoreMode.replace, false, false, true, false);
   if (ok) {
     await clearUndoSnapshot();
-    // QA audit 14 Dec: the Drive copy still holds what was just undone, and the next sync's merge used to bring it
-    // back. Until this phone has uploaded once, a Drive copy made before now is not merged (DriveSyncController).
-    a.note[undoneKey] = a.nowMs();
-    a.saveNote();
-    a.driveSync.markDirty(a);
   }
   return ok;
 }
@@ -1175,14 +1181,15 @@ Map<String, dynamic>? _mergeWraps(Map<String, dynamic>? cur, Object? raw) {
 
 Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
   final lm = a.lm;
-  final wasNewbie = a.isNewbie();
+  final wasFresh = !a.hasAnyProgress();
 
   // 1. Merge FSRS word memory (per word, latest review wins + preserve earliest firstSeen/firstSolid)
   // what was deleted on purpose stays deleted: rows last touched before it are left out on both sides
   final localDel = Deletions.of(a.note[Deletions.key]);
+  final bDel = fromDrive ? Deletions.of(b.del) : const <String, List<int>>{};
   var del = Map<String, List<int>>.from(localDel);
   if (fromDrive) {
-    del = Deletions.join(del, Deletions.of(b.del));
+    del = Deletions.join(del, bDel);
   } else {
     // a file opened by hand brings back what it holds
     for (final k in del.keys.toList()) {
@@ -1197,32 +1204,29 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
       if (holds) del[k] = [math.max(lm.now(), del[k]![0] + 1), 0];
     }
   }
-  bool past(Map<String, List<int>> d, String id, Mem? m) {
-    final u = Deletions.until(d, '${lm.idx[id]?.l}');
-    return u > 0 && (m == null || _memLastT(m) <= u);
-  }
-  // Same-minute local practice performed right after a local deletion survives merge
-  // unless a strictly newer tombstone arrived from another device.
-  bool pastLocal(String id, Mem? m) {
+  // Same-minute practice performed right after a deletion on that same side survives merge
+  // unless a strictly newer tombstone arrived from the other device.
+  bool pastSide(Map<String, List<int>> sideDel, String id, Mem? m) {
     final k = '${lm.idx[id]?.l}';
-    final lu = Deletions.until(localDel, k);
+    final su = Deletions.until(sideDel, k);
     final du = Deletions.until(del, k);
     if (du <= 0) return false;
-    if (m == null) return du > lu;
+    if (m == null) return du > su;
     final mt = _memLastT(m);
-    return du > lu ? mt <= du : mt < lu;
+    return du > su ? mt <= du : mt < su;
   }
   Deletions.put(a, del);
   final localLogUntil = Deletions.until(localDel, Deletions.log);
+  final incLogUntil = Deletions.until(bDel, Deletions.log);
   final logUntil = Deletions.until(del, Deletions.log);
 
   final mergedMem = <String, Mem>{
     for (final e in lm.mem.entries)
-      if (!pastLocal(e.key, e.value)) e.key: e.value.clone(),
+      if (!pastSide(localDel, e.key, e.value)) e.key: e.value.clone(),
   };
   if (b.mem != null) {
     b.mem!.forEach((id, inc) {
-      if (past(del, id, inc)) return;
+      if (pastSide(bDel, id, inc)) return;
       final prev = mergedMem[id];
       mergedMem[id] = prev == null ? inc.clone() : _mergeMem(prev, inc);
     });
@@ -1231,10 +1235,10 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
   // 2. Merge per-word stats (keep higher practice counts and max level)
   final mergedStats = <String, List<num>>{
     for (final e in lm.stats.entries)
-      if (!pastLocal(e.key, lm.mem[e.key])) e.key: List<num>.of(e.value),
+      if (!pastSide(localDel, e.key, lm.mem[e.key])) e.key: List<num>.of(e.value),
   };
   b.stats.forEach((id, inc) {
-    if (past(del, id, b.mem?[id])) return;
+    if (pastSide(bDel, id, b.mem?[id])) return;
     final prev = mergedStats[id];
     if (prev == null) {
       mergedStats[id] = List<num>.of(inc);
@@ -1260,7 +1264,7 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
       remaining.update(key(e), (n) => n + 1, ifAbsent: () => 1);
     }
     for (final e in b.logs!) {
-      if (e.t <= logUntil) continue;
+      if (logUntil > 0 && (logUntil > incLogUntil ? e.t <= logUntil : e.t < incLogUntil)) continue;
       final id = key(e);
       final copies = remaining[id] ?? 0;
       if (copies > 0) {
@@ -1403,10 +1407,10 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
 
   a.syncRest();
   // Only adopt incoming UI prefs if this phone was fresh/empty; otherwise keep local UI prefs!
-  if (wasNewbie) {
+  if (wasFresh) {
     await _applyUiPrefs(a, b);
   }
-  if (wasNewbie) {
+  if (wasFresh) {
     a.setLevel(a.level);
   } else {
     // never setLevel here: it drops the round on the screen, and a Drive sync runs in the middle of one (audit,

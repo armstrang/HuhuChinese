@@ -74,9 +74,9 @@ class Spk extends StatelessWidget {
     }
     app.activeTts.value = key;
     v.play(slow: slow).then((ok) {
-      if (!ok) {
+      if (!ok && app.activeTts.value == key) {
         speak(text, pinyin: pinyin, slow: slow, id: key);
-      } else if (app.activeTts.value == key) {
+      } else if (ok && app.activeTts.value == key) {
         app.activeTts.value = null;
       }
     });

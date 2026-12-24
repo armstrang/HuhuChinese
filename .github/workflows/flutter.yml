@@ -266,7 +266,7 @@ jobs:
       # the alpha for testers: only from main and only when everything passed
       - name: Alpha notes
         id: alpha
-        if: github.ref_name == 'main' && steps.analyze.outcome == 'success' && steps.test.outcome == 'success' && steps.golden.outcome != 'failure' && steps.apk.outcome == 'success' && steps.apk.outputs.built == 'true'
+        if: github.ref_name == 'main' && steps.assets.outcome == 'success' && steps.analyze.outcome == 'success' && steps.test.outcome == 'success' && steps.golden.outcome != 'failure' && steps.apk.outcome == 'success' && steps.apk.outputs.built == 'true'
         run: |
           test -f XueCiMandarin-alpha.apk
           VER=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' mobile/pubspec.yaml)

@@ -103,6 +103,19 @@ class ArtPack(context: Context) {
         for (c in calls) c(result)
     }
 
+    fun release() {
+        val m = manager
+        if (m != null) {
+            finish(m, "fail")
+        } else {
+            listener = null
+            val calls = waiting.toList()
+            waiting.clear()
+            for (c in calls) c("fail")
+        }
+        io.shutdownNow()
+    }
+
     companion object {
         const val PACK = "art_pack"
         private const val DIR = "art"
