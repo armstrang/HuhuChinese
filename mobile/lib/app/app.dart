@@ -65,7 +65,9 @@ const fxModes = ['auto', 'low', 'full'];
 // a saved 'exam' (the quick exam, removed) and 'u' (speaking, moved to the HSKK tab in v1.4) fall back to 'm'
 /// the practice question types of the Quiz. The HSK simulation is not one of them: it is started from the Tests tab
 /// ([App.mockMode]), so a saved 'mock' from an earlier version falls back to the default
-const qTypes = ['m', 'f', 's', 'l', 'c', 't'];
+/// 'x' = mixed: each word asked the way it needs most ([LM.pickType])
+const qMix = 'x';
+const qTypes = [qMix, 'm', 'f', 's', 'l', 'c', 't'];
 const ttsRates = [0.7, 0.9, 1.05];
 
 class App extends ChangeNotifier {
@@ -386,7 +388,7 @@ class App extends ChangeNotifier {
   /// level; the 'Atur' sheet can narrow them to one unit and change the round's size (hsk16_ui qsc / qn / cn)
   int qUnit = 0;
   int qN = 10, cN = 15;
-  static const qSizes = [5, 10, 20], cSizes = [10, 15, 25];
+  static const qSizes = [5, 10, 20, 50, 100], cSizes = [10, 15, 25];
 
   /// the words a Quiz or Cards round is drawn from
   List<Word> runPool() {

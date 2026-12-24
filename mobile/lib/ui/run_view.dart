@@ -54,6 +54,7 @@ Widget qtIcon(String q, Color c, {double size = 22}) {
     't' => I.qTrans,
     'u' => I.mic,
     'mock' => I.qExam,
+    qMix => I.qMix,
     _ => I.qBox,
   };
   final icon = Icon2(ic, size: size, color: c);
@@ -77,6 +78,7 @@ Widget qtIcon(String q, Color c, {double size = 22}) {
 Map<String, (String, String, String)> qtNames() {
   final t = app.t;
   return {
+    qMix: (app.mapc.mix, app.mapc.mixD, '混'),
     'm': (t.tMean, t.dMean, '汉→a'),
     'f': (t.tHz, t.dHz, 'a→汉'),
     's': (t.tTone, t.dTone, 'mā'),

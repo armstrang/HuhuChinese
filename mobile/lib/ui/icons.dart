@@ -243,6 +243,12 @@ class I {
   /// a rounded square for a glyph inside (Recognise: 汉)
   static const qBox = Ic(rects: [(3, 3, 18, 18, 5)], width: 1.8);
 
+  /// mixed: two ways that cross
+  static const qMix = Ic(
+    stroke: ['M4 7h2.6c2.4 0 3.6 1.4 4.9 3.6l1 1.8c1.3 2.2 2.5 3.6 4.9 3.6H20', 'M4 16h2.6c1.7 0 2.8-.7 3.8-1.9', 'M13.6 8.9C14.600 7.700 15.700 7 17.4 7H20', 'M17.5 4.500 20 7l-2.500 2.500', 'M17.5 13.500 20 16l-2.500 2.500'],
+    width: 1.8,
+  );
+
   /// write the hanzi: a pencil
   static const qWrite = Ic(stroke: ['M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5z', 'M13.8 7l3.2 3.2', 'M4.5 19.5h15'], width: 1.8);
 

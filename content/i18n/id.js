@@ -1409,7 +1409,7 @@ Object.assign(I18N.id, {
   restLight: 'Latihan ringan, 2 menit',
   bandLine: (stage, pct, next) => (next ? `${stage}, ${pct}% menuju ${next}` : `${stage}, ${pct}%`),
   bandNew: 'Lautanmu masih tenang',
-  tileSub: ['ulang dengan kartu', 'uji dirimu', 'pola kalimat', 'semua kata HSK'],
+  tileSub: ['balik kartu', 'uji dirimu', 'pola kalimat', 'semua kata HSK'],
   proverb: 'Belajar lalu rutin mengulang, bukankah itu menyenangkan?',
   pullToast: 'Satu hari, satu langkah',
   worldHsk: 'Jalan kultivasi',

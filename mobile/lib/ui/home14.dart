@@ -1173,7 +1173,12 @@ class _Today extends StatelessWidget {
             );
     }
 
-    if (P.rest) {
+    // the chapter's guided lesson, or the end of the level: the card's button. The day's words have their own row under it
+    // (audit, 24 Dec 2026: Home had only the lesson left, so nobody was led to the words that fade, and the lesson was
+    // gone once the words were done or on a meditation day)
+    final lessonCh = lessonNext(app, snap);
+    final wordsOnly = lessonCh == null && !snap.levelDone && snap.nextKind == NextPillarKind.words;
+    if (P.rest && wordsOnly) {
       return card(
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1212,7 +1217,7 @@ class _Today extends StatelessWidget {
         ),
       );
     }
-    if (!todo) {
+    if (!todo && wordsOnly) {
       final tm = app.memo('dueTomorrow', () => _dueTomorrow());
       return card(
         Column(
@@ -1234,7 +1239,6 @@ class _Today extends StatelessWidget {
     }
 
     // 2.1: the chapter's guided lesson until it is played to the end; a revisit due takes the meta line
-    final lessonCh = lessonNext(app, snap);
     // its six stages are what the bar and the meta line count; the pillars only when no lesson is under way
     final segs = lessonCh != null ? LessonMarks.stages : snap.pillarsTotal;
     final segsDone = lessonCh != null
@@ -1287,10 +1291,10 @@ class _Today extends StatelessWidget {
             end != null
                 ? end.line
                 : lessonCh != null
-                ? (big ? app.dna.stepOf(math.min(segsDone + 1, segs), segs) : copy.lessonMeta(math.min(segsDone + 1, segs), segs, min))
+                ? app.dna.stepOf(math.min(segsDone + 1, segs), segs)
                 : (snap.inStage0
                       ? copy.stage0Meta(snap.stage0Done, SyllabusEngine.stage0Total)
-                      : copy.chapterMeta(snap.pillarsDone, min)),
+                      : copy.chapterMeta(snap.pillarsDone, wordsOnly ? min : 0)),
             maxLines: end != null ? 2 : 1,
             overflow: TextOverflow.ellipsis,
             style: F.s(13, c: p.soft),
@@ -1369,6 +1373,11 @@ class _Today extends StatelessWidget {
             ),
           SizedBox(height: short ? 0 : 4),
           GoBtnFlat(label: big && lessonCh == null && end == null ? t.next : ctaLabel, height: short && !big ? 46 : 52, onTap: () => end != null ? end.go() : launchSyllabusNextStep(context)),
+          if (!wordsOnly) ...[
+            SizedBox(height: short || big ? 4 : 10),
+            Container(height: 1, color: p.line),
+            _WordsRow(rev: P.revToday, fresh: P.newToday, rest: P.rest, min: min),
+          ],
         ],
       ),
     );
@@ -1382,6 +1391,62 @@ class _Today extends StatelessWidget {
       if (lm.idx[id] != null && lm.rEff(id, e, t) < r) n++;
     });
     return n;
+  }
+}
+
+/// the day's words, always one tap away under the lesson: what fades and what is new, mixed kinds of question
+class _WordsRow extends StatelessWidget {
+  final int rev, fresh, min;
+  final bool rest;
+  const _WordsRow({required this.rev, required this.fresh, required this.rest, required this.min});
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    final p = th.p;
+    final t = app.t;
+    final m = app.mapc;
+    final big = homeBig(context);
+    final done = !rest && rev + fresh == 0;
+    final title = rest ? t.planRestT : (done ? m.wordsDone : m.wordsToday);
+    final sub = rest
+        ? t.restLight
+        : done
+        ? m.wordsMore(app.memo('dueTomorrow', () => _Today._dueTomorrow()))
+        : m.wordsCount(rev, fresh, big ? 0 : min);
+    return Press(
+      onTap: () => rest ? app.startSession(false, quick: true) : app.startSession(done),
+      scale: .985,
+      label: '$title, $sub',
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(15, w: FontWeight.w700, c: p.fg, h: 1.25)),
+                    Text(sub, maxLines: big ? 2 : 1, overflow: TextOverflow.ellipsis, style: F.s(13, c: p.soft, h: 1.3, feat: F.tab)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              // the words ask for a round: the arrow in the accent, on its own ground; done: a tick
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: done ? p.sky.okBg : p.sky.pc),
+                child: Icon2(done ? I.check : I.chevRight, size: 17, color: done ? p.good : p.sky.onPc, width: 2.2),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -1505,7 +1570,7 @@ class _Tiles extends StatelessWidget {
         HanTile(
           han: '卡',
           name: t.card,
-          sub: bare ? '' : (live.due > 0 ? t.tileDue(live.due) : subs[0]),
+          sub: bare ? '' : subs[0],
           tone: Pastel.lav,
           short: short,
           onTap: () => app.go('card'),

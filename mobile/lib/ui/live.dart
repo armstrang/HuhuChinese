@@ -116,7 +116,23 @@ class LiveHead extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: ExcludeSemantics(
-                child: Row(
+                // a long round (50, 100): one line that fills; a mark a question would be thinner than a hair
+                child: n > 30
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: Container(
+                          height: 4,
+                          color: pk.fg.withValues(alpha: .22),
+                          alignment: AlignmentDirectional.centerStart,
+                          child: AnimatedFractionallySizedBox(
+                            duration: motion(context, MD.base),
+                            widthFactor: (at / n).clamp(0.0, 1.0),
+                            heightFactor: 1,
+                            child: ColoredBox(color: p.sky.goldBar),
+                          ),
+                        ),
+                      )
+                    : Row(
                   children: [
                     for (var k = 0; k < n; k++) ...[
                       if (k > 0) SizedBox(width: n > 12 ? 2 : 4),

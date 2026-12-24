@@ -134,7 +134,8 @@ class Runner {
       final pref = SyllabusEngine.activeChapterNewWords(a);
       final prefDue = SyllabusEngine.activeChapterCoreDueIds(a);
       items = lm.session(
-        a.sessionExtra,
+        // a rest day plans nothing: its two light minutes take the words that fade most
+        a.sessionExtra || (a.sessionQuick && lm.plan().rest),
         preferredNew: pref.isEmpty ? null : pref,
         preferredDue: prefDue.isEmpty ? null : prefDue,
       );
@@ -144,7 +145,7 @@ class Runner {
       mock = MockRun(a.mockBook.isEmpty ? lm.mockExam(lv, short: a.mockShort) : lm.bctExam(a.mockBook, short: a.mockShort, only: a.mockSec));
       items = mock.m.items;
     } else {
-      items = lm.quizRound(a.runPool(), a.qN, a.qType);
+      items = lm.quizRound(a.runPool(), a.qN, a.qType == qMix ? null : a.qType);
     }
     return run = Run(mode, items, exam: exam, lv: lv, after: after, mock: mock)
       ..quick = mode == 'session' && a.sessionQuick
@@ -200,18 +201,25 @@ class Runner {
     final skip = {for (final it in r.items) it.d.id};
     final d = lm.easyWord(r.mode == 'session' ? lm.data : a.runPool(), skip);
     if (d == null) return;
-    final q = r.mode == 'quiz' && qTypes.contains(a.qType) ? a.qType : 'm';
+    final q = r.mode == 'quiz' && qTypes.contains(a.qType) ? typeOf(d) : 'm';
     final easeItem = r.mode == 'card' ? Item.card(d) : Item.q(d, q);
     r.items.insert(math.min(r.items.length, r.i + 1), easeItem);
     r.eased++;
     r.easedAt = r.i;
   }
 
+  /// the quiz's kind of question for [d]
+  String typeOf(Word d) => a.qType == qMix ? lm.pickType(d) : a.qType;
+
+  /// the item still belongs to the run on the screen: a tap on a page that is sliding away comes after its run was put
+  /// aside, and must do nothing (audit, 24 Dec 2026)
+  bool _mine(Item it) => run?.items.contains(it) ?? false;
+
   /// the missed words of the round just finished, again at once (cards stay cards, questions keep the quiz type)
   void redoMissed(Run r) {
     final w = r.wrong.values.toList();
     if (w.isEmpty) return;
-    pending = Pending(r.mode, [for (final d in lm.spread(w)) r.mode == 'card' ? Item.card(d) : Item.q(d, a.qType)]);
+    pending = Pending(r.mode, [for (final d in lm.spread(w)) r.mode == 'card' ? Item.card(d) : Item.q(d, typeOf(d))]);
     reset();
     a.changed();
   }
@@ -411,6 +419,7 @@ class Runner {
   }
 
   void cardDont(Item it) {
+    if (!_mine(it)) return;
     Native.I.stopSpeaking();
     lm.answer(it.d, Ans('cn', false, ms: nowMs() - it.t0));
     it.res = 'no';
@@ -419,6 +428,7 @@ class Runner {
   }
 
   void cardKnow(Item it) {
+    if (!_mine(it)) return;
     Native.I.stopSpeaking();
     it.ms = nowMs() - it.t0;
     if (lm.rnd.next() < lm.checkP(it.d)) {
@@ -436,6 +446,7 @@ class Runner {
   }
 
   void cardCheck(Item it, int i) {
+    if (!_mine(it)) return;
     final c = it.check!;
     final ok = i == c.ans;
     final x = !ok && it.checkQ == 'cm' ? c.words![i].id : null;
@@ -452,6 +463,7 @@ class Runner {
 
   /// "I was wrong" after an unchecked claim: taken back and counted as not known (no extra penalty)
   void cardOops(Item it) {
+    if (!_mine(it)) return;
     final r = run!;
     if (it.res != 'trust') return;
     lm.undo();
@@ -491,6 +503,7 @@ class Runner {
   }
 
   void qTyped(Item it, String? text) {
+    if (!_mine(it)) return;
     if (it.done) return;
     // 根据拼音写汉字 (HSK simulation): the characters themselves, spaces and punctuation aside
     if (it.q == 'wh') {
@@ -507,6 +520,7 @@ class Runner {
   }
 
   void qSpoken(Item it, SpeakResult r) {
+    if (!_mine(it)) return;
     it.alt = r;
     it.typedText = r.heard;
     if (!it.done) {
@@ -517,6 +531,7 @@ class Runner {
   }
 
   void qAnswer(Item it, int i) {
+    if (!_mine(it)) return;
     final r = run!;
     if (it.done) return;
     Native.I.stopSpeaking();
@@ -549,6 +564,7 @@ class Runner {
 
   /// sentence building: the pieces in the order tapped (normalizes ASCII comma to fullwidth ，)
   void qOrder(Item it, List<String> picked) {
+    if (!_mine(it)) return;
     if (it.done) return;
     it.typedText = picked.join();
     final want = it.d.z.trim().replaceAll(',', '，').replaceAll(RegExp(r'[。！？!?.]+$'), '');
@@ -562,6 +578,7 @@ class Runner {
   }
 
   void qAmbig(Item it) {
+    if (!_mine(it)) return;
     final r = run!;
     final p = it.words != null && (it.pick ?? -1) >= 0 ? it.words![it.pick!] : null;
     if (p == null || it.heard || it.ok == true) return;

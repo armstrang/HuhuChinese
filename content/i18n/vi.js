@@ -1391,7 +1391,7 @@ Object.assign(I18N.vi, {
   restLight: 'Luyện nhẹ, 2 phút',
   bandLine: (stage, pct, next) => (next ? `${stage}, ${pct}% tới ${next}` : `${stage}, ${pct}%`),
   bandNew: 'Biển của bạn còn yên',
-  tileSub: ['ôn bằng thẻ', 'tự kiểm tra', 'mẫu câu', 'mọi từ HSK'],
+  tileSub: ['lật thẻ', 'tự kiểm tra', 'mẫu câu', 'mọi từ HSK'],
   proverb: 'Học rồi thường ôn lại, chẳng phải vui sao?',
   pullToast: 'Một ngày, một bước',
   worldHsk: 'Con đường tu luyện',

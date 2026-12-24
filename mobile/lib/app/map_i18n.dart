@@ -9,6 +9,28 @@ class MapCopy {
   const MapCopy(this.lang);
   String _t(String id, String en, String th, String vi) => spkText(lang, id, en, th, vi);
 
+  // ---- the day's words on Home, under the lesson
+  String get wordsToday => _t('Latihan kata', 'Word practice', 'ฝึกคำศัพท์', 'Luyện từ');
+  String get wordsDone => _t('Latihan kata selesai', 'Words done for today', 'ฝึกคำศัพท์วันนี้ครบแล้ว', 'Xong phần luyện từ hôm nay');
+  String wordsCount(int rev, int fresh, int min) => [
+    if (rev > 0) _t('$rev diulang', '$rev to review', 'ทบทวน $rev', '$rev từ ôn'),
+    if (fresh > 0) _t('$fresh baru', '$fresh new', 'ใหม่ $fresh', '$fresh từ mới'),
+    if (min > 0) _t('±$min mnt', '±$min min', '±$min นาที', '±$min phút'),
+  ].join(' · ');
+  String wordsMore(int tomorrow) => tomorrow > 0
+      ? _t('Besok $tomorrow kata. Mau tambah 5?', '$tomorrow words tomorrow. Add 5 more?', 'พรุ่งนี้ $tomorrow คำ เพิ่มอีก 5 ไหม', 'Mai có $tomorrow từ. Thêm 5 từ nhé?')
+      : _t('Mau tambah 5 kata baru?', 'Add 5 new words?', 'เพิ่มอีก 5 คำใหม่ไหม', 'Thêm 5 từ mới nhé?');
+
+  // ---- the quiz's mixed kind
+  String get mix => _t('Campur', 'Mixed', 'คละแบบ', 'Hỗn hợp');
+  String get lenQ => _t('Jumlah soal', 'Questions', 'จำนวนข้อ', 'Số câu');
+  String get mixD => _t(
+    'Arti, hanzi, nada, dan kalimat dalam satu ronde',
+    'Meaning, hanzi, tones and sentences in one round',
+    'ความหมาย อักษร วรรณยุกต์ และประโยคในรอบเดียว',
+    'Nghĩa, chữ Hán, thanh điệu và câu trong một lượt',
+  );
+
   // ---- a locked chapter
   String locked(String before) => _t(
     'Terbuka setelah "$before" selesai.',

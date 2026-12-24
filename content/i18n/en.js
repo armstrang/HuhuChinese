@@ -1410,7 +1410,7 @@ Object.assign(I18N.en, {
   restLight: 'Light practice, 2 minutes',
   bandLine: (stage, pct, next) => (next ? `${stage}, ${pct}% to ${next}` : `${stage}, ${pct}%`),
   bandNew: 'Your sea is still calm',
-  tileSub: ['review with cards', 'test yourself', 'sentence patterns', 'every HSK word'],
+  tileSub: ['flip the cards', 'test yourself', 'sentence patterns', 'every HSK word'],
   proverb: 'To learn and practise it often, is that not a joy?',
   pullToast: 'One day, one step',
   worldHsk: 'The path of cultivation',

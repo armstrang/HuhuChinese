@@ -44,19 +44,9 @@ class SyllabusCopy {
     'สำเร็จ $done/$total · เสียง พินอิน และขีด · ~4 นาที',
     'Xong $done/$total · Thanh điệu, Pinyin & Nét · ~4 phút',
   );
-  String chapterMeta(int done, int mins) => _t(
-    '$done/3 tuntas · ~$mins mnt',
-    '$done/3 done · ~$mins min',
-    'ผ่าน $done/3 · ~$mins นาที',
-    'Xong $done/3 · ~$mins phút',
-  );
-  /// the same line while the chapter's guided lesson is under way: the stage it stands at, not the unlock pillars
-  String lessonMeta(int at, int total, int mins) => _t(
-    'Langkah $at dari $total · ~$mins mnt',
-    'Step $at of $total · ~$mins min',
-    'ขั้น $at จาก $total · ~$mins นาที',
-    'Bước $at/$total · ~$mins phút',
-  );
+  String chapterMeta(int done, [int mins = 0]) =>
+      _t('$done/3 tuntas', '$done/3 done', 'ผ่าน $done/3', 'Xong $done/3') +
+      (mins > 0 ? _t(' · ~$mins mnt', ' · ~$mins min', ' · ~$mins นาที', ' · ~$mins phút') : '');
   /// the chapter page: the lesson's stage to do now, or all of them passed
   String stepAt(int at, int total, String name) => _t(
     'Langkah $at dari $total · $name',

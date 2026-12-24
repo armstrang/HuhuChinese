@@ -154,13 +154,15 @@ class _TuneState extends State<_Tune> {
       children: [
         if (_quiz) ...[
           label(t.tuneType),
-          GridView.count(
-            crossAxisCount: scale >= 1.3 ? 3 : 4,
+          GridView(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: (.95 / scale).clamp(.62, .95),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: scale >= 1.3 ? 3 : 4,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              mainAxisExtent: 54 + 22 * scale,
+            ),
             children: [
               for (final e in qt.entries)
                 Press(
@@ -246,18 +248,21 @@ class _TuneState extends State<_Tune> {
         label(t.tuneFrom),
         unitCell(0),
         const SizedBox(height: 8),
-        GridView.count(
-          crossAxisCount: scale >= 1.3 ? 4 : 5,
+        GridView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: (1.3 / scale).clamp(.8, 1.3),
+          // as tall as its words need, on every width (a share of the width was a hair too low on small phones)
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: scale >= 1.3 ? 4 : 5,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            mainAxisExtent: 28 + 22 * scale,
+          ),
           children: [for (var u = 1; u <= units; u++) unitCell(u)],
         ),
-        label(t.tuneLen),
+        label(_quiz ? app.mapc.lenQ : t.tuneLen),
         SegPill(
-          items: [for (final n in sizes) _quiz ? t.tuneQs(n) : t.tuneCs(n)],
+          items: [for (final n in sizes) _quiz ? '$n' : t.tuneCs(n)],
           selected: sizes.indexOf(_n).clamp(0, sizes.length - 1),
           label: t.tuneLen,
           onSelect: (i) => setState(() => _n = sizes[i]),

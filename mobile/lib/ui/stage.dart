@@ -150,6 +150,8 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    // a stage thrown away in the middle of a move left this on, and the next one showed a picture of its page for good
+    if (stageSnap.allowSnapshotting) stageSnap.allowSnapshotting = false;
     app.addListener(_onApp);
     SealHop.resting = () => _kind == _Kind.none && !_edging;
     _t.addListener(_slideTick);
