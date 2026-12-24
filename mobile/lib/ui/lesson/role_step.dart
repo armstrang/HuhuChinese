@@ -18,6 +18,8 @@ import '../../app/voice_pack.dart';
 import '../glass.dart';
 import '../theme.dart';
 import 'common.dart';
+import '../kit.dart' show Paper;
+import 'stage_flow.dart' show RestPage, StageView;
 import 'story_pics.dart' show StoryPic, StoryPics;
 import '../../app/chapter_quiz.dart' show sameSentence;
 import 'shadow_step.dart' show lessonTapped;
@@ -43,7 +45,16 @@ RoleHelp roleHelpFor(Lesson l, DLine d) {
 class RoleStep extends StatefulWidget {
   final Lesson l;
   final VoidCallback onNext;
-  const RoleStep({super.key, required this.l, required this.onNext});
+
+  /// the revisit's page (24 Dec 2026): the talk above, the answer resting at the bottom, as every lesson page; what the
+  /// head shows goes to [view], [after] questions follow the role. Without them the older card (the bonus)
+  final double room;
+  final ValueNotifier<StageView>? view;
+  final int after;
+  const RoleStep({super.key, required this.l, required this.onNext, this.room = 0, this.view, this.after = 0});
+
+  /// the learner's turns of [l]
+  static int turnsOf(Lesson l) => math.min(roleMost, l.role.where((d) => d.learner).length);
   @override
   State<RoleStep> createState() => _RoleStepState();
 }
@@ -128,8 +139,88 @@ class _RoleStepState extends State<RoleStep> {
     });
   }
 
+  StageView get _view {
+    final n = turns.length + widget.after, at = k + (said == null ? 0 : 1);
+    return StageView(slim: true, i: k + 1, n: n, part: at / math.max(1, n), left: at == 0 ? 0 : n - at);
+  }
+
+  /// one turn a page: the exchange's picture and its line, what to say in the learner's language, the answer below
+  Widget _page(BuildContext context, DLine turn, RoleChoice? pick, List<DLine> shown) {
+    final p = Th.of(context).p;
+    final t = app.t;
+    final l = widget.l;
+    final d = pick?.line ?? turn;
+    final last = shown.lastOrNull;
+    final ok = score >= LessonGrader.rolePass;
+    Widget hear(DLine x, String who) => Bubble(
+      who: who,
+      zh: x.zh,
+      py: x.py,
+      tr: x.tr,
+      showPy: false,
+      // what they said is understood first: its meaning after the answer
+      showTr: said != null,
+      onPlay: lineCanHear(x) ? () => lessonSay(x.zh, py: x.py, talkId: x.talkId, turn: x.turn, part: x.part) : null,
+      onWord: (w) => lessonTapped(l, w),
+    );
+    final top = <Widget>[
+      if (StoryPics.on(l)) ...[
+        StoryPic(StoryPics.id(l, StoryPics.ofTurn(l, turn)), radius: 24, label: said == null ? '' : turn.tr),
+        const SizedBox(height: 12),
+      ],
+      if (last != null && !last.learner) hear(last, l.talkWhoFor(last.talkId)),
+      if (said != null) ...[
+        Verdict(ok: ok, title: ok ? t.lsRight : t.lsAlmost, zh: d.zh, py: d.py),
+        if (pick?.back case final b?) hear(b, l.talkWhoFor(d.talkId)),
+      ],
+    ];
+    final low = <Widget>[
+      if (said != null)
+        LMain(label: t.lsNext, onTap: _next)
+      else ...[
+        Paper(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(pick == null ? t.lsPick : t.lsYourTurn, style: F.s(14, c: p.soft)),
+              const SizedBox(height: 4),
+              if (pick != null)
+                Text(d.tr, style: F.s(20, w: FontWeight.w700, c: p.fg, h: 1.35))
+              else
+                for (final c in _shuffled(turn))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: LChoice(
+                      tr: c.line.tr,
+                      onTap: () {
+                        Hx.tap.play();
+                        setState(() => picked[turn.turn] = c);
+                      },
+                    ),
+                  ),
+            ],
+          ),
+        ),
+        if (pick != null) ...[
+          const SizedBox(height: 12),
+          AnswerBox(key: ValueKey('rl$k'), target: d.zh, hint: t.lsHint, ask: AnswerAsk(d.tr, hanzi: false), onAnswer: _answer),
+        ],
+      ],
+    ];
+    return widget.room < 480
+        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...top, const SizedBox(height: 12), ...low])
+        : RestPage(room: widget.room, top: top, low: low);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final v = widget.view;
+    if (v != null && v.value != _view) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) v.value = _view;
+      });
+    }
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
@@ -149,6 +240,7 @@ class _RoleStepState extends State<RoleStep> {
           ] else
             x,
     ];
+    if (widget.room > 0) return _page(context, turn, pick, shown);
     final from = math.max(0, shown.length - 3);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

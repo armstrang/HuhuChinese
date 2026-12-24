@@ -610,7 +610,7 @@ void main() {
           for (var i = 0; i < 4; i++) ...[c.cultureGift(lv, i).$1, c.cultureGift(lv, i).$2],
         for (var b = 1; b <= 2; b++)
           for (var i = 0; i < 4; i++) ...[c.cultureGift(b, i, bct: true).$1, c.cultureGift(b, i, bct: true).$2],
-        c.chestBadge,
+        c.noteLabel,
         c.scrollLabel('HSK 2'),
         c.noteLocked,
         for (final s in Scene.values) sceneName(s, lang),

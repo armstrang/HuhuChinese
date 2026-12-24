@@ -192,9 +192,6 @@ class SyllabusCopy {
 
   // Path & Popover Copy
 
-  String get chestBadge => _t('Catatan budaya · Hadiah fase', 'Culture note · Phase gift', 'เกร็ดวัฒนธรรม · ของขวัญประจำช่วง', 'Ghi chú văn hóa · Quà giai đoạn');
-  String get chestSaveCta => _t('Simpan Catatan Budaya', 'Keep Culture Note', 'เก็บเกร็ดวัฒนธรรม', 'Lưu ghi chú văn hóa');
-  String get chestSavedToast => _t('Catatan budaya tersimpan!', 'Culture note saved!', 'บันทึกเกร็ดวัฒนธรรมแล้ว!', 'Đã lưu ghi chú văn hóa!');
   String get chestLockedToast => _t('Tuntaskan semua bab fase ini untuk membuka catatannya.', 'Finish this phase\'s chapters to open its note.', 'เรียนจบทุกบทในช่วงนี้เพื่อเปิดเกร็ดวัฒนธรรม', 'Hoàn thành các bài giai đoạn này để mở ghi chú.');
 
   // 3-Pillar Chapter Detail
@@ -207,7 +204,6 @@ class SyllabusCopy {
   );
   String get tipL1Label => _t('Catatan Bahasa Ibu', 'Language Note', 'จุดระวังภาษาแม่', 'Lưu ý tiếng mẹ đẻ');
   String get doneChip => _t('Tuntas ✓', 'Done ✓', 'ผ่านแล้ว ✓', 'Xong ✓');
-  String get closeBtn => _t('Tutup', 'Close', 'ปิด', 'Đóng');
 
   // Test-Out & Realm Jump
 

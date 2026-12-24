@@ -18,14 +18,14 @@ import '../app/shadow.dart' show ShadowBook;
 import '../app/native.dart';
 import '../app/syllabus.dart';
 import '../data/words.dart';
-import 'calm_kit.dart' show HeadScroll;
+import 'calm_kit.dart' show CalmList, CalmRow, HeadScroll, SkySay;
 import 'focus.dart';
 import 'live.dart' show askLeave;
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart' show FillBar, Paper, RoundBtn;
 import 'lesson/close_step.dart';
-import 'lesson/common.dart' show LMain, StepHead, lessonCanTalk, lessonStopAudio;
+import 'lesson/common.dart' show LMain, LessonPic, StepHead, lessonCanHear, lessonCanTalk, lessonSmall, lessonStopAudio;
 import 'lesson/pattern_step.dart';
 import 'lesson/quiz_step.dart';
 import 'lesson/reply_step.dart';
@@ -106,6 +106,68 @@ class _LessonScreenState extends State<LessonScreen> {
 
   /// plan v10: a first lesson goes by stages; the revisit keeps its five steps (it grants the 好 seal)
   bool get staged => !revisit && !reviewing && !lessonNineSteps;
+
+  /// the revisit (24 Dec 2026, redrawn like the lesson): its opening, the role, one quiz, the end with the seal
+  int rv = 0;
+  ChapterQuiz? rvQuiz;
+  bool get returning => revisit && !lessonNineSteps;
+
+  Widget _revisitBody(Lesson x, double room) {
+    final t = app.t, m = app.mapc;
+    final turns = RoleStep.turnsOf(x);
+    final q = rvQuiz ??= ChapterQuiz.build(app, x, seed: lessonQuizSeed, canHear: lessonCanHear());
+    final n = q.items.length;
+    void on() {
+      setState(() => rv++);
+      _toTopAfterExit();
+    }
+
+    switch (rv) {
+      case 0:
+        final top = <Widget>[
+          SkySay(t.lsBackTo(x.ch.titleOf(app.lang)), sub: m.rvSub(math.max(2, ((turns * 40 + n * 20) / 60).round()))),
+          CalmList([
+            LessonPic(sceneId: x.sceneId, place: x.place, height: lessonSmall(context) ? 110 : 150, radius: 0),
+            CalmRow(han: '演', title: m.rvRole, sub: m.rvRoleD(turns)),
+            CalmRow(han: '问', title: m.rvQuiz, sub: m.rvQuizD(n)),
+          ]),
+          const SizedBox(height: 12),
+          CalmList([CalmRow(han: '好', title: m.rvSeal, sub: m.rvSealD(LessonMarks.sealQuiz, LessonMarks.sealSpeak))]),
+        ];
+        final low = <Widget>[LMain(label: m.rvGo, onTap: on)];
+        return room < 300
+            ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...top, const SizedBox(height: 12), ...low])
+            : RestPage(room: room, top: top, low: low);
+      case 1:
+        return RoleStep(l: x, onNext: on, room: room, view: _view, after: n);
+      case 2:
+        return StageScreen(
+          key: const ValueKey('revisit'),
+          l: x,
+          s: LStage.paham,
+          index: 0,
+          count: 1,
+          given: q,
+          before: turns,
+          room: room,
+          view: _view,
+          onPassed: (_) {},
+          onGiven: (q) {
+            quizPct = q.score;
+            missed = q.missed;
+            parts = q.byPart;
+            sealed = LessonMarks.revisitDone(app, x.ch, quizPct: quizPct, speakAvg: x.evidence.speakAvg, patternId: x.pattern?.id);
+            if (sealed == true) _askReview();
+          },
+          onNext: () {
+            _view.value = const StageView(slim: true);
+            on();
+          },
+        );
+      default:
+        return CloseStep(l: x, room: room, quizPct: quizPct, missed: missed, sealed: sealed, parts: parts);
+    }
+  }
   List<LStep> get steps => revisit ? revisitSteps : LStep.values;
 
   /// the quiz per part, for the close (lost when the lesson is reopened at the close)
@@ -490,9 +552,11 @@ class _LessonScreenState extends State<LessonScreen> {
         ? _reviewBody(x, room)
         : staged
         ? _stageBody(x, room)
+        : returning
+        ? _revisitBody(x, room)
         : _step(x, room);
-    final onStage = x != null && (reviewing ? round.isNotEmpty : staged && si < stages.length && !bonus);
-    final ended = x != null && !reviewing && (staged ? si >= stages.length && !bonus : steps[at] == LStep.close);
+    final onStage = x != null && (reviewing ? round.isNotEmpty : returning ? rv < 3 : staged && si < stages.length && !bonus);
+    final ended = x != null && !reviewing && (staged ? si >= stages.length && !bonus : returning ? rv >= 3 : steps[at] == LStep.close);
     return ValueListenableBuilder<StageView>(
       valueListenable: _view,
       builder: (context, v, _) {
@@ -516,7 +580,7 @@ class _LessonScreenState extends State<LessonScreen> {
                     padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, 0),
                     child: StageHead(
                       view: v,
-                      stages: reviewing ? const [] : stages,
+                      stages: reviewing || returning ? const [] : stages,
                       passed: passedBits,
                       at: si,
                       title: title,
@@ -542,7 +606,7 @@ class _LessonScreenState extends State<LessonScreen> {
                           slim ? const SizedBox.shrink() : Capsule(title: title, onBack: () => backFrom(context)),
                           if (x == null || reviewing || slim)
                             const SizedBox.shrink()
-                          else if (!staged)
+                          else if (!staged && !returning)
                             StepBar(seals: seals, names: stepNames([for (final n in t.lsSteps) '$n'], revisit), at: at),
                           // round 2 (P6): the steps move on the forward axis: the old one leaves left, then the page goes
                           // to the top and the new one comes in from the right (no cut, no jump that can be seen)
@@ -552,7 +616,7 @@ class _LessonScreenState extends State<LessonScreen> {
                             layoutBuilder: topStack,
                             transitionBuilder: stepAxis(),
                             child: KeyedSubtree(
-                              key: ValueKey(staged ? 'sg$si$bonus$loading' : 'st$at$loading'),
+                              key: ValueKey(staged ? 'sg$si$bonus$loading' : 'st$at-$rv$loading'),
                               child: page(slim ? math.max(0, box.maxHeight - 8 - low) : 0),
                             ),
                           ),

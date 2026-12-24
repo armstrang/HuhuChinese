@@ -26,6 +26,7 @@ import 'screens_test.dart' show loadFonts, sample;
 
 const _art = 'android/art_pack/src/main/assets/art';
 final _stand = File('test/fixtures/art/scene-h1-01.webp').readAsBytesSync();
+Uint8List panelBytes(String p) => _pic(p);
 Uint8List _pic(String p) => File('$_art/$p').existsSync() ? File('$_art/$p').readAsBytesSync() : _stand;
 
 Set<String> _paths(String id) => {
@@ -35,6 +36,7 @@ Set<String> _paths(String id) => {
 };
 
 Map _raw() => json.decode(File('assets/data/lesson.json').readAsStringSync()) as Map;
+LessonBook storyBook([Set<int> pics = const {}]) => _book(pics);
 LessonBook _book([Set<int> pics = const {}]) => LessonBook(LessonBook.parseBlocks(Me.filler(app).fillTree(_raw())), const {}, pics);
 
 StageScreenState _st(WidgetTester t) => t.state<StageScreenState>(find.byType(StageScreen));

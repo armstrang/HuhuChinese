@@ -147,7 +147,7 @@ class LessonPic extends StatelessWidget {
               children: [
                 Positioned.fill(
                   child: art
-                      ? ArtImg.scene(sceneId, width: w, height: h)
+                      ? ArtImg.scene(sceneId, width: w, height: h, flat: radius == 0)
                       : DecoratedBox(
                           decoration: BoxDecoration(color: sp.silk, border: Border.all(color: p.line)),
                           child: CustomPaint(painter: _ScenePaint(place, sp)),

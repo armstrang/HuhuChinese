@@ -151,8 +151,12 @@ class ArtImg extends StatelessWidget {
   final double? width;
   final double? height;
 
+  /// no corners of its own (the card around it has them)
+  final bool flat;
+
   const ArtImg.word(Word w, {super.key, this.size = 96})
-      : word = w,
+      : flat = false,
+        word = w,
         han = null,
         scene = null,
         person = null,
@@ -160,7 +164,7 @@ class ArtImg extends StatelessWidget {
         height = null,
         panelId = null;
 
-  const ArtImg.scene(String sceneId, {super.key, this.width, this.height})
+  const ArtImg.scene(String sceneId, {super.key, this.width, this.height, this.flat = false})
       : scene = sceneId,
         word = null,
         han = null,
@@ -169,7 +173,8 @@ class ArtImg extends StatelessWidget {
         panelId = null;
 
   const ArtImg.panel(String id, {super.key, required this.width, required this.height})
-      : panelId = id,
+      : flat = false,
+        panelId = id,
         scene = null,
         word = null,
         han = null,
@@ -177,7 +182,8 @@ class ArtImg extends StatelessWidget {
         size = null;
 
   const ArtImg.person(String castId, {super.key, this.size = 56})
-      : person = castId,
+      : flat = false,
+        person = castId,
         word = null,
         han = null,
         scene = null,
@@ -186,7 +192,8 @@ class ArtImg extends StatelessWidget {
         panelId = null;
 
   const ArtImg.han(String hanzi, {super.key, this.size = 96})
-      : han = hanzi,
+      : flat = false,
+        han = hanzi,
         word = null,
         scene = null,
         person = null,
@@ -264,7 +271,7 @@ class ArtImg extends StatelessWidget {
           child: LayoutBuilder(builder: (c, bc) => _Pic(path: path, width: bc.maxWidth, height: bc.maxHeight)),
         );
       }
-      return _Pic(path: path, width: pw, height: ph);
+      return _Pic(path: path, width: pw, height: ph, square: flat);
     }
     final s = size ?? 56;
     final pr = person;

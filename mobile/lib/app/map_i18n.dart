@@ -228,4 +228,25 @@ class MapCopy {
   String get lackRole => _t('Bicara di percakapan belum 70.', 'Speaking in the talk is not at 70 yet.', 'การพูดในบทสนทนายังไม่ถึง 70', 'Phần nói trong hội thoại chưa đạt 70.');
   String get lackQuiz => _t('Kuisnya belum 80%.', 'The quiz is not at 80% yet.', 'แบบทดสอบยังไม่ถึง 80%', 'Bài kiểm tra chưa đạt 80%.');
   String get lackPattern => _t('Pola kalimatnya belum benar.', 'The sentence pattern was not right yet.', 'รูปประโยคยังไม่ถูก', 'Mẫu câu chưa đúng.');
+
+  // ---- the revisit (回) as one short page
+  String rvSub(int min) => _t('Sekitar $min menit, tanpa bantuan', 'About $min minutes, without help', 'ประมาณ $min นาที ไม่มีตัวช่วย', 'Khoảng $min phút, không trợ giúp');
+  String get rvGo => _t('Mulai', 'Start', 'เริ่ม', 'Bắt đầu');
+  String get rvRole => _t('Bicara lagi dengan dia', 'Talk with them again', 'คุยกับเขาอีกครั้ง', 'Nói chuyện lại');
+  String rvRoleD(int n) => _t('$n giliranmu, ucapkan atau ketik', '$n turns, spoken or typed', '$n ตา พูดหรือพิมพ์', '$n lượt, nói hoặc gõ');
+  String get rvQuiz => _t('Kata dan pola bab ini', 'The chapter’s words and pattern', 'คำและรูปประโยคของบทนี้', 'Từ và mẫu câu của bài');
+  String rvQuizD(int n) => _t('$n soal', '$n questions', '$n ข้อ', '$n câu');
+  String get rvSeal => _t('Cap 好 untuk bab ini', 'The 好 seal for this chapter', 'ตรา 好 ของบทนี้', 'Dấu 好 cho bài này');
+  String rvSealD(int quiz, int speak) => _t(
+    'Soal benar $quiz%, bicara $speak, dan polanya benar',
+    '$quiz% right, speaking at $speak, and the pattern right',
+    'ตอบถูก $quiz% พูดได้ $speak และรูปประโยคถูก',
+    'Đúng $quiz%, nói đạt $speak và đúng mẫu câu',
+  );
+
+  // ---- the culture notes
+  String get notesT => _t('Catatan budaya', 'Culture notes', 'เกร็ดวัฒนธรรม', 'Ghi chú văn hóa');
+  String get notesAll => _t('Lihat semua catatan', 'See all notes', 'ดูเกร็ดทั้งหมด', 'Xem mọi ghi chú');
+  String get noteDone => _t('Selesai', 'Done', 'เสร็จ', 'Xong');
+  String get noteNext => _t('Terbuka setelah fasenya tuntas', 'Opens when its phase is done', 'เปิดเมื่อจบช่วงนั้น', 'Mở khi xong giai đoạn');
 }

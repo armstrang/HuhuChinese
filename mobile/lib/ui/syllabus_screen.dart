@@ -17,6 +17,7 @@ import '../app/syllabus_i18n.dart';
 import '../app/syllabus_content.dart';
 import '../app/term_help.dart';
 import '../app/chapter_test.dart' show SkipTest;
+import 'culture_page.dart' show openNote;
 import 'calm_kit.dart';
 import 'chapter_test.dart' show openSkipTest;
 import 'daily_talk.dart' show dailyStart;
@@ -37,7 +38,6 @@ import 'lesson/story_pics.dart' show StoryDialogue, StoryPic, StoryPics;
 import 'lesson/common.dart' show LessonPic, lessonCanHear, lineCanHear, lessonSay, lessonSmall, lessonStopAudio;
 import 'me_row.dart';
 import 'me_setup.dart' show openMeSheet;
-import 'sheet.dart' show openSheet;
 import 'sky.dart' show PaintedSky;
 import 'syllabus_scroll.dart';
 import 'theme.dart';
@@ -832,21 +832,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   }
 
   void _openCultureChest(BuildContext context, String key, int lv, int phase, {required bool bct}) {
-    final copy = SyllabusCopy(app.lang);
-    SyllabusEngine.openChest(app, key);
+    openNote(context, (lv: lv, phase: phase, bct: bct));
     setState(() {});
-    final (title, body) = copy.cultureGift(lv, phase, bct: bct);
-    _openSimplePopover(
-      context,
-      badge: copy.chestBadge,
-      title: title,
-      body: body,
-      cta: copy.chestSaveCta,
-      onCta: () {
-        Navigator.of(context).pop();
-        app.toast(copy.chestSavedToast);
-      },
-    );
   }
 
   /// the change-level test (a learner without a realm gets the placement test itself)
@@ -854,68 +841,6 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     // the wait is recorded by the test when it really begins (ui/tests.dart)
     app.realmJumpPending = true;
     app.go('placement');
-  }
-
-  void _openSimplePopover(
-    BuildContext context, {
-    required String badge,
-    required String title,
-    required String body,
-    String? cta,
-    VoidCallback? onCta,
-  }) {
-    final copy = SyllabusCopy(app.lang);
-    openSheet<void>(
-      context,
-      name: 'syllabus',
-      (ctx) {
-        final p = Th.of(ctx).p;
-        return SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(18) + const EdgeInsets.only(top: 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
-                      child: Text(badge, style: F.s(12, w: FontWeight.w800, c: p.sky.onPc)),
-                    ),
-                    const Spacer(),
-                    Press(
-                      onTap: () => Navigator.of(ctx).pop(),
-                      label: copy.closeBtn,
-                      child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.close, size: 18, color: p.soft))),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(title, style: F.s(16, w: FontWeight.w800, c: p.fg)),
-                const SizedBox(height: 8),
-                Text(body, style: F.s(13.5, c: p.soft, h: 1.5)),
-                if (cta != null && onCta != null) ...[
-                  const SizedBox(height: 14),
-                  Press(
-                    onTap: onCta,
-                    label: cta,
-                    child: Container(
-                      height: 48,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: p.sky.primary, borderRadius: BorderRadius.circular(16)),
-                      child: Text(cta, style: F.s(13.5, w: FontWeight.w800, c: p.sky.onPrimary)),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
-    );
   }
 }
 

@@ -107,6 +107,12 @@ class StageScreen extends StatefulWidget {
   /// no stage mark, no retry: each first answer moves its question in the queue
   final List<(String, QItem, Lesson)>? review;
 
+  /// the revisit's quiz (it grants 好): asked at once, no opening, no stage mark; [onGiven] gets it when it is done.
+  /// [before]: what was already done of the revisit (the role's turns), counted in the head
+  final ChapterQuiz? given;
+  final void Function(ChapterQuiz q)? onGiven;
+  final int before;
+
   /// after a round: how many questions still wait, and another round
   final int Function()? moreLeft;
   final VoidCallback? onMore;
@@ -116,6 +122,9 @@ class StageScreen extends StatefulWidget {
   final ValueNotifier<StageView>? view;
   const StageScreen({
     this.review,
+    this.given,
+    this.onGiven,
+    this.before = 0,
     this.moreLeft,
     this.onMore,
     this.room = 0,
@@ -221,20 +230,29 @@ class StageScreenState extends State<StageScreen> {
   Aid get trAid => meaningAid(l.ch.level, bct: bct);
   LStage get s => widget.s;
   bool get reviewing => widget.review != null;
+  bool get given => widget.given != null;
   /// taken once: the host's flag can change while this stage is open
   late final bool gradeFirst = widget.grade;
   bool get grading => gradeFirst && tries == 0;
   QItem get q => quiz.items[i];
-  int get need => ChapterQuiz.needOf(reviewing ? LStage.paham : s, quiz.items.length);
+  int get need => ChapterQuiz.needOf(reviewing || given ? LStage.paham : s, quiz.items.length);
 
   @override
   void initState() {
     super.initState();
     gradeFirst;
     _build();
+    if (given) {
+      phase = StagePhase.run;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _play());
+    }
   }
 
   void _build() {
+    if (widget.given case final g?) {
+      quiz = g;
+      return;
+    }
     final seed = widget.seed == null ? null : widget.seed! + tries;
     final rv = widget.review;
     // a spoken line in a round needs a microphone; without one it waits in the queue for another day
@@ -526,6 +544,12 @@ class StageScreenState extends State<StageScreen> {
     }
     // every question missed on any try comes back in the review queue
     ReviewQueue.missedAll(app, l, [for (var k = 0; k < quiz.items.length; k++) if (quiz.first[k] == false) quiz.items[k]]);
+    if (given) {
+      widget.onGiven?.call(quiz);
+      // nothing to explain: straight to the end
+      right == quiz.items.length ? widget.onNext() : setState(() => phase = StagePhase.result);
+      return;
+    }
     if (passed) {
       Hx.seal();
       widget.onPassed(_outcome());
@@ -613,10 +637,10 @@ class StageScreenState extends State<StageScreen> {
     ),
     StagePhase.run => StageView(
       slim: true,
-      i: i + 1,
-      n: quiz.items.length,
-      part: (i + (ok == null ? 0 : 1)) / math.max(1, quiz.items.length),
-      left: answered.isEmpty ? 0 : quiz.items.length - i - (ok == null ? 0 : 1),
+      i: widget.before + i + 1,
+      n: widget.before + quiz.items.length,
+      part: (widget.before + i + (ok == null ? 0 : 1)) / math.max(1, widget.before + quiz.items.length),
+      left: answered.isEmpty && !given ? 0 : quiz.items.length - i - (ok == null ? 0 : 1),
     ),
     StagePhase.result => StageView(slim: true, part: right / math.max(1, quiz.items.length)),
   };
@@ -1083,7 +1107,7 @@ class StageScreenState extends State<StageScreen> {
       children: [
         ExcludeSemantics(
           child: Text(
-            reviewing ? '回' : stageSeals[s.index],
+            reviewing || given ? '回' : stageSeals[s.index],
             textScaler: TextScaler.noScaling,
             style: F.s(20, family: F.brush, c: th.acc, h: 1),
           ),
@@ -1500,7 +1524,7 @@ class StageScreenState extends State<StageScreen> {
         SpringIn(
           key: ValueKey('cur$tries-$i-$typing'),
           child: SayLine(
-            seal: reviewing ? '回' : stageSeals[s.index],
+            seal: reviewing || given ? '回' : stageSeals[s.index],
             ask: d == null
                 ? _ask()
                 : d.learner
@@ -1594,14 +1618,16 @@ class StageScreenState extends State<StageScreen> {
     final n = quiz.items.length;
     final tiru = s == LStage.tiru;
     final wrong = [for (var k = 0; k < n; k++) if (quiz.first[k] != true) k];
-    final say = reviewing
+    final say = reviewing || given
         ? (passed ? t.lsReviewGood : t.lsReviewAgain)
         : passed
         ? t.lsResPass
         : tiru
         ? t.lsLinesLeft(open.length)
         : d.moreToPass(need - right);
-    final sub = reviewing || passed
+    final sub = given
+        ? t.lsResScore(right, n)
+        : reviewing || passed
         ? '$_name: ${t.lsResScore(right, n)}'
         : tiru
         ? t.lsPassTiru
@@ -1639,6 +1665,8 @@ class StageScreenState extends State<StageScreen> {
           ] else
             LMain(label: t.lsReviewDone, onTap: widget.onNext),
         ]
+        else if (given)
+          LMain(label: t.lsToEnd, onTap: widget.onNext)
         else if (passed)
           LMain(label: widget.last ? t.lsToEnd : t.lsGoNext, onTap: widget.onNext)
         else
@@ -1646,7 +1674,7 @@ class StageScreenState extends State<StageScreen> {
         if (canRead) QuietLink(d.readAgain, onTap: _readAgain),
       ],
     );
-    if (!passed) return body;
+    if (!passed || given) return body;
     // a passed stage rains a little paper over its result (plan v8 E); nothing with calm motion
     return Stack(
       clipBehavior: Clip.none,
