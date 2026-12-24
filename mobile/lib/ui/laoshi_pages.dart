@@ -1081,7 +1081,7 @@ void openCoachPart(BuildContext context, CoachPart x, Future<void> Function(Laos
     case CoachPartKind.revisit:
       return ('回', cc.revisitT(chapter()), cc.whyRevisit);
     case CoachPartKind.missed:
-      return (x.lines >= x.words ? '说' : '回', cc.missedT(x.words, x.lines), cc.whyMissed(x.words, x.lines, chapter()));
+      return (x.lines >= x.words ? '说' : '回', cc.missedT(x.words, x.lines), cc.whyMissed(x.words, x.lines));
     case CoachPartKind.lesson:
       return ('课', cc.goOn(SyllabusEngine.activeSnapshot(app).hskChapter?.titleOf(app.lang) ?? ''), cc.whyLesson);
     case CoachPartKind.step:

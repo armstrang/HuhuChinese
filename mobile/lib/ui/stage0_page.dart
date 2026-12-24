@@ -117,7 +117,7 @@ class _Stage0PageState extends State<Stage0Page> {
             title: copy.lessonN(at + 1),
             onBack: () => Navigator.of(context).pop(),
             bottom: BottomAct(
-              label: right ? (n != null ? m.next(n + 1) : m.toHsk1) : m.answerFirst,
+              label: right ? (n != null ? m.next(n + 1) : m.fromStage0(app.lm.baseLevel().clamp(1, 6))) : m.answerFirst,
               onTap: right ? _go : null,
             ),
             children: [

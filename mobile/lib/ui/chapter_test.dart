@@ -89,7 +89,7 @@ class SkipTestPageState extends State<SkipTestPage> {
       });
       if (at < qs.length) return;
       if (right >= need) {
-        widget.test.pass(app, missed);
+        widget.test.pass(app, qs, missed);
         widget.passed();
         Hx.seal();
       }
@@ -253,6 +253,7 @@ class SkipTestPageState extends State<SkipTestPage> {
     final ok = right >= need;
     final bad = missed;
     final words = [for (final q in bad) ?q.word];
+    final bct = [for (final q in bad) ?q.bct];
     final points = [for (final q in bad) ?q.point];
     return CalmPage(
       title: m.testT,
@@ -295,6 +296,17 @@ class SkipTestPageState extends State<SkipTestPage> {
                 title: m.missedWords,
                 sub: m.missedWordsD,
                 onTap: () => _out(() => app.startTargetedCards(words)),
+              ),
+            if (bct.isNotEmpty)
+              (
+                han: '词',
+                title: m.missedWords,
+                sub: m.missedWordsD,
+                onTap: () => _out(() {
+                  app.bctBook = widget.test.mod!.book;
+                  app.bctPendingWords = [for (final w in bct) w.h];
+                  app.go('home');
+                }),
               ),
             if (points.isNotEmpty)
               (

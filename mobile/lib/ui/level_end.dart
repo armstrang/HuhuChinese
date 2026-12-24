@@ -3,13 +3,17 @@
 /// say the same.
 library;
 
+import 'dart:math' as math;
+
 import '../app/app.dart';
 import '../app/syllabus.dart';
 import '../data/words.dart';
 
 typedef LevelEnd = ({String title, String line, double? share, String cta, void Function() go, (String, void Function())? link});
 
-/// the level's words that hold it back: the met ones first (the weakest skill is asked), then new ones as cards
+/// the level's words that hold it back. While today has room for new words: cards, new ones with a few weak ones
+/// between them (the chapters teach only part of a level's words: the rest is met here); else the weak ones asked, each
+/// by its weakest skill
 void strengthenLevel(int lv) {
   final lm = app.lm;
   final weak = <(double, Word)>[], fresh = <Word>[];
@@ -22,12 +26,17 @@ void strengthenLevel(int lv) {
     }
   }
   weak.sort((x, y) => x.$1.compareTo(y.$1));
-  if (weak.length >= 6 || fresh.isEmpty) {
+  final room = lm.plan().newToday;
+  if (fresh.isEmpty || (room <= 0 && weak.length >= 6)) {
     app.startTargetedQuiz([for (final x in weak.take(12)) x.$2]);
-  } else {
-    fresh.sort((x, y) => (y.f ?? 0).compareTo(x.f ?? 0));
-    app.startTargetedCards(fresh.take(10).toList());
+    return;
   }
+  fresh.sort((x, y) => (y.f ?? 0).compareTo(x.f ?? 0));
+  final news = fresh.take(math.min(8, math.max(room, 4))).toList();
+  final old = [for (final x in weak.take(12 - news.length)) x.$2];
+  app.startTargetedCards([
+    for (var i = 0; i < math.max(news.length, old.length); i++) ...[?news.elementAtOrNull(i), ?old.elementAtOrNull(i)],
+  ]);
 }
 
 /// the end of the level the learner stands at
@@ -40,7 +49,8 @@ LevelEnd levelEnd() {
   if (lm.realm() < 1) {
     return (
       title: title,
-      line: done ? m.place(lv + 1) : m.chaptersFirst(lv + 1),
+      // (nothing is said about what lies past the last level)
+      line: lv >= 6 ? m.placeTop : (done ? m.place(lv + 1) : m.chaptersFirst(lv + 1)),
       share: null,
       cta: m.placeGo,
       go: () => app.go('placement'),
@@ -48,8 +58,9 @@ LevelEnd levelEnd() {
     );
   }
   // nothing above: the words are kept fresh
-  if (lm.isFinal(lm.realm()) && !lm.btOpen()) {
-    return (title: m.passedLv(lv), line: m.passedLvD, share: null, cta: m.strengthen, go: () => strengthenLevel(lv), link: null);
+  final past = lm.baseLevel() > lv;
+  if ((lm.isFinal(lm.realm()) || past) && !lm.btOpen()) {
+    return (title: m.passedLv(lv), line: m.passedLvD, share: null, cta: m.strengthen, go: () => strengthenLevel(lm.baseLevel()), link: null);
   }
   if (lm.btOpen()) {
     final wait = lm.canTest() ? 0 : ((lm.nextTestAt() - lm.now()) / 1440).ceil();

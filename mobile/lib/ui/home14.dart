@@ -36,7 +36,8 @@ import 'qi.dart';
 import 'sky.dart';
 import 'stage.dart';
 import 'splash.dart';
-import 'calm_kit.dart' show CutBar;
+import 'calm_kit.dart' show CalmList, CalmRow, CutBar;
+import 'sheet.dart' show SheetBody, openSheet;
 import 'level_end.dart' show levelEnd;
 import 'syllabus_screen.dart' show launchSyllabusNextStep;
 import 'lesson.dart' show lessonChapter;
@@ -1241,10 +1242,12 @@ class _Today extends StatelessWidget {
         : snap.pillarsDone;
     final rvId = LessonMarks.dueRevisit(app);
     final rvCh = rvId == null ? null : lessonChapter(app, rvId);
-    // plan v8: the review queue's round of the day, when no revisit is due (the revisit grants the seal: it goes first)
-    final rqId = rvCh == null ? ReviewQueue.nextChapter(app, talk: lessonCanTalk()) : null;
+    // plan v8: the review queue's round of the day; with a revisit due as well one line opens both (audit, 24 Dec 2026:
+    // the revisit used to hide the round for good)
+    final rqId = ReviewQueue.nextChapter(app, talk: lessonCanTalk());
     final rqCh = rqId == null ? null : lessonChapter(app, rqId);
-    final rqN = rqId == null ? 0 : math.min(ReviewQueue.dueByChapter(app, talk: lessonCanTalk())[rqId]!.length, ReviewQueue.perRound);
+    final rqN = rqCh == null ? 0 : ReviewQueue.nextRound(app, talk: lessonCanTalk(), bct: rqCh.id.startsWith('b')).$1;
+    final both = rvCh != null && rqCh != null;
     final rqText = rqCh == null ? '' : t.lsReviewLine(rqN, rqCh.titleOf(app.lang), ReviewQueue.minutes(rqN));
     // every chapter of the level finished: how far the next level is, and what to do about it
     final end = !snap.isBct && snap.levelDone ? levelEnd() : null;
@@ -1261,12 +1264,11 @@ class _Today extends StatelessWidget {
     final under = big || MediaQuery.sizeOf(context).width < 350;
     // the line under the bar: a revisit due, the review queue's round, else where the chapter stands
     final due = rvCh != null || rqCh != null;
-    final dueText = rvCh != null ? '回 · ${t.lsBackTo(rvCh.titleOf(app.lang))}' : rqText;
+    final dueText = both ? app.mapc.twoWait : rvCh != null ? '回 · ${t.lsBackTo(rvCh.titleOf(app.lang))}' : rqText;
     final Widget line = due
         ? Press(
-            onTap: () => rvCh != null ? LessonNav.open(app, rvCh.id, revisit: true) : LessonNav.open(app, rqCh!.id, review: true),
-            // which chapter it comes from is said, not written: the line stays one line (Josh, mock s4)
-            label: rvCh != null ? t.lsBackTo(rvCh.titleOf(app.lang)) : '$rqText, ${rqCh!.titleOf(app.lang)}',
+            onTap: () => both ? _twoReviews(context, rvCh, rqCh, rqN) : rvCh != null ? LessonNav.open(app, rvCh.id, revisit: true) : LessonNav.open(app, rqCh!.id, review: true),
+            label: both ? app.mapc.twoWait : rvCh != null ? t.lsBackTo(rvCh.titleOf(app.lang)) : rqText,
             child: ConstrainedBox(
               // audit 14 Dec: 48 dp to tap, two lines for long translated titles
               constraints: const BoxConstraints(minHeight: 48),
@@ -1384,6 +1386,35 @@ class _Today extends StatelessWidget {
 }
 
 /// the meditation day's breathing circle: in for 4 s, out for 4 s
+/// the revisit and the round of missed questions wait together: which one first
+void _twoReviews(BuildContext context, SyllabusChapter revisit, SyllabusChapter round, int n) => openSheet(context, name: 'two', (c) {
+  final m = app.mapc;
+  void go(void Function() f) {
+    Navigator.of(c).pop();
+    f();
+  }
+
+  return SheetBody(
+    title: m.twoWaitT,
+    children: [
+      CalmList([
+        CalmRow(
+          han: '回',
+          title: app.t.lsBackTo(revisit.titleOf(app.lang)),
+          sub: m.sealWay,
+          onTap: () => go(() => LessonNav.open(app, revisit.id, revisit: true)),
+        ),
+        CalmRow(
+          han: '错',
+          title: m.roundT,
+          sub: app.t.lsReviewSub(n, ReviewQueue.minutes(n)),
+          onTap: () => go(() => LessonNav.open(app, round.id, review: true)),
+        ),
+      ]),
+    ],
+  );
+});
+
 class _Breath extends StatefulWidget {
   final double size;
   const _Breath({required this.size});

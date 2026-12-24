@@ -693,7 +693,6 @@ mixin L10Keys {
   String get lsNoVoice => s('lsNoVoice');
   String lsNotYet(Object? a0) => f('lsNotYet', [a0]);
   String get lsNotYetLbl => s('lsNotYetLbl');
-  String get lsNotYetWhy => s('lsNotYetWhy');
   String get lsNowFit => s('lsNowFit');
   String lsOpened(Object? a0) => f('lsOpened', [a0]);
   String get lsPartner => s('lsPartner');
@@ -765,7 +764,6 @@ mixin L10Keys {
   String lsReviewLine(Object? a0, Object? a1, Object? a2) => f('lsReviewLine', [a0, a1, a2]);
   String get lsReviewNone => s('lsReviewNone');
   String lsReviewSub(Object? a0, Object? a1) => f('lsReviewSub', [a0, a1]);
-  String lsReviewWhat(Object? a0) => f('lsReviewWhat', [a0]);
   String get lsRevisit => s('lsRevisit');
   String get lsRevisitSub => s('lsRevisitSub');
   String get lsRevisitT => s('lsRevisitT');

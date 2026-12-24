@@ -87,6 +87,9 @@ int reviewAsks(Object? v) => v is num ? v.toInt().clamp(0, 2) : 0;
 /// never a third (Josh, Dec 2026, marketing audit)
 bool reviewDue(int asked, int sealed) => (asked == 0 && sealed >= 1) || (asked == 1 && sealed >= 5);
 
+/// what the 好 seal is made of
+enum SealPart { role, quiz, pattern }
+
 class LessonMarks {
   /// the nine steps 景 识 仿 法 演 写 用 验 结
   static const steps = lessonSteps;
@@ -97,12 +100,11 @@ class LessonMarks {
   /// a revisit that did not pass is offered again this many days later
   static const revisitRetry = 2;
 
-  /// seal 好: quiz %, revisit quiz %, speaking average, share of the core words out of the red band
+  /// seal 好: the revisit's quiz % and its role's average
   static const sealQuiz = 80;
   static const sealSpeak = 70;
-  static const sealWords = .8;
 
-  /// the pattern must be used right on this many different days
+  /// the last different days a pattern was used right on that are kept
   static const patternDays = 2;
 
   /// a word counts as known from this mastery level (out of the red band)
@@ -256,33 +258,20 @@ class LessonMarks {
     return m.ok;
   }
 
-  /// seal 好 (docs/bab-hidup.md, the doc's 5.1A §4): lesson quiz ≥ 80 %, this revisit's quiz ≥ 80 %, the unaided role
-  /// ≥ 70, ≥ 80 % of the core words known (level ≥ 7), each word met new in this lesson passed recall and sound on a
-  /// later day, and the pattern used right on two days
+  /// seal 好 (audit, 24 Dec 2026: the old rule was out of reach, see docs/bab-hidup.md). The revisit asks everything
+  /// the seal wants, some days after the lesson and without help: the chapter's weakest words and its pattern in a
+  /// quiz (≥ 80 %), the role (≥ 70, spoken or typed) and the pattern right on a day after the lesson. So a revisit with
+  /// everything right always seals.
   static bool canSeal(App a, SyllabusChapter ch, LessonMark m,
-      {String? patternId, required int revisitQuiz, required int revisitSpeak}) {
-    if (m.q < sealQuiz || revisitQuiz < sealQuiz || revisitSpeak < sealSpeak) return false;
-    if (patternId != null && !patternDone(a, patternId)) return false;
-    return wordsReady(a, ch, m.d);
-  }
+          {String? patternId, required int revisitQuiz, required int revisitSpeak}) =>
+      sealLacks(a, m, patternId: patternId, revisitQuiz: revisitQuiz, revisitSpeak: revisitSpeak).isEmpty;
 
-  /// the word rule of the seal
-  static bool wordsReady(App a, SyllabusChapter ch, int lessonDay) {
-    final lm = a.lm;
-    final core = ch.pillarWords;
-    if (core.isEmpty) return true;
-    var known = 0;
-    for (final w in core) {
-      final e = lm.mem[w.id];
-      if (lm.levelOf(e) >= knownLevel) known++;
-      // met new in (or after) the lesson: recall and sound must have passed on a later day
-      if (e != null && lm.dayOf(e.i) >= lessonDay) {
-        bool later(List<double>? se) => se != null && se.length > 3 && lm.dayOf(se[2]) > lessonDay && se[3] > 1;
-        if (!later(e.f) || !later(e.s)) return false;
-      }
-    }
-    return known / core.length >= sealWords;
-  }
+  /// what a revisit still lacked, in the order it was asked
+  static List<SealPart> sealLacks(App a, LessonMark? m, {String? patternId, required int revisitQuiz, required int revisitSpeak}) => [
+    if (revisitSpeak < sealSpeak) SealPart.role,
+    if (revisitQuiz < sealQuiz) SealPart.quiz,
+    if (patternId != null && !patternDaysOf(a, patternId).any((d) => d > (m?.d ?? 0))) SealPart.pattern,
+  ];
 
   // ---------------------------------------------------------------- the pattern's days (note['sp'])
   static Map<String, dynamic> _sp(App a) => a.note['sp'] is Map ? Map<String, dynamic>.from(a.note['sp'] as Map) : {};
@@ -301,8 +290,6 @@ class LessonMarks {
     a.note['sp'] = sp;
     a.saveNote();
   }
-
-  static bool patternDone(App a, String gid) => patternDaysOf(a, gid).toSet().length >= patternDays;
 
   // ---------------------------------------------------------------- backups (backup.dart)
   /// only known chapters with checked values; null when nothing is left

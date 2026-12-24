@@ -117,7 +117,7 @@ void main() {
         } else {
           expect(nq, isEmpty);
         }
-        expect(paham.items.length, lessThanOrEqualTo(ChapterQuiz.pahamMost));
+        expect(paham.items.length, lessThanOrEqualTo(ChapterQuiz.pahamMostOf(l)));
         // 写: the picture and the word (HSK 4–6); the model and every accepted sentence are right
         final rk = ChapterQuiz.stage(a, l, LStage.rangkai, seed: 3);
         final pb = rk.items.where((x) => x.kind == QKind.picBuild).firstOrNull;

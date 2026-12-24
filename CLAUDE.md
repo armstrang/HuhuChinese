@@ -280,7 +280,20 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     - The gate is a card like a chapter (`_pick == _gate`), not a popover. `ui/level_end.dart` `levelEnd()` is the one place that says what comes after the
       last chapter (breakthrough, strengthen, wait, placement); the map and Home's Today card (`ActivePathSnapshot.levelDone`) both use it.
     - BCT: a module's button opens its lesson; its gate is the BCT rank exam, never HSK's test; `computeFiveSkills` counts only its own book's marks.
-    - Stage 0 (`ui/stage0_page.dart`): done only with the right answer, the last lesson leads to HSK 1.
+    - Stage 0 (`ui/stage0_page.dart`): done only with the right answer, the last lesson leads to HSK 1 (or the learner's own level).
+  - **Deep audit, 24 Dec 2026 (Josh: "Kerjakan semuanya", 26 findings; list in the Project doc `claude/huhu-audit-peta-bab.md`)**; tests
+    `fair_questions_test`, `audit_deep_test`:
+    - One right answer: `app/distinct.dart` (`Distinct`) says which options may not stand together: a shared meaning, the same sound, grammar words
+      that fit the same gap (`_alike`: add a group there). Lessons, skip tests and grammar gaps all use it; a new question type must too.
+    - 懂 has 7 questions where there is a notice or an email (`pahamMostOf`), else 5: a new question type must not push an old one out unseen.
+    - 好 seal = one revisit: its quiz ≥ 80 %, its role ≥ 70 (spoken or typed), the pattern right on a day after the lesson (`LessonMarks.sealLacks`).
+      The revisit asks all of it (`ChapterQuiz._revisit`: up to 8 words, the pattern, a line, the reply); a perfect revisit always seals.
+    - Review queue: days 1 · 4 · 12, a round = the 8 longest waiting of any chapter (HSK and BCT apart), each question with its own `Lesson`
+      (`ChapterQuiz.owner`). With a revisit due too, Home's line opens a sheet with both.
+    - New words without a goal: `LM.freeNew` (10 up to 40 reviews a day, none from 90, at least 3 when few wait and the load is under 130).
+      `LM.easeNew` is off only in `engine_trace_test`.
+    - The change-level test spends its 14 days when finished or left after ten answers. A passed skip test marks only the words it asked.
+    - `skyGround` keeps a picture per (mode, bare): two pages of one move must never share a slot.
   - Still open: a phone lying down (the tab bar covers content on Tests, HSKK, Statistics, Laoshi, Soul Sea, List).
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left
@@ -629,7 +642,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   (Good/Hard/Again set by the answer time, never Easy). Progress only in `note['sl']` {chapterId: {st, d, rv, sp, q,
   rq, try, ok}} and `note['sp']` {grammarId: [days]}, both in backups next to `sy` (merge: furthest step, best
   scores). A finished lesson opens the next chapter (`_pillars` rawDone) and plans the revisit 回 3 days later
-  (Home's Today card swaps its meta line for "Kembali ke …"); the 好 seal only at the revisit (`LessonMarks.canSeal`:
+  (Home's Today card swaps its meta line for "Kembali ke …"); the 好 seal only at the revisit (since 24 Dec 2026 the rule in *Deep audit* above; before, `LessonMarks.canSeal`:
   both quizzes ≥ 80 %, unaided speaking ≥ 70, ≥ 80 % core words level ≥ 7, words met new passed `f` and `s` on a later
   day, the pattern right on two days), else it comes back in 2 days. The chapter quiz (8 questions, revisit 5) uses
   only the chapter's words, lines and pattern plus due words; wrong options come from traps, `pair:` lines and
@@ -664,7 +677,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `note['slb']` and the backup section `slb` (an older version refuses `sl` with a non-HSK id); the module page opens
   the lesson. **Review queue** (plan v8 D, `app/lesson/review_queue.dart`): every question missed on any try of a
   stage goes into `note['lq']` (backup section `lq`, merged per question by the day it last changed), whole
-  (`QItem.toJson`/`fromJson`, words by id, the free answer by which task); due the next day, then 3, 7, 14, 30 days
+  (`QItem.toJson`/`fromJson`, words by id, the free answer by which task); due the next day, then (4 and 12 days since 24 Dec 2026, before 3, 7, 14, 30) days
   after each right answer (then it leaves), a miss starts again from the next day. A question that leaves is kept as a rested entry (`x`: `ok` learned, `gone`, `u` unscored; never due, `l` = the day it left), because backups and Drive sync merge the queue per question by `l` and a deleted one came back from the older Drive copy (QA N1, Dec 2026); rested entries go first when the queue is full. A Tiru or Latihan bicara line followed without a score in a round (`ReviewQueue.followed`) is neither right nor wrong: it comes back in three days and rests after `unscoredMost` (2) such rounds, a line put off without a score counting one (also one stuck from before, `m` 0), so lines that cannot be scored never pile up; Home leaves Tiru lines out of its count when the phone cannot say lines back (`dueByChapter(talk:)`). A round is one chapter's due
   questions (≤ 8) opened with `LessonNav.open(app, id, review: true)`; Home's Today card shows "回 Ulang hari ini · n
   soal · bab · ±m menit" when no 回 revisit is due (the revisit still goes first and alone grants 好). Tiru marks a

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/chapter_test.dart';
+import 'package:xueci/app/distinct.dart';
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
@@ -72,7 +73,8 @@ void main() {
     await snap(t, 'jump');
     await tapText(t, app.t.ptBegin);
     expect(find.text(app.t.ptBegin), findsNothing);
-    expect(SyllabusEngine.realmJumpDaysLeft(app), 14);
+    // opened by mistake: nothing is spent (its 14 days start when it is finished or left after ten answers)
+    expect(SyllabusEngine.realmJumpDaysLeft(app), 0);
     await close(t);
   });
 
@@ -148,7 +150,7 @@ void main() {
         expect(q.answer, inInclusiveRange(0, 3));
         if (q.kind == SkipKind.meaning) {
           for (var i = 0; i < 4; i++) {
-            if (i != q.answer) expect(SkipTest.clash(q.options[i], q.options[q.answer]), isFalse, reason: '$id ${q.options}');
+            if (i != q.answer) expect(Distinct.clash(q.options[i], q.options[q.answer]), isFalse, reason: '$id ${q.options}');
           }
         }
       }

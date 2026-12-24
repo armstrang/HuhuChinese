@@ -308,25 +308,20 @@ void main() {
     final m = LessonMarks.of(a, ch.id)!..rv = today;
     a.note['sl'] = {ch.id: m.toJson()};
     expect(LessonMarks.dueRevisit(a), ch.id);
-    // the words are not strong yet: no seal, back in two days
-    expect(LessonMarks.revisitDone(a, ch, quizPct: 100, speakAvg: 90), isFalse);
-    expect(LessonMarks.of(a, ch.id)!.rv, today + LessonMarks.revisitRetry);
-    // the words strong (met before the lesson), a good revisit: sealed
-    for (final w in ch.pillarWords) {
-      a.lm.mem[w.id] = Mem(w: [4, 40, a.lm.now().toDouble()], i: a.lm.now() - 1440 * 30);
-    }
     final m2 = LessonMarks.of(a, ch.id)!
       ..rv = today
       ..d = today;
     a.note['sl'] = {ch.id: m2.toJson()};
     expect(LessonMarks.revisitDone(a, ch, quizPct: 60, speakAvg: 90), isFalse, reason: 'the revisit quiz needs 80 %');
+    expect(LessonMarks.of(a, ch.id)!.rv, today + LessonMarks.revisitRetry);
     expect(LessonMarks.revisitDone(a, ch, quizPct: 90, speakAvg: 50), isFalse, reason: 'speaking needs 70');
+    expect(LessonMarks.sealLacks(a, m2, revisitQuiz: 60, revisitSpeak: 50), [SealPart.role, SealPart.quiz]);
     expect(LessonMarks.revisitDone(a, ch, quizPct: 90, speakAvg: 80), isTrue);
     expect(LessonMarks.sealed(a, ch.id), isTrue);
     expect(LessonMarks.dueRevisit(a), isNull);
   });
 
-  test('the pattern needs two days; an avoided pattern does not count', () async {
+  test('the pattern counts on a day after the lesson; an avoided pattern does not count', () async {
     final a = await bootLesson();
     final l = LessonBuilder.build(a, chapter(a, 'h3-05'), book: fixtureBook())!;
     final gid = l.pattern!.id;
@@ -334,14 +329,50 @@ void main() {
     expect(l.reply.accepts('不用了，谢谢你！'), isTrue);
     expect(l.pattern!.fits('不用了，谢谢你！'), isFalse);
     expect(LessonMarks.patternDaysOf(a, gid), isEmpty);
+    final today = a.lm.today();
+    List<SealPart> lacks(int day) =>
+        LessonMarks.sealLacks(a, LessonMark(d: day), patternId: gid, revisitQuiz: 100, revisitSpeak: 100);
     LessonMarks.patternUsed(a, gid);
     LessonMarks.patternUsed(a, gid);
-    expect(LessonMarks.patternDone(a, gid), isFalse, reason: 'twice the same day is one day');
-    a.note['sp'] = {
-      gid: [a.lm.today() - 1],
-    };
-    LessonMarks.patternUsed(a, gid);
-    expect(LessonMarks.patternDone(a, gid), isTrue);
+    expect(LessonMarks.patternDaysOf(a, gid), [today]);
+    expect(lacks(today), [SealPart.pattern], reason: 'used on the lesson day only');
+    expect(lacks(today - 3), isEmpty);
+  });
+
+  test('a revisit with everything right seals every chapter, also typed without a microphone', () async {
+    final a = await bootLesson();
+    var n = 0;
+    final sizes = <int>{};
+    for (var lv = 1; lv <= 6; lv++) {
+      for (final ch in SyllabusEngine.chaptersFor(a, lv)) {
+        final first = LessonBuilder.build(a, ch)!;
+        for (final w in first.newWords) {
+          LessonGrader(a).quiz(w, ok: true, q: 'm');
+        }
+        LessonMarks.finish(a, ch.id, quizPct: 80, speakAvg: 0);
+        // three days on: the lesson was then
+        final sl = Map<String, dynamic>.from(a.note['sl'] as Map);
+        sl[ch.id] = {...sl[ch.id] as Map, 'd': a.lm.today() - LessonMarks.revisitAfter, 'rv': a.lm.today()};
+        a.note['sl'] = sl;
+        final l = LessonBuilder.build(a, ch, revisit: true)!;
+        final q = ChapterQuiz.build(a, l, seed: 3, canHear: false);
+        sizes.add(q.items.length);
+        if (l.pattern != null) {
+          expect(q.items.any((x) => x.kind == QKind.make || x.kind == QKind.pattern), isTrue, reason: '${ch.id}: the pattern is asked');
+        }
+        for (var i = 0; i < q.items.length; i++) {
+          final x = q.items[i];
+          final text = x.pieces.isNotEmpty ? x.whole : (x.kind == QKind.reply ? x.task!.model.zh : (x.ok.firstOrNull ?? ''));
+          expect(q.answer(i, pick: x.ans, text: text), isTrue, reason: '${ch.id} ${x.kind} ${x.ask} $text');
+        }
+        expect(LessonMarks.revisitDone(a, ch, quizPct: q.score, speakAvg: 80, patternId: l.pattern?.id), isTrue,
+            reason: '${ch.id} ${LessonMarks.sealLacks(a, LessonMarks.of(a, ch.id), patternId: l.pattern?.id, revisitQuiz: q.score, revisitSpeak: 80)}');
+        n++;
+      }
+    }
+    expect(n, greaterThanOrEqualTo(96));
+    // ignore: avoid_print
+    print('sealed at the first perfect revisit: $n of $n; questions a revisit: ${sizes.toList()..sort()}');
   });
 
   test('the next chapter opens once the lesson is played to the end; no new progress key is written', () async {

@@ -122,7 +122,7 @@ class _TuneState extends State<_Tune> {
         label: u == 0 ? '${t.allU}, ${app.pctTxt(s.p)}' : '${t.unit} $u, ${app.pctTxt(s.p)}',
         child: AnimatedContainer(
           duration: motion(context, MD.base),
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
           decoration: BoxDecoration(
             color: on ? p.sky.pc : p.sunk.withValues(alpha: .6),
             borderRadius: BorderRadius.circular(14),

@@ -273,7 +273,7 @@ void main() {
     e['d'] = app.lm.today();
     final l = LessonBuilder.build(app, chapter(app, 'h1-01'), book: LessonBook.cur)!;
     expect(l.lineOf(talk.lines[0].zh), isNotNull);
-    final round = ReviewQueue.round(app, l);
+    final round = ReviewQueue.round(app, (_) => l);
     expect(round.map((r) => r.$2.ask), [talk.lines[0].zh]);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 6));

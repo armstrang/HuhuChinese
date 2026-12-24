@@ -36,6 +36,7 @@ import 'theme.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
 import 'keyboard.dart';
+import 'level_end.dart' show levelEnd;
 import 'live.dart' show LiveFit, liveWidth;
 
 PtState? _pt;
@@ -51,7 +52,10 @@ TribResult? _btRes;
 /// called before every screen change (App.beforeShow): leaving a test after 10 answers counts as this week's test
 void leaveTest() {
   final lm = app.lm;
-  if (app.screen == 'placement' && _pt != null && _ptRes == null && _pt!.items.length >= 10) lm.noteTest();
+  if (app.screen == 'placement' && _pt != null && _ptRes == null && _pt!.items.length >= 10) {
+    lm.noteTest();
+    if (_ptJump) SyllabusEngine.recordRealmJump(app);
+  }
   if (app.screen == 'bt' && _bt != null && _btRes == null && _bt!.i >= 10) lm.noteTest();
   _btTimer?.cancel();
   _pt = null;
@@ -543,8 +547,6 @@ class _PlacementScreenState extends State<PlacementScreen> {
     if (o == 'first' || o == 'retake' || o == 'jump') {
       app.lm.ptTts = app.ttsOK;
       _pt = app.lm.ptStart();
-      // the Syllabus Map's change-level test: its 14-day wait starts now, not when its button was tapped
-      if (app.realmJumpPending) SyllabusEngine.recordRealmJump(app);
     }
     app.realmJumpPending = false;
     setState(() {});
@@ -599,6 +601,8 @@ class _PlacementScreenState extends State<PlacementScreen> {
     final lm = app.lm;
     final r = _ptRes = lm.ptResult(_pt!);
     if (_ptJump) {
+      // its 14 days start when it is finished (or left after ten answers, [leaveTest]), never on opening it
+      SyllabusEngine.recordRealmJump(app);
       _ptRose = lm.placementJump(r);
     } else {
       lm.placementDone(r);
@@ -634,12 +638,14 @@ class _PlacementScreenState extends State<PlacementScreen> {
     }
 
     final snap = SyllabusEngine.activeSnapshot(app);
+    // the level's chapters are all done: what its end asks for, never the last chapter again
+    final end = snap.levelDone ? levelEnd() : null;
     return CalmPage(
       title: d.placedT,
       onBack: () => app.go('home'),
       bottom: BottomAct(
-        label: d.startLearning,
-        onTap: () => launchSyllabusNextStep(context),
+        label: end?.cta ?? d.startLearning,
+        onTap: end?.go ?? () => launchSyllabusNextStep(context),
         link: d.details,
         onLink: () => openSheet(
           context,
@@ -713,10 +719,10 @@ class _PlacementScreenState extends State<PlacementScreen> {
           head: d.hereOrder,
           items: [
             (
-              han: '课',
-              title: snap.inStage0 ? d.startZeroT : '${snap.chapterTag} · ${snap.chapterTitle}',
-              sub: d.firstLesson,
-              onTap: () => launchSyllabusNextStep(context),
+              han: end != null ? '劫' : '课',
+              title: end?.title ?? (snap.inStage0 ? d.startZeroT : '${snap.chapterTag} · ${snap.chapterTitle}'),
+              sub: end?.line ?? d.firstLesson,
+              onTap: end?.go ?? () => launchSyllabusNextStep(context),
             ),
             (han: '标', title: d.setGoal, sub: d.setGoalD, onTap: goal),
           ],

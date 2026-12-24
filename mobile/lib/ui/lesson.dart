@@ -25,7 +25,7 @@ import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart' show FillBar, Paper, RoundBtn;
 import 'lesson/close_step.dart';
-import 'lesson/common.dart' show LMain, StepHead, lessonStopAudio;
+import 'lesson/common.dart' show LMain, StepHead, lessonCanTalk, lessonStopAudio;
 import 'lesson/pattern_step.dart';
 import 'lesson/quiz_step.dart';
 import 'lesson/reply_step.dart';
@@ -102,7 +102,7 @@ class _LessonScreenState extends State<LessonScreen> {
   bool get reviewing => LessonNav.review;
 
   /// the round's questions, taken once when the lesson loads
-  List<(String, QItem)> round = const [];
+  List<(String, QItem, Lesson)> round = const [];
 
   /// plan v10: a first lesson goes by stages; the revisit keeps its five steps (it grants the 好 seal)
   bool get staged => !revisit && !reviewing && !lessonNineSteps;
@@ -149,7 +149,7 @@ class _LessonScreenState extends State<LessonScreen> {
         setState(() {
           l = x;
           loading = false;
-          if (x != null && reviewing) round = ReviewQueue.round(app, x);
+          if (x != null && reviewing) _openRound(x);
           if (x != null && staged) _openStages(x);
           if (x != null && !revisit && !staged && !reviewing) {
             var s = LessonMarks.resumeStep(app, x.ch.id);
@@ -162,6 +162,19 @@ class _LessonScreenState extends State<LessonScreen> {
       }),
     );
   }
+
+  /// a review round: the longest waiting questions of every chapter (HSK or BCT, as the one it opened on)
+  void _openRound(Lesson x) {
+    round = ReviewQueue.round(app, (id) {
+      if (id == x.ch.id) return x;
+      final ch = lessonChapter(app, id);
+      return ch == null ? null : LessonBuilder.build(app, ch, book: LessonBook.cur);
+    }, talk: lessonCanTalk(), bct: x.isBct);
+    rounds++;
+  }
+
+  /// rounds opened in a row (each is a page of its own)
+  int rounds = 0;
 
   /// the lesson's stages and where it opens: the first stage not passed (half-done chapters of the nine steps come
   /// in through LessonMarks.stagesFromStep), or the first one when the lesson is played again
@@ -288,7 +301,7 @@ class _LessonScreenState extends State<LessonScreen> {
     );
   }
 
-  /// 回 Ulang: the chapter's due questions in one round; nothing due (done elsewhere meanwhile) says so
+  /// 回 Ulang: the due questions in one round; nothing due (done elsewhere meanwhile) says so
   Widget _reviewBody(Lesson x, double room) {
     final t = app.t;
     if (round.isEmpty) {
@@ -303,7 +316,7 @@ class _LessonScreenState extends State<LessonScreen> {
       );
     }
     return StageScreen(
-      key: ValueKey('review-${x.ch.id}'),
+      key: ValueKey('review-$rounds'),
       l: x,
       s: LStage.paham,
       index: 0,
@@ -314,22 +327,31 @@ class _LessonScreenState extends State<LessonScreen> {
       view: _view,
       onPassed: (_) {},
       onNext: () => backFrom(context),
+      // more waiting: another round from its end, never an endless one by itself
+      onMore: () => setState(() => _openRound(x)),
+      moreLeft: () => ReviewQueue.dueCount(app, talk: lessonCanTalk(), bct: x.isBct),
     );
   }
 
-  /// the chapter after this one at its level (null at the level's end)
+  /// where the path goes on after this chapter: the open one of its level (null when none is left); on a level below
+  /// the learner's own, the next chapter whose lesson was not played yet
   SyllabusChapter? get _nextChapter {
     final x = l;
     if (x == null || revisit) return null;
-    // a BCT module: the next module of its book
+    final id = x.ch.id;
     if (x.isBct) {
-      final mods = SyllabusEngine.bctModulesFor(app, x.ch.id[1]);
-      final k = mods.indexWhere((m) => m.id == x.ch.id);
-      return k < 0 || k + 1 >= mods.length ? null : bctLessonChapter(mods[k + 1]);
+      final m = SyllabusEngine.bctProgressFor(app, id[1]).where((m) => m.state == ChapterState.active && m.mod.id != id).firstOrNull;
+      return m == null ? null : bctLessonChapter(m.mod);
     }
-    final chs = SyllabusEngine.chaptersFor(app, x.ch.level);
-    final i = chs.indexWhere((c) => c.id == x.ch.id);
-    return i < 0 || i + 1 >= chs.length ? null : chs[i + 1];
+    final all = SyllabusEngine.progressFor(app, x.ch.level);
+    final open = all.where((c) => c.state == ChapterState.active && c.ch.id != id).firstOrNull;
+    if (open != null) return open.ch;
+    return all
+        .skipWhile((c) => c.ch.id != id)
+        .skip(1)
+        .where((c) => c.state == ChapterState.credited && !LessonMarks.finished(app, c.ch.id))
+        .firstOrNull
+        ?.ch;
   }
 
   /// "Bab berikutnya": the next chapter's lesson in this same screen

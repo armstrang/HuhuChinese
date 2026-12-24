@@ -361,6 +361,10 @@ class Replay {
 }
 
 void main() {
+  // the recordings are of the reference engine: always ten new words without a goal
+  setUpAll(() => LM.easeNew = false);
+  tearDownAll(() => LM.easeNew = true);
+
   final dir = Directory('test/fixtures/engine');
   final files = dir.existsSync()
       ? (dir.listSync().whereType<File>().where((f) => f.path.endsWith('.json')).toList()

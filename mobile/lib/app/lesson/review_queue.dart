@@ -1,6 +1,7 @@
 /// The lesson's review queue (plan v8, phase D): every question missed in a lesson stage comes back in a short round
-/// of its chapter: the next day, then 3, 7, 14 and 30 days after each right answer; a miss starts it again from the
-/// next day. After the last step it leaves the queue (its words go on in the word memory). Kept in `note['lq']`
+/// the next day, then 4 and 12 days after each right answer; a miss starts it again from the next day (audit, 24 Dec
+/// 2026: five rounds a question, one chapter a round, let the queue only grow; a round now takes the longest waiting of
+/// every chapter). After the last step it leaves the queue (its words go on in the word memory). Kept in `note['lq']`
 /// (its own backup section: an older version ignores it) as {key: {c: chapter id, i: the question, n: step,
 /// d: the day it is due, l: the day it last changed, m: misses}}.
 /// The 回 revisit three days after a lesson stays as it was (it alone grants the 好 seal); this queue is beside it.
@@ -23,7 +24,7 @@ class ReviewQueue {
   static const key = 'lq';
 
   /// days until the next round after 0, 1, 2… right answers in a row; past the last one the question leaves
-  static const days = [1, 3, 7, 14, 30];
+  static const days = [1, 4, 12];
 
   /// questions kept at most (the ones furthest along go first), questions in one round, seconds per question
   static const most = 300, perRound = 8, secondsEach = 20;
@@ -199,37 +200,54 @@ class ReviewQueue {
     return out;
   }
 
-  static int dueCount(App a, {bool talk = true}) => dueByChapter(a, talk: talk).values.fold(0, (s, v) => s + v.length);
+  static int dueCount(App a, {bool talk = true, bool? bct}) => _dueKeys(a, talk: talk, bct: bct).length;
 
-  /// the chapter whose round comes next: the one with the most questions due (on a tie, the one due longest)
-  /// HSK chapters go before BCT modules, however many wait there ([bct]: only one of the two)
-  static String? nextChapter(App a, {bool talk = true, bool? bct}) {
-    if (bct == null) return nextChapter(a, talk: talk, bct: false) ?? nextChapter(a, talk: talk, bct: true);
-    final by = dueByChapter(a, talk: talk)..removeWhere((id, _) => id.startsWith('b') != bct);
-    String? best;
-    for (final e in by.entries) {
-      if (best == null || e.value.length > by[best]!.length) best = e.key;
-    }
-    return best;
+  /// the questions due, the longest waiting first (on one day a chapter's together); HSK or BCT only with [bct]
+  static List<(String, String)> _dueKeys(App a, {bool talk = true, bool? bct}) {
+    final q = _q(a);
+    final out = <(String, String)>[
+      for (final e in dueByChapter(a, talk: talk).entries)
+        if (bct == null || e.key.startsWith('b') == bct)
+          for (final k in e.value) (e.key, k),
+    ];
+    final at = {for (var i = 0; i < out.length; i++) out[i].$2: i};
+    int day((String, String) x) => (q[x.$2]['d'] as num).toInt();
+    return out..sort((x, y) => day(x) != day(y) ? day(x) - day(y) : at[x.$2]! - at[y.$2]!);
   }
 
-  /// a round of [l]'s chapter: its due questions, at most [perRound]; questions that no longer fit the lesson (a
-  /// word or a line gone) leave the queue
-  static List<(String, QItem)> round(App a, Lesson l) {
+  /// the chapter whose question comes first in the next round. A round mixes chapters, but never HSK and BCT: HSK
+  /// goes first, however many wait in BCT ([bct]: only one of the two)
+  static String? nextChapter(App a, {bool talk = true, bool? bct}) {
+    if (bct == null) return nextChapter(a, talk: talk, bct: false) ?? nextChapter(a, talk: talk, bct: true);
+    return _dueKeys(a, talk: talk, bct: bct).firstOrNull?.$1;
+  }
+
+  /// how many questions the next round has, and how many of them are lines to say
+  static (int, int) nextRound(App a, {bool talk = true, required bool bct}) {
+    final ks = _dueKeys(a, talk: talk, bct: bct).take(perRound);
+    return (ks.length, ks.where((k) => k.$2.startsWith('${k.$1}|${QKind.shadow.name}|')).length);
+  }
+
+  /// the next round: at most [perRound] questions of any chapter ([lessonOf] builds a chapter's lesson); questions that
+  /// no longer fit their lesson (a word or a line gone) leave the queue
+  static List<(String, QItem, Lesson)> round(App a, Lesson? Function(String id) lessonOf, {bool talk = true, bool bct = false}) {
     final q = _q(a);
-    final out = <(String, QItem)>[];
+    final out = <(String, QItem, Lesson)>[];
+    final lessons = <String, Lesson?>{};
     var gone = false;
     final today = a.lm.today();
-    for (final k in dueByChapter(a)[l.ch.id] ?? const <String>[]) {
-      final x = QItem.fromJson(a, l, (q[k] as Map)['i']);
+    for (final (id, k) in _dueKeys(a, talk: talk, bct: bct)) {
+      if (out.length >= perRound) break;
+      final l = lessons.containsKey(id) ? lessons[id] : lessons[id] = lessonOf(id);
+      final x = l == null ? null : QItem.fromJson(a, l, (q[k] as Map)['i']);
       // a Tiru line the chapter no longer has (renumbered or retired content, in its dialogues or its Latihan bicara)
       // would show an empty card: it goes
-      if (x == null || (x.kind == QKind.shadow && l.lineOf(x.ask) == null)) {
+      if (x == null || (x.kind == QKind.shadow && l!.lineOf(x.ask) == null)) {
         _rest(q, k, today, outGone);
         gone = true;
         continue;
       }
-      if (out.length < perRound) out.add((k, x));
+      out.add((k, x, l!));
     }
     if (gone) _put(a, q);
     return out;

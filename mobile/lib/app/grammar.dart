@@ -17,6 +17,7 @@ import '../data/words.dart';
 import '../engine/fsrs.dart' as fsrs;
 import '../engine/js.dart';
 import '../engine/learn.dart';
+import 'distinct.dart';
 import '../engine/model.dart';
 
 /// categories, in the order the page shows them (v1.6.1: the everyday ones first)
@@ -412,6 +413,7 @@ class GPractice {
         for (final x in lm.shuf(q.keys)) {
           if (others.length >= 3) return;
           if (x == k || others.contains(x) || p.keys.contains(x)) continue;
+          if (Distinct.alike(x, k)) continue; // it would fit the gap as well
           if (x.length != k.length && others.length < 2 && k.length > 1) continue;
           if (gapText.replaceFirst('＿＿', x) == d.z) continue;
           others.add(x);

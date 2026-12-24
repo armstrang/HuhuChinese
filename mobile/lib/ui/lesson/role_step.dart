@@ -79,7 +79,8 @@ class _RoleStepState extends State<RoleStep> {
         : (sameSentence(text, [d.zh]) ? 100 : ((turns[k].accept?.hasMatch(text) ?? false) ? roleTypedAccepted : 0));
     s >= LessonGrader.rolePass ? Hx.ok() : Hx.no();
     LessonGrader(app).role(l.wordsIn(d.zh), help: roleHelpFor(l, d), score: s);
-    if (spoken) l.evidence.speak.add(s);
+    // the revisit's role counts typed too: a phone without a microphone can seal its chapters
+    if (spoken || l.revisit) l.evidence.speak.add(s);
     setState(() {
       said = text;
       this.score = s;

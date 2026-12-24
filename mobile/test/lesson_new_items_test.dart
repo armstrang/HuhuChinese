@@ -115,7 +115,7 @@ void main() {
           final rk = ChapterQuiz.stage(a, l, LStage.rangkai, seed: 3);
           expect(rk.items.where((x) => x.task == l.situation || x.sub == l.situation.prompt.zh), isEmpty, reason: ch.id);
         }
-        expect(paham.items.length, lessThanOrEqualTo(ChapterQuiz.pahamMost));
+        expect(paham.items.length, lessThanOrEqualTo(ChapterQuiz.pahamMostOf(l)));
       }
     }
     // counted for the report: chapters where the content is too thin today

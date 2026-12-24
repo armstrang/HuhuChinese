@@ -102,15 +102,22 @@ class StageScreen extends StatefulWidget {
   /// a fixed order (screenshots and tests)
   final int? seed;
 
-  /// a review round (回 Ulang): the review queue's questions of this chapter, by key, in place of the stage's own;
+  /// a review round (回 Ulang): the review queue's questions, by key, each with its own chapter's lesson, in place of
+  /// the stage's own;
   /// no stage mark, no retry: each first answer moves its question in the queue
-  final List<(String, QItem)>? review;
+  final List<(String, QItem, Lesson)>? review;
+
+  /// after a round: how many questions still wait, and another round
+  final int Function()? moreLeft;
+  final VoidCallback? onMore;
 
   /// how tall the page is under its head (the question stands low, near the thumb), and what the head shows
   final double room;
   final ValueNotifier<StageView>? view;
   const StageScreen({
     this.review,
+    this.moreLeft,
+    this.onMore,
     this.room = 0,
     this.view,
     super.key,
@@ -206,7 +213,9 @@ class StageScreenState extends State<StageScreen> {
   List<Word> firstMissed = const [];
   List<(int, int)> firstParts = const [];
 
-  Lesson get l => widget.l;
+  /// the lesson of the question at hand (a round mixes chapters)
+  Lesson get l => reviewing && phase == StagePhase.run ? (_owner[quiz.items[i]] ?? widget.l) : widget.l;
+  late final Map<QItem, Lesson> _owner = {for (final (_, x, own) in widget.review ?? const <(String, QItem, Lesson)>[]) x: own};
   bool get bct => l.isBct;
   Aid get pyAid => pinyinAid(l.ch.level, bct: bct);
   Aid get trAid => meaningAid(l.ch.level, bct: bct);
@@ -231,15 +240,15 @@ class StageScreenState extends State<StageScreen> {
     // a spoken line in a round needs a microphone; without one it waits in the queue for another day
     quiz = rv != null
         ? ChapterQuiz.review(app, l, [
-            for (final (_, x) in rv)
+            for (final (_, x, own) in rv)
               if ((x.kind != QKind.shadow || lessonCanTalk()) &&
                   (x.kind != QKind.dict || lessonCanHear()) &&
                   (x.kind != QKind.picHear || lessonCanHear()) &&
                   // a find in the picture needs the picture (Play may not have fetched it yet)
                   (x.kind != QKind.see || ArtStore.I.has(ArtImg.panelPath(x.claim))) &&
-                  (x.kind != QKind.scene || ArtImg.hasScene(l.sceneId)))
+                  (x.kind != QKind.scene || ArtImg.hasScene(own.sceneId)))
                 x,
-          ], seed: seed)
+          ], seed: seed, owner: _owner)
         : ChapterQuiz.stage(app, l, s, seed: seed, canHear: lessonCanHear(), canSee: ArtImg.hasScene(l.sceneId), pics: StoryPics.on(l));
   }
 
@@ -505,7 +514,7 @@ class StageScreenState extends State<StageScreen> {
     final rv = widget.review;
     if (rv != null) {
       // each first answer moves its question: right a step on, wrong back to tomorrow
-      final keyOf = {for (final (k, x) in rv) x: k};
+      final keyOf = {for (final (k, x, _) in rv) x: k};
       for (var k = 0; k < quiz.items.length; k++) {
         final key = keyOf[quiz.items[k]];
         if (key == null) continue;
@@ -742,10 +751,9 @@ class StageScreenState extends State<StageScreen> {
           SkySay(_name, sub: t.lsReviewSub(n, ReviewQueue.minutes(n))),
           Paper(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            child: Text(t.lsReviewWhat(n), style: F.s(16, c: p.fg, h: 1.45)),
+            child: Text(app.mapc.roundWhat(n), style: F.s(16, c: p.fg, h: 1.45)),
           ),
           _line2(context, t.lsReviewHow),
-          _line2(context, aid),
         ],
         low: [LMain(label: t.lsReviewGo, onTap: quiz.items.isEmpty ? null : _start)],
       );
@@ -1598,7 +1606,7 @@ class StageScreenState extends State<StageScreen> {
         : tiru
         ? t.lsPassTiru
         : d.rightNeed(_name, right, n, need);
-    final trap = l.trap;
+    LTrap? trapOf(int k) => (_owner[quiz.items[k]] ?? l).trap;
     final canRead = s == LStage.pola && !passed && !reviewing && l.pattern != null;
     final body = _fixed(
       top: [
@@ -1612,17 +1620,25 @@ class StageScreenState extends State<StageScreen> {
                 x: quiz.items[k],
                 yours: answered[k] ?? '',
                 right: rightOf(quiz.items[k]),
-                p: l.pattern,
+                p: (_owner[quiz.items[k]] ?? l).pattern,
                 // the chapter's own warning explains the question made from it
-                why: quiz.items[k].why.isEmpty && trap != null && quiz.items[k].opts.contains(trap.right) ? trap.whyIn(app.lang) : quiz.items[k].why,
+                why: switch (trapOf(k)) {
+                  final x? when quiz.items[k].why.isEmpty && quiz.items[k].opts.contains(x.right) => x.whyIn(app.lang),
+                  _ => quiz.items[k].why,
+                },
               ),
           ]),
         if (wrong.isNotEmpty && !reviewing) _line2(context, d.backLater),
         const SizedBox(height: 16),
       ],
       low: [
-        if (reviewing)
-          LMain(label: t.lsReviewDone, onTap: widget.onNext)
+        if (reviewing) ...[
+          if ((widget.moreLeft?.call() ?? 0) case final m when m > 0 && widget.onMore != null) ...[
+            LMain(label: app.mapc.moreRound(math.min(m, ReviewQueue.perRound)), onTap: widget.onMore!),
+            QuietLink(t.lsReviewDone, onTap: widget.onNext),
+          ] else
+            LMain(label: t.lsReviewDone, onTap: widget.onNext),
+        ]
         else if (passed)
           LMain(label: widget.last ? t.lsToEnd : t.lsGoNext, onTap: widget.onNext)
         else

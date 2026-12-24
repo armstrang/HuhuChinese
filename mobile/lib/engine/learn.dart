@@ -707,11 +707,13 @@ class LM {
 
   /// could [x] also fill [d]'s gap in its sentence? A word of the same open-slot class always could; [strict] also
   /// refuses a word the sentences show beside the gap's neighbour (你 + 明天, 他 + 好)
-  bool clozeFits(Word d, Word x, {bool strict = true}) {
+  /// ([z]: another sentence with [d] in it, for the lesson's gaps)
+  bool clozeFits(Word d, Word x, {bool strict = true, String? z}) {
     final cd = _cls(d), cx = _cls(x);
     if (cd.isNotEmpty && cd == cx && _openSlots.contains(cd)) return true;
     if (!strict) return false;
-    final z = d.z, i = z.indexOf(d.h);
+    z ??= d.z;
+    final i = z.indexOf(d.h);
     if (i < 0) return false;
     final left = i > 0 ? z.substring(i - 1, i) : '';
     final j = i + d.h.length;
@@ -2898,6 +2900,21 @@ class LM {
     return isRest(today + 2) ? 2880 : 1440;
   }
 
+  /// new words a day when no goal asks for a number: ten while the words learned ask for at most 40 reviews a day, then
+  /// fewer, none from 90 (audit, 24 Dec 2026: always ten made 300 questions a day within two months for who forgets a
+  /// lot). Once few reviews wait there are still [freeNewLeast], so who knows many words does not stand still, up to
+  /// [freeNewStop] reviews a day
+  static int freeNew(int due, double load) {
+    if (!easeNew) return 10;
+    final n = cl(jsRound(10 * (freeNewNone - load) / (freeNewNone - freeNewFull)), 0, 10).toInt();
+    return due <= freeNewFull && load < freeNewStop ? math.max(n, freeNewLeast) : n;
+  }
+
+  static const freeNewFull = 40, freeNewNone = 90, freeNewLeast = 3, freeNewStop = 130;
+
+  /// off only where the engine is compared with its reference recordings
+  static bool easeNew = true;
+
   Plan plan([Json? g0, bool useGoal = true]) {
     final g = useGoal ? (g0 ?? goal) : g0;
     final t = now(), today = dayOf(t), r = dr(g, false), sp = pace(), dec = _decay;
@@ -2956,7 +2973,7 @@ class LM {
     } else if (g != null && g['pace'] == 'new') {
       nd = (g['n'] as num).toInt();
     } else {
-      nd = remaining != null ? cl(need, 3, 40).toInt() : 10;
+      nd = remaining != null ? cl(need, 3, 40).toInt() : freeNew(due, load);
     }
     if (remaining == 0) nd = 0;
     if (g != null && g['t'] == 'exam' && days != null && days <= 7) nd = 0;

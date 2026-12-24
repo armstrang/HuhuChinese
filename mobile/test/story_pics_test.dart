@@ -145,7 +145,7 @@ void main() {
       expect(pola.items.first.kind, QKind.see);
       expect(paham.items.where((x) => x.kind == QKind.see).length, ChapterQuiz.seeMost);
       expect(pola.items.length, lessThanOrEqualTo(ChapterQuiz.polaMost));
-      expect(paham.items.length, ChapterQuiz.pahamMost);
+      expect(paham.items.length, ChapterQuiz.pahamMostOf(l));
       for (final x in [...pola.items, ...paham.items].where((x) => x.kind == QKind.see)) {
         expect(x.opts.toSet().length, 3);
         expect(x.why, isNotEmpty);

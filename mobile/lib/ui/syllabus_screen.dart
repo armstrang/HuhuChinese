@@ -503,27 +503,35 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final back = (LessonMarks.of(app, ch.id)?.rv ?? 0) - app.lm.today();
     // skipped: no steps are drawn green that were never taken
     final plain = cp.mastered && look == SealLook.skipped && passed == 0;
+    // learned before the lessons existed (by its words, grammar and mission): finished, not "start the lesson"
+    final old = cp.mastered && cp.learned && !finished && passed == 0;
     return _ChapterCard(
       title: ch.titleOf(app.lang),
-      steps: test || plain
+      steps: test || plain || old
           ? const []
-          : [for (var k = 0; k < stages; k++) cp.learned || passed & (1 << k) != 0 ? 2 : (k == at ? 1 : 0)],
+          : [for (var k = 0; k < stages; k++) finished || passed & (1 << k) != 0 ? 2 : (k == at ? 1 : 0)],
       line: test
           ? app.calm.testOutLine
           : look == SealLook.good
           ? m.good
           : plain
           ? (cp.state == ChapterState.credited ? m.below : m.skipped)
-          : cp.learned || at == null
+          : old
+          ? m.doneBefore
+          : finished || at == null
           ? (finished && !due && back > 0 ? m.backIn(back) : copy.stepsAll(stages))
           : copy.stepAt(at + 1, stages, '${t.lsSt[at]}'),
       go: test
           ? (m.testGo, () => _openChapterTestOut(context, ch, locked: true))
-          : !finished || due
+          : (!finished && !old) || due
           ? (lessonCta(app, ch.id).$1, () => LessonNav.open(app, ch.id, revisit: lessonCta(app, ch.id).$2))
           : (copy.againWords, () => _hskWords(ch)),
       detail: test ? null : () => _openHskChapterSheet(context, cp),
-      jump: cp.state == ChapterState.active ? (app.calm.skipChapter, () => _openChapterTestOut(context, ch)) : null,
+      jump: cp.state == ChapterState.active
+          ? (app.calm.skipChapter, () => _openChapterTestOut(context, ch))
+          : old
+          ? (copy.openLesson, () => LessonNav.open(app, ch.id))
+          : null,
       term: _term(cp.mastered && cp.learned),
     );
   }
@@ -534,6 +542,11 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   // ---- Stage 0 ----
   void _toHsk1() {
     if (mounted) _selectHsk(1);
+  }
+
+  /// from Stage 0 on to where the learner stands (HSK 1 for a new one)
+  void _fromStage0() {
+    if (mounted) _selectHsk(app.lm.baseLevel().clamp(1, 6));
   }
 
   _View _stage0View(BuildContext context, Pal p, SyllabusCopy copy) {
@@ -574,7 +587,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
             selected: i == sel,
             onTap: () {
               if (i == sel && states[i] != ChapterState.locked) {
-                openStage0Lesson(context, i, onHsk1: _toHsk1);
+                openStage0Lesson(context, i, onHsk1: _fromStage0);
               } else {
                 setState(() => _pick = 's0-$i');
               }
@@ -610,11 +623,11 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
         line: states[sel] == ChapterState.locked ? null : lesson.$2,
         lockedText: states[sel] == ChapterState.locked ? app.mapc.locked(copy.stage0Lesson(sel - 1).$1) : null,
         go: ready
-            ? (app.mapc.toHsk1, _toHsk1)
+            ? (app.mapc.fromStage0(app.lm.baseLevel().clamp(1, 6)), _fromStage0)
             : states[sel] == ChapterState.locked
             ? (app.mapc.toOpen, () => setState(() => _pick = null))
-            : (copy.openLesson, () => openStage0Lesson(context, sel, onHsk1: _toHsk1)),
-        jump: ready ? (copy.openLesson, () => openStage0Lesson(context, sel, onHsk1: _toHsk1)) : null,
+            : (copy.openLesson, () => openStage0Lesson(context, sel, onHsk1: _fromStage0)),
+        jump: ready ? (copy.openLesson, () => openStage0Lesson(context, sel, onHsk1: _fromStage0)) : null,
       ),
     );
   }
@@ -697,13 +710,13 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   /// the BCT rank exam: how many words are missing, or the way to it (never HSK's change-level test)
   Widget _bctGateCard(List<BctModuleProgress> list) {
     final m = app.mapc, i = app.bctInfo;
-    final last = list.where((x) => !x.mastered).firstOrNull ?? list.lastOrNull;
+    final next = list.where((x) => !x.mastered).firstOrNull;
     return _ChapterCard(
       title: m.bctGate,
       line: i.waitExam ? m.bctReady(i.examBook.toUpperCase()) : (i.toNext == 0 ? m.bctTop : m.bctNeed(i.toNext)),
-      go: i.waitExam || last == null || i.toNext == 0
+      go: i.waitExam || list.isEmpty || i.toNext == 0
           ? (m.bctGo, () => app.go('exam'))
-          : (SyllabusCopy(app.lang).trainVocab, () => _bctWords(last.mod)),
+          : (SyllabusCopy(app.lang).trainVocab, () => next != null ? _bctWords(next.mod) : _bctBookWords([for (final x in list) x.mod])),
     );
   }
 
@@ -722,25 +735,33 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final at = [for (var k = 0; k < stages; k++) k].where((k) => passed & (1 << k) == 0).firstOrNull;
     final test = mp.state == ChapterState.testOut;
     final plain = mp.mastered && !mp.learned && passed == 0;
+    final finished = LessonMarks.finished(app, mod.id);
+    final old = mp.mastered && mp.learned && !finished && passed == 0;
     return _ChapterCard(
       title: mod.titleOf(app.lang),
-      steps: test || plain
+      steps: test || plain || old
           ? const []
-          : [for (var k = 0; k < stages; k++) mp.learned || passed & (1 << k) != 0 ? 2 : (k == at ? 1 : 0)],
+          : [for (var k = 0; k < stages; k++) finished || passed & (1 << k) != 0 ? 2 : (k == at ? 1 : 0)],
       line: test
           ? app.calm.testOutLine
           : plain
           ? m.skipped
-          : mp.learned || at == null
+          : old
+          ? m.doneBefore
+          : finished || at == null
           ? copy.stepsAll(stages)
           : copy.stepAt(at + 1, stages, '${app.t.lsSt[at]}'),
       go: test
           ? (m.testGo, () => _openBctTestOut(context, mod, locked: true))
-          : LessonMarks.finished(app, mod.id)
+          : finished || old
           ? (copy.againWords, () => _bctWords(mod))
           : (lessonCta(app, mod.id).$1, () => LessonNav.open(app, mod.id)),
       detail: test ? null : () => _openBctModuleSheet(context, mp),
-      jump: mp.state == ChapterState.active ? (app.calm.skipChapter, () => _openBctTestOut(context, mod)) : null,
+      jump: mp.state == ChapterState.active
+          ? (app.calm.skipChapter, () => _openBctTestOut(context, mod))
+          : old
+          ? (copy.openLesson, () => LessonNav.open(app, mod.id))
+          : null,
     );
   }
 
@@ -1584,6 +1605,23 @@ void _bctWords(BctModule mod) {
   app.bctBook = mod.book;
   final todo = [for (final w in mod.core) if (app.bprog.level(w.h) < SyllabusEngine.strongLevel) w.h];
   app.bctPendingWords = (todo.isNotEmpty ? todo : [for (final w in mod.core) w.h]).take(12).toList();
+  app.go('home');
+}
+
+/// every module is done: the words of the whole book that are not strong yet, the met ones first with a few new ones
+void _bctBookWords(List<BctModule> mods) {
+  final met = <String>[], fresh = <String>[];
+  for (final m in mods) {
+    for (final w in m.core) {
+      if (app.bprog.level(w.h) >= SyllabusEngine.strongLevel) continue;
+      (app.bprog.seen(w.h) ? met : fresh).add(w.h);
+    }
+  }
+  met.sort((x, y) => app.bprog.level(x).compareTo(app.bprog.level(y)));
+  final few = fresh.take(math.max(4, 12 - met.length));
+  final pick = {...met.take(12 - few.length), ...few};
+  app.bctBook = mods.first.book;
+  app.bctPendingWords = pick.isNotEmpty ? pick.toList() : null;
   app.go('home');
 }
 

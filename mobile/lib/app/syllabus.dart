@@ -423,7 +423,9 @@ class SyllabusEngine {
 
   /// Records a passed Chapter Test-Out (>= 80%): marks the chapter unlocked/done and lightly seeds
   /// unseen words from the chapter into FSRS-6 so they enter normal spaced review smoothly.
-  static void passChapterTestOut(App a, SyllabusChapter ch) {
+  /// [known]: the words asked and answered right; only those count as known (audit, 24 Dec 2026: words never asked were
+  /// marked right too)
+  static void passChapterTestOut(App a, SyllabusChapter ch, {Iterable<Word> known = const []}) {
     final sy = _sy(a);
     final set = _strSet(sy, 'to')..add(ch.id);
     sy['to'] = set.toList()..sort();
@@ -432,18 +434,13 @@ class SyllabusEngine {
     final m = _strSet(sy, 'm')..add(ch.id);
     if (ch.talk2 != null) m.add(talk2Mark(ch.id));
     sy['m'] = m.toList()..sort();
-    // Seed up to 12 unseen chapter words with a light 'ok' answer so FSRS-6 tracks them cleanly.
-    var seeded = 0;
-    for (final w in ch.words) {
-      if (!a.lm.mem.containsKey(w.id) && seeded < 12) {
-        a.lm.answer(w, Ans('m', true, ms: 1800, placement: true));
-        seeded++;
-      }
+    for (final w in known) {
+      if (!a.lm.mem.containsKey(w.id)) a.lm.answer(w, Ans('m', true, ms: 1800, placement: true));
     }
     _saveSy(a, sy);
   }
 
-  static void passBctModuleTestOut(App a, BctModule mod) {
+  static void passBctModuleTestOut(App a, BctModule mod, {Iterable<BctW> known = const []}) {
     final sy = _sy(a);
     final set = _strSet(sy, 'to')..add(mod.id);
     sy['to'] = set.toList()..sort();
@@ -451,12 +448,8 @@ class SyllabusEngine {
     sy['g'] = g.toList()..sort();
     final m = _strSet(sy, 'm')..add(mod.id);
     sy['m'] = m.toList()..sort();
-    var seeded = 0;
-    for (final w in mod.core) {
-      if (!a.bprog.seen(w.h) && seeded < 12) {
-        a.bprog.answer(w.h, true);
-        seeded++;
-      }
+    for (final w in known) {
+      if (!a.bprog.seen(w.h)) a.bprog.answer(w.h, true);
     }
     _saveSy(a, sy);
   }
@@ -675,7 +668,8 @@ class SyllabusEngine {
     final dnSet = _strSet(sy, 'dn');
 
     final curRealm = a.lm.realm();
-    final baseLv = curRealm >= 1 ? a.lm.baseLevel() : 1;
+    // (a level the learner once set by hand, before the realms: no realm, but its chapters are open)
+    final baseLv = a.lm.baseLevel();
     final levelCredited = curRealm >= 2 && lv < baseLv;
     final levelLocked = lv > baseLv;
 
@@ -1161,6 +1155,8 @@ class SyllabusEngine {
           nextKind: NextPillarKind.words,
         );
       }
+      // every module done: the words of the whole book, never the last module for good
+      final allDone = list.every((x) => x.mastered);
       final nextKind = a.bctInfo.waitExam
           ? NextPillarKind.realmExam
           : (!active.wordsDone
@@ -1175,15 +1171,16 @@ class SyllabusEngine {
         level: bk == 'b' ? 2 : 1,
         levelTag: 'BCT ${bk.toUpperCase()}',
         chapterTag: 'M${active.mod.index}',
-        chapterTitle: active.mod.titleOf(lang),
+        chapterTitle: allDone ? a.mapc.modulesDone : active.mod.titleOf(lang),
         chapterId: active.mod.id,
         phase: active.mod.phase,
         pillarsDone: active.pillarsDone,
         pillarsTotal: 3,
         chaptersDone: doneN,
         chaptersTotal: list.length,
-        nextKind: nextKind,
-        bctModule: active.mod,
+        nextKind: allDone && nextKind != NextPillarKind.realmExam ? NextPillarKind.words : nextKind,
+        levelDone: allDone,
+        bctModule: allDone ? null : active.mod,
       );
     }
 

@@ -19,10 +19,12 @@ change, the secret, human app text, our own look, no other app named anywhere, f
 | 6 | 用 | New situation | another moment at the same place with chapter words + old due words (hidden review); speak or type |
 | 7 | 验 | Chapter quiz | 8 questions built only from this chapter (see "Chapter quiz") |
 | 8 | 结 | Close | quiz result per element (sound, character, word, pattern), words used/grown, when they come back, try-first vs now |
-| – | 回 | Revisit | 2–4 days later, ±4 min: one scene without help, one role, one reply, a 5-question quiz; seal 好 needs ≥80 % here |
+| – | 回 | Revisit | 2–4 days later, ±4 min: one scene without help, one role, one reply, a quiz of 7–12 questions (the chapter's words not strong yet, its pattern, a line, the reply); seal 好 needs ≥80 % here |
 
-Seal 好 (chapter mastered) = quiz ≥ 80 % on first tries (missed questions come back once to learn from, they add nothing) **and** revisit quiz ≥ 80 % **and** the
-other rules of the doc's 5.1A (words, patterns used on 2 days, speaking ≥ 70 once without help). The next chapter
+Seal 好 (chapter mastered), since 24 Dec 2026 = one revisit where the quiz is ≥ 80 % on first tries, the role is ≥ 70 without
+help (spoken or typed), and the pattern is right on a day after the lesson. The revisit asks all of that itself, so a revisit
+with everything right always seals (the first rules needed the pattern on two days and every new word on a later day, which
+the app hardly ever asked: nobody could get it). The next chapter
 opens after step 8 (never blocked). Old marks `note['sy']` keep working; the old three pillars stay as "Latihan bebas".
 
 Grades (all through `LM.answer`, never Easy): shadow score ≥85 Good / 60–84 Hard / <60 Again on skill `s`; role-play
@@ -36,7 +38,7 @@ typed/spoken right = Good `f`/`s`, wrong = Again on that skill.
 - `note['sl']` = `{chapterId: {"st": step 0..8 (9 = finished), "d": lessonDay, "rv": revisitDay|null, "sp": speakAvg,
   "q": quizPct, "rq": revisitQuizPct, "try": "the learner's try-first text", "ok": 1 when sealed 好}}` (days = the
   app's day numbers). Goes into backups next to `sy` and merges on restore (max of steps/scores, newest try).
-- `note['sp']` = `{grammarPointId: [day1, day2]}` days on which the pattern was used correctly (2 distinct days needed).
+- `note['sp']` = `{grammarPointId: [day1, day2]}` days on which the pattern was used correctly (the last two are kept).
 
 ## Content files
 

@@ -28,6 +28,7 @@ import '../glass.dart';
 import '../icons.dart';
 import '../kit.dart' show RoundBtn;
 import '../lesson.dart' show StageHead;
+import '../live.dart' show askLeave;
 import '../sky.dart' show PaintedSky;
 import '../theme.dart';
 import '../word_ui.dart' show speak;
@@ -246,7 +247,14 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
     final mq = MediaQuery.of(context);
     final hp = math.max(16.0, (mq.size.width - 680) / 2);
     final low = mq.padding.bottom + 16;
-    return Scaffold(
+    // on the way with lines said: leaving asks first (the average would be lost)
+    final asks = !done && (said.isNotEmpty || followed.isNotEmpty);
+    return PopScope(
+      canPop: !asks,
+      onPopInvokedWithResult: (did, _) {
+        if (!did) askLeave(context, talk.lines.length - i, () => Navigator.of(this.context).pop());
+      },
+      child: Scaffold(
       backgroundColor: p.bg,
       body: Stack(
         children: [
@@ -282,6 +290,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
             ],
           ),
         ],
+      ),
       ),
     );
   }

@@ -146,6 +146,7 @@ class MapCopy {
   String get rightOne => _t('Benar!', 'Right!', 'ถูกต้อง!', 'Đúng rồi!');
   String get check => _t('Cek sebentar', 'Quick check', 'เช็กสักนิด', 'Kiểm tra nhanh');
   String next(int n) => _t('Lanjut ke 0.$n', 'Go on to 0.$n', 'ไปต่อที่ 0.$n', 'Tiếp tục 0.$n');
+  String fromStage0(int lv) => lv > 1 ? toLv(lv) : toHsk1;
   String get toHsk1 => _t('Mulai HSK 1', 'Start HSK 1', 'เริ่ม HSK 1', 'Bắt đầu HSK 1');
 
   // ---- the end of a level
@@ -178,6 +179,14 @@ class MapCopy {
     'Làm bài xếp lớp để mở HSK $lv.',
   );
   String get placeGo => _t('Ambil tes penempatan', 'Take the placement test', 'สอบวัดระดับ', 'Làm bài xếp lớp');
+  String get placeTop => _t(
+    'Ambil tes penempatan untuk tahu ranahmu.',
+    'Take the placement test to find your realm.',
+    'สอบวัดระดับเพื่อรู้ขอบเขตของคุณ',
+    'Làm bài xếp lớp để biết cảnh giới của bạn.',
+  );
+  String get modulesDone => _t('Semua modul selesai', 'All modules done', 'จบทุกโมดูลแล้ว', 'Đã xong mọi mô-đun');
+  String get doneBefore => _t('Bab ini sudah kamu selesaikan.', 'You have finished this chapter.', 'คุณเรียนบทนี้จบแล้ว', 'Bạn đã học xong bài này.');
   String chaptersFirst(int lv) => _t(
     'HSK $lv terbuka setelah babnya selesai dan kamu ikut tes penempatan.',
     'HSK $lv opens after the chapters and the placement test.',
@@ -201,4 +210,22 @@ class MapCopy {
   );
   String get bctGo => _t('Buka Ujian BCT', 'Open the BCT exam', 'เปิดหน้าสอบ BCT', 'Mở phần thi BCT');
   String get bctTop => _t('Kamu sudah di pangkat tertinggi.', 'You are at the top rank.', 'คุณอยู่ตำแหน่งสูงสุดแล้ว', 'Bạn đã ở bậc cao nhất.');
+
+  // ---- the round of missed questions (it mixes chapters)
+  String roundWhat(int n) => _t(
+    '$n soal yang dulu belum benar, dari bab-bab yang sudah kamu pelajari.',
+    '$n questions you missed before, from the chapters you have studied.',
+    '$n ข้อที่เคยตอบผิด จากบทที่คุณเรียนแล้ว',
+    '$n câu bạn từng làm sai, từ các bài đã học.',
+  );
+  String moreRound(int n) => _t('$n soal lagi', '$n more questions', 'อีก $n ข้อ', 'Thêm $n câu');
+  String get twoWait => _t('回 Dua ulangan menunggu', '回 Two reviews waiting', '回 มีทบทวนรออยู่ 2 อย่าง', '回 2 phần ôn đang chờ');
+  String get twoWaitT => _t('Mau ulang yang mana?', 'Which one first?', 'ทบทวนอันไหนก่อน', 'Ôn phần nào trước?');
+  String get sealWay => _t('Bisa dapat cap 好', 'Can earn the 好 seal', 'ได้ตรา 好', 'Có thể nhận dấu 好');
+  String get roundT => _t('Soal yang dulu salah', 'Questions you missed', 'ข้อที่เคยผิด', 'Câu từng làm sai');
+
+  // ---- a revisit without the seal: what was still missing
+  String get lackRole => _t('Bicara di percakapan belum 70.', 'Speaking in the talk is not at 70 yet.', 'การพูดในบทสนทนายังไม่ถึง 70', 'Phần nói trong hội thoại chưa đạt 70.');
+  String get lackQuiz => _t('Kuisnya belum 80%.', 'The quiz is not at 80% yet.', 'แบบทดสอบยังไม่ถึง 80%', 'Bài kiểm tra chưa đạt 80%.');
+  String get lackPattern => _t('Pola kalimatnya belum benar.', 'The sentence pattern was not right yet.', 'รูปประโยคยังไม่ถูก', 'Mẫu câu chưa đúng.');
 }

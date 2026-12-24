@@ -101,7 +101,18 @@ class CloseStep extends StatelessWidget {
     // the seal, the day to come back, or what the seal still wants: Laoshi says it
     final (head, sub) = switch (sealed) {
       true => (t.lsSealed, ''),
-      false => (t.lsNotYet(LessonMarks.revisitRetry), t.lsNotYetWhy),
+      false => (
+        t.lsNotYet(LessonMarks.revisitRetry),
+        [
+          for (final x in LessonMarks.sealLacks(app, LessonMarks.of(app, l.ch.id),
+              patternId: l.pattern?.id, revisitQuiz: quizPct, revisitSpeak: ev.speakAvg))
+            switch (x) {
+              SealPart.role => app.mapc.lackRole,
+              SealPart.quiz => app.mapc.lackQuiz,
+              SealPart.pattern => app.mapc.lackPattern,
+            },
+        ].join(' '),
+      ),
       // a BCT module has no revisit and no seal
       null => l.isBct ? (d.moduleDone, '') : (d.backIn(LessonMarks.revisitAfter), d.backWhy),
     };

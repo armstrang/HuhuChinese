@@ -6,6 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/foundation.dart';
 
 import '../app/app.dart';
@@ -58,7 +59,12 @@ class _SheetCount {
   void set(bool on) {
     if (on == _on) return;
     _on = on;
-    sheetHold.value += on ? 1 : -1;
+    // a sheet that goes with its page ends while the tree is being taken down: the listeners hear it after the frame
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => sheetHold.value += on ? 1 : -1);
+    } else {
+      sheetHold.value += on ? 1 : -1;
+    }
   }
 }
 

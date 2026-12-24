@@ -184,9 +184,9 @@ class CoachCopy {
   String missedT(int n, int lines) => lines >= n && n > 0
       ? _t('Ucapkan lagi $n kalimat', n == 1 ? 'Say 1 line again' : 'Say $n lines again', 'พูดอีกครั้ง $n ประโยค', 'Nói lại $n câu')
       : _t('Ulang $n soal pelajaran', n == 1 ? 'Redo 1 lesson question' : 'Redo $n lesson questions', 'ทำข้อในบทเรียนซ้ำ $n ข้อ', 'Làm lại $n câu trong bài');
-  String whyMissed(int n, int lines, String chapter) => lines >= n && n > 0
-      ? _t('Nilaimu belum 80 di $chapter.', 'Not yet 80 in $chapter.', 'ยังไม่ถึง 80 ใน $chapter', 'Chưa đạt 80 ở $chapter.')
-      : _t('Pernah salah di $chapter.', 'You missed them in $chapter.', 'เคยผิดใน $chapter', 'Từng sai ở $chapter.');
+  String whyMissed(int n, int lines) => lines >= n && n > 0
+      ? _t('Waktu itu nilaimu belum 80.', 'They were not at 80 yet.', 'ตอนนั้นยังไม่ถึง 80', 'Lúc đó chưa đạt 80.')
+      : _t('Pernah salah waktu belajar bab.', 'You missed them in your chapters.', 'เคยผิดตอนเรียนบท', 'Từng sai khi học bài.');
   String revisitT(String chapter) => _t('Kembali ke $chapter', 'Back to $chapter', 'กลับไปที่ $chapter', 'Quay lại $chapter');
   String get whyRevisit => _t('Cek apakah masih ingat', 'See whether it stayed', 'ดูว่ายังจำได้ไหม', 'Xem bạn còn nhớ không');
   String get seeIt => _t('Lihat saran Laoshi', 'See Laoshi’s advice', 'ดูคำแนะนำของเหล่าซือ', 'Xem lời khuyên của Laoshi');

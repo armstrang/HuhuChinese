@@ -8,6 +8,7 @@ import '../data/bct.dart';
 import '../data/words.dart';
 import '../engine/learn.dart' show Ans;
 import 'app.dart';
+import 'distinct.dart';
 import 'grammar.dart';
 import 'syllabus.dart';
 
@@ -98,19 +99,19 @@ class SkipTest {
     return out;
   }
 
-  /// two meanings that could both be right are never offered together
-  static bool clash(String x, String y) {
-    Set<String> senses(String s) => {
-      for (final v in s.toLowerCase().replaceAll(RegExp(r'\([^)]*\)|（[^）]*）'), ' ').split(RegExp(r'[;,/；，、]')))
-        if (v.trim().isNotEmpty) v.trim(),
-    };
-    return senses(x).intersection(senses(y)).isNotEmpty;
+  /// wrong options already used in this test: others come first, so none stands in three questions
+  static List<T> _fresh<T>(Iterable<T> xs, Map<String, int> used, String Function(T) id, math.Random rng) {
+    final l = xs.toList()..shuffle(rng);
+    final at = {for (var i = 0; i < l.length; i++) id(l[i]): i};
+    int n(T x) => used[id(x)] ?? 0;
+    return l..sort((x, y) => n(x) != n(y) ? n(x) - n(y) : at[id(x)]! - at[id(y)]!);
   }
 
   List<SkipQuestion> _words(App a, math.Random rng, int n) {
     final c = ch!;
     final kinds = [SkipKind.meaning, SkipKind.hanzi, if (c.level <= 3) SkipKind.pinyin];
-    final mates = a.by(c.level).toList()..shuffle(rng);
+    final mates = a.by(c.level);
+    final used = <String, int>{};
     final seen = <String>{};
     final pool = [for (final w in c.pillarWords.toList()..shuffle(rng)) if (seen.add(w.h)) w];
     final out = <SkipQuestion>[];
@@ -126,16 +127,21 @@ class SkipTest {
       final want = val(w);
       if (want.isEmpty || a.m1(w).isEmpty) continue;
       final opts = [want];
+      final picked = <Word>[];
       // words that look or sound alike first, then the level's own
-      final alike = [for (final x in a.lm.similar(w)) if (x.l <= c.level + 1) x].take(6).toList()..shuffle(rng);
-      for (final x in [...alike.take(2), ...mates]) {
+      final alike = [for (final x in a.lm.similar(w)) if (x.l <= c.level + 1) x].take(6);
+      for (final x in [..._fresh(alike, used, (x) => x.id, rng).take(2), ..._fresh(mates, used, (x) => x.id, rng)]) {
         if (opts.length == 4) break;
         final v = val(x);
-        if (x.h == w.h || v.isEmpty || opts.contains(v) || clash(a.m1(x), a.m1(w))) continue;
-        if (kind == SkipKind.meaning && opts.any((o) => clash(o, v))) continue;
+        if (x.h == w.h || v.isEmpty || opts.contains(v) || Distinct.sameMeaning(a, x, w)) continue;
+        if (picked.any((o) => Distinct.sameMeaning(a, o, x))) continue;
         opts.add(v);
+        picked.add(x);
       }
       if (opts.length < 4) continue;
+      for (final x in picked) {
+        used[x.id] = (used[x.id] ?? 0) + 1;
+      }
       opts.shuffle(rng);
       i++;
       out.add(SkipQuestion(
@@ -157,7 +163,8 @@ class SkipTest {
 
   List<SkipQuestion> _bctWords(App a, math.Random rng, int n) {
     final m = mod!;
-    final mates = [for (final w in a.lm.bct?.words ?? const <BctW>[]) if (w.b == m.book) w]..shuffle(rng);
+    final mates = [for (final w in a.lm.bct?.words ?? const <BctW>[]) if (w.b == m.book) w];
+    final used = <String, int>{};
     final out = <SkipQuestion>[];
     var i = rng.nextInt(2);
     for (final w in m.core.toList()..shuffle(rng)) {
@@ -167,17 +174,23 @@ class SkipTest {
       final mean = bctMean(a, w), want = val(w);
       if (mean.isEmpty) continue;
       final opts = [want];
+      final picked = <BctW>[];
+      final fresh = _fresh(mates, used, (x) => x.h, rng);
       // one that shares a character, then words as long as this one, then any
-      final near = [for (final x in mates) if (x.h != w.h && x.h.runes.any(w.h.runes.contains)) x].take(1);
-      final same = [for (final x in mates) if (x.h.length == w.h.length) x].take(12);
-      for (final x in [...near, ...same, ...mates]) {
+      final near = [for (final x in fresh) if (x.h != w.h && x.h.runes.any(w.h.runes.contains)) x].take(1);
+      final same = [for (final x in fresh) if (x.h.length == w.h.length) x].take(12);
+      for (final x in [...near, ...same, ...fresh]) {
         if (opts.length == 4) break;
         final v = val(x);
-        if (x.h == w.h || v.isEmpty || opts.contains(v) || clash(bctMean(a, x), mean)) continue;
-        if (kind == SkipKind.meaning && opts.any((o) => clash(o, v))) continue;
+        if (x.h == w.h || v.isEmpty || opts.contains(v) || Distinct.clash(bctMean(a, x), mean)) continue;
+        if (picked.any((o) => Distinct.clash(bctMean(a, o), bctMean(a, x)))) continue;
         opts.add(v);
+        picked.add(x);
       }
       if (opts.length < 4) continue;
+      for (final x in picked) {
+        used[x.h] = (used[x.h] ?? 0) + 1;
+      }
       opts.shuffle(rng);
       i++;
       out.add(SkipQuestion(
@@ -196,13 +209,16 @@ class SkipTest {
   }
 
   /// passed: the chapter counts as skipped. The words the learner did not know come back in the reviews as missed
-  void pass(App a, List<SkipQuestion> missed) {
+  void pass(App a, List<SkipQuestion> asked, List<SkipQuestion> missed) {
     for (final q in missed) {
       if (q.word case final w? when !a.lm.mem.containsKey(w.id)) {
         a.lm.answer(w, Ans('m', false, ms: 1800, placement: true));
       }
       if (q.bct case final w? when !a.bprog.seen(w.h)) a.bprog.answer(w.h, false);
     }
-    ch != null ? SyllabusEngine.passChapterTestOut(a, ch!) : SyllabusEngine.passBctModuleTestOut(a, mod!);
+    final right = asked.where((q) => !missed.contains(q));
+    ch != null
+        ? SyllabusEngine.passChapterTestOut(a, ch!, known: [for (final q in right) ?q.word])
+        : SyllabusEngine.passBctModuleTestOut(a, mod!, known: [for (final q in right) ?q.bct]);
   }
 }

@@ -709,10 +709,10 @@ void main() {
     }
   });
 
-  test('review queue: every kind of question keeps whole, steps 1-3-7-14-30, a miss starts again, backups merge', () async {
+  test('review queue: every kind of question keeps whole, steps 1-4-12, a miss starts again, backups merge', () async {
     final a = await bootLesson();
     await Dikte.load(a.bundle);
-    expect(ReviewQueue.days.length, reviewSteps);
+    expect(ReviewQueue.days.length, lessThanOrEqualTo(reviewSteps), reason: 'an older version reads the queue');
     a.note.remove(ReviewQueue.key);
     // every question of every stage comes back the same from the queue
     final kinds = <QKind>{};
@@ -742,9 +742,9 @@ void main() {
       e['d'] = today;
     }
     expect(ReviewQueue.nextChapter(a), 'h3-05');
-    final round = ReviewQueue.round(a, l);
+    final round = ReviewQueue.round(a, (_) => l);
     expect(round.length, 3);
-    // right four times: 3, 7, 14, 30 days on; the fifth takes it out
+    // right twice: 4 and 12 days on; the third takes it out
     final k = round.first.$1;
     for (final step in ReviewQueue.days.skip(1)) {
       ReviewQueue.answered(a, k, true);
@@ -771,7 +771,7 @@ void main() {
     ((a.note[ReviewQueue.key] as Map)[k3] as Map)
       ..['d'] = today
       ..['i'] = {...((a.note[ReviewQueue.key] as Map)[k3]['i'] as Map), 'w': 'no-such-word'};
-    expect(ReviewQueue.round(a, l).map((r) => r.$1), isNot(contains(k3)));
+    expect(ReviewQueue.round(a, (_) => l).map((r) => r.$1), isNot(contains(k3)));
     expect(ReviewQueue.live((a.note[ReviewQueue.key] as Map)[k3]), isFalse);
 
     // a Tiru line the chapter no longer has leaves the queue too (QA m7: it showed an empty card)
@@ -779,7 +779,7 @@ void main() {
     ReviewQueue.missed(a, l, gone);
     final kg = ReviewQueue.keyOf(l.ch.id, gone);
     ((a.note[ReviewQueue.key] as Map)[kg] as Map)['d'] = today;
-    expect(ReviewQueue.round(a, l).map((r) => r.$1), isNot(contains(kg)));
+    expect(ReviewQueue.round(a, (_) => l).map((r) => r.$1), isNot(contains(kg)));
     expect((a.note[ReviewQueue.key] as Map)[kg]['x'], ReviewQueue.outGone);
 
     // backups: their own section, checked; merge keeps the one changed last
@@ -879,7 +879,7 @@ void main() {
     await t.binding.setSurfaceSize(null);
     LessonNav.open(app, 'h1-01', review: true);
     await _pumps(t);
-    expect(find.text(app.t.lsReviewWhat(math.min(n, ReviewQueue.perRound))), findsOneWidget);
+    expect(find.text(app.mapc.roundWhat(math.min(n, ReviewQueue.perRound))), findsOneWidget);
     await t.binding.setSurfaceSize(const Size(412, 1000));
     await t.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/review-intro.png'));
@@ -894,7 +894,7 @@ void main() {
     await _pumps(t);
     expect(find.text(app.t.lsReviewGood), findsOneWidget);
     final after = app.note[ReviewQueue.key] as Map;
-    expect(after.values.where((e) => e['n'] == 1 && e['d'] == today + 3).length, math.min(n, ReviewQueue.perRound));
+    expect(after.values.where((e) => e['n'] == 1 && e['d'] == today + ReviewQueue.days[1]).length, math.min(n, ReviewQueue.perRound));
     LessonNav.review = false;
   });
 

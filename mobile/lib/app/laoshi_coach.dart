@@ -21,7 +21,6 @@ import '../engine/model.dart' show Item, LogE;
 import 'app.dart';
 import 'bct_engine.dart';
 import 'laoshi.dart';
-import 'chapter_quiz.dart' show QKind;
 import 'grammar.dart' show GPoint;
 import 'laoshi_counsel.dart';
 import 'lesson.dart' show LessonMarks, ReviewQueue;
@@ -736,16 +735,15 @@ class LaoshiCoach {
   /// the round of missed lesson questions that waits, as a part of the advice
   static CoachPart? _missed(App a, {required bool bct}) {
     final id = ReviewQueue.nextChapter(a, talk: canTalk(a), bct: bct);
-    final keys = id == null ? null : ReviewQueue.dueByChapter(a, talk: canTalk(a))[id];
-    if (id == null || keys == null) return null;
-    final n = math.min(keys.length, ReviewQueue.perRound);
+    if (id == null) return null;
+    final (n, said) = ReviewQueue.nextRound(a, talk: canTalk(a), bct: bct);
     return CoachPart(
       CoachPartKind.missed,
       ReviewQueue.minutes(n),
       chapter: id,
       words: n,
-      lines: keys.take(n).where((k) => k.startsWith('$id|${QKind.shadow.name}|')).length,
-      weight: 55 + math.min(20, 2.5 * keys.length),
+      lines: said,
+      weight: 55 + math.min(20, 2.5 * ReviewQueue.dueCount(a, talk: canTalk(a), bct: bct)),
     );
   }
 

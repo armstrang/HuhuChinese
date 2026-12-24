@@ -77,7 +77,8 @@ List<(String, Rect, double)>? stageTrace;
 /// the painting a screen stands on in its picture (a page: the low painting; a tab screen: its own mode, stirring on
 /// Home as it was the moment it left), made once and kept per mode: while a screen moves its picture is drawn over it,
 /// so nothing under it shows through and the painting changes with the screen
-final _grounds = <double, (Object, ui.Image)>{};
+// (kept per mode and per bare: Tests and HSKK share a mode, and a move between them draws both at once)
+final _grounds = <(double, bool), (Object, ui.Image)>{};
 ui.Image? skyGround(BuildContext context, Size size, double mode, {bool bare = false}) {
   if (size.isEmpty) return null;
   final th = Th.themeOf(context);
@@ -85,7 +86,8 @@ ui.Image? skyGround(BuildContext context, Size size, double mode, {bool bare = f
   final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   final still = calm || th.low || mode != 0;
   final key = (th.p, th.low, size, dpr, sky.world.value, sky.gate.value, sky.ex.value, sky.pull.value, sky.rise.value, still ? 0.0 : qiT.value, bare);
-  final had = _grounds[mode];
+  final slot = (mode, bare);
+  final had = _grounds[slot];
   if (had != null && had.$1 == key) return had.$2;
   try {
     final rec = ui.PictureRecorder();
@@ -94,7 +96,7 @@ ui.Image? skyGround(BuildContext context, Size size, double mode, {bool bare = f
     final pic = rec.endRecording();
     final img = pic.toImageSync((size.width * dpr).ceil(), (size.height * dpr).ceil());
     pic.dispose();
-    _grounds[mode] = (key, img);
+    _grounds[slot] = (key, img);
     // (a look may still draw the old one this frame: let it go after it)
     if (had != null) WidgetsBinding.instance.addPostFrameCallback((_) => had.$2.dispose());
     return img;

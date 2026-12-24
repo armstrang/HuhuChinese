@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import '../data/pinyin.dart';
 import '../data/words.dart';
 import 'app.dart';
+import 'distinct.dart';
 import 'dikte.dart';
 import 'grammar.dart' show GEx;
 import 'lesson.dart';
@@ -268,18 +269,23 @@ bool sameSentence(String a, Iterable<String> ok) {
 }
 
 class ChapterQuiz {
-  final Lesson l;
+  /// the lesson of the question at hand (one lesson, but in a review round of several chapters: [owner])
+  Lesson l;
   final App a;
+  final Map<QItem, Lesson>? owner;
   final math.Random _r;
   final List<QItem> items;
   final Map<int, bool> first = {}, redo = {};
 
   /// a review round: items of the review queue (this lesson's), in the order given
-  factory ChapterQuiz.review(App a, Lesson l, List<QItem> items, {int? seed}) =>
-      ChapterQuiz._(l, a, math.Random(seed ?? a.lm.now()), items);
+  factory ChapterQuiz.review(App a, Lesson l, List<QItem> items, {int? seed, Map<QItem, Lesson>? owner}) =>
+      ChapterQuiz._(l, a, math.Random(seed ?? a.lm.now()), items, owner: owner);
 
   /// questions in a chapter quiz, in a revisit quiz; at least this many without options
-  static const size = 8, revisitSize = 5, openMin = 2;
+  static const size = 8, revisitSize = 4, openMin = 2;
+
+  /// words a revisit asks at most, and the mastery level from which a word is strong enough not to be one of the extra
+  static const revisitMost = 8, revisitStrong = 7;
 
   /// options shown for a choice
   static const optsMost = 4, optsLeast = 2;
@@ -288,7 +294,7 @@ class ChapterQuiz {
   /// (audit, Dec 2026; was a half, which let an 8-question quiz pass with 3 wrong)
   static const redoWorth = 0.0;
 
-  ChapterQuiz._(this.l, this.a, this._r, this.items);
+  ChapterQuiz._(this.l, this.a, this._r, this.items, {this.owner});
 
   static ChapterQuiz build(App a, Lesson l, {int? seed, bool canHear = true}) {
     final q = ChapterQuiz._(l, a, math.Random(seed ?? a.lm.now()), []);
@@ -301,7 +307,11 @@ class ChapterQuiz {
   }
 
   /// items per stage at most (plan v10: short steps); 仿 says every line it has
-  static const kataMost = 5, polaMost = 5, pahamMost = 5, rangkaiMost = 5;
+  static const kataMost = 5, polaMost = 5, rangkaiMost = 5;
+
+  /// 懂 has two more where there is a notice or an email to read (HSK 4–6): the pictures had taken its place
+  /// (audit, 24 Dec 2026)
+  static int pahamMostOf(Lesson l) => l.block.notice == null ? 5 : 7;
 
   /// Cari di adegan: words to find, the most and the fewest (a scene with fewer things has no such item)
   static const sceneMost = 4, sceneLeast = 3;
@@ -430,20 +440,28 @@ class ChapterQuiz {
   void _paham([bool pics = false]) {
     final seen = <String>{};
     if (pics) items.addAll([for (final x in l.block.see.take(seeMost)) _see(x)]);
-    final head = pics ? items.length + 1 : pahamMost - 4;
+    final pahamMost = pahamMostOf(l);
+    // a reading asks other questions of its bank on another try
+    final n = l.story?.qs.length ?? 0;
+    final off = n > 1 ? _r.nextInt(n) : 0;
+    QItem? told(int k) => _story(skip: k < n ? (k + off) % n : k);
+    final head = items.length + 1;
     for (var k = 0; items.length < head && k < pahamMost + 2; k++) {
-      final it = _story(skip: k);
+      final it = told(k);
       if (it != null && seen.add(it.ask)) items.add(it);
+    }
+    // content v2 (HSK 4–6): a notice or an email to read, its questions
+    for (final it in _notice()) {
+      if (seen.add(it.ask)) items.add(it);
     }
     // plan v10.4: a short message on the phone, then a surprise to answer
     for (final it in [_msg(), _surprise()]) {
       if (items.length >= pahamMost) break;
       if (it != null && seen.add(it.ask)) items.add(it);
     }
-    // content v2 (HSK 4–6): a notice or an email to read, its questions
-    for (final it in _notice()) {
-      if (items.length >= pahamMost) break;
-      if (seen.add(it.ask)) items.add(it);
+    for (var k = 1; items.length < pahamMost && k < n; k++) {
+      final it = told(k);
+      if (it != null && seen.add(it.ask)) items.add(it);
     }
     // a true-or-false, the lines in order, and (HSK 4+) a line's translation
     for (final it in [_tf(), if (_lv >= 4) _trans(), _lines()]) {
@@ -451,7 +469,7 @@ class ChapterQuiz {
       if (it != null && seen.add(it.ask + it.claim + it.whole)) items.add(it);
     }
     for (var k = 0; items.length < pahamMost && k < pahamMost + 2; k++) {
-      final it = _story(skip: k);
+      final it = told(k);
       if (it != null && seen.add(it.ask)) items.add(it);
     }
     final d = l.due.firstOrNull;
@@ -554,10 +572,17 @@ class ChapterQuiz {
   ];
 
   /// wrong words for [w]: its pair lines, look-alikes up to the chapter's level, then other words of the chapter
-  List<String> _wrongWords(Word w, Iterable<Word> pool) {
+  /// ([heard]: the question gives the sound, so none that sounds the same; else none that means the same)
+  List<String> _wrongWords(Word w, Iterable<Word> pool, {bool heard = false}) {
     final out = <String>[];
+    final lex = LessonLex.of(a);
+    bool also(String h) {
+      final x = _words.where((x) => x.h == h).firstOrNull ?? lex.byHan[h];
+      return x != null && (heard ? Distinct.sameSound(x, w) : Distinct.sameMeaning(a, x, w));
+    }
+
     void add(String h) {
-      if (h != w.h && h.isNotEmpty && !out.contains(h)) out.add(h);
+      if (h != w.h && h.isNotEmpty && !out.contains(h) && !also(h)) out.add(h);
     }
 
     _pairs(w.h).forEach(add);
@@ -569,6 +594,24 @@ class ChapterQuiz {
       add(o.h);
     }
     return out;
+  }
+
+  /// wrong words for [w]'s gap in [z]: first those the sentences never show beside the gap's neighbours, none of the
+  /// same open slot (你 for 他) while others are left
+  List<String> _wrongFor(Word w, String z) {
+    final lex = LessonLex.of(a);
+    final sure = <String>[], loose = <String>[], fits = <String>[];
+    for (final h in _wrongWords(w, _words)) {
+      final x = lex.byHan[h];
+      (x == null || !a.lm.clozeFits(w, x, z: z)
+              ? sure
+              : !a.lm.clozeFits(w, x, z: z, strict: false)
+              ? loose
+              : fits)
+          .add(h);
+    }
+    final out = [...sure, ...loose];
+    return out.length >= optsLeast - 1 ? out : [...out, ...fits];
   }
 
   /// [right] among wrong ones (as many as there are, up to 3), shuffled; returns options and the right index
@@ -588,7 +631,7 @@ class ChapterQuiz {
   }
 
   QItem? _listen(Word w, bool canHear, {int of = -1}) {
-    final (o, i) = _mix(w.h, _wrongWords(w, _words));
+    final (o, i) = _mix(w.h, _wrongWords(w, _words, heard: true));
     if (o.length < optsLeast) return null;
     return QItem(QKind.listen, w: w, ask: canHear ? '' : w.p, say: w.h, opts: o, ans: i, q: 'l', of: of);
   }
@@ -621,7 +664,8 @@ class ChapterQuiz {
 
       _pairs(w.h).forEach(add);
       for (final s in a.lm.similar(w)) {
-        if (s.l <= _lv) add(s.h);
+        // a character read the same would fit the pinyin shown
+        if (s.l <= _lv && !(k < s.s.length && k < w.s.length && s.s[k] == w.s[k])) add(s.h);
       }
       if (wrong.length < optsLeast - 1) continue;
       final (o, i) = _mix(right, wrong);
@@ -678,7 +722,7 @@ class ChapterQuiz {
     }
     final wrong = {
       for (final g in l.ch.grammar)
-        if (g.id != p.id) ...g.keys.where((k) => k.runes.length == key.runes.length && k != key),
+        if (g.id != p.id) ...g.keys.where((k) => k.runes.length == key.runes.length && k != key && !Distinct.alike(k, key)),
     }.toList();
     if (wrong.isNotEmpty) {
       final (o, i) = _mix(key, wrong);
@@ -744,7 +788,7 @@ class ChapterQuiz {
   /// a word's pinyin → its hanzi
   QItem? _pinyin(Word w, {int of = -1}) {
     if (w.p.isEmpty) return null;
-    final (o, i) = _mix(w.h, _wrongWords(w, _words));
+    final (o, i) = _mix(w.h, _wrongWords(w, _words, heard: true));
     if (o.length < optsLeast) return null;
     return QItem(QKind.pinyin, w: w, ask: w.p, say: w.h, opts: o, ans: i, q: 'f', of: of);
   }
@@ -752,10 +796,9 @@ class ChapterQuiz {
   /// up to four words with different meanings, to pair
   QItem? _match(List<Word> ws) {
     final pick = <Word>[];
-    final means = <String>{};
     for (final w in ws) {
       final m = a.m1(w);
-      if (m.isEmpty || !means.add(m)) continue;
+      if (m.isEmpty || pick.any((x) => Distinct.sameMeaning(a, x, w))) continue;
       pick.add(w);
       if (pick.length == matchMost) break;
     }
@@ -776,7 +819,7 @@ class ChapterQuiz {
       if (d.zh.isEmpty || skip.contains(d.zh) || skip.contains(d.zh.replaceAll(RegExp(r'[，。？！]'), ''))) continue;
       final w = l.wordsIn(d.zh).firstOrNull;
       if (w == null) continue;
-      final (o, i) = _mix(w.h, _wrongWords(w, _words));
+      final (o, i) = _mix(w.h, _wrongFor(w, d.zh));
       if (o.length < optsLeast) continue;
       return QItem(QKind.gap, w: w, ask: d.zh.replaceFirst(w.h, '＿' * w.h.runes.length), say: d.zh, opts: o, ans: i, q: 'f');
     }
@@ -790,7 +833,7 @@ class ChapterQuiz {
       final w = l.wordsIn(d.zh).firstOrNull;
       final q = l.dialogue.where((x) => !x.learner && x.turn == d.turn && x.talkId == d.talkId).firstOrNull;
       if (w == null || q == null) continue;
-      final (o, i) = _mix(w.h, _wrongWords(w, _words));
+      final (o, i) = _mix(w.h, _wrongFor(w, d.zh));
       if (o.length < optsLeast) continue;
       return QItem(QKind.fill, w: w, ask: q.zh, sub: q.tr, claim: d.zh, say: q.zh, opts: o, ans: i, q: 'f');
     }
@@ -873,9 +916,9 @@ class ChapterQuiz {
   QItem? _due(Word w) {
     final wrong = <String>[
       for (final s in a.lm.similar(w))
-        if (s.l <= _lv) a.m1(s),
+        if (s.l <= _lv && !Distinct.sameMeaning(a, s, w)) a.m1(s),
       for (final d in l.due)
-        if (d.id != w.id) a.m1(d),
+        if (d.id != w.id && !Distinct.sameMeaning(a, d, w)) a.m1(d),
     ].where((m) => m.isNotEmpty && m != a.m1(w)).toSet().toList();
     final (o, i) = _mix(a.m1(w), wrong);
     if (o.length < optsLeast) return null;
@@ -1016,12 +1059,17 @@ class ChapterQuiz {
     }
   }
 
+  /// the revisit asks what the 好 seal wants: the chapter's words not strong yet (at least [revisitSize], at most
+  /// [revisitMost]), its pattern, and the answer to the message
   void _revisit(bool canHear) {
-    final ws = _weak(_words);
+    final met = [for (final w in _words) if (lessonLevelOf(a, w) >= 0) w];
+    final ws = _weak(met.length >= optsLeast ? met : _words);
+    final shaky = ws.where((w) => lessonLevelOf(a, w) < revisitStrong).length;
+    final most = math.max(revisitSize, math.min(revisitMost, shaky));
     final forms = <QItem? Function(Word)>[(w) => _listen(w, canHear), _mean, _word, _char];
     var f = 0;
     for (final w in ws) {
-      if (items.length >= revisitSize - openMin) break;
+      if (items.length >= most) break;
       for (var n = 0; n < forms.length; n++) {
         final q = forms[(f + n) % forms.length](w);
         if (q != null) {
@@ -1031,8 +1079,18 @@ class ChapterQuiz {
         }
       }
     }
+    final p = _ownPattern() ?? _pattern();
+    if (p != null) items.add(p);
     items.add(_order() ?? _reply(l.situation));
     items.add(_reply(l.reply));
+  }
+
+  /// a sentence of the learner's own with the pattern, in pieces where the chapter gives them
+  QItem? _ownPattern() {
+    if (l.pattern == null) return null;
+    final ms = [for (final m in l.make) if (m.ok.isNotEmpty) m];
+    final m = ms.where((m) => m.pieces.isNotEmpty).firstOrNull ?? ms.firstOrNull;
+    return m == null ? null : QItem(QKind.make, ask: m.prompt, pieces: m.pieces, ok: m.ok, q: m.pieces.isEmpty ? 'f' : 'c');
   }
 
   // ---------------------------------------------------------------- answering
@@ -1041,7 +1099,9 @@ class ChapterQuiz {
   /// right and wrong of a pairing or a quick round, as answered ("1" right, "0" wrong, in order)
   static String marks(List<bool> ok) => [for (final x in ok) x ? '1' : '0'].join();
 
-  bool isRight(QItem q, {int pick = -1, String text = ''}) => switch (q.kind) {
+  bool isRight(QItem q, {int pick = -1, String text = ''}) => _isRight(owner?[q] ?? l, q, pick, text);
+
+  static bool _isRight(Lesson l, QItem q, int pick, String text) => switch (q.kind) {
     QKind.match || QKind.speed || QKind.scene => text.isNotEmpty && '0'.allMatches(text).length <= marksSlack,
     QKind.drop => pick == q.ans,
     QKind.dict => q.dk != null && markPinyin(q.dk!, text).every((m) => m == SylMark.right),
@@ -1057,6 +1117,7 @@ class ChapterQuiz {
   /// one answer to item [i] (in [items]); grades the item's word (and the pattern) and returns right or wrong
   bool answer(int i, {int pick = -1, String text = '', bool spoken = false}) {
     final q = items[i];
+    l = owner?[q] ?? l;
     final ok = isRight(q, pick: pick, text: text);
     final g = LessonGrader(a);
     if (q.kind == QKind.reply || q.kind == QKind.surprise) {
@@ -1093,7 +1154,10 @@ class ChapterQuiz {
       g.quiz(q.w!, ok: ok, q: q.kind == QKind.order && spoken ? 's' : q.q);
     }
     if (q.kind == QKind.drop && l.pattern != null) a.gprog.answer(l.pattern!.id, ok);
-    if (q.kind == QKind.pattern && l.pattern != null) a.gprog.answer(l.pattern!.id, ok);
+    if (q.kind == QKind.pattern && l.pattern != null) {
+      a.gprog.answer(l.pattern!.id, ok);
+      if (ok && l.revisit) LessonMarks.patternUsed(a, l.pattern!.id);
+    }
     final root = q.of < 0 ? i : q.of;
     (q.of < 0 ? first : redo)[root] = ok;
     return ok;

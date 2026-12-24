@@ -114,7 +114,7 @@ class SyllabusCopy {
   // Stage 0 Lessons
   String get stage0Header => _t('Bangun Pondasi Sebelum Kata Pertama', 'Build Your Base Before Word One', 'สร้างพื้นฐานก่อนเริ่มคำแรก', 'Xây nền vững trước từ đầu tiên');
   String get stage0Skip => _t('Lewati ke HSK 1', 'Skip to HSK 1', 'ข้ามไป HSK 1', 'Bỏ qua sang HSK 1');
-  String get stage0ToneTitle => _t('Dengarkan Nada', 'Listen to the Tones', 'ฟังเสียงวรรณยุกต์', 'Nghe các thanh điệu');
+  String get stage0ToneTitle => _t('Dengarkan', 'Listen', 'ลองฟัง', 'Nghe thử');
   String get stage0ToneNote => _t(
     'Ketuk untuk mendengarkan tiap nada, lalu coba praktikkan sendiri.',
     'Tap to listen to each tone, then try saying it yourself.',
@@ -130,11 +130,15 @@ class SyllabusCopy {
       (_t('Nada 3', 'Tone 3', 'เสียง 3', 'Thanh 3'), '马', 'mǎ', _t('turun rendah · kuda', 'low dipping · horse', 'ต่ำลึก · ม้า', 'xuống thấp · ngựa')),
       (_t('Nada 4', 'Tone 4', 'เสียง 4', 'Thanh 4'), '骂', 'mà', _t('jatuh cepat · memarahi', 'sharp drop · scold', 'ตกเร็ว · ดุ', 'rơi nhanh · mắng')),
       (_t('Netral', 'Neutral', 'เสียงเบา', 'Thanh nhẹ'), '妈妈', 'mā ma', _t('ringan & pendek · mama', 'light & short · mom', 'เบาและสั้น · แม่', 'nhẹ & ngắn · mẹ')),
+      ('j · zh', '鸡 知', 'jī · zhī', _t('lidah rata, lalu digulung', 'tongue flat, then curled', 'ลิ้นราบ แล้วม้วน', 'lưỡi phẳng, rồi cong')),
+      ('q · ch', '七 吃', 'qī · chī', _t('sama, dengan embusan napas', 'the same, with a puff of air', 'เหมือนกัน แต่พ่นลม', 'như trên, có bật hơi')),
+      ('x · sh', '西 诗', 'xī · shī', _t('rata: desis tipis, digulung: tebal', 'flat: thin hiss, curled: thick', 'ราบ: เสียงบาง ม้วน: เสียงหนา', 'phẳng: xì nhẹ, cong: xì dày')),
     ],
     1 => [
       ('3 + 3', '你好', 'nǐ hǎo → ní hǎo', _t('nada 3 pertama naik jadi nada 2', 'first 3rd tone rises to 2nd', 'เสียง 3 ตัวแรกเปลี่ยนเป็นเสียง 2', 'thanh 3 đầu đổi thành thanh 2')),
       ('不', '不是', 'bù shì → bú shì', _t('bù jadi bú sebelum nada 4', 'bù shifts to bú before 4th tone', 'bù เป็น bú หน้าเสียง 4', 'bù đổi thành bú trước thanh 4')),
       ('一', '一个', 'yī gè → yí gè', _t('yī jadi yí sebelum nada 4', 'yī shifts to yí before 4th tone', 'yī เป็น yí หน้าเสียง 4', 'yī đổi thành yí trước thanh 4')),
+      ('一', '一天', 'yī tiān → yì tiān', _t('yī jadi yì sebelum nada 1, 2, 3', 'yī shifts to yì before tones 1, 2, 3', 'yī เป็น yì หน้าเสียง 1, 2, 3', 'yī đổi thành yì trước thanh 1, 2, 3')),
     ],
     _ => const [],
   };
@@ -143,10 +147,10 @@ class SyllabusCopy {
     0 => (
       _t('4 Nada, Nada Netral & Bunyi Kritis', '4 Tones, Neutral Tone & Key Sounds', '4 เสียงวรรณยุกต์ เสียงเบา และพินอินสำคัญ', '4 thanh điệu, thanh nhẹ & âm dễ nhầm'),
       _t('Bedakan mā · má · mǎ · mà serta j/q/x vs zh/ch/sh', 'Hear mā · má · mǎ · mà plus j/q/x vs zh/ch/sh', 'แยก mā · má · mǎ · mà และ j/q/x กับ zh/ch/sh', 'Phân biệt mā · má · mǎ · mà và j/q/x với zh/ch/sh'),
-      _t('Di Mandarin, perubahan nada mengubah arti kata sepenuhnya: mā (ibu), má (rami), mǎ (kuda), mà (memarahi). Nada 1 datar tinggi, Nada 2 naik tegas, Nada 3 turun rendah, Nada 4 jatuh cepat.',
-         'In Mandarin, tone changes meaning completely: mā (mom), má (hemp), mǎ (horse), mà (scold). Tone 1 stays high-flat, Tone 2 rises cleanly, Tone 3 dips low, Tone 4 drops sharply.',
-         'ในภาษาจีน เสียงวรรณยุกต์เปลี่ยนความหมายทันที: mā (แม่), má (ป่าน), mǎ (ม้า), mà (ดุ) เสียง 1 สูงเรียบ เสียง 2 ขึ้นชัด เสียง 3 ต่ำลึก เสียง 4 ตกเร็ว',
-         'Trong tiếng Trung, thanh điệu đổi hoàn toàn nghĩa: mā (mẹ), má (gai), mǎ (ngựa), mà (mắng). Thanh 1 ngang cao, thanh 2 lên dứt khoát, thanh 3 xuống thấp, thanh 4 rơi nhanh.'),
+      _t('Di Mandarin, perubahan nada mengubah arti kata sepenuhnya: mā (ibu), má (rami), mǎ (kuda), mà (memarahi). Nada 1 datar tinggi, Nada 2 naik tegas, Nada 3 turun rendah, Nada 4 jatuh cepat.\n\nBunyi j, q, x keluar dengan lidah rata di belakang gigi bawah dan bibir melebar. Untuk zh, ch, sh ujung lidah digulung ke atas.',
+         'In Mandarin, tone changes meaning completely: mā (mom), má (hemp), mǎ (horse), mà (scold). Tone 1 stays high-flat, Tone 2 rises cleanly, Tone 3 dips low, Tone 4 drops sharply.\n\nFor j, q, x keep the tongue flat behind the lower teeth and spread your lips. For zh, ch, sh curl the tip of the tongue up.',
+         'ในภาษาจีน เสียงวรรณยุกต์เปลี่ยนความหมายทันที: mā (แม่), má (ป่าน), mǎ (ม้า), mà (ดุ) เสียง 1 สูงเรียบ เสียง 2 ขึ้นชัด เสียง 3 ต่ำลึก เสียง 4 ตกเร็ว\n\nเสียง j, q, x วางลิ้นราบหลังฟันล่างและฉีกปากออก ส่วน zh, ch, sh ม้วนปลายลิ้นขึ้น',
+         'Trong tiếng Trung, thanh điệu đổi hoàn toàn nghĩa: mā (mẹ), má (gai), mǎ (ngựa), mà (mắng). Thanh 1 ngang cao, thanh 2 lên dứt khoát, thanh 3 xuống thấp, thanh 4 rơi nhanh.\n\nVới j, q, x đặt lưỡi phẳng sau răng dưới và kéo môi sang hai bên. Với zh, ch, sh cong đầu lưỡi lên.'),
       _t('Manakah arti dari "mǎ" (nada 3 turun rendah)?', 'Which meaning matches "mǎ" (low dipping 3rd tone)?', 'คำว่า "mǎ" (เสียง 3 ต่ำ) แปลว่าอะไร?', 'Từ "mǎ" (thanh 3 xuống thấp) nghĩa là gì?'),
       [_t('Kuda (马)', 'Horse (马)', 'ม้า (马)', 'Con ngựa (马)'), _t('Ibu (妈)', 'Mother (妈)', 'แม่ (妈)', 'Mẹ (妈)'), _t('Memarahi (骂)', 'Scold (骂)', 'ดุ (骂)', 'Mắng (骂)')],
       0,
@@ -154,10 +158,10 @@ class SyllabusCopy {
     1 => (
       _t('Perubahan Nada Wajib', 'Essential Tone Changes', 'การเปลี่ยนเสียงวรรณยุกต์ที่ต้องรู้', 'Biến điệu bắt buộc'),
       _t('Aturan 3+3 (nǐ hǎo → ní hǎo), 不 (bù/bú), dan 一 (yī/yí/yì)', '3+3 rule (nǐ hǎo → ní hǎo), 不 (bù/bú), and 一 (yī/yí/yì)', 'กฎเสียง 3+3 (nǐ hǎo → ní hǎo), 不 และ 一', 'Quy tắc 3+3 (nǐ hǎo → ní hǎo), 不 và 一'),
-      _t('Saat dua nada 3 bertemu, yang pertama dibaca seperti nada 2: 你好 diucapkan "ní hǎo". Kata 不 berubah jadi "bú" sebelum nada 4 (不是 bú shì). Kata 一 berubah jadi "yí" sebelum nada 4 (一个 yí gè) dan "yì" sebelum nada 1–3.',
-         'When two 3rd tones meet, the first shifts to 2nd tone: 你好 sounds like "ní hǎo". 不 becomes "bú" before a 4th tone (不是 bú shì). 一 becomes "yí" before a 4th tone (一个 yí gè) and "yì" before tones 1–3.',
-         'เมื่อเสียง 3 สองตัวติดกัน ตัวแรกจะอ่านเป็นเสียง 2: 你好 อ่านว่า "ní hǎo" ส่วน 不 เปลี่ยนเป็น bú หน้าเสียง 4 (不是 bú shì) และ 一 เปลี่ยนเป็น yí หน้าเสียง 4 (一个 yí gè)',
-         'Khi hai thanh 3 đi liền nhau, chữ đầu đọc như thanh 2: 你好 đọc là "ní hǎo". 不 đổi thành bú trước thanh 4 (不是 bú shì). 一 đổi thành yí trước thanh 4 (一个 yí gè).'),
+      _t('Saat dua nada 3 bertemu, yang pertama dibaca seperti nada 2: 你好 diucapkan "ní hǎo". Kata 不 berubah jadi "bú" sebelum nada 4 (不是 bú shì). Kata 一 berubah jadi "yí" sebelum nada 4 (一个 yí gè) dan "yì" sebelum nada 1–3 (一天 yì tiān).',
+         'When two 3rd tones meet, the first shifts to 2nd tone: 你好 sounds like "ní hǎo". 不 becomes "bú" before a 4th tone (不是 bú shì). 一 becomes "yí" before a 4th tone (一个 yí gè) and "yì" before tones 1–3 (一天 yì tiān).',
+         'เมื่อเสียง 3 สองตัวติดกัน ตัวแรกจะอ่านเป็นเสียง 2: 你好 อ่านว่า "ní hǎo" ส่วน 不 เปลี่ยนเป็น bú หน้าเสียง 4 (不是 bú shì) และ 一 เปลี่ยนเป็น yí หน้าเสียง 4 (一个 yí gè) และเป็น yì หน้าเสียง 1–3 (一天 yì tiān)',
+         'Khi hai thanh 3 đi liền nhau, chữ đầu đọc như thanh 2: 你好 đọc là "ní hǎo". 不 đổi thành bú trước thanh 4 (不是 bú shì). 一 đổi thành yí trước thanh 4 (一个 yí gè) và thành yì trước thanh 1–3 (一天 yì tiān).'),
       _t('Bagaimana pengucapan alami "不是" (bukan)?', 'How is "不是" (is not) naturally pronounced?', '"不是" (ไม่ใช่) ออกเสียงตามธรรมชาติอย่างไร?', 'Cách phát âm tự nhiên của "不是" (không phải)?'),
       ['bú shì', 'bù shì', 'bǔ shì'],
       0,

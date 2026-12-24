@@ -30,6 +30,13 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Chapter Map: the test to skip a chapter only asks what that chapter teaches, with new questions every time, and shows what you missed. Skipped chapters look different from learned ones, and chapters with a 好 seal or a review due are marked.
 - Chapter Map: the change-level test can be taken again every 14 days and never lowers your level. After the last chapter of a level, Home and the map show how close you are to the breakthrough and what to do next.
 - Fixed: picking a level in the word list could move your place on the Chapter Map, the first tone lessons could be finished without an answer, and HSK conversations counted as BCT speaking.
+- Questions in the lessons, the skip test and grammar practice now have one right answer only: no two choices that mean or sound the same, and other wrong choices in every question.
+- The 好 seal can be earned: when you return to a chapter, you are asked everything the seal needs, and a return with everything right always gives it. Without a microphone, typed answers count. If something is missing, the end says what.
+- Questions you missed come back from several chapters in one round, and Home shows them also when a chapter is waiting for its return.
+- When many reviews pile up, new words slow down until you have caught up.
+- HSK 4 to 6 lessons ask about their emails and notices again, and a few more questions about their readings.
+- The change-level test no longer uses up its 14 days when you only open it. "Next chapter" goes to your open chapter. After the last BCT module, BCT Home practises the words of the whole book.
+- The first tone lessons explain j, q, x and zh, ch, sh with sound, and leaving a speaking practice in the middle asks first.
 - Laoshi Huhu finds mistakes that repeat in your own answers, shows you the proof and builds one practice of 5, 10 or 20 minutes. Afterwards it checks whether the advice helped, and tries another way when it did not. It works on your phone, without internet.
 - Laoshi Huhu remembers when today's practice is done, asks a mixed-up pair again the next day, and leaves a solved mistake alone unless you make it again. It now finds repeated mistakes in BCT practice too.
 - Laoshi Huhu's advice now looks at more of what you do: your mock exam results, your exam date, grammar patterns that keep going wrong, lesson questions you missed and lines you still say under 80. You get three pieces of advice at most, the most important first, each with its reason. The realm sheet shows the same advice.
