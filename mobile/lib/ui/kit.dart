@@ -602,7 +602,12 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
               scale: .94,
               selected: i == widget.selected,
               label: widget.items[i],
-              child: ConstrainedBox(
+              child: Container(
+                // the first frame, before the segments are measured: the picked one wears the thumb itself, or its light
+                // words would stand on the bare pill until the thumb came (audit 24 Dec 2026)
+                decoration: tall || i != widget.selected
+                    ? null
+                    : BoxDecoration(color: th.acc, borderRadius: BorderRadius.circular(999)),
                 constraints: BoxConstraints(minHeight: widget.height - pad * 2, minWidth: 44),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: widget.wide ? 6 : 14),
@@ -654,9 +659,10 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
         // wider and flatter while it moves
         final mv = (f > 0 && f < 1) ? (1 - (2 * f - 1).abs()) : 0.0;
         return Positioned(
-          left: l,
-          top: pad,
-          bottom: pad,
+          // measured from the pill's edge, laid inside its padding
+          left: l - pad,
+          top: 0,
+          bottom: 0,
           width: w,
           child: Transform(
             alignment: Alignment.center,

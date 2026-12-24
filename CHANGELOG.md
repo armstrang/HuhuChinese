@@ -32,6 +32,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Fixed: picking a level in the word list could move your place on the Chapter Map, the first tone lessons could be finished without an answer, and HSK conversations counted as BCT speaking.
 - Questions in the lessons, the skip test and grammar practice now have one right answer only: no two choices that mean or sound the same, and other wrong choices in every question.
 - The 好 seal can be earned: when you return to a chapter, you are asked everything the seal needs, and a return with everything right always gives it. Without a microphone, typed answers count. If something is missing, the end says what.
+- Returning to a chapter is shorter and clearer: its role play, one quiz, then your result. The culture notes on the Chapter Map open as pages, with a list of all of them.
 - Questions you missed come back from several chapters in one round, and Home shows them also when a chapter is waiting for its return.
 - When many reviews pile up, new words slow down until you have caught up.
 - HSK 4 to 6 lessons ask about their emails and notices again, and a few more questions about their readings.

@@ -294,6 +294,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
       `LM.easeNew` is off only in `engine_trace_test`.
     - The change-level test spends its 14 days when finished or left after ten answers. A passed skip test marks only the words it asked.
     - `skyGround` keeps a picture per (mode, bare): two pages of one move must never share a slot.
+    - The revisit (`_revisitBody` in `ui/lesson.dart`, Josh: "Setuju"): opening → role (`RoleStep(room:)`) → one quiz (`StageScreen(given:)`) →
+      end, on the pages of the stages. The unmarked free-answer step and the five-step bar are gone. Shots `revisit_test` → `goldens/rv-*`.
+    - Culture notes (`ui/culture_page.dart`): one page a note (`openNote`) and a list of all (`NotesPage`). No "save" button: they are always there.
   - Still open: a phone lying down (the tab bar covers content on Tests, HSKK, Statistics, Laoshi, Soul Sea, List).
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left
@@ -668,8 +671,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   answers appear at once, explanations at the stage's end; words are graded on the stage's first try of the session
   only. Marks: `s6` (bit per stage passed) and `a6` (tries) in `note['sl']`, while `st` stays on the old 0–9 scale
   (`stepForStages`) so older versions still read backups (their `validMarks` refuses `st` > 9); old half-done
-  chapters come in through `stagesFromStep`. The revisit keeps its five steps and alone grants 好; the role-play is a
-  bonus on the close. The nine step widgets stay for the revisit; `lessonNineSteps` (tests only) opens the old flow.
+  chapters come in through `stagesFromStep`. The revisit alone grants 好 (its page: *Deep audit*); the role-play is a
+  bonus on the close. `lessonNineSteps` (tests only) opens the old nine-step flow.
   v10.1 (Josh 21 Dec): Tiru 80+ per line, pass = ceil(0.8 × marked items), aids per level (`app/lesson/aids.dart`:
   HSK 1 pinyin always + meaning once heard, HSK 2 pinyin free tap, HSK 3 a tap = help so not passed, HSK 4–6 none,
   BCT as HSK 1–2). **BCT modules** are lessons too (`app/lesson/bct.dart`: `bctLessonChapter`, words as level
