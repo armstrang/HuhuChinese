@@ -39,7 +39,6 @@ Path parseStrokeSvg(String d, double size) {
   var i = 0;
   var cmd = '';
   double nextNum() => double.parse(tokens[i++]);
-  bool hasNum() => i < tokens.length && !const {'M', 'L', 'Q', 'C', 'Z'}.contains(tokens[i]);
 
   while (i < tokens.length) {
     final tk = tokens[i];
@@ -53,11 +52,17 @@ Path parseStrokeSvg(String d, double size) {
     }
     switch (cmd) {
       case 'M':
-        if (!hasNum()) break;
+        if (i + 1 >= tokens.length) {
+          i = tokens.length;
+          break;
+        }
         path.moveTo(fx(nextNum()), fy(nextNum()));
         cmd = 'L'; // subsequent coordinate pairs after M are implicit L
       case 'L':
-        if (!hasNum()) break;
+        if (i + 1 >= tokens.length) {
+          i = tokens.length;
+          break;
+        }
         path.lineTo(fx(nextNum()), fy(nextNum()));
       case 'Q':
         if (i + 3 >= tokens.length) {

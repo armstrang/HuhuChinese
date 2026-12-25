@@ -104,7 +104,6 @@ class ArtStore {
     final c = cached(path);
     if (c != null) return Future.value(c);
     return _loading[path] ??= _read(path).then((b) {
-      _loading.remove(path);
       if (b != null && b.isNotEmpty) {
         _cache[path] = b;
         _cached += b.length;
@@ -113,7 +112,7 @@ class ArtStore {
         }
       }
       return b;
-    });
+    }).whenComplete(() => _loading.remove(path));
   }
 
   /// tests: forget everything

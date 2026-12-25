@@ -306,6 +306,7 @@ class DriveSyncController extends ChangeNotifier {
       return false;
     }
 
+    if (!_st.connected) return false;
     final now = (up['syncedAt'] as num?)?.toInt() ?? a.nowMs();
     if (a.note.remove(undoneKey) != null) a.saveNote();
     a.driveSynced(sig);

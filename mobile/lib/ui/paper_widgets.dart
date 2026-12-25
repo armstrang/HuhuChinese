@@ -331,16 +331,18 @@ class _ChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas cv, Size size) {
+    if (c.rows.isEmpty) return;
     if (c.t == 'pie') {
       final total = c.rows.fold<double>(0, (a, r) => a + (r.v.isEmpty ? 0 : r.v.first));
       final rr = math.min(size.width, size.height) / 2 - 6;
       final ctr = Offset(size.width / 2, size.height / 2);
       var a0 = -math.pi / 2;
       for (final (i, r) in c.rows.indexed) {
-        final sw = total == 0 ? 0.0 : (r.v.first / total) * math.pi * 2;
+        final v = r.v.isEmpty ? 0.0 : r.v.first;
+        final sw = total == 0 ? 0.0 : (v / total) * math.pi * 2;
         cv.drawArc(Rect.fromCircle(center: ctr, radius: rr), a0, sw, true, Paint()..color = colors[i % colors.length]);
         final mid = a0 + sw / 2;
-        _text(cv, '${(r.v.first / math.max(1e-9, total) * 100).round()}%', ctr + Offset(math.cos(mid), math.sin(mid)) * rr * .62 - const Offset(0, 7),
+        _text(cv, '${(v / math.max(1e-9, total) * 100).round()}%', ctr + Offset(math.cos(mid), math.sin(mid)) * rr * .62 - const Offset(0, 7),
             color: ink, size: 12.5);
         a0 += sw;
       }
@@ -353,7 +355,8 @@ class _ChartPainter extends CustomPainter {
       step = s.toDouble();
       if (top / step <= 5) break;
     }
-    final maxV = (top / step).ceil() * step;
+    final rawMaxV = (top / step).ceil() * step;
+    final maxV = rawMaxV <= 0 ? step : rawMaxV;
     const left = 34.0, bottom = 22.0;
     final h = size.height - bottom, w = size.width - left;
     final grid = Paint()..color = line..strokeWidth = 1;
@@ -368,12 +371,17 @@ class _ChartPainter extends CustomPainter {
     if (c.t == 'line') {
       for (var s = 0; s < ns; s++) {
         final path = Path();
+        var started = false;
         for (final (i, r) in c.rows.indexed) {
+          if (s >= r.v.length) continue;
           final pt = Offset(left + slot * (i + .5), h - r.v[s] / maxV * h);
-          i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+          !started ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+          started = true;
           cv.drawCircle(pt, 3.5, Paint()..color = colors[s % colors.length]);
         }
-        cv.drawPath(path, Paint()..color = colors[s % colors.length]..style = PaintingStyle.stroke..strokeWidth = 2.4);
+        if (started) {
+          cv.drawPath(path, Paint()..color = colors[s % colors.length]..style = PaintingStyle.stroke..strokeWidth = 2.4);
+        }
       }
     } else {
       final bw = math.min(26.0, slot * .7 / ns);

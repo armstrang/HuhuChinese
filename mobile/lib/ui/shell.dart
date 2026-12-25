@@ -292,42 +292,48 @@ class _ShellState extends State<Shell> {
     }
     final s = app.screen;
     final calm = calmOf(context);
-    if (s != _shown) {
-      // v14 · tinta: a page closing lies over the screen it returns to with its own painting, so that screen's
-      // painting is already in place under it (Josh: Home must not "catch up" after the page has gone); the ink wash
-      // is kept for tab changes only (a page brings its own motion)
-      final closing = _shown != null && rootIndex(_shown!) < 0;
-      final tabMove = _shown != null && rootIndex(_shown!) >= 0 && rootIndex(s) >= 0;
-      if (tabMove && !_splash) qiSweep(th.p.dark ? Colors.white : const Color(0xff1b1d27));
-      // the painting stands tall on Home and low elsewhere
-      final mode = SkyCtl.modeOf(s);
-      sky.bare.value = SkyCtl.bareOf(s) || liveOn(s);
-      // v14 · sutra: a page rising from a tab screen leaves the painting still under it; the stage puts the page's
-      // mode in place once the page covers the screen (no full repaint of the painting every frame of the rise)
-      final opening = !closing && rootIndex(s) < 0 && !calm;
-      if (_shown == null || closing) {
-        sky.m.jump(mode);
-      } else if (opening || (tabMove && !calm)) {
-        // (the stage puts the painting in place: at its settle under an opened page, or once a tab change's
-        // pictures carry the paintings)
-      } else if (sky.m.target != mode) {
-        sky.m.to(mode, Spr.glide, calm: calm);
-      }
+    final prevShown = _shown;
+    final prevWorld = _world;
+    final gTarget = app.band && jsTruthy(app.lm.lvInfo?['gs']) ? 1.0 : 0.0;
+    final wTarget = app.bctMode ? 1.0 : 0.0;
+    if (s != prevShown) {
       _shown = s;
       if (!_splash) _scheduleTour(s, app.bctMode);
     }
-    // above the clouds once the gate is open (the rite springs it itself)
-    // (before the rite is seen the valley stays: the rite raises the clouds itself)
-    final gTarget = app.band && jsTruthy(app.lm.lvInfo?['gs']) ? 1.0 : 0.0;
-    if (!sky.gating.value && sky.gate.target != gTarget) sky.gate.jump(gTarget);
-    final wTarget = app.bctMode ? 1.0 : 0.0;
-    if (_world == null) {
-      sky.world.jump(wTarget);
-    } else if (_world != wTarget) {
-      sky.world.to(wTarget, Spr.world, calm: calm);
-      if (!_splash) _scheduleTour(s, app.bctMode);
+    if (prevWorld != null && prevWorld != wTarget && !_splash) {
+      _scheduleTour(s, app.bctMode);
     }
     _world = wTarget;
+    final needsSkySync = s != prevShown ||
+        (!sky.gating.value && sky.gate.target != gTarget) ||
+        prevWorld != wTarget;
+    if (needsSkySync) {
+      final sweepDark = th.p.dark;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (s != prevShown) {
+          final closing = prevShown != null && rootIndex(prevShown) < 0;
+          final tabMove = prevShown != null && rootIndex(prevShown) >= 0 && rootIndex(s) >= 0;
+          if (tabMove && !_splash) qiSweep(sweepDark ? Colors.white : const Color(0xff1b1d27));
+          final mode = SkyCtl.modeOf(s);
+          sky.bare.value = SkyCtl.bareOf(s) || liveOn(s);
+          final opening = !closing && rootIndex(s) < 0 && !calm;
+          if (prevShown == null || closing) {
+            sky.m.jump(mode);
+          } else if (opening || (tabMove && !calm)) {
+            // (the stage puts the painting in place)
+          } else if (sky.m.target != mode) {
+            sky.m.to(mode, Spr.glide, calm: calm);
+          }
+        }
+        if (!sky.gating.value && sky.gate.target != gTarget) sky.gate.jump(gTarget);
+        if (prevWorld == null) {
+          sky.world.jump(wTarget);
+        } else if (prevWorld != wTarget) {
+          sky.world.to(wTarget, Spr.world, calm: calm);
+        }
+      });
+    }
     final tabs = _showTabs(context);
     final tabDur = motion(context, MD.base);
     return PopScope(

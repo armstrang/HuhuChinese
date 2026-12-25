@@ -175,10 +175,13 @@ class _MockResultState extends State<_MockResult> {
     List<Item> of(String k) => m.m.items.where((it) => it.part == k).toList();
     List<Item> bad(String k) => of(k).where((it) => it.ok != true).toList();
     final wrong = m.m.items.where((it) => it.ok != true).toList();
+    String? sec = _sec;
     if (!_set) {
-      _set = true;
       final by = [...res.parts]..sort((a, b) => bad(b.k).length - bad(a.k).length);
-      _sec = by.isEmpty ? null : by.first.k;
+      sec = by.isEmpty ? null : by.first.k;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_set) setState(() { _set = true; _sec = sec; });
+      });
     }
     final adv = _advice(m);
     final right = res.parts.fold<int>(0, (a, x) => a + x.right), n = res.parts.fold<int>(0, (a, x) => a + x.n);
@@ -260,7 +263,7 @@ class _WrongRow extends StatelessWidget {
     final hz = F.s(18, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.45);
     const zh = Locale('zh', 'CN');
     final o = it.words != null && (it.pick ?? -1) >= 0 && it.pick! < it.words!.length ? it.words![it.pick!] : null;
-    final said = q == 'lj' ? (it.words?.first ?? d) : d;
+    final said = q == 'lj' ? ((it.words != null && it.words!.isNotEmpty) ? it.words!.first : d) : d;
     final sentence = const {'c', 'ls', 'wh', 'lj', 't', 'lt', 'wo'}.contains(q);
     final inWord = const {'c', 'ls', 'wh'}.contains(q) && d.z.contains(d.h);
     final (String? mine, bool mineZh) = switch (q) {
@@ -268,7 +271,7 @@ class _WrongRow extends StatelessWidget {
       'lj' => ((it.pick ?? -1) < 0 ? null : (it.pick == 0 ? t.jdSame : t.jdDiff), false),
       'm' => (o == null ? null : app.m1(o), false),
       't' || 'lt' => (o == null ? null : app.tr(o), false),
-      's' => (it.tones != null && (it.pick ?? -1) >= 0 ? pyOpt(it.tones![it.pick!]) : null, false),
+      's' => (it.tones != null && (it.pick ?? -1) >= 0 && it.pick! < it.tones!.length ? pyOpt(it.tones![it.pick!]) : null, false),
       _ => (o?.h, true),
     };
     final (String? right, bool rightZh) = inWord

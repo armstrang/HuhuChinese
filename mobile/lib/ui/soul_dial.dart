@@ -347,7 +347,7 @@ class _RingPainter extends CustomPainter {
   void paint(Canvas c, Size size) {
     final cp = size.center(Offset.zero);
     final rect = Rect.fromCircle(center: cp, radius: r);
-    final gap = math.asin(30 / r); // room for the badges
+    final gap = r <= 0 ? 0.0 : math.asin((30 / r).clamp(-1.0, 1.0)); // room for the badges
     final span = 2 * math.pi / 5 - 2 * gap;
     for (var i = 0; i < 5; i++) {
       final e = elWheel[i];

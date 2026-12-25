@@ -22,8 +22,12 @@ class Distinct {
   static bool clash(String x, String y) {
     final a = senses(x), b = senses(y);
     if (a.intersection(b).isNotEmpty) return true;
-    if (a.isEmpty || b.isEmpty) return false;
-    return _within(a.first, b.first) || _within(b.first, a.first);
+    for (final sa in a) {
+      for (final sb in b) {
+        if (_within(sa, sb) || _within(sb, sa)) return true;
+      }
+    }
+    return false;
   }
 
   static bool sameMeaning(App a, Word x, Word y) => clash(a.vocab.mOf(x), a.vocab.mOf(y));

@@ -46,7 +46,8 @@ extension LMMock on LM {
         final s = shuf(o);
         return QMat(words: s, ans: s.indexOf(d));
       case 'wo':
-        final p = ptPieces(d) ?? pieces(d, LM.piecesMax(d.l), commas: d.l >= 4)!;
+        final p = ptPieces(d) ?? pieces(d, LM.piecesMax(d.l), commas: d.l >= 4);
+        if (p == null) return question(d, 'm', 0.8);
         var s = shuf(p);
         for (var k = 0; k < 4 && s.join() == p.join(); k++) {
           s = shuf(p);

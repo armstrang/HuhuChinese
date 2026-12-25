@@ -43,6 +43,7 @@ const Map<String, String> _bareTone = {
   'Ū': 'U', 'Ú': 'U', 'Ǔ': 'U', 'Ù': 'U',
   'Ǖ': 'Ü', 'Ǘ': 'Ü', 'Ǚ': 'Ü', 'Ǜ': 'Ü',
   'ḿ': 'm', 'ń': 'n', 'ň': 'n', 'ǹ': 'n',
+  'Ḿ': 'M', 'Ń': 'N', 'Ň': 'N', 'Ǹ': 'N',
 };
 
 /// a syllable without its tone mark (ü stays ü): JS bareSyl

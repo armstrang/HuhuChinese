@@ -453,7 +453,7 @@ class StageScreenState extends State<StageScreen> {
       final at = i;
       _autoNext?.cancel();
       _autoNext = Timer(const Duration(milliseconds: autoNextMs), () {
-        if (mounted && phase == StagePhase.run && i == at) _lineDone();
+        if (mounted && phase == StagePhase.run && i == at && !helped.contains(at)) _lineDone();
       });
     }
   }
@@ -593,6 +593,8 @@ class StageScreenState extends State<StageScreen> {
         helped.remove(k);
         shownPy.remove(k);
         shownTr.remove(k);
+        heard.remove(k);
+        followedLines.remove(k);
       }
       i = left.first;
       ok = null;
@@ -602,7 +604,7 @@ class StageScreenState extends State<StageScreen> {
     _play();
   }
 
-  void _retry() {
+  void _retry({bool play = true}) {
     if (s == LStage.tiru) return _redoLines();
     tries++;
     _build();
@@ -623,7 +625,7 @@ class StageScreenState extends State<StageScreen> {
       phase = StagePhase.run;
     });
     LessonMarks.stageTry(app, l.ch.id, s.index);
-    _play();
+    if (play) _play();
   }
 
   void _listenNext() {
@@ -1708,8 +1710,8 @@ class StageScreenState extends State<StageScreen> {
 
   /// 法: back to the pattern's card; its button starts the questions again
   void _readAgain() {
-    _retry();
-    app.stopSpeaking();
+    lessonStopAudio();
+    _retry(play: false);
     setState(() => phase = StagePhase.card);
   }
 }

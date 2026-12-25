@@ -48,17 +48,40 @@ final pagerPos = ValueNotifier<double>(-1);
 
 /// Pieces that take horizontal drags themselves (the orb, a dial, a lens, the city) put this around them: a swipe that
 /// starts on them never moves the pager.
-class NoPager extends StatelessWidget {
+class NoPager extends StatefulWidget {
   final Widget child;
   const NoPager({super.key, required this.child});
   static int _downs = 0;
   static bool get held => _downs > 0;
   @override
+  State<NoPager> createState() => _NoPagerState();
+}
+
+class _NoPagerState extends State<NoPager> {
+  int _mine = 0;
+
+  void _up() {
+    if (_mine <= 0) return;
+    _mine--;
+    NoPager._downs = math.max(0, NoPager._downs - 1);
+  }
+
+  @override
+  void dispose() {
+    NoPager._downs = math.max(0, NoPager._downs - _mine);
+    _mine = 0;
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Listener(
-    onPointerDown: (_) => _downs++,
-    onPointerUp: (_) => _downs = math.max(0, _downs - 1),
-    onPointerCancel: (_) => _downs = math.max(0, _downs - 1),
-    child: child,
+    onPointerDown: (_) {
+      _mine++;
+      NoPager._downs++;
+    },
+    onPointerUp: (_) => _up(),
+    onPointerCancel: (_) => _up(),
+    child: widget.child,
   );
 }
 
@@ -148,13 +171,15 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     if (a >= 0 && b >= 0) pagerPos.value = lerpD(a.toDouble(), b.toDouble(), _t.value.clamp(0.0, 1.05));
   }
 
+  bool _isResting() => _kind == _Kind.none && !_edging;
+
   @override
   void initState() {
     super.initState();
     // a stage thrown away in the middle of a move left this on, and the next one showed a picture of its page for good
     if (stageSnap.allowSnapshotting) stageSnap.allowSnapshotting = false;
     app.addListener(_onApp);
-    SealHop.resting = () => _kind == _Kind.none && !_edging;
+    SealHop.resting = _isResting;
     _t.addListener(_slideTick);
     _t.addListener(_fallen);
     _t.addListener(_apply);
@@ -169,6 +194,7 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    if (identical(SealHop.resting, _isResting)) SealHop.resting = () => true;
     _shot?.dispose();
     app.removeListener(_onApp);
     sheetHold.removeListener(_snapSync);
@@ -761,7 +787,7 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
 
   @override
   void dispose() {
-    _hold(false);
+    _hold(false, defer: true);
     _t.dispose();
     _touch.dispose();
     _old?.dispose();
@@ -771,10 +797,15 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
     super.dispose();
   }
 
-  void _hold(bool on) {
+  void _hold(bool on, {bool defer = false}) {
     if (on == _held) return;
     _held = on;
-    blurHold.value += on ? 1 : -1;
+    final delta = on ? 1 : -1;
+    if (defer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => blurHold.value += delta);
+    } else {
+      blurHold.value += delta;
+    }
   }
 
   @override
@@ -813,7 +844,7 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
       }
     }
     if (_old == null) {
-      _rest();
+      _rest(notify: false, deferHold: true);
       return;
     }
     _size = size;
@@ -852,16 +883,16 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
     _open ? Hx.open() : Hx.close();
   }
 
-  void _rest() {
+  void _rest({bool notify = true, bool deferHold = false}) {
     _moving = false;
     _touch.value = true;
-    _hold(false);
+    _hold(false, defer: deferHold);
     _snap.allowSnapshotting = false;
     _old?.dispose();
     _old = null;
     _low.reset();
     _top.reset();
-    if (mounted) setState(() {});
+    if (notify && mounted) setState(() {});
   }
 
   void _apply() {

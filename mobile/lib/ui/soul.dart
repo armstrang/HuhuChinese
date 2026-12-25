@@ -276,7 +276,7 @@ class _SoulScreenState extends State<SoulScreen> {
               ),
               const Padding(padding: EdgeInsets.only(left: 8, bottom: 6), child: PatronBadge()),
               // the title worn (称号, rewards.dart): a small seal-red tag beside the name
-              if (app.rw.title case final id?)
+              if (app.rw.title case final id? when rwById[id] != null)
                 Padding(
                   padding: const EdgeInsets.only(left: 8, bottom: 8),
                   child: Press(

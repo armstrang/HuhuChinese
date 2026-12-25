@@ -45,10 +45,11 @@ class EarBook {
 
   Map<String, List<int>> get _p => {
     for (final e in ((j['p'] as Map?) ?? const {}).entries)
-      '${e.key}': [
-        for (final x in (e.value as List? ?? const []))
-          if (x is num) x.toInt(),
-      ],
+      if (e.value is List)
+        '${e.key}': [
+          for (final x in (e.value as List))
+            if (x is num) x.toInt(),
+        ],
   };
   Map<String, int> get _w => {
     for (final e in ((j['w'] as Map?) ?? const {}).entries)
@@ -98,6 +99,7 @@ class EarBook {
     n.forEach((k, c) {
       if (c < 2) return;
       final ids = k.split('|');
+      if (ids.length != 2) return;
       final da = a.vocab.idx[ids[0]], db = a.vocab.idx[ids[1]];
       if (da == null || db == null || da.l > 6 || db.l > 6) return;
       out.add(EarPair(da, db, 'own', math.max(da.l, db.l)));

@@ -1070,7 +1070,11 @@ class App extends ChangeNotifier {
   void micPermissionDenied() {
     micOK = false;
     toast(t.spkDenied, 5000);
-    if (_micDenied) Future.delayed(const Duration(milliseconds: 1400), Native.I.openAppSettings);
+    if (_micDenied) {
+      Future.delayed(const Duration(milliseconds: 1400), () {
+        if (!micOK && _micDenied) Native.I.openAppSettings();
+      });
+    }
     _micDenied = true;
     notifyListeners();
   }
@@ -1288,6 +1292,7 @@ class App extends ChangeNotifier {
         final g = await GBook.load(bundle, vocab);
         if (vocab.band) g.addBand(sealedX['gram'] as List?, vocab);
         gram = g;
+        _memo.clear();
         _gramFailed = false;
         if (g.levelsOf(gramBook).isEmpty) gramBook = 'h3';
         gpr = GPractice(lm, g);
@@ -1310,6 +1315,7 @@ class App extends ChangeNotifier {
       try {
         final b = await BctBank.load(bundle);
         lm.bct = b;
+        _memo.clear();
         _bctFailed = false;
         notifyListeners();
         return b;

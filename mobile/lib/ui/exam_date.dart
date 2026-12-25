@@ -134,13 +134,17 @@ void openBctExamSheet(BuildContext context) {
             Press(
               onTap: () async {
                 final first = app.lm.dayAfter(1);
+                final last = DateTime(first.year + 3);
+                final initial = date.isBefore(first)
+                    ? first
+                    : (date.isAfter(last) ? last : date);
                 final d = await showDatePicker(
                   context: c,
                   firstDate: first,
-                  lastDate: DateTime(first.year + 3),
-                  initialDate: date.isBefore(first) ? first : date,
+                  lastDate: last,
+                  initialDate: initial,
                 );
-                if (d != null) set(() => date = d);
+                if (c.mounted && d != null) set(() => date = d);
               },
               scale: .99,
               label: '${t.gDateExam}: ${app.dateS(date)}',

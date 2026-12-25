@@ -121,8 +121,14 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     if (Native.I.talkAudioDone == _onAudioDone) Native.I.talkAudioDone = null;
     app.dailyTalkActive = false;
     WidgetsBinding.instance.removeObserver(this);
+    if (_listening) {
+      if (_audioReview) {
+        unawaited(Native.I.talkRecordStop());
+      } else {
+        Native.I.listenStop();
+      }
+    }
     if (_audioReview) _clearAudio();
-    if (_listening && !_audioReview) Native.I.listenStop();
     app.stopSpeaking();
     _pos.dispose();
     _recLevel.dispose();
@@ -174,7 +180,13 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
   bool _back() {
     app.stopSpeaking();
     if (_active != null) {
-      if (_listening && !_audioReview) Native.I.listenStop();
+      if (_listening) {
+        if (_audioReview) {
+          unawaited(Native.I.talkRecordStop());
+        } else {
+          Native.I.listenStop();
+        }
+      }
       _clearAudio();
       app.dailyTalkActive = false;
       setState(() {

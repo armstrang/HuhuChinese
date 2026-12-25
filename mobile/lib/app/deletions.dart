@@ -29,7 +29,9 @@ class Deletions {
 
   static void _mark(App a, String k) {
     final t = a.lm.now();
-    put(a, of(a.note[key])..[k] = [t, t]);
+    final cur = of(a.note[key]);
+    final at = cur[k] == null ? t : math.max(t, cur[k]![0] + 1);
+    put(a, cur..[k] = [at, t]);
   }
 
   /// every word of level [l] starts over

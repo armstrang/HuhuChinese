@@ -236,7 +236,7 @@ class _TiruMicState extends State<TiruMic> {
     super.didUpdateWidget(old);
     if (widget.poke != old.poke && !busy) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !busy) _tap();
+        if (mounted && !busy && widget.enabled) _tap();
       });
     }
   }

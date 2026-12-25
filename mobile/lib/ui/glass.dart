@@ -546,7 +546,9 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
     springTo(_s, widget.scale, Spr.pin);
     if (widget.ripple != null && d != null) {
       _rpAt = d.localPosition;
+      final created = _rp == null;
       (_rp ??= AnimationController(vsync: this, duration: const Duration(milliseconds: 550))).forward(from: 0);
+      if (created && mounted) setState(() {});
     }
   }
 

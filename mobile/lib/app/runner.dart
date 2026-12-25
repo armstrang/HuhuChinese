@@ -331,6 +331,7 @@ class Runner {
   void breakStart() {
     final b = run?.brk;
     if (b == null) return;
+    run!.brT?.cancel();
     b.end = nowMs() + 300000;
     b.t0 = nowMs();
     run!.brT = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -419,7 +420,7 @@ class Runner {
   }
 
   void cardDont(Item it) {
-    if (!_mine(it)) return;
+    if (!_mine(it) || it.st != 'front') return;
     Native.I.stopSpeaking();
     lm.answer(it.d, Ans('cn', false, ms: nowMs() - it.t0));
     it.res = 'no';
@@ -428,7 +429,7 @@ class Runner {
   }
 
   void cardKnow(Item it) {
-    if (!_mine(it)) return;
+    if (!_mine(it) || it.st != 'front') return;
     Native.I.stopSpeaking();
     it.ms = nowMs() - it.t0;
     if (lm.rnd.next() < lm.checkP(it.d)) {
@@ -446,7 +447,7 @@ class Runner {
   }
 
   void cardCheck(Item it, int i) {
-    if (!_mine(it)) return;
+    if (!_mine(it) || it.st != 'check') return;
     final c = it.check!;
     final ok = i == c.ans;
     final x = !ok && it.checkQ == 'cm' ? c.words![i].id : null;

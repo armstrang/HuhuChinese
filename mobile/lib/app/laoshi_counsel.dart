@@ -297,7 +297,7 @@ class LaoshiCounsel {
     final topicId = raw['t'] as String? ?? '';
     final start = (raw['s'] as num?)?.toInt() ?? 0;
     final exp = (raw['e'] as num?)?.toInt() ?? 0;
-    final today = a.lm.now() ~/ 1440;
+    final today = a.lm.today();
     if (kindStr == null || exp < today) return null;
     for (final k in CounselPactKind.values) {
       if (k.name == kindStr) {
@@ -308,13 +308,13 @@ class LaoshiCounsel {
   }
 
   static int pactDayNumber(App a, CounselPact pact) {
-    final today = a.lm.now() ~/ 1440;
+    final today = a.lm.today();
     return (today - pact.startDay + 1).clamp(1, 3);
   }
 
   static void setPact(App a, CounselPactKind kind, String topicId) {
     final m = _lhMap(a);
-    final today = a.lm.now() ~/ 1440;
+    final today = a.lm.today();
     m['cp'] = <String, dynamic>{
       'k': kind.name,
       't': topicId,
@@ -376,7 +376,7 @@ class LaoshiCounsel {
     final dueToday = snap.forecast7.isNotEmpty ? snap.forecast7.first : 0;
     final hasOverload = dueToday >= 22 || snap.cliffDay > 0;
     final hasExam = (a.lm.goal?['date'] as String?)?.isNotEmpty == true || a.lm.btOpen() || (bct && a.bctInfo.waitExam);
-    final weakKey = snap.pillars.isNotEmpty ? snap.pillars[snap.weakPillarIndex].key : '';
+    final weakKey = snap.pillars.isNotEmpty ? snap.pillars[snap.weakPillarIndex.clamp(0, snap.pillars.length - 1)].key : '';
     final fx = snap.forensic.kind;
 
     return [

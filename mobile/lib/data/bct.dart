@@ -9,6 +9,7 @@ import 'dart:io' show ZLibDecoder;
 import 'dart:isolate';
 import 'package:flutter/services.dart';
 
+import 'pinyin.dart';
 import 'words.dart';
 
 /// the "levels" the BCT papers use in the history (xc_mock) and in [Word.l]
@@ -86,15 +87,17 @@ class BctBank {
     final all = wordsOf(book);
     final q = query.trim().toLowerCase();
     if (topic.isEmpty && q.isEmpty) return all;
+    final qPlain = plain(q);
     final key = '$book|$lang';
     final hay = _searchCache[key] ??= [
-      for (final w in all) '${w.h}\x00${w.p.toLowerCase()}\x00${(w.t[lang] ?? w.t['en'] ?? w.t['id'] ?? '').toLowerCase()}',
+      for (final w in all)
+        '${w.h}\x00${w.p.toLowerCase()}\x00${plain(w.p)}\x00${(w.t[lang] ?? w.t['en'] ?? w.t['id'] ?? '').toLowerCase()}',
     ];
     final out = <BctW>[];
     for (var i = 0; i < all.length; i++) {
       final w = all[i];
       if (topic.isNotEmpty && w.s != topic) continue;
-      if (q.isNotEmpty && !hay[i].contains(q)) continue;
+      if (q.isNotEmpty && !hay[i].contains(q) && (qPlain.isEmpty || !hay[i].contains(qPlain))) continue;
       out.add(w);
     }
     return out;

@@ -346,6 +346,7 @@ class LM {
     // a clock moved back mid-question gives a negative time: log it as 0, never a row the store refuses (B1)
     final ms = math.max(0, math.min(9999, jsRound(o.ms / 100)));
     if (o.exam && had == null && !o.ok) {
+      _last = null;
       _logPush(LogE(t, id, o.q, 1, ms, o.x, flags));
       if (o.x != null) _addConf(id, o.x!);
       return (g: 1, before: -1, after: -1);
@@ -2436,7 +2437,9 @@ class LM {
     final c = game['chal'] as Map;
     var n = 0, o = 0;
     _forEachLogRev((e) {
-      if (dayOf(e.t) != today) return false;
+      final d = dayOf(e.t);
+      if (d < today) return false;
+      if (d > today) return true;
       if (e.f & 24 != 0) return true;
       if (skq[c['k']]!.contains(e.q)) {
         n++;
@@ -2931,7 +2934,10 @@ class LM {
     var ansT = 0;
     var secT = 0.0;
     _forEachLogRev((e) {
-      if (dayOf(e.t) != today) return false;
+      final d = dayOf(e.t);
+      if (d < today) return false;
+      if (d > today) return true;
+      if (e.f & 16 != 0) return true;
       secT += e.ms / 10 + 4;
       final m = mem[e.id];
       if (m == null || m.i == 0 || dayOf(m.i) != today) ansT++;

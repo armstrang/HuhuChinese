@@ -279,7 +279,12 @@ Future<Uint8List> drawRecap(Recap w, String period) async {
   TextStyle fit(String s, double size, double max, FontWeight wt, Color c, {String? family}) {
     var z = size;
     var st = tx(z, wt, c, family: family);
-    while (tp(s, st).width > max && (z -= 2) > 20) {
+    while (z > 20) {
+      final p0 = tp(s, st);
+      final w0 = p0.width;
+      p0.dispose();
+      if (w0 <= max) break;
+      z -= 2;
       st = tx(z, wt, c, family: family);
     }
     return st;
@@ -407,6 +412,7 @@ Future<Uint8List> drawRecap(Recap w, String period) async {
         final data = await rootBundle.load('assets/badges/${got[i]}.webp');
         final codec = await ui.instantiateImageCodec(data.buffer.asUint8List(), targetWidth: 150, targetHeight: 150);
         final img = (await codec.getNextFrame()).image;
+        codec.dispose();
         g.drawImage(img, Offset(80.0 + i * 170, y + 48), Paint()..filterQuality = FilterQuality.medium);
         img.dispose();
       } catch (_) {}

@@ -61,6 +61,15 @@ class _ShadowStepState extends State<ShadowStep> {
     final p = Th.of(context).p;
     final t = app.t;
     final l = widget.l;
+    if (mine.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StepHead(lessonSeals[2], t.lsShadowT, sub: t.lsShadowSub),
+          LMain(label: t.next, onTap: widget.onNext),
+        ],
+      );
+    }
     final cur = mine[math.min(k, mine.length - 1)];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

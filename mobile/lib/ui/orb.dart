@@ -259,6 +259,12 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
     double dot(int a, int b) => m[a * 3] * m[b * 3] + m[a * 3 + 1] * m[b * 3 + 1] + m[a * 3 + 2] * m[b * 3 + 2];
     void norm(int a) {
       final l = math.sqrt(dot(a, a));
+      if (l == 0) {
+        m[a * 3] = a == 0 ? 1 : 0;
+        m[a * 3 + 1] = a == 1 ? 1 : 0;
+        m[a * 3 + 2] = a == 2 ? 1 : 0;
+        return;
+      }
       for (var k = 0; k < 3; k++) {
         m[a * 3 + k] /= l;
       }
@@ -399,12 +405,15 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
     )..layout(),
   );
 
+  Offset? _down;
+
   @override
   Widget build(BuildContext context) {
     final th = Th.themeOf(context);
     final key = '${widget.count}|${widget.realm}|${app.lm.mem.length}|${app.band}';
     if (_built != key) {
       _built = key;
+      tipI = -1;
       _build();
     }
     final t = app.t;
@@ -413,7 +422,6 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
         final s = math.min(bc.maxWidth, bc.maxHeight);
         radius = s * .42;
         _side = s;
-        Offset? down;
         // v14 · sutra (Josh: "the orb is hard to spin, a swipe on it scrolls"): only the ball itself takes touches
         // (around it the page scrolls and pulls as usual), and on the ball it takes the drag after 8 px, before a
         // scroll or the Home pull (18 px) can
@@ -425,7 +433,7 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
           behavior: HitTestBehavior.opaque,
           onPanDown: (e) {
             dragging = true;
-            down = e.localPosition;
+            _down = e.localPosition;
             vx = vy = 0;
             _track.reset();
             _track.add(e.globalPosition, Duration(microseconds: (time * 1e6).round()));
@@ -477,7 +485,7 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
             if (best != tipI) setState(() => tipI = best);
             widget.onPick?.call(
               best >= 0 ? lights[best].d : null,
-              best >= 0 ? Offset(px[best], py[best]) : (down ?? Offset.zero),
+              best >= 0 ? Offset(px[best], py[best]) : (_down ?? Offset.zero),
             );
           },
           child: Semantics(

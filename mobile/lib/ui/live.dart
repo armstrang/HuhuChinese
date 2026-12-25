@@ -365,6 +365,7 @@ class PaperLight extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     // (a wide screen: a smaller oval, so it stays a light and never looks like a cloud)
     final w = s.width * (inside || s.width > 460 ? .5 : .62), h = s.height * (inside ? .5 : .74);
+    if (w <= 0 || h <= 0) return;
     canvas
       ..save()
       ..translate(s.width / 2, s.height / 2)
