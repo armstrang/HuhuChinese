@@ -162,20 +162,12 @@ class XueciWordWidget : AppWidgetProvider() {
         /** the widget's place: the word index, kept per widget and reset when the level changes */
         private fun place(c: Context, d: Data, id: Int): Int {
             val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            val i = p.getInt("i$id", 0)
-            return if (p.getInt("l$id", -1) != d.lv || i !in d.w.indices) 0 else i
+            return WordWidgetLogic.placeIndex(p.getInt("i$id", 0), p.getInt("l$id", -1), d.lv, d.w.size)
         }
 
         /** d = ±1 word inside the unit (round), ±2 unit (round, to its first word) */
         private fun step(c: Context, d: Data, id: Int, dir: Int) {
-            val i = place(c, d, id)
-            val k = d.unitOf(i)
-            val (start, size) = d.units[k]
-            val n = when (dir) {
-                1, -1 -> start + Math.floorMod(i - start + dir, size)
-                2, -2 -> d.units[Math.floorMod(k + dir / 2, d.units.size)].first
-                else -> i
-            }
+            val n = WordWidgetLogic.nextStepIndex(d, place(c, d, id), dir)
             c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("i$id", n).putInt("l$id", d.lv).apply()
         }
 
@@ -189,9 +181,9 @@ class XueciWordWidget : AppWidgetProvider() {
                 val b = hanzi(c, d.w[place(c, d, id)].h)
                 RemoteViews(
                     mapOf(
-                        SizeF(110f, 150f) to build(c, d, id, Shape.TALL, b),
-                        SizeF(110f, 255f) to build(c, d, id, Shape.TALL_BIG, b),
-                        SizeF(200f, 100f) to build(c, d, id, Shape.WIDE, b),
+                        SizeF(110f, 150f) to build(c, d, id, WordWidgetShape.TALL, b),
+                        SizeF(110f, 255f) to build(c, d, id, WordWidgetShape.TALL_BIG, b),
+                        SizeF(200f, 100f) to build(c, d, id, WordWidgetShape.WIDE, b),
                     )
                 )
             } else {
@@ -199,11 +191,7 @@ class XueciWordWidget : AppWidgetProvider() {
                 val portrait = c.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
                 val w = if (portrait) o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
                 val h = if (portrait) o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
-                val shape = when {
-                    w >= 200 && w >= h * 1.3 -> Shape.WIDE
-                    h >= 255 -> Shape.TALL_BIG
-                    else -> Shape.TALL
-                }
+                val shape = WordWidgetLogic.pickShape(w, h)
                 build(c, d, id, shape, hanzi(c, d.w[place(c, d, id)].h))
             }
             try {
@@ -211,8 +199,6 @@ class XueciWordWidget : AppWidgetProvider() {
             } catch (_: Exception) {
             }
         }
-
-        private enum class Shape { TALL, TALL_BIG, WIDE }
 
         private fun empty(c: Context): RemoteViews {
             val v = RemoteViews(c.packageName, R.layout.widget_word_tall)
@@ -233,18 +219,18 @@ class XueciWordWidget : AppWidgetProvider() {
         private val TONE_DAY = intArrayOf(0xFFB53127.toInt(), 0xFF8F5108.toInt(), 0xFF1A6B43.toInt(), 0xFF2A5CB4.toInt(), 0xFF6B665F.toInt())
         private val TONE_NIGHT = intArrayOf(0xFFFF8A76.toInt(), 0xFFF0B05A.toInt(), 0xFF6FD79B.toInt(), 0xFFA6C3FF.toInt(), 0xFFA9A3B4.toInt())
 
-        private fun build(c: Context, d: Data, id: Int, shape: Shape, han: Bitmap): RemoteViews {
+        private fun build(c: Context, d: Data, id: Int, shape: WordWidgetShape, han: Bitmap): RemoteViews {
             val i = place(c, d, id)
             val w = d.w[i]
             val (start, size) = d.units[d.unitOf(i)]
-            val v = RemoteViews(c.packageName, if (shape == Shape.WIDE) R.layout.widget_word_wide else R.layout.widget_word_tall)
+            val v = RemoteViews(c.packageName, if (shape == WordWidgetShape.WIDE) R.layout.widget_word_wide else R.layout.widget_word_tall)
             v.setImageViewBitmap(R.id.ww_han, han)
             v.setContentDescription(R.id.ww_han, "${w.h} ${w.syl.joinToString("")}")
             v.setTextViewText(
                 R.id.ww_head,
-                if (shape == Shape.WIDE) "HSK ${d.lv} · ${d.unit} ${w.u}".uppercase() else "HSK ${d.lv} · ${d.unitShort}${w.u}",
+                if (shape == WordWidgetShape.WIDE) "HSK ${d.lv} · ${d.unit} ${w.u}".uppercase() else "HSK ${d.lv} · ${d.unitShort}${w.u}",
             )
-            if (shape == Shape.WIDE) {
+            if (shape == WordWidgetShape.WIDE) {
                 v.setTextViewText(R.id.ww_seal, d.realm)
                 v.setViewVisibility(R.id.ww_seal, if (d.realm.isEmpty()) View.GONE else View.VISIBLE)
             }
@@ -256,7 +242,7 @@ class XueciWordWidget : AppWidgetProvider() {
                     continue
                 }
                 val text = if (k == SYL.size - 1) w.syl.subList(k, w.syl.size).joinToString("") else w.syl[k]
-                val t = (w.tones.getOrNull(k)?.digitToIntOrNull() ?: 5).coerceIn(1, 5) - 1
+                val t = WordWidgetLogic.toneColorIndex(w.tones, k)
                 v.setViewVisibility(SYL[k], View.VISIBLE)
                 v.setTextViewText(SYL[k], text)
                 if (Build.VERSION.SDK_INT >= 31) {
@@ -267,8 +253,8 @@ class XueciWordWidget : AppWidgetProvider() {
             }
             v.setTextViewText(R.id.ww_mean, w.m)
             v.setTextViewText(R.id.ww_count, "${i - start + 1} / $size")
-            if (shape != Shape.WIDE) {
-                val big = shape == Shape.TALL_BIG && w.z.isNotEmpty()
+            if (shape != WordWidgetShape.WIDE) {
+                val big = shape == WordWidgetShape.TALL_BIG && w.z.isNotEmpty()
                 for (x in listOf(R.id.ww_line, R.id.ww_sent, R.id.ww_tr)) v.setViewVisibility(x, if (big) View.VISIBLE else View.GONE)
                 if (big) {
                     val s = SpannableString(w.z)
@@ -334,4 +320,32 @@ class XueciWordWidget : AppWidgetProvider() {
             return b
         }
     }
+}
+
+internal enum class WordWidgetShape { TALL, TALL_BIG, WIDE }
+
+internal object WordWidgetLogic {
+    fun placeIndex(savedIndex: Int, savedLevel: Int, dataLevel: Int, wordCount: Int): Int =
+        if (savedLevel != dataLevel || savedIndex !in 0 until wordCount) 0 else savedIndex
+
+    fun nextStepIndex(d: XueciWordWidget.Data, current: Int, dir: Int): Int {
+        if (d.w.isEmpty() || d.units.isEmpty()) return 0
+        val i = current.coerceIn(0, d.w.lastIndex)
+        val k = d.unitOf(i)
+        val (start, size) = d.units[k]
+        return when (dir) {
+            1, -1 -> start + Math.floorMod(i - start + dir, size)
+            2, -2 -> d.units[Math.floorMod(k + dir / 2, d.units.size)].first
+            else -> i
+        }
+    }
+
+    fun pickShape(widthDp: Int, heightDp: Int): WordWidgetShape = when {
+        widthDp >= 200 && widthDp >= heightDp * 1.3 -> WordWidgetShape.WIDE
+        heightDp >= 255 -> WordWidgetShape.TALL_BIG
+        else -> WordWidgetShape.TALL
+    }
+
+    fun toneColorIndex(tones: String, syllableIndex: Int): Int =
+        (tones.getOrNull(syllableIndex)?.digitToIntOrNull() ?: 5).coerceIn(1, 5) - 1
 }

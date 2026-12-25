@@ -121,12 +121,7 @@ class DriveSync(private val activity: Activity) {
                     verifyTokenAfterSignIn(acc, reqConsent)
                 }
             } catch (e: ApiException) {
-                val code = when (e.statusCode) {
-                    12501 -> "cancelled"
-                    10 -> "oauth_unconfigured"
-                    7 -> "offline"
-                    else -> "error"
-                }
+                val code = DriveSyncLogic.mapSignInErrorCode(e.statusCode)
                 finishSignIn(mapOf("ok" to false, "error" to code, "detail" to signInDetail(e.statusCode)))
             } catch (e: Exception) {
                 finishSignIn(mapOf("ok" to false, "error" to "error", "detail" to errorDetail("sign-in", e)))
@@ -224,7 +219,7 @@ class DriveSync(private val activity: Activity) {
                 } catch (_: BackupTooLargeException) {
                     return@withToken mapOf("error" to "cloud_unreadable", "previous" to (primary == null))
                 }
-                if (!previous && (bytes == null || bytes.isNotEmpty())) {
+                if (DriveSyncLogic.shouldCacheSnapshot(previous, bytes)) {
                     downloaded = Snapshot(androidAccount, DriveSnapshot(primary, prev))
                 }
                 mapOf("bytes" to bytes, "previous" to (primary == null && prev != null))
@@ -332,25 +327,18 @@ class DriveSync(private val activity: Activity) {
             if (code == 401) throw HttpUnauthorizedException()
             if (code !in 200..299) return
             val files = JSONObject(conn.inputStream.bufferedReader().use { it.readText() }).optJSONArray("files") ?: return
-            val cutoff = System.currentTimeMillis() - STAGING_STALE_MS
+            val now = System.currentTimeMillis()
             for (i in 0 until files.length()) {
                 val f = files.optJSONObject(i) ?: continue
                 val id = f.optString("id")
-                val at = parseRfc3339(f.optString("modifiedTime")) ?: continue
-                if (id.isNotBlank() && at < cutoff) stale.add(id)
+                val at = DriveSyncLogic.parseRfc3339(f.optString("modifiedTime")) ?: continue
+                if (id.isNotBlank() && DriveSyncLogic.isStaleStaging(at, now)) stale.add(id)
             }
         } finally {
             conn.disconnect()
         }
         for (id in stale) runCatching { deleteFile(token, id) }
     }
-
-    private fun parseRfc3339(s: String): Long? = runCatching {
-        // Drive writes e.g. 2026-12-14T13:05:45.123Z
-        val f = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US)
-        f.timeZone = java.util.TimeZone.getTimeZone("UTC")
-        f.parse(s.take(19))?.time
-    }.getOrNull()
 
     private fun downloadMedia(token: String, fileId: String): ByteArray {
         val url = URL("https://www.googleapis.com/drive/v3/files/$fileId?alt=media")
@@ -456,11 +444,11 @@ class DriveSync(private val activity: Activity) {
      * sign-in status code and its name, or where a refusal came from and Google's own reason. Shown on the phone
      * only, never sent anywhere. Anything that looks like an email address is cut out.
      */
-    private fun signInDetail(status: Int): String {
-        val name = runCatching { GoogleSignInStatusCodes.getStatusCodeString(status) }.getOrNull()
-            ?.takeIf { it.isNotBlank() && !it.startsWith("unknown", ignoreCase = true) }
-        return if (name == null) "sign-in $status" else "sign-in $status $name"
-    }
+    private fun signInDetail(status: Int): String =
+        DriveSyncLogic.formatSignInDetail(
+            status,
+            runCatching { GoogleSignInStatusCodes.getStatusCodeString(status) }.getOrNull(),
+        )
 
     private fun errorDetail(stage: String, e: Throwable): String {
         // explicit names: R8 may rename the classes, the reason Google gives stays readable
@@ -471,12 +459,7 @@ class DriveSync(private val activity: Activity) {
             is IllegalStateException -> "IllegalStateException"
             else -> e.javaClass.simpleName.ifBlank { "Exception" }
         }
-        val msg = (e.message ?: "")
-            .replace(EMAIL_LIKE, "…")
-            .replace(Regex("\\s+"), " ")
-            .trim()
-            .take(DETAIL_MAX)
-        return if (msg.isEmpty()) "$stage $kind" else "$stage $kind: $msg"
+        return DriveSyncLogic.formatErrorDetail(stage, kind, e.message)
     }
 
     companion object {
@@ -488,8 +471,45 @@ class DriveSync(private val activity: Activity) {
         private const val PRIMARY_NAME = "huhulingo-sync.huhulingo"
         private const val PREV_NAME = "huhulingo-prev.huhulingo"
         private const val MAX_BYTES = 16 * 1024 * 1024
-        private const val STAGING_STALE_MS = 60 * 60 * 1000L
-        private const val DETAIL_MAX = 90
-        private val EMAIL_LIKE = Regex("[^\\s@]+@[^\\s@]+")
+    }
+}
+
+internal object DriveSyncLogic {
+    const val STAGING_STALE_MS = 60 * 60 * 1000L
+    const val DETAIL_MAX = 90
+    private val EMAIL_LIKE = Regex("[^\\s@]+@[^\\s@]+")
+
+    fun parseRfc3339(s: String): Long? = runCatching {
+        // Drive writes e.g. 2026-12-14T13:05:45.123Z
+        val f = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US)
+        f.timeZone = java.util.TimeZone.getTimeZone("UTC")
+        f.parse(s.take(19))?.time
+    }.getOrNull()
+
+    fun isStaleStaging(modifiedMs: Long, nowMs: Long): Boolean =
+        modifiedMs < nowMs - STAGING_STALE_MS
+
+    fun mapSignInErrorCode(statusCode: Int): String = when (statusCode) {
+        12501 -> "cancelled"
+        10 -> "oauth_unconfigured"
+        7 -> "offline"
+        else -> "error"
+    }
+
+    fun shouldCacheSnapshot(previous: Boolean, bytes: ByteArray?): Boolean =
+        !previous && (bytes == null || bytes.isNotEmpty())
+
+    fun formatErrorDetail(stage: String, kind: String, rawMessage: String?): String {
+        val msg = (rawMessage ?: "")
+            .replace(EMAIL_LIKE, "…")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .take(DETAIL_MAX)
+        return if (msg.isEmpty()) "$stage $kind" else "$stage $kind: $msg"
+    }
+
+    fun formatSignInDetail(status: Int, statusName: String?): String {
+        val name = statusName?.takeIf { it.isNotBlank() && !it.startsWith("unknown", ignoreCase = true) }
+        return if (name == null) "sign-in $status" else "sign-in $status $name"
     }
 }
