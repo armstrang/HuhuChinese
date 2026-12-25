@@ -103,7 +103,11 @@ class ArtStore {
   Future<Uint8List?> bytes(String path) {
     final c = cached(path);
     if (c != null) return Future.value(c);
-    return _loading[path] ??= _read(path).then((b) {
+    final existing = _loading[path];
+    if (existing != null) return existing;
+    late final Future<Uint8List?> fut;
+    fut = _read(path).then((b) {
+      if (identical(_loading[path], fut)) _loading.remove(path);
       if (b != null && b.isNotEmpty) {
         _cache[path] = b;
         _cached += b.length;
@@ -112,7 +116,11 @@ class ArtStore {
         }
       }
       return b;
-    }).whenComplete(() => _loading.remove(path));
+    }, onError: (Object e, StackTrace st) {
+      if (identical(_loading[path], fut)) _loading.remove(path);
+      return Future<Uint8List?>.error(e, st);
+    });
+    return _loading[path] = fut;
   }
 
   /// tests: forget everything
