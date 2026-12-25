@@ -21,6 +21,7 @@ import 'glass.dart';
 import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'kit.dart';
+import 'live.dart' show lowRoom;
 import 'niaga.dart' show ledgerDays;
 import 'splash.dart';
 import 'theme.dart';
@@ -53,7 +54,7 @@ class _ExamScreenState extends State<ExamScreen> {
         if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
       });
     }
-    final bottom = MediaQuery.paddingOf(context).bottom + 10 + 64 + 18;
+    final bottom = lowRoom(context) ? 16.0 : MediaQuery.paddingOf(context).bottom + 10 + 64 + 18;
     // the last written simulation at this level, and the last HSKK mock
     final hsk = [
       for (final m in lm.mocks)
@@ -142,7 +143,7 @@ class _ExamScreenState extends State<ExamScreen> {
       bottom: false,
       child: SingleChildScrollView(
         controller: _scroll,
-        padding: EdgeInsets.fromLTRB(16, 30, 16, bottom),
+        padding: EdgeInsets.fromLTRB(16, lowRoom(context) ? 10 : 30, 16, bottom),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),

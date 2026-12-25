@@ -39,7 +39,7 @@ const revisitSeals = ['景', '演', '写', '验', '回'];
 
 enum LStep { scene, words, shadow, pattern, role, reply, use, quiz, close }
 
-/// the fixed cast (docs/bab-hidup.md; names by Josh): id → name. PENDING-JOSH: roles. 'ni' (你) is the learner,
+/// the fixed cast (docs/bab-hidup.md; names and roles approved by Josh): id → name. 'ni' (你) is the learner,
 /// the main character (`app/me.dart`): its label comes from the profile, see [castLabel]
 const castNames = {
   'ni': '你',
@@ -479,7 +479,7 @@ class LessonBuilder {
   /// old words due, slipped into the quiz (the doc: at most 6)
   static const dueMost = 6;
 
-  /// the place's cast when a chapter has no block (PENDING-JOSH: roles of the cast). 刘晓露 and 艾娜 are left out
+  /// the place's cast when a chapter has no block. 刘晓露 and 艾娜 are left out
   /// until the font subset has 刘 and 娜 (tool/make_fonts.py); a block may still name them
   static List<String> defaultCast(int level, Scene place) => [
     'ni',

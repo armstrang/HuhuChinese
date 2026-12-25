@@ -17,6 +17,7 @@ import 'glass.dart';
 import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'kit.dart';
+import 'live.dart' show lowRoom;
 import 'soul_dial.dart';
 import 'realm.dart';
 import 'splash.dart' show Rise;
@@ -408,7 +409,7 @@ class _SoulScreenState extends State<SoulScreen> {
       // cards went; the guidance stays in the realm sheet, the days in the header's calendar)
       const CollectionRow(),
     ];
-    final bottom = pad.bottom + 96;
+    final bottom = lowRoom(context) ? 16.0 : pad.bottom + 96;
     if (wide) {
       return Padding(
         padding: EdgeInsets.fromLTRB(22, pad.top + 14, 22, 0),

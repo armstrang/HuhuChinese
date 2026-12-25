@@ -22,7 +22,7 @@ Unnamed people (friends, a mum, a shopkeeper), so no cast voice. Pools are make_
 | 72 | 0.95 | m | 179 |
 | 94 | 1.0 | m | 135 |
 
-PENDING-JOSH: children and teenagers (son, daughter, younger brother, student…) use these adult voices, as the chapter pack does; Kokoro has no child voice.
+Note: children and teenagers (son, daughter, younger brother, student…) use these adult voices, as the chapter pack does; Kokoro has no child voice.
 
 ## Made (21 Dec 2026)
 `python3 mobile/tool/make_shadow_voice.py --gen --tts <kokoro dir> --asr <zipformer dir> --out <dir>` then `--zip <dir>`

@@ -223,6 +223,7 @@ class _InfoState extends State<_Info> {
                       alignment: PlaceholderAlignment.middle,
                       child: Semantics(
                         link: true,
+                        label: 'hsk30 GitHub',
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () => Native.I.openUrl('https://github.com/harukicoder/hsk30'),

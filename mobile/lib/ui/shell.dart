@@ -335,6 +335,9 @@ class _ShellState extends State<Shell> {
       });
     }
     final tabs = _showTabs(context);
+    const lowClipScreens = {'exam', 'hskk', 'stats', 'laoshi', 'soul', 'list'};
+    final lowClip = tabs && lowRoom(context) && lowClipScreens.contains(s);
+    final lowBottom = lowClip ? TabBar2.lowReserve(context) : 0.0;
     final tabDur = motion(context, MD.base);
     return PopScope(
       canPop: false,
@@ -360,15 +363,26 @@ class _ShellState extends State<Shell> {
               // while the gate's rite shows the sky alone
               // (round 2: the stage alone makes room for the keyboard, so fields stay in view and the sky stays still)
               Positioned.fill(
-                child: _Gated(
-                  child: KeyboardRoom(
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: _scrollNote,
-                      child: ScreenStage(
-                        build: screenFor,
-                        keyOf: (s) => s == 'list' || focusScreens.contains(s)
-                            ? 'f:$s'
-                            : (s == 'home' && app.bctMode ? 'home:bct' : s),
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: lowBottom),
+                  child: ClipRect(
+                    key: const ValueKey('stage_viewport'),
+                    clipBehavior: lowClip ? Clip.hardEdge : Clip.none,
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeBottom: lowClip,
+                      child: _Gated(
+                        child: KeyboardRoom(
+                          child: NotificationListener<ScrollNotification>(
+                            onNotification: _scrollNote,
+                            child: ScreenStage(
+                              build: screenFor,
+                              keyOf: (s) => s == 'list' || focusScreens.contains(s)
+                                  ? 'f:$s'
+                                  : (s == 'home' && app.bctMode ? 'home:bct' : s),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -483,6 +497,11 @@ class TabBar2 extends StatelessWidget {
   const TabBar2({super.key});
   static const tabs = ['home', 'hskk', 'exam'];
   static const height = 62.0;
+  static const lowHeight = 52.0;
+  static const lowGap = 8.0;
+
+  /// Vertical space reserved below the clipped screen viewport in landscape so content stays clear of TabBar2.
+  static double lowReserve(BuildContext context) => MediaQuery.paddingOf(context).bottom + lowHeight + lowGap + 4;
 
   /// the tab a screen belongs to (List, Cards and Quiz live under Study)
   static int tabOf(String s) => switch (s) {
@@ -505,13 +524,16 @@ class TabBar2 extends StatelessWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final w = MediaQuery.sizeOf(context).width;
     final barW = (w - 32).clamp(0, 460).toDouble();
+    final low = lowRoom(context);
+    final barH = low ? lowHeight : height;
+    final gap = low ? lowGap : 14.0;
     final on = onAccOf(th);
     return Padding(
-      padding: EdgeInsets.only(bottom: bottom + 14),
+      padding: EdgeInsets.only(bottom: bottom + gap),
       child: Center(
         child: SizedBox(
           width: barW,
-          height: height,
+          height: barH,
           child: Row(
             children: [
               Expanded(
@@ -527,8 +549,8 @@ class TabBar2 extends StatelessWidget {
                       child: LensRow(
                         count: tabs.length,
                         selected: cur,
-                        height: height,
-                        padding: const EdgeInsets.all(6),
+                        height: barH,
+                        padding: EdgeInsets.all(low ? 4 : 6),
                         widths: (total, sel) {
                           final u = total / 3;
                           return [u, u, u];
@@ -581,7 +603,7 @@ class TabBar2 extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              const SoulOrbButton(size: height),
+              SoulOrbButton(size: barH),
             ],
           ),
         ),
@@ -802,11 +824,18 @@ class ToastHost extends StatelessWidget {
                   key: ValueKey(v.id),
                   padding: top
                       ? EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(c).top + (onSky ? 116 : 66), 24, 0)
-                      : EdgeInsets.fromLTRB(24, 0, 24, math.max(bottom + (tabs ? 86 : 20), floor + 10)),
+                      : EdgeInsets.fromLTRB(
+                          24,
+                          0,
+                          24,
+                          math.max(bottom + (tabs ? (lowRoom(c) ? TabBar2.lowHeight + TabBar2.lowGap + 8 : 86) : 20), floor + 10),
+                        ),
                   child: GestureDetector(
                     onTap: () => app.toastV.value = null,
                     child: Semantics(
                       liveRegion: true,
+                      button: true,
+                      onTapHint: app.t.close,
                       child: Glass(
                         radius: v.ms > 2000 ? 22 : 999,
                         frost: true,

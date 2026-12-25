@@ -26,7 +26,7 @@ import kotlin.math.abs
  * - The APK shared outside Play carries them in its own assets (one file, like the speech model).
  * - The Google Play bundle carries them as the on-demand asset pack `voice_pack`. [index] starts a quiet download
  *   the first time a dialogue screen asks, only on an unmetered network and never with a dialog
- *   (PENDING-JOSH: when to fetch); until it is there the app speaks with the phone's TTS.
+ *   (approved default: quiet Wi-Fi fetch, TTS fallback); until it is there the app speaks with the phone's TTS.
  *
  * Plays one clip at a time with a MediaPlayer; never changes the pitch (its speed is a time-stretch at pitch 1).
  * Other sound (music) goes quiet while a clip plays, as with the phone's voice ([SpeechEngine]).

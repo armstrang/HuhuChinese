@@ -60,7 +60,7 @@ FIX = {'xiǎomíng': 'Xiǎo Míng', 'Xiǎomíng': 'Xiǎo Míng', 'xiǎo míng': 
 CLIP_A, CLIP_B = 892, 850
 # voices for the separate shadowing pack (Josh 21 Dec: its own pack, the 80 chapter dialogues stay as they are).
 # Kokoro v1.1-zh speaker ids from make_voice.py ROLE_VOICES, the pools for unnamed people, never a cast voice
-# (cast: 76 8 85 68 23 60 40). The two speakers of a talk never share a voice. PENDING-JOSH: Josh hears them.
+# (cast: 76 8 85 68 23 60 40). The two speakers of a talk never share a voice.
 VOICE_POOL = {'m': [(64, 1.0), (72, 0.95), (94, 1.0)], 'f': [(14, 1.0), (30, 0.95), (50, 1.0)]}
 
 

@@ -263,7 +263,7 @@ class LowPanes extends StatelessWidget {
   const LowPanes({super.key, required this.left, required this.right});
 
   static EdgeInsets _pad(MediaQueryData mq) =>
-      EdgeInsets.fromLTRB(0, mq.padding.top + 6, 0, mq.padding.bottom + 10 + 64 + 6);
+      EdgeInsets.fromLTRB(0, mq.padding.top + 6, 0, mq.padding.bottom + 64);
 
   /// the height a side has before it scrolls
   static double roomOf(BuildContext context) {

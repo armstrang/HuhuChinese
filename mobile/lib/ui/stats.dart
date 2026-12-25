@@ -24,6 +24,7 @@ import 'glass.dart';
 import 'home.dart' show LevelLens;
 import 'icons.dart';
 import 'kit.dart' show FillBar, GoBtn, Paper;
+import 'live.dart' show lowRoom;
 import 'run_view.dart' show tName;
 import 'stats_adv.dart';
 import 'theme.dart';
@@ -133,7 +134,7 @@ class StatsScreenState extends State<StatsScreen> {
             widget.embedded ? 16 : hp,
             widget.embedded ? 4 : pad.top + 10,
             widget.embedded ? 16 : hp,
-            pad.bottom + (d != null ? 190 : 96),
+            lowRoom(context) ? (d != null ? 130 : 16) : pad.bottom + (d != null ? 190 : 96),
           ),
           children: [
             if (!widget.embedded) ...[
@@ -240,7 +241,7 @@ class StatsScreenState extends State<StatsScreen> {
         Positioned(
           left: 16,
           right: 16,
-          bottom: pad.bottom + 90,
+          bottom: lowRoom(context) ? 8 : pad.bottom + 90,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),

@@ -17,7 +17,6 @@ models. The drawings live in mobile/tool/artlib/ (cast, places, word pictures).
     python3 mobile/tool/make_art.py --samples D  the style samples for Josh (contact sheet + single PNGs) into D
 
 --render needs cairosvg (pip) and Pillow; with --soft it skips quietly when they are missing (CI never fails on art).
-PENDING-JOSH: the whole style (the 10 samples in /mnt/project-files/huhu-art/samples/) waits for Josh's yes.
 """
 import io
 import json
@@ -379,7 +378,7 @@ def render(soft=False, out=PACK):
     return 0
 
 
-SAMPLE_SCENES = ('h1-02', 'h2-02', 'h3-02', 'h5-08')  # PENDING-JOSH: four different places
+SAMPLE_SCENES = ('h1-02', 'h2-02', 'h3-02', 'h5-08')  # four different places
 
 
 def samples(dst):

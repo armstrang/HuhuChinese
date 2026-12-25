@@ -15,6 +15,7 @@ import '../i18n/l10.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
+import 'live.dart' show lowRoom;
 import 'motion.dart' show calmOf, HopTarget;
 import 'stage.dart' show NoPager;
 import 'theme.dart';
@@ -607,7 +608,7 @@ class _ListScreenState extends State<ListScreen> {
     final label = q.isNotEmpty
         ? t.results(app.fmt(total), app.q)
         : '${u != 0 ? 'No. ${(u - 1) * 50 + 1}–${(u * 50).clamp(0, app.by(L).length)} · ' : ''}${t.words(app.fmt(total))}';
-    final bottom = MediaQuery.paddingOf(context).bottom + 90;
+    final bottom = lowRoom(context) ? 16.0 : MediaQuery.paddingOf(context).bottom + 90;
     return Stack(
       children: [
         CustomScrollView(

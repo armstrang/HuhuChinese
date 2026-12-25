@@ -105,11 +105,17 @@ def said_words(lines, lex, maxlen, lv_of, skip=()):
     """the words of the list said in these lines (the longest match, without pieces jieba reads inside other
     words), with their lowest level"""
     out = []
+    skip_multi = sorted((w for w in skip if len(w) > 1), key=len, reverse=True)
     for line in lines:
         for part in HANS.findall(line):
-            for t in msc.cut_said(part, lex, maxlen):
-                if t in lv_of and t not in skip:
-                    out.append(t)
+            cleaned = part
+            for w in skip_multi:
+                if w in cleaned:
+                    cleaned = cleaned.replace(w, ' ')
+            for chunk in cleaned.split():
+                for t in msc.cut_said(chunk, lex, maxlen):
+                    if t in lv_of and t not in skip:
+                        out.append(t)
     return out
 
 
@@ -300,8 +306,11 @@ def check_chapter_text(rep, ctx, path, kind):
                 rep.lenient(kind, '%s: %s is not in cast.txt' % (where, cid))
         for pid in [v for k, v in b['kv'] if k == 'pat']:
             did = ctx['did_of'].get(b['id'])
-            if did and pid not in ctx['gram'].get(did, []):
-                rep.lenient(kind, '%s: pat %s is not one of the chapter\'s points its dialogues use' % (where, pid))
+            plv_m = re.match(r'^(\d+)-', pid)
+            plv = int(plv_m.group(1)) if plv_m else 99
+            in_chap = bool(did and pid in ctx['gram'].get(did, []))
+            if not in_chap and (pid not in ctx['gram_ids'] or plv > lv):
+                rep.lenient(kind, '%s: pat %s is not valid for HSK %d or its chapter dialogues' % (where, pid, lv))
 
 
 def check_lenient(rep, ctx):
@@ -336,9 +345,10 @@ def context():
             for sc in msc.dialogues(daily, did, second):
                 dialogues.append((lv, did, sc))
     charset = set(open(CHARSET, encoding='utf8').read()) if os.path.exists(CHARSET) else set()
+    gram_ids = {p['id'] for lv in range(1, TOP_LEVEL + 1) for p in mg.parse(os.path.join(mg.DIR, '%d.txt' % lv), lv)}
     return {'words': words, 'lv_of': lv_of, 'lex': lex, 'maxlen': max(len(h) for h in lex), 'chapters': chapters,
-            'second': second, 'daily': daily, 'core': core, 'gram': gram, 'names': names, 'cast_ids': cast_ids,
-            'dialogues': dialogues, 'did_of': did_of, 'charset': charset}
+            'second': second, 'daily': daily, 'core': core, 'gram': gram, 'gram_ids': gram_ids, 'names': names,
+            'cast_ids': cast_ids, 'dialogues': dialogues, 'did_of': did_of, 'charset': charset}
 
 
 def main(argv):

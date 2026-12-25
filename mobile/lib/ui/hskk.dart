@@ -27,6 +27,7 @@ import 'calm_kit.dart';
 import 'icons.dart';
 import 'speech_setup.dart';
 import 'kit.dart';
+import 'live.dart' show lowRoom;
 import 'motion.dart' show fadeThrough, fadeThroughFlat, throughIn, throughOut, topStack;
 import 'paper.dart' show SceneImg;
 import 'sheet.dart';
@@ -271,7 +272,7 @@ class _HskkScreenState extends State<HskkScreen> {
     final lv = app.hkLv.clamp(1, 3);
     final open = app.hkOpenTo;
     final locked = lv > open;
-    final bottom = MediaQuery.paddingOf(context).bottom + 10 + 64 + 18;
+    final bottom = lowRoom(context) ? 16.0 : MediaQuery.paddingOf(context).bottom + 10 + 64 + 18;
     final kinds = hkKinds(lv);
     final k = kinds.contains(_k) ? _k! : kinds.first;
     final bank = app.spkBank;
@@ -421,7 +422,7 @@ class _HskkScreenState extends State<HskkScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
           child: ListView(
-            padding: EdgeInsets.fromLTRB(16, 30, 16, bottom),
+            padding: EdgeInsets.fromLTRB(16, lowRoom(context) ? 10 : 30, 16, bottom),
             children: [
               Row(
                 children: [

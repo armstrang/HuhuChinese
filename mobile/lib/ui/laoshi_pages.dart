@@ -302,7 +302,12 @@ extension on _LaoshiScreenState {
         Expanded(
           child: SingleChildScrollView(
             controller: _scroll,
-            padding: EdgeInsets.fromLTRB(side, mq.padding.top + 10, side, bottom == null ? mq.padding.bottom + 98 : 20),
+            padding: EdgeInsets.fromLTRB(
+              side,
+              mq.padding.top + 10,
+              side,
+              bottom == null ? (lowRoom(context) ? 16 : mq.padding.bottom + 98) : 20,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

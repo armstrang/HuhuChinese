@@ -161,7 +161,7 @@ pickpic: h3-03:3:ex | 吃中国菜吧，我想吃鱼。 | Chī zhōngguó cài b
 ## h3-04
 scene: h3-04
 cast: ni shiyou
-narr: Kamu sedang di kantor saat kurir menelepon: paketmu sudah sampai, tapi di rumah tidak ada orang. | You're at the office when the courier calls: your package has arrived, but nobody is home. | คุณอยู่ที่บริษัทตอนที่คนส่งของโทรมา บอกว่าพัสดุของคุณมาถึงแล้ว แต่ที่บ้านไม่มีใครอยู่ | Bạn đang ở công ty thì người giao hàng gọi: bưu kiện của bạn đã tới, nhưng ở nhà không có ai.
+narr: Kurir sudah sampai di depan pintu rumahmu dan menelepon: paketmu tiba, tapi di rumah tidak ada orang. | The courier is outside your front door and calls: your package has arrived, but nobody is home. | คนส่งของมาถึงหน้าประตูบ้านคุณแล้วโทรมา บอกว่าพัสดุมาถึงแล้ว แต่ที่บ้านไม่มีใครอยู่ | Người giao hàng đã tới trước cửa nhà bạn và gọi điện: bưu kiện đã tới, nhưng ở nhà không có ai.
 task: Minta kurir menaruh barangnya di depan pintu. | Ask the courier to leave it at the door. | ขอให้คนส่งของวางของไว้หน้าประตู | Nhờ người giao hàng để đồ trước cửa.
 try: 请把东西放在门口。 | Qǐng bǎ dōngxi fàng zài ménkǒu. | Tolong taruh barangnya di depan pintu. | Please leave it at the door. | ช่วยวางของไว้หน้าประตูนะ{KRAPQ} | Anh để đồ trước cửa giúp tôi nhé.
 kw: 把 东西 放 门口

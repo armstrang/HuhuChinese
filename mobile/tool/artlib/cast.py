@@ -37,7 +37,7 @@ CAST.update({
     "girl": dict(name="", skin="#E7B48A", hair="#3A2A24", top=PINK, bottom=INDIGO, shoe=SEAL, h=.6),
 })
 # 你 (the learner): a faceless ink figure, four looks per gender (Me.art = ni-<g><look>); the learner picks one.
-# Skin tones and clothes differ on purpose and stay apart from the named five. PENDING-JOSH: the eight looks.
+# Skin tones and clothes differ on purpose and stay apart from the named five.
 NI_LOOKS = {
     "ni-m0": dict(name="你", skin="#E8BE98", hair="#2A2220", top="#6E8B74", bottom="#3B3533", shoe=INK, h=1.0),
     "ni-m1": dict(name="你", skin="#C68E64", hair="#1E1714", top=OCHRE, bottom=INDIGO, shoe=WHITE, h=1.02),
