@@ -1,8 +1,8 @@
 # Handover: Huhu Chinese
 
-Entry point for an agent picking up this repo with no earlier context. Updated 25 Dec 2026 against `main` (`3f5d05f`,
-after PR #30–#34). For full architecture and design invariants, read [`CLAUDE.md`](CLAUDE.md). Where `HANDOVER.md` and
-`CLAUDE.md` disagree, check the code.
+Entry point for an agent picking up this repo with no earlier context. Updated 25 Dec 2026 against `main` (after PR #30–#44).
+For full architecture and design invariants, read [`CLAUDE.md`](CLAUDE.md). Where `HANDOVER.md` and `CLAUDE.md`
+disagree, check the code.
 
 - App: **Huhu Chinese**, Flutter (Dart) Android app for HSK 1–6 Mandarin (plus BCT business Chinese and HSKK speaking).
   Package `com.armstrang.xueci` (never changes). Free, no ads, no account, no server.
@@ -18,16 +18,27 @@ after PR #30–#34). For full architecture and design invariants, read [`CLAUDE.
 | Version | `mobile/pubspec.yaml` **`2.1.0+2000`** (unreleased; contains six-stage lessons, Content 3.0, `voice-pack-v7`, `shadow-pack-v1`) |
 | Latest release | **v2.0.9** (18 Dec 2026; v2.0.8 on 17 Dec) |
 | Progress schema | `xc_schema` = **4** (`mobile/lib/data/store.dart`, migration step `word_moves.dart`) |
-| Latest CI on `main` | Flutter run 194 (`3f5d05f`): `assets`, `pub`, `analyze` (0 issues), `test` (2,034 passed), `golden` (43 passed), `compile` + `:app:testDebugUnitTest` all **success**; `apk` skipped (`[no alpha]`) |
+| Latest CI on `main` | Parallel 7-shard `Flutter` CI (~14–15 min): `assets`, `pub`, `analyze` (0 issues), `test` (2,050+ passed across 7 shards), `golden` (43 passed), `compile` + `ktunit` (8 Kotlin JUnit 4 suites) all **success**; `apk` skipped (`[no alpha]`) |
+| Fast PR CI | `PR check` (`.github/workflows/pr-check.yml`, ~55s): `flutter analyze --no-fatal-infos` + `tool/test_android_logic.sh` |
 | Drive sync | Works in the GitHub APK and in the Play version (confirmed 22 Dec 2026) |
 
 Recent milestones already merged on `main`:
-- **PR #30–#31:** Resolved 14 deep audit findings in v2.1.0 (`analyze` clean).
-- **PR #32:** Resolved 35 adversarial audit findings across Android, Drive sync, UI, and curriculum (including the
-  `2026-01-01` vs `1970-01-01` epoch fix for both Android home-screen widgets).
-- **PR #33–#34:** Accessibility/touch-target polish (48 dp `writeAction`/`mapBtn`, `Press` button role, `_ReachBox`
-  ignoring hidden nodes, clamped `LessonPic` dots, dimmed disabled Save), stale `xc_legacy` cleanup, idempotent
-  syllabus migrations, FSRS edge-case tests, and Kotlin JUnit 4 unit tests run automatically in CI.
+- **PR #30–#34:** Resolved 49+ audit findings across v2.1.0, Android epoch fix (`2026-01-01` vs `1970-01-01`),
+  accessibility/48 dp polish, idempotent migrations, FSRS edge tests, and Kotlin JUnit 4 CI integration.
+- **PR #35–#36:** Added `pr-check.yml` (~55s fast PR check), expanded Kotlin JUnit 4 suites to 8, split `run_view.dart`,
+  `paper.dart`, and `stage_flow.dart` via lossless `part`/`part of`, and archived stale handover notes.
+- **PR #38–#40:** Resolved 19 + 61 deep per-file Dart & Android audit findings (including dedicated `ktunit` CI step and
+  `--paginate` alpha tag lookup).
+- **PR #41:** Parallelized `flutter.yml` Flutter tests into 7 shards (`story-a/b/c`, `core-0..3`), cutting CI from ~40 min
+  to ~14–15 min with zero coverage loss and untouched signing/release steps.
+- **PR #42:** Fixed landscape `TabBar2` overlap across all 6 scrollable tab screens (`exam`, `hskk`, `stats`, `laoshi`,
+  `soul`, `list`) with compact 52 dp landscape bar + clipped viewport (`landscape_tabs_test.dart`), polished `Semantics`
+  a11y, aligned `h3-04` 4-language narrative with its courier-at-door art, eliminated cast-name/`pat:` false warnings in
+  `check_content.py`, and cleaned approved `PENDING-JOSH` markers (categories 1–4).
+- **PR #43:** Losslessly split the 3 largest Dart files: `learn.dart` (+ `learn_realms.dart`, `learn_plan.dart`),
+  `app.dart` (+ `app_speech.dart`, `app_platform.dart`), and `hskk.dart` (+ `hskk_run.dart`, `hskk_widgets.dart`).
+- **PR #44:** Added `e2e_simulation_test.dart` (multi-screen E2E journey, 4-language 360×640 1.6× sweep, `HUHU2`
+  backup/Smart Merge idempotency, `VoicePack` & cold-start `TalkNlu` edge cases) and synchronized `HANDOVER.md`.
 
 ## 2. Repo layout & CI workflows
 
@@ -40,7 +51,8 @@ Recent milestones already merged on `main`:
 
 | Workflow (`.github/workflows/`) | Trigger | Purpose |
 |---|---|---|
-| `flutter.yml` | push to `main`, manual | assets, analyze, `tool/test_android_logic.sh`, Flutter tests, goldens, Kotlin compile + `:app:testDebugUnitTest`; output → `ci-out/main`. Builds alpha APK (`v1.0-alpha-N`) only when commit lacks `[no alpha]` |
+| `pr-check.yml` | PRs touching `mobile/**` | Fast ~55s PR gate: `flutter analyze --no-fatal-infos` + `tool/test_android_logic.sh` |
+| `flutter.yml` | push to `main`, manual | 7-shard parallel Flutter tests + assets, analyze, `tool/test_android_logic.sh`, goldens, Kotlin compile + `ktunit` (`:app:testDebugUnitTest`); output → `ci-out/main` (~14–15 min). Builds alpha APK (`v1.0-alpha-N`) only when commit lacks `[no alpha]` |
 | `build-apk.yml` | manual, or `[release final X.Y]` on `main` | official release `vX.Y`: signed APK on GitHub, encrypted Play bundle on `aab-out`. **Only when Josh says so** |
 | `play-test.yml` | manual | Play test bundle `1.0.0-beta.N` artifact |
 | `refresh-goldens.yml` | manual | updates golden reference images on branch `goldens-ref` (never merge `goldens-ref` into `main`) |
@@ -88,24 +100,32 @@ Commit conventions:
     `760ef6b5b8c1c7a74ced8598a9616e930efd0d2b9a25d4da230c66a6a971ce6e`
   - **`shadow-pack-v1.zip`** (Latihan bicara, 954 clips, 8,733,806 bytes):
     `f8ee2ea5c7d05aa429129c53d52e633e549b5e59aa6f1ec586435646333d1538`
+- Approved Play download policy: `:voice_pack` and `:art_pack` fetch quietly on Wi-Fi only with seamless TTS/hanzi
+  fallback; `:asr_pack` shows progress toast + Play confirmation dialog when on metered data.
 - Alpha builds without the pack fall back to TTS; official releases (`VOICE_REQUIRED=1`) fail without it.
 - Offline ASR (`sherpa-onnx` Zipformer2 int8, fetched by `mobile/tool/fetch_sherpa.py`) is delivered as `:asr_pack`
   on-demand in Play bundles (`XC_PLAY=1`) and bundled in sideload/alpha APKs.
 
 ## 6. Automated tests
 
-- **Flutter tests:** 132 test files (2,034 tests passing in CI) + `golden_core_test.dart` (42 reference screens vs
-  branch `goldens-ref`, 0.1% pixel tolerance). Re-run `Refresh goldens` after intentional visual changes.
+- **Flutter tests:** 134 test files (2,050+ tests passing across 7 parallel CI shards, including `landscape_tabs_test.dart`
+  and `e2e_simulation_test.dart`) + `golden_core_test.dart` (43 reference screens vs branch `goldens-ref`, 0.1% pixel
+  tolerance). Re-run `Refresh goldens` after intentional visual changes.
 - **Android pure-Kotlin logic script:** `mobile/tool/test_android_logic.sh` (`BackupInbox`, `DriveRotation`,
   `TalkHypotheses`).
-- **Android Kotlin JUnit 4 tests (`:app:testDebugUnitTest`):** `XueciStreakWidgetTest.kt`, `XueciWordWidgetTest.kt`,
-  `DriveSyncTest.kt`, `VoicePackTest.kt`.
+- **Android Kotlin JUnit 4 tests (`:app:testDebugUnitTest`):** 8 suites — `BackupFileTest.kt`, `DriveSyncTest.kt`,
+  `ReminderTest.kt`, `SpeechEngineTest.kt`, `VoicePackTest.kt`, `XueciStreakWidgetTest.kt`, `XueciWidgetTest.kt`,
+  `XueciWordWidgetTest.kt`.
 
 ## 7. Open steps (non-code)
 
-- **Physical device testing for v2.1.0:** install an alpha build and verify home-screen widgets (rollover + stepping),
-  Drive sync, `voice-pack-v7` / `shadow-pack-v1` audio + TTS fallback, recognizer ding mute, R8 release shrink, and
-  performance on a real phone before building the official release.
+- **5-minute physical device smoke test for v2.1.0 (after building Alpha APK):**
+  1. **Drive sync:** sign in, upload backup, verify Smart Merge without error.
+  2. **Home-screen widgets:** place streak + word widgets, verify stepping and next-day rollover.
+  3. **Audio & offline ASR:** play a chapter dialogue (`voice-pack-v7` / `shadow-pack-v1`) + TTS fallback, test one
+     HSKK/Tiru mic turn with `int8` ASR & verify recognizer ding stays muted.
+  4. **Landscape & feel:** rotate phone on Tests/HSKK/Soul Sea to confirm clean tab bar clearance, check smooth scroll
+     and R8 release stability.
 - **Google Cloud Console / OAuth:** ensure verification is current and remove temporary `XC_KEY_MAKER_TOKEN` secret if
   still present.
 - **Play Console:** confirm Privacy Policy URL is `https://armstrang.github.io/HuhuChinese/privacy/` and Data safety
@@ -116,15 +136,14 @@ Commit conventions:
 ## 8. Known minors & intentional limits
 
 None blocks releasing `v2.1.0`:
-- Landscape tab bar can overlap content on Tests, HSKK, Statistics, Laoshi, Soul Sea, and List.
-- `h3-04` scene art shows a street while the story takes place in an office.
-- 10 hand-written lesson `pat:` lines point above the chapter's level (`check_content.py` lenient warnings).
-- BCT Talk: on slow phones, an answer sent before the talk model finishes loading is scored by rules only.
+- BCT Talk: on slow phones, an answer sent before `talk_model.json` finishes loading is scored by rules only (covered by
+  cold-start fallback test).
 - `Tone Pairs` intentionally excludes 33 neutral-tone (`nt`) words because TTS reads them inconsistently.
-- `HomeTop14` keeps a 42 dp visual capsule to protect 10 active golden tests; `_Reach48` provides a 48×48 dp tap target.
+- `HomeTop14` keeps a 42 dp visual capsule to protect active golden tests; `_Reach48` provides a 48×48 dp tap target.
 - `背` sync limit: an older v2.0.7 phone syncing via Drive with an updated phone shows `4:背` with the old meaning and
   drops `5:背` — advise users to update every device.
 - Thai and Vietnamese texts still benefit from a native-speaker review.
-- `int8` ASR model and some `PENDING-JOSH` content items remain unreviewed on real hardware/by Josh.
+- Remaining `PENDING-JOSH` editorial items: optional review of HSK 1–6 lesson texts (`content/lesson/1..6.txt`) and
+  HSK 4–6 story arcs (`content/story/h4..h6.txt`), plus physical-device test of `int8` ASR.
 
 Older session checkpoints are archived in `docs/archive/`.
