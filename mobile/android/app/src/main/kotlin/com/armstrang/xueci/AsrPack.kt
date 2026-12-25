@@ -124,7 +124,11 @@ class AsrPack(context: Context) {
                 AssetPackStatus.WAITING_FOR_WIFI, AssetPackStatus.REQUIRES_USER_CONFIRMATION -> {
                     onEvent(JSONObject().put("t", "wifi").toString())
                     val act = activity
-                    if (asked || act == null || act.isFinishing) return@post
+                    if (asked) return@post
+                    if (act == null || act.isFinishing || act.isDestroyed) {
+                        finish(m, "fail")
+                        return@post
+                    }
                     asked = true
                     runCatching {
                         m.showConfirmationDialog(act)
@@ -132,7 +136,7 @@ class AsrPack(context: Context) {
                                 if (code != Activity.RESULT_OK) main.post { finish(m, "fail") }
                             }
                             .addOnFailureListener { main.post { finish(m, "fail") } }
-                    }
+                    }.onFailure { finish(m, "fail") }
                 }
                 AssetPackStatus.FAILED, AssetPackStatus.CANCELED -> finish(m, "fail")
                 AssetPackStatus.UNKNOWN -> finish(m, "none")

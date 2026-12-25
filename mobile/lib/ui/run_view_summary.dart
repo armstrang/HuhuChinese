@@ -743,8 +743,12 @@ class _MockRow extends StatelessWidget {
 KeyEventResult runKey(KeyEvent e) {
   if (e is! KeyDownEvent) return KeyEventResult.ignored;
   final R = app.runner;
-  final it = R.run?.cur;
-  if (it == null) return KeyEventResult.ignored;
+  final r = R.run;
+  final it = r?.cur;
+  if (r == null || it == null || r.brk != null) return KeyEventResult.ignored;
+  if (r.mock != null && (!r.mock!.started || !r.mock!.shown.contains(it.part))) {
+    return KeyEventResult.ignored;
+  }
   final k = e.logicalKey;
   final n = k == LogicalKeyboardKey.digit1
       ? 0
@@ -755,7 +759,8 @@ KeyEventResult runKey(KeyEvent e) {
       : k == LogicalKeyboardKey.digit4
       ? 3
       : -1;
-  if (n >= 0 && it.k == 'q' && !it.done && it.q != 'p' && it.q != 'wo' && (it.q != 'lj' || n < 2)) {
+  final optCount = it.q == 'lj' ? 2 : (it.words?.length ?? it.tones?.length ?? 0);
+  if (n >= 0 && it.k == 'q' && !it.done && !const {'p', 'wo', 'u', 'wh'}.contains(it.q) && n < optCount) {
     R.qAnswer(it, n);
     return KeyEventResult.handled;
   }

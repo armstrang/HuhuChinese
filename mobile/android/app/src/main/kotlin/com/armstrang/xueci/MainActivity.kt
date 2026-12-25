@@ -292,7 +292,11 @@ class MainActivity : FlutterActivity() {
                             if (!req.isSuccessful || isFinishing || isDestroyed) {
                                 result.success(false)
                             } else {
-                                rm.launchReviewFlow(this, req.result).addOnCompleteListener { result.success(it.isSuccessful) }
+                                try {
+                                    rm.launchReviewFlow(this, req.result).addOnCompleteListener { result.success(it.isSuccessful) }
+                                } catch (_: Exception) {
+                                    result.success(false)
+                                }
                             }
                         }
                     } catch (_: Exception) {
@@ -311,8 +315,8 @@ class MainActivity : FlutterActivity() {
                 "ttsStatus" -> {
                     val force = call.arguments == true
                     // asked at every speaker tap: a phone without a Mandarin voice must answer "missing" here, so nothing
-                    // starts the engine again (that would answer "init"); onResume looks again after the phone's settings
-                    if (force) speech.refresh(forceRebind = true)
+                    // rebinds the engine (that would reset state to "init"); onResume looks again after the phone's settings
+                    if (force && speech.state == "ready") speech.refresh()
                     result.success(speech.state)
                 }
                 "ttsVoices" -> result.success(speech.voicesJson())

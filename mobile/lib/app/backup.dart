@@ -1287,10 +1287,12 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
   final curN = lm.wMeta != null && lm.wMeta!['n'] is num ? (lm.wMeta!['n'] as num) : 0;
   final curFitValid = lm.wMeta != null &&
       (logUntil == 0 || (logUntil > localLogUntil ? curAt > logUntil : curAt >= localLogUntil));
+  final incFitValid =
+      logUntil == 0 || (logUntil > incLogUntil ? bwmAt > logUntil : bwmAt >= incLogUntil);
   final incFitNewer =
       b.w != null &&
       bwm != null &&
-      bwmAt > logUntil &&
+      incFitValid &&
       (!curFitValid || bwmAt > curAt || (bwmAt == curAt && bwmN > curN));
   // a fit made from a history that was deleted goes with it
   final incFit = logUntil == 0;

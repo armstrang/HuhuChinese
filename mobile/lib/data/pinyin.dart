@@ -269,8 +269,9 @@ String ttsNormalize(String text, {String? pinyin}) {
   final trimmed = text.trim();
   if (trimmed.isEmpty) return '';
   if (pinyin != null && trimmed.runes.length == 1) {
-    final syl = plain(pinyin.split(RegExp(r'[\s/]+')).first);
-    final t = tone(pinyin);
+    final first = pinyin.split(RegExp(r'[\s/]+')).first;
+    final syl = plain(first);
+    final t = tone(first);
     final sub = _polyTts['$trimmed|$syl$t'];
     if (sub != null) return sub;
   }

@@ -123,7 +123,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          last=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq '.[].tag_name' | sed -n 's/^v1\.0-alpha-\([0-9]\+\)$/\1/p' | sort -n | tail -1)
+          last=$(gh api --paginate "repos/${{ github.repository }}/releases?per_page=100" --jq '.[].tag_name' | sed -n 's/^v1\.0-alpha-\([0-9]\+\)$/\1/p' | sort -n | tail -1)
           last=${last:-0}; if [ "$last" -lt 72 ]; then last=72; fi
           echo "ALPHA=$(( last + 1 ))" >> "$GITHUB_ENV"
 
@@ -227,16 +227,21 @@ jobs:
         run: |
           rc=0
           XC_ABIS=arm64-v8a flutter build apk --release --target-platform android-arm64 > ../ci-out/compile.txt 2>&1 || rc=$?
-          if [ "$rc" -eq 0 ]; then
-            echo "=== Kotlin unit tests ===" >> ../ci-out/compile.txt
-            (cd android && ./gradlew :app:testDebugUnitTest --no-daemon) >> ../ci-out/compile.txt 2>&1 || rc=$?
-          fi
           if [ -f build/app/outputs/mapping/release/missing_rules.txt ]; then
             echo "=== R8 missing_rules.txt ===" >> ../ci-out/compile.txt
             cat build/app/outputs/mapping/release/missing_rules.txt >> ../ci-out/compile.txt
           fi
           rm -rf build/app/outputs/flutter-apk
           exit $rc
+
+      - name: Kotlin unit tests
+        id: ktunit
+        if: hashFiles('mobile/pubspec.yaml') != '' && (steps.apk.outputs.built == 'true' || steps.compile.outcome == 'success')
+        continue-on-error: true
+        working-directory: mobile/android
+        run: |
+          echo "=== Kotlin unit tests ===" >> ../../ci-out/compile.txt
+          ./gradlew :app:testDebugUnitTest --no-daemon >> ../../ci-out/compile.txt 2>&1
 
       - name: Summary
         if: always()
@@ -250,6 +255,7 @@ jobs:
             echo "golden: ${{ steps.golden.outputs.state || steps.golden.outcome }}"
             echo "apk: ${{ steps.apk.outcome }}"
             echo "compile: ${{ steps.compile.outcome }}"
+            echo "ktunit: ${{ steps.ktunit.outcome }}"
             if [ -f XueCiMandarin-alpha.apk ]; then
               echo "apk_size: $(ls -lh XueCiMandarin-alpha.apk | awk '{print $5}') ($(stat -c%s XueCiMandarin-alpha.apk) bytes)"
             fi
@@ -270,7 +276,7 @@ jobs:
       # the alpha for testers: only from main and only when everything passed
       - name: Alpha notes
         id: alpha
-        if: github.ref_name == 'main' && steps.assets.outcome == 'success' && steps.analyze.outcome == 'success' && steps.test.outcome == 'success' && steps.golden.outcome != 'failure' && steps.apk.outcome == 'success' && steps.apk.outputs.built == 'true'
+        if: github.ref_name == 'main' && steps.assets.outcome == 'success' && steps.pub.outcome == 'success' && steps.analyze.outcome == 'success' && steps.test.outcome == 'success' && steps.golden.outcome != 'failure' && steps.apk.outcome == 'success' && steps.apk.outputs.built == 'true' && steps.ktunit.outcome == 'success'
         run: |
           test -f XueCiMandarin-alpha.apk
           VER=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' mobile/pubspec.yaml)
@@ -298,5 +304,5 @@ jobs:
           files: XueCiMandarin-alpha.apk
 
       - name: Fail when a step failed
-        if: steps.assets.outcome == 'failure' || steps.pub.outcome == 'failure' || steps.analyze.outcome == 'failure' || steps.test.outcome == 'failure' || steps.golden.outcome == 'failure' || steps.apk.outcome == 'failure' || steps.compile.outcome == 'failure'
+        if: steps.assets.outcome == 'failure' || steps.pub.outcome == 'failure' || steps.analyze.outcome == 'failure' || steps.test.outcome == 'failure' || steps.golden.outcome == 'failure' || steps.apk.outcome == 'failure' || steps.compile.outcome == 'failure' || steps.ktunit.outcome == 'failure'
         run: exit 1

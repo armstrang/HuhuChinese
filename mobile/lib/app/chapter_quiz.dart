@@ -1173,14 +1173,16 @@ class ChapterQuiz {
     final out = <QItem>[];
     for (final e in first.entries.where((e) => !e.value)) {
       final q = items[e.key];
+      final orig = owner?[q] ?? l;
+      l = orig;
       final w = q.w;
       final other = switch (q.kind) {
         QKind.listen => w == null ? null : _mean(w, of: e.key),
         QKind.tone => w == null ? null : (canHear ? _listen(w, true, of: e.key) : _mean(w, of: e.key)),
         QKind.char || QKind.mean => w == null ? null : _word(w, of: e.key),
         QKind.word => w == null ? null : _mean(w, of: e.key),
-        QKind.pattern => _order(text: l.trap?.right, of: e.key),
-        QKind.order => _reply(l.situation, of: e.key),
+        QKind.pattern => _order(text: orig.trap?.right, of: e.key),
+        QKind.order => _reply(orig.situation, of: e.key),
         QKind.story => _order(of: e.key),
         QKind.reply => _order(text: q.task?.model.zh, of: e.key),
         QKind.make || QKind.shadow => null,
@@ -1189,8 +1191,10 @@ class ChapterQuiz {
         QKind.dict || QKind.scene || QKind.msg || QKind.picHear || QKind.notice || QKind.picBuild || QKind.see => null,
         QKind.surprise => _order(text: q.task?.model.zh, of: e.key),
       };
-      out.add(other ?? QItem(q.kind, w: q.w, ask: q.ask, sub: q.sub, say: q.say, opts: q.opts, ans: q.ans,
-          pieces: q.pieces, task: q.task, ok: q.ok, q: q.q, ws: q.ws, parts: q.parts, dk: q.dk, claim: q.claim, why: q.why, clip: q.clip, of: e.key));
+      final next = other ?? QItem(q.kind, w: q.w, ask: q.ask, sub: q.sub, say: q.say, opts: q.opts, ans: q.ans,
+          pieces: q.pieces, task: q.task, ok: q.ok, q: q.q, ws: q.ws, parts: q.parts, dk: q.dk, claim: q.claim, why: q.why, clip: q.clip, of: e.key);
+      if (owner != null) owner![next] = orig;
+      out.add(next);
     }
     items.addAll(out);
     return out;

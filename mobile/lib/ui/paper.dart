@@ -598,7 +598,15 @@ class _PaperState extends State<PaperScreen> {
     _Ph.result => _PaperResult(run: run!, title: paperBct(L) ? (L == 101 ? app.t.ppBctA : app.t.ppBctB) : app.t.mkIntroT(L), onAgain: _again, onRedo: _redo),
   };
 
+  void _clearInputs() {
+    for (final c in _inputs.values) {
+      c.clear();
+    }
+    _ord.clear();
+  }
+
   void _again() {
+    _clearInputs();
     _build();
     setState(() => ph = _Ph.intro);
   }
@@ -607,9 +615,7 @@ class _PaperState extends State<PaperScreen> {
   void _redo() {
     final r = paperRedo(run!);
     if (r == null) return;
-    for (final c in _inputs.values) {
-      c.clear();
-    }
+    _clearInputs();
     run = r..started = true;
     app.inExam = true;
     app.changed();

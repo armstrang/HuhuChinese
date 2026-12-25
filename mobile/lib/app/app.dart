@@ -2056,14 +2056,20 @@ class App extends ChangeNotifier {
     go('list');
   }
 
+  Timer? _wordsTimer;
+
   void syncWords() {
     if (!Native.I.isAndroid) return;
     final l = widgetLevel;
     final k = '$l|$lang|${by(l).length}|${lm.realm()}';
     if (k == _wordsKey) return;
     _wordsKey = k;
+    _wordsTimer?.cancel();
     // a thousand words or more: built after the screen has settled, not inside the Home frame
-    Timer(const Duration(milliseconds: 1500), () => Native.I.setWords(json.encode(wordsPayload())));
+    _wordsTimer = Timer(const Duration(milliseconds: 1500), () {
+      _wordsTimer = null;
+      Native.I.setWords(json.encode(wordsPayload()));
+    });
   }
 
   void changed() {

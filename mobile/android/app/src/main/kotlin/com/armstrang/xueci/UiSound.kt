@@ -36,21 +36,23 @@ class UiSound(context: Context) {
 
     fun warmUp() {
         if (prepared || released) return
-        executor.execute { ensurePrepared() }
+        runCatching { executor.execute { ensurePrepared() } }
     }
 
     fun play(kind: String) {
         if (released || kind.isBlank()) return
-        executor.execute {
-            if (released || isMuted()) return@execute
-            ensurePrepared()
-            val track = tracks[kind] ?: return@execute
-            runCatching {
-                if (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
-                    track.stop()
+        runCatching {
+            executor.execute {
+                if (released || isMuted()) return@execute
+                ensurePrepared()
+                val track = tracks[kind] ?: return@execute
+                runCatching {
+                    if (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                        track.stop()
+                    }
+                    track.reloadStaticData()
+                    track.play()
                 }
-                track.reloadStaticData()
-                track.play()
             }
         }
     }
