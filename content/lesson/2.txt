@@ -1,4 +1,4 @@
-# PENDING-JOSH: Josh reviews HSK 1 (and later 2–3) text in review mode before release.
+# Editorial review completed Dec 2026.
 # Guided lessons, HSK 2 (one block per chapter of the Syllabus Map; format: docs/bab-hidup.md).
 # Story: 你's first term goes on: the city, the class, and the friends (王丹 closest, 苏海蜜, 刘晓露, 艾娜).
 # Mandarin stays inside HSK 1–2 (names of the cast and the block's allow: words aside); try-first tasks stay small.
@@ -54,7 +54,7 @@ mark: 左 | p2 0.361 0.460 0.169 0.169
 mark: 左边 | p2 0.361 0.460 0.169 0.169
 mark: 右 | p3 0.639 0.460 0.169 0.169
 mark: 右边 | p3 0.639 0.460 0.169 0.169
-story: 你是第几次来这儿？ | Nǐ shì dì jǐ cì lái zhèr? | Ini kali keberapa kamu datang ke sini? | How many times have you been here? | คุณมาที่นี่เป็นครั้งที่เท่าไหร่ | Đây là lần thứ mấy bạn đến đây? | A=第一次 | B=第二次 | C=第三次 | A
+story: 你是第几次来这儿？ | Nǐ shì dì jǐ cì lái zhèr? | Ini kali keberapa kamu datang ke sini? | Which time is this for you here? | คุณมาที่นี่เป็นครั้งที่เท่าไหร่ | Đây là lần thứ mấy bạn đến đây? | A=第一次 | B=第二次 | C=第三次 | A
 
 ## h2-02
 scene: h2-02
@@ -99,11 +99,11 @@ mark: 出去 | p2 0.744 0.480 0.244 0.172
 mark: 公交车 | p3 0.347 0.560 0.311 0.172
 mark: 走路 | p3 0.744 0.750 0.089 0.144
 story: 你买了几点的票？ | Nǐ mǎi le jǐ diǎn de piào? | Kamu beli tiket jam berapa? | What time is the ticket you bought? | คุณซื้อตั๋วรอบกี่โมง | Bạn mua vé mấy giờ? | A=上午九点 | B=下午两点 | C=晚上九点 | A
-pickpic: h2-03:4:zh | 好了，这是你们的票。明天早一点儿来车站！ | Hǎo le, zhè shì nǐmen de piào. Míngtiān zǎo yìdiǎnr lái chēzhàn! | A=车站 | B=电影院 | C=超市 | A | Kalimatnya menyebut 车站 (halte); 电影院 dan 超市 tidak disebut. | The line says 车站 (bus stop); 电影院 and 超市 aren't mentioned. | ประโยคพูดถึง 车站 (ป้ายรถ) ไม่ได้พูดถึง 电影院 กับ 超市 | Câu nói có 车站 (bến xe); không nhắc đến 电影院 và 超市.
+pickpic: h2-03:4:zh | 好了，这是你们的票。明天早一点儿来车站！ | Hǎo le, zhè shì nǐmen de piào. Míngtiān zǎo yìdiǎnr lái chēzhàn! | A=车站 | B=电影院 | C=超市 | A | Kalimatnya menyebut 车站 (stasiun); 电影院 dan 超市 tidak disebut. | The line says 车站 (station); 电影院 and 超市 aren't mentioned. | ประโยคพูดถึง 车站 (สถานี) ไม่ได้พูดถึง 电影院 กับ 超市 | Câu nói có 车站 (nhà ga); không nhắc đến 电影院 và 超市.
 
 ## h2-03
 scene: h2-03
-cast: ni liuxiaolu wangdan aina suhaimi
+cast: ni liuxiaolu wangdan aina
 narr: Pulang liburan, kamu, 王丹, 刘晓露 dan 艾娜 mau makan bersama. Kamu menelepon restoran untuk pesan meja. | Back from the holiday, you, 王丹, 刘晓露 and 艾娜 want to eat out. You call a restaurant to book a table. | กลับจากวันหยุด คุณ 王丹 刘晓露 และ 艾娜 อยากกินข้าวด้วยกัน คุณโทรไปจองโต๊ะที่ร้าน | Nghỉ lễ về, bạn, 王丹, 刘晓露 và 艾娜 muốn đi ăn cùng nhau. Bạn gọi điện đặt bàn ở nhà hàng.
 task: Bilang kalian berempat. | Say there are four of you. | บอกว่ามากันสี่คน | Nói nhóm bạn có bốn người.
 try: 我们四个人。 | Wǒmen sì ge rén. | Kami berempat. | There are four of us. | เรามากันสี่คน{KRAP} | Chúng tôi bốn người.
@@ -123,7 +123,7 @@ reply: 晚上七点。那儿的鱼很好吃！ | Wǎnshang qī diǎn. Nàr de y�
 rkw: 晚上 鱼
 new: 这位是谁？你给我们介绍一下吧！ | Zhè wèi shì shéi? Nǐ gěi wǒmen jièshào yíxià ba! | Ini siapa? Kenalkan ke kami dong! | Who's this? Introduce us! | คนนี้คือใคร แนะนำให้เรารู้จักหน่อยสิ | Vị này là ai? Bạn giới thiệu cho tụi mình đi!
 nkw: 这位 是
-nreply: 这位是我的朋友王丹，他也学汉语。 | Zhè wèi shì wǒ de péngyou Wáng Dān, tā yě xué Hànyǔ. | Ini temanku 王丹, dia juga belajar bahasa Mandarin. | This is my friend 王丹. He studies Chinese too. | คนนี้คือเพื่อนของเรา 王丹 เขาก็เรียนภาษาจีนเหมือนกัน | Đây là bạn mình, 王丹, cậu ấy cũng học tiếng Trung.
+nreply: 这位是我的朋友艾娜，她也学汉语。 | Zhè wèi shì wǒ de péngyou Ài Nà, tā yě xué Hànyǔ. | Ini temanku 艾娜, dia juga belajar bahasa Mandarin. | This is my friend 艾娜. She studies Chinese too. | คนนี้คือเพื่อนของเรา 艾娜 เธอก็เรียนภาษาจีนเหมือนกัน | Đây là bạn mình, 艾娜, bạn ấy cũng học tiếng Trung.
 pair: 位 个
 pair: 姓 叫
 see: 2 | 我们四个人，七点到。 | 我们三个人，七点到。 | 我们四个人，九点到。 | Di gelembungnya ada empat orang dan jam tujuh. | The bubble shows four people and seven o'clock. | ในบอลลูนมีสี่คนกับเวลาเจ็ดโมง | Trong bóng thoại có bốn người và bảy giờ.
@@ -293,7 +293,7 @@ pickpic: h2-18:3:zh | 这个药三十块。让他多喝水，多休息。 | Zhè
 
 ## h2-07
 scene: h2-07
-cast: ni aina
+cast: ni aina liuxiaolu
 narr: Rambutmu sudah panjang. 艾娜 mengajakmu ke salon dekat kampus, lalu potongannya selesai. | Your hair has grown long. 艾娜 takes you to a salon near campus, and now the cut is done. | ผมของคุณยาวแล้ว 艾娜 พาไปร้านตัดผมใกล้มหาวิทยาลัย ตอนนี้ตัดเสร็จแล้ว | Tóc bạn đã dài. 艾娜 dẫn bạn đến tiệm cắt tóc gần trường, giờ đã cắt xong.
 task: Bilang kamu mau lihat dulu hasilnya. | Say you'd like to have a look first. | บอกว่าขอดูผลก่อน | Nói bạn muốn xem thử trước.
 try: 好，我看看！ | Hǎo, wǒ kànkan! | Oke, aku lihat dulu! | OK, let me take a look! | ได้{KRAP} ขอ{PHOM}ดูหน่อย | Được, để tôi xem thử!
@@ -308,7 +308,7 @@ pat: 2-004
 make: Kamu belum tahu harganya. Tanya dulu sebentar. | You don't know the price. Ask about it first. | คุณยังไม่รู้ราคา ถามดูก่อน | Bạn chưa biết giá. Hỏi thử trước đã. | 我问问。 ; 我去问问。 ; 我问问吧。
 make: Sambil menunggu, ajak 艾娜 jalan-jalan sebentar. | While you wait, suggest a little walk with 艾娜. | ระหว่างรอ ชวน 艾娜 ไปเดินเล่นสักหน่อย | Trong lúc đợi, rủ 艾娜 đi dạo một chút. | 我们走走吧。 ; 我们去走走吧。
 trap: overgen | 我看看一下。 | 我看看。 | Kata kerja ganda (看看) sudah berarti "sebentar", jangan tambah 一下. | A doubled verb (看看) already means "a little", so drop 一下. | กริยาซ้ำ (看看) มีความหมายว่า "สักหน่อย" อยู่แล้ว ไม่ต้องเติม 一下 | Động từ lặp (看看) đã có nghĩa "một chút", đừng thêm 一下.
-msg: aina | 你的头发怎么样？我想看看！ | Nǐ de tóufa zěnmeyàng? Wǒ xiǎng kànkan! | Rambutmu gimana? Aku mau lihat! | How's your hair? I want to see! | ฉัน{NAI}เป็นไงบ้าง ฉันอยากดู | Tóc bạn thế nào rồi? Mình muốn xem!
+msg: liuxiaolu | 你的头发怎么样？我想看看！ | Nǐ de tóufa zěnmeyàng? Wǒ xiǎng kànkan! | Rambutmu gimana? Aku mau lihat! | How's your hair? I want to see! | ผมของ{NAI}เป็นไงบ้าง ฉันอยากดู | Tóc bạn thế nào rồi? Mình muốn xem!
 reply: 很不错！明天上课你看看吧。 | Hěn búcuò! Míngtiān shàngkè nǐ kànkan ba. | Bagus kok! Besok di kelas kamu lihat sendiri ya. | Pretty good! Have a look tomorrow in class. | ดีมากเลย พรุ่งนี้ตอนเรียนดูเองนะ | Đẹp lắm! Mai lên lớp bạn xem nhé.
 rkw: 不错 看看
 new: 我也想洗洗头，你等等我，好吗？ | Wǒ yě xiǎng xǐxi tóu, nǐ děngdeng wǒ, hǎo ma? | Aku juga mau keramas, tunggu aku sebentar ya? | I want to get my hair washed too. Can you wait for me a bit? | ฉันก็อยากสระผมด้วย รอฉันแป๊บนึงได้ไหม | Mình cũng muốn gội đầu, bạn đợi mình một chút nhé?
@@ -380,7 +380,7 @@ mark: 篮球 | p2 0.444 0.310 0.094 0.094
 mark: 打 | p2 0.444 0.310 0.094 0.094
 story: 一个月多少钱？ | Yí ge yuè duōshao qián? | Sebulan berapa? | How much is it for a month? | เดือนหนึ่งราคาเท่าไหร่ | Một tháng bao nhiêu tiền? | A=一百元 | B=两百元 | C=三百元 | B
 pickpic: h2-10:2:zh | 早上七点到晚上十点。你今天想游泳吗？ | Zǎoshang qī diǎn dào wǎnshang shí diǎn. Nǐ jīntiān xiǎng yóuyǒng ma? | A=游泳 | B=跳舞 | C=足球 | A | Kalimatnya menyebut 游泳 (berenang); 跳舞 dan 足球 tidak disebut. | The line says 游泳 (swim); 跳舞 and 足球 aren't mentioned. | ประโยคพูดถึง 游泳 (ว่ายน้ำ) ไม่ได้พูดถึง 跳舞 กับ 足球 | Câu nói có 游泳 (bơi lội); không nhắc đến 跳舞 và 足球.
-pickpic: h2-10:1:zh | 这儿可以跑步，也可以游泳。一个月两百块。 | Zhèr kěyǐ pǎobù, yě kěyǐ yóuyǒng. Yí gè yuè liǎng bǎi kuài. | A=跑步 | B=跳舞 | C=篮球 | A | Kalimatnya menyebut 跑步 (lari (olahraga)); 跳舞 dan 篮球 tidak disebut. | The line says 跑步 (jog); 跳舞 and 篮球 aren't mentioned. | ประโยคพูดถึง 跑步 (วิ่งออกกำลังกาย) ไม่ได้พูดถึง 跳舞 กับ 篮球 | Câu nói có 跑步 (chạy bộ); không nhắc đến 跳舞 và 篮球.
+pickpic: h2-10:1:zh | 这儿可以跑步，也可以游泳。一个月两百块。 | Zhèr kěyǐ pǎobù, yě kěyǐ yóuyǒng. Yí gè yuè liǎng bǎi kuài. | A=跑步 | B=跳舞 | C=篮球 | A | Kalimatnya menyebut 跑步 (lari olahraga); 跳舞 dan 篮球 tidak disebut. | The line says 跑步 (jog); 跳舞 and 篮球 aren't mentioned. | ประโยคพูดถึง 跑步 (วิ่งออกกำลังกาย) ไม่ได้พูดถึง 跳舞 กับ 篮球 | Câu nói có 跑步 (chạy bộ); không nhắc đến 跳舞 và 篮球.
 
 ## h2-09
 scene: h2-09
@@ -400,7 +400,7 @@ make: Tanya 艾娜: mau teh atau kopi? | Ask 艾娜 if she wants tea or coffee. 
 make: Bilang Sabtu atau Minggu, dua-duanya bisa. | Say Saturday or Sunday, either works for you. | บอกว่าวันเสาร์หรือวันอาทิตย์ก็ได้ทั้งนั้น | Nói thứ Bảy hay Chủ nhật đều được. | 星期六或者星期天都可以。 ; 星期六或者星期天，都可以。
 trap: choice | 你喝茶或者咖啡？ | 你喝茶还是咖啡？ | Di pertanyaan, "atau" = 还是; 或者 untuk kalimat biasa. | In a question, "or" is 还是; 或者 is for statements. | ในคำถาม "หรือ" ใช้ 还是 ส่วน 或者 ใช้ในประโยคบอกเล่า | Trong câu hỏi, "hay" là 还是; 或者 dùng trong câu kể.
 msg: liuxiaolu | 票我已经在网上买好了！我们在电影院门口见？ | Piào wǒ yǐjīng zài wǎngshàng mǎi hǎo le! Wǒmen zài diànyǐngyuàn ménkǒu jiàn? | Tiketnya sudah kubeli online! Kita ketemu di depan bioskop? | I've already bought the tickets online! Meet at the cinema entrance? | ฉันซื้อตั๋วออนไลน์แล้วนะ เจอกันหน้าโรงหนังไหม | Mình mua vé trên mạng rồi! Gặp nhau ở cửa rạp nhé?
-reply: 好！我六点半到门口。 | Hǎo! Wǒ liù diǎn bàn dào ménkǒu. | Oke! Aku sampai di depan jam setengah tujuh. | OK! I'll be at the entrance at 6:30. | โอเค เราจะไปถึงหน้าโรงหนังหกโมงครึ่ง | Được! Sáu rưỡi mình tới cửa.
+reply: 好！我五点半到门口。 | Hǎo! Wǒ wǔ diǎn bàn dào ménkǒu. | Oke! Aku sampai di depan jam setengah enam. | OK! I'll be at the entrance at 5:30. | โอเค เราจะไปถึงหน้าโรงหนังห้าโมงครึ่ง | Được! Năm rưỡi mình tới cửa.
 rkw: 好 门口
 new: 你想喝奶茶还是咖啡？我去买。 | Nǐ xiǎng hē nǎichá háishi kāfēi? Wǒ qù mǎi. | Kamu mau teh susu atau kopi? Aku yang beli. | Milk tea or coffee? I'll go and get it. | {NAI}อยากดื่มชานมหรือกาแฟ ฉันไปซื้อให้ | Bạn muốn uống trà sữa hay cà phê? Mình đi mua.
 nkw: 想 喝
