@@ -8,7 +8,7 @@
 | the clips (`voice-pack-v7.zip` and the Latihan bicara `shadow-pack-v1.zip`, both in Play pack `:voice_pack`) | made by `mobile/tool/make_voice.py` from `content/speak/daily_talk.json` and `mobile/tool/make_shadow_voice.py` from `content/shadow/shadow.json` | ours | the dialogue texts are ours; the app's licence screen lists Kokoro (`mobile/assets/legal/licenses.txt`) |
 
 Voices (Josh, 11 Dec 2026): Kokoro speaker id @ speed — 王丹 76 @0.95, 刘晓露 8 @0.95, 苏海蜜 85 @1.0, 郑西莫 68 @0.9,
-艾娜 23 @1.0. Who speaks which dialogue: `voices.tsv` (PENDING-JOSH).
+艾娜 23 @1.0. Who speaks which dialogue: `voices.tsv`.
 
 Credits shown in the app (About → Licences, `mobile/assets/legal/licenses.txt`) and in `NOTICE` at the repo root: Kokoro-82M v1.1-zh by hexgrad
 (Apache 2.0, Mandarin training data provided by LongMaoData) and sherpa-onnx (Apache 2.0). Every voice used (cast, 室友 and

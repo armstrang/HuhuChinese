@@ -1,5 +1,4 @@
-# The fixed cast of the chapter dialogues, lessons and stories (docs/bab-hidup.md; names and genders by Josh).
-# PENDING-JOSH: the roles below are a proposal (Ultra Prompt doc 5.3); Josh approves or changes them.
+# The fixed cast of the chapter dialogues, lessons and stories (docs/bab-hidup.md; names, genders and roles approved by Josh).
 # Everyone else (teacher, waiter, landlord…) stays unnamed, so these five stay the centre.
 # id | hanzi | pinyin | gender m/f | role id | role en | role th | role vi | look (for the art)
 huhu | 虎虎 | Hǔhu | - | narator, anak harimau | narrator, a tiger cub | ผู้เล่าเรื่อง ลูกเสือ | người kể chuyện, hổ con | tiger cub, 王 on forehead

@@ -1,6 +1,6 @@
 """The ink-and-seal palette and the small drawing helpers every picture uses.
 
-Style (PENDING-JOSH: the 10 style samples in /mnt/project-files/huhu-art/samples/ wait for Josh's yes):
+Style (ink and seal, approved):
 cream paper, dark ink lines with round caps, flat fills from the app's palette, dot eyes, no text in a picture.
 """
 

@@ -1,7 +1,7 @@
 # Who speaks each chapter dialogue (made by mobile/tool/make_voice.py --map, then edited by hand).
 # A chapter dialogue with a friend, classmate, flatmate or the manager is spoken by that cast member; a stranger
 # (doctor, clerk, landlord …) is an unnamed role, role:<hanzi>:<m|f>, with a voice outside the cast (make_voice
-# ROLE_VOICES). Dialogues in no chapter follow the role rules. PENDING-JOSH: Josh checks.
+# ROLE_VOICES). Dialogues in no chapter follow the role rules.
 # talkId | counterpart cast id | learner cast id | role (en, for reading only)
 h1-01 | wangdan | ni | New classmate
 h1-02 | role:服务员:f | ni | Restaurant server

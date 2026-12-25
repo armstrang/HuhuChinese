@@ -565,17 +565,20 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
         alignment: Alignment.centerLeft,
         child: Padding(
           padding: const EdgeInsets.only(bottom: 10, right: 32),
-          child: GestureDetector(
-            onTap: canToggleTr
-                ? () => setState(() {
-                    if (_peekedMsgs.contains(idx)) {
-                      _peekedMsgs.remove(idx);
-                    } else {
-                      _peekedMsgs.add(idx);
-                    }
-                  })
-                : null,
-            child: Glass(
+          child: Semantics(
+            button: canToggleTr,
+            toggled: canToggleTr ? showTr : null,
+            child: GestureDetector(
+              onTap: canToggleTr
+                  ? () => setState(() {
+                      if (_peekedMsgs.contains(idx)) {
+                        _peekedMsgs.remove(idx);
+                      } else {
+                        _peekedMsgs.add(idx);
+                      }
+                    })
+                  : null,
+              child: Glass(
               radius: 20,
               padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
               child: Row(
@@ -608,6 +611,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                   ),
                 ],
               ),
+            ),
             ),
           ),
         ),

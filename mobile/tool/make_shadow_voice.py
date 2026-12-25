@@ -6,7 +6,7 @@ content/shadow/clips.tsv, so nothing is mapped here. The sound is made exactly a
 (mobile/tool/make_voice.py `Maker`: Kokoro v1.1-zh, each sentence on its own, Opus mono 24 kbps WebM, −18 LUFS,
 never pitch-shifted, read back by the offline zipformer, a clip that does not read back made again in other ways).
 The speakers are unnamed people (a mum, a shopkeeper, friends); children and teenagers use the same adult voices,
-since Kokoro has no child voice (PENDING-JOSH, as in the doc).
+since Kokoro has no child voice (as noted in docs/shadow-voice-pack.md).
 
 Usage (repo root):
   python3 mobile/tool/make_shadow_voice.py --check      shadow.json and clips.tsv agree (no deps)

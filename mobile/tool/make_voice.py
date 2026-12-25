@@ -13,7 +13,7 @@ Audio: Opus mono 24 kbps in WebM, 24 kHz. Each sentence is spoken on its own (it
 trimmed, 0.32 s between sentences, highpass 70 Hz, loudness −18 LUFS. Never pitch-shifted.
 
 Who speaks: content/story/voices.tsv (talkId | counterpart cast id | learner cast id), made by `--map` from each
-dialogue's role with the rules in `role_voice` below (PENDING-JOSH: Josh reviews the mapping). The learner is always
+dialogue's role with the rules in `role_voice` below. The learner is always
 `ni` (你, the person using the app, Josh Dec 2026), who has no voice; a counterpart line must not hold a 你 token
 ({ME} {TA} {GUO}), since the pack cannot know the learner's name or country.
 
@@ -56,13 +56,13 @@ CAST_VOICE = {
     'zhengximo': (68, 0.9),
     'aina': (23, 1.0),
     # 你's flatmate (室友): unnamed, the same gender as 你, so every line has a male and a female clip
-    # (<name>-m, <name>-f). PENDING-JOSH: the two voices (not one of the cast's).
+    # (<name>-m, <name>-f). Two voices distinct from the fixed cast.
     'shiyou-m': (60, 1.0),
     'shiyou-f': (40, 1.0),
 }
 # strangers (a doctor, a clerk, a landlord …) are unnamed roles, never one of the cast: voices.tsv names them
 # role:<hanzi>:<m|f> (the hanzi is the name the lesson shows), and they speak with one of these voices, picked by the
-# role's hanzi so one role keeps its voice. PENDING-JOSH: Josh hears them (none is a cast voice).
+# role's hanzi so one role keeps its voice (none is a cast voice).
 ROLE = re.compile(r'^role:([\u4e00-\u9fff]+):([mf])$')
 ROLE_VOICES = {
     'm': [(64, 1.0), (72, 0.95), (94, 1.0)],
@@ -113,7 +113,7 @@ MALE = re.compile(r'\b(he|him|man|male|boy|father|dad|uncle)\b', re.I)
 
 
 def role_voice(role_en, alt):
-    """The counterpart's cast voice for a role text (PENDING-JOSH: rules proposed, Josh reviews voices.tsv).
+    """The counterpart's cast voice for a role text (approved rules in voices.tsv).
     manager/boss-like → 郑西莫; a friend, neighbour, acquaintance or a classmate/colleague (no woman stated) → 王丹,
     the learner's close friend, so he is heard most; a woman peer → 刘晓露; roommate → 室友 (你's flatmate, same gender as 你); everyone else (staff,
     clerks, service) → 刘晓露 / 艾娜 alternating.
@@ -164,7 +164,7 @@ def make_map(talks):
         f.write('# Who speaks each chapter dialogue (made by mobile/tool/make_voice.py --map, then edited by hand).\n'
                 '# A chapter dialogue with a friend, classmate, flatmate or the manager is spoken by that cast member; a stranger\n'
                 '# (doctor, clerk, landlord …) is an unnamed role, role:<hanzi>:<m|f>, with a voice outside the cast (make_voice\n'
-                '# ROLE_VOICES). Dialogues in no chapter follow the role rules. PENDING-JOSH: Josh checks.\n'
+                '# ROLE_VOICES). Dialogues in no chapter follow the role rules.\n'
                 '# talkId | counterpart cast id | learner cast id | role (en, for reading only)\n')
         for r in rows:
             f.write(' | '.join(r) + '\n')
