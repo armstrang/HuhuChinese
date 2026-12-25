@@ -234,7 +234,7 @@ extension LMPlan on LM {
     final next = st.i < 3 ? math.max(0, (st.total * tt[st.i] - done).ceil()) : 0;
     return {
       'rate': rate,
-      'LM.week': jsRound(rate * 7),
+      'week': jsRound(rate * 7),
       'next': next,
       'need': st.need,
       'dNext': rate > 0 && next != 0 ? (next / rate).ceil() : null,
