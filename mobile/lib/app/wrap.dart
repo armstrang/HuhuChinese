@@ -10,7 +10,7 @@ library;
 
 import 'dart:math' as math;
 
-import '../engine/learn.dart' show Json, LM;
+import '../engine/learn.dart' show Json, LM, LMRealms, LMPlan;
 import '../engine/model.dart' show LogE;
 import 'app.dart';
 

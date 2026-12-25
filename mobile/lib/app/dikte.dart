@@ -13,7 +13,7 @@ import 'package:flutter/services.dart' show AssetBundle;
 
 import '../data/pinyin.dart';
 import '../data/words.dart';
-import '../engine/learn.dart' show LM;
+import '../engine/learn.dart' show LM, LMRealms, LMPlan;
 import 'app.dart';
 import 'daily_talk.dart';
 import 'practice_grade.dart';

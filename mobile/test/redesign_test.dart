@@ -7,7 +7,7 @@ import 'package:xueci/app/laoshi_coach.dart';
 import 'package:xueci/app/laoshi_coach_i18n.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/data/words.dart';
-import 'package:xueci/engine/learn.dart' show LM;
+import 'package:xueci/engine/learn.dart' show LM, LMRealms, LMPlan;
 import 'package:xueci/engine/model.dart' show LogE;
 import 'package:xueci/ui/hskk.dart' show hskkHubMode;
 import 'package:xueci/ui/bct_study.dart';

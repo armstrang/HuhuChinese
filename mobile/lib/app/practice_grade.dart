@@ -5,7 +5,7 @@ library;
 import 'dart:math' as math;
 
 import '../data/words.dart';
-import '../engine/learn.dart' show Ans, LM;
+import '../engine/learn.dart' show Ans, LM, LMRealms, LMPlan;
 
 /// Again, Hard, Good (the engine's grades 1–3; Easy is never given here)
 enum Grade { again, hard, good }

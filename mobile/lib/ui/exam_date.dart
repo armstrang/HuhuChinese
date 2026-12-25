@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../app/haptics.dart';
-import '../engine/learn.dart' show LM;
+import '../engine/learn.dart' show LM, LMRealms, LMPlan;
 import 'kit.dart';
 import 'sheet.dart';
 import 'theme.dart';

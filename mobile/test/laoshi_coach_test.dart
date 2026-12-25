@@ -13,7 +13,7 @@ import 'package:xueci/app/native.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/data/bct.dart';
 import 'package:xueci/data/words.dart';
-import 'package:xueci/engine/learn.dart' show LM;
+import 'package:xueci/engine/learn.dart' show LM, LMRealms, LMPlan;
 import 'package:xueci/engine/model.dart' show LogE;
 import 'package:xueci/ui/bct_study.dart';
 import 'package:xueci/ui/shell.dart';

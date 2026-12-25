@@ -51,8 +51,10 @@ import 'wrap.dart';
 import 'talk/model.dart';
 import 'talk/nlu.dart';
 import 'talk/sound.g.dart';
+export '../engine/learn.dart' show LMMock, LMOptimizer, LMRealms, LMPlan;
 
-export '../engine/learn.dart' show LMMock, LMOptimizer;
+part 'app_speech.dart';
+part 'app_platform.dart';
 
 late App app;
 
@@ -827,410 +829,29 @@ class App extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------------------------------------------------------------- speech
-  bool get ttsOK => Native.I.ttsState == 'ready';
-  bool canSpeak() => Native.I.isAndroid || Native.off && _ttsTest;
   bool _ttsTest = false;
-  set ttsTest(bool v) => _ttsTest = v;
 
   /// Active utterance tag while TTS is speaking, so speaker buttons highlight and allow tap-to-stop.
   final ValueNotifier<String?> activeTts = ValueNotifier(null);
   List<TtsVoiceInfo> ttsVoices = const [];
 
-  Future<List<TtsVoiceInfo>> loadTtsVoices() async {
-    ttsVoices = await Native.I.ttsVoices();
-    notifyListeners();
-    return ttsVoices;
-  }
-
-  void setTtsRate(double rate) {
-    final clamped = rate.clamp(0.65, 1.25).toDouble();
-    if ((ttsRate - clamped).abs() < 0.005) return;
-    ttsRate = clamped;
-    saveUI();
-    notifyListeners();
-  }
-
-  /// the phone's Mandarin voices as people: women, men, others (tts_voices.dart)
-  List<TtsPerson> get voicePeople => ttsPeople(ttsVoices);
-
-  /// a voice's name as people read it: Woman 1, Man 2 …
-  String ttsVoiceLabel(String? id) {
-    if (id == null || id.isEmpty || id == 'system' || id.startsWith('neural:')) return t.ttsVoiceDef;
-    final k = voiceKey(id);
-    final who = voicePeople.where((x) => x.key == k).firstOrNull;
-    if (who == null) return t.ttsVoiceDef;
-    final base = switch (who.sex) {
-      VoiceSex.woman => t.ttsVoiceF1,
-      VoiceSex.man => t.ttsVoiceM1,
-      VoiceSex.other => dna.voiceOther1,
-    };
-    return base.replaceFirst('1', '${who.no}');
-  }
-
-  Future<void> setTtsVoice(String? name, {bool silent = false}) async {
-    final clean = (name != null && name.isNotEmpty && name != 'system' && !name.startsWith('neural:'))
-        ? name
-        : null;
-    ttsVoice = clean;
-    saveUI();
-    if (Native.I.isAndroid) {
-      await Native.I.ttsSetVoice(clean);
-      // which one speaks now has changed: the simulations' second voice is chosen beside it
-      await loadTtsVoices();
-    }
-    notifyListeners();
-    if (!silent) {
-      speakText('你好，欢迎练习中文。', id: '_voice_preview');
-    }
-  }
-
-  /// Speaks Mandarin text with normalization, polyphonic disambiguation (when [pinyin] is provided),
-  /// and multi-segment natural pauses for dialogues and long passages.
-  /// [pitch]: 1 = the voice as it is (the HSK simulation's 男 lower, 女 higher)
-  bool speakText(String text, {String? pinyin, double? rate, bool slow = false, String? id, double pitch = 1.0}) {
-    final raw = text.trim();
-    if (raw.isEmpty || !canSpeak()) return false;
-    final segs = ttsSegments(raw, pinyin: pinyin);
-    if (segs.isEmpty) return false;
-    final r = (rate ?? (slow ? math.max(0.6, ttsRate * 0.72) : ttsRate)).clamp(0.55, 1.35);
-    final key = id ?? raw;
-    activeTts.value = key;
-    if (segs.length > 1) {
-      Native.I.speakSegments(segs, rate: r, pauseMs: slow ? 460 : 320, id: key, pitch: pitch);
-    } else {
-      Native.I.speak(segs.first, rate: r, id: key, pitch: pitch);
-    }
-    return true;
-  }
-
-  void stopSpeaking() {
-    activeTts.value = null;
-    for (final f in _scripts.values.toList()) {
-      f('stop', const {});
-    }
-    Native.I.stopSpeaking();
-  }
-
   /// the recordings playing now (by id): their event handlers
   final _scripts = <String, void Function(String kind, Map ev)>{};
-
-  /// Plays a recording (the simulations' listening, HSKK prompts) as ONE native queue, so no line can cut off
-  /// another and the engine keeps the time; completes once its last line has been said, or it was stopped or
-  /// replaced. [onRow] hears the row of each line as it starts. Off Android it completes at once.
-  Future<void> sayScript(List<TtsLine> lines, {required String id, void Function(int row)? onRow, double? rate}) {
-    if (!canSpeak() || lines.isEmpty) return Future.value();
-    final r = (rate ?? ttsRate).clamp(0.55, 1.35).toDouble();
-    final out = <Map<String, Object?>>[];
-    var chars = 0, gaps = 0;
-    for (final l in lines) {
-      final segs = ttsSegments(l.text);
-      for (var j = 0; j < segs.length; j++) {
-        final g = j == segs.length - 1 ? l.gapMs : 320;
-        out.add({'t': segs[j], 'p': l.pitch, if (l.voice != null) 'v': l.voice, 'g': g, 'r': l.row});
-        chars += segs[j].runes.length;
-        gaps += g;
-      }
-    }
-    if (out.isEmpty) return Future.value();
-    _scripts.remove(id)?.call('stop', const {});
-    final done = Completer<void>();
-    Timer? guard;
-    late final void Function(String, Map) handler;
-    void end() {
-      if (done.isCompleted) return;
-      guard?.cancel();
-      if (identical(_scripts[id], handler)) _scripts.remove(id);
-      if (activeTts.value == id && !_scripts.containsKey(id)) activeTts.value = null;
-      done.complete();
-    }
-
-    handler = (kind, ev) {
-      if (kind == 'start') {
-        final row = ev['row'];
-        if (row is num) onRow?.call(row.toInt());
-      } else if (kind == 'done' || kind == 'error' || kind == 'stop') {
-        end();
-      }
-    };
-    _scripts[id] = handler;
-    activeTts.value = id;
-    if (Native.off) {
-      scheduleMicrotask(end);
-      return done.future;
-    }
-    // only for an event that never came: about two characters a second at this speed, the silences, and some slack
-    guard = Timer(Duration(milliseconds: (chars / (2.0 * r) * 1000).round() + gaps + 12000), end);
-    unawaited(Native.I.speakScript(out, rate: r, id: id));
-    return done.future;
-  }
-
-  TtsVoiceInfo? get _mainVoice => ttsVoices.where((v) => v.active).firstOrNull;
-
-  /// the voice the man speaks with in a recording, or null = the main voice: the learner's pick ([ttsVoiceM]) when the
-  /// phone still has it offline, else on 'auto' the first man's voice on the phone (offline only); with none, another
-  /// voice as good as the main one that is not known to be a woman's
-  String? get otherVoice {
-    if (ttsVoiceM == 'same') return null;
-    final now = _mainVoice;
-    final offline = ttsVoices.where((v) => !v.builtin && v.offline);
-    if (ttsVoiceM != 'auto') {
-      return offline.any((v) => v.name == ttsVoiceM) && ttsVoiceM != now?.name ? ttsVoiceM : null;
-    }
-    if (now == null || voiceSex(now.name) == VoiceSex.man) return null;
-    final man = _offlineOf(VoiceSex.man, now);
-    if (man != null) return man;
-    final c = offline
-        .where((v) => !v.active && v.locale == now.locale && v.quality >= now.quality && voiceSex(v.name) == VoiceSex.other)
-        .toList();
-    return c.isEmpty ? null : c.first.name;
-  }
-
-  /// the voice the woman speaks with in a recording, or null = the main voice: only when the main voice is a man's
-  String? get womanVoice {
-    final now = _mainVoice;
-    if (ttsVoiceM == 'same' || now == null || voiceSex(now.name) != VoiceSex.man) return null;
-    return _offlineOf(VoiceSex.woman, now);
-  }
-
-  /// the first offline voice of [s] on the phone, one of the main voice's accent first
-  String? _offlineOf(VoiceSex s, TtsVoiceInfo now) {
-    final all = voicePeople.where((x) => x.sex == s && x.voice.offline && !x.voice.active).toList();
-    return (all.where((x) => x.voice.locale == now.locale).firstOrNull ?? all.firstOrNull)?.voice.name;
-  }
-
-  /// what Settings shows for the man's voice: the pick, or on 'auto' the voice found (or "one voice")
-  String ttsManLabel() {
-    if (ttsVoiceM == 'same') return t.ttsManSame;
-    final v = otherVoice;
-    final name = v == null ? t.ttsManOne : ttsVoiceLabel(v);
-    return ttsVoiceM == 'auto' ? '${t.ttsManAuto} · $name' : name;
-  }
-
-  /// sets the man's voice for the simulations and plays a short dialogue with it
-  void setTtsVoiceM(String v) {
-    ttsVoiceM = v;
-    saveUI();
-    notifyListeners();
-    final m = otherVoice;
-    unawaited(
-      sayScript([
-        TtsLine('您好，请问您贵姓？', gapMs: 600, voice: womanVoice),
-        TtsLine('我姓王，很高兴认识您。', voice: m),
-      ], id: '_voice_pair'),
-    );
-  }
-
-  /// Hints upcoming Mandarin card/quiz items to the native speech bridge (currently a no-op for system TTS).
-  void prefetchSpeech(Iterable<({String text, String? pinyin})> items, {double? rate}) {
-    if (!Native.I.isAndroid || !ttsOK) return;
-    final out = <String>[];
-    for (final it in items) {
-      final raw = it.text.trim();
-      if (raw.isEmpty) continue;
-      final segs = ttsSegments(raw, pinyin: it.pinyin);
-      for (final s in segs) {
-        if (s.isNotEmpty && !out.contains(s)) out.add(s);
-        if (out.length >= 4) break;
-      }
-      if (out.length >= 4) break;
-    }
-    if (out.isEmpty) return;
-    final r = (rate ?? ttsRate).clamp(0.55, 1.35);
-    unawaited(Native.I.ttsPrefetch(out, rate: r));
-  }
-
-  /// Plays a crisp offline synthesized UI sound cue (tick, ok, combo, done, flip) when UI sound effects are enabled.
-  void playSfx(String kind) {
-    if (!sfx || !Native.I.isAndroid) return;
-    unawaited(Native.I.playSfx(kind));
-  }
-
-  void setSfx(bool on) {
-    if (sfx == on) return;
-    sfx = on;
-    saveUI();
-    notifyListeners();
-    if (on) playSfx('ok');
-  }
 
   // ---------------------------------------------------------------- speaking practice
   /// the phone has a speech recognizer (asked once at start)
   bool canListen = false;
   CharSounds? _sounds;
-  CharSounds get sounds => _sounds ??= CharSounds(vocab.data);
 
   /// the microphone was allowed (asked once at start, then on each try)
   bool micOK = false;
   bool _micDenied = false;
 
-  /// the microphone was refused and has not worked since (a lesson then lets the learner go on without it)
-  bool get micBlocked => _micDenied && !micOK;
-
-  void micPermissionDenied() {
-    micOK = false;
-    toast(t.spkDenied, 5000);
-    if (_micDenied) Future.delayed(const Duration(milliseconds: 1400), Native.I.openAppSettings);
-    _micDenied = true;
-    notifyListeners();
-  }
-
-  /// a page that prepares a speaking exercise: Android's question, or the app's settings once it no longer asks
-  Future<void> askMic() async {
-    final again = _micDenied;
-    micOK = await Native.I.micRequest();
-    if (micOK) {
-      _micDenied = false;
-    } else {
-      if (again) unawaited(Native.I.openAppSettings());
-      _micDenied = true;
-    }
-    notifyListeners();
-  }
-
-  /// the phone's own recognizer is missing: get the offline one ready, else the app that brings one
-  Future<void> addRecognizer() async {
-    await prepareSpeech();
-    canListen = await Native.I.canListen();
-    if (!canListen) unawaited(Native.I.openUrl('https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox'));
-    notifyListeners();
-  }
-
-  /// back from the phone's settings: what was allowed or installed there counts at once
-  Future<void> recheckSpeech() async {
-    if (!Native.I.isAndroid) return;
-    final mic = await Native.I.micGranted(), ear = await Native.I.canListen();
-    if (mic == micOK && ear == canListen) return;
-    micOK = mic;
-    canListen = ear;
-    if (mic) _micDenied = false;
-    notifyListeners();
-  }
-
   Future<String>? _speechPrep;
-
-  /// readies the offline speech model when a speaking screen opens (v2.0.6): from Google Play it is downloaded the
-  /// first time, with its progress on a notice; then it is loaded, never at app start. Calls during one prepare
-  /// share it. 'ready', 'none' (the phone's own recognizer is used) or 'fail'.
-  Future<String> prepareSpeech() {
-    if (!Native.I.isAndroid) return Future.value('none');
-    final running = _speechPrep;
-    if (running != null) return running;
-    final f = _speechPrep = _prepareSpeech();
-    f.whenComplete(() {
-      if (identical(_speechPrep, f)) _speechPrep = null;
-    });
-    return f;
-  }
-
-  /// [prepareSpeech] for a recording already made: waits at most [max]. While Play still downloads the model (or
-  /// waits for Wi-Fi) the recording goes to the phone's own recognizer instead, never to a screen stuck on sending
-  /// (QA audit 14 Dec). 'wait' = not ready in time.
-  Future<String> speechReadyWithin([Duration max = const Duration(seconds: 15)]) =>
-      prepareSpeech().timeout(max, onTimeout: () => 'wait');
-
-  Future<String> _prepareSpeech() async {
-    var shown = false; // this prepare put up a notice
-    Timer? slow;
-    // QA retest 15 Dec: one keyed notice, updated in place and taken down (also from the queue) once ready, so a
-    // queued "downloading" line never shows for a minute after the model is there
-    void show(String msg, int ms) {
-      toast(msg, ms, 'asr');
-      shown = true;
-    }
-
-    Native.I.asrEv = (ev) {
-      switch (ev['t']) {
-        case 'dl':
-          slow?.cancel();
-          show(t.spkPrepDl((ev['v'] as num?)?.toInt() ?? 0), 60000);
-        case 'wifi':
-          slow?.cancel();
-          show(t.spkPrepWifi, 8000);
-        case 'load':
-          // loading takes about a second: say so only when it takes longer
-          slow ??= Timer(const Duration(milliseconds: 700), () => show(t.spkPrep, 15000));
-      }
-    };
-    final r = await Native.I.asrPrepare();
-    slow?.cancel();
-    Native.I.asrEv = null;
-    dropToast('asr');
-    if (r == 'fail' && shown) toast(t.spkPrepFail, 4000);
-    if (r == 'ready' && !canListen) {
-      canListen = true;
-      notifyListeners();
-    }
-    return r;
-  }
-
-  /// listens once inside the app and marks [target]; [onEvent] gets the loudness and what was heard so far.
-  /// Falls back to the phone's recognizer window when the phone can't listen inside apps. null when stopped/cancelled.
-  Future<SpeakResult?> hear(String target, {void Function(Map ev)? onEvent, int limitMs = 15000, List<String> hotwords = const []}) async {
-    final hw = hotwords.isNotEmpty ? hotwords : [target];
-    final h = await listenRaw(onEvent: onEvent, limitMs: limitMs, hotwords: hw);
-    if (h == null) return null;
-    return scoreSpeech(target, h, spk, sounds);
-  }
-
-  /// listens once inside the app: the recognizer's guesses (best first), [] when nothing was heard, null when
-  /// cancelled/paused or listening isn't possible (no permission, no recognizer: the learner was told)
-  Future<List<String>?> listenRaw({
-    void Function(Map ev)? onEvent,
-    int limitMs = 15000,
-    bool conversation = false,
-    List<String> hotwords = const [],
-  }) async {
-    activeTts.value = null;
-    // the model may still be downloading or loading: wait for it, unless the learner stops first
-    if (Native.I.isAndroid) {
-      final prep = await Native.I.untilListenStop(prepareSpeech());
-      if (prep == null) return null;
-    }
-    Native.I.listenEv = onEvent;
-    var h = await Native.I.listenIn(limitMs: limitMs, conversation: conversation, hotwords: hotwords);
-    Native.I.listenEv = null;
-    if (h != null && h.length == 1 && h.first == 'denied') {
-      micPermissionDenied();
-      return null;
-    }
-    if (h != null && h.length == 1 && h.first == '!') h = await Native.I.listen(t.spkPrompt);
-    // null means the session was explicitly cancelled or paused (e.g. app backgrounded): do not score as silence.
-    if (h == null) return null;
-    if (h.length == 1 && h.first == '!') {
-      canListen = false;
-      toast(t.spkNone, 5000);
-      notifyListeners();
-      return null;
-    }
-    if (!micOK) {
-      micOK = true;
-      notifyListeners();
-    }
-    return h;
-  }
 
   // ---------------------------------------------------------------- Talk NLU (lazy-loaded once off UI thread)
   TalkNlu? _talkNlu;
   Future<TalkNlu>? _talkNluFuture;
-
-  /// the talk model has been read (or failed to read): an answer is scored as it will be from now on
-  bool get talkNluReady => _talkNlu != null;
-
-  Future<TalkNlu> loadTalkNlu() {
-    if (_talkNlu != null) return Future.value(_talkNlu!);
-    return _talkNluFuture ??= () async {
-      TalkModel? model;
-      try {
-        // not kept in the asset cache: read once, and a cached load that never finished cannot hold the next one
-        final raw = await bundle.loadString('assets/data/talk_model.json', cache: false);
-        model = await Isolate.run(() => TalkModel.fromJson(raw, soundFrom, soundTo));
-      } catch (_) {
-        model = null;
-      }
-      return _talkNlu = TalkNlu(model: model);
-    }();
-  }
 
   // ---------------------------------------------------------------- the grammar book (grammar.dart, v1.6)
   GBook? gram;
@@ -1239,16 +860,6 @@ class App extends ChangeNotifier {
   late GProg gprog;
   late BProg bprog;
   String bctBook = 'a'; // the BCT level (book A or B): one choice for Home, the Chapter Map and the practice
-
-  /// the BCT level picked on Home or on the Chapter Map
-  void setBctBook(String bk) {
-    bctBook = bk == 'b' ? 'b' : 'a';
-    note['sy_bct'] = bctBook;
-    saveNote();
-    saveUI();
-    changed();
-  }
-
 
   /// v14 商海: practise one building (topic) of the book; the BCT study screen takes it on its next build (not saved)
   String? bctPendingTopic;
@@ -1266,97 +877,13 @@ class App extends ChangeNotifier {
   String? bctPendingWeak;
   late GPractice gpr;
 
-  Future<void> _initGram({bool lazy = false}) async {
-    gprog = GProg(store, lm);
-    bprog = BProg(store, lm);
-    if (!lazy) {
-      await ensureGram();
-      if (lm.bct == null) await ensureBct();
-      if (study == 'bct' && lm.bct == null) study = 'hsk';
-    }
-  }
-
   bool _gramFailed = false;
   bool _bctFailed = false;
-  bool get gramLoading => gram == null && !_gramFailed;
-  bool get bctLoading => lm.bct == null && !_bctFailed;
-
-  Future<GBook?> ensureGram() {
-    if (gram != null) return Future.value(gram);
-    return _gramFut ??= () async {
-      try {
-        final g = await GBook.load(bundle, vocab);
-        if (vocab.band) g.addBand(sealedX['gram'] as List?, vocab);
-        gram = g;
-        _gramFailed = false;
-        if (g.levelsOf(gramBook).isEmpty) gramBook = 'h3';
-        gpr = GPractice(lm, g);
-        lm.grammarFirst = (pool, l) => gramFirst(g, pool, l);
-        notifyListeners();
-        return g;
-      } catch (_) {
-        gram = null;
-        _gramFailed = true;
-        _gramFut = null;
-        notifyListeners();
-        return null;
-      }
-    }();
-  }
-
-  Future<BctBank?> ensureBct() {
-    if (lm.bct != null) return Future.value(lm.bct);
-    return _bctFut ??= () async {
-      try {
-        final b = await BctBank.load(bundle);
-        lm.bct = b;
-        _bctFailed = false;
-        notifyListeners();
-        return b;
-      } catch (_) {
-        _bctFailed = true;
-        _bctFut = null;
-        notifyListeners();
-        return null;
-      }
-    }();
-  }
 
   int _profileGeneration = 0;
   DailyBank? dailyTalk;
   Future<DailyBank?>? _dailyTalkFut;
   bool dailyTalkActive = false;
-
-  Future<DailyBank?> ensureDailyTalk() {
-    if (dailyTalk != null) return Future.value(dailyTalk);
-    final generation = _profileGeneration;
-    return _dailyTalkFut ??= () async {
-      try {
-        final b = await DailyBank.load(bundle, fill: Me.filler(this).fillTree);
-        if (generation != _profileGeneration) return await ensureDailyTalk();
-        dailyTalk = b;
-        notifyListeners();
-        return b;
-      } catch (_) {
-        if (generation != _profileGeneration) return ensureDailyTalk();
-        _dailyTalkFut = null;
-        notifyListeners();
-        return null;
-      }
-    }();
-  }
-
-  /// 你's profile changed: the dialogues and lesson blocks are read again with the new name, gender and country
-  void refillMe() {
-    _profileGeneration++;
-    dailyTalk = null;
-    _dailyTalkFut = null;
-    LessonBook.reset();
-    notifyListeners();
-  }
-
-  /// the levels the grammar book shows (the advanced band as one level 7, after the gate)
-  List<int> get gramLevels => gram?.levelsOf(gramBook) ?? const [];
 
   /// the point the grammar screen opens on (null: the level's list), and the level shown
   String? gramPoint;
@@ -1365,41 +892,13 @@ class App extends ChangeNotifier {
 
   // ---------------------------------------------------------------- HSKK (hskk.dart)
   SpkLog spkLog = SpkLog(null);
-  void _recordSpeaking(void Function(SpkLog) replay) {
-    store.pendingAnswers?.add(() {
-      replay(spkLog);
-      saveSpk();
-    });
-  }
-
-  void saveSpk() => store.set('xc_spk', spkLog.j);
-  void setSpkLog(Map<String, dynamic> j) {
-    spkLog = SpkLog(j, journal: _recordSpeaking);
-    saveSpk();
-  }
 
   SpkBank? spkBank;
 
   /// the HSK simulation from the written bank (ui/paper.dart): the level being sat
   int paperL = 3;
-  void startPaper(int l) {
-    paperL = l;
-    go('paper');
-    cameFrom['paper'] = 'exam';
-  }
-  Future<SpkBank> loadSpk() async => spkBank ??= await SpkBank.load(bundle, vocab);
 
-  /// the HSKK levels open to this learner: Dasar at HSK 1–3, then one more with each HSK level
-  int get hkOpenTo => hkOpen(lm.baseLevel());
-
-  /// what an HSKK run should do when its screen opens: practice of one part, or a mock test
-  ({int lv, String k, bool mock})? hkRun;
   String hkFrom = 'hskk'; // where an HSKK run goes back to
-  void startHk(int lv, {String k = '', bool mock = false}) {
-    hkRun = (lv: lv, k: k, mock: mock);
-    if (screen != 'hkrun') hkFrom = screen == 'exam' ? 'exam' : 'hskk';
-    go('hkrun');
-  }
 
   // ---------------------------------------------------------------- navigation
   final List<VoidCallback> beforeShow = [];
@@ -1844,103 +1343,11 @@ class App extends ChangeNotifier {
   final DriveSyncController driveSync = DriveSyncController();
   int _lastDirtySig = -1;
 
-  // A phone-local retry hint in the existing notes file. Never include it
-  // in the cloud payload or the signature (that would retrigger uploads).
-  bool get pendingDriveWrite => note['drivePending'] == true;
-  void setPendingDriveWrite(bool pending) {
-    if (pending == pendingDriveWrite) return;
-    if (pending) {
-      note['drivePending'] = true;
-    } else {
-      note.remove('drivePending');
-    }
-    store.set('xc_note', note);
-  }
-
-  int driveSig() => Object.hash(store.progressVer, _noteProgress);
-
-  /// Marks Google Drive sync dirty when local progress changed (no-op when disconnected).
-  void noteDriveDirty() {
-    if (!driveSync.state.connected) return;
-    final sig = driveSig();
-    if (sig != _lastDirtySig) {
-      _lastDirtySig = sig;
-      driveSync.markDirty(this);
-    }
-  }
-
-  /// the progress [sig] that just reached Google Drive (what the sync itself merged in is not new progress)
-  void driveSynced(int sig) => _lastDirtySig = sig;
-
-  int nowMs() => lm.now() * 60000 + fsrs.epochMs;
-  int practisedN([Map<String, List<num>>? st]) =>
-      (st ?? lm.stats).values.where((e) => e.length > 1 && e[0] + e[1] > 0).length;
-  /// the last backup: a saved or shared file (`xc_bk`) or, while connected, the last Google Drive sync
-  int bkLastAt() {
-    final t = store.get('xc_bk', 0);
-    final f = t is num && t.isFinite && t > 0 ? t.toInt() : 0;
-    final ds = driveSync.state;
-    return ds.connected && ds.lastSyncMs > f ? ds.lastSyncMs : f;
-  }
-
-  int? bkAge() {
-    final t = bkLastAt();
-    return t > 0 ? ((nowMs() - t) / 864e5).floor() : null;
-  }
-
-  /// worth a reminder: some real progress, and no backup yet or the last one is over a month old (a quiet dot)
-  bool bkDue() {
-    final a = bkAge();
-    return practisedN() >= 30 && (a == null || a > 30);
-  }
-
-  void bkNoted() {
-    store.set('xc_bk', nowMs());
-    notifyListeners();
-  }
-
   // ---------------------------------------------------------------- daily reminder (Android)
   bool canRemind = false;
   Map<String, dynamic> rem = {'on': false, 'h': 19, 'm': 0};
-  void loadRem() {
-    final r = store.get('xc_rem', {});
-    if (r is Map) {
-      rem = {
-        'on': r['on'] == true,
-        'h': r['h'] is num ? (r['h'] as num).toInt() : 19,
-        'm': r['m'] is num ? (r['m'] as num).toInt() : 0,
-      };
-    }
-  }
 
   String _remKey = '';
-  String remBody() {
-    final p = memo('plan', () => lm.plan()), g = lm.goal;
-    final min = math.max(5, p.minutes);
-    return g != null && g['t'] != 'none'
-        ? t.remGoal(min, g['t'] == 'exam' ? t.gExamChip(g['lv'], dateS(g['date'] as String)) : 'HSK ${g['lv']}')
-        : t.remFree(min);
-  }
-
-  void syncReminder() {
-    if (!canRemind) return;
-    final o = {
-      'on': rem['on'] == true,
-      'h': rem['h'],
-      'm': rem['m'],
-      'title': t.remTitle,
-      'body': remBody(),
-      'channel': t.remChannel,
-    };
-    final k = json.encode(o);
-    if (k == _remKey) return;
-    _remKey = k;
-    Native.I.setReminder(o);
-  }
-
-  void syncRest() {
-    if (Native.I.isAndroid) Native.I.setRestDays(lm.rest);
-  }
 
   // ---------------------------------------------------------------- the home-screen widget (Android)
   String _widgetLast = '';
@@ -1956,163 +1363,17 @@ class App extends ChangeNotifier {
     '#ff8f78',
     '#a7b4dc',
   ];
-  String cardColour(int r) => r < 1 ? cardC[0] : (r > 9 || (r > 6 && !band) ? '#e6c36a' : cardC[r]);
-
-  /// ready-made text for the widget (it cannot run the app's code): sent only when something changed
-  void syncWidget(String today) {
-    if (!Native.I.isAndroid) return;
-    final r = lm.realm();
-    final p = realmPct(r);
-    final st = realmStage(r);
-    final k = memo('streak', lm.streak);
-    final adv = memo('advStats', () => AdvStats.compute(lm));
-    final spk = SpeakingCopy(lang);
-    final wCycle = spk.wWeekDays;
-    final o = {
-      'r': rn[r],
-      'py': rpy[r],
-      'm': L10.text(t.realmM[r]) + (r > 0 ? ' · ${realmHSK(r)}' : ''),
-      'p': r > 0 ? p.clamp(0, 100) : 0,
-      's': r > 0 && st != null ? '${sn[st.i]} ${L10.text(t.stageM[st.i])} · $p%' : t.rLine0,
-      'tl': t.planT,
-      't': plainText(today).trim(),
-      'd': t.strDays(fmt(k.days)),
-      'lit': k.today,
-      'c': cardColour(r),
-      'go': t.todoGo, // v14: the widget's Start (opens today's practice)
-      // Study streak widget payload
-      'streak': adv.currentStreak,
-      'best': adv.bestStreak,
-      'litDay': adv.todayEpochDay,
-      'week': [for (final d in adv.weekStrip) d.state],
-      'weekLbl': [for (final d in adv.weekStrip) wCycle[(d.isoWeekday - 1).clamp(0, 6)]],
-      'wCycle': wCycle,
-      'stUnit': spk.wStreakUnit,
-      'stLit': spk.wStreakLit,
-      'stRisk': spk.wStreakRisk,
-      'stZero': spk.wStreakZero,
-      'stBest': spk.wStreakBest(adv.bestStreak),
-    };
-    final j = json.encode(o);
-    if (j != _widgetLast) {
-      _widgetLast = j;
-      Native.I.setWidget(o);
-    }
-    syncWords();
-  }
 
   /// v1.4 the word widget (XueciWordWidget.kt): every word of the realm's HSK level, in list order, with the study
   /// language's meaning and sentence translation. Sent only when the level, the language or the words change; the
   /// widget keeps its own place (unit, word) on the phone.
   String _wordsKey = '';
-  int get widgetLevel {
-    final r = lm.realm();
-    return r < 1 ? 1 : realmLv(r);
-  }
-
-  Map<String, Object?> wordsPayload() {
-    final r = lm.realm();
-    final l = widgetLevel;
-    final t = this.t;
-    return {
-      'l': l,
-      'r': rs[r.clamp(0, rs.length - 1)],
-      'u': t.unit,
-      'us': t.uS,
-      'lb': [t.wPrevU, t.wNextU, t.wPrevW, t.wNextW],
-      'w': [
-        for (final d in by(l)) [d.u, d.h, d.s.join(' '), [for (final x in d.s) tone(x)].join(), m(d), d.z, tr(d)],
-      ],
-    };
-  }
-
-  /// the word widget opened a word: its level and unit in the List, the word found by its hanzi
-  void openWidgetWord(String id) {
-    // the practice it asks for is already on the screen
-    if (id == '!session' && screen == 'session' && runner.run?.cur != null) return;
-    // a test, a lesson or a talk is on its way: ask before it is dropped (audit, 24 Dec 2026)
-    final ask = askBusy;
-    if (ask == null || !ask(() => _openWidgetWord(id))) _openWidgetWord(id);
-  }
-
-  /// set by the screens: true when something is under way and the learner is being asked (then [go] runs on their yes)
-  bool Function(VoidCallback go)? askBusy;
-
-  void _openWidgetWord(String id) {
-    // v14: the realm widget's Start
-    if (id == '!session') {
-      if (bctMode) setStudy('hsk');
-      go('home');
-      startSession(false);
-      return;
-    }
-    final d = vocab.idx[id];
-    if (d == null || !vocab.levels.contains(d.l)) return;
-    level = d.l;
-    unitBy[d.l] = d.u;
-    q = d.h;
-    shown = 60;
-    saveUI();
-    go('list');
-  }
-
-  void syncWords() {
-    if (!Native.I.isAndroid) return;
-    final l = widgetLevel;
-    final k = '$l|$lang|${by(l).length}|${lm.realm()}';
-    if (k == _wordsKey) return;
-    _wordsKey = k;
-    // a thousand words or more: built after the screen has settled, not inside the Home frame
-    Timer(const Duration(milliseconds: 1500), () => Native.I.setWords(json.encode(wordsPayload())));
-  }
-
-  void changed() {
-    noteDriveDirty();
-    notifyListeners();
-  }
 
   /// The engine's views of the data (soul, streak, stability, advice…) cost real time on a phone, and several screens
   /// and rebuilds ask for the same ones. They are kept while progress data, minute, TTS state, and band are unchanged.
   final Map<String, Object?> _memo = {};
   int _memoVer = -1, _memoMin = -1;
   bool _memoTts = false, _memoBand = false;
-
-  /// v14 Home: the words that are due now, most faded first (the chips under today's card)
-  List<Word> dueWords(int n) => memo('dueW$n', () {
-    final t = lm.now(), r = lm.dr();
-    final l = <(double, Word)>[];
-    lm.mem.forEach((id, e) {
-      final d = lm.idx[id];
-      if (d == null) return;
-      final rr = lm.rEff(id, e, t);
-      if (rr < r) l.add((rr, d));
-    });
-    l.sort((a, b) => a.$1.compareTo(b.$1));
-    return [for (final x in l.take(n)) x.$2];
-  });
-
-  /// Memory is short: the engine's views are worked out again when next asked for.
-  void forgetViews() => _memo.clear();
-
-  /// The app came back: a new time zone (R9) starts the engine's views afresh.
-  void followTimeZone() {
-    if (lm.refreshTz()) _memo.clear();
-  }
-
-  T memo<T>(String key, T Function() f) {
-    final v = store.progressVer, m = lm.now(), ts = ttsOK, bd = band;
-    if (v != _memoVer || m != _memoMin || ts != _memoTts || bd != _memoBand) {
-      _memo.clear();
-      _memoVer = v;
-      _memoMin = m;
-      _memoTts = ts;
-      _memoBand = bd;
-    }
-    if (_memo.containsKey(key)) return _memo[key] as T;
-    final r = f();
-    _memo[key] = r;
-    return r;
-  }
 
   /// Counts every app state change; screens listen directly without triggering Theme InheritedWidget broadcasts.
   int tick = 0;

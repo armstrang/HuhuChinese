@@ -3,7 +3,7 @@
 library;
 
 import '../data/words.dart';
-import '../engine/learn.dart' show LM;
+import '../engine/learn.dart' show LM, LMRealms, LMPlan;
 import 'app.dart';
 
 class Distinct {

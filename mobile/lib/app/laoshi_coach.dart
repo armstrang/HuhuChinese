@@ -16,7 +16,7 @@ import 'dart:math' as math;
 import '../data/bct.dart';
 import '../data/pinyin.dart';
 import '../data/words.dart';
-import '../engine/learn.dart' show LM;
+import '../engine/learn.dart' show LM, LMRealms, LMPlan;
 import '../engine/model.dart' show Item, LogE;
 import 'app.dart';
 import 'bct_engine.dart';
