@@ -94,7 +94,10 @@ class _ShadowingState extends State<ShadowingScreen> {
     return true;
   }
 
+  int _gen = 0;
+
   Future<void> _buildRound() async {
+    final gen = ++_gen;
     app.stopSpeaking();
     if (!widget.bctOnly) {
       final pool = [
@@ -124,7 +127,7 @@ class _ShadowingState extends State<ShadowingScreen> {
     if (bank == null) {
       setState(() => _loading = true);
       bank = await app.ensureBct();
-      if (!mounted) return;
+      if (!mounted || gen != _gen) return;
     }
     final list = bank?.by[book] ?? const [];
     final pool = [

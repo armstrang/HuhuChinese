@@ -27,13 +27,15 @@ class _QViewState extends State<_QView> {
       it.q != 'u' &&
       !MediaQuery.accessibleNavigationOf(context);
 
+  Timer? _sayTimer;
+
   @override
   void initState() {
     super.initState();
     final it = widget.it;
     if (it.q == 'l' && !it.heard && app.ttsOK && widget.r.mock == null) {
       it.heard = true;
-      Timer(const Duration(milliseconds: 250), () {
+      _sayTimer = Timer(const Duration(milliseconds: 250), () {
         if (mounted && !it.done) speak(it.d.h);
       });
     }
@@ -41,6 +43,7 @@ class _QViewState extends State<_QView> {
 
   @override
   void dispose() {
+    _sayTimer?.cancel();
     _in.dispose();
     _focus.dispose();
     super.dispose();
@@ -627,7 +630,7 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
     case 'ls' || 'lt':
       c.addAll([lead(q == 'ls' ? t.qHeard : t.qHeardT), Center(child: _Play(it, d.z))]);
     case 'lj':
-      final x = it.words?.first ?? d;
+      final x = (it.words != null && it.words!.isNotEmpty) ? it.words!.first : d;
       c.addAll([
         lead(t.qJudge),
         Center(child: _Play(it, d.z)),

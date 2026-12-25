@@ -132,7 +132,7 @@ class CollectionRow extends StatelessWidget {
         children: [
           row(
             label: t.rwT,
-            sub: title != null
+            sub: (title != null && rwById[title] != null)
                 ? '${t.rwRowSub(app.rw.count, rwDefs.length)} · ${rwById[title]!.zh}'
                 : t.rwRowSub(app.rw.count, rwDefs.length),
             lead: Stack(

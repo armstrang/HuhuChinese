@@ -283,7 +283,7 @@ class _RecapState extends State<RecapScreen> {
                     Text(
                       names.isEmpty
                           ? app.t.wrStart
-                          : (then == null ? names.first : '${names.first}, ${d.then('${then[0].toLowerCase()}${then.substring(1)}')}'),
+                          : (then == null || then.isEmpty ? names.first : '${names.first}, ${d.then('${then[0].toLowerCase()}${then.substring(1)}')}'),
                       style: F.s(17, w: FontWeight.w800, c: p.fg, h: 1.35),
                     ),
                   ],

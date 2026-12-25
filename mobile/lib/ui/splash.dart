@@ -116,8 +116,13 @@ class _SplashState extends State<Splash> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     // a replay sets these before it builds the opening; only a cold start changes them here
-    if (splashOrb.value != 0) splashOrb.value = 0;
-    if (sky.rise.value != 0) sky.rise.jump(0);
+    if (splashOrb.value != 0 || sky.rise.value != 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (splashOrb.value != 0) splashOrb.value = 0;
+        if (sky.rise.value != 0) sky.rise.jump(0);
+      });
+    }
   }
 
   @override

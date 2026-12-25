@@ -198,7 +198,7 @@ class WrapBook {
     // the week of 28 December is not summed yet and its days were missing (audit, 24 Dec 2026)
     final cur = weekOf(lm.today());
     if (cur >= from && cur <= to && !_w.containsKey('$cur')) out.add(_running(cur));
-    out.sort((x, y) => (x['from'] as num).compareTo(y['from'] as num));
+    out.sort((x, y) => (x['from'] as num? ?? 0).compareTo(y['from'] as num? ?? 0));
     return out;
   }
 

@@ -1507,7 +1507,7 @@ class _Stamp extends StatelessWidget {
         stamped,
         const SizedBox(height: 3),
         FadeTransition(
-          opacity: CurvedAnimation(parent: t, curve: const Interval(.3, .6)),
+          opacity: t.drive(CurveTween(curve: const Interval(.3, .6))),
           child: Text(
             ok ? app.t.zhOk : app.t.zhNg,
             maxLines: 1,

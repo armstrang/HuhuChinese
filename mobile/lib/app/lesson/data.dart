@@ -383,14 +383,17 @@ class LessonBook {
     final c = cur;
     if (c != null) return Future.value(c);
     return _loading ??= () async {
-      Object? f(Object? o) => fill == null ? o : fill(o);
-      final raw = f(await _read(bundle, 'assets/data/lesson.json'));
-      final b = LessonBook(parseBlocks(raw), parseStories(f(await _read(bundle, 'assets/data/story.json'))), {
-        for (final x in (raw is Map && raw['pics'] is List ? raw['pics'] as List : const [])) if (x is num) x.toInt(),
-      });
-      cur = b;
-      _loading = null;
-      return b;
+      try {
+        Object? f(Object? o) => fill == null ? o : fill(o);
+        final raw = f(await _read(bundle, 'assets/data/lesson.json'));
+        final b = LessonBook(parseBlocks(raw), parseStories(f(await _read(bundle, 'assets/data/story.json'))), {
+          for (final x in (raw is Map && raw['pics'] is List ? raw['pics'] as List : const [])) if (x is num) x.toInt(),
+        });
+        cur = b;
+        return b;
+      } finally {
+        _loading = null;
+      }
     }();
   }
 

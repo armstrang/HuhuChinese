@@ -154,6 +154,8 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     if (Native.I.talkAudioDone == _onTalkAudioDone) Native.I.talkAudioDone = null;
     app.talkActive = false;
     WidgetsBinding.instance.removeObserver(this);
+    _playClock?.cancel();
+    _playClock = null;
     if (_audioReview) _clearAudio();
     if (_listening && !_recording) Native.I.listenStop();
     app.stopSpeaking();
@@ -895,13 +897,16 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
 
   late PracticeLevel _pickLv = app.bctBook == 'b' ? PracticeLevel.b : PracticeLevel.a;
 
+  bool _bctTried = false;
+
   /// shadowing BCT sentences: the book, today's sentence of it, the microphone that starts a round
   List<Widget> _bctShadow(Th th) {
     final p = th.p;
     final t = app.t;
     final spk = SpeakingCopy(app.lang);
     final bank = app.lm.bct;
-    if (bank == null) {
+    if (bank == null && !_bctTried) {
+      _bctTried = true;
       app.ensureBct().then((_) {
         if (mounted) setState(() {});
       });
@@ -1124,7 +1129,8 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     };
     bool ok(Part x) => x.got >= x.max * .7;
     final got = r.parts.where(ok).length;
-    final miss = [...r.parts.where((x) => !ok(x))]..sort((a, b) => (a.got / a.max).compareTo(b.got / b.max));
+    final miss = [...r.parts.where((x) => !ok(x))]
+      ..sort((a, b) => (a.max == 0 ? 0.0 : a.got / a.max).compareTo(b.max == 0 ? 0.0 : b.got / b.max));
     final low = [...r.terms.where((x) => x.score < 8)]..sort((a, b) => a.score - b.score);
     void sayTerm(TermScore x) {
       final w = _gloss(x.term);

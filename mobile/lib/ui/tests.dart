@@ -288,12 +288,14 @@ class _QCard extends StatefulWidget {
 class _QCardState extends State<_QCard> {
   final _in = TextEditingController();
   final _focus = FocusNode();
+  Timer? _sayTimer;
+
   @override
   void initState() {
     super.initState();
     final it = widget.it;
     if ((it.q == 'l' || it.q == 'lm') && app.ttsOK) {
-      Timer(const Duration(milliseconds: 250), () {
+      _sayTimer = Timer(const Duration(milliseconds: 250), () {
         if (mounted && widget.pick == null) speak(it.d.h);
       });
     }
@@ -306,6 +308,7 @@ class _QCardState extends State<_QCard> {
 
   @override
   void dispose() {
+    _sayTimer?.cancel();
     _in.dispose();
     _focus.dispose();
     super.dispose();

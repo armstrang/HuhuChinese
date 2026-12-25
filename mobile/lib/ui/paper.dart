@@ -664,7 +664,7 @@ class _PaperState extends State<PaperScreen> {
         SkySay('${d.qs(n)}\n${d.about(min)}', sub: short ? d.shortOne : d.fullOne),
         CalmList([
           for (final s in r.secs)
-            CalmRow(han: _secZh(s.k).characters.first, title: L10.text(t.partN[s.k]), sub: '${d.qs(s.n)}, ${d.mins((s.sec / 60).round())}'),
+            CalmRow(han: _secZh(s.k).isEmpty ? '' : _secZh(s.k).characters.first, title: L10.text(t.partN[s.k]), sub: '${d.qs(s.n)}, ${d.mins((s.sec / 60).round())}'),
         ], indent: true),
         const SizedBox(height: 14),
         if (noTts) _line(t.mkNoTts, warn: true),

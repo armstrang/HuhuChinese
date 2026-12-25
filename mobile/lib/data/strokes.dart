@@ -53,11 +53,17 @@ Path parseStrokeSvg(String d, double size) {
     }
     switch (cmd) {
       case 'M':
-        if (!hasNum()) break;
+        if (i + 1 >= tokens.length) {
+          i = tokens.length;
+          break;
+        }
         path.moveTo(fx(nextNum()), fy(nextNum()));
         cmd = 'L'; // subsequent coordinate pairs after M are implicit L
       case 'L':
-        if (!hasNum()) break;
+        if (i + 1 >= tokens.length) {
+          i = tokens.length;
+          break;
+        }
         path.lineTo(fx(nextNum()), fy(nextNum()));
       case 'Q':
         if (i + 3 >= tokens.length) {

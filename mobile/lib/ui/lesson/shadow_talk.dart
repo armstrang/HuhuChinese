@@ -161,7 +161,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
       final at = i;
       _auto?.cancel();
       _auto = Timer(const Duration(milliseconds: autoNextMs), () {
-        if (mounted && !done && i == at) _next();
+        if (mounted && !done && i == at && !helped.contains(at)) _next();
       });
     }
   }
@@ -235,6 +235,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
       heard.clear();
       back.clear();
       lineFails.clear();
+      micDown = 0;
       lastOk = lastTone = null;
     });
     _play();
@@ -249,7 +250,10 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
 
   void _open(Set<int> opened, int k, Aid a) => setState(() {
         opened.add(k);
-        if (aidCosts(a, marked: true)) helped.add(k);
+        if (aidCosts(a, marked: true)) {
+          _auto?.cancel();
+          helped.add(k);
+        }
       });
 
   @override

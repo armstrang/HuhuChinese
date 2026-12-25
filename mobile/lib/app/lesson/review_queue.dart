@@ -350,7 +350,10 @@ class ReviewQueue {
         return;
       }
       final lh = h['l'] as num, lv = v['l'] as num;
-      if (lv > lh || (lv == lh && (v['n'] as num) < (h['n'] as num))) out[k] = v;
+      final hLive = live(h), vLive = live(v);
+      if (lv > lh || (lv == lh && ((!vLive && hLive) || (vLive == hLive && (v['n'] as num) < (h['n'] as num))))) {
+        out[k] = v;
+      }
     });
     _trim(out);
     return out.isEmpty ? null : out;

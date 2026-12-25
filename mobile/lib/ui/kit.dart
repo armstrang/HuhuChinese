@@ -1268,7 +1268,7 @@ class _StampState extends State<Stamp> with SingleTickerProviderStateMixin {
       _t = Timer(widget.delay, () {
         if (!mounted) return;
         springTo(_c, 1, Spr.bounce);
-        Timer(const Duration(milliseconds: 160), () {
+        _t = Timer(const Duration(milliseconds: 160), () {
           if (mounted) Hx.seal();
         });
       });

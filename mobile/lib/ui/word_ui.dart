@@ -857,8 +857,10 @@ class _SpeakAreaState extends State<SpeakArea> {
   @override
   void dispose() {
     level.dispose();
-    if (busy) Native.I.listenStop();
-    Native.I.listenEv = null;
+    if (busy) {
+      Native.I.listenStop();
+      Native.I.listenEv = null;
+    }
     super.dispose();
   }
 
@@ -957,7 +959,7 @@ class _SpeakAreaState extends State<SpeakArea> {
         Text(
           busy
               ? t.spkStop
-              : (app.micOK ? '${t.spkTap} · ${L10.text(t.spkLv[spkLevels.indexOf(app.spk)])}' : t.spkAsk),
+              : (app.micOK ? '${t.spkTap} · ${L10.text(t.spkLv[math.max(0, spkLevels.indexOf(app.spk))])}' : t.spkAsk),
           textAlign: TextAlign.center,
           style: F.s(13.5, c: p.soft),
         ),

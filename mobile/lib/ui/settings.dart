@@ -1107,7 +1107,7 @@ void eggTap(BuildContext context) {
     transitionBuilder: (c, a, _, child) => FadeTransition(
       opacity: a,
       child: ScaleTransition(
-        scale: Tween(begin: 1.15, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
+        scale: a.drive(CurveTween(curve: Curves.easeOutBack)).drive(Tween(begin: 1.15, end: 1.0)),
         child: child,
       ),
     ),

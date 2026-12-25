@@ -592,6 +592,7 @@ class _MockPart extends StatelessWidget {
     final t = app.t;
     final m = r.mock!;
     final i = m.m.parts.indexWhere((x) => x.k == k);
+    if (i < 0 || i >= m.m.parts.length) return const SizedBox.shrink();
     final pp = m.m.parts[i];
     return Column(
       children: [
@@ -633,7 +634,7 @@ class _MockRow extends StatelessWidget {
     final q = it.q!;
     final ok = it.ok == true;
     final hz = F.s(15, w: FontWeight.w900, family: F.hz, c: p.fg);
-    final shown = q == 'lj' ? (it.words?.first ?? d) : d;
+    final shown = q == 'lj' ? ((it.words != null && it.words!.isNotEmpty) ? it.words!.first : d) : d;
     Widget ask = switch (q) {
       'l' => Row(
         mainAxisSize: MainAxisSize.min,
@@ -678,11 +679,12 @@ class _MockRow extends StatelessWidget {
     } else if (q == 'lj') {
       mine = (it.pick ?? -1) < 0 ? t.mkNone : (it.pick == 0 ? t.jdSame : t.jdDiff);
     } else {
-      final o = it.words != null && (it.pick ?? -1) >= 0 ? it.words![it.pick!] : null;
+      final pick = it.pick ?? -1;
+      final o = it.words != null && pick >= 0 && pick < it.words!.length ? it.words![pick] : null;
       mine = o == null
           ? (it.pick == -1 ? t.mkIdk : t.mkNone)
           : (q == 'm' ? app.m1(o) : (q == 't' || q == 'lt' ? app.tr(o) : o.h));
-      if (it.tones != null && (it.pick ?? -1) >= 0) mine = pyOpt(it.tones![it.pick!]);
+      if (it.tones != null && pick >= 0 && pick < it.tones!.length) mine = pyOpt(it.tones![pick]);
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),

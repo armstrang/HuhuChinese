@@ -89,6 +89,7 @@ class _GoalState extends State<_Goal> {
     app.runner.reset();
     app.changed();
     app.syncReminder();
+    if (!mounted) return;
     nav.pop();
     app.toast(msg);
   }
