@@ -57,18 +57,13 @@ object Reminder {
 
     /** Rest weekdays as "0,3" (0 = Sunday … 6 = Saturday); empty = none. */
     fun setRestDays(c: Context, days: String?) {
-        val clean = (days ?: "").split(',').map { it.trim() }
-            .filter { it.length == 1 && it[0] in '0'..'6' }
-            .distinct()
-            .joinToString(",")
-        prefs(c).edit().putString("rest", clean).apply()
+        prefs(c).edit().putString("rest", ReminderLogic.cleanRestDays(days)).apply()
     }
 
     private fun restToday(p: SharedPreferences): Boolean {
         val rest = p.getString("rest", "") ?: ""
-        if (rest.isEmpty()) return false
-        val today = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1).toString() // Calendar: Sunday = 1
-        return rest.split(',').any { it == today }
+        val dayIndex = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1 // Calendar: Sunday = 1
+        return ReminderLogic.isRestWeekday(rest, dayIndex)
     }
 
     private fun alarmIntent(c: Context): PendingIntent {
@@ -99,7 +94,13 @@ object Reminder {
     /** Called when the alarm fires. */
     fun show(c: Context) {
         val p = prefs(c)
-        if (!p.getBoolean("on", false) || today() == p.getString("studied", "") || restToday(p)) return
+        if (!ReminderLogic.shouldShow(
+                enabled = p.getBoolean("on", false),
+                today = today(),
+                studiedDay = p.getString("studied", ""),
+                restToday = restToday(p),
+            )
+        ) return
         val nm = NotificationManagerCompat.from(c)
         if (!nm.areNotificationsEnabled()) return
         if (Build.VERSION.SDK_INT >= 26) {
@@ -136,4 +137,21 @@ class ReminderReceiver : BroadcastReceiver() {
         if (intent.action == Reminder.ACTION) Reminder.show(context)
         Reminder.schedule(context)
     }
+}
+
+internal object ReminderLogic {
+    fun cleanRestDays(days: String?): String =
+        (days ?: "").split(',').map { it.trim() }
+            .filter { it.length == 1 && it[0] in '0'..'6' }
+            .distinct()
+            .joinToString(",")
+
+    fun isRestWeekday(restCsv: String, dayIndex: Int): Boolean {
+        if (restCsv.isEmpty()) return false
+        val target = dayIndex.toString()
+        return restCsv.split(',').any { it == target }
+    }
+
+    fun shouldShow(enabled: Boolean, today: String, studiedDay: String?, restToday: Boolean): Boolean =
+        enabled && today != studiedDay && !restToday
 }

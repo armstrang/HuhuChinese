@@ -101,11 +101,7 @@ class XueciWidget : AppWidgetProvider() {
         /** the painted sky for now, loaded no wider than SKY_W (small enough to pass to the launcher), or null */
         private fun sky(c: Context): Bitmap? {
             val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-            val key = when {
-                night(c) -> "malam"
-                hour in 5..14 -> "pagi"
-                else -> "sore"
-            }
+            val key = XueciWidgetLogic.skyKeyFor(night(c), hour)
             val f = File(c.filesDir, "widget_sky_$key.png")
             if (!f.exists()) return null
             return try {
@@ -115,8 +111,7 @@ class XueciWidget : AppWidgetProvider() {
                 if (o.outWidth <= 0) return null
                 o.inJustDecodeBounds = false
                 o.inPreferredConfig = Bitmap.Config.RGB_565
-                o.inSampleSize = 1
-                while (o.outWidth / (o.inSampleSize * 2) >= SKY_W) o.inSampleSize *= 2
+                o.inSampleSize = XueciWidgetLogic.computeSampleSize(o.outWidth, SKY_W)
                 val w = o.outWidth / o.inSampleSize
                 if (w > SKY_W) {
                     o.inScaled = true
@@ -188,7 +183,7 @@ class XueciWidget : AppWidgetProvider() {
             v.setContentDescription(R.id.w_realm_img, "$r ${o.optString("py", "")}. ${o.optString("m", "")}")
             // drawn after midnight, before the app was opened: yesterday's practice and its tick are not today's
             val litDay = o.optInt("litDay", -1)
-            val today = litDay < 0 || XueciStreakWidget.localEpochDay() <= litDay
+            val today = XueciWidgetLogic.isTodayCurrent(litDay, XueciStreakWidget.localEpochDay())
             val t = if (today) o.optString("t", "") else ""
             val tl = o.optString("tl", "")
             val p = o.optInt("p", 0).coerceIn(0, 100)
@@ -223,4 +218,21 @@ class XueciWidget : AppWidgetProvider() {
             return v
         }
     }
+}
+
+internal object XueciWidgetLogic {
+    fun skyKeyFor(isNight: Boolean, hourOfDay: Int): String = when {
+        isNight -> "malam"
+        hourOfDay in 5..14 -> "pagi"
+        else -> "sore"
+    }
+
+    fun computeSampleSize(outWidth: Int, targetWidth: Int): Int {
+        var sample = 1
+        while (outWidth / (sample * 2) >= targetWidth) sample *= 2
+        return sample
+    }
+
+    fun isTodayCurrent(litDay: Int, localEpochDay: Int): Boolean =
+        litDay < 0 || localEpochDay <= litDay
 }
