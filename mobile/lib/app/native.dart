@@ -298,8 +298,12 @@ class Native {
   Future<List<String>?> talkAudioSend({int? recordedMs, List<String> hotwords = const []}) async {
     final arg = hotwords.isEmpty ? recordedMs : {'recordedMs': recordedMs, 'hotwords': hotwords};
     final result = await _talkCall<String>('talkAudioSend', arg);
-    if (result == null || result == '!') return null;
-    return [for (final text in json.decode(result) as List) '$text'];
+    if (result == null || result == '!' || result == 'denied') return null;
+    try {
+      return [for (final text in json.decode(result) as List) '$text'];
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> listenStop() {
@@ -321,7 +325,7 @@ class Native {
   Future<void> setRestDays(List<int> d) => _call('setRestDays', json.encode(d));
   Future<String> notifStatus() async => await _call<String>('notifStatus') ?? 'unsupported';
   Future<bool> requestNotifications() async {
-    if (off || !Platform.isAndroid) return false;
+    if (off || kIsWeb || !Platform.isAndroid) return false;
     final prev = _notif;
     if (prev != null && !prev.isCompleted) prev.complete(false);
     final c = _notif = Completer<bool>();

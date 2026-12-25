@@ -100,6 +100,7 @@ class XueciWordWidget : AppWidgetProvider() {
         private val bg = java.util.concurrent.Executors.newSingleThreadExecutor()
         private var cache: Data? = null
         private var cacheAt = 0L
+        @Volatile
         private var serif: Typeface? = null
 
         fun save(c: Context, json: String) {

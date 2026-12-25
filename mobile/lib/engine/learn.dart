@@ -3081,7 +3081,7 @@ class LM {
           ..addAll(rest);
       }
       final picked = <Word>[];
-      final leechBudget = math.min(2, leeches.length);
+      final leechBudget = p.revToday <= 2 ? 0 : math.min(2, leeches.length);
       picked.addAll(normal.take(math.max(0, p.revToday - leechBudget)));
       picked.addAll(leeches.take(math.min(leechBudget, p.revToday - picked.length)));
       if (picked.length < p.revToday) {

@@ -643,6 +643,7 @@ class Runner {
   void close() {
     final r = run!;
     r.timer?.cancel();
+    r.brT?.cancel();
     if (r.closed) return;
     r.closed = true;
     r.t1 = nowMs();
