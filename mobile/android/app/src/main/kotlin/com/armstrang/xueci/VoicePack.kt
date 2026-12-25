@@ -87,7 +87,7 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
 
     private fun fetchQuietly() {
         val m = manager ?: return
-        if (fetching != null || metered()) return
+        if (!VoicePackLogic.shouldStartQuietFetch(true, fetching != null, metered())) return
         val l = AssetPackStateUpdateListener { st ->
             if (st.name() != PACK) return@AssetPackStateUpdateListener
             when (st.status()) {
@@ -120,31 +120,33 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
      */
     fun play(name: String, speed: Float, done: (Boolean) -> Unit) {
         stop()
-        if (!NAME.matches(name)) return done(false)
-        val file = packDir()?.let { File(it, "$CLIPS/$name.webm") }
+        if (!VoicePackLogic.isValidClipName(name)) return done(false)
+        val packFile = packDir()?.let { File(it, "$CLIPS/$name.webm") }?.takeIf { it.isFile }
         var afd: AssetFileDescriptor? = null
         var made: MediaPlayer? = null
         try {
             val mp = MediaPlayer()
             made = mp
             mp.setAudioAttributes(attrs)
-            if (file != null && file.isFile) {
-                mp.setDataSource(file.absolutePath)
-            } else if (inAssets) {
-                val fd = appCtx.assets.openFd("$DIR/$CLIPS/$name.webm")
-                afd = fd
-                mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
-            } else {
-                mp.release()
-                return done(false)
+            when (VoicePackLogic.resolveClipSource(packFile != null, inAssets)) {
+                ClipSource.PACK_FILE -> mp.setDataSource(checkNotNull(packFile).absolutePath)
+                ClipSource.APK_ASSET -> {
+                    val fd = appCtx.assets.openFd("$DIR/$CLIPS/$name.webm")
+                    afd = fd
+                    mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+                }
+                ClipSource.NONE -> {
+                    mp.release()
+                    return done(false)
+                }
             }
             player = mp
             playDone = done
             started = false
             mp.setOnPreparedListener { ready ->
                 if (player !== ready) return@setOnPreparedListener
-                if (abs(speed - 1f) > 0.02f) {
-                    runCatching { ready.playbackParams = PlaybackParams().setSpeed(speed.coerceIn(0.5f, 1.5f)).setPitch(1f) }
+                VoicePackLogic.playbackSpeedOrNull(speed)?.let { s ->
+                    runCatching { ready.playbackParams = PlaybackParams().setSpeed(s).setPitch(1f) }
                 }
                 checkVolume()
                 requestFocus()
@@ -153,7 +155,7 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
             }
             mp.setOnCompletionListener { if (player === it) end(true) }
             mp.setOnErrorListener { p, _, _ ->
-                if (player === p) end(started)
+                if (player === p) end(VoicePackLogic.errorOutcome(started))
                 true
             }
             mp.prepareAsync()
@@ -235,6 +237,28 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
         private const val DIR = "voice"
         private const val INDEX = "index.json"
         private const val CLIPS = "clips"
-        private val NAME = Regex("^[a-z0-9-]{1,40}$")
     }
+}
+
+internal enum class ClipSource { PACK_FILE, APK_ASSET, NONE }
+
+internal object VoicePackLogic {
+    private val NAME = Regex("^[a-z0-9-]{1,40}$")
+
+    fun isValidClipName(name: String): Boolean = NAME.matches(name)
+
+    /** Returns the clamped time-stretch speed when distinct from 1x, or null to leave PlaybackParams unchanged. */
+    fun playbackSpeedOrNull(speed: Float): Float? =
+        if (abs(speed - 1f) > 0.02f) speed.coerceIn(0.5f, 1.5f) else null
+
+    fun resolveClipSource(packClipExists: Boolean, inAssets: Boolean): ClipSource = when {
+        packClipExists -> ClipSource.PACK_FILE
+        inAssets -> ClipSource.APK_ASSET
+        else -> ClipSource.NONE
+    }
+
+    fun shouldStartQuietFetch(hasManager: Boolean, alreadyFetching: Boolean, metered: Boolean): Boolean =
+        hasManager && !alreadyFetching && !metered
+
+    fun errorOutcome(started: Boolean): Boolean = started
 }

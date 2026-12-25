@@ -1,15 +1,14 @@
-# Huhu Chinese (formerly Huhulingo, XueCi Mandarin) — project notes for Claude
+# Huhu Chinese — project notes for Claude
 
-**Huhu Chinese** (Josh, 10 Dec 2026 with v2.0.5: renamed from Huhulingo, before that XueCi Mandarin, briefly Tutulingo; the `.huhulingo` backup extension and Drive file names stay so older backups open; mascot Huhu the tiger cub with 王 on its
-forehead; 学词 stays the Chinese name, as the opening's seal and in About). The repo is now `armstrang/HuhuChinese` (renamed from `armstrang/XueCi`, 14 Dec 2026; GitHub Pages moved to
-`armstrang.github.io/HuhuChinese/`). The package `com.armstrang.xueci`,
-the backup prefix `XUECI1:` and Dart names like `XueCiApp` stay: only what users see changed. HSK 1–9 vocabulary app for Android (HSK 7–9 hidden until the gate opens, see *Realms*): word list, flashcards, quiz,
-per-word mastery, a goal-driven daily plan. By **Armstrang** (GitHub `armstrang`, goes by Josh). Formerly "Merdeka
-Mandarin". Josh writes in Indonesian: **reply in Indonesian**. Goal: a proper **Google Play** release; plan and open
-decisions in `docs/play-store.md`.
+**Huhu Chinese** (package `com.armstrang.xueci`, repo `armstrang/HuhuChinese`, Pages `armstrang.github.io/HuhuChinese/`,
+mascot Huhu the tiger cub, Chinese seal 学词). The `.huhulingo` backup extension, Drive file names, `XUECI1:` prefix and
+Dart names like `XueCiApp` stay for compatibility. HSK 1–9 vocabulary app for Android (HSK 7–9 hidden until the gate
+opens, see *Realms*), plus BCT business Chinese and HSKK speaking. Owner: **Armstrang** (Josh). He writes in
+Indonesian: **reply in Indonesian**. Play release plan: `docs/play-store.md`.
 
-The app is **Flutter** (Dart, `mobile/`). Released versions: latest **v2.0.9** (18 Dec 2026), next **2.1.0**; `mobile/pubspec.yaml` `version` is that of the next build. Test builds are pre-releases tagged `v1.0-alpha-N` (the tag name stays for the numbering), versionName `<pubspec version>-alpha.N`. The earlier
-WebView version was removed from this repo (archived in `armstrang/Merdeka-Mandarin`; don't bring it back).
+The app is **Flutter** (Dart, `mobile/`). Latest release: **v2.0.9** (18 Dec 2026); `main` holds **`2.1.0+2000`**
+(unreleased). Test builds use pre-release tags `v1.0-alpha-N` (`<pubspec version>-alpha.N`).
+
 
 ## Layout
 
@@ -27,8 +26,8 @@ WebView version was removed from this repo (archived in `armstrang/Merdeka-Manda
 | `mobile/lib/app/` | `app.dart` (`App`: boot, language, theme, fx, realm helpers, reminder/rest sync, backup timing, widget, `memo`), `runner.dart` (Cards/Quiz/session/mock runs), `backup.dart` (XUECI1/XUECI0 codes), `native.dart` (method channel), `mastery.dart` |
 | `mobile/lib/ui/` | `shell.dart` (MaterialApp, background, tab bar, toasts, back), `home.dart`, `focus.dart` (capsule header, list, menus), `run_view.dart` (cards, questions, summary, mock), `stats.dart`, `soul.dart`, `realm.dart`, `tests.dart` (placement, tribulation, gate ceremony), `splash.dart` (the opening, `Rise`, `MarkSlot`, `CountUp`), `settings.dart`, `goal.dart`, `backup_sheet.dart`, `info.dart`, `share.dart`, `fx.dart`, look: `glass.dart`/`theme.dart`/`lens.dart`/`widgets.dart`/`icons.dart`/`sheet.dart`/`word_ui.dart`, `screens.dart` (screen hosts, `wireSheets()`) |
 | `mobile/tool/` | `make_assets.py` (needs `npm install --prefix mobile/tool acorn@8.15.0`): `assets/data` (core + per-language words, sealed `s0.bin`/`s-<lang>.bin`) and `assets/i18n`, plus `assets/data/speak.json` from `make_speak.py` (pinyin read from the word list: a fewest-words split, names, 一/不, erhua, apostrophes; keywords per band; it lists problems); refuses public text with a secret word. `make_fonts.py` (font subsets; re-run after new characters; sources in `fonts-src/`, not committed). `cloud_sdk.sh` (Flutter SDK for Claude's cloud sessions) |
-| `mobile/android/` | Kotlin: `MainActivity.kt` (method channel `xueci/native`), `Reminder.kt` (+ `ReminderReceiver`), `XueciWidget.kt`; `assets/legacy.html` (progress move) |
-| `mobile/test/` | `engine_trace_test` (replays `fixtures/engine/*.json` call by call; a deliberate engine change = update the fixture with care), `i18n_test`, `store_test`, `backup_test`, `secret_test`, `contrast_test`, `screens_test` (screenshots → `test/goldens/`, not committed: look at them), `perf_probe_test` (`PERF=1`) |
+| `mobile/android/` | Kotlin (`com.armstrang.xueci`): `MainActivity.kt` (`xueci/native`), `SpeechEngine.kt`, `NeuralAsr.kt`, `AsrPack.kt`, `VoicePack.kt`, `ArtPack.kt`, `Listen.kt`, `TalkRecording.kt`, `TalkHypotheses.kt`, `OwnVoice.kt`, `DriveSync.kt`, `DriveRotation.kt`, `BackupFile.kt`, `BackupInbox.kt`, `Donate.kt`, `Reminder.kt`, `UiSound.kt`, `Haptics.kt`, `XueciWidget.kt`, `XueciStreakWidget.kt`, `XueciWordWidget.kt`; `assets/legacy.html` (progress move). Pure-JVM JUnit tests in `app/src/test/kotlin/com/armstrang/xueci/` (`XueciStreakWidgetTest`, `XueciWordWidgetTest`, `DriveSyncTest`, `VoicePackTest`) |
+| `mobile/test/` | 132 Dart test files (incl. `engine_trace_test`, `golden_core_test`, `srs_storage_audit_test`, `secret_test`, `contrast_test`, `screens_test`, `store_test`, `backup_test`, `i18n_test`, `talk_honesty_test`); Kotlin logic scripts in `mobile/test/drive/` and `mobile/test/talk/` (run by `tool/test_android_logic.sh`) |
 | `art/` | the icon (Josh, Dec 2026, concept H3: Huhu the tiger cub, 王 on its forehead, in a cream moon with a thin gold ring on seal red `#C63A2F`→`#A62822`; no night variant): `art/icon.html` (drawn by hand in 108 units, composition at 0.8 with the moon centred so it stays in the 66 dp circle), `python3 art/make_icons.py` (Playwright) writes the adaptive, legacy and themed icons (head and ears, eyes and 王 cut out) into `mobile/android`, the Play icon, the badge and `art/icon-preview.png` (look at it); the notification icon `drawable/ic_stat_xueci.xml` is Huhu's head with the eyes and 王 cut out |
 | `store/listing.md`, `docs/privacy/` | Play listing text; privacy policy (GitHub Pages) |
 | `store/device/` (not committed) | device screenshots: Galaxy S26 1080×2160, Galaxy Tab 1600×2560, OPPO Pad Mini 1680×2520 (+ landscape), ID/EN: `STORE=1 flutter test --no-pub --update-goldens test/store_device_test.dart`, then `python3 art/make_device_bars.py` (status bar) |
@@ -66,24 +65,15 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   "X-style", no "an X alternative"); never add their signatures: an owl, XP, hearts/lives, leagues, or bright green
   as the brand colour (the icon, store graphics, the main accent). The jade themes `giok`/`giokm` are fine: one theme
   among seven, not the brand.
-- Package **`com.armstrang.xueci`** never changes. `versionCode`: release 2000 + run, test builds 1000 + run (the earlier
-  version used 100 + run). Signing: no key ever goes in the repo. The APK on GitHub (release and alpha) is signed with
-  the sideload key from the secrets `XC_SIGN_*`, made once by the manual workflow `make-sideload-key.yml` (run on 15 Dec
-  2026, certificate SHA-1 `35:44:E5:71:B0:B4:7F:82:F2:DD:C1:FF:B0:EF:56:B7:C6:D4:75:AD`; it replaced the public
-  `keystore/xueci.jks`, SHA-1 `AA:FE:57:…`, which stays in the git history and must never be used again). Without
-  those secrets build-apk.yml stops and flutter.yml builds no alpha APK; local builds use the debug key. Never replace
-  the sideload key unless Josh says so: GitHub APK users would have to reinstall. The first release after the key change
-  carries the "Unreleased" note in `CHANGELOG.md` (GitHub APK users reinstall once, after a backup; Play users are not
-  affected). The Play bundle uses the upload key from the secrets `XC_UPLOAD_*` when `XC_PLAY=1`; Josh creates that key himself.
-- **APK signing** (Josh, Dec 2026; Claude and Antigravity both work on this repo, so every agent follows this): APKs
-  are signed only in GitHub Actions, from the `XC_SIGN_*` secrets (the sideload key above, SHA-1 `35:44:E5:…:75:AD`).
-  The Play bundle is signed in Actions with the upload key (`XC_UPLOAD_*`) and Google Play re-signs what it delivers
-  with its own App Signing key (the Play OAuth client carries that key's SHA-1). Never change the signing setup
-  (`signingConfigs` in `mobile/android/app/build.gradle.kts`, the signing steps in `flutter.yml`, `build-apk.yml`,
-  `play-test.yml`, or `make-sideload-key.yml`) and never commit a keystore, password or token. An APK built on any
-  other machine is signed with that machine's debug key: Google Drive sync fails in it ("OAuth Android belum
-  terdaftar") unless that debug key's SHA-1 is added as an Android OAuth client for `com.armstrang.xueci`; never
-  share such an APK.
+- **Package & APK signing** (every agent follows this): package **`com.armstrang.xueci`** never changes. `versionCode`:
+  release 2000 + run, test builds 1000 + run. No key ever goes in the repo. APKs on GitHub (release and alpha) are
+  signed **only in GitHub Actions** with the sideload key from secrets `XC_SIGN_*` (created once by
+  `make-sideload-key.yml`; never reuse the retired public `keystore/xueci.jks` in git history, and never replace the
+  sideload key unless Josh says so). Play bundles use the upload key (`XC_UPLOAD_*` when `XC_PLAY=1`); Google Play
+  re-signs with Play App Signing. Never change `signingConfigs` in `mobile/android/app/build.gradle.kts`, the signing
+  steps in `flutter.yml`/`build-apk.yml`/`play-test.yml`/`make-sideload-key.yml`, or `.github/aab-public.pem`, and never
+  commit a keystore, password, token, or sideload SHA-1. Local builds use a debug key and fail Drive sync; never share
+  them.
 - Privacy policy (`docs/privacy/index.html`, ID + EN): update it whenever data behaviour or permissions change. Terms of
   service: `docs/terms/index.html` (ID + EN; Josh declared **trader** status on Play, Nov 2026, so each app links its
   terms; Play shows his contact details, the app and the sites still only GitHub Issues). Contact
@@ -92,11 +82,10 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   keep it when fonts or data sources change.
 - **Commit author** (Josh, Dec 2026): commits on `main` are authored *and* committed as
   `Sultan Jorgi <32195239+armstrang@users.noreply.github.com>` (`git -c user.name=… -c user.email=… commit`, or
-  `GIT_AUTHOR_*`/`GIT_COMMITTER_*`); the AI that helped goes in a `Co-Authored-By:` line. On 8 Dec 2026 the whole history
-  of `main` was rewritten this way (`git filter-repo`, files unchanged); the old commits are on branch
-  `backup/before-author-rewrite` and the release tags still point at them. Any other clone must re-sync:
-  `git fetch origin && git reset --hard origin/main` (after saving its own work).
-- CHANGELOG is in English; the `## vX.Y` section is the release text. v2.0 (Dec 2026, Josh: "perubahan total") is the first Huhulingo release; the next is 2.0.5 (Josh, Dec 2026: not 2.1), the first named Huhu Chinese. The work planned as "2.1 Bab Hidup" shipped as **v2.0.6**; v2.0.7 followed. Write the release section last, after the final fix is in, and check `git log <last tag>..` so every user-visible fix is in it; bump `pubspec.yaml` `version` with each release.
+  `GIT_AUTHOR_*`/`GIT_COMMITTER_*`); the AI that helped goes in a `Co-Authored-By:` line.
+- `CHANGELOG.md` is in English; the `## vX.Y` section is the release text. Latest released: **v2.0.9** (18 Dec 2026);
+  `main` holds **`2.1.0+2000`** (unreleased). Write the release section last after the final fix, check
+  `git log <last tag>..` so every user-visible change is included, and bump `mobile/pubspec.yaml` `version` per release.
 
 ## Look and motion (Josh notices)
 
@@ -352,17 +341,12 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   (`splash_none`, `mm_bg`; it fades out in 150 ms), then on a cold start that opens on Home the v14 ink opening
   (above; ≈1.8 s, `splashT`, Home's pieces `Rise`); a tap skips; remove animations = a fade. Start tasks (tour, goal
   sheet) wait for it. Tests set `splashOn = false`.
-- Home must fit one screen (360×680 up) and keeps its order (Apple redesign, Josh, Oct 2026): header (wordmark, one
-  frosted capsule: cultivation days, 护法 coin, backup cloud, Settings) → `RealmRow` (small orb beside the realm name and stage bars,
-  ? top right) → `PlanCard` (Today: big numbers, one wide Start, 2 min + 试 below, goal link; `tight` on small
-  phones/large text puts them in one row) → word mastery (one line: % + bar + "HSK n · words ⌄"; a tap opens the sheet with the HSK lens and counts) → tab bar.
-  Tablets: Home14 in a centred column (v14 above). Don't add rows to Home without taking space elsewhere. Text follows the phone's size (clamped 0.85–1.6; compact chrome
-  uses `Compact`, half-way).
-- Tab bar (v1.4, Josh: like Gala): a capsule of three tabs **HSK · HSKK · Ujian** (`TabBar2`, `tabOf()`: home, list,
-  card, quiz count as HSK) plus a separate **Soul Sea button** (`SoulOrbButton`, v1.6 Josh: a red seal with the realm's hanzi top to bottom, slightly askew, stamps again on a new realm (250 ms, fade with remove animations), gold line while open, label "<Soul Sea> · <realm>"; the black hole of v1.5 is gone, don't bring it back), 64 tall, icon with
-  its name, a glass lens that can be dragged; hidden in session/placement/tribulation/`hkrun`, while typing and in
-  exams. List/Cards/Quiz/Grammar (语法, v1.6) sit on Home as `StudyRow` under the plan, icon over name (on tight phones word mastery becomes a 5th tile in front).
-  A one-time toast `navMoved` (`note['nav14']`) tells old learners.
+- Home (`home14.dart`) must fit 360×680 phones and up; tablets use a centred column (≤600 wide). Text follows the
+  phone's size (clamped 0.85–1.6; compact chrome uses `Compact`, half-way). Don't add rows to Home without removing
+  space elsewhere.
+- Tab bar: a capsule of three tabs **HSK · HSKK · Ujian** (`TabBar2`, `tabOf()`: home, list, card, quiz count as HSK)
+  plus a separate **Soul Sea button** (`SoulOrbButton`: red seal with the realm's hanzi top to bottom, gold line while
+  open, 64 tall), hidden in live rounds, placement, tribulation, `hkrun`, while typing and in exams.
 - HSK lens (Josh: clear, "murim"): clear glass tinted by the level, the realm's colour glowing inside, a faint ring of
   the five elements, a thin gold line on top; the chosen number takes the level colour.
 - Focus header (`Capsule` in focus.dart, iOS large title): back chevron + 31 pt title (+ trailing buttons in one
@@ -901,23 +885,18 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 
 ## CI
 
-- **Branches:** `main` is the release line. Bigger work goes on a feature branch (e.g. `asr-play-pack`, `bab-hidup`, `ni-tokoh-utama`, `optimasi-v2.0.7`), is merged into `main` only when Josh says so, and the branch is deleted after the merge (from Claude's cloud sessions deleting needs CI, see below). Keep `backup/before-author-rewrite`, `aab-out` and `ci-out/*`. `.github/workflows/flutter.yml` (every push): assets → analyze → tests → APK;
-  its output (summary, logs, screenshots, `xueci-dev.apk`) goes to branch `ci-out/main`
-  (`git fetch origin "+refs/heads/ci-out/main:refs/remotes/origin/ci-out/main"`). When everything passes, the APK is
-  published as pre-release **`v1.0-alpha-N`** (N = highest + 1 and at least 73: alpha-1…72 were deleted on 8 Dec 2026, versionName `<pubspec version>-alpha.N` (1.0.0-alpha.N before 12 Dec 2026), `XueCiMandarin-alpha.apk`,
-  never latest; the first was plain `v1.0-alpha`). `[no alpha]` in a commit message = checks only (assets, analyze,
-  tests), no APK and no alpha: use it for code changes. `[skip ci]` = nothing runs, not even the tests: only for
-  changes outside the app code (docs, store text). All workflows pin Flutter **3.47.7**, the same as the cloud SDK.
-- `.github/workflows/build-apk.yml`: the official release, triggered manually or with an explicitly authorized `[release final X.Y]` commit on main (APK + Play bundle,
-  release `vX.Y`, notes from `CHANGELOG.md`; since v1.4 the release carries the APK only: the Play bundle is
-  encrypted for `.github/aab-public.pem` (AES-256 + RSA-OAEP key), cut into 90 MB parts `XueCiMandarin.aab.enc.00`, `.01`… (GitHub's 100 MB file limit; `cat` them in order before `openssl enc -d`) and force-pushed alone to branch `aab-out`; the
-  session that made the key pair decrypts it and sends it to Josh in chat (a new session: new key pair, commit the
-  new public key); refuses an existing tag; inputs `version` + `replace` rebuild a release in
-  place, moving its tag, only when Josh asks: v1.0 was rebuilt this way before it reached Play).
-- `.github/workflows/play-test.yml` (by hand): a Play bundle for internal/closed testing, upload key only (fails
-  without it), `1.0.0-beta.N`, versionCode 1500 + run, artifact only (nothing published on GitHub).
-- `.github/workflows/flutter-sdk.yml` (by hand): the `dev-flutter-sdk` pre-release for Claude's cloud sessions; delete
-  it after the first release when Josh agrees.
-- From Claude's cloud sessions the GitHub proxy refuses deleting releases, tags and branches and API writes to releases
-  (HTTP 403), and GraphQL; let CI do it (a one-off workflow on a throwaway branch, only when Josh asks). CI artifact zips
-  can't be downloaded here; release assets and branches can.
+- **Branches:** `main` is the release line. Work goes on a feature branch, merged into `main` via PR when Josh approves,
+  then deleted. Keep `backup/before-author-rewrite`, `aab-out` and `ci-out/*`.
+- `.github/workflows/flutter.yml` (every push to `main`, manual): assets → pub get → analyze →
+  `tool/test_android_logic.sh` (`BackupInbox`, `DriveRotation`, `TalkHypotheses`) → Flutter tests → goldens (vs
+  `goldens-ref`) → Kotlin/Gradle compile check + `:app:testDebugUnitTest` (JUnit 4: `XueciStreakWidgetTest`,
+  `XueciWordWidgetTest`, `DriveSyncTest`, `VoicePackTest`) → optional alpha APK. Logs/summary go to `ci-out/main`.
+  `[no alpha]` = checks only (no APK/alpha); `[skip ci]` = skip CI (docs/store text only). All workflows pin Flutter
+  **3.47.7**.
+- `.github/workflows/build-apk.yml`: official release (`vX.Y`, manual or `[release final X.Y]` on `main`): publishes
+  the signed APK on the release, encrypts the Play bundle to `.github/aab-public.pem` (AES-256 + RSA-OAEP, 90 MB parts
+  `XueCiMandarin.aab.enc.*`) and force-pushes it to `aab-out`. Refuses an existing tag unless `replace` is requested.
+- `.github/workflows/play-test.yml` (manual): Play test bundle `1.0.0-beta.N` (upload key only, artifact only).
+- `.github/workflows/flutter-sdk.yml` (manual): packs `dev-flutter-sdk` for cloud sessions.
+- Cloud agents cannot delete releases/tags/branches via proxy (403) or download CI artifact zips; read CI logs from
+  `ci-out/main` instead.
