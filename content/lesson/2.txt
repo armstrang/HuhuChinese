@@ -103,7 +103,7 @@ pickpic: h2-03:4:zh | 好了，这是你们的票。明天早一点儿来车站�
 
 ## h2-03
 scene: h2-03
-cast: ni liuxiaolu wangdan aina
+cast: ni liuxiaolu wangdan aina suhaimi
 narr: Pulang liburan, kamu, 王丹, 刘晓露 dan 艾娜 mau makan bersama. Kamu menelepon restoran untuk pesan meja. | Back from the holiday, you, 王丹, 刘晓露 and 艾娜 want to eat out. You call a restaurant to book a table. | กลับจากวันหยุด คุณ 王丹 刘晓露 และ 艾娜 อยากกินข้าวด้วยกัน คุณโทรไปจองโต๊ะที่ร้าน | Nghỉ lễ về, bạn, 王丹, 刘晓露 và 艾娜 muốn đi ăn cùng nhau. Bạn gọi điện đặt bàn ở nhà hàng.
 task: Bilang kalian berempat. | Say there are four of you. | บอกว่ามากันสี่คน | Nói nhóm bạn có bốn người.
 try: 我们四个人。 | Wǒmen sì ge rén. | Kami berempat. | There are four of us. | เรามากันสี่คน{KRAP} | Chúng tôi bốn người.
@@ -293,7 +293,7 @@ pickpic: h2-18:3:zh | 这个药三十块。让他多喝水，多休息。 | Zhè
 
 ## h2-07
 scene: h2-07
-cast: ni aina liuxiaolu
+cast: ni aina
 narr: Rambutmu sudah panjang. 艾娜 mengajakmu ke salon dekat kampus, lalu potongannya selesai. | Your hair has grown long. 艾娜 takes you to a salon near campus, and now the cut is done. | ผมของคุณยาวแล้ว 艾娜 พาไปร้านตัดผมใกล้มหาวิทยาลัย ตอนนี้ตัดเสร็จแล้ว | Tóc bạn đã dài. 艾娜 dẫn bạn đến tiệm cắt tóc gần trường, giờ đã cắt xong.
 task: Bilang kamu mau lihat dulu hasilnya. | Say you'd like to have a look first. | บอกว่าขอดูผลก่อน | Nói bạn muốn xem thử trước.
 try: 好，我看看！ | Hǎo, wǒ kànkan! | Oke, aku lihat dulu! | OK, let me take a look! | ได้{KRAP} ขอ{PHOM}ดูหน่อย | Được, để tôi xem thử!

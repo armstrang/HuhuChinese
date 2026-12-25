@@ -372,7 +372,7 @@ pickpic: h1-18:3:zh | 电影院在那边，饭店的前边。还有问题吗？ 
 
 ## h1-07
 scene: h1-07
-cast: ni liuxiaolu wangdan
+cast: ni liuxiaolu
 narr: Selesai belanja bersama 刘晓露, kalian mau pulang ke kampus naik kereta. Kamu antre di loket stasiun. | After shopping with 刘晓露, you two want to take the train back to campus. You queue at the station counter. | ซื้อของกับ 刘晓露 เสร็จแล้ว พวกคุณจะนั่งรถไฟกลับมหาวิทยาลัย คุณต่อแถวที่ช่องขายตั๋ว | Mua sắm cùng 刘晓露 xong, hai bạn muốn đi tàu về trường. Bạn xếp hàng ở quầy vé.
 task: Bilang ke petugas kamu mau pulang ke kampus. | Tell the clerk you want to go back to campus. | บอกพนักงานว่าคุณจะกลับมหาวิทยาลัย | Nói với nhân viên rằng bạn muốn về trường.
 try: 你好，我要回学校。 | Nǐ hǎo, wǒ yào huí xuéxiào. | Halo, aku mau pulang ke kampus. | Hi, I need to get back to campus. | สวัสดี{KRAP} {PHOM}จะกลับมหาวิทยาลัย{KRAP} | Chào chị, tôi muốn về trường.
