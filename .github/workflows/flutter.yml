@@ -18,8 +18,85 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  tests:
     if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[release final ') }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [story-a, story-b, story-c, core-0, core-1, core-2, core-3]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc  # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Generate assets
+        if: hashFiles('mobile/tool/make_assets.py') != ''
+        run: |
+          npm install --silent --no-save --prefix mobile/tool acorn@8.15.0
+          python3 mobile/tool/make_assets.py
+
+      - name: Pub get
+        if: hashFiles('mobile/pubspec.yaml') != ''
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Run test shard (${{ matrix.shard }})
+        if: hashFiles('mobile/pubspec.yaml') != ''
+        working-directory: mobile
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          mkdir -p ../shard-out/shots
+          rc=0
+          case "$SHARD" in
+            story-a)
+              flutter test --update-goldens --exclude-tags golden --reporter expanded --name '^(?!h[3-6]-)' test/story_pics_test.dart > ../shard-out/test.txt 2>&1 || rc=$?
+              ;;
+            story-b)
+              flutter test --update-goldens --exclude-tags golden --reporter expanded --name '^h[3-4]-' test/story_pics_test.dart > ../shard-out/test.txt 2>&1 || rc=$?
+              ;;
+            story-c)
+              flutter test --update-goldens --exclude-tags golden --reporter expanded --name '^h[5-6]-' test/story_pics_test.dart > ../shard-out/test.txt 2>&1 || rc=$?
+              ;;
+            core-*)
+              idx="${SHARD#core-}"
+              mapfile -t files < <(find test -name '*_test.dart' ! -name 'story_pics_test.dart' | sort | awk -v i="$idx" '(NR - 1) % 4 == i')
+              echo "Shard ${SHARD}: ${#files[@]} test files" > ../shard-out/test.txt
+              flutter test --update-goldens --exclude-tags golden --reporter expanded "${files[@]}" >> ../shard-out/test.txt 2>&1 || rc=$?
+              ;;
+            *)
+              echo "Unknown shard: $SHARD" > ../shard-out/test.txt
+              rc=1
+              ;;
+          esac
+          echo "$rc" > ../shard-out/exit.txt
+          find test -name '*.png' -path '*goldens*' -exec cp {} ../shard-out/shots/ \; || true
+          exit $rc
+
+      - name: Upload shard output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: test-shard-${{ matrix.shard }}
+          path: shard-out
+          retention-days: 1
+
+  build:
+    needs: [tests]
+    if: ${{ (success() || failure()) && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[release final ')) }}
     runs-on: ubuntu-latest
     env:
       ALPHA_BUILD: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[no alpha]') }}
@@ -78,14 +155,57 @@ jobs:
         working-directory: mobile
         run: bash tool/test_android_logic.sh
 
-      - name: Tests (engine, widgets, screenshots)
+      - name: Download test shard outputs
+        if: hashFiles('mobile/pubspec.yaml') != ''
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with:
+          pattern: test-shard-*
+          path: ci-out/shards
+
+      - name: Tests (collect parallel shards)
         id: test
         if: hashFiles('mobile/pubspec.yaml') != ''
         continue-on-error: true
-        working-directory: mobile
         run: |
-          flutter test --update-goldens --exclude-tags golden --reporter expanded > ../ci-out/test.txt 2>&1
-          mkdir -p ../ci-out/shots && find test -name '*.png' -path '*goldens*' -exec cp {} ../ci-out/shots/ \; || true
+          mkdir -p ci-out/shots
+          : > ci-out/test.txt
+          failed=0
+          total_pass=0
+          total_skip=0
+          total_fail=0
+          for s in story-a story-b story-c core-0 core-1 core-2 core-3; do
+            dir="ci-out/shards/test-shard-${s}"
+            if [ ! -f "${dir}/exit.txt" ] || [ ! -f "${dir}/test.txt" ]; then
+              echo "=== shard ${s}: MISSING ===" >> ci-out/test.txt
+              failed=1
+              continue
+            fi
+            rc=$(cat "${dir}/exit.txt")
+            echo "=== shard ${s} (exit ${rc}) ===" >> ci-out/test.txt
+            cat "${dir}/test.txt" >> ci-out/test.txt
+            echo "" >> ci-out/test.txt
+            if [ -d "${dir}/shots" ]; then
+              cp "${dir}"/shots/*.png ci-out/shots/ 2>/dev/null || true
+            fi
+            summary_line=$(grep -E '^[0-9]+:[0-9]+ \+[0-9]+' "${dir}/test.txt" | tail -n 1 || true)
+            p=$(echo "$summary_line" | sed -nE 's/.*\+([0-9]+).*/\1/p')
+            k=$(echo "$summary_line" | sed -nE 's/.*~([0-9]+).*/\1/p')
+            f=$(echo "$summary_line" | sed -nE 's/.* -([0-9]+).*/\1/p')
+            total_pass=$((total_pass + ${p:-0}))
+            total_skip=$((total_skip + ${k:-0}))
+            total_fail=$((total_fail + ${f:-0}))
+            if [ "$rc" != "0" ]; then
+              failed=1
+            fi
+          done
+          rm -rf ci-out/shards
+          if [ "$failed" -eq 0 ]; then
+            echo "ALL SHARDS PASSED: +${total_pass} ~${total_skip} -${total_fail}" >> ci-out/test.txt
+          else
+            echo "SOME SHARDS FAILED: +${total_pass} ~${total_skip} -${total_fail}" >> ci-out/test.txt
+            exit 1
+          fi
 
       # Round 9 (15 Dec 2026): about forty core screens compared with the reference images on the branch goldens-ref
       # (made on CI by the workflow "Refresh goldens"). Never with --update-goldens here. No branch yet = the test skips.
