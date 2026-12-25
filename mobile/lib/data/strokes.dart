@@ -39,7 +39,6 @@ Path parseStrokeSvg(String d, double size) {
   var i = 0;
   var cmd = '';
   double nextNum() => double.parse(tokens[i++]);
-  bool hasNum() => i < tokens.length && !const {'M', 'L', 'Q', 'C', 'Z'}.contains(tokens[i]);
 
   while (i < tokens.length) {
     final tk = tokens[i];

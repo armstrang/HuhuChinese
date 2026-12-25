@@ -194,7 +194,7 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    if (identical(SealHop.resting, _isResting)) SealHop.resting = null;
+    if (identical(SealHop.resting, _isResting)) SealHop.resting = () => true;
     _shot?.dispose();
     app.removeListener(_onApp);
     sheetHold.removeListener(_snapSync);

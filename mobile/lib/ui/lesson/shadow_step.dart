@@ -66,7 +66,7 @@ class _ShadowStepState extends State<ShadowStep> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StepHead(lessonSeals[2], t.lsShadowT, sub: t.lsShadowSub),
-          LMain(t.next, onTap: widget.onNext),
+          LMain(label: t.next, onTap: widget.onNext),
         ],
       );
     }
