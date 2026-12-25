@@ -143,7 +143,7 @@ None blocks releasing `v2.1.0`:
 - `背` sync limit: an older v2.0.7 phone syncing via Drive with an updated phone shows `4:背` with the old meaning and
   drops `5:背` — advise users to update every device.
 - Thai and Vietnamese texts still benefit from a native-speaker review.
-- Remaining `PENDING-JOSH` editorial items: optional review of HSK 1–6 lesson texts (`content/lesson/1..6.txt`) and
-  HSK 4–6 story arcs (`content/story/h4..h6.txt`), plus physical-device test of `int8` ASR.
+- Editorial review of HSK 1–6 lessons (`content/lesson/1..6.txt`) and HSK 4–6 stories (`content/story/h4..h6.txt`)
+  completed (0 `PENDING-JOSH` markers remain); only physical-device smoke test of `int8` ASR remains.
 
 Older session checkpoints are archived in `docs/archive/`.

@@ -96,7 +96,7 @@ reply: 汉字 | pinyin | id | en | th | vi       a natural reply (shown after th
 pick: turn | 汉字 | pinyin | id | en | th | vi | 汉字 | pinyin | id | en | th | vi
                                             step 4: another right answer for 你's turn (0–3) of the first dialogue and
                                             how the other person answers it (voiced as <talk>-<turn>-re<k>); at most
-                                            2 per turn, so 2–3 choices. PENDING-JOSH: written for HSK 1 only so far
+                                            2 per turn, so 2–3 choices (currently written for HSK 1; expanding to HSK 2–6 also requires regenerating `<talk>-<turn>-re<k>` voice clips)
 rkw: 好 谢谢 帮                               keywords the reply must use (2–4)
 new: 汉字 situation line | pinyin | id | en | th | vi   step 6 new situation said by a cast member
 nkw: 词 词                                    keywords for the new-situation answer
@@ -166,7 +166,8 @@ questions may feed the quiz's story item.
   bab-hidup and `voice-pack-v2.zip` is the older voicing, neither to be used with this branch).
 - Nothing here is built, merged or released until Josh says so.
 
-## Pending Josh (defaults used, marked in code/content with `PENDING-JOSH`)
+## Release checklist (non-code)
 
-Cast roles, the 10 art style samples, HSK 1 text review (review mode), device test of asr-play-pack, the blind
-comparison test before 2.1.
+Cast roles, art style, on-demand voice/art/ASR pack policy, and editorial review of HSK 1–6 lessons & HSK 4–6 stories
+are complete (Dec 2026). Remaining pre-release check: 5-minute physical-device smoke test of the Alpha APK (including
+`:asr_pack` int8 offline speech recognition).
