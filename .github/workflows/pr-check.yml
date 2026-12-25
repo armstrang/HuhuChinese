@@ -35,6 +35,10 @@ jobs:
         working-directory: mobile
         run: flutter pub get
 
+      - name: Ensure generated asset directories exist
+        working-directory: mobile
+        run: mkdir -p assets/data assets/i18n
+
       - name: Analyze
         working-directory: mobile
         run: flutter analyze --no-fatal-infos
