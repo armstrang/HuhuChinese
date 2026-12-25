@@ -442,6 +442,12 @@ class I {
     circles: [(12, 12, 9)],
     width: 2,
   );
+  static const help = Ic(
+    stroke: ['M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.6-2.6 2-2.6 3.5'],
+    dots: [(12, 16.9, 1.1)],
+    circles: [(12, 12, 9.5)],
+    width: 2,
+  );
 
   /// a cash coin (铜钱): the 护法 donation button
   static const coin = Ic(

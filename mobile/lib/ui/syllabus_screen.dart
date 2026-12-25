@@ -36,6 +36,7 @@ import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
 import 'lesson/shadow_section.dart' show ShadowSection;
 import 'lesson/story_pics.dart' show StoryDialogue, StoryPic, StoryPics;
 import 'lesson/common.dart' show LessonPic, lessonCanHear, lineCanHear, lessonSay, lessonSmall, lessonStopAudio;
+import 'cast_sheet.dart' show CastGuideBtn;
 import 'me_row.dart';
 import 'me_setup.dart' show openMeSheet;
 import 'sky.dart' show PaintedSky;
@@ -198,6 +199,10 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       trailing: [
         if (!isBct && _selectedLv > 0)
           MePill(onChanged: () {
+            if (mounted) setState(() {});
+          }),
+        if (!isBct)
+          CastGuideBtn(onChanged: () {
             if (mounted) setState(() {});
           }),
       ],
