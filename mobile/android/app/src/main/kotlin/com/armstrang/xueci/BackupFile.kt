@@ -79,8 +79,7 @@ class BackupFile(private val activity: Activity) {
             dir.listFiles()?.forEach { f ->
                 if (f.isFile && f.name.endsWith(".huhulingo")) runCatching { f.delete() }
             }
-            val safeName = filename.replace(Regex("[^A-Za-z0-9._-]"), "_")
-            val file = File(dir, if (safeName.endsWith(".huhulingo")) safeName else "$safeName.huhulingo")
+            val file = File(dir, BackupFileLogic.sanitizeShareFilename(filename))
             file.writeBytes(bytes)
             file
         } catch (_: Exception) {
@@ -153,8 +152,6 @@ class BackupFile(private val activity: Activity) {
     }
 
     companion object {
-        private const val MAX_BYTES = 16 * 1024 * 1024
-
         fun readUri(context: Context, uri: Uri): ByteArray? = runCatching {
             context.contentResolver.openInputStream(uri)?.use { input ->
                 val out = ByteArrayOutputStream()
@@ -164,11 +161,23 @@ class BackupFile(private val activity: Activity) {
                     val r = input.read(buf)
                     if (r <= 0) break
                     total += r
-                    if (total > MAX_BYTES) return null
+                    if (!BackupFileLogic.isAllowedSize(total)) return null
                     out.write(buf, 0, r)
                 }
                 out.toByteArray()
             }
         }.getOrNull()
     }
+}
+
+internal object BackupFileLogic {
+    const val MAX_BYTES = 16 * 1024 * 1024
+    private val UNSAFE_NAME_CHARS = Regex("[^A-Za-z0-9._-]")
+
+    fun sanitizeShareFilename(filename: String): String {
+        val safeName = filename.replace(UNSAFE_NAME_CHARS, "_")
+        return if (safeName.endsWith(".huhulingo")) safeName else "$safeName.huhulingo"
+    }
+
+    fun isAllowedSize(byteCount: Int): Boolean = byteCount in 0..MAX_BYTES
 }

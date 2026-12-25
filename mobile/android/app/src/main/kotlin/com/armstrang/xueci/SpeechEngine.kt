@@ -89,8 +89,7 @@ class SpeechEngine(
     }
 
     fun setPreferredVoice(name: String?) {
-        val clean = name?.takeIf { it.isNotBlank() && it != "system" && !it.startsWith("neural:") }
-        preferredVoiceName = clean
+        preferredVoiceName = SpeechEngineLogic.cleanPreferredVoice(name)
         val t = tts ?: return
         if (state == "ready") selectBestVoice(t)
     }
@@ -123,8 +122,8 @@ class SpeechEngine(
     fun speakSegments(segments: List<String>, rate: Float = 0.9f, pauseMs: Long = 280L, pitch: Float = 1.0f, sid: String? = null) {
         val clean = segments.map { it.trim() }.filter { it.isNotEmpty() }
         if (clean.isEmpty()) return
-        val clampedRate = rate.coerceIn(0.45f, 1.5f)
-        val p = pitch.coerceIn(0.5f, 2.0f)
+        val clampedRate = SpeechEngineLogic.clampRate(rate)
+        val p = SpeechEngineLogic.clampPitch(pitch)
         when (state) {
             "ready" -> speakNow(clean, clampedRate, pauseMs, p, sid)
             "init" -> pending = Ask(sid) { speakNow(clean, clampedRate, pauseMs, p, sid) }
@@ -294,23 +293,9 @@ class SpeechEngine(
         return "ready"
     }
 
-    private fun isMandarinCn(locale: Locale?): Boolean {
-        if (locale == null) return false
-        val lang = locale.language.lowercase(Locale.US)
-        if (lang != "zh" && lang != "cmn") return false
-        val country = locale.country.uppercase(Locale.US)
-        val script = locale.script
-        return country == "CN" || script.equals("Hans", ignoreCase = true) || country.isEmpty()
-    }
+    private fun isMandarinCn(locale: Locale?): Boolean = SpeechEngineLogic.isMandarinCn(locale)
 
-    private fun isAnyMandarin(locale: Locale?): Boolean {
-        if (locale == null) return false
-        val lang = locale.language.lowercase(Locale.US)
-        if (lang != "zh" && lang != "cmn") return false
-        val country = locale.country.uppercase(Locale.US)
-        // Exclude Cantonese (HK/MO/yue); allow Mainland, Singapore, Taiwan Mandarin as fallback.
-        return country != "HK" && country != "MO"
-    }
+    private fun isAnyMandarin(locale: Locale?): Boolean = SpeechEngineLogic.isAnyMandarin(locale)
 
     private fun installedMandarinVoices(t: TextToSpeech): List<Voice> {
         val voices = runCatching { t.voices.orEmpty() }.getOrDefault(emptyList())
@@ -408,8 +393,7 @@ class SpeechEngine(
 
     /** the caller's id of utterance "xc<seq>_…" */
     private fun sidFor(utteranceId: String): String? {
-        if (!utteranceId.startsWith("xc")) return null
-        val seq = utteranceId.substring(2).substringBefore('_').toIntOrNull() ?: return null
+        val seq = SpeechEngineLogic.parseSidSequence(utteranceId) ?: return null
         return sidOf[seq]
     }
 
@@ -567,5 +551,37 @@ class SpeechEngine(
         private const val OWN_CHOICE = "-x-ssa-"
         private const val SHORT_CHARS = 4
         private const val INIT_WAIT_MS = 8000L
+    }
+}
+
+internal object SpeechEngineLogic {
+    fun cleanPreferredVoice(name: String?): String? =
+        name?.takeIf { it.isNotBlank() && it != "system" && !it.startsWith("neural:") }
+
+    fun clampRate(rate: Float): Float = rate.coerceIn(0.45f, 1.5f)
+
+    fun clampPitch(pitch: Float): Float = pitch.coerceIn(0.5f, 2.0f)
+
+    fun isMandarinCn(locale: Locale?): Boolean {
+        if (locale == null) return false
+        val lang = locale.language.lowercase(Locale.US)
+        if (lang != "zh" && lang != "cmn") return false
+        val country = locale.country.uppercase(Locale.US)
+        val script = locale.script
+        return country == "CN" || script.equals("Hans", ignoreCase = true) || country.isEmpty()
+    }
+
+    fun isAnyMandarin(locale: Locale?): Boolean {
+        if (locale == null) return false
+        val lang = locale.language.lowercase(Locale.US)
+        if (lang != "zh" && lang != "cmn") return false
+        val country = locale.country.uppercase(Locale.US)
+        // Exclude Cantonese (HK/MO/yue); allow Mainland, Singapore, Taiwan Mandarin as fallback.
+        return country != "HK" && country != "MO"
+    }
+
+    fun parseSidSequence(utteranceId: String): Int? {
+        if (!utteranceId.startsWith("xc")) return null
+        return utteranceId.substring(2).substringBefore('_').toIntOrNull()
     }
 }
