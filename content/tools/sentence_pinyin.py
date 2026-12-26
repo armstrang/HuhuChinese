@@ -59,7 +59,7 @@ PROPER = set('''汉语 中国 中文 普通话 英语 英文 法语 日语 韩�
 唐朝 唐代 秦始皇 李白 杜甫 诸葛亮 孔子 牛顿 奥运会 世界杯 清明节 红楼梦'''.split())
 SURNAMES = set('王李张刘陈杨黄赵吴周徐孙马朱胡郭何高林罗郑梁谢宋唐许韩冯邓曹彭曾肖田董袁潘于蒋蔡余杜叶程苏魏吕丁任沈姚卢姜崔钟谭陆汪范金石廖贾夏韦付方白邹孟熊秦邱江尹薛闫段雷侯龙史陶黎贺顾毛郝龚邵万钱严覃武戴莫孔向汤')
 # words that are not words before these characters
-NOT_BEFORE = {'十分': '钟', '天下': '雨雪', '写作': '文'}
+NOT_BEFORE = {'十分': '钟', '天下': '雨雪', '写作': '文', '好学': '生', '当班': '长'}
 # sentences the rules read wrongly, written out by hand. A key "word|sentence" is for one word card only: use it when
 # a sentence is the example of two words, so each card keeps its own word in {}
 # A word whose list reading is the rarer sense in other sentences: the HSK 5 word 精神 is jīngshen (energetic, 2025
@@ -292,7 +292,13 @@ def read_sentence(z, head, vocab):
             if (pb - pa >= 2 and fixed[i - 1]) or (i >= 2 and z[i - 1] == z[i - 2]):
                 syl[i] = 'de'                                         # 高兴地笑, 慢慢地走
         elif c == '得':
-            syl[i] = 'děi' if before in PRONOUNS and after and is_han(after) and after not in '很太不更' else 'de'
+            if after == '出' and z[i + 2:i + 3] in ('了', '一', '的', '结'):
+                syl[i] = 'dé'                                         # 得出了一个结论 (看得出来 stays de)
+            elif after and is_han(after) and after not in '很太不更' and (
+                    before in PRONOUNS or before == '们' or (before in '就还也都' and single)):
+                syl[i] = 'děi'                                        # 我们得马上走, 就得练习
+            else:
+                syl[i] = 'de'
         elif c == '着':
             if after in '急火凉迷' or z[max(0, i - 2):i] in ('睡不', '找不', '猜不', '摸不') or before in '睡':
                 syl[i] = 'zháo'
@@ -309,7 +315,11 @@ def read_sentence(z, head, vocab):
         elif c == '子' and z[i - 1:i + 1] in ZI_FULL:
             syl[i] = 'zǐ'                                             # 电子 diànzǐ (not the neutral -zi of 桌子)
         elif c == '长':
-            syl[i] = 'zhǎng' if after and after in '大得高' else 'cháng'
+            syl[i] = 'zhǎng' if after and after in '大得高' or before == '班' else 'cháng'   # 长大, 班长
+        elif c == '都' and single:
+            syl[i] = 'dōu'                                            # 都|会 (pypinyin reads 都会 'metropolis')
+        elif c == '好' and z[i + 1:i + 3] == '学生':
+            syl[i] = 'hǎo'                                            # 好|学生, not 好学|生
         elif c == '儿' and z[a:b] not in ER_WORDS and i and syl[i - 1] and is_han(z[i - 1]):
             syl[i - 1] += 'r'                                         # erhua: 儿 joins the syllable before
             syl[i] = ''

@@ -494,7 +494,6 @@ mixin L10Keys {
   Map<String, dynamic> get gramStage => (v('gramStage') as Map?)?.cast<String, dynamic>() ?? const {};
   String gramSub(Object? a0) => f('gramSub', [a0]);
   String gramSubBct(Object? a0) => f('gramSubBct', [a0]);
-  String gramSubH2(Object? a0) => f('gramSubH2', [a0]);
   String gramSubYct(Object? a0) => f('gramSubYct', [a0]);
   String get gramUse => s('gramUse');
   String gramWeak(Object? a0) => f('gramWeak', [a0]);

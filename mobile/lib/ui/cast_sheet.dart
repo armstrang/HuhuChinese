@@ -162,7 +162,7 @@ void openCastSheet(BuildContext context, {VoidCallback? onChanged}) {
           extraName: null,
           pinyin: 'shìyǒu',
           tag: t.castTagShiyou,
-          level: 'HSK 3',
+          level: 'HSK 3 · 5',
           desc: t.castDescShiyou,
           isMe: false,
         ),

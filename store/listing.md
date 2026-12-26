@@ -10,7 +10,7 @@ Bahasa utama: **Indonesia**; tambahkan **English**, **ไทย** dan **Tiếng 
 | Feature graphic (1024 × 500) | `store/feature-id.png`, `store/feature-en.png`, `store/feature-th.png`, `store/feature-vi.png` |
 | Screenshot ponsel (1080 × 2160) | `store/listing/s26-id/`, `s26-en/`, `s26-th/`, `s26-vi/` (8 gambar per bahasa, urutan 1–8; dibuat `art/make_listing.py` dari tangkapan mentah di `store/device/`) |
 
-Angka yang dipakai (kata dihitung ulang dari repo, 22 Des 2026): 5.375 kata HSK 1–6; 451 pola tata bahasa HSK 3.0; BCT 4.579 kata (A 579 + B 4.000) dan 1.100 kalimat; 150 pertanyaan HSKK. Ubah teks ini kalau angkanya berubah.
+Angka yang dipakai (kata dihitung ulang dari repo, 22 Des 2026): 5.375 kata HSK 1–6; 461 pola tata bahasa HSK; BCT 4.579 kata (A 579 + B 4.000) dan 1.100 kalimat; 150 pertanyaan HSKK. Ubah teks ini kalau angkanya berubah.
 
 ---
 
@@ -46,7 +46,7 @@ KARTU, KUIS, DAN TELINGA TAJAM
 Geser ke kanan untuk "Saya tahu", ke kiri untuk "Belum tahu". Bilang tahu? Buktikan dulu. Kuis melatih arti, hanzi, nada, pendengaran, kalimat, dan terjemahan, satu jenis atau campur. Telinga tajam melatihmu membedakan kata yang mirip bunyinya, dari kata yang sering kamu tukar.
 
 BUKU TATA BAHASA
-451 pola tata bahasa HSK 3.0 dengan rumus berwarna, contoh kalimat, dan latihan isi celah serta menyusun kalimat.
+461 pola tata bahasa HSK dengan rumus berwarna, contoh kalimat, dan latihan isi celah serta menyusun kalimat.
 
 UJIAN: HSK DAN HSKK
 Simulasi HSK mengikuti kertas HSK 3.0: bagian, jumlah soal, dan waktu yang sama, lima paket per level, lembar jawaban dan tanda bintang seperti ujian komputer, dua suara di dialog, dan pembahasan tiap soal dengan naskah serta terjemahannya. Atur tanggal ujianmu dan lihat hitung mundurnya. Latihan HSKK melatih mengulang kalimat, menjawab, dan bercerita dari gambar. Skornya panduan, bukan nilai penguji.
@@ -99,7 +99,7 @@ CARDS, QUIZ AND SHARP EAR
 Swipe right for "I know it", left for "Don't know". Say you know it? Prove it first. The quiz covers meanings, hanzi, tones, listening, sentences and translation, one kind or mixed. Sharp Ear trains you to tell apart words that sound alike, starting with the ones you mix up.
 
 GRAMMAR BOOK
-451 HSK 3.0 patterns with coloured formulas, example sentences, and gap and word-order practice.
+461 HSK patterns with coloured formulas, example sentences, and gap and word-order practice.
 
 EXAMS: HSK AND HSKK
 The HSK mock exam follows the HSK 3.0 paper: the same parts, counts and minutes, five papers per level, an answer sheet and question flags as on the computer test, two voices in the dialogues, and every question explained with its script and translation. Set your exam date and watch the countdown. HSKK practice trains repeating, answering and telling a story from pictures. Scores are a guide, not an examiner's mark.
@@ -152,7 +152,7 @@ Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK
 ปัดขวาว่า "รู้" ปัดซ้ายว่า "ยังไม่รู้" บอกว่ารู้? พิสูจน์ก่อน แบบทดสอบฝึกความหมาย ตัวอักษร วรรณยุกต์ การฟัง เติมประโยค พิมพ์พินอิน และการแปล หูไวช่วยฝึกแยกคำที่เสียงคล้ายกัน เริ่มจากคำที่คุณสับสนบ่อย
 
 หนังสือไวยากรณ์
-451 รูปแบบไวยากรณ์ HSK 3.0 พร้อมสูตรสี ประโยคตัวอย่าง และแบบฝึกเติมคำกับเรียงประโยค
+461 รูปแบบไวยากรณ์ HSK พร้อมสูตรสี ประโยคตัวอย่าง และแบบฝึกเติมคำกับเรียงประโยค
 
 สอบ HSK และ HSKK
 สอบจำลอง HSK ตามข้อสอบ HSK 3.0: ส่วน จำนวนข้อ และเวลาเหมือนกัน ห้าชุดต่อระดับ กระดาษคำตอบและการปักธงแบบสอบด้วยคอมพิวเตอร์ บทสนทนาสองเสียง และเฉลยทุกข้อพร้อมบทและคำแปล ตั้งวันสอบแล้วดูการนับถอยหลัง การฝึก HSKK ฝึกพูดตาม ตอบคำถาม และเล่าเรื่องจากภาพ คะแนนเป็นเพียงแนวทาง ไม่ใช่คะแนนจากผู้คุมสอบ
@@ -205,7 +205,7 @@ THẺ, TRẮC NGHIỆM VÀ TAI THÍNH
 Vuốt phải là "Tôi biết", vuốt trái là "Chưa biết". Nói biết? Chứng minh trước. Trắc nghiệm luyện nghĩa, chữ Hán, thanh điệu, nghe, điền câu, gõ pinyin và dịch. Tai thính giúp phân biệt những từ phát âm giống nhau, bắt đầu từ các từ bạn hay nhầm.
 
 SÁCH NGỮ PHÁP
-451 mẫu ngữ pháp HSK 3.0 với công thức màu, câu ví dụ, bài điền chỗ trống và sắp xếp câu.
+461 mẫu ngữ pháp HSK với công thức màu, câu ví dụ, bài điền chỗ trống và sắp xếp câu.
 
 THI HSK VÀ HSKK
 Thi thử HSK theo đề HSK 3.0: cùng phần, số câu và thời gian, năm bộ đề mỗi cấp, phiếu trả lời và đánh dấu câu như thi trên máy, hội thoại hai giọng, và giải thích từng câu với lời thoại cùng bản dịch. Đặt ngày thi và theo dõi đếm ngược. Luyện HSKK gồm nhắc lại, trả lời và kể chuyện theo tranh. Điểm chỉ để tham khảo, không phải điểm của giám khảo.

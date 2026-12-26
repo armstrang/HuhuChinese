@@ -285,7 +285,7 @@ I18N.id = {
   ptListenM: 'Dengar, lalu pilih artinya',
   ptNoTts: 'HP ini belum punya suara Mandarin, jadi soal dengar diganti soal ketik pinyin.',
   gram: 'Tata bahasa',
-  gramSub: l => `Pola kalimat HSK ${l}, mengikuti silabus resmi HSK 3.0.`,
+  gramSub: l => `Pola kalimat HSK ${l}, mengikuti silabus resmi.`,
   gramCat: {
     S: 'Kalimat dasar',
     U: 'Partikel kecil: 了 的 吗',
@@ -312,7 +312,6 @@ I18N.id = {
     9: 'Menyambung kalimat',
     10: 'Nada dan ungkapan',
   },
-  gramSubH2: l => `Pola kalimat HSK ${l} menurut HSK versi lama (2.0). Disusun mengikuti kurikulumnya.`,
   gramSubYct: l => `Pola kalimat YCT ${l}, ujian Mandarin untuk anak dan remaja. Disusun mengikuti kurikulumnya.`,
   gramSubBct: l => `Pola kalimat BCT ${l}, Mandarin untuk kerja dan bisnis. Disusun mengikuti kurikulumnya.`,
   gramCtx: { d: 'Sehari-hari', s: 'Belajar', w: 'Kerja', y: 'Anak & sekolah' },

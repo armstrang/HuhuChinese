@@ -100,6 +100,8 @@ def read_words(rd, zh, sylset):
         s = per_han(w, s, sylset)
         if len(w) == 1 and w in make_speak.NEUTRAL:
             s = [make_speak.NEUTRAL[w]]
+        if w == '只' and not (flat and flat[-1][0][-1:] in make_speak.COUNTS):
+            s = ['zhǐ']  # 'only', as make_speak.Reader.pinyin
         if len(s) != len(w) or '?' in s:
             return None
         flat.append([w, s, lv])

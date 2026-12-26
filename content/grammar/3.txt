@@ -63,7 +63,7 @@ e: @w [1 我们] [2 用] [3 视频{video|video|วิดีโอ|video}] [4 开
 e: @y [1 我] [2 骑] [3 自行车] [4 去 学校] 。 | Wǒ qí zìxíngchē qù xuéxiào. | Aku naik sepeda ke sekolah. | I ride my bike to school. | ฉันขี่จักรยานไปโรงเรียน | Tớ đạp xe đến trường.
 e: @w [1 我们] [2 坐] [3 飞机] [4 去 上海 出差{dinas luar|business trip|เดินทางไปทำงาน|đi công tác}] 。 | Wǒmen zuò fēijī qù Shànghǎi chūchāi. | Kami naik pesawat ke Shanghai untuk dinas. | We're flying to Shanghai on business. | พวกเรานั่งเครื่องบินไปทำงานที่เซี่ยงไฮ้ | Chúng tôi đi máy bay đến Thượng Hải công tác.
 e: @w [1 请 您] [2 用] [3 电子{elektronik|electronic|อิเล็กทรอนิกส์|điện tử} 邮件] [4 发 给 我] 。 | Qǐng nín yòng diànzǐ yóujiàn fā gěi wǒ. | Mohon kirimkan kepada saya lewat surel. | Please send it to me by email. | กรุณาส่งให้ฉันทางอีเมล | Xin ông/bà gửi cho tôi bằng email.
-e: @w [1 他们] [2 坐] [3 火车] [4 去 北京 开 会] 。 | Jīnglǐ kāi chē qù jīchǎng jiē kèrén. | Manajer menyetir ke bandara menjemput tamu. | The manager drives to the airport to pick up the guests. | ผู้จัดการขับรถไปรับแขกที่สนามบิน | Giám đốc lái xe ra sân bay đón khách.
+e: @w [1 他们] [2 坐] [3 火车] [4 去 北京 开 会] 。 | Tāmen zuò huǒchē qù Běijīng kāihuì. | Mereka naik kereta ke Beijing untuk rapat. | They take the train to Beijing for a meeting. | พวกเขานั่งรถไฟไปประชุมที่ปักกิ่ง | Họ đi tàu hỏa đến Bắc Kinh để họp.
 
 = S | 重动词 | 主语 + 动词 + 宾语 + 动词 + 补语
 t: 8

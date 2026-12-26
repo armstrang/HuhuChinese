@@ -307,6 +307,14 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
       the module (`_startDay`, 12). `_long` makes the building smaller so the four tiles stay over the tab bar.
     - Widget PendingIntent codes: 11, 12 realm, 13 streak, 200000+ word (extras do not tell two intents apart).
     - `WrapBook._rows` adds the running week.
+  - **Audit and fixes, 26 Dec 2026 (Josh: "Kerjakan semua", 8 findings; Project doc `claude/huhu-audit-26des.md`)**; `audit_26des_test`:
+    - Grammar books the learner sees = `gramBooks` hsk · bct · yct (Josh: "nama HSK aja"): 'hsk' = every 3.0 point at its level + the
+      points only HSK 2.0 has at their 2.0 level (`GPoint.lvIn`). 'h3' (3.0 alone) stays for chapters and tests. Never show "HSK 2.0/3.0" there.
+    - `make_assets.py` ends with two guards that stop the build: `check_pinyin.py` (each hanzi has its syllable, no "?" or double r, `RULES`
+      for words with several readings: add a line for a new one) and `check_answers.py` (the right choice is the only longest in ≤ 40 %).
+      Wrong pinyin is fixed in its source: `READINGS` in make_speak.py, the rules of sentence_pinyin.py, or the hand-written line.
+    - A leave question over a test sets `testHidden` (`HiddenWhileAsked` in live.dart): a stopped clock never shows its question. HSKK in the
+      listening phase plays the cut-off question again after "stay". `ReviewQueue.shows` (wireSheets) = which pictures are on the phone.
   - A phone lying down: the tab bar no longer covers content on Tests, HSKK, Statistics, Laoshi, Soul Sea and List (PR #42,
     `landscape_tabs_test`).
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):

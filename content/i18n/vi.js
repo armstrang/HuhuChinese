@@ -284,7 +284,7 @@ I18N.vi = {
   ptListenM: 'Nghe rồi chọn nghĩa',
   ptNoTts: 'Điện thoại này chưa có giọng tiếng Trung, nên câu nghe được đổi thành câu gõ pinyin.',
   gram: 'Ngữ pháp',
-  gramSub: l => `Mẫu câu HSK ${l}, theo chương trình HSK 3.0 chính thức.`,
+  gramSub: l => `Mẫu câu HSK ${l}, theo chương trình chính thức.`,
   gramCat: {
     S: 'Câu cơ bản',
     U: 'Trợ từ nhỏ: 了 的 吗',
@@ -311,7 +311,6 @@ I18N.vi = {
     9: 'Nối câu',
     10: 'Ngữ khí và cách nói',
   },
-  gramSubH2: l => `Mẫu câu HSK ${l} theo HSK cũ (2.0), soạn theo chương trình thi.`,
   gramSubYct: l => `Mẫu câu YCT ${l}, kỳ thi tiếng Trung cho thiếu nhi và thiếu niên, soạn theo chương trình thi.`,
   gramSubBct: l => `Mẫu câu BCT ${l}, tiếng Trung cho công việc và kinh doanh, soạn theo chương trình thi.`,
   gramCtx: { d: 'Hằng ngày', s: 'Học tập', w: 'Công việc', y: 'Trẻ em & trường học' },

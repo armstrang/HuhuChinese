@@ -243,7 +243,7 @@ abstract class _AppCore extends ChangeNotifier {
   bool get bctMode => study == 'bct';
   /// the BCT rank and numbers (own statistics, apart from the HSK realm)
   BctRankInfo get bctInfo => memo('bctinfo', () => bctRankInfo(bprog, lm.bct, lm.mocks));
-  String gramBook = 'h3'; // the grammar book shown: h3 HSK 3.0, h2 HSK 2.0, bct, yct (v1.8)
+  String gramBook = 'hsk'; // the grammar book shown: hsk, bct, yct
   double ttsRate = 0.9; // preferred Mandarin TTS speed (0.7 / 0.9 / 1.05)
   String? ttsVoice; // preferred Mandarin voice id (null = built-in neural default or system best)
   /// the man's voice in the simulations' recordings: 'auto' (a second offline voice as good as the main one, if the
@@ -288,7 +288,7 @@ abstract class _AppCore extends ChangeNotifier {
     if (mockShort) 'mks': 1,
     if (spk != 'n') 'spk': spk,
     if (hkLv != 1) 'hk': hkLv,
-    if (gramBook != 'h3') 'gb': gramBook,
+    if (gramBook != 'hsk') 'gb': gramBook,
     if (study != 'hsk') 'sm': study,
     if (bctBook == 'b') 'bb': 'b',
     if ((ttsRate - 0.9).abs() > 0.01) 'tr': ttsRate,
@@ -743,7 +743,7 @@ abstract class _AppCore extends ChangeNotifier {
 
   /// the point the grammar screen opens on (null: the level's list), and the level shown
   String? gramPoint;
-  int? gramLevel; // a link to an HSK 3.0 level (read once by the screen)
+  int? gramLevel; // a link to an HSK level (read once by the screen)
   final Map<String, int> gramLvBy = {}; // the level last shown in each book
 
   // ---------------------------------------------------------------- HSKK (hskk.dart)
@@ -785,7 +785,7 @@ abstract class _AppCore extends ChangeNotifier {
     if (m == 'bct') {
       gramBook = 'bct';
     } else if (gramBook == 'bct') {
-      gramBook = 'h3';
+      gramBook = 'hsk';
     }
     saveUI();
     if (screen == 'hskk') {

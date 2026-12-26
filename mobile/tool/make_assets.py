@@ -195,6 +195,16 @@ def main():
                 found = [w for w in SECRET if w in fh.read()]
             assert not found, f'{f} names {found}'
     sizes = {f: os.path.getsize(os.path.join(OUT_DATA, f)) for f in sorted(os.listdir(OUT_DATA))}
+    # the pinyin says what the hanzi say (check_pinyin.py; audit, 26 Dec 2026)
+    import check_pinyin
+    _, wrong = check_pinyin.check()
+    for src, why, zh, py in wrong:
+        print('pinyin:', src, why, zh[:60], '|', py[:90])
+    assert not wrong, 'fix the pinyin first'
+    # an answer is not given away by its length (check_answers.py)
+    import check_answers
+    for (kind, lv), x, n, ok in check_answers.check():
+        assert ok, f'{kind} HSK {lv}: the right choice is the only longest in {x} of {n}: make wrong choices longer'
     print('assets:', len(low), 'words +', len(band), 'sealed;', ', '.join(f'{k} {v / 1024:.0f} KB' for k, v in sizes.items()))
 
 

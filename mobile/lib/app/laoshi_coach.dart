@@ -512,7 +512,7 @@ class LaoshiCoach {
 
   /// what the plan reads outside the progress store (the notes, what loads after the first screen)
   static String _sigOf(App a) =>
-      '${a.gram != null}|${a.note['wk']}|${LessonMarks.dueRevisit(a)}|${ReviewQueue.dueCount(a, talk: canTalk(a), hear: a.ttsOK)}';
+      '${a.gram != null}|${a.note['wk']}|${LessonMarks.dueRevisit(a)}|${ReviewQueue.dueCount(a, talk: canTalk(a), hear: a.ttsOK, canShow: ReviewQueue.shows)}';
 
   /// the phone can say lines back (as Home counts them)
   static bool canTalk(App a) => Native.I.isAndroid || a.canListen;
@@ -734,16 +734,16 @@ class LaoshiCoach {
 
   /// the round of missed lesson questions that waits, as a part of the advice
   static CoachPart? _missed(App a, {required bool bct}) {
-    final id = ReviewQueue.nextChapter(a, talk: canTalk(a), hear: a.ttsOK, bct: bct);
+    final id = ReviewQueue.nextChapter(a, talk: canTalk(a), hear: a.ttsOK, canShow: ReviewQueue.shows, bct: bct);
     if (id == null) return null;
-    final (n, said) = ReviewQueue.nextRound(a, talk: canTalk(a), hear: a.ttsOK, bct: bct);
+    final (n, said) = ReviewQueue.nextRound(a, talk: canTalk(a), hear: a.ttsOK, canShow: ReviewQueue.shows, bct: bct);
     return CoachPart(
       CoachPartKind.missed,
       ReviewQueue.minutes(n),
       chapter: id,
       words: n,
       lines: said,
-      weight: 55 + math.min(20, 2.5 * ReviewQueue.dueCount(a, talk: canTalk(a), hear: a.ttsOK, bct: bct)),
+      weight: 55 + math.min(20, 2.5 * ReviewQueue.dueCount(a, talk: canTalk(a), hear: a.ttsOK, canShow: ReviewQueue.shows, bct: bct)),
     );
   }
 

@@ -359,6 +359,8 @@ class _HkRunState extends State<HkRunScreen> {
     _askingLeave = true;
     final pausedPh = ph;
     final pausedLeft = _leftV.value;
+    final wasPlaying = _playingTts;
+    testHidden.value = true;
     _tick?.cancel();
     _playSeq++;
     _playingTts = false;
@@ -381,6 +383,7 @@ class _HkRunState extends State<HkRunScreen> {
       );
     } finally {
       _askingLeave = false;
+      testHidden.value = false;
     }
     if (!mounted) return;
     if (yes == true) {
@@ -389,6 +392,11 @@ class _HkRunState extends State<HkRunScreen> {
       app.go(app.hkFrom);
     } else if (pausedPh == _Ph.prep && ph == _Ph.prep && pausedLeft > 0) {
       _countdown(_Ph.prep, pausedLeft, then: _speak);
+    } else if (pausedPh == _Ph.listen && ph == _Ph.listen && (wasPlaying || played == 0)) {
+      // the question that was cut off is read again from its start and its play does not count: a mock test has only
+      // one, and goes on to the microphone by itself after it (audit, 26 Dec 2026: it stood still here)
+      if (wasPlaying) played = math.max(0, played - 1);
+      _play();
     }
   }
 
@@ -460,7 +468,7 @@ class _HkRunState extends State<HkRunScreen> {
   Widget _scroll(List<Widget> children, {Widget? bottom}) => Column(
     children: [
       Expanded(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: children),
+        child: HiddenWhileAsked(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: children)),
       ),
       if (bottom != null) Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 14), child: bottom),
     ],

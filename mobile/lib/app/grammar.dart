@@ -23,8 +23,10 @@ import '../engine/model.dart';
 /// categories, in the order the page shows them (v1.6.1: the everyday ones first)
 const gramCats = ['S', 'U', 'P', 'N', 'A', 'R', 'C', 'V', 'K', 'F', 'W', 'E'];
 
-/// the books (v1.8, Josh: one button each): HSK 3.0, HSK 2.0, BCT (A, B), YCT
-const gramBooks = ['h3', 'h2', 'bct', 'yct'];
+/// the books the learner sees: HSK, BCT (A, B), YCT. HSK 3.0 and HSK 2.0 are one book since 26 Dec 2026 (Josh: "nama HSK
+/// aja"): every point once, at its 3.0 level, and the points only the 2.0 syllabus has at their 2.0 level. 'h3' (the 3.0
+/// points alone) stays for the chapters and the tests; a saved 'h3' or 'h2' reads as 'hsk'.
+const gramBooks = ['hsk', 'bct', 'yct'];
 
 String gramBookLv(String b, int l) => switch (b) {
   'bct' => 'BCT ${l == 1 ? 'A' : 'B'}',
@@ -32,7 +34,7 @@ String gramBookLv(String b, int l) => switch (b) {
   _ => l >= 7 ? 'HSK $l–${l + 2}' : 'HSK $l',
 };
 
-String gramBookName(String b) => const {'h3': 'HSK 3.0', 'h2': 'HSK 2.0', 'bct': 'BCT', 'yct': 'YCT'}[b] ?? b;
+String gramBookName(String b) => const {'hsk': 'HSK', 'bct': 'BCT', 'yct': 'YCT'}[b] ?? b;
 
 Map<String, String>? _m(Object? o) => o is Map ? o.map((k, v) => MapEntry('$k', '$v')) : null;
 
@@ -99,7 +101,11 @@ class GPoint {
   bool nh = false;
   int ord = 0;
 
-  int? lvIn(String b) => b == 'h3' ? (nh ? null : l) : v[b];
+  int? lvIn(String b) => switch (b) {
+    'hsk' => nh ? v['h2'] : l,
+    'h3' => nh ? null : l,
+    _ => v[b],
+  };
   List<GPart> parts = const [];
   List<String> seps = const [];
   Map<String, String>? warn;
@@ -212,7 +218,7 @@ class GBook {
   });
 
   List<int> levelsOf(String b) =>
-      b == 'h3' ? levels : (pts.map((p) => p.v[b]).whereType<int>().toSet().toList()..sort());
+      b == 'h3' ? levels : (pts.map((p) => p.lvIn(b)).whereType<int>().toSet().toList()..sort());
 
   void _add(List raw, Vocab v) {
     for (final o in raw.cast<Map>()) {

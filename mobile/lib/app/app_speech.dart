@@ -366,7 +366,7 @@ mixin _AppSpeech on _AppCore {
         gram = g;
         _memo.clear();
         _gramFailed = false;
-        if (g.levelsOf(gramBook).isEmpty) gramBook = 'h3';
+        if (g.levelsOf(gramBook).isEmpty) gramBook = 'hsk';
         gpr = GPractice(lm, g);
         lm.grammarFirst = (pool, l) => gramFirst(g, pool, l);
         notifyListeners();

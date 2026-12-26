@@ -46,7 +46,11 @@ NAMES = {'小李': 'Xiǎo Lǐ', '小王': 'Xiǎo Wáng', '小张': 'Xiǎo Zhāng
 # words of another reading that the shortest split would pick wrongly, and the same syllables split or whole (no harm)
 NOT_WORDS = {'个人'}
 # phrases whose split reads a character wrongly (长 alone is cháng in the word list): pinyin only, levels kept
-READINGS = {'长高': 'zhǎng gāo'}
+READINGS = {'长高': 'zhǎng gāo', '长大': 'zhǎngdà', '我得想': 'wǒ děi xiǎng', '种菜': 'zhòng cài', '长假': 'chángjià', '了一觉': 'le yí jiào',
+            '睡着了': 'shuìzháo le', '干干净净': 'gāngānjìngjìng', '跌倒': 'diēdǎo', '待人真诚': 'dàirén zhēnchéng', '运动量': 'yùndòngliàng',
+            '量力而行': 'liànglì ér xíng', '零散': 'língsǎn', '万卷': 'wàn juàn', '调解': 'tiáojiě', '正盛': 'zhèng shèng',
+            '污渍': 'wūzì', '骆驼': 'luòtuo', '樱花': 'yīnghuā', '从猿': 'cóng yuán', '印尼': 'Yìnní'}
+COUNTS = set('一二三四五六七八九十百千两几这那哪每多')  # before a measure word
 EXEMPT = {'学会', '才能', '好不', '个人'}
 
 
@@ -167,6 +171,8 @@ class Reader:
                 continue
             if len(w) == 1 and w in NEUTRAL:
                 s = [NEUTRAL[w]]
+            if w == '只' and not (flat and flat[-1][0][-1:] in COUNTS):  # 只要 'only' zhǐ; 这只狗, 两只猫 zhī
+                s = ['zhǐ']
             if w == '了' and flat and flat[-1][0] == '不':  # 吃不了: bu liǎo
                 flat[-1] = ('不', ['bu'], None)
                 s = ['liǎo']

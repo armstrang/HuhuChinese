@@ -1513,7 +1513,7 @@ void _hskWords(SyllabusChapter ch) {
 /// the grammar book at the first point of the chapter not practised yet; the pillar fills itself as the points are
 /// practised (only a chapter with nothing to practise is marked on opening)
 void _hskGrammar(SyllabusChapter ch) {
-  app.gramBook = 'h3';
+  app.gramBook = 'hsk';
   app.gramLevel = ch.level;
   _openGrammarAt(ch.grammar, ch.id);
 }

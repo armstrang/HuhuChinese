@@ -50,9 +50,9 @@ class _GrammarState extends State<GrammarScreen> {
   @override
   void initState() {
     super.initState();
-    // a link from elsewhere (tests, advice) names an HSK 3.0 level
-    if (app.gramLevel != null || app.gramPoint != null) app.gramBook = 'h3';
-    lv = _near(app.gramLevel ?? app.gramLvBy[app.gramBook] ?? (app.gramBook == 'h3' ? app.level : 1));
+    // a link from elsewhere (tests, advice) names an HSK level
+    if (app.gramLevel != null || app.gramPoint != null) app.gramBook = 'hsk';
+    lv = _near(app.gramLevel ?? app.gramLvBy[app.gramBook] ?? (app.gramBook == 'hsk' ? app.level : 1));
     app.gramLevel = null;
     app.gramLvBy[app.gramBook] = lv;
     if (app.gramPoint != null) {
@@ -526,7 +526,7 @@ class _GrammarState extends State<GrammarScreen> {
     final eg = x.egFor(app.gramBook);
     final books = [
       for (final b in gramBooks)
-        if (x.lvIn(b) case final l?) b == 'h3' || b == 'h2' ? '${gramBookName(b)} (${l >= 7 ? gramBookLv(b, l) : l})' : gramBookLv(b, l),
+        if (x.lvIn(b) case final l?) gramBookLv(b, l),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

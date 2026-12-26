@@ -286,7 +286,7 @@ I18N.en = {
   ptListenM: 'Listen, then pick the meaning',
   ptNoTts: 'This phone has no Chinese voice yet, so listening questions become typing questions.',
   gram: 'Grammar',
-  gramSub: l => `Sentence patterns of HSK ${l}, after the official HSK 3.0 syllabus.`,
+  gramSub: l => `Sentence patterns of HSK ${l}, after the official syllabus.`,
   gramCat: {
     S: 'Basic sentences',
     U: 'Little words: 了 的 吗',
@@ -313,7 +313,6 @@ I18N.en = {
     9: 'Joining sentences',
     10: 'Tone and expressions',
   },
-  gramSubH2: l => `Patterns of HSK ${l} in the old HSK (2.0). Put together after its syllabus.`,
   gramSubYct: l => `Patterns of YCT ${l}, the Chinese test for children and teens. Put together after its syllabus.`,
   gramSubBct: l => `Patterns of BCT ${l}, Chinese for work and business. Put together after its syllabus.`,
   gramCtx: { d: 'Everyday', s: 'Study', w: 'Work', y: 'Kids & school' },

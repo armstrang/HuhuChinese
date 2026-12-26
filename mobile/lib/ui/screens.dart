@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../app/huhu_tour.dart';
+import '../app/lesson.dart' show ReviewQueue;
 import '../app/native.dart';
 import '../i18n/l10.dart' show jsTruthy;
 import 'dart:async';
@@ -19,6 +20,7 @@ import 'fx.dart';
 import 'goal.dart';
 import 'grammar.dart';
 import 'info.dart';
+import 'lesson/common.dart' show lessonCanShowItem;
 import 'live.dart' show askLeaveBusy, liveIn;
 import 'settings.dart';
 import 'shell.dart' show navKey;
@@ -111,6 +113,7 @@ void unused() => app;
 
 /// the sheets Home and the other screens open, and the work after the first frame (registered once)
 void wireSheets() {
+  ReviewQueue.shows = lessonCanShowItem;
   app.openRealm = openRealmSheet;
   app.openShare = openShareSheet;
   app.openSettings = openSettings;

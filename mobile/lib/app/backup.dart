@@ -174,7 +174,7 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs, bool heavy
       if (a.mockShort) 'mks': 1,
       if (a.spk != 'n') 'spk': a.spk,
       if (a.hkLv != 1) 'hk': a.hkLv,
-      if (a.gramBook != 'h3') 'gb': a.gramBook,
+      if (a.gramBook != 'hsk') 'gb': a.gramBook,
       if (a.study != 'hsk') 'sm': a.study,
       if (a.ttsRate != 0.9) 'tr': a.ttsRate,
       if (a.ttsVoice != null && a.ttsVoice!.isNotEmpty) 'tv': a.ttsVoice,

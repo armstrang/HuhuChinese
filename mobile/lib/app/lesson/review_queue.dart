@@ -184,6 +184,10 @@ class ReviewQueue {
     _put(a, q);
   }
 
+  /// whether a question's picture is on the phone, for the parts of the app that draw nothing themselves (Laoshi's
+  /// plan); set by wireSheets, null in tests without the screens
+  static bool Function(String kind, String claim, String chId)? shows;
+
   /// the questions due today (and before), per chapter
   /// [talk]: the phone can say lines back (a round without it leaves Tiru lines out, so they are not counted)
   /// [hear]: the phone can speak Mandarin (without it dict/picHear wait)

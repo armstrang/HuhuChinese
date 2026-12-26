@@ -454,3 +454,20 @@ class _AutoNextState extends State<AutoNext> with SingleTickerProviderStateMixin
   }
 }
 
+
+/// "Leave the test?" is open over a question whose clock stands still
+final testHidden = ValueNotifier<bool>(false);
+
+/// a test's question: not to be read while its clock waits for that answer, or a timed test could be paused to think
+/// (audit, 26 Dec 2026). It keeps its place and its state.
+class HiddenWhileAsked extends StatelessWidget {
+  final Widget child;
+  const HiddenWhileAsked({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: testHidden,
+    builder: (_, hidden, c) =>
+        Visibility(visible: !hidden, maintainState: true, maintainAnimation: true, maintainSize: true, child: c!),
+    child: child,
+  );
+}

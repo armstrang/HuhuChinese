@@ -27,7 +27,7 @@ import 'calm_kit.dart';
 import 'icons.dart';
 import 'speech_setup.dart';
 import 'kit.dart';
-import 'live.dart' show lowRoom;
+import 'live.dart' show HiddenWhileAsked, lowRoom, testHidden;
 import 'motion.dart' show fadeThrough, fadeThroughFlat, throughIn, throughOut, topStack;
 import 'paper.dart' show SceneImg;
 import 'sheet.dart';

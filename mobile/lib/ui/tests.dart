@@ -37,7 +37,7 @@ import 'widgets.dart';
 import 'word_ui.dart';
 import 'keyboard.dart';
 import 'level_end.dart' show levelEnd;
-import 'live.dart' show LiveFit, liveWidth;
+import 'live.dart' show HiddenWhileAsked, LiveFit, liveWidth, testHidden;
 
 PtState? _pt;
 Item? _ptIt;
@@ -193,7 +193,7 @@ class _QPage extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(child: child),
+            Expanded(child: HiddenWhileAsked(child: child)),
           ],
         ),
       ),
@@ -482,6 +482,7 @@ bool _leavingTest = false;
 void _confirmLeaveTest(BuildContext context, {void Function(bool leave)? onDone}) {
   if (_leavingTest) return;
   _leavingTest = true;
+  testHidden.value = true;
   final t = app.t;
   final p = Th.themePal(context);
   openSheet<bool>(
@@ -502,6 +503,7 @@ void _confirmLeaveTest(BuildContext context, {void Function(bool leave)? onDone}
     ),
   ).then((leave) {
     _leavingTest = false;
+    testHidden.value = false;
     final go = leave == true;
     onDone?.call(go);
     if (go) app.go('home');

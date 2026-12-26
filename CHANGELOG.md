@@ -24,6 +24,11 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Widgets: Start asks first when a test, a lesson or a talk is under way, works again next to the streak widget, and yesterday's tick is gone after midnight.
 - Fixed: the look back at a month or a year left out its last days when you opened it before the week was over, and your own voice recording could pick up the other speaker.
 - A calmer look. Home opens the Chapter Map from one wide, colourful button in the colours of your theme. The chapter page, Soul Sea, Collection, Tests and the realm sheet show less at once: each number stands in one place, and the rest is a tap away.
+- Grammar: HSK 3.0 and HSK 2.0 are one book now, simply HSK. Every pattern stands once, 461 in all, and your progress stays as it was. BCT and YCT keep their own.
+- Fixed: the HSKK mock test stood still when you tapped leave and then stayed while a question was being read.
+- Fixed: wrong pinyin in 57 sentences and one grammar example that carried another sentence's meaning. Dictation no longer marks a right answer wrong because of them.
+- Reading and notice questions at HSK 4 to 6 no longer give the answer away by its length.
+- Fixed: Laoshi Huhu could offer a review round that opened empty while the pictures were not on the phone yet. In a timed test, the question is hidden while you are asked whether to leave.
 - Seven screens redrawn with less on them: Quiz, Chapter Map, HSKK, BCT Home, Laoshi Huhu, Statistics and Study goal.
 - Quiz: only the question, its answers and your progress. After a right answer the next question comes by itself; a touch keeps the page open, and Settings has a switch to turn it off.
 - Settings is one short page now: one row for each choice with what is chosen at its end.

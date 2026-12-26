@@ -631,8 +631,8 @@ void runs() {
       });
     });
   }
-  // v1.8: the other books (HSK 2.0, BCT, YCT), a book's own point with its levels in each book
-  for (final (book, lv) in [('h2', 5), ('bct', 2), ('yct', 3)]) {
+  // the books (HSK, BCT, YCT), a point with its levels in each book
+  for (final (book, lv) in [('hsk', 5), ('bct', 2), ('yct', 3)]) {
     testWidgets('grammar book $book', (t) async {
       await t.runAsync(() => bootApp(sample(), lang: 'id'));
       await shot(t, 'grammar-$book', size: const Size(412, 1300), before: () {

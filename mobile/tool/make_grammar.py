@@ -192,7 +192,8 @@ def align(tokens, py, syl):
                 k += 1
                 continue
             if c == '儿' and got and (k >= len(sy) or plain_py(sy[k]) not in ('er', 'r')):
-                got[-1] += 'r'
+                if not got[-1].endswith('r'):  # nǎr is one syllable already
+                    got[-1] += 'r'
                 continue
             if k >= len(sy):
                 return None

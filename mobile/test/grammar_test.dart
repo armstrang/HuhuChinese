@@ -174,11 +174,20 @@ void main() {
     expect(back, lessThan(r4.length));
   });
 
-  test('v1.8: the books: HSK 2.0 1–6, YCT 1–4, BCT A/B; their own points stay out of the HSK 3.0 book and the tests', () async {
+  test('the books: one HSK 1–6 (3.0 and 2.0 together), YCT 1–4, BCT A/B; points of other books stay out of the tests', () async {
     final a = await boot();
     final b = a.gram!;
     expect(b.levelsOf('h3'), [1, 2, 3, 4, 5, 6]);
-    expect(b.levelsOf('h2'), [1, 2, 3, 4, 5, 6]);
+    expect(gramBooks, ['hsk', 'bct', 'yct']);
+    expect(b.levelsOf('hsk'), [1, 2, 3, 4, 5, 6]);
+    // nothing is lost and nothing stands twice: every 3.0 point at its level, every 2.0 point somewhere in the book
+    final hsk = [for (final l in b.levelsOf('hsk')) ...b.inBook('hsk', l)];
+    expect(hsk.map((p) => p.id).toSet().length, hsk.length);
+    expect(hsk.toSet(), {for (final p in b.pts) if (!p.nh || p.v['h2'] != null) p});
+    for (final l in b.levelsOf('h3')) {
+      expect(b.inBook('hsk', l), containsAll(b.inBook('h3', l)));
+    }
+    expect({for (final b in gramBooks) gramBookName(b)}, {'HSK', 'BCT', 'YCT'});
     expect(b.levelsOf('yct'), [1, 2, 3, 4]);
     expect(b.levelsOf('bct'), [1, 2]);
     final own = b.pts.where((p) => p.nh).toList();
@@ -192,7 +201,7 @@ void main() {
     // a point of several books shows in each, with the same progress
     final p = b.byId['4-055']!; // 既然……就……
     expect(b.inBook('h3', 4), contains(p));
-    expect(b.inBook('h2', p.v['h2']!), contains(p));
+    expect(b.inBook('hsk', 4), contains(p));
     expect(b.inBook('bct', p.v['bct']!), contains(p));
     for (final bk in gramBooks) {
       for (final l in b.levelsOf(bk)) {
@@ -208,6 +217,11 @@ void main() {
     a.saveUI();
     final again = await boot({'hsk16_ui': jsonEncode(a.store.get('hsk16_ui', {}))});
     expect(again.gramBook, 'bct');
+    // the two old HSK books, saved by an earlier version, open the one HSK book
+    for (final old in ['h2', 'h3']) {
+      final x = await boot({'hsk16_ui': jsonEncode({'gb': old})});
+      expect(x.gramBook, 'hsk', reason: old);
+    }
   });
   test('BCT shows work sentences only, and every BCT point has at least three of them', () async {
     final a = await boot();

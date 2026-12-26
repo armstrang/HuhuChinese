@@ -19,7 +19,7 @@ e: @s 请 [1 把] [2 这 段 话] [3 翻译] [4 成] [5 中文] 。 | Qǐng bǎ 
 e: @w 麻烦 您 [1 把] [2 报告] [3 发] [4 给] [5 各 部门] 。 | Máfan nín bǎ bàogào fā gěi gè bùmén. | Mohon kirimkan laporan ke setiap divisi. | Could you send the report to every department? | รบกวนส่งรายงานให้ทุกแผนกด้วย | Phiền anh gửi báo cáo cho các phòng ban.
 e: @w 我们 [1 把] [2 合同] [3 寄] [4 给] [5 客户] 。 | Wǒmen bǎ hétong jì gěi kèhù. | Kami mengirimkan kontrak kepada klien. | We mailed the contract to the client. | พวกเราส่งสัญญาให้ลูกค้าทางไปรษณีย์ | Chúng tôi gửi hợp đồng cho khách hàng.
 e: @w 请 您 [1 把] [2 这 份{lembar|(measure word for documents)|ฉบับ|bản} 报告] [3 翻译] [4 成] [5 英文{bahasa Inggris|English|ภาษาอังกฤษ|tiếng Anh}] 。 | Qǐng nín bǎ zhè fèn bàogào fānyì chéng Yīngwén. | Mohon terjemahkan laporan ini ke dalam bahasa Inggris. | Please translate this report into English. | กรุณาแปลรายงานฉบับนี้เป็นภาษาอังกฤษ | Xin ông/bà dịch báo cáo này sang tiếng Anh.
-e: @w 经理 [1 把] [2 这 次 会议] [3 当] [4 作] [5 重要 机会] 。 | Jīnglǐ bǎ zhè cì huìyì dāng zuò zhòngyào jīhuì. | Manajer menganggap rapat ini sebagai kesempatan penting. | The manager regards this meeting as an important opportunity. | ผู้จัดการถือว่าการประชุมครั้งนี้เป็นโอกาสสำคัญ | Giám đốc coi cuộc họp này là cơ hội quan trọng.
+e: @w 经理 [1 把] [2 这 次 会议] [3 当] [4 作] [5 重要 机会] 。 | Jīnglǐ bǎ zhè cì huìyì dàngzuò zhòngyào jīhuì. | Manajer menganggap rapat ini sebagai kesempatan penting. | The manager regards this meeting as an important opportunity. | ผู้จัดการถือว่าการประชุมครั้งนี้เป็นโอกาสสำคัญ | Giám đốc coi cuộc họp này là cơ hội quan trọng.
 
 = S | "有"字句3：有着/动词 + 有 | 主语 + 有着 + 名词
 t: 1
@@ -1168,7 +1168,7 @@ th: บรรยายสภาพยาวหลัง 得 她打扮得像个�
 vi: Mô tả dài sau 得: 她打扮得像个公主.
 e: @d 她 [1 打扮] [2 得] [3 漂漂亮亮{cantik sekali|all dressed up|สวยงาม|xinh xắn} 的] 去 约会 。 | Tā dǎban de piàopiaoliàngliàng de qù yuēhuì. | Dia berdandan cantik untuk berkencan. | She dressed up beautifully for her date. | เธอแต่งตัวสวยไปเดต | Cô ấy trang điểm xinh xắn đi hẹn hò.
 e: @d 孩子 [1 睡] [2 得] [3 香香{nyenyak|soundly|หลับสนิท|say sưa} 的] 。 | Háizi shuì de xiāngxiāng de. | Anak itu tidur nyenyak sekali. | The child is sleeping soundly. | เด็กนอนหลับสนิท | Đứa bé ngủ say sưa.
-e: @d 房间 [1 收拾] [2 得] [3 干干净净{bersih sekali|spotless|สะอาดเอี่ยม|sạch sẽ} 的] 。 | Fángjiān shōushi de gānganjìngjìng de. | Kamarnya dirapikan bersih sekali. | The room has been tidied spotless. | ห้องเก็บกวาดสะอาดเอี่ยม | Căn phòng được dọn dẹp sạch sẽ tinh tươm.
+e: @d 房间 [1 收拾] [2 得] [3 干干净净{bersih sekali|spotless|สะอาดเอี่ยม|sạch sẽ} 的] 。 | Fángjiān shōushi de gāngānjìngjìng de. | Kamarnya dirapikan bersih sekali. | The room has been tidied spotless. | ห้องเก็บกวาดสะอาดเอี่ยม | Căn phòng được dọn dẹp sạch sẽ tinh tươm.
 e: @s 他 把 汉字 [1 写] [2 得] [3 整整齐齐{rapi sekali|neat|เรียบร้อย|ngay ngắn} 的] 。 | Tā bǎ Hànzì xiě de zhěngzhěngqíqí de. | Dia menulis hanzinya rapi sekali. | He wrote his characters neatly. | เขาเขียนตัวอักษรจีนเป็นระเบียบเรียบร้อย | Anh ấy viết chữ Hán ngay ngắn thẳng hàng.
 e: @w 他 把 报告 [1 写] [2 得] [3 清清楚楚{jelas sekali|clearly|ชัดเจน|rõ ràng} 的] 。 | Tā bǎ bàogào xiě de qīngqingchǔchǔ de. | Dia menulis laporannya dengan sangat jelas. | He wrote the report very clearly. | เขาเขียนรายงานได้ชัดเจนมาก | Anh ấy viết báo cáo rõ ràng rành mạch.
 
