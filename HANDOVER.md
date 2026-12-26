@@ -1,6 +1,6 @@
 # Handover: Huhu Chinese
 
-Entry point for an agent picking up this repo with no earlier context. Updated 25 Dec 2026 against `main` (after PR #30–#44).
+Entry point for an agent picking up this repo with no earlier context. Updated 26 Dec 2026 against `main` (after PR #30–#47).
 For full architecture and design invariants, read [`CLAUDE.md`](CLAUDE.md). Where `HANDOVER.md` and `CLAUDE.md`
 disagree, check the code.
 
@@ -18,7 +18,7 @@ disagree, check the code.
 | Version | `mobile/pubspec.yaml` **`2.1.0+2000`** (unreleased; contains six-stage lessons, Content 3.0, `voice-pack-v7`, `shadow-pack-v1`) |
 | Latest release | **v2.0.9** (18 Dec 2026; v2.0.8 on 17 Dec) |
 | Progress schema | `xc_schema` = **4** (`mobile/lib/data/store.dart`, migration step `word_moves.dart`) |
-| Latest CI on `main` | Parallel 7-shard `Flutter` CI (~14–15 min): `assets`, `pub`, `analyze` (0 issues), `test` (2,050+ passed across 7 shards), `golden` (43 passed), `compile` + `ktunit` (8 Kotlin JUnit 4 suites) all **success**; `apk` skipped (`[no alpha]`) |
+| Latest CI on `main` | Parallel 7-shard `Flutter` CI (~14–15 min): `assets`, `pub`, `analyze` (0 issues), `test` (2,053+ passed across 7 shards), `golden` (43 passed), `compile` + `ktunit` (8 Kotlin JUnit 4 suites) all **success**; `apk` skipped (`[no alpha]`) |
 | Fast PR CI | `PR check` (`.github/workflows/pr-check.yml`, ~55s): `flutter analyze --no-fatal-infos` + `tool/test_android_logic.sh` |
 | Drive sync | Works in the GitHub APK and in the Play version (confirmed 22 Dec 2026) |
 
@@ -38,7 +38,13 @@ Recent milestones already merged on `main`:
 - **PR #43:** Losslessly split the 3 largest Dart files: `learn.dart` (+ `learn_realms.dart`, `learn_plan.dart`),
   `app.dart` (+ `app_speech.dart`, `app_platform.dart`), and `hskk.dart` (+ `hskk_run.dart`, `hskk_widgets.dart`).
 - **PR #44:** Added `e2e_simulation_test.dart` (multi-screen E2E journey, 4-language 360×640 1.6× sweep, `HUHU2`
-  backup/Smart Merge idempotency, `VoicePack` & cold-start `TalkNlu` edge cases) and synchronized `HANDOVER.md`.
+  backup/Smart Merge idempotency, `VoicePack` & cold-start `TalkNlu` edge cases) and fixed `forecast()['week']` key.
+- **PR #45–#46:** Completed full editorial review of HSK 1–6 lessons (`content/lesson/1..6.txt`) and HSK 4–6 graded
+  stories (`content/story/h4..h6.txt`), fixed 4-language POV/gender/pinyin issues, aligned `cast:` lines with
+  `content/art/scene_cast.tsv`, and closed all remaining `PENDING-JOSH` markers (0 remain).
+- **PR #47:** Added `?` recurring-character guide button (`CastGuideBtn`, 48×48 dp) in `syllabus_screen.dart` (HSK
+  Stage 0 & HSK 1–6; hidden in BCT) opening a clean scrollable bottom sheet (`cast_sheet.dart`) for all 8 recurring
+  characters without filter tabs, 4-language i18n keys, `cast_guide_test.dart`, and refreshed `goldens-ref`.
 
 ## 2. Repo layout & CI workflows
 
@@ -108,9 +114,9 @@ Commit conventions:
 
 ## 6. Automated tests
 
-- **Flutter tests:** 134 test files (2,050+ tests passing across 7 parallel CI shards, including `landscape_tabs_test.dart`
-  and `e2e_simulation_test.dart`) + `golden_core_test.dart` (43 reference screens vs branch `goldens-ref`, 0.1% pixel
-  tolerance). Re-run `Refresh goldens` after intentional visual changes.
+- **Flutter tests:** 135 test files (2,053+ tests passing across 7 parallel CI shards, including `landscape_tabs_test.dart`,
+  `e2e_simulation_test.dart`, and `cast_guide_test.dart`) + `golden_core_test.dart` (43 reference screens vs branch
+  `goldens-ref`, 0.1% pixel tolerance). Re-run `Refresh goldens` after intentional visual changes.
 - **Android pure-Kotlin logic script:** `mobile/tool/test_android_logic.sh` (`BackupInbox`, `DriveRotation`,
   `TalkHypotheses`).
 - **Android Kotlin JUnit 4 tests (`:app:testDebugUnitTest`):** 8 suites — `BackupFileTest.kt`, `DriveSyncTest.kt`,
