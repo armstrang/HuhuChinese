@@ -631,13 +631,13 @@ void runs() {
       });
     });
   }
-  // the books (HSK, BCT, YCT), a point with its levels in each book
-  for (final (book, lv) in [('hsk', 5), ('bct', 2), ('yct', 3)]) {
+  // the books (HSK, BCT), a point with its levels in each book
+  for (final (book, lv) in [('hsk', 5), ('bct', 2)]) {
     testWidgets('grammar book $book', (t) async {
       await t.runAsync(() => bootApp(sample(), lang: 'id'));
       await shot(t, 'grammar-$book', size: const Size(412, 1300), before: () {
-        app.gramBook = book;
-        app.gramLvBy[book] = lv;
+        app.gramLink = book;
+        app.gramLevel = lv;
         app.go('grammar');
       });
     });

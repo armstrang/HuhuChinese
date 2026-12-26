@@ -174,11 +174,11 @@ void main() {
     expect(back, lessThan(r4.length));
   });
 
-  test('the books: one HSK 1–6 (3.0 and 2.0 together), YCT 1–4, BCT A/B; points of other books stay out of the tests', () async {
+  test('the books: one HSK 1–6 (3.0 and 2.0 together), BCT A/B; points of other books stay out of the tests', () async {
     final a = await boot();
     final b = a.gram!;
     expect(b.levelsOf('h3'), [1, 2, 3, 4, 5, 6]);
-    expect(gramBooks, ['hsk', 'bct', 'yct']);
+    expect(gramBooks, ['hsk', 'bct']);
     expect(b.levelsOf('hsk'), [1, 2, 3, 4, 5, 6]);
     // nothing is lost and nothing stands twice: every 3.0 point at its level, every 2.0 point somewhere in the book
     final hsk = [for (final l in b.levelsOf('hsk')) ...b.inBook('hsk', l)];
@@ -187,8 +187,7 @@ void main() {
     for (final l in b.levelsOf('h3')) {
       expect(b.inBook('hsk', l), containsAll(b.inBook('h3', l)));
     }
-    expect({for (final b in gramBooks) gramBookName(b)}, {'HSK', 'BCT', 'YCT'});
-    expect(b.levelsOf('yct'), [1, 2, 3, 4]);
+    expect({for (final b in gramBooks) gramBookName(b)}, {'HSK', 'BCT'});
     expect(b.levelsOf('bct'), [1, 2]);
     final own = b.pts.where((p) => p.nh).toList();
     expect(own, isNotEmpty);
@@ -212,13 +211,8 @@ void main() {
         expect(a.gpr.review(bk, l, a.gprog), isNotEmpty, reason: '$bk $l');
       }
     }
-    // a book's level is remembered in the UI settings
-    a.gramBook = 'bct';
-    a.saveUI();
-    final again = await boot({'hsk16_ui': jsonEncode(a.store.get('hsk16_ui', {}))});
-    expect(again.gramBook, 'bct');
-    // the two old HSK books, saved by an earlier version, open the one HSK book
-    for (final old in ['h2', 'h3']) {
+    // a book saved by an earlier version (HSK 2.0, YCT) means nothing now: the world decides
+    for (final old in ['h2', 'h3', 'yct']) {
       final x = await boot({'hsk16_ui': jsonEncode({'gb': old})});
       expect(x.gramBook, 'hsk', reason: old);
     }

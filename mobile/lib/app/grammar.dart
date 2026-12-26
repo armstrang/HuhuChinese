@@ -23,18 +23,18 @@ import '../engine/model.dart';
 /// categories, in the order the page shows them (v1.6.1: the everyday ones first)
 const gramCats = ['S', 'U', 'P', 'N', 'A', 'R', 'C', 'V', 'K', 'F', 'W', 'E'];
 
-/// the books the learner sees: HSK, BCT (A, B), YCT. HSK 3.0 and HSK 2.0 are one book since 26 Dec 2026 (Josh: "nama HSK
+/// the books the learner sees, each on its own page: HSK in the HSK world, BCT (A, B) in the BCT world (Josh, 26 Dec 2026;
+/// YCT is gone: all its patterns are in HSK). HSK 3.0 and HSK 2.0 are one book since 26 Dec 2026 (Josh: "nama HSK
 /// aja"): every point once, at its 3.0 level, and the points only the 2.0 syllabus has at their 2.0 level. 'h3' (the 3.0
 /// points alone) stays for the chapters and the tests; a saved 'h3' or 'h2' reads as 'hsk'.
-const gramBooks = ['hsk', 'bct', 'yct'];
+const gramBooks = ['hsk', 'bct'];
 
 String gramBookLv(String b, int l) => switch (b) {
   'bct' => 'BCT ${l == 1 ? 'A' : 'B'}',
-  'yct' => 'YCT $l',
   _ => l >= 7 ? 'HSK $l–${l + 2}' : 'HSK $l',
 };
 
-String gramBookName(String b) => const {'hsk': 'HSK', 'bct': 'BCT', 'yct': 'YCT'}[b] ?? b;
+String gramBookName(String b) => const {'hsk': 'HSK', 'bct': 'BCT'}[b] ?? b;
 
 Map<String, String>? _m(Object? o) => o is Map ? o.map((k, v) => MapEntry('$k', '$v')) : null;
 
@@ -115,15 +115,11 @@ class GPoint {
   String text(String lang) => x[lang] ?? x['en'] ?? '';
   String title(String lang) => n[lang] ?? n['en'] ?? zh;
 
+  /// BCT shows the work sentences alone
   List<GEx> egFor(String book) {
-    const first = {'bct': 'w', 'yct': 'y'};
-    final f = first[book];
-    if (f == null) return eg;
-    if (book == 'bct') {
-      final w = eg.where((e) => e.c == 'w').toList();
-      return w.isEmpty ? eg : w;
-    }
-    return [...eg.where((e) => e.c == f), ...eg.where((e) => e.c != f)];
+    if (book != 'bct') return eg;
+    final w = eg.where((e) => e.c == 'w').toList();
+    return w.isEmpty ? eg : w;
   }
 
   bool get practisable => pool.isNotEmpty || own.isNotEmpty;

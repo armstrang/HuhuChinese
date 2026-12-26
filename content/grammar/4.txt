@@ -106,7 +106,7 @@ e: @w [1 跟] [2 上 个 月] [3 相比] ， [4 客人 多 了 一 倍] 。 | G�
 
 = S | 被动句1 | 主语 + 被/叫/让 + 人 + 动词 + 其他
 t: 8
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 3 to the suggested level (15 Dec 2026): 被 HSK 3 (218), but 叫/让 passives are HSK 4 (303)
 i: 3-055
 n: bèidòngjù 1 | Dikenai sesuatu: 被 | Something happened to it: 被 | ถูกกระทำ: 被 | Bị làm gì: 被
@@ -506,7 +506,7 @@ e: @w [1 再次] [2 感谢] 您 的 支持 。 | Zàicì gǎnxiè nín de zhīch
 
 = A | 程度副词：多/多么/好/更/十分/特别/挺/有点儿 | 副词 + 形容词
 t: 5
-v: h2 2, yct 3, bct A
+v: h2 2, bct A
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 多/好 HSK 2 (84), 更/特别/挺 HSK 3 (164), 十分/多么 HSK 4 (250)
 i: 2-013
 n: chéngdù fùcí 2 | Lebih, sangat, agak: 更, 特别, 有点儿 | More, very, a bit: 更, 特别, 有点儿 | กว่า มาก ค่อนข้าง: 更 特别 有点儿 | Hơn, rất, hơi: 更, 特别, 有点儿
@@ -528,7 +528,7 @@ e: @w 我 [1 十分] [2 高兴] 认识 您 。 | Wǒ shífēn gāoxìng rènshi 
 
 = A | 范围副词：全/一共/只 | 全/一共/只 + 动词
 t: 4
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 一共/只 HSK 3 (165), 全 HSK 4 (251)
 i: 2-014
 n: fànwéi fùcí: quán / yígòng / zhǐ | Hanya, semua, seluruhnya: 只, 全, 一共 | Only, all, in total: 只, 全, 一共 | แค่ ทั้งหมด รวม: 只 全 一共 | Chỉ, tất cả, tổng cộng: 只, 全, 一共
@@ -549,7 +549,7 @@ e: @w 文件{berkas|document|เอกสาร|tài liệu} [1 全] [2 在] 这
 
 = A | 时间副词：刚/还/忽然/一直/已经 | 副词 + 动词
 t: 3
-v: h2 2, yct 3, bct A
+v: h2 2, bct A
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 还2/已经 HSK 2 (86), 刚/一直 HSK 3 (166), 忽然 HSK 4 (252)
 i: 2-015
 n: shíjiān fùcí 2 | Baru saja, sudah, terus: 刚, 已经, 一直 | Just, already, all along: 刚, 已经, 一直 | เพิ่ง แล้ว ตลอด: 刚 已经 一直 | Vừa, đã, luôn: 刚, 已经, 一直
@@ -570,7 +570,7 @@ e: @w 我们 [1 一直] [2 等] 您 。 | Wǒmen yìzhí děng nín. | Kami teru
 
 = A | 频率副词：重新/经常/老/总是/又 | 副词 + 动词
 t: 4
-v: h2 3, yct 4
+v: h2 3
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 经常 HSK 2, 总是/又 HSK 3 (167), 重新/老 HSK 4 (253)
 i: 2-016
 n: pínlǜ fùcí 2 | Selalu, sering, ulang lagi: 总是, 经常, 重新 | Always, often, all over again: 总是, 经常, 重新 | เสมอ บ่อย ใหม่: 总是 经常 重新 | Luôn, thường, làm lại: 总是, 经常, 重新
@@ -588,7 +588,7 @@ e: @y 弟弟 [1 又] [2 哭{menangis|cry|ร้องไห้|khóc}] 了 。 |
 
 = A | 情态副词：必须/差不多/好像/一定/也许 | 副词 + 动词
 t: 4
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 必须/差不多/好像/一定 HSK 3 (169), 也许 HSK 4 (256)
 i: 2-019
 n: qíngtài fùcí | Harus, pasti, mungkin, sepertinya | Must, surely, maybe, seemingly | ต้อง แน่นอน อาจ ดูเหมือน | Phải, nhất định, có lẽ, hình như
@@ -609,7 +609,7 @@ e: @w 他 [1 也许] [2 不 来 了] 。 | Tā yěxǔ bù lái le. | Mungkin dia
 
 = A | 语气副词：才/都/就/正好 | 副词 + 动词
 t: 10
-v: h2 3, yct 4
+v: h2 3
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 都2/就2 HSK 2 (90), 正好 HSK 4 (257)
 i: 2-020
 n: yǔqì fùcí: cái / dōu / jiù | Baru, sudah, pas: 才, 就, 正好 | Only then, already, just right: 才, 就, 正好 | ถึงจะ แล้ว พอดี: 才 就 正好 | Mới, đã, vừa đúng: 才, 就, 正好
@@ -886,7 +886,7 @@ e: @w 他 带 来 了 [1 一] [2 大] [3 堆{tumpuk|pile|กอง|đống}] [4 
 
 = N | 动量词：遍/次/场/回/下 | 动词 + 数词 + 动量词
 t: 2
-v: h2 2, yct 3, bct A
+v: h2 2, bct A
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 次 HSK 2 (83), 遍/回 HSK 3 (162), 场 HSK 4 (249)
 i: 2-011
 n: dòng liàngcí | Berapa kali: 次, 遍, 下 | How many times: 次, 遍, 下 | กี่ครั้ง: 次 遍 下 | Mấy lần: 次, 遍, 下
@@ -1233,7 +1233,7 @@ e: @w [1 一方面] [2 他 工作 很 忙] ， [3 另一方面] [4 还 要 照�
 
 = F | 首先……，然后…… | 首先 A，然后 B
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 3 (2025 grammar no. 314), Josh 14 Dec 2026
 i: 3-064
 n: shǒuxiān……, ránhòu | "Pertama …, kemudian …": 首先……然后 | "First …, then …": 首先……然后 | "อันดับแรก … จากนั้น …" | "Đầu tiên …, sau đó …"
@@ -1336,7 +1336,7 @@ e: @w 经理 最近 [1 不是] [2 开会] ， [3 就是] [4 出差{dinas|on busi
 
 = F | 要是……，就…… | 要是 A，就 B
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 3 (2025 grammar no. 326), 15 Dec 2026
 i: 3-069
 n: yàoshi……, jiù | "Kalau …, maka …" (lisan): 要是……就 | "If …, then …" (spoken): 要是……就 | "ถ้า … ก็ …" (ภาษาพูด) | "Nếu … thì …" (khẩu ngữ)
@@ -1440,7 +1440,7 @@ e: @w [1 他] [2 不得不] [3 加班 完成 工作] 。 | Tā bùdébù jiābā
 
 = V | 能愿动词：敢 | 敢 + 动词
 t: 6
-v: h2 3, yct 4
+v: h2 3
 # 2025: moved from HSK 3 (2025 grammar no. 245), Josh 14 Dec 2026
 i: 3-003
 n: néngyuàn dòngcí "gǎn" | Berani: 敢 | Dare: 敢 | กล้า: 敢 | Dám: 敢
@@ -1930,7 +1930,7 @@ e: @w 下 次 会议 [1 由] [2 我们 部门] [3 来] [4 组织{adakan|organize
 
 = R | 介词：把/被/叫/让 | 把 + 宾语 + 动词 ／ 被 + 人 + 动词
 t: 8
-v: h2 3, yct 4
+v: h2 3
 # 2025: moved from HSK 3 to the suggested level (15 Dec 2026): 把/被 HSK 3 (175), 叫/让 HSK 4 (259)
 i: 3-027
 n: jiècí "bǎ / bèi / jiào / ràng" | 把 dan 被 sebagai kata depan | 把 and 被 as prepositions | 把 และ 被 เป็นบุพบท | 把 và 被 làm giới từ
@@ -1992,7 +1992,7 @@ e: @w [1 如果{kalau|if|ถ้า|nếu} 您 同意] [2 的话] ， 请 回 电
 
 = C | 连接分句：不过/但是/而且/如果/虽然/只要 | 分句 + 连词 + 分句
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 但是/虽然 HSK 2 (99), 而且/如果/只要 HSK 3 (178), 不过 HSK 4 (264)
 i: 2-030
 n: liánjiē fēnjù | Penyambung kalimat: tapi, kalau, meskipun | Linking words: but, if, although | คำเชื่อมประโยค: แต่ ถ้า แม้ว่า | Từ nối câu: nhưng, nếu, tuy
@@ -2034,7 +2034,7 @@ e: @w [1 经理 不 在] ， [2 要是] [3 您 有 事 请 留言] 。 | Jīngl�
 
 = P | 指示代词：各/每/任何 | 各/每/任何 + 名词
 t: 1
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 3 to the suggested level (15 Dec 2026): words split: 每 HSK 2 (78), 各/任何 HSK 4 (246)
 i: 3-008
 n: zhǐshì dàicí "gè / měi / rènhé" | Setiap, masing-masing, apa pun | Every, each, any | ทุก แต่ละ ใดก็ได้ | Mỗi, các, bất kỳ
@@ -2055,7 +2055,7 @@ e: @w [1 任何] [2 问题] 都 可以 问 我 。 | Rènhé wèntí dōu kěyǐ
 
 = K | 程度补语1：得很/极了/死了 | 形容词 + 得很/极了/死了
 t: 5
-v: h2 3, yct 4
+v: h2 3
 # 2025: moved from HSK 3 to the suggested level (15 Dec 2026): 得很/极了 HSK 3 (210, 211), 死了 HSK 4 (295)
 i: 3-049
 n: chéngdù bǔyǔ 1 | Sekali!: 极了, 死了, 得很 | Extremely!: 极了, 死了, 得很 | มาก ๆ: 极了 死了 得很 | Cực kỳ: 极了, 死了, 得很

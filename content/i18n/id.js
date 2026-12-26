@@ -312,7 +312,6 @@ I18N.id = {
     9: 'Menyambung kalimat',
     10: 'Nada dan ungkapan',
   },
-  gramSubYct: l => `Pola kalimat YCT ${l}, ujian Mandarin untuk anak dan remaja. Disusun mengikuti kurikulumnya.`,
   gramSubBct: l => `Pola kalimat BCT ${l}, Mandarin untuk kerja dan bisnis. Disusun mengikuti kurikulumnya.`,
   gramCtx: { d: 'Sehari-hari', s: 'Belajar', w: 'Kerja', y: 'Anak & sekolah' },
   gramIn: 'Pola ini ada di',

@@ -314,7 +314,7 @@ class SkipTestPageState extends State<SkipTestPage> {
                 title: m.patterns,
                 sub: m.patternsD,
                 onTap: () => _out(() {
-                  app.gramBook = widget.test.mod != null ? 'bct' : 'hsk';
+                  app.gramLink = widget.test.mod != null ? 'bct' : 'hsk';
                   app.gramLevel = widget.test.mod != null ? (widget.test.mod!.book == 'b' ? 2 : 1) : widget.test.level;
                   app.gramPoint = points.first.id;
                   app.go('grammar');

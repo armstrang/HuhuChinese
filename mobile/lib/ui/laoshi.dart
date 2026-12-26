@@ -454,7 +454,7 @@ Future<void> runLaoshiAction(LaoshiAction action, {String? payload, List<Word> w
       }
     case LaoshiAction.grammar:
       await app.ensureGram();
-      app.gramLevel = app.lm.baseLevel().clamp(1, 6);
+      if (!app.bctMode) app.gramLevel = app.lm.baseLevel().clamp(1, 6);
       app.go('grammar');
     case LaoshiAction.shadowHsk:
       app.go('shadowing');

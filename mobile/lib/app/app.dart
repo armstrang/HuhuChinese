@@ -243,7 +243,8 @@ abstract class _AppCore extends ChangeNotifier {
   bool get bctMode => study == 'bct';
   /// the BCT rank and numbers (own statistics, apart from the HSK realm)
   BctRankInfo get bctInfo => memo('bctinfo', () => bctRankInfo(bprog, lm.bct, lm.mocks));
-  String gramBook = 'hsk'; // the grammar book shown: hsk, bct, yct
+  String gramBook = 'hsk'; // the grammar book shown: hsk or bct, the world the learner is in unless a link names one
+  String? gramLink; // the book a link opens (read once by the screen)
   double ttsRate = 0.9; // preferred Mandarin TTS speed (0.7 / 0.9 / 1.05)
   String? ttsVoice; // preferred Mandarin voice id (null = built-in neural default or system best)
   /// the man's voice in the simulations' recordings: 'auto' (a second offline voice as good as the main one, if the
@@ -288,7 +289,6 @@ abstract class _AppCore extends ChangeNotifier {
     if (mockShort) 'mks': 1,
     if (spk != 'n') 'spk': spk,
     if (hkLv != 1) 'hk': hkLv,
-    if (gramBook != 'hsk') 'gb': gramBook,
     if (study != 'hsk') 'sm': study,
     if (bctBook == 'b') 'bb': 'b',
     if ((ttsRate - 0.9).abs() > 0.01) 'tr': ttsRate,
@@ -357,7 +357,6 @@ abstract class _AppCore extends ChangeNotifier {
       if (spkLevels.contains(ui['spk'])) spk = ui['spk'] as String;
       final hk = ui['hk'];
       if (hk is num && hkLevels.contains(hk.toInt())) hkLv = hk.toInt();
-      if (gramBooks.contains(ui['gb'])) gramBook = ui['gb'] as String; // a book without points: see _initGram
       if (ui['sm'] == 'bct') study = 'bct';
       if (ui['bb'] == 'b') bctBook = 'b';
       final tr = ui['tr'];
@@ -782,11 +781,7 @@ abstract class _AppCore extends ChangeNotifier {
     }
     if (study == m) return;
     study = m;
-    if (m == 'bct') {
-      gramBook = 'bct';
-    } else if (gramBook == 'bct') {
-      gramBook = 'hsk';
-    }
+    gramBook = m;
     saveUI();
     if (screen == 'hskk') {
       go('home');

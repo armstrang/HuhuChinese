@@ -82,7 +82,7 @@ Future<void> launchSyllabusNextStep(BuildContext context) async {
         if (mod != null) {
           _bctGrammar(mod);
         } else {
-          app.gramBook = 'bct';
+          app.gramLink = 'bct';
           app.gramLevel = snap.level;
           app.go('grammar');
         }
@@ -1513,7 +1513,7 @@ void _hskWords(SyllabusChapter ch) {
 /// the grammar book at the first point of the chapter not practised yet; the pillar fills itself as the points are
 /// practised (only a chapter with nothing to practise is marked on opening)
 void _hskGrammar(SyllabusChapter ch) {
-  app.gramBook = 'hsk';
+  app.gramLink = 'hsk';
   app.gramLevel = ch.level;
   _openGrammarAt(ch.grammar, ch.id);
 }
@@ -1560,7 +1560,7 @@ void _bctBookWords(List<BctModule> mods) {
 }
 
 void _bctGrammar(BctModule mod) {
-  app.gramBook = 'bct';
+  app.gramLink = 'bct';
   app.gramLevel = mod.book == 'b' ? 2 : 1;
   _openGrammarAt(mod.grammar, mod.id);
 }

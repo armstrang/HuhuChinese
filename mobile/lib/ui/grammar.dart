@@ -16,8 +16,7 @@ import 'gram_kit.dart';
 import 'glass.dart';
 import 'live.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
-import 'icons.dart';
-import 'kit.dart' show FillBar, GoBtn, Paper;
+import 'kit.dart' show FillBar, GoBtn, Paper, onAccOf;
 import 'run_view.dart' show OptBtn, OrderPad;
 import 'theme.dart';
 import 'widgets.dart';
@@ -50,9 +49,10 @@ class _GrammarState extends State<GrammarScreen> {
   @override
   void initState() {
     super.initState();
-    // a link from elsewhere (tests, advice) names an HSK level
-    if (app.gramLevel != null || app.gramPoint != null) app.gramBook = 'hsk';
-    lv = _near(app.gramLevel ?? app.gramLvBy[app.gramBook] ?? (app.gramBook == 'hsk' ? app.level : 1));
+    // the book is the world the learner is in; a link from elsewhere (tests, advice) names its own, or means HSK
+    app.gramBook = app.gramLink ?? (app.gramLevel != null || app.gramPoint != null || !app.bctMode ? 'hsk' : 'bct');
+    app.gramLink = null;
+    lv = _near(app.gramLevel ?? (app.gramBook == 'bct' ? (app.bctBook == 'b' ? 2 : 1) : app.gramLvBy['hsk'] ?? app.lm.baseLevel()));
     app.gramLevel = null;
     app.gramLvBy[app.gramBook] = lv;
     if (app.gramPoint != null) {
@@ -178,7 +178,6 @@ class _GrammarState extends State<GrammarScreen> {
       onBack: () {
         if (!_back()) backFrom(context);
       },
-      side: run == null && pt == null && b != null ? _lvPill(context) : null,
     );
     final live = b != null && run != null && i < run!.length;
     syncLive(this, 'grammar', live);
@@ -280,102 +279,54 @@ class _GrammarState extends State<GrammarScreen> {
     );
   }
 
-  Widget _lvPill(BuildContext context) {
-    final p = Th.pal(context);
-    final t = app.t;
-    return HeadPill(
-      label: '${t.pickLv}: ${gramBookLv(app.gramBook, lv)}',
-      onTap: () => openMenu(context, (c) {
-        final pp = Th.pal(c);
-        return SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final l in app.gramLevels)
-                Builder(
-                  builder: (c) {
-                    final pts = app.gram!.inBook(app.gramBook, l);
-                    final held = pts.where((x) => app.gprog.held(x.id)).length;
-                    final on = l == lv;
-                    return Press(
-                      onTap: () {
-                        Navigator.pop(c);
-                        setState(() => lv = l);
-                        app.gramLvBy[app.gramBook] = l;
-                        _keep = 0;
-                        _top();
-                      },
-                      scale: .97,
-                      selected: on,
-                      label: '${gramBookLv(app.gramBook, l)}, ${t.gramHeld(held, pts.length)}',
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: on ? pp.l(l).withValues(alpha: .12) : null,
-                        ),
-                        child: Row(
-                          children: [
-                            Dot(pp.l(l), size: 10),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                gramBookLv(app.gramBook, l),
-                                style: F.s(14.5, w: FontWeight.w700, c: pp.fg),
-                              ),
-                            ),
-                            Text(
-                              '$held/${pts.length}',
-                              style: F.s(12.5, w: FontWeight.w700, c: pp.soft, feat: F.tab),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              // the other books
-              for (final g in gramBooks)
-                if (g != app.gramBook && app.gram!.levelsOf(g).isNotEmpty)
-                  Press(
-                    onTap: () {
-                      Navigator.pop(c);
-                      app.gramBook = g;
-                      app.saveUI();
-                      setState(() => lv = _near(app.gramLvBy[g] ?? lv));
-                      app.gramLvBy[g] = lv;
-                      _keep = 0;
-                      _top();
-                    },
-                    scale: .97,
-                    label: gramBookName(g),
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        border: Border(top: BorderSide(color: pp.line)),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              gramBookName(g),
-                              style: F.s(15, w: FontWeight.w700, c: pp.fg),
-                            ),
+  /// every level in one row, one tap each, as on the Chapter Map; the book is the world the learner is in (HSK | BCT)
+  Widget _lvRow(BuildContext context) {
+    final th = Th.of(context);
+    final bct = app.gramBook == 'bct';
+    return Compact(
+      key: const ValueKey('gram_levels'),
+      max: 1.2,
+      child: SkyZone(
+        mist: true,
+        child: Glass(
+          radius: 999,
+          padding: const EdgeInsets.fromLTRB(16, 3, 3, 3),
+          child: Builder(
+            builder: (c) {
+              final pk = Th.pal(c);
+              return Row(
+                children: [
+                  ExcludeSemantics(child: Text(bct ? 'BCT' : 'HSK', style: F.s(15, w: FontWeight.w800, c: pk.fg))),
+                  const SizedBox(width: 8),
+                  for (final l in app.gramLevels)
+                    Expanded(
+                      child: Press(
+                        onTap: () {
+                          setState(() => lv = l);
+                          app.gramLvBy[app.gramBook] = l;
+                          _keep = 0;
+                          _top();
+                        },
+                        scale: .92,
+                        selected: l == lv,
+                        label: gramBookLv(app.gramBook, l),
+                        child: Container(
+                          height: 48,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: l == lv ? th.acc : null, borderRadius: BorderRadius.circular(999)),
+                          child: Text(
+                            gramBookLv(app.gramBook, l).substring(4),
+                            maxLines: 1,
+                            style: F.s(16, w: l == lv ? FontWeight.w800 : FontWeight.w600, c: l == lv ? onAccOf(th) : pk.fg),
                           ),
-                          Icon2(I.chevRight, size: 15, color: pp.soft),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-            ],
+                ],
+              );
+            },
           ),
-        );
-      }, width: 320),
-      child: Text(
-        gramBookLv(app.gramBook, lv),
-        style: F.s(16, w: FontWeight.w800, c: p.fg),
+        ),
       ),
     );
   }
@@ -407,6 +358,8 @@ class _GrammarState extends State<GrammarScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               capsule,
+              const SizedBox(height: 8),
+              _lvRow(context),
               const SizedBox(height: 10),
               Paper(
                 padding: const EdgeInsets.fromLTRB(20, 14, 14, 14),
@@ -524,10 +477,7 @@ class _GrammarState extends State<GrammarScreen> {
     final text = u.isEmpty ? x.text(lang) : u;
     final right = gramRight(w);
     final eg = x.egFor(app.gramBook);
-    final books = [
-      for (final b in gramBooks)
-        if (x.lvIn(b) case final l?) gramBookLv(b, l),
-    ];
+    final at = x.lvIn(app.gramBook);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -559,7 +509,7 @@ class _GrammarState extends State<GrammarScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 14, 4, 4),
           child: Text(
-            [x.zh, if (x.npy.isNotEmpty) x.npy, ...books].join(' · '),
+            [x.zh, if (x.npy.isNotEmpty) x.npy, if (at != null) gramBookLv(app.gramBook, at)].join(' · '),
             locale: _zh,
             style: F.s(14, c: p.soft, h: 1.45),
           ),

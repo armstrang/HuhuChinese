@@ -24,7 +24,8 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Widgets: Start asks first when a test, a lesson or a talk is under way, works again next to the streak widget, and yesterday's tick is gone after midnight.
 - Fixed: the look back at a month or a year left out its last days when you opened it before the week was over, and your own voice recording could pick up the other speaker.
 - A calmer look. Home opens the Chapter Map from one wide, colourful button in the colours of your theme. The chapter page, Soul Sea, Collection, Tests and the realm sheet show less at once: each number stands in one place, and the rest is a tap away.
-- Grammar: HSK 3.0 and HSK 2.0 are one book now, simply HSK. Every pattern stands once, 461 in all, and your progress stays as it was. BCT and YCT keep their own.
+- Grammar: HSK 3.0 and HSK 2.0 are one book now, simply HSK. Every pattern stands once, 461 in all, and your progress stays as it was. HSK and BCT each have their own page, with the levels in one row instead of a menu. The YCT list is gone: all its patterns are in HSK.
+- Fixed: practising a BCT module's grammar opened the HSK book.
 - Fixed: the HSKK mock test stood still when you tapped leave and then stayed while a question was being read.
 - Fixed: wrong pinyin in 57 sentences and one grammar example that carried another sentence's meaning. Dictation no longer marks a right answer wrong because of them.
 - Reading and notice questions at HSK 4 to 6 no longer give the answer away by its length.

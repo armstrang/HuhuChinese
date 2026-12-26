@@ -313,7 +313,6 @@ I18N.en = {
     9: 'Joining sentences',
     10: 'Tone and expressions',
   },
-  gramSubYct: l => `Patterns of YCT ${l}, the Chinese test for children and teens. Put together after its syllabus.`,
   gramSubBct: l => `Patterns of BCT ${l}, Chinese for work and business. Put together after its syllabus.`,
   gramCtx: { d: 'Everyday', s: 'Study', w: 'Work', y: 'Kids & school' },
   gramIn: 'This pattern is in',

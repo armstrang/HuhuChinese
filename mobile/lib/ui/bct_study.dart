@@ -938,7 +938,7 @@ class _BctStudyState extends State<BctStudyScreen> {
                 sub: L10.text(t.tileSub[2]),
                 tone: Pastel.pea,
                 onTap: () {
-                  app.gramBook = 'bct';
+                  app.gramLink = 'bct';
                   app.go('grammar');
                 },
               ),

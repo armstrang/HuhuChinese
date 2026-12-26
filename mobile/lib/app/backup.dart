@@ -25,7 +25,6 @@ import '../i18n/l10.dart' show jsTruthy;
 import 'app.dart';
 import 'deletions.dart';
 import 'me.dart';
-import 'grammar.dart' show gramBooks;
 import 'hskk.dart';
 import 'lesson/marks.dart' show LessonMarks;
 import 'lesson/review_queue.dart' show ReviewQueue;
@@ -174,7 +173,6 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs, bool heavy
       if (a.mockShort) 'mks': 1,
       if (a.spk != 'n') 'spk': a.spk,
       if (a.hkLv != 1) 'hk': a.hkLv,
-      if (a.gramBook != 'hsk') 'gb': a.gramBook,
       if (a.study != 'hsk') 'sm': a.study,
       if (a.ttsRate != 0.9) 'tr': a.ttsRate,
       if (a.ttsVoice != null && a.ttsVoice!.isNotEmpty) 'tv': a.ttsVoice,
@@ -1437,7 +1435,6 @@ Future<void> _applyUiPrefs(App a, Restore b) async {
     a.mockShort = ui['mks'] == 1;
     if (spkLevels.contains(ui['spk'])) a.spk = ui['spk'] as String;
     if (ui['hk'] is num && hkLevels.contains((ui['hk'] as num).toInt())) a.hkLv = (ui['hk'] as num).toInt();
-    if (gramBooks.contains(ui['gb'])) a.gramBook = ui['gb'] as String;
     if (ui['sm'] == 'bct' || ui['sm'] == 'hsk') a.study = ui['sm'] as String;
     if (ui['tr'] is num) a.setTtsRate((ui['tr'] as num).toDouble());
     if (ui['tv'] is String && (ui['tv'] as String).isNotEmpty) a.setTtsVoice(ui['tv'] as String, silent: true);

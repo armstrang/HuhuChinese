@@ -2,7 +2,7 @@
 
 = S | "把"字句1：表处置 | 主语 + 把 + 宾语 + 动词 + 其他
 t: 8
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 i: 3-054
 n: bǎ zì jù 1 | Melakukan sesuatu pada benda: 把 | Doing something to a thing: 把 | ทำอะไรกับสิ่งของ: 把 | Làm gì với vật: 把
 fs: 主语 + 把 + 宾语 + 动词 + 结果
@@ -24,7 +24,7 @@ e: @w [1 秘书{sekretaris|secretary|เลขา|thư ký}] [2 把] [3 会议 �
 
 = S | 比较句4 | A + 比 + B + 更/还 + 形容词
 t: 5
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 i: 3-058
 n: bǐjiàojù 4 | Lebih … lagi: 比 + 更/还 | Even more: 比 + 更/还 | ยิ่งกว่า: 比 + 更/还 | Còn … hơn: 比 + 更/还
 fs: A + 比 + B + 更/还 + 形容词
@@ -45,7 +45,7 @@ e: @w [1 他们 的 价格{harga|price|ราคา|giá}] [2 比] [3 我们 的
 
 = S | 连动句2：方式和目的 | 主语 + 用/坐 + … + 动词
 t: 6
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 方式和目的 (用/坐…+动词) is not a 2025 row; 连动句2 (220) is HSK 3 but means 着-accompaniment
 i: 3-056
 n: liándòngjù 2 | Dengan cara apa: 坐飞机去, 用筷子吃 | By what means: 坐飞机去, 用筷子吃 | ด้วยวิธีใด: 坐飞机去 用筷子吃 | Bằng cách nào: 坐飞机去, 用筷子吃
@@ -120,7 +120,7 @@ e: @w 我 [1 觉得] [2 这 个 价格{harga|price|ราคา|giá} 比较 合
 
 = S | 用疑问语调表示疑问 | 陈述句 + ？(语调上升)
 t: 1
-v: h2 2, yct 3
+v: h2 2
 # 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 疑问语调 is not a 2025 row
 i: 3-078
 n: yòng yíwèn yǔdiào biǎoshì yíwèn | Bertanya dengan nada naik | Asking with a rising tone | ถามด้วยเสียงสูงขึ้น | Hỏi bằng ngữ điệu lên
@@ -221,7 +221,7 @@ e: @w [1 我们 公司 的] [2 这] [3 两 种] [4 新] [5 产品{produk|product
 
 = S | 比较句3 | A + 跟 + B + 一样 ／ A + 没有 + B + 形容词
 t: 5
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 (2025 grammar no. 223), 15 Dec 2026
 i: 2-059
 n: bǐjiàojù 3 | Sama dengan / tidak se… : 一样, 没有 | The same as / not as … as: 一样, 没有 | เหมือนกัน / ไม่ … เท่า: 一样 没有 | Giống nhau / không … bằng: 一样, 没有
@@ -301,7 +301,7 @@ e: @w 客户{pelanggan|the client|ลูกค้า|khách hàng} [1 一会儿]
 
 = F | 又……，又…… | 又 A，又 B
 t: 9
-v: h2 3, yct 4
+v: h2 3
 i: 3-063
 n: yòu……, yòu | "… dan juga …": 又……又 | "Both … and …": 又……又 | "ทั้ง … ทั้ง …": 又……又 | "Vừa … vừa …": 又……又
 fs: 又 + A ， 又 + B
@@ -319,7 +319,7 @@ e: @y 我 的 小 狗 [1 又] [2 会 坐] ， [3 又] [4 会 握手{bersalaman|s
 
 = F | 只有……，才…… | 只有 A，才 B
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 i: 3-070
 n: zhǐyǒu……, cái | "Hanya kalau …, baru …": 只有……才 | "Only if …": 只有……才 | "ต้อง … ถึงจะ …": 只有……才 | "Chỉ có … mới …": 只有……才
 fs: 只有 + 条件 ， 才 + 结果
@@ -342,7 +342,7 @@ e: @w [1 只有] [2 提前 订{pesan|book|จอง|đặt} 票] ， [3 才] [4 
 
 = F | 为了……，…… | 为了 A，B
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 i: 3-072
 n: wèile……, …… | "Demi …": 为了 + tujuan | "In order to …": 为了 + purpose | "เพื่อ …": 为了 + จุดประสงค์ | "Để …": 为了 + mục đích
 fs: 为了 + 目的 ， 动作
@@ -383,7 +383,7 @@ e: @w 您 [1 收] [2 了] [3 货{barang|goods|สินค้า|hàng}] [4 就]
 
 = A | 关联副词：再 | 先……，再……
 t: 9
-v: h2 2, yct 3, bct A
+v: h2 2, bct A
 i: 3-016
 n: guānlián fùcí "zài" | "Dulu …, baru …": 先……再 | "First …, then …": 先……再 | "… ก่อน แล้วค่อย …" | "… trước, rồi mới …"
 fs: 先 + 动作1{tindakan 1|action 1|การกระทำ 1|việc 1} ， 再 + 动作2{tindakan 2|action 2|การกระทำ 2|việc 2}
@@ -405,7 +405,7 @@ e: @w 我 [1 先] [2 给 您 打 电话] ， [3 再] [4 发 邮件] 。 | Wǒ xi
 
 = A | 时间副词 | 现在/马上/正在 + 动词
 t: 3
-v: h2 2, yct 3, bct A
+v: h2 2, bct A
 # 2025: moved from HSK 1 to the suggested level (15 Dec 2026): words split: 在/正在 HSK 1 (17), 马上/先 HSK 3 (166); 现在 is not in the grammar list
 i: 1-011
 n: shíjiān fùcí | Kapan: sekarang, segera, dulu | When: now, right away, first | เมื่อไร: ตอนนี้ ทันที ก่อน | Khi nào: bây giờ, ngay, trước
@@ -426,7 +426,7 @@ e: @w 请 [1 再] [2 说] 一 次{kali|time(s)|ครั้ง|lần} 。 | Qǐn
 
 = A | 频率、重复副词 | 常常/再/也 + 动词
 t: 4
-v: h2 2, yct 3, bct A
+v: h2 2, bct A
 # 2025: moved from HSK 1 to the suggested level (15 Dec 2026): words split: 再1 HSK 1 (18), 经常 HSK 2 (87), 常常/又 HSK 3 (167)
 i: 1-012
 n: pínlǜ fùcí | Sering dan lagi: 常常, 再, 又 | Often and again: 常常, 再, 又 | บ่อยและอีก: 常常 再 又 | Thường và lại: 常常, 再, 又
@@ -448,7 +448,7 @@ e: @w 经理{manajer|manager|ผู้จัดการ|giám đốc} [1 又] [
 
 = R | 介词：除了 | 除了……以外
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 i: 3-028
 n: jiècí "chúle" | Selain: 除了 | Apart from: 除了 | นอกจาก: 除了 | Ngoài: 除了
 fs: 除了 + A + (以外)
@@ -468,7 +468,7 @@ e: @w [1 除了] [2 这 份{lembar|(measure word for documents)|ฉบับ|b�
 
 = E | 除了……（以外），……还/也/都…… | 除了 A，还/也/都 B
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 i: 3-038
 n: chúle……, hái / yě / dōu | "Selain …, juga …" atau "semua kecuali …" | "Besides …, also …" or "all except …" | "นอกจาก … ยัง …" หรือ "ทั้งหมดยกเว้น …" | "Ngoài … còn …" hoặc "tất cả trừ …"
 fs: 除了 + A ， 还/也/都 + B
@@ -531,7 +531,7 @@ e: @w 请 [1 向] [2 我们] [3 说明 一下 价格{harga|price|ราคา|gi
 
 = R | 介词：为了 | 为了 + 目的，……
 t: 7
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 i: 3-026
 n: jiècí "wèile" | Untuk tujuan: 为了 | For the purpose of: 为了 | เพื่อ: 为了 | Để: 为了
 fs: 为了 + 目的
@@ -551,7 +551,7 @@ e: @w [1 为了] [2 明天 的 会议] ， 大家 都 在 加班 。 | Wèile m�
 
 = R | 介词：向 | 向 + 人/方向 + 动词
 t: 2
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 (2025 grammar no. 172,173), Josh 14 Dec 2026
 i: 2-023
 n: jiècí "xiàng" | Ke arah, kepada: 向 | Towards, to: 向 | ไปทาง ต่อ: 向 | Về phía, với: 向
@@ -572,7 +572,7 @@ e: @w 他 [1 向] [2 客人] [3 介绍] 公司 。 | Tā xiàng kèrén jièshà
 
 = R | 介词：为 | 为 + 人/事 + 动词
 t: 7
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 (2025 grammar no. 172,174), Josh 14 Dec 2026
 i: 2-028
 n: jiècí "wèi" | Untuk, demi: 为 | For the sake of: 为 | เพื่อ: 为 | Vì, cho: 为
@@ -635,7 +635,7 @@ e: @w [1 根据] [2 天气 情况{keadaan|conditions|สภาพ|tình hình}] 
 
 = C | 连接词：或/或者 | A + 或者 + B
 t: 7
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 (2025 grammar no. 177), Josh 14 Dec 2026
 i: 2-029
 n: liánjiēcí "huò / huòzhě" | "Atau" di kalimat biasa: 或者 | "Or" in statements: 或者 | "หรือ" ในประโยคบอกเล่า: 或者 | "Hoặc" trong câu kể: 或者
@@ -693,7 +693,7 @@ e: @w [1 老] [2 板{bos|boss|เถ้าแก่|ông chủ}] 今天 不 在 
 
 = V | 能愿动词：需要 | 需要 + 动词/名词
 t: 6
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 i: 3-004
 n: néngyuàn dòngcí "xūyào" | Perlu: 需要 | Need: 需要 | ต้องการ: 需要 | Cần: 需要
 fs: 主语 + 需要 + 动词/名词
@@ -731,7 +731,7 @@ e: @w 谢谢 您 [1 帮] [2 了] 我 这么 大 的 [3 忙{(bantuan)|(help)|(ค
 
 = V | 动补式离合词：打开/看见/离开/完成 | 打得开 / 看不见
 t: 6
-v: h2 3, yct 4
+v: h2 3
 i: 3-006
 n: dòngbǔshì líhécí | Bisa atau tidak: 打得开, 看不见 | Can or can't: 打得开, 看不见 | ได้หรือไม่ได้: 打得开 看不见 | Được hay không: 打得开, 看不见
 fs: 动词 + 得/不 + 结果
@@ -748,7 +748,7 @@ e: @y 盒子{kotak|box|กล่อง|hộp} 太 紧{rapat|tight|แน่น|c
 
 = V | 能愿动词：该/应该 | 应该 + 动词
 t: 6
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 (2025 grammar no. 152), Josh 14 Dec 2026
 i: 2-002
 n: néngyuàn dòngcí: gāi / yīnggāi | Seharusnya: 应该, 该 | Should: 应该, 该 | ควร: 应该 该 | Nên: 应该, 该
@@ -769,7 +769,7 @@ e: @w [1 他] [2 应该] [3 在 办公室] 。 | Tā yīnggāi zài bàngōngsh�
 
 = V | 能愿动词：愿意 | 愿意 + 动词
 t: 6
-v: h2 2, yct 4, bct A
+v: h2 2, bct A
 # 2025: moved from HSK 2 (2025 grammar no. 152), Josh 14 Dec 2026
 i: 2-003
 n: néngyuàn dòngcí: yuànyì | Bersedia: 愿意 | Willing: 愿意 | เต็มใจ: 愿意 | Sẵn lòng: 愿意
@@ -832,7 +832,7 @@ e: @w 有 问题 [1 什么] 时候 [2 都] 可以 [3 找] 我 。 | Yǒu wèntí
 
 = P | 疑问代词：多久/为什么/怎么样/怎样 | 疑问代词
 t: 1
-v: h2 2, yct 3, bct A
+v: h2 2, bct A
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 怎么样 HSK 1 (8), 为什么 HSK 2 (76), 怎样 HSK 3 (155)
 i: 2-005
 n: yíwèn dàicí: duōjiǔ / wèishénme / zěnmeyàng | Berapa lama, kenapa, bagaimana | How long, why, how | นานเท่าไร ทำไม อย่างไร | Bao lâu, tại sao, thế nào
@@ -853,7 +853,7 @@ e: @w 您 的 工作 [1 怎么样] ？ | Nín de gōngzuò zěnmeyàng? | Bagaim
 
 = P | 人称代词：别人/大家/它/咱们/自己 | 代词
 t: 1
-v: h2 2, yct 3, bct A
+v: h2 2, bct A
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 大家/它 HSK 1 (9), 自己 HSK 2 (77), 别人/咱们 HSK 3 (158)
 i: 2-006
 n: rénchēng dàicí 2 | Orang lain, semua, sendiri, ia | Others, everyone, oneself, it | คนอื่น ทุกคน ตัวเอง มัน | Người khác, mọi người, tự mình, nó
@@ -910,7 +910,7 @@ e: @w 问题 我们 [1 一] [2 个] [3 一] [4 个] 解决 。 | Wèntí wǒmen 
 
 = N | 名量词：层/封/件/条/位 | 数词 + 量词 + 名词
 t: 2
-v: h2 2, yct 3, bct A
+v: h2 2, bct A
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): words split: 条/位 HSK 2 (81), 层/封 HSK 3 (160)
 i: 2-010
 n: míng liàngcí 2 | Satuan: 条, 件, 位, 封, 层 | Measure words: 条, 件, 位, 封, 层 | ลักษณนาม: 条 件 位 封 层 | Lượng từ: 条, 件, 位, 封, 层
@@ -952,7 +952,7 @@ e: @w 我们 的 价格{harga|price|ราคา|giá} [1 不] [2 高] [3 不] [
 
 = E | 看起来 | 看起来 + 句子
 t: 10
-v: h2 3, yct 4
+v: h2 3
 i: 3-035
 n: kàn qǐlai | Kelihatannya: 看起来 | It looks like: 看起来 | ดูเหมือน: 看起来 | Trông có vẻ: 看起来
 fs: 主语 + 看起来{kelihatannya|looks|ดูเหมือน|trông có vẻ} + 形容词
@@ -1050,7 +1050,7 @@ e: @w 今天 [1 一] [2 个] 客人 [3 也] [4 没] 来 。 | Jīntiān yí ge k
 
 = E | 越……越…… | 越 + A + 越 + B
 t: 5
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 i: 3-042
 n: yuè……yuè | "Makin …, makin …": 越……越 | "The more …, the more …": 越……越 | "ยิ่ง … ยิ่ง …": 越……越 | "Càng … càng …": 越……越
 fs: 越 + A + 越 + B
@@ -1071,7 +1071,7 @@ e: @w 工作 [1 越] [2 多] [3 越] [4 忙] 。 | Gōngzuò yuè duō yuè mán
 
 = K | 结果补语2：到/住/走 | 动词 + 到/住/走
 t: 6
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 i: 3-046
 n: jiéguǒ bǔyǔ 2 | Berhasil, tertahan, pergi: 到, 住, 走 | Got it, held, away: 到, 住, 走 | ได้ ไว้ ไป: 到 住 走 | Được, chặt, đi: 到, 住, 走
 fs: 动词 + 到/住/走{berhasil / tertahan / pergi|reached / held / away|ได้ / ไว้ / ออกไป|được / chặt / đi}
@@ -1092,7 +1092,7 @@ e: @w 文件{berkas|document|เอกสาร|tài liệu} 被 经理 [1 拿] 
 
 = K | 可能补语1：动词 + 得/不 + 结果 | 看得懂 / 吃不了
 t: 6
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 i: 3-048
 n: kěnéng bǔyǔ 1 | Sanggup atau tidak: 看得懂, 吃不了 | Can or can't manage: 看得懂, 吃不了 | ทำได้หรือไม่ได้: 看得懂 吃不了 | Làm nổi hay không: 看得懂, 吃不了
 fs: 动词 + 得/不 + 结果
@@ -1171,7 +1171,7 @@ e: @w 这 个 办法 是 小 王 [1 想] [2 出] 来 的 。 | Zhège bànfǎ sh
 
 = E | 用"一点儿也不……"表示强调 | 一点儿也不 + 形容词
 t: 10
-v: h2 3, yct 4
+v: h2 3
 i: 3-075
 n: yòng "yìdiǎnr yě bù" biǎoshì qiángdiào | Sama sekali tidak: 一点儿也不 | Not at all: 一点儿也不 | ไม่ … เลย: 一点儿也不 | Không … chút nào: 一点儿也不
 fs: 一点儿也不{sama sekali tidak|not at all|ไม่ … เลย|không … chút nào} + 形容词
@@ -1246,7 +1246,7 @@ e: @w 我 发 了 邮件{email|email|อีเมล|email} ， [1 不 一会儿
 
 = E | 越来越 | 越来越 + 形容词
 t: 5
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 (2025 grammar no. 187), Josh 14 Dec 2026
 i: 2-044
 n: yuè lái yuè | Makin lama makin: 越来越 | More and more: 越来越 | ยิ่งนานยิ่ง: 越来越 | Càng ngày càng: 越来越
@@ -1269,7 +1269,7 @@ e: @w 这 里 的 天气 [1 越来越] [2 冷] 了 。 | Zhèli de tiānqì yuè
 
 = E | 又……又…… | 又 + A + 又 + B
 t: 9
-v: h2 3, yct 4
+v: h2 3
 # 2025: moved from HSK 2 (2025 grammar no. 233), Josh 14 Dec 2026
 i: 2-046
 n: yòu……yòu | "… dan juga …": 又……又 | "Both … and …": 又……又 | "ทั้ง … และ …": 又……又 | "Vừa … vừa …": 又……又
@@ -1288,7 +1288,7 @@ e: @y 小熊猫{panda merah|red panda|แพนด้าแดง|gấu trúc đ
 
 = E | (在)……以前/以后 | (在) + 时间/事 + 以前/以后
 t: 2
-v: h2 2, yct 3, bct A
+v: h2 2, bct A
 # 2025: moved from HSK 2 (2025 grammar no. 198), Josh 14 Dec 2026
 i: 2-047
 n: (zài)……yǐqián / yǐhòu | Sebelum dan sesudah: 以前, 以后 | Before and after: 以前, 以后 | ก่อนและหลัง: 以前 以后 | Trước và sau: 以前, 以后
@@ -1310,7 +1310,7 @@ e: @w [1 出差{dinas luar|business trip|เดินทางไปทำงา
 
 = E | 该……了 | 该 + 动词 + 了
 t: 3
-v: h2 3, yct 4
+v: h2 3
 # 2025: moved from HSK 2 (2025 grammar no. 200), Josh 14 Dec 2026
 i: 2-080
 n: gāi……le | Sudah waktunya …: 该……了 | Time to …: 该……了 | ถึงเวลา … แล้ว: 该……了 | Đến lúc … rồi: 该……了
@@ -1430,7 +1430,7 @@ e: @w 今天 [1 一] [2 封] [3 邮件] [4 都] [5 没] 收 到 。 | Jīntiān 
 
 = F | 刚……就…… | 刚 A，就 B
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: kept at HSK 3, no clear 2025 level (15 Dec 2026): 刚……就…… is not a 2025 row (刚 is HSK 3, 166)
 i: 3-082
 n: gāng……jiù | "Baru saja …, langsung …": 刚……就 | "Just …, and right away …": 刚……就 | "เพิ่ง … ก็ …": 刚……就 | "Vừa mới … thì đã …": 刚……就
@@ -1473,7 +1473,7 @@ e: @w [1 只要] [2 您 有 时间] ， [3 就] [4 请 来 公司 看看] 。 | 
 
 = F | 假设复句 | 如果……，就……
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 (2025 grammar no. 237), 15 Dec 2026
 i: 2-066
 n: jiǎshè fùjù | "Kalau …, maka …": 如果……就 | "If …, then …": 如果……就 | "ถ้า … ก็ …": 如果……就 | "Nếu … thì …": 如果……就
@@ -1494,7 +1494,7 @@ e: @w [1 如果] [2 您 有 问题] ， [3 就] [4 给 我 打 电话] 。 | Rú
 
 = F | 一边……一边…… | 一边 A，一边 B
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 (2025 grammar no. 234), 15 Dec 2026
 i: 2-085
 n: yìbiān……yìbiān | "Sambil …": 一边……一边 | "While … at the same time": 一边……一边 | "ไปพลาง … ไปพลาง": 一边……一边 | "Vừa … vừa …": 一边……一边
@@ -1536,7 +1536,7 @@ e: @w 您 [1 或者] [2 打 电话] ， [3 或者] [4 发 邮件] ， 我们 都
 
 = F | 承接复句 | ……，然后/就……
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): ……，然后/就…… has no own row; 先……，再/然后…… is HSK 3 (230)
 i: 2-062
 n: chéngjiē fùjù | Dulu …, lalu …: 然后 | First …, then …: 然后 | ก่อน … แล้วก็ …: 然后 | Trước …, sau đó …: 然后
@@ -1558,7 +1558,7 @@ e: @w 我 [1 先] [2 给 您 打 电话] ， [3 然后] [4 发{kirim|send|ส่
 
 = F | 递进复句 | ……，而且……
 t: 9
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 2 to the suggested level (15 Dec 2026): ……，而且…… has no own row; 不但……，而且…… is HSK 3 (235)
 i: 2-063
 n: dìjìn fùjù | "Lagi pula …": 而且 | "What's more …": 而且 | "ยิ่งไปกว่านั้น …": 而且 | "Hơn nữa …": 而且

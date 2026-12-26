@@ -1724,7 +1724,7 @@ e: @w 我们 请 了 一 位 电脑 [1 专{khusus|specialist|ผู้เชี�
 
 = N | 名量词：把/行/架/群/束/双/台/张/支/只/种 | 数词 + 量词 + 名词
 t: 2
-v: h2 3, yct 4, bct A
+v: h2 3, bct A
 # 2025: moved from HSK 3 to the suggested level (15 Dec 2026): words split: 把/双/张/种 HSK 3 (160), 台 HSK 4 (247), 行/架/群/束/支 HSK 5 (342)
 i: 3-009
 n: míng liàngcí 3 | Satuan: 双, 张, 只, 台, 种 | Measure words: 双, 张, 只, 台, 种 | ลักษณนาม: 双 张 只 台 种 | Lượng từ: 双, 张, 只, 台, 种

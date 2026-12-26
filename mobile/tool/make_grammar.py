@@ -24,11 +24,11 @@ N_EX = 3  # examples shown
 N_POOL = 40  # sentences kept for practice
 
 
-BOOKS = {'h2': range(1, 7), 'yct': range(1, 5), 'bct': range(1, 3)}
+BOOKS = {'h2': range(1, 7), 'bct': range(1, 3)}
 
 
 def books(val, where):
-    """"h2 2, yct 3, bct A" → {'h2': 2, 'yct': 3, 'bct': 1} (BCT A = 1, B = 2)"""
+    """"h2 2, bct A" → {'h2': 2, 'bct': 1} (BCT A = 1, B = 2)"""
     out = {}
     for x in val.split(','):
         b, _, l = x.strip().partition(' ')
@@ -290,7 +290,7 @@ def examples(p, T, dic, byz, syl, problems):
     for src, where in p.get('e', []):
         ctx = ''
         m = re.match(r'@([dswy])\s+', src)
-        if m:  # v1.8: where the sentence lives: d everyday, s study, w work, y children (YCT)
+        if m:  # v1.8: where the sentence lives: d everyday, s study, w work, y children
             ctx, src = m.group(1), src[m.end():]
         head, *rest = [x.strip() for x in re.split(r'\|(?![^{]*\})', src)]
         toks = ex_tokens(head)

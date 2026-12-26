@@ -1,4 +1,4 @@
-# Points of the other books only (HSK 2.0, BCT, YCT), not in the HSK 3.0 book (v1.8). Like the level files, plus
+# Points of the other books only (HSK 2.0, BCT), not in the HSK 3.0 book (v1.8). Like the level files, plus
 # "l:" = the HSK 3.0 level whose words the point practises with, "i: x-nnn" (never change), and "v:" its books.
 
 = F | 与其……不如…… | 与其 A，不如 B
