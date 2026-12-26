@@ -10,7 +10,9 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../data/words.dart';
 import '../engine/learn.dart';
-import 'donate.dart';
+import '../i18n/l10.dart';
+import 'calm_kit.dart';
+import 'flat.dart';
 import 'focus.dart';
 import 'glass.dart';
 import 'huhu_tour_overlay.dart';
@@ -59,6 +61,15 @@ const ttl = {
   'insight': ('慧根', 'huìgēn'),
 };
 const elp = {'earth': 'tǔ', 'wood': 'mù', 'water': 'shuǐ', 'metal': 'jīn', 'fire': 'huǒ'};
+
+/// an element as a flat picture: the pine, the flame, the mountain, the gem, the drop
+(FShape, Pig) elIcon(String k) => switch (k) {
+  'wood' => (FI.pine, Pig.mal),
+  'fire' => (FI.flame, Pig.cin),
+  'earth' => (FI.peak, Pig.och),
+  'metal' => (FI.gem, Pig.az),
+  _ => (FI.drop, Pig.az),
+};
 
 Color elColor(Pal p, String k) => switch (k) {
   'wood' => p.elWood,
@@ -255,54 +266,76 @@ class _SoulScreenState extends State<SoulScreen> {
     final st = app.memo('stage', () => lm.stage());
     final s = app.memo('soul', lm.soul);
     final pad = MediaQuery.paddingOf(context);
-    final size = MediaQuery.sizeOf(context);
-    final wide = size.width >= 900 && size.height >= 540 && size.width > size.height;
 
     final words = (s['words'] as num?)?.toInt() ?? 0;
-    // v14 (prototype): the title on the painting with how many words the sea holds; share and help as round mist
-    // buttons (the Soul Sea is reached from the seal: no back arrow)
+    // the realm is the title; a tap opens its road
     final head = HuhuTourAnchor(
       id: 'stats.top',
-      child: Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+      child: Builder(
+        builder: (context) {
+          final ink = skyInkOf(context);
+          final pct = ((st?.share ?? 0).clamp(0.0, 1.0) * 100).floor();
+          return Row(
             children: [
-              Flexible(
-                child: ScreenTitle(over: words > 0 ? t.soulOver(app.fmt(words)) : null, title: t.tabSoul, size: 29),
-              ),
-              const Padding(padding: EdgeInsets.only(left: 8, bottom: 6), child: PatronBadge()),
-              // the title worn (称号, rewards.dart): a small seal-red tag beside the name
-              if (app.rw.title case final id? when rwById[id] != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8, bottom: 8),
-                  child: Press(
-                    onTap: () => openReward(context, id),
-                    scale: .94,
-                    label: rwById[id]!.zh,
-                    child: Hit48(Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: const Color(0xFFC8372D), borderRadius: BorderRadius.circular(6)),
-                      child: Text(rwById[id]!.zh, style: F.s(13, family: F.brush, c: const Color(0xFFFBEEE6))),
-                    )),
+              Expanded(
+                child: Press(
+                  onTap: () => app.openRealm?.call(context),
+                  scale: .98,
+                  label: '${L10.text(t.realmM[r])}, ${t.realmL}',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: FittedBox(fit: BoxFit.scaleDown, child: Text(
+                              L10.text(t.realmM[r]),
+                              maxLines: 1,
+                              style: F.s(25, w: FontWeight.w700, c: ink.fg, h: 1.15, ls: -.3),
+                            )),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon2(I.chevRight, size: 20, color: ink.fg, width: 2.6),
+                          // the title worn (称号, rewards.dart): a small seal-red tag beside the name
+                          if (app.rw.title case final id? when rwById[id] != null)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: Press(
+                                onTap: () => openReward(context, id),
+                                scale: .94,
+                                label: rwById[id]!.zh,
+                                child: Hit48(
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(color: p.sky.ground, borderRadius: BorderRadius.circular(6)),
+                                    child: Text(rwById[id]!.zh, style: F.s(14, family: F.brush, c: const Color(0xFFFFF6EA))),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      Text(
+                        r < 1 ? app.flat.untested : '${L10.text(t.stageM[st?.i ?? 0])}, ${app.flat.towards(pct, r < 6 ? r + 1 : null)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: F.s(16, c: ink.fg, h: 1.3),
+                      ),
+                    ],
                   ),
                 ),
+              ),
+              const SizedBox(width: 8),
+              RoundBtn(icon: I.share, onTap: () => app.openShare?.call(context), label: t.shareL),
+              const SizedBox(width: 8),
+              RoundBtn(
+                label: t.helpT,
+                onTap: () => app.openInfo?.call(context, 'soul'),
+                child: Text('?', style: F.s(20, w: FontWeight.w700, c: Th.pal(context).fg)),
+              ),
             ],
-          ),
-        ),
-        RoundBtn(icon: I.share, onTap: () => app.openShare?.call(context), label: t.shareL),
-        const SizedBox(width: 8),
-        RoundBtn(
-          label: t.helpT,
-          onTap: () => app.openInfo?.call(context, 'soul'),
-          child: Text(
-            '?',
-            style: F.s(18, w: FontWeight.w700, c: skyInkOf(context).fg),
-          ),
-        ),
-      ],
+          );
+        },
       ),
     );
 
@@ -369,65 +402,33 @@ class _SoulScreenState extends State<SoulScreen> {
             ),
           ),
         ),
-        ElPanel(s: s, sel: sel, onPick: (i) => setState(() => _sel = i)),
       ],
     );
-    final cards = <Widget>[
-      const SoulProgress(),
-      // the collection of rewards and the look backs (Josh, Dec 2026: the guidance, trial, days, rest and history
-      // cards went; the guidance stays in the realm sheet, the days in the header's calendar)
-      const CollectionRow(),
-    ];
-    final bottom = lowRoom(context) ? 16.0 : pad.bottom + 96;
-    if (wide) {
-      return Padding(
-        padding: EdgeInsets.fromLTRB(22, pad.top + 14, 22, 0),
-        child: Column(
-          children: [
-            head,
-            const SizedBox(height: 12),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.only(bottom: bottom),
-                      child: dial,
-                    ),
-                  ),
-                  const SizedBox(width: 22),
-                  Expanded(
-                    child: ListView.separated(
-                      controller: _scroll,
-                      padding: EdgeInsets.only(bottom: bottom),
-                      itemCount: cards.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (_, i) => cards[i],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
     return Stack(
       children: [
-        ListView(
+        ScenePage(
           controller: _scroll,
-          padding: EdgeInsets.fromLTRB(16, pad.top + 18, 16, bottom),
+          gap: 34,
+          end: lowRoom(context) ? 16 : pad.bottom + 98,
+          head: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [head, const SizedBox(height: 10), Rise(1, child: dial)],
+          ),
+          ground: ElGround(s: s, sel: sel, onPick: (i) => setState(() => _sel = i)),
           children: [
-            head,
-            const SizedBox(height: 6),
-            Rise(1, child: dial),
-            for (final c in cards) ...[const SizedBox(height: 12), c],
+            const SoulProgress(),
+            const SizedBox(height: 12),
+            CalmList([
+              CalmRow(icon: (FI.bars, Pig.az), title: t.stTitle, sub: app.flat.statsD, onTap: () => app.openStatsFull()),
+            ]),
+            const SizedBox(height: 12),
+            // the collection of rewards and the look backs (Josh, Dec 2026: the guidance, trial, days, rest and history
+            // cards went; the guidance stays in the realm sheet, the days in the header's calendar)
+            const CollectionRow(),
           ],
         ),
         FloatTitle(controller: _scroll, title: t.tabSoul, onBack: () => app.go('home')),
       ],
     );
   }
-
 }

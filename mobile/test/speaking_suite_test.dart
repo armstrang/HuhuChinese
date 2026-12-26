@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:xueci/ui/soul_dial.dart' show SoulDial;
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/bct_engine.dart';
 import 'package:xueci/app/daily_talk.dart';
@@ -266,15 +267,16 @@ void main() {
       await t.pump(const Duration(milliseconds: 500));
       await t.pump(const Duration(milliseconds: 500));
       expect(app.soulTab, 0);
-      expect(find.text('Soul Sea'), findsWidgets);
+      expect(find.byType(SoulDial), findsOneWidget);
       // the full statistics open from the path card under the dial (Dec 2026: mastery and path in one card)
-      await t.scrollUntilVisible(find.text(app.t.pcStats), 300, scrollable: find.byType(Scrollable).first);
-      Scrollable.ensureVisible(t.element(find.text(app.t.pcStats)), alignment: .5);
+      final stats = find.text(app.flat.statsD);
+      await t.scrollUntilVisible(stats, 300, scrollable: find.byType(Scrollable).first);
+      Scrollable.ensureVisible(t.element(stats), alignment: .5);
       await t.pump(const Duration(milliseconds: 300));
-      await t.tap(find.text(app.t.pcStats));
+      await t.tap(stats);
       await t.pump(const Duration(milliseconds: 500));
       expect(app.soulTab, 1);
-      expect(find.text('Statistics'), findsOneWidget);
+      expect(find.text(app.t.stTitle), findsWidgets);
       expect(find.text(app.calm.memoryT), findsOneWidget);
       await t.ensureVisible(find.text(app.dna.historyT));
       await t.pump(const Duration(milliseconds: 300));

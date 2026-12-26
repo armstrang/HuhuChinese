@@ -159,7 +159,7 @@ void main() {
       await t.pump(const Duration(seconds: 8));
     });
 
-    testWidgets('the Home orb flies into Laoshi Huhu and lands on its orb', (t) async {
+    testWidgets('the Home orb flies into Huhu Laoshi and lands on its orb', (t) async {
       await boot(t);
       expect(Flight.t.value, isNull);
       await t.tap(find.bySemanticsLabel(RegExp('^${RegExp.escape(LaoshiCopy(app.lang).brand)}, ')).first);
@@ -320,15 +320,22 @@ void main() {
     expect(find.text(nm(cb)), findsOneWidget);
     await expectLater(find.byType(XueCiApp), matchesGoldenFile('v14/city-b.png'));
     // the abacus: a tap on a rod explains it
-    await t.scrollUntilVisible(find.byType(NiagaAbacus), 300, scrollable: find.byType(Scrollable).first);
+    await t.scrollUntilVisible(find.text(app.t.abT), 300, scrollable: find.byType(Scrollable).first);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.text(app.t.abT));
+    await t.pump(const Duration(milliseconds: 500));
     await t.pump(const Duration(seconds: 1));
+    expect(find.byType(NiagaAbacus), findsOneWidget);
     await t.tap(find.bySemanticsLabel(RegExp('^本 ')).first);
     await t.pump(const Duration(milliseconds: 400));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text(app.t.abD0), findsOneWidget);
     await expectLater(find.byType(XueCiApp), matchesGoldenFile('v14/niaga.png'));
+    navKey.currentState!.pop();
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 600));
     // practise a building: back on the BCT home, cards on its words
-    final prac = find.text(app.t.cityPractice2(bctTopicSeal(cb.topic), nm(cb)));
+    final prac = find.text(app.flat.cityGo);
     Scrollable.ensureVisible(t.element(prac), alignment: .5);
     await t.pump(const Duration(milliseconds: 300));
     await t.tap(prac);
@@ -382,7 +389,7 @@ void main() {
     for (var i = 0; i < 60; i++) {
       await t.pump(const Duration(milliseconds: 50));
     }
-    // the building is Laoshi Huhu's (a message under the world switch may lie over his sign for a moment)
+    // the building is Huhu Laoshi's (a message under the world switch may lie over his sign for a moment)
     app.toastV.value = null;
     await t.pump(const Duration(milliseconds: 500));
     await t.tap(find.byType(HuhuBubble).last);

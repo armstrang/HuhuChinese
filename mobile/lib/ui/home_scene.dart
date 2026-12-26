@@ -213,11 +213,14 @@ class HomeSceneBox extends StatelessWidget {
           bottom: 0,
           child: HuhuTourAnchor(
             id: 'home.syllabus',
-            child: Press(
-              onTap: () => app.go('syllabus'),
-              scale: 1,
-              label: bct ? copy.titleBct : copy.titleHsk,
-              child: const SizedBox.expand(),
+            // (not read out: the map's own button stands beside the main one)
+            child: ExcludeSemantics(
+              child: Press(
+                onTap: () => app.go('syllabus'),
+                scale: 1,
+                label: bct ? copy.titleBct : copy.titleHsk,
+                child: const SizedBox.expand(),
+              ),
             ),
           ),
         ),

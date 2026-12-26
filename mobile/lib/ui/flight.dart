@@ -19,7 +19,7 @@ class Flight {
   /// on the Soul Sea orb's box (the landing place)
   static final soulOrb = GlobalKey(debugLabel: 'soulOrb');
 
-  /// on the Laoshi Huhu pavilion orb's box (the landing place)
+  /// on the Huhu Laoshi pavilion orb's box (the landing place)
   static final laoshiOrb = GlobalKey(debugLabel: 'laoshiOrb');
 
   /// 0 → 1 while a flight is under way (null: none); the landing orb shows `ss(.62, .9, t)` of itself, Home's orb

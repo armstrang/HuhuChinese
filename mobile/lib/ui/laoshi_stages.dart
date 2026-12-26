@@ -1,6 +1,6 @@
 part of 'laoshi.dart';
 
-/// The pages that open from Laoshi Huhu's main one (Josh, 23 Dec 2026, mocks p3, p4 and r03): the mirror (the weakest
+/// The pages that open from Huhu Laoshi's main one (Josh, 23 Dec 2026, mocks p3, p4 and r03): the mirror (the weakest
 /// skill largest, the pair that is mixed up side by side), the words that keep going wrong, the tools.
 extension _LaoshiStages on _LaoshiScreenState {
   Widget _calmPage(BuildContext context, String title, List<Widget> children, {Widget? bottom}) => CalmPage(
@@ -46,29 +46,45 @@ extension _LaoshiStages on _LaoshiScreenState {
     final found = LaoshiCoach.find(app, bct: _bct);
     final fx = snap.forensic;
     return _calmPage(context, cc.mirrorT, [
-      HuhuSays(even ? d.evenAll : d.behind(weak.label)),
+      Ground(
+        child: Builder(
+          builder: (context) {
+            final g = Th.pal(context);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                MergeSemantics(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(app.flat.weakest1, style: F.s(16, w: FontWeight.w600, c: g.fg)),
+                            Text(weak.label, style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text('${weak.score}%', style: F.s(35, w: FontWeight.w700, c: g.fg, h: 1.1, ls: -.8, feat: F.tab)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                CutBar(value: weak.score / 100),
+              ],
+            );
+          },
+        ),
+      ),
       Paper(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            MergeSemantics(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 5),
-                      child: Text(weak.label, style: F.s(17, w: FontWeight.w800, c: p.fg)),
-                    ),
-                  ),
-                  Text('${weak.score}%', style: F.s(35, w: FontWeight.w800, c: th.acc, h: 1.1, ls: -.8, feat: F.tab)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            FillBar(value: weak.score / 100, color: th.acc, height: 12),
-            const SizedBox(height: 14),
+            Text(even ? d.evenAll : d.behind(weak.label), style: F.s(16, c: p.fg, h: 1.4)),
+            const SizedBox(height: 6),
             for (final x in rest)
               MergeSemantics(
                 child: ConstrainedBox(
@@ -77,7 +93,7 @@ extension _LaoshiStages on _LaoshiScreenState {
                     children: [
                       Expanded(flex: 4, child: Text(x.label, style: F.s(16, c: p.fg, h: 1.25))),
                       const SizedBox(width: 10),
-                      Expanded(flex: 7, child: FillBar(value: x.score / 100, color: th.acc.withValues(alpha: .5), height: 7)),
+                      Expanded(flex: 7, child: FillBar(value: x.score / 100, color: p.sky.primary, height: 7)),
                       const SizedBox(width: 10),
                       ConstrainedBox(
                         constraints: const BoxConstraints(minWidth: 46),
@@ -87,8 +103,6 @@ extension _LaoshiStages on _LaoshiScreenState {
                   ),
                 ),
               ),
-            const SizedBox(height: 14),
-            GoBtn(label: d.train(weak.label), wide: true, onTap: () => _trainPillar(weak)),
           ],
         ),
       ),
@@ -131,7 +145,7 @@ extension _LaoshiStages on _LaoshiScreenState {
           }
         },
       ),
-    ]);
+    ], bottom: BottomAct(label: d.train(weak.label), onTap: () => _trainPillar(weak)));
   }
 
   Widget _words(BuildContext context, LaoshiSnapshot snap) {

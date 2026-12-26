@@ -204,7 +204,10 @@ class BctLevelSwitch extends StatelessWidget {
   /// a page that keeps its own choice; none = the app's (Home, the map)
   final String? book;
   final ValueChanged<String>? onPick;
-  const BctLevelSwitch({super.key, this.book, this.onPick});
+
+  /// without the word "Level" before it
+  final bool bare;
+  const BctLevelSwitch({super.key, this.book, this.onPick, this.bare = false});
   @override
   Widget build(BuildContext context) {
     // Th.of: a change of the app (the level) builds it again under the const head
@@ -212,10 +215,10 @@ class BctLevelSwitch extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ExcludeSemantics(
+        if (!bare) ExcludeSemantics(
           child: Compact(max: 1.2, child: Text(app.calm.level, style: F.s(14, w: FontWeight.w700, c: pk.fg))),
         ),
-        const SizedBox(width: 8),
+        if (!bare) const SizedBox(width: 8),
         SegPill(
           items: const ['A', 'B'],
           selected: (book ?? app.bctBook) == 'b' ? 1 : 0,

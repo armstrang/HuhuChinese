@@ -1,6 +1,6 @@
 part of 'laoshi.dart';
 
-/// Laoshi Huhu's own pages (Dec 2026): what he found, the proof, today's practice, the answers, what came of it.
+/// Huhu Laoshi's own pages (Dec 2026): what he found, the proof, today's practice, the answers, what came of it.
 
 /// a tone as the line it draws: green for the one asked, red for the one it was taken for
 class ToneLine extends StatelessWidget {
@@ -293,49 +293,8 @@ class _Skill extends StatelessWidget {
 
 extension on _LaoshiScreenState {
   // ---------------------------------------------------------------- the frame of every page
-  Widget _page(BuildContext context, String title, List<Widget> children, {Widget? bottom}) {
-    final mq = MediaQuery.of(context);
-    final side = math.max(16.0, (mq.size.width - 640) / 2);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            controller: _scroll,
-            padding: EdgeInsets.fromLTRB(
-              side,
-              mq.padding.top + 10,
-              side,
-              bottom == null ? (lowRoom(context) ? 16 : mq.padding.bottom + 98) : 20,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                HuhuTourAnchor(
-                  id: 'laoshi.header',
-                  child: Capsule(
-                    title: title,
-                    onBack: () {
-                      if (!_back()) app.go(app.backTarget());
-                    },
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...children,
-              ],
-            ),
-          ),
-        ),
-        if (bottom != null)
-          BottomPaper(
-            child: Center(
-              heightFactor: 1,
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: bottom),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget _page(BuildContext context, String title, List<Widget> children, {Widget? bottom}) =>
+      _calmPage(context, title, children, bottom: bottom);
 
   Widget _main(BuildContext context, LaoshiSnapshot snap) {
     final th = Th.of(context);
@@ -387,65 +346,69 @@ extension on _LaoshiScreenState {
         : cc.headOf(first);
     final last = LaoshiCoach.lastResult(app, bct: bct);
     final rl = LaoshiCoach.ready(app).level;
-    return _page(context, LaoshiCopy(app.lang).brand, [
-      HuhuTourAnchor(
-        id: 'laoshi.hero',
+    // what he offers: the ground (how long, the button) and its parts under it
+    final (Widget? ground, List<Widget> parts) = newbie || (bctPlan != null && bctPlan.parts.isEmpty)
+        ? _steps(context, snap, cc)
+        : bctPlan != null
+        ? _bctPractice(context, bctPlan, cc, again: done != null)
+        : _practice(context, snap, cc, again: done != null);
+    final note = found != null && done != null && off == null
+        ? Paper(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // the pair is a row of today's advice, its proof a tap away
+                _Pair(found.pairs.first, found.cause),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text(cc.proofLine(found.n, found.total, found.days), style: F.s(16, c: p.fg, h: 1.4)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextLink(cc.seeProof, onTap: () => _open(LaoshiView.proof)),
+                  ),
+                ),
+              ],
+            ),
+          )
+        : done != null && any != null && off == null
+        ? CalmList([
+            CalmRow(han: '再', title: cc.onceMore(any.pairs.first.a.h, any.pairs.first.b.h), sub: cc.onceMoreD, end: cc.tomorrow),
+          ])
+        : done == null && !bct && !newbie && !light && (first == null || first.kind == CoachPartKind.lesson)
+        ? QuietLine(cc.fewLine)
+        : null;
+    final pad = MediaQuery.paddingOf(context).bottom;
+    return ScenePage(
+      controller: _scroll,
+      mark: ground == null ? null : 'academy',
+      end: lowRoom(context) ? 16 : pad + 98,
+      head: HuhuTourAnchor(
+        id: 'laoshi.header',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            HuhuSays(advice ?? head),
-            // the pair is a row of today's advice, its proof a tap away
-            if (found != null && done != null && off == null) ...[
-              Paper(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Pair(found.pairs.first, found.cause),
-                    const SizedBox(height: 8),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Text(cc.proofLine(found.n, found.total, found.days), style: F.s(14.5, c: p.fg, h: 1.4)),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextLink(cc.seeProof, onTap: () => _open(LaoshiView.proof)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-            ] else if (done != null && any != null && off == null) ...[
-              Paper(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-                child: _LRow(
-                  han: '再',
-                  title: cc.onceMore(any.pairs.first.a.h, any.pairs.first.b.h),
-                  sub: cc.onceMoreD,
-                  end: cc.tomorrow,
-                  last: true,
-                ),
-              ),
-              const SizedBox(height: 12),
-            ] else if (done == null && !bct && !newbie && !light && (first == null || first.kind == CoachPartKind.lesson)) ...[
-              Paper(child: Text(cc.fewLine, style: F.s(14.5, c: p.soft, h: 1.45))),
-              const SizedBox(height: 12),
-            ],
+            Capsule(
+              title: LaoshiCopy(app.lang).brand,
+              onBack: () {
+                if (!_back()) app.go(app.backTarget());
+              },
+            ),
+            const SizedBox(height: 12),
+            HuhuTourAnchor(id: 'laoshi.hero', child: HuhuSays(advice ?? head)),
           ],
         ),
       ),
-      HuhuTourAnchor(
-        id: 'laoshi.stage',
-        child: newbie || (bctPlan != null && bctPlan.parts.isEmpty)
-            ? _steps(context, snap, cc)
-            : bctPlan != null
-            ? _bctPractice(context, bctPlan, cc, again: done != null)
-            : _practice(context, snap, cc, again: done != null),
-      ),
-      _H(cc.ask),
+      ground: ground == null ? null : HuhuTourAnchor(id: 'laoshi.stage', child: ground),
+      children: [
+        if (ground == null) const SizedBox(height: 6),
+        if (parts.isNotEmpty) CalmList(parts, indent: true),
+        if (note != null) ...[if (parts.isNotEmpty) const SizedBox(height: 12), note],
+      CalmH(cc.ask),
       HuhuTourAnchor(
         id: 'laoshi.tabs',
         child: Wrap(
@@ -469,111 +432,68 @@ extension on _LaoshiScreenState {
         CalmRow(han: '字', title: cc.wordsT, onTap: () => _open(LaoshiView.words)),
         CalmRow(han: '秘', title: cc.toolsT, onTap: () => _open(LaoshiView.tools)),
       ], indent: true),
-    ]);
+      ],
+    );
   }
 
-  /// today's practice: its parts with their reasons, one button for all of them
-  Widget _practice(BuildContext context, LaoshiSnapshot snap, CoachCopy cc, {bool again = false}) {
-    final p = Th.of(context).p;
+  /// today's practice: how long and one button for all of it (on the ground), its parts with their reasons
+  (Widget?, List<Widget>) _practice(BuildContext context, LaoshiSnapshot snap, CoachCopy cc, {bool again = false}) {
     final min = LaoshiCoach.minutesOf(app);
     final plan = LaoshiCoach.plan(app, snap, min);
     // everything of today is behind the learner
-    if (plan.parts.isEmpty && (again || plan.light)) return const SizedBox();
-    final tired = LaoshiEngine.energyOf(app) == LaoshiEnergy.tired;
-    final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
-    final pick = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SegPill(
-          items: [for (final m in LaoshiCoach.minuteChoices) '$m'],
-          selected: LaoshiCoach.minuteChoices.indexOf(min),
-          height: 40,
-          label: '${cc.today}, ${cc.minutes}',
-          onSelect: (i) {
-            Hx.tick();
-            LaoshiCoach.setMinutes(app, LaoshiCoach.minuteChoices[i]);
-          },
-        ),
-        const SizedBox(width: 8),
-        Text(cc.minutes, style: F.s(14, c: p.soft)),
-      ],
-    );
-    final title = Semantics(header: true, child: Text(again ? cc.moreToday : (plan.light ? cc.today : cc.adviceToday), style: F.s(18, w: FontWeight.w800, c: p.fg)));
-    return Paper(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (plan.light)
-            title
-          else if (big) ...[
-            title,
-            const SizedBox(height: 8),
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: pick),
-          ] else
-            Row(children: [Expanded(child: title), pick]),
-          const SizedBox(height: 4),
-          for (final (i, x) in plan.parts.indexed)
-            _row(
-              cc,
-              x,
-              i == plan.parts.length - 1,
-              onTap: x.kind == CoachPartKind.cause ? () => _open(LaoshiView.proof) : null,
-            ),
-          const SizedBox(height: 8),
-          MainBtn(
-            cc.start(plan.minutes),
-            wide: true,
-            radius: 28,
-            big: true,
-            fit: true,
-            onTap: () {
-              if (LaoshiCoach.start(app, plan)) return;
-              final after = plan.after;
-              if (after != null) openCoachPart(context, after, _runAction);
-            },
-          ),
-          _energyLink(context, cc, tired: tired || plan.light),
-        ],
+    if (plan.parts.isEmpty && (again || plan.light)) return (null, const []);
+    final tired = LaoshiEngine.energyOf(app) == LaoshiEnergy.tired || plan.light;
+    return (
+      _PlanGround(
+        over: again ? cc.moreToday : cc.today,
+        minutes: plan.light ? plan.minutes : min,
+        pick: plan.light
+            ? null
+            : SegPill(
+                items: [for (final m in LaoshiCoach.minuteChoices) '$m'],
+                selected: LaoshiCoach.minuteChoices.indexOf(min),
+                height: 44,
+                label: '${cc.today}, ${cc.minutes}',
+                onSelect: (i) {
+                  Hx.tick();
+                  LaoshiCoach.setMinutes(app, LaoshiCoach.minuteChoices[i]);
+                },
+              ),
+        go: cc.startNow,
+        onGo: () {
+          if (LaoshiCoach.start(app, plan)) return;
+          final after = plan.after;
+          if (after != null) openCoachPart(context, after, _runAction);
+        },
+        second: _energy(cc, tired),
+        onSecond: () => _setEnergy(tired),
       ),
+      [
+        for (final x in plan.parts) _row(cc, x, onTap: x.kind == CoachPartKind.cause ? () => _open(LaoshiView.proof) : null),
+      ],
     );
   }
 
   /// BCT: today's advice; each part opens on its own, the button opens the first
-  Widget _bctPractice(BuildContext context, CoachPlan plan, CoachCopy cc, {bool again = false}) {
-    final p = Th.of(context).p;
+  (Widget?, List<Widget>) _bctPractice(BuildContext context, CoachPlan plan, CoachCopy cc, {bool again = false}) {
     void open(CoachPart x) => openCoachPart(context, x, _runAction);
     final first = plan.parts.first;
-    return Paper(
-      padding: EdgeInsets.fromLTRB(16, 14, 16, plan.light ? 6 : 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MergeSemantics(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(again ? cc.moreToday : cc.today, style: F.s(20, w: FontWeight.w800, c: p.fg)),
-                  ),
-                ),
-                Text(app.dna.totalMin(plan.parts.fold<int>(0, (a, x) => a + x.minutes)), style: F.s(16, c: p.soft, feat: F.tab)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 4),
-          for (final (i, x) in plan.parts.indexed)
-            _row(cc, x, i == plan.parts.length - 1, onTap: x.kind == CoachPartKind.cause ? () => _open(LaoshiView.proof) : () => open(x)),
-          const SizedBox(height: 8),
-          GoBtn(label: app.dna.startWith(coachPartText(first).$2), wide: true, onTap: () => open(first)),
-          if (plan.light) _energyLink(context, cc, tired: true),
-        ],
+    return (
+      _PlanGround(
+        over: again ? cc.moreToday : cc.today,
+        minutes: plan.parts.fold<int>(0, (a, x) => a + x.minutes),
+        go: app.dna.startWith(coachPartText(first).$2),
+        onGo: () => open(first),
+        second: plan.light ? _energy(cc, true) : null,
+        onSecond: () => _setEnergy(true),
       ),
+      [
+        for (final x in plan.parts) _row(cc, x, onTap: x.kind == CoachPartKind.cause ? () => _open(LaoshiView.proof) : () => open(x)),
+      ],
     );
   }
 
-  Widget _row(CoachCopy cc, CoachPart x, bool last, {VoidCallback? onTap}) {
+  Widget _row(CoachCopy cc, CoachPart x, {VoidCallback? onTap}) {
     final (han, title, why) = coachPartText(x);
     return _Why(
       han: han,
@@ -582,26 +502,16 @@ extension on _LaoshiScreenState {
       sub: homeBig(context) ? '' : why,
       end: cc.min(x.minutes),
       bar: x.kind == CoachPartKind.weak ? x.weak!.pct : null,
-      last: last,
       onTap: onTap,
     );
   }
 
   /// lighter today, or back to the usual amount
-  Widget _energyLink(BuildContext context, CoachCopy cc, {required bool tired}) {
-    final text = tired ? cc.normal : cc.lighter;
-    return Center(
-      child: Press(
-        onTap: () => LaoshiEngine.setEnergy(app, tired ? LaoshiEnergy.fresh : LaoshiEnergy.tired),
-        label: text,
-        child: Hit48(Text(text, textAlign: TextAlign.center, style: F.s(14.5, w: FontWeight.w800, c: Th.of(context).acc))),
-      ),
-    );
-  }
+  String _energy(CoachCopy cc, bool tired) => tired ? cc.usual : cc.easier;
+  void _setEnergy(bool tired) => LaoshiEngine.setEnergy(app, tired ? LaoshiEnergy.fresh : LaoshiEnergy.tired);
 
   /// a new learner: the steps in their order, the button opens the first that is not done
-  Widget _steps(BuildContext context, LaoshiSnapshot snap, CoachCopy cc) {
-    final p = Th.of(context).p;
+  (Widget?, List<Widget>) _steps(BuildContext context, LaoshiSnapshot snap, CoachCopy cc) {
     // only a little time: what fits in five minutes
     var spent = 0;
     final list = [
@@ -610,43 +520,28 @@ extension on _LaoshiScreenState {
     ];
     final next = list.where((s) => !s.done).firstOrNull ?? list.firstOrNull;
     final total = list.fold<int>(0, (a, x) => a + x.minutes);
-    return Paper(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MergeSemantics(
-            child: Row(
-              children: [
-                Expanded(child: Semantics(header: true, child: Text(cc.today, style: F.s(20, w: FontWeight.w800, c: p.fg)))),
-                Text(app.dna.totalMin(total), style: F.s(16, c: p.soft, feat: F.tab)),
-              ],
+    final more = _short || total > 5;
+    return (
+      next == null
+          ? null
+          : _PlanGround(
+              over: cc.today,
+              minutes: total,
+              go: app.dna.startWith(next.title),
+              onGo: () => _runAction(next.action, payload: next.payload, words: next.targetWords),
+              second: more ? (_short ? cc.usual : app.dna.onlyFive) : null,
+              onSecond: () => _setShort(!_short),
             ),
+      [
+        for (final s in list)
+          _Why(
+            han: _stepHan(s.action),
+            title: s.title,
+            sub: s.detail,
+            end: s.done ? '✓' : cc.min(s.minutes),
+            onTap: () => _runAction(s.action, payload: s.payload, words: s.targetWords),
           ),
-          const SizedBox(height: 4),
-          for (final (i, s) in list.indexed)
-            _Why(
-              han: _stepHan(s.action),
-              title: s.title,
-              sub: s.detail,
-              end: s.done ? '✓' : cc.min(s.minutes),
-              last: i == list.length - 1,
-              onTap: () => _runAction(s.action, payload: s.payload, words: s.targetWords),
-            ),
-          if (next != null) ...[
-            const SizedBox(height: 8),
-            GoBtn(
-              label: app.dna.startWith(next.title),
-              wide: true,
-              onTap: () => _runAction(next.action, payload: next.payload, words: next.targetWords),
-            ),
-          ],
-          if (_short || total > 5)
-            QuietLink(_short ? cc.normal : app.dna.onlyFive, onTap: () => _setShort(!_short))
-          else
-            const SizedBox(height: 8),
-        ],
-      ),
+      ],
     );
   }
 
@@ -941,35 +836,40 @@ extension on _LaoshiScreenState {
       context,
       bct ? d.readyBct(book) : cc.qReady(rd.level),
       [
-        HuhuSays(cc.readyV(ok, days)),
-        Paper(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (days != null)
-                MergeSemantics(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text('$days', textScaler: TextScaler.noScaling, style: F.s(46, w: FontWeight.w800, c: p.fg, h: 1.05, ls: -1.4, feat: F.tab)),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: Text(d.daysToExam, textAlign: TextAlign.right, style: F.s(16, c: p.soft)),
-                        ),
+        Ground(
+          child: Builder(
+            builder: (context) {
+              final g = Th.pal(context);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (days != null)
+                    MergeSemantics(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('$days', textScaler: TextScaler.noScaling, style: F.s(50, raw: true, w: FontWeight.w700, c: g.fg, h: 1, ls: -1.5, feat: F.tab)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 5),
+                              child: Text(d.daysToExam, style: F.s(17, w: FontWeight.w600, c: g.fg)),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                )
-              else
-                Text(d.noExamDate, style: F.s(17, w: FontWeight.w700, c: p.fg)),
-              const SizedBox(height: 10),
-              FillBar(value: shown / 100, color: th.acc, height: 10),
-              const SizedBox(height: 10),
-              Text(shownText, style: F.s(16, c: p.soft, h: 1.4)),
-            ],
+                    )
+                  else
+                    Text(d.noExamDate, style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2)),
+                  const SizedBox(height: 6),
+                  Text(cc.readyV(ok, days), style: F.s(16, c: g.fg, h: 1.4)),
+                  const SizedBox(height: 14),
+                  CutBar(value: shown / 100),
+                  const SizedBox(height: 6),
+                  Text(shownText, style: F.s(16, c: g.fg, h: 1.35)),
+                ],
+              );
+            },
           ),
         ),
         CalmH(d.inOrder),
@@ -1094,38 +994,62 @@ void openCoachPart(BuildContext context, CoachPart x, Future<void> Function(Laos
   }
 }
 
+/// today's practice on the ground: how long it is (5, 10, 20 minutes to choose), its button, a lighter one beside it
+class _PlanGround extends StatelessWidget {
+  final String over, go;
+  final int minutes;
+  final Widget? pick;
+  final VoidCallback onGo;
+  final String? second;
+  final VoidCallback? onSecond;
+  const _PlanGround({required this.over, required this.minutes, this.pick, required this.go, required this.onGo, this.second, this.onSecond});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(header: true, child: Text(over, style: F.s(16, w: FontWeight.w600, c: p.fg))),
+                    Text(app.flat.mins(minutes), style: F.s(25, w: FontWeight.w700, c: p.fg, h: 1.2, ls: -.3)),
+                  ],
+                ),
+              ),
+            ),
+            if (pick != null) ...[const SizedBox(width: 12), Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: pick))],
+          ],
+        ),
+        const SizedBox(height: 14),
+        TwoBtn(label: go, onTap: onGo, second: second, onSecond: onSecond),
+      ],
+    );
+  }
+}
+
 /// one piece of advice: its sign, what to do and for how long, why; [bar] = a result in % against the 60 % mark
 class _Why extends StatelessWidget {
   final String han, title, sub, end;
   final int? bar;
-  final bool last;
   final VoidCallback? onTap;
-  const _Why({required this.han, required this.title, required this.sub, required this.end, this.bar, this.last = false, this.onTap});
+  const _Why({required this.han, required this.title, required this.sub, required this.end, this.bar, this.onTap});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
     final b = bar;
     final body = Container(
       constraints: const BoxConstraints(minHeight: 64),
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: last ? null : BoxDecoration(border: Border(bottom: BorderSide(color: p.line))),
+      padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ExcludeSemantics(
-            child: Container(
-              width: 42,
-              height: 42,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(13)),
-              child: Text(
-                han,
-                textScaler: TextScaler.noScaling,
-                locale: const Locale('zh', 'CN'),
-                style: F.s(han.length > 1 ? 16 : 21, family: F.hz, w: FontWeight.w700, c: p.sky.onPc, h: 1.1),
-              ),
-            ),
-          ),
+          ExcludeSemantics(child: Padding(padding: const EdgeInsets.only(top: 2), child: FlatMark(han, size: 30))),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -1134,16 +1058,16 @@ class _Why extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: Text(title, style: F.s(16.5, w: FontWeight.w800, c: p.fg, h: 1.25))),
+                    Expanded(child: Text(title, style: F.s(17, w: FontWeight.w600, c: p.fg, h: 1.25))),
                     const SizedBox(width: 10),
-                    Text(end, style: F.s(14, c: p.soft, h: 1.45)),
+                    Text(end, style: F.s(16, c: p.soft, h: 1.3)),
                     if (sub.isEmpty && onTap != null) ...[const SizedBox(width: 6), Icon2(I.chevRight, size: 17, color: p.soft)],
                   ],
                 ),
                 if (sub.isNotEmpty) const SizedBox(height: 2),
                 if (sub.isNotEmpty) Row(
                   children: [
-                    Expanded(child: Text(sub, style: F.s(14.5, c: p.soft, h: 1.4))),
+                    Expanded(child: Text(sub, style: F.s(16, c: p.soft, h: 1.35))),
                     if (onTap != null) Icon2(I.chevRight, size: 17, color: p.soft),
                   ],
                 ),

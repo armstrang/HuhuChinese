@@ -1,4 +1,4 @@
-/// 4-language (id, en, th, vi) copy for Laoshi Huhu (老师), Huhu Chinese's offline cognitive & pedagogical guide.
+/// 4-language (id, en, th, vi) copy for Huhu Laoshi (老师), Huhu Chinese's offline cognitive & pedagogical guide.
 /// Warm, plain, everyday teacher language grounded in educational psychology — never mentions AI.
 library;
 
@@ -16,10 +16,10 @@ class LaoshiCopy {
   String _t(String id, String en, String th, String vi) => lhText(lang, id, en, th, vi);
 
   // ---- Brand & Navigation ----
-  String get brand => _t('Laoshi Huhu', 'Huhu Laoshi', 'เหล่าซือหูหู่', 'Lão Sư Huhu');
+  String get brand => _t('Huhu Laoshi', 'Huhu Laoshi', 'เหล่าซือหูหู่', 'Lão Sư Huhu');
   String get sealZh => '老师';
   String get orbSemantics => _t(
-    'Laoshi Huhu, pembimbing belajarmu',
+    'Huhu Laoshi, pembimbing belajarmu',
     'Huhu Laoshi, your study guide',
     'เหล่าซือหูหู่ ผู้ช่วยวางแผนการเรียนของคุณ',
     'Lão Sư Huhu, người hướng dẫn học tập của bạn',
@@ -324,7 +324,7 @@ class LaoshiCopy {
   );
   String get openBctStats => _t('Buka Lautan Niaga', 'Open Trade Sea', 'เปิดทะเลธุรกิจ', 'Mở Thương Hải');
   String get askLaoshiFromSoul => _t(
-    'Minta Saran Laoshi Huhu',
+    'Minta Saran Huhu Laoshi',
     'Ask Huhu Laoshi Plan',
     'ขอแผนฝึกจากเหล่าซือหูหู่',
     'Nhờ Lão Sư Huhu gợi ý',
@@ -333,7 +333,7 @@ class LaoshiCopy {
   // ---- Root-Cause Forensics ----
   String get fxFreshHeadline => _t('Radar mulai mencatat pola belajarmu', 'Memory map warming up', 'กำลังเก็บข้อมูลจังหวะการเรียน', 'Bản đồ trí nhớ đang khởi động');
   String get fxFreshDetail => _t(
-    'Setelah ~10 soal, Laoshi akan mendeteksi penyebab selip (nada, bunyi mirip, atau bentuk huruf).',
+    'Setelah ~10 soal, Huhu Laoshi akan mendeteksi penyebab selip (nada, bunyi mirip, atau bentuk huruf).',
     'After ~10 answers, your error root cause (tones, initials, or look-alikes) appears automatically.',
     'หลังตอบครบราว 10 ข้อ ระบบจะวิเคราะห์สาเหตุจุดพลาดให้อัตโนมัติ',
     'Sau khoảng 10 câu, hệ thống sẽ chỉ rõ nguyên nhân dễ nhầm.',

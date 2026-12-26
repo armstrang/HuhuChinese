@@ -1,4 +1,4 @@
-/// Laoshi Huhu Counseling Engine (问 Konseling):
+/// Huhu Laoshi Counseling Engine (问 Konseling):
 /// Evidence-based click-click counseling for progress, psychological rhythm,
 /// Chinese language acquisition (tones, radicals, grammar, input-output bridge),
 /// and cultural/workplace pragmatics — fully offline, 4-language (id/en/th/vi),
@@ -142,10 +142,10 @@ class CounselCopy {
         'Đồng hành Ngày $day/3 · $pactName',
       );
   String get sheetTitle => _t(
-        'Konseling Laoshi Huhu',
-        'Laoshi Huhu Counseling',
+        'Konseling Huhu Laoshi',
+        'Huhu Laoshi Counseling',
         'ห้องปรึกษาเหล่าซือหูหู่',
-        'Tư vấn cùng Laoshi Huhu',
+        'Tư vấn cùng Lão Sư Huhu',
       );
   String get trackProgress => _t('Progres & Ritme', 'Progress & Pace', 'ความก้าวหน้าและจังหวะ', 'Tiến độ & Nhịp học');
   String get trackLesson => _t('Pelajaran & Bahasa', 'Lessons & Language', 'บทเรียนและภาษา', 'Bài học & Ngôn ngữ');
@@ -156,7 +156,7 @@ class CounselCopy {
   String get backStep => _t('Kembali', 'Back', 'ย้อนกลับ', 'Quay lại');
   String get changeTopic => _t('Pilih topik lain', 'Another topic', 'เลือกหัวข้ออื่น', 'Chọn chủ đề khác');
   String get dataHeading => _t('Catatan belajarmu hari ini', 'What your study record shows', 'สิ่งที่บันทึกการเรียนบอก', 'Ghi nhận từ quá trình học');
-  String get empathyHeading => _t('Dari sudut pandang Laoshi', 'From Laoshi’s perspective', 'มุมมองจากเหล่าซือ', 'Góc nhìn của Laoshi');
+  String get empathyHeading => _t('Dari sudut pandang Huhu Laoshi', 'From Huhu Laoshi’s perspective', 'มุมมองจากเหล่าซือ', 'Góc nhìn của Laoshi');
   String get langCultureHeading => _t('Kunci bahasa & budaya', 'Language & cultural key', 'เคล็ดลับภาษาและวัฒนธรรม', 'Chìa khóa ngôn ngữ & văn hóa');
   String get pactHeading => _t('Kesepakatan Ritme 3 Hari', '3-Day Study Agreement', 'ข้อตกลงจังหวะเรียน 3 วัน', 'Cam kết nhịp học 3 ngày');
   String get activePactBanner => _t('Kesepakatan aktif', 'Active agreement', 'ข้อตกลงที่ใช้อยู่', 'Cam kết đang áp dụng');

@@ -1,4 +1,4 @@
-/// Laoshi Huhu's way of working (Dec 2026, Josh: "pusat kepintaran"): find what goes wrong in the learner's own
+/// Huhu Laoshi's way of working (Dec 2026, Josh: "pusat kepintaran"): find what goes wrong in the learner's own
 /// answers, show the proof, put one practice together, look whether it helped, change the way when it did not.
 ///
 /// One brain for every piece of advice (23 Dec 2026, Josh: "kepintaran untuk rekomendasi"): [LaoshiCoach.plan] weighs

@@ -6,7 +6,13 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/bct_rank.dart';
 import '../data/bct.dart';
-import 'focus.dart';
+import 'bct_tower.dart' show openRankPath;
+import 'calm_kit.dart';
+import 'flat.dart';
+import 'focus.dart' show FloatTitle;
+import 'icons.dart';
+import 'live.dart' show lowRoom;
+import 'sheet.dart';
 import 'glass.dart';
 import 'kit.dart';
 import 'splash.dart' show Rise;
@@ -57,11 +63,7 @@ class RankSeal extends StatelessWidget {
                 )
               : BoxDecoration(
                   borderRadius: BorderRadius.circular(size * .2),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Pal.sealGoldA, Pal.sealGoldB],
-                  ),
+                  color: p.groundOf(true),
                 ),
           child: FittedBox(
             child: MediaQuery.withNoTextScaling(
@@ -198,8 +200,6 @@ class _BctStatsState extends State<BctStatsScreen> {
         }
       });
     }
-    final bottom = MediaQuery.paddingOf(context).bottom + 98;
-    Widget head(String s) => SecTitle(s);
     Widget bar(String label, int a, int b) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
@@ -209,14 +209,14 @@ class _BctStatsState extends State<BctStatsScreen> {
             children: [
               Text(
                 label,
-                style: F.s(15, w: FontWeight.w600, c: p.fg),
+                style: F.s(16, w: FontWeight.w600, c: p.fg),
               ),
               const SizedBox(width: 8),
-              Expanded(child: Text(t.bstSolid(app.fmt(a), app.fmt(b)), textAlign: TextAlign.end, style: F.s(13, w: FontWeight.w600, c: p.soft, feat: F.tab))),
+              Expanded(child: Text(t.bstSolid(app.fmt(a), app.fmt(b)), textAlign: TextAlign.end, style: F.s(14, c: p.soft, feat: F.tab))),
             ],
           ),
           const SizedBox(height: 6),
-          FillBar(value: b == 0 ? 0.0 : (a / b).clamp(0.0, 1.0), color: bctSeal[0], height: 8),
+          FillBar(value: b == 0 ? 0.0 : (a / b).clamp(0.0, 1.0), color: p.sky.primary, height: 8),
         ],
       ),
     );
@@ -226,97 +226,118 @@ class _BctStatsState extends State<BctStatsScreen> {
       for (final m in app.lm.mocks)
         if (m.length > 3 && (m[1] as num) >= 100) m,
     ].reversed.take(5).toList();
-    final page = SingleChildScrollView(
-      controller: _scroll,
-      padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 10, 16, bottom),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final pad = MediaQuery.paddingOf(context);
+    return Stack(
+      children: [
+        WordCity(
+          frame: (context, {required books, required city, ground, words}) => ScenePage(
+            controller: _scroll,
+            gap: 12,
+            end: lowRoom(context) ? 16 : pad.bottom + 98,
+            head: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Builder(
+                  builder: (context) {
+                    final ink = skyInkOf(context);
+                    return Row(
+                      children: [
+                        Expanded(
+                          child: Press(
+                            onTap: () => openRankPath(context),
+                            scale: .98,
+                            label: '${rankMeaning(i.rank)}, ${t.brTitle}',
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(rankMeaning(i.rank), maxLines: 1, style: F.s(25, w: FontWeight.w700, c: ink.fg, h: 1.15, ls: -.3)),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Icon2(I.chevRight, size: 20, color: ink.fg, width: 2.6),
+                                  ],
+                                ),
+                                Text(
+                                  app.flat.rankOf(i.rank + 1, BctRank.names.length),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: F.s(16, c: ink.fg, h: 1.3),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        books,
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 6),
+                Rise(1, child: city),
+              ],
+            ),
+            ground: ground,
             children: [
-              // v14 (prototype): the sea of trade, named on the painting with how many lamps are lit
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
-                child: ScreenTitle(over: t.niagaOver(app.fmt(i.solid)), title: t.niagaT, brush: '商海', size: 29),
-              ),
-              Rise(1, child: const WordCity()),
-              const NiagaAbacus(),
-              const NiagaLedger(),
-              head(t.bstBooks),
+              if (words != null) ...[const SizedBox(height: 4), words, const SizedBox(height: 14)],
+              CalmList([
+                CalmRow(
+                  icon: (FI.coin, Pig.och),
+                  title: t.abT,
+                  sub: [t.ab0, t.ab1, t.ab2, t.ab3].join(', '),
+                  onTap: () => openSheet(
+                    context,
+                    name: 'niaga',
+                    (c) => SheetBody(title: t.abT, icon: (FI.coin, Pig.och), children: const [NiagaAbacus()]),
+                  ),
+                ),
+                CalmRow(
+                  icon: (FI.bars, Pig.az),
+                  title: t.ldT,
+                  sub: app.flat.ledgerD,
+                  onTap: () => openSheet(
+                    context,
+                    name: 'ledger',
+                    (c) => SheetBody(title: t.ldT, icon: (FI.bars, Pig.az), sub: t.ldHint, children: const [NiagaLedger()]),
+                  ),
+                ),
+              ]),
+              CalmH(t.bstBooks),
               Paper(
-                radius: 26,
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     bar(t.bsBook('A'), i.solidA, i.totalA),
                     bar(t.bsBook('B'), i.solidB, i.totalB),
                     const SizedBox(height: 6),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        t.bstSeen(app.fmt(i.seen)),
-                        style: F.s(13, c: p.soft, h: 1.4),
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        i.answers > 0 ? t.bstAcc(pct, app.fmt(i.answers)) : t.bstNoAns,
-                        style: F.s(13, c: p.soft, h: 1.4),
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        t.bsDue(app.fmt(i.due)),
-                        style: F.s(13, w: FontWeight.w600, c: p.mute),
-                      ),
-                    ),
+                    Text(i.answers > 0 ? t.bstAcc(pct, app.fmt(i.answers)) : t.bstNoAns, style: F.s(16, c: p.soft, h: 1.4)),
+                    if (i.due > 0) Text(t.bsDue(app.fmt(i.due)), style: F.s(16, c: p.soft, h: 1.4)),
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               const SyllabusSoulCard(),
-              head(t.bstMocks),
-              Paper(
-                radius: 26,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: mocks.isEmpty
-                    ? Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text(t.bstNoMock, style: F.s(14, c: p.soft)))
-                    : Column(
-                        children: [
-                          for (var k = 0; k < mocks.length; k++) ...[
-                            if (k > 0) Divider(height: 1, thickness: 1, color: p.line),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(t.bsBook(bctBook((mocks[k][1] as num).toInt()).toUpperCase()), style: F.s(14.5, w: FontWeight.w700, c: p.fg)),
-                                        Text(app.dateS(app.tDate(mocks[k][0] as num)), style: F.s(12.5, c: p.mute)),
-                                      ],
-                                    ),
-                                  ),
-                                  Text('${mocks[k][2]}/${mocks[k][3]}', style: F.s(16, w: FontWeight.w800, c: p.fg, feat: F.tab)),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-              ),
+              CalmH(t.bstMocks),
+              if (mocks.isEmpty)
+                Paper(child: Text(t.bstNoMock, style: F.s(16, c: p.soft)))
+              else
+                CalmList([
+                  for (final m in mocks)
+                    CalmRow(
+                      title: t.bsBook(bctBook((m[1] as num).toInt()).toUpperCase()),
+                      sub: app.dateS(app.tDate(m[0] as num)),
+                      end: '${m[2]}/${m[3]}',
+                    ),
+                ]),
             ],
           ),
         ),
-      ),
-    );
-    return Stack(
-      children: [
-        page,
         FloatTitle(controller: _scroll, title: t.niagaT, onBack: () => app.go('home')),
       ],
     );

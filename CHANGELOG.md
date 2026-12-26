@@ -31,8 +31,8 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Fixed: the HSKK mock test stood still when you tapped leave and then stayed while a question was being read.
 - Fixed: wrong pinyin in 57 sentences and one grammar example that carried another sentence's meaning. Dictation no longer marks a right answer wrong because of them.
 - Reading and notice questions at HSK 4 to 6 no longer give the answer away by its length.
-- Fixed: Laoshi Huhu could offer a review round that opened empty while the pictures were not on the phone yet. In a timed test, the question is hidden while you are asked whether to leave.
-- Seven screens redrawn with less on them: Quiz, Chapter Map, HSKK, BCT Home, Laoshi Huhu, Statistics and Study goal.
+- Fixed: Huhu Laoshi could offer a review round that opened empty while the pictures were not on the phone yet. In a timed test, the question is hidden while you are asked whether to leave.
+- Seven screens redrawn with less on them: Quiz, Chapter Map, HSKK, BCT Home, Huhu Laoshi, Statistics and Study goal.
 - Quiz: only the question, its answers and your progress. After a right answer the next question comes by itself; a touch keeps the page open, and Settings has a switch to turn it off.
 - Settings is one short page now: one row for each choice with what is chosen at its end.
 - BCT simulation results show the picture of a true-or-false question and say in words whether it matched. Sharp Ear tells you what you heard and plays it again.
@@ -56,15 +56,15 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - HSK 4 to 6 lessons ask about their emails and notices again, and a few more questions about their readings.
 - The change-level test no longer uses up its 14 days when you only open it. "Next chapter" goes to your open chapter. After the last BCT module, BCT Home practises the words of the whole book.
 - Leaving a speaking practice in the middle asks first.
-- Laoshi Huhu finds mistakes that repeat in your own answers, shows you the proof and builds one practice of 5, 10 or 20 minutes. Afterwards it checks whether the advice helped, and tries another way when it did not. It works on your phone, without internet.
-- Laoshi Huhu remembers when today's practice is done, asks a mixed-up pair again the next day, and leaves a solved mistake alone unless you make it again. It now finds repeated mistakes in BCT practice too.
-- Laoshi Huhu's advice now looks at more of what you do: your mock exam results, your exam date, grammar patterns that keep going wrong, lesson questions you missed and lines you still say under 80. You get three pieces of advice at most, the most important first, each with its reason. The realm sheet shows the same advice.
-- In BCT, Laoshi Huhu also reads your BCT mock exams, your BCT exam date and the module questions you missed.
-- On the day of your exam and on your rest days, Laoshi Huhu only suggests something light. You can still ask for the usual amount.
+- Huhu Laoshi finds mistakes that repeat in your own answers, shows you the proof and builds one practice of 5, 10 or 20 minutes. Afterwards it checks whether the advice helped, and tries another way when it did not. It works on your phone, without internet.
+- Huhu Laoshi remembers when today's practice is done, asks a mixed-up pair again the next day, and leaves a solved mistake alone unless you make it again. It now finds repeated mistakes in BCT practice too.
+- Huhu Laoshi's advice now looks at more of what you do: your mock exam results, your exam date, grammar patterns that keep going wrong, lesson questions you missed and lines you still say under 80. You get three pieces of advice at most, the most important first, each with its reason. The realm sheet shows the same advice.
+- In BCT, Huhu Laoshi also reads your BCT mock exams, your BCT exam date and the module questions you missed.
+- On the day of your exam and on your rest days, Huhu Laoshi only suggests something light. You can still ask for the usual amount.
 - Chapter Map: a new ? button introduces the eight people you keep meeting in the lessons.
-- Held sideways, the tab bar is slimmer and no longer covers the page on Tests, HSKK, Statistics, Laoshi Huhu, Soul Sea and the word list.
-- Held sideways, Home and BCT Home now show everything in two columns, with the Chapter Map and Laoshi Huhu.
-- Laoshi Huhu is easy to find again: his face and name are on Home's word orb, which is brighter, and on the roof of the BCT building. Tap either to open his page. The BCT word city opens from the blue seal beside the tabs.
+- Held sideways, the tab bar is slimmer and no longer covers the page on Tests, HSKK, Statistics, Huhu Laoshi, Soul Sea and the word list.
+- Held sideways, Home and BCT Home now show everything in two columns, with the Chapter Map and Huhu Laoshi.
+- Huhu Laoshi is easy to find again: his face and name are on Home's word orb, which is brighter, and on the roof of the BCT building. Tap either to open his page. The BCT word city opens from the blue seal beside the tabs.
 - Tablets: Home no longer shows the old word mastery card. The counts are in Statistics.
 - BCT quiz and cards and grammar practice have the same calm layout as the HSK quiz. BCT Home practises the words of the chapter it names.
 - Leaving a round in the middle asks first. Tone questions explain the right tone and the one you picked.
@@ -74,11 +74,11 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - The chapter page shows its dialogue as a conversation, and each tab has its own practice button.
 - Fixed: the five skill bars in the Soul Sea and the BCT statistics were always empty.
 - A new look for the pages around your practice: one main thing at the top, one list under it and one button at the bottom. Text is larger and buttons and tabs look the same everywhere.
-- Every result now ends with Laoshi Huhu's advice: exam simulations, BCT practice, HSKK, client talks, Sharp Ear, grammar and the placement test. You can redo only the questions you missed.
+- Every result now ends with Huhu Laoshi's advice: exam simulations, BCT practice, HSKK, client talks, Sharp Ear, grammar and the placement test. You can redo only the questions you missed.
 - A lesson step you did not pass shows why each answer was wrong and lets you read the pattern again.
 - Study history shows a twelve-week calendar that gets darker the more you practise. The weekly look back is one page.
 - Grammar shows a real sentence first, with three dots for how strong each pattern is. Tap an example to read it word by word.
-- Laoshi Huhu answers "Ready for the exam?" with the days left and three steps in order, for HSK and BCT.
+- Huhu Laoshi answers "Ready for the exam?" with the days left and three steps in order, for HSK and BCT.
 - The breakthrough test shows how close you are and what is in it. If you miss it, you see how little was missing and which words to practise.
 - New learners get one clear button to start. With large text, Home keeps all four practices on the screen.
 - Speaking practice tells you what your phone still needs when it cannot hear you, and offers another practice.
@@ -121,7 +121,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Words and grammar follow the HSK 2025 syllabus: word pinyin is updated, words with a second reading are now their own entries, example sentences stay within their level, and grammar points sit at their new level. Chapters and BCT modules you already finished stay finished, and your progress on a word whose meaning changed moves with that meaning.
 - Huhu now shows you around: a short guided tour on each main screen points at what matters there. You can replay it from Settings.
 - Stage 0 lessons open as full pages, with tone examples you can tap to hear.
-- Today's practice puts the words of the chapter you are working on first, and Laoshi Huhu's daily steps follow that chapter too.
+- Today's practice puts the words of the chapter you are working on first, and Huhu Laoshi's daily steps follow that chapter too.
 - Smarter reviews: a word is never due twice on the same day, overdue skills come first, and a word you keep missing goes back to easier questions for a while.
 - Typed pinyin accepts a toneless answer where speech drops the tone, and 嗯 accepts ǹg.
 - Four chapter dialogues follow their lesson's story more closely, with new recordings, and the lesson pictures show the place and the people of each chapter's story.

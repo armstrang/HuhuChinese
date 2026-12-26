@@ -1,4 +1,4 @@
-/// Laoshi Huhu (老师): pure offline cognitive, pedagogical & psychological learning guide engine.
+/// Huhu Laoshi (老师): pure offline cognitive, pedagogical & psychological learning guide engine.
 /// Harmonizes FSRS-6 memory dynamics, Linguistic Root-Cause Forensics, Review Cliff prediction,
 /// Leech detection, BCT 98-topic workplace analytics, Soul Sea 5-pillar balance, and 10 hidden tool
 /// scrolls into one zero-overhead snapshot persisted only via compact metadata in `app.note['lh']`.

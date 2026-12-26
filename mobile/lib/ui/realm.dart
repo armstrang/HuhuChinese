@@ -17,7 +17,8 @@ import '../i18n/l10.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'laoshi.dart' show coachPartText;
-import 'kit.dart' show FillBar, TextLink;
+import 'calm_kit.dart';
+import 'kit.dart';
 import 'run_view.dart' show tName;
 import 'sheet.dart';
 import 'syllabus_screen.dart' show SkillBars;
@@ -286,7 +287,7 @@ String realmNext(int r, int i) {
   }
   final fc = app.memo('forecast', lm.forecast);
   final dn = fc?['dNext'] as num?;
-  final s = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), app.stageName(i + 1));
+  final s = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), L10.text(t.stageM[i + 1]));
   return dn != null && dn != 0 ? '$s · ${t.pcEta(app.dateS(lm.dayAfter(dn)))}' : s;
 }
 
@@ -303,7 +304,6 @@ class RealmBar extends StatelessWidget {
     final r = lm.realm();
     final sr = r < 1 ? lm.baseLevel() : r;
     final st = app.memo('stageL@$sr', () => lm.stage(sr));
-    final lc = rcol(context, sr);
     final i = st?.i ?? 0;
     final pct = st == null ? 0 : (st.share.clamp(0, 1) * 100).floor();
     return Column(
@@ -316,7 +316,7 @@ class RealmBar extends StatelessWidget {
             Expanded(
               child: Semantics(header: true, child: Text(title, style: F.s(17, w: FontWeight.w800, c: p.fg))),
             ),
-            Text('$pct%', style: F.s(20, w: FontWeight.w800, c: lc, feat: F.tab)),
+            Text('$pct%', style: F.s(20, w: FontWeight.w700, c: p.fg, feat: F.tab)),
           ],
         ),
         if (stage)
@@ -325,12 +325,12 @@ class RealmBar extends StatelessWidget {
             child: Text(
               r < 1
                   ? '${t.pcToward} ${L10.text(t.realmM[sr])} · HSK $sr'
-                  : '${L10.text(t.realmM[r])} · ${L10.text(t.stageM[i])}',
+                  : '${L10.text(t.realmM[r])}, ${L10.text(t.stageM[i])}',
               style: F.s(16, w: FontWeight.w600, c: p.soft),
             ),
           ),
         const SizedBox(height: 10),
-        FillBar(value: pct / 100, color: lc, height: 8),
+        CutBar(value: pct / 100, cut: .8),
         const SizedBox(height: 9),
         Rich(realmNext(r, i), style: F.s(16, c: p.soft, h: 1.45)),
       ],
@@ -346,20 +346,17 @@ class SoulProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     final t = app.t;
-    return Glass(
-      radius: 24,
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 6),
+    return Paper(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RealmBar(title: t.jrT, stage: true),
+          RealmBar(title: t.jrT),
           const SizedBox(height: 12),
           const TestBtns(note: false),
           Divider(height: 1, color: p.line),
           const SizedBox(height: 14),
           const SkillBars(),
-          const SizedBox(height: 4),
-          TextLink(t.pcStats, onTap: () => app.openStatsFull()),
         ],
       ),
     );
@@ -558,7 +555,7 @@ bool stabRun() {
     'conf' => (t.advConf((x['a'] as dynamic).h, (x['b'] as dynamic).h, x['n']), t.advConfWhy, t.advGo),
     'unstable' => (t.advUnst(x['P']), t.advUnstWhy, t.stabGo),
     'makeup' => (t.advMk, t.advMkWhy, t.advStart),
-    // Laoshi Huhu's own list (laoshi_coach.dart): the same words, the way to his page
+    // Huhu Laoshi's own list (laoshi_coach.dart): the same words, the way to his page
     'lh' => (coachPartText(x['part'] as CoachPart).$2, coachPartText(x['part'] as CoachPart).$3, CoachCopy(app.lang).seeIt),
     _ => (t.advDao(x['p']), t.advDaoWhy, ''),
   };
@@ -604,7 +601,7 @@ class AdviceList extends StatelessWidget {
     final p = th.p;
     final a = app.memo('advice', app.lm.advice);
     // one brain (23 Dec 2026): what the realm itself asks for (a test, a shaky or a make-up realm), then today's advice
-    // as Laoshi Huhu gives it; the older list only speaks when he has nothing
+    // as Huhu Laoshi gives it; the older list only speaks when he has nothing
     final all = [for (final x in a.items) if (const {'test', 'unstable', 'makeup'}.contains(x['k'])) x];
     if (!app.isNewbie()) {
       final plan = LaoshiCoach.plan(app, LaoshiEngine.compute(app, bctMode: false, budgetMin: 20), LaoshiCoach.minutesOf(app));

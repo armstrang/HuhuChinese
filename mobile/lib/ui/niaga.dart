@@ -161,6 +161,7 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
 
   // what each rod asks for: cards, words waiting, a quiz, or the building closest to its 60 %
   void _go(int i) {
+    Navigator.of(context).popUntil((r) => r.isFirst);
     switch (i) {
       case 1 || 2:
         app.bctPendingAct = 'review';
@@ -202,11 +203,6 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SecTitle(t.abT),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-          child: Text(t.abHint2, style: F.s(13.5, c: p.soft, h: 1.45)),
-        ),
         Paper(
           radius: 26,
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
@@ -218,15 +214,7 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
                 padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: wood.frame),
-                  boxShadow: sh([
-                    BoxShadow(
-                      color: wood.frame.last.withValues(alpha: .45),
-                      offset: const Offset(0, 10),
-                      blurRadius: 18,
-                      spreadRadius: -10,
-                    ),
-                  ]),
+                  color: wood.frame,
                 ),
                 child: Container(
                   decoration: BoxDecoration(color: wood.board, borderRadius: BorderRadius.circular(6)),
@@ -341,7 +329,16 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
                   children: [
                     Row(
                       children: [
-                        SealTile(ch: _rodHz[k], colors: wood.seal, size: 56),
+                        SizedBox(
+                          width: 44,
+                          child: Text(
+                            _rodHz[k],
+                            textScaler: TextScaler.noScaling,
+                            textAlign: TextAlign.center,
+                            locale: const Locale('zh', 'CN'),
+                            style: F.s(35, family: F.hz, w: FontWeight.w700, c: p.sky.primary, h: 1.1),
+                          ),
+                        ),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(
@@ -442,40 +439,33 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
 
 /// the abacus's woods and beads for the page's ink (paper by day, dark lacquer at night)
 class _Wood {
-  final List<Color> frame, seal;
-  final Color board, beam, rod, idle, idleEdge, dot;
+  final Color frame, board, beam, rod, idle, dot;
   final List<Color> bead; // counted: terracotta, then gold for the chosen rod
   const _Wood({
     required this.frame,
-    required this.seal,
     required this.board,
     required this.beam,
     required this.rod,
     required this.idle,
-    required this.idleEdge,
     required this.dot,
     required this.bead,
   });
   static _Wood of(Pal p) => p.dark
       ? const _Wood(
-          frame: [Color(0xFF5A3524), Color(0xFF2E1910)],
-          seal: [Color(0xFF8E3B2A), Color(0xFF55200F)],
+          frame: Color(0xFF4F3223),
           board: Color(0xFF221A16),
           beam: Color(0xFF4A2A1C),
           rod: Color(0xFF8A6A4E),
           idle: Color(0xFF5B4B3F),
-          idleEdge: Color(0xFF3B3029),
           dot: Color(0xFFE0B25C),
           bead: [Color(0xFFD98A6E), Color(0xFFE5B55E)],
         )
       : const _Wood(
-          frame: [Color(0xFF7A4630), Color(0xFF4A2618)],
-          seal: [Color(0xFF8E3B2A), Color(0xFF5A1F12)],
+          frame: Color(0xFF7A4630),
           board: Color(0xFFFBF7F0),
           beam: Color(0xFF5E3424),
           rod: Color(0xFFB48C64),
           idle: Color(0xFFE3D6C4),
-          idleEdge: Color(0xFFB9A58C),
           dot: Color(0xFFE0B25C),
           bead: [Color(0xFFC9705A), Color(0xFFD9A441)],
         );
@@ -499,7 +489,6 @@ class _RodP extends CustomPainter {
     c.drawRect(Rect.fromLTWH(cx - 1, top, 2, s.height - top - bot), Paint()..color = wood.rod);
     // the beam, with a brass dot where the rod passes
     c.drawRect(Rect.fromLTWH(0, beamY - 4, s.width, 8), Paint()..color = wood.beam);
-    c.drawRect(Rect.fromLTWH(0, beamY - 4, s.width, 1.2), Paint()..color = Colors.white.withValues(alpha: .14));
     c.drawCircle(Offset(cx, beamY), 2.2, Paint()..color = wood.dot);
     final up = digit ~/ 5, lo = digit % 5;
     final k = t.value.clamp(0.0, 1.2);
@@ -519,31 +508,7 @@ class _RodP extends CustomPainter {
         ..lineTo(r.left + bw * .26, r.bottom)
         ..close();
       final base = isOn ? lit : wood.idle;
-      c.drawPath(
-        path,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color.lerp(base, Colors.white, .28)!, base, Color.lerp(base, Colors.black, .22)!],
-            stops: const [0, .48, 1],
-          ).createShader(r),
-      );
-      // the waist where the two cones meet
-      c.drawLine(
-        Offset(r.left + 2, r.center.dy),
-        Offset(r.right - 2, r.center.dy),
-        Paint()
-          ..color = Colors.black.withValues(alpha: .12)
-          ..strokeWidth = 1,
-      );
-      c.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = isOn ? Color.lerp(lit, Colors.black, .3)! : wood.idleEdge,
-      );
+      c.drawPath(path, Paint()..color = base);
     }
 
     // upper beads (worth five): resting at the top, counted ones pulled down to the beam
@@ -603,11 +568,6 @@ class _NiagaLedgerState extends State<NiagaLedger> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SecTitle(t.ldT),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-          child: Text(t.ldHint, style: F.s(13.5, c: p.soft, h: 1.45)),
-        ),
         Paper(
           radius: 26,
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),

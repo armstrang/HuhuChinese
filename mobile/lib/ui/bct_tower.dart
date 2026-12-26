@@ -1,6 +1,6 @@
 /// v14 BCT world: the rank tower stands where the orb stands in the HSK world. Five floors, 实习 at the bottom to 董事
 /// at the top (`BctRank.names`): floors reached are built and lit, the current floor is lit as far as its solid words
-/// go (`BctRankInfo.prog`), the floors above are empty panes; Laoshi Huhu's sign stands on the roof and a tap on the
+/// go (`BctRankInfo.prog`), the floors above are empty panes; Huhu Laoshi's sign stands on the roof and a tap on the
 /// building opens him. Beside it the rank in
 /// brush with its meaning and stage; under it a mist band with the four stage bars and what the next rank needs.
 ///
@@ -23,6 +23,8 @@ import '../app/haptics.dart';
 import '../app/bct_rank.dart';
 import '../app/laoshi_i18n.dart';
 import 'bct_stats.dart' show RankSeal, rankMeaning, stageName;
+import 'calm_kit.dart' show CalmList;
+import 'flat.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'motion.dart';
@@ -299,7 +301,9 @@ class _Morph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cp = p.sky.city;
+    // the flat walls of the tower and, as they land, of the city
+    final f0 = (p.paper ?? p).flat;
+    final wall = f0.tower[0], body = Color.lerp(f0.city2, f0.groundB, .5)!;
     final i = app.bctInfo;
     final screen = MediaQuery.sizeOf(context);
     return IgnorePointer(
@@ -311,9 +315,6 @@ class _Morph extends StatelessWidget {
           if (op <= 0) return const SizedBox.shrink();
           final card = CityHooks.card?.call() ?? Rect.fromLTWH(16, screen.height * .3, screen.width - 32, 236);
           final near = CityHooks.near?.call() ?? const <Rect>[];
-          final k = v.clamp(0.0, 1.0);
-          final frame = Rect.lerp(tower, card, k)!;
-          final radius = lerpD(6, 26, k);
           final floors = <Widget>[];
           for (var f = 0; f < BctRank.names.length; f++) {
             final a = TowerPainter.floorRect(tower.size, f).shift(tower.topLeft);
@@ -323,8 +324,8 @@ class _Morph extends StatelessWidget {
             final r = Rect.lerp(a, b, tf)!;
             final bow = 28 * math.sin(math.pi * tf);
             final built = f <= i.rank;
-            final from = built ? (f.isEven ? cp.bodyA : cp.bodyB) : p.fg.withValues(alpha: .12);
-            final to = f.isEven ? cp.bodyA : cp.bodyB;
+            final from = built ? wall : wall.withValues(alpha: .5);
+            final to = body;
             floors.add(
               Positioned.fromRect(
                 rect: r.shift(Offset(0, -bow)),
@@ -333,7 +334,7 @@ class _Morph extends StatelessWidget {
                   // the dark windows of the building begin to show as it lands
                   child: Opacity(
                     opacity: ss(.5, 1, tf),
-                    child: CustomPaint(painter: _DarkWindows(cp.winNew)),
+                    child: CustomPaint(painter: _DarkWindows(Color.lerp(body, f0.groundB, .5)!)),
                   ),
                 ),
               ),
@@ -343,24 +344,6 @@ class _Morph extends StatelessWidget {
             opacity: op,
             child: Stack(
               children: [
-                Positioned.fromRect(
-                  rect: frame,
-                  child: Opacity(
-                    opacity: ss(0, .3, v),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(radius),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [...cp.sky, cp.water.last],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
                 ...floors,
               ],
             ),
@@ -402,77 +385,49 @@ class _RankPath extends StatelessWidget {
     final i = app.bctInfo;
     return SheetBody(
       title: t.jnT,
+      icon: (FI.coin, Pig.och),
+      sub: t.jnHint,
       children: [
-        Text(t.jnHint, style: F.s(13.5, c: p.soft, h: 1.4)),
-        const SizedBox(height: 12),
-        for (var r = BctRank.names.length - 1; r >= 0; r--)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Semantics(
+        CalmList([
+          for (var r = BctRank.names.length - 1; r >= 0; r--)
+            Semantics(
               label:
                   '${BctRank.names[r]} ${rankMeaning(r)}. ${_need(r)}${r == i.rank ? '. ${t.jnHere}' : (r < i.rank ? '. ${t.jnDone}' : '')}',
-              child: ExcludeSemantics(
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
-                  decoration: BoxDecoration(
-                    color: r == i.rank ? p.sunk : Colors.transparent,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: r == i.rank ? const Color(0xFF2B5B8C) : p.line,
-                      width: r == i.rank ? 1.6 : 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      RankSeal(rank: r, size: 46, locked: r > i.rank),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: rankMeaning(r),
-                                    style: F.s(15.5, w: FontWeight.w800, c: p.fg),
-                                  ),
-                                  TextSpan(
-                                    text: '  ${BctRank.pinyin[r]}',
-                                    style: F.s(12.5, c: p.soft),
-                                  ),
-                                ],
-                              ),
+              excludeSemantics: true,
+              child: Container(
+                color: r == i.rank ? p.sky.pc : null,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Row(
+                  children: [
+                    RankSeal(rank: r, size: 46, locked: r > i.rank),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: rankMeaning(r), style: F.s(17, w: FontWeight.w700, c: p.fg)),
+                                TextSpan(text: '  ${BctRank.pinyin[r]}', style: F.s(14, c: p.soft)),
+                              ],
                             ),
-                            const SizedBox(height: 3),
-                            Text(_need(r), style: F.s(13, c: p.soft, h: 1.35)),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(_need(r), style: F.s(14, c: p.soft, h: 1.35)),
+                        ],
                       ),
-                      if (r == i.rank) ...[
-                        const SizedBox(width: 8),
-                        Column(
-                          children: [
-                            Container(
-                              width: 10,
-                              height: 10,
-                              decoration: const BoxDecoration(color: Color(0xFF2B5B8C), shape: BoxShape.circle),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              t.jnHere,
-                              style: F.s(11.5, w: FontWeight.w700, c: p.fg),
-                            ),
-                          ],
-                        ),
-                      ] else if (r < i.rank)
-                        Icon2(I.check, size: 18, color: p.good),
-                    ],
-                  ),
+                    ),
+                    if (r == i.rank) ...[
+                      const SizedBox(width: 10),
+                      Text(t.jnHere, style: F.s(14, w: FontWeight.w700, c: p.fg)),
+                    ] else if (r < i.rank)
+                      Icon2(I.check, size: 20, color: p.good, width: 2.8),
+                  ],
                 ),
               ),
             ),
-          ),
+        ]),
       ],
     );
   }

@@ -867,7 +867,7 @@ I18N.en = {
       'Both are always on one card. In the quiz, pick Mixed for every kind of question, up to 100.',
     ],
     [
-      'Laoshi Huhu finds the cause',
+      'Huhu Laoshi finds the cause',
       'He looks at mistakes that repeat and builds one practice of 5, 10 or 20 minutes. Tap the orb on Home.',
     ],
     [

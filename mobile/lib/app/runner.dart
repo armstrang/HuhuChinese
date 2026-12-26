@@ -85,7 +85,7 @@ class Pending {
   final List<Item> items;
   final void Function(int right, int words)? after;
 
-  /// put together by Laoshi Huhu: its end is Laoshi's page (laoshi_coach.dart)
+  /// put together by Huhu Laoshi: its end is Laoshi's page (laoshi_coach.dart)
   final CoachRun? coach;
   Pending(this.mode, this.items, {this.after, this.coach});
 }

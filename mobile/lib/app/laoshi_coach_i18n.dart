@@ -1,4 +1,4 @@
-/// 4-language copy (id, en, th, vi) of Laoshi Huhu's pages: the finding, its proof, the practice, the answers, what came
+/// 4-language copy (id, en, th, vi) of Huhu Laoshi's pages: the finding, its proof, the practice, the answers, what came
 /// of it. Short, plain, one fact in one place.
 library;
 
@@ -189,7 +189,7 @@ class CoachCopy {
       : _t('Pernah salah waktu belajar bab.', 'You missed them in your chapters.', 'เคยผิดตอนเรียนบท', 'Từng sai khi học bài.');
   String revisitT(String chapter) => _t('Kembali ke $chapter', 'Back to $chapter', 'กลับไปที่ $chapter', 'Quay lại $chapter');
   String get whyRevisit => _t('Cek apakah masih ingat', 'See whether it stayed', 'ดูว่ายังจำได้ไหม', 'Xem bạn còn nhớ không');
-  String get seeIt => _t('Lihat saran Laoshi', 'See Laoshi’s advice', 'ดูคำแนะนำของเหล่าซือ', 'Xem lời khuyên của Laoshi');
+  String get seeIt => _t('Lihat saran Huhu Laoshi', 'See Huhu Laoshi’s advice', 'ดูคำแนะนำของเหล่าซือ', 'Xem lời khuyên của Laoshi');
 
   // ---- today's practice
   String get today => _t('Latihan hari ini', 'Today’s practice', 'แบบฝึกวันนี้', 'Bài luyện hôm nay');
@@ -223,12 +223,15 @@ class CoachCopy {
   String get easyWhy => _t('Tanpa kata baru', 'No new words', 'ไม่มีคำใหม่', 'Không có từ mới');
   String goOn(String chapter) => _t('Lanjut $chapter', 'Go on with $chapter', 'เรียนต่อ $chapter', 'Học tiếp $chapter');
   String get whyLesson => _t('Pelajaran di Peta Bab', 'Your lesson on the Chapter Map', 'บทเรียนในแผนที่บท', 'Bài học trên Bản đồ bài');
+  String get startNow => _t('Mulai latihan', 'Start', 'เริ่มฝึก', 'Bắt đầu');
+  String get easier => _t('Lebih ringan', 'Lighter', 'เบาลง', 'Nhẹ hơn');
+  String get usual => _t('Porsi biasa', 'As usual', 'แบบปกติ', 'Như thường');
   String get lighter => _t('Lagi lelah, buat lebih ringan', 'Tired today, make it lighter', 'วันนี้เหนื่อย ขอเบาลง', 'Hôm nay mệt, cho nhẹ hơn');
   String get normal => _t('Aku kuat, kembali ke porsi biasa', 'I am fine, back to the usual', 'ไหวอยู่ กลับไปแบบปกติ', 'Mình ổn, trở lại như thường');
   String get placeT => _t('Tes penempatan', 'Placement test', 'แบบทดสอบวัดระดับ', 'Bài kiểm tra xếp lớp');
 
   // ---- ask, results, the rest
-  String get ask => _t('Tanya Laoshi', 'Ask Laoshi', 'ถามเหล่าซือ', 'Hỏi Laoshi');
+  String get ask => _t('Tanya Huhu Laoshi', 'Ask Huhu Laoshi', 'ถามเหล่าซือ', 'Hỏi Laoshi');
   String get qForget => _t('Kenapa cepat lupa?', 'Why do I forget?', 'ทำไมลืมเร็ว?', 'Sao mau quên?');
   String qReady(int l) => _t('Siap HSK $l?', 'Ready for HSK $l?', 'พร้อม HSK $l ไหม?', 'Sẵn sàng HSK $l?');
   String get qFive => _t('Kalau cuma 5 menit sehari?', 'What if I have 5 minutes a day?', 'ถ้ามีแค่วันละ 5 นาที?', 'Nếu chỉ có 5 phút mỗi ngày?');

@@ -214,7 +214,7 @@ class FiveSkills {
   int get avg => ((listen + speak + read + write + grammar) / 5).round();
 }
 
-/// Summary snapshot used by Home's Unified Card, Laoshi Huhu, and Soul Sea.
+/// Summary snapshot used by Home's Unified Card, Huhu Laoshi, and Soul Sea.
 class ActivePathSnapshot {
   final bool isBct;
   final bool inStage0;
@@ -1146,7 +1146,7 @@ class SyllabusEngine {
     return out;
   }
 
-  // ---- Active Snapshot for Home, Laoshi Huhu & Soul Sea ----
+  // ---- Active Snapshot for Home, Huhu Laoshi & Soul Sea ----
   static ActivePathSnapshot activeSnapshot(App a) {
     final lang = a.lang;
     final copy = SyllabusCopy(lang);

@@ -79,4 +79,22 @@ class FlatCopy {
   String inside(bool bct) => bct ? _t('Isi modul', 'Inside', 'ดูโมดูล', 'Nội dung') : _t('Isi bab', 'Inside', 'ดูบทนี้', 'Nội dung');
   String get skipModule => _t('Tes lewati modul', 'Skip by a test', 'สอบข้ามโมดูล', 'Thi bỏ qua mô-đun');
   String stepOf(int n, int all) => _t('Langkah $n dari $all', 'Step $n of $all', 'ขั้น $n จาก $all', 'Bước $n trên $all');
+
+  // ---- the Soul Sea and the city
+  String outOf(int n, int all) => _t('$n dari $all', '$n of $all', '$n จาก $all', '$n trên $all');
+  String towards(int pct, int? lv) =>
+      lv == null ? '$pct%' : _t('$pct% menuju HSK $lv', '$pct% to HSK $lv', '$pct% สู่ HSK $lv', '$pct% đến HSK $lv');
+  String get notYet => _t('belum', 'not yet', 'ยังไม่มี', 'chưa có');
+  String get weakest1 => _t('Paling lemah', 'The weakest', 'อ่อนที่สุด', 'Yếu nhất');
+  String get strongest1 => _t('Paling kuat', 'The strongest', 'แข็งแรงที่สุด', 'Mạnh nhất');
+  String get five => _t('Lima unsur', 'The five elements', 'ห้าธาตุ', 'Ngũ hành');
+  String get untested => _t('Belum dites', 'Not tested yet', 'ยังไม่ได้ทดสอบ', 'Chưa kiểm tra');
+  String get statsD => _t('Ingatan, riwayat, peta kata', 'Memory, history, word map', 'ความจำ ประวัติ แผนที่คำ', 'Trí nhớ, lịch sử, bản đồ từ');
+  String rankOf(int n, int all) => _t('Pangkat $n dari $all', 'Rank $n of $all', 'ตำแหน่ง $n จาก $all', 'Cấp bậc $n trên $all');
+  String buildingOf(int n, int all) => _t('Gedung $n dari $all', 'Building $n of $all', 'อาคาร $n จาก $all', 'Toà nhà $n trên $all');
+  String solidOf(int n, int all) => _t('$n dari $all kata', '$n of $all words', '$n จาก $all คำ', '$n trên $all từ');
+  String get ledgerD =>
+      _t('Kata masuk dan kata memudar', 'Words coming in and fading', 'คำที่เข้ามาและคำที่เริ่มเลือน', 'Từ vào sổ và từ phai dần');
+  String get cityAll => _t('Semua jendelanya menyala.', 'Every window is lit.', 'ไฟติดครบทุกหน้าต่างแล้ว', 'Mọi cửa sổ đều sáng đèn.');
+  String get cityGo => _t('Latih gedung ini', 'Practise this building', 'ฝึกอาคารนี้', 'Luyện toà nhà này');
 }

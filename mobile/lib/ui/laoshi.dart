@@ -1,4 +1,4 @@
-/// Laoshi Huhu (老师): Kabut Hidup zero-scroll click-click pavilion UI, subtle living orb aura,
+/// Huhu Laoshi (老师): Kabut Hidup zero-scroll click-click pavilion UI, subtle living orb aura,
 /// 5-axis radial ink radar, 7-day forgetting weather chart with comfort threshold, continuous
 /// ink-bead timeline, calligraphic 田字格 leech dissector, 10 mastery scrolls, and post-session
 /// closure strip. Zero AI branding, zero TTS voice, zero chat box.
@@ -31,6 +31,7 @@ import 'home14.dart' show homeBig;
 import 'huhu_art.dart';
 import 'huhu_tour_overlay.dart';
 import 'icons.dart';
+import 'flat.dart' show FlatMark;
 import 'kit.dart';
 import 'laoshi_counsel_sheet.dart';
 import 'lesson.dart' show lessonChapter;
@@ -140,10 +141,10 @@ class LaoshiScreen extends StatefulWidget {
   State<LaoshiScreen> createState() => _LaoshiScreenState();
 }
 
-/// true while a page of Laoshi Huhu other than the main one is open: its own button stands where the tab bar was
+/// true while a page of Huhu Laoshi other than the main one is open: its own button stands where the tab bar was
 final laoshiSub = ValueNotifier<bool>(false);
 
-/// the pages of Laoshi Huhu: the main one, and what opens from it
+/// the pages of Huhu Laoshi: the main one, and what opens from it
 enum LaoshiView { main, proof, ready, forget, five, mirror, words, tools }
 
 class _LaoshiScreenState extends State<LaoshiScreen> {

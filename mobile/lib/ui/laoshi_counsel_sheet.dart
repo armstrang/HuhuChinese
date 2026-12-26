@@ -1,5 +1,5 @@
-/// Laoshi Huhu Counseling Sheet (问 Konseling):
-/// Calm, native Kabut Hidup 3-tap guided counseling space opened from Laoshi Huhu's Hero card.
+/// Huhu Laoshi Counseling Sheet (问 Konseling):
+/// Calm, native Kabut Hidup 3-tap guided counseling space opened from Huhu Laoshi's Hero card.
 /// Zero typing chat box, zero AI branding, zero academic jargon on screen, 100% click-click.
 library;
 

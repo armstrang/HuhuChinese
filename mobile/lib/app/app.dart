@@ -818,7 +818,7 @@ abstract class _AppCore extends ChangeNotifier {
   /// Active segmented tab inside SoulScreen: 0 = Lautan Jiwa (Soul Sea), 1 = Statistik.
   int soulTab = 0;
 
-  /// One-shot navigation focus between Soul Sea and Laoshi Huhu (not persisted).
+  /// One-shot navigation focus between Soul Sea and Huhu Laoshi (not persisted).
   String? soulPendingEl;
   String? laoshiFocusEl;
   int? laoshiInitTab;

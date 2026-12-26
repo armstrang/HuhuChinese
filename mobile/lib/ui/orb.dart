@@ -41,8 +41,6 @@ class WordOrb extends StatefulWidget {
   /// an element key: the words that feed it take its colour and grow (the Soul Sea's dial)
   final String? focus;
 
-  /// v14: a word written in brush at the heart of the orb (the Soul Sea: the realm)
-  final String? core;
 
   /// v14: the hanzi of a few bright words near the rim, on the front (the Soul Sea)
   final bool labels;
@@ -60,7 +58,6 @@ class WordOrb extends StatefulWidget {
     required this.realm,
     this.stage = 0,
     this.focus,
-    this.core,
     this.labels = false,
     this.feeds,
     this.semanticsLabel,
@@ -361,24 +358,6 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
   /// the light colours of this palette (HSK 1 gold, the rest the theme's ink, as the prototype)
   Color colorOf(Pal p, int lv) => lv <= 1 ? p.sky.goldBar : p.sky.primary;
 
-  TextPainter? _coreTp;
-  String _coreKey = '';
-
-  /// the realm in brush at the heart (laid out once per size and colour)
-  TextPainter coreText(String t, double size, Color ink, Color glow) {
-    final k = '$t|${size.toStringAsFixed(1)}|${ink.toARGB32()}';
-    if (_coreTp != null && _coreKey == k) return _coreTp!;
-    _coreKey = k;
-    return _coreTp = TextPainter(
-      text: TextSpan(
-        text: t,
-        style: F
-            .s(size, family: F.brush, c: ink.withValues(alpha: .92), h: 1)
-            .copyWith(shadows: [Shadow(color: glow.withValues(alpha: .95), blurRadius: 14)]),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-  }
 
   /// whether a word feeds an element (the Soul Sea's focus): set by the Soul Sea
   final _feedC = <String, bool>{};
@@ -581,33 +560,10 @@ class _OrbPainter extends CustomPainter {
       s.pz[i] = qz;
     }
     // the halo behind everything, breathing once in 6 s (prototype: the sky's halo colour)
-    final br = .5 + .08 * math.sin(s.time * math.pi / 3);
-    final glowC = p.sky.halo;
-    final gr = r * .74;
     // (Home's ball is the painted sun or moon: a copy on its way carries its own)
     if (s.widget.copy) c.drawCircle(Offset(cx, cy), size.width / 2, Paint()..color = p.flat.ball);
     _half(c, false);
-    if (!s.widget.home) c.drawCircle(
-      Offset(cx, cy),
-      gr,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          Offset(cx, cy),
-          gr,
-          [
-            glowC.withValues(alpha: (.95 * (br + .3)).clamp(0.0, 1.0)),
-            glowC.withValues(alpha: (.35 * (br + .3)).clamp(0.0, 1.0)),
-            glowC.withValues(alpha: 0),
-          ],
-          const [0, .45, 1],
-        ),
-    );
     _shell(c, cx, cy, r, false);
-    final core = s.widget.core;
-    if (core != null) {
-      final tp = s.coreText(core, r * .34, p.sky.skyInk, glowC);
-      tp.paint(c, Offset(cx - tp.width / 2, cy - tp.height / 2 + 1));
-    }
     _half(c, true);
     _shell(c, cx, cy, r, true);
   }

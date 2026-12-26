@@ -838,8 +838,8 @@ I18N.id = {
       'Pelajaranmu dibagi jadi bab. Tiap bab punya percakapan, kata baru, dan satu pola kalimat. Kartu di tengah Beranda selalu menunjukkan langkah berikutnya. Cukup tekan tombolnya.',
     ],
     [
-      'Laoshi Huhu',
-      'Bola kata di atas adalah <b>Laoshi Huhu</b>, pembimbingmu. Ketuk bolanya kalau bingung mau belajar apa. Sarannya diambil dari jawabanmu sendiri.',
+      'Huhu Laoshi',
+      'Bola kata di atas adalah <b>Huhu Laoshi</b>, pembimbingmu. Ketuk bolanya kalau bingung mau belajar apa. Sarannya diambil dari jawabanmu sendiri.',
     ],
     [
       'Latihan dan menu',
@@ -868,7 +868,7 @@ I18N.id = {
       'Dua-duanya selalu ada di satu kartu. Di kuis, pilih Campur untuk soal beragam, sampai 100 soal.',
     ],
     [
-      'Laoshi Huhu mencari penyebabnya',
+      'Huhu Laoshi mencari penyebabnya',
       'Ia melihat kesalahan yang berulang, lalu membuat satu latihan 5, 10, atau 20 menit. Ketuk bola di Beranda.',
     ],
     [

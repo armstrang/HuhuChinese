@@ -10,7 +10,7 @@ class DnaCopy {
   String _t(String id, String en, String th, String vi) => spkText(lang, id, en, th, vi);
 
   // ---- results
-  String get adviceT => _t('Saran Laoshi', "Laoshi's advice", 'คำแนะนำจากเหล่าซือ', 'Lời khuyên của Laoshi');
+  String get adviceT => _t('Saran Huhu Laoshi', "Huhu Laoshi's advice", 'คำแนะนำจากเหล่าซือ', 'Lời khuyên của Laoshi');
   String get passed => _t('Lulus', 'Passed', 'ผ่าน', 'Đạt');
   String get notYet => _t('Belum lulus', 'Not passed yet', 'ยังไม่ผ่าน', 'Chưa đạt');
   String over(int n) => _t('$n di atas batas', '$n above the line', 'เกินเกณฑ์ $n', 'hơn mức đạt $n');
@@ -109,7 +109,7 @@ class DnaCopy {
   String get toolsWords => _t('Kata dan kalimat', 'Words and sentences', 'คำและประโยค', 'Từ và câu');
   String get toolsEar => _t('Dengar dan bicara', 'Listening and speaking', 'ฟังและพูด', 'Nghe và nói');
   String get toolsExam => _t('Ujian dan catatan', 'Tests and records', 'สอบและบันทึก', 'Thi và ghi chép');
-  String get todayTool => _t('Saran Laoshi hari ini', "Laoshi's pick today", 'เหล่าซือแนะนำวันนี้', 'Laoshi gợi ý hôm nay');
+  String get todayTool => _t('Saran Huhu Laoshi hari ini', "Huhu Laoshi's pick today", 'เหล่าซือแนะนำวันนี้', 'Laoshi gợi ý hôm nay');
   String behind(String x) => _t('$x tertinggal dari yang lain.', '$x is behind the rest.', '$xยังตามอย่างอื่นไม่ทัน', '$x còn kém các phần khác.');
   String get evenAll => _t('Semuanya hampir seimbang.', 'Everything is nearly even.', 'ทุกอย่างใกล้เคียงกัน', 'Mọi phần khá đều nhau.');
   String get mixedUp => _t('Sering tertukar', 'Often mixed up', 'สลับกันบ่อย', 'Hay nhầm lẫn');

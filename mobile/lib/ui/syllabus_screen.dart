@@ -46,7 +46,7 @@ import 'theme.dart';
 import 'word_ui.dart' show Spk;
 import 'write_sheet.dart' show WriteBtn, openWriteSheet;
 
-/// Shared 1-click direct execution used by Home's Unified Card, Laoshi Huhu, and the Syllabus Path.
+/// Shared 1-click direct execution used by Home's Unified Card, Huhu Laoshi, and the Syllabus Path.
 /// Launches the learner straight into the next uncompleted pillar without extra intermediate screens.
 Future<void> launchSyllabusNextStep(BuildContext context) async {
   final snap = SyllabusEngine.activeSnapshot(app);
@@ -1317,17 +1317,17 @@ class SkillBars extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(copy.skillName(i), maxLines: 1, style: F.s(13, w: FontWeight.w600, c: p.fg)),
+                    child: Text(copy.skillName(i).split(' · ').first, maxLines: 1, style: F.s(16, c: p.fg)),
                   ),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: FillBar(value: vals[i] / 100, color: vals[i] >= 75 ? p.good : p.gold, height: 7)),
+                Expanded(child: FillBar(value: vals[i] / 100, color: p.sky.primary, height: 7)),
                 SizedBox(
                   width: big ? 60 : 44,
                   child: Text(
                     '${vals[i]}%',
                     textAlign: TextAlign.right,
-                    style: F.s(13, w: FontWeight.w700, c: p.soft, feat: F.tab),
+                    style: F.s(16, w: FontWeight.w600, c: p.fg, feat: F.tab),
                   ),
                 ),
               ],
@@ -1349,9 +1349,8 @@ class SyllabusSoulCard extends StatelessWidget {
     final copy = SyllabusCopy(app.lang);
     final snap = SyllabusEngine.activeSnapshot(app);
 
-    return Glass(
-      radius: 24,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+    return Paper(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1361,33 +1360,17 @@ class SyllabusSoulCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(copy.soulCardTitle, style: F.s(14.5, w: FontWeight.w800, c: p.fg)),
+                    Text(copy.soulCardTitle, style: F.s(17, w: FontWeight.w700, c: p.fg)),
                     const SizedBox(height: 2),
                     Text(
                       copy.soulChaptersStat(snap.chaptersDone, snap.chaptersTotal, snap.levelTag),
-                      style: F.s(12, c: p.soft),
+                      style: F.s(14, c: p.soft),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              Press(
-                onTap: () => app.go('syllabus'),
-                label: copy.mapBtn,
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                  decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(12)),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(copy.mapBtn, style: F.s(12, w: FontWeight.w800, c: p.sky.onPc)),
-                      const SizedBox(width: 2),
-                      Icon2(I.chevRight, size: 13, color: p.sky.onPc),
-                    ],
-                  ),
-                ),
-              ),
+              QuietLink(copy.mapBtn, left: true, onTap: () => app.go('syllabus')),
             ],
           ),
           const SizedBox(height: 12),
