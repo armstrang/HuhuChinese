@@ -4,6 +4,7 @@ What someone sees who has just installed the app (Josh, 26 Dec 2026: "pengalaman
 uses the app sees the welcome or the small Home.
 
 1. **Welcome** (`lib/ui/welcome.dart`): Huhu says 你好 and asks one question, "Pernah belajar Mandarin?".
+   Its four languages stand in the open under him (the phone's own is chosen).
    *Never* goes straight into lesson 1. *I have* offers a level in plain words (HSK 1–6: it steers the map and the plan,
    `LM.setManual`, and gives no realm: only tests do), the placement test, or the old progress (Drive or a file).
    It comes when `FirstSteps.due`: no goal, no `xc_onb`, no progress on the phone. The tour stays in Settings › Help.

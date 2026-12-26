@@ -266,6 +266,25 @@ void main() {
     await close(t);
   });
 
+  testWidgets('the four languages stand on the welcome; a tap changes the page at once', (t) async {
+    await boot(t, lang: 'en');
+    await open(t, _phone, 1, () {});
+    await steps(t, 30);
+    expect(app.lang, 'en');
+    for (final l in ['Indonesia', 'English', 'ไทย', 'Tiếng Việt']) {
+      expect(find.text(l).hitTestable(), findsOneWidget);
+    }
+    await t.runAsync(() async {
+      await t.tap(find.text('Indonesia'));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+    await steps(t, 20);
+    expect((app.lang, app.langPref), ('id', 'id'));
+    expect(find.text('Pernah belajar Mandarin?'), findsOneWidget);
+    expect(find.byType(WelcomePage), findsOneWidget);
+    await close(t);
+  });
+
   testWidgets('who already uses the app sees none of it', (t) async {
     await boot(t, saved: sample());
     await open(t, _phone, 1, () {});

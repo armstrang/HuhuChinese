@@ -17,9 +17,8 @@ import 'first_lesson.dart';
 import 'glass.dart';
 import 'huhu_cub.dart';
 import 'icons.dart';
-import 'kit.dart' show GoBtn, Hit48, Paper, RoundBtn;
+import 'kit.dart' show GoBtn, Paper, RoundBtn;
 import 'live.dart' show lowRoom;
-import 'sheet.dart';
 import 'shell.dart' show ToastHost;
 import 'sky.dart' show PaintedSky;
 import 'theme.dart';
@@ -35,6 +34,7 @@ Future<void> openWelcome(BuildContext context) => Navigator.of(context).push(
 );
 
 const _langs = {'id': 'Bahasa Indonesia', 'en': 'English', 'th': 'ภาษาไทย', 'vi': 'Tiếng Việt'};
+const _short = {'id': 'Indonesia', 'th': 'ไทย'};
 
 class WelcomePage extends StatefulWidget {
   const WelcomePage({super.key});
@@ -111,7 +111,7 @@ class _WelcomePageState extends State<WelcomePage> {
             fit: StackFit.expand,
             children: [
               const PaintedSky(live: false),
-              if (!_far) SkyVeil(from: MediaQuery.sizeOf(context).height * .40, to: MediaQuery.sizeOf(context).height * .66),
+              if (!_far) SkyVeil(from: MediaQuery.sizeOf(context).height * .36, to: MediaQuery.sizeOf(context).height * .52),
               AnimatedSwitcher(
                 duration: motion(context, MD.step),
                 reverseDuration: motion(context, MD.fast),
@@ -125,47 +125,58 @@ class _WelcomePageState extends State<WelcomePage> {
     },
   );
 
+  /// the four languages in the open (Josh, 26 Dec 2026): many phones in Indonesia speak English, and a small button for it
+  /// was easy to miss. The phone's own language is already chosen; a tap changes every word on the page at once
   Widget _lang(BuildContext context) {
-    final pk = Th.pal(context).skyInk();
-    return SkyZone(
-      mist: true,
-      child: Press(
-        onTap: () => openSheet<void>(
-          context,
-          name: 'welcome_lang',
-          (c) => SheetBody(
-            title: app.first.langL,
-            children: [
-              CalmList([
-                for (final e in _langs.entries)
-                  CalmRow(
-                    title: e.value,
-                    trailing: app.lang == e.key ? Icon2(I.check, size: 20, color: Th.of(c).acc) : null,
+    final th = Th.of(context);
+    final p = th.p;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: app.first.langL,
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: p.line),
+        ),
+        child: Row(
+          children: [
+            for (final e in _langs.entries)
+              Expanded(
+                child: Semantics(
+                  selected: app.lang == e.key,
+                  child: Press(
                     onTap: () {
-                      Navigator.of(c).pop();
                       if (app.lang != e.key) app.setLang(e.key, silent: true);
                     },
+                    scale: .95,
+                    label: e.value,
+                    child: AnimatedContainer(
+                      duration: motion(context, MD.base),
+                      height: 48,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      decoration: BoxDecoration(
+                        color: app.lang == e.key ? th.acc : th.acc.withValues(alpha: 0),
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: Compact(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _short[e.key] ?? e.value,
+                            maxLines: 1,
+                            style: F.s(16, w: FontWeight.w700, c: app.lang == e.key ? Pal.on(th.acc) : p.fg, h: 1.2),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-              ]),
-            ],
-          ),
-        ),
-        scale: .96,
-        label: '${app.first.langL}: ${_langs[app.lang]}',
-        child: Hit48(
-          Glass(
-            radius: 19,
-            height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon2(I.globe, size: 17, color: pk.fg),
-                const SizedBox(width: 8),
-                Compact(child: Text(_langs[app.lang] ?? '', style: F.s(14, w: FontWeight.w700, c: pk.fg))),
-              ],
-            ),
-          ),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -211,13 +222,18 @@ class _WelcomePageState extends State<WelcomePage> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (low) ...[
-          Text(c.hi, textAlign: TextAlign.center, style: F.s(17, c: p.soft)),
-          const SizedBox(height: 4),
-          Semantics(header: true, child: Text(c.ask, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.4))),
-          const SizedBox(height: 14),
-        ] else
-          SkySay(c.ask, over: c.hi, align: TextAlign.center),
+        if (low) ...[_lang(context), const SizedBox(height: 12)],
+        Text(c.hi, textAlign: TextAlign.center, style: F.s(17, c: p.soft)),
+        const SizedBox(height: 4),
+        Semantics(
+          header: true,
+          child: Text(
+            c.ask,
+            textAlign: TextAlign.center,
+            style: F.s(low || MediaQuery.textScalerOf(context).scale(1) > 1.25 ? 25 : 35, w: FontWeight.w800, c: p.fg, h: 1.16, ls: -.5),
+          ),
+        ),
+        SizedBox(height: low ? 14 : 18),
         GoBtn(label: c.never, wide: true, onTap: _never),
         const SizedBox(height: 6),
         Text(c.neverD, textAlign: TextAlign.center, style: F.s(16, c: p.soft, h: 1.35)),
@@ -232,7 +248,7 @@ class _WelcomePageState extends State<WelcomePage> {
         padding: EdgeInsets.fromLTRB(side, mq.padding.top + 8, math.max(20, mq.padding.right), mq.padding.bottom + 8),
         child: Row(
           children: [
-            Expanded(child: Column(children: [Align(alignment: Alignment.centerLeft, child: _lang(context)), Expanded(child: cub)])),
+            Expanded(child: cub),
             const SizedBox(width: 20),
             Expanded(child: Center(child: SingleChildScrollView(child: Paper(padding: const EdgeInsets.fromLTRB(20, 14, 20, 10), child: words)))),
           ],
@@ -252,10 +268,10 @@ class _WelcomePageState extends State<WelcomePage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _lang(context),
-                    SizedBox(height: bc.maxHeight * .03),
                     SizedBox(height: math.min(330, bc.maxHeight * .37), child: cub),
                     SizedBox(height: bc.maxHeight * .03),
+                    _lang(context),
+                    SizedBox(height: bc.maxHeight * .025),
                     words,
                   ],
                 ),

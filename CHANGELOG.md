@@ -4,7 +4,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 
 ## v2.1.0
 
-- New to Mandarin? Huhu welcomes you with one question instead of a tour, and two minutes later you can say hello. Six small lessons follow before HSK 1: greetings, the four tones as lines you hear and draw with your finger, sounds that look alike, characters that grow out of pictures, and your first sentences. They need no microphone and no Mandarin voice on your phone. If you have studied before, pick your level, take the test or get your old progress back.
+- New to Mandarin? Huhu welcomes you with one question instead of a tour, in the language you pick on the same page, and two minutes later you can say hello. Six small lessons follow before HSK 1: greetings, the four tones as lines you hear and draw with your finger, sounds that look alike, characters that grow out of pictures, and your first sentences. They need no microphone and no Mandarin voice on your phone. If you have studied before, pick your level, take the test or get your old progress back.
 - For beginners, Home starts with one button and opens fully after Chapter 1. Everything else is under More from the first day. The study goal is asked after your first lesson.
 - A new guided lesson for every HSK chapter and BCT module, in six steps that open one after another: words, listening, grammar, reading, speaking and writing. Most steps pass with one mistake to spare, and anything you missed is explained at the end of the step.
 - Speaking: copy the conversation line by line and get a score from 1 to 100 for each line. After three tries you can move on, and only the lines that need it are repeated. Without a working microphone you can still go on without a score.
