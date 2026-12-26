@@ -196,6 +196,7 @@ class _SettingsState extends State<SettingsScreen> {
     final si = ttsRates.indexOf(_nearestRate(app.ttsRate));
     return CalmPage(
       title: t.setT,
+      onTitle: () => app.onWordmark?.call(),
       onBack: () => backFrom(context),
       children: [
         CalmH(t.theme),
@@ -969,7 +970,7 @@ class _TourState extends State<_Tour> {
 }
 
 // ---------------------------------------------------------------- the easter egg
-/// seven taps on the wordmark within 2.5 s: a vermilion seal stamps 天外有天 (封 before the seal opens, 开 after)
+/// seven taps on the Settings title within 2.5 s: a vermilion seal stamps 天外有天 (封 before the seal opens, 开 after)
 final List<int> _eggTaps = [];
 void eggTap(BuildContext context) {
   final now = DateTime.now().millisecondsSinceEpoch;
@@ -996,7 +997,7 @@ void eggTap(BuildContext context) {
       return GestureDetector(
         onTap: () => Navigator.of(c).maybePop(),
         child: Semantics(
-          label: '天外有天 · ${t.eggM}',
+          label: '天外有天, ${t.eggM}',
           child: Container(
             alignment: Alignment.center,
             padding: const EdgeInsets.all(24),

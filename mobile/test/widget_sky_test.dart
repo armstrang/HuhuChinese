@@ -15,6 +15,9 @@ void main() {
       expect(png!.length, lessThan(1024 * 1024));
       Directory('test/v14').createSync(recursive: true);
       File('test/v14/widget-sky-$th.png').writeAsBytesSync(png);
+      final sun = (await t.runAsync(() => paintWidgetSky(th, sun: true)))!;
+      expect(sun.length, lessThan(1024 * 1024));
+      File('test/v14/widget-sun-$th.png').writeAsBytesSync(sun);
     });
   }
 }

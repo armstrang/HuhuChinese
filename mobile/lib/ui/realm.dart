@@ -17,7 +17,9 @@ import '../i18n/l10.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'laoshi.dart' show coachPartText;
+import '../app/haptics.dart';
 import 'calm_kit.dart';
+import 'flat.dart';
 import 'kit.dart';
 import 'run_view.dart' show tName;
 import 'sheet.dart';
@@ -149,130 +151,140 @@ class DashedBox extends StatelessWidget {
   Widget build(BuildContext context) => CustomPaint(painter: _Dashed(color, radius, width: width), child: child);
 }
 
-/// the path of the realms: passed ones filled, the current one ringed; tap any to read its name, pinyin and meaning.
-/// Before the gate is open the path simply ends at 飞升: nothing hints that there is more.
-class RealmPath extends StatefulWidget {
+/// the path of the realms: a road up the hills with a stone for each, the learner's own numbered; a tap on one tells
+/// its story. Before the gate is open the road simply ends at 飞升's hall: nothing hints that there is more.
+class RealmRoad extends StatefulWidget {
   final int r;
-
-  /// no lines under the path until a realm is tapped (the Soul Sea's card)
-  final bool quiet;
-  const RealmPath(this.r, {super.key, this.quiet = false});
+  const RealmRoad(this.r, {super.key});
   @override
-  State<RealmPath> createState() => _RealmPathState();
+  State<RealmRoad> createState() => _RealmRoadState();
 }
 
-class _RealmPathState extends State<RealmPath> {
+class _RealmRoadState extends State<RealmRoad> {
   int? pick;
+  static const _h = 124.0;
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
-    final th = Th.of(context);
     final t = app.t;
     final r = widget.r;
     final top = app.topR;
-    final long = top > 7;
-    final sz = long ? 22.0 : 28.0;
-    final grades = app.lm.grades();
-    final row = <Widget>[];
-    for (var i = 0; i <= top; i++) {
-      final lc = rcol(context, i);
-      if (i > 0) {
-        row.add(
-          Expanded(
-            child: Container(
-              height: 2,
-              margin: const EdgeInsets.symmetric(horizontal: 1),
-              color: i <= r ? th.acc.withValues(alpha: .6) : p.line,
+    final i = pick;
+    return Paper(
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: _h,
+              child: CustomPaint(
+                painter: _RoadP(p, top: top, now: r, pick: i),
+                child: Row(
+                  children: [
+                    for (var k = 0; k <= top; k++)
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: i == k,
+                          label: '${app.rn[k]} ${app.rpy[k]}, ${L10.text(t.realmM[k])}${k == r ? ', ${t.youHere}' : ''}',
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              Hx.tick();
+                              setState(() => pick = pick == k ? null : k);
+                            },
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        );
-      }
-      final done = i < r, cur = i == r, pressed = (pick ?? r) == i;
-      Widget node = Container(
-        width: sz,
-        height: sz,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: cur ? lc : (p.dark ? Colors.black.withValues(alpha: .35) : (done ? lc.withValues(alpha: .07) : Colors.transparent)),
-          border: Border.all(color: cur || done ? lc : Color.lerp(p.line, lc, .45)!, width: 1.5),
-          boxShadow: [
-            if (cur) BoxShadow(color: lc.withValues(alpha: .25), spreadRadius: 3),
-            if (grades[i] == 4) BoxShadow(color: p.gold.withValues(alpha: .7), spreadRadius: 2),
+            Semantics(
+              liveRegion: true,
+              child: SoftSize(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  child: i == null ? Text(app.flat.tapStone, style: F.s(14, c: p.soft, h: 1.4)) : _info(context, i, r),
+                ),
+              ),
+            ),
           ],
         ),
-        child: Text(
-          app.rs[i],
-          style: F.s(long ? 11 : 13, w: FontWeight.w900, family: F.hz, c: cur ? Pal.on(lc) : (done ? (p.dark ? Color.lerp(lc, Colors.white, .25)! : lc) : p.soft), h: 1),
-        ),
-      );
-      if (cur) node = Transform.scale(scale: long ? 1.12 : 1.16, child: node);
-      if (pressed && !cur) {
-        node = Container(
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: lc, width: 2)),
-          child: node,
-        );
-      }
-      row.add(
-        Semantics(
-          button: true,
-          selected: pressed,
-          label: '${app.rn[i]} ${app.rpy[i]}, ${L10.text(t.realmM[i])}',
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => setState(() => pick = i),
-            child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: ExcludeSemantics(child: node)),
-          ),
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: Row(children: row)),
-        Semantics(
-          liveRegion: true,
-          child: widget.quiet && pick == null ? const SizedBox(height: 6) : _info(context, pick ?? r, r, pick == null),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _info(BuildContext context, int i, int r, bool brief) {
+  Widget _info(BuildContext context, int i, int r) {
     final p = Th.pal(context);
-    final th = Th.of(context);
     final t = app.t;
     final how = realmHow(context, i, r);
-    final desc = Text(L10.text(t.realmD[i]), style: F.s(12.5, c: p.soft, h: 1.5));
-    return Container(
-      constraints: const BoxConstraints(minHeight: 58),
-      padding: const EdgeInsets.only(top: 6, bottom: 12),
-      child: brief
-          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [?how, desc])
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    style: F.s(13, c: p.fg, h: 1.5),
-                    children: [
-                      TextSpan(text: app.rn[i], style: F.s(16, w: FontWeight.w900, family: F.hz, c: rcol(context, i))),
-                      TextSpan(text: ' ${app.rpy[i]}', style: F.s(12.5, c: p.soft)),
-                      TextSpan(text: ' · ${L10.text(t.realmM[i])} · ${i > 0 ? (app.realmHSK(i).isEmpty ? 'HSK $i' : app.realmHSK(i)) : t.notTested}'),
-                      if (i == r) ...[
-                        const TextSpan(text: ' · '),
-                        TextSpan(text: t.youHere, style: TextStyle(fontWeight: FontWeight.w800, color: th.acc)),
-                      ],
-                    ],
-                  ),
-                ),
-                ?how,
-                desc,
-              ],
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(L10.text(t.realmM[i]), style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.3)),
+        Text(
+          '${app.rn[i]} ${app.rpy[i]}, ${i > 0 ? (app.realmHSK(i).isEmpty ? 'HSK $i' : app.realmHSK(i)) : t.notTested}${i == r ? ', ${t.youHere}' : ''}',
+          style: F.s(14, c: p.soft, h: 1.4),
+        ),
+        if (how != null) Padding(padding: const EdgeInsets.only(top: 6), child: how),
+        const SizedBox(height: 6),
+        Text(L10.text(t.realmD[i]), style: F.s(16, c: p.fg, h: 1.45)),
+      ],
     );
   }
+}
+
+class _RoadP extends CustomPainter {
+  final Pal p;
+  final int top, now;
+  final int? pick;
+  _RoadP(this.p, {required this.top, required this.now, this.pick});
+  @override
+  void paint(Canvas c, Size z) {
+    final f = p.flat, h = z.height;
+    final low = f.skyLow;
+    c.clipRect(Offset.zero & z);
+    c.drawRect(
+      Offset.zero & z,
+      Paint()
+        ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [low[1], low[2], low[3]]).createShader(Offset.zero & z),
+    );
+    final n = top + 1, w = z.width / n;
+    final st = [
+      for (var i = 0; i < n; i++) Offset(w * (i + .5), h * (.8 - .46 * i / top) + (i.isOdd ? -5 : 4)),
+    ];
+    c.drawCircle(st.last + Offset(-w * .55, -18), 17, Paint()..color = f.ball);
+    c
+      ..save()
+      ..scale(z.width / 360, 1)
+      ..drawPath(ridge(h * .74, const [(60, 26, 60), (190, 40, 70), (330, 62, 78)], base: h + 4), Paint()..color = f.hill1)
+      ..drawPath(ridge(h * .9, const [(20, 18, 70), (140, 26, 60), (300, 40, 90)], base: h + 4), Paint()..color = f.hill2)
+      ..restore();
+    pavilion(c, st.last.dx + 1, st.last.dy - 10, .72, f.hallWall, f.hallRoof);
+    final g = p.sky.ground;
+    c.drawPath(ribbon(through(st), 5, 3), Paint()..color = f.path);
+    if (now > 0) c.drawPath(ribbon(through(st.sublist(0, now + 1)), 5, 4), Paint()..color = g);
+    for (var i = 0; i < n; i++) {
+      final at = st[i], me = i == now, done = i < now;
+      if (i == pick) c.drawCircle(at, me ? 18 : 13, Paint()..color = f.path.withValues(alpha: .55));
+      c.drawCircle(at, me ? 14 : 8.5, Paint()..color = f.path);
+      if (me || done) c.drawCircle(at, me ? 11 : 6, Paint()..color = g);
+      if (me && i > 0) {
+        final tp = TextPainter(
+          text: TextSpan(text: i <= 6 ? '$i' : '', style: F.s(14, w: FontWeight.w800, c: Colors.white, h: 1)),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(c, at - Offset(tp.width / 2, tp.height / 2));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RoadP o) => o.p != p || o.now != now || o.top != top || o.pick != pick;
 }
 
 /// what comes next on the way, in one line: the words to the next stage and when, or the open breakthrough
@@ -288,7 +300,7 @@ String realmNext(int r, int i) {
   final fc = app.memo('forecast', lm.forecast);
   final dn = fc?['dNext'] as num?;
   final s = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), L10.text(t.stageM[i + 1]));
-  return dn != null && dn != 0 ? '$s · ${t.pcEta(app.dateS(lm.dayAfter(dn)))}' : s;
+  return dn != null && dn != 0 ? '$s, ${t.pcEta(app.dateS(lm.dayAfter(dn)))}' : s;
 }
 
 /// progress inside the realm as one bar: how far to 圆满, and the next step (the realm sheet, the Soul Sea)
@@ -432,15 +444,12 @@ class TestBtns extends StatelessWidget {
     }
     if (lm.btOpen()) {
       final mk = lm.makeupOpen();
-      final lc = rcol(context, mk ? 7 : r + 1);
       out.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: BtButton(
-            hz: mk ? '补劫' : '突破',
+          child: GoBtn(
             label: mk ? t.mkGo : t.btGo(app.rn[r + 1]),
-            lc: lc,
-            acc: th.acc,
+            wide: true,
             onTap: can ? () => act(() => app.go('bt')) : null,
           ),
         ),
@@ -475,50 +484,6 @@ class TestBtns extends StatelessWidget {
       );
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: out);
-  }
-}
-
-/// the breakthrough button: the realm's gold
-class BtButton extends StatelessWidget {
-  final String hz, label;
-  final Color lc, acc;
-  final VoidCallback? onTap;
-  const BtButton({super.key, required this.hz, required this.label, required this.lc, required this.acc, this.onTap});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.themePal(context);
-    final endC = Color.lerp(lc, p.gold, .7)!;
-    final fg = Pal.on(Color.lerp(acc, endC, .5)!);
-    return Opacity(
-      opacity: onTap == null ? .45 : 1,
-      child: Press(
-        onTap: onTap,
-        scale: .97,
-        label: '$hz $label',
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(15, 12, 18, 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [acc, endC],
-            ),
-            boxShadow: sh([BoxShadow(color: p.gold.withValues(alpha: .4), offset: const Offset(0, 10), blurRadius: 22, spreadRadius: -10)]),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(hz, style: F.s(17, w: FontWeight.w900, family: F.hz, c: fg, ls: 1)),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(label, textAlign: TextAlign.center, style: F.s(15, w: FontWeight.w800, c: fg)),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 
@@ -608,7 +573,7 @@ class AdviceList extends StatelessWidget {
       all.addAll([for (final x in plan.parts) {'k': 'lh', 'part': x}]);
     }
     if (all.isEmpty) all.addAll(a.items);
-    if (all.isEmpty) return Rich(app.t.advNone, style: F.s(13.5, c: p.soft, h: 1.45));
+    if (all.isEmpty) return Rich(app.t.advNone, style: F.s(16, c: p.soft, h: 1.45));
     final items = all.take(max).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -616,71 +581,22 @@ class AdviceList extends StatelessWidget {
         for (var i = 0; i < items.length; i++)
           Builder(
             builder: (c) {
-              final (tt, why, b0) = advText(items[i]);
-              // Laoshi's page holds all of his advice: one way to it is enough
-              final btn = !wide && items[i]['k'] == 'lh' ? (i == items.length - 1 ? app.t.advGo : '') : b0;
+              final (tt, why, btn) = advText(items[i]);
               void go() {
                 before?.call();
                 advGo(items[i], a.L);
               }
 
-              if (wide) {
-                return Glass(
-                  inner: true,
-                  radius: 20,
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Rich(tt, style: F.s(16, w: FontWeight.w800, c: p.fg, h: 1.35)),
-                      const SizedBox(height: 2),
-                      Rich(why, style: F.s(13.5, c: p.soft, h: 1.45)),
-                      if (btn.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        MainBtn(btn, wide: true, onTap: go),
-                      ],
-                    ],
-                  ),
-                );
-              }
-              return Padding(
-                padding: EdgeInsets.only(top: i > 0 ? 8 : 0),
-                child: Glass(
-                inner: true,
-                radius: 18,
-                padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 22,
-                      height: 22,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: th.acc.withValues(alpha: .10)),
-                      child: Text('${i + 1}', style: F.s(11.5, w: FontWeight.w800, c: p.fg)),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Rich(tt, style: F.s(13.5, w: FontWeight.w800, c: p.fg, h: 1.35)),
-                          const SizedBox(height: 2),
-                          Rich(why, style: F.s(13.5, c: p.soft, h: 1.45)),
-                        ],
-                      ),
-                    ),
-                    if (btn.isNotEmpty) ...[
-                      const SizedBox(width: 10),
-                      GhostBtn(
-                        btn,
-                        fontSize: 13.5,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        onTap: go,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+              final row = CalmList([
+                CalmRow(icon: flatOf(items[i]['k'] == 'lh' ? '策' : '破'), title: plainText(tt), sub: plainText(why), onTap: go),
+              ]);
+              if (!wide) return Padding(padding: EdgeInsets.only(top: i > 0 ? 8 : 0), child: row);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  row,
+                  if (btn.isNotEmpty) ...[const SizedBox(height: 14), GoBtn(label: btn, wide: true, onTap: go)],
+                ],
               );
             },
           ),
@@ -697,32 +613,34 @@ void openRealmSheet(BuildContext context) {
     final r = lm.realm();
     final st = app.realmStage(r);
     void close() => Navigator.of(c).pop();
+    final sub = [
+      '${app.rn[r]} ${app.rpy[r]}',
+      if (r > 0 && app.realmHSK(r).isNotEmpty) app.realmHSK(r) else if (r == 0) t.notTested,
+      if (r > 0 && st != null) L10.text(t.stageM[st.i]).toLowerCase(),
+    ].join(', ');
     return SheetBody(
-      title: t.lvT,
+      lead: RealmMark(app.rn[r], size: 42),
+      title: L10.text(t.realmM[r]),
+      sub: sub,
       children: [
-        // one name, one bar, one next step (Josh, 22 Dec 2026); a tap on a realm of the path tells its story
-        RealmHead(r, big: true, stage: r > 0 && st != null ? L10.text(t.stageM[st.i]) : null),
+        // the road, one bar, one next step (Josh, 22 Dec 2026); a tap on a stone tells its realm's story
+        const SizedBox(height: 4),
+        RealmRoad(r),
         const SizedBox(height: 12),
-        RealmPath(r, quiet: true),
-        const SizedBox(height: 8),
-        Glass(
-          inner: true,
-          radius: 20,
+        Paper(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          child: RealmBar(title: t.progT),
+          child: RealmBar(title: r > 0 && !lm.isFinal(r) ? app.flat.toBreak : t.progT),
         ),
         const SizedBox(height: 12),
         TestBtns(note: false, before: close),
-        AdviceList(max: 1, before: close, wide: true),
-        const SizedBox(height: 4),
-        Center(
-          child: TextLink(
-            t.soulMore,
-            onTap: () {
-              close();
-              app.go('soul');
-            },
-          ),
+        // one main button: when a test stands above, the advice is a row
+        AdviceList(max: 1, before: close, wide: !lm.btOpen() && app.memo('stability', lm.stability).ok),
+        QuietLink(
+          t.soulMore,
+          onTap: () {
+            close();
+            app.go('soul');
+          },
         ),
       ],
     );

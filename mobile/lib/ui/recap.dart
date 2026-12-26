@@ -82,7 +82,7 @@ class _RecapState extends State<RecapScreen> {
     final t = app.t;
     final pad = MediaQuery.paddingOf(context);
     final cur = w;
-    if (cur == null) return _archive(context, math.max(16.0, (MediaQuery.sizeOf(context).width - 680) / 2), pad);
+    if (cur == null) return _archive(context, pad);
     return CalmPage(
       title: wrapName(cur),
       controller: _scroll,
@@ -310,63 +310,27 @@ class _RecapState extends State<RecapScreen> {
     );
   }
 
-  Widget _archive(BuildContext context, double hp, EdgeInsets pad) {
-    final p = Th.pal(context);
+  Widget _archive(BuildContext context, EdgeInsets pad) {
     final t = app.t;
     final all = app.memo('wrArch', app.wraps.archive);
     return Stack(
       children: [
-        ListView(
+        ScenePage(
           controller: _scroll,
-          padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, pad.bottom + 96),
+          end: pad.bottom + 98,
+          head: Capsule(title: t.wrArchive, sub: t.wrRowSub),
           children: [
-            Capsule(title: t.wrArchive, sub: t.wrRowSub),
             if (all.isEmpty)
-              Paper(
-                child: Text(t.wrNoArch, style: F.s(14.5, c: p.soft, h: 1.45)),
-              )
+              QuietLine(t.wrNoArch)
             else
-              Paper(
-                padding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < all.length; i++) ...[
-                      if (i > 0) Divider(height: 1, color: p.line),
-                      Press(
-                        onTap: () => setState(() {
-                          w = all[i];
-                                        }),
-                        scale: .98,
-                        label: '${_kindName(all[i])}, ${wrapName(all[i])}',
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      wrapName(all[i]),
-                                      style: F.s(15.5, w: FontWeight.w700, c: p.fg),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${_kindName(all[i])} · ${t.wrLine(all[i].now['d'], all[i].now['a'])}',
-                                      style: F.s(12.5, c: p.soft),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Icon2(I.chevRight, size: 17, color: p.soft),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+              CalmList([
+                for (final x in all)
+                  CalmRow(
+                    title: wrapName(x),
+                    sub: '${_kindName(x)}, ${t.wrLine(x.now['d'], x.now['a'])}',
+                    onTap: () => setState(() => w = x),
+                  ),
+              ]),
           ],
         ),
         FloatTitle(controller: _scroll, title: t.wrArchive),

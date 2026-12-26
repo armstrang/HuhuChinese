@@ -40,8 +40,12 @@ class Capsule extends StatelessWidget {
 
   /// one pill at the right of the title (a level), on its own glass
   final Widget? side;
+
+  /// a tap on the title itself (Settings: seven of them open the old secret)
+  final VoidCallback? onTitle;
   const Capsule({
     this.side,
+    this.onTitle,
     super.key,
     required this.title,
     this.sub,
@@ -103,7 +107,11 @@ class Capsule extends StatelessWidget {
                     child: Semantics(
                       header: true,
                       child: FoldTitle(
-                        child: Column(
+                        child: GestureDetector(
+                          onTap: onTitle,
+                          excludeFromSemantics: true,
+                          behavior: HitTestBehavior.opaque,
+                          child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -121,9 +129,10 @@ class Capsule extends StatelessWidget {
                                 sub!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: F.s(12.5, c: pk.soft),
+                                style: F.s(14, c: pk.soft),
                               ),
                           ],
+                        ),
                         ),
                       ),
                     ),

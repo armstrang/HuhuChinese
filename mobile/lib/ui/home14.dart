@@ -441,7 +441,7 @@ class _Ground extends StatelessWidget {
 
     final P = app.memo('plan', () => app.lm.plan());
     final todo = !P.rest && P.newToday + P.revToday > 0;
-    app.syncWidget(todo ? '${P.revToday}·${P.newToday}' : t.planDone);
+    app.syncWidget(todo ? app.flat.waiting(P.revToday + P.newToday) : t.planDone);
     app.syncReminder();
 
     // the goal: the exam's countdown, else the goal itself; a tap opens it

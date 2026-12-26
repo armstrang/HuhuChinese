@@ -16,8 +16,8 @@ import java.util.TimeZone
 /**
  * Study streak home-screen widget:
  * - Responsive 2x2 (compact) and 4x2 (wide with 7-day circle strip) layouts via [onAppWidgetOptionsChanged].
- * - Visual state switches dynamically between "Lit" (warm fiery amber-gold when practiced today) and
- *   "At Risk" (twilight indigo reminder with glowing amber rim when today's flame isn't lit yet).
+ * - The flame burns once today was practised and is grey before; the 2x2 one stands on the app's scenery (its sun), the
+ *   4x2 one is a plain card with the last seven days.
  * - Automatically detects local midnight rollover against `litDay` even before the user opens the app.
  * Tap anywhere on the widget to open Huhu Chinese directly.
  */
@@ -92,17 +92,17 @@ class XueciStreakWidget : AppWidgetProvider() {
                 null
             }
 
+            if (!wide) {
+                XueciWidget.picture(c, "sun")?.let {
+                    v.setImageViewBitmap(R.id.ws_sky, it)
+                    v.setViewVisibility(R.id.ws_sky, View.VISIBLE)
+                }
+            }
             if (o == null) {
-                v.setInt(R.id.ws_root, "setBackgroundResource", R.drawable.widget_streak_bg_risk)
                 v.setImageViewResource(R.id.ws_flame, R.drawable.ic_streak_flame_dim)
                 v.setTextViewText(R.id.ws_count, "0")
-                v.setTextViewText(R.id.ws_unit, "DAY STREAK")
                 v.setTextViewText(R.id.ws_status, c.getString(R.string.widget_empty))
-                v.setInt(R.id.ws_status, "setBackgroundResource", R.drawable.widget_streak_pill_risk)
-                if (wide) {
-                    v.setTextViewText(R.id.ws_best, "")
-                    v.setViewVisibility(R.id.ws_today, View.GONE)
-                }
+                if (wide) v.setTextViewText(R.id.ws_best, "")
                 return v
             }
 
@@ -117,35 +117,22 @@ class XueciStreakWidget : AppWidgetProvider() {
             val litNow = savedLit && dayDelta == 0
             val effectiveStreak = if (dayDelta >= 3) 0 else savedStreak
 
-            v.setInt(
-                R.id.ws_root,
-                "setBackgroundResource",
-                if (litNow) R.drawable.widget_streak_bg_lit else R.drawable.widget_streak_bg_risk,
-            )
             v.setImageViewResource(
                 R.id.ws_flame,
                 if (litNow) R.drawable.ic_streak_flame else R.drawable.ic_streak_flame_dim,
             )
-            v.setTextViewText(R.id.ws_count, effectiveStreak.toString())
-            v.setTextViewText(R.id.ws_unit, o.optString("stUnit", "DAY STREAK"))
+            // the wide card says the days as a line; on the sun the number stands alone and its unit on the ground
+            val unit = o.optString("stUnit", "days in a row")
+            v.setTextViewText(R.id.ws_count, if (wide) "$effectiveStreak $unit" else effectiveStreak.toString())
 
             val statusText = when {
                 litNow -> o.optString("stLit", "Streak kept alive!")
                 effectiveStreak > 0 -> o.optString("stRisk", "Keep your streak alive!")
                 else -> o.optString("stZero", "Start day 1 today!")
             }
-            v.setTextViewText(R.id.ws_status, statusText)
-            v.setInt(
-                R.id.ws_status,
-                "setBackgroundResource",
-                if (litNow) R.drawable.widget_streak_pill_lit else R.drawable.widget_streak_pill_risk,
-            )
-
+            v.setTextViewText(R.id.ws_status, if (wide || !litNow) statusText else unit)
             if (wide) {
                 v.setTextViewText(R.id.ws_best, o.optString("stBest", "Best ${savedBest}d"))
-                val t = if (dayDelta == 0) o.optString("t", "") else ""
-                v.setViewVisibility(R.id.ws_today, if (t.isEmpty()) View.GONE else View.VISIBLE)
-                v.setTextViewText(R.id.ws_today, t)
 
                 val rawWeek = o.optJSONArray("week") ?: JSONArray()
                 val rawLbls = o.optJSONArray("weekLbl") ?: JSONArray()
@@ -183,10 +170,6 @@ class XueciStreakWidget : AppWidgetProvider() {
                     v.setInt(DAY_DOT_IDS[i], "setBackgroundResource", bgRes)
                     v.setTextViewText(DAY_DOT_IDS[i], sym)
                     v.setTextViewText(DAY_LBL_IDS[i], shiftedLbls[i])
-                    v.setTextColor(
-                        DAY_LBL_IDS[i],
-                        if (isToday) 0xFFFFD166.toInt() else 0xFFA8A29E.toInt(),
-                    )
                 }
             }
             return v

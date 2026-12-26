@@ -494,6 +494,9 @@ class SegPill extends StatefulWidget {
   /// the whole row: every item as wide as the next
   final bool wide;
   final String? label;
+
+  /// what TalkBack says for each item (else its word)
+  final List<String>? say;
   const SegPill({
     super.key,
     required this.items,
@@ -504,6 +507,7 @@ class SegPill extends StatefulWidget {
     this.onSky = false,
     this.wide = false,
     this.label,
+    this.say,
   });
   @override
   State<SegPill> createState() => _SegPillState();
@@ -590,7 +594,7 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
               onTap: () => _pick(i),
               scale: .94,
               selected: i == widget.selected,
-              label: widget.items[i],
+              label: widget.say?[i] ?? widget.items[i],
               child: Container(
                 // the first frame, before the segments are measured: the picked one wears the thumb itself, or its light
                 // words would stand on the bare pill until the thumb came (audit 24 Dec 2026)
@@ -707,7 +711,7 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
               child: Semantics(
                 button: true,
                 selected: i == widget.selected,
-                label: widget.items[i],
+                label: widget.say?[i] ?? widget.items[i],
                 onTap: () => _pick(i),
                 child: const SizedBox.expand(),
               ),
@@ -785,30 +789,14 @@ class SealTile extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    final low = Th.of(context).low;
     return Transform.rotate(
       angle: -.07,
       child: Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * .24),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: colors.length > 1 ? colors : [colors.first, colors.first],
-          ),
-          border: Border.all(color: Colors.white.withValues(alpha: .28), width: 2),
-          boxShadow: low
-              ? null
-              : sh([
-                  BoxShadow(
-                    color: colors.last.withValues(alpha: .55),
-                    offset: const Offset(0, 12),
-                    blurRadius: 22,
-                    spreadRadius: -12,
-                  ),
-                ]),
+          borderRadius: BorderRadius.circular(size * .2),
+          color: colors.first,
         ),
         alignment: Alignment.center,
         child: Text(
@@ -1258,10 +1246,6 @@ class GoodSeal extends StatelessWidget {
     decoration: BoxDecoration(
       color: const Color(0xFFB4321F),
       borderRadius: BorderRadius.circular(size * .2),
-      border: Border.all(color: const Color(0x55FFFFFF), width: 2),
-      boxShadow: sh([
-        const BoxShadow(color: Color(0x55B4321F), offset: Offset(0, 8), blurRadius: 16, spreadRadius: -8),
-      ]),
     ),
     child: Text(
       ch,

@@ -19,19 +19,14 @@
 
             <TextView
                 android:id="@+id/ww_head"
-                android:text="HSK 1 · U1"
+                android:text="Unit 1"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="11sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeTextType="uniform"
                 android:ellipsize="end"
-                android:letterSpacing="0.08"
                 android:maxLines="1"
                 android:textColor="@color/ww_soft"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textSize="13sp" />
 
             <ImageView
                 android:id="@+id/ww_uprev"
@@ -150,7 +145,7 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/ww_fg"
-            android:textSize="14sp" />
+            android:textSize="16sp" />
 
         <ImageView
             android:id="@+id/ww_line"
@@ -185,7 +180,7 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/ww_soft"
-            android:textSize="11.5sp"
+            android:textSize="13sp"
             android:visibility="gone" />
 
         <FrameLayout

@@ -362,17 +362,25 @@ class _QViewState extends State<_QView> {
     final amb = q == 'c' && !ok && picked != null && !it.heard && R.ambLeft() > 0;
     Widget line(String s) => Padding(
       padding: const EdgeInsets.only(top: 3),
-      child: Text(s, style: F.s(14, c: p.soft, h: 1.4)),
+      child: Text(s, style: F.s(16, c: p.soft, h: 1.4)),
     );
     final info = <Widget>[
       Semantics(
         liveRegion: true,
         child: Row(
           children: [
+            Container(
+              width: 24,
+              height: 24,
+              margin: const EdgeInsets.only(right: 10),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: ok ? p.good : p.bad, shape: BoxShape.circle),
+              child: Icon2(ok ? I.check : I.close, size: 13, color: p.cardC, width: 3.2),
+            ),
             Expanded(
               child: Text(
                 '${ok ? t.fbRight : t.fbNotYet}. ${q == 's' ? app.calm.reads(d.h, _said(d.s)) : app.calm.means(d.h, app.m1(d))}',
-                style: F.s(18, w: FontWeight.w800, c: ok ? p.good : p.bad, h: 1.3),
+                style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.3),
               ),
             ),
             WriteBtn(d.h, pinyin: d.p, meaning: app.m1(d), size: 32),

@@ -136,7 +136,8 @@ class Spk extends StatelessWidget {
 class MeanText extends StatelessWidget {
   final String m;
   final double size;
-  const MeanText(this.m, {super.key, this.size = 14});
+  final TextAlign? align;
+  const MeanText(this.m, {super.key, this.size = 14, this.align});
   @override
   Widget build(BuildContext context) {
     final p = Th.themePal(context);
@@ -149,6 +150,7 @@ class MeanText extends StatelessWidget {
           for (final x in parts.skip(1)) TextSpan(text: ' · $x', style: TextStyle(color: p.soft)),
         ],
       ),
+      textAlign: align,
       style: F.s(size, c: p.fg, h: 1.4),
     );
   }
@@ -297,6 +299,32 @@ class WordBody extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// a word's sentence under its card, in the middle: the hanzi, its pinyin, what it means
+class WordExample extends StatelessWidget {
+  final Word d;
+  const WordExample(this.d, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(child: ExampleText(d, size: 20)),
+            Spk(d.z, size: 26),
+            const SizedBox(width: 4),
+            Mic(d, size: 26),
+          ],
+        ),
+        ZpText(d),
+        const SizedBox(height: 2),
+        Text(app.tr(d), textAlign: TextAlign.center, style: F.s(16, c: p.soft, h: 1.4)),
       ],
     );
   }

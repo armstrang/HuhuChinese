@@ -489,13 +489,7 @@ class _HuhuCoachCard extends StatelessWidget {
                           height: 72,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: RadialGradient(
-                              colors: [
-                                p.gold.withValues(alpha: 0.34),
-                                th.acc.withValues(alpha: 0.08),
-                                Colors.transparent,
-                              ],
-                            ),
+                            color: p.sky.mint,
                           ),
                         ),
                         if (!calm)
@@ -622,9 +616,7 @@ class _HuhuCoachCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [th.acc, Color.lerp(th.acc, p.gold, 0.35)!],
-                        ),
+                        color: th.acc,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(

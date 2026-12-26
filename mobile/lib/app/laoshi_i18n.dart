@@ -558,31 +558,31 @@ class LaoshiCopy {
     if (pct >= 85) {
       return bct
           ? _t(
-              'Tajam sekali ($ok/$total)! Istilah kerjamu sudah makin refleks — siap dipakai rapat.',
-              'Sharp finish ($ok/$total)! Those workplace phrases are locking into real fluency.',
-              'คมมาก ($ok/$total)! ศัพท์ทำงานเริ่มติดปากและพร้อมใช้งานจริงแล้ว',
-              'Rất sắc bén ($ok/$total)! Từ vựng công sở đã thành phản xạ tự nhiên.',
+              'Tajam sekali! Istilah kerja ini sudah siap kamu pakai saat rapat.',
+              'Sharp! These work words are ready for your next meeting.',
+              'คมมาก! ศัพท์ทำงานเหล่านี้พร้อมใช้ในการประชุมแล้ว',
+              'Rất sắc bén! Những từ công sở này đã sẵn sàng cho cuộc họp.',
             )
           : _t(
-              'Mantap ($ok/$total)! Ingatanmu bersih dan akurat — istirahatkan mata sejenak biar mengendap.',
-              'Clean finish ($ok/$total)! Your recall is sharp — let your mind rest so it consolidates.',
-              'ยอดเยี่ยม ($ok/$total)! ความจำแม่นยำมาก พักสายตาสักครู่ให้ความจำตกผลึกนะ',
-              'Rất vững ($ok/$total)! Ghi nhớ rất sạch — nghỉ mắt một chút để kiến thức lắng sâu nhé.',
+              'Mantap! Ingatanmu kuat. Istirahatkan mata sebentar, ya.',
+              'Well done! Your memory is strong. Rest your eyes for a moment.',
+              'ยอดเยี่ยม! ความจำของคุณแม่นมาก พักสายตาสักครู่นะ',
+              'Rất vững! Bạn nhớ rất tốt. Nghỉ mắt một chút nhé.',
             );
     }
     if (pct >= 65) {
       return _t(
-        'Langkah bagus ($ok/$total). Yang sempat selip barusan justru menandai kata prioritas untuk besok.',
-        'Steady progress ($ok/$total). The few slips just flagged the exact words worth seeing next.',
-        'ก้าวหน้าได้ดี ($ok/$total) คำที่พลาดเล็กน้อยช่วยให้ระบบเลือกทบทวนได้แม่นขึ้น',
-        'Tiến bộ đều ($ok/$total). Vài chỗ trượt vừa rồi giúp hệ thống chọn đúng từ cần ôn.',
+        'Langkah bagus! Yang tadi salah akan muncul lagi, jadi tidak ada yang hilang.',
+        'Good progress! What you missed will come back, so nothing gets lost.',
+        'ก้าวหน้าได้ดี! คำที่พลาดจะกลับมาให้ทบทวนอีก',
+        'Tiến bộ tốt! Những từ sai sẽ xuất hiện lại để bạn ôn.',
       );
     }
     return _t(
-      'Putaran ini cukup menantang ($ok/$total) — otak sedang menyusun ulang pola baru. Boleh rehat dulu sebelum lanjut.',
-      'This set pushed hard ($ok/$total) — your brain is rewiring tough pairs. Take a breather whenever you like.',
-      'รอบนี้ท้าทายหน่อย ($ok/$total) สมองกำลังจัดระเบียบคำยาก แวะพักก่อนได้เลยนะ',
-      'Lượt này hơi thử thách ($ok/$total) — não đang sắp xếp lại các từ khó. Cứ nghỉ tay nếu cần nhé.',
+      'Ronde ini memang berat. Ulangi yang salah sekarang, atau istirahat dulu.',
+      'That was a hard one. Redo the misses now, or take a break first.',
+      'รอบนี้ยากหน่อย ทำข้อที่ผิดอีกครั้งตอนนี้ หรือพักก่อนก็ได้',
+      'Lượt này khó thật. Làm lại câu sai ngay, hoặc nghỉ một chút.',
     );
   }
 }

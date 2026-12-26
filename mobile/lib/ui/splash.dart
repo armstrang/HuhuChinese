@@ -1,6 +1,6 @@
 /// The opening (v14, Josh: shorter, and it should flow into the orb; Dec 2026 Huhu Chinese: the name big, MANDARIN small
-/// under it, a red square seal under that). On paper the name rises in, MANDARIN follows, and a red seal with 学 over 词
-/// drops onto the paper and lands with a few drops of red. Then the seal's ink lets go of the paper as the lights of
+/// under it, a square seal under that). On paper the name rises in, MANDARIN follows, and a seal with 学 over 词
+/// drops onto the paper and lands with a few drops of ink. Then the seal's ink lets go of the paper as the lights of
 /// your word orb: every point flies along its own curve to its light on Home's orb, which takes over the moment they
 /// land; meanwhile the paper opens from the orb outwards, the mountains rise and Home comes in. About 1.8 s the first
 /// time in a day, 1.3 s after that (the seal alone, no name), a tap goes straight to the flight; "remove animations"
@@ -15,6 +15,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../app/app.dart';
 import '../data/strokes.dart' show parseStrokeSvg;
+import 'flat_pal.dart' show cream;
 import 'glass.dart';
 import 'motion.dart';
 import 'opening_strokes.dart';
@@ -37,8 +38,7 @@ const splashDone = 99.0;
 const _dotAt = .67;
 const _end = _dotAt + 1.15;
 
-/// the seal: red, cream characters, turned a little as if stamped by hand
-const _sealRed = Color(0xFFC8372D), _sealInk = Color(0xFFFBEEE6);
+/// the seal: the ground's colour, cream characters, turned a little as if stamped by hand
 const _tilt = -4 * math.pi / 180;
 
 /// Home's orb during the opening: hidden until the flying ink lands on it (0 → 1)
@@ -275,7 +275,7 @@ class _OpeningPainter extends CustomPainter {
   void paint(Canvas c, Size size) {
     final t = s._t, pt = t - _dotAt;
     final dark = p.dark;
-    final ink = dark ? const Color(0xFFE8C67E) : const Color(0xFF1E1715);
+    final ink = p.fg;
     final skip = s._short || s._calm;
     final W = size.width, H = size.height;
     // the orb on Home: where the paper opens from and where the points land
@@ -357,21 +357,14 @@ class _OpeningPainter extends CustomPainter {
         c.scale(sc);
         c.translate(-o.dx, -o.dy);
         final r = Rect.fromCenter(center: o, width: S, height: S);
-        c.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(S * .1)), Paint()..color = _sealRed);
-        c.drawRRect(
-          RRect.fromRectAndRadius(r.deflate(S * .07), Radius.circular(S * .05)),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2
-            ..color = _sealInk.withValues(alpha: .75),
-        );
+        c.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(S * .2)), Paint()..color = p.flat.ground);
         // the characters a little bolder than the brush font, as a carved seal
-        final gp = Paint()..color = _sealInk;
+        final gp = Paint()..color = cream;
         final gs = Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = S * .018
           ..strokeJoin = StrokeJoin.round
-          ..color = _sealInk;
+          ..color = cream;
         for (final g in s._glyphs) {
           c.drawPath(g, gp);
           c.drawPath(g, gs);
@@ -392,10 +385,10 @@ class _OpeningPainter extends CustomPainter {
         c.restore();
       }
     }
-    // a few drops of red round the seal as it lands
+    // a few drops of ink round the seal as it lands
     final dl = pt - .01;
     if (!skip && dl >= 0 && dl <= .4) {
-      final dp = Paint()..color = _sealRed.withValues(alpha: 1 - dl / .4);
+      final dp = Paint()..color = p.flat.ground.withValues(alpha: 1 - dl / .4);
       const rs = [3.0, 2.1, 1.5, 2.6, 1.8, 1.2], ds = [16.0, 22, 11, 19, 24, 9];
       for (var i = 0; i < 6; i++) {
         final a = -2.6 + i * .95, r = s._seal * .56 + ds[i] * _eo(dl / .28);
@@ -424,7 +417,7 @@ class _OpeningPainter extends CustomPainter {
           final at = math.min(1.0, (.28 + .72 * dep) * (.22 + .78 * q.b));
           final a = (u > 0 || fo > 0 ? 1.0 : 0.0) * (1 - hand);
           if (a <= 0) continue;
-          dp.color = _sealRed.withValues(alpha: a * (1 - e));
+          dp.color = p.flat.ground.withValues(alpha: a * (1 - e));
           c.drawCircle(Offset(x, y), rr, dp);
           final lc = q.lv <= 1 ? p.sky.goldBar : p.l(q.lv);
           dp.color = lc.withValues(alpha: (a * e * at + (u > 0 && u < 1 ? .15 * (1 - e) : 0)).clamp(0.0, 1.0));

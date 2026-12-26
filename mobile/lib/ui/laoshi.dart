@@ -28,7 +28,6 @@ import 'paper.dart' show trainKind;
 import 'focus.dart' show Capsule;
 import 'glass.dart';
 import 'home14.dart' show homeBig;
-import 'huhu_art.dart';
 import 'huhu_tour_overlay.dart';
 import 'icons.dart';
 import 'flat.dart' show FlatMark;
@@ -61,75 +60,10 @@ class LaoshiClosingStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    final sp = p.sky;
-    final copy = LaoshiCopy(app.lang);
     final res = LaoshiEngine.closureRemark(app, ok: ok, total: total, bct: bct);
-    final badgeBg = switch (res.mood) {
-      LaoshiMood.triumph => sp.pc,
-      LaoshiMood.gentle => sp.mint,
-      _ => sp.skyt,
-    };
-    final badgeInk = switch (res.mood) {
-      LaoshiMood.triumph => sp.onPc,
-      LaoshiMood.gentle => sp.mintInk,
-      _ => sp.skytInk,
-    };
-    return Press(
-      onTap: () => app.go('laoshi'),
-      scale: 0.975,
-      label: '${copy.brand}: ${res.text}',
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          decoration: BoxDecoration(
-            color: p.sunk,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: p.line, width: 1),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  copy.sealZh,
-                  textScaler: TextScaler.noScaling,
-                  style: F.s(13, family: F.hz, w: FontWeight.w700, c: badgeInk, h: 1),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      copy.brand,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: F.s(12, w: FontWeight.w700, c: p.fg),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      res.text,
-                      style: F.s(12.5, c: p.soft, h: 1.35),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              Icon2(I.chevRight, size: 16, color: p.soft),
-            ],
-          ),
-        ),
-      ),
+    return LaoshiAdvice(
+      head: res.text,
+      items: [(han: '策', title: CoachCopy(app.lang).seeIt, sub: '', onTap: () => app.go('laoshi'))],
     );
   }
 }

@@ -9,9 +9,11 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/native.dart';
 import '../engine/learn.dart';
+import 'calm_kit.dart';
+import 'flat.dart';
 import 'glass.dart';
 import 'icons.dart';
-import 'kit.dart' show Hit48;
+import 'kit.dart' show GoBtn, Hit48;
 import 'sheet.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -136,7 +138,7 @@ class _GoalState extends State<_Goal> {
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
               label,
-              style: F.s(13, w: FontWeight.w700, c: p.soft),
+              style: F.s(14, w: FontWeight.w600, c: p.soft),
             ),
           ),
           ...c,
@@ -164,19 +166,19 @@ class _GoalState extends State<_Goal> {
       fc = t.fcBehind(pl.finish != null ? app.dateS(pl.finish!) : null);
       cls = 'bad';
       if (g['pace'] != 'new' && pl.needMin != null) {
-        fixes.add(GhostBtn(t.fcFixMin(pl.needMin), fontSize: 13, onTap: () => setState(() {
+        fixes.add(GhostBtn(t.fcFixMin(pl.needMin), fontSize: 14, onTap: () => setState(() {
           g['pace'] = 'min';
           g['n'] = pl.needMin;
         })));
       }
       if (g['pace'] != 'min' && pl.need <= 60) {
-        fixes.add(GhostBtn(t.fcFixNew(pl.need), fontSize: 13, onTap: () => setState(() {
+        fixes.add(GhostBtn(t.fcFixNew(pl.need), fontSize: 14, onTap: () => setState(() {
           g['pace'] = 'new';
           g['n'] = pl.need;
         })));
       }
       if (pl.fixDate != null) {
-        fixes.add(GhostBtn(t.fcFixDate(app.dateS(pl.fixDate!)), fontSize: 13, onTap: () => setState(() => g['date'] = LM.isoDay(pl.fixDate!))));
+        fixes.add(GhostBtn(t.fcFixDate(app.dateS(pl.fixDate!)), fontSize: 14, onTap: () => setState(() => g['date'] = LM.isoDay(pl.fixDate!))));
       }
     }
     final chips = g['pace'] == 'min' ? minChips : newChips;
@@ -185,9 +187,10 @@ class _GoalState extends State<_Goal> {
     final cc = app.calm;
     final open = _more || widget.focus == 'rest';
     final behind = cls == 'bad';
-    final line = bad || !tgt || pl.status == 'review' || pl.status == 'examweek' || behind
-        ? fc
-        : cc.goalLine(pl.newPerDay, pl.revPerDay, (g['lv'] as num).toInt(), pl.finish != null ? app.dateS(pl.finish!) : null);
+    // the outcome stands in the title and changes with every choice; what a goal cannot reach is said in words
+    final plain = !bad && tgt && !behind && pl.status != 'review' && pl.status != 'examweek';
+    final sub = plain ? app.flat.newRev(pl.newPerDay, pl.revPerDay) : null;
+    final line = plain ? (pl.finish != null ? app.flat.doneBy((g['lv'] as num).toInt(), app.dateS(pl.finish!)) : '') : fc;
     // the parts set once and seldom touched again, in one line
     final paceS = switch (g['pace']) {
       'min' => t.gMinN(g['n'] as num),
@@ -203,9 +206,9 @@ class _GoalState extends State<_Goal> {
         constraints: const BoxConstraints(minHeight: 52),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: p.sunk.withValues(alpha: .7),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: on ? th.acc : p.line, width: on ? 1.6 : 1),
+          color: p.cardC,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: on ? p.sky.primary : p.line, width: on ? 2 : 1),
         ),
         child: Row(
           children: [
@@ -219,7 +222,14 @@ class _GoalState extends State<_Goal> {
     final dateField = field(g['t'] == 'exam' ? t.gDateExam : t.gDate, app.dateS(dt), () => _pickDate(dt));
     final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
     return SheetBody(
-      title: t.gT,
+      icon: (FI.peak, Pig.och),
+      titleW: Semantics(
+        liveRegion: true,
+        label: '${t.gT}. ${bad ? '' : cc.minADay(pl.minutes)}',
+        excludeSemantics: true,
+        child: Text(bad ? t.gT : cc.minADay(pl.minutes), style: F.s(20, w: FontWeight.w700, c: p.fg, h: 1.25, ls: -.2, feat: F.tab)),
+      ),
+      sub: sub,
       children: [
         if (widget.first && lm.lvInfo == null && lm.canTest())
           Padding(
@@ -238,29 +248,6 @@ class _GoalState extends State<_Goal> {
               ),
             ),
           ),
-        // the outcome first, and live: every choice below changes it at once
-        Semantics(
-          liveRegion: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!bad)
-                Text(
-                  cc.minADay(pl.minutes),
-                  style: F.s(34, w: FontWeight.w800, c: behind ? p.bad : p.fg, h: 1.15, ls: -.5),
-                ),
-              const SizedBox(height: 5),
-              Rich(line, style: F.s(15, c: behind || bad ? p.bad : p.fg, h: 1.5)),
-              if (fixes.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Wrap(spacing: 6, runSpacing: 6, children: fixes),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Container(height: 1, color: p.line),
         sec(t.gWhat, [row([seg('t', 'exam', t.gExam), seg('t', 'level', t.gLevel), seg('t', 'none', t.gNone)])]),
         if (tgt) ...[
           if (big) ...[
@@ -290,30 +277,35 @@ class _GoalState extends State<_Goal> {
               ),
           ],
         ],
-        const SizedBox(height: 10),
-        Press(
-          onTap: () => setState(() => _more = !open),
-          scale: .985,
-          label: '${cc.paceRest}, $paceS, $rests',
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 60),
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
+        if (line.isNotEmpty)
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(2, 14, 2, 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(cc.paceRest, style: F.s(16, w: FontWeight.w800, c: p.fg)),
-                      Text('$paceS, $rests', style: F.s(14, c: p.soft, h: 1.35)),
+                      if (behind || bad) ...[
+                        Padding(padding: const EdgeInsets.only(top: 4), child: Icon2(I.close, size: 15, color: p.bad, width: 3)),
+                        const SizedBox(width: 8),
+                      ],
+                      Expanded(child: Rich(line, style: F.s(16, c: behind || bad ? p.bad : p.soft, h: 1.45))),
                     ],
                   ),
-                ),
-                RotatedBox(quarterTurns: open ? 2 : 0, child: Icon2(I.chev, size: 15, color: p.soft)),
-              ],
+                  if (fixes.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Wrap(spacing: 8, runSpacing: 8, children: fixes),
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
+        const SizedBox(height: 12),
+        CalmList([CalmRow(title: cc.paceRest, sub: '$paceS, $rests', open: open, onTap: () => setState(() => _more = !open))]),
         if (open) ...[
         sec(t.gPace, [
           row([seg('pace', 'min', t.gMin), seg('pace', 'new', t.gNew), if (tgt) seg('pace', 'auto', t.gAuto)]),
@@ -372,7 +364,7 @@ class _GoalState extends State<_Goal> {
               child: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Rich(t.remNote, style: F.s(13.5, c: p.soft, h: 1.45)),
+                  Rich(t.remNote, style: F.s(14, c: p.soft, h: 1.45)),
                   if (app.rem['on'] == true && rem['on'] == true && !notifOK)
                     Semantics(
                       button: true,
@@ -415,11 +407,11 @@ class _GoalState extends State<_Goal> {
                 ),
               ),
           ]),
-          Padding(padding: const EdgeInsets.only(top: 8), child: Rich(t.medNote, style: F.s(13.5, c: p.soft, h: 1.45))),
+          Padding(padding: const EdgeInsets.only(top: 8), child: Rich(t.medNote, style: F.s(14, c: p.soft, h: 1.45))),
         ]),
         ],
         const SizedBox(height: 14),
-        MainBtn(cc.saveGoal, wide: true, radius: 28, big: true, fit: true, onTap: bad ? null : save),
+        GoBtn(label: cc.saveGoal, wide: true, onTap: bad ? null : save),
         if (widget.first)
           Center(
             child: Press(
@@ -457,8 +449,8 @@ class _GSeg extends StatelessWidget {
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final c = color ?? th.acc;
-    final fg = on ? Pal.on(c) : p.fg;
+    final c = color ?? p.pick;
+    final fg = on ? (color == null ? p.onPick : Pal.on(c)) : p.fg;
     final text = Text(
       label,
       maxLines: pill ? 1 : 2,
@@ -478,9 +470,9 @@ class _GSeg extends StatelessWidget {
           padding: pill ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
           alignment: pill ? null : Alignment.center,
           decoration: BoxDecoration(
-            color: on ? c : p.sunk.withValues(alpha: p.dark ? .5 : .7),
+            color: on ? c : p.cardC,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: on ? Colors.transparent : p.gEdge),
+            border: Border.all(color: on ? Colors.transparent : p.line),
           ),
           child: ExcludeSemantics(
             child: pill ? text : FittedBox(fit: BoxFit.scaleDown, child: text),

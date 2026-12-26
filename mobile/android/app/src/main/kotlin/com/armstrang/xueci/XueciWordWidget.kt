@@ -227,10 +227,7 @@ class XueciWordWidget : AppWidgetProvider() {
             val v = RemoteViews(c.packageName, if (shape == WordWidgetShape.WIDE) R.layout.widget_word_wide else R.layout.widget_word_tall)
             v.setImageViewBitmap(R.id.ww_han, han)
             v.setContentDescription(R.id.ww_han, "${w.h} ${w.syl.joinToString("")}")
-            v.setTextViewText(
-                R.id.ww_head,
-                if (shape == WordWidgetShape.WIDE) "HSK ${d.lv} · ${d.unit} ${w.u}".uppercase() else "HSK ${d.lv} · ${d.unitShort}${w.u}",
-            )
+            v.setTextViewText(R.id.ww_head, if (shape == WordWidgetShape.WIDE) "HSK ${d.lv}, ${d.unit} ${w.u}" else "${d.unit} ${w.u}")
             if (shape == WordWidgetShape.WIDE) {
                 v.setTextViewText(R.id.ww_seal, d.realm)
                 v.setViewVisibility(R.id.ww_seal, if (d.realm.isEmpty()) View.GONE else View.VISIBLE)

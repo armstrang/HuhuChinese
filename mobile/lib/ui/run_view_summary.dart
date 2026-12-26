@@ -1,12 +1,14 @@
 part of 'run_view.dart';
 
 // ---------------------------------------------------------------- the end of a run
-/// v14 · hidup: the end of a round, measured: the score ring sweeps, a 好 seal lands on a good round, how it went
-/// against the last round of the same kind and how long it took, what grew, what to repeat; then one tap for the
-/// misses again or another round
+/// the end of a round, on the ground: how many were right, a 好 seal on a good round, what grew and what comes back, one
+/// button for the misses again or another round; under it Huhu Laoshi's word, how it went against the last round of the
+/// same kind, the words to repeat
 class _Summary extends StatefulWidget {
   final Run r;
-  const _Summary(this.r);
+  final String title, mode;
+  final ScrollController controller;
+  const _Summary(this.r, {required this.title, required this.mode, required this.controller});
   @override
   State<_Summary> createState() => _SummaryState();
 }
@@ -33,8 +35,7 @@ class _SummaryState extends State<_Summary> {
     final r = widget.r;
     final R = app.runner;
     R.close();
-    final th = Th.of(context);
-    final p = th.p;
+    final p = Th.of(context).p;
     final t = app.t;
     final n = r.tot, ok = r.ok;
     final pct = n > 0 ? (ok / n * 100).round() : 0;
@@ -58,39 +59,10 @@ class _SummaryState extends State<_Summary> {
     if (r.over > 0) notes.add(t.sumOver(r.over));
     final secs = (((r.t1 ?? nowMs()) - r.t0) / 1000).round();
     final good = n > 0 && pct >= 80;
-    final ringC = good ? p.good : th.acc;
     final prev = r.prevPct;
     final delta = prev == null || n == 0 ? null : pct - prev;
     final quizLike = r.mode == 'quiz' || r.mode == 'card';
     final more = r.mode == 'card' ? app.cN : app.qN;
-
-    Widget tile(String label, int v, Pastel tone, {Key? key}) {
-      final (bg, ink) = pastelOf(p, tone);
-      return Expanded(
-        child: Container(
-          key: key,
-          constraints: const BoxConstraints(minHeight: 70),
-          padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(18)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: F.s(12, c: ink),
-              ),
-              const SizedBox(height: 4),
-              RollNum(
-                v,
-                style: F.s(26, w: FontWeight.w300, c: p.fg, feat: F.tab, ls: -.5),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
 
     void again() => R.redoMissed(r);
     void another() {
@@ -103,153 +75,127 @@ class _SummaryState extends State<_Summary> {
       app.changed();
     }
 
-    return Paper(
-      radius: 28,
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Row(
+    final redo = quizLike && wrong.isNotEmpty;
+    final other = quizLike ? t.sumMoreN(more) : (r.quick ? t.quickMore : (r.mode == 'session' ? t.sumSessionMore : t.sumMore));
+    final rail = lowRoom(context);
+    return ScenePage(
+      controller: widget.controller,
+      gap: 44,
+      end: MediaQuery.paddingOf(context).bottom + (widget.mode == 'session' ? 24 : 98),
+      head: Capsule(
+        title: widget.title,
+        lead: [if (quizLike && !app.mockMode) ScopeChip(mode: widget.mode)],
+      ),
+      ground: Builder(
+        builder: (context) {
+          final p = Th.pal(context);
+          Widget num(String label, int v, {Key? key}) => Expanded(
+            key: key,
+            child: MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ResultRing(
-                    value: n == 0 ? 0 : ok / n,
-                    color: ringC,
-                    size: 118,
-                    child: n == 0
-                        ? Text(
-                            '好',
-                            style: F.s(40, family: F.hz, w: FontWeight.w700, c: p.fg),
-                          )
-                        : Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              RollNum(
-                                ok,
-                                format: (v) => '$v',
-                                style: F.s(36, w: FontWeight.w300, c: p.fg, feat: F.tab, ls: -1, h: 1),
-                              ),
-                              Text(
-                                '/ $n',
-                                style: F.s(12.5, c: p.soft, feat: F.tab),
-                              ),
-                            ],
-                          ),
-                  ),
-                  const SizedBox(width: 16),
+                  RollNum(v, style: F.s(25, w: FontWeight.w700, c: p.fg, feat: F.tab, ls: -.4)),
+                  Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.fg, h: 1.25)),
+                ],
+              ),
+            ),
+          );
+          final score = Row(
+                children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: EdgeInsets.only(right: good ? 48 : 0),
-                          child: Text(
-                            L10.text(t.sumT[kind]),
-                            style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg, h: 1.15),
-                          ),
-                        ),
-                        if (n > 0) ...[
-                          const SizedBox(height: 6),
-                          RollNum(
-                            pct,
-                            format: (v) => '$v%',
-                            style: F.s(15, w: FontWeight.w700, c: ringC, feat: F.tab),
-                          ),
-                          if (delta != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Text(
-                                delta > 0
-                                    ? '↑ ${t.sumDeltaUp(delta)}'
-                                    : (delta < 0 ? '↓ ${t.sumDeltaDown(-delta)}' : t.sumDeltaSame),
-                                style: F.s(12.5, w: FontWeight.w600, c: delta > 0 ? p.good : p.soft),
-                              ),
-                            ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(
-                              t.sumTime(_mmss(secs)),
-                              style: F.s(12.5, c: p.soft, feat: F.tab),
+                        Text(L10.text(t.sumT[kind]), style: F.s(16, w: FontWeight.w600, c: p.fg)),
+                        if (n > 0)
+                          Semantics(
+                            header: true,
+                            label: app.flat.rightOf(ok, n),
+                            excludeSemantics: true,
+                            child: RollNum(
+                              ok,
+                              format: (v) => app.flat.rightOf(v, n),
+                              style: F.s(35, w: FontWeight.w700, c: p.fg, feat: F.tab, ls: -.8, h: 1.15),
                             ),
                           ),
-                        ],
                       ],
                     ),
                   ),
+                  if (good || n == 0) const Stamp(child: RealmMark('好')),
                 ],
-              ),
-              if (good) const Positioned(right: -4, top: -6, child: Stamp(child: GoodSeal())),
+              );
+          final nums = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              num(t.sumUp, up, key: _upKey),
+              const SizedBox(width: 10),
+              num(t.sumCombo, r.bestCombo),
+              const SizedBox(width: 10),
+              num(t.sumAgain, wrong.length),
             ],
-          ),
-          if (n > 0) ...[
-            const SizedBox(height: 16),
-            Row(
+          );
+          final act = TwoBtn(
+            label: redo ? t.sumAgainN(wrong.length) : other,
+            onTap: redo ? again : another,
+            second: redo ? other : t.sumHome,
+            onSecond: redo ? another : () => app.go('home'),
+          );
+          final left = [score, if (n > 0) ...[const SizedBox(height: 10), CutBar(value: ok / n)]];
+          // a phone lying down: the score and what it is made of stand side by side
+          if (rail) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                tile(t.sumUp, up, Pastel.mint, key: _upKey),
-                const SizedBox(width: 8),
-                tile(t.sumCombo, r.bestCombo, Pastel.pea),
-                const SizedBox(width: 8),
-                tile(t.sumAgain, wrong.length, Pastel.lav),
-              ],
-            ),
-          ] else
-            _Note(t.sumEmpty),
-          for (final x in notes) _Note(x),
-          for (final x in r.notes) _Note(x, accent: true),
-          if (pairs.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(t.sumConf, style: F.s(12.5, c: p.soft)),
-                for (final (a, b) in pairs) SoftPill('${app.vocab.idx[a]?.h ?? ''} ↔ ${app.vocab.idx[b]?.h ?? ''}'),
-              ],
-            ),
-          ],
-          if (wrong.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Text(
-              t.sumWrong,
-              style: F.s(12.5, w: FontWeight.w600, c: p.soft),
-            ),
-            const SizedBox(height: 8),
-            Wrap(spacing: 6, runSpacing: 6, children: [for (final d in wrong.take(12)) WordChip(w: d, short: true)]),
-          ],
-          const SizedBox(height: 14),
-          LaoshiClosingStrip(ok: ok, total: n, bct: false),
-          const SizedBox(height: 14),
-          if (quizLike && wrong.isNotEmpty) ...[
-            GoBtn(label: t.sumAgainN(wrong.length), wide: true, icon: I.chevRight, onTap: again),
-            const SizedBox(height: 10),
-            Row(
-              children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: left)),
+                const SizedBox(width: 24),
                 Expanded(
-                  child: Tonal(label: t.sumMoreN(more), onTap: another),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Tonal(label: t.sumHome, onTap: () => app.go('home')),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [if (n > 0) ...[nums, const SizedBox(height: 12)], act],
+                  ),
                 ),
               ],
-            ),
-          ] else ...[
-            GoBtn(
-              label: quizLike
-                  ? t.sumMoreN(more)
-                  : (r.quick ? t.quickMore : (r.mode == 'session' ? t.sumSessionMore : t.sumMore)),
-              wide: true,
-              icon: I.chevRight,
-              onTap: another,
-            ),
-            const SizedBox(height: 10),
-            Tonal(label: t.sumHome, onTap: () => app.go('home')),
-          ],
-        ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...left,
+              if (n > 0) ...[const SizedBox(height: 14), nums],
+              const SizedBox(height: 16),
+              act,
+            ],
+          );
+        },
       ),
+      children: [
+        if (n == 0) QuietLine(t.sumEmpty) else LaoshiClosingStrip(ok: ok, total: n, bct: false),
+        for (final x in [...notes, ...r.notes]) _Note(x, accent: true),
+        if (pairs.isNotEmpty) ...[
+          CalmH(t.sumConf),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [for (final (a, b) in pairs) SoftPill('${app.vocab.idx[a]?.h ?? ''} ↔ ${app.vocab.idx[b]?.h ?? ''}')],
+          ),
+        ],
+        if (wrong.isNotEmpty) ...[
+          CalmH(t.sumWrong),
+          Wrap(spacing: 8, runSpacing: 8, children: [for (final d in wrong.take(12)) WordChip(w: d, short: true)]),
+        ],
+        if (n > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 16, 6, 0),
+            child: Text(
+              [
+                t.sumTime(_mmss(secs)),
+                if (delta != null) delta > 0 ? t.sumDeltaUp(delta) : (delta < 0 ? t.sumDeltaDown(-delta) : t.sumDeltaSame),
+              ].join('. '),
+              style: F.s(16, c: p.soft, feat: F.tab, h: 1.4),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -327,17 +273,13 @@ class _BreakViewState extends State<_BreakView> with SingleTickerProviderStateMi
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            '调息',
-            textAlign: TextAlign.center,
-            style: F.s(52, w: FontWeight.w900, family: F.hz, c: p.t(4)),
-          ),
+          const Center(child: FlatIcon(FI.moon, pig: Pig.az, size: 56)),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
               b.end != null ? (done ? t.brDone : t.brT2) : t.brT,
               textAlign: TextAlign.center,
-              style: F.s(18, w: FontWeight.w800, c: p.fg),
+              style: F.s(20, w: FontWeight.w700, c: p.fg),
             ),
           ),
           if (b.end != null) ...[
@@ -360,10 +302,7 @@ class _BreakViewState extends State<_BreakView> with SingleTickerProviderStateMi
                               height: 120,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                gradient: RadialGradient(
-                                  colors: [p.elWater.withValues(alpha: .42), p.elWater.withValues(alpha: .08)],
-                                  stops: const [0, .72],
-                                ),
+                                color: p.sky.pc,
                               ),
                             ),
                           ),
@@ -395,25 +334,13 @@ class _BreakViewState extends State<_BreakView> with SingleTickerProviderStateMi
             _Note(t.brWhy),
           ],
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(child: GhostBtn(t.brStop, wide: true, fontSize: 13, onTap: () => R.breakEnd(true))),
-              if (b.end == null) ...[
-                const SizedBox(width: 8),
-                Expanded(child: GhostBtn(t.brGo, wide: true, fontSize: 13, onTap: R.breakStart)),
-              ],
-              const SizedBox(width: 8),
-              Expanded(
-                child: MainBtn(
-                  b.end != null ? t.brCont : t.brSkip,
-                  wide: true,
-                  radius: 16,
-                  fontSize: 13,
-                  onTap: () => R.breakEnd(false),
-                ),
-              ),
-            ],
-          ),
+          if (b.end == null) ...[
+            GoBtn(label: t.brGo, wide: true, onTap: R.breakStart),
+            const SizedBox(height: 10),
+            Tonal(label: t.brSkip, onTap: () => R.breakEnd(false)),
+          ] else
+            GoBtn(label: t.brCont, wide: true, onTap: () => R.breakEnd(false)),
+          QuietLink(t.brStop, onTap: () => R.breakEnd(true)),
         ],
       ),
     );

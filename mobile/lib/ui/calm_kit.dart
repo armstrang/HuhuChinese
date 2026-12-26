@@ -139,7 +139,7 @@ class _WaveP extends CustomPainter {
   _WaveP(this.c, this.back);
   @override
   void paint(Canvas canvas, Size z) {
-    if (back != null) canvas.drawRect(Rect.fromLTWH(0, 0, z.width, 18), Paint()..color = back!);
+    if (back != null) canvas.drawRect(Rect.fromLTWH(0, 0, z.width, math.min(18, z.height)), Paint()..color = back!);
     // (it reaches up over the hills' feet)
     canvas.drawPath(groundWave(-2, z.width, z.height + 1), Paint()..color = c);
   }
@@ -368,8 +368,10 @@ class CalmPage extends StatelessWidget {
 
   /// a picture on the painting under the head (the page then says its words on paper)
   final Widget? art;
+  final VoidCallback? onTitle;
   const CalmPage({
     this.art,
+    this.onTitle,
     this.mark,
     super.key,
     required this.title,
@@ -412,7 +414,7 @@ class CalmPage extends StatelessWidget {
         head: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (bare) const SizedBox(height: 8) else Capsule(title: title, onBack: onBack, trailing: trailing),
+            if (bare) const SizedBox(height: 8) else Capsule(title: title, onBack: onBack, trailing: trailing, onTitle: onTitle),
             if (says != null) ...[const SizedBox(height: 10), says],
             if (art != null) ...[const SizedBox(height: 14), Center(child: art)],
           ],
@@ -912,9 +914,24 @@ class SkySay extends StatelessWidget implements GroundPart {
   final String text;
   final String? sub, over;
   final TextAlign align;
-  const SkySay(this.text, {super.key, this.sub, this.over, this.align = TextAlign.start});
+
+  /// a seal at the right of the words
+  final Widget? seal;
+  const SkySay(this.text, {super.key, this.sub, this.over, this.align = TextAlign.start, this.seal});
   @override
-  Widget build(BuildContext context) => Ground(child: Builder(builder: _body));
+  Widget build(BuildContext context) => Ground(
+    child: Builder(
+      builder: (c) => seal == null
+          ? _body(c)
+          : Row(
+              children: [
+                Expanded(child: _body(c)),
+                const SizedBox(width: 16),
+                seal!,
+              ],
+            ),
+    ),
+  );
 
   Widget _body(BuildContext context) {
     final p = Th.pal(context);
@@ -1340,7 +1357,7 @@ class LaoshiAdvice extends StatelessWidget {
             ],
           ),
         ),
-        for (final x in items.take(3)) CalmRow(han: x.han, title: x.title, sub: x.sub, onTap: x.onTap),
+        for (final x in items.take(3)) CalmRow(han: x.han, title: x.title, sub: x.sub.isEmpty ? null : x.sub, onTap: x.onTap),
       ]),
     );
   }

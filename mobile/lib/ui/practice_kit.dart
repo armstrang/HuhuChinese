@@ -100,7 +100,7 @@ class HeardWord extends StatelessWidget {
             ),
           ),
           Text(py, textAlign: TextAlign.center, style: F.s(20, w: FontWeight.w700, c: p.fg, h: 1.3)),
-          Text(m, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(16, c: p.soft, h: 1.3)),
+          Text(m, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(16, c: p.fg, h: 1.3)),
         ],
       ),
     );

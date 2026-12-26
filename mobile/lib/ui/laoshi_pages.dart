@@ -142,55 +142,28 @@ class _Pair extends StatelessWidget {
   }
 }
 
-/// Huhu in his round window
-class _HuhuFace extends StatelessWidget {
-  final double size;
-  const _HuhuFace(this.size);
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: Th.of(context).p.sky.mint),
-      child: ClipOval(
-        child: Center(child: HuhuMascot(pose: HuhuPose.study, bct: app.bctMode, size: size * .92)),
-      ),
-    ),
-  );
-}
-
-/// a row of a list card: a hanzi, a name with a line under it, what stands at its right
+/// a row of numbers: a name, what stands at its right
 class _LRow extends StatelessWidget {
-  final String? han;
-  final String title;
-  final String? sub, end;
+  final String title, end;
   final bool last;
-  const _LRow({this.han, required this.title, this.sub, this.end, this.last = false});
+  const _LRow({required this.title, required this.end, this.last = false});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
-    final row = Container(
-      constraints: const BoxConstraints(minHeight: 60),
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: p.line))),
-      child: Row(
-        children: [
-          if (han != null) ...[HanMark(han!), const SizedBox(width: 13)],
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: F.s(16, w: FontWeight.w800, c: p.fg, h: 1.25)),
-                if (sub != null) Text(sub!, style: F.s(13.5, c: p.soft, h: 1.35)),
-              ],
-            ),
-          ),
-          if (end != null) ...[const SizedBox(width: 10), Text(end!, style: F.s(14, c: p.soft))],
-        ],
+    return MergeSemantics(
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: p.line))),
+        child: Row(
+          children: [
+            Expanded(child: Text(title, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.25))),
+            const SizedBox(width: 10),
+            Text(end, style: F.s(16, w: FontWeight.w700, c: p.fg, feat: F.tab)),
+          ],
+        ),
       ),
     );
-    return MergeSemantics(child: row);
   }
 }
 
@@ -1117,8 +1090,6 @@ class LaoshiDone extends StatelessWidget {
     final p = Th.of(context).p;
     final cc = CoachCopy(app.lang);
     final x = LaoshiCoach.finish(app, r);
-    final mq = MediaQuery.of(context);
-    final side = math.max(16.0, (mq.size.width - 640) / 2);
     final snap = LaoshiEngine.compute(app, bctMode: false);
     final dueNext = snap.forecast7.length > 1 ? snap.forecast7[1] : 0;
     final pair = x.pairs.firstOrNull;
@@ -1134,7 +1105,7 @@ class LaoshiDone extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(name, maxLines: 1, style: F.s(15, c: p.fg)),
+                child: Text(name, maxLines: 1, style: F.s(16, c: p.fg)),
               ),
             ),
             Expanded(
@@ -1159,7 +1130,7 @@ class LaoshiDone extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(cc.of(v.$1, v.$2), style: F.s(15, w: FontWeight.w800, c: p.fg)),
+            Text(cc.of(v.$1, v.$2), style: F.s(16, w: FontWeight.w700, c: p.fg)),
           ],
         ),
       ),
@@ -1167,126 +1138,68 @@ class LaoshiDone extends StatelessWidget {
     final next = <Widget>[
       if (x.cause != null && pair != null)
         x.solved
-            ? _LRow(han: '验', title: cc.recheck, sub: cc.recheckD, end: cc.inWeek)
-            : _LRow(
+            ? CalmRow(han: '验', title: cc.recheck, sub: cc.recheckD, end: cc.inWeek)
+            : CalmRow(
                 han: '再',
                 title: cc.onceMore(pair.a.h, pair.b.h),
                 sub: x.changed ? cc.otherWayD : (x.worse ? cc.worseD : cc.onceMoreD),
                 end: cc.tomorrow,
               ),
-      if (dueNext > 0) _LRow(han: '词', title: cc.review(dueNext), sub: cc.dueTomorrowD, end: cc.tomorrow, last: true),
+      if (dueNext > 0) CalmRow(han: '词', title: cc.review(dueNext), sub: cc.dueTomorrowD, end: cc.tomorrow),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final solved = x.cause != null && x.solved;
+    return CalmPage(
+      title: LaoshiCopy(app.lang).brand,
+      onBack: () => app.go('laoshi'),
+      bottom: BottomAct(
+        label: afterT ?? cc.finish,
+        onTap: () {
+          if (after == null) {
+            app.go('laoshi');
+          } else {
+            openCoachPart(context, after, runLaoshiAction);
+          }
+        },
+        link: after != null ? cc.finish : null,
+        onLink: () => app.go('laoshi'),
+      ),
       children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(side, mq.padding.top + 28, side, 20),
+        SkySay(cc.doneOf(x), sub: cc.doneSub(x.minutes), seal: solved ? const Stamp(child: RealmMark('好', size: 60)) : const HuhuFace(64)),
+        if (x.cause != null && pair != null)
+          Paper(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    children: [
-                      const _HuhuFace(112),
-                      const SizedBox(height: 12),
-                      Semantics(
-                        header: true,
-                        liveRegion: true,
-                        child: Text(
-                          cc.doneOf(x),
-                          textAlign: TextAlign.center,
-                          style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.25),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(cc.doneSub(x.minutes), textAlign: TextAlign.center, style: F.s(15, c: p.soft)),
-                      const SizedBox(height: 18),
-                    ],
-                  ),
+                Text(
+                  cc.tellApart(pair.a.h, pair.b.h),
+                  locale: const Locale('zh', 'CN'),
+                  style: F.s(17, w: FontWeight.w700, c: p.fg),
                 ),
-                if (x.cause != null && pair != null)
-                  Paper(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          cc.tellApart(pair.a.h, pair.b.h),
-                          locale: const Locale('zh', 'CN'),
-                          style: F.s(17, w: FontWeight.w800, c: p.fg),
-                        ),
-                        if (x.before.$2 > 0) dots(cc.before, x.before),
-                        dots(cc.now, x.today),
-                      ],
-                    ),
-                  ),
-                if (x.weakQ != null) ...[
-                  const SizedBox(height: 12),
-                  Paper(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(cc.train(x.weakQ!), style: F.s(17, w: FontWeight.w800, c: p.fg)),
-                        dots(cc.now, x.weak),
-                      ],
-                    ),
-                  ),
-                ],
-                if (x.due > 0) ...[
-                  const SizedBox(height: 12),
-                  Paper(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-                    child: _LRow(
-                      han: '词',
-                      title: cc.reviewed(x.due),
-                      sub: cc.reviewedD(x.dueRight, x.missed?.h),
-                      last: true,
-                    ),
-                  ),
-                ],
-                if (next.isNotEmpty) ...[
-                  _H(cc.nextT),
-                  Paper(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2), child: Column(children: next)),
-                ],
+                if (x.before.$2 > 0) dots(cc.before, x.before),
+                dots(cc.now, x.today),
               ],
             ),
           ),
-        ),
-        BottomPaper(
-          child: Center(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  MainBtn(
-                    afterT ?? cc.finish,
-                    wide: true,
-                    radius: 28,
-                    big: true,
-                    fit: true,
-                    onTap: () {
-                      if (after == null) {
-                        app.go('laoshi');
-                      } else {
-                        openCoachPart(context, after, runLaoshiAction);
-                      }
-                    },
-                  ),
-                  if (after != null)
-                    Press(
-                      onTap: () => app.go('laoshi'),
-                      label: cc.finish,
-                      child: Hit48(Text(cc.finish, style: F.s(14.5, w: FontWeight.w800, c: Th.of(context).acc))),
-                    ),
-                ],
-              ),
+        if (x.weakQ != null) ...[
+          const SizedBox(height: 12),
+          Paper(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(cc.train(x.weakQ!), style: F.s(17, w: FontWeight.w700, c: p.fg)),
+                dots(cc.now, x.weak),
+              ],
             ),
           ),
-        ),
+        ],
+        if (x.due > 0) ...[
+          const SizedBox(height: 12),
+          CalmList([CalmRow(han: '词', title: cc.reviewed(x.due), sub: cc.reviewedD(x.dueRight, x.missed?.h))]),
+        ],
+        if (next.isNotEmpty) ...[
+          CalmH(cc.nextT),
+          CalmList(next),
+        ],
       ],
     );
   }

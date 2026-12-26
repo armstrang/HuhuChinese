@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- v14 realm widget: Start, a pill in the theme accent -->
+<!-- Start: a cream pill on the ground, as in the app -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="16dp" />
-    <solid android:color="@color/wr_go" />
+    <corners android:radius="20dp" />
+    <solid android:color="@color/wr_cream" />
 </shape>

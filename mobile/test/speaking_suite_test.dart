@@ -277,7 +277,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 500));
       expect(app.soulTab, 1);
       expect(find.text(app.t.stTitle), findsWidgets);
-      expect(find.text(app.calm.memoryT), findsOneWidget);
+      expect(find.text(app.dna.historyT), findsOneWidget);
       await t.ensureVisible(find.text(app.dna.historyT));
       await t.pump(const Duration(milliseconds: 300));
       await t.tap(find.text(app.dna.historyT));
@@ -295,8 +295,8 @@ void main() {
       app.go('stats');
       await t.pump(const Duration(milliseconds: 500));
       expect(app.soulTab, 1);
-      expect(find.text('Soul Sea'), findsWidgets);
-      expect(find.text(app.calm.memoryT), findsOneWidget);
+      expect(find.text(app.t.stTitle), findsWidgets);
+      expect(find.text(app.dna.historyT), findsOneWidget);
       await t.ensureVisible(find.text(app.dna.historyT));
       await t.pump(const Duration(milliseconds: 300));
       await t.tap(find.text(app.dna.historyT));

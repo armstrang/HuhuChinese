@@ -117,7 +117,11 @@ class CloseStep extends StatelessWidget {
       null => l.isBct ? (d.moduleDone, '') : (d.backIn(LessonMarks.revisitAfter), d.backWhy),
     };
     final top = <Widget>[
-      SkySay(l.revisit ? t.lsRevisitT : t.lsCloseT, sub: l.title),
+      SkySay(
+        l.revisit ? t.lsRevisitT : t.lsCloseT,
+        sub: l.title,
+        seal: sealed == true ? const Stamp(child: RealmMark('好', size: 64)) : null,
+      ),
       CalmList([
         row(
           d.quizR,
@@ -148,7 +152,7 @@ class CloseStep extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
           child: Row(
             children: [
-              if (sealed == true) const Stamp(child: GoodSeal(size: 56)) else const HuhuFace(56),
+              const HuhuFace(56),
               const SizedBox(width: 14),
               Expanded(
                 child: MergeSemantics(

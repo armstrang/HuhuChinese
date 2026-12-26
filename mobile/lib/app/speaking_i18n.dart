@@ -150,7 +150,6 @@ class SpeakingCopy {
   }
 
   // ---- Android Streak Widget Copy ----
-  String get wStreakUnit => _t('HARI BERTURUT', 'DAY STREAK', 'วันต่อเนื่อง', 'NGÀY LIÊN TIẾP');
   String get wStreakLit => _t('Api menyala hari ini!', 'Streak kept alive!', 'ไฟติดแล้ววันนี้!', 'Đã giữ lửa hôm nay!');
   String get wStreakRisk => _t('Nyalakan apimu hari ini!', 'Keep your streak alive!', 'อย่าปล่อยให้ไฟดับวันนี้!', 'Đừng để tắt chuỗi hôm nay!');
   String get wStreakZero => _t('Mulai hari ke-1 sekarang!', 'Start day 1 today!', 'เริ่มวันที่ 1 วันนี้เลย!', 'Bắt đầu ngày đầu tiên!');

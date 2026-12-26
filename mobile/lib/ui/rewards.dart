@@ -5,7 +5,6 @@
 library;
 
 import 'start_queue.dart' show startAsk;
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -13,6 +12,7 @@ import '../app/app.dart';
 import '../app/haptics.dart';
 import '../data/reward_data.dart';
 import 'focus.dart';
+import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
@@ -22,10 +22,14 @@ import 'theme.dart';
 
 /// a reward's picture; one not earned yet is its silhouette in ink (never faded)
 class RwBadge extends StatelessWidget {
+  static const _grey = ColorFilter.matrix([.3, .59, .11, 0, 30, .3, .59, .11, 0, 30, .3, .59, .11, 0, 30, 0, 0, 0, 1, 0]);
   final String id;
   final double size;
   final bool locked;
-  const RwBadge(this.id, {super.key, this.size = 84, this.locked = false});
+
+  /// how much of it is done: the picture is grey and its colours rise from the foot
+  final double? share;
+  const RwBadge(this.id, {super.key, this.size = 84, this.locked = false, this.share});
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
@@ -38,6 +42,21 @@ class RwBadge extends StatelessWidget {
       filterQuality: FilterQuality.medium,
       errorBuilder: (c, e, s) => SizedBox(width: size, height: size),
     );
+    if (share case final v?) {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            Opacity(opacity: p.dark ? .5 : .55, child: ColorFiltered(colorFilter: _grey, child: img)),
+            ClipRect(
+              child: Align(alignment: Alignment.bottomCenter, heightFactor: v.clamp(0.0, 1.0), child: img),
+            ),
+          ],
+        ),
+      );
+    }
     if (!locked) return img;
     return ColorFiltered(
       colorFilter: ColorFilter.mode(Color.lerp(p.surface, p.soft, p.dark ? .32 : .42)!, BlendMode.srcIn),
@@ -117,7 +136,7 @@ class CollectionRow extends StatelessWidget {
                         style: F.s(16, w: FontWeight.w700, c: p.fg),
                       ),
                       const SizedBox(height: 2),
-                      Text(sub, style: F.s(13, c: p.soft, h: 1.3)),
+                      Text(sub, style: F.s(14, c: p.soft, h: 1.3)),
                     ],
                   ),
                 ),
@@ -197,7 +216,6 @@ class _RewardsState extends State<RewardsScreen> {
     final f = app.memo('rwFacts', rw.facts);
     final pad = MediaQuery.paddingOf(context);
     final w = MediaQuery.sizeOf(context).width;
-    final hp = math.max(16.0, (w - 680) / 2);
     final cols = w >= 600 ? 4 : 3;
     final seals = rw.seals;
     final ch = rw.charm;
@@ -209,7 +227,7 @@ class _RewardsState extends State<RewardsScreen> {
       padding: EdgeInsets.zero,
       mainAxisSpacing: 14,
       crossAxisSpacing: 10,
-      childAspectRatio: .74,
+      childAspectRatio: MediaQuery.textScalerOf(context).scale(1) > 1.25 ? .62 : .74,
       children: [for (final d in defs) _Cell(d, got: got[d.id], prog: prog ? rw.progress(d, f) : null)],
     );
     Iterable<RwDef> of(RwKind k) => rwDefs.where((d) => d.kind == k);
@@ -239,24 +257,7 @@ class _RewardsState extends State<RewardsScreen> {
 
     void group(String title, Widget Function(BuildContext c) body) =>
         openSheet(context, (c) => SheetBody(title: title, children: [body(c)]));
-    Widget groupRow(String title, String sub, VoidCallback onTap, {bool last = false}) => Press(
-      onTap: onTap,
-      scale: .98,
-      label: '$title, $sub',
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 54),
-        decoration: last ? null : BoxDecoration(border: Border(bottom: BorderSide(color: p.line))),
-        child: Row(
-          children: [
-            Expanded(child: Text(title, style: F.s(16, w: FontWeight.w800, c: p.fg))),
-            const SizedBox(width: 10),
-            Text(sub, style: F.s(13.5, c: p.soft, feat: F.tab)),
-            const SizedBox(width: 8),
-            Icon2(I.chevRight, size: 16, color: p.soft),
-          ],
-        ),
-      ),
-    );
+    Widget groupRow(String title, String end, VoidCallback onTap) => CalmRow(title: title, end: end, onTap: onTap);
 
     // 护法 (Josh, Dec 2026): the donor's badge beside a short line, then the four titles; silhouettes with their names
     // until a donation, then all open
@@ -292,7 +293,7 @@ class _RewardsState extends State<RewardsScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(donor ? t.rwPatronOn : t.rwPatronOff, style: F.s(13.5, c: p.soft, h: 1.4)),
+                    Text(donor ? t.rwPatronOn : t.rwPatronOff, style: F.s(14, c: p.soft, h: 1.4)),
                   ],
                 ),
               ),
@@ -300,15 +301,15 @@ class _RewardsState extends State<RewardsScreen> {
           ),
           const SizedBox(height: 12),
           GridView.count(
-            crossAxisCount: 4,
+            crossAxisCount: w >= 600 ? 4 : 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,
             crossAxisSpacing: 8,
-            childAspectRatio: w >= 600 ? .74 : .6,
+            childAspectRatio: w >= 600 ? .74 : 1.05,
             children: [
               for (final d in rwPatron)
-                if (d.id != rwPatronBadge) _Cell(d, got: got[d.id], lines: 2),
+                if (d.id != rwPatronBadge) _Cell(d, got: got[d.id]),
             ],
           ),
           if (!donor && app.openDonate != null) ...[
@@ -320,7 +321,7 @@ class _RewardsState extends State<RewardsScreen> {
     Widget sealsOf(BuildContext c) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(t.rwSealWhy, style: F.s(13.5, c: p.soft, h: 1.4)),
+        Text(t.rwSealWhy, style: F.s(14, c: p.soft, h: 1.4)),
         const SizedBox(height: 14),
         for (final l in units)
           Padding(
@@ -352,70 +353,47 @@ class _RewardsState extends State<RewardsScreen> {
 
     return Stack(
       children: [
-        ListView(
+        ScenePage(
           controller: _scroll,
-          padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, pad.bottom + 96),
+          mark: 'moon',
+          end: pad.bottom + 98,
+          head: Capsule(title: t.rwT, sub: t.rwRowSub(rw.count, rwDefs.length)),
           children: [
-            Capsule(title: t.rwT, sub: t.rwRowSub(rw.count, rwDefs.length)),
-            if (mine.isNotEmpty)
+            if (mine.isNotEmpty) ...[
+              CalmH(app.flat.newest),
               Paper(
-                padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _CardHead(t.rwHave),
-                    const SizedBox(height: 14),
-                    grid(mine.take(cols * 2)),
-                  ],
-                ),
-              ),
-            if (near.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Paper(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _CardHead(t.rwNear),
-                    const SizedBox(height: 4),
-                    for (final d in near.take(3)) _NearRow(d, rw.progress(d, f)!),
-                  ],
-                ),
+                padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+                child: grid(mine.take(cols)),
               ),
             ],
-            const SizedBox(height: 12),
-            Paper(
-              padding: const EdgeInsets.fromLTRB(18, 2, 14, 2),
-              child: Column(
-                children: [
-                  groupRow(
-                    t.rwMedals,
-                    '${have(RwKind.medal)}/${of(RwKind.medal).length}',
-                    () => group(t.rwMedals, (c) => grid(of(RwKind.medal))),
-                  ),
-                  groupRow(
-                    t.rwTitles,
-                    '${have(RwKind.title)}/${of(RwKind.title).length}',
-                    () => group(t.rwTitles, (c) => grid(of(RwKind.title))),
-                  ),
-                  groupRow(
-                    t.rwRelics,
-                    '${have(RwKind.relic)}/${of(RwKind.relic).length}',
-                    () => group(t.rwRelics, (c) => grid(of(RwKind.relic))),
-                  ),
-                  groupRow(t.rwSeals, '${seals.length}/$allUnits', () => group(t.rwSeals, sealsOf)),
-                  // the charm mends a missed day of a run
-                  groupRow(t.rwCharmT, '${ch.h}/2', () => _charmSheet(context)),
-                  groupRow(t.dnT, donor ? '✓' : '', () => group(t.dnT, patron), last: true),
-                ],
-              ),
-            ),
+            if (near.isNotEmpty) ...[
+              CalmH(t.rwNear),
+              CalmList([for (final d in near.take(3)) _NearRow(d, rw.progress(d, f)!)]),
+            ],
             const SizedBox(height: 14),
-            Text(
-              t.rwNote,
-              textAlign: TextAlign.center,
-              style: F.s(12.5, c: skyInkOf(context).soft, h: 1.4),
-            ),
+            CalmList([
+              groupRow(
+                t.rwMedals,
+                '${have(RwKind.medal)}/${of(RwKind.medal).length}',
+                () => group(t.rwMedals, (c) => grid(of(RwKind.medal))),
+              ),
+              groupRow(
+                t.rwTitles,
+                '${have(RwKind.title)}/${of(RwKind.title).length}',
+                () => group(t.rwTitles, (c) => grid(of(RwKind.title))),
+              ),
+              groupRow(
+                t.rwRelics,
+                '${have(RwKind.relic)}/${of(RwKind.relic).length}',
+                () => group(t.rwRelics, (c) => grid(of(RwKind.relic))),
+              ),
+              groupRow(t.rwSeals, '${seals.length}/$allUnits', () => group(t.rwSeals, sealsOf)),
+              // the charm mends a missed day of a run
+              groupRow(t.rwCharmT, '${ch.h}/2', () => _charmSheet(context)),
+              groupRow(t.dnT, donor ? '✓' : '', () => group(t.dnT, patron)),
+            ]),
+            const SizedBox(height: 14),
+            QuietLine(t.rwNote),
           ],
         ),
         FloatTitle(controller: _scroll, title: t.rwT),
@@ -429,32 +407,23 @@ class _RewardsState extends State<RewardsScreen> {
       final p = Th.pal(c);
       final t = app.t;
       return SheetBody(
-        title: '护身符 · ${t.rwCharmT}',
+        title: t.rwCharmT,
+        sub: '护身符',
         children: [
           Text(
             t.rwCharm(ch.h),
             style: F.s(20, w: FontWeight.w700, c: p.fg),
           ),
           const SizedBox(height: 8),
-          Text(t.rwCharmWhy, style: F.s(14.5, c: p.soft, h: 1.45)),
+          Text(t.rwCharmWhy, style: F.s(16, c: p.soft, h: 1.45)),
           if (ch.k.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text(t.rwCharmKept(ch.k.length), style: F.s(13.5, c: p.soft, h: 1.4)),
+            Text(t.rwCharmKept(ch.k.length), style: F.s(14, c: p.soft, h: 1.4)),
           ],
         ],
       );
     });
   }
-}
-
-class _CardHead extends StatelessWidget {
-  final String text;
-  const _CardHead(this.text);
-  @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Text(text, style: F.s(17, w: FontWeight.w800, c: Th.of(context).p.fg)),
-  );
 }
 
 /// a reward not earned yet with how far it is: its silhouette, name, what it takes, the bar
@@ -472,27 +441,21 @@ class _NearRow extends StatelessWidget {
       scale: .98,
       label: '$name, $cond ${prog.$1}/${prog.$2}',
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 9),
+        padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
         child: Row(
           children: [
-            RwBadge(d.id, size: 46, locked: true),
+            RwBadge(d.id, size: 72, share: prog.$1 / prog.$2),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Expanded(child: Text(name, style: F.s(15, w: FontWeight.w800, c: p.fg, h: 1.25))),
-                      const SizedBox(width: 8),
-                      Text('${app.fmt(prog.$1)}/${app.fmt(prog.$2)}', style: F.s(13, c: p.soft, feat: F.tab)),
-                    ],
-                  ),
-                  Text(cond, style: F.s(13, c: p.soft, h: 1.35)),
+                  Text(name, style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.25)),
+                  Text(cond, style: F.s(14, c: p.soft, h: 1.35)),
+                  const SizedBox(height: 8),
+                  FillBar(value: prog.$1 / prog.$2, color: p.sky.primary, height: 6),
                   const SizedBox(height: 6),
-                  FillBar(value: prog.$1 / prog.$2, color: th.acc, height: 6),
+                  Text(_lack(d.id, prog.$2 - prog.$1), style: F.s(14, w: FontWeight.w700, c: p.sky.primary)),
                 ],
               ),
             ),
@@ -501,14 +464,19 @@ class _NearRow extends StatelessWidget {
       ),
     );
   }
+
+  static String _lack(String id, int n) {
+    if (RegExp(r'^w\d+$').hasMatch(id)) return app.flat.lackW(n);
+    if (RegExp(r'^r\d+$').hasMatch(id)) return app.flat.lackD(n);
+    return app.flat.lack(n);
+  }
 }
 
 class _Cell extends StatelessWidget {
   final RwDef d;
   final num? got;
   final (int, int)? prog;
-  final int lines; // lines for the name (the donors' titles are longer)
-  const _Cell(this.d, {this.got, this.prog, this.lines = 1});
+  const _Cell(this.d, {this.got, this.prog});
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -525,21 +493,16 @@ class _Cell extends StatelessWidget {
           Expanded(
             child: FittedBox(child: RwBadge(d.id, size: 96, locked: !on)),
           ),
-          const SizedBox(height: 4),
-          Text(
-            d.zh,
-            maxLines: 1,
-            style: F.s(14, family: F.hz, w: FontWeight.w700, c: on ? p.fg : p.soft),
-          ),
+          const SizedBox(height: 6),
           SizedBox(
             // the same height for every name in a row, so the pictures line up
-            height: lines > 1 ? MediaQuery.textScalerOf(context).scale(11.5) * 1.2 * lines + 1 : null,
+            height: MediaQuery.textScalerOf(context).scale(14) * 1.2 * 2 + 1,
             child: Text(
               name,
-              maxLines: lines,
+              maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: F.s(11.5, c: p.soft, h: 1.2),
+              style: F.s(14, w: FontWeight.w600, c: on ? p.fg : p.soft, h: 1.2),
             ),
           ),
           if (!on && prog != null) ...[
@@ -567,44 +530,29 @@ Future<void> openReward(BuildContext context, String id) {
     final prog = at == null ? app.rw.progress(d, app.memo('rwFacts', app.rw.facts)) : null;
     final worn = app.rw.title == id;
     return SheetBody(
-      title: tr(d.name, app.lang),
       children: [
-        Center(child: RwBadge(id, size: 168, locked: at == null)),
-        const SizedBox(height: 10),
-        Center(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: d.zh,
-                  style: F.s(24, family: F.brush, c: p.fg),
-                ),
-                TextSpan(
-                  text: '  ${d.py}',
-                  style: F.s(14, c: p.soft),
-                ),
-              ],
-            ),
-          ),
-        ),
+        Center(child: RwBadge(id, size: 168, locked: at == null && prog == null, share: prog == null ? null : prog.$1 / prog.$2)),
+        const SizedBox(height: 12),
+        _RwName(d),
         const SizedBox(height: 14),
         Text(
           at != null ? t.rwGot(app.dateS(app.tDate(at))) : t.rwHow,
-          style: F.s(13, w: FontWeight.w700, c: p.soft),
+          textAlign: TextAlign.center,
+          style: F.s(14, c: p.soft),
         ),
-        const SizedBox(height: 4),
-        Text(tr(d.cond, app.lang), style: F.s(15.5, c: p.fg, h: 1.4)),
+        const SizedBox(height: 2),
+        Text(tr(d.cond, app.lang), textAlign: TextAlign.center, style: F.s(16, c: p.fg, h: 1.4)),
         if (prog != null) ...[
           const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
-                child: FillBar(value: prog.$1 / prog.$2, color: th.acc, height: 6),
+                child: FillBar(value: prog.$1 / prog.$2, color: p.sky.primary, height: 6),
               ),
               const SizedBox(width: 10),
               Text(
                 '${app.fmt(prog.$1)} / ${app.fmt(prog.$2)}',
-                style: F.s(13, c: p.soft, feat: F.tab),
+                style: F.s(14, c: p.soft, feat: F.tab),
               ),
             ],
           ),
@@ -642,31 +590,41 @@ class _QuoteBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: p.sunk.withValues(alpha: .6),
-        borderRadius: BorderRadius.circular(16),
-        border: Border(left: BorderSide(color: const Color(0xFFC8372D).withValues(alpha: .8), width: 3)),
-      ),
+    return Paper(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            q.zh,
-            style: F.s(19, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.45),
-          ),
-          const SizedBox(height: 4),
-          Text(q.py, style: F.s(13, c: p.soft, h: 1.35)),
-          const SizedBox(height: 8),
-          Text(tr(q.mean, app.lang), style: F.s(14.5, c: p.fg, h: 1.45)),
+          Text(q.zh, style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.4)),
+          const SizedBox(height: 2),
+          Text(q.py, style: F.s(14, c: p.soft, h: 1.35)),
           const SizedBox(height: 6),
-          Text(
-            q.src,
-            style: F.s(12.5, family: F.hz, c: p.soft),
-          ),
+          Text(tr(q.mean, app.lang), style: F.s(16, c: p.fg, h: 1.45)),
+          const SizedBox(height: 6),
+          Text(q.src, style: F.s(14, family: F.hz, c: p.soft)),
         ],
       ),
+    );
+  }
+}
+
+/// a reward's name under its picture: what it means, then the hanzi and how they are read
+class _RwName extends StatelessWidget {
+  final RwDef d;
+  final String? over;
+  const _RwName(this.d, {this.over});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Column(
+      children: [
+        if (over != null) Text(over!, style: F.s(14, c: p.soft)),
+        Semantics(
+          header: true,
+          child: Text(tr(d.name, app.lang), textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w700, c: p.fg, h: 1.25, ls: -.3)),
+        ),
+        Text('${d.zh} ${d.py}', textAlign: TextAlign.center, style: F.s(14, c: p.soft, h: 1.4)),
+      ],
     );
   }
 }
@@ -683,24 +641,15 @@ Future<void> openNewRewards(BuildContext context) async {
     if (ids.length == 1) {
       final d = rwById[ids.first]!;
       return SheetBody(
-        title: t.rwNew1,
         children: [
           Center(child: _Stamp(child: RwBadge(d.id, size: 180))),
           const SizedBox(height: 10),
-          Center(
-            child: Text(
-              d.zh,
-              style: F.s(26, family: F.brush, c: p.fg),
-            ),
-          ),
-          Center(
-            child: Text('${d.py} · ${tr(d.name, app.lang)}', style: F.s(14, c: p.soft)),
-          ),
+          _RwName(d, over: t.rwNew1),
           const SizedBox(height: 10),
           Text(
             tr(d.cond, app.lang),
             textAlign: TextAlign.center,
-            style: F.s(14.5, c: p.fg, h: 1.4),
+            style: F.s(16, c: p.fg, h: 1.4),
           ),
           const SizedBox(height: 14),
           _QuoteBox(rwQuotes[d.quote]!),
@@ -732,9 +681,11 @@ Future<void> openNewRewards(BuildContext context) async {
                     _Stamp(child: RwBadge(id, size: 84)),
                     const SizedBox(height: 4),
                     Text(
-                      rwById[id]!.zh,
-                      maxLines: 1,
-                      style: F.s(14, family: F.hz, w: FontWeight.w700, c: p.fg),
+                      tr(rwById[id]!.name, app.lang),
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: F.s(14, w: FontWeight.w600, c: p.fg, h: 1.2),
                     ),
                   ],
                 ),

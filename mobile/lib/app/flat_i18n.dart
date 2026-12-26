@@ -80,6 +80,35 @@ class FlatCopy {
   String get skipModule => _t('Tes lewati modul', 'Skip by a test', 'สอบข้ามโมดูล', 'Thi bỏ qua mô-đun');
   String stepOf(int n, int all) => _t('Langkah $n dari $all', 'Step $n of $all', 'ขั้น $n จาก $all', 'Bước $n trên $all');
 
+  // ---- the home-screen widget
+  String inRow(int n) => _t('hari beruntun', n == 1 ? 'day in a row' : 'days in a row', 'วันติดต่อกัน', 'ngày liên tiếp');
+  String waiting(int n) => _t('$n kata menunggu', '$n words waiting', 'มี $n คำรออยู่', '$n từ đang chờ');
+
+  // ---- pictures to share
+  String get cardDays => _t('hari belajar', 'days studied', 'วันที่เรียน', 'ngày học');
+  String get cardSolid => _t('kata kuat', 'strong words', 'คำที่จำแม่น', 'từ vững');
+  String get cardWords => _t('dilatih', 'practised', 'คำที่ฝึก', 'từ đã luyện');
+  String get becameStrong => _t('kata jadi kuat', 'words grew strong', 'คำจำแม่นขึ้น', 'từ đã vững');
+  String get answersRight => _t('jawaban benar', 'answers right', 'ตอบถูก', 'trả lời đúng');
+  String get bestSim => _t('simulasi terbaik', 'best simulation', 'จำลองสอบดีสุด', 'thi thử tốt nhất');
+  String get newWords => _t('kata baru', 'new words', 'คำใหม่', 'từ mới');
+
+  // ---- sheets
+  String newRev(int neu, int rev) => _t('$neu kata baru, $rev ulangan', '$neu new words, $rev reviews', 'คำใหม่ $neu คำ ทบทวน $rev คำ', '$neu từ mới, $rev lượt ôn');
+  String doneBy(int lv, String d) => _t('Semua kata HSK $lv selesai $d.', 'All HSK $lv words by $d.', 'ครบทุกคำของ HSK $lv วันที่ $d', 'Xong mọi từ HSK $lv vào $d.');
+  String get allU => _t('Semua', 'All', 'ทั้งหมด', 'Tất cả');
+  String get tapStone => _t('Ketuk satu titik untuk membaca ceritanya', 'Tap a point to read its story', 'แตะจุดเพื่ออ่านเรื่องราว', 'Chạm một điểm để đọc câu chuyện');
+  String get toBreak => _t('Menuju terobosan', 'On the way to the breakthrough', 'สู่การทะลวงขั้น', 'Tiến tới đột phá');
+  String get newest => _t('Terbaru', 'Newest', 'ล่าสุด', 'Mới nhất');
+  String lackW(int n) => _t('Kurang $n kata', '$n words to go', 'อีก $n คำ', 'Còn $n từ');
+  String lackD(int n) => _t('Kurang $n hari', '$n days to go', 'อีก $n วัน', 'Còn $n ngày');
+  String lack(int n) => _t('Kurang $n lagi', '$n to go', 'อีก $n', 'Còn $n');
+
+  // ---- a judged answer, the end of a round
+  String get rightS => _t('Benar', 'Right', 'ถูก', 'Đúng');
+  String get yourPick => _t('Pilihanmu', 'Your pick', 'คุณเลือก', 'Bạn chọn');
+  String rightOf(int n, int all) => _t('$n dari $all benar', '$n of $all right', 'ถูก $n จาก $all', 'Đúng $n trên $all');
+
   // ---- the Soul Sea and the city
   String outOf(int n, int all) => _t('$n dari $all', '$n of $all', '$n จาก $all', '$n trên $all');
   String towards(int pct, int? lv) =>

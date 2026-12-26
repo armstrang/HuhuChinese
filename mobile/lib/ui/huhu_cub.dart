@@ -107,6 +107,15 @@ class _HuhuCubState extends State<HuhuCub> with TickerProviderStateMixin {
   );
 }
 
+/// Huhu waving, still, [h] tall with his feet at ([x], [y]): for a picture made on the phone (share.dart)
+void paintHuhu(Canvas c, double x, double y, double h) {
+  c
+    ..save()
+    ..translate(x - 37 * h / 74, y - 68 * h / 74);
+  _CubP(kAlwaysDismissedAnimation, kAlwaysCompleteAnimation, FScene.wave, false, true).paint(c, Size(80 * h / 74, h));
+  c.restore();
+}
+
 class _CubP extends CustomPainter {
   final Animation<double> idle, act;
   final FScene pose;

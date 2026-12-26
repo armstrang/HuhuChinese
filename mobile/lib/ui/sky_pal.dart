@@ -1,57 +1,9 @@
 /// v14 "Kabut Hidup": the painted world of each theme. The sky, the sun or moon, three mountain layers and their
-/// mist, the mist glass that sits on the painting, the paper cards below it, the pastel tiles, and the 商海 city
-/// (its own palette per theme, contrast measured: solid windows ≥ 4.96:1, growing ≥ 3.03:1 on both building
-/// colours; WCAG 1.4.11).
+/// mist, the mist glass that sits on the painting, the paper cards below it and the pastel tiles.
+/// The flat scenery's own colours are in flat_pal.dart.
 library;
 
 import 'package:flutter/painting.dart';
-
-/// the city of the 商海 (BCT) world in one theme
-class CityPal {
-  final List<Color> sky; // 4 stops, top → horizon
-  final double sunX, sunY, sunR; // fractions of the card, radius in dp
-  final Color sunDisc, sunGlow;
-  final double stars, farDot;
-  final Color far;
-  final Color bodyA, bodyB; // the buildings' two faces
-  final Color edge;
-  final Color winNew, winKnown, winGrow, winSolid, winSolidGlow; // dark = new … gold = solid
-  final Color blink; // solid but due today
-  final List<Color> water; // 3 stops
-  final Color reflB, reflWA, reflWB, path, hline, boat, sel, glow;
-  const CityPal({
-    required this.sky,
-    required this.sunX,
-    required this.sunY,
-    required this.sunR,
-    required this.sunDisc,
-    required this.sunGlow,
-    required this.stars,
-    required this.farDot,
-    required this.far,
-    required this.bodyA,
-    required this.bodyB,
-    required this.edge,
-    required this.winNew,
-    required this.winKnown,
-    required this.winGrow,
-    required this.winSolid,
-    required this.winSolidGlow,
-    required this.blink,
-    required this.water,
-    required this.reflB,
-    required this.reflWA,
-    required this.reflWB,
-    required this.path,
-    required this.hline,
-    required this.boat,
-    required this.sel,
-    required this.glow,
-  });
-
-  /// the five states of a word's window
-  List<Color> get win => [winNew, winKnown, winGrow, winSolid, winSolidGlow];
-}
 
 /// the Chapter Map button (Home): three colours that drift along it, the words on them, the arrow's own colour.
 /// Words keep 4.5:1 on all three (Josh, 22 Dec 2026)
@@ -77,7 +29,6 @@ class SkyPal {
   final Color shadow; // the coloured shadow of paper cards
   final Color okBg, badBg;
   final Color outer;
-  final CityPal city;
   final MapInk map;
 
   /// the world this palette speaks for, its one ground colour, and the main button with its words: the ground itself on a
@@ -126,7 +77,6 @@ class SkyPal {
     required this.okBg,
     required this.badBg,
     required this.outer,
-    required this.city,
     required this.map,
   });
 
@@ -169,7 +119,6 @@ class SkyPal {
     okBg: okBg ?? this.okBg,
     badBg: badBg ?? this.badBg,
     outer: outer,
-    city: city,
     map: map,
     jade: jade,
   );
@@ -212,35 +161,6 @@ class SkyPal {
     okBg: Color(0xFFE7F4EE),
     badBg: Color(0xFFFBE4DC),
     outer: Color(0xFFE7E1DC),
-    city: CityPal(
-      sky: [Color(0xFF8EAFD9), Color(0xFFBACFEA), Color(0xFFEED8CB), Color(0xFFF8E1CD)],
-      sunX: .8,
-      sunY: .32,
-      sunR: 15,
-      sunDisc: Color(0xFFFFF9EE),
-      sunGlow: Color.fromRGBO(255, 246, 228, .9),
-      stars: 0,
-      farDot: 0,
-      far: Color.fromRGBO(126, 146, 188, .42),
-      bodyA: Color(0xFF46557F),
-      bodyB: Color(0xFF323F66),
-      edge: Color.fromRGBO(255, 255, 255, .4),
-      winNew: Color.fromRGBO(22, 32, 62, .55),
-      winKnown: Color.fromRGBO(196, 214, 242, .62),
-      winGrow: Color(0xFFE8925A),
-      winSolid: Color(0xFFF8D06C),
-      winSolidGlow: Color.fromRGBO(248, 208, 108, .4),
-      blink: Color.fromRGBO(248, 208, 108, 1),
-      water: [Color(0xFFBFCFE6), Color(0xFF88A2CA), Color(0xFF5E79A7)],
-      reflB: Color.fromRGBO(72, 94, 142, .26),
-      reflWA: Color.fromRGBO(244, 176, 108, .38),
-      reflWB: Color.fromRGBO(240, 184, 79, .5),
-      path: Color.fromRGBO(255, 250, 236, 1),
-      hline: Color.fromRGBO(255, 255, 255, .75),
-      boat: Color(0xFF3E4A70),
-      sel: Color.fromRGBO(255, 255, 255, .95),
-      glow: Color.fromRGBO(255, 250, 236, 1),
-    ),
   );
 
   static const sore = SkyPal(
@@ -281,35 +201,6 @@ class SkyPal {
     okBg: Color(0xFFE7F4EE),
     badBg: Color(0xFFFBE4DC),
     outer: Color(0xFFDFE2EA),
-    city: CityPal(
-      sky: [Color(0xFF5878A6), Color(0xFF978AB5), Color(0xFFE1A290), Color(0xFFF6B886)],
-      sunX: .7,
-      sunY: .84,
-      sunR: 21,
-      sunDisc: Color(0xFFFFDDB0),
-      sunGlow: Color.fromRGBO(255, 196, 140, .8),
-      stars: .15,
-      farDot: .5,
-      far: Color.fromRGBO(112, 100, 152, .5),
-      bodyA: Color(0xFF4A4C7C),
-      bodyB: Color(0xFF33355F),
-      edge: Color.fromRGBO(255, 204, 164, .34),
-      winNew: Color.fromRGBO(36, 38, 74, .6),
-      winKnown: Color.fromRGBO(172, 188, 228, .5),
-      winGrow: Color(0xFFF09A5E),
-      winSolid: Color(0xFFFFDB8C),
-      winSolidGlow: Color.fromRGBO(255, 219, 140, .4),
-      blink: Color.fromRGBO(249, 208, 124, 1),
-      water: [Color(0xFFD3A5A6), Color(0xFF7C7AA7), Color(0xFF43457A)],
-      reflB: Color.fromRGBO(40, 40, 82, .34),
-      reflWA: Color.fromRGBO(246, 170, 98, .42),
-      reflWB: Color.fromRGBO(249, 208, 124, .52),
-      path: Color.fromRGBO(255, 214, 160, 1),
-      hline: Color.fromRGBO(255, 216, 172, .75),
-      boat: Color(0xFF2A2C54),
-      sel: Color.fromRGBO(255, 228, 176, .95),
-      glow: Color.fromRGBO(255, 214, 150, 1),
-    ),
   );
 
   static const malam = SkyPal(
@@ -350,35 +241,6 @@ class SkyPal {
     okBg: Color(0xFF1E3A33),
     badBg: Color(0xFF3D2621),
     outer: Color(0xFF0C0A0F),
-    city: CityPal(
-      sky: [Color(0xFF141C3A), Color(0xFF2F3767), Color(0xFF7E5E7A), Color(0xFFD9946B)],
-      sunX: .8,
-      sunY: .24,
-      sunR: 11,
-      sunDisc: Color(0xFFF6E8CB),
-      sunGlow: Color.fromRGBO(214, 204, 255, .5),
-      stars: 1,
-      farDot: 1,
-      far: Color.fromRGBO(70, 74, 120, .55),
-      bodyA: Color(0xFF1E2748),
-      bodyB: Color(0xFF111834),
-      edge: Color.fromRGBO(255, 186, 130, .2),
-      winNew: Color.fromRGBO(64, 80, 128, .6),
-      winKnown: Color.fromRGBO(150, 172, 220, .34),
-      winGrow: Color.fromRGBO(238, 170, 96, .7),
-      winSolid: Color(0xFFF8D27E),
-      winSolidGlow: Color.fromRGBO(248, 210, 126, .38),
-      blink: Color.fromRGBO(255, 214, 128, 1),
-      water: [Color(0xFF3A3A62), Color(0xFF1D2546), Color(0xFF0C1226)],
-      reflB: Color.fromRGBO(8, 12, 30, .5),
-      reflWA: Color.fromRGBO(238, 170, 96, .32),
-      reflWB: Color.fromRGBO(248, 210, 126, .42),
-      path: Color.fromRGBO(232, 226, 255, 1),
-      hline: Color.fromRGBO(255, 200, 150, .5),
-      boat: Color(0xFF0A0F22),
-      sel: Color.fromRGBO(248, 214, 140, .85),
-      glow: Color.fromRGBO(255, 210, 140, 1),
-    ),
   );
 
   static const giok = SkyPal(
@@ -420,35 +282,6 @@ class SkyPal {
     okBg: Color(0xFFE7F4EE),
     badBg: Color(0xFFFDE3D6),
     outer: Color(0xFFD9E4E0),
-    city: CityPal(
-      sky: [Color(0xFF2C5C5E), Color(0xFF5B8C86), Color(0xFFA8C8BC), Color(0xFFE3EDE1)],
-      sunX: .78,
-      sunY: .3,
-      sunR: 14,
-      sunDisc: Color(0xFFFFF7E0),
-      sunGlow: Color.fromRGBO(255, 247, 224, .75),
-      stars: 0,
-      farDot: 0,
-      far: Color.fromRGBO(58, 108, 102, .45),
-      bodyA: Color(0xFF2C5552),
-      bodyB: Color(0xFF1B403D),
-      edge: Color.fromRGBO(255, 255, 255, .3),
-      winNew: Color.fromRGBO(8, 34, 34, .5),
-      winKnown: Color.fromRGBO(196, 232, 220, .6),
-      winGrow: Color(0xFFE39A5C),
-      winSolid: Color(0xFFF6D277),
-      winSolidGlow: Color.fromRGBO(246, 210, 119, .42),
-      blink: Color.fromRGBO(246, 210, 119, 1),
-      water: [Color(0xFFAACABE), Color(0xFF5F9087), Color(0xFF2E5D59)],
-      reflB: Color.fromRGBO(20, 60, 58, .3),
-      reflWA: Color.fromRGBO(236, 184, 108, .4),
-      reflWB: Color.fromRGBO(238, 194, 102, .5),
-      path: Color.fromRGBO(255, 250, 232, 1),
-      hline: Color.fromRGBO(255, 255, 255, .7),
-      boat: Color(0xFF163A3B),
-      sel: Color.fromRGBO(255, 255, 255, .92),
-      glow: Color.fromRGBO(255, 250, 232, 1),
-    ),
   );
 
   static const giokm = SkyPal(
@@ -490,34 +323,5 @@ class SkyPal {
     okBg: Color(0xFF1E3A33),
     badBg: Color(0xFF3D2621),
     outer: Color(0xFF070C0B),
-    city: CityPal(
-      sky: [Color(0xFF081E22), Color(0xFF123A3C), Color(0xFF3F6A62), Color(0xFFC39A6A)],
-      sunX: .8,
-      sunY: .24,
-      sunR: 11,
-      sunDisc: Color(0xFFF4E7C6),
-      sunGlow: Color.fromRGBO(244, 231, 198, .42),
-      stars: 1,
-      farDot: 1,
-      far: Color.fromRGBO(40, 80, 76, .55),
-      bodyA: Color(0xFF173B3C),
-      bodyB: Color(0xFF0B2627),
-      edge: Color.fromRGBO(255, 200, 140, .18),
-      winNew: Color.fromRGBO(40, 80, 80, .55),
-      winKnown: Color.fromRGBO(150, 200, 190, .3),
-      winGrow: Color.fromRGBO(238, 170, 96, .7),
-      winSolid: Color(0xFFF4CF7E),
-      winSolidGlow: Color.fromRGBO(244, 207, 126, .38),
-      blink: Color.fromRGBO(250, 214, 130, 1),
-      water: [Color(0xFF2E4E4C), Color(0xFF143234), Color(0xFF071A1C)],
-      reflB: Color.fromRGBO(4, 16, 18, .5),
-      reflWA: Color.fromRGBO(238, 170, 96, .3),
-      reflWB: Color.fromRGBO(244, 207, 126, .4),
-      path: Color.fromRGBO(230, 240, 222, 1),
-      hline: Color.fromRGBO(255, 210, 160, .45),
-      boat: Color(0xFF04110F),
-      sel: Color.fromRGBO(244, 214, 140, .85),
-      glow: Color.fromRGBO(255, 210, 140, 1),
-    ),
   );
 }

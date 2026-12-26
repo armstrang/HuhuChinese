@@ -4,12 +4,10 @@
     android:height="44dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Outer vivid orange flame -->
     <path
-        android:fillColor="#FF7A00"
-        android:pathData="M12.7,2.1c-0.3,-0.3 -0.8,-0.1 -0.8,0.3c0,2.8 -1.8,4.6 -3.5,6.4C6.6,10.6 5.2,12.5 5.2,15c0,3.8 3.0,6.8 6.8,6.8s6.8,-3.0 6.8,-6.8c0,-3.9 -2.5,-7.6 -6.1,-12.9z" />
-    <!-- Inner bright golden core -->
+        android:fillColor="@color/ws_flame"
+        android:pathData="M12.6 1.7c.5 3.2 2.3 4.7 3.9 6.7 1.5 1.9 2.7 3.9 2.7 6.5a7.2 7.2 0 0 1-14.4 0c0-2.3 1-4.2 2.4-5.7.3 1.5 1 2.3 1.9 2.7-.4-4 .8-7.6 3.5-10.2z" />
     <path
-        android:fillColor="#FFD166"
-        android:pathData="M12.2,9.8c-0.2,-0.2 -0.6,-0.1 -0.6,0.2c0,1.7 -1.1,2.7 -2.0,3.7c-0.9,1.0 -1.5,2.0 -1.5,3.3c0,2.1 1.7,3.8 3.9,3.8s3.9,-1.7 3.9,-3.8c0,-2.3 -1.4,-4.4 -3.7,-7.2z" />
+        android:fillColor="@color/ws_flame_in"
+        android:pathData="M12.2 11.2c.3 1.8 3.2 2.9 3.2 5.7a3.4 3.4 0 0 1-6.8 0c0-2.6 2.8-3.3 3.6-5.7z" />
 </vector>

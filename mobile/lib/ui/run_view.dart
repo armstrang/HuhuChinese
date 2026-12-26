@@ -23,13 +23,14 @@ import 'focus.dart';
 import 'bct_words.dart';
 import 'calm_kit.dart';
 import 'paper.dart' show trainKind;
+import 'flat.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'answer_room.dart';
 import 'live.dart';
 import 'laoshi.dart';
-import 'motion.dart' show HopTarget, lerpD, calmOf, fadeThrough, throughIn, throughOut, topStack;
+import 'motion.dart' show HopTarget, calmOf, fadeThrough, throughIn, throughOut, topStack;
 import 'theme.dart';
 import 'tune.dart';
 import 'widgets.dart';
@@ -76,6 +77,17 @@ Widget qtIcon(String q, Color c, {double size = 22}) {
     ),
   );
 }
+
+/// a quiz type's flat icon, in the settings sheet
+(FShape, Pig) qtFlat(String q) => switch (q) {
+  qMix => (FI.cards, Pig.cin),
+  'f' => (FI.pencil, Pig.och),
+  's' => (FI.wave, Pig.mal),
+  'l' => (FI.ears, Pig.az),
+  'c' => (FI.puzzle, Pig.och),
+  't' => (FI.talk, Pig.cin),
+  _ => (FI.book, Pig.az),
+};
 
 Map<String, (String, String, String)> qtNames() {
   final t = app.t;
@@ -229,7 +241,7 @@ class _RunScreenState extends State<RunScreen> {
     if (r.brk != null) {
       body = _BreakView(r);
     } else if (it == null) {
-      body = m != null ? const SizedBox() : (r.coach != null ? const SizedBox() : _Summary(r));
+      body = const SizedBox();
     } else if (m != null && !m.shown.contains(it.part)) {
       body = _MockPart(r, it.part!);
     } else if (it.k == 'card') {
@@ -272,6 +284,7 @@ class _RunScreenState extends State<RunScreen> {
       );
     }
     if (it == null && r.brk == null && r.coach != null) return LaoshiDone(r);
+    if (it == null && r.brk == null && m == null) return _Summary(r, title: title, mode: widget.mode, controller: _scroll);
     final tabs = !['session'].contains(widget.mode) && !app.inExam;
     // Cards and Quiz: the count sits at the right of the pill row, only the progress line below it
     final trail = (widget.mode == 'card' || widget.mode == 'quiz') && m == null && it != null && r.brk == null;
@@ -819,15 +832,32 @@ class _CardView extends StatelessWidget {
         ],
       ),
     );
+    // no word picture here: only some words have one (Josh, 23 Dec 2026); a chapter's words are seen in its story
     final backFace = _Face(
       scroll: true,
+      over: LevelLine(d),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // no word picture here: only some words have one (Josh, 23 Dec 2026); a chapter's words are seen in its story
-          WordHead(d, hz: 56, py: 20),
-          const SizedBox(height: 8),
-          WordBody(d, mean: 20),
+          FittedBox(fit: BoxFit.scaleDown, child: Hz(d, size: d.h.length > 2 ? 60 : 84, weight: FontWeight.w700, family: F.hz)),
+          const SizedBox(height: 6),
+          Py(d, size: 20, weight: FontWeight.w700),
+          const SizedBox(height: 4),
+          MeanText(app.m(d), size: 20, align: TextAlign.center),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Spk(d.h, pinyin: d.p, size: 40),
+              if (app.canSpeak()) const SizedBox(width: 10),
+              WriteBtn(d.h, pinyin: d.p, meaning: app.m1(d), size: 40),
+            ],
+          ),
+          if (d.z.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Container(height: 1, color: p.line),
+            const SizedBox(height: 14),
+            WordExample(d),
+          ],
         ],
       ),
     );
@@ -888,7 +918,7 @@ class _CardView extends StatelessWidget {
     final (bg, fg) = switch (it.res) {
       'ok' => (p.good.withValues(alpha: .13), p.good),
       'over' => (p.bad.withValues(alpha: .12), p.bad),
-      _ => (p.fgA(.06), p.soft),
+      _ => (p.fgA(.06), p.fg),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -900,7 +930,7 @@ class _CardView extends StatelessWidget {
             decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
             child: Rich(
               msg,
-              style: F.s(13.5, w: FontWeight.w700, c: fg, h: 1.4),
+              style: F.s(16, w: FontWeight.w600, c: fg, h: 1.4),
             ),
           ),
         ),
@@ -967,7 +997,10 @@ class CardPage extends StatelessWidget {
 class _Face extends StatelessWidget {
   final Widget child;
   final bool scroll;
-  const _Face({required this.child, this.scroll = false});
+
+  /// a small line in the top corner, over the middle of the card
+  final Widget? over;
+  const _Face({required this.child, this.scroll = false, this.over});
   @override
   Widget build(BuildContext context) => Glass(
     solid: true,
@@ -975,13 +1008,21 @@ class _Face extends StatelessWidget {
     padding: const EdgeInsets.all(22),
     // the back: centred in the card when it is short, scrolling when it is long (no empty half below the words)
     child: scroll
-        ? LayoutBuilder(
-            builder: (c, bc) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: bc.maxHeight),
-                child: Align(alignment: Alignment.centerLeft, child: child),
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (over != null) Align(alignment: Alignment.centerRight, child: over),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (c, bc) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: bc.maxHeight),
+                      child: Center(child: child),
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           )
         : child,
   );
@@ -1252,7 +1293,7 @@ class _BigBtn extends StatelessWidget {
 
 /// an answer option (v14, prototype): a paper row (or a tile of the 2×2 grid). Judged: the right one turns green with a
 /// ring of light growing out of it and a 对 seal stamped on it when it was the learner's pick; the wrong pick turns
-/// red, shakes and gets a 错 seal; the rest step back ([dim]).
+/// red, shakes and gets a cross; the rest step back ([dim]).
 class OptBtn extends StatefulWidget {
   final int n;
   final Widget label;
@@ -1323,7 +1364,7 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
     final Color? fill = state == true ? s.okBg : (state == false ? s.badBg : (widget.selected ? s.pc : null));
     final Color? border = state == true ? p.good : (state == false ? p.bad : null);
     final r = widget.tile ? 22.0 : 18.0;
-    final stamp = state == null || !widget.picked ? null : _Stamp(ok: state, t: _a, size: widget.tile ? 32 : 40);
+    final stamp = state == null ? null : _Mark(ok: state, t: _a, word: !widget.tile && MediaQuery.textScalerOf(context).scale(1) <= 1.25);
     final inkC = state == true ? p.good : (state == false ? p.bad : null);
     final label = inkC == null
         ? widget.label
@@ -1341,7 +1382,7 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
             child: Row(
               children: [
                 Expanded(child: AnsText(child: label)),
-                if (stamp != null) const SizedBox(width: 44),
+                if (stamp != null) ...[const SizedBox(width: 10), stamp],
               ],
             ),
           );
@@ -1382,16 +1423,6 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
           radius: r,
           color: fill,
           padding: widget.tile ? const EdgeInsets.all(10) : EdgeInsets.symmetric(horizontal: 18, vertical: (AnsRoom.of(context) ?? 64) < 64 ? 11 : 17),
-          shadow: state == true && widget.picked
-              ? sh([
-                  BoxShadow(
-                    color: p.good.withValues(alpha: .35),
-                    offset: const Offset(0, 16),
-                    blurRadius: 30,
-                    spreadRadius: -14,
-                  ),
-                ])
-              : null,
           child: content,
         ),
         if (border != null)
@@ -1405,13 +1436,7 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
               ),
             ),
           ),
-        if (stamp != null)
-          Positioned(
-            right: widget.tile ? 8 : 10,
-            top: widget.tile ? 8 : 0,
-            bottom: widget.tile ? null : 0,
-            child: Center(child: stamp),
-          ),
+        if (stamp != null && widget.tile) Positioned(right: 9, top: 9, child: stamp),
       ],
     );
     final judgedHint = state == null ? null : (state ? app.t.ok : app.t.ng);
@@ -1447,76 +1472,37 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
   }
 }
 
-/// the seal stamped on a judged pick: 对 (green) or 错 (red), pressed down from big and turned, settling askew
-class _Stamp extends StatelessWidget {
-  final bool ok;
+/// what a judged answer is: "right" and a round tick, "your pick" and a round cross; it comes in with a small spring
+class _Mark extends StatelessWidget {
+  final bool ok, word;
   final Animation<double> t;
-  final double size;
-  const _Stamp({required this.ok, required this.t, this.size = 40});
+  const _Mark({required this.ok, required this.t, required this.word});
   @override
   Widget build(BuildContext context) {
-    final seal = Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: ok ? const Color(0xFF2F7A55) : const Color(0xFFB4321F),
-        borderRadius: BorderRadius.circular(size * .2),
-        border: Border.all(color: Colors.white.withValues(alpha: .4), width: 1.5),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        ok ? '对' : '错',
-        textScaler: TextScaler.noScaling,
-        style: F.s(size * .62, family: F.brush, c: const Color(0xFFF6F1EA), h: 1),
-      ),
-    );
-    final stamped = AnimatedBuilder(
+    final p = Th.pal(context);
+    final c = ok ? p.good : p.bad;
+    final dot = AnimatedBuilder(
       animation: t,
-      child: seal,
-      builder: (c, child) {
-        final v = (t.value / .5).clamp(0.0, 1.0);
-        if (v >= 1) return Transform.rotate(angle: -.122, child: child);
-        // 0 → .55: from ×2.1 at −22° down to ×.9 at −5°; then ×1 at −7°
-        final double sc, an, op;
-        if (v < .55) {
-          final k = Curves.easeOut.transform(v / .55);
-          sc = lerpD(2.1, .9, k);
-          an = lerpD(-.384, -.087, k);
-          op = k;
-        } else {
-          final k = Curves.easeOut.transform((v - .55) / .45);
-          sc = lerpD(.9, 1, k);
-          an = lerpD(-.087, -.122, k);
-          op = 1;
-        }
-        return Opacity(
-          opacity: op,
-          child: Transform.rotate(
-            angle: an,
-            child: Transform.scale(scale: sc, child: child),
-          ),
-        );
-      },
+      child: Container(
+        width: 26,
+        height: 26,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+        child: Icon2(ok ? I.check : I.close, size: 14, color: p.cardC, width: 3.2),
+      ),
+      builder: (_, child) => Transform.scale(scale: Curves.easeOutBack.transform((t.value / .35).clamp(0.0, 1.0)), child: child),
     );
-    if (!app.zhAid) return stamped;
-    // HSK 1–2: what the seal says, in words under it (UI/UX audit, Dec 2026)
-    final p = Th.of(context).p;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        stamped,
-        const SizedBox(height: 3),
-        FadeTransition(
-          opacity: t.drive(CurveTween(curve: const Interval(.3, .6))),
-          child: Text(
-            ok ? app.t.zhOk : app.t.zhNg,
-            maxLines: 1,
-            textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
-            style: F.s(11.5, w: FontWeight.w700, c: ok ? p.good : p.bad, h: 1.1),
-          ),
-        ),
-      ],
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (word) ...[
+            Text(ok ? app.flat.rightS : app.flat.yourPick, maxLines: 1, style: F.s(14, w: FontWeight.w700, c: c)),
+            const SizedBox(width: 8),
+          ],
+          dot,
+        ],
+      ),
     );
   }
 }
-

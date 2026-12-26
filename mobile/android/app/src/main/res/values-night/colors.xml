@@ -1,27 +1,33 @@
 <resources>
     <color name="mm_bg">#141119</color>
-    <!-- v1.4 word widget: "Kertas" (paper) by day, "Malam" (night) in dark mode -->
-    <color name="ww_card">#E01B1830</color>
-    <color name="ww_line">#1AFFFFFF</color>
-    <color name="ww_fg">#FFF2EEE8</color>
-    <color name="ww_soft">#FFA9A3B4</color>
+    <!-- the widgets (flat design, 27 Dec 2026): the word card -->
+    <color name="ww_card">#FF221C27</color>
+    <color name="ww_line">#FF3A3240</color>
+    <color name="ww_fg">#FFF5EEE9</color>
+    <color name="ww_soft">#FFB9ADB4</color>
     <color name="ww_han">#FFF6EFE3</color>
-    <color name="ww_btn">#14FFFFFF</color>
-    <color name="ww_btn_on">#FFE8C27A</color>
-    <color name="ww_btn_on_fg">#FF1A1424</color>
-    <color name="ww_seal">#FFC2452F</color>
-    <color name="ww_seal_fg">#FFFBEEDD</color>
-    <!-- v14 realm widget: the night painting -->
-    <color name="wr_sky1">#FF0D1227</color>
-    <color name="wr_sky2">#FF262041</color>
-    <color name="wr_sky3">#FF4D3450</color>
-    <color name="wr_far">#993B3255</color>
-    <color name="wr_near">#FF120E1A</color>
-    <color name="wr_fg">#FFF7EDE8</color>
-    <color name="wr_soft">#FFC9BBC6</color>
-    <color name="wr_gold">#FFF2CC74</color>
-    <color name="wr_track">#40FFFFFF</color>
-    <!-- v14 · 100 %: Start in the theme's accent (terracotta by day, peach at night), as in the app -->
-    <color name="wr_go">#FFF2A68C</color>
-    <color name="wr_go_fg">#FF1B1830</color>
+    <color name="ww_btn">#FF342C3A</color>
+    <color name="ww_btn_on">#FFFFF6EA</color>
+    <color name="ww_btn_on_fg">#FF7E2A20</color>
+    <color name="ww_seal">#FFB34432</color>
+    <color name="ww_seal_fg">#FFFFF6EA</color>
+    <!-- the scenery (flat_pal.dart: malam) and what is written on it -->
+    <color name="wr_sky1">#FF101630</color>
+    <color name="wr_sky2">#FF33264F</color>
+    <color name="wr_sky3">#FF4A3454</color>
+    <color name="wr_far">#FF4B3F74</color>
+    <color name="wr_near">#FF3B3060</color>
+    <color name="wr_ground">#FF7E2A20</color>
+    <color name="wr_fg">#FFF5EEE9</color>
+    <color name="wr_ink">#FF231917</color>
+    <color name="wr_on">#FFFFFFFF</color>
+    <color name="wr_cream">#FFFFF6EA</color>
+    <!-- the days in a row -->
+    <color name="ws_on">#FFF5907B</color>
+    <color name="ws_on_fg">#FF2A1512</color>
+    <color name="ws_off">#FF3D3542</color>
+    <color name="ws_rest">#FF8DBBF0</color>
+    <color name="ws_flame">#FFBF3B27</color>
+    <color name="ws_flame_in">#FFF6B65A</color>
+    <color name="ws_flame_off">#FF7C6F7C</color>
 </resources>
