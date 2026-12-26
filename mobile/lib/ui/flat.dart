@@ -130,7 +130,7 @@ class _FlatP extends CustomPainter {
   '看' || '图' || '景' => (FI.image, Pig.az),
   '路' || '山' || '章' => (FI.peak, Pig.cin),
   '秘' || '难' || '策' => (FI.bulb, Pig.och),
-  '云' => (FI.cloud, Pig.az),
+  '云' => (FI.doc, Pig.az),
   '好' || '志' => (FI.flag, Pig.cin),
   '休' || '静' => (FI.moon, Pig.az),
   _ => null,

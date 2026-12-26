@@ -242,13 +242,9 @@ class _LiveFitState extends State<LiveFit> {
 
   Widget _ask(Color bg, {bool inside = false, double top = 26}) => widget.boxed
       ? Glass(solid: true, radius: 28, padding: const EdgeInsets.fromLTRB(20, 22, 20, 22), child: widget.prompt)
-      // a soft light of paper behind it keeps it readable on every painting
-      : CustomPaint(
-          painter: PaperLight(bg, inside: inside),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(widget.near ? 4 : 0, inside ? 26 : top, widget.near ? 4 : 0, widget.near ? 12 : (inside ? 26 : top)),
-            child: widget.prompt,
-          ),
+      : Padding(
+          padding: EdgeInsets.fromLTRB(widget.near ? 4 : 0, inside ? 26 : top, widget.near ? 4 : 0, widget.near ? 12 : (inside ? 26 : top)),
+          child: widget.prompt,
         );
 
   @override
@@ -352,38 +348,6 @@ class LiveSheet extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// a soft oval of the page's own colour behind words written on the painting: no edge, no card
-class PaperLight extends CustomPainter {
-  final Color c;
-
-  /// it ends inside its box (a pane that cuts what stands over its edge)
-  final bool inside;
-  const PaperLight(this.c, {this.inside = false});
-  @override
-  void paint(Canvas canvas, Size s) {
-    // (a wide screen: a smaller oval, so it stays a light and never looks like a cloud)
-    final w = s.width * (inside || s.width > 460 ? .5 : .62), h = s.height * (inside ? .5 : .74);
-    if (w <= 0 || h <= 0) return;
-    canvas
-      ..save()
-      ..translate(s.width / 2, s.height / 2)
-      ..scale(1, h / w);
-    canvas.drawCircle(
-      Offset.zero,
-      w,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [c, c.withValues(alpha: .9), c.withValues(alpha: .55), c.withValues(alpha: 0)],
-          stops: const [0, .5, .72, 1],
-        ).createShader(Rect.fromCircle(center: Offset.zero, radius: w)),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(PaperLight o) => o.c != c || o.inside != inside;
 }
 
 /// tests switch the quiz's own way on off (a timer would answer for them)

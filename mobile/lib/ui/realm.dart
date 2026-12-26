@@ -305,7 +305,7 @@ class RealmBar extends StatelessWidget {
     final st = app.memo('stageL@$sr', () => lm.stage(sr));
     final lc = rcol(context, sr);
     final i = st?.i ?? 0;
-    final pct = st == null ? 0 : ((st.share / .8).clamp(0, 1) * 100).round();
+    final pct = st == null ? 0 : (st.share.clamp(0, 1) * 100).floor();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

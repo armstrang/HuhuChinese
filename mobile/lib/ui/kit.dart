@@ -194,6 +194,33 @@ class GoBtn extends StatelessWidget {
   }
 }
 
+/// deleting: never the look of a main button (its red is the HSK world's own): white paper, red words, a red edge
+class DangerBtn extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+  const DangerBtn({super.key, required this.label, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    return Press(
+      onTap: onTap,
+      scale: .97,
+      label: label,
+      child: Container(
+        height: 54,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: p.cardC,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: p.bad, width: 1.6),
+        ),
+        child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: F.s(17, w: FontWeight.w700, c: p.bad))),
+      ),
+    );
+  }
+}
+
 /// a soft button in the theme's container colour
 class Tonal extends StatelessWidget {
   final String label;

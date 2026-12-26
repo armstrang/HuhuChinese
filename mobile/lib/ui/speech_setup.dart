@@ -9,7 +9,6 @@ import '../app/native.dart';
 import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
-import 'live.dart' show PaperLight;
 import 'theme.dart';
 import 'word_ui.dart' show openTtsGuide;
 
@@ -122,8 +121,7 @@ class SpeechGate extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Center(
-                child: CustomPaint(
-                  painter: PaperLight(p.bg),
+                child: SizedBox(
                   child: SizedBox(
                   width: 340,
                   child: Column(

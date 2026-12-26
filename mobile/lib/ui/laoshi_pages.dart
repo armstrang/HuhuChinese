@@ -1261,8 +1261,8 @@ class LaoshiDone extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CustomPaint(
-                  painter: PaperLight(p.bg),
+                SizedBox(
+                  width: double.infinity,
                   child: Column(
                     children: [
                       const _HuhuFace(112),

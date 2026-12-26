@@ -24,7 +24,6 @@ import '../calm_kit.dart';
 import '../gram_kit.dart' show gramName;
 import '../kit.dart' show Hit48, Paper;
 import '../answer_room.dart';
-import '../live.dart' show PaperLight;
 import '../../app/grammar.dart' show GPoint;
 import '../theme.dart';
 import '../motion.dart' show calmOf, fadeThrough, throughIn, throughOut, topStack;
@@ -1171,9 +1170,9 @@ class StageScreenState extends State<StageScreen> {
     );
     final askIsHan = q.ask.runes.any((r) => isHan(String.fromCharCode(r)));
     return [
-      // the question stands on the page itself; where the painting shows through, a light of paper is behind it
-      CustomPaint(
-        painter: PaperLight(p.bg),
+      // the question stands on the pale sky itself
+      SizedBox(
+        width: double.infinity,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(4, 12, 4, 20),
           child: Column(

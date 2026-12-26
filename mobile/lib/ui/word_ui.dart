@@ -616,9 +616,9 @@ class _BigMicState extends State<BigMic> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final th = Th.themeOf(context);
-    final c = th.acc;
+    final c = th.p.sky.btn;
     final busy = widget.busy;
-    final on = c == th.p.sky.primary ? th.p.sky.onPrimary : Pal.on(c);
+    final on = th.p.sky.onBtn;
     final stopC = Color.lerp(c, th.p.bad, .55)!;
     return Semantics(
       button: true,
@@ -643,16 +643,6 @@ class _BigMicState extends State<BigMic> with TickerProviderStateMixin {
                   decoration: BoxDecoration(
                     color: col,
                     borderRadius: BorderRadius.circular(44),
-                    boxShadow: th.low
-                        ? null
-                        : sh([
-                            BoxShadow(
-                              color: col.withValues(alpha: .5),
-                              offset: const Offset(0, 12),
-                              blurRadius: 28,
-                              spreadRadius: -10,
-                            ),
-                          ]),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: OverflowBox(

@@ -19,6 +19,8 @@ import '../app/syllabus.dart';
 import '../app/talk/nlu.dart' show TalkNlu;
 import '../app/voice_pack.dart';
 import '../app/haptics.dart';
+import 'focus.dart' show Capsule;
+import 'hskk.dart' show TalkList, talksDone;
 import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
@@ -416,6 +418,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     final bottom = MediaQuery.paddingOf(context).bottom;
     final sc = _active;
     final ses = _session;
+    if (sc == null || ses == null) return _picker(th, c, bottom);
 
     return SafeArea(
       bottom: false,
@@ -444,13 +447,12 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                           Semantics(
                             header: true,
                             child: Text(
-                              sc == null ? c.dailyTitle : sc.titleIn(app.lang),
+                              sc.titleIn(app.lang),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: F.s(21, w: FontWeight.w800, c: skyInkOf(context).fg, ls: -.4),
                             ),
                           ),
-                          if (sc != null && ses != null)
                             Text(
                               'HSK ${sc.level} · ${sc.roleIn(app.lang)} · ${c.dailyTurnBadge(math.min(ses.turnIndex + 1, sc.turns.length), sc.turns.length)}',
                               style: F.s(12.5, c: skyInkOf(context).soft),
@@ -458,7 +460,6 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                         ],
                       ),
                     ),
-                    if (sc != null)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
@@ -470,9 +471,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                   ],
                 ),
               ),
-              if (sc == null || ses == null)
-                Expanded(child: _picker(th, c, bottom))
-              else ...[
+              ...[
                 Expanded(
                   child: ListView(
                     controller: _scroll,
@@ -522,22 +521,29 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
   Widget _picker(Th th, SpeakingCopy c, double bottom) {
     final p = th.p;
     final list = _bank?.byLevel(_lv) ?? const <DailyScenario>[];
-    return ListView(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, 98 + bottom),
+    final done = talksDone(_lv);
+    return ScenePage(
+      gap: 40,
+      end: 98 + bottom,
+      head: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Capsule(title: c.dailyTitle, onBack: _back),
+          const SizedBox(height: 8),
+          SegPill(
+            wide: true,
+            height: 48,
+            items: [for (var lv = 1; lv <= 6; lv++) '$lv'],
+            selected: _lv - 1,
+            label: 'HSK',
+            onSelect: (i) {
+              Hx.tick();
+              setState(() => _lv = i + 1);
+            },
+          ),
+        ],
+      ),
       children: [
-        SegPill(
-          wide: true,
-          height: 48,
-          onSky: true,
-          items: [for (var lv = 1; lv <= 6; lv++) '$lv'],
-          selected: _lv - 1,
-          label: 'HSK',
-          onSelect: (i) {
-            Hx.tick();
-            setState(() => _lv = i + 1);
-          },
-        ),
-        const SizedBox(height: 14),
         if (_loading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 48),
@@ -548,10 +554,10 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
             padding: const EdgeInsets.symmetric(vertical: 36),
             child: Text(c.dailyLoadErr, textAlign: TextAlign.center, style: F.s(16, c: p.soft)),
           )
-        else
-          CalmList([
-            for (final s in list) CalmRow(title: s.titleIn(app.lang), sub: s.roleIn(app.lang), onTap: () => _startScenario(s)),
-          ]),
+        else ...[
+          CalmH(app.flat.doneOf(list.where((s) => done.contains(s.id)).length, list.length)),
+          TalkList(list: list, done: done, onTap: _startScenario),
+        ],
       ],
     );
   }

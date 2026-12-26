@@ -10,13 +10,15 @@ import '../app/app.dart';
 import '../app/bct_rank.dart';
 import '../app/hskk.dart' show hkPaper;
 import '../app/paper.dart' show paperShape;
-import 'hskk.dart' show hkMockMin, hkKindShort;
+import 'hskk.dart' show hkMockMin, hkKindShort, hkIcon;
 import 'motion.dart' show fadeThroughFlat, throughIn, throughOut, topStack;
 import '../engine/learn.dart';
 import '../i18n/l10.dart';
+import 'bct_stats.dart' show rankMeaning;
 import 'bct_tower.dart' show openRankPath;
 import 'exam_date.dart' show bctExamPill, openBctExamSheet;
 import 'calm_kit.dart';
+import 'flat.dart';
 import 'glass.dart';
 import 'huhu_tour_overlay.dart';
 import 'icons.dart';
@@ -44,8 +46,7 @@ class _ExamScreenState extends State<ExamScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
+    Th.of(context);
     final t = app.t;
     final lm = app.lm;
     if (_top != app.scrollTop) {
@@ -54,13 +55,7 @@ class _ExamScreenState extends State<ExamScreen> {
         if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
       });
     }
-    final bottom = lowRoom(context) ? 16.0 : MediaQuery.paddingOf(context).bottom + 10 + 64 + 18;
     // the last written simulation at this level, and the last HSKK mock
-    final hsk = [
-      for (final m in lm.mocks)
-        if (m.length > 3 && m[1] == app.level) m,
-    ];
-    final hskLast = hsk.isEmpty ? null : '${hsk.last[2]}/${hsk.last[3]}';
     final hk = app.spkLog.mocks;
     final hasBct = (app.lm.bct?.of('a').length ?? 0) >= 70 || (app.lm.bct?.of('b').length ?? 0) >= 150;
     // the latest results of both mock tests together, newest first
@@ -69,146 +64,89 @@ class _ExamScreenState extends State<ExamScreen> {
         if (m.length > 3)
           (
             at: m[0] as num,
-            name: m[1] >= 101 ? (m[1] == 101 ? t.exBctA : t.exBctB) : '${t.exHsk} · HSK ${m[1]}',
+            name: m[1] >= 101 ? (m[1] == 101 ? t.exBctA : t.exBctB) : '${t.exHsk} HSK ${m[1]}',
             score: '${m[2]}/${m[3]}',
           ),
       for (final m in hk)
-        (at: m[0] as num, name: '${t.exHskk} · ${_hkName((m[1] as num).toInt())}', score: '${m[2]}/100'),
+        (at: m[0] as num, name: '${t.exHskk} ${_hkName((m[1] as num).toInt())}', score: '${m[2]}/100'),
     ]..sort((a, b) => b.at.compareTo(a.at));
-    final hskCard = _ExamCard(
-      seal: '考',
-      tone: Pastel.sky,
-      title: t.exHsk,
-      sub: '${t.exHskD} · HSK ${app.level}',
-      foot: hskLast == null ? t.exNone : t.hkLast(hskLast),
-      onTap: () {
-        app.mockMode = true;
-        app.mockPick = 'hsk';
-        app.go('quiz');
-      },
-    );
-    final bctCard = _ExamCard(
-      seal: '商',
-      tone: Pastel.mint,
-      title: t.exBct,
-      sub: t.exBctD,
-      foot: _bctLast() ?? t.exNone,
-      onTap: () {
-        app.mockMode = true;
-        app.mockPick = 'bct';
-        app.mockSec = null;
-        app.go('quiz');
-      },
-    );
+    void hsk() {
+      app.mockMode = true;
+      app.mockPick = 'hsk';
+      app.go('quiz');
+    }
+
+    void bct() {
+      app.mockMode = true;
+      app.mockPick = 'bct';
+      app.mockSec = null;
+      app.go('quiz');
+    }
+
     final hskWorld = !app.bctMode;
-    // HSK world (Josh, alpha-64): one pill picks the test, the hero under it changes; BCT world: its own hero
-    final Widget? hero = hskWorld
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SegPill(
-                wide: true,
-                height: 48,
-                items: ['HSK', 'HSKK', t.btT],
-                selected: _exTab,
-                label: t.exPick,
-                onSelect: (i) => setState(() => _exTab = i),
-              ),
-              const SizedBox(height: 12),
-              AnimatedSwitcher(
-                duration: throughIn(context),
-                reverseDuration: throughOut(context),
-                layoutBuilder: topStack,
-                transitionBuilder: fadeThroughFlat,
-                child: KeyedSubtree(
-                  key: ValueKey(_exTab),
-                  child: switch (_exTab) {
-                    1 => const _HskkHero(),
-                    2 => const _BreakHero(),
-                    _ => app.level <= 6 ? _MockHero(onStart: hskCard.onTap!) : hskCard,
-                  },
-                ),
-              ),
-            ],
-          )
-        : (hasBct ? _BctHero(onStart: bctCard.onTap!) : null);
-    // v14 · hidup: the HSK side gets the progress card (solid words by week, simulations, accuracy by day)
-    final Widget? chart = hskWorld ? const _ProgressCard() : (hasBct ? const _BctProgressCard() : null);
-    final cards = <Widget>[
-      if (hero != null) HuhuTourAnchor(id: 'exam.hero', child: hero),
-      if (chart != null) HuhuTourAnchor(id: 'exam.chart', child: chart),
-      if (!hskWorld) ...[if (hasBct) const _RankCard(), if (!hasBct) bctCard],
-    ];
-    return SafeArea(
-      bottom: false,
-      child: SingleChildScrollView(
-        controller: _scroll,
-        padding: EdgeInsets.fromLTRB(16, lowRoom(context) ? 10 : 30, 16, bottom),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ScreenTitle(title: hskWorld ? t.exTitle : t.exTitleBct, sub: hskWorld ? null : t.exSubBct),
-                const SizedBox(height: 16),
-                for (var i = 0; i < cards.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 12),
-                  Rise(math.min(4, i + 1), child: cards[i]),
-                ],
-                if (recent.isNotEmpty) ...[
-                  SecTitle(t.exHist),
-                  Paper(
-                    radius: 22,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < recent.length && i < 5; i++) ...[
-                          if (i > 0) Divider(height: 1, thickness: 1, color: p.line),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        recent[i].name,
-                                        style: F.s(14.5, w: FontWeight.w600, c: p.fg),
-                                      ),
-                                      Text(app.dateS(app.tDate(recent[i].at)), style: F.s(12.5, c: p.mute)),
-                                    ],
-                                  ),
-                                ),
-                                Text(
-                                  recent[i].score,
-                                  style: F.s(17, w: FontWeight.w300, c: p.fg, feat: F.tab),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ],
+    // HSK world (Josh, alpha-64): one pill picks the test, the ground under it changes; BCT world: its own
+    final (Widget ground, List<Widget> sheet) = hskWorld
+        ? switch (_exTab) {
+            1 => (const _HskkHero(), const [_HskkParts()]),
+            2 => (const _BreakHero(), const [_BreakParts()]),
+            _ => (_MockHero(onStart: hsk), const [_AbilityCard()]),
+          }
+        : (_BctHero(onStart: bct), [if (hasBct) const _BctProgressCard(), const _RankCard(), const _BctParts()]);
+    return ScenePage(
+      controller: _scroll,
+      mark: hskWorld ? 'hall' : 'bank',
+      gap: 46,
+      end: lowRoom(context) ? 16 : MediaQuery.paddingOf(context).bottom + 84,
+      head: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, child: ScreenTitle(title: hskWorld ? t.exTitle : t.exTitleBct))),
+          if (hskWorld) ...[
+            const SizedBox(height: 6),
+            SegPill(
+              wide: true,
+              height: 48,
+              items: ['HSK', 'HSKK', t.btT],
+              selected: _exTab,
+              label: t.exPick,
+              onSelect: (i) => setState(() => _exTab = i),
             ),
+          ],
+        ],
+      ),
+      ground: HuhuTourAnchor(
+        id: 'exam.hero',
+        child: Rise(
+          1,
+          child: AnimatedSwitcher(
+            duration: throughIn(context),
+            reverseDuration: throughOut(context),
+            layoutBuilder: topStack,
+            transitionBuilder: fadeThroughFlat,
+            child: KeyedSubtree(key: ValueKey(hskWorld ? _exTab : -1), child: ground),
           ),
         ),
       ),
+      children: [
+        HuhuTourAnchor(
+          id: 'exam.chart',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, w) in sheet.indexed) ...[if (i > 0) const SizedBox(height: 10), w],
+            ],
+          ),
+        ),
+        if (recent.isNotEmpty) ...[
+          CalmH(t.exHist),
+          CalmList([
+            for (var i = 0; i < recent.length && i < 5; i++)
+              CalmRow(title: recent[i].name, sub: app.dateS(app.tDate(recent[i].at)), end: recent[i].score),
+          ]),
+        ],
+      ],
     );
   }
-}
-
-/// the latest BCT result, A or B
-String? _bctLast() {
-  final x = [
-    for (final m in app.lm.mocks)
-      if (m.length > 3 && m[1] >= 101) m,
-  ]..sort((a, b) => (a[0] as num).compareTo(b[0] as num));
-  return x.isEmpty ? null : app.t.hkLast('${x.last[2]}/${x.last[3]}');
 }
 
 String _hkName(int lv) => switch (lv) {
@@ -217,142 +155,113 @@ String _hkName(int lv) => switch (lv) {
   _ => app.t.hkL3,
 };
 
-/// a test on paper (prototype): its hanzi on a pastel square, its name and line, a lock or a chevron, and under it,
-/// when given, a bar with its two ends written
-class _ExamCard extends StatelessWidget {
-  final String seal, title, sub;
-  final String? foot;
-  final Pastel tone;
-  final VoidCallback? onTap;
-  final bool locked;
-  final double? bar;
-  final (String, String)? ends;
-  final Color? barColor;
-  const _ExamCard({
-    required this.seal,
-    required this.tone,
-    required this.title,
-    required this.sub,
-    this.foot,
-    this.onTap,
-    this.locked = false,
-    this.bar,
-    this.ends,
-    this.barColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    final (bg, ink) = pastelOf(p, tone);
-    return Press(
-      onTap: onTap,
-      scale: .97,
-      ripple: 24,
-      label: '$title. $sub${foot != null ? '. $foot' : ''}',
-      child: Paper(
-        radius: 24,
-        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
-                  alignment: Alignment.center,
-                  child: Text(
-                    seal,
-                    textScaler: TextScaler.noScaling,
-                    style: F.s(18, family: F.hz, c: ink, w: FontWeight.w700, h: 1),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: F.s(15.5, w: FontWeight.w600, c: p.fg),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(sub, style: F.s(12.5, c: p.soft, h: 1.35)),
-                      if (foot != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          foot!,
-                          style: F.s(12, w: FontWeight.w600, c: p.mute),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
-                if (onTap != null || locked)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Icon2(locked ? I.lock : I.chevRight, size: 16, color: p.mute, width: 2.2),
-                  ),
-              ],
-            ),
-            if (bar != null) ...[
-              const SizedBox(height: 14),
-              FillBar(value: bar!, height: 7, color: barColor),
-              if (ends != null) ...[
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Text(
-                      ends!.$1,
-                      style: F.s(12, c: p.soft, feat: F.tab),
-                    ),
-                    const Spacer(),
-                    Text(
-                      ends!.$2,
-                      style: F.s(12, c: p.soft, feat: F.tab),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// the breakthrough (雷劫): when it opens (圆满, 80 %) and where the realm stands now; the realm sheet holds the tests
 int _exTab = 0; // the Ujian pill, kept while the app runs (not stored)
 
-/// the BCT rank exam: its paper and its words, as a bar of the words
+/// the BCT rank exam: its paper and its words
 class _RankCard extends StatelessWidget {
   const _RankCard();
   @override
   Widget build(BuildContext context) {
+    final p = Th.pal(context);
     final t = app.t;
     final i = app.bctInfo;
-    if (i.top) {
-      return _ExamCard(seal: '升', tone: Pastel.sky, title: t.exRankTop, sub: t.brTop);
-    }
+    if (i.top) return CalmList([CalmRow(han: '升', title: t.exRankTop, sub: t.brTop)]);
     final next = i.rank + 1;
     final need = BctRank.thr[next];
     final book = BctRank.paper[next].isEmpty ? 'a' : BctRank.paper[next];
     final cut = (BctRank.cut[math.max(1, next)] * 100).round();
-    return _ExamCard(
-      seal: '升',
-      tone: Pastel.sky,
-      title: t.exRankT(BctRank.names[next]),
-      sub: t.exRankNeed(app.fmt(need), book.toUpperCase(), cut),
-      locked: i.solid < need,
-      bar: (i.solid / math.max(1, need)).clamp(0.0, 1.0),
-      barColor: bctSeal[0],
-      ends: (t.bwCount(app.fmt(i.solid)), t.bwCount(app.fmt(need))),
-      onTap: () => openRankPath(context),
+    return CalmList([
+      CalmRow(
+        han: '升',
+        title: t.exRankT(rankMeaning(next)),
+        sub: t.exRankNeed(app.fmt(need), book.toUpperCase(), cut),
+        trailing: i.solid < need ? Icon2(I.lock, size: 17, color: p.soft, width: 2.2) : null,
+        onTap: () => openRankPath(context),
+      ),
+    ]);
+  }
+}
+
+/// the parts of a paper as rows: an icon, the name, how much, and how ready this skill is as a bar in its own colour
+class _PartRows extends StatelessWidget {
+  final List<(FShape, Pig, String, String, double?)> rows;
+  final String? foot;
+  const _PartRows(this.rows, {this.foot});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return CalmList([
+      for (final (ic, pig, n, q, v) in rows)
+        MergeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 11, 16, 11),
+            child: Row(
+              children: [
+                FlatIcon(ic, pig: pig, size: 28),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(child: Text(n, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.3))),
+                          const SizedBox(width: 10),
+                          Text(q, style: F.s(14, c: p.soft, feat: F.tab)),
+                        ],
+                      ),
+                      if (v != null) ...[
+                        const SizedBox(height: 6),
+                        ExcludeSemantics(child: FillBar(value: v, color: pigOf(p, pig).$1, height: 5)),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      if (foot != null)
+        Padding(padding: const EdgeInsets.fromLTRB(16, 11, 16, 12), child: Text(foot!, style: F.s(14, w: FontWeight.w600, c: p.fg, h: 1.35))),
+    ]);
+  }
+}
+
+(FShape, Pig) _secIcon(String k) => switch (k) {
+  'listen' => (FI.ears, Pig.mal),
+  'read' => (FI.book, Pig.az),
+  _ => (FI.pencil, Pig.och),
+};
+
+/// what stands on the ground of each test: a small line with its value, the name, how long it is, the button(s)
+class _TestHead extends StatelessWidget {
+  final String meta, title, sub;
+  final String? value;
+  final Widget? more;
+  final Widget button;
+  const _TestHead({required this.meta, this.value, required this.title, required this.sub, this.more, required this.button});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    final st = F.s(14, w: FontWeight.w600, c: p.fg, h: 1.3);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(meta, style: st)),
+            if (value != null) Text(value!, style: st.copyWith(fontFeatures: F.tab)),
+          ],
+        ),
+        const SizedBox(height: 3),
+        Semantics(header: true, child: Text(title, style: F.s(25, w: FontWeight.w700, c: p.fg, h: 1.2, ls: -.3))),
+        const SizedBox(height: 2),
+        Text(sub, style: F.s(14, c: p.soft, h: 1.4)),
+        ?more,
+        const SizedBox(height: 14),
+        button,
+      ],
     );
   }
 }
@@ -406,7 +315,7 @@ class _BctProgressCardState extends State<_BctProgressCard> {
             : TrendChart(
                 values: mk,
                 labels: [for (final m in mocks) app.dateS(app.tDate(m[0] as num))],
-                color: bctSeal[0],
+                color: p.sky.primary,
                 pass: cut.toDouble(),
                 passLabel: t.exRankLine(cut),
                 maxY: 100,
@@ -435,11 +344,10 @@ class _BctProgressCardState extends State<_BctProgressCard> {
             ? t.brTop
             : i.waitExam
             ? t.brExam(i.examBook.toUpperCase())
-            : t.prgRankLine(app.fmt(i.toNext), BctRank.names[next]);
+            : t.prgRankLine(app.fmt(i.toNext), rankMeaning(next));
     }
     return Paper(
-      radius: 26,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -542,7 +450,7 @@ class _RankPillars extends StatelessWidget {
                                   widthFactor: 1,
                                   child: ColoredBox(
                                     color: r < i.rank
-                                        ? bctSeal[0]
+                                        ? p.sky.primary
                                         : r == i.rank
                                         ? th.acc
                                         : th.acc.withValues(alpha: .4),
@@ -555,11 +463,7 @@ class _RankPillars extends StatelessWidget {
                         const SizedBox(height: 6),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
-                            BctRank.names[r],
-                            maxLines: 1,
-                            style: F.s(15, family: F.brush, c: r <= i.rank ? p.fg : p.soft, h: 1.1),
-                          ),
+                          child: Text(rankMeaning(r), maxLines: 1, style: F.s(12, w: r == i.rank ? FontWeight.w700 : FontWeight.w500, c: r <= i.rank ? p.fg : p.soft, h: 1.1)),
                         ),
                       ],
                     ),
@@ -576,15 +480,15 @@ class _RankPillars extends StatelessWidget {
 /// v14 · hidup (Josh: "the Tests tab lacks a picture of the progress"): one card, three charts that draw
 /// themselves: the level's solid words week by week (with the next two weeks dashed at the current pace and when
 /// 圆满 is expected), the simulations against the pass mark, and accuracy day by day
-class _ProgressCard extends StatefulWidget {
-  const _ProgressCard();
+class ProgressCard extends StatefulWidget {
+  const ProgressCard();
   @override
-  State<_ProgressCard> createState() => _ProgressCardState();
+  State<ProgressCard> createState() => _ProgressCardState();
 }
 
 int _prgTab = 0;
 
-class _ProgressCardState extends State<_ProgressCard> {
+class _ProgressCardState extends State<ProgressCard> {
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -676,8 +580,7 @@ class _ProgressCardState extends State<_ProgressCard> {
             '${t.prgSolidLine(app.fmt(tr.last), app.fmt(total), l)}${dFull != null ? ' · ${t.prgEta(app.dateS(now.add(Duration(days: dFull))))}' : ''}';
     }
     return Paper(
-      radius: 26,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -725,450 +628,196 @@ class _ProgressCardState extends State<_ProgressCard> {
   }
 }
 
-/// v14: the simulation of your level: a readiness ring (the share of the level's words you would recall now), the
-/// weakest part of the last simulation, the parts with their minutes, a Start that grows into the simulation, and the
-/// last simulations as a line that draws itself, with the pass mark at 60.
+/// the simulation of your level
 class _MockHero extends StatelessWidget {
   final VoidCallback onStart;
   const _MockHero({required this.onStart});
-
-  static int ready(int L) => app.memo('ready$L', () {
-    final lm = app.lm;
-    final t = lm.now();
-    final words = app.by(L);
-    if (words.isEmpty) return 0;
-    var sum = 0.0;
-    for (final d in words) {
-      final e = lm.mem[d.id];
-      if (e != null) sum += lm.rEff(d.id, e, t);
-    }
-    return (100 * sum / words.length).round();
-  });
-
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+    final t = app.t, d = app.dna, f = app.flat;
     final L = app.level.clamp(1, 6);
     final paper = paperShape(L);
-    final rd = ready(L);
-    const tones = [Pastel.lav, Pastel.pea, Pastel.mint];
-    return Paper(
-      radius: 26,
-      padding: const EdgeInsets.fromLTRB(18, 18, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              _ReadyRing(value: rd, color: th.acc, track: p.sunk, label: t.exReadyL, unit: '%'),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        t.exSim(L),
-                        style: F.s(17, w: FontWeight.w600, c: p.fg, h: 1.2),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    // the ring says how ready; here what the paper is (Josh, 22 Dec 2026: one number, once)
-                    Text(
-                      '${t.exQs(paper.n.fold<int>(0, (a, b) => a + b))} · ${t.exMin(paper.min.fold<int>(0, (a, b) => a + b))}',
-                      style: F.s(14, c: p.soft, h: 1.35),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          // v14 · hidup: how ready each section is now (listening = sound, reading = meaning, writing = recall)
-          Builder(
-            builder: (c) {
-              final sk = app.memo('skr$L', () => app.lm.skillReady(L));
-              const key = {'listen': 's', 'read': 'm', 'write': 'f'};
-              final secs = [
-                for (var i = 0; i < 3; i++)
-                  if (paper.n[i] > 0) i,
-              ];
-              int val(int i) => sk[key[LM.mockSections[i]]] ?? 0;
-              var lo = secs.isEmpty ? -1 : secs.reduce((a, b) => val(b) < val(a) ? b : a);
-              // the weakest is named only when it really trails (3 points or more behind the best)
-              if (lo >= 0 && secs.map(val).reduce(math.max) - val(lo) < 3) lo = -1;
-              return Row(
-                children: [
-                  for (final i in secs) ...[
-                    if (i != secs.first) const SizedBox(width: 8),
-                    Expanded(
-                      child: Builder(
-                        builder: (c) {
-                          final (bg, ink) = pastelOf(p, tones[i]);
-                          final sec = LM.mockSections[i];
-                          final v = sk[key[sec]] ?? 0;
-                          return Semantics(
-                            label: '${L10.text(t.partN[sec])}: $v%, ${t.exQs(paper.n[i])}',
-                            child: ExcludeSemantics(
-                              child: Container(
-                                padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
-                                decoration: BoxDecoration(
-                                  color: bg,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: i == lo && secs.length > 1
-                                      ? Border.all(color: ink.withValues(alpha: .6), width: 1.4)
-                                      : null,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // with large text a line shrinks to fit; the three tiles keep one height
-                                    for (final (s, z, w) in [
-                                      (L10.text(t.partN[sec]), 14.0, FontWeight.w800),
-                                      (
-                                        i == lo && secs.length > 1 ? t.elWeakTag : t.exQs(paper.n[i]),
-                                        12.0,
-                                        i == lo && secs.length > 1 ? FontWeight.w700 : FontWeight.w500,
-                                      ),
-                                    ])
-                                      SizedBox(
-                                        height: MediaQuery.textScalerOf(c).scale(z) * 1.4,
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          alignment: Alignment.centerLeft,
-                                          child: Text(s, maxLines: 1, style: F.s(z, w: w, c: ink)),
-                                        ),
-                                      ),
-                                    const SizedBox(height: 8),
-                                    FillBar(value: v / 100, color: ink, track: ink.withValues(alpha: .18), height: 5),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 14),
-          GoBtn(label: t.exStart, onTap: onStart, wide: true, icon: I.chevRight),
-        ],
-      ),
-    );
-  }
-}
-
-/// one part of a hero's paper: its Chinese name, a number beside it, a short line under it
-class _Part {
-  final String zh, n, sub;
-  final Pastel tone;
-  const _Part(this.zh, this.n, this.sub, this.tone);
-}
-
-/// the frame the three Ujian heroes share (the HSK simulation's look): a ring and a title, the paper's parts as
-/// pastel tiles, the minutes, one wide button
-class _HeroFrame extends StatelessWidget {
-  final Widget ring;
-  final String title;
-  final Widget line;
-  final List<_Part> parts;
-  final String? foot;
-  final Widget button;
-  const _HeroFrame({
-    required this.ring,
-    required this.title,
-    required this.line,
-    required this.parts,
-    this.foot,
-    required this.button,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    Widget tile(_Part x) {
-      final (bg, ink) = pastelOf(p, x.tone);
-      return Semantics(
-        label: '${x.zh} ${x.sub}, ${x.n}',
-        child: ExcludeSemantics(
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        x.zh,
-                        style: F.s(13, family: F.hz, w: FontWeight.w700, c: ink),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        x.n,
-                        style: F.s(14, w: FontWeight.w700, c: ink, feat: F.tab),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  x.sub,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: F.s(11.5, w: FontWeight.w500, c: ink),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
+    final last = app.lm.mocks.where((m) => m.length > 3 && m[1] == L).lastOrNull;
+    void go(bool short) {
+      app.mockShort = short;
+      app.saveUI();
+      onStart();
     }
 
-    final rows = <List<_Part>>[
-      for (var i = 0; i < parts.length; i += 3) parts.sublist(i, math.min(parts.length, i + 3)),
-    ];
-    return Paper(
-      radius: 26,
-      padding: const EdgeInsets.fromLTRB(18, 18, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              ring,
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        style: F.s(17, w: FontWeight.w600, c: p.fg, h: 1.2),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    line,
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          for (var r = 0; r < rows.length; r++) ...[
-            if (r > 0) const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < 3; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(child: i < rows[r].length ? tile(rows[r][i]) : const SizedBox.shrink()),
-                ],
-              ],
-            ),
-          ],
-          if (foot != null) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(foot!, style: F.s(12, c: p.soft)),
-            ),
-          ],
-          const SizedBox(height: 10),
-          button,
-        ],
-      ),
+    return _TestHead(
+      meta: f.lastScore,
+      value: last == null ? f.noneYet : '${last[2]}/${last[3]}',
+      title: t.exSim(L),
+      sub: '${t.exQs(paper.n.fold<int>(0, (a, b) => a + b))}, ${d.about(paper.min.fold<int>(0, (a, b) => a + b))}',
+      button: TwoBtn(label: t.exStart, onTap: () => go(false), second: f.shortBtn, onSecond: () => go(true)),
     );
   }
 }
 
-/// the HSKK mock of the level you have opened: the last score as the ring, the real paper's parts
-class _HskkHero extends StatelessWidget {
-  const _HskkHero();
+/// how far the level is, and how ready each section of its paper (listening = sound, reading = meaning, writing =
+/// recall): bars only, one number for the level
+class _AbilityCard extends StatelessWidget {
+  const _AbilityCard();
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final t = app.t;
-    final lv = app.hkLv.clamp(1, app.hkOpenTo);
-    final last = [
-      for (final m in app.spkLog.mocks)
-        if (m.length > 2 && m[1] == lv) (m[2] as num).toInt(),
-    ];
-    const zh = {'r': '听后重复', 'x': '听后重复', 'a': '听后回答', 's': '听后复述', 't': '朗读', 'q': '回答问题'};
-    const tones = [Pastel.lav, Pastel.pea, Pastel.mint];
-    final paper = hkPaper(lv);
-    final p = th.p;
-    return _HeroFrame(
-      ring: _ReadyRing(
-        value: last.isEmpty ? 0 : last.last,
-        center: last.isEmpty ? '–' : null,
-        color: th.acc,
-        track: p.sunk,
-        label: t.exScoreL,
-      ),
-      title: '${t.exHskk} ${_hkName(lv)}',
-      line: Text(last.isEmpty ? t.exHkFirst : t.exHkLast(last.last), style: F.s(13, c: p.soft, h: 1.35)),
-      parts: [
-        for (var i = 0; i < paper.length; i++)
-          _Part(zh[paper[i].$1] ?? '', '${paper[i].$2}', hkKindShort(paper[i].$1), tones[i % 3]),
-      ],
-      foot: t.exMin(hkMockMin(lv)),
-      button: GoBtn(label: t.exStart, wide: true, icon: I.chevRight, onTap: () => app.startHk(lv, mock: true)),
-    );
-  }
-}
-
-/// the breakthrough (雷劫) of your realm: the way to 圆满 as the ring, its strikes as tiles; Start once it is open,
-/// otherwise what it still needs. 凡人 gets the placement test the same way.
-class _BreakHero extends StatelessWidget {
-  const _BreakHero();
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    final t = app.t;
-    final d = app.dna;
+    final p = Th.pal(context);
+    final t = app.t, f = app.flat;
     final lm = app.lm;
-    final r = lm.realm();
-    void go() => app.openRealm?.call(context);
-    // not measured yet: the placement test comes first
-    if (r == 0) {
-      return Paper(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(header: true, child: Text(t.exRealm, style: F.s(20, w: FontWeight.w800, c: p.fg))),
-            const SizedBox(height: 4),
-            Text(t.exRealmD, style: F.s(16, c: p.soft, h: 1.45)),
-            const SizedBox(height: 16),
-            GoBtn(label: t.exRealm, wide: true, onTap: go),
-          ],
-        ),
-      );
-    }
-    final pct = app.realmPct(r);
-    final mk = lm.makeupOpen();
-    final open = lm.btOpen();
-    final last = lm.isFinal(r);
-    final l = mk ? 6 : lm.realmLevel(r);
-    final strikes = LM.strikes.where((s) => (!s.band || l >= 7) && (!s.tts || app.ttsOK)).toList();
+    final L = app.level.clamp(1, 6);
+    final pct = app.levelPct(L);
+    final paper = paperShape(L);
+    final sk = app.memo('skr$L', () => lm.skillReady(L));
+    const key = {'listen': 's', 'read': 'm', 'write': 'f'};
+    final secs = [for (var i = 0; i < 3; i++) if (paper.n[i] > 0) i];
+    int val(int i) => sk[key[LM.mockSections[i]]] ?? 0;
+    var lo = secs.isEmpty ? -1 : secs.reduce((a, b) => val(b) < val(a) ? b : a);
+    // the weakest is named only when it really trails (3 points or more behind the best)
+    if (lo >= 0 && secs.map(val).reduce(math.max) - val(lo) < 3) lo = -1;
     final fc = app.memo('forecast', lm.forecast);
-    final dFull = (fc?['dFull'] as num?)?.toInt();
-    final brush = F.s(46, family: F.brush, c: p.fg, h: 1.1);
-    final next = last || mk ? null : app.rn[r + 1];
+    final dFull = lm.realm() == L ? (fc?['dFull'] as num?)?.toInt() : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Paper(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(
-                header: true,
-                label: next == null ? app.rn[r] : '${app.rn[r]} → $next',
-                excludeSemantics: true,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    children: [
-                      Text(app.rn[r], textScaler: TextScaler.noScaling, style: brush),
-                      if (next != null) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Text('→', textScaler: TextScaler.noScaling, style: F.s(29, w: FontWeight.w500, c: p.soft)),
-                        ),
-                        Text(next, textScaler: TextScaler.noScaling, style: brush.copyWith(color: p.soft)),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              MergeSemantics(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text('$pct%', style: F.s(35, w: FontWeight.w800, c: p.fg, h: 1.1, ls: -.8, feat: F.tab)),
-                    const SizedBox(width: 10),
-                    if (!last)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Text(open ? d.isOpen : d.opensAt(80), textAlign: TextAlign.right, style: F.s(16, c: open ? p.good : p.soft)),
-                        ),
-                      ),
-                  ],
-                ),
+              Row(
+                children: [
+                  Expanded(child: Text(f.ability(L), style: F.s(16, w: FontWeight.w700, c: p.fg))),
+                  Text('$pct%', style: F.s(16, w: FontWeight.w700, c: p.fg, feat: F.tab)),
+                ],
               ),
               const SizedBox(height: 6),
-              CutBar(value: pct / 100, cut: last ? null : .8, color: open ? p.good : null),
-              if (!last && !open && dFull != null) ...[
-                const SizedBox(height: 8),
-                Text(d.opensAbout(app.dateS(DateTime.now().add(Duration(days: dFull)))), style: F.s(16, c: p.soft, h: 1.4)),
+              CutBar(value: pct / 100, cut: pct >= 100 ? null : .8),
+              if (pct < 80) ...[
+                const SizedBox(height: 4),
+                Text(f.upAt(dFull == null ? null : app.dateS(DateTime.now().add(Duration(days: dFull)))), style: F.s(14, c: p.soft, h: 1.35)),
               ],
-              const SizedBox(height: 16),
-              GoBtn(
-                label: open ? t.exBtGo : d.strengthen(lm.realmLevel(r)),
-                wide: true,
-                onTap: open ? go : () => app.startSession(app.memo('plan', () => lm.plan()).status == 'done'),
-              ),
-              if (!open) QuietLink(t.exBtSee, onTap: go),
             ],
           ),
         ),
-        if (!last) ...[
-          const SizedBox(height: 12),
-          Paper(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(header: true, child: Text(d.inTest, style: F.s(17, w: FontWeight.w800, c: p.fg))),
-                    ),
-                    Text(d.passPct((LM.cutOf(l) * 100).round()), style: F.s(16, c: p.soft)),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                for (final s in strikes)
-                  MergeSemantics(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 9),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: Text(strikeName(s.k), style: F.s(16, c: p.fg, h: 1.3))),
-                          const SizedBox(width: 12),
-                          Text(d.qs(s.n), style: F.s(16, c: p.soft, feat: F.tab, h: 1.3)),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
+        const SizedBox(height: 10),
+        _PartRows([
+          for (final i in secs)
+            () {
+              final (ic, pig) = _secIcon(LM.mockSections[i]);
+              return (ic, pig, L10.text(t.partN[LM.mockSections[i]]), t.exQs(paper.n[i]), val(i) / 100);
+            }(),
+        ], foot: lo < 0 || secs.length < 2 ? null : f.weakest(L10.text(t.partN[LM.mockSections[lo]]))),
       ],
     );
   }
 }
+
+int get _hkLv => app.hkLv.clamp(1, app.hkOpenTo);
+
+/// the HSKK mock of the level you have opened
+class _HskkHero extends StatelessWidget {
+  const _HskkHero();
+  @override
+  Widget build(BuildContext context) {
+    final t = app.t, f = app.flat;
+    final lv = _hkLv;
+    final last = [
+      for (final m in app.spkLog.mocks)
+        if (m.length > 2 && m[1] == lv) (m[2] as num).toInt(),
+    ];
+    final paper = hkPaper(lv);
+    return _TestHead(
+      meta: f.lastScore,
+      value: last.isEmpty ? f.noneYet : '${last.last}/100',
+      title: '${t.exHskk} ${_hkName(lv)}',
+      sub: '${t.exQs(paper.fold<int>(0, (a, x) => a + x.$2))}, ${app.dna.about(hkMockMin(lv))}',
+      button: TwoBtn(label: t.exStart, onTap: () => app.startHk(lv, mock: true)),
+    );
+  }
+}
+
+class _HskkParts extends StatelessWidget {
+  const _HskkParts();
+  @override
+  Widget build(BuildContext context) => _PartRows([
+    for (final x in hkPaper(_hkLv))
+      () {
+        final (ic, pig) = hkIcon(x.$1);
+        return (ic, pig, hkKindShort(x.$1), app.t.exQs(x.$2), null);
+      }(),
+  ]);
+}
+
+/// the breakthrough of your realm: how far it is and what to do about it. An untested learner gets the placement test
+/// the same way.
+class _BreakHero extends StatelessWidget {
+  const _BreakHero();
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    final t = app.t, d = app.dna, f = app.flat;
+    final lm = app.lm;
+    final r = lm.realm();
+    void go() => app.openRealm?.call(context);
+    if (r == 0) {
+      return _TestHead(meta: t.btT, title: t.exRealm, sub: t.exRealmD, button: TwoBtn(label: t.exRealm, onTap: go));
+    }
+    final pct = app.realmPct(r);
+    final open = lm.btOpen();
+    final last = lm.isFinal(r);
+    final mk = lm.makeupOpen();
+    final fc = app.memo('forecast', lm.forecast);
+    final dFull = (fc?['dFull'] as num?)?.toInt();
+    final l = lm.realmLevel(r);
+    return _TestHead(
+      meta: open ? d.isOpen.replaceRange(0, 1, d.isOpen[0].toUpperCase()) : f.ability(l),
+      value: '$pct%',
+      // (nothing is said about what lies past the last level)
+      title: last || mk || l >= 6 ? app.mapc.last : app.mapc.up(l + 1),
+      sub: last || open ? d.passRule((LM.cutOf(mk ? 6 : l) * 100).round()) : f.upAt(dFull == null ? null : app.dateS(DateTime.now().add(Duration(days: dFull)))),
+      more: Padding(padding: const EdgeInsets.only(top: 6), child: CutBar(value: pct / 100, cut: last ? null : .8, color: p.sky.primary)),
+      button: TwoBtn(
+        label: open ? t.exBtGo : d.strengthen(l),
+        onTap: open ? go : () => app.startSession(app.memo('plan', () => lm.plan()).status == 'done'),
+        second: open ? null : t.exBtSee,
+        onSecond: go,
+      ),
+    );
+  }
+}
+
+/// what the breakthrough asks, each part with its own icon
+class _BreakParts extends StatelessWidget {
+  const _BreakParts();
+  @override
+  Widget build(BuildContext context) {
+    final lm = app.lm, d = app.dna;
+    final r = lm.realm();
+    if (r == 0 || lm.isFinal(r)) return const SizedBox.shrink();
+    final l = lm.makeupOpen() ? 6 : lm.realmLevel(r);
+    final strikes = LM.strikes.where((s) => (!s.band || l >= 7) && (!s.tts || app.ttsOK)).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CalmH('${d.inTest}, ${d.passPct((LM.cutOf(l) * 100).round())}'),
+        _PartRows([
+          for (final s in strikes)
+            () {
+              final (ic, pig) = strikeIcon(s.k);
+              return (ic, pig, strikeName(s.k), d.qs(s.n), null);
+            }(),
+        ]),
+      ],
+    );
+  }
+}
+
+(FShape, Pig) strikeIcon(String k) => switch (k) {
+  'shi' => (FI.slips, Pig.och),
+  'yi' => (FI.pencil, Pig.och),
+  'ting' => (FI.ears, Pig.mal),
+  'du' => (FI.book, Pig.az),
+  'yu' => (FI.puzzle, Pig.mal),
+  _ => (FI.clock, Pig.cin),
+};
 
 /// a strike in one plain name: of "Recall · type the pinyin" what is done in it
 String strikeName(String k) => L10.text(app.t.strike[k]).split(' · ').last.capital;
@@ -1177,197 +826,46 @@ extension on String {
   String get capital => isEmpty ? this : '${characters.first.toUpperCase()}${characters.skip(1)}';
 }
 
-/// a ring that fills to the readiness, the number in the middle
-class _ReadyRing extends StatelessWidget {
-  final int value;
-  final Color color, track;
-  final String label;
-  final String? center; // in place of the number (nothing measured yet)
-  final String unit; // after the number
-  const _ReadyRing({required this.value, required this.color, required this.track, required this.label, this.center, this.unit = ''});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    return Semantics(
-      label: '$value% $label',
-      child: SizedBox.square(
-        dimension: 90,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: value / 100),
-          duration: motion(context, 1100),
-          curve: Curves.easeOutCubic,
-          builder: (c, v, _) => CustomPaint(
-            painter: _RingP(v, color, track),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    center ?? '${(v * 100).round()}$unit',
-                    textScaler: TextScaler.noScaling,
-                    style: F.s(unit.isEmpty ? 30 : 25, w: unit.isEmpty ? FontWeight.w300 : FontWeight.w800, c: p.fg, feat: F.tab, h: 1, ls: -1),
-                  ),
-                  Text(
-                    label,
-                    textScaler: TextScaler.noScaling,
-                    style: F.s(11, w: FontWeight.w600, c: p.soft),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RingP extends CustomPainter {
-  final double v;
-  final Color c, track;
-  _RingP(this.v, this.c, this.track);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final r = Rect.fromCircle(center: s.center(Offset.zero), radius: s.width / 2 - 5);
-    final pt = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 8
-      ..strokeCap = StrokeCap.round;
-    canvas.drawArc(r, 0, math.pi * 2, false, pt..color = track);
-    if (v > 0) canvas.drawArc(r, -math.pi / 2, math.pi * 2 * v, false, pt..color = c);
-  }
-
-  @override
-  bool shouldRepaint(_RingP o) => o.v != v || o.c != c;
-}
-
-/// v14 Ujian BCT: the practice paper the next rank asks for (BCT A up to 主管, B after), a readiness ring (the share of
-/// that book's words you would recall now), the rank exam as two conditions (solid words, a passed paper), and the
-/// last papers of that book as a line with its pass mark.
+/// Tests BCT: the practice paper the next rank asks for (BCT A up to the third rank, B after), and the real exam's date
 class _BctHero extends StatelessWidget {
   final VoidCallback onStart;
   const _BctHero({required this.onStart});
-
-  static int ready(String book) => app.memo('bctready$book', () {
-    final ws = app.lm.bct?.wordsOf(book) ?? const [];
-    if (ws.isEmpty) return 0;
-    var sum = 0.0;
-    for (final w in ws) {
-      sum += app.bprog.recall(w.h);
-    }
-    return (100 * sum / ws.length).round();
-  });
-
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
-    final i = app.bctInfo;
-    final next = i.top ? i.rank : i.rank + 1;
-    final book = BctRank.paper[next].isEmpty ? 'a' : BctRank.paper[next];
-    final lv = book == 'b' ? 102 : 101;
-    final mocks = [
-      for (final m in app.lm.mocks)
-        if (m.length > 3 && m[1] == lv && !(m.length > 6 && m[6] == 1)) m,
-    ];
-    final pts = [
-      for (final m in mocks.length > 8 ? mocks.sublist(mocks.length - 8) : mocks)
-        (m[2] as num) / math.max(1, m[3] as num) * 100,
-    ];
-    final best = pts.isEmpty ? null : pts.reduce(math.max).round();
-    const zh = {'listen': ('听力', Pastel.lav), 'read': ('阅读', Pastel.pea), 'write': ('书写', Pastel.mint)};
+    final t = app.t, f = app.flat;
+    final lv = _bctLv();
+    final last = app.lm.mocks.where((m) => m.length > 3 && m[1] == lv).lastOrNull;
     final paper = paperShape(lv);
-    return Paper(
-      radius: 26,
-      padding: const EdgeInsets.fromLTRB(18, 18, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              _ReadyRing(value: ready(book), color: th.acc, track: p.sunk, label: t.exReadyL, unit: '%'),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        book == 'b' ? t.exBctB : t.exBctA,
-                        style: F.s(17, w: FontWeight.w600, c: p.fg, h: 1.2),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(best == null ? t.exBctStyle : t.exRankBest(best), style: F.s(13, c: p.soft, h: 1.35)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          ...[
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (var k = 0; k < 3; k++)
-                  if (paper.n[k] > 0)
-                    Builder(
-                      builder: (c) {
-                        final z = zh[LM.mockSections[k]]!;
-                        final (bg, ink) = pastelOf(p, z.$2);
-                        return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: '${z.$1} ',
-                                  style: F.s(12, family: F.hz, w: FontWeight.w700, c: ink),
-                                ),
-                                TextSpan(text: t.exQs(paper.n[k])),
-                              ],
-                            ),
-                            style: F.s(12, w: FontWeight.w600, c: ink),
-                          ),
-                        );
-                      },
-                    ),
-              ],
-            ),
-          ],
-          // the real exam's date (Josh, Dec 2026): a countdown pill, or a quiet link to set one
-          const SizedBox(height: 12),
-          Builder(
-            builder: (c) {
-              final ex = bctExamPill(c);
-              final s = ex != null ? '${ex.text} ›' : '+ ${t.bxSetL}';
-              return Align(
-                alignment: Alignment.centerLeft,
-                child: Press(
-                  onTap: () => openBctExamSheet(context),
-                  scale: .96,
-                  label: ex?.text ?? t.bxSetL,
-                  child: Hit48(Container(
-                    constraints: const BoxConstraints(minHeight: 36),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: ex?.bg ?? p.sunk,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(s, style: F.s(13, w: FontWeight.w700, c: ex?.ink ?? p.fg)),
-                  )),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 14),
-          GoBtn(label: t.exStartBct, onTap: onStart, wide: true, icon: I.chevRight),
-        ],
-      ),
+    final ex = bctExamPill(context);
+    return _TestHead(
+      meta: last == null ? t.exBctStyle : f.lastScore,
+      value: last == null ? null : '${last[2]}/${last[3]}',
+      title: lv == 102 ? t.exBctB : t.exBctA,
+      sub: '${t.exQs(paper.n.fold<int>(0, (a, b) => a + b))}, ${app.dna.about(paper.min.fold<int>(0, (a, b) => a + b))}',
+      button: TwoBtn(label: t.exStartBct, onTap: onStart, second: ex?.text ?? f.setDate, onSecond: () => openBctExamSheet(context)),
     );
+  }
+}
+
+int _bctLv() {
+  final i = app.bctInfo;
+  final next = i.top ? i.rank : i.rank + 1;
+  return BctRank.paper[next] == 'b' ? 102 : 101;
+}
+
+class _BctParts extends StatelessWidget {
+  const _BctParts();
+  @override
+  Widget build(BuildContext context) {
+    final t = app.t;
+    final paper = paperShape(_bctLv());
+    return _PartRows([
+      for (var k = 0; k < 3; k++)
+        if (paper.n[k] > 0)
+          () {
+            final (ic, pig) = _secIcon(LM.mockSections[k]);
+            return (ic, pig, L10.text(t.partN[LM.mockSections[k]]), '${t.exQs(paper.n[k])}, ${t.exMin(paper.min[k])}', null);
+          }(),
+    ]);
   }
 }

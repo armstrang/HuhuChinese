@@ -37,7 +37,7 @@ import 'lesson.dart' show lessonChapter;
 import 'motion.dart';
 import 'qi.dart';
 import 'sheet.dart';
-import 'live.dart' show PaperLight, lowRoom;
+import 'live.dart' show lowRoom;
 import 'theme.dart';
 import 'widgets.dart' show MainBtn;
 import 'word_ui.dart';

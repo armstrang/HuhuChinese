@@ -205,7 +205,7 @@ class _GrammarState extends State<GrammarScreen> {
     if (b != null && run == null && pt == null) {
       return Stack(
         children: [
-          _listView(context, b, capsule, EdgeInsets.fromLTRB(hp, pad.top + 10, hp, bottom)),
+          _listView(context, b, capsule, math.max(14.0, hp - 2), bottom),
           FloatTitle(controller: _scroll, title: title),
         ],
       );
@@ -332,7 +332,7 @@ class _GrammarState extends State<GrammarScreen> {
   }
 
   // ------------------------------------------------------------------ the level's list (lazy)
-  Widget _listView(BuildContext context, GBook b, Widget capsule, EdgeInsets padding) {
+  Widget _listView(BuildContext context, GBook b, Widget capsule, double side, double bottom) {
     final th = Th.of(context);
     final p = th.p;
     final d = app.dna;
@@ -350,61 +350,52 @@ class _GrammarState extends State<GrammarScreen> {
     }
     return ListView.builder(
       controller: _scroll,
-      padding: padding,
+      padding: EdgeInsets.only(bottom: bottom),
       itemCount: entries.length + 1,
       itemBuilder: (c, idx) {
         if (idx == 0) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              capsule,
-              const SizedBox(height: 8),
-              _lvRow(context),
-              const SizedBox(height: 10),
-              Paper(
-                padding: const EdgeInsets.fromLTRB(20, 14, 14, 14),
-                child: Row(
+          return SceneTop(
+            side: side,
+            mark: 'bamboo',
+            gap: 44,
+            head: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [capsule, const SizedBox(height: 8), _lvRow(context)]),
+            ground: Builder(
+              builder: (c) {
+                final g = Th.pal(c);
+                return Row(
                   children: [
                     Expanded(
                       child: MergeSemantics(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '$held',
-                                    style: F.s(25, w: FontWeight.w800, c: p.fg, feat: F.tab),
-                                  ),
-                                  TextSpan(text: ' ${d.ofN(pts.length)} ${d.strongPat}'),
-                                ],
-                              ),
-                              style: F.s(16, c: p.soft, h: 1.3),
-                            ),
-                            const SizedBox(height: 8),
-                            FillBar(value: pts.isEmpty ? 0 : held / pts.length, color: th.acc, height: 7),
+                            Text(app.flat.patterns(held, pts.length), style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3, feat: F.tab)),
+                            Text(app.flat.strong(gramBookLv(bk, lv)), style: F.s(14, c: g.soft, h: 1.4)),
+                            const SizedBox(height: 10),
+                            FillBar(value: pts.isEmpty ? 0 : held / pts.length, height: 6),
                           ],
                         ),
                       ),
                     ),
                     if (canMix) ...[
                       const SizedBox(width: 16),
-                      GoBtn(label: d.practise, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)),
+                      GoBtn(label: d.practise, short: true, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)),
                     ],
                   ],
-                ),
-              ),
-            ],
+                );
+              },
+            ),
           );
         }
         final item = entries[idx - 1];
-        if (item is String) return CalmH(item);
+        if (item is String) return Padding(padding: EdgeInsets.symmetric(horizontal: side), child: idx == 1 ? Transform.translate(offset: const Offset(0, -10), child: CalmH(item)) : CalmH(item));
         // the points of a stage are one paper, drawn row by row (a level has up to a hundred)
         final first = entries[idx - 2] is String;
         final last = idx == entries.length || entries[idx] is String;
-        const r = Radius.circular(26);
-        return DecoratedBox(
+        const r = Radius.circular(18);
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: side),
+          child: DecoratedBox(
           decoration: BoxDecoration(
             color: p.cardC,
             borderRadius: BorderRadius.vertical(top: first ? r : Radius.zero, bottom: last ? r : Radius.zero),
@@ -420,6 +411,7 @@ class _GrammarState extends State<GrammarScreen> {
               _row(c, item as GPoint),
             ],
           ),
+        ),
         );
       },
     );

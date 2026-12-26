@@ -8,7 +8,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
-import '../app/speaking_i18n.dart';
 import '../data/words.dart';
 import '../engine/learn.dart';
 import 'donate.dart';
@@ -248,7 +247,6 @@ class _SoulScreenState extends State<SoulScreen> {
     final p = th.p;
     final t = app.t;
     final lm = app.lm;
-    final spk = SpeakingCopy(app.lang);
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
       if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOut);
@@ -309,46 +307,17 @@ class _SoulScreenState extends State<SoulScreen> {
     );
 
     if (app.soulTab == 1) {
-      final hp = math.max(16.0, (size.width - 680) / 2);
-      return Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, 8),
-            child: HuhuTourAnchor(
-              id: 'stats.top',
-              child: ValueListenableBuilder(
-                valueListenable: StatsScreenState.sub,
-                builder: (context, v, _) => Capsule(
-                  title: switch (v) {
-                    StatsView.more => app.dna.historyT,
-                    StatsView.words => app.dna.wordMap,
-                    StatsView.data => app.calm.dataT,
-                    StatsView.notes => app.dna.notesT,
-                    StatsView.main => spk.segStats,
-                  },
-                  sub: v == StatsView.main ? t.tabSoul : null,
-                  onBack: () {
-                    if (app.backHook != null && app.backHook!()) return;
-                    if (app.screen == 'stats') {
-                      app.soulTab = 0;
-                      app.go('soul');
-                    } else {
-                      setState(() => app.soulTab = 0);
-                    }
-                  },
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: const StatsScreen(embedded: true),
-              ),
-            ),
-          ),
-        ],
+      return StatsScreen(
+        embedded: true,
+        onBack: () {
+          if (app.backHook != null && app.backHook!()) return;
+          if (app.screen == 'stats') {
+            app.soulTab = 0;
+            app.go('soul');
+          } else {
+            setState(() => app.soulTab = 0);
+          }
+        },
       );
     }
 

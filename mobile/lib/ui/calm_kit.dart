@@ -136,6 +136,60 @@ class _WaveP extends CustomPainter {
   bool shouldRepaint(_WaveP o) => o.c != c;
 }
 
+/// the top of a page, from edge to edge: the scenery with [head] on it, the ground when there is one, and the edge of
+/// the paper that follows. For lists it is their first row; [ScenePage] puts its children under it
+class SceneTop extends StatelessWidget {
+  final Widget head;
+  final Widget? ground;
+  final String? mark;
+  final double gap, side;
+  const SceneTop({super.key, required this.head, this.ground, this.mark, this.gap = 50, required this.side});
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final p = Th.pal(context);
+    final low = lowRoom(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SceneHead(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Padding(padding: EdgeInsets.fromLTRB(side, mq.padding.top + 10, side, low ? gap * .5 : gap), child: head),
+              if (mark != null && !low) Positioned(right: side + 8, bottom: -9, child: PlaceMark(mark!)),
+            ],
+          ),
+        ),
+        if (ground == null)
+          WaveTop(color: p.bg, child: const SizedBox(height: 14))
+        else
+          WaveTop(
+            color: p.sky.ground,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(side + 6, 24, side + 6, 18),
+                  child: GroundZone(child: SizedBox(width: double.infinity, child: ground)),
+                ),
+                Container(
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: p.bg,
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                    // (two rows over its foot, so no line of ground shows where the page starts on half a pixel)
+                    boxShadow: [BoxShadow(color: p.bg, offset: const Offset(0, 2))],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// a page's scroll: scenery with [head] on it, then the ground with [ground], then a sheet of paper with [children];
 /// without a ground the paper itself comes up in a wave
 class ScenePage extends StatelessWidget {
@@ -164,24 +218,8 @@ class ScenePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
     final p = Th.pal(context);
     final sd = side ?? sideOf(context);
-    final low = lowRoom(context);
-    final g = low ? gap * .5 : gap;
-    Widget body = Padding(
-      padding: EdgeInsets.fromLTRB(sd, ground == null ? 4 : 14, sd, end),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-    );
-    if (ground != null) {
-      body = DecoratedBox(
-        decoration: BoxDecoration(color: p.sky.ground),
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: p.bg, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
-          child: body,
-        ),
-      );
-    }
     return LayoutBuilder(
       builder: (c, bc) => SingleChildScrollView(
         controller: controller,
@@ -192,24 +230,15 @@ class ScenePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SceneHead(
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Padding(padding: EdgeInsets.fromLTRB(sd, mq.padding.top + 10, sd, g), child: head),
-                      if (mark != null && !low) Positioned(right: sd + 8, bottom: -9, child: PlaceMark(mark!)),
-                    ],
+                SceneTop(head: head, ground: ground, mark: mark, gap: gap, side: sd),
+                // (the paper's round edge above is 24 high: the first card starts in it)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(sd, 0, sd, end),
+                  child: Transform.translate(
+                    offset: Offset(0, ground == null ? 0 : -10),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
                   ),
                 ),
-                if (ground != null)
-                  WaveTop(
-                    color: p.sky.ground,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(sd + 6, 24, sd + 6, 20),
-                      child: GroundZone(child: SizedBox(width: double.infinity, child: ground)),
-                    ),
-                  ),
-                if (ground == null) WaveTop(color: p.bg, child: body) else body,
               ],
             ),
           ),

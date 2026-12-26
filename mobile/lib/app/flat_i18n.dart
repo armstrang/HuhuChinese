@@ -47,4 +47,31 @@ class FlatCopy {
   String get welcome => _t('Selamat datang!', 'Welcome!', 'ยินดีต้อนรับ!', 'Chào mừng bạn!');
   String get rest => _t('Istirahat dulu ya!', 'Take a rest!', 'พักก่อนนะ!', 'Nghỉ ngơi nhé!');
   String mins(int n) => _t('$n menit', '$n min', '$n นาที', '$n phút');
+
+  // ---- tests
+  String get lastScore => _t('Nilai terakhir', 'Last score', 'คะแนนล่าสุด', 'Điểm gần nhất');
+  String get noneYet => _t('belum ada', 'none yet', 'ยังไม่มี', 'chưa có');
+  String get shortBtn => _t('Pendek', 'Short', 'ฉบับสั้น', 'Đề ngắn');
+  String get setDate => _t('Atur tanggal', 'Set the date', 'ตั้งวันที่', 'Đặt ngày');
+  String ability(int l) => _t('Kemampuan HSK $l', 'Your HSK $l', 'ความสามารถ HSK $l', 'Năng lực HSK $l');
+  String upAt(String? d) => d == null
+      ? _t('Naik level di 80%', 'The next level opens at 80%', 'ขึ้นระดับที่ 80%', 'Lên cấp ở 80%')
+      : _t('Naik level di 80%, kira-kira $d', 'The next level opens at 80%, around $d', 'ขึ้นระดับที่ 80% ราว $d', 'Lên cấp ở 80%, khoảng $d');
+  String weakest(String part) => _t('$part paling lemah. Latih ini dulu.', '$part is the weakest. Train it first.', '$part อ่อนที่สุด ฝึกก่อน', '$part yếu nhất. Luyện phần này trước.');
+  String get rankYours => _t('Pangkatmu', 'Your rank', 'ตำแหน่งของคุณ', 'Cấp bậc của bạn');
+
+  // ---- speaking
+  String get speak => _t('Bicara', 'Speak', 'พูด', 'Nói');
+  String get kinds => _t('Jenis soal', 'Kinds of tasks', 'ประเภทข้อสอบ', 'Loại bài');
+  String get nextOne => _t('Soal berikutnya', 'The next task', 'ข้อถัดไป', 'Câu tiếp theo');
+  String get nextTalk => _t('Berikutnya, sesuai babmu', 'Next, along your chapters', 'ต่อไปตามบทของคุณ', 'Tiếp theo, theo bài của bạn');
+  String allTalks(int lv) => _t('Semua situasi HSK $lv', 'All HSK $lv situations', 'ทุกสถานการณ์ HSK $lv', 'Mọi tình huống HSK $lv');
+  String doneOf(int n, int all) => _t('$n dari $all selesai', '$n of $all done', 'เสร็จ $n จาก $all', 'Xong $n trên $all');
+  String get doneOne => _t('selesai', 'done', 'เสร็จแล้ว', 'đã xong');
+
+  // ---- statistics
+  String get dueT => _t('Perlu diulang hari ini', 'To review today', 'ต้องทบทวนวันนี้', 'Cần ôn hôm nay');
+  String wordsN(int n) => _t('$n kata', n == 1 ? '1 word' : '$n words', '$n คำ', '$n từ');
+  String strong(String book) => _t('sudah kuat di $book', 'strong in $book', 'แม่นแล้วใน $book', 'đã vững ở $book');
+  String patterns(int n, int all) => _t('$n dari $all pola', '$n of $all patterns', '$n จาก $all แบบ', '$n trên $all mẫu');
 }

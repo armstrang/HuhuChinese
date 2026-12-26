@@ -205,8 +205,12 @@ abstract class _AppCore extends ChangeNotifier {
   Stage? realmStage(int r) => memo('stage@$r', () => lm.stage(r < 1 ? lm.baseLevel() : r));
   int realmPct(int r) {
     final st = realmStage(r);
-    return st != null ? (math.min(1, st.share / 0.8) * 100).round() : 0;
+    return st != null ? (st.share.clamp(0, 1) * 100).floor() : 0;
   }
+
+  /// how much of an HSK level is held, the one number every screen shows (Josh, 26 Dec 2026: the same level had four):
+  /// the share the realm counts, the next level opening at 80; a level already passed is whole
+  int levelPct(int l) => lm.realm() > l ? 100 : realmPct(l);
 
   String realmHSK(int r) => r < 1 ? '' : (lm.isFinal(r) ? 'HSK ${realmLv(r)} ✓' : 'HSK $r');
   String wkName(int w, {bool long = false}) {
