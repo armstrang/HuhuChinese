@@ -176,7 +176,7 @@ class StoryDialogue extends StatelessWidget {
             child: Paper(
               padding: EdgeInsets.zero,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(17),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -299,7 +299,7 @@ class WordSeen extends StatelessWidget {
     return Paper(
       padding: EdgeInsets.zero,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(17),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: tall),
           child: Column(

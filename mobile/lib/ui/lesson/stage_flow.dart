@@ -1186,7 +1186,7 @@ class StageScreenState extends State<StageScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     ClipRRect(
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
                       child: StoryPic(q.claim, height: widget.room < 560 ? 130 : null),
                     ),
                     Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 14), child: _askRow(context, _ask())),

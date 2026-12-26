@@ -1,10 +1,10 @@
-/// The syllabus as a hand scroll (Josh, Dec 2026: "Gulungan Lukisan", replacing the stepping-stone path): one level
-/// is one landscape that unrolls sideways between two wooden rollers. Its four phases are the four seasons
-/// (初 spring · 中 summer · 后 autumn · 圆 winter), each chapter stands at a place in the painting that fits its topic
-/// (`syllabus_content.dart`), a finished chapter is a red seal, the open one a square of wet ink, a chapter that can be
-/// tested out shows 破, a locked one is a pencil outline. A culture note (题跋) closes each phase and the realm's gate
-/// stands at the end. The painting is drawn once per level into its own layer; only the seals, labels and notes on
-/// top are widgets.
+/// The Chapter Map: one level is a road that climbs through the page's own scenery (Josh, 27 Dec 2026, replacing the
+/// sideways hand scroll). The chapters are stones on the road, the first at the foot, and beside each stands the
+/// building its topic asks for (`syllabus_content.dart`, the same 13 places as before). What is learned or under way
+/// stands in full colour, what is still closed in one pale colour of its hills; the stone says it too: a tick, a
+/// ringed tick (skipped), the open number, a plain number. A sealed chapter carries 好, one whose revisit is due a
+/// turning arrow. A culture note is a small book on the road where its phase ends, and the pavilion at the top is the
+/// realm's gate. The scenery stands still behind; the road and its buildings are painted once per level.
 library;
 
 import 'dart:math' as math;
@@ -13,26 +13,27 @@ import 'package:flutter/material.dart';
 
 import '../app/syllabus.dart' show ChapterState;
 import '../app/syllabus_content.dart';
+import 'flat.dart';
+import 'flat_pal.dart';
+import 'flat_shapes.g.dart';
 import 'glass.dart';
-import 'stage.dart' show NoPager;
-import 'icons.dart';
 import 'theme.dart';
 
-/// how a finished chapter was finished: learned (a full red seal), skipped by a test or below the learner's level (an
-/// outline), sealed 好 at its revisit (a gold 好 on the corner)
+/// how a finished chapter was finished: learned (a full stone), skipped by a test or below the learner's level (a ring),
+/// sealed 好 at its revisit
 enum SealLook { learned, skipped, good }
 
-/// one chapter on the scroll
+/// one chapter on the road
 class ScrollStation {
-  final String zh; // the seal's text: the chapter's number in hanzi
-  final String label; // "4. Belanja baju" under the seal
+  final String zh; // its number in hanzi
+  final String label; // "4. Belanja baju"
   final String aria; // what TalkBack reads
   final ChapterState state;
   final int phase; // 0..3
   final Scene scene;
   final bool selected;
   final SealLook look;
-  final bool due; // its revisit is due: a small 回
+  final bool due; // its revisit is due
   final VoidCallback onTap;
   const ScrollStation({
     required this.zh,
@@ -46,6 +47,11 @@ class ScrollStation {
     this.due = false,
     required this.onTap,
   });
+
+  /// the name without its number (the stone has it)
+  String get name => label.replaceFirst(RegExp(r'^[\d.]+ '), '');
+  bool get finished => state == ChapterState.done || state == ChapterState.credited;
+  bool get closed => state == ChapterState.locked || state == ChapterState.testOut;
 }
 
 /// the culture note at the end of a phase
@@ -57,7 +63,7 @@ class ScrollNote {
   const ScrollNote({required this.open, required this.read, required this.title, required this.onTap});
 }
 
-/// a level's numbers in hanzi (一 … 二十), for the seals
+/// a level's numbers in hanzi (一 … 二十)
 String hanNum(int n) {
   const d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
   if (n <= 0) return '〇';
@@ -67,143 +73,150 @@ String hanNum(int n) {
   return '${d[n ~/ 10]}十${d[n % 10]}';
 }
 
-/// the scroll's colours, from the theme: warm silk by day, dark silk by night, the theme's own mountains
-class ScrollPal {
-  final bool dark;
-  final Color silk, silkLo, ink, soft, plate, far, mid, river, accent, seal, sealHi, sealText, gold;
-  final List<Color> season;
-  const ScrollPal._({
-    required this.dark,
-    required this.silk,
-    required this.silkLo,
-    required this.ink,
-    required this.soft,
-    required this.plate,
-    required this.far,
-    required this.mid,
-    required this.river,
-    required this.accent,
-    required this.seal,
-    required this.sealHi,
-    required this.sealText,
-    required this.gold,
-    required this.season,
-  });
-  factory ScrollPal.of(Pal p) {
-    final dark = p.dark;
-    final silk = dark ? Color.lerp(p.cardC, const Color(0xFF3B2F24), .45)! : const Color(0xFFF6ECDC);
-    final silkLo = dark ? Color.lerp(silk, Colors.black, .18)! : const Color(0xFFEEDFC8);
-    return ScrollPal._(
-      dark: dark,
-      silk: silk,
-      silkLo: silkLo,
-      ink: p.fg,
-      soft: p.soft,
-      plate: silk.withValues(alpha: .9),
-      far: p.sky.far,
-      mid: p.sky.mid,
-      river: p.sky.sky1,
-      accent: p.sky.primary,
-      seal: Pal.sealRedB,
-      sealHi: Pal.sealRedA,
-      sealText: dark ? const Color(0xFFF2937F) : Pal.sealRedB, // red ink as text on the silk
-      gold: p.sky.goldBar,
-      season: dark
-          ? const [Color(0xFFD98B85), Color(0xFF7FB27A), Color(0xFFD9964A), Color(0xFFA9BCD3)]
-          : const [Color(0xFFE59A93), Color(0xFF8DBF7E), Color(0xFFD99A4E), Color(0xFFB9C8DA)],
+/// the map's own colours: the names stand on its hills, so the jade day gets a light valley and the evening paler hills
+class MapPal {
+  final List<Color> sky;
+  final Color hill1, hill2, ink, path, num, ground, gold;
+  const MapPal._(this.sky, this.hill1, this.hill2, this.ink, this.path, this.num, this.ground, this.gold);
+
+  /// where the four colours of the sky stand on the page
+  static const stops = [0.0, .26, .44, .60];
+  factory MapPal.of(Pal p) {
+    final f = p.flat, bct = p.sky.bct;
+    if (identical(f, FlatPal.giok)) {
+      Color c(int x) => Color(0xFF000000 | x);
+      return MapPal._(
+        [c(0x1B4A4D), c(0x5F958D), c(0xA5C6BD), c(0xCBDFD8)],
+        c(bct ? 0xB4CBD0 : 0xA9CBC4),
+        c(bct ? 0x9DBAC6 : 0x93BAB3),
+        c(0x12302E),
+        c(0xFFF9E8),
+        bct ? f.numB : f.num,
+        p.groundOf(bct),
+        c(0x8F560F),
+      );
+    }
+    final h1 = bct ? f.city1 : f.hill1, h2 = bct ? f.city2 : Color.lerp(f.hill1, f.hill2, .72)!;
+    final pale = identical(f, FlatPal.sore);
+    return MapPal._(
+      f.skyLow,
+      h1,
+      pale ? Color.lerp(h2, const Color(0xFFFFFFFF), .18)! : h2,
+      p.fg,
+      f.path,
+      bct ? f.numB : f.num,
+      p.groundOf(bct),
+      const Color(0xFF8F560F),
     );
   }
 }
 
-/// where everything stands on a scroll of height [h]
-class _Lay {
-  final List<Offset> st = [];
-  final Map<int, (double, double)> phases = {}; // phase → x range of its stretch
-  final Map<int, double> noteX = {};
-  late double gateX, width;
-  final double h;
-  _Lay(this.h);
-
-  static const step = 108.0, padL = 66.0, gap = 18.0, noteW = 92.0, gateW = 196.0, padR = 36.0;
-  static const wave = [-12.0, 8.0, -4.0, 12.0, -8.0];
-
-  /// a tall painting has room to climb: the path swings between the hills and the river
-  static const tallWave = [.62, -.72, .46, -1.0, .8, -.5];
-
-  double get cy => h * .5;
-
-  factory _Lay.of(List<ScrollStation> s, Map<int, ScrollNote> notes, double h) {
-    final l = _Lay(h);
-    var x = padL;
-    var phase = -1;
-    var start = x;
-    void closePhase() {
-      if (phase < 0) return;
-      if (notes.containsKey(phase)) {
-        l.noteX[phase] = x + noteW / 2;
-        x += noteW;
-      }
-      l.phases[phase] = (start, x);
+/// the scenery behind the whole page: sky, sun, two ranges of hills (HSK) or the town and its rise (BCT)
+class MapBackdrop extends CustomPainter {
+  final Pal p;
+  MapBackdrop(this.p);
+  @override
+  void paint(Canvas canvas, Size z) {
+    final m = MapPal.of(p), f = p.flat, bct = p.sky.bct;
+    canvas.drawRect(Offset.zero & z, skyPaint(m, z));
+    final k = z.width / 360, v = z.height / 780;
+    // (behind the middle peak: the road climbs towards it, and no name ever stands on it)
+    final sun = Offset((bct ? 181 : 214) * k, (bct ? 168 : 158) * v);
+    canvas
+      ..drawCircle(sun, 33, Paint()..color = f.ball.withValues(alpha: f.ring))
+      ..drawCircle(sun, 25, Paint()..color = f.ball);
+    canvas
+      ..save()
+      ..scale(k, 1);
+    if (bct) {
+      townRow(canvas, 400 * v, const [(-6, 36, 130, 0), (30, 28, 175, 1), (62, 34, 60, 3), (100, 30, 150, 0), (134, 26, 85, 0), (168, 34, 118, 2), (206, 26, 160, 1), (238, 36, 95, 3), (280, 28, 135, 0), (312, 26, 180, 1), (340, 28, 110, 0)], m.hill1, k: v, foot: 200);
+      canvas.drawPath(groundWave(404 * v, 360, z.height), Paint()..color = m.hill2);
+    } else {
+      canvas
+        ..drawPath(ridge(300 * v, const [(200, 150, 80), (40, 70, 70), (340, 60, 60)], base: z.height, k: v), Paint()..color = m.hill1)
+        ..drawPath(ridge(400 * v, const [(150, 70, 120), (10, 60, 70), (350, 70, 60)], base: z.height, k: v), Paint()..color = m.hill2);
     }
-
-    for (var i = 0; i < s.length; i++) {
-      if (s[i].phase != phase) {
-        closePhase();
-        if (phase >= 0) x += gap;
-        phase = s[i].phase;
-        start = phase == s.first.phase ? 0 : x;
-      }
-      final room = math.max(0.0, (h - 330) / 2);
-      final dy = room > 20
-          ? tallWave[i % tallWave.length] * math.min(room, 110) + math.min(room, 60) * .12
-          : wave[i % wave.length];
-      l.st.add(Offset(x + step / 2, l.cy + dy));
-      x += step;
-    }
-    closePhase();
-    l.gateX = x + gateW / 2;
-    l.width = x + gateW + padR;
-    // the last phase runs on under the gate
-    if (phase >= 0) l.phases[phase] = (l.phases[phase]!.$1, l.width);
-    return l;
+    canvas.restore();
   }
+
+  static Paint skyPaint(MapPal m, Size z, [double alpha = 1]) => Paint()
+    ..shader = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: alpha == 1 ? m.sky : [for (final c in m.sky) c.withValues(alpha: alpha)],
+      stops: MapPal.stops,
+    ).createShader(Offset.zero & z);
+
+  @override
+  bool shouldRepaint(MapBackdrop o) => !identical(o.p, p);
 }
 
-/// the scroll itself: rollers, the painting, the chapters on it
+/// where everything stands on a map [w] wide
+class _Lay {
+  final List<Offset> st = [];
+  final Map<int, Offset> note = {};
+  late double height;
+  late Offset gate;
+  final double w, k, step;
+  _Lay(this.w, this.k, this.step);
+
+  double get nameW => 126 * k;
+  bool left(int i) => i.isEven;
+
+  /// the middle of a chapter's building
+  double side(int i) => left(i) ? w * .183 : w * .822;
+
+  static const foot = 66.0, top = 116.0;
+
+  factory _Lay.of(List<ScrollStation> s, Map<int, ScrollNote> notes, double w, double view, double text) {
+    // two buildings on one side stand two steps apart: 53 above the stone, the name (three lines at most) under it
+    final l = _Lay(w, w / 360, math.max(56.0, (66 + 3 * 16.5 * text) / 2));
+    final n = s.length;
+    l.height = math.max(view, foot + top + l.step * (n - 1));
+    for (var i = 0; i < n; i++) {
+      l.st.add(Offset(w * (l.left(i) ? .417 : .589), l.height - foot - l.step * i));
+    }
+    l.gate = l.st.isEmpty ? Offset(w * .5, 60) : Offset(w * .5, l.st.last.dy - 64);
+    for (final ph in notes.keys) {
+      final last = s.lastIndexWhere((x) => x.phase == ph);
+      if (last < 0) continue;
+      final b = last + 1 < n ? l.st[last + 1] : l.gate;
+      l.note[ph] = Offset.lerp(l.st[last], b, .5)!;
+    }
+    return l;
+  }
+
+  List<Offset> get road => through([
+    Offset(w * .567, height + 36),
+    ...st,
+    gate + const Offset(0, 2),
+  ]);
+}
+
+/// the map itself: the road, the chapters on it
 class HandScroll extends StatefulWidget {
-  final String id; // a new id (another level) unrolls the scroll again at its open chapter
+  final String id; // a new id (another level) opens the map again at its open chapter
   final List<ScrollStation> stations;
   final Map<int, ScrollNote> notes;
-  final List<String> phaseZh; // 初期 …, in the brush
-  final List<String> phaseNames; // read by TalkBack
-  final String gateZh, gateLabel;
+  final String gateLabel;
   final bool gateReady, gateSelected;
   final VoidCallback onGate;
   final String label;
 
   /// the chapter it opens on; past the last one = the gate
   final int focus;
-
-  /// the painting's height; the Chapter Map gives it the room between its head and its card
-  final double height;
   const HandScroll({
     super.key,
     required this.id,
     required this.stations,
     this.notes = const {},
-    required this.phaseZh,
-    required this.phaseNames,
-    required this.gateZh,
     required this.gateLabel,
     required this.gateReady,
     this.gateSelected = false,
     required this.onGate,
     required this.label,
     required this.focus,
-    this.height = minHeight,
   });
-
-  static const minHeight = 300.0;
 
   @override
   State<HandScroll> createState() => HandScrollState();
@@ -214,41 +227,23 @@ class HandScrollState extends State<HandScroll> {
   String? _for;
   _Lay? _lay;
 
-  /// rolls the scroll to the start of [phase]
-  void showPhase(int phase) {
-    final c = _c, l = _lay;
-    if (c == null || l == null || !c.hasClients) return;
-    final r = l.phases[phase];
-    if (r == null) return;
-    c.animateTo(
-      (r.$1 - 8).clamp(0.0, c.position.maxScrollExtent),
-      duration: motion(context, MD.slow),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
-  /// where the scroll rests so that the chosen chapter stands in it with its name, and the next one's name too when
-  /// there is room for both ([_namesNext]); nothing is cut at the edge
+  /// where the map rests so that chapter [i] stands low in it, with the way ahead above
   double _rest(_Lay l, int i, double view) {
-    final max = math.max(0.0, l.width - view);
+    final most = math.max(0.0, l.height - view);
     if (l.st.isEmpty) return 0;
-    if (i >= l.st.length) return (l.gateX - view / 2).clamp(0.0, max);
-    final x = l.st[i].dx;
-    var at = x - view * .42;
-    if (_namesNext(l, i, view)) at = math.max(at, l.st[i + 1].dx + _side - view);
-    return at.clamp(0.0, max);
+    final y = i >= l.st.length ? l.gate.dy + 40 : l.st[i].dy;
+    return (y - view * (i >= l.st.length ? .4 : .66)).clamp(0.0, most);
   }
 
-  /// half a name and the shade of the roller
-  static const _side = 52.0 + 14;
-  bool _namesNext(_Lay l, int i, double view) =>
-      i >= 0 && i + 1 < l.st.length && l.st[i + 1].dx - l.st[i].dx + 2 * _side <= view;
-
-  /// rolls to the chapter [i] (past the last one: the gate)
+  /// moves to the chapter [i] (past the last one: the gate), only as far as it takes to see it whole
   void showStation(int i) {
     final c = _c, l = _lay;
     if (c == null || l == null || !c.hasClients) return;
-    final to = _rest(l, i, c.position.viewportDimension);
+    final view = c.position.viewportDimension;
+    final y = i >= l.st.length ? l.gate.dy : l.st[i].dy;
+    final most = c.position.maxScrollExtent;
+    final to = math.max(math.min(c.offset, y - 96), y + 86 - view).clamp(0.0, most);
+    if ((to - c.offset).abs() < 1) return;
     if (motion(context, MD.slow) == Duration.zero) {
       c.jumpTo(to);
     } else {
@@ -278,11 +273,12 @@ class HandScrollState extends State<HandScroll> {
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
-    final sp = ScrollPal.of(p);
-    final lay = _lay = _Lay.of(widget.stations, widget.notes, widget.height);
+    final mp = MapPal.of(p);
+    final text = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 1.25);
     return LayoutBuilder(
       builder: (context, box) {
-        final view = box.maxWidth - 28;
+        final w = math.min(box.maxWidth, 460.0), view = box.maxHeight;
+        final lay = _lay = _Lay.of(widget.stations, widget.notes, w, view, text);
         if (_for != widget.id || _c == null) {
           final old = _c;
           if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
@@ -292,67 +288,29 @@ class HandScrollState extends State<HandScroll> {
         return Semantics(
           container: true,
           label: widget.label,
-          child: SizedBox(
-            height: widget.height + 12,
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 14,
-                  right: 14,
-                  top: 6,
-                  bottom: 6,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: sp.silk,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: sp.dark ? .35 : .12),
-                          blurRadius: 18,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: ClipRect(
-                      child: NoPager(
-                        child: SingleChildScrollView(
-                          key: ValueKey(widget.id),
-                          controller: _c,
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          child: SizedBox(
-                            width: lay.width,
-                            height: widget.height,
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Positioned.fill(
-                                  child: RepaintBoundary(
-                                    child: CustomPaint(
-                                      isComplex: true,
-                                      painter: _Painting(lay, widget.stations, sp, widget.id.hashCode),
-                                    ),
-                                  ),
-                                ),
-                                for (final e in lay.phases.entries) _phaseTitle(sp, e.key, e.value.$1),
-                                for (var i = 0; i < widget.stations.length; i++)
-                                  _station(sp, widget.stations[i], lay.st[i], named: i == _at || i == _at + 1 && _namesNext(lay, _at, view)),
-                                for (final e in widget.notes.entries)
-                                  if (lay.noteX[e.key] != null) _note(sp, e.value, lay.noteX[e.key]!),
-                                _gate(sp, lay),
-                              ],
-                            ),
-                          ),
-                        ),
+          child: SingleChildScrollView(
+            key: ValueKey(widget.id),
+            controller: _c,
+            physics: const BouncingScrollPhysics(),
+            child: Center(
+              child: SizedBox(
+                width: w,
+                height: lay.height,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: RepaintBoundary(
+                        child: CustomPaint(isComplex: true, painter: _Road(lay, widget, p, mp)),
                       ),
                     ),
-                  ),
+                    for (var i = 0; i < widget.stations.length; i++) _station(mp, widget.stations[i], lay, i),
+                    for (final e in widget.notes.entries)
+                      if (lay.note[e.key] != null) _note(mp, p, e.value, lay.note[e.key]!),
+                    _gate(mp, lay),
+                  ],
                 ),
-                // the edges roll away into the rollers
-                Positioned(left: 14, top: 6, bottom: 6, width: 22, child: _edge(sp, true)),
-                Positioned(right: 14, top: 6, bottom: 6, width: 22, child: _edge(sp, false)),
-                const Positioned(left: 4, top: 0, bottom: 0, width: 16, child: _Roller()),
-                const Positioned(right: 4, top: 0, bottom: 0, width: 16, child: _Roller()),
-              ],
+              ),
             ),
           ),
         );
@@ -360,57 +318,38 @@ class HandScrollState extends State<HandScroll> {
     );
   }
 
-  Widget _edge(ScrollPal sp, bool left) => IgnorePointer(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: left ? Alignment.centerLeft : Alignment.centerRight,
-          end: left ? Alignment.centerRight : Alignment.centerLeft,
-          colors: [const Color(0xFF5A3428).withValues(alpha: sp.dark ? .45 : .22), const Color(0x005A3428)],
-        ),
-      ),
-    ),
-  );
-
-  Widget _phaseTitle(ScrollPal sp, int phase, double x0) {
-    const season = ['春', '夏', '秋', '冬'];
-    final zh = widget.phaseZh[phase.clamp(0, widget.phaseZh.length - 1)];
+  /// a chapter: its whole side of the road can be tapped (the picture is painted once behind it)
+  Widget _station(MapPal mp, ScrollStation s, _Lay l, int i) {
+    final at = l.st[i], left = l.left(i), x = l.side(i);
+    final w = l.nameW;
+    // the box: from the building's side to its stone
+    final a = left ? math.max(2.0, x - w / 2) : at.dx - 22, b = left ? at.dx + 22 : math.min(l.w - 2, x + w / 2);
     return Positioned(
-      left: x0 + 14,
-      top: 10,
-      child: Semantics(
-        header: true,
-        label: widget.phaseNames[phase.clamp(0, widget.phaseNames.length - 1)],
-        child: ExcludeSemantics(
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
-            decoration: BoxDecoration(color: sp.plate, borderRadius: BorderRadius.circular(8)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(zh, style: TextStyle(fontFamily: F.brush, fontSize: 21, height: 1.15, color: sp.ink)),
-                if (widget.phaseZh.length == 4) ...[
-                  const SizedBox(width: 5),
-                  Text(
-                    season[phase.clamp(0, 3)],
-                    style: TextStyle(
-                      fontFamily: F.hz,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: sp.ink,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-                // what it says, for who cannot read it yet
-                if (widget.phaseZh.length == 4)
-                  Compact(max: 1.15, child: Text(widget.phaseNames[phase.clamp(0, widget.phaseNames.length - 1)].split(' · ').first, style: F.s(14, w: FontWeight.w600, c: sp.ink, h: 1.25))),
-              ],
+      left: a,
+      width: b - a,
+      top: at.dy - 50,
+      height: l.step * 2 - 4,
+      child: Press(
+        onTap: s.onTap,
+        label: s.aria,
+        selected: s.selected,
+        scale: .97,
+        child: Align(
+          alignment: left ? Alignment.topLeft : Alignment.topRight,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 58),
+            child: SizedBox(
+              width: left ? x + w / 2 - a : b - (x - w / 2),
+              child: Compact(
+                max: 1.25,
+                child: Text(
+                  s.name,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: F.s(14, w: s.selected ? FontWeight.w800 : FontWeight.w600, c: mp.ink, h: 1.17),
+                ),
+              ),
             ),
           ),
         ),
@@ -418,794 +357,129 @@ class HandScrollState extends State<HandScroll> {
     );
   }
 
-  int get _at => widget.stations.indexWhere((s) => s.selected);
-
-  /// only the chosen chapter and the one after it carry a name (Josh, 23 Dec 2026): nothing is cut at the edge
-  Widget _station(ScrollPal sp, ScrollStation s, Offset c, {required bool named}) => Positioned(
-    left: c.dx - _Lay.step / 2,
-    top: c.dy - 30,
-    width: _Lay.step,
-    child: Press(
-      onTap: s.onTap,
-      label: s.aria,
-      scale: .94,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _Seal(state: s.state, look: s.look, due: s.due, zh: s.zh, sp: sp, selected: s.selected),
-          if (named) const SizedBox(height: 7),
-          if (named) Compact(
-            max: 1.15,
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 104),
-              padding: const EdgeInsets.fromLTRB(5, 2, 5, 3),
-              decoration: BoxDecoration(
-                color: sp.plate,
-                borderRadius: BorderRadius.circular(6),
-                border: s.selected ? Border(bottom: BorderSide(color: sp.accent, width: 3)) : null,
-              ),
-              child: Text(
-                s.label,
-                // up to four lines: a module title like "Dasar Perusahaan & Perkenalan" is read whole, also with
-                // the phone's large text, not cut short
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: F.s(
-                  12.5,
-                  w: s.selected ? FontWeight.w800 : FontWeight.w700,
-                  c: s.state == ChapterState.locked ? sp.soft : sp.ink,
-                  h: 1.22,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-
-  Widget _note(ScrollPal sp, ScrollNote n, double x) => Positioned(
-    left: x - 50,
-    top: widget.height * .2,
-    width: 100,
+  Widget _note(MapPal mp, Pal p, ScrollNote n, Offset at) => Positioned(
+    left: at.dx - 24,
+    top: at.dy - 24,
+    width: 48,
+    height: 48,
     child: Press(
       onTap: n.onTap,
       label: n.title.replaceAll('\n', ', '),
-      scale: .95,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 72),
-        padding: const EdgeInsets.fromLTRB(8, 8, 7, 8),
-        decoration: BoxDecoration(
-          color: sp.plate,
-          border: Border(left: BorderSide(color: n.open ? sp.seal : sp.soft.withValues(alpha: .6), width: 2.5)),
-        ),
-        child: Compact(
-          max: 1.15,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(children: [Container(
-                width: 22,
-                height: 22,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: n.open ? sp.seal : null,
-                  border: n.open ? null : Border.all(color: sp.soft, width: 1.2),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-                child: Text(
-                  '记',
-                  style: TextStyle(
-                    fontFamily: F.hz,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 13,
-                    height: 1.1,
-                    color: n.open ? Pal.sealInk : sp.soft,
-                  ),
-                ),
-              ),
-              if (!n.open) ...[const Spacer(), Icon2(I.lock, size: 15, color: sp.soft)],
-              ]),
-              const SizedBox(height: 6),
-              Text(
-                // locked: its name and a lock; a tap says what opens it (the whole sentence stood here eight lines long)
-                n.open ? n.title : n.title.split('\n').first,
-                maxLines: 6,
-                overflow: TextOverflow.ellipsis,
-                style: F.s(14, w: FontWeight.w700, c: n.open ? sp.ink : sp.soft, h: 1.3),
-              ),
-            ],
-          ),
+      scale: .92,
+      child: Center(
+        child: Container(
+          width: 26,
+          height: 26,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: mp.path),
+          // open: a green book; not yet: the book in the stone's own quiet colour
+          child: FlatIcon(FI.book, size: 17, cols: n.open ? pigOf(Th.of(context).p.paper ?? p, Pig.mal) : (mp.num.withValues(alpha: .62), mp.num.withValues(alpha: .3)), cut: mp.path),
         ),
       ),
     ),
   );
 
-  Widget _gate(ScrollPal sp, _Lay l) => Positioned(
-    left: l.gateX - 70,
-    top: l.cy - 28,
-    width: 140,
+  Widget _gate(MapPal mp, _Lay l) => Positioned(
+    left: l.gate.dx - 80,
+    top: l.gate.dy - 46,
+    width: 160,
     child: Press(
       onTap: widget.onGate,
       label: widget.gateLabel,
+      selected: widget.gateSelected,
       scale: .95,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 50,
-            height: 50,
-            alignment: Alignment.center,
-            foregroundDecoration: widget.gateSelected && !widget.gateReady
-                ? BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: sp.seal, width: 3))
-                : null,
-            decoration: BoxDecoration(
-              color: widget.gateReady ? sp.seal : sp.plate,
-              borderRadius: BorderRadius.circular(8),
-              border: widget.gateReady ? null : Border.all(color: sp.seal, width: 2),
-              boxShadow: widget.gateReady
-                  ? [BoxShadow(color: sp.gold.withValues(alpha: .55), blurRadius: 16, spreadRadius: 1)]
-                  : null,
-            ),
-            child: Text(
-              widget.gateZh,
-              style: TextStyle(
-                fontFamily: widget.gateZh.length == 1 ? F.brush : F.ui,
-                fontWeight: FontWeight.w800,
-                fontSize: widget.gateZh.length == 1 ? 30 : 13,
-                height: 1.1,
-                color: widget.gateReady ? Pal.sealInk : sp.sealText,
-              ),
-            ),
-          ),
-          const SizedBox(height: 30),
-          Compact(
-            max: 1.15,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(6, 2, 6, 3),
-              decoration: BoxDecoration(
-                color: sp.plate,
-                borderRadius: BorderRadius.circular(6),
-                border: widget.gateSelected ? Border(bottom: BorderSide(color: sp.accent, width: 3)) : null,
-              ),
-              child: Text(
-                widget.gateLabel,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: F.s(11.5, w: FontWeight.w800, c: sp.ink, h: 1.22),
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: const SizedBox(height: 64),
     ),
   );
 }
 
-/// a chapter's seal: red and stamped once finished, wet ink while open, 破 to test out, pencil while locked
-class _Seal extends StatelessWidget {
-  final ChapterState state;
-  final SealLook look;
-  final bool due;
-  final String zh;
-  final ScrollPal sp;
-  final bool selected;
-  const _Seal({required this.state, this.look = SealLook.learned, this.due = false, required this.zh, required this.sp, required this.selected});
-  @override
-  Widget build(BuildContext context) {
-    const size = 50.0;
-    final two = zh.runes.length > 1;
-    TextStyle han(Color c, {double? fs}) => TextStyle(
-      fontFamily: F.hz,
-      fontWeight: FontWeight.w900,
-      fontSize: fs ?? (two ? 17 : 25),
-      height: 1.05,
-      color: c,
-      letterSpacing: two ? -1 : 0,
-    );
-    // audit 14 Dec: the seal box is a fixed 50 dp, so its hanzi must not grow with the text setting (it broke out at 160 %)
-    Widget glyph(String s, TextStyle st) => FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(s, maxLines: 1, softWrap: false, textScaler: TextScaler.noScaling, style: st),
-    );
-    final Widget seal = switch (state) {
-      // skipped by a test, or below the learner's level: the outline of a seal, not the seal itself
-      ChapterState.done || ChapterState.credited when look == SealLook.skipped => Transform.rotate(
-        angle: (zh.hashCode.isEven ? 4 : -5) * math.pi / 180,
-        child: Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: sp.plate,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: sp.sealText, width: 2),
-          ),
-          child: glyph(zh, han(sp.sealText)),
-        ),
-      ),
-      ChapterState.done || ChapterState.credited => Transform.rotate(
-        angle: (zh.hashCode.isEven ? 4 : -5) * math.pi / 180,
-        child: Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [sp.sealHi, sp.seal],
-            ),
-            borderRadius: BorderRadius.circular(6),
-            boxShadow: [BoxShadow(color: sp.seal.withValues(alpha: .3), blurRadius: 6, offset: const Offset(0, 2))],
-          ),
-          child: Container(
-            margin: const EdgeInsets.all(3),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              border: Border.all(color: Pal.sealInk.withValues(alpha: .45), width: 1.2),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: glyph(zh, han(Pal.sealInk)),
-          ),
-        ),
-      ),
-      ChapterState.active => Container(
-        width: size + 8,
-        height: size + 8,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: sp.seal,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(color: sp.seal.withValues(alpha: .22), spreadRadius: 5)],
-        ),
-        child: glyph(zh, han(Pal.sealInk, fs: two ? 20 : 29)),
-      ),
-      ChapterState.testOut => CustomPaint(
-        painter: _Dashed(sp.seal, 1.8),
-        child: Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          color: sp.plate,
-          child: glyph('破', han(sp.sealText, fs: 25)),
-        ),
-      ),
-      ChapterState.locked => CustomPaint(
-        painter: _Dashed(sp.soft, 1.4),
-        child: Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          color: sp.plate,
-          child: glyph(zh, han(sp.soft, fs: two ? 16 : 22)),
-        ),
-      ),
-    };
-    // a corner mark: 回 its revisit is due, 好 sealed at its revisit
-    final mark = due ? '回' : (look == SealLook.good && (state == ChapterState.done || state == ChapterState.credited) ? '好' : null);
-    return SizedBox(
-      width: size + 20,
-      height: size + 12,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          seal,
-          if (mark != null)
-            Positioned(
-              right: -1,
-              top: -3,
-              child: Container(
-                width: 26,
-                height: 26,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: due ? sp.plate : sp.gold,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: due ? sp.sealText : sp.silk, width: due ? 1.8 : 2),
-                ),
-                child: glyph(mark, han(due ? sp.sealText : const Color(0xFF3A2A12), fs: 14)),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Dashed extends CustomPainter {
-  final Color c;
-  final double w;
-  _Dashed(this.c, this.w);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final paint = Paint()
-      ..color = c
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w;
-    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & s, const Radius.circular(6)));
-    for (final m in path.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += 9) {
-        canvas.drawPath(m.extractPath(d, math.min(d + 5, m.length)), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Dashed o) => o.c != c || o.w != w;
-}
-
-/// a wooden roller with brass caps
-class _Roller extends StatelessWidget {
-  const _Roller();
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: Column(
-      children: [
-        _cap(),
-        Expanded(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(3),
-              gradient: const LinearGradient(colors: [Color(0xFF4E2C22), Color(0xFF9C6648), Color(0xFF5B3428)]),
-              boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 5, offset: Offset(0, 2))],
-            ),
-            child: const SizedBox.expand(),
-          ),
-        ),
-        _cap(),
-      ],
-    ),
-  );
-  Widget _cap() => Container(
-    height: 10,
-    margin: const EdgeInsets.symmetric(horizontal: 2),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(3),
-      gradient: const LinearGradient(colors: [Color(0xFF8C6A2E), Color(0xFFD9B66A), Color(0xFF8C6A2E)]),
-    ),
-  );
-}
-
-/// the painting: silk, two mountain ranges, the river, the seasons, the footpath, a place above each chapter, the gate
-class _Painting extends CustomPainter {
+/// the road with its stones, buildings, marks and the pavilion at its end
+class _Road extends CustomPainter {
   final _Lay l;
-  final List<ScrollStation> s;
-  final ScrollPal sp;
-  final int seed;
-  _Painting(this.l, this.s, this.sp, this.seed);
+  final HandScroll map;
+  final Pal p;
+  final MapPal mp;
+  _Road(this.l, this.map, this.p, this.mp);
 
-  double _ridge(double x, double base, double a, double k) {
-    final r = (seed % 97) / 13.0;
-    return base + a * math.sin(x / (83 * k) + r) + a * .55 * math.sin(x / (37 * k) + r * 2.3) + a * .3 * math.sin(x / (19 * k) + r * .7);
-  }
+  static final _seal = <int, TextPainter>{};
+  static TextPainter _t(String s, TextStyle st) => TextPainter(text: TextSpan(text: s, style: st), textDirection: TextDirection.ltr)..layout();
+
+  void _tick(Canvas c, Offset o, double r, Color col) => c.drawPath(
+    Path()
+      ..moveTo(o.dx - r * .46, o.dy + r * .04)
+      ..lineTo(o.dx - r * .12, o.dy + r * .38)
+      ..lineTo(o.dx + r * .5, o.dy - r * .32),
+    Paint()
+      ..color = col
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = r * .24
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round,
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    // silk
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [sp.silk, sp.silkLo],
-        ).createShader(Offset.zero & size),
-    );
-    final fibre = Paint()
-      ..color = sp.ink.withValues(alpha: sp.dark ? .035 : .03)
-      ..strokeWidth = 1;
-    for (var y = 7.0; y < h; y += 9) {
-      canvas.drawLine(Offset(0, y), Offset(w, y), fibre);
-    }
-    // the seasons, washed in
-    for (final e in l.phases.entries) {
-      final c = sp.season[e.key.clamp(0, 3)];
-      canvas.drawRect(
-        Rect.fromLTRB(e.value.$1, 0, e.value.$2, h),
-        Paint()..color = c.withValues(alpha: sp.dark ? .10 : .13),
-      );
-    }
-    // far and middle mountains
-    Path range(double base, double a, double k, double bottom) {
-      final p = Path()..moveTo(0, bottom);
-      for (var x = 0.0; x <= w; x += 6) {
-        p.lineTo(x, _ridge(x, base, a, k));
-      }
-      return p
-        ..lineTo(w, bottom)
-        ..close();
+    final bct = p.sky.bct;
+    canvas.drawPath(ribbon(l.road, 13, 6), Paint()..color = Color.lerp(mp.hill2, mp.path, .82)!);
+    // the pavilion: in its own colours once its door is open
+    final ready = map.gateReady;
+    final (lw, lr, _, _) = p.flat.lock(bct);
+    pavilion(canvas, l.gate.dx, l.gate.dy, map.gateSelected ? 1.9 : 1.6, ready ? p.flat.hallWall : lw, ready ? (p.dark ? p.flat.hallRoof : mp.ground) : lr);
+    if (ready || map.gateSelected) {
+      canvas.drawCircle(l.gate + const Offset(26, -34), 4.5, Paint()..color = const Color(0xFFF3BE5E));
     }
 
-    if (h > 380) canvas.drawCircle(Offset(286, h * .17), 21, Paint()..color = sp.sealHi.withValues(alpha: sp.dark ? .4 : .32));
-    canvas.drawPath(range(h * .30, 22, 1.3, h * .95), Paint()..color = sp.far.withValues(alpha: sp.dark ? .30 : .26));
-    canvas.drawPath(range(h * .46, 16, .8, h * .95), Paint()..color = sp.mid.withValues(alpha: sp.dark ? .26 : .2));
-    // snow on the winter peaks
-    final winter = l.phases[3];
-    if (winter != null) {
-      final snow = Paint()..color = Colors.white.withValues(alpha: sp.dark ? .35 : .75);
-      for (var x = winter.$1 + 10; x < winter.$2; x += 6) {
-        final y = _ridge(x, h * .30, 22, 1.3);
-        if (y < h * .27) canvas.drawCircle(Offset(x, y + 2), 2.2, snow);
-      }
-    }
-    // the river
-    final river = Path()..moveTo(0, h);
-    final bank = Path();
-    for (var x = 0.0; x <= w; x += 8) {
-      final y = h * .87 + 7 * math.sin(x / 61 + 1.3) + 4 * math.sin(x / 23);
-      river.lineTo(x, y);
-      x == 0 ? bank.moveTo(x, y) : bank.lineTo(x, y);
-    }
-    river
-      ..lineTo(w, h)
-      ..close();
-    canvas.drawPath(river, Paint()..color = sp.river.withValues(alpha: sp.dark ? .28 : .4));
-    canvas.drawPath(
-      bank,
-      Paint()
-        ..color = sp.ink.withValues(alpha: .35)
+    for (var i = 0; i < map.stations.length; i++) {
+      final s = map.stations[i], o = l.st[i], sel = s.selected, x = l.side(i);
+      final z = sel ? 1.16 : .98;
+      drawPlace(canvas, s.scene.name, x, o.dy + 4, z, placeCols(p, bct, lock: s.closed));
+      final r = sel ? 19.0 : 13.5;
+      canvas.drawCircle(o, r, Paint()..color = mp.path);
+      final ring = Paint()
+        ..color = mp.ground
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
-    );
-    _seasonMarks(canvas, h);
-    // the footpath from chapter to chapter
-    if (l.st.length > 1) {
-      final path = Path()..moveTo(l.st.first.dx, l.st.first.dy + 34);
-      for (var i = 1; i < l.st.length; i++) {
-        final a = l.st[i - 1], b = l.st[i];
-        path.cubicTo(a.dx + 40, a.dy + 50, b.dx - 40, b.dy + 50, b.dx, b.dy + 34);
+        ..strokeWidth = 2.4;
+      if (s.finished && s.look == SealLook.skipped) {
+        canvas.drawCircle(o, r - 3, ring);
+        _tick(canvas, o, r - 2, mp.ground);
+      } else if (s.finished) {
+        canvas.drawCircle(o, r - 3, Paint()..color = mp.ground);
+        _tick(canvas, o, r - 2, const Color(0xFFFFFFFF));
+      } else {
+        final open = s.state == ChapterState.active;
+        if (open) canvas.drawCircle(o, r - (sel ? 4 : 2.6), Paint()..color = mp.ground);
+        // (it can be passed by a test: its stone is ringed)
+        if (s.state == ChapterState.testOut) canvas.drawCircle(o, r - 2.4, ring..strokeWidth = 1.8);
+        final t = _t(
+          '${i + 1}',
+          TextStyle(fontFamily: F.ui, fontWeight: FontWeight.w700, fontSize: sel ? 17 : (i > 8 ? 13 : 13.5), height: 1, color: open ? const Color(0xFFFFFFFF) : mp.num),
+        );
+        t.paint(canvas, o - Offset(t.width / 2, t.height / 2));
       }
-      path.cubicTo(l.st.last.dx + 50, l.st.last.dy + 54, l.gateX - 50, l.cy + 60, l.gateX, l.cy + 40);
-      final dot = Paint()
-        ..color = sp.ink.withValues(alpha: .28)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..strokeCap = StrokeCap.round;
-      for (final m in path.computeMetrics()) {
-        for (var d = 0.0; d < m.length; d += 8) {
-          canvas.drawPath(m.extractPath(d, math.min(d + 2.5, m.length)), dot);
+      if (s.finished && (s.due || s.look == SealLook.good)) {
+        final m = Offset(x + (l.left(i) ? 34 : -34) * z, o.dy - 40 * z);
+        if (s.due) {
+          canvas.drawCircle(m, 13, Paint()..color = p.cardC);
+          canvas
+            ..save()
+            ..translate(m.dx - 9, m.dy - 9)
+            ..scale(18 / 24);
+          FI.repeat.paint(canvas, [pigOf(p, Pig.cin).$1, pigOf(p, Pig.cin).$2, p.cardC]);
+          canvas.restore();
+        } else {
+          canvas
+            ..save()
+            ..translate(m.dx, m.dy)
+            ..rotate(-6 * math.pi / 180)
+            ..drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-11, -11, 22, 22), const Radius.circular(6)), Paint()..color = mp.gold);
+          final t = _seal[0] ??= _t('好', const TextStyle(fontFamily: F.hz, fontWeight: FontWeight.w700, fontSize: 14, height: 1, color: cream));
+          t.paint(canvas, Offset(-t.width / 2, -t.height / 2));
+          canvas.restore();
         }
       }
     }
-    // a place above each chapter
-    for (var i = 0; i < s.length; i++) {
-      final c = l.st[i];
-      final locked = s[i].state == ChapterState.locked;
-      drawScene(canvas, s[i].scene, Offset(c.dx, c.dy - 38), sp, faint: locked);
-    }
-    _gate(canvas, Offset(l.gateX, l.cy + 46));
-  }
-
-  void _seasonMarks(Canvas canvas, double h) {
-    final rnd = math.Random(seed);
-    for (final e in l.phases.entries) {
-      final (x0, x1) = e.value;
-      switch (e.key) {
-        case 0: // plum blossom on a branch
-          for (var x = x0 + 120; x < x1 - 30; x += 230) {
-            final br = Paint()
-              ..color = sp.ink.withValues(alpha: .55)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.6
-              ..strokeCap = StrokeCap.round;
-            final y = 52.0;
-            canvas.drawPath(
-              Path()
-                ..moveTo(x - 26, y + 12)
-                ..quadraticBezierTo(x - 6, y + 4, x + 6, y - 8)
-                ..moveTo(x - 8, y + 4)
-                ..quadraticBezierTo(x + 6, y + 6, x + 18, y + 2),
-              br,
-            );
-            final f = Paint()..color = sp.sealHi.withValues(alpha: .75);
-            for (final o in const [Offset(6, -8), Offset(-4, 2), Offset(18, 2), Offset(-16, 8), Offset(12, 4)]) {
-              canvas.drawCircle(Offset(x, y) + o, 2.6, f);
-            }
-          }
-        case 1: // lotus pads on the river
-          final pad = Paint()..color = sp.season[1].withValues(alpha: .7);
-          for (var x = x0 + 40; x < x1 - 20; x += 90 + rnd.nextDouble() * 40) {
-            canvas.drawOval(Rect.fromCenter(center: Offset(x, h * .93), width: 22, height: 6), pad);
-          }
-        case 2: // falling leaves
-          final leaf = Paint()..color = sp.season[2].withValues(alpha: .85);
-          for (var i = 0; i < ((x1 - x0) / 60).floor(); i++) {
-            final x = x0 + 20 + rnd.nextDouble() * (x1 - x0 - 40), y = 46 + rnd.nextDouble() * 40;
-            canvas.save();
-            canvas.translate(x, y);
-            canvas.rotate(rnd.nextDouble() * math.pi);
-            canvas.drawPath(
-              Path()
-                ..moveTo(0, -5)
-                ..quadraticBezierTo(4, 0, 0, 5)
-                ..quadraticBezierTo(-4, 0, 0, -5),
-              leaf,
-            );
-            canvas.restore();
-          }
-        default: // snow
-          final flake = Paint()..color = (sp.dark ? Colors.white.withValues(alpha: .5) : sp.season[3]);
-          for (var i = 0; i < ((x1 - x0) / 14).floor(); i++) {
-            canvas.drawCircle(
-              Offset(x0 + rnd.nextDouble() * (x1 - x0), 40 + rnd.nextDouble() * (h * .55)),
-              1 + rnd.nextDouble() * 1.4,
-              flake,
-            );
-          }
-      }
-    }
-  }
-
-  void _gate(Canvas canvas, Offset b) {
-    // a paifang: two posts, two beams with roofs; the seal and label stand on it as widgets
-    final red = Paint()..color = sp.seal.withValues(alpha: .9);
-    final dark = Paint()..color = sp.ink.withValues(alpha: .75);
-    canvas.drawRect(Rect.fromLTWH(b.dx - 40, b.dy - 70, 7, 70), red);
-    canvas.drawRect(Rect.fromLTWH(b.dx + 33, b.dy - 70, 7, 70), red);
-    canvas.drawRect(Rect.fromLTWH(b.dx - 46, b.dy - 54, 92, 6), red);
-    canvas.drawRect(Rect.fromLTWH(b.dx - 50, b.dy - 80, 100, 9), red);
-    canvas.drawPath(
-      Path()
-        ..moveTo(b.dx - 60, b.dy - 80)
-        ..quadraticBezierTo(b.dx - 40, b.dy - 88, b.dx - 30, b.dy - 92)
-        ..lineTo(b.dx + 30, b.dy - 92)
-        ..quadraticBezierTo(b.dx + 40, b.dy - 88, b.dx + 60, b.dy - 80)
-        ..close(),
-      dark,
-    );
-    canvas.drawRect(Rect.fromLTWH(b.dx - 50, b.dy - 2, 26, 4), dark);
-    canvas.drawRect(Rect.fromLTWH(b.dx + 24, b.dy - 2, 26, 4), dark);
   }
 
   @override
-  bool shouldRepaint(_Painting o) =>
-      o.sp.silk != sp.silk || o.sp.ink != sp.ink || o.l.width != l.width || o.l.h != l.h || o.seed != seed || !_same(o.s, s);
-
-  bool _same(List<ScrollStation> a, List<ScrollStation> b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i].state != b[i].state || a[i].scene != b[i].scene) return false;
-    }
-    return true;
-  }
-}
-
-/// a place in ink, standing on [b] (bottom centre), about 60 × 48
-void drawScene(Canvas canvas, Scene s, Offset b, ScrollPal sp, {bool faint = false}) {
-  final a = faint ? .45 : 1.0;
-  final ink = Paint()
-    ..color = sp.ink.withValues(alpha: .78 * a)
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 1.5
-    ..strokeCap = StrokeCap.round
-    ..strokeJoin = StrokeJoin.round;
-  final fill = Paint()..color = sp.ink.withValues(alpha: .62 * a);
-  final wash = Paint()..color = sp.silk;
-  final red = Paint()..color = sp.seal.withValues(alpha: .85 * a);
-  canvas.save();
-  canvas.translate(b.dx, b.dy);
-
-  // an upturned roof from x0 to x1 at height y, t thick
-  void roof(double x0, double x1, double y, double t) {
-    final p = Path()
-      ..moveTo(x0 - 5, y + 1)
-      ..quadraticBezierTo(x0 + 2, y - 1, x0 + 6, y - t)
-      ..lineTo(x1 - 6, y - t)
-      ..quadraticBezierTo(x1 - 2, y - 1, x1 + 5, y + 1)
-      ..close();
-    canvas.drawPath(p, fill);
-  }
-
-  void box(Rect r) {
-    canvas.drawRect(r, wash);
-    canvas.drawRect(r, ink);
-  }
-
-  switch (s) {
-    case Scene.teahouse:
-      box(const Rect.fromLTWH(-20, -22, 40, 20));
-      canvas.drawLine(const Offset(-6, -2), const Offset(-6, -14), ink);
-      canvas.drawLine(const Offset(6, -2), const Offset(6, -14), ink);
-      roof(-24, 24, -22, 8);
-      roof(-12, 12, -32, 6);
-      canvas.drawLine(const Offset(28, 0), const Offset(28, -40), ink);
-      canvas.drawRect(const Rect.fromLTWH(28, -40, 11, 15), red);
-    case Scene.market:
-      box(const Rect.fromLTWH(-22, -14, 44, 12));
-      canvas.drawLine(const Offset(-24, 0), const Offset(-24, -34), ink);
-      canvas.drawLine(const Offset(24, 0), const Offset(24, -34), ink);
-      final awn = Path()
-        ..moveTo(-30, -26)
-        ..lineTo(-20, -38)
-        ..lineTo(20, -38)
-        ..lineTo(30, -26)
-        ..close();
-      canvas.drawPath(awn, wash);
-      for (var i = 0; i < 5; i++) {
-        final x = -30.0 + i * 12;
-        canvas.drawPath(
-          Path()
-            ..moveTo(x, -26)
-            ..lineTo(x + 6, -26)
-            ..lineTo(x + 8, -38)
-            ..lineTo(x + 3, -38)
-            ..close(),
-          i.isEven ? red : fill,
-        );
-      }
-      for (final o in const [Offset(-12, -18), Offset(-3, -18), Offset(7, -18), Offset(15, -18)]) {
-        canvas.drawCircle(o, 3, fill);
-      }
-    case Scene.bridge:
-      final arch = Path()
-        ..moveTo(-32, 0)
-        ..quadraticBezierTo(0, -40, 32, 0);
-      canvas.drawPath(arch, ink..strokeWidth = 3);
-      ink.strokeWidth = 1.5;
-      canvas.drawPath(
-        Path()
-          ..moveTo(-16, 0)
-          ..quadraticBezierTo(0, -20, 16, 0),
-        ink,
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(-28, -10)
-          ..quadraticBezierTo(0, -46, 28, -10),
-        ink,
-      );
-      for (final x in const [-18.0, -8.0, 2.0, 12.0]) {
-        final y = -18 - (16 - (x + 3).abs() * .7);
-        canvas.drawLine(Offset(x, y + 1), Offset(x, y + 8), ink);
-      }
-      canvas.drawLine(const Offset(-10, 4), const Offset(10, 4), ink);
-    case Scene.boat:
-      // a covered ferry: a full hull, a woven hood, the ferryman's pole, a lantern, ripples
-      final hull = Path()
-        ..moveTo(-32, -16)
-        ..quadraticBezierTo(-22, -2, 0, -1)
-        ..quadraticBezierTo(22, -2, 32, -18)
-        ..lineTo(26, -14)
-        ..quadraticBezierTo(0, -8, -26, -13)
-        ..close();
-      canvas.drawPath(hull, fill);
-      final hood = Path()
-        ..moveTo(-14, -12)
-        ..quadraticBezierTo(-12, -32, 2, -33)
-        ..quadraticBezierTo(16, -32, 16, -11)
-        ..close();
-      canvas.drawPath(hood, wash);
-      canvas.drawPath(hood, ink);
-      for (final x in const [-8.0, -2.0, 4.0, 10.0]) {
-        canvas.drawLine(Offset(x, -12), Offset(x * .9 + .5, -30), ink..strokeWidth = .9);
-      }
-      ink.strokeWidth = 1.5;
-      canvas.drawLine(const Offset(22, -14), const Offset(36, -46), ink..strokeWidth = 2);
-      ink.strokeWidth = 1.5;
-      canvas.drawLine(const Offset(-24, -14), const Offset(-24, -24), ink);
-      canvas.drawOval(const Rect.fromLTWH(-28, -31, 8, 8), red);
-      for (final (x0, y) in const [(-34.0, 4.0), (-6.0, 6.0), (18.0, 4.0)]) {
-        canvas.drawLine(Offset(x0, y), Offset(x0 + 16, y), ink);
-      }
-    case Scene.house:
-      canvas.drawLine(const Offset(-34, 0), const Offset(34, 0), ink);
-      box(const Rect.fromLTWH(-18, -22, 36, 22));
-      canvas.drawRect(const Rect.fromLTWH(-4, -12, 8, 12), fill);
-      roof(-22, 22, -22, 9);
-      box(const Rect.fromLTWH(20, -10, 14, 10));
-      canvas.drawCircle(const Offset(-28, -20), 8, fill);
-      canvas.drawLine(const Offset(-28, -12), const Offset(-28, 0), ink);
-      canvas.drawCircle(const Offset(0, -28), 2.5, red);
-    case Scene.academy:
-      box(const Rect.fromLTWH(-22, -18, 44, 18));
-      roof(-26, 26, -18, 7);
-      box(const Rect.fromLTWH(-13, -34, 26, 10));
-      roof(-16, 16, -34, 6);
-      canvas.drawRect(const Rect.fromLTWH(-7, -14, 14, 5), red);
-      canvas.drawLine(const Offset(-14, -9), const Offset(-14, 0), ink);
-      canvas.drawLine(const Offset(14, -9), const Offset(14, 0), ink);
-    case Scene.pine:
-      final rock = Path()
-        ..moveTo(-32, 0)
-        ..lineTo(-24, -14)
-        ..lineTo(-10, -18)
-        ..lineTo(4, -8)
-        ..lineTo(12, 0)
-        ..close();
-      canvas.drawPath(rock, wash);
-      canvas.drawPath(rock, ink);
-      final trunk = Path()
-        ..moveTo(-12, -16)
-        ..quadraticBezierTo(-2, -26, 6, -30)
-        ..quadraticBezierTo(14, -34, 20, -42);
-      canvas.drawPath(trunk, ink..strokeWidth = 2.6);
-      ink.strokeWidth = 1.5;
-      for (final r in const [
-        Rect.fromLTWH(-4, -38, 26, 7),
-        Rect.fromLTWH(10, -48, 24, 7),
-        Rect.fromLTWH(-16, -30, 20, 6),
-      ]) {
-        canvas.drawOval(r, fill);
-      }
-      canvas.drawCircle(const Offset(24, -10), 3, red);
-    case Scene.bank:
-      box(const Rect.fromLTWH(-22, -24, 44, 24));
-      roof(-26, 26, -24, 8);
-      canvas.drawRect(const Rect.fromLTWH(-6, -14, 12, 14), fill);
-      canvas.drawLine(const Offset(22, -20), const Offset(32, -20), ink);
-      canvas.drawCircle(const Offset(32, -12), 6, red);
-      canvas.drawRect(const Rect.fromLTWH(30, -14, 4, 4), wash);
-      canvas.drawRect(const Rect.fromLTWH(-18, -18, 8, 5), wash);
-      canvas.drawRect(const Rect.fromLTWH(-18, -18, 8, 5), ink);
-    case Scene.moon:
-      final wall = Rect.fromLTWH(-30, -34, 60, 34);
-      canvas.drawRect(wall, wash);
-      canvas.drawRect(wall, ink);
-      canvas.drawCircle(const Offset(0, -15), 13, Paint()..color = sp.silkLo);
-      canvas.drawCircle(const Offset(0, -15), 13, ink);
-      roof(-32, 32, -34, 5);
-      final leaf = Paint()..color = sp.season[1].withValues(alpha: .8 * a);
-      canvas.drawOval(const Rect.fromLTWH(-6, -22, 10, 4), leaf);
-      canvas.drawOval(const Rect.fromLTWH(-2, -16, 9, 3.5), leaf);
-      canvas.drawCircle(const Offset(22, -26), 2.5, red);
-    case Scene.mill:
-      box(const Rect.fromLTWH(4, -26, 28, 26));
-      roof(2, 34, -26, 7);
-      canvas.drawCircle(const Offset(-14, -16), 15, wash);
-      canvas.drawCircle(const Offset(-14, -16), 15, ink);
-      canvas.drawCircle(const Offset(-14, -16), 4, fill);
-      for (var i = 0; i < 8; i++) {
-        final t = i * math.pi / 4;
-        canvas.drawLine(
-          Offset(-14 + 4 * math.cos(t), -16 + 4 * math.sin(t)),
-          Offset(-14 + 15 * math.cos(t), -16 + 15 * math.sin(t)),
-          ink,
-        );
-      }
-      canvas.drawLine(const Offset(-34, 4), const Offset(-2, 4), ink);
-      canvas.drawRect(const Rect.fromLTWH(14, -16, 8, 6), red);
-    case Scene.stage:
-      box(const Rect.fromLTWH(-28, -8, 56, 8));
-      canvas.drawLine(const Offset(-22, -8), const Offset(-22, -32), ink);
-      canvas.drawLine(const Offset(22, -8), const Offset(22, -32), ink);
-      canvas.drawRect(const Rect.fromLTWH(-20, -30, 40, 7), red);
-      roof(-30, 30, -32, 8);
-      canvas.drawCircle(const Offset(0, -16), 4, fill);
-      canvas.drawLine(const Offset(0, -12), const Offset(0, -8), ink);
-    case Scene.bamboo:
-      for (final x in const [-20.0, -8.0, 4.0, 16.0]) {
-        final top = -44.0 + (x.abs() % 9);
-        canvas.drawLine(Offset(x, 0), Offset(x + 2, top), ink..strokeWidth = 2.2);
-        ink.strokeWidth = 1.5;
-        for (var y = -10.0; y > top; y -= 11) {
-          canvas.drawLine(Offset(x - 2, y), Offset(x + 4, y), ink);
-        }
-      }
-      final leaf = Paint()..color = sp.season[1].withValues(alpha: .85 * a);
-      for (final r in const [
-        Rect.fromLTWH(-30, -40, 12, 4),
-        Rect.fromLTWH(-6, -46, 12, 4),
-        Rect.fromLTWH(18, -38, 13, 4),
-        Rect.fromLTWH(6, -28, 12, 4),
-      ]) {
-        canvas.drawOval(r, leaf);
-      }
-    case Scene.hall:
-      for (var i = 0; i < 3; i++) {
-        canvas.drawLine(Offset(-30 + i * 4.0, -i * 3.0), Offset(30 - i * 4.0, -i * 3.0), ink);
-      }
-      box(const Rect.fromLTWH(-22, -26, 44, 18));
-      for (final x in const [-14.0, -5.0, 5.0, 14.0]) {
-        canvas.drawLine(Offset(x, -26), Offset(x, -8), ink);
-      }
-      roof(-28, 28, -26, 9);
-      canvas.drawRect(const Rect.fromLTWH(-6, -34, 12, 5), red);
-  }
-  canvas.restore();
+  bool shouldRepaint(_Road o) => o.p != p || !identical(o.map, map) || o.l.w != l.w || o.l.height != l.height || o.l.step != l.step;
 }

@@ -74,4 +74,9 @@ class FlatCopy {
   String wordsN(int n) => _t('$n kata', n == 1 ? '1 word' : '$n words', '$n คำ', '$n từ');
   String strong(String book) => _t('sudah kuat di $book', 'strong in $book', 'แม่นแล้วใน $book', 'đã vững ở $book');
   String patterns(int n, int all) => _t('$n dari $all pola', '$n of $all patterns', '$n จาก $all แบบ', '$n trên $all mẫu');
+
+  // ---- the Chapter Map
+  String inside(bool bct) => bct ? _t('Isi modul', 'Inside', 'ดูโมดูล', 'Nội dung') : _t('Isi bab', 'Inside', 'ดูบทนี้', 'Nội dung');
+  String get skipModule => _t('Tes lewati modul', 'Skip by a test', 'สอบข้ามโมดูล', 'Thi bỏ qua mô-đun');
+  String stepOf(int n, int all) => _t('Langkah $n dari $all', 'Step $n of $all', 'ขั้น $n จาก $all', 'Bước $n trên $all');
 }

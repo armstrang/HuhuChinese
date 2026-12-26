@@ -18,7 +18,7 @@ import '../app/syllabus_i18n.dart';
 import '../app/laoshi_i18n.dart';
 import '../i18n/l10.dart';
 import 'backup_sheet.dart' show bkCloudLabel;
-import 'calm_kit.dart' show CutBar, GroundZone, HuhuFace, TwoBtn;
+import 'calm_kit.dart' show QuietLink, CutBar, GroundZone, HuhuFace, TwoBtn;
 import 'flat.dart';
 import 'glass.dart';
 import 'home14.dart' show BctLevelSwitch, WorldSwitch, homeBig;
@@ -668,7 +668,23 @@ class HomeGround extends StatelessWidget {
     required this.cta,
     required this.onGo,
     this.short = false,
+    this.second,
+    this.secondLabel,
+    this.lines = 2,
+    this.asideBelow = false,
+    this.after,
   });
+
+  /// what the smaller button beside the main one does (null here = the Chapter Map, on Home); its label may be null: none
+  final (String?, VoidCallback?)? second;
+  final String? secondLabel;
+
+  /// how many lines [line] may take
+  final int lines;
+
+  /// with large text the aside goes under the button instead of away
+  final bool asideBelow;
+  final Widget? after;
 
   @override
   Widget build(BuildContext context) {
@@ -732,7 +748,7 @@ class HomeGround extends StatelessWidget {
             ),
           )
         else if (line != null)
-          Text(line!, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.soft, h: 1.4)),
+          Text(line!, maxLines: big ? lines + 2 : lines, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.soft, h: 1.4)),
         if (share != null)
           Padding(padding: const EdgeInsets.only(top: 3), child: CutBar(value: share!, cut: .8, color: cream))
         else if (segs > 0)
@@ -756,7 +772,12 @@ class HomeGround extends StatelessWidget {
             ),
           ),
         SizedBox(height: short ? 10 : 12),
-        TwoBtn(label: cta, onTap: onGo, second: app.flat.map, icon: FI.peak, keep: true, secondLabel: SyllabusCopy(app.lang).mapBtn, onSecond: () => app.go('syllabus')),
+        if (after != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: after),
+        if (second != null)
+          TwoBtn(label: cta, onTap: onGo, second: second!.$1, secondLabel: secondLabel, onSecond: second!.$2)
+        else
+          TwoBtn(label: cta, onTap: onGo, second: app.flat.map, icon: FI.peak, keep: true, secondLabel: SyllabusCopy(app.lang).mapBtn, onSecond: () => app.go('syllabus')),
+        if (a != null && big && asideBelow) QuietLink(a, onTap: onAside),
       ],
     );
   }

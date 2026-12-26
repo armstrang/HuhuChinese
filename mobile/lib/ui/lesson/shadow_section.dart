@@ -41,7 +41,7 @@ class ShadowSection extends StatelessWidget {
           onTap: () => app.toast(t.shLockedMsg),
           scale: .985,
           child: CalmList([
-            CalmRow(han: '练', title: t.shTitle, sub: line, trailing: Icon2(I.lock, size: 18, color: p.soft)),
+            CalmRow(han: '声', title: t.shTitle, sub: line, trailing: Icon2(I.lock, size: 18, color: p.soft)),
           ]),
         ),
       );

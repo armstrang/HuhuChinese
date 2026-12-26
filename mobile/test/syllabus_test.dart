@@ -806,18 +806,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
 
     // Unified Home card shows Peta Bab button
-    final copy = SyllabusCopy(app.lang);
-    expect(find.text(copy.mapBtn), findsOneWidget);
+    expect(find.text(app.flat.map), findsOneWidget);
 
     // Tap Peta Bab to enter the chapter map
-    await tester.tap(find.text(copy.mapBtn));
+    await tester.tap(find.text(app.flat.map));
     await tester.pump(const Duration(milliseconds: 350));
 
     expect(app.screen, 'syllabus');
     expect(find.byType(HandScroll), findsOneWidget);
     // Home (its orb wears Huhu's sign) may still be leaving
     expect(find.descendant(of: find.byType(SyllabusScreen), matching: find.byType(HuhuMascot)), findsNothing); // the painting and one card, nothing beside them
-    expect(find.text('初期'), findsOneWidget);
+    expect(find.text(app.flat.inside(false)), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // let the shell's start-up work (the 6 s model fit) and any toast run out before the test ends

@@ -25,7 +25,7 @@ import '../icons.dart';
 import '../kit.dart';
 import '../motion.dart';
 import '../peek.dart';
-import '../syllabus_scroll.dart' show ScrollPal, drawScene;
+import '../flat.dart' show drawPlace, groundWave, horizon, placeCols;
 import '../theme.dart';
 import '../word_ui.dart' show speak;
 import 'motion_fx.dart' show Burst;
@@ -149,7 +149,6 @@ class LessonPic extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
-    final sp = ScrollPal.of(p);
     final art = ArtImg.hasScene(sceneId);
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
@@ -166,8 +165,8 @@ class LessonPic extends StatelessWidget {
                   child: art
                       ? ArtImg.scene(sceneId, width: w, height: h, flat: radius == 0)
                       : DecoratedBox(
-                          decoration: BoxDecoration(color: sp.silk, border: Border.all(color: p.line)),
-                          child: CustomPaint(painter: _ScenePaint(place, sp)),
+                          decoration: BoxDecoration(color: p.flat.sky3, border: Border.all(color: p.line)),
+                          child: CustomPaint(painter: _ScenePaint(place, p)),
                         ),
                 ),
                 if (art)
@@ -187,14 +186,14 @@ class LessonPic extends StatelessWidget {
                             alignment: Alignment.center,
                             children: [
                               // round 2 (R6b): each thing to find calls once as the picture opens, then rests
-                              if (onSpot != null) _Pulse(delay: MD.slow + i * 80, color: sp.seal),
+                              if (onSpot != null) _Pulse(delay: MD.slow + i * 80, color: p.sky.primary),
                               Container(
                                 width: 16,
                                 height: 16,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: sp.seal,
-                                  border: Border.all(color: sp.silk, width: 2),
+                                  color: p.sky.primary,
+                                  border: Border.all(color: p.cardC, width: 2),
                                 ),
                               ),
                             ],
@@ -319,23 +318,22 @@ class _KeyChipState extends State<_KeyChip> {
 
 class _ScenePaint extends CustomPainter {
   final Scene s;
-  final ScrollPal sp;
-  _ScenePaint(this.s, this.sp);
-
-  /// the scroll draws its places about 60 wide; here one fills most of the frame
-  static const _drawn = 64.0;
+  final Pal p;
+  _ScenePaint(this.s, this.p);
   @override
   void paint(Canvas canvas, Size size) {
-    final k = math.min(size.width * .6, size.height * 1.1) / _drawn;
-    canvas.save();
-    canvas.translate(size.width / 2, size.height * .86);
-    canvas.scale(k);
-    drawScene(canvas, s, Offset.zero, sp);
+    final y = size.height * .8, bct = p.sky.bct;
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size);
+    horizon(canvas, p, y - 6, size.width, bct: bct);
+    canvas.drawPath(groundWave(y, size.width, size.height + 4), Paint()..color = bct ? p.flat.city3 : p.flat.hill3);
+    drawPlace(canvas, s.name, size.width / 2, y + 8, math.min(size.width * .5, size.height * .9) / 64, placeCols(p, bct));
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_ScenePaint o) => o.s != s || o.sp.dark != sp.dark;
+  bool shouldRepaint(_ScenePaint o) => o.s != s || !identical(o.p, p);
 }
 
 /// the two people of the chapter: picture (when there is one) over the first character of the name, and the name
