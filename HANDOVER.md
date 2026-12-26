@@ -18,7 +18,7 @@ disagree, check the code.
 | Version | `mobile/pubspec.yaml` **`2.1.0+2000`** (unreleased; contains six-stage lessons, Content 3.0, `voice-pack-v7`, `shadow-pack-v1`) |
 | Latest release | **v2.0.9** (18 Dec 2026; v2.0.8 on 17 Dec) |
 | Progress schema | `xc_schema` = **4** (`mobile/lib/data/store.dart`, migration step `word_moves.dart`) |
-| Latest CI on `main` | Parallel 7-shard `Flutter` CI (~14–15 min): `assets`, `pub`, `analyze` (0 issues), `test` (2,053+ passed across 7 shards), `golden` (43 passed), `compile` + `ktunit` (8 Kotlin JUnit 4 suites) all **success**; `apk` skipped (`[no alpha]`) |
+| Latest CI on `main` | Parallel 7-shard `Flutter` CI (~14–15 min): `assets`, `pub`, `analyze` (0 issues), `test` (2,053+ passed across 7 shards), `golden` (43 passed), `compile` + `ktunit` (8 Kotlin JUnit 4 suites) all **success**. The last run (207, 26 Dec, started by hand) also built and published `v1.0-alpha-77`; that release and its tag are gone from GitHub, so the newest alpha there is `v1.0-alpha-76` (22 Dec) |
 | Fast PR CI | `PR check` (`.github/workflows/pr-check.yml`, ~55s): `flutter analyze --no-fatal-infos` + `tool/test_android_logic.sh` |
 | Drive sync | Works in the GitHub APK and in the Play version (confirmed 22 Dec 2026) |
 
@@ -58,7 +58,7 @@ Recent milestones already merged on `main`:
 | Workflow (`.github/workflows/`) | Trigger | Purpose |
 |---|---|---|
 | `pr-check.yml` | PRs touching `mobile/**` | Fast ~55s PR gate: `flutter analyze --no-fatal-infos` + `tool/test_android_logic.sh` |
-| `flutter.yml` | push to `main`, manual | 7-shard parallel Flutter tests + assets, analyze, `tool/test_android_logic.sh`, goldens, Kotlin compile + `ktunit` (`:app:testDebugUnitTest`); output → `ci-out/main` (~14–15 min). Builds alpha APK (`v1.0-alpha-N`) only when commit lacks `[no alpha]` |
+| `flutter.yml` | push to `main`, manual | 7-shard parallel Flutter tests + assets, analyze, `tool/test_android_logic.sh`, goldens, Kotlin compile + `ktunit` (`:app:testDebugUnitTest`); output → `ci-out/main` (~14–15 min). Builds alpha APK (`v1.0-alpha-N`) when the commit lacks `[no alpha]`, **and always when started by hand**: don't start it by hand unless Josh says "build" |
 | `build-apk.yml` | manual, or `[release final X.Y]` on `main` | official release `vX.Y`: signed APK on GitHub, encrypted Play bundle on `aab-out`. **Only when Josh says so** |
 | `play-test.yml` | manual | Play test bundle `1.0.0-beta.N` artifact |
 | `refresh-goldens.yml` | manual | updates golden reference images on branch `goldens-ref` (never merge `goldens-ref` into `main`) |
@@ -71,7 +71,8 @@ Commit conventions:
 - **`[skip ci]`** = skip CI completely (docs/store text only).
 - Author & committer on `main`: `Sultan Jorgi <32195239+armstrang@users.noreply.github.com>` with `Co-Authored-By:` for
   the assisting AI.
-- Feature branch + PR + merge (direct push to `main` is blocked).
+- Feature branch + PR + merge is the habit; GitHub does not enforce it (`main` has no protection), so ask Josh before any
+  push or merge.
 
 ## 3. Working rules
 
@@ -90,12 +91,14 @@ Commit conventions:
 
 - APKs are signed **only in GitHub Actions** using the sideload key from secrets `XC_SIGN_KEYSTORE_B64`,
   `XC_SIGN_STORE_PASSWORD`, `XC_SIGN_KEY_ALIAS`, `XC_SIGN_KEY_PASSWORD`.
+- Sideload certificate SHA-1 (public, not a secret; Josh asked for it to stay written here):
+  `35:44:E5:71:B0:B4:7F:82:F2:DD:C1:FF:B0:EF:56:B7:C6:D4:75:AD`. **Never replace this key**: users would have to
+  reinstall and Drive sync would stop matching its OAuth client.
 - Retired old key (`keystore/xueci.jks` in git history) must **never** be used again.
 - Play bundles are signed with the upload key (`XC_UPLOAD_*`, only with `XC_PLAY=1`); Play re-signs with Play App
   Signing.
 - **Never change** `signingConfigs` in `mobile/android/app/build.gradle.kts`, workflow signing steps,
-  `make-sideload-key.yml`, or `.github/aab-public.pem`. Never commit keystores, passwords, tokens, or sideload SHA-1
-  values.
+  `make-sideload-key.yml`, or `.github/aab-public.pem`. Never commit keystores, passwords or tokens.
 - APKs built elsewhere use a debug key and fail Drive sync.
 
 ## 5. Voice pack & offline ASR
@@ -136,8 +139,11 @@ Commit conventions:
   still present.
 - **Play Console:** confirm Privacy Policy URL is `https://armstrang.github.io/HuhuChinese/privacy/` and Data safety
   matches `store/listing.md` ("no data collected, no data shared").
-- **Release notes & docs:** roll `CHANGELOG.md` *Unreleased* into `v2.1.0` and prepare 4-language listing notes when
-  ready to release.
+- **Donations** can only be tested in an install from Google Play: use **Internal testing** (with License testing for a
+  purchase that is not charged) before 2.1.0 opens to everyone. A GitHub APK cannot buy.
+- **Release notes & docs:** `CHANGELOG.md` `## v2.1.0` is written; add any later user-visible change to it. The website
+  (`docs/`) still shows 2.0.9: update it together with the release, since Pages goes live on every push.
+- **GitHub issue #16** (daily practice hard to find) is fixed in 2.1.0: answer it after the release, with Josh's yes.
 
 ## 8. Known minors & intentional limits
 

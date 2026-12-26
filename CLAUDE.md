@@ -72,7 +72,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   sideload key unless Josh says so). Play bundles use the upload key (`XC_UPLOAD_*` when `XC_PLAY=1`); Google Play
   re-signs with Play App Signing. Never change `signingConfigs` in `mobile/android/app/build.gradle.kts`, the signing
   steps in `flutter.yml`/`build-apk.yml`/`play-test.yml`/`make-sideload-key.yml`, or `.github/aab-public.pem`, and never
-  commit a keystore, password, token, or sideload SHA-1. Local builds use a debug key and fail Drive sync; never share
+  commit a keystore, password or token. Sideload certificate SHA-1 (public; Josh wants it noted and never changed):
+  `35:44:E5:71:B0:B4:7F:82:F2:DD:C1:FF:B0:EF:56:B7:C6:D4:75:AD`. Local builds use a debug key and fail Drive sync; never share
   them.
 - Privacy policy (`docs/privacy/index.html`, ID + EN): update it whenever data behaviour or permissions change. Terms of
   service: `docs/terms/index.html` (ID + EN; Josh declared **trader** status on Play, Nov 2026, so each app links its
@@ -306,7 +307,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
       the module (`_startDay`, 12). `_long` makes the building smaller so the four tiles stay over the tab bar.
     - Widget PendingIntent codes: 11, 12 realm, 13 streak, 200000+ word (extras do not tell two intents apart).
     - `WrapBook._rows` adds the running week.
-  - Still open: a phone lying down (the tab bar covers content on Tests, HSKK, Statistics, Laoshi, Soul Sea, List).
+  - A phone lying down: the tab bar no longer covers content on Tests, HSKK, Statistics, Laoshi, Soul Sea and List (PR #42,
+    `landscape_tabs_test`).
 - **Glass** (Josh: Samsung Galaxy "Fluid AI" glass + Apple Liquid Glass; the earlier flat cards looked cheap):
   `paintGlass()` in `glass.dart` is the one material — milky fill (`Pal.glassA/B`, `innerA/B`), light from the top left
   (`sheen`), a white glow inside the edge (top-weighted on dark), a rim bright along the top with a glint at the
@@ -891,7 +893,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `tool/test_android_logic.sh` (`BackupInbox`, `DriveRotation`, `TalkHypotheses`) → Flutter tests → goldens (vs
   `goldens-ref`) → Kotlin/Gradle compile check + `:app:testDebugUnitTest` (JUnit 4: `XueciStreakWidgetTest`,
   `XueciWordWidgetTest`, `DriveSyncTest`, `VoicePackTest`) → optional alpha APK. Logs/summary go to `ci-out/main`.
-  `[no alpha]` = checks only (no APK/alpha); `[skip ci]` = skip CI (docs/store text only). All workflows pin Flutter
+  `[no alpha]` = checks only (no APK/alpha); a run started by hand always publishes an alpha, so only when Josh says "build"; `[skip ci]` = skip CI (docs/store text only). All workflows pin Flutter
   **3.47.7**.
 - `.github/workflows/build-apk.yml`: official release (`vX.Y`, manual or `[release final X.Y]` on `main`): publishes
   the signed APK on the release, encrypts the Play bundle to `.github/aab-public.pem` (AES-256 + RSA-OAEP, 90 MB parts

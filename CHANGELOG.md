@@ -53,6 +53,8 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Laoshi Huhu's advice now looks at more of what you do: your mock exam results, your exam date, grammar patterns that keep going wrong, lesson questions you missed and lines you still say under 80. You get three pieces of advice at most, the most important first, each with its reason. The realm sheet shows the same advice.
 - In BCT, Laoshi Huhu also reads your BCT mock exams, your BCT exam date and the module questions you missed.
 - On the day of your exam and on your rest days, Laoshi Huhu only suggests something light. You can still ask for the usual amount.
+- Chapter Map: a new ? button introduces the eight people you keep meeting in the lessons.
+- Held sideways, the tab bar is slimmer and no longer covers the page on Tests, HSKK, Statistics, Laoshi Huhu, Soul Sea and the word list.
 - Held sideways, Home and BCT Home now show everything in two columns, with the Chapter Map and Laoshi Huhu.
 - Laoshi Huhu is easy to find again: his face and name are on Home's word orb, which is brighter, and on the roof of the BCT building. Tap either to open his page. The BCT word city opens from the blue seal beside the tabs.
 - Tablets: Home no longer shows the old word mastery card. The counts are in Statistics.
