@@ -77,14 +77,14 @@ class _SummaryState extends State<_Summary> {
 
     final redo = quizLike && wrong.isNotEmpty;
     final other = quizLike ? t.sumMoreN(more) : (r.quick ? t.quickMore : (r.mode == 'session' ? t.sumSessionMore : t.sumMore));
-    final rail = lowRoom(context);
     return ScenePage(
       controller: widget.controller,
       gap: 44,
       end: MediaQuery.paddingOf(context).bottom + (widget.mode == 'session' ? 24 : 98),
       head: Capsule(
         title: widget.title,
-        lead: [if (quizLike && !app.mockMode) ScopeChip(mode: widget.mode)],
+        // (a phone lying down keeps the room for the button)
+        lead: [if (quizLike && !app.mockMode && !lowRoom(context)) ScopeChip(mode: widget.mode)],
       ),
       ground: Builder(
         builder: (context) {
@@ -142,22 +142,6 @@ class _SummaryState extends State<_Summary> {
             onSecond: redo ? another : () => app.go('home'),
           );
           final left = [score, if (n > 0) ...[const SizedBox(height: 10), CutBar(value: ok / n)]];
-          // a phone lying down: the score and what it is made of stand side by side
-          if (rail) {
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: left)),
-                const SizedBox(width: 24),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [if (n > 0) ...[nums, const SizedBox(height: 12)], act],
-                  ),
-                ),
-              ],
-            );
-          }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

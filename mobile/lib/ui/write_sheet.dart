@@ -11,7 +11,10 @@ import 'motion.dart' show calmOf;
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../data/strokes.dart';
+import 'calm_kit.dart' show ScenePage, SceneTop;
+import 'focus.dart' show Capsule;
 import 'glass.dart';
+import 'live.dart' show lowRoom;
 import 'icons.dart';
 import 'theme.dart';
 import 'word_ui.dart';
@@ -412,84 +415,9 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
     final doneAll = sc != null && _doneStrokes >= sc.count;
     final showArrow = sc != null && !_playing && !doneAll && _misses >= 2;
 
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(8, 6, 12, 10),
-              decoration: BoxDecoration(
-                color: p.surface,
-                border: Border(bottom: BorderSide(color: p.line)),
-              ),
-              child: Row(
-                children: [
-                  Press(
-                    onTap: () => Navigator.of(context).maybePop(),
-                    label: t.close,
-                    child: SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Center(child: Icon2(I.back, size: 20, color: p.fg)),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Semantics(
-                                header: true,
-                                child: Text(
-                                  '${t.wrTitle} · ${widget.hanzi}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: F.s(18, w: FontWeight.w800, c: p.fg, h: 1.2),
-                                ),
-                              ),
-                            ),
-                            if (widget.pinyin.isNotEmpty) ...[
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  widget.pinyin,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: F.s(13.5, w: FontWeight.w600, c: p.soft),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        if (widget.meaning.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            widget.meaning,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: F.s(13, c: p.soft),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  Spk(widget.hanzi, pinyin: widget.pinyin.isEmpty ? null : widget.pinyin, size: 36),
-                ],
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                physics: _drawing ? const NeverScrollableScrollPhysics() : null,
-                padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottom),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+    // a phone lying down: the square at the left, its characters and buttons beside it
+    final low = lowRoom(context);
+    final tabs = <Widget>[
                     if (widget.chars.length > 1) ...[
                       Wrap(
                         alignment: WrapAlignment.center,
@@ -507,22 +435,12 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
                       ),
                       const SizedBox(height: 14),
                     ],
-                    if (_loading)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 64),
-                        child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))),
-                      )
-                    else if (sc == null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 48),
-                        child: Text(t.wrNone, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
-                      )
-                    else ...[
-                      Center(
+    ];
+    Widget canvas(StrokeChar sc) => Center(
                         child: LayoutBuilder(
                           builder: (context, constraints) {
-                            final maxSide = math.min(constraints.maxWidth, mq.size.height * 0.46);
-                            final side = maxSide.clamp(210.0, 316.0);
+                            final maxSide = math.min(constraints.maxWidth, low ? mq.size.height - 150 : mq.size.height * 0.46);
+                            final side = maxSide.clamp(210.0, 372.0);
                         _ensurePaths(sc, side);
                         return GestureDetector(
                           behavior: HitTestBehavior.opaque,
@@ -568,7 +486,8 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
                         );
                       },
                     ),
-                  ),
+                  );
+    List<Widget> foot(StrokeChar sc) => [
                   const SizedBox(height: 10),
                   Semantics(
                     liveRegion: true,
@@ -621,6 +540,61 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
                       ),
                     ],
                   ),
+    ];
+    return Scaffold(
+      backgroundColor: p.bg,
+      body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // the scenery of every other page, the word as its title
+            SceneTop(
+              side: ScenePage.sideOf(context),
+              gap: 36,
+              head: Capsule(
+                title: '${t.wrTitle} · ${widget.hanzi}',
+                sub: [widget.pinyin, widget.meaning].where((x) => x.isNotEmpty).join(' · '),
+                onBack: () => Navigator.of(context).maybePop(),
+                trailing: [
+                  if (app.canSpeak()) SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Center(child: Spk(widget.hanzi, pinyin: widget.pinyin.isEmpty ? null : widget.pinyin, size: 36)),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                physics: _drawing ? const NeverScrollableScrollPhysics() : null,
+                padding: EdgeInsets.fromLTRB(20, 6, 20, 20 + bottom),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!low) ...tabs,
+                    if (_loading)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 64),
+                        child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))),
+                      )
+                    else if (sc == null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 48),
+                        child: Text(t.wrNone, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
+                      )
+                    else ...[
+                      if (low)
+                        Row(
+                          children: [
+                            Expanded(child: canvas(sc)),
+                            const SizedBox(width: 20),
+                            Expanded(child: Column(mainAxisSize: MainAxisSize.min, children: [...tabs, ...foot(sc)])),
+                          ],
+                        )
+                      else ...[
+                        canvas(sc),
+                        ...foot(sc),
+                      ],
                 ],
               ],
             ),
@@ -628,7 +602,6 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
         ),
       ],
     ),
-      ),
     );
   }
 }
@@ -644,7 +617,7 @@ class _CharTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final fg = active ? th.acc : (done ? p.good : p.fg);
+    final fg = active ? p.onPick : (done ? p.good : p.fg);
     return Press(
       onTap: onTap,
       scale: .94,
@@ -655,11 +628,8 @@ class _CharTab extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          color: active ? th.acc.withValues(alpha: .15) : p.fgA(.05),
-          border: Border.all(
-            color: active ? th.acc : (done ? p.good.withValues(alpha: .45) : p.line),
-            width: active ? 1.5 : 1,
-          ),
+          color: active ? p.pick : p.cardC,
+          border: Border.all(color: active ? p.pick : (done ? p.good : p.line)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -671,7 +641,7 @@ class _CharTab extends StatelessWidget {
             ),
             if (done) ...[
               const SizedBox(width: 4),
-              Icon2(I.check, size: 13, color: p.good),
+              Icon2(I.check, size: 13, color: fg),
             ],
           ],
         ),
@@ -691,7 +661,7 @@ class _ToolBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final fg = active ? th.acc : p.fg;
+    final fg = active ? p.onPick : p.fg;
     return Press(
       onTap: onTap,
       scale: .95,
@@ -701,9 +671,9 @@ class _ToolBtn extends StatelessWidget {
         height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: active ? th.acc.withValues(alpha: .14) : p.fgA(.06),
-          border: active ? Border.all(color: th.acc.withValues(alpha: .5)) : null,
+          borderRadius: BorderRadius.circular(999),
+          color: active ? p.pick : p.cardC,
+          border: Border.all(color: active ? p.pick : p.line),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -715,7 +685,7 @@ class _ToolBtn extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: F.s(13, w: FontWeight.w700, c: fg),
+                style: F.s(14, w: FontWeight.w700, c: fg),
               ),
             ),
           ],

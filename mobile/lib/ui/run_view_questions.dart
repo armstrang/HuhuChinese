@@ -792,9 +792,10 @@ class _PlayState extends State<_Play> {
             height: 104,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: th.acc.withValues(alpha: _speaking ? .26 : (on ? .15 : .07)),
+              color: on || _speaking ? p.sky.primary : p.fgA(.1),
+              border: _speaking ? Border.all(color: p.sky.onPrimary.withValues(alpha: .7), width: 3) : null,
             ),
-            child: Center(child: Icon2(I.speaker, size: 44, color: (on || _speaking) ? th.acc : p.mute)),
+            child: Center(child: Icon2(I.speaker, size: 44, color: (on || _speaking) ? p.sky.onPrimary : p.mute)),
           ),
         ),
         const SizedBox(height: 6),

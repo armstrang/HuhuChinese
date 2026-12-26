@@ -1380,13 +1380,13 @@ class _PaperState extends State<PaperScreen> {
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: on ? th.acc : p.cardC,
+            color: on ? p.pick : p.cardC,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: on ? th.acc : p.line, width: on ? 1.6 : 1),
+            border: Border.all(color: on ? p.pick : p.line, width: on ? 1.6 : 1),
           ),
           child: Text(
             v,
-            style: F.s(22, w: FontWeight.w800, c: on ? Pal.on(th.acc) : p.fg),
+            style: F.s(22, w: FontWeight.w800, c: on ? p.onPick : p.fg),
           ),
         ),
       );

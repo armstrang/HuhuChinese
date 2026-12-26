@@ -306,15 +306,17 @@ class StrengthDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
+    // three bars that climb (three dots in a row read as a menu button)
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         for (var i = 0; i < 3; i++)
           Container(
-            width: 8,
-            height: 8,
-            margin: EdgeInsets.only(left: i == 0 ? 0 : 4),
-            decoration: BoxDecoration(shape: BoxShape.circle, color: i < n ? th.acc : th.p.fgA(.13)),
+            width: 5,
+            height: 7.0 + 5 * i,
+            margin: EdgeInsets.only(left: i == 0 ? 0 : 3),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(2), color: i < n ? th.acc : th.p.fgA(.13)),
           ),
       ],
     );

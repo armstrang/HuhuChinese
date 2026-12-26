@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import 'live.dart' show lowRoom;
+import 'motion.dart';
+import 'sky.dart';
 
 /// how tall one row of answers is on this page; null outside one (the answers keep their own size)
 class AnsRoom extends InheritedWidget {
@@ -84,6 +86,7 @@ class AskPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Ask(
+    under: _HillsUnder.of(context),
     room: room,
     near: near,
     together: together,
@@ -101,15 +104,47 @@ class AskPage extends StatelessWidget {
   );
 }
 
+/// where the question's words end decides where the hills of the painting stand: under them, never behind them. The
+/// answers are solid cards, so the hills may go on behind those
+class _HillsUnder {
+  final Size page;
+  final bool calm;
+  const _HillsUnder(this.page, this.calm);
+  static _HillsUnder of(BuildContext c) => _HillsUnder(MediaQuery.sizeOf(c), calmOf(c));
+
+  /// the hills and the wave under them, over the place where the page's paper begins
+  static const _tall = 54.0;
+  static Object? _own;
+
+  void place(Object who, double end) {
+    _own = who;
+    final at = math.max(0.0, end + _tall - SkyPainter.footOf(page, ask: true));
+    if ((sky.under.target - at).abs() < 1) return;
+    calm ? sky.under.jump(at) : sky.under.to(at, Spr.soft, eps: .2);
+  }
+
+  static void leave(Object who) {
+    if (_own != who) return;
+    _own = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_own != null) return;
+      if (!sky.under.watched) return sky.under.rest(0);
+      if (sky.under.target != 0) sky.under.to(0, Spr.soft, eps: .2);
+    });
+  }
+}
+
 class _Ask extends MultiChildRenderObjectWidget {
   final double room;
   final bool near;
   final double? together;
-  const _Ask({required this.room, required this.near, required this.together, required super.children});
+  final _HillsUnder under;
+  const _Ask({required this.under, required this.room, required this.near, required this.together, required super.children});
   @override
-  _RenderAsk createRenderObject(BuildContext context) => _RenderAsk(room, near, together);
+  _RenderAsk createRenderObject(BuildContext context) => _RenderAsk(room, near, together)..under = under;
   @override
   void updateRenderObject(BuildContext context, _RenderAsk renderObject) => renderObject
+    ..under = under
     ..room = room
     ..near = near
     ..together = together;
@@ -137,6 +172,23 @@ class _RenderAsk extends _Two {
   double _room;
   bool _near;
   double? _together;
+  _HillsUnder? under;
+
+  /// after the page is laid out: tells the painting where the words end
+  void _tell() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final a = firstChild;
+      if (!attached || a == null || !a.hasSize) return;
+      under?.place(this, a.localToGlobal(Offset(0, a.size.height)).dy);
+    });
+  }
+
+  @override
+  void detach() {
+    _HillsUnder.leave(this);
+    super.detach();
+  }
+
   set room(double v) {
     if (v == _room) return;
     _room = v;
@@ -174,6 +226,7 @@ class _RenderAsk extends _Two {
       put(a, _near ? free : free / 2);
       put(b, h - bh);
     }
+    _tell();
   }
 }
 

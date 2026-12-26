@@ -369,9 +369,9 @@ void runs() {
       act: () async {
         final a = t.getCenter(find.text('BCT A'));
         final b = t.getCenter(find.text('BCT B'));
-        // one under the other, both above the button that rests over the tab bar
+        // one under the other, on the paper under the microphone
         expect(b.dy, greaterThan(a.dy));
-        expect(b.dy, lessThan(t.getCenter(find.text(app.mapc.clientGo)).dy));
+        expect(a.dy, greaterThan(t.getCenter(find.text(app.mapc.clientGo)).dy));
       },
     );
   });

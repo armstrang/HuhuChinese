@@ -16,7 +16,6 @@ import '../app/huhu_tour.dart';
 import '../app/huhu_tour_i18n.dart';
 import 'glass.dart';
 import 'huhu_art.dart';
-import 'kit.dart';
 import 'motion.dart';
 import 'theme.dart';
 
@@ -616,12 +615,12 @@ class _HuhuCoachCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: th.acc,
+                        color: p.pick,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         isLast ? copy.done : copy.next,
-                        style: F.s(13, w: FontWeight.w800, c: onAccOf(th)),
+                        style: F.s(14, w: FontWeight.w700, c: p.onPick),
                       ),
                     ),
                   ),

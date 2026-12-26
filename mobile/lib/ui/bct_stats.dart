@@ -282,8 +282,16 @@ class _BctStatsState extends State<BctStatsScreen> {
                 Rise(1, child: city),
               ],
             ),
-            ground: ground,
+            // a phone lying down: the city at the left, the chosen building on its ground over the list at the right
+            ground: lowRoom(context) ? const SizedBox(height: 8) : ground,
             children: [
+              if (lowRoom(context) && ground != null)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  decoration: BoxDecoration(color: p.sky.ground, borderRadius: BorderRadius.circular(20)),
+                  child: GroundZone(child: ground),
+                ),
               if (words != null) ...[const SizedBox(height: 4), words, const SizedBox(height: 14)],
               CalmList([
                 CalmRow(

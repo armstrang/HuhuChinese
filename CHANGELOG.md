@@ -10,6 +10,8 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Speaking practice looks the same everywhere: what is said stands in speech bubbles, and one large microphone waits at the bottom.
 - Results start with your score and the next step, and every one of them has Huhu Laoshi's advice.
 - Answers say "Right" and "Your pick" beside a tick or a cross instead of a stamped character.
+- Turn the phone on its side and every page uses both halves: the scenery with the main button at the left, the rest at the right.
+- Talking to BCT clients opens with the same large microphone as HSK speaking, and business word cards show the word large and centred.
 - New widgets in the same look, and new pictures to share: your realm with Huhu on the sun, and your week, month or year.
 - New to Mandarin? Huhu welcomes you with one question instead of a tour, in the language you pick on the same page, and two minutes later you can say hello. Six small lessons follow before HSK 1: greetings, the four tones as lines you hear and draw with your finger, sounds that look alike, characters that grow out of pictures, and your first sentences. They need no microphone and no Mandarin voice on your phone. If you have studied before, pick your level, take the test or get your old progress back.
 - For beginners, Home starts with one button and opens fully after Chapter 1. Everything else is under More from the first day. The study goal is asked after your first lesson.

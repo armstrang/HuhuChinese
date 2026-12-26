@@ -1059,47 +1059,81 @@ class Ruby extends StatelessWidget {
         ],
       );
     }
-    var k = 0;
     // audit 14 Dec: pinyin never below 13 (at size 20–22 it was 9–10 dp, too small to read)
     final pys = math.max(13.0, size * .45);
-    return Wrap(
-      alignment: WrapAlignment.center,
-      runSpacing: 4,
-      children: [
-        for (final c in ch)
-          if (isHan(c))
-            Builder(
-              builder: (_) {
-                final s = k < syl.length ? syl[k] : '';
-                k++;
-                return ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: size * 1.1),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        s,
-                        style: F.s(pys, w: FontWeight.w600, c: p.t(tone(s)), h: 1.2),
+    final scaler = MediaQuery.textScalerOf(context);
+    TextStyle top(String s) => F.s(pys, w: FontWeight.w600, c: p.t(tone(s)), h: 1.2);
+    // a cell is as wide as its syllable needs, with air on both sides: two syllables never run into one
+    var k = 0;
+    final cells = <(String, String?, double)>[
+      for (final c in ch)
+        if (isHan(c))
+          () {
+            final s = k < syl.length ? syl[k] : '';
+            k++;
+            final tp = TextPainter(text: TextSpan(text: s, style: top(s)), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+            return (c, s, math.max(scaler.scale(size) * 1.12, tp.width + 7));
+          }()
+        else
+          (c, null, scaler.scale(size) * (RegExp(r'[，。！？；：、]').hasMatch(c) ? .8 : .6)),
+    ];
+    return LayoutBuilder(
+      builder: (_, bc) {
+        // the lines about as long as each other: no last character alone on a line
+        List<List<(String, String?, double)>> cut(double most) {
+          final out = <List<(String, String?, double)>>[[]];
+          var w = 0.0;
+          for (final x in cells) {
+            // (a mark stays with the character before it)
+            if (x.$2 != null && w + x.$3 > most && out.last.isNotEmpty) {
+              out.add([]);
+              w = 0;
+            }
+            out.last.add(x);
+            w += x.$3;
+          }
+          return out;
+        }
+
+        final room = bc.maxWidth.isFinite ? bc.maxWidth - scaler.scale(size) * .8 : double.infinity;
+        var lines = cut(room);
+        if (lines.length > 1 && room.isFinite) {
+          for (var w = room; w > room * .5; w -= 6) {
+            final x = cut(w);
+            if (x.length > lines.length) break;
+            lines = x;
+          }
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (j, l) in lines.indexed) ...[
+              if (j > 0) const SizedBox(height: 6),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (final (c, s, w) in l)
+                    SizedBox(
+                      width: w,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (s != null) Text(s, maxLines: 1, softWrap: false, style: top(s)),
+                          Text(
+                            c,
+                            locale: const Locale('zh', 'CN'),
+                            style: F.s(size, family: F.hz, w: FontWeight.w500, c: s == null ? p.soft : p.fg, h: 1.2),
+                          ),
+                        ],
                       ),
-                      Text(
-                        c,
-                        locale: const Locale('zh', 'CN'),
-                        style: F.s(size, family: F.hz, w: FontWeight.w500, c: p.fg, h: 1.2),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            )
-          else
-            Padding(
-              padding: EdgeInsets.only(top: pys * 1.2),
-              child: Text(
-                c,
-                style: F.s(size, family: F.hz, w: FontWeight.w500, c: p.soft, h: 1.2),
+                    ),
+                ],
               ),
-            ),
-      ],
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -1387,6 +1421,24 @@ class _TrendP extends CustomPainter {
     tp.paint(cv, at - Offset(dx, tp.height));
   }
 
+  /// the dates under the chart: never past its edges, and one that would touch the last date stays out
+  void _dates(Canvas cv, Size s, double Function(int) x, int n) {
+    final st = F.s(10.5, c: p.mute, feat: F.tab);
+    final step = math.max(1, (labels.length / 5).ceil());
+    final last = math.min(v.length, labels.length) - 1;
+    final put = <(double, TextPainter)>[];
+    for (var i = last; i >= 0; i--) {
+      if (i >= n || (i % step != 0 && i != last)) continue;
+      final tp = TextPainter(text: TextSpan(text: labels[i], style: st), textDirection: TextDirection.ltr)..layout();
+      final at = (x(i) - tp.width / 2).clamp(0.0, math.max(0.0, s.width - tp.width)).toDouble();
+      if (put.isNotEmpty && at + tp.width + 8 > put.last.$1) continue;
+      put.add((at, tp));
+    }
+    for (final (at, tp) in put) {
+      tp.paint(cv, Offset(at, s.height - 2 - tp.height));
+    }
+  }
+
   @override
   void paint(Canvas cv, Size s) {
     if (v.isEmpty) return;
@@ -1420,12 +1472,7 @@ class _TrendP extends CustomPainter {
         _text(cv, passLabel!, Offset(s.width, under ? py + 16 : py - 3), F.s(10.5, c: p.soft), align: TextAlign.right);
       }
     }
-    final ls = F.s(10.5, c: p.mute, feat: F.tab);
-    final step = math.max(1, (labels.length / 5).ceil());
-    for (var i = 0; i < labels.length && i < n; i++) {
-      if (i % step != 0 && i != v.length - 1) continue;
-      _text(cv, labels[i], Offset(x(i), s.height - 2), ls);
-    }
+    _dates(cv, s, x, n);
     if (bars) {
       final bw = math.min(18.0, s.width / n * .56);
       for (var i = 0; i < v.length; i++) {

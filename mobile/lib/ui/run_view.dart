@@ -27,6 +27,7 @@ import 'flat.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
+import 'ans_mark.dart';
 import 'answer_room.dart';
 import 'live.dart';
 import 'laoshi.dart';
@@ -513,7 +514,7 @@ class _RunHead extends StatelessWidget {
                                   ok: done(k) && good(k),
                                   glow: glow.contains(k),
                                   track: p.fgA(.12),
-                                  gold: p.sky.goldBar,
+                                  gold: p.sky.primary,
                                   bad: p.bad,
                                 ),
                               ),
@@ -526,7 +527,7 @@ class _RunHead extends StatelessWidget {
                             width: 40,
                             top: -6,
                             child: IgnorePointer(
-                              child: _PlusOne(key: ValueKey(cur), gold: p.sky.goldBar),
+                              child: _PlusOne(key: ValueKey(cur), gold: p.sky.primary),
                             ),
                           ),
                       ],
@@ -550,7 +551,7 @@ class _RunHead extends StatelessWidget {
                       FractionallySizedBox(
                         widthFactor: v,
                         heightFactor: 1,
-                        child: ColoredBox(color: p.sky.goldBar),
+                        child: ColoredBox(color: p.sky.primary),
                       ),
                     ],
                   ),
@@ -780,7 +781,7 @@ class _CardView extends StatelessWidget {
     final d = it.d;
     final back = it.st == 'back';
     final checking = it.st == 'check';
-    final front = _Face(
+    final front = CardFace(
       child: Stack(
         children: [
           Positioned(
@@ -833,7 +834,7 @@ class _CardView extends StatelessWidget {
       ),
     );
     // no word picture here: only some words have one (Josh, 23 Dec 2026); a chapter's words are seen in its story
-    final backFace = _Face(
+    final backFace = CardFace(
       scroll: true,
       over: LevelLine(d),
       child: Column(
@@ -994,13 +995,14 @@ class CardPage extends StatelessWidget {
   );
 }
 
-class _Face extends StatelessWidget {
+/// a card's face; the back is centred, with a small line in its corner
+class CardFace extends StatelessWidget {
   final Widget child;
   final bool scroll;
 
   /// a small line in the top corner, over the middle of the card
   final Widget? over;
-  const _Face({required this.child, this.scroll = false, this.over});
+  const CardFace({super.key, required this.child, this.scroll = false, this.over});
   @override
   Widget build(BuildContext context) => Glass(
     solid: true,
@@ -1364,7 +1366,7 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
     final Color? fill = state == true ? s.okBg : (state == false ? s.badBg : (widget.selected ? s.pc : null));
     final Color? border = state == true ? p.good : (state == false ? p.bad : null);
     final r = widget.tile ? 22.0 : 18.0;
-    final stamp = state == null ? null : _Mark(ok: state, t: _a, word: !widget.tile && MediaQuery.textScalerOf(context).scale(1) <= 1.25);
+    final stamp = state == null ? null : AnsMark(ok: state, t: _a, word: !widget.tile && AnsMark.roomFor(context));
     final inkC = state == true ? p.good : (state == false ? p.bad : null);
     final label = inkC == null
         ? widget.label
@@ -1467,41 +1469,6 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// what a judged answer is: "right" and a round tick, "your pick" and a round cross; it comes in with a small spring
-class _Mark extends StatelessWidget {
-  final bool ok, word;
-  final Animation<double> t;
-  const _Mark({required this.ok, required this.t, required this.word});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    final c = ok ? p.good : p.bad;
-    final dot = AnimatedBuilder(
-      animation: t,
-      child: Container(
-        width: 26,
-        height: 26,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-        child: Icon2(ok ? I.check : I.close, size: 14, color: p.cardC, width: 3.2),
-      ),
-      builder: (_, child) => Transform.scale(scale: Curves.easeOutBack.transform((t.value / .35).clamp(0.0, 1.0)), child: child),
-    );
-    return ExcludeSemantics(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (word) ...[
-            Text(ok ? app.flat.rightS : app.flat.yourPick, maxLines: 1, style: F.s(14, w: FontWeight.w700, c: c)),
-            const SizedBox(width: 8),
-          ],
-          dot,
-        ],
       ),
     );
   }

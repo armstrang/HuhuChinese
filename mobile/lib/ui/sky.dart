@@ -44,7 +44,11 @@ class SkyCtl {
   /// rest right above it and the sky has the room over them. 0 = no such page
   final open = ValueNotifier<double>(0);
 
-  Listenable get all => Listenable.merge([m, pull, world, rise, dip, ex, gate, bare, open]);
+  /// a question's page: how far the hills stand under their usual place, so that they never run behind its words
+  /// (answer_room.dart tells where the words end)
+  final under = SpringValue(0);
+
+  Listenable get all => Listenable.merge([m, pull, world, rise, dip, ex, gate, bare, open, under]);
 
   /// the screens that hold a question: a pale, taller sky (on the dark themes the night itself), no stars
   static bool bareOf(String screen) =>
@@ -126,14 +130,14 @@ class SkyPainter extends CustomPainter {
   void paint(Canvas c, Size size) {
     final fixed = mode != null && !asShell;
     final ask = !plain && (bare ?? sky.bare.value);
-    final op = ask ? (open?.value ?? 0) : 0.0;
+    final op = ask ? (open?.value ?? 0) : 0.0, under = sky.under.value;
     final kk = plain ? 0.0 : sky.world.value.clamp(0.0, 1.0);
     final rise = fixed ? 1.0 : sky.rise.value;
     final dip = fixed ? 0.0 : sky.dip.value;
     final gt = plain ? 0.0 : sky.gate.value.clamp(0.0, 1.0);
     final f = ask && !p.dark ? p.flat.pale() : p.flat;
     final w = size.width;
-    final y = plain ? size.height * .62 : (op > 0 ? size.height - op : footOf(size, ask: ask));
+    final y = plain ? size.height * .62 : (op > 0 ? size.height - op : footOf(size, ask: ask) + (ask && !fixed ? under.clamp(0.0, size.height * .3) : 0));
     final r = (1 - rise) * 90;
     final skyc = ask && !p.dark ? [f.sky0, f.sky1, f.sky2, f.sky3] : f.skyLow;
     c.save();

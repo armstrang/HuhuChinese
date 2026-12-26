@@ -242,11 +242,11 @@ class Pal {
 
   Color t(int n) => tone[(n.clamp(1, 5)) - 1];
 
-  /// green / yellow / red / none: how well a word is known
+  /// how well a word is known (strong, growing, weak, not yet): one colour, deeper and deeper
   Color band(String b) => switch (b) {
-    'green' => sGreen,
-    'yellow' => sYellow,
-    'red' => sRed,
+    'green' => sky.primary,
+    'yellow' => mix(sky.primary, .57, cardC),
+    'red' => mix(sky.primary, .22, cardC),
     _ => sNone,
   };
 

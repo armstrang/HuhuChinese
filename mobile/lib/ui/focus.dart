@@ -127,7 +127,7 @@ class Capsule extends StatelessWidget {
                             if (sub != null)
                               Text(
                                 sub!,
-                                maxLines: 1,
+                                maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.25 ? 2 : 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: F.s(14, c: pk.soft),
                               ),
@@ -715,7 +715,7 @@ class _ListScreenState extends State<ListScreen> {
                         _ToggleChip(
                           on: app.weak,
                           label: t.weak,
-                          icon: Dot(p.sYellow),
+                          icon: Dot(p.band('yellow')),
                           onTap: () {
                             app.weak = !app.weak;
                             app.shown = 60;
@@ -858,24 +858,24 @@ class _UnitRail extends StatelessWidget {
               constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
               decoration: BoxDecoration(
-                color: on ? th.acc : p.cardC.withValues(alpha: .9),
+                color: on ? p.pick : p.cardC.withValues(alpha: .9),
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: on ? th.acc : p.line),
+                border: Border.all(color: on ? p.pick : p.line),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     u == 0 ? t.allShort : u.toString().padLeft(2, '0'),
-                    style: F.s(13, w: FontWeight.w700, c: on ? onAccOf(th) : p.fg, feat: F.tab, h: 1.1),
+                    style: F.s(13, w: FontWeight.w700, c: on ? p.onPick : p.fg, feat: F.tab, h: 1.1),
                   ),
                   const SizedBox(height: 3),
                   SizedBox(
                     width: 22,
                     child: FillBar(
                       value: s.p / 100,
-                      color: on ? onAccOf(th) : th.acc,
-                      track: on ? onAccOf(th).withValues(alpha: .3) : null,
+                      color: on ? p.onPick : th.acc,
+                      track: on ? p.onPick.withValues(alpha: .3) : null,
                       height: 2.5,
                     ),
                   ),

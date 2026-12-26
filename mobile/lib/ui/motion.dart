@@ -143,6 +143,15 @@ class SpringValue extends ChangeNotifier implements ValueListenable<double> {
     notifyListeners();
   }
 
+  /// nobody looks any more (the page that showed it is gone): stop at [x] without telling anyone
+  void rest(double x) {
+    _stop();
+    _x = x;
+    _v = 0;
+  }
+
+  bool get watched => hasListeners;
+
   void to(double target, Spr s, {double? v, bool calm = false, VoidCallback? done, double eps = .001}) {
     final sp = calm ? Spr.calm : s;
     _sim = SpringSimulation(

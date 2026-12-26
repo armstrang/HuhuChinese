@@ -154,8 +154,15 @@ class LowHome extends StatelessWidget {
         SizedBox(
           width: left,
           child: MediaQuery(
-            data: mq.copyWith(size: Size(left, mq.size.height), padding: mq.padding.copyWith(right: 0)),
-            child: scene(left),
+            data: mq.copyWith(size: Size(left, mq.size.height - 58), padding: mq.padding.copyWith(right: 0)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: scene(left)),
+                // the tab bar's own room
+                SizedBox(height: 58 + mq.padding.bottom, child: ColoredBox(color: p.bg)),
+              ],
+            ),
           ),
         ),
         Expanded(
@@ -179,7 +186,7 @@ class LowHome extends StatelessWidget {
                       child: DecoratedBox(
                         decoration: BoxDecoration(color: p.bg, borderRadius: const BorderRadius.vertical(top: Radius.circular(20))),
                         child: Padding(
-                          padding: EdgeInsets.fromLTRB(14, 12, padR - 6, mq.padding.bottom + 72),
+                          padding: EdgeInsets.fromLTRB(14, 12, padR - 6, mq.padding.bottom + 16),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sheet),
                         ),
                       ),

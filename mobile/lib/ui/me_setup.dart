@@ -12,7 +12,7 @@ import 'art_img.dart';
 import 'kit.dart' show Hit48, SegPill;
 import '../app/own_voice.dart';
 import '../app/speaking_i18n.dart';
-import 'lesson/common.dart' show LCard, LMain;
+import 'lesson/common.dart' show LMain;
 import 'glass.dart';
 import 'sheet.dart';
 import 'theme.dart';
@@ -71,17 +71,12 @@ class _MeSetupState extends State<MeSetup> {
     final lang = app.lang;
     Widget head(String s) => Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 6),
-      child: Text(s, style: F.s(14, w: FontWeight.w800, c: p.soft)),
+      child: Text(s, style: F.s(16, w: FontWeight.w700, c: p.fg)),
     );
-    return LCard(
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('你', style: F.s(40, family: F.brush, c: th.acc, h: 1)),
-          const SizedBox(height: 6),
-          Text(t.meTitle, style: F.s(20, w: FontWeight.w800, c: p.fg)),
-          const SizedBox(height: 4),
-          Text(t.meSub, style: F.s(15, c: p.soft, h: 1.4)),
+          Text(t.meSub, style: F.s(16, c: p.soft, h: 1.4)),
           head(t.meGender),
           AnimatedContainer(
             duration: motion(context, MD.base),
@@ -90,6 +85,8 @@ class _MeSetupState extends State<MeSetup> {
               border: Border.all(color: _nudge ? th.acc : Colors.transparent, width: 2),
             ),
             child: SegPill(
+              wide: true,
+              height: 48,
               items: [t.meMale, t.meFemale],
               selected: picked ? (me.female ? 1 : 0) : -1,
               onSelect: (i) => setState(() {
@@ -150,11 +147,12 @@ class _MeSetupState extends State<MeSetup> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(18),
-                        color: c.code == me.country ? p.sky.primary : p.sky.pc,
+                        color: c.code == me.country ? p.pick : p.cardC,
+                        border: Border.all(color: c.code == me.country ? p.pick : p.line),
                       ),
                       child: Text(
                         c.tr[lang] ?? c.tr['en']!,
-                        style: F.s(14, w: FontWeight.w700, c: c.code == me.country ? p.sky.onPrimary : p.sky.onPc),
+                        style: F.s(14, w: FontWeight.w700, c: c.code == me.country ? p.onPick : p.fg),
                       ),
                     ),
                   ),
@@ -182,7 +180,6 @@ class _MeSetupState extends State<MeSetup> {
                 : const SizedBox.shrink(),
           ),
         ],
-      ),
     );
   }
 }
@@ -190,11 +187,8 @@ class _MeSetupState extends State<MeSetup> {
 /// the profile in a sheet (from the chapter sheet)
 Future<void> openMeSheet(BuildContext context) => openSheet<void>(
   context,
-  (ctx) => SafeArea(
-    top: false,
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      child: MeSetup(onDone: () => Navigator.of(ctx).maybePop()),
-    ),
+  (ctx) => SheetBody(
+    title: app.t.meTitle,
+    children: [MeSetup(onDone: () => Navigator.of(ctx).maybePop())],
   ),
 );

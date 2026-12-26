@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/native.dart';
+import 'calm_kit.dart' show QuietLink;
 import 'flat.dart' show FlatIcon, Pig;
 import 'flat_shapes.g.dart' show FI;
 import 'glass.dart';
@@ -159,15 +160,14 @@ class _DonateState extends State<_Donate> {
               ],
             ),
             const SizedBox(height: 14),
-            // the two answers the same size: support, or later
             GoBtn(
-              label: t.dnWith('${row(_pick)[0]}'),
+              label: t.dnWith('${row(_pick)[1]}'.replaceRange(0, 1, '${row(_pick)[1]}'[0].toLowerCase())),
               wide: true,
               icon: I.chevRight,
               onTap: busy || prices?[App.donIds[_pick]] == null ? null : () => _buy(App.donIds[_pick]),
             ),
             const SizedBox(height: 10),
-            GhostBtn(t.dnLater, wide: true, big: true, onTap: () => Navigator.of(context).maybePop()),
+            QuietLink(t.dnLater, onTap: () => Navigator.of(context).maybePop()),
           ],
         ],
         if (note != null)

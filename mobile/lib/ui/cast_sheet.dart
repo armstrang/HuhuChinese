@@ -10,10 +10,10 @@ import '../app/me.dart';
 import 'art_img.dart';
 import 'glass.dart';
 import 'icons.dart';
+import 'kit.dart' show GoBtn;
 import 'me_setup.dart' show openMeSheet;
 import 'sheet.dart';
 import 'theme.dart';
-import 'widgets.dart';
 
 /// Compact `?` button placed beside `MePill` in the Syllabus Map header (`Capsule`).
 /// Keeps a full 48×48 dp touch target for Switch Access & TalkBack.
@@ -186,7 +186,7 @@ void openCastSheet(BuildContext context, {VoidCallback? onChanged}) {
             ),
           ],
           const SizedBox(height: 14),
-          Text(t.castGuideFoot, style: F.s(12.5, c: p.mute, h: 1.45)),
+          Text(t.castGuideFoot, style: F.s(14, c: p.soft, h: 1.45)),
         ],
       );
     },
@@ -207,15 +207,13 @@ class _CastCard extends StatelessWidget {
     final th = Th.of(context);
     final p = th.p;
     final hasArt = ArtStore.I.has(ArtImg.personPath(item.art));
-    final badgeBg = item.id == 'zhengximo' ? p.gold.withValues(alpha: .14) : p.good.withValues(alpha: .13);
-    final badgeFg = item.id == 'zhengximo' ? p.gold : p.good;
 
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: p.sunk,
+        color: p.cardC,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: item.isMe ? th.acc.withValues(alpha: .32) : p.line, width: 1),
+        border: Border.all(color: p.line, width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,17 +254,17 @@ class _CastCard extends StatelessWidget {
                     ),
                     Text(
                       item.pinyin,
-                      style: F.s(12.5, w: FontWeight.w500, c: p.mute, h: 1.2),
+                      style: F.s(14, c: p.soft, h: 1.2),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: badgeBg,
+                        color: p.sky.pc,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         item.level,
-                        style: F.s(11.5, w: FontWeight.w700, c: badgeFg, h: 1.2),
+                        style: F.s(12, w: FontWeight.w700, c: p.sky.onPc, h: 1.2),
                       ),
                     ),
                   ],
@@ -274,16 +272,16 @@ class _CastCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   item.tag,
-                  style: F.s(13, w: FontWeight.w700, c: th.acc, h: 1.3),
+                  style: F.s(14, w: FontWeight.w700, c: p.fg, h: 1.3),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   item.desc,
-                  style: F.s(13.5, c: p.soft, h: 1.42),
+                  style: F.s(14, c: p.soft, h: 1.42),
                 ),
                 if (onEditMe != null) ...[
                   const SizedBox(height: 10),
-                  MainBtn(app.t.meHelpGo, onTap: onEditMe!, wide: true),
+                  GoBtn(label: app.t.meHelpGo, onTap: onEditMe, wide: true, short: true),
                 ],
               ],
             ),

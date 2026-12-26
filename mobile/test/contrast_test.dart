@@ -13,6 +13,12 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/laoshi_coach.dart';
 import 'package:xueci/app/laoshi_coach_i18n.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
+import 'package:xueci/ui/bct_words.dart';
+import 'package:xueci/ui/cast_sheet.dart';
+import 'package:xueci/ui/donate.dart';
+import 'package:xueci/ui/me_setup.dart';
+import 'package:xueci/ui/stats.dart' show StatsScreenState, openResearch;
+import 'package:xueci/ui/write_sheet.dart';
 import 'package:xueci/ui/backup_sheet.dart';
 import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/rewards.dart' show openReward;
@@ -279,6 +285,17 @@ void main() {
       ('end', () => app.go('quiz')),
       ('cardback', () => app.go('card')),
       ('reward', () {}),
+      // the audit of 27 Dec 2026: the sheets no picture had reached
+      ('me', () {}),
+      ('cast', () {}),
+      ('write', () {}),
+      ('donate', () {}),
+      ('research', () {}),
+      ('bctwords', () => app.setStudy('bct')),
+      ('talk', () {
+        app.setStudy('bct');
+        app.go('talk');
+      }),
     ]) {
       testWidgets('contrast $theme $name', (t) async {
         final saved = name == 'home-new' || name == 'placement' || name == 'placed' ? <String, String>{'xc_onb': '1'} : {...sample(strong: name == 'bt' || name == 'btfail'), 'xc_onb': '1'};
@@ -309,6 +326,12 @@ void main() {
 
         if (name == 'tune') openTune(c, 'quiz');
         if (name == 'reward') openReward(c, 'w500');
+        if (name == 'me') openMeSheet(c);
+        if (name == 'cast') openCastSheet(c);
+        if (name == 'write') openWriteSheet(c, hanzi: '学习', pinyin: 'xuéxí', meaning: 'study');
+        if (name == 'donate') openDonate(c);
+        if (name == 'research') openResearch();
+        if (name == 'bctwords') openBctWords(c);
         if (name == 'wrong') {
           final it = app.runner.run!.cur!;
           app.runner.qAnswer(it, it.words!.indexWhere((w) => w != it.d));
@@ -342,13 +365,16 @@ void main() {
         // a sheet rises on a spring that starts with the frame that builds it: one more frame shows it in place
         await t.pump(const Duration(milliseconds: 700));
         final sheet = find.byType(SheetOpen);
+        // (a page pushed over Home is read alone too)
+        final over = name == 'write' || name == 'bctwords' ? find.byType(Scaffold) : sheet;
         final f = await check(
           t,
           key,
           '$theme/$name',
-          only: sheet.evaluate().isEmpty ? null : t.renderObject(sheet.last),
+          only: over.evaluate().isEmpty ? null : t.renderObject(over.last),
         );
         all.addAll(f);
+        StatsScreenState.rsOpen = false;
         await t.pumpWidget(const SizedBox());
         await t.pump(const Duration(seconds: 8));
         expect(f, isEmpty, reason: f.join('\n'));

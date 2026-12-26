@@ -155,7 +155,10 @@ class SceneTop extends StatelessWidget {
   final Widget? ground;
   final String? mark;
   final double gap, side;
-  const SceneTop({super.key, required this.head, this.ground, this.mark, this.gap = 50, required this.side});
+
+  /// the edge of the paper under the ground (none when the paper stands beside it)
+  final bool paper;
+  const SceneTop({super.key, required this.head, this.ground, this.mark, this.gap = 50, required this.side, this.paper = true});
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
@@ -183,10 +186,10 @@ class SceneTop extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: EdgeInsets.fromLTRB(side + 6, 24, side + 6, 18),
+                  padding: EdgeInsets.fromLTRB(side + 6, paper ? 24 : 14, side + 6, paper ? 18 : 8),
                   child: GroundZone(child: SizedBox(width: double.infinity, child: ground)),
                 ),
-                Container(
+                if (paper) Container(
                   height: 24,
                   decoration: BoxDecoration(
                     color: p.bg,
@@ -233,6 +236,40 @@ class ScenePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     final sd = side ?? sideOf(context);
+    if (ground != null && lowRoom(context)) {
+      final mq = MediaQuery.of(context);
+      final left = (mq.size.width * .5).roundToDouble();
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: left,
+            child: ColoredBox(
+              color: p.sky.ground,
+              child: MediaQuery(
+                data: mq.copyWith(size: Size(left, mq.size.height), padding: mq.padding.copyWith(right: 0)),
+                child: SingleChildScrollView(
+                  child: SceneTop(head: head, ground: ground, gap: 16, side: 14 + mq.padding.left, paper: false),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ColoredBox(
+              color: p.bg,
+              child: MediaQuery(
+                data: mq.copyWith(size: Size(mq.size.width - left, mq.size.height), padding: mq.padding.copyWith(left: 0)),
+                child: SingleChildScrollView(
+                  controller: controller,
+                  padding: EdgeInsets.fromLTRB(14, mq.padding.top + 14, 14 + mq.padding.right, mq.padding.bottom + 16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (c, bc) => SingleChildScrollView(
         controller: controller,
@@ -280,8 +317,21 @@ class TwoBtn extends StatelessWidget {
     final s2 = second;
     if (s2 == null) return main;
     final st = F.s(16, w: FontWeight.w700, c: p.sky.onPc);
-    final w = MediaQuery.sizeOf(context).width;
-    final fits = textFits(context, s2, st, math.min(w * .30, 130) - (icon == null ? 0 : 28));
+    // (the page's width, not a LayoutBuilder: Home measures its ground before it lays it out)
+    final w = math.min(MediaQuery.sizeOf(context).width, 640.0) - 40;
+    // a second label too long for its part, or one that would squeeze the main button's words, goes under it as a
+    // quiet line (or leaves its icon alone: [keep])
+    final least = math.min(w, 600.0) * .235;
+    final lead = icon == null ? 0.0 : 28.0;
+    bool both(double own) {
+      final side = math.max(least, own + 28);
+      return textFits(context, label, F.s(17, w: FontWeight.w700), w - 9 - side - 48);
+    }
+
+    final tp = TextPainter(text: TextSpan(text: s2, style: st), maxLines: 1, textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout();
+    final own = tp.width + lead;
+    tp.dispose();
+    final fits = own <= math.min(w * .36, 150) && both(own);
     if (!fits && !keep) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [main, QuietLink(s2, onTap: onSecond)]);
     }
@@ -295,7 +345,7 @@ class TwoBtn extends StatelessWidget {
           label: secondLabel ?? s2,
           child: Container(
             height: 48,
-            constraints: BoxConstraints(minWidth: fits ? math.min(w, 640) * .215 : 60),
+            constraints: BoxConstraints(minWidth: fits ? least : 60),
             padding: const EdgeInsets.symmetric(horizontal: 14),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),

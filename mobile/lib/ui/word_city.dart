@@ -20,6 +20,7 @@ import '../app/bct_engine.dart' show BctEngine;
 import '../data/bct.dart';
 import '../data/bct_topics.dart';
 import 'glass.dart';
+import 'live.dart' show lowRoom;
 import 'home14.dart' show BctLevelSwitch;
 import 'icons.dart';
 import 'kit.dart';
@@ -352,7 +353,8 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
     final solid = l.b.fold(0, (a, k) => a + k.solid), all = l.b.fold(0, (a, k) => a + k.words.length);
     return LayoutBuilder(
       builder: (c, bc) {
-        final vw = MediaQuery.sizeOf(c).width;
+        // (a phone lying down: the city has the left half of the screen)
+        final vw = lowRoom(c) ? (MediaQuery.sizeOf(c).width * .5).roundToDouble() : MediaQuery.sizeOf(c).width;
         if (vw != _vw) {
           _vw = vw;
           if (!_off.isAnimating) _off.value = _offFor(_bi);

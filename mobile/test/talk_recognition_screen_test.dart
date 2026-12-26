@@ -166,7 +166,7 @@ void main() {
     expect(find.text('BCT B'), findsOneWidget);
     expect(find.text('Acak'), findsNothing);
     expect(find.textContaining('Maksimal 30 detik'), findsOneWidget);
-    expect(find.byType(BigMic), findsNothing);
+    expect(find.byType(BigMic), findsOneWidget);
     await t.tap(find.text('BCT A'));
     await t.pump();
     await t.tap(find.text(app.mapc.clientGo));

@@ -315,11 +315,14 @@ class _SoulScreenState extends State<SoulScreen> {
                             ),
                         ],
                       ),
-                      Text(
-                        r < 1 ? app.flat.untested : '${L10.text(t.stageM[st?.i ?? 0])}, ${app.flat.towards(pct, r < 6 ? r + 1 : null)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: F.s(16, c: ink.fg, h: 1.3),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          r < 1 ? app.flat.untested : '${L10.text(t.stageM[st?.i ?? 0])}, ${app.flat.towards(pct, r < 6 ? r + 1 : null)}',
+                          maxLines: 1,
+                          style: F.s(16, c: ink.fg, h: 1.3),
+                        ),
                       ),
                     ],
                   ),

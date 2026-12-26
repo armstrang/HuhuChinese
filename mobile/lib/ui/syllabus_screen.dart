@@ -304,7 +304,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                 tap: () => _selectHsk(lv),
               ),
           ];
-    final th = Th.of(context);
+    final p = Th.pal(context);
     return Compact(
       max: 1.2,
       child: SkyZone(
@@ -330,13 +330,13 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                           height: 48,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: it.on ? th.acc : null,
+                            color: it.on ? p.pick : null,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             it.done && !it.on ? '${it.text}✓' : it.text,
                             maxLines: 1,
-                            style: F.s(16, w: it.on ? FontWeight.w800 : FontWeight.w600, c: it.on ? onAccOf(th) : pk.fg),
+                            style: F.s(16, w: it.on ? FontWeight.w800 : FontWeight.w600, c: it.on ? p.onPick : pk.fg),
                           ),
                         ),
                       ),

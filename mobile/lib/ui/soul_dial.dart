@@ -95,7 +95,9 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
     final focus = elWheel[widget.sel].$1;
     return LayoutBuilder(
       builder: (c, bc) {
-        final w = math.min(math.min(bc.maxWidth, 360.0), math.max(270.0, MediaQuery.sizeOf(c).height * .4));
+        final page = MediaQuery.sizeOf(c).height, large = MediaQuery.textScalerOf(c).scale(1) > 1.2;
+        // (a short phone, or large text on one: the button under it stays in sight)
+        final w = page < 600 || (large && page < 720) ? math.min(bc.maxWidth, 214.0) : math.min(math.min(bc.maxWidth, 360.0), math.max(270.0, page * .4));
         final rr = w * .4; // the ring's radius
         return Center(
           child: SizedBox(

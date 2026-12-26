@@ -162,18 +162,12 @@ class SpeakingCopy {
   };
 
   // ---- Flexible Backup (.huhulingo) & Google Drive Sync Copy ----
-  String get bkIntro => _t(
-    'Simpan progres ke Google Drive pribadimu secara otomatis, atau ekspor sebagai file .huhulingo untuk dipindahkan ke perangkat lain.',
-    'Sync your progress automatically to your private Google Drive, or export a .huhulingo file to move between devices.',
-    'ซิงค์ความคืบหน้าอัตโนมัติไปยัง Google Drive ส่วนตัวของคุณ หรือส่งออกเป็นไฟล์ .huhulingo เพื่อย้ายไปอุปกรณ์อื่น',
-    'Đồng bộ tiến độ tự động lên Google Drive cá nhân, hoặc xuất tệp .huhulingo để chuyển sang thiết bị khác.',
-  );
   String get bkDriveTitle => _t('Sinkronisasi Google Drive', 'Google Drive Sync', 'ซิงค์ Google Drive', 'Đồng bộ Google Drive');
   String get bkDriveSub => _t(
-    'Gratis & pribadi — tersimpan di folder aplikasi tersembunyi milik akun Google-mu, otomatis menggabung progres antar HP.',
-    'Free & private — saved in your own hidden Google Drive app folder, automatically merging progress across devices.',
-    'ฟรีและเป็นส่วนตัว — เก็บในโฟลเดอร์ลับของแอปใน Google Drive ของคุณ ผสานความคืบหน้าข้ามเครื่องอัตโนมัติ',
-    'Miễn phí & riêng tư — lưu trong thư mục ứng dụng ẩn trên Google Drive của bạn, tự động gộp tiến độ giữa các máy.',
+    'Gratis dan pribadi. Progresmu tersimpan sendiri di Google Drive-mu, dan progres dari HP lain ikut digabung.',
+    'Free and private. Your progress is kept in your own Google Drive, and progress from your other phones joins it.',
+    'ฟรีและเป็นส่วนตัว ความคืบหน้าจะเก็บไว้ใน Google Drive ของคุณเอง และรวมกับเครื่องอื่นให้อัตโนมัติ',
+    'Miễn phí và riêng tư. Tiến độ được lưu trong Google Drive của chính bạn và tự gộp với các máy khác.',
   );
   String get bkDriveConnect => _t('Hubungkan Google Drive', 'Connect Google Drive', 'เชื่อมต่อ Google Drive', 'Kết nối Google Drive');
   // the Connect button after a failed connect: the same action, said as what it is now

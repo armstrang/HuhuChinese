@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../../app/app.dart';
 import '../../app/lesson.dart';
 import '../../app/paper.dart' show PUnit;
+import '../ans_mark.dart';
 import '../art_img.dart';
 import '../glass.dart';
 import '../paper.dart' show PaperDoc;
@@ -46,22 +47,18 @@ class PicChoices extends StatelessWidget {
                   label: opts[k],
                   child: Kick(
                     kind: picked == null ? KickKind.none : (k == ans ? KickKind.pop : (k == picked ? KickKind.shake : KickKind.none)),
-                    child: AnimatedContainer(
+                    child: _Marked(
+                      ok: picked == null ? null : (k == ans ? true : (k == picked ? false : null)),
+                      child: AnimatedContainer(
                       duration: motion(context, MD.base),
                       constraints: const BoxConstraints(minHeight: tileMin),
                       padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
                       decoration: BoxDecoration(
-                        color: picked == null
-                            ? p.cardC
-                            : k == ans
-                            ? Color.alphaBlend(p.good.withValues(alpha: .16), p.cardC)
-                            : k == picked
-                            ? Color.alphaBlend(p.bad.withValues(alpha: .14), p.cardC)
-                            : p.cardC,
+                        color: picked == null ? p.cardC : (k == ans ? p.sky.okBg : (k == picked ? p.sky.badBg : p.cardC)),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: picked != null && k == ans ? p.good : (picked == k ? p.bad : p.line),
-                          width: picked != null && (k == ans || k == picked) ? 2.5 : 1,
+                          width: picked != null && (k == ans || k == picked) ? 1.5 : 1,
                         ),
                       ),
                       child: Column(
@@ -76,6 +73,7 @@ class PicChoices extends StatelessWidget {
                         ],
                       ),
                     ),
+                    ),
                   ),
                 ),
               ),
@@ -85,6 +83,20 @@ class PicChoices extends StatelessWidget {
       },
     );
   }
+}
+
+/// a picture with its mark in the corner once it is judged
+class _Marked extends StatelessWidget {
+  final bool? ok;
+  final Widget child;
+  const _Marked({required this.ok, required this.child});
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      SizedBox(width: double.infinity, child: child),
+      if (ok case final x?) Positioned(right: 8, top: 8, child: AnsMark(ok: x, size: 24)),
+    ],
+  );
 }
 
 /// the chapter's notice or email as the paper pages print theirs: an email with its sender and subject over a line,

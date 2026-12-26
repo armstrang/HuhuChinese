@@ -111,6 +111,9 @@ class LiveHead extends StatelessWidget {
     final pk = skyInkOf(context);
     final n = marks.length;
     final at = math.min(i + 1, n);
+    // what is done has the ground's colour, a miss the same colour lighter (red and green are only for right and wrong);
+    // on a dark painting over a light page the accent would sink, so it is the sky's ink
+    final done = !p.dark && pk.fg != p.fg ? pk.fg : p.sky.primary;
     return SkyZone(
       child: Compact(
         child: Row(
@@ -133,7 +136,7 @@ class LiveHead extends StatelessWidget {
                             duration: motion(context, MD.base),
                             widthFactor: (at / n).clamp(0.0, 1.0),
                             heightFactor: 1,
-                            child: ColoredBox(color: p.sky.goldBar),
+                            child: ColoredBox(color: done),
                           ),
                         ),
                       )
@@ -147,9 +150,8 @@ class LiveHead extends StatelessWidget {
                           height: 4,
                           decoration: BoxDecoration(
                             color: switch (marks[k]) {
-                              true => p.sky.goldBar,
-                              // (a dark painting over a light page: its accent would sink into it)
-                              false => !p.dark && pk.fg != p.fg ? pk.fg : p.sky.primary,
+                              true => done,
+                              false => done.withValues(alpha: .5),
                               _ => pk.fg.withValues(alpha: k == i ? .5 : .22),
                             },
                             borderRadius: BorderRadius.circular(2),

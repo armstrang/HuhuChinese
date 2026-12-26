@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../data/bct.dart';
+import 'calm_kit.dart' show ScenePage, SceneTop;
 import 'focus.dart';
 import 'glass.dart';
 import 'icons.dart';
@@ -226,8 +227,6 @@ class _WordsState extends State<BctWordsPage> {
     );
     final controls = <Widget>[
       if (onBack != null) ...[
-        Capsule(title: t.list, onBack: onBack),
-        const SizedBox(height: 8),
         LayoutBuilder(
           builder: (context, constraints) {
             final bookPicker = _picker(
@@ -410,16 +409,16 @@ class _WordsState extends State<BctWordsPage> {
     }
     final media = MediaQuery.of(context);
     final keyboard = KeyboardRoom.inset(context);
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: ListView.builder(
+    // the scenery from edge to edge, the list under it in one column
+    final side = ScenePage.sideOf(context);
+    Widget row(Widget w) => Padding(padding: EdgeInsets.symmetric(horizontal: side), child: w);
+    return ListView.builder(
           controller: _scroll,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.fromLTRB(
-            16,
-            media.padding.top + 10,
-            16,
+            0,
+            0,
+            0,
             // (the stage already sits above the keyboard: KeyboardRoom)
             keyboard > 0 ? 16 : media.padding.bottom + 98,
           ),
@@ -428,13 +427,14 @@ class _WordsState extends State<BctWordsPage> {
             if (index == 0) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: controls,
+                children: [
+                  SceneTop(head: Capsule(title: t.list, onBack: onBack), gap: 44, side: side),
+                  row(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: controls)),
+                ],
               );
             }
-            return shown.isEmpty ? empty : card(shown[index - 1]);
+            return row(shown.isEmpty ? empty : card(shown[index - 1]));
           },
-        ),
-      ),
     );
   }
 }

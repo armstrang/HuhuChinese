@@ -3,6 +3,7 @@
 library;
 
 import 'calm_kit.dart' show ScoreHero;
+import 'ans_mark.dart';
 import 'answer_room.dart';
 import 'dart:math' as math;
 
@@ -126,17 +127,22 @@ class HearTile extends StatelessWidget {
       onTap: onTap,
       scale: .95,
       label: state == null ? label : '$label, ${state! ? app.t.earRight : app.t.earWrong}',
-      child: AnimatedContainer(
+      child: Stack(
+        children: [
+      AnimatedContainer(
         duration: motion(context, MD.base),
         constraints: BoxConstraints(minHeight: math.max(height, AnsRoom.of(context) ?? 0)),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: c == null ? p.surface : Color.alphaBlend(c.withValues(alpha: .15), p.surface),
+          color: state == null ? p.cardC : (state! ? p.sky.okBg : p.sky.badBg),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: c ?? p.line, width: c == null ? 1 : 2),
+          border: Border.all(color: c ?? p.line, width: c == null ? 1 : 1.5),
         ),
         child: AnsText(tile: true, child: child),
+      ),
+          if (state case final ok?) Positioned(right: 9, top: 9, child: AnsMark(ok: ok, size: 24)),
+        ],
       ),
     );
   }

@@ -583,7 +583,7 @@ class _Detail extends StatelessWidget {
                 if (e.L == 1)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(color: p.sYellow.withValues(alpha: .2), borderRadius: BorderRadius.circular(999)),
+                    decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
                     child: Text(t.detLegacy, style: F.s(11, w: FontWeight.w700, c: p.fg)),
                   ),
               ],
@@ -628,7 +628,6 @@ class _InsightsState extends State<_Insights> {
     }
     final skills = i['skills'] as Map<String, Map<String, int>>;
     final cal = i['cal'] as Map;
-    Color col(int x) => x >= 85 ? p.sGreen : (x >= 65 ? p.sYellow : p.sRed);
     Widget kpi(String a, String b) => Expanded(
       child: Tile(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
@@ -681,7 +680,7 @@ class _InsightsState extends State<_Insights> {
                         style: F.s(13.5, w: i['weak'] == k ? FontWeight.w800 : FontWeight.w400, c: i['weak'] == k ? p.bad : p.fg),
                       ),
                     ),
-                    Expanded(child: StackBar([(skills[k]!['p']! / 100, col(skills[k]!['p']!))], height: 6)),
+                    Expanded(child: StackBar([(skills[k]!['p']! / 100, p.sky.primary)], height: 6)),
                     SizedBox(
                       width: 48,
                       child: Text('${skills[k]!['p']}%', textAlign: TextAlign.right, style: F.s(13.5, w: FontWeight.w800, c: p.fg, feat: F.tab)),
@@ -786,11 +785,10 @@ class _InsightsState extends State<_Insights> {
                   child: LayoutBuilder(
                     builder: (cx, bc) {
                       final y = (b['y'] as num).toDouble(), pr = (b['p'] as num).toDouble();
-                      final g = (y - pr).abs();
                       return Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          StackBar([(y, g <= .05 ? p.sGreen : (g <= .1 ? p.sYellow : p.sRed))], height: 6),
+                          StackBar([(y, p.sky.primary)], height: 6),
                           Positioned(left: bc.maxWidth * pr - 1, top: -3, child: Container(width: 2, height: 12, color: p.fg)),
                         ],
                       );
@@ -935,9 +933,7 @@ class _ResearchState extends State<_Research> {
       children: [
         Text(t.rsWhat, style: F.s(13.5, c: p.soft, h: 1.45)),
         const SizedBox(height: 10),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
+        Row(
           children: [
             _field(
               t.rsHsk,
@@ -945,6 +941,9 @@ class _ResearchState extends State<_Research> {
                 value: prof['lv'] as int?,
                 underline: const SizedBox(),
                 isDense: true,
+                isExpanded: true,
+                style: F.s(16, w: FontWeight.w700, c: p.fg),
+                icon: Icon2(I.chev, size: 14, color: p.soft),
                 items: [
                   const DropdownMenuItem(value: null, child: Text('–')),
                   for (final l in levels) DropdownMenuItem(value: l, child: Text('HSK ${l == 7 && !app.band ? '6+' : l}')),
@@ -955,23 +954,24 @@ class _ResearchState extends State<_Research> {
                 }),
               ),
             ),
+            const SizedBox(width: 8),
             _field(
               t.rsScore,
-              SizedBox(
-                width: 70,
-                child: TextField(
+              TextField(
                   controller: _score,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(isDense: true, border: InputBorder.none),
+                  decoration: InputDecoration(isDense: true, border: InputBorder.none, contentPadding: EdgeInsets.zero, hintText: '–', hintStyle: F.s(16, c: p.soft)),
+                  style: F.s(16, w: FontWeight.w700, c: p.fg),
                   onChanged: (_) => _save(),
                 ),
-              ),
             ),
+            const SizedBox(width: 8),
             _field(
               t.rsDate,
-              TextButton(
-                onPressed: () async {
+              Press(
+                label: t.rsDate,
+                onTap: () async {
                   final now = DateTime.now();
                   final d = await showDatePicker(context: context, firstDate: DateTime(2010), lastDate: now, initialDate: now);
                   if (!mounted) return;
@@ -982,7 +982,7 @@ class _ResearchState extends State<_Research> {
                     });
                   }
                 },
-                child: Text(prof['date'] as String? ?? '–', style: F.s(14, w: FontWeight.w700, c: th.acc)),
+                child: SizedBox(width: double.infinity, child: Text(prof['date'] as String? ?? '–', style: F.s(16, w: FontWeight.w700, c: p.fg))),
               ),
             ),
           ],
@@ -1009,16 +1009,21 @@ class _ResearchState extends State<_Research> {
     );
   }
 
+  /// a third of the row, all three as tall
   Widget _field(String label, Widget w) {
     final p = Th.pal(context);
-    return Glass(
-      solid: true,
-      radius: 14,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [Text(label, style: F.s(11.5, c: p.soft)), w],
+    return Expanded(
+      child: Container(
+        height: MediaQuery.textScalerOf(context).scale(68).clamp(68.0, 100.0),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.line)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: F.s(12, c: p.soft))),
+            Expanded(child: Align(alignment: Alignment.centerLeft, child: w)),
+          ],
+        ),
       ),
     );
   }

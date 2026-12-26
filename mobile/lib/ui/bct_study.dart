@@ -33,8 +33,9 @@ import 'lesson.dart' show lessonChapter;
 import 'lesson/chapter_sheet.dart' show lessonCta;
 import 'lesson/common.dart' show lessonCanHear, lessonCanShowItem, lessonCanTalk;
 import 'icons.dart';
+import 'ans_mark.dart';
 import 'answer_room.dart' show FillPage;
-import 'run_view.dart' show CardAnswers, CardCheck, CardFlip, CardPage, CardSwipe, OopsBtn, OptBtn, askStyle, qtIcon;
+import 'run_view.dart' show CardAnswers, CardCheck, CardFace, CardFlip, CardPage, CardSwipe, OopsBtn, OptBtn, askStyle, qtIcon;
 import 'splash.dart';
 import 'stage.dart' show NoPager, ZoomSwap;
 import 'theme.dart';
@@ -910,47 +911,34 @@ class _BctStudyState extends State<BctStudyScreen> {
         ],
       ),
     );
-    final backFace = Glass(
-      solid: true,
-      radius: 32,
-      padding: const EdgeInsets.all(22),
-      child: Center(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    // the same card as the HSK one: the word large in the middle, its tools under it, its sentence below
+    final backFace = CardFace(
+      scroll: true,
+      child: Column(
+        children: [
+          FittedBox(fit: BoxFit.scaleDown, child: _toneHz(word, p, size: word.h.length > 2 ? 60 : 84)),
+          const SizedBox(height: 6),
+          _tonePy(word, p, size: 20),
+          const SizedBox(height: 4),
+          MeanText(_m(word), size: 20, align: TextAlign.center),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  _toneHz(word, p, size: 52),
-                  _tonePy(word, p, size: 20),
-                  Spk(word.h, pinyin: word.p, size: 34),
-                  PhraseMic(
-                    target: word.h,
-                    pinyin: word.p,
-                    translation: _m(word),
-                    sentence: false,
-                    size: 34,
-                  ),
-                  WriteBtn(word.h, pinyin: word.p, meaning: _m(word), size: 34),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _m(word),
-                style: F.s(20, w: FontWeight.w800, c: p.fg),
-              ),
-              if (word.z != null) ...[
-                const SizedBox(height: 10),
-                Divider(height: 1, color: p.line),
-                const SizedBox(height: 12),
-                BctExample(word, small: true),
-              ],
+              Spk(word.h, pinyin: word.p, size: 40),
+              if (app.canSpeak()) const SizedBox(width: 10),
+              PhraseMic(target: word.h, pinyin: word.p, translation: _m(word), sentence: false, size: 40),
+              const SizedBox(width: 10),
+              WriteBtn(word.h, pinyin: word.p, meaning: _m(word), size: 40),
             ],
           ),
-        ),
+          if (word.z != null) ...[
+            const SizedBox(height: 14),
+            Container(height: 1, color: p.line),
+            const SizedBox(height: 14),
+            BctExample(word),
+          ],
+        ],
       ),
     );
     return FillPage(
@@ -1236,10 +1224,12 @@ class _BctStudyState extends State<BctStudyScreen> {
           liveRegion: true,
           child: Row(
             children: [
+              AnsMark(ok: ok, size: 24),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   '${ok ? t.fbRight : t.fbNotYet}. ${toneQ ? cc.reads(w.h, said(q.opts[q.ans])) : cc.means(w.h, _m(w))}',
-                  style: F.s(18, w: FontWeight.w800, c: ok ? p.good : p.bad, h: 1.3),
+                  style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.3),
                 ),
               ),
               WriteBtn(w.h, pinyin: w.p, meaning: _m(w), size: 32),

@@ -42,10 +42,10 @@ class _MockIntro extends StatelessWidget {
                   height: 26,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: on ? th.acc : null,
+                    color: on ? p.pick : null,
                     border: on ? null : Border.all(color: p.soft.withValues(alpha: .7), width: 1.6),
                   ),
-                  child: on ? Center(child: Icon2(I.check, size: 15, color: p.onAcc, width: 3)) : null,
+                  child: on ? Center(child: Icon2(I.check, size: 15, color: p.onPick, width: 3)) : null,
                 ),
         ],
       );

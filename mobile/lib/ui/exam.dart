@@ -64,7 +64,7 @@ class _ExamScreenState extends State<ExamScreen> {
         if (m.length > 3)
           (
             at: m[0] as num,
-            name: m[1] >= 101 ? (m[1] == 101 ? t.exBctA : t.exBctB) : '${t.exHsk} HSK ${m[1]}',
+            name: m[1] >= 101 ? (m[1] == 101 ? t.exBctA : t.exBctB) : '${t.exHsk.replaceAll('HSK', '').trim()} HSK ${m[1]}'.trim(),
             score: '${m[2]}/${m[3]}',
           ),
       for (final m in hk)
@@ -332,7 +332,7 @@ class _BctProgressCardState extends State<_BctProgressCard> {
                   for (var k = 0; k < days.length; k++)
                     k == days.length - 1 ? t.prgNow : app.dateS(now.subtract(Duration(days: days.length - 1 - k))),
                 ],
-                color: p.good,
+                color: th.acc,
                 bars: true,
                 fmt: (v) => '+${v.round()}',
                 semantics: '${t.ldT}: ${days.map((d) => '+${d.$1} −${d.$2}').join(', ')}',
@@ -559,7 +559,7 @@ class _ProgressCardState extends State<ProgressCard> {
                   for (var i = 0; i < acc.length; i++)
                     i == acc.length - 1 ? t.prgNow : app.dateS(now.subtract(Duration(days: acc.length - 1 - i))),
                 ],
-                color: p.good,
+                color: th.acc,
                 bars: true,
                 maxY: 100,
                 fmt: (v) => '${v.round()}%',

@@ -1,5 +1,6 @@
 /// Word mastery (mastery.js): every word has a level 0–20 from the learning engine (stats[id] = [right, wrong,
-/// level]); 0–6 red, 7–13 yellow, 14–20 green; inside each colour a light shade is young, a deep shade mature.
+/// level]). One colour, the world's own: the better a word is known, the deeper it gets (0–6 weak, 7–13 growing, 14–20
+/// strong; the band names 'red', 'yellow', 'green' are only keys). Red and green stay for wrong and right.
 library;
 
 import 'dart:ui';
@@ -10,14 +11,13 @@ import '../ui/theme.dart';
 const maxL = 20;
 
 String lvBand(int s) => s >= 14 ? 'green' : (s >= 7 ? 'yellow' : 'red');
-int lvAlpha(int s) {
-  final (lo, hi) = s >= 14 ? (14, 20) : (s >= 7 ? (7, 13) : (0, 6));
-  return (26 + (74 * (s - lo)) / (hi - lo)).round();
-}
+
+/// how deep the colour of a level is, in percent: a clear step between the three bands
+int lvAlpha(int s) => s >= 14 ? 88 + 2 * (s - 14) : (s >= 7 ? 50 + 2 * (s - 7) : 18 + s);
 
 /// the colour of a level 0–20 (or "never practised" for -1)
 Color levelColor(Pal p, int s) =>
-    s < 0 ? p.sNone : Pal.mix(p.band(lvBand(s)), lvAlpha(s) / 100, p.surface);
+    s < 0 ? p.sNone : Pal.mix(p.sky.primary, lvAlpha(s) / 100, p.cardC);
 
 class MSum {
   final List<int> lv;

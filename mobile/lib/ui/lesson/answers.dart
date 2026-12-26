@@ -14,6 +14,7 @@ import '../glass.dart';
 import '../icons.dart';
 import '../keyboard.dart';
 import '../theme.dart';
+import '../ans_mark.dart';
 import '../answer_room.dart';
 import 'common.dart';
 import 'motion_fx.dart' show Kick, KickKind;
@@ -472,17 +473,11 @@ class Choices extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
                 alignment: Alignment.centerLeft,
                 decoration: BoxDecoration(
-                  color: picked == null
-                      ? p.cardC
-                      : k == ans
-                      ? Color.alphaBlend(p.good.withValues(alpha: .16), p.cardC)
-                      : k == picked
-                      ? Color.alphaBlend(p.bad.withValues(alpha: .14), p.cardC)
-                      : p.cardC,
+                  color: picked == null ? p.cardC : (k == ans ? p.sky.okBg : (k == picked ? p.sky.badBg : p.cardC)),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
                     color: picked != null && k == ans ? p.good : (picked == k ? p.bad : p.line),
-                    width: picked != null && (k == ans || k == picked) ? 2 : 1,
+                    width: picked != null && (k == ans || k == picked) ? 1.5 : 1,
                   ),
                 ),
                 child: Row(
@@ -497,7 +492,7 @@ class Choices extends StatelessWidget {
                     ),
                     if (picked != null && (k == ans || k == picked)) ...[
                       const SizedBox(width: 10),
-                      Icon2(k == ans ? I.check : I.close, size: 20, color: k == ans ? p.good : p.bad, width: 2.8),
+                      AnsMark(ok: k == ans, word: AnsMark.roomFor(context)),
                     ],
                   ],
                 ),

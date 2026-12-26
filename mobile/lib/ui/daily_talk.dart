@@ -407,7 +407,6 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
-    final p = th.p;
     final c = SpeakingCopy(app.lang);
     final bottom = MediaQuery.paddingOf(context).bottom;
     final sc = _active;
@@ -475,7 +474,6 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                           padding: const EdgeInsets.only(top: 2, bottom: 12),
                           child: WordHints(ses.currentHint),
                         ),
-                      Text(app.t.talkNote, style: F.s(14, c: p.fg, h: 1.4)),
                     ],
                   ),
                   act: Builder(builder: (context) => _controls(context, th)),
@@ -529,6 +527,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
         else ...[
           CalmH(app.flat.doneOf(list.where((s) => done.contains(s.id)).length, list.length)),
           TalkList(list: list, done: done, onTap: _startScenario),
+          QuietLine(app.t.talkNote),
         ],
       ],
     );

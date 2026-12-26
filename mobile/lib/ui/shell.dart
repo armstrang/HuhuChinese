@@ -333,7 +333,7 @@ class _ShellState extends State<Shell> {
       });
     }
     final tabs = _showTabs(context);
-    const lowClipScreens = {'exam', 'hskk', 'stats', 'laoshi', 'soul', 'list'};
+    const lowClipScreens = {'quiz', 'card', 'exam', 'hskk', 'talk', 'stats', 'bctstats', 'laoshi', 'soul', 'list', 'grammar', 'koleksi', 'recap'};
     final lowClip = tabs && lowRoom(context) && lowClipScreens.contains(s);
     final lowBottom = lowClip ? TabBar2.lowReserve(context) : 0.0;
     final tabDur = motion(context, MD.base);
@@ -525,11 +525,17 @@ class TabBar2 extends StatelessWidget {
     final barH = low ? lowHeight : height;
     final gap = low ? lowGap : 10.0;
     final on = p.onPick;
+    final atLeft = low && app.screen == 'home';
     return Padding(
-      padding: EdgeInsets.only(bottom: bottom + gap),
-      child: Center(
+      padding: EdgeInsets.only(bottom: bottom + gap, left: atLeft ? 10 : 0),
+      // a phone lying down: on Home the bar stays under the scenery at the left, off the four practices
+      child: AnimatedAlign(
+        duration: motion(context, MD.step),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment(atLeft ? -1 : 0, 0),
+        heightFactor: 1,
         child: SizedBox(
-          width: barW,
+          width: atLeft ? w * .46 - 22 : barW,
           height: barH,
           child: Row(
             children: [
@@ -784,6 +790,8 @@ class ToastHost extends StatelessWidget {
         final tabs = _showTabs(c);
         final onSky = toastOnSky(c);
         final top = onSky || toastOnTop();
+        // a first lesson's question stands right under its head: the notice covers the head for a moment, not the question
+        final firstLesson = app.screen == 'home' && (navKey.currentState?.canPop() ?? false);
         return IgnorePointer(
         ignoring: v == null,
         child: AnimatedSwitcher(
@@ -802,7 +810,7 @@ class ToastHost extends StatelessWidget {
               : Padding(
                   key: ValueKey(v.id),
                   padding: top
-                      ? EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(c).top + (onSky ? 116 : 66), 24, 0)
+                      ? EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(c).top + (onSky ? 116 : (firstLesson ? 6 : 66)), 24, 0)
                       : EdgeInsets.fromLTRB(
                           24,
                           0,
@@ -913,6 +921,7 @@ class _SkyHostState extends State<_SkyHost> {
     stageSnap.removeListener(_sync);
     app.removeListener(_sync);
     sky.all.removeListener(_changed);
+    if (!sky.under.watched) sky.under.rest(0);
     _snap.dispose();
     super.dispose();
   }

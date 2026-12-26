@@ -251,8 +251,15 @@ class HomeSceneBox extends StatelessWidget {
         if (!(big && small))
           Positioned(
             right: bct ? math.max(14, side) : (small ? 14 : math.max(14, f.w * .08)),
-            top: bct ? math.max(f.top + 96, towerTop - 40) : (small ? ball.dy - 23 : math.min(ball.dy + r * .22, f.fy(276) - 72)),
-            child: Rise(1, child: HuhuTourAnchor(id: 'home.realm', child: HuhuBubble(greeting))),
+            top: bct ? math.max(f.top + 96, towerTop - 56) : (small ? ball.dy - 23 : math.min(ball.dy + r * .22, f.fy(276) - 72)),
+            child: ValueListenableBuilder(
+              valueListenable: app.toastV,
+              builder: (c, v, child) => IgnorePointer(
+                ignoring: v != null,
+                child: AnimatedOpacity(opacity: v != null ? 0 : 1, duration: motion(c, MD.base), child: child),
+              ),
+              child: Rise(1, child: HuhuTourAnchor(id: 'home.realm', child: HuhuBubble(greeting))),
+            ),
           ),
         Positioned(
           left: side,

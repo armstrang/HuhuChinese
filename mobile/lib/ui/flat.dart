@@ -302,6 +302,8 @@ void horizon(Canvas c, Pal p, double y, double w, {bool bct = false, double k = 
     ..save()
     ..scale(w / 360, 1);
   if (bct) {
+    // (a page's title stands over it: the town is lower than the hills' highest peak)
+    k *= .7;
     townRow(c, y - 18, const [(-4, 30, 44, 0), (30, 22, 64, 1), (56, 34, 36, 3), (94, 20, 58, 2), (118, 30, 40, 0), (152, 24, 70, 1), (180, 34, 48, 3), (218, 24, 34, 0), (246, 30, 56, 0), (282, 26, 40, 1), (312, 30, 62, 3), (344, 24, 38, 0)], fl.city1, k: k);
     townRow(c, y - 6, const [(-6, 26, 30, 3), (22, 34, 44, 0), (60, 24, 28, 2), (88, 32, 38, 0), (124, 22, 52, 1), (150, 36, 30, 0), (190, 26, 42, 3), (222, 30, 26, 0), (258, 24, 34, 2), (290, 34, 30, 0), (330, 34, 42, 1)], fl.city2, win: fl.win, k: k, lit: lit);
   } else {

@@ -321,7 +321,7 @@ class _RecapState extends State<RecapScreen> {
           head: Capsule(title: t.wrArchive, sub: t.wrRowSub),
           children: [
             if (all.isEmpty)
-              QuietLine(t.wrNoArch)
+              Padding(padding: const EdgeInsets.only(top: 10), child: HuhuSays(t.wrNoArch))
             else
               CalmList([
                 for (final x in all)

@@ -54,7 +54,7 @@ class Seg extends StatelessWidget {
     final p = th.p;
     final n = options.length;
     final sel = math.max(0, options.indexWhere((o) => o.$1 == value));
-    final on = onAccOf(th);
+    final on = p.onPick; // (the thumb is the ground's colour in every theme)
     // v14 (prototype segCtl): a pill track, the accent's thumb sliding to the choice on a spring
     return Semantics(
       label: label,
@@ -537,9 +537,9 @@ class _LangList extends StatelessWidget {
                     width: 34,
                     height: 26,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: on ? th.acc : p.sunk, borderRadius: BorderRadius.circular(8)),
+                    decoration: BoxDecoration(color: on ? p.pick : p.sunk, borderRadius: BorderRadius.circular(8)),
                     child: DefaultTextStyle(
-                      style: F.s(11.5, w: FontWeight.w800, c: on ? p.onAcc : p.soft, ls: .5),
+                      style: F.s(11.5, w: FontWeight.w800, c: on ? p.onPick : p.soft, ls: .5),
                       child: lead,
                     ),
                   ),

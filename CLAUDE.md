@@ -115,6 +115,13 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     a flat seal, cream on the ground. Progress has the ground's colour, the skills the colour of their icon. Delete buttons are white with red words.
   - **Contrast** ≥ 4.5 : 1 in every theme (`contrast_test`, `practice_screens_test`), touch ≥ 48, words ≥ 14 except the tab bar and
     small captions, scenery is not read by TalkBack, 360×680 and 160 % text fit, a phone lying down = scenery left and ground right.
+  - **One way for each thing** (audit fixes, 27 Dec 2026, shots `flat_fix_test` → `goldens/ff-*`): an answer is marked by `AnsMark` (`ui/ans_mark.dart`:
+    word + disc) everywhere, also in lessons, Sharp Ear and BCT; mastery is one colour in three depths (`band`, `levelColor`); what is chosen is
+    `p.pick`/`p.onPick`, never a fill of `th.acc`; a listening button is one solid disc; Speaking HSK and BCT share `MicGround` and
+    `SampleCard` (hskk.dart); a card's back is `CardFace`. `sky.under` keeps the hills under a question's words. `TwoBtn`: when the
+    second label would squeeze the first, it goes under it as a link.
+  - **A phone lying down**: a `ScenePage` with a ground splits (scenery and ground left, paper right), Home's tab bar stays at the left, and the
+    tab bar never stands on content: a new tab page goes into `lowClipScreens` (shell.dart).
   - **Learning content stays as it is** (Josh: "jangan sampai merusak konten belajarnya"): the word list's layout, the story
     pictures, medals and the exam paper's black pictures are not redrawn. To prove assets are the same, build both with
     `PYTHONHASHSEED=0 python3 tool/make_assets.py` (grammar pools come out in another order otherwise).

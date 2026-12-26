@@ -93,6 +93,8 @@ class Spk extends StatelessWidget {
       valueListenable: app.activeTts,
       builder: (c, active, _) {
         final on = active == key && key.isNotEmpty;
+        // the big one of a question is the solid disc of Sharp Ear and dictation (PlayDisc)
+        final big = size >= 80, sk = th.p.sky;
         return Press(
           onTap: () {
             if (on) {
@@ -119,10 +121,10 @@ class Spk extends StatelessWidget {
                 height: size,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: th.acc.withValues(alpha: on ? .28 : .13),
-                  border: on ? Border.all(color: th.acc, width: 1.5) : null,
+                  color: big ? sk.primary : th.acc.withValues(alpha: on ? .28 : .13),
+                  border: !on ? null : (big ? Border.all(color: sk.onPrimary.withValues(alpha: .7), width: 3) : Border.all(color: th.acc, width: 1.5)),
                 ),
-                child: Center(child: Icon2(I.speaker, size: size * .48, color: th.acc)),
+                child: Center(child: Icon2(I.speaker, size: size * (big ? .42 : .48), color: big ? sk.onPrimary : th.acc)),
               ),
             ),
           ),

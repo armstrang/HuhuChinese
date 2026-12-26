@@ -619,7 +619,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
 
       // Sheet must STILL be open after a downward stroke!
-      expect(find.text('yī'), findsOneWidget);
+      expect(find.textContaining('yī'), findsOneWidget);
 
       // Cleanly close and drain background timers.
       Navigator.of(ctx).pop();

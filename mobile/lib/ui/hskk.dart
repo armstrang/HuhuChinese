@@ -123,15 +123,18 @@ class _LevelPill extends StatelessWidget {
 }
 
 /// one practice on the ground: how far it is, its name, what it asks, the one microphone that starts it
-class _MicGround extends StatelessWidget {
+class MicGround extends StatelessWidget {
   final String title, body, micLabel;
   final String? over;
   final int did, n;
   final VoidCallback? onMic;
-  const _MicGround({required this.title, required this.body, required this.micLabel, required this.onMic, this.over, this.did = 0, this.n = 0});
+  const MicGround({super.key, required this.title, required this.body, required this.micLabel, required this.onMic, this.over, this.did = 0, this.n = 0});
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
+    // a phone lying down: the microphone stands whole over the tab bar
+    final low = MediaQuery.sizeOf(context).height < 500;
+    final mic = low ? 72.0 : 88.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -140,7 +143,7 @@ class _MicGround extends StatelessWidget {
         Semantics(header: true, child: Text(title, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w700, c: p.fg, h: 1.2, ls: -.3))),
         const SizedBox(height: 4),
         Text(body, textAlign: TextAlign.center, style: F.s(14, c: p.soft, h: 1.4)),
-        if (n > 1) ...[
+        if (n > 1 && !low) ...[
           const SizedBox(height: 12),
           Center(
             child: ExcludeSemantics(
@@ -160,16 +163,22 @@ class _MicGround extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 14),
+        SizedBox(height: low ? 8 : 14),
         Center(
           child: Container(
-            padding: const EdgeInsets.all(9),
+            padding: EdgeInsets.all(low ? 6 : 9),
             decoration: BoxDecoration(shape: BoxShape.circle, color: p.sky.pc),
-            child: SizedBox(width: 88, height: 88, child: OverflowBox(maxWidth: 104, maxHeight: 104, child: BigMic(onTap: onMic))),
+            child: SizedBox(width: mic, height: mic, child: FittedBox(child: SizedBox(width: 88, height: 88, child: OverflowBox(maxWidth: 104, maxHeight: 104, child: BigMic(onTap: onMic))))),
           ),
         ),
-        const SizedBox(height: 8),
-        Text(micLabel, textAlign: TextAlign.center, style: F.s(17, w: FontWeight.w700, c: p.fg)),
+        SizedBox(height: low ? 2 : 8),
+        // the word under the microphone starts too
+        GestureDetector(
+          onTap: onMic,
+          excludeFromSemantics: true,
+          behavior: HitTestBehavior.opaque,
+          child: Text(micLabel, textAlign: TextAlign.center, style: F.s(17, w: FontWeight.w700, c: p.fg)),
+        ),
         const SizedBox(height: 6),
       ],
     );
@@ -243,7 +252,7 @@ class _HskkScreenState extends State<HskkScreen> {
       1 => _shadowMode(context),
       2 => _talkMode(context, spk),
       _ => (
-        _MicGround(
+        MicGround(
           over: n != null && n > 1 && !locked ? app.calm.hkDid(did, n) : null,
           title: hkKindName(k),
           body: L10.text(_kindDesc(k)),
@@ -260,7 +269,7 @@ class _HskkScreenState extends State<HskkScreen> {
           ]),
           if (next != null && !hkHeard(k)) ...[
             CalmH(app.flat.nextOne),
-            _Sample(zh: next.zh, py: k == 't' && lv > 1 ? '' : next.py, tr: next.trIn(app.lang), size: k == 't' || k == 's' ? 20 : 25),
+            SampleCard(zh: next.zh, py: k == 't' && lv > 1 ? '' : next.py, tr: next.trIn(app.lang), size: k == 't' || k == 's' ? 20 : 25),
           ],
           const SizedBox(height: 14),
           // one note: what the marks are worth, or what the phone still needs
@@ -393,7 +402,7 @@ class _HskkScreenState extends State<HskkScreen> {
     final w = pool.isEmpty ? null : pool[(app.lm.today() * 7919).abs() % pool.length];
     final py = (w?.zp ?? '').replaceAll(RegExp('[{}]'), '').trim();
     return (
-      _MicGround(
+      MicGround(
         title: t.hubTodaySent,
         body: t.hubSentences(app.fmt(pool.length)),
         micLabel: app.calm.hkStart,
@@ -403,7 +412,7 @@ class _HskkScreenState extends State<HskkScreen> {
         },
       ),
       [
-        if (w != null) _Sample(zh: w.z.trim(), py: lv <= 3 ? py : '', tr: app.tr(w), size: 25),
+        if (w != null) SampleCard(zh: w.z.trim(), py: lv <= 3 ? py : '', tr: app.tr(w), size: 25),
         if (!app.canListen) ...[const SizedBox(height: 14), QuietLine(t.hkNoListen)],
       ],
     );
@@ -431,7 +440,7 @@ class _HskkScreenState extends State<HskkScreen> {
 
     final first = sc != null && sc.turns.isNotEmpty ? sc.turns.first : null;
     return (
-      _MicGround(
+      MicGround(
         over: sc == null ? null : f.nextTalk,
         title: sc?.titleIn(app.lang) ?? t.hubToday,
         body: sc?.roleIn(app.lang) ?? spk.dailySub,
@@ -557,10 +566,11 @@ class _KindGrid extends StatelessWidget {
 }
 
 /// a sentence to look at before speaking, its sound a tap away
-class _Sample extends StatelessWidget {
+/// today's sentence: read, heard
+class SampleCard extends StatelessWidget {
   final String zh, py, tr;
   final double size;
-  const _Sample({required this.zh, required this.py, required this.tr, required this.size});
+  const SampleCard({super.key, required this.zh, required this.py, required this.tr, required this.size});
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);

@@ -444,12 +444,12 @@ void main() {
     }
     await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.text(app.t.dnWith('一碗面')), findsOneWidget);
+    expect(find.text(app.t.dnWith('semangkuk mi')), findsOneWidget);
     await t.tap(find.text('一桌宴'));
     await t.pump(const Duration(milliseconds: 300));
-    expect(find.text(app.t.dnWith('一桌宴')), findsOneWidget);
+    expect(find.text(app.t.dnWith('satu jamuan')), findsOneWidget);
     await expectLater(find.byType(XueCiApp), matchesGoldenFile('v14/donate.png'));
-    await t.tap(find.text(app.t.dnWith('一桌宴')));
+    await t.tap(find.text(app.t.dnWith('satu jamuan')));
     await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
     for (var i = 0; i < 20; i++) {
       await t.pump(const Duration(milliseconds: 50));

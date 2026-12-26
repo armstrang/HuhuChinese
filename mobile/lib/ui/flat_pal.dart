@@ -58,10 +58,13 @@ class FlatPal {
   /// the pale sky behind a question on the light themes: tone colours and dark words read on all of it
   FlatPal pale() {
     Color w(Color c, double k) => Color.lerp(c, const Color(0xFFFFFFFF), k)!;
+    final jade = identical(this, giok);
     return _pale[this] ??= FlatPal(
-      sky0: w(sky0, .58), sky1: w(sky1, .6), sky2: w(sky2, .62), sky3: w(sky3, .64), //
+      // (jade's sky is deep: paler it would turn grey, so it has a clear morning of its own)
+      sky0: jade ? _c(0xBFDEDA) : w(sky0, .58), sky1: jade ? _c(0xD0E8E0) : w(sky1, .6), //
+      sky2: jade ? _c(0xE1F1E7) : w(sky2, .62), sky3: jade ? _c(0xEFF6EC) : w(sky3, .64),
       ball: ball, ballDot: ballDot, ballLine: ballLine, ring: ring,
-      hill1: w(hill1, identical(this, giok) ? .66 : .42), hill2: w(hill2, identical(this, giok) ? .6 : .42), hill3: w(hill3, .3), ground: ground,
+      hill1: jade ? _c(0xB9DACD) : w(hill1, .42), hill2: jade ? _c(0x9ACBBB) : w(hill2, .42), hill3: w(hill3, .3), ground: ground,
       city1: w(city1, .5), city2: w(city2, .42), city3: w(city3, .3), groundB: groundB,
       path: path, num: num, numB: numB, hallWall: hallWall, hallRoof: hallRoof, win: win, tower: tower, lockH: lockH, lockB: lockB,
     );

@@ -16,7 +16,7 @@ import 'gram_kit.dart';
 import 'glass.dart';
 import 'live.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
-import 'kit.dart' show FillBar, GoBtn, Paper, onAccOf;
+import 'kit.dart' show FillBar, GoBtn, Paper;
 import 'run_view.dart' show OptBtn, OrderPad;
 import 'theme.dart';
 import 'widgets.dart';
@@ -281,7 +281,7 @@ class _GrammarState extends State<GrammarScreen> {
 
   /// every level in one row, one tap each, as on the Chapter Map; the book is the world the learner is in (HSK | BCT)
   Widget _lvRow(BuildContext context) {
-    final th = Th.of(context);
+    final p = Th.pal(context);
     final bct = app.gramBook == 'bct';
     return Compact(
       key: const ValueKey('gram_levels'),
@@ -313,11 +313,11 @@ class _GrammarState extends State<GrammarScreen> {
                         child: Container(
                           height: 48,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(color: l == lv ? th.acc : null, borderRadius: BorderRadius.circular(999)),
+                          decoration: BoxDecoration(color: l == lv ? p.pick : null, borderRadius: BorderRadius.circular(999)),
                           child: Text(
                             gramBookLv(app.gramBook, l).substring(4),
                             maxLines: 1,
-                            style: F.s(16, w: l == lv ? FontWeight.w800 : FontWeight.w600, c: l == lv ? onAccOf(th) : pk.fg),
+                            style: F.s(16, w: l == lv ? FontWeight.w800 : FontWeight.w600, c: l == lv ? p.onPick : pk.fg),
                           ),
                         ),
                       ),
@@ -603,7 +603,7 @@ class _GrammarState extends State<GrammarScreen> {
     final hz = F.s(it.d.z.length > 14 ? 25 : 35, w: FontWeight.w600, c: p.fg, family: F.zh, h: 1.5);
     final auto = ok && quizAutoOn && app.quizAuto && !_held && !MediaQuery.accessibleNavigationOf(context);
     void next() => setState(() => i++);
-    final info = review ? it.p.title(app.vocab.lang) : '${it.p.zh} · ${it.p.formula}';
+    final info = it.p.title(app.vocab.lang);
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) {

@@ -253,7 +253,7 @@ Widget _head(BuildContext context, int i, int n) {
       children: [
         Text(app.t.qN(i, n), style: F.s(14, c: th.p.soft, feat: F.tab)),
         const Spacer(),
-        SizedBox(width: 120, child: StackBar([((i - 1) / math.max(1, n)).clamp(0.0, 1.0)].map((x) => (x, th.p.sky.goldBar)).toList(), height: 5)),
+        SizedBox(width: 120, child: StackBar([((i - 1) / math.max(1, n)).clamp(0.0, 1.0)].map((x) => (x, th.p.sky.primary)).toList(), height: 5)),
       ],
     ),
   );
@@ -344,8 +344,8 @@ class _QCardState extends State<_QCard> {
       Widget chip(String s, bool on) => Container(
         margin: const EdgeInsets.symmetric(horizontal: 3),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(color: on ? p.gold : p.sunk, borderRadius: BorderRadius.circular(99)),
-        child: Text(s, style: F.s(11.5, w: FontWeight.w800, c: on ? Pal.on(p.gold) : p.soft)),
+        decoration: BoxDecoration(color: on ? p.pick : p.sunk, borderRadius: BorderRadius.circular(99)),
+        child: Text(s, style: F.s(11.5, w: FontWeight.w800, c: on ? p.onPick : p.soft)),
       );
       c.add(
         Padding(
@@ -458,7 +458,7 @@ class _Clock extends StatelessWidget {
         duration: Duration(seconds: sec),
         builder: (c, v, _) {
           final left = (v * sec).ceil();
-          final col = left <= 5 ? p.bad : p.gold;
+          final col = left <= 5 ? p.bad : p.fg;
           return Semantics(
             label: app.t.ptSecLeft(left),
             child: SizedBox(
@@ -787,7 +787,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
             CalmList([
               CalmRow(han: '选', title: d.ptPick, sub: d.ptPickD),
               if (app.ttsOK) CalmRow(han: '听', title: d.ptEar),
-              CalmRow(han: '拼', title: d.ptType),
+              CalmRow(icon: strikeIcon('yi'), title: d.ptType),
             ], indent: true),
             const SizedBox(height: 14),
             _quiet(context, d.ptClock),
@@ -823,7 +823,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
             children: [
               Text(t.qN(n + 1, LM.ptN), style: F.s(14, c: Th.pal(context).soft, feat: F.tab)),
               const SizedBox(width: 12),
-              Expanded(child: StackBar([((n) / LM.ptN).clamp(0.0, 1.0)].map((x) => (x, Th.pal(context).sky.goldBar)).toList(), height: 5)),
+              Expanded(child: StackBar([((n) / LM.ptN).clamp(0.0, 1.0)].map((x) => (x, Th.pal(context).sky.primary)).toList(), height: 5)),
               const SizedBox(width: 12),
               _Clock(it.limit ?? 20, key: ValueKey(it)),
             ],
@@ -1077,7 +1077,7 @@ class _TribScreenState extends State<TribScreen> {
         CalmList([
           for (final s in list)
             CalmRow(
-              han: s.hz,
+              icon: strikeIcon(s.k),
               title: strikeName(s.k),
               sub: s.timed ? '${d.qs(s.n)}, ${t.strikeTime(LM.limitOf(l))}' : d.qs(s.n),
             ),
@@ -1187,7 +1187,7 @@ class _TribScreenState extends State<TribScreen> {
                 key: ValueKey(it),
                 tween: Tween(begin: 1, end: 0),
                 duration: Duration(seconds: it.limit!),
-                builder: (c, v, _) => FractionallySizedBox(widthFactor: v, heightFactor: 1, child: ColoredBox(color: p.sky.goldBar)),
+                builder: (c, v, _) => FractionallySizedBox(widthFactor: v, heightFactor: 1, child: ColoredBox(color: p.sky.primary)),
               ),
             ),
           ),
@@ -1292,7 +1292,7 @@ class _TribScreenState extends State<TribScreen> {
     final others = x.strikes.where((s) => s.pass || s.skipped).toList();
     final weak = x.weak.take(12).toList();
     CalmRow row(String hz, String k, bool skipped, int right, int n) =>
-        CalmRow(han: hz, title: strikeName(k), end: skipped ? t.strikeSkip : '$right/$n');
+        CalmRow(icon: strikeIcon(k), title: strikeName(k), end: skipped ? t.strikeSkip : '$right/$n');
     return CalmPage(
       title: t.btT,
       controller: _scroll,

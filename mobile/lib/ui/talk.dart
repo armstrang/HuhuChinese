@@ -12,7 +12,6 @@ import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/native.dart';
 import '../data/bct.dart' show BctS;
-import '../app/speaking_i18n.dart';
 import '../app/talk/coach.dart';
 import '../app/talk/dialog.dart';
 import '../app/talk/nlu.dart';
@@ -22,10 +21,11 @@ import '../i18n/l10.dart';
 import 'calm_kit.dart';
 import 'glass.dart';
 import 'home14.dart' show BctLevelSwitch;
+import 'hskk.dart' show MicGround, SampleCard;
 import 'icons.dart';
 import 'kit.dart';
 import 'lesson/say_line.dart' show MicNote;
-import 'live.dart' show dropLive, syncLive;
+import 'live.dart' show dropLive, lowRoom, syncLive;
 import 'motion.dart';
 import 'shadowing.dart' show shadowStartBook;
 import 'sheet.dart';
@@ -471,9 +471,12 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     if (app.screen == 'talk') app.backHook = _back;
     final th = Th.of(context);
-    final p = th.p;
     final t = app.t;
     final bottom = MediaQuery.paddingOf(context).bottom;
+    if (_level == null) {
+      syncLive(this, 'talk', false);
+      return _hub(context);
+    }
     final talking = _level != null && !(_rep != null && !_viewThread);
     syncLive(this, 'talk', talking);
     if (_level != null && _rep != null && !_viewThread) return _report(_rep!, th);
@@ -493,9 +496,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-                child: _level == null
-                    ? ScreenTitle(title: t.talkTitle, sub: t.talkSub2)
-                    : SkyZone(
+                child: SkyZone(
                         child: Row(
                           children: [
                             RoundBtn(icon: I.back, onTap: _back, label: t.back),
@@ -529,9 +530,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                         ),
                       ),
               ),
-              if (_level == null)
-                Expanded(child: _levelPicker(th, bottom))
-              else if (gate)
+              if (gate)
                 Expanded(
                   child: SpeechGate(
                     title: app.dna.waits(_who(false)),
@@ -559,8 +558,6 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                         if (_msgs.any((m) => m.mine)) _steps(th),
                         if (_rep == null) ...[
                           if (_hint.isNotEmpty) _hintChips(th),
-                          const SizedBox(height: 6),
-                          Text(t.talkNote, style: F.s(14, c: p.fg, h: 1.4)),
                         ],
                       ],
                     ),
@@ -750,11 +747,9 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// the hub: a client, or BCT sentences to shadow. The client's page asks only which of the two talks; its button rests
-  /// above the tab bar
-  Widget _levelPicker(Th th, double bottom) {
-    final t = app.t;
-    final p = th.p;
+  /// the hub, in the shape of the HSK one: a client, or BCT sentences to shadow; the microphone on the ground starts it
+  Widget _hub(BuildContext context) {
+    final t = app.t, m = app.mapc;
     final client = talkHubMode != 1;
     Widget pick(PracticeLevel level) => PickRow(
       han: level == PracticeLevel.a ? 'A' : 'B',
@@ -766,13 +761,13 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
         setState(() => _pickLv = level);
       },
     );
-    return BottomRoom(
-      tabs: true,
-      bottom: client
-          ? GoBtn(
-              label: app.mapc.clientGo,
-              wide: true,
-              onTap: () {
+    final (Widget ground, List<Widget> sheet) = client
+        ? (
+            MicGround(
+              title: t.hubClient,
+              body: m.clientSay,
+              micLabel: m.clientGo,
+              onMic: () {
                 app.talkActive = true;
                 setState(() {
                   _level = _pickLv;
@@ -780,47 +775,55 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                 });
                 app.changed();
               },
-            )
-          : null,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16, 14, 16, client ? 20 : 108 + bottom),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            ),
+            [
+              CalmList(indent: true, [pick(PracticeLevel.a), pick(PracticeLevel.b)]),
+              const SizedBox(height: 14),
+              QuietLine(t.talkTimeNote),
+              QuietLine(t.talkNote),
+              if (!app.canListen) QuietLine(t.hkNoListen),
+            ],
+          )
+        : _bctShadow();
+    return ScenePage(
+      mark: 'teahouse',
+      gap: 46,
+      end: lowRoom(context) ? 16 : MediaQuery.paddingOf(context).bottom + 84,
+      head: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 48,
+            child: Row(
               children: [
-                // v14 · hidup: two modes at the top, like the HSKK hub: talk to a client, or shadow BCT sentences
-                SegPill(
-                  wide: true,
-                  height: 48,
-                  items: [t.hubClient, t.hubShadow],
-                  selected: talkHubMode,
-                  onSky: true,
-                  label: t.talkTitle,
-                  onSelect: (i) {
-                    Hx.tick();
-                    setState(() => talkHubMode = i);
-                  },
-                ),
-                const SizedBox(height: 18),
-                if (!client)
-                  ..._bctShadow(th)
-                else ...[
-                  HuhuSays(app.mapc.clientSay),
-                  const SizedBox(height: 12),
-                  CalmList(indent: true, [pick(PracticeLevel.a), pick(PracticeLevel.b)]),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 14, 6, 0),
-                    child: Text(t.talkTimeNote, style: F.s(16, c: p.soft, h: 1.4)),
-                  ),
-                ],
+                Expanded(child: ScreenTitle(title: app.flat.speak)),
+                const SizedBox(width: 10),
+                if (!client) BctLevelSwitch(book: _shBook, onPick: (b) => setState(() => _shBook = b)),
               ],
             ),
           ),
-        ),
+          const SizedBox(height: 6),
+          SegPill(
+            wide: true,
+            height: 48,
+            items: [t.hubClient, t.hubShadow],
+            selected: client ? 0 : 1,
+            label: t.talkTitle,
+            onSelect: (i) {
+              Hx.tick();
+              setState(() => talkHubMode = i);
+            },
+          ),
+        ],
       ),
+      ground: AnimatedSwitcher(
+        duration: throughIn(context),
+        reverseDuration: throughOut(context),
+        layoutBuilder: topStack,
+        transitionBuilder: fadeThroughFlat,
+        child: KeyedSubtree(key: ValueKey('bcthub$client'), child: ground),
+      ),
+      children: sheet,
     );
   }
 
@@ -828,11 +831,9 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
 
   bool _bctTried = false;
 
-  /// shadowing BCT sentences: the book, today's sentence of it, the microphone that starts a round
-  List<Widget> _bctShadow(Th th) {
-    final p = th.p;
+  /// shadowing BCT sentences: today's sentence of the book, the microphone that starts a round
+  (Widget, List<Widget>) _bctShadow() {
     final t = app.t;
-    final spk = SpeakingCopy(app.lang);
     final bank = app.lm.bct;
     if (bank == null && !_bctTried) {
       _bctTried = true;
@@ -846,79 +847,21 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     ];
     final s = list.isEmpty ? null : list[(app.lm.today() * 7919).abs() % list.length];
     final py = (s?.zp ?? '').replaceAll(RegExp('[{}]'), '').trim();
-    return [
-      Align(
-        alignment: Alignment.centerLeft,
-        child: BctLevelSwitch(book: _shBook, onPick: (b) => setState(() => _shBook = b)),
+    return (
+      MicGround(
+        title: t.hubTodaySent,
+        body: t.hubSentences(app.fmt(list.length)),
+        micLabel: app.calm.hkStart,
+        onMic: () {
+          shadowStartBook = _shBook;
+          app.go('bctshadow');
+        },
       ),
-      const SizedBox(height: 14),
-      Paper(
-        radius: 26,
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Flexible(child: SoftPill(t.hubTodaySent)),
-                const SizedBox(width: 8),
-                Text(
-                  t.hubSentences(app.fmt(list.length)),
-                  style: F.s(12, c: p.soft, feat: F.tab),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            if (s != null) ...[
-              Center(
-                child: _shBook == 'a'
-                    ? Ruby(zh: s.z.trim(), py: py, size: 21)
-                    : Text(
-                        s.z.trim(),
-                        textAlign: TextAlign.center,
-                        locale: const Locale('zh', 'CN'),
-                        style: F.s(21, family: F.hz, w: FontWeight.w500, c: p.fg, h: 1.45),
-                      ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                s.t[app.lang] ?? s.t['en'] ?? s.t['id'] ?? '',
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: F.s(13, c: p.soft, h: 1.4),
-              ),
-              if (app.ttsOK) ...[
-                const SizedBox(height: 12),
-                Center(
-                  child: Tonal(
-                    label: t.hkListen2,
-                    height: 42,
-                    lead: Icon2(I.speaker, size: 16, color: p.sky.onPc),
-                    onTap: () => speak(s.z.trim()),
-                  ),
-                ),
-              ],
-            ],
-          ],
-        ),
-      ),
-      const SizedBox(height: 22),
-      Center(
-        child: BigMic(
-          onTap: () {
-            shadowStartBook = _shBook;
-            app.go('bctshadow');
-          },
-        ),
-      ),
-      const SizedBox(height: 10),
-      Text(
-        spk.shadowBctSub,
-        textAlign: TextAlign.center,
-        style: F.s(12.5, c: p.soft, h: 1.4),
-      ),
-    ];
+      [
+        if (s != null) SampleCard(zh: s.z.trim(), py: _shBook == 'a' ? py : '', tr: s.t[app.lang] ?? s.t['en'] ?? s.t['id'] ?? '', size: 25),
+        if (!app.canListen) ...[const SizedBox(height: 14), QuietLine(t.hkNoListen)],
+      ],
+    );
   }
 
   Widget _bubble(_Msg m, Th th) {

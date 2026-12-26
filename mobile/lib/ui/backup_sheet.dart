@@ -333,11 +333,6 @@ class _BackupState extends State<_Backup> {
       // when it was last kept; a quiet yellow dot stands on the cloud that opened this when it is due
       sub: bkLastLine(),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-          child: Text(c.bkIntro, style: F.s(14, c: detailColor, h: 1.45)),
-        ),
-
         // 1. Google Drive Sync Card (Opt-in, 100% Free)
         Glass(
           solid: true,
@@ -362,7 +357,7 @@ class _BackupState extends State<_Backup> {
               ),
               const SizedBox(height: 8),
               if (!ds.connected) ...[
-                Text(c.bkDriveSub, style: F.s(12.5, c: detailColor, h: 1.4)),
+                Text(c.bkDriveSub, style: F.s(14, c: detailColor, h: 1.4)),
                 if (ds.errorCode != null) ...[
                   const SizedBox(height: 8),
                   Semantics(
