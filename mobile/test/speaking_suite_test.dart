@@ -260,7 +260,6 @@ void main() {
       await t.tap(find.text('Self-introduction'));
       await t.pump(const Duration(milliseconds: 400));
       expect(find.text('你好！请问你叫什么名字？'), findsOneWidget);
-      expect(find.text('Local AI'), findsOneWidget);
 
       // 5. Soul Sea contains segmented "Soul Sea" | "Statistics" tab with Advanced Analytics.
       app.go('soul');

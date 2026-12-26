@@ -13,7 +13,6 @@ import '../../app/haptics.dart';
 import '../../app/lesson.dart';
 import '../../app/speech.dart' show isHan;
 import '../../data/words.dart';
-import '../calm_kit.dart';
 import '../glass.dart';
 import '../icons.dart';
 import '../kit.dart' show Hit48, Paper;
@@ -37,14 +36,16 @@ Map<String, bool> sayAgain(String zh, List<bool>? ok, List<bool>? tone) {
 /// the line itself: who says it, the hanzi (what went wrong in the accent, underlined), pinyin and meaning as the
 /// level allows; [null] zh = the other person is still "typing"
 class SayLine extends StatelessWidget {
-  final String seal, ask;
+  final String ask;
   final String? zh, py, tr;
   final List<bool>? ok;
-  final Widget? reveal, before;
+  /// [before] stands over the bubble (what the other person said), [who] at its left (their picture); [mine] = your own
+  /// part of the talk, at the right
+  final Widget? reveal, before, who;
+  final bool mine;
   final void Function(Word w)? onWord;
   const SayLine({
     super.key,
-    required this.seal,
     required this.ask,
     required this.zh,
     this.py,
@@ -52,6 +53,8 @@ class SayLine extends StatelessWidget {
     this.ok,
     this.reveal,
     this.before,
+    this.who,
+    this.mine = false,
     this.onWord,
   });
 
@@ -61,7 +64,7 @@ class SayLine extends StatelessWidget {
     final p = th.p;
     final x = zh;
     final n = x?.runes.length ?? 0;
-    final size = n > 26 ? 25.0 : (n > 16 ? 30.0 : 35.0);
+    final size = n > 26 ? 25.0 : 30.0;
     final st = F.s(size, raw: true, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.35);
     final off = st.copyWith(
       color: th.acc,
@@ -70,24 +73,20 @@ class SayLine extends StatelessWidget {
       decorationThickness: 1.5,
     );
     var at = 0;
-    return SkyBlock(
-      padding: const EdgeInsets.fromLTRB(4, 12, 4, 20),
-      child: SizedBox(
-        width: double.infinity,
+    const r = Radius.circular(24), tip = Radius.circular(7);
+    final bubble = Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 16, 18, 18),
+      decoration: BoxDecoration(
+        color: p.cardC,
+        borderRadius: BorderRadius.only(topLeft: mine ? r : tip, topRight: r, bottomLeft: r, bottomRight: mine ? tip : r),
+        border: Border.all(color: p.line),
+      ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ?before,
-            Row(
-              children: [
-                ExcludeSemantics(
-                  child: Text(seal, textScaler: TextScaler.noScaling, style: F.s(20, family: F.brush, c: th.acc, h: 1)),
-                ),
-                const SizedBox(width: 9),
-                Expanded(child: Text(ask, style: F.s(16, c: p.soft, h: 1.3))),
-              ],
-            ),
-            const SizedBox(height: 8),
+            Text(ask, style: F.s(16, w: FontWeight.w600, c: th.acc, h: 1.3)),
+            const SizedBox(height: 4),
             if (x == null)
               Semantics(label: app.t.lsTyping, excludeSemantics: true, child: Text('…', style: st))
             else
@@ -132,6 +131,18 @@ class SayLine extends StatelessWidget {
             ?reveal,
           ],
         ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?before,
+          if (who != null)
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [who!, const SizedBox(width: 10), Expanded(child: bubble)])
+          else
+            Padding(padding: EdgeInsets.only(left: mine ? 28 : 0, right: mine ? 0 : 28), child: bubble),
+        ],
       ),
     );
   }
@@ -229,15 +240,15 @@ class MicBar extends StatelessWidget {
   const MicBar({super.key, required this.mic, this.onHear});
   @override
   Widget build(BuildContext context) {
-    final p = Th.of(context).p;
+    final p = Th.pal(context);
     return LayoutBuilder(
       builder: (context, box) => Stack(
         children: [
           Center(child: mic),
           if (onHear != null)
             Positioned(
-              left: math.max(0, box.maxWidth / 2 - 134),
-              top: 18,
+              left: math.max(0, box.maxWidth / 2 - 138),
+              top: 24,
               child: Press(
                 onTap: onHear,
                 scale: .92,
@@ -255,4 +266,19 @@ class MicBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// what is wrong with the microphone, on the ground under it
+class MicNote extends StatelessWidget {
+  final String text;
+  const MicNote(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    container: true,
+    child: Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 4),
+      child: Text(text, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w700, c: Th.pal(context).fg, h: 1.35)),
+    ),
+  );
 }

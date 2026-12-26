@@ -139,7 +139,10 @@ class _ScoreRing extends CustomPainter {
 class RestPage extends StatelessWidget {
   final double room;
   final List<Widget> top, low;
-  const RestPage({super.key, required this.room, required this.top, required this.low});
+
+  /// a page to speak on: [low] stands on the ground, down to the window's edge
+  final bool speak;
+  const RestPage({super.key, required this.room, required this.top, required this.low, this.speak = false});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
@@ -157,6 +160,26 @@ class RestPage extends StatelessWidget {
               ground: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [first!, const SizedBox(height: 6), ...low]),
               children: top.sublist(1),
             ),
+          ),
+        ),
+      );
+    }
+    if (speak) {
+      // (the page keeps 16 dp and the system bar free under itself; the ground goes on behind them)
+      final all = room + MediaQuery.paddingOf(context).bottom + 16;
+      return SizedBox(
+        height: room,
+        child: OverflowBox(
+          minHeight: all,
+          maxHeight: all,
+          alignment: Alignment.topCenter,
+          child: SpeakBody(
+            inset: 0,
+            top: (side) => HeadScroll(
+              padding: EdgeInsets.fromLTRB(side, 0, side, 20),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: top),
+            ),
+            act: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: low),
           ),
         ),
       );
@@ -302,9 +325,9 @@ class _TiruMicState extends State<TiruMic> {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
-    final d = widget.small ? 44.0 : (widget.big ? 84.0 : 52.0);
+    final d = widget.small ? 44.0 : (widget.big ? 88.0 : 52.0);
     final on = widget.enabled || busy;
-    final fill = widget.small ? Colors.transparent : (busy ? p.bad : (on ? p.sky.primary : p.fgA(.14)));
+    final fill = widget.small ? Colors.transparent : (busy && !p.isGround ? p.bad : (on ? p.sky.primary : p.fgA(.14)));
     final ink = widget.small ? (busy ? p.bad : th.acc) : (on ? p.sky.onPrimary : p.soft);
     final btn = Press(
       onTap: on ? _tap : null,
@@ -322,7 +345,8 @@ class _TiruMicState extends State<TiruMic> {
               shape: BoxShape.circle,
               border: widget.small ? Border.all(color: busy ? p.bad : th.acc, width: 1.5) : null,
               // a ring of its own colour: the one thing to press on the page
-              boxShadow: widget.big ? [BoxShadow(color: fill.withValues(alpha: fill.a * .16), spreadRadius: 8)] : null,
+              // (it opens while the phone listens)
+              boxShadow: widget.big ? [BoxShadow(color: fill.withValues(alpha: fill.a * (busy ? .32 : .16)), spreadRadius: busy ? 12 : 8)] : null,
             ),
             child: Icon2(busy ? I.pause : I.mic, size: widget.small ? 20 : (widget.big ? 36 : 24), color: ink),
           ),
@@ -339,11 +363,13 @@ class _TiruMicState extends State<TiruMic> {
           Semantics(
             liveRegion: busy || nothing,
             child: Text(
-              busy ? t.lsRec : (nothing ? speakErrText(err) : (widget.note ?? t.lsSay)),
+              busy ? t.lsRec : (nothing ? speakErrText(err) : t.lsSay),
               textAlign: TextAlign.center,
-              style: F.s(16, w: busy || nothing ? FontWeight.w700 : FontWeight.w500, c: busy ? p.bad : p.soft, h: 1.35),
+              style: F.s(17, w: FontWeight.w700, c: busy && !p.isGround ? p.bad : p.fg, h: 1.3),
             ),
           ),
+          if (widget.note != null && !busy && !nothing)
+            Text(widget.note!, textAlign: TextAlign.center, style: F.s(16, c: p.soft, h: 1.35)),
         ],
       );
     }

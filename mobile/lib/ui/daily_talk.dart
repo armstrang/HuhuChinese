@@ -24,9 +24,9 @@ import 'hskk.dart' show TalkList, talksDone;
 import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
-import 'kit.dart' show Hit48, SegPill;
+import 'kit.dart';
+import 'live.dart' show dropLive, syncLive;
 import 'theme.dart';
-import 'toast_floor.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
 
@@ -118,6 +118,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
 
   @override
   void dispose() {
+    dropLive('dailytalk');
     if (app.backHook == _back) app.backHook = null;
     if (Native.I.talkRecEv == _onRecEv) Native.I.talkRecEv = null;
     if (Native.I.talkAudioDone == _onAudioDone) Native.I.talkAudioDone = null;
@@ -403,13 +404,6 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     return '0:${sec.toString().padLeft(2, '0')}';
   }
 
-  String _diffBadge(int lv, SpeakingCopy c) {
-    final d = DailyDifficulty.forLevel(lv);
-    if (!d.showPinyin) return c.noPinyinBadge;
-    if (!d.showTransByDefault) return c.midBadge;
-    return c.guidedBadge;
-  }
-
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -418,8 +412,11 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     final bottom = MediaQuery.paddingOf(context).bottom;
     final sc = _active;
     final ses = _session;
+    syncLive(this, 'dailytalk', sc != null && ses != null && !ses.over);
     if (sc == null || ses == null) return _picker(th, c, bottom);
-
+    if (ses.over) return _summary(th, c, ses);
+    final turn = math.min(ses.turnIndex + 1, sc.turns.length);
+    final ink = skyInkOf(context);
     return SafeArea(
       bottom: false,
       child: Center(
@@ -428,88 +425,62 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(8, 10, 16, 4),
-                child: Row(
-                  children: [
-                    Press(
-                      onTap: _back,
-                      label: app.t.back,
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Center(child: Icon2(I.back, size: 20, color: skyInkOf(context).fg, width: 2.2)),
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              sc.titleIn(app.lang),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                child: SkyZone(
+                  child: Row(
+                    children: [
+                      RoundBtn(icon: I.back, onTap: _back, label: app.t.back),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                sc.titleIn(app.lang),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: F.s(20, w: FontWeight.w700, c: ink.fg, h: 1.2),
+                              ),
+                            ),
+                            Text(
+                              '${sc.roleIn(app.lang)}, HSK ${sc.level}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: F.s(21, w: FontWeight.w800, c: skyInkOf(context).fg, ls: -.4),
+                              style: F.s(14, c: ink.fg),
                             ),
-                          ),
-                            Text(
-                              'HSK ${sc.level} · ${sc.roleIn(app.lang)} · ${c.dailyTurnBadge(math.min(ses.turnIndex + 1, sc.turns.length), sc.turns.length)}',
-                              style: F.s(12.5, c: skyInkOf(context).soft),
-                            ),
-                        ],
-                      ),
-                    ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(999),
-                          color: th.acc.withValues(alpha: .15),
+                          ],
                         ),
-                        child: Text(c.aiBadge, style: F.s(11, w: FontWeight.w800, c: th.acc)),
                       ),
-                  ],
-                ),
-              ),
-              ...[
-                Expanded(
-                  child: ListView(
-                    controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                    children: [
-                      if (!ses.difficulty.showTransByDefault)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Center(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(999),
-                                color: (ses.difficulty.showPinyin ? th.acc : p.gold).withValues(alpha: .13),
-                              ),
-                              child: Text(
-                                '${_diffBadge(sc.level, c)} · ${c.aiTapPeek}',
-                                style: F.s(11.5, w: FontWeight.w700, c: ses.difficulty.showPinyin ? th.acc : p.gold),
-                              ),
-                            ),
-                          ),
-                        ),
-                      for (var i = 0; i < ses.messages.length; i++) _bubble(i, ses.messages[i], ses, th, c),
-                      if (!ses.over) ...[
-                        if (ses.currentHint.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(ses.currentHint, style: F.s(12.5, c: p.soft, h: 1.4)),
-                          ),
-                        const SizedBox(height: 6),
-                        Text(app.t.talkNote, style: F.s(12, c: p.mute, h: 1.4)),
-                      ] else
-                        _summaryCard(th, c, ses),
+                      const SizedBox(width: 10),
+                      Semantics(
+                        label: c.dailyTurnBadge(turn, sc.turns.length),
+                        excludeSemantics: true,
+                        child: Text('$turn/${sc.turns.length}', style: F.s(16, w: FontWeight.w700, c: ink.fg, feat: F.tab)),
+                      ),
                     ],
                   ),
                 ),
-                if (!ses.over) ToastFloor(child: _controls(th, bottom)),
-              ],
+              ),
+              Expanded(
+                child: SpeakBody(
+                  top: (side) => ListView(
+                    controller: _scroll,
+                    padding: EdgeInsets.fromLTRB(side, 8, side, 24),
+                    children: [
+                      for (var i = 0; i < ses.messages.length; i++) _bubble(i, ses.messages[i], ses, th, c),
+                      if (ses.currentHint.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2, bottom: 12),
+                          child: WordHints(ses.currentHint),
+                        ),
+                      Text(app.t.talkNote, style: F.s(14, c: p.fg, h: 1.4)),
+                    ],
+                  ),
+                  act: Builder(builder: (context) => _controls(context, th)),
+                ),
+              ),
             ],
           ),
         ),
@@ -584,9 +555,18 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                       }
                     })
                   : null,
-              child: Glass(
-              radius: 20,
-              padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+              child: Container(
+              decoration: BoxDecoration(
+                color: p.cardC,
+                border: Border.all(color: p.line),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(6),
+                  topRight: Radius.circular(22),
+                  bottomLeft: Radius.circular(22),
+                  bottomRight: Radius.circular(22),
+                ),
+              ),
+              padding: const EdgeInsets.fromLTRB(14, 12, 18, 14),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -600,17 +580,17 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(m.zh, style: F.s(17, family: F.zh, c: p.fg, h: 1.4)),
+                        Text(m.zh, style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.4)),
                         if (m.py.isNotEmpty) ...[
                           const SizedBox(height: 3),
-                          Text(m.py, style: F.s(12.5, c: th.acc, h: 1.35)),
+                          Text(m.py, style: F.s(16, c: p.fg, h: 1.35)),
                         ],
                         if (showTr && m.tr.isNotEmpty) ...[
                           const SizedBox(height: 4),
-                          Text(m.tr, style: F.s(13, c: p.soft, h: 1.35)),
+                          Text(m.tr, style: F.s(16, c: p.soft, h: 1.35)),
                         ] else if (canToggleTr) ...[
                           const SizedBox(height: 4),
-                          Text(c.peekTr, style: F.s(11.5, w: FontWeight.w700, c: p.mute)),
+                          Text(c.peekTr, style: F.s(14, w: FontWeight.w700, c: th.acc)),
                         ],
                       ],
                     ),
@@ -631,11 +611,18 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Glass(
-              radius: 20,
-              color: th.acc.withValues(alpha: .16),
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-              child: Text(m.zh, style: F.s(17, family: F.zh, c: p.fg, h: 1.4)),
+            Container(
+              decoration: BoxDecoration(
+                color: p.sky.primary,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(22),
+                  topRight: Radius.circular(22),
+                  bottomLeft: Radius.circular(22),
+                  bottomRight: Radius.circular(6),
+                ),
+              ),
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 13),
+              child: Text(m.zh, style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.sky.onPrimary, h: 1.4)),
             ),
             if (m.score != null)
               Padding(
@@ -648,22 +635,15 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                       spacing: 6,
                       runSpacing: 4,
                       children: [
-                        Text('${m.score}/10', style: F.s(13, w: FontWeight.w800, c: m.score! >= 8 ? p.good : p.soft, feat: F.tab)),
+                        Text('${m.score}/10', style: F.s(16, w: FontWeight.w700, c: p.fg, feat: F.tab)),
                         if (ev != null)
                           for (final kw in ev.hitKw.take(3))
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(999),
-                                color: p.good.withValues(alpha: .15),
-                              ),
-                              child: Text('✓ $kw', style: F.s(11, w: FontWeight.w700, c: p.good)),
-                            ),
+                            Text('✓ $kw', style: F.s(16, w: FontWeight.w600, c: p.fg)),
                       ],
                     ),
                     if (ev != null && ev.tip.isNotEmpty) ...[
                       const SizedBox(height: 3),
-                      Text(ev.tip, textAlign: TextAlign.right, style: F.s(11.5, c: p.soft, h: 1.35)),
+                      Text(ev.tip, textAlign: TextAlign.right, style: F.s(14, c: p.fg, h: 1.35)),
                     ],
                   ],
                 ),
@@ -674,176 +654,78 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     );
   }
 
-  Widget _summaryCard(Th th, SpeakingCopy c, DailySession ses) {
-    final p = th.p;
+  /// the talk is over: its score on the ground, what made it, what a good answer was, the talk itself
+  Widget _summary(Th th, SpeakingCopy c, DailySession ses) {
     final total = ses.totalScore;
-    final (bandLabel, bandCol) = total >= 80
-        ? (c.dailyGood, p.good)
-        : total >= 55
-        ? (c.dailyFair, p.gold)
-        : (c.dailyKeepGoing, p.bad);
-
-    Widget meter(String label, int pct) => Expanded(
-      child: Tile(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        radius: 14,
-        child: Column(
-          children: [
-            Text('$pct%', style: F.s(16, w: FontWeight.w800, c: pct >= 80 ? p.good : (pct >= 60 ? p.gold : p.fg), feat: F.tab)),
-            const SizedBox(height: 2),
-            Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(11, c: p.soft)),
-          ],
+    return CalmPage(
+      title: ses.scenario.titleIn(app.lang),
+      onBack: _back,
+      bottom: BottomAct(label: c.dailyNextTopic, onTap: _nextTopic, link: c.dailyReplay, onLink: () => _startScenario(ses.scenario)),
+      children: [
+        ScoreHero(
+          value: total,
+          max: 100,
+          cut: 80,
+          cutLabel: app.dna.targetAt(80),
+          good: total >= 80,
+          verdict: total >= 80 ? c.dailyGood : (total >= 55 ? c.dailyFair : c.dailyKeepGoing),
         ),
-      ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 20),
-      child: Glass(
-        solid: true,
-        radius: 24,
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              c.dailyResultTitle,
-              style: F.s(13, w: FontWeight.w700, c: th.acc),
+        CalmList([
+          CalmRow(title: c.aiRel, end: '${ses.avgRelevance}%'),
+          CalmRow(title: c.aiFlu, end: '${ses.avgFluency}%'),
+          CalmRow(title: c.aiPol, end: '${ses.avgPoliteness}%'),
+        ]),
+        CalmH(c.dailyModels),
+        CalmList([
+          for (final (ti, turn) in ses.scenario.turns.indexed)
+            CalmRow(
+              title: ses.fillZh(turn.sampleZh),
+              hanTitle: true,
+              sub: ses.fillTr(turn.sampleTrIn(app.lang)),
+              trailing: Spk(ses.fillZh(turn.sampleZh), size: 28, voice: ses.voiceOf(ti, part: 'ex')),
             ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    app.t.talkScore(total),
-                    style: F.s(22, w: FontWeight.w800, c: p.fg, ls: -.4),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: bandCol.withValues(alpha: .16),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(bandLabel, style: F.s(12, w: FontWeight.w800, c: bandCol)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                meter(c.aiRel, ses.avgRelevance),
-                const SizedBox(width: 8),
-                meter(c.aiFlu, ses.avgFluency),
-                const SizedBox(width: 8),
-                meter(c.aiPol, ses.avgPoliteness),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(
-              c.dailyModels,
-              style: F.s(13, w: FontWeight.w700, c: p.soft),
-            ),
-            const SizedBox(height: 8),
-            for (final (ti, turn) in ses.scenario.turns.indexed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Spk(ses.fillZh(turn.sampleZh), size: 28, voice: ses.voiceOf(ti, part: 'ex')),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(ses.fillZh(turn.sampleZh), style: F.s(15, family: F.zh, c: p.fg, h: 1.4)),
-                          Text(ses.fillTr(turn.sampleTrIn(app.lang)), style: F.s(12.5, c: p.soft, h: 1.35)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 10),
-            MainBtn(c.dailyNextTopic, wide: true, big: true, radius: 22, onTap: _nextTopic),
-            const SizedBox(height: 8),
-            GhostBtn(c.dailyReplay, wide: true, onTap: () => _startScenario(ses.scenario)),
-          ],
-        ),
-      ),
+        ]),
+        CalmH(app.dna.seeTalk),
+        for (var i = 0; i < ses.messages.length; i++) _bubble(i, ses.messages[i], ses, th, c),
+      ],
     );
   }
 
-  Widget _controls(Th th, double bottom) {
+  /// on the ground: [context] has its colours; the heard answer is checked on a white card ([th])
+  Widget _controls(BuildContext context, Th th) {
     final p = th.p;
+    final g = Th.pal(context);
     final t = app.t;
     final hasReview = _reviewHeard.isNotEmpty || (_audioReview && _recordedMs > 0);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 6, 16, bottom + 14),
-      child: Column(
+    return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_listening && _audioReview)
-            Glass(
-              radius: 22,
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                children: [
-                  ValueListenableBuilder<({double rms, int ms})>(
-                    valueListenable: _recLevel,
-                    builder: (_, v, _) => Row(
-                      children: [
-                        Icon2(I.mic, size: 18, color: p.bad),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(99),
-                            child: LinearProgressIndicator(
-                              value: (0.12 + v.rms * 0.88).clamp(0.12, 1.0),
-                              minHeight: 7,
-                              backgroundColor: p.fgA(.1),
-                              valueColor: AlwaysStoppedAnimation(th.acc),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(_fmtMs(v.ms), style: F.s(13, w: FontWeight.w700, c: p.fg, feat: F.tab)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  MainBtn(t.spkStop, wide: true, radius: 18, onTap: _recordOrListen),
-                ],
+          if (_listening) ...[
+            if (_live.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(_live, textAlign: TextAlign.center, style: F.s(20, family: F.zh, c: g.fg, h: 1.4)),
               ),
-            )
-          else if (_listening)
-            Glass(
-              radius: 22,
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                children: [
-                  Text(
-                    _live.isEmpty ? t.spkListening : _live,
-                    textAlign: TextAlign.center,
-                    style: F.s(_live.isEmpty ? 14 : 18, family: _live.isEmpty ? F.ui : F.zh, c: p.fg),
-                  ),
-                  const SizedBox(height: 10),
-                  MainBtn(t.spkStop, wide: true, radius: 18, onTap: _recordOrListen),
-                ],
-              ),
-            )
+            Center(child: BigMic(onTap: _recordOrListen, busy: true, seconds: 30)),
+            if (_audioReview)
+              ValueListenableBuilder<({double rms, int ms})>(
+                valueListenable: _recLevel,
+                builder: (_, v, _) => Text(
+                  '${t.talkListeningRec} ${_fmtMs(v.ms)}',
+                  textAlign: TextAlign.center,
+                  style: F.s(16, w: FontWeight.w600, c: g.fg, feat: F.tab),
+                ),
+              )
+            else
+              Text(t.spkListening, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w600, c: g.fg)),
+          ]
           else if (_sending)
-            Glass(
-              radius: 22,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: const Center(child: CircularProgressIndicator.adaptive()),
-            )
+            Padding(padding: const EdgeInsets.symmetric(vertical: 30), child: Center(child: CircularProgressIndicator(color: g.fg)))
           else if (hasReview)
-            Glass(
+            Paper(
               radius: 22,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -927,17 +809,11 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                 ],
               ),
             )
-          else
-            MainBtn(
-              t.talkSpeak,
-              wide: true,
-              big: true,
-              radius: 22,
-              icon: I.mic,
-              onTap: _recordOrListen,
-            ),
+          else ...[
+            Center(child: BigMic(onTap: _recordOrListen, seconds: 30)),
+            Text(t.talkSpeak, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w600, c: g.fg)),
+          ],
         ],
-      ),
-    );
+      );
   }
 }

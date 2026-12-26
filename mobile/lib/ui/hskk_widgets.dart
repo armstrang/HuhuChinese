@@ -83,47 +83,22 @@ class _HkAnswersState extends State<HkAnswers> {
   }
 }
 
-// =================================================================== small pieces
-class _Segments extends StatelessWidget {
-  final int n, done;
-  const _Segments({required this.n, required this.done});
+/// what is asked, said by the examiner: a bubble on the sky
+class _Say extends StatelessWidget {
+  final Widget child;
+  const _Say({required this.child});
   @override
   Widget build(BuildContext context) {
-    final th = Th.themeOf(context);
-    return Row(
-      children: [
-        for (var k = 0; k < n; k++) ...[
-          if (k > 0) const SizedBox(width: 4),
-          Expanded(
-            child: Container(
-              height: 5,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(3),
-                color: k < done ? th.acc : th.p.line,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _KindDot extends StatelessWidget {
-  final String k;
-  final double size;
-  const _KindDot(this.k, {this.size = 36});
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.themeOf(context);
-    return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: th.acc.withValues(alpha: .16), border: Border.all(color: th.acc.withValues(alpha: .5))),
-        child: Text(_kindHan(k), style: F.s(size * .5, family: F.hz, w: FontWeight.w600, c: th.p.fg, h: 1)),
+    final p = Th.pal(context);
+    const r = Radius.circular(24);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+      decoration: BoxDecoration(
+        color: p.cardC,
+        borderRadius: const BorderRadius.only(topLeft: Radius.circular(7), topRight: r, bottomLeft: r, bottomRight: r),
+        border: Border.all(color: p.line),
       ),
+      child: child,
     );
   }
 }
@@ -140,10 +115,10 @@ class _KwChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        color: on ? p.good.withValues(alpha: .16) : Colors.transparent,
+        color: on ? Color.alphaBlend(p.good.withValues(alpha: .16), p.cardC) : p.cardC,
         border: Border.all(color: on ? p.good : p.line, width: on ? 1.4 : 1),
       ),
-      child: Text(on ? '$w ✓' : w, style: F.s(16, family: F.zh, w: FontWeight.w600, c: on ? p.fg : p.soft)),
+      child: Text(on ? '$w ✓' : w, style: F.s(17, family: F.hz, w: FontWeight.w600, c: p.fg)),
     );
   }
 }
@@ -193,26 +168,24 @@ class _Clock extends StatelessWidget {
   const _Clock({required this.label, required this.leftV, required this.total});
   @override
   Widget build(BuildContext context) {
-    final p = Th.themePal(context);
-    String mmss(int s) => '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
+    final p = Th.pal(context);
+    String mmss(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
     return RepaintBoundary(
-      child: Glass(
-        radius: 999,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(label, style: F.s(13, c: p.soft)),
-            if (total > 0) ...[
-              const SizedBox(width: 10),
-              ValueListenableBuilder<int>(
-                valueListenable: leftV,
-                builder: (c, left, _) => Text(mmss(left), style: F.s(16, w: FontWeight.w800, c: left <= 10 ? p.gold : p.fg, feat: F.tab)),
-              ),
-            ],
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(label, style: F.s(16, c: p.fg)),
+          if (total > 0) ...[
+            const SizedBox(width: 10),
+            ValueListenableBuilder<int>(
+              valueListenable: leftV,
+              builder: (c, left, _) => Text(mmss(left), style: F.s(25, w: FontWeight.w700, c: p.fg, feat: F.tab)),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

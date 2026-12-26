@@ -22,6 +22,7 @@ import '../glass.dart';
 import '../icons.dart';
 import '../calm_kit.dart';
 import '../gram_kit.dart' show gramName;
+import '../live.dart' show lowRoom;
 import '../kit.dart' show Hit48, Paper;
 import '../answer_room.dart';
 import '../../app/grammar.dart' show GPoint;
@@ -1090,7 +1091,7 @@ class StageScreenState extends State<StageScreen> {
   Widget _run(BuildContext context) {
     if (q.kind == QKind.shadow) {
       final (lines, act) = _shadow(context);
-      return widget.room < 480 ? _page(top: lines, low: act) : RestPage(room: widget.room, top: lines, low: act);
+      return widget.room < 300 && !lowRoom(context) ? _page(top: lines, low: act) : RestPage(room: widget.room, top: lines, low: act, speak: true);
     }
     final items = _item(context);
     // the question in the middle of the page, its answers below as large as the page allows; what follows an answer has
@@ -1534,14 +1535,15 @@ class StageScreenState extends State<StageScreen> {
           )
         : null;
     final pd = d == null || typing ? null : _partnerOf(d);
-    final gap = ((widget.room - 560) * .3).clamp(0.0, 96.0);
+    final gap = ((widget.room - 620) * .3).clamp(8.0, 72.0);
     return (
       [
         SizedBox(height: gap),
         SpringIn(
           key: ValueKey('cur$tries-$i-$typing'),
           child: SayLine(
-            seal: reviewing || given ? '回' : stageSeals[s.index],
+            mine: d?.learner ?? false,
+            who: d != null && !d.learner ? Avatar(l.talkWhoFor(d.talkId), size: 40) : null,
             ask: d == null
                 ? _ask()
                 : d.learner
@@ -1556,27 +1558,14 @@ class StageScreenState extends State<StageScreen> {
             before: pd == null
                 ? null
                 : Padding(
-                    padding: const EdgeInsets.only(bottom: 18),
-                    child: Row(
-                      children: [
-                        Avatar(l.talkWhoFor(pd.talkId), size: 34),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(pd.zh, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, c: p.fg, h: 1.35)),
-                              Text(t.lsPartner, style: F.s(14, c: p.soft)),
-                            ],
-                          ),
-                        ),
-                        if (lineCanHear(pd))
-                          Press(
-                            onTap: () => lessonSay(pd.zh, py: pd.py, talkId: pd.talkId, turn: pd.turn, part: pd.part),
-                            label: t.listen,
-                            child: Hit48(Icon2(I.speaker, size: 20, color: Th.of(context).acc)),
-                          ),
-                      ],
+                    padding: const EdgeInsets.only(bottom: 6, right: 28),
+                    child: Bubble(
+                      who: l.talkWhoFor(pd.talkId),
+                      zh: pd.zh,
+                      showPy: false,
+                      showTr: false,
+                      below: Text(t.lsPartner, style: F.s(14, c: p.soft)),
+                      onPlay: lineCanHear(pd) ? () => lessonSay(pd.zh, py: pd.py, talkId: pd.talkId, turn: pd.turn, part: pd.part) : null,
                     ),
                   ),
           ),
@@ -1591,23 +1580,14 @@ class StageScreenState extends State<StageScreen> {
       ],
       [
         if (!canTalk) ...[
-          _line2(context, t.lsNoMic),
+          MicNote(t.lsNoMic),
           LMain(label: t.lsFollowed, onTap: typing ? null : () => _lineDone(followed: true)),
         ] else if (passedNow)
           LMain(label: t.lsNext, onTap: _lineDone)
         else ...[
           ?mic,
           if (micCard) ...[
-            // plan v10.3: the microphone does not work. First: allow it and try again; from the second failure the line
-            // can be heard and repeated without a score (the microphone can still be tried once more)
-            Semantics(
-              liveRegion: true,
-              container: true,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(t.lsMicTrouble, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w800, c: p.fg, h: 1.35)),
-              ),
-            ),
+            MicNote(t.lsMicTrouble),
             if (canFollow) ...[
               LMain(label: t.lsFollowNoScore, onTap: busy ? null : _followNoScore),
               QuietLink(t.lsMicOnceMore, onTap: busy ? null : () => setState(() => micPoke++)),
@@ -1615,13 +1595,7 @@ class StageScreenState extends State<StageScreen> {
               LMain(label: t.lsMicAllow, onTap: busy ? null : () => setState(() => micPoke++)),
           ] else if (mic != null)
             n == 0
-                ? Center(
-                    child: Press(
-                      onTap: _lineDone,
-                      label: t.lsSkipQ,
-                      child: Hit48(Text(t.lsSkipQ, style: F.s(16, c: p.soft))),
-                    ),
-                  )
+                ? QuietLink(t.lsSkipQ, onTap: _lineDone)
                 : QuietLink(mayCarry ? t.lsCarry : t.lsNext, onTap: _lineDone),
         ],
       ],

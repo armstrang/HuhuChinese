@@ -266,7 +266,6 @@ class _ShadowingState extends State<ShadowingScreen> {
   /// one sentence at a time, large; the microphone at the thumb (the same pieces as 仿 Tiru)
   Widget _run(SpeakingCopy c, _ShadowItem item) {
     final t = app.t;
-    final mq = MediaQuery.of(context);
     final best = _scores[_idx];
     final passed = best != null && best >= _pass;
     final showTr = _autoShowTr || _peekTr || best != null;
@@ -274,13 +273,12 @@ class _ShadowingState extends State<ShadowingScreen> {
     final line = SpringIn(
       key: ValueKey('sh$_idx${item.zh}'),
       child: SayLine(
-        seal: '练',
         ask: '${item.badge} · ${t.hkRepeatHow}',
         zh: item.zh,
         py: _showPinyin ? item.py : null,
         tr: showTr ? item.tr : null,
         ok: passed ? null : _ok,
-        reveal: showTr || item.tr.isEmpty ? null : QuietLink(c.peekTr, onTap: () => setState(() => _peekTr = true)),
+        reveal: showTr || item.tr.isEmpty ? null : QuietLink(c.peekTr, left: true, onTap: () => setState(() => _peekTr = true)),
       ),
     );
     final act = Column(
@@ -300,37 +298,25 @@ class _ShadowingState extends State<ShadowingScreen> {
             ),
             onHear: app.canSpeak() ? () => speak(item.zh) : null,
           ),
-          if (_noMic)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(t.lsMicTrouble, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w700, c: Th.pal(context).fg, h: 1.35)),
-            ),
+          if (_noMic) MicNote(t.lsMicTrouble),
           QuietLink(best == null ? c.shadowSkip : t.next, onTap: _next),
         ],
       ],
     );
     return LayoutBuilder(
-      builder: (context, box) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, mq.padding.bottom + 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(height: low ? 0 : ((box.maxHeight - 520) * .3).clamp(8.0, 110.0)),
-                    line,
-                    if (best != null) SayScore(score: best, passed: passed, again: sayAgain(item.zh, _ok, _tone)),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            act,
-          ],
+      builder: (context, box) => SpeakBody(
+        top: (side) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(side, 0, side, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: low ? 8 : ((box.maxHeight - 620) * .3).clamp(8.0, 72.0)),
+              line,
+              if (best != null) SayScore(score: best, passed: passed, again: sayAgain(item.zh, _ok, _tone)),
+            ],
+          ),
         ),
+        act: act,
       ),
     );
   }

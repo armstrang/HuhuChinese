@@ -28,7 +28,7 @@ import '../glass.dart';
 import '../icons.dart';
 import '../kit.dart' show RoundBtn;
 import '../lesson.dart' show StageHead;
-import '../live.dart' show askLeave;
+import '../live.dart' show askLeave, lowRoom;
 import '../sky.dart' show PaintedSky;
 import '../theme.dart';
 import '../word_ui.dart' show speak;
@@ -274,8 +274,8 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
       backgroundColor: p.bg,
       body: Stack(
         children: [
-          const Positioned.fill(child: PaintedSky(live: false)),
-          Column(
+          const Positioned.fill(child: PaintedSky(ask: true)),
+          PaleSky(on: true, child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
@@ -304,7 +304,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
                 ),
               ),
             ],
-          ),
+          )),
         ],
       ),
       ),
@@ -313,13 +313,12 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
 
   bool _tapAid(Aid a) => a == Aid.tapFree || a == Aid.tapHelp;
 
-  Widget _page(double room, List<Widget> top, List<Widget> low) => room < 480
+  Widget _page(double room, List<Widget> top, List<Widget> low, {bool speak = false}) => room < 300 && !(speak && lowRoom(context))
       ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...top, const SizedBox(height: 12), ...low])
-      : RestPage(room: room, top: top, low: low);
+      : RestPage(room: room, top: top, low: low, speak: speak);
 
   /// one line at a time, large, as 仿 Tiru (mock a1)
   Widget _run(BuildContext context, double room) {
-    final p = Th.of(context).p;
     final t = app.t, d = app.dna;
     final n = said[i] ?? 0;
     final b = best[i];
@@ -333,11 +332,11 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
     return _page(
       room,
       [
-        SizedBox(height: ((room - 560) * .3).clamp(0.0, 96.0)),
+        SizedBox(height: ((room - 620) * .3).clamp(8.0, 72.0)),
         SpringIn(
           key: ValueKey('shl$i'),
           child: SayLine(
-            seal: '练',
+            mine: line.by != talk.lines.first.by,
             ask: last ? '${d.repeatAfter(talk.roleIn(line.by, app.lang))} · ${t.shLastLine}' : d.repeatAfter(talk.roleIn(line.by, app.lang)),
             zh: line.zh,
             py: _visible(pyAid, shownPy, i) ? line.py : null,
@@ -347,8 +346,8 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
                 ? Wrap(
                     spacing: 18,
                     children: [
-                      if (py2) QuietLink(t.lsAidPy, onTap: () => _open(shownPy, i, pyAid)),
-                      if (tr2) QuietLink(t.lsAidMean, onTap: () => _open(shownTr, i, trAid)),
+                      if (py2) QuietLink(t.lsAidPy, left: true, onTap: () => _open(shownPy, i, pyAid)),
+                      if (tr2) QuietLink(t.lsAidMean, left: true, onTap: () => _open(shownTr, i, trAid)),
                     ],
                   )
                 : null,
@@ -383,14 +382,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
             onHear: can ? (playing ? () {} : _play) : null,
           ),
           if (micCard) ...[
-            Semantics(
-              liveRegion: true,
-              container: true,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(t.lsMicTrouble, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w800, c: p.fg, h: 1.35)),
-              ),
-            ),
+            MicNote(t.lsMicTrouble),
             if (canFollow) ...[
               LMain(label: t.lsFollowNoScore, onTap: playing ? null : _follow),
               QuietLink(t.lsMicOnceMore, onTap: playing ? null : () => setState(() => micPoke++)),
@@ -401,6 +393,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
             SizedBox(height: 48, child: n == 0 ? null : QuietLink(t.shNextLater, onTap: _next)),
         ],
       ],
+      speak: true,
     );
   }
 

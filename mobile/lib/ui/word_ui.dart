@@ -16,6 +16,7 @@ import '../app/speech.dart';
 import '../app/voice_pack.dart';
 import '../data/words.dart';
 import '../i18n/l10.dart';
+import 'calm_kit.dart' show Ground, QuietLink;
 import 'glass.dart';
 import 'motion.dart';
 import 'icons.dart';
@@ -931,27 +932,33 @@ class _SpeakAreaState extends State<SpeakArea> {
                         ),
                 ),
         ),
-        const SizedBox(height: 4),
-        if (app.canSpeak())
-          Center(
-            child: Opacity(
-              opacity: busy ? .4 : 1,
-              child: TextButton.icon(
-                onPressed: busy ? null : () => speak(widget.target, pinyin: widget.pinyin),
-                icon: Icon2(I.speaker, size: 18, color: th.acc),
-                label: Text(r != null ? t.spkRight : t.spkHear, style: F.s(15, w: FontWeight.w700, c: th.acc)),
-              ),
-            ),
+        const SizedBox(height: 14),
+        Ground(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+          child: Builder(
+            builder: (context) {
+              final g = Th.pal(context);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(child: BigMic(onTap: _tap, busy: busy, levelListenable: level)),
+                  Text(
+                    busy ? t.spkStop : (app.micOK ? t.spkTap : t.spkAsk),
+                    textAlign: TextAlign.center,
+                    style: F.s(16, w: FontWeight.w600, c: g.fg),
+                  ),
+                  if (app.canSpeak())
+                    IgnorePointer(
+                      ignoring: busy,
+                      child: Opacity(
+                        opacity: busy ? .4 : 1,
+                        child: QuietLink(r != null ? t.spkRight : t.spkHear, onTap: () => speak(widget.target, pinyin: widget.pinyin)),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
-        Center(
-          child: BigMic(onTap: _tap, busy: busy, levelListenable: level),
-        ),
-        Text(
-          busy
-              ? t.spkStop
-              : (app.micOK ? '${t.spkTap} · ${L10.text(t.spkLv[math.max(0, spkLevels.indexOf(app.spk))])}' : t.spkAsk),
-          textAlign: TextAlign.center,
-          style: F.s(13.5, c: p.soft),
         ),
         if (widget.after != null) ...[const SizedBox(height: 14), widget.after!],
       ],

@@ -873,7 +873,7 @@ void main() {
     await t.binding.setSurfaceSize(const Size(412, 892));
     await _pumps(t, 8);
     final line = app.t.lsReviewLine(math.min(n, ReviewQueue.perRound), chapter(app, 'h1-01').titleOf(app.lang),
-        ReviewQueue.minutes(n));
+        ReviewQueue.minutes(n)).replaceFirst('回 ', '');
     expect(find.text(line), findsOneWidget, reason: "the Today card's line");
     await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/review-home.png'));
     await t.binding.setSurfaceSize(null);

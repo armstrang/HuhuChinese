@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 
 import '../app/app.dart';
 import 'flat.dart';
@@ -14,7 +15,9 @@ import 'huhu_art.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'live.dart' show lowRoom;
+import 'sky.dart' show sky;
 import 'theme.dart';
+import 'toast_floor.dart';
 import 'widgets.dart' show textFits;
 
 /// Huhu in his round window
@@ -329,9 +332,15 @@ class SkyBlock extends StatelessWidget {
 class QuietLink extends StatelessWidget {
   final String text;
   final VoidCallback? onTap;
-  const QuietLink(this.text, {super.key, required this.onTap});
+
+  /// at the left under a line, not in the middle under a button
+  final bool left;
+  const QuietLink(this.text, {super.key, required this.onTap, this.left = false});
   @override
-  Widget build(BuildContext context) => Center(
+  Widget build(BuildContext context) => Align(
+    alignment: left ? AlignmentDirectional.centerStart : Alignment.center,
+    widthFactor: left ? 1 : null,
+    heightFactor: 1,
     child: Press(
       onTap: onTap,
       scale: .97,
@@ -682,6 +691,180 @@ class SunBack extends CustomPainter {
 
   @override
   bool shouldRepaint(SunBack o) => !identical(o.p, p) || o.r != r;
+}
+
+/// where the learner speaks: the ground at the bottom of the window, from edge to edge, with what is pressed on it. The
+/// painting's hills come to stand right above it ([SkyCtl.open]), and what is said stands on the sky as bubbles
+class SpeakGround extends StatefulWidget {
+  final Widget child;
+  final double side;
+
+  /// a phone lying down: the ground stands at the right of what is said, as tall as the page
+  final bool beside;
+  const SpeakGround({super.key, required this.child, this.side = 16, this.beside = false});
+  @override
+  State<SpeakGround> createState() => _SpeakGroundState();
+}
+
+class _SpeakGroundState extends State<SpeakGround> {
+  static _SpeakGroundState? _own;
+
+  void _tell(double h) => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && _own == this) sky.open.value = h;
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _own = this;
+  }
+
+  @override
+  void dispose() {
+    if (_own == this) {
+      _own = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_own == null) sky.open.value = 0;
+      });
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.beside) {
+      final pad = MediaQuery.paddingOf(context);
+      _tell(pad.bottom + 28);
+      return ColoredBox(
+        color: Th.pal(context).sky.ground,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(widget.side, 10, widget.side + pad.right, pad.bottom + 10),
+          child: GroundZone(child: widget.child),
+        ),
+      );
+    }
+    return ToastFloor(child: _Tall(
+    tell: _tell,
+    child: WaveTop(
+      color: Th.pal(context).sky.ground,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(widget.side, 30, widget.side, MediaQuery.paddingOf(context).bottom + 18),
+        child: GroundZone(child: widget.child),
+      ),
+    ),
+  ));
+  }
+}
+
+/// says how tall its child came out
+class _Tall extends SingleChildRenderObjectWidget {
+  final void Function(double h) tell;
+  const _Tall({required this.tell, required super.child});
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderTall(tell);
+  @override
+  void updateRenderObject(BuildContext context, _RenderTall r) => r.tell = tell;
+}
+
+class _RenderTall extends RenderProxyBox {
+  void Function(double h) tell;
+  double _last = -1;
+  _RenderTall(this.tell);
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (size.height == _last) return;
+    _last = size.height;
+    tell(_last);
+  }
+}
+
+/// words that help with an answer ("汉字 · pinyin · meaning | …"), each on its own white card; [more] = with the rest
+class WordHints extends StatelessWidget {
+  final String raw;
+  final bool more;
+  const WordHints(this.raw, {super.key, this.more = true});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    final parts = [
+      for (final h in raw.split('|'))
+        if (h.trim().isNotEmpty) [for (final x in h.split('·')) x.trim()],
+    ];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final x in parts)
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 7, 14, 8),
+            decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.line)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(x.first, locale: const Locale('zh', 'CN'), style: F.s(17, family: F.hz, w: FontWeight.w700, c: p.fg)),
+                if (more && x.length > 1) Text(x.skip(1).join(' · '), style: F.s(14, c: p.soft)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// a page to speak on, as wide as the window whatever its parent is: [top] (given the page's side) scrolls on the sky,
+/// [act] rests on the ground
+class SpeakBody extends StatelessWidget {
+  final Widget Function(double side) top;
+  final Widget act;
+
+  /// the room at each side inside the parent's width
+  final double inset;
+  const SpeakBody({super.key, required this.top, required this.act, this.inset = 16});
+  @override
+  Widget build(BuildContext context) {
+    final win = MediaQuery.sizeOf(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final side = math.max(0.0, (win.width - box.maxWidth) / 2) + inset;
+        // a phone lying down: what is said at the left, the ground beside it
+        if (lowRoom(context)) {
+          final pad = MediaQuery.paddingOf(context);
+          return OverflowBox(
+            minWidth: win.width,
+            maxWidth: win.width,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Padding(padding: EdgeInsets.only(left: pad.left), child: top(16)),
+                ),
+                SizedBox(
+                  width: win.width * .42,
+                  child: SpeakGround(side: 18, beside: true, child: Center(child: SingleChildScrollView(child: act))),
+                ),
+              ],
+            ),
+          );
+        }
+        return OverflowBox(
+          minWidth: win.width,
+          maxWidth: win.width,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: top(side)),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: win.height * .66),
+                child: SpeakGround(side: side, child: SingleChildScrollView(child: act)),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 /// the second way on the ground, as wide as the button over it

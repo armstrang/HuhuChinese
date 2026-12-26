@@ -29,7 +29,6 @@ import 'glass.dart';
 import 'grammar.dart' show gramSubPage;
 import 'hskk.dart';
 import 'home.dart';
-import 'home14.dart' show homeBig;
 import 'huhu_tour_overlay.dart';
 import 'keyboard.dart';
 import 'kit.dart';
@@ -226,8 +225,8 @@ bool get runLive {
 
 /// screens whose main button stands on the bottom edge: a toast comes down from the top there, never over the button
 /// Home's four practices stand right over the tab bar: a toast comes down over the open sky there, under the HSK | BCT
-/// switch (with large text the room is under the practices, so it stays low)
-bool toastOnSky(BuildContext c) => !runLive && app.screen == 'home' && !homeBig(c) && !lowRoom(c);
+/// switch
+bool toastOnSky(BuildContext c) => !runLive && app.screen == 'home' && !lowRoom(c);
 
 bool toastOnTop() => runLive || (app.screen == 'home' && (FirstSteps.due || FirstSteps.small)) || const ['session', 'syllabus', 'laoshi', 'paper', 'grammar', 'ear', 'placement', 'bt'].contains(app.screen);
 

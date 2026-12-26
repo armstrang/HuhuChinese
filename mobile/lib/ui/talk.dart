@@ -24,12 +24,13 @@ import 'glass.dart';
 import 'home14.dart' show BctLevelSwitch;
 import 'icons.dart';
 import 'kit.dart';
+import 'lesson/say_line.dart' show MicNote;
+import 'live.dart' show dropLive, syncLive;
 import 'motion.dart';
 import 'shadowing.dart' show shadowStartBook;
 import 'sheet.dart';
 import 'speech_setup.dart' show SpeechGate;
 import 'theme.dart';
-import 'toast_floor.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
 
@@ -149,6 +150,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    dropLive('talk');
     if (app.backHook == _back) app.backHook = null;
     if (Native.I.talkRecEv == _onTalkRecEv) Native.I.talkRecEv = null;
     if (Native.I.talkAudioDone == _onTalkAudioDone) Native.I.talkAudioDone = null;
@@ -472,6 +474,8 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     final p = th.p;
     final t = app.t;
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final talking = _level != null && !(_rep != null && !_viewThread);
+    syncLive(this, 'talk', talking);
     if (_level != null && _rep != null && !_viewThread) return _report(_rep!, th);
     // spoken answers need ears: until the phone has them, the page says what to set up and where else to practise
     final gate =
@@ -503,13 +507,20 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                                   Semantics(
                                     header: true,
                                     child: Text(
-                                      t.talkTitle,
-                                      style: F.s(24, family: F.news, w: FontWeight.w500, c: skyInkOf(context).fg, h: 1.15),
+                                      _who(false),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: F.s(20, w: FontWeight.w700, c: skyInkOf(context).fg, h: 1.2),
                                     ),
                                   ),
                                   Text(
-                                    _level == PracticeLevel.a ? 'BCT A' : 'BCT B',
-                                    style: F.s(12.5, c: skyInkOf(context).soft),
+                                    [
+                                      if (_d.sc.client.contains(',')) _d.sc.client.split(',').skip(1).join(',').trim(),
+                                      _level == PracticeLevel.a ? 'BCT A' : 'BCT B',
+                                    ].join(', '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: F.s(14, c: skyInkOf(context).fg),
                                   ),
                                 ],
                               ),
@@ -536,25 +547,26 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
               else ...[
                 _patience(th),
                 Expanded(
-                  child: ListView(
-                    key: const ValueKey('talk-thread'),
-                    controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                    children: [
-                      for (final (k, m) in _msgs.indexed)
-                        _Pop(key: ValueKey('msg-$_talkN-$k'), right: m.mine, child: _bubble(m, th)),
-                      if (_listening) _recBubble(th),
-                      if (_msgs.any((m) => m.mine)) _steps(th),
-                      if (_rep == null) ...[
-                        if (_hint.isNotEmpty) _hintChips(th),
-                        const SizedBox(height: 6),
-                        Text(t.talkNote, style: F.s(12, c: p.mute, h: 1.4)),
+                  child: SpeakBody(
+                    top: (side) => ListView(
+                      key: const ValueKey('talk-thread'),
+                      controller: _scroll,
+                      padding: EdgeInsets.fromLTRB(side, 8, side, 24),
+                      children: [
+                        for (final (k, m) in _msgs.indexed)
+                          _Pop(key: ValueKey('msg-$_talkN-$k'), right: m.mine, child: _bubble(m, th)),
+                        if (_listening) _recBubble(th),
+                        if (_msgs.any((m) => m.mine)) _steps(th),
+                        if (_rep == null) ...[
+                          if (_hint.isNotEmpty) _hintChips(th),
+                          const SizedBox(height: 6),
+                          Text(t.talkNote, style: F.s(14, c: p.fg, h: 1.4)),
+                        ],
                       ],
-                    ],
+                    ),
+                    act: _controls(th),
                   ),
                 ),
-                // round 7: a toast rises above the Send and mic row instead of covering it
-                ToastFloor(child: _controls(th, bottom)),
               ],
             ],
           ),
@@ -585,83 +597,38 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     final t = app.t;
     final v = _calm();
     final who = _d.sc.client.isEmpty ? t.talkClient : _d.sc.client;
-    final han = who.runes
-        .map(String.fromCharCode)
-        .firstWhere((c) => RegExp(r'[\u4e00-\u9fff]').hasMatch(c), orElse: () => '客');
     final lit = (v * 5).ceil().clamp(1, 5);
-    final moodC = Color.lerp(p.bad, p.good, v)!;
     final word = L10.text(t.talkMood[(v * 4.99).floor().clamp(0, 4)]);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
       child: Semantics(
         label: '${t.talkPatience}, $who: $word',
         child: ExcludeSemantics(
           child: Paper(
-            radius: 22,
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            child: Row(
+            radius: 18,
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: bctSeal),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    han,
-                    style: F.s(20, family: F.hz, w: FontWeight.w700, c: bctSealInk, h: 1),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        who,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: F.s(15, w: FontWeight.w600, c: p.fg),
-                      ),
-                      Text(t.talkClient, maxLines: 1, style: F.s(12.5, c: p.soft, h: 1.3)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                Row(
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (var i = 0; i < 5; i++) ...[
-                          if (i > 0) const SizedBox(width: 3),
-                          TweenAnimationBuilder<double>(
-                            tween: Tween(end: i < lit ? 1 : 0),
-                            duration: motion(context, MD.slow),
-                            curve: Curves.easeOutBack,
-                            builder: (c, k, _) => Transform.scale(
-                              scaleY: 1 + .3 * k,
-                              child: Container(
-                                width: 14,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: Color.lerp(p.sunk, moodC, k.clamp(0.0, 1.0)),
-                                  borderRadius: BorderRadius.circular(3),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      word,
-                      style: F.s(11.5, w: FontWeight.w600, c: p.soft),
-                    ),
+                    Expanded(child: Text(t.talkPatience, style: F.s(16, w: FontWeight.w600, c: p.fg))),
+                    Text(word, style: F.s(16, c: p.fg)),
+                  ],
+                ),
+                const SizedBox(height: 9),
+                Row(
+                  children: [
+                    for (var i = 0; i < 5; i++) ...[
+                      if (i > 0) const SizedBox(width: 5),
+                      Expanded(
+                        child: AnimatedContainer(
+                          duration: motion(context, MD.slow),
+                          height: 7,
+                          decoration: BoxDecoration(color: i < lit ? p.sky.primary : p.sunk, borderRadius: BorderRadius.circular(4)),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],
@@ -673,49 +640,11 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   }
 
   /// the words that help: Level A with pinyin and meaning, Level B the hanzi alone
-  Widget _hintChips(Th th) {
-    final p = th.p;
-    final a = _level == PracticeLevel.a;
-    final parts = [
-      for (final h in _hint.split('|'))
-        if (h.trim().isNotEmpty) [for (final x in h.split('·')) x.trim()],
-    ];
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Wrap(
-        key: const ValueKey('talk-hints'),
-        alignment: WrapAlignment.center,
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          for (final (k, x) in parts.indexed)
-            _Pop(
-              key: ValueKey('hint-$_talkN-$k-${x.first}'),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(11, 6, 11, 7),
-                decoration: BoxDecoration(
-                  color: p.cardC,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: p.line),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      x.first,
-                      locale: const Locale('zh', 'CN'),
-                      style: F.s(16, family: F.hz, w: FontWeight.w700, c: p.fg),
-                    ),
-                    if (a && x.length > 1)
-                      Text([x[1], if (x.length > 2) x[2]].join(' · '), style: F.s(11.5, c: p.soft)),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget _hintChips(Th th) => Padding(
+    key: const ValueKey('talk-hints'),
+    padding: const EdgeInsets.only(top: 2, bottom: 4),
+    child: WordHints(_hint, more: _level == PracticeLevel.a),
+  );
 
   /// the learner's voice note being recorded: a right bubble with a red dot and the live wave
   Widget _recBubble(Th th) {
@@ -726,10 +655,9 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
         padding: const EdgeInsets.only(bottom: 10, left: 60),
         child: _Pop(
           right: true,
-          child: Glass(
+          child: Paper(
             radius: 20,
-            color: th.acc.withValues(alpha: .12),
-            padding: const EdgeInsets.fromLTRB(12, 9, 14, 9),
+            padding: const EdgeInsets.fromLTRB(14, 11, 16, 11),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1006,13 +934,12 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
             decoration: BoxDecoration(
               color: p.cardC,
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20),
-                topRight: Radius.circular(20),
-                bottomRight: Radius.circular(20),
-                bottomLeft: Radius.circular(6),
+                topLeft: Radius.circular(6),
+                topRight: Radius.circular(22),
+                bottomRight: Radius.circular(22),
+                bottomLeft: Radius.circular(22),
               ),
               border: Border.all(color: p.line),
-              boxShadow: sh(p.drop),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1028,30 +955,25 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                       label: app.t.listenAgain,
                       child: Hit48(
                         Row(
-                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              width: 28,
-                              height: 28,
-                              decoration: BoxDecoration(color: th.acc, shape: BoxShape.circle),
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(color: p.sky.primary, shape: BoxShape.circle),
                               alignment: Alignment.center,
-                              child: Icon2(I.play, size: 11, color: onAccOf(th)),
+                              child: Icon2(I.play, size: 14, color: p.sky.onPrimary),
                             ),
-                            const SizedBox(width: 8),
-                            for (var i = 0; i < 16; i++)
-                              Container(
-                                width: 3,
-                                height: 5 + 14 * ((m.zh.hashCode >> (i % 16)) & 7) / 7,
-                                margin: const EdgeInsets.symmetric(horizontal: 1),
-                                decoration: BoxDecoration(
-                                  color: p.fg.withValues(alpha: .45),
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Container(
+                                height: 4,
+                                decoration: BoxDecoration(color: p.sky.primary, borderRadius: BorderRadius.circular(2)),
                               ),
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               '0:${secs.toString().padLeft(2, '0')}',
-                              style: F.s(12, w: FontWeight.w600, c: p.soft, feat: F.tab),
+                              style: F.s(14, c: p.soft, feat: F.tab),
                             ),
                           ],
                         ),
@@ -1062,11 +984,11 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 6),
                 Text(
                   m.zh,
-                  style: F.s(18, family: F.hz, w: FontWeight.w500, c: p.fg, h: 1.45),
+                  style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.45),
                 ),
                 if (_level == PracticeLevel.a && m.id.isNotEmpty) ...[
                   const SizedBox(height: 3),
-                  Text(m.id, style: F.s(13, c: p.soft, h: 1.35)),
+                  Text(m.id, style: F.s(16, c: p.soft, h: 1.35)),
                 ],
               ],
             ),
@@ -1084,7 +1006,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
             Container(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 11),
               decoration: BoxDecoration(
-                color: s.pc,
+                color: s.primary,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(20),
                   topRight: Radius.circular(20),
@@ -1094,7 +1016,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
               ),
               child: Text(
                 m.zh,
-                style: F.s(18, family: F.hz, w: FontWeight.w500, c: s.onPc, h: 1.45),
+                style: F.s(20, family: F.hz, w: FontWeight.w600, c: s.onPrimary, h: 1.45),
               ),
             ),
             if (m.score != null)
@@ -1102,7 +1024,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   '${m.score}/10',
-                  style: F.s(12.5, w: FontWeight.w700, c: p.soft),
+                  style: F.s(14, w: FontWeight.w700, c: p.fg),
                 ),
               ),
           ],
@@ -1431,13 +1353,13 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _recordingReview(Th th, EdgeInsets pad) {
+  Widget _recordingReview(Th th) {
     final maxH = (MediaQuery.sizeOf(context).height * .48).clamp(220.0, 420.0);
     return Padding(
-      padding: pad,
-      child: Glass(
+      padding: EdgeInsets.zero,
+      child: Paper(
         radius: 22,
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxH),
           child: SingleChildScrollView(
@@ -1543,103 +1465,41 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _controls(Th th, double bottom) {
-    final p = th.p;
+  Widget _controls(Th th) {
     final t = app.t;
-    final pad = EdgeInsets.fromLTRB(16, 10, 16, 14 + bottom);
-    if (_viewThread) {
-      return Padding(
-        padding: pad,
-        child: MainBtn(t.talkBackResults, wide: true, onTap: () => setState(() => _viewThread = false)),
-      );
-    }
-    if (_recordedMs > 0 || _reviewHeard.isNotEmpty) {
-      return _recordingReview(th, pad);
-    }
+    if (_viewThread) return GoBtn(label: t.talkBackResults, wide: true, onTap: () => setState(() => _viewThread = false));
+    if (_recordedMs > 0 || _reviewHeard.isNotEmpty) return _recordingReview(th);
     // the practice is spoken: without a recognizer there is nothing to do here but say so
-    if ((!app.canListen && !_audioReview) || _noMic) {
-      return Padding(
-        padding: pad,
-        child: Glass(
-          radius: 20,
-          color: p.gold.withValues(alpha: .12),
-          padding: const EdgeInsets.all(14),
-          child: Text(t.talkNoMic, style: F.s(14, c: p.fg, h: 1.4)),
-        ),
-      );
-    }
-    return Padding(
-      padding: pad,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_listening && _recording)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: RepaintBoundary(
+    if ((!app.canListen && !_audioReview) || _noMic) return MicNote(t.talkNoMic);
+    return Builder(
+      builder: (context) {
+        final g = Th.pal(context);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_listening && !_recording && _live.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(_live, textAlign: TextAlign.center, style: F.s(20, family: F.zh, c: g.fg, h: 1.4)),
+              ),
+            Center(child: BigMic(onTap: _listen, busy: _listening, seconds: 30)),
+            if (_listening && _recording)
+              RepaintBoundary(
                 child: ValueListenableBuilder<({double rms, int ms})>(
                   valueListenable: _recLevel,
-                  builder: (c, v, _) => Glass(
-                    radius: 16,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: p.bad),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            t.talkListeningRec,
-                            style: F.s(13, w: FontWeight.w700, c: p.fg),
-                          ),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (var i = 0; i < 5; i++)
-                              Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                                width: 3,
-                                height:
-                                    6 + 14 * (v.rms * (i == 2 ? 1.0 : (i == 1 || i == 3 ? .75 : .48))).clamp(0.0, 1.0),
-                                decoration: BoxDecoration(color: th.acc, borderRadius: BorderRadius.circular(2)),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          '${_audioTime(v.ms)} / 0:30',
-                          style: F.s(12.5, w: FontWeight.w700, c: p.soft, feat: F.tab),
-                        ),
-                      ],
-                    ),
+                  builder: (c, v, _) => Text(
+                    '${t.talkListeningRec} ${_audioTime(v.ms)} / 0:30',
+                    textAlign: TextAlign.center,
+                    style: F.s(16, w: FontWeight.w600, c: g.fg, feat: F.tab),
                   ),
                 ),
-              ),
-            )
-          else if (_listening && _live.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                _live,
-                style: F.s(15, family: F.zh, c: p.soft, h: 1.4),
-              ),
-            ),
-          Center(
-            child: BigMic(onTap: _listen, busy: _listening, seconds: 30),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            t.talkMicHint,
-            textAlign: TextAlign.center,
-            style: F.s(12.5, c: p.soft),
-          ),
-        ],
-      ),
+              )
+            else
+              Text(t.talkMicHint, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w600, c: g.fg)),
+          ],
+        );
+      },
     );
   }
 }

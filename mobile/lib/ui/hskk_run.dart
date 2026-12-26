@@ -403,42 +403,26 @@ class _HkRunState extends State<HkRunScreen> {
   // ------------------------------------------------------------ view
   @override
   Widget build(BuildContext context) {
-    final p = Th.pal(context);
     final t = app.t;
     final title = run.mock ? '${t.hkMockTitle} · ${hkName(run.lv)}' : hkKindName(run.k);
     // the opening and the results are pages with a head of their own
     final page = const {_Ph.intro, _Ph.end, _Ph.mockEnd}.contains(ph);
-    final pk = skyInkOf(context);
     return SafeArea(
-      bottom: !page,
+      bottom: false,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
           child: Column(
             children: [
               if (!page)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(6, 6, 16, 0),
-                child: Row(
-                  children: [
-                    Press(
-                      onTap: _back,
-                      scale: .9,
-                      label: app.t.close,
-                      child: SizedBox(width: 48, height: 48, child: Center(child: Icon2(I.close, size: 20, color: pk.fg, width: 2.2))),
-                    ),
-                    Expanded(
-                      child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(16, w: FontWeight.w800, c: pk.fg)),
-                    ),
-                    if (tasks.isNotEmpty && ph != _Ph.intro && ph != _Ph.mockEnd && ph != _Ph.end)
-                      Text('${i + 1}/${tasks.length}', style: F.s(13.5, w: FontWeight.w700, c: p.soft, feat: F.tab)),
-                  ],
-                ),
-              ),
-              if (tasks.isNotEmpty && ph != _Ph.intro && ph != _Ph.mockEnd && ph != _Ph.end)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: _Segments(n: tasks.length, done: i + (task.done ? 1 : 0)),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                  child: LiveHead(
+                    marks: [for (final (n, x) in tasks.indexed) n < i || x.done && n == i ? (run.mock || x.score >= 60) : null],
+                    i: i,
+                    title: title,
+                    onClose: _back,
+                  ),
                 ),
               Expanded(
                 child: AnimatedSwitcher(
@@ -465,13 +449,10 @@ class _HkRunState extends State<HkRunScreen> {
     _ => _item(context),
   };
 
-  Widget _scroll(List<Widget> children, {Widget? bottom}) => Column(
-    children: [
-      Expanded(
-        child: HiddenWhileAsked(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: children)),
-      ),
-      if (bottom != null) Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 14), child: bottom),
-    ],
+  /// what is asked and said on the sky, what is pressed on the ground
+  Widget _scroll(List<Widget> children, {required Widget bottom}) => SpeakBody(
+    top: (side) => HiddenWhileAsked(child: ListView(padding: EdgeInsets.fromLTRB(side, 10, side, 24), children: children)),
+    act: bottom,
   );
 
   // the mock's opening: how much, its parts, what the phone still needs
@@ -512,13 +493,13 @@ class _HkRunState extends State<HkRunScreen> {
     return _scroll(
       [
         const SizedBox(height: 40),
-        Center(child: _KindDot(k, size: 72)),
+        Center(child: FlatIcon(hkIcon(k).$1, pig: hkIcon(k).$2, size: 64)),
         const SizedBox(height: 16),
-        Text(hkKindName(k), textAlign: TextAlign.center, style: F.s(22, w: FontWeight.w800, c: p.fg)),
+        Text(hkKindName(k), textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w700, c: p.fg)),
         const SizedBox(height: 6),
-        Text('$n', textAlign: TextAlign.center, style: F.s(14, w: FontWeight.w700, c: p.soft)),
+        Text(app.dna.qs(n), textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w600, c: p.fg)),
         const SizedBox(height: 14),
-        Text(how, textAlign: TextAlign.center, style: F.s(15, c: p.soft, h: 1.45)),
+        Text(how, textAlign: TextAlign.center, style: F.s(16, c: p.fg, h: 1.45)),
       ],
       bottom: MainBtn(t.next, big: true, wide: true, onTap: _enter),
     );
@@ -541,16 +522,15 @@ class _HkRunState extends State<HkRunScreen> {
       't' => t.hkReadHow,
       _ => t.hkAnswerHow,
     };
-    kids.add(Text(how, style: F.s(14, c: p.soft, h: 1.4)));
+    kids.add(Text('${hkKindName(k)}. $how', style: F.s(16, c: p.fg, h: 1.4)));
     kids.add(const SizedBox(height: 12));
 
     // ---- the prompt
     if (hkHeard(k)) {
       final visible = result || showText;
       final canPlay = !_playingTts && !(k == 's' && played >= 2);
-      kids.add(Glass(
-        radius: 24,
-        padding: const EdgeInsets.all(16),
+      kids.add(_Say(
+
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -601,9 +581,8 @@ class _HkRunState extends State<HkRunScreen> {
     } else if (k == 'p' || k == 'g') {
       // a picture: one sentence about it; a story: three or four pictures left to right (the model once marked)
       final pics = it.img.split(' ').where((x) => x.isNotEmpty).toList();
-      kids.add(Glass(
-        radius: 24,
-        padding: const EdgeInsets.all(18),
+      kids.add(_Say(
+
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -643,9 +622,8 @@ class _HkRunState extends State<HkRunScreen> {
         ),
       ));
     } else if (k == 't') {
-      kids.add(Glass(
-        radius: 24,
-        padding: const EdgeInsets.all(18),
+      kids.add(_Say(
+
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -666,17 +644,14 @@ class _HkRunState extends State<HkRunScreen> {
       ));
     } else {
       // a question: its text (pinyin at Dasar), the study language in practice, the keywords
-      kids.add(Glass(
-        radius: 24,
-        padding: const EdgeInsets.all(18),
+      kids.add(_Say(
+
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _Seal('师', size: 38),
-                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -729,6 +704,13 @@ class _HkRunState extends State<HkRunScreen> {
     if (result) kids.addAll(_marks(context));
 
     // ---- the bottom: the clock and the main action
+    return _scroll(kids, bottom: Builder(builder: _act));
+  }
+
+  /// the ground: the clock and what to press
+  Widget _act(BuildContext context) {
+    final p = Th.pal(context);
+    final t = app.t;
     Widget bottom;
     if (ph == _Ph.listen) {
       bottom = run.mock
@@ -755,21 +737,21 @@ class _HkRunState extends State<HkRunScreen> {
             levelListenable: level,
             seconds: math.max(1, total),
           ),
-          Text(busy ? t.hkListening : t.spkTap, textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
-          if (noListen) ...[const SizedBox(height: 8), GhostBtn(t.next, wide: true, onTap: () => _mark(const [], 0))],
+          Text(busy ? t.hkListening : t.spkTap, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w600, c: p.fg)),
+          if (noListen) ...[const SizedBox(height: 8), GroundBtn(t.next, onTap: () => _mark(const [], 0))],
         ],
       );
     } else {
       // the marks: try again, next
       bottom = Row(
         children: [
-          Expanded(child: GhostBtn(t.hkRetry, wide: true, onTap: _retry)),
+          Expanded(flex: 3, child: GoBtn(label: t.next, wide: true, onTap: _next)),
           const SizedBox(width: 10),
-          Expanded(flex: 2, child: MainBtn(t.next, big: true, wide: true, onTap: _next)),
+          Expanded(flex: 2, child: GroundBtn(t.hkRetry, onTap: _retry)),
         ],
       );
     }
-    return _scroll(kids, bottom: bottom);
+    return bottom;
   }
 
   List<Widget> _marks(BuildContext context) {

@@ -40,11 +40,15 @@ class SkyCtl {
   /// sun; there the painting leaves them and the sun's disc out (its soft halo stays), so nothing crosses the text
   final bare = ValueNotifier<bool>(false);
 
-  Listenable get all => Listenable.merge([m, pull, world, rise, dip, ex, gate, bare]);
+  /// a page to speak on: how tall the ground at the bottom of the window is (its microphone stands there), so the hills
+  /// rest right above it and the sky has the room over them. 0 = no such page
+  final open = ValueNotifier<double>(0);
+
+  Listenable get all => Listenable.merge([m, pull, world, rise, dip, ex, gate, bare, open]);
 
   /// the screens that hold a question: a pale, taller sky (on the dark themes the night itself), no stars
   static bool bareOf(String screen) =>
-      const {'lesson', 'quiz', 'card', 'session', 'ear', 'placement', 'bt'}.contains(screen);
+      const {'lesson', 'quiz', 'card', 'session', 'ear', 'placement', 'bt', 'shadowing', 'bctshadow', 'hkrun'}.contains(screen);
 
   /// the mode a screen asks for
   static double modeOf(String screen) => switch (screen) {
@@ -81,8 +85,8 @@ class PaintedSky extends StatelessWidget {
       child: RepaintBoundary(
         child: CustomPaint(
           painter: ask
-              ? SkyPainter(th.p, low: th.low, still: true, mode: 1, asShell: true, bare: true)
-              : SkyPainter(th.p, low: th.low, still: calm || th.low || !live),
+              ? SkyPainter(th.p, low: th.low, still: true, mode: 1, asShell: true, bare: true, open: sky.open)
+              : SkyPainter(th.p, low: th.low, still: calm || th.low || !live, open: sky.open),
           size: Size.infinite,
           isComplex: true,
           willChange: true,
@@ -109,8 +113,11 @@ class SkyPainter extends CustomPainter {
 
   /// a picture of a given screen's painting: the pale sky of a question or not (null: the shared sky's)
   final bool? bare;
-  SkyPainter(this.p, {this.low = false, this.still = false, this.mode, this.plain = false, this.asShell = false, this.bare})
-    : super(repaint: Listenable.merge([if (mode == null) sky.all]));
+
+  /// the ground of a page to speak on ([SkyCtl.open]); a kept picture has none
+  final ValueNotifier<double>? open;
+  SkyPainter(this.p, {this.low = false, this.still = false, this.mode, this.plain = false, this.asShell = false, this.bare, this.open})
+    : super(repaint: Listenable.merge([if (mode == null) sky.all, ?open]));
 
   /// where the page's wave stands
   static double footOf(Size size, {bool ask = false}) => ask ? size.height * .52 : skyTop + SkyCtl.foot;
@@ -119,13 +126,14 @@ class SkyPainter extends CustomPainter {
   void paint(Canvas c, Size size) {
     final fixed = mode != null && !asShell;
     final ask = !plain && (bare ?? sky.bare.value);
+    final op = ask ? (open?.value ?? 0) : 0.0;
     final kk = plain ? 0.0 : sky.world.value.clamp(0.0, 1.0);
     final rise = fixed ? 1.0 : sky.rise.value;
     final dip = fixed ? 0.0 : sky.dip.value;
     final gt = plain ? 0.0 : sky.gate.value.clamp(0.0, 1.0);
     final f = ask && !p.dark ? p.flat.pale() : p.flat;
     final w = size.width;
-    final y = plain ? size.height * .62 : footOf(size, ask: ask);
+    final y = plain ? size.height * .62 : (op > 0 ? size.height - op : footOf(size, ask: ask));
     final r = (1 - rise) * 90;
     final skyc = ask && !p.dark ? [f.sky0, f.sky1, f.sky2, f.sky3] : f.skyLow;
     c.save();
@@ -149,7 +157,7 @@ class SkyPainter extends CustomPainter {
       if (o > .01) {
         c.save();
         c.translate(0, r + 60 * (1 - o));
-        horizon(c, p, y, w, f: f, k: ask ? .8 : 1);
+        horizon(c, p, y, w, f: f, k: ask && op == 0 ? .8 : 1);
         c.restore();
       }
     }
@@ -157,7 +165,7 @@ class SkyPainter extends CustomPainter {
       final o = ss(.45, .95, kk);
       c.save();
       c.translate(0, r + 70 * (1 - o));
-      horizon(c, p, y, w, bct: true, f: f, k: ask ? .8 : 1, lit: ss(.8, 1, kk));
+      horizon(c, p, y, w, bct: true, f: f, k: ask && op == 0 ? .8 : 1, lit: ss(.8, 1, kk));
       c.restore();
     }
     c.drawPath(groundWave(y, w, size.height + 2), Paint()..color = plain ? f.hill3 : p.bg);

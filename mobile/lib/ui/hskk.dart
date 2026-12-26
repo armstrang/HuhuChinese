@@ -29,7 +29,7 @@ import 'flat.dart';
 import 'icons.dart';
 import 'speech_setup.dart';
 import 'kit.dart';
-import 'live.dart' show HiddenWhileAsked, lowRoom, testHidden;
+import 'live.dart' show HiddenWhileAsked, LiveHead, lowRoom, testHidden;
 import 'motion.dart' show fadeThroughFlat, throughIn, throughOut, topStack;
 import 'paper.dart' show SceneImg;
 import 'sheet.dart';
@@ -585,33 +585,6 @@ class _Sample extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Seal extends StatelessWidget {
-  final String ch;
-  final double size;
-  const _Seal(this.ch, {this.size = 44});
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Transform.rotate(
-      angle: -.07,
-      child: Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Pal.sealRedA, Pal.sealRedB],
-          ),
-          borderRadius: BorderRadius.circular(size * .22),
-          boxShadow: sh([const BoxShadow(color: Color(0x55b3261e), blurRadius: 12, offset: Offset(0, 3))]),
-        ),
-        child: Text(ch, style: F.s(size * .56, family: F.hz, w: FontWeight.w600, c: Pal.sealInk, h: 1)),
-      ),
-    ),
-  );
 }
 
 class _Note extends StatelessWidget {
