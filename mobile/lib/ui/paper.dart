@@ -505,88 +505,87 @@ class _PaperState extends State<PaperScreen> {
   Widget build(BuildContext context) {
     if (app.screen == 'paper') app.backHook = _back;
     final p = Th.pal(context);
-    final pk = skyInkOf(context);
     final t = app.t;
     final r = run;
     final inPage = ph == _Ph.page && r != null;
     String title = paperBct(L) ? (L == 101 ? t.ppBctA : t.ppBctB) : t.mkIntroT(L);
-    if (inPage || ph == _Ph.sec) title = L10.text(t.partN[r!.sec.k]);
+    if (inPage) title = L10.text(t.partN[r.sec.k]);
     // a wide landscape screen shows a reading page as the computer test does: the text left, the questions right
     final sideBySide = inPage && _splitKinds.contains(r.page.u.k) && r.sec.k != 'listen' && MediaQuery.sizeOf(context).width >= 960;
-    return SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: sideBySide ? 1180 : 720),
-          child: Column(
-            children: [
-              // the opening and the result are pages of their own (its head scrolls with it)
-              if (ph != _Ph.result && ph != _Ph.intro)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(6, 6, 16, 0),
-                child: Row(
-                  children: [
-                    Press(
-                      onTap: _back,
-                      scale: .9,
-                      label: t.close,
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Center(
-                          child: Icon2(I.close, size: 20, color: pk.fg, width: 2.2),
-                        ),
-                      ),
+    final wide = sideBySide ? 1180.0 : 720.0;
+    final body = AnimatedSwitcher(
+      duration: throughIn(context),
+      reverseDuration: throughOut(context),
+      layoutBuilder: topStack,
+      transitionBuilder: fadeThroughFlat,
+      child: KeyedSubtree(key: ValueKey('$ph${r?.si}${r?.pi}'), child: _body(context)),
+    );
+    // the questions are read on plain paper, no scenery: a head in the ground's colour, the page under it
+    return ColoredBox(
+      color: p.bg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (inPage)
+            ColoredBox(
+              color: p.sky.ground,
+              child: GroundZone(
+                child: SafeArea(
+                  bottom: false,
+                  child: Center(
+                    heightFactor: 1,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: wide),
+                      child: Padding(padding: const EdgeInsets.fromLTRB(6, 4, 14, 4), child: _bar(title, r)),
                     ),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: F.s(20, family: F.news, w: FontWeight.w500, c: pk.fg),
-                        ),
-                      ),
-                    ),
-                    // like the computer test: the answer sheet, a star to come back to, the section's clock
-                    if (inPage) ...[
-                      _TopBtn(icon: I.grid, label: t.ppSheet, onTap: _openSheet),
-                      _TopBtn(
-                        icon: I.star,
-                        label: r.flags.contains(_activeKey) ? t.ppUnflag : t.ppFlag,
-                        on: r.flags.contains(_activeKey),
-                        onTap: _toggleFlag,
-                      ),
-                      const SizedBox(width: 4),
-                      _Pill(
-                        child: ValueListenableBuilder<int>(
-                          valueListenable: _left,
-                          builder: (c, left, _) => Text(
-                            _clock(left),
-                            semanticsLabel: t.mkTime((left / 60).ceil()),
-                            style: F.s(15, w: FontWeight.w800, c: left <= 60 ? p.bad : p.fg, feat: F.tab),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: throughIn(context),
-                  reverseDuration: throughOut(context),
-                  layoutBuilder: topStack,
-                  transitionBuilder: fadeThroughFlat,
-                  child: KeyedSubtree(key: ValueKey('$ph${r?.si}${r?.pi}'), child: _body(context)),
-                ),
-              ),
-            ],
+            ),
+          Expanded(
+            child: inPage
+                ? SafeArea(top: false, child: Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: wide), child: body)))
+                : body,
           ),
-        ),
+        ],
       ),
     );
   }
+
+  /// like the computer test: out, the section, the answer sheet, a star to come back to, the section's clock
+  Widget _bar(String title, PaperRun r) => Builder(
+    builder: (context) {
+      final t = app.t;
+      final g = Th.pal(context);
+      final on = r.flags.contains(_activeKey);
+      return Row(
+        children: [
+          _TopBtn(icon: I.close, label: t.close, onTap: _back),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(20, w: FontWeight.w700, c: g.fg)),
+            ),
+          ),
+          _TopBtn(icon: I.grid, label: t.ppSheet, onTap: _openSheet),
+          _TopBtn(icon: I.star, label: on ? t.ppUnflag : t.ppFlag, on: on, onTap: _toggleFlag),
+          const SizedBox(width: 6),
+          ValueListenableBuilder<int>(
+            valueListenable: _left,
+            builder: (c, left, _) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+              decoration: BoxDecoration(color: left <= 60 ? const Color(0xFFF3BE5E) : cream, borderRadius: BorderRadius.circular(999)),
+              child: Text(
+                _clock(left),
+                semanticsLabel: t.mkTime((left / 60).ceil()),
+                style: F.s(16, w: FontWeight.w700, c: left <= 60 ? const Color(0xFF3A2A12) : const Color(0xFF2A1E1C), feat: F.tab),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 
   static String _clock(int s) => '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
 
@@ -697,31 +696,17 @@ class _PaperState extends State<PaperScreen> {
       if (!parts.contains(pg.part)) parts.add(pg.part);
     }
     int count(PPart part) => s.pages.where((x) => x.part == part).fold(0, (a, x) => a + x.n);
-    return Column(
+    return CalmPage(
+      title: L10.text(t.partN[s.k]),
+      onBack: _back,
+      bottom: BottomAct(label: t.mkPartGo, onTap: _openSection),
       children: [
-        Expanded(
-          child: HeadScroll(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SkySay(
-                  '${d.qs(s.n)}\n${d.mins((s.sec / 60).round())}',
-                  over: '${t.mkPartT(r.si + 1, r.secs.length)}: ${_secZh(s.k)}',
-                ),
-                CalmList([
-                  for (final part in parts) CalmRow(title: part.zh, hanTitle: true, sub: '第${'一二三四五'[part.no - 1]}部分', end: '${count(part)}'),
-                ]),
-                const SizedBox(height: 14),
-                if (r.si > 0) _line(t.ppNoBack),
-              ],
-            ),
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 14),
-          child: GoBtn(label: t.mkPartGo, wide: true, onTap: _openSection),
-        ),
+        SkySay('${d.qs(s.n)}\n${d.mins((s.sec / 60).round())}', over: t.mkPartT(r.si + 1, r.secs.length)),
+        CalmList([
+          for (final part in parts) CalmRow(title: part.zh, hanTitle: true, sub: '第${'一二三四五'[part.no - 1]}部分', end: '${count(part)}'),
+        ]),
+        const SizedBox(height: 14),
+        if (r.si > 0) _line(t.ppNoBack),
       ],
     );
   }
@@ -741,7 +726,7 @@ class _PaperState extends State<PaperScreen> {
         children: [
           Text(
             '第${'一二三四五'[pg.part.no - 1]}部分',
-            style: F.s(13, family: F.hz, w: FontWeight.w700, c: th.acc),
+            style: F.s(14, family: F.hz, w: FontWeight.w700, c: p.fg),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -751,12 +736,7 @@ class _PaperState extends State<PaperScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          _Pill(
-            child: Text(
-              '${pg.first}${pg.n > 1 ? '–${pg.first + pg.n - 1}' : ''}/${r.total}',
-              style: F.s(13, w: FontWeight.w700, c: p.fg, feat: F.tab),
-            ),
-          ),
+          Text('${pg.first}${pg.n > 1 ? '–${pg.first + pg.n - 1}' : ''}/${r.total}', style: F.s(14, w: FontWeight.w600, c: p.soft, feat: F.tab)),
         ],
       ),
     );
@@ -779,7 +759,7 @@ class _PaperState extends State<PaperScreen> {
               if (r.pi > 0) ...[
                 Expanded(
                   flex: 2,
-                  child: MainBtn(t.ppPrev, onTap: () => _go(-1), wide: true, radius: 16, color: p.sunk, fit: true),
+                  child: _PrevBtn(t.ppPrev, onTap: () => _go(-1)),
                 ),
                 const SizedBox(width: 10),
               ],
@@ -789,7 +769,6 @@ class _PaperState extends State<PaperScreen> {
                   last ? (r.si + 1 < r.secs.length ? t.ppEndSec : t.ppEndAll) : t.ppNext,
                   onTap: () => _go(1),
                   wide: true,
-                  radius: 16,
                   fit: true,
                 ),
               ),

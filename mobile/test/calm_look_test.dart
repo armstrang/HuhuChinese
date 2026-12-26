@@ -37,16 +37,14 @@ void main() {
 
   for (final lang in const ['id', 'en', 'th', 'vi']) {
     for (final text in const [1.0, 1.6]) {
-      testWidgets('Home 360 wide, $lang, text $text: the Chapter Map button is as wide as the card and on one line', (t) async {
+      testWidgets('Home 360 wide, $lang, text $text: the Chapter Map button beside the main one opens the map', (t) async {
         await _open(t, 'home', lang: lang, size: const Size(360, 740), text: text);
-        final name = find.text(SyllabusCopy(lang).mapBtn);
-        expect(name, findsOneWidget);
-        final btn = find.bySemanticsLabel(RegExp('^${RegExp.escape(SyllabusCopy(lang).titleHsk)} · '));
+        // (large text leaves its icon; its name stays for TalkBack)
+        final btn = find.bySemanticsLabel(SyllabusCopy(lang).mapBtn);
         expect(btn, findsOneWidget);
-        expect(t.getSize(btn).width, greaterThan(320));
-        expect(t.getSize(btn).height, inInclusiveRange(52, 76));
-        expect(find.text('2′'), findsNothing);
-        await t.tap(name);
+        expect(t.getSize(btn).width, greaterThanOrEqualTo(48));
+        expect(t.getSize(btn).height, inInclusiveRange(48, 76));
+        await t.tap(btn);
         await t.pump(const Duration(milliseconds: 600));
         expect(app.screen, 'syllabus');
         await _close(t);

@@ -68,7 +68,6 @@ class _FirstGoalPageState extends State<FirstGoalPage> {
           CalmPage(
             title: '',
             bare: true,
-            mark: 'moon',
             bottom: BottomAct(label: c.save, onTap: _save, link: c.later, onLink: () => Navigator.of(context).pop()),
             children: [
               SkySay(c.goalQ, sub: c.goalD),

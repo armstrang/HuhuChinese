@@ -405,14 +405,6 @@ class _ChartPainter extends CustomPainter {
   bool shouldRepaint(_ChartPainter o) => o.c != c || o.ink != ink;
 }
 
-class _Pill extends StatelessWidget {
-  final Widget child;
-  const _Pill({required this.child});
-  @override
-  Widget build(BuildContext context) =>
-      Glass(radius: 999, steady: true, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: child);
-}
-
 /// a line of a dialogue as printed: '男：…' → speaker + words
 List<PLine> splitLines(String z) => [
   for (final s in z.split('/').map((x) => x.trim()).where((x) => x.isNotEmpty))
@@ -564,8 +556,39 @@ class _TopBtn extends StatelessWidget {
         width: 48,
         height: 48,
         child: Center(
-          child: Icon2(icon, size: 21, color: on ? th.acc : th.p.fg, width: on ? 2.6 : 2),
+          child: on
+              ? Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: th.acc, shape: BoxShape.circle),
+                  child: Icon2(icon, size: 20, color: th.p.sky.ground, width: 2.6),
+                )
+              : Icon2(icon, size: 21, color: th.p.fg, width: 2),
         ),
+      ),
+    );
+  }
+}
+
+/// back a page: white paper beside the button that goes on
+class _PrevBtn extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  const _PrevBtn(this.label, {required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Press(
+      onTap: onTap,
+      scale: .97,
+      label: label,
+      child: Container(
+        height: 54,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(999), border: Border.all(color: p.line)),
+        child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: F.s(17, w: FontWeight.w600, c: p.fg))),
       ),
     );
   }

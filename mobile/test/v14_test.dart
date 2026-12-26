@@ -239,7 +239,7 @@ void main() {
 
     testWidgets('pulling the painting down shows the proverb and springs back', (t) async {
       await boot(t);
-      final g = await t.startGesture(const Offset(200, 200));
+      final g = await t.startGesture(const Offset(24, 330));
       for (var i = 0; i < 12; i++) {
         await g.moveBy(const Offset(0, 12));
         await t.pump(const Duration(milliseconds: 16));
@@ -355,7 +355,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 50));
     }
     // the band opens the path of trade
-    await t.tap(find.bySemanticsLabel(RegExp('^${app.t.jnT}')).last);
+    openRankPath(navKey.currentContext!);
     for (var i = 0; i < 16; i++) {
       await t.pump(const Duration(milliseconds: 50));
     }

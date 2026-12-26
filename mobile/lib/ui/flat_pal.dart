@@ -61,7 +61,7 @@ class FlatPal {
     return _pale[this] ??= FlatPal(
       sky0: w(sky0, .58), sky1: w(sky1, .6), sky2: w(sky2, .62), sky3: w(sky3, .64), //
       ball: ball, ballDot: ballDot, ballLine: ballLine, ring: ring,
-      hill1: w(hill1, .42), hill2: w(hill2, .42), hill3: w(hill3, .3), ground: ground,
+      hill1: w(hill1, identical(this, giok) ? .66 : .42), hill2: w(hill2, identical(this, giok) ? .6 : .42), hill3: w(hill3, .3), ground: ground,
       city1: w(city1, .5), city2: w(city2, .42), city3: w(city3, .3), groundB: groundB,
       path: path, num: num, numB: numB, hallWall: hallWall, hallRoof: hallRoof, win: win, tower: tower, lockH: lockH, lockB: lockB,
     );

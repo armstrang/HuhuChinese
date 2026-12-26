@@ -200,6 +200,7 @@ class _SettingsState extends State<SettingsScreen> {
       children: [
         CalmH(t.theme),
         const Paper(padding: EdgeInsets.fromLTRB(12, 12, 12, 12), child: ThemeSwatches()),
+        const SizedBox(height: 12),
         _SetGroup(t.setStudy, [
           _SetRow(d.sGoal, value: _goal(), onTap: () => app.openGoal?.call(context, false)),
           _SetRow(d.sLang, value: t.name, onTap: () => _langSheet(context)),

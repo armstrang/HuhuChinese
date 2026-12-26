@@ -83,7 +83,8 @@ class SceneHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Th.themePal(context);
-    return CustomPaint(painter: _SceneP(p.paper ?? p), child: child);
+    // (its sky is the page's own, never the pale one of a question behind it)
+    return PaleSky(on: false, child: CustomPaint(painter: _SceneP(p.paper ?? p), child: child));
   }
 }
 
@@ -118,22 +119,30 @@ class _SceneP extends CustomPainter {
 class WaveTop extends StatelessWidget {
   final Color color;
   final Widget child;
-  const WaveTop({super.key, required this.color, required this.child});
+
+  /// under a [SceneHead]: the hills go on behind the wave's low side (else what the page paints itself shows there)
+  final bool hills;
+  const WaveTop({super.key, required this.color, required this.child, this.hills = false});
   @override
-  Widget build(BuildContext context) => CustomPaint(painter: _WaveP(color), child: child);
+  Widget build(BuildContext context) {
+    final p = Th.themePal(context), f = (p.paper ?? p).flat;
+    return CustomPaint(painter: _WaveP(color, hills ? (p.sky.bct ? f.city2 : f.hill2) : null), child: child);
+  }
 }
 
 class _WaveP extends CustomPainter {
   final Color c;
-  _WaveP(this.c);
+  final Color? back;
+  _WaveP(this.c, this.back);
   @override
   void paint(Canvas canvas, Size z) {
+    if (back != null) canvas.drawRect(Rect.fromLTWH(0, 0, z.width, 18), Paint()..color = back!);
     // (it reaches up over the hills' feet)
     canvas.drawPath(groundWave(-2, z.width, z.height + 1), Paint()..color = c);
   }
 
   @override
-  bool shouldRepaint(_WaveP o) => o.c != c;
+  bool shouldRepaint(_WaveP o) => o.c != c || o.back != back;
 }
 
 /// the top of a page, from edge to edge: the scenery with [head] on it, the ground when there is one, and the edge of
@@ -162,10 +171,11 @@ class SceneTop extends StatelessWidget {
           ),
         ),
         if (ground == null)
-          WaveTop(color: p.bg, child: const SizedBox(height: 14))
+          WaveTop(color: p.bg, hills: true, child: const SizedBox(height: 14))
         else
           WaveTop(
             color: p.sky.ground,
+            hills: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -626,6 +636,7 @@ class SunScene extends StatelessWidget {
                 ),
                 WaveTop(
                   color: p.sky.ground,
+                  hills: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

@@ -594,29 +594,21 @@ class _MockPart extends StatelessWidget {
     final i = m.m.parts.indexWhere((x) => x.k == k);
     if (i < 0 || i >= m.m.parts.length) return const SizedBox.shrink();
     final pp = m.m.parts[i];
-    return Column(
-      children: [
-        Expanded(
-          child: HeadScroll(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SkySay(
-                  '${partHz[k]!.$1}\n${L10.text(t.partN[k])}',
-                  over: t.mkPartT(i + 1, m.m.parts.length),
-                  sub: L10.text((m.m.book.isNotEmpty ? t.mkBctPartD : t.mkPartD)[k], [pp.n]),
-                ),
-                QuietLine(t.mkTime((pp.sec / 60).round())),
-              ],
-            ),
+    return GroundScroll(
+      side: math.max(16.0, (MediaQuery.sizeOf(context).width - 680) / 2),
+      ground: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SkySay(
+            L10.text(t.partN[k]),
+            over: t.mkPartT(i + 1, m.m.parts.length),
+            sub: L10.text((m.m.book.isNotEmpty ? t.mkBctPartD : t.mkPartD)[k], [pp.n]),
           ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 14),
-          child: GoBtn(label: t.mkPartGo, wide: true, onTap: () => app.runner.mockPart(k)),
-        ),
-      ],
+          const SizedBox(height: 14),
+          GoBtn(label: t.mkPartGo, wide: true, onTap: () => app.runner.mockPart(k)),
+        ],
+      ),
+      children: [QuietLine(t.mkTime((pp.sec / 60).round()))],
     );
   }
 }
