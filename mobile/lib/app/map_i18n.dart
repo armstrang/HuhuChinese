@@ -16,7 +16,7 @@ class MapCopy {
     if (rev > 0) _t('$rev diulang', '$rev to review', 'ทบทวน $rev', '$rev từ ôn'),
     if (fresh > 0) _t('$fresh baru', '$fresh new', 'ใหม่ $fresh', '$fresh từ mới'),
     if (min > 0) _t('±$min mnt', '±$min min', '±$min นาที', '±$min phút'),
-  ].join(' · ');
+  ].join(', ');
   String wordsMore(int tomorrow) => tomorrow > 0
       ? _t('Besok $tomorrow kata. Mau tambah 5?', '$tomorrow words tomorrow. Add 5 more?', 'พรุ่งนี้ $tomorrow คำ เพิ่มอีก 5 ไหม', 'Mai có $tomorrow từ. Thêm 5 từ nhé?')
       : _t('Mau tambah 5 kata baru?', 'Add 5 new words?', 'เพิ่มอีก 5 คำใหม่ไหม', 'Thêm 5 từ mới nhé?');

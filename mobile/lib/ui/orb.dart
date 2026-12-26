@@ -584,8 +584,10 @@ class _OrbPainter extends CustomPainter {
     final br = .5 + .08 * math.sin(s.time * math.pi / 3);
     final glowC = p.sky.halo;
     final gr = r * .74;
+    // (Home's ball is the painted sun or moon: a copy on its way carries its own)
+    if (s.widget.copy) c.drawCircle(Offset(cx, cy), size.width / 2, Paint()..color = p.flat.ball);
     _half(c, false);
-    c.drawCircle(
+    if (!s.widget.home) c.drawCircle(
       Offset(cx, cy),
       gr,
       Paint()
@@ -648,12 +650,12 @@ class _OrbPainter extends CustomPainter {
       final band = (d * 4).floor().clamp(0, 3);
       _bands[band].addAll([s.px[i], s.py[i], s.px[j], s.py[j]]);
     }
-    final ink = s.widget.home ? p.fg : p.sky.skyInk;
+    final ink = s.widget.home ? p.flat.ballLine : p.sky.skyInk;
     for (var b = 0; b < 4; b++) {
       if (_bands[b].isEmpty) continue;
       final d = (b + .5) / 4;
       // Home's ball stands on its own glass (LaoshiOrbAura): its threads and lights are stronger there
-      _edge.color = ink.withValues(alpha: (s.widget.home ? .12 + .36 * d : .04 + .22 * d) * (p.dark ? 1.1 : 1));
+      _edge.color = ink.withValues(alpha: (s.widget.home ? .15 + .5 * d : (.04 + .22 * d) * (p.dark ? 1.1 : 1)));
       c.drawRawPoints(ui.PointMode.lines, Float32List.fromList(_bands[b]), _edge);
     }
     final sc = (s.radius / 88).clamp(.7, 1.3);
@@ -668,7 +670,7 @@ class _OrbPainter extends CustomPainter {
       final k = focusC == null ? (l.d == null && s.widget.home ? 1.3 : 1.0) : (hit ? 1.45 : .38);
       final a = ((.14 + .86 * dep) * (.3 + .7 * b) * k).clamp(0.0, 1.0);
       final rr = (s.widget.home ? 2.6 : 1.9) * (.5 + .95 * dep) * (.55 + .55 * b) * sc * (hit ? 1.4 : 1) * (i == s.tipI ? 1.9 : 1);
-      final col = hit ? focusC : (l.lv <= 1 ? p.sky.goldBar : p.sky.primary);
+      final col = hit ? focusC : (s.widget.home ? p.flat.ballDot : (l.lv <= 1 ? p.sky.goldBar : p.sky.primary));
       _dot.color = col.withValues(alpha: a);
       c.drawCircle(Offset(s.px[i], s.py[i]), rr, _dot);
       if (front && s.widget.labels && l.d != null && i != s.tipI) {

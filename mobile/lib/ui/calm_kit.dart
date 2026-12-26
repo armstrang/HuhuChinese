@@ -226,7 +226,11 @@ class TwoBtn extends StatelessWidget {
   final VoidCallback? onTap, onSecond;
   final String? second;
   final FShape? icon;
-  const TwoBtn({super.key, required this.label, required this.onTap, this.second, this.onSecond, this.icon});
+
+  /// a second label too long leaves its icon alone instead of going under the button
+  final bool keep;
+  final String? secondLabel;
+  const TwoBtn({super.key, required this.label, required this.onTap, this.second, this.onSecond, this.icon, this.keep = false, this.secondLabel});
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
@@ -235,7 +239,8 @@ class TwoBtn extends StatelessWidget {
     if (s2 == null) return main;
     final st = F.s(16, w: FontWeight.w700, c: p.sky.onPc);
     final w = MediaQuery.sizeOf(context).width;
-    if (!textFits(context, s2, st, math.min(w * .30, 130) - (icon == null ? 0 : 28))) {
+    final fits = textFits(context, s2, st, math.min(w * .30, 130) - (icon == null ? 0 : 28));
+    if (!fits && !keep) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [main, QuietLink(s2, onTap: onSecond)]);
     }
     return Row(
@@ -245,18 +250,19 @@ class TwoBtn extends StatelessWidget {
         Press(
           onTap: onSecond,
           scale: .955,
-          label: s2,
+          label: secondLabel ?? s2,
           child: Container(
             height: 48,
-            constraints: BoxConstraints(minWidth: math.min(w, 640) * .215),
+            constraints: BoxConstraints(minWidth: fits ? math.min(w, 640) * .215 : 60),
             padding: const EdgeInsets.symmetric(horizontal: 14),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (icon != null) ...[FlatIcon(icon!, size: 22), const SizedBox(width: 6)],
-                Text(s2, maxLines: 1, style: st),
+                if (icon != null) FlatIcon(icon!, size: 22),
+                if (icon != null && fits) const SizedBox(width: 6),
+                if (fits) Text(s2, maxLines: 1, style: st),
               ],
             ),
           ),

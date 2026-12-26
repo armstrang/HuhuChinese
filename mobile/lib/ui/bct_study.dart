@@ -22,19 +22,19 @@ import 'bct_tower.dart';
 import 'bct_words.dart';
 import 'focus.dart';
 import 'glass.dart';
-import 'huhu_tour_overlay.dart';
 import 'live.dart';
 import 'kit.dart';
 import 'laoshi.dart';
 import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
-import 'home14.dart' show GoBtnFlat, HomeTop14, LowPanes, MapCard, WordsRow;
+import 'exam_date.dart' show bctExamPill, openBctExamSheet;
+import 'home14.dart' show LowHome, WordsRow;
+import 'home_scene.dart';
 import 'lesson.dart' show lessonChapter;
 import 'lesson/chapter_sheet.dart' show lessonCta;
 import 'lesson/common.dart' show lessonCanHear, lessonCanShowItem, lessonCanTalk;
 import 'icons.dart';
 import 'answer_room.dart' show FillPage;
 import 'run_view.dart' show CardAnswers, CardCheck, CardFlip, CardPage, CardSwipe, OopsBtn, OptBtn, askStyle, qtIcon;
-import 'sky.dart' show sky;
 import 'splash.dart';
 import 'stage.dart' show NoPager, ZoomSwap;
 import 'theme.dart';
@@ -698,24 +698,14 @@ class _BctStudyState extends State<BctStudyScreen> {
         ),
       );
     }
-    final mq0 = MediaQuery.of(context);
-    _long = SyllabusEngine.activeSnapshot(app).bctModule != null || app.bctInfo.waitExam;
-    _short = mq0.size.height - mq0.padding.vertical < (_long ? 856 : 790) * mq0.textScaler.scale(1).clamp(1.0, 1.15);
+    if (mode == 'home') return _home(th);
     final bottom = MediaQuery.paddingOf(context).bottom + 98;
-    if (mode == 'home' && lowRoom(context)) {
-      // the building takes what the greeting leaves over the tab bar
-      final h = (LowPanes.roomOf(context) - 100).clamp(150.0, 196.0);
-      return LowPanes(
-        left: [const HomeTop14(short: true), Rise(1, child: BctTowerMark(height: h, small: true))],
-        right: [_home(th)],
-      );
-    }
     Widget body = switch (mode) {
       'done' => _done(th),
       _ => _home(th),
     };
     return ZoomSwap(
-      name: mode == 'home' ? 'home' : 'run',
+      name: 'run',
       child: SingleChildScrollView(
         controller: _scroll,
         padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 10, 16, bottom),
@@ -725,32 +715,15 @@ class _BctStudyState extends State<BctStudyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (mode == 'home') ...[
-                  HomeTop14(short: _short),
-                  // v14: the rank tower stands where the orb stands in the HSK world, with Laoshi Huhu's sign on its roof
-                  ...() {
-                    final room = _short ? 0.0 : 22 + _extra(context);
-                    final tight = _long && mq0.textScaler.scale(1) <= 1.25;
-                    final h = _short ? (tight ? (mq0.size.height - mq0.padding.vertical - 522).clamp(150.0, 196.0) : 196.0) : math.min(BctTowerMark.full, 196 + room);
-                    return [
-                      SizedBox(height: _short ? 0 : math.max(0, room - (h - 196))),
-                      Rise(1, child: BctTowerMark(height: h, small: _short)),
-                    ];
-                  }(),
-                  if (!_short) const SizedBox(height: 4),
-                ] else
-                  Capsule(
-                    title: t.bsBook(app.bctBook.toUpperCase()),
-                    onBack: () {
-                      _listenAuto?.cancel();
-                      setState(() => mode = 'home');
-                    },
-                  ),
-                SizedBox(height: _short && mode == 'home' ? 8 : 14),
-                if (mode == 'home')
-                  body
-                else
-                  AnimatedSwitcher(
+                Capsule(
+                  title: t.bsBook(app.bctBook.toUpperCase()),
+                  onBack: () {
+                    _listenAuto?.cancel();
+                    setState(() => mode = 'home');
+                  },
+                ),
+                const SizedBox(height: 14),
+                AnimatedSwitcher(
                     duration: throughIn(context),
                     reverseDuration: throughOut(context),
                     layoutBuilder: topStack,
@@ -765,30 +738,11 @@ class _BctStudyState extends State<BctStudyScreen> {
     );
   }
 
-  bool _short = false;
-
-  /// the card has the lesson and the day's words: the building gives way so the four practices stay on the screen
-  bool _long = false;
-
-  /// a tall phone: the tower and the card come down into the free room, the painted city with them (its roofs stay
-  /// behind the card, not behind the rank's name)
-  double _extra(BuildContext context) {
-    final mq = MediaQuery.of(context);
-    final e = mq.textScaler.scale(1) > 1.2 ? 0.0 : (mq.size.height - mq.padding.vertical - (_long ? 880 : 816)).clamp(0.0, 110.0);
-    final want = 90 + e;
-    if (app.screen == 'home' && (sky.ex.value - want).abs() > .5) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && app.screen == 'home' && app.bctMode) sky.ex.value = want;
-      });
-    }
-    return e;
-  }
-
   // ------------------------------------------------------------ home
   /// v14 (prototype): the BCT home mirrors Home: the book switch, "Latihan kerja" on paper (the words waiting or new,
   /// Start, the first due words), four pastel tiles
   Widget _home(Th th) {
-    final p = th.p;
+
     final t = app.t;
     final ws = _words;
     final now = app.lm.now();
@@ -812,140 +766,84 @@ class _BctStudyState extends State<BctStudyScreen> {
     final rqCh = rqId == null ? null : lessonChapter(app, rqId);
     final rqN = rqCh == null ? 0 : ReviewQueue.nextRound(app, talk: lessonCanTalk(), hear: lessonCanHear(), canShow: lessonCanShowItem, bct: true).$1;
     final rqText = rqCh == null ? '' : t.lsReviewLine(rqN, rqCh.titleOf(app.lang), ReviewQueue.minutes(rqN));
-    final Widget line = rqCh != null
-        ? Press(
-            onTap: () => LessonNav.open(app, rqCh.id, review: true),
-            label: rqText,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(rqText, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(13, w: FontWeight.w700, c: th.acc)),
-              ),
+    final no = int.tryParse(RegExp(r'\d+').firstMatch(snap.chapterTag)?.group(0) ?? '') ?? snap.chaptersDone + 1;
+    final bex = bctExamPill(context);
+    final ground = HomeGround(
+      short: MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical < 720,
+      meta: mod != null ? app.flat.moduleOf(no, snap.chaptersTotal) : snap.levelTag,
+      aside: bex?.text,
+      onAside: bex == null ? null : () => openBctExamSheet(context),
+      title: snap.chapterTitle,
+      waiting: rqCh == null ? null : rqText.replaceFirst(RegExp('^回 ?·? ?'), ''),
+      onWaiting: rqCh == null ? null : () => LessonNav.open(app, rqCh.id, review: true),
+      line: mod != null ? app.dna.stepOf(math.min(segsDone + 1, segs), segs) : app.calm.toReview(day.due),
+      segs: mod != null ? segs : 0,
+      done: segsDone,
+      cta: mod != null
+          ? lessonCta(app, mod.id).$1
+          : exam
+          ? app.mapc.bctGate
+          : app.calm.startPractice,
+      onGo: ws.isEmpty ? null : () => mod != null ? LessonNav.open(app, mod.id) : exam ? app.go('exam') : _startDay(),
+    );
+    final sheet = [
+      if (ws.isNotEmpty) ...[
+        Rise(
+          3,
+          child: WordsRow(
+            rev: day.due,
+            fresh: day.fresh,
+            min: min,
+            onTap: _startDay,
+            doneSub: words ? null : app.mapc.wordsLater(app.bprog.reviewDays(ws.map((w) => w.h), days: 2)[1]),
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+      Rise(
+        4,
+        child: TileGrid(
+          short: false,
+          label: t.studyL,
+          tiles: [
+            HanTile(han: '卡', name: t.card, sub: big ? '' : (rev > 0 ? t.tileDue(rev) : L10.text(t.tileSub[0])), tone: Pastel.lav, onTap: _startCards),
+            HanTile(han: '问', name: t.quiz, sub: big ? '' : (acc >= 0 ? t.tileAcc(acc) : L10.text(t.tileSub[1])), tone: Pastel.mint, onTap: _startQuiz),
+            HanTile(
+              han: '语',
+              name: t.gram,
+              sub: big ? '' : L10.text(t.tileSub[2]),
+              tone: Pastel.pea,
+              onTap: () {
+                app.gramLink = 'bct';
+                app.go('grammar');
+              },
             ),
-          )
-        : Text(
-            mod != null
-                ? app.dna.stepOf(math.min(segsDone + 1, segs), segs)
-                : app.calm.toReview(day.due),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: F.s(13, c: p.soft),
-          );
-    final today = HuhuTourAnchor(
-      id: 'bct.hero',
-      child: MapCard(
-        tag: snap.levelTag,
-        short: _short,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                mod == null || big ? snap.chapterTitle : '${snap.chapterTag} · ${snap.chapterTitle}',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: F.s(_short || big ? 16 : 18, w: FontWeight.w800, c: p.fg, h: 1.2),
-              ),
-            ),
-            if (mod != null && !big) ...[
-              SizedBox(height: _short ? 8 : 12),
-              ExcludeSemantics(
-                child: Row(
-                  children: [
-                    for (var k = 0; k < segs; k++) ...[
-                      if (k > 0) const SizedBox(width: 6),
-                      Expanded(
-                        child: Container(
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: k < segsDone ? p.good : (k == segsDone ? p.gold : p.line),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-            if (mod != null || rqCh != null || day.due > 0) ...[SizedBox(height: _short ? 6 : 10), line],
-            SizedBox(height: _short ? 8 : 12),
-            GoBtnFlat(
-              label: mod != null
-                  ? lessonCta(app, mod.id).$1
-                  : exam
-                  ? app.mapc.bctGate
-                  : app.calm.startPractice,
-              height: _short && !big ? 46 : 52,
-              onTap: ws.isEmpty ? null : () => mod != null ? LessonNav.open(app, mod.id) : exam ? app.go('exam') : _startDay(),
-            ),
-            if (ws.isNotEmpty && (mod != null || exam)) ...[
-              SizedBox(height: _short || big ? 4 : 10),
-              Container(height: 1, color: p.line),
-              WordsRow(
-                rev: day.due,
-                fresh: day.fresh,
-                min: min,
-                onTap: _startDay,
-                doneSub: words ? null : app.mapc.wordsLater(app.bprog.reviewDays(ws.map((w) => w.h), days: 2)[1]),
-              ),
-            ],
+            HanTile(han: '词', name: t.bctWordsT, sub: big ? '' : t.tileSolid(app.fmt(held)), tone: Pastel.sky, onTap: _openWords),
           ],
         ),
       ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Rise(3, child: today),
-        SizedBox(height: _short ? 6 : 10),
-        Rise(
-          4,
-          child: TileGrid(
-            short: _short,
-            label: t.studyL,
-            tiles: [
-              HanTile(
-                short: _short,
-                han: '词',
-                name: t.bctWordsT,
-                sub: t.tileSolid(app.fmt(held)),
-                tone: Pastel.sky,
-                onTap: _openWords,
-              ),
-              HanTile(
-                short: _short,
-                han: '卡',
-                name: t.card,
-                sub: rev > 0 ? t.tileDue(rev) : L10.text(t.tileSub[0]),
-                tone: Pastel.lav,
-                onTap: _startCards,
-              ),
-              HanTile(
-                short: _short,
-                han: '问',
-                name: t.quiz,
-                sub: acc >= 0 ? t.tileAcc(acc) : L10.text(t.tileSub[1]),
-                tone: Pastel.mint,
-                onTap: _startQuiz,
-              ),
-              HanTile(
-                short: _short,
-                han: '语',
-                name: t.gram,
-                sub: L10.text(t.tileSub[2]),
-                tone: Pastel.pea,
-                onTap: () {
-                  app.gramLink = 'bct';
-                  app.go('grammar');
-                },
-              ),
-            ],
-          ),
-        ),
-      ],
+    ];
+    final greeting = '${L10.text(t.greetP[app.dayPart()])}!';
+    final at = mod == null ? snap.chaptersTotal : no;
+    Widget tower(double k) => Rise(1, child: BctTowerMark(scale: k));
+    if (lowRoom(context)) {
+      return LowHome(
+        scene: (w) => HomeSceneBox(bct: true, no: at, of: snap.chaptersTotal, greeting: greeting, tower: tower),
+        ground: ground,
+        sheet: sheet,
+      );
+    }
+    final size = MediaQuery.sizeOf(context);
+    return HomeScene(
+      controller: _scroll,
+      bct: true,
+      no: at,
+      of: snap.chaptersTotal,
+      tower: tower,
+      greeting: greeting,
+      ground: ground,
+      sheet: sheet,
+      maxW: size.shortestSide >= 600 ? 600 : double.infinity,
     );
   }
 

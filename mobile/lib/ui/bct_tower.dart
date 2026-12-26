@@ -25,7 +25,6 @@ import '../app/laoshi_i18n.dart';
 import 'bct_stats.dart' show RankSeal, rankMeaning, stageName;
 import 'glass.dart';
 import 'icons.dart';
-import 'laoshi.dart' show LaoshiSign;
 import 'motion.dart';
 import 'sheet.dart';
 import 'theme.dart';
@@ -45,11 +44,10 @@ class BctGain {
 }
 
 class BctTowerMark extends StatefulWidget {
-  /// the height of the tower with Laoshi Huhu's sign on its roof; [full] = both at their own size
-  final double height;
-  final bool small;
-  static const full = 236.0;
-  const BctTowerMark({super.key, this.height = full, this.small = false});
+  /// 1 = the drawing's own size (84 x 166)
+  final double scale;
+  static const box = Size(84, 166);
+  const BctTowerMark({super.key, this.scale = 1});
 
   /// the tower turns into the city (from the seal beside the tab bar); false when no tower is on the screen
   static bool openCity() {
@@ -122,30 +120,17 @@ class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     _checkGain();
-    final th = Th.of(context);
-    final p = th.p;
-    final pk = skyInkOf(context);
+    final p0 = Th.of(context).p, p = p0.paper ?? p0;
     final t = app.t;
     final i = app.bctInfo;
-    // as on Home: a sky halo behind dark ink, a soft shade behind light ink (giok, night)
-    final lightInk = pk.fg.computeLuminance() > .5;
-    final halo = lightInk ? const Color(0x66000000) : p.sky.sky3.withValues(alpha: .7);
-    final shadow = th.low
-        ? null
-        : [
-            Shadow(color: halo, blurRadius: 16),
-            Shadow(color: lightInk ? const Color(0x4D000000) : halo, blurRadius: lightInk ? 3 : 2),
-          ];
     String line(int solid) {
       if (i.top) return t.brTop;
       if (i.waitExam) return t.brExam(i.examBook.toUpperCase());
       return t.brWords(app.fmt(solid), app.fmt(BctRank.thr[i.rank + 1]));
     }
 
-    // the tower keeps its shape: what the sign takes of the height it gives back in width
-    final th0 = widget.height - 40, tw = 120 * th0 / 196;
+    final size = BctTowerMark.box * widget.scale;
     final label = '${t.brTitle}: ${rankMeaning(i.rank)}, ${stageName(i.stage)}. ${line(i.solid)}';
-
     return AnimatedBuilder(
       animation: Listenable.merge([_g, _chip]),
       builder: (c, _) {
@@ -154,263 +139,122 @@ class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMix
         final prog = growing ? lerpD(_p0, i.prog, g.clamp(0.0, 1.1)) : i.prog;
         final ch = _chip.value;
         final chipOp = _chip.isAnimating ? ss(0, .12, ch) * (1 - ss(.78, 1, ch)) : 0.0;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                // the rank, like the realm on Home: its name, the blue 商 seal, its meaning and book
-                Expanded(
-                  child: Press(
-                    onTap: () => openRankPath(context),
-                    scale: .97,
-                    label: '${t.jnT}. $label',
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Flexible(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  BctRank.names[i.rank],
-                                  textScaler: TextScaler.noScaling,
-                                  locale: const Locale('zh', 'CN'),
-                                  style: F
-                                      .s(50, family: F.hz, w: FontWeight.w700, c: pk.fg, h: 1.05, ls: 2)
-                                      .copyWith(shadows: shadow),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                rankMeaning(i.rank),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: F.s(14.5, w: FontWeight.w600, c: pk.fg, h: 1.25).copyWith(shadows: shadow),
-                              ),
-                            ],
-                          ),
+        return SizedBox.fromSize(
+          size: size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // the building is Huhu Laoshi's (Josh, 23 Dec 2026); the word city opens from the blue seal
+              Press(
+                onTap: () => app.go('laoshi'),
+                scale: .97,
+                label: '${LaoshiCopy(app.lang).orbSemantics}. $label',
+                child: SizedBox(
+                  key: _towerKey,
+                  width: size.width,
+                  height: size.height,
+                  child: ValueListenableBuilder<double?>(
+                    valueListenable: CityHooks.morph,
+                    builder: (c, m, child) => Opacity(opacity: m == null ? 1 : 0, child: child),
+                    child: RepaintBoundary(
+                      child: TweenAnimationBuilder<double>(
+                        // the floors light up from the left the first time the tower is seen
+                        tween: Tween(begin: 0, end: 1),
+                        duration: motion(context, 1200),
+                        curve: Curves.easeOutCubic,
+                        builder: (c, v, _) => CustomPaint(
+                          painter: TowerPainter(rank: i.rank, prog: prog * v, cols: p.flat.tower, glow: growing ? math.sin(math.pi * g.clamp(0.0, 1.0)) : 0),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // the building is Laoshi Huhu's (Josh, 23 Dec 2026); the word city opens from the blue seal
-                    Press(
-                      onTap: () => app.go('laoshi'),
-                      scale: .96,
-                      label: '${LaoshiCopy(app.lang).orbSemantics}. $label',
-                      child: SizedBox(
-                        width: 156,
-                        height: widget.height,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Positioned(
-                              right: 0,
-                              bottom: 0,
-                              child: SizedBox(
-                                key: _towerKey,
-                                width: tw,
-                                height: th0,
-                                child: ValueListenableBuilder<double?>(
-                                  valueListenable: CityHooks.morph,
-                                  builder: (c, m, child) => Opacity(opacity: m == null ? 1 : 0, child: child),
-                                  child: RepaintBoundary(
-                                    child: TweenAnimationBuilder<double>(
-                                      // the floors fill from the left the first time the tower is seen
-                                      tween: Tween(begin: 0, end: 1),
-                                      duration: motion(context, 1200),
-                                      curve: Curves.easeOutCubic,
-                                      builder: (c, v, _) => CustomPaint(
-                                        painter: TowerPainter(
-                                          rank: i.rank,
-                                          prog: prog,
-                                          ink: pk.fg,
-                                          wall: p.cardC,
-                                          winInk: p.fg,
-                                          sky: p.sky,
-                                          glow: growing ? math.sin(math.pi * g.clamp(0.0, 1.0)) : 0,
-                                          grow: v,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Positioned(right: 0, top: 0, child: LaoshiSign(bct: true, small: widget.small)),
-                          ],
+              ),
+              // +n solid words rising from the tower
+              if (chipOp > 0)
+                Positioned(
+                  left: -40,
+                  right: -40,
+                  top: size.height * .6 - 34 * ss(0, .5, ch) - 30 * ss(.78, 1, ch),
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: chipOp,
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                          decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(99), border: Border.all(color: p.line)),
+                          child: Text(t.gainChip(app.fmt(_gain)), style: F.s(14, w: FontWeight.w700, c: p.fg)),
                         ),
                       ),
                     ),
-                    // +n solid words rising from the tower
-                    if (chipOp > 0)
-                      Positioned(
-                        left: -20,
-                        right: -20,
-                        top: widget.height - th0 + 118 * th0 / 196 - 34 * ss(0, .5, ch) - 30 * ss(.78, 1, ch),
-                        child: IgnorePointer(
-                          child: Opacity(
-                            opacity: chipOp,
-                            child: Center(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-                                decoration: BoxDecoration(
-                                  color: p.cardC,
-                                  borderRadius: BorderRadius.circular(99),
-                                  border: Border.all(color: p.line),
-                                  boxShadow: sh(p.drop),
-                                ),
-                                child: Text(
-                                  t.gainChip(app.fmt(_gain)),
-                                  style: F.s(13, w: FontWeight.w700, c: p.fg),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
-              ],
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
   }
 }
 
-/// the tower itself (prototype): five floors stacked from 实习 at the bottom, the reached ones filled with the theme's
-/// ink and lit windows, the current one filled as far as its words go, the ones above as outlines; each floor's name
-/// beside it (the current one bold), a paper wall, a roof slab with the sign's posts, a ground line
+/// the tower itself, flat: five floors from the first rank at the bottom to the last under the roof. A rank reached has
+/// all its windows lit, the rank of now as many as its solid words fill; two poles carry Huhu's sign
 class TowerPainter extends CustomPainter {
   final int rank;
   final double prog;
-  final Color ink; // the sky's: names, poles, ground
-  final Color wall, winInk; // the house itself
-  final SkyPal sky;
-  final double glow; // 0–1: the current floor glowing gold (a gain)
-  final double grow; // 0–1: the fill of the current floor coming in
-  TowerPainter({
-    required this.rank,
-    required this.prog,
-    required this.ink,
-    required this.wall,
-    required this.winInk,
-    required this.sky,
-    this.glow = 0,
-    this.grow = 1,
-  });
+  final List<Color> cols; // wall, eaves, dark window, lit window
+  final double glow; // 0-1: the current floor bright (a gain)
+  TowerPainter({required this.rank, required this.prog, required this.cols, this.glow = 0});
 
-  /// floor [f] (0 = the bottom one) in a tower of size [s] (the prototype's 120 × 196)
+  /// floor [f] (0 = the bottom one) in a tower of size [s] (the drawing is 84 x 166)
   static Rect floorRect(Size s, int f) {
-    final kx = s.width / 120, ky = s.height / 196;
-    return Rect.fromLTWH(0, (164 - 30 * f) * ky, 64 * kx, 26 * ky);
+    final kx = s.width / 84, ky = s.height / 166;
+    return Rect.fromLTWH(9 * kx, (166 - 26.0 * (f + 1)) * ky, 66 * kx, 26 * ky);
   }
-
-  static final _tp = <String, TextPainter>{};
 
   @override
   void paint(Canvas c, Size s) {
+    c.save();
+    c.scale(s.width / 84, s.height / 166);
     final floors = BctRank.names.length;
-    final kx = s.width / 120, ky = s.height / 196;
-    final pri = sky.primary;
-    final rad = Radius.circular(4 * kx);
-    // the sign's two posts, the wall behind the floors
-    for (final x in [16.0, 45.0]) {
-      c.drawRect(Rect.fromLTWH(x * kx, 0, 3 * kx, 28 * ky), Paint()..color = ink.withValues(alpha: .6));
+    final [wall, eave, off, on] = cols;
+    final pn = Paint();
+    for (final x in const [28.0, 56.0]) {
+      c.drawRect(Rect.fromLTWH(x - 1.3, 4, 2.6, 24), pn..color = eave);
     }
-    c.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(-5 * kx, 34 * ky, 74 * kx, 159 * ky), Radius.circular(7 * kx)),
-      Paint()..color = wall.withValues(alpha: .96),
-    );
+    c.drawRect(const Rect.fromLTWH(9, 36, 66, 130), pn..color = wall);
     for (var f = 0; f < floors; f++) {
-      final r = floorRect(s, f);
-      final rr = RRect.fromRectAndRadius(r, rad);
-      final reached = f < rank || (f == rank && rank == floors - 1 && prog >= 1);
-      final current = f == rank && !reached;
-      final fill = reached ? 1.0 : (current ? (prog.clamp(0.0, 1.0) * grow) : 0.0);
-      if (reached) {
-        c.drawRRect(rr, Paint()..color = pri.withValues(alpha: .9));
-      } else if (current) {
-        c.drawRRect(rr, Paint()..color = pri.withValues(alpha: .18));
-        if (glow > 0) {
-          c.drawRRect(
-            RRect.fromRectAndRadius(Rect.fromLTWH(r.left, r.top, r.width * fill, r.height).inflate(4 * glow), rad),
-            Paint()
-              ..color = sky.goldBar.withValues(alpha: .55 * glow)
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-          );
-        }
-        if (fill > 0) {
-          c.drawRRect(
-            RRect.fromRectAndRadius(Rect.fromLTWH(r.left, r.top, r.width * fill, r.height), rad),
-            Paint()..color = pri,
-          );
-        }
-      } else {
+      final y = 166 - 26.0 * (f + 1);
+      final fill = f < rank || (f == rank && rank == floors - 1 && prog >= 1) ? 1.0 : (f == rank ? prog.clamp(0.0, 1.0) : 0.0);
+      if (f == rank && glow > 0) c.drawRect(Rect.fromLTWH(9, y, 66, 26), pn..color = on.withValues(alpha: .5 * glow));
+      if (f > 0) c.drawRect(Rect.fromLTWH(9, y + 25, 66, 1.6), pn..color = off);
+      for (var k = 0; k < 4; k++) {
+        // the door takes the middle of the ground floor
+        if (f == 0 && (k == 1 || k == 2)) continue;
+        final lit = fill > 0 && (fill >= 1 || (k + .5) / 4 <= fill || k == 0);
         c.drawRRect(
-          rr.deflate(.75),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5
-            ..color = winInk.withValues(alpha: .45),
+          RRect.fromRectAndRadius(Rect.fromLTWH(17 + k * 13.4, y + 8, 9, 11), const Radius.circular(1.8)),
+          pn..color = lit ? on : off,
         );
       }
-      // seven windows across the floor, lit (the sun's colour) where the floor is filled
-      for (var k = 0; k < 7; k++) {
-        final wx = [6, 14, 23, 31, 40, 48, 57][k] * kx;
-        final wr = RRect.fromRectAndRadius(
-          Rect.fromLTWH(r.left + wx, r.top + 10 * ky, 4 * kx, 5 * ky),
-          Radius.circular(kx),
-        );
-        final on = (wx + 2 * kx) / r.width <= fill;
-        c.drawRRect(wr, Paint()..color = on ? sky.sun.withValues(alpha: .9) : winInk.withValues(alpha: .3));
-      }
-      // the floor's name
-      final name = BctRank.names[f];
-      final key = '$name|$current|${f < rank}|${ink.toARGB32()}|$kx';
-      final tp = _tp[key] ??= TextPainter(
-        text: TextSpan(
-          text: name,
-          style: F.s(
-            math.max(10.5, (current ? 13 : 11) * kx),
-            family: F.hz,
-            w: current ? FontWeight.w700 : FontWeight.w500,
-            c: ink.withValues(alpha: f <= rank ? 1 : .7),
-          ),
-          locale: const Locale('zh', 'CN'),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(c, Offset(74 * kx, r.center.dy - tp.height / 2));
     }
-    // the roof slab and the ground
-    c.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(-9 * kx, 27 * ky, 82 * kx, 9 * ky), Radius.circular(3 * kx)),
-      // on a dark sky over a light house the theme's ink would be lost
-      Paint()..color = wall.computeLuminance() > .5 && ink.computeLuminance() > .5 ? sky.goldBar : pri,
+    c.drawRRect(RRect.fromRectAndCorners(const Rect.fromLTWH(33, 149, 18, 17), topLeft: const Radius.circular(3), topRight: const Radius.circular(3)), pn..color = eave);
+    c.drawPath(
+      Path()
+        ..moveTo(0, 37)
+        ..cubicTo(9, 36, 17, 30, 21, 25)
+        ..lineTo(63, 25)
+        ..cubicTo(67, 30, 75, 36, 84, 37)
+        ..lineTo(84, 40)
+        ..lineTo(0, 40)
+        ..close(),
+      pn..color = eave,
     );
-    c.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(-4 * kx, 192 * ky, 72 * kx, 3 * ky), Radius.circular(1.5 * kx)),
-      Paint()..color = ink.withValues(alpha: .3),
-    );
+    c.restore();
   }
 
   @override
-  bool shouldRepaint(TowerPainter o) =>
-      o.rank != rank || o.prog != prog || o.ink != ink || o.wall != wall || o.winInk != winInk || o.sky != sky || o.glow != glow || o.grow != grow;
+  bool shouldRepaint(TowerPainter o) => o.rank != rank || o.prog != prog || o.glow != glow || o.cols != cols;
 }
 
 // ---------------------------------------------------------------- the tower becomes the city

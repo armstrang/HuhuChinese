@@ -29,7 +29,6 @@ import 'frame_meter.dart';
 import 'glass.dart';
 import 'motion.dart';
 import 'peek.dart';
-import 'qi.dart' show qiT;
 import 'sky.dart';
 
 /// the tab screens, in their order (the Soul Sea after Tests)

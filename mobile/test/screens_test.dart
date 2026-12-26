@@ -25,7 +25,7 @@ import 'package:xueci/ui/qi.dart' show qiOn, qiT;
 import 'package:xueci/ui/settings.dart';
 import 'package:xueci/ui/share.dart';
 import 'package:xueci/ui/shell.dart';
-import 'package:xueci/ui/sky.dart' show SkyPainter, sky;
+import 'package:xueci/ui/sky.dart' show sky;
 import 'package:xueci/ui/lesson.dart' show StageHead;
 import 'package:xueci/app/lesson/marks.dart' show LessonMark;
 import 'lesson_shots_test.dart' show openLesson;

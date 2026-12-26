@@ -35,4 +35,16 @@ class FlatCopy {
     final t = switch (themeTime(th)) { 'light' => light, 'dark' => dark, _ => auto };
     return '$c, ${t.toLowerCase()}';
   }
+
+  // ---- Home
+  /// Josh, 26 Dec 2026: the bubble says who speaks, the name before the title
+  String get imHuhu => 'I’m Huhu Laoshi';
+  String get map => _t('Peta', 'Map', 'แผนที่', 'Bản đồ');
+  String lessonOf(int n, int all) => _t('Pelajaran $n dari $all', 'Lesson $n of $all', 'บทเรียน $n จาก $all', 'Bài $n trên $all');
+  String chapterOf(int n, int all) => _t('Bab $n dari $all', 'Chapter $n of $all', 'บทที่ $n จาก $all', 'Bài $n trên $all');
+  String moduleOf(int n, int all) => _t('Modul $n dari $all', 'Module $n of $all', 'โมดูล $n จาก $all', 'Học phần $n trên $all');
+  String get studied => _t('Sudah pernah belajar?', 'Studied before?', 'เคยเรียนแล้ว?', 'Đã từng học?');
+  String get welcome => _t('Selamat datang!', 'Welcome!', 'ยินดีต้อนรับ!', 'Chào mừng bạn!');
+  String get rest => _t('Istirahat dulu ya!', 'Take a rest!', 'พักก่อนนะ!', 'Nghỉ ngơi nhé!');
+  String mins(int n) => _t('$n menit', '$n min', '$n นาที', '$n phút');
 }
