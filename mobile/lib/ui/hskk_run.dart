@@ -408,7 +408,7 @@ class _HkRunState extends State<HkRunScreen> {
     final title = run.mock ? '${t.hkMockTitle} · ${hkName(run.lv)}' : hkKindName(run.k);
     // the opening and the results are pages with a head of their own
     final page = const {_Ph.intro, _Ph.end, _Ph.mockEnd}.contains(ph);
-    final pk = p.skyInk();
+    final pk = skyInkOf(context);
     return SafeArea(
       bottom: !page,
       child: Center(

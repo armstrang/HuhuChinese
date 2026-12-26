@@ -434,7 +434,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                       child: SizedBox(
                         width: 48,
                         height: 48,
-                        child: Center(child: Icon2(I.back, size: 20, color: p.skyInk().fg, width: 2.2)),
+                        child: Center(child: Icon2(I.back, size: 20, color: skyInkOf(context).fg, width: 2.2)),
                       ),
                     ),
                     Expanded(
@@ -447,13 +447,13 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                               sc == null ? c.dailyTitle : sc.titleIn(app.lang),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: F.s(21, w: FontWeight.w800, c: p.skyInk().fg, ls: -.4),
+                              style: F.s(21, w: FontWeight.w800, c: skyInkOf(context).fg, ls: -.4),
                             ),
                           ),
                           if (sc != null && ses != null)
                             Text(
                               'HSK ${sc.level} · ${sc.roleIn(app.lang)} · ${c.dailyTurnBadge(math.min(ses.turnIndex + 1, sc.turns.length), sc.turns.length)}',
-                              style: F.s(12.5, c: p.skyInk().soft),
+                              style: F.s(12.5, c: skyInkOf(context).soft),
                             ),
                         ],
                       ),

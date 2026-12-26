@@ -108,7 +108,7 @@ class LiveHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
-    final pk = p.skyInk();
+    final pk = skyInkOf(context);
     final n = marks.length;
     final at = math.min(i + 1, n);
     return SkyZone(

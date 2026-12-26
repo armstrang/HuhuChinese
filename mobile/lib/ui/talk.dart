@@ -504,12 +504,12 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                                     header: true,
                                     child: Text(
                                       t.talkTitle,
-                                      style: F.s(24, family: F.news, w: FontWeight.w500, c: p.skyInk().fg, h: 1.15),
+                                      style: F.s(24, family: F.news, w: FontWeight.w500, c: skyInkOf(context).fg, h: 1.15),
                                     ),
                                   ),
                                   Text(
                                     _level == PracticeLevel.a ? 'BCT A' : 'BCT B',
-                                    style: F.s(12.5, c: p.skyInk().soft),
+                                    style: F.s(12.5, c: skyInkOf(context).soft),
                                   ),
                                 ],
                               ),

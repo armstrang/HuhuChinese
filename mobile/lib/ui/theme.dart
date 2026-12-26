@@ -7,8 +7,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'flat_pal.dart';
 import 'sky_pal.dart';
 
+export 'flat_pal.dart';
 export 'sky_pal.dart';
 
 Color _c(int v) => Color(v);
@@ -16,10 +18,10 @@ Color _w(double a) => Color.fromRGBO(255, 255, 255, a);
 
 class Rad {
   static const sm = 14.0;
-  static const md = 20.0;
+  static const md = 18.0;
   static const lg = 24.0;
   static const xl = 28.0;
-  static const sheet = 32.0;
+  static const sheet = 24.0;
   static const pill = 999.0;
 }
 
@@ -109,61 +111,125 @@ class Pal {
   });
 
   static final _skyInk = Expando<Pal>('skyInk');
+  static final _bct = Expando<Pal>('bct');
+  static final _gnd = Expando<Pal>('ground');
+
+  Pal _copy({Brightness? brightness, Color? cardC, Color? surface, Color? sunk, Color? line, Color? fg, Color? soft, Color? mute, List<Color>? tone, Color? good, Color? bad, Color? gold, SkyPal? sky, Pal? paper}) => Pal(
+    brightness: brightness ?? this.brightness,
+    black: black,
+    bg: bg,
+    surface: surface ?? this.surface,
+    sunk: sunk ?? this.sunk,
+    line: line ?? this.line,
+    fg: fg ?? this.fg,
+    soft: soft ?? this.soft,
+    mute: mute ?? this.mute,
+    mark: mark,
+    onAcc: onAcc,
+    bgTop: bgTop,
+    bgBot: bgBot,
+    lv: lv,
+    tone: tone ?? this.tone,
+    sRed: sRed,
+    sYellow: sYellow,
+    sGreen: sGreen,
+    sNone: sNone,
+    good: good ?? this.good,
+    bad: bad ?? this.bad,
+    gold: gold ?? this.gold,
+    elWood: elWood,
+    elFire: elFire,
+    elEarth: elEarth,
+    elMetal: elMetal,
+    elWater: elWater,
+    gEdge: gEdge,
+    warm: warm,
+    cardC: cardC ?? this.cardC,
+    drop: drop,
+    glassA: glassA,
+    glassB: glassB,
+    innerA: innerA,
+    innerB: innerB,
+    frostC: frostC,
+    glowIn: glowIn,
+    rimHi: rimHi,
+    rimLo: rimLo,
+    sheen: sheen,
+    auroraTone: auroraTone,
+    auroraWarm: auroraWarm,
+    auroraCool: auroraCool,
+    dropIn: dropIn,
+    sky: sky ?? this.sky,
+    key: key,
+    paper: paper ?? this.paper,
+  );
 
   /// the palette for text written straight on the painting (white on the jade sky, ink on the morning one); paper
-  /// and frosted layers inside it go back to [paper]
-  Pal skyInk() {
-    if (paper != null) return this;
-    return _skyInk[this] ??= Pal(
-      brightness: brightness,
-      black: black,
-      bg: bg,
-      surface: surface,
-      sunk: sunk,
-      line: line,
-      fg: sky.skyInk,
-      soft: sky.skyInk2,
-      mute: sky.skyInk2,
-      mark: mark,
-      onAcc: onAcc,
-      bgTop: bgTop,
-      bgBot: bgBot,
-      lv: lv,
-      tone: tone,
-      sRed: sRed,
-      sYellow: sYellow,
-      sGreen: sGreen,
-      sNone: sNone,
-      good: good,
-      bad: bad,
-      gold: gold,
-      elWood: elWood,
-      elFire: elFire,
-      elEarth: elEarth,
-      elMetal: elMetal,
-      elWater: elWater,
-      gEdge: gEdge,
-      warm: warm,
-      cardC: cardC,
-      drop: drop,
-      glassA: glassA,
-      glassB: glassB,
-      innerA: innerA,
-      innerB: innerB,
-      frostC: frostC,
-      glowIn: glowIn,
-      rimHi: rimHi,
-      rimLo: rimLo,
-      sheen: sheen,
-      auroraTone: auroraTone,
-      auroraWarm: auroraWarm,
-      auroraCool: auroraCool,
-      dropIn: dropIn,
-      sky: sky,
-      key: key,
-      paper: this,
+  /// and floating layers inside it go back to [paper]
+  Pal skyInk() => paper != null ? this : _skyInk[this] ??= _copy(fg: sky.skyInk, soft: sky.skyInk2, mute: sky.skyInk2, paper: this);
+
+  /// the flat scenery of this theme
+  FlatPal get flat => FlatPal.of(key);
+  Color groundOf(bool bct) => bct ? flat.groundB : flat.ground;
+
+  /// this theme in the world of the moment: BCT is blue wherever HSK is red or jade
+  Pal world(bool bct) {
+    if (!bct || sky.bct) return this;
+    return _bct[this] ??= _copy(
+      sky: sky.tint(
+        bct: true,
+        ground: flat.groundB,
+        btn: dark ? cream : flat.groundB,
+        onBtn: dark ? flat.groundB : cream,
+        primary: dark ? const Color(0xFF8DBBF0) : flat.groundB,
+        onPrimary: dark ? const Color(0xFF0B1E36) : cream,
+        pc: dark ? const Color(0xFF22344D) : const Color(0xFFDFE8F5),
+        onPc: dark ? const Color(0xFFCFE0F7) : const Color(0xFF17365F),
+      ),
     );
   }
+
+  /// the palette for what stands on the world's ground: white words, cream buttons and progress
+  Pal onGround() {
+    final p = paper ?? this;
+    final g = p.sky.ground;
+    Color w(double a) => Color.alphaBlend(Colors.white.withValues(alpha: a), g);
+    return _gnd[p] ??= p._copy(
+      brightness: Brightness.dark,
+      cardC: g,
+      surface: w(.15),
+      sunk: w(.24),
+      line: w(.24),
+      fg: Colors.white,
+      soft: w(.9),
+      mute: w(.88),
+      tone: List.filled(5, Colors.white),
+      good: Colors.white,
+      bad: Colors.white,
+      gold: cream,
+      sky: p.sky.tint(
+        btn: cream,
+        onBtn: g,
+        primary: cream,
+        onPrimary: g,
+        pc: w(.15),
+        onPc: Colors.white,
+        goldBar: cream,
+        skyInk: Colors.white,
+        skyInk2: w(.9),
+        okBg: w(.15),
+        badBg: w(.15),
+      ),
+      paper: p,
+    );
+  }
+
+  /// whether these are the colours of [onGround]
+  bool get isGround => paper != null && cardC == sky.ground;
+
+  /// what is chosen (a tab, a segment): the world's ground with cream words; on the ground itself the other way round
+  Color get pick => isGround ? cream : sky.ground;
+  Color get onPick => isGround ? sky.ground : cream;
 
   bool get dark => brightness == Brightness.dark;
   Color get bctAccent => gold;
@@ -373,6 +439,8 @@ class Pal {
     bool black = false,
   }) {
     final dark = base.dark;
+    final fl = FlatPal.of(key);
+    s = s.tint(ground: fl.ground, btn: dark ? cream : fl.ground, onBtn: dark ? fl.ground : cream, primary: dark ? null : fl.ground, onPrimary: dark ? null : cream);
     return Pal(
       brightness: base.brightness,
       black: black,
@@ -404,28 +472,13 @@ class Pal {
       gEdge: base.gEdge,
       warm: base.warm,
       cardC: card,
-      // the paper card: a hairline, a long soft shadow in the theme's hue and a short one under it
-      drop: black
-          ? const []
-          : [
-              BoxShadow(
-                color: s.shadow.withValues(alpha: s.shadow.a * .62),
-                offset: const Offset(0, 24),
-                blurRadius: 44,
-                spreadRadius: -32,
-              ),
-              BoxShadow(
-                color: s.shadow.withValues(alpha: s.shadow.a * .5),
-                offset: const Offset(0, 2),
-                blurRadius: 6,
-                spreadRadius: -4,
-              ),
-            ],
+      // flat paper: a hairline, no shadow (Josh, 26 Dec 2026)
+      drop: const [],
       glassA: s.band,
       glassB: s.band,
       innerA: track,
       innerB: track,
-      frostC: black ? const Color.fromRGBO(10, 9, 12, .78) : s.navBg,
+      frostC: card,
       glowIn: base.glowIn,
       rimHi: base.rimHi,
       rimLo: base.rimLo,
@@ -446,10 +499,10 @@ class Pal {
     key: 'light',
     page: _c(0xFFF7F2EE),
     card: _c(0xFFFFFDFB),
-    track: _c(0xFFEEE2DB),
-    line: _c(0xFFEBDDD5),
-    ink: _c(0xFF2A2220),
-    ink2: _c(0xFF6A5953),
+    track: _c(0xFFEFE5DE),
+    line: _c(0xFFEADFD7),
+    ink: _c(0xFF2B2422),
+    ink2: _c(0xFF695C56),
     mute: _c(0xFF6F625D),
   );
 
@@ -524,6 +577,21 @@ class Pal {
     black: true,
   );
 
+  /// true black in jade
+  static final giokbP = _v14(
+    _baseBlack,
+    SkyPal.giokm,
+    key: 'giokb',
+    page: _c(0xFF000000),
+    card: _c(0xFF101715),
+    track: _c(0xFF1F2B28),
+    line: _c(0xFF1B2523),
+    ink: _c(0xFFE9F1EF),
+    ink2: _c(0xFFA9BAB6),
+    mute: _c(0xFF9AABA7),
+    black: true,
+  );
+
   /// every theme by its key
   static Pal byKey(String k) => switch (k) {
     'light' => lightP,
@@ -532,6 +600,7 @@ class Pal {
     'giok' => giokP,
     'giokm' => giokmP,
     'black' => blackP,
+    'giokb' => giokbP,
     _ => lightP,
   };
 }

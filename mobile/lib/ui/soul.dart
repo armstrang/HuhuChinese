@@ -301,7 +301,7 @@ class _SoulScreenState extends State<SoulScreen> {
           onTap: () => app.openInfo?.call(context, 'soul'),
           child: Text(
             '?',
-            style: F.s(18, w: FontWeight.w700, c: p.skyInk().fg),
+            style: F.s(18, w: FontWeight.w700, c: skyInkOf(context).fg),
           ),
         ),
       ],

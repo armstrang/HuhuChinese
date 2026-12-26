@@ -124,7 +124,7 @@ class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMix
     _checkGain();
     final th = Th.of(context);
     final p = th.p;
-    final pk = p.skyInk();
+    final pk = skyInkOf(context);
     final t = app.t;
     final i = app.bctInfo;
     // as on Home: a sky halo behind dark ink, a soft shade behind light ink (giok, night)

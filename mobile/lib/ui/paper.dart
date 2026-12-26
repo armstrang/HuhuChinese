@@ -505,7 +505,7 @@ class _PaperState extends State<PaperScreen> {
   Widget build(BuildContext context) {
     if (app.screen == 'paper') app.backHook = _back;
     final p = Th.pal(context);
-    final pk = p.skyInk();
+    final pk = skyInkOf(context);
     final t = app.t;
     final r = run;
     final inPage = ph == _Ph.page && r != null;

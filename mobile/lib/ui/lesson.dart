@@ -662,7 +662,7 @@ class StageHead extends StatelessWidget {
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final pk = p.skyInk();
+    final pk = skyInkOf(context);
     final t = app.t;
     final n = math.max(1, stages.length);
     final name = stages.isEmpty ? t.lsReview : '${t.lsStepOf(at + 1, n)}, ${_nameOf(stages[at])}';
@@ -770,7 +770,7 @@ class StepBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final th = Th.of(context);
     // written on the painting: its own ink (a dark sky over a light page hid the names on the jade themes)
-    final p = th.p.skyInk();
+    final p = skyInkOf(context);
     final acc = p.fg == th.p.fg ? th.acc : p.fg;
     final t = app.t;
     final n = seals.length;

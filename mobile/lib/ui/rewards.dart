@@ -414,7 +414,7 @@ class _RewardsState extends State<RewardsScreen> {
             Text(
               t.rwNote,
               textAlign: TextAlign.center,
-              style: F.s(12.5, c: p.skyInk().soft, h: 1.4),
+              style: F.s(12.5, c: skyInkOf(context).soft, h: 1.4),
             ),
           ],
         ),

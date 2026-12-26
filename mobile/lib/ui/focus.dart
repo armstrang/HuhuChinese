@@ -87,7 +87,7 @@ class Capsule extends StatelessWidget {
     ];
     // v14 (prototype): a round mist back button, the Newsreader title with its line, trailing buttons in one
     // frosted capsule; the pickers as glass pills under it. Written on the painting
-    final pk = p.skyInk();
+    final pk = skyInkOf(context);
     return SkyZone(
       child: Compact(
         child: Column(

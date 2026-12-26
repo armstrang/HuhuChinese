@@ -146,29 +146,18 @@ class MainBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final th = Th.themeOf(context);
-    final c = color ?? th.acc;
+    final c = color ?? th.p.sky.btn;
     // v14 (prototype): a solid pill of the theme's ink colour, its own text colour on it, a soft coloured shadow
     final padding = big ? const EdgeInsets.symmetric(horizontal: 22, vertical: 17) : this.padding;
     final fontSize = big ? 17.0 : this.fontSize;
     final on = onTap != null;
-    final fg = color == null && th.acc == th.p.sky.primary ? th.p.sky.onPrimary : Pal.on(c);
+    final fg = color == null ? th.p.sky.onBtn : Pal.on(c);
     final body = Container(
       width: wide ? double.infinity : null,
       padding: padding,
       decoration: BoxDecoration(
         color: c,
         borderRadius: BorderRadius.circular(999),
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .22), width: 1)),
-        boxShadow: th.low
-            ? null
-            : sh([
-                BoxShadow(
-                  color: c.withValues(alpha: .45),
-                  offset: const Offset(0, 12),
-                  blurRadius: 24,
-                  spreadRadius: -14,
-                ),
-              ]),
       ),
       child: Row(
         mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
@@ -229,8 +218,8 @@ class GhostBtn extends StatelessWidget {
     final pad = big ? const EdgeInsets.symmetric(horizontal: 20, vertical: 16) : padding;
     final fs = big ? 16.5 : fontSize;
     final s = th.p.sky;
-    final bg = pri ? th.acc : s.pc;
-    final fg = pri ? (th.acc == s.primary ? s.onPrimary : Pal.on(th.acc)) : s.onPc;
+    final bg = pri ? s.btn : s.pc;
+    final fg = pri ? s.onBtn : s.onPc;
     final child = Row(
       mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,

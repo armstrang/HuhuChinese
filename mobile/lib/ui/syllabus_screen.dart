@@ -971,7 +971,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
                           child: Container(
                             height: 6,
                             decoration: BoxDecoration(
-                              color: passed & (1 << k) != 0 ? p.good : (k == at ? p.gold : p.skyInk().fg.withValues(alpha: .18)),
+                              color: passed & (1 << k) != 0 ? p.good : (k == at ? p.gold : skyInkOf(context).fg.withValues(alpha: .18)),
                               borderRadius: BorderRadius.circular(999),
                             ),
                           ),

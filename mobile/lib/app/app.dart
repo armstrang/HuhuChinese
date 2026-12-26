@@ -42,6 +42,7 @@ import 'rewards.dart';
 import 'runner.dart';
 import 'calm_i18n.dart';
 import 'dna_i18n.dart';
+import 'flat_i18n.dart';
 import 'map_i18n.dart';
 import 'speaking_i18n.dart';
 import 'tts_voices.dart';
@@ -62,7 +63,23 @@ late App app;
 /// screens: home, list, card, quiz, session, placement, bt, stats, soul, hskk (speaking), exam (every test), hkrun
 /// (an HSKK practice or mock test: no tab bar)
 const focusScreens = ['list', 'card', 'quiz', 'session', 'placement', 'bt'];
-const themes = ['auto', 'light', 'sore', 'dark', 'giok', 'giokm', 'black'];
+/// a theme is a colour (red or jade), a time (by itself, light, dark) and, for the dark one, true black (Josh, 27 Dec
+/// 2026). The older names stay as they were saved: 'auto', 'light', 'dark', 'black' are the red ones, 'sore' the evening
+/// kept all day.
+const themes = ['auto', 'light', 'sore', 'dark', 'giok', 'giokm', 'black', 'autob', 'giokauto', 'giokautob', 'giokb'];
+
+/// whether the theme changes by itself with the phone's dark mode and the time of day
+bool themeAuto(String t) => t == 'auto' || t == 'autob' || t == 'giokauto' || t == 'giokautob';
+bool themeJade(String t) => t.startsWith('giok');
+bool themeBlack(String t) => t == 'black' || t.endsWith('b');
+
+/// 'auto', 'light' or 'dark'
+String themeTime(String t) => themeAuto(t) ? 'auto' : (t == 'light' || t == 'sore' || t == 'giok' ? 'light' : 'dark');
+String themeOf({required bool jade, required String time, required bool black}) => switch (time) {
+  'light' => jade ? 'giok' : 'light',
+  'dark' => jade ? (black ? 'giokb' : 'giokm') : (black ? 'black' : 'dark'),
+  _ => jade ? (black ? 'giokautob' : 'giokauto') : (black ? 'autob' : 'auto'),
+};
 const fxModes = ['auto', 'low', 'full'];
 // 'auto' (guided) was dropped (Josh, Oct 2026): a saved 'auto' falls back to Recognise
 // a saved 'exam' (the quick exam, removed) and 'u' (speaking, moved to the HSKK tab in v1.4) fall back to 'm'
@@ -271,6 +288,7 @@ abstract class _AppCore extends ChangeNotifier {
   CalmCopy get calm => CalmCopy(lang);
   DnaCopy get dna => DnaCopy(lang);
   MapCopy get mapc => MapCopy(lang);
+  FlatCopy get flat => FlatCopy(lang);
 
   void setBctExam(Map<String, dynamic>? x) {
     bctExam = App.checkBctExam(x);
@@ -496,7 +514,7 @@ abstract class _AppCore extends ChangeNotifier {
         return 0;
       case 'sore':
         return 1;
-      case 'dark' || 'black' || 'giokm':
+      case 'dark' || 'black' || 'giokm' || 'giokb':
         return 2;
     }
     final h = DateTime.fromMillisecondsSinceEpoch(nowMs()).hour;
@@ -594,7 +612,7 @@ abstract class _AppCore extends ChangeNotifier {
     theme = th;
     store.set('hsk16_theme', th);
     notifyListeners();
-    toast('${t.theme}: ${L10.text(t.th[th])}');
+    toast('${t.theme}: ${flat.themeName(th)}');
   }
 
   /// visual effects: low = no blur, no glow; full = the drifting light behind everything

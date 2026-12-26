@@ -146,8 +146,8 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
       listenable: app,
       builder: (context, _) {
         final platform = WidgetsBinding.instance.platformDispatcher.platformBrightness;
-        final p = palFor(app.theme, platform, now: DateTime.fromMillisecondsSinceEpoch(app.nowMs()));
-        // v14: the theme's own ink colour is the accent in both worlds (the level keeps its colour in the HSK lens)
+        final p = palFor(app.theme, platform, now: DateTime.fromMillisecondsSinceEpoch(app.nowMs())).world(app.bctMode);
+        // one colour a world: HSK red (or jade), BCT blue
         final acc = p.sky.primary;
         final r = app.lm.realm();
         return MaterialApp(
@@ -378,7 +378,11 @@ class _ShellState extends State<Shell> {
                           child: NotificationListener<ScrollNotification>(
                             onNotification: _scrollNote,
                             child: ScreenStage(
-                              build: screenFor,
+                              build: (s) => ValueListenableBuilder<String?>(
+                                valueListenable: liveIn,
+                                builder: (_, live, child) => PaleSky(on: SkyCtl.bareOf(s) || live == s, child: child!),
+                                child: screenFor(s),
+                              ),
                               keyOf: (s) => s == 'list' || focusScreens.contains(s)
                                   ? 'f:$s'
                                   : (s == 'home' && app.bctMode ? 'home:bct' : s),
@@ -500,7 +504,7 @@ void back(BuildContext context) {
 class TabBar2 extends StatelessWidget {
   const TabBar2({super.key});
   static const tabs = ['home', 'hskk', 'exam'];
-  static const height = 62.0;
+  static const height = 54.0;
   static const lowHeight = 52.0;
   static const lowGap = 8.0;
 
@@ -521,8 +525,8 @@ class TabBar2 extends StatelessWidget {
     final p = th.p;
     final t = app.t;
     final bct = app.bctMode;
-    final names = [t.tabHsk, bct ? t.tabTalk : t.tabHskk, t.tabExam];
-    final han = ['学', bct ? '谈' : '听', '考'];
+    final names = [t.tabHsk, t.tabTalk, t.tabExam];
+    const han = ['学', '说', '考'];
     final destinations = [tabs[0], bct ? 'talk' : tabs[1], tabs[2]];
     final cur = tabOf(app.screen);
     final bottom = MediaQuery.paddingOf(context).bottom;
@@ -530,8 +534,8 @@ class TabBar2 extends StatelessWidget {
     final barW = (w - 32).clamp(0, 460).toDouble();
     final low = lowRoom(context);
     final barH = low ? lowHeight : height;
-    final gap = low ? lowGap : 14.0;
-    final on = onAccOf(th);
+    final gap = low ? lowGap : 10.0;
+    final on = p.onPick;
     return Padding(
       padding: EdgeInsets.only(bottom: bottom + gap),
       child: Center(
@@ -554,7 +558,7 @@ class TabBar2 extends StatelessWidget {
                         count: tabs.length,
                         selected: cur,
                         height: barH,
-                        padding: EdgeInsets.all(low ? 4 : 6),
+                        padding: EdgeInsets.all(low ? 4 : 5),
                         widths: (total, sel) {
                           final u = total / 3;
                           return [u, u, u];
@@ -692,41 +696,23 @@ class _SoulStampState extends State<SoulOrbButton> with TickerProviderStateMixin
     final name = bct ? BctRank.names[app.bctInfo.rank] : (r >= 0 && r < app.rn.length ? app.rn[r] : app.rn.first);
     final calm = calmOf(context);
     final size = widget.size;
-    final w = size * .87, hgt = size * .97;
+    final w = size * .93, hgt = size * .98;
     final chars = name.characters.toList();
     final fs = w * (chars.length > 2 ? .3 : .39);
     // v14: past the mortal world each realm has its own seal (飞升 turns gold once the gate is open)
     final rs = !bct && r >= 7 ? realmSealColors(r, open: app.band) : null;
-    final sealInk = rs != null ? rs[2] : (bct ? bctSealInk : const Color(0xFFFBEBDA));
+    final sealInk = rs != null ? rs[2] : cream;
     final seal = Transform.rotate(
       angle: on ? 0 : -.07,
       child: Container(
         width: w,
         height: hgt,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: bct ? bctSeal : (rs != null ? [rs[0], rs[1]] : const [Color(0xFFD14A37), Color(0xFF9A2217)]),
-          ),
+          borderRadius: BorderRadius.circular(12),
+          color: rs != null ? rs[1] : th.p.sky.ground,
           border: on
-              ? Border.all(color: th.p.sky.goldBar, width: 2)
-              : (rs != null && rs[3].a > 0
-                    ? Border.all(color: rs[3], width: 1.5)
-                    : Border.all(color: (bct ? bctSealInk : const Color(0xFFFBEBDA)).withValues(alpha: .35), width: 2)),
-          boxShadow: th.low
-              ? const []
-              : [
-                  BoxShadow(
-                    color: (bct ? bctSeal[1] : (rs != null ? rs[1] : Pal.sealRedB)).withValues(
-                      alpha: th.p.dark ? .55 : .35,
-                    ),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                    spreadRadius: -4,
-                  ),
-                ],
+              ? Border.all(color: th.p.sky.goldBar, width: 2.5)
+              : (rs != null && rs[3].a > 0 ? Border.all(color: rs[3], width: 1.5) : null),
         ),
         alignment: Alignment.center,
         padding: EdgeInsets.all(w * .07),

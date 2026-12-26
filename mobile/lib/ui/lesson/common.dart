@@ -85,7 +85,7 @@ class StepHead extends StatelessWidget {
   const StepHead(this.seal, this.title, {super.key, this.sub});
   @override
   Widget build(BuildContext context) {
-    final p = Th.of(context).p.skyInk(); // it stands on the painting
+    final p = skyInkOf(context); // it stands on the painting
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(

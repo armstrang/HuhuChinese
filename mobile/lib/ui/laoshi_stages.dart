@@ -137,7 +137,7 @@ extension _LaoshiStages on _LaoshiScreenState {
   Widget _words(BuildContext context, LaoshiSnapshot snap) {
     final th = Th.of(context);
     final p = th.p;
-    final pk = p.skyInk();
+    final pk = skyInkOf(context);
     final d = app.dna, cc = CoachCopy(app.lang), copy = LaoshiCopy(app.lang);
     final all = snap.leeches;
     if (all.isEmpty) return _calmPage(context, cc.wordsT, [HuhuSays(copy.fxFreshHeadline)]);

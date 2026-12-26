@@ -14,6 +14,7 @@ import '../app/hskk.dart' show hanSyls;
 import '../app/speech.dart' show isHan;
 import '../data/pinyin.dart' show tone;
 import '../data/words.dart';
+import 'flat.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'motion.dart';
@@ -35,7 +36,7 @@ class ScreenTitle extends StatelessWidget {
   const ScreenTitle({super.key, required this.title, this.over, this.sub, this.trailing, this.size = 28, this.brush});
   @override
   Widget build(BuildContext context) {
-    final pk = Th.of(context).p.skyInk();
+    final pk = skyInkOf(context);
     return SkyZone(
       mist: true,
       child: Row(
@@ -153,9 +154,9 @@ class GoBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
-    final bg = color ?? th.acc;
-    final on = color == null ? onAccOf(th) : Pal.on(bg);
-    final h = short ? 48.0 : 56.0;
+    final bg = color ?? th.p.sky.btn;
+    final on = color == null ? th.p.sky.onBtn : Pal.on(bg);
+    final h = short ? 48.0 : 54.0;
     final text = Text(
       label,
       maxLines: 1,
@@ -178,14 +179,6 @@ class GoBtn extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(999),
-            boxShadow: th.low ? null : sh([
-              BoxShadow(
-                color: bg.withValues(alpha: .5),
-                offset: const Offset(0, 12),
-                blurRadius: 24,
-                spreadRadius: -14,
-              ),
-            ]),
           ),
           child: Row(
             mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
@@ -325,14 +318,7 @@ class HanMark extends StatelessWidget {
   const HanMark(this.han, {super.key, this.size = 40});
   @override
   Widget build(BuildContext context) {
-    final s = Th.of(context).p.sky;
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: s.pc, borderRadius: BorderRadius.circular(size * .3)),
-      child: Text(han, textScaler: TextScaler.noScaling, style: F.s(size * .46, family: F.hz, w: FontWeight.w700, c: s.onPc, h: 1)),
-    );
+    return ExcludeSemantics(child: SizedBox(width: size, height: size, child: Center(child: FlatMark(han, size: size * .74))));
   }
 }
 
@@ -367,65 +353,46 @@ class HanTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
-    final (bg, ink) = pastelOf(p, tone);
-    final badge = Container(
-      width: short ? 30 : 34,
-      height: short ? 30 : 34,
-      decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(11)),
-      alignment: Alignment.center,
-      child: Text(
-        han,
-        textScaler: TextScaler.noScaling,
-        locale: const Locale('zh', 'CN'),
-        style: F.s(short ? 15 : 16, family: F.hz, w: FontWeight.w700, c: ink, h: 1),
-      ),
-    );
+    final icon = ExcludeSemantics(child: FlatMark(han, size: 30));
     return Press(
       onTap: () {
-        // the badge's place on screen, from the tile's (the stage flies the seal from here)
+        // the icon's place on screen, from the tile's (the stage flies it from here)
         final r = TapOrigin.fresh();
         if (r != null) {
-          final b = short ? 30.0 : 34.0;
-          final at = short
-              ? Rect.fromLTWH(r.center.dx - b / 2, r.center.dy - b / 2 - 10, b, b)
-              : Rect.fromLTWH(r.left + 12, r.center.dy - b / 2, b, b);
-          SealHop.arm(SealHop(han, p.cardC, ink, at));
+          final at = short ? Rect.fromLTWH(r.center.dx - 15, r.center.dy - 25, 30, 30) : Rect.fromLTWH(r.left + 13, r.center.dy - 15, 30, 30);
+          SealHop.arm(SealHop(han, p.cardC, p.sky.primary, at));
         }
         onTap();
       },
       scale: .96,
       ripple: 18,
-      rippleColor: ink,
+      rippleColor: p.fg,
       label: sub.isEmpty ? name : '$name, $sub',
       child: Container(
         width: short ? double.infinity : null,
-        constraints: BoxConstraints(minHeight: short ? 64 : 56),
-        padding: EdgeInsets.symmetric(horizontal: short ? 4 : 12, vertical: 6),
+        constraints: BoxConstraints(minHeight: short ? 64 : 50),
+        padding: EdgeInsets.symmetric(horizontal: short ? 4 : 13, vertical: 5),
         decoration: BoxDecoration(
-          color: bg,
+          color: p.cardC,
           borderRadius: BorderRadius.circular(18),
-          border: Border(top: BorderSide(color: p.sky.bandHi, width: 1)),
+          border: Border.all(color: p.line, width: 1),
         ),
         child: short
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  badge,
-                  const SizedBox(height: 4),
+                  icon,
+                  const SizedBox(height: 3),
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      style: F.s(12.5, w: FontWeight.w600, c: p.fg),
-                    ),
+                    child: Text(name, maxLines: 1, style: F.s(14, w: FontWeight.w600, c: p.fg, h: 1.2)),
                   ),
                 ],
               )
             : Row(
                 children: [
-                  badge,
-                  const SizedBox(width: 10),
+                  icon,
+                  const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -434,15 +401,10 @@ class HanTile extends StatelessWidget {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: Text(name, maxLines: 1, style: F.s(sub.isEmpty ? 16 : 14, w: sub.isEmpty ? FontWeight.w700 : FontWeight.w600, c: p.fg)),
+                          child: Text(name, maxLines: 1, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.25)),
                         ),
                         if (sub.isNotEmpty)
-                          Text(
-                            sub,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: F.s(12, w: FontWeight.w500, c: ink),
-                          ),
+                          Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.soft, h: 1.25)),
                       ],
                     ),
                   ),
@@ -478,7 +440,7 @@ class TileGrid extends StatelessWidget {
       child: Column(
         children: [
           for (var r = 0; r < tiles.length; r += 2) ...[
-            if (r > 0) const SizedBox(height: 8),
+            if (r > 0) const SizedBox(height: 7),
             Row(
               children: [
                 Expanded(child: tiles[r]),
@@ -578,8 +540,8 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
-    final p = widget.onSky ? th.p.skyInk() : th.p;
-    final on = onAccOf(th);
+    final p = th.p.isGround ? th.p : (th.p.paper ?? th.p);
+    final on = th.p.onPick;
     while (_keys.length < widget.items.length) {
       _keys.add(GlobalKey());
     }
@@ -607,7 +569,7 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
                 // words would stand on the bare pill until the thumb came (audit 24 Dec 2026)
                 decoration: tall || i != widget.selected
                     ? null
-                    : BoxDecoration(color: th.acc, borderRadius: BorderRadius.circular(999)),
+                    : BoxDecoration(color: th.p.pick, borderRadius: BorderRadius.circular(999)),
                 constraints: BoxConstraints(minHeight: widget.height - pad * 2, minWidth: 44),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: widget.wide ? 6 : 14),
@@ -669,16 +631,8 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
             transform: Matrix4.diagonal3Values(1 + .08 * mv, 1 - .06 * mv, 1),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: th.acc,
+                color: th.p.pick,
                 borderRadius: BorderRadius.circular(999),
-                boxShadow: sh([
-                  BoxShadow(
-                    color: th.acc.withValues(alpha: .4),
-                    offset: const Offset(0, 4),
-                    blurRadius: 10,
-                    spreadRadius: -4,
-                  ),
-                ]),
               ),
             ),
           ),
@@ -756,7 +710,6 @@ class KindCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final s = p.sky;
     return Press(
       onTap: onTap,
       scale: .95,
@@ -767,37 +720,14 @@ class KindCard extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 86),
         padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
         decoration: BoxDecoration(
-          color: on ? s.pc : p.cardC,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: on ? th.acc : p.line, width: on ? 2 : 1),
-          boxShadow: sh(
-            on
-                ? [
-                    BoxShadow(
-                      color: th.acc.withValues(alpha: .28),
-                      offset: const Offset(0, 10),
-                      blurRadius: 20,
-                      spreadRadius: -12,
-                    ),
-                  ]
-                : p.drop,
-          ),
+          color: p.cardC,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: on ? p.sky.primary : p.line, width: on ? 2 : 1),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(color: on ? th.acc : s.pc, borderRadius: BorderRadius.circular(10)),
-              alignment: Alignment.center,
-              child: Text(
-                han,
-                textScaler: TextScaler.noScaling,
-                locale: const Locale('zh', 'CN'),
-                style: F.s(17, family: F.hz, w: FontWeight.w700, c: on ? onAccOf(th) : s.onPc, h: 1),
-              ),
-            ),
+            ExcludeSemantics(child: FlatMark(han, size: 30)),
             const SizedBox(height: 7),
             Text(
               name,
@@ -931,17 +861,8 @@ class PriLens extends StatelessWidget {
     final th = Th.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: th.acc,
+        color: th.p.pick,
         borderRadius: BorderRadius.circular(999),
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .22), width: 1)),
-        boxShadow: sh([
-          BoxShadow(
-            color: th.acc.withValues(alpha: .55),
-            offset: const Offset(0, 8),
-            blurRadius: 16,
-            spreadRadius: -10,
-          ),
-        ]),
       ),
     );
   }
@@ -957,7 +878,8 @@ class RoundBtn extends StatelessWidget {
   const RoundBtn({super.key, this.icon, this.child, required this.onTap, required this.label, this.size = 44});
   @override
   Widget build(BuildContext context) {
-    final pk = Th.of(context).p.skyInk();
+    final p0 = Th.of(context).p;
+    final pk = p0.paper ?? p0;
     return SkyZone(
       mist: true,
       child: Press(
@@ -994,8 +916,8 @@ class Paper extends StatelessWidget {
   const Paper({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.fromLTRB(18, 16, 18, 16),
-    this.radius = 24,
+    this.padding = const EdgeInsets.fromLTRB(16, 14, 16, 14),
+    this.radius = 18,
   });
   @override
   Widget build(BuildContext context) => Glass(radius: radius, inner: false, padding: padding, child: child);
@@ -1009,13 +931,9 @@ class BottomPaper extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     return Container(
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .10), blurRadius: 18, offset: const Offset(0, -4))],
-      ),
+      decoration: BoxDecoration(color: p.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
       foregroundDecoration: BoxDecoration(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border(top: BorderSide(color: p.line)),
       ),
       padding: EdgeInsets.fromLTRB(18, 16, 18, MediaQuery.paddingOf(context).bottom + 18),
@@ -1049,7 +967,7 @@ class FillBar extends StatelessWidget {
                     FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: v, child: child),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: color ?? p.sky.goldBar,
+                    color: color ?? p.sky.primary,
                     borderRadius: BorderRadius.circular(height / 2),
                   ),
                 ),

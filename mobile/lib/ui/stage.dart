@@ -107,16 +107,14 @@ ui.Image? skyGround(BuildContext context, Size size, double mode, {bool bare = f
   if (size.isEmpty) return null;
   final th = Th.themeOf(context);
   final dpr = MediaQuery.devicePixelRatioOf(context);
-  final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-  final still = calm || th.low || mode != 0;
-  final key = (th.p, th.low, size, dpr, sky.world.value, sky.gate.value, sky.ex.value, sky.pull.value, sky.rise.value, still ? 0.0 : qiT.value, bare);
+  final key = (th.p, th.low, size, dpr, sky.world.value, sky.gate.value, sky.rise.value, bare);
   final slot = (mode, bare);
   final had = _grounds[slot];
   if (had != null && had.$1 == key) return had.$2;
   try {
     final rec = ui.PictureRecorder();
     final c = Canvas(rec)..scale(dpr);
-    SkyPainter(th.p, low: th.low, still: still, mode: mode, asShell: true, bare: bare).paint(c, size);
+    SkyPainter(th.p, low: th.low, still: true, mode: mode, asShell: true, bare: bare).paint(c, size);
     final pic = rec.endRecording();
     final img = pic.toImageSync((size.width * dpr).ceil(), (size.height * dpr).ceil());
     pic.dispose();

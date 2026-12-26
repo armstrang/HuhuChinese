@@ -30,7 +30,7 @@ class FirstHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
-    final pk = p.skyInk();
+    final pk = skyInkOf(context);
     final mq = MediaQuery.of(context);
     final c = app.first;
     final low = lowRoom(context);

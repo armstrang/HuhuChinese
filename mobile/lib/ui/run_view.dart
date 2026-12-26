@@ -367,7 +367,7 @@ class _LiveHead extends StatelessWidget {
     final t = app.t;
     final n = r.items.length;
     final i = math.min(r.i + 1, n);
-    final pk = Th.pal(context).skyInk();
+    final pk = skyInkOf(context);
     return SkyZone(
       child: Compact(
         child: Row(

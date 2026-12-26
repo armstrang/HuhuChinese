@@ -178,6 +178,21 @@ class OnSky extends InheritedWidget {
   bool updateShouldNotify(OnSky o) => o.on != on;
 }
 
+/// a question's page: its sky is pale on the light themes, so words on it keep the page's ink
+class PaleSky extends InheritedWidget {
+  final bool on;
+  const PaleSky({super.key, required this.on, required super.child});
+  static bool of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<PaleSky>()?.on ?? false;
+  @override
+  bool updateShouldNotify(PaleSky o) => o.on != on;
+}
+
+/// the palette of words written straight on the sky of this page
+Pal skyInkOf(BuildContext c) {
+  final p = Th.of(c).p;
+  return p.isGround || PaleSky.of(c) ? p : p.skyInk();
+}
+
 /// v14: text in here is written straight on the painting (the sky's ink: white on the jade sky); paper and frosted
 /// layers inside go back to the page's ink. [mist]: its glass is mist glass too.
 class SkyZone extends StatelessWidget {
@@ -188,7 +203,7 @@ class SkyZone extends StatelessWidget {
   Widget build(BuildContext context) {
     // the state aspect, so the copy below passes every change of the app on to what it holds
     final th = Th.of(context);
-    final p = th.p.skyInk();
+    final p = skyInkOf(context);
     Widget w = Th(p: p, acc: th.acc, rc: th.rc, low: th.low, full: th.full, fs: th.fs, tick: th.tick, child: child);
     if (mist) w = OnSky(child: w);
     return w;
@@ -212,65 +227,33 @@ class SkyNote extends StatelessWidget {
         child: Glass(
           radius: 12,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Text(text, style: style.copyWith(color: color ?? th.p.skyInk().fg)),
+          child: Text(text, style: style.copyWith(color: color ?? (th.p.paper ?? th.p).fg)),
         ),
       ),
     );
   }
 }
 
-/// Paints the v14 materials into [path] (bounds [b]); a rounded rectangle ([rr]) takes the fast paths.
-/// - paper (panel): the card colour, a hairline and a 1 px light inside the top edge
-/// - inner: a softer paper inside a card (between card and track), a faint hairline
-/// - frost: the floating layers' fill over their blur, a hairline and the top light
-/// - mist: the mist glass on the painting (Josh: "pas banget"): a thin veil and a 1 px light inside the top edge
-/// - lens: the chosen segment, raised paper
+/// Paints a material into [path] (bounds [b]); a rounded rectangle ([rr]) takes the fast paths. Flat since 27 Dec 2026:
+/// one plain colour and a hairline, no veil, no light inside the edge.
 void paintGlass(Canvas c, Path path, Rect b, Pal p, GK k, {Color? tint, bool low = false, bool rim = true, RRect? rr}) {
-  final w = b.width, h = b.height;
-  if (w <= 0 || h <= 0) return;
+  if (b.width <= 0 || b.height <= 0) return;
   void draw(Paint pt) => rr != null ? c.drawRRect(rr, pt) : c.drawPath(path, pt);
-  void clip() => rr != null ? c.clipRRect(rr) : c.clipPath(path);
-  final s = p.sky;
   final Color fill = switch (k) {
-    GK.panel => p.cardC,
     GK.inner => Color.lerp(p.cardC, p.sunk, p.dark ? .55 : .4)!,
-    GK.frost => low ? Color.alphaBlend(p.frostC.withValues(alpha: .25), p.bg).withValues(alpha: .96) : p.frostC,
-    GK.mist => low ? s.band.withValues(alpha: math.min(.82, s.band.a * 1.9)) : s.band,
     GK.lens => p.dark ? Color.lerp(p.cardC, Colors.white, .12)! : p.cardC,
+    _ => p.cardC,
   };
   final fp = Paint()..color = fill;
   draw(fp);
   if (tint != null) draw(fp..color = tint);
-  if (!rim) return;
-  final sp = Paint()..style = PaintingStyle.stroke;
-  // the hairline round paper and the floating layers (the mist glass has none)
-  if (k != GK.mist) {
-    final lineA = switch (k) {
-      GK.inner => p.dark ? .7 : .8,
-      GK.lens => p.dark ? .0 : .9,
-      _ => 1.0,
-    };
-    if (lineA > 0) {
-      draw(
-        sp
-          ..strokeWidth = 1
-          ..color = p.line.withValues(alpha: lineA),
-      );
-    }
-  }
-  // the 1 px light inside the top edge
-  final hi = switch (k) {
-    GK.mist => s.bandHi,
-    GK.frost => s.bandHi.withValues(alpha: s.bandHi.a * .9),
-    GK.lens => Colors.white.withValues(alpha: p.dark ? .14 : .9),
-    _ => Colors.white.withValues(alpha: p.dark ? .06 : .7),
-  };
-  if (hi.a > 0 && h > 6) {
-    c.save();
-    clip();
-    c.drawRect(Rect.fromLTWH(b.left, b.top, w, 1.2), Paint()..color = hi);
-    c.restore();
-  }
+  if (!rim || k == GK.mist || (k == GK.lens && p.dark)) return;
+  draw(
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = p.line,
+  );
 }
 
 /// A glass panel: fill, glow, rim, shadow. Inside another panel (or a sheet) it becomes the brighter inner glass.
@@ -333,10 +316,11 @@ class Glass extends StatelessWidget {
         : (depth == 0 && inner != true && OnSky.of(context) ? GK.mist : ((inner ?? depth > 0) ? GK.inner : GK.panel));
     Widget inside = Padding(padding: padding ?? EdgeInsets.zero, child: child);
     // paper and frosted layers on the painting are written in the page's ink again (the mist glass keeps the sky's)
-    if (p.paper != null && k != GK.mist) {
+    if (p.paper != null) {
       inside = Th(
         p: p.paper!,
-        acc: th.acc,
+        // (on the ground the accent is cream: back on paper it is the theme's own again)
+        acc: p.paper!.sky.primary,
         rc: th.rc,
         low: th.low,
         full: th.full,
@@ -344,34 +328,14 @@ class Glass extends StatelessWidget {
         tick: th.tick,
         child: OnSky(on: false, child: inside),
       );
-    } else if (k != GK.mist && OnSky.of(context)) {
+    } else if (OnSky.of(context)) {
       inside = OnSky(on: false, child: inside);
     }
     Widget box = CustomPaint(
       painter: _GlassPainter(p.paper ?? p, k, br, color, th.low, rim, solid),
       child: GlassDepth(d: depth + 1, child: inside),
     );
-    if ((frost || k == GK.mist) && !th.low) {
-      // the floating layers of a screen (tab bar, header, sheets) share one backdrop read (BackdropGroup in MaterialApp)
-      final sg = k == GK.mist ? 14.0 : 16.0;
-      final grouped = BackdropGroup.of(context) != null;
-      final inner = box;
-      box = ClipRRect(
-        borderRadius: br,
-        // the shell's own bar keeps its blur through page moves, but rests it while a page scrolls under it
-        child: ValueListenableBuilder<bool>(
-          valueListenable: steady ? scrolling : blurOn,
-          child: inner,
-          builder: (c, v, child) => _Frost(on: steady ? !v : v, sigma: sg, grouped: grouped, child: child!),
-        ),
-      );
-    }
-    final shd =
-        shadow ??
-        (k == GK.mist || (th.low && frost)
-            ? const <BoxShadow>[]
-            : (k == GK.inner ? p.dropIn : (k == GK.frost ? _frostDrop(p) : p.drop)));
-    final list = sh(shd);
+    final list = sh(shadow ?? const <BoxShadow>[]);
     return SizedBox(
       width: width,
       height: height,
@@ -384,15 +348,6 @@ class Glass extends StatelessWidget {
     );
   }
 }
-
-List<BoxShadow> _frostDrop(Pal p) => [
-  BoxShadow(
-    color: p.sky.shadow.withValues(alpha: p.sky.shadow.a * .8),
-    offset: const Offset(0, 18),
-    blurRadius: 36,
-    spreadRadius: -20,
-  ),
-];
 
 class _GlassPainter extends CustomPainter {
   final Pal p;
@@ -706,55 +661,6 @@ class _ReachBox extends RenderProxyBox {
   }
 }
 
-/// a backdrop blur that rests at once and comes back over 220 ms (its strength grows from nothing): a blur that just
-/// switches on reads as a blink
-class _Frost extends StatefulWidget {
-  final bool on, grouped;
-  final double sigma;
-  final Widget child;
-  const _Frost({required this.on, required this.sigma, required this.grouped, required this.child});
-  @override
-  State<_Frost> createState() => _FrostState();
-}
-
-class _FrostState extends State<_Frost> with SingleTickerProviderStateMixin {
-  late final _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 220), value: widget.on ? 1 : 0);
-
-  @override
-  void didUpdateWidget(_Frost o) {
-    super.didUpdateWidget(o);
-    if (widget.on == o.on) return;
-    if (!widget.on) {
-      _a.value = 0;
-    } else if (calmOf(context)) {
-      _a.value = 1;
-    } else {
-      _a.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _a.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _a,
-    child: widget.child,
-    builder: (c, child) {
-      final v = Curves.easeOut.transform(_a.value);
-      final sg = widget.sigma * v;
-      final f = ui.ImageFilter.blur(sigmaX: sg, sigmaY: sg, tileMode: TileMode.clamp);
-      final on = v > .02;
-      return widget.grouped
-          ? BackdropFilter.grouped(filter: f, enabled: on, child: child!)
-          : BackdropFilter(filter: f, enabled: on, child: child!);
-    },
-  );
-}
-
 /// the ink ripple of a [Press]: a circle of the content's colour grows from the finger and fades (550 ms)
 class _RippleLayer extends StatelessWidget {
   final _PressState press;
@@ -821,9 +727,10 @@ class Dot extends StatelessWidget {
 /// app-wide: the current palette. Auto follows the phone's dark mode, and in light mode the time of day (v14: morning
 /// 05–15, afternoon 15–18, night after that).
 Pal palFor(String theme, Brightness platform, {DateTime? now}) {
-  if (theme != 'auto') return Pal.byKey(theme);
-  if (platform == Brightness.dark) return Pal.darkP;
-  return Pal.byKey(autoThemeAt(now ?? DateTime.now()));
+  if (!themeAuto(theme)) return Pal.byKey(theme);
+  final at = platform == Brightness.dark ? 'dark' : autoThemeAt(now ?? DateTime.now());
+  if (at == 'dark') return Pal.byKey(themeOf(jade: themeJade(theme), time: 'dark', black: themeBlack(theme)));
+  return Pal.byKey(themeJade(theme) ? 'giok' : at);
 }
 
 /// the theme the time of day picks: pagi (light) 05–15, sore 15–18, malam (dark) otherwise

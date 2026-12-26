@@ -7,13 +7,15 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
+import 'flat.dart';
 import 'focus.dart' show Capsule;
 import 'glass.dart';
 import 'huhu_art.dart';
 import 'icons.dart';
 import 'kit.dart';
-import 'live.dart' show PaperLight;
+import 'live.dart' show lowRoom;
 import 'theme.dart';
+import 'widgets.dart' show textFits;
 
 /// Huhu in his round window
 class HuhuFace extends StatelessWidget {
@@ -33,23 +35,249 @@ class HuhuFace extends StatelessWidget {
   );
 }
 
-/// words that stand on the painting: a soft light of paper behind them. Where the sky is dark over a light page a light
-/// would look like a cloud, so there they get a paper of their own
+/// what a page says first: [CalmPage] lays it on the world's ground
+abstract interface class GroundPart {}
+
+/// everything inside is written on the ground: white words, cream buttons and bars
+class GroundZone extends StatelessWidget {
+  final Widget child;
+  const GroundZone({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    final th = Th.of(context);
+    return Th(
+      p: th.p.onGround(),
+      acc: cream,
+      rc: th.rc,
+      low: th.low,
+      full: th.full,
+      fs: th.fs,
+      tick: th.tick,
+      child: OnSky(on: false, child: child),
+    );
+  }
+}
+
+/// a part of a page with its own colours: on the ground inside a [CalmPage], else a card of the ground's colour
+class Ground extends StatelessWidget implements GroundPart {
+  final Widget child;
+  final EdgeInsets padding;
+  const Ground({super.key, required this.child, this.padding = const EdgeInsets.fromLTRB(20, 20, 20, 20)});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    if (p.isGround) return child;
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(color: p.sky.ground, borderRadius: BorderRadius.circular(22)),
+      child: GroundZone(child: child),
+    );
+  }
+}
+
+/// the scenery at the head of a page, painted under [child] and scrolling with it: the sky, the hills or the town with
+/// their feet at the child's lower edge
+class SceneHead extends StatelessWidget {
+  final Widget child;
+  const SceneHead({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.themePal(context);
+    return CustomPaint(painter: _SceneP(p.paper ?? p), child: child);
+  }
+}
+
+class _SceneP extends CustomPainter {
+  final Pal p;
+  _SceneP(this.p);
+  @override
+  void paint(Canvas c, Size z) {
+    final f = p.flat, y = z.height;
+    c.save();
+    c.clipRect(Rect.fromLTWH(0, 0, z.width, y + 1));
+    c.drawRect(
+      Rect.fromLTWH(0, 0, z.width, y + 1),
+      Paint()
+        ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: f.skyLow, stops: const [0, .42, .74, 1])
+            .createShader(Rect.fromLTWH(0, 0, z.width, y)),
+    );
+    if (p.dark) {
+      for (final (x, sy) in const [(.12, .30), (.34, .18), (.52, .44), (.71, .24), (.90, .40)]) {
+        c.drawCircle(Offset(z.width * x, y * sy), 1, Paint()..color = const Color(0x8CFFFFFF));
+      }
+    }
+    horizon(c, p, y + 6, z.width, bct: p.sky.bct);
+    c.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SceneP o) => o.p != p;
+}
+
+/// the top of a ground or a page: one wave across the screen, [color] below it
+class WaveTop extends StatelessWidget {
+  final Color color;
+  final Widget child;
+  const WaveTop({super.key, required this.color, required this.child});
+  @override
+  Widget build(BuildContext context) => CustomPaint(painter: _WaveP(color), child: child);
+}
+
+class _WaveP extends CustomPainter {
+  final Color c;
+  _WaveP(this.c);
+  @override
+  void paint(Canvas canvas, Size z) {
+    // (it reaches up over the hills' feet)
+    canvas.drawPath(groundWave(-2, z.width, z.height + 1), Paint()..color = c);
+  }
+
+  @override
+  bool shouldRepaint(_WaveP o) => o.c != c;
+}
+
+/// a page's scroll: scenery with [head] on it, then the ground with [ground], then a sheet of paper with [children];
+/// without a ground the paper itself comes up in a wave
+class ScenePage extends StatelessWidget {
+  final Widget head;
+  final Widget? ground;
+  final String? mark;
+  final List<Widget> children;
+  final ScrollController? controller;
+  final double end, gap;
+
+  /// the content's side margin (a wide screen: the column stays narrow)
+  final double? side;
+  const ScenePage({
+    super.key,
+    required this.head,
+    this.ground,
+    this.mark,
+    required this.children,
+    this.controller,
+    this.end = 24,
+    this.gap = 50,
+    this.side,
+  });
+
+  static double sideOf(BuildContext context) => math.max(14.0, (MediaQuery.sizeOf(context).width - 640) / 2);
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final p = Th.pal(context);
+    final sd = side ?? sideOf(context);
+    final low = lowRoom(context);
+    final g = low ? gap * .5 : gap;
+    Widget body = Padding(
+      padding: EdgeInsets.fromLTRB(sd, ground == null ? 4 : 14, sd, end),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    );
+    if (ground != null) {
+      body = DecoratedBox(
+        decoration: BoxDecoration(color: p.sky.ground),
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: p.bg, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+          child: body,
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (c, bc) => SingleChildScrollView(
+        controller: controller,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: bc.maxHeight.isFinite ? bc.maxHeight : 0),
+          child: ColoredBox(
+            color: p.bg,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SceneHead(
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Padding(padding: EdgeInsets.fromLTRB(sd, mq.padding.top + 10, sd, g), child: head),
+                      if (mark != null && !low) Positioned(right: sd + 8, bottom: -9, child: PlaceMark(mark!)),
+                    ],
+                  ),
+                ),
+                if (ground != null)
+                  WaveTop(
+                    color: p.sky.ground,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(sd + 6, 24, sd + 6, 20),
+                      child: GroundZone(child: SizedBox(width: double.infinity, child: ground)),
+                    ),
+                  ),
+                if (ground == null) WaveTop(color: p.bg, child: body) else body,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// the main button and a smaller second one beside it, three parts to one (Josh: "porsinya 75:25"); a second label too
+/// long for its part becomes a quiet line under the button
+class TwoBtn extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap, onSecond;
+  final String? second;
+  final FShape? icon;
+  const TwoBtn({super.key, required this.label, required this.onTap, this.second, this.onSecond, this.icon});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    final main = GoBtn(label: label, wide: true, short: true, onTap: onTap);
+    final s2 = second;
+    if (s2 == null) return main;
+    final st = F.s(16, w: FontWeight.w700, c: p.sky.onPc);
+    final w = MediaQuery.sizeOf(context).width;
+    if (!textFits(context, s2, st, math.min(w * .30, 130) - (icon == null ? 0 : 28))) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [main, QuietLink(s2, onTap: onSecond)]);
+    }
+    return Row(
+      children: [
+        Expanded(child: main),
+        const SizedBox(width: 9),
+        Press(
+          onTap: onSecond,
+          scale: .955,
+          label: s2,
+          child: Container(
+            height: 48,
+            constraints: BoxConstraints(minWidth: math.min(w, 640) * .215),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[FlatIcon(icon!, size: 22), const SizedBox(width: 6)],
+                Text(s2, maxLines: 1, style: st),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// words that need a paper of their own among other things
 class SkyBlock extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
   const SkyBlock({super.key, required this.child, this.padding = const EdgeInsets.fromLTRB(4, 14, 4, 18)});
   @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    if (p.skyInk().fg.computeLuminance() > .5 && !p.dark) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Paper(padding: const EdgeInsets.fromLTRB(20, 18, 20, 18), child: child),
-      );
-    }
-    return CustomPaint(painter: PaperLight(p.bg), child: Padding(padding: padding, child: child));
-  }
+  Widget build(BuildContext context) => Th.pal(context).isGround
+      ? child
+      : Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Paper(padding: const EdgeInsets.fromLTRB(18, 16, 18, 16), child: child),
+        );
 }
 
 /// the page's ground coming up over the painting, from [from] to [to] dp
@@ -104,7 +332,11 @@ class CalmPage extends StatelessWidget {
 
   /// no head (the caller has one)
   final bool bare;
+
+  /// the building that marks this page (one of the map's 13)
+  final String? mark;
   const CalmPage({
+    this.mark,
     super.key,
     required this.title,
     this.onBack,
@@ -117,19 +349,42 @@ class CalmPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
-    final side = math.max(16.0, (mq.size.width - 640) / 2);
+    var kids = children;
+    Widget? says, first;
+    if (kids.isNotEmpty && kids.first is HuhuSays) {
+      says = kids.first;
+      kids = kids.sublist(1);
+    }
+    if (kids.isNotEmpty && kids.first is GroundPart) {
+      first = kids.first;
+      kids = kids.sublist(1);
+    }
+    // the page's button stands with what the page says
+    final act = bottom;
+    final up = first != null && act is BottomAct;
+    if (up) {
+      first = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [first, const SizedBox(height: 14), TwoBtn(label: act.label, onTap: act.onTap, second: act.link, onSecond: act.onLink)],
+      );
+    }
+    final foot = up ? null : bottom;
     return BottomRoom(
-      bottom: bottom,
-      child: SingleChildScrollView(
+      bottom: foot,
+      child: ScenePage(
         controller: controller,
-        padding: EdgeInsets.fromLTRB(side, bare ? 8 : mq.padding.top + 10, side, bottom == null ? mq.padding.bottom + 98 : 24),
-        child: Column(
+        mark: mark,
+        gap: says != null ? 34 : 50,
+        head: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!bare) ...[Capsule(title: title, onBack: onBack, trailing: trailing), const SizedBox(height: 12)],
-            ...children,
+            if (bare) const SizedBox(height: 8) else Capsule(title: title, onBack: onBack, trailing: trailing),
+            if (says != null) ...[const SizedBox(height: 10), says],
           ],
         ),
+        ground: first,
+        end: foot == null ? mq.padding.bottom + 98 : 24,
+        children: kids,
       ),
     );
   }
@@ -197,7 +452,6 @@ class BottomRoom extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               color: p.bg,
-              boxShadow: [BoxShadow(color: p.bg, blurRadius: 16, spreadRadius: 6, offset: const Offset(0, -6))],
             ),
             child: Padding(
               padding: EdgeInsets.fromLTRB(side, 4, side, mq.padding.bottom + (tabs ? 96 : 14)),
@@ -227,17 +481,18 @@ class BottomAct extends StatelessWidget {
 }
 
 /// what the page says, large, straight on the painting (a soft light of paper keeps it readable)
-class SkySay extends StatelessWidget {
+class SkySay extends StatelessWidget implements GroundPart {
   final String text;
   final String? sub, over;
   final TextAlign align;
   const SkySay(this.text, {super.key, this.sub, this.over, this.align = TextAlign.start});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Ground(child: Builder(builder: _body));
+
+  Widget _body(BuildContext context) {
     final p = Th.pal(context);
     final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
-    return SkyBlock(
-      child: SizedBox(
+    return SizedBox(
         width: double.infinity,
         child: Column(
           crossAxisAlignment: align == TextAlign.center ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
@@ -245,24 +500,23 @@ class SkySay extends StatelessWidget {
             if (over != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: Text(over!, textAlign: align, style: F.s(17, c: p.soft)),
+                child: Text(over!, textAlign: align, style: F.s(14, w: FontWeight.w600, c: p.soft)),
               ),
             Semantics(
               header: true,
               child: Text(
                 text,
                 textAlign: align,
-                style: F.s(big ? 25 : 35, w: FontWeight.w800, c: p.fg, h: 1.14, ls: -.5),
+                style: F.s(big || text.length > 34 ? 25 : 35, w: FontWeight.w700, c: p.fg, h: 1.16, ls: -.5),
               ),
             ),
             if (sub != null)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(sub!, textAlign: align, style: F.s(17, c: p.soft, h: 1.4)),
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(sub!, textAlign: align, style: F.s(16, c: p.soft, h: 1.4)),
               ),
           ],
         ),
-      ),
     );
   }
 }
@@ -272,26 +526,25 @@ class HuhuSays extends StatelessWidget {
   final String text;
   const HuhuSays(this.text, {super.key});
   @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    return SkyBlock(
-      padding: const EdgeInsets.fromLTRB(0, 4, 0, 16),
-      child: SizedBox(
-        child: Row(
-          children: [
-            const HuhuFace(72),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(text, style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.28, ls: -.2)),
-              ),
+  Widget build(BuildContext context) => Row(
+    children: [
+      const HuhuFace(68),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Glass(
+          radius: 18,
+          inner: false,
+          padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+          child: Builder(
+            builder: (c) => Semantics(
+              header: true,
+              child: Text(text, style: F.s(17, w: FontWeight.w700, c: Th.pal(c).fg, h: 1.3)),
             ),
-          ],
+          ),
         ),
       ),
-    );
-  }
+    ],
+  );
 }
 
 /// a section's name between cards
@@ -300,8 +553,8 @@ class CalmH extends StatelessWidget {
   const CalmH(this.text, {super.key});
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(6, 22, 6, 10),
-    child: Semantics(header: true, child: Text(text, style: F.s(20, w: FontWeight.w800, c: Th.pal(context).fg))),
+    padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
+    child: Semantics(header: true, child: Text(text, style: F.s(17, w: FontWeight.w700, c: Th.pal(context).fg))),
   );
 }
 
@@ -316,12 +569,12 @@ class CalmList extends StatelessWidget {
     return Paper(
       padding: EdgeInsets.zero,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (i, w) in rows.indexed) ...[
-              if (i > 0) Padding(padding: EdgeInsets.only(left: indent ? 68 : 20), child: Container(height: 1, color: p.line)),
+              if (i > 0) Padding(padding: EdgeInsets.only(left: indent ? 58 : 16), child: Container(height: 1, color: p.line)),
               w,
             ],
           ],
@@ -358,28 +611,14 @@ class CalmRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
-    final (bg, ink) = tone ?? (p.sky.pc, p.sky.onPc);
     final row = Container(
-      constraints: const BoxConstraints(minHeight: 60),
-      padding: EdgeInsets.fromLTRB(han == null ? 20 : 14, 11, 16, 11),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: EdgeInsets.fromLTRB(han == null ? 16 : 14, 9, 14, 9),
       child: Row(
         children: [
           if (han != null) ...[
-            ExcludeSemantics(
-              child: Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
-                child: Text(
-                  han!,
-                  textScaler: TextScaler.noScaling,
-                  locale: const Locale('zh', 'CN'),
-                  style: F.s(20, family: F.hz, w: FontWeight.w700, c: ink, h: 1.1),
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
+            ExcludeSemantics(child: FlatMark(han!)),
+            const SizedBox(width: 12),
           ],
           Expanded(
             child: Column(
@@ -388,7 +627,7 @@ class CalmRow extends StatelessWidget {
               children: [
                 hanTitle
                     ? Text(title, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.35))
-                    : Text(title, style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.3)),
+                    : Text(title, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.3)),
                 if (sub != null) Text(sub!, style: F.s(14, c: p.soft, h: 1.35)),
               ],
             ),
@@ -425,8 +664,7 @@ class PickRow extends StatelessWidget {
   const PickRow({super.key, required this.han, required this.title, required this.sub, required this.on, required this.onTap});
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
+    final p = Th.pal(context);
     return Press(
       onTap: onTap,
       scale: .985,
@@ -441,10 +679,10 @@ class PickRow extends StatelessWidget {
           height: 26,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: on ? th.acc : null,
+            color: on ? p.pick : null,
             border: on ? null : Border.all(color: p.soft.withValues(alpha: .7), width: 1.6),
           ),
-          child: on ? Center(child: Icon2(I.check, size: 15, color: p.onAcc, width: 3)) : null,
+          child: on ? Center(child: Icon2(I.check, size: 15, color: p.onPick, width: 3)) : null,
         ),
       ),
     );
@@ -464,20 +702,18 @@ class QuietLine extends StatelessWidget {
 }
 
 /// the result of a test: one large number, the verdict, a bar with the line to cross
-class ScoreHero extends StatelessWidget {
+class ScoreHero extends StatelessWidget implements GroundPart {
   final int value, max;
   final int? cut;
   final String? cutLabel, verdict, sub;
   final bool? good;
   const ScoreHero({super.key, required this.value, required this.max, this.cut, this.cutLabel, this.verdict, this.sub, this.good});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Ground(child: Builder(builder: _body));
+
+  Widget _body(BuildContext context) {
     final p = Th.pal(context);
-    final c = good == false ? p.sky.primary : p.good;
-    return SkyBlock(
-      padding: const EdgeInsets.fromLTRB(4, 6, 4, 18),
-      child: SizedBox(
-        child: Column(
+    return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             MergeSemantics(
@@ -487,7 +723,7 @@ class ScoreHero extends StatelessWidget {
                   Text(
                     '$value',
                     textScaler: TextScaler.noScaling,
-                    style: F.s(80, w: FontWeight.w800, c: p.fg, h: .98, ls: -3, feat: F.tab),
+                    style: F.s(72, w: FontWeight.w700, c: p.fg, h: .98, ls: -3, feat: F.tab),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -497,7 +733,7 @@ class ScoreHero extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           if (verdict != null)
-                            Text(verdict!, textAlign: TextAlign.right, style: F.s(20, w: FontWeight.w800, c: good == null ? p.fg : c, h: 1.2)),
+                            Text(verdict!, textAlign: TextAlign.right, style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.2)),
                           if (sub != null) Text(sub!, textAlign: TextAlign.right, style: F.s(16, c: p.soft, h: 1.3)),
                         ],
                       ),
@@ -507,11 +743,9 @@ class ScoreHero extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            CutBar(value: value / math.max(1, max), cut: cut == null ? null : cut! / math.max(1, max), label: cutLabel, color: c),
+            CutBar(value: value / math.max(1, max), cut: cut == null ? null : cut! / math.max(1, max), label: cutLabel, color: cream),
           ],
-        ),
-      ),
-    );
+        );
   }
 }
 
