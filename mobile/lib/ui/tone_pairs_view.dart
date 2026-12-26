@@ -46,6 +46,7 @@ class _TonePairsState extends State<TonePairsView> {
             app.t.tpSub,
             run == null ? null : _leave,
             ended: run != null,
+            hero: run == null ? null : ScoreHero(value: right, max: run!.length, verdict: app.dna.outOf(run!.length)),
             start: run == null || _weakNow.isEmpty ? (run == null ? app.t.earGo : app.t.earAgain) : app.t.tpWeakNow,
             onStart: app.canSpeak() && tp.available(widget.upTo).isNotEmpty ? _start : null,
           ),
@@ -252,12 +253,10 @@ class _TonePairsState extends State<TonePairsView> {
 
   Widget _end(BuildContext context) {
     final t = app.t, d = app.dna;
-    final n = run!.length;
     final weak = _weakNow;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ScoreHero(value: right, max: n, verdict: d.outOf(n)),
         LaoshiAdvice(
           head: weak.isEmpty ? d.headAll : d.headOpen(pairMa(weak.first)),
           items: [

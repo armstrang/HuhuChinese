@@ -337,3 +337,32 @@ class _PlaceP extends CustomPainter {
   @override
   bool shouldRepaint(_PlaceP o) => o.kind != kind || o.cols[0] != cols[0] || o.cols[1] != cols[1];
 }
+
+/// one of the map's buildings in front of its sun: the picture of a page that tells something
+class SunPlace extends StatelessWidget {
+  final String kind;
+  final double size;
+  const SunPlace(this.kind, {super.key, this.size = 150});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.themePal(context);
+    return ExcludeSemantics(child: CustomPaint(size: Size(size, size), painter: _SunP(kind, p.paper ?? p)));
+  }
+}
+
+class _SunP extends CustomPainter {
+  final String kind;
+  final Pal p;
+  _SunP(this.kind, this.p);
+  @override
+  void paint(Canvas c, Size z) {
+    final f = p.flat, o = Offset(z.width / 2, z.height / 2), r = z.width / 2;
+    c
+      ..drawCircle(o, r, Paint()..color = f.ball.withValues(alpha: f.ring))
+      ..drawCircle(o, r * .86, Paint()..color = f.ball);
+    drawPlace(c, kind, o.dx, o.dy + r * .52, r * 1.24 / 64, placeCols(p, p.sky.bct));
+  }
+
+  @override
+  bool shouldRepaint(_SunP o) => o.kind != kind || !identical(o.p, p);
+}

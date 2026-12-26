@@ -9,7 +9,6 @@ import 'package:xueci/engine/js.dart';
 import 'package:xueci/ui/dikte_view.dart' show dikteSeed;
 import 'package:xueci/ui/ear_screen.dart' show earMode;
 import 'package:xueci/ui/glass.dart';
-import 'package:xueci/ui/qi.dart';
 import 'package:xueci/ui/shell.dart' show XueCiApp;
 import 'package:xueci/ui/tone_pairs_view.dart' show pairLabel;
 
@@ -175,7 +174,6 @@ void main() {
     ]) {
       testWidgets('contrast $theme $name', (t) async {
         await boot(t, theme, mode);
-        qiOn = false;
         t.view.physicalSize = const Size(412, 1400);
         t.view.devicePixelRatio = 1;
         app.go('ear');

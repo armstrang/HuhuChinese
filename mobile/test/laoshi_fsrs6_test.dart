@@ -18,7 +18,6 @@ import 'package:xueci/data/words.dart';
 import 'package:xueci/engine/fsrs.dart' as fsrs;
 import 'package:xueci/engine/learn.dart';
 import 'package:xueci/ui/glass.dart';
-import 'package:xueci/ui/qi.dart' show qiOn;
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
@@ -135,7 +134,6 @@ void main() {
   group('LaoshiEngine logic & UI widget flow', () {
     setUpAll(() async {
       noBlur = true;
-      qiOn = false;
       await loadFonts();
     });
 

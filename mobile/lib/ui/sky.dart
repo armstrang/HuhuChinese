@@ -66,7 +66,10 @@ final sky = SkyCtl();
 class PaintedSky extends StatelessWidget {
   /// whether Home shows: only there the painting stirs
   final bool live;
-  const PaintedSky({super.key, this.live = true});
+
+  /// the pale, taller sky of a page with one question (a page of its own over the app)
+  final bool ask;
+  const PaintedSky({super.key, this.live = true, this.ask = false});
   @override
   Widget build(BuildContext context) {
     final th = Th.themeOf(context);
@@ -77,7 +80,9 @@ class PaintedSky extends StatelessWidget {
     return IgnorePointer(
       child: RepaintBoundary(
         child: CustomPaint(
-          painter: SkyPainter(th.p, low: th.low, still: calm || th.low || !live),
+          painter: ask
+              ? SkyPainter(th.p, low: th.low, still: true, mode: 1, asShell: true, bare: true)
+              : SkyPainter(th.p, low: th.low, still: calm || th.low || !live),
           size: Size.infinite,
           isComplex: true,
           willChange: true,

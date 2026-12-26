@@ -21,7 +21,6 @@ import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/home14.dart' show WorldSwitch;
 import 'package:xueci/ui/backup_sheet.dart';
 import 'package:xueci/ui/bct_study.dart' show bctStudySeed;
-import 'package:xueci/ui/qi.dart' show qiOn, qiT;
 import 'package:xueci/ui/settings.dart';
 import 'package:xueci/ui/share.dart';
 import 'package:xueci/ui/shell.dart';
@@ -99,13 +98,7 @@ Future<void> shot(
 }
 
 void freezeBctBackground() {
-  final effectsWereOn = qiOn;
-  final previousTime = qiT.value;
-  qiOn = false;
-  qiT.value = 0;
   addTearDown(() {
-    qiT.value = previousTime;
-    qiOn = effectsWereOn;
   });
 }
 

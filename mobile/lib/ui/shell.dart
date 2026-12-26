@@ -37,7 +37,6 @@ import 'live.dart';
 import 'laoshi.dart';
 import 'lens.dart';
 import 'memory_fit.dart';
-import 'qi.dart';
 import 'screens.dart';
 import 'gate_rite.dart' show realmSealColors;
 import 'motion.dart';
@@ -310,13 +309,11 @@ class _ShellState extends State<Shell> {
         (!sky.gating.value && sky.gate.target != gTarget) ||
         prevWorld != wTarget;
     if (needsSkySync) {
-      final sweepDark = th.p.dark;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         if (s != prevShown) {
           final closing = prevShown != null && rootIndex(prevShown) < 0;
           final tabMove = prevShown != null && rootIndex(prevShown) >= 0 && rootIndex(s) >= 0;
-          if (tabMove && !_splash) qiSweep(sweepDark ? Colors.white : const Color(0xff1b1d27));
           final mode = SkyCtl.modeOf(s);
           sky.bare.value = SkyCtl.bareOf(s) || liveOn(s);
           final opening = !closing && rootIndex(s) < 0 && !calm;
@@ -355,12 +352,6 @@ class _ShellState extends State<Shell> {
             children: [
               // v14: the painted sky, tall on Home and low elsewhere, fading into the page
               const Positioned.fill(child: _SkyHost()),
-              // qi in the air: on Home (v14 · tinta: only there, so other screens draw nothing behind them) and as
-              // storm clouds during a tribulation; never in an HSK simulation
-              // (the slot is always there: a missing child would shift the stage below and rebuild it)
-              Positioned.fill(
-                child: !app.inExam && (s == 'home' || s == 'bt') ? QiField(storm: s == 'bt') : const SizedBox.shrink(),
-              ),
               // v14: the stage (swipes between the tab screens, pages that grow out of their buttons); it steps aside
               // while the gate's rite shows the sky alone
               // (round 2: the stage alone makes room for the keyboard, so fields stay in view and the sky stays still)
@@ -421,7 +412,6 @@ class _ShellState extends State<Shell> {
                 bottom: toastOnTop() || toastOnSky(context) ? null : 0,
                 child: const _Gated(child: RepaintBoundary(child: ToastHost())),
               ),
-              const Positioned.fill(child: QiOver()),
               // HSK ↔ BCT: the mist wall over everything
               const Positioned.fill(child: WorldShiftLayer()),
               const Positioned.fill(child: HuhuTourOverlay()),

@@ -14,7 +14,6 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/talk/dialog.dart' show lateDelivery;
 import 'package:xueci/ui/fx.dart' show watchFramesInTests;
 import 'package:xueci/ui/glass.dart' show noBlur;
-import 'package:xueci/ui/qi.dart' show qiOn;
 import 'package:xueci/ui/shell.dart' show XueCiApp, ToastHost;
 import 'package:xueci/ui/talk.dart' show talkScenarioOverride, talkSeed, talkListen;
 import 'package:xueci/ui/toast_floor.dart';
@@ -81,7 +80,6 @@ Rect? _toastRect(WidgetTester t) {
 void main() {
   setUpAll(() async {
     noBlur = true;
-    qiOn = false;
     await loadFonts();
   });
 

@@ -144,6 +144,23 @@ class RestPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
     final full = MediaQuery.sizeOf(context).width;
+    final first = top.firstOrNull;
+    if (first is GroundPart) {
+      return SizedBox(
+        height: room,
+        child: LayoutBuilder(
+          builder: (context, box) => OverflowBox(
+            minWidth: full,
+            maxWidth: full,
+            child: GroundScroll(
+              side: math.max(0.0, (full - box.maxWidth) / 2),
+              ground: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [first!, const SizedBox(height: 6), ...low]),
+              children: top.sublist(1),
+            ),
+          ),
+        ),
+      );
+    }
     return SizedBox(
       height: room,
       child: LayoutBuilder(

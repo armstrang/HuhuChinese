@@ -9,14 +9,13 @@ import 'package:xueci/ui/flight.dart';
 import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/kit.dart' show SegPill;
 import 'package:xueci/ui/motion.dart';
-import 'package:xueci/ui/qi.dart' show qiOn;
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/orb.dart';
 import 'package:xueci/ui/sky.dart';
 import 'package:xueci/ui/splash.dart' show splashReplay, splashPlaying;
 import 'package:xueci/ui/theme.dart';
 import 'package:xueci/ui/bct_tower.dart';
-import 'package:xueci/ui/laoshi.dart' show LaoshiSign;
+import 'package:xueci/ui/home_scene.dart' show HuhuBubble;
 import 'package:xueci/ui/niaga.dart';
 import 'package:xueci/data/bct_topics.dart';
 import 'package:xueci/ui/hskk.dart' show hskkHubMode;
@@ -42,7 +41,6 @@ Future<void> v14shot(WidgetTester t, String name, {Size size = const Size(412, 8
 void main() {
   setUpAll(() async {
     noBlur = true;
-    qiOn = false;
     await loadFonts();
   });
 
@@ -387,7 +385,7 @@ void main() {
     // the building is Laoshi Huhu's (a message under the world switch may lie over his sign for a moment)
     app.toastV.value = null;
     await t.pump(const Duration(milliseconds: 500));
-    await t.tap(find.byType(LaoshiSign).last);
+    await t.tap(find.byType(HuhuBubble).last);
     for (var i = 0; i < 20; i++) {
       await t.pump(const Duration(milliseconds: 50));
     }

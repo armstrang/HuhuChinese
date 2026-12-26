@@ -21,17 +21,17 @@ import '../app/speaking_i18n.dart';
 import '../i18n/l10.dart';
 import 'calm_kit.dart';
 import 'focus.dart' show backFrom;
+import 'flat.dart' show Pig, groundWave, horizon;
+import 'flat_shapes.g.dart' show FI;
 import 'glass.dart';
 import 'kit.dart';
 import 'sky.dart';
 import 'motion.dart';
-import 'home.dart' show Incense;
 import 'icons.dart';
 import 'backup_sheet.dart';
 import 'sheet.dart';
 import 'rewards.dart' show RwBadge;
 import 'splash.dart' show splashReplay;
-import 'stage.dart' show NoPager;
 import 'start_queue.dart' show startAsk;
 import 'stats.dart' show openResearch;
 import 'theme.dart';
@@ -198,19 +198,8 @@ class _SettingsState extends State<SettingsScreen> {
       title: t.setT,
       onBack: () => backFrom(context),
       children: [
-        SkyBlock(
-          padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
-                child: Semantics(header: true, child: Text(t.theme, style: F.s(16, w: FontWeight.w700, c: p.soft))),
-              ),
-              const ThemeSwatches(),
-            ],
-          ),
-        ),
+        CalmH(t.theme),
+        const Paper(padding: EdgeInsets.fromLTRB(12, 12, 12, 12), child: ThemeSwatches()),
         _SetGroup(t.setStudy, [
           _SetRow(d.sGoal, value: _goal(), onTap: () => app.openGoal?.call(context, false)),
           _SetRow(d.sLang, value: t.name, onTap: () => _langSheet(context)),
@@ -748,93 +737,59 @@ void openStreak(BuildContext context) {
     final wd = lm.weekday(today);
     final start = today - wd - 28;
     final best = bestRun(days);
+    // practised = the page's ground with white numbers; a rest day = a ring; today = a ring in ink
     Widget cell(String cls, {bool now = false, String text = '', double size = 0}) {
       final done = cls == 'done', rest = cls == 'rest', fut = cls == 'fut';
-      return Opacity(
-        opacity: fut ? .35 : 1,
-        child: Container(
-          width: size > 0 ? size : null,
-          height: size > 0 ? size : null,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: done || fut ? null : (rest ? p.l(2).withValues(alpha: .22) : p.fgA(.05)),
-            gradient: done
-                ? const LinearGradient(
-                    begin: Alignment(-.3, -1),
-                    end: Alignment(.3, 1),
-                    colors: [Color(0xffb85219), Color(0xff9c301a)],
-                  )
-                : null,
-            border: now ? Border.all(color: p.fg, width: 2) : null,
-          ),
-          child: text.isEmpty
-              ? null
-              : Text(
-                  text,
-                  style: F.s(12.5, w: FontWeight.w700, c: done ? Colors.white : (rest ? p.fg : p.soft)),
-                ),
+      final ink = p.dark ? p.sky.primary : p.sky.ground;
+      return Container(
+        width: size > 0 ? size : null,
+        height: size > 0 ? size : null,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: done ? ink : null,
+          border: now ? Border.all(color: p.fg, width: 2) : (rest && !fut ? Border.all(color: ink, width: 1.4) : null),
         ),
+        child: text.isEmpty
+            ? null
+            : Text(text, textScaler: TextScaler.noScaling, style: F.s(14, w: done ? FontWeight.w700 : FontWeight.w500, c: done ? p.sky.onPrimary : (fut ? p.mute : p.fg), feat: F.tab)),
       );
     }
 
     return SheetBody(
-      title: t.strkT,
+      icon: (FI.flame, Pig.cin),
+      title: '${app.fmt(s.days)} ${t.streakU(s.days)}',
+      sub: s.today ? t.strkToday : t.strkNot,
       children: [
-        Row(
-          children: [
-            Incense(lit: s.today, size: 52),
-            const SizedBox(width: 12),
-            Text(
-              app.fmt(s.days),
-              style: F.s(40, w: FontWeight.w800, c: p.fg, h: 1, feat: F.tab),
-            ),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Text(
-                t.streakU(s.days),
-                style: F.s(15, w: FontWeight.w700, c: p.soft),
+        Paper(
+          child: Semantics(
+            image: true,
+            label: t.strkT,
+            child: ExcludeSemantics(
+              child: GridView.count(
+                crossAxisCount: 7,
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 5,
+                crossAxisSpacing: 5,
+                childAspectRatio: 1.12,
+                children: [
+                  for (final w in t.strkWd)
+                    Center(child: Text(L10.text(w), textScaler: TextScaler.noScaling, style: F.s(14, w: FontWeight.w600, c: p.soft))),
+                  for (var d = start; d <= today - wd + 6; d++)
+                    cell(
+                      d > today ? 'fut' : (days.contains(d) ? 'done' : (lm.isRest(d) ? 'rest' : '')),
+                      now: d == today,
+                      text: '${lm.dayDate(d).day}',
+                    ),
+                ],
               ),
             ),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 6, bottom: 12),
-          child: Text(
-            s.today ? t.strkToday : t.strkNot,
-            style: F.s(14, w: s.today ? FontWeight.w700 : FontWeight.w400, c: s.today ? p.good : p.soft),
-          ),
-        ),
-        Semantics(
-          image: true,
-          label: t.strkT,
-          child: ExcludeSemantics(
-            child: GridView.count(
-              crossAxisCount: 7,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 6,
-              crossAxisSpacing: 6,
-              children: [
-                for (final w in t.strkWd)
-                  Center(
-                    child: Text(
-                      L10.text(w),
-                      style: F.s(11, w: FontWeight.w800, c: p.mute),
-                    ),
-                  ),
-                for (var d = start; d <= today - wd + 6; d++)
-                  cell(
-                    d > today ? 'fut' : (days.contains(d) ? 'done' : (lm.isRest(d) ? 'rest' : '')),
-                    now: d == today,
-                    text: '${lm.dayDate(d).day}',
-                  ),
-              ],
-            ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 10, bottom: 4),
+          padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
           child: Wrap(
             spacing: 14,
             runSpacing: 6,
@@ -845,20 +800,16 @@ void openStreak(BuildContext context) {
                   children: [
                     cell(cls == 'now' ? '' : cls, now: cls == 'now', size: 14),
                     const SizedBox(width: 6),
-                    Text(L10.text(t.strkKey[i]), style: F.s(12, c: p.soft)),
+                    Text(L10.text(t.strkKey[i]), style: F.s(14, c: p.soft)),
                   ],
                 ),
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        Text(t.strkLead, style: F.s(13.5, c: p.soft, h: 1.45)),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(t.strkLead, style: F.s(14, c: p.soft, h: 1.45))),
         Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            t.strkBest(app.fmt(best > s.days ? best : s.days)),
-            style: F.s(13, w: FontWeight.w700, c: p.fg),
-          ),
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+          child: Text(t.strkBest(app.fmt(best > s.days ? best : s.days)), style: F.s(16, w: FontWeight.w700, c: p.fg)),
         ),
       ],
     );
@@ -1046,13 +997,6 @@ void eggTap(BuildContext context) {
         child: Semantics(
           label: '天外有天 · ${t.eggM}',
           child: Container(
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0, -.16),
-                radius: .75,
-                colors: [Color.fromRGBO(120, 24, 18, .55), Color.fromRGBO(120, 24, 18, 0)],
-              ),
-            ),
             alignment: Alignment.center,
             padding: const EdgeInsets.all(24),
             child: Material(
@@ -1070,7 +1014,6 @@ void eggTap(BuildContext context) {
                       decoration: BoxDecoration(
                         color: const Color(0xFFB3261E),
                         borderRadius: BorderRadius.circular(18),
-                        boxShadow: sh(const [BoxShadow(color: Color.fromRGBO(179, 38, 30, .5), blurRadius: 40)]),
                       ),
                       child: Text(
                         open ? '开' : '封',
@@ -1114,9 +1057,9 @@ void eggTap(BuildContext context) {
   ).then((_) => tm?.cancel());
 }
 
-/// v14: the themes as small paintings (sky and the theme's ink); a pick makes time pass: the sun or moon sets behind
-/// the mountains, the colours change while it is down, the new one rises with a little bounce (light motion: the
-/// colours only)
+/// the theme in three questions (Josh, 27 Dec 2026): the colour, when it is dark, and black or not. A pick makes time
+/// pass: the sun or moon sets behind the mountains, the colours change while it is down, the new one rises (light
+/// motion: the colours only)
 class ThemeSwatches extends StatelessWidget {
   const ThemeSwatches({super.key});
 
@@ -1139,143 +1082,113 @@ class ThemeSwatches extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
-    Widget pv(String k) {
-      if (k == 'auto') {
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final s in const [SkyPal.pagi, SkyPal.sore, SkyPal.malam])
-              Expanded(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [s.sky1, s.sky2, s.sky3],
-                    ),
+    final p = Th.pal(context);
+    final f = app.flat;
+    final now = app.theme;
+    final jade = themeJade(now), black = themeBlack(now), time = themeTime(now);
+    void to({bool? j, String? t, bool? b}) => pick(context, themeOf(jade: j ?? jade, time: t ?? time, black: b ?? black));
+    const times = ['auto', 'light', 'dark'];
+    Widget colour(bool j, String name) {
+      final on = j == jade;
+      return Expanded(
+        child: Press(
+          onTap: () {
+            if (!on) to(j: j);
+          },
+          scale: .97,
+          selected: on,
+          label: name,
+          child: Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: on ? p.sky.primary : p.line, width: on ? 2.4 : 1),
+            ),
+            child: Column(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: SizedBox(
+                    height: 82,
+                    width: double.infinity,
+                    // by day at the left, by night at the right: what "automatic" goes through
+                    child: CustomPaint(painter: _SwatchP(Pal.byKey(j ? 'giok' : 'light'), Pal.byKey(j ? (black ? 'giokb' : 'giokm') : (black ? 'black' : 'dark')), time)),
                   ),
                 ),
-              ),
-          ],
-        );
-      }
-      final q = Pal.byKey(k);
-      final s = q.sky;
-      return Stack(
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [s.sky1, s.sky2, s.sky3],
-                  stops: const [0, .6, 1],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (on) ...[Icon2(I.check, size: 16, color: p.sky.primary, width: 2.8), const SizedBox(width: 6)],
+                      Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(16, w: on ? FontWeight.w700 : FontWeight.w500, c: p.fg))),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
-          if (q.black) Positioned(left: 0, right: 0, bottom: 0, height: 14, child: ColoredBox(color: q.bg)),
-          Positioned(
-            right: 10,
-            top: 8,
-            child: Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: s.sun),
-            ),
-          ),
-          Positioned(
-            left: 8,
-            bottom: 8,
-            child: Container(
-              width: 26,
-              height: 10,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), color: s.primary),
-            ),
-          ),
-        ],
+        ),
       );
     }
 
-    // one row that slides, the chosen one in view (Josh, 23 Dec 2026, mock r12)
-    return Semantics(
-      container: true,
-      label: t.theme,
-      child: NoPager(
-        child: _ScrollFrom(math.max(0, themes.indexOf(app.theme) - 2) * 84.0, (c) => SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          controller: c,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (i, k) in themes.indexed)
-                Padding(
-                  padding: EdgeInsets.only(left: i == 0 ? 0 : 8),
-                  child: Press(
-                    onTap: () => pick(context, k),
-                    scale: .95,
-                    selected: k == app.theme,
-                    label: L10.text(t.th[k]),
-                    child: SizedBox(
-                      width: 76,
-                      child: Column(
-                        children: [
-                          AnimatedContainer(
-                            duration: motion(context, MD.base),
-                            height: 92,
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: k == app.theme ? th.acc : Colors.transparent, width: 3),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: SizedBox(width: double.infinity, child: pv(k)),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              L10.text(t.th[k]),
-                              maxLines: 1,
-                              style: F.s(14, w: k == app.theme ? FontWeight.w800 : FontWeight.w500, c: p.fg, h: 1.2),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(children: [colour(false, f.red), const SizedBox(width: 10), colour(true, f.jade)]),
+        const SizedBox(height: 12),
+        SegPill(
+          items: [f.auto, f.light, f.dark],
+          selected: times.indexOf(time),
+          wide: true,
+          height: 48,
+          label: f.time,
+          onSelect: (i) => to(t: times[i]),
+        ),
+        if (time == 'auto')
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(jade ? f.autoJadeD : f.autoD, style: F.s(14, c: p.soft, h: 1.4)),
           ),
-        )),
-      ),
+        if (time != 'light') _SetRow(f.black, on: black, onTap: () => to(b: !black)),
+      ],
     );
   }
 }
 
-/// a sideways row that starts at [from]
-class _ScrollFrom extends StatefulWidget {
-  final double from;
-  final Widget Function(ScrollController) build;
-  const _ScrollFrom(this.from, this.build);
-  @override
-  State<_ScrollFrom> createState() => _ScrollFromState();
-}
+/// a colour's day and its night as one small flat painting
+class _SwatchP extends CustomPainter {
+  final Pal day, night;
+  final String time;
+  _SwatchP(this.day, this.night, this.time);
 
-class _ScrollFromState extends State<_ScrollFrom> {
-  late final _c = ScrollController(initialScrollOffset: widget.from);
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
+  void _half(Canvas c, Size z, Pal p, Rect clip) {
+    final f = p.flat, y = z.height * .72;
+    c
+      ..save()
+      ..clipRect(clip)
+      ..drawRect(
+        Offset.zero & z,
+        Paint()
+          ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [f.sky0, f.sky1, f.sky2, f.sky3]).createShader(Rect.fromLTWH(0, 0, z.width, y)),
+      )
+      ..drawCircle(Offset(clip.center.dx, z.height * .34), z.height * .15, Paint()..color = f.ball);
+    horizon(c, p, y + 4, z.width, k: .5);
+    c
+      ..drawPath(groundWave(y, z.width, z.height + 2), Paint()..color = f.ground)
+      ..restore();
   }
 
   @override
-  Widget build(BuildContext context) => widget.build(_c);
+  void paint(Canvas c, Size z) {
+    if (time != 'auto') {
+      _half(c, z, time == 'light' ? day : night, Offset.zero & z);
+      return;
+    }
+    _half(c, z, day, Rect.fromLTWH(0, 0, z.width / 2, z.height));
+    _half(c, z, night, Rect.fromLTWH(z.width / 2, 0, z.width / 2, z.height));
+  }
+
+  @override
+  bool shouldRepaint(_SwatchP o) => !identical(o.day, day) || !identical(o.night, night) || o.time != time;
 }

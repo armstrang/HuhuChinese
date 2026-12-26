@@ -315,30 +315,6 @@ class SkyBlock extends StatelessWidget {
         );
 }
 
-/// the page's ground coming up over the painting, from [from] to [to] dp
-class SkyVeil extends StatelessWidget {
-  final double from, to;
-  const SkyVeil({super.key, required this.from, required this.to});
-  @override
-  Widget build(BuildContext context) {
-    final bg = Th.pal(context).bg;
-    return LayoutBuilder(
-      builder: (_, bc) => IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [bg.withValues(alpha: 0), bg.withValues(alpha: .94)],
-              stops: [(from / bc.maxHeight).clamp(0.0, 1.0), (to / bc.maxHeight).clamp(0.0, 1.0)],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// the second way on: words in the accent under the main button, 48 dp to tap
 class QuietLink extends StatelessWidget {
   final String text;
@@ -370,7 +346,11 @@ class CalmPage extends StatelessWidget {
 
   /// the building that marks this page (one of the map's 13)
   final String? mark;
+
+  /// a picture on the painting under the head (the page then says its words on paper)
+  final Widget? art;
   const CalmPage({
+    this.art,
     this.mark,
     super.key,
     required this.title,
@@ -409,12 +389,13 @@ class CalmPage extends StatelessWidget {
       child: ScenePage(
         controller: controller,
         mark: mark,
-        gap: says != null ? 34 : 50,
+        gap: art != null ? 18 : (says != null ? 34 : 50),
         head: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (bare) const SizedBox(height: 8) else Capsule(title: title, onBack: onBack, trailing: trailing),
             if (says != null) ...[const SizedBox(height: 10), says],
+            if (art != null) ...[const SizedBox(height: 14), Center(child: art)],
           ],
         ),
         ground: first,
@@ -494,6 +475,223 @@ class BottomRoom extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// a page under a head of its own (the lesson, a paper): low hills, the ground with what the page says and its buttons,
+/// the rest on paper
+class GroundScroll extends StatelessWidget {
+  final Widget ground;
+  final List<Widget> children;
+  final double side, end;
+  final ScrollController? controller;
+  const GroundScroll({super.key, required this.ground, required this.children, required this.side, this.end = 28, this.controller});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return LayoutBuilder(
+      builder: (c, bc) => SingleChildScrollView(
+        controller: controller,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: bc.maxHeight.isFinite ? bc.maxHeight : 0),
+          child: CustomPaint(
+            painter: _HillsP(p),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: _HillsP.high),
+                WaveTop(
+                  color: p.sky.ground,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(side + 6, 24, side + 6, 16),
+                        child: GroundZone(child: SizedBox(width: double.infinity, child: ground)),
+                      ),
+                      Container(
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: p.bg,
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                          boxShadow: [BoxShadow(color: p.bg, offset: const Offset(0, 2))],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(side, 0, side, end),
+                  child: Transform.translate(
+                    offset: const Offset(0, -10),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// the low hills over a ground, on whatever sky stands behind, and the paper under everything
+class _HillsP extends CustomPainter {
+  final Pal p;
+  _HillsP(this.p);
+  static const high = 54.0;
+  @override
+  void paint(Canvas c, Size z) {
+    horizon(c, p, high + 6, z.width, bct: p.sky.bct, k: .8);
+    c.drawRect(Rect.fromLTRB(0, high + 30, z.width, z.height), Paint()..color = p.bg);
+  }
+
+  @override
+  bool shouldRepaint(_HillsP o) => !identical(o.p, p);
+}
+
+/// a page told by a picture (the first days): the sky with the sun behind [art], the ground with the words and the button,
+/// more on paper under it. A phone lying down has the picture at the left, the ground at the right
+class SunScene extends StatelessWidget {
+  final Widget art;
+
+  /// how much of the page's height the picture takes
+  final double share;
+
+  /// over the picture: a greeting, a back button
+  final Widget? head;
+  final Widget ground;
+  final List<Widget> children;
+  final double sun;
+  const SunScene({super.key, required this.art, required this.ground, this.head, this.children = const [], this.share = .5, this.sun = 116});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    final mq = MediaQuery.of(context);
+    final picture = CustomPaint(painter: SunBack(p, sun), child: Center(child: art));
+    final words = GroundZone(child: SizedBox(width: double.infinity, child: ground));
+    if (lowRoom(context)) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: SceneHead(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(mq.padding.left + 12, mq.padding.top + 8, 12, 26),
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: picture),
+                    if (head != null) Positioned(left: 0, right: 0, top: 0, child: head!),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ColoredBox(
+              color: p.sky.ground,
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(22, mq.padding.top + 14, mq.padding.right + 22, mq.padding.bottom + 14),
+                  child: Column(children: [words, if (children.isNotEmpty) const SizedBox(height: 14), ...children]),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    final side = math.max(16.0, (mq.size.width - 520) / 2);
+    return LayoutBuilder(
+      builder: (c, bc) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: bc.maxHeight),
+          child: ColoredBox(
+            color: children.isEmpty ? p.sky.ground : p.bg,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SceneHead(
+                  child: SizedBox(
+                    height: bc.maxHeight * share,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(top: mq.padding.top + 8, bottom: 14, child: picture),
+                        if (head != null) Positioned(left: side, right: side, top: mq.padding.top + 12, child: head!),
+                      ],
+                    ),
+                  ),
+                ),
+                WaveTop(
+                  color: p.sky.ground,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(padding: EdgeInsets.fromLTRB(side + 6, 24, side + 6, 18 + (children.isEmpty ? mq.padding.bottom : 0)), child: words),
+                      if (children.isNotEmpty)
+                        Container(
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: p.bg,
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                            boxShadow: [BoxShadow(color: p.bg, offset: const Offset(0, 2))],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (children.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(side, 0, side, mq.padding.bottom + 16),
+                    child: Transform.translate(offset: const Offset(0, -10), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// the sun (or the moon) behind a picture, as big as [r] or as the room allows
+class SunBack extends CustomPainter {
+  final Pal p;
+  final double r;
+  SunBack(this.p, this.r);
+  @override
+  void paint(Canvas c, Size z) {
+    final f = p.flat, rr = math.min(r, z.shortestSide * .5), o = Offset(z.width / 2, z.height / 2);
+    c
+      ..drawCircle(o, rr * 1.12, Paint()..color = f.ball.withValues(alpha: f.ring))
+      ..drawCircle(o, rr, Paint()..color = f.ball);
+  }
+
+  @override
+  bool shouldRepaint(SunBack o) => !identical(o.p, p) || o.r != r;
+}
+
+/// the second way on the ground, as wide as the button over it
+class GroundBtn extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+  const GroundBtn(this.label, {super.key, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Press(
+      onTap: onTap,
+      scale: .97,
+      label: label,
+      child: Container(
+        height: 48,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(color: p.sky.pc, borderRadius: BorderRadius.circular(999)),
+        child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: F.s(16, w: FontWeight.w700, c: p.sky.onPc))),
+      ),
     );
   }
 }
@@ -623,6 +821,9 @@ class CalmList extends StatelessWidget {
 class CalmRow extends StatelessWidget {
   final String? han;
   final (Color, Color)? tone;
+
+  /// the row's icon by its shape (else [han] names it)
+  final (FShape, Pig)? icon;
   final String title;
   final String? sub, end;
   final Widget? trailing;
@@ -635,6 +836,7 @@ class CalmRow extends StatelessWidget {
     super.key,
     this.han,
     this.tone,
+    this.icon,
     required this.title,
     this.sub,
     this.end,
@@ -648,10 +850,13 @@ class CalmRow extends StatelessWidget {
     final p = Th.pal(context);
     final row = Container(
       constraints: const BoxConstraints(minHeight: 56),
-      padding: EdgeInsets.fromLTRB(han == null ? 16 : 14, 9, 14, 9),
+      padding: EdgeInsets.fromLTRB(han == null && icon == null ? 16 : 14, 9, 14, 9),
       child: Row(
         children: [
-          if (han != null) ...[
+          if (icon case final x?) ...[
+            FlatIcon(x.$1, pig: x.$2),
+            const SizedBox(width: 12),
+          ] else if (han != null) ...[
             ExcludeSemantics(child: FlatMark(han!)),
             const SizedBox(width: 12),
           ],
@@ -781,6 +986,36 @@ class ScoreHero extends StatelessWidget implements GroundPart {
             CutBar(value: value / math.max(1, max), cut: cut == null ? null : cut! / math.max(1, max), label: cutLabel, color: cream),
           ],
         );
+  }
+}
+
+/// a realm's or a rank's seal on the ground: a flat cream seal, its hanzi top to bottom in the ground's colour
+class RealmMark extends StatelessWidget {
+  final String han;
+  final double size;
+  const RealmMark(this.han, {super.key, this.size = 58});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    final on = p.isGround;
+    return ExcludeSemantics(
+      child: Transform.rotate(
+        angle: -.07,
+        child: Container(
+          width: size,
+          height: size * 1.12,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: on ? cream : p.sky.ground, borderRadius: BorderRadius.circular(size * .2)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final c in han.characters)
+                Text(c, textScaler: TextScaler.noScaling, style: F.s(size * (han.length > 1 ? .43 : .6), raw: true, family: F.brush, c: on ? p.sky.ground : cream, h: 1.08)),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

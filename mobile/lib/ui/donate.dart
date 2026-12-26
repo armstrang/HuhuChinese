@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/native.dart';
+import 'flat.dart' show FlatIcon, Pig;
+import 'flat_shapes.g.dart' show FI;
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
@@ -92,23 +94,13 @@ class _DonateState extends State<_Donate> {
           child: Container(
             padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
             decoration: BoxDecoration(
-              color: on ? p.gold.withValues(alpha: .10) : p.cardC,
+              color: p.cardC,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: on ? p.gold : p.line, width: on ? 1.8 : 1),
-              boxShadow: on
-                  ? sh([
-                      BoxShadow(
-                        color: p.gold.withValues(alpha: .3),
-                        offset: const Offset(0, 10),
-                        blurRadius: 20,
-                        spreadRadius: -12,
-                      ),
-                    ])
-                  : null,
+              border: Border.all(color: on ? p.sky.primary : p.line, width: on ? 2 : 1),
             ),
             child: Column(
               children: [
-                SizedBox(height: 46, width: 64, child: CustomPaint(painter: _GiftLine(i, on ? p.fg : p.soft))),
+                GiftIcon(i, size: 44),
                 const SizedBox(height: 6),
                 Text(
                   '${row(i)[0]}',
@@ -136,44 +128,8 @@ class _DonateState extends State<_Donate> {
       _ => null,
     };
     return SheetBody(
-      // v14 (prototype): the gold 护法 seal beside the title
-      titleW: Row(
-        children: [
-          Transform.rotate(
-            angle: -.07,
-            child: Container(
-              width: 46,
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFFE2B24E), Color(0xFFA7731F)],
-                ),
-                border: Border.all(color: Colors.white.withValues(alpha: .3), width: 2),
-                boxShadow: sh([
-                  const BoxShadow(color: Color(0x66A7731F), offset: Offset(0, 10), blurRadius: 18, spreadRadius: -10),
-                ]),
-              ),
-              child: Text(
-                '护\n法',
-                textAlign: TextAlign.center,
-                textScaler: TextScaler.noScaling,
-                style: F.s(17, family: F.brush, c: const Color(0xFFFFF8EA), h: 1.02),
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              t.dnT,
-              style: F.s(23, family: F.news, w: FontWeight.w500, c: p.fg, h: 1.2, ls: -.2),
-            ),
-          ),
-        ],
-      ),
+      icon: (FI.cup, Pig.mal),
+      title: t.dnT,
       children: [
         if (msg == 'ok')
           const _Thanks()
@@ -291,14 +247,7 @@ class _ThanksState extends State<_Thanks> with SingleTickerProviderStateMixin {
                       width: 96,
                       height: 96,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Pal.sealGoldA, Pal.sealGoldB],
-                        ),
-                        borderRadius: BorderRadius.circular(18),
-                      ),
+                      decoration: BoxDecoration(color: p.sky.ground, borderRadius: BorderRadius.circular(18)),
                       child: Text(
                         '护\n法',
                         textAlign: TextAlign.center,
@@ -336,82 +285,17 @@ class _ThanksState extends State<_Thanks> with SingleTickerProviderStateMixin {
   }
 }
 
-/// the tiles' line drawings: a cup of tea, a bowl of noodles, a table set for a feast
-class _GiftLine extends CustomPainter {
+/// what a tier is: a cup of tea, a bowl of noodles, a table for all
+class GiftIcon extends StatelessWidget {
   final int i;
-  final Color c;
-  _GiftLine(this.i, this.c);
+  final double size;
+  const GiftIcon(this.i, {super.key, this.size = 40});
   @override
-  void paint(Canvas canvas, Size s) {
-    final pt = Paint()
-      ..color = c
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final w = s.width, h = s.height;
-    void steam(double x, double y) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, y)
-          ..quadraticBezierTo(x - 4, y - 5, x, y - 10)
-          ..quadraticBezierTo(x + 4, y - 15, x, y - 19),
-        pt,
-      );
-    }
-
-    switch (i) {
-      case 0: // 一杯茶: a cup on its saucer, steam
-        canvas.drawPath(
-          Path()
-            ..moveTo(w * .3, h * .5)
-            ..lineTo(w * .7, h * .5)
-            ..quadraticBezierTo(w * .68, h * .86, w * .5, h * .86)
-            ..quadraticBezierTo(w * .32, h * .86, w * .3, h * .5),
-          pt,
-        );
-        canvas.drawLine(Offset(w * .18, h * .94), Offset(w * .82, h * .94), pt);
-        steam(w * .44, h * .42);
-        steam(w * .56, h * .42);
-      case 1: // 一碗面: a bowl, noodles, chopsticks
-        canvas.drawPath(
-          Path()
-            ..moveTo(w * .14, h * .52)
-            ..lineTo(w * .86, h * .52)
-            ..quadraticBezierTo(w * .82, h * .92, w * .5, h * .92)
-            ..quadraticBezierTo(w * .18, h * .92, w * .14, h * .52),
-          pt,
-        );
-        for (var k = 0; k < 3; k++) {
-          final y = h * (.6 + .08 * k);
-          canvas.drawPath(
-            Path()
-              ..moveTo(w * .26, y)
-              ..quadraticBezierTo(w * .38, y - 4, w * .5, y)
-              ..quadraticBezierTo(w * .62, y + 4, w * .74, y),
-            pt,
-          );
-        }
-        canvas.drawLine(Offset(w * .56, h * .5), Offset(w * .9, h * .06), pt);
-        canvas.drawLine(Offset(w * .62, h * .5), Offset(w * .98, h * .12), pt);
-      default: // 一桌宴: a table with three dishes
-        canvas.drawLine(Offset(w * .06, h * .62), Offset(w * .94, h * .62), pt);
-        canvas.drawLine(Offset(w * .16, h * .62), Offset(w * .2, h * .96), pt);
-        canvas.drawLine(Offset(w * .84, h * .62), Offset(w * .8, h * .96), pt);
-        for (final x in const [.24, .5, .76]) {
-          canvas.drawPath(
-            Path()
-              ..moveTo(w * (x - .11), h * .56)
-              ..quadraticBezierTo(w * x, h * .3, w * (x + .11), h * .56),
-            pt,
-          );
-        }
-        steam(w * .5, h * .26);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GiftLine o) => o.i != i || o.c != c;
+  Widget build(BuildContext context) => switch (i) {
+    0 => FlatIcon(FI.cup, pig: Pig.mal, size: size),
+    1 => FlatIcon(FI.bowl, size: size),
+    _ => FlatIcon(FI.table, pig: Pig.och, size: size),
+  };
 }
 
 /// the quiet invitation on a passed breakthrough (once per realm, never after the placement test or at the gate)
@@ -435,7 +319,7 @@ class DonateAsk extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
           child: Row(
             children: [
-              Text('护', style: F.s(18, w: FontWeight.w900, family: F.hz, c: p.gold)),
+              const FlatIcon(FI.cup, pig: Pig.mal, size: 26),
               const SizedBox(width: 10),
               Expanded(child: Text(t.dnAsk, style: F.s(13, c: p.soft, h: 1.4))),
               const SizedBox(width: 8),

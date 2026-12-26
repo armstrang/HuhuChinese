@@ -1165,65 +1165,32 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
         onLink: () => setState(() => _viewThread = true),
       ),
       children: [
-        SkyBlock(
-          padding: const EdgeInsets.fromLTRB(4, 12, 4, 20),
-          child: Row(
-            children: [
-              if (r.end == 'good')
-                const _GoodSeal()
-              else
-                ExcludeSemantics(
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: bctSeal),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      '客',
-                      textScaler: TextScaler.noScaling,
-                      style: F.s(35, family: F.hz, w: FontWeight.w700, c: bctSealInk, h: 1),
-                    ),
+        Ground(
+          child: Builder(builder: (context) {
+            final g = Th.pal(context);
+            return Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(got == r.parts.length ? d.allGoals : d.goalsN(got, r.parts.length), style: F.s(14, w: FontWeight.w600, c: g.fg)),
+                      const SizedBox(height: 2),
+                      Semantics(header: true, child: Text(head, style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.18, ls: -.3))),
+                    ],
                   ),
                 ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    head,
-                    style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.18, ls: -.3),
-                  ),
-                ),
-              ),
-            ],
-          ),
+                const SizedBox(width: 14),
+                Text('${r.total}', textScaler: TextScaler.noScaling, style: F.s(50, raw: true, w: FontWeight.w700, c: g.fg, h: 1, ls: -1.5, feat: F.tab)),
+              ],
+            );
+          }),
         ),
         Paper(
           padding: const EdgeInsets.fromLTRB(20, 16, 18, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              MergeSemantics(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        got == r.parts.length ? d.allGoals : d.goalsN(got, r.parts.length),
-                        style: F.s(17, w: FontWeight.w800, c: p.fg, h: 1.3),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      '${r.total}',
-                      style: F.s(25, w: FontWeight.w800, c: color, feat: F.tab),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
               LayoutBuilder(
                 builder: (context, bc) {
                   final two = bc.maxWidth / MediaQuery.textScalerOf(context).scale(1) >= 270;

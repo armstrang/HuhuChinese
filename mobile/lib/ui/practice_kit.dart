@@ -2,6 +2,7 @@
 /// screen's header, the round play button, the loading skeleton, a coloured mark under a syllable.
 library;
 
+import 'calm_kit.dart' show ScoreHero;
 import 'answer_room.dart';
 import 'dart:math' as math;
 
@@ -27,7 +28,10 @@ class PracticeHead {
   final VoidCallback? onStart;
   final String? start;
   final bool ended;
-  const PracticeHead(this.sub, this.onBack, {this.marks, this.i = 0, this.onStart, this.start, this.ended = false});
+
+  /// the result's score, for the page's ground
+  final ScoreHero? hero;
+  const PracticeHead(this.sub, this.onBack, {this.marks, this.i = 0, this.onStart, this.start, this.ended = false, this.hero});
 }
 
 /// a question that is heard: the big button in the painting's middle, what is asked under it; once answered the word

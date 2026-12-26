@@ -20,13 +20,14 @@ import '../i18n/l10.dart';
 import '../data/words.dart' show Word;
 import 'calm_kit.dart';
 import 'donate.dart';
-import 'exam.dart' show strikeName;
+import 'exam.dart' show strikeIcon, strikeName;
+import 'flat.dart' show FlatIcon;
 import 'focus.dart';
 import 'gate_rite.dart';
 import 'goal.dart';
 import 'glass.dart';
 import 'icons.dart';
-import 'kit.dart' show FillBar, GoBtn, Hit48, Paper;
+import 'kit.dart' show FillBar, Hit48, Paper;
 import 'realm.dart';
 import 'syllabus_screen.dart' show launchSyllabusNextStep;
 import 'sheet.dart';
@@ -682,22 +683,24 @@ class _PlacementScreenState extends State<PlacementScreen> {
         ),
       ),
       children: [
-        SkyBlock(
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 22),
-          child: Column(
+        Ground(
+          child: Builder(builder: (context) {
+            final p = Th.pal(context);
+            return Row(
             children: [
-              FittedBox(
-                child: Text(app.rn[rr], textScaler: TextScaler.noScaling, style: F.s(80, family: F.brush, c: p.fg, h: 1.15)),
-              ),
-              const SizedBox(height: 6),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Semantics(
                 header: true,
-                child: Text(!_ptRose ? 'HSK $lv' : d.startAt('HSK $lv'), textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.3)),
+                child: Text(!_ptRose ? 'HSK $lv' : d.startAt('HSK $lv'), style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.3)),
               ),
               const SizedBox(height: 4),
-              Text(!_ptRose ? app.mapc.jumpStay(lv) : (r.m > 0 ? d.knownTo(r.m) : d.fromStart), textAlign: TextAlign.center, style: F.s(17, c: p.soft, h: 1.4)),
+              Text(!_ptRose ? app.mapc.jumpStay(lv) : (r.m > 0 ? d.knownTo(r.m) : d.fromStart), style: F.s(16, c: p.soft, h: 1.4)),
+              ])),
+              const SizedBox(width: 14),
+              RealmMark(app.rn[rr]),
             ],
-          ),
+          );
+          }),
         ),
         if (r.lvN.any((n) => n > 0))
           Paper(
@@ -859,7 +862,7 @@ class _EnterQ extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------- the tribulation
-/// a strike's breath sign (or the golden light of a pass), over the whole screen
+/// the golden light of a pass, over the whole screen
 final ValueNotifier<({String? hz, bool gold, int seed})?> boltV = ValueNotifier(null);
 void bolt(String? hz, {bool gold = false}) {
   boltV.value = (hz: hz, gold: gold, seed: DateTime.now().microsecondsSinceEpoch);
@@ -884,9 +887,10 @@ class _BoltLayerState extends State<BoltLayer> with SingleTickerProviderStateMix
 
   void _on() {
     final v = boltV.value;
-    if (v == null) return;
+    // a strike begins with a tap in the hand and its icon in the row; only a pass lights the page
+    if (v == null || !v.gold) return;
     setState(() => cur = v);
-    c.duration = Duration(milliseconds: v.gold ? 1050 : 620);
+    c.duration = const Duration(milliseconds: 1050);
     c.forward(from: 0);
   }
 
@@ -911,50 +915,10 @@ class _BoltLayerState extends State<BoltLayer> with SingleTickerProviderStateMix
             builder: (ctx, _) {
               final x = c.value;
               if (!c.isAnimating && x >= 1) return const SizedBox.shrink();
-              double op;
-              // Josh, Nov 2026: calm, no lightning: the strike's sign rises softly and fades like breath
-              if (reduce) {
-                op = x < .35 ? x / .35 * .7 : .7 * (1 - (x - .35) / .65);
-              } else if (v.gold) {
-                op = x < .25 ? x / .25 : 1 - (x - .25) / .75;
-              } else {
-                op = math.sin(math.pi * x) * .85;
-              }
-              final sc = v.gold || reduce ? 1.0 : .94 + .06 * x;
+              final op = reduce ? (x < .35 ? x / .35 * .7 : .7 * (1 - (x - .35) / .65)) : (x < .25 ? x / .25 : 1 - (x - .25) / .75);
               return Opacity(
                 opacity: op.clamp(0, 1).toDouble(),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: v.gold
-                            ? RadialGradient(
-                                center: const Alignment(0, -.24),
-                                radius: .75,
-                                colors: [th.p.gold.withValues(alpha: .55), th.p.gold.withValues(alpha: 0)],
-                              )
-                            : RadialGradient(
-                                center: const Alignment(0, -.1),
-                                radius: .6,
-                                colors: [th.p.gold.withValues(alpha: .16), th.p.gold.withValues(alpha: 0)],
-                              ),
-                      ),
-                    ),
-                    if (!v.gold && v.hz != null)
-                      Center(
-                        child: Transform.scale(
-                          scale: sc.toDouble(),
-                          child: Text(
-                            v.hz!,
-                            style: F.s(112, w: FontWeight.w700, family: F.hz, c: th.p.dark ? th.p.gold : const Color(0xff8a5a12), h: 1).copyWith(
-                              shadows: [Shadow(color: th.p.gold.withValues(alpha: .45), blurRadius: 30)],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                child: ColoredBox(color: th.p.flat.ball.withValues(alpha: .5), child: const SizedBox.expand()),
               );
             },
           ),
@@ -1172,7 +1136,7 @@ class _TribScreenState extends State<TribScreen> {
         final p = Th.pal(context);
         return [
       _head(context, st.i + 1, st.items.length),
-      // the strikes as a row of seals: done, current, still to come
+      // the strikes as a row of icons: done, current, still to come
       Padding(
         padding: const EdgeInsets.only(top: 2, bottom: 6),
         child: ExcludeSemantics(
@@ -1189,15 +1153,14 @@ class _TribScreenState extends State<TribScreen> {
                       child: Transform.scale(
                         scale: cur ? 1.12 : 1,
                         child: Container(
-                          width: 30,
-                          height: 30,
+                          width: 38,
+                          height: 38,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: done || cur ? p.fg.withValues(alpha: .12) : null,
-                            border: Border.all(color: cur ? p.fg : p.fg.withValues(alpha: done ? .5 : .3), width: cur ? 2 : 1.5),
+                            color: cur ? p.sky.ground : p.cardC.withValues(alpha: done ? 1 : (p.dark ? .5 : .55)),
                           ),
-                          child: Text(x.hz, style: F.s(14, w: FontWeight.w900, family: F.hz, c: cur || done ? p.fg : p.soft, h: 1)),
+                          child: FlatIcon(strikeIcon(x.k).$1, pig: strikeIcon(x.k).$2, size: 22, on: cur),
                         ),
                       ),
                     );
@@ -1209,16 +1172,7 @@ class _TribScreenState extends State<TribScreen> {
       ),
       Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: s.hz, style: F.s(16, w: FontWeight.w900, family: F.hz, c: p.fg)),
-              TextSpan(text: ' ${L10.text(t.strike[s.k])}'),
-            ],
-          ),
-          textAlign: TextAlign.center,
-          style: F.s(14, w: FontWeight.w700, c: p.fg),
-        ),
+        child: Text(strikeName(s.k), textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w700, c: p.fg)),
       ),
       if (it.limit != null)
         Padding(
@@ -1271,15 +1225,7 @@ class _TribScreenState extends State<TribScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(text: s.hz, style: F.s(15, w: FontWeight.w900, family: F.hz)),
-                            TextSpan(text: ' ${L10.text(t.strike[s.k])}'),
-                          ],
-                        ),
-                        style: F.s(14, w: FontWeight.w600, c: !s.skipped && !s.pass ? p.bad : p.fg),
-                      ),
+                      child: Text(strikeName(s.k), style: F.s(16, w: FontWeight.w600, c: !s.skipped && !s.pass ? p.bad : p.fg)),
                     ),
                     const SizedBox(width: 10),
                     Text(
@@ -1351,49 +1297,33 @@ class _TribScreenState extends State<TribScreen> {
       title: t.btT,
       controller: _scroll,
       onBack: () => app.go('home'),
-      bottom: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          weak.isNotEmpty
-              ? GoBtn(
-                  label: d.trainWords(weak.length),
-                  wide: true,
-                  onTap: () {
-                    app.runner.pending = Pending('quiz', [for (final w in weak) Item.q(w, lm.pickType(w))]);
-                    app.go('quiz');
-                  },
-                )
-              : GoBtn(label: t.soulGo, wide: true, onTap: () => app.go('soul')),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
-            child: Text(
-              d.againOn(app.dateS(app.tDate(lm.nextTestAt()))),
-              textAlign: TextAlign.center,
-              style: F.s(16, c: p.soft, h: 1.3),
-            ),
-          ),
-        ],
+      bottom: BottomAct(
+        label: weak.isNotEmpty ? d.trainWords(weak.length) : t.soulGo,
+        onTap: weak.isEmpty
+            ? () => app.go('soul')
+            : () {
+                app.runner.pending = Pending('quiz', [for (final w in weak) Item.q(w, lm.pickType(w))]);
+                app.go('quiz');
+              },
       ),
       children: [
-        SkyBlock(
-          padding: const EdgeInsets.fromLTRB(4, 10, 4, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  miss <= 4 ? d.nearlyT : d.notThroughT,
-                  style: F.s(MediaQuery.textScalerOf(context).scale(1) > 1.25 ? 25 : 35, w: FontWeight.w800, c: p.fg, h: 1.14, ls: -.5),
+        Ground(
+          child: Builder(builder: (context) {
+            final p = Th.pal(context);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(miss <= 4 ? d.nearlyT : d.notThroughT, style: F.s(25, w: FontWeight.w700, c: p.fg, h: 1.18, ls: -.3)),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(miss > 0 ? d.rightShort(x.right, x.n, miss) : d.rightOf(x.right, x.n), style: F.s(17, c: p.soft, h: 1.4)),
-              const SizedBox(height: 12),
-              CutBar(value: x.n == 0 ? 0 : x.right / x.n, cut: x.need, label: d.needsN(need)),
-            ],
-          ),
+                const SizedBox(height: 6),
+                Text(miss > 0 ? d.rightShort(x.right, x.n, miss) : d.rightOf(x.right, x.n), style: F.s(16, c: p.soft, h: 1.4)),
+                const SizedBox(height: 10),
+                CutBar(value: x.n == 0 ? 0 : x.right / x.n, cut: x.need, label: d.needsN(need), color: cream),
+              ],
+            );
+          }),
         ),
         if (held.isNotEmpty) ...[
           CalmH(d.heldBack),
@@ -1438,6 +1368,7 @@ class _TribScreenState extends State<TribScreen> {
             ),
           ),
         ],
+        QuietLine(d.againOn(app.dateS(app.tDate(lm.nextTestAt())))),
       ],
     );
   }

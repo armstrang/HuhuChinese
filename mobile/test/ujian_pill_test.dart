@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/ui/glass.dart';
-import 'package:xueci/ui/qi.dart' show qiOn;
 import 'package:xueci/ui/splash.dart' show splashOn;
 
 import 'screens_test.dart' show bootApp, loadFonts, sample, shot;
@@ -12,7 +11,6 @@ import 'screens_test.dart' show bootApp, loadFonts, sample, shot;
 void main() {
   setUpAll(() async {
     noBlur = true;
-    qiOn = false;
     splashOn = false;
     await loadFonts();
   });

@@ -3,7 +3,6 @@
 library;
 
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemNavigator;
@@ -16,8 +15,7 @@ import 'calm_kit.dart';
 import 'first_lesson.dart';
 import 'glass.dart';
 import 'huhu_cub.dart';
-import 'icons.dart';
-import 'kit.dart' show GoBtn, Paper, RoundBtn;
+import 'kit.dart' show GoBtn;
 import 'live.dart' show lowRoom;
 import 'shell.dart' show ToastHost;
 import 'sky.dart' show PaintedSky;
@@ -111,7 +109,6 @@ class _WelcomePageState extends State<WelcomePage> {
             fit: StackFit.expand,
             children: [
               const PaintedSky(live: false),
-              if (!_far) SkyVeil(from: MediaQuery.sizeOf(context).height * .36, to: MediaQuery.sizeOf(context).height * .52),
               AnimatedSwitcher(
                 duration: motion(context, MD.step),
                 reverseDuration: motion(context, MD.fast),
@@ -137,9 +134,9 @@ class _WelcomePageState extends State<WelcomePage> {
       child: Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: p.surface,
+          color: p.isGround ? p.sky.pc : p.surface,
           borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: p.line),
+          border: p.isGround ? null : Border.all(color: p.line),
         ),
         child: Row(
           children: [
@@ -185,7 +182,6 @@ class _WelcomePageState extends State<WelcomePage> {
   Widget _ask(BuildContext context) {
     final c = app.first;
     final p = Th.pal(context);
-    final mq = MediaQuery.of(context);
     final low = lowRoom(context);
     final cub = Press(
       onTap: _hello,
@@ -218,67 +214,35 @@ class _WelcomePageState extends State<WelcomePage> {
         ),
       ),
     );
-    final words = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (low) ...[_lang(context), const SizedBox(height: 12)],
-        Text(c.hi, textAlign: TextAlign.center, style: F.s(17, c: p.soft)),
-        const SizedBox(height: 4),
-        Semantics(
-          header: true,
-          child: Text(
-            c.ask,
-            textAlign: TextAlign.center,
-            style: F.s(low || MediaQuery.textScalerOf(context).scale(1) > 1.25 ? 25 : 35, w: FontWeight.w800, c: p.fg, h: 1.16, ls: -.5),
-          ),
-        ),
-        SizedBox(height: low ? 14 : 18),
-        GoBtn(label: c.never, wide: true, onTap: _never),
-        const SizedBox(height: 6),
-        Text(c.neverD, textAlign: TextAlign.center, style: F.s(16, c: p.soft, h: 1.35)),
-        const SizedBox(height: 4),
-        QuietLink(c.already, onTap: () => setState(() => _far = true)),
-      ],
-    );
-    final side = math.max(20.0, mq.padding.left);
-    if (low) {
-      return Padding(
-        key: const ValueKey('ask'),
-        padding: EdgeInsets.fromLTRB(side, mq.padding.top + 8, math.max(20, mq.padding.right), mq.padding.bottom + 8),
-        child: Row(
-          children: [
-            Expanded(child: cub),
-            const SizedBox(width: 20),
-            Expanded(child: Center(child: SingleChildScrollView(child: Paper(padding: const EdgeInsets.fromLTRB(20, 14, 20, 10), child: words)))),
-          ],
-        ),
-      );
-    }
-    return LayoutBuilder(
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.25;
+    return SunScene(
       key: const ValueKey('ask'),
-      builder: (_, bc) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: bc.maxHeight),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(side, mq.padding.top + 8, math.max(20, mq.padding.right), mq.padding.bottom + 10),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(height: math.min(330, bc.maxHeight * .37), child: cub),
-                    SizedBox(height: bc.maxHeight * .03),
-                    _lang(context),
-                    SizedBox(height: bc.maxHeight * .025),
-                    words,
-                  ],
-                ),
+      share: big ? .36 : .5,
+      art: Padding(padding: const EdgeInsets.only(bottom: 4), child: cub),
+      ground: Builder(
+        builder: (context) {
+          final g = Th.pal(context);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _lang(context),
+              SizedBox(height: low ? 10 : 18),
+              Text(c.hi, textAlign: TextAlign.center, style: F.s(16, c: g.soft)),
+              const SizedBox(height: 2),
+              Semantics(
+                header: true,
+                child: Text(c.ask, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.18, ls: -.3)),
               ),
-            ),
-          ),
-        ),
+              SizedBox(height: low ? 12 : 18),
+              GoBtn(label: c.never, wide: true, onTap: _never),
+              const SizedBox(height: 7),
+              Text(c.neverD, textAlign: TextAlign.center, style: F.s(14, c: g.soft, h: 1.35)),
+              SizedBox(height: low ? 8 : 16),
+              GroundBtn(c.already, onTap: () => setState(() => _far = true)),
+            ],
+          );
+        },
       ),
     );
   }
@@ -287,12 +251,10 @@ class _WelcomePageState extends State<WelcomePage> {
     final c = app.first;
     return CalmPage(
       key: const ValueKey('far'),
-      title: '',
-      bare: true,
+      title: c.where,
+      onBack: () => setState(() => _far = false),
       children: [
-        SizedBox(height: MediaQuery.paddingOf(context).top + 4),
-        Align(alignment: Alignment.centerLeft, child: RoundBtn(icon: I.back, label: app.t.back, onTap: () => setState(() => _far = false))),
-        SkySay(c.where, sub: c.whereD),
+        QuietLine(c.whereD),
         CalmList([
           for (var l = 1; l <= 6; l++)
             CalmRow(

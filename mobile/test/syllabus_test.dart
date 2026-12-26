@@ -22,7 +22,6 @@ import 'package:xueci/engine/learn.dart';
 import 'package:xueci/app/syllabus_content.dart';
 import 'package:xueci/ui/huhu_art.dart';
 import 'package:xueci/ui/syllabus_scroll.dart';
-import 'package:xueci/ui/qi.dart' show qiOn;
 import 'package:xueci/ui/syllabus_screen.dart' show SyllabusScreen;
 import 'package:xueci/ui/shell.dart';
 
@@ -796,8 +795,6 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    qiOn = false;
-    addTearDown(() => qiOn = true);
     await tester.runAsync(() async {
       await loadFonts();
       await bootFresh(withProgress: true);

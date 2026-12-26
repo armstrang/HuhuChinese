@@ -125,6 +125,8 @@ void main() {
         final n = app.lm.mocks.length;
         // the wrong ones again: their own pages, and nothing is saved
         final wrong = paperRedo(st.run as PaperRun)!.total;
+        await t.ensureVisible(find.text(app.dna.redo(wrong)));
+        await steps(t, 4);
         await t.tap(find.text(app.dna.redo(wrong)));
         await steps(t, 25);
         expect((st.run as PaperRun).total, wrong);

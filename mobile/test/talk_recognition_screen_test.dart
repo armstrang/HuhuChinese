@@ -7,7 +7,6 @@ import 'package:xueci/ui/word_ui.dart' show BigMic;
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/talk/dialog.dart';
-import 'package:xueci/ui/qi.dart' show qiOn;
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/speech_setup.dart' show SpeechGate;
 import 'package:xueci/ui/talk.dart';
@@ -38,7 +37,6 @@ Future<void> openTalk(WidgetTester tester, {Scenario? scenario = lateDelivery}) 
 
 void main() {
   setUpAll(() async {
-    qiOn = false;
     await loadFonts();
   });
   tearDown(() {

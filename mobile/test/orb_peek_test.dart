@@ -8,7 +8,6 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/kit.dart';
 import 'package:xueci/ui/orb.dart';
-import 'package:xueci/ui/qi.dart' show qiOn;
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/sky.dart';
 import 'package:xueci/ui/splash.dart' show splashOn;
@@ -29,7 +28,6 @@ bool _yellow(InlineSpan s) {
 void main() {
   setUpAll(() async {
     noBlur = true;
-    qiOn = false;
     splashOn = false;
     await loadFonts();
   });

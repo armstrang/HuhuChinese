@@ -16,7 +16,6 @@ import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/ui/backup_sheet.dart';
 import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/sheet.dart' show SheetOpen;
-import 'package:xueci/ui/qi.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/tests.dart' show btEnd, ptJump;
 
@@ -188,7 +187,6 @@ void _stats() {
 void main() {
   setUpAll(() async {
     noBlur = true;
-    qiOn = false;
     await loadFonts();
   });
 

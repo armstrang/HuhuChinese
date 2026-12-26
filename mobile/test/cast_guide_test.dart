@@ -4,14 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/ui/cast_sheet.dart';
-import 'package:xueci/ui/qi.dart';
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
 
 void main() {
   setUpAll(() async {
-    qiOn = false;
     await loadFonts();
   });
 

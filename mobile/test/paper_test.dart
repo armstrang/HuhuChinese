@@ -10,7 +10,6 @@ import 'package:xueci/app/paper.dart';
 import 'package:xueci/engine/learn.dart';
 import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/paper.dart' show PaperScreen, paperNow, paperSeed;
-import 'package:xueci/ui/qi.dart' show qiOn;
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/splash.dart' show splashOn;
 
@@ -21,7 +20,6 @@ MockBank bankFromDisk() => MockBank.parse(File('assets/data/mock.json').readAsSt
 void main() {
   setUpAll(() async {
     noBlur = true;
-    qiOn = false;
     splashOn = false;
     paperSeed = 7;
     // the section clocks stand still, so a screenshot never depends on the machine's speed

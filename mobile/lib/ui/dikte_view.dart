@@ -90,6 +90,7 @@ class _DikteState extends State<DikteView> {
             app.t.dkSub,
             run == null ? null : _leave,
             ended: run != null,
+            hero: run == null ? null : ScoreHero(value: right, max: run!.length, verdict: app.dna.outOf(run!.length)),
             start: run == null ? app.t.dkGo(dkRoundN) : app.t.earAgain,
             onStart: !loading && app.canSpeak() && !_none ? _start : null,
           ),
@@ -490,7 +491,6 @@ class _DikteState extends State<DikteView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ScoreHero(value: right, max: n, verdict: d.outOf(n)),
         LaoshiAdvice(
           head: ch.isEmpty ? d.headAll : t.dkDone(right, n),
           items: [

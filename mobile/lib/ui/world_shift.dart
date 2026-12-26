@@ -11,6 +11,9 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../app/haptics.dart';
+import 'flat.dart' show groundWave;
+import 'flat_pal.dart' show cream;
+import 'flat_shapes.g.dart' show FI;
 import 'glass.dart';
 import 'motion.dart';
 import 'theme.dart';
@@ -43,7 +46,7 @@ class WorldShift {
   }
 }
 
-/// the mist wall, over everything while it plays
+/// the other world's ground comes over everything as one flat wave, and goes on
 class WorldShiftLayer extends StatelessWidget {
   const WorldShiftLayer({super.key});
   @override
@@ -55,88 +58,57 @@ class WorldShiftLayer extends StatelessWidget {
         valueListenable: WorldShift.cover,
         builder: (c, v, _) {
           if (v <= .001 || v >= 1.999) return const SizedBox.shrink();
-          return CustomPaint(size: Size.infinite, painter: _MistWall(v, WorldShift.toBct, p));
+          return CustomPaint(size: Size.infinite, painter: _GroundWall(v, WorldShift.toBct, p));
         },
       ),
     );
   }
 }
 
-class _MistWall extends CustomPainter {
+class _GroundWall extends CustomPainter {
   final double v;
   final bool toBct;
   final Pal p;
-  _MistWall(this.v, this.toBct, this.p);
+  _GroundWall(this.v, this.toBct, this.p);
 
   @override
   void paint(Canvas c, Size size) {
-    final W = size.width, H = size.height;
-    final s = p.sky;
-    // the wall's leading edge: from off-screen to past the other side; its body covers the screen at v = 1
-    final dir = toBct ? 1.0 : -1.0;
-    final x = v <= 1 ? lerpD(-.15, 1.35, v) : lerpD(1.35, 2.85, v - 1);
-    final body = Color.lerp(p.bg, s.mist, p.dark ? .18 : .5)!;
-    final lead = x * W, tail = (x - 1.5) * W;
-    double sx(double px) => dir > 0 ? px : W - px;
-    final l = math.min(sx(lead), sx(tail)), r = math.max(sx(lead), sx(tail));
-    final soft = W * .32;
-    final rect = Rect.fromLTRB(l - soft, -20, r + soft, H + 20);
-    c.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          colors: [body.withValues(alpha: 0), body, body, body.withValues(alpha: 0)],
-          stops: [0, soft / rect.width, 1 - soft / rect.width, 1],
-        ).createShader(rect),
-    );
-    // swirls in the wall (they drift against the sweep)
-    final sw = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22);
-    for (var i = 0; i < 7; i++) {
-      final cx = (l + r) / 2 + (i - 3) * W * .22 - dir * v * W * .1;
-      final cy = H * (.12 + i * .13);
-      sw.color = (i.isEven ? s.mist : p.bg).withValues(alpha: p.dark ? .16 : .34);
-      c.drawOval(Rect.fromCenter(center: Offset(cx, cy), width: W * .9, height: H * .1), sw);
+    final w = size.width, h = size.height;
+    // from under the screen to over it; at v = 1 it covers everything
+    final top = v <= 1 ? lerpD(h + 30, -34, v) : -34.0, foot = v <= 1 ? h + 30 : lerpD(h + 30, -40, v - 1);
+    final k = w / 360;
+    final path = groundWave(top, w, math.max(top, foot));
+    if (v > 1) {
+      // its lower edge is a wave too
+      path.reset();
+      path
+        ..moveTo(-2, -40)
+        ..lineTo(w + 2, -40)
+        ..lineTo(w + 2, foot - 6)
+        ..cubicTo(290 * k, foot + 14, 230 * k, foot + 16, 170 * k, foot + 4)
+        ..cubicTo(110 * k, foot - 8, 50 * k, foot - 14, -2, foot + 4)
+        ..close();
     }
-    // the sign of the world we are going to, large and soft in the mist
+    c.drawPath(path, Paint()..color = p.groundOf(toBct));
+    // the sign of the world we are going to
     final g = 1 - ((v - 1).abs() / .42).clamp(0.0, 1.0);
-    if (g > 0) {
-      final ink = toBct ? s.primary : p.fg;
-      final tp = TextPainter(
-        text: TextSpan(
-          text: toBct ? '商' : '修',
-          style: F.s(
-            156,
-            family: F.brush,
-            c: ink.withValues(alpha: .82 * g),
-            h: 1,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final sc = .92 + .08 * g;
-      c.save();
-      c.translate(W / 2, H * .44);
-      c.scale(sc);
-      tp.paint(c, Offset(-tp.width / 2, -tp.height / 2));
-      c.restore();
-      final sub = TextPainter(
-        text: TextSpan(
-          text: toBct ? app.t.worldBct : app.t.worldHsk,
-          style: F.s(
-            15,
-            family: F.news,
-            w: FontWeight.w500,
-            c: p.fg.withValues(alpha: .9 * g),
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout(maxWidth: W - 48);
-      sub.paint(c, Offset((W - sub.width) / 2, H * .44 + tp.height * sc / 2 + 10));
-      tp.dispose();
-      sub.dispose();
-    }
+    if (g <= 0) return;
+    final sz = 84.0 * (.92 + .08 * g);
+    c
+      ..save()
+      ..translate(w / 2 - sz / 2, h * .44 - sz / 2)
+      ..scale(sz / 24);
+    (toBct ? FI.coin : FI.peak).paint(c, [cream.withValues(alpha: g), cream.withValues(alpha: .55 * g), p.groundOf(toBct)]);
+    c.restore();
+    final sub = TextPainter(
+      text: TextSpan(text: toBct ? app.t.worldBct : app.t.worldHsk, style: F.s(17, w: FontWeight.w700, c: cream.withValues(alpha: g))),
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.center,
+    )..layout(maxWidth: w - 48);
+    sub.paint(c, Offset((w - sub.width) / 2, h * .44 + 58));
+    sub.dispose();
   }
 
   @override
-  bool shouldRepaint(_MistWall o) => o.v != v || o.p != p || o.toBct != toBct;
+  bool shouldRepaint(_GroundWall o) => o.v != v || o.p != p || o.toBct != toBct;
 }

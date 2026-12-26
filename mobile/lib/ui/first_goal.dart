@@ -68,9 +68,9 @@ class _FirstGoalPageState extends State<FirstGoalPage> {
           CalmPage(
             title: '',
             bare: true,
+            mark: 'moon',
             bottom: BottomAct(label: c.save, onTap: _save, link: c.later, onLink: () => Navigator.of(context).pop()),
             children: [
-              SizedBox(height: MediaQuery.paddingOf(context).top + 28),
               SkySay(c.goalQ, sub: c.goalD),
               for (final (k, m) in const [5, 10, 20, 30].indexed) ...[
                 if (k > 0) const SizedBox(height: 10),

@@ -251,10 +251,8 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const PaintedSky(live: false),
-            // the page's own ground under the head: words are read on paper, never over mountains
-            if (!ended) SkyVeil(from: mq.padding.top + 56, to: mq.padding.top + 150),
-            if (ended) _end(context) else Center(
+            const PaintedSky(ask: true),
+            if (ended) _end(context) else PaleSky(on: !p.dark, child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 960),
                 child: Column(
@@ -284,7 +282,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                   ],
                 ),
               ),
-            ),
+            )),
             // (the shell's own notes lie under this page: "media sound is off" must be seen here)
             const Positioned(left: 0, right: 0, top: 0, child: ToastHost()),
           ],
@@ -394,14 +392,14 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
     switch (page) {
       case FGuess(:final w, :final scene, :final q, :final opts, :final note):
         return (
-          _Stage(child: _HuhuSpeaks(w: w, pose: done ? FScene.happy : scene, playing: playing, mean: done && w.mean == opts.first ? w.mean : null, sayPy: done && at == 2 ? w.say : null, onTap: () => say(w))),
+          _Stage(sun: true, child: _HuhuSpeaks(w: w, pose: done ? FScene.happy : scene, playing: playing, mean: done && w.mean == opts.first ? w.mean : null, sayPy: done && at == 2 ? w.say : null, onTap: () => say(w))),
           _line(mute ? c.noSound : q, note: note),
           _opts(opts, w),
           done ? _go : null,
         );
       case FSay(:final w):
         return (
-          _Stage(tint: 1, child: _HuhuSpeaks(w: w, pose: FScene.wave, playing: playing, mean: w.mean, onTap: () => say(w))),
+          _Stage(sun: true, child: _HuhuSpeaks(w: w, pose: FScene.wave, playing: playing, mean: w.mean, onTap: () => say(w))),
           Column(
             children: [
               Text(c.sayT, textAlign: TextAlign.center, style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.3)),
@@ -415,7 +413,6 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       case FTrace(:final w, :final note):
         return (
           _Stage(
-            tint: 2,
             child: Column(
               children: [
                 _ToneWord(w, onTap: () => say(w), playing: playing),
@@ -448,7 +445,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
         );
       case FTone(:final w, :final tones):
         return (
-          _Stage(tint: 2, child: _HuhuSpeaks(w: w, hidden: !done, pose: done ? FScene.happy : FScene.ask, playing: playing, mean: w.mean, onTap: () => say(w))),
+          _Stage(sun: true, child: _HuhuSpeaks(w: w, hidden: !done, pose: done ? FScene.happy : FScene.ask, playing: playing, mean: w.mean, onTap: () => say(w))),
           _line(mute ? c.noSound : c.whichTone, note: '${c.toneN(w.tone)}, ${c.toneName(w.tone)}.'),
           _Grid([
             for (final t in tones)
@@ -487,7 +484,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       case FSound(:final w, :final other):
         final pair = [w, other]..sort((x, y) => x.py.length.compareTo(y.py.length));
         return (
-          _Stage(tint: 1, child: _HuhuSpeaks(w: w, hidden: !done, pose: done ? FScene.happy : FScene.ask, playing: playing, mean: w.mean, onTap: () => say(w))),
+          _Stage(sun: true, child: _HuhuSpeaks(w: w, hidden: !done, pose: done ? FScene.happy : FScene.ask, playing: playing, mean: w.mean, onTap: () => say(w))),
           _line(mute ? c.noSound : c.whichSound, note: '${w.zh} ${w.py} = ${w.mean}.'),
           _Grid([
             for (final (k, x) in pair.indexed)
@@ -507,7 +504,6 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       case FPict(:final w, :final note):
         return (
           _Stage(
-            tint: 3,
             child: _Written(w: w, thing: w.zh, write: write, inks: [p.fg], onTap: () => say(w)),
           ),
           Column(
@@ -523,7 +519,6 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       case FRead(:final w, :final pics):
         return (
           _Stage(
-            tint: 3,
             child: Center(
               child: FittedBox(
                 child: Text(w.zh, locale: const Locale('zh', 'CN'), textScaler: TextScaler.noScaling, style: F.s(210, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.15)),
@@ -541,7 +536,6 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
         final strokes = (w.zh == '休') ? const [2, 4] : const [4, 4];
         return (
           _Stage(
-            tint: 3,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -570,7 +564,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       case FOrder(:final w, :final tiles, :final note):
         return (
           _Stage(
-            tint: 1,
+            sun: true,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -589,7 +583,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       case FChat(:final turns):
         final over = turn >= turns.length;
         return (
-          _Stage(tint: 0, child: _talk(turns)),
+          _Stage(sun: true, child: _talk(turns)),
           Text(over ? c.right : c.answerHuhu, textAlign: TextAlign.center, style: F.s(20, w: FontWeight.w800, c: over ? p.good : p.fg, h: 1.3)),
           over ? null : _replies(turns[turn]),
           over ? _go : null,
@@ -973,34 +967,47 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
     return Stack(
       fit: StackFit.expand,
       children: [
-        CalmPage(
+        SunScene(
           key: ValueKey('end$at'),
-          title: '',
-          bare: true,
-          bottom: BottomAct(
-            label: n != null ? c.next(c.lesson(n).$1) : (app.lm.baseLevel() > 1 ? app.mapc.fromStage0(app.lm.baseLevel().clamp(1, 6)) : c.toCh1),
-            onTap: _onward,
-            link: c.enough,
-            onLink: _stop,
-          ),
-          children: [
-            SizedBox(height: MediaQuery.paddingOf(context).top + (lowRoom(context) ? 4 : 24)),
-            Center(
+          share: MediaQuery.textScalerOf(context).scale(1) > 1.25 ? .30 : .38,
+          sun: 96,
+          art: SizedBox(
+            width: 230,
+            height: lowRoom(context) ? 170 : 200,
+            child: FittedBox(
               child: SizedBox(
                 width: 230,
-                height: lowRoom(context) ? 130 : 190,
+                height: 200,
                 child: Stack(
                   clipBehavior: Clip.none,
                   alignment: Alignment.bottomCenter,
                   children: [
-                    HuhuCub(size: lowRoom(context) ? 128 : 186, pose: FScene.happy),
+                    const HuhuCub(size: 186, pose: FScene.happy),
                     Positioned(right: 2, top: 4, child: Enter(delay: 260, scale: 1.7, child: Transform.rotate(angle: -.1, child: const GoodSeal(size: 58)))),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 18),
-            SkySay(c.done(at), align: TextAlign.center),
+          ),
+          ground: Builder(
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(c.done(at), textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w700, c: Th.pal(context).fg, h: 1.2, ls: -.3)),
+                ),
+                const SizedBox(height: 14),
+                GoBtn(
+                  label: n != null ? c.next(c.lesson(n).$1) : (app.lm.baseLevel() > 1 ? app.mapc.fromStage0(app.lm.baseLevel().clamp(1, 6)) : c.toCh1),
+                  wide: true,
+                  onTap: _onward,
+                ),
+                QuietLink(c.enough, onTap: _stop),
+              ],
+            ),
+          ),
+          children: [
             CalmList([
               for (final w in _words)
                 CalmRow(
@@ -1070,29 +1077,16 @@ class _RenderStageOver extends RenderBox
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) => defaultHitTestChildren(result, position: position);
 }
 
-/// the paper the page's one thing stands on
+/// where the page's one thing stands
 class _Stage extends StatelessWidget {
   final Widget child;
-  final int tint;
-  const _Stage({required this.child, this.tint = 0});
+  final bool sun;
+  const _Stage({required this.child, this.sun = false});
   @override
   Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    final s = p.sky;
-    final wash = switch (tint) { 1 => s.mint, 2 => s.lav, 3 => s.pea, _ => s.skyt };
-    return Paper(
-      radius: 30,
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [wash.withValues(alpha: p.dark ? .35 : .75), wash.withValues(alpha: 0)]),
-          ),
-          child: Padding(padding: const EdgeInsets.fromLTRB(18, 18, 18, 18), child: child),
-        ),
-      ),
-    );
+    // Huhu stands before his sun; what is written, traced or built stands on plain paper
+    if (sun) return CustomPaint(painter: SunBack(Th.pal(context), 150), child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 8), child: child));
+    return Paper(padding: const EdgeInsets.all(18), child: child);
   }
 }
 

@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 
 import '../app/app.dart';
 import '../app/haptics.dart';
+import 'flat.dart' show FShape, FlatIcon, Pig;
 import 'glass.dart';
 import 'icons.dart';
 import 'motion.dart';
@@ -313,6 +314,10 @@ class SheetBody extends StatelessWidget {
   final Widget? titleW;
   final List<Widget> children;
   final Widget? lead;
+
+  /// the same picture as the button that opened the sheet, and one line under the title
+  final (FShape, Pig)? icon;
+  final String? sub;
   final EdgeInsets padding;
   final bool close;
   final ScrollController? controller;
@@ -322,6 +327,8 @@ class SheetBody extends StatelessWidget {
     this.titleW,
     required this.children,
     this.lead,
+    this.icon,
+    this.sub,
     this.padding = const EdgeInsets.fromLTRB(20, 0, 20, 20),
     this.close = true,
     this.controller,
@@ -340,15 +347,17 @@ class SheetBody extends StatelessWidget {
             child: Row(
               children: [
                 if (lead != null) ...[lead!, const SizedBox(width: 10)],
+                if (icon case final x?) ...[FlatIcon(x.$1, pig: x.$2, size: 36), const SizedBox(width: 12)],
                 Expanded(
-                  child: Semantics(
-                    header: true,
-                    child:
-                        titleW ??
-                        Text(
-                          title ?? '',
-                          style: F.s(24, family: F.news, w: FontWeight.w500, c: p.fg, h: 1.2, ls: -.2),
-                        ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: titleW ?? Text(title ?? '', style: F.s(20, w: FontWeight.w700, c: p.fg, h: 1.25, ls: -.2)),
+                      ),
+                      if (sub != null) Text(sub!, style: F.s(14, c: p.soft, h: 1.35)),
+                    ],
                   ),
                 ),
                 if (close) CloseBtn(onTap: () => Navigator.of(context).maybePop()),

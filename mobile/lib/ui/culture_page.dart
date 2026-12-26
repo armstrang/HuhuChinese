@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/syllabus.dart';
 import '../app/syllabus_i18n.dart';
+import '../app/syllabus_content.dart' show sceneFor;
 import 'calm_kit.dart';
+import 'flat.dart' show SunPlace;
 import 'icons.dart';
 import 'glass.dart';
 import 'kit.dart' show Hit48, Paper;
@@ -43,6 +45,14 @@ Widget _onSky(BuildContext context, Widget page) => Scaffold(
   body: Stack(fit: StackFit.expand, children: [const PaintedSky(live: false), page]),
 );
 
+/// the building the note stands after on the map: its phase's last chapter
+String _placeOf(NoteAt n) {
+  final tag = n.bct
+      ? SyllabusEngine.bctModulesFor(app, n.lv == 2 ? 'b' : 'a').where((m) => m.phase == n.phase).lastOrNull?.sealZh
+      : SyllabusEngine.chaptersFor(app, n.lv).where((c) => c.phase == n.phase).lastOrNull?.zhTag;
+  return sceneFor(tag ?? '').name;
+}
+
 class NotePage extends StatelessWidget {
   final NoteAt at;
   final bool fromList;
@@ -61,6 +71,7 @@ class NotePage extends StatelessWidget {
       CalmPage(
         title: m.notesT,
         onBack: out,
+        art: SunPlace(_placeOf(at)),
         bottom: BottomAct(
           label: m.noteDone,
           onTap: out,
@@ -72,31 +83,20 @@ class NotePage extends StatelessWidget {
                 ),
         ),
         children: [
-          SkyBlock(
-            padding: const EdgeInsets.fromLTRB(4, 20, 4, 26),
-            child: SizedBox(
-              width: double.infinity,
-              child: Column(
-                children: [
-                  if (han.isNotEmpty)
-                    Press(
-                      onTap: app.canSpeak() ? () => speak(han) : null,
-                      label: han,
-                      child: Hit48(
-                        FittedBox(
-                          child: Text(han, locale: const Locale('zh', 'CN'), style: F.s(50, raw: true, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.2)),
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 6),
-                  Semantics(
-                    header: true,
-                    child: Text(name, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2)),
-                  ),
-                ],
-              ),
-            ),
+          Semantics(
+            header: true,
+            child: Text(name, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w700, c: p.fg, h: 1.2)),
           ),
+          if (han.isNotEmpty)
+            Center(
+              child: Press(
+                onTap: app.canSpeak() ? () => speak(han) : null,
+                label: han,
+                child: Hit48(Text(han, textAlign: TextAlign.center, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.soft, h: 1.2))),
+              ),
+            )
+          else
+            const SizedBox(height: 14),
           Paper(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
             child: Text(body, style: F.s(17, c: p.fg, h: 1.55)),

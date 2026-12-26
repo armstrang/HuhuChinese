@@ -13,7 +13,11 @@ import '../app/app.dart';
 import '../app/backup.dart';
 import '../app/native.dart';
 import '../app/speaking_i18n.dart';
+import 'calm_kit.dart' show CalmH, CalmList, CalmRow;
+import 'flat.dart' show FShape, Pig;
+import 'flat_shapes.g.dart' show FI;
 import 'glass.dart';
+import 'kit.dart' show DangerBtn;
 import 'icons.dart';
 import 'settings.dart' show bkDate, bkLastLine;
 import 'sheet.dart';
@@ -58,33 +62,6 @@ String bkCloudSub() {
   final min = ((app.nowMs() - ds.lastSyncMs) / 60000).floor();
   final ago = c.bkAgo(min < 0 ? 0 : min, bkDate(ds.lastSyncMs));
   return ds.email.isEmpty ? ago : '$ago · ${ds.email}';
-}
-
-/// the cloud icon with the quiet yellow dot when a backup is due
-class BkCloud extends StatelessWidget {
-  final double size;
-  final Color color;
-  const BkCloud({super.key, this.size = 21, required this.color});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Icon2(bkCloudIc(), size: size, color: color),
-        if (app.bkDue())
-          Positioned(
-            top: -1,
-            right: -3,
-            child: Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(color: p.sYellow, shape: BoxShape.circle),
-            ),
-          ),
-      ],
-    );
-  }
 }
 
 /// Opens the Backup sheet directly on the Restore Preview for an incoming `.huhulingo` file (e.g. "Open with Huhu Chinese").
@@ -342,50 +319,23 @@ class _BackupState extends State<_Backup> {
     }
 
     final ds = app.driveSync.state;
-    final due = app.bkDue();
 
-    Widget actionRow(Ic ic, String label, String sub, VoidCallback onTap) => Press(
+    Widget actionRow((FShape, Pig) ic, String label, String sub, VoidCallback onTap) => CalmRow(
+      icon: ic,
+      title: label,
+      sub: sub,
       onTap: _busy || ds.syncing ? null : onTap,
-      scale: .98,
-      label: '$label, $sub',
-      child: Glass(
-        solid: true,
-        radius: 16,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: th.acc.withValues(alpha: .14), borderRadius: BorderRadius.circular(12)),
-              child: Icon2(ic, size: 20, color: th.acc),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: F.s(15, w: FontWeight.w800, c: p.fg)),
-                  Text(sub, style: F.s(12.5, c: detailColor, h: 1.35)),
-                ],
-              ),
-            ),
-            Icon2(I.chevRight, size: 15, color: p.mute),
-          ],
-        ),
-      ),
     );
 
     return SheetBody(
-      titleW: Text(
-        t.bkT,
-        style: F.s(24, family: F.news, w: FontWeight.w500, c: p.fg, h: 1.2, ls: -.2),
-      ),
+      icon: (FI.cloud, Pig.az),
+      title: t.bkT,
+      // when it was last kept; a quiet yellow dot stands on the cloud that opened this when it is due
+      sub: bkLastLine(),
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Text(c.bkIntro, style: F.s(13.5, c: detailColor, h: 1.45)),
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+          child: Text(c.bkIntro, style: F.s(14, c: detailColor, h: 1.45)),
         ),
 
         // 1. Google Drive Sync Card (Opt-in, 100% Free)
@@ -398,17 +348,6 @@ class _BackupState extends State<_Backup> {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: (ds.connected ? p.sGreen : th.acc).withValues(alpha: .16),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon2(I.sync, size: 20, color: ds.connected ? p.sGreen : th.acc),
-                  ),
-                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -475,7 +414,7 @@ class _BackupState extends State<_Backup> {
                       children: [
                         Text(c.bkDriveFixAsk, style: F.s(13.5, w: FontWeight.w700, c: p.fg, h: 1.4)),
                         const SizedBox(height: 8),
-                        MainBtn(c.bkDriveFixYes, wide: true, radius: 14, color: p.bad, onTap: _busy ? null : _driveFix),
+                        DangerBtn(label: c.bkDriveFixYes, onTap: _busy ? null : _driveFix),
                         Align(
                           alignment: Alignment.centerRight,
                           child: GhostBtn(t.cancel, onTap: () => setState(() => _askFix = false)),
@@ -504,11 +443,7 @@ class _BackupState extends State<_Backup> {
           ),
         ),
 
-        const SizedBox(height: 14),
-        Padding(
-          padding: const EdgeInsets.only(left: 2, bottom: 8),
-          child: Text(c.bkFileSection.toUpperCase(), style: F.s(11.5, w: FontWeight.w800, c: detailColor, ls: .9)),
-        ),
+        CalmH(c.bkFileSection),
 
         // 2. Local .huhulingo File Actions (Save / Share / Restore)
         if (!app.store.canPersist && _msg.isEmpty)
@@ -516,13 +451,11 @@ class _BackupState extends State<_Backup> {
             padding:const EdgeInsets.only(bottom:10),
             child:Text(_storageWarning(c),style:F.s(13,c:p.bad,h:1.4)),
           )),
-        actionRow(I.upload, c.bkSaveFile, c.bkSaveFileSub, _saveFile),
-        const SizedBox(height: 8),
-        if (Native.I.isAndroid) ...[
-          actionRow(I.share, c.bkShareFile, c.bkShareFileSub, _shareFile),
-          const SizedBox(height: 8),
-        ],
-        actionRow(I.download, c.bkRestoreFile, c.bkRestoreFileSub, _pickFile),
+        CalmList([
+          actionRow((FI.doc, Pig.mal), c.bkSaveFile, c.bkSaveFileSub, _saveFile),
+          if (Native.I.isAndroid) actionRow((FI.globe, Pig.az), c.bkShareFile, c.bkShareFileSub, _shareFile),
+          actionRow((FI.repeat, Pig.och), c.bkRestoreFile, c.bkRestoreFileSub, _pickFile),
+        ], indent: true),
 
         if (_msg.isNotEmpty)
           Semantics(
@@ -536,7 +469,7 @@ class _BackupState extends State<_Backup> {
         // 3. One-tap Pre-Restore Undo Snapshot Card (visible when available)
         if (_undoAt != null) ...[
           const SizedBox(height: 12),
-          actionRow(I.replay, c.bkUndoTitle, c.bkUndoSub(bkDate(_undoAt!)), () => setState(() => _askUndo = true)),
+          CalmList([actionRow((FI.clock, Pig.cin), c.bkUndoTitle, c.bkUndoSub(bkDate(_undoAt!)), () => setState(() => _askUndo = true))]),
           // QA audit 14 Dec: one tap used to replace all progress at once; it asks first, in place
           if (_askUndo) ...[
             const SizedBox(height: 10),
@@ -549,7 +482,7 @@ class _BackupState extends State<_Backup> {
                   Text(c.bkUndoAsk(bkDate(_undoAt!), app.driveSync.state.connected),
                       style: F.s(13.5, w: FontWeight.w700, c: p.fg, h: 1.4)),
                   const SizedBox(height: 8),
-                  MainBtn(c.bkUndoYes, wide: true, radius: 14, color: p.bad, onTap: (_busy || ds.syncing || app.driveSync.busy) ? null : _undo),
+                  DangerBtn(label: c.bkUndoYes, onTap: (_busy || ds.syncing || app.driveSync.busy) ? null : _undo),
                   Align(
                     alignment: Alignment.centerRight,
                     child: GhostBtn(t.cancel, onTap: () => setState(() => _askUndo = false)),
@@ -560,20 +493,6 @@ class _BackupState extends State<_Backup> {
           ],
         ],
 
-        Padding(
-          padding: const EdgeInsets.fromLTRB(2, 10, 2, 0),
-          child: Row(
-            children: [
-              if (due) ...[Dot(p.sYellow, size: 7), const SizedBox(width: 7)],
-              Expanded(
-                child: Text(
-                  bkLastLine(),
-                  style: F.s(12.5, w: due ? FontWeight.w700 : FontWeight.w400, c: detailColor, h: 1.4),
-                ),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -598,10 +517,8 @@ class _BackupState extends State<_Backup> {
         if (!did) setState(_dropPending);
       },
       child: SheetBody(
-        titleW: Text(
-          c.bkPreviewTitle,
-          style: F.s(24, family: F.news, w: FontWeight.w500, c: p.fg, h: 1.2, ls: -.2),
-        ),
+        icon: (FI.cloud, Pig.az),
+        title: c.bkPreviewTitle,
         children: [
           if (app.store.hasProtectedFiles || app.driveSync.busy)
             Padding(

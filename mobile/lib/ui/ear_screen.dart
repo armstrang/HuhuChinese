@@ -15,7 +15,6 @@ import '../app/ear.dart';
 import '../app/haptics.dart';
 import '../data/words.dart' show Word;
 import 'calm_kit.dart';
-import 'focus.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
@@ -161,8 +160,6 @@ class _EarState extends State<EarScreen> {
     final t = app.t;
     if (app.screen == 'ear') app.backHook = _back;
     syncLive(this, 'ear', _live);
-    final pad = MediaQuery.paddingOf(context);
-    final hp = math.max(16.0, (MediaQuery.sizeOf(context).width - 680) / 2);
     final String key;
     final Widget body;
     void head(PracticeHead h) => setState(() => _head = h);
@@ -215,60 +212,51 @@ class _EarState extends State<EarScreen> {
         ? _head?.onStart
         : (!ear.loading && app.canSpeak() && ear.due(upTo).isNotEmpty ? _start : null);
     final label = earMode != 0 ? _head?.start ?? t.earGo : (ended ? t.earAgain : t.earGo);
-    return BottomRoom(
+    return CalmPage(
+      title: t.earT,
+      controller: _scroll,
       bottom: BottomAct(
         label: label,
         onTap: start,
         link: ended ? t.wrFinish : null,
         onLink: () => earMode == 0 ? setState(() => run = null) : _head?.onBack?.call(),
       ),
-      child: Stack(
-        children: [
-          SingleChildScrollView(
-            controller: _scroll,
-            padding: EdgeInsets.fromLTRB(hp, pad.top + 10, hp, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Capsule(title: t.earT),
-                const SizedBox(height: 12),
-                if (!ended) ...[
-                  SkySay(
-                    switch (earMode) { 2 => '${d.qs(dkRoundN)}\n${d.about(3)}', 1 => '${d.qs(10)}\n${d.about(3)}', _ => '${d.qs(10)}\n${d.about(2)}' },
-                    sub: switch (earMode) { 2 => t.dkIntro, 1 => t.tpIntro, _ => d.earSay },
-                  ),
-                  // the three listening practices
-                  CalmList([
-                    PickRow(
-                      han: '耳',
-                      title: t.earModeEar,
-                      sub: ear.loading ? t.earSub : d.pairsDone(ear.passedUpTo(upTo), ear.total(upTo)),
-                      on: earMode == 0,
-                      onTap: () => mode(0),
-                    ),
-                    PickRow(han: '声', title: t.earModeTone, sub: d.toneRow, on: earMode == 1, onTap: () => mode(1)),
-                    PickRow(han: '写', title: t.earModeDk, sub: d.dkRow, on: earMode == 2, onTap: () => mode(2)),
-                  ], indent: true),
-                  const SizedBox(height: 14),
-                ],
-                if (earMode != 0)
-                  body
-                else if (ended)
-                  body
-                else if (!app.canSpeak())
-                  QuietLine(t.earNoTts, color: Th.of(context).p.bad)
-                else if (!ear.loading && ear.due(upTo).isEmpty)
-                  QuietLine(t.earNone)
-                else ...[
-                  QuietLine(d.earRule),
-                  if (own > 0) QuietLine(t.earOwnN(own)),
-                ],
-              ],
-            ),
+      children: [
+        if (!ended) ...[
+          SkySay(
+            switch (earMode) { 2 => '${d.qs(dkRoundN)}\n${d.about(3)}', 1 => '${d.qs(10)}\n${d.about(3)}', _ => '${d.qs(10)}\n${d.about(2)}' },
+            sub: switch (earMode) { 2 => t.dkIntro, 1 => t.tpIntro, _ => d.earSay },
           ),
-          FloatTitle(controller: _scroll, title: t.earT),
+          // the three listening practices
+          CalmList([
+            PickRow(
+              han: '耳',
+              title: t.earModeEar,
+              sub: ear.loading ? t.earSub : d.pairsDone(ear.passedUpTo(upTo), ear.total(upTo)),
+              on: earMode == 0,
+              onTap: () => mode(0),
+            ),
+            PickRow(han: '声', title: t.earModeTone, sub: d.toneRow, on: earMode == 1, onTap: () => mode(1)),
+            PickRow(han: '写', title: t.earModeDk, sub: d.dkRow, on: earMode == 2, onTap: () => mode(2)),
+          ], indent: true),
+          const SizedBox(height: 14),
+        ] else if (earMode == 0)
+          ScoreHero(value: right, max: run!.length, verdict: d.outOf(run!.length), sub: t.earPassed(app.ear.passedUpTo(upTo), app.ear.total(upTo), 'HSK $upTo'))
+        else if (_head?.hero case final h?)
+          h,
+        if (earMode != 0)
+          body
+        else if (ended)
+          body
+        else if (!app.canSpeak())
+          QuietLine(t.earNoTts, color: Th.of(context).p.bad)
+        else if (!ear.loading && ear.due(upTo).isEmpty)
+          QuietLine(t.earNone)
+        else ...[
+          QuietLine(d.earRule),
+          if (own > 0) QuietLine(t.earOwnN(own)),
         ],
-      ),
+      ],
     );
   }
 
@@ -394,7 +382,6 @@ class _EarState extends State<EarScreen> {
 
   Widget _end(BuildContext context) {
     final t = app.t, d = app.dna;
-    final n = run!.length;
     // the pairs missed in this round, the first ones to hear again
     final miss = <String, EarQ>{
       for (final q in run!)
@@ -403,7 +390,6 @@ class _EarState extends State<EarScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ScoreHero(value: right, max: n, verdict: d.outOf(n), sub: t.earPassed(app.ear.passedUpTo(upTo), app.ear.total(upTo), 'HSK $upTo')),
         LaoshiAdvice(
           head: miss.isEmpty ? d.headAll : d.headOpen('${miss.first.pair.a.h} / ${miss.first.pair.b.h}'),
           items: [

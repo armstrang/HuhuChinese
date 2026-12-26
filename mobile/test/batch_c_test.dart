@@ -7,7 +7,6 @@ import 'package:xueci/app/me.dart';
 import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/kit.dart';
 import 'package:xueci/ui/me_setup.dart';
-import 'package:xueci/ui/qi.dart' show qiOn;
 import 'package:xueci/ui/settings.dart' show openTour;
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/splash.dart' show splashOn;
@@ -23,7 +22,6 @@ Future<void> _settle(WidgetTester t, [int n = 12]) async {
 void main() {
   setUpAll(() async {
     noBlur = true;
-    qiOn = false;
     splashOn = false;
     await loadFonts();
   });
