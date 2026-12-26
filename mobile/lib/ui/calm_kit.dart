@@ -52,6 +52,30 @@ class SkyBlock extends StatelessWidget {
   }
 }
 
+/// the page's ground coming up over the painting, from [from] to [to] dp
+class SkyVeil extends StatelessWidget {
+  final double from, to;
+  const SkyVeil({super.key, required this.from, required this.to});
+  @override
+  Widget build(BuildContext context) {
+    final bg = Th.pal(context).bg;
+    return LayoutBuilder(
+      builder: (_, bc) => IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [bg.withValues(alpha: 0), bg.withValues(alpha: .94)],
+              stops: [(from / bc.maxHeight).clamp(0.0, 1.0), (to / bc.maxHeight).clamp(0.0, 1.0)],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// the second way on: words in the accent under the main button, 48 dp to tap
 class QuietLink extends StatelessWidget {
   final String text;

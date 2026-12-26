@@ -20,9 +20,7 @@ import 'sheet.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-void openBackup(BuildContext context) {
-  openSheet(context, name: 'backup', (c) => const _Backup());
-}
+Future<void> openBackup(BuildContext context) => openSheet<void>(context, name: 'backup', (c) => const _Backup());
 
 // ---------------------------------------------------------------- the cloud (Home's capsule, Settings' first row)
 

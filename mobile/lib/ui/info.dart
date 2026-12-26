@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../app/app.dart';
+import '../app/first_steps.dart';
 import '../app/native.dart';
 import '../i18n/l10.dart';
 import 'calm_kit.dart';
@@ -126,6 +127,7 @@ class _InfoState extends State<_Info> {
               },
             ),
         ]),
+        Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 4), child: Text(app.first.changes, style: F.s(16, c: p.soft, h: 1.5))),
         isec([
           CalmList([
           for (final x in t.help)

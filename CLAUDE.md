@@ -270,7 +270,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     - The gate is a card like a chapter (`_pick == _gate`), not a popover. `ui/level_end.dart` `levelEnd()` is the one place that says what comes after the
       last chapter (breakthrough, strengthen, wait, placement); the map and Home's Today card (`ActivePathSnapshot.levelDone`) both use it.
     - BCT: a module's button opens its lesson; its gate is the BCT rank exam, never HSK's test; `computeFiveSkills` counts only its own book's marks.
-    - Stage 0 (`ui/stage0_page.dart`): done only with the right answer, the last lesson leads to HSK 1 (or the learner's own level).
+    - Stage 0: the last lesson leads to HSK 1 (or the learner's own level); see *First steps*.
   - **Deep audit, 24 Dec 2026 (Josh: "Kerjakan semuanya", 26 findings; list in the Project doc `claude/huhu-audit-peta-bab.md`)**; tests
     `fair_questions_test`, `audit_deep_test`:
     - One right answer: `app/distinct.dart` (`Distinct`) says which options may not stand together: a shared meaning, the same sound, grammar words
@@ -574,7 +574,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   listening questions (39 single hanzi) stay as they are: Josh said no. Later notes about `auto` = "a second voice" are old.
 - **Mandarin voice (v1.4)**: `askTts` (word_ui.dart) asks to open the phone's voice settings when the voice is
   missing, at the first speaker tap of each app start (`ttsAskedRun`), a toast after that; Settings › Study has a
-  Mandarin voice row (`Native.ttsNow`). There is no ask at start any more: a first start opens the tour (not the goal
+  Mandarin voice row (`Native.ttsNow`). There is no ask at start any more: a first start opens the welcome (not the goal
   sheet), and `maybeAskTts` (the old start ask, `note['tts0']`) is no longer called.
 - **护法 donations** (Josh: no ads; honest, never guilt or urgency): the coin next to Settings on Home opens
   `donate.dart` (three tiers 一杯茶/一碗面/一桌宴 = Play one-time consumables `dukung_teh`/`dukung_makan`/`dukung_traktir`,
@@ -592,9 +592,13 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `qiOn = false` in the measuring tests. `QI=1 flutter test --update-goldens test/qi_film_test.dart` films it into
   `test/qi/` (not committed).
 - **Visual effects** setting: full (the default, Josh)/auto/low; auto steps down once if frames are slow (toast). Low = no blur, no glow.
-- **First start**: a 4-step tour (`t.tour`, `openTour`), skippable on every step and closable with a swipe, ending in the
-  Chapter Map ("Buka Peta Bab"; Josh, Dec 2026 UI/UX audit); the goal stays on Home and in Settings. A new learner sees
-  two ways in (start from zero / placement).
+- **First steps (Josh, 26 Dec 2026: "pengalaman yang sangat mudah")**: read `docs/first-steps.md` before touching any of it. First start =
+  the welcome (`ui/welcome.dart`, one question), not the tour (still in Settings › Help). Stage 0 = six small lessons (`app/first_steps.dart`
+  data, `ui/first_lesson.dart`, `ui/tone_line.dart`, `ui/first_art.dart`, `ui/huhu_cub.dart` = Huhu alive in canvas), marks `n0`…`n5` in
+  `sy.s0` with the old `0`…`3` written too. Sounds in the app itself: `assets/first` (`tool/make_first_voice.py`, played as `first-<name>`).
+  `note['bg']` = 1 (only the welcome's "never" sets it) = Home with one button (`ui/home_first.dart`, `FirstSteps.small`) until Chapter 1; no tab
+  bar and no spotlight tours there. The goal is asked once after the first lesson (`note['gq']`). One page one thing, a wrong guess costs nothing,
+  no microphone, no rule without something to hear or see. `first_steps_test` → `goldens/fs-*`.
 - **What's new**: after an update, existing learners see a short tour once (`openNews`, `t.news`, `whatsNewId` in
   settings.dart, the id seen in `note['wn']`; a first start marks it seen). When an update brings something worth telling,
   replace `news` in all four languages and bump `whatsNewId`; an empty `news` shows nothing.

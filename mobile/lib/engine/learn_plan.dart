@@ -24,6 +24,15 @@ extension LMPlan on LM {
     return s;
   }
 
+  /// today held something to learn that leaves no answer in the log (the first lessons)
+  void addDay() {
+    final d = dayOf(now());
+    if (studyDays().contains(d)) return;
+    days0 = [...days0, d];
+    if (days0.length > 730) days0 = days0.sublist(days0.length - 730);
+    ls.set('xc_days', days0);
+  }
+
   /// the day the run of [streak] broke at (the first day back it could not cover), or null with no practice
   int? streakGap() {
     final s = studyDays();

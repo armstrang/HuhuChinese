@@ -258,7 +258,7 @@ class ActivePathSnapshot {
 }
 
 class SyllabusEngine {
-  static const int stage0Total = 4;
+  static const int stage0Total = 6;
   static const int realmJumpCooldownDays = 14;
   static const int realmJumpCooldownMinutes = realmJumpCooldownDays * 1440;
 
@@ -316,10 +316,21 @@ class SyllabusEngine {
   }
 
   // ---- Stage 0 Foundation ----
+  // Six small lessons since 2.1 (`n0`…`n5` in the list `s0`). The four of before (`0`…`3`) count for what they taught,
+  // and are written too once the new ones cover them, so an older version on another phone reads the same progress.
+  static const _s0Old = [
+    [0, 1, 3], // tones and sounds
+    [2], // tone changes
+    [4], // characters
+    [5], // sentences
+  ];
+
   static List<bool> stage0Flags(App a) {
-    final sy = _sy(a);
-    final done = _strSet(sy, 's0');
-    return [for (var i = 0; i < stage0Total; i++) done.contains('$i')];
+    final done = _strSet(_sy(a), 's0');
+    return [
+      for (var i = 0; i < stage0Total; i++)
+        done.contains('n$i') || [for (var k = 0; k < _s0Old.length; k++) if (_s0Old[k].contains(i)) k].any((k) => done.contains('$k')),
+    ];
   }
 
   static bool isStage0Skipped(App a) => _sy(a)['s0s'] == true;
@@ -340,7 +351,11 @@ class SyllabusEngine {
   static void completeStage0Lesson(App a, int index) {
     if (index < 0 || index >= stage0Total) return;
     final sy = _sy(a);
-    final set = _strSet(sy, 's0')..add('$index');
+    final flags = stage0Flags(a)..[index] = true;
+    final set = _strSet(sy, 's0')..add('n$index');
+    for (var k = 0; k < _s0Old.length; k++) {
+      if (_s0Old[k].every((i) => flags[i])) set.add('$k');
+    }
     sy['s0'] = set.toList()..sort();
     _saveSy(a, sy);
   }

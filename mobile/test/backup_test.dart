@@ -257,7 +257,7 @@ void main() {
       'ch': ['h1-0'],
       'rj': 5000,
     });
-    expect(SyllabusEngine.stage0Flags(fresh).take(3), [true, true, false]);
+    expect(SyllabusEngine.stage0Flags(fresh), [true, true, true, true, false, false]);
 
     // Phone C has marks of its own: a merge joins both, keeps the skip and the later realm jump
     final devC = await boot({});

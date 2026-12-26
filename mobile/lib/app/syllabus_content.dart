@@ -75,9 +75,9 @@ Scene sceneFor(String tag) {
   return Scene.bridge;
 }
 
-/// Stage 0's four lessons: tones sung on the opera stage, tone changes crossing the bridge, strokes in the bamboo
-/// grove (brushes are bamboo), the first sentences at the academy
-const stage0Scenes = [Scene.stage, Scene.bridge, Scene.bamboo, Scene.academy];
+/// Stage 0's six small lessons: a greeting in the hall, tones sung on the stage and crossing the bridge, sounds turning
+/// like the mill, characters in the bamboo grove (brushes are bamboo), the first sentences at the academy
+const stage0Scenes = [Scene.hall, Scene.stage, Scene.bridge, Scene.mill, Scene.bamboo, Scene.academy];
 
 /// a culture note: title (with its Chinese name) and body, each in id/en/th/vi
 typedef CultureNote = ({List<String> title, List<String> body});

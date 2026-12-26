@@ -28,6 +28,7 @@ flutter:
     - assets/legal/
     - assets/scenes/
     - assets/badges/
+    - assets/first/
   fonts:
     - family: Hanken
       fonts:

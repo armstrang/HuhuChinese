@@ -217,25 +217,6 @@ void main() {
     }
   });
 
-  test('Stage 0 listen-only tone samples and notes exist in all 4 languages', () {
-    for (final lang in const ['id', 'en', 'th', 'vi']) {
-      final copy = SyllabusCopy(lang);
-      expect(copy.stage0ToneTitle, isNotEmpty);
-      expect(copy.stage0ToneNote, isNotEmpty);
-      final s0 = copy.stage0AudioSamples(0);
-      final s1 = copy.stage0AudioSamples(1);
-      expect(s0.length, equals(8)); // five tones, then j · zh, q · ch, x · sh
-      expect(s1.length, equals(4)); // 3 + 3, 不, 一 yí, 一 yì
-      expect(copy.stage0AudioSamples(2), isEmpty);
-      for (final row in [...s0, ...s1]) {
-        expect(row.$1, isNotEmpty);
-        expect(row.$2, isNotEmpty);
-        expect(row.$3, isNotEmpty);
-        expect(row.$4, isNotEmpty);
-      }
-    }
-  });
-
   test('FileBackend writes and verifies multi-byte UTF-8 Hanzi payloads atomically', () async {
     final dir = Directory.systemTemp.createTempSync('huhu_store_utf8_');
     try {

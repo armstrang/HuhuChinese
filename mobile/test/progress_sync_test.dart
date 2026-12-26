@@ -204,7 +204,7 @@ void main() {
     final b = await boot(MemoryBackend(Map.of(disk.box)));
     expect(b.donN, 0);
     expect(b.bprog.n('公司'), 0);
-    expect(b.note['sy']['s0'], ['1']);
+    expect(b.note['sy']['s0'], ['n1']);
     expect(LessonMarks.resumeStep(b, 'h1-01'), 4);
     expect(LessonMarks.of(b, 'h1-01')!.tryText, '你好');
     expect(LessonMarks.patternDaysOf(b, '1-036'), [a.lm.today()]);

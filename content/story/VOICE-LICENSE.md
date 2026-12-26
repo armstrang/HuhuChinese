@@ -6,6 +6,7 @@
 | runtime sherpa-onnx (Python, for making the clips only) | PyPI `sherpa-onnx` 2.0.4 | Apache License 2.0 | not shipped in the clips |
 | read-back check: sherpa-onnx-streaming-zipformer-multi-zh-hans-2023-12-12 | sherpa-onnx GitHub release `asr-models/…` | Apache License 2.0 | only used to check the clips, not shipped by this pack |
 | the clips (`voice-pack-v7.zip` and the Latihan bicara `shadow-pack-v1.zip`, both in Play pack `:voice_pack`) | made by `mobile/tool/make_voice.py` from `content/speak/daily_talk.json` and `mobile/tool/make_shadow_voice.py` from `content/shadow/shadow.json` | ours | the dialogue texts are ours; the app's licence screen lists Kokoro (`mobile/assets/legal/licenses.txt`) |
+| the first lessons' sounds (`mobile/assets/first/*.webm`, inside the app) | made by `mobile/tool/make_first_voice.py`, voice of 刘晓露; single syllables with their pitch laid on the tone's curve (Praat's overlap-add through praat-parselmouth, GPL-3, a tool only: nothing of it is shipped) | ours | |
 
 Voices (Josh, 11 Dec 2026): Kokoro speaker id @ speed — 王丹 76 @0.95, 刘晓露 8 @0.95, 苏海蜜 85 @1.0, 郑西莫 68 @0.9,
 艾娜 23 @1.0. Who speaks which dialogue: `voices.tsv`.

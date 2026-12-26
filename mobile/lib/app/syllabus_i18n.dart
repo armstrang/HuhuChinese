@@ -2,6 +2,7 @@
 /// Keeps all learner-facing language warm, clear, and free of academic jargon or forbidden labels.
 library;
 
+import 'first_i18n.dart';
 import 'syllabus_content.dart';
 
 class SyllabusCopy {
@@ -37,12 +38,12 @@ class SyllabusCopy {
   };
 
   // Home Unified Card
-  String get stage0HomeTitle => _t('Fondasi Pra-HSK · 4 Pelajaran', 'Pre-HSK Foundation · 4 Lessons', 'พื้นฐานก่อน HSK · 4 บทเรียน', 'Nền tảng tiền HSK · 4 bài');
+  String get stage0HomeTitle => _t('Langkah pertama', 'First steps', 'ก้าวแรก', 'Những bước đầu tiên');
   String stage0Meta(int done, int total) => _t(
-    '$done/$total selesai · Nada, Pinyin & Goresan · ~4 mnt',
-    '$done/$total done · Tones, Pinyin & Strokes · ~4 min',
-    'สำเร็จ $done/$total · เสียง พินอิน และขีด · ~4 นาที',
-    'Xong $done/$total · Thanh điệu, Pinyin & Nét · ~4 phút',
+    '$done/$total selesai · ±2 mnt',
+    '$done/$total done · ±2 min',
+    'สำเร็จ $done/$total · ±2 นาที',
+    'Xong $done/$total · ±2 phút',
   );
   String chapterMeta(int done, [int mins = 0]) =>
       _t('$done/3 tuntas', '$done/3 done', 'ผ่าน $done/3', 'Xong $done/3') +
@@ -102,83 +103,11 @@ class SyllabusCopy {
   );
 
   // Stage 0 Lessons
-  String get stage0Header => _t('Bangun Pondasi Sebelum Kata Pertama', 'Build Your Base Before Word One', 'สร้างพื้นฐานก่อนเริ่มคำแรก', 'Xây nền vững trước từ đầu tiên');
+  String get stage0Header => _t('Enam langkah kecil sebelum HSK 1', 'Six small steps before HSK 1', 'หกก้าวเล็ก ๆ ก่อน HSK 1', 'Sáu bước nhỏ trước HSK 1');
   String get stage0Skip => _t('Lewati ke HSK 1', 'Skip to HSK 1', 'ข้ามไป HSK 1', 'Bỏ qua sang HSK 1');
-  String get stage0ToneTitle => _t('Dengarkan', 'Listen', 'ลองฟัง', 'Nghe thử');
-  String get stage0ToneNote => _t(
-    'Ketuk untuk mendengarkan tiap nada, lalu coba praktikkan sendiri.',
-    'Tap to listen to each tone, then try saying it yourself.',
-    'แตะเพื่อฟังแต่ละเสียง แล้วลองฝึกออกเสียงตามด้วยตัวเอง',
-    'Chạm để nghe từng thanh điệu rồi tự tập đọc theo nhé.',
-  );
 
-  /// Listen-only audio samples for Stage 0 tone lessons (0.1: 4 tones + neutral tone; 0.2: tone sandhi).
-  List<(String tag, String zh, String py, String desc)> stage0AudioSamples(int idx) => switch (idx) {
-    0 => [
-      (_t('Nada 1', 'Tone 1', 'เสียง 1', 'Thanh 1'), '妈', 'mā', _t('datar tinggi · ibu', 'high flat · mother', 'สูงเรียบ · แม่', 'ngang cao · mẹ')),
-      (_t('Nada 2', 'Tone 2', 'เสียง 2', 'Thanh 2'), '麻', 'má', _t('naik tegas · rami', 'rising · hemp', 'ขึ้นชัด · ป่าน', 'lên dứt khoát · gai')),
-      (_t('Nada 3', 'Tone 3', 'เสียง 3', 'Thanh 3'), '马', 'mǎ', _t('turun rendah · kuda', 'low dipping · horse', 'ต่ำลึก · ม้า', 'xuống thấp · ngựa')),
-      (_t('Nada 4', 'Tone 4', 'เสียง 4', 'Thanh 4'), '骂', 'mà', _t('jatuh cepat · memarahi', 'sharp drop · scold', 'ตกเร็ว · ดุ', 'rơi nhanh · mắng')),
-      (_t('Netral', 'Neutral', 'เสียงเบา', 'Thanh nhẹ'), '妈妈', 'mā ma', _t('ringan & pendek · mama', 'light & short · mom', 'เบาและสั้น · แม่', 'nhẹ & ngắn · mẹ')),
-      ('j · zh', '鸡 知', 'jī · zhī', _t('lidah rata, lalu digulung', 'tongue flat, then curled', 'ลิ้นราบ แล้วม้วน', 'lưỡi phẳng, rồi cong')),
-      ('q · ch', '七 吃', 'qī · chī', _t('sama, dengan embusan napas', 'the same, with a puff of air', 'เหมือนกัน แต่พ่นลม', 'như trên, có bật hơi')),
-      ('x · sh', '西 诗', 'xī · shī', _t('rata: desis tipis, digulung: tebal', 'flat: thin hiss, curled: thick', 'ราบ: เสียงบาง ม้วน: เสียงหนา', 'phẳng: xì nhẹ, cong: xì dày')),
-    ],
-    1 => [
-      ('3 + 3', '你好', 'nǐ hǎo → ní hǎo', _t('nada 3 pertama naik jadi nada 2', 'first 3rd tone rises to 2nd', 'เสียง 3 ตัวแรกเปลี่ยนเป็นเสียง 2', 'thanh 3 đầu đổi thành thanh 2')),
-      ('不', '不是', 'bù shì → bú shì', _t('bù jadi bú sebelum nada 4', 'bù shifts to bú before 4th tone', 'bù เป็น bú หน้าเสียง 4', 'bù đổi thành bú trước thanh 4')),
-      ('一', '一个', 'yī gè → yí gè', _t('yī jadi yí sebelum nada 4', 'yī shifts to yí before 4th tone', 'yī เป็น yí หน้าเสียง 4', 'yī đổi thành yí trước thanh 4')),
-      ('一', '一天', 'yī tiān → yì tiān', _t('yī jadi yì sebelum nada 1, 2, 3', 'yī shifts to yì before tones 1, 2, 3', 'yī เป็น yì หน้าเสียง 1, 2, 3', 'yī đổi thành yì trước thanh 1, 2, 3')),
-    ],
-    _ => const [],
-  };
-
-  (String title, String sub, String body, String qPrompt, List<String> opts, int ans) stage0Lesson(int idx) => switch (idx) {
-    0 => (
-      _t('4 Nada, Nada Netral & Bunyi Kritis', '4 Tones, Neutral Tone & Key Sounds', '4 เสียงวรรณยุกต์ เสียงเบา และพินอินสำคัญ', '4 thanh điệu, thanh nhẹ & âm dễ nhầm'),
-      _t('Bedakan mā · má · mǎ · mà serta j/q/x vs zh/ch/sh', 'Hear mā · má · mǎ · mà plus j/q/x vs zh/ch/sh', 'แยก mā · má · mǎ · mà และ j/q/x กับ zh/ch/sh', 'Phân biệt mā · má · mǎ · mà và j/q/x với zh/ch/sh'),
-      _t('Di Mandarin, perubahan nada mengubah arti kata sepenuhnya: mā (ibu), má (rami), mǎ (kuda), mà (memarahi). Nada 1 datar tinggi, Nada 2 naik tegas, Nada 3 turun rendah, Nada 4 jatuh cepat.\n\nBunyi j, q, x keluar dengan lidah rata di belakang gigi bawah dan bibir melebar. Untuk zh, ch, sh ujung lidah digulung ke atas.',
-         'In Mandarin, tone changes meaning completely: mā (mom), má (hemp), mǎ (horse), mà (scold). Tone 1 stays high-flat, Tone 2 rises cleanly, Tone 3 dips low, Tone 4 drops sharply.\n\nFor j, q, x keep the tongue flat behind the lower teeth and spread your lips. For zh, ch, sh curl the tip of the tongue up.',
-         'ในภาษาจีน เสียงวรรณยุกต์เปลี่ยนความหมายทันที: mā (แม่), má (ป่าน), mǎ (ม้า), mà (ดุ) เสียง 1 สูงเรียบ เสียง 2 ขึ้นชัด เสียง 3 ต่ำลึก เสียง 4 ตกเร็ว\n\nเสียง j, q, x วางลิ้นราบหลังฟันล่างและฉีกปากออก ส่วน zh, ch, sh ม้วนปลายลิ้นขึ้น',
-         'Trong tiếng Trung, thanh điệu đổi hoàn toàn nghĩa: mā (mẹ), má (gai), mǎ (ngựa), mà (mắng). Thanh 1 ngang cao, thanh 2 lên dứt khoát, thanh 3 xuống thấp, thanh 4 rơi nhanh.\n\nVới j, q, x đặt lưỡi phẳng sau răng dưới và kéo môi sang hai bên. Với zh, ch, sh cong đầu lưỡi lên.'),
-      _t('Manakah arti dari "mǎ" (nada 3 turun rendah)?', 'Which meaning matches "mǎ" (low dipping 3rd tone)?', 'คำว่า "mǎ" (เสียง 3 ต่ำ) แปลว่าอะไร?', 'Từ "mǎ" (thanh 3 xuống thấp) nghĩa là gì?'),
-      [_t('Kuda (马)', 'Horse (马)', 'ม้า (马)', 'Con ngựa (马)'), _t('Ibu (妈)', 'Mother (妈)', 'แม่ (妈)', 'Mẹ (妈)'), _t('Memarahi (骂)', 'Scold (骂)', 'ดุ (骂)', 'Mắng (骂)')],
-      0,
-    ),
-    1 => (
-      _t('Perubahan Nada Wajib', 'Essential Tone Changes', 'การเปลี่ยนเสียงวรรณยุกต์ที่ต้องรู้', 'Biến điệu bắt buộc'),
-      _t('Aturan 3+3 (nǐ hǎo → ní hǎo), 不 (bù/bú), dan 一 (yī/yí/yì)', '3+3 rule (nǐ hǎo → ní hǎo), 不 (bù/bú), and 一 (yī/yí/yì)', 'กฎเสียง 3+3 (nǐ hǎo → ní hǎo), 不 และ 一', 'Quy tắc 3+3 (nǐ hǎo → ní hǎo), 不 và 一'),
-      _t('Saat dua nada 3 bertemu, yang pertama dibaca seperti nada 2: 你好 diucapkan "ní hǎo". Kata 不 berubah jadi "bú" sebelum nada 4 (不是 bú shì). Kata 一 berubah jadi "yí" sebelum nada 4 (一个 yí gè) dan "yì" sebelum nada 1–3 (一天 yì tiān).',
-         'When two 3rd tones meet, the first shifts to 2nd tone: 你好 sounds like "ní hǎo". 不 becomes "bú" before a 4th tone (不是 bú shì). 一 becomes "yí" before a 4th tone (一个 yí gè) and "yì" before tones 1–3 (一天 yì tiān).',
-         'เมื่อเสียง 3 สองตัวติดกัน ตัวแรกจะอ่านเป็นเสียง 2: 你好 อ่านว่า "ní hǎo" ส่วน 不 เปลี่ยนเป็น bú หน้าเสียง 4 (不是 bú shì) และ 一 เปลี่ยนเป็น yí หน้าเสียง 4 (一个 yí gè) และเป็น yì หน้าเสียง 1–3 (一天 yì tiān)',
-         'Khi hai thanh 3 đi liền nhau, chữ đầu đọc như thanh 2: 你好 đọc là "ní hǎo". 不 đổi thành bú trước thanh 4 (不是 bú shì). 一 đổi thành yí trước thanh 4 (一个 yí gè) và thành yì trước thanh 1–3 (一天 yì tiān).'),
-      _t('Bagaimana pengucapan alami "不是" (bukan)?', 'How is "不是" (is not) naturally pronounced?', '"不是" (ไม่ใช่) ออกเสียงตามธรรมชาติอย่างไร?', 'Cách phát âm tự nhiên của "不是" (không phải)?'),
-      ['bú shì', 'bù shì', 'bǔ shì'],
-      0,
-    ),
-    2 => (
-      _t('Urutan Goresan & Cara Kerja Aksara', 'Stroke Order & How Characters Work', 'ลำดับขีดและโครงสร้างอักษรจีน', 'Thứ tự nét & cấu tạo chữ Hán'),
-      _t('Arah tulis: kiri→kanan, atas→bawah + radikal petunjuk arti 木 · 水 · 口 · 人', 'Stroke order: left→right, top→bottom + meaning roots 木 · 水 · 口 · 人', 'ลำดับขีด ซ้าย→ขวา บน→ล่าง + หมวดความหมาย 木 · 水 · 口 · 人', 'Thứ tự nét trái→phải, trên→dưới + bộ thủ gợi nghĩa 木 · 水 · 口 · 人'),
-      _t('Tulis dari atas ke bawah dan dari kiri ke kanan; garis mendatar dulu, baru garis tegak (十: garis mendatar 一 dulu, lalu garis tegak). Aksara Mandarin bukan gambar acak — sebagian besar tersusun dari komponen makna (radikal) + petunjuk bunyi. Misalnya radikal air (水, ditulis tiga titik di sisi kiri) muncul di 河 (sungai), 洗 (cuci), 海 (laut); radikal 口 (mulut) di 吃 (makan), 喝 (minum).',
-         'Write top to bottom and left to right; the flat stroke before the upright one (十: the flat 一 first, then the upright stroke). Chinese characters are not random drawings — most combine a meaning component (radical) + sound clue. For example water (水, written as three dots on the left) appears in 河 (river), 洗 (wash), 海 (sea); 口 (mouth) appears in 吃 (eat), 喝 (drink).',
-         'เขียนจากบนลงล่างและจากซ้ายไปขวา ขีดแนวนอนก่อนขีดแนวตั้ง (十: ขีดนอน 一 ก่อน แล้วจึงขีดตั้ง) อักษรจีนไม่ใช่ภาพวาดสุ่ม ส่วนใหญ่ประกอบด้วยส่วนความหมาย + ส่วนบอกเสียง เช่น หมวดน้ำ (水 เขียนเป็นสามจุดทางซ้าย) อยู่ใน 河 (แม่น้ำ) 洗 (ล้าง) 海 (ทะเล) และ 口 (ปาก) อยู่ใน 吃 (กิน) 喝 (ดื่ม)',
-         'Viết từ trên xuống dưới, từ trái sang phải; nét ngang trước nét sổ (十: nét ngang 一 trước, rồi nét sổ). Chữ Hán không phải nét vẽ ngẫu nhiên — đa số ghép từ bộ gợi nghĩa + phần gợi âm. Ví dụ bộ nước (水, viết thành ba chấm bên trái) có trong 河 (sông), 洗 (rửa), 海 (biển); 口 (miệng) trong 吃 (ăn), 喝 (uống).'),
-      _t('Radikal 口 (mulut) biasanya memberi petunjuk arti pada kata apa?', 'The radical 口 (mouth) commonly appears in which pair?', 'หมวด 口 (ปาก) มักพบในคำคู่ใด?', 'Bộ 口 (miệng) thường xuất hiện trong cặp từ nào?'),
-      [_t('吃 (makan) & 喝 (minum)', '吃 (eat) & 喝 (drink)', '吃 (กิน) และ 喝 (ดื่ม)', '吃 (ăn) & 喝 (uống)'), _t('海 (laut) & 洗 (cuci)', '海 (sea) & 洗 (wash)', '海 (ทะเล) และ 洗 (ล้าง)', '海 (biển) & 洗 (rửa)'), _t('木 (kayu) & 林 (hutan)', '木 (wood) & 林 (forest)', '木 (ไม้) และ 林 (ป่า)', '木 (gỗ) & 林 (rừng)')],
-      0,
-    ),
-    _ => (
-      _t('3 Pola Kalimat Pertama & Jebakan Bahasa Ibu', 'First 3 Sentence Patterns & L1 Pitfalls', '3 โครงสร้างประโยคแรกและข้อควรระวัง', '3 mẫu câu đầu tiên & bẫy tiếng mẹ đẻ'),
-      _t('Urutan S+V+O, kalimat 是, kalimat sifat tanpa 是, dan tanya 吗', 'S+V+O order, 是 sentences, adjectives without 是, and 吗 questions', 'ลำดับ S+V+O, ประโยค 是, คุณศัพท์ไม่ใช้ 是 และคำถาม 吗', 'Trật tự S+V+O, câu 是, tính từ không dùng 是 và câu hỏi 吗'),
-      _t('Aturan emas pemula: (1) Pakai 是 hanya untuk kata benda (我是学生). (2) Kata sifat TIDAK memakai 是 — pakai 很 sebagai jembatan (我很好, bukan 我是很好). (3) Tambahkan 吗 di akhir kalimat untuk membentuk pertanyaan ya/tidak.',
-         'Three golden starter rules: (1) Use 是 only to link nouns (我是学生). (2) Do NOT put 是 before adjectives — use 很 (我很好, never 我是很好). (3) Add 吗 at the end to form a yes/no question.',
-         'กฎทอง 3 ข้อ: (1) ใช้ 是 เชื่อมคำนามเท่านั้น (我是学生) (2) ห้ามใส่ 是 หน้าคำคุณศัพท์ ให้ใช้ 很 แทน (我很好) (3) เติม 吗 ท้ายประโยคเพื่อทำเป็นคำถามใช่/ไม่ใช่',
-         '3 quy tắc vàng: (1) Chỉ dùng 是 để nối danh từ (我是学生). (2) KHÔNG đặt 是 trước tính từ — dùng 很 (我很好). (3) Thêm 吗 cuối câu để tạo câu hỏi có/không.'),
-      _t('Manakah kalimat Mandarin yang benar untuk "Saya sangat senang"?', 'Which Mandarin sentence correctly means "I am very happy"?', 'ประโยคใดถูกต้องสำหรับ "ฉันดีใจมาก"?', 'Câu nào đúng cho "Tôi rất vui"?'),
-      ['我很高兴 (Wǒ hěn gāoxìng)', '我是很高兴 (Wǒ shì hěn gāoxìng)', '我高兴很 (Wǒ gāoxìng hěn)'],
-      0,
-    ),
-  };
+  /// the six small lessons (name, what they teach); their pages are in first_steps.dart
+  (String title, String sub) stage0Lesson(int idx) => FirstCopy(lang).lesson(idx);
 
   // Path & Popover Copy
 

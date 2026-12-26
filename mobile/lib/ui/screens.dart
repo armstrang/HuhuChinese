@@ -5,6 +5,7 @@ import '../app/speaking_i18n.dart' show SpeakingCopy;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
+import '../app/first_steps.dart';
 import '../app/huhu_tour.dart';
 import '../app/lesson.dart' show ReviewQueue;
 import '../app/native.dart';
@@ -35,6 +36,7 @@ import 'recap.dart';
 import 'ear_screen.dart';
 import 'exam_date.dart';
 import 'start_queue.dart';
+import 'welcome.dart';
 import 'word_ui.dart' show ttsTrouble;
 
 bool _asking = false;
@@ -185,16 +187,10 @@ void wireSheets() {
     if (app.band && lv != null && !jsTruthy(lv['gs'])) {
       startAsk(const Duration(milliseconds: 700), gateShow);
     }
-    // first start: Huhu's animated spotlight tour (existing users get it via Shell's versioned per-screen schedule)
-    final firstStart = app.lm.goal == null && !jsTruthy(app.store.get('xc_onb', 0));
-    if (firstStart) {
-      startAsk(const Duration(milliseconds: 500), (c) {
-        if (app.screen != 'home') return;
-        if (!App.underTest) {
-          HuhuTour.I.start(app, app.bctMode ? 'bct' : 'home', force: true);
-        } else {
-          openTour(c, true);
-        }
+    // first start: Huhu asks one question (Josh, 26 Dec 2026; the tour stays in Settings › Help)
+    if (FirstSteps.due) {
+      startAsk(const Duration(milliseconds: 260), (c) {
+        if (app.screen == 'home' && FirstSteps.due) openWelcome(c);
       });
     } else if (newsDue && !App.underTest) {
       startAsk(const Duration(milliseconds: 900), (c) {

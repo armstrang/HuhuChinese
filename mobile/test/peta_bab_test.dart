@@ -7,12 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/chapter_test.dart';
 import 'package:xueci/app/distinct.dart';
+import 'package:xueci/app/first_steps.dart';
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/engine/learn.dart';
 import 'package:xueci/ui/calm_kit.dart';
 import 'package:xueci/ui/chapter_test.dart';
+import 'package:xueci/ui/first_lesson.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/syllabus_scroll.dart';
 
@@ -275,22 +277,20 @@ void main() {
       await boot(t, ui: ui, lang: lang, fresh: true);
       final copy = SyllabusCopy(app.lang);
       await open(t, size, scale, () => app.go('syllabus'));
+      await snap(t, 'stage0-map-$name');
       await tapText(t, copy.openLesson);
-      await snap(t, 'stage0-$name');
-      // nothing is done without the right answer
-      await t.tap(find.text(app.mapc.answerFirst));
-      await steps(t, 10);
+      await steps(t, 20);
+      // (its pages are played one by one in first_steps_test)
+      final p = t.state<FirstLessonPageState>(find.byType(FirstLessonPage));
       expect(SyllabusEngine.stage0Flags(app), everyElement(isFalse));
-      await tapText(t, copy.stage0Lesson(0).$5[1]);
-      expect(find.text(app.mapc.tryAgain), findsOneWidget);
-      expect(SyllabusEngine.stage0Flags(app).first, isFalse);
-      await snap(t, 'stage0-wrong-$name');
-      for (var i = 0; i < 4; i++) {
-        final l = copy.stage0Lesson(i);
-        await tapText(t, l.$5[l.$6]);
+      FirstSteps.goalAsked();
+      for (var i = 0; i < SyllabusEngine.stage0Total; i++) {
+        expect(p.at, i);
+        p.jump(i, p.pages.length - 1);
+        p.next();
+        await steps(t, 30);
         expect(SyllabusEngine.stage0Flags(app)[i], isTrue);
-        if (i == 0) await snap(t, 'stage0-right-$name');
-        await tapText(t, i < 3 ? app.mapc.next(i + 2) : app.mapc.toHsk1);
+        await tapText(t, i < 5 ? app.first.next(app.first.lesson(i + 1).$1) : app.first.toCh1);
       }
       // the last one leads to HSK 1
       expect(app.mapLv, 1);

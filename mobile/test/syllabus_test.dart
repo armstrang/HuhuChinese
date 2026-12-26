@@ -605,7 +605,7 @@ void main() {
         c.soulCardTitle,
         for (var i = 0; i < 4; i++) c.phaseName(i),
         for (var i = 0; i < 4; i++) c.bctPhaseName(i),
-        for (var i = 0; i < 4; i++) ...[c.stage0Lesson(i).$1, c.stage0Lesson(i).$2, c.stage0Lesson(i).$3],
+        for (var i = 0; i < SyllabusEngine.stage0Total; i++) ...[c.stage0Lesson(i).$1, c.stage0Lesson(i).$2],
         for (var lv = 1; lv <= 6; lv++)
           for (var i = 0; i < 4; i++) ...[c.cultureGift(lv, i).$1, c.cultureGift(lv, i).$2],
         for (var b = 1; b <= 2; b++)
@@ -777,12 +777,6 @@ void main() {
           for (final m in han.allMatches(title + body)) {
             expect(cs.contains(m.group(0)!.runes.first), isTrue, reason: '${m.group(0)} is not in the font subset ($title)');
           }
-        }
-      }
-      for (var i = 0; i < 4; i++) {
-        final l = c.stage0Lesson(i);
-        for (final m in han.allMatches([l.$1, l.$2, l.$3, l.$4, ...l.$5].join())) {
-          expect(cs.contains(m.group(0)!.runes.first), isTrue, reason: '${m.group(0)} is not in the font subset (0.${i + 1})');
         }
       }
       for (var b = 1; b <= 2; b++) {

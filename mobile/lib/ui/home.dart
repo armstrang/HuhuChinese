@@ -7,8 +7,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
+import '../app/first_steps.dart';
 import 'glass.dart';
 import 'home14.dart';
+import 'home_first.dart';
 import 'icons.dart';
 import 'lens.dart';
 import 'qi.dart';
@@ -19,6 +21,12 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Th.of(context); // (follows the app: the small Home ends the moment Chapter 1 is done)
+    if (FirstSteps.due || FirstSteps.small) return const FirstHome();
+    // Chapter 1 is done: the whole Home comes, with a word about it
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (FirstSteps.takeOpened()) app.toast(app.first.opened, 6500);
+    });
     final size = MediaQuery.sizeOf(context);
     // v14 tablets: the phone's Home in a centred column on the painting (Josh, 23 Dec 2026: the word mastery card beside
     // or under it is gone; the counts are in Statistics). A phone lying down gets the same pieces in two panes.

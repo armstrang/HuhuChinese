@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'backup_sheet.dart' show BkCloud, bkCloudLabel;
 
 import '../app/app.dart';
+import '../app/first_steps.dart';
 import '../app/haptics.dart';
 import '../app/laoshi.dart';
 import '../app/laoshi_i18n.dart';
@@ -1086,9 +1087,12 @@ class _Today extends StatelessWidget {
     );
 
     // a new learner: one clear way in, the test as a quiet row (Josh, 23 Dec 2026, mock n1)
-    if (app.isNewbie()) {
+    // (someone who told the welcome their level goes on to that level's chapter, like anybody else)
+    if (app.isNewbie() && snap.inStage0) {
       final d = app.dna;
-      final first = snap.inStage0 && snap.stage0Done == 0;
+      final at = SyllabusEngine.stage0Flags(app).indexWhere((x) => !x);
+      final (name, can) = app.first.lesson(at < 0 ? 0 : at);
+      final first = snap.stage0Done == 0;
       return card(
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1096,17 +1100,17 @@ class _Today extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                first || !snap.inStage0 ? d.startZeroT : copy.ctaStage0(snap.stage0Done + 1),
+                name,
                 style: F.s(short ? 18 : 20, w: FontWeight.w800, c: p.fg, h: 1.25),
               ),
             ),
             const SizedBox(height: 2),
             Text(
-              first || !snap.inStage0 ? d.startZeroD : copy.stage0Meta(snap.stage0Done, SyllabusEngine.stage0Total),
+              can,
               style: F.s(15, c: p.soft, h: 1.35),
             ),
             SizedBox(height: short ? 10 : 14),
-            GoBtnFlat(label: first || !snap.inStage0 ? d.startZero : t.next, height: short ? 48 : 54, onTap: () => launchSyllabusNextStep(context)),
+            GoBtnFlat(label: first ? d.startZero : t.next, height: short ? 48 : 54, onTap: () => launchSyllabusNextStep(context)),
             SizedBox(height: short ? 6 : 12),
             Container(height: 1, color: p.line),
             Press(

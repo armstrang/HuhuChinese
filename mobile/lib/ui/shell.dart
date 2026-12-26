@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../app/app.dart';
+import '../app/first_steps.dart';
 import '../app/haptics.dart';
 import '../app/huhu_tour.dart';
 import '../i18n/l10.dart' show jsTruthy;
@@ -208,6 +209,7 @@ bool _showTabs(BuildContext context) {
       app.mockPick.isEmpty &&
       !(s == 'laoshi' && laoshiSub.value) &&
       !(s == 'grammar' && gramSubPage.value) &&
+      !(s == 'home' && (FirstSteps.due || FirstSteps.small)) &&
       !runLive;
 }
 
@@ -228,7 +230,7 @@ bool get runLive {
 /// switch (with large text the room is under the practices, so it stays low)
 bool toastOnSky(BuildContext c) => !runLive && app.screen == 'home' && !homeBig(c) && !lowRoom(c);
 
-bool toastOnTop() => runLive || const ['session', 'syllabus', 'laoshi', 'paper', 'grammar', 'ear', 'placement', 'bt'].contains(app.screen);
+bool toastOnTop() => runLive || (app.screen == 'home' && (FirstSteps.due || FirstSteps.small)) || const ['session', 'syllabus', 'laoshi', 'paper', 'grammar', 'ear', 'placement', 'bt'].contains(app.screen);
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -443,6 +445,8 @@ class _ShellState extends State<Shell> {
   }
 
   void _scheduleTour(String screen, bool bctMode) {
+    // one thing at a time: no spotlight over a learner's first steps
+    if (FirstSteps.due || FirstSteps.small) return;
     if ((screen == 'stats' || screen == 'soul') && app.soulTab != 0) return;
     HuhuTour.I.maybeScheduleForScreen(
       app,

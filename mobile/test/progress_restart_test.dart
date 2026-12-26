@@ -79,7 +79,7 @@ Future<void> runPhase(Directory root, String phase) async {
   expect(LessonMarks.resumeStep(reopened, 'h1-01'), 6);
   expect(LessonMarks.of(reopened, 'h1-01')!.tryText, '你好');
   expect(LessonMarks.patternDaysOf(reopened, '1-036'), [a.lm.today()]);
-  expect(reopened.note['sy']['s0'], ['0']);
+  expect(reopened.note['sy']['s0'], ['n0']);
   expect(reopened.note['tp']['12'], [2, 3]);
   expect(reopened.pendingDriveWrite, false);
 }

@@ -121,14 +121,16 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
     fun play(name: String, speed: Float, done: (Boolean) -> Unit) {
         stop()
         if (!VoicePackLogic.isValidClipName(name)) return done(false)
-        val packFile = packDir()?.let { File(it, "$CLIPS/$name.webm") }?.takeIf { it.isFile }
+        val own = VoicePackLogic.ownAsset(name)
+        val packFile = if (own != null) null else packDir()?.let { File(it, "$CLIPS/$name.webm") }?.takeIf { it.isFile }
         var afd: AssetFileDescriptor? = null
         var made: MediaPlayer? = null
         try {
             val mp = MediaPlayer()
             made = mp
             mp.setAudioAttributes(attrs)
-            when (VoicePackLogic.resolveClipSource(packFile != null, inAssets)) {
+            when (VoicePackLogic.resolveClipSource(packFile != null, inAssets, own != null)) {
+                ClipSource.APP_ASSET -> mp.setDataSource(ownFile(checkNotNull(own)).absolutePath)
                 ClipSource.PACK_FILE -> mp.setDataSource(checkNotNull(packFile).absolutePath)
                 ClipSource.APK_ASSET -> {
                     val fd = appCtx.assets.openFd("$DIR/$CLIPS/$name.webm")
@@ -169,6 +171,22 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
         } finally {
             runCatching { afd?.close() }
         }
+    }
+
+    /**
+     * A sound that comes with the app itself (the first lessons, mobile/assets/first). It is copied out once: whether an
+     * asset can be opened in place depends on how the store packed it, and this one has to play on the first start.
+     */
+    private fun ownFile(asset: String): File {
+        val f = File(File(appCtx.cacheDir, "first"), asset.substringAfterLast('/'))
+        // (the length tells an older version's copy apart)
+        val size = appCtx.assets.open(asset).use { it.available().toLong() }
+        if (f.isFile && f.length() == size) return f
+        f.parentFile?.mkdirs()
+        val tmp = File(f.path + ".part")
+        appCtx.assets.open(asset).use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+        if (!tmp.renameTo(f)) throw java.io.IOException("first clip")
+        return f
     }
 
     /** stops the clip that is playing (its caller hears true: it was played) */
@@ -240,7 +258,7 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
     }
 }
 
-internal enum class ClipSource { PACK_FILE, APK_ASSET, NONE }
+internal enum class ClipSource { APP_ASSET, PACK_FILE, APK_ASSET, NONE }
 
 internal object VoicePackLogic {
     private val NAME = Regex("^[a-z0-9-]{1,40}$")
@@ -251,7 +269,12 @@ internal object VoicePackLogic {
     fun playbackSpeedOrNull(speed: Float): Float? =
         if (abs(speed - 1f) > 0.02f) speed.coerceIn(0.5f, 1.5f) else null
 
-    fun resolveClipSource(packClipExists: Boolean, inAssets: Boolean): ClipSource = when {
+    /** `first-<name>` = a sound of the first lessons, in the app's own Flutter assets; else null */
+    fun ownAsset(name: String): String? =
+        if (name.startsWith("first-") && isValidClipName(name)) "flutter_assets/assets/first/${name.removePrefix("first-")}.webm" else null
+
+    fun resolveClipSource(packClipExists: Boolean, inAssets: Boolean, own: Boolean = false): ClipSource = when {
+        own -> ClipSource.APP_ASSET
         packClipExists -> ClipSource.PACK_FILE
         inAssets -> ClipSource.APK_ASSET
         else -> ClipSource.NONE

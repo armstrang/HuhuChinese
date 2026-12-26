@@ -31,7 +31,7 @@ import 'live.dart' show lowRoom;
 import 'kit.dart';
 import 'lesson.dart' show loadLesson;
 import 'level_end.dart' show levelEnd;
-import 'stage0_page.dart' show openStage0Lesson;
+import 'first_lesson.dart' show openStage0Lesson;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
 import 'lesson/shadow_section.dart' show ShadowSection;
 import 'lesson/story_pics.dart' show StoryDialogue, StoryPic, StoryPics;

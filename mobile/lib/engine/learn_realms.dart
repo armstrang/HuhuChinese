@@ -50,6 +50,13 @@ extension LMRealms on LM {
     ls.set('xc_lvl', lvInfo);
   }
 
+  /// the level a learner says they are at (the welcome): it steers the map and the plan, and gives no realm
+  void setManual(int lv) {
+    if (realm() > 0) return;
+    lvInfo = {...?lvInfo, 'lv': lv.clamp(1, 6), 'src': 'manual', 'at': now()};
+    ls.set('xc_lvl', lvInfo);
+  }
+
   void restoreLevel(Object? o, {bool clear = false}) {
     if (o is! Map) {
       if (clear && o == null) {
