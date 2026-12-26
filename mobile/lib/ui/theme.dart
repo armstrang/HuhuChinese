@@ -291,7 +291,7 @@ class Pal {
     sGreen: _c(0xff3fae4c),
     sNone: _c(0xffcfd3da),
     good: _c(0xff1d784c),
-    bad: _c(0xffba3e2b),
+    bad: _c(0xffb33927),
     gold: _c(0xff845a0f),
     elWood: _c(0xff1e6638),
     elFire: _c(0xffa42d22),

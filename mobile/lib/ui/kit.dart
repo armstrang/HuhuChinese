@@ -670,12 +670,16 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
         );
       },
     );
-    Widget body = Glass(
-      radius: 999,
-      height: widget.height,
-      padding: EdgeInsets.all(pad),
-      child: Stack(clipBehavior: Clip.none, children: [thumb, ExcludeSemantics(excluding: tall, child: row)]),
-    );
+    final inside = Stack(clipBehavior: Clip.none, children: [thumb, ExcludeSemantics(excluding: tall, child: row)]);
+    // on the ground the pill is a lighter piece of it, its words white and the picked one on cream
+    Widget body = th.p.isGround
+        ? Container(
+            height: widget.height,
+            padding: EdgeInsets.all(pad),
+            decoration: BoxDecoration(color: p.fgA(.18), borderRadius: BorderRadius.circular(999)),
+            child: inside,
+          )
+        : Glass(radius: 999, height: widget.height, padding: EdgeInsets.all(pad), child: inside);
     if (widget.onSky) body = SkyZone(mist: true, child: body);
     // audit 14 Dec: the pill stays 36 dp to look at, but a finger landing just above or below a segment
     // still picks it: an invisible band makes the finger area 48 dp tall

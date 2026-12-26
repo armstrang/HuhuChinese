@@ -15,10 +15,13 @@ import 'package:xueci/app/laoshi_coach_i18n.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/ui/backup_sheet.dart';
 import 'package:xueci/ui/glass.dart';
+import 'package:xueci/ui/rewards.dart' show openReward;
 import 'package:xueci/ui/sheet.dart' show SheetOpen;
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/tests.dart' show btEnd, ptJump;
+import 'package:xueci/ui/tune.dart' show openTune;
 
+import 'redesign_test.dart' show mixUp;
 import 'screens_test.dart' show bootApp, loadFonts, sample;
 
 double _lin(double c) => c <= .04045 ? c / 12.92 : math.pow((c + .055) / 1.055, 2.4).toDouble();
@@ -196,7 +199,7 @@ void main() {
     print('CONTRAST ${all.length} findings\n${all.join('\n')}');
   });
 
-  for (final theme in ['light', 'sore', 'dark', 'giok', 'giokm', 'black']) {
+  for (final theme in ['light', 'sore', 'dark', 'giok', 'giokm', 'black', 'giokb']) {
     for (final (name, go) in <(String, void Function())>[
       ('home', () => app.go('home')),
       ('home-new', () => app.go('home')),
@@ -262,6 +265,20 @@ void main() {
       ('placed', () => app.go('placement')),
       ('btfail', () => app.go('bt')),
       ('breakthrough', () => app.go('exam')),
+      // the flat design (27 Dec 2026): what the list above did not reach
+      ('lh-plan', () {
+        mixUp(app);
+        app.go('laoshi');
+      }),
+      ('koleksi', () => app.go('koleksi')),
+      ('daily', () => app.go('dailytalk')),
+      ('shadow', () => app.go('shadowing')),
+      ('ear', () => app.go('ear')),
+      ('tune', () => app.go('quiz')),
+      ('wrong', () => app.go('quiz')),
+      ('end', () => app.go('quiz')),
+      ('cardback', () => app.go('card')),
+      ('reward', () {}),
     ]) {
       testWidgets('contrast $theme $name', (t) async {
         final saved = name == 'home-new' || name == 'placement' || name == 'placed' ? <String, String>{'xc_onb': '1'} : {...sample(strong: name == 'bt' || name == 'btfail'), 'xc_onb': '1'};
@@ -290,6 +307,22 @@ void main() {
           await t.pump(const Duration(milliseconds: 700));
         }
 
+        if (name == 'tune') openTune(c, 'quiz');
+        if (name == 'reward') openReward(c, 'w500');
+        if (name == 'wrong') {
+          final it = app.runner.run!.cur!;
+          app.runner.qAnswer(it, it.words!.indexWhere((w) => w != it.d));
+        }
+        if (name == 'cardback') app.runner.cardDont(app.runner.run!.cur!);
+        if (name == 'end') {
+          for (var k = 0; k < 40 && app.runner.run!.cur != null; k++) {
+            final it = app.runner.run!.cur!;
+            app.runner.qAnswer(it, k == 2 ? it.words!.indexWhere((w) => w != it.d) : it.words!.indexOf(it.d));
+            app.runner.next();
+            await t.pump(const Duration(milliseconds: 60));
+          }
+          await t.pump(const Duration(seconds: 3)); // (the words have flown)
+        }
         if (name == 'lh-ready') await tap(CoachCopy(app.lang).qReady(LaoshiCoach.ready(app).level));
         if (name == 'history' || name == 'wordmap') await tap(app.dna.historyT);
         if (name == 'wordmap') await tap(app.dna.wordMap);
