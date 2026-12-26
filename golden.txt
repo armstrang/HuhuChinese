@@ -1,0 +1,57 @@
+references: 42 from goldens-ref 33ceea2
+Resolving dependencies...
+Downloading packages...
+  crypto 3.0.7 (3.0.8 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.12 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+4 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/runner/work/HuhuChinese/HuhuChinese/mobile/test/golden_core_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: the reference set is the one this file draws
+00:00 +1: golden home-new-light
+00:01 +2: golden home-light
+00:02 +3: golden home-sore
+00:03 +4: golden home-dark
+00:04 +5: golden home-giok
+00:04 +6: golden home-giokm
+00:05 +7: golden home-black-small-th
+00:06 +8: golden home-bigtext-vi
+00:06 +9: golden home-tablet
+00:07 +10: golden list
+00:08 +11: golden list-light
+00:08 +12: golden card-front
+00:09 +13: golden quiz-m
+00:10 +14: golden quiz-s
+00:10 +15: golden quiz-c
+00:11 +16: golden quiz-t
+00:12 +17: golden quiz-f
+00:12 +18: golden grammar-list
+00:13 +19: golden grammar-point
+00:13 +20: golden syllabus
+00:14 +21: golden laoshi
+00:15 +22: golden ear
+00:16 +23: golden stats
+00:16 +24: golden soul
+00:17 +25: golden soul-light
+00:18 +26: golden koleksi
+00:18 +27: golden exam
+00:19 +28: golden exam-light
+00:19 +29: golden hskk
+00:20 +30: golden hskk-light
+00:21 +31: golden mock-intro
+00:21 +32: golden placement-intro
+00:22 +33: golden bt-intro
+00:22 +34: golden sheet-realm
+00:23 +35: golden sheet-settings
+00:24 +36: golden sheet-settings-light
+00:24 +37: golden sheet-goal
+00:25 +38: golden sheet-streak
+00:26 +39: golden sheet-donate
+00:27 +40: golden sheet-backup
+00:27 +41: golden home-en
+00:29 +42: golden exam-th
+00:29 +43: (tearDownAll)
+00:29 +43: All tests passed!

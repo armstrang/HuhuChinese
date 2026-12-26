@@ -1,0 +1,21 @@
+Resolving dependencies...
+Downloading packages...
+  crypto 3.0.7 (3.0.8 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.12 (0.7.16 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+4 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing mobile...                                             
+
+   info • Use the null-aware marker '?' rather than a null check via an 'if'. Try using '?' • lib/ui/ear_screen.dart:245:14 • use_null_aware_elements
+   info • Constructors for public widgets should have a named 'key' parameter. Try adding a named parameter to the constructor • lib/ui/exam.dart:484:9 • use_key_in_widget_constructors
+   info • The import of 'flat_pal.dart' is unnecessary because all of the used elements are also provided by the import of 'theme.dart'. Try removing the import directive • lib/ui/home_first.dart:14:8 • unnecessary_import
+   info • The import of 'flat_pal.dart' is unnecessary because all of the used elements are also provided by the import of 'theme.dart'. Try removing the import directive • lib/ui/share.dart:21:8 • unnecessary_import
+   info • The import of 'flat_pal.dart' is unnecessary because all of the used elements are also provided by the import of 'theme.dart'. Try removing the import directive • lib/ui/splash.dart:20:8 • unnecessary_import
+   info • The import of 'flat_pal.dart' is unnecessary because all of the used elements are also provided by the import of 'theme.dart'. Try removing the import directive • lib/ui/syllabus_scroll.dart:17:8 • unnecessary_import
+   info • The import of 'flat_shapes.g.dart' is unnecessary because all of the used elements are also provided by the import of 'flat.dart'. Try removing the import directive • lib/ui/syllabus_scroll.dart:18:8 • unnecessary_import
+   info • The import of 'flat_pal.dart' is unnecessary because all of the used elements are also provided by the import of 'theme.dart'. Try removing the import directive • lib/ui/world_shift.dart:15:8 • unnecessary_import
+
+8 issues found. (ran in 17.5s)

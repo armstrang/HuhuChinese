@@ -1,0 +1,9 @@
+run 211 eab811a510354bbb15a829190cfa39667e1c8132
+assets: success
+pub: success
+analyze: success
+test: success
+golden: success
+apk: skipped
+compile: success
+ktunit: success
