@@ -206,7 +206,6 @@ class _CastCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final hasArt = ArtStore.I.has(ArtImg.personPath(item.art));
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -220,21 +219,21 @@ class _CastCard extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: Container(
-              width: 48,
-              height: 48,
+              width: 64,
+              height: 64,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: p.sky.pc,
-                border: Border.all(color: p.line, width: 1),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: p.sky.pc),
+              // the portrait takes the hanzi's place as soon as the pictures are on the phone, also while the sheet is open
+              child: ValueListenableBuilder(
+                valueListenable: ArtStore.I.ready,
+                builder: (_, _, _) => ArtStore.I.has(ArtImg.personPath(item.art))
+                    ? ClipOval(child: ArtImg.person(item.art, size: 64))
+                    : Text(
+                        item.hanzi.characters.first,
+                        locale: const Locale('zh', 'CN'),
+                        style: F.s(25, w: FontWeight.w800, family: F.hz, c: p.sky.onPc, h: 1),
+                      ),
               ),
-              child: hasArt
-                  ? ClipOval(child: ArtImg.person(item.art, size: 48))
-                  : Text(
-                      item.hanzi.characters.first,
-                      locale: const Locale('zh', 'CN'),
-                      style: F.s(20, w: FontWeight.w800, family: F.hz, c: p.sky.onPc, h: 1),
-                    ),
             ),
           ),
           const SizedBox(width: 12),

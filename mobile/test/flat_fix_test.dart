@@ -1,8 +1,11 @@
 // What the design audit of 27 Dec 2026 found (32 points): the sheets and pages it touched, once by day, in the dark, with
 // large text on a small phone, and lying down. Shots: test/goldens/ff-*
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
+import 'package:xueci/ui/art_img.dart';
 import 'package:xueci/ui/backup_sheet.dart';
 import 'package:xueci/ui/bct_words.dart';
 import 'package:xueci/ui/cast_sheet.dart';
@@ -25,8 +28,21 @@ Future<void> snap(WidgetTester t, String n) async {
   await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/ff-$n.png'));
 }
 
+/// the portraits, when they are rendered here (tool/make_art.py --render); else the sheets show their stand-ins
+const _art = 'android/art_pack/src/main/assets/art';
+
 void main() {
   setUpAll(loadFonts);
+  setUp(() {
+    final idx = File('$_art/index.txt');
+    if (!idx.existsSync()) return;
+    ArtStore.testIndex = {for (final l in idx.readAsLinesSync()) if (l.startsWith('cast/')) l.trim()};
+    ArtStore.testRead = (x) async => File('$_art/$x').readAsBytesSync();
+  });
+  tearDown(() {
+    ArtStore.testIndex = null;
+    ArtStore.testRead = null;
+  });
   for (final (look, ui, size, scale, lang) in [
     ('light', '"light"', const Size(412, 892), 1.0, 'id'),
     ('dark', '"dark"', const Size(412, 892), 1.0, 'en'),

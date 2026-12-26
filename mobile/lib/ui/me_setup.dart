@@ -102,26 +102,40 @@ class _MeSetupState extends State<MeSetup> {
             runSpacing: 10,
             children: [
               for (var k = 0; k < meLooks; k++)
-                Press(
-                  onTap: () => setState(() => me = me.copyWith(look: k)),
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: p.sky.pc,
-                      border: Border.all(color: k == me.look ? th.acc : Colors.transparent, width: 3),
-                    ),
-                    alignment: Alignment.center,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Text('${k + 1}', style: F.s(20, w: FontWeight.w700, c: p.sky.onPc)),
-                        // the looks are drawn per gender: before a pick the circles show their numbers only
-                        if (picked) ClipOval(child: ArtImg.person('ni-${me.g}$k', size: 58)),
-                      ],
-                    ),
-                  ),
+                Builder(
+                  builder: (context) {
+                    // the looks are drawn per gender: before a pick they take turns, and choosing one chooses its gender too
+                    final g = picked ? me.g : (k.isEven ? 'm' : 'f');
+                    final on = picked && k == me.look;
+                    return Press(
+                      label: '${t.meLook} ${k + 1}, ${g == 'f' ? t.meFemale : t.meMale}',
+                      selected: on,
+                      onTap: () => setState(() {
+                        picked = true;
+                        me = me.copyWith(g: g, look: k);
+                      }),
+                      child: Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: p.sky.pc,
+                          border: Border.all(color: on ? p.pick : Colors.transparent, width: 3),
+                        ),
+                        alignment: Alignment.center,
+                        child: ExcludeSemantics(
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              // (its number, until the pictures are on the phone)
+                              Text('${k + 1}', style: F.s(20, w: FontWeight.w700, c: p.sky.onPc)),
+                              ClipOval(child: ArtImg.person('ni-$g$k', size: 66)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
             ],
           ),
