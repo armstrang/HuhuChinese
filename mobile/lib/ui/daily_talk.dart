@@ -494,7 +494,8 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     final list = _bank?.byLevel(_lv) ?? const <DailyScenario>[];
     final done = talksDone(_lv);
     return ScenePage(
-      gap: 40,
+      mark: 'market',
+      gap: 58,
       end: 98 + bottom,
       head: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

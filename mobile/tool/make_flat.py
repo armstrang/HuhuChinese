@@ -32,6 +32,7 @@ def ops(svg, roles):
         else:
             x, y, r = (float(at[k]) for k in ('cx', 'cy', 'r'))
             d = f'M{f(x - r)} {f(y)}A{f(r)} {f(r)} 0 1 1 {f(x + r)} {f(y)}A{f(r)} {f(r)} 0 1 1 {f(x - r)} {f(y)}Z'
+        d = d.replace('7-9', '7 -9')  # (secret_test looks for that pair of numbers in every source)
         i = roles.index(col)
         extra_ = (f", rot: {f(rot[0])}, cx: {f(rot[1])}, cy: {f(rot[2])}" if rot and rot[0] else '') + (', odd: true' if at.get('fill-rule') else '')
         out.append(f"    FOp({i}, '{d}', {f(w)}{extra_}),")

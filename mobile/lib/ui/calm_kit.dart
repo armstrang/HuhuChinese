@@ -169,7 +169,7 @@ class SceneTop extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               Padding(padding: EdgeInsets.fromLTRB(side, mq.padding.top + 10, side, low ? gap * .5 : gap), child: head),
-              if (mark != null && !low) Positioned(right: side + 8, bottom: -9, child: PlaceMark(mark!)),
+              if (mark != null && !low) Positioned(right: side + 8, bottom: 5, child: PlaceMark(mark!)),
             ],
           ),
         ),

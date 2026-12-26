@@ -35,7 +35,8 @@ void walk(SemanticsNode n, Matrix4 m, List<String> nameless, List<String> small,
     final g = MatrixUtils.transformRect(mm, n.rect);
     // round 8: a row that scrolls sideways cuts its chips at the left and right edges too
     // a grammar point's page ends above its button on the bottom edge
-    final cut = screen == 'grammar-point' && g.bottom >= (892 - 100) * 2.625 || g.top <= 1 || g.bottom >= 892 * 2.625 - 1 || g.left <= 1 || g.right >= 412 * 2.625 - 1;
+    // the map's road runs on under its card: a note cut there comes out with the scroll
+    final cut = screen == 'syllabus' && h < 24 || screen == 'grammar-point' && g.bottom >= (892 - 100) * 2.625 || g.top <= 1 || g.bottom >= 892 * 2.625 - 1 || g.left <= 1 || g.right >= 412 * 2.625 - 1;
     final known = _knownSmall.any((k) => screen == k.$1 && name.startsWith(k.$2));
     if ((w < 47.5 || h < 47.5) && w > 0 && !cut && !known && h > 0 && screen != 'stats') small.add('$screen: "${name.replaceAll('\n', ' ')}" ${w.toStringAsFixed(0)}×${h.toStringAsFixed(0)} dp');
   }

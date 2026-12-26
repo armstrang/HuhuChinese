@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/haptics.dart';
 import 'package:xueci/ui/glass.dart';
-import 'package:xueci/ui/icons.dart';
+import 'package:xueci/ui/home_scene.dart' show BkFlat;
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/splash.dart' show splashOn;
 
@@ -75,7 +75,7 @@ void main() {
 
     Hx.fresh();
     await t.tap(
-      find.byWidgetPredicate((w) => w is Icon2 && w.icon == I.cloud).first,
+      find.byType(BkFlat).first,
     );
     await t.pump();
     await t.pump(const Duration(seconds: 1));

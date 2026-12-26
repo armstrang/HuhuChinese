@@ -26,7 +26,7 @@ void main() {
       ),
     );
     Finder thumb() => find.byWidgetPredicate(
-      (w) => w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).color == acc,
+      (w) => w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).color == Pal.byKey('light').pick,
     );
     expect(thumb(), findsOneWidget);
     final first = t.getRect(thumb());

@@ -77,16 +77,16 @@ String hanNum(int n) {
 class MapPal {
   final List<Color> sky;
   final Color hill1, hill2, ink, path, num, ground, gold;
-  const MapPal._(this.sky, this.hill1, this.hill2, this.ink, this.path, this.num, this.ground, this.gold);
+  const MapPal._(this.sky, this.hill1, this.hill2, this.ink, this.path, this.num, this.ground, this.gold, [this.stops = const [0.0, .26, .44, .60]]);
 
   /// where the four colours of the sky stand on the page
-  static const stops = [0.0, .26, .44, .60];
+  final List<double> stops;
   factory MapPal.of(Pal p) {
     final f = p.flat, bct = p.sky.bct;
     if (identical(f, FlatPal.giok)) {
       Color c(int x) => Color(0xFF000000 | x);
       return MapPal._(
-        [c(0x1B4A4D), c(0x5F958D), c(0xA5C6BD), c(0xCBDFD8)],
+        [c(0x1B4A4D), c(0x6FA59C), c(0xA5C6BD), c(0xCBDFD8)],
         c(bct ? 0xB4CBD0 : 0xA9CBC4),
         c(bct ? 0x9DBAC6 : 0x93BAB3),
         c(0x12302E),
@@ -94,6 +94,8 @@ class MapPal {
         bct ? f.numB : f.num,
         p.groundOf(bct),
         c(0x8F560F),
+        // (the names of the last chapters stand high: the sky is light enough for them from there on)
+        const [.05, .155, .38, .60],
       );
     }
     final h1 = bct ? f.city1 : f.hill1, h2 = bct ? f.city2 : Color.lerp(f.hill1, f.hill2, .72)!;
@@ -144,7 +146,7 @@ class MapBackdrop extends CustomPainter {
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: alpha == 1 ? m.sky : [for (final c in m.sky) c.withValues(alpha: alpha)],
-      stops: MapPal.stops,
+      stops: m.stops,
     ).createShader(Offset.zero & z);
 
   @override

@@ -809,6 +809,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                   ..._bctShadow(th)
                 else ...[
                   HuhuSays(app.mapc.clientSay),
+                  const SizedBox(height: 12),
                   CalmList(indent: true, [pick(PracticeLevel.a), pick(PracticeLevel.b)]),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(6, 14, 6, 0),

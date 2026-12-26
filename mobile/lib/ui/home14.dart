@@ -302,7 +302,7 @@ class _WorldSwitchState extends State<WorldSwitch> with SingleTickerProviderStat
                 if (x >= 0 && x <= segW * 2) _pick(x > segW);
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 0),
+                padding: const EdgeInsets.symmetric(vertical: 2),
                 child: ExcludeSemantics(
                   child: Container(
                     height: 44,

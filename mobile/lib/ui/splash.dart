@@ -1,5 +1,6 @@
 /// The opening (v14, Josh: shorter, and it should flow into the orb; Dec 2026 Huhu Chinese: the name big, MANDARIN small
-/// under it, a square seal under that). On paper the name rises in, MANDARIN follows, and a seal with 学 over 词
+/// under it, a square seal under that; flat design, 27 Dec 2026: the sun comes up behind the hills). On the sky the
+/// name rises in, MANDARIN follows, and a seal with 学 over 词
 /// drops onto the paper and lands with a few drops of ink. Then the seal's ink lets go of the paper as the lights of
 /// your word orb: every point flies along its own curve to its light on Home's orb, which takes over the moment they
 /// land; meanwhile the paper opens from the orb outwards, the mountains rise and Home comes in. About 1.8 s the first
@@ -15,6 +16,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../app/app.dart';
 import '../data/strokes.dart' show parseStrokeSvg;
+import 'flat.dart' show groundWave, horizon, ridge;
 import 'flat_pal.dart' show cream;
 import 'glass.dart';
 import 'motion.dart';
@@ -274,8 +276,8 @@ class _OpeningPainter extends CustomPainter {
   @override
   void paint(Canvas c, Size size) {
     final t = s._t, pt = t - _dotAt;
-    final dark = p.dark;
-    final ink = p.fg;
+    final sky = p.skyInk();
+    final ink = sky.fg;
     final skip = s._short || s._calm;
     final W = size.width, H = size.height;
     // the orb on Home: where the paper opens from and where the points land
@@ -284,18 +286,29 @@ class _OpeningPainter extends CustomPainter {
     final oc = box?.center ?? Offset(W * .78, H * .3);
     // the paper, with a hole that grows from the orb (calm: the paper fades instead)
     final ru = (pt - .16) / .55;
-    final paper = p.bg;
     if (s._calm) {
-      c.drawRect(Offset.zero & size, Paint()..color = paper.withValues(alpha: 1 - _seg(pt, .7, .95)));
+      final a = 1 - _seg(pt, .7, .95);
+      if (a > 0) {
+        c.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, a));
+        _scene(c, size, p, 1);
+        c.restore();
+      }
     } else {
       final rr = -170 + (ru <= 0 ? 0 : math.pow(ru.clamp(0.0, 1.0), 2).toDouble()) * (math.sqrt(W * W + H * H) + 330);
-      final path = Path()..addRect(Offset.zero & size);
+      c.save();
       if (rr > 0) {
-        path
-          ..addOval(Rect.fromCircle(center: oc, radius: rr))
-          ..fillType = PathFillType.evenOdd;
+        c.clipPath(
+          Path()
+            ..addRect(Offset.zero & size)
+            ..addOval(Rect.fromCircle(center: oc, radius: rr))
+            ..fillType = PathFillType.evenOdd,
+        );
       }
-      c.drawPath(path, Paint()..color = paper);
+      _scene(c, size, p, skip ? 1 : _eo(_seg(t, 0, _dotAt + .1)));
+      // the phone's own start page is plain paper: the sky comes out of it
+      final page = 1 - _seg(t - s._t0, 0, .16);
+      if (page > 0) c.drawRect(Offset.zero & size, Paint()..color = p.bg.withValues(alpha: page));
+      c.restore();
       if (rr > 0) {
         // a soft rim of ink round the opening
         c.drawCircle(
@@ -333,7 +346,7 @@ class _OpeningPainter extends CustomPainter {
         _by ??= TextPainter(
           text: TextSpan(
             text: 'MANDARIN',
-            style: F.s(13, w: FontWeight.w700, c: dark ? ink.withValues(alpha: .78) : p.soft, ls: 3),
+            style: F.s(13, w: FontWeight.w700, c: sky.soft, ls: 3),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -357,7 +370,7 @@ class _OpeningPainter extends CustomPainter {
         c.scale(sc);
         c.translate(-o.dx, -o.dy);
         final r = Rect.fromCenter(center: o, width: S, height: S);
-        c.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(S * .2)), Paint()..color = p.flat.ground);
+        c.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(S * .2)), Paint()..color = p.groundOf(app.bctMode));
         // the characters a little bolder than the brush font, as a carved seal
         final gp = Paint()..color = cream;
         final gs = Paint()
@@ -376,7 +389,7 @@ class _OpeningPainter extends CustomPainter {
         _tw ??= TextPainter(
           text: TextSpan(
             text: '天外有天',
-            style: F.s(12, family: F.hz, w: FontWeight.w700, c: ink, ls: 3),
+            style: F.s(12, family: F.hz, w: FontWeight.w700, c: cream, ls: 3),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -388,7 +401,7 @@ class _OpeningPainter extends CustomPainter {
     // a few drops of ink round the seal as it lands
     final dl = pt - .01;
     if (!skip && dl >= 0 && dl <= .4) {
-      final dp = Paint()..color = p.flat.ground.withValues(alpha: 1 - dl / .4);
+      final dp = Paint()..color = p.groundOf(app.bctMode).withValues(alpha: 1 - dl / .4);
       const rs = [3.0, 2.1, 1.5, 2.6, 1.8, 1.2], ds = [16.0, 22, 11, 19, 24, 9];
       for (var i = 0; i < 6; i++) {
         final a = -2.6 + i * .95, r = s._seal * .56 + ds[i] * _eo(dl / .28);
@@ -417,7 +430,7 @@ class _OpeningPainter extends CustomPainter {
           final at = math.min(1.0, (.28 + .72 * dep) * (.22 + .78 * q.b));
           final a = (u > 0 || fo > 0 ? 1.0 : 0.0) * (1 - hand);
           if (a <= 0) continue;
-          dp.color = p.flat.ground.withValues(alpha: a * (1 - e));
+          dp.color = p.groundOf(app.bctMode).withValues(alpha: a * (1 - e));
           c.drawCircle(Offset(x, y), rr, dp);
           final lc = q.lv <= 1 ? p.sky.goldBar : p.l(q.lv);
           dp.color = lc.withValues(alpha: (a * e * at + (u > 0 && u < 1 ? .15 * (1 - e) : 0)).clamp(0.0, 1.0));
@@ -425,6 +438,33 @@ class _OpeningPainter extends CustomPainter {
         }
       }
     }
+  }
+
+  /// the app's sky, the sun coming up ([up] 0 → 1) behind two rows of hills, the ground
+  static void _scene(Canvas c, Size z, Pal p, double up) {
+    final f = p.flat, bct = app.bctMode;
+    final y = z.height * .8, k = z.width / 360;
+    c.drawRect(
+      Offset.zero & z,
+      Paint()
+        ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [f.sky0, f.sky1, f.sky2, f.sky3], stops: const [0, .4, .75, 1])
+            .createShader(Rect.fromLTWH(0, 0, z.width, y)),
+    );
+    final r = 84 * k, at = Offset(z.width / 2, y - 26 * k + (1 - up) * r * 1.5);
+    c.drawCircle(at, r * 1.14, Paint()..color = f.ball.withValues(alpha: f.ring));
+    c.drawCircle(at, r, Paint()..color = f.ball);
+    final b = z.height / k + 4, g = y / k;
+    if (bct) {
+      horizon(c, p, y, z.width, bct: true, k: k);
+    } else {
+      c
+        ..save()
+        ..scale(k)
+        ..drawPath(ridge(g - 10, const [(40, 62, 66), (190, 34, 56), (322, 78, 70)], base: b), Paint()..color = f.hill1)
+        ..drawPath(ridge(g + 6, const [(-6, 40, 64), (118, 30, 58), (250, 44, 76), (372, 36, 44)], base: b), Paint()..color = f.hill2)
+        ..restore();
+    }
+    c.drawPath(groundWave(y, z.width, z.height + 4), Paint()..color = p.groundOf(bct));
   }
 
   @override

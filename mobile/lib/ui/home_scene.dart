@@ -478,11 +478,13 @@ class HomeBar extends StatelessWidget {
     final t = app.t;
     final s = app.memo('streak', app.lm.streak);
     final dark = p.dark;
+    // a very narrow phone (320 dp): the four stand a little closer
+    final cut = MediaQuery.sizeOf(context).width < 340 ? 4.0 : 0.0;
     Widget btn({required String label, required VoidCallback onTap, required Widget child, double w = 46}) => Press(
       onTap: onTap,
       scale: .9,
       label: label,
-      child: SizedBox(width: w, height: 44, child: Center(child: child)),
+      child: SizedBox(width: w - cut, height: 44, child: Center(child: child)),
     );
     return Row(
       children: [

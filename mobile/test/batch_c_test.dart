@@ -91,7 +91,7 @@ void main() {
     await _settle(t, 8);
     await t.tap(find.text(app.t.tourSkip));
     await _settle(t, 25);
-    expect(find.text(app.t.gT), findsOneWidget, reason: 'the goal sheet did not follow the tour');
+    expect(find.text(app.calm.saveGoal), findsOneWidget, reason: 'the goal sheet did not follow the tour');
 
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 100));

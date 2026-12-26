@@ -22,7 +22,7 @@ void main() {
     app.deviceCores = 8;
     await t.pumpWidget(const XueCiApp());
     await t.pump(const Duration(milliseconds: 800));
-    expect(find.text('HSKK'), findsOneWidget);
+    expect(find.text(app.flat.speak), findsOneWidget);
     await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/mode-0-hsk.png'));
     app.toastV.value = null;
     app.setStudy('bct');

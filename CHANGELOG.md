@@ -4,6 +4,13 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 
 ## v2.1.0
 
+- A new look from the first page to the last: flat scenery with a rising sun, hills and a road, one clear button on each page, and icons in place of characters in boxes. HSK stands on red and BCT on blue, so you always know where you are. It holds on small phones, with large text, on a phone lying down and on tablets.
+- Themes are simpler: pick a colour, red or jade, then let morning, evening and night change by themselves or keep it light or dark. There is a true black for the night. Your current theme stays.
+- The Chapter Map is a landscape: every chapter has a building of its own on the road through the hills, and through the town in BCT.
+- Speaking practice looks the same everywhere: what is said stands in speech bubbles, and one large microphone waits at the bottom.
+- Results start with your score and the next step, and every one of them has Huhu Laoshi's advice.
+- Answers say "Right" and "Your pick" beside a tick or a cross instead of a stamped character.
+- New widgets in the same look, and new pictures to share: your realm with Huhu on the sun, and your week, month or year.
 - New to Mandarin? Huhu welcomes you with one question instead of a tour, in the language you pick on the same page, and two minutes later you can say hello. Six small lessons follow before HSK 1: greetings, the four tones as lines you hear and draw with your finger, sounds that look alike, characters that grow out of pictures, and your first sentences. They need no microphone and no Mandarin voice on your phone. If you have studied before, pick your level, take the test or get your old progress back.
 - For beginners, Home starts with one button and opens fully after Chapter 1. Everything else is under More from the first day. The study goal is asked after your first lesson.
 - A new guided lesson for every HSK chapter and BCT module, in six steps that open one after another: words, listening, grammar, reading, speaking and writing. Most steps pass with one mistake to spare, and anything you missed is explained at the end of the step.
@@ -25,7 +32,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Smaller app code, and the realm widget uses less memory when it loads its sky.
 - Widgets: Start asks first when a test, a lesson or a talk is under way, works again next to the streak widget, and yesterday's tick is gone after midnight.
 - Fixed: the look back at a month or a year left out its last days when you opened it before the week was over, and your own voice recording could pick up the other speaker.
-- A calmer look. Home opens the Chapter Map from one wide, colourful button in the colours of your theme. The chapter page, Soul Sea, Collection, Tests and the realm sheet show less at once: each number stands in one place, and the rest is a tap away.
+- A calmer look. The chapter page, Soul Sea, Collection, Tests and the realm sheet show less at once: each number stands in one place, and the rest is a tap away.
 - Grammar: HSK 3.0 and HSK 2.0 are one book now, simply HSK. Every pattern stands once, 461 in all, and your progress stays as it was. HSK and BCT each have their own page, with the levels in one row instead of a menu. The YCT list is gone: all its patterns are in HSK.
 - Fixed: practising a BCT module's grammar opened the HSK book.
 - Fixed: the HSKK mock test stood still when you tapped leave and then stayed while a question was being read.

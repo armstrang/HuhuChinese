@@ -384,7 +384,6 @@ class TestBtns extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
-    final th = Th.of(context);
     final t = app.t;
     final lm = app.lm;
     final r = lm.realm();

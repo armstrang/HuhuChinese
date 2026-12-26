@@ -151,14 +151,13 @@ extension _LaoshiStages on _LaoshiScreenState {
   Widget _words(BuildContext context, LaoshiSnapshot snap) {
     final th = Th.of(context);
     final p = th.p;
-    final pk = skyInkOf(context);
     final d = app.dna, cc = CoachCopy(app.lang), copy = LaoshiCopy(app.lang);
     final all = snap.leeches;
     if (all.isEmpty) return _calmPage(context, cc.wordsT, [HuhuSays(copy.fxFreshHeadline)]);
     final at = _leechIdx.clamp(0, all.length - 1);
     final x = all[at];
     // on a dark painting its own light ink, else the accent
-    final on = !p.dark && pk.fg != p.fg ? pk.fg : th.acc;
+    final on = th.acc;
     final drill = [
       if (x.word != null) x.word!,
       for (final l in all)
@@ -189,7 +188,7 @@ extension _LaoshiStages on _LaoshiScreenState {
                           Text(
                             l.hanzi,
                             locale: const Locale('zh', 'CN'),
-                            style: F.s(20, family: F.hz, w: FontWeight.w700, c: i == at ? on : pk.soft, h: 1.2),
+                            style: F.s(20, family: F.hz, w: FontWeight.w700, c: i == at ? on : p.soft, h: 1.2),
                           ),
                           const SizedBox(height: 5),
                           Container(

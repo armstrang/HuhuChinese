@@ -586,14 +586,14 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
     child: Text(
       s,
       textAlign: al,
-      style: F.s(16, c: p.soft),
+      style: F.s(16, c: p.fg),
     ),
   );
   Widget rest() {
     final m = app.m(d).split(';').skip(1).map((x) => x.trim()).where((x) => x.isNotEmpty).join('; ');
     return m.isEmpty
         ? const SizedBox.shrink()
-        : Text(m, textAlign: al, style: F.s(16, c: p.soft, h: 1.35));
+        : Text(m, textAlign: al, style: F.s(16, c: p.fg, h: 1.35));
   }
 
   // a short meaning is the biggest thing on the screen
