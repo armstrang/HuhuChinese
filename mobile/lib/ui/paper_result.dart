@@ -54,7 +54,7 @@ const _secHan = {'listen': '听', 'read': '读', 'write': '写'};
       : d.headLow;
   final out = <Advice>[];
   if (!bct && !r.redo && pct >= .85 && r.L < 6) {
-    out.add((han: '升', title: d.nextExam('HSK ${r.L + 1}'), sub: d.nextExamD, onTap: () => app.startPaper(r.L + 1)));
+    out.add((han: '升', title: d.nextExam('HSK ${r.L + 1}'), sub: d.nextExamD, onTap: () => app.startPaper(r.L + 1, short: r.short)));
   }
   if (weak.score < 85) {
     out.add((
@@ -215,6 +215,8 @@ class _PaperResultState extends State<_PaperResult> {
         ],
         QuietLink(_all ? d.seeWrong : d.seeAll, onTap: () => setState(() => _all = !_all)),
         for (final x in [
+          if (r.done() == 0 && !r.redo) app.pap.blank,
+          if (!r.redo && !r.secs.any((x) => x.k == 'listen')) app.pap.noEar,
           if (hasMk) t.ppGuide,
           if (hasEs) bct ? t.ppBctEsGuide : t.ppEsGuide,
           if (bct && !r.redo) t.ppBctNoPass,
@@ -242,6 +244,15 @@ class _PaperResultState extends State<_PaperResult> {
     return (text: a, img: '');
   }
 
+  /// what an essay's guide mark stands on
+  Widget _essayLine(PUnit u, String got) {
+    final m = paperEssayMark(u, got);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Text(app.pap.essay((m.mark * 100).round(), m.used, m.of, m.han, m.min, m.sents), style: F.s(14, w: FontWeight.w600, c: Th.pal(context).fg, h: 1.35)),
+    );
+  }
+
   static final _gapRe = RegExp(r'（\s*）|\{\}');
 
   Widget _wrongRow(BuildContext context, PPage pg, int qi) {
@@ -261,7 +272,7 @@ class _PaperResultState extends State<_PaperResult> {
     final green = Pal.mix(p.good, .86, p.fg);
     final hz = F.s(18, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.45);
     // what was asked, as short as it can be said
-    final ask = q != null && q.ask.isNotEmpty
+    final asked = q != null && q.ask.isNotEmpty
         ? q.ask
         : u.ask.isNotEmpty
         ? u.ask
@@ -272,6 +283,8 @@ class _PaperResultState extends State<_PaperResult> {
         : u.say.isNotEmpty
         ? u.say.last.z
         : q?.z.replaceAll('/', '\n') ?? '';
+    // a dialogue: one line a speaker
+    final ask = asked.replaceAll(RegExp(r'\s*/\s*(?=[男女问][：:])'), '\n');
     final gap = q != null && right.img.isEmpty && _gapRe.hasMatch(ask);
     final open = _more.contains(key);
     final script = <String>[
@@ -293,8 +306,8 @@ class _PaperResultState extends State<_PaperResult> {
       label: [
         '${pg.first + pg.qi.indexOf(qi)}',
         ask,
-        '${t.mkYour}: ${mine == null ? t.mkNone : (mine.text.isEmpty ? got : mine.text)}',
-        if (!essay) '${t.mkAns}: ${right.text.isEmpty ? paperAnswer(pg, qi) : right.text}',
+        '${t.mkYour}: ${mine == null ? t.mkNone : (mine.img.isNotEmpty ? app.pap.scene(mine.img) : mine.text)}',
+        if (!essay) '${t.mkAns}: ${right.img.isNotEmpty ? app.pap.scene(right.img) : right.text}',
       ].join('. '),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 13, 16, 13),
@@ -350,6 +363,7 @@ class _PaperResultState extends State<_PaperResult> {
                       ],
                     )
                   else if (essay) ...[
+                    if (paperEssay(u.k) && mine != null) _essayLine(u, got),
                     Text(mine == null ? t.mkNone : got, style: F.s(16, family: mine == null ? F.ui : F.hz, c: p.soft, h: 1.4)),
                     for (final x in u.ex.take(1))
                       Padding(
@@ -425,7 +439,7 @@ class _PaperResultState extends State<_PaperResult> {
     final allRight = [for (final i in pg.qi) paperRight(r, pg, i)].every((x) => x == true);
     String optText(PPage pg, int qi, String a) {
       if (u.k == 'tf') return a == '√' ? app.dna.fits : app.dna.fitsNot;
-      if (u.img.isNotEmpty) return a;
+      if (u.img.isNotEmpty) return '$a  ${app.pap.scene(_opt(pg, qi, a).img)}';
       final o = _opt(pg, qi, a);
       return o.text == a ? a : '$a  ${o.text}';
     }
@@ -502,6 +516,7 @@ class _PaperResultState extends State<_PaperResult> {
                               for (final l in lines) Text(l, style: F.s(16, family: F.hz, c: p.fg, h: 1.45)),
                               if (q != null && _tr(q.tr).isNotEmpty) Text(_tr(q.tr), style: F.s(14, c: p.soft, h: 1.35)),
                               const SizedBox(height: 3),
+                              if (paperEssay(u.k) && got != null && got.isNotEmpty) _essayLine(u, got),
                               Text(
                                 '${t.mkYour}: ${got == null || got.isEmpty ? t.mkNone : optText(pg, qi, got)}',
                                 style: F.s(14, w: FontWeight.w600, c: ok ? p.good : p.bad),

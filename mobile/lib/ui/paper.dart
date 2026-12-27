@@ -12,6 +12,7 @@ import 'motion.dart' show calmOf, fadeThroughFlat, throughIn, throughOut, topSta
 import '../app/runner.dart' show Pending;
 import '../app/app.dart';
 import '../app/haptics.dart';
+import '../app/native.dart';
 import '../app/paper.dart';
 import '../app/speaking_i18n.dart' show SpeakingCopy;
 import '../app/speech.dart' show isHan;
@@ -22,11 +23,12 @@ import 'glass.dart';
 import 'calm_kit.dart';
 import 'icons.dart';
 import 'kit.dart';
-import 'sheet.dart' show openSheet;
+import 'sheet.dart' show SheetBody, openSheet;
 import 'theme.dart';
 import 'widgets.dart';
 import 'keyboard.dart';
 import 'live.dart' show lowRoom;
+import 'word_ui.dart' show openTtsGuide;
 
 part 'paper_result.dart';
 part 'paper_widgets.dart';
@@ -47,25 +49,35 @@ class PaperScreen extends StatefulWidget {
   State<PaperScreen> createState() => _PaperState();
 }
 
-class _PaperState extends State<PaperScreen> {
+class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   _Ph ph = _Ph.load;
   MockBank? bank;
   PaperRun? run;
-  bool short = false;
-  Timer? _tick;
+
+  /// the paper of this level left half-way, until it is gone on with or a new one is chosen
+  PaperRun? half;
+  int _halfSpent = 0;
+  bool _halfIn = false; // it was left inside a section, not between two
+  bool short = app.paperShort;
+  Timer? _tick, _keepSoon, _calm;
+  int? _away; // the clock's time when the app went out of sight: it stands still until it is back
+  bool _cut = false; // a recording was playing then
   // audit 14 Dec (I7): the section clock lives in its own notifier, so each second redraws the clock only, not the
   // whole page with its long reading and question list
   final _left = ValueNotifier<int>(0);
   int get left => _left.value;
   set left(int v) => _left.value = v;
   int active = 0; // the question chosen on a group page
-  int _leaveAt = 0;
-  bool _warned = false;
   // the recording of the open page
-  int _playSeq = 0, plays = 0, playing = -1;
+  int _playSeq = 0, playing = -1;
+  int get plays => run!.plays[run!.page.u.id] ?? 0;
   bool _playOn = false;
   final _inputs = <String, TextEditingController>{};
-  final _scroll = ScrollController();
+  final _oldInputs = <TextEditingController>[];
+
+  /// where each question's row stands, to bring the one that is next into view
+  final _rows = <String, GlobalKey>{};
+  GlobalKey _rowKey(String k) => _rows.putIfAbsent(k, GlobalKey.new);
 
   int get L => app.paperL;
   int get maxPlays => paperPlays(L, short: short);
@@ -73,6 +85,7 @@ class _PaperState extends State<PaperScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
   }
 
@@ -80,26 +93,51 @@ class _PaperState extends State<PaperScreen> {
     final b = await MockBank.load();
     if (!mounted) return;
     bank = b;
+    // a finished paper opened again from the history
+    final at = app.paperReview;
+    app.paperReview = null;
+    if (at != null) {
+      final r = PaperRun.of(PaperKeep.doneAt(at), b);
+      if (r != null) {
+        run = r
+          ..finished = true
+          ..saved = true;
+        setState(() => ph = _Ph.result);
+        return;
+      }
+    }
+    final h = PaperKeep.half(L);
+    if (h != null && b.has(L)) {
+      half = PaperRun.of(h, b);
+      // written by another edition of the bank: it can't be gone on with
+      if (half == null) PaperKeep.drop(L);
+      _halfSpent = (h['t'] as num? ?? 0).toInt();
+      _halfIn = h['ph'] == 'p';
+    }
     _build();
     setState(() => ph = _Ph.intro);
   }
 
   void _build() {
     if (bank == null || !bank!.has(L)) return;
-    run = buildPaper(bank!, L, short: short, rnd: paperSeed == null ? null : math.Random(paperSeed));
+    run = buildPaper(bank!, L, short: short, listen: app.lm.ttsReady(), rnd: paperSeed == null ? null : math.Random(paperSeed));
   }
 
   @override
   void dispose() {
     if (app.backHook == _back) app.backHook = null;
+    WidgetsBinding.instance.removeObserver(this);
+    _keep();
     _tick?.cancel();
+    _keepSoon?.cancel();
+    _calm?.cancel();
+    Native.I.keepAwake(false);
     _left.dispose();
     _playSeq++;
     app.stopSpeaking();
-    for (final c in _inputs.values) {
+    for (final c in [..._inputs.values, ..._oldInputs]) {
       c.dispose();
     }
-    _scroll.dispose();
     if (app.inExam) {
       app.inExam = false;
       WidgetsBinding.instance.addPostFrameCallback((_) => app.changed());
@@ -108,45 +146,150 @@ class _PaperState extends State<PaperScreen> {
   }
 
   // ---------------------------------------------------------------- flow
+  /// writes the paper down as it stands, to go on with it later (also after the phone closed the app)
+  void _keep() {
+    final r = run;
+    if (r == null || (ph != _Ph.sec && ph != _Ph.page)) return;
+    PaperKeep.put(r, inPage: ph == _Ph.page, spent: ph == _Ph.page ? _spent(r) : 0);
+  }
+
+  int _spent(PaperRun r) => (((_away ?? paperNow()) - r.secT0) / 1000).round().clamp(0, r.sec.sec);
+
+  /// soon after an answer, not at every letter typed
+  void _keepLater() {
+    _keepSoon?.cancel();
+    _keepSoon = Timer(const Duration(milliseconds: 1500), _keep);
+  }
+
+  /// the app out of sight (a call, the screen off): the clock stands still, and a recording cut off is given back
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    final r = run;
+    if (r == null || ph != _Ph.page) return;
+    if (s == AppLifecycleState.hidden || s == AppLifecycleState.paused) {
+      if (_away != null) return;
+      _away = paperNow();
+      if (_playOn) {
+        _cut = true;
+        _giveBack();
+        _stopAudio();
+      }
+      _keep();
+    } else if (s == AppLifecycleState.resumed && _away != null) {
+      r.secT0 += paperNow() - _away!;
+      _away = null;
+      if (_cut) {
+        _cut = false;
+        app.toast(app.pap.backAgain, 4000);
+      }
+      setState(() {});
+    }
+  }
+
+  /// a recording is being heard (off the phone one ends at once)
+  @visibleForTesting
+  void playingForTest() => _playOn = true;
+
+  void _giveBack() {
+    final id = run!.page.u.id;
+    run!.plays[id] = math.max(0, plays - 1);
+  }
+
   bool _back() {
     if (ph == _Ph.sec || ph == _Ph.page) {
-      final now = DateTime.now().millisecondsSinceEpoch;
-      if (now - _leaveAt > 3000) {
-        _leaveAt = now;
-        app.toast(app.t.mkLeave, 3000);
-        return true;
-      }
+      _askOut();
+      return true;
     }
     _stopAudio();
     app.go(app.backTarget());
     return true;
   }
 
+  /// out of a paper under way: it waits on the Tests page
+  Future<void> _askOut() async {
+    if (_sheetCtx != null) return;
+    final x = app.pap;
+    final out = await _ask(x.leaveT, [run!.redo ? x.redoLeaveD : x.leaveD], x.leaveStay, x.leaveGo);
+    if (out != false || !mounted) return;
+    _stopAudio();
+    app.go(app.backTarget());
+  }
+
+  /// a question over the paper: true = the button, false = the quiet way, null = closed (also when time is up)
+  Future<bool?> _ask(String title, List<String> lines, String yes, String no) => openSheet<bool>(context, name: 'paperask', (c) {
+    _sheetCtx = c;
+    return SheetBody(
+      title: title,
+      children: [
+        for (final l in lines)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(l, style: F.s(16, c: Th.pal(c).fg, h: 1.45)),
+          ),
+        const SizedBox(height: 14),
+        MainBtn(yes, wide: true, radius: 28, big: true, fit: true, onTap: () => Navigator.of(c).pop(true)),
+        QuietLink(no, onTap: () => Navigator.of(c).pop(false)),
+      ],
+    );
+  }).whenComplete(() => _sheetCtx = null);
+
   void _start() {
     final r = run;
     if (r == null) return;
     r.started = true;
+    app.paperRound = false;
+    half = null;
     paperSeen(r);
     app.inExam = true;
     app.changed();
+    Native.I.keepAwake(true);
     Hx.open();
     setState(() => ph = _Ph.sec);
+    _keep();
+  }
+
+  /// goes on with the paper left half-way: the same page, answers, stars and time
+  void _resume() {
+    final r = half!;
+    half = null;
+    app.paperRound = false;
+    _freshInputs();
+    run = r;
+    short = r.short;
+    app.inExam = true;
+    app.changed();
+    Native.I.keepAwake(true);
+    Hx.open();
+    if (!_halfIn) {
+      setState(() => ph = _Ph.sec);
+      return;
+    }
+    _runClock(_halfSpent);
+    setState(() => ph = _Ph.page);
+    _enterPage();
+  }
+
+  void _runClock(int spent) {
+    final r = run!;
+    _away = null;
+    r.secT0 = paperNow() - spent * 1000;
+    left = math.max(1, r.sec.sec - spent);
+    _tick?.cancel();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
   }
 
   void _openSection() {
     final r = run!;
     r.pi = 0;
-    r.secT0 = paperNow();
-    left = r.sec.sec;
-    _tick?.cancel();
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
+    _runClock(0);
     _enterPage();
     setState(() => ph = _Ph.page);
+    _keep();
   }
 
   void _onTick() {
     final r = run;
-    if (r == null || ph != _Ph.page) return;
+    if (r == null || ph != _Ph.page || _away != null) return;
     final gone = ((paperNow() - r.secT0) / 1000).floor();
     final l = r.sec.sec - gone;
     if (l <= 0) {
@@ -155,25 +298,27 @@ class _PaperState extends State<PaperScreen> {
       return;
     }
     if (mounted) left = l;
+    if (l % 20 == 0) _keep();
   }
 
   void _enterPage() {
     final r = run!;
     final pg = r.page;
     _stopAudio();
-    plays = 0;
-    _warned = false;
+    // a quick second tap on Next must not end the section
+    _calm?.cancel();
+    _calm = Timer(const Duration(milliseconds: 500), () => _calm = null);
     active = 0;
     for (var i = 0; i < pg.n; i++) {
-      if (r.ans[pg.key(pg.qi[i])] == null) {
+      if (!r.answered(pg, pg.qi[i])) {
         active = i;
         break;
       }
     }
-    if (_scroll.hasClients) _scroll.jumpTo(0);
-    if (r.sec.k == 'listen') {
+    // by itself the first time only: a page come back to keeps what is left of its plays for the learner's own tap
+    if (r.sec.k == 'listen' && plays == 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _play();
+        if (mounted && ph == _Ph.page) _play();
       });
     }
   }
@@ -184,12 +329,7 @@ class _PaperState extends State<PaperScreen> {
     final to = r.pi + d;
     if (to < 0) return;
     if (to >= n) {
-      final missing = _unanswered(r.sec);
-      if (missing > 0 && !_warned) {
-        setState(() => _warned = true);
-        return;
-      }
-      _endSection();
+      if (_calm == null) _askEnd();
       return;
     }
     Hx.tick();
@@ -197,18 +337,32 @@ class _PaperState extends State<PaperScreen> {
       r.pi = to;
       _enterPage();
     });
+    _keep();
   }
 
-  int _unanswered(PSec s) {
-    final r = run!;
-    var n = 0;
-    for (final pg in s.pages) {
-      for (final i in pg.qi) {
-        final a = r.ans[pg.key(i)];
-        if (a == null || a.trim().isEmpty) n++;
-      }
+  /// the end of a section: asked first when something is still open or starred, since there is no way back
+  Future<void> _askEnd() async {
+    if (_sheetCtx != null) return;
+    final r = run!, x = app.pap;
+    final open = r.sec.n - r.done(r.sec);
+    final stars = [
+      for (final p in r.sec.pages)
+        for (final i in p.qi)
+          if (r.flags.contains(p.key(i))) i,
+    ].length;
+    if (open == 0 && stars == 0) {
+      _endSection();
+      return;
     }
-    return n;
+    final si = r.si;
+    final see = await _ask(
+      x.endT,
+      [if (open > 0) x.endOpen(open), if (stars > 0) x.endStar(stars), app.t.ppNoBack],
+      x.endSee,
+      r.si + 1 < r.secs.length ? x.endGo : x.endGoAll,
+    );
+    if (!mounted || see == null || run != r || r.si != si || ph != _Ph.page) return;
+    see ? _openSheet() : _endSection();
   }
 
   BuildContext? _sheetCtx;
@@ -224,13 +378,17 @@ class _PaperState extends State<PaperScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     if (r.si + 1 < r.secs.length) {
       r.si++;
+      r.pi = 0;
       setState(() => ph = _Ph.sec);
+      _keep();
     } else {
       r.finished = true;
+      _keepSoon?.cancel();
       _save();
       app.inExam = false;
       app.changed();
-      Hx.win();
+      Native.I.keepAwake(false);
+      if (r.done() > 0) Hx.win();
       setState(() => ph = _Ph.result);
     }
   }
@@ -239,6 +397,9 @@ class _PaperState extends State<PaperScreen> {
     final r = run!;
     if (r.saved || r.redo) return;
     r.saved = true;
+    PaperKeep.drop(r.L);
+    // a paper without a single answer says nothing: not in the history, not a weak kind
+    if (r.done() == 0) return;
     final s = paperScore(r);
     int? by(String k) {
       for (final p in s.parts) {
@@ -250,6 +411,8 @@ class _PaperState extends State<PaperScreen> {
     // the result per kind of question: what the daily practice works on when one stays weak (app/weak.dart)
     final kinds = <String, List<int>>{};
     for (final sec in r.secs) {
+      // a section left blank was not tried, so it is no weakness either
+      if (r.done(sec) == 0) continue;
       for (final pg in sec.pages) {
         for (var i = 0; i < pg.n; i++) {
           final k = kinds[pg.u.k] ??= [0, 0];
@@ -259,6 +422,8 @@ class _PaperState extends State<PaperScreen> {
       }
     }
     app.lm.mockSaveRaw(r.L, s.total, s.max, [for (final k in LM.mockSections) by(k)], r.used, r.short, kinds);
+    r.at = (app.lm.mocks.last[0] as num).toInt();
+    PaperKeep.putDone(r);
     app.rewardsCheck();
     app.changed();
   }
@@ -282,8 +447,21 @@ class _PaperState extends State<PaperScreen> {
           break;
         }
       }
+      // the next one still open comes into view (the fifth used to stay hidden under the edge)
+      final row = _rowKey(pg.key(pg.qi[active]));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final c = row.currentContext;
+        if (c != null && c.mounted) Scrollable.ensureVisible(c, alignment: .5, duration: motion(c, MD.base), curve: Curves.easeOutCubic);
+      });
     }
     setState(() {});
+    _keepLater();
+  }
+
+  /// what is typed
+  void _write(String key, String v) {
+    setState(() => run!.ans[key] = v.trim());
+    _keepLater();
   }
 
   /// the question the star marks: the chosen one on a group page, the last one touched elsewhere
@@ -293,12 +471,13 @@ class _PaperState extends State<PaperScreen> {
     return pg.key(pg.qi[active.clamp(0, pg.n - 1)]);
   }
 
-  void _toggleFlag() {
+  void _toggleFlag([String? key]) {
     final r = run!;
-    final k = _activeKey;
+    final k = key ?? _activeKey;
     if (!r.flags.remove(k)) r.flags.add(k);
     Hx.tick();
     setState(() {});
+    _keepLater();
   }
 
   /// opens a page of the open section (from the answer sheet), on the question asked for
@@ -313,7 +492,6 @@ class _PaperState extends State<PaperScreen> {
     Hx.tick();
     setState(() {
       r.pi = pi;
-      _warned = false;
       _enterPage();
       active = i;
     });
@@ -471,7 +649,7 @@ class _PaperState extends State<PaperScreen> {
     final seq = ++_playSeq;
     setState(() {
       _playOn = true;
-      plays++;
+      r.plays[r.page.u.id] = plays + 1;
       playing = script.isEmpty ? -1 : script.first.row;
     });
     final man = app.otherVoice, woman = app.womanVoice;
@@ -492,6 +670,10 @@ class _PaperState extends State<PaperScreen> {
       onRow: (row) {
         if (mounted && seq == _playSeq && row != playing) setState(() => playing = row);
       },
+      // the voice failed: that was no play
+      onFail: () {
+        if (mounted && seq == _playSeq && plays > 0) _giveBack();
+      },
     );
     if (!mounted || seq != _playSeq) return;
     setState(() {
@@ -501,6 +683,13 @@ class _PaperState extends State<PaperScreen> {
   }
 
   // ---------------------------------------------------------------- screen
+  /// writing with the keyboard open and little room above it (a small phone, any phone lying down): the page is the
+  /// field and one strip that quotes its question; the buttons come back with the keyboard's closing
+  bool _tight(BuildContext context, PPage pg) {
+    final kb = KeyboardRoom.inset(context);
+    return kb > KeyboardRoom.open && const {'py', 'mk', 'es', 'el'}.contains(pg.u.k) && MediaQuery.sizeOf(context).height - kb < 460;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (app.screen == 'paper') app.backHook = _back;
@@ -510,8 +699,10 @@ class _PaperState extends State<PaperScreen> {
     final inPage = ph == _Ph.page && r != null;
     String title = paperBct(L) ? (L == 101 ? t.ppBctA : t.ppBctB) : t.mkIntroT(L);
     if (inPage) title = L10.text(t.partN[r.sec.k]);
+    // lying down the page is short and wide: the text or the recording left, the answers right, the buttons in the head
+    final low = lowRoom(context);
     // a wide landscape screen shows a reading page as the computer test does: the text left, the questions right
-    final sideBySide = inPage && _splitKinds.contains(r.page.u.k) && r.sec.k != 'listen' && MediaQuery.sizeOf(context).width >= 960;
+    final sideBySide = inPage && (low || _splitKinds.contains(r.page.u.k) && r.sec.k != 'listen' && MediaQuery.sizeOf(context).width >= 960);
     final wide = sideBySide ? 1180.0 : 720.0;
     final body = AnimatedSwitcher(
       duration: throughIn(context),
@@ -536,7 +727,10 @@ class _PaperState extends State<PaperScreen> {
                     heightFactor: 1,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: wide),
-                      child: Padding(padding: const EdgeInsets.fromLTRB(6, 4, 14, 4), child: _bar(title, r)),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
+                        child: low && _tight(context, r.page) ? _typingBar(r) : _bar(title, r, low),
+                      ),
                     ),
                   ),
                 ),
@@ -553,7 +747,7 @@ class _PaperState extends State<PaperScreen> {
   }
 
   /// like the computer test: out, the section, the answer sheet, a star to come back to, the section's clock
-  Widget _bar(String title, PaperRun r) => Builder(
+  Widget _bar(String title, PaperRun r, bool low) => Builder(
     builder: (context) {
       final t = app.t;
       final g = Th.pal(context);
@@ -564,27 +758,53 @@ class _PaperState extends State<PaperScreen> {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(20, w: FontWeight.w700, c: g.fg)),
+              // (large text on a small phone: smaller rather than cut off)
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(title, maxLines: 1, style: F.s(20, w: FontWeight.w700, c: g.fg)),
+              ),
             ),
           ),
           _TopBtn(icon: I.grid, label: t.ppSheet, onTap: _openSheet),
           _TopBtn(icon: I.star, label: on ? t.ppUnflag : t.ppFlag, on: on, onTap: _toggleFlag),
           const SizedBox(width: 6),
-          ValueListenableBuilder<int>(
-            valueListenable: _left,
-            builder: (c, left, _) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-              decoration: BoxDecoration(color: left <= 60 ? const Color(0xFFF3BE5E) : cream, borderRadius: BorderRadius.circular(999)),
-              child: Text(
-                _clock(left),
-                semanticsLabel: t.mkTime((left / 60).ceil()),
-                style: F.s(16, w: FontWeight.w700, c: left <= 60 ? const Color(0xFF3A2A12) : const Color(0xFF2A1E1C), feat: F.tab),
-              ),
-            ),
-          ),
+          _clockPill(),
+          if (low) ...[
+            const SizedBox(width: 8),
+            if (r.pi > 0) _TopBtn(icon: I.back, label: t.ppPrev, onTap: () => _go(-1)),
+            const SizedBox(width: 4),
+            SizedBox(width: 190, height: 48, child: Center(child: MainBtn(_nextLabel(r), onTap: () => _go(1), wide: true, fit: true))),
+          ],
         ],
       );
     },
+  );
+
+  String _nextLabel(PaperRun r) =>
+      r.pi == r.sec.pages.length - 1 ? (r.si + 1 < r.secs.length ? app.t.ppEndSec : app.t.ppEndAll) : app.t.ppNext;
+
+  /// lying down with the keyboard open: what is asked, and the clock
+  Widget _typingBar(PaperRun r) => Row(
+    children: [
+      const SizedBox(width: 10),
+      Expanded(child: _typing(r.page, 46)),
+      const SizedBox(width: 10),
+      _clockPill(),
+    ],
+  );
+
+  Widget _clockPill() => ValueListenableBuilder<int>(
+    valueListenable: _left,
+    builder: (c, left, _) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+      decoration: BoxDecoration(color: left <= 60 ? const Color(0xFFF3BE5E) : cream, borderRadius: BorderRadius.circular(999)),
+      child: Text(
+        _clock(left),
+        semanticsLabel: app.t.mkTime((left / 60).ceil()),
+        style: F.s(16, w: FontWeight.w700, c: left <= 60 ? const Color(0xFF3A2A12) : const Color(0xFF2A1E1C), feat: F.tab),
+      ),
+    ),
   );
 
   static String _clock(int s) => '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
@@ -597,15 +817,15 @@ class _PaperState extends State<PaperScreen> {
     _Ph.result => _PaperResult(run: run!, title: paperBct(L) ? (L == 101 ? app.t.ppBctA : app.t.ppBctB) : app.t.mkIntroT(L), onAgain: _again, onRedo: _redo),
   };
 
-  void _clearInputs() {
-    for (final c in _inputs.values) {
-      c.clear();
-    }
-    _ord.clear();
+  /// new fields for another paper (the old ones may still be on a page fading out)
+  void _freshInputs() {
+    _oldInputs.addAll(_inputs.values);
+    _inputs.clear();
+    _rows.clear();
   }
 
   void _again() {
-    _clearInputs();
+    _freshInputs();
     _build();
     setState(() => ph = _Ph.intro);
   }
@@ -614,17 +834,19 @@ class _PaperState extends State<PaperScreen> {
   void _redo() {
     final r = paperRedo(run!);
     if (r == null) return;
-    _clearInputs();
+    _freshInputs();
     run = r..started = true;
+    app.paperRound = true;
     app.inExam = true;
     app.changed();
+    Native.I.keepAwake(true);
     setState(() => ph = _Ph.sec);
   }
 
   Widget _frame(List<Widget> children, {Widget? bottom}) => Column(
     children: [
       Expanded(
-        child: ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: children),
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: children),
       ),
       if (bottom != null) Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 12), child: bottom),
     ],
@@ -642,9 +864,15 @@ class _PaperState extends State<PaperScreen> {
         bottom: MainBtn(t.back, wide: true, onTap: () => app.go(app.backTarget())),
       );
     }
-    final d = app.dna;
-    final noTts = !app.lm.ttsReady();
-    final last = app.lm.mocks.where((x) => x[1] == L).lastOrNull;
+    final d = app.dna, x = app.pap;
+    if (half case final h?) return _halfIntro(context, h);
+    final voice = app.lm.ttsReady();
+    // the voice came (or went) while this page was open
+    if (!r.started && voice != r.secs.any((s) => s.k == 'listen')) {
+      _build();
+      return _intro(context);
+    }
+    final last = app.lm.mocks.where((m) => m[1] == L && !(m.length > 6 && m[6] == 1)).lastOrNull;
     final n = r.secs.fold(0, (a, s) => a + s.n);
     final min = r.secs.fold(0, (a, s) => a + (s.sec / 60).round());
     return CalmPage(
@@ -666,14 +894,55 @@ class _PaperState extends State<PaperScreen> {
             CalmRow(han: _secZh(s.k).isEmpty ? '' : _secZh(s.k).characters.first, title: L10.text(t.partN[s.k]), sub: '${d.qs(s.n)}, ${d.mins((s.sec / 60).round())}'),
         ], indent: true),
         const SizedBox(height: 14),
-        if (noTts) _line(t.mkNoTts, warn: true),
-        _line('${maxPlays >= paperPlaysFree ? t.ppPlaysFree : t.ppPlays(maxPlays)}${maxPlays > paperPlaysOfficial(L) ? ' ${t.ppPlaysEasy(paperPlaysOfficial(L))}' : ''}'),
+        if (!voice) ...[
+          _line(x.noEar, warn: true),
+          Padding(
+            padding: const EdgeInsets.only(left: 6),
+            child: QuietLink(x.getVoice, left: true, onTap: () => Native.I.isAndroid ? Native.I.openTtsSettings() : openTtsGuide(context)),
+          ),
+        ] else
+          _line('${maxPlays >= paperPlaysFree ? t.ppPlaysFree : t.ppPlays(maxPlays)}${maxPlays > paperPlaysOfficial(L) ? ' ${t.ppPlaysEasy(paperPlaysOfficial(L))}' : ''}'),
         _line(t.ppNoBack),
         _line(d.ourOwn2),
+        if (r.known * 5 >= r.pageCount * 2) _line(x.seenSome(_papers)),
         if (last != null) _line(d.lastTime((last[2] as num).round(), (last[3] as num).round(), app.dateS(app.tDate(last[0] as num)))),
       ],
     );
   }
+
+  /// how many papers' worth of questions the bank has for this level (its pages are named 3-pic-a1 … e1)
+  int get _papers => {for (final u in bank!.by[L]!) u.id.split('-').last[0]}.length;
+
+  /// a paper of this level waits half-way
+  Widget _halfIntro(BuildContext context, PaperRun h) {
+    final t = app.t, d = app.dna, x = app.pap;
+    final n = h.total;
+    final spent = _halfIn ? _halfSpent : 0;
+    return CalmPage(
+      title: paperBct(L) ? (L == 101 ? t.ppBctA : t.ppBctB) : t.mkIntroT(L),
+      onBack: _back,
+      bottom: BottomAct(label: x.goOn, onTap: _resume, link: x.fresh, onLink: () => setState(() => half = null)),
+      children: [
+        SkySay(x.halfT, sub: x.halfAt(h.done(), n)),
+        CalmList([
+          for (final (i, s) in h.secs.indexed)
+            CalmRow(
+              han: _secZh(s.k).characters.first,
+              title: L10.text(t.partN[s.k]),
+              sub: i < h.si
+                  ? d.qs(s.n)
+                  : i == h.si
+                  ? '${d.qs(s.n)}, ${x.leftMin(math.max(1, ((s.sec - spent) / 60).ceil()))}'
+                  : '${d.qs(s.n)}, ${d.mins((s.sec / 60).round())}',
+              trailing: i < h.si ? Icon2(I.check, size: 18, color: Th.pal(context).good, width: 2.6) : null,
+            ),
+        ], indent: true),
+      ],
+    );
+  }
+
+  /// the Chinese instructions get their meaning beside them where the learner can't read them yet
+  bool get _help => L <= 3 || L == 101 || app.zhAid;
 
   /// a quiet line under the list
   Widget _line(String s, {bool warn = false}) {
@@ -703,7 +972,13 @@ class _PaperState extends State<PaperScreen> {
       children: [
         SkySay('${d.qs(s.n)}\n${d.mins((s.sec / 60).round())}', over: t.mkPartT(r.si + 1, r.secs.length)),
         CalmList([
-          for (final part in parts) CalmRow(title: part.zh, hanTitle: true, sub: '第${'一二三四五'[part.no - 1]}部分', end: '${count(part)}'),
+          for (final part in parts)
+            CalmRow(
+              title: part.zh,
+              hanTitle: true,
+              sub: _help && app.pap.how(part.zh).isNotEmpty ? app.pap.how(part.zh) : '第${'一二三四五'[part.no - 1]}部分',
+              end: '${count(part)}',
+            ),
         ]),
         const SizedBox(height: 14),
         if (r.si > 0) _line(t.ppNoBack),
@@ -713,96 +988,178 @@ class _PaperState extends State<PaperScreen> {
 
   // ---------------------------------------------------------------- one page
   Widget _page(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
+    final p = Th.pal(context);
     final t = app.t;
     final r = run!;
     final pg = r.page;
-    final last = r.pi == r.sec.pages.length - 1;
     final listen = r.sec.k == 'listen';
-    final head = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: Row(
-        children: [
-          Text(
-            '第${'一二三四五'[pg.part.no - 1]}部分',
-            style: F.s(14, family: F.hz, w: FontWeight.w700, c: p.fg),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              pg.part.zh,
-              style: F.s(14, family: F.hz, w: FontWeight.w600, c: p.soft),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text('${pg.first}${pg.n > 1 ? '–${pg.first + pg.n - 1}' : ''}/${r.total}', style: F.s(14, w: FontWeight.w600, c: p.soft, feat: F.tab)),
-        ],
-      ),
-    );
-    final bottom = Padding(
-      padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_warned)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                t.ppLeft(_unanswered(r.sec)),
-                textAlign: TextAlign.center,
-                style: F.s(13, w: FontWeight.w600, c: p.bad),
-              ),
-            ),
-          Row(
-            children: [
-              if (r.pi > 0) ...[
-                Expanded(
-                  flex: 2,
-                  child: _PrevBtn(t.ppPrev, onTap: () => _go(-1)),
-                ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                flex: 3,
-                child: MainBtn(
-                  last ? (r.si + 1 < r.secs.length ? t.ppEndSec : t.ppEndAll) : t.ppNext,
-                  onTap: () => _go(1),
-                  wide: true,
-                  fit: true,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-    final split = _splitOf(pg, listen);
+    final low = lowRoom(context), tight = _tight(context, pg);
+    final big = MediaQuery.textScalerOf(context).scale(10) > 12.5;
     // one recording, one question: they fill the page together
-    final one = listen && const {'pq', 'pq2', 'dq', 'dq2', 'dq4'}.contains(pg.u.k) && !lowRoom(context);
+    final one = listen && const {'pq', 'pq2', 'dq', 'dq2', 'dq4'}.contains(pg.u.k);
+    final how = _help ? app.pap.how(pg.part.zh) : '';
+    final range = Text('${pg.first}${pg.n > 1 ? '–${pg.first + pg.n - 1}' : ''}/${r.total}', style: F.s(14, w: FontWeight.w600, c: p.soft, feat: F.tab));
+    final task = Text(
+      how.isEmpty ? pg.part.zh : how,
+      style: F.s(14, family: how.isEmpty ? F.hz : F.ui, w: FontWeight.w600, c: p.soft, h: 1.3),
+    );
+    final head = tight
+        ? (low ? const SizedBox(height: 6) : Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 8), child: _typing(pg, MediaQuery.textScalerOf(context).scale(15) * 1.4 * 3 + 2)))
+        : Padding(
+            padding: EdgeInsets.fromLTRB(16, low ? 8 : 4, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      '第${'一二三四五'[pg.part.no - 1]}部分',
+                      style: F.s(14, family: F.hz, w: FontWeight.w700, c: p.fg),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(child: big ? const SizedBox() : task),
+                    const SizedBox(width: 8),
+                    if (low && listen && !one) ...[_player(context), const SizedBox(width: 12)],
+                    range,
+                  ],
+                ),
+                // large text: the task on a line of its own, not squeezed between two others
+                if (big) task,
+              ],
+            ),
+          );
+    final prev = r.pi == 0
+        ? null
+        : big
+        // large text: the way back is an arrow, so the main button keeps its words readable
+        ? SizedBox(width: 58, child: _PrevBtn(t.ppPrev, arrow: true, onTap: () => _go(-1)))
+        : Expanded(flex: 2, child: _PrevBtn(t.ppPrev, onTap: () => _go(-1)));
+    final bottom = low || tight
+        ? SizedBox(height: tight ? 0 : MediaQuery.paddingOf(context).bottom)
+        : Padding(
+            padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 12),
+            child: Row(
+              children: [
+                if (prev != null) ...[prev, const SizedBox(width: 10)],
+                Expanded(flex: 3, child: MainBtn(_nextLabel(r), onTap: () => _go(1), wide: true, fit: true)),
+              ],
+            ),
+          );
+    final split = _splitOf(pg, listen);
     return Column(
       children: [
         head,
-        if (listen && !one) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10), child: _player(context)),
+        listen && !one && !low ? Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10), child: _player(context)) : const SizedBox.shrink(),
         Expanded(
           child: one
-              ? _onePage(context, pg)
+              ? (low ? _oneLow(context, pg) : _onePage(context, pg))
               : split == null
-              ? ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: _content(context, pg))
-              : _SplitPane(key: ValueKey('split${r.si}-${r.pi}'), top: split.top, bottom: split.bottom, label: t.ppDivider),
+              ? _Pane(padding: EdgeInsets.fromLTRB(16, tight ? 0 : 4, 16, 16), children: _content(context, pg))
+              : _SplitPane(
+                  key: ValueKey('split${r.si}-${r.pi}'),
+                  top: split.top,
+                  bottom: split.bottom,
+                  label: t.ppDivider,
+                  side: low,
+                  // large text: the numbered sentences need more than half to show one whole
+                  start: big && paperGroups.contains(pg.u.k) ? .58 : .48,
+                ),
         ),
         bottom,
       ],
     );
   }
 
+  /// the question of the field being typed in, in at most [high]: the sentence with its pinyin, the word to use, the
+  /// words of an essay (ticked) or its task, with the count
+  Widget _typing(PPage pg, double high) => Builder(
+    builder: (context) {
+      final p = Th.pal(context);
+      final u = pg.u, t = app.t;
+      final zh = F.s(17, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35);
+      Widget body;
+      String? count;
+      if (u.k == 'py') {
+        final q = u.qs[pg.qi[active.clamp(0, pg.n - 1)]];
+        final x = q.z.split('{}');
+        body = Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: '${pg.first + active.clamp(0, pg.n - 1)}  ', style: F.s(14, w: FontWeight.w800, c: p.soft)),
+              TextSpan(text: x.first),
+              TextSpan(text: ' ${q.py} ', style: F.s(17, w: FontWeight.w800, c: p.fg).copyWith(decoration: TextDecoration.underline)),
+              TextSpan(text: x.length > 1 ? x[1] : ''),
+            ],
+          ),
+          style: zh,
+        );
+      } else if (u.k == 'mk') {
+        body = Row(
+          children: [
+            if (u.img.isNotEmpty) ...[SizedBox(width: 44, height: 44, child: SceneImg(u.img.first.z, radius: 10)), const SizedBox(width: 12)],
+            Text(u.word, style: zh.copyWith(fontSize: 20)),
+          ],
+        );
+      } else {
+        final got = run!.ans[pg.key(0)] ?? '';
+        count = '${got.runes.map(String.fromCharCode).where(isHan).length}/${u.min}';
+        body = u.words.isEmpty
+            ? Text(u.ask, style: F.s(15, family: F.hz, c: p.fg, h: 1.4))
+            : Wrap(
+                spacing: 14,
+                runSpacing: 2,
+                children: [
+                  for (final w in u.words)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (got.contains(w)) ...[Icon2(I.check, size: 13, color: p.fg, width: 2.8), const SizedBox(width: 3)],
+                        Text(w, style: got.contains(w) ? zh.copyWith(fontWeight: FontWeight.w400) : zh),
+                      ],
+                    ),
+                ],
+              );
+      }
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: high),
+        child: Row(
+          children: [
+            Expanded(child: SingleChildScrollView(child: body)),
+            if (count != null) ...[
+              const SizedBox(width: 10),
+              Text(count, semanticsLabel: t.ppEsCount(int.parse(count.split('/').first), u.min), style: F.s(14, w: FontWeight.w700, c: p.soft, feat: F.tab)),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+
+  /// where a field stops above the keyboard: with little room the field alone, else with what is under it
+  EdgeInsets _pad(BuildContext context, PPage pg) => _tight(context, pg) ? const EdgeInsets.all(8) : fieldScrollPadding;
+
+  /// the field that has the keyboard is the active question (the strip quotes it, the star marks it)
+  Widget _typed(int i, Widget field) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onFocusChange: (on) {
+      if (on && mounted && active != i) setState(() => active = i);
+    },
+    child: field,
+  );
+
   /// a reading page as the computer test shows it: the sentences or the text above, the choices below, a handle
   /// between the two to give either more room
   static const _splitKinds = {'pair', 'gap', 'gapw', 'ins', 'po', 'picr', 'form', 'rq', 'cz', 'mt'};
 
   ({List<Widget> top, List<Widget> bottom})? _splitOf(PPage pg, bool listen) {
-    if (listen) return null;
     final u = pg.u;
+    if (listen) {
+      // lying down: the recordings' numbers at the left, the pictures at the right
+      if (!lowRoom(context) || u.k != 'pic') return null;
+      final g = _groupParts(context, pg, true);
+      return (top: g.top, bottom: g.bottom);
+    }
     switch (u.k) {
       case 'pair' || 'gap' || 'gapw' || 'ins' || 'po' || 'picr' || 'form':
         final g = _groupParts(context, pg, false);
@@ -830,7 +1187,6 @@ class _PaperState extends State<PaperScreen> {
     final pics = u.k == 'pq' || u.k == 'pq2';
     return LayoutBuilder(
       builder: (c, bc) => SingleChildScrollView(
-        controller: _scroll,
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
         child: AskPage(
           room: math.max(0, bc.maxHeight - 12),
@@ -844,6 +1200,47 @@ class _PaperState extends State<PaperScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  /// the same lying down: the recording at the left, its answers at the right
+  Widget _oneLow(BuildContext context, PPage pg) {
+    final u = pg.u;
+    final pics = u.k == 'pq' || u.k == 'pq2';
+    return Row(
+      children: [
+        Expanded(flex: 3, child: FittedBox(fit: BoxFit.scaleDown, child: _player(context, big: true))),
+        Expanded(
+          flex: 7,
+          child: LayoutBuilder(
+            builder: (c, bc) => _Pane(
+              padding: const EdgeInsets.fromLTRB(0, 0, 16, 8),
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: math.max(0, bc.maxHeight - 8)),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _qHead(context, pg, 0),
+                      if (pics)
+                        // never taller than the page: three whole pictures
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: math.max(240, (bc.maxHeight - 48) * .9 * 3 + 20)),
+                            child: _picChoices(context, pg),
+                          ),
+                        )
+                      else
+                        _choices(context, pg, 0, u.opt),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -980,11 +1377,14 @@ class _PaperState extends State<PaperScreen> {
     final p = th.p;
     final no = pg.first + i;
     final on = playing == i;
-    final flag = run!.flags.contains(pg.key(pg.qi[i]));
+    final key = pg.key(pg.qi[i]);
+    final flag = run!.flags.contains(key);
+    // several questions on the page: each has a star of its own (the one in the head knows only the last touched)
+    final own = pg.n > 1;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(bottom: own ? 2 : 8),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: own && ask == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         children: [
           Container(
             padding: EdgeInsets.symmetric(horizontal: audio ? 10 : 9, vertical: audio ? 5 : 3),
@@ -1009,7 +1409,7 @@ class _PaperState extends State<PaperScreen> {
               ],
             ),
           ),
-          if (flag) ...[
+          if (flag && !own) ...[
             const SizedBox(width: 6),
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -1017,7 +1417,29 @@ class _PaperState extends State<PaperScreen> {
             ),
           ],
           const SizedBox(width: 10),
-          if (ask != null) Expanded(child: ZhText(ask, size: 17, py: py)),
+          if (ask != null) Expanded(child: ZhText(ask, size: 17, py: py)) else const Spacer(),
+          if (own)
+            Press(
+              onTap: () => _toggleFlag(key),
+              label: '$no, ${flag ? app.t.ppUnflag : app.t.ppFlag}',
+              selected: flag,
+              scale: .9,
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: flag
+                      ? Container(
+                          width: 30,
+                          height: 30,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: th.acc, shape: BoxShape.circle),
+                          child: Icon2(I.star, size: 17, color: Pal.on(th.acc), width: 2.6),
+                        )
+                      : Icon2(I.star, size: 19, color: p.soft, width: 1.8),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -1080,7 +1502,7 @@ class _PaperState extends State<PaperScreen> {
             child: Press(
               onTap: () => _answer(pg, 0, o.a),
               selected: got == o.a,
-              label: o.a,
+              label: app.pap.pic(o.a, app.pap.scene(o.z)),
               scale: .96,
               child: _PicBox(
                 child: Container(
@@ -1166,7 +1588,7 @@ class _PaperState extends State<PaperScreen> {
       return Press(
         onTap: () => setState(() => active = i),
         selected: on,
-        label: '${pg.first + i}${got != null ? ', $got' : ''}',
+        label: '${pg.first + i}, ${got != null ? app.pap.slot(got) : app.pap.empty}',
         scale: .97,
         child: Container(
           padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
@@ -1200,11 +1622,12 @@ class _PaperState extends State<PaperScreen> {
       final got = r.ans[pg.key(pg.qi[i])];
       final on = i == active;
       return Padding(
+        key: _rowKey(pg.key(pg.qi[i])),
         padding: const EdgeInsets.only(bottom: 8),
         child: Press(
           onTap: () => setState(() => active = i),
           selected: on,
-          label: '${pg.first + i}',
+          label: '${pg.first + i}. ${q.z.replaceAll('/', '\n')} ${got != null ? app.pap.slot(got) : app.pap.empty}',
           scale: .98,
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
@@ -1243,7 +1666,7 @@ class _PaperState extends State<PaperScreen> {
       if (pics) {
         return Press(
           onTap: tap,
-          label: o.a,
+          label: '${app.pap.pic(o.a, app.pap.scene(o.z))}${no != null ? ', $no' : ''}',
           scale: .96,
           child: AspectRatio(
             aspectRatio: 1,
@@ -1298,7 +1721,7 @@ class _PaperState extends State<PaperScreen> {
         padding: const EdgeInsets.only(bottom: 8),
         child: Press(
           onTap: tap,
-          label: '${o.a}. ${o.z}',
+          label: '${o.a}. ${o.z}${no != null ? ', $no' : ''}',
           scale: .98,
           child: Container(
             padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
@@ -1346,6 +1769,58 @@ class _PaperState extends State<PaperScreen> {
       },
     );
 
+    if (u.k == 'ins') {
+      // the gaps are answered in the text itself; a strip over the sentences shows all five at once
+      final gaps = _gapsOf(pg);
+      Widget cell(int i) {
+        final got = r.ans[pg.key(pg.qi[i])];
+        final on = i == active;
+        return Expanded(
+          child: Press(
+            onTap: () => _toGap(pg, i),
+            selected: on,
+            label: '${app.pap.gap(i + 1)}, ${got != null ? app.pap.slot(got) : app.pap.empty}',
+            scale: .95,
+            child: Container(
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: got != null ? th.acc : (on ? th.acc.withValues(alpha: .10) : p.cardC),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: on || got != null ? th.acc : p.line, width: on ? 2 : 1),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('${i + 1}', style: F.s(14, w: FontWeight.w700, c: got != null ? Pal.on(th.acc) : p.soft, feat: F.tab)),
+                    if (got != null) ...[const SizedBox(width: 5), Text(got, style: F.s(17, w: FontWeight.w800, c: Pal.on(th.acc)))],
+                    star(i),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      return (
+        top: [gaps],
+        bottom: [
+          Text(app.pap.insHow, style: F.s(14, c: p.soft, h: 1.3)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (var i = 0; i < pg.n; i++) ...[if (i > 0) const SizedBox(width: 6), cell(i)],
+            ],
+          ),
+          const SizedBox(height: 10),
+          for (final o in opts) opt(o),
+        ],
+      );
+    }
+
     return (
       top: [
         if (u.k == 'form') ...[PaperDoc(u), const SizedBox(height: 12)]
@@ -1360,6 +1835,62 @@ class _PaperState extends State<PaperScreen> {
         if (pics) grid([for (final o in opts) opt(o)], narrow: 3, wide: math.min(6, opts.length)) else for (final o in opts) opt(o),
       ],
     );
+  }
+
+  /// a passage with its gaps in place: a gap shows its number, then the letter given to it; a tap chooses it
+  Widget _gapsOf(PPage pg) {
+    final th = Th.of(context);
+    final p = th.p;
+    final r = run!;
+    final z = pg.u.text.replaceAll('/', '\n');
+    final out = <InlineSpan>[];
+    var from = 0;
+    for (final m in RegExp(r'（(\d)）').allMatches(z)) {
+      final i = int.parse(m.group(1)!) - 1;
+      if (i < 0 || i >= pg.n) continue;
+      final key = pg.key(pg.qi[i]);
+      final got = r.ans[key];
+      final on = i == active;
+      out
+        ..add(TextSpan(text: z.substring(from, m.start)))
+        ..add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Press(
+              key: _rowKey(key),
+              onTap: () => setState(() => active = i),
+              selected: on,
+              label: '${app.pap.gap(i + 1)}, ${got != null ? app.pap.slot(got) : app.pap.empty}',
+              scale: .95,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 58),
+                margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: got != null ? th.acc : (on ? th.acc.withValues(alpha: .10) : p.cardC),
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: on || got != null ? th.acc : p.mute, width: on ? 2 : 1.2),
+                ),
+                child: Text(
+                  got == null ? '${i + 1}' : '${i + 1} $got',
+                  textAlign: TextAlign.center,
+                  style: F.s(15, w: FontWeight.w800, c: got != null ? Pal.on(th.acc) : (on ? th.acc : p.soft), h: 1.2, feat: F.tab),
+                ),
+              ),
+            ),
+          ),
+        );
+      from = m.end;
+    }
+    out.add(TextSpan(text: z.substring(from)));
+    return Text.rich(TextSpan(children: out), locale: const Locale('zh', 'CN'), style: F.s(18, family: F.hz, c: p.fg, h: 1.65));
+  }
+
+  /// chooses a gap from the strip and brings its place in the text into view
+  void _toGap(PPage pg, int i) {
+    setState(() => active = i);
+    final c = _rowKey(pg.key(pg.qi[i])).currentContext;
+    if (c != null) Scrollable.ensureVisible(c, alignment: .4, duration: motion(c, MD.base), curve: Curves.easeOutCubic);
   }
 
   /// BCT（A） listening 1: a picture and a heard word each; √ when they match, × when not
@@ -1398,11 +1929,10 @@ class _PaperState extends State<PaperScreen> {
       final q = u.qs[pg.qi[i]];
       final speaking = playing == i;
       final flag = r.flags.contains(pg.key(pg.qi[i]));
-      return Press(
+      // (not a button to TalkBack: it would hide the two answers inside it)
+      return GestureDetector(
+        excludeFromSemantics: true,
         onTap: () => setState(() => active = i),
-        selected: active == i,
-        label: '${pg.first + i}',
-        scale: .99,
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
           decoration: BoxDecoration(
@@ -1432,7 +1962,7 @@ class _PaperState extends State<PaperScreen> {
                 ),
               ),
               Expanded(
-                child: SizedBox(height: 104, child: SceneImg(q.img)),
+                child: SizedBox(height: 104, child: SceneImg(q.img, say: true)),
               ),
               const SizedBox(width: 10),
               Column(
@@ -1602,16 +2132,19 @@ class _PaperState extends State<PaperScreen> {
             Glass(
               inner: true,
               radius: 14,
-              child: TextField(
-                controller: _ctl(key),
-                scrollPadding: fieldScrollPadding,
-                onChanged: (v) => setState(() => run!.ans[key] = v.trim()),
-                style: F.s(18, family: F.hz, c: p.fg),
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: t.hzPh,
-                  hintStyle: F.s(15, c: p.mute),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: _typed(
+                i,
+                TextField(
+                  controller: _ctl(key),
+                  scrollPadding: _pad(context, pg),
+                  onChanged: (v) => _write(key, v),
+                  style: F.s(18, family: F.hz, c: p.fg),
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    hintText: t.hzPh,
+                    hintStyle: F.s(15, c: p.mute),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  ),
                 ),
               ),
             ),
@@ -1620,9 +2153,6 @@ class _PaperState extends State<PaperScreen> {
       ),
     );
   }
-
-  // the pieces put in order so far, per question (indexes into the pieces)
-  final _ord = <String, List<int>>{};
 
   /// put the pieces in order: tap a piece to add it to the sentence, tap it in the sentence to take it back
   Widget _ordItem(BuildContext context, PPage pg, int i) {
@@ -1635,11 +2165,13 @@ class _PaperState extends State<PaperScreen> {
       for (final x in q.z.split('·'))
         if (x.trim().isNotEmpty) x.trim(),
     ];
-    final chosen = _ord.putIfAbsent(key, () => []);
+    final chosen = run!.ord.putIfAbsent(key, () => [])..removeWhere((k) => k >= pieces.length);
     void put() {
       final v = chosen.map((k) => pieces[k]).join();
       run!.ans[key] = chosen.length == pieces.length ? '$v。' : v;
+      active = i;
       setState(() {});
+      _keepLater();
     }
 
     Widget chip(String s, {required bool on, required VoidCallback onTap}) => Press(
@@ -1745,7 +2277,7 @@ class _PaperState extends State<PaperScreen> {
               border: Border.all(color: p.line),
             ),
             padding: const EdgeInsets.all(8),
-            child: SceneImg(u.img.first.z),
+            child: SceneImg(u.img.first.z, say: true),
           ),
         if (u.words.isNotEmpty) ...[
         Text(
@@ -1785,8 +2317,8 @@ class _PaperState extends State<PaperScreen> {
           radius: 16,
           child: TextField(
             controller: _ctl(key),
-            scrollPadding: fieldScrollPadding,
-            onChanged: (v) => setState(() => run!.ans[key] = v.trim()),
+            scrollPadding: _pad(context, pg),
+            onChanged: (v) => _write(key, v),
             minLines: 7,
             maxLines: 16,
             style: F.s(17, family: F.hz, c: p.fg, h: 1.6),
@@ -1829,7 +2361,7 @@ class _PaperState extends State<PaperScreen> {
               border: Border.all(color: p.line),
             ),
             padding: const EdgeInsets.all(8),
-            child: SceneImg(u.img.first.z),
+            child: SceneImg(u.img.first.z, say: true),
           ),
         const SizedBox(height: 12),
         Center(
@@ -1850,8 +2382,8 @@ class _PaperState extends State<PaperScreen> {
           radius: 16,
           child: TextField(
             controller: _ctl(key),
-            scrollPadding: fieldScrollPadding,
-            onChanged: (v) => setState(() => run!.ans[key] = v.trim()),
+            scrollPadding: _pad(context, pg),
+            onChanged: (v) => _write(key, v),
             minLines: 3,
             maxLines: 5,
             style: F.s(18, family: F.hz, c: p.fg, h: 1.5),

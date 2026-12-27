@@ -269,6 +269,8 @@ class PaperChart extends StatelessWidget {
     final p = th.p;
     final colors = [th.acc, p.fg.withValues(alpha: .55), p.good, p.bad, p.soft, p.mute];
     final legend = c.t == 'pie' ? [for (final r in c.rows) r.label] : c.series;
+    // the words grow with the phone's text, up to where they still fit under their bars
+    final size = MediaQuery.textScalerOf(context).scale(14).clamp(14.0, 18.0);
     return Semantics(
       label: c.spoken(),
       child: ExcludeSemantics(
@@ -278,12 +280,12 @@ class PaperChart extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (c.unit.isNotEmpty) Text(c.unit, style: F.s(13, family: F.hz, c: p.soft)),
+              if (c.unit.isNotEmpty) Text(c.unit, style: F.s(14, family: F.hz, c: p.soft)),
               const SizedBox(height: 6),
               SizedBox(
-                height: 190,
+                height: 176 + size * 3,
                 child: CustomPaint(
-                  painter: _ChartPainter(c, colors, p.fg, p.line, p.soft),
+                  painter: _ChartPainter(c, colors, p.fg, p.line, p.soft, size),
                 ),
               ),
               const SizedBox(height: 8),
@@ -301,7 +303,7 @@ class PaperChart extends StatelessWidget {
                           decoration: BoxDecoration(color: colors[i % colors.length], borderRadius: BorderRadius.circular(3)),
                         ),
                         const SizedBox(width: 6),
-                        Text(s, style: F.s(13.5, family: F.hz, c: p.fg)),
+                        Text(s, style: F.s(14, family: F.hz, c: p.fg)),
                       ],
                     ),
                 ],
@@ -318,32 +320,36 @@ class _ChartPainter extends CustomPainter {
   final PChart c;
   final List<Color> colors;
   final Color ink, line, soft;
-  _ChartPainter(this.c, this.colors, this.ink, this.line, this.soft);
+  final double size; // of its words
+  _ChartPainter(this.c, this.colors, this.ink, this.line, this.soft, this.size);
 
-  void _text(Canvas cv, String s, Offset at, {double size = 12, Color? color, bool center = true, bool right = false}) {
-    final tp = TextPainter(
-      text: TextSpan(text: s, style: F.s(size, family: F.hz, c: color ?? soft)),
-      textDirection: TextDirection.ltr,
-    )..layout(maxWidth: 120);
+  TextPainter _tp(String s, Color color, [double wide = 120]) => TextPainter(
+    text: TextSpan(text: s, style: F.s(size, family: F.hz, c: color, h: 1.15, raw: true)),
+    textAlign: TextAlign.center,
+    textDirection: TextDirection.ltr,
+  )..layout(maxWidth: wide);
+
+  void _text(Canvas cv, String s, Offset at, {Color? color, bool center = true, bool right = false}) {
+    final tp = _tp(s, color ?? soft);
     final dx = right ? at.dx - tp.width : (center ? at.dx - tp.width / 2 : at.dx);
     tp.paint(cv, Offset(dx, at.dy));
   }
 
   @override
-  void paint(Canvas cv, Size size) {
+  void paint(Canvas cv, Size box) {
     if (c.rows.isEmpty) return;
     if (c.t == 'pie') {
       final total = c.rows.fold<double>(0, (a, r) => a + (r.v.isEmpty ? 0 : r.v.first));
-      final rr = math.min(size.width, size.height) / 2 - 6;
-      final ctr = Offset(size.width / 2, size.height / 2);
+      final rr = math.min(box.width, box.height) / 2 - 6;
+      final ctr = Offset(box.width / 2, box.height / 2);
       var a0 = -math.pi / 2;
       for (final (i, r) in c.rows.indexed) {
         final v = r.v.isEmpty ? 0.0 : r.v.first;
         final sw = total == 0 ? 0.0 : (v / total) * math.pi * 2;
         cv.drawArc(Rect.fromCircle(center: ctr, radius: rr), a0, sw, true, Paint()..color = colors[i % colors.length]);
         final mid = a0 + sw / 2;
-        _text(cv, '${(v / math.max(1e-9, total) * 100).round()}%', ctr + Offset(math.cos(mid), math.sin(mid)) * rr * .62 - const Offset(0, 7),
-            color: ink, size: 12.5);
+        _text(cv, '${(v / math.max(1e-9, total) * 100).round()}%', ctr + Offset(math.cos(mid), math.sin(mid)) * rr * .62 - Offset(0, size * .58),
+            color: ink);
         a0 += sw;
       }
       return;
@@ -357,13 +363,16 @@ class _ChartPainter extends CustomPainter {
     }
     final rawMaxV = (top / step).ceil() * step;
     final maxV = rawMaxV <= 0 ? step : rawMaxV;
-    const left = 34.0, bottom = 22.0;
-    final h = size.height - bottom, w = size.width - left;
+    final left = size * 2.6;
+    // a name wider than its bar's place goes on two or three lines: two names never run into each other
+    final w = box.width - left;
+    final names = [for (final r in c.rows) _tp(r.label, ink, math.max(size * 1.1, w / c.rows.length - 6))];
+    final h = box.height - names.fold<double>(0, (a, t) => math.max(a, t.height)) - 6;
     final grid = Paint()..color = line..strokeWidth = 1;
     for (var y = 0.0; y <= maxV + 1e-9; y += step) {
       final py = h - y / maxV * h;
-      cv.drawLine(Offset(left, py), Offset(size.width, py), grid);
-      _text(cv, y == y.roundToDouble() ? '${y.round()}' : '$y', Offset(left - 6, py - 7), right: true);
+      cv.drawLine(Offset(left, py), Offset(box.width, py), grid);
+      _text(cv, y == y.roundToDouble() ? '${y.round()}' : '$y', Offset(left - 6, py - size * .58), right: true);
     }
     final n = c.rows.length;
     final slot = w / n;
@@ -396,13 +405,13 @@ class _ChartPainter extends CustomPainter {
         }
       }
     }
-    for (final (i, r) in c.rows.indexed) {
-      _text(cv, r.label, Offset(left + slot * (i + .5), h + 4), color: ink);
+    for (var i = 0; i < n; i++) {
+      names[i].paint(cv, Offset(left + slot * (i + .5) - names[i].width / 2, h + 5));
     }
   }
 
   @override
-  bool shouldRepaint(_ChartPainter o) => o.c != c || o.ink != ink;
+  bool shouldRepaint(_ChartPainter o) => o.c != c || o.ink != ink || o.size != size;
 }
 
 /// a line of a dialogue as printed: '男：…' → speaker + words
@@ -424,7 +433,8 @@ class ZhText extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     final zh = Text(
-      z,
+      // an empty gap stays on one line
+      z.replaceAll(RegExp('（[ \u3000]*）'), '（\u00a0\u00a0\u00a0）'),
       style: F.s(size, family: F.hz, c: p.fg, h: 1.55),
     );
     if (py.isEmpty) return zh;
@@ -444,14 +454,17 @@ class SceneImg extends StatelessWidget {
   final String name;
   final bool fill;
   final double radius;
-  const SceneImg(this.name, {super.key, this.fill = false, this.radius = 14});
+
+  /// TalkBack hears what it shows (a picture inside a button leaves that to the button's label)
+  final bool say;
+  const SceneImg(this.name, {super.key, this.fill = false, this.radius = 14, this.say = false});
   @override
   Widget build(BuildContext context) {
     final img = Image.asset(
       'assets/scenes/$name.webp',
       fit: BoxFit.cover,
       filterQuality: FilterQuality.medium,
-      semanticLabel: '',
+      semanticLabel: say ? app.pap.scene(name) : '',
       errorBuilder: (c, e, s) => const SizedBox(),
     );
     final box = ClipRRect(borderRadius: BorderRadius.circular(radius), child: img);
@@ -579,7 +592,8 @@ class _TopBtn extends StatelessWidget {
 class _PrevBtn extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
-  const _PrevBtn(this.label, {required this.onTap});
+  final bool arrow; // the arrow alone (large text)
+  const _PrevBtn(this.label, {required this.onTap, this.arrow = false});
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
@@ -592,7 +606,45 @@ class _PrevBtn extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(999), border: Border.all(color: p.line)),
-        child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: F.s(17, w: FontWeight.w600, c: p.fg))),
+        child: arrow ? Icon2(I.back, size: 20, color: p.fg) : FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: F.s(17, w: FontWeight.w600, c: p.fg))),
+      ),
+    );
+  }
+}
+
+/// a part of the page that scrolls: its bar stands at the edge whenever there is more than fits
+class _Pane extends StatefulWidget {
+  final List<Widget> children;
+  final EdgeInsets padding;
+  const _Pane({required this.children, required this.padding});
+  @override
+  State<_Pane> createState() => _PaneState();
+}
+
+class _PaneState extends State<_Pane> {
+  final _c = ScrollController();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return RawScrollbar(
+      controller: _c,
+      thumbVisibility: true,
+      thickness: 4,
+      radius: const Radius.circular(4),
+      thumbColor: p.mute.withValues(alpha: .75),
+      mainAxisMargin: 6,
+      crossAxisMargin: 3,
+      child: SingleChildScrollView(
+        controller: _c,
+        padding: widget.padding,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.children),
       ),
     );
   }
@@ -603,13 +655,17 @@ class _PrevBtn extends StatelessWidget {
 class _SplitPane extends StatefulWidget {
   final List<Widget> top, bottom;
   final String label;
-  const _SplitPane({super.key, required this.top, required this.bottom, required this.label});
+
+  /// side by side also on a narrower page (a phone lying down)
+  final bool side;
+  final double start; // the first pane's share to begin with
+  const _SplitPane({super.key, required this.top, required this.bottom, required this.label, this.side = false, this.start = .48});
   @override
   State<_SplitPane> createState() => _SplitPaneState();
 }
 
 class _SplitPaneState extends State<_SplitPane> {
-  double f = .48; // the first pane's share (the text: top, or left on a wide screen)
+  late double f = widget.start; // the first pane's share (the text: top, or left on a wide screen)
   static const _stops = [.3, .48, .7];
 
   void _set(double v) => setState(() => f = v.clamp(.22, .78));
@@ -628,13 +684,13 @@ class _SplitPaneState extends State<_SplitPane> {
       builder: (c, k) {
         const handle = 28.0;
         // wide (a tablet on its side): the text on the left, the questions on the right, as on the computer test
-        final side = k.maxWidth >= 900;
+        final side = widget.side || k.maxWidth >= 900;
         final room = (side ? k.maxWidth : k.maxHeight) - handle;
         final first = (room * f).clamp(room * .22, room * .78);
         final textPane = Paper(
           radius: 18,
           padding: EdgeInsets.zero,
-          child: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), children: widget.top),
+          child: _Pane(padding: const EdgeInsets.fromLTRB(14, 12, 14, 12), children: widget.top),
         );
         final grip = Semantics(
           label: widget.label,
@@ -670,7 +726,7 @@ class _SplitPaneState extends State<_SplitPane> {
                 SizedBox(width: first - 16, child: textPane),
                 grip,
                 Expanded(
-                  child: ListView(padding: const EdgeInsets.only(bottom: 12), children: widget.bottom),
+                  child: _Pane(padding: const EdgeInsets.fromLTRB(0, 0, 10, 12), children: widget.bottom),
                 ),
               ],
             ),
@@ -684,7 +740,7 @@ class _SplitPaneState extends State<_SplitPane> {
             ),
             grip,
             Expanded(
-              child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: widget.bottom),
+              child: _Pane(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: widget.bottom),
             ),
           ],
         );

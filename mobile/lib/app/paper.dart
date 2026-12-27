@@ -349,22 +349,186 @@ class PaperRun {
   final List<PSec> secs;
   final Map<String, String> ans = {};
   final Set<String> flags = {}; // questions marked to come back to (the star), for this sitting only
+  final Map<String, int> plays = {}; // how often each page's recording was played (going away and back gives none back)
+  final Map<String, List<int>> ord = {}; // the pieces put in order so far, per question
   int si = 0, pi = 0;
   bool started = false, finished = false;
   int secT0 = 0; // when the open section started (ms)
   int used = 0; // seconds used in the sections before
+  int at = 0; // when a finished paper was saved: its row in the history
   bool saved = false;
+  int known = 0; // pages the learner has had in a paper before (the bank is small: the opening says so)
   PaperRun(this.L, this.short, this.secs, {this.redo = false});
 
   PSec get sec => secs[si];
   PPage get page => sec.pages[pi];
   int get total => secs.fold(0, (a, s) => a + s.n);
+  int get pageCount => secs.fold(0, (a, s) => a + s.pages.length);
+
+  bool answered(PPage p, int i) => (ans[p.key(i)] ?? '').trim().isNotEmpty;
+
+  /// how many questions of [s] (null = the whole paper) have an answer
+  int done([PSec? s]) {
+    var n = 0;
+    for (final x in s == null ? secs : [s]) {
+      for (final p in x.pages) {
+        for (final i in p.qi) {
+          if (answered(p, i)) n++;
+        }
+      }
+    }
+    return n;
+  }
+
+  /// numbering runs across the paper, like the printed one
+  void number() {
+    var no = 1;
+    for (final s in secs) {
+      for (final p in s.pages) {
+        p.first = no;
+        no += p.n;
+      }
+    }
+  }
+
+  Map<String, dynamic> toJson() => {
+    'L': L,
+    if (short) 'sh': 1,
+    's': [
+      for (final s in secs)
+        {
+          'k': s.k,
+          't': s.sec,
+          'p': [for (final p in s.pages) [p.u.id, p.qi, paperPlan[L]!.indexOf(p.part)]],
+        },
+    ],
+    'a': ans,
+    if (flags.isNotEmpty) 'f': flags.toList(),
+    if (plays.isNotEmpty) 'pl': plays,
+    if (ord.isNotEmpty) 'o': ord,
+    'si': si,
+    'pi': pi,
+    'u': used,
+    if (at > 0) 'at': at,
+  };
+
+  /// a paper put away, with the bank's pages again; null when the bank no longer holds one of them
+  static PaperRun? of(Object? j, MockBank bank) {
+    try {
+      if (j is! Map) return null;
+      final L = (j['L'] as num).toInt();
+      final plan = paperPlan[L]!;
+      final by = {for (final u in bank.by[L]!) u.id: u};
+      final secs = <PSec>[
+        for (final s in j['s'] as List)
+          PSec('${s['k']}', [
+            for (final p in s['p'] as List)
+              PPage(plan[(p[2] as num).toInt()], by['${p[0]}']!, [for (final i in p[1] as List) (i as num).toInt()]),
+          ], (s['t'] as num).toInt()),
+      ];
+      for (final s in secs) {
+        if (s.pages.isEmpty || s.sec <= 0) return null;
+        for (final p in s.pages) {
+          if (p.qi.isEmpty || p.qi.any((i) => i < 0 || i >= p.u.n) || p.u.k != p.part.k) return null;
+        }
+      }
+      final r = PaperRun(L, j['sh'] == 1, secs)
+        ..started = true
+        ..si = (j['si'] as num).toInt()
+        ..used = (j['u'] as num).toInt()
+        ..at = (j['at'] as num? ?? 0).toInt();
+      if (secs.isEmpty || r.si < 0 || r.si >= secs.length) return null;
+      r.pi = (j['pi'] as num).toInt().clamp(0, r.sec.pages.length - 1);
+      (j['a'] as Map).forEach((k, v) => r.ans['$k'] = '$v');
+      for (final x in (j['f'] as List? ?? const [])) {
+        r.flags.add('$x');
+      }
+      (j['pl'] as Map? ?? const {}).forEach((k, v) => r.plays['$k'] = (v as num).toInt());
+      (j['o'] as Map? ?? const {}).forEach((k, v) => r.ord['$k'] = [for (final x in v as List) (x as num).toInt()]);
+      r.number();
+      return r;
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// Papers kept on this phone: `xc_sim` {level: the paper left half-way, with `ph` 's' (before a section) or 'p' (in it),
+/// `t` seconds used in the open section and `d` the day}, `xc_simr` the last [keepDone] finished ones, to read their
+/// review again. Neither is progress: not in backups, not a reason to sync.
+class PaperKeep {
+  static const open = 'xc_sim', done = 'xc_simr', keepDone = 6;
+
+  static Map<String, dynamic> _all() {
+    final v = app.store.get(open, null);
+    return v is Map ? {for (final e in v.entries) '${e.key}': e.value} : {};
+  }
+
+  /// the paper of level [L] left half-way, as it was written down (null: none)
+  static Map? half(int L) => _all()['$L'] as Map?;
+
+  /// the levels with a paper left half-way
+  static List<int> get levels => [for (final k in _all().keys) if (int.tryParse(k) case final l? when paperPlan[l] != null) l]..sort();
+
+  static void put(PaperRun r, {required bool inPage, required int spent}) {
+    if (r.redo || r.finished || !r.started) return;
+    app.store.set(open, _all()..['${r.L}'] = {...r.toJson(), 'ph': inPage ? 'p' : 's', 't': spent, 'd': app.lm.now()});
+  }
+
+  static void drop(int L) {
+    final m = _all();
+    if (m.remove('$L') != null) app.store.set(open, m);
+  }
+
+  static List _done() => app.store.get(done, null) is List ? app.store.get(done, null) as List : const [];
+
+  static void putDone(PaperRun r) {
+    final all = [..._done(), r.toJson()];
+    app.store.set(done, all.length > keepDone ? all.sublist(all.length - keepDone) : all);
+  }
+
+  /// the finished paper of the history row saved at [at]
+  static Map? doneAt(num at) {
+    for (final x in _done()) {
+      if (x is Map && x['at'] == at) return x;
+    }
+    return null;
+  }
 }
 
 /// the minimum hanzi of a sentence written with a given word, per level
 int mkMinChars(int l) => l <= 3 ? 6 : (l == 4 ? 8 : 10);
 
 String _hanOnly(String s) => s.runes.map(String.fromCharCode).where(isHan).join();
+
+final _sentenceEnd = RegExp('[。！？；…!?;\\n]+');
+
+/// An essay's guide mark, 0–1, with what it stands on: how many of the given words (or points) are used, how many
+/// hanzi count and how many sentences there are. A sentence said twice counts once, one copied from the task not at
+/// all, and a handful of characters over and over is no text: words alone, or length alone, earn little.
+({double mark, int used, int of, int han, int min, int sents}) paperEssayMark(PUnit u, String text) {
+  final task = _hanOnly('${u.ask}${u.text}${u.head.join()}');
+  final seen = <String>{};
+  for (final s in text.split(_sentenceEnd)) {
+    final h = _hanOnly(s);
+    if (h.length >= 3 && !(h.length >= 8 && task.contains(h))) seen.add(h);
+  }
+  final own = seen.join();
+  final want = u.words.length + u.need.length;
+  final used = u.words.where(text.contains).length + u.need.where((g) => g.split('|').any(text.contains)).length;
+  final kinds = own.runes.toSet().length / math.max(1, own.runes.length);
+  final n = own.runes.length;
+  var len = math.min(1.0, n / math.max(1, u.min));
+  if (n >= 40 && kinds < .25) len *= kinds / .25;
+  final sents = math.min(1.0, seen.length / (u.min <= 100 ? 3 : (u.min <= 200 ? 5 : 7)));
+  final mark = len * (.3 + .5 * (want == 0 ? 1 : used / want) + .2 * sents);
+  return (mark: mark > .995 ? 1.0 : mark, used: used, of: want, han: n, min: u.min, sents: seen.length);
+}
+
+/// what a question gives, 0–1: an essay a part of it, the others all or nothing
+double paperMark(PaperRun r, PPage pg, int i) => paperEssay(pg.u.k)
+    ? paperEssayMark(pg.u, r.ans[pg.key(i)] ?? '').mark
+    : (paperRight(r, pg, i) == true ? 1 : 0);
 
 /// the result of one question
 bool? paperRight(PaperRun r, PPage pg, int i) {
@@ -379,10 +543,8 @@ bool? paperRight(PaperRun r, PPage pg, int i) {
       final h = _hanOnly(got);
       return got.contains(u.word) && h.length >= mkMinChars(r.L);
     case 'es' || 'el':
-      // a guide too: every given word is used, what the task asks for is there (BCT) and it is long enough
-      return u.words.every(got.contains) &&
-          u.need.every((g) => g.split('|').any(got.contains)) &&
-          _hanOnly(got).length >= u.min;
+      // a guide too (paperEssayMark): from four fifths of the mark it counts as done
+      return paperEssayMark(u, got).mark >= .8;
     case 'ord':
       final h = _hanOnly(got);
       return u.qs[i].ans.split('；').any((a) => _hanOnly(a) == h);
@@ -412,26 +574,65 @@ PaperScore paperScore(PaperRun r) {
   final parts = <({String k, int n, int right, int score})>[];
   for (final s in r.secs) {
     var n = 0, ok = 0;
+    var sum = 0.0;
     for (final pg in s.pages) {
-      for (var i = 0; i < pg.n; i++) {
+      for (final i in pg.qi) {
         n++;
-        if (paperRight(r, pg, pg.qi[i]) == true) ok++;
+        sum += paperMark(r, pg, i);
+        if (paperRight(r, pg, i) == true) ok++;
       }
     }
-    parts.add((k: s.k, n: n, right: ok, score: (ok / math.max(1, n) * 100).round()));
+    parts.add((k: s.k, n: n, right: ok, score: (sum / math.max(1, n) * 100).round()));
   }
   final total = parts.fold<int>(0, (a, p) => a + p.score);
   return PaperScore(parts, total, parts.length * 100);
 }
 
-/// builds a paper: pages the learner has not seen lately first (app.note['mku']), each part filled to its count
-PaperRun buildPaper(MockBank bank, int L, {bool short = false, math.Random? rnd}) {
+/// what a question is about, to keep two alike out of one paper: the sentences it prints or plays (a question asked
+/// of many dialogues, 问, is not one) and the word it is made of
+Set<String> _marks(PUnit u, [int? i]) {
+  final out = <String>{};
+  void line(String z) {
+    for (final l in splitTalk(z)) {
+      final h = _hanOnly(l);
+      if (h.length >= 4) out.add(h);
+    }
+  }
+
+  for (final l in u.say) {
+    if (l.w != '问') line(l.z);
+  }
+  if (u.word.isNotEmpty) out.add('w:${u.word}');
+  for (final (k, q) in u.qs.indexed) {
+    if (i != null && k != i) continue;
+    if (u.k == 'tf') {
+      out.add('w:${q.z}');
+    } else if (u.k == 'py') {
+      out.add('w:${q.hz}');
+      line(q.z.replaceAll('{}', q.hz));
+    } else if (u.k != 'ins' && u.k != 'form') {
+      line(q.z);
+    }
+  }
+  return out;
+}
+
+/// '男：…/女：…' → the lines without their speakers
+List<String> splitTalk(String z) => [for (final s in z.split('/')) s.trim().replaceFirst(RegExp(r'^(男|女|问)[：:]'), '')];
+
+/// builds a paper: pages the learner has not seen lately first (app.note['mku']), each part filled to its count, no
+/// sentence or word asked twice in one paper where the bank allows it. [listen] false (the phone has no Chinese voice)
+/// leaves the listening section out, and the score is of the others
+PaperRun buildPaper(MockBank bank, int L, {bool short = false, bool listen = true, math.Random? rnd}) {
   final r = rnd ?? math.Random();
   final recent = <String>{for (final x in (app.note['mku'] as List? ?? const [])) '$x'};
   final plan = paperPlan[L]!;
   final secs = <PSec>[];
+  final used = <String>{};
   for (final sk in LM.mockSections) {
-    final parts = plan.where((p) => p.sec == sk).toList();
+    if (sk == 'listen' && !listen) continue;
+    // the short paper asks one essay, the shorter one: two would make it an hour long
+    final parts = plan.where((p) => p.sec == sk && !(short && p.k == 'el')).toList();
     if (parts.isEmpty) continue;
     final pages = <PPage>[];
     var asked = 0, full = 0;
@@ -441,51 +642,61 @@ PaperRun buildPaper(MockBank bank, int L, {bool short = false, math.Random? rnd}
       pool.sort((a, b) => (recent.contains(a.id) ? 1 : 0) - (recent.contains(b.id) ? 1 : 0));
       // a short paper asks about a third of each part (at least two, never more than the full part)
       final want = short ? math.min(part.n, math.max(2, (part.n / 3).round())) : part.n;
-      ({List<PPage> pages, int got}) fill(List<PUnit> order) {
+      ({List<PPage> pages, int got, Set<String> marks}) fill(List<PUnit> order, bool strict) {
         final out = <PPage>[];
+        final here = <String>{};
         var got = 0;
+        bool twice(Set<String> m) => strict && m.any((x) => used.contains(x) || here.contains(x));
         for (final u in order) {
           if (got >= want) break;
           if (u.k == 'py' || short) {
-            final take = math.min(u.n, want - got);
-            out.add(PPage(part, u, [for (var i = 0; i < take; i++) i]));
-            got += take;
+            final qi = <int>[];
+            for (var i = 0; i < u.n && got + qi.length < want; i++) {
+              final m = _marks(u, i);
+              if (twice(m)) continue;
+              here.addAll(m);
+              qi.add(i);
+            }
+            if (qi.isEmpty) continue;
+            out.add(PPage(part, u, qi));
+            got += qi.length;
             continue;
           }
           // a page stays whole; one that would overrun the part is left for another paper
           if (got + u.n > want && got > 0) continue;
+          final m = _marks(u);
+          if (twice(m)) continue;
+          here.addAll(m);
           out.add(PPage(part, u, [for (var i = 0; i < u.n; i++) i]));
           got += u.n;
         }
-        return (pages: out, got: got);
+        return (pages: out, got: got, marks: here);
       }
 
-      var best = fill(pool);
-      // pages of different lengths (a text of three questions, one of four): other orders until they add up
-      for (var k = 0; k < 40 && best.got != want; k++) {
+      var best = fill(pool, true);
+      // pages of different lengths (a text of three questions, one of four) or two alike: other orders until they add
+      // up, at last with two alike rather than a part too short
+      for (var k = 0; k < 60 && best.got != want; k++) {
         final o = [...pool];
         final cut = o.where((u) => !recent.contains(u.id)).length;
         final head = o.sublist(0, cut)..shuffle(r);
         final tail = o.sublist(cut)..shuffle(r);
-        final f = fill([...head, ...tail]);
+        final f = fill([...head, ...tail], k < 40);
         if ((f.got - want).abs() < (best.got - want).abs()) best = f;
       }
       pages.addAll(best.pages);
+      used.addAll(best.marks);
       asked += best.got;
     }
     final minutes = paperMinutes(L)[LM.mockSections.indexOf(sk)];
-    final sec = short ? math.max(180, (minutes * 60 * asked / math.max(1, full) / 60).round() * 60) : minutes * 60;
+    // (an essay weighs more than a sentence: where one was left out, the other keeps two fifths of the time)
+    final share = short && sk == 'write' && plan.any((p) => p.k == 'el') ? .4 : asked / math.max(1, full);
+    final sec = short ? math.max(180, (minutes * share).round() * 60) : minutes * 60;
     secs.add(PSec(sk, pages, sec));
   }
-  // numbering runs across the paper, like the printed one
-  var no = 1;
-  for (final s in secs) {
-    for (final p in s.pages) {
-      p.first = no;
-      no += p.n;
-    }
-  }
-  return PaperRun(L, short, secs);
+  return PaperRun(L, short, secs)
+    ..number()
+    ..known = secs.fold(0, (a, s) => a + s.pages.where((p) => recent.contains(p.u.id)).length);
 }
 
 /// the questions of [r] answered wrong, on the same pages; the time is their share of each section's (3 minutes at least)
@@ -495,13 +706,14 @@ PaperRun? paperRedo(PaperRun r) {
     final pages = <PPage>[];
     for (final p in s.pages) {
       final bad = [for (final i in p.qi) if (paperRight(r, p, i) != true) i];
-      if (bad.isNotEmpty) pages.add(PPage(p.part, p.u, bad)..first = p.first + p.qi.indexOf(bad.first));
+      if (bad.isNotEmpty) pages.add(PPage(p.part, p.u, bad));
     }
     if (pages.isEmpty) continue;
     final n = pages.fold<int>(0, (a, p) => a + p.n);
     secs.add(PSec(s.k, pages, math.max(180, (s.sec * n / math.max(1, s.n) / 60).ceil() * 60)));
   }
-  return secs.isEmpty ? null : PaperRun(r.L, r.short, secs, redo: true);
+  // a round of its own, numbered 1–n
+  return secs.isEmpty ? null : (PaperRun(r.L, r.short, secs, redo: true)..number());
 }
 
 /// remember the pages of a paper as seen (the next papers take others first)

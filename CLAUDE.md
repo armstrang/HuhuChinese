@@ -41,7 +41,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **Progress keys never change** (users' data): `mm_stats`, `mm_lang`, `hsk16_ui`, `hsk16_theme`, `hsk16_known`, `xc_mem`,
   `xc_log`, `xc_logA`, `xc_goal`, `xc_w`, `xc_fit`, `xc_onb`, `xc_lvl` (+ `th`, `pt`, `gate`, `gs`, `stab`, `hist`),
   `xc_rem`, `xc_tests`, `xc_rest`, `xc_game`, `xc_amb`, `xc_note`, `xc_schema`, `xc_days`, `xc_bk`, `xc_res`, `xc_fx`,
-  `xc_fxd`, `xc_mock`, `xc_legacy`, `xc_dn`, `xc_spk` (v1.4: HSKK — `n` where each list's walk stands, `c` counts, `m` mocks), `xc_gram` (v1.6: grammar point id → [d, s, t, n, right], FSRS with the learner's parameters; in backup codes as `gram`); `xc_rw` (Dec 2026 rewards: `g` earned, `u` unit seals, `t` title worn, `p` waiting for the sheet, `c` charms, `f` failed breakthroughs; backup `rw`), `xc_ear` (Sharp Ear: `p` pair → days right, `w` own confusions; backup `ear`), `note['tp']` (Tone Pairs tally; backup `tp`), `xc_wrap` (weekly look-back rows by Monday's day, `seen`; backup `wrap`); Android SharedPreferences `reminder`, `widget`. Schema `xc_schema` = 4; a data format
+  `xc_fxd`, `xc_mock`, `xc_legacy`, `xc_dn`, `xc_spk` (v1.4: HSKK — `n` where each list's walk stands, `c` counts, `m` mocks), `xc_gram` (v1.6: grammar point id → [d, s, t, n, right], FSRS with the learner's parameters; in backup codes as `gram`); `xc_rw` (Dec 2026 rewards: `g` earned, `u` unit seals, `t` title worn, `p` waiting for the sheet, `c` charms, `f` failed breakthroughs; backup `rw`), `xc_ear` (Sharp Ear: `p` pair → days right, `w` own confusions; backup `ear`), `note['tp']` (Tone Pairs tally; backup `tp`), `xc_wrap` (weekly look-back rows by Monday's day, `seen`; backup `wrap`); `xc_sim`, `xc_simr` (simulations half-way and lately finished, this phone only); Android SharedPreferences `reminder`, `widget`. Schema `xc_schema` = 4; a data format
   change = a new migration + schema + a test in `store_test`; migrations never delete keys.
 - **Saving progress without re-encoding** (v2.0.7): `xc_log`/`xc_logA`, `xc_mem` and `mm_stats` are written with
   `encodeLog`/`encodeMem`/`encodeNumRows` (`engine/model.dart`), which reuse each entry's JSON and must give exactly
@@ -529,6 +529,20 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   shrinks, never broken inside a word). The intro lists each section's name over its counts (no squeeze at 160 % text). `make_mock.py` `SPLIT_OK` (学会 才能 得了 一道; 成 from HSK 5) lists word splits that are not
   above-level words. `paper_test` checks the bank, every level's structure and full marks, and films each kind of
   page into `test/goldens/paper*-…` (look at them).
+- **Simulations put right (27 Dec 2026, Josh: "Perbaiki sekarang", 26 findings in `docs/history/audit-simulasi-27des.md`)**; `paper_fix_test` →
+  `goldens/px-*`; texts and every picture's name for TalkBack in `app/paper_i18n.dart` (`app.pap`; a new picture needs a line in `sceneNames`,
+  a new part instruction one in `how`, or the test fails):
+  - A paper under way is kept (`PaperKeep`: `xc_sim` = one half-done paper a level, `xc_simr` = the last 6 finished ones for the history; this phone
+    only, not in backups): written on every page, soon after an answer, and when the app goes out of sight. The clock stands still then, and a
+    recording cut off gives its play back. Leaving asks `leaveT`; `_HalfPapers` on the Tests page and the paper's opening offer it again.
+  - `run.plays[unit id]` counts plays for the whole paper; a recording starts by itself only the first time. `Native.keepAwake` during a paper and HSKK.
+  - `buildPaper` never puts one sentence or word twice in a paper (`_marks`), leaves listening out without a voice (`listen:`), and the short one
+    has one essay. Essays: `paperEssayMark` (words or `need:` groups, length, different sentences), never all or nothing; copied task text and
+    repeated lines count for nothing. A paper without an answer is not saved; a section without one is no weak kind.
+  - `app.simLv` = the level picked for a simulation; it never calls `setLevel`.
+  - Pages: the meaning stands in the head up to HSK 3 and BCT A (`_help`); a star a question; the end of a section asks when something is open or starred;
+    `_tight` = with the keyboard open and little room, the page is the field under one strip that quotes its question; lying down = two panes and the
+    buttons in the head; `ins` is answered in the text (`_gapsOf`); a scroll bar always shows when there is more (`_Pane`).
 - **The BCT papers (Dec 2026, Josh: "a standard BCT mock, not one that looks like HSK")**: research in
   `reports/Gaya soal mock BCT.md` (Claude's session, from the official samples BCTA0001 / BCTB0001). Written banks
   `content/mock/bct-a.txt` (level **101**) and `bct-b.txt` (**102**), three papers A–C each, checked against HSK 1–3 +

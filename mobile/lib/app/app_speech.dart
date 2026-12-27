@@ -438,8 +438,11 @@ mixin _AppSpeech on _AppCore {
     spkLog = SpkLog(j, journal: _recordSpeaking);
     saveSpk();
   }
-  void startPaper(int l) {
+  /// opens the written paper of level [l]; [review] = a finished one of the history (LM.mocks' time)
+  void startPaper(int l, {bool short = false, num? review}) {
     paperL = l;
+    paperShort = short;
+    paperReview = review;
     go('paper');
     cameFrom['paper'] = 'exam';
   }

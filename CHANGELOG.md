@@ -10,6 +10,13 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Speaking practice looks the same everywhere: what is said stands in speech bubbles, and one large microphone waits at the bottom.
 - Results start with your score and the next step, and every one of them has Huhu Laoshi's advice.
 - The pictures in the HSK and BCT simulations and in HSKK are now small scenes in full colour, larger and easier to tell apart: someone on the phone, a meeting, a library. All six choices fit on one screen.
+- Simulations can be left and gone on with later: your answers, your place and the time left are kept, also when the phone closes the app. The Tests page shows the ones still open, and a call or the screen going off stops the clock.
+- The last simulations stay on your phone with every question and answer: tap one in the history to read it again.
+- The short simulation is really short now, about half an hour, and a phone without a Mandarin voice gets a paper without listening instead of a zero for it.
+- Essays in the HSK 5, HSK 6 and BCT (B) simulations are marked in steps, for the words you used, the length and the number of different sentences, instead of all or nothing.
+- Simulations up to HSK 3 and BCT (A) explain each part in your language beside the Chinese. Every question can have a star, and you are told what is still open before a section ends.
+- Simulations fit a phone on its side, a small phone and very large text: the question stays in view while you type, and the gaps in a text are answered in the text itself. TalkBack reads the sentences and says what the pictures show.
+- Fixed in the simulations: the same question could come twice in one paper, going back a page gave a recording's plays back, two quick taps could end a section, an empty paper was saved as a zero, picking a level also changed your word list, and a few pictures or questions had two right answers.
 - Answers say "Right" and "Your pick" beside a tick or a cross instead of a stamped character.
 - Turn the phone on its side and every page uses both halves: the scenery with the main button at the left, the rest at the right.
 - Talking to BCT clients opens with the same large microphone as HSK speaking, and business word cards show the word large and centred.

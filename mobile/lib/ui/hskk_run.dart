@@ -62,6 +62,7 @@ class _HkRunState extends State<HkRunScreen> {
     _speakSeq++;
     if (busy) Native.I.listenStop();
     app.stopSpeaking();
+    Native.I.keepAwake(false);
     Native.I.listenEv = null;
     level.dispose();
     _leftV.dispose();
@@ -74,6 +75,7 @@ class _HkRunState extends State<HkRunScreen> {
   }
 
   Future<void> _load() async {
+    Native.I.keepAwake(true); // a minute to prepare or to speak goes by without a touch
     final bank = await app.loadSpk();
     if (!mounted) return;
     final log = app.spkLog;
@@ -587,7 +589,7 @@ class _HkRunState extends State<HkRunScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (pics.length == 1)
-              SizedBox(height: 200, child: SceneImg(it.img, radius: 18))
+              SizedBox(height: 200, child: SceneImg(it.img, radius: 18, say: true))
             else
               Row(
                 children: [
@@ -601,7 +603,7 @@ class _HkRunState extends State<HkRunScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: p.line)),
-                              child: SceneImg(x),
+                              child: SceneImg(x, say: true),
                             ),
                           ),
                           const SizedBox(height: 4),

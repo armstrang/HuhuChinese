@@ -12,6 +12,7 @@ person, a wrong choice shows one too (nothing may give the answer away); the cor
 sentence = a man/woman in the picture. A scene without an entry in PICS stands on a plain ground, so any name in
 scenes.json works. The drawing runs in Chromium through node (playwright), as art/make_badges.js does."""
 import json
+import math
 import os
 import subprocess
 import sys
@@ -145,6 +146,15 @@ def bust(who, shirt, x=50, y=36, s=48):
 def at_table(who, shirt, thing, wall='#FBE6C8', x=50):
     """a person behind a table, what they are doing on it"""
     return r(0, 0, 100, 100, wall) + bust(who, shirt, x) + r(0, 74, 100, 5, '#A96F40') + r(0, 79, 100, 21, '#C98B56') + thing
+
+
+def billboard():
+    """a big board over the street that sells shoes at a discount: nothing on it to read but a percent sign"""
+    burst = ' '.join(f'{"M" if k == 0 else "L"}{68 + (13 if k % 2 == 0 else 10) * math.cos(k * math.pi / 12):.1f} {27 + (13 if k % 2 == 0 else 10) * math.sin(k * math.pi / 12):.1f}'
+                     for k in range(24)) + 'Z'
+    return (town() + r(30, 60, 5, 32, '#6B7587') + r(65, 60, 5, 32, '#6B7587') + r(8, 12, 84, 52, '#4C5566', 4) + r(11, 15, 78, 46, '#FFD25E', 2)
+            + it('running-shoe', 37, 41, 42) + p(burst, '#D8483A') + ln('M63 32 L73 22', '#FFFFFF', 2.2) + o(64.5, 24, 2.6, '#FFFFFF') + o(71.5, 30, 2.6, '#FFFFFF')
+            + ln('M20 8v6M50 8v6M80 8v6', '#4C5566', 2.4))
 
 
 def call(who, shirt, wall, c):
@@ -385,6 +395,8 @@ PICS = {
     'sing-woman': lambda: sing('woman-light', '#D8483A'),
     'rice-woman': lambda: at_table('woman-light', '#B83A56', it('cooked-rice', 50, 77, 34), '#FDEBC3'),
     'water-woman': lambda: at_table('girl-light', '#F0A83C', f'<g transform="translate(54 47) scale(.42)">{water_glass()}</g>', '#D9F0E0', x=40),
+    'read-woman': lambda: at_table('woman-light', '#8A5BB0', it('open-book', 50, 77, 50), '#D9EFE6'),
+    'billboard': lambda: billboard(),
     'read-man': lambda: at_table('man-light', '#2E9C8F', it('open-book', 50, 77, 50), '#FDEBC3'),
     'computer-man': lambda: at_table('man-light', '#2F6FB5', it('desktop-computer', 69, 62, 54), '#FDEBC3', x=29),
     'meeting': meeting,

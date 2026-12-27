@@ -746,7 +746,7 @@ tr: Hari ini dingin sekali, sore akan turun salju, pakailah baju lebih tebal. Cu
 
 ## picr e1
 img: A=teacher B=computer-man C=taxi D=cooked-rice E=dog F=cloud-with-rain
-- 下雨了，我们坐出租车吧。 = C | Hujan, naik taksi saja. | It's raining; let's take a taxi.
+- 我们坐出租车去商店吧。 = C | Kita naik taksi ke toko, yuk. | Let's take a taxi to the shop.
 - 我们的老师很好。 = A | Guru kami sangat baik. | Our teacher is very nice.
 - 他在看电脑。 = B | Dia sedang melihat komputer. | He's looking at the computer.
 - 中午我们吃米饭。 = D | Siang ini kita makan nasi. | We're having rice for lunch.

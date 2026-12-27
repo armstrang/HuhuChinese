@@ -707,7 +707,7 @@ I18N.id = {
   ppBctB: 'Simulasi BCT (B)',
   ppBctNoPass: 'BCT tidak punya nilai lulus. Nilai ini panduan dari Huhu Chinese untuk melihat bagian mana yang perlu dilatih.',
   ppBctEsGuide:
-    'Nilai tulisan hanya panduan: cukup panjang dan menyebut hal yang diminta. Penguji asli juga menilai isi, tata bahasa, dan bentuk surat, jadi bandingkan dengan contoh.',
+    'Nilai tulisan hanya panduan: dihitung dari hal yang kamu sebut, panjangnya, dan kalimat yang berbeda. Penguji asli juga menilai isi, tata bahasa, dan bentuk surat, jadi bandingkan dengan contoh.',
   ppTfHow: 'Lihat gambarnya, dengarkan kata. Pilih √ kalau cocok, × kalau tidak.',
   ppMtHow: 'Untuk tiap kalimat, pilih teks yang cocok. Satu teks boleh dipakai lagi.',
   ppTrue: 'cocok',
@@ -717,7 +717,7 @@ I18N.id = {
   ppEsWords: 'Pakai semua kata ini',
   ppEsCount: (n, min) => `${n} hanzi · minimal ${min}`,
   ppEsPh: 'Tulis karanganmu',
-  ppEsGuide: 'Nilai karangan hanya panduan: semua kata dipakai dan panjangnya cukup. Penguji asli juga menilai isi dan tata bahasa, jadi bandingkan dengan contoh.',
+  ppEsGuide: 'Nilai karangan hanya panduan: dihitung dari kata yang dipakai, panjangnya, dan kalimat yang berbeda. Penguji asli juga menilai isi dan tata bahasa, jadi bandingkan dengan contoh.',
   ppTextOrder: 'Urutkan kalimat-kalimat ini',
   pyToneless: 'Nadanya belum ditulis. Tambahkan angka 1–4 atau tanda nada.',
   pyAlt: h => `Diterima: artinya sama dengan ${h}.`,

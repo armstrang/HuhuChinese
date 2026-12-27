@@ -18,6 +18,7 @@ import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.view.MotionEvent
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -276,6 +277,15 @@ class MainActivity : FlutterActivity() {
                     val w = call.argument<String>("w") ?: "tap"
                     val sc = (call.argument<Double>("s") ?: 1.0).toFloat()
                     Haptics.play(applicationContext, w, sc)
+                    result.success(null)
+                }
+                // a simulation is being sat: the screen does not go to sleep in the middle of a recording
+                "keepAwake" -> {
+                    if (call.argument<Boolean>("on") == true) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
                     result.success(null)
                 }
                 "refreshWidgets" -> {

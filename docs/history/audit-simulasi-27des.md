@@ -1,6 +1,7 @@
 # Audit simulasi HSK dan BCT, 27 Des 2026
 
-Dua putaran. Belum ada yang diperbaiki kecuali yang ditandai. Kode: `mobile/lib/ui/paper*.dart`, `mobile/lib/app/paper.dart`.
+Dua putaran. Ke-26 butir sudah diperbaiki pada hari yang sama (tes: `mobile/test/paper_fix_test.dart`); aturannya ada di `CLAUDE.md`,
+bagian *Simulations put right*. Butir 3 (layar tetap menyala) baru diuji lewat kode, belum di HP sungguhan. Kode: `mobile/lib/ui/paper*.dart`, `mobile/lib/app/paper.dart`.
 
 ## Serius
 1. "Versi singkat" di halaman Ujian tidak berpengaruh: `app.mockShort` diisi, tetapi `PaperScreen.short` selalu mulai `false`.

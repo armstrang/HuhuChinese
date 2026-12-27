@@ -693,7 +693,7 @@ I18N.vi = {
   ppBctB: 'Thi thử BCT (B)',
   ppBctNoPass: 'BCT không có điểm đỗ. Điểm này là hướng dẫn của Huhu Chinese để biết phần nào cần luyện thêm.',
   ppBctEsGuide:
-    'Điểm phần viết chỉ là hướng dẫn: đủ dài và nêu những điều đề bài yêu cầu. Giám khảo thật còn chấm nội dung, ngữ pháp và hình thức thư, nên hãy so với bài mẫu.',
+    'Điểm phần viết chỉ để tham khảo: tính theo số ý đã nêu, độ dài và số câu khác nhau. Giám khảo thật còn chấm nội dung, ngữ pháp và hình thức thư, nên hãy so với bài mẫu.',
   ppTfHow: 'Xem tranh và nghe từ. Chọn √ nếu khớp, × nếu không.',
   ppMtHow: 'Với mỗi câu, chọn đoạn văn phù hợp. Một đoạn có thể dùng lại.',
   ppTrue: 'khớp',
@@ -703,7 +703,7 @@ I18N.vi = {
   ppEsWords: 'Dùng hết các từ này',
   ppEsCount: (n, min) => `${n} chữ · ít nhất ${min}`,
   ppEsPh: 'Viết bài của bạn',
-  ppEsGuide: 'Điểm bài viết chỉ để tham khảo: dùng đủ từ và đủ dài. Giám khảo thật còn chấm nội dung và ngữ pháp, hãy so với bài mẫu.',
+  ppEsGuide: 'Điểm bài viết chỉ để tham khảo: tính theo số từ đã dùng, độ dài và số câu khác nhau. Giám khảo thật còn chấm nội dung và ngữ pháp, hãy so với bài mẫu.',
   ppTextOrder: 'Sắp xếp các câu này theo thứ tự',
   pyToneless: 'Chưa có thanh điệu. Hãy thêm số 1–4 hoặc dấu thanh.',
   pyAlt: h => `Được chấp nhận: ${h} có cùng nghĩa.`,

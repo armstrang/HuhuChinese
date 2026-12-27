@@ -14,7 +14,7 @@ tr: Tiap hari aku naik bus ke kantor. | I take the bus to work every day.
 
 ## pq a2
 say: 妈妈正在做饭。
-img: A=cook B=books C=man-running
+img: A=cook B=read-woman C=woman-running
 ans: A
 tr: Ibu sedang memasak. | Mum is cooking.
 
@@ -210,7 +210,7 @@ tr: Ayo ke mal beli baju. | Let's go to the shopping centre and buy some clothes
 
 ## pq b3
 say: 她很喜欢跳舞。
-img: A=woman-dancing B=man-swimming C=books
+img: A=woman-dancing B=sing-woman C=read-woman
 ans: A
 tr: Dia suka sekali menari. | She loves dancing.
 

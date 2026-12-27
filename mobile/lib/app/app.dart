@@ -44,6 +44,7 @@ import 'calm_i18n.dart';
 import 'dna_i18n.dart';
 import 'flat_i18n.dart';
 import 'map_i18n.dart';
+import 'paper_i18n.dart';
 import 'speaking_i18n.dart';
 import 'tts_voices.dart';
 import 'speech.dart';
@@ -292,6 +293,7 @@ abstract class _AppCore extends ChangeNotifier {
   CalmCopy get calm => CalmCopy(lang);
   DnaCopy get dna => DnaCopy(lang);
   MapCopy get mapc => MapCopy(lang);
+  PaperCopy get pap => PaperCopy(lang);
   FlatCopy get flat => FlatCopy(lang);
 
   void setBctExam(Map<String, dynamic>? x) {
@@ -564,6 +566,7 @@ abstract class _AppCore extends ChangeNotifier {
   void redraw() => notifyListeners();
 
   void setLevel(int l) {
+    simLv = 0;
     if (l != level) qUnit = 0; // a unit belongs to its level
     level = l;
     shown = 60;
@@ -658,7 +661,7 @@ abstract class _AppCore extends ChangeNotifier {
   /// Plays a recording (the simulations' listening, HSKK prompts) as ONE native queue, so no line can cut off
   /// another and the engine keeps the time; completes once its last line has been said, or it was stopped or
   /// replaced. [onRow] hears the row of each line as it starts. Off Android it completes at once.
-  Future<void> sayScript(List<TtsLine> lines, {required String id, void Function(int row)? onRow, double? rate}) {
+  Future<void> sayScript(List<TtsLine> lines, {required String id, void Function(int row)? onRow, VoidCallback? onFail, double? rate}) {
     if (!canSpeak() || lines.isEmpty) return Future.value();
     final r = (rate ?? ttsRate).clamp(0.55, 1.35).toDouble();
     final out = <Map<String, Object?>>[];
@@ -690,6 +693,7 @@ abstract class _AppCore extends ChangeNotifier {
         final row = ev['row'];
         if (row is num) onRow?.call(row.toInt());
       } else if (kind == 'done' || kind == 'error' || kind == 'stop') {
+        if (kind == 'error') onFail?.call();
         end();
       }
     };
@@ -780,6 +784,10 @@ abstract class _AppCore extends ChangeNotifier {
 
   /// the HSK simulation from the written bank (ui/paper.dart): the level being sat
   int paperL = 3;
+  bool paperRound = false; // the paper on screen asks missed questions again: nothing of it is kept
+  bool paperShort = false; // the paper opens as the short one
+  num? paperReview; // a finished paper's row in the history: its review opens
+  int simLv = 0; // the simulation level chosen last, while the app runs (0 = the word list's level)
 
   /// what an HSKK run should do when its screen opens: practice of one part, or a mock test
   ({int lv, String k, bool mock})? hkRun;

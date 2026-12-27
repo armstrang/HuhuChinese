@@ -289,7 +289,7 @@ class Store {
   /// bumped only on learning-progress keys (excludes ephemeral UI/note writes)
   int progressVer = 0;
 
-  static const _uiOnlyKeys = {'hsk16_ui', 'hsk16_theme', 'xc_note', 'xc_fx', 'xc_fxd', 'xc_bk', 'xc_onb', 'mm_lang'};
+  static const _uiOnlyKeys = {'hsk16_ui', 'hsk16_theme', 'xc_note', 'xc_fx', 'xc_fxd', 'xc_bk', 'xc_onb', 'mm_lang', 'xc_sim', 'xc_simr'};
 
   Store(this.backend);
 
@@ -698,7 +698,7 @@ class Store {
   /// written anew by [migrate], the optimizer fits again, a missing legacy mark only skips a retry).
   static const _resettable = {
     'hsk16_ui', 'hsk16_theme', 'mm_lang', 'xc_fx', 'xc_fxd', 'xc_bk', 'xc_onb', 'xc_rem', 'xc_rest', 'xc_amb',
-    'xc_rw', 'xc_wrap',
+    'xc_rw', 'xc_wrap', 'xc_sim', 'xc_simr',
     'xc_schema', 'xc_legacy', 'xc_fit', 'xc_game', 'xc_res', ..._resetLearning,
   };
   static const _resetLearning = {

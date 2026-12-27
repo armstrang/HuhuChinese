@@ -705,7 +705,7 @@ I18N.en = {
   ppBctB: 'BCT (B) mock exam',
   ppBctNoPass: 'The BCT has no pass mark. This score is a Huhu Chinese guide to show which part needs practice.',
   ppBctEsGuide:
-    'The writing score is a guide: long enough and covering what the task asks. Real examiners also mark content, grammar and letter form, so compare with the example.',
+    'The writing mark is a guide: it counts the points you covered, the length and the number of different sentences. Real examiners also mark content, grammar and letter form, so compare with the example.',
   ppTfHow: 'Look at the picture and listen to the word. Choose √ if they match, × if not.',
   ppMtHow: 'For each sentence, choose the text it belongs to. A text can be used again.',
   ppTrue: 'matches',
@@ -715,7 +715,7 @@ I18N.en = {
   ppEsWords: 'Use all of these words',
   ppEsCount: (n, min) => `${n} characters · at least ${min}`,
   ppEsPh: 'Write your essay',
-  ppEsGuide: 'The essay mark is a guide: every word is used and it is long enough. Real examiners also mark content and grammar, so compare with the example.',
+  ppEsGuide: 'The essay mark is a guide: it counts the words you used, the length and the number of different sentences. Real examiners also mark content and grammar, so compare with the example.',
   ppTextOrder: 'Put these sentences in order',
   pyToneless: 'The tones are missing. Add numbers 1–4 or tone marks.',
   pyAlt: h => `Accepted: ${h} has the same meaning.`,

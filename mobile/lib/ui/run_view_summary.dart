@@ -377,8 +377,9 @@ class _MockPick extends StatelessWidget {
           onTap: () {
             // levels the written bank covers sit the real paper (ui/paper.dart)
             if (paperPlan.containsKey(l)) {
-              app.setLevel(l);
-              app.startPaper(l);
+              // (the word list's level stays what it was)
+              app.simLv = l;
+              app.startPaper(l, short: app.mockShort);
               return;
             }
             pick(() => app.setLevel(l));

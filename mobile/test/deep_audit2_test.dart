@@ -273,11 +273,11 @@ void main() {
       app.openWidgetWord('!session');
       await steps(t, 12);
       expect(app.screen, scr);
-      expect(find.text(app.calm.leaveBusy), findsOneWidget);
+      expect(find.text(scr == 'paper' ? app.pap.leaveD : app.calm.leaveBusy), findsOneWidget);
       // a second tap does not stack a second question
       app.openWidgetWord('!session');
       await steps(t, 12);
-      expect(find.text(app.calm.leaveBusy), findsOneWidget);
+      expect(find.text(scr == 'paper' ? app.pap.leaveD : app.calm.leaveBusy), findsOneWidget);
       await t.tap(find.text(app.calm.leaveStay));
       await steps(t, 12);
       expect(app.screen, scr);

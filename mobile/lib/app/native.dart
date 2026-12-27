@@ -118,6 +118,15 @@ class Native {
     }
   }
 
+  /// the screen stays on while [on] (a simulation is being sat: a recording plays once and nobody touches the glass)
+  bool awake = false;
+  void keepAwake(bool on) {
+    if (awake == on) return;
+    awake = on;
+    if (off || !isAndroid) return;
+    _ch.invokeMethod<void>('keepAwake', {'on': on}).catchError((_) {});
+  }
+
   /// v14 · sutra: one haptic word (Haptics.kt); false when the phone side is not there (tests, other platforms)
   bool haptic(String word, double scale) {
     if (callTest != null || off || kIsWeb || !Platform.isAndroid) return false;

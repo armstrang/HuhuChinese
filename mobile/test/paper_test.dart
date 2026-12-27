@@ -281,6 +281,12 @@ void main() {
         final endSec = find.text(app.t.ppEndSec);
         final next = find.text(app.t.ppNext);
         final go = find.text(app.t.mkPartGo);
+        // a section with open questions asks first
+        final leave = [app.pap.endGo, app.pap.endGoAll].where((x) => find.text(x).evaluate().isNotEmpty).firstOrNull;
+        if (leave != null) {
+          await tapText(leave);
+          continue;
+        }
         if (go.evaluate().isNotEmpty) {
           await tapText(app.t.mkPartGo);
           continue;
@@ -311,7 +317,7 @@ void main() {
 /// which part is on screen, from its printed instruction
 String? _kindOnScreen(int L) {
   for (final e in paperPlan[L]!) {
-    if (find.text(e.zh).evaluate().isNotEmpty) return '${e.sec}${e.no}-${e.k}';
+    if (find.text(e.zh).evaluate().isNotEmpty || find.text(app.pap.how(e.zh)).evaluate().isNotEmpty) return '${e.sec}${e.no}-${e.k}';
   }
   return null;
 }

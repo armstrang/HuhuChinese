@@ -714,7 +714,7 @@ tr: Resepsionis — silakan mendaftar di sini. | Reception — please sign in he
 - 坐飞机 @ high-speed-train = × | naik pesawat | take a plane
 
 ## tf c2
-- 广告 @ television = √ | iklan | advertisement
+- 广告 @ billboard = √ | iklan | advertisement
 - 电梯 @ elevator = √ | lift | lift
 - 感冒 @ man-running = × | flu | have a cold
 - 工厂 @ factory = √ | pabrik | factory
@@ -753,7 +753,7 @@ tr: Ayo minum kopi. | Let's go for a coffee.
 
 ## pq c6
 say: 这个箱子太重了，我们一起搬吧。
-img: A=luggage B=package C=chair
+img: A=printer B=package C=chair
 ans: B
 allow: 箱子/重/一起
 tr: Kotak ini terlalu berat, ayo angkat bersama. | This box is too heavy; let's move it together.

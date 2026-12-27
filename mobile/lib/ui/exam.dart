@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/bct_rank.dart';
 import '../app/hskk.dart' show hkPaper;
-import '../app/paper.dart' show paperShape;
+import '../app/paper.dart' show PaperKeep, paperShape;
 import 'hskk.dart' show hkMockMin, hkKindShort, hkIcon;
 import 'motion.dart' show fadeThroughFlat, throughIn, throughOut, topStack;
 import '../engine/learn.dart';
@@ -59,16 +59,18 @@ class _ExamScreenState extends State<ExamScreen> {
     final hk = app.spkLog.mocks;
     final hasBct = (app.lm.bct?.of('a').length ?? 0) >= 70 || (app.lm.bct?.of('b').length ?? 0) >= 150;
     // the latest results of both mock tests together, newest first
-    final recent = <({num at, String name, String score})>[
+    final recent = <({num at, String name, String score, bool short, int lv})>[
       for (final m in lm.mocks)
         if (m.length > 3)
           (
             at: m[0] as num,
             name: m[1] >= 101 ? (m[1] == 101 ? t.exBctA : t.exBctB) : '${t.exHsk.replaceAll('HSK', '').trim()} HSK ${m[1]}'.trim(),
             score: '${m[2]}/${m[3]}',
+            short: _isShort(m),
+            lv: (m[1] as num).toInt(),
           ),
       for (final m in hk)
-        (at: m[0] as num, name: '${t.exHskk} ${_hkName((m[1] as num).toInt())}', score: '${m[2]}/100'),
+        (at: m[0] as num, name: '${t.exHskk} ${_hkName((m[1] as num).toInt())}', score: '${m[2]}/100', short: false, lv: 0),
     ]..sort((a, b) => b.at.compareTo(a.at));
     void hsk() {
       app.mockMode = true;
@@ -133,6 +135,7 @@ class _ExamScreenState extends State<ExamScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (!hskWorld || _exTab == 0) const _HalfPapers(),
               for (final (i, w) in sheet.indexed) ...[if (i > 0) const SizedBox(height: 10), w],
             ],
           ),
@@ -140,12 +143,72 @@ class _ExamScreenState extends State<ExamScreen> {
         if (recent.isNotEmpty) ...[
           CalmH(t.exHist),
           CalmList([
-            for (var i = 0; i < recent.length && i < 5; i++)
-              CalmRow(title: recent[i].name, sub: app.dateS(app.tDate(recent[i].at)), end: recent[i].score),
+            // a written paper kept on this phone opens its review again
+            for (final m in recent.take(5))
+              CalmRow(
+                title: m.name,
+                sub: [app.dateS(app.tDate(m.at)), if (m.short) app.pap.shortTag].join(', '),
+                end: m.score,
+                onTap: m.lv > 0 && PaperKeep.doneAt(m.at) != null ? () => app.startPaper(m.lv, review: m.at) : null,
+              ),
           ]),
         ],
       ],
     );
+  }
+}
+
+bool _isShort(List m) => m.length > 6 && m[6] == 1;
+
+/// the last score of a level: of a full paper if there is one, a short one is called that
+String? _lastScore(int L) {
+  final all = app.lm.mocks.where((m) => m.length > 3 && m[1] == L).toList();
+  final m = all.where((m) => !_isShort(m)).lastOrNull ?? all.lastOrNull;
+  return m == null ? null : '${m[2]}/${m[3]}${_isShort(m) ? ' (${app.pap.shortTag})' : ''}';
+}
+
+/// the simulation level the Tests page shows: the one chosen last, else the word list's
+int get _simL => (app.simLv > 0 ? app.simLv : app.level).clamp(1, 6);
+
+/// papers left half-way: a tap goes on with them
+class _HalfPapers extends StatelessWidget {
+  const _HalfPapers();
+  @override
+  Widget build(BuildContext context) {
+    final t = app.t, x = app.pap;
+    final rows = [
+      for (final l in PaperKeep.levels)
+        if ((l >= 101) == app.bctMode)
+          if (PaperKeep.half(l) case final j?) (l, j),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: CalmList([
+        for (final (l, j) in rows)
+          CalmRow(
+            icon: (FI.clock, Pig.och),
+            title: '${x.halfT}: ${l == 101 ? t.exBctA : (l == 102 ? t.exBctB : 'HSK $l')}',
+            sub: _halfSub(j),
+            onTap: () => app.startPaper(l),
+          ),
+      ]),
+    );
+  }
+
+  static String _halfSub(Map j) {
+    try {
+      final secs = j['s'] as List;
+      var n = 0;
+      for (final s in secs) {
+        for (final p in s['p'] as List) {
+          n += (p[1] as List).length;
+        }
+      }
+      return app.pap.halfAt((j['a'] as Map).values.where((v) => '$v'.trim().isNotEmpty).length, n);
+    } catch (_) {
+      return '';
+    }
   }
 }
 
@@ -635,9 +698,8 @@ class _MockHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = app.t, d = app.dna, f = app.flat;
-    final L = app.level.clamp(1, 6);
+    final L = _simL;
     final paper = paperShape(L);
-    final last = app.lm.mocks.where((m) => m.length > 3 && m[1] == L).lastOrNull;
     void go(bool short) {
       app.mockShort = short;
       app.saveUI();
@@ -646,7 +708,7 @@ class _MockHero extends StatelessWidget {
 
     return _TestHead(
       meta: f.lastScore,
-      value: last == null ? f.noneYet : '${last[2]}/${last[3]}',
+      value: _lastScore(L) ?? f.noneYet,
       title: t.exSim(L),
       sub: '${t.exQs(paper.n.fold<int>(0, (a, b) => a + b))}, ${d.about(paper.min.fold<int>(0, (a, b) => a + b))}',
       button: TwoBtn(label: t.exStart, onTap: () => go(false), second: f.shortBtn, onSecond: () => go(true)),
@@ -663,7 +725,7 @@ class _AbilityCard extends StatelessWidget {
     final p = Th.pal(context);
     final t = app.t, f = app.flat;
     final lm = app.lm;
-    final L = app.level.clamp(1, 6);
+    final L = _simL;
     final pct = app.levelPct(L);
     final paper = paperShape(L);
     final sk = app.memo('skr$L', () => lm.skillReady(L));
@@ -834,12 +896,12 @@ class _BctHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = app.t, f = app.flat;
     final lv = _bctLv();
-    final last = app.lm.mocks.where((m) => m.length > 3 && m[1] == lv).lastOrNull;
+    final last = _lastScore(lv);
     final paper = paperShape(lv);
     final ex = bctExamPill(context);
     return _TestHead(
       meta: last == null ? t.exBctStyle : f.lastScore,
-      value: last == null ? null : '${last[2]}/${last[3]}',
+      value: last,
       title: lv == 102 ? t.exBctB : t.exBctA,
       sub: '${t.exQs(paper.n.fold<int>(0, (a, b) => a + b))}, ${app.dna.about(paper.min.fold<int>(0, (a, b) => a + b))}',
       button: TwoBtn(label: t.exStartBct, onTap: onStart, second: ex?.text ?? f.setDate, onSecond: () => openBctExamSheet(context)),

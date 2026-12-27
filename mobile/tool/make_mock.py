@@ -146,6 +146,10 @@ def parse(path, level):
     return blocks
 
 
+# names of places and languages the word list writes small
+CAPITALS = [(x, x[0].upper() + x[1:]) for x in ('zhōngguó', 'hànyǔ', 'zhōngwén', 'yīngyǔ', 'běijīng', 'shànghǎi')]
+
+
 class Checker:
     def __init__(self, vocab, level, extra=()):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -180,7 +184,11 @@ class Checker:
                 self.problems.append(f'{where}: {w} is not in any HSK word')
 
     def pinyin(self, z):
-        return self.reader.pinyin(z)
+        """as read, with a capital on the names of places and languages (中国 Zhōngguó, 汉语 Hànyǔ)"""
+        t = self.reader.pinyin(z)
+        for a, b in CAPITALS:
+            t = re.sub(rf'\b{a}', b, t)
+        return t
 
 
 def bct_words(names):

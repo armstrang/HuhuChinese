@@ -63,7 +63,9 @@ double liveWidth(BuildContext context) => lowRoom(context) ? 860 : 640;
 Future<void> askLeave(BuildContext context, int left, VoidCallback onLeave) => _ask(context, app.calm.leaveD(left), onLeave);
 
 /// the same question for a way out that does not know what is left (a widget's button)
-Future<void> askLeaveBusy(BuildContext context, VoidCallback onLeave) => _ask(context, app.calm.leaveBusy, onLeave);
+Future<void> askLeaveBusy(BuildContext context, VoidCallback onLeave) =>
+    // a simulation waits half-way on the Tests page: nothing of it is lost
+    _ask(context, app.screen == 'paper' && !app.paperRound ? app.pap.leaveD : app.calm.leaveBusy, onLeave);
 
 Future<void> _ask(BuildContext context, String body, VoidCallback onLeave) async {
   final cc = app.calm;
