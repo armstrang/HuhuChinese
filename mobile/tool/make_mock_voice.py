@@ -43,9 +43,14 @@ PER_ITEM = {'pic', 'tf'}  # each item says its own lines
 TALKS = {'mq', 'ml'}      # the questions are heard after the text
 
 # (Kokoro speaker, its natural speed): the cast's approved voices for the pairs, two others for the narrators
-PAIRS = [((76, .95), (23, 1.0)), ((85, 1.0), (8, .95))]
+PAIRS = [((76, .95), (23, 1.0)), ((85, 1.0), (8, .95)), ((85, 1.0), (30, 1.0))]  # the third only through PAIR_OF
 NARRATORS = [(14, 1.0), (64, 1.0)]
 PACE = {'1': .82, '2': .86, '3': .92, '4': .98, '5': 1.04, '6': 1.1, '101': .88, '102': 1.0}
+
+# where the voice above does not say it clearly (the recogniser hears another word): the page's other pair, or, for a
+# line of the narrator's, another voice
+PAIR_OF = {'2-pic-b2': 2, '102-dq4-b9': 0}
+SAID_BY = {'发票': 76, '累': 76, '寄信': 72, '货什么时候能到？': 76}
 
 
 def fnv(s):
@@ -86,9 +91,11 @@ def rows():
             if u['k'] not in LISTEN:
                 continue
             seed = zlib.crc32(u['id'].encode())
-            man, woman = PAIRS[seed % 2]
+            man, woman = PAIRS[PAIR_OF.get(u['id'], seed % 2)]
             for who, text in script(u):
                 sid, base = {'男': man, '女': woman, '问': NARRATORS[0]}.get(who, NARRATORS[seed // 2 % 2])
+                if who in ('', '问') and text in SAID_BY:
+                    sid, base = SAID_BY[text], 1.0
                 name = clip_name(u['id'], who, text)
                 row = dict(clip=name, level=lv, page='' if who == '问' else u['id'], who=who, voice=str(sid),
                            speed='%.3f' % (base * PACE[lv]), zh=text)

@@ -283,7 +283,16 @@ def cer(ref, hyp):
 def ser(ref, hyp):
     """syllable error rate on toneless pinyin (pypinyin)"""
     from pypinyin import lazy_pinyin
+    # 16G is said shíliù jì and heard as 级; 点儿 is one syllable
+    ref, hyp = (re.sub(r'\d+', lambda m: two(m[0]), s).replace('G', '级').replace('儿', '') for s in (ref, hyp))
     return cer_list(lazy_pinyin(''.join(hanzi(ref))), lazy_pinyin(''.join(hanzi(hyp))))
+
+
+def stray(ref, hyp):
+    """a syllable heard before or after the line that nobody wrote (书在哪儿 → 徐书在哪儿)"""
+    from pypinyin import lazy_pinyin
+    a, b = (lazy_pinyin(''.join(hanzi(s))) for s in (ref, hyp))
+    return len(b) > len(a) > 0 and (b[1:3] == a[:2] or b[1:] == a or b[:len(a)] == a or b[-3:-1] == a[-2:])
 
 
 def cer_list(a, b):
@@ -299,6 +308,19 @@ def cer_list(a, b):
 
 
 DIGITS = '零幺二三四五六七八九'
+
+
+# a short line that comes out clear only with other marks
+SAY_AS = {'寄信': '寄信。', '妈妈，我很好，你呢？': '妈妈。我很好。你呢？'}
+
+
+def two(n):
+    """a number up to 99 in hanzi (the longer ones are spelled by `spoken`)"""
+    if len(n) > 2:
+        return n
+    h, d = divmod(int(n), 10)
+    num = '零一二三四五六七八九'
+    return num[d] if not h else ('' if h == 1 else num[h]) + '十' + (num[d] if d else '')
 
 
 def spoken(text):
@@ -319,7 +341,7 @@ class Maker:
         self.np, self.so = np, sherpa_onnx
         k = tts_dir
         self._lex = tempfile.NamedTemporaryFile(suffix='.txt')  # every line with its own reading: voice_reading.py
-        voice_reading.write(f'{k}/lexicon-zh.txt', [spoken(t) for t in texts], self._lex.name)
+        voice_reading.write(f'{k}/lexicon-zh.txt', [spoken(SAY_AS.get(t, t)) for t in texts], self._lex.name)
         self.tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
             model=sherpa_onnx.OfflineTtsModelConfig(kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
                 model=f'{k}/model.onnx', voices=f'{k}/voices.bin', tokens=f'{k}/tokens.txt',
@@ -395,20 +417,21 @@ class Maker:
         path = os.path.join(out, name + '.webm')
         takes = ([(speed, False, None)] + [(speed * f, False, None) for f in RETAKE_SPEEDS] + [(speed, True, None)]
                  + [(speed, False, max(speed, SLOWEST) * f) for f in (1.05, 1.1, 1.16, 1.22, 1.3)])
-        best, said = None, spoken(text)
+        best, said = None, spoken(SAY_AS.get(text, text))
         for n, (sp, whole, at) in enumerate(takes):
             tmp = path + f'.take{n}.webm'
             x = self.say(said, sid, sp, whole, at)
             self.encode(x, tmp)
             heard, _ = self.hear(tmp) if self.asr else ('', 0)
             e = min(ser(said, heard), ser(voice_reading.Reader.respell(said), heard)) if self.asr else 0.0
-            if best is None or e < best[0]:
+            extra = bool(self.asr) and stray(said, heard)  # rather another take, but it still counts as read back
+            if best is None or (e > MAX_SER, extra, e) < (best[0] > MAX_SER, best[5], best[0]):
                 if best:
                     os.remove(best[1])
-                best = (e, tmp, heard, n, x)
+                best = (e, tmp, heard, n, x, extra)
             else:
                 os.remove(tmp)
-            if e <= MAX_SER:
+            if e <= MAX_SER and not extra:
                 break
         os.replace(best[1], path)
         if self.masters:
