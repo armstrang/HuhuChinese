@@ -479,7 +479,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   XueCi, not official questions") → `mobile/tool/make_mock.py` (run by make_assets) → `assets/data/mock.json` +
   `assets/scenes/*.webp` (lossless WebP since v2.0.7; pictures: small coloured scenes since 27 Dec 2026, Josh: "bewarna yang bagus banget"; places and compositions in
   `mobile/tool/exam_pics.py` (`--sheet F [names]` = contact sheet, look at it), things from Fluent Emoji Flat, MIT, in `content/mock/scenes.json`;
-  drawn through node Playwright and committed: delete a file and run `make_mock.py` to redraw it; `SceneImg` never tints; the person fits 他/她, and
+  drawn through node Playwright and committed: delete a file and run `make_assets.py` to redraw it (`make_mock.py` alone skips the HSKK ones); `SceneImg` never tints; the person fits 他/她, and
   when only the answer would show a person a wrong choice shows one too; unused ones are pruned). Format: `## kind id`
   blocks, `key: value` lines, items `- text = ANS | id | en` (separator " | " with spaces), options `A=…/B=…`,
   dialogue lines `男：…/女：…/问：…`, `allow:` words above the level (several lines add up; global `NAMES`), py
