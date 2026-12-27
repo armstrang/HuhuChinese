@@ -1,6 +1,6 @@
 # Handover: Huhu Chinese
 
-Entry point for an agent picking up this repo with no earlier context. Updated 26 Dec 2026 against `main` (after PR #30–#47).
+Entry point for an agent picking up this repo with no earlier context. Updated 27 Dec 2026 against `main` at `443e889` (PR #30–#47, then direct pushes).
 For full architecture and design invariants, read [`CLAUDE.md`](CLAUDE.md). Where `HANDOVER.md` and `CLAUDE.md`
 disagree, check the code.
 
@@ -15,10 +15,10 @@ disagree, check the code.
 
 | | |
 |---|---|
-| Version | `mobile/pubspec.yaml` **`2.1.0+2000`** (unreleased; contains six-stage lessons, Content 3.0, `voice-pack-v7`, `shadow-pack-v1`) |
+| Version | `mobile/pubspec.yaml` **`2.1.0+2000`** (unreleased; contains six-stage lessons, Content 3.0, the flat design, recorded simulations: `voice-pack-v8`, `shadow-pack-v2`, `mock-pack-v1`) |
 | Latest release | **v2.0.9** (18 Dec 2026; v2.0.8 on 17 Dec) |
 | Progress schema | `xc_schema` = **4** (`mobile/lib/data/store.dart`, migration step `word_moves.dart`) |
-| Latest CI on `main` | Parallel 7-shard `Flutter` CI (~14–15 min): `assets`, `pub`, `analyze` (0 issues), `test` (2,053+ passed across 7 shards), `golden` (43 passed), `compile` + `ktunit` (8 Kotlin JUnit 4 suites) all **success**. The last run (207, 26 Dec, started by hand) also built and published `v1.0-alpha-77`; that release and its tag are gone from GitHub, so the newest alpha there is `v1.0-alpha-76` (22 Dec) |
+| Latest CI on `main` | Parallel 7-shard `Flutter` CI (~14–15 min): `assets`, `pub`, `analyze` (0 issues), `test` (2,498 passed, 230 skipped across 7 shards), `golden` (43 passed), `compile` + `ktunit` (8 Kotlin JUnit 4 suites) all **success**. Last run: 216 (27 Dec, `443e889`, checks only). The newest alpha on GitHub is `v1.0-alpha-76` (22 Dec), older than everything of 27 Dec below |
 | Fast PR CI | `PR check` (`.github/workflows/pr-check.yml`, ~55s): `flutter analyze --no-fatal-infos` + `tool/test_android_logic.sh` |
 | Drive sync | Works in the GitHub APK and in the Play version (confirmed 22 Dec 2026) |
 
@@ -45,6 +45,10 @@ Recent milestones already merged on `main`:
 - **PR #47:** Added `?` recurring-character guide button (`CastGuideBtn`, 48×48 dp) in `syllabus_screen.dart` (HSK
   Stage 0 & HSK 1–6; hidden in BCT) opening a clean scrollable bottom sheet (`cast_sheet.dart`) for all 8 recurring
   characters without filter tabs, 4-language i18n keys, `cast_guide_test.dart`, and refreshed `goldens-ref`.
+- **27 Dec 2026 (no PR, `c642fde`…`443e889`):** the flat design on every screen and its audit; coloured exam pictures; 26 findings of the
+  simulation audit fixed (`docs/history/audit-simulasi-27des.md`: a paper under way is kept, plays counted for the whole paper, fairer
+  essay marks); recorded voices for the simulations and the BCT modules, all packs at 16 kbps, a button that plays a whole dialogue, and
+  the pinyin of 88 lines corrected (`HanReader`). See section 5 for the voices and `CHANGELOG.md` `## v2.1.0` for what users see.
 
 ## 2. Repo layout & CI workflows
 
@@ -103,12 +107,36 @@ Commit conventions:
 
 ## 5. Voice pack & offline ASR
 
-- Not committed in git. `mobile/tool/fetch_voice_pack.sh` downloads both zips from release `v2.0.7` and verifies
-  SHA-256:
-  - **`voice-pack-v7.zip`** (chapter dialogues, 1,142 clips, 23,151,590 bytes):
-    `760ef6b5b8c1c7a74ced8598a9616e930efd0d2b9a25d4da230c66a6a971ce6e`
-  - **`shadow-pack-v1.zip`** (Latihan bicara, 954 clips, 8,733,806 bytes):
-    `f8ee2ea5c7d05aa429129c53d52e633e549b5e59aa6f1ec586435646333d1538`
+- **Not in git.** The clips are three zips on the GitHub pre-release **`voice-packs`** (uploaded by Josh 27 Dec 2026, checked:
+  the SHA-256 of all three match and `VOICE_REQUIRED=1 fetch_voice_pack.sh` gives 4,819 clips). `mobile/tool/fetch_voice_pack.sh`
+  finds a zip **by its file name on any release** and checks its SHA-256 (`PACKS=` in that file). Made at commit `443e889`,
+  Opus 16 kbps, 50.1 MB together (31.9 MB before):
+  - **`voice-pack-v8.zip`**: chapter dialogues HSK 1–6 and BCT modules, 1,242 clips, 17,539,830 bytes
+    `e3599b5903e389e925c3c10ca88e2f106df8fd5bece1f59483b16b30c5eae79c`
+  - **`shadow-pack-v2.zip`**: Latihan bicara, 960 clips, 6,371,295 bytes
+    `b994586c146d0eec29d068581db42188f181587047058b7668cf3ff90fe26159`
+  - **`mock-pack-v1.zip`**: listening part of the HSK 1–6 and BCT A/B simulations, 2,617 clips, 26,158,628 bytes
+    `7defcc6468287db2f89958cd6d40c47189d32ecdd09276a5ecb2c64b63dbe1c4`
+- Release `v2.0.7` keeps the older zips (`voice-pack-v6`, `voice-pack-v7`, `shadow-pack-v1`): builds of older commits need them. Keep
+  `voice-packs` a **pre-release**, or it shows as the latest version in place of the APK.
+- **Still said by the phone's voice, on purpose:** the learner's own lines (你, `ex`), HSKK prompts, the words of lists and cards, and any line without a clip.
+- **When a spoken line changes:**
+  1. `content/mock`: run `make_assets.py`, then `make_mock_voice.py --list` (`paper_voice_test` fails until then). A clip's name is a hash of its
+     words, so an old recording can never be heard under a new line; that page uses the phone's voice until the pack is made again.
+  2. `content/speak`, `content/lesson` (`pick:` lines), `content/shadow`: clips are named by **place**, so the old recording **would play under
+     the new words**. Make the pack again in the same change, or skip the old clips with `make_voice_stale.py` (read its docstring;
+     it covers the chapter dialogues only).
+  3. Record only what changed: download the three zips, `python3 mobile/tool/voice_seed.py --base 443e889 --zips <dir> --work <new dir>`
+     rebuilds the working folders (a zip holds clip names only, not their words), then `--gen --out <work>/ch|sh|mk` of `make_voice.py`,
+     `make_shadow_voice.py`, `make_mock_voice.py` (models: docstring of `make_voice.py`). It makes just the changed clips.
+  4. Raise the pack's number (`PACK` in its tool), `--zip`, put name and SHA-256 into `PACKS`, and give Josh the zip.
+     Write the new commit here in place of `443e889`: all three packs must be true at the commit given as `--base`.
+- **Uploading is Josh's step**: the GitHub proxy of a cloud session takes JSON only and refuses a zip (HTTP 415). Give him the file and the link
+  `https://github.com/armstrang/HuhuChinese/releases/edit/voice-packs`; then compare the digests with
+  `gh api repos/armstrang/HuhuChinese/releases/tags/voice-packs`.
+- Wrong readings are fixed in `mobile/tool/voice_reading.py` (`FIX`: 多长 cháng, 教汉语 jiāo, 一下 yí xià…), an unclear line in the tool that makes it
+  (`SAY_AS` in `make_voice.py`, `SAID_BY` / `PAIR_OF` in `make_mock_voice.py`). Checked by a recogniser, **not yet by ear or on a phone**; five
+  clips keep a faint extra sound at the end (h2-10-4-zh, sh1-06-03, sh1-12-05, sh3-17-04, x-faa69b7a).
 - Approved Play download policy: `:voice_pack` and `:art_pack` fetch quietly on Wi-Fi only with seamless TTS/hanzi
   fallback; `:asr_pack` shows progress toast + Play confirmation dialog when on metered data.
 - Alpha builds without the pack fall back to TTS; official releases (`VOICE_REQUIRED=1`) fail without it.
@@ -117,7 +145,7 @@ Commit conventions:
 
 ## 6. Automated tests
 
-- **Flutter tests:** 147 test files (2,053+ tests passing across 7 parallel CI shards, including `landscape_tabs_test.dart`,
+- **Flutter tests:** 151 test files (2,498 tests passing across 7 parallel CI shards, including `landscape_tabs_test.dart`,
   `e2e_simulation_test.dart`, and `cast_guide_test.dart`) + `golden_core_test.dart` (43 reference screens vs branch
   `goldens-ref`, 0.1% pixel tolerance). Re-run `Refresh goldens` after intentional visual changes.
 - **Android pure-Kotlin logic script:** `mobile/tool/test_android_logic.sh` (`BackupInbox`, `DriveRotation`,
@@ -131,7 +159,8 @@ Commit conventions:
 - **5-minute physical device smoke test for v2.1.0 (after building Alpha APK):**
   1. **Drive sync:** sign in, upload backup, verify Smart Merge without error.
   2. **Home-screen widgets:** place streak + word widgets, verify stepping and next-day rollover.
-  3. **Audio & offline ASR:** play a chapter dialogue (`voice-pack-v7` / `shadow-pack-v1`) + TTS fallback, test one
+  3. **Audio & offline ASR:** play a chapter dialogue line by line and whole, a BCT module, a Latihan bicara line and the listening part
+     of an HSK and a BCT simulation (all recorded, none of it tried on a phone yet; the screen must stay on during a paper) + TTS fallback, test one
      HSKK/Tiru mic turn with `int8` ASR & verify recognizer ding stays muted.
   4. **Landscape & feel:** rotate phone on Tests/HSKK/Soul Sea to confirm clean tab bar clearance, check smooth scroll
      and R8 release stability.

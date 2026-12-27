@@ -30,7 +30,8 @@ gives `shadow-pack-v1.zip` (index.json + clips/, 954 of 960 clips, 8.7 MB). Six 
 after five takes are left out, so the phone's voice says them: sh1-34-01, sh2-20-02, sh3-03-07, sh3-04-05,
 sh3-17-04, sh3-28-01. The zip and its SHA-256 are handed to Josh for the release; nobody has listened to the clips.
 
-27 Dec 2026: made again at 16 kbps as `shadow-pack-v2.zip` (same voices, same names).
+27 Dec 2026: made again at 16 kbps as `shadow-pack-v2.zip` (same voices, same names, all 960 clips), on the pre-release
+`voice-packs`.
 
 ## Suggested delivery (engineer's call)
 - A pack of its own: `shadow-pack-v1.zip`, release asset like voice-pack-v6; Play on-demand asset pack `:shadow_pack` (assets `shadow/`), the sideload APK carries it in assets, the same way as `voice_pack`.

@@ -916,7 +916,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   is an unnamed role `role:<hanzi>:<m|f>` with a voice outside the cast (`make_voice.py ROLE_VOICES`), shown by its
   hanzi and no picture (`castLabel`/`roleName`, lesson.json `talks`, `Lesson.talkWhoFor`). Clips are **not in git**: made with `make_voice.py --gen` (sherpa-onnx, read back by the zipformer, see
   its docstring), packed by `--zip` as `voice-pack-v8.zip`, which Josh
-  uploads as a release asset. The Latihan bicara lines have their own pack, `shadow-pack-v2.zip`
+  uploads to the pre-release `voice-packs` (a cloud session cannot upload a zip); to record only changed lines, rebuild the working
+  folders with `tool/voice_seed.py` first (steps: `HANDOVER.md` section 5). The Latihan bicara lines have their own pack, `shadow-pack-v2.zip`
   (`make_shadow_voice.py`, named by the line's `clip` in `content/shadow/shadow.json`, `<talk>-<nn>`), and the
   simulations' listening part (HSK 1–6, BCT A and B) `mock-pack-v1.zip` (`make_mock_voice.py`, list in
   `content/mock/clips.tsv`): a clip's name is a hash of its words (`VoicePack.paperClip`), so after editing a heard
