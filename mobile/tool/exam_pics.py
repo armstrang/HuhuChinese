@@ -432,9 +432,9 @@ def _shoot(jobs, w, h, full=False):
 
 def render(todo):
     """draws [todo] into assets/scenes (WebP, opaque: the app rounds the corners)"""
-    from PIL import Image
     if not todo:
-        return 0
+        return 0  # (a build finds every picture drawn: it needs no Pillow and no browser, and CI has no Pillow)
+    from PIL import Image
     os.makedirs(OUT, exist_ok=True)
     with tempfile.TemporaryDirectory() as d:
         _shoot([(os.path.join(d, n + '.png'), svg(n)) for n in todo], SIZE, SIZE)
