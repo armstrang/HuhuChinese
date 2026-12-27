@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/icons.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/stage.dart' show stagePrepare;
@@ -15,7 +14,6 @@ import 'screens_test.dart' show bootApp, loadFonts, sample;
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     splashOn = false;
     await loadFonts();
   });

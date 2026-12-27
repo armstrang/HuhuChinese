@@ -19,7 +19,6 @@ class SkyPal {
   final Color goldBar; // gold for progress (bars, stage), not for text
   final Color lav, lavInk, mint, mintInk, pea, peaInk, skyt, skytInk; // the pastel tiles
   final Color navBg; // the floating layers (tab bar, sheets) over their blur
-  final Color shadow; // the coloured shadow of paper cards
   final Color okBg, badBg;
   final Color outer;
 
@@ -65,7 +64,6 @@ class SkyPal {
     required this.skyt,
     required this.skytInk,
     required this.navBg,
-    required this.shadow,
     required this.okBg,
     required this.badBg,
     required this.outer,
@@ -106,7 +104,6 @@ class SkyPal {
     skyt: skyt,
     skytInk: skytInk,
     navBg: navBg,
-    shadow: shadow,
     okBg: okBg ?? this.okBg,
     badBg: badBg ?? this.badBg,
     outer: outer,
@@ -146,7 +143,6 @@ class SkyPal {
     skyt: Color(0xFFE1EAF6),
     skytInk: Color(0xFF2E5C93),
     navBg: Color(0xFFFFFDFB),
-    shadow: Color(0x00000000),
     okBg: Color(0xFFE7F4EE),
     badBg: Color(0xFFFBE4DC),
     outer: Color(0xFFE7E1DC),
@@ -185,7 +181,6 @@ class SkyPal {
     skyt: Color(0xFFE1EAF6),
     skytInk: Color(0xFF2E5C93),
     navBg: Color(0xFFFFFFFF),
-    shadow: Color(0x00000000),
     okBg: Color(0xFFE7F4EE),
     badBg: Color(0xFFFBE4DC),
     outer: Color(0xFFDFE2EA),
@@ -224,7 +219,6 @@ class SkyPal {
     skyt: Color(0xFF1B2B3E),
     skytInk: Color(0xFF9EC4F2),
     navBg: Color(0xFF221D29),
-    shadow: Color(0x00000000),
     okBg: Color(0xFF1E3A33),
     badBg: Color(0xFF3D2621),
     outer: Color(0xFF0C0A0F),
@@ -264,7 +258,6 @@ class SkyPal {
     skyt: Color(0xFFDCE9F7),
     skytInk: Color(0xFF2F5F95),
     navBg: Color(0xFFFFFFFF),
-    shadow: Color(0x00000000),
     okBg: Color(0xFFE7F4EE),
     badBg: Color(0xFFFDE3D6),
     outer: Color(0xFFD9E4E0),
@@ -304,7 +297,6 @@ class SkyPal {
     skyt: Color(0xFF1B2B3E),
     skytInk: Color(0xFF9EC4F2),
     navBg: Color(0xFF18221F),
-    shadow: Color(0x00000000),
     okBg: Color(0xFF1E3A33),
     badBg: Color(0xFF3D2621),
     outer: Color(0xFF070C0B),

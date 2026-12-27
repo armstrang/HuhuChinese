@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/talk/dialog.dart' show lateDelivery;
 import 'package:xueci/ui/bct_study.dart' show bctStudySeed;
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/word_ui.dart' show BigMic;
 import 'package:xueci/ui/talk.dart'
@@ -83,7 +82,6 @@ Future<void> _shot(
 void main() {
   final on = Platform.environment['STORE'] == '1';
   setUpAll(() async {
-    noBlur = false;
     await loadFonts();
   });
   for (final (d, lang) in [

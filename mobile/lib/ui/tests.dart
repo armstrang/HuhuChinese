@@ -9,7 +9,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'motion.dart' show calmOf;
+import 'motion.dart' show Enter, calmOf;
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/runner.dart';
@@ -20,14 +20,14 @@ import '../i18n/l10.dart';
 import '../data/words.dart' show Word;
 import 'calm_kit.dart';
 import 'donate.dart';
-import 'exam.dart' show strikeIcon, strikeName;
-import 'flat.dart' show FlatIcon;
+import 'exam.dart' show BreakParts, Capital, openBreakTab, strikeIcon, strikeName;
+import 'flat.dart' show FI, FlatIcon, Pig;
 import 'focus.dart';
 import 'gate_rite.dart';
 import 'goal.dart';
 import 'glass.dart';
 import 'icons.dart';
-import 'kit.dart' show FillBar, Hit48, Paper;
+import 'kit.dart' show FillBar, GoBtn, Hit48, Paper;
 import 'realm.dart';
 import 'syllabus_screen.dart' show launchSyllabusNextStep;
 import 'sheet.dart';
@@ -37,8 +37,9 @@ import 'theme.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
 import 'keyboard.dart';
-import 'level_end.dart' show levelEnd;
-import 'live.dart' show HiddenWhileAsked, LiveFit, liveWidth, testHidden;
+import 'lesson/motion_fx.dart' show Confetti;
+import 'level_end.dart' show levelEnd, strengthenLevel;
+import 'live.dart' show HiddenWhileAsked, LiveFit, askStop, liveWidth, testHidden;
 
 PtState? _pt;
 Item? _ptIt;
@@ -139,29 +140,42 @@ void btJump(String strike) {
 }
 
 // ---------------------------------------------------------------- shared pieces
-class _Page extends StatelessWidget {
-  final String title;
-  final List<Widget> children;
-  final ScrollController? scroll;
-  const _Page({required this.title, required this.children, this.scroll});
+/// a test that cannot be taken now: one large line, why in a few words, what can be done instead, and under it what the
+/// next breakthrough asks
+class _Closed extends StatelessWidget {
+  final String title, say, sub, go;
+  final String? over;
+  final Widget? more;
+  final VoidCallback onGo;
+  const _Closed({required this.title, required this.say, required this.sub, required this.go, required this.onGo, this.over, this.more});
   @override
-  Widget build(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context);
-    return SingleChildScrollView(
-      controller: scroll,
-      padding: EdgeInsets.fromLTRB(16, pad.top + 10, 16, pad.bottom + 24),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [Capsule(title: title), const SizedBox(height: 12), ...children],
-          ),
+  Widget build(BuildContext context) => CalmPage(
+    title: title,
+    bottom: BottomAct(label: go, onTap: onGo),
+    children: [
+      Ground(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [SkySay(say, over: over, sub: sub), if (more != null) ...[const SizedBox(height: 12), more!]],
         ),
       ),
-    );
-  }
+      // what waits then
+      const BreakParts(),
+    ],
+  );
 }
+
+/// this week's test is used: the day of the next one, and practice until then
+Widget _weekly(String title) => _Closed(
+  title: title,
+  over: app.flat.nextTest,
+  say: app.dateS(app.tDate(app.lm.nextTestAt())),
+  sub: app.flat.whyWeekly,
+  go: app.dna.dailyT,
+  onGo: _practise,
+);
+
+void _practise() => app.startSession(app.memo('plan', () => app.lm.plan()).status == 'done');
 
 /// a question of a test: its title, where it stands and its clock on top, the question fills the rest
 class _QPage extends StatelessWidget {
@@ -202,29 +216,6 @@ class _QPage extends StatelessWidget {
   );
 }
 
-class _Card extends StatelessWidget {
-  final List<Widget> children;
-  const _Card(this.children);
-  @override
-  Widget build(BuildContext context) => Glass(
-    solid: true,
-    radius: 30,
-    padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
-    child: Column(children: children),
-  );
-}
-
-Widget _big(BuildContext context, String hz, {Color? c}) => Padding(
-  padding: const EdgeInsets.only(bottom: 4),
-  child: Text(hz, style: F.s(60, w: FontWeight.w900, family: F.hz, c: c ?? Th.of(context).p.t(5), h: 1.1)),
-);
-Widget _h3(BuildContext context, String s) => Padding(
-  padding: const EdgeInsets.only(top: 4, bottom: 8),
-  child: Semantics(
-    header: true,
-    child: Text(s, textAlign: TextAlign.center, style: F.s(19, w: FontWeight.w800, c: Th.pal(context).fg, h: 1.3)),
-  ),
-);
 /// a note: a short line sits centred, a paragraph reads from the left (centred lines are hard to follow)
 Widget _note(BuildContext context, String s, {TextAlign? align}) => Padding(
   padding: const EdgeInsets.symmetric(vertical: 6),
@@ -257,19 +248,6 @@ Widget _head(BuildContext context, int i, int n) {
       ],
     ),
   );
-}
-
-/// the screen a test shows while this week's test is used
-Widget lockedCard(BuildContext context) {
-  final t = app.t;
-  return _Card([
-    _big(context, '静'),
-    _h3(context, t.testLocked),
-    _note(context, t.testNext(app.dateS(app.tDate(app.lm.nextTestAt())))),
-    _note(context, t.testWhy),
-    const SizedBox(height: 12),
-    MainBtn(t.sumHome, wide: true, onTap: () => app.go('home')),
-  ]);
 }
 
 /// a question card: the prompt, the options (or the typing box, or the pieces of a sentence), "Don't know".
@@ -345,7 +323,7 @@ class _QCardState extends State<_QCard> {
         margin: const EdgeInsets.symmetric(horizontal: 3),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(color: on ? p.pick : p.sunk, borderRadius: BorderRadius.circular(99)),
-        child: Text(s, style: F.s(11.5, w: FontWeight.w800, c: on ? p.onPick : p.soft)),
+        child: Text(s, style: F.s(14, w: FontWeight.w800, c: on ? p.onPick : p.soft)),
       );
       c.add(
         Padding(
@@ -395,12 +373,7 @@ class _QCardState extends State<_QCard> {
               ),
             ),
             const SizedBox(width: 8),
-            MainBtn(
-              it.q == 'pm' ? t.ptNext : t.pyCheck,
-              onTap: busy ? null : _submit,
-              radius: 14,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            ),
+            GoBtn(label: it.q == 'pm' ? t.ptNext : t.pyCheck, short: true, onTap: busy ? null : _submit),
           ],
         ),
         Padding(padding: const EdgeInsets.fromLTRB(2, 6, 2, 0), child: Rich(t.pyHelp, style: F.s(13.5, c: p.soft, h: 1.45))),
@@ -485,27 +458,9 @@ void _confirmLeaveTest(BuildContext context, {void Function(bool leave)? onDone}
   _leavingTest = true;
   testHidden.value = true;
   final t = app.t;
-  final p = Th.themePal(context);
-  openSheet<bool>(
-    context,
-    (c) => SheetBody(
-      title: t.testLeaveT,
-      children: [
-        Text(t.testLeaveD, style: F.s(14, c: p.soft, h: 1.45)),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: GhostBtn(t.testLeaveStay, wide: true, onTap: () => Navigator.of(c).pop(false))),
-            const SizedBox(width: 10),
-            Expanded(child: MainBtn(t.testLeaveGo, wide: true, color: p.bad, onTap: () => Navigator.of(c).pop(true))),
-          ],
-        ),
-      ],
-    ),
-  ).then((leave) {
+  askStop(context, title: t.testLeaveT, body: t.testLeaveD, stay: t.testLeaveStay, go: t.testLeaveGo).then((go) {
     _leavingTest = false;
     testHidden.value = false;
-    final go = leave == true;
     onDone?.call(go);
     if (go) app.go('home');
   });
@@ -704,7 +659,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
         ),
         if (r.lvN.any((n) => n > 0))
           Paper(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Column(
               children: [
                 for (var l = 1; l <= r.lvN.length; l++)
@@ -719,18 +674,24 @@ class _PlacementScreenState extends State<PlacementScreen> {
                             Expanded(
                               child: FillBar(
                                 value: r.lvOk[l - 1] / r.lvN[l - 1],
-                                color: l <= r.m ? p.good : p.sky.primary,
                                 height: 8,
                               ),
                             ),
                             const SizedBox(width: 14),
                             ConstrainedBox(
-                              constraints: const BoxConstraints(minWidth: 52),
+                              constraints: const BoxConstraints(minWidth: 44),
                               child: Text(
-                                '${r.lvOk[l - 1]}/${r.lvN[l - 1]}${l <= r.m ? ' ✓' : ''}',
+                                '${r.lvOk[l - 1]}/${r.lvN[l - 1]}',
                                 textAlign: TextAlign.right,
                                 style: F.s(16, c: p.fg, feat: F.tab),
                               ),
+                            ),
+                            // the bars show how far, the tick what is known (the place is kept, so the numbers line up)
+                            SizedBox(
+                              width: 24,
+                              child: l <= r.m
+                                  ? Align(alignment: Alignment.centerRight, child: Icon2(I.check, size: 16, color: p.good, width: 3))
+                                  : null,
                             ),
                           ],
                         ),
@@ -760,22 +721,13 @@ class _PlacementScreenState extends State<PlacementScreen> {
     _own();
     final t = app.t;
     final lm = app.lm;
-    List<Widget> body;
     if (_ptRes != null) return _placed(context, _ptRes!);
     if (_pt == null) {
       final o = _way();
       if (o == 'wait') {
-        body = [lockedCard(context)];
+        return _weekly(t.ptT);
       } else if (o == null) {
-        body = [
-          _Card([
-            _big(context, '门'),
-            _h3(context, t.ptClosedT),
-            _note(context, t.ptClosed),
-            const SizedBox(height: 12),
-            MainBtn(t.sumHome, wide: true, onTap: () => app.go('home')),
-          ]),
-        ];
+        return _Closed(title: t.ptT, say: t.ptClosedT, sub: t.ptClosed, go: app.flat.seeBreak, onGo: openBreakTab);
       } else {
         final d = app.dna;
         final jump = o == 'jump';
@@ -788,7 +740,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
               CalmRow(han: '选', title: d.ptPick, sub: d.ptPickD),
               if (app.ttsOK) CalmRow(han: '听', title: d.ptEar),
               CalmRow(icon: strikeIcon('yi'), title: d.ptType),
-            ], indent: true),
+            ]),
             const SizedBox(height: 14),
             _quiet(context, d.ptClock),
             if (!app.ttsOK) _quiet(context, t.ptNoTts),
@@ -836,7 +788,6 @@ class _PlacementScreenState extends State<PlacementScreen> {
         ),
       );
     }
-    return _Page(title: t.ptT, children: body);
   }
 }
 
@@ -1043,17 +994,10 @@ class _TribScreenState extends State<TribScreen> {
   @override
   Widget build(BuildContext context) {
     _own();
-    final t = app.t;
     return Stack(
       fit: StackFit.expand,
       children: [
-        _btRes != null && !_btRes!.pass
-            ? _failed(context, _btRes!)
-            : _btRes == null && _bt == null && app.lm.btOpen() && app.lm.canTest()
-            ? _opening(context)
-            : _btRes == null && _bt != null && _bt!.i < _bt!.items.length
-            ? _question(context)
-            : _Page(title: t.btT, scroll: _scroll, children: _body(context)),
+        _page(context),
         const Positioned.fill(child: BoltLayer()),
       ],
     );
@@ -1081,7 +1025,7 @@ class _TribScreenState extends State<TribScreen> {
               title: strikeName(s.k),
               sub: s.timed ? '${d.qs(s.n)}, ${t.strikeTime(LM.limitOf(l))}' : d.qs(s.n),
             ),
-        ], indent: true),
+        ]),
         const SizedBox(height: 14),
         if (!app.ttsOK) _quiet(context, t.strikeNoTts),
         _quiet(context, '${d.oneAWeek} ${d.endScore}'),
@@ -1089,30 +1033,34 @@ class _TribScreenState extends State<TribScreen> {
     );
   }
 
-  List<Widget> _body(BuildContext context) {
-    final t = app.t;
+  Widget _page(BuildContext context) {
+    final t = app.t, f = app.flat;
     final lm = app.lm;
-    final r = lm.realm();
-    if (_btRes != null) return [_result(context, _btRes!)];
-    if (_bt == null) {
-      if (!lm.btOpen()) {
-        return [
-          _Card([
-            RealmHead(r),
-            RealmBar(title: t.progT, stage: true),
-            _note(context, app.memo('stability', lm.stability).ok ? t.btNotOpen : t.btUnstable),
-            const SizedBox(height: 12),
-            MainBtn(t.sumHome, wide: true, onTap: () => app.go('home')),
-          ]),
-        ];
-      }
-      if (!lm.canTest()) return [lockedCard(context)];
-      return const [];
+    final res = _btRes, st = _bt;
+    if (res != null) return res.pass ? _passed(context, res) : _failed(context, res);
+    if (st != null) {
+      if (st.i < st.items.length) return _question(context);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _bt != null && _btRes == null) _done();
+      });
+      return const SizedBox.shrink();
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _bt != null && _btRes == null) _done();
-    });
-    return const [];
+    if (lm.btOpen()) return lm.canTest() ? _opening(context) : _weekly(t.btT);
+    // not open: the realm rests on words that fade, or its own level is not solid enough yet
+    if (!app.memo('stability', lm.stability).ok) {
+      return _Closed(title: t.btT, say: f.shaky, sub: f.shakyD, go: t.stabGo, onGo: stabRun);
+    }
+    final r = lm.realm();
+    final l = r < 1 ? 1 : lm.realmLevel(r);
+    return _Closed(
+      title: t.btT,
+      say: '${r < 1 ? 0 : app.realmPct(r)}%',
+      over: f.ability(l),
+      sub: f.upAt(null),
+      more: CutBar(value: r < 1 ? 0 : app.realmPct(r) / 100, cut: .8, color: cream),
+      go: app.dna.strengthen(l),
+      onGo: () => strengthenLevel(l),
+    );
   }
 
   Widget _question(BuildContext context) {
@@ -1208,77 +1156,56 @@ class _TribScreenState extends State<TribScreen> {
     );
   }
 
-  Widget _result(BuildContext context, TribResult x) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
+  /// one part of the test: its icon, its name, how many were right
+  CalmRow _part(StrikeRes s) => CalmRow(icon: strikeIcon(s.k), title: strikeName(s.k), end: s.skipped ? app.t.strikeSkip : '${s.right}/${s.n}');
+
+  /// through: the new realm with its seal on the ground, how each part went, what comes next
+  Widget _passed(BuildContext context, TribResult x) {
+    final t = app.t, d = app.dna;
     final to = x.makeup ? 7 : x.r;
-    final rows = Column(
+    final snap = SyllabusEngine.activeSnapshot(app);
+    final end = snap.levelDone ? levelEnd() : null;
+    void next() => end != null ? end.go() : launchSyllabusNextStep(context);
+    // "High-grade foundation: almost flawless." = a name and what it says
+    final grade = x.grade > 0 ? L10.text(t.gradeM[x.grade]).split(': ') : const <String>[];
+    return Stack(
       children: [
-        // each strike: its name and score on one line, the bar under them at full width (no squeezed label)
-        for (final s in x.strikes)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(strikeName(s.k), style: F.s(16, w: FontWeight.w600, c: !s.skipped && !s.pass ? p.bad : p.fg)),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      s.skipped ? t.strikeSkip : '${s.right}/${s.n}',
-                      style: F.s(14, w: FontWeight.w800, c: !s.skipped && !s.pass ? p.bad : p.fg, feat: F.tab),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
-                  child: Container(
-                    height: 6,
-                    color: p.sunk,
-                    alignment: Alignment.centerLeft,
-                    child: FractionallySizedBox(
-                      widthFactor: (s.skipped || s.n == 0 ? 0 : s.right / s.n).clamp(0, 1).toDouble(),
-                      heightFactor: 1,
-                      child: ColoredBox(color: s.skipped ? p.mute : (s.pass ? p.good : p.bad)),
-                    ),
-                  ),
-                ),
-              ],
+        CalmPage(
+          title: t.btT,
+          controller: _scroll,
+          onBack: () => app.go('home'),
+          bottom: x.gate
+              ? BottomAct(label: t.gateGo, onTap: () => openGate(context, true))
+              : BottomAct(label: end?.cta ?? d.startLearning, onTap: next, link: t.shareL, onLink: () => app.openShare?.call(context)),
+          children: [
+            SkySay(
+              L10.text(t.realmM[to]),
+              over: x.makeup ? d.makeupT : t.btPassT,
+              sub: '${app.realmHSK(to)}, ${app.flat.rightOf(x.right, x.n)}',
+              seal: Enter(ms: MD.slow, scale: 1.3, child: RealmMark(app.rn[to])),
             ),
-          ),
+            CalmList([
+              if (grade.length > 1) CalmRow(icon: (FI.gem, Pig.az), title: grade.first, sub: grade.skip(1).join(': ').capital),
+              for (final s in x.strikes) _part(s),
+            ]),
+            if (!x.gate)
+              LaoshiAdvice(
+                head: d.hereOrder,
+                items: [
+                  (
+                    han: end != null ? '劫' : '课',
+                    title: end?.title ?? '${snap.chapterTag} · ${snap.chapterTitle}',
+                    sub: end?.line ?? '',
+                    onTap: next,
+                  ),
+                ],
+              ),
+            if (!x.gate && !x.makeup) ...[const SizedBox(height: 12), DonateAsk(to)],
+          ],
+        ),
+        const Positioned(left: 0, right: 0, top: 0, height: 420, child: IgnorePointer(child: Confetti(count: Confetti.lessonPieces, seed: 11))),
       ],
     );
-    return _Card([
-        Text('${x.makeup ? '补劫' : '突破'} · ${t.btPassT}', style: F.s(14, w: FontWeight.w800, c: p.soft)),
-        const SizedBox(height: 6),
-        RealmHead(to, big: true),
-        if (x.grade > 0) BigGrade(x.grade, to),
-        if (x.grade > 0) _note(context, L10.text(t.gradeM[x.grade])),
-        _note(context, t.btPass(app.rn[to], L10.text(t.realmM[to]))),
-        _note(context, t.btScore(x.right, x.n)),
-        rows,
-        TextButton(
-          onPressed: () => app.openShare?.call(context),
-          child: Text('${t.shareGo} · ${t.shareT} ›', style: F.s(12.5, w: FontWeight.w800, c: th.acc)),
-        ),
-        const SizedBox(height: 6),
-        if (!x.gate && !x.makeup) DonateAsk(to),
-        if (x.gate)
-          MainBtn(t.gateGo, wide: true, onTap: () => openGate(context, true))
-        else
-          Row(
-            children: [
-              Expanded(child: GhostBtn(t.sumHome, wide: true, onTap: () => app.go('home'))),
-              const SizedBox(width: 10),
-              Expanded(child: MainBtn(t.soulGo, wide: true, onTap: () => app.go('soul'))),
-            ],
-          ),
-      ]);
   }
 
   bool _others = false;
@@ -1291,8 +1218,6 @@ class _TribScreenState extends State<TribScreen> {
     final held = x.strikes.where((s) => !s.pass && !s.skipped).toList();
     final others = x.strikes.where((s) => s.pass || s.skipped).toList();
     final weak = x.weak.take(12).toList();
-    CalmRow row(String hz, String k, bool skipped, int right, int n) =>
-        CalmRow(icon: strikeIcon(k), title: strikeName(k), end: skipped ? t.strikeSkip : '$right/$n');
     return CalmPage(
       title: t.btT,
       controller: _scroll,
@@ -1328,12 +1253,12 @@ class _TribScreenState extends State<TribScreen> {
         if (held.isNotEmpty) ...[
           CalmH(d.heldBack),
           CalmList([
-            for (final s in held) row(s.hz, s.k, s.skipped, s.right, s.n),
+            for (final s in held) _part(s),
             if (others.isNotEmpty)
               CalmRow(title: d.othersOk(others.length), open: _others, onTap: () => setState(() => _others = !_others)),
             if (_others)
-              for (final s in others) row(s.hz, s.k, s.skipped, s.right, s.n),
-          ], indent: true),
+              for (final s in others) _part(s),
+          ]),
         ],
         if (weak.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -1344,7 +1269,7 @@ class _TribScreenState extends State<TribScreen> {
               scale: .985,
               label: '${d.wordsToTrain(weak.length)}: ${weak.map((w) => w.h).join(', ')}',
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 16, 18),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -1358,7 +1283,7 @@ class _TribScreenState extends State<TribScreen> {
                     Text(
                       weak.map((w) => w.h).join('   '),
                       locale: const Locale('zh', 'CN'),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: F.s(25, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.35),
                     ),
@@ -1386,40 +1311,6 @@ class _TribScreenState extends State<TribScreen> {
       ],
     ),
   );
-}
-
-/// the foundation's quality after a breakthrough: 上品筑基 shàngpǐn zhùjī
-class BigGrade extends StatelessWidget {
-  final int g, r;
-  const BigGrade(this.g, this.r, {super.key});
-  static const gpy = ['', 'xiàpǐn', 'zhōngpǐn', 'shàngpǐn', 'wánměi'];
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    final gc = switch (g) {
-      2 => p.l(3),
-      3 => p.l(5),
-      4 => p.gold,
-      _ => p.mute,
-    };
-    return Container(
-      margin: const EdgeInsets.only(top: 6, bottom: 2),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-      decoration: BoxDecoration(
-        color: gc.withValues(alpha: .10),
-        border: Border.all(color: gc, width: 1.5),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: sh(g == 4 ? [BoxShadow(color: p.gold.withValues(alpha: .18), spreadRadius: 3)] : null),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('${LMNames.grades[g]}${app.rn[r]}', style: F.s(24, w: FontWeight.w900, family: F.hz, c: gc, ls: 1)),
-          Text('${gpy[g]} ${app.rpy[r]}', style: F.s(11.5, c: p.soft)),
-        ],
-      ),
-    );
-  }
 }
 
 // ---------------------------------------------------------------- the gate

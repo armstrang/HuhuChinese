@@ -18,7 +18,6 @@ import 'kit.dart';
 import 'splash.dart' show Rise;
 import 'syllabus_screen.dart' show SyllabusSoulCard;
 import 'theme.dart';
-import 'widgets.dart';
 import 'niaga.dart';
 import 'word_city.dart';
 
@@ -86,84 +85,6 @@ class RankSeal extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// the progress bar of a rank: four segments (awal, tengah, akhir, penuh)
-class _Segs extends StatelessWidget {
-  final double prog;
-  final Color col;
-  const _Segs({required this.prog, required this.col});
-  @override
-  Widget build(BuildContext context) {
-    const cuts = [0.0, .25, .5, .8];
-    const ends = [.25, .5, .8, 1.0];
-    return Row(
-      children: [
-        for (var i = 0; i < 4; i++) ...[
-          if (i > 0) const SizedBox(width: 4),
-          Expanded(
-            flex: ((ends[i] - cuts[i]) * 100).round(),
-            child: StackBar([(((prog - cuts[i]) / (ends[i] - cuts[i])).clamp(0.0, 1.0), col)], height: 7),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// the rank card on the BCT home: the seal, the rank, the stage and what is missing for the next one
-class BctRankCard extends StatelessWidget {
-  const BctRankCard({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final t = app.t;
-    final i = app.bctInfo;
-    final next = i.rank + 1;
-    final String line;
-    if (i.top) {
-      line = t.brTop;
-    } else if (i.waitExam) {
-      line = t.brExam(i.examBook.toUpperCase());
-    } else {
-      line = t.brWords(app.fmt(i.solid), app.fmt(BctRank.thr[next]));
-    }
-    return Press(
-      onTap: () => app.go('bctstats'),
-      label: '${t.brTitle}: ${rankMeaning(i.rank)}, ${stageName(i.stage)}. $line',
-      child: Glass(
-        radius: 24,
-        padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            RankSeal(rank: i.rank),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: rankMeaning(i.rank), style: F.s(18, w: FontWeight.w800, c: p.fg)),
-                        TextSpan(text: '  ${stageName(i.stage)}', style: F.s(13.5, w: FontWeight.w700, c: p.soft)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  _Segs(prog: i.prog, col: p.bctAccent),
-                  const SizedBox(height: 8),
-                  Text(line, style: F.s(12.5, c: p.soft, h: 1.35)),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -262,11 +183,9 @@ class _BctStatsState extends State<BctStatsScreen> {
                                     Icon2(I.chevRight, size: 20, color: ink.fg, width: 2.6),
                                   ],
                                 ),
-                                Text(
-                                  app.flat.rankOf(i.rank + 1, BctRank.names.length),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: F.s(16, c: ink.fg, h: 1.3),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(app.flat.rankOf(i.rank + 1, BctRank.names.length), maxLines: 1, style: F.s(16, c: ink.fg, h: 1.3)),
                                 ),
                               ],
                             ),
@@ -289,7 +208,7 @@ class _BctStatsState extends State<BctStatsScreen> {
                 Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                  decoration: BoxDecoration(color: p.sky.ground, borderRadius: BorderRadius.circular(20)),
+                  decoration: BoxDecoration(color: p.sky.ground, borderRadius: BorderRadius.circular(24)),
                   child: GroundZone(child: ground),
                 ),
               if (words != null) ...[const SizedBox(height: 4), words, const SizedBox(height: 14)],
@@ -317,7 +236,7 @@ class _BctStatsState extends State<BctStatsScreen> {
               ]),
               CalmH(t.bstBooks),
               Paper(
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -346,7 +265,7 @@ class _BctStatsState extends State<BctStatsScreen> {
             ],
           ),
         ),
-        FloatTitle(controller: _scroll, title: t.niagaT, onBack: () => app.go('home')),
+        FloatTitle(controller: _scroll, title: t.niagaT, onBack: () => app.go('home'), split: true),
       ],
     );
   }

@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/speech.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
@@ -37,7 +36,6 @@ Future<void> _shot(WidgetTester t, String path, {void Function()? before, void F
 void main() {
   final on = Platform.environment['STORE'] == '1';
   setUpAll(() async {
-    noBlur = false;
     await loadFonts();
   });
   for (final lang in ['id', 'en']) {

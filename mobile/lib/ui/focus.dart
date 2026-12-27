@@ -16,7 +16,7 @@ import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'live.dart' show lowRoom;
-import 'motion.dart' show calmOf, HopTarget;
+import 'motion.dart' show calmOf, HopTarget, fadeSwap;
 import 'stage.dart' show NoPager;
 import 'theme.dart';
 import 'widgets.dart';
@@ -124,13 +124,15 @@ class Capsule extends StatelessWidget {
                                 style: F.s(24, family: F.news, w: FontWeight.w500, c: pk.fg, ls: -.2, h: 1.15),
                               ),
                             ),
+                            // one line that gives way a little on a narrow phone; two with large text
                             if (sub != null)
-                              Text(
-                                sub!,
-                                maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.25 ? 2 : 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: F.s(14, c: pk.soft),
-                              ),
+                              MediaQuery.textScalerOf(context).scale(1) > 1.25
+                                  ? Text(sub!, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(14, c: pk.soft))
+                                  : FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(sub!, maxLines: 1, style: F.s(14, c: pk.soft)),
+                                    ),
                           ],
                         ),
                         ),
@@ -215,26 +217,6 @@ void backFrom(BuildContext context) {
   app.go(app.backTarget());
 }
 
-class CapBtn extends StatelessWidget {
-  final Widget child;
-  final VoidCallback onTap;
-  final String label;
-  const CapBtn({super.key, required this.child, required this.onTap, required this.label});
-  @override
-  Widget build(BuildContext context) => Press(
-    onTap: onTap,
-    scale: .95,
-    label: label,
-    child: Container(
-      height: 44,
-      constraints: const BoxConstraints(minWidth: 44),
-      padding: const EdgeInsets.symmetric(horizontal: 9),
-      alignment: Alignment.center,
-      child: child,
-    ),
-  );
-}
-
 /// a glass menu that drops from under the capsule
 Future<T?> openMenu<T>(BuildContext context, Widget Function(BuildContext) body, {double width = 440}) {
   final th = Th.of(context);
@@ -290,17 +272,12 @@ class _MenuBox extends StatelessWidget {
   const _MenuBox({required this.child});
   @override
   Widget build(BuildContext context) {
-    final th = Th.themeOf(context);
-    final r = BorderRadius.circular(22);
+    final r = BorderRadius.circular(18);
     return Glass(
       frost: true,
       borderRadius: r,
-      radius: 22,
+      radius: 18,
       padding: const EdgeInsets.all(6),
-      shadow: th.low
-          ? const []
-          : (sh(const [BoxShadow(color: Color.fromRGBO(22, 26, 34, .28), offset: Offset(0, 18), blurRadius: 50)]) ??
-                const []),
       child: child,
     );
   }
@@ -804,13 +781,10 @@ class _ListScreenState extends State<ListScreen> {
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.only(top: 16),
-                    child: GhostBtn(
-                      t.more((total - app.shown).clamp(0, 60)),
-                      onTap: () {
+                    child: Tonal(label: t.more((total - app.shown).clamp(0, 60)), onTap: () {
                         app.shown += 60;
                         app.changed();
-                      },
-                    ),
+                      }),
                   ),
                 ),
               ),
@@ -1015,46 +989,6 @@ class _Foot extends StatelessWidget {
   }
 }
 
-/// a run of word chips (summary, test results)
-class WordChips extends StatelessWidget {
-  final List<Word> words;
-  const WordChips(this.words, {super.key});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (final d in words)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-            decoration: BoxDecoration(color: p.fgA(.06), borderRadius: BorderRadius.circular(999)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Hz(d, size: 16, weight: FontWeight.w900, family: F.hz),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    app.m1(d),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: F.s(12.5, c: p.fg),
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-String langLabel(String l) => L10.text(app.texts[l]!.name);
-
 /// iOS: once the large title has scrolled away, a small title fades in on a bar at the top (with the back
 /// chevron); avoids Opacity over BackdropFilter by only engaging blur once fully opaque
 /// v14 folding title: the large title folds away as its page scrolls (a little smaller, fading, sinking into the
@@ -1102,9 +1036,13 @@ class FloatTitle extends StatelessWidget {
   final ScrollController controller;
   final String title;
   final VoidCallback? onBack;
-  const FloatTitle({super.key, required this.controller, required this.title, this.onBack});
+
+  /// the page stands in two halves on a phone lying down: its own title stays in sight there
+  final bool split;
+  const FloatTitle({super.key, required this.controller, required this.title, this.onBack, this.split = false});
   @override
   Widget build(BuildContext context) {
+    if (split && lowRoom(context)) return const SizedBox.shrink();
     final p = Th.themePal(context);
     final top = MediaQuery.paddingOf(context).top;
     return Positioned(
@@ -1116,57 +1054,53 @@ class FloatTitle extends StatelessWidget {
           listenable: controller,
           builder: (c, _) {
             final off = controller.hasClients && controller.positions.length == 1 ? controller.offset : 0.0;
-            final k = ((off - 40) / 24).clamp(0.0, 1.0);
-            if (k <= 0.01) return const SizedBox.shrink();
-            final fg = p.fg.withValues(alpha: k);
-            final row = SizedBox(
-              height: top + 48,
-              child: Padding(
-                padding: EdgeInsets.only(top: top),
-                child: Row(
-                  children: [
-                    Press(
-                      onTap: onBack ?? () => backFrom(context),
-                      scale: .9,
-                      label: app.t.back,
-                      child: SizedBox(
-                        width: 52,
-                        height: 48,
-                        child: Center(child: Icon2(I.back, size: 22, color: fg, width: 2.4)),
-                      ),
-                    ),
-                    Expanded(
-                      child: Transform.translate(
-                        offset: Offset(0, 8 * (1 - k)),
-                        child: Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: F.s(18, family: F.news, w: FontWeight.w500, c: fg),
+            // there or not there: a page that stops in between never keeps a half faded title over its words
+            final on = off > 56;
+            return IgnorePointer(
+              ignoring: !on,
+              child: AnimatedSwitcher(
+                transitionBuilder: fadeSwap,
+                duration: motion(context, MD.fast),
+                child: !on
+                    ? const SizedBox.shrink()
+                    : Glass(
+                        key: const ValueKey('float'),
+                        frost: true,
+                        radius: 0,
+                        borderRadius: BorderRadius.zero,
+                        rim: false,
+                        child: SizedBox(
+                          height: top + 48,
+                          child: Padding(
+                            padding: EdgeInsets.only(top: top),
+                            child: Row(
+                              children: [
+                                Press(
+                                  onTap: onBack ?? () => backFrom(context),
+                                  scale: .9,
+                                  label: app.t.back,
+                                  child: SizedBox(
+                                    width: 52,
+                                    height: 48,
+                                    child: Center(child: Icon2(I.back, size: 22, color: p.fg, width: 2.4)),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    title,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: F.s(18, family: F.news, w: FontWeight.w500, c: p.fg),
+                                  ),
+                                ),
+                                const SizedBox(width: 52),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 52),
-                  ],
-                ),
               ),
-            );
-            return IgnorePointer(
-              ignoring: k < .5,
-              child: k >= .99
-                  ? Glass(
-                      frost: true,
-                      radius: 0,
-                      borderRadius: BorderRadius.zero,
-                      rim: false,
-                      shadow: const [],
-                      child: row,
-                    )
-                  : DecoratedBox(
-                      decoration: BoxDecoration(color: p.surface.withValues(alpha: (p.dark ? .86 : .9) * k)),
-                      child: row,
-                    ),
             );
           },
         ),

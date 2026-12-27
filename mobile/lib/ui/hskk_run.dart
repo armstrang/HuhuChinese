@@ -368,27 +368,15 @@ class _HkRunState extends State<HkRunScreen> {
     _playingTts = false;
     app.stopSpeaking();
     final t = app.t;
-    bool? yes;
+    var yes = false;
     try {
-      yes = await openSheet<bool>(
-        context,
-        (c) => SheetBody(
-          title: t.hkMockTitle,
-          children: [
-            Lead(t.hkLeave),
-            const SizedBox(height: 6),
-            MainBtn(t.hkLeaveYes, big: true, wide: true, onTap: () => Navigator.of(c).pop(true)),
-            const SizedBox(height: 10),
-            GhostBtn(t.back, wide: true, onTap: () => Navigator.of(c).pop(false)),
-          ],
-        ),
-      );
+      yes = await askStop(context, title: t.testLeaveT, body: t.hkLeave, stay: t.testLeaveStay, go: t.testLeaveGo);
     } finally {
       _askingLeave = false;
       testHidden.value = false;
     }
     if (!mounted) return;
-    if (yes == true) {
+    if (yes) {
       _speakSeq++;
       app.stopSpeaking();
       app.go(app.hkFrom);
@@ -467,7 +455,7 @@ class _HkRunState extends State<HkRunScreen> {
       bottom: BottomAct(label: t.hkStart, onTap: tasks.isEmpty ? null : _startMock),
       children: [
         SkySay('${d.qs(hkMockN(run.lv))}\n${d.about(hkMockMin(run.lv))}', over: hkName(run.lv)),
-        CalmList([for (final (k, n) in hkPaper(run.lv)) CalmRow(han: _kindHan(k), title: hkKindName(k), sub: d.qs(n))], indent: true),
+        CalmList([for (final (k, n) in hkPaper(run.lv)) CalmRow(han: _kindHan(k), title: hkKindName(k), sub: d.qs(n))]),
         if (SpeechSetup.missing(tts: true)) ...[CalmH(d.prepT), const SpeechSetup(tts: true)],
         const SizedBox(height: 16),
         Padding(
@@ -503,7 +491,7 @@ class _HkRunState extends State<HkRunScreen> {
         const SizedBox(height: 14),
         Text(how, textAlign: TextAlign.center, style: F.s(16, c: p.fg, h: 1.45)),
       ],
-      bottom: MainBtn(t.next, big: true, wide: true, onTap: _enter),
+      bottom: GoBtn(label: t.next, wide: true, onTap: _enter),
     );
   }
 
@@ -545,20 +533,9 @@ class _HkRunState extends State<HkRunScreen> {
                   ),
                 ),
                 if (!run.mock && ph != _Ph.speak) ...[
-                  GhostBtn(
-                    t.hkSlow,
-                    fontSize: 13,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    onTap: canPlay ? () => _play(slow: true) : null,
-                  ),
+                  Tonal(label: t.hkSlow, onTap: canPlay ? () => _play(slow: true) : null),
                   const SizedBox(width: 8),
-                  GhostBtn(
-                    t.hkPlay,
-                    fontSize: 13,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    lead: Icon2(I.speaker, size: 15, color: p.fg),
-                    onTap: canPlay ? () => _play() : null,
-                  ),
+                  Tonal(label: t.hkPlay, lead: Icon2(I.speaker, size: 15, color: p.fg), onTap: canPlay ? () => _play() : null),
                 ],
               ],
             ),
@@ -602,7 +579,7 @@ class _HkRunState extends State<HkRunScreen> {
                             aspectRatio: 1,
                             child: Container(
                               padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: p.line)),
+                              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: p.line)),
                               child: SceneImg(x, say: true),
                             ),
                           ),
@@ -717,14 +694,14 @@ class _HkRunState extends State<HkRunScreen> {
     if (ph == _Ph.listen) {
       bottom = run.mock
           ? _Clock(label: t.hkPlay, leftV: _leftV, total: 0)
-          : MainBtn(t.hkSpeak, big: true, wide: true, icon: I.mic, onTap: _speak);
+          : GoBtn(label: t.hkSpeak, wide: true, icon: I.mic, onTap: _speak);
     } else if (ph == _Ph.prep) {
       bottom = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           _Clock(label: t.hkPrep, leftV: _leftV, total: total),
           const SizedBox(height: 10),
-          MainBtn(t.hkReady, big: true, wide: true, icon: I.mic, onTap: _speak),
+          GoBtn(label: t.hkReady, wide: true, icon: I.mic, onTap: _speak),
         ],
       );
     } else if (ph == _Ph.speak) {

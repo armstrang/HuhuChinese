@@ -85,7 +85,7 @@ class _FirstGoalPageState extends State<FirstGoalPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       decoration: BoxDecoration(
                         color: n == m ? Color.alphaBlend(th.acc.withValues(alpha: .12), p.surface) : p.surface,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(18),
                         border: Border.all(color: n == m ? th.acc : p.line, width: n == m ? 2 : 1.2),
                       ),
                       child: Row(
@@ -104,7 +104,7 @@ class _FirstGoalPageState extends State<FirstGoalPage> {
               if (app.canRemind) ...[
                 const SizedBox(height: 18),
                 Paper(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 12, 6),
+                  padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
                   child: Semantics(
                     toggled: remind,
                     child: Press(

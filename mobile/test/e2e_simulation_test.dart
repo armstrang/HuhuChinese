@@ -13,14 +13,12 @@ import 'package:xueci/app/backup.dart';
 import 'package:xueci/app/talk/nlu.dart';
 import 'package:xueci/app/voice_pack.dart';
 import 'package:xueci/engine/learn.dart' show Ans;
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 

@@ -77,7 +77,7 @@ class _InfoState extends State<_Info> {
     final cred = t.credit.split('{src}');
     Widget h3(String s) => Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: Semantics(header: true, child: Text(s, style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.25))),
+      child: Semantics(header: true, child: Text(s, style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.3))),
     );
     Widget isec(List<Widget> c) => Padding(
       padding: const EdgeInsets.only(top: 26),
@@ -92,7 +92,7 @@ class _InfoState extends State<_Info> {
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(t.infoLead, style: F.s(16, c: p.soft, h: 1.45))),
         CalmList([
           for (var i = 0; i < 5; i++)
-            Builder(
+            RowAt(16 + 40 + 12, Builder(
               builder: (c) {
                 final row = t.tones[i] as List;
                 final col = p.t(i + 1);
@@ -125,9 +125,9 @@ class _InfoState extends State<_Info> {
                   ),
                 );
               },
-            ),
+            )),
         ]),
-        Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 4), child: Text(app.first.changes, style: F.s(16, c: p.soft, h: 1.5))),
+        Padding(padding: const EdgeInsets.fromLTRB(0, 14, 0, 4), child: Text(app.first.changes, style: F.s(16, c: p.soft, h: 1.5))),
         isec([
           CalmList([
           for (final x in t.help)
@@ -148,7 +148,7 @@ class _InfoState extends State<_Info> {
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 56),
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
+                            padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
                             child: Row(
                               children: [
                                 Expanded(child: Text(L10.text(e[1]), style: F.s(17, w: FontWeight.w600, c: p.fg, h: 1.3))),
@@ -253,7 +253,7 @@ class _InfoState extends State<_Info> {
     final th = Th.of(context);
     final t = app.t;
     Widget tab(List<Widget> rows) => Padding(
-      padding: const EdgeInsets.fromLTRB(18, 2, 18, 10),
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final r in rows) Padding(padding: const EdgeInsets.only(bottom: 6), child: r)]),
     );
     switch (x) {
@@ -295,7 +295,7 @@ class _InfoState extends State<_Info> {
         ]);
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Rich(x, style: F.s(16, c: p.soft, h: 1.5), boldColor: p.fg),
     );
   }

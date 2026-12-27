@@ -38,7 +38,6 @@ class BctEngine {
   static const int maxReviewDeck = 25;
 
   static String meaningOf(BctW w, String lang) => w.t[lang] ?? w.t['id'] ?? w.t['en'] ?? '';
-  static String transOf(BctW w, String lang) => w.x?[lang] ?? w.x?['id'] ?? w.x?['en'] ?? '';
 
   static Set<String> _senses(BctW w, String lang) => {
     for (final part in meaningOf(w, lang).split(';'))

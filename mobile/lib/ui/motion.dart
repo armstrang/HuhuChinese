@@ -385,6 +385,10 @@ Widget topStack(Widget? cur, List<Widget> prev) => Stack(
   children: [...prev, ?cur],
 );
 
+/// the plain fade of a switcher. Flutter's own one is keyed by its child, so a child that goes, comes back and goes again
+/// before the first fade is over stands in the switcher twice with one key: an error on the page (27 Dec 2026)
+Widget fadeSwap(Widget w, Animation<double> a) => FadeTransition(opacity: a, child: w);
+
 /// Round 2 (P6): a lesson step changing, on the forward axis: the old step leaves to the left (−24 dp, fading,
 /// [MD.fast] ms), then the new one comes in from the right (+24 dp, [MD.step] ms). The leaving step takes no taps.
 /// [back] turns the axis round. The switcher runs [stepAxisIn] in and [stepAxisOut] out, layout [topStack].
@@ -537,23 +541,22 @@ class ValueAnimation extends Animation<double> {
 
 /// v14 · sutra (Josh: "extraordinarily smooth, at 60 Hz too"): how a screen's picture is drawn this frame while it
 /// moves: scaled into [dst], clipped to [clip], faded by [alpha], over a [ground] picture (the painting a page stands
-/// on), with a soft shadow under the clip and a dim over everything. All straight onto the canvas (images, one clip,
+/// on), with a dim over everything (no shadow: the page behind goes a little darker). All straight onto the canvas (images, one clip,
 /// a paint alpha): no offscreen layer, so a frame of a move costs a few textured rectangles.
 class MoveLook extends SnapshotPainter {
   Rect? dst;
   RRect? clip;
-  double alpha = 1, dim = 0, shadow = 0;
+  double alpha = 1, dim = 0;
   ui.Image? ground;
 
-  bool get plain => dst == null && clip == null && alpha >= 1 && dim <= 0 && shadow <= 0;
+  bool get plain => dst == null && clip == null && alpha >= 1 && dim <= 0;
 
-  void set({Rect? dst, RRect? clip, double alpha = 1, double dim = 0, double shadow = 0}) {
-    if (dst == this.dst && clip == this.clip && alpha == this.alpha && dim == this.dim && shadow == this.shadow) return;
+  void set({Rect? dst, RRect? clip, double alpha = 1, double dim = 0}) {
+    if (dst == this.dst && clip == this.clip && alpha == this.alpha && dim == this.dim) return;
     this.dst = dst;
     this.clip = clip;
     this.alpha = alpha;
     this.dim = dim;
-    this.shadow = shadow;
     notifyListeners();
   }
 
@@ -565,15 +568,6 @@ class MoveLook extends SnapshotPainter {
   void draw(Canvas c, Offset o, Size size, ui.Image img, Size src) {
     final d = (dst ?? Offset.zero & size).shift(o);
     final cl = clip?.shift(o);
-    if (shadow > .002 && cl != null) {
-      // (one radius on all corners: the GPU draws a blurred rounded rect in one pass)
-      c.drawRRect(
-        RRect.fromRectAndRadius(cl.outerRect.shift(const Offset(0, 10)), Radius.circular(cl.tlRadiusX)),
-        Paint()
-          ..color = Color.fromRGBO(0, 0, 0, shadow)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22),
-      );
-    }
     final a = alpha.clamp(0.0, 1.0);
     if (a > .002) {
       if (cl != null) {

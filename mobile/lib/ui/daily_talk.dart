@@ -27,7 +27,6 @@ import 'icons.dart';
 import 'kit.dart';
 import 'live.dart' show dropLive, syncLive;
 import 'theme.dart';
-import 'widgets.dart';
 import 'word_ui.dart';
 
 /// the situation to open at once, set by the HSKK hub just before it goes here (read once)
@@ -431,26 +430,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                       RoundBtn(icon: I.back, onTap: _back, label: app.t.back),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                sc.titleIn(app.lang),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: F.s(20, w: FontWeight.w700, c: ink.fg, h: 1.2),
-                              ),
-                            ),
-                            Text(
-                              '${sc.roleIn(app.lang)}, HSK ${sc.level}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: F.s(14, c: ink.fg),
-                            ),
-                          ],
-                        ),
+                        child: TalkHead(sc.titleIn(app.lang), '${sc.roleIn(app.lang)}, HSK ${sc.level}'),
                       ),
                       const SizedBox(width: 10),
                       Semantics(
@@ -561,9 +541,9 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                 border: Border.all(color: p.line),
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(6),
-                  topRight: Radius.circular(22),
-                  bottomLeft: Radius.circular(22),
-                  bottomRight: Radius.circular(22),
+                  topRight: Radius.circular(18),
+                  bottomLeft: Radius.circular(18),
+                  bottomRight: Radius.circular(18),
                 ),
               ),
               padding: const EdgeInsets.fromLTRB(14, 12, 18, 14),
@@ -615,13 +595,13 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
               decoration: BoxDecoration(
                 color: p.sky.primary,
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(22),
-                  topRight: Radius.circular(22),
-                  bottomLeft: Radius.circular(22),
+                  topLeft: Radius.circular(18),
+                  topRight: Radius.circular(18),
+                  bottomLeft: Radius.circular(18),
                   bottomRight: Radius.circular(6),
                 ),
               ),
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 13),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 13),
               child: Text(m.zh, style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.sky.onPrimary, h: 1.4)),
             ),
             if (m.score != null)
@@ -724,7 +704,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
             Padding(padding: const EdgeInsets.symmetric(vertical: 30), child: Center(child: CircularProgressIndicator(color: g.fg)))
           else if (hasReview)
             Paper(
-              radius: 22,
+              radius: 18,
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -794,15 +774,10 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      Expanded(child: GhostBtn(t.talkRetrySpeech, wide: true, onTap: _recordOrListen)),
+                      Expanded(child: Tonal(label: t.talkRetrySpeech, wide: true, onTap: _recordOrListen)),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: MainBtn(
-                          t.talkSend,
-                          wide: true,
-                          radius: 18,
-                          onTap: _reviewHeard.isEmpty ? null : _sendReply,
-                        ),
+                        child: GoBtn(label: t.talkSend, wide: true, onTap: _reviewHeard.isEmpty ? null : _sendReply),
                       ),
                     ],
                   ),

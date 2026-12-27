@@ -24,7 +24,7 @@ The app is **Flutter** (Dart, `mobile/`). Latest release: **v2.0.9** (18 Dec 202
 | `mobile/lib/data/` | `store.dart` (progress store, one file per key in `files/store`, schema + migrations), `words.dart`, `pinyin.dart`, `seal.dart` |
 | `mobile/lib/i18n/` | `l10.dart` + generated `keys.g.dart`; text functions are expression trees (`tool/make_i18n.js`, acorn) evaluated by `Tpl`; only `<b>` markup (`Rich`) |
 | `mobile/lib/app/` | `app.dart` (`App`: boot, language, theme, fx, realm helpers, reminder/rest sync, backup timing, widget, `memo`), `runner.dart` (Cards/Quiz/session/mock runs), `backup.dart` (XUECI1/XUECI0 codes), `native.dart` (method channel), `mastery.dart` |
-| `mobile/lib/ui/` | `shell.dart` (MaterialApp, background, tab bar, toasts, back), `home.dart`, `focus.dart` (capsule header, list, menus), `run_view.dart` (cards, questions, summary, mock), `stats.dart`, `soul.dart`, `realm.dart`, `tests.dart` (placement, tribulation, gate ceremony), `splash.dart` (the opening, `Rise`, `MarkSlot`, `CountUp`), `settings.dart`, `goal.dart`, `backup_sheet.dart`, `info.dart`, `share.dart`, `fx.dart`, look: `glass.dart`/`theme.dart`/`lens.dart`/`widgets.dart`/`icons.dart`/`sheet.dart`/`word_ui.dart`, `screens.dart` (screen hosts, `wireSheets()`) |
+| `mobile/lib/ui/` | `shell.dart` (MaterialApp, background, tab bar, toasts, back), `home.dart`, `focus.dart` (capsule header, list, menus), `run_view.dart` (cards, questions, summary, mock), `stats.dart`, `soul.dart`, `realm.dart`, `tests.dart` (placement, tribulation, gate ceremony), `splash.dart` (the opening, `Rise`), `settings.dart`, `goal.dart`, `backup_sheet.dart`, `info.dart`, `share.dart`, `fx.dart`, look: `glass.dart`/`theme.dart`/`lens.dart`/`widgets.dart`/`icons.dart`/`sheet.dart`/`word_ui.dart`, `screens.dart` (screen hosts, `wireSheets()`) |
 | `mobile/tool/` | `make_assets.py` (needs `npm install --prefix mobile/tool acorn@8.15.0`): `assets/data` (core + per-language words, sealed `s0.bin`/`s-<lang>.bin`) and `assets/i18n`, plus `assets/data/speak.json` from `make_speak.py` (pinyin read from the word list: a fewest-words split, names, 一/不, erhua, apostrophes; keywords per band; it lists problems); refuses public text with a secret word. `make_fonts.py` (font subsets; re-run after new characters; sources in `fonts-src/`, not committed). `cloud_sdk.sh` (Flutter SDK for Claude's cloud sessions) |
 | `mobile/android/` | Kotlin (`com.armstrang.xueci`): `MainActivity.kt` (`xueci/native`), `SpeechEngine.kt`, `NeuralAsr.kt`, `AsrPack.kt`, `VoicePack.kt`, `ArtPack.kt`, `Listen.kt`, `TalkRecording.kt`, `TalkHypotheses.kt`, `OwnVoice.kt`, `DriveSync.kt`, `DriveRotation.kt`, `BackupFile.kt`, `BackupInbox.kt`, `Donate.kt`, `Reminder.kt`, `UiSound.kt`, `Haptics.kt`, `XueciWidget.kt`, `XueciStreakWidget.kt`, `XueciWordWidget.kt`; `assets/legacy.html` (progress move). Pure-JVM JUnit tests in `app/src/test/kotlin/com/armstrang/xueci/` (`XueciStreakWidgetTest`, `XueciWordWidgetTest`, `DriveSyncTest`, `VoicePackTest`) |
 | `mobile/test/` | 147 Dart test files (incl. `monkey_test`, `engine_trace_test`, `golden_core_test`, `srs_storage_audit_test`, `secret_test`, `contrast_test`, `screens_test`, `store_test`, `backup_test`, `i18n_test`, `talk_honesty_test`); Kotlin logic scripts in `mobile/test/drive/` and `mobile/test/talk/` (run by `tool/test_android_logic.sh`) |
@@ -122,6 +122,31 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     second label would squeeze the first, it goes under it as a link.
   - **A phone lying down**: a `ScenePage` with a ground splits (scenery and ground left, paper right), Home's tab bar stays at the left, and the
     tab bar never stands on content: a new tab page goes into `lowClipScreens` (shell.dart).
+  - **One of each piece** (second audit and polish, 27 Dec 2026; before writing a new widget look here): steps = `Steps` / `Steps.of` (kit.dart); a
+    button that waits = `wait:` on `GoBtn`/`LMain` or a null `onTap` (`BtnFace`: own colours, never opacity); pick one of a few = `PickRow` in a
+    `CalmList`, two to four short ones = `SegPill`; words in a row = `WordPills`; a verdict after listening = `HearVerdict` over the button;
+    a listening button = `PlayDisc` (104); words on the painting with the hills stepping down = `HillsUnder`; a question before leaving = `askStop`;
+    a page split on a phone lying down = `LowHalves`. Cards have 16 at both sides, icons 30 wide at 14, words after them at 56
+    (`CalmRow.words`); a row of its own kind says where its words start (`RowEdge` or `RowAt`), so the line under it starts there too. Group names
+    stand outside the card (`CalmH`, `QuietLine`: 6 from its edge), also in Settings. Chinese pieces in a `Wrap` go through `gluePieces` (a
+    closing mark never starts a line). A pane narrower than the screen gets its own `MediaQuery` width, or `TwoBtn` measures wrong.
+    Corners: small boxes 14, cards 18, sheets and question cards 24, pills 999. All words of one `SegPill` have one size (the longest decides).
+    Full or short of an exam = "Lengkap" / "Pendek" beside the main button. A learner with nothing yet gets a way to begin, not an empty chart
+    (`LaoshiAction.path` opens Home's lesson, Koleksi shows `flat.firstOnes`, an empty look back has a button).
+  - **Buttons**: `GoBtn` (the main one), `TwoBtn` (main + second), `Tonal` (a quiet one in a card), `QuietLink` (words only), `DangerBtn` (white, red
+    words). `MainBtn`, `GhostBtn` and `LSecond` are gone; an icon in a button only for the microphone and the lock. `askStop(...)` returns whether to leave.
+  - **More pieces**: `WordTip` (a word's bubble, meaning never cut; the orb's is `OrbTip`, drawn over the badges), `TalkHead` (Daily talk, Bicara
+    BCT), `KindGrid` (quiz kinds, HSK and BCT), `_Closed` + `BreakParts` (a test that is not open: why, and the way on). A width is measured
+    with `textWidth`/`textFits`/`wholeScale` (they add the page's letter spacing: `asDrawn`), never with a bare `TextPainter`.
+  - **Talking a problem over** (`laoshi_counsel_sheet.dart`, texts `app/laoshi_counsel.dart`): three pages, back goes one page at a time. It says a
+    number only when it was measured (`sinceLast().recall` is already a percentage). A plan of three days = `note['lh']['cp']`.
+  - A paper stands in its own world (`startPaper` sets HSK or BCT). A phone lying down: the Soul Sea's element and the city's building are a ground
+    card at the top of the right half.
+  - `FloatTitle` is there or not there (56 scrolled), never half faded. A practice that needs the phone's Mandarin voice has the button
+    "Pasang suara Mandarin" (`dna.installVoice` → `askTts`), never a dead one.
+  - **Swiping between tabs** (`stage.dart`): `_unswipe()` is the one way back to rest; `pagerPos` (−1 = nobody holds the pages) also moves the
+    tab bar's lens. **Notes** (`ToastHost`): on the sky on Home and the Chapter Map, over the head in a round, under the title on other pages with
+    a tab bar's room; a page pushed over the shell has a host of its own (`at:`). Tests: `audit_27des_test`.
   - **Learning content stays as it is** (Josh: "jangan sampai merusak konten belajarnya"): the word list's layout, the story
     pictures and medals are not redrawn. To prove assets are the same, build both with
     `PYTHONHASHSEED=0 python3 tool/make_assets.py` (grammar pools come out in another order otherwise).
@@ -351,7 +376,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   over 600 ms keeps its own number). Content switches inside a page fade through (`fadeThrough` /
   `fadeThroughFlat` with `throughIn` / `throughOut` / `topStack`: the old view out in 90 ms, then the new one in, so
   one card is drawn at a time and nothing is cut in 0 ms); a lesson step moves on the forward axis (`stepAxis`, the
-  page goes to the top only after the old step faded). One-shot entrances use `Enter` (opacity + transform, ≤ 5
+  page goes to the top only after the old step faded). Every `AnimatedSwitcher`
+  has a `transitionBuilder` (`fadeSwap` for the plain fade): Flutter's own is keyed by the child, so a child that comes back mid-fade is a
+  duplicate key and breaks the page. One-shot entrances use `Enter` (opacity + transform, ≤ 5
   pieces, 60 ms apart). `motion_tokens_test` refuses raw numbers and 0 ms exits. `Press` springs inside its own
   boundary.
 - **Keyboard** (round 2, Dec 2026): the shell keeps `resizeToAvoidBottomInset: false` (the sky never jumps);
@@ -360,8 +387,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   Fields with a button under them use `scrollPadding: fieldScrollPadding`. The lesson's `AnswerBox` quotes the line
   it answers (`AnswerAsk`) above the field while the keyboard is open (`lesson_keyboard_test`).
 - **Smoothness**: blur only on floating layers (tab bar, header capsule, sheets, menus, toasts), grouped with
-  `BackdropGroup` + `BackdropFilter.grouped` (σ 16); shadows of rounded rectangles are analytic (`drawRRect` with a mask
-  blur), never a blurred path; `paintGlass(rr:)` takes the RRect fast paths. Engine views go through `app.memo(key, f)`
+  `BackdropGroup` + `BackdropFilter.grouped` (σ 16); nothing has a shadow; `paintGlass(rr:)` takes the RRect fast paths. Engine views go through `app.memo(key, f)`
   (kept while `Store.ver` and the minute are unchanged). Clocks redraw themselves, not the app. No `dynamic` in hot loops.
 - **Opening**: the system splash is only the background (`splash_none`, `mm_bg`; it fades out in 150 ms), then on a cold start that
   opens on Home the opening above (≈1.8 s, `splashT`, Home's pieces `Rise`); a tap skips; remove animations = a fade. Start tasks
@@ -525,7 +551,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   remove animations), answer slot); reading groups (`pair/gap/gapw/ins/po/picr`) and texts (`rq/cz`) use
   `_SplitPane` (`_splitOf`: the text or bank on top, questions below, a drag handle, top share .22–.78; a tap on the
   handle steps .3/.48/.7 and TalkBack can raise/lower it; ≥900 dp wide the panes sit side by side, text left, and the
-  page column widens from 720 to 1180 dp for those pages); Prev/Next at the bottom (`MainBtn(fit: true)`: one line that
+  page column widens from 720 to 1180 dp for those pages); Prev/Next at the bottom (`GoBtn`: one line that
   shrinks, never broken inside a word). The intro lists each section's name over its counts (no squeeze at 160 % text). `make_mock.py` `SPLIT_OK` (学会 才能 得了 一道; 成 from HSK 5) lists word splits that are not
   above-level words. `paper_test` checks the bank, every level's structure and full marks, and films each kind of
   page into `test/goldens/paper*-…` (look at them).
@@ -598,7 +624,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **Mandarin voice (v1.4)**: `askTts` (word_ui.dart) asks to open the phone's voice settings when the voice is
   missing, at the first speaker tap of each app start (`ttsAskedRun`), a toast after that; Settings › Study has a
   Mandarin voice row (`Native.ttsNow`). There is no ask at start any more: a first start opens the welcome (not the goal
-  sheet), and `maybeAskTts` (the old start ask, `note['tts0']`) is no longer called.
+  sheet); the old ask at the start is gone.
 - **护法 donations** (Josh: no ads; honest, never guilt or urgency): the coin next to Settings on Home opens
   `donate.dart` (three tiers 一杯茶/一碗面/一桌宴 = Play one-time consumables `dukung_teh`/`dukung_makan`/`dukung_traktir`,
   prices from Play). Google Play Billing 8 in `Donate.kt` (method channel `donProducts`/`donBuy`; purchases are consumed at

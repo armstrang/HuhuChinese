@@ -79,12 +79,6 @@ bool askBusyLeave(VoidCallback go) {
   return true;
 }
 
-class StatsScreenHost extends StatelessWidget {
-  const StatsScreenHost({super.key});
-  @override
-  Widget build(BuildContext context) => const SoulScreen();
-}
-
 class SoulScreenHost extends StatelessWidget {
   const SoulScreenHost({super.key});
   @override

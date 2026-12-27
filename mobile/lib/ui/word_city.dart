@@ -19,9 +19,10 @@ import '../app/haptics.dart';
 import '../app/bct_engine.dart' show BctEngine;
 import '../data/bct.dart';
 import '../data/bct_topics.dart';
+import 'calm_kit.dart' show WordPills, WordTip;
 import 'glass.dart';
 import 'live.dart' show lowRoom;
-import 'home14.dart' show BctLevelSwitch;
+import 'home14.dart' show BctLevelSwitch, homeBig;
 import 'icons.dart';
 import 'kit.dart';
 import 'motion.dart';
@@ -39,7 +40,6 @@ class CityB {
   CityB(this.topic, this.words, this.st, this.due, this.r, this.cols, this.rows);
   int get solid => st.where((s) => s == 3).length;
   int count(int s) => st.where((x) => x == s).length;
-  int get dueN => due.where((d) => d).length;
 }
 
 class CityLayout {
@@ -363,7 +363,7 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
           context,
           books: BctLevelSwitch(book: _book, onPick: _setBook, bare: true),
           ground: cur == null ? null : _ground(l, cur),
-          words: cur == null ? null : _words(cur, p),
+          words: cur == null ? null : _words(cur),
           // from edge to edge, whatever margin the page's head keeps
           city: SizedBox(
             height: CityLayout.height,
@@ -423,13 +423,14 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
                               valueListenable: CityHooks.morph,
                               builder: (c, m, child) => Opacity(opacity: m == null ? 1 : ss(.84, .98, m), child: child),
                               child: AnimatedSwitcher(
+                                transitionBuilder: fadeSwap,
                                 duration: motion(context, MD.ceremony),
                                 child: RepaintBoundary(
                                   key: ValueKey(p.key),
                                   child: CustomPaint(
                                     key: const ValueKey('city-paint'),
                                     size: Size.infinite,
-                                    painter: _MarketP(l, _off, _clock, _sel, _bi, p.paper ?? p, still: _calm),
+                                    painter: _MarketP(l, _off, _clock, _sel, _bi, p.paper ?? p, still: _calm, under: lowRoom(c) ? 44 : 60),
                                   ),
                                 ),
                               ),
@@ -474,11 +475,13 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
     final (k, i) = _sel!;
     final b = l.b[k];
     final w = b.words[i];
+    final mean = BctEngine.meaningOf(w, app.lang), state = _stateName(b.st[i], b.due[i]);
+    final box = WordTip.sizeOf(context, w.h, w.p, mean, state: state, most: math.min(280, vw - 16));
+    final tw = box.width, th = box.height;
     return AnimatedBuilder(
       animation: _off,
       builder: (c, child) {
         final r = l.win(b, i).shift(Offset(-_off.value, 0));
-        const tw = 184.0, th = 70.0;
         final above = r.top - th - 10 > 4;
         final left = (r.center.dx - tw / 2).clamp(8.0, math.max(8.0, vw - tw - 8)).toDouble();
         return Positioned(left: left, top: above ? r.top - th - 10 : r.bottom + 10, width: tw, child: child!);
@@ -489,46 +492,7 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
           reverseDuration: throughOut(context),
           layoutBuilder: topStack,
           transitionBuilder: fadeThrough,
-          child: Container(
-            key: ValueKey(w.h),
-            padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
-            decoration: BoxDecoration(
-              color: p.cardC,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: p.line),
-            ),
-            child: Row(
-              children: [
-                Text(
-                  w.h,
-                  locale: const Locale('zh', 'CN'),
-                  style: F.s(22, family: F.hz, w: FontWeight.w800, c: p.fg),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        w.p,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: F.s(12, c: p.soft),
-                      ),
-                      Text(
-                        BctEngine.meaningOf(w, app.lang),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: F.s(13, w: FontWeight.w700, c: p.fg),
-                      ),
-                      Text(_stateName(b.st[i], b.due[i]), maxLines: 1, style: F.s(11.5, c: p.soft)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child: WordTip(w.h, w.p, mean, key: ValueKey(w.h), state: state, size: box),
         ),
       ),
     );
@@ -540,6 +504,7 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
       final p = Th.pal(context);
       final t = app.t, f = app.flat;
       final n = b.words.length, need = needFor60(b);
+      final big = homeBig(context);
       final small = F.s(16, w: FontWeight.w600, c: p.fg, feat: F.tab);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -547,7 +512,7 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
           Row(
             children: [
               Expanded(child: Text(f.buildingOf(_bi + 1, l.b.length), style: small)),
-              Text(f.solidOf(b.solid, n), style: small),
+              if (!big) Text(f.solidOf(b.solid, n), style: small),
             ],
           ),
           const SizedBox(height: 2),
@@ -559,7 +524,8 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 4),
           Text(
-            need > 0 ? t.cityNeed(need) : (b.solid == n ? f.cityAll : t.cityLit),
+            // large text: the count alone, so the button stays over the tab bar
+            big ? f.solidOf(b.solid, n) : (need > 0 ? t.cityNeed(need) : (b.solid == n ? f.cityAll : t.cityLit)),
             style: F.s(16, c: p.fg, h: 1.35),
           ),
           const SizedBox(height: 14),
@@ -578,50 +544,19 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
   );
 
   /// the building's words: one button each, its window lights up when chosen
-  Widget _words(CityB b, Pal p) => SizedBox(
-    height: 48,
-    child: NoPager(
-      child: ListView.separated(
-        key: PageStorageKey('city-words-$_book-$_bi'),
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        itemCount: b.words.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (c, i) {
-          final on = _sel == (_bi, i);
-          final w = b.words[i];
-          return Semantics(
-            button: true,
-            selected: on,
-            label: '${w.h}, ${w.p}, ${BctEngine.meaningOf(w, app.lang)}, ${_stateName(b.st[i], b.due[i])}',
-            child: ExcludeSemantics(
-              child: Press(
-                onTap: () {
-                  setState(() => _sel = (_bi, i));
-                  _wake();
-                },
-                scale: .94,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: on ? p.sky.primary : p.cardC,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: on ? p.sky.primary : p.line),
-                  ),
-                  child: Text(
-                    w.h,
-                    locale: const Locale('zh', 'CN'),
-                    style: F.s(20, family: F.hz, w: FontWeight.w600, c: on ? p.sky.onPrimary : p.fg),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    ),
+  Widget _words(CityB b) => WordPills(
+    place: 'city-words-$_book-$_bi',
+    count: b.words.length,
+    at: _sel != null && _sel!.$1 == _bi ? _sel!.$2 : -1,
+    han: (i) => b.words[i].h,
+    label: (i) {
+      final w = b.words[i];
+      return '${w.h}, ${w.p}, ${BctEngine.meaningOf(w, app.lang)}, ${_stateName(b.st[i], b.due[i])}';
+    },
+    onPick: (i) {
+      setState(() => _sel = (_bi, i));
+      _wake();
+    },
   );
 }
 
@@ -666,7 +601,10 @@ class _MarketP extends CustomPainter {
   final int at;
   final Pal p;
   final bool still;
-  _MarketP(this.l, this.off, this.clock, this.sel, this.at, this.p, {required this.still})
+
+  /// how far the water goes on under the page's wave (less on a phone lying down, where the ground is a thin strip)
+  final double under;
+  _MarketP(this.l, this.off, this.clock, this.sel, this.at, this.p, {required this.still, this.under = 60})
     : super(repaint: Listenable.merge([off, clock]));
 
   @override
@@ -680,7 +618,7 @@ class _MarketP extends CustomPainter {
       ..drawCircle(sun, 42, Paint()..color = f.ball.withValues(alpha: f.ring))
       ..drawCircle(sun, 34, Paint()..color = f.ball);
     // the water the buildings stand by (it goes on under the page's wave)
-    c.drawRect(Rect.fromLTWH(0, g, s.width, s.height - g + 60), Paint()..color = f.city2);
+    c.drawRect(Rect.fromLTWH(0, g, s.width, s.height - g + under), Paint()..color = f.city2);
     // the buildings in view, their windows lighting up from the left, floor by floor, when the page opens
     final light = still ? 1.0 : ss(.15, 1.45, t);
     final breath = still ? .5 : .5 + .5 * math.sin(t * 2.2);
@@ -757,5 +695,5 @@ class _MarketP extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MarketP o) => o.l != l || o.sel != sel || o.at != at || !identical(o.p, p) || o.still != still;
+  bool shouldRepaint(_MarketP o) => o.l != l || o.sel != sel || o.at != at || !identical(o.p, p) || o.still != still || o.under != under;
 }

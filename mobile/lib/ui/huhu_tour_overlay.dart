@@ -461,13 +461,6 @@ class _HuhuCoachCard extends StatelessWidget {
             color: fillColor,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: borderColor, width: 1.4),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.32),
-                blurRadius: 24,
-                offset: const Offset(0, 12),
-              ),
-            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

@@ -10,7 +10,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/native.dart';
-import 'package:xueci/ui/glass.dart' show Press, noBlur;
+import 'package:xueci/ui/glass.dart' show Press;
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
@@ -149,7 +149,6 @@ Future<List<String>> walk(WidgetTester t, int seed, int n) async {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
   tearDown(() => Native.callTest = null);

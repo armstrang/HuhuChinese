@@ -184,7 +184,7 @@ class LowHome extends StatelessWidget {
                     ColoredBox(
                       color: p.sky.ground,
                       child: DecoratedBox(
-                        decoration: BoxDecoration(color: p.bg, borderRadius: const BorderRadius.vertical(top: Radius.circular(20))),
+                        decoration: BoxDecoration(color: p.bg, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(14, 12, padR - 6, mq.padding.bottom + 16),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sheet),
@@ -653,11 +653,7 @@ class _Tiles extends StatelessWidget {
     final bare = app.isNewbie() || homeBig(context);
     final subs = [for (final x in t.tileSub) L10.text(x)];
     final live = app.memo('tileLive', app.tileLive);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TileGrid(
+    return TileGrid(
       short: false,
       label: t.studyL,
       tiles: [
@@ -689,8 +685,6 @@ class _Tiles extends StatelessWidget {
           tone: Pastel.sky,
           onTap: () => app.go('list'),
         ),
-      ],
-    ),
       ],
     );
   }

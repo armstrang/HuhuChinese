@@ -17,7 +17,6 @@ Future<void> _steps(WidgetTester t, int n) async {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 

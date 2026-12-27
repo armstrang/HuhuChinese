@@ -494,9 +494,9 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
 
     // Clean UI: Google Drive + File actions, zero XUECI1 TextField!
-    expect(find.text('Google Drive Sync'), findsOneWidget);
-    expect(find.text('Save to File'), findsOneWidget);
-    expect(find.text('Restore from File'), findsOneWidget);
+    expect(find.text('Google Drive sync'), findsOneWidget);
+    expect(find.text('Save to file'), findsOneWidget);
+    expect(find.text('Restore from file'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     expect(find.textContaining('XUECI1'), findsNothing);
 

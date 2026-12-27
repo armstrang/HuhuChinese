@@ -20,7 +20,6 @@ class DnaCopy {
   String targetAt(int n) => _t('target $n', 'target $n', 'เป้า $n', 'mục tiêu $n');
   String get overTarget => _t('Di atas target', 'Above target', 'เกินเป้า', 'Vượt mục tiêu');
   String get underTarget => _t('Belum sampai target', 'Below target', 'ยังไม่ถึงเป้า', 'Chưa tới mục tiêu');
-  String get ownTarget => _t('target pribadi', 'your own target', 'เป้าของคุณ', 'mục tiêu của bạn');
   String get headTop => _t(
     'Bagus sekali. Kamu siap naik level.',
     'Very good. You are ready for the next level.',
@@ -71,8 +70,6 @@ class DnaCopy {
   String get slowD => _t('Waktumu masih banyak tersisa', 'You had plenty of time left', 'ยังเหลือเวลาอีกมาก', 'Bạn còn dư nhiều thời gian');
   String get tempoT => _t('Latih tempo', 'Practise your pace', 'ฝึกจับเวลา', 'Luyện tốc độ');
   String get tempoD => _t('Coba simulasi pendek dulu', 'Try the short paper first', 'ลองชุดสั้นก่อน', 'Thử đề ngắn trước');
-  String oldWords(int n) => _t('Ulang $n kata lama', 'Review $n older words', 'ทวน $n คำเก่า', 'Ôn $n từ cũ');
-  String get oldWordsD => _t('Dari level sebelumnya, ikut terlupa', 'From lower levels, slipped away', 'จากระดับก่อนหน้า ลืมไปแล้ว', 'Từ cấp trước, đã quên');
   String nextExam(String l) => _t('Coba simulasi $l', 'Try the $l paper', 'ลองข้อสอบ $l', 'Thử đề $l');
   String get nextExamD => _t('Nilaimu sudah cukup tinggi', 'Your score is high enough', 'คะแนนคุณสูงพอแล้ว', 'Điểm của bạn đủ cao rồi');
   String get dailyT => _t('Latihan harian', 'Daily practice', 'แบบฝึกประจำวัน', 'Bài luyện hằng ngày');
@@ -86,7 +83,6 @@ class DnaCopy {
   String get guide => _t('Nilai ini panduan, bukan nilai penguji.', "This score is a guide, not an examiner's mark.", 'คะแนนนี้เป็นแนวทาง ไม่ใช่ผลจากกรรมการ', 'Điểm này để tham khảo, không phải điểm giám khảo.');
 
   // ---- the lesson
-  String get chooseRight => _t('Kalimat mana yang benar?', 'Which sentence is right?', 'ประโยคไหนถูก', 'Câu nào đúng?');
   String get stepsT => _t('Enam langkah bab ini', 'The six steps of this chapter', 'หกขั้นของบทนี้', 'Sáu bước của bài này');
   String moreToPass(int n) => switch (n) {
     1 => _t('Satu lagi supaya lulus.', 'One more to pass.', 'อีกหนึ่งข้อก็ผ่าน', 'Thêm một câu nữa là đạt.'),
@@ -122,12 +118,10 @@ class DnaCopy {
     'Hôm đó bạn nhớ, vài ngày sau lại quên.',
   );
   String mixD(String h) => _t('Kamu sering menukarnya dengan $h.', 'You often take it for $h.', 'คุณมักสลับกับ $h', 'Bạn hay nhầm với $h.');
-  String get toneD => _t('Nadanya yang sering keliru.', 'It is the tone that goes wrong.', 'ที่พลาดบ่อยคือวรรณยุกต์', 'Bạn hay sai thanh điệu.');
   String get sameChar => _t('Huruf yang sama ada di', 'The same character is in', 'อักษรเดียวกันอยู่ใน', 'Cùng chữ này có trong');
   String trainWord(String h) => _t('Latih $h', 'Practise $h', 'ฝึก $h', 'Luyện $h');
   String get writeIt => _t('Tulis hurufnya', 'Write it', 'เขียนอักษร', 'Viết chữ này');
   String totalMin(int n) => _t('$n menit', '$n min', '$n นาที', '$n phút');
-  String startWith(String x) => _t('Mulai: $x', 'Start: $x', 'เริ่ม: $x', 'Bắt đầu: $x');
   String get daysToExam => _t('hari sampai ujian', 'days to the exam', 'วันก่อนสอบ', 'ngày tới kỳ thi');
   String levelNow(int l, int pct) => _t(
     'HSK $l baru $pct%. Ini yang perlu diselesaikan dulu.',
@@ -166,9 +160,6 @@ class DnaCopy {
   String agoD(int n) => _t('$n hari lalu', n == 1 ? 'yesterday' : '$n days ago', '$n วันก่อน', '$n ngày trước');
   String get today => _t('hari ini', 'today', 'วันนี้', 'hôm nay');
   String get wordMap => _t('Peta kata', 'Word map', 'แผนที่คำ', 'Bản đồ từ');
-  String get wordMapD => _t('Setiap kata: baru, tumbuh, kuat', 'Every word: new, growing, strong', 'ทุกคำ: ใหม่ กำลังโต แน่น', 'Mọi từ: mới, đang lớn, vững');
-  String get strongPat => _t('pola kuat', 'patterns strong', 'รูปแบบที่แม่น', 'mẫu đã vững');
-  String ofN(int n) => _t('dari $n', 'of $n', 'จาก $n', 'trên $n');
   String get practise => _t('Latihan', 'Practise', 'ฝึก', 'Luyện');
   String strength(int n) => _t('kekuatan $n dari 3', 'strength $n of 3', 'ความแม่น $n จาก 3', 'độ vững $n/3');
   String get tapWords => _t('Ketuk kalimat untuk arti per kata', 'Tap a sentence for word by word', 'แตะประโยคเพื่อดูทีละคำ', 'Chạm vào câu để xem từng từ');
@@ -184,10 +175,8 @@ class DnaCopy {
   // ---- Home, settings, openings
   String get startZero => _t('Mulai dari nol', 'Start from zero', 'เริ่มจากศูนย์', 'Bắt đầu từ đầu');
   String get startZeroT => _t('Mulai dari nada dan pinyin', 'Start with tones and pinyin', 'เริ่มจากวรรณยุกต์และพินอิน', 'Bắt đầu với thanh điệu và pinyin');
-  String get startZeroD => _t('Pelajaran pertama, sekitar 4 menit', 'The first lesson, about 4 minutes', 'บทแรก ประมาณ 4 นาที', 'Bài đầu tiên, khoảng 4 phút');
   String get studiedT => _t('Pernah belajar Mandarin?', 'Studied Mandarin before?', 'เคยเรียนจีนกลางไหม', 'Từng học tiếng Trung?');
   String get studiedD => _t('Tes 60 soal, sekitar 15 menit', 'A test: 60 questions, about 15 minutes', 'ทดสอบ 60 ข้อ ประมาณ 15 นาที', 'Bài kiểm tra 60 câu, khoảng 15 phút');
-  String get needMic => _t('butuh suaramu', 'needs your voice', 'ต้องใช้เสียงคุณ', 'cần giọng của bạn');
   String waits(String who) => _t('$who menunggu suaramu', '$who is waiting to hear you', '$who รอฟังเสียงคุณ', '$who đang chờ giọng của bạn');
   String get micD => _t(
     'Latihan ini dijawab dengan bicara. Siapkan ini dulu.',
@@ -203,6 +192,7 @@ class DnaCopy {
   String get voiceT => _t('Suara Mandarin', 'Mandarin voice', 'เสียงจีนกลาง', 'Giọng tiếng Trung');
   String get voiceOff => _t('Belum terpasang di HP', 'Not installed on the phone', 'ยังไม่ได้ติดตั้ง', 'Chưa cài trên máy');
   String get allow => _t('Izinkan', 'Allow', 'อนุญาต', 'Cho phép');
+  String get installVoice => _t('Pasang suara Mandarin', 'Install a Mandarin voice', 'ติดตั้งเสียงภาษาจีน', 'Cài giọng tiếng Trung');
   String get install => _t('Pasang', 'Install', 'ติดตั้ง', 'Cài đặt');
   String get noMicOther => _t('Latihan lain tanpa mikrofon', 'Practice without a microphone', 'ฝึกอย่างอื่นที่ไม่ใช้ไมค์', 'Bài khác không cần micro');
   String get prepT => _t('Siapkan dulu', 'Before you start', 'เตรียมก่อนเริ่ม', 'Chuẩn bị trước');
@@ -213,9 +203,7 @@ class DnaCopy {
   String get ourOwn => _t('Soal buatan kami, bukan soal resmi. Nilai keluar di akhir.', 'Our own questions, not official ones. The score comes at the end.', 'ข้อสอบที่เราเขียนเอง ไม่ใช่ข้อสอบจริง คะแนนขึ้นตอนจบ', 'Câu hỏi do chúng tôi soạn, không phải đề chính thức. Điểm hiện ở cuối.');
 
   // ---- breakthrough, placement
-  String opensAt(int n) => _t('terbuka di $n%', 'opens at $n%', 'เปิดที่ $n%', 'mở ở $n%');
   String get isOpen => _t('sudah terbuka', 'open now', 'เปิดแล้ว', 'đã mở');
-  String opensAbout(String d) => _t('Kira-kira terbuka $d.', 'Opens around $d.', 'น่าจะเปิดราว $d', 'Dự kiến mở khoảng $d.');
   String strengthen(int l) => _t('Kuatkan kata HSK $l', 'Strengthen HSK $l words', 'ฝึกคำ HSK $l ให้แม่น', 'Củng cố từ HSK $l');
   String get inTest => _t('Isi ujian', 'What is in the test', 'ในข้อสอบมี', 'Trong bài thi có');
   String passPct(int n) => _t('lulus $n%', 'pass $n%', 'ผ่าน $n%', 'đạt $n%');
@@ -273,7 +261,6 @@ class DnaCopy {
   String solidNow(int n) => _t('$n kata jadi kuat.', n == 1 ? '1 word became strong.' : '$n words became strong.', '$n คำแม่นขึ้น', '$n từ đã vững.');
   String fading(int n) => _t('$n kata mulai pudar.', n == 1 ? '1 word is fading.' : '$n words are fading.', '$n คำเริ่มเลือน', '$n từ bắt đầu phai.');
   String then(String x) => _t('lalu $x', 'then $x', 'แล้ว$x', 'rồi $x');
-  String get justBegun => _t('Baru mulai', 'Just starting', 'เพิ่งเริ่ม', 'Mới bắt đầu');
   String stepOf(int a, int b) => _t('Langkah $a dari $b', 'Step $a of $b', 'ขั้นที่ $a จาก $b', 'Bước $a trên $b');
   String get placedT => _t('Hasil tes awal', 'Placement result', 'ผลทดสอบวัดระดับ', 'Kết quả xếp lớp');
   String speed(String sec) => _t('Rata-rata $sec detik per jawaban', 'About $sec seconds an answer', 'เฉลี่ย $sec วินาทีต่อคำตอบ', 'Khoảng $sec giây mỗi câu');
@@ -346,8 +333,9 @@ class DnaCopy {
   String get wholeAgain => _t('Ulangi kalimatnya pelan-pelan.', 'Say the whole line again, slowly.', 'พูดทั้งประโยคอีกครั้งช้า ๆ', 'Nói lại cả câu, thật chậm.');
   String get fullOne => _t('Versi lengkap, seperti ujian aslinya.', 'The full paper, like the real exam.', 'ฉบับเต็ม เหมือนสอบจริง', 'Đề đầy đủ, như thi thật.');
   String get shortOne => _t('Versi pendek, sepertiga dari soal lengkap.', 'The short paper, a third of the full one.', 'ฉบับสั้น หนึ่งในสามของฉบับเต็ม', 'Đề ngắn, bằng một phần ba đề đầy đủ.');
-  String get toFull => _t('Pilih versi lengkap', 'Take the full one', 'เลือกฉบับเต็ม', 'Chọn đề đầy đủ');
-  String get toShort => _t('Pilih versi pendek', 'Take the short one', 'เลือกฉบับสั้น', 'Chọn đề ngắn');
+  // (one word each: the smaller button beside "start", as on the Tests page)
+  String get toFull => _t('Lengkap', 'Full', 'ฉบับเต็ม', 'Đề đầy đủ');
+  String get toShort => _t('Pendek', 'Short', 'ฉบับสั้น', 'Đề ngắn');
   String get ourOwn2 => _t('Soalnya buatan kami, bukan soal resmi.', 'Our own questions, not official ones.', 'ข้อสอบเราเขียนเอง ไม่ใช่ข้อสอบทางการ', 'Câu hỏi do chúng tôi soạn, không phải đề chính thức.');
   String lastTime(int s, int max, String d) => _t('Terakhir $s dari $max, $d.', 'Last time $s of $max, $d.', 'ครั้งก่อน $s จาก $max, $d', 'Lần trước $s/$max, $d.');
   String get startsYou => _t('Kamu mulai belajar dari level hasil tes ini.', 'You start learning at the level this test finds.', 'คุณจะเริ่มเรียนจากระดับที่ทดสอบได้', 'Bạn bắt đầu học từ cấp mà bài này tìm ra.');
@@ -395,7 +383,6 @@ class DnaCopy {
   String get redoLevelD => _t('Kata di level itu kembali ke awal', 'The words of that level go back to the start', 'คำในระดับนั้นกลับไปเริ่มต้น', 'Các từ của cấp đó trở về ban đầu');
   String get dropLogD => _t('Hafalan kata tetap ada', 'What you know stays', 'คำที่จำได้ยังอยู่', 'Từ đã nhớ vẫn còn');
   String get seeWhat => _t('Kalimat mana yang cocok dengan gambarnya?', 'Which sentence fits the picture?', 'ประโยคไหนตรงกับภาพ', 'Câu nào đúng với bức tranh?');
-  String get seeFirst => _t('Lihat dulu artinya', 'See what it means first', 'ดูความหมายก่อน', 'Xem nghĩa trước');
   String get notesT => _t('Catatan lain', 'More numbers', 'ตัวเลขเพิ่มเติม', 'Số liệu khác');
   String get notesD => _t('Tiap jenis soal, jadwal ulangan, riset', 'By question type, review timing, research', 'แยกตามชนิดคำถาม กำหนดทบทวน งานวิจัย', 'Theo loại câu, lịch ôn, nghiên cứu');
 }

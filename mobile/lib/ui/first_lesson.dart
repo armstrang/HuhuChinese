@@ -13,6 +13,7 @@ import '../app/app.dart';
 import '../app/first_steps.dart';
 import '../app/haptics.dart' show Hx;
 import '../app/syllabus.dart';
+import 'answer_room.dart' show HillsUnder;
 import 'calm_kit.dart';
 import 'first_art.dart';
 import 'first_goal.dart';
@@ -21,7 +22,7 @@ import 'huhu_cub.dart';
 import 'icons.dart';
 import 'kit.dart' show GoBtn, GoodSeal, Paper;
 import 'lesson/motion_fx.dart';
-import 'live.dart' show LiveHead, lowRoom;
+import 'live.dart' show LiveHead, askStop, lowRoom;
 import 'motion.dart';
 import 'run_view.dart' show OptBtn;
 import 'shell.dart' show ToastHost;
@@ -221,17 +222,8 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
   Future<void> _leave() async {
     if (!ended && i > 0) {
       final c = app.first;
-      final yes = await showDialog<bool>(
-        context: context,
-        builder: (d) => AlertDialog(
-          title: Text(c.leaveT),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(d).pop(true), child: Text(app.t.back)),
-            TextButton(onPressed: () => Navigator.of(d).pop(false), child: Text(c.go)),
-          ],
-        ),
-      );
-      if (yes != true || !mounted) return;
+      await askStop(context, title: c.leaveT, body: c.leaveD, stay: c.leaveStay, go: c.leaveGo, onLeave: () => Navigator.of(context).pop());
+      return;
     }
     if (mounted) Navigator.of(context).pop();
   }
@@ -284,7 +276,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
               ),
             )),
             // (the shell's own notes lie under this page: "media sound is off" must be seen here)
-            const Positioned(left: 0, right: 0, top: 0, child: ToastHost()),
+            const Positioned(left: 0, right: 0, top: 0, child: ToastHost(at: 6)),
           ],
         ),
       ),
@@ -300,7 +292,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        line,
+        HillsUnder(child: line),
         if (answers != null) ...[SizedBox(height: low ? 8 : 14), answers],
         SizedBox(height: low ? 8 : 14),
         // the button's place is kept, so nothing moves when it comes
@@ -351,6 +343,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
     return Semantics(
       liveRegion: true,
       child: AnimatedSwitcher(
+        transitionBuilder: fadeSwap,
         duration: motion(context, MD.fast),
         child: Padding(
           key: ValueKey('$done$bad'),
@@ -638,7 +631,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             decoration: BoxDecoration(
               color: good ? Color.alphaBlend(p.good.withValues(alpha: .14), p.surface) : (bad ? Color.alphaBlend(p.bad.withValues(alpha: .10), p.surface) : p.surface),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: good ? p.good : (bad ? p.bad : p.line), width: good || bad ? 2 : 1.2),
             ),
             child: child,
@@ -666,7 +659,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: p.surface,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(color: on ? Th.of(context).acc : p.line, width: on ? 2 : 1.2),
         ),
         child: Row(
@@ -675,7 +668,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
               flex: 5,
               child: Center(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(18),
                   child: ColoredBox(color: p.sky.skyt, child: MouthArt(curl: curl, line: p.t(4))),
                 ),
               ),
@@ -735,7 +728,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: k < order.length ? p.surface : p.fgA(.05),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: done ? p.good : p.line, width: done ? 2 : 1.4),
                 ),
                 child: Center(
@@ -775,7 +768,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                   constraints: const BoxConstraints(minHeight: 84),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: p.line, width: 1.2)),
+                  decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: p.line, width: 1.2)),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -861,7 +854,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: p.surface,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: picked == two.indexOf(w) && w == t.$4 ? p.bad : p.line, width: 1.4),
                   ),
                   child: Column(
@@ -1215,7 +1208,7 @@ class _Sound extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: playing ? Color.alphaBlend(acc.withValues(alpha: .16), p.surface) : p.surface,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(color: playing ? acc : p.line, width: playing ? 2 : 1.2),
         ),
         child: Icon2(I.speaker, size: 48, color: acc),

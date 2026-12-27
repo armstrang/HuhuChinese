@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/data/words.dart';
 import 'package:xueci/ui/art_img.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/shell.dart' show XueCiApp;
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
@@ -28,7 +27,6 @@ Word _w(String h) => Word(l: 1, n: 1, u: 1, h: h, p: 'píngguǒ', s: const ['pí
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
   tearDown(() {

@@ -117,7 +117,7 @@ void main() {
     await boot(t);
     realm(2);
     await open(t, _phone, 1, () => app.go('syllabus'));
-    await t.tap(find.text('1✓'));
+    await t.tap(find.bySemanticsLabel(RegExp('^HSK 1, ')));
     await steps(t, 20);
     expect(app.mapLv, 1);
     app.go('grammar');

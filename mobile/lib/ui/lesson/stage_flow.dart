@@ -28,6 +28,7 @@ import '../answer_room.dart';
 import '../../app/grammar.dart' show GPoint;
 import '../theme.dart';
 import '../motion.dart' show calmOf, fadeThrough, throughIn, throughOut, topStack;
+import '../practice_kit.dart' show PlayDisc;
 import '../word_ui.dart' show speakErrText, speakScore;
 import 'motion_fx.dart';
 import 'common.dart';
@@ -822,7 +823,7 @@ class StageScreenState extends State<StageScreen> {
         top: [
           SkySay(_name, sub: t.lsReviewSub(n, ReviewQueue.minutes(n))),
           Paper(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
             child: Text(app.mapc.roundWhat(n), style: F.s(16, c: p.fg, h: 1.45)),
           ),
           _line2(context, t.lsReviewHow),
@@ -864,7 +865,7 @@ class StageScreenState extends State<StageScreen> {
                 label: ArtImg.hasScene(l.sceneId) ? null : (placeZh.isEmpty ? place : '$place · $placeZh'),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(20, 6, hear ? 6 : 20, 6),
+                padding: EdgeInsets.fromLTRB(16, 6, hear ? 6 : 16, 6),
                 child: Row(
                   children: [
                     Expanded(
@@ -948,7 +949,7 @@ class StageScreenState extends State<StageScreen> {
           const SizedBox(height: 14),
         ],
         Paper(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -972,7 +973,7 @@ class StageScreenState extends State<StageScreen> {
           CalmList([
             for (final d in cases)
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 13, 8, 13),
+                padding: const EdgeInsets.fromLTRB(16, 13, 8, 13),
                 child: Row(
                   children: [
                     Expanded(
@@ -1232,19 +1233,7 @@ class StageScreenState extends State<StageScreen> {
             else if (q.ask.isNotEmpty || q.kind != QKind.pattern) _askRow(context, _ask()) else ...[_askRow(context, _name), const SizedBox(height: 6), Text(_ask(), style: latin(_ask()))],
             const SizedBox(height: 8),
             if ((q.kind == QKind.listen || q.kind == QKind.dict || q.kind == QKind.picHear) && lessonCanHear())
-              Center(
-                child: Press(
-                  onTap: () => lessonSay(q.say, clip: q.clip),
-                  label: t.lsQListen,
-                  child: Container(
-                    width: 104,
-                    height: 104,
-                    decoration: BoxDecoration(color: p.sky.primary, shape: BoxShape.circle),
-                    alignment: Alignment.center,
-                    child: Icon2(I.speaker, size: 44, color: p.sky.onPrimary),
-                  ),
-                ),
-              )
+              Center(child: PlayDisc(onTap: () => lessonSay(q.say, clip: q.clip), label: t.lsQListen))
             else if (q.kind == QKind.msg)
               PhoneMsg(
                 who: l.msgWho,
@@ -1494,19 +1483,12 @@ class StageScreenState extends State<StageScreen> {
       children: [
         if (can)
           Center(
-            child: Press(
+            child: PlayDisc(
               onTap: () {
                 lessonSay(q.say);
                 setState(() => heard.add(surpriseKey + i));
               },
               label: t.lsSurpriseHear,
-              child: Container(
-                width: 104,
-                height: 104,
-                decoration: BoxDecoration(color: p.sky.primary, shape: BoxShape.circle),
-                alignment: Alignment.center,
-                child: Icon2(I.speaker, size: 44, color: p.sky.onPrimary),
-              ),
             ),
           ),
         if (!shown) ...[

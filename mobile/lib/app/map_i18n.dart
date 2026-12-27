@@ -178,9 +178,6 @@ class MapCopy {
   );
 
   // ---- Stage 0
-  String get answerFirst => _t('Jawab dulu soalnya', 'Answer the question first', 'ตอบคำถามก่อน', 'Trả lời câu hỏi trước');
-  String get tryAgain => _t('Belum tepat. Coba pilih lagi.', 'Not quite. Pick again.', 'ยังไม่ถูก ลองเลือกใหม่', 'Chưa đúng. Chọn lại nhé.');
-  String get rightOne => _t('Benar!', 'Right!', 'ถูกต้อง!', 'Đúng rồi!');
   String get check => _t('Cek sebentar', 'Quick check', 'เช็กสักนิด', 'Kiểm tra nhanh');
   String next(int n) => _t('Lanjut ke 0.$n', 'Go on to 0.$n', 'ไปต่อที่ 0.$n', 'Tiếp tục 0.$n');
   String fromStage0(int lv) => lv > 1 ? toLv(lv) : toHsk1;
@@ -199,7 +196,6 @@ class MapCopy {
     'คุณรู้ HSK $lv แล้ว $pct% ด่านเปิดที่ 80%',
     'Bạn đã nắm $pct% HSK $lv. Đột phá mở ở 80%.',
   );
-  String get opens80 => _t('terbuka 80%', 'opens at 80%', 'เปิดที่ 80%', 'mở ở 80%');
   String get strengthen => _t('Kuatkan kata yang belum hafal', 'Strengthen the weak words', 'ฝึกคำที่ยังไม่แม่น', 'Củng cố từ chưa vững');
   String get ready => _t('Kamu sudah siap. Ambil terobosannya.', 'You are ready. Take the breakthrough.', 'คุณพร้อมแล้ว เข้าด่านได้เลย', 'Bạn đã sẵn sàng. Hãy đột phá.');
   String get breakGo => _t('Mulai terobosan', 'Start the breakthrough', 'เริ่มฝ่าด่าน', 'Bắt đầu đột phá');

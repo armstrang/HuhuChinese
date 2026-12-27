@@ -15,6 +15,7 @@ import 'icons.dart';
 import 'kit.dart';
 import 'theme.dart';
 import 'word_ui.dart' show speak;
+import 'motion.dart' show fadeSwap;
 
 /// what a practice shows in the screen's capsule: a progress line ("3 / 10") and how to leave its run (null: none)
 class PracticeHead {
@@ -49,6 +50,7 @@ class HearPrompt extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 172),
       child: AnimatedSwitcher(
+        transitionBuilder: fadeSwap,
         duration: motion(context, MD.base),
         child: word != null
             ? Center(key: const ValueKey('w'), child: word)
@@ -56,18 +58,7 @@ class HearPrompt extends StatelessWidget {
                 key: const ValueKey('q'),
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Press(
-                    onTap: onPlay,
-                    scale: .94,
-                    label: app.t.earPlay,
-                    child: Container(
-                      width: 104,
-                      height: 104,
-                      decoration: BoxDecoration(color: p.sky.primary, shape: BoxShape.circle),
-                      alignment: Alignment.center,
-                      child: Icon2(I.speaker, size: 42, color: p.sky.onPrimary),
-                    ),
-                  ),
+                  PlayDisc(onTap: onPlay),
                   const SizedBox(height: 18),
                   Text(ask, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.3)),
                 ],
@@ -173,24 +164,58 @@ class HearFoot extends StatelessWidget {
   );
 }
 
-/// the big round "hear it" button of a question
-class PlayDisc extends StatelessWidget {
-  final VoidCallback onTap;
-  final double size;
-  const PlayDisc({super.key, required this.onTap, this.size = 96});
+/// right or not, in words, and what there is to know about it; it stands over the button that goes on
+class HearVerdict extends StatelessWidget {
+  final bool ok;
+  final String? note;
+  const HearVerdict({super.key, required this.ok, this.note});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(ok ? app.t.earRight : app.t.earWrong, style: F.s(17, w: FontWeight.w800, c: ok ? p.good : p.bad)),
+            if (note case final n?) Text(n, style: F.s(16, c: p.fg, h: 1.35)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// the big round "hear it" button of a question, the same everywhere; a ring round it while the voice speaks
+class PlayDisc extends StatelessWidget {
+  final VoidCallback onTap;
+  final String? label;
+  const PlayDisc({super.key, required this.onTap, this.label});
+  static const size = 104.0;
+  @override
+  Widget build(BuildContext context) {
+    final s = Th.of(context).p.sky;
     return Press(
       onTap: onTap,
       scale: .94,
-      label: app.t.earPlay,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(color: p.sky.primary, shape: BoxShape.circle),
-        alignment: Alignment.center,
-        child: Icon2(I.speaker, size: size * .42, color: p.sky.onPrimary),
+      label: label ?? app.t.earPlay,
+      child: ValueListenableBuilder<String?>(
+        valueListenable: app.activeTts,
+        child: Icon2(I.speaker, size: 44, color: s.onPrimary),
+        builder: (c, active, icon) => AnimatedContainer(
+          duration: motion(c, MD.base),
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: s.primary,
+            shape: BoxShape.circle,
+            border: Border.all(color: s.onPrimary.withValues(alpha: active == null ? 0 : .7), width: 3),
+          ),
+          alignment: Alignment.center,
+          child: icon,
+        ),
       ),
     );
   }

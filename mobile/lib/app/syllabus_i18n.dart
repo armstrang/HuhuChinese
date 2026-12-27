@@ -18,23 +18,23 @@ class SyllabusCopy {
 
   // Navigation & headers
   String get titleHsk => _t('Peta Bab', 'Chapter Map', 'แผนที่บท', 'Bản đồ bài');
-  String get titleBct => _t('Kurikulum Bisnis', 'Business Path', 'หลักสูตรธุรกิจ', 'Lộ trình thương mại');
+  String get titleBct => _t('Kurikulum bisnis', 'Business path', 'หลักสูตรธุรกิจ', 'Lộ trình thương mại');
   String get mapBtn => _t('Peta Bab', 'Chapter Map', 'แผนที่บท', 'Bản đồ bài');
   String get stage0Tab => _t('Tahap 0', 'Stage 0', 'ขั้น 0', 'Giai đoạn 0');
 
   // Phase names (初期 · 中期 · 后期 · 圆满)
   String phaseName(int i) => switch (i) {
-    0 => _t('Fase Awal · Pondasi', 'Early Phase · Core', 'ช่วงต้น · พื้นฐาน', 'Giai đoạn đầu · Nền tảng'),
-    1 => _t('Fase Tengah · Pola', 'Mid Phase · Patterns', 'ช่วงกลาง · โครงสร้าง', 'Giai đoạn giữa · Mẫu câu'),
-    2 => _t('Fase Lanjut · Lancar', 'Late Phase · Fluency', 'ช่วงปลาย · คล่องแคล่ว', 'Giai đoạn sau · Lưu loát'),
-    _ => _t('Fase Sempurna · Siap Ujian', 'Peak Phase · Exam Ready', 'ช่วงสมบูรณ์ · พร้อมสอบ', 'Viên mãn · Sẵn sàng thi'),
+    0 => _t('Fase awal · Pondasi', 'Early phase · Core', 'ช่วงต้น · พื้นฐาน', 'Giai đoạn đầu · Nền tảng'),
+    1 => _t('Fase tengah · Pola', 'Mid phase · Patterns', 'ช่วงกลาง · โครงสร้าง', 'Giai đoạn giữa · Mẫu câu'),
+    2 => _t('Fase lanjut · Lancar', 'Late phase · Fluency', 'ช่วงปลาย · คล่องแคล่ว', 'Giai đoạn sau · Lưu loát'),
+    _ => _t('Fase sempurna · Siap ujian', 'Peak phase · Exam ready', 'ช่วงสมบูรณ์ · พร้อมสอบ', 'Viên mãn · Sẵn sàng thi'),
   };
 
   String bctPhaseName(int i) => switch (i) {
-    0 => _t('Dasar Kantor', 'Office Foundations', 'พื้นฐานออฟฟิศ', 'Cơ bản công sở'),
-    1 => _t('Operasional & Jadwal', 'Operations & Schedules', 'งานปฏิบัติการและตาราง', 'Vận hành & Lịch trình'),
-    2 => _t('Rapat & Proyek', 'Meetings & Projects', 'การประชุมและโปรเจกต์', 'Họp & Dự án'),
-    _ => _t('Negosiasi & Strategi', 'Negotiation & Strategy', 'การเจรจาและกลยุทธ์', 'Đàm phán & Chiến lược'),
+    0 => _t('Dasar kantor', 'Office foundations', 'พื้นฐานออฟฟิศ', 'Cơ bản công sở'),
+    1 => _t('Operasional & jadwal', 'Operations & schedules', 'งานปฏิบัติการและตาราง', 'Vận hành & lịch trình'),
+    2 => _t('Rapat & proyek', 'Meetings & projects', 'การประชุมและโปรเจกต์', 'Họp & dự án'),
+    _ => _t('Negosiasi & strategi', 'Negotiation & strategy', 'การเจรจาและกลยุทธ์', 'Đàm phán & chiến lược'),
   };
 
   // Home Unified Card
@@ -69,35 +69,35 @@ class SyllabusCopy {
 
   // 1-Click Direct CTAs
   String ctaStage0(int n) => _t(
-    'Mulai Pelajaran 0.$n · Fondasi',
-    'Start Lesson 0.$n · Foundation',
+    'Mulai pelajaran 0.$n · Fondasi',
+    'Start lesson 0.$n · Foundation',
     'เริ่มบท 0.$n · พื้นฐาน',
-    'Bắt đầu Bài 0.$n · Nền tảng',
+    'Bắt đầu bài 0.$n · Nền tảng',
   );
   String ctaWords(String chTag, int newW, int revW) => revW > 0
-      ? _t('Mulai: $newW Kata $chTag + $revW Ulasan', 'Start: $newW $chTag Words + $revW Review', 'เริ่ม: $newW คำ $chTag + ทบทวน $revW', 'Học: $newW từ $chTag + $revW ôn')
-      : _t('Mulai: Kata Inti $chTag', 'Start: $chTag Core Words', 'เริ่ม: คำหลัก $chTag', 'Học: Từ cốt lõi $chTag');
+      ? _t('Mulai: $newW kata $chTag + $revW ulasan', 'Start: $newW $chTag words + $revW review', 'เริ่ม: $newW คำ $chTag + ทบทวน $revW', 'Học: $newW từ $chTag + $revW ôn')
+      : _t('Mulai: kata inti $chTag', 'Start: $chTag core words', 'เริ่ม: คำหลัก $chTag', 'Học: Từ cốt lõi $chTag');
   String ctaGrammar(String chTag) => _t(
-    'Lanjut: Pola Kalimat $chTag',
-    'Next: $chTag Patterns',
+    'Lanjut: pola kalimat $chTag',
+    'Next: $chTag patterns',
     'ต่อ: โครงสร้างประโยค $chTag',
     'Tiếp: Mẫu câu $chTag',
   );
   String ctaMission(String chTag) => _t(
-    'Lanjut: Misi Dialog $chTag',
-    'Next: $chTag Dialogue Mission',
+    'Lanjut: misi dialog $chTag',
+    'Next: $chTag dialogue mission',
     'ต่อ: ภารกิจบทสนทนา $chTag',
     'Tiếp: Nhiệm vụ hội thoại $chTag',
   );
   String ctaNextChapter(String nextTag) => _t(
-    'Bab Tuntas · Buka $nextTag',
-    'Chapter Done · Open $nextTag',
+    'Bab tuntas · Buka $nextTag',
+    'Chapter done · Open $nextTag',
     'จบบทแล้ว · เปิด $nextTag',
     'Xong bài · Mở $nextTag',
   );
   String get ctaRealmExam => _t(
-    'Semua Bab Siap · Ujian Ranah',
-    'All Chapters Ready · Realm Exam',
+    'Semua bab siap · Ujian ranah',
+    'All chapters ready · Realm exam',
     'พร้อมทุกบท · สอบเลื่อนขั้น',
     'Đủ bài · Thi lên cấp',
   );
@@ -114,25 +114,24 @@ class SyllabusCopy {
   String get chestLockedToast => _t('Tuntaskan semua bab fase ini untuk membuka catatannya.', 'Finish this phase\'s chapters to open its note.', 'เรียนจบทุกบทในช่วงนี้เพื่อเปิดเกร็ดวัฒนธรรม', 'Hoàn thành các bài giai đoạn này để mở ghi chú.');
 
   // 3-Pillar Chapter Detail
-  String get bonusStrokeTitle => _t('Bonus Penguat Tulis · Aksara Akar (Opsional)', 'Writing Boost · Root Characters (Optional)', 'เสริมการเขียน · อักษรรากสำคัญ (ไม่บังคับ)', 'Bổ trợ viết · Chữ gốc (Tùy chọn)');
+  String get bonusStrokeTitle => _t('Bonus penguat tulis · Aksara akar (Opsional)', 'Writing boost · Root characters (Optional)', 'เสริมการเขียน · อักษรรากสำคัญ (ไม่บังคับ)', 'Bổ trợ viết · Chữ gốc (Tùy chọn)');
   String bonusStrokeDesc(String chars) => _t(
     'Fokus latih goresan pada aksara paling produktif: $chars. Menguatkan skor Tulis di Lautan Jiwa tanpa mengganjal pembukaan bab.',
     'Focus stroke practice on high-yield root characters: $chars. Boosts your Writing score without blocking chapter unlock.',
     'เน้นฝึกเขียนเฉพาะอักษรรากที่ใช้บ่อย: $chars ช่วยเพิ่มคะแนนการเขียนโดยไม่ขวางการเปิดบทถัดไป',
     'Tập trung viết các chữ gốc năng suất cao: $chars. Tăng điểm Viết mà không chặn mở bài kế tiếp.',
   );
-  String get tipL1Label => _t('Catatan Bahasa Ibu', 'Language Note', 'จุดระวังภาษาแม่', 'Lưu ý tiếng mẹ đẻ');
-  String get doneChip => _t('Tuntas ✓', 'Done ✓', 'ผ่านแล้ว ✓', 'Xong ✓');
+  String get tipL1Label => _t('Catatan bahasa ibu', 'Language note', 'จุดระวังภาษาแม่', 'Lưu ý tiếng mẹ đẻ');
 
   // Test-Out & Realm Jump
 
-  String get realmExamGateHsk => _t('Ujian Ranah · 圆满', 'Realm Exam · 圆满', 'สอบเลื่อนขั้น · 圆满', 'Thi lên cấp · 圆满');
-  String get realmExamGateBct => _t('Ujian Pangkat BCT', 'BCT Rank Exam', 'สอบเลื่อนตำแหน่ง BCT', 'Thi thăng bậc BCT');
+  String get realmExamGateHsk => _t('Ujian ranah · 圆满', 'Realm exam · 圆满', 'สอบเลื่อนขั้น · 圆满', 'Thi lên cấp · 圆满');
+  String get realmExamGateBct => _t('Ujian pangkat BCT', 'BCT rank exam', 'สอบเลื่อนตำแหน่ง BCT', 'Thi thăng bậc BCT');
 
   // Huhu Mascot Dialogue on Path
 
   // Soul Sea / BCT 5-Skill Card
-  String get soulCardTitle => _t('Peta Bab & 5 Keterampilan', 'Chapters & 5-Skill Balance', 'หลักสูตรและสมดุล 5 ทักษะ', 'Lộ trình & Cân bằng 5 kỹ năng');
+  String get soulCardTitle => _t('Peta Bab & 5 keterampilan', 'Chapters & 5-skill balance', 'หลักสูตรและสมดุล 5 ทักษะ', 'Lộ trình & cân bằng 5 kỹ năng');
   String soulChaptersStat(int done, int total, String lvTag) => _t(
     '$lvTag · $done/$total bab tuntas',
     '$lvTag · $done/$total chapters mastered',
@@ -144,7 +143,7 @@ class SyllabusCopy {
     1 => _t('Bicara · 说', 'Speak · 说', 'พูด · 说', 'Nói · 说'),
     2 => _t('Baca · 读', 'Read · 读', 'อ่าน · 读', 'Đọc · 读'),
     3 => _t('Tulis · 写', 'Write · 写', 'เขียน · 写', 'Viết · 写'),
-    _ => _t('Tata Bahasa · 语', 'Grammar · 语', 'ไวยากรณ์ · 语', 'Ngữ pháp · 语'),
+    _ => _t('Tata bahasa · 语', 'Grammar · 语', 'ไวยากรณ์ · 语', 'Ngữ pháp · 语'),
   };
 
   // The hand scroll (Dec 2026)
@@ -176,28 +175,28 @@ class SyllabusCopy {
     if (bct) {
       return switch (phase) {
         0 => (
-          _t('Etika Kartu Nama (名片礼仪)', 'Business Card Etiquette (名片礼仪)', 'มารยาทการยื่นนามบัตร (名片礼仪)', 'Nghi thức trao danh thiếp (名片礼仪)'),
+          _t('Etika kartu nama (名片礼仪)', 'Business card etiquette (名片礼仪)', 'มารยาทการยื่นนามบัตร (名片礼仪)', 'Nghi thức trao danh thiếp (名片礼仪)'),
           _t('Saat menerima atau memberi kartu nama di Tiongkok, gunakan kedua tangan dengan tulisan menghadap penerima, lalu baca sejenak sebelum menyimpannya.',
              'Give and receive business cards with both hands facing the recipient, and take a moment to read it before putting it away.',
              'ยื่นและรับนามบัตรด้วยสองมือ หันด้านข้อความหาอีกฝ่าย และอ่านสักครู่ก่อนเก็บอย่างสุภาพ',
              'Trao và nhận danh thiếp bằng hai tay, hướng chữ về phía đối tác và đọc qua trước khi cất.'),
         ),
         1 => (
-          _t('Sapaan Jabatan (称呼礼节)', 'Title-First Addressing (称呼礼节)', 'การเรียกชื่อตามตำแหน่ง (称呼礼节)', 'Xưng hô theo chức danh (称呼礼节)'),
+          _t('Sapaan jabatan (称呼礼节)', 'Title-first addressing (称呼礼节)', 'การเรียกชื่อตามตำแหน่ง (称呼礼节)', 'Xưng hô theo chức danh (称呼礼节)'),
           _t('Di kantor Tiongkok, menyebut marga diikuti jabatan (mis. 王经理 / 李总) jauh lebih sopan daripada memanggil nama depan langsung.',
              'In Chinese workplaces, surname + title (e.g. 王经理, 李总) is far more respectful than using a first name.',
              'ในที่ทำงานจีน การเรียกนามสกุลตามด้วยตำแหน่ง (เช่น 王经理, 李总) สุภาพกว่าการเรียกชื่อต้น',
              'Nơi công sở Trung Quốc, gọi họ kèm chức danh (vd. 王经理, 李总) lịch sự hơn gọi tên riêng.'),
         ),
         2 => (
-          _t('Menjaga Muka di Rapat (留面子)', 'Saving Face in Meetings (留面子)', 'การรักษาหน้าในที่ประชุม (留面子)', 'Giữ thể diện trong cuộc họp (留面子)'),
+          _t('Menjaga muka di rapat (留面子)', 'Saving face in meetings (留面子)', 'การรักษาหน้าในที่ประชุม (留面子)', 'Giữ thể diện trong cuộc họp (留面子)'),
           _t('Saat tidak setuju dalam rapat, gunakan kalimat halus seperti "我们再研究一下" (mari kita kaji lagi) ketimbang menolak mentah-mentah di depan umum.',
              'When disagreeing in a meeting, soften it with "我们再研究一下" (let\'s study this further) rather than a blunt public refusal.',
              'เมื่อเห็นต่างในที่ประชุม ใช้คำนุ่มนวลอย่าง "我们再研究一下" แทนการปฏิเสธตรงๆ ต่อหน้าทุกคน',
              'Khi bất đồng trong cuộc họp, hãy nói mềm như "我们再研究一下" thay vì bác bỏ thẳng trước đám đông.'),
         ),
         _ => (
-          _t('Etika Jamuan Kerja (商务宴请)', 'Business Banquet Etiquette (商务宴请)', 'มารยาทงานเลี้ยงธุรกิจ (商务宴请)', 'Nghi thức tiệc tiếp khách (商务宴请)'),
+          _t('Etika jamuan kerja (商务宴请)', 'Business banquet etiquette (商务宴请)', 'มารยาทงานเลี้ยงธุรกิจ (商务宴请)', 'Nghi thức tiệc tiếp khách (商务宴请)'),
           _t('Saat bersulang dengan senior atau klien, posisikan bibir gelasmu sedikit lebih rendah dari gelas mereka sebagai tanda hormat.',
              'When clinking glasses with seniors or clients, hold your glass rim slightly lower than theirs to show respect.',
              'เมื่อชนแก้วกับผู้ใหญ่หรือลูกค้า ให้วางขอบแก้วของคุณต่ำกว่าเล็กน้อยเพื่อแสดงความเคารพ',
@@ -207,30 +206,30 @@ class SyllabusCopy {
     }
     return switch (phase) {
       0 => (
-        _t('Isyarat Terima Kasih Teh (手指敲桌)', 'Tea Thank-You Tap (手指敲桌)', 'เคาะโต๊ะขอบคุณเมื่อรินชา (手指敲桌)', 'Gõ bàn cảm ơn khi rót trà (手指敲桌)'),
+        _t('Isyarat terima kasih teh (手指敲桌)', 'Tea thank-you tap (手指敲桌)', 'เคาะโต๊ะขอบคุณเมื่อรินชา (手指敲桌)', 'Gõ bàn cảm ơn khi rót trà (手指敲桌)'),
         _t('Saat orang lain menuangkan teh untukmu, ketuk meja dua kali dengan jari telunjuk & tengah sebagai ungkapan terima kasih yang sopan.',
            'When someone pours tea for you, gently tap two fingers on the table twice as a traditional thank-you gesture.',
            'เมื่อมีคนรินชาให้ ให้ใช้นิ้วชี้กับนิ้วกลางเคาะโต๊ะเบาๆ สองครั้งแทนคำขอบคุณอย่างสุภาพ',
            'Khi được rót trà, gõ nhẹ hai ngón tay lên bàn hai lần là cử chỉ cảm ơn truyền thống lịch sự.'),
       ),
       1 => (
-        _t('Angka Keberuntungan 6 & 8 (吉祥数字)', 'Lucky Numbers 6 & 8 (吉祥数字)', 'เลขมงคล 6 และ 8 (吉祥数字)', 'Con số may mắn 6 & 8 (吉祥数字)'),
+        _t('Angka keberuntungan 6 & 8 (吉祥数字)', 'Lucky numbers 6 & 8 (吉祥数字)', 'เลขมงคล 6 และ 8 (吉祥数字)', 'Con số may mắn 6 & 8 (吉祥数字)'),
         _t('Angka 8 (bā) mirip bunyi 发 (makmur), sedangkan 6 (liù) melambangkan kelancaran (六六大顺). Karena itu nomor & tanggal dengan 6 dan 8 sangat disukai.',
-           '8 (bā) echoes 发 (prosper), and 6 (liù) symbolizes smooth sailing (六六大顺) — making both favorites for dates and numbers.',
+           '8 (bā) echoes 发 (prosper), and 6 (liù) stands for things going smoothly (六六大顺). That is why people love both in dates and numbers.',
            'เลข 8 (bā) พ้องเสียงกับ 发 (รุ่งเรือง) ส่วนเลข 6 (liù) หมายถึงราบรื่น จึงนิยมมากในวันสำคัญและเบอร์โทร',
            'Số 8 (bā) gần âm 发 (phát đạt), số 6 (liù) tượng trưng thuận lợi (六六大顺) nên rất được ưa chuộng.'),
       ),
       2 => (
-        _t('Seni Merendah Saat Dipuji (谦虚表达)', 'Modesty Under Praise (谦虚表达)', 'ความถ่อมตนเมื่อได้รับคำชม (谦虚表达)', 'Khiêm tốn khi được khen (谦虚表达)'),
+        _t('Seni merendah saat dipuji (谦虚表达)', 'Modesty under praise (谦虚表达)', 'ความถ่อมตนเมื่อได้รับคำชม (谦虚表达)', 'Khiêm tốn khi được khen (谦虚表达)'),
         _t('Saat Mandarin-mu dipuji ("你的中文真好!"), balasan klasik yang hangat adalah "哪里哪里" (masih biasa saja) atau "还在学习" (masih terus belajar).',
            'When praised ("你的中文真好!"), a warm natural reply is "哪里哪里" (not at all) or "还在学习" (still learning).',
            'เมื่อมีคนชมภาษาจีนของคุณ คำตอบที่อบอุ่นและเป็นธรรมชาติคือ "哪里哪里" หรือ "还在学习"',
            'Khi được khen tiếng Trung giỏi, cách đáp tự nhiên ấm áp là "哪里哪里" hoặc "还在学习".'),
       ),
       _ => (
-        _t('Makna "圆满" — Utuh & Matang', 'Meaning of "圆满" — Whole & Mature', 'ความหมายของ "圆满" — สมบูรณ์พร้อม', 'Ý nghĩa "圆满" — Tròn đầy viên mãn'),
+        _t('Makna 圆满: utuh dan matang', 'What 圆满 means: whole and ripe', 'ความหมายของ 圆满: สมบูรณ์พร้อม', 'Ý nghĩa của 圆满: tròn đầy viên mãn'),
         _t('Dalam budaya belajar Tionghoa, 圆满 bukan sekadar hafal cepat, melainkan penguasaan yang utuh antara telinga, lisan, aksara, dan rasa bahasa.',
-           'In Chinese learning culture, 圆满 means rounded mastery — ear, speech, character, and sentence feel working together.',
+           'In Chinese learning culture, 圆满 is more than quick memory: ear, speech, characters and a feel for the sentence, all together.',
            'ในวัฒนธรรมการเรียนจีน 圆满 ไม่ใช่แค่จำไว แต่คือความชำนาญครบด้านทั้งฟัง พูด อ่าน และสำนวน',
            'Trong văn hóa học tiếng Trung, 圆满 là sự chín muồi toàn diện giữa nghe, nói, chữ viết và cảm thức ngôn ngữ.'),
       ),
@@ -240,23 +239,23 @@ class SyllabusCopy {
   // Full-Page Chapter Textbook & BCT Study Classroom
   String get tabDialog => _t('Dialog', 'Dialogue', 'บทสนทนา', 'Hội thoại');
   String get tabVocab => _t('Kosakata', 'Vocabulary', 'คำศัพท์', 'Từ vựng');
-  String get tabGrammar => _t('Tata Bahasa', 'Grammar', 'ไวยากรณ์', 'Ngữ pháp');
+  String get tabGrammar => _t('Tata bahasa', 'Grammar', 'ไวยากรณ์', 'Ngữ pháp');
   String get tabMission => _t('Misi', 'Mission', 'ภารกิจ', 'Nhiệm vụ');
-  String get playDialogue => _t('Putar Dialog', 'Play Dialogue', 'เล่นบทสนทนา', 'Nghe hội thoại');
+  String get playDialogue => _t('Putar dialog', 'Play dialogue', 'เล่นบทสนทนา', 'Nghe hội thoại');
   String get togglePinyin => _t('Pinyin', 'Pinyin', 'พินอิน', 'Pinyin');
   String get toggleTrans => _t('Arti', 'Meaning', 'คำแปล', 'Nghĩa');
-  String get studyGuideSub => _t('Buku Pelajaran Bab', 'Chapter Study Guide', 'คู่มือบทเรียน', 'Sách bài học');
+  String get studyGuideSub => _t('Buku pelajaran bab', 'Chapter study guide', 'คู่มือบทเรียน', 'Sách bài học');
   String get exampleLabel => _t('Contoh kalimat', 'Example sentence', 'ประโยคตัวอย่าง', 'Câu ví dụ');
   String get writeAction => _t('Tulis', 'Write', 'เขียน', 'Viết');
-  String get practiceWordsBtn => _t('Latih Kosakata Bab', 'Practice Chapter Words', 'ฝึกคำศัพท์ในบท', 'Luyện từ vựng bài');
-  String get practiceGrammarBtn => _t('Latih Pola Kalimat', 'Practice Grammar Patterns', 'ฝึกโครงสร้างประโยค', 'Luyện mẫu câu');
-  String get practiceMissionBtn => _t('Misi Dialog Bab', 'Chapter Dialogue Mission', 'ภารกิจบทสนทนา', 'Nhiệm vụ hội thoại');
-  String get trapLabel => _t('Jebakan Umum', 'Common Trap', 'ข้อควรระวัง', 'Lỗi thường gặp');
+  String get practiceWordsBtn => _t('Latih kosakata bab', 'Practice chapter words', 'ฝึกคำศัพท์ในบท', 'Luyện từ vựng bài');
+  String get practiceGrammarBtn => _t('Latih pola kalimat', 'Practice grammar patterns', 'ฝึกโครงสร้างประโยค', 'Luyện mẫu câu');
+  String get practiceMissionBtn => _t('Misi dialog bab', 'Chapter dialogue mission', 'ภารกิจบทสนทนา', 'Nhiệm vụ hội thoại');
+  String get trapLabel => _t('Jebakan umum', 'Common trap', 'ข้อควรระวัง', 'Lỗi thường gặp');
   String get noDialogueYet => _t(
     'Pelajari kosakata dan pola kalimat bab ini sebelum memulai latihan.',
     'Study the chapter vocabulary and grammar patterns before starting practice.',
     'ศึกษาคำศัพท์และไวยากรณ์ของบทนี้ก่อนเริ่มฝึกฝน',
     'Học từ vựng và ngữ pháp của bài này trước khi luyện tập.',
   );
-  String get bctStudySub => _t('Modul Belajar Bisnis', 'Business Study Module', 'โมดูลเรียนธุรกิจ', 'Mô-đun học thương mại');
+  String get bctStudySub => _t('Modul belajar bisnis', 'Business study module', 'โมดูลเรียนธุรกิจ', 'Mô-đun học thương mại');
 }

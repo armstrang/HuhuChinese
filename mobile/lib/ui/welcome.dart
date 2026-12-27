@@ -20,6 +20,7 @@ import 'live.dart' show lowRoom;
 import 'shell.dart' show ToastHost;
 import 'sky.dart' show PaintedSky;
 import 'theme.dart';
+import 'motion.dart' show fadeSwap;
 
 Future<void> openWelcome(BuildContext context) => Navigator.of(context).push(
   PageRouteBuilder<void>(
@@ -110,6 +111,7 @@ class _WelcomePageState extends State<WelcomePage> {
             children: [
               const PaintedSky(live: false),
               AnimatedSwitcher(
+                transitionBuilder: fadeSwap,
                 duration: motion(context, MD.step),
                 reverseDuration: motion(context, MD.fast),
                 child: _far ? _how(context) : _ask(context),
@@ -135,7 +137,7 @@ class _WelcomePageState extends State<WelcomePage> {
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: p.isGround ? p.sky.pc : p.surface,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(999),
           border: p.isGround ? null : Border.all(color: p.line),
         ),
         child: Row(
@@ -156,8 +158,8 @@ class _WelcomePageState extends State<WelcomePage> {
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       decoration: BoxDecoration(
-                        color: app.lang == e.key ? th.acc : th.acc.withValues(alpha: 0),
-                        borderRadius: BorderRadius.circular(22),
+                        color: app.lang == e.key ? p.pick : p.pick.withValues(alpha: 0),
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: Compact(
                         child: FittedBox(
@@ -165,7 +167,7 @@ class _WelcomePageState extends State<WelcomePage> {
                           child: Text(
                             _short[e.key] ?? e.value,
                             maxLines: 1,
-                            style: F.s(16, w: FontWeight.w700, c: app.lang == e.key ? Pal.on(th.acc) : p.fg, h: 1.2),
+                            style: F.s(16, w: FontWeight.w700, c: app.lang == e.key ? p.onPick : p.fg, h: 1.2),
                           ),
                         ),
                       ),

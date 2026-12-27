@@ -408,7 +408,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
         SkySay(t.shDone, sub: talk.titleIn(app.lang)),
         CalmList([
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Row(
               children: [
                 TiruScore(avg),
@@ -427,7 +427,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
           ),
           for (final k in backs)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 11, 18, 11),
+              padding: const EdgeInsets.fromLTRB(16, 11, 16, 11),
               child: Row(
                 children: [
                   Expanded(

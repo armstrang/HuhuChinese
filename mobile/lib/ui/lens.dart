@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'motion.dart' show calmOf;
@@ -24,6 +25,10 @@ class LensRow extends StatefulWidget {
   final Widget Function(BuildContext c, int sel, bool drag) lens;
   final double height;
   final EdgeInsets padding;
+
+  /// where a swipe of the pages stands, in this row's own steps (−1 = no swipe): the lens slides under the finger with
+  /// them and the words change colour as it passes; past the last choice it fades away
+  final ValueListenable<double>? pos;
   const LensRow({
     super.key,
     required this.count,
@@ -34,6 +39,7 @@ class LensRow extends StatefulWidget {
     this.widths,
     this.height = 56,
     this.padding = const EdgeInsets.all(4),
+    this.pos,
   });
 
   @override
@@ -49,21 +55,43 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
   double _fromLeft = 0; // where the lens started this move (after a drag: where it was let go)
   bool _fromDrag = false;
   Timer? _dragTimer;
+  // where a swipe of the pages holds the lens, and where it let go of it
+  double? _at, _left;
+
+  void _onPos() {
+    final v = widget.pos!.value;
+    if (v < 0 && _at == null) return;
+    setState(() {
+      _left = v < 0 ? _at : null;
+      _at = v < 0 ? null : v;
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     _from = _to = widget.selected;
     _a.value = 1;
+    widget.pos?.addListener(_onPos);
   }
 
   @override
   void didUpdateWidget(LensRow o) {
     super.didUpdateWidget(o);
+    if (o.pos != widget.pos) {
+      o.pos?.removeListener(_onPos);
+      widget.pos?.addListener(_onPos);
+    }
     if (widget.selected != _to) {
       _from = _to;
       _to = widget.selected;
-      if (calmOf(context)) {
+      // the pages carried it there: it stands where it is
+      final there = _left != null && (_left! - _to).abs() < .5;
+      _left = null;
+      if (there) {
+        _from = _to;
+        _a.value = 1;
+      } else if (calmOf(context)) {
         _a.value = 1;
       } else {
         _a.forward(from: 0);
@@ -74,6 +102,7 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _dragTimer?.cancel();
+    widget.pos?.removeListener(_onPos);
     _a.dispose();
     super.dispose();
   }
@@ -149,7 +178,17 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
               }
               // the stretch of a moving drop: wider and flatter half-way
               final bump = _dragL != null ? 1.0 : math.sin(math.pi * (t / .9).clamp(0, 1)) * (_from == _to && !_fromDrag ? 0 : 1);
-              final sx = _dragL != null ? 1.1 : 1 + .18 * bump, sy = _dragL != null ? 1.16 : 1 - .1 * bump;
+              var sx = _dragL != null ? 1.1 : 1 + .18 * bump, sy = _dragL != null ? 1.16 : 1 - .1 * bump;
+              final at = _at;
+              var seen = _to >= 0 ? 1.0 : 0.0;
+              if (at != null) {
+                final last = widget.count - 1, x = at.clamp(0.0, last.toDouble());
+                final a = _rect(w, x.floor()), b = _rect(w, x.ceil());
+                left = ui.lerpDouble(a.$1, b.$1, x - x.floor())!;
+                width = ui.lerpDouble(a.$2, b.$2, x - x.floor())!;
+                seen = (1 - (at - last)).clamp(0.0, 1.0);
+                sx = sy = 1;
+              }
               return SizedBox(
                 height: widget.height,
                 child: Padding(
@@ -157,16 +196,19 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      if (_to >= 0)
+                      if (seen > 0)
                         Positioned(
                           left: left,
                           width: width,
                           top: 0,
                           bottom: 0,
-                          child: Transform(
-                            alignment: Alignment.center,
-                            transform: Matrix4.diagonal3Values(sx, sy, 1),
-                            child: widget.lens(c, _to, _dragL != null),
+                          child: Opacity(
+                            opacity: seen,
+                            child: Transform(
+                              alignment: Alignment.center,
+                              transform: Matrix4.diagonal3Values(sx, sy, 1),
+                              child: widget.lens(c, at == null ? _to : at.round().clamp(0, widget.count - 1), _dragL != null),
+                            ),
                           ),
                         ),
                       Row(
@@ -175,7 +217,7 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
                             SizedBox(
                               width: w[k],
                               height: double.infinity,
-                              child: widget.item(c, k, k == _to),
+                              child: widget.item(c, k, at == null ? k == _to : (at - k).abs() < .5),
                             ),
                         ],
                       ),

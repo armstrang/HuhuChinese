@@ -7,7 +7,6 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/review.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/ui/frame_meter.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/review_sheet.dart';
 import 'package:xueci/ui/sheet.dart';
 import 'package:xueci/ui/shell.dart';
@@ -17,7 +16,6 @@ import 'screens_test.dart' show bootApp, loadFonts, sample;
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     splashOn = false;
     await loadFonts();
   });

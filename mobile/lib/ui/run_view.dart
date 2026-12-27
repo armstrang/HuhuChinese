@@ -7,7 +7,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
-import 'package:flutter/services.dart';
 
 import '../app/app.dart';
 import '../app/paper.dart' show paperPlan, paperShape;
@@ -47,39 +46,7 @@ const partHz = {'listen': ('听力', 'tīnglì'), 'read': ('阅读', 'yuèdú'),
 
 String _mmss(num s) => '${s ~/ 60}:${(s.round() % 60).toString().padLeft(2, '0')}';
 
-/// the icon of a quiz type (pill and menu): line icons, black or white
-Widget qtIcon(String q, Color c, {double size = 22}) {
-  final ic = switch (q) {
-    'f' => I.qWrite,
-    's' => I.qTones,
-    'l' => I.speaker,
-    'c' => I.qGap,
-    'p' => I.qKeys,
-    't' => I.qTrans,
-    'u' => I.mic,
-    'mock' => I.qExam,
-    qMix => I.qMix,
-    _ => I.qBox,
-  };
-  final icon = Icon2(ic, size: size, color: c);
-  if (q != 'm') return icon;
-  return SizedBox(
-    width: size,
-    height: size,
-    child: Stack(
-      alignment: Alignment.center,
-      children: [
-        icon,
-        Text(
-          '汉',
-          style: F.s(size * .5, w: FontWeight.w800, family: F.zh, c: c, h: 1),
-        ),
-      ],
-    ),
-  );
-}
-
-/// a quiz type's flat icon, in the settings sheet
+/// a quiz type's picture: on the pill over a question and in the sheet that chooses it
 (FShape, Pig) qtFlat(String q) => switch (q) {
   qMix => (FI.cards, Pig.cin),
   'f' => (FI.pencil, Pig.och),
@@ -87,6 +54,7 @@ Widget qtIcon(String q, Color c, {double size = 22}) {
   'l' => (FI.ears, Pig.az),
   'c' => (FI.puzzle, Pig.och),
   't' => (FI.talk, Pig.cin),
+  'u' => (FI.talk, Pig.mal),
   _ => (FI.book, Pig.az),
 };
 
@@ -460,7 +428,8 @@ class _RunHead extends StatelessWidget {
     final n = r.items.length;
     final i = math.min(r.i + 1, n);
     final it = r.cur;
-    final gap = bare && n > 12 ? 2.0 : 4.0;
+    // (on a dark painting over a light page the accent would sink: the sky's own ink)
+    final onBar = !p.dark && skyInkOf(context).fg != p.fg ? skyInkOf(context).fg : p.sky.primary;
     final showCombo = !bare && !r.exam && r.combo >= 2 && it != null && r.brk == null;
     // a thin progress line across the whole width, under the row
     Widget withBar(Widget row) => Padding(
@@ -476,88 +445,33 @@ class _RunHead extends StatelessWidget {
                 // v14 · hidup: a segment fills the moment its item is answered
                 bool done(int k) => k < r.i || r.items[k].done || r.items[k].st == 'back';
                 bool good(int k) => r.items[k].k == 'card' || r.items[k].ok != false;
-                // the run of right answers that ends at the newest one glows gold from three on
-                final glow = <int>{};
-                var last = -1;
-                for (var k = n - 1; k >= 0; k--) {
-                  if (done(k)) {
-                    last = k;
-                    break;
-                  }
-                }
-                if (last >= 0) {
-                  var j = last;
-                  while (j >= 0 && done(j) && good(j) && r.items[j].k == 'q') {
-                    j--;
-                  }
-                  if (last - j >= 3) {
-                    for (var k = j + 1; k <= last; k++) {
-                      glow.add(k);
-                    }
-                  }
-                }
                 final cur = r.cur;
                 final plus = cur != null && cur.k == 'q' && cur.done && cur.ok == true && !r.exam ? r.i : -1;
+                final bar = Steps(
+                  [for (var k = 0; k < n; k++) done(k) ? 1.0 : (k == r.i ? .5 : 0.0)],
+                  missed: {for (var k = 0; k < n; k++) if (done(k) && !good(k)) k},
+                  on: onBar,
+                  off: p.fgA(.18),
+                );
+                if (plus < 0 || plus >= n) return bar;
                 return LayoutBuilder(
-                  builder: (c, bc) {
-                    final w = (bc.maxWidth - gap * (n - 1)) / n;
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Row(
-                          children: [
-                            for (var k = 0; k < n; k++) ...[
-                              if (k > 0) SizedBox(width: gap),
-                              Expanded(
-                                child: _Seg(
-                                  done: done(k),
-                                  ok: done(k) && good(k),
-                                  glow: glow.contains(k),
-                                  track: p.fgA(.12),
-                                  gold: p.sky.primary,
-                                  bad: p.bad,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        if (plus >= 0 && plus < n)
-                          Positioned(
-                            left: plus * (w + gap) + w / 2 - 20,
-                            width: 40,
-                            top: -6,
-                            child: IgnorePointer(
-                              child: _PlusOne(key: ValueKey(cur), gold: p.sky.primary),
-                            ),
-                          ),
-                      ],
-                    );
-                  },
+                  builder: (c, bc) => Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      bar,
+                      Positioned(
+                        left: (plus + .5) * bc.maxWidth / n - 20,
+                        width: 40,
+                        top: -6,
+                        child: IgnorePointer(child: _PlusOne(key: ValueKey(cur), gold: onBar)),
+                      ),
+                    ],
+                  ),
                 );
               },
             )
           else
-            TweenAnimationBuilder<double>(
-              tween: Tween(end: (r.i / math.max(1, n)).clamp(0, 1).toDouble()),
-              duration: motion(context, MD.step),
-              curve: Curves.easeOutCubic,
-              builder: (c, v, _) => ClipRRect(
-                borderRadius: BorderRadius.circular(2),
-                child: SizedBox(
-                  height: 4,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(child: ColoredBox(color: p.fgA(.10))),
-                      FractionallySizedBox(
-                        widthFactor: v,
-                        heightFactor: 1,
-                        child: ColoredBox(color: p.sky.primary),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            Steps([r.i / math.max(1, n)], on: onBar, off: p.fgA(.18)),
           if (showCombo)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -661,7 +575,6 @@ class _RunHead extends StatelessWidget {
   }
 }
 
-/// one segment of a run's progress: fills from the left (.55 s) once its item is done
 /// v14 · hidup: "+1" rising from the segment of a right answer, once
 class _PlusOne extends StatelessWidget {
   final Color gold;
@@ -686,48 +599,6 @@ class _PlusOne extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Seg extends StatelessWidget {
-  final bool done, ok, glow;
-  final Color track, gold, bad;
-  const _Seg({
-    required this.done,
-    required this.ok,
-    required this.track,
-    required this.gold,
-    required this.bad,
-    this.glow = false,
-  });
-  @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: motion(context, MD.step),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(3),
-      boxShadow: glow ? [BoxShadow(color: gold.withValues(alpha: .75), blurRadius: 8, spreadRadius: .5)] : const [],
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(2),
-      child: SizedBox(
-        height: glow ? 5 : 4,
-        child: Stack(
-          children: [
-            Positioned.fill(child: ColoredBox(color: track)),
-            Positioned.fill(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: done ? 1 : 0),
-                duration: motion(context, MD.slow),
-                curve: Curves.easeOutCubic,
-                builder: (c, v, child) =>
-                    FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: v, child: child),
-                child: ColoredBox(color: ok ? (glow ? Color.lerp(gold, Colors.white, .18)! : gold) : bad),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 class _Clock extends StatefulWidget {
@@ -943,7 +814,7 @@ class _CardView extends StatelessWidget {
               const SizedBox(width: 10),
             ],
             Expanded(
-              child: GoBtn(label: t.next, onTap: R.next, wide: true, icon: I.chevRight),
+              child: GoBtn(label: t.next, onTap: R.next, wide: true),
             ),
           ],
         ),
@@ -967,7 +838,7 @@ class CardCheck extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(ask, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w800, c: th.acc)),
+          HillsUnder(child: Text(ask, textAlign: TextAlign.center, style: F.s(17, w: FontWeight.w700, c: th.p.fg))),
           const SizedBox(height: 10),
           for (final (i, s) in opts.indexed) ...[
             if (i > 0) const SizedBox(height: 10),
@@ -1006,7 +877,7 @@ class CardFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Glass(
     solid: true,
-    radius: 32,
+    radius: 24,
     padding: const EdgeInsets.all(22),
     // the back: centred in the card when it is short, scrolling when it is long (no empty half below the words)
     child: scroll
@@ -1181,7 +1052,7 @@ class _Deck extends StatelessWidget {
               child: Transform.scale(
                 scale: .955,
                 alignment: Alignment.bottomCenter,
-                child: const Glass(solid: true, radius: 32, child: SizedBox.expand()),
+                child: const Glass(solid: true, radius: 24, child: SizedBox.expand()),
               ),
             ),
           ),
@@ -1282,12 +1153,9 @@ class _BigBtn extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(999)),
       alignment: Alignment.center,
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: F.s(15.5, w: FontWeight.w600, c: fg),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(label, maxLines: 1, style: F.s(16, w: FontWeight.w600, c: fg)),
       ),
     ),
   );

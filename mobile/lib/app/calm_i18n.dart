@@ -10,14 +10,6 @@ class CalmCopy {
   String _t(String id, String en, String th, String vi) => spkText(lang, id, en, th, vi);
 
   // ---- Quiz
-  String get quizAutoT =>
-      _t('Lanjut otomatis di Kuis', 'Quiz moves on by itself', 'ควิซไปข้อต่อไปเอง', 'Trắc nghiệm tự sang câu mới');
-  String get quizAutoD => _t(
-    'Kalau jawabanmu benar, soal berikutnya muncul sendiri',
-    'After a right answer the next question comes by itself',
-    'ถ้าตอบถูก ข้อต่อไปจะขึ้นมาเอง',
-    'Khi bạn trả lời đúng, câu tiếp theo tự hiện ra',
-  );
   String get quizHold =>
       _t('Sentuh untuk baca dulu', 'Touch to read first', 'แตะเพื่ออ่านก่อน', 'Chạm để đọc trước');
   String means(String h, String m) =>
@@ -31,8 +23,8 @@ class CalmCopy {
 
   // ---- Chapter Map
   String chaptersDone(int n, int all, {bool bct = false}) => bct
-      ? _t('$n dari $all modul selesai', '$n of $all modules done', 'เสร็จ $n จาก $all โมดูล', 'Xong $n trên $all học phần')
-      : _t('$n dari $all bab selesai', '$n of $all chapters done', 'เสร็จ $n จาก $all บท', 'Xong $n trên $all bài');
+      ? _t('$n dari $all modul selesai', '$n of $all modules', 'เสร็จ $n จาก $all โมดูล', 'Xong $n trên $all học phần')
+      : _t('$n dari $all bab selesai', '$n of $all chapters', 'เสร็จ $n จาก $all บท', 'Xong $n trên $all bài');
   String get skipChapter => _t('Tes lewati bab', 'Skip by a test', 'สอบข้ามบท', 'Thi bỏ qua bài');
   String get testOutLine => _t(
     'Sudah tahu isinya? Tes singkat membuka bab ini.',
@@ -64,12 +56,6 @@ class CalmCopy {
 
   // ---- Study goal
   String minADay(int n) => _t('$n menit sehari', '$n minutes a day', 'วันละ $n นาที', '$n phút mỗi ngày');
-  String goalLine(int neu, int rev, int lv, String? done) => _t(
-    '$neu kata baru dan $rev ulangan.${done == null ? '' : ' Semua kata HSK $lv selesai $done.'}',
-    '$neu new words and $rev reviews.${done == null ? '' : ' All HSK $lv words by $done.'}',
-    'คำใหม่ $neu คำ ทบทวน $rev คำ${done == null ? '' : ' ครบทุกคำของ HSK $lv วันที่ $done'}',
-    '$neu từ mới và $rev lượt ôn.${done == null ? '' : ' Xong mọi từ HSK $lv vào $done.'}',
-  );
   String get paceRest => _t('Porsi, pengingat, hari istirahat', 'Amount, reminder, rest days', 'ปริมาณ การเตือน วันพัก', 'Lượng học, nhắc nhở, ngày nghỉ');
   String get paceAuto => _t('Porsi otomatis', 'Amount set for you', 'จัดปริมาณให้อัตโนมัติ', 'Lượng học tự động');
   String get noRest => _t('tanpa hari istirahat', 'no rest days', 'ไม่มีวันพัก', 'không có ngày nghỉ');
@@ -86,19 +72,12 @@ class CalmCopy {
   );
   String get dueNone => _t('Tidak ada yang perlu diulang hari ini', 'Nothing to review today', 'วันนี้ไม่มีคำต้องทบทวน', 'Hôm nay không có từ cần ôn');
   String get reviewNow => _t('Ulang sekarang', 'Review now', 'ทบทวนเลย', 'Ôn ngay');
-  String get memoryT => _t('Seberapa kuat ingatanmu', 'How strong your memory is', 'ความจำของคุณแข็งแค่ไหน', 'Trí nhớ của bạn vững đến đâu');
   String get kKnown => _t('kata masih ingat', 'words still known', 'คำที่ยังจำได้', 'từ còn nhớ');
   String get kRight => _t('jawaban benar', 'answers right', 'ตอบถูก', 'câu đúng');
   String get kDays => _t('hari beruntun', 'days in a row', 'วันติดต่อกัน', 'ngày liên tiếp');
   String get whereT => _t('Sampai mana kamu', 'How far you are', 'คุณมาถึงไหนแล้ว', 'Bạn đã đi tới đâu');
   String get whereD => _t('Penguasaan kata di tiap level', 'Word mastery in each level', 'ความเชี่ยวชาญคำในแต่ละระดับ', 'Mức nắm từ ở mỗi cấp');
   String get moreD => _t('Hari belajar, jawaban benar, peta kata', 'Study days, right answers, word map', 'วันที่เรียน คำตอบที่ถูก แผนที่คำ', 'Ngày học, câu đúng, bản đồ từ');
-  String get dataWarn => _t(
-    'Yang dihapus di sini tidak bisa dikembalikan. Buat cadangan dulu kalau ragu.',
-    'What you delete here cannot be undone. Make a backup first if you are unsure.',
-    'สิ่งที่ลบที่นี่กู้คืนไม่ได้ ถ้าไม่แน่ใจให้สำรองข้อมูลก่อน',
-    'Những gì xóa ở đây không thể khôi phục. Nếu chưa chắc, hãy sao lưu trước.',
-  );
   String get dataT => _t('Kelola data belajar', 'Manage study data', 'จัดการข้อมูลการเรียน', 'Quản lý dữ liệu học');
   String get dataD => _t('Mulai ulang satu level, hapus riwayat', 'Restart a level, delete history', 'เริ่มระดับใหม่ ลบประวัติ', 'Học lại một cấp, xóa lịch sử');
 

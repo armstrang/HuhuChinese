@@ -93,7 +93,7 @@ class _QViewState extends State<_QView> {
         card.add(
           Glass(
             inner: true,
-            radius: 16,
+            radius: 18,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Text(
               it.typedText ?? '',
@@ -116,7 +116,7 @@ class _QViewState extends State<_QView> {
               Expanded(
                 child: Glass(
                   inner: true,
-                  radius: 16,
+                  radius: 18,
                   child: TextField(
                     controller: _in,
                     focusNode: _focus,
@@ -137,12 +137,7 @@ class _QViewState extends State<_QView> {
                 ),
               ),
               const SizedBox(width: 8),
-              MainBtn(
-                t.pyCheck,
-                onTap: _submit,
-                radius: 16,
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-              ),
+              GoBtn(label: t.pyCheck, short: true, onTap: _submit),
             ],
           ),
         );
@@ -268,7 +263,7 @@ class _QViewState extends State<_QView> {
               );
         return Glass(
           solid: true,
-          radius: 32,
+          radius: 24,
           padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 220),
@@ -311,7 +306,7 @@ class _QViewState extends State<_QView> {
       after: it.done
           ? KeyedSubtree(
               key: _nextKey,
-              child: MainBtn(t.next, wide: true, radius: 28, big: true, onTap: app.runner.next),
+              child: GoBtn(label: t.next, wide: true, onTap: app.runner.next),
             )
           : null,
     );
@@ -438,7 +433,7 @@ class _QViewState extends State<_QView> {
       lines: info,
       button: KeyedSubtree(
         key: _nextKey,
-        child: MainBtn(t.next, wide: true, radius: 28, big: true, onTap: R.next),
+        child: GoBtn(label: t.next, wide: true, onTap: R.next),
       ),
     );
   }
@@ -885,23 +880,14 @@ class _OrderState extends State<OrderPad> {
           children: [
             Expanded(
               flex: 2,
-              child: GhostBtn(
-                t.orderClear,
-                wide: true,
-                onTap: _pick.isEmpty || it.done ? null : () => setState(_pick.clear),
-              ),
+              child: Tonal(label: t.orderClear, wide: true, onTap: _pick.isEmpty || it.done ? null : () => setState(_pick.clear)),
             ),
             const SizedBox(width: 8),
             Expanded(
               flex: 3,
-              child: MainBtn(
-                t.orderDone,
-                wide: true,
-                radius: 16,
-                onTap: done && !it.done
+              child: GoBtn(label: t.orderDone, wide: true, onTap: done && !it.done
                     ? () => (widget.onDone ?? (o) => app.runner.qOrder(it, o))([for (final k in _pick) parts[k]])
-                    : null,
-              ),
+                    : null),
             ),
           ],
         ),

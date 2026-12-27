@@ -310,14 +310,8 @@ const paperGroups = {'pic', 'picr', 'pair', 'gap', 'gapw', 'ins', 'po', 'form'};
 /// pages with a recording and several questions (a dialogue or a talk)
 const paperTalks = {'mq', 'ml'};
 
-/// pages with a text and its questions, each with its own options
-const paperTexts = {'rq', 'cz'};
-
 /// an essay page (short or long)
 bool paperEssay(String k) => k == 'es' || k == 'el';
-
-/// a page of one dialogue and its question (dq2 / dq4: BCT B's two- and four-line dialogues)
-bool paperOne(String k) => k == 'dq' || k == 'dq2' || k == 'dq4';
 
 /// a page of the paper being sat: its part, its page from the bank, the questions of it asked (a short paper may
 /// ask fewer of a page of writing) and the number of its first question

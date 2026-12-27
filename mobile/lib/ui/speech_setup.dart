@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../app/native.dart';
+import 'answer_room.dart' show HillsUnder;
 import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
@@ -42,7 +43,7 @@ class _SpeechSetupState extends State<SpeechSetup> {
     final p = th.p;
     final d = app.dna;
     Widget row(String k, String name, bool ok, String off, String act, Future<void> Function() f) => Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 14, 12),
+      padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
       child: Row(
         children: [
           Expanded(
@@ -122,19 +123,19 @@ class SpeechGate extends StatelessWidget {
               const SizedBox(height: 14),
               Center(
                 child: SizedBox(
-                  child: SizedBox(
                   width: 340,
-                  child: Column(
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(title, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.3)),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(d.micD, textAlign: TextAlign.center, style: F.s(16, c: p.soft, h: 1.45)),
-                    ],
+                  child: HillsUnder(
+                    child: Column(
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(title, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.2, ls: -.3)),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(d.micD, textAlign: TextAlign.center, style: F.s(16, c: p.soft, h: 1.45)),
+                      ],
+                    ),
                   ),
-                ),
                 ),
               ),
               const SizedBox(height: 22),

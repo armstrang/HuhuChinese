@@ -10,8 +10,6 @@ import '../ui/theme.dart';
 
 const maxL = 20;
 
-String lvBand(int s) => s >= 14 ? 'green' : (s >= 7 ? 'yellow' : 'red');
-
 /// how deep the colour of a level is, in percent: a clear step between the three bands
 int lvAlpha(int s) => s >= 14 ? 88 + 2 * (s - 14) : (s >= 7 ? 50 + 2 * (s - 7) : 18 + s);
 

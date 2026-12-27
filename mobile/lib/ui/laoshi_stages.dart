@@ -79,7 +79,7 @@ extension _LaoshiStages on _LaoshiScreenState {
         ),
       ),
       Paper(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -114,7 +114,7 @@ extension _LaoshiStages on _LaoshiScreenState {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(padding: const EdgeInsets.fromLTRB(12, 18, 12, 16), child: _MixedPair(found.pairs.first)),
-              Padding(padding: const EdgeInsets.only(left: 20), child: Container(height: 1, color: p.line)),
+              Padding(padding: const EdgeInsets.only(left: 16), child: Container(height: 1, color: p.line)),
               CalmRow(title: d.trainDiff, onTap: () => _open(LaoshiView.proof)),
             ],
           ),
@@ -153,11 +153,17 @@ extension _LaoshiStages on _LaoshiScreenState {
     final p = th.p;
     final d = app.dna, cc = CoachCopy(app.lang), copy = LaoshiCopy(app.lang);
     final all = snap.leeches;
-    if (all.isEmpty) return _calmPage(context, cc.wordsT, [HuhuSays(copy.fxFreshHeadline)]);
+    // nothing to show yet: what will stand here, and the way to begin
+    if (all.isEmpty) {
+      return _calmPage(
+        context,
+        cc.wordsT,
+        [HuhuSays(copy.fxFreshHeadline), QuietLine(copy.fxFreshDetail)],
+        bottom: BottomAct(label: cc.startNow, onTap: () => _runAction(_bct ? LaoshiAction.bctReview : LaoshiAction.session)),
+      );
+    }
     final at = _leechIdx.clamp(0, all.length - 1);
     final x = all[at];
-    // on a dark painting its own light ink, else the accent
-    final on = th.acc;
     final drill = [
       if (x.word != null) x.word!,
       for (final l in all)
@@ -167,43 +173,9 @@ extension _LaoshiStages on _LaoshiScreenState {
       context,
       cc.wordsT,
       [
-        SkyZone(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            child: Row(
-              children: [
-                for (final (i, l) in all.indexed)
-                  Press(
-                    onTap: () => _pickWord(i),
-                    scale: .95,
-                    selected: i == at,
-                    label: '${l.hanzi}, ${l.meaning}',
-                    child: Container(
-                      constraints: const BoxConstraints(minWidth: 48, minHeight: 52),
-                      padding: const EdgeInsets.symmetric(horizontal: 13),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            l.hanzi,
-                            locale: const Locale('zh', 'CN'),
-                            style: F.s(20, family: F.hz, w: FontWeight.w700, c: i == at ? on : p.soft, h: 1.2),
-                          ),
-                          const SizedBox(height: 5),
-                          Container(
-                            width: 24,
-                            height: 3,
-                            decoration: BoxDecoration(color: i == at ? on : Colors.transparent, borderRadius: BorderRadius.circular(2)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
+        const SizedBox(height: 4),
+        WordPills(place: 'laoshi-words', count: all.length, at: at, han: (i) => all[i].hanzi, label: (i) => '${all[i].hanzi}, ${all[i].meaning}', onPick: _pickWord),
+        const SizedBox(height: 12),
         AnimatedSwitcher(
           duration: motion(context, MD.fast),
           transitionBuilder: inkSwap,
@@ -235,7 +207,7 @@ extension _LaoshiStages on _LaoshiScreenState {
                 ),
               ),
               Paper(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -254,7 +226,7 @@ extension _LaoshiStages on _LaoshiScreenState {
               if (x.morphemeSiblings.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Paper(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -316,24 +288,13 @@ extension _LaoshiStages on _LaoshiScreenState {
         : found != null && pick.id == 'ear'
         ? cc.tellApart(found.pairs.first.a.h, found.pairs.first.b.h)
         : pick.why;
-    Widget group(String title, List<String> ids, (Color, Color) tone) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: CalmList([
-        for (final (i, id) in ids.where((id) => by[id] != null && id != pick?.id).indexed)
-          i == 0
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 2),
-                      child: Semantics(header: true, child: Text(title, style: F.s(16, c: p.soft))),
-                    ),
-                    _tool(by[id]!, tone, go),
-                  ],
-                )
-              : _tool(by[id]!, tone, go),
-      ], indent: true),
-    );
+    List<Widget> group(String title, List<String> ids, (Color, Color) tone) => [
+      CalmH(title),
+      CalmList([
+        for (final id in ids)
+          if (by[id] != null && id != pick?.id) _tool(by[id]!, tone, go),
+      ]),
+    ];
     return _calmPage(context, cc.toolsT, [
       if (pick != null) ...[
         Paper(
@@ -365,11 +326,10 @@ extension _LaoshiStages on _LaoshiScreenState {
             ),
           ),
         ),
-        const SizedBox(height: 12),
       ],
-      group(d.toolsWords, const ['cards', 'grammar', 'write'], (p.sky.pc, p.sky.onPc)),
-      group(d.toolsEar, const ['ear', 'dailytalk', 'shadow', 'bct_talk'], (p.sky.mint, p.sky.mintInk)),
-      group(d.toolsExam, const ['sim', 'stats', 'backup'], (p.sky.lav, p.sky.lavInk)),
+      ...group(d.toolsWords, const ['cards', 'grammar', 'write'], (p.sky.pc, p.sky.onPc)),
+      ...group(d.toolsEar, const ['ear', 'dailytalk', 'shadow', 'bct_talk'], (p.sky.mint, p.sky.mintInk)),
+      ...group(d.toolsExam, const ['sim', 'stats', 'backup'], (p.sky.lav, p.sky.lavInk)),
     ]);
   }
 

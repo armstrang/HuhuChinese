@@ -13,9 +13,9 @@ import 'icons.dart';
 import 'sheet.dart';
 import 'theme.dart';
 import 'keyboard.dart';
-import 'widgets.dart';
 import 'word_ui.dart' show PhraseMic, Spk;
 import 'write_sheet.dart' show WriteBtn;
+import 'kit.dart' show Tonal;
 
 void openBctWords(BuildContext context, [String book = 'b']) {
   Navigator.of(context).push<void>(
@@ -289,7 +289,7 @@ class _WordsState extends State<BctWordsPage> {
         Container(
           decoration: BoxDecoration(
             color: p.sunk,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(color: p.gEdge),
           ),
           child: search,
@@ -324,7 +324,7 @@ class _WordsState extends State<BctWordsPage> {
       child: Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Glass(
-        radius: 22,
+        radius: 18,
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -397,11 +397,7 @@ class _WordsState extends State<BctWordsPage> {
             if (shown.length > cap)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: GhostBtn(
-                  t.bsMore(app.fmt(shown.length - cap)),
-                  wide: true,
-                  onTap: () => setState(() => _limit += 120),
-                ),
+                child: Tonal(label: t.bsMore(app.fmt(shown.length - cap)), wide: true, onTap: () => setState(() => _limit += 120)),
               ),
           ],
         ],

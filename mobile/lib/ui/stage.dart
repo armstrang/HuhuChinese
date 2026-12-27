@@ -42,7 +42,8 @@ int rootIndex(String s) => switch (s) {
   _ => -1,
 };
 
-/// the pager's position (0–3) while a finger holds it or a jump plays; the tab lens and the seal read it
+/// where a swipe between the tab screens stands (0–3) while the finger holds it and while it springs on, else −1: the
+/// lens of the tab bar slides under the finger with the pages
 final pagerPos = ValueNotifier<double>(-1);
 
 /// Pieces that take horizontal drags themselves (the orb, a dial, a lens, the city) put this around them: a swipe that
@@ -144,10 +145,11 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   // a swipe between tab screens: the neighbour drawn beside the current one
   String? _nb;
   bool _paging = false;
-  // the swipe a glide belongs to: a screen opened meanwhile (a tab tapped, back) ends it
+  // which swipe is on: a released one only lands while nothing took the stage from it
   int _swipe = 0;
   // a page held by its left edge
   bool _edging = false;
+  int _edgeN = 0;
   final _vt = VTrack();
   // the two places a screen can stand: under (low) and over (top)
   final _low = MoveLook(), _top = MoveLook();
@@ -164,12 +166,6 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   bool get _calm => calmOf(context);
   bool get _moving => _kind != _Kind.none || _nb != null || _edging;
 
-  void _slideTick() {
-    if (_kind != _Kind.slide || _prev == null) return;
-    final a = rootIndex(_prev!), b = rootIndex(_cur);
-    if (a >= 0 && b >= 0) pagerPos.value = lerpD(a.toDouble(), b.toDouble(), _t.value.clamp(0.0, 1.05));
-  }
-
   bool _isResting() => _kind == _Kind.none && !_edging;
 
   @override
@@ -179,7 +175,6 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     if (stageSnap.allowSnapshotting) stageSnap.allowSnapshotting = false;
     app.addListener(_onApp);
     SealHop.resting = _isResting;
-    _t.addListener(_slideTick);
     _t.addListener(_fallen);
     _t.addListener(_apply);
     _drag.addListener(_apply);
@@ -277,6 +272,28 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     }
   }
 
+  /// the swipe is over (sprung back, let go on the spot it began, or the screen changed under the finger): one screen
+  /// on the stage again and its clocks running. Leaving any of this behind held every clock of the app: a finger that
+  /// came back to its start on Speak or Tests kept [_nb], so nothing moved until a page was opened (audit 27 Dec 2026)
+  void _unswipe() {
+    _swipe++;
+    _nb = null;
+    _paging = false;
+    if (_drag.isAnimating) _drag.stop();
+    _drag.value = 0;
+    pagerPos.value = -1;
+    NoPager._downs = 0;
+    _gen++;
+    _pictured = false;
+    if (_kind == _Kind.none && !_edging) {
+      blurLive.value = true;
+      _low.reset();
+      _top.reset();
+    }
+    _snapSync();
+    if (mounted) setState(() {});
+  }
+
   void _settle() {
     FrameMeter.rest();
     // a page that rose now covers the screen: the painting behind takes the page's mode out of sight (it was held
@@ -292,7 +309,6 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     setState(() {
       _kind = _Kind.none;
       _prev = null;
-      pagerPos.value = -1;
     });
     _low.reset();
     _top.reset();
@@ -319,29 +335,18 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     FrameMeter.mark('$from→$s');
     // a move that is still running turns round where it is (Apple: every motion can be interrupted)
     final wasK = _kind, wasPrev = _prev, wasT = _t.value, wasV = _t.velocity, moving = _t.isAnimating;
+    // the screen changes under a finger that holds two of them (a tab tapped with another finger, a widget): the swipe
+    // ends here, or the neighbour it held would stand on the stage twice
+    if (!_paging && (_nb != null || _drag.value != 0)) _unswipe();
     _prev = from;
     _cur = s;
     if (_paging) {
       // the swipe already moved it there (and its painting with it)
       sky.m.jump(SkyCtl.modeOf(s));
-      _paging = false;
-      _nb = null;
       _kind = _Kind.none;
       _prev = null;
-      setState(() {});
-      _low.reset();
-      _top.reset();
-      _snapSync();
+      _unswipe();
       return;
-    }
-    // a swipe still under way or gliding gives way to the screen that was asked for. Left as it was, its neighbour
-    // could be the very screen now open: drawn twice, and kept as a still picture until the next move (27 Dec 2026)
-    _swipe++;
-    if (_nb != null || _drag.value != 0) {
-      _nb = null;
-      _drag.stop();
-      _drag.value = 0;
-      pagerPos.value = -1;
     }
     final calm = _calm;
     SealHop.take(); // (the flying seal is gone: it read as jitter)
@@ -356,7 +361,6 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       _dir = b > a ? 1 : -1;
       _t.stop();
       _t.value = 0;
-      pagerPos.value = a.toDouble();
       _startAfterFrame(s, _Kind.slide, 1.02, Spr.tab, v: 1.5);
     } else if (_edging) {
       // let go from the edge: the page slides on to the right with the finger's speed
@@ -410,6 +414,7 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       springTo(_t, 1, Spr.tab, eps: .003);
     }
     _edging = false;
+    _edgeOk = false; // (a finger still on the edge holds nothing any more)
     _edgeV = 0;
     blurLive.value = _kind == _Kind.none;
     // a page's picture stands on its painting (a tab screen's picture is drawn over the painting itself)
@@ -444,7 +449,6 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     if (size.isEmpty) return;
     final full = Offset.zero & size;
     final k = _t.value.clamp(0.0, 1.0);
-    final dark = Th.themeOf(context).p.dark;
     if (_nb != null && _kind == _Kind.none) {
       final x = _drag.value * size.width;
       final dir = rootIndex(_nb!) > rootIndex(_cur) ? 1 : -1;
@@ -463,13 +467,12 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
           dst: Rect.fromLTWH(c.left, c.top, c.width, c.width * size.height / size.width),
           clip: RRect.fromRectAndRadius(c, Radius.circular(rad)),
           alpha: ss(0, .2, k),
-          shadow: k < .995 ? (dark ? .42 : .24) * ss(0, .25, k) : 0,
         );
         // the screen under it leans a little towards the button and dims
         final f = r.center, sc = 1 + .03 * k;
         _low.set(
           dst: Rect.fromLTRB(f.dx * (1 - sc), f.dy * (1 - sc), f.dx + (size.width - f.dx) * sc, f.dy + (size.height - f.dy) * sc),
-          dim: .14 * k,
+          dim: .18 * k,
         );
       case _Kind.rise || _Kind.sink:
         final y = (1 - k) * (size.height + 24);
@@ -478,13 +481,12 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
         _top.set(
           dst: d,
           clip: RRect.fromRectAndCorners(d, topLeft: Radius.circular(pr), topRight: Radius.circular(pr)),
-          shadow: k < .995 ? (dark ? .4 : .2) : 0,
         );
-        _low.set(dim: .12 * k);
+        _low.set(dim: .18 * k);
       case _Kind.edgeOut:
         final d = full.shift(Offset((1 - k) * size.width, 0));
-        _top.set(dst: d, clip: RRect.fromRectAndRadius(d, Radius.zero), shadow: k < .995 ? (dark ? .4 : .2) : 0);
-        _low.set(dim: .12 * k);
+        _top.set(dst: d, clip: RRect.fromRectAndRadius(d, Radius.zero));
+        _low.set(dim: .18 * k);
       case _Kind.slide:
         _low.set(alpha: 1 - ss(0, .55, k), dst: full.shift(Offset(-_dir * 12 * k, 0)));
         _top.set(alpha: ss(.12, .7, k), dst: full.shift(Offset(_dir * 12 * (1 - k), 0)));
@@ -494,8 +496,8 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       case _Kind.none:
         if (_edging) {
           final d = full.shift(Offset((1 - k) * size.width, 0));
-          _top.set(dst: d, clip: RRect.fromRectAndRadius(d, Radius.zero), shadow: k < .995 ? (dark ? .4 : .2) : 0);
-          _low.set(dim: .12 * k);
+          _top.set(dst: d, clip: RRect.fromRectAndRadius(d, Radius.zero));
+          _low.set(dim: .18 * k);
         } else {
           _top.reset();
           _low.reset();
@@ -506,10 +508,11 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   // ---------------------------------------------------------------- the pager
   void _pStart(DragStartDetails d) {
     if (NoPager.held || rootIndex(_cur) < 0 || _kind != _Kind.none) return;
+    // caught while it still slides: the finger takes the two screens from where they are
+    _swipe++;
     _drag.stop();
-    _drag.value = 0;
+    if (_nb == null) _drag.value = 0;
     _vt.reset();
-    _nb = null;
   }
 
   void _pUpdate(DragUpdateDetails d) {
@@ -541,52 +544,35 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   }
 
   void _pEnd(DragEndDetails d) {
-    if (rootIndex(_cur) < 0 || _kind != _Kind.none) return;
-    if (_drag.value == 0) return;
+    if (_nb == null && _drag.value == 0) return;
+    final x = _drag.value;
+    // let go exactly where it began, or on a stage that already moves on: nothing to spring
+    if (x == 0 || rootIndex(_cur) < 0 || _kind != _Kind.none) return _unswipe();
     final w = context.size?.width ?? 400;
     final v = d.velocity.pixelsPerSecond.dx / w;
-    final x = _drag.value;
     final roots = tabRoots();
     final i = rootIndex(_cur);
     var target = 0.0;
     if (_nb != null && (x.abs() > .5 || (v.abs() > .9 && v.sign == x.sign))) target = x.sign;
     final calm = _calm;
     if (target != 0) Hx.tick();
+    final me = ++_swipe;
     final ctl = springTo(_drag, target, Spr.glide, v: v, calm: calm);
     void tick() => pagerPos.value = i - _drag.value;
 
-    final swipe = _swipe;
     _drag.addListener(tick);
     ctl.whenCompleteOrCancel(() {
+      if (!mounted) return;
       _drag.removeListener(tick);
-      if (!mounted || swipe != _swipe) return;
-      if (target != 0) {
-        final to = roots[(i - target).round().clamp(0, roots.length - 1)];
-        _paging = true;
-        _drag.value = 0;
-        app.go(to);
-        if (_paging) {
-          // (the app stayed where it was: the swipe is over all the same)
-          _paging = false;
-          setState(() => _nb = null);
-          blurLive.value = true;
-          _low.reset();
-          _top.reset();
-          _snapSync();
-        }
-        if (to == 'soul' || to == 'bctstats') Hx.open();
-      } else {
-        setState(() => _nb = null);
-        _drag.value = 0;
-        pagerPos.value = -1;
-        NoPager._downs = 0;
-        blurLive.value = true;
-        _low.reset();
-        _top.reset();
-        _gen++;
-        _pictured = false;
-        _snapSync();
-      }
+      if (me != _swipe) return; // the finger took it again, or another screen came
+      if (target == 0) return _unswipe();
+      final to = roots[(i - target).round().clamp(0, roots.length - 1)];
+      _paging = true;
+      _drag.value = 0;
+      app.go(to);
+      // (the app stayed where it was: the two screens part again)
+      if (_paging) return _unswipe();
+      if (to == 'soul' || to == 'bctstats') Hx.open();
     });
   }
 
@@ -600,9 +586,15 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
         _kind == _Kind.none &&
         !const ['session', 'placement', 'bt', 'hkrun', 'paper'].contains(_cur);
     if (!_edgeOk) return;
+    // caught while it still springs back: the finger takes it from where it is
+    _edgeN++;
+    if (_edging) {
+      _t.stop();
+    } else {
+      _t.value = 1;
+    }
     _edging = true;
     _vt.reset();
-    _t.value = 1;
     blurLive.value = false;
     _top.ground = skyGround(context, _size, 1, bare: SkyCtl.bareOf(_cur));
     _low.ground = skyGround(context, _size, SkyCtl.modeOf(app.backTarget()), bare: SkyCtl.bareOf(app.backTarget()));
@@ -628,35 +620,30 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       Hx.close();
       _goBack();
     } else {
-      springTo(_t, 1, Spr.bounce, v: -v / (w * .9), calm: _calm).whenCompleteOrCancel(() {
-        if (!mounted) return;
-        _edging = false;
-        blurLive.value = true;
-        setState(() {});
-        _low.reset();
-        _top.reset();
-        _gen++;
-        _pictured = false;
-        _snapSync();
-      });
+      _unedge(v: -v / (w * .9));
     }
+  }
+
+  /// the page held by its edge springs back into its place, and rests there
+  void _unedge({double v = 0}) {
+    final me = ++_edgeN;
+    springTo(_t, 1, Spr.bounce, v: v, calm: _calm).whenCompleteOrCancel(() {
+      if (!mounted || !_edging || me != _edgeN) return;
+      _edging = false;
+      blurLive.value = true;
+      setState(() {});
+      _low.reset();
+      _top.reset();
+      _gen++;
+      _pictured = false;
+      _snapSync();
+    });
   }
 
   void _goBack() {
     if (Peek.open) {
       Peek.close();
-      springTo(_t, 1, Spr.bounce).whenCompleteOrCancel(() {
-        if (!mounted) return;
-        _edging = false;
-        blurLive.value = true;
-        setState(() {});
-        _low.reset();
-        _top.reset();
-        _gen++;
-        _pictured = false;
-        _snapSync();
-      });
-      return;
+      return _unedge();
     }
     final before = _cur;
     if (app.backHook != null && app.backHook!()) {
@@ -664,20 +651,10 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
         _edging = false;
         return;
       }
-      springTo(_t, 1, Spr.bounce).whenCompleteOrCancel(() {
-        if (!mounted) return;
-        _edging = false;
-        blurLive.value = true;
-        setState(() {});
-        _low.reset();
-        _top.reset();
-        _gen++;
-        _pictured = false;
-        _snapSync();
-      });
-      return;
+      return _unedge();
     }
     app.go(app.backTarget());
+    if (_cur == before) _unedge(); // (nowhere to go: the page stays)
   }
 
   // ---------------------------------------------------------------- drawing
@@ -919,7 +896,6 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
     final size = _size;
     final full = Offset.zero & size;
     final k = _t.value.clamp(0.0, 1.0);
-    final dark = Th.themeOf(context).p.dark;
     final r = _from;
     if (_t.isAnimating && (_open ? _t.value >= 1 : _t.value <= 0)) {
       _t.stop();
@@ -933,12 +909,11 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
         dst: Rect.fromLTWH(c.left, c.top, c.width, c.width * size.height / size.width),
         clip: RRect.fromRectAndRadius(c, Radius.circular(rad)),
         alpha: ss(0, .2, k),
-        shadow: k < .995 ? (dark ? .42 : .24) * ss(0, .25, k) : 0,
       );
       final f = r.center, sc = 1 + .03 * k;
       _low.set(
         dst: Rect.fromLTRB(f.dx * (1 - sc), f.dy * (1 - sc), f.dx + (size.width - f.dx) * sc, f.dy + (size.height - f.dy) * sc),
-        dim: .14 * k,
+        dim: .18 * k,
       );
     } else {
       final d = full.shift(Offset(0, (1 - k) * (size.height + 24)));
@@ -946,9 +921,8 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
       _top.set(
         dst: d,
         clip: RRect.fromRectAndCorners(d, topLeft: Radius.circular(pr), topRight: Radius.circular(pr)),
-        shadow: k < .995 ? (dark ? .4 : .2) : 0,
       );
-      _low.set(dim: .12 * k);
+      _low.set(dim: .18 * k);
     }
   }
 

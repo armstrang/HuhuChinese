@@ -54,7 +54,7 @@ class _MockIntro extends StatelessWidget {
         scale: .985,
         selected: on && !off,
         label: '$name, $sub${off ? ', ${d.install}' : ''}',
-        child: Padding(padding: const EdgeInsets.fromLTRB(20, 14, 18, 14), child: c),
+        child: Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 14), child: c),
       );
     }
 
@@ -235,7 +235,7 @@ class _MockResultState extends State<_MockResult> {
           CalmH(t.mkRevT),
           CalmList([
             for (final it in m.m.items)
-              Padding(padding: const EdgeInsets.fromLTRB(20, 12, 16, 2), child: _MockRow(it, m.m.items.indexOf(it) + 1)),
+              Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 2), child: _MockRow(it, m.m.items.indexOf(it) + 1)),
           ]),
         ],
         QuietLink(_all ? d.seeWrong : d.seeAll, onTap: () => setState(() => _all = !_all)),
@@ -286,7 +286,7 @@ class _WrongRow extends StatelessWidget {
           };
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 13, 16, 13),
+        padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

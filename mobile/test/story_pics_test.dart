@@ -14,7 +14,7 @@ import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/me.dart' show Me;
 import 'package:xueci/app/native.dart';
 import 'package:xueci/ui/art_img.dart';
-import 'package:xueci/ui/glass.dart' show Press, noBlur;
+import 'package:xueci/ui/glass.dart' show Press;
 import 'package:xueci/ui/lesson/common.dart' show Choices;
 import 'package:xueci/ui/lesson/stage_flow.dart';
 import 'package:xueci/ui/lesson/story_pics.dart';
@@ -115,7 +115,6 @@ Future<void> _close(WidgetTester t) async {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
   tearDown(() {

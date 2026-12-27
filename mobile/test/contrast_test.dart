@@ -20,7 +20,6 @@ import 'package:xueci/ui/me_setup.dart';
 import 'package:xueci/ui/stats.dart' show StatsScreenState, openResearch;
 import 'package:xueci/ui/write_sheet.dart';
 import 'package:xueci/ui/backup_sheet.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/rewards.dart' show openReward;
 import 'package:xueci/ui/sheet.dart' show SheetOpen;
 import 'package:xueci/ui/shell.dart';
@@ -195,7 +194,6 @@ void _stats() {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 

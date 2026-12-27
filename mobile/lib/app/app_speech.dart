@@ -121,14 +121,6 @@ mixin _AppSpeech on _AppCore {
     return (all.where((x) => x.voice.locale == now.locale).firstOrNull ?? all.firstOrNull)?.voice.name;
   }
 
-  /// what Settings shows for the man's voice: the pick, or on 'auto' the voice found (or "one voice")
-  String ttsManLabel() {
-    if (ttsVoiceM == 'same') return t.ttsManSame;
-    final v = otherVoice;
-    final name = v == null ? t.ttsManOne : ttsVoiceLabel(v);
-    return ttsVoiceM == 'auto' ? '${t.ttsManAuto} · $name' : name;
-  }
-
   /// sets the man's voice for the simulations and plays a short dialogue with it
   void setTtsVoiceM(String v) {
     ttsVoiceM = v;
@@ -440,6 +432,7 @@ mixin _AppSpeech on _AppCore {
   }
   /// opens the written paper of level [l]; [review] = a finished one of the history (LM.mocks' time)
   void startPaper(int l, {bool short = false, num? review}) {
+    setStudy(l > 100 ? 'bct' : 'hsk'); // a paper stands in its own world: BCT blue, HSK red
     paperL = l;
     paperShort = short;
     paperReview = review;

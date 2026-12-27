@@ -29,16 +29,10 @@ class LaoshiCopy {
   String get bctSubTag => _t('Mandarin Kerja', 'Business Mandarin', 'ภาษาจีนธุรกิจ', 'Tiếng Trung công sở');
 
   // ---- Psychological Energy Check-In (清 · 平 · 倦) ----
-  String get energyFresh => _t('Segar', 'Fresh', 'สดใส', 'Tươi tỉnh');
-  String get energyNormal => _t('Biasa', 'Steady', 'ปกติ', 'Bình thường');
-  String get energyTired => _t('Lelah', 'Tired', 'เหนื่อย', 'Mệt mỏi');
   String get energyLabel => _t('Energi hari ini', 'Energy today', 'พลังใจวันนี้', 'Năng lượng hôm nay');
 
   // ---- 4 Tactile Click-Click Seals (策 · 镜 · 字 · 秘) ----
-  String get sealPlan => _t('Racikan', 'Plan', 'จัดชุด', 'Lộ trình');
-  String get sealMirror => _t('Cermin', 'Mirror', 'กระจก', 'Gương soi');
   String get sealMemory => _t('Ingatan', 'Memory', 'ความจำ', 'Trí nhớ');
-  String get sealScrolls => _t('Gulungan', 'Toolkit', 'คลังเครื่องมือ', 'Kho công cụ');
 
   // ---- Greetings ----
   String greetingForHour(int hour) {
@@ -49,22 +43,6 @@ class LaoshiCopy {
   }
 
   // ---- Tab 0: Racikan (Plan & ROI) ----
-  String minLabel(int m) => '$m′';
-  String startCta(int m) => _t(
-    'Mulai Racikan $m Menit',
-    'Start $m-Min Plan',
-    'เริ่มชุดฝึก $m นาที',
-    'Bắt đầu lộ trình $m phút',
-  );
-  String startCalmCta(int m) => _t(
-    'Pemanasan Tenang $m Menit',
-    'Gentle $m-Min Warmup',
-    'วอร์มเบาๆ $m นาที',
-    'Khởi động nhẹ $m phút',
-  );
-  String get openStepCta => _t('Buka Langkah Ini', 'Open This Step', 'เปิดขั้นตอนนี้', 'Mở bước này');
-  String get doneTag => _t('Selesai', 'Done', 'เสร็จแล้ว', 'Hoàn thành');
-  String get newTag => _t('Baru', 'Try', 'ลอง', 'Mới');
   String milestoneArrow(String from, String to, int remain) => _t(
     '$from -> $to · $remain kata lagi',
     '$from -> $to · $remain words to go',
@@ -256,13 +234,6 @@ class LaoshiCopy {
     'พื้นฐานครบแล้ว มาทดสอบเพื่อเปิดบทถัดไป',
     'Nền tảng đã vững — kiểm tra để mở chặng mới',
   );
-  String get stepPlacementTitle => _t('Tes Penempatan Cepat', 'Quick Placement Check', 'วัดระดับเริ่มต้น', 'Kiểm tra xếp lớp nhanh');
-  String get stepPlacementSub => _t(
-    '2 menit memetakan titik start HSK paling pas',
-    '2 minutes to calibrate your true starting HSK level',
-    'ใช้เวลา 2 นาทีเพื่อวางจุดเริ่มต้นที่พอดีกับคุณ',
-    '2 phút xác định đúng trình độ HSK khởi điểm',
-  );
   String get stepFirstCardsTitle => _t('5 Kartu Pertama HSK 1', 'First 5 HSK 1 Words', '5 คำแรกของ HSK 1', '5 từ đầu tiên HSK 1');
   String get stepFirstCardsSub =>
       _t('Kenali bunyi, nada, dan bentuk dasarnya', 'Hear each tone and see the stroke shape clearly', 'ฟังเสียง วรรณยุกต์ และจำรูปอักษรจีนพื้นฐาน', 'Nghe thanh điệu và làm quen mặt chữ cơ bản');
@@ -323,137 +294,119 @@ class LaoshiCopy {
     'Mở Thức Hải & Thống kê',
   );
   String get openBctStats => _t('Buka Lautan Niaga', 'Open Trade Sea', 'เปิดทะเลธุรกิจ', 'Mở Thương Hải');
-  String get askLaoshiFromSoul => _t(
-    'Minta Saran Huhu Laoshi',
-    'Ask Huhu Laoshi Plan',
-    'ขอแผนฝึกจากเหล่าซือหูหู่',
-    'Nhờ Lão Sư Huhu gợi ý',
-  );
 
   // ---- Root-Cause Forensics ----
-  String get fxFreshHeadline => _t('Radar mulai mencatat pola belajarmu', 'Memory map warming up', 'กำลังเก็บข้อมูลจังหวะการเรียน', 'Bản đồ trí nhớ đang khởi động');
+  String get fxFreshHeadline => _t(
+    'Belum ada kata yang sering salah.',
+    'No words you keep missing yet.',
+    'ยังไม่มีคำที่ผิดบ่อย',
+    'Chưa có từ nào hay sai.',
+  );
   String get fxFreshDetail => _t(
-    'Setelah ~10 soal, Huhu Laoshi akan mendeteksi penyebab selip (nada, bunyi mirip, atau bentuk huruf).',
-    'After ~10 answers, your error root cause (tones, initials, or look-alikes) appears automatically.',
-    'หลังตอบครบราว 10 ข้อ ระบบจะวิเคราะห์สาเหตุจุดพลาดให้อัตโนมัติ',
-    'Sau khoảng 10 câu, hệ thống sẽ chỉ rõ nguyên nhân dễ nhầm.',
+    'Sesudah kira-kira 10 soal, di sini kelihatan apa yang sering tertukar.',
+    'After about 10 questions you will see here what gets mixed up.',
+    'หลังตอบราว 10 ข้อ จะเห็นตรงนี้ว่าอะไรที่สับสนบ่อย',
+    'Sau khoảng 10 câu, ở đây sẽ thấy điều gì hay bị nhầm.',
   );
   String fxToneHeadline(String pair) =>
-      _t('Akar selip: Nada mirip ($pair)', 'Root cause: Similar tones ($pair)', 'จุดพลาดหลัก: วรรณยุกต์คล้าย ($pair)', 'Nguyên nhân chính: Thanh điệu gần giống ($pair)');
+      _t(
+    'Nada yang mirip: $pair',
+    'Similar tones: $pair',
+    'วรรณยุกต์คล้ายกัน: $pair',
+    'Thanh điệu gần giống: $pair',
+  );
   String get fxToneDetail => _t(
-    'Huruf dan artinya sering dikenali, tapi nada suara masih tertukar saat mendengar cepat.',
-    'You recognize the word meaning well — only rapid tone contours swap in fast audio.',
-    'จำคำและความหมายได้แล้ว แต่มักสลับเสียงวรรณยุกต์เมื่อฟังเร็วๆ',
-    'Nhận mặt chữ tốt nhưng dễ nhầm thanh điệu khi nghe nhanh.',
+    'Artinya kamu tahu. Nadanya yang masih tertukar saat mendengar cepat.',
+    'You know the meaning. The tones still swap in fast speech.',
+    'คุณรู้ความหมายแล้ว แต่ยังสลับวรรณยุกต์เวลาฟังเร็ว',
+    'Bạn biết nghĩa rồi. Nghe nhanh thì vẫn nhầm thanh.',
   );
   String fxInitialHeadline(String pair) => _t(
-    'Akar selip: Konsonan depan ($pair)',
-    'Root cause: Initial sound ($pair)',
-    'จุดพลาดหลัก: พยัญชนะต้นคล้าย ($pair)',
-    'Nguyên nhân chính: Âm đầu gần giống ($pair)',
+    'Awal kata yang mirip: $pair',
+    'Similar first sounds: $pair',
+    'เสียงต้นคล้ายกัน: $pair',
+    'Âm đầu gần giống: $pair',
   );
   String get fxInitialDetail => _t(
-    'Bunyi desis lidah (zh/z, ch/c, sh/s, q/c) tertukar — 2 menit Telinga Tajam sangat membantu.',
-    'Retroflex & flat initials (zh/z, sh/s, q/x) are swapping — a quick Sharp Ear drill fixes this fast.',
-    'เสียงพยัญชนะต้นกลุ่มใกล้กันสลับกัน — ฝึกหูไว 2 นาทีจะเห็นผลชัด',
-    'Phụ âm đầu nhóm gần giống đang lẫn — luyện Tai thính 2 phút sẽ rõ ngay.',
+    'Bunyi seperti zh dan z masih tertukar. Dua menit Telinga Tajam sudah menolong.',
+    'Sounds like zh and z still swap. Two minutes of Sharp Ear help.',
+    'เสียงอย่าง zh กับ z ยังสลับกัน ฝึกหูไวสองนาทีก็ช่วยได้',
+    'Những âm như zh và z vẫn còn lẫn. Hai phút Tai thính là đỡ ngay.',
   );
   String fxFinalHeadline(String pair) => _t(
-    'Akar selip: Akhiran -n / -ng ($pair)',
-    'Root cause: Nasal ending ($pair)',
-    'จุดพลาดหลัก: เสียงสะกด -n/-ng ($pair)',
-    'Nguyên nhân chính: Vần mũi -n/-ng ($pair)',
+    'Akhir kata yang mirip: $pair',
+    'Similar endings: $pair',
+    'เสียงท้ายคล้ายกัน: $pair',
+    'Âm cuối gần giống: $pair',
   );
   String get fxFinalDetail => _t(
-    'Rima akhir (-n vs -ng atau iu/ui) hampir mirip di telinga — fokus dengar akhir suku kata.',
-    'Ending nasal resonance (-n vs -ng) is slightly blurring — pause a beat on the tail sound.',
-    'เสียงสะกดท้ายคำคล้ายกันมาก ลองโฟกัสจังหวะลงท้ายของพยางค์',
-    'Âm cuối -n/-ng nghe khá giống — chú ý điểm kết của âm tiết.',
+    '-n dan -ng terdengar hampir sama. Dengarkan bagian akhirnya.',
+    '-n and -ng sound almost alike. Listen to the end of the word.',
+    '-n กับ -ng ฟังเกือบเหมือนกัน ตั้งใจฟังท้ายคำ',
+    '-n và -ng nghe gần như nhau. Hãy nghe kỹ phần cuối.',
   );
   String fxVisualHeadline(String pair) => _t(
-    'Akar selip: Kembar huruf ($pair)',
-    'Root cause: Look-alike Hanzi ($pair)',
-    'จุดพลาดหลัก: ตัวอักษรคล้าย ($pair)',
-    'Nguyên nhân chính: Mặt chữ na ná ($pair)',
+    'Huruf yang mirip: $pair',
+    'Look-alike characters: $pair',
+    'ตัวอักษรคล้ายกัน: $pair',
+    'Chữ gần giống: $pair',
   );
   String get fxVisualDetail => _t(
-    'Dua kata berbagi komponen huruf sama sehingga tertukar sekilas — bedakan lewat 1× tulis 田字格.',
-    'Two characters share visual radicals — tracing each once in 田字格 locks the difference cleanly.',
-    'ตัวอักษรมีส่วนประกอบร่วมกันจนจำสลับ แนะนำเขียนเทียบในตาราง 田字格 สักครั้ง',
-    'Hai chữ có bộ thủ giống nhau nên dễ nhìn nhầm — thử viết qua ô 田字格.',
+    'Bentuknya hampir sama. Tulis masing-masing sekali, bedanya langsung kelihatan.',
+    'Their shapes are close. Write each once and you will see the difference.',
+    'รูปใกล้เคียงกัน เขียนอย่างละครั้งจะเห็นความต่าง',
+    'Mặt chữ gần nhau. Viết mỗi chữ một lần là thấy khác.',
   );
   String fxQuadSharp(double sec, int acc) => _t(
-    'Aliran mantap · $sec dtk/soal · akurasi $acc%',
-    'Sharp flow · ${sec}s/card · $acc% accurate',
-    'ลื่นไหลมาก · $sec วิ/ข้อ · แม่นยำ $acc%',
-    'Trôi chảy · $sec giây/câu · chính xác $acc%',
+    'Cepat dan tepat, $acc% benar',
+    'Fast and right, $acc% correct',
+    'เร็วและแม่น ถูก $acc%',
+    'Nhanh và đúng, $acc% chính xác',
   );
   String get fxQuadSharpDetail => _t(
-    'Refleks cepat dan teliti — aman naik ke kalimat tanpa pinyin atau topik baru.',
-    'Fast and accurate recall — ready for hanzi-only challenges and fresh material.',
-    'ตอบไวและแม่นยำ พร้อมสำหรับโจทย์อักษรจีนล้วนหรือบทถัดไป',
-    'Phản xạ nhanh và chuẩn — sẵn sàng nâng cấp độ khó.',
+    'Kamu siap untuk bahan baru.',
+    'You are ready for something new.',
+    'คุณพร้อมสำหรับเนื้อหาใหม่',
+    'Bạn sẵn sàng cho bài mới.',
   );
   String fxQuadCareful(double sec, int acc) => _t(
-    'Hati-hati & kokoh · $sec dtk/soal · akurasi $acc%',
-    'Careful & solid · ${sec}s/card · $acc% accurate',
-    'รอบคอบและแม่นยำ · $sec วิ/ข้อ · $acc%',
-    'Cẩn thận & chắc chắn · $sec giây/câu · $acc%',
+    'Pelan tapi tepat, $acc% benar',
+    'Slow but right, $acc% correct',
+    'ช้าแต่แม่น ถูก $acc%',
+    'Chậm mà đúng, $acc% chính xác',
   );
   String get fxQuadCarefulDetail => _t(
-    'Pemahamanmu sangat baik; sedikit latihan dengar/shadowing akan mempercepat refleks alami.',
-    'Accuracy is strong — short listening or shadowing bursts will make recall instant.',
-    'เข้าใจดีมาก เติมการฟังหรือพูดตามสั้นๆ จะช่วยเร่งความคล่องตัว',
-    'Độ chính xác rất tốt — thêm nghe hoặc đọc đuổi sẽ tăng phản xạ.',
+    'Latihan mendengar singkat membuat jawabanmu lebih cepat.',
+    'A little listening makes your answers quicker.',
+    'ฝึกฟังสั้นๆ จะช่วยให้ตอบได้เร็วขึ้น',
+    'Luyện nghe ngắn giúp bạn trả lời nhanh hơn.',
   );
   String fxQuadFastSloppy(double sec, int acc) => _t(
-    'Terburu-buru · $sec dtk/soal · akurasi $acc%',
-    'A little rushed · ${sec}s/card · $acc% accurate',
-    'รีบตอบเล็กน้อย · $sec วิ/ข้อ · แม่นยำ $acc%',
-    'Hơi vội nhịp · $sec giây/câu · $acc%',
+    'Agak terburu-buru, $acc% benar',
+    'A little rushed, $acc% correct',
+    'รีบไปหน่อย ถูก $acc%',
+    'Hơi vội, $acc% chính xác',
   );
   String get fxQuadFastSloppyDetail => _t(
-    'Jeda 1 detik untuk membaca nada & konteks sebelum mengetuk biasanya langsung menaikkan skor >15%.',
-    'Pausing 1 extra second to notice the tone or context usually lifts accuracy by 15%+.',
-    'หยุดสังเกตวรรณยุกต์เพิ่มอีก 1 วินาทีก่อนแตะ ช่วยเพิ่มความแม่นยำได้ทันที',
-    'Dừng thêm 1 giây nhìn thanh điệu trước khi chọn sẽ tăng điểm rõ rệt.',
+    'Tunggu satu detik sebelum menjawab, dan lihat nadanya.',
+    'Wait one second before you answer, and look at the tone.',
+    'รอหนึ่งวินาทีก่อนตอบ แล้วดูวรรณยุกต์',
+    'Chờ một giây trước khi trả lời và nhìn thanh điệu.',
   );
   String fxQuadRebuild(double sec, int acc) => _t(
-    'Perlu jeda pelan · $sec dtk/soal · akurasi $acc%',
-    'Ease the load · ${sec}s/card · $acc% accurate',
-    'ค่อยเป็นค่อยไป · $sec วิ/ข้อ · แม่นยำ $acc%',
-    'Giảm tải nhẹ nhàng · $sec giây/câu · $acc%',
+    'Masih berat, $acc% benar',
+    'Still heavy going, $acc% correct',
+    'ยังหนักอยู่ ถูก $acc%',
+    'Còn nặng, $acc% chính xác',
   );
   String get fxQuadRebuildDetail => _t(
-    'Kartu ini masih padat — pakai kartu akrab & tulis perlahan agar ingatan mengendap tanpa lelah.',
-    'Material is dense right now — mix in familiar cards and slow tracing to let it settle.',
-    'ช่วงนี้เนื้อหาค่อนข้างแน่น ใช้โหมดทบทวนช้าและเขียนอักษรจะช่วยให้จำสบายขึ้น',
-    'Lượng từ đang hơi dày — ôn lại từ quen và viết chậm sẽ giúp nhớ bền hơn.',
+    'Ulang kartu yang akrab dulu. Kata baru bisa menunggu.',
+    'Go back to cards you know. New words can wait.',
+    'ทวนคำที่คุ้นก่อน คำใหม่รอได้',
+    'Ôn thẻ quen trước. Từ mới có thể chờ.',
   );
 
   // ---- Weather (7 Days) ----
-  String weatherCliffMsg(int n, String dayLabel) => _t(
-    'Lonjakan $n kartu di $dayLabel',
-    'Spike of $n cards on $dayLabel',
-    'คำค้างสูง $n คำในวัน$dayLabel',
-    'Tăng đột biến $n từ vào $dayLabel',
-  );
-  String get weatherBalanced => _t('Beban minggu ini merata & ringan', 'Weekly load looks balanced & calm', 'ภาระทบทวนสัปดาห์นี้สมดุลดี', 'Khối lượng ôn 7 ngày tới rất đều');
-  String preemptBtn(int n) => _t('Cicil $n', 'Pre-clear $n', 'แบ่งทบทวน $n', 'Ôn trước $n');
-  String peakHourLine(int? h, bool personalized, int revN) {
-    final hr = h == null
-        ? _t('Jam fokus belum tercatat', 'Peak focus hour building', 'กำลังบันทึกช่วงเวลาถนัด', 'Đang ghi nhận giờ vàng')
-        : _t(
-            'Jam fokus terbaik ${h.toString().padLeft(2, '0')}:00',
-            'Peak focus ${h.toString().padLeft(2, '0')}:00',
-            'เวลาที่โฟกัสดีที่สุด ${h.toString().padLeft(2, '0')}:00',
-            'Giờ tập trung tốt nhất ${h.toString().padLeft(2, '0')}:00',
-          );
-    final fsrsStr = personalized
-        ? _t('jadwal ulangan mengikuti ingatanmu ($revN jawaban)', 'your reviews follow your own memory ($revN answers)', 'ตารางทบทวนปรับตามความจำของคุณ ($revN คำตอบ)', 'lịch ôn theo trí nhớ của bạn ($revN câu trả lời)')
-        : _t('$revN jawaban tercatat', '$revN answers so far', 'บันทึกแล้ว $revN คำตอบ', 'đã ghi $revN câu trả lời');
-    return '$hr · $fsrsStr';
-  }
 
   /// Monday first
   List<String> get dayNames => switch (lang) {
@@ -471,40 +424,29 @@ class LaoshiCopy {
   }
 
   // ---- Tab 2: Ingatan (Leech / Memory Challenges) ----
-  String recallBadge(int pct) => _t('Ingat $pct%', 'Recall $pct%', 'จำได้ $pct%', 'Nhớ $pct%');
-  String confusedTwinBadge(String twin) => _t('Mirip: $twin', 'Often: $twin', 'มักสลับ: $twin', 'Dễ nhầm: $twin');
-  String get starterBadge => _t('Kartu Akrab', 'Starter', 'คำเริ่มต้น', 'Từ mở đầu');
-  String morphemeFamilyLabel(String ch) => _t(
-    'Keluarga huruf $ch',
-    'Word family of $ch',
-    'กลุ่มคำจากตัว $ch',
-    'Họ chữ $ch',
-  );
-  String get writeGridBtn => _t('Tulis 田字格', 'Write 田字格', 'เขียนอักษร 田字格', 'Viết chữ 田字格');
-  String get slowDrillBtn => _t('Latih Pelan', 'Gentle Drill', 'ฝึกช้าๆ', 'Luyện chậm');
   String tipConfusedTwin(String twin) => _t(
-    'Sering tertukar dengan $twin. Bandingkan radikal dan tulis 1× di kotak 田字格.',
-    'Often swapped with $twin. Compare both shapes once in the 田字格 grid.',
-    'มักจำสลับกับ $twin ลองเขียนเทียบโครงสร้างในตาราง 田字格 สักครั้ง',
-    'Hay nhầm với $twin. Viết đối chiếu 1 lần trong ô 田字格 để nhớ chắc.',
+    'Sering tertukar dengan $twin. Bandingkan bentuknya, lalu tulis sekali.',
+    'Often mixed up with $twin. Compare the shapes, then write it once.',
+    'มักสับสนกับ $twin เทียบรูปแล้วเขียนหนึ่งครั้ง',
+    'Hay nhầm với $twin. So mặt chữ rồi viết một lần.',
   );
   String get tipTonePair => _t(
-    'Nada suaranya menipu di telinga. Ketuk ikon speaker dan tirukan kontur nadanya perlahan.',
-    'Its tone contour blurs at speed. Tap the speaker and echo the pitch slowly.',
-    'เสียงวรรณยุกต์ใกล้กันมาก แตะลำโพงแล้วออกเสียงตามช้าๆ',
-    'Thanh điệu dễ lẫn khi nghe nhanh. Chạm loa rồi đọc chậm theo thanh điệu.',
+    'Nadanya mudah mengecoh. Dengarkan, lalu tirukan pelan-pelan.',
+    'Its tones are easy to mishear. Listen, then repeat slowly.',
+    'วรรณยุกต์ฟังผิดง่าย ฟังแล้วพูดตามช้าๆ',
+    'Thanh điệu dễ nghe nhầm. Nghe rồi đọc theo chậm rãi.',
   );
   String get tipHighLapse => _t(
-    'Kata ini gampang lepas. Kalau hari ini benar, jarak ulangan berikutnya jadi lebih panjang.',
-    'A slippery word right now — one clean recall today locks in a much calmer interval.',
-    'คำนี้หลุดความจำบ่อย ลองทบทวนเบาๆ วันนี้อีกครั้งแล้วรอบจะยืดออกนานขึ้น',
-    'Từ này hay trượt khỏi trí nhớ — nhớ đúng hôm nay sẽ giãn lịch ổn định hơn.',
+    'Kata ini gampang lepas. Kalau hari ini benar, ulangan berikutnya jadi lebih jauh.',
+    'This word slips away easily. Get it right today and its next review moves further off.',
+    'คำนี้ลืมง่าย ถ้าวันนี้ตอบถูก รอบทวนถัดไปจะห่างขึ้น',
+    'Từ này hay quên. Hôm nay nhớ đúng thì lần ôn sau sẽ cách xa hơn.',
   );
   String get tipStarter => _t(
-    'Kata inti yang paling cepat membangun rasa percaya diri di awal perjalananmu.',
-    'An everyday cornerstone word — quick to recognize and immediately useful.',
-    'คำพื้นฐานที่ใช้บ่อยและช่วยให้มั่นใจตั้งแต่เริ่มต้น',
-    'Từ cốt lõi dễ nhớ, dùng ngay trong giao tiếp hằng ngày.',
+    'Kata dasar yang sering dipakai.',
+    'A basic word you will use a lot.',
+    'คำพื้นฐานที่ใช้บ่อย',
+    'Từ cơ bản, dùng rất nhiều.',
   );
 
   // ---- Tab 3: Gulungan (10 Hidden Tools, 3 Chapters) ----
@@ -513,11 +455,6 @@ class LaoshiCopy {
     _t('II. Suara', 'II. Sound', 'II. เสียงพูด', 'II. Âm thanh'),
     _t('III. Kerja', 'III. Career', 'III. ธุรกิจ', 'III. Công sở'),
   ];
-  String get openToolBtn => _t('Buka', 'Open', 'เปิด', 'Mở');
-  String get snoozeBtn => _t('Nanti', 'Later', 'ไว้ก่อน', 'Để sau');
-  String get discoveredTag => _t('Sudah dibuka', 'Opened', 'เปิดใช้แล้ว', 'Đã dùng');
-  String get recommendedTag => _t('Cocok sekarang', 'Helpful now', 'แนะนำตอนนี้', 'Gợi ý lúc này');
-  String get snoozedTag => _t('Ditunda 3h', 'Snoozed 3d', 'พักไว้ 3 วัน', 'Tạm ẩn 3n');
 
   String scrollTitle(String id) => switch (id) {
     'cards' => _t('Kartu dan kuis', 'Cards and quiz', 'การ์ดและควิซ', 'Thẻ và Trắc nghiệm'),
@@ -533,16 +470,16 @@ class LaoshiCopy {
   };
 
   String scrollWhy(String id) => switch (id) {
-    'cards' => _t('Jadwal ulang cerdas agar ingatan bertahan >90%.', 'Adaptive timing keeps long-term recall above 90%.', 'วางเวลาทบทวนอัตโนมัติให้จำได้เกิน 90%', 'Tự điều chỉnh lịch ôn để giữ trí nhớ >90%.'),
-    'grammar' => _t('451 pola kalimat + susun kalimat aktif.', '451 grammar patterns with sentence gap drills.', '451 โครงสร้างประโยคพร้อมแบบฝึกประกอบคำ', '451 mẫu câu kèm bài tập ghép câu.'),
+    'cards' => _t('Ulang kata tepat sebelum lupa.', 'Review words just before you forget them.', 'ทวนคำก่อนที่จะลืม', 'Ôn từ ngay trước khi quên.'),
+    'grammar' => _t('Pola kalimat dengan contoh dan latihannya.', 'Sentence patterns with examples and practice.', 'โครงสร้างประโยคพร้อมตัวอย่างและแบบฝึก', 'Mẫu câu kèm ví dụ và bài tập.'),
     'sim' => _t('Soal buatan kami, pakai waktu.', 'Our own questions, against the clock.', 'ข้อสอบที่เราเขียนเอง จับเวลา', 'Câu hỏi do chúng tôi soạn, có bấm giờ.'),
-    'stats' => _t('Peta aktivitas 12 minggu & proyeksi antrean kartu.', '12-week activity heatmap & 7-day memory forecast.', 'แผนที่ความต่อเนื่อง 12 สัปดาห์และคาดการณ์รอบทบทวน', 'Bản đồ hoạt động 12 tuần & dự báo 7 ngày.'),
-    'write' => _t('Panduan urutan goresan agar huruf mirip tak tertukar.', 'Guided stroke order locks tricky Hanzi differences.', 'ฝึกลำดับขีดเพื่อให้จำอักษรที่คล้ายกันแม่นขึ้น', 'Luyện đúng thứ tự nét để khỏi nhầm chữ na ná.'),
-    'ear' => _t('Latih sadar pasangan bunyi mirip Nada 2↔3 & zh/z.', 'Trains tone contours and tricky initial pairs from logs.', 'ฝึกแยกคู่เสียงวรรณยุกต์และพยัญชนะที่มักสับสน', 'Luyện cặp thanh điệu & âm đầu bạn hay nhầm.'),
-    'dailytalk' => _t('120 situasi sehari-hari offline dari HSK 1 hingga 6.', '120 offline everyday dialogues tailored to your level.', '120 สถานการณ์ชีวิตประจำวันแบบออฟไลน์ HSK 1–6', '120 tình huống giao tiếp đời thực HSK 1–6.'),
-    'bct_talk' => _t('Simulasi rapat, negosiasi, dan klien secara lisan.', 'Spoken workplace negotiations, delays, and meetings.', 'จำลองสถานการณ์เจรจา ประชุม และแก้ปัญหาลูกค้า', 'Mô phỏng đàm phán, họp và xử lý tình huống.'),
-    'shadow' => _t('Tiru penutur asli · HSK 4–6 & BCT B tampil tanpa pinyin.', 'Speak alongside audio with progressive pinyin fade.', 'พูดตามเสียงต้นฉบับ ปิดพินอินอัตโนมัติในระดับสูง', 'Nói theo giọng chuẩn, ẩn phiên âm ở cấp cao.'),
-    _ => _t('Ringkasan mingguan Senin & cadangan Google Drive aman.', 'Monday weekly wraps plus encrypted Drive backups.', 'สรุปรายสัปดาห์ทุกวันจันทร์พร้อมสำรองข้อมูลบน Drive', 'Báo cáo thứ Hai hằng tuần & sao lưu Google Drive.'),
+    'stats' => _t('Hari belajarmu dan kata yang menunggu.', 'Your study days and the words that are waiting.', 'วันที่คุณเรียนและคำที่รออยู่', 'Những ngày bạn học và các từ đang chờ.'),
+    'write' => _t('Urutan goresan, satu huruf sekali.', 'Stroke order, one character at a time.', 'ลำดับขีดทีละตัว', 'Thứ tự nét, từng chữ một.'),
+    'ear' => _t('Bedakan bunyi yang mirip.', 'Tell apart sounds that are alike.', 'แยกเสียงที่คล้ายกัน', 'Phân biệt các âm gần giống.'),
+    'dailytalk' => _t('Percakapan pendek tentang keseharian.', 'Short talks about everyday life.', 'บทสนทนาสั้นๆ ในชีวิตประจำวัน', 'Hội thoại ngắn về đời sống hằng ngày.'),
+    'bct_talk' => _t('Rapat, tawar-menawar, dan bicara dengan klien.', 'Meetings, bargaining and talking to clients.', 'ประชุม ต่อรอง และคุยกับลูกค้า', 'Họp, thương lượng và nói chuyện với khách.'),
+    'shadow' => _t('Tirukan kalimatnya tepat sesudah suaranya.', 'Repeat each line right after the voice.', 'พูดตามทันทีหลังเสียง', 'Nhại lại câu ngay sau giọng đọc.'),
+    _ => _t('Simpan progresmu ke file atau Google Drive.', 'Keep your progress in a file or on Google Drive.', 'เก็บความก้าวหน้าไว้ในไฟล์หรือ Google Drive', 'Lưu tiến độ vào tệp hoặc Google Drive.'),
   };
 
   // ---- Post-Session Calibrated Closure (Selesai Sesi) ----

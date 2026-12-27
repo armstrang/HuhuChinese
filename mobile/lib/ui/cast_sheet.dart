@@ -8,9 +8,11 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/me.dart';
 import 'art_img.dart';
+import 'calm_kit.dart' show CalmList, QuietLine, RowAt;
+import 'flat.dart' show FI, Pig;
 import 'glass.dart';
 import 'icons.dart';
-import 'kit.dart' show GoBtn;
+import 'kit.dart' show TextLink;
 import 'me_setup.dart' show openMeSheet;
 import 'sheet.dart';
 import 'theme.dart';
@@ -32,19 +34,7 @@ class CastGuideBtn extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         child: Center(
-          child: ExcludeSemantics(
-            child: Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: th.acc.withValues(alpha: .13),
-                border: Border.all(color: th.acc.withValues(alpha: .42), width: 1.2),
-              ),
-              child: Icon2(I.help, size: 19, color: th.acc),
-            ),
-          ),
+          child: ExcludeSemantics(child: Icon2(I.help, size: 23, color: th.p.fg)),
         ),
       ),
     );
@@ -70,8 +60,6 @@ void openCastSheet(BuildContext context, {VoidCallback? onChanged}) {
     context,
     name: 'castGuide',
     (c) {
-      final th = Th.of(c);
-      final p = th.p;
       final t = app.t;
       final me = Me.filler(app);
       final set = Me.of(app);
@@ -169,24 +157,28 @@ void openCastSheet(BuildContext context, {VoidCallback? onChanged}) {
       ];
 
       return SheetBody(
+        icon: (FI.person, Pig.cin),
         title: t.castGuideT,
+        sub: t.castGuideSub,
         children: [
-          Text(t.castGuideSub, style: F.s(14, c: p.soft, h: 1.45)),
-          const SizedBox(height: 14),
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(height: 10),
-            _CastCard(
-              item: items[i],
-              onEditMe: items[i].isMe
-                  ? () {
-                      openProfile = true;
-                      Navigator.of(c).pop();
-                    }
-                  : null,
-            ),
-          ],
-          const SizedBox(height: 14),
-          Text(t.castGuideFoot, style: F.s(14, c: p.soft, h: 1.45)),
+          const SizedBox(height: 6),
+          CalmList([
+            for (final x in items)
+              RowAt(
+                _CastRow.words,
+                _CastRow(
+                  item: x,
+                  onEditMe: x.isMe
+                      ? () {
+                          openProfile = true;
+                          Navigator.of(c).pop();
+                        }
+                      : null,
+                ),
+              ),
+          ]),
+          const SizedBox(height: 12),
+          QuietLine(t.castGuideFoot),
         ],
       );
     },
@@ -197,91 +189,73 @@ void openCastSheet(BuildContext context, {VoidCallback? onChanged}) {
   });
 }
 
-class _CastCard extends StatelessWidget {
+/// one character: the portrait, the name and how it is said, who it is, a line about them
+class _CastRow extends StatelessWidget {
   final _CastItem item;
   final VoidCallback? onEditMe;
-  const _CastCard({required this.item, this.onEditMe});
+  const _CastRow({required this.item, this.onEditMe});
+
+  static const _pic = 56.0, words = 14 + _pic + 14;
 
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: p.cardC,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: p.line, width: 1),
-      ),
+    final p = Th.pal(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(14, 14, 16, onEditMe == null ? 14 : 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ExcludeSemantics(
             child: Container(
-              width: 64,
-              height: 64,
+              width: _pic,
+              height: _pic,
               alignment: Alignment.center,
               decoration: BoxDecoration(shape: BoxShape.circle, color: p.sky.pc),
               // the portrait takes the hanzi's place as soon as the pictures are on the phone, also while the sheet is open
               child: ValueListenableBuilder(
                 valueListenable: ArtStore.I.ready,
                 builder: (_, _, _) => ArtStore.I.has(ArtImg.personPath(item.art))
-                    ? ClipOval(child: ArtImg.person(item.art, size: 64))
+                    ? ClipOval(child: ArtImg.person(item.art, size: _pic))
                     : Text(
                         item.hanzi.characters.first,
                         locale: const Locale('zh', 'CN'),
+                        textScaler: TextScaler.noScaling,
                         style: F.s(25, w: FontWeight.w800, family: F.hz, c: p.sky.onPc, h: 1),
                       ),
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text(
-                      item.extraName != null ? '${item.hanzi} · ${item.extraName}' : item.hanzi,
-                      locale: const Locale('zh', 'CN'),
-                      style: F.s(16, w: FontWeight.w800, family: F.hz, c: p.fg, h: 1.2),
-                    ),
-                    Text(
-                      item.pinyin,
-                      style: F.s(14, c: p.soft, h: 1.2),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: p.sky.pc,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        item.level,
-                        style: F.s(12, w: FontWeight.w700, c: p.sky.onPc, h: 1.2),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: item.extraName != null ? '${item.hanzi} ${item.extraName}' : item.hanzi,
+                              locale: const Locale('zh', 'CN'),
+                              style: F.s(20, w: FontWeight.w700, family: F.hz, c: p.fg, h: 1.25),
+                            ),
+                            TextSpan(text: '  ${item.pinyin}', style: F.s(14, c: p.soft, h: 1.25)),
+                          ],
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
+                    Text(item.level, style: F.s(14, c: p.soft, h: 1.25)),
                   ],
                 ),
+                Text(item.tag, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.35)),
                 const SizedBox(height: 2),
-                Text(
-                  item.tag,
-                  style: F.s(14, w: FontWeight.w700, c: p.fg, h: 1.3),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  item.desc,
-                  style: F.s(14, c: p.soft, h: 1.42),
-                ),
-                if (onEditMe != null) ...[
-                  const SizedBox(height: 10),
-                  GoBtn(label: app.t.meHelpGo, onTap: onEditMe, wide: true, short: true),
-                ],
+                Text(item.desc, style: F.s(14, c: p.soft, h: 1.42)),
+                if (onEditMe != null) TextLink(app.t.meHelpGo, onTap: onEditMe),
               ],
             ),
           ),

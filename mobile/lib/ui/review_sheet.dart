@@ -14,7 +14,7 @@ import 'glass.dart';
 import 'icons.dart';
 import 'sheet.dart';
 import 'theme.dart';
-import 'widgets.dart';
+import 'kit.dart' show GoBtn, Tonal;
 
 void openReview(BuildContext context) {
   openSheet(context, name: 'review', (c) => const ReviewView());
@@ -97,8 +97,8 @@ class _ReviewViewState extends State<ReviewView> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              GhostBtn(t.rvCopy, fontSize: 13, onTap: _copy),
-              if (Native.I.isAndroid) GhostBtn(t.rvShare, pri: true, fontSize: 13, onTap: _share),
+              Tonal(label: t.rvCopy, onTap: _copy),
+              if (Native.I.isAndroid) GoBtn(label: t.rvShare, short: true, onTap: _share),
             ],
           ),
           head(t.rvWords),

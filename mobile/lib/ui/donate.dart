@@ -190,7 +190,12 @@ class _DonateState extends State<_Donate> {
           ),
         Padding(
           padding: const EdgeInsets.only(top: 10),
-          child: Text(t.dnFree, textAlign: TextAlign.center, style: F.s(12, c: p.mute, h: 1.4)),
+          // (under the buttons in the middle, under a paragraph from the left)
+          child: Text(
+            t.dnFree,
+            textAlign: prices == null && !loading && msg != 'ok' ? TextAlign.start : TextAlign.center,
+            style: F.s(14, c: p.soft, h: 1.4),
+          ),
         ),
       ],
     );
@@ -332,26 +337,3 @@ class DonateAsk extends StatelessWidget {
   }
 }
 
-/// a small 护法 seal for donors (Soul Sea, under the realm)
-class PatronBadge extends StatelessWidget {
-  const PatronBadge({super.key});
-  @override
-  Widget build(BuildContext context) {
-    if (!app.patron) return const SizedBox.shrink();
-    final p = Th.pal(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Semantics(
-        label: app.t.dnT,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: p.gold.withValues(alpha: .7), width: 1.2),
-          ),
-          child: Text('护法', style: F.s(12.5, w: FontWeight.w900, family: F.hz, c: p.gold, ls: 2)),
-        ),
-      ),
-    );
-  }
-}

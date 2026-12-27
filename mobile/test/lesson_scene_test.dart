@@ -11,7 +11,6 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/lesson/places.dart';
 import 'package:xueci/app/syllabus.dart';
-import 'package:xueci/ui/glass.dart' show noBlur;
 import 'package:xueci/ui/lesson.dart';
 import 'package:xueci/ui/lesson/common.dart' show KeyChips;
 import 'package:xueci/ui/shell.dart' show XueCiApp;
@@ -59,7 +58,6 @@ Future<void> _close(WidgetTester t) async {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     // these test the steps of v2.0.6 that the revisit still uses (a first lesson goes by stages since plan v10)
     lessonNineSteps = true;
     await loadFonts();

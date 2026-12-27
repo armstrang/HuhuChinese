@@ -83,7 +83,7 @@ class _PeekView extends StatelessWidget {
     final t10 = app.t;
     final size = MediaQuery.sizeOf(context);
     final card = Glass(
-      radius: 30,
+      radius: 24,
       inner: false,
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
       child: Column(

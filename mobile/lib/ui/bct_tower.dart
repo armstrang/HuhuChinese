@@ -23,7 +23,7 @@ import '../app/haptics.dart';
 import '../app/bct_rank.dart';
 import '../app/laoshi_i18n.dart';
 import 'bct_stats.dart' show RankSeal, rankMeaning, stageName;
-import 'calm_kit.dart' show CalmList;
+import 'calm_kit.dart' show CalmList, RowAt;
 import 'flat.dart';
 import 'glass.dart';
 import 'icons.dart';
@@ -390,7 +390,7 @@ class _RankPath extends StatelessWidget {
       children: [
         CalmList([
           for (var r = BctRank.names.length - 1; r >= 0; r--)
-            Semantics(
+            RowAt(16 + 46 + 14, Semantics(
               label:
                   '${BctRank.names[r]} ${rankMeaning(r)}. ${_need(r)}${r == i.rank ? '. ${t.jnHere}' : (r < i.rank ? '. ${t.jnDone}' : '')}',
               excludeSemantics: true,
@@ -422,11 +422,11 @@ class _RankPath extends StatelessWidget {
                       const SizedBox(width: 10),
                       Text(t.jnHere, style: F.s(14, w: FontWeight.w700, c: p.fg)),
                     ] else if (r < i.rank)
-                      Icon2(I.check, size: 20, color: p.good, width: 2.8),
+                      Icon2(I.check, size: 20, color: p.sky.primary, width: 2.8),
                   ],
                 ),
               ),
-            ),
+            )),
         ]),
       ],
     );

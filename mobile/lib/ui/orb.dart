@@ -21,6 +21,7 @@ import '../app/app.dart';
 import '../app/haptics.dart';
 import '../data/words.dart';
 import '../engine/fsrs.dart' as fsrs;
+import 'calm_kit.dart' show WordTip;
 import 'glass.dart';
 import 'motion.dart';
 import 'theme.dart';
@@ -355,9 +356,8 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
   /// the Soul Sea's word tip: the light it sticks to (-1: none); it turns with the orb
   int tipI = -1;
 
-  /// the light colours of this palette (HSK 1 gold, the rest the theme's ink, as the prototype)
-  Color colorOf(Pal p, int lv) => lv <= 1 ? p.sky.goldBar : p.sky.primary;
-
+  /// where the orb's box starts on the screen, from the left (taken at the tap)
+  double _x0 = 0;
 
   /// whether a word feeds an element (the Soul Sea's focus): set by the Soul Sea
   final _feedC = <String, bool>{};
@@ -461,7 +461,9 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
               }
             }
             if (best >= 0) Hx.tick();
+            _x0 = e.globalPosition.dx - e.localPosition.dx;
             if (best != tipI) setState(() => tipI = best);
+            repaint.value++;
             widget.onPick?.call(
               best >= 0 ? lights[best].d : null,
               best >= 0 ? Offset(px[best], py[best]) : (_down ?? Offset.zero),
@@ -482,25 +484,6 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
                     painter: _OrbPainter(this, th.p, th.rc, widget.realm, widget.focus, th.low),
                   ),
                 ),
-                // the tip sticks to its word and turns with the orb (faint while the word is behind)
-                if (!widget.home && tipI >= 0 && tipI < lights.length && lights[tipI].d != null)
-                  ValueListenableBuilder<int>(
-                    valueListenable: repaint,
-                    builder: (c, _, child) {
-                      if (tipI >= px.length) return const SizedBox.shrink();
-                      return Positioned(
-                        left: px[tipI],
-                        top: py[tipI],
-                        child: IgnorePointer(
-                          child: FractionalTranslation(
-                            translation: const Offset(-.5, -1.25),
-                            child: Opacity(opacity: pz[tipI] >= 0 ? 1 : .35, child: child),
-                          ),
-                        ),
-                      );
-                    },
-                    child: _OrbTip(lights[tipI].d!),
-                  ),
               ],
             ),
           ),
@@ -657,53 +640,64 @@ class _OrbPainter extends CustomPainter {
   bool shouldRepaint(_OrbPainter o) => o.p != p || o.rc != rc || o.realm != realm || o.focus != focus || o.low != low;
 }
 
-/// a small paper tip over a word of the orb: hanzi, pinyin, meaning
-class _OrbTip extends StatelessWidget {
-  final Word d;
-  const _OrbTip(this.d);
+/// the tapped word of [orb], drawn by the page over all that stands round the ball (its ring, its badges), in the ball's
+/// own box: it stays at its light, turns with it, and is faint while the light is at the back
+class OrbTip extends StatefulWidget {
+  final WordOrbState orb;
+
+  /// how far over the ball's box it may reach; a word nearer to the top has its paper under it
+  final double over;
+  const OrbTip(this.orb, {super.key, required this.over});
+  @override
+  State<OrbTip> createState() => _OrbTipState();
+}
+
+class _OrbTipState extends State<OrbTip> {
+  Word? _d;
+  double _wide = 0, _sc = 0;
+  Size _box = Size.zero;
+  Widget _tip = const SizedBox.shrink();
+
   @override
   Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 200),
-      padding: const EdgeInsets.fromLTRB(10, 6, 12, 7),
-      decoration: BoxDecoration(
-        color: p.cardC.withValues(alpha: .97),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: p.line),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .16), blurRadius: 10, offset: const Offset(0, 3))],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            d.h,
-            locale: const Locale('zh', 'CN'),
-            style: F.s(19, family: F.hz, w: FontWeight.w800, c: p.fg),
-          ),
-          const SizedBox(width: 7),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  d.p,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: F.s(11.5, c: p.soft),
-                ),
-                Text(
-                  app.m1(d),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: F.s(12.5, w: FontWeight.w700, c: p.fg),
-                ),
-              ],
+    final o = widget.orb;
+    final wide = MediaQuery.sizeOf(context).width, sc = MediaQuery.textScalerOf(context).scale(1);
+    return ValueListenableBuilder<int>(
+      valueListenable: o.repaint,
+      builder: (context, _, _) {
+        final i = o.tipI;
+        final d = i < 0 || i >= o.lights.length || i >= o.px.length ? null : o.lights[i].d;
+        if (d == null) return const SizedBox.shrink();
+        if (!identical(d, _d) || wide != _wide || sc != _sc) {
+          _d = d;
+          _wide = wide;
+          _sc = sc;
+          final mean = app.m1(d);
+          _box = WordTip.sizeOf(context, d.h, d.p, mean, most: math.min(240, wide - 16));
+          _tip = Enter(
+            key: ValueKey(d.id),
+            ms: MD.fast,
+            scale: .96,
+            child: Semantics(
+              liveRegion: true,
+              label: '${d.h}, ${d.p}, $mean',
+              child: ExcludeSemantics(child: WordTip(d.h, d.p, mean, size: _box)),
             ),
-          ),
-        ],
-      ),
+          );
+        }
+        final x0 = o._x0, up = o.py[i] - _box.height - 14;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              // never over the edge of the screen
+              left: (o.px[i] - _box.width / 2).clamp(8.0 - x0, math.max(8.0 - x0, wide - 8 - _box.width - x0)),
+              top: up < -widget.over ? o.py[i] + 14 : up,
+              child: Opacity(opacity: o.pz[i] >= 0 ? 1 : .35, child: _tip),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -63,7 +63,7 @@ Tanpa iklan, tanpa akun. Belajar dan latihan jalan tanpa internet. Kalau mau, ka
 Daftar kata dan pinyin berdasarkan data terbuka hsk30. Huhu Chinese adalah aplikasi independen dan tidak berafiliasi dengan penyelenggara ujian HSK atau BCT. Soal simulasi ditulis untuk Huhu Chinese, bukan soal resmi.
 
 **Catatan rilis** (maks. 500):
-v2.1.0: Tiap bab HSK sekarang diceritakan dengan gambar, dalam enam langkah. Beranda selalu menampilkan pelajaran dan latihan kata. Huhu Laoshi mencari penyebab kesalahan yang berulang. Kuis punya soal campuran sampai 100 soal. Ada 120 percakapan baru untuk latihan bicara HSK 1–3. Tampilan lebih tenang di seluruh aplikasi. Bab yang sudah selesai tetap selesai.
+v2.1.0: Tiap bab HSK sekarang diceritakan dengan gambar, dalam enam langkah. Beranda selalu menampilkan pelajaran dan latihan kata. Huhu Laoshi mencari penyebab kesalahan yang berulang. Kuis punya soal campuran sampai 100 soal. Ada 120 percakapan baru untuk latihan bicara HSK 1–3. Tampilan baru yang lebih rapi, dan langkah pertama yang mudah untuk pemula. Bab yang sudah selesai tetap selesai.
 
 ---
 
@@ -116,7 +116,7 @@ No ads, no account. Learning and practice work without internet. You can donate 
 Word list and pinyin based on the open hsk30 data. Huhu Chinese is an independent app and is not affiliated with the organisers of the HSK or BCT exams. Mock exam questions are written for Huhu Chinese and are not official exam material.
 
 **Release notes** (max 500):
-v2.1.0: Every HSK chapter is now told in pictures, in six steps. Home always shows your lesson and your word practice. Huhu Laoshi finds the cause of mistakes that repeat. The quiz has mixed questions, up to 100. 120 new conversations for HSK 1–3 speaking practice. A calmer look across the app. Chapters you finished stay finished.
+v2.1.0: Every HSK chapter is now told in pictures, in six steps. Home always shows your lesson and your word practice. Huhu Laoshi finds the cause of mistakes that repeat. The quiz has mixed questions, up to 100. 120 new conversations for HSK 1–3 speaking practice. A new, cleaner look, and easy first steps for beginners. Chapters you finished stay finished.
 
 ---
 
@@ -169,7 +169,7 @@ Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK
 รายการคำและพินอินอิงจากข้อมูลเปิด hsk30 Huhu Chinese เป็นแอปอิสระ ไม่เกี่ยวข้องกับผู้จัดสอบ HSK หรือ BCT ข้อสอบจำลองเขียนขึ้นสำหรับ Huhu Chinese ไม่ใช่ข้อสอบจริง
 
 **บันทึกการอัปเดต** (สูงสุด 500):
-v2.1.0: ทุกบท HSK เล่าด้วยภาพในหกขั้น หน้าแรกแสดงทั้งบทเรียนและฝึกคำศัพท์เสมอ เหล่าซือหูหู่หาสาเหตุของข้อผิดที่เกิดซ้ำ แบบทดสอบมีแบบคละ ได้ถึง 100 ข้อ มีบทสนทนาใหม่ 120 เรื่องสำหรับฝึกพูด HSK 1–3 หน้าตาทั้งแอปดูสบายตาขึ้น บทที่เรียนจบแล้วยังนับว่าจบ
+v2.1.0: ทุกบท HSK เล่าด้วยภาพในหกขั้น หน้าแรกแสดงทั้งบทเรียนและฝึกคำศัพท์เสมอ เหล่าซือหูหู่หาสาเหตุของข้อผิดที่เกิดซ้ำ แบบทดสอบมีแบบคละ ได้ถึง 100 ข้อ มีบทสนทนาใหม่ 120 เรื่องสำหรับฝึกพูด HSK 1–3 หน้าตาใหม่ที่เรียบง่ายขึ้น และก้าวแรกที่ง่ายสำหรับผู้เริ่มต้น บทที่เรียนจบแล้วยังนับว่าจบ
 
 ---
 
@@ -222,7 +222,7 @@ Không quảng cáo, không cần tài khoản. Học và luyện không cần i
 Danh sách từ và pinyin dựa trên dữ liệu mở hsk30. Huhu Chinese là ứng dụng độc lập, không liên kết với đơn vị tổ chức kỳ thi HSK hay BCT. Đề thi thử được viết cho Huhu Chinese, không phải đề chính thức.
 
 **Ghi chú phát hành** (tối đa 500):
-v2.1.0: Mỗi chương HSK giờ được kể bằng tranh trong sáu bước. Trang chủ luôn có bài học và phần luyện từ. Lão Sư Huhu tìm nguyên nhân của lỗi lặp lại. Bài kiểm tra có dạng hỗn hợp, đến 100 câu. Thêm 120 hội thoại để luyện nói HSK 1–3. Giao diện nhẹ nhàng hơn. Bài đã học xong vẫn được giữ nguyên.
+v2.1.0: Mỗi chương HSK giờ được kể bằng tranh trong sáu bước. Trang chủ luôn có bài học và phần luyện từ. Lão Sư Huhu tìm nguyên nhân của lỗi lặp lại. Bài kiểm tra có dạng hỗn hợp, đến 100 câu. Thêm 120 hội thoại để luyện nói HSK 1–3. Giao diện mới gọn gàng hơn, và những bước đầu dễ dàng cho người mới. Bài đã học xong vẫn được giữ nguyên.
 
 ---
 ## Isian lain di Play Console

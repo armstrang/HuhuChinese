@@ -54,7 +54,7 @@ void main() {
     app.backHook!();
     await steps(t, 20);
     expect(testHidden.value, isTrue);
-    await t.tap(find.text(app.t.back).last);
+    await t.tap(find.text(app.t.testLeaveStay));
     await steps(t, 30);
     expect(testHidden.value, isFalse);
     expect(spoken, 2, reason: 'the cut-off question is read again');

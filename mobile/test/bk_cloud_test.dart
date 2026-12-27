@@ -6,7 +6,6 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/drive_sync.dart';
 import 'package:xueci/app/speaking_i18n.dart';
 import 'package:xueci/ui/backup_sheet.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/icons.dart';
 import 'package:xueci/ui/shell.dart' show XueCiApp, navKey;
 
@@ -14,7 +13,6 @@ import 'screens_test.dart' show bootApp, loadFonts, sample, shot;
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 

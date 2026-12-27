@@ -14,7 +14,7 @@ import 'calm_kit.dart';
 import 'glass.dart';
 import 'huhu_cub.dart';
 import 'icons.dart';
-import 'kit.dart' show GoBtn, RoundBtn;
+import 'kit.dart' show GoBtn, RoundBtn, Steps;
 import 'live.dart' show lowRoom;
 import 'sheet.dart';
 import 'splash.dart' show Rise;
@@ -91,7 +91,7 @@ class FirstHome extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(sub, style: F.s(16, c: g.soft, h: 1.35)),
                   const SizedBox(height: 10),
-                  _Path(flags: flags, at: at),
+                  Steps([for (final (k, ok) in flags.indexed) ok ? 1.0 : (k == at ? .5 : 0.0)], height: 5),
                   const SizedBox(height: 14),
                   GoBtn(label: n == 0 ? c.begin : c.go, wide: true, onTap: () => launchSyllabusNextStep(context)),
                 ],
@@ -101,32 +101,6 @@ class FirstHome extends StatelessWidget {
         ),
         children: [
           Rise(3, child: CalmList([CalmRow(han: '卡', title: c.more, sub: c.moreD, onTap: () => openMore(context))])),
-        ],
-      ),
-    );
-  }
-}
-
-/// the six small steps and Chapter 1: done, now, to come
-class _Path extends StatelessWidget {
-  final List<bool> flags;
-  final int at;
-  const _Path({required this.flags, required this.at});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    return ExcludeSemantics(
-      child: Row(
-        children: [
-          for (final (k, ok) in flags.indexed) ...[
-            if (k > 0) const SizedBox(width: 5),
-            Expanded(
-              child: Container(
-                height: 5,
-                decoration: BoxDecoration(color: ok ? cream : (k == at ? const Color(0x99FFF6EA) : p.sunk), borderRadius: BorderRadius.circular(3)),
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -149,14 +123,14 @@ void openMore(BuildContext context) {
       title: c.more,
       children: [
         Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 14), child: Text(c.moreSay, style: F.s(16, c: Th.pal(s).soft, h: 1.4))),
-        CalmList(indent: true, [
+        CalmList([
           CalmRow(han: '卡', title: t.card, sub: c.mCard, onTap: () => go(s, () => app.go('card'))),
           CalmRow(han: '问', title: t.quiz, sub: c.mQuiz, onTap: () => go(s, () => app.go('quiz'))),
           CalmRow(han: '语', title: t.gram, sub: c.mGram, onTap: () => go(s, () => app.go('grammar'))),
           CalmRow(han: '词', title: t.list, sub: c.mList, onTap: () => go(s, () => app.go('list'))),
         ]),
         const SizedBox(height: 12),
-        CalmList(indent: true, [
+        CalmList([
           CalmRow(han: '说', title: app.flat.speak, sub: c.mHskk, onTap: () => go(s, () => app.go('hskk'))),
           CalmRow(han: '考', title: t.tabExam, sub: c.mExam, onTap: () => go(s, () => app.go('exam'))),
           CalmRow(han: '商', title: 'BCT', sub: c.mBct, onTap: () => go(s, () => WorldShift.go(context, true))),

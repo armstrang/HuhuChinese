@@ -98,7 +98,7 @@ class NotePage extends StatelessWidget {
           else
             const SizedBox(height: 14),
           Paper(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
             child: Text(body, style: F.s(17, c: p.fg, h: 1.55)),
           ),
         ],

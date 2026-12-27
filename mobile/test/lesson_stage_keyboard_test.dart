@@ -14,7 +14,6 @@ import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/me.dart' show Me;
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/shadow.dart';
-import 'package:xueci/ui/glass.dart' show noBlur;
 import 'package:xueci/ui/lesson/answers.dart';
 import 'package:xueci/ui/lesson/common.dart' show LMain;
 import 'package:xueci/ui/lesson/shadow_talk.dart';
@@ -147,7 +146,6 @@ Future<void> _reach(WidgetTester t, String what, Size size) async {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 

@@ -17,6 +17,7 @@ import '../app/voice_pack.dart';
 import '../data/words.dart';
 import '../i18n/l10.dart';
 import 'calm_kit.dart' show Ground, QuietLink;
+import 'flat.dart' show FI, Pig;
 import 'glass.dart';
 import 'motion.dart';
 import 'icons.dart';
@@ -25,6 +26,7 @@ import 'shell.dart' show navKey;
 import 'theme.dart';
 import 'widgets.dart';
 import 'write_sheet.dart' show WriteBtn;
+import 'kit.dart' show GoBtn;
 
 final _braceRe = RegExp(r'\{([^}]*)\}');
 final _braceStripRe = RegExp(r'[{}]');
@@ -381,7 +383,7 @@ class WordCard extends StatelessWidget {
     final s = app.lvl(d);
     return Glass(
       solid: true,
-      radius: 20,
+      radius: 18,
       padding: const EdgeInsets.fromLTRB(15, 13, 15, 13),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -541,7 +543,7 @@ class SpokenText extends StatelessWidget {
       child: ExcludeSemantics(
         child: Wrap(
           alignment: WrapAlignment.center,
-          children: [
+          children: gluePieces([
             for (var i = 0; i < ch.length; i++)
               () {
                 final mark = ok != null && isHan(ch[i]) && i < ok!.length;
@@ -557,9 +559,9 @@ class SpokenText extends StatelessWidget {
                           decorationThickness: 2.4,
                         ),
                 );
-                return tap && isHan(ch[i]) ? GestureDetector(onTap: () => _tapChar(ch, i), child: t) : t;
+                return (ch[i], tap && isHan(ch[i]) ? GestureDetector(onTap: () => _tapChar(ch, i), child: t) : t);
               }(),
-          ],
+          ]),
         ),
       ),
     );
@@ -1090,46 +1092,31 @@ bool ttsAskedRun = false;
 Future<void> askTts(BuildContext context) {
   ttsAskedRun = true;
   return openSheet(context, name: 'ttsask', (c) {
-    final th = Th.of(c);
-    final p = th.p;
     final t = app.t;
     return SheetBody(
+      icon: (FI.ears, Pig.mal),
       title: t.ttsAskT,
       children: [
-        Text(t.ttsAskD, style: F.s(15, c: p.fg, h: 1.45)),
+        Text(t.ttsAskD, style: F.s(16, c: Th.pal(c).fg, h: 1.45)),
         const SizedBox(height: 18),
-        MainBtn(t.ttsAskGo, wide: true, big: true, radius: 28, onTap: () {
-          Navigator.pop(c);
-          Native.I.openTtsSettings();
-        }),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(child: GhostBtn(t.ttsAskHow, wide: true, onTap: () {
-              Navigator.pop(c);
-              final cc = navKey.currentContext;
-              if (cc != null) openTtsGuide(cc);
-            })),
-            const SizedBox(width: 8),
-            Expanded(child: GhostBtn(t.tourLater, wide: true, onTap: () => Navigator.pop(c))),
-          ],
+        GoBtn(
+          label: t.ttsAskGo,
+          wide: true,
+          onTap: () {
+            Navigator.pop(c);
+            Native.I.openTtsSettings();
+          },
+        ),
+        QuietLink(
+          t.ttsAskHow,
+          onTap: () {
+            Navigator.pop(c);
+            final cc = navKey.currentContext;
+            if (cc != null) openTtsGuide(cc);
+          },
         ),
       ],
     );
-  });
-}
-
-/// at start: ask once if the voice is missing. Not called since the first start opens the tour (Dec 2026)
-void maybeAskTts({bool first = false}) {
-  if (!Native.I.isAndroid || ttsAskedRun) return;
-  if (!first && app.note['tts0'] != null) return;
-  Future<void>.delayed(const Duration(milliseconds: 700), () async {
-    if (await Native.I.ttsStatus() != 'missing') return;
-    final c = navKey.currentContext;
-    if (c == null || !c.mounted || ModalRoute.of(c)?.isCurrent == false || app.screen != 'home') return;
-    app.note['tts0'] = 1;
-    app.saveNote();
-    if (c.mounted) askTts(c);
   });
 }
 
@@ -1141,6 +1128,7 @@ void openTtsGuide(BuildContext context) {
     final t = app.t;
     final steps = t.ttsGuide;
     return SheetBody(
+      icon: (FI.ears, Pig.mal),
       title: t.ttsGuideT,
       children: [
         for (var i = 0; i < steps.length; i++)
@@ -1153,16 +1141,16 @@ void openTtsGuide(BuildContext context) {
                   width: 26,
                   height: 26,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: th.acc.withValues(alpha: .15)),
-                  child: Text('${i + 1}', style: F.s(13, w: FontWeight.w800, c: p.fg)),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: p.sky.pc),
+                  child: Text('${i + 1}', textScaler: TextScaler.noScaling, style: F.s(14, w: FontWeight.w700, c: p.sky.onPc)),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: Text(L10.text(steps[i]), style: F.s(15, c: p.fg, h: 1.4))),
+                Expanded(child: Text(L10.text(steps[i]), style: F.s(16, c: p.fg, h: 1.4))),
               ],
             ),
           ),
         const SizedBox(height: 14),
-        MainBtn(t.ttsGuideBtn, wide: true, big: true, radius: 28, onTap: () {
+        GoBtn(label: t.ttsGuideBtn, wide: true, onTap: () {
           Navigator.pop(c);
           Native.I.openTtsSettings();
         }),

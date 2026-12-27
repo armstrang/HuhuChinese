@@ -27,6 +27,7 @@ import '../motion.dart';
 import '../peek.dart';
 import '../flat.dart' show drawPlace, groundWave, horizon, placeCols;
 import '../theme.dart';
+import '../widgets.dart' show gluePieces;
 import '../word_ui.dart' show speak;
 import 'motion_fx.dart' show Burst;
 
@@ -408,21 +409,23 @@ class TapText extends StatelessWidget {
     final st = F.s(size, family: F.hz, w: FontWeight.w500, c: color ?? p.fg, h: 1.35);
     final toks = LessonLex.of(app).cut(zh);
     return Wrap(
-      children: [
+      children: gluePieces([
         for (final (t, w) in toks)
-          if (w == null || onWord == null)
-            Text(t, style: st)
-          else
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                Hx.tick();
-                onWord!(w);
-                Peek.show(context, w);
-              },
-              child: Text(t, style: st),
-            ),
-      ],
+          (
+            t,
+            w == null || onWord == null
+                ? Text(t, style: st)
+                : GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      Hx.tick();
+                      onWord!(w);
+                      Peek.show(context, w);
+                    },
+                    child: Text(t, style: st),
+                  ),
+          ),
+      ]),
     );
   }
 }
@@ -609,49 +612,13 @@ class _SpringInState extends State<SpringIn> {
 class LMain extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
-  const LMain({super.key, required this.label, required this.onTap});
+  final bool wait;
+  const LMain({super.key, required this.label, required this.onTap, this.wait = false});
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 8),
-    child: Opacity(
-      opacity: onTap == null ? .45 : 1,
-      child: IgnorePointer(ignoring: onTap == null, child: GoBtn(label: label, wide: true, fit: true, onTap: onTap)),
-    ),
+    child: IgnorePointer(ignoring: onTap == null, child: GoBtn(label: label, wide: true, fit: true, wait: wait, onTap: onTap)),
   );
-}
-
-/// a quiet second button (full width, 48 dp, an outline): a way on that is not the step's main act (round 2: 景's
-/// "Skip for now" before anything is written)
-class LSecond extends StatelessWidget {
-  final String label;
-  final VoidCallback? onTap;
-  const LSecond({super.key, required this.label, required this.onTap});
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Opacity(
-        opacity: onTap == null ? .45 : 1,
-        child: Press(
-          onTap: onTap,
-          label: label,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: lessonTap + 4),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: p.line, width: 1.5),
-              color: p.cardC,
-            ),
-            child: Text(label, textAlign: TextAlign.center, style: F.s(15.5, w: FontWeight.w700, c: p.fg)),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// a soft card around a step's content
@@ -681,7 +648,7 @@ class LChoice extends StatelessWidget {
         alignment: Alignment.centerLeft,
         decoration: BoxDecoration(
           color: p.cardC,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(color: p.line),
         ),
         child: Column(
@@ -776,7 +743,7 @@ class PhoneMsg extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
         color: p.bg,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: p.line, width: 1.5),
       ),
       child: Column(
@@ -802,9 +769,9 @@ class PhoneMsg extends StatelessWidget {
                 color: p.cardC,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(4),
-                  topRight: Radius.circular(16),
-                  bottomLeft: Radius.circular(16),
-                  bottomRight: Radius.circular(16),
+                  topRight: Radius.circular(18),
+                  bottomLeft: Radius.circular(18),
+                  bottomRight: Radius.circular(18),
                 ),
                 border: Border.all(color: p.line),
               ),
@@ -826,10 +793,10 @@ class PhoneMsg extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Color.alphaBlend(th.acc.withValues(alpha: p.dark ? .22 : .12), p.cardC),
                   borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(16),
+                    topLeft: Radius.circular(18),
                     topRight: Radius.circular(4),
-                    bottomLeft: Radius.circular(16),
-                    bottomRight: Radius.circular(16),
+                    bottomLeft: Radius.circular(18),
+                    bottomRight: Radius.circular(18),
                   ),
                 ),
                 child: Column(

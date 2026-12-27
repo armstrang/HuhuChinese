@@ -180,19 +180,16 @@ class _SheetFrameState extends State<_SheetFrame> with SingleTickerProviderState
     final th = Th.themeOf(context);
     final mq = MediaQuery.of(context);
     final wide = mq.size.width >= 600;
-    final r = wide ? BorderRadius.circular(32) : const BorderRadius.vertical(top: Radius.circular(32));
+    final r = wide ? BorderRadius.circular(24) : const BorderRadius.vertical(top: Radius.circular(24));
     Widget box = ConstrainedBox(
       key: _key,
       constraints: BoxConstraints(maxWidth: 560, maxHeight: mq.size.height * (wide ? .9 : .92)),
       child: Glass(
         frost: true,
         borderRadius: r,
-        radius: 32,
+        radius: 24,
         // a sheet carries reading: paper under the frost, so the page behind never reads through its text
         color: th.p.cardC.withValues(alpha: th.low ? .98 : (th.p.dark ? .92 : .96)),
-        shadow: th.low
-            ? const []
-            : [BoxShadow(color: th.p.sky.shadow, offset: const Offset(0, -20), blurRadius: 60, spreadRadius: -24)],
         child: ClipRRect(
           borderRadius: r,
           child: SheetOpen(

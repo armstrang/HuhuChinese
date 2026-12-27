@@ -490,7 +490,7 @@ abstract class _AppCore extends ChangeNotifier {
   String get intlLoc => App._intlLoc(lang);
   String _fmtLoc = '';
   late NumberFormat _nf0, _nf1;
-  late DateFormat _dfMMMd, _dfYMMMd, _dfE, _dfEEEE, _dfLong;
+  late DateFormat _dfMMMd, _dfYMMMd, _dfE, _dfEEEE;
 
   void _ensureFmt() {
     final loc = intlLoc;
@@ -502,13 +502,6 @@ abstract class _AppCore extends ChangeNotifier {
     _dfYMMMd = DateFormat.yMMMd(loc);
     _dfE = DateFormat.E(loc);
     _dfEEEE = DateFormat.EEEE(loc);
-    _dfLong = DateFormat.MMMMEEEEd(loc);
-  }
-
-  /// today as Home's greeting writes it ("Kamis, 3 Desember")
-  String todayLong() {
-    _ensureFmt();
-    return _dfLong.format(lm.dayDate(lm.today()));
   }
 
   /// the part of the day (v14 greetings): 0 morning 05–15, 1 afternoon 15–18, 2 evening
@@ -1149,12 +1142,6 @@ abstract class _AppCore extends ChangeNotifier {
         ? t.gExamChip(g['lv'], dateS(g['date'] as String))
         : t.gLvChip(g['lv'], dateS(g['date'] as String));
   }
-
-  String skName(String k) => switch (k) {
-    'm' => t.skM,
-    'f' => t.skF,
-    _ => t.skS,
-  };
 
   void startSession(bool extra, {bool quick = false}) {
     sessionExtra = extra;

@@ -3,12 +3,10 @@
 /// this phone (LM.soul, LM.challenge, LM.streak, LM.restGain).
 library;
 
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
-import '../data/words.dart';
 import '../engine/learn.dart';
 import '../i18n/l10.dart';
 import 'calm_kit.dart';
@@ -24,7 +22,6 @@ import 'realm.dart';
 import 'splash.dart' show Rise;
 import 'stats.dart';
 import 'theme.dart';
-import 'widgets.dart';
 import 'rewards.dart' show CollectionRow, openReward;
 import '../data/reward_data.dart' show rwById;
 
@@ -53,13 +50,6 @@ const atz = {
   'dao': ('道心', 'dàoxīn'),
   'insight': ('悟性', 'wùxìng'),
 };
-const ttl = {
-  'root': ('磐石', 'pánshí'),
-  'cult': ('苦修', 'kǔxiū'),
-  'sense': ('明镜', 'míngjìng'),
-  'dao': ('剑心', 'jiànxīn'),
-  'insight': ('慧根', 'huìgēn'),
-};
 const elp = {'earth': 'tǔ', 'wood': 'mù', 'water': 'shuǐ', 'metal': 'jīn', 'fire': 'huǒ'};
 
 /// an element as a flat picture: the pine, the flame, the mountain, the gem, the drop
@@ -79,19 +69,6 @@ Color elColor(Pal p, String k) => switch (k) {
   _ => p.elWater,
 };
 
-/// the weakest and the strongest element (none when fewer than two are known or all are equal)
-(String?, String?) weakStrong(Json s) {
-  final known = el5.where((e) => s[e.$3] != null).toList();
-  if (known.length < 2) return (null, null);
-  var lo = known[0], hi = known[0];
-  for (final e in known.skip(1)) {
-    if ((s[e.$3] as num) < (s[lo.$3] as num)) lo = e;
-    if ((s[e.$3] as num) > (s[hi.$3] as num)) hi = e;
-  }
-  if (s[lo.$3] == s[hi.$3]) return (null, null);
-  return (lo.$3, hi.$3);
-}
-
 /// the wheel's own order picks its weakest/strongest the same way (first found wins ties)
 (String?, String?) weakStrongWheel(Json s) {
   final known = elWheel.where((e) => s[e.$3] != null).toList();
@@ -105,133 +82,6 @@ Color elColor(Pal p, String k) => switch (k) {
   return (lo.$3, hi.$3);
 }
 
-// ---------------------------------------------------------------- the wheel
-class WheelPainter extends CustomPainter {
-  final Json s;
-  final Pal p;
-
-  /// 五行合一 (the last realm): the gaps close and a gold glow rings the wheel
-  final bool unite;
-  WheelPainter(this.s, this.p, {this.unite = false});
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, c = w / 2;
-    final r = w * .405, tk = w * .09, gr = w * .056;
-    final (lo, hi) = weakStrongWheel(s);
-    final gap = unite ? .6 : math.asin((gr + w * .014) / r) * 180 / math.pi;
-    if (unite) {
-      canvas.drawCircle(
-        Offset(c, c),
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = tk * 1.9
-          ..color = p.sky.goldBar.withValues(alpha: .32)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
-      );
-    }
-    final span = 72 - 2 * gap;
-    final ro = r + tk / 2, ri = r - tk / 2;
-    Offset pt(double a, double rr) => Offset(c + math.cos(a * math.pi / 180) * rr, c + math.sin(a * math.pi / 180) * rr);
-    Path sector(double a0, double a1) {
-      final rad = math.pi / 180;
-      return Path()
-        ..arcTo(Rect.fromCircle(center: Offset(c, c), radius: ro), a0 * rad, (a1 - a0) * rad, true)
-        ..arcTo(Rect.fromCircle(center: Offset(c, c), radius: ri), a1 * rad, -(a1 - a0) * rad, false)
-        ..close();
-    }
-
-    final fillPaint = Paint();
-    final strokePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeJoin = StrokeJoin.round;
-    for (var i = 0; i < 5; i++) {
-      final e = elWheel[i];
-      final ec = elColor(p, e.$1);
-      final v = s[e.$3] as num?;
-      final a0 = -90 + i * 72 + gap, mid = a0 + span / 2;
-      final trk = sector(a0, a0 + span);
-      fillPaint.color = ec.withValues(alpha: .13);
-      canvas.drawPath(trk, fillPaint);
-      if (v == null) {
-        strokePaint
-          ..color = ec.withValues(alpha: .45)
-          ..strokeWidth = 1;
-        _dashPath(canvas, trk, strokePaint, 3, 3);
-      }
-      if (v != null && v > 0) {
-        final val = sector(a0, a0 + span * math.max(.03, v / 100));
-        fillPaint.color = ec.withValues(alpha: .82);
-        canvas.drawPath(val, fillPaint);
-        strokePaint
-          ..color = ec
-          ..strokeWidth = 1.2;
-        canvas.drawPath(val, strokePaint);
-      }
-      final at = pt(mid, r);
-      final txt = v == null ? '–' : '$v';
-      final st = F.s(w * .042, raw: true, w: FontWeight.w800);
-      final outline = TextPainter(
-        text: TextSpan(
-          text: txt,
-          style: st.copyWith(
-            foreground: Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 3
-              ..strokeJoin = StrokeJoin.round
-              ..color = p.surface,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final fill = TextPainter(text: TextSpan(text: txt, style: st.copyWith(color: p.fg)), textDirection: TextDirection.ltr)..layout();
-      final o = at - Offset(fill.width / 2, fill.height / 2);
-      outline.paint(canvas, o);
-      fill.paint(canvas, o);
-      outline.dispose();
-      fill.dispose();
-    }
-    for (var i = 0; i < 5; i++) {
-      final e = elWheel[i];
-      final ec = elColor(p, e.$1);
-      final at = pt(-90.0 + i * 72, r);
-      final weak = e.$3 == lo, strong = e.$3 == hi;
-      final fillC = strong ? ec : (weak ? Color.alphaBlend(ec.withValues(alpha: .14), p.surface) : p.bg.withValues(alpha: .8));
-      fillPaint.color = fillC;
-      canvas.drawCircle(at, gr, fillPaint);
-      strokePaint
-        ..color = ec
-        ..strokeWidth = weak ? 2.2 : 1.5;
-      if (weak) {
-        _dashPath(canvas, Path()..addOval(Rect.fromCircle(center: at, radius: gr)), strokePaint, 3, 2.5);
-      } else {
-        canvas.drawCircle(at, gr, strokePaint);
-      }
-      final tp = TextPainter(
-        text: TextSpan(
-          text: e.$2,
-          style: F.s(w * .052, w: FontWeight.w900, family: F.hz, c: strong ? p.surface : ec, h: 1),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
-      tp.dispose();
-    }
-  }
-
-  static void _dashPath(Canvas c, Path path, Paint paint, double on, double off) {
-    for (final m in path.computeMetrics()) {
-      for (double d = 0; d < m.length; d += on + off) {
-        c.drawPath(m.extractPath(d, math.min(d + on, m.length)), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(WheelPainter o) => o.p != p || o.unite != unite || !_same(o.s, s);
-  static bool _same(Json a, Json b) => el5.every((e) => a[e.$3] == b[e.$3]);
-}
-
 // ---------------------------------------------------------------- the page
 class SoulScreen extends StatefulWidget {
   const SoulScreen({super.key});
@@ -240,14 +90,12 @@ class SoulScreen extends StatefulWidget {
 }
 
 class _SoulScreenState extends State<SoulScreen> {
-  final _picked = ValueNotifier<Word?>(null);
   int? _sel;
   final _scroll = ScrollController();
   int _top = app.scrollTop;
 
   @override
   void dispose() {
-    _picked.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -374,51 +222,40 @@ class _SoulScreenState extends State<SoulScreen> {
             stage: st?.i ?? 0,
             sel: sel,
             onPick: (i) => setState(() => _sel = i),
-            onWord: (w) => _picked.value = w,
           ),
         ),
-        ValueListenableBuilder<Word?>(
-          valueListenable: _picked,
-          builder: (c, d, _) => Semantics(
-            liveRegion: true,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 2, bottom: 10),
-              child: d != null
-                  ? Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 6,
-                      children: [
-                        Hz(d, size: 18, weight: FontWeight.w700, family: F.hz),
-                        Py(d, size: 13),
-                        Text('· ${app.m1(d)}', style: F.s(13, c: p.soft)),
-                      ],
-                    )
-                  : words > 0
-                  // the word picked shows here; the place is kept so nothing jumps
-                  ? const SizedBox(height: 14)
-                  : Text(
-                      t.orbEmpty,
-                      textAlign: TextAlign.center,
-                      style: F.s(12, c: p.mute, h: 1.4),
-                    ),
+        if (words == 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+            child: Builder(
+              builder: (c) => Text(t.orbEmpty, textAlign: TextAlign.center, style: F.s(14, c: skyInkOf(c).fg, h: 1.4)),
             ),
           ),
-        ),
       ],
     );
+    final low = lowRoom(context);
+    final ground = ElGround(s: s, sel: sel, onPick: (i) => setState(() => _sel = i));
     return Stack(
       children: [
         ScenePage(
           controller: _scroll,
           gap: 34,
-          end: lowRoom(context) ? 16 : pad.bottom + 98,
+          end: low ? 16 : pad.bottom + 98,
           head: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [head, const SizedBox(height: 10), Rise(1, child: dial)],
           ),
-          ground: ElGround(s: s, sel: sel, onPick: (i) => setState(() => _sel = i)),
+          // (a phone lying down: the dial fills the left half, so the element and its button open the right one)
+          ground: low ? const SizedBox(height: 8) : ground,
           children: [
+            if (low) ...[
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                decoration: BoxDecoration(color: p.sky.ground, borderRadius: BorderRadius.circular(24)),
+                child: GroundZone(child: ground),
+              ),
+              const SizedBox(height: 12),
+            ],
             const SoulProgress(),
             const SizedBox(height: 12),
             CalmList([
@@ -430,7 +267,7 @@ class _SoulScreenState extends State<SoulScreen> {
             const CollectionRow(),
           ],
         ),
-        FloatTitle(controller: _scroll, title: t.tabSoul, onBack: () => app.go('home')),
+        FloatTitle(controller: _scroll, title: t.tabSoul, onBack: () => app.go('home'), split: true),
       ],
     );
   }

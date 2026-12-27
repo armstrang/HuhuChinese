@@ -9,7 +9,7 @@
 // before/after/diff images in test/failures/.
 //
 // Kept still: the clock (screens_test's 19 Oct 2026, 09:00 UTC), the fonts (loaded from assets), the living layer
-// (qiOn off), blur (noBlur) and the device (8 cores, so effects stay full). Pictures are drawn at 1× to stay small.
+// (qiOn off), blur and the device (8 cores, so effects stay full). Pictures are drawn at 1× to stay small.
 @Tags(['golden'])
 library;
 
@@ -19,7 +19,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
@@ -127,7 +126,6 @@ void main() {
   final skip = hasRef || autoUpdateGoldenFiles ? null : 'no reference images in $_ref (CI: branch goldens-ref)';
 
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
     final base = (goldenFileComparator as LocalFileComparator).basedir;
     goldenFileComparator = _Tolerant(base.resolve('golden_core_test.dart'));

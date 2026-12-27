@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/syllabus.dart';
-import 'package:xueci/ui/glass.dart' show noBlur, Press;
+import 'package:xueci/ui/glass.dart' show Press;
 import 'package:xueci/ui/lesson.dart';
 import 'package:xueci/ui/lesson/answers.dart';
 import 'package:xueci/ui/lesson/quiz_step.dart';
@@ -57,7 +57,6 @@ Future<void> openLesson(WidgetTester t, String id, int step, Map<String, String>
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     // the nine steps of v2.0.6 (the revisit still uses 景 演 写 验 结); the stages are filmed in lesson_stage_test
     lessonNineSteps = true;
     await loadFonts();
@@ -192,7 +191,7 @@ void main() {
         for (var k = 0; k < 6; k++) {
           await t.pump(const Duration(milliseconds: 250));
         }
-        await t.tap(find.text('Tata Bahasa'));
+        await t.tap(find.text('Tata bahasa'));
         await t.pump(const Duration(milliseconds: 600));
       },
     );

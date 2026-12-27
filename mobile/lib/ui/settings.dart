@@ -43,93 +43,23 @@ const termsUrl = 'https://armstrang.github.io/HuhuChinese/terms/';
 // ---------------------------------------------------------------- shared pieces
 /// a segmented choice (theme, effects)
 class Seg extends StatelessWidget {
-  final List<(String, String, Widget?)> options; // value, label, icon
+  final List<(String, String)> options; // value, label
   final String value;
   final void Function(String) onPick;
   final String? label;
   const Seg({super.key, required this.options, required this.value, required this.onPick, this.label});
   @override
-  Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final n = options.length;
-    final sel = math.max(0, options.indexWhere((o) => o.$1 == value));
-    final on = p.onPick; // (the thumb is the ground's colour in every theme)
-    // v14 (prototype segCtl): a pill track, the accent's thumb sliding to the choice on a spring
-    return Semantics(
-      label: label,
-      // audit 14 Dec: each choice is 48 dp tall to tap (Android's minimum); the thumb keeps its 3 dp inset
-      child: Container(
-        decoration: BoxDecoration(color: p.sunk, borderRadius: BorderRadius.circular(999)),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: sel.toDouble()),
-                duration: motion(context, MD.step),
-                curve: const Cubic(.3, 1.35, .5, 1),
-                builder: (c, x, _) => FractionallySizedBox(
-                  alignment: Alignment(n == 1 ? 0 : -1 + 2 * x / (n - 1), 0),
-                  widthFactor: 1 / n,
-                  child: const Padding(padding: EdgeInsets.all(3), child: PriLens()),
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                for (final (v, l, ic) in options)
-                  Expanded(
-                    child: Semantics(
-                      inMutuallyExclusiveGroup: true,
-                      checked: v == value,
-                      button: true,
-                      label: l,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          if (v != value) Hx.tick();
-                          onPick(v);
-                        },
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 48),
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-                          alignment: Alignment.center,
-                          child: ExcludeSemantics(
-                            child: AnimatedDefaultTextStyle(
-                              duration: motion(context, MD.base),
-                              style: F.s(13, w: FontWeight.w700, c: v == value ? on : p.soft, h: 1.2),
-                              // with an icon: the icon over its name, so every label keeps the same full size
-                              child: Flex(
-                                direction: ic != null ? Axis.vertical : Axis.horizontal,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: ic != null ? MainAxisSize.min : MainAxisSize.max,
-                                children: [
-                                  if (ic != null) ...[
-                                    IconTheme.merge(
-                                      data: IconThemeData(color: v == value ? on : p.soft),
-                                      child: ic,
-                                    ),
-                                    const SizedBox(height: 3),
-                                  ],
-                                  // one line, never broken inside a word: a label too long even so gets a little smaller
-                                  Flexible(
-                                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(l, maxLines: 1)),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SegPill(
+    wide: true,
+    height: 48,
+    label: label,
+    items: [for (final o in options) o.$2],
+    selected: math.max(0, options.indexWhere((o) => o.$1 == value)),
+    onSelect: (i) {
+      Hx.tick();
+      onPick(options[i].$1);
+    },
+  );
 }
 
 String bkDate(int ms) => DateFormat.yMMMMd(app.intlLoc).format(DateTime.fromMillisecondsSinceEpoch(ms));
@@ -201,7 +131,6 @@ class _SettingsState extends State<SettingsScreen> {
       children: [
         CalmH(t.theme),
         const Paper(padding: EdgeInsets.fromLTRB(12, 12, 12, 12), child: ThemeSwatches()),
-        const SizedBox(height: 12),
         _SetGroup(t.setStudy, [
           _SetRow(d.sGoal, value: _goal(), onTap: () => app.openGoal?.call(context, false)),
           _SetRow(d.sLang, value: t.name, onTap: () => _langSheet(context)),
@@ -299,7 +228,7 @@ void _setSheet(BuildContext context, String name, String Function() title, List<
 );
 
 Widget _note(String s, Pal p) => Padding(
-  padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+  padding: const EdgeInsets.only(top: 12, bottom: 4),
   child: Text(s, style: F.s(16, c: p.soft, h: 1.45)),
 );
 
@@ -311,7 +240,7 @@ void _fxSheet(BuildContext context) => _setSheet(context, 'fx', () => app.t.fxT,
   Seg(
     label: app.t.fxT,
     value: app.fxPref,
-    options: [for (final k in fxModes) (k, L10.text(app.t.fxM[k]), null)],
+    options: [for (final k in fxModes) (k, L10.text(app.t.fxM[k]))],
     onPick: (v) {
       if (v != app.fxPref) app.setFx(v);
     },
@@ -323,7 +252,7 @@ void _hxSheet(BuildContext context) => _setSheet(context, 'hx', () => app.t.hxT,
   Seg(
     label: app.t.hxT,
     value: app.hx,
-    options: [for (final k in const ['full', 'soft', 'off']) (k, L10.text(app.t.hxM[k]), null)],
+    options: [for (final k in const ['full', 'soft', 'off']) (k, L10.text(app.t.hxM[k]))],
     onPick: (v) {
       if (v == app.hx) return;
       app.hx = v;
@@ -336,11 +265,11 @@ void _hxSheet(BuildContext context) => _setSheet(context, 'hx', () => app.t.hxT,
   _note(app.t.hxNote(app.hx), p),
 ]);
 
-void _speakSheet(BuildContext context) => _setSheet(context, 'spk', () => app.t.spkLvT, (c, p) => [
+void _speakSheet(BuildContext context) => _setSheet(context, 'spk', () => app.dna.sSpeak, (c, p) => [
   Seg(
-    label: app.t.spkLvT,
+    label: app.dna.sSpeak,
     value: app.spk,
-    options: [for (var i = 0; i < spkLevels.length; i++) (spkLevels[i], L10.text(app.t.spkLv[i]), null)],
+    options: [for (var i = 0; i < spkLevels.length; i++) (spkLevels[i], L10.text(app.t.spkLv[i]))],
     onPick: (v) {
       app.spk = v;
       app.saveUI();
@@ -383,8 +312,8 @@ class _VoiceSheetState extends State<_VoiceSheet> {
     builder: (context, _) {
       final p = Th.pal(context);
       final t = app.t;
-      Widget head(String s) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 20, 4, 6),
+      Widget head(String s, {bool first = false}) => Padding(
+        padding: EdgeInsets.only(top: first ? 2 : 20, bottom: 8),
         child: Semantics(header: true, child: Text(s, style: F.s(17, w: FontWeight.w800, c: p.fg))),
       );
       return SheetBody(
@@ -398,12 +327,12 @@ class _VoiceSheetState extends State<_VoiceSheet> {
                 onTap: Native.I.openTtsSettings,
               ),
             ]),
-          head(t.ttsSpeedT),
+          head(t.ttsSpeedT, first: !Native.I.isAndroid),
           Seg(
             label: t.ttsSpeedT,
             value: _nearestRate(app.ttsRate).toString(),
             options: [
-              for (final (i, r) in ttsRates.indexed) (r.toString(), i < t.ttsSpeedL.length ? L10.text(t.ttsSpeedL[i]) : '$r×', null),
+              for (final (i, r) in ttsRates.indexed) (r.toString(), i < t.ttsSpeedL.length ? L10.text(t.ttsSpeedL[i]) : '$r×'),
             ],
             onPick: (v) {
               app.setTtsRate(double.tryParse(v) ?? 0.9);
@@ -427,26 +356,9 @@ class _SetGroup extends StatelessWidget {
   final List<Widget> rows;
   const _SetGroup(this.title, this.rows);
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Paper(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // on the paper, not on the page: the painting stays while the page scrolls under it
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 2),
-            child: Semantics(header: true, child: Text(title, style: F.s(16, c: Th.pal(context).soft))),
-          ),
-          for (final (i, w) in rows.indexed) ...[
-            if (i > 0) Padding(padding: const EdgeInsets.only(left: 20), child: Container(height: 1, color: Th.pal(context).line)),
-            w,
-          ],
-          const SizedBox(height: 4),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [CalmH(title), CalmList(rows)],
   );
 }
 
@@ -470,7 +382,7 @@ class _SetRow extends StatelessWidget {
         : Text(value!, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(16, w: ink == null ? FontWeight.w500 : FontWeight.w700, c: ink ?? p.soft));
     final row = Container(
       constraints: const BoxConstraints(minHeight: 56),
-      padding: const EdgeInsets.fromLTRB(20, 6, 16, 6),
+      padding: const EdgeInsets.fromLTRB(16, 6, 14, 6),
       child: Row(
         children: [
           Expanded(
@@ -507,126 +419,23 @@ class _LangList extends StatelessWidget {
   const _LangList({required this.onPick});
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
     final t = app.t;
-    final sl = app.sysLang();
-    Widget row(String code, Widget lead, String name, String? sub) {
-      final on = app.langPref == code;
-      return Semantics(
-        selected: on,
-        button: true,
-        label: sub != null ? '$name, $sub' : name,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            onPick();
-            if (!on) app.setLang(code);
-          },
-          child: ExcludeSemantics(
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(
-                color: on ? th.acc.withValues(alpha: .12) : null,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 26,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: on ? p.pick : p.sunk, borderRadius: BorderRadius.circular(8)),
-                    child: DefaultTextStyle(
-                      style: F.s(11.5, w: FontWeight.w800, c: on ? p.onPick : p.soft, ls: .5),
-                      child: lead,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          style: F.s(14.5, w: FontWeight.w700, c: p.fg, h: 1.25),
-                        ),
-                        if (sub != null) Text(sub, style: F.s(11.5, c: p.soft, h: 1.25)),
-                      ],
-                    ),
-                  ),
-                  if (on) Icon2(I.check, size: 16, color: th.acc),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      children: [
-        row(
-          'auto',
-          Icon2(I.device, size: 15, color: app.langPref == 'auto' ? p.onAcc : p.soft),
-          t.auto,
-          app.texts[sl]!.name,
-        ),
-        Container(height: 1, color: p.line, margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 8)),
-        for (final l in const ['id', 'en', 'th', 'vi'])
-          Builder(
-            builder: (c) {
-              final own = app.texts[l]!.name;
-              final loc = L10.text(t.names[l]);
-              return row(l, Text(l.toUpperCase()), own, loc != own ? loc : null);
-            },
-          ),
-      ],
+    Widget row(String code, String name, String? sub) => PickRow(
+      title: name,
+      sub: sub,
+      on: app.langPref == code,
+      onTap: () {
+        final now = app.langPref;
+        onPick();
+        if (now != code) app.setLang(code);
+      },
     );
-  }
-}
-
-/// one voice to pick: its name, a word about it, a check when it is the one
-class _VoiceRow extends StatelessWidget {
-  final String title;
-  final String? sub;
-  final bool on;
-  final VoidCallback onTap;
-  const _VoiceRow(this.title, {this.sub, required this.on, required this.onTap});
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: on,
-      child: Press(
-        onTap: onTap,
-        scale: .985,
-        label: [title, ?sub].join(', '),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.fromLTRB(20, 8, 18, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: F.s(16, w: on ? FontWeight.w800 : FontWeight.w600, c: p.fg, h: 1.3)),
-                    if (sub != null) Text(sub!, style: F.s(14, c: p.soft, h: 1.3)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Icon2(on ? I.check : I.speaker, size: 20, color: on ? th.acc : p.soft, width: on ? 2.8 : 2),
-            ],
-          ),
-        ),
-      ),
-    );
+    return CalmList([
+      row('auto', t.auto, app.texts[app.sysLang()]!.name),
+      for (final l in const ['id', 'en', 'th', 'vi'])
+        // each by its own name, and the way the reader's language calls it
+        row(l, app.texts[l]!.name, L10.text(t.names[l]) != app.texts[l]!.name ? L10.text(t.names[l]) : null),
+    ]);
   }
 }
 
@@ -648,8 +457,9 @@ List<Widget> _voicePicks(BuildContext context, Widget Function(String) head, boo
         head(name),
         CalmList([
           for (final x in xs)
-            _VoiceRow(
-              app.ttsVoiceLabel(x.voice.name),
+            PickRow(
+              title: app.ttsVoiceLabel(x.voice.name),
+              idle: I.speaker,
               sub: [
                 if (x.key.endsWith('-x-ssa')) d.voiceOwn,
                 if (x.taiwan) d.voiceTw,
@@ -682,9 +492,10 @@ class _ManVoiceList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = app.t;
-    Widget row(String value, String title, String? sub) => _VoiceRow(
-      title,
+    Widget row(String value, String title, String? sub) => PickRow(
+      title: title,
       sub: sub,
+      idle: I.speaker,
       on: app.ttsVoiceM == value,
       onTap: () => app.setTtsVoiceM(value),
     );
@@ -871,7 +682,7 @@ void openNews(BuildContext context) {
 
 /// Huhu tells it himself, in one of his costumes (Josh, 23 Dec 2026, mock n8)
 String _tourArt(int i) => const ['start', 'bt1', 'guomu', 'r7'][i % 4];
-String _newsArt(int i) => const ['start', 'spk50', 'r30', 'ear20'][i % 4];
+String _newsArt(int i) => const ['r7', 'start', 'spk50', 'r30', 'ear20'][i % 5];
 
 class _Tour extends StatefulWidget {
   final List<dynamic> steps;

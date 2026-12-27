@@ -18,7 +18,6 @@ import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/bct_rank.dart';
 import 'glass.dart';
-import 'icons.dart';
 import 'kit.dart';
 import 'motion.dart';
 import 'stage.dart';
@@ -205,7 +204,7 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Paper(
-          radius: 26,
+          radius: 18,
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -214,7 +213,7 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
               Container(
                 padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
                   color: wood.frame,
                 ),
                 child: Container(
@@ -317,7 +316,7 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
               if (v.abs() > 150) _pick(k + (v < 0 ? 1 : -1));
             },
             child: Paper(
-              radius: 26,
+              radius: 18,
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
               child: AnimatedSwitcher(
                 duration: throughIn(context),
@@ -375,11 +374,11 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
                             children: [
                               TextSpan(
                                 text: '${pct[k]}',
-                                style: F.s(34, w: FontWeight.w300, c: p.fg, ls: -1),
+                                style: F.s(25, w: FontWeight.w700, c: p.fg, ls: -.3),
                               ),
                               TextSpan(
                                 text: '/100',
-                                style: F.s(12, c: p.soft),
+                                style: F.s(14, c: p.soft),
                               ),
                             ],
                           ),
@@ -390,14 +389,14 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
                     const SizedBox(height: 12),
                     Text(desc[k], style: F.s(13.5, c: p.soft, h: 1.45)),
                     const SizedBox(height: 10),
-                    FillBar(value: vals.r[k], color: wood.bead[k == weakest ? 0 : 1], height: 7),
+                    FillBar(value: vals.r[k], color: p.sky.primary, height: 7),
                     const SizedBox(height: 10),
                     Text(
                       advice[k],
                       style: F.s(14, w: FontWeight.w500, c: p.fg, h: 1.45),
                     ),
                     const SizedBox(height: 12),
-                    GoBtn(label: t.abGo(_rodHz[k], names[k]), wide: true, icon: I.chevRight, onTap: () => _go(k)),
+                    GoBtn(label: t.abGo(_rodHz[k], names[k]), wide: true, onTap: () => _go(k)),
                     const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -570,7 +569,7 @@ class _NiagaLedgerState extends State<NiagaLedger> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Paper(
-          radius: 26,
+          radius: 18,
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

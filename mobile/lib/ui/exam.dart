@@ -90,7 +90,7 @@ class _ExamScreenState extends State<ExamScreen> {
     final (Widget ground, List<Widget> sheet) = hskWorld
         ? switch (_exTab) {
             1 => (const _HskkHero(), const [_HskkParts()]),
-            2 => (const _BreakHero(), const [_BreakParts()]),
+            2 => (const _BreakHero(), const [BreakParts()]),
             _ => (_MockHero(onStart: hsk), const [_AbilityCard()]),
           }
         : (_BctHero(onStart: bct), [if (hasBct) const _BctProgressCard(), const _RankCard(), const _BctParts()]);
@@ -221,6 +221,12 @@ String _hkName(int lv) => switch (lv) {
 /// the breakthrough (雷劫): when it opens (圆满, 80 %) and where the realm stands now; the realm sheet holds the tests
 int _exTab = 0; // the Ujian pill, kept while the app runs (not stored)
 
+/// the Tests tab with the breakthrough in front
+void openBreakTab() {
+  _exTab = 2;
+  app.go('exam');
+}
+
 /// the BCT rank exam: its paper and its words
 class _RankCard extends StatelessWidget {
   const _RankCard();
@@ -256,13 +262,13 @@ class _PartRows extends StatelessWidget {
     final p = Th.pal(context);
     return CalmList([
       for (final (ic, pig, n, q, v) in rows)
-        MergeSemantics(
+        RowAt(CalmRow.words, MergeSemantics(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 11, 16, 11),
             child: Row(
               children: [
-                FlatIcon(ic, pig: pig, size: 28),
-                const SizedBox(width: 14),
+                FlatIcon(ic, pig: pig, size: 30),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -284,7 +290,7 @@ class _PartRows extends StatelessWidget {
               ],
             ),
           ),
-        ),
+        )),
       if (foot != null)
         Padding(padding: const EdgeInsets.fromLTRB(16, 11, 16, 12), child: Text(foot!, style: F.s(14, w: FontWeight.w600, c: p.fg, h: 1.35))),
     ]);
@@ -847,8 +853,8 @@ class _BreakHero extends StatelessWidget {
 }
 
 /// what the breakthrough asks, each part with its own icon
-class _BreakParts extends StatelessWidget {
-  const _BreakParts();
+class BreakParts extends StatelessWidget {
+  const BreakParts({super.key});
   @override
   Widget build(BuildContext context) {
     final lm = app.lm, d = app.dna;
@@ -884,7 +890,7 @@ class _BreakParts extends StatelessWidget {
 /// a strike in one plain name: of "Recall · type the pinyin" what is done in it
 String strikeName(String k) => L10.text(app.t.strike[k]).split(' · ').last.capital;
 
-extension on String {
+extension Capital on String {
   String get capital => isEmpty ? this : '${characters.first.toUpperCase()}${characters.skip(1)}';
 }
 

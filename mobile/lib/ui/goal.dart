@@ -13,7 +13,7 @@ import 'calm_kit.dart';
 import 'flat.dart';
 import 'glass.dart';
 import 'icons.dart';
-import 'kit.dart' show GoBtn, Hit48;
+import 'kit.dart' show GoBtn, Hit48, SegPill, TextLink, Tonal;
 import 'sheet.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -105,41 +105,37 @@ class _GoalState extends State<_Goal> {
     final pl = lm.plan(g);
     final tgt = g['t'] != 'none';
     final bad = tgt && lm.daysTo(g['date'] as String) < 1;
-    Widget seg(String k, Object v, String label, {Color? lc}) {
-      final on = '${g[k]}' == '$v';
-      return Expanded(
-        child: _GSeg(
-          label: label,
-          on: on,
-          color: lc,
-          onTap: () => setState(() {
-            g[k] = v;
-            if (k == 't' && g['t'] == 'none' && g['pace'] == 'auto') {
-              g['pace'] = 'new';
-              g['n'] = 10;
-            }
-            if (k == 'pace' && g['pace'] != 'auto') {
-              final n = g['n'];
-              g['n'] = g['pace'] == 'min' ? (minChips.contains(n) ? n : 15) : (newChips.contains(n) ? n : 10);
-            }
-          }),
-        ),
-      );
-    }
+    // one of a few, in the bar every sheet uses for that
+    Widget seg(String k, String label, List<(Object, String)> of, {List<String>? say}) => SegPill(
+      items: [for (final x in of) x.$2],
+      say: say,
+      selected: of.indexWhere((x) => '${g[k]}' == '${x.$1}'),
+      label: label,
+      wide: true,
+      height: 44,
+      onSelect: (i) => setState(() {
+        g[k] = of[i].$1;
+        if (k == 't' && g['t'] == 'none' && g['pace'] == 'auto') {
+          g['pace'] = 'new';
+          g['n'] = 10;
+        }
+        if (k == 'pace' && g['pace'] != 'auto') {
+          final n = g['n'];
+          g['n'] = g['pace'] == 'min' ? (minChips.contains(n) ? n : 15) : (newChips.contains(n) ? n : 10);
+        }
+      }),
+    );
 
     Widget row(List<Widget> c) => Row(children: [for (var i = 0; i < c.length; i++) ...[if (i > 0) const SizedBox(width: 6), c[i]]]);
     Widget sec(String label, List<Widget> c, {Key? key}) => Padding(
       key: key,
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(
-              label,
-              style: F.s(14, w: FontWeight.w600, c: p.soft),
-            ),
+            padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),
+            child: Semantics(header: true, child: Text(label, style: F.s(16, w: FontWeight.w700, c: p.fg))),
           ),
           ...c,
         ],
@@ -166,19 +162,19 @@ class _GoalState extends State<_Goal> {
       fc = t.fcBehind(pl.finish != null ? app.dateS(pl.finish!) : null);
       cls = 'bad';
       if (g['pace'] != 'new' && pl.needMin != null) {
-        fixes.add(GhostBtn(t.fcFixMin(pl.needMin), fontSize: 14, onTap: () => setState(() {
+        fixes.add(Tonal(label: t.fcFixMin(pl.needMin), onTap: () => setState(() {
           g['pace'] = 'min';
           g['n'] = pl.needMin;
         })));
       }
       if (g['pace'] != 'min' && pl.need <= 60) {
-        fixes.add(GhostBtn(t.fcFixNew(pl.need), fontSize: 14, onTap: () => setState(() {
+        fixes.add(Tonal(label: t.fcFixNew(pl.need), onTap: () => setState(() {
           g['pace'] = 'new';
           g['n'] = pl.need;
         })));
       }
       if (pl.fixDate != null) {
-        fixes.add(GhostBtn(t.fcFixDate(app.dateS(pl.fixDate!)), fontSize: 14, onTap: () => setState(() => g['date'] = LM.isoDay(pl.fixDate!))));
+        fixes.add(Tonal(label: t.fcFixDate(app.dateS(pl.fixDate!)), onTap: () => setState(() => g['date'] = LM.isoDay(pl.fixDate!))));
       }
     }
     final chips = g['pace'] == 'min' ? minChips : newChips;
@@ -212,8 +208,8 @@ class _GoalState extends State<_Goal> {
         ),
         child: Row(
           children: [
-            Expanded(child: Text(text, style: F.s(16, w: FontWeight.w600, c: p.fg))),
-            Icon2(I.chev, size: 14, color: p.soft),
+            Expanded(child: Text(text, style: F.s(16, w: FontWeight.w600, c: tap == null ? p.waitFg : p.fg, feat: F.tab))),
+            if (tap != null) Icon2(I.chev, size: 14, color: p.soft),
           ],
         ),
       ),
@@ -248,7 +244,7 @@ class _GoalState extends State<_Goal> {
               ),
             ),
           ),
-        sec(t.gWhat, [row([seg('t', 'exam', t.gExam), seg('t', 'level', t.gLevel), seg('t', 'none', t.gNone)])]),
+        sec(t.gWhat, [seg('t', t.gWhat, [('exam', t.gExam), ('level', t.gLevel), ('none', t.gNone)])]),
         if (tgt) ...[
           if (big) ...[
             sec(t.gLv, [lvField]),
@@ -264,24 +260,14 @@ class _GoalState extends State<_Goal> {
             ),
           if (_lvOpen) ...[
             const SizedBox(height: 8),
-            for (var r0 = 0; r0 < app.vocab.levels.length; r0 += 6)
-              Padding(
-                padding: EdgeInsets.only(top: r0 > 0 ? 6 : 0),
-                child: row([
-                  for (var i = r0; i < r0 + 6; i++)
-                    if (i < app.vocab.levels.length)
-                      seg('lv', app.vocab.levels[i], 'HSK ${app.vocab.levels[i]}', lc: p.l(app.vocab.levels[i]))
-                    else
-                      const Expanded(child: SizedBox()),
-                ]),
-              ),
+            seg('lv', t.gLv, [for (final l in app.vocab.levels) (l, '$l')], say: [for (final l in app.vocab.levels) 'HSK $l']),
           ],
         ],
         if (line.isNotEmpty)
           Semantics(
             liveRegion: true,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(2, 14, 2, 2),
+              padding: const EdgeInsets.fromLTRB(2, 12, 2, 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -308,7 +294,7 @@ class _GoalState extends State<_Goal> {
         CalmList([CalmRow(title: cc.paceRest, sub: '$paceS, $rests', open: open, onTap: () => setState(() => _more = !open))]),
         if (open) ...[
         sec(t.gPace, [
-          row([seg('pace', 'min', t.gMin), seg('pace', 'new', t.gNew), if (tgt) seg('pace', 'auto', t.gAuto)]),
+          seg('pace', t.gPace, [('min', t.gMin), ('new', t.gNew), if (tgt) ('auto', t.gAuto)]),
           if (g['pace'] != 'auto')
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -331,18 +317,24 @@ class _GoalState extends State<_Goal> {
           sec(t.remT, [
             Row(
               children: [
-                Expanded(flex: 4, child: _GSeg(label: t.remOn, on: rem['on'] == true, onTap: () => setState(() => rem['on'] = true))),
-                const SizedBox(width: 6),
-                Expanded(flex: 4, child: _GSeg(label: t.remOff, on: rem['on'] != true, onTap: () => setState(() => rem['on'] = false))),
-                const SizedBox(width: 6),
+                Expanded(
+                  flex: 8,
+                  child: SegPill(
+                    items: [t.remOn, t.remOff],
+                    selected: rem['on'] == true ? 0 : 1,
+                    label: t.remT,
+                    wide: true,
+                    height: 44,
+                    onSelect: (i) => setState(() => rem['on'] = i == 0),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   flex: 5,
-                  child: Opacity(
-                    opacity: rem['on'] == true ? 1 : .45,
-                    child: _GSeg(
-                      label: '${'${rem['h']}'.padLeft(2, '0')}:${'${rem['m']}'.padLeft(2, '0')}',
-                      on: false,
-                      onTap: rem['on'] != true
+                  child: field(
+                      t.remT,
+                      '${'${rem['h']}'.padLeft(2, '0')}:${'${rem['m']}'.padLeft(2, '0')}',
+                      rem['on'] != true
                           ? null
                           : () async {
                               final tm = await showTimePicker(context: context, initialTime: TimeOfDay(hour: rem['h'] as int, minute: rem['m'] as int));
@@ -354,7 +346,6 @@ class _GoalState extends State<_Goal> {
                                 });
                               }
                             },
-                    ),
                   ),
                 ),
               ],
@@ -366,24 +357,7 @@ class _GoalState extends State<_Goal> {
                 children: [
                   Rich(t.remNote, style: F.s(14, c: p.soft, h: 1.45)),
                   if (app.rem['on'] == true && rem['on'] == true && !notifOK)
-                    Semantics(
-                      button: true,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: Native.I.openNotifSettings,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 44),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            widthFactor: 1,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                              child: Text(t.remOpen, style: F.s(12.5, w: FontWeight.w800, c: th.acc).copyWith(decoration: TextDecoration.underline, decorationColor: th.acc)),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    TextLink(t.remOpen, onTap: Native.I.openNotifSettings),
                 ],
               ),
             ),
@@ -441,43 +415,37 @@ class _GSeg extends StatelessWidget {
   final String label;
   final String? semanticLabel;
   final bool on;
-  final Color? color;
   final bool pill;
   final VoidCallback? onTap;
-  const _GSeg({required this.label, this.semanticLabel, required this.on, this.color, this.pill = false, this.onTap});
+  const _GSeg({required this.label, this.semanticLabel, required this.on, this.pill = false, this.onTap});
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    final c = color ?? p.pick;
-    final fg = on ? (color == null ? p.onPick : Pal.on(c)) : p.fg;
+    final fg = on ? p.onPick : p.fg;
     final text = Text(
       label,
       maxLines: pill ? 1 : 2,
       textAlign: TextAlign.center,
       style: F.s(14, w: on ? FontWeight.w800 : FontWeight.w600, c: fg, h: 1.2),
     );
-    return Semantics(
-      button: true,
+    // (the name and the tap on one node: TalkBack read a button without a name beside them)
+    return Press(
+      onTap: onTap,
+      scale: .96,
       selected: on,
       label: semanticLabel ?? label,
-      child: Press(
-        onTap: onTap,
-        scale: .96,
-        child: AnimatedContainer(
-          duration: motion(context, MD.base),
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: pill ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
-          alignment: pill ? null : Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? c : p.cardC,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: on ? Colors.transparent : p.line),
-          ),
-          child: ExcludeSemantics(
-            child: pill ? text : FittedBox(fit: BoxFit.scaleDown, child: text),
-          ),
+      child: AnimatedContainer(
+        duration: motion(context, MD.base),
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: pill ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+        alignment: pill ? null : Alignment.center,
+        decoration: BoxDecoration(
+          color: on ? p.pick : p.cardC,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: on ? p.pick : p.line),
         ),
+        child: pill ? text : FittedBox(fit: BoxFit.scaleDown, child: text),
       ),
     );
   }

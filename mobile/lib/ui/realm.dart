@@ -29,52 +29,6 @@ import 'widgets.dart';
 
 Color rcol(BuildContext c, int r) => Th.pal(c).realm(r, band: app.band);
 
-/// 筑基 zhùjī · Foundation · HSK 2
-class RealmHead extends StatelessWidget {
-  final int r;
-  final bool big;
-  final String? stage; // named after the level
-  const RealmHead(this.r, {super.key, this.big = false, this.stage});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    final t = app.t;
-    final lc = rcol(context, r);
-    return Semantics(
-      container: true,
-      label: '${app.rn[r]} ${app.rpy[r]}, ${L10.text(t.realmM[r])}${r > 0 ? ', ${app.realmHSK(r)}' : ''}${stage == null ? '' : ', $stage'}',
-      child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.only(top: 2, bottom: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(left: (big ? 46 : 36) * .1),
-                child: Text(
-                  app.rn[r],
-                  style: F.s(big ? 46 : 36, w: FontWeight.w900, family: F.hz, c: lc, h: 1.15, ls: (big ? 46 : 36) * .1),
-                ),
-              ),
-              Text(app.rpy[r], style: F.s(12.5, c: p.soft, ls: 1)),
-              const SizedBox(height: 1),
-              Text(
-                '${L10.text(t.realmM[r])}${r > 0 && stage == null ? ' · ${app.realmHSK(r)}' : ''}',
-                textAlign: TextAlign.center,
-                style: F.s(14, w: FontWeight.w800, c: p.fg),
-              ),
-              if (stage != null) ...[
-                const SizedBox(height: 1),
-                Text('${app.realmHSK(r)} · $stage', textAlign: TextAlign.center, style: F.s(13, c: p.soft)),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// how a passed realm was reached: broken through (with the foundation's quality) or recognised by the placement test
 Widget? realmHow(BuildContext context, int i, int r) {
   if (i < 1 || i > r) return null;
@@ -359,7 +313,7 @@ class SoulProgress extends StatelessWidget {
     final p = Th.pal(context);
     final t = app.t;
     return Paper(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -400,11 +354,11 @@ class TestBtns extends StatelessWidget {
       out.add(
         DashedBox(
           color: p.bad,
-          radius: 16,
+          radius: 18,
           child: Container(
             margin: const EdgeInsets.only(top: 6, bottom: 10),
             padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
-            decoration: BoxDecoration(color: p.bad.withValues(alpha: .07), borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: p.bad.withValues(alpha: .07), borderRadius: BorderRadius.circular(18)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -425,16 +379,7 @@ class TestBtns extends StatelessWidget {
                     style: F.s(13, c: p.soft, h: 1.45),
                   ),
                 ),
-                MainBtn(
-                  t.stabGo,
-                  wide: true,
-                  lead: Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: Text('试炼稳固', style: F.s(15, w: FontWeight.w900, family: F.hz, c: p.dark ? p.fg : p.onAcc)),
-                  ),
-                  semantics: '试炼稳固 ${t.stabGo}',
-                  onTap: () => act(stabRun),
-                ),
+                GoBtn(label: t.stabGo, wide: true, onTap: () => act(stabRun)),
               ],
             ),
           ),
@@ -458,11 +403,11 @@ class TestBtns extends StatelessWidget {
       out.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: MainBtn(t.ptStart, wide: true, icon: I.play, onTap: pt == 'first' ? () => act(() => app.go('placement')) : null),
+          child: GoBtn(label: t.ptStart, wide: true, onTap: pt == 'first' ? () => act(() => app.go('placement')) : null),
         ),
       );
     } else if (pt == 'retake') {
-      out.add(GhostBtn(t.ptRetake(app.dateS(app.tDate(lm.ptRetakeUntil()))), wide: true, onTap: () => act(() => app.go('placement'))));
+      out.add(Tonal(label: t.ptRetake(app.dateS(app.tDate(lm.ptRetakeUntil()))), wide: true, onTap: () => act(() => app.go('placement'))));
     } else if (r > 0 && note) {
       out.add(Padding(padding: const EdgeInsets.only(top: 8), child: Rich(t.ptClosed, style: F.s(13.5, c: p.soft, h: 1.45))));
     }

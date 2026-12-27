@@ -25,7 +25,6 @@ import 'icons.dart';
 import 'kit.dart';
 import 'sheet.dart' show SheetBody, openSheet;
 import 'theme.dart';
-import 'widgets.dart';
 import 'keyboard.dart';
 import 'live.dart' show lowRoom;
 import 'word_ui.dart' show openTtsGuide;
@@ -227,7 +226,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             child: Text(l, style: F.s(16, c: Th.pal(c).fg, h: 1.45)),
           ),
         const SizedBox(height: 14),
-        MainBtn(yes, wide: true, radius: 28, big: true, fit: true, onTap: () => Navigator.of(c).pop(true)),
+        GoBtn(label: yes, wide: true, onTap: () => Navigator.of(c).pop(true)),
         QuietLink(no, onTap: () => Navigator.of(c).pop(false)),
       ],
     );
@@ -774,7 +773,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             const SizedBox(width: 8),
             if (r.pi > 0) _TopBtn(icon: I.back, label: t.ppPrev, onTap: () => _go(-1)),
             const SizedBox(width: 4),
-            SizedBox(width: 190, height: 48, child: Center(child: MainBtn(_nextLabel(r), onTap: () => _go(1), wide: true, fit: true))),
+            SizedBox(width: 190, height: 48, child: Center(child: GoBtn(label: _nextLabel(r), wide: true, onTap: () => _go(1)))),
           ],
         ],
       );
@@ -861,7 +860,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     if (r == null) {
       return _frame(
         [Text(SpeakingCopy(app.lang).ppMissing, style: F.s(15, c: p.soft, h: 1.45))],
-        bottom: MainBtn(t.back, wide: true, onTap: () => app.go(app.backTarget())),
+        bottom: GoBtn(label: t.back, wide: true, onTap: () => app.go(app.backTarget())),
       );
     }
     final d = app.dna, x = app.pap;
@@ -892,7 +891,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
         CalmList([
           for (final s in r.secs)
             CalmRow(han: _secZh(s.k).isEmpty ? '' : _secZh(s.k).characters.first, title: L10.text(t.partN[s.k]), sub: '${d.qs(s.n)}, ${d.mins((s.sec / 60).round())}'),
-        ], indent: true),
+        ]),
         const SizedBox(height: 14),
         if (!voice) ...[
           _line(x.noEar, warn: true),
@@ -936,7 +935,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
                   : '${d.qs(s.n)}, ${d.mins((s.sec / 60).round())}',
               trailing: i < h.si ? Icon2(I.check, size: 18, color: Th.pal(context).good, width: 2.6) : null,
             ),
-        ], indent: true),
+        ]),
       ],
     );
   }
@@ -1041,7 +1040,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             child: Row(
               children: [
                 if (prev != null) ...[prev, const SizedBox(width: 10)],
-                Expanded(flex: 3, child: MainBtn(_nextLabel(r), onTap: () => _go(1), wide: true, fit: true)),
+                Expanded(flex: 3, child: GoBtn(label: _nextLabel(r), wide: true, onTap: () => _go(1))),
               ],
             ),
           );
@@ -1466,7 +1465,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                 decoration: BoxDecoration(
                   color: got == o.a ? th.acc.withValues(alpha: .14) : p.cardC,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: got == o.a ? th.acc : p.line, width: got == o.a ? 1.6 : 1),
                 ),
                 child: Row(
@@ -1633,7 +1632,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
             decoration: BoxDecoration(
               color: on ? th.acc.withValues(alpha: .10) : p.cardC,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: on ? th.acc : p.line, width: on ? 1.6 : 1),
             ),
             child: Row(
@@ -1727,7 +1726,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
             decoration: BoxDecoration(
               color: no != null ? th.acc.withValues(alpha: .08) : p.cardC,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: no != null ? th.acc.withValues(alpha: .6) : p.line),
             ),
             child: Row(
@@ -2000,7 +1999,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     final r = run!;
     final u = pg.u;
     Widget text(POpt o) => Paper(
-      radius: 16,
+      radius: 18,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2273,7 +2272,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             margin: const EdgeInsets.only(bottom: 10),
             decoration: BoxDecoration(
               color: p.cardC,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: p.line),
             ),
             padding: const EdgeInsets.all(8),
@@ -2314,7 +2313,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
         ],
         Glass(
           inner: true,
-          radius: 16,
+          radius: 18,
           child: TextField(
             controller: _ctl(key),
             scrollPadding: _pad(context, pg),
@@ -2357,7 +2356,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             height: 200,
             decoration: BoxDecoration(
               color: p.cardC,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: p.line),
             ),
             padding: const EdgeInsets.all(8),
@@ -2379,7 +2378,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
         const SizedBox(height: 10),
         Glass(
           inner: true,
-          radius: 16,
+          radius: 18,
           child: TextField(
             controller: _ctl(key),
             scrollPadding: _pad(context, pg),

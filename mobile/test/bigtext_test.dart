@@ -3,13 +3,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:xueci/app/app.dart';
-import 'package:xueci/ui/glass.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample, shot;
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
   const small = Size(360, 680);

@@ -6,6 +6,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
@@ -20,9 +21,7 @@ import 'icons.dart';
 import 'motion.dart';
 import 'peek.dart';
 import 'theme.dart';
-
-/// the text on the accent: the theme's own (dark brown on the night's peach, white on cinnabar)
-Color onAccOf(Th th) => th.acc == th.p.sky.primary ? th.p.sky.onPrimary : Pal.on(th.acc);
+import 'widgets.dart' show BtnFace, textWidth;
 
 /// a tab root's title, written on the painting: a small line over it, the Newsreader title, a line under it
 class ScreenTitle extends StatelessWidget {
@@ -40,10 +39,11 @@ class ScreenTitle extends StatelessWidget {
     return SkyZone(
       mist: true,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
+            // (as tall as its words, so it stands in the middle of its row like every other page's title)
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (over != null)
@@ -98,38 +98,8 @@ class ScreenTitle extends StatelessWidget {
   }
 }
 
-/// a section's heading on paper or page: Newsreader, sentence case (never all caps)
-class SecTitle extends StatelessWidget {
-  final String text;
-  final Widget? trailing;
-  final EdgeInsets padding;
-  const SecTitle(this.text, {super.key, this.trailing, this.padding = const EdgeInsets.fromLTRB(4, 22, 4, 10)});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    return Padding(
-      padding: padding,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                text,
-                style: F.s(22, family: F.news, w: FontWeight.w500, c: p.fg, h: 1.15),
-              ),
-            ),
-          ),
-          ?trailing,
-        ],
-      ),
-    );
-  }
-}
-
 /// the one main button of a screen (Josh, 23 Dec 2026: "gaya seragam"): a pill of the accent with its words in the
-/// middle, nothing else in it (a lock when it cannot be used yet). [wide] fills the row.
+/// middle, nothing else in it (a lock when it cannot be used yet, a microphone when it opens one). [wide] fills the row.
 class GoBtn extends StatelessWidget {
   final String label;
   final String? semantics;
@@ -138,8 +108,12 @@ class GoBtn extends StatelessWidget {
 
   /// a label too long for the row is set smaller, never cut (the lesson's long buttons)
   final bool fit;
+  /// only the lock or the microphone
   final Ic? icon;
   final Color? color;
+
+  /// looks as if it waits but still answers a tap (it then points at what is missing)
+  final bool wait;
   const GoBtn({
     super.key,
     required this.label,
@@ -150,44 +124,42 @@ class GoBtn extends StatelessWidget {
     this.fit = true,
     this.icon,
     this.color,
+    this.wait = false,
   });
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
     final bg = color ?? th.p.sky.btn;
-    final on = color == null ? th.p.sky.onBtn : Pal.on(bg);
+    final fg = color == null ? th.p.sky.onBtn : Pal.on(bg);
+    final on = onTap != null && !wait;
     final h = short ? 48.0 : 54.0;
     final text = Text(
       label,
       maxLines: 1,
       textAlign: TextAlign.center,
       overflow: fit ? TextOverflow.visible : TextOverflow.ellipsis,
-      style: F.s(17, w: FontWeight.w700, c: on),
+      style: F.s(17, w: FontWeight.w700),
     );
     return Press(
       onTap: onTap,
       scale: .955,
       ripple: 999,
-      rippleColor: on,
+      rippleColor: fg,
       label: semantics ?? label,
-      child: Opacity(
-        opacity: onTap == null ? .5 : 1,
-        child: Container(
-          height: h,
-          width: wide ? double.infinity : null,
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Row(
-            mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (icon == I.lock) ...[Icon2(I.lock, size: 16, color: on, width: 2.2), const SizedBox(width: 8)],
-              Flexible(child: fit ? FittedBox(fit: BoxFit.scaleDown, child: text) : text),
-            ],
-          ),
+      child: BtnFace(
+        on: on,
+        bg: bg,
+        fg: fg,
+        height: h,
+        width: wide ? double.infinity : null,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Row(
+          mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[Icon2(icon!, size: icon == I.lock ? 16 : 18, color: on ? fg : th.p.waitFg, width: 2.2), const SizedBox(width: 8)],
+            Flexible(child: fit ? FittedBox(fit: BoxFit.scaleDown, child: text) : text),
+          ],
         ),
       ),
     );
@@ -221,13 +193,14 @@ class DangerBtn extends StatelessWidget {
   }
 }
 
-/// a soft button in the theme's container colour
+/// the second button: soft, in the theme's container colour. Beside the main one it is as tall as a short [GoBtn]; under
+/// it [wide] makes it as wide. No [onTap] = it waits, in the same quiet colours as a main button that waits
 class Tonal extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
-  final double height;
+  final bool wide;
   final Widget? lead;
-  const Tonal({super.key, required this.label, required this.onTap, this.height = 48, this.lead});
+  const Tonal({super.key, required this.label, required this.onTap, this.wide = false, this.lead});
   @override
   Widget build(BuildContext context) {
     final s = Th.of(context).p.sky;
@@ -237,22 +210,20 @@ class Tonal extends StatelessWidget {
       ripple: 999,
       rippleColor: s.onPc,
       label: label,
-      child: Container(
-        height: height,
+      child: BtnFace(
+        on: onTap != null,
+        bg: s.pc,
+        fg: s.onPc,
+        height: 48,
+        width: wide ? double.infinity : null,
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        decoration: BoxDecoration(color: s.pc, borderRadius: BorderRadius.circular(999)),
-        alignment: Alignment.center,
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (lead != null) ...[lead!, const SizedBox(width: 8)],
             Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: F.s(15, w: FontWeight.w700, c: s.onPc),
-              ),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: F.s(16, w: FontWeight.w700))),
             ),
           ],
         ),
@@ -338,29 +309,8 @@ class TextLink extends StatelessWidget {
   }
 }
 
-/// a hanzi on a small tinted square, the lead of a quiet row
-class HanMark extends StatelessWidget {
-  final String han;
-  final double size;
-  const HanMark(this.han, {super.key, this.size = 40});
-  @override
-  Widget build(BuildContext context) {
-    return ExcludeSemantics(child: SizedBox(width: size, height: size, child: Center(child: FlatMark(han, size: size * .74))));
-  }
-}
-
 /// the four pastel colours of the tiles (lavender, mint, peach, sky)
 enum Pastel { lav, mint, pea, sky }
-
-(Color, Color) pastelOf(Pal p, Pastel k) {
-  final s = p.sky;
-  return switch (k) {
-    Pastel.lav => (s.lav, s.lavInk),
-    Pastel.mint => (s.mint, s.mintInk),
-    Pastel.pea => (s.pea, s.peaInk),
-    Pastel.sky => (s.skyt, s.skytInk),
-  };
-}
 
 /// one study tile: a hanzi on a little paper square, the name and a live line under it ([short]: icon over name)
 class HanTile extends StatelessWidget {
@@ -431,7 +381,11 @@ class HanTile extends StatelessWidget {
                           child: Text(name, maxLines: 1, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.25)),
                         ),
                         if (sub.isNotEmpty)
-                          Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.soft, h: 1.25)),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(sub, maxLines: 1, style: F.s(14, c: p.soft, h: 1.25)),
+                          ),
                       ],
                     ),
                   ),
@@ -465,6 +419,7 @@ class TileGrid extends StatelessWidget {
       container: true,
       label: label,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           for (var r = 0; r < tiles.length; r += 2) ...[
             if (r > 0) const SizedBox(height: 7),
@@ -582,6 +537,15 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
     // QA retest 15 Dec: TalkBack reads one 48 dp tall node per segment, laid over the pill once it is measured
     // (the finger band above and below the pill was hidden from it); the segments' own nodes step aside then
     final tall = _r.length == n;
+    // one size for all the words of a bar: the longest decides (each shrinking on its own gave three sizes side by side)
+    var size = widget.wide ? 16.0 : 14.0;
+    if (widget.wide && tall) {
+      final st = F.s(16, w: FontWeight.w800);
+      for (var i = 0; i < n; i++) {
+        final w = textWidth(context, widget.items[i], st) + (widget.locked.contains(i) ? 16 : 0);
+        if (w > 0) size = math.min(size, 16 * (_r[i].$2 - 12) / w);
+      }
+    }
     Widget row = Row(
       mainAxisSize: widget.wide ? MainAxisSize.max : MainAxisSize.min,
       children: [
@@ -601,7 +565,7 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
                 decoration: tall || i != widget.selected
                     ? null
                     : BoxDecoration(color: th.p.pick, borderRadius: BorderRadius.circular(999)),
-                constraints: BoxConstraints(minHeight: widget.height - pad * 2, minWidth: 44),
+                constraints: BoxConstraints(minHeight: widget.height - pad * 2, minWidth: 48),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: widget.wide ? 6 : 14),
                   // shrink-wrapped: the pill keeps its natural width unless the row is too narrow for it
@@ -625,7 +589,7 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
                               Text(
                                 widget.items[i],
                                 maxLines: 1,
-                                style: F.s(widget.wide ? 16 : 14, w: i == widget.selected ? FontWeight.w800 : FontWeight.w600, c: col),
+                                style: F.s(size, raw: true, w: i == widget.selected ? FontWeight.w800 : FontWeight.w600, c: col),
                               ),
                             ],
                           ),
@@ -726,96 +690,6 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
     return Semantics(container: true, label: widget.label, child: body);
   }
 }
-
-/// a kind of practice: its hanzi on a small seal, its name and a line (HSKK's 跟 词 读 答)
-class KindCard extends StatelessWidget {
-  final String han, name;
-  final String sub; // for TalkBack: the card under the row shows it
-  final bool on;
-  final VoidCallback onTap;
-  const KindCard({
-    super.key,
-    required this.han,
-    required this.name,
-    required this.sub,
-    required this.on,
-    required this.onTap,
-  });
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    return Press(
-      onTap: onTap,
-      scale: .95,
-      selected: on,
-      label: '$name, $sub',
-      child: AnimatedContainer(
-        duration: motion(context, MD.base),
-        constraints: const BoxConstraints(minHeight: 86),
-        padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
-        decoration: BoxDecoration(
-          color: p.cardC,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: on ? p.sky.primary : p.line, width: on ? 2 : 1),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ExcludeSemantics(child: FlatMark(han, size: 30)),
-            const SizedBox(height: 7),
-            Text(
-              name,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: F.s(12.5, w: FontWeight.w600, c: p.fg, h: 1.2),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// a seal: one character in brush on a coloured, slightly turned square (an element, a building, an abacus rod)
-class SealTile extends StatelessWidget {
-  final String ch;
-  final List<Color> colors;
-  final double size;
-  final Color ink;
-  const SealTile({
-    super.key,
-    required this.ch,
-    required this.colors,
-    this.size = 58,
-    this.ink = const Color(0xFFFFF8EE),
-  });
-  @override
-  Widget build(BuildContext context) {
-    return Transform.rotate(
-      angle: -.07,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * .2),
-          color: colors.first,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          ch,
-          textScaler: TextScaler.noScaling,
-          style: F.s(size * .58, family: F.brush, c: ink, h: 1),
-        ),
-      ),
-    );
-  }
-}
-
-/// the blue seal of the BCT world (商, buildings, the rank tab)
-const bctSeal = [Color(0xFF2F679A), Color(0xFF163A5E)];
-const bctSealInk = Color(0xFFEAF2FB);
 
 /// a due word: its hanzi with a dot of its level; tapped or held, it grows into a peek card ([peek])
 class WordChip extends StatelessWidget {
@@ -999,6 +873,98 @@ class FillBar extends StatelessWidget {
   }
 }
 
+/// One look for every row of steps (a round, a lesson, Home's card, the chapter page, the exams): a finished step is
+/// full, a missed one pale, the one you are on as far as it has come (half when nobody can say), the rest empty. It
+/// fills by itself when a step is done.
+class Steps extends StatefulWidget {
+  /// how far each step has come, 0 to 1
+  final List<double> fill;
+  final Set<int> missed;
+  final Color? on, off;
+  final double height;
+  const Steps(this.fill, {super.key, this.missed = const {}, this.on, this.off, this.height = 4});
+
+  /// [n] steps, the first [done] finished and the next one under way
+  Steps.of(int n, int done, {super.key, this.on, this.off, this.height = 4})
+    : fill = [for (var k = 0; k < n; k++) k < done ? 1.0 : (k == done ? .5 : 0.0)],
+      missed = const {};
+
+  @override
+  State<Steps> createState() => _StepsState();
+}
+
+class _StepsState extends State<Steps> with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: MD.slow), value: 1);
+  late List<(double, double)> _to = _want(), _from = _to;
+
+  // how full a step is and how strong its colour
+  List<(double, double)> _want() => [
+    for (final (k, v) in widget.fill.indexed) (v.clamp(0.0, 1.0), widget.missed.contains(k) ? .4 : 1.0),
+  ];
+
+  List<(double, double)> _now() {
+    final t = MD.enter.transform(_a.value);
+    return [
+      for (final (k, b) in _to.indexed)
+        k < _from.length ? (lerpD(_from[k].$1, b.$1, t), lerpD(_from[k].$2, b.$2, t)) : b,
+    ];
+  }
+
+  @override
+  void didUpdateWidget(Steps o) {
+    super.didUpdateWidget(o);
+    final w = _want();
+    if (listEquals(w, _to)) return;
+    _from = _now();
+    _to = w;
+    if (calmOf(context)) {
+      _a.value = 1;
+    } else {
+      _a.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    final on = widget.on ?? (p.isGround ? cream : p.sky.primary), off = widget.off ?? p.sunk;
+    return ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: _a,
+        builder: (_, _) => CustomPaint(size: Size(double.infinity, widget.height), painter: _StepsP(_now(), on, off)),
+      ),
+    );
+  }
+}
+
+class _StepsP extends CustomPainter {
+  final List<(double, double)> v;
+  final Color on, off;
+  _StepsP(this.v, this.on, this.off);
+  @override
+  void paint(Canvas c, Size z) {
+    final n = v.length;
+    if (n == 0 || z.isEmpty) return;
+    final gap = n > 12 ? 2.0 : (n > 8 ? 4.0 : 5.0), w = (z.width - gap * (n - 1)) / n, r = Radius.circular(z.height / 2);
+    for (final (k, (f, a)) in v.indexed) {
+      final x = k * (w + gap);
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 0, w, z.height), r), Paint()..color = off);
+      if (f <= 0) continue;
+      final full = Rect.fromLTWH(x, 0, math.min(w, math.max(z.height, w * f)), z.height);
+      c.drawRRect(RRect.fromRectAndRadius(full, r), Paint()..color = on.withValues(alpha: on.a * a));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StepsP o) => o.on != on || o.off != off || !listEquals(o.v, v);
+}
+
 /// a hanzi that writes itself in from the left the first time it is shown (prototype .qhan.write, .6 s)
 class WriteIn extends StatelessWidget {
   final Widget child;
@@ -1071,8 +1037,7 @@ class Ruby extends StatelessWidget {
           () {
             final s = k < syl.length ? syl[k] : '';
             k++;
-            final tp = TextPainter(text: TextSpan(text: s, style: top(s)), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
-            return (c, s, math.max(scaler.scale(size) * 1.12, tp.width + 7));
+            return (c, s, math.max(scaler.scale(size) * 1.12, textWidth(context, s, top(s)) + 7));
           }()
         else
           (c, null, scaler.scale(size) * (RegExp(r'[，。！？；：、]').hasMatch(c) ? .8 : .6)),
@@ -1136,81 +1101,6 @@ class Ruby extends StatelessWidget {
       },
     );
   }
-}
-
-/// v14 · hidup: a ring that sweeps to [value] (0–1) when it appears and from the old value to a new one after;
-/// [child] in its middle
-class ResultRing extends StatelessWidget {
-  final double value, size, stroke;
-  final Color color;
-  final Color? track;
-  final Widget? child;
-  const ResultRing({
-    super.key,
-    required this.value,
-    required this.color,
-    this.track,
-    this.size = 128,
-    this.stroke = 10,
-    this.child,
-  });
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.of(context).p;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
-        duration: motion(context, MD.ceremony),
-        curve: Curves.easeOutCubic,
-        builder: (c, v, ch) => CustomPaint(
-          painter: _RingP(v, color, track ?? p.fgA(.10), stroke),
-          child: Center(child: ch),
-        ),
-        child: child,
-      ),
-    );
-  }
-}
-
-class _RingP extends CustomPainter {
-  final double v, stroke;
-  final Color c, track;
-  _RingP(this.v, this.c, this.track, this.stroke);
-  @override
-  void paint(Canvas cv, Size s) {
-    final r = Rect.fromLTWH(stroke / 2, stroke / 2, s.width - stroke, s.height - stroke);
-    cv.drawArc(
-      r,
-      0,
-      6.2832,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..color = track,
-    );
-    if (v <= 0) return;
-    cv.drawArc(
-      r,
-      -1.5708,
-      6.2832 * v,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..strokeCap = StrokeCap.round
-        ..color = c,
-    );
-    // the head of the sweep: a small light dot
-    final a = -1.5708 + 6.2832 * v;
-    final o = r.center + Offset(r.width / 2 * math.cos(a), r.height / 2 * math.sin(a));
-    cv.drawCircle(o, stroke * .26, Paint()..color = Colors.white.withValues(alpha: .85));
-  }
-
-  @override
-  bool shouldRepaint(_RingP o) => o.v != v || o.c != c || o.track != track;
 }
 
 /// v14 · hidup: a seal stamped onto the page after [delay]: it comes down large and lands with a small bounce and a

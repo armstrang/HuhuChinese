@@ -15,7 +15,7 @@ import 'package:xueci/app/shadow.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/data/progress_marks.dart';
-import 'package:xueci/ui/glass.dart' show noBlur, Press;
+import 'package:xueci/ui/glass.dart' show Press;
 import 'package:xueci/ui/lesson/shadow_section.dart';
 import 'package:xueci/ui/lesson/shadow_talk.dart';
 import 'package:xueci/ui/lesson/stage_flow.dart' show TiruMic;
@@ -80,7 +80,6 @@ Future<void> _openTalk(WidgetTester t, String chapterId, ShadowTalk talk) async 
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 

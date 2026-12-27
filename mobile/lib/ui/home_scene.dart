@@ -24,6 +24,7 @@ import 'glass.dart';
 import 'home14.dart' show BctLevelSwitch, WorldSwitch, homeBig;
 import 'huhu_tour_overlay.dart';
 import 'icons.dart' show I, Icon2, svgPath;
+import 'kit.dart' show Steps;
 import 'motion.dart';
 import 'recap.dart' show WrapPill;
 import 'sky.dart';
@@ -485,8 +486,10 @@ class HomeBar extends StatelessWidget {
     final t = app.t;
     final s = app.memo('streak', app.lm.streak);
     final dark = p.dark;
-    // a very narrow phone (320 dp): the four stand a little closer
-    final cut = MediaQuery.sizeOf(context).width < 340 ? 4.0 : 0.0;
+    // a very narrow phone (320 dp): the four stand a little closer; the scenery's half of a small phone lying down has
+    // room for three (the tea for the maker waits until the phone stands up)
+    final w = MediaQuery.sizeOf(context).width;
+    final tight = w < 318, cut = w < 340 && !tight ? 4.0 : 0.0;
     Widget btn({required String label, required VoidCallback onTap, required Widget child, double w = 46}) => Press(
       onTap: onTap,
       scale: .9,
@@ -533,7 +536,7 @@ class HomeBar extends StatelessWidget {
                         ),
                       ),
                     ),
-                    btn(label: t.dnAria, onTap: () => app.openDonate?.call(context), child: const FlatIcon(FI.cup, pig: Pig.mal, size: 24)),
+                    if (!tight) btn(label: t.dnAria, onTap: () => app.openDonate?.call(context), child: const FlatIcon(FI.cup, pig: Pig.mal, size: 24)),
                     ListenableBuilder(
                       listenable: app.driveSync,
                       builder: (_, _) => btn(
@@ -708,19 +711,21 @@ class HomeGround extends StatelessWidget {
     if (!textFits(context, title, st(z), room)) z = 24;
     if (!textFits(context, title, st(z), room)) z = 22;
     final a = aside;
+    // large text on a short phone: the parts of the lesson say the step by themselves, so the four practices under them
+    // stay over the tab bar (the words are still read out)
+    final lean = big && line != null && waiting == null && share == null && segs > 0 && MediaQuery.sizeOf(context).height < 720;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
             Expanded(child: Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(14, w: FontWeight.w600, c: p.fg, h: 1.3))),
-            // large text leaves the goal to Settings, so the button and the practices stay on the screen
+            // large text leaves the goal to Settings, so the button and the practices stay on the screen; it takes the
+            // width it needs, the words at the left the rest
             if (a != null && !big)
-              Flexible(
-                flex: 2,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Press(
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: room * .62),
+                child: Press(
                   onTap: onAside,
                   scale: .97,
                   label: asideLabel ?? a,
@@ -730,7 +735,6 @@ class HomeGround extends StatelessWidget {
                       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x80FFFFFF)))),
                       child: Text(a, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(14, w: FontWeight.w500, c: p.fg, h: 1.3)),
                     ),
-                  ),
                   ),
                 ),
               ),
@@ -759,29 +763,14 @@ class HomeGround extends StatelessWidget {
               ),
             ),
           )
-        else if (line != null)
+        else if (line != null && !lean)
           Text(line!, maxLines: big ? lines + 2 : lines, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.soft, h: 1.4)),
         if (share != null)
           Padding(padding: const EdgeInsets.only(top: 3), child: CutBar(value: share!, cut: .8, color: cream))
         else if (segs > 0)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: ExcludeSemantics(
-              child: Row(
-                children: [
-                  for (var k = 0; k < segs; k++) ...[
-                    if (k > 0) const SizedBox(width: 5),
-                    Expanded(
-                      child: AnimatedContainer(
-                        duration: motion(context, MD.base),
-                        height: 5,
-                        decoration: BoxDecoration(color: k < done ? cream : (k == done ? const Color(0x99FFF6EA) : p.sunk), borderRadius: BorderRadius.circular(3)),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            child: lean ? Semantics(label: line, child: Steps.of(segs, done, height: 5)) : Steps.of(segs, done, height: 5),
           ),
         SizedBox(height: short ? 10 : 12),
         if (after != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: after),

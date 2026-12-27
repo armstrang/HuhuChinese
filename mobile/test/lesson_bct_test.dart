@@ -9,7 +9,6 @@ import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/data/bct.dart';
 import 'package:xueci/data/progress_marks.dart';
-import 'package:xueci/ui/glass.dart' show noBlur;
 import 'package:xueci/ui/lesson.dart';
 import 'package:xueci/ui/lesson/stage_flow.dart';
 
@@ -24,7 +23,6 @@ Future<App> _boot() async {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 

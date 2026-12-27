@@ -11,7 +11,6 @@ import 'screens_test.dart' show bootApp, loadFonts, sample;
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 

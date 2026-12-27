@@ -17,7 +17,6 @@ import 'package:xueci/ui/word_ui.dart';
 import 'package:xueci/data/store.dart';
 import 'package:xueci/engine/fsrs.dart' as fsrs;
 import 'package:xueci/engine/js.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/home14.dart' show WorldSwitch;
 import 'package:xueci/ui/backup_sheet.dart';
 import 'package:xueci/ui/bct_study.dart' show bctStudySeed;
@@ -33,7 +32,7 @@ import 'package:xueci/ui/splash.dart';
 import 'package:xueci/ui/talk.dart' show talkScenarioOverride, talkSeed, talkListen;
 import 'package:xueci/ui/tests.dart' show boltV, btJump, gateShow, ptJump;
 import 'package:xueci/ui/run_view.dart' show OptBtn;
-import 'package:xueci/ui/widgets.dart' show MainBtn;
+import 'package:xueci/ui/kit.dart' show GoBtn;
 
 Future<void> loadFonts() async {
   final fams = {
@@ -104,7 +103,6 @@ void freezeBctBackground() {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
   tearDown(() {});
@@ -766,7 +764,7 @@ void gateShots() {
       await expectLater(find.byType(XueCiApp), matchesGoldenFile('gate/gate-$ms.png'));
     }
     // in: the new sky behind Home and the Soul Sea with its shell
-    await t.tap(find.widgetWithText(MainBtn, app.t.gateIn).first);
+    await t.tap(find.widgetWithText(GoBtn, app.t.gateIn).first);
     for (var i = 0; i < 30; i++) {
       await t.pump(const Duration(milliseconds: 50));
     }

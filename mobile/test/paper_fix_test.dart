@@ -8,7 +8,6 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/paper.dart';
 import 'package:xueci/app/paper_i18n.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/paper.dart' show PaperScreen, paperNow, paperSeed;
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/splash.dart' show splashOn;
@@ -89,7 +88,6 @@ Future<void> goKind(WidgetTester t, String k) async {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     splashOn = false;
     paperSeed = 7;
     paperNow = () => _now;

@@ -37,7 +37,6 @@ void _deaf(SemanticsNode n, List<String> out, String screen) {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 
