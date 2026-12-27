@@ -364,7 +364,7 @@ class _BctProgressCardState extends State<_BctProgressCard> {
     final mk = [for (final m in mocks) (m[2] as num) / math.max(1, m[3] as num) * 100];
     final days = ledgerDays();
     final ins = days.fold<int>(0, (a, d) => a + d.$1), outs = days.fold<int>(0, (a, d) => a + d.$2);
-    final now = DateTime.now();
+    final now = app.lm.dayDate(app.lm.today());
     final Widget chart;
     final String line;
     Widget empty(String s) => SizedBox(
@@ -570,7 +570,7 @@ class _ProgressCardState extends State<ProgressCard> {
     final fc = app.memo('forecast', lm.forecast);
     final rate = (fc?['rate'] as num?)?.toDouble() ?? 0;
     final dFull = (fc?['dFull'] as num?)?.toInt();
-    final now = DateTime.now();
+    final now = app.lm.dayDate(app.lm.today());
     final wk = tr.length > 1 ? tr.last - tr[tr.length - 2] : 0;
     final mocks = [
       for (final m in lm.mocks)
@@ -760,7 +760,7 @@ class _AbilityCard extends StatelessWidget {
               CutBar(value: pct / 100, cut: pct >= 100 ? null : .8),
               if (pct < 80) ...[
                 const SizedBox(height: 4),
-                Text(f.upAt(dFull == null ? null : app.dateS(DateTime.now().add(Duration(days: dFull)))), style: F.s(14, c: p.soft, h: 1.35)),
+                Text(f.upAt(dFull == null ? null : app.dateS(lm.dayDate(lm.today() + dFull))), style: F.s(14, c: p.soft, h: 1.35)),
               ],
             ],
           ),
@@ -840,7 +840,7 @@ class _BreakHero extends StatelessWidget {
       value: '$pct%',
       // (nothing is said about what lies past the last level)
       title: last || mk || l >= 6 ? app.mapc.last : app.mapc.up(l + 1),
-      sub: last || open ? d.passRule((LM.cutOf(mk ? 6 : l) * 100).round()) : f.upAt(dFull == null ? null : app.dateS(DateTime.now().add(Duration(days: dFull)))),
+      sub: last || open ? d.passRule((LM.cutOf(mk ? 6 : l) * 100).round()) : f.upAt(dFull == null ? null : app.dateS(lm.dayDate(lm.today() + dFull))),
       more: Padding(padding: const EdgeInsets.only(top: 6), child: CutBar(value: pct / 100, cut: last ? null : .8, color: p.sky.primary)),
       button: TwoBtn(
         label: open ? t.exBtGo : d.strengthen(l),

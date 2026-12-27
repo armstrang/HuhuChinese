@@ -105,8 +105,8 @@ final _cases = <_Case>[
   _c('hskk', saved: _th('dark'), prep: () => app.loadSpk(), before: () => app.go('hskk')),
   _c('hskk-light', saved: _th('light'), prep: () => app.loadSpk(), before: () => app.go('hskk')),
   _c('mock-intro', saved: {..._th('dark'), 'hsk16_ui': '{"level":3,"qt":"mock"}'}, before: () => app.go('quiz')),
-  _c('placement-intro', saved: {'xc_onb': '1'}, before: () => app.go('placement')),
-  _c('bt-intro', saved: {...sample(strong: true), 'xc_onb': '1'}, size: const Size(412, 1100), before: () => app.go('bt')),
+  _c('placement-intro', saved: {'hsk16_theme': '"light"', 'xc_onb': '1'}, before: () => app.go('placement')),
+  _c('bt-intro', saved: _th('dark', sample(strong: true)), size: const Size(412, 1100), before: () => app.go('bt')),
   // sheets
   _c('sheet-realm', saved: _th('dark'), sheet: (c) => app.openRealm!(c)),
   _c('sheet-settings', saved: _th('dark'), size: const Size(412, 1400), sheet: (c) => app.openSettings!(c)),
@@ -156,6 +156,13 @@ void main() {
         c.sheet!(navKey.currentContext!);
         await t.pump(const Duration(milliseconds: 100));
       }
+      // the pictures are read off the disk beside the test's clock: wait for them, or a badge is there in one run and
+      // missing in the next
+      await t.runAsync(() async {
+        for (final e in find.byType(Image).evaluate().toList()) {
+          await precacheImage((e.widget as Image).image, e);
+        }
+      });
       await t.pump(const Duration(milliseconds: 700));
       await expectLater(find.byType(XueCiApp), matchesGoldenFile('golden_ref/${c.name}.png'));
       await t.pumpWidget(const SizedBox());
