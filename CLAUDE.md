@@ -922,7 +922,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `content/mock/clips.tsv`): a clip's name is a hash of its words (`VoicePack.paperClip`), so after editing a heard
   line in `content/mock` run `make_mock_voice.py --list` (`paper_voice_test` fails until then) and the page is said by the
   phone until the pack is made again. A page plays its clips only when it has all of them (`PaperScreen._play`); with
-  the recordings a phone without a Mandarin voice gets the listening part too. A lesson line plays through
+  the recordings a phone without a Mandarin voice gets the listening part too. The words are read by
+  `tool/voice_reading.py`, not by Kokoro's own lexicon (it says 多长 zhǎng, 教汉语 jiào, 一下 yī xià): a character with
+  several readings that comes out wrong gets a line in `FIX`. A lesson line plays through
   `sayLine(DLine)` / `DLine.voice` (never pass turn and part by hand: the closing line is turn 4 `zh`, a slot line needs
   its variant), a whole dialogue through `sayLines`. CI (`tool/fetch_voice_pack.sh`, SHA-256 of
   each zip checked; fails only with `VOICE_REQUIRED=1` in build-apk.yml) unpacks the three into one folder

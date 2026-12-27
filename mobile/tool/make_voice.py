@@ -43,6 +43,9 @@ import sys
 import tempfile
 import zipfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import voice_reading  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TALK = os.path.join(ROOT, 'content', 'speak', 'daily_talk.json')
 VOICES_TSV = os.path.join(ROOT, 'content', 'story', 'voices.tsv')
@@ -307,7 +310,7 @@ def spoken(text):
 
 
 class Maker:
-    def __init__(self, tts_dir, asr_dir, threads, masters=None):
+    def __init__(self, tts_dir, asr_dir, threads, masters=None, texts=()):
         self.masters = masters
         if masters:
             os.makedirs(masters, exist_ok=True)
@@ -315,11 +318,13 @@ class Maker:
         import sherpa_onnx
         self.np, self.so = np, sherpa_onnx
         k = tts_dir
+        self._lex = tempfile.NamedTemporaryFile(suffix='.txt')  # every line with its own reading: voice_reading.py
+        voice_reading.write(f'{k}/lexicon-zh.txt', [spoken(t) for t in texts], self._lex.name)
         self.tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
             model=sherpa_onnx.OfflineTtsModelConfig(kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
                 model=f'{k}/model.onnx', voices=f'{k}/voices.bin', tokens=f'{k}/tokens.txt',
                 data_dir=f'{k}/espeak-ng-data', dict_dir=f'{k}/dict',
-                lexicon=f'{k}/lexicon-us-en.txt,{k}/lexicon-zh.txt'), num_threads=threads),
+                lexicon=f'{k}/lexicon-us-en.txt,{self._lex.name}'), num_threads=threads),
             rule_fsts=f'{k}/date-zh.fst,{k}/phone-zh.fst,{k}/number-zh.fst', max_num_sentences=1))
         self.asr = None
         if asr_dir:
@@ -336,10 +341,12 @@ class Maker:
             return x
         return x[max(0, idx[0] - int(TRIM_HEAD_S * SR)):min(len(x), idx[-1] + int(TRIM_TAIL_S * SR))]
 
-    def say(self, text, sid, speed, whole=False):
+    def say(self, text, sid, speed, whole=False, at=None):
+        """`text` at `speed`; `at` = the speed the model speaks at, the rest is stretched"""
         np = self.np
-        if speed < SLOWEST:
-            return self._stretch(self.say(text, sid, SLOWEST, whole), speed / SLOWEST)
+        at = at or max(speed, SLOWEST)
+        if at != speed:
+            return self._stretch(self.say(text, sid, at, whole), speed / at)
         parts = [text] if whole else [p for p in SENTENCE.findall(text) if p.strip()]
         out = []
         for i, p in enumerate(parts):
@@ -386,14 +393,15 @@ class Maker:
     def make(self, name, text, who, out):
         sid, speed = voice_of(who)
         path = os.path.join(out, name + '.webm')
-        takes = [(speed, False)] + [(speed * f, False) for f in RETAKE_SPEEDS] + [(speed, True)]
+        takes = ([(speed, False, None)] + [(speed * f, False, None) for f in RETAKE_SPEEDS] + [(speed, True, None)]
+                 + [(speed, False, max(speed, SLOWEST) * f) for f in (1.05, 1.1, 1.16, 1.22, 1.3)])
         best, said = None, spoken(text)
-        for n, (sp, whole) in enumerate(takes):
+        for n, (sp, whole, at) in enumerate(takes):
             tmp = path + f'.take{n}.webm'
-            x = self.say(said, sid, sp, whole)
+            x = self.say(said, sid, sp, whole, at)
             self.encode(x, tmp)
             heard, _ = self.hear(tmp) if self.asr else ('', 0)
-            e = ser(said, heard) if self.asr else 0.0
+            e = min(ser(said, heard), ser(voice_reading.Reader.respell(said), heard)) if self.asr else 0.0
             if best is None or e < best[0]:
                 if best:
                     os.remove(best[1])
@@ -420,7 +428,7 @@ def generate(args, talks, vmap):
     if args.only:
         keep = set(args.only.split(','))
         todo = [c for c in todo if '-'.join(c[0].split('-')[:2]) in keep]
-    mk = Maker(args.tts, args.asr, args.threads, args.masters)
+    mk = Maker(args.tts, args.asr, args.threads, args.masters, [t for _, t, _ in todo])
     done = 0
     if args.verify:
         for name, text, who in todo:

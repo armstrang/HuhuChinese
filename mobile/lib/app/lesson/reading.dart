@@ -51,6 +51,8 @@ class HanReader {
     '十分钟': [1, 2],
     '要不要': [1, 1, 1],
     '不一定': [1, 2],
+    '人参加': [1, 2],
+    '看中国': [1, 2],
   };
   static final _counts = RegExp(r'[一两二三四五六七八九十几多少百0-9]');
 
@@ -146,11 +148,23 @@ class HanReader {
     final prev = i > 0 ? s[i - 1] : '', next = i + 1 < s.length ? s[i + 1] : '';
     return switch (s[i]) {
       '空' when prev == '有' || prev == '没' => 'kòng',
-      '还' when next == '给' => 'huán',
+      '还' when next == '给' || _in('年前', prev) && !isHanzi(next) => 'huán',
+      '得' when _in('我你们就还后', prev) && _in('提再马把请跟去离早送', next) => 'děi',
+      '只' when !_in('一两二三四五六七八九十百千这那哪几每', prev) => 'zhǐ',
+      '假' when _in('天请放病', prev) => 'jià',
+      '种' when _in('满菜树的在', next) && !_in('一两三这那哪几多各', prev) => 'zhòng',
+      '长' when _in('大得胖高辈', next) => 'zhǎng',
+      '了' when prev == '不' => 'liǎo',
+      '着' when prev == '不' => 'zháo',
+      '觉' when prev == '懒' => 'jiào',
+      '调' when _in('低暗高', next) => 'tiáo',
+      '相' when prev == '张' => 'xiàng',
       '谁' => 'shéi',
       _ => null,
     };
   }
+
+  static bool _in(String set, String c) => c.isNotEmpty && set.contains(c);
 
   /// 一 and 不 standing alone
   static List<ReadBit> _sandhi(List<ReadBit> bits) {

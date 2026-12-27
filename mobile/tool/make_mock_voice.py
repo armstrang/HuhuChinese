@@ -105,7 +105,7 @@ def generate(args, todo):
     idx_path = os.path.join(args.out, 'index.json')
     index = json.load(open(idx_path, encoding='utf-8')) if os.path.exists(idx_path) else {}
     k, n = (int(x) for x in args.part.split('/'))
-    mk = mv.Maker(args.tts, args.asr, args.threads, args.masters)
+    mk = mv.Maker(args.tts, args.asr, args.threads, args.masters, [r['zh'] for r in todo])
     mv.voice_of = lambda who: (int(who.split(':')[0]), float(who.split(':')[1]))
     done = 0
     for r in todo[k::n]:

@@ -55,6 +55,8 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 ### Fixed
 - With Google Drive sync on, a quiz or today's practice could start over from the first question, and progress you had deleted could come back.
 - Wrong pinyin in 57 example sentences. Dictation no longer marks a right answer wrong because of them.
+- The recordings said some common words wrong: the *cháng* in 多长时间 came out as *zhǎng*, and 一 and 不 kept their dictionary tone, so 一下 was *yī xià*. Those lines are recorded again.
+- Pinyin under some lesson lines had the wrong reading, such as *hái* for 还 when it means to give back, or *zhī* for 只 in 只剩.
 - Lessons let the phone's voice read more than 300 lines that had a recording, the last line of every dialogue among them. The recordings play now, also when you play a whole dialogue.
 - On a chapter's Dialogue tab every line could play the first line's recording. When a voice cannot speak, the app now tells you.
 - The HSKK mock test stood still when you tapped leave and then stayed. In a timed test the question is hidden while you are asked.

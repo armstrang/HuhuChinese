@@ -36,6 +36,10 @@ void main() {
       '十分钟': 'Shí fēnzhōng',
       '你们几个人？': 'Nǐmen jǐ gè rén?',
       '小刘不在。': 'Xiǎo Liú bú zài.',
+      '十五号以前还。': 'Shí wǔ hào yǐqián huán.',
+      '我家有两只猫，只剩一只。': 'Wǒ jiā yǒu liǎng zhī māo, zhǐ shèng yì zhī.',
+      '请五天假。': 'Qǐng wǔ tiān jià.',
+      '去山里种菜。': 'Qù shān lǐ zhòng cài.',
     };
     want.forEach((zh, py) => expect(lex.pinyinOf(zh), py, reason: zh));
     expect(lex.pinyinOfPieces(['不', '去']), ['bú', 'qù']);

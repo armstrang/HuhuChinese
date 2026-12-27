@@ -77,7 +77,7 @@ def generate(args, todo):
     if args.only:
         keep = set(args.only.split(','))
         todo = [c for c in todo if c[0].rsplit('-', 1)[0] in keep]
-    mk = mv.Maker(args.tts, args.asr, args.threads, args.masters)
+    mk = mv.Maker(args.tts, args.asr, args.threads, args.masters, [t for _, t, _ in todo])
     done = 0
     for name, text, who in todo:
         old = index.get(name)
