@@ -35,7 +35,7 @@ if (providers.environmentVariable("XC_PLAY").orNull == "1") {
 }
 
 // v2.1: the recorded voices (chapter dialogues and Latihan bicara lines) ride in their own on-demand pack (voice_pack/),
-// only when CI fetched the clips (release assets voice-pack-v7.zip + shadow-pack-v1.zip, mobile/tool/fetch_voice_pack.sh);
+// only when CI fetched the clips (release assets voice-pack-v8.zip + shadow-pack-v2.zip, mobile/tool/fetch_voice_pack.sh);
 // without them the app speaks those lines with the phone's TTS.
 if (providers.environmentVariable("XC_PLAY").orNull == "1" && file("voice_pack/src/main/assets/voice/index.json").exists()) {
     include(":voice_pack")

@@ -1,9 +1,9 @@
-"""Shadowing voices (Latihan bicara, HSK 1–3) for their own pack, shadow-pack-v1.zip (docs/shadow-voice-pack.md).
+"""Shadowing voices (Latihan bicara, HSK 1–3) for their own pack, shadow-pack-v2.zip (docs/shadow-voice-pack.md).
 
 What it makes: one clip per line of every talk in content/shadow/shadow.json, both speakers (the learner shadows every
 line): <clip>.webm, the line's `clip` name (sh1-01-00 …). Text, Kokoro speaker id and speed come from
 content/shadow/clips.tsv, so nothing is mapped here. The sound is made exactly as the chapter pack's
-(mobile/tool/make_voice.py `Maker`: Kokoro v1.1-zh, each sentence on its own, Opus mono 24 kbps WebM, −18 LUFS,
+(mobile/tool/make_voice.py `Maker`: Kokoro v1.1-zh, each sentence on its own, Opus mono 16 kbps WebM, −18 LUFS,
 never pitch-shifted, read back by the offline zipformer, a clip that does not read back made again in other ways).
 The speakers are unnamed people (a mum, a shopkeeper, friends); children and teenagers use the same adult voices,
 since Kokoro has no child voice (as noted in docs/shadow-voice-pack.md).
@@ -11,8 +11,8 @@ since Kokoro has no child voice (as noted in docs/shadow-voice-pack.md).
 Usage (repo root):
   python3 mobile/tool/make_shadow_voice.py --check      shadow.json and clips.tsv agree (no deps)
   nice -n 19 python3 mobile/tool/make_shadow_voice.py --gen --tts <kokoro dir> --asr <zipformer dir> --out <dir>
-      [--threads 2] [--only sh1-01,sh1-02] [--verify]    resumable like make_voice.py --gen
-  python3 mobile/tool/make_shadow_voice.py --zip <out dir>   <out dir>/../shadow-pack-v1.zip (index.json + clips/);
+      [--threads 2] [--only sh1-01,sh1-02] [--verify] [--masters <dir>]    resumable like make_voice.py --gen
+  python3 mobile/tool/make_shadow_voice.py --zip <out dir>   <out dir>/../shadow-pack-v2.zip (index.json + clips/);
       a clip that still fails its read-back is left out (the phone's voice says that line)
 """
 import argparse
@@ -28,7 +28,7 @@ import make_voice as mv  # noqa: E402
 ROOT = mv.ROOT
 SHADOW = os.path.join(ROOT, 'content', 'shadow', 'shadow.json')
 CLIPS = os.path.join(ROOT, 'content', 'shadow', 'clips.tsv')
-PACK = 'shadow-pack-v1.zip'
+PACK = 'shadow-pack-v2.zip'
 
 
 def load():
@@ -77,7 +77,7 @@ def generate(args, todo):
     if args.only:
         keep = set(args.only.split(','))
         todo = [c for c in todo if c[0].rsplit('-', 1)[0] in keep]
-    mk = mv.Maker(args.tts, args.asr, args.threads)
+    mk = mv.Maker(args.tts, args.asr, args.threads, args.masters)
     done = 0
     for name, text, who in todo:
         old = index.get(name)
@@ -120,6 +120,7 @@ def main():
     ap.add_argument('--tts')
     ap.add_argument('--asr')
     ap.add_argument('--out')
+    ap.add_argument('--masters')
     ap.add_argument('--only')
     ap.add_argument('--threads', type=int, default=2)
     args = ap.parse_args()

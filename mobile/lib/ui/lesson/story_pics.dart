@@ -206,7 +206,7 @@ class StoryLine extends StatelessWidget {
     final ink = me ? p.sky.onPc : p.fg;
     final who = castLabel(app, me ? l.learner : l.talkWhoFor(d.talkId));
     return Press(
-      onTap: lineCanHear(d) ? () => lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part) : null,
+      onTap: lineCanHear(d) ? () => sayLine(d) : null,
       scale: .99,
       label: '$who: ${d.zh}',
       child: Container(

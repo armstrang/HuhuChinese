@@ -352,7 +352,7 @@ class StageScreenState extends State<StageScreen> {
     heard.add(dengarKey + k);
     final d = l.dialogue[k];
     if (!lineCanHear(d)) return;
-    lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part);
+    sayLine(d);
   }
 
   /// the line of 仿 comes in: the other person's "types" first (not with calm motion), then it plays; the mic waits
@@ -371,7 +371,7 @@ class StageScreenState extends State<StageScreen> {
       if (lineCanHear(partner)) {
         setState(() => playing = true);
         try {
-          await lessonSay(partner.zh, py: partner.py, talkId: partner.talkId, turn: partner.turn, part: partner.part);
+          await sayLine(partner);
         } finally {
           if (mounted && run == _pace) setState(() => playing = false);
         }
@@ -391,7 +391,7 @@ class StageScreenState extends State<StageScreen> {
     }
     setState(() => playing = true);
     try {
-      d == null ? await lessonSay(q.ask, py: q.sub) : await lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part);
+      d == null ? await lessonSay(q.ask, py: q.sub) : await sayLine(d);
     } finally {
       if (mounted && run == _pace) setState(() => playing = false);
     }
@@ -876,7 +876,7 @@ class StageScreenState extends State<StageScreen> {
                     ),
                     if (hear)
                       Press(
-                        onTap: () => lessonSay(first.zh, py: first.py, talkId: first.talkId, turn: first.turn, part: first.part),
+                        onTap: () => sayLine(first),
                         label: t.lsHearOpen,
                         child: Hit48(Icon2(I.speaker, size: 21, color: th.acc)),
                       ),
@@ -988,7 +988,7 @@ class StageScreenState extends State<StageScreen> {
                     ),
                     if (lineCanHear(d))
                       Press(
-                        onTap: () => lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part),
+                        onTap: () => sayLine(d),
                         label: t.listen,
                         child: Hit48(Icon2(I.speaker, size: 21, color: th.acc)),
                       ),
@@ -1601,7 +1601,7 @@ class StageScreenState extends State<StageScreen> {
                       showPy: false,
                       showTr: false,
                       below: Text(t.lsPartner, style: F.s(14, c: p.soft)),
-                      onPlay: lineCanHear(pd) ? () => lessonSay(pd.zh, py: pd.py, talkId: pd.talkId, turn: pd.turn, part: pd.part) : null,
+                      onPlay: lineCanHear(pd) ? () => sayLine(pd) : null,
                     ),
                   ),
           ),

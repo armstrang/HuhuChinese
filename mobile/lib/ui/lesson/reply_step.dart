@@ -108,7 +108,7 @@ class _ReplyBodyState extends State<ReplyBody> {
           py: task.prompt.py,
           tr: task.prompt.trIn(app.lang),
           showPy: !l.revisit,
-          onPlay: lessonCanHear() ? () => lessonSay(task.prompt.zh, py: task.prompt.py) : null,
+          onPlay: lessonCanHear() ? () => lessonSay(task.prompt.zh, py: task.prompt.py, voice: l.lineOf(task.prompt.zh)?.voice) : null,
         ),
         if (helped && text == null)
           Padding(
@@ -127,7 +127,7 @@ class _ReplyBodyState extends State<ReplyBody> {
               task.prompt.zh,
               who: widget.who ?? widget.task.who ?? l.other,
               sub: l.revisit ? '' : task.prompt.trIn(app.lang),
-              onPlay: lessonCanHear() ? () => lessonSay(task.prompt.zh, py: task.prompt.py) : null,
+              onPlay: lessonCanHear() ? () => lessonSay(task.prompt.zh, py: task.prompt.py, voice: l.lineOf(task.prompt.zh)?.voice) : null,
             ),
             onAnswer: _answer,
           ),

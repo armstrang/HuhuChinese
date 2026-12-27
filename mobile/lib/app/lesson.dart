@@ -20,6 +20,7 @@ import 'me.dart';
 import 'shadow.dart';
 import 'syllabus.dart';
 import 'syllabus_content.dart';
+import 'voice_pack.dart' show VoiceLine;
 
 export 'lesson/aids.dart';
 export 'lesson/bct.dart';
@@ -89,6 +90,9 @@ class DLine {
   final String zh, py, tr;
   final RegExp? accept;
   final List<String> kw;
+
+  /// which set of slot values the line says, as the voice clips number them (null: the talk has none)
+  final int? variant;
   const DLine({
     required this.talkId,
     required this.turn,
@@ -99,7 +103,11 @@ class DLine {
     this.tr = '',
     this.accept,
     this.kw = const [],
+    this.variant,
   });
+
+  /// the line's recording in the voice pack; the closing line is named like the other person's lines, as turn 4
+  VoiceLine get voice => VoiceLine(talkId, turn, part: part == 'close' ? 'zh' : part, variant: variant);
 }
 
 /// one answer the learner may pick in the role-play, and the other person's answer to it (null: the dialogue
@@ -260,7 +268,7 @@ class Lesson {
 
   /// who speaks the other part of the dialogue [talkId]: a stranger such as a doctor is an unnamed role, not a fixed
   /// character, so the picture and name match the voice heard
-  String talkWhoFor(String talkId) => block.talks[talkId] ?? talkWho;
+  String talkWhoFor(String talkId) => block.talks[talkId] ?? bctTalkWho[talkId] ?? talkWho;
 
   /// the role-play's choices for the learner's line [d]: the dialogue's own answer and the block's other right
   /// answers (with how the other person answers each); one choice = nothing to pick
@@ -518,7 +526,7 @@ class LessonBuilder {
     final others = [for (final c in blk.cast) if (c != 'ni' && c != 'huhu') c];
     final cast = ['ni', ...(others.isNotEmpty ? others : defaultCast(ch.level, place).skip(1))];
     // who speaks the other part of dialogue [tid]: the same rule as [Lesson.talkWhoFor]
-    String whoIn(String tid) => blk.talks[tid] ?? blk.talk ?? cast.firstWhere((c) => c != 'ni', orElse: () => 'wangdan');
+    String whoIn(String tid) => blk.talks[tid] ?? bctTalkWho[tid] ?? blk.talk ?? cast.firstWhere((c) => c != 'ni', orElse: () => 'wangdan');
     final d1 = _lines(s1, lang, lex);
     final d2 = s2 == null ? const <DLine>[] : _lines(s2, lang, lex);
     final core = ch.pillarWords;
@@ -600,13 +608,13 @@ class LessonBuilder {
     String tr(String s0) => LessonLex.namesInLetters(s.level) ? lex.lettersFor(s0) : s0;
     for (var i = 0; i < s.turns.length; i++) {
       final t = s.turns[i];
-      out.add(DLine(talkId: s.id, turn: i, part: 'zh', learner: false, zh: ses.fillZh(t.zh), py: ses.fillPy(t.py),
+      out.add(DLine(talkId: s.id, turn: i, part: 'zh', learner: false, zh: ses.fillZh(t.zh), py: ses.fillPy(t.py), variant: ses.variantIx,
           tr: tr(ses.fillTr(t.trIn(lang)))));
       final ex = ses.fillZh(t.sampleZh);
-      out.add(DLine(talkId: s.id, turn: i, part: 'ex', learner: true, zh: ex, py: lex.pinyinOf(ex),
+      out.add(DLine(talkId: s.id, turn: i, part: 'ex', learner: true, zh: ex, py: lex.pinyinOf(ex), variant: ses.variantIx,
           tr: tr(ses.fillTr(t.sampleTrIn(lang))), accept: t.accept, kw: t.keywords));
     }
-    out.add(DLine(talkId: s.id, turn: s.turns.length, part: 'close', learner: false, zh: ses.fillZh(s.closeZh),
+    out.add(DLine(talkId: s.id, turn: s.turns.length, part: 'close', learner: false, zh: ses.fillZh(s.closeZh), variant: ses.variantIx,
         py: ses.fillPy(s.closePy), tr: tr(ses.fillTr(s.closeTrIn(lang)))));
     return out;
   }

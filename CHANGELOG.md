@@ -31,10 +31,11 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Quiz: a new Mixed kind asks each word the way you need it most, and a round can have up to 100 questions. After a right answer the next one comes by itself; Settings has a switch to turn that off.
 - Questions fill the screen, with bigger answers within reach of your thumb, and only one of the choices is ever right.
 - Grammar: HSK is one book of 461 patterns, and BCT has a page of its own. The YCT list is gone, since all its patterns are in HSK. Your progress stays as it was.
-- The Mandarin voices have clear names, Female and Male, and a simulation uses one of each when your phone has them. A full simulation is always read at normal speed, as in the exam.
+- The Mandarin voices have clear names, Female and Male. A full simulation is always read at normal speed, as in the exam.
 - Leaving a round, a test or a talk in the middle asks first.
 
 ### Simulations
+- The listening part of the HSK and BCT simulations is now recorded: a man and a woman talk, a third voice asks. HSK 1 is slow, HSK 6 runs at a natural pace, and it sounds the same on every phone. On Google Play the recordings come over Wi-Fi the first time you open a lesson or a simulation; until then your phone's voice reads the questions.
 - The pictures in the HSK, BCT and HSKK simulations are small scenes in full colour, larger and easier to tell apart. All six choices fit on one screen.
 - Leave a simulation and go on with it later: your answers, your place and the time left are kept, also when the phone closes the app. A call or the screen going off stops the clock. The last ones stay on your phone, and a tap in the history opens every question again.
 - The short simulation is really short now, about half an hour, and a phone without a Mandarin voice gets a paper without listening instead of a zero for it.
@@ -48,11 +49,13 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Tell him what feels hard and answer one question. He gives you one small plan for three days, and your practice follows it.
 
 ### BCT
+- The people you talk to in the BCT modules have recorded voices, and each line shows who is speaking: a client, a secretary, the plant manager.
 - BCT Home opens the module's lesson, keeps the waiting words of every module in a row under it and has a switch between Level A and B. Talking to clients uses the same large microphone as HSK speaking.
 
 ### Fixed
 - With Google Drive sync on, a quiz or today's practice could start over from the first question, and progress you had deleted could come back.
 - Wrong pinyin in 57 example sentences. Dictation no longer marks a right answer wrong because of them.
+- Lessons let the phone's voice read more than 300 lines that had a recording, the last line of every dialogue among them. The recordings play now, also when you play a whole dialogue.
 - On a chapter's Dialogue tab every line could play the first line's recording. When a voice cannot speak, the app now tells you.
 - The HSKK mock test stood still when you tapped leave and then stayed. In a timed test the question is hidden while you are asked.
 - The five skill bars in the Soul Sea and the BCT statistics were always empty, and the look back at a month or a year left out its last days.

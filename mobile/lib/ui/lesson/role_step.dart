@@ -160,7 +160,7 @@ class _RoleStepState extends State<RoleStep> {
       showPy: false,
       // what they said is understood first: its meaning after the answer
       showTr: said != null,
-      onPlay: lineCanHear(x) ? () => lessonSay(x.zh, py: x.py, talkId: x.talkId, turn: x.turn, part: x.part) : null,
+      onPlay: lineCanHear(x) ? () => sayLine(x) : null,
       onWord: (w) => lessonTapped(l, w),
     );
     final top = <Widget>[
@@ -259,7 +259,7 @@ class _RoleStepState extends State<RoleStep> {
             tr: x.tr,
             mine: x.learner,
             showPy: !l.revisit,
-            onPlay: lineCanHear(x) ? () => lessonSay(x.zh, py: x.py, talkId: x.talkId, turn: x.turn, part: x.part) : null,
+            onPlay: lineCanHear(x) ? () => sayLine(x) : null,
             onWord: (w) => lessonTapped(l, w),
           ),
         LCard(
@@ -315,7 +315,7 @@ class _RoleStepState extends State<RoleStep> {
                     tr: b.tr,
                     showPy: !l.revisit,
                     onPlay: lineCanHear(b)
-                        ? () => lessonSay(b.zh, py: b.py, talkId: b.talkId, turn: b.turn, part: b.part)
+                        ? () => sayLine(b)
                         : null,
                     onWord: (w) => lessonTapped(l, w),
                   ),

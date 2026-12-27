@@ -44,7 +44,7 @@ class _SceneStepState extends State<SceneStep> {
     final talk = lessonCanTalk();
     final keys = l.revisit ? const <LKey>[] : l.tryKeys;
     final showKeys = keys.isNotEmpty && (l.keysOpen || helped);
-    final playQ = hear ? () => lessonSay(q.zh, py: q.py, talkId: l.ch.dailyId) : null;
+    final playQ = hear ? () => lessonSay(q.zh, py: q.py, voice: l.lineOf(q.zh)?.voice) : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

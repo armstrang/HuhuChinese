@@ -1,11 +1,12 @@
 /// Recorded (generated "versi 2") voices for the chapter dialogues and the Latihan bicara lines, delivered in the Play
 /// pack `:voice_pack` (docs/bab-hidup.md, VoicePack.kt, mobile/tool/make_voice.py, mobile/tool/fetch_voice_pack.sh).
-/// One clip per line of every HSK 1–6 chapter dialogue:
+/// One clip per line of every HSK 1–6 chapter dialogue and of the BCT modules' dialogues:
 /// `<talkId>-<turn>-<part>` (turn 0..3, 4 = the closing line; part 'zh' = the counterpart's line, 'ex' = the model
 /// answer), and `…-<variant>` for a line with a {slot} (one clip per variant of the dialogue). A line spoken by
 /// someone of 你's own gender (the unnamed flatmate 室友) has two clips, `…-m` and `…-f`; the one for [gender] plays.
 /// A Latihan bicara line (content/shadow/shadow.json) has the clip named in its `clip` field: `<talkId>-<line>`, the
 /// line as two digits (sh1-01-00), so a talk id and a line number find it too (the review queue's lines).
+/// A line of a simulation's listening part (HSK 1–6, BCT A and B) has a clip named after its words, [paperClip].
 /// When a clip is not there (pack not downloaded yet, a line that changed, tests), [play] answers false and the
 /// caller speaks with the phone's TTS, as before. Clips are never pitch-shifted; slow = time-stretched.
 library;
@@ -82,6 +83,39 @@ class VoicePack {
     await prepare();
     if (!_known.contains(name)) return false;
     return Native.I.voicePlay(name, speed: speed(slow: slow));
+  }
+
+  /// the clip of a simulation's line: `x-` and FNV-1a (32 bits) of who says it, the page's id and the words, as
+  /// mobile/tool/make_mock_voice.py `clip_name`. 问, the question after a dialogue, leaves the page out: the same
+  /// question is one clip everywhere. New words have a new name, so an old recording is never heard under them.
+  static String paperClip(String page, String who, String zh) {
+    var h = 0x811c9dc5;
+    for (final b in utf8.encode(who == '问' ? '问||$zh' : '$who|$page|$zh')) {
+      h = ((h ^ b) * 0x01000193) & 0xffffffff;
+    }
+    return 'x-${h.toRadixString(16).padLeft(8, '0')}';
+  }
+
+  /// the simulations' recordings are on the phone
+  bool get hasPapers => _known.any((c) => c.startsWith('x-'));
+
+  /// plays [clips] one after another, each followed by its silence; how many were played: fewer than all when one
+  /// could not be played, or when [stopped] said so. Every clip answers for itself, so a late end never cuts the next
+  Future<int> playAll(
+    List<({String name, int gapMs})> clips, {
+    required double speed,
+    required bool Function() stopped,
+    void Function(int i)? onClip,
+  }) async {
+    for (var i = 0; i < clips.length; i++) {
+      if (stopped()) return i;
+      onClip?.call(i);
+      // (the limit is only for a player that never answers; the longest talk is under two minutes)
+      if (!await Native.I.voicePlay(clips[i].name, speed: speed).timeout(const Duration(minutes: 4), onTimeout: () => false)) return i;
+      if (stopped()) return i + 1;
+      if (clips[i].gapMs > 0) await Future<void>.delayed(Duration(milliseconds: clips[i].gapMs));
+    }
+    return clips.length;
   }
 
   /// whether a clip exists for this dialogue line ([part] 'zh' = the line, 'ex' = the model answer; [variant] = the

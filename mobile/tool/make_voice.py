@@ -1,7 +1,7 @@
 """Chapter dialogue voices ("versi 2", Kokoro v1.1-zh) for the Play pack `:voice_pack` (docs/bab-hidup.md).
 
 What it makes: one clip per spoken line of every HSK 1–6 chapter dialogue in content/speak/daily_talk.json (ids
-h<level>-NN, both dialogues of each chapter; the BCT missions ba-/bb- keep the phone's TTS):
+h<level>-NN, both dialogues of each chapter) and, since voice-pack-v8, of the BCT modules' dialogues (ba-NN, bb-NN):
   <talkId>-<turn>-zh.webm      the counterpart's line (turn 0..3; turn 4 = the closing line)
   <talkId>-<turn>-re<k>.webm   the counterpart's answer to the learner's k-th other right answer (a `pick` line in
                                content/lesson/<level>.txt, on the chapter's first dialogue)
@@ -9,7 +9,7 @@ h<level>-NN, both dialogues of each chapter; the BCT missions ba-/bb- keep the p
   recording; voice-pack-v1 had them in 王丹's voice, voice-pack-v2 drops them.)
 A line with a {slot} gets one clip per variant instead: <talkId>-<turn>-<part>-<variant>.webm (variant 0, 1, …,
 the order of `vars` in the json, the same index DailySession picks).
-Audio: Opus mono 24 kbps in WebM, 24 kHz. Each sentence is spoken on its own (it keeps its own rise and fall), ends
+Audio: Opus mono 16 kbps in WebM (24 up to voice-pack-v7; Josh, 27 Dec 2026: smaller), 24 kHz. Each sentence is spoken on its own (it keeps its own rise and fall), ends
 trimmed, 0.32 s between sentences, highpass 70 Hz, loudness −18 LUFS. Never pitch-shifted.
 
 Who speaks: content/story/voices.tsv (talkId | counterpart cast id | learner cast id), made by `--map` from each
@@ -20,11 +20,11 @@ dialogue's role with the rules in `role_voice` below. The learner is always
 Usage (repo root):
   python3 mobile/tool/make_voice.py --check          every chapter dialogue line has a mapped voice (no deps)
   python3 mobile/tool/make_voice.py --map            (re)write content/story/voices.tsv from the role rules
-  python3 mobile/tool/make_voice.py --zip <out dir>  pack <out dir> as <out dir>/../voice-pack-v7.zip (index.json +
+  python3 mobile/tool/make_voice.py --zip <out dir>  pack <out dir> as <out dir>/../voice-pack-v8.zip (index.json +
       clips/*.webm, stored): the release asset CI unpacks into the Play pack (mobile/tool/fetch_voice_pack.sh); a clip
       that still fails its read-back is left out (the phone's voice says that line)
   nice -n 19 python3 mobile/tool/make_voice.py --gen --tts <kokoro dir> --asr <zipformer dir> --out <dir>
-      [--threads 2] [--only h1-01,h1-02]
+      [--threads 2] [--only h1-01,h1-02] [--masters <dir>]   (masters: the takes as FLAC, to encode again later)
       needs sherpa-onnx, numpy, soundfile, pypinyin and ffmpeg (libopus). Resumable: a clip whose text and voice are
       already in <out>/index.json is skipped. Every clip is read back by an offline recogniser; a clip that does not
       read back (syllable error rate above MAX_SER) is made again in other ways and the best take is kept. Writes
@@ -82,10 +82,10 @@ def voice_of(who):
 SAME_GENDER = 'shiyou'  # a counterpart heard with 你's gender: voices.tsv names it, the clips get -m / -f
 LEARNER = 'ni'          # 你: the learner's own lines get no clip
 ME_TOKEN = re.compile(r'\{(ME|TA|GUO)\}')
-CHAPTER_TALK = re.compile(r'^h[1-6]-\d\d$')
+CHAPTER_TALK = re.compile(r'^(h[1-6]|b[ab])-\d\d$')
 SLOT = re.compile(r'\{(\w+)\}')
 SENTENCE = re.compile(r'[^。！？]+[。！？]?')
-PACK = 'voice-pack-v7.zip'  # v7: the Content 3.0 lines (697 clips made again or new, 449 kept from v6); v6: h3-07, h4-10, h5-10, h5-18 follow their lesson narration; v3: each dialogue voiced by the person its chapter shows (audit fix); v2 had no 你 clips, re<k> picks
+PACK = 'voice-pack-v8.zip'  # v8: every clip made again at 16 kbps, the BCT modules; v7: the Content 3.0 lines (697 clips made again or new, 449 kept from v6); v6: h3-07, h4-10, h5-10, h5-18 follow their lesson narration; v3: each dialogue voiced by the person its chapter shows (audit fix); v2 had no 你 clips, re<k> picks
 CLOSE_TURN = 4  # the closing line is turn 4 (after the four turns)
 
 SR = 24000             # Kokoro's sample rate; the clips keep it
@@ -97,7 +97,7 @@ FADE_S = 0.03
 PEAK = 0.89
 HIGHPASS_HZ = 70
 LUFS = -18
-OPUS_KBPS = 24
+OPUS_KBPS = 16
 ASR_SR = 16000
 MAX_SER = 0.2          # a clip reads back when at most a fifth of its syllables (pinyin without tones) are heard
                        # wrong; syllables, not characters, so a homophone the recogniser picks (冰/兵) is no error
@@ -293,7 +293,10 @@ def cer_list(a, b):
 
 
 class Maker:
-    def __init__(self, tts_dir, asr_dir, threads):
+    def __init__(self, tts_dir, asr_dir, threads, masters=None):
+        self.masters = masters
+        if masters:
+            os.makedirs(masters, exist_ok=True)
         import numpy as np
         import sherpa_onnx
         self.np, self.so = np, sherpa_onnx
@@ -365,18 +368,22 @@ class Maker:
         best = None
         for n, (sp, whole) in enumerate(takes):
             tmp = path + f'.take{n}.webm'
-            self.encode(self.say(text, sid, sp, whole), tmp)
+            x = self.say(text, sid, sp, whole)
+            self.encode(x, tmp)
             heard, _ = self.hear(tmp) if self.asr else ('', 0)
             e = ser(text, heard) if self.asr else 0.0
             if best is None or e < best[0]:
                 if best:
                     os.remove(best[1])
-                best = (e, tmp, heard, n)
+                best = (e, tmp, heard, n, x)
             else:
                 os.remove(tmp)
             if e <= MAX_SER:
                 break
         os.replace(best[1], path)
+        if self.masters:
+            import soundfile as sf
+            sf.write(os.path.join(self.masters, name + '.flac'), best[4], SR)
         dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
                                     path], capture_output=True, text=True).stdout.strip() or 0)
         return {'text': text, 'voice': who, 'ms': round(dur * 1000), 'bytes': os.path.getsize(path),
@@ -391,7 +398,7 @@ def generate(args, talks, vmap):
     if args.only:
         keep = set(args.only.split(','))
         todo = [c for c in todo if '-'.join(c[0].split('-')[:2]) in keep]
-    mk = Maker(args.tts, args.asr, args.threads)
+    mk = Maker(args.tts, args.asr, args.threads, args.masters)
     done = 0
     if args.verify:
         for name, text, who in todo:
@@ -473,6 +480,7 @@ def main():
     ap.add_argument('--tts')
     ap.add_argument('--asr')
     ap.add_argument('--out')
+    ap.add_argument('--masters')
     ap.add_argument('--only')
     ap.add_argument('--verify', action='store_true')
     ap.add_argument('--threads', type=int, default=2)

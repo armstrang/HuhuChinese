@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/grammar.dart' show GPoint;
 import '../app/shadow.dart' show ShadowBook;
-import '../app/lesson.dart' show Lesson, LessonMarks, LessonNav, castLabel;
+import '../app/lesson.dart' show DLine, Lesson, LessonMarks, LessonNav, castLabel;
 import '../app/syllabus.dart';
 import '../app/syllabus_i18n.dart';
 import '../app/syllabus_content.dart';
@@ -35,7 +35,7 @@ import 'first_lesson.dart' show openStage0Lesson;
 import 'lesson/chapter_sheet.dart' show lessonCta, lessonNext;
 import 'lesson/shadow_section.dart' show ShadowSection;
 import 'lesson/story_pics.dart' show StoryDialogue, StoryPic, StoryPics;
-import 'lesson/common.dart' show LessonPic, lessonCanHear, lineCanHear, lessonSay, lessonSmall, lessonStopAudio;
+import 'lesson/common.dart' show LessonPic, lineCanHear, lessonSmall, lessonStopAudio, sayLine, sayLines;
 import 'cast_sheet.dart' show CastGuideBtn;
 import 'me_row.dart';
 import 'me_setup.dart' show openMeSheet;
@@ -855,6 +855,22 @@ class _HskChapterPageState extends State<_HskChapterPage> {
   bool _showPinyin = true;
   bool _showTrans = true;
 
+  /// the whole dialogue is being played; [_allSeq] tells a play that was stopped from the one that runs now
+  bool _playingAll = false;
+  int _allSeq = 0;
+
+  Future<void> _playAll(List<DLine> turns) async {
+    final seq = ++_allSeq;
+    if (_playingAll) {
+      lessonStopAudio();
+      setState(() => _playingAll = false);
+      return;
+    }
+    setState(() => _playingAll = true);
+    await sayLines(turns);
+    if (mounted && seq == _allSeq) setState(() => _playingAll = false);
+  }
+
   final _scroll = ScrollController();
 
   @override
@@ -909,13 +925,13 @@ class _HskChapterPageState extends State<_HskChapterPage> {
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (lessonCanHear()) ...[
+              if (turns.any(lineCanHear)) ...[
                 _toggle(
                   p,
-                  label: copy.playDialogue,
+                  label: _playingAll ? t.lsPlayStop : copy.playDialogue,
                   on: true,
-                  onTap: () => lessonSay(turns.map((e) => e.zh).join(' ')),
-                  child: Icon2(I.speaker, size: 18, color: p.fg),
+                  onTap: () => _playAll(turns),
+                  child: _playingAll ? Icon(Icons.stop_rounded, size: 20, color: p.fg) : Icon2(I.speaker, size: 18, color: p.fg),
                 ),
                 const SizedBox(width: 6),
               ],
@@ -1029,7 +1045,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
               tr: _showTrans ? turns[i].tr : '',
               // its own line's recording (without the turn every line played the first one's)
               onTap: lineCanHear(turns[i])
-                  ? () => lessonSay(turns[i].zh, py: turns[i].py, talkId: turns[i].talkId, turn: turns[i].turn, part: turns[i].part)
+                  ? () => sayLine(turns[i])
                   : null,
             ),
           CalmList([

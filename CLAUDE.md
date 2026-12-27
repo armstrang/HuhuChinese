@@ -907,21 +907,26 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   git file limit) and publishes it as a GitHub Release asset (`XueCiMandarin-alpha.apk`) on `main`.
 - **Chapter dialogue voices (v2.0.6 "Bab Hidup", `mobile/tool/make_voice.py`, `VoicePack.kt`, `lib/app/voice_pack.dart`):**
   Kokoro v1.1-zh clips ("versi 2", Josh 11 Dec 2026) for every line of the HSK 1–6 chapter dialogues (`h1-01`…`h6-40`
-  in `content/speak/daily_talk.json`; BCT `ba-`/`bb-` keep TTS): `<talkId>-<turn>-zh[-<variant>].webm` for the other
+  in `content/speak/daily_talk.json`) and, since voice-pack-v8, the BCT modules' (`ba-`/`bb-`; who speaks = `bctTalkWho`, held against voices.tsv by `voice_pack_test`): `<talkId>-<turn>-zh[-<variant>].webm` for the other
   person's lines and `<talkId>-<turn>-re<k>.webm` for their answer to the learner's k-th role-play pick (`pick` lines);
   你's own lines (`ex`) get no clip since voice-pack-v2 (phone TTS or the learner's own recording); turn 4 = the
-  closing line; a `{slot}` line has one clip per variant, `DailySession.variantIx`), Opus mono 24 kbps WebM. Who speaks:
+  closing line; a `{slot}` line has one clip per variant, `DailySession.variantIx`), Opus mono 16 kbps WebM (24 up to v7). Who speaks:
   `content/story/voices.tsv` (`make_voice.py --map` rules, `--check` and `test/voice_pack_test.dart`
   check it): a friend, classmate, flatmate or the manager is that cast member; a stranger (doctor, clerk, landlord…)
   is an unnamed role `role:<hanzi>:<m|f>` with a voice outside the cast (`make_voice.py ROLE_VOICES`), shown by its
   hanzi and no picture (`castLabel`/`roleName`, lesson.json `talks`, `Lesson.talkWhoFor`). Clips are **not in git**: made with `make_voice.py --gen` (sherpa-onnx, read back by the zipformer, see
-  its docstring), packed by `--zip` as `voice-pack-v7.zip` (v7: the Content 3.0 lines, 1,142 clips; four lines left
-  out because their clip did not read back, so TTS says them: h3-01-2-zh, h4-20-1-zh-0/-1, h4-40-2-zh), which Josh
-  uploads as a release asset. The Latihan bicara lines have their own pack, `shadow-pack-v1.zip`
-  (`make_shadow_voice.py`, 954 of 960 clips named by the line's `clip` in `content/shadow/shadow.json`, `<talk>-<nn>`;
-  sh1-34-01 sh2-20-02 sh3-03-07 sh3-04-05 sh3-17-04 sh3-28-01 left to TTS). CI (`tool/fetch_voice_pack.sh`, SHA-256 of
-  each zip checked; fails only with `VOICE_REQUIRED=1` in build-apk.yml) unpacks both into one folder
-  `mobile/android/voice_pack/src/main/assets/voice/` (gitignored; one `index.json` with both lists). Play (`XC_PLAY=1`
+  its docstring), packed by `--zip` as `voice-pack-v8.zip`, which Josh
+  uploads as a release asset. The Latihan bicara lines have their own pack, `shadow-pack-v2.zip`
+  (`make_shadow_voice.py`, named by the line's `clip` in `content/shadow/shadow.json`, `<talk>-<nn>`), and the
+  simulations' listening part (HSK 1–6, BCT A and B) `mock-pack-v1.zip` (`make_mock_voice.py`, list in
+  `content/mock/clips.tsv`): a clip's name is a hash of its words (`VoicePack.paperClip`), so after editing a heard
+  line in `content/mock` run `make_mock_voice.py --list` (`paper_voice_test` fails until then) and the page is said by the
+  phone until the pack is made again. A page plays its clips only when it has all of them (`PaperScreen._play`); with
+  the recordings a phone without a Mandarin voice gets the listening part too. A lesson line plays through
+  `sayLine(DLine)` / `DLine.voice` (never pass turn and part by hand: the closing line is turn 4 `zh`, a slot line needs
+  its variant), a whole dialogue through `sayLines`. CI (`tool/fetch_voice_pack.sh`, SHA-256 of
+  each zip checked; fails only with `VOICE_REQUIRED=1` in build-apk.yml) unpacks the three into one folder
+  `mobile/android/voice_pack/src/main/assets/voice/` (gitignored; one `index.json` with all lists). Play (`XC_PLAY=1`
   and the clips there): on-demand pack `:voice_pack` (≈31.6 MB), fetched quietly on an unmetered network when a
   dialogue or Latihan bicara screen first asks (`voiceIndex`); APK: in its own assets (`noCompress` webm, MediaPlayer
   by fd; +31.6 MB, +6.8 MB over the v6 pack). Clips are named by place, not words: when dialogues change before a new

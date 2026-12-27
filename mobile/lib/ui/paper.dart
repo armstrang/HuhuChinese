@@ -16,6 +16,7 @@ import '../app/native.dart';
 import '../app/paper.dart';
 import '../app/speaking_i18n.dart' show SpeakingCopy;
 import '../app/speech.dart' show isHan;
+import '../app/voice_pack.dart';
 import '../engine/learn.dart';
 import '../i18n/l10.dart';
 import 'answer_room.dart';
@@ -90,6 +91,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
 
   Future<void> _load() async {
     final b = await MockBank.load();
+    await VoicePack.instance.prepare();
     if (!mounted) return;
     bank = b;
     // a finished paper opened again from the history
@@ -117,9 +119,12 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     setState(() => ph = _Ph.intro);
   }
 
+  /// the listening part can be heard: its recordings, or the phone's Mandarin voice
+  bool get _hears => app.lm.ttsReady() || app.canSpeak() && VoicePack.instance.hasPapers;
+
   void _build() {
     if (bank == null || !bank!.has(L)) return;
-    run = buildPaper(bank!, L, short: short, listen: app.lm.ttsReady(), rnd: paperSeed == null ? null : math.Random(paperSeed));
+    run = buildPaper(bank!, L, short: short, listen: _hears, rnd: paperSeed == null ? null : math.Random(paperSeed));
   }
 
   @override
@@ -134,6 +139,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     _left.dispose();
     _playSeq++;
     app.stopSpeaking();
+    unawaited(VoicePack.instance.stop());
     for (final c in [..._inputs.values, ..._oldInputs]) {
       c.dispose();
     }
@@ -188,6 +194,14 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   /// a recording is being heard (off the phone one ends at once)
   @visibleForTesting
   void playingForTest() => _playOn = true;
+
+  /// the open page's recording from its start, whatever was heard before
+  @visibleForTesting
+  Future<void> playForTest() {
+    _stopAudio();
+    run!.plays.remove(run!.page.u.id);
+    return _play();
+  }
 
   void _giveBack() {
     final id = run!.page.u.id;
@@ -606,7 +620,9 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   }
 
   // ---------------------------------------------------------------- the recording
-  /// the speakers: 男 takes the man's voice ([App.otherVoice]: a second offline voice as good as the main one, or the
+  /// a page is heard from its recordings (mobile/tool/make_mock_voice.py) when the phone has every line of it, else
+  /// the whole page from the phone's voice, so a dialogue never changes voices half-way. The phone's
+  /// speakers: 男 takes the man's voice ([App.otherVoice]: a second offline voice as good as the main one, or the
   /// learner's pick), 女 and the narrator's 问 the voice in use; pitch is never shifted (it made both sound robotic)
 
   /// what the open page plays: each item's lines in turn (a group), the dialogue, the text then its questions
@@ -635,6 +651,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   void _stopAudio() {
     _playSeq++;
     app.stopSpeaking();
+    unawaited(VoicePack.instance.stop());
     _playOn = false;
     playing = -1;
   }
@@ -651,20 +668,39 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
       r.plays[r.page.u.id] = plays + 1;
       playing = script.isEmpty ? -1 : script.first.row;
     });
+    // the silence after a line: longer between two questions than between the turns of one dialogue
+    int gap(int i) => i == script.length - 1 ? 0 : (script[i + 1].row != script[i].row ? 2600 : 600);
+    // a full simulation is always read at Normal speed, like the exam (Josh, 23 Dec 2026); a short one is practice
+    var said = 0; // how many lines the recordings said
+    final page = r.page.u.id;
+    final clips = [
+      for (var i = 0; i < script.length; i++) (name: VoicePack.paperClip(page, script[i].line.w, script[i].line.z), gapMs: gap(i)),
+    ];
+    if (clips.every((c) => VoicePack.instance.hasClip(c.name))) {
+      said = await VoicePack.instance.playAll(
+        clips,
+        speed: short ? VoicePack.speed() : 1,
+        stopped: () => !mounted || seq != _playSeq,
+        onClip: (i) {
+          if (script[i].row != playing) setState(() => playing = script[i].row);
+        },
+      );
+      if (!mounted || seq != _playSeq) return;
+    }
+    // (a recording that could not be played: the phone says the rest)
     final man = app.otherVoice, woman = app.womanVoice;
     final lines = [
-      for (var i = 0; i < script.length; i++)
+      for (var i = said; i < script.length; i++)
         TtsLine(
           script[i].line.z,
           voice: switch (script[i].line.w) { '男' => man, '女' => woman, _ => null },
-          gapMs: i == script.length - 1 ? 0 : (script[i + 1].row != script[i].row ? 2600 : 600),
+          gapMs: gap(i),
           row: script[i].row,
         ),
     ];
     await app.sayScript(
       lines,
       id: 'pp:$seq',
-      // a full simulation is always read at Normal speed, like the exam (Josh, 23 Dec 2026); a short one is practice
       rate: short ? null : ttsRates[1],
       onRow: (row) {
         if (mounted && seq == _playSeq && row != playing) setState(() => playing = row);
@@ -865,7 +901,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     }
     final d = app.dna, x = app.pap;
     if (half case final h?) return _halfIntro(context, h);
-    final voice = app.lm.ttsReady();
+    final voice = _hears;
     // the voice came (or went) while this page was open
     if (!r.started && voice != r.secs.any((s) => s.k == 'listen')) {
       _build();

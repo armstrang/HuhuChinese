@@ -87,7 +87,7 @@ class _ShadowStepState extends State<ShadowStep> {
             py: d.py,
             tr: d.tr,
             mine: d.learner,
-            onPlay: lineCanHear(d) ? () => lessonSay(d.zh, py: d.py, talkId: d.talkId, turn: d.turn, part: d.part) : null,
+            onPlay: lineCanHear(d) ? () => sayLine(d) : null,
             onWord: (w) => lessonLooked(l, w),
           ),
         const SizedBox(height: 6),

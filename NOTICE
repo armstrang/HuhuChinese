@@ -4,10 +4,10 @@ Copyright 2026 Armstrang
 This product includes third-party software and data. Full licence texts are in
 mobile/assets/legal/licenses.txt, which the app shows under About → Licences.
 
-Chapter dialogue and speaking practice voices
-  The recorded voices of the chapter dialogues and of the speaking practice
-  (Play asset pack :voice_pack, voice-pack-v7.zip and shadow-pack-v1.zip) were
-  generated with:
+Dialogue, speaking practice and simulation voices
+  The recorded voices of the chapter and BCT dialogues, of the speaking practice
+  and of the simulations' listening part (Play asset pack :voice_pack,
+  voice-pack-v8.zip, shadow-pack-v2.zip and mock-pack-v1.zip) were generated with:
   - Kokoro-82M v1.1-zh by hexgrad
     https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
     Licensed under the Apache License, Version 2.0.

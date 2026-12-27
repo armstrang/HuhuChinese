@@ -99,7 +99,7 @@ android {
         sourceSets.getByName("main").assets.srcDir("../art_pack/src/main/assets")
     }
 
-    // v2.1: the recorded voices (CI unpacks voice-pack-v7.zip and shadow-pack-v1.zip into
+    // v2.1: the recorded voices (CI unpacks voice-pack-v8.zip and shadow-pack-v2.zip into
     // voice_pack/src/main/assets/voice/, mobile/tool/fetch_voice_pack.sh). Play: their own on-demand pack; the APK:
     // inside its own assets, like the speech model.
     val voiceClips = file("../voice_pack/src/main/assets/voice/index.json").exists()

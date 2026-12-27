@@ -1,15 +1,16 @@
-// v2.1 chapter dialogue voices: without the pack every caller falls back to the phone's TTS; with it the right clip
+// v2.1 chapter dialogue voices (HSK chapters and BCT modules): without the pack every caller falls back to the phone's TTS; with it the right clip
 // (variant first) is asked for; every chapter dialogue has its cast voices in content/story/voices.tsv.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/daily_talk.dart';
+import 'package:xueci/app/lesson.dart' show bctTalkWho;
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/voice_pack.dart';
 
 const _cast = {'ni', 'wangdan', 'liuxiaolu', 'suhaimi', 'zhengximo', 'aina', 'shiyou'};
-final _chapterTalk = RegExp(r'^h[1-6]-\d\d$');
+final _chapterTalk = RegExp(r'^(h[1-6]|b[ab])-\d\d$');
 
 List<Map<String, dynamic>> _talks() => [
   for (final t in json.decode(File('../content/speak/daily_talk.json').readAsStringSync()) as List)
@@ -130,7 +131,7 @@ void main() {
       map[p[0]] = p.sublist(1, 3);
     }
     final talks = _talks();
-    expect(talks.length, greaterThanOrEqualTo(192));
+    expect(talks.length, greaterThanOrEqualTo(208));
     for (final t in talks) {
       final id = t['id'] as String;
       expect(map[id], isNotNull, reason: '$id has no voice');
@@ -145,5 +146,7 @@ void main() {
       expect((t['turns'] as List).length, 4, reason: '$id: clips are named for turns 0..3 and the close as 4');
     }
     expect(map.keys.toSet(), talks.map((t) => t['id']).toSet());
+    // a BCT module shows the name of the one who is heard
+    expect(bctTalkWho, {for (final e in map.entries) if (e.key.startsWith('b')) e.key: e.value.first});
   });
 }

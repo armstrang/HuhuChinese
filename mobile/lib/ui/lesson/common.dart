@@ -44,7 +44,7 @@ bool lessonCanHear() => app.canSpeak() && app.ttsOK;
 
 /// a dialogue line can be heard: with the phone's voice, or its recording when the phone has no Mandarin voice
 bool lineCanHear(DLine d) =>
-    lessonCanHear() || app.canSpeak() && VoicePack.instance.has(d.talkId, d.turn, part: d.part);
+    lessonCanHear() || app.canSpeak() && d.voice.available;
 
 /// the microphone with the offline recognizer (Android); elsewhere answers are typed
 bool lessonCanTalk() => Native.I.isAndroid || app.canListen;
@@ -62,14 +62,32 @@ bool lessonCanShowItem(String kind, String claim, String chId) {
 }
 
 /// plays a dialogue line: the voice pack's recording when there is one, else the phone's voice
-Future<void> lessonSay(String zh, {String? py, String? talkId, int turn = 0, String part = 'zh', String clip = ''}) async {
+Future<void> lessonSay(String zh, {String? py, VoiceLine? voice, String clip = ''}) async {
   if (zh.isEmpty) return;
   final seq = ++_lessonSaySeq;
   if (clip.isNotEmpty && await VoicePack.instance.playClip(clip)) return;
   if (seq != _lessonSaySeq) return;
-  if (talkId != null && await VoicePack.instance.play(talkId, turn, part: part)) return;
+  if (voice != null && await voice.play()) return;
   if (seq != _lessonSaySeq) return;
   await speak(zh, pinyin: py);
+}
+
+/// a line of the chapter's dialogue with its own recording (the closing line and the lines with slots too)
+Future<void> sayLine(DLine d) => lessonSay(d.zh, py: d.py, voice: d.voice);
+
+/// the lines one after another, each in its own voice; anything else that is said, or [lessonStopAudio], ends it
+Future<void> sayLines(Iterable<DLine> lines) async {
+  lessonStopAudio();
+  var mine = _lessonSaySeq;
+  for (final d in lines) {
+    if (!lineCanHear(d)) continue;
+    final said = sayLine(d);
+    mine = _lessonSaySeq;
+    await said;
+    if (mine != _lessonSaySeq) return;
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (mine != _lessonSaySeq) return;
+  }
 }
 
 /// stops any active lesson TTS or voice-pack clip on exit

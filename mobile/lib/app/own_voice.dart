@@ -5,7 +5,6 @@ library;
 
 import 'lesson.dart';
 import 'native.dart';
-import 'voice_pack.dart';
 
 class OwnVoice {
   OwnVoice._();
@@ -52,7 +51,7 @@ Future<void> playBack(List<PlaybackLine> lines, Future<void> Function(DLine d) s
     if (stopped()) return;
     final own = p.own;
     if (own != null && await OwnVoice.instance.play(own)) continue;
-    if (!p.line.learner && await VoicePack.instance.play(p.line.talkId, p.line.turn, part: p.line.part)) continue;
+    if (!p.line.learner && await p.line.voice.play()) continue;
     if (stopped()) return;
     await say(p.line);
   }

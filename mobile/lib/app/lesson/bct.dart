@@ -21,6 +21,27 @@ Word bctLessonWord(BctW w) => Word(l: bctLevel(w.b), n: 0, u: 1, h: w.h, p: w.p,
   ..m.addAll(w.t)
   ..t.addAll(w.x ?? const {});
 
+/// who speaks the other part of each module's dialogue: the same as content/story/voices.tsv (`voice_pack_test`), so
+/// the name shown is the voice heard (a module has no hand-written block that would say it)
+const bctTalkWho = {
+  'ba-01': 'role:人事:f',
+  'ba-02': 'role:同事:m',
+  'ba-03': 'role:秘书:f',
+  'ba-04': 'role:客户:m',
+  'ba-05': 'role:客户:f',
+  'ba-06': 'role:会计:f',
+  'ba-07': 'role:同事:f',
+  'ba-08': 'role:代表:m',
+  'bb-01': 'role:人事经理:f',
+  'bb-02': 'role:销售经理:m',
+  'bb-03': 'role:市场经理:f',
+  'bb-04': 'role:厂长:m',
+  'bb-05': 'role:投资人:m',
+  'bb-06': 'role:顾问:f',
+  'bb-07': 'role:记者:f',
+  'bb-08': 'role:采购经理:m',
+};
+
 /// the module as a chapter: book A reads like HSK 2 (pieces to order), book B like HSK 4 (typed); its aids follow
 /// HSK 1–2 either way (`Lesson.isBct`)
 SyllabusChapter bctLessonChapter(BctModule m) => SyllabusChapter(

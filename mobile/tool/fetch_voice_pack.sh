@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# CI: put the recorded voices into mobile/android/voice_pack/src/main/assets/voice/ from two release assets, each
+# CI: put the recorded voices into mobile/android/voice_pack/src/main/assets/voice/ from three release assets, each
 # index.json + clips/*.webm (Opus mono WebM):
-#   voice-pack-v7.zip   the chapter dialogues (made by mobile/tool/make_voice.py --zip), clips <talkId>-<turn>-…
-#   shadow-pack-v1.zip  the Latihan bicara lines (content/shadow/shadow.json `clip`), clips sh<level>-<nn>-<line>
-# Both go into the one folder (clips side by side, index.json = both lists), so the APK carries them in its assets
+#   voice-pack-v8.zip   the chapter and BCT module dialogues (made by mobile/tool/make_voice.py --zip), clips <talkId>-<turn>-…
+#   shadow-pack-v2.zip  the Latihan bicara lines (content/shadow/shadow.json `clip`), clips sh<level>-<nn>-<line>
+#   mock-pack-v1.zip    the simulations' listening part (mobile/tool/make_mock_voice.py), clips x-<hash of the line>
+# All go into the one folder (clips side by side, index.json = the three lists), so the APK carries them in its assets
 # and the Play bundle in the one on-demand pack `voice_pack` (VoicePack.kt). Every zip must match its SHA-256 below,
 # so a replaced asset never reaches an APK unnoticed. A new pack = a new asset name and a new hash here, same commit.
 # Without VOICE_REQUIRED=1 (alpha and test builds) every problem ends in a warning and that pack is left out: the app
