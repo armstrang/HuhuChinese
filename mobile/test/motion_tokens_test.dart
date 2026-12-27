@@ -54,6 +54,15 @@ void main() {
     expect(bad, isEmpty, reason: 'use MD.tap/fast/base/step/slow/ceremony:\n${bad.join('\n')}');
   });
 
+  test('a scroll with motion(…) goes through scrollSoft (a zero duration jumps), and setState returns nothing', () {
+    final future = RegExp(r'setState\(\(\) => [^;]*(Future =|\bload[A-Z]\w*\()');
+    final bad = [
+      for (final (f, n, l) in _lines())
+        if (l.contains('.animateTo(') && l.contains('motion(') || future.hasMatch(l)) '$f:$n',
+    ];
+    expect(bad, isEmpty);
+  });
+
   test('no switcher cuts its old content at once', () {
     final bad = [
       for (final (f, n, l) in _lines())

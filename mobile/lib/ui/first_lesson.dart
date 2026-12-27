@@ -84,7 +84,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
   ScrollController _scroll = ScrollController();
   void _show() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted || !_scroll.hasClients || _scroll.positions.length != 1 || _scroll.position.maxScrollExtent < 1) return;
-    _scroll.animateTo(_scroll.position.maxScrollExtent, duration: motion(context, MD.base), curve: Curves.easeOutCubic);
+    scrollSoft(_scroll, _scroll.position.maxScrollExtent, motion(context, MD.base)); // (jumps with animations off)
   });
 
   FPage get page => pages[i];

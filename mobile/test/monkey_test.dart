@@ -138,7 +138,8 @@ Future<List<String>> walk(WidgetTester t, int seed, int n) async {
       if (k % 12 == 0) await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
     }
     await t.pumpWidget(const SizedBox());
-    await wait(10);
+    // (a theme picked in the last moment changes while the sun is down, then the sun comes up)
+    await wait(60);
     await t.pump(const Duration(seconds: 30));
   } finally {
     FlutterError.onError = old;

@@ -244,11 +244,7 @@ class HandScrollState extends State<HandScroll> {
     final most = c.position.maxScrollExtent;
     final to = math.max(math.min(c.offset, y - 96), y + 86 - view).clamp(0.0, most);
     if ((to - c.offset).abs() < 1) return;
-    if (motion(context, MD.slow) == Duration.zero) {
-      c.jumpTo(to);
-    } else {
-      c.animateTo(to, duration: motion(context, MD.slow), curve: Curves.easeOutCubic);
-    }
+    scrollSoft(c, to, motion(context, MD.slow));
   }
 
   @override

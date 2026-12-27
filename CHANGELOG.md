@@ -95,12 +95,13 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - One story per chapter, with lesson content brought in line with the HSK 2025 syllabus. Chapters and BCT modules you already finished stay finished.
 - Questions now use the whole screen: bigger answers within reach of your thumb, bigger pieces to put in order and a bigger listen button, in the quiz, cards, lessons, tests and simulations.
 - HSK 1 and BCT lessons now show the pinyin in the questions too: under the answers, the word tiles, the messages and the sentences to put in order. Names, countries and rare characters are read correctly instead of being left as characters in the pinyin line.
-- The first lessons ask only for words you have been shown. At HSK 1–2 you answer the surprise with word tiles, no Chinese keyboard needed, and names in the translations are in letters.
+- The first lessons ask only for words you have been shown. At HSK 1–2 you answer the surprise with word tiles, no Chinese keyboard needed, and you see what to say. A sentence built in another correct order counts as right. Names in the translations are in letters.
 - After an answer, the Next button always comes into view on small phones.
 - If a page ever fails, you see a short message with a way back to Home, and a start that fails can be tried again.
 - Fixed: swiping between tabs with quick or two-finger touches could leave the wrong page open.
 - Fixed: a double tap no longer counts twice, and tapping a sheet while it opens no longer freezes the screen.
 - Fixed: large text on small phones ran over the edge on word cards and in the first lessons; the "sound is off" note no longer covers the word.
+- Fixed: picking a theme colour and then light or dark quickly kept only the second choice.
 - Fixed: when a sentence holds the same word twice, taking one tile back now removes the one you tapped.
 
 ## v2.0.9

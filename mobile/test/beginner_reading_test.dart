@@ -87,6 +87,15 @@ void main() {
     expect(surprises, greaterThan(10));
   });
 
+  test('tiles: every order that says the same is right, a jumble is not', () {
+    expect(tileOrders('她是艾娜，我们是同学。'), containsAll(['她是艾娜我们是同学', '我们是同学她是艾娜']));
+    expect(tileOrders('她是艾娜，我们是同学。'), isNot(contains('我们是艾娜她是同学')));
+    expect(tileOrders('我会打，下午我们一起去吧。'), contains('我会打我们下午一起去吧'));
+    expect(tileOrders('我明天上课'), {'我明天上课', '明天我上课'});
+    expect(tileOrders('我家有四个人：爸爸、妈妈、哥哥和我。'), contains('我家有四个人妈妈爸爸哥哥和我'));
+    expect(tileOrders('我想坐出租车去'), {'我想坐出租车去'});
+  });
+
   testWidgets('a slot inside a sentence is small, at its start a capital; China stays China', (t) async {
     await _real(t);
     final bank = await t.runAsync(() => app.ensureDailyTalk()) as DailyBank;

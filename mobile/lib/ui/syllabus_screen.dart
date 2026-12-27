@@ -1043,7 +1043,11 @@ class _HskChapterPageState extends State<_HskChapterPage> {
               han: '你',
               title: t.meEdit(castLabel(app, 'ni')),
               onTap: () => openMeSheet(context).then((_) {
-                if (mounted) setState(() => _lessonFuture = loadLesson(app, ch.id));
+                if (mounted) {
+                  setState(() {
+                    _lessonFuture = loadLesson(app, ch.id);
+                  });
+                }
               }),
             ),
           ]),

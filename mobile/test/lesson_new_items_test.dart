@@ -108,9 +108,17 @@ void main() {
           // the example answer (nreply) says every keyword and is right
           final model = l.situation.model.zh;
           expect(model, isNotEmpty, reason: '${ch.id}: nreply');
-          expect(paham.isRight(s, text: model), isTrue, reason: ch.id);
-          // its keywords answer it
-          expect(paham.isRight(s, text: l.situation.kw.join()), isTrue, reason: ch.id);
+          if (lv <= 2) {
+            // HSK 1–2: built from tiles (27 Dec 2026), in any order that says the same
+            expect(s.pieces.length, greaterThan(1), reason: ch.id);
+            expect(paham.isRight(s, text: s.pieces.join()), isTrue, reason: ch.id);
+            expect(paham.isRight(s, text: s.pieces.first), isFalse, reason: ch.id);
+          } else {
+            expect(s.pieces, isEmpty, reason: ch.id);
+            expect(paham.isRight(s, text: model), isTrue, reason: ch.id);
+            // its keywords answer it
+            expect(paham.isRight(s, text: l.situation.kw.join()), isTrue, reason: ch.id);
+          }
           // 写 no longer asks the same moment again
           final rk = ChapterQuiz.stage(a, l, LStage.rangkai, seed: 3);
           expect(rk.items.where((x) => x.task == l.situation || x.sub == l.situation.prompt.zh), isEmpty, reason: ch.id);
@@ -220,9 +228,18 @@ void main() {
     expect(line(), findsOneWidget);
     expect(find.text(s.q.sub), findsOneWidget, reason: 'its meaning once, in the bubble');
     await _shot(t, 'surprise-heard');
-    await t.enterText(find.byType(TextField).first, s.rightOf(s.q));
-    await t.pump();
-    await _tapText(t, app.t.lsCheck);
+    // HSK 1: what to say is given, and it is built from tiles
+    expect(find.text(app.t.lsClaimIs(l.situation.model.trIn(app.lang))), findsOneWidget);
+    for (final piece in s.q.pieces) {
+      final f = find.descendant(
+        of: find.byType(PiecesBox),
+        matching: find.byWidgetPredicate((w) => w is Press && w.label == piece && w.onTap != null),
+      );
+      await t.ensureVisible(f.last);
+      await t.tap(f.last, warnIfMissed: false);
+      await t.pump(const Duration(milliseconds: 60));
+    }
+    await _pumps(t, 2);
     expect(s.ok, isTrue, reason: 'its words answer the surprise');
     // the example answer shows in the feedback
     expect(find.textContaining(l.situation.model.zh), findsWidgets);

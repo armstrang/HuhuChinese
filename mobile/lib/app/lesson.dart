@@ -27,7 +27,7 @@ export 'lesson/review_queue.dart';
 export 'lesson/data.dart';
 export 'lesson/grade.dart';
 export 'lesson/marks.dart';
-export 'lesson/reading.dart' show castPinyin;
+export 'lesson/reading.dart' show castPinyin, tileOrders;
 
 /// the steps' seals, in order (step 9 = the lesson is finished)
 const lessonSeals = ['景', '识', '仿', '法', '演', '写', '用', '验', '结'];

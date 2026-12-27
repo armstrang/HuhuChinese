@@ -226,3 +226,45 @@ class HanReader {
     return out;
   }
 }
+
+final _marks = RegExp(r'[，。？！：；\s]+');
+final _whoWhen = RegExp(
+  '^(我们|你们|他们|她们|我|你|他|她)((?:今天|明天|昨天|现在|每天|周末|早上|上午|中午|下午|晚上|(?:[一两二三四五六七八九十]+点半?))+)(.+)\$',
+);
+final _whenWho = RegExp(
+  '^((?:今天|明天|昨天|现在|每天|周末|早上|上午|中午|下午|晚上|(?:[一两二三四五六七八九十]+点半?))+)(我们|你们|他们|她们|我|你|他|她)(.+)\$',
+);
+
+List<List<String>> _mixes(List<String> xs) => xs.length < 2
+    ? [xs]
+    : [
+        for (var i = 0; i < xs.length; i++)
+          for (final rest in _mixes([...xs.take(i), ...xs.skip(i + 1)])) [xs[i], ...rest],
+      ];
+
+/// the orders the tiles of [zh] may be put in and still say it: its parts the other way round (我们是同学，她是艾娜),
+/// the time before or after the person (下午我们… / 我们下午…), the people of a list in any order
+Set<String> tileOrders(String zh) {
+  final parts = zh.split(_marks).where((p) => p.isNotEmpty).toList();
+  Set<String> one(String p) {
+    if (p.contains('、')) {
+      final xs = p.split('、');
+      final and = xs.last.indexOf('和');
+      final tail = and > 0 ? xs.last.substring(and) : '';
+      if (and > 0) xs[xs.length - 1] = xs.last.substring(0, and);
+      return xs.length > 4 ? {p.replaceAll('、', '')} : {for (final m in _mixes(xs)) '${m.join()}$tail'};
+    }
+    final m = _whoWhen.firstMatch(p) ?? _whenWho.firstMatch(p);
+    return {p, if (m != null) '${m[2]}${m[1]}${m[3]}'};
+  }
+
+  var out = <String>{};
+  for (final order in parts.length > 4 ? [parts] : _mixes(parts)) {
+    var made = {''};
+    for (final p in order) {
+      made = {for (final a in made) for (final b in one(p)) '$a$b'};
+    }
+    out = {...out, ...made};
+  }
+  return out;
+}

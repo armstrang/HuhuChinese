@@ -966,7 +966,8 @@ class ChapterQuiz {
     if (t.prompt.zh.isEmpty || t.kw.isEmpty || t.prompt.zh == l.reply.prompt.zh) return null;
     // HSK 1–2 and BCT build the answer from tiles, as in 写: a beginner has no Chinese keyboard on the phone yet
     final ps = writeTiles(l) ? LessonLex.of(a).pieces(t.model.zh) : const <String>[];
-    return QItem(QKind.surprise, ask: t.prompt.zh, sub: t.prompt.trIn(a.lang), say: t.prompt.zh, task: t, pieces: ps.length < 2 ? const [] : ps, q: 'f');
+    return QItem(QKind.surprise, ask: t.prompt.zh, sub: t.prompt.trIn(a.lang), say: t.prompt.zh, task: t,
+        pieces: ps.length < 2 ? const [] : ps, q: 'f');
   }
 
   /// picture items heard: HSK 1–3 up to 2, HSK 4–6 one (the content's own counts)
@@ -1119,7 +1120,9 @@ class ChapterQuiz {
     QKind.dict => q.dk != null && markPinyin(q.dk!, text).every((m) => m == SylMark.right),
     QKind.make => sameSentence(text, q.ok) ||
         (q.pieces.isNotEmpty ? text == q.whole : (l.pattern?.fits(text) ?? false) && text.runes.length >= 3),
-    _ when q.pieces.isNotEmpty => text == q.whole,
+    QKind.lines => text == q.whole,
+    _ when q.pieces.isNotEmpty =>
+      text == q.whole || tileOrders(q.kind == QKind.surprise ? q.task?.model.zh ?? q.whole : q.whole).contains(text),
     QKind.reply || QKind.surprise => q.task?.accepts(text) ?? false,
     QKind.picBuild => sameSentence(text, q.ok) || picBuildFits(text, q.claim, q.ask),
     QKind.shadow => false,

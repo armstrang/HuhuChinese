@@ -1280,6 +1280,10 @@ class StageScreenState extends State<StageScreen> {
               Text(q.ask, locale: askIsHan ? const Locale('zh', 'CN') : null, style: askIsHan ? han(q.ask) : latin(q.ask)),
             if ((q.kind == QKind.story || q.kind == QKind.gap) && _pyShown && askIsHan) Text(_py(q.ask), style: F.s(16, c: p.soft, h: 1.35)),
             ..._sub(context),
+            // built from tiles: what the answer says, once the other person has spoken (tiles alone would be a riddle)
+            if (q.kind == QKind.surprise && ok == null && q.pieces.isNotEmpty && (heard.contains(surpriseKey + i) || !lessonCanHear()))
+              if (q.task?.model.trIn(app.lang) case final say? when say.isNotEmpty)
+                Text(t.lsClaimIs(say), style: F.s(20, w: FontWeight.w700, c: p.fg, h: 1.35)),
             if (q.kind == QKind.fill)
               Bubble(
                 who: l.learner,

@@ -1065,8 +1065,14 @@ void eggTap(BuildContext context) {
 class ThemeSwatches extends StatelessWidget {
   const ThemeSwatches({super.key});
 
+  /// the theme picked while the sun is still setting: the next pick builds on it, or a colour and "dark" tapped quickly
+  /// one after the other would lose the colour
+  static String? _coming;
+  static String get chosen => sky.dip.moving ? _coming ?? app.theme : app.theme;
+
   static void pick(BuildContext context, String k) {
-    if (k == app.theme) return;
+    if (k == chosen) return;
+    _coming = k;
     Hx.tick();
     if (calmOf(context)) {
       app.setTheme(k);
@@ -1077,6 +1083,7 @@ class ThemeSwatches extends StatelessWidget {
       Spr.soft,
       done: () {
         app.setTheme(k);
+        _coming = null;
         sky.dip.to(0, Spr.bounce);
       },
     );
@@ -1088,7 +1095,10 @@ class ThemeSwatches extends StatelessWidget {
     final f = app.flat;
     final now = app.theme;
     final jade = themeJade(now), black = themeBlack(now), time = themeTime(now);
-    void to({bool? j, String? t, bool? b}) => pick(context, themeOf(jade: j ?? jade, time: t ?? time, black: b ?? black));
+    void to({bool? j, String? t, bool? b}) => pick(
+      context,
+      themeOf(jade: j ?? themeJade(chosen), time: t ?? themeTime(chosen), black: b ?? themeBlack(chosen)),
+    );
     const times = ['auto', 'light', 'dark'];
     Widget colour(bool j, String name) {
       final on = j == jade;
