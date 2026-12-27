@@ -101,6 +101,9 @@ OPUS_KBPS = 16
 ASR_SR = 16000
 MAX_SER = 0.2          # a clip reads back when at most a fifth of its syllables (pinyin without tones) are heard
                        # wrong; syllables, not characters, so a homophone the recogniser picks (冰/兵) is no error
+# below this the model puts a stray sound before or after a short line (书在哪儿 → 徐书在哪儿): a slower voice is
+# spoken at this speed and then stretched, its pitch kept
+SLOWEST = 0.95
 RETAKE_SPEEDS = (0.92, 1.06, 0.86, 1.12)  # factors on the voice's speed for the further takes
 
 # --- who speaks -------------------------------------------------------------------------------------------------
@@ -335,6 +338,8 @@ class Maker:
 
     def say(self, text, sid, speed, whole=False):
         np = self.np
+        if speed < SLOWEST:
+            return self._stretch(self.say(text, sid, SLOWEST, whole), speed / SLOWEST)
         parts = [text] if whole else [p for p in SENTENCE.findall(text) if p.strip()]
         out = []
         for i, p in enumerate(parts):
@@ -347,6 +352,12 @@ class Maker:
         x[:f] *= np.linspace(0, 1, f)
         x[-f:] *= np.linspace(1, 0, f)
         return x / max(1e-6, float(np.abs(x).max())) * PEAK
+
+    def _stretch(self, x, tempo):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-threads', '1', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i',
+                              '-', '-af', f'atempo={tempo:.4f}', '-f', 'f32le', '-'],
+                             input=x.astype(self.np.float32).tobytes(), check=True, capture_output=True).stdout
+        return self.np.frombuffer(raw, dtype=self.np.float32)
 
     def encode(self, x, path):
         import soundfile as sf
