@@ -12,8 +12,9 @@
 # Needs GH_TOKEN and GITHUB_REPOSITORY (set by Actions); VOICE_LOCAL=<dir> reads the zips from a folder instead.
 set -u
 PACKS=(
-  "voice-pack-v7.zip 760ef6b5b8c1c7a74ced8598a9616e930efd0d2b9a25d4da230c66a6a971ce6e Dialogue voices"
-  "shadow-pack-v1.zip f8ee2ea5c7d05aa429129c53d52e633e549b5e59aa6f1ec586435646333d1538 Latihan bicara voices"
+  "voice-pack-v8.zip e3599b5903e389e925c3c10ca88e2f106df8fd5bece1f59483b16b30c5eae79c Dialogue voices"
+  "shadow-pack-v2.zip b994586c146d0eec29d068581db42188f181587047058b7668cf3ff90fe26159 Latihan bicara voices"
+  "mock-pack-v1.zip 7defcc6468287db2f89958cd6d40c47189d32ecdd09276a5ecb2c64b63dbe1c4 Simulation voices"
 )
 DEST=mobile/android/voice_pack/src/main/assets/voice
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/stdout}

@@ -929,9 +929,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   its variant), a whole dialogue through `sayLines`. CI (`tool/fetch_voice_pack.sh`, SHA-256 of
   each zip checked; fails only with `VOICE_REQUIRED=1` in build-apk.yml) unpacks the three into one folder
   `mobile/android/voice_pack/src/main/assets/voice/` (gitignored; one `index.json` with all lists). Play (`XC_PLAY=1`
-  and the clips there): on-demand pack `:voice_pack` (≈31.6 MB), fetched quietly on an unmetered network when a
+  and the clips there): on-demand pack `:voice_pack` (≈50 MB), fetched quietly on an unmetered network when a
   dialogue or Latihan bicara screen first asks (`voiceIndex`); APK: in its own assets (`noCompress` webm, MediaPlayer
-  by fd; +31.6 MB, +6.8 MB over the v6 pack). Clips are named by place, not words: when dialogues change before a new
+  by fd; +50 MB: dialogues 17.5, Latihan bicara 6.4, simulations 26.2; it was 31.9 with v7). Clips are named by place, not words: when dialogues change before a new
   pack, `tool/make_voice_stale.py --base <commit> --pack <zip>` lists the clips to skip (used for v6, retired with v7:
   see its docstring). Dart: `VoicePack.instance.has/play/stop` (+ `variant`, `slow` = time-stretch, never pitch),
   `playClip(name)` for a Latihan bicara line (`shadow_talk.dart` `_say`; a review-queue line `sh…` + line number
