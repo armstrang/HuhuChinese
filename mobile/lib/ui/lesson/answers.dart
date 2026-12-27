@@ -349,13 +349,33 @@ class _QuoteState extends State<_Quote> {
   }
 }
 
+/// a Chinese text with its pinyin under it; [py] null or empty = the text alone
+class WithPy extends StatelessWidget {
+  final String? py;
+  final Widget child;
+  const WithPy(this.py, this.child, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final s = py ?? '';
+    if (s.isEmpty) return child;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [child, Text(s, style: F.s(14, w: FontWeight.w500, c: Th.of(context).p.soft, h: 1.3))],
+    );
+  }
+}
+
 /// the pieces of a sentence: tap them in order; the built sentence goes to [onDone] once all are placed
 class PiecesBox extends StatefulWidget {
   final List<String> pieces;
+
+  /// the pinyin of each piece, written under it (HSK 1: a beginner cannot read them yet)
+  final List<String>? py;
   final int seed;
   final void Function(String built) onDone;
   final bool enabled;
-  const PiecesBox({super.key, required this.pieces, required this.onDone, this.seed = 0, this.enabled = true});
+  const PiecesBox({super.key, required this.pieces, required this.onDone, this.py, this.seed = 0, this.enabled = true});
   @override
   State<PiecesBox> createState() => _PiecesBoxState();
 }
@@ -390,7 +410,7 @@ class _PiecesBoxState extends State<PiecesBox> {
       label: widget.pieces[k],
       child: Container(
         constraints: BoxConstraints(minHeight: big ? 60 : lessonTap, minWidth: big ? 60 : lessonTap),
-        padding: EdgeInsets.symmetric(horizontal: big ? 17 : 14),
+        padding: EdgeInsets.symmetric(horizontal: big ? 17 : 14, vertical: widget.py == null ? 0 : 6),
         decoration: BoxDecoration(
           color: placed ? Color.alphaBlend(th.acc.withValues(alpha: .14), p.cardC) : p.cardC,
           borderRadius: BorderRadius.circular(14),
@@ -400,7 +420,10 @@ class _PiecesBoxState extends State<PiecesBox> {
         child: Align(
           widthFactor: 1,
           heightFactor: 1,
-          child: Text(widget.pieces[k], style: F.s(big ? 25 : 20, family: F.hz, w: big ? FontWeight.w600 : FontWeight.w400, c: p.fg)),
+          child: WithPy(
+            widget.py?[k],
+            Text(widget.pieces[k], style: F.s(big ? 25 : 20, family: F.hz, w: big ? FontWeight.w600 : FontWeight.w400, c: p.fg)),
+          ),
         ),
       ),
     );
@@ -447,11 +470,14 @@ class _PiecesBoxState extends State<PiecesBox> {
 /// options to pick from; after the pick the right one turns green and a wrong pick red
 class Choices extends StatelessWidget {
   final List<String> opts;
+
+  /// the pinyin of each option, written under it (HSK 1)
+  final List<String>? py;
   final int ans;
   final int? picked;
   final bool hanzi;
   final void Function(int k) onPick;
-  const Choices({super.key, required this.opts, required this.ans, required this.picked, required this.onPick, this.hanzi = true});
+  const Choices({super.key, required this.opts, required this.ans, required this.picked, required this.onPick, this.py, this.hanzi = true});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
@@ -483,12 +509,15 @@ class Choices extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: AnsText(child: Text(
-                        opts[k],
-                        style: hanzi
-                            ? F.s(opts[k].runes.length > 12 ? 20 : 25, family: F.hz, w: FontWeight.w600, c: picked == null || k == ans || k == picked ? p.fg : p.soft, h: 1.3)
-                            : F.s(17, w: FontWeight.w600, c: picked == null || k == ans || k == picked ? p.fg : p.soft, h: 1.35),
-                      )),
+                      child: WithPy(
+                        py?[k],
+                        AnsText(child: Text(
+                          opts[k],
+                          style: hanzi
+                              ? F.s(opts[k].runes.length > 12 ? 20 : 25, family: F.hz, w: FontWeight.w600, c: picked == null || k == ans || k == picked ? p.fg : p.soft, h: 1.3)
+                              : F.s(17, w: FontWeight.w600, c: picked == null || k == ans || k == picked ? p.fg : p.soft, h: 1.35),
+                        )),
+                      ),
                     ),
                     if (picked != null && (k == ans || k == picked)) ...[
                       const SizedBox(width: 10),

@@ -481,7 +481,7 @@ class _RankPillars extends StatelessWidget {
 /// themselves: the level's solid words week by week (with the next two weeks dashed at the current pace and when
 /// 圆满 is expected), the simulations against the pass mark, and accuracy day by day
 class ProgressCard extends StatefulWidget {
-  const ProgressCard();
+  const ProgressCard({super.key});
   @override
   State<ProgressCard> createState() => _ProgressCardState();
 }

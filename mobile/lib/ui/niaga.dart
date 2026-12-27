@@ -142,6 +142,7 @@ class _NiagaAbacusState extends State<NiagaAbacus> with TickerProviderStateMixin
   }
 
   void _letGo(int i) {
+    if (_nudge[i].value == 0) return; // (a tap, nothing was pulled)
     springTo(_nudge[i], 0, Spr.bounce, calm: calmOf(context));
     if (app.note['sempoa'] != 1) {
       app.note['sempoa'] = 1;

@@ -242,8 +242,8 @@ class _EarState extends State<EarScreen> {
           const SizedBox(height: 14),
         ] else if (earMode == 0)
           ScoreHero(value: right, max: run!.length, verdict: d.outOf(run!.length), sub: t.earPassed(app.ear.passedUpTo(upTo), app.ear.total(upTo), 'HSK $upTo'))
-        else if (_head?.hero case final h?)
-          h,
+        else
+          ?_head?.hero,
         if (earMode != 0)
           body
         else if (ended)

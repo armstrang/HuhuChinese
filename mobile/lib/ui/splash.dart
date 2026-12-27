@@ -17,7 +17,6 @@ import 'package:flutter/scheduler.dart';
 import '../app/app.dart';
 import '../data/strokes.dart' show parseStrokeSvg;
 import 'flat.dart' show groundWave, horizon, ridge;
-import 'flat_pal.dart' show cream;
 import 'glass.dart';
 import 'motion.dart';
 import 'opening_strokes.dart';

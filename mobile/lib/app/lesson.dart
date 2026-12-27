@@ -15,6 +15,7 @@ import 'lesson/bct.dart';
 import 'lesson/data.dart';
 import 'lesson/marks.dart';
 import 'lesson/places.dart';
+import 'lesson/reading.dart';
 import 'me.dart';
 import 'shadow.dart';
 import 'syllabus.dart';
@@ -26,6 +27,7 @@ export 'lesson/review_queue.dart';
 export 'lesson/data.dart';
 export 'lesson/grade.dart';
 export 'lesson/marks.dart';
+export 'lesson/reading.dart' show castPinyin;
 
 /// the steps' seals, in order (step 9 = the lesson is finished)
 const lessonSeals = ['景', '识', '仿', '法', '演', '写', '用', '验', '结'];
@@ -368,6 +370,13 @@ class LessonLex {
         i += meName.length;
         continue;
       }
+      // a name is one piece, never 艾 | 娜
+      final name = castPinyin.keys.where((n) => s.startsWith(n, i)).firstOrNull;
+      if (name != null) {
+        out.add((name, null));
+        i += name.length;
+        continue;
+      }
       var n = math.min(maxLen, s.length - i);
       for (; n > 1; n--) {
         if (byHan.containsKey(s.substring(i, i + n))) break;
@@ -379,30 +388,36 @@ class LessonLex {
     return out;
   }
 
-  /// a reading of [s] from the word list (names and unknown characters stay as they are)
-  String pinyinOf(String s) {
-    final b = StringBuffer();
-    for (final (t, w) in cut(s)) {
-      if (w != null) {
-        if (b.isNotEmpty && !b.toString().endsWith(' ')) b.write(' ');
-        b.write(w.p);
-      } else if (mePy.isNotEmpty && t == meName) {
-        if (b.isNotEmpty && !b.toString().endsWith(' ')) b.write(' ');
-        b.write(mePy);
-      } else if (_han.hasMatch(t)) {
-        if (b.isNotEmpty && !b.toString().endsWith(' ')) b.write(' ');
-        b.write(t);
-      } else {
-        b.write(_punct[t] ?? t);
-        if (_punct.containsKey(t)) b.write(' ');
-      }
+  late final _reader = HanReader(byHan, maxLen);
+  (String, String)? get _own => mePy.isEmpty ? null : (meName, mePy);
+
+  /// a reading of [s] from the word list, a capital at its start; never a hanzi left in it (see [HanReader])
+  String pinyinOf(String s, {bool capital = true}) => HanReader.line(_reader.read(s, own: _own), capital: capital);
+
+  /// a Chinese sentence, not a word or a phrase among the options
+  static bool sentence(String s) => _han.hasMatch(s) && RegExp(r'[，。？！]').hasMatch(s);
+
+  /// the same for the pieces of one sentence, each as it is said there
+  List<String> pinyinOfPieces(List<String> pieces) => _reader.ofPieces(pieces, own: _own);
+
+  /// the cast's and the learner's names in a translation, in letters: a beginner cannot read "nama saya 小明"
+  /// (HSK 1–2, [namesInLetters]); a name inside a Chinese sentence stays
+  String lettersFor(String tr) {
+    if (!_han.hasMatch(tr)) return tr;
+    var out = tr;
+    for (final (zh, py) in [
+      for (final e in castPinyin.entries) (e.key, e.value),
+      for (final d in meDefaultName.values) d,
+      ?_own,
+    ]) {
+      if (!out.contains(zh)) continue;
+      out = out.replaceAll(RegExp('(?<![\\u4E00-\\u9FFF])$zh(?![\\u4E00-\\u9FFF])'), py);
     }
-    // a sentence starts with a capital, as the dialogues' own pinyin does
-    final out = b.toString().trim();
-    return out.isEmpty ? out : out[0].toUpperCase() + out.substring(1);
+    return out;
   }
 
-  static const _punct = {'，': ',', '。': '.', '？': '?', '！': '!', '、': ',', '：': ':', '；': ';'};
+  /// the levels whose translations write names in letters
+  static bool namesInLetters(int level) => level <= 2;
 
   /// [s] in 3–5 pieces to put in order (each piece whole words; punctuation dropped)
   List<String> pieces(String s, {int most = 5}) {
@@ -582,16 +597,17 @@ class LessonBuilder {
   static List<DLine> _lines(DailyScenario s, String lang, LessonLex lex) {
     final ses = DailySession(s, lang: lang, seed: 0);
     final out = <DLine>[];
+    String tr(String s0) => LessonLex.namesInLetters(s.level) ? lex.lettersFor(s0) : s0;
     for (var i = 0; i < s.turns.length; i++) {
       final t = s.turns[i];
       out.add(DLine(talkId: s.id, turn: i, part: 'zh', learner: false, zh: ses.fillZh(t.zh), py: ses.fillPy(t.py),
-          tr: ses.fillTr(t.trIn(lang))));
+          tr: tr(ses.fillTr(t.trIn(lang)))));
       final ex = ses.fillZh(t.sampleZh);
       out.add(DLine(talkId: s.id, turn: i, part: 'ex', learner: true, zh: ex, py: lex.pinyinOf(ex),
-          tr: ses.fillTr(t.sampleTrIn(lang)), accept: t.accept, kw: t.keywords));
+          tr: tr(ses.fillTr(t.sampleTrIn(lang))), accept: t.accept, kw: t.keywords));
     }
     out.add(DLine(talkId: s.id, turn: s.turns.length, part: 'close', learner: false, zh: ses.fillZh(s.closeZh),
-        py: ses.fillPy(s.closePy), tr: ses.fillTr(s.closeTrIn(lang))));
+        py: ses.fillPy(s.closePy), tr: tr(ses.fillTr(s.closeTrIn(lang)))));
     return out;
   }
 

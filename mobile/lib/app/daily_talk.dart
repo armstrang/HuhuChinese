@@ -278,8 +278,19 @@ class DailySession {
   }
 
   String fillZh(String s) => s.replaceAllMapped(_placeholderRe, (m) => variant[m.group(1)]?.zh ?? m.group(0)!);
-  String fillPy(String s) => s.replaceAllMapped(_placeholderRe, (m) => variant[m.group(1)]?.py ?? m.group(0)!);
-  String fillTr(String s) => s.replaceAllMapped(_placeholderRe, (m) => variant[m.group(1)]?.trIn(lang) ?? m.group(0)!);
+  String fillPy(String s) => _filled(s, (v) => _properNoun.hasMatch(v.zh) ? v.py : _low(v.py), (v) => v.py);
+  String fillTr(String s) => _filled(s, (v) => v.trIn(lang), (v) => v.trIn(lang));
+
+  /// a value in its place, with a capital only where a sentence starts ("Wǒ míngtiān…", "Besok pagi aku…")
+  String _filled(String s, String Function(DailyVariantVal v) inside, String Function(DailyVariantVal v) first) => s.replaceAllMapped(_placeholderRe, (m) {
+    final v = variant[m.group(1)];
+    if (v == null) return m.group(0)!;
+    return _sentenceStart.hasMatch(s.substring(0, m.start)) ? _up(first(v)) : inside(v);
+  });
+  static final _sentenceStart = RegExp(r'(^|[.?!]\s+)["“]?$');
+  static final _properNoun = RegExp('^(中国|汉语|英语|杭州|苏州|北京|上海|广州|深圳|印尼|泰国|越南)');
+  static String _up(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+  static String _low(String s) => s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
 
   /// which of the scenario's variants this session uses (null: none), as numbered in the voice clips
   int? get variantIx {

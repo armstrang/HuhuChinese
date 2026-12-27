@@ -167,7 +167,8 @@ class MockBank {
       final raw = await rootBundle.loadString('assets/data/mock.json');
       _cache = await offThread(() => parse(raw));
     } catch (_) {
-      _cache = const MockBank({});
+      // not kept: the next time the page opens it is read again (kept, no paper opened until the app was closed)
+      return const MockBank({});
     }
     return _cache!;
   }

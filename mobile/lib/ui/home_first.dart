@@ -11,7 +11,6 @@ import '../app/first_steps.dart';
 import '../app/syllabus.dart';
 import '../i18n/l10.dart' show L10;
 import 'calm_kit.dart';
-import 'flat_pal.dart' show cream;
 import 'glass.dart';
 import 'huhu_cub.dart';
 import 'icons.dart';

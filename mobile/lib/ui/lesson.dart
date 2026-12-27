@@ -65,7 +65,7 @@ Future<Lesson?> loadLesson(App a, String chapterId, {bool revisit = false}) asyn
   await Future.wait([
     a.ensureDailyTalk(),
     a.ensureGram(),
-    LessonBook.ensure(a.bundle, fill: Me.filler(a).fillTree),
+    LessonBook.ensure(a.bundle, fill: Me.filler(a).fillTree, names: LessonLex.of(a).lettersFor),
     if (isBctLesson(chapterId)) a.ensureBct(),
     // the short lines the 写 dictation takes
     Dikte.load(a.bundle),

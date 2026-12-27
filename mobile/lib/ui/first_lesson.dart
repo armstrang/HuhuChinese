@@ -726,7 +726,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
         children: [
           for (var k = 0; k < tiles.length; k++)
             Press(
-              onTap: done || k >= order.length ? null : () => setState(() => order.removeAt(k)),
+              onTap: done || k >= order.length ? null : _back(order[k]),
               scale: .96,
               label: k < order.length ? tiles[order[k]].$1 : '…',
               child: AnimatedContainer(
@@ -753,6 +753,9 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       ),
     );
   }
+
+  /// a placed tile goes back (by what it is, not by where it stood: the row may have changed since)
+  VoidCallback _back(int tile) => () => setState(() => order.remove(tile));
 
   Widget _pieces(FWord w, List<(String, String)> tiles) {
     final p = Th.pal(context);
@@ -1158,8 +1161,19 @@ class _HuhuSpeaks extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (c, bc) {
-      final small = bc.maxHeight < 250;
-      final bubble = hidden ? _Sound(playing: playing, onTap: onTap) : _Bubble(w: w, big: true, meaning: mean, sayPy: sayPy, onTap: onTap);
+      final ts = MediaQuery.textScalerOf(c).scale(1);
+      final small = bc.maxHeight < 250 + 110 * (ts - 1).clamp(0, 1);
+      // large text on a short phone: the bubble shrinks as a whole rather than running over the edge
+      Widget fit(double width, double height) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: math.max(0, height)),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: width),
+            child: hidden ? _Sound(playing: playing, onTap: onTap) : _Bubble(w: w, big: true, meaning: mean, sayPy: sayPy, onTap: onTap),
+          ),
+        ),
+      );
       final cub = FittedBox(
         fit: BoxFit.contain,
         alignment: Alignment.bottomCenter,
@@ -1167,11 +1181,11 @@ class _HuhuSpeaks extends StatelessWidget {
       );
       // little height: side by side
       if (small) {
-        return Row(children: [Expanded(flex: 2, child: cub), const SizedBox(width: 8), Flexible(flex: 3, child: Center(child: bubble))]);
+        return Row(children: [Expanded(flex: 2, child: cub), const SizedBox(width: 8), Flexible(flex: 3, child: Center(child: fit((bc.maxWidth - 8) * .6, bc.maxHeight)))]);
       }
       return Column(
         children: [
-          bubble,
+          fit(bc.maxWidth, bc.maxHeight - 17 - 48),
           CustomPaint(size: const Size(26, 13), painter: _TailP(Th.pal(context).surface, Th.pal(context).line)),
           const SizedBox(height: 4),
           Expanded(child: cub),

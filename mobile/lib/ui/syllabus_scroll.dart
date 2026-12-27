@@ -14,8 +14,6 @@ import 'package:flutter/material.dart';
 import '../app/syllabus.dart' show ChapterState;
 import '../app/syllabus_content.dart';
 import 'flat.dart';
-import 'flat_pal.dart';
-import 'flat_shapes.g.dart';
 import 'glass.dart';
 import 'theme.dart';
 

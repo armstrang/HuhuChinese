@@ -117,7 +117,7 @@ Commit conventions:
 
 ## 6. Automated tests
 
-- **Flutter tests:** 135 test files (2,053+ tests passing across 7 parallel CI shards, including `landscape_tabs_test.dart`,
+- **Flutter tests:** 146 test files (2,053+ tests passing across 7 parallel CI shards, including `landscape_tabs_test.dart`,
   `e2e_simulation_test.dart`, and `cast_guide_test.dart`) + `golden_core_test.dart` (43 reference screens vs branch
   `goldens-ref`, 0.1% pixel tolerance). Re-run `Refresh goldens` after intentional visual changes.
 - **Android pure-Kotlin logic script:** `mobile/tool/test_android_logic.sh` (`BackupInbox`, `DriveRotation`,

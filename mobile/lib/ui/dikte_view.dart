@@ -350,12 +350,12 @@ class _DikteState extends State<DikteView> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              for (var k = 0; k < _pick.length; k++)
+              for (final (at, k) in _pick.indexed)
                 piece(
-                  parts[_pick[k]],
-                  _checked ? null : () => setState(() => _pick.removeAt(k)),
+                  parts[k],
+                  _checked ? null : () => setState(() => _pick.remove(k)),
                   placed: true,
-                  ok: _placed == null ? null : _placed![k],
+                  ok: _placed == null ? null : _placed![at],
                 ),
             ],
           ),

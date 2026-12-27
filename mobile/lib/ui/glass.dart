@@ -507,6 +507,18 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
     }
   }
 
+  /// one tap per frame: on a phone that hangs for a moment the finger taps twice before the screen can answer, and the
+  /// second tap would meet the action of a state that is gone (an answer given twice, a word placed twice)
+  bool _spent = false;
+  void _tap() {
+    final f = widget.onTap;
+    if (_spent || f == null) return;
+    _spent = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _spent = false);
+    WidgetsBinding.instance.ensureVisualUpdate();
+    Hx.touch(f);
+  }
+
   void _up() {
     if (_s.value == 1 && !_s.isAnimating) return;
     springTo(_s, 1, Spr.pout, calm: _calm, eps: .0004);
@@ -554,9 +566,7 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
       onTapDown: on ? _down : null,
       onTapUp: on ? (_) => _up() : null,
       onTapCancel: on ? _up : null,
-      onTap: on
-          ? () => Hx.touch(widget.onTap!)
-          : null,
+      onTap: on ? _tap : null,
       onLongPress: widget.onLongPress,
       child: w,
     );
@@ -568,7 +578,7 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
       excludeSemantics: widget.label != null,
       // audit 15 Dec (round 8): a label leaves the child's nodes out, the GestureDetector's tap action with them, so
       // Switch Access and Voice Access found these buttons not clickable. The node carries the actions itself then.
-      onTap: on && widget.label != null ? () => Hx.touch(widget.onTap!) : null,
+      onTap: on && widget.label != null ? _tap : null,
       onLongPress: widget.label != null ? widget.onLongPress : null,
       child: w,
     );

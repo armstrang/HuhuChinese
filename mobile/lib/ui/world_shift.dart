@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/haptics.dart';
 import 'flat.dart' show groundWave;
-import 'flat_pal.dart' show cream;
 import 'flat_shapes.g.dart' show FI;
 import 'glass.dart';
 import 'motion.dart';

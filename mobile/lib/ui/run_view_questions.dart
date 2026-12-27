@@ -863,8 +863,8 @@ class _OrderState extends State<OrderPad> {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              for (var k = 0; k < _pick.length; k++)
-                piece(parts[_pick[k]], it.done ? null : () => setState(() => _pick.removeAt(k)), placed: true),
+              for (final k in _pick)
+                piece(parts[k], it.done ? null : () => setState(() => _pick.remove(k)), placed: true),
               if (done && end.isNotEmpty) Text(end, style: hz),
             ],
           ),

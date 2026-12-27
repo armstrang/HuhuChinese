@@ -3,36 +3,24 @@ import 'package:flutter/services.dart';
 
 import 'app/app.dart';
 import 'ui/shell.dart';
+import 'ui/trouble.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  useTroubleBox();
+  await _start();
+}
+
+Future<void> _start() async {
   try {
     app = await App.boot(lazyExtras: true);
   } catch (e, s) {
     debugPrint('boot failed: $e\n$s');
-    runApp(const BootFail());
+    // a file read half-way is not kept: the next try reads it again
+    rootBundle.clear();
+    runApp(const BootFail(retry: _start));
     return;
   }
   runApp(const XueCiApp());
-}
-
-/// the word list could not be loaded
-class BootFail extends StatelessWidget {
-  const BootFail({super.key});
-  @override
-  Widget build(BuildContext context) => const MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: Scaffold(
-      body: Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'Data kata gagal dimuat. Tutup aplikasi lalu buka lagi.\n\nThe word list could not be loaded. Close the app and open it again.',
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ),
-    ),
-  );
 }

@@ -551,11 +551,14 @@ class _SpeedBoxState extends State<SpeedBox> {
 /// the pattern's line in pieces with a gap before, between and after them: a tap on a gap puts the key word there
 class DropBox extends StatelessWidget {
   final List<String> pieces;
+
+  /// the pinyin of each piece, written under it (HSK 1)
+  final List<String>? py;
   final String word;
   final int? picked;
   final int right;
   final void Function(int gap) onPick;
-  const DropBox({super.key, required this.pieces, required this.word, required this.right, required this.onPick, this.picked});
+  const DropBox({super.key, this.py, required this.pieces, required this.word, required this.right, required this.onPick, this.picked});
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -596,7 +599,7 @@ class DropBox extends StatelessWidget {
         children: [
           for (var k = 0; k <= pieces.length; k++) ...[
             gap(k),
-            if (k < pieces.length) Text(pieces[k], style: F.s(21, family: F.hz, c: p.fg)),
+            if (k < pieces.length) WithPy(py?[k], Text(pieces[k], style: F.s(21, family: F.hz, c: p.fg))),
           ],
         ],
       ),

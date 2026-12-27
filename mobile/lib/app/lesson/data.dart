@@ -379,13 +379,14 @@ class LessonBook {
 
   /// reads lesson.json and story.json once; a missing or broken file gives nothing, never an error
   /// [fill] fills 你's tokens (`Me.fillTree`) before the blocks are read
-  static Future<LessonBook> ensure(AssetBundle bundle, {Object? Function(Object?)? fill}) {
+  /// [names] writes the cast's names in letters in the translations of HSK 1–2 ([LessonLex.lettersFor])
+  static Future<LessonBook> ensure(AssetBundle bundle, {Object? Function(Object?)? fill, String Function(String tr)? names}) {
     final c = cur;
     if (c != null) return Future.value(c);
     return _loading ??= () async {
       try {
         Object? f(Object? o) => fill == null ? o : fill(o);
-        final raw = f(await _read(bundle, 'assets/data/lesson.json'));
+        final raw = _lettered(f(await _read(bundle, 'assets/data/lesson.json')), names);
         final b = LessonBook(parseBlocks(raw), parseStories(f(await _read(bundle, 'assets/data/story.json'))), {
           for (final x in (raw is Map && raw['pics'] is List ? raw['pics'] as List : const [])) if (x is num) x.toInt(),
         });
@@ -395,6 +396,25 @@ class LessonBook {
         _loading = null;
       }
     }();
+  }
+
+  static Object? _lettered(Object? raw, String Function(String tr)? names) {
+    final ch = raw is Map ? raw['ch'] : null;
+    if (names == null || ch is! Map) return raw;
+    const langs = {'id', 'en', 'th', 'vi'};
+    Object? walk(Object? o, bool tr) => switch (o) {
+      String() => tr ? names(o) : o,
+      List() => [for (final x in o) walk(x, tr)],
+      Map() => {for (final e in o.entries) e.key: walk(e.value, tr || langs.contains(e.key))},
+      _ => o,
+    };
+    return {
+      ...raw as Map,
+      'ch': {
+        for (final e in ch.entries)
+          e.key: '${e.key}'.startsWith('h1-') || '${e.key}'.startsWith('h2-') ? walk(e.value, false) : e.value,
+      },
+    };
   }
 
   /// tests: forget what was loaded

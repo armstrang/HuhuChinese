@@ -433,7 +433,24 @@ class StageScreenState extends State<StageScreen> {
       picked = pick;
       text = s;
     });
+    _showNext();
   }
+
+  /// the way on after an answer, brought up when it stands under the edge of a short phone
+  // (one a question: the last one's button is still fading out when a quick thumb answers the next)
+  final _nextKeys = <(int, int), GlobalKey>{};
+  GlobalKey get _nextKey => _nextKeys[(tries, i)] ??= GlobalKey();
+  void _showNext() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final c = _nextKey.currentContext;
+    if (!mounted || c == null) return;
+    Scrollable.ensureVisible(
+      c,
+      alignment: 1,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      duration: motion(c, MD.base),
+      curve: Curves.easeOutCubic,
+    );
+  });
 
   /// a line of 仿 said: the first heard try grades its words (on the first try of the stage); the best one counts;
   /// a pass moves on by itself after a moment (not with TalkBack, which reads the score first)
@@ -760,6 +777,24 @@ class StageScreenState extends State<StageScreen> {
     },
     _ => (w) => lessonLooked(l, w),
   };
+
+  /// HSK 1 and BCT: every sentence of a question carries its pinyin, as the dialogue's lines do. The words' own questions
+  /// (识) keep the characters bare: there the character is what is asked.
+  bool get _pyShown => pyAid == Aid.always;
+  final _pyOf = <String, String>{};
+  String _py(String zh) => _pyShown ? _pyOf[zh] ??= l.lineOf(zh)?.py ?? LessonLex.of(app).pinyinOf(zh, capital: LessonLex.sentence(zh)) : '';
+
+  /// the pinyin of a question's options or pieces, null = without
+  List<String>? _pyEach(QItem x) {
+    if (!_pyShown) return null;
+    return switch (x.kind) {
+      QKind.pattern || QKind.order || QKind.make || QKind.drop || QKind.surprise || QKind.reply when x.pieces.isNotEmpty =>
+        LessonLex.of(app).pinyinOfPieces(x.pieces),
+      QKind.lines => [for (final z in x.pieces) _py(z)],
+      QKind.pattern || QKind.story || QKind.see || QKind.gap || QKind.fill || QKind.notice when x.opts.isNotEmpty => [for (final z in x.opts) _py(z)],
+      _ => null,
+    };
+  }
 
   /// the aid a question's second line is: the pinyin of a word (meaning questions), the meaning of a question
   /// (the story, a message); a missing character keeps its pinyin, which is the question's cue
@@ -1235,26 +1270,30 @@ class StageScreenState extends State<StageScreen> {
               Bubble(
                 who: q.task?.who ?? l.other,
                 zh: q.ask,
+                py: _py(q.ask),
                 tr: q.sub,
-                showPy: false,
                 showTr: _subAid(q) == Aid.always || shownTr.contains(i),
               )
             else if (q.kind == QKind.dict)
               Text(t.lsQRead, style: F.s(16, c: p.soft))
             else if (q.ask.isNotEmpty)
               Text(q.ask, locale: askIsHan ? const Locale('zh', 'CN') : null, style: askIsHan ? han(q.ask) : latin(q.ask)),
+            if ((q.kind == QKind.story || q.kind == QKind.gap) && _pyShown && askIsHan) Text(_py(q.ask), style: F.s(16, c: p.soft, h: 1.35)),
             ..._sub(context),
             if (q.kind == QKind.fill)
               Bubble(
                 who: l.learner,
                 zh: ok == null ? _blank(q.claim, q.w?.h ?? '') : q.claim,
+                py: ok == null && (q.w?.h ?? '').isNotEmpty
+                    ? _py(q.claim.replaceFirst(q.w!.h, '＿'))
+                    : _py(q.claim),
                 mine: true,
-                showPy: false,
                 showTr: false,
               ),
             if (q.kind == QKind.tf) ...[
               const SizedBox(height: 6),
               Text(t.lsClaimIs(q.claim), style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.4)),
+              if (_pyShown) Text(_py(q.claim), style: F.s(16, c: p.soft, h: 1.35)),
             ],
           ],
         ),
@@ -1290,6 +1329,7 @@ class StageScreenState extends State<StageScreen> {
         DropBox(
           key: ValueKey('s$tries-$i'),
           pieces: q.pieces,
+          py: _pyEach(q),
           word: q.ask,
           picked: ok == null ? null : picked,
           right: q.ans,
@@ -1307,6 +1347,7 @@ class StageScreenState extends State<StageScreen> {
         Choices(
           key: ValueKey('s$tries-$i'),
           opts: q.opts,
+          py: hanziOpts ? _pyEach(q) : null,
           ans: q.ans,
           picked: ok == null ? null : picked,
           hanzi: hanziOpts,
@@ -1316,6 +1357,7 @@ class StageScreenState extends State<StageScreen> {
         PiecesBox(
           key: ValueKey('s$tries-$i'),
           pieces: q.pieces,
+          py: _pyEach(q),
           seed: i + 1 + tries,
           enabled: ok == null,
           onDone: (x) => _answer(s: x),
@@ -1338,7 +1380,7 @@ class StageScreenState extends State<StageScreen> {
         // the room for what follows the answer is kept from the start: nothing on the page moves
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: 124 + 26 * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 1)),
-          child: ok == null ? Align(alignment: Alignment.bottomCenter, heightFactor: 1, child: _skip(context)) : _after(context),
+          child: ok == null ? Align(alignment: Alignment.bottomCenter, heightFactor: 1, child: _skip(context)) : KeyedSubtree(key: _nextKey, child: _after(context)),
         )
       else if (ok == null)
         _skip(context)
@@ -1369,11 +1411,12 @@ class StageScreenState extends State<StageScreen> {
             ok: ok!,
             title: ok! ? t.lsRight : t.lsRightIs,
             zh: ok! && q.open ? null : rightOf(q),
-            py: q.w != null && q.kind != QKind.tone ? q.w!.p : null,
-            tr: q.w != null ? app.m1(q.w!) : null,
+            // (a sentence put together is its own answer: not the one word it is kept for)
+            py: q.pieces.isNotEmpty ? (ok! ? null : _py(rightOf(q))) : (q.w != null && q.kind != QKind.tone ? q.w!.p : null),
+            tr: q.w != null && q.pieces.isEmpty ? app.m1(q.w!) : null,
             note: helped.contains(i) ? (ok! ? t.lsAidUsed : '${t.lsAidUsed} ${t.lsLater}') : (ok! ? null : t.lsLater),
           ),
-        LMain(label: t.lsNext, onTap: _next),
+        LMain(key: _nextKey, label: t.lsNext, onTap: _next),
       ],
     ];
   }
@@ -1470,8 +1513,8 @@ class StageScreenState extends State<StageScreen> {
           Bubble(
             who: q.task?.who ?? l.other,
             zh: q.ask,
+            py: _py(q.ask),
             tr: q.sub,
-            showPy: false,
             showTr: _subAid(q) == Aid.always || shownTr.contains(i),
           ),
         ],
@@ -1490,10 +1533,17 @@ class StageScreenState extends State<StageScreen> {
     // a surprise is heard first: nothing of it shows before its line was played
     if (q.kind == QKind.surprise && ok == null && lessonCanHear() && !heard.contains(surpriseKey + i)) return const [];
     // these show the line's second line in their own bubble or phone, so only the tap to open it comes here
-    final inBubble = q.kind == QKind.reply || q.kind == QKind.surprise || q.kind == QKind.msg;
+    final inBubble = q.kind == QKind.reply || q.kind == QKind.surprise || q.kind == QKind.msg || q.kind == QKind.tf || q.kind == QKind.fill;
     final text = Padding(
       padding: const EdgeInsets.only(top: 6),
-      child: Text(q.sub, style: F.s(17, c: p.soft, h: 1.35)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(q.sub, style: F.s(17, c: p.soft, h: 1.35)),
+          // (the message being answered)
+          if (_pyShown && LessonLex.sentence(q.sub)) Text(_py(q.sub), style: F.s(16, c: p.soft, h: 1.35)),
+        ],
+      ),
     );
     if (a == null) return inBubble ? const [] : [text];
     final isPy = q.kind == QKind.mean || q.kind == QKind.msg;

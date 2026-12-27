@@ -1,0 +1,105 @@
+// 27 Dec 2026, what a first-day learner meets: pinyin without hanzi in it, questions of words that were shown, answers
+// from tiles instead of a Chinese keyboard, names one can read, capitals where a sentence starts.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:xueci/app/app.dart';
+import 'package:xueci/app/chapter_quiz.dart';
+import 'package:xueci/app/daily_talk.dart';
+import 'package:xueci/app/lesson.dart';
+import 'package:xueci/app/syllabus.dart' show SyllabusEngine;
+import 'package:xueci/ui/lesson.dart' show loadLesson;
+
+import 'lesson_test.dart' show bootLesson;
+import 'screens_test.dart' show bootApp;
+
+final _han = RegExp(r'[\u4E00-\u9FFF]');
+
+Future<void> _real(WidgetTester t) async {
+  await t.runAsync(() async {
+    await bootLesson();
+    LessonBook.reset();
+    await loadLesson(app, 'h1-01');
+  });
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('the readings: names, countries, 一 and 不, words with two readings', (t) async {
+    await t.runAsync(() => bootApp({}));
+    final lex = LessonLex.of(app);
+    const want = {
+      '我是印尼人，你呢？': 'Wǒ shì Yìnní rén, nǐ ne?',
+      '她是艾娜。': 'Tā shì Ài Nà.',
+      '我没有书。': 'Wǒ méiyǒu shū.',
+      '我不去。我不吃。': 'Wǒ bú qù. Wǒ bù chī.',
+      '你有空吗？': 'Nǐ yǒu kòng ma?',
+      '十分钟': 'Shí fēnzhōng',
+      '你们几个人？': 'Nǐmen jǐ gè rén?',
+      '小刘不在。': 'Xiǎo Liú bú zài.',
+    };
+    want.forEach((zh, py) => expect(lex.pinyinOf(zh), py, reason: zh));
+    expect(lex.pinyinOfPieces(['不', '去']), ['bú', 'qù']);
+    expect(lex.pieces('她是艾娜，我们是同学。').any((p) => p == '娜'), isFalse);
+  });
+
+  testWidgets('no pinyin line of any chapter holds a hanzi', (t) async {
+    await _real(t);
+    var n = 0;
+    for (var lv = 1; lv <= 6; lv++) {
+      for (final ch in SyllabusEngine.chaptersFor(app, lv)) {
+        final l = LessonBuilder.build(app, ch)!;
+        for (final d in [...l.dialogue, ...l.shadowLines]) {
+          n++;
+          expect(d.py, isNot(matches(_han)), reason: '${ch.id} ${d.zh}');
+          expect(LessonLex.of(app).pinyinOf(d.zh), isNot(matches(_han)), reason: '${ch.id} ${d.zh}');
+        }
+        if (lv <= 2) {
+          for (final d in l.dialogue) {
+            for (final name in castPinyin.keys) {
+              expect(d.tr, isNot(contains(name)), reason: '${ch.id} ${d.tr}');
+            }
+          }
+        }
+      }
+    }
+    expect(n, greaterThan(1000));
+  });
+
+  testWidgets('HSK 1–2: the surprise is built from tiles; 识 asks only words that were shown', (t) async {
+    await _real(t);
+    var surprises = 0;
+    for (var lv = 1; lv <= 2; lv++) {
+      for (final ch in SyllabusEngine.chaptersFor(app, lv)) {
+        final l = LessonBuilder.build(app, ch)!;
+        for (final q in ChapterQuiz.stage(app, l, LStage.paham).items) {
+          if (q.kind != QKind.surprise) continue;
+          surprises++;
+          expect(q.pieces, isNotEmpty, reason: ch.id);
+        }
+        if (l.newWords.length < 3) continue;
+        for (final q in ChapterQuiz.stage(app, l, LStage.kata).items) {
+          for (final w in [...q.ws, ?q.w]) {
+            expect(l.newWords, contains(w), reason: '${ch.id} ${q.kind} ${w.h}');
+          }
+        }
+      }
+    }
+    expect(surprises, greaterThan(10));
+  });
+
+  testWidgets('a slot inside a sentence is small, at its start a capital; China stays China', (t) async {
+    await _real(t);
+    final bank = await t.runAsync(() => app.ensureDailyTalk()) as DailyBank;
+    final mid = RegExp(r'[^.?!"“:\s]\s+(Míngtiān|Jīntiān|Shàngwǔ|Xiàwǔ|Xīngqī)');
+    for (final s in bank.all) {
+      for (var v = 0; v < s.variants.length; v++) {
+        final ses = DailySession(s, seed: v);
+        for (final u in s.turns) {
+          expect(ses.fillPy(u.py), isNot(matches(mid)), reason: s.id);
+          final tr = ses.fillTr(u.trIn('id'));
+          expect(tr, isNot(matches(RegExp('^[a-z]'))), reason: '${s.id} $tr');
+        }
+      }
+    }
+  });
+}

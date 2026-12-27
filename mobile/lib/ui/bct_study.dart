@@ -884,7 +884,7 @@ class _BctStudyState extends State<BctStudyScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                FittedBox(
+                Flexible(child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     word.h,
@@ -897,7 +897,7 @@ class _BctStudyState extends State<BctStudyScreen> {
                       c: p.fg,
                     ),
                   ),
-                ),
+                )),
                 const SizedBox(height: 10),
                 Spk(
                   word.h,

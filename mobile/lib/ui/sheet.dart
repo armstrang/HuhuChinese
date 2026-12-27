@@ -2,7 +2,7 @@
 /// with a close button, the back button closes them.
 library;
 
-
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -154,10 +154,22 @@ class _SheetFrameState extends State<_SheetFrame> with SingleTickerProviderState
     if (_closing) return;
     final vh = v / _h;
     if (_y.value > .32 || vh > 1.4) {
-      _closing = true;
-      springTo(_y, 1.05, Spr.close, v: vh, calm: calmOf(context));
-      Navigator.of(context).maybePop();
-      return;
+      final route = ModalRoute.of(context);
+      // only its own page may be closed: with something open over it, it stays (27 Dec 2026: the sheet went down, the
+      // page over it was closed instead, and the sheet's empty route went on taking every touch)
+      if (route == null || route.isCurrent) {
+        _closing = true;
+        springTo(_y, 1.05, Spr.close, v: vh, calm: calmOf(context));
+        unawaited(
+          Navigator.of(context).maybePop().then((_) {
+            // it was asked to stay: up again, never an unseen sheet over the page
+            if (!mounted || route == null || !route.isCurrent) return;
+            _closing = false;
+            springTo(_y, 0, Spr.bounce, calm: calmOf(context));
+          }),
+        );
+        return;
+      }
     }
     springTo(_y, 0, Spr.bounce, v: vh, calm: calmOf(context));
   }
@@ -235,7 +247,10 @@ class _SheetFrameState extends State<_SheetFrame> with SingleTickerProviderState
           }
         },
         onVerticalDragEnd: (d) => _end(d.velocity.pixelsPerSecond.dy),
-        onVerticalDragCancel: () => _end(0),
+        // (a tap on something in the sheet calls this too, with no drag begun: on a sheet still rising it closed it)
+        onVerticalDragCancel: () {
+          if (_dragging) _end(0);
+        },
         child: box,
       );
     }

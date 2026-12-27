@@ -802,8 +802,8 @@ class _CardView extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                FittedBox(
-                  // large text on a phone lying down: one line that shrinks, never a word broken in two
+                // large text on a small phone or one lying down: one line that shrinks to the card's width and height
+                Flexible(child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                   d.h,
@@ -818,7 +818,7 @@ class _CardView extends StatelessWidget {
                   locale: const Locale('zh', 'CN'),
                   textScaler: TextScaler.linear(th.fsd),
                   ),
-                ),
+                )),
                 const SizedBox(height: 10),
                 Spk(
                   d.h,

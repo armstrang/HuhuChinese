@@ -144,6 +144,8 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   // a swipe between tab screens: the neighbour drawn beside the current one
   String? _nb;
   bool _paging = false;
+  // the swipe a glide belongs to: a screen opened meanwhile (a tab tapped, back) ends it
+  int _swipe = 0;
   // a page held by its left edge
   bool _edging = false;
   final _vt = VTrack();
@@ -331,6 +333,15 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       _top.reset();
       _snapSync();
       return;
+    }
+    // a swipe still under way or gliding gives way to the screen that was asked for. Left as it was, its neighbour
+    // could be the very screen now open: drawn twice, and kept as a still picture until the next move (27 Dec 2026)
+    _swipe++;
+    if (_nb != null || _drag.value != 0) {
+      _nb = null;
+      _drag.stop();
+      _drag.value = 0;
+      pagerPos.value = -1;
     }
     final calm = _calm;
     SealHop.take(); // (the flying seal is gone: it read as jitter)
@@ -544,15 +555,25 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     final ctl = springTo(_drag, target, Spr.glide, v: v, calm: calm);
     void tick() => pagerPos.value = i - _drag.value;
 
+    final swipe = _swipe;
     _drag.addListener(tick);
     ctl.whenCompleteOrCancel(() {
       _drag.removeListener(tick);
-      if (!mounted) return;
+      if (!mounted || swipe != _swipe) return;
       if (target != 0) {
         final to = roots[(i - target).round().clamp(0, roots.length - 1)];
         _paging = true;
         _drag.value = 0;
         app.go(to);
+        if (_paging) {
+          // (the app stayed where it was: the swipe is over all the same)
+          _paging = false;
+          setState(() => _nb = null);
+          blurLive.value = true;
+          _low.reset();
+          _top.reset();
+          _snapSync();
+        }
         if (to == 'soul' || to == 'bctstats') Hx.open();
       } else {
         setState(() => _nb = null);

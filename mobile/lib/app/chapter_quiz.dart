@@ -351,7 +351,11 @@ class ChapterQuiz {
   /// 识: each word once, the forms taking turns (hear it, its meaning, the word for a meaning, its tones, a
   /// missing character); new words first
   void _kata(bool canHear, [bool canSee = false]) {
-    final ws = [...l.newWords, ..._weak(l.core).where((w) => !l.newWords.contains(w))];
+    final all = [...l.newWords, ..._weak(l.core).where((w) => !l.newWords.contains(w))];
+    // only words the learner has seen: the ones this lesson has just shown, and those met before. A chapter has more
+    // core words than it shows, and the quick round asked a first-day learner for words nobody had taught
+    final seen = [for (final w in all) if (l.newWords.contains(w) || lessonLevelOf(a, w) > 0) w];
+    final ws = seen.length < 3 ? all : seen;
     // plan v10.4: a quick win first, the things of the chapter's place found in its picture
     final sc = canSee ? _scene() : null;
     if (sc != null) items.add(sc);
@@ -361,7 +365,8 @@ class ChapterQuiz {
     final m = _match(ws);
     if (m != null) items.add(m);
     final used = {for (final w in m?.ws ?? const <Word>[]) w.id};
-    final sp = _speed(ws.where((w) => !used.contains(w.id)).toList());
+    // (too few others: the paired ones come once more, quickly)
+    final sp = _speed([...ws.where((w) => !used.contains(w.id)), ...ws.where((w) => used.contains(w.id))]);
     final room = kataMost - (sp == null ? 0 : 1) + (sc == null ? 0 : 1);
     final forms = <QItem? Function(Word)>[(w) => _listen(w, canHear), _mean, _pinyin, _word, _tone, _char];
     var f = 0;
@@ -959,7 +964,9 @@ class ChapterQuiz {
   QItem? _surprise() {
     final t = l.situation;
     if (t.prompt.zh.isEmpty || t.kw.isEmpty || t.prompt.zh == l.reply.prompt.zh) return null;
-    return QItem(QKind.surprise, ask: t.prompt.zh, sub: t.prompt.trIn(a.lang), say: t.prompt.zh, task: t, q: 'f');
+    // HSK 1–2 and BCT build the answer from tiles, as in 写: a beginner has no Chinese keyboard on the phone yet
+    final ps = writeTiles(l) ? LessonLex.of(a).pieces(t.model.zh) : const <String>[];
+    return QItem(QKind.surprise, ask: t.prompt.zh, sub: t.prompt.trIn(a.lang), say: t.prompt.zh, task: t, pieces: ps.length < 2 ? const [] : ps, q: 'f');
   }
 
   /// picture items heard: HSK 1–3 up to 2, HSK 4–6 one (the content's own counts)

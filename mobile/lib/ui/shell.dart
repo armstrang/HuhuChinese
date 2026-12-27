@@ -810,7 +810,7 @@ class ToastHost extends StatelessWidget {
               : Padding(
                   key: ValueKey(v.id),
                   padding: top
-                      ? EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(c).top + (onSky ? 116 : (firstLesson ? 6 : 66)), 24, 0)
+                      ? EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(c).top + (firstLesson ? 6 : (onSky ? 116 : 66)), 24, 0)
                       : EdgeInsets.fromLTRB(
                           24,
                           0,

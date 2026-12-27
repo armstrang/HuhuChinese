@@ -240,7 +240,8 @@ class _RewardsState extends State<RewardsScreen> {
       return x == null ? 0 : x.$1 / x.$2;
     }
 
-    final open = rwDefs.where((d) => !got.containsKey(d.id) && share(d) > 0).toList()
+    // (one already reached is given on the way to Home; here it would say "0 more")
+    final open = rwDefs.where((d) => !got.containsKey(d.id) && share(d) > 0 && share(d) < 1).toList()
       ..sort((a, b) => share(b).compareTo(share(a)));
     // one target per kind of effort: of the word counts, and of the runs, only the next one
     String kind(RwDef d) => RegExp(r'^[wr]\d+$').hasMatch(d.id) ? d.id[0] : d.id;
