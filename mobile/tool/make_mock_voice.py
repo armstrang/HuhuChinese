@@ -100,17 +100,6 @@ def rows():
     return list(out.values()), errs
 
 
-DIGITS = '零幺二三四五六七八九'
-
-
-def spoken(text):
-    """codes as a person reads them: CA4108 → c a 四幺零八, room 805 → 八零五 (shorter numbers are read as numbers);
-    quotation marks are not said"""
-    text = re.sub(r'["“”]', '', text)
-    text = re.sub(r'\d{3,}', lambda m: ''.join(DIGITS[int(c)] for c in m.group(0)), text)
-    return re.sub(r'[A-Za-z]+', lambda m: ' '.join(m.group(0).lower()) + ' ', text)
-
-
 def generate(args, todo):
     os.makedirs(args.out, exist_ok=True)
     idx_path = os.path.join(args.out, 'index.json')
@@ -125,8 +114,8 @@ def generate(args, todo):
                 and os.path.exists(os.path.join(args.out, r['clip'] + '.webm')) \
                 and not (args.verify and old.get('ser', 0) > mv.MAX_SER and not old.get('remade')):
             continue
-        made = mk.make(r['clip'], spoken(r['zh']), who, args.out)
-        index[r['clip']] = dict(made, text=r['zh'], **({'remade': 1} if old and args.verify else {}))
+        made = mk.make(r['clip'], r['zh'], who, args.out)
+        index[r['clip']] = dict(made, **({'remade': 1} if old and args.verify else {}))
         done += 1
         if done % 20 == 0:
             mv.save_index(args.out, index)

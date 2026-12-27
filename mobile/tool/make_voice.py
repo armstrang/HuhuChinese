@@ -101,7 +101,7 @@ OPUS_KBPS = 16
 ASR_SR = 16000
 MAX_SER = 0.2          # a clip reads back when at most a fifth of its syllables (pinyin without tones) are heard
                        # wrong; syllables, not characters, so a homophone the recogniser picks (冰/兵) is no error
-RETAKE_SPEEDS = (0.92, 1.06)  # factors on the voice's speed for a second and third take
+RETAKE_SPEEDS = (0.92, 1.06, 0.86, 1.12)  # factors on the voice's speed for the further takes
 
 # --- who speaks -------------------------------------------------------------------------------------------------
 BOSS = re.compile(r'manager|director|boss|\blead\b|supervisor|landlord|owner|professor|investor|officer|police|'
@@ -292,6 +292,17 @@ def cer_list(a, b):
     return prev[-1] / len(a)
 
 
+DIGITS = '零幺二三四五六七八九'
+
+
+def spoken(text):
+    """codes as a person reads them: CA4108 → c a 四幺零八, room 805 → 八零五 (shorter numbers are read as numbers);
+    quotation marks are not said"""
+    text = re.sub(r'["“”]', '', text)
+    text = re.sub(r'\d{3,}', lambda m: ''.join(DIGITS[int(c)] for c in m.group(0)), text)
+    return re.sub(r'[A-Za-z]+', lambda m: ' '.join(m.group(0).lower()) + ' ', text)
+
+
 class Maker:
     def __init__(self, tts_dir, asr_dir, threads, masters=None):
         self.masters = masters
@@ -365,13 +376,13 @@ class Maker:
         sid, speed = voice_of(who)
         path = os.path.join(out, name + '.webm')
         takes = [(speed, False)] + [(speed * f, False) for f in RETAKE_SPEEDS] + [(speed, True)]
-        best = None
+        best, said = None, spoken(text)
         for n, (sp, whole) in enumerate(takes):
             tmp = path + f'.take{n}.webm'
-            x = self.say(text, sid, sp, whole)
+            x = self.say(said, sid, sp, whole)
             self.encode(x, tmp)
             heard, _ = self.hear(tmp) if self.asr else ('', 0)
-            e = ser(text, heard) if self.asr else 0.0
+            e = ser(said, heard) if self.asr else 0.0
             if best is None or e < best[0]:
                 if best:
                     os.remove(best[1])
@@ -387,7 +398,7 @@ class Maker:
         dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
                                     path], capture_output=True, text=True).stdout.strip() or 0)
         return {'text': text, 'voice': who, 'ms': round(dur * 1000), 'bytes': os.path.getsize(path),
-                'ser': round(best[0], 3), 'cer': round(cer(text, best[2]), 3), 'heard': best[2], 'take': best[3]}
+                'ser': round(best[0], 3), 'cer': round(cer(said, best[2]), 3), 'heard': best[2], 'take': best[3]}
 
 
 def generate(args, talks, vmap):
