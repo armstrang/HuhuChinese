@@ -365,10 +365,13 @@ PICS = {
     'man-teacher': lambda: r(0, 0, 100, 100, '#FDEBC3') + it('man-teacher-light', 50, 51, 92),
     'teacher': lambda: r(0, 0, 100, 100, '#FDEBC3') + it('woman-teacher-light', 50, 51, 92),
     'woman-teacher': lambda: r(0, 0, 100, 100, '#FDEBC3') + it('woman-teacher-light', 50, 51, 92),
+    # plain ground: in an office he would answer "where do you work" too
+    'man-office-worker': lambda: r(0, 0, 100, 100, '#FDEBC3') + it('man-office-worker-light', 50, 55, 88),
+    'student-man': lambda: r(0, 0, 100, 100, '#CDEBF8') + it('man-student-light', 50, 53, 88),
     'student': lambda: r(0, 0, 100, 100, '#CDEBF8') + it('woman-student-light', 50, 53, 88),
     'person-raising-hand': lambda: r(0, 0, 100, 100, '#FDEBC3') + it('person-raising-hand-light', 50, 55, 88),
     **{n: (lambda q=q: office() + it(q, 50, 55, 88)) for n, q in (
-        ('man-office-worker', 'man-office-worker-light'), ('woman-office-worker', 'woman-office-worker-light'), ('office-worker', 'man-office-worker-light'))},
+        ('woman-office-worker', 'woman-office-worker-light'), ('office-worker', 'man-office-worker-light'))},
     **{n: (lambda q=q: kitchen() + it(q, 40, 50, 72) + r(0, 82, 100, 18, '#7FB7B0') + r(0, 79, 100, 4, '#E9F2F1') + it('cooking', 73, 66, 38)) for n, q in (
         ('cook', 'woman-cook-light'), ('woman-cook', 'woman-cook-light'), ('man-cook', 'man-cook-light'))},
     'person-getting-haircut': lambda: r(0, 0, 100, 100, '#CFECE7') + it('woman-getting-haircut-light', 50, 54, 86),
