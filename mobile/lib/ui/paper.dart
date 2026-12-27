@@ -24,7 +24,6 @@ import 'icons.dart';
 import 'kit.dart';
 import 'sheet.dart' show openSheet;
 import 'theme.dart';
-import 'widgets.dart';
 import 'keyboard.dart';
 import 'live.dart' show lowRoom;
 
@@ -639,7 +638,7 @@ class _PaperState extends State<PaperScreen> {
     if (r == null) {
       return _frame(
         [Text(SpeakingCopy(app.lang).ppMissing, style: F.s(15, c: p.soft, h: 1.45))],
-        bottom: MainBtn(t.back, wide: true, onTap: () => app.go(app.backTarget())),
+        bottom: GoBtn(label: t.back, wide: true, onTap: () => app.go(app.backTarget())),
       );
     }
     final d = app.dna;
@@ -664,7 +663,7 @@ class _PaperState extends State<PaperScreen> {
         CalmList([
           for (final s in r.secs)
             CalmRow(han: _secZh(s.k).isEmpty ? '' : _secZh(s.k).characters.first, title: L10.text(t.partN[s.k]), sub: '${d.qs(s.n)}, ${d.mins((s.sec / 60).round())}'),
-        ], indent: true),
+        ]),
         const SizedBox(height: 14),
         if (noTts) _line(t.mkNoTts, warn: true),
         _line('${maxPlays >= paperPlaysFree ? t.ppPlaysFree : t.ppPlays(maxPlays)}${maxPlays > paperPlaysOfficial(L) ? ' ${t.ppPlaysEasy(paperPlaysOfficial(L))}' : ''}'),
@@ -765,12 +764,7 @@ class _PaperState extends State<PaperScreen> {
               ],
               Expanded(
                 flex: 3,
-                child: MainBtn(
-                  last ? (r.si + 1 < r.secs.length ? t.ppEndSec : t.ppEndAll) : t.ppNext,
-                  onTap: () => _go(1),
-                  wide: true,
-                  fit: true,
-                ),
+                child: GoBtn(label: last ? (r.si + 1 < r.secs.length ? t.ppEndSec : t.ppEndAll) : t.ppNext, wide: true, onTap: () => _go(1)),
               ),
             ],
           ),
@@ -1044,7 +1038,7 @@ class _PaperState extends State<PaperScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                 decoration: BoxDecoration(
                   color: got == o.a ? th.acc.withValues(alpha: .14) : p.cardC,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: got == o.a ? th.acc : p.line, width: got == o.a ? 1.6 : 1),
                 ),
                 child: Row(
@@ -1210,7 +1204,7 @@ class _PaperState extends State<PaperScreen> {
             padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
             decoration: BoxDecoration(
               color: on ? th.acc.withValues(alpha: .10) : p.cardC,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: on ? th.acc : p.line, width: on ? 1.6 : 1),
             ),
             child: Row(
@@ -1304,7 +1298,7 @@ class _PaperState extends State<PaperScreen> {
             padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
             decoration: BoxDecoration(
               color: no != null ? th.acc.withValues(alpha: .08) : p.cardC,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: no != null ? th.acc.withValues(alpha: .6) : p.line),
             ),
             child: Row(
@@ -1468,7 +1462,7 @@ class _PaperState extends State<PaperScreen> {
     final r = run!;
     final u = pg.u;
     Widget text(POpt o) => Paper(
-      radius: 16,
+      radius: 18,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1739,7 +1733,7 @@ class _PaperState extends State<PaperScreen> {
             margin: const EdgeInsets.only(bottom: 10),
             decoration: BoxDecoration(
               color: p.cardC,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: p.line),
             ),
             padding: const EdgeInsets.all(20),
@@ -1780,7 +1774,7 @@ class _PaperState extends State<PaperScreen> {
         ],
         Glass(
           inner: true,
-          radius: 16,
+          radius: 18,
           child: TextField(
             controller: _ctl(key),
             scrollPadding: fieldScrollPadding,
@@ -1823,7 +1817,7 @@ class _PaperState extends State<PaperScreen> {
             height: 170,
             decoration: BoxDecoration(
               color: p.cardC,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: p.line),
             ),
             padding: const EdgeInsets.all(22),
@@ -1845,7 +1839,7 @@ class _PaperState extends State<PaperScreen> {
         const SizedBox(height: 10),
         Glass(
           inner: true,
-          radius: 16,
+          radius: 18,
           child: TextField(
             controller: _ctl(key),
             scrollPadding: fieldScrollPadding,

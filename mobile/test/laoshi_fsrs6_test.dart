@@ -17,7 +17,6 @@ import 'package:xueci/data/store.dart';
 import 'package:xueci/data/words.dart';
 import 'package:xueci/engine/fsrs.dart' as fsrs;
 import 'package:xueci/engine/learn.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
@@ -133,7 +132,6 @@ void main() {
 
   group('LaoshiEngine logic & UI widget flow', () {
     setUpAll(() async {
-      noBlur = true;
       await loadFonts();
     });
 
@@ -227,7 +225,7 @@ void main() {
           for (final opt in cl.options) {
             final rx = LaoshiCounsel.prescribe(app, snap, topic.id, opt.id);
             for (final txt in [
-              cc.heroBtnTitle,
+              cc.sheetTitle,
               topic.title,
               topic.subtitle,
               cl.dataMirror,
@@ -292,18 +290,16 @@ void main() {
       }
       expect(find.text(cc.sheetTitle), findsOneWidget);
 
-      await t.tap(find.text(cc.trackLesson));
-      for (var i = 0; i < 8; i++) {
-        await t.pump(const Duration(milliseconds: 40));
-      }
+      await t.ensureVisible(find.text('Bingung nada & bunyi Mandarin'));
+      await t.pump(const Duration(milliseconds: 100));
       await t.tap(find.text('Bingung nada & bunyi Mandarin'));
-      for (var i = 0; i < 8; i++) {
+      for (var i = 0; i < 16; i++) {
         await t.pump(const Duration(milliseconds: 40));
       }
       expect(find.text(cc.dataHeading), findsOneWidget);
 
       await t.tap(find.text('Nada 2/3 tertukar atau bingung perubahan nada (seperti 你好, 不是, 一个)'));
-      for (var i = 0; i < 8; i++) {
+      for (var i = 0; i < 16; i++) {
         await t.pump(const Duration(milliseconds: 40));
       }
       expect(find.text(cc.langCultureHeading), findsOneWidget);

@@ -134,6 +134,47 @@ class _HillsUnder {
   }
 }
 
+/// words that stand on the painting outside a question's page (a first lesson, a card's quick check, the page about the
+/// microphone): the hills step down under them. Words that stand on the paper already leave the hills where they are
+class HillsUnder extends SingleChildRenderObjectWidget {
+  const HillsUnder({super.key, required Widget super.child});
+  @override
+  RenderObject createRenderObject(BuildContext context) => _UnderBox(_HillsUnder.of(context));
+  @override
+  void updateRenderObject(BuildContext context, covariant RenderObject renderObject) => (renderObject as _UnderBox)
+    ..under = _HillsUnder.of(context)
+    .._tell();
+}
+
+class _UnderBox extends RenderProxyBox {
+  _HillsUnder under;
+  _UnderBox(this.under);
+
+  /// how far the wave's edge hangs under the place where the paper begins
+  static const _wave = 20.0;
+
+  void _tell() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!attached || !hasSize) return;
+      final top = localToGlobal(Offset.zero).dy;
+      if (top >= SkyPainter.footOf(under.page, ask: true) + _wave) return _HillsUnder.leave(this);
+      under.place(this, top + size.height);
+    });
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    _tell();
+  }
+
+  @override
+  void detach() {
+    _HillsUnder.leave(this);
+    super.detach();
+  }
+}
+
 class _Ask extends MultiChildRenderObjectWidget {
   final double room;
   final bool near;
@@ -216,7 +257,6 @@ class _RenderAsk extends _Two {
     b.layout(BoxConstraints(minWidth: w, maxWidth: w, maxHeight: AskPage._open + left), parentUsesSize: true);
     final ah = a.size.height, bh = b.size.height;
     final h = math.max(_room, ah + bh);
-    size = constraints.constrain(Size(w, h));
     size = constraints.constrain(Size(w, h));
     final free = h - ah - bh;
     if (_together case final g? when free > g) {

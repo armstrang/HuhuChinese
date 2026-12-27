@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/me.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/kit.dart';
 import 'package:xueci/ui/me_setup.dart';
 import 'package:xueci/ui/settings.dart' show openTour;
@@ -21,7 +20,6 @@ Future<void> _settle(WidgetTester t, [int n = 12]) async {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     splashOn = false;
     await loadFonts();
   });

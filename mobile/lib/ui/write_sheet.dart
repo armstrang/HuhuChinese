@@ -7,7 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'motion.dart' show calmOf;
+import 'motion.dart' show MD, calmOf;
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../data/strokes.dart';
@@ -17,6 +17,7 @@ import 'glass.dart';
 import 'live.dart' show lowRoom;
 import 'icons.dart';
 import 'theme.dart';
+import 'widgets.dart' show textFits;
 import 'word_ui.dart';
 
 final _hanziRe = RegExp(r'[\u3400-\u9FFF\uF900-\uFAFF]');
@@ -487,7 +488,7 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
                       },
                     ),
                   );
-    List<Widget> foot(StrokeChar sc) => [
+    List<Widget> status(StrokeChar sc) => [
                   const SizedBox(height: 10),
                   Semantics(
                     liveRegion: true,
@@ -499,7 +500,7 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
                           : t.wrStep(_doneStrokes + 1, sc.count),
                       textAlign: TextAlign.center,
                       style: F.s(
-                        13.5,
+                        16,
                         w: FontWeight.w700,
                         c: doneAll
                             ? p.good
@@ -509,38 +510,12 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _ToolBtn(
-                          icon: _playing ? I.pause : I.play,
-                          label: t.wrPlay,
-                          active: _playing,
-                          onTap: _togglePlay,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _ToolBtn(
-                          icon: I.eyeOff,
-                          label: t.wrOutline,
-                          active: _showOutline,
-                          onTap: () => setState(() => _showOutline = !_showOutline),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _ToolBtn(
-                          icon: I.replay,
-                          label: t.wrClear,
-                          active: false,
-                          onTap: _resetChar,
-                        ),
-                      ),
-                    ],
-                  ),
     ];
+    final tools = _Tools([
+      (_playing ? I.pause : I.play, t.wrPlay, _playing, _togglePlay),
+      (_showOutline ? I.eye : I.eyeOff, t.wrOutline, _showOutline, () => setState(() => _showOutline = !_showOutline)),
+      (I.replay, t.wrClear, false, _resetChar),
+    ]);
     return Scaffold(
       backgroundColor: p.bg,
       body: Column(
@@ -548,7 +523,7 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
           children: [
             // the scenery of every other page, the word as its title
             SceneTop(
-              side: ScenePage.sideOf(context),
+              side: low ? 20 : ScenePage.sideOf(context),
               gap: 36,
               head: Capsule(
                 title: '${t.wrTitle} · ${widget.hanzi}',
@@ -563,45 +538,54 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
                 ],
               ),
             ),
+            // the square in the middle of the room, its tools at rest under the thumb
             Expanded(
-              child: SingleChildScrollView(
-                physics: _drawing ? const NeverScrollableScrollPhysics() : null,
-                padding: EdgeInsets.fromLTRB(20, 6, 20, 20 + bottom),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (!low) ...tabs,
-                    if (_loading)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 64),
-                        child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))),
-                      )
-                    else if (sc == null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 48),
-                        child: Text(t.wrNone, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
-                      )
-                    else ...[
-                      if (low)
-                        Row(
-                          children: [
-                            Expanded(child: canvas(sc)),
-                            const SizedBox(width: 20),
-                            Expanded(child: Column(mainAxisSize: MainAxisSize.min, children: [...tabs, ...foot(sc)])),
-                          ],
-                        )
-                      else ...[
-                        canvas(sc),
-                        ...foot(sc),
+              child: LayoutBuilder(
+                builder: (context, room) => SingleChildScrollView(
+                  physics: _drawing ? const NeverScrollableScrollPhysics() : null,
+                  padding: EdgeInsets.fromLTRB(20, 6, 20, low ? 20 + bottom : 10),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: low ? 0 : math.max(0, room.maxHeight - 16)),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (!low) ...tabs,
+                        if (_loading)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 64),
+                            child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))),
+                          )
+                        else if (sc == null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 48),
+                            child: Text(t.wrNone, textAlign: TextAlign.center, style: F.s(16, c: p.soft)),
+                          )
+                        else if (low)
+                          Row(
+                            children: [
+                              Expanded(child: canvas(sc)),
+                              const SizedBox(width: 20),
+                              Expanded(child: Column(mainAxisSize: MainAxisSize.min, children: [...tabs, ...status(sc), const SizedBox(height: 14), tools])),
+                            ],
+                          )
+                        else ...[
+                          canvas(sc),
+                          ...status(sc),
+                        ],
                       ],
-                ],
-              ],
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ),
+            if (!low && !_loading && sc != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(math.max(20, (mq.size.width - 640) / 2), 4, math.max(20, (mq.size.width - 640) / 2), 14 + bottom),
+                child: tools,
+              ),
+          ],
         ),
-      ],
-    ),
     );
   }
 }
@@ -624,7 +608,7 @@ class _CharTab extends StatelessWidget {
       selected: active,
       label: char,
       child: Container(
-        constraints: const BoxConstraints(minWidth: 46, minHeight: 44),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
@@ -650,47 +634,61 @@ class _CharTab extends StatelessWidget {
   }
 }
 
-class _ToolBtn extends StatelessWidget {
-  final Ic icon;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-  const _ToolBtn({required this.icon, required this.label, required this.active, required this.onTap});
+/// the three tools in one row: the icon beside its word, or over it when a word is too long for its third (nothing is
+/// ever cut)
+class _Tools extends StatelessWidget {
+  final List<(Ic, String, bool, VoidCallback)> items;
+  const _Tools(this.items);
 
   @override
   Widget build(BuildContext context) {
-    final th = Th.of(context);
-    final p = th.p;
-    final fg = active ? p.onPick : p.fg;
-    return Press(
-      onTap: onTap,
-      scale: .95,
-      selected: active,
-      label: label,
-      child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
-          color: active ? p.pick : p.cardC,
-          border: Border.all(color: active ? p.pick : p.line),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon2(icon, size: 16, color: fg),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: F.s(14, w: FontWeight.w700, c: fg),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final p = Th.pal(context);
+    final st = F.s(15, w: FontWeight.w700, h: 1.2);
+    return LayoutBuilder(
+      builder: (c, b) {
+        final w = (b.maxWidth - 8 * (items.length - 1)) / items.length;
+        final tall = items.any((x) => !textFits(c, x.$2, st, w - 16 - 2 - 18 - 6 - 1));
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, (icon, label, on, tap)) in items.indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: Press(
+                    onTap: tap,
+                    scale: .95,
+                    selected: on,
+                    label: label,
+                    child: AnimatedContainer(
+                      duration: motion(c, MD.fast),
+                      constraints: BoxConstraints(minHeight: tall ? 64 : 52),
+                      padding: EdgeInsets.symmetric(horizontal: tall ? 6 : 8, vertical: 8),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(tall ? 18 : 26),
+                        color: on ? p.pick : p.cardC,
+                        border: Border.all(color: on ? p.pick : p.line),
+                      ),
+                      child: Flex(
+                        direction: tall ? Axis.vertical : Axis.horizontal,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon2(icon, size: tall ? 20 : 18, color: on ? p.onPick : p.fg),
+                          SizedBox(width: tall ? 0 : 6, height: tall ? 4 : 0),
+                          if (tall)
+                            Text(label, textAlign: TextAlign.center, style: st.copyWith(color: on ? p.onPick : p.fg))
+                          else
+                            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: st.copyWith(color: on ? p.onPick : p.fg))),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -735,7 +733,7 @@ class _TianZiGePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width;
-    final rrect = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(22));
+    final rrect = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(18));
 
     // Paper surface
     canvas.drawRRect(rrect, Paint()..color = p.cardC);

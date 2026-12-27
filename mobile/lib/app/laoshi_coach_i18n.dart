@@ -85,7 +85,6 @@ class CoachCopy {
   String get bctHead => _t('Ini latihan kerjamu hari ini.', 'Here is your work practice for today.', 'นี่คือแบบฝึกภาษาทำงานของวันนี้', 'Đây là bài luyện công việc hôm nay.');
 
   // ---- the advice of today: what, and why
-  String get adviceToday => _t('Saran hari ini', 'Advice for today', 'คำแนะนำวันนี้', 'Lời khuyên hôm nay');
 
   /// what the first piece of advice is about, inside a sentence
   String? _focus(CoachPart x) => switch (x.kind) {
@@ -198,7 +197,6 @@ class CoachCopy {
   String start(int n) => _t('Mulai latihan $n menit', 'Start $n minutes', 'เริ่มฝึก $n นาที', 'Bắt đầu $n phút');
   String tellApart(String a, String b) =>
       _t('Bedakan $a dan $b', 'Tell $a from $b', 'แยก $a กับ $b', 'Phân biệt $a và $b');
-  String get whyCause => _t('Kesalahan yang paling sering', 'Your most frequent mistake', 'ข้อผิดพลาดที่พบบ่อยที่สุด', 'Lỗi hay gặp nhất');
   String get whyOther => _t('Dengan cara lain dari kemarin', 'In another way this time', 'ใช้วิธีใหม่ในครั้งนี้', 'Lần này theo cách khác');
   String review(int n) => _t('Ulang $n kata', n == 1 ? 'Review 1 word' : 'Review $n words', 'ทบทวน $n คำ', 'Ôn $n từ');
   String get whyDue => _t('Sudah waktunya diulang', 'Their time has come', 'ถึงเวลาทบทวนแล้ว', 'Đã đến lúc ôn');
@@ -219,7 +217,6 @@ class CoachCopy {
     6 => _t('Sabtu', 'Saturday', 'วันเสาร์', 'Thứ Bảy'),
     _ => _t('Minggu', 'Sunday', 'วันอาทิตย์', 'Chủ nhật'),
   };
-  String get easyT => _t('Ulang 5 kata yang masih kamu ingat', 'Review 5 words you still know', 'ทบทวน 5 คำที่ยังจำได้', 'Ôn 5 từ bạn vẫn nhớ');
   String get easyWhy => _t('Tanpa kata baru', 'No new words', 'ไม่มีคำใหม่', 'Không có từ mới');
   String goOn(String chapter) => _t('Lanjut $chapter', 'Go on with $chapter', 'เรียนต่อ $chapter', 'Học tiếp $chapter');
   String get whyLesson => _t('Pelajaran di Peta Bab', 'Your lesson on the Chapter Map', 'บทเรียนในแผนที่บท', 'Bài học trên Bản đồ bài');
@@ -228,7 +225,6 @@ class CoachCopy {
   String get usual => _t('Porsi biasa', 'As usual', 'แบบปกติ', 'Như thường');
   String get lighter => _t('Lagi lelah, buat lebih ringan', 'Tired today, make it lighter', 'วันนี้เหนื่อย ขอเบาลง', 'Hôm nay mệt, cho nhẹ hơn');
   String get normal => _t('Aku kuat, kembali ke porsi biasa', 'I am fine, back to the usual', 'ไหวอยู่ กลับไปแบบปกติ', 'Mình ổn, trở lại như thường');
-  String get placeT => _t('Tes penempatan', 'Placement test', 'แบบทดสอบวัดระดับ', 'Bài kiểm tra xếp lớp');
 
   // ---- ask, results, the rest
   String get ask => _t('Tanya Huhu Laoshi', 'Ask Huhu Laoshi', 'ถามเหล่าซือ', 'Hỏi Laoshi');
@@ -236,7 +232,6 @@ class CoachCopy {
   String qReady(int l) => _t('Siap HSK $l?', 'Ready for HSK $l?', 'พร้อม HSK $l ไหม?', 'Sẵn sàng HSK $l?');
   String get qFive => _t('Kalau cuma 5 menit sehari?', 'What if I have 5 minutes a day?', 'ถ้ามีแค่วันละ 5 นาที?', 'Nếu chỉ có 5 phút mỗi ngày?');
   String get qMore => _t('Lainnya', 'More', 'อื่นๆ', 'Khác');
-  String get qMock => _t('Coba simulasi ujian', 'Try a mock exam', 'ลองข้อสอบจำลอง', 'Thử đề mô phỏng');
   String get follow => _t('Pertanyaan lanjutan', 'More questions', 'คำถามต่อ', 'Câu hỏi tiếp');
   String get otherTrouble => _t('Kendala lain', 'Something else', 'ปัญหาอื่น', 'Vấn đề khác');
   String get resultT => _t('Hasil saranku', 'What my advice did', 'ผลจากคำแนะนำ', 'Kết quả lời khuyên');
@@ -247,11 +242,9 @@ class CoachCopy {
     '${causeName(c)}: từ $a% lên $b% đúng',
   );
   String get mirrorT => _t('Cermin belajar', 'Study mirror', 'กระจกการเรียน', 'Gương học tập');
-  String get mirrorD => _t('Bagian yang kuat dan yang lemah', 'What is strong and what is weak', 'ส่วนที่แข็งและส่วนที่อ่อน', 'Phần mạnh và phần yếu');
   String get wordsT => _t('Kata yang sering salah', 'Words you often miss', 'คำที่ผิดบ่อย', 'Từ hay sai');
   String get wordsD => _t('Kenapa tertukar dan cara melatihnya', 'Why they get mixed up and how to train them', 'ทำไมถึงสับสนและวิธีฝึก', 'Vì sao nhầm và cách luyện');
   String get toolsT => _t('Alat latihan', 'Practice tools', 'เครื่องมือฝึก', 'Công cụ luyện tập');
-  String toolsD(int n, int all) => _t('$all fitur aplikasi, $n sudah dicoba', '$all features, $n tried', '$all ฟีเจอร์ ลองแล้ว $n', '$all tính năng, đã thử $n');
 
   // ---- the proof
   String get proofT => _t('Bukti dari jawabanmu', 'Proof from your answers', 'หลักฐานจากคำตอบของคุณ', 'Bằng chứng từ câu trả lời');
@@ -311,23 +304,13 @@ class CoachCopy {
             : (days != null && days >= 14
                   ? _t('Belum, tapi masih sempat.', 'Not yet, but there is time.', 'ยังไม่พร้อม แต่ยังมีเวลา', 'Chưa, nhưng vẫn còn kịp.')
                   : _t('Belum. Masih ada yang tertinggal.', 'Not yet. Something lags behind.', 'ยังไม่พร้อม ยังมีส่วนที่ตามไม่ทัน', 'Chưa. Vẫn còn phần bị tụt.')));
-  String examIn(int d) => _t('Ujianmu $d hari lagi.', d == 1 ? 'Your exam is tomorrow.' : 'Your exam is in $d days.', 'อีก $d วันสอบ', 'Còn $d ngày nữa là thi.');
   String behind(List<String> s) => _t(
     'Yang tertinggal: ${s.join(', ').toLowerCase()}.',
     'Behind: ${s.join(', ').toLowerCase()}.',
     'ส่วนที่ยังตามไม่ทัน: ${s.join(', ')}',
     'Phần còn tụt: ${s.join(', ').toLowerCase()}.',
   );
-  String readyNote(int l) => _t(
-    'Berapa persen kata HSK $l yang kamu kuasai. Garis tegak: 60%, batas aman.',
-    'The share of HSK $l words you hold. Upright line: 60%, the safe mark.',
-    'สัดส่วนคำ HSK $l ที่คุณจำได้ เส้นตั้ง: 60% คือระดับปลอดภัย',
-    'Tỉ lệ từ HSK $l bạn nắm được. Vạch đứng: 60%, mức an toàn.',
-  );
   String get adviceT => _t('Saranku untuk 3 hari', 'My advice for 3 days', 'คำแนะนำสำหรับ 3 วัน', 'Lời khuyên cho 3 ngày');
-  String get advListen => _t('Tambah latihan dengar di latihan harianmu.', 'Add listening to your daily practice.', 'เพิ่มการฝึกฟังในแบบฝึกประจำวัน', 'Thêm luyện nghe vào bài luyện hằng ngày.');
-  String get advWrite => _t('Ulangan harianmu ditanya dari arti ke hanzi.', 'Your reviews ask from the meaning to the character.', 'การทบทวนจะถามจากความหมายไปหาตัวอักษร', 'Các câu ôn sẽ hỏi từ nghĩa sang chữ Hán.');
-  String get advExam => _t('Tutup latihan harianmu dengan soal ujian.', 'Close your daily practice with exam tasks.', 'ปิดท้ายแบบฝึกประจำวันด้วยข้อสอบ', 'Kết thúc bài luyện mỗi ngày bằng câu hỏi thi.');
   String get advCalm => _t('Berhenti dulu dengan kata baru. Ulang yang ada sampai ringan lagi.', 'Pause new words. Review what you have until it feels light again.', 'หยุดคำใหม่ก่อน ทบทวนคำเดิมจนรู้สึกเบาขึ้น', 'Tạm dừng từ mới. Ôn những từ đã có cho đến khi thấy nhẹ.');
   String get use => _t('Pakai saran ini', 'Use this advice', 'ใช้คำแนะนำนี้', 'Dùng lời khuyên này');
   String get used => _t('Latihanmu sudah kuubah', 'I have changed your practice', 'ปรับแบบฝึกให้แล้ว', 'Mình đã đổi bài luyện của bạn');

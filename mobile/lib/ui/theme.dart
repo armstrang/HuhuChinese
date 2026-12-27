@@ -16,15 +16,6 @@ export 'sky_pal.dart';
 Color _c(int v) => Color(v);
 Color _w(double a) => Color.fromRGBO(255, 255, 255, a);
 
-class Rad {
-  static const sm = 14.0;
-  static const md = 18.0;
-  static const lg = 24.0;
-  static const xl = 28.0;
-  static const sheet = 24.0;
-  static const pill = 999.0;
-}
-
 class Pal {
   static const sealRedA = Color(0xFFD9432F);
   static const sealRedB = Color(0xFFB3261E);
@@ -43,7 +34,6 @@ class Pal {
   final Color gEdge;
   final Color warm;
   final Color cardC; // the content cards' colour (One UI)
-  final List<BoxShadow> drop;
   // the glass material (Galaxy-style milky glass + Liquid Glass rims): panels on the background, elements inside a
   // panel, floating frosted layers; each with a soft white glow inside its edge and a bright rim
   final Color glassA, glassB; // panel fill, top-left → bottom-right
@@ -55,7 +45,6 @@ class Pal {
   // the aurora behind everything: the realm/level tone, a warm and a cool light
   final double auroraTone;
   final Color auroraWarm, auroraCool;
-  final List<BoxShadow> dropIn; // the small shadow of an element inside a panel
   final SkyPal sky; // v14: the painted world of this theme
   final String key; // the theme's key (light = pagi, dark = malam, black, sore, giok, giokm)
   final Pal? paper; // set on the ink-on-the-painting variant ([skyInk]): the palette for paper inside it
@@ -91,7 +80,6 @@ class Pal {
     required this.gEdge,
     required this.warm,
     required this.cardC,
-    required this.drop,
     required this.glassA,
     required this.glassB,
     required this.innerA,
@@ -104,7 +92,6 @@ class Pal {
     required this.auroraTone,
     required this.auroraWarm,
     required this.auroraCool,
-    required this.dropIn,
     this.sky = SkyPal.pagi,
     this.key = 'light',
     this.paper,
@@ -145,7 +132,6 @@ class Pal {
     gEdge: gEdge,
     warm: warm,
     cardC: cardC ?? this.cardC,
-    drop: drop,
     glassA: glassA,
     glassB: glassB,
     innerA: innerA,
@@ -158,7 +144,6 @@ class Pal {
     auroraTone: auroraTone,
     auroraWarm: auroraWarm,
     auroraCool: auroraCool,
-    dropIn: dropIn,
     sky: sky ?? this.sky,
     key: key,
     paper: paper ?? this.paper,
@@ -231,8 +216,12 @@ class Pal {
   Color get pick => isGround ? cream : sky.ground;
   Color get onPick => isGround ? sky.ground : cream;
 
+  /// a button that waits (nothing typed, nothing picked yet): a plain fill and quiet words that can still be read; its
+  /// colour comes when it can be pressed
+  Color get waitBg => isGround ? const Color(0x24FFFFFF) : fgA(dark ? .10 : .07);
+  Color get waitFg => isGround ? const Color(0xC2FFFFFF) : soft;
+
   bool get dark => brightness == Brightness.dark;
-  Color get bctAccent => gold;
 
   /// the colour of an HSK level (1–9)
   Color l(int level) => lv[(level.clamp(1, 9)) - 1];
@@ -301,10 +290,6 @@ class Pal {
     gEdge: _w(.45),
     warm: const Color.fromRGBO(255, 190, 140, .26),
     cardC: const Color(0xffffffff),
-    drop: const [
-      BoxShadow(color: Color.fromRGBO(60, 40, 90, .20), offset: Offset(0, 18), blurRadius: 40, spreadRadius: -14),
-      BoxShadow(color: Color.fromRGBO(60, 40, 90, .06), offset: Offset(0, 2), blurRadius: 6, spreadRadius: -2),
-    ],
     glassA: _w(.28),
     glassB: _w(.14),
     innerA: _w(.38),
@@ -317,9 +302,6 @@ class Pal {
     auroraTone: .62,
     auroraWarm: const Color.fromRGBO(255, 132, 84, .66),
     auroraCool: const Color.fromRGBO(120, 128, 255, .55),
-    dropIn: const [
-      BoxShadow(color: Color.fromRGBO(60, 40, 90, .10), offset: Offset(0, 6), blurRadius: 16, spreadRadius: -6),
-    ],
   );
 
   static final _baseDark = Pal(
@@ -355,9 +337,6 @@ class Pal {
     gEdge: _w(.07),
     warm: _c(0xffebc277).withValues(alpha: .12),
     cardC: const Color(0xff2a2d35),
-    drop: const [
-      BoxShadow(color: Color.fromRGBO(0, 0, 0, .55), offset: Offset(0, 20), blurRadius: 44, spreadRadius: -16),
-    ],
     glassA: _w(.075),
     glassB: _w(.035),
     innerA: _w(.06),
@@ -370,9 +349,6 @@ class Pal {
     auroraTone: .42,
     auroraWarm: const Color.fromRGBO(200, 90, 60, .30),
     auroraCool: const Color.fromRGBO(110, 80, 220, .42),
-    dropIn: const [
-      BoxShadow(color: Color.fromRGBO(0, 0, 0, .35), offset: Offset(0, 6), blurRadius: 16, spreadRadius: -8),
-    ],
   );
 
   static final _baseBlack = Pal(
@@ -406,9 +382,6 @@ class Pal {
     gEdge: _w(.06),
     warm: _c(0xffebc277).withValues(alpha: .10),
     cardC: const Color(0xff141417),
-    drop: const [
-      BoxShadow(color: Color.fromRGBO(0, 0, 0, .9), offset: Offset(0, 20), blurRadius: 40, spreadRadius: -18),
-    ],
     glassA: _w(.085),
     glassB: _w(.035),
     innerA: _w(.06),
@@ -421,7 +394,6 @@ class Pal {
     auroraTone: .4,
     auroraWarm: const Color.fromRGBO(200, 90, 60, .26),
     auroraCool: const Color.fromRGBO(110, 80, 220, .38),
-    dropIn: const [],
   );
 
   /// a v14 theme: the page, paper and ink of [s] over the level, tone and element colours of [base]
@@ -473,7 +445,6 @@ class Pal {
       warm: base.warm,
       cardC: card,
       // flat paper: a hairline, no shadow (Josh, 26 Dec 2026)
-      drop: const [],
       glassA: s.band,
       glassB: s.band,
       innerA: track,
@@ -486,8 +457,7 @@ class Pal {
       auroraTone: base.auroraTone,
       auroraWarm: base.auroraWarm,
       auroraCool: base.auroraCool,
-      dropIn: const [],
-      sky: s,
+        sky: s,
       key: key,
     );
   }

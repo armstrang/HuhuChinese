@@ -6,7 +6,6 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/home14.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/splash.dart' show splashOn;
@@ -17,7 +16,6 @@ final film = Platform.environment['FILM'] != null;
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     splashOn = false;
     await loadFonts();
   });

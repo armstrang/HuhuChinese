@@ -6,11 +6,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
+import 'package:xueci/ui/kit.dart' show Tonal;
 import 'package:xueci/app/lesson.dart';
-import 'package:xueci/ui/glass.dart' show noBlur;
 import 'package:xueci/ui/lesson.dart' show lessonNineSteps;
 import 'package:xueci/ui/lesson/answers.dart';
-import 'package:xueci/ui/lesson/common.dart' show LSecond;
 import 'package:xueci/ui/lesson/scene_step.dart';
 import 'package:xueci/ui/lesson/words_step.dart';
 import 'package:xueci/ui/shell.dart' show XueCiApp;
@@ -56,7 +55,6 @@ Future<void> _leave(WidgetTester t) async {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     // the lesson's steps of v2.0.6 (the revisit still uses them; the stages share the same step switch)
     lessonNineSteps = true;
     await loadFonts();
@@ -122,7 +120,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     await t.pump(const Duration(milliseconds: 700));
     final skip = find.text(app.t.lsSkipNow);
-    t.widget<LSecond>(find.ancestor(of: skip, matching: find.byType(LSecond))).onTap!();
+    t.widget<Tonal>(find.ancestor(of: skip, matching: find.byType(Tonal))).onTap!();
   }
 
   bool ownLayer(WidgetTester t) => t

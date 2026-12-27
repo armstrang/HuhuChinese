@@ -24,7 +24,7 @@ import 'live.dart';
 import 'practice_kit.dart';
 import 'theme.dart';
 import 'tone_pairs_view.dart';
-import 'word_ui.dart' show speak;
+import 'word_ui.dart' show askTts, speak;
 
 /// the mode shown: 0 sound-alike words, 1 Tone Pairs, 2 Dictation (kept while the app runs, not stored)
 int earMode = 0;
@@ -208,10 +208,14 @@ class _EarState extends State<EarScreen> {
     });
     final ear = app.ear;
     final own = ear.own().where((x) => !ear.isPassed(x.key)).length;
-    final VoidCallback? start = earMode != 0
+    // no Mandarin voice on the phone: the button leads there instead of standing still
+    final mute = !ended && !app.canSpeak();
+    final VoidCallback? start = mute
+        ? () => askTts(context)
+        : earMode != 0
         ? _head?.onStart
         : (!ear.loading && app.canSpeak() && ear.due(upTo).isNotEmpty ? _start : null);
-    final label = earMode != 0 ? _head?.start ?? t.earGo : (ended ? t.earAgain : t.earGo);
+    final label = mute ? d.installVoice : earMode != 0 ? _head?.start ?? t.earGo : (ended ? t.earAgain : t.earGo);
     return CalmPage(
       title: t.earT,
       controller: _scroll,
@@ -238,18 +242,18 @@ class _EarState extends State<EarScreen> {
             ),
             PickRow(han: '声', title: t.earModeTone, sub: d.toneRow, on: earMode == 1, onTap: () => mode(1)),
             PickRow(han: '写', title: t.earModeDk, sub: d.dkRow, on: earMode == 2, onTap: () => mode(2)),
-          ], indent: true),
+          ]),
           const SizedBox(height: 14),
         ] else if (earMode == 0)
           ScoreHero(value: right, max: run!.length, verdict: d.outOf(run!.length), sub: t.earPassed(app.ear.passedUpTo(upTo), app.ear.total(upTo), 'HSK $upTo'))
-        else if (_head?.hero case final h?)
-          h,
+        else
+          ?_head?.hero,
         if (earMode != 0)
           body
         else if (ended)
           body
         else if (!app.canSpeak())
-          QuietLine(t.earNoTts, color: Th.of(context).p.bad)
+          QuietLine(t.earNoTts)
         else if (!ear.loading && ear.due(upTo).isEmpty)
           QuietLine(t.earNone)
         else ...[
@@ -288,7 +292,7 @@ class _EarState extends State<EarScreen> {
             // both words are told apart by their sound: the pinyin and meaning come with the answer
             if (done && q.form != 2) ...[
               Text(d.p, style: F.s(16, w: FontWeight.w700, c: p.fg)),
-              Text(app.m1(d), maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.soft)),
+              Text(app.m1(d), maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.soft, h: 1.25)),
             ],
           ],
         ),
@@ -330,19 +334,7 @@ class _EarState extends State<EarScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // what it was, over the buttons; the sound can be had again (Josh, 23 Dec 2026, mock s2)
-                  Semantics(
-                    liveRegion: true,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(picked == ans ? t.earRight : t.earWrong, style: F.s(18, w: FontWeight.w800, c: picked == ans ? p.good : p.bad)),
-                          if (picked != ans) Text(app.dna.heardWas(_heard(q)), style: F.s(16, c: p.fg, h: 1.35)),
-                        ],
-                      ),
-                    ),
-                  ),
+                  HearVerdict(ok: picked == ans, note: picked != ans ? app.dna.heardWas(_heard(q)) : null),
                   const SizedBox(height: 14),
                   Row(
                     children: [

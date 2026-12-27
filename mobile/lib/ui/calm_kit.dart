@@ -16,9 +16,10 @@ import 'icons.dart';
 import 'kit.dart';
 import 'live.dart' show lowRoom;
 import 'sky.dart' show sky;
+import 'stage.dart' show NoPager;
 import 'theme.dart';
 import 'toast_floor.dart';
-import 'widgets.dart' show textFits;
+import 'widgets.dart' show asDrawn, textFits, textWidth;
 
 /// Huhu in his round window
 class HuhuFace extends StatelessWidget {
@@ -72,7 +73,7 @@ class Ground extends StatelessWidget implements GroundPart {
     if (p.isGround) return child;
     return Container(
       padding: padding,
-      decoration: BoxDecoration(color: p.sky.ground, borderRadius: BorderRadius.circular(22)),
+      decoration: BoxDecoration(color: p.sky.ground, borderRadius: BorderRadius.circular(24)),
       child: GroundZone(child: child),
     );
   }
@@ -236,38 +237,17 @@ class ScenePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     final sd = side ?? sideOf(context);
+    final rows = CalmH.lead(children);
     if (ground != null && lowRoom(context)) {
       final mq = MediaQuery.of(context);
-      final left = (mq.size.width * .5).roundToDouble();
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: left,
-            child: ColoredBox(
-              color: p.sky.ground,
-              child: MediaQuery(
-                data: mq.copyWith(size: Size(left, mq.size.height), padding: mq.padding.copyWith(right: 0)),
-                child: SingleChildScrollView(
-                  child: SceneTop(head: head, ground: ground, gap: 16, side: 14 + mq.padding.left, paper: false),
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: ColoredBox(
-              color: p.bg,
-              child: MediaQuery(
-                data: mq.copyWith(size: Size(mq.size.width - left, mq.size.height), padding: mq.padding.copyWith(left: 0)),
-                child: SingleChildScrollView(
-                  controller: controller,
-                  padding: EdgeInsets.fromLTRB(14, mq.padding.top + 14, 14 + mq.padding.right, mq.padding.bottom + 16),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-                ),
-              ),
-            ),
-          ),
-        ],
+      return LowHalves(
+        head: head,
+        ground: ground!,
+        paper: SingleChildScrollView(
+          controller: controller,
+          padding: EdgeInsets.fromLTRB(14, mq.padding.top + 14, 14 + mq.padding.right, mq.padding.bottom + 16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+        ),
       );
     }
     return LayoutBuilder(
@@ -286,7 +266,7 @@ class ScenePage extends StatelessWidget {
                   padding: EdgeInsets.fromLTRB(sd, 0, sd, end),
                   child: Transform.translate(
                     offset: Offset(0, ground == null ? 0 : -10),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
                   ),
                 ),
               ],
@@ -294,6 +274,44 @@ class ScenePage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// a page with a ground on a phone lying down: the scenery and the ground at the left, the paper at the right
+class LowHalves extends StatelessWidget {
+  final Widget head, ground, paper;
+  const LowHalves({super.key, required this.head, required this.ground, required this.paper});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    final mq = MediaQuery.of(context);
+    final left = (mq.size.width * .5).roundToDouble();
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          width: left,
+          child: ColoredBox(
+            color: p.sky.ground,
+            child: MediaQuery(
+              data: mq.copyWith(size: Size(left, mq.size.height), padding: mq.padding.copyWith(right: 0)),
+              child: SingleChildScrollView(
+                child: SceneTop(head: head, ground: ground, gap: 16, side: 14 + mq.padding.left, paper: false),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ColoredBox(
+            color: p.bg,
+            child: MediaQuery(
+              data: mq.copyWith(size: Size(mq.size.width - left, mq.size.height), padding: mq.padding.copyWith(left: 0)),
+              child: paper,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -328,9 +346,7 @@ class TwoBtn extends StatelessWidget {
       return textFits(context, label, F.s(17, w: FontWeight.w700), w - 9 - side - 48);
     }
 
-    final tp = TextPainter(text: TextSpan(text: s2, style: st), maxLines: 1, textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout();
-    final own = tp.width + lead;
-    tp.dispose();
+    final own = textWidth(context, s2, st) + lead;
     final fits = own <= math.min(w * .36, 150) && both(own);
     if (!fits && !keep) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [main, QuietLink(s2, onTap: onSecond)]);
@@ -374,7 +390,7 @@ class SkyBlock extends StatelessWidget {
       ? child
       : Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Paper(padding: const EdgeInsets.fromLTRB(18, 16, 18, 16), child: child),
+          child: Paper(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), child: child),
         );
 }
 
@@ -534,12 +550,37 @@ class BottomRoom extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: child),
+        Expanded(
+          child: bottom == null
+              ? child
+              : Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    child,
+                    // words that run on under the buttons fade out instead of being cut in half
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 22,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [p.bg.withValues(alpha: 0), p.bg],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
         if (bottom != null)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: p.bg,
-            ),
+          ColoredBox(
+            color: p.bg,
             child: Padding(
               padding: EdgeInsets.fromLTRB(side, 4, side, mq.padding.bottom + (tabs ? 96 : 14)),
               child: bottom,
@@ -596,7 +637,7 @@ class GroundScroll extends StatelessWidget {
                   padding: EdgeInsets.fromLTRB(side, 0, side, end),
                   child: Transform.translate(
                     offset: const Offset(0, -10),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: CalmH.lead(children)),
                   ),
                 ),
               ],
@@ -850,7 +891,7 @@ class WordHints extends StatelessWidget {
         for (final x in parts)
           Container(
             padding: const EdgeInsets.fromLTRB(14, 7, 14, 8),
-            decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.line)),
+            decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(18), border: Border.all(color: p.line)),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1044,19 +1085,191 @@ class HuhuSays extends StatelessWidget {
 /// a section's name between cards
 class CalmH extends StatelessWidget {
   final String text;
-  const CalmH(this.text, {super.key});
+
+  /// the first thing on its paper: it needs no air over it, the paper's edge gives it
+  final bool first;
+  const CalmH(this.text, {super.key, this.first = false});
+
+  /// [rows] with the first heading set close to the paper's edge
+  static List<Widget> lead(List<Widget> rows) => switch (rows) {
+    [final CalmH h, ...final rest] when !h.first => [CalmH(h.text, key: h.key, first: true), ...rest],
+    _ => rows,
+  };
+
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(6, 18, 6, 8),
+    padding: EdgeInsets.fromLTRB(6, first ? 6 : 18, 6, 8),
     child: Semantics(header: true, child: Text(text, style: F.s(17, w: FontWeight.w700, c: Th.pal(context).fg))),
   );
 }
 
-/// one paper with its rows, a hairline between them (indented past the hanzi when the rows have one)
+/// words to choose from in one row that slides: a pill each, the chosen one filled (a building's words, the words that
+/// keep going wrong)
+class WordPills extends StatelessWidget {
+  final int count, at;
+  final String Function(int) han, label;
+  final ValueChanged<int> onPick;
+
+  /// the list whose place is kept
+  final String place;
+  const WordPills({super.key, required this.count, required this.at, required this.han, required this.label, required this.onPick, required this.place});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return SizedBox(
+      height: 48,
+      child: NoPager(
+        child: ListView.separated(
+          key: PageStorageKey(place),
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          padding: EdgeInsets.zero,
+          itemCount: count,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (c, i) {
+            final on = i == at;
+            return Press(
+              onTap: () => onPick(i),
+              scale: .94,
+              selected: on,
+              label: label(i),
+              child: AnimatedContainer(
+                duration: motion(c, MD.fast),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: on ? p.pick : p.cardC,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: on ? p.pick : p.line),
+                ),
+                child: Text(han(i), locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, w: FontWeight.w600, c: on ? p.onPick : p.fg)),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// the small paper over a point of the painting (a word of the orb, a window of the city): the hanzi and how it is said,
+/// what it means (as wide as it needs, on two lines when it is long), and how it stands when there is something to say
+/// about that. Nothing in it is ever cut
+class WordTip extends StatelessWidget {
+  final String han, py, mean;
+  final String? state;
+
+  /// its size before it is drawn ([sizeOf]), so it can be placed beside its point
+  final Size size;
+  const WordTip(this.han, this.py, this.mean, {super.key, this.state, required this.size});
+
+  static TextStyle _hz(Color c) => F.s(22, family: F.hz, w: FontWeight.w800, c: c, h: 1.2);
+  static TextStyle _mean(Color c) => F.s(14, w: FontWeight.w700, c: c, h: 1.25);
+  static TextStyle _small(Color c) => F.s(14, c: c, h: 1.25);
+  static const _side = 13.0, _ends = 8.0;
+
+  static Size sizeOf(BuildContext context, String han, String py, String mean, {String? state, double most = 280}) {
+    const k = Color(0xff000000);
+    double w(String t, TextStyle st) => t.isEmpty ? 0 : textWidth(context, t, st);
+    final one = w(mean, _mean(k));
+    final room = most - _side * 2 - 2;
+    // a meaning too long for one line asks for a bit more than its half: two lines, the second not longer than the first
+    final need = [w(han, _hz(k)) + 8 + w(py, _small(k)), w(state ?? '', _small(k)), one <= math.min(room, 190) ? one : math.max(150.0, one * .6)];
+    final inner = math.min(room, need.reduce(math.max) + 1);
+    final sc = MediaQuery.textScalerOf(context);
+    final tp = TextPainter(text: TextSpan(text: mean, style: asDrawn(context, _mean(k))), textDirection: TextDirection.ltr, textScaler: sc)..layout(maxWidth: inner);
+    final said = tp.height;
+    tp.dispose();
+    return Size(inner + _side * 2 + 2, _ends * 2 + 3 + sc.scale(22) * 1.2 + said + (state == null ? 0 : sc.scale(14) * 1.25));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    return Container(
+      width: size.width,
+      padding: const EdgeInsets.symmetric(horizontal: _side, vertical: _ends),
+      decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.line)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(han, locale: const Locale('zh', 'CN'), style: _hz(p.fg)),
+                const SizedBox(width: 8),
+                Text(py, style: _small(p.soft)),
+              ],
+            ),
+          ),
+          Text(mean, style: _mean(p.fg)),
+          if (state != null) Text(state!, maxLines: 1, style: _small(p.soft)),
+        ],
+      ),
+    );
+  }
+}
+
+/// the two lines beside the back button of a talk: the title gives way (20, then 17) before it takes a second line
+class TalkHead extends StatelessWidget {
+  final String title, sub;
+  const TalkHead(this.title, this.sub, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final ink = skyInkOf(context);
+    return LayoutBuilder(
+      builder: (c, bc) {
+        final st = F.s(20, w: FontWeight.w700, c: ink.fg, h: 1.2);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textFits(c, title, st, bc.maxWidth) ? st : F.s(17, w: FontWeight.w700, c: ink.fg, h: 1.2),
+              ),
+            ),
+            Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(14, c: ink.fg, h: 1.3)),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// a row that says where its words start (after its picture), so the lines around it start there too
+abstract interface class RowEdge {
+  double get edge;
+}
+
+/// a row of its own kind in a list, with where its words start
+class RowAt extends StatelessWidget implements RowEdge {
+  @override
+  final double edge;
+  final Widget child;
+  const RowAt(this.edge, this.child, {super.key});
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// one paper with its rows, a hairline between them that starts where the words start
 class CalmList extends StatelessWidget {
   final List<Widget> rows;
-  final bool indent;
-  const CalmList(this.rows, {super.key, this.indent = false});
+  const CalmList(this.rows, {super.key});
+
+  static double _edge(Widget w) => w is RowEdge ? (w as RowEdge).edge : 16;
+
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
@@ -1068,7 +1281,7 @@ class CalmList extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (i, w) in rows.indexed) ...[
-              if (i > 0) Padding(padding: EdgeInsets.only(left: indent ? 58 : 16), child: Container(height: 1, color: p.line)),
+              if (i > 0) Padding(padding: EdgeInsets.only(left: math.min(_edge(rows[i - 1]), _edge(w))), child: Container(height: 1, color: p.line)),
               w,
             ],
           ],
@@ -1079,7 +1292,7 @@ class CalmList extends StatelessWidget {
 }
 
 /// a row of a list: a hanzi, a name, a line under it, a value, a chevron when it opens something
-class CalmRow extends StatelessWidget {
+class CalmRow extends StatelessWidget implements RowEdge {
   final String? han;
   final (Color, Color)? tone;
 
@@ -1093,6 +1306,11 @@ class CalmRow extends StatelessWidget {
   /// the list's own rows open downward: the chevron turns
   final bool? open;
   final bool hanTitle;
+
+  /// where a row's words start when it has a picture (14 + 30 + 12)
+  static const words = 56.0;
+  @override
+  double get edge => han == null && icon == null ? 16 : words;
   const CalmRow({
     super.key,
     this.han,
@@ -1115,7 +1333,7 @@ class CalmRow extends StatelessWidget {
       child: Row(
         children: [
           if (icon case final x?) ...[
-            FlatIcon(x.$1, pig: x.$2),
+            FlatIcon(x.$1, pig: x.$2, size: 30),
             const SizedBox(width: 12),
           ] else if (han != null) ...[
             ExcludeSemantics(child: FlatMark(han!)),
@@ -1157,12 +1375,19 @@ class CalmRow extends StatelessWidget {
   }
 }
 
-/// one of a few ways to do the same thing: a hanzi, its name, a line, a mark on the one chosen
-class PickRow extends StatelessWidget {
-  final String han, title, sub;
+/// one of a few to choose from (a way to practise, a level, a voice, a language): its picture if it has one, its name,
+/// a line, and a mark on the one chosen. The one look for every such list
+class PickRow extends StatelessWidget implements RowEdge {
+  final String? han, sub;
+  final String title;
   final bool on;
   final VoidCallback onTap;
-  const PickRow({super.key, required this.han, required this.title, required this.sub, required this.on, required this.onTap});
+
+  /// what stands in the place of the empty ring (a loudspeaker: a tap lets the voice speak)
+  final Ic? idle;
+  const PickRow({super.key, this.han, required this.title, this.sub, required this.on, required this.onTap, this.idle});
+  @override
+  double get edge => han == null ? 16 : CalmRow.words;
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
@@ -1170,20 +1395,27 @@ class PickRow extends StatelessWidget {
       onTap: onTap,
       scale: .985,
       selected: on,
-      label: '$title, $sub',
+      label: [title, ?sub].join(', '),
       child: CalmRow(
         han: han,
         title: title,
         sub: sub,
-        trailing: Container(
-          width: 26,
-          height: 26,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: on ? p.pick : null,
-            border: on ? null : Border.all(color: p.soft.withValues(alpha: .7), width: 1.6),
-          ),
-          child: on ? Center(child: Icon2(I.check, size: 15, color: p.onPick, width: 3)) : null,
+        trailing: AnimatedSwitcher(
+          duration: motion(context, MD.base),
+          reverseDuration: motion(context, MD.fast),
+          child: !on && idle != null
+              ? SizedBox(key: const ValueKey('idle'), width: 26, height: 26, child: Center(child: Icon2(idle!, size: 20, color: p.soft)))
+              : Container(
+                  key: ValueKey(on),
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: on ? p.pick : null,
+                    border: on ? null : Border.all(color: p.soft.withValues(alpha: .7), width: 1.6),
+                  ),
+                  child: on ? Center(child: Icon2(I.check, size: 15, color: p.onPick, width: 3)) : null,
+                ),
         ),
       ),
     );
@@ -1333,7 +1565,7 @@ class PartRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     return Paper(
-      padding: const EdgeInsets.fromLTRB(20, 15, 12, 15),
+      padding: const EdgeInsets.fromLTRB(16, 15, 12, 15),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1387,24 +1619,27 @@ class LaoshiAdvice extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: CalmList([
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-          child: Row(
-            children: [
-              const HuhuFace(56),
-              const SizedBox(width: 14),
-              Expanded(
-                child: MergeSemantics(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(app.dna.adviceT, style: F.s(14, c: p.soft)),
-                      Text(head, style: F.s(17, w: FontWeight.w800, c: p.fg, h: 1.3)),
-                    ],
+        RowAt(
+          16 + 56 + 14,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+            child: Row(
+              children: [
+                const HuhuFace(56),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(app.dna.adviceT, style: F.s(14, c: p.soft)),
+                        Text(head, style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.3)),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         for (final x in items.take(3)) CalmRow(han: x.han, title: x.title, sub: x.sub.isEmpty ? null : x.sub, onTap: x.onTap),

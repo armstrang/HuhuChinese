@@ -13,16 +13,15 @@ import '../app/app.dart';
 import '../app/backup.dart';
 import '../app/native.dart';
 import '../app/speaking_i18n.dart';
-import 'calm_kit.dart' show CalmH, CalmList, CalmRow;
+import 'calm_kit.dart' show CalmH, CalmList, CalmRow, QuietLink;
 import 'flat.dart' show FShape, Pig;
 import 'flat_shapes.g.dart' show FI;
 import 'glass.dart';
-import 'kit.dart' show DangerBtn;
+import 'kit.dart' show DangerBtn, GoBtn, Tonal;
 import 'icons.dart';
 import 'settings.dart' show bkDate, bkLastLine;
 import 'sheet.dart';
 import 'theme.dart';
-import 'widgets.dart';
 
 Future<void> openBackup(BuildContext context) => openSheet<void>(context, name: 'backup', (c) => const _Backup());
 
@@ -368,12 +367,7 @@ class _BackupState extends State<_Backup> {
                 ],
                 const SizedBox(height: 10),
                 // Josh's phone, 15 Dec: after a failed connect the button says what it does now
-                MainBtn(
-                  ds.syncing ? c.bkDriveSyncing : (ds.errorCode != null ? c.bkDriveRetry : c.bkDriveConnect),
-                  wide: true,
-                  radius: 14,
-                  onTap: ds.syncing || _busy ? null : _driveConnect,
-                ),
+                GoBtn(label: ds.syncing ? c.bkDriveSyncing : (ds.errorCode != null ? c.bkDriveRetry : c.bkDriveConnect), wide: true, onTap: ds.syncing || _busy ? null : _driveConnect),
               ] else ...[
                 Row(
                   children: [
@@ -410,10 +404,7 @@ class _BackupState extends State<_Backup> {
                         Text(c.bkDriveFixAsk, style: F.s(13.5, w: FontWeight.w700, c: p.fg, h: 1.4)),
                         const SizedBox(height: 8),
                         DangerBtn(label: c.bkDriveFixYes, onTap: _busy ? null : _driveFix),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: GhostBtn(t.cancel, onTap: () => setState(() => _askFix = false)),
-                        ),
+                        QuietLink(t.cancel, onTap: () => setState(() => _askFix = false)),
                       ],
                     ),
                   ),
@@ -423,14 +414,10 @@ class _BackupState extends State<_Backup> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    GhostBtn(
-                      ds.syncing ? c.bkDriveSyncing : c.bkDriveSyncNow,
-                      pri: true,
-                      onTap: ds.syncing || _busy ? null : _driveSyncNow,
-                    ),
-                    GhostBtn(c.bkDriveDisconnect, onTap: ds.syncing || _busy ? null : _driveDisconnect),
+                    GoBtn(label: ds.syncing ? c.bkDriveSyncing : c.bkDriveSyncNow, short: true, onTap: ds.syncing || _busy ? null : _driveSyncNow),
+                    Tonal(label: c.bkDriveDisconnect, onTap: ds.syncing || _busy ? null : _driveDisconnect),
                     if (ds.errorCode == 'cloud_damaged' && !_askFix)
-                      GhostBtn(c.bkDriveFixBtn, onTap: ds.syncing || _busy ? null : () => setState(() => _askFix = true)),
+                      Tonal(label: c.bkDriveFixBtn, onTap: ds.syncing || _busy ? null : () => setState(() => _askFix = true)),
                   ],
                 ),
               ],
@@ -450,7 +437,7 @@ class _BackupState extends State<_Backup> {
           actionRow((FI.doc, Pig.mal), c.bkSaveFile, c.bkSaveFileSub, _saveFile),
           if (Native.I.isAndroid) actionRow((FI.globe, Pig.az), c.bkShareFile, c.bkShareFileSub, _shareFile),
           actionRow((FI.repeat, Pig.och), c.bkRestoreFile, c.bkRestoreFileSub, _pickFile),
-        ], indent: true),
+        ]),
 
         if (_msg.isNotEmpty)
           Semantics(
@@ -478,10 +465,7 @@ class _BackupState extends State<_Backup> {
                       style: F.s(13.5, w: FontWeight.w700, c: p.fg, h: 1.4)),
                   const SizedBox(height: 8),
                   DangerBtn(label: c.bkUndoYes, onTap: (_busy || ds.syncing || app.driveSync.busy) ? null : _undo),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: GhostBtn(t.cancel, onTap: () => setState(() => _askUndo = false)),
-                  ),
+                  QuietLink(t.cancel, onTap: () => setState(() => _askUndo = false)),
                 ],
               ),
             ),
@@ -523,7 +507,7 @@ class _BackupState extends State<_Backup> {
             ),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text(c.bkPreviewLead, style: F.s(13.5, c: detailColor, h: 1.45)),
+            child: Text(c.bkPreviewLead, style: F.s(16, c: detailColor, h: 1.45)),
           ),
           Glass(
             solid: true,
@@ -534,35 +518,24 @@ class _BackupState extends State<_Backup> {
               children: [
                 Text(realmName, style: F.s(18, w: FontWeight.w800, c: p.fg, family: F.hz)),
                 const SizedBox(height: 4),
-                Text(c.bkPreviewMeta(words, logs, bkDate(b.at)), style: F.s(13.5, w: FontWeight.w600, c: p.fg, h: 1.4)),
+                Text(c.bkPreviewMeta(words, logs, bkDate(b.at)), style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.4)),
                 const SizedBox(height: 6),
-                Text(c.bkCurrentMeta(curWords), style: F.s(12.5, c: detailColor, h: 1.35)),
+                Text(c.bkCurrentMeta(curWords), style: F.s(14, c: detailColor, h: 1.35)),
               ],
             ),
           ),
           const SizedBox(height: 14),
-          MainBtn(
-            c.bkMergeBtn,
-            wide: true,
-            radius: 16,
-            onTap: _busy || app.driveSync.busy ? null : () => _apply(RestoreMode.merge),
-          ),
+          GoBtn(label: c.bkMergeBtn, wide: true, onTap: _busy || app.driveSync.busy ? null : () => _apply(RestoreMode.merge)),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 5, 4, 12),
-            child: Text(c.bkMergeSub, style: F.s(12, c: detailColor, h: 1.35)),
+            child: Text(c.bkMergeSub, style: F.s(14, c: detailColor, h: 1.35)),
           ),
           // Audit 14 Dec (C3): Replace asks first, in place, with both counts; Merge needs no question.
           if (!_askReplace) ...[
-            MainBtn(
-              c.bkReplaceBtn,
-              wide: true,
-              radius: 16,
-              color: p.bad,
-              onTap: _busy || app.driveSync.busy ? null : () => setState(() => _askReplace = true),
-            ),
+            DangerBtn(label: c.bkReplaceBtn, onTap: _busy || app.driveSync.busy ? null : () => setState(() => _askReplace = true)),
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 5, 4, 12),
-              child: Text(c.bkReplaceSub, style: F.s(12, c: detailColor, h: 1.35)),
+              child: Text(c.bkReplaceSub, style: F.s(14, c: detailColor, h: 1.35)),
             ),
           ] else
             Semantics(
@@ -573,31 +546,18 @@ class _BackupState extends State<_Backup> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(c.bkReplaceAsk(curWords, words), style: F.s(14.5, w: FontWeight.w700, c: p.fg, h: 1.4)),
+                    Text(c.bkReplaceAsk(curWords, words), style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.4)),
                     const SizedBox(height: 4),
-                    Text(c.bkReplaceWhy, style: F.s(12.5, c: detailColor, h: 1.35)),
+                    Text(c.bkReplaceWhy, style: F.s(14, c: detailColor, h: 1.35)),
                     const SizedBox(height: 10),
-                    MainBtn(
-                      c.bkReplaceYes,
-                      wide: true,
-                      radius: 16,
-                      color: p.bad,
-                      onTap: _busy || app.driveSync.busy ? null : () => _apply(RestoreMode.replace),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: GhostBtn(t.cancel, onTap: _busy ? null : () => setState(() => _askReplace = false)),
-                    ),
+                    DangerBtn(label: c.bkReplaceYes, onTap: _busy || app.driveSync.busy ? null : () => _apply(RestoreMode.replace)),
+                    QuietLink(t.cancel, onTap: _busy ? null : () => setState(() => _askReplace = false)),
                   ],
                 ),
               ),
             ),
           // while Replace asks, its own Cancel is the one on screen
-          if (!_askReplace)
-            Align(
-              alignment: Alignment.centerRight,
-              child: GhostBtn(t.cancel, onTap: _busy ? null : () => setState(_dropPending)),
-            ),
+          if (!_askReplace) QuietLink(t.cancel, onTap: _busy ? null : () => setState(_dropPending)),
         ],
       ),
     );

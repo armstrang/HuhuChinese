@@ -26,7 +26,7 @@ class HuhuTourCopy {
     _ => id,
   };
 
-  String get badge => _t('虎虎 · Panduan Huhu', '虎虎 · Huhu Guide', '虎虎 · คู่มือหู่หู่', '虎虎 · Hướng dẫn Huhu');
+  String get badge => _t('虎虎 · Panduan Huhu', '虎虎 · Huhu’s guide', '虎虎 · คู่มือหู่หู่', '虎虎 · Hướng dẫn Huhu');
   String get skip => _t('Lewati', 'Skip', 'ข้าม', 'Bỏ qua');
   String get back => _t('Kembali', 'Back', 'ย้อนกลับ', 'Quay lại');
   String get next => _t('Lanjut', 'Next', 'ถัดไป', 'Tiếp');
@@ -49,23 +49,23 @@ class HuhuTourCopy {
     'home' => [
       HuhuTourStep(
         anchorId: 'home.world',
-        title: _t('Halo! Aku Huhu 🐯 · HSK ↔ BCT', 'Hi! I\'m Huhu 🐯 · HSK ↔ BCT', 'สวัสดี! ฉันชื่อหู่หู่ 🐯 · HSK ↔ BCT', 'Chào bạn! Mình là Huhu 🐯 · HSK ↔ BCT'),
+        title: _t('HSK atau BCT', 'HSK or BCT', 'HSK หรือ BCT', 'HSK hay BCT'),
         body: _t(
-          'Gunakan saklar ini untuk berpindah antara Mandarin Umum (HSK 1–6) dan Mandarin Bisnis (BCT A–B) kapan saja.',
-          'Use this switch to move between General Mandarin (HSK 1–6) and Business Mandarin (BCT A–B) anytime.',
-          'ใช้สวิตช์นี้สลับระหว่างภาษาจีนทั่วไป (HSK 1–6) และจีนธุรกิจ (BCT A–B) ได้ทุกเมื่อ',
-          'Dùng công tắc này để chuyển giữa Tiếng Trung phổ thông (HSK 1–6) và Thương mại (BCT A–B) bất cứ lúc nào.',
+          'Di sini kamu pindah antara Mandarin umum (HSK) dan Mandarin untuk kerja (BCT).',
+          'Here you switch between everyday Mandarin (HSK) and Mandarin for work (BCT).',
+          'ตรงนี้ใช้สลับระหว่างภาษาจีนทั่วไป (HSK) กับภาษาจีนเพื่อการทำงาน (BCT)',
+          'Ở đây bạn chuyển giữa tiếng Trung phổ thông (HSK) và tiếng Trung công việc (BCT).',
         ),
         gatePose: true,
       ),
       HuhuTourStep(
         anchorId: 'home.capsule',
-        title: _t('Streak, Google Drive & Pengaturan', 'Streak, Google Drive & Settings', 'สถิติวันเรียน Google Drive และตั้งค่า', 'Chuỗi ngày, Google Drive & Cài đặt'),
+        title: _t('Empat ikon di atas', 'Four icons at the top', 'สี่ไอคอนด้านบน', 'Bốn biểu tượng phía trên'),
         body: _t(
-          'Pantau hari belajarmu, aktifkan backup otomatis ke Google Drive lewat ikon awan agar progres aman, atau atur tema & bahasa di ikon gir.',
-          'Check your study streak, turn on automatic Google Drive sync via the cloud icon, or customize theme & language in Settings.',
-          'ดูสถิติวันเรียน เปิดสำรองข้อมูล Google Drive ผ่านไอคอนเมฆ หรือปรับธีมและภาษาที่ปุ่มตั้งค่า',
-          'Xem chuỗi ngày học, bật đồng bộ Google Drive qua biểu tượng đám mây hoặc tùy chỉnh giao diện & ngôn ngữ trong Cài đặt.',
+          'Api untuk hari belajarmu, cangkir untuk donasi, awan untuk cadangan ke Google Drive, gir untuk pengaturan.',
+          'The flame shows your study days, the cup is for donations, the cloud keeps a copy on Google Drive, the gear holds the settings.',
+          'เปลวไฟคือวันที่เรียน ถ้วยคือการบริจาค เมฆคือสำรองข้อมูลใน Google Drive และเฟืองคือการตั้งค่า',
+          'Ngọn lửa là những ngày bạn học, chiếc tách để ủng hộ, đám mây lưu bản sao lên Google Drive, bánh răng là cài đặt.',
         ),
       ),
       HuhuTourStep(
@@ -102,22 +102,22 @@ class HuhuTourCopy {
       ),
       HuhuTourStep(
         anchorId: 'home.tiles',
-        title: _t('4 Ruang Latihan Mandiri', '4 Focused Practice Tools', '4 เครื่องมือฝึกเสริมเฉพาะจุด', '4 công cụ luyện tập riêng'),
+        title: _t('Latihan bebas', 'Practise on your own', 'ฝึกอิสระ', 'Luyện tự do'),
         body: _t(
-          'Buka Daftar Kata, Kartu Pintar, Kuis cepat, atau buku Tata Bahasa kapan saja saat ingin melatih bagian tertentu.',
-          'Jump into the Word List, Flashcards, Quick Quiz, or Grammar book anytime you want targeted practice.',
-          'เปิดรายการคำศัพท์ บัตรคำ ควิซ หรือไวยากรณ์ได้ทุกเมื่อเมื่ออยากฝึกเฉพาะจุด',
-          'Mở Danh sách từ, Thẻ nhớ, Trắc nghiệm hoặc Ngữ pháp bất cứ lúc nào bạn muốn luyện riêng.',
+          'Daftar kata, kartu, kuis, dan tata bahasa. Buka kapan saja.',
+          'Word list, cards, quiz and grammar. Open them any time.',
+          'รายการคำ การ์ด ควิซ และไวยากรณ์ เปิดได้ทุกเมื่อ',
+          'Danh sách từ, thẻ, trắc nghiệm và ngữ pháp. Mở lúc nào cũng được.',
         ),
       ),
       HuhuTourStep(
         anchorId: 'shell.tabs',
-        title: _t('Navigasi Utama & Lautan Jiwa', 'Main Tabs & Soul Sea Stats', 'แถบหลักและหน้าสถิติ', 'Thanh chính & Thống kê'),
+        title: _t('Belajar, Bicara, Ujian', 'Study, Speak, Tests', 'เรียน พูด การสอบ', 'Học, Nói, Thi'),
         body: _t(
-          'Pindah mulus antara Belajar, Bicara (HSKK & Dialog), dan Ujian. Ketuk segel di kanan untuk membuka Lautan Jiwa dan statistik.',
-          'Switch smoothly between Study, Speaking (HSKK & Dialogues), and Exams. Tap the seal on the right for your statistics.',
-          'สลับระหว่าง เรียน พูด (HSKK) และสอบ ได้ทันที แตะตราด้านขวาเพื่อดูสถิติความจำของคุณ',
-          'Chuyển mượt giữa Học, Nói (HSKK) và Thi. Chạm ấn bên phải để xem thống kê.',
+          'Pindah di sini, atau geser layarnya. Segel di kanan membuka Lautan Jiwa, tempat semua angkamu.',
+          'Move here, or swipe the screen. The seal on the right opens the Soul Sea, where all your numbers are.',
+          'สลับได้ตรงนี้หรือปัดหน้าจอ ตราด้านขวาเปิดทะเลจิต ที่รวมตัวเลขทั้งหมดของคุณ',
+          'Chuyển ở đây hoặc vuốt màn hình. Ấn bên phải mở Thức Hải, nơi có mọi con số của bạn.',
         ),
         gatePose: true,
       ),
@@ -125,23 +125,23 @@ class HuhuTourCopy {
     'bct' => [
       HuhuTourStep(
         anchorId: 'bct.hero',
-        title: _t('Mode Mandarin Bisnis (BCT)', 'Business Chinese Mode (BCT)', 'โหมดภาษาจีนธุรกิจ (BCT)', 'Chế độ Tiếng Trung Thương mại (BCT)'),
+        title: _t('Mandarin untuk kerja', 'Mandarin for work', 'ภาษาจีนเพื่อการทำงาน', 'Tiếng Trung công việc'),
         body: _t(
-          'Aku Huhu versi profesional! Di sini fokusmu kosakata kantor, rapat, dan negosiasi BCT A–B — kata HSK yang sudah kuat ikut membantu progresmu.',
-          'I\'m Business Huhu! Focus on workplace, meeting, and BCT A–B vocabulary — words you already know from HSK give you a head start.',
-          'หู่หู่โหมดธุรกิจมาแล้ว! เน้นคำศัพท์ทำงาน ประชุม และเจรจา BCT A–B โดยคำ HSK ที่จำแม่นแล้วจะช่วยต่อยอดให้',
-          'Huhu phiên bản công sở đây! Tập trung từ vựng văn phòng, họp và BCT A–B — từ HSK bạn đã vững sẽ hỗ trợ tiến độ ngay.',
+          'Kantor, rapat, dan tawar-menawar, dari BCT A ke B. Kata HSK yang sudah kuat ikut membantu di sini.',
+          'Office, meetings and bargaining, from BCT A to B. The HSK words you know well help you here too.',
+          'ออฟฟิศ ประชุม และต่อรอง ตั้งแต่ BCT A ถึง B คำ HSK ที่แม่นแล้วช่วยที่นี่ด้วย',
+          'Văn phòng, họp và thương lượng, từ BCT A đến B. Những từ HSK bạn đã vững cũng giúp ở đây.',
         ),
         gatePose: true,
       ),
       HuhuTourStep(
         anchorId: 'shell.tabs',
-        title: _t('Latihan Bicara & Ujian Bisnis', 'Business Speaking & Exams', 'ฝึกพูดและสอบสายธุรกิจ', 'Luyện nói & Thi thương mại'),
+        title: _t('Bicara dan Ujian', 'Speak and Tests', 'พูดและการสอบ', 'Nói và Thi'),
         body: _t(
-          'Gunakan tab di bawah untuk simulasi dialog kerja dan ujian BCT kapan saja.',
-          'Use the tabs below to practice workplace dialogues and BCT mock exams anytime.',
-          'ใช้แถบด้านล่างเพื่อฝึกบทสนทนาทำงานและจำลองข้อสอบ BCT ได้ทุกเมื่อ',
-          'Dùng thanh bên dưới để luyện hội thoại công sở và thi thử BCT bất cứ lúc nào.',
+          'Di dunia BCT, kedua tab ini berisi percakapan kerja dan ujian BCT.',
+          'In the BCT world these two tabs hold work talks and the BCT exam.',
+          'ในโลก BCT สองแท็บนี้มีบทสนทนางานและข้อสอบ BCT',
+          'Ở thế giới BCT, hai thẻ này có hội thoại công việc và bài thi BCT.',
         ),
       ),
     ],
@@ -169,12 +169,12 @@ class HuhuTourCopy {
       ),
       HuhuTourStep(
         anchorId: 'syllabus.card',
-        title: _t('Kartu Aksi Bab Terpilih', 'Selected Chapter Card', 'การ์ดเริ่มเรียนบทที่เลือก', 'Thẻ hành động bài đã chọn'),
+        title: _t('Kartu bab', 'The chapter’s card', 'การ์ดของบท', 'Thẻ của bài'),
         body: _t(
-          'Semua langkah bab aktif ada di kartu ini. Ikuti satu tombol utama untuk langsung berlatih tanpa bingung.',
-          'Everything for the chosen chapter lives here. Tap the main action button to jump straight into your next step.',
-          'ทุกขั้นตอนของบทที่เลือกอยู่ที่การ์ดนี้ กดปุ่มหลักเพื่อเรียนต่อได้ทันทีโดยไม่งง',
-          'Mọi bước của bài đang chọn đều ở thẻ này. Nhấn nút chính để vào học ngay không cần suy nghĩ.',
+          'Satu tombol untuk langkahmu berikutnya di bab ini.',
+          'One button for your next step in this chapter.',
+          'ปุ่มเดียวสำหรับขั้นต่อไปในบทนี้',
+          'Một nút cho bước tiếp theo trong bài này.',
         ),
         gatePose: true,
       ),
@@ -239,23 +239,23 @@ class HuhuTourCopy {
     'exam' => [
       HuhuTourStep(
         anchorId: 'exam.hero',
-        title: _t('Pusat Simulasi Ujian', 'Exam Simulation Hub', 'ศูนย์จำลองข้อสอบ', 'Trung tâm thi thử'),
+        title: _t('Simulasi ujian', 'Practice exams', 'ข้อสอบจำลอง', 'Thi thử'),
         body: _t(
-          'Pilih simulasi HSK tertulis, HSKK lisan, BCT bisnis, atau Ujian Ranah untuk mengukur kesiapanmu dengan waktu dan format asli.',
-          'Choose written HSK mocks, speaking HSKK mocks, Business BCT, or Realm Exams with realistic timing and scoring.',
-          'เลือกข้อสอบจำลอง HSK ข้อสอบพูด HSKK ข้อสอบธุรกิจ BCT หรือสอบเลื่อนขั้นตามรูปแบบจริง',
-          'Chọn đề thi thử HSK, thi nói HSKK, BCT thương mại hoặc Thi lên cấp theo đúng thời gian và cấu trúc thật.',
+          'HSK, HSKK, BCT, dan terobosan ke ranah berikutnya. Waktunya seperti ujian sungguhan.',
+          'HSK, HSKK, BCT and the breakthrough to your next realm. The clock runs as in the real exam.',
+          'HSK, HSKK, BCT และการทะลวงสู่ระดับถัดไป จับเวลาเหมือนสอบจริง',
+          'HSK, HSKK, BCT và đột phá lên cảnh giới kế tiếp. Thời gian như thi thật.',
         ),
         gatePose: true,
       ),
       HuhuTourStep(
         anchorId: 'exam.chart',
-        title: _t('Grafik Kesiapan & Riwayat Skor', 'Readiness Chart & History', 'กราฟความพร้อมและประวัติคะแนน', 'Biểu đồ sẵn sàng & Lịch sử điểm'),
+        title: _t('Kemajuanmu', 'Your progress', 'ความก้าวหน้าของคุณ', 'Tiến bộ của bạn'),
         body: _t(
-          'Pantau pertumbuhan kata kuat tiap minggu, tren akurasi harian, dan riwayat skor ujianmu di sini.',
-          'Track weekly strong-word growth, daily accuracy trends, and your past exam scores right here.',
-          'ติดตามการเติบโตของคำศัพท์ที่จำแม่นรายสัปดาห์ แนวโน้มความแม่นยำ และคะแนนสอบที่ผ่านมา',
-          'Theo dõi số từ vững theo tuần, xu hướng độ chính xác hằng ngày và lịch sử điểm thi tại đây.',
+          'Kata yang sudah kuat tiap minggu, ketepatan jawabanmu, dan nilai yang lalu.',
+          'Strong words week by week, how often you are right, and your past scores.',
+          'คำที่แม่นในแต่ละสัปดาห์ ความแม่นยำ และคะแนนที่ผ่านมา',
+          'Từ vững theo tuần, độ chính xác và điểm các lần trước.',
         ),
       ),
     ],

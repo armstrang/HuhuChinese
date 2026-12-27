@@ -9,7 +9,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/speech.dart';
-import 'package:xueci/ui/glass.dart';
 
 import 'package:xueci/ui/shell.dart';
 
@@ -53,7 +52,6 @@ Future<void> _shot(WidgetTester t, Dev d, String path, {void Function()? before,
 void main() {
   final on = Platform.environment['STORE'] == '1';
   setUpAll(() async {
-    noBlur = false;
     await loadFonts();
   });
   for (final lang in ['id', 'en']) {

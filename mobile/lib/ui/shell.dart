@@ -226,7 +226,7 @@ bool get runLive {
 /// screens whose main button stands on the bottom edge: a toast comes down from the top there, never over the button
 /// Home's four practices stand right over the tab bar: a toast comes down over the open sky there, under the HSK | BCT
 /// switch
-bool toastOnSky(BuildContext c) => !runLive && app.screen == 'home' && !lowRoom(c);
+bool toastOnSky(BuildContext c) => !runLive && (app.screen == 'home' || (app.screen == 'syllabus' && !lowRoom(c)));
 
 bool toastOnTop() => runLive || (app.screen == 'home' && (FirstSteps.due || FirstSteps.small)) || const ['session', 'syllabus', 'laoshi', 'paper', 'grammar', 'ear', 'placement', 'bt'].contains(app.screen);
 
@@ -559,6 +559,7 @@ class TabBar2 extends StatelessWidget {
                           return [u, u, u];
                         },
                         onSelect: (i) => app.go(destinations[i]),
+                        pos: pagerPos,
                         lens: (c, sel, drag) => sel < 0 ? const SizedBox() : const PriLens(),
                         item: (c, i, o) {
                           final col = o ? on : p.soft;
@@ -776,7 +777,9 @@ class _SoulStampState extends State<SoulOrbButton> with TickerProviderStateMixin
 
 /// toasts: a frosted capsule above the tab bar
 class ToastHost extends StatelessWidget {
-  const ToastHost({super.key});
+  /// a fixed place this far under the status bar (a page pushed over the shell has a host of its own)
+  final double? at;
+  const ToastHost({super.key, this.at});
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
@@ -788,20 +791,38 @@ class ToastHost extends StatelessWidget {
         final v = app.toastV.value;
         final floor = toastFloor.value;
         final tabs = _showTabs(c);
-        final onSky = toastOnSky(c);
-        final top = onSky || toastOnTop();
-        // a first lesson's question stands right under its head: the notice covers the head for a moment, not the question
-        final firstLesson = app.screen == 'home' && (navKey.currentState?.canPop() ?? false);
+        final low = lowRoom(c);
+        final onSky = at == null && toastOnSky(c);
+        final top = at != null || onSky || toastOnTop();
+        final safe = MediaQuery.paddingOf(c);
+        // on Home and the Chapter Map: on the sky, under the page's own bar (a phone lying down: in the scenery's half,
+        // off the practices). In a round the question stands right under the head, so the notice covers the head for a
+        // moment, never the question
+        final pad = top
+            ? EdgeInsets.fromLTRB(
+                onSky && low ? 14 + safe.left : 24,
+                safe.top + (at ?? (onSky ? (low ? 62 : (app.screen == 'home' ? 116 : 142)) : (runLive ? 6 : 66))),
+                onSky && low ? MediaQuery.sizeOf(c).width * .54 + 14 : 24,
+                0,
+              )
+            : EdgeInsets.fromLTRB(
+                24,
+                0,
+                24,
+                math.max(bottom + (tabs ? (low ? TabBar2.lowHeight + TabBar2.lowGap + 8 : 86) : 20), floor + 10),
+              );
         return IgnorePointer(
         ignoring: v == null,
         child: AnimatedSwitcher(
           duration: motion(c, MD.base),
+          reverseDuration: motion(c, MD.fast),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
+          // it comes from the edge it stands at
           transitionBuilder: (w, a) => FadeTransition(
             opacity: a,
             child: SlideTransition(
-              position: Tween(begin: const Offset(0, .3), end: Offset.zero).animate(a),
+              position: Tween(begin: Offset(0, top ? -.2 : .3), end: Offset.zero).animate(a),
               child: w,
             ),
           ),
@@ -809,14 +830,7 @@ class ToastHost extends StatelessWidget {
               ? const SizedBox(key: ValueKey(0))
               : Padding(
                   key: ValueKey(v.id),
-                  padding: top
-                      ? EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(c).top + (onSky ? 116 : (firstLesson ? 6 : 66)), 24, 0)
-                      : EdgeInsets.fromLTRB(
-                          24,
-                          0,
-                          24,
-                          math.max(bottom + (tabs ? (lowRoom(c) ? TabBar2.lowHeight + TabBar2.lowGap + 8 : 86) : 20), floor + 10),
-                        ),
+                  padding: pad,
                   child: GestureDetector(
                     onTap: () => app.toastV.value = null,
                     child: Semantics(

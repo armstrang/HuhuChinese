@@ -175,7 +175,7 @@ class _RecapState extends State<RecapScreen> {
     return [
       SkySay(week && v(n, 'd') >= span ? d.everyDay : d.daysOf(v(n, 'd'), span)),
       Paper(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -232,7 +232,7 @@ class _RecapState extends State<RecapScreen> {
             scale: .985,
             label: '${d.newReward}, ${tr(rwById[got.first]!.name, app.lang)}',
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Row(
                 children: [
                   RwBadge(got.first, size: 74),
@@ -267,7 +267,7 @@ class _RecapState extends State<RecapScreen> {
     final names = [for (final x in plan.parts.take(2)) coachPartText(x).$2];
     final then = names.length > 1 ? names[1] : null;
     return Paper(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -321,7 +321,18 @@ class _RecapState extends State<RecapScreen> {
           head: Capsule(title: t.wrArchive, sub: t.wrRowSub),
           children: [
             if (all.isEmpty)
-              Padding(padding: const EdgeInsets.only(top: 10), child: HuhuSays(t.wrNoArch))
+              // (what would fill it, one tap away)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    HuhuSays(t.wrNoArch),
+                    const SizedBox(height: 16),
+                    GoBtn(label: app.dna.practise, wide: true, onTap: () => app.go('home')),
+                  ],
+                ),
+              )
             else
               CalmList([
                 for (final x in all)

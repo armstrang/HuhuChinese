@@ -10,7 +10,6 @@ import '../data/pinyin.dart';
 import '../data/words.dart';
 import '../i18n/l10.dart';
 import 'glass.dart';
-import 'icons.dart';
 import 'splash.dart' show splashPlaying;
 import 'theme.dart';
 
@@ -88,198 +87,69 @@ class Py extends StatelessWidget {
   }
 }
 
-/// the fill of a coloured button: tinted liquid glass; on dark themes a deep, saturated drop of the colour (the
-/// mockup), on light a rich one
-Color tintFill(Th th, Color c) {
-  if (!th.p.dark) return Color.lerp(c, Colors.black, .2)!.withValues(alpha: .78);
-  // dark: the colour itself, deep and saturated (the mockup's rgba(22,120,124,.62) for the HSK 2 teal)
-  final h = HSLColor.fromColor(c);
-  return h.withLightness(.29).withSaturation(math.min(.5, h.saturation * 1.15)).toColor().withValues(alpha: .88);
-}
-
 /// whether [text] fits in one line of [maxW] at the phone's text size (to show a shorter form, never a cut-off word)
-bool textFits(BuildContext context, String text, TextStyle style, double maxW) {
+bool textFits(BuildContext context, String text, TextStyle style, double maxW) => textWidth(context, text, style) <= maxW;
+
+/// a style as a `Text` here will really draw it: what it leaves open (the space between letters) comes from around it
+TextStyle asDrawn(BuildContext context, TextStyle style) => DefaultTextStyle.of(context).style.merge(style);
+
+/// how wide [text] is in one line at the phone's text size
+double textWidth(BuildContext context, String text, TextStyle style) {
   final tp = TextPainter(
-    text: TextSpan(text: text, style: style),
+    text: TextSpan(text: text, style: asDrawn(context, style)),
     maxLines: 1,
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
   )..layout();
   final w = tp.width;
   tp.dispose();
-  return w <= maxW;
+  return w;
 }
 
-/// the main button (planbtn / next): solid in the level's colour
-class MainBtn extends StatelessWidget {
-  final String label;
-  final VoidCallback? onTap;
-  final Ic? icon;
-  final Widget? lead;
-  final bool wide;
-  final Color? color;
-  final double radius;
-  final EdgeInsets padding;
-  final double fontSize;
-  final String? semantics;
-
-  /// the screen's main action (Next, Start): 56 tall, larger text
-  final bool big;
-
-  /// one line that shrinks to fit (a narrow button with large text) instead of breaking inside a word
-  final bool fit;
-  const MainBtn(
-    this.label, {
-    super.key,
-    this.onTap,
-    this.icon,
-    this.lead,
-    this.wide = false,
-    this.color,
-    this.radius = 20,
-    this.padding = const EdgeInsets.fromLTRB(15, 12, 18, 12),
-    this.fontSize = 15,
-    this.semantics,
-    this.big = false,
-    this.fit = false,
-  });
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.themeOf(context);
-    final c = color ?? th.p.sky.btn;
-    // v14 (prototype): a solid pill of the theme's ink colour, its own text colour on it, a soft coloured shadow
-    final padding = big ? const EdgeInsets.symmetric(horizontal: 22, vertical: 17) : this.padding;
-    final fontSize = big ? 17.0 : this.fontSize;
-    final on = onTap != null;
-    final fg = color == null ? th.p.sky.onBtn : Pal.on(c);
-    final body = Container(
-      width: wide ? double.infinity : null,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: c,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // one form for the main button: words only (the microphone stays, it says what the button opens)
-          if (icon != null && (!big || icon == I.mic || icon == I.lock)) ...[Icon2(icon!, size: 17, color: fg), const SizedBox(width: 8)],
-          ?lead,
-          Flexible(
-            child: fit
-                ? FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(label, style: F.s(fontSize, w: FontWeight.w700, c: fg), maxLines: 1),
-                  )
-                : Text(
-                    label,
-                    style: F.s(fontSize, w: FontWeight.w700, c: fg),
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                  ),
-          ),
-        ],
-      ),
-    );
-    return Opacity(
-      opacity: on ? 1 : .45,
-      child: Press(onTap: onTap, scale: .955, ripple: 999, rippleColor: fg, label: semantics ?? label, child: body),
-    );
+/// the text size (at most [most], and a little less when it has to be) at which [text] stands whole in [lines] lines of
+/// [w]: no word broken in two, nothing cut
+double wholeScale(BuildContext context, String text, TextStyle style, double w, {required int lines, required double most}) {
+  final st = asDrawn(context, style);
+  final word = text.split(RegExp(r'\s+')).reduce((a, b) => a.length >= b.length ? a : b);
+  for (var k = most; k > .86; k -= .06) {
+    final one = TextPainter(text: TextSpan(text: word, style: st), maxLines: 1, textDirection: TextDirection.ltr, textScaler: TextScaler.linear(k))..layout();
+    final all = TextPainter(text: TextSpan(text: text, style: st), maxLines: lines, textDirection: TextDirection.ltr, textScaler: TextScaler.linear(k))..layout(maxWidth: w);
+    final ok = one.width <= w && !all.didExceedMaxLines;
+    one.dispose();
+    all.dispose();
+    if (ok) return k;
   }
+  return .86;
 }
 
-/// the quiet button (ghost): glass with a label
-class GhostBtn extends StatelessWidget {
-  final String label;
-  final VoidCallback? onTap;
-  final bool wide;
-  final bool pri;
-  final bool big;
-  final Widget? lead;
-  final double fontSize;
+/// the face of a button: its colour comes and goes softly as it can be pressed or has to wait (no fading of the whole
+/// button: faded words could not be read)
+class BtnFace extends StatelessWidget {
+  final bool on;
+  final Color bg, fg;
+  final double? width, height;
   final EdgeInsets padding;
-  const GhostBtn(
-    this.label, {
-    super.key,
-    this.onTap,
-    this.wide = false,
-    this.pri = false,
-    this.big = false,
-    this.lead,
-    this.fontSize = 14,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-  });
-  @override
-  Widget build(BuildContext context) {
-    final th = Th.themeOf(context);
-    final on = onTap != null;
-    final pad = big ? const EdgeInsets.symmetric(horizontal: 20, vertical: 16) : padding;
-    final fs = big ? 16.5 : fontSize;
-    final s = th.p.sky;
-    final bg = pri ? s.btn : s.pc;
-    final fg = pri ? s.onBtn : s.onPc;
-    final child = Row(
-      mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (lead != null) ...[lead!, const SizedBox(width: 6)],
-        Flexible(
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: F.s(fs, w: FontWeight.w700, c: fg),
-          ),
-        ),
-      ],
-    );
-    return Opacity(
-      opacity: on ? 1 : .45,
-      child: Press(
-        onTap: onTap,
-        scale: .97,
-        ripple: 999,
-        rippleColor: fg,
-        label: label,
-        child: Container(
-          width: wide ? double.infinity : null,
-          padding: pad,
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-/// a small glass chip (goal chip, trial chip)
-class GChip extends StatelessWidget {
   final Widget child;
-  final VoidCallback? onTap;
-  final String? label;
-  final double height;
-  const GChip({super.key, required this.child, this.onTap, this.label, this.height = 32});
+  const BtnFace({super.key, required this.on, required this.bg, required this.fg, this.width, this.height, required this.padding, required this.child});
   @override
-  Widget build(BuildContext context) => Press(
-    onTap: onTap,
-    scale: 1.05,
-    label: label,
-    child: Builder(
-      builder: (c) {
-        final th = Th.themeOf(c);
-        return Glass(
-          inner: true,
-          radius: 999,
-          height: height,
-          color: th.acc.withValues(alpha: th.p.dark ? .07 : .06),
-          shadow: const [],
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Center(widthFactor: 1, child: child),
-        );
-      },
-    ),
-  );
+  Widget build(BuildContext context) {
+    final p = Th.of(context).p;
+    final d = motion(context, MD.base);
+    return AnimatedContainer(
+      duration: d,
+      curve: MD.enter,
+      width: width,
+      height: height,
+      padding: padding,
+      decoration: BoxDecoration(color: on ? bg : p.waitBg, borderRadius: BorderRadius.circular(999)),
+      child: AnimatedDefaultTextStyle(
+        duration: d,
+        curve: MD.enter,
+        style: DefaultTextStyle.of(context).style.copyWith(color: on ? fg : p.waitFg),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// foundation quality badge (道基): 下品 中品 上品 完美
@@ -303,7 +173,8 @@ class GradeBadge extends StatelessWidget {
         color: gc.withValues(alpha: .10),
         border: Border.all(color: gc, width: small ? 1 : 1.5),
         borderRadius: BorderRadius.circular(small ? 999 : 16),
-        boxShadow: sh(g == 4 ? [BoxShadow(color: p.gold.withValues(alpha: .18), spreadRadius: 3)] : null),
+        // (a flat ring round the best grade)
+        boxShadow: g == 4 ? [BoxShadow(color: p.gold.withValues(alpha: .18), spreadRadius: 3)] : null,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -318,30 +189,6 @@ class GradeBadge extends StatelessWidget {
 
 class LMNames {
   static const grades = ['', '下品', '中品', '上品', '完美'];
-}
-
-/// a section title in the sheets: 指点 zhǐdiǎn · Guidance
-class Shd extends StatelessWidget {
-  final String hz, py, t;
-  final double top;
-  const Shd(this.hz, this.py, this.t, {super.key, this.top = 14});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.themePal(context);
-    return Padding(
-      padding: EdgeInsets.only(top: top, bottom: 8),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(text: hz, style: F.s(16, w: FontWeight.w900, family: F.hz, c: p.fg)),
-            TextSpan(text: '  $py', style: F.s(12, c: p.soft)),
-            TextSpan(text: '  ·  ', style: F.s(13, c: p.mute)),
-            TextSpan(text: t, style: F.s(15, w: FontWeight.w800, c: p.fg)),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// a progress bar of segments (mastery bands)
@@ -386,43 +233,6 @@ class StackBar extends StatelessWidget {
   }
 }
 
-/// a labelled bar: label · bar · value
-class SkRow extends StatelessWidget {
-  final Widget label;
-  final double frac;
-  final Color color;
-  final String value;
-  final double valueW;
-  final Color? valueColor;
-  const SkRow({super.key, required this.label, required this.frac, required this.color, required this.value, this.valueW = 44, this.valueColor});
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.themePal(context);
-    return Row(
-      children: [
-        label,
-        const SizedBox(width: 10),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: Container(
-              height: 7,
-              color: p.sunk,
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(widthFactor: frac.clamp(0, 1).toDouble(), heightFactor: 1, child: ColoredBox(color: color)),
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        SizedBox(
-          width: valueW,
-          child: Text(value, textAlign: TextAlign.right, maxLines: 1, style: F.s(12.5, w: FontWeight.w700, c: valueColor ?? p.fg, feat: F.tab)),
-        ),
-      ],
-    );
-  }
-}
-
 /// a small tile of inner glass (numbers, notes), with a margin like a Container
 class Tile extends StatelessWidget {
   final Widget child;
@@ -433,7 +243,7 @@ class Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: margin ?? EdgeInsets.zero,
-    child: Glass(inner: true, solid: true, radius: radius, padding: padding, color: color, shadow: const [], child: child),
+    child: Glass(inner: true, solid: true, radius: radius, padding: padding, color: color, child: child),
   );
 }
 
@@ -561,4 +371,20 @@ class _CalmRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CalmRingPainter old) => old.t != t || old.color != color;
+}
+
+final _closing = RegExp(r'^[，。！？；：、”’）》】…,.!?;:)]');
+final _opening = RegExp(r'[“‘（《【(]$');
+
+/// the pieces of a Chinese sentence for a [Wrap]: as in print, a closing mark never starts a line and an opening one
+/// never ends it (each stays with its neighbour)
+List<Widget> gluePieces(List<(String, Widget)> pieces) {
+  final groups = <List<(String, Widget)>>[];
+  for (final x in pieces) {
+    final stay = groups.isNotEmpty && (_closing.hasMatch(x.$1) || _opening.hasMatch(groups.last.last.$1));
+    stay ? groups.last.add(x) : groups.add([x]);
+  }
+  return [
+    for (final g in groups) g.length == 1 ? g.first.$2 : Row(mainAxisSize: MainAxisSize.min, children: [for (final x in g) x.$2]),
+  ];
 }

@@ -218,58 +218,17 @@ class _IcPainter extends CustomPainter {
 
 /// the icons of app.html and the screens' scripts
 class I {
-  static const home = Ic(
-    stroke: [
-      'M3.5 10.5 12 3.8l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z',
-    ],
-  );
-  static const list = Ic(
-    stroke: ['M9 6h11M9 12h11M9 18h11', 'M4 6h1M4 12h1M4 18h1'],
-  );
   // the answer sheet of an exam (答题卡): a grid of numbered boxes
   static const grid = Ic(
     stroke: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
-  );
-  static const cards = Ic(
-    stroke: ['M8 3h10.5A2.5 2.5 0 0 1 21 5.5V17'],
-    rects: [(3, 7, 13, 14, 2.5)],
   );
   static const star = Ic(
     stroke: [
       'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z',
     ],
   );
-  // ---- the quiz types (Josh: icons only, black and white)
-  /// a rounded square for a glyph inside (Recognise: 汉)
-  static const qBox = Ic(rects: [(3, 3, 18, 18, 5)], width: 1.8);
-
-  /// mixed: two ways that cross
-  static const qMix = Ic(
-    stroke: ['M4 7h2.6c2.4 0 3.6 1.4 4.9 3.6l1 1.8c1.3 2.2 2.5 3.6 4.9 3.6H20', 'M4 16h2.6c1.7 0 2.8-.7 3.8-1.9', 'M13.6 8.9C14.600 7.700 15.700 7 17.4 7H20', 'M17.5 4.500 20 7l-2.500 2.500', 'M17.5 13.500 20 16l-2.500 2.500'],
-    width: 1.8,
-  );
-
   /// write the hanzi: a pencil
   static const qWrite = Ic(stroke: ['M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5z', 'M13.8 7l3.2 3.2', 'M4.5 19.5h15'], width: 1.8);
-
-  /// tones: the four marks rising and falling
-  static const qTones = Ic(stroke: ['M2 10h3.6', 'M7.4 13.5l3-5', 'M12.2 8.5l1.8 4 1.8-4', 'M18 8.5l3 5'], dots: [(3.8, 17, 1.1), (8.9, 17, 1.1), (14, 17, 1.1), (19.5, 17, 1.1)], width: 2);
-
-  /// a sentence with a gap
-  static const qGap = Ic(stroke: ['M3 6.5h18', 'M3 12h4', 'M17 12h4', 'M3 17.5h11'], rects: [(8.5, 9, 7, 6, 1.6)], width: 1.9);
-
-  /// type the pinyin: a keyboard
-  static const qKeys = Ic(rects: [(2.5, 6, 19, 12.5, 3)], dots: [(7, 10, 1), (10.3, 10, 1), (13.7, 10, 1), (17, 10, 1)], stroke: ['M8 14.6h8'], width: 1.8);
-
-  /// translate (Bing Translator's two boxes, black and white): A in one, 文 drawn in the other
-  static const qTrans = Ic(
-    stroke: ['M5 11l2.75-6.5 2.75 6.5', 'M6 9h3.5', 'M16.2 12.4v1.2', 'M13.3 14h5.8', 'M14.4 14.4c.8 2.4 2.4 3.9 4.4 4.5', 'M18.1 14.4c-.8 2.4-2.4 3.9-4.4 4.5'],
-    rects: [(2, 2, 11.5, 11.5, 3), (10.5, 10.5, 11.5, 11.5, 3)],
-    width: 1.6,
-  );
-
-  /// the HSK mock exam: a paper with a tick
-  static const qExam = Ic(stroke: ['M8.5 8h7', 'M8.5 11.6h7', 'M8.6 16.2l1.7 1.7 3.4-3.4'], rects: [(4.5, 2.5, 15, 19, 3)], width: 1.8);
 
   /// speaking: a microphone
   static const mic = Ic(
@@ -289,12 +248,6 @@ class I {
   static const orb = Ic(
     stroke: ['M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6'],
     circles: [(12, 12, 7.6), (12, 12, 3)],
-  );
-  static const flame = Ic(
-    stroke: [
-      'M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.2-5.4 3.6-7.6.3 1.7 1.2 2.9 2.3 3.4C11.2 7.5 12.6 4.6 15 3c-.3 3 .9 4.8 2.1 6.6 1 1.5 1.4 3 1.4 4.6C18.5 18.4 15.9 21 12 21z',
-      'M12 21c-1.7 0-2.9-1.2-2.9-2.9 0-1.6 1.2-2.6 2.1-3.9.3 1 .9 1.6 1.6 1.8.2-.9.7-1.7 1.4-2.3.4 1.2 1.6 2.2 1.6 4 0 2-1.6 3.3-3.8 3.3z',
-    ],
   );
   static const gear = Ic(
     stroke: [
@@ -322,11 +275,6 @@ class I {
     stroke: ['M20.5 3.5 10.5 13.5', 'M20.5 3.5 14 20.5l-3.5-7-7-3.5z'],
     width: 2.0,
   );
-  static const speed = Ic(
-    stroke: ['M4 16a8 8 0 1 1 16 0', 'M12 16l4-5'],
-    dots: [(12, 16, 1.3)],
-    width: 2.0,
-  );
   static const share = Ic(
     stroke: [
       'M12 15V3.5M7.5 8 12 3.5 16.5 8',
@@ -339,6 +287,11 @@ class I {
     circles: [(11, 11, 7)],
     width: 2.4,
   );
+  static const eye = Ic(
+    stroke: ['M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12z'],
+    circles: [(12, 12, 3)],
+    width: 2.2,
+  );
   static const eyeOff = Ic(
     stroke: [
       'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-3.2 4.2M6.2 6.2A13 13 0 0 0 2 12c1 2.5 5 7 10 7a9.8 9.8 0 0 0 4.3-1',
@@ -350,59 +303,15 @@ class I {
     rects: [(5, 11, 14, 9.5, 2)],
     width: 2.2,
   );
-  static const device = Ic(
-    stroke: ['M11 18.5h2'],
-    rects: [(6.5, 2.5, 11, 19, 2.5)],
-    width: 2.2,
-  );
-  static const incense = Ic(
-    stroke: ['M10 20.5V10.2', 'M5.4 20.5h9.2'],
-    width: 2.4,
-    vb: 20,
-  );
-  static const smoke = Ic(
-    stroke: ['M10 7.6c-2.6-2 1.4-3.6 0-6.4'],
-    width: 2.4,
-    vb: 20,
-  );
   static const speaker = Ic(
     stroke: ['M15.5 9a4 4 0 0 1 0 6', 'M18 6.5a7.5 7.5 0 0 1 0 11'],
     fill: ['M4 9.5v5h3.5L12 19V5L7.5 9.5z'],
     width: 2.2,
   );
-  static const themeAuto = Ic(
-    stroke: [],
-    circles: [(12, 12, 8.5)],
-    fill: ['M12 3.5v17A8.5 8.5 0 0 0 12 3.5z'],
-    width: 2.2,
-  );
-  static const themeLight = Ic(
-    stroke: [
-      'M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8',
-    ],
-    circles: [(12, 12, 4.5)],
-    width: 2.2,
-  );
-  static const themeDark = Ic(
-    stroke: ['M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'],
-    width: 2.2,
-  );
-  static const themeBlack = Ic(
-    fill: ['M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'],
-    dots: [(18.5, 4.5, 1.3), (21.2, 8.6, .85)],
-  );
   /// what a round is made of (level, type, length)
   static const sliders = Ic(stroke: ['M4 8h9M19 8h1M4 16h1M11 16h9M16 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6M8 13.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6'], width: 2);
   static const close = Ic(stroke: ['M6 6l12 12M18 6 6 18'], width: 2.4);
 
-  // settings rows
-  static const globe = Ic(
-    stroke: [
-      'M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9',
-    ],
-    circles: [(12, 12, 9)],
-    width: 2,
-  );
   static const target = Ic(circles: [(12, 12, 9), (12, 12, 4.5)], width: 2);
   static const sync = Ic(
     stroke: [
@@ -433,15 +342,6 @@ class I {
     ],
     width: 2,
   );
-  static const flask = Ic(
-    stroke: ['M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3'],
-    width: 2,
-  );
-  static const tour = Ic(
-    stroke: ['m10 8 5 4-5 4z'],
-    circles: [(12, 12, 9)],
-    width: 2,
-  );
   static const help = Ic(
     stroke: ['M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.6-2.6 2-2.6 3.5'],
     dots: [(12, 16.9, 1.1)],
@@ -453,31 +353,6 @@ class I {
   static const coin = Ic(
     fill: [
       'M2 12A10 10 0 1 1 22 12A10 10 0 1 1 2 12Z M3.6 12A8.4 8.4 0 1 0 20.4 12A8.4 8.4 0 1 0 3.6 12Z M4.6 12A7.4 7.4 0 1 1 19.4 12A7.4 7.4 0 1 1 4.6 12Z M9.2 9.2V14.8H14.8V9.2Z',
-    ],
-  );
-  static const shield = Ic(
-    stroke: ['M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z'],
-    width: 2,
-  );
-  static const upload = Ic(
-    stroke: [
-      'M12 15V4',
-      'M7.5 8.5 12 4l4.5 4.5',
-      'M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14',
-    ],
-    width: 2.3,
-  );
-  static const download = Ic(
-    stroke: [
-      'M12 4v11',
-      'M7.5 10.5 12 15l4.5-4.5',
-      'M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14',
-    ],
-    width: 2.3,
-  );
-  static const github = Ic(
-    fill: [
-      'M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z',
     ],
   );
 }

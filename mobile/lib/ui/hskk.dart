@@ -29,7 +29,7 @@ import 'flat.dart';
 import 'icons.dart';
 import 'speech_setup.dart';
 import 'kit.dart';
-import 'live.dart' show HiddenWhileAsked, LiveHead, lowRoom, testHidden;
+import 'live.dart' show HiddenWhileAsked, LiveHead, askStop, lowRoom, testHidden;
 import 'motion.dart' show fadeThroughFlat, throughIn, throughOut, topStack;
 import 'paper.dart' show SceneImg;
 import 'sheet.dart';
@@ -37,7 +37,6 @@ import 'splash.dart';
 import 'shadowing.dart' show shadowStart;
 import 'daily_talk.dart' show dailyStart;
 import 'theme.dart';
-import 'widgets.dart';
 import 'word_ui.dart';
 
 part 'hskk_run.dart';
@@ -146,21 +145,7 @@ class MicGround extends StatelessWidget {
         if (n > 1 && !low) ...[
           const SizedBox(height: 12),
           Center(
-            child: ExcludeSemantics(
-              child: SizedBox(
-                width: 230,
-                child: Row(
-                  children: [
-                    for (var j = 0; j < n; j++) ...[
-                      if (j > 0) const SizedBox(width: 5),
-                      Expanded(
-                        child: Container(height: 5, decoration: BoxDecoration(color: j < did ? p.sky.primary : p.sunk, borderRadius: BorderRadius.circular(3))),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+            child: SizedBox(width: 230, child: Steps.of(n, did, height: 5)),
           ),
         ],
         SizedBox(height: low ? 8 : 14),
@@ -332,60 +317,38 @@ class _HskkScreenState extends State<HskkScreen> {
   void _pickLevel(BuildContext context, int mode) {
     final t = app.t;
     openSheet<void>(context, name: 'hkLevel', (c) {
-      final th = Th.of(c);
-      final p = th.p;
-      Widget row(String name, bool on, bool locked, String? sub, VoidCallback tap) => Press(
+      Widget row(String name, {String? sub, required bool on, bool locked = false, required VoidCallback pick}) => PickRow(
+        title: name,
+        sub: sub,
+        on: on,
+        idle: locked ? I.lock : null,
         onTap: () {
-          if (locked) {
-            app.toast(sub ?? '');
-            return;
-          }
+          if (locked) return app.toast(sub ?? '');
           Hx.tick();
           Navigator.of(c).pop();
-          tap();
+          pick();
         },
-        scale: .98,
-        selected: on,
-        label: sub == null ? name : '$name, $sub',
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: on ? p.sky.pc : p.sunk.withValues(alpha: .6),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: on ? th.acc : p.line, width: on ? 1.6 : 1),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(name, style: F.s(16, w: FontWeight.w800, c: on ? p.sky.onPc : (locked ? p.soft : p.fg))),
-                    if (sub != null) Text(sub, style: F.s(13, c: on ? p.sky.onPc : p.soft)),
-                  ],
-                ),
-              ),
-              if (locked) Icon2(I.lock, size: 17, color: p.soft),
-            ],
-          ),
-        ),
       );
       return SheetBody(
         title: app.calm.pickLevel,
         children: [
-          const SizedBox(height: 6),
-          if (mode == 0)
-            for (var l = 1; l <= 3; l++)
-              row('HSKK ${hkName(l)}', app.hkLv == l, l > app.hkOpenTo, l > app.hkOpenTo ? t.hkLocked(hkBand(l)) : hkBand(l), () {
-                app.hkLv = l;
-                app.saveUI();
-                app.changed();
-              })
-          else
-            for (var l = 1; l <= 6; l++) row('HSK $l', _shLv == l, false, null, () => setState(() => _shLv = l)),
+          CalmList([
+            if (mode == 0)
+              for (var l = 1; l <= 3; l++)
+                row(
+                  'HSKK ${hkName(l)}',
+                  sub: l > app.hkOpenTo ? t.hkLocked(hkBand(l)) : hkBand(l),
+                  on: app.hkLv == l,
+                  locked: l > app.hkOpenTo,
+                  pick: () {
+                    app.hkLv = l;
+                    app.saveUI();
+                    app.changed();
+                  },
+                )
+            else
+              for (var l = 1; l <= 6; l++) row('HSK $l', on: _shLv == l, pick: () => setState(() => _shLv = l)),
+          ]),
         ],
       );
     });
@@ -540,7 +503,7 @@ class _KindGrid extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(x.$2, maxLines: 1, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.25))),
-                  Text(x.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.soft, h: 1.25)),
+                  FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(x.$3, maxLines: 1, style: F.s(14, c: p.soft, h: 1.25))),
                 ],
               ),
             ),

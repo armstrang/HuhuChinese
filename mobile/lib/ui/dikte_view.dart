@@ -24,7 +24,7 @@ import 'live.dart';
 import 'practice_kit.dart';
 import 'theme.dart';
 import 'keyboard.dart';
-import 'widgets.dart' show GhostBtn, Tile;
+import 'widgets.dart' show Tile;
 import 'word_ui.dart' show speak;
 
 /// the seed of the pieces' order; a screenshot test pins it so the pieces always stand in the same order
@@ -213,7 +213,6 @@ class _DikteState extends State<DikteView> {
   }
 
   Widget _intro(BuildContext context) {
-    final p = Th.of(context).p;
     final t = app.t;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -230,7 +229,7 @@ class _DikteState extends State<DikteView> {
         ),
         const SizedBox(height: 14),
         if (!app.canSpeak())
-          QuietLine(t.earNoTts, color: p.bad)
+          QuietLine(t.earNoTts)
         else if (_none)
           QuietLine(t.dkNone)
         else
@@ -256,7 +255,7 @@ class _DikteState extends State<DikteView> {
       keep: mode != DkMode.pinyin,
       prompt: Column(
         children: [
-          PlayDisc(onTap: _say, size: 104),
+          PlayDisc(onTap: _say),
           QuietLink(t.dkSlow, onTap: () => _say(slow: true)),
           Text(
             mode == DkMode.pinyin ? t.dkQPy : t.dkQHz,
@@ -376,12 +375,12 @@ class _DikteState extends State<DikteView> {
             children: [
               Expanded(
                 flex: 2,
-                child: GhostBtn(t.orderClear, wide: true, onTap: _pick.isEmpty ? null : () => setState(_pick.clear)),
+                child: Tonal(label: t.orderClear, wide: true, onTap: _pick.isEmpty ? null : () => setState(_pick.clear)),
               ),
               const SizedBox(width: 10),
               Expanded(
                 flex: 3,
-                child: GoBtn(label: t.dkCheck, icon: I.check, wide: true, onTap: full ? _check : null),
+                child: GoBtn(label: t.dkCheck, wide: true, onTap: full ? _check : null),
               ),
             ],
           ),

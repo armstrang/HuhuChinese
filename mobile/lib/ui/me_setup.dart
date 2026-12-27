@@ -140,12 +140,22 @@ class _MeSetupState extends State<MeSetup> {
             ],
           ),
           head(t.meName),
-          TextField(
-            controller: name,
-            maxLength: Me.nameMost,
-            style: F.s(20, family: F.hz, c: p.fg),
-            decoration: InputDecoration(hintText: t.meNameHint, counterText: ''),
+          DecoratedBox(
+            decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(18), border: Border.all(color: p.line)),
+            child: TextField(
+              controller: name,
+              maxLength: Me.nameMost,
+              style: F.s(20, family: F.hz, c: p.fg),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                hintText: t.meNameHint,
+                hintStyle: F.s(16, c: p.soft),
+                counterText: '',
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              ),
+            ),
           ),
+          const SizedBox(height: 6),
           Text(t.meNameNote, style: F.s(13, c: p.soft, h: 1.35)),
           head(t.meCountry),
           Wrap(
@@ -174,8 +184,8 @@ class _MeSetupState extends State<MeSetup> {
             ],
           ),
           const SizedBox(height: 10),
-          // before a gender is picked Save looks faded but still answers, pointing at the gender row
-          Opacity(opacity: picked ? 1 : .55, child: LMain(label: t.meSave, onTap: _save)),
+          // before a gender is picked Save looks as if it waits but still answers, pointing at the gender row
+          LMain(label: t.meSave, wait: !picked, onTap: _save),
           // 你's lines recorded in the learner's own voice stay on the phone; one tap deletes them all
           FutureBuilder<Set<String>>(
             future: OwnVoice.instance.known(),

@@ -222,7 +222,7 @@ class _StudyHistoryState extends State<StudyHistory> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Paper(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         child: Press(
           onTap: adv.medianSec == null ? null : () => setState(() => _speed = !_speed),
           scale: .99,

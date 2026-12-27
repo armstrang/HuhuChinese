@@ -17,7 +17,6 @@ import 'package:flutter/scheduler.dart';
 import '../app/app.dart';
 import '../data/strokes.dart' show parseStrokeSvg;
 import 'flat.dart' show groundWave, horizon, ridge;
-import 'flat_pal.dart' show cream;
 import 'glass.dart';
 import 'motion.dart';
 import 'opening_strokes.dart';
@@ -45,10 +44,6 @@ const _tilt = -4 * math.pi / 180;
 
 /// Home's orb during the opening: hidden until the flying ink lands on it (0 → 1)
 final splashOrb = ValueNotifier<double>(1);
-
-/// kept for the places that marked Home's wordmark (the greeting's line now)
-final markKey = GlobalKey(debugLabel: 'mark');
-final markSubKey = GlobalKey(debugLabel: 'markSub');
 
 double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
 double _eo(double x) => 1 - math.pow(1 - x.clamp(0.0, 1.0), 3).toDouble();
@@ -78,14 +73,6 @@ class Rise extends StatelessWidget {
       return Opacity(opacity: o, child: Transform.translate(offset: Offset(0, dy), child: child));
     },
   );
-}
-
-/// what used to wait for the wordmark's flight: shown as it is now
-class MarkSlot extends StatelessWidget {
-  final Widget child;
-  const MarkSlot({super.key, required this.child});
-  @override
-  Widget build(BuildContext context) => child;
 }
 
 class Splash extends StatefulWidget {
@@ -471,18 +458,3 @@ class _OpeningPainter extends CustomPainter {
   bool shouldRepaint(_OpeningPainter o) => o.p != p;
 }
 
-/// a number that counts up as Home comes in
-class CountUp extends StatelessWidget {
-  final double value;
-  final String Function(double) text;
-  final TextStyle style;
-  const CountUp(this.value, {super.key, required this.text, required this.style});
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<double>(
-    valueListenable: splashT,
-    builder: (c, t, _) {
-      final k = t >= _end ? 1.0 : _eo(_seg(t, _dotAt + .4, _end - .05));
-      return Text(text(value * k), style: style);
-    },
-  );
-}

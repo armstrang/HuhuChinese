@@ -31,7 +31,6 @@ import 'shadowing.dart' show shadowStartBook;
 import 'sheet.dart';
 import 'speech_setup.dart' show SpeechGate;
 import 'theme.dart';
-import 'widgets.dart';
 import 'word_ui.dart';
 
 /// a fixed seed for the client's lines (tests); null = a new talk each time
@@ -502,28 +501,12 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                             RoundBtn(icon: I.back, onTap: _back, label: t.back),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Semantics(
-                                    header: true,
-                                    child: Text(
-                                      _who(false),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: F.s(20, w: FontWeight.w700, c: skyInkOf(context).fg, h: 1.2),
-                                    ),
-                                  ),
-                                  Text(
-                                    [
-                                      if (_d.sc.client.contains(',')) _d.sc.client.split(',').skip(1).join(',').trim(),
-                                      _level == PracticeLevel.a ? 'BCT A' : 'BCT B',
-                                    ].join(', '),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: F.s(14, c: skyInkOf(context).fg),
-                                  ),
-                                ],
+                              child: TalkHead(
+                                _who(false),
+                                [
+                                  if (_d.sc.client.contains(',')) _d.sc.client.split(',').skip(1).join(',').trim(),
+                                  _level == PracticeLevel.a ? 'BCT A' : 'BCT B',
+                                ].join(', '),
                               ),
                             ),
                           ],
@@ -603,7 +586,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
         child: ExcludeSemantics(
           child: Paper(
             radius: 18,
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -653,7 +636,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
         child: _Pop(
           right: true,
           child: Paper(
-            radius: 20,
+            radius: 18,
             padding: const EdgeInsets.fromLTRB(14, 11, 16, 11),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -777,7 +760,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
               },
             ),
             [
-              CalmList(indent: true, [pick(PracticeLevel.a), pick(PracticeLevel.b)]),
+              CalmList([pick(PracticeLevel.a), pick(PracticeLevel.b)]),
               const SizedBox(height: 14),
               QuietLine(t.talkTimeNote),
               QuietLine(t.talkNote),
@@ -879,9 +862,9 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
               color: p.cardC,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(6),
-                topRight: Radius.circular(22),
-                bottomRight: Radius.circular(22),
-                bottomLeft: Radius.circular(22),
+                topRight: Radius.circular(18),
+                bottomRight: Radius.circular(18),
+                bottomLeft: Radius.circular(18),
               ),
               border: Border.all(color: p.line),
             ),
@@ -952,9 +935,9 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
               decoration: BoxDecoration(
                 color: s.primary,
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
-                  bottomLeft: Radius.circular(20),
+                  topLeft: Radius.circular(18),
+                  topRight: Radius.circular(18),
+                  bottomLeft: Radius.circular(18),
                   bottomRight: Radius.circular(6),
                 ),
               ),
@@ -1053,7 +1036,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
           }),
         ),
         Paper(
-          padding: const EdgeInsets.fromLTRB(20, 16, 18, 16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1119,7 +1102,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
           CalmList([
             for (final x in r.slips)
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 13, 16, 13),
+                padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1144,7 +1127,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
           CalmList([
             for (final m in r.models)
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 10, 12),
+                padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
                 child: Row(
                   children: [
                     Expanded(
@@ -1259,7 +1242,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
         title: app.t.talkChooseSpeech,
         children: [
           for (final (index, text) in heard.indexed)
-            if (heard.indexOf(text) == index) GhostBtn(text, wide: true, onTap: () => Navigator.of(context).pop(index)),
+            if (heard.indexOf(text) == index) Tonal(label: text, wide: true, onTap: () => Navigator.of(context).pop(index)),
         ],
       ),
     );
@@ -1276,7 +1259,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
           label: _reviewLabel(name),
           onTap: action,
           child: Glass(
-            radius: 16,
+            radius: 18,
             color: primary && action != null ? th.acc.withValues(alpha: .22) : null,
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
             child: Column(
@@ -1287,7 +1270,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                 Text(
                   _reviewLabel(name),
                   textAlign: TextAlign.center,
-                  style: F.s(11.5, w: FontWeight.w700, c: action == null ? th.p.mute : th.p.fg),
+                  style: F.s(14, w: FontWeight.w700, c: action == null ? th.p.mute : th.p.fg),
                 ),
               ],
             ),
@@ -1302,7 +1285,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     return Padding(
       padding: EdgeInsets.zero,
       child: Paper(
-        radius: 22,
+        radius: 18,
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxH),
@@ -1392,14 +1375,10 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                 if (_audioUnavailable)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: GhostBtn(
-                      app.t.talkSpeakLive,
-                      wide: true,
-                      onTap: () => setState(() {
+                    child: Tonal(label: app.t.talkSpeakLive, wide: true, onTap: () => setState(() {
                         _clearAudio();
                         _audioReview = false;
-                      }),
-                    ),
+                      })),
                   ),
               ],
             ),
@@ -1573,63 +1552,3 @@ class _StepChipState extends State<_StepChip> with SingleTickerProviderStateMixi
   }
 }
 
-/// 好: a red seal stamped onto a good talk (falls in on a spring, a little askew)
-class _GoodSeal extends StatefulWidget {
-  const _GoodSeal();
-  @override
-  State<_GoodSeal> createState() => _GoodSealState();
-}
-
-class _GoodSealState extends State<_GoodSeal> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController.unbounded(vsync: this);
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final calm = calmOf(context);
-      Hx.seal();
-      springTo(_c, 1, const Spr(.4, .62), calm: calm);
-    });
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: app.t.talkEndGood,
-    child: ExcludeSemantics(
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (c, _) {
-          final v = _c.value;
-          return Opacity(
-            opacity: v.clamp(0.0, 1.0),
-            child: Transform.rotate(
-              angle: -.08,
-              child: Transform.scale(
-                scale: 1.7 - .7 * v,
-                child: Container(
-                  width: 58,
-                  height: 58,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: const Color(0xFFB3261E), borderRadius: BorderRadius.circular(12)),
-                  child: Text(
-                    '好',
-                    textScaler: TextScaler.noScaling,
-                    style: F.s(40, family: F.brush, c: const Color(0xFFFFF4EA), h: 1),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    ),
-  );
-}

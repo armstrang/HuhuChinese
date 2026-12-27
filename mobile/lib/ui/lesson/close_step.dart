@@ -67,7 +67,7 @@ class CloseStep extends StatelessWidget {
     Widget row(String name, String value, {bool? good}) => MergeSemantics(
       child: Container(
         constraints: const BoxConstraints(minHeight: 54),
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
         child: Row(
           children: [
             Expanded(child: Text(name, style: F.s(16, w: FontWeight.w600, c: p.fg))),
@@ -78,7 +78,7 @@ class CloseStep extends StatelessWidget {
       ),
     );
     Widget lines(String name, List<Word> ws) => Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -133,7 +133,7 @@ class CloseStep extends StatelessWidget {
         if (missed.isNotEmpty) lines(d.wordsAgain(missed.length), missed),
         if (!l.revisit && tried.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -148,7 +148,7 @@ class CloseStep extends StatelessWidget {
       ]),
       const SizedBox(height: 12),
       CalmList([
-        Padding(
+        RowAt(16 + 56 + 14, Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
           child: Row(
             children: [
@@ -168,7 +168,7 @@ class CloseStep extends StatelessWidget {
               ),
             ],
           ),
-        ),
+        )),
         // plan v10.3: Tiru lines said without a score wait in 回
         if (sealed == null && ReviewQueue.tiruLater(app, l.ch.id)) CalmRow(han: '仿', title: t.lsTiruLater),
         if (onBonus != null) CalmRow(han: '演', title: d.rolePlay, sub: d.rolePlayD, onTap: onBonus),

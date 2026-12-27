@@ -267,9 +267,6 @@ class _ChipsState extends State<_Chips> with SingleTickerProviderStateMixin {
                           decoration: BoxDecoration(
                             color: widget.paper,
                             borderRadius: BorderRadius.circular(10),
-                            boxShadow: const [
-                              BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 4)),
-                            ],
                           ),
                           child: Text(
                             widget.hanzi[i],

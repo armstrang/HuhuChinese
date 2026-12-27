@@ -4,7 +4,6 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -17,9 +16,6 @@ import 'theme.dart';
 
 /// round 2: the motion tokens go wherever [motion] goes
 export 'motion.dart' show MD;
-
-/// Tests: Flutter's test renderer draws blurred shadows sharp, so screenshots leave them out.
-bool noBlur = false;
 
 /// v14 · cepat: backdrop blur is read again on every frame a page moves under it, the heaviest work on a phone's GPU
 /// during a page change; the stage turns it off while pages move (the glass keeps its frosted fill) and on again
@@ -47,9 +43,6 @@ class _BlurOn extends ValueNotifier<bool> {
   }
   void _sync() => value = blurLive.value && blurHold.value <= 0 && sheetHold.value <= 0 && !scrolling.value;
 }
-List<BoxShadow>? sh(List<BoxShadow>? s) => noBlur ? null : s;
-MaskFilter? blur(BlurStyle st, double sigma) =>
-    noBlur ? const MaskFilter.blur(BlurStyle.normal, 0.01) : MaskFilter.blur(st, sigma);
 
 /// Motion duration helper respecting OS "Remove animations". v14 · sutra: a screen built while the stage moves
 /// ([Arriving]) shows its pieces already in place (counters counted, rings and bars filled): its picture is what the
@@ -268,7 +261,6 @@ class Glass extends StatelessWidget {
   /// and blur that switches off and on at each move reads as a blink
   final bool steady;
   final Color? color; // a tint over the glass (a chosen or marked state)
-  final List<BoxShadow>? shadow;
   final bool rim;
   final bool? inner; // force panel (false) or inner (true) glass
   final double? width, height;
@@ -282,7 +274,6 @@ class Glass extends StatelessWidget {
     this.frost = false,
     this.steady = false,
     this.color,
-    this.shadow,
     this.rim = true,
     this.inner,
     this.width,
@@ -335,17 +326,7 @@ class Glass extends StatelessWidget {
       painter: _GlassPainter(p.paper ?? p, k, br, color, th.low, rim, solid),
       child: GlassDepth(d: depth + 1, child: inside),
     );
-    final list = sh(shadow ?? const <BoxShadow>[]);
-    return SizedBox(
-      width: width,
-      height: height,
-      child: list == null || list.isEmpty
-          ? box
-          : CustomPaint(
-              painter: OuterShadow(list, radius, br: br, clip: k != GK.inner),
-              child: box,
-            ),
-    );
+    return SizedBox(width: width, height: height, child: box);
   }
 }
 
@@ -367,91 +348,6 @@ class _GlassPainter extends CustomPainter {
   @override
   bool shouldRepaint(_GlassPainter o) =>
       o.p != p || o.k != k || o.br != br || o.tint != tint || o.low != low || o.rim != rim || o.solid != solid;
-}
-
-bool _sameShadows(List<BoxShadow> a, List<BoxShadow> b) {
-  if (identical(a, b)) return true;
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
-}
-
-/// A shadow drawn only outside a shape (CSS box-shadow): Flutter's BoxShadow also paints under the box, which shows
-/// through translucent glass and makes it look murky. Uses an O(1) even-odd hole path instead of Path.combine CSG.
-class OuterShadow extends CustomPainter {
-  final List<BoxShadow> shadows;
-  final double radius;
-  final BorderRadius? br;
-  final Path Function(Size)? shape;
-  final bool clip; // false: a faint shadow may sit under the glass too (cheaper: no clip)
-  OuterShadow(this.shadows, this.radius, {this.shape, this.br, this.clip = true});
-  @override
-  void paint(Canvas c, Size s) {
-    if (shadows.isEmpty || noBlur || s.width <= 0 || s.height <= 0) return;
-    final bounds = Offset.zero & s;
-    RRect rr(Rect r) => br != null ? br!.toRRect(r) : RRect.fromRectAndRadius(r, Radius.circular(radius));
-    final customPath = shape?.call(s);
-    c.save();
-    if (clip) {
-      final outer = bounds.inflate(400);
-      if (customPath != null) {
-        c.clipPath(Path.combine(PathOperation.difference, Path()..addRect(outer), customPath));
-      } else {
-        final hole = Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(outer)
-          ..addRRect(rr(bounds));
-        c.clipPath(hole);
-      }
-    }
-    for (final b in shadows) {
-      final paint = Paint()
-        ..color = b.color
-        ..maskFilter = b.blurRadius > 0 ? MaskFilter.blur(BlurStyle.normal, b.blurSigma) : null;
-      if (customPath == null) {
-        c.drawRRect(rr(bounds).inflate(b.spreadRadius).shift(b.offset), paint);
-      } else {
-        c.drawPath(customPath.shift(b.offset), paint);
-      }
-    }
-    c.restore();
-  }
-
-  @override
-  bool shouldRepaint(OuterShadow o) =>
-      o.radius != radius || o.br != br || o.clip != clip || !_sameShadows(o.shadows, shadows);
-}
-
-/// the thin bright rim of glass: 135°, bright at the top-left and bottom-right corners
-class GlassRim extends CustomPainter {
-  final Pal p;
-  final double radius;
-  final double width;
-  GlassRim(this.p, this.radius, {this.width = 1});
-  @override
-  void paint(Canvas c, Size s) {
-    final rr = RRect.fromRectAndRadius((Offset.zero & s).deflate(width / 2), Radius.circular(radius));
-    final hi = p.rimHi, lo = p.rimLo;
-    c.drawRRect(
-      rr,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..shader = ui.Gradient.linear(
-          Offset.zero,
-          Offset(s.width, s.height),
-          [
-            for (final x in [hi, hi * .35, lo, lo, hi * .3, hi * .75]) Colors.white.withValues(alpha: x),
-          ],
-          const [0, .14, .32, .72, .9, 1],
-        ),
-    );
-  }
-
-  @override
-  bool shouldRepaint(GlassRim o) => o.p != p || o.radius != radius || o.width != width;
 }
 
 /// a tap target that springs (v14, transform only): down on the `pin` spring to [scale] (.955 for buttons, .97–.975
@@ -493,11 +389,13 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
   Offset _rpAt = Offset.zero;
 
   bool get _calm => calmOf(context);
+  // without animations a held button dims instead of giving way
+  bool _held = false;
 
   void _down([TapDownDetails? d]) {
     final rb = context.findRenderObject();
     if (rb is RenderBox && rb.hasSize && rb.attached) TapOrigin.note(rb.localToGlobal(Offset.zero) & rb.size);
-    if (_calm) return;
+    if (_calm) return setState(() => _held = true);
     springTo(_s, widget.scale, Spr.pin);
     if (widget.ripple != null && d != null) {
       _rpAt = d.localPosition;
@@ -508,6 +406,7 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
   }
 
   void _up() {
+    if (_held) setState(() => _held = false);
     if (_s.value == 1 && !_s.isAnimating) return;
     springTo(_s, 1, Spr.pout, calm: _calm, eps: .0004);
   }
@@ -549,6 +448,7 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
         builder: (c, child) => Transform.scale(scale: _s.value, child: child),
       ),
     );
+    if (_calm) w = Opacity(opacity: _held ? .65 : 1, child: w);
     w = GestureDetector(
       behavior: widget.behavior,
       onTapDown: on ? _down : null,
@@ -739,4 +639,3 @@ String autoThemeAt(DateTime t) {
   return h >= 5 && h < 15 ? 'light' : (h >= 15 && h < 18 ? 'sore' : 'dark');
 }
 
-bool get fxLow => app.fx == 'low';

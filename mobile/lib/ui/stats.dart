@@ -24,8 +24,9 @@ import 'exam.dart' show ProgressCard;
 import 'glass.dart';
 import 'huhu_tour_overlay.dart';
 import 'home.dart' show LevelLens;
+import 'keyboard.dart' show fieldScrollPadding;
 import 'icons.dart';
-import 'kit.dart' show DangerBtn, FillBar, GoBtn, Paper;
+import 'kit.dart' show DangerBtn, FillBar, GoBtn, Paper, Tonal;
 import 'live.dart' show lowRoom;
 import 'run_view.dart' show tName;
 import 'stats_adv.dart';
@@ -129,6 +130,13 @@ class StatsScreenState extends State<StatsScreen> {
     final d = sel == null ? null : app.vocab.idx[sel];
     final pad = MediaQuery.paddingOf(context);
     final main = view == StatsView.main;
+    final title = switch (view) {
+      StatsView.more => app.dna.historyT,
+      StatsView.words => app.dna.wordMap,
+      StatsView.data => app.calm.dataT,
+      StatsView.notes => app.dna.notesT,
+      StatsView.main => t.stTitle,
+    };
     return Stack(
       children: [
         ScenePage(
@@ -139,13 +147,7 @@ class StatsScreenState extends State<StatsScreen> {
           head: HuhuTourAnchor(
             id: 'stats.top',
             child: Capsule(
-              title: switch (view) {
-                StatsView.more => app.dna.historyT,
-                StatsView.words => app.dna.wordMap,
-                StatsView.data => app.calm.dataT,
-                StatsView.notes => app.dna.notesT,
-                StatsView.main => t.stTitle,
-              },
+              title: title,
               onBack: widget.onBack,
             ),
           ),
@@ -157,16 +159,12 @@ class StatsScreenState extends State<StatsScreen> {
             if (view == StatsView.more) ...[const ProgressCard(), const SizedBox(height: 12)],
             if (view == StatsView.more) StudyHistory(onWords: () => _show(StatsView.words), onNotes: () => _show(StatsView.notes)),
             if (view == StatsView.words) ...[
-            Glass(
-              radius: 22,
-              padding: const EdgeInsets.all(2),
-              child: LevelLens(
-                level: lv,
-                onPick: (l) => setState(() {
-                  lv = l;
-                  sel = null;
-                }),
-              ),
+            LevelLens(
+              level: lv,
+              onPick: (l) => setState(() {
+                lv = l;
+                sel = null;
+              }),
             ),
             const SizedBox(height: 14),
             Paper(
@@ -197,7 +195,7 @@ class StatsScreenState extends State<StatsScreen> {
                 Widget band(String b, String r) => Expanded(
                   child: Glass(
                     solid: true,
-                    radius: 16,
+                    radius: 18,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,7 +258,7 @@ class StatsScreenState extends State<StatsScreen> {
             ),
           ),
         ),
-        FloatTitle(controller: _scroll, title: t.stTitle),
+        FloatTitle(controller: _scroll, title: title, split: main),
       ],
     );
   }
@@ -283,7 +281,7 @@ class StatsScreenState extends State<StatsScreen> {
                 ),
                 TextSpan(
                   text: ' · ${app.pctTxt(su.p)} · ${plainText(t.matureOf(su.mature, su.n))}',
-                  style: F.s(11.5, c: p.soft),
+                  style: F.s(14, c: p.soft),
                 ),
               ],
             ),
@@ -640,7 +638,7 @@ class _InsightsState extends State<_Insights> {
               alignment: Alignment.centerLeft,
               child: Text(a, maxLines: 1, style: F.s(20, w: FontWeight.w800, c: p.fg, feat: F.tab)),
             ),
-            Text(b, style: F.s(11.5, w: FontWeight.w500, c: p.dark ? p.fg : p.soft, h: 1.3)),
+            Text(b, style: F.s(14, w: FontWeight.w500, c: p.dark ? p.fg : p.soft, h: 1.3)),
           ],
         ),
       ),
@@ -766,7 +764,7 @@ class _InsightsState extends State<_Insights> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(a, maxLines: 1, style: F.s(18, w: FontWeight.w800, c: p.fg, feat: F.tab))),
-                        Text(b, style: F.s(11.5, c: p.soft)),
+                        Text(b, style: F.s(14, c: p.soft)),
                       ],
                     ),
                   ),
@@ -931,22 +929,22 @@ class _ResearchState extends State<_Research> {
       open: StatsScreenState.rsOpen,
       onToggle: (v) => setState(() => StatsScreenState.rsOpen = v),
       children: [
-        Text(t.rsWhat, style: F.s(13.5, c: p.soft, h: 1.45)),
+        Text(t.rsWhat, style: F.s(14, c: p.soft, h: 1.45)),
         const SizedBox(height: 10),
-        Row(
-          children: [
+        // three rows of a form: the name at the left, what you fill in at the right (three narrow boxes made the names tiny)
+        _form([
             _field(
               t.rsHsk,
               DropdownButton<int?>(
                 value: prof['lv'] as int?,
                 underline: const SizedBox(),
                 isDense: true,
-                isExpanded: true,
+                alignment: AlignmentDirectional.centerEnd,
                 style: F.s(16, w: FontWeight.w700, c: p.fg),
-                icon: Icon2(I.chev, size: 14, color: p.soft),
+                icon: Padding(padding: const EdgeInsets.only(left: 8), child: Icon2(I.chev, size: 14, color: p.soft)),
                 items: [
-                  const DropdownMenuItem(value: null, child: Text('–')),
-                  for (final l in levels) DropdownMenuItem(value: l, child: Text('HSK ${l == 7 && !app.band ? '6+' : l}')),
+                  const DropdownMenuItem(value: null, alignment: AlignmentDirectional.centerEnd, child: Text('–')),
+                  for (final l in levels) DropdownMenuItem(value: l, alignment: AlignmentDirectional.centerEnd, child: Text('HSK ${l == 7 && !app.band ? '6+' : l}')),
                 ],
                 onChanged: (v) => setState(() {
                   prof['lv'] = v;
@@ -954,11 +952,12 @@ class _ResearchState extends State<_Research> {
                 }),
               ),
             ),
-            const SizedBox(width: 8),
             _field(
               t.rsScore,
               TextField(
                   controller: _score,
+                  textAlign: TextAlign.end,
+                  scrollPadding: fieldScrollPadding,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: InputDecoration(isDense: true, border: InputBorder.none, contentPadding: EdgeInsets.zero, hintText: '–', hintStyle: F.s(16, c: p.soft)),
@@ -966,7 +965,6 @@ class _ResearchState extends State<_Research> {
                   onChanged: (_) => _save(),
                 ),
             ),
-            const SizedBox(width: 8),
             _field(
               t.rsDate,
               Press(
@@ -982,48 +980,66 @@ class _ResearchState extends State<_Research> {
                     });
                   }
                 },
-                child: SizedBox(width: double.infinity, child: Text(prof['date'] as String? ?? '–', style: F.s(16, w: FontWeight.w700, c: p.fg))),
+                child: SizedBox(
+                  height: 48,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(prof['date'] as String? ?? '–', style: F.s(16, w: FontWeight.w700, c: p.fg)),
+                      const SizedBox(width: 8),
+                      Icon2(I.chev, size: 14, color: p.soft),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ],
-        ),
+        ]),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            GhostBtn(
-              t.rsCopy,
-              fontSize: 13,
-              onTap: () {
+            Tonal(label: t.rsCopy, onTap: () {
                 Clipboard.setData(ClipboardData(text: code()));
                 app.toast(t.rsCopied);
-              },
-            ),
-            if (Native.I.isAndroid) GhostBtn(t.bkShare, pri: true, fontSize: 13, onTap: () => Native.I.shareText(code())),
+              }),
+            if (Native.I.isAndroid) GoBtn(label: t.bkShare, short: true, onTap: () => Native.I.shareText(code())),
           ],
         ),
         const SizedBox(height: 8),
-        Text(t.rsPriv, style: F.s(13.5, c: p.soft, h: 1.45)),
+        Text(t.rsPriv, style: F.s(14, c: p.soft, h: 1.45)),
       ],
     );
   }
 
   /// a third of the row, all three as tall
+  Widget _form(List<Widget> rows) {
+    final p = Th.pal(context);
+    return Container(
+      decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.line)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, r) in rows.indexed) ...[
+            if (i > 0) Padding(padding: const EdgeInsets.only(left: 14), child: Container(height: 1, color: p.line)),
+            r,
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _field(String label, Widget w) {
     final p = Th.pal(context);
-    return Expanded(
-      child: Container(
-        height: MediaQuery.textScalerOf(context).scale(68).clamp(68.0, 100.0),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(14), border: Border.all(color: p.line)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: F.s(12, c: p.soft))),
-            Expanded(child: Align(alignment: Alignment.centerLeft, child: w)),
-          ],
-        ),
+    return Container(
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: F.s(16, c: p.fg, h: 1.3))),
+          const SizedBox(width: 12),
+          SizedBox(width: 112, child: Align(alignment: Alignment.centerRight, child: w)),
+        ],
       ),
     );
   }

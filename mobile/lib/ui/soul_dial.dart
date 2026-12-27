@@ -24,6 +24,7 @@ import 'orb.dart';
 import 'soul.dart' show elIcon, elWheel, weakStrongWheel;
 import 'stage.dart';
 import 'theme.dart';
+import 'widgets.dart' show asDrawn;
 
 /// which words feed an element (the dial's focus; an honest proxy of what each value is made of)
 bool elFeeds(Word d, String el, {required int level, required double rec, required double sol}) => switch (el) {
@@ -39,7 +40,6 @@ class SoulDial extends StatefulWidget {
   final int realm, stage;
   final ValueChanged<int> onPick;
   final int sel;
-  final void Function(Word? w)? onWord;
   const SoulDial({
     super.key,
     required this.s,
@@ -47,7 +47,6 @@ class SoulDial extends StatefulWidget {
     required this.stage,
     required this.sel,
     required this.onPick,
-    this.onWord,
   });
   @override
   State<SoulDial> createState() => _SoulDialState();
@@ -57,6 +56,7 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
   // the ring's turn, in fifths of a circle (the chosen element at the top: -sel)
   late final AnimationController _a = AnimationController.unbounded(vsync: this, value: -widget.sel.toDouble());
   double _drag0 = 0;
+  final _orb = GlobalKey<WordOrbState>();
 
   @override
   void didUpdateWidget(SoulDial o) {
@@ -99,6 +99,18 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
         // (a short phone, or large text on one: the button under it stays in sight)
         final w = page < 600 || (large && page < 720) ? math.min(bc.maxWidth, 214.0) : math.min(math.min(bc.maxWidth, 360.0), math.max(270.0, page * .4));
         final rr = w * .4; // the ring's radius
+        // the pills under two badges side by side (at the bottom of the ring) never touch: when their names are too long
+        // for that, all five show the value alone (the chosen one's name stands on the ground, TalkBack reads them all)
+        final pill = asDrawn(c, F.s(14, w: FontWeight.w600, feat: F.tab));
+        double wideOf(String x) {
+          final tp = TextPainter(text: TextSpan(text: x, style: pill), textDirection: TextDirection.ltr)..layout();
+          final v = tp.width + 16;
+          tp.dispose();
+          return v;
+        }
+        final full = [for (final e in elWheel) '${L10.text(t.attrN[e.$3])} ${s[e.$3] ?? app.flat.notYet}'];
+        final ws = [for (final x in full) wideOf(x)];
+        final named = [for (var i = 0; i < 5; i++) (ws[i] + ws[(i + 1) % 5]) / 2].reduce(math.max) + 6 <= 2 * rr * math.sin(math.pi / 5);
         return Center(
           child: SizedBox(
             width: w,
@@ -147,6 +159,7 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
                       child: NoPager(
                         key: Flight.soulOrb,
                         child: WordOrb(
+                          key: _orb,
                           count: 320,
                           home: false,
                           realm: widget.realm,
@@ -161,7 +174,7 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
                             final sol = math.min(1.0, math.log(1 + e.w[1]) / math.log(121));
                             return elFeeds(d, el, level: L, rec: rec, sol: sol);
                           },
-                          onPick: (wd, _) => widget.onWord?.call(wd),
+                          onPick: (_, _) => setState(() {}),
                         ),
                       ),
                     ),
@@ -244,7 +257,7 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
                                             borderRadius: BorderRadius.circular(999),
                                           ),
                                           child: Text(
-                                            '${L10.text(t.attrN[e.$3])} ${v ?? app.flat.notYet}',
+                                            named ? full[i] : (v == null ? app.flat.notYet : '$v'),
                                             maxLines: 1,
                                             textScaler: TextScaler.noScaling,
                                             style: F.s(14, w: FontWeight.w600, c: p.fg, feat: F.tab),
@@ -260,6 +273,15 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
                       },
                     ),
                   ),
+                  // the tapped word, over the badges
+                  if (_orb.currentState case final o? when o.tipI >= 0)
+                    Positioned(
+                      left: w * .2,
+                      top: w * .2,
+                      width: w * .6,
+                      height: w * .6,
+                      child: IgnorePointer(child: OrbTip(o, over: w * .2)),
+                    ),
                 ],
               ),
             ),

@@ -14,7 +14,7 @@ import 'package:xueci/app/me.dart' show Me;
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/ui/art_img.dart';
-import 'package:xueci/ui/glass.dart' show noBlur, Press;
+import 'package:xueci/ui/glass.dart' show Press;
 import 'package:xueci/ui/lesson/answers.dart';
 import 'package:xueci/ui/lesson/common.dart' show Bubble, PhoneMsg, LessonPic, lessonCanHear;
 import 'package:xueci/ui/lesson/scene_find.dart';
@@ -53,7 +53,6 @@ Future<void> _tapText(WidgetTester t, String s) async {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
   tearDown(() {

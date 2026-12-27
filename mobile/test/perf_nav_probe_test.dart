@@ -6,7 +6,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/splash.dart' show splashOn;
 
@@ -31,7 +30,6 @@ String fmt(String name, List<int> f) {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     splashOn = false;
     await loadFonts();
   });

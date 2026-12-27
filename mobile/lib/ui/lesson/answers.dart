@@ -18,6 +18,7 @@ import '../ans_mark.dart';
 import '../answer_room.dart';
 import 'common.dart';
 import 'motion_fx.dart' show Kick, KickKind;
+import '../kit.dart' show Tonal;
 
 /// what the answer box answers: the line or the task, shown again right above the box while the keyboard is open
 /// (round 2, Dec 2026: on a phone the keyboard covered the clerk's line the learner was answering)
@@ -214,9 +215,9 @@ class AnswerBoxState extends State<AnswerBox> {
                   fillColor: p.surface,
                   constraints: const BoxConstraints(minHeight: lessonTap + 8),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: p.line)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: p.line)),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: th.acc, width: 1.5)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: p.line)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: p.line)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: th.acc, width: 1.5)),
                 ),
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _send(),
@@ -264,7 +265,7 @@ class AnswerBoxState extends State<AnswerBox> {
           const SizedBox(height: 8)
         else if (widget.onSkip != null && _c.text.trim().isEmpty)
           widget.free
-              ? LSecond(label: t.lsSkipNow, onTap: widget.enabled ? widget.onSkip : null)
+              ? Padding(padding: const EdgeInsets.only(top: 8), child: Tonal(label: t.lsSkipNow, wide: true, onTap: widget.enabled ? widget.onSkip : null))
               : LMain(label: t.lsNext, onTap: widget.enabled ? widget.onSkip : null)
         else
           LMain(

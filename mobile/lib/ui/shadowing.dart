@@ -157,13 +157,14 @@ class _ShadowingState extends State<ShadowingScreen> {
   }
 
   void _pickBct(String book) {
-    if (_bctBook == book) return;
+    if (!mounted || _bctBook == book) return;
     _bctBook = book;
     _buildRound();
   }
 
   void _pickHskLv(int lv) {
-    if (_hskLv == lv) return;
+    // (the level sheet can outlive its page)
+    if (!mounted || _hskLv == lv) return;
     _hskLv = lv;
     _buildRound();
   }
@@ -211,9 +212,9 @@ class _ShadowingState extends State<ShadowingScreen> {
 
   /// the level of the sentences, behind one button (it is chosen on the page before)
   void _pickLevel() => openSheet(context, name: 'shlv', (c) {
-    Widget row(String name, bool on, void Function() pick) => CalmRow(
+    Widget row(String name, bool on, void Function() pick) => PickRow(
       title: name,
-      trailing: on ? Icon2(I.check, size: 18, color: Th.of(c).acc) : null,
+      on: on,
       onTap: () {
         Navigator.of(c).pop();
         pick();

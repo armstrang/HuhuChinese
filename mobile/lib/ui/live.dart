@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import 'answer_room.dart';
+import 'calm_kit.dart' show QuietLink;
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
@@ -15,7 +16,6 @@ import 'motion.dart';
 import 'sheet.dart';
 import 'sky.dart';
 import 'theme.dart';
-import 'widgets.dart';
 
 /// a round that runs inside another screen (BCT on Home, grammar practice): that screen's name, else null
 final liveIn = ValueNotifier<String?>(null);
@@ -60,33 +60,32 @@ bool lowRoom(BuildContext context) {
 double liveWidth(BuildContext context) => lowRoom(context) ? 860 : 640;
 
 /// "Leave this round?" with what is still open; the answers given are kept either way
-Future<void> askLeave(BuildContext context, int left, VoidCallback onLeave) => _ask(context, app.calm.leaveD(left), onLeave);
+Future<void> askLeave(BuildContext context, int left, VoidCallback onLeave) => askStop(context, body: app.calm.leaveD(left), onLeave: onLeave);
 
 /// the same question for a way out that does not know what is left (a widget's button)
-Future<void> askLeaveBusy(BuildContext context, VoidCallback onLeave) => _ask(context, app.calm.leaveBusy, onLeave);
+Future<void> askLeaveBusy(BuildContext context, VoidCallback onLeave) => askStop(context, body: app.calm.leaveBusy, onLeave: onLeave);
 
-Future<void> _ask(BuildContext context, String body, VoidCallback onLeave) async {
+/// the one question before something unfinished is left: staying is the button, leaving the quiet line under it. Says
+/// whether it was left
+Future<bool> askStop(BuildContext context, {String? title, required String body, String? stay, String? go, VoidCallback? onLeave}) async {
   final cc = app.calm;
-  final go = await openSheet<bool>(
+  final stayL = stay ?? cc.leaveStay, goL = go ?? cc.leaveGo;
+  final left = await openSheet<bool>(
     context,
     name: 'leave',
     (c) => SheetBody(
-      title: cc.leaveT,
+      title: title ?? cc.leaveT,
       children: [
-        Text(body, style: F.s(15.5, c: Th.pal(c).fg, h: 1.5)),
+        Text(body, style: F.s(16, c: Th.pal(c).fg, h: 1.45)),
         const SizedBox(height: 18),
-        MainBtn(cc.leaveStay, wide: true, radius: 28, big: true, fit: true, onTap: () => Navigator.of(c).pop(false)),
-        Center(
-          child: Press(
-            onTap: () => Navigator.of(c).pop(true),
-            label: cc.leaveGo,
-            child: Hit48(Text(cc.leaveGo, style: F.s(15, w: FontWeight.w800, c: Th.of(c).acc))),
-          ),
-        ),
+        GoBtn(label: stayL, wide: true, onTap: () => Navigator.of(c).pop(false)),
+        QuietLink(goL, onTap: () => Navigator.of(c).pop(true)),
       ],
     ),
   );
-  if (go == true && context.mounted) onLeave();
+  if (left != true) return false;
+  if (context.mounted) onLeave?.call();
+  return true;
 }
 
 /// the one row over a round: leave, a segment per item, the count, one more button
@@ -123,45 +122,15 @@ class LiveHead extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: ExcludeSemantics(
-                // a long round (50, 100): one line that fills; a mark a question would be thinner than a hair
-                child: n > 30
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: Container(
-                          height: 4,
-                          color: pk.fg.withValues(alpha: .22),
-                          alignment: AlignmentDirectional.centerStart,
-                          child: AnimatedFractionallySizedBox(
-                            duration: motion(context, MD.base),
-                            widthFactor: (at / n).clamp(0.0, 1.0),
-                            heightFactor: 1,
-                            child: ColoredBox(color: done),
-                          ),
-                        ),
-                      )
-                    : Row(
-                  children: [
-                    for (var k = 0; k < n; k++) ...[
-                      if (k > 0) SizedBox(width: n > 12 ? 2 : 4),
-                      Expanded(
-                        child: AnimatedContainer(
-                          duration: motion(context, MD.base),
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: switch (marks[k]) {
-                              true => done,
-                              false => done.withValues(alpha: .5),
-                              _ => pk.fg.withValues(alpha: k == i ? .5 : .22),
-                            },
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+              // a long round (50, 100): one line that fills; a mark a question would be thinner than a hair
+              child: n > 30
+                  ? Steps([at / n], on: done, off: pk.fg.withValues(alpha: .2))
+                  : Steps(
+                      [for (var k = 0; k < n; k++) marks[k] != null ? 1.0 : (k == i ? .5 : 0.0)],
+                      missed: {for (var k = 0; k < n; k++) if (marks[k] == false) k},
+                      on: done,
+                      off: pk.fg.withValues(alpha: .2),
+                    ),
             ),
             const SizedBox(width: 12),
             Semantics(
@@ -243,7 +212,7 @@ class _LiveFitState extends State<LiveFit> {
   bool _scrolled = false;
 
   Widget _ask(Color bg, {bool inside = false, double top = 26}) => widget.boxed
-      ? Glass(solid: true, radius: 28, padding: const EdgeInsets.fromLTRB(20, 22, 20, 22), child: widget.prompt)
+      ? Glass(solid: true, radius: 24, padding: const EdgeInsets.fromLTRB(20, 22, 20, 22), child: widget.prompt)
       : Padding(
           padding: EdgeInsets.fromLTRB(widget.near ? 4 : 0, inside ? 26 : top, widget.near ? 4 : 0, widget.near ? 12 : (inside ? 26 : top)),
           child: widget.prompt,
@@ -268,10 +237,39 @@ class _LiveFitState extends State<LiveFit> {
           ),
         ),
       );
+      // an answered question and its two answers (right, picked) stand whole beside what follows: the question's words
+      // give way, nothing hangs over the edge
+      final whole = foot != null && !widget.boxed && !widget.keep && MediaQuery.textScalerOf(context).scale(1) <= 1.3;
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
+          if (whole)
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 8, 16, pad + 14),
+                child: LayoutBuilder(
+                  builder: (c, bc) => Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(width: bc.maxWidth, child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: widget.prompt)),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      // (more answers than fit beside each other slide; some of the question always stays over them)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: math.max(48, bc.maxHeight - 64)),
+                        child: SingleChildScrollView(child: answers),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else Expanded(
             child: pane(
               Column(
                 mainAxisSize: MainAxisSize.min,

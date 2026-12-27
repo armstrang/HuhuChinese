@@ -14,6 +14,7 @@ import '../engine/learn.dart';
 import 'app.dart';
 import 'bct_engine.dart';
 import 'bct_rank.dart';
+import 'first_steps.dart';
 import 'laoshi_counsel.dart';
 import 'laoshi_i18n.dart';
 import 'stats_analytics.dart';
@@ -34,6 +35,7 @@ enum LaoshiAction {
   shadowHsk,
   dailyTalk,
   hskk,
+  path,
   placement,
   bt,
   exam,
@@ -302,19 +304,6 @@ class LaoshiEngine {
   }
 
   // ---- Psychological & Mood State ----
-  static LaoshiMood moodOf(App a) {
-    final energy = energyOf(a);
-    if (energy == LaoshiEnergy.tired) return LaoshiMood.gentle;
-    final sl = a.lm.sinceLast();
-    if (sl != null && sl.gap >= 2) return LaoshiMood.calm;
-    final drop = _recentAccuracyDrop(a.lm);
-    if (drop != null) return LaoshiMood.gentle;
-    if (!a.bctMode && a.lm.btOpen()) return LaoshiMood.triumph;
-    if (a.bctMode && a.bctInfo.waitExam) return LaoshiMood.triumph;
-    final adv = a.memo('advStats', () => AdvStats.compute(a.lm));
-    if (adv.forecast7.length > 1 && adv.forecast7[1] >= 25) return LaoshiMood.alert;
-    return LaoshiMood.warm;
-  }
 
   /// Detects if the last ~10 non-exam answers dropped sharply (<65%) or slid >=15% vs 14d baseline.
   static int? _recentAccuracyDrop(LM lm) {
@@ -700,15 +689,11 @@ class LaoshiEngine {
     final chNext = activeCh != null ? activePath!.nextKind : null;
 
     if (newbie) {
+      // the lesson Home opens; the placement test (60 questions, for who has studied before) is the smaller button
+      final at = SyllabusEngine.stage0Flags(a).indexWhere((x) => !x);
+      final (name, can) = activePath != null && !activePath.inStage0 ? (chTitle, chTag) : a.first.lesson(at < 0 ? 0 : at);
       return [
-        LaoshiStep(
-          id: 'hsk_place',
-          title: copy.stepPlacementTitle,
-          detail: copy.stepPlacementSub,
-          minutes: 2,
-          done: false,
-          action: LaoshiAction.placement,
-        ),
+        LaoshiStep(id: 'hsk_path', title: name, detail: can, minutes: 2, done: false, action: LaoshiAction.path),
         LaoshiStep(
           id: 'hsk_first5',
           title: copy.stepFirstCardsTitle,

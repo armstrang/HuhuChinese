@@ -155,18 +155,25 @@ class _SummaryState extends State<_Summary> {
       ),
       children: [
         if (n == 0) QuietLine(t.sumEmpty) else LaoshiClosingStrip(ok: ok, total: n, bct: false),
-        for (final x in [...notes, ...r.notes]) _Note(x, accent: true),
+        for (final x in [...notes, ...r.notes])
+          Padding(padding: const EdgeInsets.fromLTRB(6, 12, 6, 0), child: Rich(x, style: F.s(16, c: p.soft, h: 1.45))),
         if (pairs.isNotEmpty) ...[
           CalmH(t.sumConf),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [for (final (a, b) in pairs) SoftPill('${app.vocab.idx[a]?.h ?? ''} ↔ ${app.vocab.idx[b]?.h ?? ''}')],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [for (final (a, b) in pairs) SoftPill('${app.vocab.idx[a]?.h ?? ''} ↔ ${app.vocab.idx[b]?.h ?? ''}')],
+            ),
           ),
         ],
         if (wrong.isNotEmpty) ...[
           CalmH(t.sumWrong),
-          Wrap(spacing: 8, runSpacing: 8, children: [for (final d in wrong.take(12)) WordChip(w: d, short: true)]),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [for (final d in wrong.take(12)) WordChip(w: d, short: true)]),
+          ),
         ],
         if (n > 0)
           Padding(
@@ -186,8 +193,7 @@ class _SummaryState extends State<_Summary> {
 
 class _Note extends StatelessWidget {
   final String text;
-  final bool accent;
-  const _Note(this.text, {this.accent = false});
+  const _Note(this.text);
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
@@ -198,7 +204,7 @@ class _Note extends StatelessWidget {
         width: double.infinity,
         child: Rich(
           text,
-          style: F.s(14.5, c: accent ? p.fg : p.soft, h: 1.45),
+          style: F.s(16, c: p.soft, h: 1.45),
           align: plainText(text).length > 72 ? TextAlign.start : TextAlign.center,
         ),
       ),
@@ -252,7 +258,7 @@ class _BreakViewState extends State<_BreakView> with SingleTickerProviderStateMi
     final still = calmOf(context);
     return Glass(
       solid: true,
-      radius: 30,
+      radius: 24,
       padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -272,7 +278,8 @@ class _BreakViewState extends State<_BreakView> with SingleTickerProviderStateMi
                 child: AnimatedBuilder(
                   animation: _b,
                   builder: (c, _) {
-                    final inhale = still ? true : _b.value < .5;
+                    // (without animations the words alone take turns, four seconds each)
+                    final inhale = still ? (300 - left) ~/ 4 % 2 == 0 : _b.value < .5;
                     final v = inhale
                         ? Curves.easeInOut.transform(_b.value * 2)
                         : Curves.easeInOut.transform(2 - _b.value * 2);
@@ -386,7 +393,7 @@ class _MockPick extends StatelessWidget {
           label: 'HSK $l${on ? ', ${t.mkPickNow}' : ''}',
           selected: on,
           child: Tile(
-            radius: 22,
+            radius: 18,
             color: on ? th.acc.withValues(alpha: .14) : null,
             padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 6),
             child: Column(
@@ -405,7 +412,7 @@ class _MockPick extends StatelessWidget {
                   child: Text(
                     on ? t.mkPickNow : ' ',
                     maxLines: 1,
-                    style: F.s(11.5, w: FontWeight.w700, c: th.acc),
+                    style: F.s(14, w: FontWeight.w700, c: th.acc),
                   ),
                 ),
               ],
@@ -478,11 +485,7 @@ class _MockPick extends StatelessWidget {
                   const SizedBox(height: 18),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: GhostBtn(
-                      t.mkPickWords(app.fmt(words)),
-                      fontSize: 13.5,
-                      onTap: () => openBctWords(context, 'a'),
-                    ),
+                    child: Tonal(label: t.mkPickWords(app.fmt(words)), onTap: () => openBctWords(context, 'a')),
                   ),
                 ],
               ],
@@ -609,7 +612,7 @@ class _MockRow extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 6,
                   children: [
-                    Text(tName(q), style: F.s(11.5, c: p.soft)),
+                    Text(tName(q), style: F.s(14, c: p.soft)),
                     ask,
                   ],
                 ),
@@ -644,30 +647,3 @@ class _MockRow extends StatelessWidget {
   }
 }
 
-/// keyboard: Android's hardware keys 1–4 pick an option (keys.js)
-KeyEventResult runKey(KeyEvent e) {
-  if (e is! KeyDownEvent) return KeyEventResult.ignored;
-  final R = app.runner;
-  final r = R.run;
-  final it = r?.cur;
-  if (r == null || it == null || r.brk != null) return KeyEventResult.ignored;
-  if (r.mock != null && (!r.mock!.started || !r.mock!.shown.contains(it.part))) {
-    return KeyEventResult.ignored;
-  }
-  final k = e.logicalKey;
-  final n = k == LogicalKeyboardKey.digit1
-      ? 0
-      : k == LogicalKeyboardKey.digit2
-      ? 1
-      : k == LogicalKeyboardKey.digit3
-      ? 2
-      : k == LogicalKeyboardKey.digit4
-      ? 3
-      : -1;
-  final optCount = it.q == 'lj' ? 2 : (it.words?.length ?? it.tones?.length ?? 0);
-  if (n >= 0 && it.k == 'q' && !it.done && !const {'p', 'wo', 'u', 'wh'}.contains(it.q) && n < optCount) {
-    R.qAnswer(it, n);
-    return KeyEventResult.handled;
-  }
-  return KeyEventResult.ignored;
-}

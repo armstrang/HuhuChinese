@@ -105,7 +105,6 @@ Future<void> dkAnswer(WidgetTester t, {required bool order, bool checkIt = true}
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     // the dictation pieces always stand in the same order, so a screenshot is the same on every run
     dikteSeed = 3;
     await loadFonts();

@@ -25,9 +25,6 @@ import 'word_ui.dart' show PhraseMic, Spk;
 const _zh = Locale('zh', 'CN');
 final _gramBraceRe = RegExp(r'[{}]');
 
-/// the level's name in the book (the advanced band is one level, shown with its span)
-String gramLvName(int l) => l >= 7 ? 'HSK $l–${l + 2}' : 'HSK $l';
-
 class GrammarScreen extends StatefulWidget {
   const GrammarScreen({super.key});
   @override
@@ -205,8 +202,8 @@ class _GrammarState extends State<GrammarScreen> {
     if (b != null && run == null && pt == null) {
       return Stack(
         children: [
-          _listView(context, b, capsule, math.max(14.0, hp - 2), bottom),
-          FloatTitle(controller: _scroll, title: title),
+          _listView(context, b, capsule, lowRoom(context) ? 14 : math.max(14.0, hp - 2), bottom),
+          FloatTitle(controller: _scroll, title: title, split: true),
         ],
       );
     }
@@ -348,47 +345,44 @@ class _GrammarState extends State<GrammarScreen> {
       entries.add('${app.t.gramStage['$st'] ?? st}');
       entries.addAll(inSt);
     }
-    return ListView.builder(
-      controller: _scroll,
-      padding: EdgeInsets.only(bottom: bottom),
-      itemCount: entries.length + 1,
-      itemBuilder: (c, idx) {
-        if (idx == 0) {
-          return SceneTop(
-            side: side,
-            mark: 'bamboo',
-            gap: 44,
-            head: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [capsule, const SizedBox(height: 8), _lvRow(context)]),
-            ground: Builder(
-              builder: (c) {
-                final g = Th.pal(c);
-                return Row(
+    final head = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [capsule, const SizedBox(height: 8), _lvRow(context)]);
+    final ground = Builder(
+      builder: (c) {
+        final g = Th.pal(c);
+        return Row(
+          children: [
+            Expanded(
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: MergeSemantics(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(app.flat.patterns(held, pts.length), style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3, feat: F.tab)),
-                            Text(app.flat.strong(gramBookLv(bk, lv)), style: F.s(14, c: g.soft, h: 1.4)),
-                            const SizedBox(height: 10),
-                            FillBar(value: pts.isEmpty ? 0 : held / pts.length, height: 6),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (canMix) ...[
-                      const SizedBox(width: 16),
-                      GoBtn(label: d.practise, short: true, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)),
-                    ],
+                    Text(app.flat.patterns(held, pts.length), style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3, feat: F.tab)),
+                    Text(app.flat.strong(gramBookLv(bk, lv)), style: F.s(14, c: g.soft, h: 1.4)),
+                    const SizedBox(height: 10),
+                    FillBar(value: pts.isEmpty ? 0 : held / pts.length, height: 6),
                   ],
-                );
-              },
+                ),
+              ),
             ),
-          );
-        }
+            if (canMix) ...[
+              const SizedBox(width: 16),
+              GoBtn(label: d.practise, short: true, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)),
+            ],
+          ],
+        );
+      },
+    );
+    // a phone lying down: the level and its button at the left, the patterns at the right
+    final low = lowRoom(context), lead = low ? 0 : 1;
+    final list = ListView.builder(
+      controller: _scroll,
+      padding: EdgeInsets.only(top: low ? MediaQuery.paddingOf(context).top + 14 : 0, bottom: bottom),
+      itemCount: entries.length + lead,
+      itemBuilder: (c, at) {
+        if (at < lead) return SceneTop(side: side, mark: 'bamboo', gap: 44, head: head, ground: ground);
+        final idx = at + 1 - lead; // (1 = the first heading)
         final item = entries[idx - 1];
-        if (item is String) return Padding(padding: EdgeInsets.symmetric(horizontal: side), child: idx == 1 ? Transform.translate(offset: const Offset(0, -10), child: CalmH(item)) : CalmH(item));
+        if (item is String) return Padding(padding: EdgeInsets.symmetric(horizontal: side), child: idx > 1 ? CalmH(item) : (low ? CalmH(item, first: true) : Transform.translate(offset: const Offset(0, -10), child: CalmH(item, first: true))));
         // the points of a stage are one paper, drawn row by row (a level has up to a hundred)
         final first = entries[idx - 2] is String;
         final last = idx == entries.length || entries[idx] is String;
@@ -405,7 +399,7 @@ class _GrammarState extends State<GrammarScreen> {
             children: [
               if (!first)
                 Padding(
-                  padding: const EdgeInsets.only(left: 20),
+                  padding: const EdgeInsets.only(left: 16),
                   child: Container(height: 1, color: p.line),
                 ),
               _row(c, item as GPoint),
@@ -415,6 +409,7 @@ class _GrammarState extends State<GrammarScreen> {
         );
       },
     );
+    return low ? LowHalves(head: head, ground: ground, paper: list) : list;
   }
 
   /// a point: its sentence, what it is for, how strong it is
@@ -432,7 +427,7 @@ class _GrammarState extends State<GrammarScreen> {
       scale: .985,
       label: '${gramName(x, lang)}, ${e?.z ?? x.formula}${x.practisable ? ', ${app.dna.strength(n)}' : ''}',
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 13, 18, 13),
+        padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
         child: Row(
           children: [
             Expanded(
@@ -476,7 +471,7 @@ class _GrammarState extends State<GrammarScreen> {
         const SizedBox(height: 8),
         SkyBlock(padding: const EdgeInsets.fromLTRB(4, 14, 4, 22), child: _formula(context, x, lang)),
         Paper(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -720,7 +715,7 @@ class _GrammarState extends State<GrammarScreen> {
         if ((py ?? '').isNotEmpty) Text(py!, style: F.s(14, c: p.soft, h: 1.4)),
         if (_tr(it.d).isNotEmpty) Text(_tr(it.d), style: F.s(14, c: p.soft, h: 1.4)),
       ],
-      button: MainBtn(t.next, wide: true, radius: 28, big: true, onTap: next),
+      button: GoBtn(label: t.next, wide: true, onTap: next),
     );
   }
 
@@ -768,9 +763,3 @@ class _GrammarState extends State<GrammarScreen> {
 /// true while a point's page or a round's end is open: its own button stands where the tab bar was
 final gramSubPage = ValueNotifier<bool>(false);
 
-/// the category names (a map in the texts)
-class L10t {
-  static String cat(String c) {
-    return '${app.t.gramCat[c] ?? c}';
-  }
-}

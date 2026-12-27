@@ -13,7 +13,6 @@ import 'package:xueci/app/talk/nlu.dart';
 import 'package:xueci/app/talk/practice.dart';
 import 'package:xueci/app/talk/recognition.dart';
 import 'package:xueci/data/store.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/me_setup.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/splash.dart' show splashOn;
@@ -144,7 +143,6 @@ void main() {
 
   group('R3-4: TalkBack hears why Save waits', () {
     setUpAll(() async {
-      noBlur = true;
       splashOn = false;
       await loadFonts();
     });

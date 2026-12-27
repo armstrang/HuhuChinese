@@ -297,7 +297,7 @@ class _PaperResultState extends State<_PaperResult> {
         if (!essay) '${t.mkAns}: ${right.text.isEmpty ? paperAnswer(pg, qi) : right.text}',
       ].join('. '),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 13, 16, 13),
+        padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -433,7 +433,7 @@ class _PaperResultState extends State<_PaperResult> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Paper(
-        padding: const EdgeInsets.fromLTRB(18, 6, 16, 10),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

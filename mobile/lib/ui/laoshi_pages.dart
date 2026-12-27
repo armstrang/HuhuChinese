@@ -145,16 +145,14 @@ class _Pair extends StatelessWidget {
 /// a row of numbers: a name, what stands at its right
 class _LRow extends StatelessWidget {
   final String title, end;
-  final bool last;
-  const _LRow({required this.title, required this.end, this.last = false});
+  const _LRow({required this.title, required this.end});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
     return MergeSemantics(
       child: Container(
         constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: p.line))),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
             Expanded(child: Text(title, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.25))),
@@ -179,6 +177,45 @@ class _Num extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(color: s.pc, shape: BoxShape.circle),
       child: Text('$n', textScaler: TextScaler.noScaling, style: F.s(14, w: FontWeight.w800, c: s.onPc, h: 1)),
+    );
+  }
+}
+
+/// a step with its number where other rows have their picture
+class _NumRow extends StatelessWidget implements RowEdge {
+  final int n;
+  final String title, sub;
+  final VoidCallback onTap;
+  const _NumRow(this.n, this.title, this.sub, this.onTap);
+  @override
+  double get edge => CalmRow.words;
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Press(
+      onTap: onTap,
+      scale: .985,
+      label: '$n. $title, $sub',
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Row(
+          children: [
+            SizedBox(width: 30, child: Center(child: _Num(n))),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: F.s(17, w: FontWeight.w600, c: p.fg, h: 1.3)),
+                  Text(sub, style: F.s(16, c: p.soft, h: 1.35)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon2(I.chevRight, size: 17, color: p.soft),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -208,27 +245,16 @@ class _Chip extends StatelessWidget {
   }
 }
 
-class _H extends StatelessWidget {
-  final String text;
-  const _H(this.text);
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 20, 4, 9),
-    child: Semantics(header: true, child: Text(text, style: F.s(14.5, w: FontWeight.w600, c: Th.of(context).p.soft))),
-  );
-}
-
-/// a bar with a value at its right, and an upright mark where the safe line is
+/// a bar with its name and a value over it, in the page's own colour; [pale] = not the one that matters here
 class _Skill extends StatelessWidget {
   final String name;
   final int value;
-  final String? text;
-  final Color? color;
-  const _Skill(this.name, this.value, {this.text, this.color});
+  final String text;
+  final bool pale;
+  const _Skill(this.name, this.value, {required this.text, this.pale = false});
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
-    final c = color ?? (value >= 60 ? p.good : p.bad);
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -237,25 +263,16 @@ class _Skill extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(name, style: F.s(15, w: FontWeight.w700, c: p.fg))),
-                Text(text ?? '$value%', style: F.s(15, w: FontWeight.w800, c: p.fg, feat: F.tab)),
+                Expanded(child: Text(name, style: F.s(16, w: FontWeight.w600, c: p.fg))),
+                Text(text, style: F.s(16, w: FontWeight.w700, c: p.fg, feat: F.tab)),
               ],
             ),
-            const SizedBox(height: 7),
-            LayoutBuilder(
-              builder: (context, bc) => SizedBox(
-                height: 16,
-                child: Stack(
-                  children: [
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 4,
-                      child: FillBar(value: (value / 100).clamp(0.0, 1.0), color: c, track: p.fgA(.10), height: 8),
-                    ),
-                  ],
-                ),
-              ),
+            const SizedBox(height: 9),
+            FillBar(
+              value: (value / 100).clamp(0.0, 1.0),
+              color: pale ? p.sky.primary.withValues(alpha: .45) : p.sky.primary,
+              track: p.fgA(.10),
+              height: 7,
             ),
           ],
         ),
@@ -379,7 +396,7 @@ extension on _LaoshiScreenState {
       ground: ground == null ? null : HuhuTourAnchor(id: 'laoshi.stage', child: ground),
       children: [
         if (ground == null) const SizedBox(height: 6),
-        if (parts.isNotEmpty) CalmList(parts, indent: true),
+        if (parts.isNotEmpty) CalmList(parts),
         if (note != null) ...[if (parts.isNotEmpty) const SizedBox(height: 12), note],
       CalmH(cc.ask),
       HuhuTourAnchor(
@@ -404,7 +421,7 @@ extension on _LaoshiScreenState {
         CalmRow(han: '镜', title: cc.mirrorT, onTap: () => _open(LaoshiView.mirror)),
         CalmRow(han: '字', title: cc.wordsT, onTap: () => _open(LaoshiView.words)),
         CalmRow(han: '秘', title: cc.toolsT, onTap: () => _open(LaoshiView.tools)),
-      ], indent: true),
+      ]),
       ],
     );
   }
@@ -455,7 +472,7 @@ extension on _LaoshiScreenState {
       _PlanGround(
         over: again ? cc.moreToday : cc.today,
         minutes: plan.parts.fold<int>(0, (a, x) => a + x.minutes),
-        go: app.dna.startWith(coachPartText(first).$2),
+        go: cc.startNow,
         onGo: () => open(first),
         second: plan.light ? _energy(cc, true) : null,
         onSecond: () => _setEnergy(true),
@@ -494,16 +511,18 @@ extension on _LaoshiScreenState {
     final next = list.where((s) => !s.done).firstOrNull ?? list.firstOrNull;
     final total = list.fold<int>(0, (a, x) => a + x.minutes);
     final more = _short || total > 5;
+    // nothing learned yet: Home's own button and its way for who has studied before
+    final fresh = next?.action == LaoshiAction.path && SyllabusEngine.activeSnapshot(app).inStage0;
     return (
       next == null
           ? null
           : _PlanGround(
               over: cc.today,
               minutes: total,
-              go: app.dna.startWith(next.title),
+              go: !fresh ? cc.startNow : SyllabusEngine.activeSnapshot(app).stage0Done == 0 ? app.dna.startZero : app.t.next,
               onGo: () => _runAction(next.action, payload: next.payload, words: next.targetWords),
-              second: more ? (_short ? cc.usual : app.dna.onlyFive) : null,
-              onSecond: () => _setShort(!_short),
+              second: fresh ? app.flat.studied : more ? (_short ? cc.usual : app.dna.onlyFive) : null,
+              onSecond: fresh ? () => _runAction(LaoshiAction.placement) : () => _setShort(!_short),
             ),
       [
         for (final s in list)
@@ -547,31 +566,25 @@ extension on _LaoshiScreenState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(cc.wrongN(f.total, f.days), style: F.s(18, w: FontWeight.w800, c: p.fg)),
+              Text(cc.wrongN(f.total, f.days), style: F.s(17, w: FontWeight.w700, c: p.fg)),
               const SizedBox(height: 4),
               for (final c in causes)
                 _Skill(
                   cc.causeName(c),
                   (f.counts[c]! * 100 / f.total).round(),
                   text: '${f.counts[c]}',
-                  color: c == f.cause ? p.bad : p.gold,
+                  pale: c != f.cause,
                 ),
-              if (rest > 0) _Skill(cc.otherWrong, (rest * 100 / f.total).round(), text: '$rest', color: p.soft),
+              if (rest > 0) _Skill(cc.otherWrong, (rest * 100 / f.total).round(), text: '$rest', pale: true),
             ],
           ),
         ),
-        _H(cc.mixed),
-        Paper(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          child: Column(
-            children: [
-              for (final (i, x) in f.pairs.indexed)
+        CalmH(cc.mixed),
+        CalmList([
+              for (final x in f.pairs)
                 Container(
                   constraints: const BoxConstraints(minHeight: 60),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    border: i == f.pairs.length - 1 ? null : Border(bottom: BorderSide(color: p.line)),
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
                   child: Row(
                     children: [
                       Expanded(
@@ -597,10 +610,8 @@ extension on _LaoshiScreenState {
                     ],
                   ),
                 ),
-            ],
-          ),
-        ),
-        _H(cc.how),
+        ]),
+        CalmH(cc.how),
         Paper(
           child: f.cause == CoachCause.tone
               ? Column(
@@ -625,14 +636,7 @@ extension on _LaoshiScreenState {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MainBtn(
-            cc.trainPairs(f.pairs.length),
-            wide: true,
-            radius: 28,
-            big: true,
-            fit: true,
-            onTap: () => _bct ? startBctCoach(f) : LaoshiCoach.startCause(app),
-          ),
+          GoBtn(label: cc.trainPairs(f.pairs.length), wide: true, onTap: () => _bct ? startBctCoach(f) : LaoshiCoach.startCause(app)),
           Press(
             onTap: () {
               _back();
@@ -666,7 +670,7 @@ extension on _LaoshiScreenState {
         body = [
           _LRow(title: cc.stillKnown, end: '${f.known}%'),
           _LRow(title: cc.pastDay, end: cc.words(f.late)),
-          _LRow(title: cc.newWeek, end: cc.words(f.fresh), last: true),
+          _LRow(title: cc.newWeek, end: cc.words(f.fresh)),
         ];
         if (k == 2) {
           advice = cc.wordsD;
@@ -683,8 +687,8 @@ extension on _LaoshiScreenState {
         detail = cc.fiveD(f.fits, f.needs);
         final most = math.max(1, math.max(f.fits, f.needs));
         body = [
-          _Skill(cc.fits, (f.fits * 100 / most).round(), text: cc.qs(f.fits), color: p.good),
-          _Skill(cc.needs, (f.needs * 100 / most).round(), text: cc.qs(f.needs), color: f.needs > f.fits ? p.bad : p.gold),
+          _Skill(cc.fits, (f.fits * 100 / most).round(), text: cc.qs(f.fits), pale: f.needs > f.fits),
+          _Skill(cc.needs, (f.needs * 100 / most).round(), text: cc.qs(f.needs), pale: f.needs <= f.fits),
         ];
         advice = cc.fiveAdv;
         act = () {
@@ -699,20 +703,26 @@ extension on _LaoshiScreenState {
       q,
       [
         HuhuSays(verdict),
-        Paper(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (detail.isNotEmpty) Text(detail, style: F.s(17, c: p.fg, h: 1.45)),
-              const SizedBox(height: 6),
-              ...body,
-            ],
+        // (numbers are rows of the card, bars stand in it)
+        if (body.firstOrNull is _LRow)
+          CalmList([
+            if (detail.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 12), child: Text(detail, style: F.s(17, c: p.fg, h: 1.45))),
+            ...body,
+          ])
+        else
+          Paper(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (detail.isNotEmpty) Text(detail, style: F.s(17, c: p.fg, h: 1.45)),
+                const SizedBox(height: 6),
+                ...body,
+              ],
+            ),
           ),
-        ),
         if (pact != null) CalmH(cc.adviceT) else const SizedBox(height: 12),
         Paper(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           child: Text(advice, style: F.s(17, c: p.fg, h: 1.45)),
         ),
       ],
@@ -759,8 +769,6 @@ extension on _LaoshiScreenState {
 
   /// ready for the exam? The answer, how far it is, then three steps in their order (mock n7)
   Widget _ready(BuildContext context, LaoshiSnapshot snap) {
-    final th = Th.of(context);
-    final p = th.p;
     final cc = CoachCopy(app.lang), d = app.dna;
     final bct = _bct;
     final book = app.bctBook.toUpperCase();
@@ -848,29 +856,7 @@ extension on _LaoshiScreenState {
         CalmH(d.inOrder),
         CalmList([
           for (final (i, (title, sub, go)) in steps.indexed)
-            Press(
-              onTap: go,
-              scale: .985,
-              label: '${i + 1}. $title, $sub',
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 13, 16, 13),
-                child: Row(
-                  children: [
-                    _Num(i + 1),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(title, style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.3)),
-                          Text(sub, style: F.s(16, c: p.soft, h: 1.35)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            _NumRow(i + 1, title, sub, go),
         ]),
       ],
       bottom: BottomAct(label: d.startStep1, onTap: steps.first.$3, link: d.askOther, onLink: () => _askOther(context, snap, LaoshiView.ready)),
@@ -996,7 +982,7 @@ class _PlanGround extends StatelessWidget {
                 ),
               ),
             ),
-            if (pick != null) ...[const SizedBox(width: 12), Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: pick))],
+            if (pick != null) ...[const SizedBox(width: 12), Flexible(child: Align(alignment: Alignment.centerRight, heightFactor: 1, child: FittedBox(fit: BoxFit.scaleDown, child: pick)))],
           ],
         ),
         const SizedBox(height: 14),
@@ -1007,18 +993,20 @@ class _PlanGround extends StatelessWidget {
 }
 
 /// one piece of advice: its sign, what to do and for how long, why; [bar] = a result in % against the 60 % mark
-class _Why extends StatelessWidget {
+class _Why extends StatelessWidget implements RowEdge {
   final String han, title, sub, end;
   final int? bar;
   final VoidCallback? onTap;
   const _Why({required this.han, required this.title, required this.sub, required this.end, this.bar, this.onTap});
+  @override
+  double get edge => CalmRow.words;
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
     final b = bar;
     final body = Container(
       constraints: const BoxConstraints(minHeight: 64),
-      padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1041,7 +1029,7 @@ class _Why extends StatelessWidget {
                 if (sub.isNotEmpty) Row(
                   children: [
                     Expanded(child: Text(sub, style: F.s(16, c: p.soft, h: 1.35))),
-                    if (onTap != null) Icon2(I.chevRight, size: 17, color: p.soft),
+                    if (onTap != null) ...[const SizedBox(width: 10), Icon2(I.chevRight, size: 17, color: p.soft)],
                   ],
                 ),
                 if (b != null) ...[
@@ -1055,7 +1043,7 @@ class _Why extends StatelessWidget {
                             left: 0,
                             right: 0,
                             top: 4,
-                            child: FillBar(value: (b / 100).clamp(0.0, 1.0), color: p.bad, track: p.fgA(.10), height: 6),
+                            child: FillBar(value: (b / 100).clamp(0.0, 1.0), color: p.sky.primary, track: p.fgA(.10), height: 6),
                           ),
                           Positioned(left: bc.maxWidth * .6 - 1, top: 0, bottom: 0, child: Container(width: 2, color: p.fg)),
                         ],

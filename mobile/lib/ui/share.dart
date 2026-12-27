@@ -18,7 +18,6 @@ import '../app/wrap.dart' show Recap;
 import '../data/reward_data.dart' show rwById;
 import '../i18n/l10.dart';
 import 'flat.dart';
-import 'flat_pal.dart' show FlatPal, cream;
 import 'glass.dart';
 import 'huhu_cub.dart' show paintHuhu;
 import 'kit.dart' show GoBtn;

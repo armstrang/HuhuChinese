@@ -14,7 +14,7 @@ import '../../app/app.dart';
 import '../../app/lesson.dart';
 import '../../data/words.dart';
 import '../art_img.dart';
-import '../calm_kit.dart' show CalmList;
+import '../calm_kit.dart' show CalmList, RowAt;
 import '../glass.dart';
 import '../icons.dart';
 import '../kit.dart' show Paper;
@@ -212,7 +212,7 @@ class StoryLine extends StatelessWidget {
       child: Container(
         color: me ? p.sky.pc : null,
         constraints: const BoxConstraints(minHeight: lessonTap),
-        padding: const EdgeInsets.fromLTRB(18, 11, 16, 12),
+        padding: const EdgeInsets.fromLTRB(16, 11, 16, 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -253,12 +253,12 @@ class PatternPics extends StatelessWidget {
     final small = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(1) > 1.25;
     return CalmList([
       for (final (k, x) in l.block.patPics.indexed)
-        MergeSemantics(
+        RowAt(12 + (small ? 128 : 148) + 16, MergeSemantics(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
             child: Row(
               children: [
-                SizedBox(width: small ? 128 : 148, child: StoryPic(StoryPics.id(l, 'p${k + 1}'), radius: 16, label: x.trIn(app.lang))),
+                SizedBox(width: small ? 128 : 148, child: StoryPic(StoryPics.id(l, 'p${k + 1}'), radius: 18, label: x.trIn(app.lang))),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -274,7 +274,7 @@ class PatternPics extends StatelessWidget {
               ],
             ),
           ),
-        ),
+        )),
     ]);
   }
 }

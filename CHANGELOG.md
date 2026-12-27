@@ -4,96 +4,52 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 
 ## v2.1.0
 
-- A new look from the first page to the last: flat scenery with a rising sun, hills and a road, one clear button on each page, and icons in place of characters in boxes. HSK stands on red and BCT on blue, so you always know where you are. It holds on small phones, with large text, on a phone lying down and on tablets.
-- Themes are simpler: pick a colour, red or jade, then let morning, evening and night change by themselves or keep it light or dark. There is a true black for the night. Your current theme stays.
-- The Chapter Map is a landscape: every chapter has a building of its own on the road through the hills, and through the town in BCT.
-- Speaking practice looks the same everywhere: what is said stands in speech bubbles, and one large microphone waits at the bottom.
-- Results start with your score and the next step, and every one of them has Huhu Laoshi's advice.
-- Answers say "Right" and "Your pick" beside a tick or a cross instead of a stamped character.
-- Turn the phone on its side and every page uses both halves: the scenery with the main button at the left, the rest at the right.
-- Talking to BCT clients opens with the same large microphone as HSK speaking, and business word cards show the word large and centred.
-- New widgets in the same look, and new pictures to share: your realm with Huhu on the sun, and your week, month or year.
-- New to Mandarin? Huhu welcomes you with one question instead of a tour, in the language you pick on the same page, and two minutes later you can say hello. Six small lessons follow before HSK 1: greetings, the four tones as lines you hear and draw with your finger, sounds that look alike, characters that grow out of pictures, and your first sentences. They need no microphone and no Mandarin voice on your phone. If you have studied before, pick your level, take the test or get your old progress back.
-- For beginners, Home starts with one button and opens fully after Chapter 1. Everything else is under More from the first day. The study goal is asked after your first lesson.
-- A new guided lesson for every HSK chapter and BCT module, in six steps that open one after another: words, listening, grammar, reading, speaking and writing. Most steps pass with one mistake to spare, and anything you missed is explained at the end of the step.
-- Speaking: copy the conversation line by line and get a score from 1 to 100 for each line. After three tries you can move on, and only the lines that need it are repeated. Without a working microphone you can still go on without a score.
-- Every chapter from HSK 1 to 6 is told in pictures. Each chapter's conversation is a small story you can see, new words are circled in the scene where they appear, three pictures show what the grammar pattern means, and some questions are about a picture. From HSK 3 the second conversation of each chapter has its own pictures too, on the chapter page and in the role play.
-- Lines and questions you missed come back in a review round on later days.
-- Grammar points now show what they are for, an example from the chapter's story and practice.
-- Speaking practice: 120 new HSK 1–3 conversations to shadow, opened after a chapter's speaking step, plus HSKK-style speaking items.
-- Recorded voices for the 120 speaking practice conversations, and new recordings of the chapter dialogues that follow the updated lessons. The few lines without a recording are read by your phone's voice.
-- New question types, including Find in the scene, Short message and Surprise.
-- Home shows how many of the lesson's six steps you have passed, and with large text the lesson button is no longer hidden behind the tab bar.
-- Home always shows both today's lesson and your word practice, with how many words are waiting. Before, the word practice was hard to find while a lesson was open, and the lesson disappeared once the day's words were done.
-- Quiz: a new Mixed kind asks each word the way you need it most, and a round can have 50 or 100 questions.
-- Shadowing, daily conversations and Speak BCT have the same calm pages as the lessons.
-- Fixed: the light practice on a meditation day could open empty.
-- Fixed: with Google Drive sync on, a quiz, cards or today's practice could start over from the first question while you were still in it.
-- Fixed: progress you deleted could come back from Google Drive. It now stays deleted, also on your other phones.
-- BCT Home opens the module's lesson, and the words waiting from every module have their own row under it. It no longer says you have met every word of the book when you have only met the module's.
-- Smaller app code, and the realm widget uses less memory when it loads its sky.
-- Widgets: Start asks first when a test, a lesson or a talk is under way, works again next to the streak widget, and yesterday's tick is gone after midnight.
-- Fixed: the look back at a month or a year left out its last days when you opened it before the week was over, and your own voice recording could pick up the other speaker.
-- A calmer look. The chapter page, Soul Sea, Collection, Tests and the realm sheet show less at once: each number stands in one place, and the rest is a tap away.
-- Grammar: HSK 3.0 and HSK 2.0 are one book now, simply HSK. Every pattern stands once, 461 in all, and your progress stays as it was. HSK and BCT each have their own page, with the levels in one row instead of a menu. The YCT list is gone: all its patterns are in HSK.
-- Fixed: practising a BCT module's grammar opened the HSK book.
-- Fixed: the HSKK mock test stood still when you tapped leave and then stayed while a question was being read.
-- Fixed: wrong pinyin in 57 sentences and one grammar example that carried another sentence's meaning. Dictation no longer marks a right answer wrong because of them.
-- Reading and notice questions at HSK 4 to 6 no longer give the answer away by its length.
-- Fixed: Huhu Laoshi could offer a review round that opened empty while the pictures were not on the phone yet. In a timed test, the question is hidden while you are asked whether to leave.
-- Seven screens redrawn with less on them: Quiz, Chapter Map, HSKK, BCT Home, Huhu Laoshi, Statistics and Study goal.
-- Quiz: only the question, its answers and your progress. After a right answer the next question comes by itself; a touch keeps the page open, and Settings has a switch to turn it off.
-- Settings is one short page now: one row for each choice with what is chosen at its end.
-- BCT simulation results show the picture of a true-or-false question and say in words whether it matched. Sharp Ear tells you what you heard and plays it again.
-- The lesson steps and Speaking practice have a calmer page: what the step is about at the top, one line to say at a time, and the button always at the bottom. A line under 80 names the characters to say again. The end of a chapter shows your results, the words that are still shaky and what comes next.
-- The exam simulations, the placement test and the breakthrough open with the same short page: how many questions, how long, what is in it and what passes it.
-- A chapter's words are one list now. Tap a word for its example sentence and how to write it. Manage study data only holds what you can back up or delete; the other numbers moved to Study history.
-- Sharp Ear lets you pick one of its three practices from a list. BCT cards and quiz look like the HSK ones, and Help has larger text.
-- Fixed: messages on Home covered the practice tiles, notes under HSKK stood behind the tab bar, and some labels were cut off with large text.
-- The Mandarin voices have clear names now, in two groups: Female and Male. A new default female voice is used unless you picked one yourself. In simulations the man and the woman get voices to match when your phone has them.
-- The voice speed you choose now also changes the recorded conversations. A full simulation is always read at normal speed, as in the exam.
-- Fixed: on a chapter's Dialogue tab every line could play the first line's recording. When a voice cannot speak, the app now tells you instead of staying silent.
-- Chapter Map: one scroll with your open chapter, its six steps and one button. BCT Home has a Level A or B switch, and your choice is kept.
-- Chapter Map: the test to skip a chapter only asks what that chapter teaches, with new questions every time, and shows what you missed. Skipped chapters look different from learned ones, and chapters with a 好 seal or a review due are marked.
-- Chapter Map: the change-level test can be taken again every 14 days and never lowers your level. After the last chapter of a level, Home and the map show how close you are to the breakthrough and what to do next.
-- Fixed: picking a level in the word list could move your place on the Chapter Map and HSK conversations counted as BCT speaking.
-- Questions in the lessons, the skip test and grammar practice now have one right answer only: no two choices that mean or sound the same, and other wrong choices in every question.
-- The 好 seal can be earned: when you return to a chapter, you are asked everything the seal needs, and a return with everything right always gives it. Without a microphone, typed answers count. If something is missing, the end says what.
-- Returning to a chapter is shorter and clearer: its role play, one quiz, then your result. The culture notes on the Chapter Map open as pages, with a list of all of them.
-- Questions you missed come back from several chapters in one round, and Home shows them also when a chapter is waiting for its return.
-- When many reviews pile up, new words slow down until you have caught up.
-- HSK 4 to 6 lessons ask about their emails and notices again, and a few more questions about their readings.
-- The change-level test no longer uses up its 14 days when you only open it. "Next chapter" goes to your open chapter. After the last BCT module, BCT Home practises the words of the whole book.
-- Leaving a speaking practice in the middle asks first.
-- Huhu Laoshi finds mistakes that repeat in your own answers, shows you the proof and builds one practice of 5, 10 or 20 minutes. Afterwards it checks whether the advice helped, and tries another way when it did not. It works on your phone, without internet.
-- Huhu Laoshi remembers when today's practice is done, asks a mixed-up pair again the next day, and leaves a solved mistake alone unless you make it again. It now finds repeated mistakes in BCT practice too.
-- Huhu Laoshi's advice now looks at more of what you do: your mock exam results, your exam date, grammar patterns that keep going wrong, lesson questions you missed and lines you still say under 80. You get three pieces of advice at most, the most important first, each with its reason. The realm sheet shows the same advice.
-- In BCT, Huhu Laoshi also reads your BCT mock exams, your BCT exam date and the module questions you missed.
-- On the day of your exam and on your rest days, Huhu Laoshi only suggests something light. You can still ask for the usual amount.
-- Chapter Map: a new ? button introduces the eight people you keep meeting in the lessons.
-- Held sideways, the tab bar is slimmer and no longer covers the page on Tests, HSKK, Statistics, Huhu Laoshi, Soul Sea and the word list.
-- Held sideways, Home and BCT Home now show everything in two columns, with the Chapter Map and Huhu Laoshi.
-- Huhu Laoshi is easy to find again: his face and name are on Home's word orb, which is brighter, and on the roof of the BCT building. Tap either to open his page. The BCT word city opens from the blue seal beside the tabs.
-- Tablets: Home no longer shows the old word mastery card. The counts are in Statistics.
-- BCT quiz and cards and grammar practice have the same calm layout as the HSK quiz. BCT Home practises the words of the chapter it names.
-- Leaving a round in the middle asks first. Tone questions explain the right tone and the one you picked.
-- Phones held sideways show the Chapter Map and the quiz side by side; small phones no longer hide buttons behind the tab bar, and the sun or moon no longer covers text.
-- Statistics opens with the words to review today. History, the word map and deleting data each have their own page.
-- Study goal shows the result first, and it changes as you choose.
-- The chapter page shows its dialogue as a conversation, and each tab has its own practice button.
-- Fixed: the five skill bars in the Soul Sea and the BCT statistics were always empty.
-- A new look for the pages around your practice: one main thing at the top, one list under it and one button at the bottom. Text is larger and buttons and tabs look the same everywhere.
-- Every result now ends with Huhu Laoshi's advice: exam simulations, BCT practice, HSKK, client talks, Sharp Ear, grammar and the placement test. You can redo only the questions you missed.
-- A lesson step you did not pass shows why each answer was wrong and lets you read the pattern again.
-- Study history shows a twelve-week calendar that gets darker the more you practise. The weekly look back is one page.
-- Grammar shows a real sentence first, with three dots for how strong each pattern is. Tap an example to read it word by word.
-- Huhu Laoshi answers "Ready for the exam?" with the days left and three steps in order, for HSK and BCT.
-- The breakthrough test shows how close you are and what is in it. If you miss it, you see how little was missing and which words to practise.
-- New learners get one clear button to start. With large text, Home keeps all four practices on the screen.
-- Speaking practice tells you what your phone still needs when it cannot hear you, and offers another practice.
-- Fixed: wrong numbers in the placement test's description, and an empty picture for the automatic theme.
-- One story per chapter, with lesson content brought in line with the HSK 2025 syllabus. Chapters and BCT modules you already finished stay finished.
-- Questions now use the whole screen: bigger answers within reach of your thumb, bigger pieces to put in order and a bigger listen button, in the quiz, cards, lessons, tests and simulations.
+### A new look
+- Flat scenery with a rising sun, hills and a road on every page, and one clear button on each. HSK stands on red, BCT on blue, so you always know where you are.
+- A theme is now a colour, red or jade, and a time of day that changes by itself, stays light or stays dark. There is a true black for the night. Your current theme stays.
+- It holds on small phones, with large text, on tablets and on a phone lying down, where every page uses both halves of the screen.
+- Settings, Statistics, Study goal, the Soul Sea, your Collection and the Tests page show less at once. The rest is a tap away.
+- Results start with your score and the next step. Answers say "Right" and "Your pick" in words, beside a tick or a cross.
+- New widgets in the same look, and new pictures to share of your realm and of your week, month or year.
+
+### New to Mandarin
+- Huhu welcomes you with one question, in the language you pick, and two minutes later you can say hello. Six small lessons follow: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They need no microphone and no Mandarin voice on your phone.
+- Home starts with one button and opens fully after Chapter 1. If you have studied before, pick your level, take the test or get your old progress back.
+
+### Lessons and the Chapter Map
+- Every HSK chapter and BCT module has a guided lesson in six steps: words, listening, grammar, reading, speaking and writing. What you missed is explained at the end of a step and comes back on later days.
+- Every chapter from HSK 1 to 6 is told in pictures: its conversations, its new words and its grammar pattern.
+- Speak line by line and get a score from 1 to 100. After three tries you can move on, and without a working microphone you can go on without a score.
+- 120 new HSK 1–3 conversations to shadow, with recorded voices, and new recordings of the chapter dialogues.
+- The Chapter Map is a landscape with a building for every chapter. A short test of what a chapter teaches lets you skip it. The change-level test can be taken again every 14 days and never lowers your level.
+- The 好 seal can be earned: returning to a chapter asks everything the seal needs, and a return with everything right always gives it.
+- Lessons follow the HSK 2025 syllabus. Chapters and BCT modules you already finished stay finished.
+
+### Practice
+- Home always shows both today's lesson and your word practice, with how many words are waiting. New words slow down while reviews pile up.
+- Quiz: a new Mixed kind asks each word the way you need it most, and a round can have up to 100 questions. After a right answer the next one comes by itself; Settings has a switch to turn that off.
+- Questions fill the screen, with bigger answers within reach of your thumb, and only one of the choices is ever right.
+- Grammar: HSK is one book of 461 patterns, and BCT has a page of its own. The YCT list is gone, since all its patterns are in HSK. Your progress stays as it was.
+- The Mandarin voices have clear names, Female and Male, and a simulation uses one of each when your phone has them. A full simulation is always read at normal speed, as in the exam.
+- Leaving a round, a test or a talk in the middle asks first.
+
+### Huhu Laoshi
+- Huhu Laoshi finds mistakes that repeat in your own answers, in HSK and BCT, shows you the proof and builds one practice of 5, 10 or 20 minutes. Later he checks whether it helped. It works on your phone, without internet.
+- His advice also looks at your mock exams, your exam date and the grammar and lesson questions you missed. You get three pieces of advice at most, and every result ends with it.
+- Tell him what feels hard and answer one question. He gives you one small plan for three days, and your practice follows it.
+
+### BCT
+- BCT Home opens the module's lesson, keeps the waiting words of every module in a row under it and has a switch between Level A and B. Talking to clients uses the same large microphone as HSK speaking.
+
+### Fixed
+- With Google Drive sync on, a quiz or today's practice could start over from the first question, and progress you had deleted could come back.
+- Wrong pinyin in 57 example sentences. Dictation no longer marks a right answer wrong because of them.
+- On a chapter's Dialogue tab every line could play the first line's recording. When a voice cannot speak, the app now tells you.
+- The HSKK mock test stood still when you tapped leave and then stayed. In a timed test the question is hidden while you are asked.
+- The five skill bars in the Soul Sea and the BCT statistics were always empty, and the look back at a month or a year left out its last days.
+- A swipe between the tabs that ended where it began could leave the page standing still.
+- After a break Huhu Laoshi could say that you still know 9700% of your words. He also no longer names an hour or a number that was never measured.
+- Buttons behind the tab bar, labels cut off with large text and messages that covered the page.
 
 ## v2.0.9
 

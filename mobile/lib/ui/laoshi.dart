@@ -36,9 +36,9 @@ import 'laoshi_counsel_sheet.dart';
 import 'lesson.dart' show lessonChapter;
 import 'motion.dart';
 import 'sheet.dart';
+import 'syllabus_screen.dart' show launchSyllabusNextStep;
 import 'live.dart' show lowRoom;
 import 'theme.dart';
-import 'widgets.dart' show MainBtn;
 import 'word_ui.dart';
 import 'write_sheet.dart';
 
@@ -179,6 +179,9 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
         }
       case LaoshiAction.backup:
         if (mounted) openBackup(context);
+      case LaoshiAction.path:
+        app.setStudy('hsk');
+        if (mounted) await launchSyllabusNextStep(context);
       default:
         await runLaoshiAction(action, payload: payload, words: words);
     }
@@ -273,6 +276,9 @@ Future<void> runLaoshiAction(LaoshiAction action, {String? payload, List<Word> w
     case LaoshiAction.hskk:
       app.setStudy('hsk');
       app.go('hskk');
+    case LaoshiAction.path:
+      app.setStudy('hsk');
+      app.go('syllabus');
     case LaoshiAction.placement:
       app.setStudy('hsk');
       app.go('placement');

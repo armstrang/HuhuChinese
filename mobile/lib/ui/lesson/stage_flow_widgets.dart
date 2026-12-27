@@ -1,9 +1,11 @@
 part of 'stage_flow.dart';
 
 /// a word of the stage's opening: hanzi, pinyin, meaning; a tap says it
-class _WordRow extends StatelessWidget {
+class _WordRow extends StatelessWidget implements RowEdge {
   final Word w;
   const _WordRow({required this.w});
+  @override
+  double get edge => 16 + 74 + 12;
   @override
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
@@ -13,20 +15,20 @@ class _WordRow extends StatelessWidget {
       label: '${w.h}, ${w.p}, ${app.m1(w)}',
       child: Container(
         constraints: const BoxConstraints(minHeight: 60),
-        padding: const EdgeInsets.fromLTRB(20, 8, 16, 8),
+        padding: const EdgeInsets.fromLTRB(16, 8, 14, 8),
         child: Row(
           children: [
             ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 68),
+              constraints: const BoxConstraints(minWidth: 74),
               child: Text(w.h, locale: const Locale('zh', 'CN'), style: F.s(25, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.3)),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(app.m1(w), maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.3)),
-                  Text(w.p, style: F.s(14, c: p.soft, h: 1.35)),
+                  Text(app.m1(w), maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.3)),
+                  Text(w.p, style: F.s(16, c: p.soft, h: 1.3)),
                 ],
               ),
             ),
@@ -58,7 +60,7 @@ class _Why extends StatelessWidget {
     final word = w == null || right.contains(app.m1(w)) ? '' : app.dna.meansThat('${w.h} (${w.p})', app.m1(w));
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 14, 18, 15),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 15),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -151,7 +151,6 @@ class _TonePairsState extends State<TonePairsView> {
   }
 
   Widget _intro(BuildContext context) {
-    final p = Th.of(context).p;
     final t = app.t;
     final av = tp.available(widget.upTo);
     final weak = tp.weak().where(av.contains).length;
@@ -161,7 +160,7 @@ class _TonePairsState extends State<TonePairsView> {
         Paper(child: TonePairGrid(tp: tp, upTo: widget.upTo)),
         const SizedBox(height: 14),
         if (!app.canSpeak())
-          QuietLine(t.earNoTts, color: p.bad)
+          QuietLine(t.earNoTts)
         else if (av.isEmpty)
           QuietLine(t.tpNoWords)
         else ...[
@@ -222,6 +221,11 @@ class _TonePairsState extends State<TonePairsView> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  HearVerdict(
+                    ok: q.ok,
+                    note: _said != null ? t.lsLineScore(_said!) : (q.key == '33' ? t.tp33 : (app.canListen ? d.tryIt : null)),
+                  ),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
                       // say it too: only where the phone can listen (the offline model, or its recognizer)
@@ -239,11 +243,6 @@ class _TonePairsState extends State<TonePairsView> {
                       ],
                       Expanded(child: GoBtn(label: t.earNext, wide: true, onTap: _next)),
                     ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _said != null ? t.lsLineScore(_said!) : (q.key == '33' ? t.tp33 : (app.canListen ? d.tryIt : (q.ok ? t.earRight : t.tpWrong))),
-                    style: F.s(14, c: p.soft, h: 1.35),
                   ),
                 ],
               ),

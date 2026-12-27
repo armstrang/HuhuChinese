@@ -21,7 +21,7 @@ import 'package:xueci/data/progress_marks.dart';
 import 'package:xueci/app/speech.dart' show isHan;
 import 'package:xueci/app/syllabus.dart' show SyllabusEngine;
 import 'package:xueci/ui/lesson.dart';
-import 'package:xueci/ui/glass.dart' show noBlur, Press, Th, palFor;
+import 'package:xueci/ui/glass.dart' show Press, Th, palFor;
 import 'package:xueci/ui/lesson/answers.dart';
 import 'package:xueci/ui/lesson/close_step.dart';
 import 'package:xueci/ui/lesson/common.dart' show lessonCanTalk;
@@ -191,7 +191,6 @@ bool Function(StageScreenState) _kindIs(Set<QKind> ks) => (s) => s.phase == Stag
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 

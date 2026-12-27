@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/native.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
@@ -36,7 +35,6 @@ Future<void> _shot(
 void main() {
   final on = Platform.environment['STORE'] == '1';
   setUpAll(() async {
-    noBlur = false;
     await loadFonts();
   });
   const sizes = {'tab7': Size(1200, 1920), 'tab10': Size(1600, 2560)};

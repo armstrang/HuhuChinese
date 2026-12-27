@@ -201,6 +201,18 @@ class _RewardsState extends State<RewardsScreen> {
   final _scroll = ScrollController();
 
   @override
+  void initState() {
+    super.initState();
+    // what is already earned stands here as earned ("0 to go" waited for the next visit to Home); its sheet comes a
+    // moment after the page
+    app.rw.check();
+    if (App.underTest) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && app.rw.pending.isNotEmpty) app.onRewards?.call();
+    });
+  }
+
+  @override
   void dispose() {
     _scroll.dispose();
     super.dispose();
@@ -242,6 +254,9 @@ class _RewardsState extends State<RewardsScreen> {
 
     final open = rwDefs.where((d) => !got.containsKey(d.id) && share(d) > 0).toList()
       ..sort((a, b) => share(b).compareTo(share(a)));
+    // nobody starts with an empty page: the first day, the first week, the first hundred words
+    final fresh = open.isEmpty && mine.isEmpty;
+    if (fresh) open.addAll([for (final id in const ['start', 'r7', 'w100']) ...rwDefs.where((d) => d.id == id)]);
     // one target per kind of effort: of the word counts, and of the runs, only the next one
     String kind(RwDef d) => RegExp(r'^[wr]\d+$').hasMatch(d.id) ? d.id[0] : d.id;
     final seen = <String>{};
@@ -367,8 +382,8 @@ class _RewardsState extends State<RewardsScreen> {
               ),
             ],
             if (near.isNotEmpty) ...[
-              CalmH(t.rwNear),
-              CalmList([for (final d in near.take(3)) _NearRow(d, rw.progress(d, f)!)]),
+              CalmH(fresh ? app.flat.firstOnes : t.rwNear),
+              CalmList([for (final d in near.take(3)) _NearRow(d, rw.progress(d, f) ?? (0, 1))]),
             ],
             const SizedBox(height: 14),
             CalmList([
@@ -427,10 +442,12 @@ class _RewardsState extends State<RewardsScreen> {
 }
 
 /// a reward not earned yet with how far it is: its silhouette, name, what it takes, the bar
-class _NearRow extends StatelessWidget {
+class _NearRow extends StatelessWidget implements RowEdge {
   final RwDef d;
   final (int, int) prog;
   const _NearRow(this.d, this.prog);
+  @override
+  double get edge => 14 + 72 + 14;
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -726,12 +743,12 @@ class _Stamp extends StatelessWidget {
   }
 }
 
-/// registered once: new rewards open their sheet on Home, a moment after it shows
+/// registered once: new rewards open their sheet on Home (or over the collection), a moment after it shows
 void wireRewards() {
   app.onRewards = () {
     // in the start-up queue (audit 14 Dec, I11): never on top of another sheet
     startAsk(const Duration(milliseconds: 650), (c) {
-      if (app.screen != 'home' || app.rw.pending.isEmpty) return;
+      if (!const ['home', 'koleksi'].contains(app.screen) || app.rw.pending.isEmpty) return;
       openNewRewards(c);
     });
   };

@@ -333,10 +333,19 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                             color: it.on ? p.pick : null,
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: Text(
-                            it.done && !it.on ? '${it.text}✓' : it.text,
-                            maxLines: 1,
-                            style: F.s(16, w: it.on ? FontWeight.w800 : FontWeight.w600, c: it.on ? p.onPick : pk.fg),
+                          // a finished level keeps its tick when it is the one looked at
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(it.text, maxLines: 1, style: F.s(16, w: it.on ? FontWeight.w800 : FontWeight.w600, c: it.on ? p.onPick : pk.fg)),
+                                if (it.done) ...[
+                                  const SizedBox(width: 2),
+                                  Icon2(I.check, size: 12, color: it.on ? p.onPick : pk.fg, width: 3.2),
+                                ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -891,22 +900,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
               children: [
                 Text(word, maxLines: 2, style: F.s(14, w: FontWeight.w600, c: p.fg, h: 1.25)),
                 const SizedBox(height: 6),
-                Row(
-                  children: [
-                    for (var k = 0; k < stages; k++) ...[
-                      if (k > 0) const SizedBox(width: 4),
-                      Expanded(
-                        child: Container(
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: passed & (1 << k) != 0 ? p.sky.primary : (k == at ? p.sky.primary.withValues(alpha: .55) : p.line),
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                Steps([for (var k = 0; k < stages; k++) passed & (1 << k) != 0 ? 1.0 : (k == at ? .5 : 0.0)], off: p.line),
               ],
             ),
           );
@@ -1350,7 +1344,7 @@ class SyllabusSoulCard extends StatelessWidget {
     final snap = SyllabusEngine.activeSnapshot(app);
 
     return Paper(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1507,7 +1501,9 @@ class _ChapterCard extends StatelessWidget {
         heightFactor: 1,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
-          child: HomeGround(
+          child: _Half(
+            on: low,
+            child: HomeGround(
             meta: meta,
             title: title,
             aside: jump?.$1,
@@ -1523,7 +1519,7 @@ class _ChapterCard extends StatelessWidget {
             second: (detail == null ? null : app.flat.inside(p.sky.bct), detail),
             secondLabel: '$title, ${app.calm.openChapter}',
             after: term == null ? null : TermLine(term!),
-          ),
+          )),
         ),
       ),
     );
@@ -1547,6 +1543,20 @@ class _ChapterCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// a phone lying down: the card has the right half only, so what is measured by the screen's width (the button and the
+/// smaller one beside it, 75 : 25) goes by the card's
+class _Half extends StatelessWidget {
+  final bool on;
+  final Widget child;
+  const _Half({required this.on, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    if (!on) return child;
+    final mq = MediaQuery.of(context);
+    return MediaQuery(data: mq.copyWith(size: Size(mq.size.width * 5 / 11 - 28, mq.size.height)), child: child);
   }
 }
 
@@ -1589,7 +1599,7 @@ class _WordRowsState extends State<WordRows> {
     final p = Th.pal(context);
     return CalmList([
       for (final (i, w) in widget.words.indexed)
-        Column(
+        RowAt(16 + 74 + 12, Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
@@ -1602,7 +1612,7 @@ class _WordRowsState extends State<WordRows> {
                     scale: .99,
                     label: '${w.h}, ${w.p}, ${w.m}',
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 13, 4, 13),
+                      padding: const EdgeInsets.fromLTRB(16, 13, 4, 13),
                       child: Row(
                         children: [
                           SizedBox(
@@ -1618,7 +1628,7 @@ class _WordRowsState extends State<WordRows> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(w.m, style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.3)),
+                                Text(w.m, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.3)),
                                 Text(w.p, style: F.s(16, c: p.soft, h: 1.3)),
                               ],
                             ),
@@ -1641,7 +1651,7 @@ class _WordRowsState extends State<WordRows> {
                       children: [
                       if (widget.pic?.call(w.h) case final x?) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: x),
                       Padding(
-                      padding: const EdgeInsets.fromLTRB(104, 0, 8, 14),
+                      padding: const EdgeInsets.fromLTRB(16 + 74 + 12, 0, 8, 14),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -1662,7 +1672,7 @@ class _WordRowsState extends State<WordRows> {
                     )]),
             ),
           ],
-        ),
+        )),
     ]);
   }
 }

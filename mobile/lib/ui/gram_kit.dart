@@ -87,7 +87,7 @@ class GramExample extends StatefulWidget {
   final GPoint x;
   final GEx e;
   final EdgeInsets padding;
-  const GramExample(this.x, this.e, {super.key, this.padding = const EdgeInsets.fromLTRB(20, 13, 10, 13)});
+  const GramExample(this.x, this.e, {super.key, this.padding = const EdgeInsets.fromLTRB(16, 13, 10, 13)});
   @override
   State<GramExample> createState() => _GramExampleState();
 }
@@ -245,7 +245,7 @@ class _GramListState extends State<GramList> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 2, 20, 12),
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -271,12 +271,12 @@ class _GramListState extends State<GramList> {
           ),
         ),
         if (e != null || own != null) ...[
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Container(height: 1, color: p.line)),
+          Padding(padding: const EdgeInsets.only(left: 16), child: Container(height: 1, color: p.line)),
           if (e != null)
             GramExample(x, e)
           else
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 13, 10, 13),
+              padding: const EdgeInsets.fromLTRB(16, 13, 10, 13),
               child: Row(
                 children: [
                   Expanded(

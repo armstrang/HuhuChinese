@@ -31,6 +31,7 @@ import 'opening_strokes.dart';
 import 'sky.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'kit.dart' show GoBtn;
 
 double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
 double _eo(double x) => 1 - math.pow(1 - x.clamp(0.0, 1.0), 3).toDouble();
@@ -591,7 +592,7 @@ class _Card extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          MainBtn(tx.gateIn, big: true, wide: true, onTap: onEnter),
+          GoBtn(label: tx.gateIn, wide: true, onTap: onEnter),
         ],
       ),
     );

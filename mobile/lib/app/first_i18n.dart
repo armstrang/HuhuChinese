@@ -45,7 +45,6 @@ class FirstCopy {
   String get skipTrace => _t('Lewati garis ini', 'Skip this line', 'ข้ามเส้นนี้', 'Bỏ qua nét này');
   String get whichTone => _t('Garis mana yang kamu dengar?', 'Which line do you hear?', 'ได้ยินเส้นไหน?', 'Bạn nghe thấy nét nào?');
   String get whichSound => _t('Bunyi mana yang kamu dengar?', 'Which sound do you hear?', 'ได้ยินเสียงไหน?', 'Bạn nghe thấy âm nào?');
-  String get tapSee => _t('Ketuk gambarnya', 'Tap the picture', 'แตะที่ภาพ', 'Chạm vào hình');
   String get whichPic => _t('Huruf ini gambar apa?', 'What does this character picture?', 'ตัวอักษรนี้คือภาพอะไร?', 'Chữ này vẽ hình gì?');
   String get answerHuhu => _t('Jawab Huhu', 'Answer Huhu', 'ตอบหูหู', 'Trả lời Huhu');
   String get order => _t('Susun kalimatnya', 'Put the sentence in order', 'เรียงประโยค', 'Xếp thành câu');
@@ -58,6 +57,9 @@ class FirstCopy {
   };
   String toneN(int t) => _t('Nada $t', 'Tone $t', 'เสียง $t', 'Thanh $t');
   String get leaveT => _t('Berhenti di sini?', 'Stop here?', 'หยุดตรงนี้ไหม?', 'Dừng ở đây nhé?');
+  String get leaveD => _t('Nanti pelajaran ini mulai lagi dari awal.', 'Next time this lesson starts from the beginning.', 'ครั้งหน้าบทเรียนนี้จะเริ่มใหม่ตั้งแต่ต้น', 'Lần sau bài này sẽ bắt đầu lại từ đầu.');
+  String get leaveStay => _t('Lanjut belajar', 'Keep going', 'เรียนต่อ', 'Học tiếp');
+  String get leaveGo => _t('Berhenti', 'Stop', 'หยุด', 'Dừng');
 
   // ---- the six lessons
   static const lessons = 6;

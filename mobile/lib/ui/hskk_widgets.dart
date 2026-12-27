@@ -26,7 +26,7 @@ class _HkAnswersState extends State<HkAnswers> {
           selected: _open == i,
           label: '${hkKindShort(x.it.k)}, ${x.it.trIn(app.lang)}, ${x.score}',
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 16, 14),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Row(
               children: [
                 Expanded(
@@ -57,7 +57,7 @@ class _HkAnswersState extends State<HkAnswers> {
         ),
         if (_open == i)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -92,7 +92,7 @@ class _Say extends StatelessWidget {
     final p = Th.pal(context);
     const r = Radius.circular(24);
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
       decoration: BoxDecoration(
         color: p.cardC,
         borderRadius: const BorderRadius.only(topLeft: Radius.circular(7), topRight: r, bottomLeft: r, bottomRight: r),
@@ -114,7 +114,7 @@ class _KwChip extends StatelessWidget {
       duration: motion(context, MD.base),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         color: on ? Color.alphaBlend(p.good.withValues(alpha: .16), p.cardC) : p.cardC,
         border: Border.all(color: on ? p.good : p.line, width: on ? 1.4 : 1),
       ),

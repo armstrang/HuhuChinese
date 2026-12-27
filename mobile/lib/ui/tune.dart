@@ -13,7 +13,7 @@ import 'flat.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
-import 'run_view.dart' show qtFlat, qtIcon, qtNames;
+import 'run_view.dart' show qtFlat, qtNames;
 import 'sheet.dart';
 import 'theme.dart';
 
@@ -49,7 +49,7 @@ class ScopeChip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (quiz) ...[
-                  qtIcon(app.qType, p.fg, size: 18),
+                  FlatIcon(qtFlat(app.qType).$1, pig: qtFlat(app.qType).$2, size: 20),
                   const SizedBox(width: 6),
                 ] else
                   const SizedBox(width: 6),
@@ -70,6 +70,105 @@ class ScopeChip extends StatelessWidget {
 }
 
 Future<void> openTune(BuildContext context, String mode) => openSheet(context, name: 'tune', (c) => _Tune(mode: mode));
+
+/// one thing to choose, as a small card of its own
+class _Cell extends StatelessWidget {
+  final bool on;
+  final String say;
+  final VoidCallback onTap;
+  final Widget child;
+  const _Cell({required this.on, required this.say, required this.onTap, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Press(
+      onTap: () {
+        Hx.tick();
+        onTap();
+      },
+      scale: .95,
+      selected: on,
+      label: say,
+      child: AnimatedContainer(
+        duration: motion(context, MD.base),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        decoration: BoxDecoration(
+          color: p.cardC,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: on ? p.sky.primary : p.line, width: on ? 2 : 1),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+Widget _grid(int cols, double h, List<Widget> kids) => GridView(
+  shrinkWrap: true,
+  padding: EdgeInsets.zero,
+  physics: const NeverScrollableScrollPhysics(),
+  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisSpacing: 8, crossAxisSpacing: 8, mainAxisExtent: h),
+  children: kids,
+);
+
+/// the kinds of question with their pictures, three beside each other (HSK and BCT alike); when one is left over, the
+/// first (the mix) stands above the others, as wide as the sheet
+class KindGrid extends StatelessWidget {
+  /// key · name · what is read out
+  final List<(String, String, String)> kinds;
+  final String at;
+  final ValueChanged<String> onPick;
+  const KindGrid({super.key, required this.kinds, required this.at, required this.onPick});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.8);
+    final rest = kinds.toList();
+    final top = rest.length % 3 == 1 ? rest.removeAt(0) : null;
+    Widget cell((String, String, String) k, Widget child) => _Cell(on: at == k.$1, say: k.$3, onTap: () => onPick(k.$1), child: child);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (top != null) ...[
+          SizedBox(
+            height: 36 + 20 * scale,
+            child: cell(
+              top,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  FlatIcon(qtFlat(top.$1).$1, pig: qtFlat(top.$1).$2, size: 26),
+                  const SizedBox(width: 10),
+                  Text(top.$2, style: F.s(16, w: FontWeight.w700, c: p.fg)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        _grid(3, 54 + 22 * scale, [
+          for (final k in rest)
+            cell(
+              k,
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  FlatIcon(qtFlat(k.$1).$1, pig: qtFlat(k.$1).$2, size: 28),
+                  const SizedBox(height: 5),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(k.$2, maxLines: 1, style: F.s(14, w: FontWeight.w700, c: p.fg)),
+                  ),
+                ],
+              ),
+            ),
+        ]),
+      ],
+    );
+  }
+}
 
 class _Tune extends StatefulWidget {
   final String mode;
@@ -108,57 +207,12 @@ class _TuneState extends State<_Tune> {
       padding: const EdgeInsets.fromLTRB(2, 16, 2, 8),
       child: Semantics(header: true, child: Text(s, style: F.s(16, w: FontWeight.w700, c: p.fg))),
     );
-    Widget cell({required bool on, required String say, required VoidCallback onTap, required Widget child}) => Press(
-      onTap: () {
-        Hx.tick();
-        setState(onTap);
-      },
-      scale: .95,
-      selected: on,
-      label: say,
-      child: AnimatedContainer(
-        duration: motion(context, MD.base),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-        decoration: BoxDecoration(
-          color: p.cardC,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: on ? p.sky.primary : p.line, width: on ? 2 : 1),
-        ),
-        child: child,
-      ),
-    );
-    Widget typeCell(String k, (String, String, String) n) => cell(
-      on: _type == k,
-      say: '${n.$1}. ${n.$2}',
-      onTap: () => _type = k,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          FlatIcon(qtFlat(k).$1, pig: qtFlat(k).$2, size: 28),
-          const SizedBox(height: 5),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(n.$1, maxLines: 1, style: F.s(14, w: FontWeight.w700, c: p.fg)),
-          ),
-        ],
-      ),
-    );
+    Widget cell({required bool on, required String say, required VoidCallback onTap, required Widget child}) =>
+        _Cell(on: on, say: say, onTap: () => setState(onTap), child: child);
     String unitSay(int u) {
       final s = app.summary(u == 0 ? app.by(_lv) : app.by(_lv).where((d) => d.u == u).toList());
       return u == 0 ? '${t.allU}, ${app.pctTxt(s.p)}' : '${t.unit} $u, ${app.pctTxt(s.p)}';
     }
-
-    Widget grid(int cols, double h, List<Widget> kids) => GridView(
-      shrinkWrap: true,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisSpacing: 8, crossAxisSpacing: 8, mainAxisExtent: h),
-      children: kids,
-    );
-    // an odd number of types: the mix stands over the others, as wide as the sheet
-    final types = qt.entries.toList();
-    final top = types.length % 3 == 1 ? types.removeAt(0) : null;
 
     return SheetBody(
       icon: _quiz ? (FI.quiz, Pig.cin) : (FI.cards, Pig.az),
@@ -166,26 +220,7 @@ class _TuneState extends State<_Tune> {
       children: [
         if (_quiz) ...[
           const SizedBox(height: 4),
-          if (top != null) ...[
-            SizedBox(
-              height: 36 + 20 * scale,
-              child: cell(
-                on: _type == top.key,
-                say: '${top.value.$1}. ${top.value.$2}',
-                onTap: () => _type = top.key,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    FlatIcon(qtFlat(top.key).$1, pig: qtFlat(top.key).$2, size: 26),
-                    const SizedBox(width: 10),
-                    Text(top.value.$1, style: F.s(16, w: FontWeight.w700, c: p.fg)),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
-          grid(3, 54 + 22 * scale, [for (final e in types) typeCell(e.key, e.value)]),
+          KindGrid(kinds: [for (final e in qt.entries) (e.key, e.value.$1, '${e.value.$1}. ${e.value.$2}')], at: _type, onPick: (k) => setState(() => _type = k)),
           // Sharp Ear: words that sound alike, a practice of its own (ear_screen.dart)
           const SizedBox(height: 8),
           CalmList([
@@ -230,7 +265,7 @@ class _TuneState extends State<_Tune> {
             child: cell(on: _unit == 0, say: unitSay(0), onTap: () => _unit = 0, child: Text(t.allU, style: F.s(16, w: FontWeight.w700, c: p.fg))),
           ),
           const SizedBox(height: 8),
-          grid(scale >= 1.3 ? 4 : 6, 26 + 22 * scale, [
+          _grid(scale >= 1.3 ? 4 : 6, 26 + 22 * scale, [
             for (var u = 1; u <= units; u++)
               cell(
                 on: _unit == u,

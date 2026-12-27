@@ -40,7 +40,6 @@ Future<void> v14shot(WidgetTester t, String name, {Size size = const Size(412, 8
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 

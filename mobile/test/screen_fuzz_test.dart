@@ -1,7 +1,6 @@
 // Home, Stats and the Soul Sea drawn from a store with rubbish in one key: no exception.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:flutter/widgets.dart';
 
@@ -9,7 +8,6 @@ import 'screens_test.dart' show bootApp, loadFonts, sample;
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
   const keys = [

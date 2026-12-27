@@ -141,7 +141,7 @@ class SkipTestPageState extends State<SkipTestPage> {
             end: '${qs.length - pat}',
           ),
           if (pat > 0) CalmRow(han: '法', title: m.testPat, sub: m.testPatD, end: '$pat'),
-        ], indent: true),
+        ]),
         const SizedBox(height: 14),
         QuietLine(m.testRule(need, qs.length)),
         QuietLine(m.testNew),

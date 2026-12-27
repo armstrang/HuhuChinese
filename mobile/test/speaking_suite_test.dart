@@ -254,7 +254,7 @@ void main() {
       app.go('dailytalk');
       await t.pump(const Duration(milliseconds: 500));
       await t.pump(const Duration(milliseconds: 500)); // (touches wait until the page has arrived)
-      expect(find.text('HSK Daily Conversation'), findsOneWidget);
+      expect(find.text('HSK daily conversation'), findsOneWidget);
       await t.tap(find.descendant(of: find.byType(SegPill), matching: find.text('1')));
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text('Self-introduction'), findsOneWidget);

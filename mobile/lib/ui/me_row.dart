@@ -13,6 +13,7 @@ import 'me_setup.dart' show openMeSheet;
 import 'sheet.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'kit.dart' show GoBtn;
 
 class MePill extends StatelessWidget {
   /// called after the profile sheet closed, so the page can show the new name
@@ -89,14 +90,10 @@ void openMeHelp(BuildContext context, VoidCallback onChanged) {
           const SizedBox(height: 10),
           Rich(t.meHelpB2, style: F.s(15, c: p.soft, h: 1.5), boldColor: p.fg),
           const SizedBox(height: 18),
-          MainBtn(
-            t.meHelpGo,
-            wide: true,
-            onTap: () {
+          GoBtn(label: t.meHelpGo, wide: true, onTap: () {
               go = true;
               Navigator.of(c).pop();
-            },
-          ),
+            }),
         ],
       );
     },

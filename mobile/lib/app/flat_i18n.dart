@@ -58,7 +58,6 @@ class FlatCopy {
       ? _t('Naik level di 80%', 'The next level opens at 80%', 'ขึ้นระดับที่ 80%', 'Lên cấp ở 80%')
       : _t('Naik level di 80%, kira-kira $d', 'The next level opens at 80%, around $d', 'ขึ้นระดับที่ 80% ราว $d', 'Lên cấp ở 80%, khoảng $d');
   String weakest(String part) => _t('$part paling lemah. Latih ini dulu.', '$part is the weakest. Train it first.', '$part อ่อนที่สุด ฝึกก่อน', '$part yếu nhất. Luyện phần này trước.');
-  String get rankYours => _t('Pangkatmu', 'Your rank', 'ตำแหน่งของคุณ', 'Cấp bậc của bạn');
 
   // ---- speaking
   String get speak => _t('Bicara', 'Speak', 'พูด', 'Nói');
@@ -99,6 +98,7 @@ class FlatCopy {
   String get allU => _t('Semua', 'All', 'ทั้งหมด', 'Tất cả');
   String get tapStone => _t('Ketuk satu titik untuk membaca ceritanya', 'Tap a point to read its story', 'แตะจุดเพื่ออ่านเรื่องราว', 'Chạm một điểm để đọc câu chuyện');
   String get toBreak => _t('Menuju terobosan', 'On the way to the breakthrough', 'สู่การทะลวงขั้น', 'Tiến tới đột phá');
+  String get firstOnes => _t('Mulai dari ini', 'Start with these', 'เริ่มจากอันนี้', 'Bắt đầu từ đây');
   String get newest => _t('Terbaru', 'Newest', 'ล่าสุด', 'Mới nhất');
   String lackW(int n) => _t('Kurang $n kata', '$n words to go', 'อีก $n คำ', 'Còn $n từ');
   String lackD(int n) => _t('Kurang $n hari', '$n days to go', 'อีก $n วัน', 'Còn $n ngày');
@@ -126,4 +126,21 @@ class FlatCopy {
       _t('Kata masuk dan kata memudar', 'Words coming in and fading', 'คำที่เข้ามาและคำที่เริ่มเลือน', 'Từ vào sổ và từ phai dần');
   String get cityAll => _t('Semua jendelanya menyala.', 'Every window is lit.', 'ไฟติดครบทุกหน้าต่างแล้ว', 'Mọi cửa sổ đều sáng đèn.');
   String get cityGo => _t('Latih gedung ini', 'Practise this building', 'ฝึกอาคารนี้', 'Luyện toà nhà này');
+
+  // ---- a test that cannot be taken now, a breakthrough that went through
+  String get nextTest => _t('Tes berikutnya', 'The next test', 'สอบครั้งถัดไป', 'Bài thi tiếp theo');
+  String get whyWeekly => _t(
+    'Satu tes seminggu, supaya ingatanmu sempat tumbuh.',
+    'One test a week, so your memory has time to grow.',
+    'สัปดาห์ละหนึ่งครั้ง เพื่อให้ความจำมีเวลาเติบโต',
+    'Mỗi tuần một bài, để trí nhớ kịp lớn lên.',
+  );
+  String get seeBreak => _t('Lihat terobosan', 'See the breakthrough', 'ดูการทะลวงขั้น', 'Xem đột phá');
+  String get shaky => _t('Ranahmu sedang goyah', 'Your realm is unsteady', 'ขั้นพลังของคุณกำลังสั่นคลอน', 'Cảnh giới của bạn đang lung lay');
+  String get shakyD => _t(
+    'Ulang dulu kata yang mulai pudar, lalu terobosan terbuka lagi.',
+    'Review the words that are fading first, then the breakthrough opens again.',
+    'ทบทวนคำที่เริ่มเลือนก่อน แล้วการทะลวงขั้นจะเปิดอีกครั้ง',
+    'Ôn lại những từ đang phai trước, rồi đột phá sẽ mở lại.',
+  );
 }

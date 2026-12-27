@@ -23,7 +23,7 @@ import 'focus.dart';
 import 'live.dart' show askLeave;
 import 'glass.dart';
 import 'icons.dart';
-import 'kit.dart' show FillBar, Paper, RoundBtn;
+import 'kit.dart' show Paper, RoundBtn, Steps;
 import 'lesson/close_step.dart';
 import 'lesson/common.dart' show LMain, LessonPic, StepHead, lessonCanHear, lessonCanShowItem, lessonCanTalk, lessonSmall, lessonStopAudio;
 import 'lesson/pattern_step.dart';
@@ -666,19 +666,11 @@ class StageHead extends StatelessWidget {
     final t = app.t;
     final n = math.max(1, stages.length);
     final name = stages.isEmpty ? t.lsReview : '${t.lsStepOf(at + 1, n)}, ${_nameOf(stages[at])}';
-    final line = Row(
-      children: [
-        for (var k = 0; k < n; k++) ...[
-          if (k > 0) const SizedBox(width: 6),
-          Expanded(
-            child: FillBar(
-              value: k == at || stages.isEmpty ? view.part : (_done(k) || k < at ? 1 : 0),
-              color: p.dark || pk.fg == p.fg ? p.sky.primary : pk.fg,
-              track: pk.fg.withValues(alpha: .2),
-            ),
-          ),
-        ],
-      ],
+    // the step you are on shows as far as its questions have gone, and a little from the start: it says where you are
+    final line = Steps(
+      [for (var k = 0; k < n; k++) k == at || stages.isEmpty ? .12 + .88 * view.part.clamp(0.0, 1.0) : (_done(k) || k < at ? 1.0 : 0.0)],
+      on: p.dark || pk.fg == p.fg ? p.sky.primary : pk.fg,
+      off: pk.fg.withValues(alpha: .2),
     );
     return SkyZone(
       child: Compact(

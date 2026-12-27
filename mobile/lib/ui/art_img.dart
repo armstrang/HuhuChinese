@@ -208,9 +208,6 @@ class ArtImg extends StatelessWidget {
         height = null,
         panelId = null;
 
-  /// whether a picture exists for this hanzi
-  static bool hasHan(String hanzi) => ArtStore.I.has(wordPath(hanzi));
-
   /// the file of a word's picture: its hanzi's code points in hex (make_art.py word_file builds the same name)
   static String wordPath(String hanzi) => 'words/${hanzi.runes.map((r) => r.toRadixString(16)).join('_')}.webp';
   static String scenePath(String id) => 'scenes/$id.webp';

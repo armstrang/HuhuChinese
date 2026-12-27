@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/wrap.dart' show Recap;
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/exam_date.dart';
 import 'package:xueci/ui/recap.dart' show wrapName;
 import 'package:xueci/ui/rewards.dart';
@@ -17,7 +16,6 @@ import 'screens_test.dart' show bootApp, loadFonts, sample, shot;
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
 

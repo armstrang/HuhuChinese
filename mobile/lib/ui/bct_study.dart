@@ -20,6 +20,7 @@ import '../i18n/l10.dart';
 import 'bct_stats.dart';
 import 'bct_tower.dart';
 import 'bct_words.dart';
+import 'flat.dart' show FI, Pig;
 import 'focus.dart';
 import 'glass.dart';
 import 'live.dart';
@@ -35,10 +36,12 @@ import 'lesson/common.dart' show lessonCanHear, lessonCanShowItem, lessonCanTalk
 import 'icons.dart';
 import 'ans_mark.dart';
 import 'answer_room.dart' show FillPage;
-import 'run_view.dart' show CardAnswers, CardCheck, CardFace, CardFlip, CardPage, CardSwipe, OopsBtn, OptBtn, askStyle, qtIcon;
+import 'run_view.dart' show CardAnswers, CardCheck, CardFace, CardFlip, CardPage, CardSwipe, OopsBtn, OptBtn, askStyle;
 import 'splash.dart';
+import 'sheet.dart';
 import 'stage.dart' show NoPager, ZoomSwap;
 import 'theme.dart';
+import 'tune.dart' show KindGrid;
 import 'widgets.dart';
 import 'word_ui.dart';
 import 'write_sheet.dart' show WriteBtn;
@@ -363,65 +366,28 @@ class _BctStudyState extends State<BctStudyScreen> {
     _ => 'm',
   };
 
+  /// what the round asks: the same cells as the HSK quiz, one tap starts a new round
   Future<void> _pickQuiz() async {
-    final th = Th.of(context);
-      app.menuOpen = true;
-      app.changed();
-      try {
-        final result = await openMenu<(BctQuizKind?,)>(
-          context,
-          (menu) => SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final type in [null, ..._available])
-                  Press(
-                    label: _label(type),
-                    selected: type == _quizKind,
-                    scale: .97,
-                    onTap: () => Navigator.pop(menu, (type,)),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(15),
-                        color: type == _quizKind ? Th.of(menu).acc.withValues(alpha: .14) : null,
-                      ),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 34,
-                            child: Center(
-                              child: qtIcon(
-                                _icon(type),
-                                type == _quizKind ? Th.of(menu).acc : th.p.fg,
-                                size: 22,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              _label(type),
-                              style: F.s(14.5, w: type == _quizKind ? FontWeight.w800 : FontWeight.w600, c: th.p.fg),
-                            ),
-                          ),
-                          if (type == _quizKind) Icon2(I.check, size: 16, color: Th.of(menu).acc),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+    final kinds = [null, ..._available];
+    final at = await openSheet<int>(
+      context,
+      name: 'tune',
+      (c) => SheetBody(
+        icon: (FI.quiz, Pig.cin),
+        title: app.t.tuneT,
+        children: [
+          const SizedBox(height: 4),
+          KindGrid(
+            kinds: [for (final k in kinds) (k == null ? qMix : _icon(k), _label(k), _label(k))],
+            at: _quizKind == null ? qMix : _icon(_quizKind),
+            onPick: (key) => Navigator.of(c).pop(kinds.indexWhere((k) => (k == null ? qMix : _icon(k)) == key)),
           ),
-        );
-        if (mounted && result != null && result.$1 != _quizKind) {
-          _quizKind = result.$1;
-          _startQuiz();
-        }
-      } finally {
-        app.menuOpen = false;
-        app.changed();
-      }
+        ],
+      ),
+    );
+    if (!mounted || at == null || at < 0 || kinds[at] == _quizKind) return;
+    _quizKind = kinds[at];
+    _startQuiz();
   }
 
   void _resetCard() {
@@ -868,7 +834,7 @@ class _BctStudyState extends State<BctStudyScreen> {
     };
     final frontFace = Glass(
       solid: true,
-      radius: 32,
+      radius: 24,
       padding: const EdgeInsets.all(22),
       child: Stack(
         children: [
@@ -976,7 +942,7 @@ class _BctStudyState extends State<BctStudyScreen> {
                 const SizedBox(width: 10),
               ],
               Expanded(
-                child: GoBtn(label: t.next, wide: true, icon: I.chevRight, onTap: _cardNext),
+                child: GoBtn(label: t.next, wide: true, onTap: _cardNext),
               ),
             ],
           ),
@@ -1062,7 +1028,7 @@ class _BctStudyState extends State<BctStudyScreen> {
             onResult: _quizSpoken,
             top: (c, res, busy, heard) => Glass(
               solid: true,
-              radius: 32,
+              radius: 24,
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 196),
@@ -1094,13 +1060,7 @@ class _BctStudyState extends State<BctStudyScreen> {
               ),
             ),
             after: done
-                ? MainBtn(
-                    t.bsNext,
-                    wide: true,
-                    radius: 16,
-                    big: true,
-                    onTap: _quizNext,
-                  )
+                ? GoBtn(label: t.bsNext, wide: true, onTap: _quizNext)
                 : null,
           ),
         ],
@@ -1255,7 +1215,7 @@ class _BctStudyState extends State<BctStudyScreen> {
         if (!ok && x != null) line(cc.youPicked(x.h, x.p, _m(x))),
         if ((w.z ?? '').isNotEmpty) ...[const SizedBox(height: 10), BctExample(w, small: true)],
       ],
-      button: MainBtn(t.next, wide: true, radius: 28, big: true, onTap: _quizNext),
+      button: GoBtn(label: t.next, wide: true, onTap: _quizNext),
     );
   }
 
@@ -1266,7 +1226,7 @@ class _BctStudyState extends State<BctStudyScreen> {
     final total = kind == 'quiz' || kind == 'coach' || kind == 'weak' ? qs.length : deck.length;
     return Glass(
       solid: true,
-      radius: 30,
+      radius: 24,
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1307,20 +1267,15 @@ class _BctStudyState extends State<BctStudyScreen> {
           ] else
             LaoshiClosingStrip(ok: right, total: total, bct: true),
           const SizedBox(height: 16),
-          MainBtn(
-            kind == 'review' || kind == 'coach' || kind == 'weak' ? t.back : t.bsAgain,
-            wide: true,
-            radius: 16,
-            onTap: switch (kind) {
+          GoBtn(label: kind == 'review' || kind == 'coach' || kind == 'weak' ? t.back : t.bsAgain, wide: true, onTap: switch (kind) {
               'review' => _back,
               'coach' || 'weak' => () => app.go('laoshi'),
               'day' => _startDay,
               'quiz' => _startQuiz,
               _ => _startCards,
-            },
-          ),
+            }),
           const SizedBox(height: 10),
-          GhostBtn(t.bsWordsBtn, wide: true, onTap: _openWords),
+          Tonal(label: t.bsWordsBtn, wide: true, onTap: _openWords),
         ],
       ),
     );

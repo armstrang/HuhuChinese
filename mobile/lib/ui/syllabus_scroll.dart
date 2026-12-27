@@ -14,10 +14,9 @@ import 'package:flutter/material.dart';
 import '../app/syllabus.dart' show ChapterState;
 import '../app/syllabus_content.dart';
 import 'flat.dart';
-import 'flat_pal.dart';
-import 'flat_shapes.g.dart';
 import 'glass.dart';
 import 'theme.dart';
+import 'widgets.dart' show wholeScale;
 
 /// how a finished chapter was finished: learned (a full stone), skipped by a test or below the learner's level (a ring),
 /// sealed 好 at its revisit
@@ -162,13 +161,17 @@ class _Lay {
   final double w, k, step;
   _Lay(this.w, this.k, this.step);
 
-  double get nameW => 126 * k;
   bool left(int i) => i.isEven;
 
   /// the middle of a chapter's building
   double side(int i) => left(i) ? w * .183 : w * .822;
 
-  static const foot = 66.0, top = 116.0;
+  /// a name's room: under the middle of its building, never nearer to the screen's edge than [edge]
+  static const edge = 8.0;
+  double nameW(int i) => math.min(126 * k, 2 * ((left(i) ? side(i) : w - side(i)) - edge));
+
+  /// under the first stone its building's name (two lines) stays clear of the ground's wave
+  static const foot = 80.0, top = 116.0;
 
   factory _Lay.of(List<ScrollStation> s, Map<int, ScrollNote> notes, double w, double view, double text) {
     // two buildings on one side stand two steps apart: 53 above the stone, the name (three lines at most) under it
@@ -323,9 +326,9 @@ class HandScrollState extends State<HandScroll> {
   /// a chapter: its whole side of the road can be tapped (the picture is painted once behind it)
   Widget _station(MapPal mp, ScrollStation s, _Lay l, int i) {
     final at = l.st[i], left = l.left(i), x = l.side(i);
-    final w = l.nameW;
+    final w = l.nameW(i);
     // the box: from the building's side to its stone
-    final a = left ? math.max(2.0, x - w / 2) : at.dx - 22, b = left ? at.dx + 22 : math.min(l.w - 2, x + w / 2);
+    final a = left ? x - w / 2 : at.dx - 22, b = left ? at.dx + 22 : x + w / 2;
     return Positioned(
       left: a,
       width: b - a,
@@ -341,16 +344,13 @@ class HandScrollState extends State<HandScroll> {
           child: Padding(
             padding: const EdgeInsets.only(top: 58),
             child: SizedBox(
-              width: left ? x + w / 2 - a : b - (x - w / 2),
-              child: Compact(
-                max: 1.25,
-                child: Text(
-                  s.name,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: F.s(14, w: s.selected ? FontWeight.w800 : FontWeight.w600, c: mp.ink, h: 1.17),
-                ),
+              width: w,
+              child: Builder(
+                builder: (c) {
+                  final st = F.s(14, w: s.selected ? FontWeight.w800 : FontWeight.w600, c: mp.ink, h: 1.17);
+                  final k = wholeScale(c, s.name, st, w, lines: 3, most: math.min(1.25, Th.themeOf(c).fsd));
+                  return Text(s.name, maxLines: 3, textAlign: TextAlign.center, textScaler: TextScaler.linear(k), style: st);
+                },
               ),
             ),
           ),

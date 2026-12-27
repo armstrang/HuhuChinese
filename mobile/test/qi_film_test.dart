@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/shell.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
@@ -12,7 +11,6 @@ import 'screens_test.dart' show bootApp, loadFonts, sample;
 void main() {
   final on = Platform.environment['QI'] == '1';
   setUpAll(() async {
-    noBlur = false;
     await loadFonts();
   });
   var n = 0;

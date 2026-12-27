@@ -5,7 +5,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
-import 'package:xueci/ui/glass.dart';
 import 'package:xueci/ui/kit.dart';
 import 'package:xueci/ui/orb.dart';
 import 'package:xueci/ui/shell.dart';
@@ -27,7 +26,6 @@ bool _yellow(InlineSpan s) {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     splashOn = false;
     await loadFonts();
   });

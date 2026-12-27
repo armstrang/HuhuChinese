@@ -5,7 +5,7 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/chapter_quiz.dart';
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/ui/art_img.dart';
-import 'package:xueci/ui/glass.dart' show Press, noBlur;
+import 'package:xueci/ui/glass.dart' show Press;
 import 'package:xueci/ui/lesson.dart';
 import 'package:xueci/ui/lesson/answers.dart';
 import 'package:xueci/ui/lesson/story_pics.dart';
@@ -40,7 +40,6 @@ Future<void> tapText(WidgetTester t, String s) async {
 
 void main() {
   setUpAll(() async {
-    noBlur = true;
     await loadFonts();
   });
   tearDown(() {

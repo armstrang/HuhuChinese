@@ -10,11 +10,12 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../engine/learn.dart' show LM;
+import 'calm_kit.dart' show CalmList, CalmRow, QuietLink;
+import 'flat.dart' show FI, Pig;
 import 'kit.dart';
 import 'sheet.dart';
 import 'theme.dart';
 import 'glass.dart';
-import 'widgets.dart';
 
 /// the pill's text and colours while an exam goal counts down (null: no exam goal, or its date has passed)
 ({String text, Color? bg, Color? ink})? examPill(BuildContext context) {
@@ -50,43 +51,7 @@ bool askExamResult(BuildContext context) {
   }
 
   openSheet(context, (c) {
-    final p = Th.pal(c);
-    final t = app.t;
-    return SheetBody(
-      title: t.exAskT(lv),
-      children: [
-        Text(t.exAskQ, style: F.s(15, c: p.fg, h: 1.45)),
-        const SizedBox(height: 16),
-        GoBtn(
-          label: t.exPass,
-          wide: true,
-          onTap: () {
-            Navigator.of(c).pop();
-            set(1);
-            if (app.rw.pending.isNotEmpty) app.onRewards?.call();
-          },
-        ),
-        const SizedBox(height: 10),
-        Tonal(
-          label: t.exFail,
-          onTap: () {
-            Navigator.of(c).pop();
-            set(0);
-            app.toast(t.exFailMsg, 5000);
-          },
-        ),
-        const SizedBox(height: 6),
-        Center(
-          child: GhostBtn(
-            t.exSkip,
-            onTap: () {
-              Navigator.of(c).pop();
-              set(-1);
-            },
-          ),
-        ),
-      ],
-    );
+    return _HowWent(title: app.t.exAskT(lv), set: set, failed: app.t.exFailMsg);
   });
   return true;
 }
@@ -116,12 +81,12 @@ void openBctExamSheet(BuildContext context) {
     final t = app.t;
     return StatefulBuilder(
       builder: (c, set) {
-        final p = Th.pal(c);
         return SheetBody(
+          icon: _pic,
           title: t.bxT,
+          sub: t.bxLead,
           children: [
-            Text(t.bxLead, style: F.s(14, c: p.soft, h: 1.45)),
-            const SizedBox(height: 14),
+            const SizedBox(height: 4),
             SegPill(
               wide: true,
               height: 48,
@@ -131,36 +96,18 @@ void openBctExamSheet(BuildContext context) {
               onSelect: (i) => set(() => lv = i == 1 ? 102 : 101),
             ),
             const SizedBox(height: 12),
-            Press(
-              onTap: () async {
-                final first = app.lm.dayAfter(1);
-                final last = DateTime(first.year + 3);
-                final initial = date.isBefore(first)
-                    ? first
-                    : (date.isAfter(last) ? last : date);
-                final d = await showDatePicker(
-                  context: c,
-                  firstDate: first,
-                  lastDate: last,
-                  initialDate: initial,
-                );
-                if (c.mounted && d != null) set(() => date = d);
-              },
-              scale: .99,
-              label: '${t.gDateExam}: ${app.dateS(date)}',
-              child: Glass(
-                solid: true,
-                radius: 13,
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(t.gDateExam, style: F.s(14, c: p.soft))),
-                    Text(app.dateS(date), style: F.s(15, w: FontWeight.w700, c: p.fg)),
-                  ],
-                ),
+            CalmList([
+              CalmRow(
+                title: t.gDateExam,
+                end: app.dateS(date),
+                onTap: () async {
+                  final first = app.lm.dayAfter(1), last = DateTime(first.year + 3);
+                  final initial = date.isBefore(first) ? first : (date.isAfter(last) ? last : date);
+                  final d = await showDatePicker(context: c, firstDate: first, lastDate: last, initialDate: initial);
+                  if (c.mounted && d != null) set(() => date = d);
+                },
               ),
-            ),
+            ]),
             const SizedBox(height: 16),
             GoBtn(
               label: t.bxSave,
@@ -171,18 +118,14 @@ void openBctExamSheet(BuildContext context) {
                 app.setBctExam({'lv': lv, 'date': LM.isoDay(date)});
               },
             ),
-            if (x0 != null) ...[
-              const SizedBox(height: 8),
-              Center(
-                child: GhostBtn(
-                  t.bxRemove,
-                  onTap: () {
-                    Navigator.of(c).pop();
-                    app.setBctExam(null);
-                  },
-                ),
+            if (x0 != null)
+              QuietLink(
+                t.bxRemove,
+                onTap: () {
+                  Navigator.of(c).pop();
+                  app.setBctExam(null);
+                },
               ),
-            ],
           ],
         );
       },
@@ -205,43 +148,44 @@ bool askBctExamResult(BuildContext context) {
   }
 
   openSheet(context, (c) {
-    final p = Th.pal(c);
-    final t = app.t;
-    return SheetBody(
-      title: t.bxAskT(book),
-      children: [
-        Text(t.exAskQ, style: F.s(15, c: p.fg, h: 1.45)),
-        const SizedBox(height: 16),
-        GoBtn(
-          label: t.exPass,
-          wide: true,
-          onTap: () {
-            Navigator.of(c).pop();
-            set(1);
-            if (app.rw.pending.isNotEmpty) app.onRewards?.call();
-          },
-        ),
-        const SizedBox(height: 10),
-        Tonal(
-          label: t.exFail,
-          onTap: () {
-            Navigator.of(c).pop();
-            set(0);
-            app.toast(t.bxFailMsg, 5000);
-          },
-        ),
-        const SizedBox(height: 6),
-        Center(
-          child: GhostBtn(
-            t.exSkip,
-            onTap: () {
-              Navigator.of(c).pop();
-              set(-1);
-            },
-          ),
-        ),
-      ],
-    );
+    return _HowWent(title: app.t.bxAskT(book), set: set, failed: app.t.bxFailMsg);
   });
   return true;
+}
+
+/// an exam's own picture, in every sheet about its date
+const _pic = (FI.flag, Pig.cin);
+
+/// after the exam's day: how did it go? Two answers of equal weight beside each other, the way past them under it
+class _HowWent extends StatelessWidget {
+  final String title, failed;
+  final void Function(int r) set;
+  const _HowWent({required this.title, required this.set, required this.failed});
+  @override
+  Widget build(BuildContext context) {
+    final t = app.t;
+    void say(int r) {
+      Navigator.of(context).pop();
+      set(r);
+      if (r == 1 && app.rw.pending.isNotEmpty) app.onRewards?.call();
+      if (r == 0) app.toast(failed, 5000);
+    }
+
+    return SheetBody(
+      icon: _pic,
+      title: title,
+      children: [
+        Text(t.exAskQ, style: F.s(16, c: Th.pal(context).fg, h: 1.45)),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            Expanded(child: Tonal(label: t.exFail, wide: true, onTap: () => say(0))),
+            const SizedBox(width: 10),
+            Expanded(child: GoBtn(label: t.exPass, wide: true, short: true, onTap: () => say(1))),
+          ],
+        ),
+        QuietLink(t.exSkip, onTap: () => say(-1)),
+      ],
+    );
+  }
 }
