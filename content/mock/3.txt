@@ -250,7 +250,7 @@ ex: 我们明天坐火车去北京。/火车已经开了，我们来晚了。
 tr: Besok kami naik kereta ke Beijing. / Keretanya sudah berangkat, kami terlambat. | We're taking the train to Beijing tomorrow. / The train has left; we're too late.
 
 ## mk a4
-img: books
+img: library
 word: 图书馆
 ex: 我常常去图书馆看书。/学校的图书馆周末也开门。
 tr: Aku sering membaca di perpustakaan. / Perpustakaan sekolah juga buka di akhir pekan. | I often read at the library. / The school library is open at weekends too.
@@ -264,7 +264,7 @@ tr: Kakek minum secangkir teh tiap pagi. / Teh ini agak panas, minumnya pelan-pe
 # Paper B
 
 ## pic b1
-img: A=dog B=high-speed-train C=sun D=microphone E=hotel
+img: A=dog B=high-speed-train C=sun D=sing-woman E=hotel
 - 女：你家的小狗真可爱，它几岁了？/男：两岁了，它特别喜欢跟孩子玩儿。 = A | Anjingmu lucu sekali, umurnya berapa? — Dua tahun, dia suka sekali main dengan anak-anak. | Your puppy is so cute, how old is it? — Two; it loves playing with children.
 - 男：我们坐几点的火车？/女：下午两点的，我们得早点儿去车站。 = B | Kita naik kereta jam berapa? — Jam dua siang, kita harus ke stasiun lebih awal. | What time is our train? — Two in the afternoon; we should get to the station early.
 - 女：今天天气真好，太阳出来了。/男：是啊，我们出去走走吧。 = C | Cuaca hari ini bagus sekali, matahari sudah muncul. — Iya, ayo jalan-jalan. | What lovely weather, the sun's out. — Yes, let's go for a walk.
@@ -1065,7 +1065,7 @@ ex: 我每天骑自行车上班。/他的自行车是新的。
 tr: Tiap hari aku naik sepeda ke kantor. / Sepedanya baru. | I cycle to work every day. / His bike is new.
 
 ## mk d4
-img: open-book
+img: library
 word: 图书馆
 ex: 我常常去图书馆看书。/学校的图书馆很大。
 tr: Aku sering membaca di perpustakaan. / Perpustakaan sekolah besar sekali. | I often read at the library. / The school library is big.

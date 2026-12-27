@@ -587,7 +587,7 @@ class _HkRunState extends State<HkRunScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (pics.length == 1)
-              SizedBox(height: 180, child: SceneImg(it.img, color: p.fg))
+              SizedBox(height: 200, child: SceneImg(it.img, radius: 18))
             else
               Row(
                 children: [
@@ -599,9 +599,9 @@ class _HkRunState extends State<HkRunScreen> {
                           AspectRatio(
                             aspectRatio: 1,
                             child: Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: p.line)),
-                              child: SceneImg(x, color: p.fg),
+                              child: SceneImg(x),
                             ),
                           ),
                           const SizedBox(height: 4),

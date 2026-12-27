@@ -374,7 +374,7 @@ tr: Fakturnya sudah kutaruh di mejamu. | I've put the invoice on your desk.
 
 ## pq b2
 say: 李秘书正在打电话。
-img: A=woman-office-worker B=woman-cook C=woman-teacher
+img: A=call-woman B=woman-cook C=woman-teacher
 ans: A
 tr: Sekretaris Li sedang menelepon. | Secretary Li is on the phone.
 
@@ -419,7 +419,7 @@ tr: Sampel kami sudah dikirim. | Our samples have been sent.
 
 ## pq b9
 say: 这件事我们开会讨论一下吧。
-img: A=man-running B=handshake C=office-building
+img: A=man-running B=handshake C=meeting
 ans: C
 tr: Soal ini kita bahas di rapat saja. | Let's discuss this at a meeting.
 
@@ -722,7 +722,7 @@ tr: Resepsionis — silakan mendaftar di sini. | Reception — please sign in he
 
 ## pq c1
 say: 今天的会议在会议室开。
-img: A=office-building B=hospital C=hotel
+img: A=meeting B=hospital C=hotel
 ans: A
 tr: Rapat hari ini diadakan di ruang rapat. | Today's meeting is in the meeting room.
 

@@ -14,7 +14,7 @@ tr: Aku punya tiga apel. | I have three apples.
 
 ## pq a2
 say: 她在喝茶。
-img: A=teacup-without-handle B=glass-of-milk C=cooked-rice
+img: A=tea-woman B=milk-woman C=rice-woman
 ans: A
 tr: Dia sedang minum teh. | She's drinking tea.
 
@@ -169,7 +169,7 @@ tr: Besok hari apa? Aku mau ke toko bersamamu. | What day is it tomorrow? I want
 
 ## pq b1
 say: 他在看书。
-img: A=books B=television C=dog
+img: A=read-man B=computer-man C=man-running
 ans: A
 tr: Dia sedang membaca buku. | He's reading a book.
 
@@ -266,7 +266,7 @@ ans: A
 tr: Teman sekelasku orang Tiongkok, dia suka sekali membaca buku. Teman sekelas itu suka melakukan apa? | My classmate is Chinese and loves reading. What does the classmate like doing?
 
 ## picr b1
-img: A=dog B=cloud-with-rain C=taxi D=teacup-without-handle E=school F=desktop-computer
+img: A=dog B=cloud-with-rain C=taxi D=tea-woman E=school F=desktop-computer
 - 下雨了，我们不去了。 = B | Hujan, kita tidak jadi pergi. | It's raining, we won't go.
 - 我儿子在学校学习。 = E | Anakku belajar di sekolah. | My son studies at school.
 - 这个电脑是新的。 = F | Komputer ini baru. | This computer is new.
@@ -346,13 +346,13 @@ tr: Cuacanya panas sekali. | It's very hot.
 
 ## pq c4
 say: 我想喝一杯水。
-img: A=cup-with-straw B=cooked-rice C=bread
+img: A=water-glass B=cooked-rice C=bread
 ans: A
 tr: Aku mau minum segelas air. | I'd like a glass of water.
 
 ## pq c5
 say: 她在打电话。
-img: A=books B=telephone-receiver C=television
+img: A=tea-woman B=call-woman C=woman-cook
 ans: B
 tr: Dia sedang menelepon. | She's on the phone.
 
@@ -376,7 +376,7 @@ tr: Kamu belanja di mana? | Where did you buy these things?
 
 ## pq2 c4
 say: 他是做什么的？
-img: A=books B=school C=teacher
+img: A=books B=school C=man-teacher
 ans: C
 tr: Dia bekerja sebagai apa? | What does he do?
 
@@ -426,7 +426,7 @@ ans: C
 tr: Nama saya Zhang Ming, saya bekerja di restoran ini. Zhang Ming bekerja di mana? | I'm Zhang Ming and I work at this restaurant. Where does Zhang Ming work?
 
 ## picr c1
-img: A=bus B=telephone-receiver C=alarm-clock D=shopping-cart E=red-apple F=teacher
+img: A=bus B=call-man C=alarm-clock D=shopping-cart E=red-apple F=teacher
 - 现在七点了，起床吧。 = C | Sudah jam tujuh, bangun. | It's seven o'clock, time to get up.
 - 她是我们的老师。 = F | Dia guru kami. | She's our teacher.
 - 我喜欢吃苹果。 = E | Aku suka makan apel. | I like apples.
@@ -745,7 +745,7 @@ ans: B
 tr: Hari ini dingin sekali, sore akan turun salju, pakailah baju lebih tebal. Cuaca hari ini bagaimana? | It's very cold today and it'll snow this afternoon; wear more clothes. What's the weather like today?
 
 ## picr e1
-img: A=teacher B=desktop-computer C=taxi D=cooked-rice E=dog F=cloud-with-rain
+img: A=teacher B=computer-man C=taxi D=cooked-rice E=dog F=cloud-with-rain
 - 下雨了，我们坐出租车吧。 = C | Hujan, naik taksi saja. | It's raining; let's take a taxi.
 - 我们的老师很好。 = A | Guru kami sangat baik. | Our teacher is very nice.
 - 他在看电脑。 = B | Dia sedang melihat komputer. | He's looking at the computer.

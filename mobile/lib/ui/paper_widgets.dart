@@ -438,21 +438,25 @@ class ZhText extends StatelessWidget {
   }
 }
 
-/// a picture of the bank (ink drawn in the theme's colour; Fluent Emoji High Contrast, MIT)
+/// a picture of the simulations and the HSKK photos: a small coloured scene (tool/exam_pics.py), its corners rounded.
+/// [fill] = it covers its whole box (a choice's card), else it stands in it as a square
 class SceneImg extends StatelessWidget {
   final String name;
-  final Color color;
-  const SceneImg(this.name, {super.key, required this.color});
+  final bool fill;
+  final double radius;
+  const SceneImg(this.name, {super.key, this.fill = false, this.radius = 14});
   @override
-  Widget build(BuildContext context) => Image.asset(
-    'assets/scenes/$name.webp',
-    color: color,
-    colorBlendMode: BlendMode.srcIn,
-    fit: BoxFit.contain,
-    filterQuality: FilterQuality.medium,
-    semanticLabel: '',
-    errorBuilder: (c, e, s) => const SizedBox(),
-  );
+  Widget build(BuildContext context) {
+    final img = Image.asset(
+      'assets/scenes/$name.webp',
+      fit: BoxFit.cover,
+      filterQuality: FilterQuality.medium,
+      semanticLabel: '',
+      errorBuilder: (c, e, s) => const SizedBox(),
+    );
+    final box = ClipRRect(borderRadius: BorderRadius.circular(radius), child: img);
+    return fill ? SizedBox.expand(child: box) : Center(child: AspectRatio(aspectRatio: 1, child: box));
+  }
 }
 
 /// the small sound wave of a recording row (still; brighter while it plays)

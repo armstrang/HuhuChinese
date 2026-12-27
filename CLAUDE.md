@@ -123,7 +123,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   - **A phone lying down**: a `ScenePage` with a ground splits (scenery and ground left, paper right), Home's tab bar stays at the left, and the
     tab bar never stands on content: a new tab page goes into `lowClipScreens` (shell.dart).
   - **Learning content stays as it is** (Josh: "jangan sampai merusak konten belajarnya"): the word list's layout, the story
-    pictures, medals and the exam paper's black pictures are not redrawn. To prove assets are the same, build both with
+    pictures and medals are not redrawn. To prove assets are the same, build both with
     `PYTHONHASHSEED=0 python3 tool/make_assets.py` (grammar pools come out in another order otherwise).
   - **Outside the app's pages**: `share.dart` (`drawCard` by day with Huhu on the sun, `drawRecap` by night) and the widgets
     (`widget_sky.dart` → `widget_sky_*` for the wide one, `widget_sun_*` for the square ones, both ≤ 640 px; colours in
@@ -477,8 +477,10 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **The written paper (Dec 2026, Josh: "like the real exam", his recording of an HSK 3.0 mock)**: HSK 1–6 no longer
   use `LM.mockExam` but a written bank: `content/mock/<L>.txt` (by hand; five papers A–E per level, "written for
   XueCi, not official questions") → `mobile/tool/make_mock.py` (run by make_assets) → `assets/data/mock.json` +
-  `assets/scenes/*.webp` (lossless WebP since v2.0.7; pictures: Fluent Emoji High Contrast bodies in `content/mock/scenes.json`, MIT, drawn once by
-  Playwright and committed, tinted with the theme's ink by `SceneImg`; unused ones are pruned). Format: `## kind id`
+  `assets/scenes/*.webp` (lossless WebP since v2.0.7; pictures: small coloured scenes since 27 Dec 2026, Josh: "bewarna yang bagus banget"; places and compositions in
+  `mobile/tool/exam_pics.py` (`--sheet F [names]` = contact sheet, look at it), things from Fluent Emoji Flat, MIT, in `content/mock/scenes.json`;
+  drawn through node Playwright and committed: delete a file and run `make_mock.py` to redraw it; `SceneImg` never tints; the person fits 他/她, and
+  when only the answer would show a person a wrong choice shows one too; unused ones are pruned). Format: `## kind id`
   blocks, `key: value` lines, items `- text = ANS | id | en` (separator " | " with spaces), options `A=…/B=…`,
   dialogue lines `男：…/女：…/问：…`, `allow:` words above the level (several lines add up; global `NAMES`), py
   items `{字|pīnyīn}`. Kinds: `pq`/`pq2` (hear, pick one of three pictures), `pic` (dialogues → pictures A–F),
@@ -625,7 +627,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **HSKK (v1.4)**: `app/hskk.dart` (paper per level `hkPaper`, Dec 2026 after the new HSK speaking part: Dasar 8
   repeat × 10 s + 5 photos (`p`, one sentence each, 15 s; `#P` in 1-dasar.txt: `picture | model | keywords`) + 2
   questions; Menengah 2 retell + a story from three pictures (`g`, 2 min after 1 min to prepare; `#G`: `pic pic pic |
-  model story | keywords`) + 2 questions; Lanjutan the same with 2.5 min stories; pictures = the paper's ink scenes;
+  model story | keywords`) + 2 questions; Lanjutan the same with 2.5 min stories; pictures = the paper's scenes;
   `hkOpen`: Dasar from HSK 1, Menengah HSK 4, Lanjutan HSK 5; `SpkBank`, `scoreTalk` = keywords (homophones count),
   length, characters per minute, band words; `SpkLog` walks every list in a fixed shuffle, practice from the start,
   mocks from the end), `ui/hskk.dart` (`HskkScreen`: level lens, practice path; `HkRunScreen`: intro → listen → prep →

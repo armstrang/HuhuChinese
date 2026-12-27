@@ -48,8 +48,8 @@ Options are separated by "/", dialogue lines too ("男：…/女：…"). Checks
 above the paper's level outside a block's "allow:" line, every picture exists, every answer is one of the options,
 each option of a word bank or reply list is the answer of at most one item, no secret word.
 
-Pictures: Fluent Emoji High Contrast (Microsoft, MIT; @iconify-json/fluent-emoji-high-contrast 1.2.6), the bodies
-kept in content/mock/scenes.json, drawn white on transparent so the app tints them with the theme's ink.
+Pictures: small coloured scenes drawn by exam_pics.py (places drawn there, things = Fluent Emoji Flat, Microsoft, MIT;
+@iconify-json/fluent-emoji-flat 1.2.6, the bodies kept in content/mock/scenes.json).
 """
 import json
 import os
@@ -431,40 +431,15 @@ def shuffle_letters(u):
             q['ans'] = to[q['ans']]
 
 
-def _to_webp(png):
-    """the PNG Chromium drew → a lossless WebP with the same pixels (art/png_to_webp.py)"""
-    sys.path.insert(0, os.path.join(ROOT, 'art'))
-    from png_to_webp import convert
-    convert(png)
-
-
-def render_scenes(names, scenes, prune=False):
-    """each picture as a 256 px white-on-transparent lossless WebP (tinted in the app; drawn as PNG, then turned into
-    WebP, v2.0.7); [prune] removes pictures no bank uses"""
-    os.makedirs(OUT_SCENES, exist_ok=True)
-    todo = [n for n in sorted(names) if not os.path.exists(os.path.join(OUT_SCENES, n + '.webp'))]
-    if prune:
+def render_scenes(names, prune=False):
+    """the coloured scenes no file has yet (exam_pics.py draws them; the files are committed, so a build draws none);
+    [prune] removes pictures no bank uses"""
+    import exam_pics
+    if prune and os.path.isdir(OUT_SCENES):
         for f in os.listdir(OUT_SCENES):
             if f.endswith('.webp') and f[:-5] not in names:
                 os.remove(os.path.join(OUT_SCENES, f))
-    if not todo:
-        return 0
-    from playwright.sync_api import sync_playwright
-    with sync_playwright() as p:
-        b = p.chromium.launch()
-        pg = b.new_page(viewport={'width': 256, 'height': 256})
-        for n in todo:
-            body = scenes[n]
-            pg.set_content(
-                '<html><body style="margin:0;background:transparent">'
-                f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 32 32" style="color:#fff">{body}</svg>'
-                '</body></html>'
-            )
-            png = os.path.join(OUT_SCENES, n + '.png')
-            pg.locator('svg').screenshot(path=png, omit_background=True)
-            _to_webp(png)
-        b.close()
-    return len(todo)
+    return exam_pics.render([n for n in sorted(names) if not os.path.exists(os.path.join(OUT_SCENES, n + '.webp'))])
 
 
 # ---------------------------------------------------------------------------------------------------- item quality
@@ -561,7 +536,8 @@ def quality(bank, report=False):
 
 def build(vocab, secret, extra=(), prune=False):
     """[extra]: pictures other banks use (the speaking bank's photo part)"""
-    scenes = json.load(open(os.path.join(MOCK, 'scenes.json'), encoding='utf8'))
+    import exam_pics
+    scenes = exam_pics.names()
     bank, problems, used = {}, [], set(extra)
     for x in extra:
         if x not in scenes:
@@ -580,7 +556,7 @@ def build(vocab, secret, extra=(), prune=False):
     q = quality(bank)
     if QUALITY_STRICT:
         problems += q
-    made = render_scenes(used & set(scenes), scenes, prune)
+    made = render_scenes(used & scenes, prune)
     return bank, problems, made
 
 

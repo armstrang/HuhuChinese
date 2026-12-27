@@ -9,6 +9,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - The Chapter Map is a landscape: every chapter has a building of its own on the road through the hills, and through the town in BCT.
 - Speaking practice looks the same everywhere: what is said stands in speech bubbles, and one large microphone waits at the bottom.
 - Results start with your score and the next step, and every one of them has Huhu Laoshi's advice.
+- The pictures in the HSK and BCT simulations and in HSKK are now small scenes in full colour, larger and easier to tell apart: someone on the phone, a meeting, a library. All six choices fit on one screen.
 - Answers say "Right" and "Your pick" beside a tick or a cross instead of a stamped character.
 - Turn the phone on its side and every page uses both halves: the scenery with the main button at the left, the rest at the right.
 - Talking to BCT clients opens with the same large microphone as HSK speaking, and business word cards show the word large and centred.

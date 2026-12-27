@@ -227,7 +227,7 @@ ans: B
 tr: Tiap malam dia menonton TV. | He watches TV every evening.
 
 ## pic b1
-img: A=fish B=alarm-clock C=hotel D=desktop-computer E=high-speed-train F=bread
+img: A=fish-dish B=alarm-clock C=hotel D=desktop-computer E=high-speed-train F=bread
 - 男：快起床，已经七点了！/女：知道了，我起来了。 = B | Cepat bangun, sudah jam tujuh! — Iya, aku sudah bangun. | Get up, it's already seven! — OK, I'm up.
 - 女：你们住在哪个酒店？/男：机场旁边的那个。 = C | Kalian menginap di hotel mana? — Yang di samping bandara. | Which hotel are you staying at? — The one next to the airport.
 - 男：你在网上看什么呢？/女：我在看明天的天气。 = D | Kamu lihat apa di internet? — Aku lihat cuaca besok. | What are you looking at online? — Tomorrow's weather.
@@ -388,7 +388,7 @@ opt: A=着/B=了/C=对/D=到/E=就/F=最
 
 ## pq c1
 say: 她在给朋友打电话。
-img: A=books B=telephone-receiver C=television
+img: A=tea-woman B=call-woman C=woman-dancing
 ans: B
 tr: Dia sedang menelepon temannya. | She's phoning a friend.
 
@@ -590,7 +590,7 @@ tr: Kami naik kereta ke Shanghai. | We're taking the train to Shanghai.
 
 ## pq d3
 say: 她每天早上喝一杯牛奶。
-img: A=hot-beverage B=cup-with-straw C=glass-of-milk
+img: A=tea-woman B=water-woman C=milk-woman
 ans: C
 tr: Tiap pagi dia minum segelas susu. | She drinks a glass of milk every morning.
 
@@ -881,7 +881,7 @@ ans: B
 tr: Ujian besok sudah siap? — Hampir, tadi malam aku belajar sampai jam satu. Jam berapa si laki-laki tidur tadi malam? | Are you ready for tomorrow's exam? — Nearly; I studied until one last night. When did the man go to bed?
 
 ## picr e1
-img: A=sleeping-face B=coat C=man-running D=books E=airplane F=crying-face
+img: A=sleeping-face B=coat C=man-running D=read-man E=airplane F=crying-face
 - 这个孩子很不高兴。 = F | Anak ini sedang tidak senang. | This child is very unhappy.
 - 我很累，想早点儿睡觉。 = A | Aku capek sekali, mau tidur lebih awal. | I'm very tired; I want an early night.
 - 天太冷了，出门要多穿衣服。 = B | Dingin sekali, keluar harus pakai baju tebal. | It's so cold you need warm clothes to go out.

@@ -1093,8 +1093,8 @@ class _PaperState extends State<PaperScreen> {
                     children: [
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 14, 12, 4),
-                          child: SceneImg(o.z, color: p.fg),
+                          padding: const EdgeInsets.fromLTRB(5, 5, 5, 4),
+                          child: SceneImg(o.z),
                         ),
                       ),
                       Padding(
@@ -1246,7 +1246,7 @@ class _PaperState extends State<PaperScreen> {
           label: o.a,
           scale: .96,
           child: AspectRatio(
-            aspectRatio: 1.15,
+            aspectRatio: 1,
             child: Container(
               decoration: BoxDecoration(
                 color: no != null ? th.acc.withValues(alpha: .08) : p.cardC,
@@ -1257,8 +1257,8 @@ class _PaperState extends State<PaperScreen> {
                 children: [
                   Positioned.fill(
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: SceneImg(o.z, color: p.fg),
+                      padding: const EdgeInsets.all(4),
+                      child: SceneImg(o.z, fill: true),
                     ),
                   ),
                   Positioned(
@@ -1335,7 +1335,8 @@ class _PaperState extends State<PaperScreen> {
 
     Widget grid(List<Widget> items, {int narrow = 2, int wide = 3}) => LayoutBuilder(
       builder: (c, k) {
-        final cols = k.maxWidth >= 520 ? wide : narrow;
+        // six in a row only where each stays large enough to read
+        final cols = k.maxWidth < 520 ? narrow : (wide > 3 && k.maxWidth < 600 ? 3 : wide);
         final w = (k.maxWidth - (cols - 1) * 10) / cols;
         return Wrap(
           spacing: 10,
@@ -1355,7 +1356,8 @@ class _PaperState extends State<PaperScreen> {
         if (listen) grid([for (var i = 0; i < pg.n; i++) chip(i)], wide: 2) else for (var i = 0; i < pg.n; i++) row(i),
       ],
       bottom: [
-        if (pics) grid([for (final o in opts) opt(o)]) else for (final o in opts) opt(o),
+        // three in a row: all six pictures are seen without scrolling
+        if (pics) grid([for (final o in opts) opt(o)], narrow: 3, wide: math.min(6, opts.length)) else for (final o in opts) opt(o),
       ],
     );
   }
@@ -1430,7 +1432,7 @@ class _PaperState extends State<PaperScreen> {
                 ),
               ),
               Expanded(
-                child: SizedBox(height: 84, child: SceneImg(q.img, color: p.fg)),
+                child: SizedBox(height: 104, child: SceneImg(q.img)),
               ),
               const SizedBox(width: 10),
               Column(
@@ -1735,15 +1737,15 @@ class _PaperState extends State<PaperScreen> {
         if (u.chart != null || u.text.isNotEmpty) ...[PaperDoc(u), const SizedBox(height: 12)],
         if (u.img.isNotEmpty)
           Container(
-            height: 150,
+            height: 180,
             margin: const EdgeInsets.only(bottom: 10),
             decoration: BoxDecoration(
               color: p.cardC,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: p.line),
             ),
-            padding: const EdgeInsets.all(20),
-            child: SceneImg(u.img.first.z, color: p.fg),
+            padding: const EdgeInsets.all(8),
+            child: SceneImg(u.img.first.z),
           ),
         if (u.words.isNotEmpty) ...[
         Text(
@@ -1820,14 +1822,14 @@ class _PaperState extends State<PaperScreen> {
         _qHead(context, pg, 0),
         if (u.img.isNotEmpty)
           Container(
-            height: 170,
+            height: 200,
             decoration: BoxDecoration(
               color: p.cardC,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: p.line),
             ),
-            padding: const EdgeInsets.all(22),
-            child: SceneImg(u.img.first.z, color: p.fg),
+            padding: const EdgeInsets.all(8),
+            child: SceneImg(u.img.first.z),
           ),
         const SizedBox(height: 12),
         Center(

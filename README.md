@@ -77,7 +77,7 @@ Setiap push menjalankan analisis dan semua uji di GitHub Actions; build yang lul
 - Daftar kata dan pinyin: [harukicoder/hsk30](https://github.com/harukicoder/hsk30) (MIT, © 2026 Alvaro Serrano; `content/LICENSE-hsk30.txt`).
 - Pinyin kalimat: [pypinyin](https://github.com/mozillazg/python-pinyin) dan [jieba](https://github.com/fxsjy/jieba) (MIT); frekuensi dan jenis kata dari kamus jieba.
 - Pengenalan ucapan offline: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) dengan model Zipformer Mandarin (Apache-2.0).
-- Gambar soal simulasi: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT).
+- Gambar soal simulasi: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, © Microsoft), disusun menjadi adegan berwarna.
 - Font: Hanken Grotesk, Ma Shan Zheng, Newsreader (a few signs only), Noto Sans SC, Noto Serif SC, Noto Sans Thai (SIL OFL 1.1).
 - Arti, contoh kalimat, terjemahan, soal simulasi, dan penjelasan tata bahasa ditulis oleh Claude.
 

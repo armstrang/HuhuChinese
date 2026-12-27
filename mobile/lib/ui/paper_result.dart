@@ -284,7 +284,7 @@ class _PaperResultState extends State<_PaperResult> {
     final tr = [_tr(u.tr), if (q != null) _tr(q.tr)].where((x) => x.isNotEmpty).toSet().join('\n');
     Widget pic(String name, {bool off = false}) => Opacity(
       opacity: off ? .45 : 1,
-      child: SizedBox(width: 56, height: 56, child: SceneImg(name, color: off ? p.soft : p.fg)),
+      child: SizedBox(width: 56, height: 56, child: SceneImg(name, radius: 10)),
     );
     return Press(
       onTap: () => setState(() => open ? _more.remove(key) : _more.add(key)),
