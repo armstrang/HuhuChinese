@@ -57,6 +57,8 @@ class FlatCopy {
   String upAt(String? d) => d == null
       ? _t('Naik level di 80%', 'The next level opens at 80%', 'ขึ้นระดับที่ 80%', 'Lên cấp ở 80%')
       : _t('Naik level di 80%, kira-kira $d', 'The next level opens at 80%, around $d', 'ขึ้นระดับที่ 80% ราว $d', 'Lên cấp ở 80%, khoảng $d');
+  /// over the three sections of the simulation's page: what their bars measure
+  String get readyH => _t('Seberapa siap kamu', 'How ready you are', 'พร้อมแค่ไหน', 'Bạn sẵn sàng đến đâu');
   String weakest(String part) => _t('$part paling lemah. Latih ini dulu.', '$part is the weakest. Train it first.', '$part อ่อนที่สุด ฝึกก่อน', '$part yếu nhất. Luyện phần này trước.');
 
   // ---- speaking

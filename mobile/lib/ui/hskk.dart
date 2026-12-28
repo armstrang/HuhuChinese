@@ -2,7 +2,7 @@
 ///
 /// The tab: the level as a glass lens (Dasar, Menengah, Lanjutan; a level opens with the learner's HSK level), the
 /// practice path (three or four stations joined by a line); the mock test is on the Tests tab (exam.dart). A run (screen 'hkrun', no
-/// tab bar) is practice of one part or a whole mock test: listen (the phone's TTS) or get ready, then speak (the
+/// tab bar) is practice of one part or a whole mock test: listen (a recording) or get ready, then speak (the
 /// phone's recognizer, offline first), then the marks: per hanzi for a repeat or a text read aloud, keywords,
 /// length and the level's words for a retell or an answer. In a mock
 /// test nothing is marked until the end, every item has its own clock, and the music is off.

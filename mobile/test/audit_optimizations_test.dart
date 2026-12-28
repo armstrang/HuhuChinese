@@ -426,8 +426,6 @@ void main() {
       expect(a.sfx, isTrue);
       for (final l in langs) {
         final t = a.texts[l]!;
-        expect(t.sfxT, isNotEmpty);
-        expect(t.sfxD, isNotEmpty);
         expect(t.comboN(3), contains('3'));
       }
       a.setSfx(false);

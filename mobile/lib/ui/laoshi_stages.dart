@@ -231,7 +231,7 @@ extension _LaoshiStages on _LaoshiScreenState {
                       Text(d.sameChar, style: F.s(16, c: p.soft)),
                       for (final s in x.morphemeSiblings.take(2))
                         Press(
-                          onTap: () => speak(s.hanzi),
+                          onTap: () => speak(s.hanzi, pinyin: s.pinyin),
                           label: '${s.hanzi}, ${s.meaning}',
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(minHeight: 50),

@@ -116,9 +116,6 @@ class VoicePack {
   /// where a line stands in the dialogues (dialogue, turn, variant), for a caller that has only its words (set at boot)
   static (String, int, int?)? Function(String zh) dialogueOf = (_) => null;
 
-  /// 你's name, as it stands in front of a line said to the learner: the recordings leave it out (set at boot)
-  static String Function() myName = () => '';
-
   /// the clip that says [text]: a sentence's own, else a word's, else one character's syllable; null when there is none
   String? find(String text, {String? pinyin, String who = ''}) {
     final t = text.trim();
@@ -129,11 +126,6 @@ class VoicePack {
     if (d != null) {
       final c = clipFor(d.$1, d.$2, variant: d.$3);
       if (c != null) return c;
-    }
-    final me = myName();
-    if (me.isNotEmpty && t.startsWith('$me，')) {
-      final bare = lineClip(t.substring(me.length + 1), who: who);
-      if (hasClip(bare)) return bare;
     }
     for (final p in [pinyin, pinyinOf(t)]) {
       if (p == null || p.isEmpty) continue;

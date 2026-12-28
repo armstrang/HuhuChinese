@@ -767,7 +767,6 @@ mixin L10Keys {
   String get ppFlag => s('ppFlag');
   String get ppGuide => s('ppGuide');
   String get ppHeard => s('ppHeard');
-  String ppLeft(Object? a0) => f('ppLeft', [a0]);
   String ppMkHint(Object? a0) => f('ppMkHint', [a0]);
   String get ppMkPh => s('ppMkPh');
   String get ppModel => s('ppModel');
@@ -952,8 +951,6 @@ mixin L10Keys {
   String get setData => s('setData');
   String get setStudy => s('setStudy');
   String get setT => s('setT');
-  String get sfxD => s('sfxD');
-  String get sfxT => s('sfxT');
   String get shAgain => s('shAgain');
   String get shAllPass => s('shAllPass');
   String get shAvg => s('shAvg');

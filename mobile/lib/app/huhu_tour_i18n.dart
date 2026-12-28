@@ -32,12 +32,6 @@ class HuhuTourCopy {
   String get next => _t('Lanjut', 'Next', 'ถัดไป', 'Tiếp');
   String get done => _t('Mulai!', 'Let\'s go!', 'เริ่มเลย!', 'Bắt đầu!');
   String get replayRow => _t('Ulangi panduan Huhu', 'Replay Huhu\'s guide', 'ดูคู่มือหู่หู่อีกครั้ง', 'Xem lại hướng dẫn Huhu');
-  String get replaySub => _t(
-    'Tampilkan lagi panduan interaktif Huhu di setiap halaman.',
-    'Show Huhu\'s interactive spotlight guide on each screen again.',
-    'แสดงคู่มือแบบอินเทอร์แอกทีฟของหู่หู่ในทุกหน้าอีกครั้ง',
-    'Hiện lại hướng dẫn tương tác của Huhu trên từng màn hình.',
-  );
   String get replayToast => _t(
     'Panduan Huhu aktif lagi di setiap halaman!',
     'Huhu\'s guide is active on every screen again!',

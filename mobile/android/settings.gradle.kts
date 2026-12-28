@@ -25,9 +25,11 @@ plugins {
 
 include(":app")
 
-// Play bundles only (XC_PLAY=1): the offline speech model rides in an on-demand asset pack of its own (asr_pack/). Every
-// other build leaves the module out, and the APK keeps the model inside (app/build.gradle.kts). The pictures
-// (art_pack/) and the recorded voices (voice_pack/) are plain folders, part of the app everywhere.
+// Play bundles only (XC_PLAY=1): the offline speech model rides in an on-demand asset pack of its own (asr_pack/), the
+// recorded voices in one that Play installs together with the app (voice_pack/). Every other build leaves the modules
+// out, and the APK keeps both inside (app/build.gradle.kts). The pictures (art_pack/) are a plain folder, part of the
+// app everywhere.
 if (providers.environmentVariable("XC_PLAY").orNull == "1") {
     include(":asr_pack")
+    include(":voice_pack")
 }

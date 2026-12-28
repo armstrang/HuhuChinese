@@ -60,7 +60,6 @@ void main() {
         expect(c.bkAgo(5, 'D'), contains('5'));
         expect(c.bkAgo(150, 'D'), contains('2'));
         expect(c.bkAgo(24 * 60, 'D'), 'D');
-        expect(c.bkGroup, isNotEmpty);
         expect(c.bkDueAria, isNotEmpty);
       }
     });

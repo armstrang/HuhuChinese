@@ -16,8 +16,9 @@ import kotlin.math.abs
 /**
  * The recorded voices (v2.1, "versi 2"): one Opus/WebM clip a line, for the chapter dialogues, Latihan bicara, the
  * simulations and the speaking pages, in the app's own assets `voice/` (`index.json` + `clips/<name>.webm`, put there by
- * mobile/tool/fetch_voice_pack.sh). They are part of the app itself, in the Play bundle as in the APK (Josh, 28 Dec
- * 2026: no download of their own, and nothing is said by the phone's own voice any more).
+ * mobile/tool/fetch_voice_pack.sh). They come with the app (Josh, 28 Dec 2026: no download of their own, and
+ * nothing is said by the phone's own voice any more): inside the APK, and in the Play bundle in the asset pack
+ * `voice_pack` that Play installs together with the app, which the AssetManager reads like the app's own assets.
  *
  * Plays one clip at a time with a MediaPlayer; never changes the pitch (its speed is a time-stretch at pitch 1).
  * Other sound (music) goes quiet while a clip plays.

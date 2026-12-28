@@ -27,6 +27,7 @@ import 'niaga.dart' show ledgerDays;
 import 'splash.dart';
 import 'theme.dart';
 import 'turn.dart';
+import 'widgets.dart' show textWidth;
 
 class ExamScreen extends StatefulWidget {
   const ExamScreen({super.key});
@@ -462,9 +463,12 @@ class _RankPillars extends StatelessWidget {
       label:
           '${t.prgRank}: ${BctRank.names[i.rank]}, ${t.brWords(app.fmt(i.solid), app.fmt(BctRank.thr[math.min(i.rank + 1, BctRank.thr.length - 1)]))}',
       excludeSemantics: true,
-      child: SizedBox(
-        height: 150,
-        child: TweenAnimationBuilder<double>(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 126,
+            child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
           duration: motion(context, MD.ceremony),
           curve: Curves.easeOutCubic,
@@ -517,11 +521,6 @@ class _RankPillars extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(rankMeaning(r), maxLines: 1, style: F.s(12, w: r == i.rank ? FontWeight.w700 : FontWeight.w500, c: r <= i.rank ? p.fg : p.soft, h: 1.1)),
-                        ),
                       ],
                     ),
                   ),
@@ -529,6 +528,36 @@ class _RankPillars extends StatelessWidget {
             ],
           ),
         ),
+      ),
+          const SizedBox(height: 6),
+          // the five names in one size: the longest word decides it, and a long name takes two lines
+          LayoutBuilder(
+            builder: (context, box) {
+              const pad = 2.0;
+              final names = [for (var r = 0; r < BctRank.names.length; r++) rankMeaning(r)];
+              final st = F.s(12, w: FontWeight.w700, h: 1.15);
+              final room = box.maxWidth / names.length - 2 * pad;
+              final widest = [for (final n in names) for (final w in n.split(' ')) textWidth(context, w, st)].reduce(math.max);
+              final size = math.min(12.0, 12 * room / widest);
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var r = 0; r < names.length; r++)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: pad),
+                        child: Text(
+                          names[r],
+                          textAlign: TextAlign.center,
+                          style: F.s(size, raw: true, w: r == i.rank ? FontWeight.w700 : FontWeight.w500, c: r <= i.rank ? p.fg : p.soft, h: 1.15),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
       ),
     );
   }
@@ -747,7 +776,7 @@ class _AbilityCard extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        CalmH(f.readyH),
         _PartRows([
           for (final i in secs)
             () {

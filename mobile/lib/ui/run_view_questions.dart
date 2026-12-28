@@ -276,7 +276,7 @@ class _QViewState extends State<_QView> {
                   style: F.s(15, c: p.soft),
                 ),
                 const SizedBox(height: 8),
-                SpokenText(d.h, res?.ok, size: big),
+                SpokenText(d.h, res?.ok, size: big, pinyin: d.p),
                 const SizedBox(height: 6),
                 py,
                 const SizedBox(height: 2),
@@ -675,7 +675,7 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
         ),
       ]);
     case 'l':
-      c.addAll([lead(t.qListen), Center(child: aid == 'mock' ? _Play(it, d.h) : Spk(d.h, pinyin: d.p, size: 104))]);
+      c.addAll([lead(t.qListen), Center(child: aid == 'mock' ? _Play(it, d.h, pinyin: d.p) : Spk(d.h, pinyin: d.p, size: 104))]);
     case 'lm':
       c.addAll([lead(t.ptListenM), Center(child: Spk(d.h, pinyin: d.p, size: 104))]);
     default:
@@ -715,7 +715,8 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
 class _Play extends StatefulWidget {
   final Item it;
   final String text;
-  const _Play(this.it, this.text);
+  final String? pinyin;
+  const _Play(this.it, this.text, {this.pinyin});
   @override
   State<_Play> createState() => _PlayState();
 }
@@ -757,7 +758,10 @@ class _PlayState extends State<_Play> {
       _uttId = id;
       _speaking = true;
     });
-    speak(widget.text, id: id);
+    // (nothing recorded: the button must not wait for an end that never comes)
+    speak(widget.text, pinyin: widget.pinyin, id: id).then((ok) {
+      if (!ok && mounted && _uttId == id) setState(() => _speaking = false);
+    });
   }
 
   @override

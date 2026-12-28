@@ -226,7 +226,7 @@ class Native {
   Future<bool> voicePlay(String name, {double speed = 1}) async =>
       await _call<bool>('voicePlay', {'name': name, 'speed': speed}) ?? false;
 
-  /// a recording or the phone's voice is about to play by itself: wakes the sound path (AudioWake.kt)
+  /// a recording is about to play by itself: wakes the sound path (AudioWake.kt)
   Future<void> audioWake() => _call('audioWake');
   Future<void> voiceStop() => _call('voiceStop');
 

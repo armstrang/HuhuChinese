@@ -350,6 +350,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
             score: b,
             passed: passedNow,
             again: sayAgain(line.zh, lastOk, lastTone),
+            zh: line.zh,
             note: help ? t.shHelped : null,
             tip: n > 0 ? ShadowBook.cur?.tipFor(line, app.lang) : null,
           ),

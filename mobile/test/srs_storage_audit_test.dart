@@ -261,19 +261,10 @@ void main() {
         copy.tabDialog,
         copy.tabVocab,
         copy.tabGrammar,
-        copy.tabMission,
         copy.playDialogue,
         copy.togglePinyin,
         copy.toggleTrans,
-        copy.studyGuideSub,
-        copy.exampleLabel,
-        copy.writeAction,
-        copy.practiceWordsBtn,
-        copy.practiceGrammarBtn,
-        copy.practiceMissionBtn,
-        copy.trapLabel,
         copy.noDialogueYet,
-        copy.bctStudySub,
       ]) {
         expect(s, isNotEmpty, reason: 'missing textbook string for $lang');
       }

@@ -21,7 +21,7 @@ import 'theme.dart';
 
 DownloadsCopy get _c => DownloadsCopy(app.lang);
 
-/// the packs, and the app for the phone's voice (and a change of language or theme)
+/// the packs, and the app for a change of language or theme
 Listenable get _news => Listenable.merge([Downloads.I, app]);
 
 /// what Settings' row and TalkBack say: how far it is, else how much is missing

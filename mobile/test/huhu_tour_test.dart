@@ -28,7 +28,6 @@ void main() {
       expect(copy.next, isNotEmpty);
       expect(copy.done, isNotEmpty);
       expect(copy.replayRow, isNotEmpty);
-      expect(copy.replaySub, isNotEmpty);
       expect(copy.replayToast, isNotEmpty);
       for (final id in tourIds) {
         final steps = copy.stepsFor(id);

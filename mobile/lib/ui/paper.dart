@@ -627,10 +627,8 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   }
 
   // ---------------------------------------------------------------- the recording
-  /// a page is heard from its recordings (mobile/tool/make_mock_voice.py) when the phone has every line of it, else
-  /// the whole page from the phone's voice, so a dialogue never changes voices half-way. The phone's
-  /// speakers: 男 takes the man's voice ([App.otherVoice]: a second offline voice as good as the main one, or the
-  /// learner's pick), 女 and the narrator's 问 the voice in use; pitch is never shifted (it made both sound robotic)
+  /// a page is heard from its recordings (mobile/tool/make_mock_voice.py) when the phone has every line of it,
+  /// else not at all: a dialogue is never half heard
 
   /// what the open page plays: each item's lines in turn (a group), the dialogue, the text then its questions
   List<({int row, PLine line})> _script(PPage pg) {

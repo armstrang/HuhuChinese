@@ -38,7 +38,7 @@ class OwnVoice {
 }
 
 /// one line of a dialogue played back: the learner's own recording for 你's lines when there is one, the voice pack
-/// (or the phone's voice through [say]) for the others
+/// (or the sentence's own recording through [say]) for the others
 class PlaybackLine {
   final DLine line;
   final String? own;

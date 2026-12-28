@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../app/haptics.dart';
+import '../app/lesson.dart' show LessonLex;
 import '../app/mastery.dart';
 import '../app/native.dart';
 import '../app/speech.dart';
@@ -505,24 +506,16 @@ class SpokenText extends StatelessWidget {
   final String text;
   final List<bool>? ok;
   final double size;
-  const SpokenText(this.text, this.ok, {super.key, this.size = 26});
 
-  void _tapChar(List<String> ch, int idx) {
-    for (var len = 4; len >= 2; len--) {
-      final startMin = math.max(0, idx - len + 1);
-      final startMax = math.min(idx, ch.length - len);
-      for (var s = startMin; s <= startMax; s++) {
-        final sub = ch.sublist(s, s + len).join();
-        final w = app.vocab.wordOf(sub);
-        if (w != null) {
-          speak(w.h, pinyin: w.p);
-          return;
-        }
-      }
-    }
-    final single = ch[idx];
-    final w = app.vocab.wordOf(single);
-    speak(single, pinyin: w?.p);
+  /// how [text] is read when it is one word of the lists
+  final String? pinyin;
+  const SpokenText(this.text, this.ok, {super.key, this.size = 26, this.pinyin});
+
+  /// the word with that character, as it is read here; else the character's own syllable
+  static Future<void> _tapChar(String text, int i) async {
+    final r = LessonLex.of(app).readAt(text, i);
+    if (r == null || await speak(r.word, pinyin: r.py) || r.syl.isEmpty) return;
+    await speak(text[i], pinyin: r.syl);
   }
 
   @override
@@ -552,7 +545,7 @@ class SpokenText extends StatelessWidget {
                           decorationThickness: 2.4,
                         ),
                 );
-                return (ch[i], tap && isHan(ch[i]) ? GestureDetector(onTap: () => _tapChar(ch, i), child: t) : t);
+                return (ch[i], tap && isHan(ch[i]) ? GestureDetector(onTap: () => pinyin == null ? _tapChar(text, i) : speak(text, pinyin: pinyin), child: t) : t);
               }(),
           ]),
         ),
@@ -1007,7 +1000,7 @@ void openSpeak(BuildContext context, Word d, {bool sentence = true}) {
           top: (c, res, busy, heard) => Column(
             children: [
               const SizedBox(height: 6),
-              SpokenText(target, res?.ok, size: sent ? 26 : 56),
+              SpokenText(target, res?.ok, size: sent ? 26 : 56, pinyin: sent ? null : d.p),
               const SizedBox(height: 6),
               if (sent) ZpText(d, plainWord: true) else Py(d, size: 17),
               const SizedBox(height: 4),
@@ -1052,7 +1045,7 @@ void openSpeakPhrase(
           top: (c, res, busy, heard) => Column(
             children: [
               const SizedBox(height: 6),
-              SpokenText(cleanTarget, res?.ok, size: sentence ? 26 : 52),
+              SpokenText(cleanTarget, res?.ok, size: sentence ? 26 : 52, pinyin: sentence || py.isEmpty ? null : py),
               if (py.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(py, textAlign: TextAlign.center, style: F.s(sentence ? 14 : 17, w: FontWeight.w600, c: p.soft, h: 1.35)),

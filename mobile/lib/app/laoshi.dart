@@ -120,7 +120,7 @@ class LaoshiLeech {
   final String tip;
   final bool isStarter;
   final String? morphemeAnchor;
-  final List<({String hanzi, String meaning})> morphemeSiblings;
+  final List<({String hanzi, String pinyin, String meaning})> morphemeSiblings;
 
   const LaoshiLeech({
     this.word,
@@ -1421,7 +1421,7 @@ class LaoshiEngine {
       return core.isNotEmpty ? core : all;
     }
 
-    ({String? anchor, List<({String hanzi, String meaning})> siblings}) hskFamily(String hanzi, int maxLv) {
+    ({String? anchor, List<({String hanzi, String pinyin, String meaning})> siblings}) hskFamily(String hanzi, int maxLv) {
       final chars = contentRunes(hanzi);
       if (chars.isEmpty) return (anchor: null, siblings: const []);
       String? bestCh;
@@ -1455,7 +1455,7 @@ class LaoshiEngine {
       return (
         anchor: bestCh,
         siblings: [
-          for (final w in bestList.take(3)) (hanzi: w.h, meaning: a.m1(w)),
+          for (final w in bestList.take(3)) (hanzi: w.h, pinyin: w.p, meaning: a.m1(w)),
         ],
       );
     }
@@ -1518,7 +1518,7 @@ class LaoshiEngine {
     ];
     const stopChars = '的了吗呢啊吧着过不一个子儿们是在有很也都';
 
-    ({String? anchor, List<({String hanzi, String meaning})> siblings}) bctFamily(String hanzi) {
+    ({String? anchor, List<({String hanzi, String pinyin, String meaning})> siblings}) bctFamily(String hanzi) {
       final chars = <String>[];
       for (final r in hanzi.runes) {
         if (r < 0x4E00 || r > 0x9FFF) continue;
@@ -1544,7 +1544,7 @@ class LaoshiEngine {
       return (
         anchor: bestCh,
         siblings: [
-          for (final w in bestList.take(3)) (hanzi: w.h, meaning: BctEngine.meaningOf(w, a.lang)),
+          for (final w in bestList.take(3)) (hanzi: w.h, pinyin: w.p, meaning: BctEngine.meaningOf(w, a.lang)),
         ],
       );
     }

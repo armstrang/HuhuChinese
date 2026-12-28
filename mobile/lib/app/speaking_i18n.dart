@@ -91,9 +91,7 @@ class SpeakingCopy {
   );
 
   // ---- Soul Sea Segmented Tabs & Advanced Statistics ----
-  String get segStats => _t('Statistik', 'Statistics', 'สถิติ', 'Thống kê');
   String get advToday => _t('Hari ini', 'Today', 'วันนี้', 'Hôm nay');
-  String advWordMap(int lv) => _t('Peta kata HSK $lv', 'HSK $lv word map', 'แผนที่คำศัพท์ HSK $lv', 'Bản đồ từ vựng HSK $lv');
   List<String> get advMonths => switch (lang) {
     'en' => const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     'th' => const ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
@@ -137,7 +135,6 @@ class SpeakingCopy {
   String get bkDriveSynced => _t('Tersinkron ke Google Drive', 'Synced with Google Drive', 'ซิงค์กับ Google Drive แล้ว', 'Đã đồng bộ Google Drive');
   String get bkDrivePending => _t('Ada perubahan menunggu koneksi', 'Changes waiting for connection', 'มีการเปลี่ยนแปลงรอการเชื่อมต่อ', 'Có thay đổi đang chờ kết nối');
   // the cloud in Home's capsule and the first group of Settings
-  String get bkGroup => _t('Cadangan & sinkron', 'Backup & sync', 'สำรองและซิงค์', 'Sao lưu & đồng bộ');
   String get bkDueAria => _t('sebaiknya buat cadangan', 'time for a backup', 'ควรสำรองข้อมูลแล้ว', 'nên sao lưu ngay');
   String bkAgo(int min, String date) => min < 1
       ? _t('baru saja', 'just now', 'เมื่อสักครู่', 'vừa xong')

@@ -7,7 +7,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
+import 'package:xueci/app/chapter_quiz.dart';
 import 'package:xueci/app/dikte.dart';
+import 'package:xueci/app/lesson.dart' show LessonLex;
+import 'package:xueci/app/lesson/reading.dart' show HanReader;
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/app/voice_pack.dart';
@@ -78,11 +81,12 @@ void main() {
       final l = (await loadLesson(app, id))!;
       for (final d in [...l.dialogue, ...l.second]) {
         // (a line with the learner's own name or country in it is the learner's to say)
-        if (!lineCanHear(d) && !d.zh.contains(VoicePack.myName()) && !d.learner) miss.add(d.zh);
+        if (!lineCanHear(d) && !d.learner) miss.add(d.zh);
       }
       if (l.story case final s?) line(s.text.zh);
-      for (final m in [l.block.msg, l.block.reply]) {
-        if (m != null && !m.zh.contains(VoicePack.myName())) line(m.zh);
+      // (what is heard says 你, never the learner's name: a recording cannot know it)
+      for (final m in [l.block.msg, l.block.reply, l.block.newLine]) {
+        if (m != null) line(m.zh);
       }
     }
     for (final x in Dikte.lines) {
@@ -92,6 +96,47 @@ void main() {
       }
     }
     expect(miss.toSet(), isEmpty, reason: 'run make_say_voice.py say --list and make the pack again');
+  });
+
+  test('a listening question and a tapped character are heard as they are read there', () async {
+    await bootApp({'xc_onb': '1'}, lang: 'id');
+    app.ttsTest = true;
+    await app.ensureGram();
+    await app.ensureDailyTalk();
+    await app.ensureBct();
+    final pack = VoicePack.instance, lex = LessonLex.of(app);
+    final miss = <String>{};
+    final asked = <String>{};
+    for (final id in [
+      for (var l = 1; l <= 6; l++) ...SyllabusEngine.chaptersFor(app, l).map((c) => c.id),
+      for (final b in ['a', 'b']) ...SyllabusEngine.bctModulesFor(app, b).map((m) => m.id),
+    ]) {
+      final l = (await loadLesson(app, id))!;
+      for (var seed = 1; seed < 20; seed++) {
+        for (final q in ChapterQuiz.stage(app, l, LStage.kata, seed: seed).items) {
+          if (q.kind != QKind.listen) continue;
+          asked.add(q.say);
+          if (pack.find(q.say, pinyin: q.sayPy) != VoicePack.wordClip(q.w!.h, q.w!.p)) miss.add('$id ${q.say} ${q.w!.p}');
+        }
+      }
+      for (final d in [...l.dialogue, ...l.second]) {
+        if (d.zh.contains('我叫')) continue; // the learner's own name
+        for (var i = 0; i < d.zh.length; i++) {
+          final r = lex.readAt(d.zh, i);
+          if (r == null || app.canSay(r.word, pinyin: r.py) || app.canSay(d.zh[i], pinyin: r.syl)) continue;
+          miss.add('$id ${r.word} ${r.py}');
+        }
+      }
+    }
+    expect(asked, containsAll(['长', '种', '生产线']));
+    // (two characters of the conversations have neither a word nor a syllable recorded)
+    expect(miss.where((m) => !m.endsWith('具 jù') && !m.endsWith('傅 fu')), isEmpty);
+    expect(HanReader.syllables('Liú Xiǎolù'), ['Liú', 'Xiǎo', 'lù']);
+    expect(HanReader.syllables("Zhāng Xī'ān"), ['Zhāng', 'Xī', 'ān']);
+    // 没 is méi in 没有时间 and mò in 沉没; 得 děi, de
+    expect(lex.readAt('我还没吃饭。', 2)!.syl, 'méi');
+    expect(lex.readAt('谢谢你！', 1)!.word, '谢谢');
+    expect(lex.readAt('谢谢你！', 3), isNull);
   });
 
   testWidgets('an example of the word list has the microphone and no speaker', (t) async {

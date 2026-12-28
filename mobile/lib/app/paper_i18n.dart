@@ -35,7 +35,6 @@ class PaperCopy {
     'Đã trả lời $done trên $n câu',
   );
   String leftMin(int m) => _t('sisa $m menit', '$m min left', 'เหลือ $m นาที', 'còn $m phút');
-  String get secNext => _t('Bagian berikutnya', 'The next section', 'ส่วนถัดไป', 'Phần tiếp theo');
   String get backAgain => _t(
     'Rekamannya terputus. Kamu boleh memutarnya sekali lagi.',
     'The recording was cut off. You may play it once more.',
@@ -73,7 +72,6 @@ class PaperCopy {
     'ไม่มีคำตอบ จึงไม่บันทึกการจำลองสอบครั้งนี้',
     'Không có câu trả lời nào nên bài thi thử này không được ghi lại.',
   );
-  String get noEarScore => _t('tanpa bagian mendengar', 'without the listening part', 'ไม่รวมส่วนการฟัง', 'không tính phần nghe');
   String essay(int pct, int used, int of, int han, int min, int sents) => _t(
     'Nilai panduan $pct%: $used dari $of kata atau hal, $han dari $min hanzi, $sents kalimat',
     'Guide mark $pct%: $used of $of words or points, $han of $min characters, $sents sentences',

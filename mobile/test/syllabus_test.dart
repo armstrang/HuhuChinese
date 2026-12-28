@@ -600,7 +600,6 @@ void main() {
         c.titleHsk,
         c.titleBct,
         c.mapBtn,
-        c.stage0Header,
         c.soulCardTitle,
         for (var i = 0; i < 4; i++) c.phaseName(i),
         for (var i = 0; i < 4; i++) c.bctPhaseName(i),

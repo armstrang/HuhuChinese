@@ -994,7 +994,7 @@ class _BctStudyState extends State<BctStudyScreen> {
                   children: [
                     Text(t.qSpeak, textAlign: TextAlign.center, style: F.s(13, w: FontWeight.w700, c: p.mute)),
                     const SizedBox(height: 10),
-                    SpokenText(q.w.h, res?.ok, size: q.w.h.length > 3 ? 38 : 48),
+                    SpokenText(q.w.h, res?.ok, size: q.w.h.length > 3 ? 38 : 48, pinyin: q.w.p),
                     const SizedBox(height: 6),
                     _tonePy(q.w, p, size: 16),
                     const SizedBox(height: 4),

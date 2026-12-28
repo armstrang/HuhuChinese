@@ -21,7 +21,7 @@ pat: 1-036
 make: Kamu mahasiswa. Katakan itu. | You're a university student. Say so. | คุณเป็นนักศึกษามหาวิทยาลัย บอกเขาสิ | Bạn là sinh viên đại học. Hãy nói vậy. | 我是大学生。 ; 我是学生。
 make: Kenalkan 艾娜 kepada 刘晓露. | Introduce 艾娜 to 刘晓露. | แนะนำ 艾娜 ให้ 刘晓露 รู้จัก | Giới thiệu 艾娜 với 刘晓露. | 她是艾娜。 ; 这是艾娜。 ; 这是我朋友艾娜。 ; 她是我朋友艾娜。
 trap: overgen | 我是很高兴。 | 我很高兴。 | 是 tidak dipakai di depan kata sifat: cukup 我很高兴. | 是 doesn't go before an adjective: just say 我很高兴. | ไม่ใช้ 是 หน้าคำคุณศัพท์ พูดแค่ 我很高兴 | Không dùng 是 trước tính từ, chỉ cần nói 我很高兴.
-msg: aina | {ME}，你好！明天你上课吗？ | {ME}, nǐ hǎo! Míngtiān nǐ shàngkè ma? | Halo, {ME}! Besok kamu ada kelas? | Hi {ME}! Do you have class tomorrow? | สวัสดี {ME} พรุ่งนี้มีเรียนไหม | Chào {ME}! Mai bạn có học không?
+msg: aina | 你好！明天你上课吗？ | Nǐ hǎo! Míngtiān nǐ shàngkè ma? | Halo! Besok kamu ada kelas? | Hi! Do you have class tomorrow? | สวัสดี พรุ่งนี้มีเรียนไหม | Chào bạn! Mai bạn có học không?
 reply: 你好，艾娜！我明天上课，明天见！ | Nǐ hǎo, Ài Nà! Wǒ míngtiān shàngkè, míngtiān jiàn! | Halo, 艾娜! Besok aku ada kelas, sampai besok! | Hi 艾娜! I have class tomorrow, see you then! | สวัสดี 艾娜 พรุ่งนี้{PHOM}มีเรียน เจอกันพรุ่งนี้นะ | Chào 艾娜! Mai mình có học, mai gặp nhé!
 rkw: 明天 上课 见
 new: 你好！她是谁？你们是同学吗？ | Nǐ hǎo! Tā shì shéi? Nǐmen shì tóngxué ma? | Halo! Dia siapa? Kalian teman sekelas? | Hi! Who's she? Are you two classmates? | สวัสดี เธอคนนี้คือใคร พวกคุณเป็นเพื่อนร่วมชั้นกันเหรอ | Chào bạn! Cô ấy là ai? Hai bạn học cùng lớp à?

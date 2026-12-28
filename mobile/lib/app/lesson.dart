@@ -402,6 +402,22 @@ class LessonLex {
   /// a reading of [s] from the word list, a capital at its start; never a hanzi left in it (see [HanReader])
   String pinyinOf(String s, {bool capital = true}) => HanReader.line(_reader.read(s, own: _own), capital: capital);
 
+  /// the word of [s] that holds its character [i], with its reading there, and the character's own syllable
+  ({String word, String py, String syl})? readAt(String s, int i) {
+    var at = 0;
+    for (final b in _reader.read(s, own: _own)) {
+      if (i < at + b.zh.length) {
+        if (!HanReader.isHanzi(s[i])) return null;
+        // (a name is kept whole there: cut here)
+        final cut = b.zh.length > 1 && b.syl.skip(1).every((x) => x.isEmpty) ? HanReader.syllables(b.py) : b.syl;
+        final syl = cut.length == b.zh.length ? cut : b.syl;
+        return (word: b.zh, py: b.py, syl: i - at < syl.length ? syl[i - at] : '');
+      }
+      at += b.zh.length;
+    }
+    return null;
+  }
+
   /// a Chinese sentence, not a word or a phrase among the options
   static bool sentence(String s) => _han.hasMatch(s) && RegExp(r'[，。？！]').hasMatch(s);
 

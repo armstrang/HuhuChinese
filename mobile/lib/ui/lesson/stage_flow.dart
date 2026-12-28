@@ -404,7 +404,7 @@ class StageScreenState extends State<StageScreen> {
       return;
     }
     if (!lessonCanHear()) return;
-    if (q.kind == QKind.listen) lessonSay(q.say);
+    if (q.kind == QKind.listen) lessonSay(q.say, py: q.sayPy);
     if (q.kind == QKind.picHear) lessonSay(q.say, clip: q.clip);
   }
 
@@ -1241,7 +1241,7 @@ class StageScreenState extends State<StageScreen> {
             else if (q.ask.isNotEmpty || q.kind != QKind.pattern) _askRow(context, _ask()) else ...[_askRow(context, _name), const SizedBox(height: 6), Text(_ask(), style: latin(_ask()))],
             const SizedBox(height: 8),
             if ((q.kind == QKind.listen || q.kind == QKind.dict || q.kind == QKind.picHear) && lessonCanHear())
-              Center(child: PlayDisc(onTap: () => lessonSay(q.say, clip: q.clip), label: t.lsQListen))
+              Center(child: PlayDisc(onTap: () => lessonSay(q.say, py: q.sayPy, clip: q.clip), label: t.lsQListen))
             else if (q.kind == QKind.msg)
               PhoneMsg(
                 who: l.msgWho,
@@ -1623,6 +1623,7 @@ class StageScreenState extends State<StageScreen> {
             score: b,
             passed: passedNow,
             again: sayAgain(q.ask, lastOk, lastTone),
+            zh: q.ask,
             note: help ? t.lsAidUsed : (!passedNow && mayCarry ? t.lsCarryNote(b) : null),
           ),
       ],

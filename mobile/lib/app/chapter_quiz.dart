@@ -180,6 +180,9 @@ class QItem {
   /// no options: pieces to order or a free answer (a pairing, a quick round and a gap to tap have their own boxes)
   bool get open => opts.isEmpty && kind != QKind.match && kind != QKind.speed && kind != QKind.drop && kind != QKind.scene;
 
+  /// how [say] is read when it is one word: 长 zhǎng and 长 cháng have a recording each
+  String? get sayPy => kind == QKind.listen ? w?.p : null;
+
   /// the sentence the pieces make
   String get whole => pieces.join();
 
@@ -915,7 +918,7 @@ class ChapterQuiz {
   QItem? _dict() {
     final mine = {for (final d in l.dialogue) d.talkId};
     bool fits(DikteLine x) => x.hanzi.length >= dictLeastHan && x.hanzi.length <= dictMostHan;
-    // a whole short line first; else one sentence of a longer line (said by the phone's voice)
+    // a whole short line first; else one sentence of a longer line
     final pool = [
       for (final x in Dikte.lines)
         if (mine.contains(x.talkId)) ...(fits(x) ? [x] : x.parts().where(fits)),

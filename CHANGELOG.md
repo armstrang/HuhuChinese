@@ -25,6 +25,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 
 ### Voices and downloads
 - Every word now has a recording: most are read by people, the newer ones by a generated voice. So do the grammar book's examples, the readings, the conversations and the simulations. All of it, with the story pictures, comes with the app and works without internet, and you no longer need to install a Mandarin voice on your phone.
+- After you speak, tap a character you missed and hear how it sounds in that sentence.
 - Characters with two readings are said the way their pinyin says: 长 is *cháng* or *zhǎng*, not a guess.
 - The example sentences of the word list are yours to read: tap the microphone and the app tells you how it went.
 - On Google Play one thing is still a download of its own: the speech scoring. A small button under Settings on Home shows it with its size. Get it, watch the progress or cancel. The button goes away once you have it.

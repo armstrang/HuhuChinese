@@ -190,7 +190,7 @@ bool paperBct(int L) => L >= 101;
 
 /// How many times a recording of the paper may be played. The full paper keeps the official rule (the HSK papers
 /// say 每题听两次 at HSK 1–3 and 每题听一次 at HSK 4–6; BCT（A） twice, BCT（B） once). The short paper is practice and
-/// more forgiving, since the phone's voice is harder than a studio recording (Josh, Dec 2026): HSK 1–3 as often as
+/// more forgiving, since it is practice (Josh, Dec 2026): HSK 1–3 as often as
 /// the section's time allows ([paperPlaysFree]), HSK 4 three times, HSK 5 twice, HSK 6 once.
 int paperPlaysOfficial(int L) => L == 101 ? 2 : (L == 102 ? 1 : (L <= 3 ? 2 : 1));
 const paperPlaysFree = 99;

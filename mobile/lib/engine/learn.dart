@@ -1513,7 +1513,7 @@ class LM {
   // typing, listening and building sentences that a guess can't pass.
   static const ptN = 60, ptK = 2.4, ptSlip = 0.04;
   static const ptDQ = {'m': -0.3, 'f': 0.0, 's': 0.1, 'c': 0.2, 'lm': 0.1, 'p': 0.3, 'pm': 0.5, 'wo': 0.3};
-  /// question kinds per level and how often each comes (a weight); listening needs the phone's voice
+  /// question kinds per level and how often each comes (a weight); listening needs the recordings
   static const ptMix = {
     1: {'m': 1, 'f': 1, 's': 1},
     2: {'m': 1, 'f': 1, 's': 1},

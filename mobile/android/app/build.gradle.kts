@@ -90,18 +90,20 @@ android {
     if (System.getenv("XC_PLAY") == "1") {
         // Google Play: an on-demand asset pack, downloaded the first time a speaking screen opens (AsrPack.kt)
         assetPacks.add(":asr_pack")
+        // The recorded voices: a pack Play installs together with the app, one download (VoicePack.kt)
+        if (file("../voice_pack/src/main/assets/voice/index.json").exists()) assetPacks.add(":voice_pack")
     } else {
         // the APK shared outside Play: one file that works offline, the model in its own assets
         sourceSets.getByName("main").assets.srcDir("../asr_pack/src/main/assets")
+        // and the recorded voices
+        sourceSets.getByName("main").assets.srcDir("../voice_pack/src/main/assets")
     }
 
     // The pictures (mobile/tool/make_art.py --render puts them in art_pack/src/main/assets/art/) are part of the app in
     // every build, the Play bundle too: no download of their own (ArtPack.kt)
     sourceSets.getByName("main").assets.srcDir("../art_pack/src/main/assets")
 
-    // The recorded voices (CI unpacks the release's zips into voice_pack/src/main/assets/voice/,
-    // mobile/tool/fetch_voice_pack.sh) are part of the app in every build too (VoicePack.kt)
-    sourceSets.getByName("main").assets.srcDir("../voice_pack/src/main/assets")
+    // The recorded voices: CI unpacks the release's zips into voice_pack/src/main/assets/voice/ (tool/fetch_voice_pack.sh).
     // MediaPlayer opens a clip in the app's assets by file descriptor: it must be stored uncompressed
     androidResources {
         noCompress += listOf("webm", "ogg")

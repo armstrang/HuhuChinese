@@ -90,6 +90,14 @@ class HanReader {
     return null;
   }
 
+  static final _syl = RegExp(
+    '(?:[zcs]h|[bpmfdtnlgkhjqxrzcsyw])?[aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+(?:(?:ng|n|r)(?![aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]))?',
+    caseSensitive: false,
+  );
+
+  /// the syllables of a pinyin: Xiǎolù → Xiǎo, lù
+  static List<String> syllables(String py) => [for (final m in _syl.allMatches(py)) m[0]!];
+
   static List<String> _nameSyl(String zh, String py) {
     // a name's pinyin is written in one or two words; per character it is only needed whole
     return [py, for (var i = 1; i < zh.length; i++) ''];

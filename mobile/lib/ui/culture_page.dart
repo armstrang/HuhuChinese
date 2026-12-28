@@ -12,10 +12,9 @@ import 'calm_kit.dart';
 import 'flat.dart' show SunPlace;
 import 'icons.dart';
 import 'glass.dart';
-import 'kit.dart' show Hit48, Paper;
+import 'kit.dart' show Paper;
 import 'sky.dart' show PaintedSky;
 import 'theme.dart';
-import 'word_ui.dart' show speak;
 
 /// a note's place: an HSK level (1–6) or a BCT book (1 = A, 2 = B), and its phase (0–3)
 typedef NoteAt = ({int lv, int phase, bool bct});
@@ -89,10 +88,9 @@ class NotePage extends StatelessWidget {
           ),
           if (han.isNotEmpty)
             Center(
-              child: Press(
-                onTap: app.canSpeak() ? () => speak(han) : null,
-                label: han,
-                child: Hit48(Text(han, textAlign: TextAlign.center, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.soft, h: 1.2))),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text(han, textAlign: TextAlign.center, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.soft, h: 1.2)),
               ),
             )
           else

@@ -103,7 +103,6 @@ class SyllabusCopy {
   );
 
   // Stage 0 Lessons
-  String get stage0Header => _t('Enam langkah kecil sebelum HSK 1', 'Six small steps before HSK 1', 'หกก้าวเล็ก ๆ ก่อน HSK 1', 'Sáu bước nhỏ trước HSK 1');
   String get stage0Skip => _t('Lewati ke HSK 1', 'Skip to HSK 1', 'ข้ามไป HSK 1', 'Bỏ qua sang HSK 1');
 
   /// the six small lessons (name, what they teach); their pages are in first_steps.dart
@@ -240,22 +239,13 @@ class SyllabusCopy {
   String get tabDialog => _t('Dialog', 'Dialogue', 'บทสนทนา', 'Hội thoại');
   String get tabVocab => _t('Kosakata', 'Vocabulary', 'คำศัพท์', 'Từ vựng');
   String get tabGrammar => _t('Tata bahasa', 'Grammar', 'ไวยากรณ์', 'Ngữ pháp');
-  String get tabMission => _t('Misi', 'Mission', 'ภารกิจ', 'Nhiệm vụ');
   String get playDialogue => _t('Putar dialog', 'Play dialogue', 'เล่นบทสนทนา', 'Nghe hội thoại');
   String get togglePinyin => _t('Pinyin', 'Pinyin', 'พินอิน', 'Pinyin');
   String get toggleTrans => _t('Arti', 'Meaning', 'คำแปล', 'Nghĩa');
-  String get studyGuideSub => _t('Buku pelajaran bab', 'Chapter study guide', 'คู่มือบทเรียน', 'Sách bài học');
-  String get exampleLabel => _t('Contoh kalimat', 'Example sentence', 'ประโยคตัวอย่าง', 'Câu ví dụ');
-  String get writeAction => _t('Tulis', 'Write', 'เขียน', 'Viết');
-  String get practiceWordsBtn => _t('Latih kosakata bab', 'Practice chapter words', 'ฝึกคำศัพท์ในบท', 'Luyện từ vựng bài');
-  String get practiceGrammarBtn => _t('Latih pola kalimat', 'Practice grammar patterns', 'ฝึกโครงสร้างประโยค', 'Luyện mẫu câu');
-  String get practiceMissionBtn => _t('Misi dialog bab', 'Chapter dialogue mission', 'ภารกิจบทสนทนา', 'Nhiệm vụ hội thoại');
-  String get trapLabel => _t('Jebakan umum', 'Common trap', 'ข้อควรระวัง', 'Lỗi thường gặp');
   String get noDialogueYet => _t(
     'Pelajari kosakata dan pola kalimat bab ini sebelum memulai latihan.',
     'Study the chapter vocabulary and grammar patterns before starting practice.',
     'ศึกษาคำศัพท์และไวยากรณ์ของบทนี้ก่อนเริ่มฝึกฝน',
     'Học từ vựng và ngữ pháp của bài này trước khi luyện tập.',
   );
-  String get bctStudySub => _t('Modul belajar bisnis', 'Business study module', 'โมดูลเรียนธุรกิจ', 'Mô-đun học thương mại');
 }

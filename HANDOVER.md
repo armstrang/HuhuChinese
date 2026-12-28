@@ -145,7 +145,7 @@ Commit conventions:
   clips keep a faint extra sound at the end (h2-10-4-zh, sh1-06-03, sh1-12-05, sh3-17-04, x-faa69b7a).
 - **Downloads sheet (27 Dec 2026):** Home's small button and Settings › Downloads list the speech model, the only Play pack left; the app
   itself asks before mobile data (Play does that only above 200 MB). Not yet tried from a Play install: see `CLAUDE.md`, *Downloads sheet*.
-- **Delivery (Josh, 28 Dec 2026):** pictures and recorded voices are inside the app, in the Play bundle too; only `:asr_pack` is a Play download.
+- **Delivery (Josh, 28 Dec 2026):** pictures and recorded voices come with the app. In the Play bundle the voices ride in the install-time pack `:voice_pack` (same single download, small base module; **not yet tried from Play**, do it in an internal test before the release); only `:asr_pack` is a Play download.
   It shows a progress toast, and on metered data waits when the phone has its own recognizer.
 - Alpha builds without a pack are silent there; official releases (`VOICE_REQUIRED=1`) fail without it.
 - Offline ASR (`sherpa-onnx` Zipformer2 int8, fetched by `mobile/tool/fetch_sherpa.py`) is delivered as `:asr_pack`

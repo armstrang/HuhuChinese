@@ -407,7 +407,6 @@ abstract class _AppCore extends ChangeNotifier {
     VoicePack.rate = () => ttsRate / 0.9;
     VoicePack.pinyinOf = (h) => vocab.wordOf(h)?.p;
     VoicePack.dialogueOf = (z) => dailyTalk?.spoken[z];
-    VoicePack.myName = () => Me.filler(this as App).name;
     Native.I.ttsEv = _onTtsEv;
     if (Native.I.isAndroid) unawaited(VoicePack.instance.prepare().then((_) => notifyListeners()));
   }

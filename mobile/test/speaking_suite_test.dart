@@ -160,7 +160,6 @@ void main() {
         expect(c.shadowHskTitle, isNot(equals(id.shadowHskTitle)));
         expect(c.shadowBctTitle, isNot(equals(id.shadowBctTitle)));
         expect(c.dailyTitle, isNot(equals(id.dailyTitle)));
-        expect(c.segStats, isNot(equals(id.segStats)));
         expect(c.wStreakLit, isNot(equals(id.wStreakLit)));
       }
     });
@@ -326,7 +325,6 @@ void main() {
       for (final lang in ['id', 'en', 'th', 'vi']) {
         final copy = SpeakingCopy(lang);
         expect(copy.advMonths.length, 12);
-        expect(copy.advWordMap(1), contains('HSK 1'));
         expect(copy.advDate(20000, 20000), copy.advToday);
         expect(copy.advDate(19999, 20000), isNot(equals(copy.advToday)));
       }

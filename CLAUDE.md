@@ -644,7 +644,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **No phone voice (Josh, 28 Dec 2026: "jadi tts kita eliminasi")**: the app says only what is recorded. `speak()` and `Spk` (word_ui.dart) ask
   `VoicePack.find(text, pinyin:, who:)`: a sentence (`k-` hash), a dialogue line by its words, a word with its pinyin (`w-`, 长 zhǎng ≠ 长
   cháng), one character's syllable (`s-zhang3`); nothing found = **no speaker button** (`app.canSay`). `ttsOK` / `canSpeak()` = the packs are
-  there. Always pass a word's pinyin. The examples of the word lists have no sound on purpose: the learner reads them, `Mic`/`PhraseMic`
+  there. Always pass a word's pinyin (`QItem.sayPy`; a tapped character: `LessonLex.readAt`, the word as it is read in its line, else the syllable). **A line that is heard says 你, never the learner's name** (Josh, 28 Dec 2026: a recording cannot know it): no `{ME}` in `msg:` and `new:`; a text that is only read (`nbody:`) and 你's own 我叫{ME} keep it. The examples of the word lists have no sound on purpose: the learner reads them, `Mic`/`PhraseMic`
   stands there instead (never put a `Spk(d.z)` back). Heard sentences come from the grammar book (`App.sayable(level)`: shadowing, HSKK's
   extra repeats). Lists: `content/speak/words.tsv` (words by people from Audio-CMN, CC BY-SA 4.0, the rest Kokoro) and `say.tsv` (grammar
   examples, readings, lesson messages, 你's answers, parts of a dictation), both from `tool/make_say_voice.py`; `say_voice_test` holds them
@@ -952,9 +952,11 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `sayLine(DLine)` / `DLine.voice` (never pass turn and part by hand: the closing line is turn 4 `zh`, a slot line needs
   its variant), a whole dialogue through `sayLines`. CI (`tool/fetch_voice_pack.sh`, SHA-256 of
   each zip checked; fails only with `VOICE_REQUIRED=1` in build-apk.yml) unpacks them into one folder
-  `mobile/android/voice_pack/src/main/assets/voice/` (gitignored; one `index.json` with all lists). **The voices are part of the app itself,
-  on Google Play too** (Josh, 28 Dec 2026; no Play pack any more): `app/build.gradle.kts` adds the folder to the app's assets in every build,
-  build-apk.yml stops when the bundle has no `base/assets/voice` (`noCompress` webm, MediaPlayer by fd, a copy when that fails; dialogues
+  `mobile/android/voice_pack/src/main/assets/voice/` (gitignored; one `index.json` with all lists). **The voices come with the app,
+  on Google Play too** (Josh, 28 Dec 2026: no download of their own): inside the APK, and in the Play bundle in the **install-time** asset pack
+  `voice_pack` (Play installs it with the app in one download; the AssetManager reads it like the app's own assets), so the base module stays
+  small, since Play limits that one more than the whole. Not yet tried from Play: check it in an internal test,
+  build-apk.yml stops when the bundle has no `voice_pack` (`noCompress` webm, MediaPlayer by fd, a copy when that fails; dialogues
   17.5 MB, Latihan bicara 6.4, simulations 26.2, speaking pages 22, sentences 31, words 32; 26,774 clips, 127 MB in all). Only the speech model is still a Play download. There is no
   size to stay under (Josh, 28 Dec 2026: no 200 MB rule; Google's own limit for an app from a bundle is 4 GB compressed): add what helps learning,
   and say what it weighs. Clips are named by place, not words: when dialogues change before a new

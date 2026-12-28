@@ -327,7 +327,7 @@ class _ShadowingState extends State<ShadowingScreen> {
             children: [
               SizedBox(height: low ? 8 : ((box.maxHeight - 620) * .3).clamp(8.0, 72.0)),
               line,
-              if (best != null) SayScore(score: best, passed: passed, again: sayAgain(item.zh, _ok, _tone)),
+              if (best != null) SayScore(score: best, passed: passed, again: sayAgain(item.zh, _ok, _tone), zh: item.zh),
             ],
           ),
         ),

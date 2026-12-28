@@ -33,6 +33,15 @@ Map<String, bool> sayAgain(String zh, List<bool>? ok, List<bool>? tone) {
   return again;
 }
 
+/// says the character [h] as it is read in the line [zh]; where its syllable alone has no recording, the word it stands in
+Future<void> sayChar(String zh, String h) async {
+  final i = zh.indexOf(h);
+  final r = i < 0 ? null : LessonLex.of(app).readAt(zh, i);
+  if (r == null) return lessonSay(h);
+  if (r.syl.isNotEmpty && app.canSay(h, pinyin: r.syl)) return lessonSay(h, py: r.syl);
+  return lessonSay(r.word, py: r.py);
+}
+
 /// the line itself: who says it, the hanzi (what went wrong in the accent, underlined), pinyin and meaning as the
 /// level allows; [null] zh = the other person is still "typing"
 class SayLine extends StatelessWidget {
@@ -154,11 +163,14 @@ class SayScore extends StatelessWidget {
   final int score;
   final bool passed;
   final Map<String, bool> again;
+
+  /// the line that was said: its characters are heard as they are read there
+  final String zh;
   final String? note, tip;
 
   /// this many characters are named one by one
   static const most = 6;
-  const SayScore({super.key, required this.score, required this.passed, this.again = const {}, this.note, this.tip});
+  const SayScore({super.key, required this.score, required this.passed, this.again = const {}, this.zh = '', this.note, this.tip});
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -197,7 +209,7 @@ class SayScore extends StatelessWidget {
                     Padding(padding: const EdgeInsets.only(right: 4), child: Text(t.lsAgainHan, style: F.s(16, c: p.soft))),
                     for (final h in again.keys)
                       Press(
-                        onTap: lessonCanHear() ? () => lessonSay(h) : null,
+                        onTap: lessonCanHear() ? () => sayChar(zh, h) : null,
                         label: again[h]! ? '$h, ${t.lsToneOff}' : h,
                         child: Hit48(
                           Column(
