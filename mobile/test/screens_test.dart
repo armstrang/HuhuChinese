@@ -626,8 +626,15 @@ void runs() {
           app.go('grammar');
         },
         act: () async {
+          // a page or a question takes touches once it is seen
+          Future<void> rest() async {
+            for (var i = 0; i < 12; i++) {
+              await t.pump(const Duration(milliseconds: 60));
+            }
+          }
+
           await t.tap(find.text(app.t.gramPractice));
-          await t.pump(const Duration(milliseconds: 300));
+          await rest();
           // up to the first question of this kind
           for (var i = 0; i < 8 && find.text(kind == 'gap' ? app.t.gramGap : app.t.gramOrder).evaluate().isEmpty; i++) {
             if (find.text(app.t.gramGap).evaluate().isNotEmpty) {
@@ -637,9 +644,7 @@ void runs() {
             }
             await t.pump(const Duration(milliseconds: 300));
             await t.tap(find.text(app.t.ptNext));
-            await t.pump(const Duration(milliseconds: 300));
-            // a second frame: the faded-out question leaves the tree only now
-            await t.pump(const Duration(milliseconds: 100));
+            await rest();
           }
           if (kind == 'gap') {
             await t.tap(find.byType(OptBtn).at(1));

@@ -256,7 +256,9 @@ void main() {
       await t.pump(const Duration(milliseconds: 500)); // (touches wait until the page has arrived)
       expect(find.text('HSK daily conversation'), findsOneWidget);
       await t.tap(find.descendant(of: find.byType(SegPill), matching: find.text('1')));
-      await t.pump(const Duration(milliseconds: 300));
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(milliseconds: 80)); // (the new list takes touches once it is seen)
+      }
       expect(find.text('Self-introduction'), findsOneWidget);
       await t.tap(find.text('Self-introduction'));
       await t.pump(const Duration(milliseconds: 400));
@@ -274,14 +276,18 @@ void main() {
       Scrollable.ensureVisible(t.element(stats), alignment: .5);
       await t.pump(const Duration(milliseconds: 300));
       await t.tap(stats);
-      await t.pump(const Duration(milliseconds: 500));
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 80));
+      }
       expect(app.soulTab, 1);
       expect(find.text(app.t.stTitle), findsWidgets);
       expect(find.text(app.dna.historyT), findsOneWidget);
       await t.ensureVisible(find.text(app.dna.historyT));
       await t.pump(const Duration(milliseconds: 300));
       await t.tap(find.text(app.dna.historyT));
-      await t.pump(const Duration(milliseconds: 400));
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 80));
+      }
       expect(find.text(app.dna.inARow), findsOneWidget);
       expect(find.text('Less'), findsOneWidget);
       expect(find.text(app.dna.rightT), findsOneWidget);
@@ -300,13 +306,17 @@ void main() {
       await t.ensureVisible(find.text(app.dna.historyT));
       await t.pump(const Duration(milliseconds: 300));
       await t.tap(find.text(app.dna.historyT));
-      await t.pump(const Duration(milliseconds: 400));
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 80));
+      }
       expect(find.text(app.dna.inARow), findsOneWidget);
 
       // the word map is a page of its own; back leads to the history, then to the statistics
       await t.ensureVisible(find.text(app.dna.wordMap));
       await t.tap(find.text(app.dna.wordMap));
-      await t.pump(const Duration(milliseconds: 300));
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 80));
+      }
       expect(find.text(app.t.dotHint), findsOneWidget);
       expect(app.backHook!(), isTrue);
       await t.pump(const Duration(milliseconds: 300));

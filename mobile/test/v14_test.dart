@@ -176,6 +176,10 @@ void main() {
       await settle(t);
       expect(app.screen, 'laoshi');
       expect(Flight.t.value, isNull);
+      // (the bar and its seal stand on the four places only: from his page the way there leads over Home)
+      expect(find.byType(SoulOrbButton).hitTestable(), findsNothing);
+      app.go('home');
+      await settle(t);
       await t.tap(find.byType(SoulOrbButton));
       await settle(t);
       expect(app.screen, 'soul');

@@ -160,6 +160,13 @@ void main() {
     expect(find.text('8/10'), findsOneWidget);
   });
 
+  /// a page opening inside the screen takes touches once it stands
+  Future<void> rest(WidgetTester t) async {
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 60));
+    }
+  }
+
   testWidgets('level selection shows the recording limit before a scenario opens', (t) async {
     await openTalk(t, scenario: null);
     expect(find.text('BCT A'), findsOneWidget);
@@ -170,7 +177,7 @@ void main() {
     await t.tap(find.text('BCT A'));
     await t.pump();
     await t.tap(find.text(app.mapc.clientGo));
-    await t.pump();
+    await rest(t);
     expect(find.text('BCT B'), findsNothing);
     expect(find.byKey(const ValueKey('talk-hints')), findsOneWidget); // v14: the hint words as chips
     var milliseconds = 0;
@@ -189,6 +196,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     await t.tap(find.text(app.t.talkSend));
     await t.pump(const Duration(milliseconds: 500));
+    await rest(t);
   }
 
   testWidgets('scores the previewed transcript even if another candidate disagrees', (t) async {
@@ -227,11 +235,11 @@ void main() {
     expect(find.byType(BigMic), findsNothing);
     final history = find.text(app.dna.seeTalk);
     await t.tap(history);
-    await t.pump(const Duration(milliseconds: 500));
+    await rest(t);
     expect(find.text('0/10'), findsWidgets);
     expect(find.text('苹果香蕉'), findsWidgets);
     await t.tap(find.text(app.t.talkBackResults));
-    await t.pump();
+    await rest(t);
     expect(find.text(app.dna.adviceT), findsOneWidget);
   });
 
