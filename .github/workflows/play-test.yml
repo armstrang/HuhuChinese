@@ -69,7 +69,7 @@ jobs:
       - name: Fetch offline speech runtime & models
         run: python3 mobile/tool/fetch_sherpa.py
 
-      - name: Pictures (Huhu's own art, rendered into the art pack)
+      - name: Pictures (Huhu's own art, rendered into the app's assets)
         continue-on-error: true
         run: |
           pip install --quiet cairosvg pillow || true
@@ -102,7 +102,10 @@ jobs:
           unzip -l "../XueCiMandarin-$VER.aab" | grep -q 'asr_pack/assets/sherpa/asr/tokens.txt' || { echo "::error title=Speech pack missing::The bundle has no asr_pack"; exit 1; }
           if unzip -l "../XueCiMandarin-$VER.aab" | grep -q 'base/assets/sherpa/'; then echo "::error title=Speech model in base::The model must only be in asr_pack"; exit 1; fi
           echo "AAB: $(du -m "../XueCiMandarin-$VER.aab" | cut -f1) MB (asr_pack inside, downloaded on demand)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Pictures in art_pack: $(unzip -l "../XueCiMandarin-$VER.aab" | grep -c 'art_pack/assets/art/.*\.webp' || true)" >> "$GITHUB_STEP_SUMMARY"
+          # the pictures are part of the app itself, not a download
+          pics=$(unzip -l "../XueCiMandarin-$VER.aab" | grep -c 'base/assets/art/.*\.webp' || true)
+          [ "$pics" -gt 0 ] || { echo "::error title=Pictures missing::The bundle has no base/assets/art"; exit 1; }
+          echo "Pictures in the app: $pics" >> "$GITHUB_STEP_SUMMARY"
           rm -f "$RUNNER_TEMP/upload.jks"
           echo "### Play test bundle $VER (versionCode $CODE)" >> "$GITHUB_STEP_SUMMARY"
           echo "Download the artifact below and upload it in Play Console → Testing." >> "$GITHUB_STEP_SUMMARY"

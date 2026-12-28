@@ -17,7 +17,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Home starts with one button and opens fully after Chapter 1. If you have studied before, pick your level, take the test or get your old progress back.
 
 ### Downloads
-- On Google Play, a small button under Settings on Home shows what is not on your phone yet: the recorded voices, the story pictures and the speech scoring, each with its size. Get one or all of them, watch the progress, or cancel. It also helps you install a Mandarin voice when your phone has none. The button goes away once you have everything, and Settings keeps a way in.
+- On Google Play, a small button under Settings on Home shows what is not on your phone yet: the recorded voices and the speech scoring, each with its size. The story pictures come with the app itself, so the first chapter is complete right away. Get one or all of them, watch the progress, or cancel. It also helps you install a Mandarin voice when your phone has none. The button goes away once you have everything, and Settings keeps a way in.
 - Mobile data is not spent without asking. The app tells you the size first, and you can wait for Wi-Fi instead. The speech scoring used to come over mobile data by itself; now it does so only when your phone has no speech recognizer of its own.
 
 ### Lessons and the Chapter Map

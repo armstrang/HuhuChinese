@@ -1,17 +1,15 @@
 /// Original pictures (Huhu's "ink and seal" art, docs/bab-hidup.md, mobile/tool/make_art.py): word pictures, chapter
 /// scenes and the fixed cast, as WebP.
 ///
-/// Where they come from ([ArtStore]): the APK shared outside Play keeps them in its own assets (read through the
-/// native channel), a Google Play install gets them as the on-demand asset pack `art_pack` (ArtPack.kt; asked for
-/// quietly the first time a picture is wanted). Until they are on the phone, and for a word without a picture, a
-/// word shows its hanzi large and a scene or person shows nothing, so every caller works without pictures.
+/// Where they come from ([ArtStore]): the app's own assets, on Google Play too (ArtPack.kt, read through the native
+/// channel). In a build without them, and for a word without a picture, a word shows its hanzi large and a scene or
+/// person shows nothing, so every caller works without pictures.
 ///
 /// Look: the pictures are drawn on cream paper; here they sit in a rounded paper card with a hairline of ink, which
 /// reads the same on all seven themes (on the dark ones the card is dimmed a little so it does not glare).
 library;
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -31,14 +29,11 @@ class ArtStore {
   static Set<String>? testIndex;
   static Future<Uint8List?> Function(String path)? testRead;
 
-  /// bumps whenever pictures arrive (pictures listen to it and fade in)
+  /// bumps when the list is there (pictures listen to it and fade in)
   final ready = ValueNotifier<int>(0);
 
   Set<String> _index = const {};
-  String? _dir; // Play's pack folder
-  bool _assets = false; // inside the APK
   Future<void>? _init;
-  bool _asked = false; // the Play pack was asked for in this run
 
   int cacheBytes = 20 << 20; // plan 9: the picture cache stays under 20 MB (8 MB on a low-memory phone)
   final _cache = <String, Uint8List>{}; // insertion-ordered: the oldest first
@@ -50,30 +45,11 @@ class ArtStore {
     return (testIndex ?? _index).contains(path);
   }
 
-  /// finds the pictures once (cheap); a Play install without them asks Play for the pack, once per run
+  /// reads the list of the pictures once (cheap)
   Future<void> ensure() => _init ??= _locate();
-
-  /// the pack arrived while the app was open: the pictures on screen fade in
-  Future<void> arrived() {
-    _init = null;
-    return ensure();
-  }
 
   Future<void> _locate() async {
     if (testIndex != null) return;
-    final at = await Native.I.artLocate();
-    if (at == null) {
-      if (!_asked && Native.I.isAndroid) {
-        _asked = true;
-        final r = await Native.I.artFetch();
-        _init = null; // 'ready': look again now; 'wait' (Play waits for Wi-Fi): next time a picture is wanted
-        if (r == 'ready') await ensure();
-      }
-      return;
-    }
-    final dir = at['dir'];
-    _dir = dir is String ? dir : null;
-    _assets = at['assets'] == true;
     final idx = await _read('index.txt');
     if (idx == null) return;
     _index = {
@@ -83,20 +59,7 @@ class ArtStore {
     ready.value++;
   }
 
-  Future<Uint8List?> _read(String path) async {
-    final t = testRead;
-    if (t != null) return t(path);
-    final d = _dir;
-    if (d != null) {
-      try {
-        return await File('$d/$path').readAsBytes();
-      } catch (_) {
-        return null;
-      }
-    }
-    if (_assets) return Native.I.artRead(path);
-    return null;
-  }
+  Future<Uint8List?> _read(String path) => (testRead ?? Native.I.artRead)(path);
 
   /// the picture's bytes if they are in the cache (and it moves to the back of the queue)
   Uint8List? cached(String path) {
@@ -139,10 +102,7 @@ class ArtStore {
   @visibleForTesting
   void reset() {
     _index = const {};
-    _dir = null;
-    _assets = false;
     _init = null;
-    _asked = false;
     _cache.clear();
     _cached = 0;
     _loading.clear();

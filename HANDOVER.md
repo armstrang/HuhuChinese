@@ -137,10 +137,10 @@ Commit conventions:
 - Wrong readings are fixed in `mobile/tool/voice_reading.py` (`FIX`: 多长 cháng, 教汉语 jiāo, 一下 yí xià…), an unclear line in the tool that makes it
   (`SAY_AS` in `make_voice.py`, `SAID_BY` / `PAIR_OF` in `make_mock_voice.py`). Checked by a recogniser, **not yet by ear or on a phone**; five
   clips keep a faint extra sound at the end (h2-10-4-zh, sh1-06-03, sh1-12-05, sh3-17-04, x-faa69b7a).
-- **Downloads sheet (27 Dec 2026):** Home's small button and Settings › Downloads list the three Play packs and the phone's voice; the app
+- **Downloads sheet (27 Dec 2026):** Home's small button and Settings › Downloads list the two Play packs (voices, speech model) and the phone's voice; the app
   itself asks before mobile data (Play does that only above 200 MB). Not yet tried from a Play install: see `CLAUDE.md`, *Downloads sheet*.
-- Approved Play download policy: `:voice_pack` and `:art_pack` fetch quietly on Wi-Fi only with seamless TTS/hanzi
-  fallback; `:asr_pack` shows a progress toast, and on metered data waits when the phone has its own recognizer.
+- Approved Play download policy: `:voice_pack` fetches quietly on Wi-Fi only with a TTS fallback; the pictures are inside the app since
+  28 Dec 2026 (Josh), also in the Play bundle; `:asr_pack` shows a progress toast, and on metered data waits when the phone has its own recognizer.
 - Alpha builds without the pack fall back to TTS; official releases (`VOICE_REQUIRED=1`) fail without it.
 - Offline ASR (`sherpa-onnx` Zipformer2 int8, fetched by `mobile/tool/fetch_sherpa.py`) is delivered as `:asr_pack`
   on-demand in Play bundles (`XC_PLAY=1`) and bundled in sideload/alpha APKs.

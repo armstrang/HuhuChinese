@@ -837,11 +837,12 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   cast differs from `cast:`, a thing sits on a person or a spot leaves the band (x .07–.93, y .17–.83) that a 2 : 1
   box still shows; `--fit-spots` moves the lesson `spot:` coordinates the least needed to pass. `LessonPic` keeps
   its box no wider than 2 : 1 and places dots with the cover crop (`scenePoint`). `test/scene_cast_test.dart`.
-- Delivery mirrors the speech model: Play gets the on-demand pack `art_pack` (only with `XC_PLAY=1` and only when
-  rendered), the APK outside Play carries the pictures in its assets. `ArtPack.kt` behind `artLocate`/`artRead`/
-  `artFetch`; `lib/ui/art_img.dart` (`ArtStore`, `ArtImg`) loads, caches (20 MB) and fades in, and falls back to the
+- **The pictures are part of the app itself, on Google Play too** (Josh, 28 Dec 2026: no download of their own, so Chapter 1 is whole from
+  the first start; ≈16 MB). `app/build.gradle.kts` adds `art_pack/src/main/assets` (a plain folder now, no Play pack) to the app's assets in
+  every build; the Play workflows stop when the bundle has no `base/assets/art`. `ArtPack.kt` reads a picture (`artRead`, the list is
+  `index.txt`); `lib/ui/art_img.dart` (`ArtStore`, `ArtImg`) loads, caches (20 MB) and fades in, and falls back to the
   hanzi (words) or nothing (scenes, people). Word pictures go on the card's back only (the front would give the
-  meaning away) and in the peek. CI renders them next to the speech-model step and never fails on them.
+  meaning away) and in the peek. CI renders them next to the speech-model step.
 
 ## Android release build
 
@@ -953,9 +954,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **Downloads sheet (27 Dec 2026, Josh's idea; `PackDownloads.kt`, `app/downloads.dart` `Downloads`, `ui/downloads.dart`, texts
   `app/downloads_i18n.dart`):** a small button under Settings on Home (`DownloadBtn`, in `HomeSceneBox`; not on the beginners' Home), there
   only while a Play pack or the phone's Mandarin voice (`voiceMissing` → `askTts`) is missing; Settings › Data keeps a row. States per pack
-  (`voice`, `art`, `asr`): here / none (this install cannot have it: not listed) / idle / wait / dl / fail, from `packStatus` and `packEv`.
+  (`voice`, `asr`): here / none (this install cannot have it: not listed) / idle / wait / dl / fail, from `packStatus` and `packEv`.
   **Play asks about mobile data only above 200 MB, and our packs are smaller**: so the app asks (`askD`), "wait for Wi-Fi" is kept in
-  SharedPreferences `packs` and starts on an unmetered network while the app is open, `artFetch` answers `wait` on a metered one, and
+  SharedPreferences `packs` and starts on an unmetered network while the app is open, and
   `asrPrepare` answers `none` there when the phone has a recognizer of its own (`PackLogic.holdModel`). Never fetch a pack over a metered
   network without that yes. A pack that arrives calls `Downloads.onHere` (wireSheets). The APK outside Play has every pack inside, so real
   downloads can only be tried from a Play internal test. `downloads_test` → `goldens/dl-*`.

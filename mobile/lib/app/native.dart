@@ -227,18 +227,11 @@ class Native {
   Future<String> asrPrepare() async => await _call<String>('asrPrepare') ?? 'none';
 
   // ---- Huhu's own pictures (ArtPack.kt, lib/ui/art_img.dart) ----
-  /// where the pictures are: {assets: true} (inside this APK: read each with [artRead]), {dir: path} (Play's
-  /// on-demand pack folder) or null (not on the phone)
-  Future<Map?> artLocate() => _call<Map>('artLocate');
-
-  /// one picture from the APK's own assets ('words/82f9_679c.webp')
+  /// one picture from the app's own assets ('words/82f9_679c.webp'), or their list ('index.txt')
   Future<Uint8List?> artRead(String path) => _call<Uint8List>('artRead', path);
 
-  /// asks Google Play for the picture pack, quietly: 'ready', 'wait' (Play waits for Wi-Fi), 'none' or 'fail'
-  Future<String> artFetch() async => await _call<String>('artFetch') ?? 'none';
-
   // ---- the Downloads sheet (PackDownloads.kt, lib/app/downloads.dart) ----
-  /// {metered, packs: [{n, s, d, t, e}]} of the three on-demand packs
+  /// {metered, packs: [{n, s, d, t, e}]} of the two on-demand packs
   Future<String?> packStatus() => _call<String>('packStatus');
 
   /// gets [ids]; on a metered network only with [data], else they wait for Wi-Fi

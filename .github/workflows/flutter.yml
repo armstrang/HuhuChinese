@@ -258,7 +258,7 @@ jobs:
       - name: Fetch offline speech runtime & models
         run: python3 mobile/tool/fetch_sherpa.py >> ci-out/assets.txt 2>&1
 
-      - name: Pictures (Huhu's own art, rendered into the art pack)
+      - name: Pictures (Huhu's own art, rendered into the app's assets)
         if: env.ALPHA_BUILD == 'true'
         continue-on-error: true
         run: |

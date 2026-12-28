@@ -221,7 +221,7 @@ class _PackRow extends StatelessWidget implements RowEdge {
   @override
   double get edge => CalmRow.words;
 
-  static const _icon = {'voice': (FI.wave, Pig.az), 'art': (FI.image, Pig.och), 'asr': (FI.talk, Pig.mal)};
+  static const _icon = {'voice': (FI.wave, Pig.az), 'asr': (FI.talk, Pig.mal)};
 
   @override
   Widget build(BuildContext context) {

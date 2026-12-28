@@ -86,18 +86,18 @@ android {
         }
     }
 
-    // The offline speech model (mobile/tool/fetch_sherpa.py puts it in asr_pack/src/main/assets/sherpa/asr/) and the
-    // pictures (mobile/tool/make_art.py --render puts them in art_pack/src/main/assets/art/).
+    // The offline speech model (mobile/tool/fetch_sherpa.py puts it in asr_pack/src/main/assets/sherpa/asr/).
     if (System.getenv("XC_PLAY") == "1") {
-        // Google Play: on-demand asset packs, downloaded the first time a speaking screen opens (AsrPack.kt) or a
-        // picture is wanted (ArtPack.kt)
+        // Google Play: an on-demand asset pack, downloaded the first time a speaking screen opens (AsrPack.kt)
         assetPacks.add(":asr_pack")
-        if (file("../art_pack/src/main/assets/art/index.txt").exists()) assetPacks.add(":art_pack")
     } else {
-        // the APK shared outside Play: one file that works offline, the model and the pictures in its own assets
+        // the APK shared outside Play: one file that works offline, the model in its own assets
         sourceSets.getByName("main").assets.srcDir("../asr_pack/src/main/assets")
-        sourceSets.getByName("main").assets.srcDir("../art_pack/src/main/assets")
     }
+
+    // The pictures (mobile/tool/make_art.py --render puts them in art_pack/src/main/assets/art/) are part of the app in
+    // every build, the Play bundle too: no download of their own (ArtPack.kt)
+    sourceSets.getByName("main").assets.srcDir("../art_pack/src/main/assets")
 
     // v2.1: the recorded voices (CI unpacks voice-pack-v8.zip and shadow-pack-v2.zip into
     // voice_pack/src/main/assets/voice/, mobile/tool/fetch_voice_pack.sh). Play: their own on-demand pack; the APK:

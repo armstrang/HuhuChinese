@@ -16,13 +16,11 @@ class DownloadsCopy {
 
   String name(String id) => switch (id) {
     'voice' => _t('Suara percakapan', 'Conversation voices', 'เสียงบทสนทนา', 'Giọng hội thoại'),
-    'art' => _t('Gambar cerita', 'Story pictures', 'ภาพประกอบเรื่อง', 'Tranh câu chuyện'),
     'asr' => _t('Penilai ucapan', 'Speech scoring', 'ตัวให้คะแนนการพูด', 'Chấm phát âm'),
     _ => _t('Suara Mandarin HP', 'Phone\'s Mandarin voice', 'เสียงจีนของเครื่อง', 'Giọng đọc của máy'),
   };
   String what(String id) => switch (id) {
     'voice' => _t('Dialog dan simulasi', 'Dialogues and simulations', 'บทสนทนาและข้อสอบจำลอง', 'Hội thoại và thi thử'),
-    'art' => _t('Di setiap bab', 'In every chapter', 'ในทุกบท', 'Trong mỗi bài'),
     'asr' => _t('Menilai caramu bicara', 'Scores how you speak', 'ให้คะแนนการพูดของคุณ', 'Chấm cách bạn nói'),
     _ => _t('Membacakan kata dan kalimat', 'Reads words and sentences aloud', 'อ่านคำและประโยคให้ฟัง', 'Đọc từ và câu'),
   };

@@ -14,7 +14,6 @@ import '../app/native.dart';
 import '../i18n/l10.dart' show jsTruthy;
 import 'dart:async';
 
-import 'art_img.dart';
 import 'backup_sheet.dart' show openBackup, openBackupWithBytes;
 import 'bct_stats.dart';
 import 'bct_study.dart';
@@ -120,7 +119,6 @@ void wireSheets() {
   app.openBackupSheet = openBackup;
   Downloads.I.onHere = (id) => switch (id) {
     'voice' => unawaited(VoicePack.instance.prepare()),
-    'art' => unawaited(ArtStore.I.arrived()),
     _ => unawaited(app.recheckSpeech()),
   };
   app.openStreak = openStreak;

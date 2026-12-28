@@ -18,9 +18,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * What the learner sees and steers on the Downloads sheet (lib/ui/downloads.dart): which of the three on-demand
+ * What the learner sees and steers on the Downloads sheet (lib/ui/downloads.dart): which of the two on-demand
  * packs are on the phone, how far a download is, starting and stopping one. The packs are still found and read by
- * [VoicePack], [ArtPack] and [AsrPack]; a download that one of them started shows here too.
+ * [VoicePack] and [AsrPack]; a download that one of them started shows here too.
  *
  * Play itself holds a download back off Wi-Fi only above 200 MB, and these packs are all smaller. So the app asks
  * about mobile data, and a pack the learner wants to have on Wi-Fi is kept in [WAIT] until the phone is on an
@@ -57,10 +57,10 @@ class PackDownloads(context: Context, private val here: (String) -> Boolean, pri
         if (id !in old) prefs.edit().putStringSet(KNOWN, old + id).apply()
     }
 
-    private fun wanted(): Set<String> = prefs.getStringSet(WAIT, null)?.toSet().orEmpty()
+    private fun wanted(): Set<String> = prefs.getStringSet(WAIT, null).orEmpty().filter { it in PACKS }.toSet()
     private fun want(ids: Set<String>) = prefs.edit().putStringSet(WAIT, ids).apply()
 
-    /** All three: `{metered, packs: [{n, s, d, t, e}]}`; s = here, none (cannot be had here), idle, wait, dl, fail. */
+    /** Both: `{metered, packs: [{n, s, d, t, e}]}`; s = here, none (cannot be had here), idle, wait, dl, fail. */
     fun status(done: (String) -> Unit) {
         val found = mutableMapOf<String, JSONObject>()
         val m = manager
@@ -210,7 +210,7 @@ class PackDownloads(context: Context, private val here: (String) -> Boolean, pri
     companion object {
         private const val WAIT = "wifi"
         private const val KNOWN = "known"
-        val PACKS = linkedMapOf("voice" to VoicePack.PACK, "art" to ArtPack.PACK, "asr" to AsrPack.PACK)
+        val PACKS = linkedMapOf("voice" to VoicePack.PACK, "asr" to AsrPack.PACK)
     }
 }
 

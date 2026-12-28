@@ -24,8 +24,8 @@ String tts = 'ready';
 Map<String, Map<String, Object>> phone = {};
 
 Map<String, Object> pk(String n, String s, {int d = 0, int t = 0, String e = ''}) => {'n': n, 's': s, 'd': d * mb, 't': t * mb, 'e': e};
-void fresh({String voice = 'idle', String art = 'idle', String asr = 'idle'}) =>
-    phone = {'voice': pk('voice', voice, t: 50), 'art': pk('art', art, t: 16), 'asr': pk('asr', asr, t: 60)};
+void fresh({String voice = 'idle', String asr = 'idle'}) =>
+    phone = {'voice': pk('voice', voice, t: 50), 'asr': pk('asr', asr, t: 60)};
 
 /// Android tells of a change, as MainActivity does
 Future<void> ev(WidgetTester t, Map<String, Object> p) async {
@@ -83,7 +83,7 @@ void main() {
 
   testWidgets('the button is there while something is missing, and goes when all has come', (t) async {
     await home(t);
-    expect(find.bySemanticsLabel('Unduhan, 3 belum ada'), findsOneWidget);
+    expect(find.bySemanticsLabel('Unduhan, 2 belum ada'), findsOneWidget);
     expect(t.getSize(find.byType(DownloadBtn)), const Size(48, 48));
     await ev(t, pk('voice', 'dl', d: 25, t: 50));
     expect(find.bySemanticsLabel('Unduhan, 50%'), findsOneWidget);
@@ -95,7 +95,7 @@ void main() {
   });
 
   testWidgets('an APK that carries everything shows no button; only a missing voice brings it', (t) async {
-    fresh(voice: 'here', art: 'here', asr: 'here');
+    fresh(voice: 'here', asr: 'here');
     await home(t);
     expect(t.getSize(find.byType(DownloadBtn)), Size.zero);
     tts = 'none';
@@ -112,7 +112,7 @@ void main() {
   });
 
   testWidgets('packs this install cannot have are not listed', (t) async {
-    fresh(voice: 'none', art: 'none', asr: 'none');
+    fresh(voice: 'none', asr: 'none');
     await home(t);
     expect(t.getSize(find.byType(DownloadBtn)), Size.zero);
     expect(Downloads.I.packs, isEmpty);
@@ -126,7 +126,7 @@ void main() {
     await home(t);
     await sheet(t);
     calls.clear();
-    await t.tap(find.text(c.all(126)));
+    await t.tap(find.text(c.all(110)));
     await steps(t, 8);
     expect(calls.last.$1, 'packFetch');
     expect(calls.last.$2, {'ids': Downloads.ids, 'data': false});
@@ -144,17 +144,17 @@ void main() {
     await home(t);
     await sheet(t);
     calls.clear();
-    await t.tap(find.text(c.all(126)));
+    await t.tap(find.text(c.all(110)));
     await steps(t, 10);
     expect([for (final x in calls) x.$1], isNot(contains('packFetch')));
-    expect(find.text(c.askD(126)), findsOneWidget);
+    expect(find.text(c.askD(110)), findsOneWidget);
     await t.tap(find.text(c.askWait));
     await steps(t, 8);
     expect(calls.last.$2, {'ids': Downloads.ids, 'data': false});
     for (final n in Downloads.ids) {
       await ev(t, pk(n, 'wait'));
     }
-    expect(find.textContaining(c.waits), findsNWidgets(3));
+    expect(find.textContaining(c.waits), findsNWidgets(2));
     // changed their mind: now, with mobile data
     await t.tap(find.text(c.askNow));
     await steps(t, 4);
@@ -163,19 +163,19 @@ void main() {
   });
 
   testWidgets('a failed one says why and can be tried again', (t) async {
-    fresh(voice: 'here', asr: 'here');
+    fresh(voice: 'here');
     await home(t);
     await sheet(t);
-    await ev(t, pk('art', 'fail', e: 'full'));
+    await ev(t, pk('asr', 'fail', e: 'full'));
     expect(find.text(c.failed('full')), findsOneWidget);
     await t.tap(find.text(c.again));
     await steps(t, 8);
-    expect(calls.last.$2, {'ids': ['art'], 'data': false});
+    expect(calls.last.$2, {'ids': ['asr'], 'data': false});
     await close(t);
   });
 
   testWidgets('Settings keeps a way in when nothing is missing', (t) async {
-    fresh(voice: 'here', art: 'here', asr: 'here');
+    fresh(voice: 'here', asr: 'here');
     await home(t, to: 'settings');
     await t.runAsync(Downloads.I.refresh);
     await steps(t, 4);
@@ -193,13 +193,13 @@ void main() {
     final old = Downloads.I.onHere;
     Downloads.I.onHere = seen.add;
     await Downloads.I.refresh();
-    Native.I.packEv!(pk('art', 'dl', d: 4, t: 16));
+    Native.I.packEv!(pk('asr', 'dl', d: 15, t: 60));
     expect(Downloads.I.progress, .25);
-    Native.I.packEv!(pk('art', 'here'));
-    Native.I.packEv!(pk('art', 'here'));
-    expect(seen, ['art']);
+    Native.I.packEv!(pk('asr', 'here'));
+    Native.I.packEv!(pk('asr', 'here'));
+    expect(seen, ['asr']);
     expect(Downloads.I.progress, isNull);
-    expect(Downloads.I.packs[1].mb, 16);
+    expect(Downloads.I.packs[1].mb, 60);
     Downloads.I.onHere = old;
   });
 
@@ -215,7 +215,6 @@ void main() {
       await sheet(t);
       await snap(t, 'list-$name');
       await ev(t, pk('voice', 'dl', d: 21, t: 50));
-      await ev(t, pk('art', 'here'));
       await ev(t, pk('asr', 'fail', e: 'net'));
       await snap(t, 'busy-$name');
       metered = true;
