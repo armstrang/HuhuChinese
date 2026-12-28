@@ -342,6 +342,7 @@ class I {
     ],
     width: 2,
   );
+  static const download = Ic(stroke: ['M12 4.5v10', 'm7.5 10.5 4.5 4.5 4.5-4.5', 'M5.5 19.5h13'], width: 2.4);
   static const help = Ic(
     stroke: ['M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.6-2.6 2-2.6 3.5'],
     dots: [(12, 16.9, 1.1)],

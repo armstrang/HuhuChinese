@@ -66,6 +66,9 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
         return if (File(dir, INDEX).isFile) dir else null
     }
 
+    /** the clips are on the phone */
+    fun here(): Boolean = inAssets || packDir() != null
+
     /** The clip index (json) when the clips are on the phone, else null. Only reads: safe off the main thread. */
     fun readIndex(): String? {
         if (inAssets) {

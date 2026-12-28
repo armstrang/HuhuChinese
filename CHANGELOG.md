@@ -16,6 +16,10 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Huhu welcomes you with one question, in the language you pick, and two minutes later you can say hello. Six small lessons follow: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They need no microphone and no Mandarin voice on your phone.
 - Home starts with one button and opens fully after Chapter 1. If you have studied before, pick your level, take the test or get your old progress back.
 
+### Downloads
+- On Google Play, a small button under Settings on Home shows what is not on your phone yet: the recorded voices, the story pictures and the speech scoring, each with its size. Get one or all of them, watch the progress, or cancel. It also helps you install a Mandarin voice when your phone has none. The button goes away once you have everything, and Settings keeps a way in.
+- Mobile data is not spent without asking. The app tells you the size first, and you can wait for Wi-Fi instead. The speech scoring used to come over mobile data by itself; now it does so only when your phone has no speech recognizer of its own.
+
 ### Lessons and the Chapter Map
 - Every HSK chapter and BCT module has a guided lesson in six steps: words, listening, grammar, reading, speaking and writing. What you missed is explained at the end of a step and comes back on later days.
 - Every chapter from HSK 1 to 6 is told in pictures: its conversations, its new words and its grammar pattern.

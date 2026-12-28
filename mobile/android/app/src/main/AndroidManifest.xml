@@ -3,6 +3,8 @@
     <!-- Network only for: Google Drive sync (opt-in), Play donations and the review sheet, and one-time Google Play
          downloads of the speech model, picture pack and dialogue voice pack. Learning itself works offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Whether the network is metered: packs are fetched on Wi-Fi, mobile data only after a yes (PackDownloads.kt) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Light haptic feedback on taps and quiz answers -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Speaking practice: the app listens itself (no Google window), asked once. Speech becomes text on the phone and

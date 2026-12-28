@@ -16,6 +16,8 @@ import '../app/huhu_tour.dart';
 import '../app/huhu_tour_i18n.dart';
 import '../app/speech.dart';
 import '../app/tts_voices.dart';
+import '../app/downloads.dart';
+import '../app/downloads_i18n.dart';
 import '../app/native.dart';
 import '../app/speaking_i18n.dart';
 import '../i18n/l10.dart';
@@ -29,6 +31,7 @@ import 'sky.dart';
 import 'motion.dart';
 import 'icons.dart';
 import 'backup_sheet.dart';
+import 'downloads.dart';
 import 'sheet.dart';
 import 'rewards.dart' show RwBadge;
 import 'splash.dart' show splashReplay;
@@ -157,6 +160,11 @@ class _SettingsState extends State<SettingsScreen> {
               return _SetRow(d.sBackup, value: v, ink: ink, onTap: () => openBackup(context));
             },
           ),
+          if (Native.I.isAndroid)
+            ListenableBuilder(
+              listenable: Downloads.I,
+              builder: (c, _) => _SetRow(DownloadsCopy(app.lang).title, value: downloadsState(), onTap: () => openDownloads(context)),
+            ),
           _SetRow(d.sResearch, onTap: openResearch),
         ]),
         _SetGroup(d.sHelp, [

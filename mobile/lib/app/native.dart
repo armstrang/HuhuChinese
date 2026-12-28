@@ -45,6 +45,11 @@ class Native {
           asrEv?.call(json.decode(c.arguments as String) as Map);
         } catch (_) {}
       }
+      if (c.method == 'packEv' && c.arguments is String) {
+        try {
+          packEv?.call(json.decode(c.arguments as String) as Map);
+        } catch (_) {}
+      }
       if (c.method == 'talkRecEv' && c.arguments is String) {
         try {
           talkRecEv?.call(json.decode(c.arguments as String) as Map);
@@ -92,6 +97,9 @@ class Native {
 
   /// while the offline speech model is readied ([asrPrepare]): {t: dl, v: percent} | {t: wifi} | {t: load}
   void Function(Map ev)? asrEv;
+
+  /// one pack's state changed ([packStatus]): {n: voice|art|asr, s: here|none|idle|wait|dl|fail, d, t: bytes, e}
+  void Function(Map ev)? packEv;
 
   /// while BCT audio is being recorded: {t: rms, v, ms}
   void Function(Map ev)? talkRecEv;
@@ -228,6 +236,14 @@ class Native {
 
   /// asks Google Play for the picture pack, quietly: 'ready', 'wait' (Play waits for Wi-Fi), 'none' or 'fail'
   Future<String> artFetch() async => await _call<String>('artFetch') ?? 'none';
+
+  // ---- the Downloads sheet (PackDownloads.kt, lib/app/downloads.dart) ----
+  /// {metered, packs: [{n, s, d, t, e}]} of the three on-demand packs
+  Future<String?> packStatus() => _call<String>('packStatus');
+
+  /// gets [ids]; on a metered network only with [data], else they wait for Wi-Fi
+  Future<void> packFetch(List<String> ids, {bool data = false}) => _call('packFetch', {'ids': ids, 'data': data});
+  Future<void> packCancel(List<String> ids) => _call('packCancel', ids);
 
   Completer<void>? _stopWait;
 

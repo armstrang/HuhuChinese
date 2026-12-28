@@ -120,6 +120,22 @@ class MainActivity : FlutterActivity() {
     }
     private var voiceUsed = false
 
+    /** the Downloads sheet: the three packs, their progress, start and stop */
+    private val downloadsL = lazy {
+        PackDownloads(
+            applicationContext,
+            here = { id ->
+                when (id) {
+                    "voice" -> voicePack.here()
+                    "art" -> artPack.locate() != null
+                    else -> asrPack.locate() != null
+                }
+            },
+            emit = { ev -> invokeUi("packEv", ev) },
+        )
+    }
+    private val downloads: PackDownloads by downloadsL
+
     private val neuralAsrL = lazy {
         NeuralAsr(applicationContext, asrPack) { ev -> invokeUi("listenEv", ev) }
     }
@@ -451,11 +467,32 @@ class MainActivity : FlutterActivity() {
                         asrPack.available { ok -> result.success(ok) }
                     }
                 }
-                "asrPrepare" -> neuralAsr.prepare(this, { ev -> invokeUi("asrEv", ev) }) { r -> result.success(r) }
+                "packStatus" -> downloads.status { r -> result.success(r) }
+                "packFetch" -> {
+                    val ids = call.argument<List<*>>("ids").orEmpty().mapNotNull { it as? String }
+                    downloads.fetch(ids, call.argument<Boolean>("data") == true, this)
+                    result.success(null)
+                }
+                "packCancel" -> {
+                    downloads.cancel((call.arguments as? List<*>).orEmpty().mapNotNull { it as? String })
+                    result.success(null)
+                }
+                "asrPrepare" -> if (PackLogic.holdModel(
+                        here = asrPack.locate() != null,
+                        metered = downloads.metered(),
+                        running = downloads.running("asr"),
+                        ownRecognizer = canListen() || listener.available(),
+                    )
+                ) {
+                    result.success("none")
+                } else neuralAsr.prepare(this, { ev -> invokeUi("asrEv", ev) }) { r -> result.success(r) }
                 // Huhu's own pictures (ArtPack.kt): where they are, one picture from the APK's assets, the Play pack
                 "artLocate" -> result.success(artPack.locate())
                 "artRead" -> artPack.read(call.arguments as? String ?: "") { bytes -> result.success(bytes) }
-                "artFetch" -> artPack.fetch { r -> result.success(r) }
+                // (mobile data is never spent without a yes: the Downloads sheet asks)
+                "artFetch" -> if (artPack.locate() == null && downloads.metered() && !downloads.running("art")) {
+                    result.success("wait")
+                } else artPack.fetch { r -> result.success(r) }
                 "micGranted" -> result.success(micGranted())
                 // a page that prepares a speaking exercise asks for the microphone before the first answer
                 "micRequest" -> {
@@ -915,6 +952,7 @@ class MainActivity : FlutterActivity() {
         if (neuralAsrL.isInitialized()) neuralAsr.release()
         if (asrPackL.isInitialized()) asrPack.release()
         if (artPackL.isInitialized()) artPack.release()
+        if (downloadsL.isInitialized()) downloads.release()
         if (listenerL.isInitialized()) listener.release()
         if (uiSoundL.isInitialized()) uiSound.release()
         if (speechL.isInitialized()) speech.release()

@@ -53,6 +53,12 @@ class ArtStore {
   /// finds the pictures once (cheap); a Play install without them asks Play for the pack, once per run
   Future<void> ensure() => _init ??= _locate();
 
+  /// the pack arrived while the app was open: the pictures on screen fade in
+  Future<void> arrived() {
+    _init = null;
+    return ensure();
+  }
+
   Future<void> _locate() async {
     if (testIndex != null) return;
     final at = await Native.I.artLocate();

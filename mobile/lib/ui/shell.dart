@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../app/app.dart';
+import '../app/downloads.dart';
 import '../app/first_steps.dart';
 import '../app/haptics.dart';
 import '../app/huhu_tour.dart';
@@ -133,6 +134,7 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
       app.followTimeZone();
       Native.I.ttsStatus().then((_) => app.changed());
       if (!App.underTest) unawaited(app.recheckSpeech());
+      if (Native.I.isAndroid) unawaited(Downloads.I.refresh());
       if (!App.underTest) unawaited(app.driveSync.syncIfDue(app));
       app.changed();
     }

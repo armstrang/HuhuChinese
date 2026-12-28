@@ -26,7 +26,7 @@ The app is **Flutter** (Dart, `mobile/`). Latest release: **v2.0.9** (18 Dec 202
 | `mobile/lib/app/` | `app.dart` (`App`: boot, language, theme, fx, realm helpers, reminder/rest sync, backup timing, widget, `memo`), `runner.dart` (Cards/Quiz/session/mock runs), `backup.dart` (XUECI1/XUECI0 codes), `native.dart` (method channel), `mastery.dart` |
 | `mobile/lib/ui/` | `shell.dart` (MaterialApp, background, tab bar, toasts, back), `home.dart`, `focus.dart` (capsule header, list, menus), `run_view.dart` (cards, questions, summary, mock), `stats.dart`, `soul.dart`, `realm.dart`, `tests.dart` (placement, tribulation, gate ceremony), `splash.dart` (the opening, `Rise`), `settings.dart`, `goal.dart`, `backup_sheet.dart`, `info.dart`, `share.dart`, `fx.dart`, look: `glass.dart`/`theme.dart`/`lens.dart`/`widgets.dart`/`icons.dart`/`sheet.dart`/`word_ui.dart`, `screens.dart` (screen hosts, `wireSheets()`) |
 | `mobile/tool/` | `make_assets.py` (needs `npm install --prefix mobile/tool acorn@8.15.0`): `assets/data` (core + per-language words, sealed `s0.bin`/`s-<lang>.bin`) and `assets/i18n`, plus `assets/data/speak.json` from `make_speak.py` (pinyin read from the word list: a fewest-words split, names, 一/不, erhua, apostrophes; keywords per band; it lists problems); refuses public text with a secret word. `make_fonts.py` (font subsets; re-run after new characters; sources in `fonts-src/`, not committed). `cloud_sdk.sh` (Flutter SDK for Claude's cloud sessions) |
-| `mobile/android/` | Kotlin (`com.armstrang.xueci`): `MainActivity.kt` (`xueci/native`), `SpeechEngine.kt`, `NeuralAsr.kt`, `AsrPack.kt`, `VoicePack.kt`, `ArtPack.kt`, `Listen.kt`, `TalkRecording.kt`, `TalkHypotheses.kt`, `OwnVoice.kt`, `DriveSync.kt`, `DriveRotation.kt`, `BackupFile.kt`, `BackupInbox.kt`, `Donate.kt`, `Reminder.kt`, `UiSound.kt`, `Haptics.kt`, `XueciWidget.kt`, `XueciStreakWidget.kt`, `XueciWordWidget.kt`; `assets/legacy.html` (progress move). Pure-JVM JUnit tests in `app/src/test/kotlin/com/armstrang/xueci/` (`XueciStreakWidgetTest`, `XueciWordWidgetTest`, `DriveSyncTest`, `VoicePackTest`) |
+| `mobile/android/` | Kotlin (`com.armstrang.xueci`): `MainActivity.kt` (`xueci/native`), `SpeechEngine.kt`, `NeuralAsr.kt`, `AsrPack.kt`, `VoicePack.kt`, `ArtPack.kt`, `PackDownloads.kt`, `Listen.kt`, `TalkRecording.kt`, `TalkHypotheses.kt`, `OwnVoice.kt`, `DriveSync.kt`, `DriveRotation.kt`, `BackupFile.kt`, `BackupInbox.kt`, `Donate.kt`, `Reminder.kt`, `UiSound.kt`, `Haptics.kt`, `XueciWidget.kt`, `XueciStreakWidget.kt`, `XueciWordWidget.kt`; `assets/legacy.html` (progress move). Pure-JVM JUnit tests in `app/src/test/kotlin/com/armstrang/xueci/` (`XueciStreakWidgetTest`, `XueciWordWidgetTest`, `DriveSyncTest`, `VoicePackTest`) |
 | `mobile/test/` | 147 Dart test files (incl. `monkey_test`, `engine_trace_test`, `golden_core_test`, `srs_storage_audit_test`, `secret_test`, `contrast_test`, `screens_test`, `store_test`, `backup_test`, `i18n_test`, `talk_honesty_test`); Kotlin logic scripts in `mobile/test/drive/` and `mobile/test/talk/` (run by `tool/test_android_logic.sh`) |
 | `art/` | the icon (Josh, Dec 2026, concept H3: Huhu the tiger cub, 王 on its forehead, in a cream moon with a thin gold ring on seal red `#C63A2F`→`#A62822`; no night variant): `art/icon.html` (drawn by hand in 108 units, composition at 0.8 with the moon centred so it stays in the 66 dp circle), `python3 art/make_icons.py` (Playwright) writes the adaptive, legacy and themed icons (head and ears, eyes and 王 cut out) into `mobile/android`, the Play icon, the badge and `art/icon-preview.png` (look at it); the notification icon `drawable/ic_stat_xueci.xml` is Huhu's head with the eyes and 王 cut out |
 | `store/listing.md`, `docs/privacy/` | Play listing text; privacy policy (GitHub Pages) |
@@ -939,6 +939,15 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   finds the same clip through `clipFor`); `play` → false
   means speak with TTS. `Spk(text, voice: VoiceLine(...))` does that fallback; daily talk passes its lines (a line
   with an adaptive bridge in front stays TTS). Licence: `content/story/VOICE-LICENSE.md`, `assets/legal/licenses.txt`.
+- **Downloads sheet (27 Dec 2026, Josh's idea; `PackDownloads.kt`, `app/downloads.dart` `Downloads`, `ui/downloads.dart`, texts
+  `app/downloads_i18n.dart`):** a small button under Settings on Home (`DownloadBtn`, in `HomeSceneBox`; not on the beginners' Home), there
+  only while a Play pack or the phone's Mandarin voice (`voiceMissing` → `askTts`) is missing; Settings › Data keeps a row. States per pack
+  (`voice`, `art`, `asr`): here / none (this install cannot have it: not listed) / idle / wait / dl / fail, from `packStatus` and `packEv`.
+  **Play asks about mobile data only above 200 MB, and our packs are smaller**: so the app asks (`askD`), "wait for Wi-Fi" is kept in
+  SharedPreferences `packs` and starts on an unmetered network while the app is open, `artFetch` answers `wait` on a metered one, and
+  `asrPrepare` answers `none` there when the phone has a recognizer of its own (`PackLogic.holdModel`). Never fetch a pack over a metered
+  network without that yes. A pack that arrives calls `Downloads.onHere` (wireSheets). The APK outside Play has every pack inside, so real
+  downloads can only be tried from a Play internal test. `downloads_test` → `goldens/dl-*`.
 - **ABI splits & native libs (`XC_ABIS`, `packaging.jniLibs.excludes` in `build.gradle.kts`):** sideload/alpha APKs build
   `arm64-v8a` only (`XC_ABIS=arm64-v8a`); Play AABs build `arm64-v8a,armeabi-v7a` (before v2.0.6: estimated ~105 MB 2-ABI
   AAB, ~89 MB per-device Play download; since v2.0.6 the speech model is an on-demand pack outside that download, new
@@ -957,7 +966,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - `.github/workflows/flutter.yml` (every push to `main`, manual): assets → pub get → analyze →
   `tool/test_android_logic.sh` (`BackupInbox`, `DriveRotation`, `TalkHypotheses`) → Flutter tests → goldens (vs
   `goldens-ref`) → Kotlin/Gradle compile check + `:app:testDebugUnitTest` (JUnit 4: `XueciStreakWidgetTest`,
-  `XueciWordWidgetTest`, `DriveSyncTest`, `VoicePackTest`) → optional alpha APK. Logs/summary go to `ci-out/main`.
+  `XueciWordWidgetTest`, `DriveSyncTest`, `VoicePackTest`, `PackDownloadsTest`) → optional alpha APK. Logs/summary go to `ci-out/main`.
   `[no alpha]` = checks only (no APK/alpha); a run started by hand always publishes an alpha, so only when Josh says "build"; `[skip ci]` = skip CI (docs/store text only). All workflows pin Flutter
   **3.47.7**.
 - `.github/workflows/build-apk.yml`: official release (`vX.Y`, manual or `[release final X.Y]` on `main`): publishes

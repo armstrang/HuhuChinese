@@ -258,6 +258,13 @@ jobs:
       - name: Fetch offline speech runtime & models
         run: python3 mobile/tool/fetch_sherpa.py >> ci-out/assets.txt 2>&1
 
+      - name: Pictures (Huhu's own art, rendered into the art pack)
+        if: env.ALPHA_BUILD == 'true'
+        continue-on-error: true
+        run: |
+          pip install --quiet cairosvg pillow || true
+          python3 mobile/tool/make_art.py --render --soft || echo "::warning title=Pictures not rendered::The app shows the hanzi instead"
+
       # recorded voices: the chapter dialogues (release asset voice-pack-v8.zip) and the Latihan bicara lines
       # (shadow-pack-v2.zip), each SHA-256 checked; never fails the build, a missing pack leaves those lines to TTS
       - name: Fetch chapter dialogue voices (optional)

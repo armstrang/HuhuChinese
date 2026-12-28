@@ -18,6 +18,7 @@ import '../app/syllabus_i18n.dart';
 import '../app/laoshi_i18n.dart';
 import '../i18n/l10.dart';
 import 'backup_sheet.dart' show bkCloudLabel;
+import 'downloads.dart' show DownloadBtn;
 import 'calm_kit.dart' show QuietLink, CutBar, GroundZone, HuhuFace, TwoBtn;
 import 'flat.dart';
 import 'glass.dart';
@@ -270,8 +271,22 @@ class HomeSceneBox extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const HomeBar(),
-              if (bct) const Align(alignment: Alignment.centerRight, child: Padding(padding: EdgeInsets.only(top: 2), child: BctLevelSwitch())),
-              if (!bct && wrap != null) Padding(padding: const EdgeInsets.only(top: 2), child: WrapPill(wrap)),
+              // under Settings: what still has to be downloaded (gone once everything is there)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Align(
+                        alignment: bct ? Alignment.topRight : Alignment.topLeft,
+                        child: bct ? const BctLevelSwitch() : (wrap != null ? WrapPill(wrap) : const SizedBox.shrink()),
+                      ),
+                    ),
+                  ),
+                  const Rise(0, child: DownloadBtn()),
+                ],
+              ),
             ],
           ),
         ),

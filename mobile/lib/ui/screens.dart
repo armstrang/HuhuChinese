@@ -5,13 +5,16 @@ import '../app/speaking_i18n.dart' show SpeakingCopy;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
+import '../app/downloads.dart';
 import '../app/first_steps.dart';
+import '../app/voice_pack.dart';
 import '../app/huhu_tour.dart';
 import '../app/lesson.dart' show ReviewQueue;
 import '../app/native.dart';
 import '../i18n/l10.dart' show jsTruthy;
 import 'dart:async';
 
+import 'art_img.dart';
 import 'backup_sheet.dart' show openBackup, openBackupWithBytes;
 import 'bct_stats.dart';
 import 'bct_study.dart';
@@ -115,6 +118,11 @@ void wireSheets() {
   app.openSettings = openSettings;
   app.onTtsMissing = ttsTrouble;
   app.openBackupSheet = openBackup;
+  Downloads.I.onHere = (id) => switch (id) {
+    'voice' => unawaited(VoicePack.instance.prepare()),
+    'art' => unawaited(ArtStore.I.arrived()),
+    _ => unawaited(app.recheckSpeech()),
+  };
   app.openStreak = openStreak;
   app.openDonate = openDonate;
   wireRewards();
