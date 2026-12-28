@@ -968,17 +968,17 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   check it): a friend, classmate, flatmate or the manager is that cast member; a stranger (doctor, clerk, landlord…)
   is an unnamed role `role:<hanzi>:<m|f>` with a voice outside the cast (`make_voice.py ROLE_VOICES`), shown by its
   hanzi and no picture (`castLabel`/`roleName`, lesson.json `talks`, `Lesson.talkWhoFor`). Clips are **not in git**: made with `make_voice.py --gen` (sherpa-onnx, read back by the zipformer, see
-  its docstring), packed by `--zip` as `voice-pack-v8.zip`, which Josh
-  uploads to the pre-release `voice-packs` (a cloud session cannot upload a zip); to record only changed lines, rebuild the working
-  folders with `tool/voice_seed.py` first (steps: `HANDOVER.md` section 5). The Latihan bicara lines have their own pack, `shadow-pack-v2.zip`
+  its docstring). **All voices are one file, `huhu-voices-v1.zip`** (Josh, 28 Dec 2026: few files; six packs before), which he uploads to the
+  pre-release `voice-packs` (a cloud session cannot upload a zip). To record what changed: `tool/make_fix_voice.py` `--list`, `--gen`, `--zip`
+  (steps: `HANDOVER.md` section 5; a reading put right in `voice_reading.py` counts as a change). The Latihan bicara lines
   (`make_shadow_voice.py`, named by the line's `clip` in `content/shadow/shadow.json`, `<talk>-<nn>`), and the
-  simulations' listening part (HSK 1–6, BCT A and B) `mock-pack-v1.zip` (`make_mock_voice.py`, list in
+  simulations' listening part (HSK 1–6, BCT A and B) (`make_mock_voice.py`, list in
   `content/mock/clips.tsv`): a clip's name is a hash of its words (`VoicePack.paperClip`), so after editing a heard
-  line in `content/mock` run `make_mock_voice.py --list` (`paper_voice_test` fails until then) and the page is said by the
-  phone until the pack is made again. A page plays its clips only when it has all of them (`PaperScreen._play`); with
+  line in `content/mock` run `make_mock_voice.py --list` (`paper_voice_test` fails until then) and the page is silent
+  until the pack is made again. A page plays its clips only when it has all of them (`PaperScreen._play`); with
   the recordings a phone without a Mandarin voice gets the listening part too. The words are read by
   `tool/voice_reading.py`, not by Kokoro's own lexicon (it says 多长 zhǎng, 教汉语 jiào, 一下 yī xià): a character with
-  several readings that comes out wrong gets a line in `FIX` (the text's own pinyin: `READINGS`/`AROUND` in make_speak.py). A lesson line plays through
+  several readings that comes out wrong gets a line in `FIX` (a group in the pattern = the character meant; the text's own pinyin: `READINGS`/`AROUND` in make_speak.py). A lesson line plays through
   `sayLine(DLine)` / `DLine.voice` (never pass turn and part by hand: the closing line is turn 4 `zh`, a slot line needs
   its variant), a whole dialogue through `sayLines`. CI (`tool/fetch_voice_pack.sh`, SHA-256 of
   each zip checked; fails only with `VOICE_REQUIRED=1` in build-apk.yml) unpacks them into one folder
@@ -995,13 +995,11 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `playClip(name)` for a Latihan bicara line (`shadow_talk.dart` `_say`; a review-queue line `sh…` + line number
   finds the same clip through `clipFor`); `play` → false = no such clip. A line of the daily
   talk with an adaptive answer in front plays that answer's clip first (`VoiceLine.lead`). Licence: `content/story/VOICE-LICENSE.md`, `assets/legal/licenses.txt`.
-- **Speaking pages' voices (28 Dec 2026, `tool/make_speak_voice.py`, `speak-pack-v1.zip`, list `content/speak/clips.tsv`):** HSKK (all but
+- **Speaking pages' voices (28 Dec 2026, `tool/make_speak_voice.py`, list `content/speak/clips.tsv`):** HSKK (all but
   the texts read aloud), the BCT sentences, the clients of Bicara
   BCT (`talk/voice_lines.dart`, a man or a woman by `clientVoice`) and its model sentences. A clip is named after its words
   (`VoicePack.lineClip(zh, who:)`), and `speak()` in word_ui.dart plays it by itself when it is there. After editing such a line run
   `make_speak_voice.py --list` (`speak_voice_test` fails until then); it is silent until the pack is made again.
-- **Lines recorded again (`tool/make_fix_voice.py`, `fix-pack-v1.zip`, list `content/speak/fixes.tsv`, 28 Dec 2026):** a small pack that takes the place of clips
-  with a wrong reading; unpacked last. A reading put right in `voice_reading.py` (`FIX`; a group in a line's pattern = the character meant) = `--list`, `--gen`, `--zip`.
 - **The sound path wakes first (`AudioWake.kt`, 28 Dec 2026):** a speaker or Bluetooth that slept loses the first second of what is played,
   so every clip starts only when an unhearable track really runs. What plays by itself calls `Native.audioWake()` and waits 700 ms.
 - **The start must not look like progress (28 Dec 2026):** the reward check writes `{v: 1}` on a new phone, which once counted as progress and
