@@ -529,14 +529,25 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
+== Words read by people — Audio-CMN ==
+Audio-CMN (https://github.com/hugolpz/audio-cmn), 2015, Chen Wang, Yue Tan, Nicolas Vion,
+Hugo Pierre Lopez. Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/
+Most words are read by Yue Tan, single syllables by Chen Wang. Changes: the silence at both
+ends was cut, the loudness levelled and the sound encoded again (Ogg Opus). These clips stay
+under CC BY-SA 4.0: https://github.com/armstrang/HuhuChinese/releases/tag/voice-packs
+(word-pack-v1.zip, with content/speak/words.tsv saying which clips they are).
+
+
 == Dialogue and simulation voices — Kokoro-82M v1.1-zh (hexgrad), made with sherpa-onnx ==
 Model: Kokoro-82M v1.1-zh by hexgrad (https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh),
 Apache License 2.0. Its Mandarin training data was provided by LongMaoData.
 Run with sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx, model package
 kokoro-multi-lang-v1_1), Apache License 2.0.
 
-The voices of the chapter and BCT dialogues, of the speaking practice (Latihan bicara) and
-of the listening part of the HSK and BCT simulations were generated
+The voices of the chapter and BCT dialogues, of the speaking practice, of the listening part
+of the HSK and BCT simulations, of the grammar examples and the readings, and of the words
+that have no recording by a person (see Audio-CMN) were generated
 with this text-to-speech model, using its Mandarin speakers only. The app ships only the
 generated audio clips, not the model. The texts and the clips are Huhu Chinese's own work.
 

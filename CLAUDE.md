@@ -26,7 +26,7 @@ The app is **Flutter** (Dart, `mobile/`). Latest release: **v2.0.9** (18 Dec 202
 | `mobile/lib/app/` | `app.dart` (`App`: boot, language, theme, fx, realm helpers, reminder/rest sync, backup timing, widget, `memo`), `runner.dart` (Cards/Quiz/session/mock runs), `backup.dart` (XUECI1/XUECI0 codes), `native.dart` (method channel), `mastery.dart` |
 | `mobile/lib/ui/` | `shell.dart` (MaterialApp, background, tab bar, toasts, back), `home.dart`, `focus.dart` (capsule header, list, menus), `run_view.dart` (cards, questions, summary, mock), `stats.dart`, `soul.dart`, `realm.dart`, `tests.dart` (placement, tribulation, gate ceremony), `splash.dart` (the opening, `Rise`), `settings.dart`, `goal.dart`, `backup_sheet.dart`, `info.dart`, `share.dart`, `fx.dart`, look: `glass.dart`/`theme.dart`/`lens.dart`/`widgets.dart`/`icons.dart`/`sheet.dart`/`word_ui.dart`, `screens.dart` (screen hosts, `wireSheets()`) |
 | `mobile/tool/` | `make_assets.py` (needs `npm install --prefix mobile/tool acorn@8.15.0`): `assets/data` (core + per-language words, sealed `s0.bin`/`s-<lang>.bin`) and `assets/i18n`, plus `assets/data/speak.json` from `make_speak.py` (pinyin read from the word list: a fewest-words split, names, 一/不, erhua, apostrophes; keywords per band; it lists problems); refuses public text with a secret word. `make_fonts.py` (font subsets; re-run after new characters; sources in `fonts-src/`, not committed). `cloud_sdk.sh` (Flutter SDK for Claude's cloud sessions) |
-| `mobile/android/` | Kotlin (`com.armstrang.xueci`): `MainActivity.kt` (`xueci/native`), `SpeechEngine.kt`, `NeuralAsr.kt`, `AsrPack.kt`, `VoicePack.kt`, `ArtPack.kt`, `PackDownloads.kt`, `Listen.kt`, `TalkRecording.kt`, `TalkHypotheses.kt`, `OwnVoice.kt`, `DriveSync.kt`, `DriveRotation.kt`, `BackupFile.kt`, `BackupInbox.kt`, `Donate.kt`, `Reminder.kt`, `UiSound.kt`, `Haptics.kt`, `XueciWidget.kt`, `XueciStreakWidget.kt`, `XueciWordWidget.kt`; `assets/legacy.html` (progress move). Pure-JVM JUnit tests in `app/src/test/kotlin/com/armstrang/xueci/` (`XueciStreakWidgetTest`, `XueciWordWidgetTest`, `DriveSyncTest`, `VoicePackTest`) |
+| `mobile/android/` | Kotlin (`com.armstrang.xueci`): `MainActivity.kt` (`xueci/native`), `AudioWake.kt`, `NeuralAsr.kt`, `AsrPack.kt`, `VoicePack.kt`, `ArtPack.kt`, `PackDownloads.kt`, `Listen.kt`, `TalkRecording.kt`, `TalkHypotheses.kt`, `OwnVoice.kt`, `DriveSync.kt`, `DriveRotation.kt`, `BackupFile.kt`, `BackupInbox.kt`, `Donate.kt`, `Reminder.kt`, `UiSound.kt`, `Haptics.kt`, `XueciWidget.kt`, `XueciStreakWidget.kt`, `XueciWordWidget.kt`; `assets/legacy.html` (progress move). Pure-JVM JUnit tests in `app/src/test/kotlin/com/armstrang/xueci/` (`XueciStreakWidgetTest`, `XueciWordWidgetTest`, `DriveSyncTest`, `VoicePackTest`) |
 | `mobile/test/` | 147 Dart test files (incl. `monkey_test`, `engine_trace_test`, `golden_core_test`, `srs_storage_audit_test`, `secret_test`, `contrast_test`, `screens_test`, `store_test`, `backup_test`, `i18n_test`, `talk_honesty_test`); Kotlin logic scripts in `mobile/test/drive/` and `mobile/test/talk/` (run by `tool/test_android_logic.sh`) |
 | `art/` | the icon (Josh, Dec 2026, concept H3: Huhu the tiger cub, 王 on its forehead, in a cream moon with a thin gold ring on seal red `#C63A2F`→`#A62822`; no night variant): `art/icon.html` (drawn by hand in 108 units, composition at 0.8 with the moon centred so it stays in the 66 dp circle), `python3 art/make_icons.py` (Playwright) writes the adaptive, legacy and themed icons (head and ears, eyes and 王 cut out) into `mobile/android`, the Play icon, the badge and `art/icon-preview.png` (look at it); the notification icon `drawable/ic_stat_xueci.xml` is Huhu's head with the eyes and 王 cut out |
 | `store/listing.md`, `docs/privacy/` | Play listing text; privacy policy (GitHub Pages) |
@@ -143,8 +143,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     number only when it was measured (`sinceLast().recall` is already a percentage). A plan of three days = `note['lh']['cp']`.
   - A paper stands in its own world (`startPaper` sets HSK or BCT). A phone lying down: the Soul Sea's element and the city's building are a ground
     card at the top of the right half.
-  - `FloatTitle` is there or not there (56 scrolled), never half faded. A practice that needs the phone's Mandarin voice has the button
-    "Pasang suara Mandarin" (`dna.installVoice` → `askTts`), never a dead one.
+  - `FloatTitle` is there or not there (56 scrolled), never half faded.
   - **Swiping between tabs** (`stage.dart`): `_unswipe()` is the one way back to rest; `pagerPos` (−1 = nobody holds the pages) also moves the
     tab bar's lens. **Notes** (`ToastHost`): on the sky on Home and the Chapter Map, over the head in a round, under the title on other pages with
     a tab bar's room; a page pushed over the shell has a host of its own (`at:`). Tests: `audit_27des_test`.
@@ -464,7 +463,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   tests change the realm. Stages 初期/中期/后期/圆满 = progress <25/25–50/50–80/≥80 %, progress = (solid words + ½ × the
   placement estimate for the rest) ÷ the level's words. One test a week (placement or breakthrough); leaving after 10
   answers counts. Placement (v1.6, Josh: an exam, difficulty 9): 60 timed blind questions, "Don't know"/time out = wrong; HSK 1–3 choice (+ order at 3), HSK 4 typed pinyin, listen → meaning (6 options), cloze, order; HSK 5–6 typed pinyin + meaning (`pm`, both right); strict pass (`ptNeed`, ≥.85/.92 + ratio); `placement_sim_test` keeps an HSK 4–5 learner out of 渡劫. Sets the realm once (at most 渡劫; one retake
-  within 14 days). Breakthrough = 雷劫 tribulation: strikes 识 m ×5, 忆 p ×5, 听 l ×5 (skipped without TTS), 读 c ×5,
+  within 14 days). Breakthrough = 雷劫 tribulation: strikes 识 m ×5, 忆 p ×5, 听 l ×5 (skipped without the voices), 读 c ×5,
   语 wo ×5 (v1.6, sentences of the level's grammar first), 速 m ×8 timed; pass = every strike ≥70 % and total ≥ 75 % (80 % from HSK 5). Grade 道基: 完美 no mistake, 上品, 中品,
   下品; placement realms are 认定. Stability: a realm rests on the level below; fading (spaced answers <70 % or recall
   <0.6) makes it 境界不稳 until a 试炼稳固 (15 words, 80 %). Guidance (`advice()`), forecast, breakthrough chance.
@@ -533,16 +532,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `PaperScreen` (intro → section intro → pages → result with every question, script and translation; replays
   `paperPlays(L, short:)`: full = the official rule (每题听两次 HSK 1–3, 每题听一次 HSK 4–6; BCT（A） 2, （B） 1),
   short = practice (Josh, Dec 2026: HSK 1–3 free while the section has time, HSK 4 3×, HSK 5 2×, HSK 6 1×)).
-  **Recordings play as ONE native queue** (`App.sayScript` → `speakScript` → `SpeechEngine.scriptNow`: the first
-  line flushes, the rest and the silences are queued, 600 ms between turns, 2.6 s between questions; per line
-  voice, taken when queued; **pitch is never shifted** (Josh, alpha-69: a shifted voice sounded robotic, both 男 and
-  女); 男 = `App.otherVoice` (`hsk16_ui.tm`: `auto` = a second offline voice of the same locale with quality ≥ the main
-  one, `same` = one voice, or a picked offline voice; Settings › Suara pria di simulasi, `_ManVoiceList`, a pick plays
-  a two-voice line; never an online voice), 女 and 问 the main voice). Matching groups (`paperGroups`): a choice
-  given to another number moves there (`_answer`), one choice per item as in the bank. Never chain lines from Dart on done events again: every TTS event carries
-  `sid` (the caller's id) and `_onTtsEv` ends only its own utterance; a late done/stop of an earlier line used to end
-  the next one, whose QUEUE_FLUSH then cut the line still speaking (alpha-68: "amburadul"). HSKK prompts use it too.
-  `ttsNormalize` reads CA4108/G105, phone numbers and room numbers (房间是805, 楼1205) digit by digit, 1 = 幺.
+  **A page plays its clips one after another** (`VoicePack.playAll`: 600 ms between turns, 2.6 s between questions; every clip
+  answers for itself, so a late end never cuts the next). Matching groups (`paperGroups`): a choice
+  given to another number moves there (`_answer`), one choice per item as in the bank.
   **Computer-test layout** (Dec 2026, Josh's video of an HSK
   CBT mock, in XueCi style): a top bar with the answer sheet (`_TopBtn(I.grid)` → `_openSheet`: number cells ≥52 dp
   stretched to fill the row (5–12 columns), answered = tint + a small bar (not colour alone) / ★ flagged / current page,
@@ -615,18 +607,16 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   ALPHA_8 tinted by `@color/ww_han`; a plain card, white by day and night paper in dark mode (`values(-night)/colors.xml ww_*`);
   tone colours per syllable view (`setColorInt` day/night). A tap on the hanzi → `MainActivity` extra `xueci_word`
   → `Native.takeWord`/`openWord` → `App.openWidgetWord` (List at that level and unit, searching the hanzi).
-- **Voices as people (Josh, 23 Dec 2026)**: `app/tts_voices.dart` `ttsPeople` merges the offline and online copy of a voice and
-  names it Perempuan n / Laki-laki n / Suara n; `cce` = Laki-laki 1 = the default since 28 Dec 2026
-  (Josh: nicer to listen to; it was Laki-laki 2), then `ssa` = Perempuan 1 (Kotlin `SpeechEngineLogic.ownRank`; Josh did not like
-  `ccc`), a voice the learner picked stays. Simulations: 男 = `App.otherVoice` (auto = the first offline man, never a second
-  woman), 女 = `App.womanVoice` when the main voice is a man's. Full simulations and HSKK mocks read at Normal
-  (`ttsRates[1]`); clips follow the learner's speed (`VoicePack.speed`). A voice that fails sends an `error` event with
-  `state` → `App.onTtsMissing` or the `voiceFail` toast. Clips need media sound on (else "muted" → toast). Polyphones in
-  listening questions (39 single hanzi) stay as they are: Josh said no. Later notes about `auto` = "a second voice" are old.
-- **Mandarin voice (v1.4)**: `askTts` (word_ui.dart) asks to open the phone's voice settings when the voice is
-  missing, at the first speaker tap of each app start (`ttsAskedRun`), a toast after that; Settings › Study has a
-  Mandarin voice row (`Native.ttsNow`). There is no ask at start any more: a first start opens the welcome (not the goal
-  sheet); the old ask at the start is gone.
+- **No phone voice (Josh, 28 Dec 2026: "jadi tts kita eliminasi")**: the app says only what is recorded. `speak()` and `Spk` (word_ui.dart) ask
+  `VoicePack.find(text, pinyin:, who:)`: a sentence (`k-` hash), a dialogue line by its words, a word with its pinyin (`w-`, 长 zhǎng ≠ 长
+  cháng), one character's syllable (`s-zhang3`); nothing found = **no speaker button** (`app.canSay`). `ttsOK` / `canSpeak()` = the packs are
+  there. Always pass a word's pinyin. The examples of the word lists have no sound on purpose: the learner reads them, `Mic`/`PhraseMic`
+  stands there instead (never put a `Spk(d.z)` back). Heard sentences come from the grammar book (`App.sayable(level)`: shadowing, HSKK's
+  extra repeats). Lists: `content/speak/words.tsv` (words by people from Audio-CMN, CC BY-SA 4.0, the rest Kokoro) and `say.tsv` (grammar
+  examples, readings, lesson messages, 你's answers, parts of a dictation), both from `tool/make_say_voice.py`; `say_voice_test` holds them
+  against the content, so a new sentence that is heard needs `--list` and a new pack. Tests: `Native.I.ttsTest = 'ready'` = a phone with
+  every pack (`VoicePack.testHas`, flutter_test_config.dart). Settings keeps only the speed (`ttsRate`; ui keys `tv`, `tm` are read no more).
+- **The readings of HSK 4–6** stand over their questions (`StoryDoc`, `readingClaim`, 28 Dec 2026): before, 懂 asked about a text nobody had seen.
 - **护法 donations** (Josh: no ads; honest, never guilt or urgency): the coin next to Settings on Home opens
   `donate.dart` (three tiers 一杯茶/一碗面/一桌宴 = Play one-time consumables `dukung_teh`/`dukung_makan`/`dukung_traktir`,
   prices from Play). Google Play Billing 8 in `Donate.kt` (method channel `donProducts`/`donBuy`; purchases are consumed at
@@ -654,8 +644,6 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   (paper level ≤ 2), the 对/错 seal's caption (`zhOk`/`zhNg`), the stage on Home's realm line and `app.stageName` in the
   realm sheet. The placement test's type-the-pinyin hanzi are plain ink (tone colours would give the answer away).
 - **Easter egg**: seven taps on the Settings title → a seal stamps 天外有天 (封 before the gate, 开 after).
-- Pronunciation uses the phone's TTS (zh-CN, rate 0.9); polyphonic characters are guessed by the engine. A missing
-  voice opens a short install guide (`openTtsGuide`).
 - **Speaking** (`app/speech.dart`): the app listens itself through `SpeechRecognizer` (`Listen.kt`, `Native.listenIn`,
   events `listenEv`: rms/partial; RECORD_AUDIO asked once, Josh Oct 2026: no Google pop-up); `RecognizerIntent`
   (`Native.listen`, its own window) only when the phone can't listen inside apps. Each target hanzi is aligned with what was heard: same hanzi or same syllable+tone
@@ -799,7 +787,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   v10.5 (content v2, Dec 2026; content dbdedfd, mockup v8's items): three **picture items** from the lesson files'
   `pickpic:`, `notice:`/`nbody:`/`nq:` and `picbuild:` (format in `docs/bab-hidup.md`; `make_lesson.py` checks them and
   adds each heard line's translation and clip). **Dengar & pilih gambar** (`QKind.picHear`, 识, after the find in the
-  picture: a dialogue line heard, its voice clip first (`lessonSay(clip:)`), then TTS; three word pictures with their
+  picture: a dialogue line heard, its voice clip (`lessonSay(clip:)`); three word pictures with their
   hanzi (`PicChoices`, `ArtImg.han`, the hanzi alone when the pack is missing); HSK 1–3 up to 2, HSK 4–6 one; none
   without a voice; the line and its meaning show after the pick). **Baca email / pengumuman** (`QKind.notice`, 懂,
   HSK 4–6: `NoticeDoc` prints the block's notice with the paper pages' `PaperDoc`, email with 发件人/主题, a notice
@@ -876,8 +864,6 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **Offline speech recognition (`mobile/tool/fetch_sherpa.py`, `AsrPack.kt`, `NeuralAsr.kt`, since v2.0.6):** downloads
   `sherpa-onnx-2.0.3.aar` (~50 MB) and `sherpa-onnx-streaming-zipformer-multi-zh-hans-int8-2023-12-13` (14,000-hour
   multi-domain Mandarin Zipformer2 int8, 72.8 MB raw — Apache-2.0; notices in `mobile/assets/legal/licenses.txt`).
-  Bundled `vits-icefall-zh-aishell3` TTS was removed (robotic); TTS uses the phone's system voice (`SpeechEngine.kt`,
-  offline-first `zh-CN`/`Hans`, then network system voice / `zh-TW`/`zh-SG` fallback, no forced startup download popup).
   `fetch_sherpa.py` writes the four model files (encoder, decoder, joiner, `tokens.txt`) as plain files into
   `mobile/android/asr_pack/src/main/assets/sherpa/asr/` (gitignored, never committed; cached in CI with
   `actions/cache` keyed on `hashFiles('mobile/tool/fetch_sherpa.py')`). No `.tar.xz`, no unpacking on the phone, no
@@ -912,7 +898,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   Kokoro v1.1-zh clips ("versi 2", Josh 11 Dec 2026) for every line of the HSK 1–6 chapter dialogues (`h1-01`…`h6-40`
   in `content/speak/daily_talk.json`) and, since voice-pack-v8, the BCT modules' (`ba-`/`bb-`; who speaks = `bctTalkWho`, held against voices.tsv by `voice_pack_test`): `<talkId>-<turn>-zh[-<variant>].webm` for the other
   person's lines and `<talkId>-<turn>-re<k>.webm` for their answer to the learner's k-th role-play pick (`pick` lines);
-  你's own lines (`ex`) get no clip since voice-pack-v2 (phone TTS or the learner's own recording); turn 4 = the
+  你's own lines (`ex`) have theirs in say-pack (or the learner's own recording); turn 4 = the
   closing line; a `{slot}` line has one clip per variant, `DailySession.variantIx`), Opus mono 16 kbps WebM (24 up to v7). Who speaks:
   `content/story/voices.tsv` (`make_voice.py --map` rules, `--check` and `test/voice_pack_test.dart`
   check it): a friend, classmate, flatmate or the manager is that cast member; a stranger (doctor, clerk, landlord…)
@@ -940,14 +926,13 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   pack, `tool/make_voice_stale.py --base <commit> --pack <zip>` lists the clips to skip (used for v6, retired with v7:
   see its docstring). Dart: `VoicePack.instance.has/play/stop` (+ `variant`, `slow` = time-stretch, never pitch),
   `playClip(name)` for a Latihan bicara line (`shadow_talk.dart` `_say`; a review-queue line `sh…` + line number
-  finds the same clip through `clipFor`); `play` → false
-  means speak with TTS. `Spk(text, voice: VoiceLine(...))` does that fallback; daily talk passes its lines (a line
-  with an adaptive bridge in front stays TTS). Licence: `content/story/VOICE-LICENSE.md`, `assets/legal/licenses.txt`.
+  finds the same clip through `clipFor`); `play` → false = no such clip. A line of the daily
+  talk with an adaptive answer in front plays that answer's clip first (`VoiceLine.lead`). Licence: `content/story/VOICE-LICENSE.md`, `assets/legal/licenses.txt`.
 - **Speaking pages' voices (28 Dec 2026, `tool/make_speak_voice.py`, `speak-pack-v1.zip`, list `content/speak/clips.tsv`):** HSKK (all but
-  the texts read aloud and the word-list repeats `x`, about 3,300 sentences left to the phone), the BCT sentences, the clients of Bicara
+  the texts read aloud), the BCT sentences, the clients of Bicara
   BCT (`talk/voice_lines.dart`, a man or a woman by `clientVoice`) and its model sentences. A clip is named after its words
   (`VoicePack.lineClip(zh, who:)`), and `speak()` in word_ui.dart plays it by itself when it is there. After editing such a line run
-  `make_speak_voice.py --list` (`speak_voice_test` fails until then); it is said by the phone until the pack is made again.
+  `make_speak_voice.py --list` (`speak_voice_test` fails until then); it is silent until the pack is made again.
 - **The sound path wakes first (`AudioWake.kt`, 28 Dec 2026):** a speaker or Bluetooth that slept loses the first second of what is played,
   so every clip starts only when an unhearable track really runs. What plays by itself calls `Native.audioWake()` and waits 700 ms.
 - **The start must not look like progress (28 Dec 2026):** the reward check writes `{v: 1}` on a new phone, which once counted as progress and
@@ -955,8 +940,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `App.liveInTests` runs a test with those start checks on.
 - **Downloads sheet (27 Dec 2026, Josh's idea; `PackDownloads.kt`, `app/downloads.dart` `Downloads`, `ui/downloads.dart`, texts
   `app/downloads_i18n.dart`):** a small button under Settings on Home (`DownloadBtn`, in `HomeSceneBox`; not on the beginners' Home), there
-  only while the speech model or the phone's Mandarin voice (`voiceMissing` → `askTts`) is missing; Settings › Data keeps a row. States per pack
-  (`asr` alone since 28 Dec 2026: Josh wants only the speech model and the phone's voice there): here / none (this install cannot have it: not listed) / idle / wait / dl / fail, from `packStatus` and `packEv`.
+  only while the speech model is missing; Settings › Data keeps a row. States per pack
+  (`asr` alone since 28 Dec 2026): here / none (this install cannot have it: not listed) / idle / wait / dl / fail, from `packStatus` and `packEv`.
   **Play asks about mobile data only above 200 MB, and our pack is smaller**: so the app asks (`askD`), "wait for Wi-Fi" is kept in
   SharedPreferences `packs` and starts on an unmetered network while the app is open, and
   `asrPrepare` answers `none` there when the phone has a recognizer of its own (`PackLogic.holdModel`). Never fetch a pack over a metered
@@ -969,9 +954,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `x86_64`) into `ndk.abiFilters`, `build.gradle.kts` also enforces `packaging.jniLibs.excludes` for every ABI outside
   `targetAbis` and excludes unused `libsherpa-onnx-c-api.so` and `libsherpa-onnx-cxx-api.so` (`libsherpa-onnx-jni.so`
   only needs `libonnxruntime.so` + Android system libs, verified by `readelf -d` in `flutter.yml`).
-- **Speech & ASR source order (`MainActivity.kt`):** TTS uses phone system `SpeechEngine` directly (no bundled robotic
-  TTS); ASR runs bundled offline `NeuralAsr` first on-device (with DC-blocking, soft gain normalization, silence padding,
-  and dual hotword/raw decoding for Bicara BCT), falling back to Android `Listen` (`SpeechRecognizer`) only if needed.
+- **Speech recognition order (`MainActivity.kt`):** the bundled offline `NeuralAsr` first (with DC-blocking, soft gain normalization, silence
+  padding, and dual hotword/raw decoding for Bicara BCT), Android `Listen` (`SpeechRecognizer`) only if needed.
 
 ## CI
 

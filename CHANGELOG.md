@@ -13,12 +13,14 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - New widgets in the same look, and new pictures to share of your realm and of your week, month or year.
 
 ### New to Mandarin
-- Huhu welcomes you with one question, in the language you pick, and two minutes later you can say hello. Six small lessons follow: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They need no microphone and no Mandarin voice on your phone.
+- Huhu welcomes you with one question, in the language you pick, and two minutes later you can say hello. Six small lessons follow: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They need no microphone.
 - Home starts with one button and opens fully after Chapter 1. If you have studied before, pick your level, take the test or get your old progress back.
 
-### Downloads
-- The story pictures and all recorded voices come with the app itself. The first chapter is complete right away, also without internet.
-- On Google Play one thing is still a download of its own: the speech scoring. A small button under Settings on Home shows it with its size. Get it, watch the progress or cancel. The same place helps you install a Mandarin voice when your phone has none, and the button goes away once you have both.
+### Voices and downloads
+- Every word now has a recording: most are read by people, the newer ones by a generated voice. So do the grammar book's examples, the readings, the conversations and the simulations. All of it, with the story pictures, comes with the app and works without internet, and you no longer need to install a Mandarin voice on your phone.
+- Characters with two readings are said the way their pinyin says: 长 is *cháng* or *zhǎng*, not a guess.
+- The example sentences of the word list are yours to read: tap the microphone and the app tells you how it went.
+- On Google Play one thing is still a download of its own: the speech scoring. A small button under Settings on Home shows it with its size. Get it, watch the progress or cancel. The button goes away once you have it.
 - Mobile data is not spent without asking. The app tells you the size first, and you can wait for Wi-Fi instead. The speech scoring used to come over mobile data by itself; now it does so only when your phone has no speech recognizer of its own.
 
 ### Lessons and the Chapter Map
@@ -36,20 +38,20 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Quiz: a new Mixed kind asks each word the way you need it most, and a round can have up to 100 questions. After a right answer the next one comes by itself; Settings has a switch to turn that off.
 - Questions fill the screen, with bigger answers within reach of your thumb, and only one of the choices is ever right.
 - Grammar: HSK is one book of 461 patterns, and BCT has a page of its own. The YCT list is gone, since all its patterns are in HSK. Your progress stays as it was.
-- The Mandarin voices have clear names, Female and Male, and the app now starts with Male 1. A voice you picked yourself stays. A full simulation is always read at normal speed, as in the exam.
+- The choice of a Mandarin voice is gone from Settings, since the app has its own recordings. You still set how fast they play. A full simulation is always read at normal speed, as in the exam.
 - Leaving a round, a test or a talk in the middle asks first.
 
 ### Simulations
 - The listening part of the HSK and BCT simulations is now recorded: a man and a woman talk, a third voice asks. HSK 1 is slow, HSK 6 runs at a natural pace, and it sounds the same on every phone.
 - The pictures in the HSK, BCT and HSKK simulations are small scenes in full colour, larger and easier to tell apart. All six choices fit on one screen.
 - Leave a simulation and go on with it later: your answers, your place and the time left are kept, also when the phone closes the app. A call or the screen going off stops the clock. The last ones stay on your phone, and a tap in the history opens every question again.
-- The short simulation is really short now, about half an hour, and a phone without a Mandarin voice gets a paper without listening instead of a zero for it.
+- The short simulation is really short now, about half an hour.
 - Essays at HSK 5, HSK 6 and BCT B are marked in steps, for the words you used, the length and the number of different sentences, instead of all or nothing.
 - Up to HSK 3 and in BCT A each part is explained in your language beside the Chinese. Every question can have a star, and you are told what is still open before a section ends.
 - Simulations fit a phone on its side, a small phone and very large text: the question stays in view while you type, and the gaps in a text are answered in the text itself. TalkBack reads the sentences and says what the pictures show.
 
 ### Speaking
-- HSKK, the BCT sentences to shadow and the clients you talk to in BCT now have recorded voices, a man or a woman. The HSKK mock test no longer needs a Mandarin voice on your phone.
+- HSKK, the BCT sentences to shadow and the clients you talk to in BCT now have recorded voices, a man or a woman.
 - The speaking pages start with a plain button that says what will happen: listen, look or read first, then speak. The microphone shows up only where it listens to you. The sentence that stood under the task kinds is gone, since it was not the task you were about to get.
 
 ### Huhu Laoshi
@@ -69,6 +71,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Lessons let the phone's voice read more than 300 lines that had a recording, the last line of every dialogue among them. The recordings play now, also when you play a whole dialogue.
 - On a chapter's Dialogue tab every line could play the first line's recording. When a voice cannot speak, the app now tells you.
 - The first recording of a simulation lost its opening words when it played by itself.
+- In HSK 4–6 lessons the questions about the reading came without the reading. It stands over them now, and you can listen to it.
 - The HSKK mock test stood still when you tapped leave and then stayed. In a timed test the question is hidden while you are asked.
 - The five skill bars in the Soul Sea and the BCT statistics were always empty, and the look back at a month or a year left out its last days.
 - A swipe between the tabs that ended where it began could leave the page standing still.

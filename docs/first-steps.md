@@ -28,11 +28,11 @@ uses the app sees the welcome or the small Home.
 ## The sounds
 
 `mobile/assets/first/*.webm` come with the app itself (≈110 KB), so the first lesson speaks from the first second, on Play
-too (where the big voice packs are downloaded later) and on phones without a Mandarin voice. Made by
+too. Made by
 `python3 mobile/tool/make_first_voice.py --tts <kokoro> --asr <zipformer>`: a phrase is spoken by the same voice as 刘晓露's
 lines and read back by the recogniser; a single syllable gets the textbook curve of its tone (55, 35, 214, 51), because a
 synthetic voice blurs the tone of a lone syllable and here the tone is the lesson. Played by `firstSay` → `VoicePack.kt`
-(`first-<name>`); when that fails, the phone's voice says it.
+(`first-<name>`).
 
 ## Marks
 

@@ -119,10 +119,14 @@ Commit conventions:
     `7defcc6468287db2f89958cd6d40c47189d32ecdd09276a5ecb2c64b63dbe1c4`
 - Release `v2.0.7` keeps the older zips (`voice-pack-v6`, `voice-pack-v7`, `shadow-pack-v1`): builds of older commits need them. Keep
   `voice-packs` a **pre-release**, or it shows as the latest version in place of the APK.
-- **Still said by the phone's voice, on purpose:** the learner's own lines (你, `ex`), HSKK prompts, the words of lists and cards, and any line without a clip.
+- **Three more packs (28 Dec 2026), Ogg Opus** (`content/speak/{clips,words,say}.tsv` list them): `speak-pack-v1.zip` (HSKK and BCT speaking, 2,231
+  clips), `word-pack-v1.zip` (every word and syllable; people from Audio-CMN, CC BY-SA 4.0, else Kokoro) and `say-pack-v1.zip` (grammar
+  examples, readings, lesson messages, 你's answers, dictation parts, 12 kbps). Their hashes are in `fetch_voice_pack.sh`.
+- **The phone's own voice is gone** (Josh, 28 Dec 2026): a line without a clip is silent and has no speaker. Alphas built before Josh uploads the
+  packs have no sound for words.
 - **When a spoken line changes:**
   1. `content/mock`: run `make_assets.py`, then `make_mock_voice.py --list` (`paper_voice_test` fails until then). A clip's name is a hash of its
-     words, so an old recording can never be heard under a new line; that page uses the phone's voice until the pack is made again.
+     words, so an old recording can never be heard under a new line; that line is silent until the pack is made again.
   2. `content/speak`, `content/lesson` (`pick:` lines), `content/shadow`: clips are named by **place**, so the old recording **would play under
      the new words**. Make the pack again in the same change, or skip the old clips with `make_voice_stale.py` (read its docstring;
      it covers the chapter dialogues only).
@@ -137,11 +141,11 @@ Commit conventions:
 - Wrong readings are fixed in `mobile/tool/voice_reading.py` (`FIX`: 多长 cháng, 教汉语 jiāo, 一下 yí xià…), an unclear line in the tool that makes it
   (`SAY_AS` in `make_voice.py`, `SAID_BY` / `PAIR_OF` in `make_mock_voice.py`). Checked by a recogniser, **not yet by ear or on a phone**; five
   clips keep a faint extra sound at the end (h2-10-4-zh, sh1-06-03, sh1-12-05, sh3-17-04, x-faa69b7a).
-- **Downloads sheet (27 Dec 2026):** Home's small button and Settings › Downloads list the speech model (the only Play pack left) and the phone's voice; the app
+- **Downloads sheet (27 Dec 2026):** Home's small button and Settings › Downloads list the speech model, the only Play pack left; the app
   itself asks before mobile data (Play does that only above 200 MB). Not yet tried from a Play install: see `CLAUDE.md`, *Downloads sheet*.
 - **Delivery (Josh, 28 Dec 2026):** pictures and recorded voices are inside the app, in the Play bundle too; only `:asr_pack` is a Play download.
   It shows a progress toast, and on metered data waits when the phone has its own recognizer.
-- Alpha builds without the pack fall back to TTS; official releases (`VOICE_REQUIRED=1`) fail without it.
+- Alpha builds without a pack are silent there; official releases (`VOICE_REQUIRED=1`) fail without it.
 - Offline ASR (`sherpa-onnx` Zipformer2 int8, fetched by `mobile/tool/fetch_sherpa.py`) is delivered as `:asr_pack`
   on-demand in Play bundles (`XC_PLAY=1`) and bundled in sideload/alpha APKs.
 

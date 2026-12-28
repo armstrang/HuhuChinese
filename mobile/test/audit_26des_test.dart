@@ -1,5 +1,7 @@
 // The deep audit of 26 Dec 2026: the HSKK mock goes on after "stay", a paused test hides its question, Laoshi counts only
 // what can be shown.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
@@ -37,10 +39,14 @@ void main() {
     Native.I.ttsTest = 'ready';
     app.ttsTest = true;
     var spoken = 0, listened = 0;
+    var playing = Completer<bool>()..complete(true);
     Native.callTest = (m, a) async {
-      if (m == 'voicePlay') spoken++;
       if (m == 'listenStart') listened++;
-      return switch (m) { 'voicePlay' => true, _ => null };
+      if (m == 'stopSpeaking' && !playing.isCompleted) playing.complete(true);
+      if (m != 'voicePlay') return null;
+      // it is heard until the test lets it end, or it is stopped
+      spoken++;
+      return (playing = Completer<bool>()).future;
     };
     await t.runAsync(() => app.loadSpk());
     await open(t, _phone, 1, () => app.startHk(1, mock: true));
@@ -59,7 +65,7 @@ void main() {
     expect(testHidden.value, isFalse);
     expect(spoken, 2, reason: 'the cut-off question is read again');
     expect(listened, 0);
-    Native.I.ttsEv?.call({'t': 'done', 'sid': app.activeTts.value});
+    playing.complete(true);
     await steps(t, 30);
     expect(listened, greaterThan(0), reason: 'then the learner speaks');
     Native.off = true;

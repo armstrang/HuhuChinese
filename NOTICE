@@ -4,10 +4,17 @@ Copyright 2026 Armstrang
 This product includes third-party software and data. Full licence texts are in
 mobile/assets/legal/licenses.txt, which the app shows under About → Licences.
 
+Words read by people
+  Most word and syllable recordings (word-pack-v1.zip) are from Audio-CMN
+  https://github.com/hugolpz/audio-cmn, 2015, Chen Wang, Yue Tan, Nicolas Vion,
+  Hugo Pierre Lopez, licensed under CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/); cut, levelled and encoded
+  again, and shared under the same licence. content/speak/words.tsv lists them
+  (column src: h: and s:).
+
 Dialogue, speaking practice and simulation voices
-  The recorded voices of the chapter and BCT dialogues, of the speaking practice
-  and of the simulations' listening part (Play asset pack :voice_pack,
-  voice-pack-v8.zip, shadow-pack-v2.zip and mock-pack-v1.zip) were generated with:
+  All other recorded voices (voice-pack-v8.zip, shadow-pack-v2.zip, mock-pack-v1.zip,
+  speak-pack-v1.zip, say-pack-v1.zip and the remaining words) were generated with:
   - Kokoro-82M v1.1-zh by hexgrad
     https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
     Licensed under the Apache License, Version 2.0.
