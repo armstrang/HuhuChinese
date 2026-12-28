@@ -312,7 +312,7 @@ DIGITS = '零幺二三四五六七八九'
 
 
 # a short line that comes out clear only with other marks
-SAY_AS = {'寄信': '寄信。', '妈妈，我很好，你呢？': '妈妈。我很好。你呢？'}
+SAY_AS = {'寄信': '寄信。', '妈妈，我很好，你呢？': '妈妈。我很好。你呢？', '小树越长越高。': '，小树越长越高。'}
 
 
 def two(n):

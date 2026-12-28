@@ -43,6 +43,27 @@ void main() {
       '我记得了。': 'Wǒ jìde le.',
       '人多得不得了。': 'Rén duō de bùdéliǎo.',
     };
+    // (28 Dec 2026: read wrong here while the recording had them right)
+    const parts = {
+      '星期一下午开会。': 'yī xiàwǔ',
+      '第一道菜要先放。': 'yī dào',
+      '一是设备不够。': 'Yī shì',
+      '这块地是水泥地，很硬。': 'dì, hěn',
+      '最大的困难是找地。': 'zhǎo dì',
+      '根据剩下的水量来判断。': 'liàng',
+      '与周围的环境融为一体。': 'wéi yìtǐ',
+      '产品都是为年轻人设计的。': 'wèi niánqīng',
+      '片子播出以后很受欢迎。': 'Piān',
+      '血糖升高了。': 'xuè táng',
+      '他们没完没了地吵。': 'liǎo de',
+      '列车经过济南。': 'Jǐ',
+      '有一场大型展览。': 'chǎng dà',
+      '昨天下了一场大雨。': 'cháng dà',
+      '在国外待久了。': 'dāi',
+      '项目没收尾呢。': 'méi shōu',
+      '包放在桌上无人看管。': 'kān',
+    };
+    parts.forEach((zh, py) => expect(lex.pinyinOf(zh).toLowerCase(), contains(py.toLowerCase()), reason: zh));
     want.forEach((zh, py) => expect(lex.pinyinOf(zh), py, reason: zh));
     expect(lex.pinyinOfPieces(['不', '去']), ['bú', 'qù']);
     expect(lex.pieces('她是艾娜，我们是同学。').any((p) => p == '娜'), isFalse);

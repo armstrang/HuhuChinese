@@ -1000,6 +1000,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   BCT (`talk/voice_lines.dart`, a man or a woman by `clientVoice`) and its model sentences. A clip is named after its words
   (`VoicePack.lineClip(zh, who:)`), and `speak()` in word_ui.dart plays it by itself when it is there. After editing such a line run
   `make_speak_voice.py --list` (`speak_voice_test` fails until then); it is silent until the pack is made again.
+- **Lines recorded again (`tool/make_fix_voice.py`, `fix-pack-v1.zip`, list `content/speak/fixes.tsv`, 28 Dec 2026):** a small pack that takes the place of clips
+  with a wrong reading; unpacked last. A reading put right in `voice_reading.py` (`FIX`; a group in a line's pattern = the character meant) = `--list`, `--gen`, `--zip`.
 - **The sound path wakes first (`AudioWake.kt`, 28 Dec 2026):** a speaker or Bluetooth that slept loses the first second of what is played,
   so every clip starts only when an unhearable track really runs. What plays by itself calls `Native.audioWake()` and waits 700 ms.
 - **The start must not look like progress (28 Dec 2026):** the reward check writes `{v: 1}` on a new phone, which once counted as progress and

@@ -6,6 +6,8 @@
 #   mock-pack-v1.zip    the simulations' listening part (mobile/tool/make_mock_voice.py), clips x-<hash of the line>
 #   speak-pack-v1.zip   HSKK and BCT speaking (mobile/tool/make_speak_voice.py), clips k-<hash of the sentence>
 #   word-pack-v1.zip, say-pack-v1.zip   every word and syllable; grammar, readings, lessons (mobile/tool/make_say_voice.py)
+#   fix-pack-v1.zip     lines recorded again after the packs were made (mobile/tool/make_fix_voice.py): unpacked last, over
+#                       the clips of the same name
 # All go into the one folder (clips side by side, index.json = all the lists), so the APK carries them in its assets
 # and the Play bundle in its base (VoicePack.kt). Every zip must match its SHA-256 below,
 # so a replaced asset never reaches an APK unnoticed. A new pack = a new asset name and a new hash here, same commit.
@@ -74,7 +76,7 @@ import json, os, shutil, sys
 tmp, dest, required = sys.argv[1], sys.argv[2], sys.argv[3] == '1'
 names = []
 os.makedirs(os.path.join(dest, 'clips'))
-for pack in sorted(os.listdir(tmp)):
+for pack in sorted(os.listdir(tmp), key=lambda p: (p.startswith('fix-'), p)):
     src = os.path.join(tmp, pack)
     if not os.path.isdir(src):
         continue
@@ -83,6 +85,13 @@ for pack in sorted(os.listdir(tmp)):
     if set(listed) != set(files):
         print(f'::{"error" if required else "warning"} title=Voices::{pack}: index.json and clips/ differ')
         sys.exit(1)
+    if pack.startswith('fix-'):  # these take the place of what is there
+        for n in listed:
+            for ext in ('webm', 'ogg'):
+                old = os.path.join(dest, 'clips', f'{n}.{ext}')
+                if os.path.exists(old):
+                    os.remove(old)
+        names = [n for n in names if n not in set(listed)]
     for n in listed:
         shutil.move(os.path.join(src, 'clips', files[n]), os.path.join(dest, 'clips', files[n]))
     names += listed

@@ -736,7 +736,7 @@ en: 把 for "make someone…": 这件事把我累坏了 is this wore me out.
 th: 把 แบบ "ทำให้…" 这件事把我累坏了 คือเรื่องนี้ทำให้ฉันเหนื่อยแทบตาย
 vi: 把 nghĩa "làm cho…": 这件事把我累坏了 là việc này làm tôi mệt rã rời.
 ex: 这件事把我急坏了。 | Zhè jiàn shì bǎ wǒ jíhuài le. | Urusan ini membuatku cemas setengah mati. | This had me worried sick. | เรื่องนี้ทำให้ฉันร้อนใจแทบแย่ | Chuyện này làm tôi sốt ruột muốn chết.
-e: @d [1 这 场 雨] [2 把] [3 我们] [4 淋] [5 得 全身 都 湿 了] 。 | Zhè chǎng yǔ bǎ wǒmen lín de quánshēn dōu shī le. | Hujan ini membuat kami basah kuyup. | The rain soaked us through. | ฝนห่านี้ทำให้พวกเราเปียกไปทั้งตัว | Cơn mưa này làm chúng tôi ướt hết cả người.
+e: @d [1 这 场 雨] [2 把] [3 我们] [4 淋] [5 得 全身 都 湿 了] 。 | Zhè cháng yǔ bǎ wǒmen lín de quánshēn dōu shī le. | Hujan ini membuat kami basah kuyup. | The rain soaked us through. | ฝนห่านี้ทำให้พวกเราเปียกไปทั้งตัว | Cơn mưa này làm chúng tôi ướt hết cả người.
 e: @d [1 孩子 的 哭 声] [2 把] [3 我] [4 吵] [5 醒 了] 。 | Háizi de kūshēng bǎ wǒ chǎo xǐng le. | Tangisan anak itu membangunkanku. | The child's crying woke me up. | เสียงร้องไห้ของเด็กปลุกฉันตื่น | Tiếng khóc của đứa bé làm tôi tỉnh giấc.
 e: @d [1 今天 的 工作] [2 把] [3 我] [4 累] [5 坏 了] 。 | Jīntiān de gōngzuò bǎ wǒ lèi huài le. | Pekerjaan hari ini membuatku kelelahan. | Today's work wore me out. | งานวันนี้ทำให้ฉันเหนื่อยแย่ | Công việc hôm nay làm tôi mệt rã rời.
 e: @s [1 这 道 题] [2 把] [3 全 班 同学] [4 难] [5 住 了] 。 | Zhè dào tí bǎ quánbān tóngxué nán zhù le. | Soal ini membuat seluruh kelas kebingungan. | This problem stumped the whole class. | โจทย์ข้อนี้ทำให้เพื่อนทั้งห้องไปไม่เป็น | Câu này làm cả lớp bí.

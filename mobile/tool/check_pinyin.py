@@ -27,6 +27,9 @@ SYL = re.compile(r"(?:[bpmfdtnlgkhjqxrzcsyw]|[zcs]h)?(?:iang|iong|uang|ang|eng|i
 MORE = {'儿': 'r', '嗯': 'ǹg ńg en', '露': 'lù lòu', '不': 'bú bu bù', '一': 'yí yì yi yī yāo', '〇': 'líng', '谁': 'shéi shuí', '识': 'zhì', '校': 'jiào', '爪': 'zhǎo zhuǎ',
         '厦': 'xià shà'}
 RULES = r'''
+[一两三](场)(?:大型|展|招聘|比赛|演出|电影) chǎng
+这(场)[雨雪病] cháng
+五(一)(?=是|假|劳动|期间) yī
 班(长) zhǎng
 (长)大 zhǎng
 (?<!大)(都)会(?!市) dōu

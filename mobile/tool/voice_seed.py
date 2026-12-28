@@ -49,6 +49,7 @@ def main():
             rows = json.loads(subprocess.check_output([sys.executable, '-c', DUMP, wt], cwd=wt))
         finally:
             subprocess.call(['git', 'worktree', 'remove', '--force', wt], cwd=ROOT)
+    fixes = [f for f in os.listdir(a.zips) if f.startswith('fix-pack-')]  # recorded again after the packs: over them
     for d, start in PACKS.items():
         found = [f for f in os.listdir(a.zips) if f.startswith(start) and f.endswith('.zip')]
         if len(found) != 1:
@@ -61,6 +62,17 @@ def main():
             for n in names:
                 with open(os.path.join(out, os.path.basename(files[n])), 'wb') as f:
                     f.write(z.read(files[n]))
+        for f in fixes:
+            with zipfile.ZipFile(os.path.join(a.zips, f)) as z:
+                for m in z.namelist():
+                    n = m[6:].rsplit('.', 1)[0]
+                    if m.startswith('clips/') and n in {r[0] for r in rows[d]}:
+                        with open(os.path.join(out, os.path.basename(m)), 'wb') as w:
+                            w.write(z.read(m))
+                        files[n] = m
+                        names = [*names, n] if n not in names else names
+        # (a word whose reading changed since has a clip of another name)
+        names = [n for n in names if d != 'wd' or n in {r[0] for r in rows[d]}]
         lines = {n: {'text': t, 'voice': w, 'ser': 0, 'cer': 0, 'take': 0} for n, t, w in rows[d]}
         missing = [n for n in names if n not in lines]
         if missing:

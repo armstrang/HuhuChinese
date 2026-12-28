@@ -372,7 +372,7 @@ def _read_sentence(z, head, vocab):
         elif c == '量' and (z[i + 1:i + 3] == '一下' or any(t in z[i + 1:i + 7] for t in ('体温', '身高', '血压', '体重', '尺寸'))):
             syl[i] = 'liáng'
         elif c == '场' and before in DEMONS:
-            syl[i] = 'cháng' if after in '雨雪病风梦大' else 'chǎng'      # 一场雨 cháng, 一场比赛 chǎng
+            syl[i] = 'cháng' if after in '雨雪病风梦' or after == '大' and z[i + 2:i + 3] in '雨雪病风火战' else 'chǎng'      # 一场雨 cháng, 一场比赛 chǎng
         elif c == '子' and z[i - 1:i + 1] in ZI_FULL:
             syl[i] = 'zǐ'                                             # 电子 diànzǐ (not the neutral -zi of 桌子)
         elif c == '长':

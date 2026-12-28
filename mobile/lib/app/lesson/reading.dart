@@ -120,6 +120,10 @@ class HanReader {
     '好学生': [1, 2],
     '要不断': [1, 2],
     '没收到': [1, 2],
+    '没收尾': [1, 2],
+    '一下午': [1, 2],
+    '第一道': [1, 1, 1],
+    '无人看管': [2, 2],
     '好不好': [1, 1, 1],
     '第一期': [1, 1, 1],
     '周一再': [2, 1],
@@ -294,8 +298,14 @@ class HanReader {
       '了' when prev == '得' && i > 1 && !'记觉值懂认晓'.contains(s[i - 2]) && (_verbs.contains(s[i - 2]) || s[i - 2] == '不') => 'liǎo',
       '得' when prev == '不' || next == '了' && _verbs.contains(prev) => 'de',
       '应' => prev == '回' || next == '求' ? 'yìng' : 'yīng',
-      '待' => _in('了在', next) ? 'dāi' : 'dài',
+      '待' => _in('了在得久着', next) ? 'dāi' : 'dài',
       '处' when next == '得' => 'chǔ',
+      '片' when next == '子' => 'piān',
+      '济' when next == '南' => 'jǐ',
+      '了' when s.startsWith('没完没了', i - 3 < 0 ? 0 : i - 3) => 'liǎo',
+      '看' when next == '管' => 'kān',
+      '量' when _in('水购销', prev) => 'liàng',
+      '血' when next == '糖' => 'xuè',
       '炸' when next == '了' => 'zhà',
       '卷' when _in('一两二三四五六七八九十几', prev) => 'juàn',
       '划' when s.startsWith('一条', i + 1) => 'huà',
@@ -314,13 +324,14 @@ class HanReader {
       '还' when _in('本利款钱清书完', next) || _in('要月年', prev) && _in('一两二三四五六七八九十', next) || _in('要没', prev) && !isHanzi(next) || s.startsWith('一次', i + 1) => 'huán',
       '重' when _in('写新做', next) => 'chóng',
       '啊' when !isHanzi(prev) && !isHanzi(next) && next.isNotEmpty => next == '？' ? 'á' : 'à',
-      '地' when _in('上里下', next) && !s.startsWith('了', i + 2) || _in('把扫拖在块挖', prev) || _in('很太滑湿', next) || _in('一', prev) && !isHanzi(next) => 'dì',
+      '地' when _in('上里下', next) && !s.startsWith('了', i + 2) || _in('把扫拖在块挖找等泥', prev) || _in('很太滑湿', next) || _in('一', prev) && !isHanzi(next) => 'dì',
       '着' when prev == '睡' && (_in('了以的就', next) || !isHanzi(next)) => 'zháo',
       '觉' when s.contains('睡') => 'jiào',
-      '为' when _in('了别你我他她您', next) => 'wèi',
+      '为' when _in('了别你我他她您', next) || prev == '是' && isHanzi(next) => 'wèi',
+      '为' when _in('降融', prev) || next == '辅' => 'wéi',
       '为' when RegExp('(?:期|期限|时间)为\$').hasMatch(s.substring(0, i + 1)) || RegExp('(?:选|称|认|成(?![年功绩])|变|改|分|叫|当|评|解|(?<![所可])以)[^，。？！为要]{0,6}为\$').hasMatch(s.substring(0, i + 1)) => 'wéi',
-      '场' when _in('大雨雪病梦', next) || s.startsWith('好几场雨', i - 2 < 0 ? 0 : i - 2) => 'cháng',
-      '系' when _in('好上安', next) => 'jì',
+      '场' when _in('雨雪病梦', next) || next == '大' && i + 2 < s.length && '雨雪病火'.contains(s[i + 2]) || s.startsWith('好几场雨', i - 2 < 0 ? 0 : i - 2) => 'cháng',
+      '系' when _in('好上安鞋', next) => 'jì',
       '倒' when prev == '摔' || prev == '树' => 'dǎo',
       '还' when next == '你' || _in('我他她', next) && !s.startsWith('们', i + 2) && RegExp('^[一两三钱书]').hasMatch(s.substring(i + 2)) => 'huán',
       '还' when next == '给' && !RegExp('^给(?:了|每|(?:你|我|他|她|您)们?[做换带买打写送讲])').hasMatch(s.substring(i + 1)) || next == '给' && RegExp('[钱书]').hasMatch(s.substring(0, i)) || next == '多' || _in('年前', prev) && !isHanzi(next) => 'huán',
@@ -383,6 +394,8 @@ class HanReader {
         py = 'yī';
       } else if (prev != null && prev.zh == next.zh && !(i > 1 && bits[i - 2].zh == '一')) {
         py = 'yi'; // 看一看, but 一个一个
+      } else if (prev == null && next.zh == '是') {
+        py = 'yī'; // 一是…, 二是…
       } else if (next.zh.startsWith('号') && '大小'.contains(prev?.zh[prev.zh.length - 1] ?? '.')) {
         py = 'yí'; // 大一号的鞋, not 一号
       } else if (next.zh.startsWith('点') && _clock(bits, i)) {
