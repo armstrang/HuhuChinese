@@ -166,7 +166,6 @@ void main() {
     await spin(t, 15);
     expect(find.text(c.ppMissing), findsOneWidget);
     expect(find.text(app.t.back), findsWidgets);
-    expect(find.text(app.t.mkNoTts), findsNothing);
     await finish(t);
   });
 }

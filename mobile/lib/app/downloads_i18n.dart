@@ -12,16 +12,9 @@ class DownloadsCopy {
   String get sub => _t('Cukup sekali, lalu bisa tanpa internet.', 'Just once, then no internet needed.', 'โหลดครั้งเดียว ใช้ได้แม้ไม่มีเน็ต', 'Chỉ tải một lần, rồi không cần mạng.');
   String get subBusy => _t('Boleh ditutup, unduhannya tetap jalan.', 'You can close this. It keeps going.', 'ปิดหน้านี้ได้ โหลดต่อเอง', 'Cứ đóng lại, vẫn tải tiếp.');
   String get subAll => _t('Semuanya sudah ada di HP-mu.', 'Everything is on your phone.', 'ทุกอย่างอยู่ในเครื่องแล้ว', 'Mọi thứ đã có trong máy.');
-  String get subVoice => _t('Tinggal suara Mandarin HP-mu.', 'Only your phone\'s Mandarin voice is left.', 'เหลือแค่เสียงภาษาจีนของเครื่อง', 'Chỉ còn giọng tiếng Trung của máy.');
 
-  String name(String id) => switch (id) {
-    'asr' => _t('Penilai ucapan', 'Speech scoring', 'ตัวให้คะแนนการพูด', 'Chấm phát âm'),
-    _ => _t('Suara Mandarin HP', 'Phone\'s Mandarin voice', 'เสียงจีนของเครื่อง', 'Giọng đọc của máy'),
-  };
-  String what(String id) => switch (id) {
-    'asr' => _t('Menilai caramu bicara', 'Scores how you speak', 'ให้คะแนนการพูดของคุณ', 'Chấm cách bạn nói'),
-    _ => _t('Membacakan kata dan kalimat', 'Reads words and sentences aloud', 'อ่านคำและประโยคให้ฟัง', 'Đọc từ và câu'),
-  };
+  String name(String id) => _t('Penilai ucapan', 'Speech scoring', 'ตัวให้คะแนนการพูด', 'Chấm phát âm');
+  String what(String id) => _t('Menilai caramu bicara', 'Scores how you speak', 'ให้คะแนนการพูดของคุณ', 'Chấm cách bạn nói');
 
   String mb(int n) => '$n\u00a0MB';
   String of(int a, int b) => _t('$a dari $b\u00a0MB', '$a of $b\u00a0MB', '$a จาก $b\u00a0MB', '$a trên $b\u00a0MB');
@@ -36,7 +29,6 @@ class DownloadsCopy {
   String get get => _t('Unduh', 'Get', 'โหลด', 'Tải');
   String get stop => _t('Batal', 'Cancel', 'ยกเลิก', 'Hủy');
   String get again => _t('Coba lagi', 'Try again', 'ลองใหม่', 'Thử lại');
-  String get install => _t('Pasang', 'Install', 'ติดตั้ง', 'Cài');
   String get here => _t('Sudah ada', 'Ready', 'มีแล้ว', 'Đã có');
   String get free => _t('Tanpa ini pun kamu tetap bisa belajar.', 'You can study without these too.', 'ไม่โหลดก็เรียนได้', 'Không tải vẫn học được.');
 

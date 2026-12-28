@@ -189,10 +189,7 @@ class DnaCopy {
   String get micOn => _t('Siap', 'Ready', 'พร้อม', 'Sẵn sàng');
   String get recT => _t('Pengenal suara', 'Speech recognition', 'ระบบรู้จำเสียง', 'Nhận dạng giọng nói');
   String get recOff => _t('Belum ada di HP ini', 'Not on this phone yet', 'ยังไม่มีในเครื่องนี้', 'Máy này chưa có');
-  String get voiceT => _t('Suara Mandarin', 'Mandarin voice', 'เสียงจีนกลาง', 'Giọng tiếng Trung');
-  String get voiceOff => _t('Belum terpasang di HP', 'Not installed on the phone', 'ยังไม่ได้ติดตั้ง', 'Chưa cài trên máy');
   String get allow => _t('Izinkan', 'Allow', 'อนุญาต', 'Cho phép');
-  String get installVoice => _t('Pasang suara Mandarin', 'Install a Mandarin voice', 'ติดตั้งเสียงภาษาจีน', 'Cài giọng tiếng Trung');
   String get install => _t('Pasang', 'Install', 'ติดตั้ง', 'Cài đặt');
   String get noMicOther => _t('Latihan lain tanpa mikrofon', 'Practice without a microphone', 'ฝึกอย่างอื่นที่ไม่ใช้ไมค์', 'Bài khác không cần micro');
   String get prepT => _t('Siapkan dulu', 'Before you start', 'เตรียมก่อนเริ่ม', 'Chuẩn bị trước');
@@ -272,8 +269,6 @@ class DnaCopy {
   String get fitsNot => _t('Tidak cocok', 'Does not match', 'ไม่ตรงกัน', 'Không khớp');
   String get sGoal => _t('Tujuan dan pengingat', 'Goal and reminder', 'เป้าหมายและแจ้งเตือน', 'Mục tiêu và nhắc nhở');
   String get sLang => _t('Bahasa', 'Language', 'ภาษา', 'Ngôn ngữ');
-  String get sVoice => _t('Suara Mandarin', 'Mandarin voice', 'เสียงภาษาจีน', 'Giọng tiếng Trung');
-  String get sVoiceNone => _t('Belum terpasang', 'Not installed', 'ยังไม่ได้ติดตั้ง', 'Chưa cài');
   String get sSpeak => _t('Penilaian bicara', 'Speaking marks', 'การให้คะแนนพูด', 'Chấm điểm nói');
   String get sQuiz => _t('Kuis lanjut sendiri', 'Quiz moves on by itself', 'ควิซไปข้อต่อไปเอง', 'Tự sang câu tiếp');
   String get sLook => _t('Tampilan dan suara', 'Look and sound', 'หน้าตาและเสียง', 'Giao diện và âm thanh');
@@ -288,19 +283,6 @@ class DnaCopy {
   String get sRate => _t('Beri bintang', 'Rate the app', 'ให้ดาว', 'Đánh giá');
   String get sLegal => _t('Privasi dan ketentuan', 'Privacy and terms', 'ความเป็นส่วนตัวและข้อกำหนด', 'Quyền riêng tư và điều khoản');
   // ---- the Mandarin voices (23 Dec 2026)
-  String get voiceFail => _t(
-    'Suaranya gagal diputar. Coba lagi, atau pilih suara lain di Pengaturan.',
-    'The voice could not play. Try again, or pick another voice in Settings.',
-    'เล่นเสียงไม่ได้ ลองอีกครั้ง หรือเลือกเสียงอื่นในการตั้งค่า',
-    'Không phát được giọng đọc. Thử lại, hoặc chọn giọng khác trong Cài đặt.',
-  );
-  String get voiceWomen => _t('Perempuan', 'Female', 'ผู้หญิง', 'Nữ');
-  String get voiceMen => _t('Laki-laki', 'Male', 'ผู้ชาย', 'Nam');
-  String get voiceOthers => _t('Suara lain', 'Other voices', 'เสียงอื่น', 'Giọng khác');
-  String get voiceOther1 => _t('Suara 1', 'Voice 1', 'เสียง 1', 'Giọng 1');
-  String get voiceOwn => _t('Bawaan', 'Default', 'ค่าเริ่มต้น', 'Mặc định');
-  String get voiceNet => _t('Perlu internet', 'Needs internet', 'ต้องใช้อินเทอร์เน็ต', 'Cần internet');
-  String get voiceTw => _t('Aksen Taiwan', 'Taiwan accent', 'สำเนียงไต้หวัน', 'Giọng Đài Loan');
 
   // ---- the pages of the design audit (23 Dec 2026, mocks a1–a4)
   String nWords(int n) => _t('$n kata baru', n == 1 ? '1 new word' : '$n new words', '$n คำใหม่', '$n từ mới');

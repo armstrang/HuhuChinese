@@ -21,7 +21,7 @@ class _MockIntro extends StatelessWidget {
     /// questions of a section on this length of paper
     int count(int i) => m.short ? math.max(3, (paper.n[i] / 3).round()) : paper.n[i];
 
-    Widget row(String? k, String name, String sub, {required bool off}) {
+    Widget row(String? k, String name, String sub) {
       final on = app.mockSec == k;
       final c = Row(
         children: [
@@ -35,24 +35,22 @@ class _MockIntro extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          off
-              ? Text(d.install, style: F.s(16, w: FontWeight.w700, c: th.acc))
-              : Container(
-                  width: 26,
-                  height: 26,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: on ? p.pick : null,
-                    border: on ? null : Border.all(color: p.soft.withValues(alpha: .7), width: 1.6),
-                  ),
-                  child: on ? Center(child: Icon2(I.check, size: 15, color: p.onPick, width: 3)) : null,
-                ),
+          Container(
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: on ? p.pick : null,
+              border: on ? null : Border.all(color: p.soft.withValues(alpha: .7), width: 1.6),
+            ),
+            child: on ? Center(child: Icon2(I.check, size: 15, color: p.onPick, width: 3)) : null,
+          ),
         ],
       );
       return Press(
-        onTap: off ? null : () => app.runner.mockSection(k),
+        onTap: () => app.runner.mockSection(k),
         scale: .985,
-        selected: on && !off,
+        selected: on,
         label: '$name, $sub',
         child: Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 14), child: c),
       );
@@ -70,10 +68,9 @@ class _MockIntro extends StatelessWidget {
         SkySay('${d.qs(n)}\n${d.about((m.sec / 60).round())}', sub: m.short ? d.shortOne : d.fullOne),
         if (bct)
           CalmList([
-            row(null, t.mkBctSecAll, d.outOf(max), off: false),
+            row(null, t.mkBctSecAll, d.outOf(max)),
             for (final (i, k) in LM.mockSections.indexed)
-              if (paper.n[i] > 0 && !(k == 'listen' && m.skipped)) row(k, L10.text(t.partN[k]), d.qs(count(i)), off: false),
-            if (m.skipped) row('listen', L10.text(t.partN['listen']), app.dna.voiceOff, off: true),
+              if (paper.n[i] > 0 && !(k == 'listen' && m.skipped)) row(k, L10.text(t.partN[k]), d.qs(count(i))),
           ])
         else
           CalmList([

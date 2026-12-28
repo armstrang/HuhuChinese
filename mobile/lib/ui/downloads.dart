@@ -167,8 +167,6 @@ class _DownloadsState extends State<_Downloads> {
         lead: _mark(p),
         sub: d.missingN == 0
             ? (d.complete ? c.subAll : null)
-            : d.missing.isEmpty
-            ? c.subVoice
             : d.progress != null
             ? c.subBusy
             : c.sub,

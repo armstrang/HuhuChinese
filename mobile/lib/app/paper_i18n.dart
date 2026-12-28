@@ -53,12 +53,11 @@ class PaperCopy {
 
   // ---- the opening
   String get noEar => _t(
-    'HP ini belum punya suara Mandarin, jadi bagian mendengar dilewati. Nilainya dari bagian lain.',
-    'This phone has no Chinese voice yet, so the listening part is left out. The score comes from the other parts.',
-    'โทรศัพท์นี้ยังไม่มีเสียงภาษาจีน จึงข้ามส่วนการฟัง คะแนนมาจากส่วนอื่น',
-    'Điện thoại này chưa có giọng tiếng Trung nên bỏ qua phần nghe. Điểm tính từ các phần khác.',
+    'Rekaman suara tidak ada di versi ini, jadi bagian mendengar dilewati. Nilainya dari bagian lain.',
+    'This version has no recordings, so the listening part is left out. The score comes from the other parts.',
+    'เวอร์ชันนี้ไม่มีเสียงบันทึก จึงข้ามส่วนการฟัง คะแนนมาจากส่วนอื่น',
+    'Phiên bản này không có bản ghi âm nên bỏ qua phần nghe. Điểm tính từ các phần khác.',
   );
-  String get getVoice => _t('Pasang suara Mandarin', 'Get a Chinese voice', 'ติดตั้งเสียงภาษาจีน', 'Cài giọng tiếng Trung');
   String seenSome(int papers) => _t(
     'Sebagian soalnya pernah kamu kerjakan: kami baru punya $papers paket untuk level ini.',
     'You have had some of these questions before: there are $papers papers for this level so far.',
