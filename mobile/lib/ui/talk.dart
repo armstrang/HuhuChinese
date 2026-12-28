@@ -108,6 +108,14 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   final _recLevel = ValueNotifier<({double rms, int ms})>((rms: 0.0, ms: 0));
   static final _wordRe = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
+  /// whether a recording can be read here; asked again once the speech model has arrived, never in the middle of an answer
+  void _askReview() {
+    Native.I.talkAudioSupported().then((ok) {
+      if (!mounted || talkListen != null || _listening || _sending || _recordedMs > 0) return;
+      setState(() => _audioReview = ok);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -117,12 +125,10 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _load();
     // the offline speech model: downloaded from Play the first time, then loaded (not at app start)
-    unawaited(app.prepareSpeech());
-    if (talkListen == null) {
-      Native.I.talkAudioSupported().then((supported) {
-        if (mounted) setState(() => _audioReview = supported);
-      });
-    }
+    unawaited(app.prepareSpeech().then((r) {
+      if (r == 'ready') _askReview();
+    }));
+    _askReview();
     if (talkScenarioOverride != null) {
       _level = PracticeLevel.a;
       app.talkActive = true;

@@ -366,6 +366,7 @@ class _OwnRecordState extends State<_OwnRecord> {
       saved = saved || ok;
     });
     if (ok) Hx.ok.play();
+    if (out?['denied'] == true) app.micPermissionDenied();
   }
 
   @override

@@ -85,6 +85,9 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - The HSKK mock test stood still when you tapped leave and then stayed. In a timed test the question is hidden while you are asked.
 - The five skill bars in the Soul Sea and the BCT statistics were always empty, and the look back at a month or a year left out its last days.
 - A swipe between the tabs that ended where it began could leave the page standing still.
+- On mobile data, before the offline speech recognition was downloaded, Speak BCT and Daily talk could record your answer and then always say that nothing was heard. They now listen with your phone's own speech recognition until the download is there.
+- The guide's buttons could slip off the screen on small phones, with large text or with the phone on its side.
+- When the microphone is not allowed, Daily talk and the role play say so instead of "not heard".
 - Shadowing at HSK 1–3 could pick sentences too hard for the level.
 - On slow phones the microphone could lose words in the middle of a sentence.
 - A backup being saved is no longer empty when Android closes the app while you pick a folder.

@@ -459,7 +459,10 @@ class PaperKeep {
   }
 
   /// the paper of level [L] left half-way, as it was written down (null: none)
-  static Map? half(int L) => _all()['$L'] as Map?;
+  static Map? half(int L) => switch (_all()['$L']) {
+    final Map m => m,
+    _ => null,
+  };
 
   /// the levels with a paper left half-way
   static List<int> get levels => [for (final k in _all().keys) if (int.tryParse(k) case final l? when paperPlan[l] != null) l]..sort();

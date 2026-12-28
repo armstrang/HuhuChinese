@@ -438,10 +438,9 @@ class MainActivity : FlutterActivity() {
                     if (neuralAsr.isBundled()) {
                         result.success(true)
                     } else {
-                        asrPack.available { here ->
-                            if (here) result.success(true)
-                            else listener.probeOnDeviceSupport { ok -> result.success(ok) }
-                        }
+                        // A model that is only a download away does not count: on mobile data it is not fetched, and a
+                        // recording then has nobody to read it. Such a phone listens live, with its own recognizer.
+                        listener.probeOnDeviceSupport { ok -> result.success(ok) }
                     }
                 }
                 "talkDownloadOnDevice" -> result.success(listener.triggerOnDeviceDownload())

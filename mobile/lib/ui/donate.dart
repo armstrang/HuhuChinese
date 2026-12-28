@@ -192,6 +192,8 @@ class _DonateState extends State<_Donate> {
           padding: const EdgeInsets.only(top: 10),
           // (under the buttons in the middle, under a paragraph from the left)
           child: Text(
+            // (its own text for each way of standing: Flutter cannot hit-test one whose alignment changed before it was painted)
+            key: ValueKey(prices == null && !loading && msg != 'ok'),
             t.dnFree,
             textAlign: prices == null && !loading && msg != 'ok' ? TextAlign.start : TextAlign.center,
             style: F.s(14, c: p.soft, h: 1.4),

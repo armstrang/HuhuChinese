@@ -9,6 +9,7 @@ import 'package:xueci/app/native.dart';
 import 'package:xueci/app/talk/dialog.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/speech_setup.dart' show SpeechGate;
+import 'package:xueci/ui/daily_talk.dart' show dailyStart;
 import 'package:xueci/ui/talk.dart';
 
 import 'screens_test.dart' show bootApp, loadFonts, sample;
@@ -281,5 +282,55 @@ void main() {
     await say(['非常抱歉，因为海关查验，货物晚了。']);
     expect(find.text(app.t.stepApology), findsOneWidget);
     await expectLater(find.byType(XueCiApp), matchesGoldenFile('v14/talk-1.png'));
+  });
+
+  // audit 28 Dec 2026: a new Play install on mobile data has no speech model yet. Recordings had nobody to read them there,
+  // and every answer came back as "not heard".
+  testWidgets('daily talk: a recording nobody can read turns to live listening', (t) async {
+    final rec = <Object?, Object?>{'ms': 1500, 'peaks': [20, 45]};
+    final commands = <String>[];
+    Native.androidTest = true;
+    addTearDown(() => Native.androidTest = null);
+    Native.callTest = (method, args) async {
+      commands.add(method);
+      return switch (method) {
+        'talkAudioSupported' || 'canListen' || 'micGranted' => true,
+        'asrPrepare' => 'none',
+        'talkRecord' => rec,
+        'talkAudioSend' => '!',
+        'listenStart' => '["你好"]',
+        _ => null,
+      };
+    };
+    await t.runAsync(() async {
+      await bootApp({...sample(), 'hsk16_theme': '"light"'}, lang: 'id');
+      await app.loadTalkNlu();
+      await app.ensureDailyTalk();
+    });
+    t.view.physicalSize = const Size(412, 892);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    app.canListen = true;
+    app.micOK = true;
+    dailyStart = app.dailyTalk!.byLevel(1).first.id;
+    app.go('dailytalk');
+    await t.pumpWidget(const XueCiApp());
+    for (var i = 0; i < 60; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await t.tap(find.byType(BigMic).hitTestable());
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(commands, contains('talkAudioSend'));
+    expect(commands, isNot(contains('listenStart')));
+    await t.tap(find.byType(BigMic).hitTestable());
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(commands, contains('listenStart'));
+    expect(find.text('你好'), findsWidgets);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 30));
   });
 }

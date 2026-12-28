@@ -37,8 +37,8 @@ class ReviewQueue {
   /// scored
   static const outLearned = 'ok', outGone = 'gone', outUnscored = 'u';
 
-  /// an entry still in play (not rested)
-  static bool live(Object? e) => e is Map && e['x'] == null;
+  /// an entry still in play (not rested, and with the day it is due: anything else is no entry)
+  static bool live(Object? e) => e is Map && e['x'] == null && e['d'] is num;
 
   /// the day a rested entry is "due": never
   static const _never = lessonDayLimit - 1;

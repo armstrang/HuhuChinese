@@ -565,7 +565,7 @@ void markNewsSeen() {
   app.saveNote();
 }
 
-bool get newsDue => ((app.note['wn'] as num?) ?? 0) < whatsNewId && app.t.news.isNotEmpty;
+bool get newsDue => switch (app.note['wn']) { final num n => n, _ => 0 } < whatsNewId && app.t.news.isNotEmpty;
 
 void openNews(BuildContext context) {
   markNewsSeen();

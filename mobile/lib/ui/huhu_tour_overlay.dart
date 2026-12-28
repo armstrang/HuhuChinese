@@ -220,9 +220,14 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
             final spaceBelow = padded == null ? 0.0 : (screen.height - safeBot - padded.bottom);
             final placeBelow = padded != null && (spaceBelow >= 230 || spaceBelow >= spaceAbove);
 
+            // a phone lying down: the card stands beside what it talks about when there is room
+            final besideR = padded == null ? 0.0 : screen.width - mq.padding.right - padded.right - 24;
+            final besideL = padded == null ? 0.0 : padded.left - mq.padding.left - 24;
+            final beside = padded != null && screen.height < 480 && math.max(besideL, besideR) >= 280;
+
             final cardScale = calm ? 1.0 : (0.92 + 0.08 * Curves.easeOutBack.transform(_cardPop.value));
             final cardOpacity = calm ? 1.0 : Curves.easeOut.transform(_cardPop.value).clamp(0.0, 1.0);
-            final pointerX = padded == null
+            final pointerX = padded == null || beside
                 ? null
                 : ((padded.center.dx - 16.0) / math.max(1.0, math.min(420.0, screen.width - 32.0))).clamp(0.12, 0.88);
 
@@ -297,6 +302,19 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
                       ),
                     ),
                   )
+                else if (beside)
+                  Positioned(
+                    left: besideR >= besideL ? padded.right + 12 : mq.padding.left + 12,
+                    right: besideR >= besideL ? mq.padding.right + 12 : screen.width - padded.left + 12,
+                    top: safeTop,
+                    bottom: safeBot,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: cardWidget,
+                      ),
+                    ),
+                  )
                 else if (placeBelow)
                   Positioned(
                     left: 16,
@@ -307,7 +325,7 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
                       alignment: Alignment.topCenter,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 420),
-                        child: SingleChildScrollView(child: cardWidget),
+                        child: cardWidget,
                       ),
                     ),
                   )
@@ -321,7 +339,7 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
                       alignment: Alignment.bottomCenter,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 420),
-                        child: SingleChildScrollView(child: cardWidget),
+                        child: cardWidget,
                       ),
                     ),
                   ),
@@ -466,95 +484,108 @@ class _HuhuCoachCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Animated Huhu mascot with spiritual aura, blinking eyes, wagging tail & orbiting sparkles
-                  SizedBox(
-                    width: 82,
-                    height: 82,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Container(
-                          width: 72,
-                          height: 72,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: p.sky.mint,
-                          ),
-                        ),
-                        if (!calm)
-                          Positioned.fill(
-                            child: CustomPaint(
-                              painter: _SparklePainter(phase: phase, color: p.gold),
-                            ),
-                          ),
-                        Transform.translate(
-                          offset: Offset(0, bobY),
-                          child: Transform.rotate(
-                            angle: tilt,
-                            child: Transform.scale(
-                              scale: breath,
-                              child: HuhuMascot(
-                                pose: step.gatePose ? HuhuPose.gate : HuhuPose.study,
-                                bct: bct,
-                                size: 74,
-                                blink: blink,
-                                tailWag: tailWag,
-                                lanternGlow: lanternGlow,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+              // (large text or a phone lying down: the words scroll, the buttons always stay in reach)
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Animated Huhu mascot with spiritual aura, blinking eyes, wagging tail & orbiting sparkles
+                      SizedBox(
+                        width: 82,
+                        height: 82,
+                        child: Stack(
+                          alignment: Alignment.center,
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              width: 72,
+                              height: 72,
                               decoration: BoxDecoration(
-                                color: p.gold.withValues(alpha: p.dark ? 0.22 : 0.18),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                copy.badge,
-                                style: F.s(11, w: FontWeight.w800, c: p.dark ? p.gold : p.fg),
+                                shape: BoxShape.circle,
+                                color: p.sky.mint,
                               ),
                             ),
-                            const Spacer(),
-                            Text(
-                              '${stepIndex + 1}/$totalSteps',
-                              style: F.s(11.5, w: FontWeight.w700, c: p.soft, feat: F.tab),
+                            if (!calm)
+                              Positioned.fill(
+                                child: CustomPaint(
+                                  painter: _SparklePainter(phase: phase, color: p.gold),
+                                ),
+                              ),
+                            Transform.translate(
+                              offset: Offset(0, bobY),
+                              child: Transform.rotate(
+                                angle: tilt,
+                                child: Transform.scale(
+                                  scale: breath,
+                                  child: HuhuMascot(
+                                    pose: step.gatePose ? HuhuPose.gate : HuhuPose.study,
+                                    bct: bct,
+                                    size: 74,
+                                    blink: blink,
+                                    tailWag: tailWag,
+                                    lanternGlow: lanternGlow,
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          step.title,
-                          style: F.s(15.5, w: FontWeight.w800, c: p.fg, h: 1.2),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      decoration: BoxDecoration(
+                                        color: p.gold.withValues(alpha: p.dark ? 0.22 : 0.18),
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          copy.badge,
+                                          style: F.s(11, w: FontWeight.w800, c: p.dark ? p.gold : p.fg),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${stepIndex + 1}/$totalSteps',
+                                  style: F.s(11.5, w: FontWeight.w700, c: p.soft, feat: F.tab),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              step.title,
+                              style: F.s(15.5, w: FontWeight.w800, c: p.fg, h: 1.2),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              step.body,
+                              style: F.s(13, c: p.soft, h: 1.45),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 5),
-                        Text(
-                          step.body,
-                          style: F.s(13, c: p.soft, h: 1.45),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  // Animated step progress pills
-                  Row(
+                  // Animated step progress pills (the count above says the same: large text needs the room)
+                  if (MediaQuery.textScalerOf(context).scale(10) <= 12) Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       for (var i = 0; i < totalSteps; i++) ...[
@@ -576,7 +607,7 @@ class _HuhuCoachCard extends StatelessWidget {
                     onTap: onSkip,
                     label: copy.skip,
                     child: Container(
-                      constraints: const BoxConstraints(minHeight: 40),
+                      constraints: const BoxConstraints(minHeight: 48),
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       alignment: Alignment.center,
                       child: Text(copy.skip, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
@@ -588,8 +619,8 @@ class _HuhuCoachCard extends StatelessWidget {
                       onTap: onPrev!,
                       label: copy.back,
                       child: Container(
-                        width: 38,
-                        height: 38,
+                        width: 48,
+                        height: 48,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: p.line.withValues(alpha: 0.45),
@@ -604,7 +635,7 @@ class _HuhuCoachCard extends StatelessWidget {
                     onTap: onNext,
                     label: isLast ? copy.done : copy.next,
                     child: Container(
-                      constraints: const BoxConstraints(minHeight: 40),
+                      constraints: const BoxConstraints(minHeight: 48),
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
@@ -630,7 +661,7 @@ class _HuhuCoachCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (pointerOnTop) pointer(up: true),
-        cardBody,
+        Flexible(child: cardBody),
         if (!pointerOnTop) pointer(up: false),
       ],
     );

@@ -66,6 +66,14 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
   final _recLevel = ValueNotifier<({double rms, int ms})>((rms: 0.0, ms: 0));
   static final _wordRe = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
+  /// whether a recording can be read here; asked again once the speech model has arrived, never in the middle of an answer
+  void _askReview() {
+    Native.I.talkAudioSupported().then((ok) {
+      if (!mounted || _listening || _sending || _recordedMs > 0) return;
+      setState(() => _audioReview = ok);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -74,11 +82,11 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     Native.I.talkAudioDone = _onAudioDone;
     WidgetsBinding.instance.addObserver(this);
     // the offline speech model: downloaded from Play the first time, then loaded (not at app start)
-    unawaited(app.prepareSpeech());
+    unawaited(app.prepareSpeech().then((r) {
+      if (r == 'ready') _askReview();
+    }));
     unawaited(VoicePack.instance.prepare()); // the chapter dialogues' recorded voices, when the pack is here
-    Native.I.talkAudioSupported().then((ok) {
-      if (mounted) setState(() => _audioReview = ok);
-    });
+    _askReview();
     _pendingStart = dailyStart;
     dailyStart = null;
     if (_bank == null) {
@@ -293,6 +301,10 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
         _recordedMs = (rec?['ms'] as num?)?.toInt() ?? 0;
         _peaks = (rec?['peaks'] as List?)?.whereType<int>().toList() ?? const [];
       });
+      if (rec?['denied'] == true) {
+        app.micPermissionDenied();
+        return;
+      }
       if (_recordedMs == 0) {
         app.toast(app.t.talkNoHear, 2500);
         return;
@@ -308,7 +320,13 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
       setState(() {
         _sending = false;
         _reviewHeard = _cleanHypotheses(heard);
+        if (heard == null) {
+          // nobody here can read a recording: from now on the phone listens while the learner speaks
+          _clearAudio();
+          _audioReview = false;
+        }
       });
+      if (heard == null) app.toast(app.t.talkNoHear, 2500);
       return;
     }
 
