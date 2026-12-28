@@ -1082,7 +1082,7 @@ class StageScreenState extends State<StageScreen> {
       QKind.mean => t.lsQMean,
       QKind.pattern => q.pieces.isNotEmpty ? t.lsQOrder : (q.ask.contains('＿') ? t.lsQPatKey : t.lsQPat),
       QKind.order => t.lsQOrder,
-      QKind.story => t.lsQStory,
+      QKind.story => q.claim == readingClaim ? t.lsQNotice : t.lsQStory,
       QKind.reply => t.lsQReply,
       QKind.make => q.pieces.isNotEmpty ? t.lsQOrder : t.lsPatMake,
       QKind.shadow => t.lsShadowNow,

@@ -248,7 +248,8 @@ class QItem {
       q: '${j['q'] ?? 'm'}',
       ws: ws,
       parts: parts,
-      claim: '${j['c'] ?? ''}',
+      // (a question on the reading kept before 28 Dec 2026 does not say so yet)
+      claim: kind == QKind.story && (l.story?.qs.any((x) => x.q.zh == j['a']) ?? false) ? readingClaim : '${j['c'] ?? ''}',
       dk: dk,
       why: '${j['wy'] ?? ''}',
       clip: '${j['cl'] ?? ''}',

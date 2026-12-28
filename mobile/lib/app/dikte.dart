@@ -51,7 +51,7 @@ class DikteLine {
   VoiceLine? get said => part ? null : VoiceLine(talkId, turn < 0 ? 4 : turn, variant: voice ? null : 0);
 
   /// the line as dikte.json has it (fromJson reads it back)
-  List<Object> toJson() => [talkId, turn, level, zh, syl.join(' '), [for (final w in words) [w.$1, w.$2]], voice ? 1 : 0];
+  List<Object> toJson() => [talkId, turn, level, zh, syl.join(' '), [for (final w in words) [w.$1, w.$2]], voice ? 1 : 0, if (part) 1];
 
   static DikteLine? fromJson(Object? x) {
     if (x is! List || x.length < 7) return null;
@@ -60,7 +60,7 @@ class DikteLine {
       for (final w in (x[5] as List? ?? const []))
         if (w is List && w.length == 2 && w[0] is num) ((w[0] as num).toInt(), '${w[1]}'),
     ];
-    final line = DikteLine('${x[0]}', (x[1] as num).toInt(), (x[2] as num).toInt(), '${x[3]}', syl, ws, x[6] == 1);
+    final line = DikteLine('${x[0]}', (x[1] as num).toInt(), (x[2] as num).toInt(), '${x[3]}', syl, ws, x[6] == 1, part: x.length > 7);
     return line.hanzi.length == syl.length && ws.fold<int>(0, (s, w) => s + w.$1) == syl.length ? line : null;
   }
 
