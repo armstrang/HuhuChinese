@@ -107,45 +107,29 @@ Commit conventions:
 
 ## 5. Voice pack & offline ASR
 
-- **Not in git.** The clips are three zips on the GitHub pre-release **`voice-packs`** (uploaded by Josh 27 Dec 2026, checked:
-  the SHA-256 of all three match and `VOICE_REQUIRED=1 fetch_voice_pack.sh` gives 4,819 clips). `mobile/tool/fetch_voice_pack.sh`
-  finds a zip **by its file name on any release** and checks its SHA-256 (`PACKS=` in that file). Made at commit `443e889`,
-  Opus 16 kbps, 50.1 MB together (31.9 MB before):
-  - **`voice-pack-v8.zip`**: chapter dialogues HSK 1–6 and BCT modules, 1,242 clips, 17,539,830 bytes
-    `e3599b5903e389e925c3c10ca88e2f106df8fd5bece1f59483b16b30c5eae79c`
-  - **`shadow-pack-v2.zip`**: Latihan bicara, 960 clips, 6,371,295 bytes
-    `b994586c146d0eec29d068581db42188f181587047058b7668cf3ff90fe26159`
-  - **`mock-pack-v1.zip`**: listening part of the HSK 1–6 and BCT A/B simulations, 2,617 clips, 26,158,628 bytes
-    `7defcc6468287db2f89958cd6d40c47189d32ecdd09276a5ecb2c64b63dbe1c4`
-- Release `v2.0.7` keeps the older zips (`voice-pack-v6`, `voice-pack-v7`, `shadow-pack-v1`): builds of older commits need them. Keep
-  `voice-packs` a **pre-release**, or it shows as the latest version in place of the APK.
-- **Three more packs (28 Dec 2026), Ogg Opus** (`content/speak/{clips,words,say}.tsv` list them): `speak-pack-v1.zip` (HSKK and BCT speaking, 2,231
-  clips), `word-pack-v1.zip` (every word and syllable; people from Audio-CMN, CC BY-SA 4.0, else Kokoro) and `say-pack-v1.zip` (grammar
-  examples, readings, lesson messages, 你's answers, dictation parts, 12 kbps; 5,156 clips). Their hashes are in `fetch_voice_pack.sh`; all three are on `voice-packs`.
-  A second recognizer (SenseVoice) heard every Kokoro word: 252 unclear ones were taken again at other speeds or with voice 64, and 39 are put
-  together from people's syllables (`SPLICE` in `make_say_voice.py`, `p:` in words.tsv).
+- **Not in git, one file: `huhu-voices-v1.zip`** on the GitHub pre-release **`voice-packs`** (Josh, 28 Dec 2026: one zip, not many). Every recording
+  of the app: 26,774 clips, 132,287,056 bytes, SHA-256 `547c2c5bb2e53e2725c5d8c5bfb4c0dfe681bade019993d17f998fef66686382`,
+  true at commit `9c5cbeb`. `mobile/tool/fetch_voice_pack.sh` finds it **by its file name on any release** and checks its SHA-256.
+  Inside: chapter and BCT dialogues, Latihan bicara and the simulations (WebM, 16 kbps); HSKK, BCT speaking and words (Ogg, 16 kbps); grammar
+  examples, readings, lesson messages, 你's answers, dictation parts (Ogg, 12 kbps).
+- It took the place of six packs (`voice-pack-v8`, `shadow-pack-v2`, `mock-pack-v1`, `speak-pack-v1`, `say-pack-v1`, `word-pack-v1`); in the same step 227 lines
+  were recorded again: every recorded sentence was held against the app's pinyin, about 220 said a word wrong (得 *de* for *děi*, 项目的 *dì*, 队长
+  *cháng*, 还你 *hái*…), and 佣金, 月供, 模板 had no clip. Commits before this one need the six: Josh may delete them once `main` uses the one file and no
+  older commit is to be built. Release `v2.0.7` keeps the zips of older builds. Keep `voice-packs` a **pre-release**, or it shows as the latest version in place of the APK.
+- Words: people from Audio-CMN (CC BY-SA 4.0, `CREDITS.txt` in the zip), else Kokoro. A second recognizer (SenseVoice) heard every Kokoro word: 252 unclear
+  ones were taken again at other speeds or with voice 64, and 39 are put together from people's syllables (`SPLICE` in `make_say_voice.py`, `p:` in words.tsv).
 - **The phone's own voice is gone** (Josh, 28 Dec 2026): a line without a clip is silent and has no speaker. Alphas built before Josh uploads the
   packs have no sound for words.
 - **When a spoken line changes:**
-  1. `content/mock`: run `make_assets.py`, then `make_mock_voice.py --list` (`paper_voice_test` fails until then). A clip's name is a hash of its
-     words, so an old recording can never be heard under a new line; that line is silent until the pack is made again.
-  2. `content/speak`, `content/lesson` (`pick:` lines), `content/shadow`: clips are named by **place**, so the old recording **would play under
-     the new words**. Make the pack again in the same change, or skip the old clips with `make_voice_stale.py` (read its docstring;
-     it covers the chapter dialogues only).
-  3. Record only what changed: download the six zips, `python3 mobile/tool/voice_seed.py --base <the commit of this note> --zips <dir> --work <new dir>`
-     rebuilds the working folders (a zip holds clip names only, not their words), then `--gen --out <work>/ch|sh|mk|sp|sy|wd` of `make_voice.py`,
-     `make_shadow_voice.py`, `make_mock_voice.py`, `make_speak_voice.py`, `make_say_voice.py say|word` (models: docstring of `make_voice.py`). It makes just the changed clips.
-  4. Raise the pack's number (`PACK` in its tool), `--zip`, put name and SHA-256 into `PACKS`, and give Josh the zip.
-     Write the new commit here in place of `443e889`: all three packs must be true at the commit given as `--base`.
+  1. Bring the lists up to date: `make_assets.py`, then `make_mock_voice.py --list`, `make_speak_voice.py --list`, `make_say_voice.py say|word --list` (the
+     `*_voice_test` files fail until then). There a clip's name is a hash of its words, so the new line is silent until recorded. The dialogues and
+     Latihan bicara (`ch`, `sh`) are named by **place**: the old recording **would play under the new words**, so record in the same change.
+  2. Download the zip, then `make_fix_voice.py --list --base <the commit above>`, `--gen`, `--zip huhu-voices-v2.zip --onto huhu-voices-v1.zip` (its docstring;
+     models: docstring of `make_voice.py`). It records only what changed and leaves out what no page plays any more.
+  3. Name and SHA-256 into `PACKS` of `fetch_voice_pack.sh`, the new commit and numbers here, and give Josh the zip.
 - **Uploading is Josh's step**: the GitHub proxy of a cloud session takes JSON only and refuses a zip (HTTP 415). Give him the file and the link
   `https://github.com/armstrang/HuhuChinese/releases/edit/voice-packs`; then compare the digests with
   `gh api repos/armstrang/HuhuChinese/releases/tags/voice-packs`.
-- **`fix-pack-v1.zip` (28 Dec 2026): 227 lines recorded again**, so that Josh uploads one small zip and not five big ones. Every recorded sentence was
-  held against the app's pinyin; `content/speak/fixes.tsv` lists the ones that said a word wrong (得 *de* for *děi*, 项目的 *dì*, 队长 *cháng*, 还你 *hái*…)
-  and the BCT words 佣金, 月供, 模板, which had no clip. (Being made: its name and SHA-256 are not in `PACKS` yet.)
-  `fetch_voice_pack.sh` unpacks it last, over the clips of the same name; `voice_seed.py` does the same when the zip lies beside the others.
-  Another round: `make_fix_voice.py` (docstring), raise its `PACK`, keep the older lines in the list. When the big packs are made again, empty the
-  list and take the pack out of `PACKS`.
 - Wrong readings are fixed in `mobile/tool/voice_reading.py` (`FIX`: 多长 cháng, 教汉语 jiāo, 一下 yí xià…), an unclear line in the tool that makes it
   (`SAY_AS` in `make_voice.py`, `SAID_BY` / `PAIR_OF` in `make_mock_voice.py`). Checked by a recogniser, **not yet by ear or on a phone**; five
   clips keep a faint extra sound at the end (h2-10-4-zh, sh1-06-03, sh1-12-05, sh3-17-04, x-faa69b7a).
