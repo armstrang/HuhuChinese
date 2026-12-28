@@ -308,8 +308,8 @@ class SpeechEngine(
                 compareByDescending<Voice> { !it.isNetworkConnectionRequired }
                     .thenByDescending { isMandarinCn(it.locale) }
                     .thenByDescending { it.locale.country.equals("CN", ignoreCase = true) }
-                    // Josh, 23 Dec 2026: Google's second woman, not its first (tts_voices.dart offers it first too)
-                    .thenByDescending { it.name.contains(OWN_CHOICE, ignoreCase = true) }
+                    // the app's own choice (tts_voices.dart offers it first too)
+                    .thenBy { SpeechEngineLogic.ownRank(it.name) }
                     .thenByDescending { it.quality }
                     .thenBy { it.latency }
                     .thenBy { it.name },
@@ -548,13 +548,18 @@ class SpeechEngine(
 
     companion object {
         private const val GOOGLE_TTS_PKG = "com.google.android.tts"
-        private const val OWN_CHOICE = "-x-ssa-"
         private const val SHORT_CHARS = 4
         private const val INIT_WAIT_MS = 8000L
     }
 }
 
 internal object SpeechEngineLogic {
+    /** Google's voices the app picks by itself: Man 1 (Josh, 28 Dec 2026), without him Woman 1 (before, she was the first) */
+    private val OWN_CHOICE = listOf("-x-cce-", "-x-ssa-")
+
+    fun ownRank(name: String): Int =
+        OWN_CHOICE.indexOfFirst { name.contains(it, ignoreCase = true) }.let { if (it < 0) OWN_CHOICE.size else it }
+
     fun cleanPreferredVoice(name: String?): String? =
         name?.takeIf { it.isNotBlank() && it != "system" && !it.startsWith("neural:") }
 

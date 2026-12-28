@@ -19,6 +19,13 @@ class SpeechEngineTest {
     }
 
     @Test
+    fun theAppPicksManOneThenWomanOne() {
+        val names = listOf("cmn-cn-x-ccc-local", "cmn-cn-x-ssa-local", "cmn-cn-x-ccd-local", "cmn-cn-x-cce-local")
+        assertEquals("cmn-cn-x-cce-local", names.minByOrNull(SpeechEngineLogic::ownRank))
+        assertEquals("cmn-cn-x-ssa-local", names.dropLast(1).minByOrNull(SpeechEngineLogic::ownRank))
+    }
+
+    @Test
     fun clampRateAndPitchEnforceSafeBounds() {
         assertEquals(0.45f, SpeechEngineLogic.clampRate(0.1f), 1e-5f)
         assertEquals(0.9f, SpeechEngineLogic.clampRate(0.9f), 1e-5f)

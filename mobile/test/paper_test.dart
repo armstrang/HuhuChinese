@@ -41,7 +41,7 @@ void main() {
     app.ttsVoiceM = 'auto';
     expect(app.otherVoice, isNull, reason: 'never a second woman for the man, never an online voice');
     app.ttsVoices = [...app.ttsVoices, v('cmn-cn-x-cce-local', 300), v('cmn-cn-x-ccd-local', 300)];
-    expect(app.otherVoice, 'cmn-cn-x-ccd-local', reason: 'Man 1');
+    expect(app.otherVoice, 'cmn-cn-x-cce-local', reason: 'Man 1');
     expect(app.womanVoice, isNull, reason: 'the main voice is a woman already');
     app.ttsVoiceM = 'same';
     expect(app.otherVoice, isNull);

@@ -23,12 +23,13 @@ class TtsPerson {
 /// one person's voices share this: the name without how it is delivered
 String voiceKey(String name) => name.toLowerCase().replaceAll(RegExp(r'[-_](local|network|language)$'), '');
 
-/// Google's voices, in the order they are offered: ssa is the app's own choice (SpeechEngine.kt ranks it first too)
+/// Google's voices, in the order they are offered: cce, Man 1, is the app's own choice since 28 Dec 2026 (Josh: nicer to
+/// listen to; SpeechEngine.kt ranks it first too)
 const _known = <(String, VoiceSex)>[
+  ('cce', VoiceSex.man),
+  ('ccd', VoiceSex.man),
   ('ssa', VoiceSex.woman),
   ('ccc', VoiceSex.woman),
-  ('ccd', VoiceSex.man),
-  ('cce', VoiceSex.man),
   ('ctc', VoiceSex.woman),
   ('ctd', VoiceSex.man),
   ('cte', VoiceSex.man),

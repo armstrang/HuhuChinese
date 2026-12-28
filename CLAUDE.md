@@ -616,7 +616,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   tone colours per syllable view (`setColorInt` day/night). A tap on the hanzi → `MainActivity` extra `xueci_word`
   → `Native.takeWord`/`openWord` → `App.openWidgetWord` (List at that level and unit, searching the hanzi).
 - **Voices as people (Josh, 23 Dec 2026)**: `app/tts_voices.dart` `ttsPeople` merges the offline and online copy of a voice and
-  names it Perempuan n / Laki-laki n / Suara n; `ssa` = Perempuan 1 = the default (Kotlin `OWN_CHOICE`; Josh did not like
+  names it Perempuan n / Laki-laki n / Suara n; `cce` = Laki-laki 1 = the default since 28 Dec 2026
+  (Josh: nicer to listen to; it was Laki-laki 2), then `ssa` = Perempuan 1 (Kotlin `SpeechEngineLogic.ownRank`; Josh did not like
   `ccc`), a voice the learner picked stays. Simulations: 男 = `App.otherVoice` (auto = the first offline man, never a second
   woman), 女 = `App.womanVoice` when the main voice is a man's. Full simulations and HSKK mocks read at Normal
   (`ttsRates[1]`); clips follow the learner's speed (`VoicePack.speed`). A voice that fails sends an `error` event with

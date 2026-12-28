@@ -36,7 +36,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Quiz: a new Mixed kind asks each word the way you need it most, and a round can have up to 100 questions. After a right answer the next one comes by itself; Settings has a switch to turn that off.
 - Questions fill the screen, with bigger answers within reach of your thumb, and only one of the choices is ever right.
 - Grammar: HSK is one book of 461 patterns, and BCT has a page of its own. The YCT list is gone, since all its patterns are in HSK. Your progress stays as it was.
-- The Mandarin voices have clear names, Female and Male. A full simulation is always read at normal speed, as in the exam.
+- The Mandarin voices have clear names, Female and Male, and the app now starts with Male 1. A voice you picked yourself stays. A full simulation is always read at normal speed, as in the exam.
 - Leaving a round, a test or a talk in the middle asks first.
 
 ### Simulations

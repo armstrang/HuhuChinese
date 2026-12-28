@@ -10,7 +10,7 @@ void main() {
   TtsVoiceInfo v(String n, {bool off = true, bool on = false}) =>
       TtsVoiceInfo(name: n, locale: n.contains('-tw-') ? 'zh-TW' : 'zh-CN', quality: 400, offline: off, active: on);
 
-  test('two women and two men, ssa first, one row for a voice that is both offline and online', () async {
+  test('two men and two women, the default one first, one row for a voice that is both offline and online', () async {
     await bootApp({}, lang: 'id');
     app.ttsVoices = [
       v('cmn-cn-x-ccc-local'),
@@ -26,10 +26,10 @@ void main() {
     expect(
       [for (final x in app.voicePeople) (app.ttsVoiceLabel(x.voice.name), x.voice.name)],
       [
+        ('Laki-laki 1', 'cmn-cn-x-cce-local'),
+        ('Laki-laki 2', 'cmn-cn-x-ccd-local'),
         ('Perempuan 1', 'cmn-cn-x-ssa-local'),
         ('Perempuan 2', 'cmn-cn-x-ccc-local'),
-        ('Laki-laki 1', 'cmn-cn-x-ccd-local'),
-        ('Laki-laki 2', 'cmn-cn-x-cce-local'),
         ('Perempuan 3', 'cmn-tw-x-ctc-local'),
         ('Suara 1', 'vivo-voice-7'),
         ('Laki-laki 3', 'zh-CN-SMTm00'),
