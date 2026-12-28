@@ -121,7 +121,9 @@ Commit conventions:
   `voice-packs` a **pre-release**, or it shows as the latest version in place of the APK.
 - **Three more packs (28 Dec 2026), Ogg Opus** (`content/speak/{clips,words,say}.tsv` list them): `speak-pack-v1.zip` (HSKK and BCT speaking, 2,231
   clips), `word-pack-v1.zip` (every word and syllable; people from Audio-CMN, CC BY-SA 4.0, else Kokoro) and `say-pack-v1.zip` (grammar
-  examples, readings, lesson messages, 你's answers, dictation parts, 12 kbps). Their hashes are in `fetch_voice_pack.sh`.
+  examples, readings, lesson messages, 你's answers, dictation parts, 12 kbps; 5,156 clips). Their hashes are in `fetch_voice_pack.sh`; Josh uploads the three to `voice-packs`.
+  A second recognizer (SenseVoice) heard every Kokoro word: 252 unclear ones were taken again at other speeds or with voice 64, and 39 are put
+  together from people's syllables (`SPLICE` in `make_say_voice.py`, `p:` in words.tsv).
 - **The phone's own voice is gone** (Josh, 28 Dec 2026): a line without a clip is silent and has no speaker. Alphas built before Josh uploads the
   packs have no sound for words.
 - **When a spoken line changes:**
@@ -130,9 +132,9 @@ Commit conventions:
   2. `content/speak`, `content/lesson` (`pick:` lines), `content/shadow`: clips are named by **place**, so the old recording **would play under
      the new words**. Make the pack again in the same change, or skip the old clips with `make_voice_stale.py` (read its docstring;
      it covers the chapter dialogues only).
-  3. Record only what changed: download the three zips, `python3 mobile/tool/voice_seed.py --base 443e889 --zips <dir> --work <new dir>`
-     rebuilds the working folders (a zip holds clip names only, not their words), then `--gen --out <work>/ch|sh|mk` of `make_voice.py`,
-     `make_shadow_voice.py`, `make_mock_voice.py` (models: docstring of `make_voice.py`). It makes just the changed clips.
+  3. Record only what changed: download the six zips, `python3 mobile/tool/voice_seed.py --base <the commit of this note> --zips <dir> --work <new dir>`
+     rebuilds the working folders (a zip holds clip names only, not their words), then `--gen --out <work>/ch|sh|mk|sp|sy|wd` of `make_voice.py`,
+     `make_shadow_voice.py`, `make_mock_voice.py`, `make_speak_voice.py`, `make_say_voice.py say|word` (models: docstring of `make_voice.py`). It makes just the changed clips.
   4. Raise the pack's number (`PACK` in its tool), `--zip`, put name and SHA-256 into `PACKS`, and give Josh the zip.
      Write the new commit here in place of `443e889`: all three packs must be true at the commit given as `--base`.
 - **Uploading is Josh's step**: the GitHub proxy of a cloud session takes JSON only and refuses a zip (HTTP 415). Give him the file and the link

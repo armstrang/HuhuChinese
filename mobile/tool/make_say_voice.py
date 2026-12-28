@@ -43,6 +43,10 @@ CREDIT = ('Words: Audio-CMN (https://github.com/hugolpz/audio-cmn), CC BY-SA 4.0
           'Hugo Pierre Lopez; cut, levelled and encoded again, shared alike under CC BY-SA 4.0. Clips marked k: in '
           'content/speak/words.tsv are made with Kokoro-82M v1.1-zh (Apache 2.0).\n')
 WORD_VOICE = (14, .9)
+# words the model does not say clearly on their own (two recognizers heard something else, 28 Dec 2026): put together from the
+# syllables read by people, `p:` in words.tsv
+SPLICE = frozenset('抛光 网红 退化 谎话 寓意 商贾 无故 价差 寡头 红冲 好评率 嗜好 遗弃 议题 有偿 私事 晚安 药厂 稀奇 下滑 焕发 一期 蜡染 '
+                   '启迪 木偶 完好 哗然 还盘 履约 欣喜 逾期 卡通 访华 换发 呵护 发薪 调薪 行规 马后炮'.split())
 PACE = {'1': .84, '2': .88, '3': .93, '4': .98, '5': 1.02, '6': 1.05, 'x': 1.0}
 HAN = re.compile(r'[\u4e00-\u9fff]')
 TONES = {'\u0304': '1', '\u0301': '2', '\u030c': '3', '\u0300': '4'}
@@ -136,6 +140,8 @@ def word_rows(cmn):
                 how = 's:' + syl[0]
         elif len(per[h]) == 1 and os.path.exists(os.path.join(people[0], f'cmn-{h}.mp3')):
             how = 'h:' + h
+        if how is None and h in SPLICE:
+            how = 'p:' + '+'.join(sandhi(syl))
         sp = '%.3f' % WORD_VOICE[1] if how is None else ''
         out[name] = {'clip': name, 'from': src, 'src': how or f'k:{WORD_VOICE[0]}', 'speed': sp, 'read': ' '.join(syl or []), 'zh': h}
     # every syllable in its tone: a character on its own (writing practice, a tap on one hanzi of a line)
@@ -290,6 +296,38 @@ class WordMaker(mv.Maker):
         super().__init__(base, args.asr, args.threads, None, [])
 
 
+def sandhi(syl):
+    """a third tone before a third tone is said as a second one"""
+    out = list(syl)
+    for i in range(len(out) - 2, -1, -1):
+        if out[i][-1] == '3' and out[i + 1][-1] == '3':
+            out[i] = out[i][:-1] + '2'
+    return out
+
+
+def splice(cmn, src, path):
+    """a word out of the people's syllables, each without its silence"""
+    import numpy as np
+    import soundfile as sf
+    out = []
+    for name in src[2:].split('+'):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-threads', '1', '-i', people(cmn, 's:' + name), '-ar', str(mv.SR), '-ac', '1', '-af',
+                              'highpass=f=90', '-f', 'f32le', '-'], check=True, capture_output=True).stdout
+        a = np.frombuffer(raw, np.float32).copy()
+        a /= np.abs(a).max()
+        on = np.where(np.abs(a) > .03)[0]
+        a = a[max(0, on[0] - 240):on[-1] + 480]
+        a[:120] *= np.linspace(0, 1, 120)
+        a[-360:] *= np.linspace(1, 0, 360)
+        out.append(a)
+    x = np.concatenate(out)
+    with tempfile.NamedTemporaryFile(suffix='.wav') as w:
+        sf.write(w.name, x / np.abs(x).max() * mv.PEAK, mv.SR)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-threads', '1', '-i', w.name, '-af', f'highpass=f={mv.HIGHPASS_HZ},loudnorm=I={mv.LUFS}:TP=-1.5:LRA=11',
+                        '-ar', str(mv.SR), '-ac', '1', '-c:a', 'libopus', '-b:a', f'{mv.OPUS_KBPS}k', '-frame_duration', '60',
+                        '-application', 'audio', '-f', 'ogg', path], check=True)
+
+
 def people(cmn, src):
     kind, name = src.split(':')
     return os.path.join(cmn, '96k/hsk' if kind == 'h' else '64k/syllabs', f'cmn-{name}.mp3')
@@ -315,8 +353,11 @@ def generate(args, todo):
             mv.save_index(args.out, index)
             print(f'{done} of {len(left)}, last {r["zh"][:20]} ser {made["ser"]}', flush=True)
     for r in left:
-        if r['src'][0] in 'hs':
-            path = os.path.join(args.out, r['clip'] + '.ogg')
+        path = os.path.join(args.out, r['clip'] + '.ogg')
+        if r['src'][0] == 'p':
+            splice(args.cmn, r['src'], path)
+            keep(r, {'text': r['zh'], 'ser': 0, 'cer': 0, 'take': 0, 'bytes': os.path.getsize(path), 'ms': os.path.getsize(path) // 2})
+        elif r['src'][0] in 'hs':
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-threads', '1', '-i', people(args.cmn, r['src']), '-af', PEOPLE_AF, '-ar',
                             str(mv.SR), '-ac', '1', '-c:a', 'libopus', '-b:a', f'{mv.OPUS_KBPS}k', '-frame_duration', '60',
                             '-application', 'audio', '-f', 'ogg', path], check=True)

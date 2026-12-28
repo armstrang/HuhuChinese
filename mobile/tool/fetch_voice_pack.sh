@@ -18,6 +18,8 @@ PACKS=(
   "shadow-pack-v2.zip b994586c146d0eec29d068581db42188f181587047058b7668cf3ff90fe26159 Latihan bicara voices"
   "mock-pack-v1.zip 7defcc6468287db2f89958cd6d40c47189d32ecdd09276a5ecb2c64b63dbe1c4 Simulation voices"
   "speak-pack-v1.zip 1689d946b20a6e181cc857211d2075cd5748be0e7d0d353e22ed3eb5cc5e3674 HSKK and BCT speaking voices"
+  "say-pack-v1.zip ede7bc600b1ddcc2e327b0ec5fe00474cc66886fe0c2e0618541d0c8b05743bd Sentences of grammar, readings and lessons"
+  "word-pack-v1.zip 996c56423a61b3937a8821ee673451993f6e7db3bfaef37f33a504f131a1bb6a Words and syllables"
 )
 DEST=mobile/android/voice_pack/src/main/assets/voice
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/stdout}
