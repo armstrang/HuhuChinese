@@ -95,7 +95,9 @@ void main() {
           paperNow = real;
         });
         await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': ui, 'xc_onb': '1'}, lang: name == 'small' ? 'vi' : 'id'));
-        app.lm.ttsReady = () => true;
+        app.ttsTest = true;
+        Native.I.ttsTest = 'ready';
+        addTearDown(() => Native.I.ttsTest = 'missing');
         MockBank.testBank = bankFromDisk();
         t.view.physicalSize = size * 2.0;
         t.view.devicePixelRatio = 2.0;
@@ -490,7 +492,7 @@ void main() {
         await steps(t, 20);
       }
 
-      await sheet(app.dna.sVoice, 'set-voice-$name');
+      await sheet(app.t.ttsSpeedT, 'set-voice-$name');
       await sheet(app.t.fxT, 'set-fx-$name');
       await sheet(app.dna.sLang, 'set-lang-$name');
       await sheet(app.dna.sGuides, 'set-guides-$name');

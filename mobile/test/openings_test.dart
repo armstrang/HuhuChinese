@@ -42,7 +42,9 @@ void main() {
         paperSeed = 7;
         addTearDown(() => paperSeed = null);
         await t.runAsync(() => bootApp(kv(), lang: lang));
-        app.lm.ttsReady = () => L != 5;
+        app.ttsTest = L != 5;
+        Native.I.ttsTest = L != 5 ? 'ready' : 'missing';
+        addTearDown(() => Native.I.ttsTest = 'missing');
         MockBank.testBank = bankFromDisk();
         await open(t, size, scale, () => app.startPaper(L));
         await snap(t, 'paper$L-$name');

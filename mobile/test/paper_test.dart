@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
+import 'package:xueci/app/native.dart';
 import 'package:xueci/app/paper.dart';
 import 'package:xueci/engine/learn.dart';
 import 'package:xueci/ui/paper.dart' show PaperScreen, paperNow, paperSeed;
@@ -183,7 +184,8 @@ void main() {
   for (final (L, theme) in [(3, 'light'), (3, 'dark'), (1, 'light'), (2, 'light'), (4, 'light'), (5, 'light'), (6, 'light'), (101, 'light'), (102, 'light'), (102, 'dark')]) {
     testWidgets('screens HSK $L $theme', (t) async {
       await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': '"$theme"', 'xc_onb': '1'}, lang: 'id'));
-      app.lm.ttsReady = () => true;
+      app.ttsTest = true;
+      Native.I.ttsTest = 'ready';
       app.note['back'] = app.lm.today();
       MockBank.testBank = bankFromDisk();
       t.view.physicalSize = const Size(412, 892) * 2.625;

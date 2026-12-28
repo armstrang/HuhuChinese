@@ -34,7 +34,8 @@ Future<void> tap(WidgetTester t, String s) async {
 /// opens the paper of [L] as the Tests page does
 Future<void> open(WidgetTester t, int L, {bool short = false, bool voice = true, Size size = const Size(412, 892), double text = 1, String lang = 'id', String theme = 'light'}) async {
   await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': '"$theme"', 'xc_onb': '1'}, lang: lang));
-  app.lm.ttsReady = () => voice;
+  app.ttsTest = voice;
+  Native.I.ttsTest = voice ? 'ready' : 'missing';
   app.note['back'] = app.lm.today();
   MockBank.testBank = bank();
   t.view.devicePixelRatio = 2;
@@ -191,7 +192,8 @@ void main() {
     expect(paperScore(r).max, 100);
     await shot(t, 'novoice');
     // the voice arrives while the page is open
-    app.lm.ttsReady = () => true;
+    app.ttsTest = true;
+    Native.I.ttsTest = 'ready';
     app.changed();
     await st(t);
     expect([for (final s in runOf(t).secs) s.k], ['listen', 'read']);
