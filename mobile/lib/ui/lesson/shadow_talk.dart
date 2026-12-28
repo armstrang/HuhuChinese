@@ -31,6 +31,7 @@ import '../lesson.dart' show StageHead;
 import '../live.dart' show askLeave, lowRoom;
 import '../sky.dart' show PaintedSky;
 import '../theme.dart';
+import '../py_scope.dart';
 import 'common.dart';
 import 'say_line.dart';
 import 'stage_flow.dart' show RestPage, StageView, TiruMic, TiruScore;
@@ -257,7 +258,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
     final low = mq.padding.bottom + 16;
     // on the way with lines said: leaving asks first (the average would be lost)
     final asks = !done && (said.isNotEmpty || followed.isNotEmpty);
-    return PopScope(
+    return PyScope.forLevel(level, child: Builder(builder: (context) => PopScope(
       canPop: !asks,
       onPopInvokedWithResult: (did, _) {
         if (!did) askLeave(context, talk.lines.length - i, () => Navigator.of(this.context).pop());
@@ -300,7 +301,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
         ],
       ),
       ),
-    );
+    )));
   }
 
   bool _tapAid(Aid a) => a == Aid.tapFree || a == Aid.tapHelp;
@@ -424,10 +425,16 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      talk.lines[k].zh,
-                      locale: const Locale('zh', 'CN'),
-                      style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          talk.lines[k].zh,
+                          locale: const Locale('zh', 'CN'),
+                          style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.35),
+                        ),
+                        PyLine(talk.lines[k].zh, py: talk.lines[k].py),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 12),

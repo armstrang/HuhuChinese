@@ -56,8 +56,9 @@ class _Why extends StatelessWidget {
     final hanRight = right.runes.any((r) => isHan(String.fromCharCode(r)));
     final w = x.w;
     final lines = x.kind == QKind.shadow ? (yours.isEmpty ? t.lsNoAns : t.lsLineScore(int.tryParse(yours) ?? 0)) : '';
+    final easy = PyScope.of(context);
     // a word's own meaning is its reason; one already shown as the answer is not said twice
-    final word = w == null || right.contains(app.m1(w)) ? '' : app.dna.meansThat('${w.h} (${w.p})', app.m1(w));
+    final word = w == null || right.contains(app.m1(w)) ? '' : right == w.h ? '${w.p}, ${app.m1(w)}' : app.dna.meansThat('${w.h} (${w.p})', app.m1(w));
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 15),
@@ -70,15 +71,19 @@ class _Why extends StatelessWidget {
                 child: SizedBox(width: 160, child: StoryPic(x.claim, radius: 14)),
               ),
             if (ask.isNotEmpty) Text(ask, style: F.s(16, family: askHan ? F.hz : F.ui, c: p.soft, h: 1.4)),
+            if (ask.isNotEmpty) PyLine(ask, size: 14),
             if (this.p != null && hanRight && ChapterQuiz.partOf(x.kind) == 3)
               KeyLine(right, this.p!, size: 20)
             else
               Text(right, style: F.s(hanRight ? 20 : 17, family: hanRight ? F.hz : F.ui, w: FontWeight.w700, c: p.fg, h: 1.4)),
+            // (the word's reason under it has its reading; a list has its own)
+            if (easy && hanRight && (this.p == null || ChapterQuiz.partOf(x.kind) != 3) && (right != w?.h || why.isNotEmpty) && !right.contains(RegExp('[a-zA-Z=·]')))
+              PyLine(right),
             if (lines.isNotEmpty) Text(lines, style: F.s(14, c: p.soft, h: 1.4)),
             if (why.isNotEmpty || word.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(why.isNotEmpty ? why : word, style: F.s(16, c: p.fg, h: 1.4)),
+                child: Text(why.isNotEmpty ? pyInText(context, why) : word, style: F.s(16, c: p.fg, h: 1.4)),
               ),
           ],
         ),
@@ -439,13 +444,16 @@ class _MatchBoxState extends State<MatchBox> {
     final th = Th.of(context);
     final p = th.p;
     final done = !widget.enabled;
-    Widget cell(String text, {required bool hz, required bool on, required bool used, Color? edge, VoidCallback? onTap}) =>
+    // a word and its pinyin: the meanings beside them are as tall, so the two columns stay level
+    final ts = MediaQuery.textScalerOf(context);
+    final tall = PyScope.of(context) ? ts.scale(F.snap(25)) * 1.5 + ts.scale(F.snap(14)) * 1.3 + 18 : 0.0;
+    Widget cell(String text, {String? py, required bool hz, required bool on, required bool used, Color? edge, VoidCallback? onTap}) =>
         Press(
           onTap: onTap,
           label: text,
           selected: on,
           child: Container(
-            constraints: BoxConstraints(minHeight: math.max(lessonTap + 4, (AnsRoom.of(context) ?? 0) - 8)),
+            constraints: BoxConstraints(minHeight: math.max(math.max(lessonTap + 4, tall), (AnsRoom.of(context) ?? 0) - 8)),
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             alignment: Alignment.centerLeft,
@@ -454,9 +462,12 @@ class _MatchBoxState extends State<MatchBox> {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: edge ?? (on || used ? th.acc : p.line), width: on ? 2 : 1),
             ),
-            child: Text(
-              text,
-              style: hz ? F.s(25, family: F.hz, w: FontWeight.w600, c: p.fg) : F.s(16, w: FontWeight.w600, c: p.fg, h: 1.3),
+            child: WithPy(
+              hz && PyScope.of(context) ? py : null,
+              Text(
+                text,
+                style: hz ? F.s(25, family: F.hz, w: FontWeight.w600, c: p.fg) : F.s(16, w: FontWeight.w600, c: p.fg, h: 1.3),
+              ),
             ),
           ),
         );
@@ -470,6 +481,7 @@ class _MatchBoxState extends State<MatchBox> {
               for (var k = 0; k < widget.words.length; k++)
                 cell(
                   pair[k] == null ? widget.words[k].h : '${widget.words[k].h}  ${tag(k)}',
+                  py: widget.words[k].p,
                   hz: true,
                   on: left == k,
                   used: pair.containsKey(k),
@@ -536,6 +548,7 @@ class _SpeedBoxState extends State<SpeedBox> {
       children: [
         Text('${at + 1} / ${widget.parts.length}', textAlign: TextAlign.center, style: F.s(14, w: FontWeight.w700, c: p.soft)),
         Text(q.ask, textAlign: TextAlign.center, style: F.s(52, raw: true, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.3)),
+        PyLine(q.ask, py: q.w?.p, size: 20, align: TextAlign.center),
         const SizedBox(height: 16),
         Choices(
           key: ValueKey('sp$at'),

@@ -20,6 +20,7 @@ import '../icons.dart';
 import '../kit.dart' show Paper;
 import '../motion.dart';
 import '../theme.dart';
+import '../py_scope.dart';
 import 'common.dart';
 
 class StoryPics {
@@ -57,6 +58,11 @@ class StoryPics {
   /// the first dialogue's lines
   static List<DLine> first(Lesson l) =>
       l.dialogue.isEmpty ? const [] : [for (final d in l.dialogue) if (d.talkId == l.dialogue.first.talkId) d];
+
+  /// how that sentence is read
+  static String read(Lesson l, Word w, String zh) => zh == w.z && (w.zp ?? '').isNotEmpty
+      ? w.zp!.replaceAll(RegExp('[{}]'), '')
+      : [...said(l), ...l.block.patPics].where((d) => switch (d) { DLine x => x.zh, LLine x => x.zh, _ => '' } == zh).map((d) => switch (d) { DLine x => x.py, LLine x => x.py, _ => '' }).firstOrNull ?? '';
 
   /// the sentence to read with a word: what its picture says (the line of the exchange, or the pattern picture's phrase),
   /// else its own example
@@ -204,7 +210,9 @@ class StoryLine extends StatelessWidget {
     final p = th.p;
     final me = d.learner;
     final ink = me ? p.sky.onPc : p.fg;
-    final who = castLabel(app, me ? l.learner : l.talkWhoFor(d.talkId));
+    final id = me ? l.learner : l.talkWhoFor(d.talkId);
+    final who = castLabel(app, id);
+    final easy = PyScope.of(context);
     return Press(
       onTap: lineCanHear(d) ? () => sayLine(d) : null,
       scale: .99,
@@ -216,6 +224,10 @@ class StoryLine extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // a beginner sees the face: a lone hanzi before the line reads as its first word (你 你好)
+            if (easy)
+              Padding(padding: const EdgeInsets.only(top: 1, right: 12), child: Avatar(id, size: 32))
+            else
             SizedBox(
               width: 30,
               child: Text(
@@ -364,6 +376,7 @@ class WordSeen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
+                    Align(alignment: Alignment.centerLeft, child: PyLine(zh, py: StoryPics.read(l, w, zh))),
                     Align(alignment: Alignment.centerLeft, child: Text(tr, style: F.s(16, c: p.soft, h: 1.4))),
                   ],
                 ),

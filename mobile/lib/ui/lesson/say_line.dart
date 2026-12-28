@@ -18,6 +18,7 @@ import '../icons.dart';
 import '../kit.dart' show Hit48, Paper;
 import '../peek.dart';
 import '../theme.dart';
+import '../py_scope.dart';
 import 'common.dart';
 import 'stage_flow.dart' show TiruScore;
 
@@ -216,6 +217,7 @@ class SayScore extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(h, locale: const Locale('zh', 'CN'), style: F.s(25, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.2)),
+                              PyLine(h, py: LessonLex.of(app).readAt(zh, math.max(0, zh.indexOf(h)))?.syl, size: 14),
                               if (again[h]!)
                                 ExcludeSemantics(child: Text(t.lsToneOff, style: F.s(14, w: FontWeight.w700, c: th.acc, h: 1.1))),
                             ],

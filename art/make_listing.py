@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Play listing screenshots as designed pages (Josh, 28 Dec 2026). The first is a poster: Huhu from head to toe, "come and
-learn with me", FREE. The others: a caption on the app's own flat scenery (art/flat_scene.py), Huhu standing on the app's
+learn with me". The others: a caption on the app's own flat scenery (art/flat_scene.py), Huhu standing on the app's
 screen with the thing it is about (art/huhu_full.py), the screen as a rounded card that runs off the bottom edge. Red ground
 for HSK, blue for BCT, as in the app. Play takes eight pictures a device, so HSKK (its caption is with the exams) has none.
 
-Google advises against price words such as "free" in store pictures (it can keep an app out of its promotions), so
-the same poster without the word is written too: store/listing/<device>-<lang>/1-poster-plain.png (use one of the two).
+No price word such as "free" in any picture: Google advises against it, so Josh had it taken out (28 Dec 2026).
 
 Uses the raw shots in store/device/<device>-<lang>/ (STORE=1 flutter test --no-pub --update-goldens
 test/store_listing_test.dart); renders with Playwright's Chromium. Writes store/listing/<device>-<lang>/<n>.png (24-bit, no alpha).
@@ -37,12 +36,12 @@ BCT = {'6-bct', '8-talk'}  # the blue world
 SHOTS = [('1-home', 0, 'walk'), ('2-story', 1, 'read'), ('3-quiz', 2, 'think'), ('4-soul', 3, 'calm'), ('5-exam', 4, 'exam'), ('6-bct', 5, 'work'),
          ('8-talk', 6, 'talk')]
 
-# the poster: the invitation, one line under it, FREE
+# the poster: the invitation, one line under it
 POSTER = {
-    'id': ('Ayo belajar<br>bersamaku!', 'Dari 你好 pertamamu sampai HSK 6 dan BCT', 'FREE'),
-    'en': ('Come learn<br>with me!', 'From your first 你好 to HSK 6 and BCT', 'FREE'),
-    'th': ('มาเรียน<br>ด้วยกันนะ!', 'ตั้งแต่ 你好 คำแรก ถึง HSK 6 และ BCT', 'ฟรี'),
-    'vi': ('Học cùng<br>tớ nhé!', 'Từ câu 你好 đầu tiên đến HSK 6 và BCT', 'MIỄN<br>PHÍ'),
+    'id': ('Ayo belajar<br>bersamaku!', 'Dari 你好 pertamamu sampai HSK 6 dan BCT'),
+    'en': ('Come learn<br>with me!', 'From your first 你好 to HSK 6 and BCT'),
+    'th': ('มาเรียน<br>ด้วยกันนะ!', 'ตั้งแต่ 你好 คำแรก ถึง HSK 6 และ BCT'),
+    'vi': ('Học cùng<br>tớ nhé!', 'Từ câu 你好 đầu tiên đến HSK 6 và BCT'),
 }
 
 # Huhu talks to the learner, the way a friend would; every line is something the screen under it really does
@@ -142,18 +141,15 @@ p{{margin-top:{round(20 * s)}px;font-weight:600;font-size:{sub_px}px;line-height
 </body></html>'''
 
 
-def poster(dev, lang, free=True):
+def poster(dev, lang):
     W, H = DEV[dev][:2]
     tablet = dev != 's26'
     s = W / 1080 * (.86 if tablet else 1)
-    title, sub, word = POSTER[lang]
+    title, sub = POSTER[lang]
     tall = round(H * (.45 if tablet else .395))
     foot = round(H * (.915 if tablet else .895))
     ground = round(H * .7)
     svg = scene(W, H, ground, 'hsk', sun=(W // 2, foot - round(tall * .62), round(tall * .56)), tall=3.2 * s, swing=2.6 * s)
-    r = round(118 * s)
-    badge = f'<div class="free">{word}</div>' if free else ''
-    small = '<br>' in word
     return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><style>
 {FACES}
 *{{margin:0;padding:0;box-sizing:border-box}}
@@ -166,14 +162,11 @@ h1{{margin-top:{round(24 * s)}px;font-family:N,T;font-weight:500;font-size:{roun
 .sub{{position:absolute;left:0;right:0;bottom:{round((58 if tablet else 74) * s)}px;font-weight:600;font-size:{round(48 * s)}px;color:{CREAM}}}
 .hi{{position:absolute;left:{round(W / 2 + tall * .2)}px;top:{round(foot - tall * 1.2)}px;padding:{round(18 * s)}px {round(10 * s)}px {round(24 * s)}px {round(38 * s)}px;border-radius:{round(48 * s)}px;border-bottom-left-radius:{round(8 * s)}px;
   background:#FFFDF8;border:{round(13 * s)}px solid {INK};font-family:S;font-weight:900;font-size:{round(76 * s)}px;line-height:1.15;color:#A8341F;transform:rotate(5deg)}}
-.free{{position:absolute;left:{round(W / 2 - tall * .56)}px;top:{round(foot - tall * 1.19)}px;width:{2 * r}px;height:{2 * r}px;border-radius:50%;background:{CREAM};color:#A8341F;
-  border:{round(9 * s)}px solid #A8341F;outline:{round(9 * s)}px solid {CREAM};display:flex;align-items:center;justify-content:center;transform:rotate(-9deg);
-  font-family:N,T;font-weight:700;font-size:{round((66 if small else 80) * s)}px;line-height:1.05}}
 </style></head><body>{svg}
 <svg width="{W}" height="{H}">{huhu('wave', W // 2 - round(tall * .055), foot, tall)}</svg>
 <div class="top"><div class="name">Huhu Chinese</div><h1>{title}</h1></div>
 <div class="hi">你好！</div>
-{badge}<div class="sub">{sub}</div>
+<div class="sub">{sub}</div>
 </body></html>'''
 
 
@@ -183,7 +176,7 @@ def main():
         for lang in CAP:
             out = ROOT / 'store/listing' / f'{dev}-{lang}'
             out.mkdir(parents=True, exist_ok=True)
-            jobs += [(str(out / '1-poster.png'), poster(dev, lang)), (str(out / '1-poster-plain.png'), poster(dev, lang, free=False))]
+            jobs += [(str(out / '1-poster.png'), poster(dev, lang))]
             for i, (name, _, _) in enumerate(SHOTS):
                 jobs.append((str(out / f'{i + 2}-{name[2:]}.png'), page(dev, lang, i, ROOT / 'store/device' / f'{dev}-{lang}' / f'{name}.png')))
         shoot(jobs, *DEV[dev][:2])

@@ -9,6 +9,7 @@ import '../app/grammar.dart';
 import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
+import 'py_scope.dart';
 import 'theme.dart';
 import 'word_kind.dart';
 import 'word_ui.dart' show PhraseMic, Spk;
@@ -185,13 +186,21 @@ class GramWarn extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     final r = gramRight(warn);
-    if (r == null) return Text(warn, locale: _zh, style: F.s(16, c: p.fg, h: 1.45));
+    if (r == null) return Text(pyInText(context, warn), locale: _zh, style: F.s(16, c: p.fg, h: 1.45));
     Widget side(Ic mark, String h, Color c, Color ink) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon2(mark, size: 17, color: c, width: 2.4),
         const SizedBox(width: 8),
-        Flexible(child: Text(h, locale: _zh, style: F.s(20, family: F.hz, w: FontWeight.w700, c: ink, h: 1.3))),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(h, locale: _zh, style: F.s(20, family: F.hz, w: FontWeight.w700, c: ink, h: 1.3)),
+              PyLine(h, size: 14),
+            ],
+          ),
+        ),
       ],
     );
     return Semantics(
@@ -233,7 +242,7 @@ class _GramListState extends State<GramList> {
             CalmRow(
               title: x.formula,
               hanTitle: true,
-              sub: gramName(x, lang),
+              sub: PyScope.of(context) && hasHan(x.formula) ? '${pyOf(x.formula)}\n${pyInText(context, gramName(x, lang))}' : gramName(x, lang),
               open: open == x.id,
               onTap: () => setState(() => open = open == x.id ? null : x.id),
             ),
@@ -270,14 +279,20 @@ class _GramListState extends State<GramList> {
                       children: [
                         ConstrainedBox(
                           constraints: const BoxConstraints(minWidth: 42),
-                          child: Text(h, locale: _zh, style: F.s(20, family: F.hz, w: FontWeight.w700, c: th.acc, h: 1.25)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(h, locale: _zh, style: F.s(20, family: F.hz, w: FontWeight.w700, c: th.acc, h: 1.25)),
+                              PyLine(h, size: 14),
+                            ],
+                          ),
                         ),
                         Expanded(child: Text(s, style: F.s(16, c: p.fg, h: 1.45))),
                       ],
                     ),
                   )
               else if (text.isNotEmpty)
-                Text(text, locale: _zh, style: F.s(16, c: p.fg, h: 1.45)),
+                Text(pyInText(context, text), locale: _zh, style: F.s(16, c: p.fg, h: 1.45)),
               if (warn.isNotEmpty && !gramSaid(warn, text)) ...[const SizedBox(height: 10), GramWarn(warn)],
             ],
           ),

@@ -25,6 +25,7 @@ import '../icons.dart';
 import '../kit.dart';
 import '../motion.dart';
 import '../peek.dart';
+import '../py_scope.dart';
 import '../flat.dart' show drawPlace, groundWave, horizon, placeCols;
 import '../theme.dart';
 import '../widgets.dart' show gluePieces;
@@ -371,7 +372,7 @@ class CastRow extends StatelessWidget {
             children: [
               Avatar(id),
               const SizedBox(width: 8),
-              Text(castLabel(app, id), style: F.s(16, family: F.hz, w: FontWeight.w600, c: p.fg)),
+              Text(castNamed(context, id), style: F.s(16, family: F.hz, w: FontWeight.w600, c: p.fg)),
             ],
           ),
       ],
@@ -403,7 +404,12 @@ class Avatar extends StatelessWidget {
           Container(
             decoration: BoxDecoration(color: p.sky.pc, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: Text(name.isEmpty ? '' : name.substring(0, 1), style: F.s(size * .45, family: F.hz, c: p.sky.onPc)),
+            // a beginner sees a letter: a hanzi beside a line reads as its first word (路 你好…)
+            child: Text(
+              name.isEmpty ? '' : (PyScope.of(context) ? pyOf(name) : name).characters.first.toUpperCase(),
+              textScaler: TextScaler.noScaling,
+              style: F.s(size * .45, family: PyScope.of(context) ? F.ui : F.hz, w: FontWeight.w700, c: p.sky.onPc),
+            ),
           ),
           // an unnamed stranger (a doctor, a clerk) has no picture: the first hanzi of the role shows
           if (roleName(id) == null) ClipOval(child: ArtImg.person(_art(id), size: size)),
@@ -569,7 +575,9 @@ class Verdict extends StatelessWidget {
               if (label != null) Text(label!, style: F.s(12.5, w: FontWeight.w700, c: p.soft)),
               Text(zh!, style: F.s(20, family: F.hz, c: p.fg, h: 1.35)),
             ],
-            if (py != null && py!.isNotEmpty) Text(py!, style: F.s(13, c: p.soft)),
+            if (py != null && py!.isNotEmpty) Text(py!, style: F.s(14, c: p.soft, h: 1.35))
+            // (a list like "书 = buku" has its readings in it)
+            else if (zh != null && !zh!.contains(RegExp('[a-zA-Z=·]'))) PyLine(zh!, size: 14),
             if (tr != null && tr!.isNotEmpty) ...[
               const SizedBox(height: 2),
               Text(tr!, style: F.s(13.5, c: p.soft, h: 1.35)),
@@ -672,7 +680,7 @@ class LChoice extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(tr, style: F.s(15.5, w: FontWeight.w600, c: p.fg, h: 1.35)),
-            if (zh != null) Text(zh!, style: F.s(19, family: F.hz, c: p.soft, h: 1.3)),
+            if (zh != null) ...[Text(zh!, style: F.s(19, family: F.hz, c: p.soft, h: 1.3)), PyLine(zh!, size: 14)],
           ],
         ),
       ),
@@ -772,7 +780,7 @@ class PhoneMsg extends StatelessWidget {
               Avatar(who, size: 30),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(castLabel(app, who), style: F.s(14, w: FontWeight.w800, c: p.fg)),
+                child: Text(castNamed(context, who), style: F.s(14, w: FontWeight.w800, c: p.fg)),
               ),
               Text(t.lsMsgNow, style: F.s(12, c: p.soft)),
             ],
@@ -796,7 +804,7 @@ class PhoneMsg extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(zh, style: F.s(18, family: F.hz, c: p.fg, h: 1.4)),
-                  if (showPy && py.isNotEmpty) Text(py, style: F.s(12.5, c: p.soft, h: 1.3)),
+                  if (showPy && py.isNotEmpty) Text(py, style: F.s(14, c: p.soft, h: 1.3)),
                 ],
               ),
             ),
@@ -821,6 +829,7 @@ class PhoneMsg extends StatelessWidget {
                   children: [
                     Text(t.lsMsgReply, style: F.s(11.5, w: FontWeight.w700, c: p.soft)),
                     Text(reply!, style: F.s(16, family: F.hz, c: p.fg, h: 1.4)),
+                    PyLine(reply!, size: 14, align: TextAlign.end),
                   ],
                 ),
               ),

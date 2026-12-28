@@ -11,6 +11,7 @@ import '../../app/lesson.dart';
 import '../glass.dart';
 import '../icons.dart';
 import '../theme.dart';
+import '../py_scope.dart';
 import 'common.dart';
 
 class SceneFindBox extends StatefulWidget {
@@ -20,7 +21,6 @@ class SceneFindBox extends StatefulWidget {
   final List<String> targets;
 
   /// shows the pinyin of the word to find (the level's aid)
-  final bool showPy;
   final bool enabled;
   final void Function(List<bool> right) onDone;
   const SceneFindBox({
@@ -28,7 +28,6 @@ class SceneFindBox extends StatefulWidget {
     required this.l,
     required this.targets,
     required this.onDone,
-    this.showPy = true,
     this.enabled = true,
   });
   @override
@@ -81,8 +80,7 @@ class SceneFindBoxState extends State<SceneFindBox> {
                   child: Column(
                     children: [
                       Text(target, textAlign: TextAlign.center, style: F.s(30, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.3)),
-                      if (widget.showPy && w != null && w.p.isNotEmpty)
-                        Text(w.p, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
+                      PyLine(target, align: TextAlign.center),
                     ],
                   ),
                 ),
@@ -107,7 +105,7 @@ class SceneFindBoxState extends State<SceneFindBox> {
         ),
         const SizedBox(height: 8),
         Text(
-          lastOk == null ? t.lsSceneHow(k + 1, widget.targets.length) : (lastOk! ? t.lsRight : t.lsSceneWas(lastTap!)),
+          lastOk == null ? t.lsSceneHow(k + 1, widget.targets.length) : (lastOk! ? t.lsRight : t.lsSceneWas(PyScope.of(context) ? hanWithPy(lastTap!) : lastTap!)),
           textAlign: TextAlign.center,
           style: F.s(13.5, w: FontWeight.w700, c: lastOk == null ? p.soft : (lastOk! ? p.good : p.bad), h: 1.4),
         ),

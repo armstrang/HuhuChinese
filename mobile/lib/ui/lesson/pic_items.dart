@@ -15,6 +15,7 @@ import '../kit.dart' show Paper;
 import '../paper.dart' show PaperDoc;
 import '../theme.dart';
 import '../word_ui.dart' show Spk;
+import '../py_scope.dart';
 import 'common.dart';
 import 'motion_fx.dart' show Kick, KickKind;
 import 'shadow_step.dart' show lessonTapped;
@@ -68,11 +69,15 @@ class PicChoices extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           ExcludeSemantics(child: ArtImg.han(opts[k], size: pic)),
-                          const SizedBox(height: 6),
-                          Text(opts[k],
-                              textAlign: TextAlign.center,
-                              locale: const Locale('zh', 'CN'),
-                              style: F.s(17, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.2)),
+                          // without its picture the word stands there large already: not a second time under it
+                          if (ArtStore.I.has(ArtImg.wordPath(opts[k]))) ...[
+                            const SizedBox(height: 6),
+                            Text(opts[k],
+                                textAlign: TextAlign.center,
+                                locale: const Locale('zh', 'CN'),
+                                style: F.s(17, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.2)),
+                          ],
+                          PyLine(opts[k], size: 14, align: TextAlign.center),
                         ],
                       ),
                     ),

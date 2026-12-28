@@ -10,6 +10,7 @@ import '../../app/app.dart';
 import '../../app/shadow.dart';
 import '../../app/syllabus.dart' show SyllabusChapter;
 import '../../app/syllabus_i18n.dart';
+import '../py_scope.dart';
 import '../calm_kit.dart';
 import '../glass.dart';
 import '../icons.dart';
@@ -70,7 +71,7 @@ class ShadowSection extends StatelessWidget {
     final best = ShadowMarks.best(app, talk.id);
     return CalmRow(
       title: talk.titleIn(app.lang),
-      sub: '${talk.lines.first.zh}\n${t.shLines(talk.lines.length, talk.whoIn(app.lang))}',
+      sub: '${talk.lines.first.zh}\n${PyScope.of(context) ? '${talk.lines.first.py}\n' : ''}${t.shLines(talk.lines.length, talk.whoIn(app.lang))}',
       trailing: Text(
         best == null ? t.shNew : t.shBest(best),
         style: F.s(14, w: FontWeight.w800, c: best == null ? th.acc : th.p.good),

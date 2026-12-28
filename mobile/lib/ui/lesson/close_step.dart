@@ -14,6 +14,7 @@ import '../glass.dart';
 import '../kit.dart';
 import '../peek.dart';
 import '../theme.dart';
+import '../py_scope.dart';
 import 'common.dart';
 import 'motion_fx.dart' show Confetti;
 import 'stage_flow.dart' show RestPage;
@@ -91,7 +92,13 @@ class CloseStep extends StatelessWidget {
                 Press(
                   onTap: () => Peek.show(context, w),
                   label: '${w.h}, ${app.m1(w)}',
-                  child: Hit48(Text(w.h, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.fg))),
+                  child: Hit48(Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(w.h, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.fg)),
+                      PyLine(w.h, py: w.p, size: 14),
+                    ],
+                  )),
                 ),
             ],
           ),
@@ -139,9 +146,11 @@ class CloseStep extends StatelessWidget {
               children: [
                 Text(t.lsYourTry, style: F.s(14, c: p.soft)),
                 Text(tried, style: F.s(20, family: F.hz, c: p.fg, h: 1.4)),
+                PyLine(tried),
                 const SizedBox(height: 8),
                 Text(t.lsNowFit, style: F.s(14, c: p.soft)),
                 Text(l.tryTask.model.zh, style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.4)),
+                PyLine(l.tryTask.model.zh, py: l.tryTask.model.py),
               ],
             ),
           ),

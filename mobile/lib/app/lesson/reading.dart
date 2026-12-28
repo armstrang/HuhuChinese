@@ -42,6 +42,12 @@ class HanReader {
     '小刘': 'Xiǎo Liú', '小李': 'Xiǎo Lǐ', '郑': 'Zhèng', '刘': 'Liú', '晓露': 'Xiǎolù', '微信': 'Wēixìn', '苏州': 'Sūzhōu',
     '杭州': 'Hángzhōu', '成都': 'Chéngdū', '东南亚': 'Dōngnányà', '孝顺': 'xiàoshùn', '开拓': 'kāituò', '爽快': 'shuǎngkuai',
     '药剂师': 'yàojìshī', '咧': 'lie', '雅加达': 'Yǎjiādá', '帖': 'tiě', '迷茫': 'mímáng',
+    '点儿': 'diǎnr', '快点儿': 'kuàidiǎnr', '早点儿': 'zǎo diǎnr', '慢点儿': 'màn diǎnr', '晚点儿': 'wǎn diǎnr',
+    // the words of a grammar formula
+    '动词': 'dòngcí', '名词': 'míngcí', '形容词': 'xíngróngcí', '副词': 'fùcí', '量词': 'liàngcí', '数词': 'shùcí', '代词': 'dàicí',
+    '连词': 'liáncí', '主语': 'zhǔyǔ', '谓语': 'wèiyǔ', '宾语': 'bīnyǔ', '定语': 'dìngyǔ', '状语': 'zhuàngyǔ', '补语': 'bǔyǔ',
+    '短语': 'duǎnyǔ', '分句': 'fēnjù', '陈述句': 'chénshùjù', '主谓': 'zhǔwèi', '动宾': 'dòngbīn', '介宾': 'jièbīn', '偏正': 'piānzhèng',
+    '受事': 'shòushì', '疑问': 'yíwèn', '程度': 'chéngdù', '方位': 'fāngwèi',
   };
 
   /// where the longest word of the list is not the word meant: these are cut as given
@@ -99,7 +105,10 @@ class HanReader {
   static List<String> syllables(String py) => [for (final m in _syl.allMatches(py)) m[0]!];
 
   static List<String> _nameSyl(String zh, String py) {
-    // a name's pinyin is written in one or two words; per character it is only needed whole
+    // one syllable a character (点儿 is one for two), so a name cut in two pieces is read in both
+    final s = syllables(py);
+    if (s.length == zh.length) return s;
+    if (s.length == zh.length - 1 && zh.endsWith('儿')) return [...s.take(s.length - 1), s.last.endsWith('r') ? s.last : '${s.last}r', ''];
     return [py, for (var i = 1; i < zh.length; i++) ''];
   }
 

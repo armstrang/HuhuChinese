@@ -1480,7 +1480,7 @@ Object.assign(I18N.vi, {
   lsQSpeed: 'Vòng nhanh. Sai một câu vẫn qua.',
   lsQGap: 'Chọn từ cho chỗ trống.',
   lsQFill: 'Hoàn thành câu trả lời của bạn.',
-  lsQDrop: k => `Từ ${k} đặt ở đâu? Chạm vào chỗ trống.`,
+  lsQDrop: 'Từ này đặt ở đâu? Chạm vào chỗ trống.',
   lsQTrans: 'Chọn bản dịch của câu này.',
   lsQLines: 'Sắp xếp các câu hội thoại này.',
   lsQTf: 'Đúng hay sai, theo đoạn hội thoại vừa rồi?',

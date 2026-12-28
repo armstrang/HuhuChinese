@@ -12,6 +12,7 @@ import '../../app/lesson.dart';
 import '../../app/haptics.dart';
 import '../glass.dart';
 import '../theme.dart';
+import '../py_scope.dart';
 import 'common.dart';
 
 /// the learner used the chapter's pattern right in [text] (counted once per answer)
@@ -28,7 +29,10 @@ class KeyLine extends StatelessWidget {
   final String zh;
   final GPoint p;
   final double size;
-  const KeyLine(this.zh, this.p, {super.key, this.size = 21});
+
+  /// its own pinyin when there is one (shown to a beginner, [PyScope])
+  final String? py;
+  const KeyLine(this.zh, this.p, {super.key, this.size = 21, this.py});
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -45,7 +49,9 @@ class KeyLine extends StatelessWidget {
         i++;
       }
     }
-    return Text.rich(TextSpan(children: spans), style: F.s(size, family: F.hz, c: th.p.fg, h: 1.4));
+    final line = Text.rich(TextSpan(children: spans), style: F.s(size, family: F.hz, c: th.p.fg, h: 1.4));
+    if (!PyScope.of(context)) return line;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [line, PyLine(zh, py: py)]);
   }
 }
 

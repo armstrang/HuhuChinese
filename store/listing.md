@@ -8,7 +8,7 @@ Bahasa utama: **Indonesia**; tambahkan **English**, **ไทย** dan **Tiếng 
 |---|---|
 | Ikon aplikasi (512 × 512) | `art/play-icon-512.png` |
 | Feature graphic (1024 × 500) | `store/feature-id.png`, `store/feature-en.png`, `store/feature-th.png`, `store/feature-vi.png` |
-| Screenshot ponsel (1080 × 2160) | `store/listing/s26-id/`, `s26-en/`, `s26-th/`, `s26-vi/` (8 gambar per bahasa: `1-poster` = poster Huhu, lalu `2-home` sampai `8-talk`; unggah satu poster saja: `1-poster.png` memakai kata "Free", `1-poster-plain.png` sama tanpa kata itu, cadangan karena Google menyarankan tidak menulis harga di gambar; dibuat `art/make_listing.py` dari tangkapan mentah di `store/device/`) |
+| Screenshot ponsel (1080 × 2160) | `store/listing/s26-id/`, `s26-en/`, `s26-th/`, `s26-vi/` (8 gambar per bahasa: `1-poster` = poster Huhu, lalu `2-home` sampai `8-talk`; dibuat `art/make_listing.py` dari tangkapan mentah di `store/device/`) |
 
 Angka yang dipakai (kata dihitung ulang dari repo, 22 Des 2026): 5.375 kata HSK 1–6; 461 pola tata bahasa HSK; BCT 4.584 kata (A 595 + B 3.989) dan 1.100 kalimat; 150 pertanyaan HSKK. Ubah teks ini kalau angkanya berubah.
 

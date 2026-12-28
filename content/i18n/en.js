@@ -1496,7 +1496,7 @@ Object.assign(I18N.en, {
   lsQSpeed: 'Quick round. One mistake is still a pass.',
   lsQGap: 'Pick the word for the gap.',
   lsQFill: 'Complete your reply.',
-  lsQDrop: k => `Where does ${k} go? Tap the gap.`,
+  lsQDrop: 'Where does this word go? Tap the gap.',
   lsQTrans: 'Pick the translation of this line.',
   lsQLines: 'Put these lines of the conversation in order.',
   lsQTf: 'True or false, going by the conversation?',

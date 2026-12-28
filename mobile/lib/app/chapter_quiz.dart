@@ -376,7 +376,8 @@ class ChapterQuiz {
     // (too few others: the paired ones come once more, quickly)
     final sp = _speed([...ws.where((w) => !used.contains(w.id)), ...ws.where((w) => used.contains(w.id))]);
     final room = kataMost - (sp == null ? 0 : 1) + (sc == null ? 0 : 1);
-    final forms = <QItem? Function(Word)>[(w) => _listen(w, canHear), _mean, _pinyin, _word, _tone, _char];
+    // where every option has its pinyin (HSK 1–2, BCT) a word given by its pinyin would answer itself
+    final forms = <QItem? Function(Word)>[(w) => _listen(w, canHear), _mean, if (!_easy) _pinyin, _word, _tone, _char];
     var f = 0;
     for (final w in ws) {
       if (items.length >= room) break;
@@ -647,7 +648,11 @@ class ChapterQuiz {
     return (o, o.indexOf(right));
   }
 
+  /// every option of a question shows its pinyin (HSK 1–2, BCT)
+  bool get _easy => pinyinAid(_lv, bct: l.isBct) == Aid.always;
+
   QItem? _listen(Word w, bool canHear, {int of = -1}) {
+    if (_easy && !canHear) return null;
     final (o, i) = _mix(w.h, _wrongWords(w, _words, heard: true));
     if (o.length < optsLeast) return null;
     return QItem(QKind.listen, w: w, ask: canHear ? '' : w.p, say: w.h, opts: o, ans: i, q: 'l', of: of);

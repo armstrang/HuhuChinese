@@ -15,6 +15,7 @@ import 'glass.dart';
 import 'kit.dart' show Hit48;
 import 'live.dart';
 import 'run_view.dart' show OptBtn;
+import 'py_scope.dart';
 import 'sky.dart' show PaintedSky;
 import 'theme.dart';
 import 'turn.dart';
@@ -108,7 +109,7 @@ class SkipTestPageState extends State<SkipTestPage> {
   void _leave() => _running && picks.isNotEmpty ? askLeave(context, qs.length - picks.length, () => _out(null)) : _out(null);
 
   @override
-  Widget build(BuildContext context) => PopScope(
+  Widget build(BuildContext context) => PyScope(on: widget.test.level <= 2, child: PopScope(
     canPop: !(_running && picks.isNotEmpty),
     onPopInvokedWithResult: (did, _) {
       if (!did) _leave();
@@ -123,7 +124,7 @@ class SkipTestPageState extends State<SkipTestPage> {
         ],
       ),
     ),
-  );
+  ));
 
   // ---- it opens like every exam
   Widget _opening(BuildContext context) {
@@ -168,7 +169,12 @@ class SkipTestPageState extends State<SkipTestPage> {
         label: tile
             ? FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(s, locale: zh, style: F.s(26, family: F.hz, w: FontWeight.w700, c: p.fg)),
+                child: Column(
+                  children: [
+                    Text(s, locale: zh, style: F.s(26, family: F.hz, w: FontWeight.w700, c: p.fg)),
+                    PyLine(s),
+                  ],
+                ),
               )
             : Text(s, style: F.s(17, w: FontWeight.w600, c: p.fg, h: 1.3)),
       );
@@ -208,8 +214,10 @@ class SkipTestPageState extends State<SkipTestPage> {
               const SizedBox(height: 8),
               if (q.kind == SkipKind.hanzi)
                 Text(q.prompt, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.25))
-              else if (q.kind == SkipKind.gap)
-                Text(q.prompt, locale: zh, style: F.s(25, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.45))
+              else if (q.kind == SkipKind.gap) ...[
+                Text(q.prompt, locale: zh, style: F.s(25, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.45)),
+                PyLine(q.prompt),
+              ]
               else
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -284,7 +292,7 @@ class SkipTestPageState extends State<SkipTestPage> {
               CalmRow(
                 title: q.py.isEmpty ? q.han : '${q.han}  ${q.py}',
                 hanTitle: true,
-                sub: q.mean,
+                sub: q.py.isEmpty && widget.test.level <= 2 ? '${pyOf(q.han)}\n${q.mean}' : q.mean,
               ),
           ]),
         ],

@@ -35,7 +35,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Every HSK chapter and BCT module has a guided lesson in six steps: words, listening, grammar, reading, speaking and writing. What you missed is explained at the end of a step and comes back on later days.
 - Every chapter from HSK 1 to 6 is told in pictures: its conversations, its new words and its grammar pattern.
 - Speak line by line and get a score from 1 to 100. After three tries you can move on, and without a working microphone you can go on without a score.
-- HSK 1 and BCT lessons show the pinyin in the questions too, and ask only for words you have been shown. At HSK 1–2 you answer with word tiles, no Chinese keyboard needed, and another correct order counts as right.
+- In HSK 1–2 and BCT chapters every Chinese word has its pinyin: in the questions and their answers, the examples, the grammar and the results. Lessons ask only for words you have been shown. At HSK 1–2 you answer with word tiles, no Chinese keyboard needed, and another correct order counts as right.
 - 120 new HSK 1–3 conversations to shadow, with recorded voices, and new recordings of the chapter dialogues.
 - The Chapter Map is a landscape with a building for every chapter. A short test of what a chapter teaches lets you skip it. The change-level test can be taken again every 14 days and never lowers your level.
 - The 好 seal can be earned: returning to a chapter asks everything the seal needs, and a return with everything right always gives it.

@@ -31,6 +31,7 @@ import '../motion.dart' show calmOf;
 import '../practice_kit.dart' show PlayDisc;
 import '../word_ui.dart' show speakErrText, speakScore;
 import 'motion_fx.dart';
+import '../py_scope.dart';
 import 'common.dart';
 import 'pattern_step.dart' show KeyLine;
 import 'shadow_step.dart' show lessonLooked;
@@ -685,7 +686,9 @@ class StageScreenState extends State<StageScreen> {
       });
     }
     // every question and part comes in from where it lies; a stage begun again comes on too
-    return PageTurn(
+    // (a review round mixes chapters: its result shows the pinyin when one of them does)
+    final easy = _pyShown || phase == StagePhase.result && _owner.values.any((x) => pinyinAid(x.ch.level, bct: x.isBct) == Aid.always);
+    return PyScope(on: easy, child: Builder(builder: (context) => PageTurn(
       row: tries,
       part: phase,
       id: (tries, phase, phase == StagePhase.run ? i : 0, phase == StagePhase.seen ? seenAt : 0),
@@ -698,7 +701,7 @@ class StageScreenState extends State<StageScreen> {
       StagePhase.run => _run(context),
       StagePhase.result => _result(context),
       },
-    );
+    )));
   }
 
   /// the page in its two parts: [top] from the top, [low] resting on the bottom edge
@@ -786,8 +789,8 @@ class StageScreenState extends State<StageScreen> {
     _ => (w) => lessonLooked(l, w),
   };
 
-  /// HSK 1 and BCT: every sentence of a question carries its pinyin, as the dialogue's lines do. The words' own questions
-  /// (识) keep the characters bare: there the character is what is asked.
+  /// HSK 1–2 and BCT: every hanzi of a question carries its pinyin, the words' own questions (识) too (Josh, 28 Dec 2026);
+  /// only a question of tones shows its word bare, its answers are the pinyin.
   bool get _pyShown => pyAid == Aid.always;
   final _pyOf = <String, String>{};
   String _py(String zh) => _pyShown ? _pyOf[zh] ??= l.lineOf(zh)?.py ?? LessonLex.of(app).pinyinOf(zh, capital: LessonLex.sentence(zh)) : '';
@@ -799,6 +802,7 @@ class StageScreenState extends State<StageScreen> {
       QKind.pattern || QKind.order || QKind.make || QKind.drop || QKind.surprise || QKind.reply when x.pieces.isNotEmpty =>
         LessonLex.of(app).pinyinOfPieces(x.pieces),
       QKind.lines => [for (final z in x.pieces) _py(z)],
+      QKind.listen || QKind.word || QKind.pinyin || QKind.char => [for (final z in x.opts) pyOf(z)],
       QKind.pattern || QKind.story || QKind.see || QKind.gap || QKind.fill || QKind.notice when x.opts.isNotEmpty => [for (final z in x.opts) _py(z)],
       _ => null,
     };
@@ -878,7 +882,7 @@ class StageScreenState extends State<StageScreen> {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(l.narr.isNotEmpty ? l.narr : t.lsAt(place), style: F.s(16, c: p.fg, h: 1.45)),
+                        child: Text(pyInText(context, l.narr.isNotEmpty ? l.narr : t.lsAt(place)), style: F.s(16, c: p.fg, h: 1.45)),
                       ),
                     ),
                     if (hear)
@@ -942,10 +946,11 @@ class StageScreenState extends State<StageScreen> {
                   locale: const Locale('zh', 'CN'),
                   style: F.s(n > 20 ? 25 : (n > 11 ? 30 : 40), raw: true, family: F.hz, w: FontWeight.w700, c: th.acc, h: 1.25),
                 ),
+                PyLine(g.formula, size: 17, color: p.fg, align: TextAlign.center),
                 const SizedBox(height: 6),
                 Semantics(
                   header: true,
-                  child: Text(gramName(g, lang), textAlign: TextAlign.center, style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.3)),
+                  child: Text(pyInText(context, gramName(g, lang)), textAlign: TextAlign.center, style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.3)),
                 ),
               ],
             ),
@@ -960,17 +965,27 @@ class StageScreenState extends State<StageScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(g.text(lang), style: F.s(16, c: p.fg, h: 1.45)),
+              Text(pyInText(context, g.text(lang)), style: F.s(16, c: p.fg, h: 1.45)),
               if (trap != null) ...[
                 Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Container(height: 1, color: p.line)),
                 Semantics(label: '${t.lsRight} ', child: side(I.check, p.good, KeyLine(trap.right, g, size: 20))),
                 const SizedBox(height: 6),
                 Semantics(
                   label: '${t.lsPolaWatch} ',
-                  child: side(I.close, p.bad, Text(trap.wrong, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, c: p.soft, h: 1.4))),
+                  child: side(
+                    I.close,
+                    p.bad,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(trap.wrong, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.hz, c: p.soft, h: 1.4)),
+                        PyLine(trap.wrong),
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 8),
-                Text(trap.whyIn(lang), style: F.s(16, c: p.soft, h: 1.4)),
+                Text(pyInText(context, trap.whyIn(lang)), style: F.s(16, c: p.soft, h: 1.4)),
               ],
             ],
           ),
@@ -987,8 +1002,7 @@ class StageScreenState extends State<StageScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          KeyLine(d.zh, g, size: 20),
-                          if (pyAid == Aid.always) Text(d.py, style: F.s(16, c: th.acc, h: 1.4)),
+                          KeyLine(d.zh, g, size: 20, py: d.py),
                           if (trAid != Aid.none) Text(d.tr, style: F.s(16, c: p.soft, h: 1.4)),
                         ],
                       ),
@@ -1093,12 +1107,12 @@ class StageScreenState extends State<StageScreen> {
       QKind.reply => t.lsQReply,
       QKind.make => q.pieces.isNotEmpty ? t.lsQOrder : t.lsPatMake,
       QKind.shadow => t.lsShadowNow,
-      QKind.pinyin => t.lsQPy,
+      QKind.pinyin => _pyShown ? t.lsQWord : t.lsQPy,
       QKind.match => t.lsQMatch,
       QKind.speed => t.lsQSpeed,
       QKind.gap => t.lsQGap,
       QKind.fill => t.lsQFill,
-      QKind.drop => t.lsQDrop(q.ask),
+      QKind.drop => t.lsQDrop,
       QKind.trans => t.lsQTrans,
       QKind.lines => t.lsQLines,
       QKind.tf => t.lsQTf,
@@ -1113,12 +1127,21 @@ class StageScreenState extends State<StageScreen> {
     };
   }
 
+  String _pair(Word w) => _pyShown ? '${w.h} ${w.p}' : w.h;
+
+  /// what is asked, as shown. Where every option has its pinyin, a question by pinyin (kept in the review queue) asks by
+  /// the meaning
+  String _asked(QItem x) => x.kind == QKind.pinyin && _pyShown && x.w != null ? app.m1(x.w!) : x.ask;
+
+  /// the question's second line; a missing character's cue is the meaning where its options show how they sound
+  String _second(QItem x) => x.kind == QKind.char && _pyShown && x.w != null ? app.m1(x.w!) : x.sub;
+
   /// the right answer of a question, as shown
   String rightOf(QItem x) => switch (x.kind) {
     QKind.shadow => x.ask,
-    QKind.match => [for (final w in x.ws) '${w.h} = ${app.m1(w)}'].join(' · '),
-    QKind.scene => x.pieces.join(' · '),
-    QKind.speed => [for (final p in x.parts) '${p.ask} = ${p.opts[p.ans]}'].join(' · '),
+    QKind.match => [for (final w in x.ws) '${_pair(w)} = ${app.m1(w)}'].join(' · '),
+    QKind.scene => [for (final z in x.pieces) _pyShown ? '$z ${pyOf(z)}' : z].join(' · '),
+    QKind.speed => [for (final p in x.parts) '${p.w == null ? p.ask : _pair(p.w!)} = ${p.opts[p.ans]}'].join(' · '),
     QKind.drop || QKind.fill => x.claim,
     QKind.gap => x.say,
     QKind.dict => '${x.say} · ${x.dk?.syl.join(' ') ?? ''}',
@@ -1213,7 +1236,8 @@ class StageScreenState extends State<StageScreen> {
       c: p.fg,
       h: 1.3,
     );
-    final askIsHan = q.ask.runes.any((r) => isHan(String.fromCharCode(r)));
+    final asked = _asked(q);
+    final askIsHan = asked.runes.any((r) => isHan(String.fromCharCode(r)));
     return [
       // the question stands on the pale sky itself
       SizedBox(
@@ -1277,9 +1301,11 @@ class StageScreenState extends State<StageScreen> {
               )
             else if (q.kind == QKind.dict)
               Text(t.lsQRead, style: F.s(16, c: p.soft))
-            else if (q.ask.isNotEmpty)
-              Text(q.ask, locale: askIsHan ? const Locale('zh', 'CN') : null, style: askIsHan ? han(q.ask) : latin(q.ask)),
-            if ((q.kind == QKind.story || q.kind == QKind.gap) && _pyShown && askIsHan) Text(_py(q.ask), style: F.s(16, c: p.soft, h: 1.35)),
+            else if (asked.isNotEmpty)
+              Text(asked, locale: askIsHan ? const Locale('zh', 'CN') : null, style: askIsHan ? han(asked) : latin(asked)),
+            // (a word's meaning question has its reading as its second line; a tone question asks for it)
+            if (_pyShown && askIsHan && {QKind.story, QKind.gap, QKind.char, QKind.drop, QKind.trans, QKind.pattern, QKind.order, QKind.make}.contains(q.kind))
+              Text(_py(q.ask), style: F.s(q.kind == QKind.char ? 20 : 16, c: p.soft, h: 1.35)),
             ..._sub(context),
             // built from tiles: what the answer says, once the other person has spoken (tiles alone would be a riddle)
             if (q.kind == QKind.surprise && ok == null && q.pieces.isNotEmpty && (heard.contains(surpriseKey + i) || !app.canSay(q.say)))
@@ -1309,7 +1335,6 @@ class StageScreenState extends State<StageScreen> {
           key: ValueKey('s$tries-$i'),
           l: l,
           targets: q.pieces,
-          showPy: pyAid == Aid.always,
           enabled: ok == null,
           onDone: (r) => _answer(s: ChapterQuiz.marks(r)),
         )
@@ -1440,10 +1465,12 @@ class StageScreenState extends State<StageScreen> {
     final t = app.t;
     final w = q.w;
     final right = rightOf(q);
+    // the right answer stands in the title of a wrong one: not a second time under it
+    final mean = w == null ? '' : app.m1(w);
     final sub = helped.contains(i)
         ? (ok! ? t.lsAidUsed : '${t.lsAidUsed} ${t.lsLater}')
         : w != null
-        ? '${w.h} ${w.p}, ${app.m1(w)}'
+        ? (!ok! && right == w.h ? '${w.p}, $mean' : (!ok! && right == mean ? '${w.h} ${w.p}' : '${w.h} ${w.p}, $mean'))
         : (ok! ? '' : app.dna.backLater);
     return SpringIn(
       child: Semantics(
@@ -1461,6 +1488,7 @@ class StageScreenState extends State<StageScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(ok! ? t.lsRight : '${t.lsRightIs}: $right', style: F.s(17, w: FontWeight.w800, c: ok! ? p.good : p.fg, h: 1.3)),
+                      if (!ok! && right != w?.h) PyLine(right),
                       if (sub.isNotEmpty) Text(sub, style: F.s(16, c: p.soft, h: 1.35)),
                     ],
                   ),
@@ -1527,7 +1555,8 @@ class StageScreenState extends State<StageScreen> {
   List<Widget> _sub(BuildContext context) {
     final p = Th.of(context).p;
     final a = _subAid(q);
-    if (q.sub.isEmpty) return const [];
+    final second = _second(q);
+    if (second.isEmpty) return const [];
     // a surprise is heard first: nothing of it shows before its line was played
     if (q.kind == QKind.surprise && ok == null && app.canSay(q.say) && !heard.contains(surpriseKey + i)) return const [];
     // these show the line's second line in their own bubble or phone, so only the tap to open it comes here
@@ -1537,9 +1566,9 @@ class StageScreenState extends State<StageScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(q.sub, style: F.s(17, c: p.soft, h: 1.35)),
+          Text(second, style: F.s(17, c: p.soft, h: 1.35)),
           // (the message being answered)
-          if (_pyShown && LessonLex.sentence(q.sub)) Text(_py(q.sub), style: F.s(16, c: p.soft, h: 1.35)),
+          if (_pyShown && LessonLex.sentence(second)) Text(_py(second), style: F.s(16, c: p.soft, h: 1.35)),
         ],
       ),
     );
@@ -1596,7 +1625,7 @@ class StageScreenState extends State<StageScreen> {
                 ? _ask()
                 : d.learner
                 ? dn.yourPart
-                : dn.repeatAfter(castLabel(app, l.talkWhoFor(d.talkId))),
+                : dn.repeatAfter(castNamed(context, l.talkWhoFor(d.talkId))),
             zh: typing ? null : q.ask,
             py: _visible(pyAid, shownPy, i) ? (d?.py ?? q.sub) : null,
             tr: _visible(trAid, shownTr, i) ? d?.tr : null,
@@ -1727,7 +1756,7 @@ class StageScreenState extends State<StageScreen> {
 
   Widget _line2(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-    child: Text(text, style: F.s(14, c: Th.of(context).p.soft, h: 1.4)),
+    child: Text(pyInText(context, text), style: F.s(14, c: Th.of(context).p.soft, h: 1.4)),
   );
 
   /// 法: back to the pattern's card; its button starts the questions again

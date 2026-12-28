@@ -36,6 +36,7 @@ import 'lesson/stage_flow.dart';
 import 'lesson/use_step.dart';
 import 'lesson/words_step.dart';
 import 'motion.dart' show Enter;
+import 'py_scope.dart';
 import 'sheet.dart' show SheetBody, openSheet;
 import 'theme.dart';
 import 'turn.dart';
@@ -551,7 +552,7 @@ class _LessonScreenState extends State<LessonScreen> {
         : _step(x, room);
     final onStage = x != null && (reviewing ? round.isNotEmpty : returning ? rv < 3 : staged && si < stages.length && !bonus);
     final ended = x != null && !reviewing && (staged ? si >= stages.length && !bonus : returning ? rv >= 3 : steps[at] == LStep.close);
-    return ValueListenableBuilder<StageView>(
+    return PyScope.forLevel(x?.ch.level ?? 6, bct: x?.isBct ?? false, child: ValueListenableBuilder<StageView>(
       valueListenable: _view,
       builder: (context, v, _) {
         // a stage on its way: ✕, the steps as a line and the count; the page belongs to the question (mock p1)
@@ -616,7 +617,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ],
         );
       },
-    );
+    ));
   }
 }
 

@@ -17,6 +17,7 @@ import '../../app/native.dart';
 import '../../app/own_voice.dart';
 import '../glass.dart';
 import '../theme.dart';
+import '../py_scope.dart';
 import 'common.dart';
 import '../kit.dart' show Paper;
 import 'stage_flow.dart' show RestPage, StageView;
@@ -157,7 +158,7 @@ class _RoleStepState extends State<RoleStep> {
       zh: x.zh,
       py: x.py,
       tr: x.tr,
-      showPy: false,
+      showPy: PyScope.of(context),
       // what they said is understood first: its meaning after the answer
       showTr: said != null,
       onPlay: lineCanHear(x) ? () => sayLine(x) : null,
@@ -245,7 +246,7 @@ class _RoleStepState extends State<RoleStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        StepHead(l.revisit ? revisitSeals[1] : lessonSeals[4], t.lsRoleT(castLabel(app, l.learner)), sub: StoryPics.on(l) ? null : t.lsRoleSub),
+        StepHead(l.revisit ? revisitSeals[1] : lessonSeals[4], t.lsRoleT(castNamed(context, l.learner)), sub: StoryPics.on(l) ? null : t.lsRoleSub),
         // the exchange's story picture: the talk is remembered from what is seen
         if (StoryPics.on(l)) ...[
           StoryPic(StoryPics.id(l, StoryPics.ofTurn(l, turn)), radius: 24, label: turn.tr),

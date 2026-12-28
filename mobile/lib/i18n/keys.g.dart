@@ -545,7 +545,7 @@ mixin L10Keys {
   String get lsPolaWatch => s('lsPolaWatch');
   String get lsQChar => s('lsQChar');
   String get lsQDict => s('lsQDict');
-  String lsQDrop(Object? a0) => f('lsQDrop', [a0]);
+  String get lsQDrop => s('lsQDrop');
   String get lsQFill => s('lsQFill');
   String get lsQGap => s('lsQGap');
   String get lsQLines => s('lsQLines');

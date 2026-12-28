@@ -375,8 +375,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     - Pinyin of a line comes from `HanReader` (`app/lesson/reading.dart`, through `LessonLex.pinyinOf` / `pinyinOfPieces`): names first, 一 and 不
       as spoken, a character without a word of its own read from the words that hold it. A new name or rare character goes into `castPinyin`
       or `_more`; a hanzi left in a pinyin line fails the test.
-    - Where `pyAid` is `Aid.always` (HSK 1, BCT) every sentence, option and tile of a question has its pinyin (`_py`, `_pyEach`, `WithPy`),
-      except in 识, where the character is what is asked. 识 asks only words shown in the lesson or met before. HSK 1–2 and BCT never type hanzi in the surprise;
+    - Where `pyAid` is `Aid.always` (HSK 1–2, BCT) every sentence, option and tile of a question has its pinyin (`_py`, `_pyEach`, `WithPy`),
+      in 识 too since 28 Dec 2026 (only a tone question's word stays bare). 识 asks only words shown in the lesson or met before. HSK 1–2 and BCT never type hanzi in the surprise;
       its meaning is given, and `tileOrders` accepts every order that says the same (parts swapped, time before or after the person).
       Translations at HSK 1–2 write cast names in letters (`lettersFor`, on load; the content files keep the hanzi).
     - `Press` counts one tap a frame. Placed tiles are taken back by value, not by index. A sheet (`sheet.dart`) closes only while its route is on top and
@@ -761,7 +761,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   chapters come in through `stagesFromStep`. The revisit alone grants 好 (its page: *Deep audit*); the role-play is a
   bonus on the close. `lessonNineSteps` (tests only) opens the old nine-step flow.
   v10.1 (Josh 21 Dec): Tiru 80+ per line, pass = ceil(0.8 × marked items), aids per level (`app/lesson/aids.dart`:
-  HSK 1 pinyin always + meaning once heard, HSK 2 pinyin free tap, HSK 3 a tap = help so not passed, HSK 4–6 none,
+  HSK 1 pinyin always + meaning once heard, HSK 2 the same since 28 Dec 2026, HSK 3 a tap = help so not passed, HSK 4–6 none,
   BCT as HSK 1–2). **BCT modules** are lessons too (`app/lesson/bct.dart`: `bctLessonChapter`, words as level
   101/102 `Word`s graded through `App.bprog`, never the HSK memory, no revisit and no seal); their marks live in
   `note['slb']` and the backup section `slb` (an older version refuses `sl` with a non-HSK id); the module page opens
@@ -867,14 +867,25 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   hanzi (words) or nothing (scenes, people). Word pictures go on the card's back only (the front would give the
   meaning away) and in the peek. CI renders them next to the speech-model step.
 
+## Pinyin at HSK 1–2 (Josh, 28 Dec 2026: "seharusnya ada pinyinnya semua, bukan hanzi aja atau double hanzi")
+
+- On the chapter and module pages, in every stage, question, result, revisit, Latihan bicara and skip test of HSK 1–2 and BCT each hanzi has its
+  pinyin, and nothing writes the same hanzi twice. `ui/py_scope.dart`: a page sets `PyScope.forLevel(level, bct:)` once; pieces ask it through
+  `PyLine(zh, py:)` (a line under a Chinese text), `hanWithPy` / `castNamed` (a word or name inside a sentence), `pyInText` (the Chinese inside an
+  explanation), `pyOf`. A new widget on such a page uses these. Bare on purpose: the word of a tone question, and the seals.
+- There a speaker is a letter, not a hanzi (路 before 你好 read as its first word); no question gives a word by its pinyin alone (`_easy` in
+  chapter_quiz.dart). Words of a formula (动词, 主语…) and 点儿 have their readings in `_more` (reading.dart).
+- `beginner_pinyin_test` opens every stage and question of every HSK 1–2 chapter and BCT module and reads the page: run it after a change to the
+  lesson or its content. `--update-goldens` writes `goldens/py/*`: look at them.
+
 ## Audit fixes and store pictures
 
 - **Audit fixes, 28 Dec 2026 (nine findings)**: `tr:` in `content/mock` translates the whole text, never a summary (`whole()` in make_mock.py
   refuses short ones); what is heard at a level comes from sentences of that level (`too_hard` in make_grammar.py → `GOwn.hard`, `App.sayable`);
   `NeuralAsr.kt` keeps a 3 s microphone buffer and drains it at the end; `BackupFile.kt` keeps the bytes in `cacheDir/pending-save.huhulingo` until
   the folder is picked; a client of Speak BCT is named through `clientFor(client, lang)`; "Yang baru" has six pages (one about the voices).
-- **Play Store pictures (Josh, 28 Dec 2026)**: Huhu stands on every one, from head to toe, and the first is a poster ("Ayo belajar bersamaku!" + Free;
-  `1-poster-plain.png` = without the word). `art/huhu_full.py` = eight poses: the app's own head unchanged, a chubby body, short arms from under the
+- **Play Store pictures (Josh, 28 Dec 2026)**: Huhu stands on every one, from head to toe, and the first is a poster ("Ayo belajar bersamaku!", no
+  price word such as "Free": Google advises against it). `art/huhu_full.py` = eight poses: the app's own head unchanged, a chubby body, short arms from under the
   chin, a sticker's white rim. Never 3D, never bigger eyes, no pipe-like arms (he refused all three). In every pose both arms are whole: a full
   ink line, a paw in sight, nothing covering them. `art/flat_scene.py` (scenery, `shoot`),
   `art/make_listing.py` (texts in `CAP`: Huhu talks like a friend, and only about what the screen under it does), `art/make_banner.py`. Eight pictures a

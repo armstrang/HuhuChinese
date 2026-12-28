@@ -240,8 +240,8 @@ void main() {
     expect(validMarks('sl', {'h1-01': {'st': 3, 'd': 300, 'a6': [1, 2, 3, 4, 5, 6, 7]}}), isFalse);
   });
 
-  test('aids per level (plan v10.1): HSK 1 pinyin always, 2 free tap, 3 tap = help, 4–6 none; BCT as HSK 1–2', () {
-    expect([for (var lv = 1; lv <= 6; lv++) pinyinAid(lv)], [Aid.always, Aid.tapFree, Aid.tapHelp, Aid.none, Aid.none, Aid.none]);
+  test('aids per level (plan v10.1): HSK 1–2 pinyin always, 3 tap = help, 4–6 none; BCT as HSK 1–2', () {
+    expect([for (var lv = 1; lv <= 6; lv++) pinyinAid(lv)], [Aid.always, Aid.always, Aid.tapHelp, Aid.none, Aid.none, Aid.none]);
     expect([for (var lv = 1; lv <= 6; lv++) meaningAid(lv)],
         [Aid.afterHeard, Aid.afterHeard, Aid.tapHelp, Aid.none, Aid.none, Aid.none]);
     expect(pinyinAid(4, bct: true), Aid.always);

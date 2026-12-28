@@ -1496,7 +1496,7 @@ Object.assign(I18N.id, {
   lsQSpeed: 'Putaran cepat. Lulus kalau salah paling banyak satu.',
   lsQGap: 'Pilih kata untuk bagian yang kosong.',
   lsQFill: 'Lengkapi balasanmu.',
-  lsQDrop: k => `Di mana kata ${k} masuk? Ketuk celahnya.`,
+  lsQDrop: 'Di mana kata ini masuk? Ketuk celahnya.',
   lsQTrans: 'Pilih terjemahan baris ini.',
   lsQLines: 'Urutkan baris percakapan ini.',
   lsQTf: 'Benar atau salah, menurut percakapan tadi?',

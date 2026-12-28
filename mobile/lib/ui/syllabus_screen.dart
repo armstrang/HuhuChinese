@@ -44,6 +44,8 @@ import 'hskk.dart' show DoneTick;
 import 'syllabus_scroll.dart';
 import 'theme.dart';
 import 'word_ui.dart' show PhraseMic, Spk;
+import 'py_scope.dart';
+import '../app/lesson/aids.dart';
 import 'write_sheet.dart' show WriteBtn, openWriteSheet;
 import 'turn.dart';
 
@@ -850,6 +852,12 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
 /// 3-tab study guide (Dialog + Audio, Kosakata + Sentences + Writing, Tata Bahasa + L1 Traps)
 /// with the lesson's stages as one bar and a sticky button into the guided lesson; each tab carries its own practice
 /// (Josh, 22 Dec 2026: nothing twice on the page).
+/// a chapter's page and a module's, opened by themselves (tests)
+@visibleForTesting
+Widget chapterPageOf(ChapterProgress cp) => _HskChapterPage(cp: cp, onRefresh: () {});
+@visibleForTesting
+Widget modulePageOf(BctModuleProgress mp) => _BctModulePage(mp: mp, onRefresh: () {});
+
 class _HskChapterPage extends StatefulWidget {
   final ChapterProgress cp;
   final VoidCallback onRefresh;
@@ -979,7 +987,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
       builder: (context, snap) {
         final l = snap.data;
         final ready = snap.connectionState == ConnectionState.done;
-        return _StudyPage(
+        return PyScope.forLevel(ch.level, child: _StudyPage(
           title: ch.titleOf(app.lang),
           sub: 'HSK ${ch.level}, ${copy.chapterN(ch.index)}',
           scroll: _scroll,
@@ -1019,7 +1027,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
               _ => _buildGrammarTab(context, th, p, copy, live, ch),
             }),
           ],
-        );
+        ));
       },
     );
   }
@@ -1060,7 +1068,8 @@ class _HskChapterPageState extends State<_HskChapterPage> {
           CalmList([
             CalmRow(
               han: '你',
-              title: t.meEdit(castLabel(app, 'ni')),
+              // (the row's own 你 is at its left: only the name here)
+              title: t.meEdit(_easy ? hanWithPy(castLabel(app, 'ni').split(RegExp('[：:]')).last) : castLabel(app, 'ni')),
               onTap: () => openMeSheet(context).then((_) {
                 if (mounted) {
                   setState(() {
@@ -1096,7 +1105,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
               children: [
                 Text(copy.tipL1Label, style: F.s(16, w: FontWeight.w700, c: p.fg)),
                 const SizedBox(height: 4),
-                Text(ch.tipOf(app.lang), style: F.s(16, c: p.fg, h: 1.5)),
+                Builder(builder: (context) => Text(pyInText(context, ch.tipOf(app.lang)), style: F.s(16, c: p.fg, h: 1.5))),
               ],
             ),
           ),
@@ -1104,6 +1113,9 @@ class _HskChapterPageState extends State<_HskChapterPage> {
       ],
     );
   }
+
+  /// a beginner's chapter: every hanzi with its pinyin
+  bool get _easy => pinyinAid(widget.cp.ch.level) == Aid.always;
 
   /// one line of the dialogue as a bubble: the other person at the left, you at the right; a tap says it
   Widget _turn(
@@ -1124,9 +1136,9 @@ class _HskChapterPageState extends State<_HskChapterPage> {
       alignment: Alignment.center,
       decoration: BoxDecoration(shape: BoxShape.circle, color: p.sky.pc),
       child: Text(
-        who.isEmpty ? '' : who.characters.first.toUpperCase(),
+        who.isEmpty ? '' : (_easy ? pyOf(who) : who).characters.first.toUpperCase(),
         textScaler: TextScaler.noScaling,
-        style: F.s(15, family: F.hz, w: FontWeight.w700, c: p.sky.onPc, h: 1),
+        style: F.s(15, family: _easy ? F.ui : F.hz, w: FontWeight.w700, c: p.sky.onPc, h: 1),
       ),
     );
     final bubble = Container(
@@ -1177,7 +1189,7 @@ class _HskChapterPageState extends State<_HskChapterPage> {
       children: [
         WordRows([
           for (final w in words)
-            if (l != null && StoryPics.on(l) ? StoryPics.sentence(l, w) : (w.z, app.tr(w)) case (final z, final tr)) (h: w.h, p: w.p, m: app.m1(w), z: z, tr: tr),
+            if (l != null && StoryPics.on(l) ? StoryPics.sentence(l, w) : (w.z, app.tr(w)) case (final z, final tr)) (h: w.h, p: w.p, m: app.m1(w), z: z, zp: l == null ? '' : StoryPics.read(l, w, z), tr: tr),
         ], pic: l == null || !StoryPics.on(l) ? null : (h) {
           final w = words.where((x) => x.h == h).firstOrNull;
           final m = w == null ? null : StoryPics.of(l, w);
@@ -1287,7 +1299,7 @@ class _BctModulePageState extends State<_BctModulePage> {
       go();
     }
 
-    return _StudyPage(
+    return PyScope.forLevel(1, bct: true, child: _StudyPage(
       title: mod.titleOf(lang),
       sub: 'BCT ${mod.book.toUpperCase()}, ${copy.moduleN(mod.index)}',
       bottom: BottomAct(
@@ -1309,13 +1321,13 @@ class _BctModulePageState extends State<_BctModulePage> {
           _trainRow(han: '说', label: copy.trainMission, done: mp.missionDone, onTap: () => out(() => _bctMission(mod))),
           WordRows([
             for (final w in mod.core)
-              (h: w.h, p: w.p, m: w.t[lang] ?? w.t['en'] ?? w.t['id'] ?? '', z: w.z ?? '', tr: w.x?[lang] ?? w.x?['en'] ?? ''),
+              (h: w.h, p: w.p, m: w.t[lang] ?? w.t['en'] ?? w.t['id'] ?? '', z: w.z ?? '', zp: (w.zp ?? '').replaceAll(RegExp('[{}]'), ''), tr: w.x?[lang] ?? w.x?['en'] ?? ''),
           ]),
         ] else ...[
           GramList(mod.grammar),
         ],
       ],
-    );
+    ));
   }
 }
 
@@ -1612,7 +1624,7 @@ class TermLine extends StatelessWidget {
 /// the words of a chapter or a module as one list: the hanzi, how it sounds, what it means; a tap opens the sentence
 /// it lives in and the way to write it (mock a3)
 class WordRows extends StatefulWidget {
-  final List<({String h, String p, String m, String z, String tr})> words;
+  final List<({String h, String p, String m, String z, String zp, String tr})> words;
 
   /// the word's place in the chapter's story, over its sentence (null: none)
   final Widget? Function(String h)? pic;
@@ -1691,6 +1703,7 @@ class _WordRowsState extends State<WordRows> {
                               children: [
                                 if (w.z.isNotEmpty)
                                   Text(w.z, locale: const Locale('zh', 'CN'), style: F.s(18, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.4)),
+                                if (w.z.isNotEmpty) PyLine(w.z, py: w.zp),
                                 if (w.tr.isNotEmpty) Text(w.tr, style: F.s(16, c: p.soft, h: 1.4)),
                               ],
                             ),
