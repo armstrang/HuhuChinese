@@ -26,16 +26,16 @@ class HuhuTourCopy {
     _ => id,
   };
 
-  String get badge => _t('虎虎 · Panduan Huhu', '虎虎 · Huhu’s guide', '虎虎 · คู่มือหู่หู่', '虎虎 · Hướng dẫn Huhu');
+  String get badge => _t('虎虎 · Panduan Huhu', '虎虎 · Huhu’s guide', '虎虎 · คู่มือหูหู่', '虎虎 · Hướng dẫn Huhu');
   String get skip => _t('Lewati', 'Skip', 'ข้าม', 'Bỏ qua');
   String get back => _t('Kembali', 'Back', 'ย้อนกลับ', 'Quay lại');
   String get next => _t('Lanjut', 'Next', 'ถัดไป', 'Tiếp');
   String get done => _t('Mulai!', 'Let\'s go!', 'เริ่มเลย!', 'Bắt đầu!');
-  String get replayRow => _t('Ulangi panduan Huhu', 'Replay Huhu\'s guide', 'ดูคู่มือหู่หู่อีกครั้ง', 'Xem lại hướng dẫn Huhu');
+  String get replayRow => _t('Ulangi panduan Huhu', 'Replay Huhu\'s guide', 'ดูคู่มือหูหู่อีกครั้ง', 'Xem lại hướng dẫn Huhu');
   String get replayToast => _t(
     'Panduan Huhu aktif lagi di setiap halaman!',
     'Huhu\'s guide is active on every screen again!',
-    'เปิดคู่มือหู่หู่ในทุกหน้าอีกครั้งแล้ว!',
+    'เปิดคู่มือหูหู่ในทุกหน้าอีกครั้งแล้ว!',
     'Đã bật lại hướng dẫn Huhu trên mọi màn hình!',
   );
 

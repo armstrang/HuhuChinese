@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.provider.DocumentsContract
 import androidx.core.content.FileProvider
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -34,6 +35,9 @@ class BackupFile(private val activity: Activity) {
         pendingSaveDone?.invoke(false)
         pendingSaveBytes = bytes
         pendingSaveDone = done
+        // Android may close the app while the file picker is open: the copy here lets the next start finish the save
+        val copy = pendingSaveFile()
+        io.execute { runCatching { copy.writeBytes(bytes) } }
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/octet-stream"
@@ -45,6 +49,7 @@ class BackupFile(private val activity: Activity) {
         } catch (_: ActivityNotFoundException) {
             pendingSaveBytes = null
             pendingSaveDone = null
+            io.execute { copy.delete() }
             done(false)
         }
     }
@@ -112,17 +117,27 @@ class BackupFile(private val activity: Activity) {
             pendingSaveBytes = null
             pendingSaveDone = null
             val uri = if (resultCode == Activity.RESULT_OK) data?.data else null
-            if (uri == null || bytes == null) {
+            val copy = pendingSaveFile()
+            if (uri == null) {
+                io.execute { copy.delete() }
                 cb?.invoke(false)
                 return true
             }
+            val app = activity.applicationContext
             io.execute {
-                val ok = runCatching {
-                    activity.contentResolver.openOutputStream(uri, "wt")?.use { out ->
-                        out.write(bytes)
+                val full = bytes ?: runCatching { copy.readBytes() }.getOrNull()?.takeIf { it.isNotEmpty() }
+                val ok = full != null && runCatching {
+                    app.contentResolver.openOutputStream(uri, "wt")?.use { out ->
+                        out.write(full)
                         out.flush()
                     } != null
                 }.getOrDefault(false)
+                // an empty file must not pass for a backup (one with something in it is never deleted: it may be older work)
+                if (!ok) runCatching {
+                    val empty = app.contentResolver.openInputStream(uri)?.use { it.read() } == -1
+                    if (empty) DocumentsContract.deleteDocument(app.contentResolver, uri)
+                }
+                copy.delete()
                 main.post { cb?.invoke(ok) }
             }
             return true
@@ -143,6 +158,8 @@ class BackupFile(private val activity: Activity) {
         }
         return false
     }
+
+    private fun pendingSaveFile() = File(activity.cacheDir, "pending-save.huhulingo")
 
     fun release() {
         pendingSaveBytes = null

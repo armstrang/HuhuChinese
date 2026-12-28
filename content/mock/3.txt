@@ -802,7 +802,7 @@ tr: Pagi tadi aku makan sebuah pisang. / Pisang ini murah, ayo beli beberapa. | 
 img: A=high-speed-train B=guitar C=hospital D=shopping-bags E=dog
 - 女：你怎么去上海？/男：坐高铁，四个多小时就到了。 = A | Kamu ke Shanghai naik apa? — Kereta cepat, empat jam lebih sampai. | How are you getting to Shanghai? — High-speed train, just over four hours. | คุณไปเซี่ยงไฮ้อย่างไร — รถไฟความเร็วสูง สี่ชั่วโมงกว่าก็ถึง | Bạn đi Thượng Hải bằng gì? — Tàu cao tốc, hơn bốn tiếng là đến.
 - 男：你会弹吉他吗？/女：会一点儿，是去年开始学的。 = B | Kamu bisa main gitar? — Sedikit, mulai belajar tahun lalu. | Can you play the guitar? — A little; I started last year. | คุณเล่นกีตาร์เป็นไหม — เป็นนิดหน่อย เริ่มเรียนปีที่แล้ว | Bạn biết chơi guitar không? — Biết một chút, tôi bắt đầu học từ năm ngoái.
-- 女：你哥哥的病好了吗？/男：好多了，医生说下个星期就能出院。 = C | Kakakmu sudah sembuh? — Jauh lebih baik, kata dokter minggu depan bisa pulang. | Is your brother better? — Much better; the doctor says he can leave hospital next week. | น้องชายคุณหายหรือยัง — ดีขึ้นมาก หมอบอกว่าอาทิตย์หน้าออกจากโรงพยาบาลได้ | Em trai bạn khỏe hơn chưa? — Khỏe hơn nhiều, bác sĩ nói tuần sau được ra viện.
+- 女：你哥哥的病好了吗？/男：好多了，医生说下个星期就能出院。 = C | Kakakmu sudah sembuh? — Jauh lebih baik, kata dokter minggu depan bisa pulang. | Is your brother better? — Much better; the doctor says he can leave hospital next week. | พี่ชายคุณหายหรือยัง — ดีขึ้นมาก หมอบอกว่าอาทิตย์หน้าออกจากโรงพยาบาลได้ | Anh trai bạn khỏe hơn chưa? — Khỏe hơn nhiều, bác sĩ nói tuần sau được ra viện.
 - 男：你买了这么多东西！/女：今天商店的东西都打折，太便宜了。 = D | Kamu beli banyak sekali! — Hari ini semua barang diskon, murah sekali. | You've bought so much! — Everything was on sale today; so cheap. | ซื้อของมาเยอะเลย — วันนี้ของลดราคาหมด ถูกมาก | Bạn mua nhiều đồ thế! — Hôm nay cái gì cũng giảm giá, rẻ lắm.
 - 女：这只小狗真可爱，是你的吗？/男：不是，是我邻居的。 = E | Anjing kecil ini lucu sekali, punyamu? — Bukan, punya tetanggaku. | What a cute puppy, is it yours? — No, my neighbour's. | ลูกหมาน่ารักจัง ของคุณเหรอ — ไม่ใช่ ของเพื่อนบ้าน | Chú chó con đáng yêu quá, của bạn à? — Không, của hàng xóm.
 allow: 高铁/弹/吉他/出院/打折/邻居
@@ -1148,7 +1148,7 @@ say: 女：你的行李箱真重啊！/男：里面都是书，我妈妈让我�
 opt: 衣服/书/水果
 ans: B
 allow: 行李箱/重
-tr: Kopermu berat sekali! — Isinya buku semua, ibuku menyuruhku membawakannya untuk kakakku. Isi kopernya apa? | Your suitcase is so heavy! — It's all books mum asked me to bring my brother. What's in the suitcase? | กระเป๋าเดินทางคุณหนักจัง — ข้างในเป็นหนังสือที่แม่ให้เอาไปให้น้องชาย ในกระเป๋ามีอะไร | Vali của bạn nặng thế! — Toàn sách mẹ nhờ tôi mang cho em trai. Trong vali có gì?
+tr: Kopermu berat sekali! — Isinya buku semua, ibuku menyuruhku membawakannya untuk kakakku. Isi kopernya apa? | Your suitcase is so heavy! — It's all books mum asked me to bring my brother. What's in the suitcase? | กระเป๋าเดินทางคุณหนักจัง — ข้างในเป็นหนังสือที่แม่ให้เอาไปให้พี่ชาย ในกระเป๋ามีอะไร | Vali của bạn nặng thế! — Toàn sách mẹ nhờ tôi mang cho anh trai. Trong vali có gì?
 
 ## dq e9
 say: 男：你怎么还没睡？都十二点了。/女：明天要考试，我再复习一会儿。/问：女的为什么还没睡？
@@ -1198,7 +1198,7 @@ allow: 质量
 ask: 在网上买东西的时候应该注意什么？
 opt: 多看别人的评价/只买便宜的/不买衣服
 ans: A
-tr: Kini banyak anak muda suka belanja daring: tak perlu keluar, pilihan banyak, harga relatif murah. Tapi kadang barang yang diterima berbeda dari fotonya, jadi saat membeli lihat ulasan orang lain. | Many young people shop online: no need to go out, plenty of choice, lower prices. But what arrives sometimes differs from the photo, so read others' reviews. | คนหนุ่มสาวจำนวนมากซื้อของออนไลน์ ไม่ต้องออกจากบ้าน มีให้เลือกเยอะ ราคาก็ถูก แต่บางครั้งของที่ได้ไม่เหมือนในรูป ก่อนซื้อจึงควรอ่านรีวิวก่อน | Nhiều bạn trẻ mua hàng trên mạng: không cần ra ngoài, nhiều lựa chọn, giá rẻ hơn. Nhưng có lúc hàng nhận được không giống trong ảnh, nên hãy đọc đánh giá của người khác trước khi mua.
+tr: Sekarang banyak anak muda suka belanja online. Belanja online tidak perlu keluar rumah, pilihannya banyak, dan harganya juga lebih murah. Tapi kadang barang yang datang tidak sama dengan fotonya, jadi sebelum membeli, baca dulu ulasan orang lain. | Many young people like to shop online these days. You don't have to go out, there is more choice and the prices are lower. But sometimes what you get isn't the same as in the photo, so read other people's reviews before you buy. | เดี๋ยวนี้วัยรุ่นหลายคนชอบซื้อของออนไลน์ ซื้อของออนไลน์ไม่ต้องออกจากบ้าน มีให้เลือกเยอะ และราคาก็ถูกกว่า แต่บางครั้งของที่ได้ไม่เหมือนในรูป ดังนั้นตอนซื้อควรอ่านรีวิวของคนอื่นให้ดี | Bây giờ nhiều bạn trẻ thích mua đồ trên mạng. Mua trên mạng không cần ra khỏi nhà, có nhiều lựa chọn, giá cũng rẻ hơn. Nhưng đôi khi hàng nhận được không giống trong ảnh, nên khi mua hãy xem kỹ đánh giá của người khác.
 
 ## mq e4
 say: 我家附近有一个很大的公园，公园里有一个湖。夏天的晚上，很多人在湖边散步、聊天儿。冬天的时候，湖上的水会变成冰，孩子们就在上面玩儿。

@@ -552,6 +552,32 @@ def quality(bank, report=False):
     return problems
 
 
+TR_KINDS = ('dq', 'dq2', 'dq4', 'mq', 'ml', 'rq', 'cz', 'ins', 'po')
+TR_MIN = {'en': 2.2, 'th': 1.5, 'vi': 2.0, 'id': 2.2}  # letters of a whole translation per hanzi, at the very least
+
+
+def whole(bank):
+    """a translation says all of its text, never a summary (audit 28 Dec 2026: 171 pages at HSK 4–6 and BCT B had only the
+    gist, so a learner could not see which sentence held the answer); for gaps the right pieces are put in"""
+    problems = []
+    for lv, units in bank.items():
+        for u in units:
+            tr = u.get('tr')
+            if u['k'] not in TR_KINDS or not tr:
+                continue
+            body = ''.join(x['z'] for x in u.get('say', []) if x.get('w') != '问') + (u.get('text') or '')
+            if u['k'] in ('ins', 'po'):
+                o = {x[0]: x[1] for x in u.get('opt', [])}
+                body += ''.join(o.get(q.get('ans'), '') for q in u.get('qs', []))
+            n = len(_han(body))
+            if n < 60:
+                continue
+            for lang, t in (tr.items() if isinstance(tr, dict) else zip(('id', 'en', 'th', 'vi'), tr)):
+                if len(t) < TR_MIN[lang] * n:
+                    problems.append(f'{lv} {u["id"]}: the {lang} translation is a summary ({len(t)} letters for {n} hanzi)')
+    return problems
+
+
 def build(vocab, secret, extra=(), prune=False):
     """[extra]: pictures other banks use (the speaking bank's photo part)"""
     import exam_pics
@@ -571,6 +597,7 @@ def build(vocab, secret, extra=(), prune=False):
                 for q in u.get('qs', []):
                     if q.get('img'):
                         used.add(q['img'])
+    problems += whole(bank)
     q = quality(bank)
     if QUALITY_STRICT:
         problems += q

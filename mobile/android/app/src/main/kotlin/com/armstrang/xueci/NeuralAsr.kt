@@ -148,7 +148,8 @@ class NeuralAsr(
                 finishLive(session, "!")
                 return@Thread
             }
-            val input = openInput(maxOf(8192, minBuf * 2))
+            // room for three seconds: reading and decoding share this thread, and a slow phone may fall behind for a while
+            val input = openInput(maxOf(RATE * 2 * 3, minBuf * 2))
             if (input == null) {
                 finishLive(session, "!")
                 return@Thread
@@ -193,6 +194,7 @@ class NeuralAsr(
             // 1-pole DC blocker (~12.7 Hz cutoff at 16 kHz) to remove hardware mic DC offset cleanly.
             var dcPrevX = 0.0f
             var dcPrevY = 0.0f
+            var drain = 30 // chunks of 100 ms, as much as the microphone buffer holds
             val startedAt = SystemClock.uptimeMillis()
 
             // Prime encoder with 250 ms leading silence so initial consonants are never clipped.
@@ -205,9 +207,14 @@ class NeuralAsr(
             send("ready")
 
             try {
-                while (!released && !session.stopping.get() && !session.cancelled.get()) {
-                    if (SystemClock.uptimeMillis() - startedAt >= clampedLimit) break
-                    val read = input.read(pcmShort, 0, pcmShort.size)
+                while (!released && !session.cancelled.get()) {
+                    // stopped or out of time: what the microphone already holds is still heard, then the end
+                    val last = session.stopping.get() || SystemClock.uptimeMillis() - startedAt >= clampedLimit
+                    if (last && --drain < 0) break
+                    val read = input.read(
+                        pcmShort, 0, pcmShort.size,
+                        if (last) AudioRecord.READ_NON_BLOCKING else AudioRecord.READ_BLOCKING,
+                    )
                     if (read <= 0) break
 
                     var sumSq = 0.0
@@ -246,6 +253,7 @@ class NeuralAsr(
                             rec.reset(stream)
                         }
                     }
+                    if (last && read < pcmShort.size) break // caught up
                 }
 
                 // Flush trailing frames so the final syllables are never clipped.

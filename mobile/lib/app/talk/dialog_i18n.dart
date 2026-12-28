@@ -342,3 +342,12 @@ const _dialogTr = <String, Map<String, String>>{
     'vi': 'Được, vậy hoàn lại 200 tệ rồi gửi cho chúng tôi một hóa đơn đúng nhé.',
   },
 };
+
+/// who the client is, by scenario: the name, then after a comma what they do (the scenario's own text is Indonesian)
+const _clients = <String, Map<String, String>>{
+  'Pak Wang, pembeli': {'en': 'Mr. Wang, buyer', 'th': 'คุณหวัง, ผู้ซื้อ', 'vi': 'Ông Vương, bên mua'},
+  'Bu Chen': {'en': 'Ms. Chen', 'th': 'คุณเฉิน', 'vi': 'Cô Trần'},
+  'Pak Lin, bagian keuangan': {'en': 'Mr. Lin, accounts', 'th': 'คุณหลิน, ฝ่ายการเงิน', 'vi': 'Ông Lâm, bộ phận tài chính'},
+};
+
+String clientFor(String client, String lang) => _clients[client]?[lang] ?? client;

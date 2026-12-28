@@ -70,7 +70,9 @@ class GEx {
 class GOwn {
   final String zh, py;
   final Map<String, String> tr;
-  GOwn(this.zh, this.py, this.tr);
+  /// words well above the point's level (make_grammar.py `too_hard`): read in the book, never offered to be said
+  final bool hard;
+  GOwn(this.zh, this.py, this.tr, {this.hard = false});
 }
 
 class GPoint {
@@ -242,6 +244,7 @@ class GBook {
               (e as List)[0] as String,
               e[1] as String,
               {'id': e[2] as String, 'en': e[3] as String, 'th': e[4] as String, 'vi': e[5] as String},
+              hard: e.length > 6 && e[6] == 1,
             ),
         ],
         ((o['blk'] as List?) ?? const []).cast<String>(),

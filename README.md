@@ -21,10 +21,10 @@ Tanpa iklan, tanpa akun, semua latihan berjalan di HP.
 
 <table>
   <tr>
-    <td><img src="store/listing/s26-id/1-home.png" width="190" alt="Beranda: ranah, rencana hari ini, dan bola kata"></td>
-    <td><img src="store/listing/s26-id/3-quiz.png" width="190" alt="Kuis"></td>
-    <td><img src="store/listing/s26-id/2-soul.png" width="190" alt="Lautan Jiwa"></td>
-    <td><img src="store/listing/s26-id/5-exam.png" width="190" alt="Simulasi ujian HSK"></td>
+    <td><img src="store/listing/s26-id/2-home.png" width="190" alt="Beranda: ranah, rencana hari ini, dan bola kata"></td>
+    <td><img src="store/listing/s26-id/4-quiz.png" width="190" alt="Kuis"></td>
+    <td><img src="store/listing/s26-id/5-soul.png" width="190" alt="Lautan Jiwa"></td>
+    <td><img src="store/listing/s26-id/6-exam.png" width="190" alt="Simulasi ujian HSK"></td>
   </tr>
 </table>
 

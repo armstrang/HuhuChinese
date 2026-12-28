@@ -579,7 +579,7 @@ void openNews(BuildContext context) {
 
 /// Huhu tells it himself, in one of his costumes (Josh, 23 Dec 2026, mock n8)
 String _tourArt(int i) => const ['start', 'bt1', 'guomu', 'r7'][i % 4];
-String _newsArt(int i) => const ['r7', 'start', 'spk50', 'r30', 'ear20'][i % 5];
+String _newsArt(int i) => const ['r7', 'start', 'ear20', 'r30', 'bt1', 'spk50'][i % 6];
 
 class _Tour extends StatefulWidget {
   final List<dynamic> steps;

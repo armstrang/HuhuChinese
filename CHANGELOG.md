@@ -55,7 +55,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - The pictures in the HSK, BCT and HSKK simulations are small scenes in full colour, larger and easier to tell apart. All six choices fit on one screen.
 - Leave a simulation and go on with it later: your answers, your place and the time left are kept, also when the phone closes the app. A call or the screen going off stops the clock. The last ones stay on your phone, and a tap in the history opens every question again.
 - The short simulation is really short now, about half an hour.
-- The translations after a simulation are now in Thai and Vietnamese too.
+- The translations after a simulation are now in Thai and Vietnamese too, and long texts are translated whole, not summed up.
 - Essays at HSK 5, HSK 6 and BCT B are marked in steps, for the words you used, the length and the number of different sentences, instead of all or nothing.
 - Up to HSK 3 and in BCT A each part is explained in your language beside the Chinese. Every question can have a star, and you are told what is still open before a section ends.
 - Simulations fit a phone on its side, a small phone and very large text: the question stays in view while you type, and the gaps in a text are answered in the text itself. TalkBack reads the sentences and says what the pictures show.
@@ -85,6 +85,10 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - The HSKK mock test stood still when you tapped leave and then stayed. In a timed test the question is hidden while you are asked.
 - The five skill bars in the Soul Sea and the BCT statistics were always empty, and the look back at a month or a year left out its last days.
 - A swipe between the tabs that ended where it began could leave the page standing still.
+- Shadowing at HSK 1–3 could pick sentences too hard for the level.
+- On slow phones the microphone could lose words in the middle of a sentence.
+- A backup being saved is no longer empty when Android closes the app while you pick a folder.
+- In Speak BCT the clients had Indonesian names in every language.
 - After a break Huhu Laoshi could say that you still know 9700% of your words. He also no longer names an hour or a number that was never measured.
 - Buttons behind the tab bar, labels cut off with large text and messages that covered the page.
 - In the simulations: the same question could come twice in one paper, going back a page gave a recording's plays back, two quick taps could end a section, an empty paper was saved as a zero, picking a level also changed your word list, and a few questions had two right answers.

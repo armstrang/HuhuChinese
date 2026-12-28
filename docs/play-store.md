@@ -97,7 +97,7 @@ Teks ada di `store/listing.md`.
 
 - [x] Nama aplikasi: **Huhu Chinese: Learn HSK & BCT** (Inggris, judul yang tayang di Play) dan **Huhu Chinese: Belajar Mandarin** (Indonesia), sama dengan `store/listing.md` (sebelumnya Huhulingo, sebelum itu XueCi Mandarin); deskripsi singkat dan lengkap (ID + EN).
 - [x] Ikon 512×512: `art/play-icon-512.png`.
-- [x] Feature graphic 1024×500 (`store/feature-*.png`) dan 12 screenshot HP 1080×1920 per bahasa (`store/shots/`).
+- [x] Feature graphic 1024×500 (`store/feature-*.png`) dan 8 screenshot HP 1080×2160 per bahasa (`store/listing/`, 28 Des 2026).
 - [x] Email kontak di Play Console (wajib, tampil di halaman toko).
 - [ ] Kuesioner rating konten (IARC), target usia 13+, Data safety "tidak mengumpulkan data" (jawaban di `store/listing.md`).
 

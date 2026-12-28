@@ -227,7 +227,7 @@ class CoachCopy {
   String get normal => _t('Aku kuat, kembali ke porsi biasa', 'I am fine, back to the usual', 'ไหวอยู่ กลับไปแบบปกติ', 'Mình ổn, trở lại như thường');
 
   // ---- ask, results, the rest
-  String get ask => _t('Tanya Huhu Laoshi', 'Ask Huhu Laoshi', 'ถามเหล่าซือ', 'Hỏi Laoshi');
+  String get ask => _t('Tanya Huhu Laoshi', 'Ask Huhu Laoshi', 'ถามเหล่าซือหูหู่', 'Hỏi Lão Sư Huhu');
   String get qForget => _t('Kenapa cepat lupa?', 'Why do I forget?', 'ทำไมลืมเร็ว?', 'Sao mau quên?');
   String qReady(int l) => _t('Siap HSK $l?', 'Ready for HSK $l?', 'พร้อม HSK $l ไหม?', 'Sẵn sàng HSK $l?');
   String get qFive => _t('Kalau cuma 5 menit sehari?', 'What if I have 5 minutes a day?', 'ถ้ามีแค่วันละ 5 นาที?', 'Nếu chỉ có 5 phút mỗi ngày?');

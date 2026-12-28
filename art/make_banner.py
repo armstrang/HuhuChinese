@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Play Store feature graphic (1024 × 500), Indonesian, English, Thai and Vietnamese.
 
-Uses the app's painted sky (art/banner-sky.png), the phone screenshots in store/device/s26-<lang>/ (STORE=1 flutter test --no-pub --update-goldens
-test/store_listing_test.dart, then art/make_device_bars.py), the Play icon and the app's own fonts; renders with Playwright's Chromium.
+The app's flat scenery (art/flat_scene.py), the name on the sky, one line on the red ground, and two screens of the app side
+by side: HSK (red) and BCT (blue). Uses the shots in store/device/s26-<lang>/ (STORE=1 flutter test --no-pub --update-goldens
+test/store_listing_test.dart), the Play icon and the app's own fonts; renders with Playwright's Chromium.
 Writes store/feature-<lang>.png (24-bit, no alpha, as Play wants).
 
     python3 art/make_banner.py
@@ -12,28 +13,28 @@ import io
 import pathlib
 
 from PIL import Image
-from playwright.sync_api import sync_playwright
+
+from flat_scene import CREAM, INK, scene, shoot
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONTS = ROOT / 'mobile/assets/fonts'
 W, H = 1024, 500
-SKY = ROOT / 'art/banner-sky.png'  # the app's dusk sky, painted by mobile/test/banner_sky_test.dart (BANNER=1)
 
 TEXT = {
     'id': dict(
-        tag='Kuasai 5.334 kata HSK 1–6,<br>sedikit demi sedikit setiap hari.',
+        tag='Kuasai 5.375 kata HSK 1–6,<br>sedikit demi sedikit setiap hari.',
         chips=['Kartu', 'Kuis', 'HSKK', 'Simulasi HSK', 'Bicara BCT'],
     ),
     'en': dict(
-        tag='Master all 5,334 HSK 1–6 words,<br>a little every day.',
+        tag='Master all 5,375 HSK 1–6 words,<br>a little every day.',
         chips=['Cards', 'Quiz', 'HSKK', 'HSK mock exam', 'Speak BCT'],
     ),
     'th': dict(
-        tag='ท่องศัพท์ HSK 1–6 ครบ 5,334 คำ<br>ทีละนิดทุกวัน',
+        tag='ท่องศัพท์ HSK 1–6 ครบ 5,375 คำ<br>ทีละนิดทุกวัน',
         chips=['การ์ด', 'แบบทดสอบ', 'HSKK', 'สอบจำลอง HSK', 'พูด BCT'],
     ),
     'vi': dict(
-        tag='Nắm vững 5.334 từ HSK 1–6,<br>mỗi ngày một chút.',
+        tag='Nắm vững 5.375 từ HSK 1–6,<br>mỗi ngày một chút.',
         chips=['Thẻ', 'Trắc nghiệm', 'HSKK', 'Thi thử HSK', 'Nói BCT'],
     ),
 }
@@ -59,9 +60,8 @@ def page(lang):
     shots = ROOT / 'store/device' / f's26-{lang}'  # made by test/store_listing_test.dart + make_device_bars.py
     app = (0, 90, 1080, 2160 - 48)  # the app alone: no status bar, no gesture bar (s26: 36 and 19 dp at 2.5)
     home = data_url(shots / '1-home.png', (540, 1011), 'JPEG', app)
-    soul = data_url(shots / '2-soul.png', (540, 1011), 'JPEG', app)
+    bct = data_url(shots / '6-bct.png', (540, 1011), 'JPEG', app)
     icon = data_url(ROOT / 'art/play-icon-512.png', (192, 192))
-    sky = data_url(SKY, None, 'JPEG')  # the app's own painted sky (dusk), see sky_band() below
     faces = ''.join([
         font('J', 'hg-500.ttf', 500), font('J', 'hg-600.ttf', 600), font('J', 'hg-700.ttf', 700),
         font('N', 'hg-700.ttf', 500),  # titles: Hanken Grotesk since the audit of 14 Dec (Newsreader left the app)
@@ -69,60 +69,35 @@ def page(lang):
         font('T', 'thai-600.ttf', 500), font('T', 'thai-600.ttf', 600), font('T', 'thai-700.ttf', 700),
     ])
     chips = ''.join(f'<span>{c}</span>' for c in t['chips'])
+    svg = scene(W, H, 292, sun=(893, 96, 74), tall=1.45, swing=1.3)
     return f'''<!doctype html><html><head><meta charset="utf-8"><style>
 {faces}
 *{{margin:0;padding:0;box-sizing:border-box}}
 html,body{{width:{W}px;height:{H}px;overflow:hidden}}
-body{{position:relative;font-family:J,T,S,sans-serif;color:#2b2130;
-  background:url({sky}) center/cover no-repeat}}
-.veil{{position:absolute;inset:0;background:linear-gradient(90deg,rgba(250,240,236,.62) 0%,rgba(250,240,236,.30) 46%,rgba(250,240,236,0) 62%)}}
-.left{{position:absolute;left:60px;top:0;bottom:0;width:500px;display:flex;flex-direction:column;justify-content:center}}
-.brand{{display:flex;align-items:center;gap:18px}}
-.brand img{{width:84px;height:84px;border-radius:22px;
-  box-shadow:0 14px 28px -12px rgba(60,30,50,.45),0 0 0 1px rgba(255,255,255,.6)}}
-.cn{{margin-top:8px;font-family:S,J;font-weight:900;font-size:15px;letter-spacing:4px;color:#a83a2a}}
-h1{{font-family:N;font-weight:500;font-size:56px;letter-spacing:-.5px;line-height:1.02;color:#2b2130}}
-.tag{{margin-top:24px;font-weight:600;font-size:24px;line-height:1.34;color:#2b2130}}
-.chips{{margin-top:20px;display:flex;gap:7px;flex-wrap:wrap;max-width:520px}}
-.chips span{{font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px;color:#3a2c36;
-  background:rgba(255,250,246,.78);border:1px solid rgba(255,255,255,.9);
-  box-shadow:0 6px 14px -10px rgba(60,30,50,.5)}}
-.phone{{position:absolute;width:224px;border-radius:26px;overflow:hidden;
-  box-shadow:0 26px 48px -22px rgba(60,25,50,.55),0 0 0 1.5px rgba(255,255,255,.8)}}
-.phone img{{width:100%;display:block}}
-.p1{{left:796px;top:44px}}
-.p2{{left:592px;top:88px;z-index:2}}
-</style></head><body>
-<div class="veil"></div>
-<div class="phone p1"><img src="{soul}"></div>
-<div class="phone p2"><img src="{home}"></div>
-<div class="left">
-  <div class="brand"><img src="{icon}"><div><h1>Huhu Chinese</h1><div class="cn">学词 · MANDARIN &amp; HSK</div></div></div>
-  <div class="tag">{t['tag']}</div>
-  <div class="chips">{chips}</div>
-</div>
+body{{position:relative;font-family:J,T,S,sans-serif;color:{INK}}}
+svg{{position:absolute;left:0;top:0;display:block}}
+.brand{{position:absolute;left:52px;top:70px;display:flex;align-items:center;gap:18px}}
+.brand img{{width:88px;height:88px;border-radius:23px}}
+.cn{{margin-top:8px;font-family:S,J;font-weight:900;font-size:16px;letter-spacing:3.5px;color:#7E2415}}
+h1{{font-family:N;font-weight:500;font-size:52px;letter-spacing:-.5px;line-height:1.02}}
+.low{{position:absolute;left:52px;top:322px;width:470px;color:{CREAM}}}
+.tag{{font-weight:600;font-size:27px;line-height:1.32}}
+.chips{{margin-top:18px;font-weight:600;font-size:16px;line-height:1.4;opacity:1}}
+.chips span+span::before{{content:'·';margin:0 7px}}
+.phone{{position:absolute;width:236px;height:500px;border-radius:26px;overflow:hidden;background:{CREAM};border:4px solid {CREAM}}}
+.phone img{{width:100%;display:block;border-radius:21px 21px 0 0}}
+.p1{{left:530px;top:54px}}
+.p2{{left:782px;top:104px;width:222px}}
+</style></head><body>{svg}
+<div class="phone p1"><img src="{home}"></div>
+<div class="phone p2"><img src="{bct}"></div>
+<div class="brand"><img src="{icon}"><div><h1>Huhu Chinese</h1><div class="cn">学词 · MANDARIN &amp; HSK</div></div></div>
+<div class="low"><div class="tag">{t['tag']}</div><div class="chips">{chips}</div></div>
 </body></html>'''
 
 
 def main():
-    tmp = ROOT / 'art/.banner'
-    tmp.mkdir(exist_ok=True)
-    with sync_playwright() as p:
-        b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium' if pathlib.Path('/opt/pw-browsers/chromium').exists() else None)
-        pg = b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=1)
-        for lang in TEXT:
-            html = tmp / f'{lang}.html'
-            html.write_text(page(lang), encoding='utf-8')
-            pg.goto(html.as_uri())
-            pg.wait_for_timeout(300)
-            png = pg.screenshot(type='png')
-            out = ROOT / f'store/feature-{lang}.png'
-            Image.open(io.BytesIO(png)).convert('RGB').save(out, optimize=True)
-            print(out.relative_to(ROOT), Image.open(out).size)
-        b.close()
-    for f in tmp.iterdir():
-        f.unlink()
-    tmp.rmdir()
+    shoot([(str(ROOT / f'store/feature-{lang}.png'), page(lang)) for lang in TEXT], W, H)
 
 
 if __name__ == '__main__':

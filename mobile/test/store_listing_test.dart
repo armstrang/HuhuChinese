@@ -182,6 +182,7 @@ void main() {
         '$dir/8-talk',
         before: () {
           app.canListen = true;
+          app.setStudy('bct'); // (it is opened from the BCT world: blue ground)
           app.go('talk');
         },
         act: () async {

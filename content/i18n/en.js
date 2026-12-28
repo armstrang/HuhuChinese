@@ -674,6 +674,10 @@ I18N.en = {
       'Every HSK chapter is now a small story in six steps: words, listening, pattern, reading, speaking and writing. Chapters you finished stay finished.',
     ],
     [
+      'Every word has a voice',
+      'Every word, conversation and simulation now has a recording. The voices come with the app, so they work without internet.',
+    ],
+    [
       'Word practice right under the lesson',
       'The Word practice row on Home holds today’s reviews and new words. In the quiz, pick Mixed for every kind of question, up to 100.',
     ],

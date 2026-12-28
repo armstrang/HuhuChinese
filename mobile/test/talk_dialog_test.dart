@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/talk/coach.dart';
 import 'package:xueci/app/talk/dialog.dart';
+import 'package:xueci/app/talk/dialog_i18n.dart' show clientFor;
 import 'package:xueci/app/talk/nlu.dart';
 import 'package:xueci/app/talk/practice.dart';
 
@@ -104,5 +105,14 @@ void main() {
       expect(r.total, inInclusiveRange(0, 100));
     }
     expect(ends, containsAll(['good', 'fair', 'lost']));
+  });
+
+  test('a client has a name in every language', () {
+    for (final sc in [lateDelivery, wrongBatch, invoiceMismatch]) {
+      expect(clientFor(sc.client, 'id'), sc.client);
+      for (final l in ['en', 'th', 'vi']) {
+        expect(clientFor(sc.client, l), isNot(sc.client), reason: '${sc.id} $l');
+      }
+    }
   });
 }

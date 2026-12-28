@@ -688,7 +688,7 @@ tr: Sabtu ini kamu ada waktu? — Pagi ada kelas, sore ada waktu. Kapan si perem
 img: A=birthday-cake B=person-in-bed C=man-swimming D=hot-beverage E=shopping-cart F=bus
 - 今天是妈妈的生日，我们一起吃饭。 = A | Hari ini ulang tahun ibu, kami makan bersama. | It's mum's birthday; we're eating together. | วันนี้วันเกิดแม่ เรากินข้าวด้วยกัน | Hôm nay sinh nhật mẹ, cả nhà ăn cơm cùng nhau.
 - 他病了，在床上休息。 = B | Dia sakit, beristirahat di tempat tidur. | He's ill and resting in bed. | เขาไม่สบาย นอนพักอยู่บนเตียง | Anh ấy ốm, đang nằm nghỉ trên giường.
-- 我哥哥很喜欢游泳。 = C | Kakakku sangat suka berenang. | My brother loves swimming. | น้องชายฉันชอบว่ายน้ำมาก | Em trai tôi rất thích bơi.
+- 我哥哥很喜欢游泳。 = C | Kakakku sangat suka berenang. | My brother loves swimming. | พี่ชายฉันชอบว่ายน้ำมาก | Anh trai tôi rất thích bơi.
 - 天冷了，喝杯热茶吧。 = D | Udara dingin, minumlah teh panas. | It's getting cold; have a hot cup of tea. | อากาศหนาวแล้ว ดื่มชาร้อนสักแก้วสิ | Trời lạnh rồi, uống một cốc trà nóng đi.
 - 我们在等公交车。 = F | Kami sedang menunggu bus. | We're waiting for the bus. | เรากำลังรอรถเมล์ | Chúng tôi đang đợi xe buýt.
 

@@ -663,6 +663,10 @@ I18N.vi = {
       'Mỗi bài HSK giờ là một câu chuyện nhỏ trong sáu bước: từ vựng, nghe, mẫu câu, đọc hiểu, nói theo và viết. Bài đã học xong vẫn được giữ nguyên.',
     ],
     [
+      'Từ nào cũng có giọng đọc',
+      'Mọi từ, hội thoại và bài thi thử giờ đều có bản ghi âm. Giọng đọc có sẵn trong ứng dụng nên dùng được khi không có mạng.',
+    ],
+    [
       'Luyện từ ngay dưới bài học',
       'Hàng Luyện từ ở Trang chủ có từ cần ôn và từ mới của hôm nay. Trong bài kiểm tra, chọn Hỗn hợp để gặp nhiều dạng câu, đến 100 câu.',
     ],

@@ -867,6 +867,19 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   hanzi (words) or nothing (scenes, people). Word pictures go on the card's back only (the front would give the
   meaning away) and in the peek. CI renders them next to the speech-model step.
 
+## Audit fixes and store pictures
+
+- **Audit fixes, 28 Dec 2026 (nine findings)**: `tr:` in `content/mock` translates the whole text, never a summary (`whole()` in make_mock.py
+  refuses short ones); what is heard at a level comes from sentences of that level (`too_hard` in make_grammar.py → `GOwn.hard`, `App.sayable`);
+  `NeuralAsr.kt` keeps a 3 s microphone buffer and drains it at the end; `BackupFile.kt` keeps the bytes in `cacheDir/pending-save.huhulingo` until
+  the folder is picked; a client of Speak BCT is named through `clientFor(client, lang)`; "Yang baru" has six pages (one about the voices).
+- **Play Store pictures (Josh, 28 Dec 2026)**: Huhu stands on every one, from head to toe, and the first is a poster ("Ayo belajar bersamaku!" + Free;
+  `1-poster-plain.png` = without the word). `art/huhu_full.py` = eight poses: the app's own head unchanged, a chubby body, short arms from under the
+  chin, a sticker's white rim. Never 3D, never bigger eyes, no pipe-like arms (he refused all three). In every pose both arms are whole: a full
+  ink line, a paw in sight, nothing covering them. `art/flat_scene.py` (scenery, `shoot`),
+  `art/make_listing.py` (texts in `CAP`: Huhu talks like a friend, and only about what the screen under it does), `art/make_banner.py`. Eight pictures a
+  device at most. The old painted sky (`banner-sky.png`) is gone.
+
 ## Android release build
 
 - **R8 minification & resource shrinking** (`mobile/android/app/build.gradle.kts`, `mobile/android/gradle.properties`):

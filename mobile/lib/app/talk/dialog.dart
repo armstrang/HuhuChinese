@@ -990,7 +990,7 @@ const lateDelivery = Scenario(
 final wrongBatch = Scenario(
   id: 'wrongBatch',
   title: 'Barang salah',
-  client: 'Ms Chen',
+  client: 'Bu Chen',
   today: 1,
   deadline: 2,
   deadlineZh: '星期四',

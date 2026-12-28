@@ -14,6 +14,7 @@ import '../app/native.dart';
 import '../data/bct.dart' show BctS;
 import '../app/talk/coach.dart';
 import '../app/talk/dialog.dart';
+import '../app/talk/dialog_i18n.dart' show clientFor;
 import '../app/talk/nlu.dart';
 import '../app/talk/practice.dart';
 import '../app/talk/recognition.dart';
@@ -518,7 +519,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                               child: TalkHead(
                                 _who(false),
                                 [
-                                  if (_d.sc.client.contains(',')) _d.sc.client.split(',').skip(1).join(',').trim(),
+                                  if (_client.contains(',')) _client.split(',').skip(1).join(',').trim(),
                                   _level == PracticeLevel.a ? 'BCT A' : 'BCT B',
                                 ].join(', '),
                               ),
@@ -590,7 +591,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     final p = th.p;
     final t = app.t;
     final v = _calm();
-    final who = _d.sc.client.isEmpty ? t.talkClient : _d.sc.client;
+    final who = _client.isEmpty ? t.talkClient : _client;
     final lit = (v * 5).ceil().clamp(1, 5);
     final word = L10.text(t.talkMood[(v * 4.99).floor().clamp(0, 4)]);
     return Padding(
@@ -969,9 +970,11 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     );
   }
 
+  String get _client => clientFor(_d.sc.client, app.lang);
+
   /// the client's name without what they do
   String _who(bool full) {
-    final c = _d.sc.client;
+    final c = _client;
     if (c.isEmpty) return app.t.talkClient;
     return full ? c : c.split(',').first.trim();
   }

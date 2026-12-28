@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import make_lesson  # noqa: E402
 import word_class  # noqa: E402
 
 
@@ -423,8 +424,28 @@ def load_use(problems):
     return out
 
 
+# names in the examples: they are read out like any word and stand above no level
+NAMES = re.compile('[王李张刘陈林赵][经总先小老女][理师生姐士]?|小[王李张刘陈林明红]|王总|李总|北京|上海|广州|西安|云南|'
+                   '印尼|泰国|越南|大卫|王丹|王丽|张明|李明|长城|故宫')
+
+
+def too_hard(z, level, keys, lex, longest):
+    """whether an own example is too hard to be said by a learner of [level]: a word two levels up, or two words above
+    the level. The point's own words ([keys]) and names do not count."""
+    z = NAMES.sub('，', z)
+    for k in sorted(keys, key=len, reverse=True):
+        z = z.replace(k, '，')
+    hi = set()
+    for part in re.findall('[\u4e00-\u9fff]+', z):
+        hi |= {re.match(r'(.+)\((\d+)\)', w).groups() for w in make_lesson.above(part, lex, longest, level)}
+    return len(hi) > 1 or any(int(l) > level + 1 for _, l in hi)
+
+
 def build(words):
     problems = []
+    lex = make_lesson.lexicon()
+    make_lesson.CHAR_LEVEL.update(make_lesson.char_levels(lex))
+    longest = max(len(h) for h in lex)
     USE = load_use(problems)
     pub, sealed = [], []
     T = terms()
@@ -490,7 +511,8 @@ def build(words):
                 if e['z'] not in byz and e['z'] not in {o[0] for o in own}:
                     own.append([e['z'], e['py'], e['tr']['id'], e['tr']['en'], e['tr']['th'], e['tr']['vi']])
             if own:
-                out['own'] = own
+                # a seventh field: 1 = shown and practised in the book, but not offered to be said at this level
+                out['own'] = [o + [1] if level <= 6 and too_hard(o[0], level, p['k'], lex, longest) else o for o in own]
             (pub if level <= 6 else sealed).append(out)
     for k in USE:
         problems.append(f'use.tsv: unknown point {k}')

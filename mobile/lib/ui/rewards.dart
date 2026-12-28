@@ -19,6 +19,7 @@ import 'kit.dart';
 import 'motion.dart';
 import 'sheet.dart';
 import 'theme.dart';
+import 'widgets.dart' show wholeScale;
 
 /// a reward's picture; one not earned yet is its silhouette in ink (never faded)
 class RwBadge extends StatelessWidget {
@@ -515,13 +516,7 @@ class _Cell extends StatelessWidget {
           SizedBox(
             // the same height for every name in a row, so the pictures line up
             height: MediaQuery.textScalerOf(context).scale(14) * 1.2 * 2 + 1,
-            child: Text(
-              name,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: F.s(14, w: FontWeight.w600, c: on ? p.fg : p.soft, h: 1.2),
-            ),
+            child: _Name(name, color: on ? p.fg : p.soft),
           ),
           if (!on && prog != null) ...[
             const SizedBox(height: 4),
@@ -698,13 +693,7 @@ Future<void> openNewRewards(BuildContext context) async {
                   children: [
                     _Stamp(child: RwBadge(id, size: 84)),
                     const SizedBox(height: 4),
-                    Text(
-                      tr(rwById[id]!.name, app.lang),
-                      maxLines: 2,
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: F.s(14, w: FontWeight.w600, c: p.fg, h: 1.2),
-                    ),
+                    _Name(tr(rwById[id]!.name, app.lang), color: p.fg),
                   ],
                 ),
               ),
@@ -753,4 +742,26 @@ void wireRewards() {
       openNewRewards(c);
     });
   };
+}
+
+/// a reward's name under its picture: two lines at most, a little smaller when a word would break in two
+class _Name extends StatelessWidget {
+  final String text;
+  final Color color;
+  const _Name(this.text, {required this.color});
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (c, bc) {
+      final st = F.s(14, w: FontWeight.w600, c: color, h: 1.2);
+      final k = wholeScale(c, text, st, bc.maxWidth, lines: 2, most: MediaQuery.textScalerOf(c).scale(14) / 14);
+      return Text(
+        text,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+        overflow: TextOverflow.ellipsis,
+        textScaler: TextScaler.linear(k),
+        style: st,
+      );
+    },
+  );
 }

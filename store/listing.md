@@ -8,9 +8,9 @@ Bahasa utama: **Indonesia**; tambahkan **English**, **ไทย** dan **Tiếng 
 |---|---|
 | Ikon aplikasi (512 × 512) | `art/play-icon-512.png` |
 | Feature graphic (1024 × 500) | `store/feature-id.png`, `store/feature-en.png`, `store/feature-th.png`, `store/feature-vi.png` |
-| Screenshot ponsel (1080 × 2160) | `store/listing/s26-id/`, `s26-en/`, `s26-th/`, `s26-vi/` (8 gambar per bahasa, urutan 1–8; dibuat `art/make_listing.py` dari tangkapan mentah di `store/device/`) |
+| Screenshot ponsel (1080 × 2160) | `store/listing/s26-id/`, `s26-en/`, `s26-th/`, `s26-vi/` (8 gambar per bahasa: `1-poster` = poster Huhu, lalu `2-home` sampai `8-talk`; unggah satu poster saja: `1-poster.png` memakai kata "Free", `1-poster-plain.png` sama tanpa kata itu, cadangan karena Google menyarankan tidak menulis harga di gambar; dibuat `art/make_listing.py` dari tangkapan mentah di `store/device/`) |
 
-Angka yang dipakai (kata dihitung ulang dari repo, 22 Des 2026): 5.375 kata HSK 1–6; 461 pola tata bahasa HSK; BCT 4.579 kata (A 579 + B 4.000) dan 1.100 kalimat; 150 pertanyaan HSKK. Ubah teks ini kalau angkanya berubah.
+Angka yang dipakai (kata dihitung ulang dari repo, 22 Des 2026): 5.375 kata HSK 1–6; 461 pola tata bahasa HSK; BCT 4.584 kata (A 595 + B 3.989) dan 1.100 kalimat; 150 pertanyaan HSKK. Ubah teks ini kalau angkanya berubah.
 
 ---
 
@@ -55,7 +55,7 @@ BICARA DAN LIHAT
 Ucapkan kata atau kalimat, dan tiap hanzi jadi hijau atau merah. Model suaranya diunduh sekali saat pertama latihan bicara, lalu jalan tanpa internet.
 
 MANDARIN BISNIS (BCT)
-4.579 kosakata bisnis BCT A dan B dengan contoh kalimat, 1.100 kalimat latihan, peringkat dari 实习 sampai 董事, simulasi BCT A dan B dengan susunan seperti ujian resmi, dan Bicara BCT: tenangkan klien yang kesal dalam bahasa Mandarin.
+4.584 kosakata bisnis BCT A dan B dengan contoh kalimat, 1.100 kalimat latihan, peringkat dari 实习 sampai 董事, simulasi BCT A dan B dengan susunan seperti ujian resmi, dan Bicara BCT: tenangkan klien yang kesal dalam bahasa Mandarin.
 
 GRATIS DAN PRIBADI
 Tanpa iklan, tanpa akun. Belajar dan latihan jalan tanpa internet. Kalau mau, kamu bisa berdonasi sebagai 护法 dan mendapat penghargaan tampilan sebagai terima kasih. Tidak ada latihan yang dikunci. Progresmu tersimpan di HP. Pindahkan dengan file cadangan .huhulingo, atau nyalakan sinkronisasi Google Drive gratis ke Drive-mu sendiri. Tersedia dalam bahasa Indonesia, English, ไทย, dan Tiếng Việt.
@@ -63,7 +63,7 @@ Tanpa iklan, tanpa akun. Belajar dan latihan jalan tanpa internet. Kalau mau, ka
 Daftar kata dan pinyin berdasarkan data terbuka hsk30. Huhu Chinese adalah aplikasi independen dan tidak berafiliasi dengan penyelenggara ujian HSK atau BCT. Soal simulasi ditulis untuk Huhu Chinese, bukan soal resmi.
 
 **Catatan rilis** (maks. 500):
-v2.1.0: Tiap bab HSK sekarang diceritakan dengan gambar, dalam enam langkah. Beranda selalu menampilkan pelajaran dan latihan kata. Huhu Laoshi mencari penyebab kesalahan yang berulang. Kuis punya soal campuran sampai 100 soal. Ada 120 percakapan baru untuk latihan bicara HSK 1–3. Tampilan baru yang lebih rapi, dan langkah pertama yang mudah untuk pemula. Bab yang sudah selesai tetap selesai.
+v2.1.0: Tiap bab HSK sekarang diceritakan dengan gambar, dalam enam langkah. Semua kata, percakapan, dan simulasi punya rekaman suara. Beranda selalu menampilkan pelajaran dan latihan kata. Huhu Laoshi mencari penyebab kesalahan yang berulang. Kuis punya soal campuran sampai 100 soal. Ada 120 percakapan baru untuk latihan bicara HSK 1–3. Tampilan baru yang lebih rapi, dan langkah pertama yang mudah untuk pemula. Bab yang sudah selesai tetap selesai.
 
 ---
 
@@ -108,7 +108,7 @@ SPEAK AND SEE
 Say a word or a sentence and every hanzi turns green or red. The speech model downloads once, the first time you practise speaking, then works without internet.
 
 BUSINESS CHINESE (BCT)
-4,579 BCT A and B business words with example sentences, 1,100 practice sentences, a rank from 实习 to 董事, BCT A and B mock exams laid out like the official tests, and Speak BCT: calm an upset client in Mandarin.
+4,584 BCT A and B business words with example sentences, 1,100 practice sentences, a rank from 实习 to 董事, BCT A and B mock exams laid out like the official tests, and Speak BCT: calm an upset client in Mandarin.
 
 FREE AND PRIVATE
 No ads, no account. Learning and practice work without internet. You can donate as a 护法 if you like and receive display-only awards as a thank-you. No practice is ever locked. Your progress stays on your phone. Move it with a .huhulingo backup file, or turn on free Google Drive sync to your own Drive. In Indonesian, English, Thai and Vietnamese.
@@ -116,7 +116,7 @@ No ads, no account. Learning and practice work without internet. You can donate 
 Word list and pinyin based on the open hsk30 data. Huhu Chinese is an independent app and is not affiliated with the organisers of the HSK or BCT exams. Mock exam questions are written for Huhu Chinese and are not official exam material.
 
 **Release notes** (max 500):
-v2.1.0: Every HSK chapter is now told in pictures, in six steps. Home always shows your lesson and your word practice. Huhu Laoshi finds the cause of mistakes that repeat. The quiz has mixed questions, up to 100. 120 new conversations for HSK 1–3 speaking practice. A new, cleaner look, and easy first steps for beginners. Chapters you finished stay finished.
+v2.1.0: Every HSK chapter is now told in pictures, in six steps. Every word, conversation and mock exam has a recorded voice. Home always shows your lesson and your word practice. Huhu Laoshi finds the cause of mistakes that repeat. The quiz has mixed questions, up to 100. 120 new conversations for HSK 1–3 speaking practice. A new, cleaner look, and easy first steps for beginners. Chapters you finished stay finished.
 
 ---
 
@@ -129,7 +129,7 @@ v2.1.0: Every HSK chapter is now told in pictures, in six steps. Home always sho
 
 **คำอธิบายฉบับเต็ม** (สูงสุด 4,000):
 
-Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK ระดับ 1 ถึง 6 ตามหลักสูตร HSK 3.0 ครบทั้ง 5,375 คำ พร้อมพินอิน ความหมาย และประโยคตัวอย่างที่มีพินอิน เพื่อนเรียนของคุณคือฮูฮู ลูกเสือที่มีตัว 王 บนหน้าผาก และยังมีเส้นทางภาษาจีนธุรกิจ (BCT) กับการฝึกพูด
+Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK ระดับ 1 ถึง 6 ตามหลักสูตร HSK 3.0 ครบทั้ง 5,375 คำ พร้อมพินอิน ความหมาย และประโยคตัวอย่างที่มีพินอิน เพื่อนเรียนของคุณคือหูหู่ ลูกเสือที่มีตัว 王 บนหน้าผาก และยังมีเส้นทางภาษาจีนธุรกิจ (BCT) กับการฝึกพูด
 
 ทำไมคำที่ท่องเมื่อสัปดาห์ก่อนถึงหายไป? เพราะวิธีทบทวน Huhu Chinese สร้างจากงานวิจัยเรื่องความจำ คุณทบทวนแบบเว้นช่วง ไม่ใช่อัดทีเดียว และต้องนึกให้ออก ไม่ใช่แค่อ่านซ้ำ
 
@@ -146,7 +146,7 @@ Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK
 คำทั้งหมดของคุณกลายเป็นลูกแก้วแสง คำที่ยังจำได้จะสว่างที่สุด ธาตุทั้งห้าบอกว่าด้านไหนแข็งแรงและด้านไหนต้องฝึก
 
 รางวัลและการย้อนดู
-สะสมเหรียญฮูฮูในชุดต่าง ๆ ฉายาที่สวมได้ สมบัติการฝึกต่อเนื่อง และตราประทับของทุกหน่วยที่คำมั่นคงครบ ทุกรางวัลมีวรรคทองจีนโบราณพร้อมความหมาย ไม่มีการสุ่มและซื้อไม่ได้ ทุกวันจันทร์ย้อนดูสัปดาห์ก่อน ทุกวันที่ 1 ย้อนดูเดือนก่อน และแชร์เป็นภาพได้ พลาดไปวันหนึ่ง? เครื่องรางช่วยรักษาการฝึกต่อเนื่องไว้
+สะสมเหรียญหูหู่ในชุดต่าง ๆ ฉายาที่สวมได้ สมบัติการฝึกต่อเนื่อง และตราประทับของทุกหน่วยที่คำมั่นคงครบ ทุกรางวัลมีวรรคทองจีนโบราณพร้อมความหมาย ไม่มีการสุ่มและซื้อไม่ได้ ทุกวันจันทร์ย้อนดูสัปดาห์ก่อน ทุกวันที่ 1 ย้อนดูเดือนก่อน และแชร์เป็นภาพได้ พลาดไปวันหนึ่ง? เครื่องรางช่วยรักษาการฝึกต่อเนื่องไว้
 
 การ์ด แบบทดสอบ และหูไว
 ปัดขวาว่า "รู้" ปัดซ้ายว่า "ยังไม่รู้" บอกว่ารู้? พิสูจน์ก่อน แบบทดสอบฝึกความหมาย ตัวอักษร วรรณยุกต์ การฟัง เติมประโยค พิมพ์พินอิน และการแปล หูไวช่วยฝึกแยกคำที่เสียงคล้ายกัน เริ่มจากคำที่คุณสับสนบ่อย
@@ -161,7 +161,7 @@ Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK
 พูดคำหรือประโยค แล้วตัวอักษรแต่ละตัวจะเป็นสีเขียวหรือแดง โมเดลรู้จำเสียงจะดาวน์โหลดครั้งเดียวเมื่อคุณฝึกพูดครั้งแรก จากนั้นใช้ได้โดยไม่ต้องมีอินเทอร์เน็ต เสียงอ่านใช้เสียงภาษาจีนในโทรศัพท์ของคุณ
 
 ภาษาจีนธุรกิจ (BCT)
-คำศัพท์ธุรกิจ BCT A และ B 4,579 คำพร้อมประโยคตัวอย่าง ประโยคฝึก 1,100 ประโยค ตำแหน่งจาก 实习 ถึง 董事 สอบจำลอง BCT A และ B ตามรูปแบบข้อสอบจริง และพูด BCT: ปลอบลูกค้าที่ไม่พอใจเป็นภาษาจีน
+คำศัพท์ธุรกิจ BCT A และ B 4,584 คำพร้อมประโยคตัวอย่าง ประโยคฝึก 1,100 ประโยค ตำแหน่งจาก 实习 ถึง 董事 สอบจำลอง BCT A และ B ตามรูปแบบข้อสอบจริง และพูด BCT: ปลอบลูกค้าที่ไม่พอใจเป็นภาษาจีน
 
 ฟรีและเป็นส่วนตัว
 ไม่มีโฆษณา ไม่ต้องมีบัญชี เรียนและฝึกได้โดยไม่ต้องใช้อินเทอร์เน็ต หากต้องการ คุณบริจาคในฐานะ 护法 ได้และจะได้รับรางวัลขอบคุณที่ใช้แสดงผลเท่านั้น ไม่มีการฝึกใดถูกล็อก ความคืบหน้าเก็บในโทรศัพท์ ย้ายเครื่องได้ด้วยไฟล์สำรอง .huhulingo หรือเปิดการซิงค์ Google Drive ฟรีไปยังไดรฟ์ของคุณเอง มีภาษาอินโดนีเซีย อังกฤษ ไทย และเวียดนาม
@@ -169,7 +169,7 @@ Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK
 รายการคำและพินอินอิงจากข้อมูลเปิด hsk30 Huhu Chinese เป็นแอปอิสระ ไม่เกี่ยวข้องกับผู้จัดสอบ HSK หรือ BCT ข้อสอบจำลองเขียนขึ้นสำหรับ Huhu Chinese ไม่ใช่ข้อสอบจริง
 
 **บันทึกการอัปเดต** (สูงสุด 500):
-v2.1.0: ทุกบท HSK เล่าด้วยภาพในหกขั้น หน้าแรกแสดงทั้งบทเรียนและฝึกคำศัพท์เสมอ เหล่าซือหูหู่หาสาเหตุของข้อผิดที่เกิดซ้ำ แบบทดสอบมีแบบคละ ได้ถึง 100 ข้อ มีบทสนทนาใหม่ 120 เรื่องสำหรับฝึกพูด HSK 1–3 หน้าตาใหม่ที่เรียบง่ายขึ้น และก้าวแรกที่ง่ายสำหรับผู้เริ่มต้น บทที่เรียนจบแล้วยังนับว่าจบ
+v2.1.0: ทุกบท HSK เล่าด้วยภาพในหกขั้น ทุกคำ ทุกบทสนทนา และการสอบจำลองมีเสียงบันทึก หน้าแรกแสดงทั้งบทเรียนและฝึกคำศัพท์เสมอ เหล่าซือหูหู่หาสาเหตุของข้อผิดที่เกิดซ้ำ แบบทดสอบมีแบบคละ ได้ถึง 100 ข้อ มีบทสนทนาใหม่ 120 เรื่องสำหรับฝึกพูด HSK 1–3 หน้าตาใหม่ที่เรียบง่ายขึ้น และก้าวแรกที่ง่ายสำหรับผู้เริ่มต้น บทที่เรียนจบแล้วยังนับว่าจบ
 
 ---
 
@@ -214,7 +214,7 @@ NÓI VÀ XEM
 Nói một từ hay một câu, mỗi chữ Hán chuyển xanh hoặc đỏ. Mô hình nhận dạng giọng nói được tải về một lần khi bạn luyện nói lần đầu, sau đó chạy không cần internet. Giọng đọc dùng giọng tiếng Trung trên điện thoại của bạn.
 
 TIẾNG TRUNG THƯƠNG MẠI (BCT)
-4.579 từ thương mại BCT A và B có câu ví dụ, 1.100 câu luyện, cấp bậc từ 实习 đến 董事, thi thử BCT A và B theo cấu trúc đề chính thức, và Nói BCT: xoa dịu khách hàng đang bực bằng tiếng Trung.
+4.584 từ thương mại BCT A và B có câu ví dụ, 1.100 câu luyện, cấp bậc từ 实习 đến 董事, thi thử BCT A và B theo cấu trúc đề chính thức, và Nói BCT: xoa dịu khách hàng đang bực bằng tiếng Trung.
 
 MIỄN PHÍ VÀ RIÊNG TƯ
 Không quảng cáo, không cần tài khoản. Học và luyện không cần internet. Nếu muốn, bạn có thể ủng hộ với tư cách 护法 và nhận phần thưởng hiển thị như lời cảm ơn. Không bài luyện nào bị khóa. Tiến độ lưu trên điện thoại. Chuyển máy bằng tệp sao lưu .huhulingo, hoặc bật đồng bộ Google Drive miễn phí vào Drive của chính bạn. Có tiếng Indonesia, tiếng Anh, tiếng Thái và tiếng Việt.
@@ -222,7 +222,7 @@ Không quảng cáo, không cần tài khoản. Học và luyện không cần i
 Danh sách từ và pinyin dựa trên dữ liệu mở hsk30. Huhu Chinese là ứng dụng độc lập, không liên kết với đơn vị tổ chức kỳ thi HSK hay BCT. Đề thi thử được viết cho Huhu Chinese, không phải đề chính thức.
 
 **Ghi chú phát hành** (tối đa 500):
-v2.1.0: Mỗi chương HSK giờ được kể bằng tranh trong sáu bước. Trang chủ luôn có bài học và phần luyện từ. Lão Sư Huhu tìm nguyên nhân của lỗi lặp lại. Bài kiểm tra có dạng hỗn hợp, đến 100 câu. Thêm 120 hội thoại để luyện nói HSK 1–3. Giao diện mới gọn gàng hơn, và những bước đầu dễ dàng cho người mới. Bài đã học xong vẫn được giữ nguyên.
+v2.1.0: Mỗi chương HSK giờ được kể bằng tranh trong sáu bước. Mọi từ, hội thoại và bài thi thử đều có giọng đọc thu sẵn. Trang chủ luôn có bài học và phần luyện từ. Lão Sư Huhu tìm nguyên nhân của lỗi lặp lại. Bài kiểm tra có dạng hỗn hợp, đến 100 câu. Thêm 120 hội thoại để luyện nói HSK 1–3. Giao diện mới gọn gàng hơn, và những bước đầu dễ dàng cho người mới. Bài đã học xong vẫn được giữ nguyên.
 
 ---
 ## Isian lain di Play Console

@@ -328,13 +328,13 @@ mixin _AppSpeech on _AppCore {
   }
 
   /// the grammar book's own sentences of an HSK level, each once, four characters and more: heard, then said the same
-  /// way (shadowing, HSKK's extra repeats)
+  /// way (shadowing, HSKK's extra repeats). Sentences with words well above the level stay in the book.
   List<GOwn> sayable(int l) {
     final seen = <String>{};
     return [
       for (final p in gram?.level(l) ?? const <GPoint>[])
         for (final e in p.own)
-          if (e.zh.runes.length > 4 && seen.add(e.zh)) e,
+          if (!e.hard && e.zh.runes.length > 4 && seen.add(e.zh)) e,
     ];
   }
 

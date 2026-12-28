@@ -213,10 +213,10 @@ void main() {
     expect(sizes('你好'), [1, 1]);
   });
 
-  testWidgets('what is new has its five pages in every language', (t) async {
+  testWidgets('what is new has its six pages in every language', (t) async {
     for (final lang in const ['id', 'en', 'th', 'vi']) {
       await boot(t, lang: lang);
-      expect(app.t.news.length, 5, reason: lang);
+      expect(app.t.news.length, 6, reason: lang);
       expect(FlatCopy(lang).map, isNotEmpty);
     }
   });

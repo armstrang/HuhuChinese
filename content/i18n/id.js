@@ -676,6 +676,10 @@ I18N.id = {
       'Tiap bab HSK sekarang diceritakan dengan gambar: kenal kata, dengar, pola, paham, tiru, dan rangkai. Bab yang sudah kamu selesaikan tetap selesai.',
     ],
     [
+      'Semua kata punya suara',
+      'Tiap kata, percakapan, dan simulasi sekarang punya rekaman. Suaranya ikut di dalam aplikasi, jadi bisa dipakai tanpa internet.',
+    ],
+    [
       'Latihan kata tepat di bawah pelajaran',
       'Baris Latihan kata di Beranda berisi ulangan dan kata baru hari ini. Di kuis, pilih Campur untuk soal beragam, sampai 100 soal.',
     ],
