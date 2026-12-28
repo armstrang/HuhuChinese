@@ -14,7 +14,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../data/bct.dart';
-import '../data/pinyin.dart' show tone, ttsSegments;
+import '../data/pinyin.dart' show tone;
 import '../data/progress_marks.dart';
 import '../data/seal.dart';
 import '../data/store.dart';
@@ -46,7 +46,6 @@ import 'flat_i18n.dart';
 import 'map_i18n.dart';
 import 'paper_i18n.dart';
 import 'speaking_i18n.dart';
-import 'tts_voices.dart';
 import 'speech.dart';
 import 'stats_analytics.dart';
 import 'wrap.dart';
@@ -98,7 +97,6 @@ abstract class _AppCore extends ChangeNotifier {
   bool get ttsOK;
   CharSounds get sounds;
   bool canSpeak();
-  Future<List<TtsVoiceInfo>> loadTtsVoices();
   void stopSpeaking();
   Future<List<String>?> listenRaw({void Function(Map ev)? onEvent, int limitMs = 15000, List<String> hotwords = const []});
   Future<BctBank?> ensureBct();
@@ -267,12 +265,7 @@ abstract class _AppCore extends ChangeNotifier {
   BctRankInfo get bctInfo => memo('bctinfo', () => bctRankInfo(bprog, lm.bct, lm.mocks));
   String gramBook = 'hsk'; // the grammar book shown: hsk or bct, the world the learner is in unless a link names one
   String? gramLink; // the book a link opens (read once by the screen)
-  double ttsRate = 0.9; // preferred Mandarin TTS speed (0.7 / 0.9 / 1.05)
-  String? ttsVoice; // preferred Mandarin voice id (null = built-in neural default or system best)
-  /// the man's voice in the simulations' recordings: 'auto' (a second offline voice as good as the main one, if the
-  /// phone has one), 'same' (one voice for both) or a voice name; the woman speaks with the main voice. Pitch is
-  /// never shifted: a shifted voice sounds robotic (Josh, alpha-69)
-  String ttsVoiceM = 'auto';
+  double ttsRate = 0.9; // how fast the recordings play (0.7 / 0.9 / 1.05; 0.9 = as recorded)
   bool quizAuto = true; // Quiz: a right answer goes on by itself (Settings › Study)
   bool sfx = true; // crisp offline UI sound cues (jade/wood tones; toggleable in Settings)
   String theme = 'auto';
@@ -316,8 +309,6 @@ abstract class _AppCore extends ChangeNotifier {
     if (study != 'hsk') 'sm': study,
     if (bctBook == 'b') 'bb': 'b',
     if ((ttsRate - 0.9).abs() > 0.01) 'tr': ttsRate,
-    if (ttsVoice != null && ttsVoice!.isNotEmpty) 'tv': ttsVoice,
-    if (ttsVoiceM != 'auto') 'tm': ttsVoiceM,
     if (!sfx) 'sfx': 0,
     if (!quizAuto) 'qa': 0,
     if (hx != 'full') 'hx': hx,
@@ -385,12 +376,6 @@ abstract class _AppCore extends ChangeNotifier {
       if (ui['bb'] == 'b') bctBook = 'b';
       final tr = ui['tr'];
       if (tr is num && tr.isFinite) ttsRate = tr.toDouble().clamp(0.65, 1.25);
-      final tv = ui['tv'];
-      if (tv is String && tv.isNotEmpty && tv != 'system' && !tv.startsWith('neural:')) {
-        ttsVoice = tv;
-      }
-      final tm = ui['tm'];
-      if (tm is String && tm.isNotEmpty) ttsVoiceM = tm;
       if (ui['sfx'] == 0) sfx = false;
       if (ui['qa'] == 0) quizAuto = false;
       bctExam = App.checkBctExam(ui['bx']);
@@ -419,54 +404,20 @@ abstract class _AppCore extends ChangeNotifier {
         notifyListeners();
       }
     });
-    // speech: the engine starts with the activity; its state arrives now or a moment later (ttsReady)
-    var had = Native.I.ttsState;
-    Native.I.ttsChanged = () {
-      final now = Native.I.ttsState;
-      // the voices can be read only once the engine is ready (at boot it is often still starting)
-      if (now == 'ready' && (had != 'ready' || ttsVoices.isEmpty)) unawaited(loadTtsVoices());
-      had = now;
-      notifyListeners();
-    };
     VoicePack.rate = () => ttsRate / 0.9;
+    VoicePack.pinyinOf = (h) => vocab.wordOf(h)?.p;
+    VoicePack.dialogueOf = (z) => dailyTalk?.spoken[z];
+    VoicePack.myName = () => Me.filler(this as App).name;
     Native.I.ttsEv = _onTtsEv;
-    if (Native.I.isAndroid) {
-      if (ttsVoice != null) await Native.I.ttsSetVoice(ttsVoice);
-      await Native.I.ttsStatus();
-      unawaited(loadTtsVoices());
-    }
+    if (Native.I.isAndroid) unawaited(VoicePack.instance.prepare().then((_) => notifyListeners()));
   }
 
-  /// the phone cannot speak Mandarin (missing / unsupported / none): asks to install a voice (word_ui.dart)
-  void Function(String state)? onTtsMissing;
-  int _lastFailToast = 0;
-
   void _onTtsEv(Map ev) {
-    final kind = '${ev['t'] ?? ''}';
-    final sid = ev['sid'] is String ? ev['sid'] as String : null;
-    if (sid != null) _scripts[sid]?.call(kind, ev);
-    if (kind == 'done' || kind == 'error' || (kind == 'stop' && ev['interrupted'] != true)) {
-      // only the utterance that is playing ends its highlight: a late event of an earlier one must not
-      if (activeTts.value != null && (sid == null || sid == activeTts.value)) activeTts.value = null;
-    } else if (kind == 'muted') {
-      final now = DateTime.now().millisecondsSinceEpoch;
-      if (now - _lastMutedToast > 10000) {
-        _lastMutedToast = now;
-        toast(t.ttsMuted, 3500);
-      }
-    }
-    // never a silent tap: no Mandarin voice on the phone, or the voice could not speak (an online one without internet)
-    if (kind == 'error') {
-      final st = '${ev['state'] ?? ''}';
-      if (st == 'missing' || st == 'unsupported' || st == 'none') {
-        onTtsMissing?.call(st);
-      } else {
-        final now = DateTime.now().millisecondsSinceEpoch;
-        if (now - _lastFailToast > 10000) {
-          _lastFailToast = now;
-          toast(dna.voiceFail, 3500);
-        }
-      }
+    if (ev['t'] != 'muted') return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - _lastMutedToast > 10000) {
+      _lastMutedToast = now;
+      toast(t.ttsMuted, 3500);
     }
   }
 
@@ -644,63 +595,8 @@ abstract class _AppCore extends ChangeNotifier {
   }
   bool _ttsTest = false;
 
-  /// Active utterance tag while TTS is speaking, so speaker buttons highlight and allow tap-to-stop.
+  /// Active utterance tag while something is said, so speaker buttons highlight and allow tap-to-stop.
   final ValueNotifier<String?> activeTts = ValueNotifier(null);
-  List<TtsVoiceInfo> ttsVoices = const [];
-
-  /// the recordings playing now (by id): their event handlers
-  final _scripts = <String, void Function(String kind, Map ev)>{};
-
-  /// Plays a recording (the simulations' listening, HSKK prompts) as ONE native queue, so no line can cut off
-  /// another and the engine keeps the time; completes once its last line has been said, or it was stopped or
-  /// replaced. [onRow] hears the row of each line as it starts. Off Android it completes at once.
-  Future<void> sayScript(List<TtsLine> lines, {required String id, void Function(int row)? onRow, VoidCallback? onFail, double? rate}) {
-    if (!canSpeak() || lines.isEmpty) return Future.value();
-    final r = (rate ?? ttsRate).clamp(0.55, 1.35).toDouble();
-    final out = <Map<String, Object?>>[];
-    var chars = 0, gaps = 0;
-    for (final l in lines) {
-      final segs = ttsSegments(l.text);
-      for (var j = 0; j < segs.length; j++) {
-        final g = j == segs.length - 1 ? l.gapMs : 320;
-        out.add({'t': segs[j], 'p': l.pitch, if (l.voice != null) 'v': l.voice, 'g': g, 'r': l.row});
-        chars += segs[j].runes.length;
-        gaps += g;
-      }
-    }
-    if (out.isEmpty) return Future.value();
-    _scripts.remove(id)?.call('stop', const {});
-    final done = Completer<void>();
-    Timer? guard;
-    late final void Function(String, Map) handler;
-    void end() {
-      if (done.isCompleted) return;
-      guard?.cancel();
-      if (identical(_scripts[id], handler)) _scripts.remove(id);
-      if (activeTts.value == id && !_scripts.containsKey(id)) activeTts.value = null;
-      done.complete();
-    }
-
-    handler = (kind, ev) {
-      if (kind == 'start') {
-        final row = ev['row'];
-        if (row is num) onRow?.call(row.toInt());
-      } else if (kind == 'done' || kind == 'error' || kind == 'stop') {
-        if (kind == 'error') onFail?.call();
-        end();
-      }
-    };
-    _scripts[id] = handler;
-    activeTts.value = id;
-    if (Native.off) {
-      scheduleMicrotask(end);
-      return done.future;
-    }
-    // only for an event that never came: about two characters a second at this speed, the silences, and some slack
-    guard = Timer(Duration(milliseconds: (chars / (2.0 * r) * 1000).round() + gaps + 12000), end);
-    unawaited(Native.I.speakScript(out, rate: r, id: id));
-    return done.future;
-  }
 
   // ---------------------------------------------------------------- speaking practice
   /// the phone has a speech recognizer (asked once at start)
@@ -1534,14 +1430,4 @@ class App extends _AppCore with _AppSpeech, _AppPlatform {
     '#ff8f78',
     '#a7b4dc',
   ];
-}
-
-/// one line of a recording for [App.sayScript]: what is said, the speaker's pitch and voice (null = the voice in
-/// use), the silence after it (ms) and the row (question) it belongs to
-class TtsLine {
-  final String text;
-  final double pitch;
-  final String? voice;
-  final int gapMs, row;
-  const TtsLine(this.text, {this.pitch = 1.0, this.voice, this.gapMs = 0, this.row = -1});
 }

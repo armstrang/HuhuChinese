@@ -1,5 +1,5 @@
 /// The Android side (MainActivity.kt):
-/// speech ([SpeechEngine]), speaking recognition ([Listen]), BCT recording ([TalkRecording]),
+/// recorded voices ([VoicePack]), speaking recognition ([Listen]), BCT recording ([TalkRecording]),
 /// the daily reminder, sharing, the home-screen widget — plus the move of v1.x progress. Every call is
 /// safe without Android (tests, other platforms): it then does nothing and returns a neutral answer.
 library;
@@ -10,20 +10,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-
-class TtsVoiceInfo {
-  final String name, locale;
-  final int quality;
-  final bool offline, active, builtin;
-  const TtsVoiceInfo({
-    required this.name,
-    required this.locale,
-    required this.quality,
-    required this.offline,
-    required this.active,
-    this.builtin = false,
-  });
-}
 
 class Native {
   static const _ch = MethodChannel('xueci/native');
@@ -61,7 +47,6 @@ class Native {
           ttsEv?.call(json.decode(c.arguments as String) as Map);
         } catch (_) {}
       }
-      if (c.method == 'ttsDone') ttsDone?.call();
       if (c.method == 'openWord' && c.arguments is String) openWord?.call(c.arguments as String);
       if (c.method == 'backupQueueFull') onBackupOverflow?.call();
       if (c.method == 'backupAvailable') unawaited(_drainBackups());
@@ -74,22 +59,14 @@ class Native {
         _incoming.add((c.arguments as Uint8List, false));
         unawaited(_drainBackups());
       }
-      if (c.method == 'ttsReady') {
-        if (c.arguments is String) _tts = c.arguments as String;
-        ttsChanged?.call();
-      }
       return null;
     });
   }
 
   /// in tests: replaces the platform
   static bool off = false;
-  VoidCallback? ttsChanged;
 
-  /// the last text spoken has been read out to the end (HSKK waits for it before listening)
-  VoidCallback? ttsDone;
-
-  /// rich TTS events: {t: start|done|stop|error|range|muted, id, code, start, end}
+  /// a sound was asked for while the media volume is off: {t: muted}
   void Function(Map ev)? ttsEv;
 
   /// while the app listens: {t: ready|begin|rms|partial|end|err, v}
@@ -169,55 +146,13 @@ class Native {
 
   Future<void> ready() => _call('ready');
 
-  // ---- speech (Android TextToSpeech, zh-CN) ----
+  // ---- the voices ----
+  /// in tests: 'ready' = a phone that can say everything it has a recording for ([VoicePack.testHas])
   String _tts = 'missing';
   String get ttsState => _tts;
   set ttsTest(String v) => _tts = v;
-  String get ttsNow => _tts;
-  Future<String> ttsStatus({bool force = false}) async =>
-      _tts = await _call<String>('ttsStatus', force) ?? (off ? _tts : 'unsupported');
-
-  Future<List<TtsVoiceInfo>> ttsVoices() async {
-    final raw = await _call<String>('ttsVoices');
-    if (raw == null || raw.isEmpty) return const [];
-    try {
-      final arr = json.decode(raw) as List;
-      return [
-        for (final e in arr.whereType<Map>())
-          TtsVoiceInfo(
-            name: '${e['name'] ?? ''}',
-            locale: '${e['locale'] ?? ''}',
-            quality: (e['quality'] as num?)?.toInt() ?? 0,
-            offline: e['offline'] == true,
-            active: e['active'] == true,
-            builtin: e['builtin'] == true,
-          ),
-      ];
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  Future<void> ttsSetVoice(String? name) => _call('ttsSetVoice', name);
-  Future<void> speak(String text, {double rate = 0.9, String? id, double pitch = 1.0}) =>
-      _call('speak', {'text': text, 'rate': rate, if (pitch != 1.0) 'pitch': pitch, if (id != null && id.isNotEmpty) 'id': id});
-  Future<void> speakSegments(List<String> segments, {double rate = 0.9, int pauseMs = 280, String? id, double pitch = 1.0}) =>
-      _call('speakSegments', {
-        'segments': segments,
-        'rate': rate,
-        'pauseMs': pauseMs,
-        if (pitch != 1.0) 'pitch': pitch,
-        if (id != null && id.isNotEmpty) 'id': id,
-      });
-  /// a whole recording in one native queue (no line can cut off another): each line {t text, p pitch, v voice or
-  /// absent, g silence after in ms, r row}; its events come back through [ttsEv] with `sid` = [id]
-  Future<void> speakScript(List<Map<String, Object?>> lines, {double rate = 0.9, required String id}) =>
-      _call('speakScript', {'lines': lines, 'rate': rate, 'id': id});
-  Future<void> ttsPrefetch(List<String> texts, {double rate = 0.9}) =>
-      _call('ttsPrefetch', {'texts': texts, 'rate': rate});
   Future<void> playSfx(String kind) => _call('playSfx', kind);
   Future<void> stopSpeaking() => _call('stopSpeaking');
-  Future<bool> openTtsSettings() async => (await _call<bool>('openTtsSettings')) ?? false;
 
   // ---- speaking practice ----
   Future<bool> canListen() async => (await _call<bool>('canListen')) ?? false;

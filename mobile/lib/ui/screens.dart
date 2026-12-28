@@ -38,7 +38,6 @@ import 'ear_screen.dart';
 import 'exam_date.dart';
 import 'start_queue.dart';
 import 'welcome.dart';
-import 'word_ui.dart' show ttsTrouble;
 
 bool _asking = false;
 
@@ -114,7 +113,6 @@ void wireSheets() {
   app.openRealm = openRealmSheet;
   app.openShare = openShareSheet;
   app.openSettings = openSettings;
-  app.onTtsMissing = ttsTrouble;
   app.openBackupSheet = openBackup;
   Downloads.I.onHere = (_) => unawaited(app.recheckSpeech());
   app.openStreak = openStreak;

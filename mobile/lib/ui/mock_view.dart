@@ -50,10 +50,10 @@ class _MockIntro extends StatelessWidget {
         ],
       );
       return Press(
-        onTap: () => off ? openTtsGuide(context) : app.runner.mockSection(k),
+        onTap: off ? null : () => app.runner.mockSection(k),
         scale: .985,
         selected: on && !off,
-        label: '$name, $sub${off ? ', ${d.install}' : ''}',
+        label: '$name, $sub',
         child: Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 14), child: c),
       );
     }
@@ -339,7 +339,7 @@ class _WrongRow extends StatelessWidget {
                 ],
               ),
             ),
-            Spk(sentence ? d.z : d.h, size: 32),
+            sentence ? Spk(d.z, size: 32) : Spk(d.h, pinyin: d.p, size: 32),
           ],
         ),
       ),

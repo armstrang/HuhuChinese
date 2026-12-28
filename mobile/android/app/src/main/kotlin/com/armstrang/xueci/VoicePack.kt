@@ -17,10 +17,10 @@ import kotlin.math.abs
  * The recorded voices (v2.1, "versi 2"): one Opus/WebM clip a line, for the chapter dialogues, Latihan bicara, the
  * simulations and the speaking pages, in the app's own assets `voice/` (`index.json` + `clips/<name>.webm`, put there by
  * mobile/tool/fetch_voice_pack.sh). They are part of the app itself, in the Play bundle as in the APK (Josh, 28 Dec
- * 2026: no download of their own). In a build without them the app speaks with the phone's TTS.
+ * 2026: no download of their own, and nothing is said by the phone's own voice any more).
  *
  * Plays one clip at a time with a MediaPlayer; never changes the pitch (its speed is a time-stretch at pitch 1).
- * Other sound (music) goes quiet while a clip plays, as with the phone's voice ([SpeechEngine]).
+ * Other sound (music) goes quiet while a clip plays.
  * Call everything on the main thread.
  */
 class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
@@ -47,7 +47,7 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
 
     /**
      * Plays the clip [name] (as in the index, without `.webm`). [done] gets true once it has finished or was
-     * stopped, false when it could not be played (the caller speaks the line with TTS instead).
+     * stopped, false when it could not be played .
      */
     fun play(name: String, speed: Float, done: (Boolean) -> Unit) {
         stop()
@@ -60,14 +60,15 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
             val mp = MediaPlayer()
             made = mp
             mp.setAudioAttributes(attrs)
-            val asset = own ?: "$DIR/$CLIPS/$name.webm"
+            // (older packs are WebM, the newer ones Ogg)
+            val names = if (own != null) listOf(own) else listOf("ogg", "webm").map { "$DIR/$CLIPS/$name.$it" }
             // played in place; the first lessons' sounds, and a clip the store packed otherwise, from a copy
-            val fd = if (own == null) runCatching { appCtx.assets.openFd(asset) }.getOrNull() else null
+            val fd = if (own == null) names.firstNotNullOfOrNull { runCatching { appCtx.assets.openFd(it) }.getOrNull() } else null
             if (fd != null) {
                 afd = fd
                 mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
             } else {
-                mp.setDataSource(copyOf(asset).absolutePath)
+                mp.setDataSource(names.firstNotNullOf { runCatching { copyOf(it) }.getOrNull() }.absolutePath)
             }
             player = mp
             playDone = done
@@ -121,7 +122,7 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
         return f
     }
 
-    /** a clip or the phone's voice is about to play: the sound path wakes meanwhile */
+    /** a clip is about to play: the sound path wakes meanwhile */
     fun warm() = wake.warm()
 
     /** the app went out of sight */

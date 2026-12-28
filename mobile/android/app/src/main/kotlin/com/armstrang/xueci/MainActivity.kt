@@ -16,7 +16,6 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.speech.RecognizerIntent
-import android.speech.tts.TextToSpeech
 import android.view.MotionEvent
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -40,7 +39,7 @@ import java.io.File
 import java.util.concurrent.Executors
 
 /**
- * The Flutter app's Android side: method channel "xueci/native" — speech ([SpeechEngine]),
+ * The Flutter app's Android side: method channel "xueci/native" — the recorded voices ([VoicePack]),
  * speaking recognition ([Listen]), disposable BCT recording ([TalkRecording]), daily reminder,
  * sharing, home-screen widgets, donations ([Donate]), plus one-time v1.x progress migration.
  */
@@ -99,16 +98,6 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private val speechL = lazy {
-        SpeechEngine(
-            context = this,
-            onState = { st -> invokeUi("ttsReady", st) },
-            onEvent = { ev -> invokeUi("ttsEv", ev) },
-            onLegacyDone = { invokeUi("ttsDone", null) },
-        )
-    }
-    private val speech: SpeechEngine by speechL
-
     private val asrPackL = lazy { AsrPack(applicationContext) }
     private val asrPack: AsrPack by asrPackL
     private val artPackL = lazy { ArtPack(applicationContext) }
@@ -120,7 +109,7 @@ class MainActivity : FlutterActivity() {
     }
     private var voiceUsed = false
 
-    /** the Downloads sheet: the three packs, their progress, start and stop */
+    /** the Downloads sheet: the speech model, its progress, start and stop */
     private val downloadsL = lazy {
         PackDownloads(
             applicationContext,
@@ -266,7 +255,6 @@ class MainActivity : FlutterActivity() {
         TalkRecording.cleanupStaleCache(applicationContext)
         listener.recover()
         if (!neuralAsr.isBundled()) listener.probeOnDeviceSupport()
-        speech.start()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -326,86 +314,21 @@ class MainActivity : FlutterActivity() {
                 "ready" -> {
                     ready = true
                     uiSound.warmUp()
-                    if (speech.state != "init") invokeUi("ttsReady", speech.state)
                     // The speech model loads only when a speaking screen opens ("asrPrepare"), never here.
                     // v2.0.6: delete the copy older versions unpacked (~73 MB) and the retired TTS pack (~31 MB).
                     widgetIo.execute { AsrPack.cleanOldCopy(applicationContext) }
                     result.success(null)
                 }
-                "ttsStatus" -> {
-                    val force = call.arguments == true
-                    // asked at every speaker tap: a phone without a Mandarin voice must answer "missing" here, so nothing
-                    // rebinds the engine (that would reset state to "init"); onResume looks again after the phone's settings
-                    if (force && speech.state == "ready") speech.refresh()
-                    result.success(speech.state)
-                }
-                "ttsVoices" -> result.success(speech.voicesJson())
-                "ttsSetVoice" -> {
-                    val pref = (call.arguments as? String)?.takeIf { it.isNotBlank() }
-                    speech.setPreferredVoice(pref)
-                    speech.refresh()
-                    invokeUi("ttsReady", speech.state)
-                    result.success(null)
-                }
-                "speak" -> {
-                    val text = call.argument<String>("text") ?: ""
-                    val rate = (call.argument<Double>("rate") ?: 0.9).toFloat()
-                    val pitch = (call.argument<Number>("pitch")?.toFloat() ?: 1.0f)
-                    listener.unmuteNow()
-                    talkRecording.pause()
-                    if (voiceUsed) voicePack.stop()
-                    if (ownUsed) ownVoice.stop()
-                    speech.speak(text, rate, pitch, call.argument<String>("id"))
-                    result.success(null)
-                }
-                "speakSegments" -> {
-                    val raw = call.argument<List<*>>("segments") ?: emptyList<Any>()
-                    val segments = raw.mapNotNull { it as? String }
-                    val rate = (call.argument<Double>("rate") ?: 0.9).toFloat()
-                    val pauseMs = (call.argument<Number>("pauseMs")?.toLong() ?: 280L).coerceIn(0L, 1200L)
-                    val pitch = (call.argument<Number>("pitch")?.toFloat() ?: 1.0f)
-                    listener.unmuteNow()
-                    talkRecording.pause()
-                    if (voiceUsed) voicePack.stop()
-                    if (ownUsed) ownVoice.stop()
-                    speech.speakSegments(segments, rate, pauseMs, pitch, call.argument<String>("id"))
-                    result.success(null)
-                }
-                "speakScript" -> {
-                    // a whole recording in one queue: [{t: text, p: pitch, v: voice?, g: silence after (ms), r: row}]
-                    val raw = call.argument<List<*>>("lines") ?: emptyList<Any>()
-                    val lines = raw.mapNotNull { e ->
-                        val m = e as? Map<*, *> ?: return@mapNotNull null
-                        val text = m["t"] as? String ?: return@mapNotNull null
-                        SpeechEngine.ScriptLine(
-                            text,
-                            (m["p"] as? Number)?.toFloat() ?: 1.0f,
-                            (m["v"] as? String)?.takeIf { it.isNotBlank() },
-                            ((m["g"] as? Number)?.toLong() ?: 0L).coerceIn(0L, 4000L),
-                            (m["r"] as? Number)?.toInt() ?: -1,
-                        )
-                    }
-                    val rate = (call.argument<Number>("rate")?.toFloat() ?: 0.9f)
-                    listener.unmuteNow()
-                    talkRecording.pause()
-                    if (voiceUsed) voicePack.stop()
-                    if (ownUsed) ownVoice.stop()
-                    speech.speakScript(lines, rate, call.argument<String>("id"))
-                    result.success(null)
-                }
-                "ttsPrefetch" -> result.success(null)
                 "playSfx" -> {
                     val kind = call.arguments as? String ?: ""
                     if (kind.isNotEmpty()) uiSound.play(kind)
                     result.success(null)
                 }
                 "stopSpeaking" -> {
-                    speech.stop()
                     if (voiceUsed) voicePack.stop()
                     if (ownUsed) ownVoice.stop()
                     result.success(null)
                 }
-                "openTtsSettings" -> result.success(openTtsSettings())
                 "setReminder" -> {
                     val o = JSONObject(call.arguments as String)
                     Reminder.save(
@@ -499,7 +422,6 @@ class MainActivity : FlutterActivity() {
                     listenConversation = args?.get("conversation") == true
                     listenHotwords = (args?.get("hotwords") as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
                     // Stop any active TTS or BCT recording before opening the speech recognizer.
-                    speech.stop()
                     if (voiceUsed) voicePack.stop()
                     if (ownUsed) ownVoice.stop()
                     talkRecording.stop()
@@ -533,7 +455,6 @@ class MainActivity : FlutterActivity() {
                 "voicePlay" -> {
                     voiceUsed = true
                     listener.unmuteNow()
-                    speech.stop()
                     talkRecording.pause()
                     if (ownUsed) ownVoice.stop()
                     val name = call.argument<String>("name") ?: ""
@@ -550,7 +471,6 @@ class MainActivity : FlutterActivity() {
                 "ownPlay" -> {
                     ownUsed = true
                     listener.unmuteNow()
-                    speech.stop()
                     talkRecording.pause()
                     if (voiceUsed) voicePack.stop()
                     ownVoice.play(call.arguments as? String ?: "") { ok -> result.success(ok) }
@@ -572,7 +492,6 @@ class MainActivity : FlutterActivity() {
                 }
                 "talkAudioPlay" -> {
                     listener.unmuteNow()
-                    speech.stop()
                     talkRecording.play { ok -> main.post { result.success(ok) } }
                 }
                 "talkAudioPause" -> { talkRecording.pause(); result.success(null) }
@@ -664,7 +583,6 @@ class MainActivity : FlutterActivity() {
 
     // ---------------------------------------------------------------- speaking practice
     private fun recordTalk(result: MethodChannel.Result) {
-        speech.stop()
         // a clip still playing would be in the recording (audit, 24 Dec 2026)
         if (voiceUsed) voicePack.stop()
         if (ownUsed) ownVoice.stop()
@@ -771,23 +689,6 @@ class MainActivity : FlutterActivity() {
         } catch (e: Exception) {
             answer("!")
         }
-    }
-
-    private fun openTtsSettings(): Boolean {
-        val intents = listOf(
-            Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
-            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
-            Intent(Settings.ACTION_SETTINGS),
-        )
-        for (i in intents) {
-            try {
-                startActivity(i)
-                return true
-            } catch (_: ActivityNotFoundException) {
-            }
-        }
-        return false
     }
 
     // ---------------------------------------------------------------- notifications
@@ -905,7 +806,6 @@ class MainActivity : FlutterActivity() {
         bestModeId = -1 // the display may have changed (folding phones, external screens)
         boostRefresh(REFRESH_HOLD_OPEN_MS)
         Reminder.schedule(this)
-        speech.refresh()
         if (!neuralAsr.isBundled()) listener.probeOnDeviceSupport()
     }
 
@@ -918,7 +818,6 @@ class MainActivity : FlutterActivity() {
 
     override fun onPause() {
         listenGen++
-        speech.stop()
         if (voiceUsed) voicePack.sleep()
         if (ownUsed) ownVoice.stop()
         neuralAsr.cancelLive()
@@ -943,7 +842,6 @@ class MainActivity : FlutterActivity() {
         if (downloadsL.isInitialized()) downloads.release()
         if (listenerL.isInitialized()) listener.release()
         if (uiSoundL.isInitialized()) uiSound.release()
-        if (speechL.isInitialized()) speech.release()
         legacyView?.destroy()
         legacyView = null
         donate?.end()

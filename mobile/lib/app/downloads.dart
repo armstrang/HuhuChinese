@@ -51,9 +51,7 @@ class Downloads extends ChangeNotifier {
   /// every pack is on the phone (one this install cannot have is not)
   bool get complete => ids.every((i) => _packs[i]?.s == 'here');
 
-  /// the phone cannot read Mandarin aloud (not while its engine is still starting)
-  bool get voiceMissing => Native.I.isAndroid && Native.I.ttsNow != 'ready' && Native.I.ttsNow != 'init';
-  int get missingN => missing.length + (voiceMissing ? 1 : 0);
+  int get missingN => missing.length;
 
   /// 0..1 over everything that is downloading now, null when nothing is
   double? get progress {

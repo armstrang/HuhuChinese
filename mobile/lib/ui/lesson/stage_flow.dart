@@ -385,7 +385,7 @@ class StageScreenState extends State<StageScreen> {
       setState(() => typing = false);
     }
     heard.add(i);
-    if (!(d == null ? lessonCanHear() : lineCanHear(d))) {
+    if (!(d == null ? app.canSay(q.ask) : lineCanHear(d))) {
       setState(() {});
       return;
     }
@@ -1192,6 +1192,7 @@ class StageScreenState extends State<StageScreen> {
     final t = app.t;
     final hanziOpts = !{QKind.mean, QKind.tone, QKind.trans, QKind.tf, QKind.msg}.contains(q.kind);
     final notice = q.kind == QKind.notice ? l.block.notice : null;
+    final reading = q.kind == QKind.story && q.claim == readingClaim ? l.story : null;
     final bigScale = MediaQuery.textScalerOf(context).scale(1) > 1.25;
     // its answers are choices on the page: they mark themselves, so one line under them is enough
     final choice = !q.open && !{QKind.scene, QKind.match, QKind.speed, QKind.drop, QKind.picHear}.contains(q.kind);
@@ -1245,7 +1246,11 @@ class StageScreenState extends State<StageScreen> {
               )
             else if (q.kind == QKind.surprise)
               _surpriseLine(context)
-            else if (notice != null) ...[
+            else if (reading != null) ...[
+              StoryDoc(l, reading, tr: ok != null),
+              const SizedBox(height: 12),
+              Text(q.ask, style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.4)),
+            ] else if (notice != null) ...[
               NoticeDoc(notice),
               const SizedBox(height: 12),
               Text(q.ask, style: F.s(20, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.4)),
@@ -1270,7 +1275,7 @@ class StageScreenState extends State<StageScreen> {
             if ((q.kind == QKind.story || q.kind == QKind.gap) && _pyShown && askIsHan) Text(_py(q.ask), style: F.s(16, c: p.soft, h: 1.35)),
             ..._sub(context),
             // built from tiles: what the answer says, once the other person has spoken (tiles alone would be a riddle)
-            if (q.kind == QKind.surprise && ok == null && q.pieces.isNotEmpty && (heard.contains(surpriseKey + i) || !lessonCanHear()))
+            if (q.kind == QKind.surprise && ok == null && q.pieces.isNotEmpty && (heard.contains(surpriseKey + i) || !app.canSay(q.say)))
               if (q.task?.model.trIn(app.lang) case final say? when say.isNotEmpty)
                 Text(t.lsClaimIs(say), style: F.s(20, w: FontWeight.w700, c: p.fg, h: 1.35)),
             if (q.kind == QKind.fill)
@@ -1301,7 +1306,7 @@ class StageScreenState extends State<StageScreen> {
           enabled: ok == null,
           onDone: (r) => _answer(s: ChapterQuiz.marks(r)),
         )
-      else if (q.kind == QKind.surprise && ok == null && !heard.contains(surpriseKey + i) && lessonCanHear())
+      else if (q.kind == QKind.surprise && ok == null && !heard.contains(surpriseKey + i) && app.canSay(q.say))
         const SizedBox.shrink()
       else if (q.kind == QKind.match)
         MatchBox(
@@ -1476,7 +1481,7 @@ class StageScreenState extends State<StageScreen> {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;
-    final can = lessonCanHear();
+    final can = app.canSay(q.say);
     final shown = !can || heard.contains(surpriseKey + i) || ok != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1517,7 +1522,7 @@ class StageScreenState extends State<StageScreen> {
     final a = _subAid(q);
     if (q.sub.isEmpty) return const [];
     // a surprise is heard first: nothing of it shows before its line was played
-    if (q.kind == QKind.surprise && ok == null && lessonCanHear() && !heard.contains(surpriseKey + i)) return const [];
+    if (q.kind == QKind.surprise && ok == null && app.canSay(q.say) && !heard.contains(surpriseKey + i)) return const [];
     // these show the line's second line in their own bubble or phone, so only the tap to open it comes here
     final inBubble = q.kind == QKind.reply || q.kind == QKind.surprise || q.kind == QKind.msg || q.kind == QKind.tf || q.kind == QKind.fill;
     final text = Padding(
@@ -1553,7 +1558,7 @@ class StageScreenState extends State<StageScreen> {
     final help = helped.contains(i);
     final passedNow = b != null && b >= ChapterQuiz.shadowPass && !help;
     final busy = typing || playing;
-    final canHear = d == null ? lessonCanHear() : lineCanHear(d);
+    final canHear = d == null ? app.canSay(q.ask) : lineCanHear(d);
     final tries3 = triesOf[i] ?? 0;
     final mic = canTalk && !typing && !passedNow
         ? MicBar(

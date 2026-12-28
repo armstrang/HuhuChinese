@@ -20,7 +20,6 @@ import 'screens_test.dart' show loadFonts;
 const mb = 1000000;
 final calls = <(String, Object?)>[];
 bool metered = false;
-String tts = 'ready';
 Map<String, Map<String, Object>> phone = {};
 
 Map<String, Object> pk(String n, String s, {int d = 0, int t = 0, String e = ''}) => {'n': n, 's': s, 'd': d * mb, 't': t * mb, 'e': e};
@@ -38,16 +37,13 @@ void main() {
   setUp(() {
     calls.clear();
     metered = false;
-    tts = 'ready';
     fresh();
     Downloads.I.reset();
     Native.androidTest = true;
-    Native.I.ttsTest = tts;
     Native.callTest = (m, a) async {
       if (m.startsWith('pack')) calls.add((m, a));
       return switch (m) {
         'packStatus' => json.encode({'metered': metered, 'packs': [for (final i in Downloads.ids) phone[i]]}),
-        'ttsStatus' => tts,
         _ => null,
       };
     };
@@ -55,14 +51,12 @@ void main() {
   tearDown(() {
     Native.androidTest = null;
     Native.callTest = null;
-    Native.I.ttsTest = 'missing';
     Downloads.I.reset();
   });
 
   final c = const DownloadsCopy('id');
   Future<void> home(WidgetTester t, {String ui = '"light"', Size size = const Size(393, 852), double scale = 1, String lang = 'id', String to = 'home'}) async {
     await boot(t, ui: ui, lang: lang);
-    Native.I.ttsTest = tts;
     await open(t, size, scale, () => app.go(to));
     await steps(t, 10);
   }
@@ -90,23 +84,6 @@ void main() {
       await ev(t, pk(n, 'here'));
     }
     expect(t.getSize(find.byType(DownloadBtn)), Size.zero);
-    await close(t);
-  });
-
-  testWidgets('an APK that carries everything shows no button; only a missing voice brings it', (t) async {
-    fresh(asr: 'here');
-    await home(t);
-    expect(t.getSize(find.byType(DownloadBtn)), Size.zero);
-    tts = 'none';
-    await t.runAsync(() => Native.I.ttsStatus());
-    app.changed();
-    await steps(t, 4);
-    expect(find.bySemanticsLabel('Unduhan, 1 belum ada'), findsOneWidget);
-    await sheet(t);
-    expect(find.text(c.subVoice), findsOneWidget);
-    await t.tap(find.text(c.install));
-    await steps(t, 24);
-    expect(find.text(app.t.ttsAskT), findsOneWidget);
     await close(t);
   });
 
@@ -205,7 +182,6 @@ void main() {
   for (final (name, ui, size, scale) in allLooks) {
     final lang = switch (name) { 'small' => 'vi', 'dark' => 'th', 'tablet' => 'en', _ => 'id' };
     testWidgets('looks $name', (t) async {
-      tts = 'none';
       await home(t, ui: ui, size: size, scale: scale, lang: lang);
       await snap(t, 'home-$name');
       final btn = t.getRect(find.byType(DownloadBtn));

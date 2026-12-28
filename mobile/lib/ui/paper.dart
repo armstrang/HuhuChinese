@@ -28,7 +28,6 @@ import 'sheet.dart' show SheetBody, openSheet;
 import 'theme.dart';
 import 'keyboard.dart';
 import 'live.dart' show lowRoom;
-import 'word_ui.dart' show openTtsGuide;
 
 part 'paper_result.dart';
 part 'paper_widgets.dart';
@@ -119,8 +118,8 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     setState(() => ph = _Ph.intro);
   }
 
-  /// the listening part can be heard: its recordings, or the phone's Mandarin voice
-  bool get _hears => app.lm.ttsReady() || app.canSpeak() && VoicePack.instance.hasPapers;
+  /// the listening part can be heard: its recordings are there
+  bool get _hears => app.canSpeak() && VoicePack.instance.hasPapers;
 
   void _build() {
     if (bank == null || !bank!.has(L)) return;
@@ -677,45 +676,23 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     // the silence after a line: longer between two questions than between the turns of one dialogue
     int gap(int i) => i == script.length - 1 ? 0 : (script[i + 1].row != script[i].row ? 2600 : 600);
     // a full simulation is always read at Normal speed, like the exam (Josh, 23 Dec 2026); a short one is practice
-    var said = 0; // how many lines the recordings said
     final page = r.page.u.id;
     final clips = [
       for (var i = 0; i < script.length; i++) (name: VoicePack.paperClip(page, script[i].line.w, script[i].line.z), gapMs: gap(i)),
     ];
-    if (clips.every((c) => VoicePack.instance.hasClip(c.name))) {
-      said = await VoicePack.instance.playAll(
-        clips,
-        speed: short ? VoicePack.speed() : 1,
-        stopped: () => !mounted || seq != _playSeq,
-        onClip: (i) {
-          if (script[i].row != playing) setState(() => playing = script[i].row);
-        },
-      );
-      if (!mounted || seq != _playSeq) return;
-    }
-    // (a recording that could not be played: the phone says the rest)
-    final man = app.otherVoice, woman = app.womanVoice;
-    final lines = [
-      for (var i = said; i < script.length; i++)
-        TtsLine(
-          script[i].line.z,
-          voice: switch (script[i].line.w) { '男' => man, '女' => woman, _ => null },
-          gapMs: gap(i),
-          row: script[i].row,
-        ),
-    ];
-    await app.sayScript(
-      lines,
-      id: 'pp:$seq',
-      rate: short ? null : ttsRates[1],
-      onRow: (row) {
-        if (mounted && seq == _playSeq && row != playing) setState(() => playing = row);
-      },
-      // the voice failed: that was no play
-      onFail: () {
-        if (mounted && seq == _playSeq && plays > 0) _giveBack();
+    // (a line whose recording is missing is passed over: the packs are complete, a line edited since has none yet)
+    final at = [for (final (i, c) in clips.indexed) if (VoicePack.instance.hasClip(c.name)) i];
+    final said = await VoicePack.instance.playAll(
+      [for (final i in at) clips[i]],
+      speed: short ? VoicePack.speed() : 1,
+      stopped: () => !mounted || seq != _playSeq,
+      onClip: (k) {
+        final row = script[at[k]].row;
+        if (row != playing) setState(() => playing = row);
       },
     );
+    // nothing could be played: that was no play
+    if (mounted && seq == _playSeq && said == 0 && script.isNotEmpty && !Native.off && plays > 0) _giveBack();
     if (!mounted || seq != _playSeq) return;
     setState(() {
       _playOn = false;
@@ -935,13 +912,9 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             CalmRow(han: _secZh(s.k).isEmpty ? '' : _secZh(s.k).characters.first, title: L10.text(t.partN[s.k]), sub: '${d.qs(s.n)}, ${d.mins((s.sec / 60).round())}'),
         ]),
         const SizedBox(height: 14),
-        if (!voice) ...[
-          _line(x.noEar, warn: true),
-          Padding(
-            padding: const EdgeInsets.only(left: 6),
-            child: QuietLink(x.getVoice, left: true, onTap: () => Native.I.isAndroid ? Native.I.openTtsSettings() : openTtsGuide(context)),
-          ),
-        ] else
+        if (!voice)
+          _line(x.noEar, warn: true)
+        else
           _line('${maxPlays >= paperPlaysFree ? t.ppPlaysFree : t.ppPlays(maxPlays)}${maxPlays > paperPlaysOfficial(L) ? ' ${t.ppPlaysEasy(paperPlaysOfficial(L))}' : ''}'),
         _line(t.ppNoBack),
         _line(d.ourOwn2),

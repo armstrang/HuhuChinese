@@ -5,20 +5,16 @@ library;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
-import '../app/native.dart';
 import 'answer_room.dart' show HillsUnder;
 import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'theme.dart';
-import 'word_ui.dart' show openTtsGuide;
 
 class SpeechSetup extends StatefulWidget {
-  /// also the voice that reads aloud
-  final bool tts;
-  const SpeechSetup({super.key, this.tts = false});
+  const SpeechSetup({super.key});
 
-  static bool missing({bool tts = false}) => !app.micOK || !app.canListen || tts && !app.ttsOK;
+  static bool get missing => !app.micOK || !app.canListen;
 
   @override
   State<SpeechSetup> createState() => _SpeechSetupState();
@@ -83,10 +79,6 @@ class _SpeechSetupState extends State<SpeechSetup> {
     return CalmList([
       row('mic', d.micT, app.micOK, d.micOff, d.allow, app.askMic),
       if (!app.canListen) row('rec', d.recT, false, d.recOff, d.install, app.addRecognizer),
-      if (widget.tts)
-        row('tts', d.voiceT, app.ttsOK, d.voiceOff, d.install, () async {
-          Native.I.isAndroid ? await Native.I.openTtsSettings() : openTtsGuide(context);
-        }),
     ]);
   }
 }

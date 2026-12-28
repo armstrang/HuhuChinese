@@ -15,7 +15,6 @@ import '../app/haptics.dart';
 import '../app/huhu_tour.dart';
 import '../app/huhu_tour_i18n.dart';
 import '../app/speech.dart';
-import '../app/tts_voices.dart';
 import '../app/downloads.dart';
 import '../app/downloads_i18n.dart';
 import '../app/native.dart';
@@ -39,6 +38,7 @@ import 'start_queue.dart' show startAsk;
 import 'stats.dart' show openResearch;
 import 'theme.dart';
 import 'widgets.dart';
+import 'word_ui.dart' show speak;
 
 const privacyUrl = 'https://armstrang.github.io/HuhuChinese/privacy/';
 const termsUrl = 'https://armstrang.github.io/HuhuChinese/terms/';
@@ -124,7 +124,6 @@ class _SettingsState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     final t = app.t, d = app.dna;
-    final voiceOk = !Native.I.isAndroid || Native.I.ttsNow == 'ready';
     final speeds = t.ttsSpeedL;
     final si = ttsRates.indexOf(_nearestRate(app.ttsRate));
     return CalmPage(
@@ -138,9 +137,8 @@ class _SettingsState extends State<SettingsScreen> {
           _SetRow(d.sGoal, value: _goal(), onTap: () => app.openGoal?.call(context, false)),
           _SetRow(d.sLang, value: t.name, onTap: () => _langSheet(context)),
           _SetRow(
-            d.sVoice,
-            value: !voiceOk ? d.sVoiceNone : (si >= 0 && si < speeds.length ? L10.text(speeds[si]) : ''),
-            ink: voiceOk ? null : p.sky.primary,
+            t.ttsSpeedT,
+            value: si >= 0 && si < speeds.length ? L10.text(speeds[si]) : '',
             onTap: () => _voiceSheet(context),
           ),
           if (app.canListen)
@@ -291,51 +289,17 @@ void _voiceSheet(BuildContext context) {
   openSheet(context, name: 'voice', (_) => const _VoiceSheet());
 }
 
-/// the Mandarin voice: whether it is there, its speed, which one, and the man's voice in the simulations
-class _VoiceSheet extends StatefulWidget {
+/// how fast the recordings play
+class _VoiceSheet extends StatelessWidget {
   const _VoiceSheet();
-  @override
-  State<_VoiceSheet> createState() => _VoiceSheetState();
-}
-
-class _VoiceSheetState extends State<_VoiceSheet> {
-  bool loading = false;
-  bool get _voices => app.ttsOK && (Native.I.isAndroid || app.ttsVoices.isNotEmpty);
-
-  @override
-  void initState() {
-    super.initState();
-    if (_voices) _load();
-  }
-
-  Future<void> _load() async {
-    loading = true;
-    await app.loadTtsVoices();
-    if (mounted) setState(() => loading = false);
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: app,
     builder: (context, _) {
-      final p = Th.pal(context);
       final t = app.t;
-      Widget head(String s, {bool first = false}) => Padding(
-        padding: EdgeInsets.only(top: first ? 2 : 20, bottom: 8),
-        child: Semantics(header: true, child: Text(s, style: F.s(17, w: FontWeight.w800, c: p.fg))),
-      );
       return SheetBody(
-        title: app.dna.sVoice,
+        title: t.ttsSpeedT,
         children: [
-          if (Native.I.isAndroid)
-            CalmList([
-              _SetRow(
-                Native.I.ttsNow == 'ready' ? t.ttsOk : t.ttsNo,
-                out: true,
-                onTap: Native.I.openTtsSettings,
-              ),
-            ]),
-          head(t.ttsSpeedT, first: !Native.I.isAndroid),
           Seg(
             label: t.ttsSpeedT,
             value: _nearestRate(app.ttsRate).toString(),
@@ -344,14 +308,9 @@ class _VoiceSheetState extends State<_VoiceSheet> {
             ],
             onPick: (v) {
               app.setTtsRate(double.tryParse(v) ?? 0.9);
-              if (app.ttsOK) app.speakText('你好', id: '_rate_preview');
+              unawaited(speak('你好', id: '_rate_preview'));
             },
           ),
-          if (_voices) ...[
-            ..._voicePicks(context, head, loading),
-            head(t.ttsManT),
-            const _ManVoiceList(),
-          ],
         ],
       );
     },
@@ -443,76 +402,6 @@ class _LangList extends StatelessWidget {
       for (final l in const ['id', 'en', 'th', 'vi'])
         // each by its own name, and the way the reader's language calls it
         row(l, app.texts[l]!.name, L10.text(t.names[l]) != app.texts[l]!.name ? L10.text(t.names[l]) : null),
-    ]);
-  }
-}
-
-/// the voices to speak with: women, men, and those of an engine that does not say (Josh, 23 Dec 2026); a tap picks one
-/// and lets it speak
-List<Widget> _voicePicks(BuildContext context, Widget Function(String) head, bool loading) {
-  final d = app.dna;
-  final all = app.voicePeople;
-  if (all.isEmpty) {
-    return [
-      if (loading) Padding(padding: const EdgeInsets.all(16), child: Text('…', style: F.s(16, c: Th.pal(context).soft))),
-    ];
-  }
-  final now = voiceKey(app.ttsVoice ?? app.ttsVoices.where((v) => v.active).firstOrNull?.name ?? '');
-  Iterable<Widget> group(VoiceSex s, String name) {
-    final xs = [for (final x in all) if (x.sex == s) x];
-    return [
-      if (xs.isNotEmpty) ...[
-        head(name),
-        CalmList([
-          for (final x in xs)
-            PickRow(
-              title: app.ttsVoiceLabel(x.voice.name),
-              idle: I.speaker,
-              sub: [
-                if (x.key.endsWith('-x-ssa')) d.voiceOwn,
-                if (x.taiwan) d.voiceTw,
-                if (!x.voice.offline) d.voiceNet,
-              ].join(' · ').nullIfEmpty,
-              on: x.key == now,
-              onTap: () => app.setTtsVoice(x.voice.name),
-            ),
-        ]),
-      ],
-    ];
-  }
-
-  return [
-    ...group(VoiceSex.woman, d.voiceWomen),
-    ...group(VoiceSex.man, d.voiceMen),
-    ...group(VoiceSex.other, d.voiceOthers),
-  ];
-}
-
-extension on String {
-  String? get nullIfEmpty => isEmpty ? null : this;
-}
-
-/// the man's voice in the simulations: automatic, one of the phone's offline men (or voices nobody knows), or one voice
-/// for both; a pick plays a short two-voice dialogue
-class _ManVoiceList extends StatelessWidget {
-  const _ManVoiceList();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = app.t;
-    Widget row(String value, String title, String? sub) => PickRow(
-      title: title,
-      sub: sub,
-      idle: I.speaker,
-      on: app.ttsVoiceM == value,
-      onTap: () => app.setTtsVoiceM(value),
-    );
-    return CalmList([
-      row('auto', t.ttsManAuto, t.ttsManAutoD),
-      for (final x in app.voicePeople)
-        if (x.voice.offline && !x.voice.active && x.sex != VoiceSex.woman)
-          row(x.voice.name, app.ttsVoiceLabel(x.voice.name), x.taiwan ? app.dna.voiceTw : null),
-      row('same', t.ttsManSame, t.ttsManSameD),
     ]);
   }
 }

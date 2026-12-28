@@ -126,7 +126,6 @@ class RunScreen extends StatefulWidget {
 class _RunScreenState extends State<RunScreen> {
   final _scroll = ScrollController();
   int _lastI = -1;
-  String _prefetchKey = '';
   int _top = app.scrollTop;
 
   @override
@@ -135,23 +134,6 @@ class _RunScreenState extends State<RunScreen> {
     _scroll.dispose();
     if (app.backHook == _back) app.backHook = null;
     super.dispose();
-  }
-
-  void _prefetchUpcoming(Run r) {
-    final key = '${r.hashCode}:${r.i}';
-    if (_prefetchKey == key) return;
-    _prefetchKey = key;
-    if (r.cur == null || !app.ttsOK) return;
-    final clips = <({String text, String? pinyin})>[];
-    final end = math.min(r.items.length, r.i + 3);
-    for (var j = r.i; j < end && clips.length < 4; j++) {
-      final d = r.items[j].d;
-      clips.add((text: d.h, pinyin: d.p));
-      if (j == r.i && d.z.isNotEmpty) {
-        clips.add((text: d.z, pinyin: null));
-      }
-    }
-    app.prefetchSpeech(clips);
   }
 
   bool _back() {
@@ -188,7 +170,6 @@ class _RunScreenState extends State<RunScreen> {
     final R = app.runner;
     final r = R.ensure(widget.mode);
     R.prepare();
-    _prefetchUpcoming(r);
     final t = app.t;
     if (r.i != _lastI || _top != app.scrollTop) {
       _lastI = r.i;

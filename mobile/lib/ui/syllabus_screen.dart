@@ -43,7 +43,7 @@ import 'home_scene.dart' show HomeGround;
 import 'hskk.dart' show DoneTick;
 import 'syllabus_scroll.dart';
 import 'theme.dart';
-import 'word_ui.dart' show Spk;
+import 'word_ui.dart' show PhraseMic, Spk;
 import 'write_sheet.dart' show WriteBtn, openWriteSheet;
 
 /// Shared 1-click direct execution used by Home's Unified Card, Huhu Laoshi, and the Syllabus Path.
@@ -1685,7 +1685,7 @@ class _WordRowsState extends State<WordRows> {
                               ],
                             ),
                           ),
-                          if (w.z.isNotEmpty) Spk(w.z, size: 40),
+                          if (w.z.isNotEmpty) PhraseMic(target: w.z, translation: w.tr, size: 40),
                           WriteBtn(w.h, pinyin: w.p, meaning: w.m, size: 40),
                         ],
                       ),

@@ -151,28 +151,6 @@ class _BctStudyState extends State<BctStudyScreen> {
   String _id(BctW w) => w.h;
   List<BctW> get _words => app.lm.bct?.wordsOf(app.bctBook) ?? const [];
 
-  void _prefetchBct() {
-    if (!app.ttsOK) return;
-    final clips = <({String text, String? pinyin})>[];
-    if (mode == 'cards' && deck.isNotEmpty) {
-      final end = math.min(deck.length, i + 3);
-      for (var j = i; j < end && clips.length < 4; j++) {
-        final w = deck[j];
-        clips.add((text: w.h, pinyin: w.p));
-        if (j == i && w.z != null && w.z!.isNotEmpty) {
-          clips.add((text: w.z!, pinyin: null));
-        }
-      }
-    } else if (mode == 'quiz' && qs.isNotEmpty) {
-      final end = math.min(qs.length, i + 3);
-      for (var j = i; j < end && clips.length < 4; j++) {
-        final w = qs[j].w;
-        clips.add((text: w.h, pinyin: w.p));
-      }
-    }
-    if (clips.isNotEmpty) app.prefetchSpeech(clips);
-  }
-
   void _recordCombo(bool ok) {
     _marks.add(ok);
     if (ok) {
@@ -245,7 +223,6 @@ class _BctStudyState extends State<BctStudyScreen> {
     combo = 0;
     kind = 'coach';
     setState(() => mode = 'quiz');
-    _prefetchBct();
     _scheduleQuizListen();
   }
 
@@ -274,7 +251,6 @@ class _BctStudyState extends State<BctStudyScreen> {
     combo = 0;
     kind = 'weak';
     setState(() => mode = qs.isEmpty ? 'home' : 'quiz');
-    _prefetchBct();
     _scheduleQuizListen();
   }
 
@@ -295,7 +271,6 @@ class _BctStudyState extends State<BctStudyScreen> {
     _requeued.clear();
     kind = type;
     setState(() => mode = deck.isEmpty ? 'home' : 'cards');
-    _prefetchBct();
   }
 
   List<BctQuizKind> get _available => [
@@ -343,7 +318,6 @@ class _BctStudyState extends State<BctStudyScreen> {
     combo = 0;
     kind = 'quiz';
     setState(() => mode = qs.isEmpty ? 'home' : 'quiz');
-    _prefetchBct();
     _scheduleQuizListen();
   }
 
@@ -473,7 +447,6 @@ class _BctStudyState extends State<BctStudyScreen> {
     if (finished) {
       app.playSfx('done');
     } else {
-      _prefetchBct();
     }
   }
 
@@ -511,7 +484,6 @@ class _BctStudyState extends State<BctStudyScreen> {
       app.playSfx('done');
     } else {
       setState(() => i++);
-      _prefetchBct();
       _scheduleQuizListen();
     }
   }

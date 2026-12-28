@@ -18,6 +18,7 @@ import 'app.dart';
 import 'daily_talk.dart';
 import 'practice_grade.dart';
 import 'speech.dart' show isHan;
+import 'voice_pack.dart' show VoiceLine;
 
 /// how a line is answered
 enum DkMode { pinyin, order }
@@ -42,9 +43,12 @@ class DikteLine {
   final String zh;
   final List<String> syl; // one per hanzi of [zh]
   final List<(int, String)> words; // (syllables, "level:hanzi" or "")
-  final bool voice; // the recorded voice may say it (no slot filled in)
+  final bool voice; // no slot in it (a filled slot is the dialogue's first variant)
   final bool part; // one sentence of a longer line (its translation is the whole line's, so it is not shown)
   const DikteLine(this.talkId, this.turn, this.level, this.zh, this.syl, this.words, this.voice, {this.part = false});
+
+  /// its recording: the dialogue's own line (its closing line is turn 4), else the part's
+  VoiceLine? get said => part ? null : VoiceLine(talkId, turn < 0 ? 4 : turn, variant: voice ? null : 0);
 
   /// the line as dikte.json has it (fromJson reads it back)
   List<Object> toJson() => [talkId, turn, level, zh, syl.join(' '), [for (final w in words) [w.$1, w.$2]], voice ? 1 : 0];
@@ -88,8 +92,8 @@ class DikteLine {
     return lm.pieces(w, LM.piecesMax(level), commas: true);
   }
 
-  /// a line of several sentences cut into them (each with its own syllables and words); the recorded voice says
-  /// whole lines only, so a part is said by the phone's voice
+  /// a line of several sentences cut into them (each with its own syllables and words); each has a
+  /// recording of its own
   List<DikteLine> parts() {
     final cs = zh.runes.map(String.fromCharCode).toList();
     final out = <DikteLine>[];

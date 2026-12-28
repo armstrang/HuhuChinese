@@ -38,9 +38,9 @@ void main() {
     app.ttsTest = true;
     var spoken = 0, listened = 0;
     Native.callTest = (m, a) async {
-      if (m == 'speakScript') spoken++;
+      if (m == 'voicePlay') spoken++;
       if (m == 'listenStart') listened++;
-      return switch (m) { 'speakScript' => true, 'ttsStatus' => 'ready', _ => null };
+      return switch (m) { 'voicePlay' => true, _ => null };
     };
     await t.runAsync(() => app.loadSpk());
     await open(t, _phone, 1, () => app.startHk(1, mock: true));

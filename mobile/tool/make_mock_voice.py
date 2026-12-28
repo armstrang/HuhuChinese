@@ -118,7 +118,7 @@ def generate(args, todo):
     for r in todo[k::n]:
         who, old = f"{r['voice']}:{r['speed']}", index.get(r['clip'])
         if old and old['text'] == r['zh'] and old['voice'] == who \
-                and os.path.exists(os.path.join(args.out, r['clip'] + '.webm')) \
+                and os.path.exists(os.path.join(args.out, r['clip'] + '.' + mv.EXT)) \
                 and not (args.verify and old.get('ser', 0) > mv.MAX_SER and not old.get('remade')):
             continue
         made = mk.make(r['clip'], r['zh'], who, args.out)
@@ -131,12 +131,12 @@ def generate(args, todo):
     mv.report(index)
 
 
-def make_zip(out, todo):
+def make_zip(out, todo, credit=None):
     index = json.load(open(os.path.join(out, 'index.json'), encoding='utf-8'))
     names, bad = [], []
     for r in todo:
         c = index.get(r['clip'])
-        if c and c['text'] == r['zh'] and os.path.exists(os.path.join(out, r['clip'] + '.webm')):
+        if c and c['text'] == r['zh'] and os.path.exists(os.path.join(out, r['clip'] + '.' + mv.EXT)):
             (bad if c.get('ser', 0) > mv.MAX_SER else names).append(r['clip'])
     for n in bad:
         print(f'left out (does not read back): {n} {index[n]["text"]} → {index[n].get("heard", "")}')
@@ -145,7 +145,9 @@ def make_zip(out, todo):
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_STORED) as z:
         z.writestr('index.json', json.dumps({'v': 1, 'clips': names}, separators=(',', ':')))
         for n in names:
-            z.write(os.path.join(out, n + '.webm'), f'clips/{n}.webm')
+            z.write(os.path.join(out, f'{n}.{mv.EXT}'), f'clips/{n}.{mv.EXT}')
+        if credit:
+            z.writestr('CREDITS.txt', credit)
     print(f'{path}: {len(names)} of {len(todo)} clips, {os.path.getsize(path) / 1e6:.1f} MB')
 
 

@@ -74,13 +74,10 @@ class FirstSteps {
 }
 
 // ---------------------------------------------------------------- the sounds in the app itself
-/// mobile/assets/first/*.webm (tool/make_first_voice.py): the first lesson speaks on every phone, also without a
-/// Mandarin voice. False = nothing was heard.
+/// mobile/assets/first/*.webm (tool/make_first_voice.py): the first lesson speaks on every phone. False = nothing was heard.
 Future<bool> firstSay(FWord w, {bool slow = false}) async {
   app.stopSpeaking();
-  final ok = await Native.I.voicePlay('first-${w.clip}', speed: slow ? .7 : 1);
-  if (ok) return true;
-  return app.speakText(w.zh, pinyin: w.say ?? w.py, slow: slow, id: 'first_${w.clip}');
+  return Native.I.voicePlay('first-${w.clip}', speed: slow ? .7 : 1);
 }
 
 void firstHush() {

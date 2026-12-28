@@ -24,7 +24,7 @@ import 'live.dart';
 import 'practice_kit.dart';
 import 'theme.dart';
 import 'tone_pairs_view.dart';
-import 'word_ui.dart' show askTts, speak;
+import 'word_ui.dart' show sayBoth, speak;
 
 /// the mode shown: 0 sound-alike words, 1 Tone Pairs, 2 Dictation (kept while the app runs, not stored)
 int earMode = 0;
@@ -78,9 +78,7 @@ class _EarState extends State<EarScreen> {
     final q = run![i];
     t0 = DateTime.now().millisecondsSinceEpoch;
     if (q.form == 2) {
-      await app.sayScript([TtsLine(q.said.h, gapMs: 700), TtsLine(q.second!.h)], id: 'ear$i');
-    } else if (q.form == 3) {
-      await speak(q.said.z, id: 'ear$i');
+      sayBoth((h: q.said.h, p: q.said.p), (h: q.second!.h, p: q.second!.p), id: 'ear$i');
     } else {
       await speak(q.said.h, pinyin: q.said.p, id: 'ear$i');
     }
@@ -208,14 +206,10 @@ class _EarState extends State<EarScreen> {
     });
     final ear = app.ear;
     final own = ear.own().where((x) => !ear.isPassed(x.key)).length;
-    // no Mandarin voice on the phone: the button leads there instead of standing still
-    final mute = !ended && !app.canSpeak();
-    final VoidCallback? start = mute
-        ? () => askTts(context)
-        : earMode != 0
+    final VoidCallback? start = earMode != 0
         ? _head?.onStart
         : (!ear.loading && app.canSpeak() && ear.due(upTo).isNotEmpty ? _start : null);
-    final label = mute ? d.installVoice : earMode != 0 ? _head?.start ?? t.earGo : (ended ? t.earAgain : t.earGo);
+    final label = earMode != 0 ? _head?.start ?? t.earGo : (ended ? t.earAgain : t.earGo);
     return CalmPage(
       title: t.earT,
       controller: _scroll,
@@ -390,7 +384,7 @@ class _EarState extends State<EarScreen> {
                 han: '听',
                 title: '${q.pair.a.h} ${q.pair.a.p} / ${q.pair.b.h} ${q.pair.b.p}',
                 sub: t.earPlay,
-                onTap: () => app.sayScript([TtsLine(q.pair.a.h, gapMs: 700), TtsLine(q.pair.b.h)], id: 'earend'),
+                onTap: () => sayBoth((h: q.pair.a.h, p: q.pair.a.p), (h: q.pair.b.h, p: q.pair.b.p), id: 'earend'),
               ),
           ],
         ),

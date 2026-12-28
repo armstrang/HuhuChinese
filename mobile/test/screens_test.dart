@@ -479,49 +479,12 @@ void runs() {
       app.canListen = true;
       openSpeak(c, app.by(2)[1]);
     }),
-    ('ttsguide', (c) => openTtsGuide(c)),
-    ('ttsask', (c) => askTts(c)),
   ]) {
     testWidgets('sheet $name', (t) async {
       await t.runAsync(() => bootApp({...sample(), 'xc_onb': '1'}));
       await shot(t, 'sheet-$name', size: const Size(412, 1400), after: () => open(navKey.currentContext!));
     });
   }
-  testWidgets('sheet settings: the man\'s voice for the simulations', (t) async {
-    await t.runAsync(() => bootApp({...sample(), 'xc_onb': '1'}, lang: 'id'));
-    Native.I.ttsTest = 'ready';
-    Native.callTest = (m, a) async => m == 'ttsVoices'
-        ? '[{"name":"cmn-cn-x-ssa-local","locale":"zh-CN","quality":400,"offline":true,"active":true},'
-              '{"name":"cmn-cn-x-ssa-network","locale":"zh-CN","quality":400,"offline":false,"active":false},'
-              '{"name":"cmn-cn-x-cce-network","locale":"zh-CN","quality":400,"offline":false,"active":false},'
-              '{"name":"cmn-cn-x-ccd-local","locale":"zh-CN","quality":400,"offline":true,"active":false},'
-              '{"name":"cmn-cn-x-ccc-local","locale":"zh-CN","quality":300,"offline":true,"active":false}]'
-        : null;
-    await t.runAsync(app.loadTtsVoices);
-    t.view.physicalSize = const Size(412, 1400) * 2.625;
-    t.view.devicePixelRatio = 2.625;
-    app.deviceCores = 8;
-    await t.pumpWidget(const XueCiApp());
-    await t.pump(const Duration(milliseconds: 600));
-    app.openSettings!(navKey.currentContext!);
-    await t.pump(const Duration(milliseconds: 800));
-    await t.pump(const Duration(milliseconds: 800));
-    await t.tap(find.text(app.dna.sVoice));
-    for (var i = 0; i < 4; i++) {
-      await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
-      await t.pump(const Duration(milliseconds: 200));
-    }
-    expect(find.text(app.t.ttsManSame), findsOneWidget);
-    // people, not the engine's codes: two women, the app's own first, and one man
-    expect(find.text(app.dna.voiceWomen), findsOneWidget);
-    expect(find.text(app.t.ttsVoiceF1), findsOneWidget);
-    expect(find.text(app.t.ttsVoiceM1), findsWidgets);
-    expect(find.text('ccd'), findsNothing);
-    await expectLater(find.byType(XueCiApp), matchesGoldenFile('goldens/sheet-settings-voices.png'));
-    Native.callTest = null;
-    await t.pumpWidget(const SizedBox());
-    await t.pump(const Duration(seconds: 8));
-  });
   testWidgets('placement intro', (t) async {
     await t.runAsync(() => bootApp({'xc_onb': '1'}));
     await shot(t, 'placement-intro', before: () => app.go('placement'));

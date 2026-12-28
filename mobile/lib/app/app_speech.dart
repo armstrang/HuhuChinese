@@ -4,18 +4,15 @@ part of 'app.dart';
 mixin _AppSpeech on _AppCore {
 
   // ---------------------------------------------------------------- speech
+  /// the recordings are there: what is heard can be asked, what is said can be played
   @override
-  bool get ttsOK => Native.I.ttsState == 'ready';
+  bool get ttsOK => VoicePack.instance.ready;
   @override
-  bool canSpeak() => Native.I.isAndroid || Native.off && _ttsTest;
+  bool canSpeak() => _ttsTest || Native.I.isAndroid && VoicePack.instance.ready;
   set ttsTest(bool v) => _ttsTest = v;
 
-  @override
-  Future<List<TtsVoiceInfo>> loadTtsVoices() async {
-    ttsVoices = await Native.I.ttsVoices();
-    notifyListeners();
-    return ttsVoices;
-  }
+  /// whether [text] has a recording (a word, a sentence outside the word lists' examples): only then it gets a speaker
+  bool canSay(String text, {String? pinyin, String who = ''}) => canSpeak() && VoicePack.instance.find(text, pinyin: pinyin, who: who) != null;
 
   void setTtsRate(double rate) {
     final clamped = rate.clamp(0.65, 1.25).toDouble();
@@ -25,133 +22,11 @@ mixin _AppSpeech on _AppCore {
     notifyListeners();
   }
 
-  /// the phone's Mandarin voices as people: women, men, others (tts_voices.dart)
-  List<TtsPerson> get voicePeople => ttsPeople(ttsVoices);
-
-  /// a voice's name as people read it: Woman 1, Man 2 …
-  String ttsVoiceLabel(String? id) {
-    if (id == null || id.isEmpty || id == 'system' || id.startsWith('neural:')) return t.ttsVoiceDef;
-    final k = voiceKey(id);
-    final who = voicePeople.where((x) => x.key == k).firstOrNull;
-    if (who == null) return t.ttsVoiceDef;
-    final base = switch (who.sex) {
-      VoiceSex.woman => t.ttsVoiceF1,
-      VoiceSex.man => t.ttsVoiceM1,
-      VoiceSex.other => dna.voiceOther1,
-    };
-    return base.replaceFirst('1', '${who.no}');
-  }
-
-  Future<void> setTtsVoice(String? name, {bool silent = false}) async {
-    final clean = (name != null && name.isNotEmpty && name != 'system' && !name.startsWith('neural:'))
-        ? name
-        : null;
-    ttsVoice = clean;
-    saveUI();
-    if (Native.I.isAndroid) {
-      await Native.I.ttsSetVoice(clean);
-      // which one speaks now has changed: the simulations' second voice is chosen beside it
-      await loadTtsVoices();
-    }
-    notifyListeners();
-    if (!silent) {
-      speakText('你好，欢迎练习中文。', id: '_voice_preview');
-    }
-  }
-
-  /// Speaks Mandarin text with normalization, polyphonic disambiguation (when [pinyin] is provided),
-  /// and multi-segment natural pauses for dialogues and long passages.
-  /// [pitch]: 1 = the voice as it is (the HSK simulation's 男 lower, 女 higher)
-  bool speakText(String text, {String? pinyin, double? rate, bool slow = false, String? id, double pitch = 1.0}) {
-    final raw = text.trim();
-    if (raw.isEmpty || !canSpeak()) return false;
-    final segs = ttsSegments(raw, pinyin: pinyin);
-    if (segs.isEmpty) return false;
-    final r = (rate ?? (slow ? math.max(0.6, ttsRate * 0.72) : ttsRate)).clamp(0.55, 1.35);
-    final key = id ?? raw;
-    activeTts.value = key;
-    if (segs.length > 1) {
-      Native.I.speakSegments(segs, rate: r, pauseMs: slow ? 460 : 320, id: key, pitch: pitch);
-    } else {
-      Native.I.speak(segs.first, rate: r, id: key, pitch: pitch);
-    }
-    return true;
-  }
-
   @override
   void stopSpeaking() {
     activeTts.value = null;
-    for (final f in _scripts.values.toList()) {
-      f('stop', const {});
-    }
+    VoiceLine.hush();
     Native.I.stopSpeaking();
-  }
-
-  TtsVoiceInfo? get _mainVoice => ttsVoices.where((v) => v.active).firstOrNull;
-
-  /// the voice the man speaks with in a recording, or null = the main voice: the learner's pick ([ttsVoiceM]) when the
-  /// phone still has it offline, else on 'auto' the first man's voice on the phone (offline only); with none, another
-  /// voice as good as the main one that is not known to be a woman's
-  String? get otherVoice {
-    if (ttsVoiceM == 'same') return null;
-    final now = _mainVoice;
-    final offline = ttsVoices.where((v) => !v.builtin && v.offline);
-    if (ttsVoiceM != 'auto') {
-      return offline.any((v) => v.name == ttsVoiceM) && ttsVoiceM != now?.name ? ttsVoiceM : null;
-    }
-    if (now == null || voiceSex(now.name) == VoiceSex.man) return null;
-    final man = _offlineOf(VoiceSex.man, now);
-    if (man != null) return man;
-    final c = offline
-        .where((v) => !v.active && v.locale == now.locale && v.quality >= now.quality && voiceSex(v.name) == VoiceSex.other)
-        .toList();
-    return c.isEmpty ? null : c.first.name;
-  }
-
-  /// the voice the woman speaks with in a recording, or null = the main voice: only when the main voice is a man's
-  String? get womanVoice {
-    final now = _mainVoice;
-    if (ttsVoiceM == 'same' || now == null || voiceSex(now.name) != VoiceSex.man) return null;
-    return _offlineOf(VoiceSex.woman, now);
-  }
-
-  /// the first offline voice of [s] on the phone, one of the main voice's accent first
-  String? _offlineOf(VoiceSex s, TtsVoiceInfo now) {
-    final all = voicePeople.where((x) => x.sex == s && x.voice.offline && !x.voice.active).toList();
-    return (all.where((x) => x.voice.locale == now.locale).firstOrNull ?? all.firstOrNull)?.voice.name;
-  }
-
-  /// sets the man's voice for the simulations and plays a short dialogue with it
-  void setTtsVoiceM(String v) {
-    ttsVoiceM = v;
-    saveUI();
-    notifyListeners();
-    final m = otherVoice;
-    unawaited(
-      sayScript([
-        TtsLine('您好，请问您贵姓？', gapMs: 600, voice: womanVoice),
-        TtsLine('我姓王，很高兴认识您。', voice: m),
-      ], id: '_voice_pair'),
-    );
-  }
-
-  /// Hints upcoming Mandarin card/quiz items to the native speech bridge (currently a no-op for system TTS).
-  void prefetchSpeech(Iterable<({String text, String? pinyin})> items, {double? rate}) {
-    if (!Native.I.isAndroid || !ttsOK) return;
-    final out = <String>[];
-    for (final it in items) {
-      final raw = it.text.trim();
-      if (raw.isEmpty) continue;
-      final segs = ttsSegments(raw, pinyin: it.pinyin);
-      for (final s in segs) {
-        if (s.isNotEmpty && !out.contains(s)) out.add(s);
-        if (out.length >= 4) break;
-      }
-      if (out.length >= 4) break;
-    }
-    if (out.isEmpty) return;
-    final r = (rate ?? ttsRate).clamp(0.55, 1.35);
-    unawaited(Native.I.ttsPrefetch(out, rate: r));
   }
 
   /// Plays a crisp offline synthesized UI sound cue (tick, ok, combo, done, flip) when UI sound effects are enabled.
@@ -439,7 +314,29 @@ mixin _AppSpeech on _AppCore {
     go('paper');
     cameFrom['paper'] = 'exam';
   }
-  Future<SpkBank> loadSpk() async => spkBank ??= await SpkBank.load(bundle, vocab);
+  /// the extra repeats of Menengah and Lanjutan are the grammar book's sentences: those have recordings
+  Future<SpkBank> loadSpk() async {
+    if (spkBank != null) return spkBank!;
+    await ensureGram();
+    final b = await SpkBank.load(bundle, vocab);
+    SpkItem item(int lv, int i, GOwn e) => SpkItem(lv, 'x', i, e.zh, e.py, const [], e.tr, null);
+    for (final (lv, levels) in const [(2, [4]), (3, [5, 6])]) {
+      final all = [for (final l in levels) ...sayable(l)];
+      if (all.isNotEmpty) b.by[lv]?['x'] = [for (final (i, e) in all.indexed) item(lv, i, e)];
+    }
+    return spkBank ??= b;
+  }
+
+  /// the grammar book's own sentences of an HSK level, each once, four characters and more: heard, then said the same
+  /// way (shadowing, HSKK's extra repeats)
+  List<GOwn> sayable(int l) {
+    final seen = <String>{};
+    return [
+      for (final p in gram?.level(l) ?? const <GPoint>[])
+        for (final e in p.own)
+          if (e.zh.runes.length > 4 && seen.add(e.zh)) e,
+    ];
+  }
 
   /// the HSKK levels open to this learner: Dasar at HSK 1–3, then one more with each HSK level
   int get hkOpenTo => hkOpen(lm.baseLevel());

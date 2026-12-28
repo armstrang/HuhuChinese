@@ -275,7 +275,7 @@ class _QCardState extends State<_QCard> {
     final it = widget.it;
     if ((it.q == 'l' || it.q == 'lm') && app.ttsOK) {
       _sayTimer = Timer(const Duration(milliseconds: 250), () {
-        if (mounted && widget.pick == null) speak(it.d.h);
+        if (mounted && widget.pick == null) speak(it.d.h, pinyin: it.d.p);
       });
     }
     if (it.q == 'p' || it.q == 'pm') {

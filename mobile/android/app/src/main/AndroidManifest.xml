@@ -114,10 +114,6 @@
             android:value="2" />
     </application>
     <queries>
-        <!-- Android 11+: lets the app find the phone's text-to-speech engine (pronunciation) -->
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
         <!-- the phone's own speech recognizer: used when the app's offline model cannot be (Listen.kt) -->
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
@@ -126,6 +122,7 @@
             <action android:name="android.speech.RecognitionService" />
         </intent>
         <package android:name="com.google.android.googlequicksearchbox" />
+        <!-- (Speech Recognition & Synthesis from Google: it brings a recognizer) -->
         <package android:name="com.google.android.tts" />
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>

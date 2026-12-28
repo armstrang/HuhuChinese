@@ -40,11 +40,10 @@ class _SceneStepState extends State<SceneStep> {
     final l = widget.l;
     final (place, placeZh) = l.placeIn(app.lang);
     final q = l.tryTask.prompt;
-    final hear = lessonCanHear();
     final talk = lessonCanTalk();
     final keys = l.revisit ? const <LKey>[] : l.tryKeys;
     final showKeys = keys.isNotEmpty && (l.keysOpen || helped);
-    final playQ = hear ? () => lessonSay(q.zh, py: q.py, voice: l.lineOf(q.zh)?.voice) : null;
+    final playQ = app.canSay(q.zh) ? () => lessonSay(q.zh, py: q.py, voice: l.lineOf(q.zh)?.voice) : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -31,7 +31,6 @@ import '../lesson.dart' show StageHead;
 import '../live.dart' show askLeave, lowRoom;
 import '../sky.dart' show PaintedSky;
 import '../theme.dart';
-import '../word_ui.dart' show speak;
 import 'common.dart';
 import 'say_line.dart';
 import 'stage_flow.dart' show RestPage, StageView, TiruMic, TiruScore;
@@ -110,17 +109,10 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
     super.dispose();
   }
 
-  /// a line's recording when the voice pack has it (time-stretched when slow, never pitch-shifted), else the phone's
-  /// voice: a line the pack left out, a Play install before the pack is down, tests
-  Future<void> _say(ShadowLine l, {bool slow = true}) async {
-    final run = _pace;
-    if (await VoicePack.instance.playClip(l.clip, slow: slow)) return;
-    if (!mounted || run != _pace) return;
-    await speak(l.zh, pinyin: l.py, slow: slow);
-  }
+  /// a line's recording, time-stretched when slow, never pitch-shifted
+  Future<void> _say(ShadowLine l, {bool slow = true}) => VoicePack.instance.playClip(l.clip, slow: slow);
 
-  /// the phone's voice, or the line's recording when the phone has no Mandarin voice
-  bool _canHear(ShadowLine l) => lessonCanHear() || app.canSpeak() && VoicePack.instance.hasClip(l.clip);
+  bool _canHear(ShadowLine l) => app.canSpeak() && VoicePack.instance.hasClip(l.clip);
 
   /// plays the line (slower), then the microphone opens
   Future<void> _play() async {

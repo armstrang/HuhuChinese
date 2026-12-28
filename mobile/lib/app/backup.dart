@@ -175,7 +175,6 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs, bool heavy
       if (a.hkLv != 1) 'hk': a.hkLv,
       if (a.study != 'hsk') 'sm': a.study,
       if (a.ttsRate != 0.9) 'tr': a.ttsRate,
-      if (a.ttsVoice != null && a.ttsVoice!.isNotEmpty) 'tv': a.ttsVoice,
       'bx': ?a.bctExam,
     },
     'lang': a.langPref,
@@ -1437,7 +1436,6 @@ Future<void> _applyUiPrefs(App a, Restore b) async {
     if (ui['hk'] is num && hkLevels.contains((ui['hk'] as num).toInt())) a.hkLv = (ui['hk'] as num).toInt();
     if (ui['sm'] == 'bct' || ui['sm'] == 'hsk') a.study = ui['sm'] as String;
     if (ui['tr'] is num) a.setTtsRate((ui['tr'] as num).toDouble());
-    if (ui['tv'] is String && (ui['tv'] as String).isNotEmpty) a.setTtsVoice(ui['tv'] as String, silent: true);
     if (ui['bx'] != null) a.bctExam = App.checkBctExam(ui['bx']);
   }
   if ((b.lang == 'auto' || langs.contains(b.lang)) && b.lang != a.langPref) {

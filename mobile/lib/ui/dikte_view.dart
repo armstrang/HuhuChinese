@@ -131,14 +131,15 @@ class _DikteState extends State<DikteView> {
     unawaited(_say());
   }
 
-  /// the recorded voice for a whole dialogue line when the voice pack has it, else the phone's voice
+  /// the dialogue's recording for a whole line, the part's own for one sentence of it
   Future<void> _say({bool slow = false}) async {
     final seq = ++_saySeq;
     final r = run;
     if (r == null || i >= r.length) return;
     final line = r[i];
     app.stopSpeaking();
-    if (!slow && line.voice && line.turn >= 0 && await VoicePack.instance.play(line.talkId, line.turn)) return;
+    final v = line.said;
+    if (v != null && await v.play(slow: slow)) return;
     if (!mounted || seq != _saySeq) return;
     await speak(line.zh, slow: slow, id: 'dk$i');
   }

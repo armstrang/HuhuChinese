@@ -11,10 +11,13 @@ import '../../app/paper.dart' show PUnit;
 import '../ans_mark.dart';
 import '../art_img.dart';
 import '../glass.dart';
+import '../kit.dart' show Paper;
 import '../paper.dart' show PaperDoc;
 import '../theme.dart';
+import '../word_ui.dart' show Spk;
 import 'common.dart';
 import 'motion_fx.dart' show Kick, KickKind;
+import 'shadow_step.dart' show lessonTapped;
 
 /// three word pictures side by side, each with its hanzi under it; after the pick the right one gets a green ring
 /// and a wrong pick a warm one (the pictures stay, so the learner sees what was said)
@@ -117,6 +120,40 @@ class NoticeDoc extends StatelessWidget {
     return Semantics(
       label: n.email ? '${n.title}, $who' : n.title,
       child: PaperDoc(u),
+    );
+  }
+}
+
+/// the chapter's reading (HSK 4–6): its words tap open, it can be heard, its meaning shows after the answer
+class StoryDoc extends StatelessWidget {
+  final Lesson l;
+  final LStory s;
+  final bool tr;
+  const StoryDoc(this.l, this.s, {super.key, this.tr = false});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Paper(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(app.t.lsStoryT, style: F.s(16, w: FontWeight.w700, c: p.soft))),
+              if (app.canSay(s.text.zh)) Spk(s.text.zh, size: 34) else const SizedBox(height: 48),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: TapText(s.text.zh, size: 20, onWord: (w) => lessonTapped(l, w)),
+          ),
+          if (tr) ...[
+            const SizedBox(height: 10),
+            Text(s.text.trIn(app.lang), style: F.s(16, c: p.soft, h: 1.45)),
+          ],
+        ],
+      ),
     );
   }
 }

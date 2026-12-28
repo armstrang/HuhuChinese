@@ -268,6 +268,10 @@ bool sameSentence(String a, Iterable<String> ok) {
   return ok.any((o) => n(o) == x);
 }
 
+/// a question on the chapter's reading (HSK 4–6): the page shows the reading over it (28 Dec 2026: it asked about a
+/// text nobody had seen)
+const readingClaim = 'reading';
+
 class ChapterQuiz {
   /// the lesson of the question at hand (one lesson, but in a review round of several chapters: [owner])
   Lesson l;
@@ -776,7 +780,7 @@ class ChapterQuiz {
     if (st != null && st.qs.length > skip) {
       final k = st.qs[skip];
       final (o, i) = _shuffle(k.opts, k.ans);
-      return QItem(QKind.story, ask: k.q.zh, sub: k.q.trIn(a.lang), opts: o, ans: i, q: 'm');
+      return QItem(QKind.story, ask: k.q.zh, sub: k.q.trIn(a.lang), opts: o, ans: i, claim: readingClaim, q: 'm');
     }
     final b = l.block.story;
     if (b != null && skip == 0) {

@@ -189,6 +189,18 @@ class DailyBank {
     return m;
   }
 
+  /// the other person's lines → where they stand (dialogue, turn, variant), as their recordings are named
+  late final Map<String, (String, int, int?)> spoken = {
+    for (final s in all)
+      for (final (i, z) in [for (final t in s.turns) t.zh, s.closeZh].indexed)
+        if (!z.contains('{'))
+          z: (s.id, i, null)
+        else
+          for (final (k, v) in s.variants.indexed)
+            z.replaceAllMapped(_slot, (m) => v[m.group(1)]?.zh ?? m.group(0)!): (s.id, i, k),
+  };
+  static final _slot = RegExp(r'\{(\w+)\}');
+
   List<DailyScenario> byLevel(int lv) => _byLv[lv] ?? const [];
 
   /// [fill] fills 你's tokens (`Me.fillTree`) before the lines are read
@@ -299,7 +311,7 @@ class DailySession {
   }
 
   /// the recorded voice of turn [turn]'s line ([part] 'ex' = its model answer; turn == turns.length = the close)
-  VoiceLine voiceOf(int turn, {String part = 'zh'}) => VoiceLine(scenario.id, turn, part: part, variant: variantIx);
+  VoiceLine voiceOf(int turn, {String part = 'zh', String lead = ''}) => VoiceLine(scenario.id, turn, part: part, variant: variantIx, lead: lead);
 
   DailyTurn? get currentTurn => !over && turnIndex < scenario.turns.length ? scenario.turns[turnIndex] : null;
 
@@ -511,8 +523,7 @@ class DailySession {
           '${bridge.zh}${fillZh(next.zh)}',
           '${bridge.tr}${fillTr(next.trIn(lang))}',
           py: difficulty.showPinyin ? '${bridge.py}${fillPy(next.py)}' : '',
-          // a clip says the line alone: with a bridge in front the phone's TTS says the whole message
-          voice: bridge.zh.isEmpty ? voiceOf(turnIndex) : null,
+          voice: voiceOf(turnIndex, lead: bridge.zh),
         ),
       );
     } else {

@@ -36,7 +36,7 @@ class _QViewState extends State<_QView> {
     if (it.q == 'l' && !it.heard && app.ttsOK && widget.r.mock == null) {
       it.heard = true;
       _sayTimer = Timer(const Duration(milliseconds: 250), () {
-        if (mounted && !it.done) speak(it.d.h);
+        if (mounted && !it.done) speak(it.d.h, pinyin: it.d.p);
       });
     }
   }
@@ -381,7 +381,7 @@ class _QViewState extends State<_QView> {
             WriteBtn(d.h, pinyin: d.p, meaning: app.m1(d), size: 32),
             if (app.canSpeak())
               Press(
-                onTap: () => speak(d.h),
+                onTap: () => speak(d.h, pinyin: d.p),
                 scale: .9,
                 label: t.listenAgain,
                 child: SizedBox(
@@ -418,7 +418,7 @@ class _QViewState extends State<_QView> {
                 ],
               ),
             ),
-            Spk(d.z, size: 34),
+            Mic(d, size: 34),
           ],
         ),
       ],
@@ -675,9 +675,9 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
         ),
       ]);
     case 'l':
-      c.addAll([lead(t.qListen), Center(child: aid == 'mock' ? _Play(it, d.h) : Spk(d.h, size: 104))]);
+      c.addAll([lead(t.qListen), Center(child: aid == 'mock' ? _Play(it, d.h) : Spk(d.h, pinyin: d.p, size: 104))]);
     case 'lm':
-      c.addAll([lead(t.ptListenM), Center(child: Spk(d.h, size: 104))]);
+      c.addAll([lead(t.ptListenM), Center(child: Spk(d.h, pinyin: d.p, size: 104))]);
     default:
       final help = clozeAid(d, aid);
       c.addAll([

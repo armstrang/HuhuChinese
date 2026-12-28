@@ -162,16 +162,11 @@ class _HkRunState extends State<HkRunScreen> {
     });
   }
 
-  /// reads the text out (TTS) with punctuation-aware fallback timeout and double-tap protection;
+  /// plays the item's recording, one at a time;
   /// a mock test then listens by itself.
   Future<void> _play({bool slow = false}) async {
     if (_playingTts || _askingLeave) return;
     final clip = VoicePack.lineClip(it.zh);
-    final recorded = VoicePack.instance.hasClip(clip);
-    if (!recorded && !app.ttsOK) {
-      await speak(it.zh); // opens the guide when the voice is missing
-      return;
-    }
     final maxPlays = it.k == 's' ? (run.mock ? 1 : 2) : (run.mock ? 1 : 99);
     if (played >= maxPlays) return;
     final seq = ++_playSeq;
@@ -179,10 +174,7 @@ class _HkRunState extends State<HkRunScreen> {
       _playingTts = true;
       played++;
     });
-    // one queue on the phone: the engine says it whole, nothing cuts it off, and it ends when the voice ends
-    final said = recorded && await VoicePack.instance.playClip(clip, slow: slow, at: run.mock ? 1 : null);
-    if (!mounted || seq != _playSeq) return;
-    if (!said) await app.sayScript([TtsLine(it.zh)], id: 'hk:$seq:${it.id}', rate: run.mock ? ttsRates[1] : (slow ? math.max(0.6, app.ttsRate * 0.72) : null));
+    await VoicePack.instance.playClip(clip, slow: slow, at: run.mock ? 1 : null);
     if (!mounted || seq != _playSeq) return;
     setState(() => _playingTts = false);
     if (_askingLeave || ph != _Ph.listen) return;
@@ -338,14 +330,7 @@ class _HkRunState extends State<HkRunScreen> {
     _enter();
   }
 
-  /// a heard item without a recording, on a phone without a Mandarin voice
-  bool get _needsVoice => !app.ttsOK && tasks.any((x) => hkHeard(x.it.k) && !VoicePack.instance.hasClip(VoicePack.lineClip(x.it.zh)));
-
   void _startMock() {
-    if (_needsVoice && Native.I.isAndroid) {
-      askTts(context);
-      return;
-    }
     app.inExam = true;
     app.changed();
     i = 0;
@@ -465,7 +450,7 @@ class _HkRunState extends State<HkRunScreen> {
       children: [
         SkySay('${d.qs(hkMockN(run.lv))}\n${d.about(hkMockMin(run.lv))}', over: hkName(run.lv)),
         CalmList([for (final (k, n) in hkPaper(run.lv)) CalmRow(han: _kindHan(k), title: hkKindName(k), sub: d.qs(n))]),
-        if (SpeechSetup.missing(tts: _needsVoice)) ...[CalmH(d.prepT), SpeechSetup(tts: _needsVoice)],
+        if (SpeechSetup.missing) ...[CalmH(d.prepT), const SpeechSetup()],
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),

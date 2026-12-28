@@ -104,7 +104,7 @@ android {
     sourceSets.getByName("main").assets.srcDir("../voice_pack/src/main/assets")
     // MediaPlayer opens a clip in the app's assets by file descriptor: it must be stored uncompressed
     androidResources {
-        noCompress += "webm"
+        noCompress += listOf("webm", "ogg")
     }
 
     packaging {

@@ -485,7 +485,6 @@ class BctExample extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Spk(z, size: small ? 26 : 32),
             PhraseMic(
               target: z,
               pinyin: w.zp?.replaceAll(_braceRe, ''),

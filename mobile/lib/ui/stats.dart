@@ -540,7 +540,7 @@ class _Detail extends StatelessWidget {
                     Hz(d, size: 24, weight: FontWeight.w900, family: F.hz),
                     Py(d, size: 14, weight: FontWeight.w700),
                     Text(app.m1(d), style: F.s(13, c: p.fg)),
-                    Spk(d.h, size: 26),
+                    Spk(d.h, pinyin: d.p, size: 26),
                   ],
                 ),
               ),

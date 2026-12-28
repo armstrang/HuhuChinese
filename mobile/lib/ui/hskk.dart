@@ -341,12 +341,13 @@ class _HskkScreenState extends State<HskkScreen> {
   (Widget, List<Widget>) _shadowMode(BuildContext context) {
     final t = app.t;
     final lv = _shLv;
-    final pool = [
-      for (final w in app.vocab.data)
-        if (w.l == lv && w.z.trim().isNotEmpty) w,
-    ];
-    final w = pool.isEmpty ? null : pool[(app.lm.today() * 7919).abs() % pool.length];
-    final py = (w?.zp ?? '').replaceAll(RegExp('[{}]'), '').trim();
+    if (app.gram == null) {
+      app.ensureGram().then((_) {
+        if (mounted) setState(() {});
+      });
+    }
+    final pool = app.sayable(lv);
+    final e = pool.isEmpty ? null : pool[(app.lm.today() * 7919).abs() % pool.length];
     return (
       StartGround(
         title: t.hubShadow,
@@ -354,12 +355,12 @@ class _HskkScreenState extends State<HskkScreen> {
         label: app.calm.hkStart,
         onStart: () {
           shadowStart = lv;
-          shadowFirst = w?.z.trim();
+          shadowFirst = e?.zh;
           app.go('shadowing');
         },
       ),
       [
-        if (w != null) ...[CalmH(app.flat.firstLine), SampleCard(zh: w.z.trim(), py: lv <= 3 ? py : '', tr: app.tr(w), size: 25)],
+        if (e != null) ...[CalmH(app.flat.firstLine), SampleCard(zh: e.zh, py: lv <= 3 ? e.py : '', tr: e.tr[app.lang] ?? e.tr['en'] ?? '', size: 25)],
         if (!app.canListen) ...[const SizedBox(height: 14), QuietLine(t.hkNoListen)],
       ],
     );
@@ -524,7 +525,7 @@ class SampleCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(tr, textAlign: TextAlign.center, style: F.s(14, c: p.soft, h: 1.4)),
-          if (app.ttsOK) ...[
+          if (app.canSay(zh)) ...[
             const SizedBox(height: 10),
             Center(
               child: Tonal(label: app.t.hkListen2, lead: Icon2(I.speaker, size: 16, color: p.sky.onPc), onTap: () => speak(zh)),

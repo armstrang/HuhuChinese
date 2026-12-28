@@ -18,7 +18,6 @@ import 'icons.dart';
 import 'kit.dart';
 import 'sheet.dart';
 import 'theme.dart';
-import 'word_ui.dart' show askTts;
 
 DownloadsCopy get _c => DownloadsCopy(app.lang);
 
@@ -176,19 +175,6 @@ class _DownloadsState extends State<_Downloads> {
         children: [
           CalmList([
             for (final x in d.packs) _PackRow(x, onGet: () => _get([x.id])),
-            if (Native.I.isAndroid)
-              CalmRow(
-                icon: (FI.ears, Pig.cin),
-                title: c.name('tts'),
-                sub: c.what('tts'),
-                trailing: d.voiceMissing
-                    ? _Act(c.install, '${c.install}, ${c.name('tts')}', () {
-                        final nav = Navigator.of(context);
-                        nav.pop();
-                        unawaited(askTts(nav.context));
-                      })
-                    : _Here(c.here),
-              ),
           ]),
           if (waiting.isNotEmpty && d.metered)
             QuietLink(c.askNow, onTap: () => unawaited(d.start([for (final x in waiting) x.id], data: true)))

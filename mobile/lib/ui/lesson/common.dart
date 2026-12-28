@@ -28,7 +28,6 @@ import '../peek.dart';
 import '../flat.dart' show drawPlace, groundWave, horizon, placeCols;
 import '../theme.dart';
 import '../widgets.dart' show gluePieces;
-import '../word_ui.dart' show speak;
 import 'motion_fx.dart' show Burst;
 
 /// buttons and options keep this height even on small phones
@@ -39,12 +38,11 @@ const lessonSmallH = 560.0;
 
 bool lessonSmall(BuildContext c) => MediaQuery.sizeOf(c).height < lessonSmallH;
 
-/// a Chinese voice: the downloaded voice pack or the phone's own voice
+/// the words' recordings are there (a sentence is asked for on its own: `app.canSay`)
 bool lessonCanHear() => app.canSpeak() && app.ttsOK;
 
-/// a dialogue line can be heard: with the phone's voice, or its recording when the phone has no Mandarin voice
-bool lineCanHear(DLine d) =>
-    lessonCanHear() || app.canSpeak() && d.voice.available;
+/// a dialogue line can be heard: the other person's recording, or the model answer's
+bool lineCanHear(DLine d) => app.canSpeak() && d.voice.available || app.canSay(d.zh, pinyin: d.py);
 
 /// the microphone with the offline recognizer (Android); elsewhere answers are typed
 bool lessonCanTalk() => Native.I.isAndroid || app.canListen;
@@ -61,7 +59,7 @@ bool lessonCanShowItem(String kind, String claim, String chId) {
   return true;
 }
 
-/// plays a dialogue line: the voice pack's recording when there is one, else the phone's voice
+/// says a dialogue line, a word or a sentence of the lesson and ends when it was heard
 Future<void> lessonSay(String zh, {String? py, VoiceLine? voice, String clip = ''}) async {
   if (zh.isEmpty) return;
   final seq = ++_lessonSaySeq;
@@ -69,7 +67,8 @@ Future<void> lessonSay(String zh, {String? py, VoiceLine? voice, String clip = '
   if (seq != _lessonSaySeq) return;
   if (voice != null && await voice.play()) return;
   if (seq != _lessonSaySeq) return;
-  await speak(zh, pinyin: py);
+  final own = app.canSpeak() ? VoicePack.instance.find(zh, pinyin: py) : null;
+  if (own != null) await VoicePack.instance.playClip(own);
 }
 
 /// a line of the chapter's dialogue with its own recording (the closing line and the lines with slots too)
@@ -90,7 +89,7 @@ Future<void> sayLines(Iterable<DLine> lines) async {
   }
 }
 
-/// stops any active lesson TTS or voice-pack clip on exit
+/// stops what is said on exit
 void lessonStopAudio() {
   _lessonSaySeq++;
   app.stopSpeaking();

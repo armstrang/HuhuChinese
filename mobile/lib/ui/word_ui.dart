@@ -17,69 +17,52 @@ import '../app/voice_pack.dart';
 import '../data/words.dart';
 import '../i18n/l10.dart';
 import 'calm_kit.dart' show Ground, QuietLink;
-import 'flat.dart' show FI, Pig;
 import 'glass.dart';
 import 'motion.dart';
 import 'icons.dart';
 import 'sheet.dart';
-import 'shell.dart' show navKey;
 import 'theme.dart';
 import 'widgets.dart';
 import 'write_sheet.dart' show WriteBtn;
-import 'kit.dart' show GoBtn;
 
 final _braceRe = RegExp(r'\{([^}]*)\}');
 final _braceStripRe = RegExp(r'[{}]');
 
-/// the phone cannot speak Mandarin: ask once a start to install a voice, then a toast
-void ttsTrouble(String st) {
-  if (st == 'none') {
-    app.toast(app.t.ttsNone);
-    return;
-  }
-  final c = navKey.currentContext;
-  if (st == 'missing' && c != null && c.mounted && !ttsAskedRun) {
-    askTts(c);
-    return;
-  }
-  app.toast(app.t.ttsMissing);
-  if (st == 'unsupported') Future.delayed(const Duration(milliseconds: 1200), Native.I.openTtsSettings);
+/// says [text] from its recording: a word, a sentence of the app's own ([who] = the client who says it), one character.
+/// False = there is none (the examples of the word lists have none on purpose: the learner reads them)
+Future<bool> speak(String text, {String? pinyin, bool slow = false, String? id, String who = ''}) async {
+  await VoicePack.instance.prepare();
+  final clip = app.canSpeak() ? VoicePack.instance.find(text, pinyin: pinyin, who: who) : null;
+  if (clip == null) return false;
+  _saying(id ?? text.trim(), () => VoicePack.instance.playClip(clip, slow: slow));
+  return true;
 }
 
-/// speak a word or sentence (Android TextToSpeech, zh-CN); routes through [app.speakText] for normalization,
-/// polyphonic disambiguation, multi-segment pauses, and user speech rate.
-/// A sentence with a recording of its own ([VoicePack.lineClip]; [who] = the client who says it) is played from that.
-Future<bool> speak(String text, {String? pinyin, double? rate, bool slow = false, String? id, String who = ''}) async {
-  final clip = VoicePack.lineClip(text.trim(), who: who);
-  if (rate == null && app.canSpeak() && VoicePack.instance.hasClip(clip)) {
-    final key = id ?? text.trim(), n = ++_clipN;
-    app.activeTts.value = key;
-    unawaited(
-      VoicePack.instance.playClip(clip, slow: slow).then((ok) {
-        if (n != _clipN || app.activeTts.value != key) return; // stopped, or something else speaks now
-        app.activeTts.value = null;
-        if (!ok) unawaited(_speakTts(text, pinyin, null, slow, id));
-      }),
-    );
-    return true;
-  }
-  return _speakTts(text, pinyin, rate, slow, id);
+/// two words one after the other, to hear them apart (Sharp Ear)
+void sayBoth(({String h, String p}) a, ({String h, String p}) b, {required String id}) {
+  final pack = VoicePack.instance;
+  final clips = [for (final x in [a, b]) ?pack.find(x.h, pinyin: x.p)];
+  if (clips.length < 2) return;
+  _saying(id, () => pack.playAll([(name: clips[0], gapMs: 700), (name: clips[1], gapMs: 0)], speed: VoicePack.speed(), stopped: () => app.activeTts.value != id));
 }
 
-int _clipN = 0;
+int _sayN = 0;
 
-Future<bool> _speakTts(String text, String? pinyin, double? rate, bool slow, String? id) async {
-  final st = await Native.I.ttsStatus();
-  if (st == 'missing' || st == 'unsupported' || st == 'none') {
-    ttsTrouble(st);
-    return false;
-  }
-  return app.speakText(text, pinyin: pinyin, rate: rate, slow: slow, id: id);
+/// marks [key] as what is heard now, until it ends or something else speaks
+void _saying(String key, Future<Object?> Function() play) {
+  final n = ++_sayN;
+  VoiceLine.hush();
+  app.activeTts.value = key;
+  unawaited(
+    play().then((_) {
+      if (n == _sayN && app.activeTts.value == key) app.activeTts.value = null;
+    }),
+  );
 }
 
 /// a round speaker button (sm 26, normal 32, lg 46, xl 76): tap speaks (or stops if already speaking this item),
 /// long-press speaks slowly (0.65×), ≥44×44 dp touch target. With [voice] (a chapter dialogue line) it plays the
-/// line's recorded clip when the voice pack has it, else the phone's TTS as always.
+/// line's own clip. Without a recording there is no button.
 class Spk extends StatelessWidget {
   final String text;
   final String? pinyin;
@@ -93,21 +76,15 @@ class Spk extends StatelessWidget {
     final v = voice;
     if (v == null || !v.available) {
       speak(text, pinyin: pinyin, slow: slow, id: key);
-      return;
+    } else {
+      _saying(key, () => v.play(slow: slow));
     }
-    app.activeTts.value = key;
-    v.play(slow: slow).then((ok) {
-      if (!ok && app.activeTts.value == key) {
-        speak(text, pinyin: pinyin, slow: slow, id: key);
-      } else if (ok && app.activeTts.value == key) {
-        app.activeTts.value = null;
-      }
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!app.canSpeak()) return const SizedBox.shrink();
+    // no recording, no button (an example of the word lists)
+    if (!(app.canSpeak() && (voice?.available ?? false)) && !app.canSay(text, pinyin: pinyin)) return const SizedBox.shrink();
     final th = Th.themeOf(context);
     final key = id ?? text.trim();
     final hit = math.max(48.0, size);
@@ -123,12 +100,12 @@ class Spk extends StatelessWidget {
               app.stopSpeaking();
               return;
             }
-            if (app.ttsOK) onSpoken?.call();
+            onSpoken?.call();
             _say(key);
           },
           onLongPress: () {
             Hx.grab();
-            if (app.ttsOK) onSpoken?.call();
+            onSpoken?.call();
             _say(key, slow: true);
           },
           scale: .9,
@@ -310,8 +287,6 @@ class WordBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Flexible(child: ExampleText(d)),
-              Spk(d.z, size: 26),
-              const SizedBox(width: 4),
               Mic(d, size: 26),
             ],
           ),
@@ -341,8 +316,6 @@ class WordExample extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Flexible(child: ExampleText(d, size: 20)),
-            Spk(d.z, size: 26),
-            const SizedBox(width: 4),
             Mic(d, size: 26),
           ],
         ),
@@ -999,7 +972,7 @@ class _SpeakAreaState extends State<SpeakArea> {
                     textAlign: TextAlign.center,
                     style: F.s(16, w: FontWeight.w600, c: g.fg),
                   ),
-                  if (app.canSpeak())
+                  if (app.canSay(widget.target, pinyin: widget.pinyin))
                     IgnorePointer(
                       ignoring: busy,
                       child: Opacity(
@@ -1099,81 +1072,6 @@ void openSpeakPhrase(
             ],
           ),
         ),
-      ],
-    );
-  });
-}
-
-/// asked once per app start (Josh: "Later" asks again the next time the app opens, never twice in a row)
-bool ttsAskedRun = false;
-
-/// v1.4: the phone has no Mandarin voice. Ask, then go straight to the phone's voice settings
-/// (at the first speaker tap of each app start)
-Future<void> askTts(BuildContext context) {
-  ttsAskedRun = true;
-  return openSheet(context, name: 'ttsask', (c) {
-    final t = app.t;
-    return SheetBody(
-      icon: (FI.ears, Pig.mal),
-      title: t.ttsAskT,
-      children: [
-        Text(t.ttsAskD, style: F.s(16, c: Th.pal(c).fg, h: 1.45)),
-        const SizedBox(height: 18),
-        GoBtn(
-          label: t.ttsAskGo,
-          wide: true,
-          onTap: () {
-            Navigator.pop(c);
-            Native.I.openTtsSettings();
-          },
-        ),
-        QuietLink(
-          t.ttsAskHow,
-          onTap: () {
-            Navigator.pop(c);
-            final cc = navKey.currentContext;
-            if (cc != null) openTtsGuide(cc);
-          },
-        ),
-      ],
-    );
-  });
-}
-
-/// how to install a Mandarin voice (the speaker needs one): steps and a button to the TTS settings
-void openTtsGuide(BuildContext context) {
-  openSheet(context, name: 'ttsguide', (c) {
-    final th = Th.of(c);
-    final p = th.p;
-    final t = app.t;
-    final steps = t.ttsGuide;
-    return SheetBody(
-      icon: (FI.ears, Pig.mal),
-      title: t.ttsGuideT,
-      children: [
-        for (var i = 0; i < steps.length; i++)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 26,
-                  height: 26,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: p.sky.pc),
-                  child: Text('${i + 1}', textScaler: TextScaler.noScaling, style: F.s(14, w: FontWeight.w700, c: p.sky.onPc)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Text(L10.text(steps[i]), style: F.s(16, c: p.fg, h: 1.4))),
-              ],
-            ),
-          ),
-        const SizedBox(height: 14),
-        GoBtn(label: t.ttsGuideBtn, wide: true, onTap: () {
-          Navigator.pop(c);
-          Native.I.openTtsSettings();
-        }),
       ],
     );
   });

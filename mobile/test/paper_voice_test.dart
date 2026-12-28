@@ -1,5 +1,5 @@
 // The simulations' recordings (mobile/tool/make_mock_voice.py, 27 Dec 2026): the app and the tool give every heard line
-// the same clip name; a page is heard from its recordings when all of them are here, else from the phone's voice.
+// the same clip name; a page is heard from them.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -62,7 +62,7 @@ void main() {
     expect(used, rows.keys.toSet());
   });
 
-  testWidgets('a page plays its recordings in order; with one missing the phone says the whole page', (t) async {
+  testWidgets('a page plays its recordings in order; one that is missing is passed over', (t) async {
     final asked = <String>[];
     final speeds = <Object?>{};
     Native.callTest = (m, a) async {
@@ -98,7 +98,7 @@ void main() {
     VoicePack.debugClips = all.difference({VoicePack.paperClip(u.id, u.say.last.w, u.say.last.z)});
     s.playForTest();
     await st(t, 20);
-    expect(asked, isEmpty);
+    expect(asked, [for (final x in heard(u).take(heard(u).length - 1)) VoicePack.paperClip(u.id, x.w, x.z)]);
     await close(t);
   });
 

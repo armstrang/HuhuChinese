@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
-import 'package:xueci/app/native.dart';
 import 'package:xueci/app/paper.dart';
 import 'package:xueci/engine/learn.dart';
 import 'package:xueci/ui/paper.dart' show PaperScreen, paperNow, paperSeed;
@@ -31,44 +30,6 @@ void main() {
     expect([for (final l in [1, 2, 3, 4, 5, 6, 101, 102]) paperPlays(l, short: true)], [
       paperPlaysFree, paperPlaysFree, paperPlaysFree, 3, 2, 1, 2, 1, //
     ]);
-  });
-
-  testWidgets('the man\'s voice: as good as the main one, or the learner\'s pick, never a worse one', (t) async {
-    await t.runAsync(() => bootApp({'hsk16_theme': '"light"', 'xc_onb': '1'}));
-    TtsVoiceInfo v(String n, int q, {bool on = false, bool off = true}) =>
-        TtsVoiceInfo(name: n, locale: 'zh-CN', quality: q, offline: off, active: on);
-    app.ttsVoices = [v('cmn-cn-x-ssa-local', 400, on: true), v('cmn-cn-x-ccc-local', 400), v('cmn-cn-x-ccd-network', 400, off: false)];
-    app.ttsVoiceM = 'auto';
-    expect(app.otherVoice, isNull, reason: 'never a second woman for the man, never an online voice');
-    app.ttsVoices = [...app.ttsVoices, v('cmn-cn-x-cce-local', 300), v('cmn-cn-x-ccd-local', 300)];
-    expect(app.otherVoice, 'cmn-cn-x-cce-local', reason: 'Man 1');
-    expect(app.womanVoice, isNull, reason: 'the main voice is a woman already');
-    app.ttsVoiceM = 'same';
-    expect(app.otherVoice, isNull);
-    app.ttsVoiceM = 'cmn-cn-x-cce-local';
-    expect(app.otherVoice, 'cmn-cn-x-cce-local', reason: 'the learner may pick any offline voice');
-    app.ttsVoiceM = 'cmn-cn-x-ccd-network';
-    expect(app.otherVoice, isNull, reason: 'never an online voice');
-    app.ttsVoiceM = 'auto';
-    app.ttsVoices = const [];
-  });
-
-  testWidgets('a recording: a late event of another one does not end it', (t) async {
-    await t.runAsync(() => bootApp({'hsk16_theme': '"light"', 'xc_onb': '1'}));
-    Native.I.ttsTest = 'ready';
-    app.ttsTest = true;
-    // off the phone a recording ends at once
-    await t.runAsync(() => app.sayScript([const TtsLine('你好。', gapMs: 600)], id: 'a'));
-    expect(app.activeTts.value, isNull);
-    // the highlight ends only with an event of its own utterance (a late "done" of an earlier one cut lines off)
-    app.activeTts.value = 'b';
-    Native.I.ttsEv!({'t': 'done', 'sid': 'old'});
-    Native.I.ttsEv!({'t': 'stop', 'sid': 'old'});
-    expect(app.activeTts.value, 'b');
-    Native.I.ttsEv!({'t': 'done', 'sid': 'b'});
-    expect(app.activeTts.value, isNull);
-    app.ttsTest = false;
-    Native.I.ttsTest = 'missing';
   });
 
   test('the bank: every page whole, answers among the options, pictures there', () {

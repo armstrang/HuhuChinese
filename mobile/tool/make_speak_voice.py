@@ -3,12 +3,12 @@
 What it makes: one clip per sentence the app says there: the HSKK bank (assets/data/speak.json: repeats, heard questions,
 retells, questions, and the model answers about pictures; read-aloud texts are the learner's), the BCT sentences to
 shadow (content/bct/bct.json) and what the clients of Bicara BCT say with the report's model sentences
-(lib/app/talk/voice_lines.dart, listed by `dart run tool/talk_lines.dart`). Left to the phone's voice: the extra repeats
-of Menengah and Lanjutan (3,300 example sentences of the word list: about 23 MB more).
+(lib/app/talk/voice_lines.dart, listed by `dart run tool/talk_lines.dart`). The extra repeats of Menengah
+and Lanjutan are the grammar book's sentences (make_say_voice.py).
 
 A clip is named after its words, like the simulations' (make_mock_voice.py): `k-<8 hex>` = FNV-1a of "<who>|<text>", who =
-m / f for a client, empty for the narrators. A line that changes has no clip until the pack is made again and is said by the
-phone. The app finds the name the same way (`VoicePack.lineClip`); `speak_voice_test` holds content/speak/clips.tsv
+m / f for a client, empty for the narrators. A line that changes has no clip until the pack is made again and is
+silent till then. The app finds the name the same way (`VoicePack.lineClip`); `speak_voice_test` holds content/speak/clips.tsv
 against the banks. The sound is made as the dialogues' (make_voice.py `Maker`).
 
 Usage (repo root, after make_assets.py; `dart` on the PATH for --list and --check):
@@ -31,6 +31,7 @@ import make_voice as mv  # noqa: E402
 
 CLIPS = os.path.join(mv.ROOT, 'content', 'speak', 'clips.tsv')
 mm.PACK = 'speak-pack-v1.zip'
+mv.EXT, mv.OPUS_FRAME = 'ogg', 60
 COLS = ['clip', 'from', 'who', 'voice', 'speed', 'zh']
 KINDS = ('r', 'a', 's', 'q', 'p', 'g')  # t is read by the learner, x stays with the phone
 
@@ -38,7 +39,7 @@ NARRATORS = [(14, 1.0), (64, 1.0)]                  # as in the simulations
 CLIENT = {'m': (94, 1.0), 'f': (30, .95)}
 PACE = {'hskk1': .9, 'hskk2': .97, 'hskk3': 1.03, 'bcta': .92, 'bctb': 1.0, 'talk101': .94, 'talk102': 1.0}
 # another voice for a line the first one does not say clearly
-SAID_BY = {}
+SAID_BY = {'请您再说一遍，好吗？': (76, .95)}
 
 
 def clip_name(who, text):

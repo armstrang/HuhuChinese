@@ -546,7 +546,7 @@ class _MockRow extends StatelessWidget {
       'l' => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Spk(d.h, size: 26),
+          Spk(d.h, pinyin: d.p, size: 26),
           Text(t.tListen, style: F.s(12, c: p.soft)),
         ],
       ),
@@ -635,7 +635,7 @@ class _MockRow extends StatelessWidget {
                       Hz(d, size: 16, weight: FontWeight.w900, family: F.hz),
                       Py(d, size: 12.5),
                       Text('· ${app.m1(d)}', style: F.s(12.5, c: p.soft)),
-                      Spk(d.h, size: 26),
+                      Spk(d.h, pinyin: d.p, size: 26),
                     ],
                   ),
                 ],

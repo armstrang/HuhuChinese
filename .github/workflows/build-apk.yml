@@ -175,7 +175,7 @@ jobs:
           pics=$(unzip -l ../XueCiMandarin.aab | grep -c 'base/assets/art/.*\.webp' || true)
           [ "$pics" -gt 0 ] || { echo "::error title=Pictures missing::The bundle has no base/assets/art"; exit 1; }
           echo "Pictures in the app: $pics" >> "$GITHUB_STEP_SUMMARY"
-          voices=$(unzip -l ../XueCiMandarin.aab | grep -c 'base/assets/voice/clips/.*\.webm' || true)
+          voices=$(unzip -l ../XueCiMandarin.aab | grep -c 'base/assets/voice/clips/.*\.\(webm\|ogg\)' || true)
           [ "$voices" -gt 0 ] || { echo "::error title=Voices missing::The bundle has no base/assets/voice"; exit 1; }
           echo "Recorded voices in the app: $voices" >> "$GITHUB_STEP_SUMMARY"
           rm -f "$RUNNER_TEMP/upload.jks"

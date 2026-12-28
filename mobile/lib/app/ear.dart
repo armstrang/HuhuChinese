@@ -25,11 +25,11 @@ class EarPair {
   static String keyOf(String x, String y) => x.compareTo(y) < 0 ? '$x|$y' : '$y|$x';
 }
 
-/// one question: [form] 1 = which hanzi, 2 = same or different, 3 = which word in the sentence
+/// one question: [form] 1 = which hanzi, 2 = same or different
 class EarQ {
   final EarPair pair;
   final int form;
-  final Word said; // the word heard (form 1, 3) or the first heard (form 2)
+  final Word said; // the word heard (form 1) or the first heard (form 2)
   final Word? second; // form 2: the second word heard
   bool? ok;
   EarQ(this.pair, this.form, this.said, {this.second});
@@ -132,9 +132,7 @@ class EarBook {
       final d = daysOf(p.key);
       final pick = r.nextBool() ? p.a : p.b;
       final other = pick == p.a ? p.b : p.a;
-      var form = d == 0 ? 1 : (d == 1 ? 2 : 3);
-      // the sentence must hold the word heard and not the other one (both in it would leave two right answers)
-      if (form == 3 && (upTo < 3 || !pick.z.contains(pick.h) || pick.z.contains(other.h))) form = 1 + r.nextInt(2);
+      final form = d == 0 ? 1 : (d == 1 ? 2 : 1 + r.nextInt(2));
       if (form == 2) {
         out.add(EarQ(p, 2, pick, second: r.nextBool() ? pick : other));
       } else {

@@ -101,6 +101,7 @@ PEAK = 0.89
 HIGHPASS_HZ = 70
 LUFS = -18
 OPUS_KBPS = 16
+EXT, OPUS_FRAME = 'webm', 20  # make_say_voice.py: ogg with frames of 60 ms, a fifth smaller at the same sound
 ASR_SR = 16000
 MAX_SER = 0.2          # a clip reads back when at most a fifth of its syllables (pinyin without tones) are heard
                        # wrong; syllables, not characters, so a homophone the recogniser picks (冰/兵) is no error
@@ -394,7 +395,8 @@ class Maker:
             sf.write(w.name, x, SR)
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-threads', '1', '-i', w.name, '-af',
                             f'highpass=f={HIGHPASS_HZ},loudnorm=I={LUFS}:TP=-1.5:LRA=11', '-ar', str(SR), '-ac', '1',
-                            '-c:a', 'libopus', '-b:a', f'{OPUS_KBPS}k', '-application', 'audio', '-f', 'webm', path],
+                            '-c:a', 'libopus', '-b:a', f'{OPUS_KBPS}k', '-frame_duration', str(OPUS_FRAME), '-application', 'audio',
+                            '-f', EXT, path],
                            check=True)
 
     def hear(self, path):
@@ -414,12 +416,12 @@ class Maker:
 
     def make(self, name, text, who, out):
         sid, speed = voice_of(who)
-        path = os.path.join(out, name + '.webm')
+        path = os.path.join(out, name + '.' + EXT)
         takes = ([(speed, False, None)] + [(speed * f, False, None) for f in RETAKE_SPEEDS] + [(speed, True, None)]
                  + [(speed, False, max(speed, SLOWEST) * f) for f in (1.05, 1.1, 1.16, 1.22, 1.3)])
         best, said = None, spoken(SAY_AS.get(text, text))
         for n, (sp, whole, at) in enumerate(takes):
-            tmp = path + f'.take{n}.webm'
+            tmp = path + f'.take{n}.{EXT}'
             x = self.say(said, sid, sp, whole, at)
             self.encode(x, tmp)
             heard, _ = self.hear(tmp) if self.asr else ('', 0)
