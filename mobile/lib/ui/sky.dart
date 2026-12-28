@@ -12,6 +12,7 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
 
@@ -86,7 +87,14 @@ class PaintedSky extends StatelessWidget {
     // v14 · tinta: the painting only stirs (stars, cranes) on Home; elsewhere it is still and is drawn again only
     // when its mode moves, not 30 times a second
     return IgnorePointer(
-      child: RepaintBoundary(
+      child: ValueListenableBuilder<bool>(
+        valueListenable: sky.bare,
+        builder: (c, pale, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          // the pale sky of a question has the page's own ink
+          value: th.p.bars(top: ask || pale ? th.p.fg : th.p.skyInk().fg),
+          child: child!,
+        ),
+        child: RepaintBoundary(
         child: CustomPaint(
           painter: ask
               ? SkyPainter(th.p, low: th.low, still: true, mode: 1, asShell: true, bare: true, open: sky.open)
@@ -95,6 +103,7 @@ class PaintedSky extends StatelessWidget {
           isComplex: true,
           willChange: true,
         ),
+      ),
       ),
     );
   }

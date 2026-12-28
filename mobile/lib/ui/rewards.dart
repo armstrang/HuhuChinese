@@ -372,7 +372,7 @@ class _RewardsState extends State<RewardsScreen> {
         ScenePage(
           controller: _scroll,
           mark: 'moon',
-          end: pad.bottom + 98,
+          end: pad.bottom + 28,
           head: Capsule(title: t.rwT, sub: t.rwRowSub(rw.count, rwDefs.length)),
           children: [
             if (mine.isNotEmpty) ...[

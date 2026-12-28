@@ -147,7 +147,7 @@ class StatsScreenState extends State<StatsScreen> {
           controller: _scroll,
           mark: main ? 'mill' : null,
           gap: main ? 50 : 36,
-          end: lowRoom(context) ? (d != null ? 130 : 16) : pad.bottom + (d != null ? 190 : 96),
+          end: lowRoom(context) ? (d != null ? 130 : 16) : pad.bottom + (d != null ? 130 : 28),
           head: HuhuTourAnchor(
             id: 'stats.top',
             child: Capsule(
@@ -254,7 +254,7 @@ class StatsScreenState extends State<StatsScreen> {
         Positioned(
           left: 16,
           right: 16,
-          bottom: lowRoom(context) ? 8 : pad.bottom + 90,
+          bottom: lowRoom(context) ? 8 : pad.bottom + 16,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),

@@ -12,6 +12,9 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Results start with your score and the next step. Answers say "Right" and "Your pick" in words, beside a tick or a cross.
 - New widgets in the same look, and new pictures to share of your realm and of your week, month or year.
 - The land moves with you. Swipe between Study, Speak and Tests and a wave of hills passes with your finger; the Soul Sea opens out of its seal like a shore and drains back into it. A tile opens into its page and the page goes home into its tile. It takes about a third of a second, can turn round halfway, and stays still if your phone is set to remove animations.
+- The word list is redrawn: a line a word with its tones, meaning, sound and strength, and a tap for its sentence, the microphone and writing. The bar at the bottom now stands only on Study, Speak, Tests and the Soul Sea, so every other page has the whole screen.
+- In the grammar book each kind of word has its own colour (nouns, verbs, adjectives, adverbs, numbers, function words) and the pattern is marked. Tap a sentence to see it word by word.
+- The clock and battery signs stay readable over a dark sky.
 - Buttons answer your finger: they give way and go a shade deeper, also on a quick tap.
 - Inside the pages too: the next question comes from the side with its answers one after another, a tab's content moves the way you tap, and a grammar point, your statistics, Huhu Laoshi's pages and each part of a simulation open out of what you tapped. After a miss, the right answer slides up next to yours. Lesson questions used to change with a cut.
 

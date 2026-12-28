@@ -154,6 +154,9 @@ def say_lines():
     for p in g['pts']:
         for o in p.get('own') or []:
             yield 'grammar', str(p['l']), (o.get('z') or o.get('zh')) if isinstance(o, dict) else o[0]
+        # (an example that is also a word's sentence is not among a point's own: the book reads it out all the same)
+        for e in p.get('eg') or []:
+            yield 'grammar', str(p['l']), e['z']
     for cid, c in load('lesson.json')['ch'].items():
         lv = cid[1] if cid[0] == 'h' else {'a': '3', 'b': '5'}[cid[1]]
         for k in ('try', 'msg', 'reply', 'new', 'nreply'):

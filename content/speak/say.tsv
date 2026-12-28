@@ -6,12 +6,15 @@ k-927698f5	grammar	k:64	0.840		那是我的小猫。
 k-656f09d1	grammar	k:64	0.840		他是我们公司的经理。
 k-a775af91	grammar	k:14	0.840		这位是王先生，欢迎您来我们公司。
 k-075e7008	grammar	k:14	0.840		这是我的电话号码，请您记一下。
+k-753e62e9	grammar	k:14	0.840		我是印尼人。
 k-6c71aa4a	grammar	k:14	0.840		你有汉语书吗？
 k-1be76198	grammar	k:64	0.840		我明天上午没有时间。
 k-62a5d101	grammar	k:14	0.840		我有一只小狗。
 k-8a2bf809	grammar	k:14	0.840		我们公司有三层楼。
 k-684cfdee	grammar	k:64	0.840		明天下午有一个会，请您参加。
 k-44473bf3	grammar	k:64	0.840		经理今天没有时间，请您明天再来。
+k-11fb16f8	grammar	k:64	0.840		我有一个哥哥。
+k-32815599	grammar	k:14	0.840		我没有钱了。
 k-c4d13756	grammar	k:14	0.840		这个好吃吗？
 k-5ecd1950	grammar	k:14	0.840		你听懂了吗？
 k-e3af1843	grammar	k:64	0.840		您现在有时间吗？
@@ -19,12 +22,15 @@ k-65df2883	grammar	k:14	0.840		你喜欢小猫吗？
 k-33d6def6	grammar	k:64	0.840		您是王经理吗？
 k-3ebd2eba	grammar	k:14	0.840		经理在办公室吗？
 k-454c3c11	grammar	k:64	0.840		这个星期您有时间吗？
+k-e9c9aa37	grammar	k:14	0.840		你吃饭了吗？
 k-2e5d0a38	grammar	k:64	0.840		你去哪儿？
 k-b212928f	grammar	k:14	0.840		您找谁？
 k-92f83fa9	grammar	k:14	0.840		你有几个朋友？
 k-66e399b8	grammar	k:14	0.840		会议在哪儿？
 k-6a4ed2f7	grammar	k:64	0.840		请问您找谁？
 k-0747c7a5	grammar	k:64	0.840		你们公司有多少人？
+k-60befb76	grammar	k:64	0.840		你叫什么名字？
+k-4660666f	grammar	k:64	0.840		这个字怎么读？
 k-0d8aa999	grammar	k:64	0.840		今天很热。
 k-39b40860	grammar	k:64	0.840		汉字很难，但是很有意思。
 k-3bf5f257	grammar	k:14	0.840		我们公司很大。
@@ -32,6 +38,7 @@ k-11b1b1f1	grammar	k:14	0.840		我的小狗很可爱。
 k-00de5608	grammar	k:14	0.840		这个工作很忙，但是我很喜欢。
 k-c7e52264	grammar	k:64	0.840		我们的办公室很大，也很干净。
 k-c570ce5e	grammar	k:14	0.840		经理很高兴，谢谢您的帮助。
+k-2338d952	grammar	k:64	0.840		这家饭店的菜很好吃。
 k-6ef48f3c	grammar	k:14	0.840		今天星期三。
 k-5d842a57	grammar	k:14	0.840		今天星期五。
 k-dc45e83c	grammar	k:14	0.840		这个十块。
@@ -58,6 +65,7 @@ k-ca023cef	grammar	k:64	0.840		我们去公园玩。
 k-443929c9	grammar	k:14	0.840		我们去北京开会。
 k-c785893d	grammar	k:14	0.840		王经理来我们公司参观。
 k-ac2e59ec	grammar	k:14	0.840		他去机场接客人。
+k-7ef87ae8	grammar	k:64	0.840		我去商店买东西。
 k-2cc6935f	grammar	k:64	0.840		你明天来不来？
 k-ed64a36b	grammar	k:14	0.840		你去不去？
 k-2c11a722	grammar	k:64	0.840		这个贵不贵？
@@ -74,19 +82,25 @@ k-e70e2bb2	grammar	k:64	0.840		我想问您一个问题。
 k-24719fd7	grammar	k:64	0.840		经理给我们一个新工作。
 k-83ceba03	grammar	k:14	0.840		请告诉我您的名字。
 k-526dbb68	grammar	k:64	0.840		我送您一本书，请收下。
+k-bb3c0678	grammar	k:64	0.840		妈妈给我一个苹果。
 k-e03d7ae2	grammar	k:64	0.840		上课了，请打开书。
 k-18c64205	grammar	k:64	0.840		请进，王经理在等您。
 k-b52cf279	grammar	k:64	0.840		别跑，慢点儿！
 k-661eb251	grammar	k:14	0.840		请坐，经理马上就来。
 k-df90a676	grammar	k:64	0.840		开会时，请关手机。
 k-bc4bb6b1	grammar	k:14	0.840		别担心，我们会帮您。
+k-7b62872e	grammar	k:64	0.840		请坐。
+k-f166661b	grammar	k:14	0.840		别担心，我没事。
 k-cfbac8fb	grammar	k:64	0.840		这个太贵了！
 k-104df2ee	grammar	k:64	0.840		今天的作业太多了！
 k-02b32ffe	grammar	k:14	0.840		太谢谢您了！
 k-184e1f2c	grammar	k:64	0.840		这只小猫太小了！
+k-c1b9bc9b	grammar	k:14	0.840		太好了！
 k-d470641d	grammar	k:14	0.840		你的老师是谁？
 k-6c11d13d	grammar	k:64	0.840		您喝茶还是喝咖啡？
 k-d1b73f9f	grammar	k:14	0.840		这是你的书包吗？
+k-23a40a41	grammar	k:14	0.840		你是学生吗？
+k-3d2156de	grammar	k:14	0.840		你想吃什么？
 k-0fa144b2	grammar	k:64	0.840		我回家了。
 k-6a039de4	grammar	k:64	0.840		爸爸在做饭。
 k-c3405e6a	grammar	k:64	0.840		他的朋友来了。
@@ -96,6 +110,7 @@ k-4b2ff252	grammar	k:64	0.840		天气很好。
 k-961e8a58	grammar	k:14	0.840		我妈妈喜欢喝茶。
 k-4144edf5	grammar	k:64	0.840		这件衣服二百块。
 k-4bdb8a91	grammar	k:64	0.840		我在学写汉字。
+k-d9ffdcaa	grammar	k:64	0.840		会议九点开始。
 k-af0902a9	grammar	k:14	0.840		我想喝咖啡。
 k-c1c8a3fd	grammar	k:14	0.840		他在看电视。
 k-65100f15	grammar	k:14	0.840		我们一起吃午饭吧。
@@ -119,6 +134,8 @@ k-a85814cf	grammar	k:14	0.840		欢迎欢迎！
 k-ac9d9c50	grammar	k:14	0.840		今天不冷。
 k-c987dcf8	grammar	k:14	0.840		我在北京学汉语。
 k-f04449af	grammar	k:64	0.840		我们公司在上海。
+k-080f5a59	grammar	k:14	0.840		我叫李明。
+k-1b2e5a11	grammar	k:64	0.840		我家在北京。
 k-a3532593	grammar	k:64	0.840		他上海人。
 k-c1e38c21	grammar	k:64	0.840		明天星期六。
 k-12daca41	grammar	k:64	0.840		我女儿十岁。
@@ -138,6 +155,7 @@ k-1ce40482	grammar	k:14	0.840		我要两杯咖啡。
 k-3295f742	grammar	k:14	0.840		我们在公园里散步。
 k-0573a67c	grammar	k:64	0.840		对这个问题，大家有不同的看法。
 k-e80ed3e4	grammar	k:64	0.840		我们公司有三个部门。
+k-71363053	grammar	k:14	0.840		书在桌子上。
 k-04afc4ef	grammar	k:14	0.840		你能借我一把伞吗？
 k-04c512fc	grammar	k:64	0.840		我还你一百块。
 k-1e8d5084	grammar	k:14	0.840		我想问老师一个问题。
@@ -191,6 +209,7 @@ k-ab31c68c	grammar	k:64	0.840		我打了两个电话，他都没接。
 k-282765f3	grammar	k:14	0.840		我吃了一个苹果。
 k-1ae8a224	grammar	k:64	0.840		他写了三封信。
 k-d2e07228	grammar	k:14	0.840		我们开了两个小时会。
+k-70caa793	grammar	k:64	0.840		我买了两张票。
 k-f0c501b9	grammar	k:64	0.840		天晚了。
 k-0c358258	grammar	k:64	0.840		我饿了。
 k-81dc01e0	grammar	k:64	0.840		我会写我的名字了。
@@ -202,6 +221,8 @@ k-7face336	grammar	k:14	0.840		你的小狗呢？
 k-19636692	grammar	k:14	0.840		请进吧。
 k-9a7e5c59	grammar	k:64	0.840		我在办公室，您在哪儿呢？
 k-5594beed	grammar	k:64	0.840		会已经开始了，请您快一点。
+k-524fd89d	grammar	k:64	0.840		我们走吧。
+k-c17d6404	grammar	k:64	0.840		我很好，你呢？
 k-fc6febc8	grammar	k:64	0.840		外边在下雨呢。
 k-a2616354	grammar	k:64	0.840		我在做作业，等一下。
 k-8e07a8eb	grammar	k:64	0.840		王经理正在开会，请您等一下。
@@ -209,6 +230,7 @@ k-427ea1c0	grammar	k:14	0.840		小猫在睡觉。
 k-e2f5beaf	grammar	k:64	0.840		经理正在开会，请您等一下。
 k-7d422884	grammar	k:64	0.840		他在打电话。
 k-1605379e	grammar	k:64	0.840		我们正在看您的文件。
+k-b0c5c388	grammar	k:64	0.840		妈妈正在做饭。
 k-f00d1acf	grammar	k:14	0.840		我们回家吧。
 k-ea381196	grammar	k:14	0.840		他们是我的邻居。
 k-ffd7ce71	grammar	k:64	0.840		你们听我说。
@@ -231,6 +253,8 @@ k-cbf2d72a	grammar	k:14	0.840		谁是你的好朋友？
 k-e83af51a	grammar	k:64	0.840		请问，谁是王经理？
 k-3a2c77dd	grammar	k:14	0.840		您想喝什么？
 k-8a83fcc5	grammar	k:64	0.840		经理几点来？
+k-7a1a09a6	grammar	k:14	0.840		你是哪国人？
+k-3b9f679c	grammar	k:14	0.840		请问，洗手间在哪儿？
 k-dcd7bb6a	grammar	k:64	0.840		手机在桌子上。
 k-c7708281	grammar	k:64	0.840		冰箱里有牛奶。
 k-68b94864	grammar	k:64	0.840		学校旁边有一个书店。
@@ -246,6 +270,7 @@ k-eb8e0815	grammar	k:64	0.840		我有三只小鸟。
 k-c9751466	grammar	k:64	0.840		请给我一份文件。
 k-06b54b42	grammar	k:64	0.840		会议室里有二十把椅子。
 k-e901b3f7	grammar	k:64	0.840		请给客人三杯茶。
+k-6df1a463	grammar	k:14	0.840		我买了两本书。
 k-f1d593a7	grammar	k:14	0.840		我奶奶八十二岁了。
 k-311366a8	grammar	k:64	0.840		这个菜三十五块。
 k-3006f25a	grammar	k:64	0.840		请打开书，看第四十六页。
@@ -301,6 +326,7 @@ k-68aabe98	grammar	k:14	0.840		我2018年出生。
 k-aa8594fc	grammar	k:14	0.840		会议在三点开始。
 k-84aaa023	grammar	k:14	0.840		今天是五号。
 k-d3f0c628	grammar	k:14	0.840		我们在九月开会。
+k-a088e745	grammar	k:14	0.840		我们九点上课。
 k-de6ad288	grammar	k:14	0.840		今天非常冷。
 k-237c64c1	grammar	k:14	0.840		这件衣服太大了。
 k-aca1d93f	grammar	k:64	0.840		你的汉字写得真好！
@@ -321,6 +347,7 @@ k-34109f8f	grammar	k:14	0.840		我也想去。
 k-7f157979	grammar	k:14	0.840		我还没做完作业。
 k-285b1b5d	grammar	k:64	0.840		王经理也会参加会议。
 k-06193bf5	grammar	k:64	0.840		我也有一只小猫！
+k-a616cc42	grammar	k:14	0.840		他还在睡觉。
 k-9f672348	grammar	k:14	0.840		我在家休息。
 k-128c1678	grammar	k:64	0.840		我们在门口见吧。
 k-755959c1	grammar	k:14	0.840		他在图书馆看书。
@@ -351,6 +378,7 @@ k-d849880e	grammar	k:64	0.840		我会游泳了！
 k-4fb810a4	grammar	k:64	0.840		我会说汉语。
 k-74f512a5	grammar	k:14	0.840		您能等一下吗？
 k-49d8e02a	grammar	k:14	0.840		经理能参加明天的会。
+k-dd3a783c	grammar	k:14	0.840		我会说一点儿汉语。
 k-0370311d	grammar	k:14	0.840		我想喝一杯水。
 k-1ca5354b	grammar	k:14	0.840		我要买这个。
 k-dff46c1a	grammar	k:64	0.840		我想去中国学习。
@@ -371,6 +399,7 @@ k-dfc71402	grammar	k:14	0.840		我可以试一下吗？
 k-8605cf1d	grammar	k:64	0.840		请您看一下。
 k-ba04ffd9	grammar	k:14	0.840		我去过上海三次。
 k-c47c254f	grammar	k:64	0.840		请您等一下，经理马上来。
+k-f3d97ef6	grammar	k:64	0.840		我去过两次上海。
 k-7c776293	grammar	k:14	0.840		我去过三次西安。
 k-c203581f	grammar	k:64	0.840		我找了两遍，还是没找到。
 k-c98140a8	grammar	k:64	0.840		这课我听了五遍。
@@ -423,6 +452,7 @@ k-525a133c	grammar	k:64	0.880		门口站着很多人。
 k-efda96ba	grammar	k:64	0.880		黑板上写着今天的作业。
 k-61c1b303	grammar	k:64	0.880		桌子上放着您要的文件。
 k-79038dbd	grammar	k:64	0.880		树上坐着一只小鸟。
+k-9980b22e	grammar	k:64	0.880		墙上挂着一张地图。
 k-9ba18e3d	grammar	k:64	0.880		我吃了饭就去学校。
 k-ded352fd	grammar	k:14	0.880		我吃了饭就走。
 k-d5d4d91e	grammar	k:14	0.880		他下了班就回家了。
@@ -446,6 +476,8 @@ k-69e7807a	grammar	k:14	0.880		天为什么是蓝色的？
 k-7d2aae04	grammar	k:64	0.880		您什么时候有时间？
 k-3c81d44a	grammar	k:14	0.880		会议为什么改了？
 k-b4ce97a5	grammar	k:14	0.880		这个价格怎么样？
+k-368834e5	grammar	k:14	0.880		你什么时候回来？
+k-a6925769	grammar	k:14	0.880		你为什么不高兴？
 k-b4bded1b	grammar	k:64	0.880		我们明天去爬山，好吗？
 k-0138bab4	grammar	k:14	0.880		晚上吃火锅，怎么样？
 k-91b21a7d	grammar	k:14	0.880		我明天交作业，可以吗？
@@ -482,6 +514,7 @@ k-445ec969	grammar	k:14	0.880		这个菜有点儿辣。
 k-c66bc940	grammar	k:64	0.880		她的房间非常干净。
 k-de85d4ff	grammar	k:14	0.880		这道题比较难。
 k-6ce05180	grammar	k:64	0.880		这次会议很重要。
+k-7214998b	grammar	k:14	0.880		今天特别热。
 k-b6329d72	grammar	k:64	0.880		他身体很好。
 k-9ccbbafa	grammar	k:14	0.880		他个子很高。
 k-78ffbdc1	grammar	k:14	0.880		这家饭店菜很好吃。
@@ -553,6 +586,8 @@ k-9c0a5f2b	grammar	k:14	0.880		小鸟唱得很好听。
 k-96920885	grammar	k:64	0.880		经理说得很快。
 k-f6ce3013	grammar	k:14	0.880		他写得很好。
 k-510096dc	grammar	k:14	0.880		您汉语说得真好。
+k-1b2fd221	grammar	k:64	0.880		他跑得很快。
+k-91c9ed23	grammar	k:64	0.880		你说得对。
 k-ee631a65	grammar	k:64	0.880		我今天起得很早。
 k-2dbb0b6f	grammar	k:14	0.880		昨天晚上我睡得不好。
 k-0702a129	grammar	k:14	0.880		他汉语说得特别流利。
@@ -588,6 +623,7 @@ k-6bfd3f49	grammar	k:14	0.880		我们快走吧，要迟到了。
 k-d047a368	grammar	k:14	0.880		这个问题我会的！
 k-90b7fc3d	grammar	k:64	0.880		您放心，我们一定会按时送到的。
 k-856f867e	grammar	k:14	0.880		好漂亮的花啊！
+k-c874c66d	grammar	k:14	0.880		今天天气真好啊！
 k-445b748c	grammar	k:14	0.880		这里可以抽烟吗？
 k-869f4da1	grammar	k:14	0.880		我可以用一下你的词典吗？
 k-32c8dc6e	grammar	k:64	0.880		他可能在开会，请晚点儿再打。
@@ -595,6 +631,7 @@ k-66bd48b9	grammar	k:64	0.880		我可以出去玩吗？
 k-e2377765	grammar	k:14	0.880		您可以明天来。
 k-f6b375bb	grammar	k:14	0.880		经理可能不在办公室。
 k-739635b8	grammar	k:64	0.880		我们可以先看一下文件。
+k-a35adf90	grammar	k:64	0.880		明天可能会下雨。
 k-9d6363ba	grammar	k:64	0.880		你尝尝，很好吃。
 k-04233232	grammar	k:64	0.880		我们休息休息吧。
 k-58bb0e0b	grammar	k:14	0.880		你想一想，答案是什么？
@@ -617,6 +654,7 @@ k-119eca6f	grammar	k:64	0.880		钥匙在包里面。
 k-2ac4cdf4	grammar	k:14	0.880		请看上面的句子。
 k-555d6b7b	grammar	k:64	0.880		停车场在大楼后面。
 k-056be8fb	grammar	k:14	0.880		小狗在桌子下面睡觉。
+k-ad6eae37	grammar	k:64	0.880		外面很冷，多穿点儿。
 k-2a4a1fd2	grammar	k:14	0.880		前面路口往左拐。
 k-6cf473f8	grammar	k:64	0.880		银行在右边。
 k-826eb0e2	grammar	k:14	0.880		我的同学坐在我左边。
@@ -673,6 +711,7 @@ k-cb9f04bb	grammar	k:14	0.880		小猫从床下面跑了出来。
 k-a0fdd643	grammar	k:64	0.880		会议从九点开始。
 k-18d99d5a	grammar	k:14	0.880		我从北京来。
 k-794a5cb3	grammar	k:14	0.880		经理从办公室出来了。
+k-06b43c67	grammar	k:14	0.880		我从印尼来。
 k-abff88d0	grammar	k:64	0.880		我晚上给你打电话。
 k-7175671d	grammar	k:14	0.880		妈妈给我做了一个蛋糕。
 k-68197a01	grammar	k:14	0.880		我马上给您发邮件。
@@ -970,6 +1009,7 @@ k-39ef790f	grammar	k:64	0.930		请把关于新产品的资料发给我。
 k-02e09a50	grammar	k:64	0.930		关于价格的问题，我们明天再谈。
 k-0b9593a7	grammar	k:64	0.930		我有一份关于这次会议的材料。
 k-74727df5	grammar	k:64	0.930		关于付款的事，请您问财务部门。
+k-090f6582	grammar	k:14	0.930		这是一部关于爱情的电影。
 k-a4f8f37a	grammar	k:14	0.930		根据天气预报，明天有雨。
 k-7537e375	grammar	k:64	0.930		根据地图，前面就是公园。
 k-2bd222ef	grammar	k:14	0.930		根据医生的建议，我每天散步。
@@ -1061,6 +1101,7 @@ k-1afb4ed1	grammar	k:14	0.930		我有一只猫，它很可爱。
 k-440da29b	grammar	k:14	0.930		大家都来了吗？
 k-992bf099	grammar	k:14	0.930		您可以自己选。
 k-1930c6fe	grammar	k:64	0.930		咱们先开会吧。
+k-9e342e7f	grammar	k:14	0.930		咱们一起去吧。
 k-8e043cd6	grammar	k:64	0.930		这里的人个个都很热情。
 k-dc7eb06e	grammar	k:14	0.930		他天天都喝咖啡。
 k-4bb04597	grammar	k:64	0.930		这家店的衣服件件都好看。
@@ -1127,6 +1168,7 @@ k-3663909a	grammar	k:64	0.930		小树越长越高。
 k-f223a924	grammar	k:14	0.930		会议越开越长。
 k-66c6d8dd	grammar	k:64	0.930		他越说越快。
 k-ef19d774	grammar	k:14	0.930		工作越多越忙。
+k-7797a20d	grammar	k:64	0.930		雨越下越大。
 k-fa0adc8f	grammar	k:14	0.930		我的钥匙找到了！
 k-de060abb	grammar	k:14	0.930		有人把我的自行车骑走了。
 k-a24019e0	grammar	k:14	0.930		这些生词你都记住了吗？
@@ -1299,6 +1341,7 @@ k-0bcd921f	grammar	k:14	0.980		麻烦您把这份材料发给我。
 k-6e1695c8	grammar	k:14	0.980		我把合同看了两遍。
 k-020f0957	grammar	k:64	0.980		请您把报告检查一下。
 k-d61f91e0	grammar	k:14	0.980		秘书把会议通知发给了大家。
+k-37bc3ac9	grammar	k:64	0.980		请把门关上。
 k-df3d57cd	grammar	k:64	0.980		天气一天比一天冷了。
 k-fc41607d	grammar	k:64	0.980		天气一天比一天冷。
 k-36fedd98	grammar	k:64	0.980		孩子一年比一年高。
@@ -1344,6 +1387,7 @@ k-6905d810	grammar	k:14	0.980		这次的结果令我们非常满意。
 k-21cdcbcb	grammar	k:14	0.980		这个好消息使大家很高兴。
 k-92c1e7cf	grammar	k:64	0.980		他的服务令客人很满意。
 k-0c84c81f	grammar	k:64	0.980		价格变化使我们很担心。
+k-ee20c14e	grammar	k:64	0.980		这个消息使大家很高兴。
 k-7a007d4f	grammar	k:14	0.980		他不是不想来，而是没有时间。
 k-be6b69fb	grammar	k:14	0.980		我不是不想去，而是没有时间。
 k-6b068aae	grammar	k:14	0.980		他不是生气，而是太累了。
@@ -1397,6 +1441,7 @@ k-7a88e58f	grammar	k:64	0.980		请在周五前交报告，否则会影响下周�
 k-a6bfb7ef	grammar	k:64	0.980		请您准时到，否则会议要推迟。
 k-267b391c	grammar	k:14	0.980		您要先填表，否则我们不能办理。
 k-f8fd3bc4	grammar	k:64	0.980		我们要提前订机票，否则价格会很高。
+k-8bf5a2b4	grammar	k:64	0.980		快走吧，否则要迟到了。
 k-95e8dc0d	grammar	k:14	0.980		不管多忙，他都会给妈妈打电话。
 k-baa3d879	grammar	k:14	0.980		不管你去不去，我都要去。
 k-9569d33c	grammar	k:14	0.980		不管天气怎么样，他都每天跑步。
@@ -1478,6 +1523,7 @@ k-0b413cfa	grammar	k:14	0.980		这只小狗好可爱啊！
 k-f2ef5d28	grammar	k:64	0.980		今天的会议特别长。
 k-36b475af	grammar	k:64	0.980		这个办公室挺干净的。
 k-6ec91b78	grammar	k:64	0.980		我十分高兴认识您。
+k-92e08ffc	grammar	k:64	0.980		今天有点儿冷。
 k-113fc3fc	grammar	k:14	0.980		我们一共花了三百块。
 k-7a7d4d51	grammar	k:64	0.980		老师说的话我全听懂了。
 k-7c9378e5	grammar	k:14	0.980		这次会议一共来了五十人。
@@ -1485,6 +1531,7 @@ k-ef980d3b	grammar	k:14	0.980		我只吃了一块蛋糕。
 k-3b02e81d	grammar	k:64	0.980		我们一共来了五个人。
 k-38ccc360	grammar	k:14	0.980		我只去过一次北京。
 k-98be9fe9	grammar	k:14	0.980		文件全在这儿。
+k-a1d36e2e	grammar	k:64	0.980		我只有十块钱。
 k-abe25941	grammar	k:64	0.980		雨一直下到晚上。
 k-87c60fb2	grammar	k:64	0.980		我已经做完作业了。
 k-46abecaa	grammar	k:64	0.980		王经理已经出发了。
@@ -1492,6 +1539,7 @@ k-20db95a9	grammar	k:64	0.980		小猫一直跟着我。
 k-486bd2e0	grammar	k:14	0.980		经理刚到。
 k-f7da6627	grammar	k:14	0.980		会议已经开始了。
 k-7fd7792b	grammar	k:64	0.980		我们一直等您。
+k-fd3d7ad6	grammar	k:14	0.980		我刚到家。
 k-fe3952b4	grammar	k:64	0.980		他总是忘带钥匙。
 k-e5b8c9bb	grammar	k:14	0.980		我经常去超市买菜。
 k-dd566845	grammar	k:64	0.980		写错了，请重新写一遍。
@@ -1634,6 +1682,7 @@ k-ae675643	grammar	k:14	0.980		这么简单的事，连孩子都会做。
 k-b6eb18b4	grammar	k:64	0.980		我太累了，连话也不想说。
 k-ead39d15	grammar	k:14	0.980		这个字连老师都不认识。
 k-301a85af	grammar	k:64	0.980		他忙得连周末也在工作。
+k-7cbb8654	grammar	k:14	0.980		他连饭都没吃就走了。
 k-42a28ad1	grammar	k:64	0.980		能省一块是一块。
 k-5b58d75a	grammar	k:64	0.980		钱不多，能省一块是一块。
 k-3dd7080e	grammar	k:14	0.980		时间不够了，能做一点是一点。
@@ -1769,6 +1818,7 @@ k-e5396a61	grammar	k:64	0.980		即使有困难，我们也会按时完成。
 k-c23bac49	grammar	k:14	0.980		即使价格再低，客人也不一定买。
 k-7b8f13fb	grammar	k:14	0.980		即使工作很忙，我们也要准时吃饭。
 k-18e63042	grammar	k:64	0.980		即使经理不在，会议也要照常开。
+k-6bcd0c75	grammar	k:14	0.980		即使下雨，我也要去。
 k-a55cb4a8	grammar	k:14	0.980		连老师都不会，我们更不会了。
 k-55c073ec	grammar	k:64	0.980		连孩子都知道要排队，大人更应该遵守规则。
 k-70f3d9d4	grammar	k:14	0.980		连走路都累，爬山更不用说了。
@@ -2215,6 +2265,7 @@ k-00b5aedb	grammar	k:14	1.020		王经理会亲自去机场接您。
 k-1f424182	grammar	k:64	1.020		我们要互相帮助。
 k-527e6742	grammar	k:14	1.020		请您尽量早一点儿到。
 k-c6efeab0	grammar	k:64	1.020		经理亲自去机场接客人。
+k-d31c0d2a	grammar	k:14	1.020		朋友之间要互相帮助。
 k-49e5f99c	grammar	k:14	1.020		我终于找到工作了！
 k-f24a901c	grammar	k:14	1.020		你千万别忘了！
 k-b46ac32a	grammar	k:64	1.020		他其实是个很好的人。
@@ -2227,6 +2278,7 @@ k-50d61b42	grammar	k:14	1.020		雨后的空气格外新鲜。
 k-df61c66a	grammar	k:64	1.020		这个消息让他极其难过。
 k-f464d3ca	grammar	k:14	1.020		这次考试极其重要，大家要认真准备。
 k-bc76b543	grammar	k:14	1.020		这次合作对我们极其重要。
+k-ca490912	grammar	k:64	1.020		今天的月亮格外圆。
 k-cc288f2e	grammar	k:64	1.020		你要按时吃药。
 k-ffa044ae	grammar	k:64	1.020		天气渐渐变冷了。
 k-96c2fdd1	grammar	k:64	1.020		孩子们渐渐长大了。
@@ -2566,6 +2618,7 @@ k-3bcaafda	grammar	k:14	1.020		草地上有一群羊。
 k-10a6e6fa	grammar	k:64	1.020		我们需要三台电脑。
 k-2a008975	grammar	k:64	1.020		请给我两张机票。
 k-b4482f2e	grammar	k:14	1.020		公司有五种产品。
+k-5c41e3f8	grammar	k:14	1.020		请给我一张纸。
 k-b3726f1a	grammar	k:14	1.050		这家的蛋糕超好吃！
 k-d76a3dcd	grammar	k:14	1.050		我想买一瓶无糖的饮料。
 k-baf3f20c	grammar	k:14	1.050		她现在是准妈妈了。
@@ -2666,6 +2719,7 @@ k-286b4cc1	grammar	k:64	1.050		我差点儿忘了你的生日。
 k-af98c6cb	grammar	k:64	1.050		他居然一个人吃了三碗饭。
 k-8d1dd4d3	grammar	k:64	1.050		他毕竟才学了一年，说得不太好很正常。
 k-7790e76c	grammar	k:64	1.050		他毕竟是新员工，请大家多帮帮他。
+k-7a9351d9	grammar	k:64	1.050		等了一个小时，车总算来了。
 k-4413393f	grammar	k:14	1.050		他生于北京，长于上海。
 k-18d0acb4	grammar	k:14	1.050		这种茶产于云南。
 k-9a748a9c	grammar	k:64	1.050		长城位于中国北方。
@@ -2723,6 +2777,7 @@ k-4f8dbc2a	grammar	k:14	1.050		别着急，慢慢来嘛。
 k-f9d767bb	grammar	k:14	1.050		这不过是个小问题罢了。
 k-ffd70d6a	grammar	k:14	1.050		学语言就是要多练嘛。
 k-3e987dbe	grammar	k:14	1.050		我们只是提个建议罢了，决定还在您。
+k-b9626883	grammar	k:14	1.050		我只是随便问问罢了。
 k-cb0d0cce	grammar	k:14	1.050		去也好，不去也好，我都支持你。
 k-7f8f0f10	grammar	k:64	1.050		米饭也好，面条也好，我都爱吃。
 k-5c5cdf6f	grammar	k:64	1.050		晴天也好，雨天也好，他都骑车上班。
@@ -3135,7 +3190,6 @@ k-99d20a3b	lesson	k:14	0.840		好，我想坐出租车去。
 k-1aeda099	lesson	k:14	0.840		我不知道，请问火车几点开？
 k-337eb9c8	lesson	k:14	0.840		我去学校。
 k-3ac94f25	lesson	k:14	0.840		我去医院。
-k-92e08ffc	lesson	k:64	0.840		今天有点儿冷。
 k-60a0fe62	lesson	k:64	0.840		下午会下雨，你多穿一点儿衣服吧！
 k-1e582fba	lesson	k:14	0.840		好，谢谢！今天真冷，我多穿一件。
 k-23d98f62	lesson	k:64	0.840		明天天气怎么样？会下雪吗？
@@ -4486,7 +4540,6 @@ k-cee98cc4	answer	k:14	0.980		好的，我们等您的好消息，有问题随�
 k-cca44021	dictation	k:14	0.840		你好！
 k-77aff80e	dictation	k:14	0.840		请问你叫什么名字？
 k-41b9bf14	dictation	k:14	0.840		很高兴认识你！
-k-7a1a09a6	dictation	k:14	0.840		你是哪国人？
 k-31c6e176	dictation	k:64	0.840		我是中国人。
 k-50f76fcf	dictation	k:14	0.840		你学习汉语几个月了？
 k-dc12156c	dictation	k:14	0.840		您好！
@@ -4495,7 +4548,6 @@ k-e7af8c4e	dictation	k:64	0.840		好的。
 k-3fe6d055	dictation	k:64	0.840		请问您想喝什么？
 k-19483663	dictation	k:64	0.840		您还要吃什么吗？
 k-d5514a3e	dictation	k:64	0.840		好的，谢谢您！
-k-7b62872e	dictation	k:64	0.840		请坐。
 k-ed73d9ad	dictation	k:14	0.840		请问你想买什么水果？
 k-1d27bb09	dictation	k:64	0.840		今天的苹果很好吃！
 k-d64f0047	dictation	k:64	0.840		你想买苹果吗？
@@ -4520,7 +4572,6 @@ k-ecfa0170	dictation	k:14	0.840		我也喜欢下雪！
 k-210c5e2b	dictation	k:14	0.840		好，再见！
 k-dc8ac0cf	dictation	k:64	0.840		三十五块钱。
 k-3ca61d14	dictation	k:14	0.840		你还需要别的吗？
-k-23a40a41	dictation	k:14	0.840		你是学生吗？
 k-3ceed18e	dictation	k:64	0.840		学生买书便宜一点。
 k-97f5b86d	dictation	k:14	0.840		喂，你好！
 k-0c2bb09d	dictation	k:14	0.840		你现在在哪儿呢？
@@ -4536,7 +4587,6 @@ k-ad5625ad	dictation	k:14	0.840		欢迎光临！
 k-81503c47	dictation	k:14	0.840		请问你今天想喝什么？
 k-06da912e	dictation	k:64	0.840		下课以后你有空吗？
 k-cfcaa0bb	dictation	k:64	0.840		我们一起去吃饭吧。
-k-c1b9bc9b	dictation	k:14	0.840		太好了！
 k-50943996	dictation	k:14	0.840		那我们快去教室吧。
 k-24a158c3	dictation	k:64	0.840		来看看，今天的水果都很甜！
 k-0ff7c3eb	dictation	k:14	0.840		你想买什么？

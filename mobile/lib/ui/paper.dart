@@ -6,6 +6,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
 import 'motion.dart' show calmOf;
@@ -735,7 +736,9 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (inPage)
-            ColoredBox(
+            AnnotatedRegion<SystemUiOverlayStyle>(
+              value: p.bars(top: cream),
+              child: ColoredBox(
               color: p.sky.ground,
               child: GroundZone(
                 child: SafeArea(
@@ -752,7 +755,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-            ),
+            )),
           Expanded(
             child: inPage
                 ? SafeArea(top: false, child: Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: wide), child: body)))

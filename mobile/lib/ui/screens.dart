@@ -17,7 +17,6 @@ import 'backup_sheet.dart' show openBackup, openBackupWithBytes;
 import 'bct_stats.dart';
 import 'bct_study.dart';
 import 'donate.dart';
-import 'focus.dart';
 import 'fx.dart';
 import 'goal.dart';
 import 'grammar.dart';
@@ -38,6 +37,7 @@ import 'ear_screen.dart';
 import 'exam_date.dart';
 import 'start_queue.dart';
 import 'welcome.dart';
+import 'word_list.dart';
 
 bool _asking = false;
 

@@ -85,6 +85,22 @@ class FlatCopy {
   String strong(String book) => _t('sudah kuat di $book', 'strong in $book', 'แม่นแล้วใน $book', 'đã vững ở $book');
   String patterns(int n, int all) => _t('$n dari $all pola', '$n of $all patterns', '$n จาก $all แบบ', '$n trên $all mẫu');
 
+  // ---- the word list
+  String wordsOf(int n, int all) => _t('$n dari $all kata', '$n of $all words', '$n จาก $all คำ', '$n trên $all từ');
+  String get hideOn => _t('Arti ditutup. Ketuk untuk mengintip.', 'Meanings are covered. Tap one to peek.', 'ปิดความหมายไว้ แตะเพื่อแอบดู', 'Đã che nghĩa. Chạm để xem.');
+  String get weakOn => _t('Hanya kata yang belum matang.', 'Only words you have not mastered.', 'เฉพาะคำที่ยังไม่แม่น', 'Chỉ những từ chưa thuộc hẳn.');
+
+  // ---- the kinds of words, each with a colour of its own (grammar)
+  String kindOf(String c) => switch (c) {
+    'n' => _t('benda', 'noun', 'คำนาม', 'danh từ'),
+    'v' => _t('kerja', 'verb', 'คำกริยา', 'động từ'),
+    'a' => _t('sifat', 'adjective', 'คำคุณศัพท์', 'tính từ'),
+    'd' => _t('keterangan', 'adverb', 'คำวิเศษณ์', 'phó từ'),
+    'm' => _t('angka & satuan', 'number & measure', 'จำนวน & ลักษณนาม', 'số & lượng từ'),
+    _ => _t('bantu', 'function word', 'คำช่วย', 'hư từ'),
+  };
+  String get kindsT => _t('Warna jenis kata', 'Word colours', 'สีของชนิดคำ', 'Màu từ loại');
+
   // ---- the Chapter Map
   String inside(bool bct) => bct ? _t('Isi modul', 'Inside', 'ดูโมดูล', 'Nội dung') : _t('Isi bab', 'Inside', 'ดูบทนี้', 'Nội dung');
   String get skipModule => _t('Tes lewati modul', 'Skip by a test', 'สอบข้ามโมดูล', 'Thi bỏ qua mô-đun');

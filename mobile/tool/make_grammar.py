@@ -10,6 +10,11 @@ build(words) → (public, sealed, problems): public = HSK 1–6, sealed = 7–9 
 """
 import os
 import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import word_class  # noqa: E402
 
 
 def wid(d):
@@ -210,6 +215,23 @@ IN_TOK = re.compile(r'[^\s{]+\{[^}]*\}|\S+')
 OVR = re.compile(r'^(.*?)\{([^}]*)\}$')
 
 
+KINDS = word_class.Classes()
+# the parts of a formula that name a kind of word
+PART = {'名词': 'n', '代词': 'n', '地点': 'n', '时间': 'n', '动词': 'v', '动词1': 'v', '动词2': 'v', '形容词': 'a', '副词': 'd', '数词': 'm', '数': 'm', '量词': 'm', '数量': 'm',
+        '介词': 'f', '连词': 'f', '助词': 'f'}
+
+
+def part_kinds(out):
+    """the group of each part of a formula: by its name (名词), or as the word is used in the point's own examples (有)"""
+    for i, q in enumerate(out['fp']):
+        k = PART.get(q['t'], '')
+        if not k and q['k']:
+            seen = [w[4] for e in out.get('eg', []) for w in e['w'] if len(w) > 4 and w[2] == i + 1 and w[0] in re.split(r'[/／]', q['t'])]
+            k = max(set(seen), key=seen.count) if seen else ''
+        if k:
+            q['c'] = k
+
+
 def ex_tokens(src):
     """"[1 我] [2 有] 一个 [3 哥哥] 。" → [(word, slot, gloss override or None)]"""
     out = []
@@ -318,6 +340,11 @@ def examples(p, T, dic, byz, syl, problems):
             if g is None:
                 problems.append(f'{where}: no meaning for {t} (split it or write {t}{{id|en|th|vi}})')
             rows.append([t, tp, slot, g])
+        # what kind of word each one is (word_class.py): the app colours it
+        kinds = KINDS.of([t for t, _, _ in toks])
+        for r, k in zip(rows, kinds):
+            if r[3] is not None or r[1]:
+                r.append(k)
         out.append({'z': z, 'py': py, 'tr': tr, 'w': rows, **({'c': ctx} if ctx else {})})
     return out
 
@@ -452,6 +479,7 @@ def build(words):
             eg = examples(p, T, dic, byz, syl, problems)
             if eg:
                 out['eg'] = eg
+            part_kinds(out)
             if not p.get('n'):
                 problems.append(f"{p['id']} {p['zh']}: no name (n:)")
             if len(eg) < 3:

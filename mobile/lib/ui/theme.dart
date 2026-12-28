@@ -5,6 +5,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
 import 'flat_pal.dart';
@@ -152,6 +153,20 @@ class Pal {
   /// the palette for text written straight on the painting (white on the jade sky, ink on the morning one); paper
   /// and floating layers inside it go back to [paper]
   Pal skyInk() => paper != null ? this : _skyInk[this] ??= _copy(fg: sky.skyInk, soft: sky.skyInk2, mute: sky.skyInk2, paper: this);
+
+  /// the phone's own signs (clock, battery) at the top of a page: light on a dark sky or ground, dark on a pale one. The jade
+  /// evening has a dark sky over light paper, so the paper's side does not say it (Josh's phone, 28 Dec 2026)
+  SystemUiOverlayStyle bars({Color? top}) {
+    final light = (top ?? fg).computeLuminance() > .5;
+    return (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+      statusBarColor: const Color(0x00000000),
+      statusBarIconBrightness: light ? Brightness.light : Brightness.dark,
+      statusBarBrightness: light ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: const Color(0x00000000),
+      systemNavigationBarDividerColor: const Color(0x00000000),
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
 
   /// the flat scenery of this theme
   FlatPal get flat => FlatPal.of(key);

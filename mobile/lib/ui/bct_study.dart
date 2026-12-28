@@ -629,7 +629,7 @@ class _BctStudyState extends State<BctStudyScreen> {
       );
     }
     if (mode == 'home') return _home(th);
-    final bottom = MediaQuery.paddingOf(context).bottom + 98;
+    final bottom = MediaQuery.paddingOf(context).bottom + 28;
     Widget body = switch (mode) {
       'done' => _done(th),
       _ => _home(th),

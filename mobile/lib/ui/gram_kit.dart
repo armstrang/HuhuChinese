@@ -10,6 +10,7 @@ import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'theme.dart';
+import 'word_kind.dart';
 import 'word_ui.dart' show PhraseMic, Spk;
 
 const _zh = Locale('zh', 'CN');
@@ -57,7 +58,7 @@ int gramStrength(String id) {
   return n >= 3 && g.stab(id) >= 2 ? 2 : 1;
 }
 
-/// the hanzi of an example, the point's own words in the accent
+/// the hanzi of an example, each kind of word in its colour, the point's own words on the marker
 class GramHan extends StatelessWidget {
   final GPoint x;
   final GEx e;
@@ -73,7 +74,11 @@ class GramHan extends StatelessWidget {
     return Text.rich(
       TextSpan(
         children: [
-          for (final w in e.w) TextSpan(text: w.h, style: keys.contains(w.slot) ? TextStyle(color: th.acc) : null),
+          for (final w in e.w)
+            TextSpan(
+              text: w.h,
+              style: w.punct ? null : TextStyle(color: kindInk(th.p, w.c), backgroundColor: keys.contains(w.slot) ? th.p.mark : null),
+            ),
         ],
       ),
       locale: _zh,
@@ -116,7 +121,7 @@ class _GramExampleState extends State<GramExample> {
                 children: [
                   if (!open) ...[
                     GramHan(widget.x, e),
-                    if (e.py.isNotEmpty) Text(e.py, style: F.s(15, c: th.acc, h: 1.4)),
+                    if (e.py.isNotEmpty) Text(e.py, style: F.s(15, c: p.soft, h: 1.5)),
                   ] else
                     Wrap(
                       spacing: 12,
@@ -130,14 +135,21 @@ class _GramExampleState extends State<GramExample> {
                                 Text(
                                   w.h,
                                   locale: _zh,
-                                  style: F.s(20, family: F.hz, w: FontWeight.w700, c: _key(w) ? th.acc : p.fg, h: 1.3),
+                                  style: F.s(
+                                    20,
+                                    family: F.hz,
+                                    w: FontWeight.w700,
+                                    c: kindInk(p, w.c),
+                                    h: 1.3,
+                                  ).copyWith(backgroundColor: _key(w) ? p.mark : null),
                                 ),
-                                if (w.py.isNotEmpty) Text(w.py, style: F.s(14, c: th.acc, h: 1.25)),
+                                if (w.py.isNotEmpty) Text(w.py, style: F.s(14, c: p.soft, h: 1.25)),
                                 if ((w.g?[lang] ?? w.g?['en'] ?? '').isNotEmpty)
                                   ConstrainedBox(
                                     constraints: const BoxConstraints(maxWidth: 150),
-                                    child: Text(w.g![lang] ?? w.g!['en']!, style: F.s(14, c: p.soft, h: 1.25)),
+                                    child: Text(w.g![lang] ?? w.g!['en']!, style: F.s(14, w: FontWeight.w600, c: p.fg, h: 1.3)),
                                   ),
+                                if (w.c.isNotEmpty) Text(app.flat.kindOf(w.c), style: F.s(14, c: kindInk(p, w.c), h: 1.3)),
                               ],
                             ),
                       ],
@@ -302,7 +314,8 @@ class _GramListState extends State<GramList> {
 /// three dots: how strong a pattern is
 class StrengthDots extends StatelessWidget {
   final int n;
-  const StrengthDots(this.n, {super.key});
+  final Color? ink;
+  const StrengthDots(this.n, {super.key, this.ink});
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -316,7 +329,7 @@ class StrengthDots extends StatelessWidget {
             width: 5,
             height: 7.0 + 5 * i,
             margin: EdgeInsets.only(left: i == 0 ? 0 : 3),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(2), color: i < n ? th.acc : th.p.fgA(.13)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(2), color: i < n ? ink ?? th.acc : (ink ?? th.p.fg).withValues(alpha: ink == null ? .13 : .3)),
           ),
       ],
     );

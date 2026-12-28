@@ -27,7 +27,6 @@ import 'fx.dart';
 import 'flight.dart' show SealFlight;
 import 'frame_meter.dart';
 import 'glass.dart';
-import 'grammar.dart' show gramSubPage;
 import 'hskk.dart';
 import 'home.dart';
 import 'huhu_tour_overlay.dart';
@@ -179,12 +178,7 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
                 tick: app.tick,
                 child: BackdropGroup(
                   child: AnnotatedRegion<SystemUiOverlayStyle>(
-                    value: (p.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
-                      statusBarColor: Colors.transparent,
-                      systemNavigationBarColor: Colors.transparent,
-                      systemNavigationBarDividerColor: Colors.transparent,
-                      systemNavigationBarContrastEnforced: false,
-                    ),
+                    value: p.bars(),
                     child: child!,
                   ),
                 ),
@@ -198,18 +192,21 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
   }
 }
 
+/// the bar stands on the four places it names, and nowhere else: a page opened from one of them has its way back at the
+/// top and the whole height for itself (Josh, 28 Dec 2026)
 bool _showTabs(BuildContext context) {
   final s = app.screen;
-  final kb = MediaQuery.viewInsetsOf(context).bottom > 80;
-  return !const ['session', 'placement', 'bt', 'hkrun', 'shadowing', 'bctshadow', 'paper', 'syllabus', 'lesson', 'settings', 'ear'].contains(s) &&
-      !(s == 'talk' && app.talkActive) &&
-      !(s == 'dailytalk' && app.dailyTalkActive) &&
-      !kb &&
+  final root = switch (s) {
+    'home' || 'hskk' || 'exam' || 'bctstats' => true,
+    'talk' => !app.talkActive,
+    'soul' => app.soulTab == 0,
+    _ => false,
+  };
+  return root &&
+      MediaQuery.viewInsetsOf(context).bottom <= 80 &&
       !app.menuOpen &&
       !app.inExam &&
       app.mockPick.isEmpty &&
-      !(s == 'laoshi' && laoshiSub.value) &&
-      !(s == 'grammar' && gramSubPage.value) &&
       !(s == 'home' && (FirstSteps.due || FirstSteps.small)) &&
       !runLive;
 }

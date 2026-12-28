@@ -487,7 +487,7 @@ class CalmPage extends StatelessWidget {
           ],
         ),
         ground: first,
-        end: foot == null ? mq.padding.bottom + 98 : 24,
+        end: foot == null ? mq.padding.bottom + 28 : 24,
         children: kids,
       ),
     );
@@ -1648,6 +1648,61 @@ class LaoshiAdvice extends StatelessWidget {
         ),
         for (final x in items.take(3)) CalmRow(han: x.han, title: x.title, sub: x.sub.isEmpty ? null : x.sub, onTap: x.onTap),
       ]),
+    );
+  }
+}
+
+/// the levels of a book in one row on the sky, one tap each (the grammar book, the word list)
+class LevelRow extends StatelessWidget {
+  final String lead;
+
+  /// the level, what stands in the row, what TalkBack says
+  final List<(int, String, String)> items;
+  final int at;
+  final void Function(int l) onPick;
+  const LevelRow({super.key, required this.lead, required this.items, required this.at, required this.onPick});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context);
+    return Compact(
+      max: 1.2,
+      child: SkyZone(
+        mist: true,
+        child: Glass(
+          radius: 999,
+          padding: const EdgeInsets.fromLTRB(16, 3, 3, 3),
+          child: Builder(
+            builder: (c) {
+              final pk = Th.pal(c);
+              return Row(
+                children: [
+                  ExcludeSemantics(child: Text(lead, style: F.s(15, w: FontWeight.w800, c: pk.fg))),
+                  const SizedBox(width: 8),
+                  for (final (l, name, say) in items)
+                    Expanded(
+                      child: Press(
+                        onTap: () => onPick(l),
+                        scale: .92,
+                        selected: l == at,
+                        label: say,
+                        child: Container(
+                          height: 48,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: l == at ? p.pick : null, borderRadius: BorderRadius.circular(999)),
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            style: F.s(16, w: l == at ? FontWeight.w800 : FontWeight.w600, c: l == at ? p.onPick : pk.fg),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 }

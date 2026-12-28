@@ -18,6 +18,7 @@ import 'live.dart';
 import 'kit.dart' show FillBar, GoBtn, Paper;
 import 'run_view.dart' show OptBtn, OrderPad;
 import 'theme.dart';
+import 'word_kind.dart';
 import 'widgets.dart';
 import 'word_ui.dart' show PhraseMic, Spk;
 import 'turn.dart';
@@ -265,56 +266,18 @@ class _GrammarState extends State<GrammarScreen> {
   }
 
   /// every level in one row, one tap each, as on the Chapter Map; the book is the world the learner is in (HSK | BCT)
-  Widget _lvRow(BuildContext context) {
-    final p = Th.pal(context);
-    final bct = app.gramBook == 'bct';
-    return Compact(
-      key: const ValueKey('gram_levels'),
-      max: 1.2,
-      child: SkyZone(
-        mist: true,
-        child: Glass(
-          radius: 999,
-          padding: const EdgeInsets.fromLTRB(16, 3, 3, 3),
-          child: Builder(
-            builder: (c) {
-              final pk = Th.pal(c);
-              return Row(
-                children: [
-                  ExcludeSemantics(child: Text(bct ? 'BCT' : 'HSK', style: F.s(15, w: FontWeight.w800, c: pk.fg))),
-                  const SizedBox(width: 8),
-                  for (final l in app.gramLevels)
-                    Expanded(
-                      child: Press(
-                        onTap: () {
-                          setState(() => lv = l);
-                          app.gramLvBy[app.gramBook] = l;
-                          _keep = 0;
-                          _top();
-                        },
-                        scale: .92,
-                        selected: l == lv,
-                        label: gramBookLv(app.gramBook, l),
-                        child: Container(
-                          height: 48,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(color: l == lv ? p.pick : null, borderRadius: BorderRadius.circular(999)),
-                          child: Text(
-                            gramBookLv(app.gramBook, l).substring(4),
-                            maxLines: 1,
-                            style: F.s(16, w: l == lv ? FontWeight.w800 : FontWeight.w600, c: l == lv ? p.onPick : pk.fg),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _lvRow(BuildContext context) => LevelRow(
+    key: const ValueKey('gram_levels'),
+    lead: app.gramBook == 'bct' ? 'BCT' : 'HSK',
+    items: [for (final l in app.gramLevels) (l, gramBookLv(app.gramBook, l).substring(4), gramBookLv(app.gramBook, l))],
+    at: lv,
+    onPick: (l) {
+      setState(() => lv = l);
+      app.gramLvBy[app.gramBook] = l;
+      _keep = 0;
+      _top();
+    },
+  );
 
   // ------------------------------------------------------------------ the level's list (lazy)
   Widget _listView(BuildContext context, GBook b, Widget capsule, double side, double bottom) {
@@ -361,13 +324,15 @@ class _GrammarState extends State<GrammarScreen> {
       },
     );
     // a phone lying down: the level and its button at the left, the patterns at the right
-    final low = lowRoom(context), lead = low ? 0 : 1;
+    final low = lowRoom(context), lead = low ? 1 : 2;
     final list = ListView.builder(
       controller: _scroll,
       padding: EdgeInsets.only(top: low ? MediaQuery.paddingOf(context).top + 14 : 0, bottom: bottom),
       itemCount: entries.length + lead,
       itemBuilder: (c, at) {
-        if (at < lead) return SceneTop(side: side, mark: 'bamboo', gap: 44, head: head, ground: ground);
+        if (at < lead - 1) return SceneTop(side: side, mark: 'bamboo', gap: 44, head: head, ground: ground);
+        // what the colours of the sentences say, once, over the list
+        if (at < lead) return Padding(padding: EdgeInsets.fromLTRB(side + 6, 0, side + 6, 14), child: const KindLegend());
         final idx = at + 1 - lead; // (1 = the first heading)
         final item = entries[idx - 1];
         if (item is String) return Padding(padding: EdgeInsets.symmetric(horizontal: side), child: idx > 1 ? CalmH(item) : (low ? CalmH(item, first: true) : Transform.translate(offset: const Offset(0, -10), child: CalmH(item, first: true))));
@@ -475,6 +440,10 @@ class _GrammarState extends State<GrammarScreen> {
         ),
         if (eg.isNotEmpty) ...[
           CalmH(app.t.gramEx),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 10),
+            child: KindLegend(only: {for (final e in eg) for (final w in e.w) w.c}),
+          ),
           CalmList([for (final e in eg) GramExample(x, e)]),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
@@ -538,7 +507,13 @@ class _GrammarState extends State<GrammarScreen> {
                           q.t,
                           locale: _zh,
                           textAlign: TextAlign.center,
-                          style: F.s(size, family: F.hz, w: FontWeight.w700, c: q.key ? th.acc : p.fg, h: 1.3),
+                          style: F.s(
+                            size,
+                            family: F.hz,
+                            w: FontWeight.w700,
+                            c: q.c.isEmpty ? (q.key ? th.acc : p.fg) : kindInk(p, q.c),
+                            h: 1.3,
+                          ).copyWith(backgroundColor: q.key ? p.mark : null),
                         ),
                         if ((q.g?[lang] ?? q.g?['en'] ?? '').isNotEmpty)
                           Text(q.g![lang] ?? q.g!['en']!, textAlign: TextAlign.center, style: F.s(16, c: p.soft, h: 1.25)),

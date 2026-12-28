@@ -42,14 +42,20 @@ class GPart {
   final String t, py;
   final Map<String, String>? g;
   final bool key;
-  GPart(this.t, this.py, this.g, this.key);
+
+  /// what kind of word it is ([GTok.c]); '' = a job in the sentence (主语), not a kind
+  final String c;
+  GPart(this.t, this.py, this.g, this.key, [this.c = '']);
 }
 
 class GTok {
   final String h, py;
   final int slot;
   final Map<String, String>? g;
-  GTok(this.h, this.py, this.slot, this.g);
+
+  /// what kind of word it is here: n noun, v verb, a adjective, d adverb, m number or measure word, f function word
+  final String c;
+  GTok(this.h, this.py, this.slot, this.g, [this.c = '']);
   bool get punct => py.isEmpty && g == null;
 }
 
@@ -247,7 +253,7 @@ class GBook {
       }
       p.parts = [
         for (final q in (o['fp'] as List?) ?? const [])
-          GPart('${(q as Map)['t']}', '${q['py'] ?? ''}', _m(q['g']), q['k'] == true),
+          GPart('${(q as Map)['t']}', '${q['py'] ?? ''}', _m(q['g']), q['k'] == true, '${q['c'] ?? ''}'),
       ];
       p.seps = ((o['fx'] as List?) ?? const []).cast<String>();
       p.warn = _m(o['w']);
@@ -258,7 +264,7 @@ class GBook {
       p.eg = [
         for (final e in (o['eg'] as List?) ?? const [])
           GEx('${(e as Map)['z']}', '${e['py']}', _m(e['tr']) ?? const {}, [
-            for (final w in e['w'] as List) GTok('${(w as List)[0]}', '${w[1]}', (w[2] as num).toInt(), _m(w[3])),
+            for (final w in e['w'] as List) GTok('${(w as List)[0]}', '${w[1]}', (w[2] as num).toInt(), _m(w[3]), w.length > 4 ? '${w[4]}' : ''),
           ])..c = '${e['c'] ?? ''}',
       ];
       if (byId.containsKey(p.id)) continue;

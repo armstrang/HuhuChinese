@@ -218,7 +218,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     when one is open + statistics), Koleksi/Kilas balik. `Journey` and `PathCard` are gone.
   - Koleksi: the newest rewards, the three nearest (one per kind of effort), then a sheet per group.
   - Ujian: "56%" only in the ring; the paper's size beside it. Realm sheet: name, path (tap a realm for its story), one
-    bar, one piece of advice. The word list (Daftar) stays as it was: Josh did not want it changed.
+    bar, one piece of advice. (The word list was redrawn on 28 Dec 2026, see *Word list and word colours*.)
 - **Seven screens redrawn (Josh, 22 Dec 2026: "saya suka perbaikan ini, implementasikan semaksimal mungkin")**: texts in
   `app/calm_i18n.dart` (`app.calm`), shots `redesign_test` (`rd-*`: light, dark, 360×680, 160 % text; look at them).
   - Quiz/Cards/session while running (`_live()` in run_view): no tab bar, `_LiveHead` (✕, segments, count, tune), feedback in
@@ -259,7 +259,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     (`BProg.log`/`note`, the last 400 quiz and card-check answers, this phone only, cleared with the answer history);
     its round runs on the BCT study screen (`app.bctPendingCoach`). `BctEngine.buildQuestion` puts one look-alike or
     other-tone word among the choices. BCT Home's card = the words of the module it names (`_startModule`).
-  - Never write "FSRS" where users read it: "jadwal ulangan" / "reviews". Daftar kata stays as it was.
+  - Never write "FSRS" where users read it: "jadwal ulangan" / "reviews".
 - **Polished screens (Josh, 23 Dec 2026: "saya suka dna nya", "kita kerjakan semua"; mocks and rules in the Project doc
   `claude/huhu-mock-poles-layar.md`)**: one big thing on the painting, one paper list under it, one button at rest on the
   bottom edge, a quiet link for the second way. Text sizes 14/16/17/20/25/35 (`F.snap`). New texts: `app/dna_i18n.dart`
@@ -416,8 +416,18 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   phone's size (clamped 0.85–1.6; compact chrome uses `Compact`, half-way). Don't add rows to Home without removing
   space elsewhere.
 - Tab bar: three tabs **学 Belajar · 说 Bicara · 考 Ujian** (`TabBar2`, `tabOf()`: home, list, card, quiz count as the first)
-  plus a separate **Soul Sea seal** (`SoulOrbButton`: the realm's hanzi top to bottom), hidden in live rounds, placement,
-  tribulation, `hkrun`, while typing and in exams.
+  plus a separate **Soul Sea seal** (`SoulOrbButton`: the realm's hanzi top to bottom). **It stands on the four places it names and nowhere
+  else** (Josh, 28 Dec 2026, `_showTabs`): Home, Speak, Tests, the Soul Sea (word city). A page opened from one of them (list, grammar, cards,
+  Laoshi, statistics, Koleksi…) has its way back at the top; its scroll ends at the system bar + 28, not + 98.
+- **Word list and word colours (Josh, 28 Dec 2026: "tampilannya masih jelek"; word kinds in colours)**:
+  - `ui/word_list.dart`: head like the grammar book (`LevelRow`, ground with "n of m words" + Practise), search with two round switches (meanings,
+    not mastered), unit chips, `WordLine` = one line a word (tone colours, meaning, speaker, `StrengthDots`); a tap opens its sentence, mic, writing.
+  - `ui/word_kind.dart`: in the grammar book every word has the colour of its kind (`kindInk`: n v a d m f), the pattern's words stand on the
+    marker `p.mark`, never in a colour of their own; `KindLegend` over the list and the examples; opened word by word each says its kind.
+    Kinds come from `content/grammar/classes.tsv` (word → groups; the official HSK 3.0 list), read per sentence by `mobile/tool/word_class.py`,
+    exceptions in `classes_fix.tsv`. A new word in an `e:` line without a class stops the build: add it there; `--show 在` lists how a word is read.
+    The field `g` of vocab.json is a machine's guess: never colour anything by it.
+  - `Pal.bars(top:)`: the phone's clock and battery take the ink of the sky behind them (`PaintedSky`), not of the paper.
 - Gestures: sheets drag down, a card's front swipes (right = know, left = don't; `CardSwipe`), scrolled screens show `FloatTitle`.
 
 ## How the app works

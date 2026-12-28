@@ -274,7 +274,7 @@ class WordBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     final blur = hide;
-    Widget veil(Widget w) => blur ? _Veil(child: w) : w;
+    Widget veil(Widget w) => blur ? Veil(child: w) : w;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -328,14 +328,14 @@ class WordExample extends StatelessWidget {
 }
 
 /// hidden meanings (List › hide): veiled bar until tapped, accessible as a TalkBack button
-class _Veil extends StatefulWidget {
+class Veil extends StatefulWidget {
   final Widget child;
-  const _Veil({required this.child});
+  const Veil({super.key, required this.child});
   @override
-  State<_Veil> createState() => _VeilState();
+  State<Veil> createState() => _VeilSt();
 }
 
-class _VeilState extends State<_Veil> {
+class _VeilSt extends State<Veil> {
   bool open = false;
   @override
   Widget build(BuildContext context) => GestureDetector(

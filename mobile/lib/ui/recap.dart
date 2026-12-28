@@ -317,7 +317,7 @@ class _RecapState extends State<RecapScreen> {
       children: [
         ScenePage(
           controller: _scroll,
-          end: pad.bottom + 98,
+          end: pad.bottom + 28,
           head: Capsule(title: t.wrArchive, sub: t.wrRowSub),
           children: [
             if (all.isEmpty)

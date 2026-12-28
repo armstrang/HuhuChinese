@@ -75,6 +75,7 @@ Setiap push menjalankan analisis dan semua uji di GitHub Actions; build yang lul
 ## Sumber data dan lisensi
 
 - Daftar kata dan pinyin: [harukicoder/hsk30](https://github.com/harukicoder/hsk30) (MIT, © 2026 Alvaro Serrano; `content/LICENSE-hsk30.txt`).
+- Jenis kata di buku tata bahasa: [ivankra/hsk30](https://github.com/ivankra/hsk30) (MIT; `content/LICENSE-word-kinds.txt`), dilengkapi dan diperiksa per kalimat.
 - Pinyin kalimat: [pypinyin](https://github.com/mozillazg/python-pinyin) dan [jieba](https://github.com/fxsjy/jieba) (MIT); frekuensi dan jenis kata dari kamus jieba.
 - Pengenalan ucapan offline: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) dengan model Zipformer Mandarin (Apache-2.0).
 - Gambar soal simulasi: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, © Microsoft), disusun menjadi adegan berwarna.

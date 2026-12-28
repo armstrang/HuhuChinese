@@ -479,7 +479,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     return ScenePage(
       mark: 'market',
       gap: 58,
-      end: 98 + bottom,
+      end: 28 + bottom,
       head: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
