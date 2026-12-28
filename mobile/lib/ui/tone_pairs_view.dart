@@ -180,6 +180,7 @@ class _TonePairsState extends State<TonePairsView> {
             Text(pairMa(k), style: F.s(25, w: FontWeight.w800, c: done && !isAns && !isPick ? p.soft : p.fg, h: 1.2)),
             const SizedBox(height: 2),
             Text(t.tpPair(k[0], k[1] == '5' ? t.tpNeu : k[1]), textAlign: TextAlign.center, style: F.s(16, c: p.soft)),
+            if (k == '33') Text(t.tp33s, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
           ],
         ),
       );

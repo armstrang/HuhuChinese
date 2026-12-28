@@ -457,7 +457,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
                       if (ses.currentHint.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 2, bottom: 12),
-                          child: WordHints(ses.currentHint),
+                          child: WordHints(ses.currentHint, py: DailyDifficulty.forLevel(sc.level).showHintPinyin),
                         ),
                     ],
                   ),

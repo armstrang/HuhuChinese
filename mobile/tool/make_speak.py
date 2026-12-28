@@ -49,7 +49,10 @@ NOT_WORDS = {'个人'}
 READINGS = {'长高': 'zhǎng gāo', '长大': 'zhǎngdà', '我得想': 'wǒ děi xiǎng', '种菜': 'zhòng cài', '长假': 'chángjià', '了一觉': 'le yí jiào',
             '睡着了': 'shuìzháo le', '干干净净': 'gāngānjìngjìng', '跌倒': 'diēdǎo', '待人真诚': 'dàirén zhēnchéng', '运动量': 'yùndòngliàng',
             '量力而行': 'liànglì ér xíng', '零散': 'língsǎn', '万卷': 'wàn juàn', '调解': 'tiáojiě', '正盛': 'zhèng shèng',
-            '污渍': 'wūzì', '骆驼': 'luòtuo', '樱花': 'yīnghuā', '从猿': 'cóng yuán', '印尼': 'Yìnní'}
+            '污渍': 'wūzì', '骆驼': 'luòtuo', '樱花': 'yīnghuā', '从猿': 'cóng yuán', '印尼': 'Yìnní',
+            '袋': 'dài'}
+# one character read by the words around it, without joining those words into one piece (the dictation shows pieces)
+AROUND = [(re.compile('(?:也|还是)(得)(?:管|边)'), 'děi')]
 COUNTS = set('一二三四五六七八九十百千两几这那哪每多')  # before a measure word
 EXEMPT = {'学会', '才能', '好不', '个人'}
 
@@ -159,7 +162,14 @@ class Reader:
             else:
                 out.append((w, [self.char.get(w, '?')], 0))
             j = i
-        return out[::-1]
+        out = out[::-1]
+        at = {m.start(1): py for rx, py in AROUND for m in rx.finditer(s)}
+        i = 0
+        for t, (w, _, l) in enumerate(out):
+            if i in at and len(w) == 1:
+                out[t] = (w, [at[i]], l)
+            i += len(w)
+        return out
 
     def pinyin(self, text):
         toks = self.cut(text)
@@ -169,7 +179,7 @@ class Reader:
             if s is None:
                 flat.append((w, None, None))
                 continue
-            if len(w) == 1 and w in NEUTRAL:
+            if len(w) == 1 and w in NEUTRAL and s != ['děi']:
                 s = [NEUTRAL[w]]
             if w == '只' and not (flat and flat[-1][0][-1:] in COUNTS):  # 只要 'only' zhǐ; 这只狗, 两只猫 zhī
                 s = ['zhǐ']

@@ -1138,6 +1138,7 @@ mixin L10Keys {
   String get tourRow => s('tourRow');
   String get tourSkip => s('tourSkip');
   String get tp33 => s('tp33');
+  String get tp33s => s('tp33s');
   String get tpIntro => s('tpIntro');
   String get tpLegend => s('tpLegend');
   String get tpNeu => s('tpNeu');

@@ -1,5 +1,6 @@
 // The HSK simulation as the real paper (Josh, Dec 2026: "like the real HSK 3.0", his screen recording of one):
 // the bank's checks, a paper's structure and scoring, and screenshots of every part into test/goldens/paper-*.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -31,6 +32,30 @@ void main() {
     expect([for (final l in [1, 2, 3, 4, 5, 6, 101, 102]) paperPlays(l, short: true)], [
       paperPlaysFree, paperPlaysFree, paperPlaysFree, 3, 2, 1, 2, 1, //
     ]);
+  });
+
+  test('every translation is in the four languages, without hanzi', () {
+    var n = 0;
+    void look(Object? x) {
+      if (x is Map) {
+        if (x['tr'] is Map) {
+          final tr = x['tr'] as Map;
+          expect(tr.keys.toSet(), {'id', 'en', 'th', 'vi'}, reason: '$tr');
+          for (final l in ['th', 'vi']) {
+            expect('${tr[l]}'.trim(), isNotEmpty, reason: '$tr');
+            expect(RegExp('[\u4e00-\u9fff]').hasMatch('${tr[l]}'), isFalse, reason: '$tr');
+          }
+          if ('${tr['en']}'.length > 3) expect(RegExp('[\u0e01-\u0e5b]').hasMatch('${tr['th']}'), isTrue, reason: '$tr');
+          n++;
+        }
+        x.values.forEach(look);
+      } else if (x is List) {
+        x.forEach(look);
+      }
+    }
+
+    look(jsonDecode(File('assets/data/mock.json').readAsStringSync()));
+    expect(n, greaterThan(1500));
   });
 
   test('the bank: every page whole, answers among the options, pictures there', () {

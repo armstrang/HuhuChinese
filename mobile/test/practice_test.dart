@@ -1,5 +1,7 @@
 // Phase 3 practices inside Sharp Ear (Bab Hidup, plan 5.8): Tone Pairs (the 20 pairs, their words, the tally, the
 // grades, the backup) and Dictation (the lines, typed pinyin marked per syllable, the pieces, the grades).
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/backup.dart';
@@ -68,6 +70,19 @@ void main() {
         expect(q.opts, contains(q.key));
         expect(tonePairOf(q.word), q.key);
         expect(q.word.l, lessThanOrEqualTo(2));
+      }
+    });
+
+    test('2+3 and 3+3 sound the same: never both among the choices', () {
+      expect(TonePairs.sameSound('23', '33'), isTrue);
+      expect(TonePairs.sameSound('23', '23'), isFalse);
+      for (final k in tonePairKeys) {
+        for (var i = 0; i < 300; i++) {
+          final o = TonePairs.options(k, math.Random(i));
+          expect(o.toSet().length, 4);
+          expect(o, contains(k));
+          expect(o.contains('23') && o.contains('33'), isFalse, reason: '$k $i $o');
+        }
       }
     });
 
@@ -164,9 +179,24 @@ void main() {
       expect(markPinyin(yi, 'yi1 qi3 bu4 qu4'), [r, r, r, r]);
       expect(markPinyin(yi, 'yi4 qi3 bu2 qu4'), [r, r, r, r]);
       expect(markPinyin(yi, 'yi3 qi3 bu3 qu4'), [tn, r, tn, r]);
+      // a third tone before a third tone is said rising: both are right, but not across a pause or a wrong first tone
+      expect(markPinyin(l, 'ni2 hao3 ma'), [r, r, r]);
+      expect(markPinyin(l, 'ni4 hao3 ma'), [tn, r, r]);
+      expect(markPinyin(l, 'ni3 hao2 ma'), [r, tn, r]);
+      final cut = line('你好，我很好', 'nǐ hǎo wǒ hěn hǎo');
+      expect(markPinyin(cut, 'ni2 hao2 wo2 hen2 hao3'), [r, tn, r, r, r]);
       // erhua's r stands alone
       final er = line('哪儿', 'nǎ r');
       expect(markPinyin(er, 'nar3'), [r, r]);
+    });
+
+    test('得 "must" is děi and 袋 is dài in the lines', () async {
+      app = await boot();
+      final lines = await Dikte.load(app.bundle);
+      String of(String part) => lines.firstWhere((l) => l.zh.contains(part)).syl.join(' ');
+      expect(of('还是得边学边用'), contains('děi biān'));
+      expect(of('也得管住自己'), contains('yě děi guǎn'));
+      expect(of('塑料袋'), contains('sù liào dài'));
     });
 
     test('words are right when all their syllables are; pieces in place mark their words', () {

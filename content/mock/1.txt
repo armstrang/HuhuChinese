@@ -10,160 +10,160 @@
 say: 我有三个苹果。
 img: A=banana B=red-apple C=watermelon
 ans: B
-tr: Aku punya tiga apel. | I have three apples.
+tr: Aku punya tiga apel. | I have three apples. | ฉันมีแอปเปิลสามลูก | Tôi có ba quả táo.
 
 ## pq a2
 say: 她在喝茶。
 img: A=tea-woman B=milk-woman C=rice-woman
 ans: A
-tr: Dia sedang minum teh. | She's drinking tea.
+tr: Dia sedang minum teh. | She's drinking tea. | เธอกำลังดื่มชา | Cô ấy đang uống trà.
 
 ## pq a3
 say: 我坐飞机去北京。
 img: A=taxi B=high-speed-train C=airplane
 ans: C
-tr: Aku naik pesawat ke Beijing. | I'm flying to Beijing.
+tr: Aku naik pesawat ke Beijing. | I'm flying to Beijing. | ฉันจะนั่งเครื่องบินไปปักกิ่ง | Tôi đi máy bay đến Bắc Kinh.
 
 ## pq a4
 say: 今天下雨了。
 img: A=sun B=cloud-with-rain C=cloud-with-snow
 ans: B
-tr: Hari ini hujan. | It's raining today.
+tr: Hari ini hujan. | It's raining today. | วันนี้ฝนตก | Hôm nay trời mưa.
 
 ## pq a5
 say: 这是我的猫。
 img: A=dog B=fish C=cat
 ans: C
-tr: Ini kucingku. | This is my cat.
+tr: Ini kucingku. | This is my cat. | นี่คือแมวของฉัน | Đây là con mèo của tôi.
 
 ## pq2 a1
 say: 你在哪儿工作？
 img: A=briefcase B=hospital C=man-office-worker
 ans: B
-tr: Kamu bekerja di mana? | Where do you work?
+tr: Kamu bekerja di mana? | Where do you work? | คุณทำงานที่ไหน | Bạn làm việc ở đâu?
 
 ## pq2 a2
 say: 你想吃什么？
 img: A=chopsticks B=cooked-rice C=hot-beverage
 ans: B
-tr: Kamu mau makan apa? | What would you like to eat?
+tr: Kamu mau makan apa? | What would you like to eat? | คุณอยากกินอะไร | Bạn muốn ăn gì?
 
 ## pq2 a3
 say: 明天天气怎么样？
 img: A=calendar B=mantelpiece-clock C=sun
 ans: C
-tr: Besok cuacanya bagaimana? | What will the weather be like tomorrow?
+tr: Besok cuacanya bagaimana? | What will the weather be like tomorrow? | พรุ่งนี้อากาศเป็นอย่างไร | Ngày mai thời tiết thế nào?
 
 ## pq2 a4
 say: 你怎么去学校？
 img: A=backpack B=bus C=school
 ans: B
-tr: Kamu ke sekolah naik apa? | How do you get to school?
+tr: Kamu ke sekolah naik apa? | How do you get to school? | คุณไปโรงเรียนอย่างไร | Bạn đến trường bằng gì?
 
 ## pq2 a5
 say: 桌子上有什么？
 img: A=chair B=books C=couch-and-lamp
 ans: B
-tr: Di atas meja ada apa? | What's on the table?
+tr: Di atas meja ada apa? | What's on the table? | บนโต๊ะมีอะไร | Trên bàn có gì?
 
 ## pic a1
 img: A=desktop-computer B=person-in-bed C=shopping-bags D=telephone-receiver E=teacher F=man-running
-- 女：你在做什么？/男：我在看电脑。 = A | Kamu sedang apa? — Aku sedang lihat komputer. | What are you doing? — I'm on the computer.
-- 男：你还在睡觉吗？/女：是，我想再睡一会儿。 = B | Kamu masih tidur? — Iya, aku mau tidur sebentar lagi. | Are you still asleep? — Yes, I want to sleep a bit longer.
-- 女：喂，你是谁？/男：我是李明。 = D | Halo, siapa ini? — Saya Li Ming. | Hello, who's this? — It's Li Ming.
-- 男：这是你们的老师吗？/女：是，她是我们的汉语老师。 = E | Ini guru kalian? — Ya, dia guru Mandarin kami. | Is this your teacher? — Yes, she's our Chinese teacher.
-- 女：你买了什么？/男：我买了很多东西。 = C | Kamu beli apa? — Aku beli banyak barang. | What did you buy? — I bought lots of things.
+- 女：你在做什么？/男：我在看电脑。 = A | Kamu sedang apa? — Aku sedang lihat komputer. | What are you doing? — I'm on the computer. | คุณทำอะไรอยู่ — ฉันกำลังเล่นคอมพิวเตอร์ | Bạn đang làm gì thế? — Tôi đang dùng máy tính.
+- 男：你还在睡觉吗？/女：是，我想再睡一会儿。 = B | Kamu masih tidur? — Iya, aku mau tidur sebentar lagi. | Are you still asleep? — Yes, I want to sleep a bit longer. | ยังนอนอยู่เหรอ — ใช่ ฉันอยากนอนต่ออีกหน่อย | Bạn vẫn đang ngủ à? — Ừ, tôi muốn ngủ thêm một lúc.
+- 女：喂，你是谁？/男：我是李明。 = D | Halo, siapa ini? — Saya Li Ming. | Hello, who's this? — It's Li Ming. | ฮัลโหล ใครคะ — ผมหลี่หมิงครับ | Alô, ai đấy ạ? — Tôi là Lý Minh.
+- 男：这是你们的老师吗？/女：是，她是我们的汉语老师。 = E | Ini guru kalian? — Ya, dia guru Mandarin kami. | Is this your teacher? — Yes, she's our Chinese teacher. | นี่คุณครูของคุณเหรอ — ใช่ เธอเป็นครูสอนภาษาจีนของเรา | Đây là cô giáo của bạn à? — Đúng, cô ấy là cô giáo tiếng Trung của chúng tôi.
+- 女：你买了什么？/男：我买了很多东西。 = C | Kamu beli apa? — Aku beli banyak barang. | What did you buy? — I bought lots of things. | คุณซื้ออะไรมา — ผมซื้อของมาเยอะเลย | Bạn mua gì thế? — Tôi mua nhiều thứ lắm.
 
 ## dq a1
 say: 我女儿今年六岁，她在学校学习，很喜欢她的老师。/问：女儿在哪儿学习？
 opt: 超市/医院/学校
 ans: C
-tr: Putriku tahun ini enam tahun, dia belajar di sekolah dan sangat suka gurunya. Di mana putrinya belajar? | My daughter is six; she studies at school and loves her teacher. Where does the daughter study?
+tr: Putriku tahun ini enam tahun, dia belajar di sekolah dan sangat suka gurunya. Di mana putrinya belajar? | My daughter is six; she studies at school and loves her teacher. Where does the daughter study? | ลูกสาวฉันอายุหกขวบ เธอเรียนที่โรงเรียนและรักคุณครูมาก ลูกสาวเรียนที่ไหน | Con gái tôi sáu tuổi, cháu học ở trường và rất quý cô giáo. Con gái học ở đâu?
 
 ## dq a2
 say: 我今天不去饭店吃饭，我想在家做饭。/问：他今天在哪儿吃饭？
 opt: 饭店/家里/朋友家
 ans: B
-tr: Hari ini aku tidak makan di restoran, aku mau masak di rumah. Hari ini dia makan di mana? | I'm not eating at a restaurant today; I want to cook at home. Where is he eating today?
+tr: Hari ini aku tidak makan di restoran, aku mau masak di rumah. Hari ini dia makan di mana? | I'm not eating at a restaurant today; I want to cook at home. Where is he eating today? | วันนี้ฉันไม่กินที่ร้านอาหาร ฉันอยากทำอาหารที่บ้าน วันนี้เขากินข้าวที่ไหน | Hôm nay tôi không ăn ở nhà hàng, tôi muốn nấu cơm ở nhà. Hôm nay người nói ăn ở đâu?
 
 ## dq a3
 say: 现在下午三点，我五点去看电影。/问：他几点去看电影？
 opt: 三点/五点/八点
 ans: B
-tr: Sekarang jam tiga sore, aku nonton film jam lima. Jam berapa dia nonton film? | It's 3 pm now; I'm going to the cinema at five. What time is he going to the cinema?
+tr: Sekarang jam tiga sore, aku nonton film jam lima. Jam berapa dia nonton film? | It's 3 pm now; I'm going to the cinema at five. What time is he going to the cinema? | ตอนนี้บ่ายสามโมง ฉันจะไปโรงหนังตอนห้าโมงเย็น เขาจะไปโรงหนังกี่โมง | Bây giờ là 3 giờ chiều, năm giờ tôi đi rạp chiếu phim. Mấy giờ người nói đi rạp chiếu phim?
 
 ## dq a4
 say: 这是我的朋友，她叫王丽，是医生。/问：王丽是做什么的？
 allow: 王丽
 opt: 老师/学生/医生
 ans: C
-tr: Ini temanku, namanya Wang Li, dia dokter. Wang Li bekerja sebagai apa? | This is my friend Wang Li; she's a doctor. What does Wang Li do?
+tr: Ini temanku, namanya Wang Li, dia dokter. Wang Li bekerja sebagai apa? | This is my friend Wang Li; she's a doctor. What does Wang Li do? | นี่คือหวังลี่ เพื่อนของฉัน เธอเป็นหมอ หวังลี่ทำงานอะไร | Đây là Vương Lệ, bạn tôi, cô ấy là bác sĩ. Vương Lệ làm nghề gì?
 
 ## dq a5
 say: 我家有四个人：爸爸、妈妈、哥哥和我。/问：他家有几个人？
 opt: 三个/四个/五个
 ans: B
-tr: Keluargaku ada empat orang: Ayah, Ibu, kakak laki-laki, dan aku. Ada berapa orang di keluarganya? | There are four of us: Dad, Mum, my brother and me. How many people are in his family?
+tr: Keluargaku ada empat orang: Ayah, Ibu, kakak laki-laki, dan aku. Ada berapa orang di keluarganya? | There are four of us: Dad, Mum, my brother and me. How many people are in his family? | บ้านเรามีสี่คน คือ พ่อ แม่ พี่ชาย และฉัน บ้านเขามีกี่คน | Nhà tôi có bốn người: bố, mẹ, anh trai và tôi. Nhà người nói có mấy người?
 
 ## picr a1
 img: A=cat B=airplane C=books D=cooked-rice E=hospital F=sun
-- 我们中午吃米饭。 = D | Siang ini kita makan nasi. | We're having rice for lunch.
-- 那个小猫很漂亮。 = A | Kucing kecil itu cantik sekali. | That kitten is very pretty.
-- 他是医生，在这儿工作。 = E | Dia dokter, bekerja di sini. | He's a doctor and works here.
-- 今天天气很好。 = F | Cuaca hari ini bagus. | The weather is nice today.
-- 我有很多书。 = C | Aku punya banyak buku. | I have a lot of books.
+- 我们中午吃米饭。 = D | Siang ini kita makan nasi. | We're having rice for lunch. | มื้อเที่ยงเรากินข้าวสวย | Bữa trưa chúng tôi ăn cơm.
+- 那个小猫很漂亮。 = A | Kucing kecil itu cantik sekali. | That kitten is very pretty. | ลูกแมวตัวนั้นสวยมาก | Chú mèo con kia rất đẹp.
+- 他是医生，在这儿工作。 = E | Dia dokter, bekerja di sini. | He's a doctor and works here. | เขาเป็นหมอ ทำงานอยู่ที่นี่ | Anh ấy là bác sĩ, làm việc ở đây.
+- 今天天气很好。 = F | Cuaca hari ini bagus. | The weather is nice today. | วันนี้อากาศดีมาก | Hôm nay thời tiết đẹp.
+- 我有很多书。 = C | Aku punya banyak buku. | I have a lot of books. | ฉันมีหนังสือเยอะมาก | Tôi có rất nhiều sách.
 
 ## pair a1
 opt: A=三点。/B=好的，谢谢。/C=在桌子上。/D=很好。/E=五十块。/F=我叫大卫。
 allow: 大卫
-- 你叫什么名字？ = F | Siapa namamu? | What's your name?
-- 我的杯子在哪儿？ = C | Gelasku di mana? | Where's my cup?
-- 这个多少钱？ = E | Ini berapa? | How much is this?
-- 现在几点？ = A | Sekarang jam berapa? | What time is it?
-- 你妈妈好吗？ = D | Ibumu baik-baik saja? | How is your mum?
+- 你叫什么名字？ = F | Siapa namamu? | What's your name? | คุณชื่ออะไร | Bạn tên là gì?
+- 我的杯子在哪儿？ = C | Gelasku di mana? | Where's my cup? | แก้วของฉันอยู่ที่ไหน | Cái cốc của tôi ở đâu?
+- 这个多少钱？ = E | Ini berapa? | How much is this? | อันนี้ราคาเท่าไร | Cái này bao nhiêu tiền?
+- 现在几点？ = A | Sekarang jam berapa? | What time is it? | ตอนนี้กี่โมง | Bây giờ là mấy giờ?
+- 你妈妈好吗？ = D | Ibumu baik-baik saja? | How is your mum? | คุณแม่ของคุณสบายดีไหม | Mẹ bạn có khỏe không?
 
 ## gap a1
 opt: A=叫/B=吃/C=会/D=在/E=是/F=开
-- 你（ ）什么名字？ = A | Siapa namamu? | What's your name?
-- 我（ ）说一点儿汉语。 = C | Aku bisa sedikit bahasa Mandarin. | I can speak a little Chinese.
-- 他（ ）医院工作。 = D | Dia bekerja di rumah sakit. | He works at a hospital.
-- 我爸爸（ ）车去工作。 = F | Ayahku menyetir ke tempat kerja. | My dad drives to work.
-- 中午你想（ ）什么？ = B | Siang ini mau makan apa? | What do you want for lunch?
+- 你（ ）什么名字？ = A | Siapa namamu? | What's your name? | คุณชื่ออะไร | Bạn tên là gì?
+- 我（ ）说一点儿汉语。 = C | Aku bisa sedikit bahasa Mandarin. | I can speak a little Chinese. | ฉันพูดภาษาจีนได้นิดหน่อย | Tôi biết nói một chút tiếng Trung.
+- 他（ ）医院工作。 = D | Dia bekerja di rumah sakit. | He works at a hospital. | เขาทำงานที่โรงพยาบาล | Anh ấy làm việc ở bệnh viện.
+- 我爸爸（ ）车去工作。 = F | Ayahku menyetir ke tempat kerja. | My dad drives to work. | พ่อฉันขับรถไปทำงาน | Bố tôi lái xe đi làm.
+- 中午你想（ ）什么？ = B | Siang ini mau makan apa? | What do you want for lunch? | มื้อเที่ยงอยากกินอะไร | Bữa trưa bạn muốn ăn gì?
 
 ## rq a1
 text: 你好！明天几点去看电影？请给我打电话。
 ask: 说话人想知道什么？
 opt: 时间/名字/电话
 ans: A
-tr: Halo! Besok jam berapa nonton filmnya? Tolong telepon aku. | Hi! What time are we seeing the film tomorrow? Please call me.
+tr: Halo! Besok jam berapa nonton filmnya? Tolong telepon aku. | Hi! What time are we seeing the film tomorrow? Please call me. | สวัสดี พรุ่งนี้เราดูหนังกันกี่โมง โทรหาฉันหน่อยนะ | Chào bạn! Ngày mai mấy giờ chúng ta xem phim? Gọi điện cho tôi nhé.
 
 ## rq a2
 text: 我想买这个杯子，多少钱？
 ask: 说话人想知道什么？
 opt: 名字/钱/时间
 ans: B
-tr: Aku mau beli gelas ini, harganya berapa? | I'd like to buy this cup. How much is it?
+tr: Aku mau beli gelas ini, harganya berapa? | I'd like to buy this cup. How much is it? | ฉันอยากซื้อแก้วใบนี้ ราคาเท่าไร | Tôi muốn mua cái cốc này. Bao nhiêu tiền vậy?
 
 ## rq a3
 text: 你好，我是新来的学生，请问我的老师叫什么名字？
 ask: 说话人想知道什么？
 opt: 学校/时间/名字
 ans: C
-tr: Halo, saya murid baru. Boleh tahu nama guru saya? | Hello, I'm a new student. Could you tell me my teacher's name?
+tr: Halo, saya murid baru. Boleh tahu nama guru saya? | Hello, I'm a new student. Could you tell me my teacher's name? | สวัสดี ฉันเป็นนักเรียนใหม่ ขอถามหน่อยว่าครูของฉันชื่ออะไร | Chào bạn, tôi là học sinh mới. Cho tôi hỏi thầy cô của tôi tên là gì?
 
 ## rq a4
 text: 我想去医院，坐哪个车？
 ask: 说话人想知道什么？
 opt: 坐什么车/吃什么/几点
 ans: A
-tr: Aku mau ke rumah sakit, naik kendaraan yang mana? | I want to go to the hospital. Which bus should I take?
+tr: Aku mau ke rumah sakit, naik kendaraan yang mana? | I want to go to the hospital. Which bus should I take? | ฉันอยากไปโรงพยาบาล ต้องนั่งรถสายไหน | Tôi muốn đến bệnh viện. Tôi nên đi xe nào?
 
 ## rq a5
 text: 明天是星期几？我想和你去商店。
 ask: 说话人想知道什么？
 opt: 星期几/几点/多少钱
 ans: A
-tr: Besok hari apa? Aku mau ke toko bersamamu. | What day is it tomorrow? I want to go to the shop with you.
+tr: Besok hari apa? Aku mau ke toko bersamamu. | What day is it tomorrow? I want to go to the shop with you. | พรุ่งนี้วันอะไร ฉันอยากไปร้านค้ากับคุณ | Ngày mai là thứ mấy? Tôi muốn đi cửa hàng với bạn.
 
 # Paper B
 
@@ -171,158 +171,158 @@ tr: Besok hari apa? Aku mau ke toko bersamamu. | What day is it tomorrow? I want
 say: 他在看书。
 img: A=read-man B=computer-man C=man-running
 ans: A
-tr: Dia sedang membaca buku. | He's reading a book.
+tr: Dia sedang membaca buku. | He's reading a book. | เขากำลังอ่านหนังสือ | Anh ấy đang đọc sách.
 
 ## pq b2
 say: 我的狗很小。
 img: A=cat B=dog C=fish
 ans: B
-tr: Anjingku kecil. | My dog is small.
+tr: Anjingku kecil. | My dog is small. | หมาของฉันตัวเล็กมาก | Con chó của tôi rất nhỏ.
 
 ## pq b3
 say: 我们坐出租车去吧。
 img: A=bus B=airplane C=taxi
 ans: C
-tr: Kita naik taksi saja. | Let's take a taxi.
+tr: Kita naik taksi saja. | Let's take a taxi. | เรานั่งแท็กซี่กันเถอะ | Chúng ta đi taxi nhé.
 
 ## pq b4
 say: 他喜欢吃米饭。
 img: A=cooked-rice B=bread C=red-apple
 ans: A
-tr: Dia suka makan nasi. | He likes eating rice.
+tr: Dia suka makan nasi. | He likes eating rice. | เขาชอบกินข้าวสวย | Anh ấy thích ăn cơm.
 
 ## pq b5
 say: 这个椅子很漂亮。
 img: A=books B=chair C=desktop-computer
 ans: B
-tr: Kursi ini cantik. | This chair is pretty.
+tr: Kursi ini cantik. | This chair is pretty. | เก้าอี้ตัวนี้สวยมาก | Cái ghế này rất đẹp.
 
 ## pq2 b1
 say: 你喜欢喝什么？
 img: A=cooked-rice B=bread C=teacup-without-handle
 ans: C
-tr: Kamu suka minum apa? | What do you like to drink?
+tr: Kamu suka minum apa? | What do you like to drink? | คุณชอบดื่มอะไร | Bạn thích uống gì?
 
 ## pq2 b2
 say: 你家有小狗吗？
 img: A=dog B=baby C=house
 ans: A
-tr: Di rumahmu ada anjing kecil? | Do you have a puppy at home?
+tr: Di rumahmu ada anjing kecil? | Do you have a puppy at home? | ที่บ้านคุณมีลูกหมาไหม | Nhà bạn có chó con không?
 
 ## pq2 b3
 say: 你明天去哪儿？
 img: A=calendar B=bus C=school
 ans: C
-tr: Besok kamu ke mana? | Where are you going tomorrow?
+tr: Besok kamu ke mana? | Where are you going tomorrow? | พรุ่งนี้คุณจะไปไหน | Ngày mai bạn đi đâu?
 
 ## pq2 b4
 say: 今天天气怎么样？
 img: A=watch B=tear-off-calendar C=cloud-with-rain
 ans: C
-tr: Cuaca hari ini bagaimana? | What's the weather like today?
+tr: Cuaca hari ini bagaimana? | What's the weather like today? | วันนี้อากาศเป็นอย่างไร | Hôm nay thời tiết thế nào?
 
 ## pq2 b5
 say: 你想买什么？
 img: A=shopping-cart B=coin C=red-apple
 ans: C
-tr: Kamu mau beli apa? | What do you want to buy?
+tr: Kamu mau beli apa? | What do you want to buy? | คุณอยากซื้ออะไร | Bạn muốn mua gì?
 
 ## pic b1
 img: A=taxi B=teacup-without-handle C=dog D=books E=hospital F=airplane
-- 男：你怎么去学校？/女：我坐出租车去。 = A | Ke sekolah naik apa? — Aku naik taksi. | How are you getting to school? — By taxi.
-- 女：请喝茶。/男：谢谢！ = B | Silakan minum teh. — Terima kasih! | Have some tea. — Thank you!
-- 男：这是你的狗吗？/女：是，它很小。 = C | Ini anjingmu? — Ya, dia kecil. | Is this your dog? — Yes, it's very small.
-- 女：你看什么书呢？/男：我看汉语书。 = D | Kamu baca buku apa? — Aku baca buku bahasa Mandarin. | What are you reading? — A Chinese book.
-- 男：你妈妈在哪儿工作？/女：她在医院工作。 = E | Ibumu bekerja di mana? — Dia bekerja di rumah sakit. | Where does your mum work? — At a hospital.
+- 男：你怎么去学校？/女：我坐出租车去。 = A | Ke sekolah naik apa? — Aku naik taksi. | How are you getting to school? — By taxi. | คุณไปโรงเรียนอย่างไร — นั่งแท็กซี่ไป | Bạn đến trường bằng gì? — Tôi đi taxi.
+- 女：请喝茶。/男：谢谢！ = B | Silakan minum teh. — Terima kasih! | Have some tea. — Thank you! | เชิญดื่มชาค่ะ — ขอบคุณครับ | Mời bạn uống trà. — Cảm ơn!
+- 男：这是你的狗吗？/女：是，它很小。 = C | Ini anjingmu? — Ya, dia kecil. | Is this your dog? — Yes, it's very small. | นี่หมาของคุณเหรอ — ใช่ ตัวเล็กมาก | Đây là chó của bạn à? — Đúng, nó rất nhỏ.
+- 女：你看什么书呢？/男：我看汉语书。 = D | Kamu baca buku apa? — Aku baca buku bahasa Mandarin. | What are you reading? — A Chinese book. | คุณอ่านหนังสืออะไรอยู่ — หนังสือภาษาจีน | Bạn đang đọc sách gì? — Sách tiếng Trung.
+- 男：你妈妈在哪儿工作？/女：她在医院工作。 = E | Ibumu bekerja di mana? — Dia bekerja di rumah sakit. | Where does your mum work? — At a hospital. | คุณแม่ของคุณทำงานที่ไหน — ที่โรงพยาบาล | Mẹ bạn làm việc ở đâu? — Ở bệnh viện.
 
 ## dq b1
 say: 我在商店买了一个杯子，八块钱。/问：杯子多少钱？
 opt: 八块/十块/十八块
 ans: A
-tr: Aku beli gelas di toko, delapan yuan. Gelas itu berapa harganya? | I bought a cup at the shop for eight yuan. How much was the cup?
+tr: Aku beli gelas di toko, delapan yuan. Gelas itu berapa harganya? | I bought a cup at the shop for eight yuan. How much was the cup? | ฉันซื้อแก้วใบหนึ่งที่ร้าน ราคาแปดหยวน แก้วราคาเท่าไร | Tôi mua một cái cốc ở cửa hàng, giá tám tệ. Cái cốc bao nhiêu tiền?
 
 ## dq b2
 say: 明天是星期六，我和朋友去看电影。/问：明天星期几？
 opt: 星期五/星期六/星期天
 ans: B
-tr: Besok hari Sabtu, aku nonton film dengan teman. Besok hari apa? | Tomorrow is Saturday; I'm going to the cinema with a friend. What day is it tomorrow?
+tr: Besok hari Sabtu, aku nonton film dengan teman. Besok hari apa? | Tomorrow is Saturday; I'm going to the cinema with a friend. What day is it tomorrow? | พรุ่งนี้วันเสาร์ ฉันจะไปโรงหนังกับเพื่อน พรุ่งนี้วันอะไร | Ngày mai là thứ Bảy, tôi đi rạp chiếu phim với bạn. Ngày mai là thứ mấy?
 
 ## dq b3
 say: 我爸爸是老师，他在大学工作。/问：爸爸在哪儿工作？
 opt: 医院/大学/饭店
 ans: B
-tr: Ayahku guru, dia bekerja di universitas. Ayah bekerja di mana? | My dad is a teacher at a university. Where does Dad work?
+tr: Ayahku guru, dia bekerja di universitas. Ayah bekerja di mana? | My dad is a teacher at a university. Where does Dad work? | พ่อฉันเป็นอาจารย์มหาวิทยาลัย พ่อทำงานที่ไหน | Bố tôi là giảng viên ở trường đại học. Bố làm việc ở đâu?
 
 ## dq b4
 say: 今天很冷，下雪了，我在家看书。/问：今天天气怎么样？
 opt: 很热/下雪了/下雨了
 ans: B
-tr: Hari ini dingin sekali, turun salju, aku membaca buku di rumah. Cuaca hari ini bagaimana? | It's cold today and snowing; I'm reading at home. What's the weather like today?
+tr: Hari ini dingin sekali, turun salju, aku membaca buku di rumah. Cuaca hari ini bagaimana? | It's cold today and snowing; I'm reading at home. What's the weather like today? | วันนี้หนาวมาก หิมะตกด้วย ฉันอ่านหนังสืออยู่ที่บ้าน วันนี้อากาศเป็นอย่างไร | Hôm nay trời lạnh, lại có tuyết rơi, tôi đọc sách ở nhà. Hôm nay thời tiết thế nào?
 
 ## dq b5
 say: 我的同学是中国人，她很喜欢看书。/问：同学喜欢做什么？
 opt: 看书/看电影/喝茶
 ans: A
-tr: Teman sekelasku orang Tiongkok, dia suka sekali membaca buku. Teman sekelas itu suka melakukan apa? | My classmate is Chinese and loves reading. What does the classmate like doing?
+tr: Teman sekelasku orang Tiongkok, dia suka sekali membaca buku. Teman sekelas itu suka melakukan apa? | My classmate is Chinese and loves reading. What does the classmate like doing? | เพื่อนร่วมชั้นของฉันเป็นคนจีน ชอบอ่านหนังสือมาก เพื่อนคนนี้ชอบทำอะไร | Bạn học của tôi là người Trung Quốc, rất thích đọc sách. Bạn ấy thích làm gì?
 
 ## picr b1
 img: A=dog B=cloud-with-rain C=taxi D=tea-woman E=school F=desktop-computer
-- 下雨了，我们不去了。 = B | Hujan, kita tidak jadi pergi. | It's raining, we won't go.
-- 我儿子在学校学习。 = E | Anakku belajar di sekolah. | My son studies at school.
-- 这个电脑是新的。 = F | Komputer ini baru. | This computer is new.
-- 她喜欢喝茶。 = D | Dia suka minum teh. | She likes drinking tea.
-- 我们坐出租车回家。 = C | Kita pulang naik taksi. | We're taking a taxi home.
+- 下雨了，我们不去了。 = B | Hujan, kita tidak jadi pergi. | It's raining, we won't go. | ฝนตก เราไม่ไปแล้ว | Trời mưa rồi, chúng tôi không đi nữa.
+- 我儿子在学校学习。 = E | Anakku belajar di sekolah. | My son studies at school. | ลูกชายฉันเรียนอยู่ที่โรงเรียน | Con trai tôi học ở trường.
+- 这个电脑是新的。 = F | Komputer ini baru. | This computer is new. | คอมพิวเตอร์เครื่องนี้ใหม่ | Cái máy tính này mới.
+- 她喜欢喝茶。 = D | Dia suka minum teh. | She likes drinking tea. | เธอชอบดื่มชา | Cô ấy thích uống trà.
+- 我们坐出租车回家。 = C | Kita pulang naik taksi. | We're taking a taxi home. | เรานั่งแท็กซี่กลับบ้าน | Chúng tôi đi taxi về nhà.
 
 ## pair b1
 opt: A=我是学生。/B=不客气。/C=明天。/D=我想喝水。/E=四个。/F=没关系。
-- 谢谢你！ = B | Terima kasih! | Thank you!
-- 对不起。 = F | Maaf. | Sorry.
-- 你是做什么的？ = A | Kamu bekerja sebagai apa? | What do you do?
-- 你想喝什么？ = D | Kamu mau minum apa? | What would you like to drink?
-- 你什么时候去北京？ = C | Kapan kamu ke Beijing? | When are you going to Beijing?
+- 谢谢你！ = B | Terima kasih! | Thank you! | ขอบคุณ | Cảm ơn bạn!
+- 对不起。 = F | Maaf. | Sorry. | ขอโทษ | Xin lỗi.
+- 你是做什么的？ = A | Kamu bekerja sebagai apa? | What do you do? | คุณทำงานอะไร | Bạn làm nghề gì?
+- 你想喝什么？ = D | Kamu mau minum apa? | What would you like to drink? | คุณอยากดื่มอะไร | Bạn muốn uống gì?
+- 你什么时候去北京？ = C | Kapan kamu ke Beijing? | When are you going to Beijing? | คุณจะไปปักกิ่งเมื่อไร | Khi nào bạn đi Bắc Kinh?
 
 ## gap b1
 opt: A=几/B=去/C=很/D=没有/E=和/F=看
-- 我明天（ ）北京。 = B | Besok aku ke Beijing. | I'm going to Beijing tomorrow.
-- 今天天气（ ）好。 = C | Cuaca hari ini bagus sekali. | The weather is very nice today.
-- 你家有（ ）口人？ = A | Keluargamu ada berapa orang? | How many people are in your family?
-- 我和妈妈在家（ ）电视。 = F | Aku menonton TV bersama Ibu. | I watch TV with my mum.
-- 我（ ）钱了。 = D | Aku tidak punya uang lagi. | I've run out of money.
+- 我明天（ ）北京。 = B | Besok aku ke Beijing. | I'm going to Beijing tomorrow. | พรุ่งนี้ฉันจะไปปักกิ่ง | Ngày mai tôi đi Bắc Kinh.
+- 今天天气（ ）好。 = C | Cuaca hari ini bagus sekali. | The weather is very nice today. | วันนี้อากาศดีมาก | Hôm nay thời tiết rất đẹp.
+- 你家有（ ）口人？ = A | Keluargamu ada berapa orang? | How many people are in your family? | บ้านคุณมีกี่คน | Nhà bạn có mấy người?
+- 我和妈妈在家（ ）电视。 = F | Aku menonton TV bersama Ibu. | I watch TV with my mum. | ฉันดูทีวีกับแม่ | Tôi xem tivi với mẹ.
+- 我（ ）钱了。 = D | Aku tidak punya uang lagi. | I've run out of money. | ฉันไม่มีเงินแล้ว | Tôi hết tiền rồi.
 
 ## rq b1
 text: 我想吃中国菜，这儿哪个饭店好？
 ask: 说话人想知道什么？
 opt: 饭店/学校/医院
 ans: A
-tr: Aku mau makan masakan Tiongkok, restoran mana yang bagus di sini? | I'd like Chinese food. Which restaurant here is good?
+tr: Aku mau makan masakan Tiongkok, restoran mana yang bagus di sini? | I'd like Chinese food. Which restaurant here is good? | ฉันอยากกินอาหารจีน ที่นี่ร้านไหนอร่อย | Tôi muốn ăn món Trung Quốc. Ở đây nhà hàng nào ngon?
 
 ## rq b2
 text: 你的电话是多少？我明天给你打电话。
 ask: 说话人想知道什么？
 opt: 名字/电话/时间
 ans: B
-tr: Nomor teleponmu berapa? Besok aku telepon. | What's your number? I'll call you tomorrow.
+tr: Nomor teleponmu berapa? Besok aku telepon. | What's your number? I'll call you tomorrow. | เบอร์โทรของคุณเบอร์อะไร พรุ่งนี้ฉันจะโทรหา | Số điện thoại của bạn là gì? Ngày mai tôi gọi cho bạn.
 
 ## rq b3
 text: 我们几点去吃饭？我想吃米饭。
 ask: 说话人想知道什么？
 opt: 吃什么/几点/在哪儿
 ans: B
-tr: Kita makan jam berapa? Aku mau makan nasi. | What time are we eating? I'd like some rice.
+tr: Kita makan jam berapa? Aku mau makan nasi. | What time are we eating? I'd like some rice. | เรากินข้าวกันกี่โมง ฉันอยากกินข้าวสวย | Mấy giờ chúng ta ăn? Tôi muốn ăn cơm.
 
 ## rq b4
 text: 你好，请问，这儿有没有大一点儿的衣服？
 ask: 说话人想知道什么？
 opt: 有没有大衣服/衣服多少钱/衣服是谁的
 ans: A
-tr: Halo, permisi, di sini ada baju yang lebih besar? | Hello, excuse me, do you have bigger clothes?
+tr: Halo, permisi, di sini ada baju yang lebih besar? | Hello, excuse me, do you have bigger clothes? | สวัสดี ขอถามหน่อย มีเสื้อผ้าตัวใหญ่กว่านี้ไหม | Xin chào, cho tôi hỏi có bộ quần áo nào lớn hơn không?
 
 ## rq b5
 text: 你女儿几岁了？她上学了吗？
 ask: 说话人想知道什么？
 opt: 女儿的名字/女儿几岁/女儿在哪儿
 ans: B
-tr: Putrimu umur berapa? Sudah sekolah? | How old is your daughter? Does she go to school yet?
+tr: Putrimu umur berapa? Sudah sekolah? | How old is your daughter? Does she go to school yet? | ลูกสาวคุณอายุเท่าไร เข้าโรงเรียนหรือยัง | Con gái bạn mấy tuổi rồi? Cháu đã đi học chưa?
 
 # Paper C
 
@@ -330,159 +330,159 @@ tr: Putrimu umur berapa? Sudah sekolah? | How old is your daughter? Does she go 
 say: 我们去医院吧。
 img: A=hospital B=school C=shopping-cart
 ans: A
-tr: Ayo ke rumah sakit. | Let's go to the hospital.
+tr: Ayo ke rumah sakit. | Let's go to the hospital. | เราไปโรงพยาบาลกันเถอะ | Chúng ta đi bệnh viện nhé.
 
 ## pq c2
 say: 他在开车。
 img: A=bicycle B=automobile C=airplane
 ans: B
-tr: Dia sedang menyetir. | He's driving.
+tr: Dia sedang menyetir. | He's driving. | เขากำลังขับรถ | Anh ấy đang lái xe.
 
 ## pq c3
 say: 天气很热。
 img: A=cloud-with-snow B=cloud-with-rain C=sun
 ans: C
-tr: Cuacanya panas sekali. | It's very hot.
+tr: Cuacanya panas sekali. | It's very hot. | ร้อนมาก | Trời rất nóng.
 
 ## pq c4
 say: 我想喝一杯水。
 img: A=water-glass B=cooked-rice C=bread
 ans: A
-tr: Aku mau minum segelas air. | I'd like a glass of water.
+tr: Aku mau minum segelas air. | I'd like a glass of water. | ฉันอยากดื่มน้ำสักแก้ว | Tôi muốn một cốc nước.
 
 ## pq c5
 say: 她在打电话。
 img: A=tea-woman B=call-woman C=woman-cook
 ans: B
-tr: Dia sedang menelepon. | She's on the phone.
+tr: Dia sedang menelepon. | She's on the phone. | เธอกำลังคุยโทรศัพท์ | Cô ấy đang gọi điện thoại.
 
 ## pq2 c1
 say: 你的儿子在做什么？
 img: A=boy B=chair C=man-swimming
 ans: C
-tr: Putramu sedang apa? | What's your son doing?
+tr: Putramu sedang apa? | What's your son doing? | ลูกชายคุณกำลังทำอะไร | Con trai bạn đang làm gì?
 
 ## pq2 c2
 say: 你几点起床？
 img: A=alarm-clock B=bed C=calendar
 ans: A
-tr: Kamu bangun jam berapa? | What time do you get up?
+tr: Kamu bangun jam berapa? | What time do you get up? | คุณตื่นนอนกี่โมง | Bạn dậy lúc mấy giờ?
 
 ## pq2 c3
 say: 你在哪儿买的东西？
 img: A=shopping-bags B=coin C=department-store
 ans: C
-tr: Kamu belanja di mana? | Where did you buy these things?
+tr: Kamu belanja di mana? | Where did you buy these things? | ของพวกนี้คุณซื้อที่ไหน | Bạn mua những thứ này ở đâu?
 
 ## pq2 c4
 say: 他是做什么的？
 img: A=books B=school C=man-teacher
 ans: C
-tr: Dia bekerja sebagai apa? | What does he do?
+tr: Dia bekerja sebagai apa? | What does he do? | เขาทำงานอะไร | Anh ấy làm nghề gì?
 
 ## pq2 c5
 say: 你喜欢什么水果？
 img: A=banana B=bread C=cooked-rice
 ans: A
-tr: Kamu suka buah apa? | What fruit do you like?
+tr: Kamu suka buah apa? | What fruit do you like? | คุณชอบกินผลไม้อะไร | Bạn thích ăn quả gì?
 
 ## pic c1
 img: A=red-apple B=school C=automobile D=television E=cooked-rice F=cat
-- 女：这些苹果多少钱？/男：十块。 = A | Apel-apel ini berapa? — Sepuluh yuan. | How much are these apples? — Ten yuan.
-- 男：你在哪个学校学习？/女：北京大学。 = B | Kamu sekolah di mana? — Universitas Peking. | Which school do you study at? — Peking University.
-- 女：我们怎么去？/男：我开车去。 = C | Kita naik apa? — Aku yang menyetir. | How are we getting there? — I'll drive.
-- 男：你在做什么？/女：我在看电视。 = D | Kamu sedang apa? — Aku sedang nonton TV. | What are you doing? — Watching TV.
-- 女：你想吃米饭吗？/男：好，我想吃一点儿。 = E | Kamu mau makan nasi? — Mau, sedikit saja. | Do you want some rice? — Yes, a little.
+- 女：这些苹果多少钱？/男：十块。 = A | Apel-apel ini berapa? — Sepuluh yuan. | How much are these apples? — Ten yuan. | แอปเปิลพวกนี้ราคาเท่าไร — สิบหยวน | Chỗ táo này bao nhiêu tiền? — Mười tệ.
+- 男：你在哪个学校学习？/女：北京大学。 = B | Kamu sekolah di mana? — Universitas Peking. | Which school do you study at? — Peking University. | คุณเรียนที่ไหน — มหาวิทยาลัยปักกิ่ง | Bạn học trường nào? — Đại học Bắc Kinh.
+- 女：我们怎么去？/男：我开车去。 = C | Kita naik apa? — Aku yang menyetir. | How are we getting there? — I'll drive. | เราไปกันอย่างไร — ผมขับรถไป | Chúng ta đi bằng gì? — Tôi lái xe.
+- 男：你在做什么？/女：我在看电视。 = D | Kamu sedang apa? — Aku sedang nonton TV. | What are you doing? — Watching TV. | คุณทำอะไรอยู่ — ดูทีวี | Bạn đang làm gì thế? — Tôi đang xem tivi.
+- 女：你想吃米饭吗？/男：好，我想吃一点儿。 = E | Kamu mau makan nasi? — Mau, sedikit saja. | Do you want some rice? — Yes, a little. | กินข้าวสวยไหม — กินหน่อยก็ได้ | Bạn ăn cơm không? — Có, một ít thôi.
 
 ## dq c1
 say: 我九月去中国学习汉语，我的朋友也去。/问：他几月去中国？
 opt: 八月/九月/十月
 ans: B
-tr: Bulan September aku ke Tiongkok belajar bahasa Mandarin, temanku juga ikut. Bulan apa dia ke Tiongkok? | In September I'm going to China to study Chinese, and my friend is going too. Which month is he going to China?
+tr: Bulan September aku ke Tiongkok belajar bahasa Mandarin, temanku juga ikut. Bulan apa dia ke Tiongkok? | In September I'm going to China to study Chinese, and my friend is going too. Which month is he going to China? | เดือนกันยายนฉันจะไปเรียนภาษาจีนที่ประเทศจีน เพื่อนฉันก็ไปด้วย เขาจะไปจีนเดือนอะไร | Tháng Chín tôi sang Trung Quốc học tiếng Trung, bạn tôi cũng đi. Tháng mấy người nói đi Trung Quốc?
 
 ## dq c2
 say: 我不喜欢喝茶，我喜欢喝水。/问：他喜欢喝什么？
 opt: 茶/水/牛奶
 ans: B
-tr: Aku tidak suka minum teh, aku suka minum air putih. Dia suka minum apa? | I don't like tea; I like water. What does he like to drink?
+tr: Aku tidak suka minum teh, aku suka minum air putih. Dia suka minum apa? | I don't like tea; I like water. What does he like to drink? | ฉันไม่ชอบดื่มชา ฉันชอบดื่มน้ำ เขาชอบดื่มอะไร | Tôi không thích uống trà, tôi thích uống nước. Người nói thích uống gì?
 
 ## dq c3
 say: 我的书在桌子上，我的电脑在椅子上。/问：书在哪儿？
 opt: 桌子上/椅子上/电脑上
 ans: A
-tr: Bukuku di atas meja, komputerku di atas kursi. Bukunya di mana? | My book is on the table and my computer is on the chair. Where is the book?
+tr: Bukuku di atas meja, komputerku di atas kursi. Bukunya di mana? | My book is on the table and my computer is on the chair. Where is the book? | หนังสือของฉันอยู่บนโต๊ะ คอมพิวเตอร์อยู่บนเก้าอี้ หนังสืออยู่ที่ไหน | Sách của tôi ở trên bàn, máy tính của tôi ở trên ghế. Quyển sách ở đâu?
 
 ## dq c4
 say: 今天是三月十号，星期一。我星期三去北京。/问：他几号去北京？
 opt: 十号/十一号/十二号
 ans: C
-tr: Hari ini tanggal 10 Maret, hari Senin. Aku ke Beijing hari Rabu. Tanggal berapa dia ke Beijing? | Today is Monday 10 March. I'm going to Beijing on Wednesday. On what date is he going to Beijing?
+tr: Hari ini tanggal 10 Maret, hari Senin. Aku ke Beijing hari Rabu. Tanggal berapa dia ke Beijing? | Today is Monday 10 March. I'm going to Beijing on Wednesday. On what date is he going to Beijing? | วันนี้วันจันทร์ที่ 10 มีนาคม ฉันจะไปปักกิ่งวันพุธ เขาจะไปปักกิ่งวันที่เท่าไร | Hôm nay là thứ Hai, ngày 10 tháng 3. Thứ Tư tôi đi Bắc Kinh. Người nói đi Bắc Kinh ngày mấy?
 
 ## dq c5
 say: 我叫张明，在这个饭店工作。/问：张明在哪儿工作？
 allow: 张明
 opt: 学校/医院/饭店
 ans: C
-tr: Nama saya Zhang Ming, saya bekerja di restoran ini. Zhang Ming bekerja di mana? | I'm Zhang Ming and I work at this restaurant. Where does Zhang Ming work?
+tr: Nama saya Zhang Ming, saya bekerja di restoran ini. Zhang Ming bekerja di mana? | I'm Zhang Ming and I work at this restaurant. Where does Zhang Ming work? | ฉันชื่อจางหมิง ทำงานที่ร้านอาหารนี้ จางหมิงทำงานที่ไหน | Tôi là Trương Minh, tôi làm việc ở nhà hàng này. Trương Minh làm việc ở đâu?
 
 ## picr c1
 img: A=bus B=call-man C=alarm-clock D=shopping-cart E=red-apple F=teacher
-- 现在七点了，起床吧。 = C | Sudah jam tujuh, bangun. | It's seven o'clock, time to get up.
-- 她是我们的老师。 = F | Dia guru kami. | She's our teacher.
-- 我喜欢吃苹果。 = E | Aku suka makan apel. | I like apples.
-- 我们去商店买东西吧。 = D | Ayo ke toko belanja. | Let's go shopping.
-- 他在打电话。 = B | Dia sedang menelepon. | He's on the phone.
+- 现在七点了，起床吧。 = C | Sudah jam tujuh, bangun. | It's seven o'clock, time to get up. | เจ็ดโมงแล้ว ตื่นได้แล้ว | Bảy giờ rồi, dậy thôi.
+- 她是我们的老师。 = F | Dia guru kami. | She's our teacher. | เธอเป็นคุณครูของเรา | Cô ấy là cô giáo của chúng tôi.
+- 我喜欢吃苹果。 = E | Aku suka makan apel. | I like apples. | ฉันชอบกินแอปเปิล | Tôi thích ăn táo.
+- 我们去商店买东西吧。 = D | Ayo ke toko belanja. | Let's go shopping. | เราไปซื้อของกันเถอะ | Chúng ta đi mua sắm nhé.
+- 他在打电话。 = B | Dia sedang menelepon. | He's on the phone. | เขากำลังคุยโทรศัพท์ | Anh ấy đang gọi điện thoại.
 
 ## pair c1
 opt: A=在家里。/B=他是我哥哥。/C=是，我是中国人。/D=星期一。/E=我想去。/F=六点。
-- 你是中国人吗？ = C | Kamu orang Tiongkok? | Are you Chinese?
-- 他是谁？ = B | Dia siapa? | Who is he?
-- 你妈妈在哪儿？ = A | Ibumu di mana? | Where's your mum?
-- 我们去看电影，好吗？ = E | Kita nonton film, mau? | Shall we go to the cinema?
-- 你们几点吃晚饭？ = F | Kalian makan malam jam berapa? | What time do you have dinner?
+- 你是中国人吗？ = C | Kamu orang Tiongkok? | Are you Chinese? | คุณเป็นคนจีนใช่ไหม | Bạn là người Trung Quốc à?
+- 他是谁？ = B | Dia siapa? | Who is he? | เขาคือใคร | Anh ấy là ai?
+- 你妈妈在哪儿？ = A | Ibumu di mana? | Where's your mum? | แม่คุณอยู่ที่ไหน | Mẹ bạn ở đâu?
+- 我们去看电影，好吗？ = E | Kita nonton film, mau? | Shall we go to the cinema? | เราไปโรงหนังกันไหม | Chúng ta đi rạp chiếu phim nhé?
+- 你们几点吃晚饭？ = F | Kalian makan malam jam berapa? | What time do you have dinner? | คุณกินข้าวเย็นกี่โมง | Mấy giờ bạn ăn tối?
 
 ## gap c1
 opt: A=怎么/B=喜欢/C=住/D=都/E=了/F=个
-- 我很（ ）我的学校。 = B | Aku sangat suka sekolahku. | I really like my school.
-- 他们（ ）是我的朋友。 = D | Mereka semua temanku. | They're all my friends.
-- 你（ ）在哪儿？ = C | Kamu tinggal di mana? | Where do you live?
-- 这个字（ ）读？ = A | Huruf ini dibaca bagaimana? | How do you read this character?
-- 我买（ ）三本书。 = E | Aku sudah beli tiga buku. | I bought three books.
+- 我很（ ）我的学校。 = B | Aku sangat suka sekolahku. | I really like my school. | ฉันชอบโรงเรียนของฉันมาก | Tôi rất thích trường của mình.
+- 他们（ ）是我的朋友。 = D | Mereka semua temanku. | They're all my friends. | พวกเขาเป็นเพื่อนของฉันทั้งหมด | Họ đều là bạn của tôi.
+- 你（ ）在哪儿？ = C | Kamu tinggal di mana? | Where do you live? | บ้านคุณอยู่ที่ไหน | Bạn sống ở đâu?
+- 这个字（ ）读？ = A | Huruf ini dibaca bagaimana? | How do you read this character? | ตัวอักษรนี้อ่านว่าอะไร | Chữ này đọc thế nào?
+- 我买（ ）三本书。 = E | Aku sudah beli tiga buku. | I bought three books. | ฉันซื้อหนังสือสามเล่ม | Tôi mua ba quyển sách.
 
 ## rq c1
 text: 你好，请问医院在哪儿？我想去看医生。
 ask: 说话人想知道什么？
 opt: 在哪儿/几点/多少钱
 ans: A
-tr: Halo, permisi, rumah sakit di mana? Aku mau ke dokter. | Hello, excuse me, where is the hospital? I want to see a doctor.
+tr: Halo, permisi, rumah sakit di mana? Aku mau ke dokter. | Hello, excuse me, where is the hospital? I want to see a doctor. | สวัสดี ขอถามหน่อย โรงพยาบาลอยู่ที่ไหน ฉันอยากหาหมอ | Xin chào, cho tôi hỏi bệnh viện ở đâu? Tôi muốn khám bệnh.
 
 ## rq c2
 text: 你会做中国菜吗？我想和你学。
 ask: 说话人想知道什么？
 opt: 会不会做中国菜/喜不喜欢中国菜/在哪儿吃饭
 ans: A
-tr: Kamu bisa masak masakan Tiongkok? Aku mau belajar darimu. | Can you cook Chinese food? I'd like to learn from you.
+tr: Kamu bisa masak masakan Tiongkok? Aku mau belajar darimu. | Can you cook Chinese food? I'd like to learn from you. | คุณทำอาหารจีนเป็นไหม ฉันอยากเรียนกับคุณ | Bạn biết nấu món Trung Quốc không? Tôi muốn học bạn.
 
 ## rq c3
 text: 那个人是谁？他是不是你们的老师？
 ask: 说话人想知道什么？
 opt: 时间/那个人是谁/学校在哪儿
 ans: B
-tr: Orang itu siapa? Apakah dia guru kalian? | Who's that? Is he your teacher?
+tr: Orang itu siapa? Apakah dia guru kalian? | Who's that? Is he your teacher? | คนนั้นใคร เป็นคุณครูของคุณหรือเปล่า | Kia là ai? Là thầy giáo của bạn à?
 
 ## rq c4
 text: 明天天气怎么样？会不会下雨？
 ask: 说话人想知道什么？
 opt: 天气/时间/名字
 ans: A
-tr: Besok cuacanya bagaimana? Akan hujan tidak? | What will the weather be like tomorrow? Will it rain?
+tr: Besok cuacanya bagaimana? Akan hujan tidak? | What will the weather be like tomorrow? Will it rain? | พรุ่งนี้อากาศเป็นอย่างไร ฝนจะตกไหม | Ngày mai thời tiết thế nào? Trời có mưa không?
 
 ## rq c5
 text: 这本书很好，你在哪儿买的？
 ask: 说话人想知道什么？
 opt: 书多少钱/在哪儿买的书/书是谁的
 ans: B
-tr: Buku ini bagus, kamu beli di mana? | This book is good. Where did you buy it?
+tr: Buku ini bagus, kamu beli di mana? | This book is good. Where did you buy it? | หนังสือเล่มนี้ดีมาก คุณซื้อที่ไหน | Quyển sách này hay. Bạn mua ở đâu vậy?
 
 # Paper D
 
@@ -490,159 +490,159 @@ tr: Buku ini bagus, kamu beli di mana? | This book is good. Where did you buy it
 say: 我在看书。
 img: A=open-book B=television C=bicycle
 ans: A
-tr: Aku sedang membaca buku. | I'm reading a book.
+tr: Aku sedang membaca buku. | I'm reading a book. | ฉันกำลังอ่านหนังสือ | Tôi đang đọc sách.
 
 ## pq d2
 say: 今天下雨了。
 img: A=sun B=umbrella-with-rain-drops C=cloud-with-snow
 ans: B
-tr: Hari ini hujan. | It's raining today.
+tr: Hari ini hujan. | It's raining today. | วันนี้ฝนตก | Hôm nay trời mưa.
 
 ## pq d3
 say: 出租车来了，我们上车吧。
 img: A=bus B=airplane C=taxi
 ans: C
-tr: Taksinya sudah datang, ayo naik. | The taxi's here, let's get in.
+tr: Taksinya sudah datang, ayo naik. | The taxi's here, let's get in. | แท็กซี่มาแล้ว ขึ้นรถกันเถอะ | Taxi đến rồi, chúng ta lên xe thôi.
 
 ## pq d4
 say: 她是医生。
 img: A=health-worker B=woman-teacher C=woman-cook
 ans: A
-tr: Dia dokter. | She's a doctor.
+tr: Dia dokter. | She's a doctor. | เธอเป็นหมอ | Cô ấy là bác sĩ.
 
 ## pq d5
 say: 这是我的小猫。
 img: A=dog B=cat C=fish
 ans: B
-tr: Ini kucing kecilku. | This is my kitten.
+tr: Ini kucing kecilku. | This is my kitten. | นี่คือลูกแมวของฉัน | Đây là con mèo nhỏ của tôi.
 
 ## pq2 d1
 say: 你想吃什么？
 img: A=chopsticks B=hot-beverage C=dumpling
 ans: C
-tr: Kamu mau makan apa? | What would you like to eat?
+tr: Kamu mau makan apa? | What would you like to eat? | คุณอยากกินอะไร | Bạn muốn ăn gì?
 
 ## pq2 d2
 say: 你怎么去学校？
 img: A=bus B=school C=student
 ans: A
-tr: Kamu ke sekolah naik apa? | How do you get to school?
+tr: Kamu ke sekolah naik apa? | How do you get to school? | คุณไปโรงเรียนอย่างไร | Bạn đến trường bằng gì?
 
 ## pq2 d3
 say: 他在哪儿？
 img: A=man B=hospital C=telephone-receiver
 ans: B
-tr: Dia di mana? | Where is he?
+tr: Dia di mana? | Where is he? | เขาอยู่ที่ไหน | Anh ấy ở đâu?
 
 ## pq2 d4
 say: 你下午做什么？
 img: A=mantelpiece-clock B=calendar C=man-running
 ans: C
-tr: Sore ini kamu mau apa? | What are you doing this afternoon?
+tr: Sore ini kamu mau apa? | What are you doing this afternoon? | บ่ายนี้คุณจะทำอะไร | Chiều nay bạn làm gì?
 
 ## pq2 d5
 say: 你喜欢喝什么？
 img: A=bread B=hot-beverage C=cooked-rice
 ans: B
-tr: Kamu suka minum apa? | What do you like to drink?
+tr: Kamu suka minum apa? | What do you like to drink? | คุณชอบดื่มอะไร | Bạn thích uống gì?
 
 ## pic d1
 img: A=dog B=hospital C=taxi D=bread E=books F=sun
-- 男：你家有小狗吗？/女：有，它很大。 = A | Di rumahmu ada anjing? — Ada, besar. | Do you have a dog at home? — Yes, a big one.
-- 女：你怎么了？/男：我不太好，想去医院。 = B | Kamu kenapa? — Aku kurang enak badan, mau ke rumah sakit. | What's wrong? — I don't feel well; I want to go to the hospital.
-- 男：我们坐什么去？/女：坐出租车吧。 = C | Kita naik apa? — Naik taksi saja. | How shall we go? — Let's take a taxi.
-- 女：你早上吃什么？/男：吃面包，喝牛奶。 = D | Pagi kamu makan apa? — Roti dan susu. | What do you have for breakfast? — Bread and milk.
-- 男：这些书是谁的？/女：是我的。 = E | Buku-buku ini punya siapa? — Punyaku. | Whose books are these? — Mine.
+- 男：你家有小狗吗？/女：有，它很大。 = A | Di rumahmu ada anjing? — Ada, besar. | Do you have a dog at home? — Yes, a big one. | บ้านคุณมีหมาไหม — มี ตัวใหญ่ด้วย | Nhà bạn có chó không? — Có, một con to.
+- 女：你怎么了？/男：我不太好，想去医院。 = B | Kamu kenapa? — Aku kurang enak badan, mau ke rumah sakit. | What's wrong? — I don't feel well; I want to go to the hospital. | เป็นอะไรไป — ผมไม่ค่อยสบาย อยากไปโรงพยาบาล | Bạn sao thế? — Tôi thấy không khỏe, tôi muốn đến bệnh viện.
+- 男：我们坐什么去？/女：坐出租车吧。 = C | Kita naik apa? — Naik taksi saja. | How shall we go? — Let's take a taxi. | เราไปกันอย่างไร — นั่งแท็กซี่ไปเถอะ | Chúng ta đi bằng gì? — Đi taxi nhé.
+- 女：你早上吃什么？/男：吃面包，喝牛奶。 = D | Pagi kamu makan apa? — Roti dan susu. | What do you have for breakfast? — Bread and milk. | มื้อเช้าคุณกินอะไร — ขนมปังกับนม | Bữa sáng bạn ăn gì? — Bánh mì và sữa.
+- 男：这些书是谁的？/女：是我的。 = E | Buku-buku ini punya siapa? — Punyaku. | Whose books are these? — Mine. | หนังสือพวกนี้ของใคร — ของฉันเอง | Những quyển sách này của ai? — Của tôi.
 
 ## dq d1
 say: 我家有四口人：爸爸、妈妈、哥哥和我。/问：他家有几口人？
 opt: 三口/四口/五口
 ans: B
-tr: Keluargaku empat orang: ayah, ibu, kakak laki-laki dan aku. Ada berapa orang di keluarganya? | There are four of us: dad, mum, my older brother and me. How many are in his family?
+tr: Keluargaku empat orang: ayah, ibu, kakak laki-laki dan aku. Ada berapa orang di keluarganya? | There are four of us: dad, mum, my older brother and me. How many are in his family? | บ้านเรามีสี่คน คือ พ่อ แม่ พี่ชาย และฉัน บ้านเขามีกี่คน | Nhà tôi có bốn người: bố, mẹ, anh trai và tôi. Nhà người nói có mấy người?
 
 ## dq d2
 say: 我昨天去商店买了一件衣服，八十块。/问：衣服多少钱？
 opt: 十八块/八十块/八百块
 ans: B
-tr: Kemarin aku beli baju di toko, delapan puluh yuan. Bajunya berapa? | Yesterday I bought a piece of clothing for eighty yuan. How much was it?
+tr: Kemarin aku beli baju di toko, delapan puluh yuan. Bajunya berapa? | Yesterday I bought a piece of clothing for eighty yuan. How much was it? | เมื่อวานฉันซื้อเสื้อตัวหนึ่ง ราคาแปดสิบหยวน เสื้อราคาเท่าไร | Hôm qua tôi mua một bộ quần áo, tám mươi tệ. Nó bao nhiêu tiền?
 
 ## dq d3
 say: 明天是星期六，我不去学校，我在家看电视。/问：他明天做什么？
 opt: 去学校/看电视/看朋友
 ans: B
-tr: Besok hari Sabtu, aku tidak ke sekolah, aku nonton TV di rumah. Besok dia ngapain? | Tomorrow's Saturday; I won't go to school, I'll watch TV at home. What will he do tomorrow?
+tr: Besok hari Sabtu, aku tidak ke sekolah, aku nonton TV di rumah. Besok dia ngapain? | Tomorrow's Saturday; I won't go to school, I'll watch TV at home. What will he do tomorrow? | พรุ่งนี้วันเสาร์ ฉันไม่ไปโรงเรียน จะดูทีวีที่บ้าน พรุ่งนี้เขาจะทำอะไร | Ngày mai là thứ Bảy, tôi không đến trường, tôi ở nhà xem tivi. Ngày mai người nói làm gì?
 
 ## dq d4
 say: 我女儿今年六岁，她很喜欢小狗。/问：他女儿几岁？
 opt: 五岁/六岁/七岁
 ans: B
-tr: Putriku tahun ini enam tahun, dia sangat suka anjing. Putrinya umur berapa? | My daughter is six this year and loves dogs. How old is his daughter?
+tr: Putriku tahun ini enam tahun, dia sangat suka anjing. Putrinya umur berapa? | My daughter is six this year and loves dogs. How old is his daughter? | ปีนี้ลูกสาวฉันอายุหกขวบ ชอบหมามาก ลูกสาวเขาอายุเท่าไร | Con gái tôi năm nay sáu tuổi, rất thích chó. Con gái người nói mấy tuổi?
 
 ## dq d5
 say: 我们下午三点在学校见。/问：他们在哪儿见？
 opt: 学校/饭店/医院
 ans: A
-tr: Kita bertemu jam tiga sore di sekolah. Mereka bertemu di mana? | Let's meet at the school at three this afternoon. Where are they meeting?
+tr: Kita bertemu jam tiga sore di sekolah. Mereka bertemu di mana? | Let's meet at the school at three this afternoon. Where are they meeting? | บ่ายสามโมงวันนี้เราเจอกันที่โรงเรียนนะ พวกเขาจะเจอกันที่ไหน | Ba giờ chiều nay chúng ta gặp nhau ở trường nhé. Họ gặp nhau ở đâu?
 
 ## picr d1
 img: A=cat B=airplane C=hot-beverage D=sleeping-face E=student F=bicycle
-- 我们坐飞机去北京。 = B | Kami naik pesawat ke Beijing. | We're flying to Beijing.
-- 太晚了，我想睡觉了。 = D | Sudah terlalu malam, aku mau tidur. | It's late; I want to sleep.
-- 这只猫很漂亮。 = A | Kucing ini cantik sekali. | This cat is very pretty.
-- 你喝杯茶吧。 = C | Minumlah secangkir teh. | Have a cup of tea.
-- 我是这个学校的学生。 = E | Aku murid sekolah ini. | I'm a student at this school.
+- 我们坐飞机去北京。 = B | Kami naik pesawat ke Beijing. | We're flying to Beijing. | เรานั่งเครื่องบินไปปักกิ่ง | Chúng tôi đi máy bay đến Bắc Kinh.
+- 太晚了，我想睡觉了。 = D | Sudah terlalu malam, aku mau tidur. | It's late; I want to sleep. | ดึกแล้ว ฉันอยากนอน | Muộn rồi, tôi muốn ngủ.
+- 这只猫很漂亮。 = A | Kucing ini cantik sekali. | This cat is very pretty. | แมวตัวนี้สวยมาก | Con mèo này rất đẹp.
+- 你喝杯茶吧。 = C | Minumlah secangkir teh. | Have a cup of tea. | ดื่มชาสักแก้วสิ | Uống một cốc trà nhé.
+- 我是这个学校的学生。 = E | Aku murid sekolah ini. | I'm a student at this school. | ฉันเป็นนักเรียนของโรงเรียนนี้ | Tôi là học sinh trường này.
 
 ## pair d1
 opt: A=我叫王小明。/B=二十岁。/C=很好，谢谢！/D=在饭店。/E=不客气。/F=我没去。
-- 你叫什么名字？ = A | Siapa namamu? | What's your name?
-- 你今年多大？ = B | Tahun ini umurmu berapa? | How old are you?
-- 你好吗？ = C | Apa kabar? | How are you?
-- 谢谢你！ = E | Terima kasih! | Thank you!
-- 昨天你去看电影了吗？ = F | Kemarin kamu nonton film? | Did you go to the cinema yesterday?
+- 你叫什么名字？ = A | Siapa namamu? | What's your name? | คุณชื่ออะไร | Bạn tên là gì?
+- 你今年多大？ = B | Tahun ini umurmu berapa? | How old are you? | คุณอายุเท่าไร | Bạn bao nhiêu tuổi?
+- 你好吗？ = C | Apa kabar? | How are you? | คุณสบายดีไหม | Bạn có khỏe không?
+- 谢谢你！ = E | Terima kasih! | Thank you! | ขอบคุณ | Cảm ơn bạn!
+- 昨天你去看电影了吗？ = F | Kemarin kamu nonton film? | Did you go to the cinema yesterday? | เมื่อวานคุณไปโรงหนังหรือเปล่า | Hôm qua bạn có đi rạp chiếu phim không?
 allow: 王小明
 
 ## gap d1
 opt: A=没/B=会/C=在/D=几/E=吗/F=请
-- 我（ ）说汉语。 = B | Aku bisa bahasa Mandarin. | I can speak Chinese.
-- 你家有（ ）个人？ = D | Di rumahmu ada berapa orang? | How many people are in your family?
-- 你是老师（ ）？ = E | Kamu guru? | Are you a teacher?
-- 我（ ）有钱。 = A | Aku tidak punya uang. | I have no money.
-- （ ）坐，喝杯茶吧。 = F | Silakan duduk, minum teh. | Please sit down and have some tea.
+- 我（ ）说汉语。 = B | Aku bisa bahasa Mandarin. | I can speak Chinese. | ฉันพูดภาษาจีนได้ | Tôi biết nói tiếng Trung.
+- 你家有（ ）个人？ = D | Di rumahmu ada berapa orang? | How many people are in your family? | บ้านคุณมีกี่คน | Nhà bạn có mấy người?
+- 你是老师（ ）？ = E | Kamu guru? | Are you a teacher? | คุณเป็นครูใช่ไหม | Bạn là giáo viên à?
+- 我（ ）有钱。 = A | Aku tidak punya uang. | I have no money. | ฉันไม่มีเงิน | Tôi không có tiền.
+- （ ）坐，喝杯茶吧。 = F | Silakan duduk, minum teh. | Please sit down and have some tea. | เชิญนั่ง ดื่มชาก่อน | Mời ngồi, mời bạn uống trà.
 
 ## rq d1
 text: 你好！今天你几点回家？我们在家吃饭吧。
 ask: 说话人想知道什么？
 opt: 几点回家/在哪儿吃饭/吃什么
 ans: A
-tr: Halo! Hari ini jam berapa kamu pulang? Kita makan di rumah. | Hi! What time are you coming home today? Let's eat at home.
+tr: Halo! Hari ini jam berapa kamu pulang? Kita makan di rumah. | Hi! What time are you coming home today? Let's eat at home. | วันนี้กลับบ้านกี่โมง เรากินข้าวที่บ้านกันนะ | Chào bạn! Hôm nay mấy giờ bạn về nhà? Chúng ta ăn ở nhà nhé.
 
 ## rq d2
 text: 这件衣服很漂亮，多少钱？
 ask: 说话人想知道什么？
 opt: 衣服的名字/衣服多少钱/衣服是谁的
 ans: B
-tr: Baju ini cantik, berapa harganya? | This is a lovely piece of clothing. How much is it?
+tr: Baju ini cantik, berapa harganya? | This is a lovely piece of clothing. How much is it? | เสื้อตัวนี้สวยมาก ราคาเท่าไร | Bộ quần áo này đẹp quá. Bao nhiêu tiền vậy?
 
 ## rq d3
 text: 你叫什么名字？我是这个学校的老师。
 ask: 说话人想知道什么？
 opt: 名字/电话/学校
 ans: A
-tr: Namamu siapa? Aku guru di sekolah ini. | What's your name? I'm a teacher at this school.
+tr: Namamu siapa? Aku guru di sekolah ini. | What's your name? I'm a teacher at this school. | คุณชื่ออะไร ฉันเป็นครูของโรงเรียนนี้ | Bạn tên là gì? Tôi là giáo viên trường này.
 
 ## rq d4
 text: 你妈妈做的菜很好吃，她是在哪儿学的？
 ask: 说话人想知道什么？
 opt: 菜多少钱/在哪儿学的做菜/妈妈几岁
 ans: B
-tr: Masakan ibumu enak sekali, dia belajar di mana? | Your mum's cooking is delicious. Where did she learn?
+tr: Masakan ibumu enak sekali, dia belajar di mana? | Your mum's cooking is delicious. Where did she learn? | อาหารที่แม่คุณทำอร่อยมาก แม่คุณเรียนมาจากไหน | Món mẹ bạn nấu ngon quá. Mẹ bạn học ở đâu vậy?
 
 ## rq d5
 text: 我们明天去哪儿？去看电影吗？
 ask: 说话人想知道什么？
 opt: 明天去哪儿/明天几点/明天天气
 ans: A
-tr: Besok kita ke mana? Nonton film? | Where shall we go tomorrow? To the cinema?
+tr: Besok kita ke mana? Nonton film? | Where shall we go tomorrow? To the cinema? | พรุ่งนี้เราไปไหนกัน ไปโรงหนังไหม | Ngày mai chúng ta đi đâu? Đi rạp chiếu phim nhé?
 
 # Paper E
 
@@ -650,156 +650,156 @@ tr: Besok kita ke mana? Nonton film? | Where shall we go tomorrow? To the cinema
 say: 我在吃米饭。
 img: A=cooked-rice B=bread C=banana
 ans: A
-tr: Aku sedang makan nasi. | I'm eating rice.
+tr: Aku sedang makan nasi. | I'm eating rice. | ฉันกำลังกินข้าวสวย | Tôi đang ăn cơm.
 
 ## pq e2
 say: 他坐飞机去上海。
 img: A=high-speed-train B=airplane C=taxi
 ans: B
-tr: Dia naik pesawat ke Shanghai. | He's flying to Shanghai.
+tr: Dia naik pesawat ke Shanghai. | He's flying to Shanghai. | เขานั่งเครื่องบินไปเซี่ยงไฮ้ | Anh ấy đi máy bay đến Thượng Hải.
 
 ## pq e3
 say: 我们在商店买东西。
 img: A=hospital B=school C=shopping-bags
 ans: C
-tr: Kami belanja di toko. | We're shopping at the store.
+tr: Kami belanja di toko. | We're shopping at the store. | เรากำลังซื้อของในร้าน | Chúng tôi đang mua đồ ở cửa hàng.
 
 ## pq e4
 say: 下雪了。
 img: A=cloud-with-snow B=sun C=cloud-with-rain
 ans: A
-tr: Turun salju. | It's snowing.
+tr: Turun salju. | It's snowing. | หิมะตกแล้ว | Tuyết rơi rồi.
 
 ## pq e5
 say: 我爸爸在看电视。
 img: A=television B=newspaper C=mobile-phone
 ans: A
-tr: Ayahku sedang nonton TV. | My dad is watching TV.
+tr: Ayahku sedang nonton TV. | My dad is watching TV. | พ่อฉันกำลังดูทีวี | Bố tôi đang xem tivi.
 
 ## pq2 e1
 say: 现在几点？
 img: A=calendar B=mantelpiece-clock C=sun-behind-cloud
 ans: B
-tr: Sekarang jam berapa? | What time is it?
+tr: Sekarang jam berapa? | What time is it? | ตอนนี้กี่โมง | Bây giờ là mấy giờ?
 
 ## pq2 e2
 say: 明天天气怎么样？
 img: A=calendar B=sun C=watch
 ans: B
-tr: Besok cuacanya bagaimana? | What will the weather be like tomorrow?
+tr: Besok cuacanya bagaimana? | What will the weather be like tomorrow? | พรุ่งนี้อากาศเป็นอย่างไร | Ngày mai thời tiết thế nào?
 
 ## pq2 e3
 say: 她是做什么的？
 img: A=woman B=woman-cook C=cooked-rice
 ans: B
-tr: Dia bekerja sebagai apa? | What does she do?
+tr: Dia bekerja sebagai apa? | What does she do? | เธอทำงานอะไร | Cô ấy làm nghề gì?
 
 ## pq2 e4
 say: 你在看什么？
 img: A=desktop-computer B=chair C=glasses
 ans: A
-tr: Kamu sedang melihat apa? | What are you looking at?
+tr: Kamu sedang melihat apa? | What are you looking at? | คุณกำลังดูอะไร | Bạn đang xem gì thế?
 
 ## pq2 e5
 say: 你要买什么？
 img: A=t-shirt B=department-store C=credit-card
 ans: A
-tr: Kamu mau beli apa? | What do you want to buy?
+tr: Kamu mau beli apa? | What do you want to buy? | คุณอยากซื้ออะไร | Bạn muốn mua gì?
 
 ## pic e1
 img: A=airplane B=red-apple C=mobile-phone D=student E=hot-beverage F=bus
-- 女：你什么时候去中国？/男：下个月，坐飞机去。 = A | Kapan kamu ke Tiongkok? — Bulan depan, naik pesawat. | When are you going to China? — Next month, by plane.
-- 男：你想吃什么水果？/女：苹果。 = B | Mau buah apa? — Apel. | What fruit would you like? — Apples.
-- 女：你看见我的手机了吗？/男：在桌子上。 = C | Kamu lihat ponselku? — Di atas meja. | Have you seen my phone? — It's on the table.
-- 男：那个人是谁？/女：她是我的同学。 = D | Orang itu siapa? — Teman sekelasku. | Who's that? — My classmate.
-- 女：喝点儿什么？/男：喝杯热茶吧。 = E | Mau minum apa? — Teh panas saja. | What would you like to drink? — A cup of hot tea.
+- 女：你什么时候去中国？/男：下个月，坐飞机去。 = A | Kapan kamu ke Tiongkok? — Bulan depan, naik pesawat. | When are you going to China? — Next month, by plane. | คุณจะไปจีนเมื่อไร — เดือนหน้า นั่งเครื่องบินไป | Khi nào bạn đi Trung Quốc? — Tháng sau, tôi đi máy bay.
+- 男：你想吃什么水果？/女：苹果。 = B | Mau buah apa? — Apel. | What fruit would you like? — Apples. | คุณอยากกินผลไม้อะไร — แอปเปิล | Bạn muốn ăn quả gì? — Táo.
+- 女：你看见我的手机了吗？/男：在桌子上。 = C | Kamu lihat ponselku? — Di atas meja. | Have you seen my phone? — It's on the table. | เห็นโทรศัพท์ฉันไหม — อยู่บนโต๊ะ | Bạn có thấy điện thoại của tôi không? — Ở trên bàn đấy.
+- 男：那个人是谁？/女：她是我的同学。 = D | Orang itu siapa? — Teman sekelasku. | Who's that? — My classmate. | คนนั้นใคร — เพื่อนร่วมชั้นของฉัน | Kia là ai? — Bạn học của tôi.
+- 女：喝点儿什么？/男：喝杯热茶吧。 = E | Mau minum apa? — Teh panas saja. | What would you like to drink? — A cup of hot tea. | คุณอยากดื่มอะไร — ชาร้อนสักแก้ว | Bạn muốn uống gì? — Một cốc trà nóng.
 
 ## dq e1
 say: 我是老师，在北京大学工作。/问：他是做什么的？
 opt: 学生/医生/老师
 ans: C
-tr: Aku guru, bekerja di Universitas Peking. Dia bekerja sebagai apa? | I'm a teacher at Peking University. What does he do?
+tr: Aku guru, bekerja di Universitas Peking. Dia bekerja sebagai apa? | I'm a teacher at Peking University. What does he do? | ฉันเป็นอาจารย์ที่มหาวิทยาลัยปักกิ่ง เขาทำงานอะไร | Tôi là giảng viên Đại học Bắc Kinh. Người nói làm nghề gì?
 
 ## dq e2
 say: 我七点起床，八点去学校。/问：他几点去学校？
 opt: 七点/八点/九点
 ans: B
-tr: Aku bangun jam tujuh, berangkat sekolah jam delapan. Jam berapa dia ke sekolah? | I get up at seven and go to school at eight. What time does he go to school?
+tr: Aku bangun jam tujuh, berangkat sekolah jam delapan. Jam berapa dia ke sekolah? | I get up at seven and go to school at eight. What time does he go to school? | ฉันตื่นเจ็ดโมง ไปโรงเรียนแปดโมง เขาไปโรงเรียนกี่โมง | Tôi dậy lúc bảy giờ, tám giờ đến trường. Mấy giờ người nói đến trường?
 
 ## dq e3
 say: 我有一个姐姐，她在医院工作。/问：他姐姐在哪儿工作？
 opt: 学校/医院/商店
 ans: B
-tr: Aku punya seorang kakak perempuan, dia bekerja di rumah sakit. Kakaknya bekerja di mana? | I have an older sister who works at a hospital. Where does his sister work?
+tr: Aku punya seorang kakak perempuan, dia bekerja di rumah sakit. Kakaknya bekerja di mana? | I have an older sister who works at a hospital. Where does his sister work? | ฉันมีพี่สาวหนึ่งคน ทำงานที่โรงพยาบาล พี่สาวเขาทำงานที่ไหน | Tôi có một chị gái, chị ấy làm việc ở bệnh viện. Chị của người nói làm việc ở đâu?
 
 ## dq e4
 say: 我家没有小狗，我很想有一个。/问：他家有小狗吗？
 opt: 有/没有/不知道
 ans: B
-tr: Di rumahku tidak ada anjing, aku ingin sekali punya. Apakah di rumahnya ada anjing? | We don't have a dog at home; I'd really like one. Does he have a dog at home?
+tr: Di rumahku tidak ada anjing, aku ingin sekali punya. Apakah di rumahnya ada anjing? | We don't have a dog at home; I'd really like one. Does he have a dog at home? | บ้านเราไม่มีหมา ฉันอยากมีสักตัวมาก บ้านเขามีหมาไหม | Nhà tôi không có chó, tôi rất muốn có một con. Nhà người nói có chó không?
 
 ## dq e5
 say: 今天很冷，下午要下雪，你多穿点儿衣服。/问：今天天气怎么样？
 opt: 很热/很冷/下雨
 ans: B
-tr: Hari ini dingin sekali, sore akan turun salju, pakailah baju lebih tebal. Cuaca hari ini bagaimana? | It's very cold today and it'll snow this afternoon; wear more clothes. What's the weather like today?
+tr: Hari ini dingin sekali, sore akan turun salju, pakailah baju lebih tebal. Cuaca hari ini bagaimana? | It's very cold today and it'll snow this afternoon; wear more clothes. What's the weather like today? | วันนี้หนาวมาก บ่ายหิมะจะตก ใส่เสื้อเพิ่มหน่อยนะ วันนี้อากาศเป็นอย่างไร | Hôm nay rất lạnh, chiều có tuyết, bạn mặc thêm áo nhé. Hôm nay thời tiết thế nào?
 
 ## picr e1
 img: A=teacher B=computer-man C=taxi D=cooked-rice E=dog F=cloud-with-rain
-- 我们坐出租车去商店吧。 = C | Kita naik taksi ke toko, yuk. | Let's take a taxi to the shop.
-- 我们的老师很好。 = A | Guru kami sangat baik. | Our teacher is very nice.
-- 他在看电脑。 = B | Dia sedang melihat komputer. | He's looking at the computer.
-- 中午我们吃米饭。 = D | Siang ini kita makan nasi. | We're having rice for lunch.
-- 我的小狗叫大白。 = E | Anjingku namanya Dabai. | My dog is called Dabai.
+- 我们坐出租车去商店吧。 = C | Kita naik taksi ke toko, yuk. | Let's take a taxi to the shop. | เรานั่งแท็กซี่ไปร้านค้ากันเถอะ | Chúng ta đi taxi đến cửa hàng nhé.
+- 我们的老师很好。 = A | Guru kami sangat baik. | Our teacher is very nice. | คุณครูของเราใจดีมาก | Thầy cô của chúng tôi rất tốt.
+- 他在看电脑。 = B | Dia sedang melihat komputer. | He's looking at the computer. | เขากำลังดูคอมพิวเตอร์ | Anh ấy đang xem máy tính.
+- 中午我们吃米饭。 = D | Siang ini kita makan nasi. | We're having rice for lunch. | มื้อเที่ยงเรากินข้าวสวย | Bữa trưa chúng tôi ăn cơm.
+- 我的小狗叫大白。 = E | Anjingku namanya Dabai. | My dog is called Dabai. | หมาของฉันชื่อต้าไป๋ | Con chó của tôi tên là Đại Bạch.
 allow: 大白
 
 ## pair e1
 opt: A=坐飞机。/B=是的，我很喜欢。/C=三个。/D=明天上午。/E=好的。/F=我在看书。
-- 你喜欢中国菜吗？ = B | Kamu suka masakan Tiongkok? | Do you like Chinese food?
-- 你什么时候回家？ = D | Kapan kamu pulang? | When are you going home?
-- 你怎么去上海？ = A | Kamu ke Shanghai naik apa? | How are you getting to Shanghai?
-- 你有几个中国朋友？ = C | Kamu punya berapa teman Tiongkok? | How many Chinese friends do you have?
-- 你在做什么呢？ = F | Kamu sedang apa? | What are you doing?
+- 你喜欢中国菜吗？ = B | Kamu suka masakan Tiongkok? | Do you like Chinese food? | คุณชอบอาหารจีนไหม | Bạn có thích món Trung Quốc không?
+- 你什么时候回家？ = D | Kapan kamu pulang? | When are you going home? | คุณจะกลับบ้านเมื่อไร | Khi nào bạn về nhà?
+- 你怎么去上海？ = A | Kamu ke Shanghai naik apa? | How are you getting to Shanghai? | คุณจะไปเซี่ยงไฮ้อย่างไร | Bạn đi Thượng Hải bằng gì?
+- 你有几个中国朋友？ = C | Kamu punya berapa teman Tiongkok? | How many Chinese friends do you have? | คุณมีเพื่อนคนจีนกี่คน | Bạn có mấy người bạn Trung Quốc?
+- 你在做什么呢？ = F | Kamu sedang apa? | What are you doing? | คุณทำอะไรอยู่ | Bạn đang làm gì thế?
 
 ## gap e1
 opt: A=认识/B=多少/C=和/D=叫/E=去/F=想
-- 我（ ）你很高兴。 = A | Senang berkenalan denganmu. | Nice to meet you.
-- 这个杯子（ ）钱？ = B | Gelas ini berapa harganya? | How much is this cup?
-- 我（ ）妈妈去商店。 = C | Aku ke toko bersama ibu. | I'm going to the shop with mum.
-- 你（ ）什么名字？ = D | Siapa namamu? | What's your name?
-- 我很（ ）去中国。 = F | Aku sangat ingin ke Tiongkok. | I really want to go to China.
+- 我（ ）你很高兴。 = A | Senang berkenalan denganmu. | Nice to meet you. | ยินดีที่ได้รู้จัก | Rất vui được quen bạn.
+- 这个杯子（ ）钱？ = B | Gelas ini berapa harganya? | How much is this cup? | แก้วใบนี้ราคาเท่าไร | Cái cốc này bao nhiêu tiền?
+- 我（ ）妈妈去商店。 = C | Aku ke toko bersama ibu. | I'm going to the shop with mum. | ฉันจะไปร้านค้ากับแม่ | Tôi đi cửa hàng với mẹ.
+- 你（ ）什么名字？ = D | Siapa namamu? | What's your name? | คุณชื่ออะไร | Bạn tên là gì?
+- 我很（ ）去中国。 = F | Aku sangat ingin ke Tiongkok. | I really want to go to China. | ฉันอยากไปจีนมาก | Tôi rất muốn đi Trung Quốc.
 
 ## rq e1
 text: 我想去医院，请问怎么去？
 ask: 说话人想知道什么？
 opt: 怎么去/几点去/和谁去
 ans: A
-tr: Aku mau ke rumah sakit, permisi, bagaimana ke sana? | I want to go to the hospital — how do I get there?
+tr: Aku mau ke rumah sakit, permisi, bagaimana ke sana? | I want to go to the hospital — how do I get there? | ฉันอยากไปโรงพยาบาล ไปอย่างไร | Tôi muốn đến bệnh viện, đi thế nào ạ?
 
 ## rq e2
 text: 你看，那是谁的狗？很漂亮！
 ask: 说话人想知道什么？
 opt: 狗是谁的/狗几岁/狗叫什么
 ans: A
-tr: Lihat, itu anjing siapa? Cantik sekali! | Look, whose dog is that? It's so pretty!
+tr: Lihat, itu anjing siapa? Cantik sekali! | Look, whose dog is that? It's so pretty! | ดูสิ นั่นหมาของใคร สวยจังเลย | Nhìn kìa, chó của ai đấy? Đẹp quá!
 
 ## rq e3
 text: 你什么时候去北京？我也想去。
 ask: 说话人想知道什么？
 opt: 去哪儿/什么时候去/和谁去
 ans: B
-tr: Kapan kamu ke Beijing? Aku juga mau ikut. | When are you going to Beijing? I'd like to go too.
+tr: Kapan kamu ke Beijing? Aku juga mau ikut. | When are you going to Beijing? I'd like to go too. | คุณจะไปปักกิ่งเมื่อไร ฉันก็อยากไป | Khi nào bạn đi Bắc Kinh? Tôi cũng muốn đi.
 
 ## rq e4
 text: 你昨天怎么没来学校？老师问你了。
 ask: 说话人想知道什么？
 opt: 怎么没来学校/学校在哪儿/几点来学校
 ans: A
-tr: Kemarin kenapa kamu tidak ke sekolah? Guru menanyakanmu. | Why didn't you come to school yesterday? The teacher asked about you.
+tr: Kemarin kenapa kamu tidak ke sekolah? Guru menanyakanmu. | Why didn't you come to school yesterday? The teacher asked about you. | เมื่อวานทำไมไม่มาโรงเรียน คุณครูถามถึงคุณด้วย | Sao hôm qua bạn không đến trường? Thầy cô hỏi bạn đấy.
 
 ## rq e5
 text: 这些水果真好吃，是在哪个商店买的？
 ask: 说话人想知道什么？
 opt: 水果多少钱/在哪个商店买的/水果叫什么
 ans: B
-tr: Buah-buahan ini enak sekali, dibeli di toko mana? | This fruit is delicious — which shop did you buy it from?
+tr: Buah-buahan ini enak sekali, dibeli di toko mana? | This fruit is delicious — which shop did you buy it from? | ผลไม้นี้อร่อยมาก ซื้อที่ร้านไหน | Quả này ngon quá, bạn mua ở cửa hàng nào vậy?

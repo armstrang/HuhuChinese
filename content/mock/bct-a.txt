@@ -4,168 +4,168 @@
 # Paper A
 
 ## tf a1
-- 名片 @ card-index = √ | kartu nama | business card
-- 打印机 @ printer = √ | printer | printer
-- 机场 @ hotel = × | bandara | airport
-- 咖啡 @ hot-beverage = √ | kopi | coffee
-- 开会 @ taxi = × | rapat | have a meeting
+- 名片 @ card-index = √ | kartu nama | business card | นามบัตร | danh thiếp
+- 打印机 @ printer = √ | printer | printer | เครื่องพิมพ์ | máy in
+- 机场 @ hotel = × | bandara | airport | สนามบิน | sân bay
+- 咖啡 @ hot-beverage = √ | kopi | coffee | กาแฟ | cà phê
+- 开会 @ taxi = × | rapat | have a meeting | ประชุม | họp
 
 ## tf a2
-- 出租车 @ taxi = √ | taksi | taxi
-- 发票 @ credit-card = × | faktur | invoice
-- 行李 @ luggage = √ | bagasi | luggage
-- 电梯 @ door = × | lift | lift
-- 累 @ tired-face = √ | capek | tired
+- 出租车 @ taxi = √ | taksi | taxi | แท็กซี่ | taxi
+- 发票 @ credit-card = × | faktur | invoice | ใบกำกับภาษี | hóa đơn
+- 行李 @ luggage = √ | bagasi | luggage | กระเป๋าเดินทาง | hành lý
+- 电梯 @ door = × | lift | lift | ลิฟต์ | thang máy
+- 累 @ tired-face = √ | capek | tired | เหนื่อย | mệt
 
 ## pq a1
 say: 我的航班下午三点起飞。
 img: A=airplane B=high-speed-train C=bus
 ans: A
-tr: Penerbanganku berangkat jam tiga sore. | My flight takes off at three in the afternoon.
+tr: Penerbanganku berangkat jam tiga sore. | My flight takes off at three in the afternoon. | เครื่องบินของฉันออกบ่ายสามโมง | Máy bay của tôi cất cánh lúc ba giờ chiều.
 
 ## pq a2
 say: 请帮我复印这个文件。
 img: A=telephone-receiver B=printer C=laptop
 ans: B
-tr: Tolong fotokopikan dokumen ini. | Please copy this document for me.
+tr: Tolong fotokopikan dokumen ini. | Please copy this document for me. | ช่วยถ่ายเอกสารนี้ให้ฉันหน่อย | Làm ơn photo tài liệu này giúp tôi.
 
 ## pq a3
 say: 我没带现金，可以刷卡吗？
 img: A=receipt B=envelope C=credit-card
 ans: C
-tr: Saya tidak bawa uang tunai, boleh bayar pakai kartu? | I have no cash on me — can I pay by card?
+tr: Saya tidak bawa uang tunai, boleh bayar pakai kartu? | I have no cash on me — can I pay by card? | ฉันไม่มีเงินสด จ่ายด้วยบัตรได้ไหม | Tôi không mang tiền mặt, quẹt thẻ được không?
 
 ## pq a4
 say: 王经理，有您的电话。
 img: A=telephone-receiver B=key C=newspaper
 ans: A
-tr: Manajer Wang, ada telepon untuk Anda. | Manager Wang, there's a call for you.
+tr: Manajer Wang, ada telepon untuk Anda. | Manager Wang, there's a call for you. | ผู้จัดการหวัง มีสายโทรศัพท์ของคุณ | Quản lý Vương, anh có điện thoại.
 
 ## pq a5
 say: 这个包裹明天能送到。
 img: A=luggage B=package C=shopping-bags
 ans: B
-tr: Paket ini besok bisa sampai. | This parcel can be delivered tomorrow.
+tr: Paket ini besok bisa sampai. | This parcel can be delivered tomorrow. | พัสดุนี้พรุ่งนี้ส่งถึงได้ | Bưu kiện này ngày mai giao đến được.
 
 ## pq a6
 say: 会议室在三楼，您坐电梯上去吧。
 img: A=elevator B=office-building C=door
 ans: A
-tr: Ruang rapat di lantai tiga, silakan naik lift. | The meeting room is on the third floor; please take the lift.
+tr: Ruang rapat di lantai tiga, silakan naik lift. | The meeting room is on the third floor; please take the lift. | ห้องประชุมอยู่ชั้นสาม เชิญขึ้นลิฟต์ | Phòng họp ở tầng ba, mời đi thang máy.
 
 ## pq a7
 say: 他每天坐地铁上班。
 img: A=automobile B=bicycle C=station
 ans: C
-tr: Dia tiap hari naik kereta bawah tanah ke kantor. | He takes the metro to work every day.
+tr: Dia tiap hari naik kereta bawah tanah ke kantor. | He takes the metro to work every day. | เขานั่งรถไฟใต้ดินไปทำงานทุกวัน | Ngày nào anh ấy cũng đi làm bằng tàu điện ngầm.
 
 ## pq a8
 say: 中午我们去吃面条吧。
 img: A=steaming-bowl B=bread C=hamburger
 ans: A
-tr: Siang ini kita makan mi, yuk. | Let's have noodles for lunch.
+tr: Siang ini kita makan mi, yuk. | Let's have noodles for lunch. | มื้อเที่ยงเรากินบะหมี่กันเถอะ | Trưa nay mình ăn mì nhé.
 
 ## pq a9
 say: 我们公司很欢迎你，合作愉快！
 img: A=person-bowing B=handshake C=waving-hand
 ans: B
 allow: 愉快
-tr: Perusahaan kami menyambut Anda, semoga kerja samanya lancar! | Our company welcomes you; here's to a good partnership!
+tr: Perusahaan kami menyambut Anda, semoga kerja samanya lancar! | Our company welcomes you; here's to a good partnership! | บริษัทเรายินดีต้อนรับ ขอให้เราร่วมงานกันอย่างราบรื่น! | Công ty chúng tôi hoan nghênh anh, chúc hợp tác vui vẻ!
 
 ## pq a10
 say: 今天下雨，别忘了带伞。
 img: A=sun B=cloud-with-snow C=umbrella-with-rain-drops
 ans: C
 allow: 伞
-tr: Hari ini hujan, jangan lupa bawa payung. | It's raining today; don't forget your umbrella.
+tr: Hari ini hujan, jangan lupa bawa payung. | It's raining today; don't forget your umbrella. | วันนี้ฝนตก อย่าลืมเอาร่มนะ | Hôm nay trời mưa, đừng quên mang ô.
 
 ## dq a1
 say: 男：请问，您贵姓？/女：我姓李，是这家公司的秘书。/问：女的是做什么的？
 opt: 经理/秘书/司机
 ans: B
-tr: Maaf, nama keluarga Anda? — Saya Li, sekretaris perusahaan ini. Apa pekerjaan si perempuan? | May I have your surname? — Li; I'm this company's secretary. What does the woman do?
+tr: Maaf, nama keluarga Anda? — Saya Li, sekretaris perusahaan ini. Apa pekerjaan si perempuan? | May I have your surname? — Li; I'm this company's secretary. What does the woman do? | ขอทราบนามสกุลครับ — แซ่หลี่ค่ะ ฉันเป็นเลขานุการบริษัทนี้ ผู้หญิงทำงานอะไร | Xin hỏi quý danh của chị? — Tôi họ Lý, thư ký của công ty này. Người nữ làm nghề gì?
 
 ## dq a2
 say: 女：明天的会几点开始？/男：本来是九点，现在改到十点半了。/问：会议几点开始？
 opt: 九点/十点/十点半
 ans: C
 allow: 本来
-tr: Rapat besok mulai jam berapa? — Awalnya jam sembilan, sekarang diubah ke setengah sebelas. Rapatnya mulai jam berapa? | When does tomorrow's meeting start? — It was nine, now it's moved to half past ten. When does the meeting start?
+tr: Rapat besok mulai jam berapa? — Awalnya jam sembilan, sekarang diubah ke setengah sebelas. Rapatnya mulai jam berapa? | When does tomorrow's meeting start? — It was nine, now it's moved to half past ten. When does the meeting start? | พรุ่งนี้ประชุมกี่โมง — เดิมเก้าโมง ตอนนี้เปลี่ยนเป็นสิบโมงครึ่ง ประชุมกี่โมง | Mai họp lúc mấy giờ? — Trước là chín giờ, giờ đổi thành mười rưỡi. Mấy giờ họp?
 
 ## dq a3
 say: 男：这台电脑多少钱？/女：原来五千，现在打八折，四千。/问：电脑现在多少钱？
 opt: 四千/五千/八千
 ans: A
 allow: 原来/八折
-tr: Komputer ini berapa? — Dulu lima ribu, sekarang diskon 20 %, jadi empat ribu. Berapa harga komputernya sekarang? | How much is this computer? — It was five thousand; with 20 % off it's four thousand. What does it cost now?
+tr: Komputer ini berapa? — Dulu lima ribu, sekarang diskon 20 %, jadi empat ribu. Berapa harga komputernya sekarang? | How much is this computer? — It was five thousand; with 20 % off it's four thousand. What does it cost now? | คอมพิวเตอร์นี้เท่าไร — เดิมห้าพัน ลด 20% เหลือสี่พัน ตอนนี้ราคาเท่าไร | Máy tính này bao nhiêu tiền? — Giá gốc năm nghìn, giảm 20% còn bốn nghìn. Bây giờ giá bao nhiêu?
 
 ## dq a4
 say: 女：你下午有空吗？我们讨论一下那个计划。/男：下午我要去机场接客户，明天上午吧。/问：男的下午要做什么？
 opt: 去接人/讨论计划/写计划
 ans: A
 allow: 接
-tr: Sore ini ada waktu? Kita bahas rencana itu. — Sore aku harus jemput klien ke bandara, besok pagi saja. Sore ini si laki-laki mau ke mana? | Are you free this afternoon? Let's discuss that plan. — I'm picking up a client at the airport; tomorrow morning then. What will the man do this afternoon?
+tr: Sore ini ada waktu? Kita bahas rencana itu. — Sore aku harus jemput klien ke bandara, besok pagi saja. Sore ini si laki-laki mau ke mana? | Are you free this afternoon? Let's discuss that plan. — I'm picking up a client at the airport; tomorrow morning then. What will the man do this afternoon? | บ่ายนี้ว่างไหม มาคุยเรื่องแผนนั้นกัน — บ่ายนี้ผมไปรับลูกค้าที่สนามบิน พรุ่งนี้เช้าแล้วกัน บ่ายนี้ผู้ชายจะทำอะไร | Chiều nay anh rảnh không? Mình bàn kế hoạch kia đi. — Chiều nay tôi ra sân bay đón khách, sáng mai nhé. Chiều nay người nam làm gì?
 
 ## dq a5
 say: 男：喂，是张主任吗？/女：不是，他出差了，下星期一回来。/问：张主任什么时候回来？
 opt: 明天/星期五/下星期一
 ans: C
-tr: Halo, ini Kepala Zhang? — Bukan, dia sedang dinas, kembali Senin depan. Kapan Kepala Zhang kembali? | Hello, is that Director Zhang? — No, he's on a business trip; he's back next Monday. When will Director Zhang be back?
+tr: Halo, ini Kepala Zhang? — Bukan, dia sedang dinas, kembali Senin depan. Kapan Kepala Zhang kembali? | Hello, is that Director Zhang? — No, he's on a business trip; he's back next Monday. When will Director Zhang be back? | สวัสดีครับ ผอ.จางใช่ไหม — ไม่ใช่ค่ะ ท่านไปทำงานต่างเมือง วันจันทร์หน้ากลับ ผอ.จางกลับเมื่อไร | Alô, giám đốc Trương phải không? — Không phải, ông ấy đi công tác, thứ Hai tuần sau mới về. Khi nào giám đốc Trương về?
 
 ## dq a6
 say: 女：您要单人间还是双人间？/男：单人间，住三个晚上。/问：男的要住几个晚上？
 opt: 两个/三个/四个
 ans: B
-tr: Anda mau kamar single atau double? — Single, untuk tiga malam. Berapa malam si laki-laki menginap? | Single or double room? — Single, for three nights. How many nights will the man stay?
+tr: Anda mau kamar single atau double? — Single, untuk tiga malam. Berapa malam si laki-laki menginap? | Single or double room? — Single, for three nights. How many nights will the man stay? | ห้องเดี่ยวหรือห้องคู่คะ — ห้องเดี่ยวครับ พักสามคืน ผู้ชายพักกี่คืน | Anh lấy phòng đơn hay phòng đôi? — Phòng đơn, ở ba đêm. Người nam ở mấy đêm?
 
 ## dq a7
 say: 男：你们的产品什么时候能到货？/女：我们周三发货，周五就能到。/问：产品什么时候到？
 opt: 星期三/星期四/星期五
 ans: C
 allow: 发货
-tr: Kapan produk kalian sampai? — Kami kirim hari Rabu, Jumat sudah sampai. Kapan produknya sampai? | When will your products arrive? — We ship on Wednesday; they'll arrive on Friday. When do the products arrive?
+tr: Kapan produk kalian sampai? — Kami kirim hari Rabu, Jumat sudah sampai. Kapan produknya sampai? | When will your products arrive? — We ship on Wednesday; they'll arrive on Friday. When do the products arrive? | สินค้าส่งถึงเมื่อไร — เราส่งวันพุธ วันศุกร์ก็ถึง สินค้าถึงเมื่อไร | Khi nào hàng đến nơi? — Thứ Tư chúng tôi gửi, thứ Sáu là đến. Khi nào hàng đến?
 
 ## dq a8
 say: 女：服务员，菜单给我看一下。/男：好的，这是我们的菜单，今天的鱼很新鲜。/问：他们最可能在哪儿？
 opt: 餐厅/银行/医院
 ans: A
 allow: 新鲜
-tr: Mas, boleh lihat menunya? — Baik, ini menunya, ikan hari ini segar sekali. Di mana mereka paling mungkin berada? | Waiter, may I see the menu? — Here it is; the fish is very fresh today. Where are they most likely?
+tr: Mas, boleh lihat menunya? — Baik, ini menunya, ikan hari ini segar sekali. Di mana mereka paling mungkin berada? | Waiter, may I see the menu? — Here it is; the fish is very fresh today. Where are they most likely? | คุณคะ ขอดูเมนูหน่อย — นี่ครับ วันนี้ปลาสดมาก พวกเขาน่าจะอยู่ที่ไหน | Anh ơi, cho tôi xem thực đơn. — Dạ đây ạ, hôm nay cá rất tươi. Có thể họ đang ở đâu?
 
 ## dq a9
 say: 男：我的手机没电了，能用一下你的吗？/女：当然可以，给你。/问：男的为什么要用女的手机？
 opt: 手机坏了/手机没电了/手机丢了
 ans: B
 allow: 丢/没电
-tr: Ponselku habis baterai, boleh pinjam punyamu? — Tentu, ini. Kenapa si laki-laki memakai ponsel si perempuan? | My phone's dead; can I use yours? — Of course, here. Why does the man use the woman's phone?
+tr: Ponselku habis baterai, boleh pinjam punyamu? — Tentu, ini. Kenapa si laki-laki memakai ponsel si perempuan? | My phone's dead; can I use yours? — Of course, here. Why does the man use the woman's phone? | มือถือผมแบตหมด ขอยืมของคุณหน่อย — ได้ค่ะ เอาไปเลย ทำไมผู้ชายใช้มือถือผู้หญิง | Điện thoại tôi hết pin, dùng nhờ của bạn được không? — Được chứ, đây này. Vì sao người nam dùng điện thoại của người nữ?
 
 ## dq a10
 say: 女：你们公司有多少员工？/男：大概两百三十个。/问：男的公司有多少员工？
 opt: 203个/230个/320个
 ans: B
 allow: 大概
-tr: Perusahaan kalian punya berapa karyawan? — Sekitar dua ratus tiga puluh. Berapa karyawan perusahaan si laki-laki? | How many staff does your company have? — About two hundred and thirty. How many staff does the man's company have?
+tr: Perusahaan kalian punya berapa karyawan? — Sekitar dua ratus tiga puluh. Berapa karyawan perusahaan si laki-laki? | How many staff does your company have? — About two hundred and thirty. How many staff does the man's company have? | บริษัทคุณมีพนักงานกี่คน — ราวสองร้อยสามสิบคน บริษัทผู้ชายมีพนักงานกี่คน | Công ty anh có bao nhiêu nhân viên? — Khoảng hai trăm ba mươi. Công ty của người nam có bao nhiêu nhân viên?
 
 ## gap a1
 opt: A=请稍等/B=干杯/C=不客气/D=合作愉快/E=辛苦了/F=请多关照
-- 男：谢谢您来机场接我。/女：（ ），欢迎来北京！ = C | Terima kasih sudah menjemput saya di bandara. — Sama-sama, selamat datang di Beijing! | Thanks for meeting me at the airport. — You're welcome, welcome to Beijing!
-- 女：王经理在吗？/男：在，（ ），我去叫他。 = A | Manajer Wang ada? — Ada, tunggu sebentar, saya panggilkan. | Is Manager Wang in? — Yes, one moment, I'll get him.
-- 我是新来的职员，以后（ ）。 = F | Saya karyawan baru, mohon bimbingannya. | I'm new here; I look forward to working with you.
-- 男：合同签好了，希望我们（ ）！/女：一定会的！ = D | Kontrak sudah ditandatangani, semoga kerja sama kita lancar! — Pasti! | The contract's signed; here's to a good partnership! — I'm sure it will be!
-- 大家工作了一天，（ ），早点儿回家休息吧。 = E | Semua sudah bekerja seharian, terima kasih atas kerja kerasnya, pulanglah lebih awal. | You've all worked all day; thanks for your hard work, go home and rest.
+- 男：谢谢您来机场接我。/女：（ ），欢迎来北京！ = C | Terima kasih sudah menjemput saya di bandara. — Sama-sama, selamat datang di Beijing! | Thanks for meeting me at the airport. — You're welcome, welcome to Beijing! | ขอบคุณที่มารับผมที่สนามบิน — ไม่เป็นไรค่ะ ยินดีต้อนรับสู่ปักกิ่ง! | Cảm ơn chị ra sân bay đón tôi. — Không có gì, chào mừng anh đến Bắc Kinh!
+- 女：王经理在吗？/男：在，（ ），我去叫他。 = A | Manajer Wang ada? — Ada, tunggu sebentar, saya panggilkan. | Is Manager Wang in? — Yes, one moment, I'll get him. | ผู้จัดการหวังอยู่ไหมคะ — อยู่ครับ รอสักครู่ ผมไปตามให้ | Quản lý Vương có ở đây không ạ? — Có, chị đợi chút, tôi đi gọi anh ấy.
+- 我是新来的职员，以后（ ）。 = F | Saya karyawan baru, mohon bimbingannya. | I'm new here; I look forward to working with you. | ฉันเพิ่งมาใหม่ ฝากเนื้อฝากตัวด้วยนะ | Tôi mới đến, mong mọi người giúp đỡ.
+- 男：合同签好了，希望我们（ ）！/女：一定会的！ = D | Kontrak sudah ditandatangani, semoga kerja sama kita lancar! — Pasti! | The contract's signed; here's to a good partnership! — I'm sure it will be! | เซ็นสัญญาแล้ว ขอให้ร่วมงานกันอย่างราบรื่น! — แน่นอนค่ะ! | Hợp đồng ký xong rồi, chúc mình hợp tác vui vẻ! — Nhất định rồi!
+- 大家工作了一天，（ ），早点儿回家休息吧。 = E | Semua sudah bekerja seharian, terima kasih atas kerja kerasnya, pulanglah lebih awal. | You've all worked all day; thanks for your hard work, go home and rest. | ทุกคนทำงานมาทั้งวัน เหนื่อยหน่อยนะ กลับไปพักผ่อนเถอะ | Mọi người làm cả ngày rồi, vất vả quá, về nghỉ đi.
 allow: 愉快/以后/接
 
 ## form a1
 head: 酒店入住登记表
 text: （1）：李明/性别：男/国籍：（2）/护照号码：E3058261/入住日期：（3）/房间类型：（4）/联系电话：（5）
 opt: A=姓名/B=单人间/C=中国/D=13801256677/E=10月8日/F=现金
-- （1） = A | nama | name
-- （2） = C | Tiongkok | China
-- （3） = E | 8 Oktober | 8 October
-- （4） = B | kamar single | single room
-- （5） = D | nomor telepon | phone number
+- （1） = A | nama | name | ชื่อ | tên
+- （2） = C | Tiongkok | China | จีน | Trung Quốc
+- （3） = E | 8 Oktober | 8 October | 8 ตุลาคม | ngày 8 tháng 10
+- （4） = B | kamar single | single room | ห้องเดี่ยว | phòng đơn
+- （5） = D | nomor telepon | phone number | เบอร์โทรศัพท์ | số điện thoại
 allow: 入住/登记表/性别/国籍/护照号码/房间类型/联系电话
-tr: Formulir check-in hotel: nama, jenis kelamin, kewarganegaraan, nomor paspor, tanggal check-in, jenis kamar, telepon. | Hotel check-in form: name, sex, nationality, passport number, check-in date, room type, phone.
+tr: Formulir check-in hotel: nama, jenis kelamin, kewarganegaraan, nomor paspor, tanggal check-in, jenis kamar, telepon. | Hotel check-in form: name, sex, nationality, passport number, check-in date, room type, phone. | แบบฟอร์มเข้าพักโรงแรม: ชื่อ เพศ สัญชาติ เลขพาสปอร์ต วันเข้าพัก ประเภทห้อง โทรศัพท์ | Phiếu nhận phòng khách sạn: họ tên, giới tính, quốc tịch, số hộ chiếu, ngày nhận phòng, loại phòng, điện thoại.
 
 ## rq a1
 look: sign
@@ -174,7 +174,7 @@ ask: ★这个牌子的意思是：
 opt: 这儿不能抽烟/这儿不能停车/这儿不能拍照
 ans: A
 allow: 请勿吸烟/牌子/抽烟/停车/拍照
-tr: Dilarang merokok. | No smoking.
+tr: Dilarang merokok. | No smoking. | ห้ามสูบบุหรี่ | Cấm hút thuốc.
 
 ## rq a2
 look: card
@@ -184,7 +184,7 @@ ask: ★王丽在哪个部门工作？
 opt: 销售部/人事部/财务部
 ans: A
 allow: 东方/贸易/有限公司/销售部/朝阳区/建国路/人事部/财务部/北京市
-tr: Kartu nama: Wang Li, Manajer Bagian Penjualan, Dongfang Trading Ltd. | Business card: Wang Li, Sales Manager, Dongfang Trading Co., Ltd.
+tr: Kartu nama: Wang Li, Manajer Bagian Penjualan, Dongfang Trading Ltd. | Business card: Wang Li, Sales Manager, Dongfang Trading Co., Ltd. | นามบัตร: หวังลี่ ผู้จัดการฝ่ายขาย บริษัท ตงฟางการค้า จำกัด | Danh thiếp: Vương Lệ, trưởng phòng bán hàng, Công ty TNHH Thương mại Đông Phương.
 
 ## rq a3
 look: notice
@@ -194,7 +194,7 @@ ask: ★谁要参加这个会议？
 opt: 所有员工/部门的经理/新同事
 ans: B
 allow: 行政部/各/所有
-tr: Pengumuman: Senin depan (23 Mei) jam 9 pagi rapat di ruang rapat lantai 3; semua manajer bagian harap hadir tepat waktu. | Notice: next Monday (23 May) at 9 a.m., meeting in the third-floor meeting room; all department managers please attend on time.
+tr: Pengumuman: Senin depan (23 Mei) jam 9 pagi rapat di ruang rapat lantai 3; semua manajer bagian harap hadir tepat waktu. | Notice: next Monday (23 May) at 9 a.m., meeting in the third-floor meeting room; all department managers please attend on time. | ประกาศ: วันจันทร์หน้า (23 พฤษภาคม) เก้าโมงเช้า ประชุมที่ห้องประชุมชั้นสาม ขอให้ผู้จัดการทุกแผนกมาตรงเวลา | Thông báo: 9 giờ sáng thứ Hai tuần sau (23/5) họp ở phòng họp tầng ba, mời các trưởng phòng đến đúng giờ.
 
 ## rq a4
 look: sms
@@ -203,7 +203,7 @@ text: 李经理，我的航班推迟了，可能要晚两个小时到。会议�
 ask: ★张先生为什么要改会议时间？
 opt: 生病了/飞机晚了/太忙了
 ans: B
-tr: SMS dari Tuan Zhang: Manajer Li, penerbangan saya tertunda, mungkin terlambat dua jam. Bisakah rapat diundur ke jam 4 sore? | Text from Mr Zhang: Manager Li, my flight is delayed and I may be two hours late. Could the meeting move to 4 p.m.?
+tr: SMS dari Tuan Zhang: Manajer Li, penerbangan saya tertunda, mungkin terlambat dua jam. Bisakah rapat diundur ke jam 4 sore? | Text from Mr Zhang: Manager Li, my flight is delayed and I may be two hours late. Could the meeting move to 4 p.m.? | ข้อความจากคุณจาง: ผู้จัดการหลี่ เครื่องบินผมดีเลย์ อาจถึงช้าสองชั่วโมง ขอเลื่อนประชุมเป็นสี่โมงเย็นได้ไหมครับ | Tin nhắn của anh Trương: Quản lý Lý, máy bay của tôi bị hoãn, có thể đến muộn hai tiếng. Dời cuộc họp sang 4 giờ chiều được không?
 
 ## rq a5
 look: table
@@ -213,7 +213,7 @@ ask: ★买两箱打印纸要多少钱？
 opt: 120元/240元/250元
 ans: B
 allow: 打印纸/笔记本
-tr: Daftar harga: kertas printer satu dus 120 yuan, buku catatan 8 yuan, map 5 yuan. | Price list: printer paper 120 yuan a box, notebook 8 yuan, folder 5 yuan.
+tr: Daftar harga: kertas printer satu dus 120 yuan, buku catatan 8 yuan, map 5 yuan. | Price list: printer paper 120 yuan a box, notebook 8 yuan, folder 5 yuan. | ใบราคา: กระดาษพิมพ์ 120 หยวนต่อกล่อง สมุด 8 หยวน แฟ้ม 5 หยวน | Bảng giá: giấy in 120 tệ một thùng, sổ 8 tệ, bìa hồ sơ 5 tệ.
 
 ## rq a6
 look: notice
@@ -226,7 +226,7 @@ ask: ★要做这个工作，需要：
 opt: 会开车/汉语英语都会/会用电脑
 ans: B
 allow: 招聘/要求/以上/有意者/简历
-tr: Lowongan: kami mencari dua tenaga penjual; syarat bisa bahasa Mandarin dan Inggris, pengalaman kerja minimal satu tahun; kerja Senin–Jumat; kirim CV ke hr@dongfang.com. | Hiring: two salespeople wanted; must speak Chinese and English, at least a year's experience; Mon–Fri; send your CV to hr@dongfang.com.
+tr: Lowongan: kami mencari dua tenaga penjual; syarat bisa bahasa Mandarin dan Inggris, pengalaman kerja minimal satu tahun; kerja Senin–Jumat; kirim CV ke hr@dongfang.com. | Hiring: two salespeople wanted; must speak Chinese and English, at least a year's experience; Mon–Fri; send your CV to hr@dongfang.com. | รับสมัคร: พนักงานขายสองคน พูดจีนและอังกฤษได้ ประสบการณ์หนึ่งปีขึ้นไป จันทร์–ศุกร์ ส่งประวัติที่ hr@dongfang.com | Tuyển dụng: hai nhân viên bán hàng, biết tiếng Trung và tiếng Anh, kinh nghiệm từ một năm, thứ Hai–thứ Sáu, gửi hồ sơ đến hr@dongfang.com.
 
 ## rq a7
 look: notice
@@ -236,7 +236,7 @@ ask: ★张先生什么时候来公司？
 opt: 上午/中午/下午三点
 ans: C
 allow: 留言
-tr: Catatan: Xiao Wang, tadi pagi Tuan Zhang menelepon; katanya jam tiga sore dia datang ke kantor menemuimu, tolong tunggu di kantor. — Xiao Li | Note: Xiao Wang, a Mr Zhang called this morning; he'll come to see you at 3 p.m., please wait in the office. — Xiao Li
+tr: Catatan: Xiao Wang, tadi pagi Tuan Zhang menelepon; katanya jam tiga sore dia datang ke kantor menemuimu, tolong tunggu di kantor. — Xiao Li | Note: Xiao Wang, a Mr Zhang called this morning; he'll come to see you at 3 p.m., please wait in the office. — Xiao Li | โน้ต: เสี่ยวหวัง เช้านี้คุณจางโทรมา บ่ายสามจะมาหาคุณ รอที่ห้องทำงานนะ — เสี่ยวหลี่ | Lời nhắn: Tiểu Vương, sáng nay anh Trương gọi đến, 3 giờ chiều anh ấy sẽ đến gặp anh, đợi ở văn phòng nhé. — Tiểu Lý
 
 ## rq a8
 look: table
@@ -246,7 +246,7 @@ ask: ★李先生要在下午六点以前到上海，他应该坐哪一趟车？
 opt: G1/G7/G13
 ans: A
 allow: 时刻表/车次/趟/以前
-tr: Jadwal kereta cepat Beijing–Shanghai: G1 09.00–13.28, G7 14.00–18.28, G13 19.00–23.18. | Beijing–Shanghai high-speed timetable: G1 09:00–13:28, G7 14:00–18:28, G13 19:00–23:18.
+tr: Jadwal kereta cepat Beijing–Shanghai: G1 09.00–13.28, G7 14.00–18.28, G13 19.00–23.18. | Beijing–Shanghai high-speed timetable: G1 09:00–13:28, G7 14:00–18:28, G13 19:00–23:18. | ตารางรถไฟความเร็วสูงปักกิ่ง–เซี่ยงไฮ้: G1 09:00–13:28, G7 14:00–18:28, G13 19:00–23:18 | Giờ tàu cao tốc Bắc Kinh – Thượng Hải: G1 09:00–13:28, G7 14:00–18:28, G13 19:00–23:18.
 
 ## rq a9
 look: notice
@@ -259,7 +259,7 @@ ask: ★最晚什么时候要回复？
 opt: 12月20日/12月26日/12月28日
 ans: A
 allow: 邀请/为了/感谢/长城/以前/帮助
-tr: Undangan: sebagai terima kasih atas bantuan setahun ini, perusahaan kami menjamu pada 28 Desember jam 6 sore di Hotel Great Wall; mohon konfirmasi sebelum 20 Desember. | Invitation: to thank you for a year's help, our company is hosting a dinner on 28 Dec at 6 p.m. at the Great Wall Hotel; please reply by 20 Dec.
+tr: Undangan: sebagai terima kasih atas bantuan setahun ini, perusahaan kami menjamu pada 28 Desember jam 6 sore di Hotel Great Wall; mohon konfirmasi sebelum 20 Desember. | Invitation: to thank you for a year's help, our company is hosting a dinner on 28 Dec at 6 p.m. at the Great Wall Hotel; please reply by 20 Dec. | คำเชิญ: เพื่อขอบคุณที่ช่วยเหลือตลอดปี บริษัทเราจัดเลี้ยงอาหารค่ำ 28 ธันวาคม หกโมงเย็น ที่โรงแรมฉางเฉิง กรุณาตอบกลับภายใน 20 ธันวาคม | Thư mời: để cảm ơn quý vị đã giúp đỡ một năm qua, công ty tổ chức tiệc tối lúc 6 giờ ngày 28/12 tại khách sạn Trường Thành; xin trả lời trước 20/12.
 
 ## rq a10
 look: notice
@@ -269,7 +269,7 @@ ask: ★下午三点，大家可以：
 opt: 用东边的电梯/用西边的电梯/不能用电梯
 ans: B
 allow: 维修/物业/本楼/不便/原谅
-tr: Perbaikan lift: lift sisi timur gedung ini diperbaiki hari ini jam 14.00–17.00; silakan pakai lift sisi barat. Mohon maaf atas ketidaknyamanannya. | Lift repair: the east lift is under repair today from 2 to 5 p.m.; please use the west lift. Sorry for the inconvenience.
+tr: Perbaikan lift: lift sisi timur gedung ini diperbaiki hari ini jam 14.00–17.00; silakan pakai lift sisi barat. Mohon maaf atas ketidaknyamanannya. | Lift repair: the east lift is under repair today from 2 to 5 p.m.; please use the west lift. Sorry for the inconvenience. | ซ่อมลิฟต์: วันนี้บ่ายสองถึงห้าโมงซ่อมลิฟต์ฝั่งตะวันออก กรุณาใช้ลิฟต์ฝั่งตะวันตก ขออภัยในความไม่สะดวก | Sửa thang máy: 2 đến 5 giờ chiều nay sửa thang máy phía đông, xin dùng thang máy phía tây. Mong quý vị thông cảm.
 
 ## rq a11
 look: chart
@@ -279,7 +279,7 @@ ask: ★哪个月卖得最多？
 opt: 三月/五月/六月
 ans: C
 allow: 上半年/销售量/万台/单位
-tr: Grafik penjualan produk perusahaan semester pertama (dalam puluhan ribu unit). | The company's product sales in the first half of the year (10,000 units).
+tr: Grafik penjualan produk perusahaan semester pertama (dalam puluhan ribu unit). | The company's product sales in the first half of the year (10,000 units). | ยอดขายสินค้าครึ่งปีแรกของบริษัท (หมื่นชิ้น) | Lượng hàng bán nửa đầu năm của công ty (vạn sản phẩm).
 
 ## rq a12
 look: sms
@@ -289,7 +289,7 @@ ask: ★快递现在在哪儿？
 opt: 前台/会议室/经理办公室
 ans: A
 allow: 取/以前
-tr: Paket Anda sudah sampai di resepsionis kantor; silakan ambil sebelum pulang kerja. | Your parcel has arrived at reception; please collect it before you leave work.
+tr: Paket Anda sudah sampai di resepsionis kantor; silakan ambil sebelum pulang kerja. | Your parcel has arrived at reception; please collect it before you leave work. | พัสดุของคุณถึงแผนกต้อนรับแล้ว กรุณามารับก่อนเลิกงาน | Bưu kiện của anh/chị đã đến quầy lễ tân, mời đến lấy trước khi tan làm.
 
 ## rq a13
 look: notice
@@ -299,7 +299,7 @@ ask: ★星期六几点开门？
 opt: 8:30/10:00/21:00
 ans: B
 allow: 光临/营业/至
-tr: Selamat datang. Jam buka: Senin–Jumat 08.30–21.00, Sabtu–Minggu 10.00–22.00. | Welcome. Opening hours: Mon–Fri 8:30–21:00, Sat–Sun 10:00–22:00.
+tr: Selamat datang. Jam buka: Senin–Jumat 08.30–21.00, Sabtu–Minggu 10.00–22.00. | Welcome. Opening hours: Mon–Fri 8:30–21:00, Sat–Sun 10:00–22:00. | ยินดีต้อนรับ เวลาเปิด: จันทร์–ศุกร์ 8:30–21:00 เสาร์–อาทิตย์ 10:00–22:00 | Kính chào quý khách. Giờ mở cửa: thứ Hai–thứ Sáu 8:30–21:00, thứ Bảy–Chủ nhật 10:00–22:00.
 
 ## rq a14
 look: table
@@ -309,7 +309,7 @@ ask: ★李明坐的飞机几点到上海？
 opt: 8:30/10:45/23:00
 ans: B
 allow: 乘客
-tr: Tiket pesawat: penumpang Li Ming, penerbangan CA1501, 15 Maret, berangkat Beijing 08.30, tiba Shanghai 10.45, kursi 23A. | Air ticket: passenger Li Ming, flight CA1501, 15 March, departs Beijing 08:30, arrives Shanghai 10:45, seat 23A.
+tr: Tiket pesawat: penumpang Li Ming, penerbangan CA1501, 15 Maret, berangkat Beijing 08.30, tiba Shanghai 10.45, kursi 23A. | Air ticket: passenger Li Ming, flight CA1501, 15 March, departs Beijing 08:30, arrives Shanghai 10:45, seat 23A. | ตั๋วเครื่องบิน: ผู้โดยสาร หลี่หมิง เที่ยวบิน CA1501 วันที่ 15 มีนาคม ออกจากปักกิ่ง 08:30 ถึงเซี่ยงไฮ้ 10:45 ที่นั่ง 23A | Vé máy bay: hành khách Lý Minh, chuyến CA1501, ngày 15/3, khởi hành Bắc Kinh 08:30, đến Thượng Hải 10:45, ghế 23A.
 
 ## rq a15
 text: 我叫大卫，是英国人，在一家中国公司工作。公司离我家很近，我每天走路上班，十分钟就到了。我的工作是翻译，有时候也要跟经理一起出差。
@@ -323,7 +323,7 @@ ask: ★下面哪个是对的？
 opt: 大卫是中国人/大卫的公司离家很远/大卫有时候出差
 ans: C
 allow: 英国/一起
-tr: Saya David, orang Inggris, bekerja di perusahaan Tiongkok. Kantor dekat rumah, tiap hari jalan kaki sepuluh menit. Saya penerjemah, kadang ikut manajer dinas. | I'm David, British, working for a Chinese company. It's close to home, a ten-minute walk. I'm a translator and sometimes travel with the manager.
+tr: Saya David, orang Inggris, bekerja di perusahaan Tiongkok. Kantor dekat rumah, tiap hari jalan kaki sepuluh menit. Saya penerjemah, kadang ikut manajer dinas. | I'm David, British, working for a Chinese company. It's close to home, a ten-minute walk. I'm a translator and sometimes travel with the manager. | ผมชื่อเดวิด คนอังกฤษ ทำงานบริษัทจีน ใกล้บ้าน เดินสิบนาที ผมเป็นล่าม บางครั้งไปต่างเมืองกับผู้จัดการ | Tôi là David, người Anh, làm ở công ty Trung Quốc. Gần nhà, đi bộ mười phút. Tôi là phiên dịch, có lúc đi công tác cùng quản lý.
 
 ## rq a16
 look: table
@@ -333,188 +333,188 @@ ask: ★这次一共买了几种东西？
 opt: 三种/六种/九种
 ans: A
 allow: 小票/东方/金额/种
-tr: Struk Supermarket Dongfang: kopi 2 (36 yuan), teh 1 (25 yuan), air 6 (12 yuan), total 73 yuan. | Receipt, Dongfang Supermarket: coffee ×2 36 yuan, tea ×1 25 yuan, water ×6 12 yuan, total 73 yuan.
+tr: Struk Supermarket Dongfang: kopi 2 (36 yuan), teh 1 (25 yuan), air 6 (12 yuan), total 73 yuan. | Receipt, Dongfang Supermarket: coffee ×2 36 yuan, tea ×1 25 yuan, water ×6 12 yuan, total 73 yuan. | ใบเสร็จ ซูเปอร์มาร์เก็ตตงฟาง: กาแฟ ×2 36 หยวน ชา ×1 25 หยวน น้ำดื่ม ×6 12 หยวน รวม 73 หยวน | Hóa đơn siêu thị Đông Phương: cà phê ×2 36 tệ, trà ×1 25 tệ, nước ×6 12 tệ, tổng 73 tệ.
 
 ## py a1
-- 这是我的{名|míng}片。 | Ini kartu nama saya. | This is my business card.
-- 我明天要去上海出{差|chāi}。 | Besok saya dinas ke Shanghai. | I'm going to Shanghai on business tomorrow.
-- 这个产品的{价|jià}格是多少？ | Berapa harga produk ini? | What's the price of this product?
-- 会议{室|shì}在二楼。 | Ruang rapat di lantai dua. | The meeting room is on the second floor.
-- 请您在这儿{签|qiān}字。 | Silakan tanda tangan di sini. | Please sign here.
+- 这是我的{名|míng}片。 | Ini kartu nama saya. | This is my business card. | นี่คือนามบัตรของฉัน | Đây là danh thiếp của tôi.
+- 我明天要去上海出{差|chāi}。 | Besok saya dinas ke Shanghai. | I'm going to Shanghai on business tomorrow. | พรุ่งนี้ฉันไปทำงานที่เซี่ยงไฮ้ | Ngày mai tôi đi Thượng Hải công tác.
+- 这个产品的{价|jià}格是多少？ | Berapa harga produk ini? | What's the price of this product? | สินค้านี้ราคาเท่าไร | Sản phẩm này giá bao nhiêu?
+- 会议{室|shì}在二楼。 | Ruang rapat di lantai dua. | The meeting room is on the second floor. | ห้องประชุมอยู่ชั้นสอง | Phòng họp ở tầng hai.
+- 请您在这儿{签|qiān}字。 | Silakan tanda tangan di sini. | Please sign here. | กรุณาเซ็นชื่อตรงนี้ | Mời ký tên vào đây.
 
 ## py a2
-- 我们的{合同|hétong}已经签好了。 | Kontrak kami sudah ditandatangani. | Our contract is signed.
-- 他是我们公司的{经理|jīnglǐ}。 | Dia manajer perusahaan kami. | He's our company's manager.
-- {文件|wénjiàn}在桌子上。 | Dokumennya di atas meja. | The documents are on the desk.
-- 我每天八点{上班|shàngbān}。 | Saya masuk kerja jam delapan. | I start work at eight every day.
-- 您可以给我发{邮件|yóujiàn}。 | Anda bisa kirim email ke saya. | You can email me.
+- 我们的{合同|hétong}已经签好了。 | Kontrak kami sudah ditandatangani. | Our contract is signed. | สัญญาของเราเซ็นแล้ว | Hợp đồng của chúng tôi đã ký.
+- 他是我们公司的{经理|jīnglǐ}。 | Dia manajer perusahaan kami. | He's our company's manager. | เขาเป็นผู้จัดการบริษัทเรา | Anh ấy là quản lý của công ty chúng tôi.
+- {文件|wénjiàn}在桌子上。 | Dokumennya di atas meja. | The documents are on the desk. | เอกสารอยู่บนโต๊ะ | Tài liệu ở trên bàn.
+- 我每天八点{上班|shàngbān}。 | Saya masuk kerja jam delapan. | I start work at eight every day. | ฉันเข้างานแปดโมงทุกวัน | Ngày nào tôi cũng vào làm lúc tám giờ.
+- 您可以给我发{邮件|yóujiàn}。 | Anda bisa kirim email ke saya. | You can email me. | ส่งอีเมลหาฉันได้ | Bạn có thể gửi email cho tôi.
 
 # Paper B
 
 ## tf b1
-- 笔记本电脑 @ laptop = √ | laptop | laptop
-- 钥匙 @ key = √ | kunci | key
-- 银行 @ hospital = × | bank | bank
-- 寄信 @ envelope = √ | mengirim surat | send a letter
-- 打电话 @ laptop = × | menelepon | make a phone call
+- 笔记本电脑 @ laptop = √ | laptop | laptop | โน้ตบุ๊ก | laptop
+- 钥匙 @ key = √ | kunci | key | กุญแจ | chìa khóa
+- 银行 @ hospital = × | bank | bank | ธนาคาร | ngân hàng
+- 寄信 @ envelope = √ | mengirim surat | send a letter | ส่งจดหมาย | gửi thư
+- 打电话 @ laptop = × | menelepon | make a phone call | โทรศัพท์ | gọi điện
 
 ## tf b2
-- 喝茶 @ beer-mug = × | minum teh | drink tea
-- 文件 @ page-facing-up = √ | dokumen | document
-- 下雨 @ sun = × | hujan | rain
-- 送货 @ delivery-truck = √ | mengantar barang | deliver goods
-- 见面 @ handshake = √ | bertemu | meet
+- 喝茶 @ beer-mug = × | minum teh | drink tea | ดื่มชา | uống trà
+- 文件 @ page-facing-up = √ | dokumen | document | เอกสาร | tài liệu
+- 下雨 @ sun = × | hujan | rain | ฝนตก | mưa
+- 送货 @ delivery-truck = √ | mengantar barang | deliver goods | ส่งของ | giao hàng
+- 见面 @ handshake = √ | bertemu | meet | เจอกัน | gặp mặt
 
 ## pq b1
 say: 我把发票放在你的桌子上了。
 img: A=receipt B=credit-card C=ticket
 ans: A
 allow: 把
-tr: Fakturnya sudah kutaruh di mejamu. | I've put the invoice on your desk.
+tr: Fakturnya sudah kutaruh di mejamu. | I've put the invoice on your desk. | ฉันวางใบกำกับภาษีไว้บนโต๊ะคุณแล้ว | Tôi để hóa đơn trên bàn anh rồi.
 
 ## pq b2
 say: 李秘书正在打电话。
 img: A=call-woman B=woman-cook C=woman-teacher
 ans: A
-tr: Sekretaris Li sedang menelepon. | Secretary Li is on the phone.
+tr: Sekretaris Li sedang menelepon. | Secretary Li is on the phone. | เลขาฯ หลี่กำลังคุยโทรศัพท์ | Thư ký Lý đang gọi điện.
 
 ## pq b3
 say: 这是我们新的工厂。
 img: A=bank B=factory C=hotel
 ans: B
-tr: Ini pabrik baru kami. | This is our new factory.
+tr: Ini pabrik baru kami. | This is our new factory. | นี่คือโรงงานใหม่ของเรา | Đây là nhà máy mới của chúng tôi.
 
 ## pq b4
 say: 下午我坐高铁去上海。
 img: A=high-speed-train B=airplane C=taxi
 ans: A
-tr: Sore ini saya naik kereta cepat ke Shanghai. | This afternoon I'm taking the high-speed train to Shanghai.
+tr: Sore ini saya naik kereta cepat ke Shanghai. | This afternoon I'm taking the high-speed train to Shanghai. | บ่ายนี้ฉันนั่งรถไฟความเร็วสูงไปเซี่ยงไฮ้ | Chiều nay tôi đi tàu cao tốc đến Thượng Hải.
 
 ## pq b5
 say: 请大家把手机关上，会议马上开始。
 img: A=laptop B=mobile-phone C=watch
 ans: B
 allow: 把
-tr: Semua mohon matikan ponsel, rapat segera dimulai. | Please switch off your phones; the meeting is about to start.
+tr: Semua mohon matikan ponsel, rapat segera dimulai. | Please switch off your phones; the meeting is about to start. | กรุณาปิดโทรศัพท์ ประชุมจะเริ่มแล้ว | Xin mọi người tắt điện thoại, cuộc họp sắp bắt đầu.
 
 ## pq b6
 say: 今天太累了，我想早点儿回家睡觉。
 img: A=man-running B=sleeping-face C=man-cook
 ans: B
-tr: Hari ini capek sekali, aku mau pulang lebih awal dan tidur. | I'm so tired today; I want to go home early and sleep.
+tr: Hari ini capek sekali, aku mau pulang lebih awal dan tidur. | I'm so tired today; I want to go home early and sleep. | วันนี้เหนื่อยมาก อยากกลับบ้านนอนเร็ว ๆ | Hôm nay tôi mệt quá, muốn về nhà ngủ sớm.
 
 ## pq b7
 say: 先生，这是您的找钱，二十块。
 img: A=coin B=credit-card C=dollar-banknote
 ans: C
 allow: 找钱
-tr: Tuan, ini kembaliannya, dua puluh yuan. | Sir, here's your change, twenty yuan.
+tr: Tuan, ini kembaliannya, dua puluh yuan. | Sir, here's your change, twenty yuan. | คุณผู้ชาย เงินทอนยี่สิบหยวนค่ะ | Thưa anh, tiền thừa của anh đây, hai mươi tệ.
 
 ## pq b8
 say: 我们的样品已经寄出去了。
 img: A=package B=books C=shopping-bags
 ans: A
 allow: 寄出去
-tr: Sampel kami sudah dikirim. | Our samples have been sent.
+tr: Sampel kami sudah dikirim. | Our samples have been sent. | ตัวอย่างสินค้าของเราส่งไปแล้ว | Hàng mẫu của chúng tôi đã gửi đi rồi.
 
 ## pq b9
 say: 这件事我们开会讨论一下吧。
 img: A=man-running B=handshake C=meeting
 ans: C
-tr: Soal ini kita bahas di rapat saja. | Let's discuss this at a meeting.
+tr: Soal ini kita bahas di rapat saja. | Let's discuss this at a meeting. | เรื่องนี้เราประชุมคุยกันเถอะ | Chuyện này mình họp bàn đi.
 
 ## pq b10
 say: 今天中午我请客，我们去吃饺子。
 img: A=dumpling B=pizza C=bread
 ans: A
 allow: 饺子
-tr: Siang ini aku yang traktir, kita makan pangsit. | Lunch is on me today; let's have dumplings.
+tr: Siang ini aku yang traktir, kita makan pangsit. | Lunch is on me today; let's have dumplings. | วันนี้ฉันเลี้ยงข้าวเที่ยง กินเกี๊ยวกันเถอะ | Trưa nay tôi mời, mình ăn sủi cảo nhé.
 
 ## dq b1
 say: 女：你好，我想订一张去广州的机票。/男：您要哪天的？/女：下星期三上午的。/问：女的想做什么？
 opt: 订机票/订房间/订饭店
 ans: A
 allow: 广州
-tr: Halo, saya mau pesan tiket pesawat ke Guangzhou. — Untuk hari apa? — Rabu depan pagi. Apa yang ingin dilakukan si perempuan? | Hello, I'd like to book a flight to Guangzhou. — Which day? — Next Wednesday morning. What does the woman want to do?
+tr: Halo, saya mau pesan tiket pesawat ke Guangzhou. — Untuk hari apa? — Rabu depan pagi. Apa yang ingin dilakukan si perempuan? | Hello, I'd like to book a flight to Guangzhou. — Which day? — Next Wednesday morning. What does the woman want to do? | สวัสดีค่ะ อยากจองตั๋วเครื่องบินไปกวางโจว — วันไหนครับ — เช้าวันพุธหน้า ผู้หญิงต้องการทำอะไร | Chào anh, tôi muốn đặt vé máy bay đi Quảng Châu. — Ngày nào ạ? — Sáng thứ Tư tuần sau. Người nữ muốn làm gì?
 
 ## dq b2
 allow: 又/加
 say: 男：这个月你又加班了吗？/女：是啊，加了五天班，太累了。/问：女的觉得怎么样？
 opt: 很累/很高兴/很饿
 ans: A
-tr: Bulan ini lembur lagi? — Iya, lembur lima hari, capek sekali. Bagaimana perasaan si perempuan? | Did you work overtime again this month? — Yes, five days; I'm exhausted. How does the woman feel?
+tr: Bulan ini lembur lagi? — Iya, lembur lima hari, capek sekali. Bagaimana perasaan si perempuan? | Did you work overtime again this month? — Yes, five days; I'm exhausted. How does the woman feel? | เดือนนี้ทำงานล่วงเวลาอีกแล้วเหรอ — ใช่ ห้าวัน เหนื่อยมาก ผู้หญิงรู้สึกอย่างไร | Tháng này bạn lại làm thêm giờ à? — Ừ, năm ngày rồi, mệt lắm. Người nữ thấy thế nào?
 
 ## dq b3
 say: 女：您的房间是805，这是您的房卡。/男：谢谢，请问早饭几点开始？/女：七点。/问：他们最可能在哪儿？
 opt: 机场/酒店/公司
 ans: B
 allow: 房卡
-tr: Kamar Anda 805, ini kartu kamarnya. — Terima kasih, sarapan mulai jam berapa? — Jam tujuh. Di mana mereka paling mungkin berada? | Your room is 805; here's your key card. — Thanks; when does breakfast start? — At seven. Where are they most likely?
+tr: Kamar Anda 805, ini kartu kamarnya. — Terima kasih, sarapan mulai jam berapa? — Jam tujuh. Di mana mereka paling mungkin berada? | Your room is 805; here's your key card. — Thanks; when does breakfast start? — At seven. Where are they most likely? | ห้อง 805 นะคะ นี่คีย์การ์ดค่ะ — ขอบคุณครับ อาหารเช้าเริ่มกี่โมง — เจ็ดโมงค่ะ พวกเขาน่าจะอยู่ที่ไหน | Phòng của anh là 805, đây là thẻ phòng. — Cảm ơn, bữa sáng mấy giờ bắt đầu? — Bảy giờ ạ. Có thể họ đang ở đâu?
 
 ## dq b4
 say: 男：我们的样品你看了吗？/女：看了，质量不错，就是价格有点儿贵。/问：女的觉得样品怎么样？
 opt: 质量不好/不太便宜/颜色不好看
 ans: B
-tr: Sampel kami sudah dilihat? — Sudah, kualitasnya bagus, hanya harganya agak mahal. Bagaimana pendapat si perempuan tentang sampel itu? | Have you looked at our samples? — Yes, good quality, just a bit expensive. What does the woman think of the samples?
+tr: Sampel kami sudah dilihat? — Sudah, kualitasnya bagus, hanya harganya agak mahal. Bagaimana pendapat si perempuan tentang sampel itu? | Have you looked at our samples? — Yes, good quality, just a bit expensive. What does the woman think of the samples? | ดูตัวอย่างสินค้าเราหรือยังครับ — ดูแล้ว คุณภาพดี แค่แพงไปหน่อย ผู้หญิงคิดว่าตัวอย่างเป็นอย่างไร | Chị xem hàng mẫu của chúng tôi chưa? — Xem rồi, chất lượng tốt, chỉ hơi đắt. Người nữ thấy hàng mẫu thế nào?
 
 ## dq b5
 say: 女：喂，你到哪儿了？会议马上开始了。/男：路上堵车，我还要二十分钟。/问：男的为什么还没到？
 opt: 起晚了/车太多/走错路了
 ans: B
 allow: 起晚
-tr: Halo, sudah sampai mana? Rapat segera mulai. — Macet di jalan, masih dua puluh menit lagi. Kenapa si laki-laki belum sampai? | Hello, where are you? The meeting's about to start. — Stuck in traffic; another twenty minutes. Why hasn't the man arrived?
+tr: Halo, sudah sampai mana? Rapat segera mulai. — Macet di jalan, masih dua puluh menit lagi. Kenapa si laki-laki belum sampai? | Hello, where are you? The meeting's about to start. — Stuck in traffic; another twenty minutes. Why hasn't the man arrived? | สวัสดีค่ะ ถึงไหนแล้ว ประชุมจะเริ่มแล้วนะ — รถติด อีกยี่สิบนาทีถึงครับ ทำไมผู้ชายยังไม่ถึง | Alô, anh đang ở đâu? Sắp họp rồi. — Tắc đường, hai mươi phút nữa tôi đến. Vì sao người nam chưa đến?
 
 ## dq b6
 say: 男：一共多少钱？/女：三百五十块。您刷卡还是用现金？/男：刷卡。/问：男的怎么给钱？
 opt: 刷卡/用现金/用手机
 ans: A
-tr: Semuanya berapa? — Tiga ratus lima puluh yuan. Bayar kartu atau tunai? — Kartu. Bagaimana si laki-laki membayar? | How much altogether? — 350 yuan. Card or cash? — Card. How does the man pay?
+tr: Semuanya berapa? — Tiga ratus lima puluh yuan. Bayar kartu atau tunai? — Kartu. Bagaimana si laki-laki membayar? | How much altogether? — 350 yuan. Card or cash? — Card. How does the man pay? | ทั้งหมดเท่าไร — 350 หยวน จ่ายบัตรหรือเงินสดคะ — บัตรครับ ผู้ชายจ่ายอย่างไร | Tất cả bao nhiêu tiền? — 350 tệ, anh quẹt thẻ hay trả tiền mặt? — Quẹt thẻ. Người nam trả bằng gì?
 
 ## dq b7
 say: 女：明天你去不去工厂？/男：不去了，我要准备下午的报告。/问：男的明天要做什么？
 opt: 去工厂/准备报告/去出差
 ans: B
 allow: 报告
-tr: Besok kamu ke pabrik? — Tidak, aku harus menyiapkan laporan untuk sore. Apa yang akan dilakukan si laki-laki besok? | Are you going to the factory tomorrow? — No, I have to prepare the afternoon report. What will the man do tomorrow?
+tr: Besok kamu ke pabrik? — Tidak, aku harus menyiapkan laporan untuk sore. Apa yang akan dilakukan si laki-laki besok? | Are you going to the factory tomorrow? — No, I have to prepare the afternoon report. What will the man do tomorrow? | พรุ่งนี้ไปโรงงานไหม — ไม่ไป ต้องเตรียมรายงานตอนบ่าย พรุ่งนี้ผู้ชายจะทำอะไร | Mai anh đi nhà máy không? — Không, tôi phải chuẩn bị báo cáo buổi chiều. Mai người nam làm gì?
 
 ## dq b8
 say: 男：这是我们公司的新产品，您试试。/女：很好用，可以给我一本说明书吗？/问：女的要什么？
 opt: 说明书/样品/名片
 ans: A
-tr: Ini produk baru perusahaan kami, silakan dicoba. — Bagus dipakainya, boleh minta buku petunjuknya? Apa yang diminta si perempuan? | This is our company's new product; try it. — It works well; may I have a manual? What does the woman ask for?
+tr: Ini produk baru perusahaan kami, silakan dicoba. — Bagus dipakainya, boleh minta buku petunjuknya? Apa yang diminta si perempuan? | This is our company's new product; try it. — It works well; may I have a manual? What does the woman ask for? | นี่สินค้าใหม่ของบริษัทเรา ลองใช้ดูครับ — ใช้ดีมาก ขอคู่มือได้ไหม ผู้หญิงขออะไร | Đây là sản phẩm mới của công ty chúng tôi, chị dùng thử xem. — Dễ dùng thật, cho tôi một bản hướng dẫn được không? Người nữ muốn gì?
 
 ## dq b9
 say: 女：你是哪国人？/男：我是印度尼西亚人，在雅加达工作。/问：男的是哪国人？
 opt: 中国人/印度尼西亚人/美国人
 ans: B
 allow: 雅加达/美国
-tr: Kamu orang mana? — Saya orang Indonesia, bekerja di Jakarta. Si laki-laki orang mana? | Where are you from? — I'm Indonesian; I work in Jakarta. Where is the man from?
+tr: Kamu orang mana? — Saya orang Indonesia, bekerja di Jakarta. Si laki-laki orang mana? | Where are you from? — I'm Indonesian; I work in Jakarta. Where is the man from? | คุณเป็นคนที่ไหน — ผมเป็นคนอินโดนีเซีย ทำงานที่จาการ์ตา ผู้ชายมาจากไหน | Anh là người nước nào? — Tôi là người Indonesia, làm việc ở Jakarta. Người nam là người nước nào?
 
 ## dq b10
 say: 男：我们几点去机场？/女：飞机十二点起飞，我们九点半出发吧。/问：他们几点出发？
 opt: 九点/九点半/十二点
 ans: B
-tr: Jam berapa kita ke bandara? — Pesawat berangkat jam dua belas, kita berangkat setengah sepuluh. Jam berapa mereka berangkat? | When shall we leave for the airport? — The flight's at twelve; let's leave at half past nine. When do they leave?
+tr: Jam berapa kita ke bandara? — Pesawat berangkat jam dua belas, kita berangkat setengah sepuluh. Jam berapa mereka berangkat? | When shall we leave for the airport? — The flight's at twelve; let's leave at half past nine. When do they leave? | เราออกไปสนามบินกี่โมง — เครื่องออกเที่ยง ออกเก้าโมงครึ่งก็พอ พวกเขาออกกี่โมง | Mấy giờ mình ra sân bay? — Máy bay mười hai giờ, chín rưỡi đi nhé. Mấy giờ họ xuất phát?
 
 ## gap b1
 opt: A=没问题/B=请慢点儿说/C=辛苦了/D=请再说一遍/E=没关系/F=请稍等
-- 男：对不起，我来晚了。/女：（ ），会议还没开始。 = E | Maaf, saya terlambat. — Tidak apa-apa, rapat belum mulai. | Sorry I'm late. — No problem, the meeting hasn't started.
-- 女：明天上午能送货吗？/男：（ ），我们九点送到。 = A | Besok pagi bisa antar barang? — Tidak masalah, jam sembilan kami antar. | Can you deliver tomorrow morning? — No problem, we'll deliver at nine.
-- 我的汉语不太好，您说得太快了，（ ）。 = B | Bahasa Mandarin saya kurang bagus, Anda terlalu cepat, tolong pelan-pelan. | My Chinese isn't great and you're too fast; please speak more slowly.
-- 喂？信号不好，我没听清，（ ）。 = D | Halo? Sinyalnya jelek, saya tidak dengar jelas, tolong ulangi. | Hello? Bad signal, I didn't catch that; please say it again.
-- 女：您好，我找王经理。/男：（ ），他正在打电话。 = F | Halo, saya mencari Manajer Wang. — Tunggu sebentar, dia sedang menelepon. | Hello, I'm looking for Manager Wang. — One moment, he's on the phone.
+- 男：对不起，我来晚了。/女：（ ），会议还没开始。 = E | Maaf, saya terlambat. — Tidak apa-apa, rapat belum mulai. | Sorry I'm late. — No problem, the meeting hasn't started. | ขอโทษที่มาสายครับ — ไม่เป็นไร ประชุมยังไม่เริ่ม | Xin lỗi, tôi đến muộn. — Không sao, cuộc họp chưa bắt đầu.
+- 女：明天上午能送货吗？/男：（ ），我们九点送到。 = A | Besok pagi bisa antar barang? — Tidak masalah, jam sembilan kami antar. | Can you deliver tomorrow morning? — No problem, we'll deliver at nine. | พรุ่งนี้เช้าส่งของได้ไหม — ได้ครับ เก้าโมงส่งถึง | Sáng mai giao hàng được không? — Không vấn đề gì, chín giờ chúng tôi giao.
+- 我的汉语不太好，您说得太快了，（ ）。 = B | Bahasa Mandarin saya kurang bagus, Anda terlalu cepat, tolong pelan-pelan. | My Chinese isn't great and you're too fast; please speak more slowly. | ภาษาจีนฉันไม่ค่อยดี คุณพูดเร็วเกินไป ช่วยพูดช้า ๆ หน่อย | Tiếng Trung của tôi không tốt, anh nói nhanh quá, xin nói chậm lại.
+- 喂？信号不好，我没听清，（ ）。 = D | Halo? Sinyalnya jelek, saya tidak dengar jelas, tolong ulangi. | Hello? Bad signal, I didn't catch that; please say it again. | ฮัลโหล สัญญาณไม่ดี ไม่ได้ยิน พูดอีกทีได้ไหม | Alô? Sóng kém quá, tôi nghe không rõ, nói lại được không?
+- 女：您好，我找王经理。/男：（ ），他正在打电话。 = F | Halo, saya mencari Manajer Wang. — Tunggu sebentar, dia sedang menelepon. | Hello, I'm looking for Manager Wang. — One moment, he's on the phone. | สวัสดีค่ะ มาหาผู้จัดการหวัง — รอสักครู่ครับ กำลังคุยโทรศัพท์อยู่ | Chào anh, tôi tìm quản lý Vương. — Chị đợi chút, anh ấy đang nghe điện thoại.
 
 ## form b1
 head: 个人简历
 text: 姓名：王小明/年龄：（1）/学历：大学/（2）：汉语、英语/工作经验：在银行工作（3）/希望的职位：（4）/（5）：wangxm@163.com
 opt: A=电子邮件/B=两年/C=语言/D=28岁/E=会计/F=男
-- （1） = D | usia | age
-- （2） = C | bahasa | languages
-- （3） = B | dua tahun | two years
-- （4） = E | akuntan | accountant
-- （5） = A | email | email
+- （1） = D | usia | age | อายุ | tuổi
+- （2） = C | bahasa | languages | ภาษา | ngôn ngữ
+- （3） = B | dua tahun | two years | สองปี | hai năm
+- （4） = E | akuntan | accountant | นักบัญชี | kế toán
+- （5） = A | email | email | อีเมล | email
 allow: 简历/年龄/学历/个人/王小明
-tr: Daftar riwayat hidup: nama Wang Xiaoming, usia, pendidikan, bahasa, pengalaman kerja, posisi yang diinginkan, email. | CV: name Wang Xiaoming, age, education, languages, work experience, desired position, email.
+tr: Daftar riwayat hidup: nama Wang Xiaoming, usia, pendidikan, bahasa, pengalaman kerja, posisi yang diinginkan, email. | CV: name Wang Xiaoming, age, education, languages, work experience, desired position, email. | ประวัติ: ชื่อ หวังเสี่ยวหมิง อายุ การศึกษา ภาษา ประสบการณ์ทำงาน ตำแหน่งที่ต้องการ อีเมล | Hồ sơ: họ tên Vương Tiểu Minh, tuổi, học vấn, ngoại ngữ, kinh nghiệm làm việc, vị trí mong muốn, email.
 
 ## rq b1
 look: sign
@@ -523,7 +523,7 @@ ask: ★这个牌子的意思是：
 opt: 会议室里有人开会/会议室没有人/会议室不能用了
 ans: A
 allow: 请勿打扰/打扰/牌子
-tr: Ruang rapat — sedang rapat, mohon jangan mengganggu. | Meeting room — meeting in progress, do not disturb.
+tr: Ruang rapat — sedang rapat, mohon jangan mengganggu. | Meeting room — meeting in progress, do not disturb. | ห้องประชุม — กำลังประชุม ห้ามรบกวน | Phòng họp — đang họp, xin đừng làm phiền.
 
 ## rq b2
 look: card
@@ -533,7 +533,7 @@ ask: ★陈大海是：
 opt: 秘书/总经理/销售员
 ans: B
 allow: 华美/电子/有限公司/陈大海/世纪路/上海市
-tr: Kartu nama: Chen Dahai, Direktur Utama, Huamei Electronics Ltd., Shanghai. | Business card: Chen Dahai, General Manager, Huamei Electronics Co., Ltd., Shanghai.
+tr: Kartu nama: Chen Dahai, Direktur Utama, Huamei Electronics Ltd., Shanghai. | Business card: Chen Dahai, General Manager, Huamei Electronics Co., Ltd., Shanghai. | นามบัตร: เฉินต้าไห่ ผู้จัดการใหญ่ บริษัท หัวเหม่ยอิเล็กทรอนิกส์ จำกัด เซี่ยงไฮ้ | Danh thiếp: Trần Đại Hải, tổng giám đốc, Công ty TNHH Điện tử Hoa Mỹ Thượng Hải.
 
 ## rq b3
 look: sms
@@ -543,7 +543,7 @@ allow: 请/假
 ask: ★小张为什么不来上班？
 opt: 他出差了/他生病了/他休息了
 ans: B
-tr: SMS Xiao Zhang: Manajer Wang, hari ini saya flu dan demam, mau izin sehari. Pekerjaan sudah saya titipkan ke Xiao Li. | Text from Xiao Zhang: Manager Wang, I've a cold and fever and would like a day off; I've handed my work to Xiao Li.
+tr: SMS Xiao Zhang: Manajer Wang, hari ini saya flu dan demam, mau izin sehari. Pekerjaan sudah saya titipkan ke Xiao Li. | Text from Xiao Zhang: Manager Wang, I've a cold and fever and would like a day off; I've handed my work to Xiao Li. | ข้อความจากเสี่ยวจาง: ผู้จัดการหวัง ผมเป็นหวัดมีไข้ ขอลาหนึ่งวัน งานฝากเสี่ยวหลี่แล้วครับ | Tin nhắn của Tiểu Trương: Quản lý Vương, em bị cảm sốt, xin nghỉ một ngày, công việc em đã giao cho Tiểu Lý.
 
 ## rq b4
 look: table
@@ -553,7 +553,7 @@ ask: ★星期四要做什么？
 opt: 开会/见客户/去工厂
 ans: C
 allow: 本周/全天/报告/事情
-tr: Jadwal kerja minggu ini: Senin pagi rapat bagian, Selasa sore bertemu klien, Kamis seharian ke pabrik, Jumat pagi menulis laporan. | This week: Mon a.m. department meeting, Tue p.m. client visit, Thu all day factory check, Fri a.m. write report.
+tr: Jadwal kerja minggu ini: Senin pagi rapat bagian, Selasa sore bertemu klien, Kamis seharian ke pabrik, Jumat pagi menulis laporan. | This week: Mon a.m. department meeting, Tue p.m. client visit, Thu all day factory check, Fri a.m. write report. | อาทิตย์นี้: จันทร์เช้าประชุมแผนก อังคารบ่ายพบลูกค้า พฤหัสทั้งวันตรวจโรงงาน ศุกร์เช้าเขียนรายงาน | Tuần này: sáng thứ Hai họp phòng, chiều thứ Ba gặp khách, cả ngày thứ Năm kiểm tra nhà máy, sáng thứ Sáu viết báo cáo.
 
 ## rq b5
 look: notice
@@ -566,7 +566,7 @@ ask: ★这次旅游去哪儿？
 opt: 长城/上海/工厂
 ans: A
 allow: 人事部/全体/长城
-tr: Pengumuman: 5 April (Sabtu) semua karyawan wisata ke Tembok Besar; jam 7 pagi naik bus di depan kantor, jangan terlambat. | Notice: on 5 April (Sat) all staff are going to the Great Wall; the coach leaves the office gate at 7 a.m., don't be late.
+tr: Pengumuman: 5 April (Sabtu) semua karyawan wisata ke Tembok Besar; jam 7 pagi naik bus di depan kantor, jangan terlambat. | Notice: on 5 April (Sat) all staff are going to the Great Wall; the coach leaves the office gate at 7 a.m., don't be late. | ประกาศ: วันที่ 5 เมษายน (เสาร์) พนักงานทุกคนไปเที่ยวกำแพงเมืองจีน รถออกจากหน้าบริษัทเจ็ดโมงเช้า อย่ามาสาย | Thông báo: thứ Bảy 5/4 toàn thể nhân viên đi Trường Thành, 7 giờ sáng xe xuất phát ở cổng công ty, đừng đến muộn.
 
 ## rq b6
 look: web
@@ -579,7 +579,7 @@ ask: ★根据这个网页，可以知道：
 opt: 椅子只有黑色/七天内可以退货/要付运费
 ans: B
 allow: 办公椅/包邮/无理由/网页/内/把/根据/可以知道/付
-tr: Kursi kantor ¥399, gratis ongkir; hitam atau putih; retur 7 hari tanpa alasan; beli hari ini, besok sampai. | Office chair ¥399, free delivery; black or white; 7-day no-reason returns; order today, delivered tomorrow.
+tr: Kursi kantor ¥399, gratis ongkir; hitam atau putih; retur 7 hari tanpa alasan; beli hari ini, besok sampai. | Office chair ¥399, free delivery; black or white; 7-day no-reason returns; order today, delivered tomorrow. | เก้าอี้สำนักงาน ¥399 ส่งฟรี สีดำหรือขาว คืนได้ภายใน 7 วันโดยไม่ต้องบอกเหตุผล สั่งวันนี้พรุ่งนี้ถึง | Ghế văn phòng ¥399, giao miễn phí; màu đen hoặc trắng; đổi trả trong 7 ngày không cần lý do; đặt hôm nay, mai giao.
 
 ## rq b7
 look: notice
@@ -589,7 +589,7 @@ ask: ★小林的包里有什么？
 opt: 钱和手机/文件和电脑/护照和机票
 ans: B
 allow: 寻物启事/本人/丢/感谢/销售部/小林
-tr: Barang hilang: kemarin sore tas hitam saya tertinggal di ruang rapat lantai 3, isinya laptop dan dokumen; yang melihat mohon telepon 13911116655. — Xiao Lin, bagian penjualan | Lost: a black bag left in the third-floor meeting room yesterday afternoon, with a laptop and documents inside; please call 13911116655. — Xiao Lin, Sales
+tr: Barang hilang: kemarin sore tas hitam saya tertinggal di ruang rapat lantai 3, isinya laptop dan dokumen; yang melihat mohon telepon 13911116655. — Xiao Lin, bagian penjualan | Lost: a black bag left in the third-floor meeting room yesterday afternoon, with a laptop and documents inside; please call 13911116655. — Xiao Lin, Sales | ของหาย: เมื่อวานบ่ายลืมกระเป๋าสีดำไว้ที่ห้องประชุมชั้นสาม ข้างในมีโน้ตบุ๊กและเอกสาร ใครเจอโทร 13911116655 — เสี่ยวหลิน ฝ่ายขาย | Mất đồ: chiều qua để quên túi đen ở phòng họp tầng ba, bên trong có laptop và tài liệu; ai nhặt được xin gọi 13911116655. — Tiểu Lâm, phòng bán hàng
 
 ## rq b8
 look: chart
@@ -599,7 +599,7 @@ ask: ★员工上班最多用什么方式？
 opt: 地铁/公共汽车/开车
 ans: A
 allow: 方式/单位
-tr: Cara karyawan kami berangkat kerja: kereta bawah tanah 45 %, bus 25 %, mobil 20 %, jalan kaki 10 %. | How our staff get to work: metro 45 %, bus 25 %, car 20 %, walking 10 %.
+tr: Cara karyawan kami berangkat kerja: kereta bawah tanah 45 %, bus 25 %, mobil 20 %, jalan kaki 10 %. | How our staff get to work: metro 45 %, bus 25 %, car 20 %, walking 10 %. | พนักงานมาทำงานอย่างไร: รถไฟใต้ดิน 45% รถเมล์ 25% ขับรถ 20% เดิน 10% | Nhân viên đi làm bằng gì: tàu điện ngầm 45%, xe buýt 25%, ô tô 20%, đi bộ 10%.
 
 ## rq b9
 look: notice
@@ -609,7 +609,7 @@ ask: ★6月20日几点结束？
 opt: 12:00/17:00/9:00
 ans: A
 allow: 商务展/展会/国际/会展中心
-tr: Pameran Bisnis Shanghai 2026, 18–20 Juni, Shanghai International Convention Center; 18–19 Juni 09.00–17.00, 20 Juni 09.00–12.00. | 2026 Shanghai Business Expo, 18–20 June, Shanghai International Convention Centre; 18–19 June 9:00–17:00, 20 June 9:00–12:00.
+tr: Pameran Bisnis Shanghai 2026, 18–20 Juni, Shanghai International Convention Center; 18–19 Juni 09.00–17.00, 20 Juni 09.00–12.00. | 2026 Shanghai Business Expo, 18–20 June, Shanghai International Convention Centre; 18–19 June 9:00–17:00, 20 June 9:00–12:00. | งานเซี่ยงไฮ้บิซิเนสเอ็กซ์โป 2026 18–20 มิถุนายน ศูนย์ประชุมนานาชาติเซี่ยงไฮ้ 18–19 มิถุนายน 9:00–17:00, 20 มิถุนายน 9:00–12:00 | Triển lãm Thương mại Thượng Hải 2026, 18–20/6, Trung tâm Hội nghị Quốc tế Thượng Hải; 18–19/6 9:00–17:00, 20/6 9:00–12:00.
 
 ## rq b10
 look: table
@@ -619,7 +619,7 @@ ask: ★两个人住一个双人间，住两个晚上，不吃早饭，要多少
 opt: 460元/760元/920元
 ans: C
 allow: 价目表
-tr: Daftar harga hotel per malam: kamar single 380 yuan, double 460 yuan, sarapan 50 yuan per orang. | Hotel rates per night: single 380 yuan, double 460 yuan, breakfast 50 yuan per person.
+tr: Daftar harga hotel per malam: kamar single 380 yuan, double 460 yuan, sarapan 50 yuan per orang. | Hotel rates per night: single 380 yuan, double 460 yuan, breakfast 50 yuan per person. | ราคาห้องต่อคืน: ห้องเดี่ยว 380 หยวน ห้องคู่ 460 หยวน อาหารเช้าคนละ 50 หยวน | Giá phòng mỗi đêm: phòng đơn 380 tệ, phòng đôi 460 tệ, bữa sáng 50 tệ một người.
 
 ## rq b11
 look: sms
@@ -629,7 +629,7 @@ ask: ★航班为什么推迟？
 opt: 天气不好/飞机坏了/人太多
 ans: A
 allow: 东方/航空/以前
-tr: Mr Li, penerbangan MU5103 Anda tertunda karena cuaca; jadwal baru 14.20, mohon naik pesawat sebelum 13.40. | Mr Li, flight MU5103 is delayed by weather; new departure 14:20, please board before 13:40.
+tr: Mr Li, penerbangan MU5103 Anda tertunda karena cuaca; jadwal baru 14.20, mohon naik pesawat sebelum 13.40. | Mr Li, flight MU5103 is delayed by weather; new departure 14:20, please board before 13:40. | คุณหลี่ เที่ยวบิน MU5103 ดีเลย์เพราะอากาศ เปลี่ยนเป็นออก 14:20 กรุณาขึ้นเครื่องก่อน 13:40 | Anh Lý, chuyến MU5103 bị hoãn do thời tiết, giờ bay mới 14:20, mời lên máy bay trước 13:40.
 
 ## rq b12
 text: 我叫王明，是一家电脑公司的销售员。我每天早上八点半到公司，先看电子邮件，然后给客户打电话。下午我经常出去见客户，介绍我们的新产品。我的工作很忙，但是我很喜欢。
@@ -640,7 +640,7 @@ ask: ★王明觉得他的工作怎么样？
 opt: 很忙，但是喜欢/很累，不喜欢/不忙，很简单
 ans: A
 allow: 电子邮件/王明/报告
-tr: Saya Wang Ming, tenaga penjual di perusahaan komputer. Tiap pagi jam 8.30 sampai kantor, membaca email lalu menelepon klien; sore sering bertemu klien untuk memperkenalkan produk baru. Pekerjaannya sibuk tapi saya suka. | I'm Wang Ming, a salesman at a computer company. I arrive at 8:30, read email, then phone clients; in the afternoon I often visit clients to present new products. It's busy, but I like it.
+tr: Saya Wang Ming, tenaga penjual di perusahaan komputer. Tiap pagi jam 8.30 sampai kantor, membaca email lalu menelepon klien; sore sering bertemu klien untuk memperkenalkan produk baru. Pekerjaannya sibuk tapi saya suka. | I'm Wang Ming, a salesman at a computer company. I arrive at 8:30, read email, then phone clients; in the afternoon I often visit clients to present new products. It's busy, but I like it. | ผมชื่อหวังหมิง เป็นพนักงานขายบริษัทคอมพิวเตอร์ ถึงที่ทำงาน 8:30 อ่านอีเมล แล้วโทรหาลูกค้า บ่ายมักไปเยี่ยมลูกค้าและแนะนำสินค้าใหม่ งานยุ่งแต่ชอบมาก | Tôi là Vương Minh, nhân viên bán hàng của một công ty máy tính. Tôi đến lúc 8:30, đọc email rồi gọi cho khách; chiều hay đi gặp khách giới thiệu sản phẩm mới. Bận nhưng tôi rất thích.
 
 ## rq b13
 look: sign
@@ -649,7 +649,7 @@ ask: ★这个牌子告诉你：
 opt: 从这儿出去/从这儿进去/这儿有电梯
 ans: A
 allow: 出口/牌子
-tr: Pintu keluar. | Exit.
+tr: Pintu keluar. | Exit. | ทางออก | Lối ra.
 
 ## rq b14
 look: notice
@@ -659,7 +659,7 @@ ask: ★李华要请几天假？
 opt: 一天/两天/三天
 ans: C
 allow: 请假条/李华/住院/老家/照顾/交给/小周/请/假
-tr: Surat izin: Manajer Wang, ibu saya dirawat di rumah sakit, saya mohon izin tiga hari (11–13 Maret) untuk merawatnya; pekerjaan sudah saya serahkan ke Xiao Zhou. — Li Hua | Leave request: Manager Wang, my mother is in hospital; I'd like three days off (11–13 March) to care for her; my work is with Xiao Zhou. — Li Hua
+tr: Surat izin: Manajer Wang, ibu saya dirawat di rumah sakit, saya mohon izin tiga hari (11–13 Maret) untuk merawatnya; pekerjaan sudah saya serahkan ke Xiao Zhou. — Li Hua | Leave request: Manager Wang, my mother is in hospital; I'd like three days off (11–13 March) to care for her; my work is with Xiao Zhou. — Li Hua | ใบลา: ผู้จัดการหวัง แม่ดิฉันเข้าโรงพยาบาล ขอลาสามวัน (11–13 มีนาคม) เพื่อดูแล งานฝากเสี่ยวโจวแล้วค่ะ — หลี่หัว | Đơn xin nghỉ: Quản lý Vương, mẹ tôi nằm viện, tôi xin nghỉ ba ngày (11–13/3) để chăm mẹ, công việc đã giao cho Tiểu Chu. — Lý Hoa
 
 ## rq b15
 look: table
@@ -669,7 +669,7 @@ ask: ★换100美元可以得到多少人民币？
 opt: 450元/715元/780元
 ans: B
 allow: 外币/买入价/欧元/得到/换
-tr: Kurs (dalam RMB): 100 dolar AS 715, 100 euro 780, 10.000 rupiah 4,5. | Exchange rate (RMB): USD 100 = 715, EUR 100 = 780, IDR 10,000 = 4.5.
+tr: Kurs (dalam RMB): 100 dolar AS 715, 100 euro 780, 10.000 rupiah 4,5. | Exchange rate (RMB): USD 100 = 715, EUR 100 = 780, IDR 10,000 = 4.5. | อัตราแลกเปลี่ยน (หยวน): USD 100 = 715, EUR 100 = 780, IDR 10,000 = 4.5 | Tỷ giá (nhân dân tệ): USD 100 = 715, EUR 100 = 780, IDR 10,000 = 4.5.
 
 ## rq b16
 look: notice
@@ -679,7 +679,7 @@ ask: ★培训一共几天？
 opt: 一天/三天/七天
 ans: B
 allow: 培训室/内容/知识/本子/带上
-tr: Pelatihan karyawan baru 1–3 Juli, 09.00–16.00 setiap hari, ruang pelatihan lantai 2; materi: sejarah perusahaan, pengetahuan produk, perangkat lunak; bawa pulpen dan buku catatan. | New-staff training 1–3 July, 9:00–16:00 daily, 2nd-floor training room; company history, product knowledge, software; bring a pen and notebook.
+tr: Pelatihan karyawan baru 1–3 Juli, 09.00–16.00 setiap hari, ruang pelatihan lantai 2; materi: sejarah perusahaan, pengetahuan produk, perangkat lunak; bawa pulpen dan buku catatan. | New-staff training 1–3 July, 9:00–16:00 daily, 2nd-floor training room; company history, product knowledge, software; bring a pen and notebook. | อบรมพนักงานใหม่ 1–3 กรกฎาคม ทุกวัน 9:00–16:00 ห้องอบรมชั้น 2 ประวัติบริษัท ความรู้สินค้า ซอฟต์แวร์ เอาปากกาและสมุดมาด้วย | Đào tạo nhân viên mới 1–3/7, mỗi ngày 9:00–16:00, phòng đào tạo tầng 2; lịch sử công ty, kiến thức sản phẩm, phần mềm; mang bút và sổ.
 
 ## rq b17
 look: sign
@@ -688,186 +688,186 @@ ask: ★客人到公司以后，应该先去哪儿？
 opt: 前台/会议室/电梯
 ans: A
 allow: 登记/牌子/以后
-tr: Resepsionis — silakan mendaftar di sini. | Reception — please sign in here.
+tr: Resepsionis — silakan mendaftar di sini. | Reception — please sign in here. | แผนกต้อนรับ — กรุณาลงทะเบียนที่นี่ | Lễ tân — xin đăng ký tại đây.
 
 ## py b1
-- 我的{手|shǒu}机号码是13811112222。 | Nomor ponsel saya 13811112222. | My mobile number is 13811112222.
-- 请{问|wèn}，洗手间在哪儿？ | Permisi, toilet di mana? | Excuse me, where's the toilet?
-- 这个{月|yuè}我们很忙。 | Bulan ini kami sibuk. | We're busy this month.
-- 明天{上|shàng}午九点开会。 | Besok jam sembilan pagi rapat. | There's a meeting at nine tomorrow morning.
-- 这{件|jiàn}事很重要。 | Hal ini sangat penting. | This matter is very important.
+- 我的{手|shǒu}机号码是13811112222。 | Nomor ponsel saya 13811112222. | My mobile number is 13811112222. | เบอร์มือถือฉันคือ 13811112222 | Số di động của tôi là 13811112222.
+- 请{问|wèn}，洗手间在哪儿？ | Permisi, toilet di mana? | Excuse me, where's the toilet? | ขอโทษครับ ห้องน้ำอยู่ที่ไหน | Xin hỏi, nhà vệ sinh ở đâu?
+- 这个{月|yuè}我们很忙。 | Bulan ini kami sibuk. | We're busy this month. | เดือนนี้เรายุ่งมาก | Tháng này chúng tôi rất bận.
+- 明天{上|shàng}午九点开会。 | Besok jam sembilan pagi rapat. | There's a meeting at nine tomorrow morning. | พรุ่งนี้เก้าโมงเช้ามีประชุม | 9 giờ sáng mai có cuộc họp.
+- 这{件|jiàn}事很重要。 | Hal ini sangat penting. | This matter is very important. | เรื่องนี้สำคัญมาก | Việc này rất quan trọng.
 
 ## py b2
-- 我们公司有很多{客户|kèhù}。 | Perusahaan kami punya banyak klien. | Our company has many clients.
-- 这个{产品|chǎnpǐn}卖得很好。 | Produk ini laris. | This product sells well.
-- 我下午要去{银行|yínháng}。 | Sore ini saya mau ke bank. | I'm going to the bank this afternoon.
-- 请问{机场|jīchǎng}怎么走？ | Permisi, ke bandara lewat mana? | Excuse me, how do I get to the airport?
-- 他今天{请假|qǐngjià}了。 | Hari ini dia izin. | He's taken the day off today.
+- 我们公司有很多{客户|kèhù}。 | Perusahaan kami punya banyak klien. | Our company has many clients. | บริษัทเรามีลูกค้าเยอะ | Công ty chúng tôi có nhiều khách hàng.
+- 这个{产品|chǎnpǐn}卖得很好。 | Produk ini laris. | This product sells well. | สินค้านี้ขายดีมาก | Sản phẩm này bán rất chạy.
+- 我下午要去{银行|yínháng}。 | Sore ini saya mau ke bank. | I'm going to the bank this afternoon. | บ่ายนี้ฉันจะไปธนาคาร | Chiều nay tôi đi ngân hàng.
+- 请问{机场|jīchǎng}怎么走？ | Permisi, ke bandara lewat mana? | Excuse me, how do I get to the airport? | ขอโทษครับ ไปสนามบินอย่างไร | Xin hỏi, đi sân bay thế nào?
+- 他今天{请假|qǐngjià}了。 | Hari ini dia izin. | He's taken the day off today. | วันนี้เขาลา | Hôm nay anh ấy xin nghỉ.
 
 # Paper C
 
 ## tf c1
-- 签字 @ fountain-pen = √ | tanda tangan | sign
-- 地图 @ world-map = √ | peta | map
-- 米饭 @ hamburger = × | nasi | rice
-- 买票 @ ticket = √ | beli tiket | buy a ticket
-- 坐飞机 @ high-speed-train = × | naik pesawat | take a plane
+- 签字 @ fountain-pen = √ | tanda tangan | sign | เซ็นชื่อ | ký tên
+- 地图 @ world-map = √ | peta | map | แผนที่ | bản đồ
+- 米饭 @ hamburger = × | nasi | rice | ข้าว | cơm
+- 买票 @ ticket = √ | beli tiket | buy a ticket | ซื้อตั๋ว | mua vé
+- 坐飞机 @ high-speed-train = × | naik pesawat | take a plane | นั่งเครื่องบิน | đi máy bay
 
 ## tf c2
-- 广告 @ billboard = √ | iklan | advertisement
-- 电梯 @ elevator = √ | lift | lift
-- 感冒 @ man-running = × | flu | have a cold
-- 工厂 @ factory = √ | pabrik | factory
-- 现金 @ credit-card = × | uang tunai | cash
+- 广告 @ billboard = √ | iklan | advertisement | โฆษณา | quảng cáo
+- 电梯 @ elevator = √ | lift | lift | ลิฟต์ | thang máy
+- 感冒 @ man-running = × | flu | have a cold | เป็นหวัด | bị cảm
+- 工厂 @ factory = √ | pabrik | factory | โรงงาน | nhà máy
+- 现金 @ credit-card = × | uang tunai | cash | เงินสด | tiền mặt
 
 ## pq c1
 say: 今天的会议在会议室开。
 img: A=meeting B=hospital C=hotel
 ans: A
-tr: Rapat hari ini diadakan di ruang rapat. | Today's meeting is in the meeting room.
+tr: Rapat hari ini diadakan di ruang rapat. | Today's meeting is in the meeting room. | ประชุมวันนี้อยู่ที่ห้องประชุม | Cuộc họp hôm nay ở phòng họp.
 
 ## pq c2
 say: 我的电脑坏了，要修一下。
 img: A=desktop-computer B=printer C=mobile-phone
 ans: A
-tr: Komputerku rusak, perlu diperbaiki. | My computer's broken; it needs fixing.
+tr: Komputerku rusak, perlu diperbaiki. | My computer's broken; it needs fixing. | คอมพิวเตอร์ฉันเสีย ต้องซ่อม | Máy tính của tôi hỏng rồi, phải sửa.
 
 ## pq c3
 say: 这是我的护照和机票。
 img: A=books B=ticket C=newspaper
 ans: B
-tr: Ini paspor dan tiket pesawat saya. | Here's my passport and plane ticket.
+tr: Ini paspor dan tiket pesawat saya. | Here's my passport and plane ticket. | นี่พาสปอร์ตและตั๋วเครื่องบินของฉัน | Đây là hộ chiếu và vé máy bay của tôi.
 
 ## pq c4
 say: 王先生正在开车，不能接电话。
 img: A=automobile B=bus C=bicycle
 ans: A
 allow: 接
-tr: Tuan Wang sedang menyetir, tidak bisa menerima telepon. | Mr Wang is driving and can't take calls.
+tr: Tuan Wang sedang menyetir, tidak bisa menerima telepon. | Mr Wang is driving and can't take calls. | คุณหวังขับรถอยู่ รับสายไม่ได้ | Anh Vương đang lái xe, không nghe điện thoại được.
 
 ## pq c5
 say: 我们去喝杯咖啡吧。
 img: A=hot-beverage B=beer-mug C=clinking-glasses
 ans: A
-tr: Ayo minum kopi. | Let's go for a coffee.
+tr: Ayo minum kopi. | Let's go for a coffee. | เราไปดื่มกาแฟกันเถอะ | Mình đi uống cà phê đi.
 
 ## pq c6
 say: 这个箱子太重了，我们一起搬吧。
 img: A=printer B=package C=chair
 ans: B
 allow: 箱子/重/一起
-tr: Kotak ini terlalu berat, ayo angkat bersama. | This box is too heavy; let's move it together.
+tr: Kotak ini terlalu berat, ayo angkat bersama. | This box is too heavy; let's move it together. | กล่องนี้หนักเกินไป เรายกด้วยกันเถอะ | Cái thùng này nặng quá, mình cùng khiêng nhé.
 
 ## pq c7
 say: 你好，我是这家公司的工程师。
 img: A=health-worker B=office-worker C=man-cook
 ans: B
-tr: Halo, saya insinyur di perusahaan ini. | Hello, I'm an engineer at this company.
+tr: Halo, saya insinyur di perusahaan ini. | Hello, I'm an engineer at this company. | สวัสดีครับ ผมเป็นวิศวกรบริษัทนี้ | Xin chào, tôi là kỹ sư của công ty này.
 
 ## pq c8
 say: 今天很冷，明天可能下雪。
 img: A=sun B=cloud-with-snow C=cloud-with-rain
 ans: B
-tr: Hari ini dingin sekali, besok mungkin turun salju. | It's very cold today; it may snow tomorrow.
+tr: Hari ini dingin sekali, besok mungkin turun salju. | It's very cold today; it may snow tomorrow. | วันนี้หนาวมาก พรุ่งนี้หิมะอาจตก | Hôm nay lạnh quá, mai có thể có tuyết.
 
 ## pq c9
 say: 我去银行取钱。
 img: A=bank B=school C=hospital
 ans: A
-tr: Saya pergi ke bank mengambil uang. | I'm going to the bank to withdraw money.
+tr: Saya pergi ke bank mengambil uang. | I'm going to the bank to withdraw money. | ฉันจะไปถอนเงินที่ธนาคาร | Tôi đi ngân hàng rút tiền.
 
 ## pq c10
 say: 请大家看一下这张表。
 img: A=bar-chart B=mantelpiece-clock C=world-map
 ans: A
 allow: 表
-tr: Silakan semua lihat tabel ini. | Everyone, please look at this chart.
+tr: Silakan semua lihat tabel ini. | Everyone, please look at this chart. | ทุกคนดูแผนภูมินี้หน่อย | Mời mọi người xem biểu đồ này.
 
 ## dq c1
 say: 男：您好，请问李经理在吗？/女：他去开会了，您有什么事？我可以转告他。/问：李经理在做什么？
 opt: 开会/出差/休息
 ans: A
-tr: Halo, Manajer Li ada? — Dia sedang rapat; ada perlu apa? Bisa saya sampaikan. Apa yang sedang dilakukan Manajer Li? | Hello, is Manager Li in? — He's in a meeting; can I pass on a message? What is Manager Li doing?
+tr: Halo, Manajer Li ada? — Dia sedang rapat; ada perlu apa? Bisa saya sampaikan. Apa yang sedang dilakukan Manajer Li? | Hello, is Manager Li in? — He's in a meeting; can I pass on a message? What is Manager Li doing? | สวัสดีครับ ผู้จัดการหลี่อยู่ไหม — ประชุมอยู่ค่ะ ฝากบอกอะไรไหมคะ ผู้จัดการหลี่กำลังทำอะไร | Alô, quản lý Lý có ở đó không? — Anh ấy đang họp, tôi chuyển lời giúp được không? Quản lý Lý đang làm gì?
 
 ## dq c2
 say: 女：这批货什么时候能送到？/男：我们明天发货，大概后天下午到。/问：货什么时候能到？
 opt: 今天/明天/后天
 ans: C
 allow: 批/发货/大概
-tr: Barang ini kapan sampai? — Besok kami kirim, kira-kira lusa sore sampai. Kapan barangnya sampai? | When will this shipment arrive? — We ship tomorrow; it should arrive the day after tomorrow in the afternoon. When will the goods arrive?
+tr: Barang ini kapan sampai? — Besok kami kirim, kira-kira lusa sore sampai. Kapan barangnya sampai? | When will this shipment arrive? — We ship tomorrow; it should arrive the day after tomorrow in the afternoon. When will the goods arrive? | ของล็อตนี้ถึงเมื่อไร — พรุ่งนี้ส่ง น่าจะถึงบ่ายวันมะรืน ของถึงเมื่อไร | Lô hàng này khi nào đến? — Mai chúng tôi gửi, chắc chiều ngày kia đến. Khi nào hàng đến?
 
 ## dq c3
 say: 男：你们公司在哪儿？/女：在人民路，银行的对面。/问：女的公司在哪儿？
 opt: 银行旁边/银行对面/银行后面
 ans: B
 allow: 人民路
-tr: Kantor kalian di mana? — Di Jalan Renmin, seberang bank. Di mana kantor si perempuan? | Where's your company? — On Renmin Road, opposite the bank. Where is the woman's company?
+tr: Kantor kalian di mana? — Di Jalan Renmin, seberang bank. Di mana kantor si perempuan? | Where's your company? — On Renmin Road, opposite the bank. Where is the woman's company? | บริษัทคุณอยู่ที่ไหน — ถนนเหรินหมิน ตรงข้ามธนาคาร บริษัทผู้หญิงอยู่ที่ไหน | Công ty chị ở đâu? — Ở đường Nhân Dân, đối diện ngân hàng. Công ty của người nữ ở đâu?
 
 ## dq c4
 say: 女：这个周末你有什么安排？/男：我要去上海见一个客户。/问：男的周末要做什么？
 opt: 休息/见客户/去旅游
 ans: B
-tr: Akhir pekan ini ada rencana apa? — Saya ke Shanghai menemui klien. Apa yang akan dilakukan si laki-laki akhir pekan? | Any plans this weekend? — I'm going to Shanghai to see a client. What will the man do this weekend?
+tr: Akhir pekan ini ada rencana apa? — Saya ke Shanghai menemui klien. Apa yang akan dilakukan si laki-laki akhir pekan? | Any plans this weekend? — I'm going to Shanghai to see a client. What will the man do this weekend? | เสาร์อาทิตย์มีแผนอะไรไหม — ไปเซี่ยงไฮ้พบลูกค้า เสาร์อาทิตย์นี้ผู้ชายจะทำอะไร | Cuối tuần này anh có kế hoạch gì? — Tôi đi Thượng Hải gặp khách. Cuối tuần người nam làm gì?
 
 ## dq c5
 say: 男：这种茶多少钱一斤？/女：一百二十块，现在买两斤送一斤。/问：女的在做什么？
 opt: 卖茶/喝茶/买水果
 ans: A
 allow: 斤/种
-tr: Teh ini berapa per jin? — 120 yuan; beli dua jin gratis satu. Apa yang sedang dilakukan si perempuan? | How much is this tea per jin? — 120 yuan; buy two, get one free. What is the woman doing?
+tr: Teh ini berapa per jin? — 120 yuan; beli dua jin gratis satu. Apa yang sedang dilakukan si perempuan? | How much is this tea per jin? — 120 yuan; buy two, get one free. What is the woman doing? | ชานี้จินละเท่าไร — 120 หยวน ซื้อสองแถมหนึ่งค่ะ ผู้หญิงกำลังทำอะไร | Trà này bao nhiêu một cân ta? — 120 tệ, mua hai tặng một. Người nữ đang làm gì?
 
 ## dq c6
 say: 女：你的汉语说得很好，学了多长时间了？/男：三年了，我每天都练习。/问：男的学了几年汉语？
 opt: 两年/三年/四年
 ans: B
-tr: Bahasa Mandarinmu bagus, sudah belajar berapa lama? — Tiga tahun, setiap hari berlatih. Berapa tahun si laki-laki belajar Mandarin? | Your Chinese is good; how long have you studied? — Three years; I practise every day. How many years has he studied Chinese?
+tr: Bahasa Mandarinmu bagus, sudah belajar berapa lama? — Tiga tahun, setiap hari berlatih. Berapa tahun si laki-laki belajar Mandarin? | Your Chinese is good; how long have you studied? — Three years; I practise every day. How many years has he studied Chinese? | ภาษาจีนคุณดี เรียนมานานเท่าไร — สามปี ฝึกทุกวัน เขาเรียนจีนมากี่ปี | Tiếng Trung của anh tốt quá, học bao lâu rồi? — Ba năm, ngày nào tôi cũng luyện. Anh ấy học tiếng Trung mấy năm rồi?
 
 ## dq c7
 say: 男：明天的会议取消了，你知道吗？/女：不知道，为什么取消了？/男：经理生病了。/问：会议为什么取消了？
 opt: 经理病了/下雨了/客户没来
 ans: A
-tr: Rapat besok dibatalkan, tahu? — Tidak, kenapa? — Manajer sakit. Kenapa rapat dibatalkan? | Tomorrow's meeting's been cancelled, did you know? — No, why? — The manager's ill. Why was the meeting cancelled?
+tr: Rapat besok dibatalkan, tahu? — Tidak, kenapa? — Manajer sakit. Kenapa rapat dibatalkan? | Tomorrow's meeting's been cancelled, did you know? — No, why? — The manager's ill. Why was the meeting cancelled? | ประชุมพรุ่งนี้ยกเลิกแล้ว รู้ไหม — ไม่รู้ ทำไมเหรอ — ผู้จัดการป่วย ทำไมประชุมยกเลิก | Cuộc họp ngày mai hủy rồi, bạn biết chưa? — Chưa, sao thế? — Quản lý ốm. Vì sao cuộc họp bị hủy?
 
 ## dq c8
 say: 女：您好，我想换一下钱。/男：您要换多少？/女：五百美元。/问：女的在哪儿？
 opt: 银行/饭店/商店
 ans: A
 allow: 换
-tr: Halo, saya mau menukar uang. — Berapa? — Lima ratus dolar AS. Di mana si perempuan? | Hello, I'd like to change some money. — How much? — Five hundred US dollars. Where is the woman?
+tr: Halo, saya mau menukar uang. — Berapa? — Lima ratus dolar AS. Di mana si perempuan? | Hello, I'd like to change some money. — How much? — Five hundred US dollars. Where is the woman? | สวัสดีค่ะ ขอแลกเงินหน่อย — แลกเท่าไรครับ — ห้าร้อยดอลลาร์ ผู้หญิงอยู่ที่ไหน | Chào anh, tôi muốn đổi tiền. — Chị đổi bao nhiêu? — Năm trăm đô la Mỹ. Người nữ đang ở đâu?
 
 ## dq c9
 say: 男：这件衬衫有大一点儿的吗？/女：有，您穿多大的？/问：男的觉得衬衫怎么样？
 opt: 太小了/太贵了/颜色不好
 ans: A
 allow: 衬衫
-tr: Kemeja ini ada yang lebih besar? — Ada, ukuran Anda berapa? Menurut si laki-laki kemejanya bagaimana? | Do you have this shirt in a larger size? — Yes, what size are you? What does the man think of the shirt?
+tr: Kemeja ini ada yang lebih besar? — Ada, ukuran Anda berapa? Menurut si laki-laki kemejanya bagaimana? | Do you have this shirt in a larger size? — Yes, what size are you? What does the man think of the shirt? | เสื้อเชิ้ตตัวนี้มีไซซ์ใหญ่กว่านี้ไหม — มีค่ะ ใส่ไซซ์อะไรคะ ผู้ชายคิดว่าเสื้อเป็นอย่างไร | Áo sơ mi này có cỡ to hơn không? — Có ạ, anh mặc cỡ mấy? Người nam thấy cái áo thế nào?
 
 ## dq c10
 say: 女：我们的合同什么时候签？/男：下星期二上午十点，在我们公司。/问：他们什么时候签合同？
 opt: 星期一/星期二/星期三
 ans: B
-tr: Kontrak kita kapan ditandatangani? — Selasa depan jam 10 pagi, di kantor kami. Kapan mereka menandatangani kontrak? | When do we sign the contract? — Next Tuesday at 10 a.m., at our office. When will they sign?
+tr: Kontrak kita kapan ditandatangani? — Selasa depan jam 10 pagi, di kantor kami. Kapan mereka menandatangani kontrak? | When do we sign the contract? — Next Tuesday at 10 a.m., at our office. When will they sign? | เราเซ็นสัญญาเมื่อไร — วันอังคารหน้าสิบโมงเช้า ที่บริษัทเรา พวกเขาเซ็นเมื่อไร | Khi nào mình ký hợp đồng? — 10 giờ sáng thứ Ba tuần sau, ở công ty chúng tôi. Khi nào họ ký?
 
 ## gap c1
 opt: A=好的/B=麻烦您/C=请多关照/D=当然/E=我明白了/F=欢迎
-- 男：（ ）来我们公司参观！/女：谢谢！ = F | Selamat datang berkunjung ke perusahaan kami! — Terima kasih! | Welcome to our company! — Thank you!
-- 女：（ ），帮我把这个文件送给王经理。/男：没问题。 = B | Mohon bantuannya, tolong antarkan dokumen ini ke Manajer Wang. — Tidak masalah. | Could I trouble you to take this document to Manager Wang? — No problem.
-- 男：你明天能来上班吗？/女：（ ），我明天八点到。 = A | Besok bisa masuk kerja? — Baik, besok jam delapan saya datang. | Can you come in tomorrow? — Sure, I'll be in at eight.
-- 男：这个软件这样用，先点这儿，再点那儿。/女：（ ），谢谢你。 = E | Software ini dipakai begini, klik sini dulu, lalu sana. — Saya mengerti, terima kasih. | You use this software like this: click here, then there. — Got it, thanks.
-- 女：我可以用一下你的电脑吗？/男：（ ）可以。 = D | Boleh pinjam komputermu sebentar? — Tentu boleh. | Can I use your computer? — Of course.
+- 男：（ ）来我们公司参观！/女：谢谢！ = F | Selamat datang berkunjung ke perusahaan kami! — Terima kasih! | Welcome to our company! — Thank you! | ยินดีต้อนรับสู่บริษัทเรา! — ขอบคุณค่ะ! | Chào mừng chị đến công ty chúng tôi! — Cảm ơn!
+- 女：（ ），帮我把这个文件送给王经理。/男：没问题。 = B | Mohon bantuannya, tolong antarkan dokumen ini ke Manajer Wang. — Tidak masalah. | Could I trouble you to take this document to Manager Wang? — No problem. | รบกวนเอาเอกสารนี้ให้ผู้จัดการหวังหน่อย — ได้ครับ | Phiền anh đưa tài liệu này cho quản lý Vương nhé. — Không vấn đề gì.
+- 男：你明天能来上班吗？/女：（ ），我明天八点到。 = A | Besok bisa masuk kerja? — Baik, besok jam delapan saya datang. | Can you come in tomorrow? — Sure, I'll be in at eight. | พรุ่งนี้มาทำงานได้ไหม — ได้ค่ะ ฉันถึงแปดโมง | Mai chị đến công ty được không? — Được, 8 giờ tôi đến.
+- 男：这个软件这样用，先点这儿，再点那儿。/女：（ ），谢谢你。 = E | Software ini dipakai begini, klik sini dulu, lalu sana. — Saya mengerti, terima kasih. | You use this software like this: click here, then there. — Got it, thanks. | ซอฟต์แวร์นี้ใช้แบบนี้ คลิกตรงนี้ แล้วตรงนั้น — เข้าใจแล้ว ขอบคุณค่ะ | Phần mềm này dùng thế này: bấm vào đây, rồi bấm chỗ kia. — Tôi hiểu rồi, cảm ơn anh.
+- 女：我可以用一下你的电脑吗？/男：（ ）可以。 = D | Boleh pinjam komputermu sebentar? — Tentu boleh. | Can I use your computer? — Of course. | ขอใช้คอมพิวเตอร์คุณหน่อยได้ไหม — ได้สิ | Tôi dùng máy tính của anh một chút được không? — Tất nhiên rồi.
 allow: 参观/把/点
 
 ## form c1
 head: 订货单
 text: 公司名称：华美电子公司/（1）：笔记本电脑/型号：A3/（2）：50台/交货日期：（3）/联系人：（4）/（5）：021-5806 7731
 opt: A=电话/B=数量/C=产品名称/D=陈先生/E=5月30日/F=颜色
-- （1） = C | nama produk | product
-- （2） = B | jumlah | quantity
-- （3） = E | 30 Mei | 30 May
-- （4） = D | Tuan Chen | Mr Chen
-- （5） = A | telepon | phone
+- （1） = C | nama produk | product | สินค้า | sản phẩm
+- （2） = B | jumlah | quantity | จำนวน | số lượng
+- （3） = E | 30 Mei | 30 May | 30 พฤษภาคม | ngày 30 tháng 5
+- （4） = D | Tuan Chen | Mr Chen | คุณเฉิน | anh Trần
+- （5） = A | telepon | phone | โทรศัพท์ | điện thoại
 allow: 订货单/华美/电子/型号/联系人/产品名称/名称/陈先生
-tr: Formulir pesanan: nama perusahaan Huamei Electronics, produk laptop, tipe A3, jumlah 50 unit, tanggal serah, kontak, telepon. | Order form: Huamei Electronics, product laptop, model A3, quantity 50, delivery date, contact, phone.
+tr: Formulir pesanan: nama perusahaan Huamei Electronics, produk laptop, tipe A3, jumlah 50 unit, tanggal serah, kontak, telepon. | Order form: Huamei Electronics, product laptop, model A3, quantity 50, delivery date, contact, phone. | ใบสั่งซื้อ: หัวเหม่ยอิเล็กทรอนิกส์ สินค้าโน้ตบุ๊ก รุ่น A3 จำนวน 50 วันส่ง ผู้ติดต่อ โทรศัพท์ | Đơn đặt hàng: Điện tử Hoa Mỹ, sản phẩm laptop, mẫu A3, số lượng 50, ngày giao, người liên hệ, điện thoại.
 
 ## rq c1
 look: sign
@@ -876,7 +876,7 @@ ask: ★看到这个牌子，你应该：
 opt: 走路小心/快点儿走/不要说话
 ans: A
 allow: 滑/牌子
-tr: Awas lantai licin. | Caution: slippery floor.
+tr: Awas lantai licin. | Caution: slippery floor. | ระวังพื้นลื่น | Cẩn thận trơn trượt.
 
 ## rq c2
 look: card
@@ -886,7 +886,7 @@ ask: ★林红在哪个城市工作？
 opt: 北京/上海/杭州
 ans: C
 allow: 杭州市/绿叶/食品/林红/市场部/杭州/西湖路
-tr: Kartu nama: Lin Hong, Kepala Bagian Pemasaran, Lüye Food Co., Hangzhou. | Business card: Lin Hong, Head of Marketing, Lüye Food Co., Hangzhou.
+tr: Kartu nama: Lin Hong, Kepala Bagian Pemasaran, Lüye Food Co., Hangzhou. | Business card: Lin Hong, Head of Marketing, Lüye Food Co., Hangzhou. | นามบัตร: หลินหง หัวหน้าฝ่ายการตลาด บริษัทอาหารลวี่เย่ หางโจว | Danh thiếp: Lâm Hồng, trưởng phòng marketing, Công ty Thực phẩm Lục Dã, Hàng Châu.
 
 ## rq c3
 look: notice
@@ -899,7 +899,7 @@ ask: ★大家哪天开始上班？
 opt: 10月1日/10月7日/10月8日
 ans: C
 allow: 放假/国庆节/以前/关好/假
-tr: Pengumuman libur: Hari Nasional libur tujuh hari, 1–7 Oktober, masuk 8 Oktober; sebelum libur matikan komputer dan AC. | Holiday notice: seven days off for National Day, 1–7 October, back on 8 October; switch off computers and air-con before you go.
+tr: Pengumuman libur: Hari Nasional libur tujuh hari, 1–7 Oktober, masuk 8 Oktober; sebelum libur matikan komputer dan AC. | Holiday notice: seven days off for National Day, 1–7 October, back on 8 October; switch off computers and air-con before you go. | ประกาศวันหยุด: วันชาติหยุดเจ็ดวัน 1–7 ตุลาคม กลับมาทำงาน 8 ตุลาคม ก่อนกลับปิดคอมพิวเตอร์และแอร์ | Thông báo nghỉ lễ: Quốc khánh nghỉ bảy ngày, 1–7/10, đi làm lại 8/10; tắt máy tính và điều hòa trước khi về.
 
 ## rq c4
 look: sms
@@ -909,7 +909,7 @@ ask: ★王经理让小李做什么？
 opt: 去开会/通知同事/改时间
 ans: B
 allow: 销售部/让
-tr: SMS Manajer Wang: Xiao Li, rapat besok jam 2 siang diundur ke jam 4; tolong beri tahu rekan-rekan bagian penjualan. | Text from Manager Wang: Xiao Li, tomorrow's 2 p.m. meeting is moved to 4; please tell the sales team.
+tr: SMS Manajer Wang: Xiao Li, rapat besok jam 2 siang diundur ke jam 4; tolong beri tahu rekan-rekan bagian penjualan. | Text from Manager Wang: Xiao Li, tomorrow's 2 p.m. meeting is moved to 4; please tell the sales team. | ข้อความจากผู้จัดการหวัง: เสี่ยวหลี่ ประชุมพรุ่งนี้บ่ายสองเลื่อนเป็นสี่โมง บอกทีมขายด้วย | Tin nhắn của quản lý Vương: Tiểu Lý, cuộc họp 2 giờ chiều mai dời sang 4 giờ, báo phòng bán hàng nhé.
 
 ## rq c5
 look: table
@@ -919,7 +919,7 @@ ask: ★这次出差花得最多的是：
 opt: 机票/酒店/吃饭
 ans: A
 allow: 费用/项目/金额/花
-tr: Biaya dinas: tiket pesawat 1.800 yuan, hotel (dua malam) 900 yuan, makan 300 yuan. | Trip costs: air ticket 1,800 yuan, hotel (two nights) 900 yuan, meals 300 yuan.
+tr: Biaya dinas: tiket pesawat 1.800 yuan, hotel (dua malam) 900 yuan, makan 300 yuan. | Trip costs: air ticket 1,800 yuan, hotel (two nights) 900 yuan, meals 300 yuan. | ค่าใช้จ่ายเดินทาง: ตั๋วเครื่องบิน 1,800 หยวน โรงแรม (สองคืน) 900 หยวน อาหาร 300 หยวน | Chi phí công tác: vé máy bay 1.800 tệ, khách sạn (hai đêm) 900 tệ, ăn uống 300 tệ.
 
 ## rq c6
 look: notice
@@ -932,7 +932,7 @@ ask: ★做这个工作需要：
 opt: 会说英语/开车五年以上/会用电脑
 ans: B
 allow: 招聘/本公司/要求/以上
-tr: Lowongan: perusahaan kami mencari seorang sopir, pengalaman menyetir minimal lima tahun, sehat; kerja 08.00–17.00; hubungi Tuan Zhang 010-6688 1234. | Hiring: a driver with at least five years' experience, in good health; 8 a.m.–5 p.m.; call Mr Zhang, 010-6688 1234.
+tr: Lowongan: perusahaan kami mencari seorang sopir, pengalaman menyetir minimal lima tahun, sehat; kerja 08.00–17.00; hubungi Tuan Zhang 010-6688 1234. | Hiring: a driver with at least five years' experience, in good health; 8 a.m.–5 p.m.; call Mr Zhang, 010-6688 1234. | รับสมัคร: คนขับรถ ประสบการณ์ห้าปีขึ้นไป สุขภาพดี 8 โมงเช้า–5 โมงเย็น โทรหาคุณจาง 010-6688 1234 | Tuyển dụng: lái xe, kinh nghiệm từ năm năm, sức khỏe tốt; 8 giờ sáng–5 giờ chiều; gọi anh Trương, 010-6688 1234.
 
 ## rq c7
 look: chart
@@ -942,7 +942,7 @@ ask: ★哪个分公司卖得最好？
 opt: 北京/上海/广州
 ans: B
 allow: 销售额/单位/万元/广州
-tr: Penjualan tiga kantor cabang tahun ini (10.000 yuan): Beijing 300, Shanghai 450, Guangzhou 250. | Sales of three branches this year (10,000 yuan): Beijing 300, Shanghai 450, Guangzhou 250.
+tr: Penjualan tiga kantor cabang tahun ini (10.000 yuan): Beijing 300, Shanghai 450, Guangzhou 250. | Sales of three branches this year (10,000 yuan): Beijing 300, Shanghai 450, Guangzhou 250. | ยอดขายปีนี้ของสามสาขา (หมื่นหยวน): ปักกิ่ง 300 เซี่ยงไฮ้ 450 กวางโจว 250 | Doanh số năm nay của ba chi nhánh (vạn tệ): Bắc Kinh 300, Thượng Hải 450, Quảng Châu 250.
 
 ## rq c8
 look: notice
@@ -952,7 +952,7 @@ ask: ★周先生什么时候打电话？
 opt: 今天下午/明天上午/明天下午
 ans: B
 allow: 留言/来过/陈经理
-tr: Catatan: Manajer Chen, Tuan Zhou dari Shanghai datang tadi sore; besok jam 10 pagi dia menelepon lagi; ponselnya 13700001111. — Sekretaris Xiao Wang | Note: Manager Chen, Mr Zhou from Shanghai came by this afternoon; he'll call again at 10 tomorrow morning; his mobile is 13700001111. — Secretary Xiao Wang
+tr: Catatan: Manajer Chen, Tuan Zhou dari Shanghai datang tadi sore; besok jam 10 pagi dia menelepon lagi; ponselnya 13700001111. — Sekretaris Xiao Wang | Note: Manager Chen, Mr Zhou from Shanghai came by this afternoon; he'll call again at 10 tomorrow morning; his mobile is 13700001111. — Secretary Xiao Wang | โน้ต: ผู้จัดการเฉิน บ่ายนี้คุณโจวจากเซี่ยงไฮ้มา พรุ่งนี้สิบโมงเช้าจะโทรมาอีก เบอร์มือถือ 13700001111 — เลขาฯ เสี่ยวหวัง | Lời nhắn: Quản lý Trần, chiều nay anh Chu ở Thượng Hải ghé qua, 10 giờ sáng mai anh ấy gọi lại; số di động 13700001111. — Thư ký Tiểu Vương
 
 ## rq c9
 look: table
@@ -962,7 +962,7 @@ ask: ★星期二上午会议室怎么样？
 opt: 没有人用/销售部用/人事部用
 ans: A
 allow: 销售部/人事部/使用表
-tr: Jadwal ruang rapat: Senin pagi bagian penjualan; Selasa sore bagian SDM; Rabu pagi rapat manajer, sore bagian penjualan. | Meeting-room schedule: Mon a.m. Sales; Tue p.m. HR; Wed a.m. managers' meeting, p.m. Sales.
+tr: Jadwal ruang rapat: Senin pagi bagian penjualan; Selasa sore bagian SDM; Rabu pagi rapat manajer, sore bagian penjualan. | Meeting-room schedule: Mon a.m. Sales; Tue p.m. HR; Wed a.m. managers' meeting, p.m. Sales. | ตารางห้องประชุม: จันทร์เช้า ฝ่ายขาย อังคารบ่าย ฝ่ายบุคคล พุธเช้า ประชุมผู้จัดการ บ่าย ฝ่ายขาย | Lịch phòng họp: sáng thứ Hai phòng bán hàng; chiều thứ Ba phòng nhân sự; sáng thứ Tư họp quản lý, chiều phòng bán hàng.
 
 ## rq c10
 look: web
@@ -972,7 +972,7 @@ ask: ★买这台打印机，可以：
 opt: 送一箱打印纸/保修三年/便宜一千元
 ans: A
 allow: 打印纸/黑白/满/打印
-tr: Printer ¥1.299: cetak dan fotokopi hitam-putih, garansi satu tahun, belanja di atas 1.000 yuan gratis satu dus kertas. | Printer ¥1,299: black-and-white printing and copying, one-year warranty, free box of paper with orders over 1,000 yuan.
+tr: Printer ¥1.299: cetak dan fotokopi hitam-putih, garansi satu tahun, belanja di atas 1.000 yuan gratis satu dus kertas. | Printer ¥1,299: black-and-white printing and copying, one-year warranty, free box of paper with orders over 1,000 yuan. | เครื่องพิมพ์ ¥1,299: พิมพ์และถ่ายเอกสารขาวดำ ประกันหนึ่งปี ซื้อเกิน 1,000 หยวนแถมกระดาษหนึ่งกล่อง | Máy in ¥1.299: in và photo đen trắng, bảo hành một năm, đơn từ 1.000 tệ tặng một thùng giấy.
 
 ## rq c11
 look: sms
@@ -981,7 +981,7 @@ text: 您好，您的包裹今天下午三点到五点送到，请您在家等�
 ask: ★包裹什么时候送到？
 opt: 上午/中午/下午
 ans: C
-tr: Paket Anda diantar hari ini jam 15.00–17.00, harap tunggu di rumah; jika tidak di rumah, balas SMS. | Your parcel will arrive today between 3 and 5 p.m.; please be home, or reply to this message if not.
+tr: Paket Anda diantar hari ini jam 15.00–17.00, harap tunggu di rumah; jika tidak di rumah, balas SMS. | Your parcel will arrive today between 3 and 5 p.m.; please be home, or reply to this message if not. | พัสดุจะถึงวันนี้บ่ายสามถึงห้าโมง กรุณาอยู่บ้าน ถ้าไม่อยู่ตอบข้อความนี้ | Bưu kiện của anh/chị sẽ đến từ 3 đến 5 giờ chiều nay, xin ở nhà; không có nhà thì trả lời tin nhắn này.
 
 ## rq c12
 look: notice
@@ -991,7 +991,7 @@ ask: ★想停车，应该去哪儿？
 opt: 门口/楼后面/楼前面
 ans: B
 allow: 停车/请勿/勿
-tr: Dilarang parkir: jangan parkir di depan pintu, silakan parkir di belakang gedung. | No parking: don't park at the door; park behind the building.
+tr: Dilarang parkir: jangan parkir di depan pintu, silakan parkir di belakang gedung. | No parking: don't park at the door; park behind the building. | ห้ามจอด อย่าจอดหน้าประตู จอดหลังตึก | Cấm đậu xe: đừng đậu trước cửa, đậu phía sau tòa nhà.
 
 ## rq c13
 text: 我在一家进出口公司工作，已经三年了。我们公司的产品卖到很多国家。我的工作是给客户写邮件、打电话。我每年都要出差五六次，去过印度尼西亚、美国和日本。
@@ -1002,7 +1002,7 @@ ask: ★他没去过哪个国家？
 opt: 印度尼西亚/美国/英国
 ans: C
 allow: 进出口/邮件/美国/日本/英国/去过
-tr: Saya sudah tiga tahun bekerja di perusahaan ekspor-impor; produk kami dijual ke banyak negara. Tugas saya menulis email dan menelepon klien; tiap tahun dinas lima-enam kali, sudah ke Indonesia, AS dan Jepang. | I've worked at an import-export company for three years; we sell to many countries. I email and phone clients and travel five or six times a year — to Indonesia, the US and Japan.
+tr: Saya sudah tiga tahun bekerja di perusahaan ekspor-impor; produk kami dijual ke banyak negara. Tugas saya menulis email dan menelepon klien; tiap tahun dinas lima-enam kali, sudah ke Indonesia, AS dan Jepang. | I've worked at an import-export company for three years; we sell to many countries. I email and phone clients and travel five or six times a year — to Indonesia, the US and Japan. | ฉันทำงานบริษัทนำเข้าส่งออกมาสามปี ขายสินค้าไปหลายประเทศ ส่งอีเมลและโทรหาลูกค้า ปีละห้าหกครั้งต้องเดินทาง ไปอินโดนีเซีย อเมริกา และญี่ปุ่น | Tôi làm ở công ty xuất nhập khẩu ba năm, bán hàng đi nhiều nước. Tôi email, gọi điện cho khách, mỗi năm đi công tác năm sáu lần, đến Indonesia, Mỹ, Nhật.
 
 ## rq c14
 look: sign
@@ -1011,7 +1011,7 @@ ask: ★这个牌子告诉你：
 opt: 洗手间在这边/这里不能洗手/洗手间坏了
 ans: A
 allow: 牌子/洗手/这边
-tr: Toilet → | Toilets →
+tr: Toilet → | Toilets → | ห้องน้ำ → | Nhà vệ sinh →
 
 ## rq c15
 look: table
@@ -1021,7 +1021,7 @@ ask: ★坐6站地铁要多少钱？
 opt: 3元/4元/5元
 ans: B
 allow: 票价/站数/以上
-tr: Tarif kereta bawah tanah: 1–4 stasiun 3 yuan, 5–9 stasiun 4 yuan, 10 stasiun ke atas 5 yuan. | Metro fares: 1–4 stops 3 yuan, 5–9 stops 4 yuan, 10+ stops 5 yuan.
+tr: Tarif kereta bawah tanah: 1–4 stasiun 3 yuan, 5–9 stasiun 4 yuan, 10 stasiun ke atas 5 yuan. | Metro fares: 1–4 stops 3 yuan, 5–9 stops 4 yuan, 10+ stops 5 yuan. | ค่ารถไฟใต้ดิน: 1–4 สถานี 3 หยวน 5–9 สถานี 4 หยวน 10 สถานีขึ้นไป 5 หยวน | Vé tàu điện ngầm: 1–4 ga 3 tệ, 5–9 ga 4 tệ, từ 10 ga 5 tệ.
 
 ## rq c16
 look: notice
@@ -1031,7 +1031,7 @@ ask: ★代表团从哪个国家来？
 opt: 中国/印度尼西亚/日本
 ans: B
 allow: 代表团/参观/大厅/日本
-tr: Selamat datang delegasi Indonesia yang berkunjung ke perusahaan kami, 6 November pagi, lobi lantai 1. | Welcome to the Indonesian delegation visiting our company, 6 November a.m., ground-floor lobby.
+tr: Selamat datang delegasi Indonesia yang berkunjung ke perusahaan kami, 6 November pagi, lobi lantai 1. | Welcome to the Indonesian delegation visiting our company, 6 November a.m., ground-floor lobby. | ยินดีต้อนรับคณะจากอินโดนีเซียมาเยี่ยมชมบริษัท 6 พฤศจิกายน ช่วงเช้า ล็อบบี้ชั้นหนึ่ง | Chào mừng đoàn Indonesia đến thăm công ty, sáng 6/11, sảnh tầng một.
 
 ## rq c17
 look: sms
@@ -1041,18 +1041,18 @@ ask: ★客户下个月想做什么？
 opt: 退货/订货/来公司
 ans: B
 allow: 刚才/订货
-tr: SMS Xiao Wang: Pak Manajer, klien baru menelepon; sampel sudah diterima, kualitasnya bagus, bulan depan mau pesan seribu. | Text from Xiao Wang: the client just called; they've received the samples, the quality is good, and they want to order a thousand next month.
+tr: SMS Xiao Wang: Pak Manajer, klien baru menelepon; sampel sudah diterima, kualitasnya bagus, bulan depan mau pesan seribu. | Text from Xiao Wang: the client just called; they've received the samples, the quality is good, and they want to order a thousand next month. | ข้อความจากเสี่ยวหวัง: ลูกค้าเพิ่งโทรมา ได้รับตัวอย่างแล้ว คุณภาพดี เดือนหน้าอยากสั่งหนึ่งพันชิ้น | Tin nhắn của Tiểu Vương: khách vừa gọi, đã nhận được hàng mẫu, chất lượng tốt, tháng sau muốn đặt một nghìn.
 
 ## py c1
-- 我们去{吃|chī}饭吧。 | Ayo makan. | Let's go and eat.
-- 他是我的{同|tóng}事。 | Dia rekan kerja saya. | He's my colleague.
-- 请{坐|zuò}，喝杯茶。 | Silakan duduk, minum teh. | Please sit down and have some tea.
-- 这个{东|dōng}西很便宜。 | Barang ini murah. | This is cheap.
-- 我{家|jiā}离公司很近。 | Rumah saya dekat kantor. | My home is close to the office.
+- 我们去{吃|chī}饭吧。 | Ayo makan. | Let's go and eat. | เราไปกินข้าวกัน | Mình đi ăn đi.
+- 他是我的{同|tóng}事。 | Dia rekan kerja saya. | He's my colleague. | เขาเป็นเพื่อนร่วมงานของฉัน | Anh ấy là đồng nghiệp của tôi.
+- 请{坐|zuò}，喝杯茶。 | Silakan duduk, minum teh. | Please sit down and have some tea. | เชิญนั่ง ดื่มชาครับ | Mời ngồi, mời uống trà.
+- 这个{东|dōng}西很便宜。 | Barang ini murah. | This is cheap. | อันนี้ถูกมาก | Cái này rẻ lắm.
+- 我{家|jiā}离公司很近。 | Rumah saya dekat kantor. | My home is close to the office. | บ้านฉันใกล้ที่ทำงาน | Nhà tôi gần công ty.
 
 ## py c2
-- 我{明天|míngtiān}去上海。 | Besok saya ke Shanghai. | I'm going to Shanghai tomorrow.
-- 我们{公司|gōngsī}很大。 | Perusahaan kami besar. | Our company is big.
-- 这是我的{名字|míngzi}。 | Ini nama saya. | This is my name.
-- 请给我你的{电话|diànhuà}号码。 | Tolong beri saya nomor telepon Anda. | Please give me your phone number.
-- 这件{衣服|yīfu}很漂亮。 | Baju ini cantik. | This is a lovely piece of clothing.
+- 我{明天|míngtiān}去上海。 | Besok saya ke Shanghai. | I'm going to Shanghai tomorrow. | พรุ่งนี้ฉันไปเซี่ยงไฮ้ | Ngày mai tôi đi Thượng Hải.
+- 我们{公司|gōngsī}很大。 | Perusahaan kami besar. | Our company is big. | บริษัทเราใหญ่มาก | Công ty chúng tôi rất lớn.
+- 这是我的{名字|míngzi}。 | Ini nama saya. | This is my name. | นี่คือชื่อของฉัน | Đây là tên của tôi.
+- 请给我你的{电话|diànhuà}号码。 | Tolong beri saya nomor telepon Anda. | Please give me your phone number. | ขอเบอร์โทรศัพท์ของคุณหน่อย | Cho tôi số điện thoại của bạn.
+- 这件{衣服|yīfu}很漂亮。 | Baju ini cantik. | This is a lovely piece of clothing. | เสื้อตัวนี้สวยมาก | Cái áo này đẹp quá.

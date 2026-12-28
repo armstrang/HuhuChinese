@@ -877,7 +877,10 @@ class _RenderTall extends RenderProxyBox {
 class WordHints extends StatelessWidget {
   final String raw;
   final bool more;
-  const WordHints(this.raw, {super.key, this.more = true});
+
+  /// with the pinyin (word · pinyin · meaning); HSK 4–6 has none, so all its chapters look alike
+  final bool py;
+  const WordHints(this.raw, {super.key, this.more = true, this.py = true});
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
@@ -898,7 +901,7 @@ class WordHints extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(x.first, locale: const Locale('zh', 'CN'), style: F.s(17, family: F.hz, w: FontWeight.w700, c: p.fg)),
-                if (more && x.length > 1) Text(x.skip(1).join(' · '), style: F.s(14, c: p.soft)),
+                if (more && x.length > 1) Text(x.skip(!py && x.length > 2 ? 2 : 1).join(' · '), style: F.s(14, c: p.soft)),
               ],
             ),
           ),

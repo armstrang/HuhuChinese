@@ -10,86 +10,86 @@
 say: 女：你怎么又迟到了？/男：路上堵车很厉害，我已经提前半个小时出门了。/问：男的为什么迟到？
 opt: 路上车太多/出门太晚了/忘记了时间/走错了方向
 ans: A
-tr: Kenapa kamu telat lagi? — Jalanan macet sekali, padahal aku sudah berangkat setengah jam lebih awal. Kenapa si laki-laki telat? | Why are you late again? — The traffic was terrible, and I left half an hour early. Why is the man late?
+tr: Kenapa kamu telat lagi? — Jalanan macet sekali, padahal aku sudah berangkat setengah jam lebih awal. Kenapa si laki-laki telat? | Why are you late again? — The traffic was terrible, and I left half an hour early. Why is the man late? | ทำไมมาสายอีกแล้ว — รถติดมากจริง ๆ ทั้งที่ผมออกเร็วกว่าเดิมครึ่งชั่วโมงแล้ว ทำไมผู้ชายมาสาย | Sao anh lại đến muộn nữa rồi? — Đường tắc kinh khủng, tôi đã đi sớm nửa tiếng rồi đấy. Vì sao người nam đến muộn?
 
 ## dq a2
 say: 男：这本书你看完了吗？能借给我看看吗？/女：还差最后几页，明天给你吧。/问：女的是什么意思？
 opt: 明天再给他/不想借给他/书已经丢了/书已经还了
 ans: A
-tr: Buku ini sudah selesai kamu baca? Boleh kupinjam? — Tinggal beberapa halaman terakhir, besok kuberikan. Apa maksud si perempuan? | Have you finished this book? Could I borrow it? — Just the last few pages; I'll give it to you tomorrow. What does the woman mean?
+tr: Buku ini sudah selesai kamu baca? Boleh kupinjam? — Tinggal beberapa halaman terakhir, besok kuberikan. Apa maksud si perempuan? | Have you finished this book? Could I borrow it? — Just the last few pages; I'll give it to you tomorrow. What does the woman mean? | หนังสือเล่มนี้อ่านจบหรือยัง ขอยืมหน่อยได้ไหม — เหลืออีกไม่กี่หน้า พรุ่งนี้ให้คุณนะ ผู้หญิงหมายความว่าอะไร | Bạn đọc xong quyển này chưa? Cho tôi mượn được không? — Còn mấy trang cuối thôi, mai tôi đưa bạn. Ý người nữ là gì?
 
 ## dq a3
 say: 女：听说你要换工作了？/男：是啊，现在的公司离家太远，每天在路上要花三个小时。/问：男的为什么要换工作？
 opt: 路上时间太长/工资太低了/工作太累了/同事不太好
 ans: A
-tr: Katanya kamu mau ganti kerja? — Iya, kantor sekarang terlalu jauh dari rumah, tiap hari tiga jam di jalan. Kenapa si laki-laki mau ganti kerja? | I hear you're changing jobs? — Yes, my office is too far from home; I spend three hours a day commuting. Why does the man want to change jobs?
+tr: Katanya kamu mau ganti kerja? — Iya, kantor sekarang terlalu jauh dari rumah, tiap hari tiga jam di jalan. Kenapa si laki-laki mau ganti kerja? | I hear you're changing jobs? — Yes, my office is too far from home; I spend three hours a day commuting. Why does the man want to change jobs? | ได้ยินว่าคุณจะเปลี่ยนงานเหรอ — ใช่ บริษัทไกลบ้านเกินไป เดินทางวันละสามชั่วโมง ทำไมผู้ชายอยากเปลี่ยนงาน | Nghe nói bạn định đổi việc à? — Ừ, công ty xa nhà quá, mỗi ngày đi về mất ba tiếng. Vì sao người nam muốn đổi việc?
 
 ## dq a4
 say: 男：你尝尝这个汤，咸不咸？/女：有点儿咸，再加点儿水就好了。/问：女的觉得汤怎么样？
 opt: 盐放多了/有点儿辣/非常好喝/有点儿甜
 ans: A
-tr: Coba cicipi sup ini, asin tidak? — Agak asin, tambah sedikit air saja. Menurut si perempuan supnya bagaimana? | Taste this soup — is it salty? — A bit; add a little water. What does the woman think of the soup?
+tr: Coba cicipi sup ini, asin tidak? — Agak asin, tambah sedikit air saja. Menurut si perempuan supnya bagaimana? | Taste this soup — is it salty? — A bit; add a little water. What does the woman think of the soup? | ชิมซุปนี้หน่อย เค็มไหม — เค็มไปนิด เติมน้ำอีกหน่อย ผู้หญิงคิดว่าซุปเป็นอย่างไร | Nếm thử canh này xem có mặn không? — Hơi mặn, cho thêm ít nước đi. Người nữ thấy canh thế nào?
 
 ## dq a5
 say: 女：明天的会议改到下午三点了，你通知大家了吗？/男：我已经发邮件了，一会儿再给大家打个电话。/问：会议什么时候开？
 opt: 明天上午九点/明天下午三点/今天下午三点/后天下午三点
 ans: B
-tr: Rapat besok dipindah ke jam tiga sore, sudah kamu beri tahu semua? — Sudah kukirim email, sebentar lagi kutelepon untuk memastikan. Kapan rapatnya? | Tomorrow's meeting has moved to 3 pm — have you told everyone? — I've emailed them; I'll phone to confirm shortly. When is the meeting?
+tr: Rapat besok dipindah ke jam tiga sore, sudah kamu beri tahu semua? — Sudah kukirim email, sebentar lagi kutelepon untuk memastikan. Kapan rapatnya? | Tomorrow's meeting has moved to 3 pm — have you told everyone? — I've emailed them; I'll phone to confirm shortly. When is the meeting? | ประชุมพรุ่งนี้เปลี่ยนเป็นบ่ายสามโมง แจ้งทุกคนหรือยัง — ส่งอีเมลแล้ว เดี๋ยวจะโทรยืนยันอีกที ประชุมจัดเมื่อไร | Cuộc họp ngày mai đổi sang 3 giờ chiều, bạn báo mọi người chưa? — Tôi gửi email rồi, lát nữa gọi điện xác nhận lại. Cuộc họp lúc nào?
 
 ## dq a6
 allow: 折
 say: 男：这件衬衫打折以后多少钱？/女：以前卖四百，现在打八折，三百二。/问：衬衫现在多少钱？
 opt: 四百/三百二/二百八/三百
 ans: B
-tr: Kemeja ini setelah diskon berapa? — Harga asli empat ratus, diskon dua puluh persen, jadi tiga ratus dua puluh. Berapa harga kemeja sekarang? | How much is this shirt after the discount? — 400, 20% off, so 320. How much is the shirt now?
+tr: Kemeja ini setelah diskon berapa? — Harga asli empat ratus, diskon dua puluh persen, jadi tiga ratus dua puluh. Berapa harga kemeja sekarang? | How much is this shirt after the discount? — 400, 20% off, so 320. How much is the shirt now? | เสื้อเชิ้ตตัวนี้ลดแล้วเท่าไร — 400 ลด 20% เหลือ 320 ตอนนี้เสื้อเชิ้ตราคาเท่าไร | Chiếc áo sơ mi này giảm giá rồi còn bao nhiêu? — 400, giảm 20%, còn 320. Bây giờ áo giá bao nhiêu?
 
 ## dq a7
 say: 女：你的汉语说得真流利，学了多长时间了？/男：两年多了，不过我在中国生活了一年，水平提高得特别快。/问：男的汉语为什么提高得快？
 opt: 在中国住过一年/每天都去上课/有很多中国朋友/看了很多电影
 ans: A
-tr: Mandarinmu lancar sekali, sudah belajar berapa lama? — Lebih dari dua tahun, tapi aku setahun tinggal di Tiongkok, jadi cepat maju. Kenapa Mandarinnya cepat maju? | Your Chinese is so fluent — how long have you studied? — Over two years, but I lived in China for a year, so I improved fast. Why did the man improve fast?
+tr: Mandarinmu lancar sekali, sudah belajar berapa lama? — Lebih dari dua tahun, tapi aku setahun tinggal di Tiongkok, jadi cepat maju. Kenapa Mandarinnya cepat maju? | Your Chinese is so fluent — how long have you studied? — Over two years, but I lived in China for a year, so I improved fast. Why did the man improve fast? | คุณพูดภาษาจีนคล่องมาก เรียนมานานแค่ไหน — สองปีกว่า แต่ผมเคยอยู่จีนหนึ่งปี เลยพัฒนาเร็ว ทำไมผู้ชายพัฒนาเร็ว | Bạn nói tiếng Trung trôi chảy quá, học bao lâu rồi? — Hơn hai năm, nhưng tôi từng sống ở Trung Quốc một năm nên tiến bộ nhanh. Vì sao người nam tiến bộ nhanh?
 
 ## dq a8
 say: 男：周末去爬山怎么样？/女：新闻里说周末有大雨，我们还是在家看电影吧。/问：女的建议做什么？
 opt: 在家里看电影/周末去爬山/一起去游泳/去商场逛街
 ans: A
-tr: Akhir pekan naik gunung, bagaimana? — Ramalan cuaca bilang akhir pekan hujan deras, lebih baik nonton film di rumah. Apa saran si perempuan? | How about climbing a mountain at the weekend? — The forecast says heavy rain; let's watch a film at home. What does the woman suggest?
+tr: Akhir pekan naik gunung, bagaimana? — Ramalan cuaca bilang akhir pekan hujan deras, lebih baik nonton film di rumah. Apa saran si perempuan? | How about climbing a mountain at the weekend? — The forecast says heavy rain; let's watch a film at home. What does the woman suggest? | สุดสัปดาห์ไปปีนเขากันไหม — พยากรณ์อากาศบอกว่าฝนจะตกหนัก ดูหนังอยู่บ้านดีกว่า ผู้หญิงเสนอว่าอะไร | Cuối tuần đi leo núi nhé? — Dự báo thời tiết nói sẽ mưa to, mình ở nhà xem phim đi. Người nữ đề nghị gì?
 
 ## dq a9
 say: 女：这个房子怎么样？/男：房间很大，周围也很安静，就是离地铁站有点儿远。/问：男的觉得房子有什么问题？
 opt: 坐地铁不方便/房间太小了/周围不安静/价格太贵了
 ans: A
-tr: Rumah ini bagaimana? — Kamarnya besar dan tenang, hanya agak jauh dari stasiun kereta bawah tanah. Apa masalah rumah itu menurut si laki-laki? | How's this flat? — The rooms are big and quiet, but it's a bit far from the metro. What problem does the man see?
+tr: Rumah ini bagaimana? — Kamarnya besar dan tenang, hanya agak jauh dari stasiun kereta bawah tanah. Apa masalah rumah itu menurut si laki-laki? | How's this flat? — The rooms are big and quiet, but it's a bit far from the metro. What problem does the man see? | บ้านหลังนี้เป็นอย่างไร — ห้องใหญ่และเงียบ แต่ไกลรถไฟใต้ดินไปหน่อย ผู้ชายคิดว่าบ้านมีปัญหาอะไร | Căn nhà này thế nào? — Phòng to và yên tĩnh, chỉ hơi xa ga tàu điện ngầm. Người nam thấy căn nhà có vấn đề gì?
 
 ## dq a10
 say: 男：您好，我想把这个包寄到上海，最快几天能到？/女：寄快递的话，后天就能到。/问：男的想做什么？
 opt: 寄一个包/去上海出差/买一个包/去银行取钱
 ans: A
-tr: Halo, saya mau mengirim tas ini ke Shanghai, paling cepat berapa hari sampai? — Kalau kilat, lusa sudah sampai. Apa yang ingin dilakukan si laki-laki? | Hello, I'd like to send this bag to Shanghai — how fast can it get there? — By express, the day after tomorrow. What does the man want to do?
+tr: Halo, saya mau mengirim tas ini ke Shanghai, paling cepat berapa hari sampai? — Kalau kilat, lusa sudah sampai. Apa yang ingin dilakukan si laki-laki? | Hello, I'd like to send this bag to Shanghai — how fast can it get there? — By express, the day after tomorrow. What does the man want to do? | สวัสดีครับ ผมอยากส่งกระเป๋าใบนี้ไปเซี่ยงไฮ้ เร็วสุดถึงเมื่อไร — ส่งด่วนถึงมะรืนนี้ค่ะ ผู้ชายต้องการทำอะไร | Chào chị, tôi muốn gửi cái túi này đi Thượng Hải, nhanh nhất bao giờ đến? — Gửi chuyển phát nhanh thì ngày kia đến. Người nam muốn làm gì?
 
 ## dq a11
 say: 女：你感冒好点儿了吗？/男：好多了，就是还有点儿咳嗽，医生让我多喝水，多休息。/问：男的现在怎么样？
 opt: 咳嗽还没好/还在发烧呢/已经全好了/准备去医院
 ans: A
-tr: Pilekmu sudah baikan? — Jauh lebih baik, hanya masih sedikit batuk; dokter menyuruhku banyak minum dan istirahat. Bagaimana keadaan si laki-laki? | Is your cold better? — Much better, just a little cough; the doctor told me to drink water and rest. How is the man now?
+tr: Pilekmu sudah baikan? — Jauh lebih baik, hanya masih sedikit batuk; dokter menyuruhku banyak minum dan istirahat. Bagaimana keadaan si laki-laki? | Is your cold better? — Much better, just a little cough; the doctor told me to drink water and rest. How is the man now? | หายหวัดหรือยัง — ดีขึ้นมากแล้ว แค่ไอนิดหน่อย หมอให้ดื่มน้ำเยอะ ๆ และพักผ่อน ตอนนี้ผู้ชายเป็นอย่างไร | Bạn đỡ cảm chưa? — Đỡ nhiều rồi, chỉ còn ho một chút, bác sĩ bảo uống nhiều nước và nghỉ ngơi. Bây giờ người nam thế nào?
 
 ## dq a12
 say: 男：咱们的飞机几点起飞？/女：本来是十点，现在推迟到十一点半了。/问：飞机推迟了多长时间？
 opt: 半个小时/一个小时/一个半小时/两个小时
 ans: C
-tr: Pesawat kita berangkat jam berapa? — Seharusnya jam sepuluh, sekarang ditunda sampai setengah dua belas. Berapa lama penundaannya? | What time does our plane leave? — It was ten, now it's delayed to 11:30. How long is the delay?
+tr: Pesawat kita berangkat jam berapa? — Seharusnya jam sepuluh, sekarang ditunda sampai setengah dua belas. Berapa lama penundaannya? | What time does our plane leave? — It was ten, now it's delayed to 11:30. How long is the delay? | เครื่องบินเราออกกี่โมง — เดิมสิบโมง ตอนนี้เลื่อนเป็นสิบเอ็ดโมงครึ่ง เครื่องบินเลื่อนไปนานเท่าไร | Máy bay của chúng ta mấy giờ cất cánh? — Trước là mười giờ, giờ hoãn đến mười một rưỡi. Chuyến bay bị hoãn bao lâu?
 
 ## dq a13
 say: 女：你女儿学钢琴学得怎么样？/男：她很感兴趣，每天都自己练习一个小时。/问：关于男的女儿，可以知道什么？
 opt: 很喜欢弹钢琴/不爱弹钢琴/每天练两小时/刚开始学琴
 ans: A
-tr: Bagaimana putrimu belajar piano? — Dia sangat tertarik, tiap hari berlatih sendiri satu jam. Apa yang diketahui tentang putrinya? | How's your daughter getting on with the piano? — She's really keen and practises an hour a day on her own. What do we learn about the daughter?
+tr: Bagaimana putrimu belajar piano? — Dia sangat tertarik, tiap hari berlatih sendiri satu jam. Apa yang diketahui tentang putrinya? | How's your daughter getting on with the piano? — She's really keen and practises an hour a day on her own. What do we learn about the daughter? | ลูกสาวคุณเรียนเปียโนเป็นอย่างไรบ้าง — เธอสนใจมาก ซ้อมเองวันละหนึ่งชั่วโมง เรารู้อะไรเกี่ยวกับลูกสาว | Con gái bạn học đàn piano thế nào rồi? — Cháu rất thích, ngày nào cũng tự tập một tiếng. Ta biết gì về cô con gái?
 
 ## dq a14
 say: 男：小王怎么还没来？/女：他刚才打电话说孩子生病了，要带孩子去医院，今天请假。/问：小王今天为什么不来？
 opt: 孩子身体不好/他自己生病了/去外地出差/忘记上班了
 ans: A
-tr: Kok Xiao Wang belum datang? — Tadi dia telepon, anaknya sakit, harus dibawa ke rumah sakit, hari ini izin. Kenapa Xiao Wang tidak datang? | Why isn't Xiao Wang here? — He just called: his child is ill and he's taking him to hospital, so he's off today. Why isn't Xiao Wang coming in?
+tr: Kok Xiao Wang belum datang? — Tadi dia telepon, anaknya sakit, harus dibawa ke rumah sakit, hari ini izin. Kenapa Xiao Wang tidak datang? | Why isn't Xiao Wang here? — He just called: his child is ill and he's taking him to hospital, so he's off today. Why isn't Xiao Wang coming in? | ทำไมเสี่ยวหวังยังไม่มา — เขาเพิ่งโทรมา ลูกป่วย ต้องพาไปโรงพยาบาล วันนี้เลยลา ทำไมวันนี้เสี่ยวหวังไม่มา | Sao Tiểu Vương chưa đến? — Anh ấy vừa gọi: con ốm, phải đưa đi bệnh viện nên hôm nay xin nghỉ. Vì sao hôm nay Tiểu Vương không đến?
 
 ## mq a1
 say: 女：你好，我想办一张银行卡。/男：好的，请先填写这张表格，再给我看一下您的护照。/女：写好了，需要多长时间？/男：大概十分钟。办好以后，您就可以在网上买东西了。
@@ -102,7 +102,7 @@ ans: A
 ask: 办卡大概需要多长时间？
 opt: 五分钟/十分钟/半个小时/一个小时
 ans: B
-tr: Halo, saya mau membuat kartu bank. — Baik, isi formulir ini dulu, lalu tunjukkan paspor Anda. — Sudah diisi, butuh berapa lama? — Sekitar sepuluh menit. Setelah selesai, Anda sudah bisa belanja daring. | Hello, I'd like to open a bank card. — Fine, please fill in this form first and show me your passport. — Done. How long will it take? — About ten minutes. Afterwards you can shop online with it.
+tr: Halo, saya mau membuat kartu bank. — Baik, isi formulir ini dulu, lalu tunjukkan paspor Anda. — Sudah diisi, butuh berapa lama? — Sekitar sepuluh menit. Setelah selesai, Anda sudah bisa belanja daring. | Hello, I'd like to open a bank card. — Fine, please fill in this form first and show me your passport. — Done. How long will it take? — About ten minutes. Afterwards you can shop online with it. | สวัสดีค่ะ ขอเปิดบัตรธนาคารใบหนึ่ง — ได้ครับ กรอกแบบฟอร์มนี้ก่อน แล้วขอดูพาสปอร์ตด้วยครับ — กรอกเสร็จแล้ว ต้องรอนานไหมคะ — ประมาณสิบนาทีครับ เสร็จแล้วใช้ซื้อของออนไลน์ได้เลย | Chào anh, tôi muốn làm một thẻ ngân hàng. — Được ạ, chị điền tờ khai này trước và cho tôi xem hộ chiếu. — Tôi điền xong rồi. Mất bao lâu ạ? — Khoảng mười phút. Xong là chị dùng thẻ mua hàng trên mạng được.
 
 ## mq a2
 say: 很多人觉得早上起床很难。其实，一个好办法是晚上早点儿睡。医生说，大人每天最好睡七到八个小时。另外，睡觉以前不要玩儿手机，因为手机的光会影响睡觉。如果早上起来以后喝一杯热水，再出去走一走，人会觉得更舒服。
@@ -115,7 +115,7 @@ ans: A
 ask: 这段话主要谈什么？
 opt: 怎样早点起床/怎样多做运动/怎样用好手机/怎样学习更好
 ans: A
-tr: Banyak orang merasa sulit bangun pagi. Sebenarnya cara yang baik adalah tidur lebih awal. Dokter bilang orang dewasa sebaiknya tidur tujuh sampai delapan jam. Jangan main ponsel sebelum tidur, karena cahayanya mengganggu tidur. Kalau bangun lalu minum air hangat dan jalan sebentar, kita akan lebih segar. | Many people find getting up hard. One good answer is going to bed earlier. Doctors say adults should sleep seven to eight hours. Don't play on your phone before bed — its light affects sleep. A glass of warm water and a short walk in the morning make you feel fresher.
+tr: Banyak orang merasa sulit bangun pagi. Sebenarnya cara yang baik adalah tidur lebih awal. Dokter bilang orang dewasa sebaiknya tidur tujuh sampai delapan jam. Jangan main ponsel sebelum tidur, karena cahayanya mengganggu tidur. Kalau bangun lalu minum air hangat dan jalan sebentar, kita akan lebih segar. | Many people find getting up hard. One good answer is going to bed earlier. Doctors say adults should sleep seven to eight hours. Don't play on your phone before bed — its light affects sleep. A glass of warm water and a short walk in the morning make you feel fresher. | หลายคนรู้สึกว่าตื่นเช้ายาก วิธีที่ดีคือนอนให้เร็วขึ้น หมอบอกว่าผู้ใหญ่ควรนอนเจ็ดถึงแปดชั่วโมง ก่อนนอนอย่าเล่นโทรศัพท์ เพราะแสงทำให้นอนไม่หลับ เช้าตื่นมาดื่มน้ำอุ่นสักแก้วแล้วออกไปเดินเล่น จะรู้สึกสดชื่นขึ้น | Nhiều người thấy dậy sớm rất khó. Một cách tốt là ngủ sớm hơn. Bác sĩ nói người lớn nên ngủ bảy đến tám tiếng. Trước khi ngủ đừng dùng điện thoại vì ánh sáng ảnh hưởng đến giấc ngủ. Sáng dậy uống một cốc nước ấm rồi đi dạo một chút, bạn sẽ thấy tỉnh táo hơn.
 
 ## mq a3
 say: 男：你暑假有什么打算？/女：我想去云南旅游，听说那儿的风景特别美。/男：你打算一个人去吗？/女：不，和我姐姐一起去。我们已经买好火车票了，七月十号出发。/男：那祝你们玩儿得愉快！
@@ -129,7 +129,7 @@ ans: C
 ask: 她们怎么去？
 opt: 坐飞机/坐火车/开车/坐船
 ans: B
-tr: Apa rencanamu liburan musim panas? — Aku mau jalan-jalan ke Yunnan, katanya pemandangannya indah sekali. — Kamu pergi sendiri? — Tidak, bersama kakakku. Kami sudah beli tiket kereta, berangkat 10 Juli. — Semoga menyenangkan! | What are your summer plans? — I want to visit Yunnan; I hear the scenery is beautiful. — Going alone? — No, with my sister. We've bought train tickets and leave on 10 July. — Have a great time!
+tr: Apa rencanamu liburan musim panas? — Aku mau jalan-jalan ke Yunnan, katanya pemandangannya indah sekali. — Kamu pergi sendiri? — Tidak, bersama kakakku. Kami sudah beli tiket kereta, berangkat 10 Juli. — Semoga menyenangkan! | What are your summer plans? — I want to visit Yunnan; I hear the scenery is beautiful. — Going alone? — No, with my sister. We've bought train tickets and leave on 10 July. — Have a great time! | ปิดเทอมหน้าร้อนคุณมีแผนอะไร — ผมอยากไปเที่ยวยูนนาน ได้ยินว่าวิวสวยมาก — ไปคนเดียวเหรอ — ไม่ ไปกับพี่สาว ซื้อตั๋วรถไฟแล้ว ออกเดินทาง 10 กรกฎาคม — เที่ยวให้สนุกนะ | Nghỉ hè bạn có dự định gì? — Tôi muốn đi Vân Nam, nghe nói phong cảnh đẹp lắm. — Đi một mình à? — Không, tôi đi với chị. Bọn tôi mua vé tàu rồi, ngày 10 tháng 7 đi. — Chúc hai chị em đi chơi vui!
 
 ## mq a4
 say: 我们公司下个月要举办一次运动会，所有同事都可以参加。比赛有跑步、打篮球和游泳三种，每个人最多可以参加两种。想参加的人，请在这个星期五以前到办公室报名。比赛的第一名，公司会送一台新电脑。
@@ -142,7 +142,7 @@ ans: B
 ask: 想参加的人应该什么时候报名？
 opt: 这周五以前/下个月以前/比赛那一天/下周一以后
 ans: A
-tr: Bulan depan perusahaan kami mengadakan pekan olahraga, semua karyawan boleh ikut. Ada lari, basket dan renang; tiap orang paling banyak ikut dua. Yang mau ikut silakan daftar di kantor sebelum Jumat ini. Juara pertama mendapat komputer baru dari perusahaan. | Next month our company holds a sports day open to all staff. There's running, basketball and swimming; each person may enter at most two. Sign up at the office before this Friday. The winner gets a new computer from the company.
+tr: Bulan depan perusahaan kami mengadakan pekan olahraga, semua karyawan boleh ikut. Ada lari, basket dan renang; tiap orang paling banyak ikut dua. Yang mau ikut silakan daftar di kantor sebelum Jumat ini. Juara pertama mendapat komputer baru dari perusahaan. | Next month our company holds a sports day open to all staff. There's running, basketball and swimming; each person may enter at most two. Sign up at the office before this Friday. The winner gets a new computer from the company. | เดือนหน้าบริษัทเราจัดกีฬาสี พนักงานทุกคนเข้าร่วมได้ มีวิ่ง บาสเกตบอล และว่ายน้ำ ลงได้มากสุดคนละสองรายการ ใครสนใจลงชื่อที่สำนักงานก่อนวันศุกร์นี้ คนที่ได้ที่หนึ่งจะได้คอมพิวเตอร์ใหม่จากบริษัท | Tháng sau công ty tổ chức hội thao, nhân viên nào cũng tham gia được. Có chạy, bóng rổ và bơi; mỗi người đăng ký nhiều nhất hai môn. Hãy đăng ký ở văn phòng trước thứ Sáu này. Người đứng nhất được công ty tặng một máy tính mới.
 
 ## mq a5
 say: 女：师傅，去火车站，大概要多长时间？/男：现在是下班时间，路上车多，可能要四十分钟。/女：我的火车六点半开，来得及吗？/男：放心吧，我走一条近路，六点以前一定能到。
@@ -155,7 +155,7 @@ ans: B
 ask: 男的打算怎么做？
 opt: 换一条路走/开快一点儿/换一辆车开/晚一点再走
 ans: A
-tr: Pak, ke stasiun kereta, kira-kira berapa lama? — Sekarang jam pulang kerja, jalan ramai, mungkin empat puluh menit. — Kereta saya berangkat setengah tujuh, keburu? — Tenang, saya lewat jalan pintas, sebelum jam enam pasti sampai. | Driver, how long to the railway station? — It's rush hour, maybe forty minutes. — My train leaves at 6:30 — will I make it? — Don't worry, I'll take a shortcut; we'll be there before six.
+tr: Pak, ke stasiun kereta, kira-kira berapa lama? — Sekarang jam pulang kerja, jalan ramai, mungkin empat puluh menit. — Kereta saya berangkat setengah tujuh, keburu? — Tenang, saya lewat jalan pintas, sebelum jam enam pasti sampai. | Driver, how long to the railway station? — It's rush hour, maybe forty minutes. — My train leaves at 6:30 — will I make it? — Don't worry, I'll take a shortcut; we'll be there before six. | พี่คะ ไปสถานีรถไฟใช้เวลาเท่าไร — ตอนนี้รถติด น่าจะราวสี่สิบนาทีครับ — รถไฟหนูหกโมงครึ่ง ทันไหมคะ — ไม่ต้องห่วง ผมไปทางลัด ก่อนหกโมงถึงแน่ | Anh ơi, đến ga tàu mất bao lâu ạ? — Giờ cao điểm, chắc bốn mươi phút. — Tàu của tôi chạy lúc sáu rưỡi, có kịp không? — Yên tâm, tôi đi đường tắt, trước sáu giờ là đến.
 
 ## mq a6
 say: 现在，越来越多的年轻人喜欢在网上买东西。网上购物有很多好处：东西多，价格也比较便宜，而且不用出门，非常方便。但是网上购物也有问题，有时候收到的东西和图片上的不一样。所以，买东西以前最好先看看别人的看法。
@@ -168,23 +168,23 @@ ans: A
 ask: 说话人建议买东西以前做什么？
 opt: 看看别人怎么说/先问问朋友们/去商店里看看/一次多买几个
 ans: A
-tr: Kini makin banyak anak muda suka belanja daring. Banyak keuntungannya: barangnya beragam, harganya relatif murah, dan tak perlu keluar rumah. Tapi ada masalahnya juga: kadang barang yang diterima berbeda dengan gambar. Jadi sebelum membeli sebaiknya lihat ulasan orang lain. | More and more young people shop online. It has many advantages: lots of choice, lower prices and no need to go out. But sometimes what arrives isn't like the picture, so read other people's reviews before buying.
+tr: Kini makin banyak anak muda suka belanja daring. Banyak keuntungannya: barangnya beragam, harganya relatif murah, dan tak perlu keluar rumah. Tapi ada masalahnya juga: kadang barang yang diterima berbeda dengan gambar. Jadi sebelum membeli sebaiknya lihat ulasan orang lain. | More and more young people shop online. It has many advantages: lots of choice, lower prices and no need to go out. But sometimes what arrives isn't like the picture, so read other people's reviews before buying. | คนหนุ่มสาวซื้อของออนไลน์กันมากขึ้นเรื่อย ๆ ข้อดีคือมีให้เลือกเยอะ ถูกกว่า และไม่ต้องออกจากบ้าน แต่บางครั้งของที่ได้ไม่เหมือนในรูป ก่อนซื้อจึงควรอ่านรีวิวของคนอื่น | Ngày càng nhiều bạn trẻ mua hàng trên mạng. Mua trên mạng có nhiều cái lợi: nhiều lựa chọn, giá rẻ, không cần ra ngoài. Nhưng có lúc hàng nhận được không giống trong ảnh, nên trước khi mua hãy đọc đánh giá của người khác.
 
 ## gap a1
 opt: A=积累/B=准时/C=耐心/D=随便/E=感动/F=提醒
-- 学习语言需要每天（ ），不能着急。 = A | Belajar bahasa perlu menabung tiap hari, tidak bisa terburu-buru. | Learning a language means building up a little every day; you can't rush.
-- 明天的会很重要，请大家（ ）参加。 = B | Rapat besok penting, mohon semua hadir tepat waktu. | Tomorrow's meeting is important; please be on time.
-- 王老师对学生非常有（ ），从来不发脾气。 = C | Guru Wang sangat sabar kepada murid, tak pernah marah. | Teacher Wang is very patient with students and never loses her temper.
-- 这是重要的文件，你不要（ ）放。 = D | Ini dokumen penting, jangan ditaruh sembarangan. | This is an important file; don't leave it just anywhere.
-- 要是我忘了，你一定要（ ）我。 = F | Kalau aku lupa, kamu harus mengingatkanku. | If I forget, be sure to remind me.
+- 学习语言需要每天（ ），不能着急。 = A | Belajar bahasa perlu menabung tiap hari, tidak bisa terburu-buru. | Learning a language means building up a little every day; you can't rush. | เรียนภาษาต้องสะสมทีละน้อยทุกวัน ใจร้อนไม่ได้ | Học ngôn ngữ phải tích lũy mỗi ngày một ít, không nóng vội được.
+- 明天的会很重要，请大家（ ）参加。 = B | Rapat besok penting, mohon semua hadir tepat waktu. | Tomorrow's meeting is important; please be on time. | ประชุมพรุ่งนี้สำคัญมาก กรุณามาให้ตรงเวลา | Cuộc họp ngày mai rất quan trọng, xin mọi người đến đúng giờ.
+- 王老师对学生非常有（ ），从来不发脾气。 = C | Guru Wang sangat sabar kepada murid, tak pernah marah. | Teacher Wang is very patient with students and never loses her temper. | ครูหวังใจเย็นกับนักเรียนมาก ไม่เคยโมโหเลย | Cô Vương rất kiên nhẫn với học sinh, chưa bao giờ nổi nóng.
+- 这是重要的文件，你不要（ ）放。 = D | Ini dokumen penting, jangan ditaruh sembarangan. | This is an important file; don't leave it just anywhere. | นี่เป็นเอกสารสำคัญ อย่าวางทิ้งไว้มั่ว ๆ | Đây là tài liệu quan trọng, đừng để lung tung.
+- 要是我忘了，你一定要（ ）我。 = F | Kalau aku lupa, kamu harus mengingatkanku. | If I forget, be sure to remind me. | ถ้าฉันลืม ช่วยเตือนฉันด้วยนะ | Nếu tôi quên thì bạn nhớ nhắc tôi nhé.
 
 ## gap a2
 opt: A=竟然/B=按照/C=到底/D=尤其/E=只好/F=顺便
-- 他平时成绩很好，这次（ ）没有考过。 = A | Nilainya biasanya bagus, ternyata kali ini tidak lulus. | His marks are usually good, yet this time he actually failed.
-- 请（ ）老师的要求完成作业。 = B | Kerjakan tugas sesuai permintaan guru. | Please do the homework as the teacher asked.
-- 你（ ）想不想去？快告诉我吧。 = C | Sebenarnya kamu mau pergi atau tidak? Cepat beri tahu aku. | Do you actually want to go or not? Tell me.
-- 我喜欢吃水果，（ ）是苹果。 = D | Aku suka buah, terutama apel. | I like fruit, especially apples.
-- 最后一班车已经走了，我们（ ）打车回家。 = E | Bus terakhir sudah lewat, terpaksa kita naik taksi pulang. | The last bus has gone, so we'll have to take a taxi home.
+- 他平时成绩很好，这次（ ）没有考过。 = A | Nilainya biasanya bagus, ternyata kali ini tidak lulus. | His marks are usually good, yet this time he actually failed. | ปกติเขาเรียนดี ครั้งนี้กลับสอบตก | Bình thường bạn ấy học rất tốt, vậy mà lần này lại trượt.
+- 请（ ）老师的要求完成作业。 = B | Kerjakan tugas sesuai permintaan guru. | Please do the homework as the teacher asked. | ขอให้ทุกคนทำการบ้านตามที่ครูบอก | Mọi người hãy làm bài tập theo yêu cầu của thầy cô.
+- 你（ ）想不想去？快告诉我吧。 = C | Sebenarnya kamu mau pergi atau tidak? Cepat beri tahu aku. | Do you actually want to go or not? Tell me. | ตกลงคุณจะไปหรือไม่ไป บอกฉันมา | Rốt cuộc bạn có muốn đi hay không? Nói cho tôi biết.
+- 我喜欢吃水果，（ ）是苹果。 = D | Aku suka buah, terutama apel. | I like fruit, especially apples. | ฉันชอบกินผลไม้ โดยเฉพาะแอปเปิล | Tôi thích ăn hoa quả, nhất là táo.
+- 最后一班车已经走了，我们（ ）打车回家。 = E | Bus terakhir sudah lewat, terpaksa kita naik taksi pulang. | The last bus has gone, so we'll have to take a taxi home. | รถเมล์เที่ยวสุดท้ายออกไปแล้ว เราเลยต้องนั่งแท็กซี่กลับบ้าน | Chuyến xe buýt cuối đã chạy rồi, chúng ta đành đi taxi về nhà.
 
 ## rq a1
 text: 小李大学毕业以后，在一家公司卖了三年电脑。虽然工资不低，但是他一直觉得这不是自己真正喜欢的工作。去年，他离开了公司，开了一家咖啡馆。刚开始的时候客人很少，后来他在网上介绍自己的咖啡馆，客人越来越多。现在，他每天都很忙，但是很快乐。他说，做自己喜欢的事，再忙也不觉得累。他还打算明年再开一家店。
@@ -197,7 +197,7 @@ ans: A
 ask: ★咖啡馆的客人为什么越来越多？
 opt: 上网做了介绍/价格比别家便宜/离学校很近/朋友来帮忙
 ans: A
-tr: Setelah lulus kuliah, Xiao Li tiga tahun bekerja di bagian penjualan sebuah perusahaan. Gajinya tidak rendah, tapi ia merasa itu bukan pekerjaan yang benar-benar ia sukai. Tahun lalu ia berhenti dan membuka kedai kopi. Awalnya sepi, lalu ia memperkenalkan kedainya di internet dan tamunya makin banyak. Kini ia sibuk tiap hari, tapi bahagia. Katanya, melakukan hal yang disukai tidak terasa melelahkan, sesibuk apa pun. Tahun depan dia berencana membuka satu toko lagi. | After university Xiao Li spent three years in sales. The pay was fine, but he never felt it was work he loved. Last year he quit and opened a café. At first there were few customers; then he promoted it online and more and more came. Now he's busy every day, but happy. He says doing what you love never feels tiring, however busy; he plans to open another shop next year.
+tr: Setelah lulus kuliah, Xiao Li tiga tahun bekerja di bagian penjualan sebuah perusahaan. Gajinya tidak rendah, tapi ia merasa itu bukan pekerjaan yang benar-benar ia sukai. Tahun lalu ia berhenti dan membuka kedai kopi. Awalnya sepi, lalu ia memperkenalkan kedainya di internet dan tamunya makin banyak. Kini ia sibuk tiap hari, tapi bahagia. Katanya, melakukan hal yang disukai tidak terasa melelahkan, sesibuk apa pun. Tahun depan dia berencana membuka satu toko lagi. | After university Xiao Li spent three years in sales. The pay was fine, but he never felt it was work he loved. Last year he quit and opened a café. At first there were few customers; then he promoted it online and more and more came. Now he's busy every day, but happy. He says doing what you love never feels tiring, however busy; he plans to open another shop next year. | หลังเรียนจบมหาวิทยาลัย เสี่ยวหลี่เป็นพนักงานขายอยู่สามปี รายได้ใช้ได้ แต่เขารู้สึกตลอดว่าไม่ใช่งานที่ชอบ ปีที่แล้วเขาลาออกมาเปิดร้านกาแฟ แรก ๆ ลูกค้าน้อย พอเริ่มโปรโมตออนไลน์คนก็มากขึ้น ตอนนี้ยุ่งทุกวันแต่มีความสุข เขาบอกว่าได้ทำสิ่งที่ชอบ ยุ่งแค่ไหนก็ไม่เหนื่อย และตั้งใจจะเปิดอีกสาขาปีหน้า | Tốt nghiệp đại học, Tiểu Lý làm bán hàng ba năm. Lương cũng được, nhưng anh luôn thấy đó không phải việc mình thích. Năm ngoái anh nghỉ việc, mở một quán cà phê. Lúc đầu ít khách, sau anh quảng cáo trên mạng, khách ngày càng đông. Giờ ngày nào anh cũng bận nhưng rất vui. Anh nói làm việc mình thích thì bận mấy cũng không thấy mệt, và định năm sau mở thêm một quán nữa.
 
 ## rq a2
 text: 有的人认为，孩子越早学习越好，所以让孩子三四岁就开始上各种课。但是，很多教育工作者不同意这种看法。他们认为，对小孩子来说，玩儿也是一种学习。在玩儿的过程中，孩子能学着和别人交流，也能发现自己的兴趣。当然，这不是说孩子不用学习，而是说学习的方法要适合孩子的年龄。家长可以多陪孩子玩儿一些有意思的游戏，让他们在快乐中长大。
@@ -210,7 +210,7 @@ ans: A
 ask: ★这段话主要说的是：
 opt: 小孩该怎么学/怎样上好一节课/老师的工作/怎样交朋友
 ans: A
-tr: Sebagian orang menganggap makin dini anak belajar makin baik, jadi anak umur tiga empat tahun sudah ikut berbagai kelas. Tapi banyak ahli pendidikan tak setuju. Menurut mereka, bagi anak kecil bermain juga belajar. Saat bermain anak belajar berkomunikasi dan menemukan minatnya. Tentu ini bukan berarti anak tidak perlu belajar, tapi cara belajarnya harus cocok dengan usia anak. Orang tua bisa sering menemani anak bermain permainan yang menarik. | Some think the earlier children study the better, so three- and four-year-olds go to all kinds of classes. Many educators disagree: for small children play is learning too. Through play they learn to talk with others and find their own interests. That doesn't mean children needn't learn, only that the way they learn should suit their age; parents can play interesting games with them.
+tr: Sebagian orang menganggap makin dini anak belajar makin baik, jadi anak umur tiga empat tahun sudah ikut berbagai kelas. Tapi banyak ahli pendidikan tak setuju. Menurut mereka, bagi anak kecil bermain juga belajar. Saat bermain anak belajar berkomunikasi dan menemukan minatnya. Tentu ini bukan berarti anak tidak perlu belajar, tapi cara belajarnya harus cocok dengan usia anak. Orang tua bisa sering menemani anak bermain permainan yang menarik. | Some think the earlier children study the better, so three- and four-year-olds go to all kinds of classes. Many educators disagree: for small children play is learning too. Through play they learn to talk with others and find their own interests. That doesn't mean children needn't learn, only that the way they learn should suit their age; parents can play interesting games with them. | บางคนคิดว่าเด็กเรียนยิ่งเร็วยิ่งดี เด็กสามสี่ขวบเลยต้องเรียนพิเศษสารพัด นักการศึกษาหลายคนไม่เห็นด้วย สำหรับเด็กเล็ก การเล่นก็คือการเรียนรู้ เด็กได้หัดพูดคุยกับคนอื่นและค้นพบสิ่งที่ชอบจากการเล่น ไม่ได้แปลว่าเด็กไม่ต้องเรียน แต่วิธีเรียนควรเหมาะกับวัย พ่อแม่เล่นเกมสนุก ๆ กับลูกได้ | Có người cho rằng trẻ học càng sớm càng tốt, nên mới ba bốn tuổi đã phải đi đủ các lớp. Nhiều nhà giáo dục không đồng ý: với trẻ nhỏ, chơi cũng là học. Qua trò chơi, trẻ học cách giao tiếp và tìm ra điều mình thích. Như thế không có nghĩa là trẻ không cần học, mà cách học phải hợp với lứa tuổi; bố mẹ có thể chơi những trò thú vị cùng con.
 
 ## rq a3
 text: 这家饭馆的菜很有名，价格也不贵，所以每到周末都要排很长时间的队。为了让客人少等一会儿，饭馆推出了网上排队服务。客人可以提前在手机上选好时间，到了就能吃饭。这个办法很受欢迎，现在一半以上的客人都会先在网上排队。不过，饭馆还是给不会用手机的老人留了一些位子。很多客人都说，这个服务让他们周末吃饭轻松了很多。
@@ -223,7 +223,7 @@ ans: A
 ask: ★关于网上排队，可以知道：
 opt: 能先约好时间/需要先付一半钱/只在周末用/要打电话订
 ans: A
-tr: Masakan rumah makan ini khas dan harganya tidak mahal, jadi tiap akhir pekan antreannya panjang. Agar tamu tidak lama menunggu, rumah makan itu meluncurkan pemesanan daring. Tamu bisa memilih waktu lebih dulu di ponsel dan langsung makan begitu tiba. Cara ini sangat disukai; kini lebih dari separuh tamu antre lewat internet dulu. Namun restoran tetap menyisakan beberapa kursi untuk lansia yang tidak bisa memakai ponsel. Banyak tamu bilang layanan ini membuat makan di akhir pekan jauh lebih santai. | This restaurant's food is distinctive and not expensive, so at weekends the queue is long. To cut the wait it launched online booking: guests choose a time on their phones in advance and eat as soon as they arrive. It's popular: over half the customers now queue online first, though the restaurant keeps some seats for older people who can't use phones. Many customers say it has made weekend meals much easier.
+tr: Masakan rumah makan ini khas dan harganya tidak mahal, jadi tiap akhir pekan antreannya panjang. Agar tamu tidak lama menunggu, rumah makan itu meluncurkan pemesanan daring. Tamu bisa memilih waktu lebih dulu di ponsel dan langsung makan begitu tiba. Cara ini sangat disukai; kini lebih dari separuh tamu antre lewat internet dulu. Namun restoran tetap menyisakan beberapa kursi untuk lansia yang tidak bisa memakai ponsel. Banyak tamu bilang layanan ini membuat makan di akhir pekan jauh lebih santai. | This restaurant's food is distinctive and not expensive, so at weekends the queue is long. To cut the wait it launched online booking: guests choose a time on their phones in advance and eat as soon as they arrive. It's popular: over half the customers now queue online first, though the restaurant keeps some seats for older people who can't use phones. Many customers say it has made weekend meals much easier. | อาหารร้านนี้มีเอกลักษณ์และไม่แพง วันหยุดคนเลยต่อคิวยาว เพื่อลดเวลารอ ร้านเปิดให้จองออนไลน์ ลูกค้าเลือกเวลาในมือถือล่วงหน้า มาถึงก็ได้กินเลย คนชอบมาก ตอนนี้ลูกค้ากว่าครึ่งจองคิวออนไลน์ก่อน แต่ร้านก็ยังเก็บที่ไว้ให้ผู้สูงอายุที่ใช้มือถือไม่เป็น หลายคนบอกว่ากินข้าววันหยุดสบายขึ้นเยอะ | Món ăn của nhà hàng này có nét riêng mà không đắt nên cuối tuần khách xếp hàng dài. Để giảm thời gian chờ, nhà hàng mở dịch vụ đặt chỗ trên mạng: khách chọn giờ trước bằng điện thoại, đến nơi là ăn được ngay. Cách này rất được ưa thích: giờ hơn một nửa khách đặt chỗ trên mạng trước, nhưng nhà hàng vẫn giữ một số chỗ cho người già không biết dùng điện thoại. Nhiều khách nói nhờ vậy đi ăn cuối tuần nhẹ nhàng hơn hẳn.
 
 ## rq a4
 text: 我的邻居张阿姨今年六十五岁了。不工作以后，她开始学习画画儿。她每天上午去老年大学上课，下午在家练习。两年过去了，她的画儿越来越好，上个月还参加了一次比赛，拿到了第二名。张阿姨说，学习不分年龄，只要感兴趣，什么时候开始都不晚。现在，她还在小区里教几个邻居画画儿，大家都叫她“张老师”。
@@ -237,7 +237,7 @@ ans: B
 ask: ★张阿姨的看法是：
 opt: 老了也可以学/老人不用学/比赛最重要/应该多休息
 ans: A
-tr: Tetanggaku Bibi Zhang tahun ini 65 tahun. Setelah pensiun ia mulai belajar melukis. Pagi kuliah di universitas lansia, sore berlatih di rumah. Dua tahun berlalu, lukisannya makin bagus; bulan lalu ia ikut lomba dan juara dua. Katanya belajar tak dibatasi usia; asal tertarik, kapan mulai pun tak terlambat. Kini dia juga mengajari beberapa tetangga melukis di lingkungannya, dan semua memanggilnya "Bu Guru Zhang". | My neighbour Auntie Zhang is 65. After retiring she took up painting: classes at a university for seniors in the morning, practice at home in the afternoon. Two years on her paintings keep improving, and last month she came second in a competition. She says learning has no age limit; if you're interested, it's never too late to start. She now also teaches a few neighbours to paint, and everyone calls her "Teacher Zhang".
+tr: Tetanggaku Bibi Zhang tahun ini 65 tahun. Setelah pensiun ia mulai belajar melukis. Pagi kuliah di universitas lansia, sore berlatih di rumah. Dua tahun berlalu, lukisannya makin bagus; bulan lalu ia ikut lomba dan juara dua. Katanya belajar tak dibatasi usia; asal tertarik, kapan mulai pun tak terlambat. Kini dia juga mengajari beberapa tetangga melukis di lingkungannya, dan semua memanggilnya "Bu Guru Zhang". | My neighbour Auntie Zhang is 65. After retiring she took up painting: classes at a university for seniors in the morning, practice at home in the afternoon. Two years on her paintings keep improving, and last month she came second in a competition. She says learning has no age limit; if you're interested, it's never too late to start. She now also teaches a few neighbours to paint, and everyone calls her "Teacher Zhang". | ป้าจางเพื่อนบ้านฉันอายุ 65 ปี หลังเกษียณเริ่มเรียนวาดรูป เช้าเรียนที่มหาวิทยาลัยผู้สูงอายุ บ่ายฝึกที่บ้าน ผ่านไปสองปีวาดดีขึ้นเรื่อย ๆ เดือนที่แล้วยังได้ที่สองในการประกวด ป้าบอกว่าการเรียนไม่จำกัดอายุ ถ้าสนใจ เริ่มเมื่อไรก็ไม่สาย ตอนนี้ป้าสอนเพื่อนบ้านวาดรูปด้วย ทุกคนเรียกแกว่า “ครูจาง” | Bác Trương hàng xóm của tôi 65 tuổi. Về hưu rồi bác học vẽ: sáng học ở trường đại học dành cho người cao tuổi, chiều về nhà luyện. Hai năm qua bác vẽ ngày càng đẹp, tháng trước còn được giải nhì một cuộc thi. Bác nói học không kể tuổi, chỉ cần thích thì bắt đầu lúc nào cũng không muộn. Giờ bác còn dạy mấy người hàng xóm vẽ, ai cũng gọi bác là “cô giáo Trương”.
 
 ## rq a5
 text: 很多人习惯一边吃饭一边看手机。这样做不但会让人吃得更多，而且对身体也不好。医生建议，吃饭的时候最好放下手机，慢慢吃，和家人聊聊天儿，这样对身体和心情都有好处。有调查发现，吃饭时看手机的人，常常不知道自己已经吃饱了。另外，一边吃一边看，也很难尝出饭菜真正的味道。
@@ -250,7 +250,7 @@ ans: A
 ask: ★这段话最可能是在介绍：
 opt: 健康知识/旅游景点/一家饭馆/新手机
 ans: A
-tr: Banyak orang terbiasa makan sambil melihat ponsel. Itu membuat kita makan lebih banyak dan buruk untuk pencernaan. Ahli menyarankan saat makan sebaiknya letakkan ponsel, makan pelan-pelan dan mengobrol dengan keluarga; baik untuk tubuh dan suasana hati. Survei menemukan orang yang melihat ponsel saat makan sering tidak sadar sudah kenyang, dan sulit merasakan rasa makanan yang sebenarnya. | Many people look at their phones while eating. That makes you eat more and is bad for digestion. Experts suggest putting the phone down, eating slowly and chatting with your family — good for body and mood. Surveys find people on their phones at meals often don't notice they're full, and hardly taste the food.
+tr: Banyak orang terbiasa makan sambil melihat ponsel. Itu membuat kita makan lebih banyak dan buruk untuk pencernaan. Ahli menyarankan saat makan sebaiknya letakkan ponsel, makan pelan-pelan dan mengobrol dengan keluarga; baik untuk tubuh dan suasana hati. Survei menemukan orang yang melihat ponsel saat makan sering tidak sadar sudah kenyang, dan sulit merasakan rasa makanan yang sebenarnya. | Many people look at their phones while eating. That makes you eat more and is bad for digestion. Experts suggest putting the phone down, eating slowly and chatting with your family — good for body and mood. Surveys find people on their phones at meals often don't notice they're full, and hardly taste the food. | หลายคนชอบดูโทรศัพท์ตอนกินข้าว ซึ่งทำให้กินมากเกินไปโดยไม่รู้ตัวและไม่ดีต่อการย่อย ผู้เชี่ยวชาญแนะนำให้วางโทรศัพท์ กินช้า ๆ และคุยกับคนในบ้าน ดีทั้งกายและใจ ผลสำรวจพบว่าคนที่ดูโทรศัพท์ตอนกินมักไม่รู้ว่าอิ่มแล้ว และจำรสอาหารแทบไม่ได้ | Nhiều người vừa ăn vừa xem điện thoại. Làm vậy dễ ăn quá nhiều và không tốt cho tiêu hóa. Chuyên gia khuyên nên đặt điện thoại xuống, ăn chậm và trò chuyện với người nhà, vừa tốt cho sức khỏe vừa vui hơn. Khảo sát cho thấy người xem điện thoại khi ăn thường không biết mình đã no và cũng chẳng để ý mùi vị món ăn.
 
 ## cz a1
 text: 去年夏天，我第一次一个人去国外旅行。（1）。到了机场以后，我发现自己的行李箱不见了。我很着急，不知道该怎么办。（2），帮我找到了行李箱。后来在旅行中，我又遇到了很多热情的人。（3）。
@@ -263,7 +263,7 @@ ans: B
 ask: （3）
 opt: 我再也不想去国外了/这次旅行让我难忘/我每天都在宾馆里睡觉
 ans: B
-tr: Musim panas lalu aku pertama kali bepergian ke luar negeri sendirian. (1) Sebelum berangkat aku sangat bersemangat. Sampai di bandara, koperku hilang. Aku panik, tak tahu harus bagaimana. (2) Saat itu seorang petugas datang dan membantuku menemukannya. Selama perjalanan aku bertemu banyak orang ramah. (3) Perjalanan ini tak terlupakan. | Last summer I travelled abroad alone for the first time. (1) I was very excited before leaving. At the airport my suitcase had vanished; I panicked. (2) Then a member of staff came over and helped me find it. On the trip I met many warm people. (3) I'll never forget that trip.
+tr: Musim panas lalu aku pertama kali bepergian ke luar negeri sendirian. (1) Sebelum berangkat aku sangat bersemangat. Sampai di bandara, koperku hilang. Aku panik, tak tahu harus bagaimana. (2) Saat itu seorang petugas datang dan membantuku menemukannya. Selama perjalanan aku bertemu banyak orang ramah. (3) Perjalanan ini tak terlupakan. | Last summer I travelled abroad alone for the first time. (1) I was very excited before leaving. At the airport my suitcase had vanished; I panicked. (2) Then a member of staff came over and helped me find it. On the trip I met many warm people. (3) I'll never forget that trip. | ฤดูร้อนปีที่แล้วฉันไปเที่ยวต่างประเทศคนเดียวเป็นครั้งแรก (1) ก่อนออกเดินทางฉันตื่นเต้นมาก พอถึงสนามบินกลับหากระเป๋าไม่เจอ ฉันร้อนใจมาก (2) ตอนนั้นเองพนักงานคนหนึ่งเดินมาช่วยหาจนเจอ ระหว่างเที่ยวฉันได้เจอคนใจดีมากมาย (3) ฉันจะไม่มีวันลืมการเดินทางครั้งนั้น | Mùa hè năm ngoái, lần đầu tiên tôi đi du lịch nước ngoài một mình. (1) Trước khi đi tôi rất háo hức. Đến sân bay thì không thấy vali đâu, tôi cuống cả lên. (2) Lúc đó một nhân viên đến giúp tôi tìm lại. Trên đường đi tôi gặp nhiều người nhiệt tình. (3) Tôi sẽ không bao giờ quên chuyến đi ấy.
 
 ## cz a2
 text: 我的同事小王特别喜欢运动。（1），他都会去公司附近的公园跑步。他说，跑步不但能锻炼身体，（2）。上个月，他参加了城市里的长跑比赛，（3）。大家都觉得他很厉害。最近，在他的影响下，（4）。
@@ -279,14 +279,14 @@ ans: B
 ask: （4）
 opt: 他自己不再跑步了/同事也开始跑步了/大家都不爱运动了
 ans: B
-tr: Rekan kerjaku Xiao Wang suka sekali olahraga. (1) Setiap pulang kerja ia lari di taman dekat kantor. Katanya lari tidak hanya melatih tubuh, (2) tapi juga membuat suasana hati lebih baik. Bulan lalu ia ikut maraton kota (3) dan berhasil menyelesaikan seluruh rute. Semua kagum padanya. Belakangan, karena pengaruhnya, (4) makin banyak orang di kantor yang berlari. | My colleague Xiao Wang loves sport. (1) Every day after work he runs in the park near the office. Running, he says, not only keeps you fit (2) but lifts your mood. Last month he ran the city marathon (3) and finished the whole course. Everyone admires him. Lately, thanks to him, (4) more and more people at work go running.
+tr: Rekan kerjaku Xiao Wang suka sekali olahraga. (1) Setiap pulang kerja ia lari di taman dekat kantor. Katanya lari tidak hanya melatih tubuh, (2) tapi juga membuat suasana hati lebih baik. Bulan lalu ia ikut maraton kota (3) dan berhasil menyelesaikan seluruh rute. Semua kagum padanya. Belakangan, karena pengaruhnya, (4) makin banyak orang di kantor yang berlari. | My colleague Xiao Wang loves sport. (1) Every day after work he runs in the park near the office. Running, he says, not only keeps you fit (2) but lifts your mood. Last month he ran the city marathon (3) and finished the whole course. Everyone admires him. Lately, thanks to him, (4) more and more people at work go running. | เสี่ยวหวังเพื่อนร่วมงานฉันชอบออกกำลังกายมาก (1) ทุกวันหลังเลิกงานเขาไปวิ่งที่สวนใกล้บริษัท เขาบอกว่าการวิ่งไม่เพียงทำให้แข็งแรง (2) ยังทำให้อารมณ์ดีด้วย เดือนที่แล้วเขาลงวิ่งมาราธอนของเมือง (3) และวิ่งจนจบ ทุกคนชื่นชมเขา ช่วงนี้เพราะเขา (4) คนในบริษัทเลยวิ่งกันมากขึ้นเรื่อย ๆ | Đồng nghiệp Tiểu Vương của tôi rất thích thể thao. (1) Ngày nào tan làm anh cũng chạy bộ ở công viên gần công ty. Anh nói chạy bộ không chỉ giúp khỏe người (2) mà còn làm tâm trạng tốt lên. Tháng trước anh tham gia giải marathon của thành phố (3) và chạy hết cả chặng. Ai cũng khâm phục anh. Dạo này nhờ anh mà (4) ngày càng nhiều người trong công ty chạy bộ.
 
 ## ord a1
-- 放在 · 我把 · 桌子上了 · 词典 = 我把词典放在桌子上了 | Aku menaruh kamus di atas meja. | I put the dictionary on the table.
-- 比 · 今天 · 冷 · 昨天 · 多了 = 今天比昨天冷多了 | Hari ini jauh lebih dingin daripada kemarin. | Today is much colder than yesterday.
-- 被 · 了 · 我的自行车 · 借走 · 弟弟 = 我的自行车被弟弟借走了 | Sepedaku dipinjam adik. | My bike was borrowed by my brother.
-- 已经 · 这个问题 · 解决了 · 他们 = 他们已经解决了这个问题；这个问题他们已经解决了 | Mereka sudah menyelesaikan masalah ini. | They've already solved this problem.
-- 越来越 · 汉语水平 · 的 · 高了 · 他 = 他的汉语水平越来越高了 | Kemampuan Mandarinnya makin tinggi. | His Chinese keeps getting better.
+- 放在 · 我把 · 桌子上了 · 词典 = 我把词典放在桌子上了 | Aku menaruh kamus di atas meja. | I put the dictionary on the table. | ฉันเอาพจนานุกรมวางไว้บนโต๊ะแล้ว | Tôi để quyển từ điển trên bàn rồi.
+- 比 · 今天 · 冷 · 昨天 · 多了 = 今天比昨天冷多了 | Hari ini jauh lebih dingin daripada kemarin. | Today is much colder than yesterday. | วันนี้หนาวกว่าเมื่อวานมาก | Hôm nay lạnh hơn hôm qua nhiều.
+- 被 · 了 · 我的自行车 · 借走 · 弟弟 = 我的自行车被弟弟借走了 | Sepedaku dipinjam adik. | My bike was borrowed by my brother. | จักรยานฉันถูกน้องชายยืมไปแล้ว | Xe đạp của tôi bị em trai mượn mất rồi.
+- 已经 · 这个问题 · 解决了 · 他们 = 他们已经解决了这个问题；这个问题他们已经解决了 | Mereka sudah menyelesaikan masalah ini. | They've already solved this problem. | พวกเขาแก้ปัญหานี้ได้แล้ว | Họ đã giải quyết xong vấn đề này rồi.
+- 越来越 · 汉语水平 · 的 · 高了 · 他 = 他的汉语水平越来越高了 | Kemampuan Mandarinnya makin tinggi. | His Chinese keeps getting better. | ภาษาจีนของเขาดีขึ้นเรื่อย ๆ | Tiếng Trung của anh ấy ngày càng tốt.
 
 ## es a1
 allow: 题目
@@ -294,7 +294,7 @@ ask: 题目是“我的一个好习惯”，请写一篇短文。
 word: 坚持/健康/每天
 min: 80
 ex: 我有一个好习惯，就是每天早上跑步。上大学的时候，我的身体不太好，经常感冒。后来，医生建议我多运动，我就开始每天早上跑三十分钟。刚开始的时候很难坚持，但是慢慢地我习惯了。现在我的身体比以前健康多了，心情也更好。我觉得，好习惯能让我们的生活变得更好。
-tr: Tulislah karangan pendek berjudul “Satu kebiasaan baikku”. | Write a short essay titled “A good habit of mine”.
+tr: Tulislah karangan pendek berjudul “Satu kebiasaan baikku”. | Write a short essay titled “A good habit of mine”. | เขียนเรียงความสั้น ๆ หัวข้อ “นิสัยดี ๆ อย่างหนึ่งของฉัน” | Viết một bài văn ngắn với đề “Một thói quen tốt của tôi”.
 
 # Paper B
 
@@ -302,85 +302,85 @@ tr: Tulislah karangan pendek berjudul “Satu kebiasaan baikku”. | Write a sho
 say: 男：今天的报纸你放哪儿了？/女：在沙发上，就在你的手机旁边。/问：报纸在哪儿？
 opt: 桌子上/沙发上/床上面/门口那儿
 ans: B
-tr: Koran hari ini kamu taruh di mana? — Di sofa, di samping ponselmu. Di mana korannya? | Where did you put today's paper? — On the sofa, next to your phone. Where is the newspaper?
+tr: Koran hari ini kamu taruh di mana? — Di sofa, di samping ponselmu. Di mana korannya? | Where did you put today's paper? — On the sofa, next to your phone. Where is the newspaper? | เอาหนังสือพิมพ์วันนี้ไปไว้ไหน — บนโซฟา ข้างโทรศัพท์คุณไง หนังสือพิมพ์อยู่ที่ไหน | Em để tờ báo hôm nay ở đâu? — Trên sofa, ngay cạnh điện thoại của anh. Tờ báo ở đâu?
 
 ## dq b2
 say: 女：这次考试你准备得怎么样了？/男：差不多了，就是语法部分还要再复习一下。/问：男的还要复习什么？
 opt: 语法/听力/写字/口语
 ans: A
-tr: Bagaimana persiapan ujianmu? — Hampir siap, hanya tata bahasa perlu diulang lagi. Apa yang masih perlu diulang si laki-laki? | How's your exam preparation? — Nearly there; I just need to review the grammar. What does the man still need to review?
+tr: Bagaimana persiapan ujianmu? — Hampir siap, hanya tata bahasa perlu diulang lagi. Apa yang masih perlu diulang si laki-laki? | How's your exam preparation? — Nearly there; I just need to review the grammar. What does the man still need to review? | เตรียมสอบเป็นอย่างไรบ้าง — เกือบเสร็จแล้ว เหลือทบทวนไวยากรณ์ ผู้ชายยังต้องทบทวนอะไร | Bạn ôn thi thế nào rồi? — Gần xong rồi, chỉ còn phải ôn ngữ pháp. Người nam còn phải ôn gì?
 
 ## dq b3
 say: 男：你看起来不太高兴，怎么了？/女：我的钱包丢了，里面有身份证和银行卡。/问：女的为什么不高兴？
 opt: 丢了钱包/考试没考好/跟朋友生气/身体不舒服
 ans: A
-tr: Kamu kelihatan kurang senang, kenapa? — Dompetku hilang, di dalamnya ada KTP dan kartu bank. Kenapa si perempuan tidak senang? | You look unhappy — what's up? — I've lost my wallet, with my ID and bank card in it. Why is the woman unhappy?
+tr: Kamu kelihatan kurang senang, kenapa? — Dompetku hilang, di dalamnya ada KTP dan kartu bank. Kenapa si perempuan tidak senang? | You look unhappy — what's up? — I've lost my wallet, with my ID and bank card in it. Why is the woman unhappy? | ดูคุณไม่มีความสุขเลย เป็นอะไรไป — ฉันทำกระเป๋าเงินหาย บัตรประชาชนกับบัตรธนาคารอยู่ในนั้นหมด ทำไมผู้หญิงไม่มีความสุข | Trông bạn không vui, sao thế? — Tôi làm mất ví rồi, chứng minh thư và thẻ ngân hàng đều ở trong đó. Vì sao người nữ không vui?
 
 ## dq b4
 say: 女：这个周末你有空吗？我想请你帮我搬家。/男：周六上午我要上课，下午可以。/问：男的什么时候有空？
 opt: 周六上午/周六下午/周日上午/周日下午
 ans: B
-tr: Akhir pekan ini kamu senggang? Aku mau minta bantuan pindahan. — Sabtu pagi aku ada kelas, siang bisa. Kapan si laki-laki senggang? | Are you free this weekend? I'd like help moving house. — I have class on Saturday morning, but the afternoon's fine. When is the man free?
+tr: Akhir pekan ini kamu senggang? Aku mau minta bantuan pindahan. — Sabtu pagi aku ada kelas, siang bisa. Kapan si laki-laki senggang? | Are you free this weekend? I'd like help moving house. — I have class on Saturday morning, but the afternoon's fine. When is the man free? | สุดสัปดาห์นี้ว่างไหม อยากให้ช่วยย้ายบ้านหน่อย — เช้าวันเสาร์ผมมีเรียน ตอนบ่ายได้ ผู้ชายว่างเมื่อไร | Cuối tuần này bạn rảnh không? Tôi muốn nhờ bạn giúp chuyển nhà. — Sáng thứ Bảy tôi có lớp, buổi chiều thì được. Khi nào người nam rảnh?
 
 ## dq b5
 say: 男：你们公司离这儿远吗？/女：不远，过了前面那个十字路口，往左走一百米就到了。/问：女的的公司在哪儿？
 opt: 路口左边不远/路口右边不远/马路的对面/地铁站里面
 ans: A
-tr: Kantormu jauh dari sini? — Tidak, lewati perempatan di depan, belok kiri seratus meter. Di mana kantor si perempuan? | Is your office far from here? — No — past the crossroads ahead, then left for a hundred metres. Where is the woman's office?
+tr: Kantormu jauh dari sini? — Tidak, lewati perempatan di depan, belok kiri seratus meter. Di mana kantor si perempuan? | Is your office far from here? — No — past the crossroads ahead, then left for a hundred metres. Where is the woman's office? | บริษัทคุณไกลจากที่นี่ไหม — ไม่ไกล ผ่านแยกข้างหน้าแล้วเลี้ยวซ้าย เดินอีกร้อยเมตรก็ถึง บริษัทของผู้หญิงอยู่ที่ไหน | Công ty bạn có xa đây không? — Không xa, qua ngã tư phía trước rẽ trái đi một trăm mét là đến. Công ty của người nữ ở đâu?
 
 ## dq b6
 say: 女：你每天怎么来上班？/男：以前开车，后来发现骑自行车更快，还能锻炼身体。/问：男的现在怎么上班？
 opt: 自己开车/骑自行车/坐地铁/走路去
 ans: B
-tr: Tiap hari kamu ke kantor naik apa? — Dulu menyetir, lalu ternyata naik sepeda lebih cepat dan sekalian olahraga. Sekarang si laki-laki ke kantor naik apa? | How do you get to work? — I used to drive, then found cycling faster and good exercise. How does the man get to work now?
+tr: Tiap hari kamu ke kantor naik apa? — Dulu menyetir, lalu ternyata naik sepeda lebih cepat dan sekalian olahraga. Sekarang si laki-laki ke kantor naik apa? | How do you get to work? — I used to drive, then found cycling faster and good exercise. How does the man get to work now? | คุณไปทำงานอย่างไร — เมื่อก่อนขับรถ ต่อมาพบว่าขี่จักรยานเร็วกว่า แถมได้ออกกำลังกาย ตอนนี้ผู้ชายไปทำงานอย่างไร | Bạn đi làm bằng gì? — Trước tôi lái xe, sau thấy đi xe đạp nhanh hơn, lại được tập thể dục. Bây giờ người nam đi làm bằng gì?
 
 ## dq b7
 say: 男：这个蛋糕是你自己做的？/女：对，第一次做，你觉得味道怎么样？/男：比商店里买的还好吃。/问：男的觉得蛋糕怎么样？
 opt: 味道特别好/太甜了一点/味道不太好/有一点儿咸
 ans: A
-tr: Kue ini kamu buat sendiri? — Iya, pertama kali, rasanya bagaimana? — Lebih enak daripada yang dibeli di toko. Bagaimana kue itu menurut si laki-laki? | Did you make this cake yourself? — Yes, my first try — how does it taste? — Better than shop-bought. What does the man think of the cake?
+tr: Kue ini kamu buat sendiri? — Iya, pertama kali, rasanya bagaimana? — Lebih enak daripada yang dibeli di toko. Bagaimana kue itu menurut si laki-laki? | Did you make this cake yourself? — Yes, my first try — how does it taste? — Better than shop-bought. What does the man think of the cake? | เค้กนี้คุณทำเองเหรอ — ใช่ ทำครั้งแรก รสชาติเป็นอย่างไร — อร่อยกว่าที่ร้านอีก ผู้ชายคิดว่าเค้กเป็นอย่างไร | Bánh này bạn tự làm à? — Ừ, lần đầu làm đấy, vị thế nào? — Ngon hơn cả bánh mua ngoài tiệm. Người nam thấy cái bánh thế nào?
 
 ## dq b8
 say: 女：我的电脑又出问题了，打不开了。/男：别着急，我认识一个修电脑的师傅，我给他打个电话。/问：男的打算做什么？
 opt: 请师傅帮忙修/买台新电脑/自己来修理/借电脑给她
 ans: A
-tr: Komputerku bermasalah lagi, tidak bisa dinyalakan. — Jangan panik, aku kenal tukang servis komputer, akan kutelepon dia. Apa rencana si laki-laki? | My computer's gone wrong again; it won't start. — Don't worry, I know a repairman; I'll ring him. What is the man going to do?
+tr: Komputerku bermasalah lagi, tidak bisa dinyalakan. — Jangan panik, aku kenal tukang servis komputer, akan kutelepon dia. Apa rencana si laki-laki? | My computer's gone wrong again; it won't start. — Don't worry, I know a repairman; I'll ring him. What is the man going to do? | คอมพิวเตอร์ฉันเสียอีกแล้ว เปิดไม่ติดเลย — ใจเย็น ๆ ผมรู้จักช่างซ่อม เดี๋ยวโทรถามให้ ผู้ชายจะทำอะไร | Máy tính của tôi lại hỏng rồi, không khởi động được. — Đừng lo, tôi quen một thợ sửa, để tôi gọi cho anh ấy. Người nam định làm gì?
 
 ## dq b9
 say: 男：你喜欢看哪种电影？/女：我对爱情电影没什么兴趣，我更喜欢看历史电影。/问：女的喜欢看什么电影？
 opt: 爱情电影/历史电影/动作电影/儿童电影
 ans: B
-tr: Kamu suka film seperti apa? — Aku kurang tertarik film romantis, lebih suka film sejarah. Film apa yang disukai si perempuan? | What kind of films do you like? — I'm not into romance; I prefer historical films. What films does the woman like?
+tr: Kamu suka film seperti apa? — Aku kurang tertarik film romantis, lebih suka film sejarah. Film apa yang disukai si perempuan? | What kind of films do you like? — I'm not into romance; I prefer historical films. What films does the woman like? | คุณชอบดูหนังแบบไหน — หนังรักฉันไม่ค่อยสนใจ ชอบหนังประวัติศาสตร์มากกว่า ผู้หญิงชอบดูหนังแบบไหน | Bạn thích xem phim gì? — Tôi không hứng thú với phim tình cảm, tôi thích phim lịch sử hơn. Người nữ thích xem phim gì?
 
 ## dq b10
 say: 女：你今天怎么穿得这么正式？/男：下午有个面试，是一家很有名的公司。/问：男的下午要做什么？
 opt: 去公司面试/参加朋友聚会/去公司开会/去学校上课
 ans: A
-tr: Kok hari ini kamu berpakaian resmi sekali? — Siang nanti ada wawancara kerja di perusahaan terkenal. Apa yang akan dilakukan si laki-laki siang nanti? | Why are you dressed so formally today? — I have an interview this afternoon at a well-known company. What is the man doing this afternoon?
+tr: Kok hari ini kamu berpakaian resmi sekali? — Siang nanti ada wawancara kerja di perusahaan terkenal. Apa yang akan dilakukan si laki-laki siang nanti? | Why are you dressed so formally today? — I have an interview this afternoon at a well-known company. What is the man doing this afternoon? | ทำไมวันนี้แต่งตัวเป็นทางการจัง — บ่ายนี้ผมมีสัมภาษณ์งานที่บริษัทดังแห่งหนึ่ง บ่ายนี้ผู้ชายจะทำอะไร | Sao hôm nay bạn mặc trang trọng thế? — Chiều nay tôi có buổi phỏng vấn ở một công ty nổi tiếng. Chiều nay người nam làm gì?
 
 ## dq b11
 say: 男：这条裙子很适合你，买了吧。/女：颜色我很喜欢，可是有点儿短，我再看看别的。/问：女的觉得裙子怎么样？
 opt: 稍微短了点/颜色不好看/价格太贵了/裙子太长了
 ans: A
-tr: Rok ini cocok untukmu, beli saja. — Warnanya aku suka, tapi agak pendek, aku lihat yang lain dulu. Bagaimana rok itu menurut si perempuan? | This skirt suits you — buy it. — I love the colour, but it's a bit short; I'll look at others. What does the woman think of the skirt?
+tr: Rok ini cocok untukmu, beli saja. — Warnanya aku suka, tapi agak pendek, aku lihat yang lain dulu. Bagaimana rok itu menurut si perempuan? | This skirt suits you — buy it. — I love the colour, but it's a bit short; I'll look at others. What does the woman think of the skirt? | กระโปรงตัวนี้เหมาะกับคุณนะ ซื้อเถอะ — สีฉันชอบมาก แต่สั้นไปหน่อย ขอดูตัวอื่นก่อน ผู้หญิงคิดว่ากระโปรงเป็นอย่างไร | Cái váy này hợp với bạn đấy, mua đi. — Màu thì tôi rất thích, nhưng hơi ngắn, tôi xem cái khác đã. Người nữ thấy cái váy thế nào?
 
 ## dq b12
 say: 女：你们俩是怎么认识的？/男：我们是大学同学，毕业以后又在一家公司工作。/问：他们俩是什么关系？
 opt: 大学的同学/是邻居关系/是亲戚关系/老师和学生
 ans: A
-tr: Bagaimana kalian berdua saling kenal? — Kami teman kuliah, setelah lulus bekerja di perusahaan yang sama. Apa hubungan mereka berdua? | How did you two meet? — We were at university together and then worked at the same company. How are they related?
+tr: Bagaimana kalian berdua saling kenal? — Kami teman kuliah, setelah lulus bekerja di perusahaan yang sama. Apa hubungan mereka berdua? | How did you two meet? — We were at university together and then worked at the same company. How are they related? | พวกคุณสองคนรู้จักกันได้อย่างไร — เราเป็นเพื่อนมหาวิทยาลัย ต่อมาก็ทำงานบริษัทเดียวกัน พวกเขาเป็นอะไรกัน | Hai bạn quen nhau thế nào? — Chúng tôi là bạn đại học, sau đó lại làm cùng công ty. Họ có quan hệ gì?
 
 ## dq b13
 say: 男：这个月的电费怎么这么高？/女：天气太热，空调几乎一直开着。/问：电费为什么高？
 opt: 空调用得多/电的价格高了/家里人很多/电脑坏掉了
 ans: A
-tr: Kok tagihan listrik bulan ini tinggi sekali? — Cuaca terlalu panas, AC hampir selalu menyala. Kenapa tagihan listriknya tinggi? | Why is this month's electricity bill so high? — It's been so hot the air-conditioning has been on almost non-stop. Why is the bill high?
+tr: Kok tagihan listrik bulan ini tinggi sekali? — Cuaca terlalu panas, AC hampir selalu menyala. Kenapa tagihan listriknya tinggi? | Why is this month's electricity bill so high? — It's been so hot the air-conditioning has been on almost non-stop. Why is the bill high? | ทำไมค่าไฟเดือนนี้แพงขนาดนี้ — ช่วงนี้ร้อนมาก เปิดแอร์แทบไม่ได้หยุด ทำไมค่าไฟแพง | Sao tiền điện tháng này cao thế? — Dạo này nóng quá, điều hòa gần như chạy suốt. Vì sao tiền điện cao?
 
 ## dq b14
 say: 女：你去过长城吗？/男：去过一次，不过那天人太多了，没有好好儿看。我打算秋天再去一次。/问：男的打算什么时候再去长城？
 opt: 春天/夏天/秋天/冬天
 ans: C
-tr: Kamu pernah ke Tembok Besar? — Sekali, tapi hari itu terlalu ramai, tidak sempat melihat dengan baik. Aku berencana ke sana lagi musim gugur. Kapan si laki-laki berencana ke sana lagi? | Have you been to the Great Wall? — Once, but it was too crowded to see properly; I plan to go again in autumn. When will the man go back?
+tr: Kamu pernah ke Tembok Besar? — Sekali, tapi hari itu terlalu ramai, tidak sempat melihat dengan baik. Aku berencana ke sana lagi musim gugur. Kapan si laki-laki berencana ke sana lagi? | Have you been to the Great Wall? — Once, but it was too crowded to see properly; I plan to go again in autumn. When will the man go back? | คุณเคยไปกำแพงเมืองจีนไหม — เคยไปครั้งหนึ่ง แต่คนเยอะเกินไปเลยไม่ได้ดูให้ดี ตั้งใจจะไปอีกตอนฤดูใบไม้ร่วง ผู้ชายจะไปอีกเมื่อไร | Bạn đến Trường Thành bao giờ chưa? — Một lần rồi, nhưng đông quá nên không ngắm được kỹ, tôi định mùa thu đi lại. Khi nào người nam đi lần nữa?
 
 ## mq b1
 say: 男：您好，我想订一个房间，下个星期一到星期三。/女：好的，您一个人住还是两个人住？/男：两个人，我和我妻子一起。/女：两个人的房间一个晚上四百八十块，有早餐。/男：好，就订这个吧。
@@ -393,7 +393,7 @@ ans: B
 ask: 关于房间，可以知道：
 opt: 一晚四百八十/没有早饭吃/已经住满了/在酒店一楼
 ans: A
-tr: Halo, saya mau memesan kamar dari Senin sampai Rabu minggu depan. — Baik, kamar single atau double? — Double, saya bersama istri. — Kamar double 480 yuan per malam, termasuk sarapan. — Baik, saya pesan itu. | Hello, I'd like to book a room from next Monday to Wednesday. — Single or double? — Double, for me and my wife. — A double is 480 yuan a night with breakfast. — Fine, I'll take it.
+tr: Halo, saya mau memesan kamar dari Senin sampai Rabu minggu depan. — Baik, kamar single atau double? — Double, saya bersama istri. — Kamar double 480 yuan per malam, termasuk sarapan. — Baik, saya pesan itu. | Hello, I'd like to book a room from next Monday to Wednesday. — Single or double? — Double, for me and my wife. — A double is 480 yuan a night with breakfast. — Fine, I'll take it. | สวัสดีครับ ผมอยากจองห้องตั้งแต่วันจันทร์หน้าถึงวันพุธ — ห้องเดี่ยวหรือห้องคู่คะ — ห้องคู่ครับ ผมกับภรรยาพัก — ห้องคู่คืนละ 480 หยวน รวมอาหารเช้าค่ะ — ตกลงครับ จองเลย | Chào chị, tôi muốn đặt phòng từ thứ Hai tuần sau đến thứ Tư. — Phòng đơn hay phòng đôi ạ? — Phòng đôi, tôi ở với vợ. — Phòng đôi 480 tệ một đêm, có bữa sáng. — Được, tôi đặt phòng này.
 
 ## mq b2
 say: 在中国，很多城市的路边都有可以借的自行车。人们用手机扫一下就可以骑车，骑完以后放在路边就行了，非常方便。这种自行车不但让大家出门更方便，而且减少了污染。不过，也有一些人随便乱放，影响了交通。
@@ -406,7 +406,7 @@ ans: A
 ask: 这种自行车带来了什么问题？
 opt: 停得到处都是/价格太贵了/骑起来不安全/车子太少了
 ans: A
-tr: Di Tiongkok banyak kota punya sepeda berbagi. Cukup pindai dengan ponsel untuk bersepeda, setelah selesai taruh di pinggir jalan, sangat praktis. Sepeda berbagi membuat bepergian lebih mudah dan mengurangi polusi. Tapi sebagian orang menaruhnya sembarangan dan mengganggu lalu lintas. | Many Chinese cities have shared bikes: scan with your phone, ride, then leave it by the road. They make getting around easier and cut pollution, but some people leave them anywhere and block the traffic.
+tr: Di Tiongkok banyak kota punya sepeda berbagi. Cukup pindai dengan ponsel untuk bersepeda, setelah selesai taruh di pinggir jalan, sangat praktis. Sepeda berbagi membuat bepergian lebih mudah dan mengurangi polusi. Tapi sebagian orang menaruhnya sembarangan dan mengganggu lalu lintas. | Many Chinese cities have shared bikes: scan with your phone, ride, then leave it by the road. They make getting around easier and cut pollution, but some people leave them anywhere and block the traffic. | หลายเมืองในจีนมีจักรยานสาธารณะ ใช้มือถือสแกนก็ขี่ได้ ขี่เสร็จจอดไว้ข้างทาง ช่วยให้เดินทางสะดวกและลดมลพิษ แต่บางคนจอดไม่เป็นที่ กีดขวางการจราจร | Nhiều thành phố Trung Quốc có xe đạp công cộng: quét mã bằng điện thoại là đi được, đi xong để bên đường. Xe giúp đi lại thuận tiện và giảm ô nhiễm, nhưng có người để xe bừa bãi, gây cản trở giao thông.
 
 ## mq b3
 say: 女：你怎么开始学中文了？/男：我们公司跟中国的生意越来越多，经理希望我能直接跟中国顾客交流。/女：学了多久了？/男：快半年了，每个星期上三次课。现在简单的对话没问题了。
@@ -419,7 +419,7 @@ ans: A
 ask: 男的现在的中文水平怎么样？
 opt: 能说简单的话/完全不会说/说得很流利/可以当翻译
 ans: A
-tr: Kenapa kamu mulai belajar bahasa Mandarin? — Bisnis perusahaan kami dengan Tiongkok makin banyak, manajer ingin aku bisa langsung berkomunikasi dengan klien Tiongkok. — Sudah berapa lama? — Hampir setengah tahun, seminggu tiga kali kelas. Sekarang percakapan sederhana sudah tak masalah. | Why did you start learning Chinese? — Our company does more and more business with China and my manager wants me to talk to Chinese clients directly. — How long have you been learning? — Nearly six months, three classes a week. Simple conversations are fine now.
+tr: Kenapa kamu mulai belajar bahasa Mandarin? — Bisnis perusahaan kami dengan Tiongkok makin banyak, manajer ingin aku bisa langsung berkomunikasi dengan klien Tiongkok. — Sudah berapa lama? — Hampir setengah tahun, seminggu tiga kali kelas. Sekarang percakapan sederhana sudah tak masalah. | Why did you start learning Chinese? — Our company does more and more business with China and my manager wants me to talk to Chinese clients directly. — How long have you been learning? — Nearly six months, three classes a week. Simple conversations are fine now. | ทำไมคุณเริ่มเรียนภาษาจีน — บริษัทเราทำธุรกิจกับจีนมากขึ้น ผู้จัดการอยากให้ผมคุยกับลูกค้าจีนได้โดยตรง — เรียนมานานแค่ไหนแล้ว — เกือบครึ่งปี อาทิตย์ละสามครั้ง ตอนนี้คุยเรื่องง่าย ๆ ได้แล้ว | Sao bạn lại học tiếng Trung? — Công ty tôi làm ăn với Trung Quốc ngày càng nhiều, giám đốc muốn tôi trao đổi trực tiếp với khách Trung Quốc. — Bạn học bao lâu rồi? — Gần nửa năm, mỗi tuần ba buổi. Giờ nói chuyện đơn giản không thành vấn đề.
 
 ## mq b4
 say: 各位乘客，欢迎您坐我们的飞机。飞机十分钟以后起飞，路上大约要两个小时。请您坐好，把手机关机。路上我们会为您提供饮料和面包。祝您旅行愉快。
@@ -432,7 +432,7 @@ ans: C
 ask: 乘客现在需要做什么？
 opt: 关掉手机/吃点面包/打个电话/下飞机
 ans: A
-tr: Para penumpang, selamat datang di penerbangan ini. Pesawat akan lepas landas sepuluh menit lagi, lama penerbangan sekitar dua jam. Kenakan sabuk pengaman dan matikan ponsel. Selama penerbangan kami menyediakan minuman dan makanan ringan. Selamat jalan. | Ladies and gentlemen, welcome aboard. We take off in ten minutes; the flight takes about two hours. Please fasten your seatbelts and switch off your phones. Drinks and snacks will be served. Have a pleasant journey.
+tr: Para penumpang, selamat datang di penerbangan ini. Pesawat akan lepas landas sepuluh menit lagi, lama penerbangan sekitar dua jam. Kenakan sabuk pengaman dan matikan ponsel. Selama penerbangan kami menyediakan minuman dan makanan ringan. Selamat jalan. | Ladies and gentlemen, welcome aboard. We take off in ten minutes; the flight takes about two hours. Please fasten your seatbelts and switch off your phones. Drinks and snacks will be served. Have a pleasant journey. | ท่านผู้โดยสาร ยินดีต้อนรับขึ้นเครื่อง เครื่องบินจะออกในอีกสิบนาที ใช้เวลาบินราวสองชั่วโมง กรุณารัดเข็มขัดนิรภัยและปิดโทรศัพท์ เราจะบริการเครื่องดื่มและของว่างให้ ขอให้เดินทางโดยสวัสดิภาพ | Kính chào quý khách. Máy bay sẽ cất cánh sau mười phút, thời gian bay khoảng hai tiếng. Xin quý khách thắt dây an toàn và tắt điện thoại. Chúng tôi sẽ phục vụ đồ uống và đồ ăn nhẹ. Chúc quý khách có chuyến đi vui vẻ.
 
 ## mq b5
 say: 男：你看那边，排了好长的队啊！/女：那是一家新开的面包店，听说特别好吃，每天都有很多人排队。/男：要不要我们也去买一点儿？/女：不去了吧，至少要等一个小时。我们明天早点儿来吧。
@@ -445,7 +445,7 @@ ans: A
 ask: 女的建议怎么做？
 opt: 明天早一点来/去别的店买/让男的去排/打电话来订
 ans: A
-tr: Lihat di sana, antreannya panjang sekali! — Itu toko roti yang baru buka, katanya enak sekali, tiap hari banyak yang antre. — Kita ikut beli? — Sudahlah, paling tidak harus menunggu sejam. Besok kita datang lebih pagi saja. | Look, what a long queue! — It's a new bakery; they say it's delicious and there's a queue every day. — Shall we get some? — Forget it, it's at least an hour's wait. Let's come early tomorrow.
+tr: Lihat di sana, antreannya panjang sekali! — Itu toko roti yang baru buka, katanya enak sekali, tiap hari banyak yang antre. — Kita ikut beli? — Sudahlah, paling tidak harus menunggu sejam. Besok kita datang lebih pagi saja. | Look, what a long queue! — It's a new bakery; they say it's delicious and there's a queue every day. — Shall we get some? — Forget it, it's at least an hour's wait. Let's come early tomorrow. | ดูสิ คิวยาวมาก — เป็นร้านขนมปังเปิดใหม่ ได้ยินว่าอร่อยมาก คนต่อคิวทุกวัน — เราซื้อสักหน่อยไหม — ช่างเถอะ ต้องรออย่างน้อยหนึ่งชั่วโมง พรุ่งนี้ค่อยมาแต่เช้า | Nhìn kìa, xếp hàng dài thế! — Tiệm bánh mì mới mở, nghe nói ngon lắm, ngày nào cũng phải xếp hàng. — Mình mua một ít nhé? — Thôi, ít nhất phải đợi một tiếng, mai mình đến sớm.
 
 ## mq b6
 say: 每年的十月一日是中国的一个重要节日，很多人会放七天假。这时候，很多人会选择出去旅游，所以各个景点的人都特别多，火车票和飞机票也很难买。也有一些人觉得出去太累，更愿意在家休息，或者和家人朋友聚会。
@@ -458,23 +458,23 @@ ans: A
 ask: 有的人为什么不出去旅游？
 opt: 出门太辛苦/没钱去旅游/放假也上班/天气不太好
 ans: A
-tr: Tiap 1 Oktober adalah hari besar di Tiongkok, banyak orang libur tujuh hari. Saat itu banyak yang memilih berwisata, jadi tempat wisata sangat ramai dan tiket kereta serta pesawat sulit didapat. Sebagian merasa bepergian terlalu melelahkan, lebih suka istirahat di rumah atau berkumpul dengan keluarga dan teman. | 1 October is a major holiday in China and many people get seven days off. Lots travel, so sights are packed and train and plane tickets are hard to get. Others find travelling too tiring and prefer to rest at home or get together with family and friends.
+tr: Tiap 1 Oktober adalah hari besar di Tiongkok, banyak orang libur tujuh hari. Saat itu banyak yang memilih berwisata, jadi tempat wisata sangat ramai dan tiket kereta serta pesawat sulit didapat. Sebagian merasa bepergian terlalu melelahkan, lebih suka istirahat di rumah atau berkumpul dengan keluarga dan teman. | 1 October is a major holiday in China and many people get seven days off. Lots travel, so sights are packed and train and plane tickets are hard to get. Others find travelling too tiring and prefer to rest at home or get together with family and friends. | 1 ตุลาคมเป็นวันหยุดสำคัญของจีน หลายคนได้หยุดเจ็ดวัน คนออกไปเที่ยวกันมาก ที่เที่ยวเลยแน่นและตั๋วรถไฟตั๋วเครื่องบินก็ซื้อยาก แต่ก็มีคนที่คิดว่าเที่ยวเหนื่อยเกินไป ขอพักอยู่บ้านหรือนัดเจอญาติพี่น้องเพื่อนฝูงดีกว่า | Mùng 1 tháng 10 là ngày lễ lớn của Trung Quốc, nhiều người được nghỉ bảy ngày. Nhiều người đi du lịch nên điểm du lịch nào cũng đông, vé tàu vé máy bay khó mua. Cũng có người thấy đi chơi mệt quá, thích ở nhà nghỉ ngơi hoặc tụ họp với người thân, bạn bè.
 
 ## gap b1
 opt: A=批评/B=来不及/C=轻松/D=打扰/E=表扬/F=举行
-- 老师（ ）了他，因为他总是帮助同学。 = E | Guru memujinya karena dia selalu membantu teman. | The teacher praised him because he always helps classmates.
-- 对不起，这么晚还来（ ）你。 = D | Maaf, sudah malam begini masih mengganggumu. | Sorry to bother you so late.
-- 现在出发已经（ ）了，火车十分钟以后就开。 = B | Berangkat sekarang sudah tidak keburu, kereta berangkat sepuluh menit lagi. | It's too late to set off now; the train leaves in ten minutes.
-- 考完试以后，大家都觉得很（ ）。 = C | Selesai ujian, semua merasa lega. | After the exam everyone felt relaxed.
-- 学校下个月要（ ）一次汉语比赛。 = F | Bulan depan sekolah akan mengadakan lomba bahasa Mandarin. | Next month the school will hold a Chinese competition.
+- 老师（ ）了他，因为他总是帮助同学。 = E | Guru memujinya karena dia selalu membantu teman. | The teacher praised him because he always helps classmates. | คุณครูชมเขา เพราะเขาช่วยเพื่อน ๆ เสมอ | Thầy cô khen bạn ấy vì bạn ấy hay giúp đỡ các bạn.
+- 对不起，这么晚还来（ ）你。 = D | Maaf, sudah malam begini masih mengganggumu. | Sorry to bother you so late. | ขอโทษที่รบกวนดึกขนาดนี้ | Xin lỗi vì làm phiền bạn muộn thế này.
+- 现在出发已经（ ）了，火车十分钟以后就开。 = B | Berangkat sekarang sudah tidak keburu, kereta berangkat sepuluh menit lagi. | It's too late to set off now; the train leaves in ten minutes. | ออกตอนนี้ไม่ทันแล้ว อีกสิบนาทีรถไฟก็ออก | Giờ đi thì không kịp nữa, mười phút nữa tàu chạy rồi.
+- 考完试以后，大家都觉得很（ ）。 = C | Selesai ujian, semua merasa lega. | After the exam everyone felt relaxed. | สอบเสร็จแล้วทุกคนรู้สึกโล่ง | Thi xong ai cũng thấy nhẹ nhõm.
+- 学校下个月要（ ）一次汉语比赛。 = F | Bulan depan sekolah akan mengadakan lomba bahasa Mandarin. | Next month the school will hold a Chinese competition. | เดือนหน้าโรงเรียนจะจัดแข่งขันภาษาจีน | Tháng sau trường tổ chức cuộc thi tiếng Trung.
 
 ## gap b2
 opt: A=往往/B=顺便/C=难道/D=确实/E=千万/F=仍然
-- 这家店的菜（ ）很好吃，所以每天都有那么多人。 = D | Masakan toko ini memang enak, jadi tiap hari ramai. | The food here really is good, so it's always busy.
-- 刚开始学外语的人（ ）不敢开口说话。 = A | Orang yang baru belajar bahasa asing sering tidak berani bicara. | People who've just started a foreign language often don't dare to speak.
-- 这件事你（ ）不要告诉他。 = E | Urusan ini jangan sekali-kali kamu beri tahu dia. | Whatever you do, don't tell him about this.
-- 都十二点了，你（ ）还不想睡觉吗？ = C | Sudah jam dua belas, masa kamu belum mau tidur? | It's twelve already — surely you want to sleep?
-- 虽然失败了很多次，他（ ）没有放弃。 = F | Meski gagal berkali-kali, dia tetap tidak menyerah. | Though he failed many times, he still didn't give up.
+- 这家店的菜（ ）很好吃，所以每天都有那么多人。 = D | Masakan toko ini memang enak, jadi tiap hari ramai. | The food here really is good, so it's always busy. | อาหารที่นี่อร่อยจริง ๆ คนเลยเยอะตลอด | Món ăn ở đây đúng là ngon nên lúc nào cũng đông.
+- 刚开始学外语的人（ ）不敢开口说话。 = A | Orang yang baru belajar bahasa asing sering tidak berani bicara. | People who've just started a foreign language often don't dare to speak. | คนที่เพิ่งเริ่มเรียนภาษาต่างประเทศมักไม่กล้าพูด | Người mới học ngoại ngữ thường không dám nói.
+- 这件事你（ ）不要告诉他。 = E | Urusan ini jangan sekali-kali kamu beri tahu dia. | Whatever you do, don't tell him about this. | อย่าบอกเรื่องนี้กับเขาเด็ดขาดนะ | Nhất định đừng nói chuyện này với anh ấy.
+- 都十二点了，你（ ）还不想睡觉吗？ = C | Sudah jam dua belas, masa kamu belum mau tidur? | It's twelve already — surely you want to sleep? | เที่ยงคืนแล้ว คุณไม่อยากนอนเหรอ | Mười hai giờ đêm rồi, chẳng lẽ bạn không buồn ngủ à?
+- 虽然失败了很多次，他（ ）没有放弃。 = F | Meski gagal berkali-kali, dia tetap tidak menyerah. | Though he failed many times, he still didn't give up. | ถึงจะล้มเหลวมาหลายครั้ง เขาก็ยังไม่ยอมแพ้ | Tuy thất bại nhiều lần nhưng anh ấy vẫn không bỏ cuộc.
 
 ## rq b1
 text: 现在很多年轻人喜欢养宠物，特别是猫和狗。有人说，养宠物可以让人不那么孤单，下班回家以后有个“家人”在等自己。但是养宠物也需要很多时间和耐心，比如每天要喂它们、带它们散步，生病了还要带它们去看医生。所以，决定养宠物以前，一定要考虑清楚。有的人因为工作太忙，养了以后又没时间照顾，最后只好把宠物送给别人，这样对宠物很不好。
@@ -488,7 +488,7 @@ ans: A
 ask: ★作者的意思是：
 opt: 想好了再养/年轻人别养/养猫比养狗好/宠物不生病
 ans: A
-tr: Kini banyak anak muda suka memelihara hewan, terutama kucing dan anjing. Ada yang bilang hewan peliharaan membuat orang tidak terlalu kesepian; pulang kerja ada “keluarga” yang menunggu. Tapi memelihara hewan butuh banyak waktu dan kesabaran: memberi makan tiap hari, mengajak jalan, membawa ke dokter saat sakit. Jadi sebelum memutuskan, pikirkan baik-baik. Ada orang yang terlalu sibuk sehingga setelah memelihara tidak sempat merawat, lalu terpaksa memberikan hewannya ke orang lain; ini buruk bagi hewan itu. | Many young people keep pets, especially cats and dogs. Some say a pet makes you less lonely — someone at home waiting for you. But pets take time and patience: feeding, walks, trips to the vet. So think it through before you get one. Some people get too busy to look after a pet and end up giving it away, which is bad for the animal.
+tr: Kini banyak anak muda suka memelihara hewan, terutama kucing dan anjing. Ada yang bilang hewan peliharaan membuat orang tidak terlalu kesepian; pulang kerja ada “keluarga” yang menunggu. Tapi memelihara hewan butuh banyak waktu dan kesabaran: memberi makan tiap hari, mengajak jalan, membawa ke dokter saat sakit. Jadi sebelum memutuskan, pikirkan baik-baik. Ada orang yang terlalu sibuk sehingga setelah memelihara tidak sempat merawat, lalu terpaksa memberikan hewannya ke orang lain; ini buruk bagi hewan itu. | Many young people keep pets, especially cats and dogs. Some say a pet makes you less lonely — someone at home waiting for you. But pets take time and patience: feeding, walks, trips to the vet. So think it through before you get one. Some people get too busy to look after a pet and end up giving it away, which is bad for the animal. | คนหนุ่มสาวหลายคนชอบเลี้ยงสัตว์ โดยเฉพาะแมวกับหมา บางคนบอกว่ามีสัตว์เลี้ยงแล้วไม่เหงา กลับบ้านก็มีตัวรออยู่ แต่การเลี้ยงต้องใช้เวลาและความอดทน ต้องให้อาหาร พาเดินเล่น พาไปหาหมอ ก่อนเลี้ยงจึงควรคิดให้ดี บางคนยุ่งจนไม่มีเวลาดูแล สุดท้ายต้องยกให้คนอื่น ซึ่งไม่ดีต่อสัตว์เลย | Nhiều bạn trẻ thích nuôi thú cưng, nhất là mèo và chó. Có người nói có thú cưng thì bớt cô đơn, về nhà có đứa đợi mình. Nhưng nuôi thú cưng cần thời gian và kiên nhẫn: cho ăn, dắt đi dạo, đưa đi khám. Vì thế trước khi nuôi hãy nghĩ kỹ. Có người bận quá không chăm được, cuối cùng phải đem cho, như vậy không tốt cho con vật.
 
 ## rq b2
 text: 小张是一名记者，经常要出差。为了不浪费时间，他总是在飞机上或者火车上写文章。他说，在路上的时候没有人打扰，所以能写得更快。不过，他也说，长时间在外面工作，有时候会很想家。所以，每次出差回来，他都会带孩子出去玩儿一天，好好陪陪家人。他的孩子也很理解爸爸的工作，常常给他打电话。
@@ -501,7 +501,7 @@ ans: A
 ask: ★小张长时间在外面工作，有时会：
 opt: 想家里的人/身体会生病/找不到路/不想再工作
 ans: A
-tr: Xiao Zhang seorang wartawan, sering dinas ke luar kota. Agar tidak membuang waktu, ia selalu menulis artikel di pesawat atau kereta. Katanya di jalan tak ada yang mengganggu, justru lebih cepat menulis. Tapi ia mengaku, lama bekerja di luar kadang membuatnya rindu rumah. Jadi setiap pulang dinas, dia mengajak anaknya bermain seharian dan menemani keluarganya. Anaknya juga memahami pekerjaan ayahnya dan sering meneleponnya. | Xiao Zhang is a journalist who travels a lot. Not to waste time, he writes on planes and trains — nobody disturbs him, so he writes faster. But he admits that long stretches away sometimes make him homesick. So after every trip he takes his child out for a day and spends time with his family. His child understands his job and often phones him.
+tr: Xiao Zhang seorang wartawan, sering dinas ke luar kota. Agar tidak membuang waktu, ia selalu menulis artikel di pesawat atau kereta. Katanya di jalan tak ada yang mengganggu, justru lebih cepat menulis. Tapi ia mengaku, lama bekerja di luar kadang membuatnya rindu rumah. Jadi setiap pulang dinas, dia mengajak anaknya bermain seharian dan menemani keluarganya. Anaknya juga memahami pekerjaan ayahnya dan sering meneleponnya. | Xiao Zhang is a journalist who travels a lot. Not to waste time, he writes on planes and trains — nobody disturbs him, so he writes faster. But he admits that long stretches away sometimes make him homesick. So after every trip he takes his child out for a day and spends time with his family. His child understands his job and often phones him. | เสี่ยวจางเป็นนักข่าว ต้องเดินทางบ่อย เพื่อไม่ให้เสียเวลา เขาเขียนงานบนเครื่องบินและรถไฟ ไม่มีใครรบกวน เลยเขียนได้เร็ว แต่เขาก็ยอมรับว่าไปนาน ๆ บางทีก็คิดถึงบ้าน กลับมาทุกครั้งเขาจึงพาลูกไปเที่ยวหนึ่งวันและอยู่กับครอบครัว ลูกเข้าใจงานของเขา และโทรหาเขาบ่อย ๆ | Tiểu Trương là phóng viên, thường xuyên đi công tác. Để không phí thời gian, anh viết bài trên máy bay, trên tàu, không ai làm phiền nên viết nhanh hơn. Nhưng anh thừa nhận xa nhà lâu cũng có lúc nhớ nhà. Vì thế sau mỗi chuyến đi anh đưa con đi chơi một ngày và ở bên gia đình. Con anh hiểu công việc của bố, hay gọi điện cho bố.
 
 ## rq b3
 text: 很多人以为，只有聪明人能学好数学。其实，学数学最重要的不是聪明，而是方法和习惯。比如，遇到不懂的问题要马上问，做完题以后要检查，错了的题要再做一遍。只要坚持这样做，每个人的数学成绩都能提高。另外，还要每天练习一点儿，不要等到考试前才开始复习。数学老师也常常这样告诉学生：别怕难，一步一步来。
@@ -514,7 +514,7 @@ ans: A
 ask: ★这段话主要想告诉我们：
 opt: 谁都能学好/数学非常难/只有聪明人行/不用多做题
 ans: A
-tr: Banyak orang mengira hanya orang pintar yang bisa pandai matematika. Sebenarnya yang terpenting bukan kepintaran, melainkan cara dan kebiasaan: langsung bertanya bila tak paham, memeriksa setelah mengerjakan, mengulang soal yang salah. Asal tekun, nilai siapa pun bisa naik. Selain itu, berlatihlah sedikit setiap hari, jangan baru mengulang menjelang ujian. Guru matematika juga sering bilang begitu kepada murid: jangan takut sulit, selangkah demi selangkah. | Many think only clever people do well at maths. In fact what matters most is method and habit: ask at once when you don't understand, check your work, redo what you got wrong. Keep at it and anyone's marks can rise. Practise a little every day too, rather than revising only just before the exam. Maths teachers often tell pupils the same: don't fear hard problems, take them step by step.
+tr: Banyak orang mengira hanya orang pintar yang bisa pandai matematika. Sebenarnya yang terpenting bukan kepintaran, melainkan cara dan kebiasaan: langsung bertanya bila tak paham, memeriksa setelah mengerjakan, mengulang soal yang salah. Asal tekun, nilai siapa pun bisa naik. Selain itu, berlatihlah sedikit setiap hari, jangan baru mengulang menjelang ujian. Guru matematika juga sering bilang begitu kepada murid: jangan takut sulit, selangkah demi selangkah. | Many think only clever people do well at maths. In fact what matters most is method and habit: ask at once when you don't understand, check your work, redo what you got wrong. Keep at it and anyone's marks can rise. Practise a little every day too, rather than revising only just before the exam. Maths teachers often tell pupils the same: don't fear hard problems, take them step by step. | หลายคนคิดว่าคนฉลาดเท่านั้นถึงเรียนคณิตศาสตร์ได้ดี ที่จริงสำคัญที่สุดคือวิธีและนิสัย ไม่เข้าใจให้ถามทันที ทำเสร็จให้ตรวจ ข้อที่ผิดให้ทำใหม่ ถ้าทำอย่างนี้เรื่อย ๆ ใครก็คะแนนดีขึ้นได้ ควรฝึกทุกวันวันละนิด ไม่ใช่มาทบทวนตอนใกล้สอบ ครูคณิตมักบอกนักเรียนเหมือนกันว่า อย่ากลัวข้อยาก ค่อย ๆ ทำไป | Nhiều người nghĩ chỉ ai thông minh mới giỏi toán. Thật ra quan trọng nhất là phương pháp và thói quen: không hiểu thì hỏi ngay, làm xong thì kiểm tra, câu nào sai thì làm lại. Cứ kiên trì như vậy, điểm của ai cũng tăng được. Mỗi ngày cũng nên luyện một chút, đừng đợi đến sát kỳ thi mới ôn. Thầy cô dạy toán hay bảo học sinh: đừng sợ câu khó, cứ làm từng bước.
 
 ## rq b4
 text: 我们小区附近新开了一家超市。超市不大，但是东西很全，菜和水果都很新鲜。最方便的是，超市晚上十一点才关门，下班晚的人也能买到东西。开业第一个月，所有东西都打九折，所以这几天人特别多。超市还提供送货服务，买满一百块就可以免费送到家，这对老人来说特别方便。大家都希望这家超市能一直开下去。
@@ -528,7 +528,7 @@ ans: A
 ask: ★这家超市的菜和水果：
 opt: 很贵/很新鲜/不多/是外国的
 ans: B
-tr: Di dekat kompleks kami baru buka sebuah supermarket. Tidak besar tapi barangnya lengkap, sayur dan buahnya segar. Paling praktis, tutupnya baru jam sebelas malam, jadi yang pulang kerja larut pun bisa belanja. Bulan pertama semua barang diskon sepuluh persen, jadi beberapa hari ini ramai sekali. Supermarket itu juga mengantar belanjaan: belanja seratus yuan diantar gratis ke rumah, sangat praktis bagi lansia. Semua berharap supermarket ini bisa terus buka. | A new supermarket has opened near our estate. It's small but has everything, with fresh fruit and veg. Best of all it closes at 11 pm, so people who finish late can still shop. Everything is 10% off in the first month, so it's very busy these days. It also delivers: spend 100 yuan and it's brought home free, which suits older people. Everyone hopes the shop stays open for good.
+tr: Di dekat kompleks kami baru buka sebuah supermarket. Tidak besar tapi barangnya lengkap, sayur dan buahnya segar. Paling praktis, tutupnya baru jam sebelas malam, jadi yang pulang kerja larut pun bisa belanja. Bulan pertama semua barang diskon sepuluh persen, jadi beberapa hari ini ramai sekali. Supermarket itu juga mengantar belanjaan: belanja seratus yuan diantar gratis ke rumah, sangat praktis bagi lansia. Semua berharap supermarket ini bisa terus buka. | A new supermarket has opened near our estate. It's small but has everything, with fresh fruit and veg. Best of all it closes at 11 pm, so people who finish late can still shop. Everything is 10% off in the first month, so it's very busy these days. It also delivers: spend 100 yuan and it's brought home free, which suits older people. Everyone hopes the shop stays open for good. | แถวหมู่บ้านเรามีซูเปอร์มาร์เก็ตเปิดใหม่ ไม่ใหญ่แต่ของครบ ผักผลไม้สด ที่ดีที่สุดคือปิดห้าทุ่ม คนเลิกงานดึกก็ยังซื้อของได้ เดือนแรกลดทุกอย่าง 10% คนเลยเยอะมาก ยังมีบริการส่งถึงบ้าน ซื้อครบ 100 หยวนส่งฟรี เหมาะกับผู้สูงอายุ ทุกคนหวังว่าร้านนี้จะเปิดไปนาน ๆ | Gần khu nhà tôi mới mở một siêu thị. Siêu thị không lớn nhưng thứ gì cũng có, rau quả rất tươi. Hay nhất là 11 giờ đêm mới đóng cửa nên người tan làm muộn vẫn mua được đồ. Tháng đầu cái gì cũng giảm 10% nên mấy hôm nay rất đông. Siêu thị còn giao hàng tận nhà: mua đủ 100 tệ là giao miễn phí, rất tiện cho người già. Ai cũng mong siêu thị mở lâu dài.
 
 ## rq b5
 text: 有一次，我在公共汽车上把钱包丢了，里面有我所有的证件。我非常着急。第二天，一个陌生人给我打电话，说他在车上捡到了我的钱包。见面以后，他把钱包还给了我，什么也没有要就走了。这件事让我很感动，我也决定以后要多帮助别人。后来我才知道，他每天都坐这路车上班，我们就这样认识了，现在是很好的朋友。
@@ -542,7 +542,7 @@ ans: A
 ask: ★这件事以后，说话人决定：
 opt: 以后也帮别人/不坐公共汽车/买新的钱包/不再带证件
 ans: A
-tr: Suatu kali dompetku hilang di bus, isinya semua kartu identitasku. Aku sangat panik. Esoknya seorang tak dikenal meneleponku, katanya ia menemukan dompetku di bus. Setelah bertemu, ia mengembalikannya dan pergi tanpa meminta apa pun. Aku sangat terharu dan memutuskan untuk lebih sering menolong orang. Belakangan aku baru tahu dia setiap hari naik bus jalur itu ke kantor, dan begitulah kami jadi teman. | I once lost my wallet with all my ID on a bus. The next day a stranger rang to say he'd found it. When we met he handed it back and left without asking for anything. I was moved and decided to help others more. Later I found out he takes that bus to work every day, and that's how we became friends.
+tr: Suatu kali dompetku hilang di bus, isinya semua kartu identitasku. Aku sangat panik. Esoknya seorang tak dikenal meneleponku, katanya ia menemukan dompetku di bus. Setelah bertemu, ia mengembalikannya dan pergi tanpa meminta apa pun. Aku sangat terharu dan memutuskan untuk lebih sering menolong orang. Belakangan aku baru tahu dia setiap hari naik bus jalur itu ke kantor, dan begitulah kami jadi teman. | I once lost my wallet with all my ID on a bus. The next day a stranger rang to say he'd found it. When we met he handed it back and left without asking for anything. I was moved and decided to help others more. Later I found out he takes that bus to work every day, and that's how we became friends. | มีครั้งหนึ่งฉันทำกระเป๋าเงินหายบนรถเมล์ บัตรอยู่ในนั้นหมด วันต่อมามีคนแปลกหน้าโทรมาบอกว่าเก็บได้ พอเจอกันเขาคืนให้แล้วเดินไปโดยไม่ขออะไรเลย ฉันซึ้งใจมาก ตั้งใจว่าต่อไปจะช่วยคนอื่นให้มากขึ้น ต่อมาถึงรู้ว่าเขานั่งรถสายนั้นไปทำงานทุกวัน เราเลยกลายเป็นเพื่อนกัน | Có lần tôi làm mất ví trên xe buýt, giấy tờ ở cả trong đó. Hôm sau một người lạ gọi điện nói đã nhặt được. Gặp nhau, anh trả ví cho tôi rồi đi, không đòi gì cả. Tôi rất cảm động, quyết định sau này cũng giúp người khác nhiều hơn. Về sau tôi mới biết ngày nào anh cũng đi làm bằng chuyến xe đó, thế là chúng tôi thành bạn.
 
 ## cz b1
 text: 很多人都有一个坏习惯，知道事情很重要，（1）。其实，改变这个习惯并不难。首先，可以把大事情分为几个小部分，（2）。另外，给自己定一个时间表，（3）。
@@ -555,7 +555,7 @@ ans: A
 ask: （3）
 opt: 写清楚每件事哪天做完/然后从来不看时间/每天都睡得很晚
 ans: A
-tr: Banyak orang punya kebiasaan menunda: jelas tahu urusannya penting, (1) tapi selalu ditunda sampai akhir. Sebenarnya mengubahnya tidak sulit. Pertama, bagi pekerjaan besar menjadi bagian kecil, (2) selesaikan satu bagian tiap hari. Lalu buat jadwal untuk diri sendiri, (3) dan beri sedikit hadiah setiap menyelesaikan satu hal. | Many people procrastinate: they know something matters, (1) yet always leave it to the last minute. Changing the habit isn't hard. First split a big job into parts (2) and finish one each day. Then set yourself a timetable (3) and give yourself a small reward for each thing done.
+tr: Banyak orang punya kebiasaan menunda: jelas tahu urusannya penting, (1) tapi selalu ditunda sampai akhir. Sebenarnya mengubahnya tidak sulit. Pertama, bagi pekerjaan besar menjadi bagian kecil, (2) selesaikan satu bagian tiap hari. Lalu buat jadwal untuk diri sendiri, (3) dan beri sedikit hadiah setiap menyelesaikan satu hal. | Many people procrastinate: they know something matters, (1) yet always leave it to the last minute. Changing the habit isn't hard. First split a big job into parts (2) and finish one each day. Then set yourself a timetable (3) and give yourself a small reward for each thing done. | หลายคนชอบผัดวันประกันพรุ่ง รู้ว่าเรื่องสำคัญ (1) แต่ก็ทิ้งไว้จนนาทีสุดท้าย จะเปลี่ยนนิสัยนี้ไม่ยาก อย่างแรก แบ่งงานใหญ่เป็นงานย่อย (2) ทำให้เสร็จวันละอย่าง จากนั้นทำตารางเวลาให้ตัวเอง (3) ทำเสร็จแต่ละอย่างก็ให้รางวัลเล็ก ๆ กับตัวเอง | Nhiều người hay trì hoãn: biết là việc quan trọng (1) nhưng cứ để đến phút cuối mới làm. Sửa thói quen này không khó. Trước hết, chia việc lớn thành nhiều việc nhỏ (2), mỗi ngày làm xong một việc. Sau đó đặt cho mình một thời gian biểu (3) và xong việc nào thì tự thưởng cho mình một chút.
 
 ## cz b2
 text: 我的家乡在一个小城市，那里没有高楼，（1）。小时候，我常常和朋友们在河边玩儿。后来我到北京上大学，（2），但是我还是常常想起家乡。今年春节回家，我发现家乡也变了很多，（3）。不过，（4）。
@@ -572,14 +572,14 @@ ans: B
 ask: （4）
 opt: 我已经不认识回家的路了/那条小河还是那么干净/我再也不想回去了
 ans: B
-tr: Kampung halamanku di kota kecil, tak ada gedung tinggi, (1) tapi banyak pohon dan sebuah sungai kecil. Waktu kecil aku sering main di tepi sungai bersama teman. Lalu aku kuliah di Beijing, (2) kehidupan kota besar sangat ramai, tapi aku tetap sering teringat kampung. Imlek tahun ini aku pulang dan mendapati kampungku banyak berubah: (3) jalan lebih lebar, ada mal besar. Namun (4) sungai kecil itu masih jernih seperti dulu. | My hometown is a small city with no high-rises (1) but lots of trees and a little river. As a child I played by the river with friends. Then I went to university in Beijing; (2) big-city life is lively, yet I often thought of home. Going back this Spring Festival I found it much changed: (3) wider roads and a big shopping centre. Still, (4) the little river is as clear as ever.
+tr: Kampung halamanku di kota kecil, tak ada gedung tinggi, (1) tapi banyak pohon dan sebuah sungai kecil. Waktu kecil aku sering main di tepi sungai bersama teman. Lalu aku kuliah di Beijing, (2) kehidupan kota besar sangat ramai, tapi aku tetap sering teringat kampung. Imlek tahun ini aku pulang dan mendapati kampungku banyak berubah: (3) jalan lebih lebar, ada mal besar. Namun (4) sungai kecil itu masih jernih seperti dulu. | My hometown is a small city with no high-rises (1) but lots of trees and a little river. As a child I played by the river with friends. Then I went to university in Beijing; (2) big-city life is lively, yet I often thought of home. Going back this Spring Festival I found it much changed: (3) wider roads and a big shopping centre. Still, (4) the little river is as clear as ever. | บ้านเกิดฉันเป็นเมืองเล็ก ๆ ไม่มีตึกสูง (1) แต่มีต้นไม้เยอะและมีแม่น้ำสายเล็ก ตอนเด็กฉันเล่นริมน้ำกับเพื่อน ๆ ต่อมาฉันไปเรียนมหาวิทยาลัยที่ปักกิ่ง (2) ชีวิตเมืองใหญ่คึกคัก แต่ฉันก็คิดถึงบ้านบ่อย ๆ ตรุษจีนปีนี้กลับไปพบว่าเปลี่ยนไปมาก (3) ถนนกว้างขึ้น มีศูนย์การค้าใหญ่ แต่ (4) แม่น้ำสายเล็กนั้นยังใสเหมือนเดิม | Quê tôi là một thành phố nhỏ, không có nhà cao tầng (1) nhưng nhiều cây xanh và có một con sông nhỏ. Hồi bé tôi hay chơi bên sông với bạn bè. Sau này tôi lên Bắc Kinh học đại học; (2) cuộc sống ở thành phố lớn rất náo nhiệt nhưng tôi vẫn hay nhớ nhà. Tết năm nay về, tôi thấy quê thay đổi nhiều: (3) đường rộng hơn, lại có trung tâm thương mại lớn. Nhưng (4) con sông nhỏ vẫn trong như xưa.
 
 ## ord b1
-- 都 · 我们班的 · 参加了 · 同学 · 这次比赛 = 我们班的同学都参加了这次比赛；这次比赛我们班的同学都参加了 | Teman sekelas kami semua ikut lomba ini. | Everyone in our class took part in this competition.
-- 把 · 请你 · 关上 · 窗户 = 请你把窗户关上 | Tolong tutup jendelanya. | Please close the window.
-- 让 · 很感动 · 这个故事 · 我 = 这个故事让我很感动 | Cerita ini membuatku terharu. | This story moved me.
-- 得 · 她 · 很流利 · 说 · 汉语 = 她汉语说得很流利 | Mandarinnya sangat lancar. | She speaks Chinese fluently.
-- 一次 · 我 · 去过 · 只 · 长城 = 我只去过一次长城；我只去过长城一次 | Aku baru sekali ke Tembok Besar. | I've only been to the Great Wall once.
+- 都 · 我们班的 · 参加了 · 同学 · 这次比赛 = 我们班的同学都参加了这次比赛；这次比赛我们班的同学都参加了 | Teman sekelas kami semua ikut lomba ini. | Everyone in our class took part in this competition. | ทุกคนในห้องเราลงแข่งครั้งนี้ | Cả lớp tôi đều tham gia cuộc thi này.
+- 把 · 请你 · 关上 · 窗户 = 请你把窗户关上 | Tolong tutup jendelanya. | Please close the window. | ช่วยปิดหน้าต่างหน่อย | Làm ơn đóng cửa sổ lại.
+- 让 · 很感动 · 这个故事 · 我 = 这个故事让我很感动 | Cerita ini membuatku terharu. | This story moved me. | เรื่องนี้ทำให้ฉันซึ้งใจมาก | Câu chuyện này làm tôi rất cảm động.
+- 得 · 她 · 很流利 · 说 · 汉语 = 她汉语说得很流利 | Mandarinnya sangat lancar. | She speaks Chinese fluently. | เธอพูดภาษาจีนคล่องมาก | Cô ấy nói tiếng Trung rất trôi chảy.
+- 一次 · 我 · 去过 · 只 · 长城 = 我只去过一次长城；我只去过长城一次 | Aku baru sekali ke Tembok Besar. | I've only been to the Great Wall once. | ฉันเคยไปกำแพงเมืองจีนแค่ครั้งเดียว | Tôi mới đến Trường Thành một lần.
 
 ## es b1
 allow: 题目
@@ -587,7 +587,7 @@ ask: 题目是“周末”，请写一篇短文，介绍你的周末生活。
 word: 放松/朋友/计划
 min: 80
 ex: 每个周末我都会做一个简单的计划。星期六上午，我在家打扫房间，洗衣服。下午，我常常和朋友一起去公园打篮球，或者去咖啡馆聊天儿。星期天我喜欢在家看书、听音乐，让自己好好儿放松一下。晚上我会准备下一周的工作。我觉得这样的周末既轻松又有意思。
-tr: Tulislah karangan pendek berjudul “Akhir pekan” tentang kehidupan akhir pekanmu. | Write a short essay titled “The weekend” about how you spend yours.
+tr: Tulislah karangan pendek berjudul “Akhir pekan” tentang kehidupan akhir pekanmu. | Write a short essay titled “The weekend” about how you spend yours. | เขียนเรียงความสั้น ๆ หัวข้อ “สุดสัปดาห์” เล่าว่าคุณใช้เวลาวันหยุดอย่างไร | Viết một bài văn ngắn với đề “Cuối tuần”, kể bạn trải qua cuối tuần thế nào.
 
 # Paper C
 
@@ -595,86 +595,86 @@ tr: Tulislah karangan pendek berjudul “Akhir pekan” tentang kehidupan akhir 
 say: 女：你怎么还不去睡觉？/男：明天要交一份材料，我得把它写完。/问：男的为什么还不睡觉？
 opt: 材料还没写完/在看电视剧/一直睡不着/在等朋友回来
 ans: A
-tr: Kenapa belum tidur? — Besok harus menyerahkan laporan, harus kuselesaikan. Kenapa si laki-laki belum tidur? | Why aren't you in bed? — A report is due tomorrow and I have to finish it. Why is the man still up?
+tr: Kenapa belum tidur? — Besok harus menyerahkan laporan, harus kuselesaikan. Kenapa si laki-laki belum tidur? | Why aren't you in bed? — A report is due tomorrow and I have to finish it. Why is the man still up? | ทำไมยังไม่นอนอีก — พรุ่งนี้ต้องส่งรายงาน ผมต้องเขียนให้เสร็จ ทำไมผู้ชายยังไม่นอน | Sao anh còn chưa ngủ? — Ngày mai phải nộp báo cáo, tôi phải viết cho xong. Vì sao người nam chưa ngủ?
 
 ## dq c2
 say: 男：这个冰箱用了十几年了，该换个新的了。/女：我也这么想，周末我们去商场看看吧。/问：他们周末打算做什么？
 opt: 去买新冰箱/修一修冰箱/准备去搬家/去朋友家里
 ans: A
-tr: Kulkas ini sudah belasan tahun, saatnya ganti. — Aku juga berpikir begitu, akhir pekan kita lihat di mal. Apa rencana mereka akhir pekan? | This fridge is over ten years old; time for a new one. — I agree; let's look at the shopping centre at the weekend. What will they do at the weekend?
+tr: Kulkas ini sudah belasan tahun, saatnya ganti. — Aku juga berpikir begitu, akhir pekan kita lihat di mal. Apa rencana mereka akhir pekan? | This fridge is over ten years old; time for a new one. — I agree; let's look at the shopping centre at the weekend. What will they do at the weekend? | ตู้เย็นนี้ใช้มาสิบกว่าปีแล้ว ถึงเวลาเปลี่ยนใหม่ — เห็นด้วย เสาร์อาทิตย์ไปดูที่ศูนย์การค้ากัน สุดสัปดาห์พวกเขาจะทำอะไร | Cái tủ lạnh này dùng hơn mười năm rồi, nên thay cái mới. — Em cũng nghĩ thế, cuối tuần mình ra trung tâm thương mại xem. Cuối tuần họ làm gì?
 
 ## dq c3
 say: 女：你的护照办好了吗？/男：还没有，工作人员说要等两个星期。/问：关于护照，可以知道什么？
 opt: 现在还没办好/已经办好了/护照弄丢了/不需要办了
 ans: A
-tr: Paspormu sudah jadi? — Belum, petugas bilang harus menunggu dua minggu. Apa yang diketahui tentang paspornya? | Is your passport ready? — Not yet; they said two weeks. What do we know about the passport?
+tr: Paspormu sudah jadi? — Belum, petugas bilang harus menunggu dua minggu. Apa yang diketahui tentang paspornya? | Is your passport ready? — Not yet; they said two weeks. What do we know about the passport? | พาสปอร์ตทำเสร็จหรือยัง — ยัง เขาบอกว่าต้องรอสองอาทิตย์ เรารู้อะไรเกี่ยวกับพาสปอร์ต | Hộ chiếu của bạn làm xong chưa? — Chưa, họ bảo phải hai tuần. Ta biết gì về hộ chiếu?
 
 ## dq c4
 say: 男：今天的晚饭我来做吧，你休息一下。/女：太好了，我今天加班，累死了。/问：女的今天怎么了？
 opt: 工作得很累/身体生病了/不想吃晚饭/心情不太好
 ans: A
-tr: Biar aku yang masak makan malam, kamu istirahat. — Bagus, hari ini aku lembur, capek sekali. Ada apa dengan si perempuan hari ini? | I'll cook dinner; you rest. — Great, I worked late today and I'm exhausted. What's the matter with the woman today?
+tr: Biar aku yang masak makan malam, kamu istirahat. — Bagus, hari ini aku lembur, capek sekali. Ada apa dengan si perempuan hari ini? | I'll cook dinner; you rest. — Great, I worked late today and I'm exhausted. What's the matter with the woman today? | เย็นนี้ผมทำกับข้าวเอง คุณพักเถอะ — ดีเลย วันนี้ฉันทำงานล่วงเวลา เหนื่อยมาก วันนี้ผู้หญิงเป็นอะไร | Tối nay anh nấu cơm, em nghỉ đi. — Tốt quá, hôm nay em làm thêm giờ, mệt lắm. Hôm nay người nữ thế nào?
 
 ## dq c5
 say: 女：这份工作需要经常出差，你能接受吗？/男：没问题，我很喜欢去不同的地方。/问：男的对出差是什么态度？
 opt: 很愿意去/不太愿意/有点儿担心/还不清楚
 ans: A
-tr: Pekerjaan ini sering dinas ke luar kota, kamu bisa terima? — Tak masalah, aku suka pergi ke tempat berbeda. Bagaimana sikap si laki-laki? | This job involves lots of travel — is that OK? — No problem; I love going to different places. What is the man's attitude to travel?
+tr: Pekerjaan ini sering dinas ke luar kota, kamu bisa terima? — Tak masalah, aku suka pergi ke tempat berbeda. Bagaimana sikap si laki-laki? | This job involves lots of travel — is that OK? — No problem; I love going to different places. What is the man's attitude to travel? | งานนี้ต้องเดินทางบ่อย คุณไหวไหม — ไม่มีปัญหาครับ ผมชอบไปที่ใหม่ ๆ ผู้ชายคิดอย่างไรกับการเดินทางไปทำงาน | Công việc này phải đi công tác nhiều, anh thấy ổn không? — Không vấn đề gì, tôi rất thích đi nhiều nơi. Người nam nghĩ thế nào về việc đi công tác?
 
 ## dq c6
 say: 男：你的手机怎么一直没人接？/女：对不起，我刚才在开会，手机没带在身边。/问：女的为什么没接电话？
 opt: 正在开会/手机坏了/正在睡觉/不想接听
 ans: A
-tr: Kenapa ponselmu tidak diangkat? — Maaf, tadi aku rapat, ponsel tidak kubawa. Kenapa si perempuan tidak mengangkat telepon? | Why didn't you answer? — Sorry, I was in a meeting without my phone. Why didn't the woman answer?
+tr: Kenapa ponselmu tidak diangkat? — Maaf, tadi aku rapat, ponsel tidak kubawa. Kenapa si perempuan tidak mengangkat telepon? | Why didn't you answer? — Sorry, I was in a meeting without my phone. Why didn't the woman answer? | ทำไมไม่รับโทรศัพท์ — ขอโทษ ฉันประชุมอยู่ ไม่ได้เอาโทรศัพท์ไป ทำไมผู้หญิงไม่รับโทรศัพท์ | Sao bạn không nghe máy? — Xin lỗi, lúc đó tôi đang họp, không mang điện thoại. Vì sao người nữ không nghe máy?
 
 ## dq c7
 say: 女：这条裤子有点儿长，能帮我改短一点儿吗？/男：可以，明天下午来拿吧。/问：女的什么时候来拿裤子？
 opt: 今天下午/明天上午/明天下午/后天
 ans: C
-tr: Celana ini agak panjang, bisa dipendekkan? — Bisa, ambil besok sore. Kapan si perempuan mengambil celananya? | These trousers are a bit long — could you shorten them? — Yes, come back tomorrow afternoon. When will the woman collect them?
+tr: Celana ini agak panjang, bisa dipendekkan? — Bisa, ambil besok sore. Kapan si perempuan mengambil celananya? | These trousers are a bit long — could you shorten them? — Yes, come back tomorrow afternoon. When will the woman collect them? | กางเกงตัวนี้ยาวไปหน่อย ตัดให้สั้นลงได้ไหม — ได้ครับ มารับพรุ่งนี้บ่าย ผู้หญิงจะมารับกางเกงเมื่อไร | Cái quần này hơi dài, cắt ngắn giúp tôi được không? — Được ạ, chiều mai chị đến lấy. Khi nào người nữ đến lấy quần?
 
 ## dq c8
 say: 男：听说你最近在学游泳？/女：是啊，以前一直怕水，现在已经能游五十米了。/问：女的游泳游得怎么样？
 opt: 还不会游/能游五十米/比别人都快/能游一千米
 ans: B
-tr: Katanya kamu belakangan belajar renang? — Iya, dulu aku takut air, sekarang sudah bisa lima puluh meter. Bagaimana renangnya? | I hear you're learning to swim? — Yes; I used to be afraid of water, but now I can swim fifty metres. How is the woman's swimming?
+tr: Katanya kamu belakangan belajar renang? — Iya, dulu aku takut air, sekarang sudah bisa lima puluh meter. Bagaimana renangnya? | I hear you're learning to swim? — Yes; I used to be afraid of water, but now I can swim fifty metres. How is the woman's swimming? | ได้ยินว่าคุณกำลังหัดว่ายน้ำ — ใช่ เมื่อก่อนฉันกลัวน้ำ ตอนนี้ว่ายได้ห้าสิบเมตรแล้ว ผู้หญิงว่ายน้ำเป็นอย่างไร | Nghe nói bạn đang học bơi à? — Ừ, trước tôi sợ nước, giờ bơi được năm mươi mét rồi. Người nữ bơi thế nào?
 
 ## dq c9
 say: 女：这家店的东西怎么这么便宜？/男：经理说下个月要关门了，所以都打五折。/问：东西为什么便宜？
 opt: 店快不开了/东西质量差/都是旧东西/天天都这样
 ans: A
-tr: Kok barang toko ini murah sekali? — Pemiliknya bilang bulan depan tutup, jadi semua diskon setengah harga. Kenapa barangnya murah? | Why is everything so cheap here? — The owner says the shop closes next month, so it's all half price. Why are things cheap?
+tr: Kok barang toko ini murah sekali? — Pemiliknya bilang bulan depan tutup, jadi semua diskon setengah harga. Kenapa barangnya murah? | Why is everything so cheap here? — The owner says the shop closes next month, so it's all half price. Why are things cheap? | ทำไมของที่นี่ถูกจัง — เจ้าของบอกว่าเดือนหน้าจะปิดร้าน เลยลดครึ่งราคาหมด ทำไมของถูก | Sao đồ ở đây rẻ thế? — Chủ tiệm nói tháng sau đóng cửa nên bán nửa giá hết. Vì sao đồ rẻ?
 allow: 折
 
 ## dq c10
 say: 男：今天的比赛谁赢了？/女：我们班，比他们班多进了两个球。/问：关于比赛，可以知道什么？
 opt: 他们班赢了/女的班赢了/没有比完/两个班一样
 ans: B
-tr: Siapa yang menang pertandingan hari ini? — Kelas kita, cetak dua gol lebih banyak dari kelas mereka. Apa yang diketahui tentang pertandingannya? | Who won today's match? — Our class, by two goals. What do we know about the match?
+tr: Siapa yang menang pertandingan hari ini? — Kelas kita, cetak dua gol lebih banyak dari kelas mereka. Apa yang diketahui tentang pertandingannya? | Who won today's match? — Our class, by two goals. What do we know about the match? | แข่งวันนี้ใครชนะ — ห้องเราชนะ มากกว่าสองลูก เรารู้อะไรเกี่ยวกับการแข่งขัน | Trận đấu hôm nay ai thắng? — Lớp tôi, hơn hai bàn. Ta biết gì về trận đấu?
 
 ## dq c11
 say: 女：你女儿今年考上大学了吧？/男：考上了，在上海，下个月就要去学校了。/问：男的女儿在哪个城市上大学？
 opt: 北京/上海/西安/在国外
 ans: B
-tr: Putrimu tahun ini masuk universitas, ya? — Iya, kuliah kedokteran di Shanghai, bulan depan mendaftar ulang. Apa yang dipelajari putrinya? | Did your daughter get into university this year? — Yes, medicine in Shanghai; she registers next month. What will his daughter study?
+tr: Putrimu tahun ini masuk universitas, ya? — Iya, kuliah kedokteran di Shanghai, bulan depan mendaftar ulang. Apa yang dipelajari putrinya? | Did your daughter get into university this year? — Yes, medicine in Shanghai; she registers next month. What will his daughter study? | ปีนี้ลูกสาวคุณสอบเข้ามหาวิทยาลัยได้ไหม — ได้แล้ว เรียนหมอที่เซี่ยงไฮ้ เดือนหน้าไปรายงานตัว ลูกสาวจะเรียนอะไร | Năm nay con gái bạn đỗ đại học không? — Đỗ rồi, ngành y ở Thượng Hải, tháng sau nhập học. Con gái anh ấy sẽ học gì?
 
 ## dq c12
 say: 男：外面风这么大，你多穿点儿衣服。/女：知道了，我把大衣也带上。/问：男的提醒女的什么？
 opt: 衣服多穿点/记得带伞/早一点回来/别感冒了
 ans: A
-tr: Di luar angin kencang, pakai baju lebih tebal. — Iya, mantel juga kubawa. Apa yang diingatkan si laki-laki? | It's so windy outside — wear more. — OK, I'll bring my coat too. What does the man remind the woman to do?
+tr: Di luar angin kencang, pakai baju lebih tebal. — Iya, mantel juga kubawa. Apa yang diingatkan si laki-laki? | It's so windy outside — wear more. — OK, I'll bring my coat too. What does the man remind the woman to do? | ข้างนอกลมแรงมาก ใส่เสื้อเพิ่มหน่อย — โอเค ฉันจะเอาเสื้อโค้ตไปด้วย ผู้ชายเตือนผู้หญิงว่าอะไร | Bên ngoài gió to lắm, mặc thêm vào. — Vâng, em mang cả áo khoác. Người nam nhắc người nữ làm gì?
 
 ## dq c13
 say: 女：这次旅游你花了多少钱？/男：差不多五千块，比我想的少一点儿。/问：男的觉得花的钱怎么样？
 opt: 没想的那么多/比想的要多/跟想的一样/实在太贵了
 ans: A
-tr: Berapa uang yang kamu habiskan untuk perjalanan ini? — Sekitar lima ribu, sedikit lebih kecil dari perkiraanku. Bagaimana menurut si laki-laki? | How much did the trip cost you? — About 5,000, a bit less than I expected. How does the man feel about the cost?
+tr: Berapa uang yang kamu habiskan untuk perjalanan ini? — Sekitar lima ribu, sedikit lebih kecil dari perkiraanku. Bagaimana menurut si laki-laki? | How much did the trip cost you? — About 5,000, a bit less than I expected. How does the man feel about the cost? | เที่ยวครั้งนี้หมดไปเท่าไร — ราวห้าพัน น้อยกว่าที่คิดไว้หน่อย ผู้ชายคิดอย่างไรกับค่าใช้จ่าย | Chuyến đi hết bao nhiêu tiền? — Khoảng năm nghìn, ít hơn tôi nghĩ một chút. Người nam thấy chi phí thế nào?
 
 ## dq c14
 say: 男：你会开车吗？/女：会是会，不过很久没开了，有点儿紧张。/问：女的是什么意思？
 opt: 能开但不太敢/完全不会开/开得非常好/不想学开车
 ans: A
-tr: Kamu bisa menyetir? — Bisa sih, tapi sudah lama tidak, agak tegang. Apa maksud si perempuan? | Can you drive? — I can, but I haven't for a long time, so I'm a bit nervous. What does the woman mean?
+tr: Kamu bisa menyetir? — Bisa sih, tapi sudah lama tidak, agak tegang. Apa maksud si perempuan? | Can you drive? — I can, but I haven't for a long time, so I'm a bit nervous. What does the woman mean? | คุณขับรถเป็นไหม — เป็น แต่ไม่ได้ขับนานแล้ว เลยกังวลนิดหน่อย ผู้หญิงหมายความว่าอะไร | Bạn biết lái xe không? — Biết, nhưng lâu rồi không lái nên hơi căng thẳng. Ý người nữ là gì?
 
 ## mq c1
 say: 女：先生，您好，请问需要帮忙吗？/男：我想买一台笔记本电脑，主要是工作用。/女：您看这台怎么样？很轻，带着出差很方便。/男：价格是多少？/女：五千八，这个月买还送一个电脑包。/男：好，那就要这台吧。
@@ -688,7 +688,7 @@ ans: A
 ask: 这个月买电脑，商店还送什么？
 opt: 一个电脑包/一个耳机/便宜一点/一台手机
 ans: A
-tr: Pembeli ingin laptop untuk kerja; pramuniaga menawarkan yang ringan, praktis untuk dinas, 5.800 yuan, bulan ini dapat tas laptop. Ia membelinya. | A customer wants a work laptop; the assistant shows a light one, good for travel, 5,800 yuan with a free bag this month. He takes it.
+tr: Pembeli ingin laptop untuk kerja; pramuniaga menawarkan yang ringan, praktis untuk dinas, 5.800 yuan, bulan ini dapat tas laptop. Ia membelinya. | A customer wants a work laptop; the assistant shows a light one, good for travel, 5,800 yuan with a free bag this month. He takes it. | ลูกค้าอยากได้โน้ตบุ๊กไว้ทำงาน พนักงานแนะนำเครื่องเบา เหมาะกับเดินทาง ราคา 5,800 หยวน เดือนนี้แถมกระเป๋า เขาตกลงซื้อ | Một khách muốn mua laptop để làm việc; nhân viên giới thiệu một máy nhẹ, hợp để đi công tác, giá 5.800 tệ, tháng này tặng kèm túi. Anh mua luôn.
 
 ## mq c2
 say: 很多人喜欢在周末睡懒觉，觉得这样可以把一周没睡够的时间补回来。但是医生说，周末睡得太多，反而会让人觉得更累，星期一上班也不想工作。最好的办法是每天按时睡觉、按时起床，周末也不要比平时晚起一个小时以上。
@@ -702,7 +702,7 @@ ans: A
 ask: 医生的建议是什么？
 opt: 睡觉起床都按时/周末多睡一会儿/星期一请一天假/中午睡一会儿
 ans: A
-tr: Banyak orang suka tidur lama di akhir pekan untuk “membayar” kurang tidur. Dokter bilang terlalu banyak tidur justru membuat lebih lelah dan Senin tidak bersemangat. Sebaiknya tidur dan bangun tepat waktu tiap hari; akhir pekan pun jangan bangun lebih dari sejam lebih siang. | Many people sleep in at weekends to catch up. Doctors say too much sleep makes you more tired and sluggish on Monday. Keep regular hours; even at weekends, don't get up more than an hour later than usual.
+tr: Banyak orang suka tidur lama di akhir pekan untuk “membayar” kurang tidur. Dokter bilang terlalu banyak tidur justru membuat lebih lelah dan Senin tidak bersemangat. Sebaiknya tidur dan bangun tepat waktu tiap hari; akhir pekan pun jangan bangun lebih dari sejam lebih siang. | Many people sleep in at weekends to catch up. Doctors say too much sleep makes you more tired and sluggish on Monday. Keep regular hours; even at weekends, don't get up more than an hour later than usual. | หลายคนนอนตื่นสายวันเสาร์อาทิตย์เพื่อชดเชย แต่หมอบอกว่านอนมากไปกลับยิ่งเพลีย วันจันทร์จะไม่มีแรง ควรนอนให้เป็นเวลา แม้วันหยุดก็ไม่ควรตื่นสายกว่าปกติเกินหนึ่งชั่วโมง | Nhiều người cuối tuần ngủ nướng để bù. Bác sĩ nói ngủ quá nhiều lại càng mệt, thứ Hai uể oải. Nên ngủ dậy đúng giờ, cuối tuần cũng đừng dậy muộn hơn ngày thường quá một tiếng.
 
 ## mq c3
 say: 男：你好，我是三零二的邻居，你家的音乐声音有点儿大。/女：真不好意思，我们在给孩子过生日，没注意时间。/男：没关系，现在已经十点多了，孩子们都要睡觉了。/女：好的，我们马上把声音关小，以后一定注意。
@@ -715,7 +715,7 @@ ans: A
 ask: 女的最后怎么做？
 opt: 把音乐关小/继续放音乐/请男的来玩/去别的地方
 ans: A
-tr: Tetangga dari 302 datang karena musiknya keras. Tuan rumah minta maaf, mereka merayakan ulang tahun anak dan lupa waktu. Sudah jam sepuluh lewat, anak-anak harus tidur; ia segera mengecilkan suara. | The neighbour from 302 complains the music is loud. The woman apologises — it's her child's birthday party — and turns it down, since it's after ten and children need to sleep.
+tr: Tetangga dari 302 datang karena musiknya keras. Tuan rumah minta maaf, mereka merayakan ulang tahun anak dan lupa waktu. Sudah jam sepuluh lewat, anak-anak harus tidur; ia segera mengecilkan suara. | The neighbour from 302 complains the music is loud. The woman apologises — it's her child's birthday party — and turns it down, since it's after ten and children need to sleep. | เพื่อนบ้านห้อง 302 มาบอกว่าเสียงเพลงดัง ผู้หญิงขอโทษ บอกว่าเป็นงานวันเกิดลูก แล้วเบาเสียงลง เพราะเลยสี่ทุ่มแล้วและเด็ก ๆ ต้องนอน | Hàng xóm phòng 302 phàn nàn nhạc to. Người nữ xin lỗi, nói là tiệc sinh nhật của con, rồi vặn nhỏ, vì đã hơn mười giờ và trẻ con phải ngủ.
 
 ## mq c4
 say: 我们学校的图书馆从下个星期开始，周末也开门了。开门时间是上午九点到下午五点。另外，学生每次最多可以借五本书，时间是一个月。如果到时间还没看完，可以在网上再借两个星期。
@@ -728,7 +728,7 @@ ans: C
 ask: 书没看完的话，可以怎么做？
 opt: 上网多借两周/再借一个月/给老师打电话/自己买一本
 ans: A
-tr: Mulai minggu depan perpustakaan sekolah buka juga di akhir pekan, jam sembilan sampai lima. Tiap kali boleh pinjam paling banyak lima buku selama sebulan; kalau belum selesai, bisa diperpanjang dua minggu lewat internet. | From next week the school library opens at weekends, 9 to 5. Students may borrow up to five books for a month and renew online for two more weeks.
+tr: Mulai minggu depan perpustakaan sekolah buka juga di akhir pekan, jam sembilan sampai lima. Tiap kali boleh pinjam paling banyak lima buku selama sebulan; kalau belum selesai, bisa diperpanjang dua minggu lewat internet. | From next week the school library opens at weekends, 9 to 5. Students may borrow up to five books for a month and renew online for two more weeks. | ตั้งแต่อาทิตย์หน้าห้องสมุดโรงเรียนจะเปิดวันเสาร์อาทิตย์ เก้าโมงถึงห้าโมงเย็น นักเรียนยืมได้มากสุดห้าเล่ม นานหนึ่งเดือน และต่ออายุออนไลน์ได้อีกสองอาทิตย์ | Từ tuần sau thư viện trường mở cửa cả cuối tuần, 9 giờ đến 17 giờ. Học sinh mượn nhiều nhất năm quyển trong một tháng, gia hạn trên mạng được thêm hai tuần.
 
 ## mq c5
 say: 女：我想给我妈妈买个生日礼物，你说买什么好呢？/男：你妈妈喜欢什么？/女：她最近在学跳舞，每天晚上都去公园跳。/男：那买一双舒服的运动鞋怎么样？跳舞的时候穿正合适。/女：好主意！我明天就去买。
@@ -742,7 +742,7 @@ ans: A
 ask: 男的建议买什么？
 opt: 一双鞋子/一件衣服/一部手机/一个蛋糕
 ans: A
-tr: Ia ingin membeli hadiah ulang tahun untuk ibunya yang belakangan belajar menari tiap malam di taman. Temannya menyarankan sepatu olahraga yang nyaman. | She wants a birthday present for her mother, who has taken up dancing in the park; her friend suggests comfortable trainers.
+tr: Ia ingin membeli hadiah ulang tahun untuk ibunya yang belakangan belajar menari tiap malam di taman. Temannya menyarankan sepatu olahraga yang nyaman. | She wants a birthday present for her mother, who has taken up dancing in the park; her friend suggests comfortable trainers. | เธออยากซื้อของขวัญวันเกิดให้แม่ ช่วงนี้แม่ชอบไปเต้นรำที่สวน เพื่อนเลยแนะนำรองเท้าผ้าใบใส่สบาย | Cô ấy muốn mua quà sinh nhật cho mẹ, dạo này mẹ cô thích nhảy ở công viên; bạn cô gợi ý một đôi giày thể thao thoải mái.
 
 ## mq c6
 say: 现在很多城市都有“无人超市”。在这种超市里没有服务员，顾客自己选好东西，用手机付钱以后就可以离开。这样不但节约了时间，也节约了人力。不过，有些老人不会用手机付钱，所以觉得很不方便。
@@ -756,23 +756,23 @@ ans: B
 ask: 为什么有些老人觉得不方便？
 opt: 不会用手机/东西太贵了/离家太远了/东西太少了
 ans: A
-tr: Kini banyak kota punya “supermarket tanpa penjaga”: pembeli memilih sendiri lalu membayar dengan ponsel. Hemat waktu dan tenaga, tapi sebagian lansia tak bisa membayar dengan ponsel sehingga merasa repot. | Many cities have staff-free supermarkets: you pick your items and pay by phone. It saves time and labour, but some older people can't pay by phone and find it inconvenient.
+tr: Kini banyak kota punya “supermarket tanpa penjaga”: pembeli memilih sendiri lalu membayar dengan ponsel. Hemat waktu dan tenaga, tapi sebagian lansia tak bisa membayar dengan ponsel sehingga merasa repot. | Many cities have staff-free supermarkets: you pick your items and pay by phone. It saves time and labour, but some older people can't pay by phone and find it inconvenient. | หลายเมืองมีซูเปอร์มาร์เก็ตไร้พนักงาน ลูกค้าหยิบของเอง จ่ายผ่านมือถือ ประหยัดเวลาและแรงงาน แต่ผู้สูงอายุบางคนจ่ายผ่านมือถือไม่เป็น จึงรู้สึกไม่สะดวก | Nhiều thành phố có siêu thị không nhân viên: khách tự chọn đồ và trả tiền bằng điện thoại. Tiết kiệm thời gian và nhân lực, nhưng một số người già không biết trả bằng điện thoại nên thấy bất tiện.
 
 ## gap c1
 opt: A=适合/B=方法/C=准确/D=最好/E=原因/F=经验
-- 学习汉语有很多好（ ），每个人可以选适合自己的。 = B | Ada banyak cara baik belajar Mandarin. | There are many good ways to learn Chinese.
-- 他工作了十年，（ ）很丰富。 = F | Ia sudah bekerja sepuluh tahun, pengalamannya kaya. | He's worked ten years and has plenty of experience.
-- 这件衣服的颜色很（ ）你。 = A | Warna baju ini sangat cocok untukmu. | This colour really suits you.
-- 你说的时间不太（ ），会议是三点开始。 = C | Waktu yang kamu sebut kurang tepat, rapat mulai jam tiga. | The time you said isn't quite right; the meeting starts at three.
-- 明天的考试很重要，你（ ）早点儿到。 = D | Ujian besok penting, usahakan datang lebih awal. | Tomorrow's exam matters; try to arrive early.
+- 学习汉语有很多好（ ），每个人可以选适合自己的。 = B | Ada banyak cara baik belajar Mandarin. | There are many good ways to learn Chinese. | วิธีเรียนภาษาจีนที่ดีมีหลายวิธี | Có nhiều cách hay để học tiếng Trung.
+- 他工作了十年，（ ）很丰富。 = F | Ia sudah bekerja sepuluh tahun, pengalamannya kaya. | He's worked ten years and has plenty of experience. | เขาทำงานมาสิบปี มีประสบการณ์มาก | Anh ấy làm việc mười năm rồi, kinh nghiệm rất phong phú.
+- 这件衣服的颜色很（ ）你。 = A | Warna baju ini sangat cocok untukmu. | This colour really suits you. | สีนี้เหมาะกับคุณมาก | Màu này rất hợp với bạn.
+- 你说的时间不太（ ），会议是三点开始。 = C | Waktu yang kamu sebut kurang tepat, rapat mulai jam tiga. | The time you said isn't quite right; the meeting starts at three. | เวลาที่คุณบอกไม่ค่อยถูก ประชุมเริ่มบ่ายสามโมง | Giờ bạn nói chưa đúng lắm, cuộc họp bắt đầu lúc ba giờ.
+- 明天的考试很重要，你（ ）早点儿到。 = D | Ujian besok penting, usahakan datang lebih awal. | Tomorrow's exam matters; try to arrive early. | สอบพรุ่งนี้สำคัญ พยายามมาให้เร็วหน่อย | Kỳ thi ngày mai rất quan trọng, bạn cố gắng đến sớm nhé.
 
 ## gap c2
 opt: A=其实/B=到处/C=终于/D=按时/E=尤其/F=不仅
-- 我找了三天，（ ）找到了那本书。 = C | Kucari tiga hari, akhirnya ketemu buku itu. | After three days I finally found the book.
-- 大家都以为他是老师，（ ）他是医生。 = A | Semua mengira dia guru, padahal dia dokter. | Everyone thought he was a teacher; actually he's a doctor.
-- 春天到了，公园里（ ）都是花。 = B | Musim semi tiba, di taman di mana-mana bunga. | Spring is here; there are flowers everywhere in the park.
-- 请大家（ ）交作业。 = D | Semua harap mengumpulkan tugas tepat waktu. | Please hand in your homework on time.
-- 他喜欢运动，（ ）喜欢踢足球。 = E | Ia suka olahraga, terutama sepak bola. | He likes sport, especially football.
+- 我找了三天，（ ）找到了那本书。 = C | Kucari tiga hari, akhirnya ketemu buku itu. | After three days I finally found the book. | หาอยู่สามวัน ในที่สุดก็เจอหนังสือ | Tìm ba ngày, cuối cùng tôi cũng thấy quyển sách.
+- 大家都以为他是老师，（ ）他是医生。 = A | Semua mengira dia guru, padahal dia dokter. | Everyone thought he was a teacher; actually he's a doctor. | ทุกคนนึกว่าเขาเป็นครู ที่จริงเขาเป็นหมอ | Ai cũng tưởng anh ấy là giáo viên, thật ra anh ấy là bác sĩ.
+- 春天到了，公园里（ ）都是花。 = B | Musim semi tiba, di taman di mana-mana bunga. | Spring is here; there are flowers everywhere in the park. | ฤดูใบไม้ผลิมาแล้ว ในสวนมีดอกไม้เต็มไปหมด | Mùa xuân đến rồi, trong công viên đâu đâu cũng là hoa.
+- 请大家（ ）交作业。 = D | Semua harap mengumpulkan tugas tepat waktu. | Please hand in your homework on time. | กรุณาส่งการบ้านให้ตรงเวลา | Hãy nộp bài tập đúng hạn.
+- 他喜欢运动，（ ）喜欢踢足球。 = E | Ia suka olahraga, terutama sepak bola. | He likes sport, especially football. | เขาชอบกีฬา โดยเฉพาะฟุตบอล | Anh ấy thích thể thao, nhất là bóng đá.
 
 ## rq c1
 text: 我的爷爷今年八十岁了，身体还很健康。他每天早上六点起床，先去公园散步，然后回家看报纸。他说，健康的秘密很简单：吃饭吃到七分饱，每天多走路，心情要好。很多年轻人听了都说要向爷爷学习。爷爷还有一个习惯，就是每天晚上十点以前一定睡觉。他说，睡得好，第二天就不会觉得累。
@@ -786,7 +786,7 @@ ans: A
 ask: ★关于爷爷，可以知道：
 opt: 已经八十岁了/身体不太好/每天起床很晚/不爱看报纸
 ans: A
-tr: Kakekku 80 tahun dan masih sehat. Ia bangun jam enam, jalan-jalan di taman, lalu membaca koran. Rahasianya sederhana: makan sampai tujuh persepuluh kenyang, banyak berjalan, hati senang. Kakek juga punya kebiasaan selalu tidur sebelum jam sepuluh malam. Katanya, tidur nyenyak membuat besoknya segar. | My grandfather is 80 and healthy. He rises at six, walks in the park, then reads the paper. His secret: eat until 70% full, walk a lot, stay cheerful. Grandpa also always goes to bed before ten; a good night's sleep, he says, keeps him lively the next day.
+tr: Kakekku 80 tahun dan masih sehat. Ia bangun jam enam, jalan-jalan di taman, lalu membaca koran. Rahasianya sederhana: makan sampai tujuh persepuluh kenyang, banyak berjalan, hati senang. Kakek juga punya kebiasaan selalu tidur sebelum jam sepuluh malam. Katanya, tidur nyenyak membuat besoknya segar. | My grandfather is 80 and healthy. He rises at six, walks in the park, then reads the paper. His secret: eat until 70% full, walk a lot, stay cheerful. Grandpa also always goes to bed before ten; a good night's sleep, he says, keeps him lively the next day. | คุณปู่ฉันอายุ 80 แล้วแต่แข็งแรง ตื่นหกโมง ไปเดินที่สวน แล้วอ่านหนังสือพิมพ์ เคล็ดลับของท่านคือกินแค่เจ็ดส่วนอิ่ม เดินเยอะ ๆ ทำใจให้สบาย และเข้านอนก่อนสี่ทุ่มเสมอ ท่านบอกว่านอนหลับดี วันรุ่งขึ้นถึงจะสดชื่น | Ông tôi 80 tuổi mà vẫn khỏe. Ông dậy lúc sáu giờ, đi dạo công viên rồi về đọc báo. Bí quyết của ông: ăn no bảy phần, đi bộ nhiều, giữ tâm trạng vui vẻ. Ông còn luôn đi ngủ trước mười giờ; ông nói ngủ ngon thì hôm sau mới tỉnh táo.
 
 ## rq c2
 text: 现在越来越多的人选择骑自行车上班。有人是为了锻炼身体，有人是因为城市里堵车太厉害，骑车更快。为了鼓励大家骑车，很多城市修了专门的自行车道。不过，骑车上班也有缺点，比如遇到下雨或者天气特别热的时候，就不太方便了。所以，有些人只在天气好的时候骑车，其他时候还是坐地铁或者公共汽车。
@@ -800,7 +800,7 @@ ans: A
 ask: ★骑车上班的缺点是：
 opt: 雨天和热天不方便/比开车慢很多/价格比较贵/路上不是很安全
 ans: A
-tr: Makin banyak orang bersepeda ke kantor, ada yang untuk olahraga, ada karena macet sehingga sepeda lebih cepat. Banyak kota membangun jalur sepeda khusus. Kekurangannya, saat hujan atau sangat panas tidak praktis. Jadi sebagian orang hanya bersepeda saat cuaca bagus, selebihnya tetap naik MRT atau bus. | More people cycle to work, for exercise or because traffic is so bad that cycling is quicker. Many cities have built cycle lanes. The downside: rain or great heat make it awkward. So some people cycle only in good weather and take the metro or bus otherwise.
+tr: Makin banyak orang bersepeda ke kantor, ada yang untuk olahraga, ada karena macet sehingga sepeda lebih cepat. Banyak kota membangun jalur sepeda khusus. Kekurangannya, saat hujan atau sangat panas tidak praktis. Jadi sebagian orang hanya bersepeda saat cuaca bagus, selebihnya tetap naik MRT atau bus. | More people cycle to work, for exercise or because traffic is so bad that cycling is quicker. Many cities have built cycle lanes. The downside: rain or great heat make it awkward. So some people cycle only in good weather and take the metro or bus otherwise. | คนขี่จักรยานไปทำงานมากขึ้น บางคนเพื่อออกกำลังกาย บางคนเพราะรถติดจนขี่จักรยานเร็วกว่า หลายเมืองทำเลนจักรยาน ข้อเสียคือฝนตกหรือร้อนจัดก็ไม่สะดวก บางคนเลยขี่เฉพาะวันอากาศดี วันอื่นนั่งรถไฟใต้ดินหรือรถเมล์ | Ngày càng nhiều người đạp xe đi làm, có người để rèn luyện, có người vì đường tắc, đi xe đạp nhanh hơn. Nhiều thành phố đã làm đường dành cho xe đạp. Nhược điểm là khi mưa hoặc nóng quá thì bất tiện. Vì thế có người chỉ đạp xe lúc thời tiết đẹp, ngày khác đi tàu điện ngầm hoặc xe buýt.
 
 ## rq c3
 text: 小王上个月换了一份新工作。新公司离家很近，走路只要十分钟，工资也比以前高。不过，新工作的压力比较大，经常要加班。小王觉得，虽然累一点儿，但是能学到很多东西，所以他很满意。他的经理也很照顾新同事，常常教他做事的方法，所以他提高得很快。他打算在这家公司好好干几年，以后当一名经理。
@@ -814,7 +814,7 @@ ans: A
 ask: ★小王为什么对新工作很满意？
 opt: 能学到不少东西/工作很轻松/不用常常加班/经常能去出差
 ans: A
-tr: Bulan lalu Xiao Wang pindah kerja: kantor baru dekat rumah, jalan kaki sepuluh menit, gaji lebih tinggi. Tekanannya besar dan sering lembur, tapi ia puas karena banyak belajar. Manajernya juga perhatian pada karyawan baru dan sering mengajarinya cara bekerja, jadi dia cepat maju. Dia berencana bekerja sungguh-sungguh di perusahaan ini beberapa tahun dan kelak jadi manajer. | Xiao Wang changed jobs last month: ten minutes' walk from home and better pay. It's stressful with lots of overtime, but he's happy because he learns a lot. His manager looks after new staff and often shows him how to do things, so he's improving fast. He plans to work hard there for a few years and become a manager one day.
+tr: Bulan lalu Xiao Wang pindah kerja: kantor baru dekat rumah, jalan kaki sepuluh menit, gaji lebih tinggi. Tekanannya besar dan sering lembur, tapi ia puas karena banyak belajar. Manajernya juga perhatian pada karyawan baru dan sering mengajarinya cara bekerja, jadi dia cepat maju. Dia berencana bekerja sungguh-sungguh di perusahaan ini beberapa tahun dan kelak jadi manajer. | Xiao Wang changed jobs last month: ten minutes' walk from home and better pay. It's stressful with lots of overtime, but he's happy because he learns a lot. His manager looks after new staff and often shows him how to do things, so he's improving fast. He plans to work hard there for a few years and become a manager one day. | เสี่ยวหวังเปลี่ยนงานเมื่อเดือนที่แล้ว บริษัทอยู่ห่างบ้านเดินแค่สิบนาที รายได้ก็ดีขึ้น งานกดดันและต้องทำล่วงเวลาบ่อย แต่เขามีความสุขเพราะได้เรียนรู้มาก ผู้จัดการดูแลพนักงานใหม่ดี สอนงานบ่อย ๆ เขาเลยพัฒนาเร็ว เขาตั้งใจจะทำที่นี่อีกหลายปีและเป็นผู้จัดการให้ได้ในวันหนึ่ง | Tiểu Vương đổi việc tháng trước: chỗ mới cách nhà mười phút đi bộ, lương cũng cao hơn. Áp lực lớn, hay phải làm thêm giờ, nhưng anh rất vui vì học được nhiều. Quản lý quan tâm nhân viên mới, thường chỉ anh cách làm nên anh tiến bộ nhanh. Anh định làm ở đây vài năm cho tốt, sau này cũng thành quản lý.
 
 ## rq c4
 text: 中国人过春节有很多习惯。除夕晚上，一家人要在一起吃年夜饭，北方人一般吃饺子。大年初一，人们穿上新衣服，去亲戚朋友家拜年。孩子们最高兴，因为他们能收到红包。现在，很多年轻人也会在网上给朋友发红包，大家一起玩儿，非常热闹。不过，老人们还是更喜欢一家人坐在一起的感觉。
@@ -828,7 +828,7 @@ ans: A
 ask: ★孩子们为什么最高兴？
 opt: 可以拿到红包/可以穿新衣服/不用去上学/能去亲戚家
 ans: A
-tr: Malam tahun baru Imlek keluarga makan malam bersama; orang utara makan pangsit. Hari pertama orang berbaju baru mengunjungi kerabat dan teman. Anak-anak paling senang karena menerima angpau. Kini banyak anak muda juga mengirim angpao lewat internet dan berebut bersama, ramai sekali. Tapi orang tua tetap lebih suka suasana keluarga duduk bersama. | On New Year's Eve families eat together; northerners eat dumplings. On New Year's Day people wear new clothes and visit relatives. Children love it because they get red envelopes. Many young people now send red envelopes online and race to grab them, but older people still prefer the family sitting together.
+tr: Malam tahun baru Imlek keluarga makan malam bersama; orang utara makan pangsit. Hari pertama orang berbaju baru mengunjungi kerabat dan teman. Anak-anak paling senang karena menerima angpau. Kini banyak anak muda juga mengirim angpao lewat internet dan berebut bersama, ramai sekali. Tapi orang tua tetap lebih suka suasana keluarga duduk bersama. | On New Year's Eve families eat together; northerners eat dumplings. On New Year's Day people wear new clothes and visit relatives. Children love it because they get red envelopes. Many young people now send red envelopes online and race to grab them, but older people still prefer the family sitting together. | คืนก่อนตรุษจีนทั้งครอบครัวกินข้าวด้วยกัน คนเหนือกินเกี๊ยว วันตรุษจีนใส่เสื้อใหม่ไปเยี่ยมญาติ เด็ก ๆ ชอบที่สุดเพราะได้อั่งเปา ตอนนี้คนหนุ่มสาวส่งอั่งเปาออนไลน์และแย่งกันกดรับ แต่ผู้สูงอายุยังชอบให้ทั้งครอบครัวได้นั่งด้วยกันมากกว่า | Đêm giao thừa cả nhà ăn cơm cùng nhau, người miền Bắc ăn sủi cảo. Mùng Một mọi người mặc quần áo mới đi thăm họ hàng. Trẻ con thích nhất vì được lì xì. Giờ nhiều bạn trẻ gửi lì xì trên mạng rồi thi nhau giành, nhưng người già vẫn thích cả nhà ngồi bên nhau hơn.
 
 ## rq c5
 text: 我们公司每年都会安排一次旅游，今年大家决定去海边。出发前，经理提醒大家带好帽子和太阳镜，因为海边的太阳很厉害。这次旅游一共三天，第一天游泳，第二天爬山，第三天大家自己安排。大家都很高兴能去旅游，因为平时工作太忙了，很少有机会一起出去玩儿。有的同事已经开始在网上找海边好吃的饭馆了。
@@ -842,7 +842,7 @@ ans: A
 ask: ★旅游第二天做什么？
 opt: 游泳/爬山/自己安排/回家
 ans: B
-tr: Perusahaan kami tiap tahun mengadakan wisata; tahun ini ke pantai. Manajer mengingatkan membawa topi dan kacamata hitam karena matahari terik. Tiga hari: berenang, mendaki, bebas. Semua menantikan perjalanan ini karena biasanya terlalu sibuk dan jarang bisa jalan-jalan bersama. Beberapa rekan sudah mulai mencari restoran enak di pantai lewat internet. | Our company's annual trip is to the seaside this year. The manager reminds us to bring hats and sunglasses. Three days: swimming, hill walking, free time. Everyone is looking forward to it, since work keeps them too busy to go out together. Some colleagues have already started looking online for good restaurants by the sea.
+tr: Perusahaan kami tiap tahun mengadakan wisata; tahun ini ke pantai. Manajer mengingatkan membawa topi dan kacamata hitam karena matahari terik. Tiga hari: berenang, mendaki, bebas. Semua menantikan perjalanan ini karena biasanya terlalu sibuk dan jarang bisa jalan-jalan bersama. Beberapa rekan sudah mulai mencari restoran enak di pantai lewat internet. | Our company's annual trip is to the seaside this year. The manager reminds us to bring hats and sunglasses. Three days: swimming, hill walking, free time. Everyone is looking forward to it, since work keeps them too busy to go out together. Some colleagues have already started looking online for good restaurants by the sea. | ทริปประจำปีของบริษัทปีนี้ไปทะเล ผู้จัดการเตือนให้เอาหมวกกับแว่นกันแดดไป สามวัน มีว่ายน้ำ เดินเขา และเวลาอิสระ ทุกคนตั้งตารอ เพราะปกติยุ่งจนไม่ค่อยได้ออกไปเที่ยวด้วยกัน บางคนเริ่มหาร้านอร่อยริมทะเลในเน็ตแล้ว | Chuyến du lịch hằng năm của công ty năm nay là đi biển. Quản lý nhắc mang mũ và kính râm. Ba ngày: bơi, leo núi, tự do. Ai cũng mong chờ vì ngày thường bận, ít khi đi chơi cùng nhau. Có đồng nghiệp đã bắt đầu tìm trên mạng nhà hàng ngon gần biển.
 
 ## cz c1
 text: 我以前很不喜欢运动，下班回家就躺在沙发上看手机。（1）。医生说我应该多运动。于是我开始每天晚上去公园跑步。刚开始跑十分钟就很累，（2）。现在，我每天能跑五公里，（3）。（4）。
@@ -859,7 +859,7 @@ ans: A
 ask: （4）
 opt: 运动让我的生活变好了/我决定以后不再跑步了/公园晚上已经不开门了
 ans: A
-tr: Dulu aku tak suka olahraga, pulang kerja rebahan main ponsel. (1) Lalu kesehatanku memburuk. Dokter menyarankan banyak bergerak, jadi tiap malam aku lari di taman. Awalnya sepuluh menit sudah capek, (2) tapi aku bertahan. Kini lima kilometer sehari, (3) tubuh jauh lebih sehat. (4) Olahraga membuat hidupku lebih baik. | I used to hate exercise. (1) My health got worse, so the doctor told me to move more and I began running in the park. Ten minutes wore me out at first, (2) but I kept at it. Now I run 5 km a day (3) and feel much healthier. (4) Exercise has made my life better.
+tr: Dulu aku tak suka olahraga, pulang kerja rebahan main ponsel. (1) Lalu kesehatanku memburuk. Dokter menyarankan banyak bergerak, jadi tiap malam aku lari di taman. Awalnya sepuluh menit sudah capek, (2) tapi aku bertahan. Kini lima kilometer sehari, (3) tubuh jauh lebih sehat. (4) Olahraga membuat hidupku lebih baik. | I used to hate exercise. (1) My health got worse, so the doctor told me to move more and I began running in the park. Ten minutes wore me out at first, (2) but I kept at it. Now I run 5 km a day (3) and feel much healthier. (4) Exercise has made my life better. | เมื่อก่อนฉันเกลียดการออกกำลังกาย (1) สุขภาพแย่ลงเรื่อย ๆ หมอเลยให้ขยับตัวมากขึ้น ฉันจึงเริ่มวิ่งที่สวน แรก ๆ วิ่งสิบนาทีก็เหนื่อย (2) แต่ก็ไม่เลิก ตอนนี้วิ่งวันละ 5 กม. (3) และรู้สึกแข็งแรงขึ้นมาก (4) การออกกำลังกายทำให้ชีวิตฉันดีขึ้น | Trước đây tôi ghét vận động. (1) Sức khỏe ngày càng kém nên bác sĩ bảo tôi vận động nhiều hơn, tôi bắt đầu chạy ở công viên. Lúc đầu chạy mười phút đã mệt, (2) nhưng tôi vẫn kiên trì. Giờ mỗi ngày tôi chạy 5 km (3) và thấy khỏe hơn nhiều. (4) Vận động đã làm cuộc sống của tôi tốt hơn.
 
 ## cz c2
 text: 上个星期，我第一次自己做饭。我在网上找了一个做鸡蛋汤的方法，（1）。可是，因为太紧张，（2）。汤做好以后，我尝了一口，咸得不能喝。（3），只好出去吃了。
@@ -873,15 +873,15 @@ allow: 盐
 ask: （3）
 opt: 最后我们没办法/我们都觉得很好喝/妈妈说我做得很好
 ans: A
-tr: Minggu lalu pertama kali aku memasak sendiri. Kutemukan resep sup telur di internet, (1) kelihatannya mudah. Tapi karena tegang, (2) garamnya kebanyakan. Sup sangat asin tak bisa diminum; (3) akhirnya terpaksa makan di luar. | Last week I cooked for the first time: an egg soup from an online recipe (1) that looked easy. But I was nervous (2) and added too much salt. It was undrinkable, (3) so we had to eat out.
+tr: Minggu lalu pertama kali aku memasak sendiri. Kutemukan resep sup telur di internet, (1) kelihatannya mudah. Tapi karena tegang, (2) garamnya kebanyakan. Sup sangat asin tak bisa diminum; (3) akhirnya terpaksa makan di luar. | Last week I cooked for the first time: an egg soup from an online recipe (1) that looked easy. But I was nervous (2) and added too much salt. It was undrinkable, (3) so we had to eat out. | อาทิตย์ที่แล้วฉันทำอาหารครั้งแรก เป็นซุปไข่ตามสูตรในเน็ต (1) ที่ดูง่าย แต่ฉันตื่นเต้นเกินไป (2) เลยใส่เกลือมากไป ดื่มไม่ได้เลย (3) สุดท้ายต้องออกไปกินข้างนอก | Tuần trước lần đầu tiên tôi nấu ăn: món canh trứng theo công thức trên mạng (1) trông rất dễ. Nhưng tôi căng thẳng quá (2) nên cho nhiều muối. Canh mặn không uống nổi, (3) chúng tôi đành ra ngoài ăn.
 
 ## ord c1
-- 已经 · 飞机 · 起飞了 · 十分钟以前 = 飞机十分钟以前已经起飞了；十分钟以前飞机已经起飞了 | Pesawat sudah lepas landas sepuluh menit lalu. | The plane took off ten minutes ago.
-- 给 · 妈妈 · 我 · 一束花 · 买了 = 我给妈妈买了一束花；妈妈给我买了一束花 | Aku membelikan Ibu seikat bunga. | I bought Mum a bunch of flowers.
+- 已经 · 飞机 · 起飞了 · 十分钟以前 = 飞机十分钟以前已经起飞了；十分钟以前飞机已经起飞了 | Pesawat sudah lepas landas sepuluh menit lalu. | The plane took off ten minutes ago. | เครื่องบินออกไปเมื่อสิบนาทีก่อน | Máy bay cất cánh mười phút trước rồi.
+- 给 · 妈妈 · 我 · 一束花 · 买了 = 我给妈妈买了一束花；妈妈给我买了一束花 | Aku membelikan Ibu seikat bunga. | I bought Mum a bunch of flowers. | ฉันซื้อดอกไม้ให้แม่หนึ่งช่อ | Tôi mua cho mẹ một bó hoa.
 allow: 束
-- 越来越 · 天气 · 冷了 = 天气越来越冷了 | Cuaca makin dingin. | It's getting colder and colder.
-- 比 · 他 · 我 · 两岁 · 大 = 他比我大两岁；我比他大两岁 | Dia dua tahun lebih tua dariku. | He's two years older than me.
-- 被 · 吃完了 · 蛋糕 · 弟弟 = 蛋糕被弟弟吃完了 | Kuenya dihabiskan adik. | My brother ate up the cake.
+- 越来越 · 天气 · 冷了 = 天气越来越冷了 | Cuaca makin dingin. | It's getting colder and colder. | อากาศหนาวขึ้นเรื่อย ๆ | Trời càng ngày càng lạnh.
+- 比 · 他 · 我 · 两岁 · 大 = 他比我大两岁；我比他大两岁 | Dia dua tahun lebih tua dariku. | He's two years older than me. | เขาแก่กว่าฉันสองปี | Anh ấy hơn tôi hai tuổi.
+- 被 · 吃完了 · 蛋糕 · 弟弟 = 蛋糕被弟弟吃完了 | Kuenya dihabiskan adik. | My brother ate up the cake. | น้องชายกินเค้กหมดเลย | Em trai tôi ăn hết cái bánh rồi.
 
 ## es c1
 allow: 题目
@@ -889,7 +889,7 @@ ask: 题目是“我的好朋友”，请写一篇短文。
 word: 认识/帮助/经常
 min: 80
 ex: 我的好朋友叫李明，我们是在大学认识的。他是一个很热情的人，经常帮助别人。有一次我生病了，他每天给我送饭，还帮我复习功课。我们周末经常一起去打篮球、看电影。毕业以后，虽然我们在不同的城市工作，但是还经常打电话聊天儿。我觉得有这样的朋友，我很高兴。
-tr: Tulislah karangan pendek berjudul “Sahabatku”. | Write a short essay titled “My good friend”.
+tr: Tulislah karangan pendek berjudul “Sahabatku”. | Write a short essay titled “My good friend”. | เขียนเรียงความสั้น ๆ หัวข้อ “เพื่อนสนิทของฉัน” | Viết một bài văn ngắn với đề “Người bạn tốt của tôi”.
 
 # Paper D
 
@@ -897,85 +897,85 @@ tr: Tulislah karangan pendek berjudul “Sahabatku”. | Write a short essay tit
 say: 女：这个周末你去哪儿玩儿了？/男：哪儿也没去，在家打扫了两天房间。/问：男的周末做什么了？
 opt: 把家里收拾了/出去旅游了/去朋友家了/去公司加班
 ans: A
-tr: Akhir pekan ini kamu main ke mana? — Tak ke mana-mana, dua hari membersihkan rumah. Apa yang dilakukan si laki-laki? | Where did you go this weekend? — Nowhere; I spent two days cleaning. What did the man do at the weekend?
+tr: Akhir pekan ini kamu main ke mana? — Tak ke mana-mana, dua hari membersihkan rumah. Apa yang dilakukan si laki-laki? | Where did you go this weekend? — Nowhere; I spent two days cleaning. What did the man do at the weekend? | เสาร์อาทิตย์ไปไหนมา — ไม่ได้ไปไหน เก็บกวาดบ้านสองวันเต็ม สุดสัปดาห์ผู้ชายทำอะไร | Cuối tuần bạn đi đâu? — Không đi đâu cả, tôi dọn nhà suốt hai ngày. Cuối tuần người nam làm gì?
 
 ## dq d2
 say: 男：请问，去火车站坐几路车？/女：坐十五路，在前面那个路口上车，大概二十分钟就到。/问：男的想去哪儿？
 opt: 机场/火车站/医院/学校
 ans: B
-tr: Permisi, ke stasiun kereta naik bus nomor berapa? — Nomor 15, naik di persimpangan depan, sekitar dua puluh menit. Ke mana si laki-laki? | Excuse me, which bus goes to the railway station? — The 15, from the junction ahead; about twenty minutes. Where does the man want to go?
+tr: Permisi, ke stasiun kereta naik bus nomor berapa? — Nomor 15, naik di persimpangan depan, sekitar dua puluh menit. Ke mana si laki-laki? | Excuse me, which bus goes to the railway station? — The 15, from the junction ahead; about twenty minutes. Where does the man want to go? | ขอถามหน่อย ไปสถานีรถไฟนั่งรถเมล์สายอะไร — สาย 15 ขึ้นที่แยกข้างหน้า ราวยี่สิบนาทีก็ถึง ผู้ชายอยากไปที่ไหน | Cho tôi hỏi, đi ga tàu thì đi xe buýt số mấy? — Số 15, lên ở ngã tư phía trước, khoảng hai mươi phút. Người nam muốn đi đâu?
 
 ## dq d3
 say: 女：你看起来很累，昨晚没睡好吗？/男：楼上邻居家的孩子一直哭，我两点才睡着。/问：男的为什么没睡好？
 opt: 楼上孩子哭/工作太多了/自己生病了/喝了很多咖啡
 ans: A
-tr: Kamu terlihat lelah, semalam kurang tidur? — Anak tetangga atas menangis terus, aku baru tertidur jam dua. Kenapa si laki-laki kurang tidur? | You look tired — bad night? — The neighbours' baby upstairs kept crying; I didn't fall asleep till two. Why didn't the man sleep well?
+tr: Kamu terlihat lelah, semalam kurang tidur? — Anak tetangga atas menangis terus, aku baru tertidur jam dua. Kenapa si laki-laki kurang tidur? | You look tired — bad night? — The neighbours' baby upstairs kept crying; I didn't fall asleep till two. Why didn't the man sleep well? | ดูคุณไม่ค่อยสดชื่น นอนไม่หลับเหรอ — ลูกเพื่อนบ้านข้างบนร้องไห้ตลอด ผมหลับตอนตีสอง ทำไมผู้ชายนอนไม่หลับ | Trông bạn mệt mỏi, tối qua ngủ không ngon à? — Em bé nhà tầng trên khóc suốt, hai giờ tôi mới ngủ được. Vì sao người nam ngủ không ngon?
 
 ## dq d4
 say: 男：这次考试你考得怎么样？/女：比上次好多了，阅读部分几乎全对。/问：女的哪部分考得好？
 opt: 听力/阅读/语法/口语
 ans: B
-tr: Ujian kali ini bagaimana? — Jauh lebih baik dari sebelumnya, bagian membaca hampir benar semua. Bagian mana yang bagus? | How did the exam go? — Much better than last time; I got almost all the reading right. Which part did the woman do well in?
+tr: Ujian kali ini bagaimana? — Jauh lebih baik dari sebelumnya, bagian membaca hampir benar semua. Bagian mana yang bagus? | How did the exam go? — Much better than last time; I got almost all the reading right. Which part did the woman do well in? | สอบเป็นอย่างไรบ้าง — ดีกว่าครั้งก่อนมาก พาร์ตอ่านแทบถูกหมด ผู้หญิงทำพาร์ตไหนได้ดี | Bạn thi thế nào? — Tốt hơn lần trước nhiều, phần đọc gần như đúng hết. Người nữ làm tốt phần nào?
 
 ## dq d5
 say: 女：你喝咖啡要加糖吗？/男：不用了，医生让我少吃甜的。/问：男的为什么不加糖？
 opt: 要少吃甜的/不爱吃甜的/咖啡太甜了/家里没糖了
 ans: A
-tr: Kopimu mau pakai gula? — Tidak usah, aku sedang diet, tak makan manis. Kenapa ia tak pakai gula? | Sugar in your coffee? — No thanks; I'm dieting and avoiding sweet things. Why doesn't the man take sugar?
+tr: Kopimu mau pakai gula? — Tidak usah, aku sedang diet, tak makan manis. Kenapa ia tak pakai gula? | Sugar in your coffee? — No thanks; I'm dieting and avoiding sweet things. Why doesn't the man take sugar? | กาแฟใส่น้ำตาลไหม — ไม่ครับ ผมลดน้ำหนักอยู่ งดของหวาน ทำไมผู้ชายไม่ใส่น้ำตาล | Cà phê cho đường không? — Không, cảm ơn, tôi đang giảm cân, không ăn đồ ngọt. Vì sao người nam không cho đường?
 
 ## dq d6
 say: 男：你们公司的年轻人多吗？/女：挺多的，大部分是二十多岁，我已经是比较大的了。/问：女的公司的人大部分多大？
 opt: 二十多岁/三十多岁/四十多岁/五十多岁
 ans: A
-tr: Di kantormu banyak anak muda? — Cukup banyak, kebanyakan umur dua puluhan, aku termasuk yang tua. Berapa umur kebanyakan orang di kantornya? | Are there many young people at your company? — Lots; most are in their twenties, so I'm one of the older ones. How old are most people there?
+tr: Di kantormu banyak anak muda? — Cukup banyak, kebanyakan umur dua puluhan, aku termasuk yang tua. Berapa umur kebanyakan orang di kantornya? | Are there many young people at your company? — Lots; most are in their twenties, so I'm one of the older ones. How old are most people there? | บริษัทคุณคนหนุ่มสาวเยอะไหม — เยอะมาก ส่วนใหญ่อายุยี่สิบกว่า ฉันถือว่าแก่แล้ว คนส่วนใหญ่ในบริษัทอายุเท่าไร | Công ty bạn có nhiều người trẻ không? — Nhiều lắm, phần lớn hai mấy tuổi, tôi thuộc loại lớn tuổi rồi. Phần lớn nhân viên bao nhiêu tuổi?
 
 ## dq d7
 say: 女：这本书我找了好几个书店都没买到。/男：你可以在网上看看，网上的书一般比较全。/问：男的建议女的怎么做？
 opt: 上网找一找/去图书馆借/再去书店看/找朋友借书
 ans: A
-tr: Buku ini sudah kucari di beberapa toko buku tapi tak dapat. — Coba cari di internet, biasanya lebih lengkap. Apa saran si laki-laki? | I've tried several bookshops and can't get this book. — Look online; they usually have everything. What does the man suggest?
+tr: Buku ini sudah kucari di beberapa toko buku tapi tak dapat. — Coba cari di internet, biasanya lebih lengkap. Apa saran si laki-laki? | I've tried several bookshops and can't get this book. — Look online; they usually have everything. What does the man suggest? | ฉันไปมาหลายร้านแล้วก็หาหนังสือเล่มนี้ไม่ได้ — ลองดูในเน็ตสิ ปกติมีทุกอย่าง ผู้ชายแนะนำอะไร | Tôi đi mấy hiệu sách mà không mua được quyển này. — Lên mạng xem đi, trên đó thường có đủ. Người nam gợi ý gì?
 
 ## dq d8
 say: 男：明天的会改在几点了？/女：从上午十点改到了下午两点，地点没变。/问：会议现在几点开？
 opt: 上午十点/中午十二点/下午两点/下午四点
 ans: C
-tr: Rapat besok dipindah ke jam berapa? — Dari jam sepuluh pagi ke jam dua siang, tempatnya sama. Jam berapa rapatnya sekarang? | What time is tomorrow's meeting now? — Moved from 10 a.m. to 2 p.m., same place. When is the meeting now?
+tr: Rapat besok dipindah ke jam berapa? — Dari jam sepuluh pagi ke jam dua siang, tempatnya sama. Jam berapa rapatnya sekarang? | What time is tomorrow's meeting now? — Moved from 10 a.m. to 2 p.m., same place. When is the meeting now? | ประชุมพรุ่งนี้เปลี่ยนเป็นกี่โมง — จากสิบโมงเช้าเป็นบ่ายสองโมง ที่เดิม ตอนนี้ประชุมกี่โมง | Cuộc họp ngày mai đổi sang mấy giờ? — Từ 10 giờ sáng sang 2 giờ chiều, vẫn chỗ cũ. Bây giờ cuộc họp lúc mấy giờ?
 
 ## dq d9
 say: 女：你的汉语说得这么好，在中国住了很久吧？/男：没有，我从来没去过中国，都是在我们国家学的。/问：关于男的，可以知道什么？
 opt: 在自己国家学的/在中国住了很久/他是中国人/刚开始学汉语
 ans: A
-tr: Mandarinmu bagus sekali, lama tinggal di Tiongkok, ya? — Tidak, aku belum pernah ke Tiongkok, semuanya belajar di negaraku. Apa yang diketahui tentang si laki-laki? | Your Chinese is so good — you must have lived in China a long time? — No, I've never been; I learned it all at home. What do we know about the man?
+tr: Mandarinmu bagus sekali, lama tinggal di Tiongkok, ya? — Tidak, aku belum pernah ke Tiongkok, semuanya belajar di negaraku. Apa yang diketahui tentang si laki-laki? | Your Chinese is so good — you must have lived in China a long time? — No, I've never been; I learned it all at home. What do we know about the man? | คุณพูดภาษาจีนเก่งขนาดนี้ คงอยู่จีนมานาน — เปล่าครับ ไม่เคยไปเลย เรียนที่บ้านเกิดล้วน ๆ เรารู้อะไรเกี่ยวกับผู้ชาย | Tiếng Trung của bạn tốt thế, chắc sống ở Trung Quốc lâu lắm rồi? — Không, tôi chưa đến bao giờ, toàn học ở nước tôi. Ta biết gì về người nam?
 
 ## dq d10
 say: 男：你家的小狗真聪明，它会做什么？/女：它会自己开门，还会帮我拿报纸。/问：女的家的小狗会做什么？
 opt: 帮她拿东西/会跟着唱歌/会帮着做饭/会接打电话
 ans: A
-tr: Anjingmu pintar sekali, bisa apa saja? — Bisa membuka pintu sendiri dan membantu mengambil koran. Apa yang bisa dilakukan anjingnya? | Your dog's so clever — what can it do? — It opens doors by itself and fetches my newspaper. What can the dog do?
+tr: Anjingmu pintar sekali, bisa apa saja? — Bisa membuka pintu sendiri dan membantu mengambil koran. Apa yang bisa dilakukan anjingnya? | Your dog's so clever — what can it do? — It opens doors by itself and fetches my newspaper. What can the dog do? | หมาคุณฉลาดจัง ทำอะไรได้บ้าง — เปิดประตูเองได้ แถมคาบหนังสือพิมพ์มาให้ฉันด้วย หมาทำอะไรได้ | Con chó của bạn thông minh quá, nó biết làm gì? — Nó tự mở cửa được, còn mang báo cho tôi. Con chó biết làm gì?
 
 ## dq d11
 say: 女：你在找什么呢？/男：我的眼镜，刚才还在桌子上。/女：不是在你头上吗？/问：男的眼镜在哪儿？
 opt: 桌子上/他头上/包里/床上
 ans: B
-tr: Kamu cari apa? — Kacamataku, tadi di atas meja. — Bukankah di atas kepalamu? Di mana kacamatanya? | What are you looking for? — My glasses; they were on the table. — Aren't they on your head? Where are the man's glasses?
+tr: Kamu cari apa? — Kacamataku, tadi di atas meja. — Bukankah di atas kepalamu? Di mana kacamatanya? | What are you looking for? — My glasses; they were on the table. — Aren't they on your head? Where are the man's glasses? | หาอะไรอยู่ — แว่นตา เมื่อกี้ยังอยู่บนโต๊ะ — ไม่ได้อยู่บนหัวคุณเหรอ แว่นตาของผู้ชายอยู่ที่ไหน | Anh tìm gì thế? — Tìm kính, vừa nãy còn ở trên bàn. — Chẳng phải ở trên đầu anh à? Kính của người nam ở đâu?
 
 ## dq d12
 say: 男：这个房间每个月多少钱？/女：两千五，水电费也在里面，不过要先交三个月的。/问：关于这个房间，可以知道什么？
 opt: 不用另交水电费/水电费另外交/每个月交一次/价格很便宜
 ans: A
-tr: Kamar ini berapa per bulan? — Dua ribu lima ratus, termasuk air dan listrik, tapi harus bayar tiga bulan di muka. Apa yang diketahui tentang kamarnya? | How much is this room a month? — 2,500 including water and electricity, three months in advance. What do we know about the room?
+tr: Kamar ini berapa per bulan? — Dua ribu lima ratus, termasuk air dan listrik, tapi harus bayar tiga bulan di muka. Apa yang diketahui tentang kamarnya? | How much is this room a month? — 2,500 including water and electricity, three months in advance. What do we know about the room? | ห้องนี้เดือนละเท่าไร — 2,500 รวมค่าน้ำค่าไฟ จ่ายล่วงหน้าสามเดือน เรารู้อะไรเกี่ยวกับห้องนี้ | Phòng này bao nhiêu tiền một tháng? — 2.500 gồm cả điện nước, trả trước ba tháng. Ta biết gì về căn phòng?
 
 ## dq d13
 say: 女：你怎么不坐电梯？/男：电梯坏了，正在修，我只好走上来。/问：男的为什么走楼梯？
 opt: 电梯在修理/想锻炼身体/电梯人太多/他住在二楼
 ans: A
-tr: Kenapa tidak naik lift? — Lift rusak, sedang diperbaiki, terpaksa naik tangga. Kenapa ia naik tangga? | Why didn't you take the lift? — It's broken and being repaired, so I walked up. Why did the man take the stairs?
+tr: Kenapa tidak naik lift? — Lift rusak, sedang diperbaiki, terpaksa naik tangga. Kenapa ia naik tangga? | Why didn't you take the lift? — It's broken and being repaired, so I walked up. Why did the man take the stairs? | ทำไมไม่ขึ้นลิฟต์ — ลิฟต์เสีย กำลังซ่อมอยู่ ผมเลยเดินขึ้นมา ทำไมผู้ชายเดินบันได | Sao bạn không đi thang máy? — Thang máy hỏng, đang sửa, nên tôi đi bộ lên. Vì sao người nam đi cầu thang bộ?
 
 ## dq d14
 say: 男：听说你要去国外读书了？/女：是的，下个月走，学两年经济。/问：女的去国外做什么？
 opt: 工作/读书/旅游/看朋友
 ans: B
-tr: Katanya kamu mau kuliah ke luar negeri? — Iya, bulan depan berangkat, dua tahun belajar ekonomi. Untuk apa ia ke luar negeri? | I hear you're going abroad to study? — Yes, next month; two years of economics. Why is the woman going abroad?
+tr: Katanya kamu mau kuliah ke luar negeri? — Iya, bulan depan berangkat, dua tahun belajar ekonomi. Untuk apa ia ke luar negeri? | I hear you're going abroad to study? — Yes, next month; two years of economics. Why is the woman going abroad? | ได้ยินว่าคุณจะไปเรียนต่างประเทศ — ใช่ เดือนหน้า เรียนเศรษฐศาสตร์สองปี ผู้หญิงไปต่างประเทศทำอะไร | Nghe nói bạn sắp ra nước ngoài học? — Ừ, tháng sau, học kinh tế hai năm. Người nữ ra nước ngoài làm gì?
 
 ## mq d1
 say: 男：您好，我想办一张健身卡。/女：好的，我们有月卡和年卡，月卡三百，年卡两千八。/男：年卡是不是更划算？/女：对，每个月比月卡便宜不少。而且年卡还送十次游泳课。/男：那我办一张年卡吧。
@@ -989,7 +989,7 @@ ans: B
 ask: 办年卡还送什么？
 opt: 一双运动鞋/十次游泳课/一个月时间/一条毛巾
 ans: B
-tr: Ia ingin membuat kartu gym: bulanan 300, tahunan 2.800; tahunan lebih hemat dan dapat sepuluh kelas renang. Ia memilih tahunan. | He wants a gym membership: 300 a month or 2,800 a year; the annual one is better value and includes ten swimming lessons. He takes it.
+tr: Ia ingin membuat kartu gym: bulanan 300, tahunan 2.800; tahunan lebih hemat dan dapat sepuluh kelas renang. Ia memilih tahunan. | He wants a gym membership: 300 a month or 2,800 a year; the annual one is better value and includes ten swimming lessons. He takes it. | เขาอยากสมัครฟิตเนส รายเดือน 300 รายปี 2,800 รายปีคุ้มกว่าและแถมเรียนว่ายน้ำสิบครั้ง เขาเลือกรายปี | Anh muốn làm thẻ phòng gym: 300 một tháng hoặc 2.800 một năm; thẻ năm lợi hơn, lại tặng mười buổi học bơi. Anh lấy thẻ năm.
 
 ## mq d2
 say: 很多人在早上起床以后第一件事就是看手机，看看有没有新消息。但是有研究说，这个习惯不太好。因为人刚起床的时候，还没有完全醒过来，马上看手机，会让人一整天都觉得很累。研究人员建议，起床以后先喝一杯水，做几分钟简单的运动，再看手机。
@@ -1003,7 +1003,7 @@ ans: A
 ask: 研究人员建议起床以后先做什么？
 opt: 先喝水、动一动/先看看手机/先洗一个澡/先看看电视
 ans: A
-tr: Banyak orang begitu bangun langsung melihat ponsel. Riset menyebut kebiasaan ini kurang baik: otak belum sepenuhnya bangun, sehingga seharian terasa lelah. Sarannya minum segelas air dan berolahraga ringan dulu. | Many people check their phones first thing. Research says the brain isn't fully awake yet, so it leaves you tired all day. Drink some water and do a few minutes' exercise first.
+tr: Banyak orang begitu bangun langsung melihat ponsel. Riset menyebut kebiasaan ini kurang baik: otak belum sepenuhnya bangun, sehingga seharian terasa lelah. Sarannya minum segelas air dan berolahraga ringan dulu. | Many people check their phones first thing. Research says the brain isn't fully awake yet, so it leaves you tired all day. Drink some water and do a few minutes' exercise first. | หลายคนตื่นมาก็ดูโทรศัพท์เลย งานวิจัยบอกว่าตอนนั้นสมองยังไม่ตื่นเต็มที่ จึงทำให้เพลียทั้งวัน ควรดื่มน้ำสักแก้วและขยับร่างกายสักสองสามนาทีก่อน | Nhiều người vừa dậy đã xem điện thoại. Nghiên cứu cho thấy lúc đó não chưa tỉnh hẳn, làm vậy cả ngày sẽ mệt. Hãy uống cốc nước, vận động vài phút trước đã.
 
 ## mq d3
 say: 女：喂，是王经理吗？我是小李。/男：小李啊，什么事？/女：我的车在路上坏了，可能要晚一个小时到公司。/男：没关系，你注意安全。上午十点的会议我帮你推迟到十一点。/女：太感谢您了！
@@ -1017,7 +1017,7 @@ ans: C
 ask: 男的帮女的做了什么？
 opt: 会改到十一点/开车去接她/帮她去修车/帮她请了假
 ans: A
-tr: Xiao Li menelepon Manajer Wang: mobilnya mogok, mungkin telat sejam. Manajer menyuruhnya hati-hati dan menunda rapat jam sepuluh ke jam sebelas. | Xiao Li phones Manager Wang: her car has broken down and she'll be an hour late. He tells her to be careful and moves the ten o'clock meeting to eleven.
+tr: Xiao Li menelepon Manajer Wang: mobilnya mogok, mungkin telat sejam. Manajer menyuruhnya hati-hati dan menunda rapat jam sepuluh ke jam sebelas. | Xiao Li phones Manager Wang: her car has broken down and she'll be an hour late. He tells her to be careful and moves the ten o'clock meeting to eleven. | เสี่ยวหลี่โทรหาผู้จัดการหวังว่ารถเสียกลางทาง จะถึงช้าหนึ่งชั่วโมง เขาบอกให้ระวังตัว และเลื่อนประชุมจากสิบโมงเป็นสิบเอ็ดโมง | Tiểu Lý gọi cho giám đốc Vương: xe cô hỏng giữa đường, sẽ đến muộn một tiếng. Anh dặn cô cẩn thận và dời cuộc họp từ mười giờ sang mười một giờ.
 
 ## mq d4
 say: 我叫大卫，来中国已经三年了。刚来的时候，我一句汉语也不会说，连买东西都很困难。后来我每天上课，还交了很多中国朋友，经常跟他们一起吃饭、聊天儿。现在我不但能用汉语跟别人交流，还在一家中国公司当翻译。
@@ -1030,7 +1030,7 @@ ans: A
 ask: 大卫现在做什么工作？
 opt: 帮公司翻译/当汉语老师/开出租车/在医院工作
 ans: A
-tr: David sudah tiga tahun di Tiongkok. Awalnya tak bisa sepatah kata pun, belanja pun sulit. Lalu ia rajin kuliah dan berteman dengan orang Tiongkok; kini ia bekerja sebagai penerjemah di perusahaan Tiongkok. | David has been in China three years. At first he couldn't say a word; then he studied every day and made Chinese friends. Now he works as an interpreter for a Chinese company.
+tr: David sudah tiga tahun di Tiongkok. Awalnya tak bisa sepatah kata pun, belanja pun sulit. Lalu ia rajin kuliah dan berteman dengan orang Tiongkok; kini ia bekerja sebagai penerjemah di perusahaan Tiongkok. | David has been in China three years. At first he couldn't say a word; then he studied every day and made Chinese friends. Now he works as an interpreter for a Chinese company. | เดวิดอยู่จีนมาสามปี ตอนมาใหม่ ๆ พูดไม่ได้สักคำ เขาเรียนทุกวันและคบเพื่อนคนจีน ตอนนี้เป็นล่ามให้บริษัทจีน | David ở Trung Quốc ba năm rồi. Lúc đầu anh không nói được câu nào; sau đó ngày nào anh cũng học và kết bạn với người Trung Quốc. Giờ anh làm phiên dịch cho một công ty Trung Quốc.
 
 ## mq d5
 say: 男：这件衣服我能试一下吗？/女：当然可以，试衣间在那边。/男：有点儿小，有大一号的吗？/女：有，不过只有黑色的了。/男：黑色也行，我就要这件吧。
@@ -1044,7 +1044,7 @@ ans: B
 ask: 男的最后怎么做？
 opt: 买了黑色的/这件不买了/去别的店看/明天再来买
 ans: A
-tr: Pembeli mencoba baju, agak kecil; ukuran lebih besar hanya ada hitam, dan ia membelinya. | A customer tries a top; it's a bit small and the next size is only in black, which he takes.
+tr: Pembeli mencoba baju, agak kecil; ukuran lebih besar hanya ada hitam, dan ia membelinya. | A customer tries a top; it's a bit small and the next size is only in black, which he takes. | ลูกค้าลองเสื้อแล้วเล็กไปหน่อย ไซซ์ถัดไปเหลือแต่สีดำ เขาก็เอา | Một khách thử áo thấy hơi nhỏ, cỡ to hơn chỉ còn màu đen, anh lấy cái đó.
 
 ## mq d6
 say: 今天给大家介绍一下我们城市的天气。我们这儿四季分明，春天和秋天最舒服，不冷也不热。夏天比较热，最高能到三十五度，而且常常下雨。冬天很冷，有时候会下雪。所以，如果你想来旅游，最好春天或者秋天来。
@@ -1058,23 +1058,23 @@ ans: A
 ask: 说话人建议什么时候来旅游？
 opt: 夏天/冬天/春天或者秋天/什么时候都行
 ans: C
-tr: Kota ini punya empat musim jelas: musim semi dan gugur paling nyaman; musim panas panas sampai 35 derajat dan sering hujan; musim dingin dingin, kadang bersalju. Sebaiknya berwisata di musim semi atau gugur. | Our city has four clear seasons: spring and autumn are most pleasant; summer is hot (up to 35°) and rainy; winter is cold with some snow. Visit in spring or autumn.
+tr: Kota ini punya empat musim jelas: musim semi dan gugur paling nyaman; musim panas panas sampai 35 derajat dan sering hujan; musim dingin dingin, kadang bersalju. Sebaiknya berwisata di musim semi atau gugur. | Our city has four clear seasons: spring and autumn are most pleasant; summer is hot (up to 35°) and rainy; winter is cold with some snow. Visit in spring or autumn. | เมืองเรามีสี่ฤดูชัดเจน ฤดูใบไม้ผลิกับใบไม้ร่วงสบายที่สุด ฤดูร้อนร้อนถึง 35 องศาและฝนเยอะ ฤดูหนาวหนาวและมีหิมะบ้าง ถ้าจะมาเที่ยวควรมาฤดูใบไม้ผลิหรือใบไม้ร่วง | Thành phố chúng tôi có bốn mùa rõ rệt: xuân và thu dễ chịu nhất; hè nóng tới 35 độ, mưa nhiều; đông lạnh, có chút tuyết. Nên đến chơi vào mùa xuân hoặc mùa thu.
 
 ## gap d1
 opt: A=参观/B=表示/C=回忆/D=好处/E=重新/F=提供
-- 这家酒店为客人（ ）免费的早餐。 = F | Hotel ini menyediakan sarapan gratis bagi tamu. | This hotel provides guests with free breakfast.
-- 这篇文章写得不好，你（ ）写一遍吧。 = E | Tulisan ini kurang bagus, tulis ulang saja. | This essay isn't good; rewrite it.
-- 明天我们去（ ）长城。 = A | Besok kita mengunjungi Tembok Besar. | Tomorrow we're visiting the Great Wall.
-- 每天早上跑步对身体有很多（ ）。 = D | Lari pagi tiap hari banyak manfaatnya. | Running every morning does your body a lot of good.
-- 他点点头，（ ）同意。 = B | Ia mengangguk, menyatakan setuju. | He nodded to show he agreed.
+- 这家酒店为客人（ ）免费的早餐。 = F | Hotel ini menyediakan sarapan gratis bagi tamu. | This hotel provides guests with free breakfast. | โรงแรมนี้มีอาหารเช้าฟรีให้แขก | Khách sạn này phục vụ khách bữa sáng miễn phí.
+- 这篇文章写得不好，你（ ）写一遍吧。 = E | Tulisan ini kurang bagus, tulis ulang saja. | This essay isn't good; rewrite it. | เรียงความนี้เขียนไม่ดี เขียนใหม่เถอะ | Bài văn này viết chưa tốt, viết lại đi.
+- 明天我们去（ ）长城。 = A | Besok kita mengunjungi Tembok Besar. | Tomorrow we're visiting the Great Wall. | พรุ่งนี้เราจะไปเที่ยวชมกำแพงเมืองจีน | Ngày mai chúng tôi đi thăm Trường Thành.
+- 每天早上跑步对身体有很多（ ）。 = D | Lari pagi tiap hari banyak manfaatnya. | Running every morning does your body a lot of good. | วิ่งทุกเช้ามีประโยชน์ต่อร่างกายมาก | Sáng nào cũng chạy bộ rất có lợi cho sức khỏe.
+- 他点点头，（ ）同意。 = B | Ia mengangguk, menyatakan setuju. | He nodded to show he agreed. | เขาพยักหน้าแสดงว่าเห็นด้วย | Anh ấy gật đầu tỏ ý đồng ý.
 
 ## gap d2
 opt: A=偶尔/B=干净/C=大概/D=一切/E=顺利/F=刚刚
-- 他（ ）出去了，你过五分钟再打电话吧。 = F | Ia baru saja keluar, telepon lagi lima menit lagi. | He's just gone out; call back in five minutes.
-- 从这儿到机场（ ）要一个小时。 = C | Dari sini ke bandara kira-kira sejam. | It's about an hour from here to the airport.
-- 我平时不喝酒，只是（ ）喝一点儿。 = A | Aku biasanya tidak minum, hanya sesekali sedikit. | I don't usually drink, just a little now and then.
-- 祝你考试（ ）！ = E | Semoga ujianmu lancar! | Good luck in your exam!
-- 房间打扫得很（ ）。 = B | Kamarnya dibersihkan dengan rapi. | The room has been cleaned spotless.
+- 他（ ）出去了，你过五分钟再打电话吧。 = F | Ia baru saja keluar, telepon lagi lima menit lagi. | He's just gone out; call back in five minutes. | เขาเพิ่งออกไป อีกห้านาทีโทรมาใหม่นะ | Anh ấy vừa ra ngoài, năm phút nữa bạn gọi lại nhé.
+- 从这儿到机场（ ）要一个小时。 = C | Dari sini ke bandara kira-kira sejam. | It's about an hour from here to the airport. | จากที่นี่ไปสนามบินใช้เวลาราวหนึ่งชั่วโมง | Từ đây ra sân bay mất khoảng một tiếng.
+- 我平时不喝酒，只是（ ）喝一点儿。 = A | Aku biasanya tidak minum, hanya sesekali sedikit. | I don't usually drink, just a little now and then. | ปกติฉันไม่ดื่มเหล้า นาน ๆ ทีถึงดื่มนิดหน่อย | Bình thường tôi không uống rượu, thỉnh thoảng mới uống một chút.
+- 祝你考试（ ）！ = E | Semoga ujianmu lancar! | Good luck in your exam! | ขอให้คุณสอบได้คะแนนดีนะ | Chúc bạn thi tốt!
+- 房间打扫得很（ ）。 = B | Kamarnya dibersihkan dengan rapi. | The room has been cleaned spotless. | ห้องเก็บกวาดจนสะอาดเอี่ยม | Căn phòng được dọn sạch sẽ.
 
 ## rq d1
 text: 小张很喜欢旅游，每年都要出去两三次。他旅游的时候不喜欢跟团，而是自己安排路线。他说，自己安排虽然麻烦一点儿，但是想去哪儿就去哪儿，想在哪儿多待几天都可以。每次旅游回来，他都会把照片和经历写在网上，很多人都喜欢看。他还说，旅游最重要的不是看到了多少地方，而是认识了很多有意思的人。
@@ -1088,7 +1088,7 @@ ans: A
 ask: ★小张旅游回来会做什么？
 opt: 写到网上让人看/马上去上班/给朋友们送礼物/休息一个星期
 ans: A
-tr: Xiao Zhang suka berwisata dua tiga kali setahun, tak suka ikut rombongan, menyusun rute sendiri. Lebih repot tapi lebih bebas. Sepulangnya ia menulis foto dan pengalamannya di internet, banyak yang suka membaca. Katanya juga, hasil terbesar jalan-jalan bukan berapa banyak tempat yang dilihat, tapi banyak orang menarik yang dikenal. | Xiao Zhang travels two or three times a year and plans his own route rather than joining tours: more hassle but more freedom. Afterwards he posts his photos and stories online, which many people enjoy. He says the best thing about travel isn't how many places you see but the interesting people you meet.
+tr: Xiao Zhang suka berwisata dua tiga kali setahun, tak suka ikut rombongan, menyusun rute sendiri. Lebih repot tapi lebih bebas. Sepulangnya ia menulis foto dan pengalamannya di internet, banyak yang suka membaca. Katanya juga, hasil terbesar jalan-jalan bukan berapa banyak tempat yang dilihat, tapi banyak orang menarik yang dikenal. | Xiao Zhang travels two or three times a year and plans his own route rather than joining tours: more hassle but more freedom. Afterwards he posts his photos and stories online, which many people enjoy. He says the best thing about travel isn't how many places you see but the interesting people you meet. | เสี่ยวจางเที่ยวปีละสองสามครั้ง วางแผนเส้นทางเอง ไม่ไปกับทัวร์ ยุ่งยากกว่าแต่อิสระกว่า กลับมาก็ลงรูปและเรื่องเล่าในเน็ต มีคนชอบเยอะ เขาบอกว่าสิ่งที่ดีที่สุดของการเที่ยวไม่ใช่ไปได้กี่ที่ แต่คือได้เจอคนน่าสนใจ | Mỗi năm Tiểu Trương đi du lịch hai ba lần, tự lên lịch trình chứ không theo đoàn: phiền hơn nhưng tự do hơn. Về nhà anh đăng ảnh và chuyện đi đường lên mạng, nhiều người thích. Anh nói điều hay nhất của du lịch không phải là đi được bao nhiêu nơi mà là gặp những người thú vị.
 
 ## rq d2
 text: 很多家长担心孩子玩儿手机的时间太长。我的办法是和孩子一起定一个规定：每天写完作业以后，可以玩儿半个小时手机；周末可以玩儿一个小时。如果遵守规定，周末就带他去公园玩儿。现在孩子已经养成了习惯，不需要我每天提醒了。我觉得，规定最好由家长和孩子一起商量着定，这样孩子才愿意遵守。
@@ -1102,7 +1102,7 @@ ans: B
 ask: ★现在孩子怎么样？
 opt: 每天都要人提醒/已经习惯了/不玩儿手机了/不写作业
 ans: B
-tr: Banyak orang tua khawatir anaknya terlalu lama main ponsel. Caraku membuat aturan bersama anak: setelah PR boleh setengah jam, akhir pekan sejam; kalau patuh, akhir pekan diajak ke taman. Kini sudah jadi kebiasaan. Menurutku aturan sebaiknya dibuat orang tua bersama anak, supaya anak mau menaatinya. | Many parents worry about screen time. My solution: a rule agreed with my child — half an hour after homework, an hour at weekends, and a trip to the park for keeping to it. It's now a habit. I think the rules are best agreed by parent and child together, so the child is willing to keep them.
+tr: Banyak orang tua khawatir anaknya terlalu lama main ponsel. Caraku membuat aturan bersama anak: setelah PR boleh setengah jam, akhir pekan sejam; kalau patuh, akhir pekan diajak ke taman. Kini sudah jadi kebiasaan. Menurutku aturan sebaiknya dibuat orang tua bersama anak, supaya anak mau menaatinya. | Many parents worry about screen time. My solution: a rule agreed with my child — half an hour after homework, an hour at weekends, and a trip to the park for keeping to it. It's now a habit. I think the rules are best agreed by parent and child together, so the child is willing to keep them. | พ่อแม่หลายคนกังวลเรื่องลูกเล่นโทรศัพท์ วิธีของฉันคือตกลงกติกากับลูก ทำการบ้านเสร็จเล่นได้ครึ่งชั่วโมง เสาร์อาทิตย์หนึ่งชั่วโมง ทำได้ก็พาไปเที่ยวสวน ตอนนี้กลายเป็นนิสัยแล้ว ฉันคิดว่ากติกาควรตั้งด้วยกัน ลูกถึงจะเต็มใจทำตาม | Nhiều phụ huynh lo con dùng điện thoại nhiều. Cách của tôi là thống nhất quy định với con: làm xong bài được chơi nửa tiếng, cuối tuần một tiếng, làm đúng thì được đi công viên. Giờ đã thành thói quen. Tôi nghĩ quy định nên do bố mẹ và con cùng đặt ra, như thế con mới vui vẻ làm theo.
 
 ## rq d3
 text: 我们小区有一个小花园，以前没人管，到处都是垃圾。去年，几个退休的老人自己来打扫，还种了很多花。后来，越来越多的邻居也加入了进来。现在，小花园变得特别漂亮，变成了大家散步、聊天儿的好地方。每到周末，大家还会一起照顾这些花，邻居之间的关系也比以前好多了。小区的其他地方也开始学习这个办法了。
@@ -1116,7 +1116,7 @@ ans: A
 ask: ★现在小花园变成了什么地方？
 opt: 邻居们见面的地方/停车的地方/卖东西的地方/孩子们上课的地方
 ans: A
-tr: Di kompleks kami ada taman kecil yang dulu terbengkalai dan penuh sampah. Tahun lalu beberapa lansia pensiunan mulai membersihkan dan menanam bunga; tetangga lain ikut. Kini taman itu cantik, tempat jalan-jalan dan mengobrol. Setiap akhir pekan semua menyiram bunga bersama, dan hubungan antartetangga jauh lebih baik dari dulu. Bagian lain kompleks juga mulai meniru cara ini. | Our estate's little garden used to be full of rubbish. Last year some retired residents cleaned it up and planted flowers; more neighbours joined in. Now it's a lovely place to walk and chat. At weekends everyone waters the flowers together, and neighbours get on much better than before. Other parts of the estate have started to copy the idea.
+tr: Di kompleks kami ada taman kecil yang dulu terbengkalai dan penuh sampah. Tahun lalu beberapa lansia pensiunan mulai membersihkan dan menanam bunga; tetangga lain ikut. Kini taman itu cantik, tempat jalan-jalan dan mengobrol. Setiap akhir pekan semua menyiram bunga bersama, dan hubungan antartetangga jauh lebih baik dari dulu. Bagian lain kompleks juga mulai meniru cara ini. | Our estate's little garden used to be full of rubbish. Last year some retired residents cleaned it up and planted flowers; more neighbours joined in. Now it's a lovely place to walk and chat. At weekends everyone waters the flowers together, and neighbours get on much better than before. Other parts of the estate have started to copy the idea. | สวนเล็กในหมู่บ้านเราเคยเต็มไปด้วยขยะ ปีที่แล้วผู้สูงอายุที่เกษียณช่วยกันทำความสะอาดและปลูกดอกไม้ แล้วเพื่อนบ้านก็มาช่วยมากขึ้น ตอนนี้เป็นที่เดินเล่นคุยกัน เสาร์อาทิตย์ทุกคนมารดน้ำด้วยกัน สนิทกันกว่าเดิมมาก ส่วนอื่นของหมู่บ้านก็เริ่มทำตาม | Khu vườn nhỏ trong khu nhà tôi trước đây đầy rác. Năm ngoái mấy bác về hưu dọn sạch rồi trồng hoa, hàng xóm tham gia ngày càng đông. Giờ đó là chỗ đẹp để đi dạo, trò chuyện. Cuối tuần mọi người cùng tưới hoa, tình làng nghĩa xóm tốt hơn hẳn. Các khu khác cũng bắt đầu học theo.
 
 ## rq d4
 text: 网上购物越来越方便，但是退货有时候很麻烦。我上个月在网上买了一双鞋，收到以后发现太大了。我联系了商家，他们说可以退，但是运费要我自己付。我觉得这样不对，因为是他们的尺码写错了。最后商家同意了，帮我付了运费。这次经历让我明白，遇到不对的事情，应该礼貌地说出自己的看法。
@@ -1130,7 +1130,7 @@ ans: A
 ask: ★最后运费是谁付的？
 opt: 卖鞋的人/说话人自己/朋友/两个人一起
 ans: A
-tr: Belanja daring praktis, tapi retur kadang repot. Bulan lalu aku membeli sepatu yang ternyata kebesaran. Penjual mau menerima retur tapi ongkos kirim kutanggung; menurutku tak adil karena ukuran mereka yang salah. Akhirnya penjual menanggung ongkosnya. Pengalaman ini membuatku paham: kalau menemui hal yang tidak masuk akal, sampaikan pendapat dengan sopan. | Online shopping is easy but returns can be a pain. The shoes I bought were too big; the seller agreed to a return but wanted me to pay postage, though their sizing was wrong. In the end they paid. It taught me to say politely what I think when something isn't fair.
+tr: Belanja daring praktis, tapi retur kadang repot. Bulan lalu aku membeli sepatu yang ternyata kebesaran. Penjual mau menerima retur tapi ongkos kirim kutanggung; menurutku tak adil karena ukuran mereka yang salah. Akhirnya penjual menanggung ongkosnya. Pengalaman ini membuatku paham: kalau menemui hal yang tidak masuk akal, sampaikan pendapat dengan sopan. | Online shopping is easy but returns can be a pain. The shoes I bought were too big; the seller agreed to a return but wanted me to pay postage, though their sizing was wrong. In the end they paid. It taught me to say politely what I think when something isn't fair. | ซื้อของออนไลน์สะดวก แต่คืนของบางทีก็ยุ่ง รองเท้าที่ฉันซื้อใหญ่ไป ร้านยอมให้คืนแต่ให้ฉันออกค่าส่ง ทั้งที่ร้านบอกไซซ์ผิดเอง สุดท้ายร้านก็ออกให้ ฉันได้เรียนรู้ว่าเมื่อเจอเรื่องไม่ยุติธรรม ควรบอกความคิดของเราอย่างสุภาพ | Mua hàng trên mạng tiện nhưng trả hàng có lúc phiền. Đôi giày tôi mua bị rộng; người bán đồng ý cho trả nhưng bắt tôi chịu phí gửi, dù họ ghi sai cỡ. Cuối cùng họ trả phí. Tôi hiểu ra rằng gặp chuyện không công bằng thì nên lịch sự nói ra suy nghĩ của mình.
 
 ## rq d5
 text: 学习外语的时候，很多人害怕说错，所以不敢开口。其实，说错是学习中很正常的事情。小孩子学说话的时候也经常说错，但是他们不怕，所以学得很快。我们应该像小孩子一样，大胆地说，在错误中提高。另外，多听也很重要。听得多了，说的时候就会更自然。只要坚持下去，你一定会越说越好。
@@ -1144,7 +1144,7 @@ ans: A
 ask: ★作者的意思是：
 opt: 别怕错，多开口说/最好不要说错/外语太难学了/应该每天多写汉字
 ans: A
-tr: Saat belajar bahasa asing banyak yang takut salah sehingga tak berani bicara. Padahal salah itu wajar; anak kecil sering salah tapi tak takut, jadi cepat belajar. Bicaralah dengan berani dan majulah lewat kesalahan. Selain itu, banyak mendengar juga penting; makin banyak mendengar, bicara jadi lebih alami. Asal terus berlatih, bicaramu pasti makin lancar. | Many learners are afraid of mistakes and won't speak. But mistakes are normal: small children make plenty and learn fast because they aren't afraid. Speak boldly and learn from your errors. Listening a lot matters too: the more you hear, the more naturally you speak. Keep going and you'll keep getting better.
+tr: Saat belajar bahasa asing banyak yang takut salah sehingga tak berani bicara. Padahal salah itu wajar; anak kecil sering salah tapi tak takut, jadi cepat belajar. Bicaralah dengan berani dan majulah lewat kesalahan. Selain itu, banyak mendengar juga penting; makin banyak mendengar, bicara jadi lebih alami. Asal terus berlatih, bicaramu pasti makin lancar. | Many learners are afraid of mistakes and won't speak. But mistakes are normal: small children make plenty and learn fast because they aren't afraid. Speak boldly and learn from your errors. Listening a lot matters too: the more you hear, the more naturally you speak. Keep going and you'll keep getting better. | หลายคนเรียนภาษาแล้วกลัวพูดผิดเลยไม่ยอมพูด แต่พูดผิดเป็นเรื่องปกติ เด็ก ๆ พูดผิดบ่อยและเรียนรู้เร็วเพราะไม่กลัว จงกล้าพูดและเรียนจากข้อผิด การฟังเยอะ ๆ ก็สำคัญ ฟังมากก็พูดได้เป็นธรรมชาติขึ้น ทำต่อไปเรื่อย ๆ จะดีขึ้นแน่ | Nhiều người học ngoại ngữ sợ sai nên không chịu nói. Nhưng nói sai là chuyện bình thường: trẻ nhỏ nói sai nhiều mà học nhanh vì chúng không sợ. Hãy mạnh dạn nói và học từ lỗi sai. Nghe nhiều cũng quan trọng: nghe càng nhiều nói càng tự nhiên. Cứ kiên trì, bạn sẽ ngày càng tốt hơn.
 
 ## cz d1
 text: 有一天，我在路上看到一个老人提着很多东西，走得很慢。（1）。我走过去问他住在哪儿，（2）。到了他家门口，老人一定要请我进去喝茶。（3），我只好进去坐了一会儿。原来老人一个人住，孩子们都在外地工作。（4）。
@@ -1161,7 +1161,7 @@ ans: A
 ask: （4）
 opt: 从那以后，我常去看他/后来我再也没见过他/他让我以后别再来了
 ans: A
-tr: Suatu hari kulihat seorang kakek membawa banyak barang, berjalan pelan, (1) tampak lelah. Kudekati dan kutanya rumahnya, (2) lalu kubantu mengantar barangnya. Di depan rumah ia memaksa mengajakku minum teh; (3) ia terlalu ramah, jadi aku masuk sebentar. Ternyata ia tinggal sendirian, anak-anaknya bekerja di luar kota. (4) Sejak itu aku sering menjenguknya. | One day I saw an old man carrying lots of bags, walking slowly, (1) looking tired. I asked where he lived (2) and helped carry his things home. He insisted I come in for tea; (3) he was so warm that I went in for a while. He lived alone, his children working elsewhere. (4) Since then I often visit him.
+tr: Suatu hari kulihat seorang kakek membawa banyak barang, berjalan pelan, (1) tampak lelah. Kudekati dan kutanya rumahnya, (2) lalu kubantu mengantar barangnya. Di depan rumah ia memaksa mengajakku minum teh; (3) ia terlalu ramah, jadi aku masuk sebentar. Ternyata ia tinggal sendirian, anak-anaknya bekerja di luar kota. (4) Sejak itu aku sering menjenguknya. | One day I saw an old man carrying lots of bags, walking slowly, (1) looking tired. I asked where he lived (2) and helped carry his things home. He insisted I come in for tea; (3) he was so warm that I went in for a while. He lived alone, his children working elsewhere. (4) Since then I often visit him. | วันหนึ่งฉันเห็นคุณตาคนหนึ่งหิ้วของเยอะ เดินช้ามาก (1) ดูเหนื่อย ฉันถามว่าบ้านอยู่ที่ไหน (2) แล้วช่วยถือของไปส่ง ท่านชวนเข้าไปดื่มชาให้ได้ (3) ท่านใจดีมาก ฉันเลยเข้าไปนั่งสักพัก ท่านอยู่คนเดียว ลูก ๆ ทำงานต่างเมือง (4) ตั้งแต่นั้นมาฉันก็ไปเยี่ยมท่านบ่อย ๆ | Một hôm tôi thấy một ông cụ xách nhiều đồ, đi rất chậm, (1) trông mệt mỏi. Tôi hỏi nhà ông ở đâu (2) rồi giúp ông mang đồ về. Ông cứ mời tôi vào uống trà; (3) ông nhiệt tình quá nên tôi vào ngồi một lát. Ông sống một mình, con cái đều làm ở nơi khác. (4) Từ đó tôi hay đến thăm ông.
 
 ## cz d2
 text: 现在很多人喜欢用手机拍照。（1），拍完以后就放在手机里，很少再看。我有一个习惯，（2），选出最喜欢的几张打印出来，放在相册里。（3）。
@@ -1175,15 +1175,15 @@ ans: A
 ask: （3）
 opt: 有空就看一看，觉得很幸福/后来我把相册扔了/我觉得打印照片没有意思
 ans: A
-tr: Kini banyak orang memotret dengan ponsel (1) ke mana pun pergi, lalu jarang melihatnya lagi. Kebiasaanku (2) merapikan foto sebulan sekali, mencetak beberapa favorit dan menaruhnya di album; (3) saat senggang membolak-baliknya terasa bahagia. | People snap photos everywhere (1) and rarely look at them again. My habit is (2) to sort them once a month and print my favourites for an album; (3) leafing through it in spare moments makes me happy.
+tr: Kini banyak orang memotret dengan ponsel (1) ke mana pun pergi, lalu jarang melihatnya lagi. Kebiasaanku (2) merapikan foto sebulan sekali, mencetak beberapa favorit dan menaruhnya di album; (3) saat senggang membolak-baliknya terasa bahagia. | People snap photos everywhere (1) and rarely look at them again. My habit is (2) to sort them once a month and print my favourites for an album; (3) leafing through it in spare moments makes me happy. | คนเราถ่ายรูปไปทั่ว (1) แต่แทบไม่กลับมาดู นิสัยของฉันคือ (2) จัดรูปเดือนละครั้ง เลือกรูปที่ชอบไปพิมพ์ใส่อัลบั้ม (3) ว่าง ๆ เปิดดูก็มีความสุข | Người ta chụp ảnh khắp nơi (1) nhưng ít khi xem lại. Thói quen của tôi là (2) mỗi tháng sắp xếp một lần, in những tấm thích nhất vào album; (3) lúc rảnh giở ra xem thấy rất vui.
 
 ## ord d1
-- 把 · 请 · 递给我 · 那本词典 = 请把那本词典递给我 | Tolong berikan kamus itu padaku. | Please pass me that dictionary.
+- 把 · 请 · 递给我 · 那本词典 = 请把那本词典递给我 | Tolong berikan kamus itu padaku. | Please pass me that dictionary. | ช่วยส่งพจนานุกรมเล่มนั้นให้ฉันหน่อย | Làm ơn đưa tôi quyển từ điển kia.
 allow: 递
-- 唱 · 他 · 得 · 很好听 = 他唱得很好听 | Nyanyiannya enak didengar. | He sings beautifully.
-- 去过 · 我 · 三次 · 上海 = 我去过三次上海；我去过上海三次 | Aku sudah tiga kali ke Shanghai. | I've been to Shanghai three times.
-- 正在 · 他们 · 开会 · 会议室里 = 他们正在会议室里开会 | Mereka sedang rapat di ruang rapat. | They're in a meeting in the meeting room.
-- 都 · 这些 · 问题 · 解决了 = 这些问题都解决了 | Semua masalah ini sudah selesai. | These problems have all been solved.
+- 唱 · 他 · 得 · 很好听 = 他唱得很好听 | Nyanyiannya enak didengar. | He sings beautifully. | เขาร้องเพลงเพราะมาก | Anh ấy hát rất hay.
+- 去过 · 我 · 三次 · 上海 = 我去过三次上海；我去过上海三次 | Aku sudah tiga kali ke Shanghai. | I've been to Shanghai three times. | ฉันเคยไปเซี่ยงไฮ้สามครั้ง | Tôi đã đến Thượng Hải ba lần.
+- 正在 · 他们 · 开会 · 会议室里 = 他们正在会议室里开会 | Mereka sedang rapat di ruang rapat. | They're in a meeting in the meeting room. | พวกเขากำลังประชุมอยู่ในห้องประชุม | Họ đang họp trong phòng họp.
+- 都 · 这些 · 问题 · 解决了 = 这些问题都解决了 | Semua masalah ini sudah selesai. | These problems have all been solved. | ปัญหาเหล่านี้แก้ได้หมดแล้ว | Những vấn đề này đều đã được giải quyết.
 
 ## es d1
 allow: 题目
@@ -1192,7 +1192,7 @@ word: 风景/照片/难忘
 min: 80
 ex: 去年夏天，我和家人一起去了云南旅行，这是一次让我难忘的旅行。那里的风景特别美，天很蓝，山上到处都是花。我们每天都拍很多照片，还尝了很多那里的小吃。最让我高兴的是，一家人能在一起轻松地玩儿几天。回来以后，我把照片放进了一本相册，现在还经常拿出来看。
 allow: 云南/小吃/相册
-tr: Tulislah karangan pendek berjudul “Perjalanan yang tak terlupakan”. | Write a short essay titled “An unforgettable trip”.
+tr: Tulislah karangan pendek berjudul “Perjalanan yang tak terlupakan”. | Write a short essay titled “An unforgettable trip”. | เขียนเรียงความสั้น ๆ หัวข้อ “การเดินทางที่ลืมไม่ลง” | Viết một bài văn ngắn với đề “Một chuyến đi khó quên”.
 
 # Paper E
 
@@ -1200,88 +1200,88 @@ tr: Tulislah karangan pendek berjudul “Perjalanan yang tak terlupakan”. | Wr
 say: 女：今天的菜怎么样？/男：都很好吃，就是鱼有点儿咸。/问：男的觉得哪个菜有问题？
 opt: 鸡蛋/鱼/汤/米饭
 ans: B
-tr: Masakan hari ini bagaimana? — Semua enak, hanya ikannya agak asin. Masakan mana yang bermasalah? | How's today's food? — All good, just the fish is a bit salty. Which dish has a problem?
+tr: Masakan hari ini bagaimana? — Semua enak, hanya ikannya agak asin. Masakan mana yang bermasalah? | How's today's food? — All good, just the fish is a bit salty. Which dish has a problem? | กับข้าววันนี้เป็นอย่างไร — ดีหมด แค่ปลาเค็มไปหน่อย จานไหนมีปัญหา | Món ăn hôm nay thế nào? — Món nào cũng ngon, chỉ có cá hơi mặn. Món nào có vấn đề?
 
 ## dq e2
 say: 男：你每天怎么去学校？/女：以前坐公共汽车，现在学校旁边开了地铁站，我就坐地铁了。/问：女的现在怎么去学校？
 opt: 坐公共汽车/坐地铁/走路/骑车
 ans: B
-tr: Tiap hari ke sekolah naik apa? — Dulu bus, sekarang ada stasiun kereta bawah tanah di samping sekolah, jadi naik kereta. Bagaimana ia ke sekolah sekarang? | How do you get to school? — I used to take the bus, but there's a metro station by the school now, so I take the metro. How does she get to school now?
+tr: Tiap hari ke sekolah naik apa? — Dulu bus, sekarang ada stasiun kereta bawah tanah di samping sekolah, jadi naik kereta. Bagaimana ia ke sekolah sekarang? | How do you get to school? — I used to take the bus, but there's a metro station by the school now, so I take the metro. How does she get to school now? | คุณไปโรงเรียนอย่างไร — เมื่อก่อนนั่งรถเมล์ ตอนนี้ข้างโรงเรียนมีสถานีรถไฟใต้ดิน เลยนั่งรถไฟใต้ดิน ตอนนี้เธอไปโรงเรียนอย่างไร | Bạn đến trường bằng gì? — Trước tôi đi xe buýt, giờ cạnh trường có ga tàu điện ngầm nên tôi đi tàu điện ngầm. Bây giờ người nữ đến trường bằng gì?
 
 ## dq e3
 say: 女：周末我们去看电影吧？/男：这个周末不行，我要去机场接我父母。/问：男的周末要做什么？
 opt: 去接他父母/跟她看电影/去公司加班/出去旅游玩
 ans: A
-tr: Akhir pekan nonton film, yuk? — Akhir pekan ini tak bisa, aku harus menjemput orang tuaku di bandara. Apa yang akan dilakukannya? | Shall we see a film at the weekend? — Not this weekend; I'm picking my parents up from the airport. What will the man do?
+tr: Akhir pekan nonton film, yuk? — Akhir pekan ini tak bisa, aku harus menjemput orang tuaku di bandara. Apa yang akan dilakukannya? | Shall we see a film at the weekend? — Not this weekend; I'm picking my parents up from the airport. What will the man do? | เสาร์อาทิตย์ไปดูหนังไหม — อาทิตย์นี้ไม่ได้ ผมต้องไปรับพ่อแม่ที่สนามบิน ผู้ชายจะทำอะไร | Cuối tuần đi xem phim nhé? — Tuần này không được, tôi phải ra sân bay đón bố mẹ. Người nam sẽ làm gì?
 
 ## dq e4
 say: 男：这台洗衣机用起来怎么样？/女：洗得很干净，声音也很小，我很满意。/问：女的觉得洗衣机怎么样？
 opt: 觉得挺好用/声音太大了/洗不太干净/价格太贵了
 ans: A
-tr: Mesin cuci ini bagaimana? — Bersih cuciannya, suaranya pelan, aku puas. Bagaimana pendapatnya? | How's the washing machine? — It washes well and it's quiet; I'm very happy with it. What does the woman think of it?
+tr: Mesin cuci ini bagaimana? — Bersih cuciannya, suaranya pelan, aku puas. Bagaimana pendapatnya? | How's the washing machine? — It washes well and it's quiet; I'm very happy with it. What does the woman think of it? | เครื่องซักผ้าใช้ดีไหม — ซักสะอาด เสียงก็เบา ฉันพอใจมาก ผู้หญิงคิดว่าเครื่องซักผ้าเป็นอย่างไร | Máy giặt dùng thế nào? — Giặt sạch, tiếng lại nhỏ, tôi rất hài lòng. Người nữ thấy máy giặt thế nào?
 
 ## dq e5
 say: 女：你知道小王为什么没来上课吗？/男：他发烧了，今天在家休息。/问：小王为什么没来上课？
 opt: 身体不舒服/起床太晚了/出去旅游了/忘记上课了
 ans: A
-tr: Tahu kenapa Xiao Wang tidak masuk kelas? — Ia demam, hari ini istirahat di rumah. Kenapa ia tidak masuk? | Do you know why Xiao Wang isn't in class? — He has a fever and is resting at home. Why isn't he in class?
+tr: Tahu kenapa Xiao Wang tidak masuk kelas? — Ia demam, hari ini istirahat di rumah. Kenapa ia tidak masuk? | Do you know why Xiao Wang isn't in class? — He has a fever and is resting at home. Why isn't he in class? | รู้ไหมทำไมเสี่ยวหวังไม่มาเรียน — เขามีไข้ พักอยู่ที่บ้าน ทำไมเขาไม่มาเรียน | Bạn biết vì sao Tiểu Vương không đi học không? — Bạn ấy sốt, đang nghỉ ở nhà. Vì sao bạn ấy không đi học?
 
 ## dq e6
 say: 男：这条路晚上人很少，你一个人回家要小心。/女：没事儿，我坐出租车回去。/问：女的打算怎么回家？
 opt: 打车回家/自己走回去/坐公共汽车/让男的送她
 ans: A
-tr: Jalan ini malam hari sepi, hati-hati pulang sendirian. — Tak apa, aku naik taksi. Bagaimana ia pulang? | This road is empty at night; be careful going home alone. — It's fine, I'll take a taxi. How will the woman get home?
+tr: Jalan ini malam hari sepi, hati-hati pulang sendirian. — Tak apa, aku naik taksi. Bagaimana ia pulang? | This road is empty at night; be careful going home alone. — It's fine, I'll take a taxi. How will the woman get home? | ถนนเส้นนี้กลางคืนคนน้อย กลับบ้านคนเดียวระวังนะ — ไม่เป็นไร ฉันนั่งแท็กซี่ ผู้หญิงจะกลับบ้านอย่างไร | Đường này buổi tối vắng, về một mình cẩn thận nhé. — Không sao, tôi đi taxi về. Người nữ về nhà bằng gì?
 
 ## dq e7
 say: 女：你们公司的工资高吗？/男：一般吧，不过假期多，每年有十五天。/问：男的公司有什么好处？
 opt: 休息的时间多/工资比较高/离家比较近/工作很轻松
 ans: A
-tr: Gaji di kantormu tinggi? — Biasa saja, tapi liburnya banyak, lima belas hari setahun. Apa kelebihan kantornya? | Does your company pay well? — Average, but there's plenty of leave: fifteen days a year. What's good about his company?
+tr: Gaji di kantormu tinggi? — Biasa saja, tapi liburnya banyak, lima belas hari setahun. Apa kelebihan kantornya? | Does your company pay well? — Average, but there's plenty of leave: fifteen days a year. What's good about his company? | บริษัทคุณให้เงินเดือนสูงไหม — ปานกลาง แต่วันหยุดเยอะ ปีละสิบห้าวัน บริษัทเขามีอะไรดี | Công ty bạn lương cao không? — Bình thường, nhưng ngày nghỉ nhiều, mỗi năm mười lăm ngày. Công ty anh ấy có gì tốt?
 
 ## dq e8
 say: 男：你看我穿这件衬衫去面试合适吗？/女：颜色有点儿亮，换一件白色的吧。/问：女的建议男的怎么做？
 opt: 换别的颜色/不要穿衬衫/去买新衣服/别去面试了
 ans: A
-tr: Cocok tidak kemeja ini untuk wawancara? — Warnanya agak mencolok, ganti yang putih saja. Apa sarannya? | Is this shirt OK for the interview? — It's a bit bright; wear a white one. What does the woman suggest?
+tr: Cocok tidak kemeja ini untuk wawancara? — Warnanya agak mencolok, ganti yang putih saja. Apa sarannya? | Is this shirt OK for the interview? — It's a bit bright; wear a white one. What does the woman suggest? | ใส่เสื้อตัวนี้ไปสัมภาษณ์ได้ไหม — สีสดไปหน่อย ใส่สีขาวดีกว่า ผู้หญิงแนะนำอะไร | Mặc chiếc áo này đi phỏng vấn được không? — Màu hơi sặc sỡ, mặc cái màu trắng đi. Người nữ gợi ý gì?
 
 ## dq e9
 say: 女：这些水果是你买的？/男：不是，是邻居送的，她家亲戚在农村种的。/问：水果是谁送的？
 opt: 同事/邻居/朋友/亲戚
 ans: B
 allow: 亲戚
-tr: Buah-buahan ini kamu yang beli? — Bukan, pemberian tetangga, kerabatnya menanam di desa. Siapa yang memberi buah itu? | Did you buy this fruit? — No, the neighbour gave it to us; her relatives grow it in the countryside. Who gave the fruit?
+tr: Buah-buahan ini kamu yang beli? — Bukan, pemberian tetangga, kerabatnya menanam di desa. Siapa yang memberi buah itu? | Did you buy this fruit? — No, the neighbour gave it to us; her relatives grow it in the countryside. Who gave the fruit? | ผลไม้พวกนี้คุณซื้อเหรอ — เปล่า เพื่อนบ้านให้มา ญาติเขาปลูกเองที่ต่างจังหวัด ใครให้ผลไม้ | Chỗ hoa quả này anh mua à? — Không, hàng xóm cho đấy, họ hàng chị ấy trồng ở quê. Ai cho hoa quả?
 
 ## dq e10
 say: 男：你学画画儿多长时间了？/女：从小就开始学了，大概有十五年了。/问：女的学画画儿多长时间了？
 opt: 五年/十年/十五年/二十年
 ans: C
-tr: Sudah berapa lama belajar melukis? — Sejak kecil, sekitar lima belas tahun. Berapa lama ia belajar melukis? | How long have you been painting? — Since I was small, about fifteen years. How long has she been learning?
+tr: Sudah berapa lama belajar melukis? — Sejak kecil, sekitar lima belas tahun. Berapa lama ia belajar melukis? | How long have you been painting? — Since I was small, about fifteen years. How long has she been learning? | คุณเรียนวาดรูปมานานแค่ไหน — ตั้งแต่เด็ก ราวสิบห้าปีแล้ว ผู้หญิงเรียนมานานเท่าไร | Bạn học vẽ bao lâu rồi? — Từ nhỏ, khoảng mười lăm năm. Người nữ học bao lâu rồi?
 
 ## dq e11
 say: 女：你怎么又买了这么多书？/男：现在书店打折，买三本送一本，太划算了。/问：男的为什么买了很多书？
 opt: 书店在打折/老师要求的/朋友让他买/他要开书店
 ans: A
 allow: 划算
-tr: Kok beli buku sebanyak ini lagi? — Toko buku sedang promo, beli tiga gratis satu, untung sekali. Kenapa ia beli banyak buku? | Why have you bought so many books again? — The bookshop has a buy-three-get-one-free offer — too good to miss. Why did the man buy lots of books?
+tr: Kok beli buku sebanyak ini lagi? — Toko buku sedang promo, beli tiga gratis satu, untung sekali. Kenapa ia beli banyak buku? | Why have you bought so many books again? — The bookshop has a buy-three-get-one-free offer — too good to miss. Why did the man buy lots of books? | ทำไมซื้อหนังสือมาเยอะอีกแล้ว — ร้านจัดซื้อสามแถมหนึ่ง พลาดไม่ได้ ทำไมผู้ชายซื้อหนังสือเยอะ | Sao anh lại mua nhiều sách thế? — Hiệu sách đang mua ba tặng một, bỏ qua thì tiếc. Vì sao người nam mua nhiều sách?
 
 ## dq e12
 say: 男：听说你搬家了，新家怎么样？/女：比以前大很多，就是离公司远了点儿。/问：女的新家有什么不好？
 opt: 上班不方便/房子太小了/房租太贵了/周围不安静
 ans: A
-tr: Katanya kamu pindah rumah, rumah baru bagaimana? — Jauh lebih besar, hanya agak jauh dari kantor. Apa kekurangan rumah barunya? | I hear you've moved — how's the new place? — Much bigger, but a bit far from work. What's the downside?
+tr: Katanya kamu pindah rumah, rumah baru bagaimana? — Jauh lebih besar, hanya agak jauh dari kantor. Apa kekurangan rumah barunya? | I hear you've moved — how's the new place? — Much bigger, but a bit far from work. What's the downside? | ได้ยินว่าย้ายบ้านแล้ว บ้านใหม่เป็นอย่างไร — ใหญ่ขึ้นเยอะ แต่ไกลที่ทำงานไปหน่อย ข้อเสียคืออะไร | Nghe nói bạn chuyển nhà rồi, nhà mới thế nào? — Rộng hơn nhiều, chỉ hơi xa công ty. Nhược điểm là gì?
 
 ## dq e13
 say: 女：这件事你告诉你父母了吗？/男：还没有，我怕他们担心，等事情解决了再说。/问：男的为什么还没告诉父母？
 opt: 怕父母着急/他忘记说了/父母不在家/事情不重要
 ans: A
-tr: Sudah kamu beri tahu orang tuamu? — Belum, takut mereka khawatir, nanti setelah beres. Kenapa belum memberi tahu? | Have you told your parents? — Not yet; I don't want them to worry, so I'll tell them once it's sorted. Why hasn't the man told them?
+tr: Sudah kamu beri tahu orang tuamu? — Belum, takut mereka khawatir, nanti setelah beres. Kenapa belum memberi tahu? | Have you told your parents? — Not yet; I don't want them to worry, so I'll tell them once it's sorted. Why hasn't the man told them? | บอกพ่อแม่หรือยัง — ยัง ไม่อยากให้ท่านห่วง ไว้แก้ได้แล้วค่อยบอก ทำไมผู้ชายยังไม่บอก | Bạn nói với bố mẹ chưa? — Chưa, tôi không muốn bố mẹ lo, giải quyết xong rồi nói. Vì sao người nam chưa nói?
 
 ## dq e14
 say: 男：你能帮我照张相吗？/女：好啊，站在那棵树旁边吧，那儿光线好。/问：女的让男的站在哪儿？
 opt: 门口/树旁边/车旁边/桥上
 ans: B
 allow: 光线/棵
-tr: Bisa tolong memotretku? — Boleh, berdiri di samping pohon itu, cahayanya bagus. Di mana ia disuruh berdiri? | Could you take my photo? — Sure, stand by that tree; the light's good there. Where should the man stand?
+tr: Bisa tolong memotretku? — Boleh, berdiri di samping pohon itu, cahayanya bagus. Di mana ia disuruh berdiri? | Could you take my photo? — Sure, stand by that tree; the light's good there. Where should the man stand? | ช่วยถ่ายรูปให้หน่อยได้ไหม — ได้สิ ยืนข้างต้นไม้นั่น ตรงนั้นแสงดี ผู้ชายควรยืนตรงไหน | Bạn chụp giúp tôi tấm ảnh được không? — Được, đứng cạnh cái cây kia, chỗ đó sáng đẹp. Người nam nên đứng ở đâu?
 
 ## mq e1
 say: 女：您好，我想预订明天晚上的座位，四个人。/男：好的，请问几点？/女：七点吧。我们要一个安静点儿的地方，有老人。/男：没问题，给您安排在里面的房间。请问您姓什么？/女：我姓王，电话是一三九……
@@ -1295,7 +1295,7 @@ ans: B
 ask: 他们大概几点吃饭？
 opt: 六点/七点/八点/九点
 ans: B
-tr: Seorang wanita memesan tempat untuk empat orang besok jam tujuh malam, minta tempat tenang karena ada orang tua; ia diberi ruangan di dalam. | A woman books a table for four tomorrow at seven and asks for somewhere quiet because elderly people are coming; she's given a private room.
+tr: Seorang wanita memesan tempat untuk empat orang besok jam tujuh malam, minta tempat tenang karena ada orang tua; ia diberi ruangan di dalam. | A woman books a table for four tomorrow at seven and asks for somewhere quiet because elderly people are coming; she's given a private room. | ผู้หญิงโทรจองโต๊ะสี่ที่ พรุ่งนี้หนึ่งทุ่ม ขอที่เงียบ ๆ เพราะมีผู้สูงอายุมาด้วย ร้านจัดห้องส่วนตัวให้ | Một phụ nữ đặt bàn bốn người bảy giờ tối mai, muốn chỗ yên tĩnh vì có người già; nhà hàng xếp cho phòng riêng.
 
 ## mq e2
 say: 很多人以为喝水越多越好，其实不完全是这样。一般来说，一个成年人每天喝一千五百到两千毫升水就够了。另外，喝水的时候最好一次喝一点儿，不要等到很渴的时候才喝。早上起床以后喝一杯温水，对身体特别好。
@@ -1309,7 +1309,7 @@ ans: A
 ask: 什么时候喝一杯温水对身体特别好？
 opt: 睡觉以前/早上起床以后/运动的时候/吃饭以后
 ans: B
-tr: Banyak orang mengira makin banyak minum makin baik; sebenarnya orang dewasa cukup 1.500–2.000 ml sehari, sedikit-sedikit dan jangan tunggu haus. Segelas air hangat setelah bangun sangat baik. | More water isn't always better: an adult needs 1,500–2,000 ml a day, drunk little and often before you're thirsty. A glass of warm water on waking is especially good.
+tr: Banyak orang mengira makin banyak minum makin baik; sebenarnya orang dewasa cukup 1.500–2.000 ml sehari, sedikit-sedikit dan jangan tunggu haus. Segelas air hangat setelah bangun sangat baik. | More water isn't always better: an adult needs 1,500–2,000 ml a day, drunk little and often before you're thirsty. A glass of warm water on waking is especially good. | ดื่มน้ำไม่ใช่ยิ่งมากยิ่งดี ผู้ใหญ่ต้องการวันละ 1,500–2,000 มล. ดื่มทีละน้อยบ่อย ๆ ก่อนจะกระหาย น้ำอุ่นหนึ่งแก้วตอนตื่นนอนดีมาก | Uống nước không phải càng nhiều càng tốt: người lớn cần 1.500–2.000 ml mỗi ngày, uống từng ít, nhiều lần, đừng đợi khát. Một cốc nước ấm lúc ngủ dậy đặc biệt tốt.
 
 ## mq e3
 say: 男：你好，我是新来的，请问打印机在哪儿？/女：在走廊尽头的那个房间，不过需要先输入你的员工号。/男：员工号是什么？/女：就是你的工作证上的那个号码。如果还不会用，可以问那儿的小张。
@@ -1323,7 +1323,7 @@ ans: A
 ask: 如果还不会用，可以问谁？
 opt: 女的/小张/经理/司机
 ans: B
-tr: Karyawan baru menanyakan letak printer: di ruang ujung lorong, harus memasukkan nomor karyawan dari kartu kerja; kalau belum bisa, tanya Xiao Zhang. | A new employee asks for the printer: it's in the room at the end of the corridor, you enter the staff number from your work card, and Xiao Zhang can help.
+tr: Karyawan baru menanyakan letak printer: di ruang ujung lorong, harus memasukkan nomor karyawan dari kartu kerja; kalau belum bisa, tanya Xiao Zhang. | A new employee asks for the printer: it's in the room at the end of the corridor, you enter the staff number from your work card, and Xiao Zhang can help. | พนักงานใหม่ถามหาเครื่องพิมพ์ อยู่ในห้องสุดทางเดิน ต้องใส่รหัสพนักงานบนบัตร ถ้าทำไม่เป็นถามเสี่ยวจางได้ | Một nhân viên mới hỏi máy in: ở phòng cuối hành lang, phải nhập mã nhân viên trên thẻ, có gì hỏi Tiểu Trương.
 
 ## mq e4
 say: 我是一名出租车司机，开车已经十年了。每天我会遇到各种各样的乘客，有着急去机场的，有刚下班回家的，还有来旅游的外国人。我最喜欢跟乘客聊天儿，听他们讲自己的故事。虽然工作很辛苦，每天要开十个小时车，但是我觉得很有意思。
@@ -1337,7 +1337,7 @@ ans: C
 ask: 说话人最喜欢做什么？
 opt: 听乘客讲故事/去机场送人/在家里休息/把车开得快
 ans: A
-tr: Seorang sopir taksi sepuluh tahun bertemu berbagai penumpang. Ia paling suka mengobrol dan mendengar kisah mereka; meski sepuluh jam sehari, ia merasa pekerjaannya menarik. | A taxi driver of ten years meets all kinds of passengers and loves hearing their stories; ten hours a day is tiring, but he finds it interesting.
+tr: Seorang sopir taksi sepuluh tahun bertemu berbagai penumpang. Ia paling suka mengobrol dan mendengar kisah mereka; meski sepuluh jam sehari, ia merasa pekerjaannya menarik. | A taxi driver of ten years meets all kinds of passengers and loves hearing their stories; ten hours a day is tiring, but he finds it interesting. | คนขับแท็กซี่สิบปีเจอผู้โดยสารสารพัดแบบ ชอบฟังเรื่องเล่าของพวกเขา ขับวันละสิบชั่วโมงถึงจะเหนื่อยแต่ก็สนุก | Một tài xế taxi mười năm gặp đủ kiểu khách và thích nghe chuyện của họ; mỗi ngày lái mười tiếng tuy mệt nhưng anh thấy thú vị.
 
 ## mq e5
 say: 女：你这次去北京开会顺利吗？/男：挺顺利的，会上认识了不少人。/女：有时间出去玩儿吗？/男：最后一天下午去了一趟长城，可惜天气不太好，有点儿阴。/女：下次天气好的时候再去吧。
@@ -1351,7 +1351,7 @@ ans: B
 ask: 去长城那天天气怎么样？
 opt: 天不太晴/天气很好/下大雨了/下雪了
 ans: A
-tr: Rapat di Beijing lancar dan ia berkenalan dengan banyak orang; sore hari terakhir ia ke Tembok Besar tapi cuacanya agak mendung. | His meeting in Beijing went well and he met many people; on the last afternoon he visited the Great Wall, but it was overcast.
+tr: Rapat di Beijing lancar dan ia berkenalan dengan banyak orang; sore hari terakhir ia ke Tembok Besar tapi cuacanya agak mendung. | His meeting in Beijing went well and he met many people; on the last afternoon he visited the Great Wall, but it was overcast. | ประชุมที่ปักกิ่งราบรื่น เขาได้รู้จักคนเยอะ บ่ายวันสุดท้ายไปกำแพงเมืองจีน แต่ฟ้าครึ้ม | Cuộc họp ở Bắc Kinh suôn sẻ, anh quen thêm nhiều người; chiều ngày cuối anh đi Trường Thành nhưng trời âm u.
 
 ## mq e6
 say: 研究发现，人在心情不好的时候，往往会想吃甜的东西。这是因为吃甜的东西能让人感到快乐。但是吃太多甜的对健康不好，容易长胖。所以，心情不好的时候，不如出去走一走，或者听听音乐，效果也很好。
@@ -1365,24 +1365,24 @@ ans: A
 ask: 说话人建议心情不好的时候做什么？
 opt: 走走或听音乐/多吃点甜的/一个人待着/去忙工作
 ans: A
-tr: Saat suasana hati buruk orang cenderung ingin makan manis karena membuat otak senang, tapi terlalu banyak mudah gemuk. Lebih baik jalan-jalan atau mendengar musik. | When we're down we crave sweets because they please the brain, but too many make you put on weight. A walk or some music works just as well.
+tr: Saat suasana hati buruk orang cenderung ingin makan manis karena membuat otak senang, tapi terlalu banyak mudah gemuk. Lebih baik jalan-jalan atau mendengar musik. | When we're down we crave sweets because they please the brain, but too many make you put on weight. A walk or some music works just as well. | เวลาอารมณ์ไม่ดีเรามักอยากกินของหวาน เพราะทำให้สมองรู้สึกดี แต่กินมากก็อ้วน เดินเล่นหรือฟังเพลงก็ได้ผลเหมือนกัน | Khi buồn ta hay thèm đồ ngọt vì nó làm não thấy vui, nhưng ăn nhiều sẽ béo. Đi dạo hoặc nghe nhạc cũng có tác dụng như vậy.
 
 ## gap e1
 opt: A=允许/B=效果/C=估计/D=感谢/E=失望/F=原来
-- 这种药的（ ）很好，吃了两天就好了。 = B | Obat ini manjur, dua hari sudah sembuh. | This medicine works well; I was better in two days.
-- 我们（ ）他们已经到了。 = C | Kami perkirakan mereka sudah sampai. | We reckon they've already arrived.
-- 这里不（ ）抽烟。 = A | Di sini dilarang merokok. | Smoking isn't allowed here.
-- 我一直以为他是老师，（ ）他是医生。 = F | Kukira dia guru, ternyata dia dokter. | I thought he was a teacher — it turns out he's a doctor.
-- 他没有通过考试，觉得很（ ）。 = E | Ia tidak lulus ujian, merasa kecewa. | He failed the exam and felt disappointed.
+- 这种药的（ ）很好，吃了两天就好了。 = B | Obat ini manjur, dua hari sudah sembuh. | This medicine works well; I was better in two days. | ยานี้ได้ผลดีมาก กินสองวันก็หาย | Thuốc này rất hiệu quả, tôi uống hai ngày là khỏi.
+- 我们（ ）他们已经到了。 = C | Kami perkirakan mereka sudah sampai. | We reckon they've already arrived. | พวกเราเดาว่าเขาถึงแล้ว | Chúng tôi đoán họ đã đến rồi.
+- 这里不（ ）抽烟。 = A | Di sini dilarang merokok. | Smoking isn't allowed here. | ที่นี่ห้ามสูบบุหรี่ | Ở đây không được hút thuốc.
+- 我一直以为他是老师，（ ）他是医生。 = F | Kukira dia guru, ternyata dia dokter. | I thought he was a teacher — it turns out he's a doctor. | ฉันนึกว่าเขาเป็นครู ที่แท้เป็นหมอ | Tôi tưởng anh ấy là giáo viên, hóa ra là bác sĩ.
+- 他没有通过考试，觉得很（ ）。 = E | Ia tidak lulus ujian, merasa kecewa. | He failed the exam and felt disappointed. | เขาสอบตก รู้สึกผิดหวังมาก | Anh ấy thi trượt, cảm thấy rất thất vọng.
 allow: 抽烟
 
 ## gap e2
 opt: A=连/B=随便/C=并且/D=一直/E=专门/F=差不多
-- 他忙得（ ）吃饭的时间都没有。 = A | Ia sibuk sampai waktu makan pun tak ada. | He's so busy he hasn't even time to eat.
-- 这是我（ ）为你做的蛋糕。 = E | Ini kue yang khusus kubuat untukmu. | This is a cake I made specially for you.
-- 雨（ ）下到晚上才停。 = D | Hujan terus turun sampai malam baru reda. | It rained right through till evening.
-- 我们两个人的个子（ ）高。 = F | Tinggi kami berdua kurang lebih sama. | We're about the same height.
-- 你（ ）坐吧，别客气。 = B | Duduk saja di mana pun, jangan sungkan. | Sit wherever you like; make yourself at home.
+- 他忙得（ ）吃饭的时间都没有。 = A | Ia sibuk sampai waktu makan pun tak ada. | He's so busy he hasn't even time to eat. | เขายุ่งจนไม่มีเวลากินข้าว | Anh ấy bận đến mức không có thời gian ăn cơm.
+- 这是我（ ）为你做的蛋糕。 = E | Ini kue yang khusus kubuat untukmu. | This is a cake I made specially for you. | เค้กนี้ฉันตั้งใจทำให้คุณโดยเฉพาะ | Chiếc bánh này tôi làm riêng cho bạn.
+- 雨（ ）下到晚上才停。 = D | Hujan terus turun sampai malam baru reda. | It rained right through till evening. | ฝนตกยาวจนถึงเย็น | Mưa mãi đến tối mới tạnh.
+- 我们两个人的个子（ ）高。 = F | Tinggi kami berdua kurang lebih sama. | We're about the same height. | เราสองคนสูงพอ ๆ กัน | Hai chúng tôi cao gần bằng nhau.
+- 你（ ）坐吧，别客气。 = B | Duduk saja di mana pun, jangan sungkan. | Sit wherever you like; make yourself at home. | นั่งตามสบาย ไม่ต้องเกรงใจ | Bạn cứ ngồi tự nhiên, đừng khách sáo.
 
 ## rq e1
 text: 我们学校每年秋天都会举行一次运动会。今年的运动会有一个新项目，叫“家庭接力”，每个家庭由一个孩子和两个家长组成。很多家长都报了名，比赛的时候，大家都很认真，场上非常热闹。比赛结束以后，学校给每个家庭都送了一张照片做纪念。孩子们都说，这是他们参加过的最有意思的运动会，希望明年还能和爸爸妈妈一起跑。
@@ -1396,7 +1396,7 @@ ans: B
 ask: ★比赛结束以后，学校送了什么？
 opt: 一本书/一张照片/一个奖杯/一件衣服
 ans: B
-tr: Sekolah kami tiap musim gugur mengadakan pekan olahraga; tahun ini ada lomba baru “estafet keluarga”: satu anak dan dua orang tua. Banyak orang tua mendaftar, suasananya ramai; setelah itu tiap keluarga mendapat foto kenang-kenangan. Anak-anak bilang ini pekan olahraga paling seru yang pernah mereka ikuti, dan berharap tahun depan bisa berlari lagi bersama orang tua. | Our school's autumn sports day added a “family relay”: one child and two parents per team. Many parents joined in and it was lively; each family got a souvenir photo. The children say it was the best sports day ever and hope to run with their parents again next year.
+tr: Sekolah kami tiap musim gugur mengadakan pekan olahraga; tahun ini ada lomba baru “estafet keluarga”: satu anak dan dua orang tua. Banyak orang tua mendaftar, suasananya ramai; setelah itu tiap keluarga mendapat foto kenang-kenangan. Anak-anak bilang ini pekan olahraga paling seru yang pernah mereka ikuti, dan berharap tahun depan bisa berlari lagi bersama orang tua. | Our school's autumn sports day added a “family relay”: one child and two parents per team. Many parents joined in and it was lively; each family got a souvenir photo. The children say it was the best sports day ever and hope to run with their parents again next year. | กีฬาสีฤดูใบไม้ร่วงของโรงเรียนเพิ่ม “วิ่งผลัดครอบครัว” ทีมละหนึ่งเด็กสองผู้ปกครอง ผู้ปกครองมากันเยอะ คึกคักมาก แต่ละครอบครัวได้รูปเป็นที่ระลึก เด็ก ๆ บอกว่าเป็นกีฬาสีที่สนุกที่สุด และหวังว่าปีหน้าจะได้วิ่งกับพ่อแม่อีก | Hội thao mùa thu của trường thêm môn “chạy tiếp sức gia đình”: mỗi đội một học sinh và bố mẹ. Nhiều phụ huynh tham gia, rất náo nhiệt; mỗi nhà được tặng một tấm ảnh kỷ niệm. Các em nói đây là hội thao vui nhất, mong năm sau lại được chạy cùng bố mẹ.
 
 ## rq e2
 text: 很多人觉得自己没有时间读书。其实，时间就像海绵里的水，只要愿意挤，总是有的。比如，上下班的路上可以听书，午饭以后可以读几页，睡觉以前也可以看半个小时。一年下来，就能读完很多本书。关键是要找到自己喜欢的书，这样读起来才会有兴趣，也更容易坚持。你也可以试一试，从每天读十页开始。
@@ -1410,7 +1410,7 @@ ans: A
 ask: ★这段话主要想说：
 opt: 想读书总能有时间/读书是很难的事/上班的人很累/书的价格太贵
 ans: A
-tr: Banyak orang merasa tak punya waktu membaca. Padahal waktu seperti air dalam spons, asal mau diperas selalu ada: dengarkan buku audio di perjalanan, baca beberapa halaman setelah makan siang, setengah jam sebelum tidur. Setahun bisa banyak buku. Kuncinya menemukan buku yang disukai, supaya membacanya menarik dan lebih mudah konsisten. Kamu juga bisa mencoba, mulai dari sepuluh halaman sehari. | People say they've no time to read, but time is like water in a sponge: squeeze and there's always some. Listen on the commute, read a few pages after lunch and half an hour before bed, and you'll finish many books in a year. The key is finding books you like, so reading stays interesting and easier to keep up. You could try it too, starting with ten pages a day.
+tr: Banyak orang merasa tak punya waktu membaca. Padahal waktu seperti air dalam spons, asal mau diperas selalu ada: dengarkan buku audio di perjalanan, baca beberapa halaman setelah makan siang, setengah jam sebelum tidur. Setahun bisa banyak buku. Kuncinya menemukan buku yang disukai, supaya membacanya menarik dan lebih mudah konsisten. Kamu juga bisa mencoba, mulai dari sepuluh halaman sehari. | People say they've no time to read, but time is like water in a sponge: squeeze and there's always some. Listen on the commute, read a few pages after lunch and half an hour before bed, and you'll finish many books in a year. The key is finding books you like, so reading stays interesting and easier to keep up. You could try it too, starting with ten pages a day. | คนชอบบอกว่าไม่มีเวลาอ่านหนังสือ แต่เวลาเหมือนน้ำในฟองน้ำ บีบเมื่อไรก็มี ฟังระหว่างเดินทาง อ่านไม่กี่หน้าหลังมื้อเที่ยง ครึ่งชั่วโมงก่อนนอน ปีหนึ่งก็อ่านจบหลายเล่ม สำคัญคือเลือกเล่มที่ชอบ จะได้สนุกและทำได้นาน คุณก็ลองดูสิ เริ่มจากวันละสิบหน้า | Người ta hay nói không có thời gian đọc sách, nhưng thời gian như nước trong miếng bọt biển: cứ vắt là có. Nghe sách trên đường đi làm, sau bữa trưa đọc vài trang, trước khi ngủ nửa tiếng, một năm bạn sẽ đọc xong nhiều quyển. Quan trọng là tìm được sách mình thích thì mới hứng thú và đọc được lâu. Bạn cũng thử xem, bắt đầu với mỗi ngày mười trang.
 
 ## rq e3
 text: 我的同事老李今年五十岁，最近开始学英语。他说，年轻的时候没有机会学，现在孩子大了，自己有时间了，想圆一个梦。他每天早上提前一个小时到办公室，听英语，背单词。虽然学得慢，但是他很快乐。大家都说，年轻人应该向老李学习。老李说，他最大的希望是明年能用英语给大家讲一个小故事。
@@ -1424,7 +1424,7 @@ ans: A
 ask: ★老李学英语学得怎么样？
 opt: 不快但是很开心/学得非常快/不想再学了/说得很流利
 ans: A
-tr: Rekanku Lao Li, 50 tahun, mulai belajar bahasa Inggris karena dulu tak ada kesempatan; kini anak sudah besar dan ia punya waktu. Tiap pagi ia datang sejam lebih awal untuk mendengar dan menghafal kata. Lambat, tapi ia bahagia. Semua bilang semangat Lao Li patut dicontoh anak muda. Kata Lao Li, harapan terbesarnya tahun depan bisa menceritakan kisah pendek dalam bahasa Inggris kepada semua orang. | My colleague Old Li, 50, has started learning English — he had no chance when young and now has time. He arrives an hour early each day to listen and learn words. It's slow, but he's happy. Everyone says the young could learn from Lao Li's spirit. Lao Li's biggest hope is to tell everyone a short story in English next year.
+tr: Rekanku Lao Li, 50 tahun, mulai belajar bahasa Inggris karena dulu tak ada kesempatan; kini anak sudah besar dan ia punya waktu. Tiap pagi ia datang sejam lebih awal untuk mendengar dan menghafal kata. Lambat, tapi ia bahagia. Semua bilang semangat Lao Li patut dicontoh anak muda. Kata Lao Li, harapan terbesarnya tahun depan bisa menceritakan kisah pendek dalam bahasa Inggris kepada semua orang. | My colleague Old Li, 50, has started learning English — he had no chance when young and now has time. He arrives an hour early each day to listen and learn words. It's slow, but he's happy. Everyone says the young could learn from Lao Li's spirit. Lao Li's biggest hope is to tell everyone a short story in English next year. | เหล่าหลี่เพื่อนร่วมงานฉันอายุ 50 เริ่มเรียนภาษาอังกฤษ ตอนหนุ่ม ๆ ไม่มีโอกาส ตอนนี้มีเวลาแล้ว เขามาถึงที่ทำงานก่อนหนึ่งชั่วโมงทุกวันเพื่อฟังและท่องศัพท์ ถึงจะช้าแต่ก็มีความสุข ทุกคนบอกว่าคนหนุ่มสาวควรเอาอย่าง เขาหวังว่าปีหน้าจะเล่านิทานสั้น ๆ เป็นภาษาอังกฤษให้ทุกคนฟังได้ | Đồng nghiệp của tôi, bác Lý, 50 tuổi mới bắt đầu học tiếng Anh, hồi trẻ không có cơ hội, giờ có thời gian rồi. Ngày nào bác cũng đến sớm một tiếng để nghe và học từ. Tuy chậm nhưng bác rất vui. Ai cũng nói người trẻ nên học tinh thần của bác. Mong ước lớn nhất của bác là năm sau kể được cho mọi người một câu chuyện ngắn bằng tiếng Anh.
 
 ## rq e4
 text: 很多年轻人喜欢晚上出去吃夜宵。夜宵虽然好吃，但是吃得太晚对身体不好，因为晚上人的消化能力比较弱，容易影响睡觉。如果晚上真的饿了，最好吃一些简单的东西，比如一杯牛奶或者一个苹果。另外，常吃夜宵的人也更容易长胖。所以，最好的办法是晚饭吃得好一点儿，晚上就不容易饿了。
@@ -1438,7 +1438,7 @@ ans: A
 ask: ★这段话主要谈的是：
 opt: 吃夜宵对身体的影响/怎样做好吃的菜/年轻人的爱好/哪儿的夜宵好吃
 ans: A
-tr: Banyak anak muda suka makan larut malam. Enak, tapi tidak baik: malam hari pencernaan lemah dan tidur terganggu. Kalau lapar, makan yang sederhana seperti segelas susu atau apel. Selain itu, orang yang sering makan larut malam lebih mudah gemuk. Jadi cara terbaik adalah makan malam yang cukup, supaya malam tidak lapar. | Many young people love late-night snacks, but eating late is bad for you: digestion is weaker at night and sleep suffers. If you're hungry, have something simple like milk or an apple. People who often eat late also put on weight more easily, so the best way is a proper dinner so you don't get hungry.
+tr: Banyak anak muda suka makan larut malam. Enak, tapi tidak baik: malam hari pencernaan lemah dan tidur terganggu. Kalau lapar, makan yang sederhana seperti segelas susu atau apel. Selain itu, orang yang sering makan larut malam lebih mudah gemuk. Jadi cara terbaik adalah makan malam yang cukup, supaya malam tidak lapar. | Many young people love late-night snacks, but eating late is bad for you: digestion is weaker at night and sleep suffers. If you're hungry, have something simple like milk or an apple. People who often eat late also put on weight more easily, so the best way is a proper dinner so you don't get hungry. | คนหนุ่มสาวชอบกินมื้อดึก แต่กินดึกไม่ดีต่อร่างกาย กลางคืนย่อยได้ช้า และนอนไม่ดี ถ้าหิวให้กินง่าย ๆ อย่างนมหรือแอปเปิล คนที่กินดึกบ่อยยังอ้วนง่ายด้วย วิธีที่ดีที่สุดคือกินมื้อเย็นให้ดี จะได้ไม่หิว | Nhiều bạn trẻ thích ăn đêm, nhưng ăn muộn có hại: ban đêm tiêu hóa kém, giấc ngủ cũng bị ảnh hưởng. Nếu đói thì ăn gì đơn giản như sữa hay quả táo. Người hay ăn đêm cũng dễ béo hơn, nên tốt nhất là ăn tối cho tử tế để khỏi đói.
 
 ## rq e5
 text: 我家楼下新开了一家面包店。开店的是一对年轻夫妻，他们每天早上五点就开始做面包。店里的面包种类很多，价格也不贵，而且每天晚上八点以后打五折。所以每天晚上都有很多人来买。很多上班的人说，早上路过这里买一个面包，一天的心情都很好。有时候面包卖完了，晚来的人只好第二天早点儿再来。
@@ -1452,7 +1452,7 @@ ans: B
 ask: ★晚上为什么有很多人来买？
 opt: 八点后便宜一半/晚上有新面包/晚上很晚才关门/买面包送牛奶
 ans: A
-tr: Di bawah rumahku baru buka toko roti milik pasangan muda yang mulai membuat roti jam lima pagi. Rotinya beragam, tidak mahal, dan setelah jam delapan malam diskon separuh, jadi tiap malam ramai. Banyak pekerja kantoran bilang, membeli roti di sini saat lewat pagi hari membuat suasana hati senang seharian. Kadang rotinya habis, dan yang datang terlambat harus datang lebih pagi esok harinya. | A new bakery below my flat is run by a young couple who start baking at five. There's lots of choice at fair prices, and everything is half price after 8 p.m., so it's busy every evening. Many commuters say buying a loaf here in the morning puts them in a good mood all day. Sometimes the bread sells out and latecomers have to come earlier the next day.
+tr: Di bawah rumahku baru buka toko roti milik pasangan muda yang mulai membuat roti jam lima pagi. Rotinya beragam, tidak mahal, dan setelah jam delapan malam diskon separuh, jadi tiap malam ramai. Banyak pekerja kantoran bilang, membeli roti di sini saat lewat pagi hari membuat suasana hati senang seharian. Kadang rotinya habis, dan yang datang terlambat harus datang lebih pagi esok harinya. | A new bakery below my flat is run by a young couple who start baking at five. There's lots of choice at fair prices, and everything is half price after 8 p.m., so it's busy every evening. Many commuters say buying a loaf here in the morning puts them in a good mood all day. Sometimes the bread sells out and latecomers have to come earlier the next day. | ใต้ตึกฉันมีร้านขนมปังเปิดใหม่ เจ้าของเป็นสามีภรรยาวัยหนุ่มสาว เริ่มอบตั้งแต่ตีห้า มีหลายแบบ ราคาไม่แพง หลังสองทุ่มลดครึ่งราคา เย็น ๆ คนเลยเยอะ หลายคนบอกว่าเช้าได้ซื้อขนมปังที่นี่แล้วอารมณ์ดีทั้งวัน บางวันขายหมด คนมาช้าต้องมาแต่เช้าวันรุ่งขึ้น | Dưới nhà tôi mới mở một tiệm bánh mì của một cặp vợ chồng trẻ, năm giờ sáng đã bắt đầu nướng. Nhiều loại, giá phải chăng, sau tám giờ tối giảm nửa giá nên tối nào cũng đông. Nhiều người đi làm nói sáng mua một ổ bánh ở đây là vui cả ngày. Có hôm bánh bán hết, người đến muộn phải hẹn hôm sau đến sớm.
 
 ## cz e1
 text: 我的第一份工作是在一家小公司当翻译。（1），我常常因为翻译错了被经理批评。我很难过，（2）。后来，一个老同事告诉我：“（3）。”从那以后，我每天下班以后都花两个小时学习，（4）。
@@ -1469,7 +1469,7 @@ ans: A
 ask: （4）
 opt: 半年以后，我很少出错了/最后我还是离开了公司/经理一直批评我
 ans: A
-tr: Pekerjaan pertamaku penerjemah di perusahaan kecil. (1) Awalnya karena kurang pengalaman, aku sering dimarahi manajer karena salah terjemah. Aku sedih, (2) bahkan sempat ingin berhenti. Lalu seorang rekan senior berkata: (3) “Semua orang dari tidak bisa menjadi bisa, banyak berlatih saja.” Sejak itu aku belajar dua jam tiap pulang kerja, (4) setengah tahun kemudian jarang salah lagi. | My first job was as a translator at a small firm. (1) At first, lacking experience, I was often told off for mistakes. I was upset (2) and even thought of quitting. Then an older colleague said: (3) “Everyone starts out unable; just practise.” From then on I studied two hours after work (4) and six months later I rarely made mistakes.
+tr: Pekerjaan pertamaku penerjemah di perusahaan kecil. (1) Awalnya karena kurang pengalaman, aku sering dimarahi manajer karena salah terjemah. Aku sedih, (2) bahkan sempat ingin berhenti. Lalu seorang rekan senior berkata: (3) “Semua orang dari tidak bisa menjadi bisa, banyak berlatih saja.” Sejak itu aku belajar dua jam tiap pulang kerja, (4) setengah tahun kemudian jarang salah lagi. | My first job was as a translator at a small firm. (1) At first, lacking experience, I was often told off for mistakes. I was upset (2) and even thought of quitting. Then an older colleague said: (3) “Everyone starts out unable; just practise.” From then on I studied two hours after work (4) and six months later I rarely made mistakes. | งานแรกของฉันคือเป็นล่ามแปลในบริษัทเล็ก ๆ (1) แรก ๆ ไม่มีประสบการณ์ ทำผิดบ่อยเลยโดนดุประจำ ฉันเสียใจมาก (2) ถึงกับคิดจะลาออก ต่อมาเพื่อนร่วมงานรุ่นพี่บอกว่า (3) “ทุกคนก็เริ่มจากทำไม่เป็นทั้งนั้น ฝึกเยอะ ๆ ก็ได้เอง” ตั้งแต่นั้นฉันเรียนวันละสองชั่วโมงหลังเลิกงาน (4) ครึ่งปีต่อมาก็แทบไม่ผิดแล้ว | Việc đầu tiên của tôi là dịch ở một công ty nhỏ. (1) Lúc đầu thiếu kinh nghiệm, tôi hay làm sai và bị phê bình. Tôi rất buồn, (2) thậm chí muốn nghỉ việc. Sau đó một đồng nghiệp lớn tuổi nói: (3) “Ai lúc đầu cũng chưa biết, cứ luyện nhiều là được.” Từ đó tan làm tôi học thêm hai tiếng, (4) nửa năm sau tôi rất ít khi sai nữa.
 
 ## cz e2
 text: 很多人都有“明天再说”的习惯。（1），结果事情越来越多。其实，今天能做完的事情，最好今天就做完。（2），我们会觉得更轻松，（3）。
@@ -1482,14 +1482,14 @@ ans: A
 ask: （3）
 opt: 也能去玩儿一会儿/所以明天也不想做/最后什么都做不完
 ans: A
-tr: Banyak orang punya kebiasaan “besok saja”: (1) urusan hari ini selalu ditunda ke besok, akibatnya makin menumpuk. Lebih baik yang bisa selesai hari ini diselesaikan hari ini; (2) dengan begitu esok hari kita merasa lebih ringan (3) dan punya lebih banyak waktu untuk hal yang kita sukai. | Many of us say “tomorrow”: (1) today's tasks get pushed back and pile up. Finish today what you can; (2) then the next day (3) you'll feel lighter and have more time for things you enjoy.
+tr: Banyak orang punya kebiasaan “besok saja”: (1) urusan hari ini selalu ditunda ke besok, akibatnya makin menumpuk. Lebih baik yang bisa selesai hari ini diselesaikan hari ini; (2) dengan begitu esok hari kita merasa lebih ringan (3) dan punya lebih banyak waktu untuk hal yang kita sukai. | Many of us say “tomorrow”: (1) today's tasks get pushed back and pile up. Finish today what you can; (2) then the next day (3) you'll feel lighter and have more time for things you enjoy. | หลายคนชอบพูดว่า “พรุ่งนี้” (1) งานวันนี้เลยถูกเลื่อนและพอกพูน วันนี้ทำอะไรเสร็จได้ก็ทำ (2) แล้ววันรุ่งขึ้น (3) จะสบายใจขึ้น มีเวลาทำสิ่งที่ชอบมากขึ้น | Nhiều người hay nói “để mai”: (1) việc hôm nay bị đẩy lùi và ngày càng nhiều. Việc gì làm được hôm nay thì làm cho xong; (2) như vậy hôm sau (3) bạn sẽ thấy nhẹ nhõm hơn, có thêm thời gian làm điều mình thích.
 
 ## ord e1
-- 打扫 · 得 · 房间 · 很干净 = 房间打扫得很干净 | Kamarnya dibersihkan dengan rapi. | The room has been cleaned spotless.
-- 让 · 妈妈 · 我 · 去超市 · 买水果 = 妈妈让我去超市买水果；我让妈妈去超市买水果 | Ibu menyuruhku ke supermarket membeli buah. | Mum asked me to buy fruit at the supermarket.
-- 着 · 门 · 开 · 呢 = 门开着呢 | Pintunya terbuka. | The door is open.
-- 一次 · 每个月 · 我们 · 见面 = 我们每个月见面一次；每个月我们见面一次 | Kami bertemu sebulan sekali. | We meet once a month.
-- 还 · 他 · 没有 · 回来 = 他还没有回来 | Ia belum kembali. | He hasn't come back yet.
+- 打扫 · 得 · 房间 · 很干净 = 房间打扫得很干净 | Kamarnya dibersihkan dengan rapi. | The room has been cleaned spotless. | ห้องเก็บกวาดจนสะอาดเอี่ยม | Căn phòng được dọn sạch sẽ.
+- 让 · 妈妈 · 我 · 去超市 · 买水果 = 妈妈让我去超市买水果；我让妈妈去超市买水果 | Ibu menyuruhku ke supermarket membeli buah. | Mum asked me to buy fruit at the supermarket. | แม่ให้ฉันไปซื้อผลไม้ที่ซูเปอร์มาร์เก็ต | Mẹ bảo tôi đi siêu thị mua hoa quả.
+- 着 · 门 · 开 · 呢 = 门开着呢 | Pintunya terbuka. | The door is open. | ประตูเปิดอยู่ | Cửa đang mở.
+- 一次 · 每个月 · 我们 · 见面 = 我们每个月见面一次；每个月我们见面一次 | Kami bertemu sebulan sekali. | We meet once a month. | เราเจอกันเดือนละครั้ง | Mỗi tháng chúng tôi gặp nhau một lần.
+- 还 · 他 · 没有 · 回来 = 他还没有回来 | Ia belum kembali. | He hasn't come back yet. | เขายังไม่กลับมา | Anh ấy vẫn chưa về.
 
 ## es e1
 allow: 题目
@@ -1498,4 +1498,4 @@ word: 季节/因为/舒服
 min: 80
 ex: 一年有四个季节，我最喜欢的季节是秋天。因为秋天不冷也不热，天气特别舒服。秋天的天很蓝，公园里的树叶变成了黄色和红色，非常漂亮。周末的时候，我常常和朋友去爬山，看风景，拍照片。而且秋天有很多新鲜的水果，比如苹果和葡萄。所以我觉得秋天是最美的季节。
 allow: 树叶/葡萄
-tr: Tulislah karangan pendek berjudul “Musim yang kusukai”. | Write a short essay titled “My favourite season”.
+tr: Tulislah karangan pendek berjudul “Musim yang kusukai”. | Write a short essay titled “My favourite season”. | เขียนเรียงความสั้น ๆ หัวข้อ “ฤดูที่ฉันชอบที่สุด” | Viết một bài văn ngắn với đề “Mùa tôi thích nhất”.

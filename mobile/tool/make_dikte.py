@@ -98,7 +98,7 @@ def read_words(rd, zh, sylset):
         if w == '儿' and flat:
             s = ['r']  # erhua: 儿 after a word is the r of the syllable before it
         s = per_han(w, s, sylset)
-        if len(w) == 1 and w in make_speak.NEUTRAL:
+        if len(w) == 1 and w in make_speak.NEUTRAL and s != ['děi']:
             s = [make_speak.NEUTRAL[w]]
         if w == '只' and not (flat and flat[-1][0][-1:] in make_speak.COUNTS):
             s = ['zhǐ']  # 'only', as make_speak.Reader.pinyin

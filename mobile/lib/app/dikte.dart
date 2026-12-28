@@ -141,7 +141,8 @@ String dikteTr(DailyScenario? sc, int turn, String lang) {
 
 /// Marks each syllable of [line] for the typed [text]. The letters are lined up with the line's letters (so spaces
 /// are optional and one slip costs one syllable); a tone is given by a mark or by a number after the syllable (0 or 5
-/// = neutral). A neutral syllable takes any tone; 一 and 不 also take the tones they change to.
+/// = neutral). A neutral syllable takes any tone; 一 and 不 also take the tones they change to, and a third tone before
+/// another one is right as a second tone too: that is what the recording says (你好 = ní hǎo).
 List<SylMark> markPinyin(DikteLine line, String text) {
   final n = line.syl.length;
   final inp = LM.pyParse(text.replaceAll(_typedPunctRe, ' '));
@@ -200,15 +201,35 @@ List<SylMark> markPinyin(DikteLine line, String text) {
     if (line.syl[k].toLowerCase() == 'r' && given[k] != 0 && given[k - 1] == 0) given[k - 1] = given[k];
   }
   final hz = line.hanzi;
+  final rises = _risesAt(line);
   return [
     for (var k = 0; k < n; k++)
       if (bad[k])
         SylMark.wrong
-      else if (_toneFine(tone(line.syl[k]), given[k] == 0 ? 5 : given[k], hz[k]))
+      else if (_toneFine(tone(line.syl[k]), given[k] == 0 ? 5 : given[k], hz[k]) || (rises[k] && given[k] == 2))
         SylMark.right
       else
         SylMark.tone,
   ];
+}
+
+/// for each hanzi of [line]: a third tone said rising, because the next hanzi (no pause between them) has a third tone
+List<bool> _risesAt(DikteLine line) {
+  final out = List.filled(line.syl.length, false);
+  var k = -1;
+  var close = false;
+  for (final r in line.zh.runes) {
+    final c = String.fromCharCode(r);
+    if (!isHan(c)) {
+      if (c.trim().isNotEmpty) close = false;
+      continue;
+    }
+    k++;
+    if (k >= out.length) break;
+    if (close && tone(line.syl[k - 1]) == 3 && tone(line.syl[k]) == 3) out[k - 1] = true;
+    close = true;
+  }
+  return out;
 }
 
 bool _toneFine(int want, int got, String hanzi) =>

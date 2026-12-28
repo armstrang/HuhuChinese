@@ -28,7 +28,8 @@ kinds and their keys:
     ml    as mq: a longer talk (HSK 6 part 3)
     py    items = sentences with {字|pīnyīn}: write the character for the pinyin
     mk    img: <scene>; word: <word>; ex: model sentences (/); write a sentence with the word
-    tr:   (any kind) the translation of the whole block: <id> | <en>
+    tr:   (any kind) the translation of the whole block: <id> | <en> | <th> | <vi>
+Every translation, of a block or of an item, is in the app's four languages, in that order: the tool stops at a missing one.
 
 The BCT papers (Business Chinese Test, 汉考国际 sample papers BCTA0001 / BCTB0001: practice in that print, not official
 questions) live in bct-a.txt (level 101) and bct-b.txt (level 102), checked against HSK 1–2 + the BCT A words, or
@@ -97,6 +98,16 @@ def lines_of(say):
     return out
 
 
+LANGS = ('id', 'en', 'th', 'vi')
+
+
+def four(parts, where):
+    """A translation in the app's four languages, in the order they are written."""
+    assert len(parts) == len(LANGS) and all(parts), f'{where}: a translation is "id | en | th | vi", all four'
+    assert not any(is_han(c) for c in parts[2] + parts[3]), f'{where}: hanzi in the Thai or Vietnamese'
+    return dict(zip(LANGS, parts))
+
+
 def parse(path, level):
     blocks, cur = [], None
     for n, raw in enumerate(open(path, encoding='utf8'), 1):
@@ -124,7 +135,7 @@ def parse(path, level):
             else:
                 assert '=' in head, f'{path}:{n}: an item needs "= answer"'
                 q['z'], q['ans'] = [x.strip() for x in head.rsplit('=', 1)]
-            q['tr'] = {'id': segs[1] if len(segs) > 1 else '', 'en': segs[2] if len(segs) > 2 else ''}
+            q['tr'] = four(segs[1:], f'{path}:{n}')
             cur['qs'].append(q)
             continue
         m = re.match(r'^(\w+):\s*(.*)$', s)
@@ -246,8 +257,7 @@ def build_level(level, vocab, scenes, secret):
         u = {'k': k, 'id': b['id']}
         tr = raw.get('tr', '')
         if tr:
-            p = [x.strip() for x in tr.split(' | ')]
-            u['tr'] = {'id': p[0], 'en': p[1] if len(p) > 1 else ''}
+            u['tr'] = four([x.strip() for x in tr.split(' | ')], where)
         if 'img' in raw:
             imgs = split_opts(raw['img'].replace(' ', '/'))
             for _, s in imgs:

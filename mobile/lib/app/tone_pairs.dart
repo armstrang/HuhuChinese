@@ -135,11 +135,24 @@ class TonePairs {
     return out;
   }
 
+  /// 3+3 is said 2+3: the two sound the same, so a question never offers both
+  static bool sameSound(String a, String b) => a != b && const {'23', '33'}.containsAll([a, b]);
+
   /// the right pair and three others, the others sharing a tone with it first (those are the ones mixed up)
   static List<String> options(String key, math.Random r) {
-    final near = tonePairKeys.where((k) => k != key && (k[0] == key[0] || k[1] == key[1])).toList()..shuffle(r);
-    final far = tonePairKeys.where((k) => k != key && k[0] != key[0] && k[1] != key[1]).toList()..shuffle(r);
-    final picks = <String>[...near.take(2), far.first];
+    final others = tonePairKeys.where((k) => k != key).toList()..shuffle(r);
+    final near = others.where((k) => k[0] == key[0] || k[1] == key[1]);
+    final far = others.where((k) => k[0] != key[0] && k[1] != key[1]);
+    final picks = <String>[];
+    void take(Iterable<String> from, int upTo) {
+      for (final k in from) {
+        if (picks.length >= upTo) return;
+        if (![key, ...picks].any((x) => sameSound(k, x))) picks.add(k);
+      }
+    }
+
+    take(near, 2);
+    take(far, 3);
     return [key, ...picks]..shuffle(r);
   }
 

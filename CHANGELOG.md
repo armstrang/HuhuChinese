@@ -48,12 +48,14 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Grammar: HSK is one book of 461 patterns, and BCT has a page of its own. The YCT list is gone, since all its patterns are in HSK. Your progress stays as it was.
 - The choice of a Mandarin voice is gone from Settings, since the app has its own recordings. You still set how fast they play. A full simulation is always read at normal speed, as in the exam.
 - Leaving a round, a test or a talk in the middle asks first.
+- Dictation takes 你好 as *ní hǎo* or *nǐ hǎo*, since a third tone rises before another one. Tone Pairs no longer offers 2 + 3 and 3 + 3 side by side: they sound the same.
 
 ### Simulations
 - The listening part of the HSK and BCT simulations is now recorded: a man and a woman talk, a third voice asks. HSK 1 is slow, HSK 6 runs at a natural pace, and it sounds the same on every phone.
 - The pictures in the HSK, BCT and HSKK simulations are small scenes in full colour, larger and easier to tell apart. All six choices fit on one screen.
 - Leave a simulation and go on with it later: your answers, your place and the time left are kept, also when the phone closes the app. A call or the screen going off stops the clock. The last ones stay on your phone, and a tap in the history opens every question again.
 - The short simulation is really short now, about half an hour.
+- The translations after a simulation are now in Thai and Vietnamese too.
 - Essays at HSK 5, HSK 6 and BCT B are marked in steps, for the words you used, the length and the number of different sentences, instead of all or nothing.
 - Up to HSK 3 and in BCT A each part is explained in your language beside the Chinese. Every question can have a star, and you are told what is still open before a section ends.
 - Simulations fit a phone on its side, a small phone and very large text: the question stays in view while you type, and the gaps in a text are answered in the text itself. TalkBack reads the sentences and says what the pictures show.
