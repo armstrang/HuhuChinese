@@ -19,21 +19,24 @@ import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, 'mobile', 'assets', 'data')
-FILES = ['lesson.json', 'story.json', 'shadow.json', 'mock.json', 'speak.json', 'daily_talk.bin', 'grammar.bin', 'dikte.json', 'bct.bin']
+FILES = ['lesson.json', 'story.json', 'shadow.json', 'mock.json', 'speak.json', 'daily_talk.bin', 'grammar.bin', 'dikte.json', 'bct.bin', 'bct_words.bin']
 HAN = re.compile('[\u4e00-\u9fff]')
 MARK = {m: (v, t + 1) for v, ms in {'a': 'āáǎà', 'e': 'ēéěè', 'i': 'īíǐì', 'o': 'ōóǒò', 'u': 'ūúǔù', 'ü': 'ǖǘǚǜ'}.items() for t, m in enumerate(ms)}
 SYL = re.compile(r"(?:[bpmfdtnlgkhjqxrzcsyw]|[zcs]h)?(?:iang|iong|uang|ang|eng|ing|ong|iao|ian|uai|uan|üan|ai|ei|ao|ou|an|en|in|un|ün|ia|ie|iu|ua|uo|ui|üe|ue|er|a|o|e|i|u|ü)r?$")
 # readings the word list does not give (names, rarer words, forms that change in a sentence)
-MORE = {'儿': 'r', '嗯': 'ǹg ńg en', '露': 'lù lòu', '不': 'bú bu bù', '一': 'yí yì yi yī yāo', '〇': 'líng', '谁': 'shéi shuí'}
-RULES = '''
+MORE = {'儿': 'r', '嗯': 'ǹg ńg en', '露': 'lù lòu', '不': 'bú bu bù', '一': 'yí yì yi yī yāo', '〇': 'líng', '谁': 'shéi shuí', '识': 'zhì', '校': 'jiào', '爪': 'zhǎo zhuǎ',
+        '厦': 'xià shà'}
+RULES = r'''
 班(长) zhǎng
 (长)大 zhǎng
 (?<!大)(都)会(?!市) dōu
-(只)(?:获得|吃|保留|翻译|靠|剩|要|有|是|能|好|想) zhǐ
+(只)(?:获得|订|吃|保留|翻译|靠|剩|要|有|是|能|好|想) zhǐ
 (长)假 cháng
 长(假) jià
 放(假) jià
 请(假) jià
+请[一二三四五六七八九十半几两].?(假) jià
+天(假)(?![的装设如期]) jià
 睡了一(觉) jiào
 睡(觉) jiào
 自己(种) zhòng
@@ -42,7 +45,6 @@ RULES = '''
 (调)整 tiáo
 (调)查 diào
 零(散) sǎn
-正(盛)[。，] shèng
 (赚) zhuàn
 给我(看) kàn
 (待)人真 dài
@@ -52,8 +54,11 @@ RULES = '''
 睡(着)了 zháo
 睡不(着) zháo
 (着)急 zháo
-还是(还)书 huán
-(还)钱 huán
+(?:是|点|要)(还)书 huán
+(还)[钱款盘] huán
+月(还)[一二三四五六七八九十] huán
+要(还)多少 huán
+以前(还)我们用 huán
 知你(结)果 jié
 一(通)脾 tòng
 (当)作 dàng
@@ -64,6 +69,8 @@ RULES = '''
 (干)净 gān
 我们(得)马 děi
 就(得)(?:离开|在|去|走|回) děi
+每天(得)换 děi
+只(得)一 dé
 我(得)(?:想|走|去|回|跟) děi
 也(得)管 děi
 还是(得)边 děi
@@ -116,6 +123,7 @@ RULES = '''
 反(应) yìng
 适(应) yìng
 提(供) gōng
+月(供) gōng
 (几)乎 jī
 (背)包 bēi
 (冲)突 chōng
@@ -126,6 +134,67 @@ RULES = '''
 积(累) lěi
 打(折) zhé
 仿(佛) fú
+(不)(?=(.))(?<=\2不)(?<!现在不)(?!得了) bu
+得(不)得了 bù
+(?:[见看去吃做问说听用学试读买住坐写]|遇到|参加|帮助|失败|解决|舒服|工作|出现|研究|校对|翻新|想(?=过放弃)|打(?=过[一工]))(过)(?![来去马街河桥年生节得着程快大于错]) guo
+第(一) yī
+十(一)[号点月楼] yī
+(?:星期|周)(一)(?![个起直定天些]) yī
+号码是(一) yī
+(一)点[二三四五六七八九半钟] yī
+(?:晚上|下午|早上|中午)(一)点(?!儿) yī
+(?:慢|早|快|静|放|大|简单|热|冷|小|多)(一)点(?![二三四五六七八九半钟儿]) yì
+(一)点[小感糖钱] yì
+[大小](一)号 yí
+(一)楼 yī
+以.{2,5}(为)[例准基主中] wéi
+理解(为) wéi
+(?:期|期限|时间)(为)[一二三四五六七八九十两] wéi
+选(中)了 zhòng
+序(地)上了 de
+[么很太真](脏) zāng
+(?<![一这各那几多两三])(种)了(?!解) zhòng
+种(种)花 zhòng
+(种)种花 zhòng
+雪(地)里 dì
+好(地)理解 de
+请(教) jiào
+(教)[我你他她您英] jiāo
+[箱机](落)在 là
+(落)下 luò
+(落)了一层 luò
+照(片) piàn
+[汇单货动电批音交](量) liàng
+(?:增|董事|部|店|组|厂|校|队)(长)(?!期) zhǎng
+(长)满 zhǎng
+[国年月度](都)[会在是] dōu
+(行)政 xíng
+分(行)(?!动) háng
+央(行) háng
+(差)旅 chāi
+[顺逆时价公](差) chā
+(萎)缩 wěi
+(框)架 kuàng
+标(识) zhì
+(囤) tún
+缅(甸) diàn
+不正(当) dàng
+(着)眼(?![镜睛]) zhuó
+有(空)吗 kòng
+所(得)税 dé
+[蛋糖](和)面 hé
+空调(调) tiáo
+(调)[休薪低高大小] tiáo
+[下上](调) tiáo
+(转)账 zhuǎn
+运(转) zhuǎn
+去年(少) shǎo
+(把) bǎ
+(应)付账 yīng
+(应)届 yīng
+(佣)金 yòng
+(模)板 mú
+[明反注带写](?:映|明|动)(了) le
 '''
 
 
@@ -141,7 +210,7 @@ def load(name):
 def pairs(o, src, path=''):
     """every (where, hanzi, pinyin) of a data file"""
     if isinstance(o, dict):
-        for a, b in (('zh', 'py'), ('zh', 'zp'), ('z', 'p'), ('z', 'py'), ('q', 'py')):
+        for a, b in (('zh', 'py'), ('zh', 'zp'), ('z', 'zp'), ('z', 'p'), ('z', 'py'), ('q', 'py'), ('text', 'tp'), ('ask', 'askp')):
             if isinstance(o.get(a), str) and isinstance(o.get(b), str) and o[b]:
                 yield src + path, o[a], o[b]
                 break
@@ -189,11 +258,72 @@ def cut(zh, py, known):
     return hs, go(0, 0)
 
 
+PINYIN = re.compile("[^a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜǹńň]")
+_ready = {}
+
+
+def _load():
+    if not _ready:
+        sys.setrecursionlimit(8000)
+        vocab = json.load(open(os.path.join(ROOT, 'content', 'vocab.json'), encoding='utf8'))
+        _ready['known'] = readings(vocab)
+        _ready['rules'] = [(re.compile(l.split()[0]), l.split()[1:]) for l in RULES.strip().split('\n')]
+        _ready['vocab'] = vocab
+    return _ready['known'], _ready['rules']
+
+
+def tone(syl):
+    return next((MARK[c][1] for c in syl if c in MARK), 5)
+
+
+def wrong(z, hs, seg):
+    """[(which hanzi, how it is read, the readings that are right)]"""
+    _, rules = _load()
+    t, out = ''.join(hs), {}
+    at = [i for i, c in enumerate(z) if HAN.match(c) or c == '〇']
+    for rx, right in rules:
+        for m in rx.finditer(t):
+            k = m.start(1)
+            # (not over a comma: 我马上买。过两天再说)
+            if seg[k] not in right and at[m.end() - 1] - at[m.start()] == m.end() - 1 - m.start():
+                out[k] = right
+    # 不 and 一 before the syllable they are said with: bú duì, bù hǎo, yí gè, yì tiān
+    for k, c in enumerate(hs[:-1]):
+        if at[k + 1] != at[k] + 1 or k in out:
+            continue
+        n = tone(seg[k + 1])
+        if c == '不' and n < 5 and seg[k] == ('bù' if n == 4 else 'bú'):
+            out[k] = ['bú' if n == 4 else 'bù']
+        if c == '一' and n < 5 and seg[k] == ('yì' if n == 4 else 'yí') and hs[k + 1] != '个':
+            out[k] = ['yí' if n == 4 else 'yì']
+    return [(k, seg[k], right) for k, right in sorted(out.items())]
+
+
+def repair(zh, py):
+    """[py] with the readings of RULES put right, everything else untouched (its spaces, capitals and {})"""
+    known, _ = _load()
+    z = re.sub(r'\{[A-Za-z_]+\}', '', zh)
+    if '{}' in zh or not HAN.search(z) or re.search('[A-Za-z0-9]', z):
+        return py
+    o = unicodedata.normalize('NFC', py)
+    skip = [m.span() for m in re.finditer(r'\{[A-Za-z_]+\}', o) if m[0] in zh]
+    at = [i for i, c in enumerate(o.lower()) if not PINYIN.match(c) and not any(a <= i < b for a, b in skip)]
+    hs, seg = cut(z, ''.join(o[i] for i in at), known)
+    if seg is None:
+        return py
+    for k, was, right in reversed(wrong(z, hs, seg)):
+        a = sum(map(len, seg[:k]))
+        i, j = at[a], at[a + len(was) - 1] + 1
+        new = right[0][0].upper() + right[0][1:] if o[i].isupper() else right[0]
+        if '{' in o[i:j] or '}' in o[i:j]:
+            continue
+        o = o[:i] + new + o[j:]
+    return o
+
+
 def check():
-    sys.setrecursionlimit(8000)
-    vocab = json.load(open(os.path.join(ROOT, 'content', 'vocab.json'), encoding='utf8'))
-    known = readings(vocab)
-    rules = [(re.compile(l.split()[0]), l.split()[1:]) for l in RULES.strip().split('\n')]
+    known, _ = _load()
+    vocab = _ready['vocab']
     rows = [('kata ' + d['h'], d['z'], re.sub('[{}]', '', d['zp'])) for d in vocab]
     for f in FILES:
         d = load(f)
@@ -204,7 +334,10 @@ def check():
     for src, zh, py in rows:
         if '{}' in zh:
             continue  # a gap: its pinyin stands for the missing word
-        z, p = re.sub(r'\{[^}]*\}', '', zh), re.sub(r'\{[^}]*\}', '', py)
+        z = re.sub(r'\{[^}]*\}', '', zh)
+        if src.startswith('mock'):
+            z = re.sub('(^|/)[男女问]：', r'\1', z)
+        p = re.sub(r'\{[^}]*\}', '', py) if src[:3] != 'bct' and src[:4] != 'mock' else re.sub('[{}]', '', py)
         if (z, p) in seen or not HAN.search(z):
             continue
         seen.add((z, p))
@@ -217,12 +350,8 @@ def check():
         if seg is None:
             bad.append((src, 'pinyin bukan milik kalimat ini', zh, py))
             continue
-        t = ''.join(hs)
-        for rx, right in rules:
-            for m in rx.finditer(t):
-                s = seg[m.start(1)]
-                if s not in right:
-                    bad.append((src, f'{t[m.start(1)]} dibaca {s}, mestinya {"/".join(right)}', zh, py))
+        for k, was, right in wrong(z, hs, seg):
+            bad.append((src, f'{hs[k]} dibaca {was}, mestinya {"/".join(right)}', zh, py))
     return len(seen), bad
 
 

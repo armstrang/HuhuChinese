@@ -201,7 +201,7 @@
 网店 | wǎngdiàn | toko online | online shop | ร้านออนไลน์ | cửa hàng trực tuyến
 直播 | zhíbō | siaran langsung | livestream | ไลฟ์สด | phát trực tiếp
 平台 | píngtái | platform | platform | แพลตฟอร์ม | nền tảng
-佣金 | yōngjīn | komisi | commission | ค่าคอมมิชชัน | hoa hồng
+佣金 | yòngjīn | komisi | commission | ค่าคอมมิชชัน | hoa hồng
 问卷 | wènjuàn | kuesioner | questionnaire | แบบสอบถาม | bảng khảo sát
 调研 | diàoyán | riset lapangan | investigate and study | วิจัยสำรวจ | khảo sát nghiên cứu
 调查 | diàochá | menyelidiki, survei | survey, investigate | สำรวจ, สอบสวน | điều tra
@@ -1120,7 +1120,7 @@
 过户 | guòhù | balik nama | transfer ownership | โอนกรรมสิทธิ์ | sang tên
 按揭 | ànjiē | KPR | mortgage | สินเชื่อจำนอง | vay thế chấp
 首付 | shǒufù | uang muka | down payment | เงินดาวน์ | tiền trả trước
-月供 | yuègòng | cicilan bulanan | monthly installment | ผ่อนรายเดือน | tiền trả góp hàng tháng
+月供 | yuègōng | cicilan bulanan | monthly installment | ผ่อนรายเดือน | tiền trả góp hàng tháng
 中介 | zhōngjiè | agen, perantara | agency | นายหน้า | môi giới
 中介费 | zhōngjièfèi | biaya agen | agent fee | ค่านายหน้า | phí môi giới
 ## Agriculture, food and consumer goods
@@ -2139,7 +2139,7 @@
 个别 | gèbié | individu, sedikit | individual | บางราย | cá biệt
 案例 | ànlì | studi kasus | case | กรณีตัวอย่าง | trường hợp
 范例 | fànlì | contoh | example | ตัวอย่าง | ví dụ mẫu
-模板 | móbǎn | templat | template | แม่แบบ | mẫu
+模板 | múbǎn | templat | template | แม่แบบ | mẫu
 格式 | géshi | format | format | รูปแบบ | định dạng
 范本 | fànběn | contoh naskah | model text | ต้นแบบ | bản mẫu
 ## Thinking, judging and communicating

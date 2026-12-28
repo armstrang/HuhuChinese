@@ -340,6 +340,11 @@ class LessonLex {
   static LessonLex of(App a) {
     final me = Me.filler(a);
     final lex = _of(a);
+    final ws = a.lm.bct?.words ?? const [];
+    if (ws.length != lex._bctN) {
+      lex._bctN = ws.length;
+      lex._bct = {for (final w in ws) if (w.h.length > 1 && !lex.byHan.containsKey(w.h)) w.h: w.p};
+    }
     lex.meName = me.name.isEmpty ? '' : me.callName;
     lex.mePy = me.name.isEmpty ? '' : me.py;
     return lex;
@@ -396,7 +401,11 @@ class LessonLex {
     return out;
   }
 
-  late final _reader = HanReader(byHan, maxLen);
+  late final _reader = HanReader(byHan, maxLen)..others = () => _bct;
+
+  /// BCT's own words, once its list is loaded
+  Map<String, String> _bct = const {};
+  int _bctN = 0;
   (String, String)? get _own => mePy.isEmpty ? null : (meName, mePy);
 
   /// a reading of [s] from the word list, a capital at its start; never a hanzi left in it (see [HanReader])

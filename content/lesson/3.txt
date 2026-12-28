@@ -109,7 +109,7 @@ mark: 牙 | p1 0.897 0.300 0.078 0.100
 mark: 住院 | p2 0.556 0.690 0.300 0.156
 mark: 病人 | p2 0.456 0.610 0.122 0.094
 story: 你发烧几天了？ | Nǐ fāshāo jǐ tiān le? | Kamu sudah demam berapa hari? | How long have you had a fever? | คุณมีไข้มากี่วันแล้ว | Bạn sốt mấy ngày rồi? | A=一天 | B=两天 | C=三天 | B
-pickpic: h3-02:1:zh | 这样几天了？有没有吃过什么药？ | Zhèyàng jǐ tiān le? Yǒu méiyǒu chī guò shénme yào? | A=药 | B=音乐 | C=电影 | A | Kalimatnya menyebut 药 (obat); 音乐 dan 电影 tidak disebut. | The line says 药 (medicine); 音乐 and 电影 aren't mentioned. | ประโยคพูดถึง 药 (ยา) ไม่ได้พูดถึง 音乐 กับ 电影 | Câu nói có 药 (thuốc); không nhắc đến 音乐 và 电影.
+pickpic: h3-02:1:zh | 这样几天了？有没有吃过什么药？ | Zhèyàng jǐ tiān le? Yǒu méiyǒu chī guo shénme yào? | A=药 | B=音乐 | C=电影 | A | Kalimatnya menyebut 药 (obat); 音乐 dan 电影 tidak disebut. | The line says 药 (medicine); 音乐 and 电影 aren't mentioned. | ประโยคพูดถึง 药 (ยา) ไม่ได้พูดถึง 音乐 กับ 电影 | Câu nói có 药 (thuốc); không nhắc đến 音乐 và 电影.
 pickpic: h3-22:4:zh | 这是找您的钱，希望您早点好起来！ | Zhè shì zhǎo nín de qián, xīwàng nín zǎodiǎn hǎo qǐlai! | A=雨衣 | B=钱 | C=礼物 | B | Kalimatnya menyebut 钱 (uang); 雨衣 dan 礼物 tidak disebut. | The line says 钱 (money); 雨衣 and 礼物 aren't mentioned. | ประโยคพูดถึง 钱 (เงิน) ไม่ได้พูดถึง 雨衣 กับ 礼物 | Câu nói có 钱 (tiền); không nhắc đến 雨衣 và 礼物.
 
 ## h3-03

@@ -1654,14 +1654,20 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
               children: [
                 SizedBox(
                   width: 34,
-                  child: Row(
-                    children: [
-                      Text(
-                        '${pg.first + i}',
-                        style: F.s(15, w: FontWeight.w800, c: on ? th.acc : p.soft, feat: F.tab),
-                      ),
-                      star(i),
-                    ],
+                  // (a two-digit number with its star at large text is drawn a little smaller, never over the sentence)
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${pg.first + i}',
+                          style: F.s(15, w: FontWeight.w800, c: on ? th.acc : p.soft, feat: F.tab),
+                        ),
+                        star(i),
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(child: ZhText(q.z.replaceAll('/', '\n'), size: 16.5, py: q.zp)),

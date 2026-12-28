@@ -139,6 +139,8 @@ Future<List<String>> walk(WidgetTester t, int seed, int n) async {
         }
       } else if (x < 99) {
         final l = const ['id', 'en', 'th', 'vi'][r.nextInt(4)];
+        // (nobody can change it under the open calendar, and Flutter's own date field breaks there)
+        if (find.byType(DatePickerDialog).evaluate().isNotEmpty) continue;
         trail.add('lang $l');
         unawaited(app.setLang(l, silent: true));
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));

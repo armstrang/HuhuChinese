@@ -1335,11 +1335,11 @@ en: 什么X不X的 is X or not, who cares.
 th: 什么X不X的 คือX หรือไม่X สำคัญอะไร
 vi: 什么X不X的 là X hay không X, quan trọng gì.
 ex: 什么钱不钱的，朋友之间别说这个。 | Shénme qián bu qián de, péngyou zhījiān bié shuō zhège. | Uang atau bukan, antar teman jangan bahas itu. | Money, never mind that, not between friends. | เงินไม่เงินอะไรกัน ระหว่างเพื่อนอย่าพูดเรื่องนี้ | Tiền với nong gì, bạn bè với nhau đừng nói chuyện đó.
-e: @d [1 什么] [2 钱] [3 不] [4 钱] [5 的] ， 朋友 之间 别 说 这个 。 | Shénme qián bù qián de, péngyou zhījiān bié shuō zhège. | Uang apa segala, antarteman jangan bahas itu. | Money? Forget it; friends don't talk about that. | เงินทองอะไรกัน เพื่อนกันอย่าพูดเรื่องนี้ | Tiền nong gì chứ, bạn bè với nhau đừng nói chuyện đó.
-e: @d [1 什么] [2 谢] [3 不] [4 谢] [5 的] ， 这 是 我 应该 做 的 。 | Shénme xiè bú xiè de, zhè shì wǒ yīnggāi zuò de. | Tidak usah terima kasih, sudah seharusnya. | No thanks needed; it's the least I could do. | ขอบคุณอะไรกัน นี่เป็นสิ่งที่ฉันควรทำ | Cảm ơn gì chứ, đây là việc tôi nên làm.
-e: @d [1 什么] [2 累] [3 不] [4 累] [5 的] ， 能 帮 上 忙 就 好 。 | Shénme lèi bú lèi de, néng bāng shang máng jiù hǎo. | Capek apa, yang penting bisa membantu. | Tired? Never mind, I'm glad to help. | เหนื่อยอะไรกัน ช่วยได้ก็ดีแล้ว | Mệt gì chứ, giúp được là tốt rồi.
-e: @s [1 什么] [2 难] [3 不] [4 难] [5 的] ， 多 练习 就 会 了 。 | Shénme nán bù nán de, duō liànxí jiù huì le. | Sulit apa, banyak latihan pasti bisa. | Hard? Not really; practise and you'll get it. | ยากอะไรกัน ฝึกบ่อย ๆ ก็ทำได้ | Khó gì chứ, luyện nhiều là biết.
-e: @w [1 什么] [2 早] [3 不] [4 早] [5 的] ， 任务 完成 了 才 能 下班 。 | Shénme zǎo bù zǎo de, rènwu wánchéng le cái néng xiàbān. | Tidak peduli jam berapa, pekerjaan selesai baru pulang. | Early or not doesn't matter; we leave once the task is done. | เช้าไม่เช้าไม่สำคัญ งานเสร็จถึงจะเลิกงานได้ | Sớm muộn gì chứ, xong nhiệm vụ mới được tan ca.
+e: @d [1 什么] [2 钱] [3 不] [4 钱] [5 的] ， 朋友 之间 别 说 这个 。 | Shénme qián bu qián de, péngyou zhījiān bié shuō zhège. | Uang apa segala, antarteman jangan bahas itu. | Money? Forget it; friends don't talk about that. | เงินทองอะไรกัน เพื่อนกันอย่าพูดเรื่องนี้ | Tiền nong gì chứ, bạn bè với nhau đừng nói chuyện đó.
+e: @d [1 什么] [2 谢] [3 不] [4 谢] [5 的] ， 这 是 我 应该 做 的 。 | Shénme xiè bu xiè de, zhè shì wǒ yīnggāi zuò de. | Tidak usah terima kasih, sudah seharusnya. | No thanks needed; it's the least I could do. | ขอบคุณอะไรกัน นี่เป็นสิ่งที่ฉันควรทำ | Cảm ơn gì chứ, đây là việc tôi nên làm.
+e: @d [1 什么] [2 累] [3 不] [4 累] [5 的] ， 能 帮 上 忙 就 好 。 | Shénme lèi bu lèi de, néng bāng shang máng jiù hǎo. | Capek apa, yang penting bisa membantu. | Tired? Never mind, I'm glad to help. | เหนื่อยอะไรกัน ช่วยได้ก็ดีแล้ว | Mệt gì chứ, giúp được là tốt rồi.
+e: @s [1 什么] [2 难] [3 不] [4 难] [5 的] ， 多 练习 就 会 了 。 | Shénme nán bu nán de, duō liànxí jiù huì le. | Sulit apa, banyak latihan pasti bisa. | Hard? Not really; practise and you'll get it. | ยากอะไรกัน ฝึกบ่อย ๆ ก็ทำได้ | Khó gì chứ, luyện nhiều là biết.
+e: @w [1 什么] [2 早] [3 不] [4 早] [5 的] ， 任务 完成 了 才 能 下班 。 | Shénme zǎo bu zǎo de, rènwu wánchéng le cái néng xiàbān. | Tidak peduli jam berapa, pekerjaan selesai baru pulang. | Early or not doesn't matter; we leave once the task is done. | เช้าไม่เช้าไม่สำคัญ งานเสร็จถึงจะเลิกงานได้ | Sớm muộn gì chứ, xong nhiệm vụ mới được tan ca.
 
 = V | 难以 | 难以 + 动词
 t: 6

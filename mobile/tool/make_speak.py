@@ -23,6 +23,9 @@ import re
 import sys
 import unicodedata
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_pinyin  # noqa: E402
+
 
 def wid(d):
     """a word's id as the app builds it (words.dart): level:hanzi, plus :k for a same-level second reading"""
@@ -172,6 +175,10 @@ class Reader:
         return out
 
     def pinyin(self, text):
+        """the reading of a line; what hangs on the words around it is put right by the rules of check_pinyin.py"""
+        return check_pinyin.repair(text, self._pinyin(text))
+
+    def _pinyin(self, text):
         toks = self.cut(text)
         # neutral particles standing alone; 一 and 不 change their tone before the next syllable
         flat = []

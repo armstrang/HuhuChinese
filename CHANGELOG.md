@@ -75,7 +75,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 
 ### Fixed
 - With Google Drive sync on, a quiz or today's practice could start over from the first question, and progress you had deleted could come back.
-- Wrong pinyin in 57 example sentences. Dictation no longer marks a right answer wrong because of them.
+- Wrong pinyin in about 300 sentences: examples of the word lists, BCT words, dialogues, lessons, readings and simulations, such as *guò* for 过 after a verb, *jiǎ* for 假 in a day off, *cháng* for 长 in 董事长. Dictation no longer marks a right answer wrong because of them.
 - The recordings said some common words wrong: the *cháng* in 多长时间 came out as *zhǎng*, and 一 and 不 kept their dictionary tone, so 一下 was *yī xià*. Those lines are recorded again.
 - Pinyin under some lesson lines had the wrong reading, such as *hái* for 还 when it means to give back, or *zhī* for 只 in 只剩.
 - Lessons let the phone's voice read more than 300 lines that had a recording, the last line of every dialogue among them. The recordings play now, also when you play a whole dialogue.

@@ -36,6 +36,8 @@ import jieba  # noqa: E402
 from pypinyin import Style, pinyin  # noqa: E402
 from pypinyin.constants import PHRASES_DICT  # noqa: E402
 from jieba import posseg  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mobile', 'tool'))
+import check_pinyin  # noqa: E402
 
 jieba.setLogLevel(logging.WARNING)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -66,7 +68,61 @@ NOT_BEFORE = {'十分': '钟', '天下': '雨雪', '写作': '文', '好学': '�
 # syllabus), but other sentences mostly mean "spirit", jīngshén (the advanced band); its own sentence keeps jīngshen.
 OTHER_SENSE = {'精神': ['jīng', 'shén']}
 
-FIXED = {'今天的睡眠很足，精神特别好。': 'Jīntiān de shuìmián hěn {zú}, jīngshen tèbié hǎo.',  # 精神 energetic, see OTHER_SENSE
+FIXED = {# read by hand, 28 Dec 2026: 过 after a verb, 不 before a fourth tone, 教 / 假 / 切 / 为
+         '媳妇|她是我们家的儿媳妇。': 'Tā shì wǒmen jiā de ér{xífu}.',
+         '鼠标|我的鼠标坏了，得买个新的。': 'Wǒ de {shǔbiāo} huài le, děi mǎi gè xīn de.',
+         '音量|请把电视的音量调小一点儿。': 'Qǐng bǎ diànshì de {yīnliàng} tiáo xiǎo yìdiǎnr.',
+         '带动|旅游业带动了当地经济。': 'Lǚyóu yè {dàidòng} le dāngdì jīngjì.',
+         '反映|这部电影反映了当时的社会问题。': 'Zhè bù diànyǐng {fǎnyìng} le dāngshí de shèhuì wèntí.',
+         '事业|他把全部精力都放在了事业上。': 'Tā bǎ quánbù jīnglì dōu fàng zài le {shìyè} shàng.',
+         '阵|一阵大风吹过，树叶纷纷落下。': 'Yí{zhèn} dàfēng chuī guò, shùyè fēnfēn luò xià.',
+         '灰尘|桌子上落了一层灰尘。': 'Zhuōzi shàng luò le yì céng {huīchén}.',
+         '均匀|把糖和面粉放在一起，弄均匀。': 'Bǎ táng hé miànfěn fàng zài yìqǐ, nòng {jūnyún}.',
+         '来临|冬天就要来临了。': 'Dōngtiān jiù yào {láilín} le.',
+         '协会|她加入了当地的摄影协会。': 'Tā jiārù le dāngdì de shèyǐng {xiéhuì}.',
+         '月球|人类第一次登上月球是在一九六九年。': 'Rénlèi dì yī cì dēng shàng {yuèqiú} shì zài yī jiǔ liù jiǔ nián.',
+         '真相|警察终于查清了事情的真相。': 'Jǐngchá zhōngyú cháqīng le shìqing de {zhēnxiàng}.',
+         '阳台|她在阳台上种了很多花。': 'Tā zài {yángtái} shàng zhòng le hěn duō huā.',
+         '株|院子里种了几株桃树。': 'Yuànzi lǐ zhòng le jǐ {zhū} táo shù.',
+         '一|我有一个哥哥。': 'Wǒ yǒu {yí} gè gēge.',
+         '次|我去过两次上海。': 'Wǒ qù guo liǎng {cì} Shànghǎi.',
+         '国家|你去过几个国家？': 'Nǐ qù guo jǐ gè {guójiā}?',
+         '前年|我前年来过中国。': 'Wǒ {qiánnián} lái guo Zhōngguó.',
+         '照|我们在这儿照张相吧。': 'Wǒmen zài zhèr {zhào} zhāng xiàng ba.',
+         '从来|我从来没吃过这种水果。': 'Wǒ {cónglái} méi chī guo zhè zhǒng shuǐguǒ.',
+         '各地|他去过中国各地。': 'Tā qù guo Zhōngguó {gèdì}.',
+         '教授|王教授在大学教经济学。': 'Wáng {jiàoshòu} zài dàxué jiāo jīngjì xué.',
+         '曾|我曾在北京住过三年。': 'Wǒ {céng} zài Běijīng zhù guo sān nián.',
+         '曾经|我曾经在上海工作过两年。': 'Wǒ {céngjīng} zài Shànghǎi gōngzuò guo liǎng nián.',
+         '此前|此前我从没来过这里。': '{Cǐqián} wǒ cóng méi lái guo zhèlǐ.',
+         '代|这是三代人住过的老房子。': 'Zhè shì sān {dài} rén zhù guo de lǎo fángzi.',
+         '国庆|国庆的时候我们放七天假。': '{Guóqìng} de shíhou wǒmen fàng qī tiān jià.',
+         '类|这类问题以前也出现过。': 'Zhè {lèi} wèntí yǐqián yě chūxiàn guo.',
+         '类似|我以前也遇到过类似的情况。': 'Wǒ yǐqián yě yùdào guo {lèisì} de qíngkuàng.',
+         '内部|这是公司内部的文件，不能外传。': 'Zhè shì gōngsī {nèibù} de wénjiàn, bù néng wàichuán.',
+         '扇|天太热了，她不停地扇着手里的扇子。': 'Tiān tài rè le, tā bù tíng de {shān} zhe shǒu lǐ de shànzi.',
+         '手指|切菜的时候小心别切到手指。': 'Qiē cài de shíhou xiǎoxīn bié qiē dào {shǒuzhǐ}.',
+         '四周|房子四周种满了花。': 'Fángzi {sìzhōu} zhòng mǎn le huā.',
+         '先后|他先后去过十几个国家。': 'Tā {xiānhòu} qù guo shí jǐ gè guójiā.',
+         '写作|她在大学里教英语写作。': 'Tā zài dàxué lǐ jiāo Yīngyǔ {xiězuò}.',
+         '元旦|元旦我们放三天假。': '{Yuándàn} wǒmen fàng sān tiān jià.',
+         '主席|他被选为学生会主席。': 'Tā bèi xuǎn wéi xuéshēng huì {zhǔxí}.',
+         '兵|他年轻的时候当过兵。': 'Tā niánqīng de shíhou dāng guo {bīng}.',
+         '不曾|我不曾去过那么远的地方。': 'Wǒ {bùcéng} qù guo nàme yuǎn de dìfang.',
+         '不止|这个问题不止一个人提过。': 'Zhège wèntí {bùzhǐ} yí gè rén tí guo.',
+         '从未|我从未见过这么美的风景。': 'Wǒ {cóngwèi} jiàn guo zhème měi de fēngjǐng.',
+         '当选|他当选为新一届班长。': 'Tā {dāngxuǎn} wéi xīn yí jiè bānzhǎng.',
+         '巩固|复习可以巩固学过的知识。': 'Fùxí kěyǐ {gǒnggù} xué guo de zhīshi.',
+         '划分|全市划分为六个区。': 'Quánshì {huàfēn} wéi liù gè qū.',
+         '泥|下过雨后，路上全是泥。': 'Xià guo yǔ hòu, lùshang quán shì {ní}.',
+         '其间|他在国外住了五年，其间回国过两次。': 'Tā zài guówài zhù le wǔ nián, {qíjiān} huíguó guo liǎng cì.',
+         '围棋|爷爷教我下围棋。': 'Yéye jiāo wǒ xià {wéiqí}.',
+         '系列|这个系列的电影我都看过。': 'Zhège {xìliè} de diànyǐng wǒ dōu kàn guo.',
+         '相传|相传这座山上住过一位神人。': '{Xiāngchuán} zhè zuò shān shàng zhù guo yí wèi shénrén.',
+         '旋转|地球一直在不停地旋转。': 'Dìqiú yìzhí zài bù tíng de {xuánzhuǎn}.',
+         '血液|血液在身体里不停地流动。': '{Xuèyè} zài shēntǐ lǐ bù tíng de liúdòng.',
+         '噪声|马路上的噪声让我睡不好觉。': 'Mǎlù shàng de {zàoshēng} ràng wǒ shuì bu hǎo jiào.',
+         '今天的睡眠很足，精神特别好。': 'Jīntiān de shuìmián hěn {zú}, jīngshen tèbié hǎo.',  # 精神 energetic, see OTHER_SENSE
          '我姓王，叫王小明。': 'Wǒ {xìng} Wáng, jiào Wáng Xiǎomíng.',
          '检验|实践是检验真理的唯一标准。': 'Shíjiàn shì {jiǎnyàn} zhēnlǐ de wéiyī biāozhǔn.',
          '呀，下雪了！快来看！': '{Yā}, xià xuě le! Kuài lái kàn!',
@@ -238,6 +294,11 @@ def segment(z, head, vocab):
 
 
 def read_sentence(z, head, vocab):
+    """the pinyin of [z], the word [head] in {}; the rules of mobile/tool/check_pinyin.py have the last word"""
+    return check_pinyin.repair(z, _read_sentence(z, head, vocab))
+
+
+def _read_sentence(z, head, vocab):
     ctx = [p[0] for p in pinyin(z, style=Style.TONE, errors=lambda chars: list(chars))]
     if len(ctx) != len(z):
         ctx = [pinyin(c, style=Style.TONE, errors=lambda ch: [ch])[0][0] for c in z]

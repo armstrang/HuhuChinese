@@ -372,6 +372,12 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
       listening phase plays the cut-off question again after "stay". `ReviewQueue.shows` (wireSheets) = which pictures are on the phone.
   - **Audit for beginners and stability, 27 Dec 2026 (Josh: "design, mudah untuk pemula, kestabilan")**; `beginner_reading_test`, `monkey_test`,
     `swipe_tap_test`, `sheet_touch_test`, `trouble_test`:
+    - **Pinyin, two readers and one judge (28 Dec 2026)**: the texts in `content/` carry pinyin written by hand or by the generators; the app reads what
+      has none (`HanReader`). `check_pinyin.py` has the last word on the first kind: a reading that hangs on the words around it (过 guo after a verb, 请假
+      jià, A不A bu, 第一 yī, 大一号 yí, 还书 huán) is a line of `RULES`, checked in about 27,000 lines of the built data, and `repair()` applies it at the end of
+      make_speak, make_dikte and sentence_pinyin. `reading_truth_test` holds `HanReader` against the 13,500 sentences whose pinyin is known; its
+      ceilings (`most`) only go down (`SHOW=1` lists what differs). `HanReader.others` = the BCT words, `_rareText` = characters the word list lacks.
+      A changed word reading (not a sentence's) renames its `w-` clip: silent until recorded (HANDOVER.md, section 5).
     - Pinyin of a line comes from `HanReader` (`app/lesson/reading.dart`, through `LessonLex.pinyinOf` / `pinyinOfPieces`): names first, 一 and 不
       as spoken, a character without a word of its own read from the words that hold it. A new name or rare character goes into `castPinyin`
       or `_more`; a hanzi left in a pinyin line fails the test.

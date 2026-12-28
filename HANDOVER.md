@@ -143,6 +143,8 @@ Commit conventions:
 - **18 clips still say 得 as "de" where it means "must" (děi)**, found 28 Dec 2026; `FIX` is right now, so they come out right when made again:
   say-pack `k-f5096e65 k-b3e35f44 k-c98462bd k-b15a60bd k-ea786c32 k-7e6fb4fd k-e87f75a3`; speak-pack `k-c04949af k-a6033743 k-341e73d4
   k-f59df68c k-eb4f21f9 k-14d7c88c`; word-pack `w-2aca1421` (非得); mock-pack `x-662311f6 x-93550cbd x-07f79439`; voice-pack `h5-16-4-zh`.
+- **Three BCT words are silent until the next pack** (28 Dec 2026): 佣金 yòngjīn, 月供 yuègōng, 模板 múbǎn had a wrong reading, and a word's clip is
+  named after its pinyin (`w-f35ecae8 w-1a6a1db9 w-25bc296b` in `words.tsv`, not in word-pack-v1). Make them together with the 18 above.
 - Wrong readings are fixed in `mobile/tool/voice_reading.py` (`FIX`: 多长 cháng, 教汉语 jiāo, 一下 yí xià…), an unclear line in the tool that makes it
   (`SAY_AS` in `make_voice.py`, `SAID_BY` / `PAIR_OF` in `make_mock_voice.py`). Checked by a recogniser, **not yet by ear or on a phone**; five
   clips keep a faint extra sound at the end (h2-10-4-zh, sh1-06-03, sh1-12-05, sh3-17-04, x-faa69b7a).

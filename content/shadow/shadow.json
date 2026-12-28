@@ -5420,7 +5420,7 @@
     {
      "by": "a",
      "zh": "你学过游泳吗？",
-     "py": "Nǐ xué guò yóuyǒng ma?",
+     "py": "Nǐ xué guo yóuyǒng ma?",
      "tr": {
       "id": "Kamu pernah belajar berenang?",
       "en": "Have you ever learned to swim?",
@@ -7891,7 +7891,7 @@
     {
      "by": "b",
      "zh": "你是新来的吗？我没有见过你。",
-     "py": "Nǐ shì xīn lái de ma? Wǒ méiyǒu jiàn guò nǐ.",
+     "py": "Nǐ shì xīn lái de ma? Wǒ méiyǒu jiàn guo nǐ.",
      "tr": {
       "id": "Kamu baru pindah? Aku belum pernah melihatmu.",
       "en": "Are you new here? I haven't seen you before.",
@@ -11935,7 +11935,7 @@
     {
      "by": "a",
      "zh": "我还没有看见过雪呢！",
-     "py": "Wǒ hái méiyǒu kànjiàn guò xuě ne!",
+     "py": "Wǒ hái méiyǒu kànjiàn guo xuě ne!",
      "tr": {
       "id": "Aku belum pernah melihat salju!",
       "en": "I've never seen snow!",
@@ -14986,7 +14986,7 @@
     {
      "by": "a",
      "zh": "你的房间在一楼，让奶奶住，好吗？",
-     "py": "Nǐ de fángjiān zài yì lóu, ràng nǎinai zhù, hǎo ma?",
+     "py": "Nǐ de fángjiān zài yī lóu, ràng nǎinai zhù, hǎo ma?",
      "tr": {
       "id": "Kamarmu di lantai satu, biar Nenek yang tempati, ya?",
       "en": "Your room is on the ground floor. Can Grandma have it?",
@@ -18080,7 +18080,7 @@
     {
      "by": "b",
      "zh": "太好吃了！我吃过两次这样的鱼，这个最好吃。",
-     "py": "Tài hǎochī le! Wǒ chī guò liǎng cì zhèyàng de yú, zhège zuì hǎochī.",
+     "py": "Tài hǎochī le! Wǒ chī guo liǎng cì zhèyàng de yú, zhège zuì hǎochī.",
      "tr": {
       "id": "Enak sekali! Aku pernah makan ikan seperti ini dua kali, ini yang paling enak.",
       "en": "Delicious! I've had fish like this twice before, and this is the best.",

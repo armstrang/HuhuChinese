@@ -31,8 +31,8 @@ bool hasHan(String s) => _han.hasMatch(s);
 String pyOf(String zh) {
   if (!hasHan(zh)) return '';
   final lex = LessonLex.of(app);
-  // a formula's slashes stand as they do in it: bù/méi
-  return lex.byHan[zh]?.p ?? lex.pinyinOf(zh, capital: LessonLex.sentence(zh)).replaceAll(RegExp('/ (?=\\S)'), '/');
+  // a formula's slashes and brackets stand as they do in it: bù/méi, míngcí(shíjiān)
+  return lex.byHan[zh]?.p ?? lex.pinyinOf(zh, capital: LessonLex.sentence(zh)).replaceAllMapped(RegExp('([/(（]) (?=\\S)'), (m) => m[1]!);
 }
 
 /// a word inside a sentence of the learner's language: 朋友 (péngyou)

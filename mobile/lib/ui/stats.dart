@@ -989,7 +989,7 @@ class _ResearchState extends State<_Research> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text(prof['date'] as String? ?? '–', style: F.s(16, w: FontWeight.w700, c: p.fg)),
+                      Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(prof['date'] as String? ?? '–', style: F.s(16, w: FontWeight.w700, c: p.fg)))),
                       const SizedBox(width: 8),
                       Icon2(I.chev, size: 14, color: p.soft),
                     ],

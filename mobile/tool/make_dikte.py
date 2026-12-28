@@ -22,6 +22,7 @@ import sys
 import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_pinyin  # noqa: E402
 import make_speak  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -116,6 +117,14 @@ def read_words(rd, zh, sylset):
             s[0] = 'yì'
         elif n == 4:
             s[0] = 'yí'
+    # what hangs on the words around it: the rules of check_pinyin.py
+    han, syl = [c for w, _, _ in flat for c in w], [x.lower() for _, s, _ in flat for x in s]
+    fix = {k: right[0] for k, _, right in check_pinyin.wrong(zh, han, syl)}
+    k = 0
+    for _, s, _ in flat:
+        for j in range(len(s)):
+            s[j] = fix.get(k, s[j])
+            k += 1
     return flat
 
 
