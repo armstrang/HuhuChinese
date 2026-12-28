@@ -319,7 +319,7 @@ void main() {
 
   // one answer in eight is a slip however fresh the word is: no schedule can mend that (audit, 28 Dec 2026: the fit took
   // it for forgetting and asked nearly every word every day)
-  test('a fit to slips never asks for far more reviews, and heavy numbers from before are held back', () async {
+  test('a fit to slips never asks for more reviews than the defaults, and heavy numbers from before are held back', () async {
     final store = Store(MemoryBackend());
     store.open();
     final words = [for (var i = 0; i < 60; i++) _word(1, i + 1, '词$i', 'ci$i', 'w$i')];
@@ -333,7 +333,7 @@ void main() {
       }
     }
     double load(List<double> w) => fsrs.loadOf(w, lm.seqs(), 0);
-    final most = fsrs.fitLoadMost(fsrs.recallOf(lm.seqs(), 0)) * load(fsrs.w0) + 1e-6;
+    final most = load(fsrs.w0) + 1e-6;
     // what 2.0.9 could have saved: hardly any growth of a memory
     final heavy = List<double>.of(fsrs.w0)
       ..[8] = LM.lb(8)

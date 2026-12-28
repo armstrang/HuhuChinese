@@ -554,28 +554,13 @@ double loadOf(List<double> w, List<List<List<int>>> seqs, int tz, {List<double>?
   return sum;
 }
 
-/// how much of what was asked on a later day was still known
-double recallOf(List<List<List<int>>> seqs, int tz) {
-  var n = 0, ok = 0;
-  for (final q in seqs) {
-    for (var i = 1; i < q.length; i++) {
-      if (sameDayTz(q[i][0], q[i - 1][0], tz)) continue;
-      n++;
-      if (q[i][1] > 1) ok++;
-    }
-  }
-  return n == 0 ? 1 : ok / n;
-}
-
-/// how many times the reviews of the defaults a personal fit may ask for: no more while the learner recalls the 90 %
-/// the schedule aims at, up to half as many again for who recalls 80 % or less
-double fitLoadMost(double recall) => 1 + .5 * cl((.9 - recall) / .1, 0, 1);
-
-/// [w] when its schedule keeps to [fitLoadMost], else as much of it as does. Slips (a typing mistake, a word misheard)
-/// are no forgetting: asking sooner cannot mend them, and a fit that takes them for it asked nearly every word every
-/// day (audit, 28 Dec 2026: 690 reviews a day instead of 85, for 1 % more recalled)
+/// [w] when its schedule asks for no more reviews than the defaults, else as much of it as does. Slips (a typing mistake, a
+/// word misheard) are no forgetting: asking sooner cannot mend them. A fit that takes them for it asked nearly every word
+/// every day (690 reviews a day instead of 85), and even held to a few more reviews it left less room for new words, so
+/// the next realm came months later; who really forgets fast is served as well by the defaults (audit, 28 Dec 2026: six
+/// kinds of learner played for 150 days)
 List<double> easeFit(List<double> w, List<List<List<int>>> seqs, int tz, {List<double>? priors, List<double>? dds}) {
-  final most = fitLoadMost(recallOf(seqs, tz)) * loadOf(w0, seqs, tz, priors: priors, dds: dds) + 1e-9;
+  final most = loadOf(w0, seqs, tz, priors: priors, dds: dds) + 1e-9;
   for (final k in const [1.0, .75, .5, .25]) {
     final x = k == 1 ? w : [for (var i = 0; i < paramCount; i++) w0[i] + k * (w[i] - w0[i])];
     if (loadOf(x, seqs, tz, priors: priors, dds: dds) <= most) return x;

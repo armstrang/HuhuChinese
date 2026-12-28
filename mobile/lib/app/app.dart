@@ -27,6 +27,7 @@ import '../engine/model.dart' show Item;
 import '../i18n/l10.dart';
 import 'bct_prog.dart';
 import 'bct_rank.dart';
+import 'clock_mend.dart';
 import 'daily_talk.dart';
 import 'lesson/data.dart' show LessonBook;
 import 'me.dart';
@@ -1333,6 +1334,7 @@ class App extends _AppCore with _AppSpeech, _AppPlatform {
     a.lm.bct = results[3] as BctBank?;
     await a._initGram(lazy: lazyExtras);
     await a._init();
+    mendClock(a);
     if (lazyExtras) {
       unawaited(a.ensureGram());
       if (a.lm.bct == null) unawaited(a.ensureBct());

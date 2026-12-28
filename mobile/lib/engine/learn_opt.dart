@@ -99,7 +99,7 @@ extension LMOptimizer on LM {
       final tzz = tz;
       final s = meta.seqs, pr = meta.priors, dd = meta.dds;
       final own = wMeta == null ? null : List<double>.of(W);
-      // the fit, held back where it would ask for far more reviews; when it is no better than the defaults, the numbers
+      // the fit, held back where it would ask for more reviews; when it is no better than the defaults, the numbers
       // used until now are held back the same way
       FitResult job() {
         final f = fsrs.fitParams(s, tzz, priors: pr, dds: dd);

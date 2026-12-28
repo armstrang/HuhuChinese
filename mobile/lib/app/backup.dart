@@ -23,6 +23,7 @@ import '../engine/js.dart';
 import '../engine/model.dart';
 import '../i18n/l10.dart' show jsTruthy;
 import 'app.dart';
+import 'clock_mend.dart';
 import 'deletions.dart';
 import 'me.dart';
 import 'hskk.dart';
@@ -785,6 +786,7 @@ Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, b
   try {
     final applied = mode == RestoreMode.merge ? await _applyMerge(a, b, fromDrive: fromDrive) : await _applyReplace(a, b, rollback: undo);
     if (recovery.contains('xc_note')) a.saveNote();
+    if (applied) mendClock(a);
     writeFailed = true;
     if (applied && (repair ? await a.store.persistRecovery(recovery) : await a.store.persist())) {
       a.store.pendingAnswers = null;
@@ -818,7 +820,7 @@ Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, b
 }
 
 Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, bool exact = false, List<void Function()> replay = const []}) async {
-  final del = Deletions.of(b.del);
+  final del = Deletions.sound(b.del, a.lm.now());
   Deletions.put(a, exact ? del : Deletions.replaced(Deletions.of(a.note[Deletions.key]), del, a.lm.now()));
   final lm = a.lm;
   // Clear prior answer logs, then restore logs if this backup carries them (HUHU2).
@@ -1182,8 +1184,8 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
 
   // 1. Merge FSRS word memory (per word, latest review wins + preserve earliest firstSeen/firstSolid)
   // what was deleted on purpose stays deleted: rows last touched before it are left out on both sides
-  final localDel = Deletions.of(a.note[Deletions.key]);
-  final bDel = fromDrive ? Deletions.of(b.del) : const <String, List<int>>{};
+  final localDel = Deletions.sound(a.note[Deletions.key], lm.now());
+  final bDel = fromDrive ? Deletions.sound(b.del, lm.now()) : const <String, List<int>>{};
   var del = Map<String, List<int>>.from(localDel);
   if (fromDrive) {
     del = Deletions.join(del, bDel);

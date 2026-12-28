@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../app/app.dart';
+import '../app/clock_mend.dart';
 import '../app/downloads.dart';
 import '../app/first_steps.dart';
 import '../app/haptics.dart';
@@ -133,6 +134,7 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
     }
     if (s == AppLifecycleState.resumed) {
       app.followTimeZone();
+      mendClock(app);
       if (!App.underTest) unawaited(app.recheckSpeech());
       if (Native.I.isAndroid) unawaited(Downloads.I.refresh());
       if (!App.underTest) unawaited(app.driveSync.syncIfDue(app));

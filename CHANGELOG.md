@@ -89,6 +89,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - The guide's buttons could slip off the screen on small phones, with large text or with the phone on its side.
 - When the microphone is not allowed, Daily talk and the role play say so instead of "not heard".
 - Typing slips and misheard words no longer make your reviews pile up day after day.
+- If your phone's date was once set far ahead, the words you practised then come back for review as soon as the date is right again, and the weekly test is not locked. Before, they stayed away until that date came.
 - Shadowing at HSK 1–3 could pick sentences too hard for the level.
 - On slow phones the microphone could lose words in the middle of a sentence.
 - A backup being saved is no longer empty when Android closes the app while you pick a folder.

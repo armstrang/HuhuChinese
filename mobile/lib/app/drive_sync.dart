@@ -188,7 +188,7 @@ class DriveSyncController extends ChangeNotifier {
       return;
     }
     final elapsed = a.nowMs() - _st.lastSyncMs;
-    if (_dirty || _st.lastSyncMs == 0 || elapsed >= _minResumeIntervalMs) {
+    if (_dirty || _st.lastSyncMs == 0 || elapsed < 0 || elapsed >= _minResumeIntervalMs) {
       await syncNow(a, manual: false);
     }
   }

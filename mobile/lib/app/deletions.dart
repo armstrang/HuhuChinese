@@ -8,6 +8,7 @@ library;
 import 'dart:math' as math;
 
 import 'app.dart';
+import 'clock_mend.dart' show farAhead;
 
 class Deletions {
   static const key = 'del', log = 'log';
@@ -17,6 +18,11 @@ class Deletions {
       for (final e in raw.entries)
         if (e.value case [final num at, final num until]) '${e.key}': [at.toInt(), until.toInt()],
   };
+
+  /// [of] without the marks a wrong date made (clock_mend.dart): "deleted up to next year" would take every word
+  /// practised until then at each sync
+  static Map<String, List<int>> sound(Object? raw, int now) =>
+      of(raw)..removeWhere((_, v) => farAhead(v[0], now) || farAhead(v[1], now));
 
   static void put(App a, Map<String, List<int>> d) {
     if (d.isEmpty) {
