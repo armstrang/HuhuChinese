@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
+import 'package:xueci/app/native.dart';
 import 'package:xueci/app/laoshi_coach.dart';
 import 'package:xueci/app/laoshi_coach_i18n.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
@@ -277,7 +278,12 @@ void main() {
       ('koleksi', () => app.go('koleksi')),
       ('daily', () => app.go('dailytalk')),
       ('shadow', () => app.go('shadowing')),
-      ('ear', () => app.go('ear')),
+      ('ear', () {
+        // with the recordings: without them its button only waits
+        Native.I.ttsTest = 'ready';
+        app.ttsTest = true;
+        app.go('ear');
+      }),
       ('tune', () => app.go('quiz')),
       ('wrong', () => app.go('quiz')),
       ('end', () => app.go('quiz')),
@@ -298,6 +304,7 @@ void main() {
       testWidgets('contrast $theme $name', (t) async {
         final saved = name == 'home-new' || name == 'placement' || name == 'placed' ? <String, String>{'xc_onb': '1'} : {...sample(strong: name == 'bt' || name == 'btfail'), 'xc_onb': '1'};
         saved['hsk16_theme'] = '"$theme"';
+        Native.I.ttsTest = 'missing';
         await t.runAsync(() => bootApp(saved));
         t.view.physicalSize = Size(
           412,
