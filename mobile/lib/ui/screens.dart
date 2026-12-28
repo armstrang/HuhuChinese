@@ -136,9 +136,11 @@ void wireSheets() {
   app.beforeShow.add(leaveTest);
   app.beforeShow.add(watchFrames);
   app.startHooks.add((context) {
+    // asked before anything below writes a word down
+    final first = FirstSteps.due;
     app.syncRest();
     // Dec 2026: the charm, the rewards earned while away, the weeks to look back on, the real exam's result
-    if (!App.underTest) {
+    if (!App.underTest && !first) {
       app.charmTick();
       app.rewardsCheck();
       if (app.rw.pending.isNotEmpty) app.onRewards?.call();
@@ -190,7 +192,7 @@ void wireSheets() {
       startAsk(const Duration(milliseconds: 700), gateShow);
     }
     // first start: Huhu asks one question (Josh, 26 Dec 2026; the tour stays in Settings › Help)
-    if (FirstSteps.due) {
+    if (first) {
       startAsk(const Duration(milliseconds: 260), (c) {
         if (app.screen == 'home' && FirstSteps.due) openWelcome(c);
       });

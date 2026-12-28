@@ -37,8 +37,8 @@ class CalmCopy {
   // ---- HSKK
   String get hubHskk => _t('Soal HSKK', 'HSKK tasks', 'ข้อสอบ HSKK', 'Bài HSKK');
   String get pickLevel => _t('Pilih level', 'Choose a level', 'เลือกระดับ', 'Chọn cấp');
-  String get hkStart => _t('Mulai', 'Start', 'เริ่ม', 'Bắt đầu');
-  String hkGoOn(int n) => _t('Lanjut soal $n', 'Go on with task $n', 'ทำข้อ $n ต่อ', 'Tiếp câu $n');
+  String get hkStart => _t('Mulai latihan', 'Start practice', 'เริ่มฝึก', 'Bắt đầu luyện');
+  String hkGoOn(int n) => _t('Lanjut ke soal $n', 'Go on with task $n', 'ทำข้อ $n ต่อ', 'Tiếp câu $n');
   String hkDid(int n, int all) =>
       _t('$n dari $all soal selesai', '$n of $all tasks done', 'เสร็จ $n จาก $all ข้อ', 'Xong $n trên $all câu');
 

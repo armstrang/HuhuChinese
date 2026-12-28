@@ -17,17 +17,19 @@ import '../app/talk/dialog.dart';
 import '../app/talk/nlu.dart';
 import '../app/talk/practice.dart';
 import '../app/talk/recognition.dart';
+import '../app/talk/voice_lines.dart' show clientVoice;
+import '../app/voice_pack.dart';
 import '../i18n/l10.dart';
 import 'calm_kit.dart';
 import 'glass.dart';
 import 'home14.dart' show BctLevelSwitch;
-import 'hskk.dart' show MicGround, SampleCard;
+import 'hskk.dart' show StartGround, SampleCard;
 import 'icons.dart';
 import 'kit.dart';
 import 'lesson/say_line.dart' show MicNote;
 import 'live.dart' show dropLive, lowRoom, syncLive;
 import 'motion.dart';
-import 'shadowing.dart' show shadowStartBook;
+import 'shadowing.dart' show shadowFirst, shadowStartBook;
 import 'sheet.dart';
 import 'speech_setup.dart' show SpeechGate;
 import 'theme.dart';
@@ -70,6 +72,13 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   final _lastByLevel = <PracticeLevel, String>{};
   String _hint = '';
   int _session = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    unawaited(VoicePack.instance.prepare()); // the clients' recorded voices, when the pack is here
+  }
+
   int _talkN = 0; // one per talk started: keys the bubbles so only new ones pop in
   static const _answerLimit = Duration(seconds: 30);
 
@@ -746,11 +755,11 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     );
     final (Widget ground, List<Widget> sheet) = client
         ? (
-            MicGround(
+            StartGround(
               title: t.hubClient,
               body: m.clientSay,
-              micLabel: m.clientGo,
-              onMic: () {
+              label: m.clientGo,
+              onStart: () {
                 app.talkActive = true;
                 setState(() {
                   _level = _pickLv;
@@ -814,7 +823,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
 
   bool _bctTried = false;
 
-  /// shadowing BCT sentences: today's sentence of the book, the microphone that starts a round
+  /// shadowing BCT sentences: what a round is, and the sentence it begins with
   (Widget, List<Widget>) _bctShadow() {
     final t = app.t;
     final bank = app.lm.bct;
@@ -831,17 +840,18 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     final s = list.isEmpty ? null : list[(app.lm.today() * 7919).abs() % list.length];
     final py = (s?.zp ?? '').replaceAll(RegExp('[{}]'), '').trim();
     return (
-      MicGround(
-        title: t.hubTodaySent,
-        body: t.hubSentences(app.fmt(list.length)),
-        micLabel: app.calm.hkStart,
-        onMic: () {
+      StartGround(
+        title: t.hubShadow,
+        body: app.flat.shadowHow,
+        label: app.calm.hkStart,
+        onStart: () {
           shadowStartBook = _shBook;
+          shadowFirst = s?.z.trim();
           app.go('bctshadow');
         },
       ),
       [
-        if (s != null) SampleCard(zh: s.z.trim(), py: _shBook == 'a' ? py : '', tr: s.t[app.lang] ?? s.t['en'] ?? s.t['id'] ?? '', size: 25),
+        if (s != null) ...[CalmH(app.flat.firstLine), SampleCard(zh: s.z.trim(), py: _shBook == 'a' ? py : '', tr: s.t[app.lang] ?? s.t['en'] ?? s.t['id'] ?? '', size: 25)],
         if (!app.canListen) ...[const SizedBox(height: 14), QuietLine(t.hkNoListen)],
       ],
     );
@@ -877,7 +887,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                   child: IgnorePointer(
                     ignoring: _listening,
                     child: Press(
-                      onTap: () => speak(m.zh),
+                      onTap: () => speak(m.zh, who: clientVoice(_d.sc)),
                       scale: .95,
                       label: app.t.listenAgain,
                       child: Hit48(

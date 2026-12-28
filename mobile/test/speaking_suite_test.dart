@@ -204,7 +204,7 @@ void main() {
       expect(find.text(app.calm.hkStart), findsWidgets);
       await t.tap(find.text('Shadowing'));
       await t.pump(const Duration(milliseconds: 400));
-      expect(find.text("Today's sentence"), findsOneWidget);
+      expect(find.text(app.flat.firstLine), findsOneWidget);
       await t.tap(find.descendant(of: find.byType(SegPill), matching: find.text(app.calm.hubHskk)));
       await t.pump(const Duration(milliseconds: 400));
 

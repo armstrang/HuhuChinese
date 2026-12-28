@@ -982,7 +982,7 @@ I18N.id = {
   bsMixed: 'Campuran',
   bstNoAns: 'Belum ada jawaban kartu atau kuis.',
   bsMore: n => `Tampilkan ${n} kata lagi`,
-  talkTimeNote: 'Ketuk Bicara untuk mulai, lalu ketuk lagi untuk berhenti. Maksimal 30 detik per jawaban.',
+  talkTimeNote: 'Di dalam percakapan, ketuk mikrofon untuk bicara dan ketuk lagi untuk berhenti. Maksimal 30 detik per jawaban.',
   talkPlay: 'Putar',
   talkPause: 'Jeda',
   talkRedo: 'Rekam ulang',

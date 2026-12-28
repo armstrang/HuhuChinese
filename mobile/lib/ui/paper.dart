@@ -59,7 +59,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   int _halfSpent = 0;
   bool _halfIn = false; // it was left inside a section, not between two
   bool short = app.paperShort;
-  Timer? _tick, _keepSoon, _calm;
+  Timer? _tick, _keepSoon, _calm, _soon;
   int? _away; // the clock's time when the app went out of sight: it stands still until it is back
   bool _cut = false; // a recording was playing then
   // audit 14 Dec (I7): the section clock lives in its own notifier, so each second redraws the clock only, not the
@@ -135,6 +135,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     _tick?.cancel();
     _keepSoon?.cancel();
     _calm?.cancel();
+    _soon?.cancel();
     Native.I.keepAwake(false);
     _left.dispose();
     _playSeq++;
@@ -330,8 +331,12 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     }
     // by itself the first time only: a page come back to keeps what is left of its plays for the learner's own tap
     if (r.sec.k == 'listen' && plays == 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && ph == _Ph.page) _play();
+      // the page is there before its first word, and the phone's sound path is awake (Josh, 28 Dec 2026: the first
+      // recording seemed to begin at its second second)
+      unawaited(Native.I.audioWake());
+      final u = pg.u.id;
+      _soon = Timer(const Duration(milliseconds: 700), () {
+        if (mounted && ph == _Ph.page && _away == null && r.page.u.id == u && r.sec.k == 'listen' && plays == 0) _play();
       });
     }
   }
@@ -649,6 +654,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   }
 
   void _stopAudio() {
+    _soon?.cancel();
     _playSeq++;
     app.stopSpeaking();
     unawaited(VoicePack.instance.stop());

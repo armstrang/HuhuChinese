@@ -297,6 +297,9 @@ class Native {
   /// plays one clip; true once it was heard (or stopped), false when it could not play
   Future<bool> voicePlay(String name, {double speed = 1}) async =>
       await _call<bool>('voicePlay', {'name': name, 'speed': speed}) ?? false;
+
+  /// a recording or the phone's voice is about to play by itself: wakes the sound path (AudioWake.kt)
+  Future<void> audioWake() => _call('audioWake');
   Future<void> voiceStop() => _call('voiceStop');
 
   // ---- the learner's own recordings of 你's lines (v2.1 你, OwnVoice.kt) ----

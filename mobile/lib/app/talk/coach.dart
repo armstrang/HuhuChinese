@@ -155,6 +155,9 @@ class Report {
   const Report(this.total, this.parts, this.slips, this.models, this.end, {this.terms = const []});
 }
 
+/// the model sentences a report can show
+Iterable<String> get modelSentences => _modelsZh.values;
+
 const _modelsZh = <String, String>{
   'apology': '真的很抱歉，给您添麻烦了。',
   'reason': '因为海关查验，货晚了三天。',

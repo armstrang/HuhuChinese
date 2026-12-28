@@ -29,12 +29,12 @@ class MapCopy {
   String shadowSaid(int n, int of) => _t('$n dari $of kalimat diucapkan', '$n of $of sentences said', 'พูดแล้ว $n จาก $of ประโยค', 'Đã nói $n trên $of câu');
   String get shadowWeak => _t('Masih perlu diulang', 'Say these again', 'ลองพูดอีกครั้ง', 'Cần nói lại');
   String get clientSay => _t(
-    'Klienmu sedang kesal. Tenangkan dia dengan suaramu.',
-    'Your client is upset. Calm them down with your voice.',
-    'ลูกค้ากำลังไม่พอใจ พูดให้เขาใจเย็นลง',
-    'Khách hàng đang bực. Hãy nói để họ dịu lại.',
+    'Putar pesan suara klien, lalu jawab.',
+    'Play your client’s voice note, then answer.',
+    'เปิดฟังข้อความเสียงของลูกค้า แล้วตอบด้วยเสียง',
+    'Nghe tin nhắn thoại của khách, rồi trả lời bằng giọng nói.',
   );
-  String get clientGo => _t('Mulai bicara', 'Start talking', 'เริ่มคุย', 'Bắt đầu nói');
+  String get clientGo => _t('Temui klien', 'Meet the client', 'พบลูกค้า', 'Gặp khách');
 
   // ---- the quiz's mixed kind
   String get mix => _t('Campur', 'Mixed', 'คละแบบ', 'Hỗn hợp');

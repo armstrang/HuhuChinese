@@ -48,7 +48,27 @@ void ttsTrouble(String st) {
 
 /// speak a word or sentence (Android TextToSpeech, zh-CN); routes through [app.speakText] for normalization,
 /// polyphonic disambiguation, multi-segment pauses, and user speech rate.
-Future<bool> speak(String text, {String? pinyin, double? rate, bool slow = false, String? id}) async {
+/// A sentence with a recording of its own ([VoicePack.lineClip]; [who] = the client who says it) is played from that.
+Future<bool> speak(String text, {String? pinyin, double? rate, bool slow = false, String? id, String who = ''}) async {
+  final clip = VoicePack.lineClip(text.trim(), who: who);
+  if (rate == null && app.canSpeak() && VoicePack.instance.hasClip(clip)) {
+    final key = id ?? text.trim(), n = ++_clipN;
+    app.activeTts.value = key;
+    unawaited(
+      VoicePack.instance.playClip(clip, slow: slow).then((ok) {
+        if (n != _clipN || app.activeTts.value != key) return; // stopped, or something else speaks now
+        app.activeTts.value = null;
+        if (!ok) unawaited(_speakTts(text, pinyin, null, slow, id));
+      }),
+    );
+    return true;
+  }
+  return _speakTts(text, pinyin, rate, slow, id);
+}
+
+int _clipN = 0;
+
+Future<bool> _speakTts(String text, String? pinyin, double? rate, bool slow, String? id) async {
   final st = await Native.I.ttsStatus();
   if (st == 'missing' || st == 'unsupported' || st == 'none') {
     ttsTrouble(st);

@@ -117,8 +117,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     small captions, scenery is not read by TalkBack, 360×680 and 160 % text fit, a phone lying down = scenery left and ground right.
   - **One way for each thing** (audit fixes, 27 Dec 2026, shots `flat_fix_test` → `goldens/ff-*`): an answer is marked by `AnsMark` (`ui/ans_mark.dart`:
     word + disc) everywhere, also in lessons, Sharp Ear and BCT; mastery is one colour in three depths (`band`, `levelColor`); what is chosen is
-    `p.pick`/`p.onPick`, never a fill of `th.acc`; a listening button is one solid disc; Speaking HSK and BCT share `MicGround` and
-    `SampleCard` (hskk.dart); a card's back is `CardFace`. `sky.under` keeps the hills under a question's words. `TwoBtn`: when the
+    `p.pick`/`p.onPick`, never a fill of `th.acc`; a listening button is one solid disc; Speaking HSK and BCT share `StartGround` and
+    `SampleCard` (hskk.dart; a plain start button there: a microphone stands only where it listens, Josh 28 Dec 2026, and no sentence of the
+    next task under the kinds); a card's back is `CardFace`. `sky.under` keeps the hills under a question's words. `TwoBtn`: when the
     second label would squeeze the first, it goes under it as a link.
   - **A phone lying down**: a `ScenePage` with a ground splits (scenery and ground left, paper right), Home's tab bar stays at the left, and the
     tab bar never stands on content: a new tab page goes into `lowClipScreens` (shell.dart).
@@ -939,6 +940,16 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   finds the same clip through `clipFor`); `play` → false
   means speak with TTS. `Spk(text, voice: VoiceLine(...))` does that fallback; daily talk passes its lines (a line
   with an adaptive bridge in front stays TTS). Licence: `content/story/VOICE-LICENSE.md`, `assets/legal/licenses.txt`.
+- **Speaking pages' voices (28 Dec 2026, `tool/make_speak_voice.py`, `speak-pack-v1.zip`, list `content/speak/clips.tsv`):** HSKK (all but
+  the texts read aloud and the word-list repeats `x`, about 3,300 sentences left to the phone), the BCT sentences, the clients of Bicara
+  BCT (`talk/voice_lines.dart`, a man or a woman by `clientVoice`) and its model sentences. A clip is named after its words
+  (`VoicePack.lineClip(zh, who:)`), and `speak()` in word_ui.dart plays it by itself when it is there. After editing such a line run
+  `make_speak_voice.py --list` (`speak_voice_test` fails until then); it is said by the phone until the pack is made again.
+- **The sound path wakes first (`AudioWake.kt`, 28 Dec 2026):** a speaker or Bluetooth that slept loses the first second of what is played,
+  so every clip starts only when an unhearable track really runs. What plays by itself calls `Native.audioWake()` and waits 700 ms.
+- **The start must not look like progress (28 Dec 2026):** the reward check writes `{v: 1}` on a new phone, which once counted as progress and
+  let the tour replace the welcome. `startHooks` asks `FirstSteps.due` before anything else, and `hasAnyProgress` counts only given rewards.
+  `App.liveInTests` runs a test with those start checks on.
 - **Downloads sheet (27 Dec 2026, Josh's idea; `PackDownloads.kt`, `app/downloads.dart` `Downloads`, `ui/downloads.dart`, texts
   `app/downloads_i18n.dart`):** a small button under Settings on Home (`DownloadBtn`, in `HomeSceneBox`; not on the beginners' Home), there
   only while a Play pack or the phone's Mandarin voice (`voiceMissing` → `askTts`) is missing; Settings › Data keeps a row. States per pack

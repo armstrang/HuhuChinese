@@ -20,10 +20,10 @@ import '../app/hskk.dart';
 import '../app/native.dart';
 import '../app/speaking_i18n.dart';
 import '../app/speech.dart';
-import '../i18n/l10.dart';
 import 'glass.dart';
 import 'huhu_tour_overlay.dart';
 import '../app/syllabus.dart';
+import '../app/voice_pack.dart';
 import 'calm_kit.dart';
 import 'flat.dart';
 import 'icons.dart';
@@ -34,7 +34,7 @@ import 'motion.dart' show fadeThroughFlat, throughIn, throughOut, topStack;
 import 'paper.dart' show SceneImg;
 import 'sheet.dart';
 import 'splash.dart';
-import 'shadowing.dart' show shadowStart;
+import 'shadowing.dart' show shadowFirst, shadowStart;
 import 'daily_talk.dart' show dailyStart;
 import 'theme.dart';
 import 'word_ui.dart';
@@ -121,50 +121,37 @@ class _LevelPill extends StatelessWidget {
   }
 }
 
-/// one practice on the ground: how far it is, its name, what it asks, the one microphone that starts it
-class MicGround extends StatelessWidget {
-  final String title, body, micLabel;
+/// one practice on the ground: how far it is, its name, what happens in it, the button that opens it. No microphone
+/// here (Josh, 28 Dec 2026: people took it for "recording now", and thought the app was broken when a page opened): the
+/// microphone stands only where it listens
+class StartGround extends StatelessWidget {
+  final String title, body, label;
   final String? over;
   final int did, n;
-  final VoidCallback? onMic;
-  const MicGround({super.key, required this.title, required this.body, required this.micLabel, required this.onMic, this.over, this.did = 0, this.n = 0});
+  final bool locked;
+  final VoidCallback? onStart;
+  const StartGround({super.key, required this.title, required this.body, required this.label, required this.onStart, this.over, this.did = 0, this.n = 0, this.locked = false});
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
-    // a phone lying down: the microphone stands whole over the tab bar
     final low = MediaQuery.sizeOf(context).height < 500;
-    final mic = low ? 72.0 : 88.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (over != null) Text(over!, textAlign: TextAlign.center, style: F.s(14, w: FontWeight.w600, c: p.fg)),
         const SizedBox(height: 4),
         Semantics(header: true, child: Text(title, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w700, c: p.fg, h: 1.2, ls: -.3))),
-        const SizedBox(height: 4),
-        Text(body, textAlign: TextAlign.center, style: F.s(14, c: p.soft, h: 1.4)),
+        const SizedBox(height: 6),
+        Text(body, textAlign: TextAlign.center, style: F.s(16, c: p.fg, h: 1.4)),
         if (n > 1 && !low) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Center(
             child: SizedBox(width: 230, child: Steps.of(n, did, height: 5)),
           ),
         ],
-        SizedBox(height: low ? 8 : 14),
-        Center(
-          child: Container(
-            padding: EdgeInsets.all(low ? 6 : 9),
-            decoration: BoxDecoration(shape: BoxShape.circle, color: p.sky.pc),
-            child: SizedBox(width: mic, height: mic, child: FittedBox(child: SizedBox(width: 88, height: 88, child: OverflowBox(maxWidth: 104, maxHeight: 104, child: BigMic(onTap: onMic))))),
-          ),
-        ),
-        SizedBox(height: low ? 2 : 8),
-        // the word under the microphone starts too
-        GestureDetector(
-          onTap: onMic,
-          excludeFromSemantics: true,
-          behavior: HitTestBehavior.opaque,
-          child: Text(micLabel, textAlign: TextAlign.center, style: F.s(17, w: FontWeight.w700, c: p.fg)),
-        ),
-        const SizedBox(height: 6),
+        SizedBox(height: low ? 12 : 20),
+        GoBtn(label: label, wide: true, icon: locked ? I.lock : null, wait: locked, onTap: onStart),
+        const SizedBox(height: 10),
       ],
     );
   }
@@ -206,6 +193,7 @@ class _HskkScreenState extends State<HskkScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(VoicePack.instance.prepare());
     if (app.spkBank == null) {
       app.loadSpk().then((_) {
         if (mounted) setState(() {});
@@ -223,8 +211,6 @@ class _HskkScreenState extends State<HskkScreen> {
     final locked = lv > open;
     final kinds = hkKinds(lv);
     final k = kinds.contains(_k) ? _k! : kinds.first;
-    final bank = app.spkBank;
-    final next = bank == null ? null : app.spkLog.peek(bank.of(lv, k));
     final paperN = {for (final (kk, n) in hkPaper(lv)) kk: n};
 
     void start() => locked ? app.toast(t.hkLocked(hkBand(lv))) : app.startHk(lv, k: k);
@@ -237,14 +223,15 @@ class _HskkScreenState extends State<HskkScreen> {
       1 => _shadowMode(context),
       2 => _talkMode(context, spk),
       _ => (
-        MicGround(
+        StartGround(
           over: n != null && n > 1 && !locked ? app.calm.hkDid(did, n) : null,
           title: hkKindName(k),
-          body: L10.text(_kindDesc(k)),
+          body: app.flat.kindHow(k),
           did: did,
           n: locked ? 0 : n ?? 0,
-          onMic: start,
-          micLabel: locked ? t.hkLocked(hkBand(lv)) : (n != null && did > 0 ? app.calm.hkGoOn(did + 1) : app.calm.hkStart),
+          locked: locked,
+          onStart: start,
+          label: locked ? t.hkLocked(hkBand(lv)) : (n != null && did > 0 ? app.calm.hkGoOn(did + 1) : app.calm.hkStart),
         ),
         [
           CalmH(app.flat.kinds),
@@ -252,10 +239,6 @@ class _HskkScreenState extends State<HskkScreen> {
             for (final x in kinds)
               (hkIcon(x), hkKindShort(x), paperN[x] != null ? t.hkPaperN(paperN[x]!) : t.hkFree, x == k, () => setState(() => _k = x)),
           ]),
-          if (next != null && !hkHeard(k)) ...[
-            CalmH(app.flat.nextOne),
-            SampleCard(zh: next.zh, py: k == 't' && lv > 1 ? '' : next.py, tr: next.trIn(app.lang), size: k == 't' || k == 's' ? 20 : 25),
-          ],
           const SizedBox(height: 14),
           // one note: what the marks are worth, or what the phone still needs
           QuietLine(note),
@@ -354,7 +337,7 @@ class _HskkScreenState extends State<HskkScreen> {
     });
   }
 
-  /// shadowing: today's sentence of the level, the microphone that starts a round
+  /// shadowing: what a round is, and the sentence it begins with
   (Widget, List<Widget>) _shadowMode(BuildContext context) {
     final t = app.t;
     final lv = _shLv;
@@ -365,23 +348,24 @@ class _HskkScreenState extends State<HskkScreen> {
     final w = pool.isEmpty ? null : pool[(app.lm.today() * 7919).abs() % pool.length];
     final py = (w?.zp ?? '').replaceAll(RegExp('[{}]'), '').trim();
     return (
-      MicGround(
-        title: t.hubTodaySent,
-        body: t.hubSentences(app.fmt(pool.length)),
-        micLabel: app.calm.hkStart,
-        onMic: () {
+      StartGround(
+        title: t.hubShadow,
+        body: app.flat.shadowHow,
+        label: app.calm.hkStart,
+        onStart: () {
           shadowStart = lv;
+          shadowFirst = w?.z.trim();
           app.go('shadowing');
         },
       ),
       [
-        if (w != null) SampleCard(zh: w.z.trim(), py: lv <= 3 ? py : '', tr: app.tr(w), size: 25),
+        if (w != null) ...[CalmH(app.flat.firstLine), SampleCard(zh: w.z.trim(), py: lv <= 3 ? py : '', tr: app.tr(w), size: 25)],
         if (!app.canListen) ...[const SizedBox(height: 14), QuietLine(t.hkNoListen)],
       ],
     );
   }
 
-  /// conversation: the next situation along the learner's chapters (who you talk to, how it opens), the microphone that
+  /// conversation: the next situation along the learner's chapters (who you talk to, how it opens), the button that
   /// starts it, and every situation of the level with a tick on the ones done
   (Widget, List<Widget>) _talkMode(BuildContext context, SpeakingCopy spk) {
     final p = Th.pal(context);
@@ -403,15 +387,16 @@ class _HskkScreenState extends State<HskkScreen> {
 
     final first = sc != null && sc.turns.isNotEmpty ? sc.turns.first : null;
     return (
-      MicGround(
+      StartGround(
         over: sc == null ? null : f.nextTalk,
         title: sc?.titleIn(app.lang) ?? t.hubToday,
         body: sc?.roleIn(app.lang) ?? spk.dailySub,
-        micLabel: app.calm.hkStart,
-        onMic: sc == null ? null : () => go(sc),
+        label: app.calm.hkStart,
+        onStart: sc == null ? null : () => go(sc),
       ),
       [
-        if (first != null)
+        if (first != null) ...[
+          CalmH(f.firstLine),
           Paper(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -422,6 +407,7 @@ class _HskkScreenState extends State<HskkScreen> {
               ],
             ),
           ),
+        ],
         if (!app.canListen) ...[const SizedBox(height: 14), QuietLine(t.hkNoListen)],
         if (list.isNotEmpty) ...[
           CalmH(f.allTalks(lv)),
@@ -431,16 +417,6 @@ class _HskkScreenState extends State<HskkScreen> {
       ],
     );
   }
-
-  Object _kindDesc(String k) => switch (k) {
-    'r' || 'x' => app.t.hkDr,
-    'a' => app.t.hkDa,
-    'p' => app.t.hkDp,
-    'g' => app.t.hkDg,
-    's' => app.t.hkDs,
-    't' => app.t.hkDt,
-    _ => app.t.hkDq,
-  };
 }
 
 /// the situations of a level, a tick on the ones played to the end

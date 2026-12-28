@@ -583,6 +583,25 @@ class TalkDialog {
     return polite ? 4 : (forwardOnly ? 0 : 1);
   }
 
+  static const _practiceOk = Line('好，我确认了，谢谢。', 'Baik, saya sudah mengonfirmasi. Terima kasih.');
+  static const _practiceStop = Line('这次先到这里吧。', 'Kita cukupkan sampai di sini dulu.');
+  static const _practiceHow = Line('请说明你们具体能怎么安排。', 'Tolong jelaskan rencana yang bisa kalian lakukan.');
+  static const _practiceWhich = Line('有哪些细节是现在就能确认的？', 'Detail apa yang bisa kamu konfirmasi sekarang?');
+
+  /// what the client can answer in a short task, after its own question
+  static List<String> get practiceReplies => [_practiceOk.zh, _practiceStop.zh, _practiceHow.zh, _practiceWhich.zh];
+
+  /// every line the client of [sc] can say, its blanks filled in: a discount that is too low is 1 to [Scenario.minPct]
+  /// − 1 percent
+  static Iterable<String> spokenBy(Scenario sc) sync* {
+    for (final x in [...sc.lines.values.expand((l) => l), ..._forwardFallback, _wrapUpLine]) {
+      if (sc.deadlineZh.isEmpty && x.zh.contains('{d}')) continue; // the bill's client has no day to name
+      for (var pct = 1; pct < (x.zh.contains('{p}') ? sc.minPct : 2); pct++) {
+        yield x.zh.replaceAll('{d}', sc.deadlineZh).replaceAll('{p}', _zhe(pct)).replaceAll('{m}', _zhe(sc.minPct));
+      }
+    }
+  }
+
   /// one turn: [frames] are what the engine took as said (conf >= ok); [text] is what was heard
   Line reply(String text, List<Frame> frames) {
     final goal = sc.practice;
@@ -592,14 +611,14 @@ class TalkDialog {
       final passed = practiceAccepted(text);
       if (passed || st.turns >= sc.patience) st.end = passed ? 'good' : 'lost';
       final rawLine = passed
-          ? const Line('好，我确认了，谢谢。', 'Baik, saya sudah mengonfirmasi. Terima kasih.')
+          ? _practiceOk
           : st.end != null
-              ? const Line('这次先到这里吧。', 'Kita cukupkan sampai di sini dulu.')
+              ? _practiceStop
               : !forwardOnly
                   ? goal.prompt
                   : st.turns == 1
-                      ? const Line('请说明你们具体能怎么安排。', 'Tolong jelaskan rencana yang bisa kalian lakukan.')
-                      : const Line('有哪些细节是现在就能确认的？', 'Detail apa yang bisa kamu konfirmasi sekarang?');
+                      ? _practiceHow
+                      : _practiceWhich;
       final line = identical(rawLine, goal.prompt) ? rawLine : _formatLine(rawLine);
       turns.add(Turn(text, frames, line, passed ? 'settled' : 'open', st.mood));
       return line;

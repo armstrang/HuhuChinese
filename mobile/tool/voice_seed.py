@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Working folders of the recorded voices, rebuilt from the released packs, so a changed line is one new clip and not
-all 4,819 again.
+all of them again.
 
-A released zip lists only clip names. The `--gen` of make_voice.py, make_shadow_voice.py and make_mock_voice.py skips a
+A released zip lists only clip names. The `--gen` of make_voice.py, make_shadow_voice.py, make_mock_voice.py and make_speak_voice.py skips a
 clip whose text and voice stand in <out>/index.json, so this writes that index with the lines as they were at --base,
 the commit the packs were made from, beside the unpacked clips.
 
-  python3 mobile/tool/voice_seed.py --base 443e889 --zips <folder with the three zips> --work <new folder>
+  python3 mobile/tool/voice_seed.py --base 443e889 --zips <folder with the four zips> --work <new folder>
 
-gives <work>/ch (chapter dialogues), <work>/sh (Latihan bicara) and <work>/mk (simulations): the --out of the three
-tools. Needs no models. Every released clip has passed its read-back, so its scores start at 0;
+gives <work>/ch (chapter dialogues), <work>/sh (Latihan bicara), <work>/mk (simulations) and <work>/sp (HSKK, BCT speaking): the --out
+of the four tools. Needs no models. Every released clip has passed its read-back, so its scores start at 0;
 `--gen --verify` hears them again.
 """
 import argparse
@@ -21,15 +21,15 @@ import tempfile
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PACKS = {'ch': 'voice-pack-', 'sh': 'shadow-pack-', 'mk': 'mock-pack-'}
+PACKS = {'ch': 'voice-pack-', 'sh': 'shadow-pack-', 'mk': 'mock-pack-', 'sp': 'speak-pack-'}
 
 DUMP = r'''
 import csv, json, sys
 sys.path.insert(0, sys.argv[1] + '/mobile/tool')
 import make_voice as mv, make_shadow_voice as sv
-mk = csv.DictReader(open(sys.argv[1] + '/content/mock/clips.tsv', encoding='utf-8'), delimiter='\t')
+rows = lambda p: [(r['clip'], r['zh'], r['voice'] + ':' + r['speed']) for r in csv.DictReader(open(sys.argv[1] + p, encoding='utf-8'), delimiter='\t')]
 print(json.dumps({'ch': mv.clips(mv.load_talks(), mv.read_map()), 'sh': sv.load()[0],
-                  'mk': [(r['clip'], r['zh'], r['voice'] + ':' + r['speed']) for r in mk]}))
+                  'mk': rows('/content/mock/clips.tsv'), 'sp': rows('/content/speak/clips.tsv')}))
 '''
 
 

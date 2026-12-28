@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/first_i18n.dart';
 import 'package:xueci/app/first_steps.dart';
+import 'package:xueci/app/huhu_tour.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/ui/first_goal.dart';
@@ -164,6 +165,36 @@ void main() {
     }
     expect((app.note['sy'] as Map)['s0'], containsAll(['0', '1', '2', '3']));
     expect(SyllabusEngine.isStage0Done(app), isTrue);
+  });
+
+  // Josh, 28 Dec 2026: on his phone the welcome was skipped and the tour came. The start's reward check left its version
+  // behind, which counted as progress; the tests did not run that check
+  testWidgets('a new phone, the start as it really runs: the welcome stays until it is answered, no tour over it', (t) async {
+    App.liveInTests = true;
+    addTearDown(() => App.liveInTests = false);
+    await boot(t);
+    await open(t, _phone, 1, () {});
+    for (var s = 0; s < 8; s++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    expect(find.byType(WelcomePage), findsOneWidget);
+    expect(HuhuTour.I.active, isFalse);
+    // another language is only another language
+    for (final l in ['th', 'vi', 'en', 'id']) {
+      app.setLang(l);
+      await steps(t, 20);
+      expect(find.byType(WelcomePage), findsOneWidget, reason: l);
+      expect(HuhuTour.I.active, isFalse, reason: l);
+    }
+    // the check of a visit to Home is no progress either
+    app.charmTick();
+    app.rewardsCheck();
+    expect(app.hasAnyProgress(), isFalse);
+    expect(FirstSteps.due, isTrue);
+    await tapText(t, app.first.never, 30);
+    expect(find.byType(FirstLessonPage), findsOneWidget);
+    expect(HuhuTour.I.active, isFalse);
+    await close(t);
   });
 
   testWidgets('never studied: welcome, the six lessons, the goal, Home with one button, Chapter 1', (t) async {

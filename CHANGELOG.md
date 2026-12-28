@@ -47,6 +47,10 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Up to HSK 3 and in BCT A each part is explained in your language beside the Chinese. Every question can have a star, and you are told what is still open before a section ends.
 - Simulations fit a phone on its side, a small phone and very large text: the question stays in view while you type, and the gaps in a text are answered in the text itself. TalkBack reads the sentences and says what the pictures show.
 
+### Speaking
+- HSKK, the BCT sentences to shadow and the clients you talk to in BCT now have recorded voices, a man or a woman. The HSKK mock test no longer needs a Mandarin voice on your phone.
+- The speaking pages start with a plain button that says what will happen: listen, look or read first, then speak. The microphone shows up only where it listens to you. The sentence that stood under the task kinds is gone, since it was not the task you were about to get.
+
 ### Huhu Laoshi
 - Huhu Laoshi finds mistakes that repeat in your own answers, in HSK and BCT, shows you the proof and builds one practice of 5, 10 or 20 minutes. Later he checks whether it helped. It works on your phone, without internet.
 - His advice also looks at your mock exams, your exam date and the grammar and lesson questions you missed. You get three pieces of advice at most, and every result ends with it.
@@ -54,7 +58,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 
 ### BCT
 - The people you talk to in the BCT modules have recorded voices, and each line shows who is speaking: a client, a secretary, the plant manager.
-- BCT Home opens the module's lesson, keeps the waiting words of every module in a row under it and has a switch between Level A and B. Talking to clients uses the same large microphone as HSK speaking.
+- BCT Home opens the module's lesson, keeps the waiting words of every module in a row under it and has a switch between Level A and B.
 
 ### Fixed
 - With Google Drive sync on, a quiz or today's practice could start over from the first question, and progress you had deleted could come back.
@@ -63,6 +67,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Pinyin under some lesson lines had the wrong reading, such as *hái* for 还 when it means to give back, or *zhī* for 只 in 只剩.
 - Lessons let the phone's voice read more than 300 lines that had a recording, the last line of every dialogue among them. The recordings play now, also when you play a whole dialogue.
 - On a chapter's Dialogue tab every line could play the first line's recording. When a voice cannot speak, the app now tells you.
+- The first recording of a simulation lost its opening words when it played by itself.
 - The HSKK mock test stood still when you tapped leave and then stayed. In a timed test the question is hidden while you are asked.
 - The five skill bars in the Soul Sea and the BCT statistics were always empty, and the look back at a month or a year left out its last days.
 - A swipe between the tabs that ended where it began could leave the page standing still.

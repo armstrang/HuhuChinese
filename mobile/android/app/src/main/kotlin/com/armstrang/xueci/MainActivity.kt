@@ -552,6 +552,7 @@ class MainActivity : FlutterActivity() {
                     val name = call.argument<String>("name") ?: ""
                     voicePack.play(name, (call.argument<Number>("speed")?.toFloat() ?: 1f)) { ok -> result.success(ok) }
                 }
+                "audioWake" -> { voiceUsed = true; voicePack.warm(); result.success(null) }
                 "voiceStop" -> { if (voiceUsed) voicePack.stop(); if (ownUsed) ownVoice.stop(); result.success(null) }
                 // the learner's own recordings of 你's lines (OwnVoice): keep the last talkRecord, play, list, delete
                 "ownKeep" -> {
@@ -931,7 +932,7 @@ class MainActivity : FlutterActivity() {
     override fun onPause() {
         listenGen++
         speech.stop()
-        if (voiceUsed) voicePack.stop()
+        if (voiceUsed) voicePack.sleep()
         if (ownUsed) ownVoice.stop()
         neuralAsr.cancelLive()
         listener.end()

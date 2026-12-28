@@ -982,7 +982,7 @@ I18N.en = {
   bsMixed: 'Mixed',
   bstNoAns: 'No card or quiz answers yet.',
   bsMore: n => `Show ${n} more`,
-  talkTimeNote: 'Tap Speak to start, then tap again to stop. Up to 30 seconds per answer.',
+  talkTimeNote: 'In the talk, tap the microphone to speak and tap it again to stop. Up to 30 seconds per answer.',
   talkPlay: 'Play',
   talkPause: 'Pause',
   talkRedo: 'Record again',

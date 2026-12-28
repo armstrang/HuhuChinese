@@ -7,6 +7,7 @@
 /// A Latihan bicara line (content/shadow/shadow.json) has the clip named in its `clip` field: `<talkId>-<line>`, the
 /// line as two digits (sh1-01-00), so a talk id and a line number find it too (the review queue's lines).
 /// A line of a simulation's listening part (HSK 1–6, BCT A and B) has a clip named after its words, [paperClip].
+/// A sentence of the speaking pages (HSKK, the BCT sentences, Bicara BCT) likewise, [lineClip].
 /// When a clip is not there (pack not downloaded yet, a line that changed, tests), [play] answers false and the
 /// caller speaks with the phone's TTS, as before. Clips are never pitch-shifted; slow = time-stretched.
 library;
@@ -77,23 +78,29 @@ class VoicePack {
   /// whether the clip [name] (as in the index) is on the phone
   bool hasClip(String name) => name.isNotEmpty && _known.contains(name);
 
-  /// plays the clip [name] (as in the index); false = not available (speak with the phone's TTS instead)
-  Future<bool> playClip(String name, {bool slow = false}) async {
+  /// plays the clip [name] (as in the index), at the learner's speed or [at]; false = not available (speak with the phone's TTS instead)
+  Future<bool> playClip(String name, {bool slow = false, double? at}) async {
     if (name.isEmpty) return false;
     await prepare();
     if (!_known.contains(name)) return false;
-    return Native.I.voicePlay(name, speed: speed(slow: slow));
+    return Native.I.voicePlay(name, speed: at ?? speed(slow: slow));
   }
 
   /// the clip of a simulation's line: `x-` and FNV-1a (32 bits) of who says it, the page's id and the words, as
   /// mobile/tool/make_mock_voice.py `clip_name`. 问, the question after a dialogue, leaves the page out: the same
   /// question is one clip everywhere. New words have a new name, so an old recording is never heard under them.
-  static String paperClip(String page, String who, String zh) {
+  static String paperClip(String page, String who, String zh) => 'x-${_fnv(who == '问' ? '问||$zh' : '$who|$page|$zh')}';
+
+  /// the clip of a sentence of the speaking pages, as mobile/tool/make_speak_voice.py `clip_name`; [who] 'm' or 'f' = a
+  /// client of Bicara BCT, empty = the narrator
+  static String lineClip(String zh, {String who = ''}) => 'k-${_fnv('$who|$zh')}';
+
+  static String _fnv(String s) {
     var h = 0x811c9dc5;
-    for (final b in utf8.encode(who == '问' ? '问||$zh' : '$who|$page|$zh')) {
+    for (final b in utf8.encode(s)) {
       h = ((h ^ b) * 0x01000193) & 0xffffffff;
     }
-    return 'x-${h.toRadixString(16).padLeft(8, '0')}';
+    return h.toRadixString(16).padLeft(8, '0');
   }
 
   /// the simulations' recordings are on the phone

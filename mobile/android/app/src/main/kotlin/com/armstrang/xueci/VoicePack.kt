@@ -54,6 +54,7 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
     private var focusRequest: AudioFocusRequest? = null
     private var hasFocus = false
 
+    private val wake = AudioWake(appCtx)
     private var player: MediaPlayer? = null
     private var playDone: ((Boolean) -> Unit)? = null
     private var started = false
@@ -124,6 +125,7 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
     fun play(name: String, speed: Float, done: (Boolean) -> Unit) {
         stop()
         if (!VoicePackLogic.isValidClipName(name)) return done(false)
+        wake.warm()
         val own = VoicePackLogic.ownAsset(name)
         val packFile = if (own != null) null else packDir()?.let { File(it, "$CLIPS/$name.webm") }?.takeIf { it.isFile }
         var afd: AssetFileDescriptor? = null
@@ -150,13 +152,18 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
             started = false
             mp.setOnPreparedListener { ready ->
                 if (player !== ready) return@setOnPreparedListener
-                VoicePackLogic.playbackSpeedOrNull(speed)?.let { s ->
-                    runCatching { ready.playbackParams = PlaybackParams().setSpeed(s).setPitch(1f) }
-                }
                 checkVolume()
                 requestFocus()
-                started = runCatching { ready.start() }.isSuccess
-                if (!started) end(false)
+                // not before the sound path is awake, or the first words are lost
+                wake.whenAwake {
+                    if (player !== ready) return@whenAwake
+                    // (a speed given to a prepared player starts it: only now)
+                    VoicePackLogic.playbackSpeedOrNull(speed)?.let { s ->
+                        runCatching { ready.playbackParams = PlaybackParams().setSpeed(s).setPitch(1f) }
+                    }
+                    started = runCatching { ready.start() }.isSuccess
+                    if (!started) end(false)
+                }
             }
             mp.setOnCompletionListener { if (player === it) end(true) }
             mp.setOnErrorListener { p, _, _ ->
@@ -190,6 +197,15 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
         appCtx.assets.open(asset).use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
         if (!tmp.renameTo(f)) throw java.io.IOException("first clip")
         return f
+    }
+
+    /** a clip or the phone's voice is about to play: the sound path wakes meanwhile */
+    fun warm() = wake.warm()
+
+    /** the app went out of sight */
+    fun sleep() {
+        stop()
+        wake.sleep()
     }
 
     /** stops the clip that is playing (its caller hears true: it was played) */
@@ -249,7 +265,7 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
     }
 
     fun release() {
-        stop()
+        sleep()
         manager?.let { endFetch(it) }
     }
 

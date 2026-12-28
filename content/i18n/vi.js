@@ -966,7 +966,7 @@ I18N.vi = {
   bsMixed: 'Hỗn hợp',
   bstNoAns: 'Chưa có câu trả lời từ thẻ hoặc câu đố.',
   bsMore: n => `Xem thêm ${n} từ`,
-  talkTimeNote: 'Chạm để bắt đầu nói và chạm lần nữa để dừng. Tối đa 30 giây cho mỗi câu trả lời.',
+  talkTimeNote: 'Khi nói chuyện, chạm micrô để nói và chạm lần nữa để dừng. Tối đa 30 giây cho mỗi câu trả lời.',
   talkPlay: 'Phát',
   talkPause: 'Tạm dừng',
   talkRedo: 'Thu lại',

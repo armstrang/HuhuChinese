@@ -6,6 +6,7 @@
 /// Free practice only: never mutates FSRS memory states or schema keys.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import '../app/app.dart';
 import '../app/daily_talk.dart' show DailyDifficulty;
 import '../app/speaking_i18n.dart';
 import '../app/speech.dart';
+import '../app/voice_pack.dart';
 import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
@@ -36,6 +38,9 @@ int? shadowStart;
 
 /// the BCT book a round opens on, set by the BCT talk hub (read once)
 String? shadowStartBook;
+
+/// the sentence the opening shows: the round begins with it
+String? shadowFirst;
 
 class ShadowingScreen extends StatefulWidget {
   final bool bctOnly;
@@ -68,7 +73,10 @@ class _ShadowingState extends State<ShadowingScreen> {
     super.initState();
     shadowStart = null;
     shadowStartBook = null;
+    _first = shadowFirst;
+    shadowFirst = null;
     app.backHook = _back;
+    unawaited(VoicePack.instance.prepare());
     _buildRound();
   }
 
@@ -113,7 +121,7 @@ class _ShadowingState extends State<ShadowingScreen> {
       pool.shuffle(_rnd);
       setState(() {
         _loading = false;
-        _round = pool.take(_roundSize).toList();
+        _round = _pick(pool);
         _idx = 0;
         _done = false;
         _clear();
@@ -143,12 +151,22 @@ class _ShadowingState extends State<ShadowingScreen> {
     pool.shuffle(_rnd);
     setState(() {
       _loading = false;
-      _round = pool.take(_roundSize).toList();
+      _round = _pick(pool);
       _idx = 0;
       _done = false;
       _clear();
       _scores.clear();
     });
+  }
+
+  String? _first;
+
+  /// a round out of [pool] (shuffled), the opening's sentence in front the first time
+  List<_ShadowItem> _pick(List<_ShadowItem> pool) {
+    final at = _first == null ? -1 : pool.indexWhere((x) => x.zh == _first);
+    _first = null;
+    if (at > 0) pool.insert(0, pool.removeAt(at));
+    return pool.take(_roundSize).toList();
   }
 
   void _clear() {

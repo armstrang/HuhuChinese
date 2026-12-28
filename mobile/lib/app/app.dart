@@ -1099,7 +1099,8 @@ abstract class _AppCore extends ChangeNotifier {
         bprog.j.isNotEmpty ||
         some(spkLog.j) ||
         some(ear.j) ||
-        some(rw.exportJ()) ||
+        rw.got.isNotEmpty || // (the first check leaves only its version there: that is no progress)
+        rw.seals.isNotEmpty ||
         progressSections.any((k) => k != 'del' && some(note[k]));
   }
 
@@ -1512,7 +1513,12 @@ class App extends _AppCore with _AppSpeech, _AppPlatform {
 
   /// widget tests drive Home themselves: the rewards' checks, sheets and the weekly sums stay out of them (they are
   /// tested on their own in rewards_test / rewards_screens_test)
-  static final bool underTest = Platform.environment.containsKey('FLUTTER_TEST');
+  static bool get underTest => _tests && !liveInTests;
+  static final bool _tests = Platform.environment.containsKey('FLUTTER_TEST');
+
+  /// a test of the start as it is on a phone, those checks included
+  @visibleForTesting
+  static bool liveInTests = false;
 
   // ---------------------------------------------------------------- 护法: donations (xc_dn: n = how many, r = realms asked)
   static const donIds = ['dukung_teh', 'dukung_makan', 'dukung_traktir'];

@@ -77,6 +77,7 @@ class _HkRunState extends State<HkRunScreen> {
   Future<void> _load() async {
     Native.I.keepAwake(true); // a minute to prepare or to speak goes by without a touch
     final bank = await app.loadSpk();
+    await VoicePack.instance.prepare();
     if (!mounted) return;
     final log = app.spkLog;
     if (run.mock && hkTestMock != null) {
@@ -134,7 +135,8 @@ class _HkRunState extends State<HkRunScreen> {
     final k = it.k;
     if (hkHeard(k)) {
       setState(() => ph = _Ph.listen);
-      Future.delayed(const Duration(milliseconds: 450), () {
+      unawaited(Native.I.audioWake());
+      Future.delayed(const Duration(milliseconds: 700), () {
         if (mounted && !_askingLeave && ph == _Ph.listen && played == 0 && !_playingTts) _play();
       });
     } else {
@@ -164,7 +166,9 @@ class _HkRunState extends State<HkRunScreen> {
   /// a mock test then listens by itself.
   Future<void> _play({bool slow = false}) async {
     if (_playingTts || _askingLeave) return;
-    if (!app.ttsOK) {
+    final clip = VoicePack.lineClip(it.zh);
+    final recorded = VoicePack.instance.hasClip(clip);
+    if (!recorded && !app.ttsOK) {
       await speak(it.zh); // opens the guide when the voice is missing
       return;
     }
@@ -176,7 +180,9 @@ class _HkRunState extends State<HkRunScreen> {
       played++;
     });
     // one queue on the phone: the engine says it whole, nothing cuts it off, and it ends when the voice ends
-    await app.sayScript([TtsLine(it.zh)], id: 'hk:$seq:${it.id}', rate: run.mock ? ttsRates[1] : (slow ? math.max(0.6, app.ttsRate * 0.72) : null));
+    final said = recorded && await VoicePack.instance.playClip(clip, slow: slow, at: run.mock ? 1 : null);
+    if (!mounted || seq != _playSeq) return;
+    if (!said) await app.sayScript([TtsLine(it.zh)], id: 'hk:$seq:${it.id}', rate: run.mock ? ttsRates[1] : (slow ? math.max(0.6, app.ttsRate * 0.72) : null));
     if (!mounted || seq != _playSeq) return;
     setState(() => _playingTts = false);
     if (_askingLeave || ph != _Ph.listen) return;
@@ -332,8 +338,11 @@ class _HkRunState extends State<HkRunScreen> {
     _enter();
   }
 
+  /// a heard item without a recording, on a phone without a Mandarin voice
+  bool get _needsVoice => !app.ttsOK && tasks.any((x) => hkHeard(x.it.k) && !VoicePack.instance.hasClip(VoicePack.lineClip(x.it.zh)));
+
   void _startMock() {
-    if (!app.ttsOK && Native.I.isAndroid) {
+    if (_needsVoice && Native.I.isAndroid) {
       askTts(context);
       return;
     }
@@ -456,7 +465,7 @@ class _HkRunState extends State<HkRunScreen> {
       children: [
         SkySay('${d.qs(hkMockN(run.lv))}\n${d.about(hkMockMin(run.lv))}', over: hkName(run.lv)),
         CalmList([for (final (k, n) in hkPaper(run.lv)) CalmRow(han: _kindHan(k), title: hkKindName(k), sub: d.qs(n))]),
-        if (SpeechSetup.missing(tts: true)) ...[CalmH(d.prepT), const SpeechSetup(tts: true)],
+        if (SpeechSetup.missing(tts: _needsVoice)) ...[CalmH(d.prepT), SpeechSetup(tts: _needsVoice)],
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
