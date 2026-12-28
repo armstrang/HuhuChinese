@@ -144,8 +144,8 @@ void growLook(MoveLook top, MoveLook low, Rect r, Size size, double k) {
     clip: RRect.fromRectAndRadius(c, Radius.circular(lerpD(math.min(24.0, r.shortestSide / 2), 0, ss(.5, 1, k)))),
     // (the button's own picture stands in the box at both ends, so nothing is seen twice when it lands)
     alpha: seeded ? 1 : ss(0, .2, k),
-    seedAlpha: 1 - ss(.05, .26, k),
-    inner: seeded ? ss(.1, .36, k) : 1,
+    seedAlpha: 1 - ss(.03, .2, k),
+    inner: seeded ? ss(.03, .24, k) : 1,
   );
   // the screen under it leans a little towards the button and dims
   low.set(dst: _about(r.center, size, 1 + .04 * k), dim: .18 * k);
@@ -874,14 +874,17 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   }
 }
 
-/// v14 · sutra: a view that changes in place over the whole screen (the BCT study screen's home ↔ cards/quiz/words)
-/// moves like a page of the stage: the new view grows out of the tile that was tapped and shrinks back into it (a
-/// rising and falling sheet of paper when no tile is behind it), both drawn from pictures: the old view's last look
-/// and the new one's first, over the painting
+/// v14 · sutra: a view that changes in place over the whole screen (the BCT study screen's home ↔ cards/quiz/words, and since
+/// 28 Dec 2026 every page inside a page: Huhu Laoshi's, the statistics', a grammar point, a paper's sections) moves like a
+/// page of the stage: the new view grows out of what was tapped and shrinks back into it, or comes up like the ground when
+/// nothing is behind it; both drawn from pictures: the old view's last look and the new one's first, over the painting.
+/// [depth] says which way: deeper opens (as does another view just as deep), less deep closes
 class ZoomSwap extends StatefulWidget {
   final String name;
+  final int? depth;
   final Widget child;
-  const ZoomSwap({super.key, required this.name, required this.child});
+  const ZoomSwap({super.key, required this.name, this.depth, required this.child});
+  int get _deep => depth ?? (name == 'home' ? 0 : 1);
   @override
   State<ZoomSwap> createState() => _ZoomSwapState();
 }
@@ -893,6 +896,8 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
   final _low = MoveLook(), _top = MoveLook();
   ui.Image? _old;
   Rect? _from;
+  // what each open view grew from: its place, how deep the view lies, the button as it looked
+  final _origins = <String, (Rect, int, ui.Image?)>{};
   bool _open = true, _moving = false, _held = false;
   int _gen = 0;
   final _touch = ValueNotifier<bool>(true);
@@ -913,6 +918,10 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
     _t.dispose();
     _touch.dispose();
     _old?.dispose();
+    _top.seed?.dispose();
+    for (final o in _origins.values) {
+      if (!identical(o.$3, _top.seed)) o.$3?.dispose();
+    }
     _snap.dispose();
     _low.dispose();
     _top.dispose();
@@ -930,30 +939,38 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
     }
   }
 
+  /// the button's own picture, cut out of the old view's
+  ui.Image? _seedOf(ui.Image all, Rect r) {
+    if (app.lowRam) return null;
+    final d = MediaQuery.devicePixelRatioOf(context);
+    final rec = ui.PictureRecorder();
+    Canvas(rec).drawImage(all, Offset(-r.left * d, -r.top * d), Paint());
+    final pic = rec.endRecording();
+    try {
+      return pic.toImageSync((r.width * d).round(), (r.height * d).round());
+    } catch (_) {
+      return null;
+    } finally {
+      pic.dispose();
+    }
+  }
+
+  void _seed(ui.Image? img) {
+    final was = _top.seed;
+    if (identical(was, img)) return;
+    _top.seed = img;
+    if (!_origins.values.any((o) => identical(o.$3, was))) was?.dispose();
+  }
+
   @override
   void didUpdateWidget(ZoomSwap old) {
     super.didUpdateWidget(old);
     if (old.name == widget.name) return;
-    final calm = calmOf(context);
-    _open = widget.name != 'home';
+    // (a screen that is itself still arriving, or lies under another: its view changes unseen)
+    final calm = calmOf(context) || Arriving.on(context) || !TickerMode.valuesOf(context).enabled;
+    _open = widget._deep >= old._deep;
     final box = context.findRenderObject();
     final size = box is RenderBox && box.hasSize ? box.size : Size.zero;
-    if (_open) {
-      // the tile it grows out of (kept for the way back)
-      final r = TapOrigin.take();
-      Rect? loc;
-      if (r != null && box is RenderBox && box.hasSize) {
-        loc = box.globalToLocal(r.topLeft) & r.size;
-        final full = Offset.zero & size;
-        if (loc.width < 32 ||
-            loc.height < 24 ||
-            !full.overlaps(loc) ||
-            loc.width * loc.height > full.width * full.height * .5) {
-          loc = null;
-        }
-      }
-      _from = loc;
-    }
     // the old view as it last looked
     _old?.dispose();
     _old = null;
@@ -965,6 +982,34 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
         _old = null;
       }
     }
+    if (_open) {
+      // the tile it grows out of (kept for the way back)
+      final r = TapOrigin.take();
+      Rect? loc;
+      if (r != null && box is RenderBox && box.hasSize) {
+        final full = Offset.zero & size;
+        loc = box.globalToLocal(r.topLeft) & r.size;
+        loc = loc.width < 32 || loc.height < 24 || !full.overlaps(loc) || loc.width * loc.height > full.width * full.height * .5 ? null : loc.intersect(full);
+      }
+      _from = loc;
+      final was = _origins.remove(widget.name);
+      if (!identical(was?.$3, _top.seed)) was?.$3?.dispose();
+      final img = loc == null || _old == null ? null : _seedOf(_old!, loc);
+      if (loc != null) _origins[widget.name] = (loc, widget._deep, img);
+      _seed(img);
+    } else {
+      final o = _origins.remove(old.name);
+      _from = o?.$1;
+      final was = _top.seed;
+      _top.seed = o?.$3;
+      if (!identical(was, o?.$3) && !_origins.values.any((x) => identical(x.$3, was))) was?.dispose();
+      // (views passed over on the way back are gone too)
+      _origins.removeWhere((_, x) {
+        if (x.$2 <= widget._deep) return false;
+        if (!identical(x.$3, _top.seed)) x.$3?.dispose();
+        return true;
+      });
+    }
     if (_old == null) {
       _rest(notify: false, deferHold: true);
       return;
@@ -973,6 +1018,7 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
     _moving = true;
     _low.ground = null;
     _top.ground = skyGround(context, size, sky.m.value, bare: sky.bare.value);
+    _top.fill = Th.themeOf(context).p.cardC.withValues(alpha: 1);
     _t.stop();
     _t.value = _open ? 0 : 1;
     final to = _open ? 1.04 : (_from != null ? -.04 : -.06);
@@ -990,6 +1036,8 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
       _open ? Hx.open() : Hx.close();
       return;
     }
+    // (views that change again on the way are pictured anew)
+    _snap.clear();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_moving || gen != _gen) return;
       _hold(true);
@@ -1012,6 +1060,7 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
     _snap.allowSnapshotting = false;
     _old?.dispose();
     _old = null;
+    _seed(null);
     _low.reset();
     _top.reset();
     if (notify && mounted) setState(() {});
@@ -1054,7 +1103,7 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
               key: _key,
               child: TickerMode(
                 enabled: !moving,
-                child: Arriving(moving: moving, child: widget.child),
+                child: Arriving(moving: moving, child: KeyedSubtree(key: ValueKey(widget.name), child: widget.child)),
               ),
             ),
           ),

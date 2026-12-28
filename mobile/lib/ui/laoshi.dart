@@ -34,13 +34,14 @@ import 'flat.dart' show FlatMark;
 import 'kit.dart';
 import 'laoshi_counsel_sheet.dart';
 import 'lesson.dart' show lessonChapter;
-import 'motion.dart';
 import 'sheet.dart';
 import 'syllabus_screen.dart' show launchSyllabusNextStep;
 import 'live.dart' show lowRoom;
 import 'theme.dart';
 import 'word_ui.dart';
 import 'write_sheet.dart';
+import 'stage.dart' show ZoomSwap;
+import 'turn.dart';
 
 part 'laoshi_stages.dart';
 part 'laoshi_pages.dart';
@@ -210,13 +211,12 @@ class _LaoshiScreenState extends State<LaoshiScreen> {
         app.changed(); // the tab bar goes and comes
       });
     }
-    return AnimatedSwitcher(
-      duration: throughIn(context),
-      reverseDuration: throughOut(context),
-      transitionBuilder: fadeThrough,
-      layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev.take(0), ?cur]),
-      child: KeyedSubtree(
-        key: ValueKey('$view$_bct'),
+    return ZoomSwap(
+      name: view.name,
+      depth: view == LaoshiView.main ? 0 : (_from == LaoshiView.main ? 1 : 2),
+      child: PageTurn(
+        id: _bct,
+        at: _bct ? 1 : 0,
         child: switch (view) {
           LaoshiView.main => _main(context, snap),
           LaoshiView.proof => _proof(context, found!),

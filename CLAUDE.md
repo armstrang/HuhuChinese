@@ -165,6 +165,14 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   - A move can turn round anywhere (`turned`, `_rev`): the edge goes back from where it is, nothing jumps.
   - Every button goes a shade deeper while held (`_Dip`), rows over their whole width (`Press(wash: true)`: rows without a paper of their own);
     a quick tap still dips once (a push on the spring). Light motion = fades only.
+  - **Inside a page (`turn.dart`, Josh: "page yang di dalam banget juga")**: what changes in place (the next question, a tab's content, a level) goes
+    in `PageTurn(id:, at:, row:, part:)`: sideways by its place, upwards when `part` changes, still when the place is the same. What leaves is a
+    picture, so only one of the two is ever alive (one key, one field, one clock). `Trail(k:)` = answers a breath behind each other; `Glide(id:,
+    when:)` = a piece whose place changes while its page stays (the two answers left after a miss); `ComeUp` = the sheet after an answer. A page
+    inside a screen (Laoshi, statistics, a grammar point, paper sections, tests) = `ZoomSwap(name:, depth:)` round the state's `_shown`. Never
+    switch a page's content with a bare `setState`, and don't add a new `AnimatedSwitcher` for a page: a small text may keep `fadeSwap`.
+  - A row of a list that opens something = `Press(wash: true)`. What moves by itself on a page (`SegPill`, `Steps`) has its own `RepaintBoundary`.
+  - `turn_test`; `FILM=1 flutter test --update-goldens test/deep_film_test.dart` → `goldens/dv-*`.
   - `land_motion_test`, `motion_steps_test` (no frame steps > 75 dp at 60 Hz); `FILM=1 flutter test --update-goldens test/motion_film_test.dart`
     writes every move as frames (`goldens/mv-*`): look at them after a change. The long HSK ↔ BCT wall stays only there.
 - **Under the look (v14)**:

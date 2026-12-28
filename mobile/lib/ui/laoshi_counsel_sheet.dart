@@ -13,9 +13,9 @@ import 'flat.dart' show FShape, Pig;
 import 'flat_shapes.g.dart';
 import 'glass.dart' show Th;
 import 'kit.dart' show Paper;
-import 'motion.dart';
 import 'sky.dart' show PaintedSky;
 import 'theme.dart';
+import 'turn.dart';
 
 Future<void> openLaoshiCounseling(
   BuildContext context, {
@@ -55,7 +55,6 @@ class _CounselPage extends StatefulWidget {
 
 class _CounselPageState extends State<_CounselPage> {
   String? _topic, _option;
-  bool _back = false;
 
   int get _at => _topic == null
       ? 0
@@ -67,7 +66,6 @@ class _CounselPageState extends State<_CounselPage> {
   void _leave() {
     if (_at == 0) return Navigator.of(context).pop();
     setState(() {
-      _back = true;
       if (_at == 2) {
         _option = null;
       } else {
@@ -77,7 +75,6 @@ class _CounselPageState extends State<_CounselPage> {
   }
 
   void _on({String? topic, String? option}) => setState(() {
-    _back = false;
     _topic = topic ?? _topic;
     _option = option;
   });
@@ -97,20 +94,11 @@ class _CounselPageState extends State<_CounselPage> {
           fit: StackFit.expand,
           children: [
             const PaintedSky(live: false),
-            AnimatedSwitcher(
-              duration: stepAxisIn(context),
-              reverseDuration: stepAxisOut(context),
-              layoutBuilder: topStack,
-              transitionBuilder: stepAxis(back: _back),
-              child: KeyedSubtree(
-                key: ValueKey('$_at-$_topic-$_option'),
-                child: switch (_at) {
+            PageTurn(id: '$_at-$_topic-$_option', at: _at, child: switch (_at) {
                   0 => _what(snap, cc),
                   1 => _which(snap, cc),
                   _ => _try(snap, cc),
-                },
-              ),
-            ),
+                }),
           ],
         ),
       ),

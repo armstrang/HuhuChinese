@@ -11,6 +11,7 @@ import 'package:flutter/rendering.dart';
 import 'live.dart' show lowRoom;
 import 'motion.dart';
 import 'sky.dart';
+import 'turn.dart';
 
 /// how tall one row of answers is on this page; null outside one (the answers keep their own size)
 class AnsRoom extends InheritedWidget {
@@ -91,15 +92,15 @@ class AskPage extends StatelessWidget {
     near: near,
     together: together,
     children: [
-      prompt,
-      rows == 0
+      Glide(id: 'ask', when: (near, rows), child: prompt),
+      Trail(child: rows == 0
           ? _own
           : LayoutBuilder(
               builder: (c, bc) => AnsRoom(
                 h: ansRow(room, bc.maxHeight - _open, rows, tile: tile, extra: extra),
                 child: _own,
               ),
-            ),
+            )),
     ],
   );
 }

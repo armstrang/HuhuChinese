@@ -28,6 +28,8 @@ import 'kit.dart';
 import 'live.dart' show dropLive, syncLive;
 import 'theme.dart';
 import 'word_ui.dart';
+import 'stage.dart' show ZoomSwap;
+import 'turn.dart';
 
 /// the situation to open at once, set by the HSKK hub just before it goes here (read once)
 String? dailyStart;
@@ -403,8 +405,11 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     return '0:${sec.toString().padLeft(2, '0')}';
   }
 
+  /// (a page inside this screen opens and closes as every page does)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ZoomSwap(name: _session == null ? 'list' : (_session!.over ? 'end' : 'talk'), depth: _session == null ? 0 : (_session!.over ? 2 : 1), child: _shown(context));
+
+  Widget _shown(BuildContext context) {
     final th = Th.of(context);
     final c = SpeakingCopy(app.lang);
     final bottom = MediaQuery.paddingOf(context).bottom;
@@ -506,7 +511,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
           )
         else ...[
           CalmH(app.flat.doneOf(list.where((s) => done.contains(s.id)).length, list.length)),
-          TalkList(list: list, done: done, onTap: _startScenario),
+          PageTurn(id: _lv, at: _lv, child: TalkList(list: list, done: done, onTap: _startScenario)),
           QuietLine(app.t.talkNote),
         ],
       ],

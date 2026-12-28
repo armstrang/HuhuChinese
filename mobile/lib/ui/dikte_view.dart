@@ -19,13 +19,13 @@ import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
-import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'live.dart';
 import 'practice_kit.dart';
 import 'theme.dart';
 import 'keyboard.dart';
 import 'widgets.dart' show Tile;
 import 'word_ui.dart' show speak;
+import 'turn.dart';
 
 /// the seed of the pieces' order; a screenshot test pins it so the pieces always stand in the same order
 int? dikteSeed;
@@ -202,15 +202,7 @@ class _DikteState extends State<DikteView> {
       body = _q(context, run![i]);
     }
     final live = run != null && i < run!.length && !loading;
-    return AnimatedSwitcher(
-      // (see tone_pairs_view.dart: a round fills the screen)
-      key: ValueKey(live),
-      duration: throughIn(context),
-      reverseDuration: throughOut(context),
-      layoutBuilder: live ? (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]) : topStack,
-      transitionBuilder: fadeThrough,
-      child: RepaintBoundary(key: ValueKey(key), child: body),
-    );
+    return PageTurn(key: ValueKey(live), id: key, at: i, child: body);
   }
 
   Widget _intro(BuildContext context) {

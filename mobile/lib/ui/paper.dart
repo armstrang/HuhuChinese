@@ -8,7 +8,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'motion.dart' show calmOf, fadeThroughFlat, throughIn, throughOut, topStack;
+import 'motion.dart' show calmOf;
 import '../app/runner.dart' show Pending;
 import '../app/app.dart';
 import '../app/haptics.dart';
@@ -28,6 +28,8 @@ import 'sheet.dart' show SheetBody, openSheet;
 import 'theme.dart';
 import 'keyboard.dart';
 import 'live.dart' show lowRoom;
+import 'turn.dart';
+import 'stage.dart' show ZoomSwap;
 
 part 'paper_result.dart';
 part 'paper_widgets.dart';
@@ -708,8 +710,11 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     return kb > KeyboardRoom.open && const {'py', 'mk', 'es', 'el'}.contains(pg.u.k) && MediaQuery.sizeOf(context).height - kb < 460;
   }
 
+  /// (a page inside this screen opens and closes as every page does)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ZoomSwap(name: switch (ph) { _Ph.load || _Ph.intro => 'intro', _Ph.result => 'result', _ => '${ph.name}${run?.si}' }, depth: switch (ph) { _Ph.load || _Ph.intro => 0, _Ph.result => 2, _ => 1 }, child: _shown(context));
+
+  Widget _shown(BuildContext context) {
     if (app.screen == 'paper') app.backHook = _back;
     final p = Th.pal(context);
     final t = app.t;
@@ -722,13 +727,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     // a wide landscape screen shows a reading page as the computer test does: the text left, the questions right
     final sideBySide = inPage && (low || _splitKinds.contains(r.page.u.k) && r.sec.k != 'listen' && MediaQuery.sizeOf(context).width >= 960);
     final wide = sideBySide ? 1180.0 : 720.0;
-    final body = AnimatedSwitcher(
-      duration: throughIn(context),
-      reverseDuration: throughOut(context),
-      layoutBuilder: topStack,
-      transitionBuilder: fadeThroughFlat,
-      child: KeyedSubtree(key: ValueKey('$ph${r?.si}${r?.pi}'), child: _body(context)),
-    );
+    final body = PageTurn(id: '$ph${r?.si}${r?.pi}', at: r?.pi ?? 0, child: _body(context));
     // the questions are read on plain paper, no scenery: a head in the ground's colour, the page under it
     return ColoredBox(
       color: p.bg,

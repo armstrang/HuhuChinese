@@ -24,6 +24,7 @@ import 'stats.dart';
 import 'theme.dart';
 import 'rewards.dart' show CollectionRow, openReward;
 import '../data/reward_data.dart' show rwById;
+import 'stage.dart' show ZoomSwap;
 
 // ---------------------------------------------------------------- the five elements
 /// [element, hanzi, attribute] in the order of the rows (earth first: the realm's root)
@@ -100,8 +101,11 @@ class _SoulScreenState extends State<SoulScreen> {
     super.dispose();
   }
 
+  /// (a page inside this screen opens and closes as every page does)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ZoomSwap(name: app.soulTab == 1 ? 'stats' : 'sea', depth: app.soulTab == 1 ? 1 : 0, child: _shown(context));
+
+  Widget _shown(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;

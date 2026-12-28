@@ -19,12 +19,13 @@ import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
 import 'dikte_view.dart';
-import 'motion.dart' show fadeThrough, throughIn, throughOut;
 import 'live.dart';
 import 'practice_kit.dart';
 import 'theme.dart';
 import 'tone_pairs_view.dart';
 import 'word_ui.dart' show sayBoth, speak;
+import 'turn.dart';
+import 'stage.dart' show ZoomSwap;
 
 /// the mode shown: 0 sound-alike words, 1 Tone Pairs, 2 Dictation (kept while the app runs, not stored)
 int earMode = 0;
@@ -153,8 +154,11 @@ class _EarState extends State<EarScreen> {
 
   final _tone = GlobalKey(), _dikte = GlobalKey();
 
+  /// (a page inside this screen opens and closes as every page does)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ZoomSwap(name: _live ? 'run' : ((earMode == 0 ? run != null : _head?.ended ?? false) ? 'end' : 'open'), depth: _live ? 1 : ((earMode == 0 ? run != null : _head?.ended ?? false) ? 1 : 0), child: _shown(context));
+
+  Widget _shown(BuildContext context) {
     final t = app.t;
     if (app.screen == 'ear') app.backHook = _back;
     syncLive(this, 'ear', _live);
@@ -188,13 +192,7 @@ class _EarState extends State<EarScreen> {
         ),
         child: earMode != 0
             ? body
-            : AnimatedSwitcher(
-                duration: throughIn(context),
-                reverseDuration: throughOut(context),
-                layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]),
-                transitionBuilder: fadeThrough,
-                child: RepaintBoundary(key: ValueKey(key), child: body),
-              ),
+            : PageTurn(id: key, at: i, child: body),
       );
     }
     final d = app.dna;

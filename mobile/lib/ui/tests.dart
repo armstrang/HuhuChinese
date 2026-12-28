@@ -40,6 +40,8 @@ import 'keyboard.dart';
 import 'lesson/motion_fx.dart' show Confetti;
 import 'level_end.dart' show levelEnd, strengthenLevel;
 import 'live.dart' show HiddenWhileAsked, LiveFit, askStop, liveWidth, testHidden;
+import 'turn.dart';
+import 'stage.dart' show ZoomSwap;
 
 PtState? _pt;
 Item? _ptIt;
@@ -716,8 +718,11 @@ class _PlacementScreenState extends State<PlacementScreen> {
     );
   }
 
+  /// (a page inside this screen opens and closes as every page does)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ZoomSwap(name: _ptRes != null ? 'end' : (_pt != null ? 'run' : 'open'), depth: _ptRes != null ? 2 : (_pt != null ? 1 : 0), child: _shown(context));
+
+  Widget _shown(BuildContext context) {
     _own();
     final t = app.t;
     final lm = app.lm;
@@ -782,33 +787,9 @@ class _PlacementScreenState extends State<PlacementScreen> {
           ),
         ),
         ],
-        child: _EnterQ(
-          key: ValueKey(it),
-          child: _QCard(key: ValueKey(it), it: it, pick: pick, onPick: _pick, onTyped: _typed, onOrder: _order, aid: 'pt'),
-        ),
+        child: PageTurn(id: it, at: n, child: _QCard(key: ValueKey(it), it: it, pick: pick, onPick: _pick, onTyped: _typed, onOrder: _order, aid: 'pt')),
       );
     }
-  }
-}
-
-/// Single-child upward fade-slide entry so the previous question unmounts immediately on advance (no ghost buttons).
-class _EnterQ extends StatelessWidget {
-  final Widget child;
-  const _EnterQ({super.key, required this.child});
-  @override
-  Widget build(BuildContext context) {
-    final dur = motion(context, MD.fast);
-    if (dur == Duration.zero) return child;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: dur,
-      curve: Curves.easeOutCubic,
-      builder: (_, v, ch) => Opacity(
-        opacity: v,
-        child: Transform.translate(offset: Offset(0, (1 - v) * 8), child: ch),
-      ),
-      child: child,
-    );
   }
 }
 
@@ -997,7 +978,7 @@ class _TribScreenState extends State<TribScreen> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        _page(context),
+        ZoomSwap(name: _btRes != null ? 'end' : (_bt != null ? 'run' : 'open'), depth: _btRes != null ? 2 : (_bt != null ? 1 : 0), child: _page(context)),
         const Positioned.fill(child: BoltLayer()),
       ],
     );
@@ -1142,16 +1123,13 @@ class _TribScreenState extends State<TribScreen> {
         ),
         ];
       },
-      child: _EnterQ(
-        key: ValueKey(it),
-        child: _QCard(
+      child: PageTurn(id: it, at: st.i, child: _QCard(
           key: ValueKey(it),
           it: it,
           pick: pick,
           onPick: _pick,
           onTyped: (v) => _pick(app.lm.pyCheck(it.d, v).ok ? -2 : -4),
-          onOrder: (o) => _pick(o.join() == (app.lm.ptPieces(it.d) ?? const []).join() ? -2 : -4),
-        ),
+          onOrder: (o) => _pick(o.join() == (app.lm.ptPieces(it.d) ?? const []).join() ? -2 : -4)),
       ),
     );
   }
@@ -1266,7 +1244,7 @@ class _TribScreenState extends State<TribScreen> {
             padding: EdgeInsets.zero,
             child: Press(
               onTap: () => _weakSheet(context, weak),
-              scale: .985,
+              scale: .985, wash: true,
               label: '${d.wordsToTrain(weak.length)}: ${weak.map((w) => w.h).join(', ')}',
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),

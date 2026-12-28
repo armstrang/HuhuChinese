@@ -15,10 +15,10 @@ import 'calm_kit.dart';
 import 'kit.dart';
 import 'lesson/stage_flow.dart' show TiruMic;
 import 'live.dart';
-import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'practice_kit.dart';
 import 'theme.dart';
 import 'word_ui.dart' show speak;
+import 'turn.dart';
 
 /// the pair as the learner reads it: "2 + 4", "3 + ringan"
 String pairLabel(String k) => '${k[0]} + ${k[1] == '5' ? app.t.tpNeu : k[1]}';
@@ -139,15 +139,7 @@ class _TonePairsState extends State<TonePairsView> {
       body = _q(context, run![i]);
     }
     final live = run != null && i < run!.length;
-    return AnimatedSwitcher(
-      // a round fills the screen, the opening and the end stand in the page: two switchers, never one between them
-      key: ValueKey(live),
-      duration: throughIn(context),
-      reverseDuration: throughOut(context),
-      layoutBuilder: live ? (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]) : topStack,
-      transitionBuilder: fadeThrough,
-      child: RepaintBoundary(key: ValueKey(key), child: body),
-    );
+    return PageTurn(key: ValueKey(live), id: key, at: i, child: body);
   }
 
   Widget _intro(BuildContext context) {

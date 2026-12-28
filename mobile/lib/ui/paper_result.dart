@@ -301,7 +301,7 @@ class _PaperResultState extends State<_PaperResult> {
     );
     return Press(
       onTap: () => setState(() => open ? _more.remove(key) : _more.add(key)),
-      scale: .99,
+      scale: .99, wash: true,
       selected: open,
       label: [
         '${pg.first + pg.qi.indexOf(qi)}',

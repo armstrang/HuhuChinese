@@ -15,12 +15,13 @@ import 'focus.dart';
 import 'gram_kit.dart';
 import 'glass.dart';
 import 'live.dart';
-import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'kit.dart' show FillBar, GoBtn, Paper;
 import 'run_view.dart' show OptBtn, OrderPad;
 import 'theme.dart';
 import 'widgets.dart';
 import 'word_ui.dart' show PhraseMic, Spk;
+import 'turn.dart';
+import 'stage.dart' show ZoomSwap;
 
 const _zh = Locale('zh', 'CN');
 final _gramBraceRe = RegExp(r'[{}]');
@@ -153,8 +154,11 @@ class _GrammarState extends State<GrammarScreen> {
     setState(() {});
   }
 
+  /// (a page inside this screen opens and closes as every page does)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ZoomSwap(name: run == null ? 'pt${pt?.id}' : (i < run!.length ? 'run' : 'end'), depth: run != null ? 2 : (pt != null ? 1 : 0), child: _shown(context));
+
+  Widget _shown(BuildContext context) {
     final p = Th.pal(context);
     final t = app.t;
     final b = app.gram;
@@ -190,13 +194,7 @@ class _GrammarState extends State<GrammarScreen> {
       final items = run!;
       return LiveFrame(
         head: LiveHead(marks: [for (final x in items) x.ok], i: i, title: title, onClose: _back),
-        child: AnimatedSwitcher(
-          duration: throughIn(context),
-          reverseDuration: throughOut(context),
-          layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]),
-          transitionBuilder: fadeThrough,
-          child: RepaintBoundary(key: ValueKey(items[i]), child: _run(context)),
-        ),
+        child: PageTurn(row: items, id: items[i], at: i, child: _run(context)),
       );
     }
     if (b != null && run == null && pt == null) {
@@ -207,10 +205,8 @@ class _GrammarState extends State<GrammarScreen> {
         ],
       );
     }
-    final String bodyKey;
     Widget body;
     if (b == null) {
-      bodyKey = app.gramLoading ? 'loading' : 'fail';
       body = Padding(
         padding: const EdgeInsets.all(32),
         child: app.gramLoading
@@ -224,10 +220,8 @@ class _GrammarState extends State<GrammarScreen> {
               ),
       );
     } else if (run != null) {
-      bodyKey = 'run:end';
       body = _end(context, run!);
     } else {
-      bodyKey = 'pt:${pt!.id}';
       body = _point(context, pt!);
     }
     final done = run;
@@ -260,13 +254,7 @@ class _GrammarState extends State<GrammarScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 capsule,
-                AnimatedSwitcher(
-                  duration: throughIn(context),
-                  reverseDuration: throughOut(context),
-                  layoutBuilder: topStack,
-                  transitionBuilder: fadeThrough,
-                  child: RepaintBoundary(key: ValueKey(bodyKey), child: body),
-                ),
+                body,
               ],
             ),
           ),
@@ -424,7 +412,7 @@ class _GrammarState extends State<GrammarScreen> {
         setState(() => pt = x);
         _top();
       },
-      scale: .985,
+      scale: .985, wash: true,
       label: '${gramName(x, lang)}, ${e?.z ?? x.formula}${x.practisable ? ', ${app.dna.strength(n)}' : ''}',
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),

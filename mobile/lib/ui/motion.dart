@@ -334,13 +334,6 @@ abstract final class MD {
   static const Curve tapCurve = Curves.easeOut;
 }
 
-/// v14 · tinta: content rising 8 dp as it appears. Round 2 (m2): a FadeTransition and a transform, so a frame of the
-/// move rebuilds only the transform (the fade is the render object's own)
-Widget inkSwap(Widget w, Animation<double> a) => FadeTransition(
-  opacity: a,
-  child: _Rise(a: a, by: 8, child: w),
-);
-
 class _Rise extends AnimatedWidget {
   final double by;
   final bool still;
@@ -357,16 +350,12 @@ class _Rise extends AnimatedWidget {
   }
 }
 
-/// Round 2 (P7): how content changes inside a page (the next question, a tab's chart, a mode's page): the old one
-/// fades out in [MD.through] ms, then the new one fades in and rises [rise] dp over the rest. The two are never seen
+/// Round 2 (P7): how a small piece changes where it stands (a tip, a dial's word; a page's content goes through PageTurn,
+/// turn.dart): the old one
+/// fades out in [MD.through] ms, then the new one fades in and rises 8 dp over the rest. The two are never seen
 /// together (an invisible child is not painted), so one card is drawn at a time, and nothing is cut off at once.
 /// Use with [throughIn] / [throughOut] as the switcher's durations and [topStack] as its layout.
-Widget fadeThrough(Widget w, Animation<double> a) => _through(w, a, 8);
-
-/// [fadeThrough] without the rise (charts, a whole panel)
-Widget fadeThroughFlat(Widget w, Animation<double> a) => _through(w, a, 0);
-
-Widget _through(Widget w, Animation<double> a, double rise) {
+Widget fadeThrough(Widget w, Animation<double> a) {
   final o = CurvedAnimation(
     parent: a,
     curve: const Interval(MD.through / MD.step, 1, curve: MD.enter),
@@ -374,7 +363,7 @@ Widget _through(Widget w, Animation<double> a, double rise) {
   );
   return FadeTransition(
     opacity: o,
-    child: _Rise(a: o, by: rise, still: true, child: w),
+    child: _Rise(a: o, by: 8, still: true, child: w),
   );
 }
 
@@ -395,67 +384,6 @@ Widget topStack(Widget? cur, List<Widget> prev) => Stack(
 /// the plain fade of a switcher. Flutter's own one is keyed by its child, so a child that goes, comes back and goes again
 /// before the first fade is over stands in the switcher twice with one key: an error on the page (27 Dec 2026)
 Widget fadeSwap(Widget w, Animation<double> a) => FadeTransition(opacity: a, child: w);
-
-/// Round 2 (P6): a lesson step changing, on the forward axis: the old step leaves to the left (−24 dp, fading,
-/// [MD.fast] ms), then the new one comes in from the right (+24 dp, [MD.step] ms). The leaving step takes no taps.
-/// [back] turns the axis round. The switcher runs [stepAxisIn] in and [stepAxisOut] out, layout [topStack].
-Widget Function(Widget, Animation<double>) stepAxis({bool back = false}) =>
-    (w, a) => _StepAxis(a: a, back: back, child: w);
-
-Duration stepAxisIn(BuildContext c) => motion(c, _lightSteps ? MD.base : MD.fast + MD.step);
-Duration stepAxisOut(BuildContext c) => _lightSteps ? Duration.zero : motion(c, MD.fast);
-
-/// QA retest of UI round 2 (minor 6): a low-memory phone gets the light step change, a short fade-in of the new step
-/// only (no way out, no slide). Low effects and "remove animations" still cut at once ([motion] gives zero).
-bool get _lightSteps {
-  try {
-    return app.lowRam;
-  } on Error {
-    return false;
-  }
-}
-
-class _StepAxis extends AnimatedWidget {
-  final bool back;
-  final Widget child;
-  const _StepAxis({required Animation<double> a, required this.back, required this.child}) : super(listenable: a);
-
-  static const _wait = MD.fast / (MD.fast + MD.step);
-
-  @override
-  Widget build(BuildContext context) {
-    final a = listenable as Animation<double>;
-    final out = a.status == AnimationStatus.reverse;
-    final dir = back ? -1.0 : 1.0;
-    final light = _lightSteps;
-    double o, dx;
-    if (light) {
-      o = out ? 0 : MD.enter.transform(a.value);
-      dx = 0;
-    } else if (out) {
-      // a.value runs 1 → 0 over the way out
-      final t = MD.leave.transform(1 - a.value);
-      o = 1 - t;
-      dx = -24 * dir * t;
-    } else {
-      final t = MD.enter.transform(((a.value - _wait) / (1 - _wait)).clamp(0.0, 1.0));
-      o = t;
-      dx = 24 * dir * (1 - t);
-    }
-    // QA retest of UI round 2 (minor 6): the step is painted once into its own layer, so each frame of the move only
-    // changes that layer's opacity and place and never paints the whole step again (slow phones dropped frames)
-    return IgnorePointer(
-      ignoring: out || o < .5,
-      child: Opacity(
-        opacity: o,
-        child: Transform.translate(
-          offset: Offset(dx, 0),
-          child: RepaintBoundary(child: child),
-        ),
-      ),
-    );
-  }
-}
 
 /// Round 2 (R6): a piece arriving once, when it is first built: after [delay] ms it fades in over [ms] ms while it
 /// rises [dy] dp and settles from [scale] to 1 ([MD.enter]). Light motion, or a screen built during a move, shows it

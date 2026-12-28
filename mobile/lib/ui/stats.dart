@@ -36,6 +36,7 @@ import 'word_ui.dart';
 import 'sheet.dart';
 import 'calm_kit.dart';
 import 'backup_sheet.dart' show bkCloudSub, openBackup;
+import 'stage.dart' show ZoomSwap;
 
 class StatsScreen extends StatefulWidget {
   final bool embedded;
@@ -108,8 +109,11 @@ class StatsScreenState extends State<StatsScreen> {
     super.dispose();
   }
 
+  /// (a page inside this screen opens and closes as every page does)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ZoomSwap(name: view.name, depth: switch (view) { StatsView.main => 0, StatsView.more || StatsView.data => 1, _ => 2 }, child: _shown(context));
+
+  Widget _shown(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
     final t = app.t;

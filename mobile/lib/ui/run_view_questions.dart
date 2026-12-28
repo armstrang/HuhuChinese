@@ -171,7 +171,7 @@ class _QViewState extends State<_QView> {
       final tile = n == 4 && !const ['m', 't', 'lt', 'lj'].contains(q);
       tiles = tile;
       rows = tile ? 2 : n;
-      Widget opt(int i) => OptBtn(
+      Widget opt(int i) => Glide(id: i, when: ans, child: OptBtn(
         n: i + 1,
         tile: tile,
         label: tile
@@ -182,7 +182,7 @@ class _QViewState extends State<_QView> {
         picked: ans && i == it.pick,
         dim: ans && i != it.ans && i != it.pick,
         onTap: it.done ? null : () => R.qAnswer(it, i),
-      );
+      ));
       if (tile && ans && !ok && (it.pick ?? -1) >= 0) {
         // after a miss only the two that matter stay, side by side: nothing hides behind the sheet
         final two = [it.ans, it.pick!]..sort();

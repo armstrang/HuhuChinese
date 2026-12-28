@@ -385,8 +385,11 @@ class _HkRunState extends State<HkRunScreen> {
   }
 
   // ------------------------------------------------------------ view
+  /// (a page inside this screen opens and closes as every page does)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ZoomSwap(name: switch (ph) { _Ph.load || _Ph.intro => 'intro', _Ph.end || _Ph.mockEnd => 'end', _ => 'run' }, depth: switch (ph) { _Ph.load || _Ph.intro => 0, _Ph.end || _Ph.mockEnd => 2, _ => 1 }, child: _shown(context));
+
+  Widget _shown(BuildContext context) {
     final t = app.t;
     final title = run.mock ? '${t.hkMockTitle} · ${hkName(run.lv)}' : hkKindName(run.k);
     // the opening and the results are pages with a head of their own
@@ -409,13 +412,7 @@ class _HkRunState extends State<HkRunScreen> {
                   ),
                 ),
               Expanded(
-                child: AnimatedSwitcher(
-                  duration: throughIn(context),
-                  reverseDuration: throughOut(context),
-                  layoutBuilder: topStack,
-                  transitionBuilder: fadeThroughFlat,
-                  child: KeyedSubtree(key: ValueKey('$ph$i'), child: _body(context)),
-                ),
+                child: PageTurn(id: '$ph$i', at: i, child: _body(context)),
               ),
             ],
           ),

@@ -30,13 +30,14 @@ import 'ans_mark.dart';
 import 'answer_room.dart';
 import 'live.dart';
 import 'laoshi.dart';
-import 'motion.dart' show HopTarget, calmOf, fadeThrough, throughIn, throughOut, topStack;
+import 'motion.dart' show HopTarget, calmOf;
 import 'theme.dart';
 import 'tune.dart';
 import 'widgets.dart';
 import 'word_ui.dart';
 import 'write_sheet.dart' show WriteBtn;
 import 'keyboard.dart';
+import 'turn.dart';
 
 part 'mock_view.dart';
 part 'run_view_questions.dart';
@@ -219,13 +220,7 @@ class _RunScreenState extends State<RunScreen> {
                   ),
                 ),
                 Expanded(
-                  child: AnimatedSwitcher(
-                    duration: throughIn(context),
-                    reverseDuration: throughOut(context),
-                    layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]),
-                    transitionBuilder: fadeThrough,
-                    child: RepaintBoundary(key: ValueKey('${r.hashCode}:${r.i}:${m.shown.contains(it.part)}'), child: body),
-                  ),
+                  child: PageTurn(row: r.hashCode, id: '${r.hashCode}:${r.i}:${m.shown.contains(it.part)}', at: r.i, child: body),
                 ),
               ],
             ),
@@ -269,13 +264,7 @@ class _RunScreenState extends State<RunScreen> {
                   // the result card carries the count itself: no progress row above it
                   if (it != null || r.brk != null) _RunHead(r, barOnly: trail),
                   // the next card or question comes in alone (the old one leaves at once): one glass card drawn, not two
-                  AnimatedSwitcher(
-                    duration: throughIn(context),
-                    reverseDuration: throughOut(context),
-                    layoutBuilder: topStack,
-                    transitionBuilder: fadeThrough,
-                    child: RepaintBoundary(key: ValueKey('${r.hashCode}:${r.i}:${r.brk != null}'), child: body),
-                  ),
+                  PageTurn(row: r.hashCode, id: '${r.hashCode}:${r.i}:${r.brk != null}', at: r.i, child: body),
                 ],
               ),
             ),
@@ -301,16 +290,7 @@ class _RunScreenState extends State<RunScreen> {
                 child: _LiveHead(r, title: title),
               ),
               Expanded(
-                child: AnimatedSwitcher(
-                  duration: throughIn(context),
-                  reverseDuration: throughOut(context),
-                  layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]),
-                  transitionBuilder: fadeThrough,
-                  child: RepaintBoundary(
-                    key: ValueKey('${r.hashCode}:${r.i}'),
-                    child: body,
-                  ),
-                ),
+                child: PageTurn(row: r.hashCode, id: '${r.hashCode}:${r.i}', at: r.i, child: body),
               ),
             ],
           ),
@@ -1206,8 +1186,11 @@ class _OptBtnState extends State<OptBtn> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  /// (each answer a breath behind the one over it)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Trail(k: widget.n, child: _button(context));
+
+  Widget _button(BuildContext context) {
     final th = Th.themeOf(context);
     final p = th.p;
     final s = p.sky;

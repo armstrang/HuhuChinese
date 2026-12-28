@@ -105,7 +105,7 @@ void main() {
     expect(find.text('card 0'), findsNothing);
   });
 
-  testWidgets('a lesson step leaves on the forward axis; the page goes up only after it faded', (t) async {
+  testWidgets('a lesson step leaves on the forward axis; only its picture leaves, the page stands at its top', (t) async {
     await openLesson(t, 'h3-05', 0, {...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'});
     t.view.physicalSize = const Size(412, 640);
     t.view.devicePixelRatio = 1;
@@ -128,12 +128,10 @@ void main() {
     // (the welcome-back note of the sample data lies over the bottom of the screen: press the button itself)
     t.widget<Tonal>(find.ancestor(of: skip, matching: find.byType(Tonal))).onTap!();
     await t.pump(const Duration(milliseconds: 60));
-    // the old step is still there, fading, taking no taps; the page has not jumped yet
-    expect(find.byType(SceneStep), findsOneWidget);
-    expect(scroll.offset, before);
-    final ignoring = find.ancestor(of: find.byType(SceneStep), matching: find.byType(IgnorePointer));
-    expect(t.widgetList<IgnorePointer>(ignoring).any((w) => w.ignoring), isTrue);
-    await t.pump(const Duration(milliseconds: 160));
+    // the old step is gone for good: what still fades is its picture, where it stood; the new one takes no taps yet
+    expect(find.byType(SceneStep), findsNothing);
+    expect(find.byType(WordsStep), findsOneWidget);
+    expect(find.byType(WordsStep).hitTestable(), findsNothing);
     expect(scroll.offset, 0);
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byType(SceneStep), findsNothing);

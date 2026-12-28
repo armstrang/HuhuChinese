@@ -22,7 +22,7 @@ class _HkAnswersState extends State<HkAnswers> {
       for (final (i, x) in widget.tasks.indexed) ...[
         Press(
           onTap: () => setState(() => _open = _open == i ? null : i),
-          scale: .985,
+          scale: .985, wash: true,
           selected: _open == i,
           label: '${hkKindShort(x.it.k)}, ${x.it.trIn(app.lang)}, ${x.score}',
           child: Padding(

@@ -144,7 +144,7 @@ class _InfoState extends State<_Info> {
                       expanded: on,
                       child: Press(
                         onTap: () => setState(() => on ? open.remove(k) : open.add(k)),
-                        scale: .985,
+                        scale: .985, wash: true,
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 56),
                           child: Padding(

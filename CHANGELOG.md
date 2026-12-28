@@ -13,6 +13,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - New widgets in the same look, and new pictures to share of your realm and of your week, month or year.
 - The land moves with you. Swipe between Study, Speak and Tests and a wave of hills passes with your finger; the Soul Sea opens out of its seal like a shore and drains back into it. A tile opens into its page and the page goes home into its tile. It takes about a third of a second, can turn round halfway, and stays still if your phone is set to remove animations.
 - Buttons answer your finger: they give way and go a shade deeper, also on a quick tap.
+- Inside the pages too: the next question comes from the side with its answers one after another, a tab's content moves the way you tap, and a grammar point, your statistics, Huhu Laoshi's pages and each part of a simulation open out of what you tapped. After a miss, the right answer slides up next to yours. Lesson questions used to change with a cut.
 
 ### New to Mandarin
 - Huhu welcomes you with one question, in the language you pick, and two minutes later you can say hello. Six small lessons follow: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They need no microphone.

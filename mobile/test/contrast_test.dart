@@ -371,7 +371,7 @@ void main() {
         await t.pump(const Duration(milliseconds: 700));
         final sheet = find.byType(SheetOpen);
         // (a page pushed over Home is read alone too)
-        final over = name == 'write' || name == 'bctwords' ? find.byType(Scaffold) : sheet;
+        final over = name == 'write' || name == 'bctwords' || name == 'chapter' ? find.byType(Scaffold) : sheet;
         final f = await check(
           t,
           key,

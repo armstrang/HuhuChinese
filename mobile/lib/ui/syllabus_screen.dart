@@ -45,6 +45,7 @@ import 'syllabus_scroll.dart';
 import 'theme.dart';
 import 'word_ui.dart' show PhraseMic, Spk;
 import 'write_sheet.dart' show WriteBtn, openWriteSheet;
+import 'turn.dart';
 
 /// Shared 1-click direct execution used by Home's Unified Card, Huhu Laoshi, and the Syllabus Path.
 /// Launches the learner straight into the next uncompleted pillar without extra intermediate screens.
@@ -221,7 +222,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(padding: EdgeInsets.fromLTRB(mq.padding.left + 16, mq.padding.top + 8, 8, 6), child: head),
-                    Expanded(child: HuhuTourAnchor(id: 'syllabus.scroll', child: _Fade(p: p, child: v.scroll))),
+                    Expanded(child: HuhuTourAnchor(id: 'syllabus.scroll', child: PageTurn(id: v.tag, at: _place(v.tag), child: _Fade(p: p, child: v.scroll)))),
                   ],
                 ),
               ),
@@ -272,7 +273,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                   alignment: Alignment.topCenter,
                   minHeight: bc.maxHeight + 18,
                   maxHeight: bc.maxHeight + 18,
-                  child: HuhuTourAnchor(id: 'syllabus.scroll', child: _Fade(p: p, child: v.scroll)),
+                  child: HuhuTourAnchor(id: 'syllabus.scroll', child: PageTurn(id: v.tag, at: _place(v.tag), child: _Fade(p: p, child: v.scroll))),
                 ),
               ),
             ),
@@ -758,6 +759,9 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     );
   }
 
+  /// where a level stands in the row over the map
+  static int _place(String tag) => int.tryParse(tag.split(' ').last) ?? (tag.endsWith('B') ? 2 : (tag.endsWith('A') ? 1 : 0));
+
   // ---- Interactive Popovers & Sheets ----
   void _onTapHskNode(BuildContext context, ChapterProgress cp) {
     if (cp.state == ChapterState.testOut) {
@@ -1004,11 +1008,11 @@ class _HskChapterPageState extends State<_HskChapterPage> {
           ),
           children: [
             if (_tab == 0) _tools(copy, l, passed, at),
-            switch (_tab) {
+            PageTurn(id: (_tab, ready), at: _tab, child: switch (_tab) {
               0 => _buildDialogTab(context, th, p, copy, live, ch, l, ready),
               1 => _buildVocabTab(context, th, p, copy, live, ch, l),
               _ => _buildGrammarTab(context, th, p, copy, live, ch),
-            },
+            }),
           ],
         );
       },
@@ -1521,7 +1525,8 @@ class _ChapterCard extends StatelessWidget {
         heightFactor: 1,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
-          child: _Half(
+          // the ground stays, what is written on it changes
+          child: PageTurn(id: (meta, title), child: _Half(
             on: low,
             child: HomeGround(
             meta: meta,
@@ -1539,7 +1544,7 @@ class _ChapterCard extends StatelessWidget {
             second: (detail == null ? null : app.flat.inside(p.sky.bct), detail),
             secondLabel: '$title, ${app.calm.openChapter}',
             after: term == null ? null : TermLine(term!),
-          )),
+          ))),
         ),
       ),
     );
@@ -1629,7 +1634,7 @@ class _WordRowsState extends State<WordRows> {
                     expanded: open == i,
                     child: Press(
                     onTap: () => setState(() => open = open == i ? null : i),
-                    scale: .99,
+                    scale: .99, wash: true,
                     label: '${w.h}, ${w.p}, ${w.m}',
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 13, 4, 13),

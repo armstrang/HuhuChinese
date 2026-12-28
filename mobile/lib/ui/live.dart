@@ -16,6 +16,7 @@ import 'motion.dart';
 import 'sheet.dart';
 import 'sky.dart';
 import 'theme.dart';
+import 'turn.dart';
 
 /// a round that runs inside another screen (BCT on Home, grammar practice): that screen's name, else null
 final liveIn = ValueNotifier<String?>(null);
@@ -334,8 +335,7 @@ class LiveSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * (lowRoom(context) ? .84 : .56)),
-    child: Enter(
-      dy: 24,
+    child: ComeUp(
       child: BottomPaper(
         child: Column(
           mainAxisSize: MainAxisSize.min,

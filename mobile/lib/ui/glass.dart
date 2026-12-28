@@ -59,7 +59,10 @@ Duration motion(BuildContext context, int ms) =>
 class SoftSize extends StatelessWidget {
   final Widget child;
   final Curve curve;
-  const SoftSize({super.key, required this.child, this.curve = Curves.easeOutCubic});
+
+  /// what is larger than the box on its way is cut at its edge (not where something lies over it there)
+  final bool cut;
+  const SoftSize({super.key, required this.child, this.curve = Curves.easeOutCubic, this.cut = true});
   @override
   Widget build(BuildContext context) {
     final d = motion(context, MD.base);
@@ -67,6 +70,7 @@ class SoftSize extends StatelessWidget {
       // (one millisecond is one frame, and keeps the same element when the page comes to rest)
       duration: d == Duration.zero ? const Duration(milliseconds: 1) : d,
       curve: curve,
+      clipBehavior: cut ? Clip.hardEdge : Clip.none,
       alignment: Alignment.topCenter,
       child: child,
     );

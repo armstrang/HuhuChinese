@@ -229,7 +229,7 @@ class _RecapState extends State<RecapScreen> {
           padding: EdgeInsets.zero,
           child: Press(
             onTap: () => got.length == 1 ? openReward(context, got.first) : app.go('koleksi'),
-            scale: .985,
+            scale: .985, wash: true,
             label: '${d.newReward}, ${tr(rwById[got.first]!.name, app.lang)}',
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),

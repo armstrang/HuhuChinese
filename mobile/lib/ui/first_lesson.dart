@@ -29,6 +29,7 @@ import 'shell.dart' show ToastHost;
 import 'sky.dart' show PaintedSky;
 import 'theme.dart';
 import 'tone_line.dart';
+import 'turn.dart';
 
 /// opens lesson [index]; [onHsk1] runs when the last one is finished and HSK 1 begins
 void openStage0Lesson(BuildContext context, int index, {VoidCallback? onHsk1}) {
@@ -259,17 +260,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                       ),
                     ),
                     Expanded(
-                      child: AnimatedSwitcher(
-                        duration: motion(context, MD.step),
-                        reverseDuration: motion(context, MD.fast),
-                        switchInCurve: Curves.easeOutCubic,
-                        layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev.take(1), ?cur]),
-                        transitionBuilder: (w, a) => FadeTransition(
-                          opacity: a,
-                          child: SlideTransition(position: Tween(begin: const Offset(.05, 0), end: Offset.zero).animate(a), child: w),
-                        ),
-                        child: KeyedSubtree(key: ValueKey('$at-$i'), child: _room(context)),
-                      ),
+                      child: PageTurn(row: at, id: '$at-$i', at: i, child: _room(context)),
                     ),
                   ],
                 ),

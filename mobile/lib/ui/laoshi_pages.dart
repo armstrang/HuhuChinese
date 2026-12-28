@@ -194,7 +194,7 @@ class _NumRow extends StatelessWidget implements RowEdge {
     final p = Th.pal(context);
     return Press(
       onTap: onTap,
-      scale: .985,
+      scale: .985, wash: true,
       label: '$n. $title, $sub',
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),

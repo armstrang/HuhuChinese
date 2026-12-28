@@ -176,12 +176,10 @@ extension _LaoshiStages on _LaoshiScreenState {
         const SizedBox(height: 4),
         WordPills(place: 'laoshi-words', count: all.length, at: at, han: (i) => all[i].hanzi, label: (i) => '${all[i].hanzi}, ${all[i].meaning}', onPick: _pickWord),
         const SizedBox(height: 12),
-        AnimatedSwitcher(
-          duration: motion(context, MD.fast),
-          transitionBuilder: inkSwap,
-          layoutBuilder: topStack,
+        PageTurn(
+          id: x.hanzi,
+          at: at,
           child: Column(
-            key: ValueKey(x.hanzi),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SkyBlock(
@@ -301,7 +299,7 @@ extension _LaoshiStages on _LaoshiScreenState {
           padding: EdgeInsets.zero,
           child: Press(
             onTap: () => go(pick),
-            scale: .985,
+            scale: .985, wash: true,
             label: '${d.todayTool}, ${pick.title}, $why',
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),

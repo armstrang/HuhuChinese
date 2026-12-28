@@ -17,6 +17,8 @@ import 'live.dart';
 import 'run_view.dart' show OptBtn;
 import 'sky.dart' show PaintedSky;
 import 'theme.dart';
+import 'turn.dart';
+import 'stage.dart' show ZoomSwap;
 
 /// screenshots and tests: the same questions every time
 @visibleForTesting
@@ -117,7 +119,7 @@ class SkipTestPageState extends State<SkipTestPage> {
         fit: StackFit.expand,
         children: [
           const PaintedSky(live: false),
-          if (at < 0) _opening(context) else if (_running) _question(context) else _result(context),
+          ZoomSwap(name: at < 0 ? 'open' : (_running ? 'run' : 'end'), depth: at < 0 ? 0 : (_running ? 1 : 2), child: at < 0 ? _opening(context) : (_running ? _question(context) : _result(context))),
         ],
       ),
     ),
@@ -183,8 +185,7 @@ class SkipTestPageState extends State<SkipTestPage> {
         title: m.testT,
         onClose: _leave,
       ),
-      child: LiveFit(
-        key: ValueKey(at),
+      child: PageTurn(row: qs, id: at, at: at, child: LiveFit(
         near: near,
         rows: tile ? 2 : 4,
         tile: tile,
@@ -244,7 +245,7 @@ class SkipTestPageState extends State<SkipTestPage> {
           ),
         ],
       ),
-    );
+    ));
   }
 
   // ---- what was missed, and what to do about it

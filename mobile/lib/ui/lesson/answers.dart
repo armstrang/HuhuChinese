@@ -19,6 +19,7 @@ import '../answer_room.dart';
 import 'common.dart';
 import 'motion_fx.dart' show Kick, KickKind;
 import '../kit.dart' show Tonal;
+import '../turn.dart';
 
 /// what the answer box answers: the line or the task, shown again right above the box while the keyboard is open
 /// (round 2, Dec 2026: on a phone the keyboard covered the clerk's line the learner was answering)
@@ -488,7 +489,7 @@ class Choices extends StatelessWidget {
         for (var k = 0; k < opts.length; k++)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Press(
+            child: Trail(k: k + 1, child: Press(
               onTap: () => picked == null ? onPick(k) : null,
               label: opts[k],
               // the right option pops, a wrong pick shakes (plan v8 E)
@@ -528,7 +529,7 @@ class Choices extends StatelessWidget {
                 ),
               ),
               ),
-            ),
+            )),
           ),
       ],
     );

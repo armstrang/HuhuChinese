@@ -35,9 +35,10 @@ import 'lesson/shadow_step.dart';
 import 'lesson/stage_flow.dart';
 import 'lesson/use_step.dart';
 import 'lesson/words_step.dart';
-import 'motion.dart' show Enter, stepAxis, stepAxisIn, stepAxisOut, topStack;
+import 'motion.dart' show Enter;
 import 'sheet.dart' show SheetBody, openSheet;
 import 'theme.dart';
+import 'turn.dart';
 
 /// the revisit's steps, as steps of the lesson
 const revisitSteps = [LStep.scene, LStep.role, LStep.reply, LStep.quiz, LStep.close];
@@ -119,7 +120,7 @@ class _LessonScreenState extends State<LessonScreen> {
     final n = q.items.length;
     void on() {
       setState(() => rv++);
-      _toTopAfterExit();
+      _toTop();
     }
 
     switch (rv) {
@@ -277,7 +278,7 @@ class _LessonScreenState extends State<LessonScreen> {
     final n = replay ? si + 1 : math.max(si + 1, _firstOpen());
     if (n >= stages.length) _finishStages(x);
     setState(() => si = math.min(n, stages.length));
-    _toTopAfterExit();
+    _toTop();
   }
 
   /// every stage passed: the lesson is finished (its mark, the revisit in three days). The score is what the marked
@@ -309,7 +310,7 @@ class _LessonScreenState extends State<LessonScreen> {
       si = k;
       bonus = false;
     });
-    _toTopAfterExit();
+    _toTop();
   }
 
   /// what the open stage shows in the head
@@ -458,19 +459,12 @@ class _LessonScreenState extends State<LessonScreen> {
       if (n < LessonMarks.steps) LessonMarks.reach(app, x.ch.id, n);
     }
     setState(() => at = math.min(n, steps.length - 1));
-    _toTopAfterExit();
+    _toTop();
   }
 
-  /// the page goes to the top once the old step has faded (its way out), so the jump is never seen
-  void _toTopAfterExit() {
-    final d = stepAxisOut(context);
-    if (d == Duration.zero) {
-      if (_scroll.hasClients) _scroll.jumpTo(0);
-      return;
-    }
-    Future.delayed(d, () {
-      if (mounted && _scroll.hasClients) _scroll.jumpTo(0);
-    });
+  /// the page stands at its top at once: the picture of the step that leaves stays where it was ([PageTurn])
+  void _toTop() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
   void _quizDone(ChapterQuiz q) {
@@ -610,16 +604,7 @@ class _LessonScreenState extends State<LessonScreen> {
                             StepBar(seals: seals, names: stepNames([for (final n in t.lsSteps) '$n'], revisit), at: at),
                           // round 2 (P6): the steps move on the forward axis: the old one leaves left, then the page goes
                           // to the top and the new one comes in from the right (no cut, no jump that can be seen)
-                          AnimatedSwitcher(
-                            duration: stepAxisIn(context),
-                            reverseDuration: stepAxisOut(context),
-                            layoutBuilder: topStack,
-                            transitionBuilder: stepAxis(),
-                            child: KeyedSubtree(
-                              key: ValueKey(staged ? 'sg$si$bonus$loading' : 'st$at-$rv$loading'),
-                              child: page(slim ? math.max(0, box.maxHeight - 8 - low) : 0),
-                            ),
-                          ),
+                          PageTurn(part: at + si * 100 + (bonus ? 1 : 0), id: staged ? 'sg$si$bonus$loading' : 'st$at-$rv$loading', at: staged ? (bonus ? 99 : si) : at, child: page(slim ? math.max(0, box.maxHeight - 8 - low) : 0)),
                         ],
                       ),
                     ),

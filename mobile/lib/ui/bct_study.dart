@@ -26,7 +26,6 @@ import 'glass.dart';
 import 'live.dart';
 import 'kit.dart';
 import 'laoshi.dart';
-import 'motion.dart' show fadeThrough, throughIn, throughOut, topStack;
 import 'exam_date.dart' show bctExamPill, openBctExamSheet;
 import 'home14.dart' show LowHome, WordsRow;
 import 'home_scene.dart';
@@ -45,6 +44,7 @@ import 'tune.dart' show KindGrid;
 import 'widgets.dart';
 import 'word_ui.dart';
 import 'write_sheet.dart' show WriteBtn;
+import 'turn.dart';
 
 @visibleForTesting
 int? bctStudySeed;
@@ -621,18 +621,9 @@ class _BctStudyState extends State<BctStudyScreen> {
                   ? RoundBtn(icon: I.sliders, onTap: _pickQuiz, label: '${t.qTypeL}: ${_label(_quizKind)}')
                   : null,
             ),
-            child: AnimatedSwitcher(
-              duration: throughIn(context),
-              reverseDuration: throughOut(context),
-              layoutBuilder: (cur, prev) => Stack(fit: StackFit.expand, children: [...prev, ?cur]),
-              transitionBuilder: fadeThrough,
-              child: RepaintBoundary(
-                key: ValueKey('$mode:$i:${qs.hashCode}:${deck.hashCode}'),
-                child: mode == 'cards'
+            child: PageTurn(row: '$mode${qs.hashCode}${deck.hashCode}', id: '$mode:$i:${qs.hashCode}:${deck.hashCode}', at: i, child: mode == 'cards'
                     ? CardPage(child: (room) => _cards(th, room))
-                    : _quiz(th),
-              ),
-            ),
+                    : _quiz(th)),
           ),
         ),
       );
@@ -662,13 +653,7 @@ class _BctStudyState extends State<BctStudyScreen> {
                   },
                 ),
                 const SizedBox(height: 14),
-                AnimatedSwitcher(
-                    duration: throughIn(context),
-                    reverseDuration: throughOut(context),
-                    layoutBuilder: topStack,
-                    transitionBuilder: fadeThrough,
-                    child: RepaintBoundary(key: ValueKey('$mode:$i:${qs.length}:${deck.length}'), child: body),
-                  ),
+                PageTurn(id: '$mode:$i:${qs.length}:${deck.length}', at: i, child: body),
               ],
             ),
           ),
@@ -954,7 +939,7 @@ class _BctStudyState extends State<BctStudyScreen> {
         q.opts.length == 4 &&
         q.kind != BctQuizKind.meaning &&
         q.kind != BctQuizKind.sentence;
-    Widget opt(int index) => OptBtn(
+    Widget opt(int index) => Glide(id: index, when: done, child: OptBtn(
       key: ValueKey('bct-quiz-option-$index'),
       n: index + 1,
       tile: tile,
@@ -986,7 +971,7 @@ class _BctStudyState extends State<BctStudyScreen> {
           : null,
       picked: done && index == q.pick,
       onTap: done ? null : () => _quizPick(index),
-    );
+    ));
     if (q.kind == BctQuizKind.speak) {
       return SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16, 12, 16, MediaQuery.paddingOf(context).bottom + 24),

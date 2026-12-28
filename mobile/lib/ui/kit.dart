@@ -687,7 +687,8 @@ class _SegPillState extends State<SegPill> with SingleTickerProviderStateMixin {
         ],
       );
     }
-    return Semantics(container: true, label: widget.label, child: body);
+    // (its thumb moves on a layer of its own: a page under it is not painted again at every frame)
+    return Semantics(container: true, label: widget.label, child: RepaintBoundary(child: body));
   }
 }
 
@@ -935,10 +936,11 @@ class _StepsState extends State<Steps> with SingleTickerProviderStateMixin {
     final p = Th.pal(context);
     final on = widget.on ?? (p.isGround ? cream : p.sky.primary), off = widget.off ?? p.sunk;
     return ExcludeSemantics(
-      child: AnimatedBuilder(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
         animation: _a,
         builder: (_, _) => CustomPaint(size: Size(double.infinity, widget.height), painter: _StepsP(_now(), on, off)),
-      ),
+      )),
     );
   }
 }

@@ -30,7 +30,6 @@ import 'icons.dart';
 import 'speech_setup.dart';
 import 'kit.dart';
 import 'live.dart' show HiddenWhileAsked, LiveHead, askStop, lowRoom, testHidden;
-import 'motion.dart' show fadeThroughFlat, throughIn, throughOut, topStack;
 import 'paper.dart' show SceneImg;
 import 'sheet.dart';
 import 'splash.dart';
@@ -38,6 +37,8 @@ import 'shadowing.dart' show shadowFirst, shadowStart;
 import 'daily_talk.dart' show dailyStart;
 import 'theme.dart';
 import 'word_ui.dart';
+import 'turn.dart';
+import 'stage.dart' show ZoomSwap;
 
 part 'hskk_run.dart';
 part 'hskk_widgets.dart';
@@ -283,16 +284,10 @@ class _HskkScreenState extends State<HskkScreen> {
         id: 'hskk.body',
         child: Rise(
           2,
-          child: AnimatedSwitcher(
-            duration: throughIn(context),
-            reverseDuration: throughOut(context),
-            layoutBuilder: topStack,
-            transitionBuilder: fadeThroughFlat,
-            child: KeyedSubtree(key: ValueKey('hub$mode$lv$k$_shLv'), child: ground),
-          ),
+          child: SoftSize(cut: false, child: PageTurn(id: 'hub$mode$lv$k$_shLv', at: mode, child: ground)),
         ),
       ),
-      children: sheet,
+      children: [PageTurn(id: (mode, mode == 0 ? lv : _shLv), at: mode, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sheet))],
     );
   }
 

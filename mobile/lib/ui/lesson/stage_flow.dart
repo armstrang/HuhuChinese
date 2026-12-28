@@ -27,7 +27,7 @@ import '../kit.dart' show Hit48, Paper;
 import '../answer_room.dart';
 import '../../app/grammar.dart' show GPoint;
 import '../theme.dart';
-import '../motion.dart' show calmOf, fadeThrough, throughIn, throughOut, topStack;
+import '../motion.dart' show calmOf;
 import '../practice_kit.dart' show PlayDisc;
 import '../word_ui.dart' show speakErrText, speakScore;
 import 'motion_fx.dart';
@@ -39,6 +39,7 @@ import 'scene_find.dart';
 import 'pic_items.dart';
 import '../art_img.dart' show ArtImg, ArtStore;
 import 'story_pics.dart';
+import '../turn.dart';
 part 'stage_flow_widgets.dart';
 
 /// after this many scored tries of a line of 仿 the learner may go on under 80 (audit 22 Dec 2026: one line under 80
@@ -316,13 +317,7 @@ class StageScreenState extends State<StageScreen> {
   Widget _seen(BuildContext context) => _fixed(
     top: [
       const SizedBox(height: 4),
-      AnimatedSwitcher(
-        duration: throughIn(context),
-        reverseDuration: throughOut(context),
-        layoutBuilder: topStack,
-        transitionBuilder: fadeThrough,
-        child: WordSeen(l, seenWords[seenAt], key: ValueKey(seenAt), tall: math.max(0, widget.room - 104)),
-      ),
+      WordSeen(l, seenWords[seenAt], key: ValueKey(seenAt), tall: math.max(0, widget.room - 104)),
     ],
     low: [LMain(label: app.t.lsNext, onTap: _seenNext)],
   );
@@ -343,6 +338,11 @@ class StageScreenState extends State<StageScreen> {
     final p = l.dialogue[k - 1];
     return p.learner || p.zh.isEmpty ? null : p;
   }
+
+  @visibleForTesting
+  void answerForTest(int k) => _answer(pick: k);
+  @visibleForTesting
+  void nextForTest() => _next();
 
   @visibleForTesting
   DLine? lineOf(String zh) => _lineOf(zh);
@@ -684,14 +684,21 @@ class StageScreenState extends State<StageScreen> {
         if (mounted) v.value = _view;
       });
     }
-    return switch (phase) {
+    // every question and part comes in from where it lies; a stage begun again comes on too
+    return PageTurn(
+      row: tries,
+      part: phase,
+      id: (tries, phase, phase == StagePhase.run ? i : 0, phase == StagePhase.seen ? seenAt : 0),
+      at: phase.index * 1000 + (phase == StagePhase.run ? i : seenAt),
+      child: switch (phase) {
       StagePhase.intro => _intro(context),
       StagePhase.seen => _seen(context),
       StagePhase.card => _card(context),
       StagePhase.listen => _listen(context),
       StagePhase.run => _run(context),
       StagePhase.result => _result(context),
-    };
+      },
+    );
   }
 
   /// the page in its two parts: [top] from the top, [low] resting on the bottom edge

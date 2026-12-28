@@ -34,6 +34,8 @@ import 'sheet.dart';
 import 'speech_setup.dart' show SpeechGate;
 import 'theme.dart';
 import 'word_ui.dart';
+import 'turn.dart';
+import 'stage.dart' show ZoomSwap;
 
 /// a fixed seed for the client's lines (tests); null = a new talk each time
 int? talkSeed;
@@ -475,8 +477,11 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     _down();
   }
 
+  /// (a page inside this screen opens and closes as every page does)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ZoomSwap(name: _level == null ? 'hub' : (_rep != null && !_viewThread ? 'end' : 'talk'), depth: _level == null ? 0 : (_rep != null && !_viewThread ? 2 : 1), child: _shown(context));
+
+  Widget _shown(BuildContext context) {
     if (app.screen == 'talk') app.backHook = _back;
     final th = Th.of(context);
     final t = app.t;
@@ -808,14 +813,8 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
           ),
         ],
       ),
-      ground: AnimatedSwitcher(
-        duration: throughIn(context),
-        reverseDuration: throughOut(context),
-        layoutBuilder: topStack,
-        transitionBuilder: fadeThroughFlat,
-        child: KeyedSubtree(key: ValueKey('bcthub$client'), child: ground),
-      ),
-      children: sheet,
+      ground: SoftSize(cut: false, child: PageTurn(id: 'bcthub$client', at: client ? 0 : 1, child: ground)),
+      children: [PageTurn(id: (client, client ? '' : _shBook), at: client ? 0 : 1, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sheet))],
     );
   }
 

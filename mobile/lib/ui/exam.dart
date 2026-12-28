@@ -11,7 +11,6 @@ import '../app/bct_rank.dart';
 import '../app/hskk.dart' show hkPaper;
 import '../app/paper.dart' show PaperKeep, paperShape;
 import 'hskk.dart' show hkMockMin, hkKindShort, hkIcon;
-import 'motion.dart' show fadeThroughFlat, throughIn, throughOut, topStack;
 import '../engine/learn.dart';
 import '../i18n/l10.dart';
 import 'bct_stats.dart' show rankMeaning;
@@ -27,6 +26,7 @@ import 'live.dart' show lowRoom;
 import 'niaga.dart' show ledgerDays;
 import 'splash.dart';
 import 'theme.dart';
+import 'turn.dart';
 
 class ExamScreen extends StatefulWidget {
   const ExamScreen({super.key});
@@ -120,25 +120,19 @@ class _ExamScreenState extends State<ExamScreen> {
         id: 'exam.hero',
         child: Rise(
           1,
-          child: AnimatedSwitcher(
-            duration: throughIn(context),
-            reverseDuration: throughOut(context),
-            layoutBuilder: topStack,
-            transitionBuilder: fadeThroughFlat,
-            child: KeyedSubtree(key: ValueKey(hskWorld ? _exTab : -1), child: ground),
-          ),
+          child: SoftSize(cut: false, child: PageTurn(id: hskWorld ? _exTab : -1, at: _exTab, child: ground)),
         ),
       ),
       children: [
         HuhuTourAnchor(
           id: 'exam.chart',
-          child: Column(
+          child: PageTurn(id: hskWorld ? _exTab : -1, at: _exTab, child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!hskWorld || _exTab == 0) const _HalfPapers(),
               for (final (i, w) in sheet.indexed) ...[if (i > 0) const SizedBox(height: 10), w],
             ],
-          ),
+          )),
         ),
         if (recent.isNotEmpty) ...[
           CalmH(t.exHist),
@@ -434,13 +428,7 @@ class _BctProgressCardState extends State<_BctProgressCard> {
             onSelect: (k) => setState(() => _bprgTab = k),
           ),
           const SizedBox(height: 10),
-          AnimatedSwitcher(
-            duration: throughIn(context),
-            reverseDuration: throughOut(context),
-            layoutBuilder: topStack,
-            transitionBuilder: fadeThroughFlat,
-            child: KeyedSubtree(key: ValueKey(_bprgTab), child: chart),
-          ),
+          PageTurn(id: _bprgTab, at: _bprgTab, child: chart),
           if (line.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
@@ -677,13 +665,7 @@ class _ProgressCardState extends State<ProgressCard> {
             onSelect: (i) => setState(() => _prgTab = i),
           ),
           const SizedBox(height: 10),
-          AnimatedSwitcher(
-            duration: throughIn(context),
-            reverseDuration: throughOut(context),
-            layoutBuilder: topStack,
-            transitionBuilder: fadeThroughFlat,
-            child: KeyedSubtree(key: ValueKey(_prgTab), child: chart),
-          ),
+          PageTurn(id: _prgTab, at: _prgTab, child: chart),
           if (line.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(

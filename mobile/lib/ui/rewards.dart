@@ -119,7 +119,7 @@ class CollectionRow extends StatelessWidget {
     Widget row({required String label, required String sub, required Widget lead, required VoidCallback onTap}) =>
         Press(
           onTap: onTap,
-          scale: .98,
+          scale: .98, wash: true,
           label: '$label, $sub',
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
@@ -456,7 +456,7 @@ class _NearRow extends StatelessWidget implements RowEdge {
     final name = tr(d.name, app.lang), cond = tr(d.cond, app.lang);
     return Press(
       onTap: () => openReward(context, d.id),
-      scale: .98,
+      scale: .98, wash: true,
       label: '$name, $cond ${prog.$1}/${prog.$2}',
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
