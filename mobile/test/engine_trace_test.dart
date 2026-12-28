@@ -25,7 +25,8 @@ List<Word> loadVocab({bool band = false}) {
       p: r['p'],
       s: (r['s'] as List).cast<String>(),
       z: r['z'] ?? '',
-      zp: r['zp'],
+      // (the recordings were made when this sentence did not line up with its pinyin and could not be put in order)
+      zp: r['h'] == '媳妇' ? 'Tā shì wǒmen jiā der {xífu}.' : r['zp'],
       f: (r['f'] as num?)?.toDouble(),
       g: r['g'],
       pm: l <= 6 && (r['m'] as String).split(';')[0].length <= 28 ? 1 : 0,

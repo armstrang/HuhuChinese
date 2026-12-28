@@ -291,7 +291,7 @@ class HanReader {
               (_verbs.contains(prev) || before.isNotEmpty && _verbs2.contains(before.last.zh)) &&
               !_in('来去马街河桥年生节得着', next) =>
         'guo',
-      '了' when prev == '得' && i > 1 && (_verbs.contains(s[i - 2]) || s[i - 2] == '不') => 'liǎo',
+      '了' when prev == '得' && i > 1 && !'记觉值懂认晓'.contains(s[i - 2]) && (_verbs.contains(s[i - 2]) || s[i - 2] == '不') => 'liǎo',
       '得' when prev == '不' || next == '了' && _verbs.contains(prev) => 'de',
       '应' => prev == '回' || next == '求' ? 'yìng' : 'yīng',
       '待' => _in('了在', next) ? 'dāi' : 'dài',
