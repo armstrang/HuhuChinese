@@ -13,6 +13,7 @@ import 'package:xueci/ui/lesson/answers.dart';
 import 'package:xueci/ui/lesson/scene_step.dart';
 import 'package:xueci/ui/lesson/words_step.dart';
 import 'package:xueci/ui/shell.dart' show XueCiApp;
+import 'package:xueci/ui/turn.dart' show PageTurn;
 
 import 'lesson_shots_test.dart' show openLesson;
 import 'screens_test.dart' show loadFonts, sample;
@@ -123,9 +124,14 @@ void main() {
     t.widget<Tonal>(find.ancestor(of: skip, matching: find.byType(Tonal))).onTap!();
   }
 
-  bool ownLayer(WidgetTester t) => t
-      .widgetList<Transform>(find.ancestor(of: find.byType(WordsStep), matching: find.byType(Transform)))
-      .any((w) => w.child is RepaintBoundary);
+  // (since 28 Dec 2026 a step changes in a PageTurn: the arriving page is a repaint boundary of its own inside it)
+  bool ownLayer(WidgetTester t) {
+    final turn = t.renderObject(find.ancestor(of: find.byType(WordsStep), matching: find.byType(PageTurn)).first);
+    for (var o = t.renderObject(find.byType(WordsStep)).parent; o != null && o != turn; o = o.parent) {
+      if (o.isRepaintBoundary) return true;
+    }
+    return false;
+  }
 
   testWidgets('minor 6: the arriving step moves as one layer (its own repaint boundary)', (t) async {
     await skipScene(t);

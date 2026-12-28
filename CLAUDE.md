@@ -951,8 +951,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `mobile/android/voice_pack/src/main/assets/voice/` (gitignored; one `index.json` with all lists). **The voices are part of the app itself,
   on Google Play too** (Josh, 28 Dec 2026; no Play pack any more): `app/build.gradle.kts` adds the folder to the app's assets in every build,
   build-apk.yml stops when the bundle has no `base/assets/voice` (`noCompress` webm, MediaPlayer by fd, a copy when that fails; dialogues
-  17.5 MB, Latihan bicara 6.4, simulations 26.2, speaking pages ≈27). Only the speech model is still a Play download: keep the app itself
-  well under 200 MB. Clips are named by place, not words: when dialogues change before a new
+  17.5 MB, Latihan bicara 6.4, simulations 26.2, speaking pages ≈27). Only the speech model is still a Play download. There is no
+  size to stay under (Josh, 28 Dec 2026: no 200 MB rule; Google's own limit for an app from a bundle is 4 GB compressed): add what helps learning,
+  and say what it weighs. Clips are named by place, not words: when dialogues change before a new
   pack, `tool/make_voice_stale.py --base <commit> --pack <zip>` lists the clips to skip (used for v6, retired with v7:
   see its docstring). Dart: `VoicePack.instance.has/play/stop` (+ `variant`, `slow` = time-stretch, never pitch),
   `playClip(name)` for a Latihan bicara line (`shadow_talk.dart` `_say`; a review-queue line `sh…` + line number
