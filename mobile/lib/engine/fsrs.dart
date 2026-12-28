@@ -535,3 +535,37 @@ const List<double> _priorSc = [
   final full1 = lossOf(bestW, seqs, tz, priors: priors, dds: dds);
   return (w: bestW, ll: full1.ll / nn, ll0: base.ll / nn, n: nn);
 }
+
+/// how many reviews a day the words of [seqs] ask for under [w], at the usual target
+double loadOf(List<double> w, List<List<List<int>>> seqs, int tz, {List<double>? priors, List<double>? dds, double r = .9}) {
+  final ww = w.length == paramCount ? w : normalizeW(w);
+  final dec = decayOf(ww);
+  var sum = 0.0;
+  for (var si = 0; si < seqs.length; si++) {
+    List<double>? st;
+    for (final a in seqs[si]) {
+      final prior = st == null && priors != null && si < priors.length ? priors[si] : 0.0;
+      final dd = st == null && dds != null && si < dds.length ? dds[si] : 0.0;
+      st = step(ww, st, a[1], a[0], tz, prior, dd);
+      if (a.length > 2 && a[2] != 0) st[0] = math.min(10.0, st[0] + 1.0);
+    }
+    if (st != null) sum += 1 / math.max(1, ivl(st[1], r, dec));
+  }
+  return sum;
+}
+
+/// the most a personal fit may add to the day's reviews: half as many again
+const fitLoadMost = 1.5;
+
+/// [w] when its schedule asks for at most [fitLoadMost] times the reviews of the defaults, else as much of it as does.
+/// Slips (a typing mistake, a word misheard) are no forgetting: asking sooner cannot mend them, and a fit that takes
+/// them for it asked nearly every word every day (audit, 28 Dec 2026: 690 reviews a day instead of 85, for 1 % more
+/// recalled)
+List<double> easeFit(List<double> w, List<List<List<int>>> seqs, int tz, {List<double>? priors, List<double>? dds}) {
+  final most = fitLoadMost * loadOf(w0, seqs, tz, priors: priors, dds: dds);
+  for (final k in const [1.0, .75, .5, .25]) {
+    final x = k == 1 ? w : [for (var i = 0; i < paramCount; i++) w0[i] + k * (w[i] - w0[i])];
+    if (loadOf(x, seqs, tz, priors: priors, dds: dds) <= most) return x;
+  }
+  return List<double>.of(w0);
+}

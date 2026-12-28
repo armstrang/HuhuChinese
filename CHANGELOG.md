@@ -88,6 +88,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - On mobile data, before the offline speech recognition was downloaded, Speak BCT and Daily talk could record your answer and then always say that nothing was heard. They now listen with your phone's own speech recognition until the download is there.
 - The guide's buttons could slip off the screen on small phones, with large text or with the phone on its side.
 - When the microphone is not allowed, Daily talk and the role play say so instead of "not heard".
+- Typing slips and misheard words no longer make your reviews pile up day after day.
 - Shadowing at HSK 1–3 could pick sentences too hard for the level.
 - On slow phones the microphone could lose words in the middle of a sentence.
 - A backup being saved is no longer empty when Android closes the app while you pick a folder.

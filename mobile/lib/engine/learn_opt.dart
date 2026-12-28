@@ -1,6 +1,9 @@
 part of 'learn.dart';
 
 /// Personal FSRS-6 parameter fitting and recall-calibration diagnostics on [LM].
+/// [held] = no better fit, but the numbers used until now asked for too many reviews: [w] is what is left of them
+typedef FitResult = ({List<double> w, double ll, double ll0, int n, bool held});
+
 extension LMOptimizer on LM {
   int _countSpaced() {
     final lastT = <String, int>{};
@@ -84,10 +87,7 @@ extension LMOptimizer on LM {
   /// [runner] runs the fit (the app passes Isolate.run, so the screen stays smooth)
   Future<Json?> optimize(
     bool force, {
-    Future<({List<double> w, double ll, double ll0, int n})> Function(
-      ({List<double> w, double ll, double ll0, int n}) Function(),
-    )?
-    runner,
+    Future<FitResult> Function(FitResult Function())? runner,
   }) async {
     if (_fitting) return null;
     final meta = _seqsWithMeta();
@@ -98,11 +98,25 @@ extension LMOptimizer on LM {
     try {
       final tzz = tz;
       final s = meta.seqs, pr = meta.priors, dd = meta.dds;
-      ({List<double> w, double ll, double ll0, int n}) job() => fsrs.fitParams(s, tzz, priors: pr, dds: dd);
+      final own = wMeta == null ? null : List<double>.of(W);
+      // the fit, held back where it would ask for far more reviews; when it is no better than the defaults, the numbers
+      // used until now are held back the same way
+      FitResult job() {
+        final f = fsrs.fitParams(s, tzz, priors: pr, dds: dd);
+        final w = fsrs.easeFit(f.w, s, tzz, priors: pr, dds: dd);
+        double lossOf(List<double> w) => fsrs.lossOf(w, s, tzz, priors: pr, dds: dd).ll / math.max(1, f.n);
+        final ll = identical(w, f.w) ? f.ll : lossOf(w);
+        if (ll >= f.ll0 - 0.002 && own != null) {
+          final o = fsrs.easeFit(own, s, tzz, priors: pr, dds: dd);
+          if (!identical(o, own)) return (w: o, ll: lossOf(o), ll0: f.ll0, n: f.n, held: true);
+        }
+        return (w: w, ll: ll, ll0: f.ll0, n: f.n, held: false);
+      }
+
       final res = runner != null ? await runner(job) : job();
       if (_optGen != gen) return null;
       ls.set('xc_fit', {'at': now(), 'len': _logLen});
-      final used = res.ll < res.ll0 - 0.002;
+      final used = res.held || res.ll < res.ll0 - 0.002;
       if (used) {
         W = res.w.map((x) => jsRound(x * 1e4) / 1e4).toList();
         wMeta = {'w': W, 'n': res.n, 'at': now(), 'll': LM.r3(res.ll), 'll0': LM.r3(res.ll0)};
@@ -175,10 +189,7 @@ extension LMOptimizer on LM {
   }
 
   void maybeOptimize({
-    Future<({List<double> w, double ll, double ll0, int n})> Function(
-      ({List<double> w, double ll, double ll0, int n}) Function(),
-    )?
-    runner,
+    Future<FitResult> Function(FitResult Function())? runner,
   }) {
     final o = ls.get('xc_fit', null);
     final l = _logLen;

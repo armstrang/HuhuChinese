@@ -7,6 +7,7 @@ import 'package:xueci/app/laoshi_i18n.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/data/store.dart';
 import 'package:xueci/data/words.dart';
+import 'package:xueci/engine/fsrs.dart' as fsrs;
 import 'package:xueci/engine/js.dart';
 import 'package:xueci/engine/learn.dart';
 import 'package:xueci/engine/model.dart';
@@ -289,7 +290,7 @@ void main() {
       true,
       runner: (job) async {
         lm.clearLog();
-        return (w: staleW, ll: 0.1, ll0: 0.9, n: 150);
+        return (w: staleW, ll: 0.1, ll0: 0.9, n: 150, held: false);
       },
     );
     expect(res, isNull, reason: 'fit started before clearLog() must be discarded');
@@ -309,11 +310,41 @@ void main() {
     lm.maybeOptimize(
       runner: (job) async {
         ran = true;
-        return (w: List<double>.of(lm.W), ll: 0.5, ll0: 0.5, n: 150);
+        return (w: List<double>.of(lm.W), ll: 0.5, ll0: 0.5, n: 150, held: false);
       },
     );
     await Future<void>.delayed(Duration.zero);
     expect(ran, isTrue, reason: 'maybeOptimize() must re-fit after rollover cap when >=100 new logs exist');
+  });
+
+  // one answer in eight is a slip however fresh the word is: no schedule can mend that (audit, 28 Dec 2026: the fit took
+  // it for forgetting and asked nearly every word every day)
+  test('a fit to slips never asks for far more reviews, and heavy numbers from before are held back', () async {
+    final store = Store(MemoryBackend());
+    store.open();
+    final words = [for (var i = 0; i < 60; i++) _word(1, i + 1, '词$i', 'ci$i', 'w$i')];
+    var clock = 10000;
+    final lm = LM(store, Vocab(words), random: LcgRandom(7), clock: () => clock, tzOffset: 0);
+    final slip = LcgRandom(3);
+    for (var day = 0; day < 40; day++) {
+      clock = 10000 + day * 1440;
+      for (final w in words) {
+        lm.answer(w, Ans('m', slip.next() > .125, ms: 1500));
+      }
+    }
+    double load(List<double> w) => fsrs.loadOf(w, lm.seqs(), 0);
+    final most = fsrs.fitLoadMost * load(fsrs.w0) + 1e-6;
+    // what 2.0.9 could have saved: hardly any growth of a memory
+    final heavy = List<double>.of(fsrs.w0)
+      ..[8] = LM.lb(8)
+      ..[10] = LM.lb(10)
+      ..[20] = LM.ub(20);
+    expect(load(heavy), greaterThan(most), reason: 'the numbers of this test are too light');
+    lm.W = heavy;
+    lm.wMeta = {'w': heavy, 'n': 500, 'at': clock, 'll': .3, 'll0': .4};
+    final res = await lm.optimize(true);
+    expect(res!['used'], isTrue);
+    expect(load(lm.W), lessThanOrEqualTo(most * 1.01));
   });
 
   test('FSRS handles backwards clock jump, timezone shift, and 30k log cap without NaN or crash', () {

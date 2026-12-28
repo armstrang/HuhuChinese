@@ -449,6 +449,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `s` were passed. `LM.answer(...)` is the only way answers are recorded. `plan(goal)`, `session()`, `cardDeck()`,
   `quizRound()`, `mockExam()`, `question(d, q)` (look-alike distractors). `optimize()` fits the parameters to the
   learner's reviews (≥100, pulled towards the defaults), at most daily. `modelCheck()` shows predicted vs real recall.
+  A fit may ask for at most 1.5 × the reviews of the defaults (`easeFit` in fsrs.dart, 28 Dec 2026): slips are no forgetting, and a fit that
+  took them for it asked 690 words a day instead of 85. Older heavy numbers are held back at the next fit.
   Mastery bands: 0–6 red, 7–13 yellow, 14–20 green; **solid** = level ≥10 + passed `f` and `s`.
 - **Runs** (`runner.dart`): Cards, Quiz and the session share one `Run` of items. Cards: "Don't know" / "I know it" →
   adaptive quick check → back side; "I was wrong" undoes an unchecked claim. Quiz types `m`, `f`, `s`, `l`, `c`, `p`
@@ -890,6 +892,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   refuses short ones); what is heard at a level comes from sentences of that level (`too_hard` in make_grammar.py → `GOwn.hard`, `App.sayable`);
   `NeuralAsr.kt` keeps a 3 s microphone buffer and drains it at the end; `BackupFile.kt` keeps the bytes in `cacheDir/pending-save.huhulingo` until
   the folder is picked; a client of Speak BCT is named through `clientFor(client, lang)`; "Yang baru" has six pages (one about the voices).
+- **Audit in rounds, 28 Dec 2026 (Josh: until a whole round finds nothing major)**: `lesson_answers_test` = every question of every lesson has one right
+  answer the learner can give (`SEEDS=` for more draws). Malformed notes never break a page (`PaperKeep`, `ReviewQueue.live`, `newsDue`). The steps of a round:
+  progress of 2.0.9 opened and backed up both ways, a restless thumb on new seeds (`monkey_test`), every lesson played to its end, a year of study, all tests.
 - **Play Store pictures (Josh, 28 Dec 2026)**: Huhu stands on every one, from head to toe, and the first is a poster ("Ayo belajar bersamaku!", no
   price word such as "Free": Google advises against it). `art/huhu_full.py` = eight poses: the app's own head unchanged, a chubby body, short arms from under the
   chin, a sticker's white rim. Never 3D, never bigger eyes, no pipe-like arms (he refused all three). In every pose both arms are whole: a full
@@ -949,7 +954,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     needed, then load on the file thread). `listenRaw` and the BCT `talkAudioSend` calls wait for it; the learner's
     stop (`Native.listenStop`) ends the wait. Notices: `spkPrepDl` (download %), `spkPrep` (only when loading takes
     over 0.7 s), `spkPrepWifi`, `spkPrepFail`. When there is no model (`none`) or it fails, Android `Listen` is used.
-    `canListen` / `talkAudioSupported` answer true for a Play install whose pack is still a download away.
+    `canListen` answers true for a Play install whose pack is still a download away; `talkAudioSupported` only when the model is here
+    (28 Dec 2026: on mobile data it is not fetched, and a recording nobody can read was always "not heard"; such a phone listens live).
   - **One lock (v2.0.6 force-close fix):** `recognizerLock` guards getting, using and freeing the native recognizer.
     Every session/job takes a use (`acquire`, which loads if needed) and gives it back (`putBack`); `createStream`
     runs under the lock. `unloadRecognizer` (`onTrimMemory`) and `release` (`onDestroy`) never free it while a use is
