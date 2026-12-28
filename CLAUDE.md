@@ -930,11 +930,12 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   several readings that comes out wrong gets a line in `FIX`. A lesson line plays through
   `sayLine(DLine)` / `DLine.voice` (never pass turn and part by hand: the closing line is turn 4 `zh`, a slot line needs
   its variant), a whole dialogue through `sayLines`. CI (`tool/fetch_voice_pack.sh`, SHA-256 of
-  each zip checked; fails only with `VOICE_REQUIRED=1` in build-apk.yml) unpacks the three into one folder
-  `mobile/android/voice_pack/src/main/assets/voice/` (gitignored; one `index.json` with all lists). Play (`XC_PLAY=1`
-  and the clips there): on-demand pack `:voice_pack` (≈50 MB), fetched quietly on an unmetered network when a
-  dialogue or Latihan bicara screen first asks (`voiceIndex`); APK: in its own assets (`noCompress` webm, MediaPlayer
-  by fd; +50 MB: dialogues 17.5, Latihan bicara 6.4, simulations 26.2; it was 31.9 with v7). Clips are named by place, not words: when dialogues change before a new
+  each zip checked; fails only with `VOICE_REQUIRED=1` in build-apk.yml) unpacks them into one folder
+  `mobile/android/voice_pack/src/main/assets/voice/` (gitignored; one `index.json` with all lists). **The voices are part of the app itself,
+  on Google Play too** (Josh, 28 Dec 2026; no Play pack any more): `app/build.gradle.kts` adds the folder to the app's assets in every build,
+  build-apk.yml stops when the bundle has no `base/assets/voice` (`noCompress` webm, MediaPlayer by fd, a copy when that fails; dialogues
+  17.5 MB, Latihan bicara 6.4, simulations 26.2, speaking pages ≈27). Only the speech model is still a Play download: keep the app itself
+  well under 200 MB. Clips are named by place, not words: when dialogues change before a new
   pack, `tool/make_voice_stale.py --base <commit> --pack <zip>` lists the clips to skip (used for v6, retired with v7:
   see its docstring). Dart: `VoicePack.instance.has/play/stop` (+ `variant`, `slow` = time-stretch, never pitch),
   `playClip(name)` for a Latihan bicara line (`shadow_talk.dart` `_say`; a review-queue line `sh…` + line number
@@ -953,9 +954,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `App.liveInTests` runs a test with those start checks on.
 - **Downloads sheet (27 Dec 2026, Josh's idea; `PackDownloads.kt`, `app/downloads.dart` `Downloads`, `ui/downloads.dart`, texts
   `app/downloads_i18n.dart`):** a small button under Settings on Home (`DownloadBtn`, in `HomeSceneBox`; not on the beginners' Home), there
-  only while a Play pack or the phone's Mandarin voice (`voiceMissing` → `askTts`) is missing; Settings › Data keeps a row. States per pack
-  (`voice`, `asr`): here / none (this install cannot have it: not listed) / idle / wait / dl / fail, from `packStatus` and `packEv`.
-  **Play asks about mobile data only above 200 MB, and our packs are smaller**: so the app asks (`askD`), "wait for Wi-Fi" is kept in
+  only while the speech model or the phone's Mandarin voice (`voiceMissing` → `askTts`) is missing; Settings › Data keeps a row. States per pack
+  (`asr` alone since 28 Dec 2026: Josh wants only the speech model and the phone's voice there): here / none (this install cannot have it: not listed) / idle / wait / dl / fail, from `packStatus` and `packEv`.
+  **Play asks about mobile data only above 200 MB, and our pack is smaller**: so the app asks (`askD`), "wait for Wi-Fi" is kept in
   SharedPreferences `packs` and starts on an unmetered network while the app is open, and
   `asrPrepare` answers `none` there when the phone has a recognizer of its own (`PackLogic.holdModel`). Never fetch a pack over a metered
   network without that yes. A pack that arrives calls `Downloads.onHere` (wireSheets). The APK outside Play has every pack inside, so real

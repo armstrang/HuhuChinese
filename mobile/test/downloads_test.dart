@@ -24,8 +24,7 @@ String tts = 'ready';
 Map<String, Map<String, Object>> phone = {};
 
 Map<String, Object> pk(String n, String s, {int d = 0, int t = 0, String e = ''}) => {'n': n, 's': s, 'd': d * mb, 't': t * mb, 'e': e};
-void fresh({String voice = 'idle', String asr = 'idle'}) =>
-    phone = {'voice': pk('voice', voice, t: 50), 'asr': pk('asr', asr, t: 60)};
+void fresh({String asr = 'idle'}) => phone = {'asr': pk('asr', asr, t: 60)};
 
 /// Android tells of a change, as MainActivity does
 Future<void> ev(WidgetTester t, Map<String, Object> p) async {
@@ -83,9 +82,9 @@ void main() {
 
   testWidgets('the button is there while something is missing, and goes when all has come', (t) async {
     await home(t);
-    expect(find.bySemanticsLabel('Unduhan, 2 belum ada'), findsOneWidget);
+    expect(find.bySemanticsLabel('Unduhan, 1 belum ada'), findsOneWidget);
     expect(t.getSize(find.byType(DownloadBtn)), const Size(48, 48));
-    await ev(t, pk('voice', 'dl', d: 25, t: 50));
+    await ev(t, pk('asr', 'dl', d: 30, t: 60));
     expect(find.bySemanticsLabel('Unduhan, 50%'), findsOneWidget);
     for (final n in Downloads.ids) {
       await ev(t, pk(n, 'here'));
@@ -95,7 +94,7 @@ void main() {
   });
 
   testWidgets('an APK that carries everything shows no button; only a missing voice brings it', (t) async {
-    fresh(voice: 'here', asr: 'here');
+    fresh(asr: 'here');
     await home(t);
     expect(t.getSize(find.byType(DownloadBtn)), Size.zero);
     tts = 'none';
@@ -112,7 +111,7 @@ void main() {
   });
 
   testWidgets('packs this install cannot have are not listed', (t) async {
-    fresh(voice: 'none', asr: 'none');
+    fresh(asr: 'none');
     await home(t);
     expect(t.getSize(find.byType(DownloadBtn)), Size.zero);
     expect(Downloads.I.packs, isEmpty);
@@ -122,20 +121,20 @@ void main() {
     await close(t);
   });
 
-  testWidgets('on Wi-Fi one tap gets all of it, one by one works too', (t) async {
+  testWidgets('on Wi-Fi one tap gets it, another stops it', (t) async {
     await home(t);
     await sheet(t);
     calls.clear();
-    await t.tap(find.text(c.all(110)));
+    await t.tap(find.text(c.get));
     await steps(t, 8);
     expect(calls.last.$1, 'packFetch');
     expect(calls.last.$2, {'ids': Downloads.ids, 'data': false});
-    await ev(t, pk('voice', 'dl', d: 21, t: 50));
-    expect(find.text(c.of(21, 50)), findsOneWidget);
+    await ev(t, pk('asr', 'dl', d: 21, t: 60));
+    expect(find.text(c.of(21, 60)), findsOneWidget);
     await t.tap(find.text(c.stop));
     await steps(t, 4);
     expect(calls.last.$1, 'packCancel');
-    expect(calls.last.$2, ['voice']);
+    expect(calls.last.$2, ['asr']);
     await close(t);
   });
 
@@ -144,17 +143,17 @@ void main() {
     await home(t);
     await sheet(t);
     calls.clear();
-    await t.tap(find.text(c.all(110)));
+    await t.tap(find.text(c.get));
     await steps(t, 10);
     expect([for (final x in calls) x.$1], isNot(contains('packFetch')));
-    expect(find.text(c.askD(110)), findsOneWidget);
+    expect(find.text(c.askD(60)), findsOneWidget);
     await t.tap(find.text(c.askWait));
     await steps(t, 8);
     expect(calls.last.$2, {'ids': Downloads.ids, 'data': false});
     for (final n in Downloads.ids) {
       await ev(t, pk(n, 'wait'));
     }
-    expect(find.textContaining(c.waits), findsNWidgets(2));
+    expect(find.textContaining(c.waits), findsOneWidget);
     // changed their mind: now, with mobile data
     await t.tap(find.text(c.askNow));
     await steps(t, 4);
@@ -163,7 +162,7 @@ void main() {
   });
 
   testWidgets('a failed one says why and can be tried again', (t) async {
-    fresh(voice: 'here');
+    fresh();
     await home(t);
     await sheet(t);
     await ev(t, pk('asr', 'fail', e: 'full'));
@@ -175,7 +174,7 @@ void main() {
   });
 
   testWidgets('Settings keeps a way in when nothing is missing', (t) async {
-    fresh(voice: 'here', asr: 'here');
+    fresh(asr: 'here');
     await home(t, to: 'settings');
     await t.runAsync(Downloads.I.refresh);
     await steps(t, 4);
@@ -199,7 +198,7 @@ void main() {
     Native.I.packEv!(pk('asr', 'here'));
     expect(seen, ['asr']);
     expect(Downloads.I.progress, isNull);
-    expect(Downloads.I.packs[1].mb, 60);
+    expect(Downloads.I.packs[0].mb, 60);
     Downloads.I.onHere = old;
   });
 
@@ -214,9 +213,9 @@ void main() {
       if (say.evaluate().isNotEmpty) expect(btn.overlaps(t.getRect(say)), isFalse, reason: 'over Huhu\'s bubble');
       await sheet(t);
       await snap(t, 'list-$name');
-      await ev(t, pk('voice', 'dl', d: 21, t: 50));
-      await ev(t, pk('asr', 'fail', e: 'net'));
+      await ev(t, pk('asr', 'dl', d: 21, t: 60));
       await snap(t, 'busy-$name');
+      await ev(t, pk('asr', 'fail', e: 'net'));
       metered = true;
       final k = DownloadsCopy(lang);
       await t.ensureVisible(find.text(k.again));

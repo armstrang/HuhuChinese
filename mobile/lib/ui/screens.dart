@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/downloads.dart';
 import '../app/first_steps.dart';
-import '../app/voice_pack.dart';
 import '../app/huhu_tour.dart';
 import '../app/lesson.dart' show ReviewQueue;
 import '../app/native.dart';
@@ -117,10 +116,7 @@ void wireSheets() {
   app.openSettings = openSettings;
   app.onTtsMissing = ttsTrouble;
   app.openBackupSheet = openBackup;
-  Downloads.I.onHere = (id) => switch (id) {
-    'voice' => unawaited(VoicePack.instance.prepare()),
-    _ => unawaited(app.recheckSpeech()),
-  };
+  Downloads.I.onHere = (_) => unawaited(app.recheckSpeech());
   app.openStreak = openStreak;
   app.openDonate = openDonate;
   wireRewards();

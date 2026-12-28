@@ -99,16 +99,10 @@ android {
     // every build, the Play bundle too: no download of their own (ArtPack.kt)
     sourceSets.getByName("main").assets.srcDir("../art_pack/src/main/assets")
 
-    // v2.1: the recorded voices (CI unpacks voice-pack-v8.zip and shadow-pack-v2.zip into
-    // voice_pack/src/main/assets/voice/, mobile/tool/fetch_voice_pack.sh). Play: their own on-demand pack; the APK:
-    // inside its own assets, like the speech model.
-    val voiceClips = file("../voice_pack/src/main/assets/voice/index.json").exists()
-    if (System.getenv("XC_PLAY") == "1") {
-        if (voiceClips) assetPacks.add(":voice_pack")
-    } else {
-        sourceSets.getByName("main").assets.srcDir("../voice_pack/src/main/assets")
-    }
-    // MediaPlayer opens a clip in the APK's assets by file descriptor: it must be stored uncompressed
+    // The recorded voices (CI unpacks the release's zips into voice_pack/src/main/assets/voice/,
+    // mobile/tool/fetch_voice_pack.sh) are part of the app in every build too (VoicePack.kt)
+    sourceSets.getByName("main").assets.srcDir("../voice_pack/src/main/assets")
+    // MediaPlayer opens a clip in the app's assets by file descriptor: it must be stored uncompressed
     androidResources {
         noCompress += "webm"
     }

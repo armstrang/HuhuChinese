@@ -18,11 +18,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * What the learner sees and steers on the Downloads sheet (lib/ui/downloads.dart): which of the two on-demand
- * packs are on the phone, how far a download is, starting and stopping one. The packs are still found and read by
- * [VoicePack] and [AsrPack]; a download that one of them started shows here too.
+ * What the learner sees and steers on the Downloads sheet (lib/ui/downloads.dart): whether the on-demand
+ * pack (the speech model; voices and pictures are part of the app) is on the phone, how far a download is, starting and
+ * stopping one. It is still found and read by [AsrPack]; a download started there shows here too.
  *
- * Play itself holds a download back off Wi-Fi only above 200 MB, and these packs are all smaller. So the app asks
+ * Play itself holds a download back off Wi-Fi only above 200 MB, and ours is smaller. So the app asks
  * about mobile data, and a pack the learner wants to have on Wi-Fi is kept in [WAIT] until the phone is on an
  * unmetered network while the app is open.
  *
@@ -60,7 +60,7 @@ class PackDownloads(context: Context, private val here: (String) -> Boolean, pri
     private fun wanted(): Set<String> = prefs.getStringSet(WAIT, null).orEmpty().filter { it in PACKS }.toSet()
     private fun want(ids: Set<String>) = prefs.edit().putStringSet(WAIT, ids).apply()
 
-    /** Both: `{metered, packs: [{n, s, d, t, e}]}`; s = here, none (cannot be had here), idle, wait, dl, fail. */
+    /** Every pack: `{metered, packs: [{n, s, d, t, e}]}`; s = here, none (cannot be had here), idle, wait, dl, fail. */
     fun status(done: (String) -> Unit) {
         val found = mutableMapOf<String, JSONObject>()
         val m = manager
@@ -210,7 +210,7 @@ class PackDownloads(context: Context, private val here: (String) -> Boolean, pri
     companion object {
         private const val WAIT = "wifi"
         private const val KNOWN = "known"
-        val PACKS = linkedMapOf("voice" to VoicePack.PACK, "asr" to AsrPack.PACK)
+        val PACKS = linkedMapOf("asr" to AsrPack.PACK)
     }
 }
 

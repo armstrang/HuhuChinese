@@ -40,27 +40,10 @@ class VoicePackTest {
     }
 
     @Test
-    fun clipSourcePrefersAssetPackOverApkAssets() {
-        assertEquals(ClipSource.PACK_FILE, VoicePackLogic.resolveClipSource(packClipExists = true, inAssets = true))
-        assertEquals(ClipSource.PACK_FILE, VoicePackLogic.resolveClipSource(packClipExists = true, inAssets = false))
-        assertEquals(ClipSource.APK_ASSET, VoicePackLogic.resolveClipSource(packClipExists = false, inAssets = true))
-        assertEquals(ClipSource.NONE, VoicePackLogic.resolveClipSource(packClipExists = false, inAssets = false))
-    }
-
-    @Test
     fun firstLessonSoundsComeFromTheAppItself() {
         assertEquals("flutter_assets/assets/first/nihao.webm", VoicePackLogic.ownAsset("first-nihao"))
         assertEquals(null, VoicePackLogic.ownAsset("h1-01-0-zh"))
         assertEquals(null, VoicePackLogic.ownAsset("first-../x"))
-        assertEquals(ClipSource.APP_ASSET, VoicePackLogic.resolveClipSource(packClipExists = true, inAssets = true, own = true))
-    }
-
-    @Test
-    fun quietFetchRequiresManagerNotBusyAndUnmeteredNetwork() {
-        assertTrue(VoicePackLogic.shouldStartQuietFetch(hasManager = true, alreadyFetching = false, metered = false))
-        assertFalse(VoicePackLogic.shouldStartQuietFetch(hasManager = false, alreadyFetching = false, metered = false))
-        assertFalse(VoicePackLogic.shouldStartQuietFetch(hasManager = true, alreadyFetching = true, metered = false))
-        assertFalse(VoicePackLogic.shouldStartQuietFetch(hasManager = true, alreadyFetching = false, metered = true))
     }
 
     @Test

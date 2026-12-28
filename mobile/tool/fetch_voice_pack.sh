@@ -5,7 +5,7 @@
 #   shadow-pack-v2.zip  the Latihan bicara lines (content/shadow/shadow.json `clip`), clips sh<level>-<nn>-<line>
 #   mock-pack-v1.zip    the simulations' listening part (mobile/tool/make_mock_voice.py), clips x-<hash of the line>
 # All go into the one folder (clips side by side, index.json = the three lists), so the APK carries them in its assets
-# and the Play bundle in the one on-demand pack `voice_pack` (VoicePack.kt). Every zip must match its SHA-256 below,
+# and the Play bundle in its base (VoicePack.kt). Every zip must match its SHA-256 below,
 # so a replaced asset never reaches an APK unnoticed. A new pack = a new asset name and a new hash here, same commit.
 # Without VOICE_REQUIRED=1 (alpha and test builds) every problem ends in a warning and that pack is left out: the app
 # then speaks those lines with the phone's TTS. With VOICE_REQUIRED=1 (official releases) a missing or wrong pack fails.

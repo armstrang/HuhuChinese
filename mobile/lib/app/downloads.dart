@@ -1,5 +1,5 @@
-/// What still has to come onto the phone (Josh, 27 Dec 2026): the two packs Google Play delivers on demand (the
-/// recorded voices, the speech model) and the phone's own Mandarin voice. Home's small button and the
+/// What still has to come onto the phone (Josh, 27 Dec 2026): the pack Google Play delivers on demand (the
+/// speech model; voices and pictures are part of the app since 28 Dec 2026) and the phone's own Mandarin voice. Home's small button and the
 /// Downloads sheet (ui/downloads.dart) show it; the work is PackDownloads.kt. The APK shared outside Play carries the
 /// packs inside, so there only the voice can be missing.
 library;
@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'native.dart';
 
 class Pack {
-  /// voice or asr
+  /// asr
   final String id;
 
   /// here, none (this install cannot have it), idle, wait (for Wi-Fi), dl, fail
@@ -23,8 +23,8 @@ class Pack {
   final String why;
   const Pack(this.id, this.s, {this.done = 0, this.total = 0, this.why = ''});
 
-  /// what the pack weighs when Play has not said it yet (voices and model of December 2026)
-  static const _about = {'voice': 50, 'asr': 60};
+  /// what the pack weighs when Play has not said it yet (the model of December 2026)
+  static const _about = {'asr': 60};
   int get mb => total > 0 ? (total / 1e6).ceil() : _about[id] ?? 0;
   int get doneMb => (done / 1e6).floor();
   bool get open => s == 'idle' || s == 'fail';
@@ -36,7 +36,7 @@ class Downloads extends ChangeNotifier {
     Native.I.packEv = _onEv;
   }
   static final Downloads I = Downloads._();
-  static const ids = ['voice', 'asr'];
+  static const ids = ['asr'];
 
   final _packs = <String, Pack>{};
   bool metered = false;

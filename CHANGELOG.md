@@ -17,7 +17,8 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Home starts with one button and opens fully after Chapter 1. If you have studied before, pick your level, take the test or get your old progress back.
 
 ### Downloads
-- On Google Play, a small button under Settings on Home shows what is not on your phone yet: the recorded voices and the speech scoring, each with its size. The story pictures come with the app itself, so the first chapter is complete right away. Get one or all of them, watch the progress, or cancel. It also helps you install a Mandarin voice when your phone has none. The button goes away once you have everything, and Settings keeps a way in.
+- The story pictures and all recorded voices come with the app itself. The first chapter is complete right away, also without internet.
+- On Google Play one thing is still a download of its own: the speech scoring. A small button under Settings on Home shows it with its size. Get it, watch the progress or cancel. The same place helps you install a Mandarin voice when your phone has none, and the button goes away once you have both.
 - Mobile data is not spent without asking. The app tells you the size first, and you can wait for Wi-Fi instead. The speech scoring used to come over mobile data by itself; now it does so only when your phone has no speech recognizer of its own.
 
 ### Lessons and the Chapter Map
@@ -39,7 +40,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Leaving a round, a test or a talk in the middle asks first.
 
 ### Simulations
-- The listening part of the HSK and BCT simulations is now recorded: a man and a woman talk, a third voice asks. HSK 1 is slow, HSK 6 runs at a natural pace, and it sounds the same on every phone. On Google Play the recordings come over Wi-Fi the first time you open a lesson or a simulation; until then your phone's voice reads the questions.
+- The listening part of the HSK and BCT simulations is now recorded: a man and a woman talk, a third voice asks. HSK 1 is slow, HSK 6 runs at a natural pace, and it sounds the same on every phone.
 - The pictures in the HSK, BCT and HSKK simulations are small scenes in full colour, larger and easier to tell apart. All six choices fit on one screen.
 - Leave a simulation and go on with it later: your answers, your place and the time left are kept, also when the phone closes the app. A call or the screen going off stops the clock. The last ones stay on your phone, and a tap in the history opens every question again.
 - The short simulation is really short now, about half an hour, and a phone without a Mandarin voice gets a paper without listening instead of a zero for it.

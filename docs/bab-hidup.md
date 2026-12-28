@@ -160,7 +160,7 @@ questions may feed the quiz's story item.
 ## Delivery
 
 - Pictures: in the app's own assets in every build (28 Dec 2026; before, an on-demand pack on Play).
-- Chapter dialogue voices (Kokoro v1.1-zh, "versi 2", Josh 11 Dec 2026): Play on-demand pack `:voice_pack`, release
+- Chapter dialogue voices (Kokoro v1.1-zh, "versi 2", Josh 11 Dec 2026): in the app's own assets in every build (28 Dec 2026), release
   asset `voice-pack-v8.zip` (v8, 27 Dec 2026: every clip made again at 16 kbps, and the BCT modules' dialogues; v7: the Content 3.0 lines; since 你: no `ex` clips, 王丹 voices the friend, `re<k>` clips answer the role-play picks;
   v3, syllabus audit: each dialogue in the voice of the person its chapter shows; `voice-pack-v1.zip` belongs to
   bab-hidup and `voice-pack-v2.zip` is the older voicing, neither to be used with this branch).

@@ -1,4 +1,4 @@
-"""Chapter dialogue voices ("versi 2", Kokoro v1.1-zh) for the Play pack `:voice_pack` (docs/bab-hidup.md).
+"""Chapter dialogue voices ("versi 2", Kokoro v1.1-zh), part of the app (docs/bab-hidup.md).
 
 What it makes: one clip per spoken line of every HSK 1–6 chapter dialogue in content/speak/daily_talk.json (ids
 h<level>-NN, both dialogues of each chapter) and, since voice-pack-v8, of the BCT modules' dialogues (ba-NN, bb-NN):
@@ -21,7 +21,7 @@ Usage (repo root):
   python3 mobile/tool/make_voice.py --check          every chapter dialogue line has a mapped voice (no deps)
   python3 mobile/tool/make_voice.py --map            (re)write content/story/voices.tsv from the role rules
   python3 mobile/tool/make_voice.py --zip <out dir>  pack <out dir> as <out dir>/../voice-pack-v8.zip (index.json +
-      clips/*.webm, stored): the release asset CI unpacks into the Play pack (mobile/tool/fetch_voice_pack.sh); a clip
+      clips/*.webm, stored): the release asset CI unpacks into the app (mobile/tool/fetch_voice_pack.sh); a clip
       that still fails its read-back is left out (the phone's voice says that line)
   nice -n 19 python3 mobile/tool/make_voice.py --gen --tts <kokoro dir> --asr <zipformer dir> --out <dir>
       [--threads 2] [--only h1-01,h1-02] [--masters <dir>]   (masters: the takes as FLAC, to encode again later)

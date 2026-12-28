@@ -1,5 +1,5 @@
-/// Recorded (generated "versi 2") voices for the chapter dialogues and the Latihan bicara lines, delivered in the Play
-/// pack `:voice_pack` (docs/bab-hidup.md, VoicePack.kt, mobile/tool/make_voice.py, mobile/tool/fetch_voice_pack.sh).
+/// Recorded (generated "versi 2") voices for the chapter dialogues and the Latihan bicara lines, part of the app
+/// itself (docs/bab-hidup.md, VoicePack.kt, mobile/tool/make_voice.py, mobile/tool/fetch_voice_pack.sh).
 /// One clip per line of every HSK 1–6 chapter dialogue and of the BCT modules' dialogues:
 /// `<talkId>-<turn>-<part>` (turn 0..3, 4 = the closing line; part 'zh' = the counterpart's line, 'ex' = the model
 /// answer), and `…-<variant>` for a line with a {slot} (one clip per variant of the dialogue). A line spoken by
@@ -8,7 +8,7 @@
 /// line as two digits (sh1-01-00), so a talk id and a line number find it too (the review queue's lines).
 /// A line of a simulation's listening part (HSK 1–6, BCT A and B) has a clip named after its words, [paperClip].
 /// A sentence of the speaking pages (HSKK, the BCT sentences, Bicara BCT) likewise, [lineClip].
-/// When a clip is not there (pack not downloaded yet, a line that changed, tests), [play] answers false and the
+/// When a clip is not there (a build without the packs, a line that changed, tests), [play] answers false and the
 /// caller speaks with the phone's TTS, as before. Clips are never pitch-shifted; slow = time-stretched.
 library;
 
@@ -39,8 +39,7 @@ class VoicePack {
   /// how fast a clip plays: the learner's speed, slower still when [slow]; never the pitch
   static double speed({bool slow = false}) => (rate() * (slow ? .75 : 1)).clamp(.6, 1.25).toDouble();
 
-  /// Asks the phone which clips it has (cheap; once it answered with an index it is not asked again). On a Play
-  /// install without the pack this also lets the phone start a quiet download for a later visit.
+  /// Asks the phone which clips it has (cheap; once it answered with an index it is not asked again).
   Future<void> prepare() {
     if (_clips != null || debugClips != null) return Future.value();
     return _asking ??= _ask().whenComplete(() => _asking = null);

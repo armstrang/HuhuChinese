@@ -1,5 +1,5 @@
 /// Home's small download button and the Downloads sheet (Josh, 27 Dec 2026): what is not on the phone yet, how large
-/// it is, one button for all of it. Mobile data is asked about first, with the size. When nothing is missing the
+/// it is. Mobile data is asked about first, with the size. When nothing is missing the
 /// button is gone; Settings › Data keeps a way in.
 library;
 
@@ -161,8 +161,7 @@ class _DownloadsState extends State<_Downloads> {
         );
       }
       final open = [for (final x in d.missing) if (x.open) x];
-      final active = [for (final x in d.missing) if (x.active) x];
-      final waiting = [for (final x in active) if (x.s == 'wait') x];
+      final waiting = [for (final x in d.missing) if (x.s == 'wait') x];
       return SheetBody(
         key: const ValueKey('list'),
         title: c.title,
@@ -191,19 +190,9 @@ class _DownloadsState extends State<_Downloads> {
                     : _Here(c.here),
               ),
           ]),
-          if (open.length > 1) ...[
-            const SizedBox(height: 14),
-            GoBtn(
-              label: c.all(open.fold(0, (n, x) => n + x.mb)),
-              wide: true,
-              onTap: () => _get([for (final x in open) x.id]),
-            ),
-          ],
           if (waiting.isNotEmpty && d.metered)
             QuietLink(c.askNow, onTap: () => unawaited(d.start([for (final x in waiting) x.id], data: true)))
-          else if (open.isEmpty && active.length > 1)
-            QuietLink(c.stopAll, onTap: () => unawaited(d.cancel([for (final x in active) x.id]))),
-          if (open.length > 1) ...[
+          else if (open.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(c.free, textAlign: TextAlign.center, style: F.s(14, c: p.soft, h: 1.35)),
           ],
@@ -221,7 +210,7 @@ class _PackRow extends StatelessWidget implements RowEdge {
   @override
   double get edge => CalmRow.words;
 
-  static const _icon = {'voice': (FI.wave, Pig.az), 'asr': (FI.talk, Pig.mal)};
+  static const _icon = {'asr': (FI.talk, Pig.mal)};
 
   @override
   Widget build(BuildContext context) {

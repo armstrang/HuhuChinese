@@ -114,7 +114,7 @@ class MainActivity : FlutterActivity() {
     private val artPackL = lazy { ArtPack(applicationContext) }
     private val artPack: ArtPack by artPackL
 
-    /** v2.1: the chapter dialogue voices (Play pack voice_pack, or the APK's own assets) */
+    /** v2.1: the chapter dialogue voices (the app's own assets) */
     private val voicePack: VoicePack by lazy {
         VoicePack(applicationContext) { invokeUi("ttsEv", "{\"t\":\"muted\"}") }
     }
@@ -124,12 +124,7 @@ class MainActivity : FlutterActivity() {
     private val downloadsL = lazy {
         PackDownloads(
             applicationContext,
-            here = { id ->
-                when (id) {
-                    "voice" -> voicePack.here()
-                    else -> asrPack.locate() != null
-                }
-            },
+            here = { _ -> asrPack.locate() != null },
             emit = { ev -> invokeUi("packEv", ev) },
         )
     }
@@ -530,11 +525,9 @@ class MainActivity : FlutterActivity() {
                 "talkDownloadOnDevice" -> result.success(listener.triggerOnDeviceDownload())
                 "voiceIndex" -> {
                     voiceUsed = true
-                    // the index file is read on widgetIo; when it is not on the phone, index() (main thread) may start
-                    // the quiet Play download as before
                     widgetIo.execute {
                         val text = runCatching { voicePack.readIndex() }.getOrNull()
-                        main.post { result.success(text ?: voicePack.index()) }
+                        main.post { result.success(text) }
                     }
                 }
                 "voicePlay" -> {

@@ -15,12 +15,10 @@ class DownloadsCopy {
   String get subVoice => _t('Tinggal suara Mandarin HP-mu.', 'Only your phone\'s Mandarin voice is left.', 'เหลือแค่เสียงภาษาจีนของเครื่อง', 'Chỉ còn giọng tiếng Trung của máy.');
 
   String name(String id) => switch (id) {
-    'voice' => _t('Suara percakapan', 'Conversation voices', 'เสียงบทสนทนา', 'Giọng hội thoại'),
     'asr' => _t('Penilai ucapan', 'Speech scoring', 'ตัวให้คะแนนการพูด', 'Chấm phát âm'),
     _ => _t('Suara Mandarin HP', 'Phone\'s Mandarin voice', 'เสียงจีนของเครื่อง', 'Giọng đọc của máy'),
   };
   String what(String id) => switch (id) {
-    'voice' => _t('Dialog dan simulasi', 'Dialogues and simulations', 'บทสนทนาและข้อสอบจำลอง', 'Hội thoại và thi thử'),
     'asr' => _t('Menilai caramu bicara', 'Scores how you speak', 'ให้คะแนนการพูดของคุณ', 'Chấm cách bạn nói'),
     _ => _t('Membacakan kata dan kalimat', 'Reads words and sentences aloud', 'อ่านคำและประโยคให้ฟัง', 'Đọc từ và câu'),
   };
@@ -40,8 +38,6 @@ class DownloadsCopy {
   String get again => _t('Coba lagi', 'Try again', 'ลองใหม่', 'Thử lại');
   String get install => _t('Pasang', 'Install', 'ติดตั้ง', 'Cài');
   String get here => _t('Sudah ada', 'Ready', 'มีแล้ว', 'Đã có');
-  String all(int mb) => _t('Unduh semua · $mb\u00a0MB', 'Get all · $mb\u00a0MB', 'โหลดทั้งหมด · $mb\u00a0MB', 'Tải tất cả · $mb\u00a0MB');
-  String get stopAll => _t('Batalkan semua', 'Cancel all', 'ยกเลิกทั้งหมด', 'Hủy tất cả');
   String get free => _t('Tanpa ini pun kamu tetap bisa belajar.', 'You can study without these too.', 'ไม่โหลดก็เรียนได้', 'Không tải vẫn học được.');
 
   // ---- mobile data
