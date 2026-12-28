@@ -117,6 +117,20 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
     WidgetsBinding.instance.addPostFrameCallback((_) => _wake());
   }
 
+  /// in the page (false between a page change taking it out and its end: the opening may still paint in that frame)
+  bool _placed = true;
+  @override
+  void deactivate() {
+    _placed = false;
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _placed = true;
+  }
+
   @override
   void dispose() {
     if (WordOrb.home$ == this) WordOrb.home$ = null;
@@ -346,6 +360,7 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
 
   /// the orb's box on screen (global), or null before layout
   Rect? box() {
+    if (!_placed) return null;
     final rb = context.findRenderObject();
     if (rb is! RenderBox || !rb.hasSize || !rb.attached) return null;
     return rb.localToGlobal(Offset.zero) & rb.size;

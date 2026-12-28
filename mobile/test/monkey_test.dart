@@ -172,7 +172,7 @@ void main() {
   final len = int.tryParse(Platform.environment['STEPS'] ?? '') ?? 260;
   final starts = <String, Map<String, String>>{
     'first start': {},
-    'beginner': {'xc_onb': '1', 'xc_note': '{"bg":1,"gq":1,"sy":{"s0":{"n0":1,"n1":1,"n2":1,"n3":1,"n4":1,"n5":1}}}'},
+    'beginner': {'xc_onb': '1', 'xc_note': '{"bg":1,"gq":1,"sy":{"s0":["0","1","2","3","n0","n1","n2","n3","n4","n5"]}}'},
     'learner': {...sample(), 'xc_onb': '1'},
     'bct': {...sample(), 'xc_onb': '1', 'hsk16_ui': '{"sm":"bct"}'},
   };
