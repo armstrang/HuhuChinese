@@ -55,6 +55,8 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
   double _fromLeft = 0; // where the lens started this move (after a drag: where it was let go)
   bool _fromDrag = false;
   Timer? _dragTimer;
+  // where the lens stands this frame: a new choice in the middle of its way starts from there
+  double _now = 0;
   // where a swipe of the pages holds the lens, and where it let go of it
   double? _at, _left;
 
@@ -83,6 +85,13 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
       widget.pos?.addListener(_onPos);
     }
     if (widget.selected != _to) {
+      if (_a.isAnimating && _to >= 0) {
+        _fromLeft = _now;
+        _fromDrag = true;
+        _dragTimer?.cancel();
+      } else if (_dragTimer?.isActive != true) {
+        _fromDrag = false;
+      }
       _from = _to;
       _to = widget.selected;
       // the pages carried it there: it stands where it is
@@ -176,6 +185,7 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
                 left = ui.lerpDouble(rFrom.$1, rTo.$1, e)!;
                 width = ui.lerpDouble(rFrom.$2, rTo.$2, e)!;
               }
+              _now = left;
               // the stretch of a moving drop: wider and flatter half-way
               final bump = _dragL != null ? 1.0 : math.sin(math.pi * (t / .9).clamp(0, 1)) * (_from == _to && !_fromDrag ? 0 : 1);
               var sx = _dragL != null ? 1.1 : 1 + .18 * bump, sy = _dragL != null ? 1.16 : 1 - .1 * bump;

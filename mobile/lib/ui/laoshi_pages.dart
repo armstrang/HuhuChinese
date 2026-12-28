@@ -1063,7 +1063,7 @@ class _Why extends StatelessWidget implements RowEdge {
       ),
     );
     if (onTap == null) return MergeSemantics(child: body);
-    return Press(onTap: onTap, scale: .985, label: '$title, $end, $sub', child: body);
+    return Press(onTap: onTap, scale: .985, wash: true, label: '$title, $end, $sub', child: body);
   }
 }
 

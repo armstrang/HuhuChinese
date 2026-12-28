@@ -32,6 +32,7 @@ import 'hskk.dart';
 import 'home.dart';
 import 'huhu_tour_overlay.dart';
 import 'keyboard.dart';
+import 'land_route.dart';
 import 'kit.dart';
 import 'live.dart';
 import 'laoshi.dart';
@@ -86,6 +87,7 @@ class _XueCiAppState extends State<XueCiApp> with WidgetsBindingObserver {
       scaffoldBackgroundColor: p.bg,
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
+      pageTransitionsTheme: PageTransitionsTheme(builders: {for (final x in TargetPlatform.values) x: const LandTransitions()}),
       textSelectionTheme: TextSelectionThemeData(cursorColor: acc, selectionHandleColor: acc),
     );
   }
@@ -699,9 +701,14 @@ class _SoulStampState extends State<SoulOrbButton> with TickerProviderStateMixin
     // v14: past the mortal world each realm has its own seal (飞升 turns gold once the gate is open)
     final rs = !bct && r >= 7 ? realmSealColors(r, open: app.band) : null;
     final sealInk = rs != null ? rs[2] : cream;
-    final seal = Transform.rotate(
-      angle: on ? 0 : -.07,
-      child: Container(
+    final turn = motion(context, MD.step);
+    // (it stands up straight as the Soul Sea opens out of it, and leans again when the sea has drained back)
+    final seal = AnimatedRotation(
+      turns: on ? 0 : -.07 / (2 * math.pi),
+      duration: turn,
+      curve: MD.enter,
+      child: AnimatedContainer(
+        duration: turn,
         width: w,
         height: hgt,
         decoration: BoxDecoration(

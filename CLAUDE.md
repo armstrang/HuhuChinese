@@ -155,6 +155,18 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     `values(-night)/colors.xml`). `XueciWidget.picture(c, kind)` loads them, also for the streak widget.
   - **Shots**: `flat_screens_test` → `goldens/fl-*`, `flat_sheets_test` → `sh-*`, `flat_speak_test` → `sp-*` (light, dark, 360×680 vi, jade at
     160 %, lying down, tablet).
+- **The land carries the pages (Josh, 28 Dec 2026: the HSK ↔ BCT change is "top tier", he wants that everywhere, only quicker)**: `land.dart`
+  (shapes), `MoveLook.edge/bands/groundDst/seed/fill` (motion.dart), `land_route.dart` (pages pushed over the shell). A wave in two flat colours
+  (near hill, world's ground) runs along the edge of whatever arrives; the painting behind stands still while the pages pass over it.
+  - Tab to tab = that wave from the side, ≈0.3 s; a swipe holds the same edge and it bends towards the finger; the Soul Sea (and the word city)
+    opens as a round shore out of its seal and drains back into it; past the first or last screen the page stretches a little.
+  - A page grows out of what was tapped: the button's own picture opens first (`seed`), then the page is seen in it; closing goes back into it.
+    No button behind it = it comes up like the ground. Held by the left edge = the same wave, the page under it comes in from the left.
+  - A move can turn round anywhere (`turned`, `_rev`): the edge goes back from where it is, nothing jumps.
+  - Every button goes a shade deeper while held (`_Dip`), rows over their whole width (`Press(wash: true)`: rows without a paper of their own);
+    a quick tap still dips once (a push on the spring). Light motion = fades only.
+  - `land_motion_test`, `motion_steps_test` (no frame steps > 75 dp at 60 Hz); `FILM=1 flutter test --update-goldens test/motion_film_test.dart`
+    writes every move as frames (`goldens/mv-*`): look at them after a change. The long HSK ↔ BCT wall stays only there.
 - **Under the look (v14)**:
   - `sky.dart` `PaintedSky`/`SkyPainter`: the flat scenery behind every page; one global `sky` (`SkyCtl`): `m` (`modeOf(screen)`),
     `world` (HSK ↔ BCT), `rise` (opening), `open` (height of the ground on speaking pages), `bareOf` (pages whose words stand where

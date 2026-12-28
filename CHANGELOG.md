@@ -11,6 +11,8 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Settings, Statistics, Study goal, the Soul Sea, your Collection and the Tests page show less at once. The rest is a tap away.
 - Results start with your score and the next step. Answers say "Right" and "Your pick" in words, beside a tick or a cross.
 - New widgets in the same look, and new pictures to share of your realm and of your week, month or year.
+- The land moves with you. Swipe between Study, Speak and Tests and a wave of hills passes with your finger; the Soul Sea opens out of its seal like a shore and drains back into it. A tile opens into its page and the page goes home into its tile. It takes about a third of a second, can turn round halfway, and stays still if your phone is set to remove animations.
+- Buttons answer your finger: they give way and go a shade deeper, also on a quick tap.
 
 ### New to Mandarin
 - Huhu welcomes you with one question, in the language you pick, and two minutes later you can say hello. Six small lessons follow: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They need no microphone.

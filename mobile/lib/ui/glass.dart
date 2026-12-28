@@ -366,6 +366,9 @@ class Press extends StatefulWidget {
   /// v14: an ink ripple from the finger (the prototype's .ink), clipped to this corner radius; null = none
   final double? ripple;
   final Color? rippleColor;
+
+  /// a row of a list (it has no paper of its own): held, its whole width darkens a little
+  final bool wash;
   const Press({
     super.key,
     required this.child,
@@ -378,13 +381,15 @@ class Press extends StatefulWidget {
     this.behavior = HitTestBehavior.opaque,
     this.ripple,
     this.rippleColor,
+    this.wash = false,
   });
   @override
   State<Press> createState() => _PressState();
 }
 
 class _PressState extends State<Press> with TickerProviderStateMixin {
-  late final AnimationController _s = AnimationController.unbounded(vsync: this, value: 1);
+  // 0 = at rest, 1 = held: it gives way to [scale] and its own colours go a shade deeper (28 Dec 2026)
+  late final AnimationController _s = AnimationController.unbounded(vsync: this, value: 0);
   AnimationController? _rp;
   Offset _rpAt = Offset.zero;
 
@@ -396,7 +401,7 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
     final rb = context.findRenderObject();
     if (rb is RenderBox && rb.hasSize && rb.attached) TapOrigin.note(rb.localToGlobal(Offset.zero) & rb.size);
     if (_calm) return setState(() => _held = true);
-    springTo(_s, widget.scale, Spr.pin);
+    springTo(_s, 1, Spr.pin, eps: .01);
     if (widget.ripple != null && d != null) {
       _rpAt = d.localPosition;
       final created = _rp == null;
@@ -419,8 +424,11 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
 
   void _up() {
     if (_held) setState(() => _held = false);
-    if (_s.value == 1 && !_s.isAnimating) return;
-    springTo(_s, 1, Spr.pout, calm: _calm, eps: .0004);
+    if (_s.value == 0 && !_s.isAnimating) return;
+    // a quick tap is over before the button had gone down (in a list both come in one frame): it still dips once, by a
+    // push on the spring that brings it back
+    final t = _s.value;
+    springTo(_s, 0, Spr.pout, v: t < .6 ? 36 * (1 - t) : 0, calm: _calm, eps: .01);
   }
 
   @override
@@ -452,12 +460,17 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
     }
     // the spring repaints only this piece, not the whole screen around it
     Widget w = RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _s,
-        child: inner,
-        // audit 14 Dec (C4): always the same wrapper. Swapping `child` for `Transform.scale(child)` at touch-down threw
-        // the child away and built it again, a dropped frame just as the finger lands. A scale of 1 paints no layer.
-        builder: (c, child) => Transform.scale(scale: _s.value, child: child),
+      child: _Dip(
+        t: _s,
+        ink: InheritedModel.inheritFrom<Th>(context, aspect: ThAspect.theme)?.p.dark ?? false ? const Color(0xFFFFFFFF) : const Color(0xFF2A1410),
+        wash: widget.wash,
+        child: AnimatedBuilder(
+          animation: _s,
+          child: inner,
+          // audit 14 Dec (C4): always the same wrapper. Swapping `child` for `Transform.scale(child)` at touch-down threw
+          // the child away and built it again, a dropped frame just as the finger lands. A scale of 1 paints no layer.
+          builder: (c, child) => Transform.scale(scale: 1 + (widget.scale - 1) * _s.value, child: child),
+        ),
       ),
     );
     if (_calm) w = Opacity(opacity: _held ? .65 : 1, child: w);
@@ -484,6 +497,66 @@ class _PressState extends State<Press> with TickerProviderStateMixin {
     );
     // round 8: a button smaller than 48 dp reaches 48 dp for the finger and for TalkBack, with no change to layout
     return on ? _Reach48(child: sem) : sem;
+  }
+}
+
+/// a held button's colours a shade deeper: only its own pixels (so its shape needs no telling), or with [wash] the whole
+/// width of a row under its words. At rest it paints nothing of its own and makes no layer
+class _Dip extends SingleChildRenderObjectWidget {
+  final Animation<double> t;
+  final Color ink;
+  final bool wash;
+  const _Dip({required this.t, required this.ink, required this.wash, required super.child});
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderDip(t, ink, wash);
+  @override
+  void updateRenderObject(BuildContext context, _RenderDip r) => r
+    ..ink = ink
+    ..wash = wash;
+}
+
+class _RenderDip extends RenderProxyBox {
+  final Animation<double> t;
+  Color ink;
+  bool wash;
+  _RenderDip(this.t, this.ink, this.wash);
+
+  double _shown = 0;
+  void _on() {
+    final v = _level;
+    if (v == _shown) return;
+    if ((v > 0) != (_shown > 0)) markNeedsCompositingBitsUpdate();
+    _shown = v;
+    markNeedsPaint();
+  }
+
+  double get _level => (t.value.clamp(0.0, 1.0) * 20).round() / 20;
+
+  @override
+  bool get alwaysNeedsCompositing => _shown > 0 && !wash;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _shown = _level;
+    t.addListener(_on);
+  }
+
+  @override
+  void detach() {
+    t.removeListener(_on);
+    super.detach();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (_shown <= 0) return super.paint(context, offset);
+    final c = ink.withValues(alpha: .06 * _shown);
+    if (wash) {
+      context.canvas.drawRect(offset & size, Paint()..color = c);
+      return super.paint(context, offset);
+    }
+    context.pushColorFilter(offset, ColorFilter.mode(c, BlendMode.srcATop), super.paint);
   }
 }
 

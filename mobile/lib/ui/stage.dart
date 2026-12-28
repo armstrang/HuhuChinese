@@ -12,7 +12,8 @@
 ///   and a paint alpha ([_Look]: no offscreen layer), so it fits 16.7 ms at 60 Hz and 8.3 ms at 120 Hz. The clocks
 ///   inside the moving screens are held ([TickerMode]), so counters and rings start from the look of their picture
 ///   when the motion ends. Each move starts after the frame that builds and pictures its screens.
-/// - Tab screens cross-fade from their pictures (old out, new in, overlapping, 12 dp drift). Drag from the left edge
+/// - Tab screens pass over a landscape that stands still (28 Dec 2026, land.dart): the new one comes in behind a wave of
+///   land, the old one drifts away under it. The Soul Sea opens as a round shore out of its seal and drains into it. Drag from the left edge
 ///   (≤ 30 dp) to close a page: it follows the finger to the right; past 110 dp or faster than 750 dp/s it slides away
 ///   with the finger's speed, otherwise it springs back. Every move can be turned round half-way from where it is.
 library;
@@ -26,7 +27,9 @@ import 'package:flutter/rendering.dart';
 import '../app/app.dart';
 import '../app/haptics.dart';
 import 'frame_meter.dart';
+import 'flight.dart' show SealFlight;
 import 'glass.dart';
+import 'land.dart';
 import 'motion.dart';
 import 'peek.dart';
 import 'sky.dart';
@@ -85,7 +88,7 @@ class _NoPagerState extends State<NoPager> {
   );
 }
 
-enum _Kind { none, fade, slide, rise, sink, zoom, unzoom, edgeOut }
+enum _Kind { none, fade, slide, shore, drain, rise, sink, zoom, unzoom, edgeOut }
 
 /// v14 · sutra: on while anything on the stage (or a sheet over it) moves: the screens and the painting are drawn
 /// from pictures then
@@ -127,6 +130,35 @@ ui.Image? skyGround(BuildContext context, Size size, double mode, {bool bare = f
   }
 }
 
+/// [size] scaled by [sc] around [c]
+Rect _about(Offset c, Size size, double sc) =>
+    Rect.fromLTRB(c.dx * (1 - sc), c.dy * (1 - sc), c.dx + (size.width - c.dx) * sc, c.dy + (size.height - c.dy) * sc);
+
+/// a page growing out of the button at [r]: first the button itself opens, then the page is seen in it
+void growLook(MoveLook top, MoveLook low, Rect r, Size size, double k) {
+  final c = growRect(r, Offset.zero & size, k), seeded = top.seed != null;
+  final h = c.width * size.height / size.width;
+  top.set(
+    dst: Rect.fromLTWH(c.left, c.top + (1 - k) * 10, c.width, h),
+    groundDst: Rect.fromLTWH(c.left, c.top, c.width, h),
+    clip: RRect.fromRectAndRadius(c, Radius.circular(lerpD(math.min(24.0, r.shortestSide / 2), 0, ss(.5, 1, k)))),
+    // (the button's own picture stands in the box at both ends, so nothing is seen twice when it lands)
+    alpha: seeded ? 1 : ss(0, .2, k),
+    seedAlpha: 1 - ss(.05, .26, k),
+    inner: seeded ? ss(.1, .36, k) : 1,
+  );
+  // the screen under it leans a little towards the button and dims
+  low.set(dst: _about(r.center, size, 1 + .04 * k), dim: .18 * k);
+}
+
+/// a page with no button behind it comes up like the ground does, its edge a wave that lies flat as it lands
+void riseLook(MoveLook top, MoveLook low, Size size, double k, (Color, Color) inks) {
+  final y = (1 - k) * (size.height + 24);
+  final (edge, bands) = landRise(size, y, inks, swell: landSwell(k));
+  top.set(edge: edge, bands: bands, dst: (Offset.zero & size).shift(Offset(0, y)));
+  low.set(dst: (Offset.zero & size).shift(Offset(0, -26 * k)), dim: .18 * k);
+}
+
 class ScreenStage extends StatefulWidget {
   final Widget Function(String s) build;
   final String Function(String s) keyOf;
@@ -142,6 +174,8 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   String? _prev;
   _Kind _kind = _Kind.none;
   int _dir = 1;
+  // a slide turned round on its way: the edge goes back, the screen that was coming lies on top until it is gone
+  bool _rev = false;
   // a swipe between tab screens: the neighbour drawn beside the current one
   String? _nb;
   bool _paging = false;
@@ -156,8 +190,13 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   // an arriving page takes touches once it is nearly in place (85 %): it then stands where a finger lands
   final _topTouch = ValueNotifier<bool>(true);
   // where each open page grew from (the button), and the screen it was opened on
-  final _origins = <String, (Rect, String)>{};
+  final _origins = <String, (Rect, String, ui.Image?)>{};
   Rect? _from;
+  // the picture of the button a closing page goes back into; it goes when the page has landed
+  ui.Image? _going;
+  // the round shore's middle, and where the finger holds an edge (0..1 of the height)
+  Offset _eye = Offset.zero;
+  double _at = .5;
   Size _size = Size.zero;
   // the screens of this move have been pictured (from the frame after the one that built them)
   bool _pictured = false;
@@ -165,6 +204,9 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
 
   bool get _calm => calmOf(context);
   bool get _moving => _kind != _Kind.none || _nb != null || _edging;
+
+  /// between tab screens
+  bool get _tabbing => _kind == _Kind.slide || _kind == _Kind.shore || _kind == _Kind.drain;
 
   bool _isResting() => _kind == _Kind.none && !_edging;
 
@@ -190,6 +232,10 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   void dispose() {
     if (identical(SealHop.resting, _isResting)) SealHop.resting = () => true;
     _shot?.dispose();
+    _going?.dispose();
+    for (final o in _origins.values) {
+      o.$3?.dispose();
+    }
     app.removeListener(_onApp);
     sheetHold.removeListener(_snapSync);
     _t.dispose();
@@ -209,7 +255,7 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     final gen = ++_gen;
     if (!stagePrepare) {
       _pictured = true;
-      if (_kind == _Kind.slide) sky.m.jump(SkyCtl.modeOf(_cur));
+      if (_tabbing) sky.m.jump(SkyCtl.modeOf(_cur));
       _snapSync();
       start();
       return;
@@ -221,7 +267,7 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       _pictured = true;
       // between tab screens each picture carries its own painting: the painting behind takes the new one's mode now
       // (under the pictures), not frozen in the old one until the end
-      if (_kind == _Kind.slide) sky.m.jump(SkyCtl.modeOf(_cur));
+      if (_tabbing) sky.m.jump(SkyCtl.modeOf(_cur));
       _snapSync();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && gen == _gen && _moving) start();
@@ -237,8 +283,9 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     if (!_t.isAnimating) return;
     final v = _t.value;
     final done = switch (_kind) {
-      _Kind.sink || _Kind.edgeOut || _Kind.unzoom => v <= 0,
-      _Kind.zoom || _Kind.rise || _Kind.slide => v >= 1,
+      _Kind.sink || _Kind.edgeOut || _Kind.unzoom || _Kind.drain => v <= 0,
+      _Kind.slide => _rev ? v <= 0 : v >= 1,
+      _Kind.zoom || _Kind.rise || _Kind.shore => v >= 1,
       _ => false,
     };
     if (!done) return;
@@ -270,6 +317,38 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     } catch (_) {
       _shot = null;
     }
+  }
+
+  /// the button a page grows out of, as it looks now: a small picture of its own (a weak phone goes without)
+  ui.Image? _seedOf(String s, Rect r) {
+    if (app.lowRam || !stagePrepare) return null;
+    final rb = _keys[widget.keyOf(s)]?.currentContext?.findRenderObject();
+    if (rb is! RenderRepaintBoundary || !rb.attached || !rb.hasSize) return null;
+    ui.Image? all;
+    try {
+      final dpr = MediaQuery.devicePixelRatioOf(context);
+      all = rb.toImageSync(pixelRatio: dpr);
+      final rec = ui.PictureRecorder(), w = (r.width * dpr).round(), h = (r.height * dpr).round();
+      Canvas(rec).drawImage(all, Offset(-r.left * dpr, -r.top * dpr), Paint());
+      final pic = rec.endRecording(), img = pic.toImageSync(w, h);
+      pic.dispose();
+      return img;
+    } catch (_) {
+      return null;
+    } finally {
+      all?.dispose();
+    }
+  }
+
+  void _forget(String s) {
+    final o = _origins.remove(s);
+    if (o?.$3 != null && !identical(_top.seed, o!.$3)) o.$3!.dispose();
+  }
+
+  /// the middle of the Soul Sea's seal in the tab bar
+  Offset _sealAt() {
+    final b = SealFlight.seal.currentContext?.findRenderObject();
+    return b is RenderBox && b.attached && b.hasSize ? b.localToGlobal(b.size.center(Offset.zero)) : Offset(_size.width * .86, _size.height - 48);
   }
 
   /// the swipe is over (sprung back, let go on the spot it began, or the screen changed under the finger): one screen
@@ -304,6 +383,9 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     }
     _shot?.dispose();
     _shot = null;
+    _top.seed = null;
+    _going?.dispose();
+    _going = null;
     blurLive.value = true;
     if (!mounted) return;
     setState(() {
@@ -331,6 +413,7 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     if (s == _cur || !mounted) return;
     final from = _cur;
     final a = rootIndex(from), b = rootIndex(s);
+    final press = TapOrigin.peek();
     final tap = _origin(TapOrigin.take()); // used once: a later change of screen never grows out of it
     FrameMeter.mark('$from→$s');
     // a move that is still running turns round where it is (Apple: every motion can be interrupted)
@@ -356,17 +439,46 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       _t.value = 0;
       springTo(_t, 1, Spr.calm, calm: true);
     } else if (a >= 0 && b >= 0 && a != b) {
-      // tab screens: a cross-fade of their pictures, started once the new one is built
-      _kind = _Kind.slide;
-      _dir = b > a ? 1 : -1;
-      _t.stop();
-      _t.value = 0;
-      _startAfterFrame(s, _Kind.slide, 1.02, Spr.tab, v: 1.5);
+      final sea = b == 3, leaves = a == 3;
+      if (sea || leaves) {
+        // the Soul Sea: a round shore out of its seal (or of the orb that was tapped), and back into the seal
+        final back = sea ? turned([_Kind.drain]) : turned([_Kind.shore]);
+        if (leaves) _takeShot(from);
+        _kind = sea ? _Kind.shore : _Kind.drain;
+        if (!back) _eye = sea ? press ?? _sealAt() : _sealAt();
+        // (the two places change their screens: new pictures)
+        if (back) stageSnap.clear();
+        final to = sea ? 1.05 : -.05, spr = sea ? Spr.shore : Spr.drain;
+        if (back) {
+          _t.value = wasT.clamp(0.0, 1.0);
+          springTo(_t, to, spr, v: wasV, eps: .003);
+        } else {
+          _t.stop();
+          _t.value = sea ? 0 : 1;
+          _startAfterFrame(s, _kind, to, spr, v: sea ? 1 : -1);
+        }
+      } else {
+        // the others: the new one comes in behind a wave of land from its own side
+        final back = turned([_Kind.slide]);
+        _kind = _Kind.slide;
+        _t.stop();
+        if (back) {
+          _rev = !_rev;
+          _t.value = wasT.clamp(0.0, 1.0);
+          springTo(_t, _rev ? -.05 : 1.05, Spr.tab, v: wasV, eps: .003);
+        } else {
+          _rev = false;
+          _dir = b > a ? 1 : -1;
+          _at = press == null || _size.isEmpty ? .8 : (press.dy / _size.height).clamp(0.0, 1.0);
+          _t.value = 0;
+          _startAfterFrame(s, _Kind.slide, 1.05, Spr.tab, v: 1.2);
+        }
+      }
     } else if (_edging) {
       // let go from the edge: the page slides on to the right with the finger's speed
       _takeShot(from);
       _kind = _Kind.edgeOut;
-      _origins.remove(from);
+      _forget(from);
       springTo(_t, -.06, Spr.sink, v: _edgeV, eps: .003);
     } else if (b < 0 && (a >= 0 || app.cameFrom[from] != s)) {
       // (a page opened from a page opens too; going back to the page it came from closes)
@@ -374,15 +486,20 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       final o = back && wasK == _Kind.unzoom ? _from : tap;
       _from = o;
       _kind = o != null ? _Kind.zoom : _Kind.rise;
-      if (o != null) _origins[s] = (o, from);
+      if (o != null) {
+        final seed = back ? _top.seed : _seedOf(from, o);
+        if (identical(seed, _going)) _going = null;
+        if (!identical(_origins[s]?.$3, seed)) _origins[s]?.$3?.dispose();
+        _origins[s] = (o, from, seed);
+      }
       if (back) {
         // caught while closing: it opens again from where it is, with its speed
         _t.value = wasT.clamp(0.0, 1.0);
-        springTo(_t, 1.015, Spr.rise, v: wasV, eps: .003);
+        springTo(_t, 1.04, Spr.rise, v: wasV, eps: .003);
       } else {
         _t.stop();
         _t.value = 0;
-        _startAfterFrame(s, _kind, 1.015, Spr.rise, v: 1.6);
+        _startAfterFrame(s, _kind, 1.04, Spr.rise, v: 1.3);
       }
       Hx.open();
     } else if (a < 0) {
@@ -392,6 +509,8 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       final og = _origins.remove(from);
       final o = back ? (wasK == _Kind.zoom ? _from : null) : (og != null && og.$2 == s ? og.$1 : null);
       _from = o;
+      if (!identical(_going, og?.$3)) _going?.dispose();
+      _going = og?.$3;
       _kind = o != null ? _Kind.unzoom : _Kind.sink;
       if (back) {
         _t.value = wasT.clamp(0.0, 1.0);
@@ -417,10 +536,13 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     _edgeOk = false; // (a finger still on the edge holds nothing any more)
     _edgeV = 0;
     blurLive.value = _kind == _Kind.none;
-    // a page's picture stands on its painting (a tab screen's picture is drawn over the painting itself)
-    if (_kind == _Kind.slide) {
-      _low.ground = skyGround(context, _size, SkyCtl.modeOf(from), bare: SkyCtl.bareOf(from));
-      _top.ground = skyGround(context, _size, SkyCtl.modeOf(s), bare: SkyCtl.bareOf(s));
+    // every picture stands on its own painting
+    if (_tabbing) {
+      // (the sea that drains is on top, the screen it leaves under it)
+      final off = _kind == _Kind.drain || _kind == _Kind.slide && _rev;
+      final over = off ? from : s, under = off ? s : from;
+      _low.ground = skyGround(context, _size, SkyCtl.modeOf(under), bare: SkyCtl.bareOf(under));
+      _top.ground = skyGround(context, _size, SkyCtl.modeOf(over), bare: SkyCtl.bareOf(over));
     } else {
       _low.ground = null;
       // the page that moves: the one opening, or the one leaving
@@ -429,6 +551,8 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
           ? skyGround(context, _size, 1, bare: SkyCtl.bareOf(page))
           : null;
     }
+    _top.fill = Th.themeOf(context).p.cardC.withValues(alpha: 1);
+    _top.seed = switch (_kind) { _Kind.zoom => _origins[s]?.$3, _Kind.unzoom => _going, _ => null };
     setState(() {});
     _snapSync();
     _apply();
@@ -444,65 +568,62 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     }
   }
 
+  /// how far a tab screen drifts while the edge passes (the same for both, so a move can turn round anywhere)
+  static const _drift = .34;
+
   void _applyLook() {
     final size = _size;
     if (size.isEmpty) return;
-    final full = Offset.zero & size;
+    final full = Offset.zero & size, w = size.width;
     final k = _t.value.clamp(0.0, 1.0);
+    final inks = landInks(Th.themeOf(context).p, app.bctMode);
     if (_nb != null && _kind == _Kind.none) {
-      final x = _drag.value * size.width;
-      final dir = rootIndex(_nb!) > rootIndex(_cur) ? 1 : -1;
-      _top.set(dst: full.shift(Offset(x, 0)));
-      _low.set(dst: full.shift(Offset(x + dir * size.width, 0)));
+      // the neighbour lies under the screen of the moment; the edge between them is where the finger pulled it
+      final x = _drag.value.clamp(-1.0, 1.0), at = x.abs(), next = x < 0;
+      final (edge, bands) = landBetween(size, next ? w * (1 - at) : w * at, inks, right: !next, swell: landSwell(at), pull: x.sign, at: _at);
+      _top.set(edge: edge, bands: bands, dst: full.shift(Offset(x * w * .3, 0)), groundDst: full, dim: 0);
+      _low.set(dst: full.shift(Offset(-x.sign * (1 - at) * w, 0)), groundDst: full);
       return;
     }
     switch (_kind) {
       case _Kind.zoom || _Kind.unzoom:
-        final r = _from ?? full;
-        final c = Rect.lerp(r, full, k)!;
-        final rad = lerpD(math.min(24.0, r.shortestSide / 2), 0, k);
-        // the page fills the box's width; it shows while the box is still small, so it is seen coming out of the
-        // button (and going back into it)
-        _top.set(
-          dst: Rect.fromLTWH(c.left, c.top, c.width, c.width * size.height / size.width),
-          clip: RRect.fromRectAndRadius(c, Radius.circular(rad)),
-          alpha: ss(0, .2, k),
-        );
-        // the screen under it leans a little towards the button and dims
-        final f = r.center, sc = 1 + .03 * k;
-        _low.set(
-          dst: Rect.fromLTRB(f.dx * (1 - sc), f.dy * (1 - sc), f.dx + (size.width - f.dx) * sc, f.dy + (size.height - f.dy) * sc),
-          dim: .18 * k,
-        );
+        growLook(_top, _low, _from ?? full, size, k);
       case _Kind.rise || _Kind.sink:
-        final y = (1 - k) * (size.height + 24);
-        final pr = 20 * (1 - k);
-        final d = full.shift(Offset(0, y));
-        _top.set(
-          dst: d,
-          clip: RRect.fromRectAndCorners(d, topLeft: Radius.circular(pr), topRight: Radius.circular(pr)),
-        );
-        _low.set(dim: .18 * k);
-      case _Kind.edgeOut:
-        final d = full.shift(Offset((1 - k) * size.width, 0));
-        _top.set(dst: d, clip: RRect.fromRectAndRadius(d, Radius.zero));
-        _low.set(dim: .18 * k);
+        riseLook(_top, _low, size, k, inks);
       case _Kind.slide:
-        _low.set(alpha: 1 - ss(0, .55, k), dst: full.shift(Offset(-_dir * 12 * k, 0)));
-        _top.set(alpha: ss(.12, .7, k), dst: full.shift(Offset(_dir * 12 * (1 - k), 0)));
+        // it comes from its own side: everything behind the edge is the new screen
+        final (edge, bands) = landBetween(size, _dir > 0 ? w * (1 - k) : w * k, inks, right: _dir > 0, swell: landSwell(k), pull: -_dir * 1.0, at: _at);
+        _top.set(edge: edge, bands: bands, dst: full.shift(Offset(_dir * w * _drift * (1 - k), 0)), groundDst: full);
+        _low.set(dst: full.shift(Offset(-_dir * w * _drift * k, 0)), groundDst: full);
+      case _Kind.shore || _Kind.drain:
+        final (edge, bands) = landRound(_eye, lerpD(16, landReach(_eye, size), k), inks, swell: landSwell(k));
+        _top.set(edge: k <= 0 ? Path() : edge, bands: k <= 0 ? const [] : bands, dst: _about(_eye, size, .94 + .06 * k), groundDst: full);
+        _low.set(dst: _about(_eye, size, 1 + .05 * k), groundDst: full, dim: .14 * k);
+      case _Kind.edgeOut:
+        _held(size, k, inks);
       case _Kind.fade:
         _low.reset();
         _top.set(alpha: k);
       case _Kind.none:
         if (_edging) {
-          final d = full.shift(Offset((1 - k) * size.width, 0));
-          _top.set(dst: d, clip: RRect.fromRectAndRadius(d, Radius.zero));
-          _low.set(dim: .18 * k);
+          _held(size, k, inks);
+        } else if (_drag.value != 0) {
+          // past the first or the last screen: it gives a little, like a skin, and nothing shows behind it
+          final more = _drag.value.abs() * w * .26;
+          _top.set(dst: Rect.fromLTWH(_drag.value > 0 ? 0 : -more, 0, w + more, size.height), stretch: true);
         } else {
           _top.reset();
           _low.reset();
         }
     }
+  }
+
+  /// a page held by its left edge: it goes with the finger, land behind it, and the screen under it comes in from the left
+  void _held(Size size, double k, (Color, Color) inks) {
+    final full = Offset.zero & size, w = size.width;
+    final (edge, bands) = landBetween(size, (1 - k) * w, inks, right: true, swell: landSwell(k), pull: 1, at: _at);
+    _top.set(edge: edge, bands: bands, dst: full.shift(Offset((1 - k) * w, 0)), groundDst: full);
+    _low.set(dst: full.shift(Offset(-w * .24 * k, 0)), groundDst: full, dim: .16 * k);
   }
 
   // ---------------------------------------------------------------- the pager
@@ -527,6 +648,7 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       x = _drag.value + d.delta.dx / w * .35;
       x = x.clamp(-.18, .18);
     }
+    _at = (d.localPosition.dy / (context.size?.height ?? 800)).clamp(0.0, 1.0);
     _drag.value = x.clamp(-1.0, 1.0);
     final n = x < 0 ? i + 1 : i - 1;
     final nb = n >= 0 && n < roots.length ? roots[n] : null;
@@ -606,6 +728,7 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
   void _eUpdate(DragUpdateDetails d) {
     if (!_edgeOk) return;
     final w = context.size?.width ?? 400;
+    _at = (d.localPosition.dy / (context.size?.height ?? 800)).clamp(0.0, 1.0);
     _t.value = (_t.value - d.delta.dx / (w * .9)).clamp(0.0, 1.0);
   }
 
@@ -702,7 +825,11 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     if (_nb != null && _kind == _Kind.none) {
       low = _nb;
       top = _page(_cur);
-    } else if (_kind == _Kind.slide && _prev != null) {
+    } else if (_kind == _Kind.slide && _rev && _prev != null) {
+      low = _cur;
+      top = _page(_prev!);
+      topTouch = false;
+    } else if ((_kind == _Kind.slide || _kind == _Kind.shore) && _prev != null) {
       low = _prev;
       top = _page(_cur);
       lowTouch = false;
@@ -710,7 +837,7 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       low = _prev;
       top = _page(_cur);
       lowTouch = false;
-    } else if ((_kind == _Kind.sink || _kind == _Kind.unzoom || _kind == _Kind.edgeOut) && _prev != null) {
+    } else if ((_kind == _Kind.sink || _kind == _Kind.unzoom || _kind == _Kind.edgeOut || _kind == _Kind.drain) && _prev != null) {
       // a closing page is only a picture: touches go to the screen under it
       low = _cur;
       final shot = _shot;
@@ -848,7 +975,7 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
     _top.ground = skyGround(context, size, sky.m.value, bare: sky.bare.value);
     _t.stop();
     _t.value = _open ? 0 : 1;
-    final to = _open ? 1.015 : (_from != null ? -.04 : -.06);
+    final to = _open ? 1.04 : (_from != null ? -.04 : -.06);
     final spr = _open ? Spr.rise : (_from != null ? Spr.sink : Spr.fall);
     // frame 1 builds the new view (unseen: it opens from nothing, or lies under the old picture); after it, blur
     // rests and the views are pictured (frame 2); after that the move starts
@@ -858,7 +985,7 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
         if (mounted && _moving && gen == _gen) _hold(true);
       });
       _snap.allowSnapshotting = true;
-      springTo(_t, to, spr, v: _open ? 1.6 : -.4, eps: .003);
+      springTo(_t, to, spr, v: _open ? 1.3 : -.4, eps: .003);
       _apply();
       _open ? Hx.open() : Hx.close();
       return;
@@ -869,7 +996,7 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
       _snap.allowSnapshotting = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || !_moving || gen != _gen || _t.isAnimating) return;
-        springTo(_t, to, spr, v: _open ? 1.6 : -.4, eps: .003);
+        springTo(_t, to, spr, v: _open ? 1.3 : -.4, eps: .003);
       });
       WidgetsBinding.instance.ensureVisualUpdate();
     });
@@ -894,7 +1021,6 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
     _touch.value = !_moving || !_open || _t.value >= .85;
     if (!_moving || _size.isEmpty) return;
     final size = _size;
-    final full = Offset.zero & size;
     final k = _t.value.clamp(0.0, 1.0);
     final r = _from;
     if (_t.isAnimating && (_open ? _t.value >= 1 : _t.value <= 0)) {
@@ -903,26 +1029,9 @@ class _ZoomSwapState extends State<ZoomSwap> with SingleTickerProviderStateMixin
       return;
     }
     if (r != null) {
-      final c = Rect.lerp(r, full, k)!;
-      final rad = lerpD(math.min(24.0, r.shortestSide / 2), 0, k);
-      _top.set(
-        dst: Rect.fromLTWH(c.left, c.top, c.width, c.width * size.height / size.width),
-        clip: RRect.fromRectAndRadius(c, Radius.circular(rad)),
-        alpha: ss(0, .2, k),
-      );
-      final f = r.center, sc = 1 + .03 * k;
-      _low.set(
-        dst: Rect.fromLTRB(f.dx * (1 - sc), f.dy * (1 - sc), f.dx + (size.width - f.dx) * sc, f.dy + (size.height - f.dy) * sc),
-        dim: .18 * k,
-      );
+      growLook(_top, _low, r, size, k);
     } else {
-      final d = full.shift(Offset(0, (1 - k) * (size.height + 24)));
-      final pr = 20 * (1 - k);
-      _top.set(
-        dst: d,
-        clip: RRect.fromRectAndCorners(d, topLeft: Radius.circular(pr), topRight: Radius.circular(pr)),
-      );
-      _low.set(dim: .18 * k);
+      riseLook(_top, _low, size, k, landInks(Th.themeOf(context).p, app.bctMode));
     }
   }
 

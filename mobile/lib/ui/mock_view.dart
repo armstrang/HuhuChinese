@@ -50,6 +50,7 @@ class _MockIntro extends StatelessWidget {
       return Press(
         onTap: () => app.runner.mockSection(k),
         scale: .985,
+        wash: true,
         selected: on,
         label: '$name, $sub',
         child: Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 14), child: c),

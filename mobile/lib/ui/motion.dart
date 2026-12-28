@@ -57,6 +57,10 @@ class Spr {
   /// 60 Hz over its ~970 dp way)
   static const fall = Spr(.56, 1);
 
+  /// the round shore of the Soul Sea: out of its seal, and back into it
+  static const shore = Spr(.5, 1);
+  static const drain = Spr(.44, 1);
+
   /// a calm, critically damped move
   static const soft = Spr(.5, 1);
 
@@ -265,6 +269,9 @@ class TapOrigin {
 
   /// the rect of a press in the last moment (a tap that led to a new screen)
   static Rect? fresh() => rect != null && DateTime.now().millisecondsSinceEpoch - at < 1200 ? rect : null;
+
+  /// where the last press was, fresh or not used yet, without using it up
+  static Offset? peek() => fresh()?.center;
 
   /// the press that led to this change of screen, used once (a later change of screen never grows out of it)
   static Rect? take() {
@@ -549,40 +556,112 @@ class MoveLook extends SnapshotPainter {
   double alpha = 1, dim = 0;
   ui.Image? ground;
 
-  bool get plain => dst == null && clip == null && alpha >= 1 && dim <= 0;
+  /// land.dart: the edge a page arrives (or leaves) behind, in place of [clip], and the bands of land along it
+  Path? edge;
+  List<(Path, Color)> bands = const [];
 
-  void set({Rect? dst, RRect? clip, double alpha = 1, double dim = 0}) {
-    if (dst == this.dst && clip == this.clip && alpha == this.alpha && dim == this.dim) return;
+  /// where the ground is drawn when it does not go with the page (the painting stands still while the pages pass over it)
+  Rect? groundDst;
+
+  /// a box growing out of a button: the button as it looked ([seed]) stands in it first ([seedAlpha]), the
+  /// page comes up inside a moment later ([inner])
+  ui.Image? seed;
+  double seedAlpha = 0, inner = 1;
+
+  /// the paper the box is made of, until the page is seen in it
+  Color? fill;
+
+  /// the first or the last screen pulled past its end: it stretches, drawn as it is (nothing else moves then)
+  bool stretch = false;
+
+  bool get plain => dst == null && clip == null && edge == null && alpha >= 1 && dim <= 0;
+
+  void set({
+    Rect? dst,
+    RRect? clip,
+    double alpha = 1,
+    double dim = 0,
+    Path? edge,
+    List<(Path, Color)> bands = const [],
+    Rect? groundDst,
+    double seedAlpha = 0,
+    double inner = 1,
+    bool stretch = false,
+  }) {
+    this.stretch = stretch;
+    if (dst == this.dst &&
+        clip == this.clip &&
+        alpha == this.alpha &&
+        dim == this.dim &&
+        edge == null &&
+        this.edge == null &&
+        groundDst == this.groundDst &&
+        seedAlpha == this.seedAlpha &&
+        inner == this.inner) {
+      return;
+    }
     this.dst = dst;
     this.clip = clip;
     this.alpha = alpha;
     this.dim = dim;
+    this.edge = edge;
+    this.bands = bands;
+    this.groundDst = groundDst;
+    this.seedAlpha = seedAlpha;
+    this.inner = inner;
     notifyListeners();
   }
 
   void reset() {
     ground = null;
+    seed = null;
+    fill = null;
     set();
+  }
+
+  void _bands(Canvas c, Offset o) {
+    for (final (p, ink) in bands) {
+      c.drawPath(o == Offset.zero ? p : p.shift(o), Paint()..color = ink);
+    }
   }
 
   void draw(Canvas c, Offset o, Size size, ui.Image img, Size src) {
     final d = (dst ?? Offset.zero & size).shift(o);
-    final cl = clip?.shift(o);
+    final cl = clip?.shift(o), e = edge;
     final a = alpha.clamp(0.0, 1.0);
     if (a > .002) {
-      if (cl != null) {
+      if (e != null) {
+        // (nothing of a band is drawn off the stage)
+        c.save();
+        c.clipRect(o & size);
+        _bands(c, o);
+        c.clipPath(o == Offset.zero ? e : e.shift(o));
+      } else if (cl != null) {
         c.save();
         c.clipRRect(cl);
       }
-      final paint = Paint()
+      Paint ink(double a) => Paint()
         ..filterQuality = FilterQuality.low
         ..color = Color.fromRGBO(255, 255, 255, a);
-      final g = ground;
-      if (g != null) {
-        c.drawImageRect(g, Offset.zero & Size(g.width.toDouble(), g.height.toDouble()), d, paint);
+      final g = ground, f = fill, n = a * inner.clamp(0.0, 1.0);
+      if (f != null && cl != null && inner < 1) c.drawRRect(cl, Paint()..color = f);
+      if (n > .002) {
+        if (g != null) {
+          c.drawImageRect(g, Offset.zero & Size(g.width.toDouble(), g.height.toDouble()), groundDst?.shift(o) ?? d, ink(n));
+        }
+        c.drawImageRect(img, Offset.zero & src, d, ink(n));
       }
-      c.drawImageRect(img, Offset.zero & src, d, paint);
-      if (cl != null) c.restore();
+      final sd = seed;
+      if (sd != null && cl != null && seedAlpha > .002) {
+        // the button keeps its proportions at the top of the box, where the page's title will be
+        c.drawImageRect(
+          sd,
+          Offset.zero & Size(sd.width.toDouble(), sd.height.toDouble()),
+          Rect.fromLTWH(cl.left, cl.top, cl.width, cl.width * sd.height / sd.width),
+          ink(a * seedAlpha.clamp(0.0, 1.0)),
+        );
+      }
+      if (e != null || cl != null) c.restore();
     }
     if (dim > .002) c.drawRect(o & size, Paint()..color = Color.fromRGBO(0, 0, 0, dim));
   }
@@ -596,7 +675,35 @@ class MoveLook extends SnapshotPainter {
     // the live view (at rest, and in the frame or two before its picture is taken): it can be moved and faded; a view
     // that is scaled or rounded is not drawn live (it is unseen then: opening from nothing, or under a closing page)
     final d = dst;
+    final e = edge;
+    if (e != null) {
+      final c = context.canvas;
+      c.save();
+      c.clipRect(offset & size);
+      _bands(c, offset);
+      final g = ground;
+      if (g != null) {
+        c.clipPath(e.shift(offset));
+        c.drawImageRect(g, Offset.zero & Size(g.width.toDouble(), g.height.toDouble()), (groundDst ?? Offset.zero & size).shift(offset), Paint());
+      }
+      c.restore();
+      context.pushClipPath(true, offset, Offset.zero & size, e, (c, o) {
+        final to = d?.topLeft ?? Offset.zero;
+        to == Offset.zero ? painter(c, o) : c.pushTransform(true, o, Matrix4.translationValues(to.dx, to.dy, 0), painter);
+      });
+      if (dim > .002) context.canvas.drawRect(offset & size, Paint()..color = Color.fromRGBO(0, 0, 0, dim));
+      return;
+    }
     final moved = d != null && (d.width - size.width).abs() < .5 && (d.height - size.height).abs() < .5;
+    if (stretch && d != null) {
+      context.pushTransform(
+        true,
+        offset,
+        Matrix4.translationValues(d.left, d.top, 0)..scaleByDouble(d.width / size.width, d.height / size.height, 1, 1),
+        painter,
+      );
+      return;
+    }
     final rounded = clip != null && (clip!.tlRadiusX > .01 || clip!.trRadiusX > .01 || clip!.blRadiusX > .01);
     if ((d != null && !moved) || rounded) return;
     void draw(PaintingContext c, Offset o) {

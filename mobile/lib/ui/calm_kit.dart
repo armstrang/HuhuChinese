@@ -1369,6 +1369,7 @@ class CalmRow extends StatelessWidget implements RowEdge {
     return Press(
       onTap: onTap,
       scale: .985,
+      wash: true,
       selected: open ?? false,
       label: [title, ?sub, ?end].join(', '),
       child: row,
@@ -1395,6 +1396,7 @@ class PickRow extends StatelessWidget implements RowEdge {
     return Press(
       onTap: onTap,
       scale: .985,
+      wash: true,
       selected: on,
       label: [title, ?sub].join(', '),
       child: CalmRow(

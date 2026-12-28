@@ -376,7 +376,7 @@ class _SetRow extends StatelessWidget {
     );
     return Semantics(
       toggled: on,
-      child: Press(onTap: onTap, scale: .985, label: [title, ?value].join(', '), child: row),
+      child: Press(onTap: onTap, scale: .985, wash: true, label: [title, ?value].join(', '), child: row),
     );
   }
 }
