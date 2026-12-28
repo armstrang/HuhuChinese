@@ -333,7 +333,7 @@ void main() {
       }
     }
     double load(List<double> w) => fsrs.loadOf(w, lm.seqs(), 0);
-    final most = fsrs.fitLoadMost * load(fsrs.w0) + 1e-6;
+    final most = fsrs.fitLoadMost(fsrs.recallOf(lm.seqs(), 0)) * load(fsrs.w0) + 1e-6;
     // what 2.0.9 could have saved: hardly any growth of a memory
     final heavy = List<double>.of(fsrs.w0)
       ..[8] = LM.lb(8)

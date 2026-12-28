@@ -449,8 +449,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `s` were passed. `LM.answer(...)` is the only way answers are recorded. `plan(goal)`, `session()`, `cardDeck()`,
   `quizRound()`, `mockExam()`, `question(d, q)` (look-alike distractors). `optimize()` fits the parameters to the
   learner's reviews (≥100, pulled towards the defaults), at most daily. `modelCheck()` shows predicted vs real recall.
-  A fit may ask for at most 1.5 × the reviews of the defaults (`easeFit` in fsrs.dart, 28 Dec 2026): slips are no forgetting, and a fit that
-  took them for it asked 690 words a day instead of 85. Older heavy numbers are held back at the next fit.
+  A fit never asks for more reviews than the defaults while the learner recalls 90 %, up to 1.5 × at 80 % (`easeFit` in fsrs.dart, 28 Dec
+  2026): slips are no forgetting, and a fit that took them for it asked 690 words a day instead of 85. Older heavy numbers are held back at
+  the next fit. `loadOf`, `recallOf`.
   Mastery bands: 0–6 red, 7–13 yellow, 14–20 green; **solid** = level ≥10 + passed `f` and `s`.
 - **Runs** (`runner.dart`): Cards, Quiz and the session share one `Run` of items. Cards: "Don't know" / "I know it" →
   adaptive quick check → back side; "I was wrong" undoes an unchecked claim. Quiz types `m`, `f`, `s`, `l`, `c`, `p`
