@@ -491,7 +491,7 @@ class _Ground extends StatelessWidget {
       meta: snap.inStage0
           ? f.lessonOf(math.min(snap.stage0Done + 1, SyllabusEngine.stage0Total), SyllabusEngine.stage0Total)
           : end != null
-          ? snap.levelTag
+          ? (snap.level < app.lm.baseLevel() ? 'HSK ${app.lm.baseLevel()}' : snap.levelTag)
           : f.chapterOf(_Home14State._chapterNo(snap), snap.chaptersTotal),
       aside: gs,
       asideLabel: gl,
@@ -652,7 +652,7 @@ class _Tiles extends StatelessWidget {
     // a new learner and large text: the names alone, two by two
     final bare = app.isNewbie() || homeBig(context);
     final subs = [for (final x in t.tileSub) L10.text(x)];
-    final live = app.memo('tileLive', app.tileLive);
+    final live = app.memo('tileLive@${app.level}', app.tileLive);
     return TileGrid(
       short: false,
       label: t.studyL,

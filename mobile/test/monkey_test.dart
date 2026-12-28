@@ -1,6 +1,7 @@
 // A restless thumb (audit 27 Dec 2026): from four starting points it taps whatever can be tapped, goes back, scrolls,
 // types, turns the phone, leaves the app and comes back. No exception, no overflow, never a page with nothing to touch.
-// The walk is seeded, so a failure can be walked again: MONKEY=<seed> flutter test test/monkey_test.dart
+// The walk is seeded, so a failure can be walked again: MONKEY=<seed> flutter test test/monkey_test.dart. GATE=1: a learner
+// with every level open.
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -13,7 +14,7 @@ import 'package:xueci/app/native.dart';
 import 'package:xueci/ui/glass.dart' show Press;
 import 'package:xueci/ui/shell.dart';
 
-import 'screens_test.dart' show bootApp, loadFonts, sample;
+import 'screens_test.dart' show bootApp, clockMin, loadFonts, sample;
 
 const _sizes = [Size(360, 640), Size(412, 892), Size(892, 412), Size(800, 1280)];
 
@@ -41,6 +42,17 @@ String _name(Element e) {
 
   look(e);
   return '${w.runtimeType}:${s ?? '?'}'.replaceAll('\n', ' ');
+}
+
+/// a learner past the gate, with every level open (GATE=1 walks as one)
+Map<String, String> pastGate([int r = 8]) {
+  final at = clockMin - 1440 * 60;
+  final lv = r > 9 ? 9 : r;
+  return {
+    ...sample(strong: true),
+    'xc_onb': '1',
+    'xc_lvl': '{"r":$r,"lv":$lv,"src":"bt","at":$at,"m":1,"pt":[$at],"gate":$at,"gs":$at,"hist":[[6,$at,"test"],[$r,$at,"bt"]]}',
+  };
 }
 
 Future<List<String>> walk(WidgetTester t, int seed, int n) async {
@@ -163,12 +175,17 @@ void main() {
     'bct': {...sample(), 'xc_onb': '1', 'hsk16_ui': '{"sm":"bct"}'},
   };
   for (final s in one != null ? [one] : [for (var i = from; i < from + many; i++) i]) {
-    final name = starts.keys.elementAt(s % 4);
+    final gate = Platform.environment['GATE'] == '1';
+    final name = gate ? 'past the gate' : starts.keys.elementAt(s % 4);
     testWidgets('restless thumb $s, $name', (t) async {
       await t.runAsync(() async {
         rootBundle.clear(); // (a file still being read when the last walk ended would never arrive)
-        await bootApp(starts[name]!, lang: const ['id', 'en', 'th', 'vi'][(s ~/ 4) % 4]);
+        await bootApp(gate ? pastGate(7 + s % 4) : starts[name]!, lang: const ['id', 'en', 'th', 'vi'][(s ~/ 4) % 4]);
         app.deviceCores = 8;
+        if (gate) {
+          expect(app.band, isTrue);
+          app.setLevel(7 + s % 3);
+        }
         await app.ensureGram();
         await app.ensureDailyTalk();
         Native.callTest = (m, a) async => switch (m) { 'voicePlay' || 'speak' => true, _ => null };

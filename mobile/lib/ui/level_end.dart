@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import '../app/app.dart';
 import '../app/syllabus.dart';
 import '../data/words.dart';
+import '../i18n/l10.dart';
 
 typedef LevelEnd = ({String title, String line, double? share, String cta, void Function() go, (String, void Function())? link});
 
@@ -45,6 +46,20 @@ LevelEnd levelEnd() {
   final lv = lm.baseLevel().clamp(1, 6);
   final done = SyllabusEngine.progressFor(app, lv).every((x) => x.mastered);
   final title = done ? m.allDone(lv) : (lv < 6 ? m.up(lv + 1) : m.last);
+  // past the last chapter there are words: how many of the level are held, and how far its breakthrough is
+  final at = lm.baseLevel();
+  if (at > lv) {
+    final s = app.summary(app.by(at)), share = (lm.stage()?.share ?? 0).clamp(0.0, 1.0).toDouble();
+    final open = lm.btOpen() && lm.canTest(), top = lm.isFinal(lm.realm());
+    return (
+      title: open ? m.up(at + 1) : app.flat.wordsOf(s.mature, s.n),
+      line: top ? L10.text(app.t.stTop) : (open ? m.ready : m.strong((share * 100).floor(), at)),
+      share: open ? null : share,
+      cta: open ? m.breakGo : m.strengthen,
+      go: open ? () => app.go('bt') : () => strengthenLevel(at),
+      link: null,
+    );
+  }
   // no realm yet: the placement test opens the next level
   if (lm.realm() < 1) {
     return (
@@ -58,8 +73,7 @@ LevelEnd levelEnd() {
     );
   }
   // nothing above: the words are kept fresh
-  final past = lm.baseLevel() > lv;
-  if ((lm.isFinal(lm.realm()) || past) && !lm.btOpen()) {
+  if (lm.isFinal(lm.realm()) && !lm.btOpen()) {
     return (title: m.passedLv(lv), line: m.passedLvD, share: null, cta: m.strengthen, go: () => strengthenLevel(lm.baseLevel()), link: null);
   }
   if (lm.btOpen()) {

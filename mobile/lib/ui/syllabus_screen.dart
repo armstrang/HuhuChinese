@@ -460,8 +460,13 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
 
   /// the end of a level: how far the breakthrough is, and the one thing to do about it
   Widget _gateCard(int lv) {
-    final m = app.mapc, base = app.lm.baseLevel();
+    final m = app.mapc, real = app.lm.baseLevel(), base = real.clamp(1, 6);
     if (lv > base) return _levelLocked(lv, m.up(lv + 1), meta: 'HSK $lv', other: lv == 6 ? m.last : null);
+    // (the last level's end leads on to the words past it: there are no more chapters)
+    if (lv == 6 && real > 6) {
+      final e = levelEnd();
+      return _ChapterCard(meta: 'HSK $real', title: e.title, line: e.line, share: e.share, go: (e.cta, e.go));
+    }
     if (lv < base) {
       return _ChapterCard(
         meta: 'HSK $lv',

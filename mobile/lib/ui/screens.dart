@@ -181,7 +181,10 @@ void wireSheets() {
     // the gate: its ceremony was not finished (or a v1.x breakthrough to 飞升 opened it)
     final lv = app.lm.lvInfo;
     if (app.band && lv != null && !jsTruthy(lv['gs'])) {
-      startAsk(const Duration(milliseconds: 700), gateShow);
+      startAsk(const Duration(milliseconds: 700), (c) {
+        // (it may have waited behind the rite itself: it is never shown twice)
+        if (!jsTruthy(app.lm.lvInfo?['gs'])) gateShow(c);
+      });
     }
     // first start: Huhu asks one question (Josh, 26 Dec 2026; the tour stays in Settings › Help)
     if (first) {

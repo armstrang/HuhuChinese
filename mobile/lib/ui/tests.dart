@@ -1037,8 +1037,9 @@ class _TribScreenState extends State<TribScreen> {
       title: t.btT,
       say: '${r < 1 ? 0 : app.realmPct(r)}%',
       over: f.ability(l),
-      sub: f.upAt(null),
-      more: CutBar(value: r < 1 ? 0 : app.realmPct(r) / 100, cut: .8, color: cream),
+      // (at the end of the way nothing opens any more)
+      sub: lm.isFinal(r) ? L10.text(r >= 10 ? t.stTop : t.stAll) : f.upAt(null),
+      more: CutBar(value: r < 1 ? 0 : app.realmPct(r) / 100, cut: lm.isFinal(r) ? null : .8, color: cream),
       go: app.dna.strengthen(l),
       onGo: () => strengthenLevel(l),
     );

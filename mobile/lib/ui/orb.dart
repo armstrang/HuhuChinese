@@ -372,6 +372,10 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
     return _feedC[d.id] ??= f(d, el);
   }
 
+  /// every how many lights one may carry its word, so about three stand near the rim at a time
+  int get labelStep => _labelStep[lights] ??= math.max(1, lights.where((l) => l.d != null && l.rec > .8).length ~/ 24);
+  final _labelStep = Expando<int>();
+
   final _labelTp = <String, TextPainter>{};
   TextPainter labelOf(String h, Color ink) => _labelTp.putIfAbsent(
     '$h|${ink.toARGB32()}',
@@ -615,12 +619,17 @@ class _OrbPainter extends CustomPainter {
       if (front && s.widget.labels && l.d != null && i != s.tipI) {
         final far = (Offset(s.px[i], s.py[i]) - Offset(size0.width / 2, size0.height / 2)).distance > s.radius * .44;
         final show = focusC != null ? (hit && dep > .66 && b > .6) : (dep > .88 && b > .84);
-        if (far && show) {
-          final tp = s.labelOf(l.d!.h, p.sky.skyInk);
-          final la = focusC != null ? ((dep - .66) / .2).clamp(0.0, 1.0) : (((dep - .88) / .08).clamp(0.0, 1.0) * .8);
-          c.saveLayer(null, Paint()..color = Colors.white.withValues(alpha: la));
-          tp.paint(c, Offset(s.px[i] + 5, s.py[i] - tp.height / 2));
-          c.restore();
+        // a few: somebody who knows a thousand words had them all written over each other
+        if (far && show && (i * 40503 >> 4) % s.labelStep == 0) {
+          // dark on the pale ball, and only on the ball: white words on it could not be read by night
+          final tp = s.labelOf(l.d!.h, const Color(0xFF4A3216));
+          final end = (Offset(s.px[i] + 5 + tp.width, s.py[i]) - Offset(size0.width / 2, size0.height / 2)).distance;
+          final la = (focusC != null ? ((dep - .66) / .2).clamp(0.0, 1.0) : ((dep - .88) / .08).clamp(0.0, 1.0)) * ((s.radius - end) / 10).clamp(0.0, 1.0);
+          if (la > .02) {
+            c.saveLayer(null, Paint()..color = Colors.white.withValues(alpha: la));
+            tp.paint(c, Offset(s.px[i] + 5, s.py[i] - tp.height / 2));
+            c.restore();
+          }
         }
       }
       if (i == s.tipI) {

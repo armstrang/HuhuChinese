@@ -15,6 +15,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - The word list is redrawn: a line a word with its tones, meaning, sound and strength, and a tap for its sentence, the microphone and writing. The bar at the bottom now stands only on Study, Speak, Tests and the Soul Sea, so every other page has the whole screen.
 - In the grammar book each kind of word has its own colour (nouns, verbs, adjectives, adverbs, numbers, function words) and the pattern is marked. Tap a sentence to see it word by word.
 - The clock and battery signs stay readable over a dark sky.
+- The words on the Soul Sea's orb are few and dark, so they can be read by night too.
 - Buttons answer your finger: they give way and go a shade deeper, also on a quick tap.
 - Inside the pages too: the next question comes from the side with its answers one after another, a tab's content moves the way you tap, and a grammar point, your statistics, Huhu Laoshi's pages and each part of a simulation open out of what you tapped. After a miss, the right answer slides up next to yours. Lesson questions used to change with a cut.
 

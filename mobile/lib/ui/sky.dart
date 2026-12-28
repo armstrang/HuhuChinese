@@ -164,7 +164,8 @@ class SkyPainter extends CustomPainter {
     if (dip > .01 && !low) {
       c.drawCircle(Offset(w * .5, y - 58 + dip * 80), 30, Paint()..color = f.ball.withValues(alpha: math.min(1, dip * 3)));
     }
-    if (gt > .001 && kk < .5) _peaks(c, f, y, w, gt * (1 - kk * 2));
+    // (never behind a question: its words stand where the crescent would be)
+    if (gt > .001 && kk < .5 && !ask) _peaks(c, f, y, w, gt * (1 - kk * 2));
     if (kk < .999) {
       final o = 1 - ss(.35, .6, kk);
       if (o > .01) {
