@@ -194,7 +194,8 @@ None blocks releasing `v2.1.0`:
 - `HomeTop14` keeps a 42 dp visual capsule to protect active golden tests; `_Reach48` provides a 48×48 dp tap target.
 - `背` sync limit: an older v2.0.7 phone syncing via Drive with an updated phone shows `4:背` with the old meaning and
   drops `5:背` — advise users to update every device.
-- Thai and Vietnamese texts still benefit from a native-speaker review.
+- Thai and Vietnamese texts: Josh decided (28 Dec 2026) to treat them as read by native speakers for now, so they do not hold up a
+  release. No review is on record: don't write anywhere public that natives checked them.
 - Editorial review of HSK 1–6 lessons (`content/lesson/1..6.txt`) and HSK 4–6 stories (`content/story/h4..h6.txt`)
   completed (0 `PENDING-JOSH` markers remain); only physical-device smoke test of `int8` ASR remains.
 
