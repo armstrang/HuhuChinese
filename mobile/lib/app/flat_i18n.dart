@@ -64,7 +64,7 @@ class FlatCopy {
   String get kinds => _t('Jenis soal', 'Kinds of tasks', 'ประเภทข้อสอบ', 'Loại bài');
   /// what happens in one task of an HSKK kind, in the order it happens
   String kindHow(String k) => switch (k) {
-    'r' || 'x' => _t('Kalimatnya pendek. Tunggu sampai habis, baru ulangi.', 'The sentences are short. Hear each one out, then repeat it.', 'ประโยคสั้น ๆ ฟังให้จบก่อน แล้วพูดตาม', 'Câu ngắn thôi. Nghe hết câu rồi hãy nhắc lại.'),
+    'r' || 'x' => _t('Kalimatnya pendek. Dengar sampai habis.', 'The sentences are short. Hear each one out, then repeat it.', 'ประโยคสั้น ๆ ฟังให้จบก่อน แล้วพูดตาม', 'Câu ngắn thôi. Nghe hết câu rồi hãy nhắc lại.'),
     'a' => _t('Dengar pertanyaan pendek, lalu jawab dengan satu kalimat.', 'Listen to a short question, then answer in one sentence.', 'ฟังคำถามสั้น ๆ แล้วตอบหนึ่งประโยค', 'Nghe một câu hỏi ngắn rồi trả lời bằng một câu.'),
     'p' => _t('Lihat satu gambar, lalu katakan satu kalimat tentangnya.', 'Look at a picture, then say one sentence about it.', 'ดูภาพหนึ่งภาพ แล้วพูดหนึ่งประโยคเกี่ยวกับภาพ', 'Xem một bức tranh rồi nói một câu về nó.'),
     'g' => _t('Lihat beberapa gambar, lalu ceritakan kejadiannya.', 'Look at a few pictures, then tell what happens.', 'ดูภาพหลายภาพ แล้วเล่าว่าเกิดอะไรขึ้น', 'Xem vài bức tranh rồi kể lại chuyện gì xảy ra.'),
