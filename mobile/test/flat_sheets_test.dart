@@ -79,6 +79,8 @@ void main() {
         app.runner.next();
         await steps(t, 3);
       }
+      r.t1 = r.t0 + 95000; // the time it shows is not this machine's
+      app.changed();
       await steps(t, 12);
       await snap(t, 'end-$name');
       await close(t);

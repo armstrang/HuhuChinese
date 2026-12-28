@@ -42,6 +42,9 @@ String? shadowStartBook;
 /// the sentence the opening shows: the round begins with it
 String? shadowFirst;
 
+/// tests: the same sentences every time (null = shuffled anew)
+int? shadowSeed;
+
 class ShadowingScreen extends StatefulWidget {
   final bool bctOnly;
   const ShadowingScreen({super.key, this.bctOnly = false});
@@ -52,7 +55,7 @@ class ShadowingScreen extends StatefulWidget {
 class _ShadowingState extends State<ShadowingScreen> {
   static const _roundSize = 10;
   static final _braceRe = RegExp('[{}]');
-  final _rnd = math.Random();
+  final _rnd = math.Random(shadowSeed);
 
   // In HSK mode: _hskLv = 1..6. In BCT mode: _bctBook = 'a' | 'b'.
   late int _hskLv = (shadowStart ?? app.level).clamp(1, 6);

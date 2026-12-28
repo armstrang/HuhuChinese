@@ -411,6 +411,11 @@ class LessonLex {
         // (a name is kept whole there: cut here)
         final cut = b.zh.length > 1 && b.syl.skip(1).every((x) => x.isEmpty) ? HanReader.syllables(b.py) : b.syl;
         final syl = cut.length == b.zh.length ? cut : b.syl;
+        // 点儿 outside the word list has no recording of its own: tapped, its characters are said one by one
+        if (!byHan.containsKey(b.zh) && b.zh.endsWith('儿') && syl.length == b.zh.length && syl.last.isEmpty) {
+          final k = i - at;
+          return (word: b.zh, py: b.py, syl: s[i] == '儿' ? 'ér' : (k == b.zh.length - 2 ? syl[k].replaceFirst(RegExp(r'r$'), '') : syl[k]));
+        }
         return (word: b.zh, py: b.py, syl: i - at < syl.length ? syl[i - at] : '');
       }
       at += b.zh.length;

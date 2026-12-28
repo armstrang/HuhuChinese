@@ -86,6 +86,7 @@ void main() {
     }
 
     Future<void> boot(WidgetTester t) async {
+      TapOrigin.rect = null; // a tap of the test before is not where this one's pages come from
       await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': '"light"', 'xc_onb': '1'}, lang: 'id'));
       t.view.physicalSize = const Size(412, 892) * 2;
       t.view.devicePixelRatio = 2;

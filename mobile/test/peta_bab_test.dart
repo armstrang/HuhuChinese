@@ -197,10 +197,14 @@ void main() {
       await steps(t, 14);
       expect(st().picks.length, 1);
       final gapAt = st().qs.indexWhere((q) => q.kind == SkipKind.gap);
+      var shot = false; // the first try only: the second one asks other questions
       Future<void> answer(bool Function(int i) right) async {
         while (st().at < st().qs.length) {
           final i = st().at, q = st().qs[i];
-          if (i == gapAt) await snap(t, 'test-gap-$name');
+          if (i == gapAt && !shot) {
+            shot = true;
+            await snap(t, 'test-gap-$name');
+          }
           await t.ensureVisible(find.text(q.options[right(i) ? q.answer : (q.answer + 1) % 4]).last);
           await t.tap(find.text(q.options[right(i) ? q.answer : (q.answer + 1) % 4]).last);
           await steps(t, 14);
