@@ -1,6 +1,7 @@
 # Handover: Huhu Chinese
 
-Entry point for an agent picking up this repo with no earlier context. Updated 27 Dec 2026 against `main` at `443e889` (PR #30–#47, then direct pushes).
+Entry point for an agent picking up this repo with no earlier context. Updated 28 Dec 2026 against `main` at `2fb5da6f` (PR #30–#47, then direct pushes).
+**Where it stands:** the code of 2.1.0 is done and audited, nothing is half finished. What is missing is a try on a real phone (section 7): an alpha from `main` needs Josh's yes, he has been asked.
 For full architecture and design invariants, read [`CLAUDE.md`](CLAUDE.md). Where `HANDOVER.md` and `CLAUDE.md`
 disagree, check the code.
 
@@ -15,10 +16,11 @@ disagree, check the code.
 
 | | |
 |---|---|
-| Version | `mobile/pubspec.yaml` **`2.1.0+2000`** (unreleased; contains six-stage lessons, Content 3.0, the flat design, recorded simulations: `voice-pack-v8`, `shadow-pack-v2`, `mock-pack-v1`) |
+| Version | `mobile/pubspec.yaml` **`2.1.0+2000`** (unreleased; contains six-stage lessons, Content 3.0, the flat design, recorded voices for everything that is heard: `huhu-voices-v1.zip`) |
 | Latest release | **v2.0.9** (18 Dec 2026; v2.0.8 on 17 Dec) |
 | Progress schema | `xc_schema` = **4** (`mobile/lib/data/store.dart`, migration step `word_moves.dart`) |
-| Latest CI on `main` | Parallel 7-shard `Flutter` CI (~14–15 min): `assets`, `pub`, `analyze` (0 issues), `test` (2,498 passed, 230 skipped across 7 shards), `golden` (43 passed), `compile` + `ktunit` (8 Kotlin JUnit 4 suites) all **success**. Last run: 216 (27 Dec, `443e889`, checks only). The newest alpha on GitHub is `v1.0-alpha-76` (22 Dec), older than everything of 27 Dec below |
+| Latest CI on `main` | `Flutter` run **226** (28 Dec, `2fb5da6f`, checks only): assets, analyze (0 issues), all test shards, goldens, Android compile and the Kotlin tests **success**, ~15 min |
+| Newest build | `v1.0-alpha-77` (27 Dec, `85b70c84`). Everything of 28 Dec below has **never been on a phone** |
 | Fast PR CI | `PR check` (`.github/workflows/pr-check.yml`, ~55s): `flutter analyze --no-fatal-infos` + `tool/test_android_logic.sh` |
 | Drive sync | Works in the GitHub APK and in the Play version (confirmed 22 Dec 2026) |
 
@@ -45,10 +47,32 @@ Recent milestones already merged on `main`:
 - **PR #47:** Added `?` recurring-character guide button (`CastGuideBtn`, 48×48 dp) in `syllabus_screen.dart` (HSK
   Stage 0 & HSK 1–6; hidden in BCT) opening a clean scrollable bottom sheet (`cast_sheet.dart`) for all 8 recurring
   characters without filter tabs, 4-language i18n keys, `cast_guide_test.dart`, and refreshed `goldens-ref`.
+- **28 Dec 2026 (no PR, up to `2fb5da6f`):** voices and pictures come with the app and the phone's own voice is gone (section 5); motion
+  between and inside pages; the word list and word-kind colours; pinyin everywhere at HSK 1–2; Play Store pictures with Huhu; six rounds of audit
+  (below). The reasons are in `CLAUDE.md`, what users see in `CHANGELOG.md` `## v2.1.0`.
 - **27 Dec 2026 (no PR, `c642fde`…`443e889`):** the flat design on every screen and its audit; coloured exam pictures; 26 findings of the
   simulation audit fixed (`docs/history/audit-simulasi-27des.md`: a paper under way is kept, plays counted for the whole paper, fairer
   essay marks); recorded voices for the simulations and the BCT modules, all packs at 16 kbps, a button that plays a whole dialogue, and
   the pinyin of 88 lines corrected (`HanReader`). See section 5 for the voices and `CHANGELOG.md` `## v2.1.0` for what users see.
+
+### The audit rounds of 28 Dec 2026
+
+Josh asked for rounds until a whole one finds nothing major. Round 5 found the last two, round 6 on the final code was clean:
+- **The personal review schedule** could ask for far more reviews than the defaults and put the next realm off by months. A fit now never asks for more
+  than the defaults (`easeFit` in `fsrs.dart`).
+- **A phone date once set far ahead** hid words for over a year, locked the weekly test and could make Drive sync delete new progress.
+  `app/clock_mend.dart` turns such days into today; a newly kept day must be left out or mended there too.
+
+What a round is (about 2,640 tests and simulations, three at a time; split the suite by whole **files**, never with `--total-shards`: some
+picture tests need the order inside their file):
+1. Every test file; `monkey_test` on new seeds (`FROM`, `MANY`, `STEPS`), also with `GATE=1`; `lesson_answers_test` with more `SEEDS`.
+2. Progress and backups written by 2.0.9 opened by this version, and backups of this version taken to a new phone; wrong data under every key.
+3. Two phones that study apart and sync, several seeds.
+4. All 112 lessons (HSK chapters and BCT modules) played to their end by tapping.
+5. Made-up learners (careful, slip-prone, forgetful) who study 120–150 days in HSK and in BCT; look at realms, answers a day and words waiting.
+   **The two worst bugs showed only here.**
+
+1 is in the repo. 2–5 were scratch tests and are not: write them again from this list, on top of `clockMin`, `loadFonts` and `bootApp` in `screens_test.dart`.
 
 ## 2. Repo layout & CI workflows
 
@@ -118,8 +142,8 @@ Commit conventions:
   older commit is to be built. Release `v2.0.7` keeps the zips of older builds. Keep `voice-packs` a **pre-release**, or it shows as the latest version in place of the APK.
 - Words: people from Audio-CMN (CC BY-SA 4.0, `CREDITS.txt` in the zip), else Kokoro. A second recognizer (SenseVoice) heard every Kokoro word: 252 unclear
   ones were taken again at other speeds or with voice 64, and 39 are put together from people's syllables (`SPLICE` in `make_say_voice.py`, `p:` in words.tsv).
-- **The phone's own voice is gone** (Josh, 28 Dec 2026): a line without a clip is silent and has no speaker. Alphas built before Josh uploads the
-  packs have no sound for words.
+- **The phone's own voice is gone** (Josh, 28 Dec 2026): a line without a clip is silent and has no speaker. The one voice file is
+  uploaded and checked, so a build from `main` has every sound.
 - **When a spoken line changes:**
   1. Bring the lists up to date: `make_assets.py`, then `make_mock_voice.py --list`, `make_speak_voice.py --list`, `make_say_voice.py say|word --list` (the
      `*_voice_test` files fail until then). There a clip's name is a hash of its words, so the new line is silent until recorded. The dialogues and
@@ -143,25 +167,26 @@ Commit conventions:
 
 ## 6. Automated tests
 
-- **Flutter tests:** 151 test files (2,498 tests passing across 7 parallel CI shards, including `landscape_tabs_test.dart`,
+- **Flutter tests:** 164 test files (2,637 tests, 28 Dec 2026, across 7 parallel CI shards, including `landscape_tabs_test.dart`,
   `e2e_simulation_test.dart`, and `cast_guide_test.dart`) + `golden_core_test.dart` (43 reference screens vs branch
   `goldens-ref`, 0.1% pixel tolerance). Re-run `Refresh goldens` after intentional visual changes.
 - **Android pure-Kotlin logic script:** `mobile/tool/test_android_logic.sh` (`BackupInbox`, `DriveRotation`,
   `TalkHypotheses`).
-- **Android Kotlin JUnit 4 tests (`:app:testDebugUnitTest`):** 8 suites — `BackupFileTest.kt`, `DriveSyncTest.kt`,
-  `ReminderTest.kt`, `SpeechEngineTest.kt`, `VoicePackTest.kt`, `XueciStreakWidgetTest.kt`, `XueciWidgetTest.kt`,
-  `XueciWordWidgetTest.kt`.
+- **Android Kotlin JUnit 4 tests (`:app:testDebugUnitTest`):** 9 suites: `AudioWakeTest`, `BackupFileTest`, `DriveSyncTest`,
+  `PackDownloadsTest`, `ReminderTest`, `VoicePackTest`, `XueciStreakWidgetTest`, `XueciWidgetTest`, `XueciWordWidgetTest`.
 
 ## 7. Open steps (non-code)
 
-- **5-minute physical device smoke test for v2.1.0 (after building Alpha APK):**
-  1. **Drive sync:** sign in, upload backup, verify Smart Merge without error.
-  2. **Home-screen widgets:** place streak + word widgets, verify stepping and next-day rollover.
-  3. **Audio & offline ASR:** play a chapter dialogue line by line and whole, a BCT module, a Latihan bicara line and the listening part
-     of an HSK and a BCT simulation (all recorded, none of it tried on a phone yet; the screen must stay on during a paper) + TTS fallback, test one
-     HSKK/Tiru mic turn with `int8` ASR & verify recognizer ding stays muted.
-  4. **Landscape & feel:** rotate phone on Tests/HSKK/Soul Sea to confirm clean tab bar clearance, check smooth scroll
-     and R8 release stability.
+- **Try 2.1.0 on a real phone (alpha APK, about ten minutes).** None of this can be checked in a cloud session:
+  1. **Update over 2.0.9** (don't uninstall): words, days in a row, realm and chapters are still there.
+  2. **Sound:** a dialogue line and a whole dialogue, a word, a simulation's listening part. Clear from the first syllable, also over Bluetooth;
+     the screen stays on during a paper.
+  3. **Microphone:** one line of Tiru and one HSKK task are scored; no "ding" from the recognizer.
+  4. **Feel:** swiping between tabs, opening and closing pages, HSK ↔ BCT, the phone lying down; smooth on a slow phone (the release build is
+     shrunk by R8).
+  5. **Drive sync** with a second phone or after a reinstall, and the home-screen widgets the next day.
+- **Internal test on Google Play before the release:** the voices arrive with the install (`:voice_pack`), the speech model downloads, and the app asks
+  before it uses mobile data. The APK has everything inside, so only an install from Play shows this.
 - **Google Cloud Console / OAuth:** ensure verification is current and remove temporary `XC_KEY_MAKER_TOKEN` secret if
   still present.
 - **Play Console:** confirm Privacy Policy URL is `https://armstrang.github.io/HuhuChinese/privacy/` and Data safety
@@ -175,15 +200,17 @@ Commit conventions:
 ## 8. Known minors & intentional limits
 
 None blocks releasing `v2.1.0`:
+- After a restore on a new phone BCT opens at book A (the progress is all there); daily talk says "not heard" also when listening was cancelled; in the
+  pieces box one placed piece in the middle cannot be taken back alone. Found in the audit, left as they are.
 - BCT Talk: on slow phones, an answer sent before `talk_model.json` finishes loading is scored by rules only (covered by
   cold-start fallback test).
-- `Tone Pairs` intentionally excludes 33 neutral-tone (`nt`) words because TTS reads them inconsistently.
+- `Tone Pairs` intentionally excludes 33 neutral-tone (`nt`) words because synthetic voices read them inconsistently.
 - `HomeTop14` keeps a 42 dp visual capsule to protect active golden tests; `_Reach48` provides a 48×48 dp tap target.
 - `背` sync limit: an older v2.0.7 phone syncing via Drive with an updated phone shows `4:背` with the old meaning and
   drops `5:背` — advise users to update every device.
 - Thai and Vietnamese texts: Josh decided (28 Dec 2026) to treat them as read by native speakers for now, so they do not hold up a
   release. No review is on record: don't write anywhere public that natives checked them.
 - Editorial review of HSK 1–6 lessons (`content/lesson/1..6.txt`) and HSK 4–6 stories (`content/story/h4..h6.txt`)
-  completed (0 `PENDING-JOSH` markers remain); only physical-device smoke test of `int8` ASR remains.
+  completed (0 `PENDING-JOSH` markers remain).
 
 Older session checkpoints are archived in `docs/archive/`.
