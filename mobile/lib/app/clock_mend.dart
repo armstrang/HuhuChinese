@@ -19,13 +19,16 @@ const _farDays = 30;
 /// 28 December 2026, in the engine's minutes: a date before it is wrong itself, and nothing is measured by it
 const _floor = 361 * 1440;
 
+/// whether the phone's date can be right at all
+bool dateSound(int now) => now >= _floor;
+
 /// whether minute [t] can only come from a wrong date
-bool farAhead(num t, int now) => now >= _floor && t > now + _farDays * 1440;
+bool farAhead(num t, int now) => dateSound(now) && t > now + _farDays * 1440;
 
 /// true when something was put right
 bool mendClock(App a) {
   final now = a.lm.now();
-  if (now < _floor) return false;
+  if (!dateSound(now)) return false;
   final far = now + _farDays * 1440, today = a.lm.today(), farDay = today + _farDays;
   var any = false;
 
