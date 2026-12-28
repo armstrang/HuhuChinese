@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import '../engine/learn.dart' show Json, LM;
 import '../engine/model.dart' show LogE;
 import 'app.dart';
+import 'clock_mend.dart' show farAhead;
 
 /// one look back: a week, a month or a year
 class Recap {
@@ -42,13 +43,17 @@ class WrapBook {
   void keep() {
     final w = _w;
     final cur = weekOf(lm.today());
+    // weeks summed on a date far ahead would leave none to sum until then (clock_mend.dart)
+    final now = lm.now();
+    final before = w.length;
+    w.removeWhere((k, _) => farAhead(now + ((int.tryParse(k) ?? cur) - cur) * 1440, now));
     final had = w.keys.map(int.tryParse).whereType<int>().toList();
     var from = had.isEmpty ? cur - 52 * 7 : had.reduce(math.max) + 7;
     // nothing before the first day of practice
     final days = lm.studyDays();
     if (days.isEmpty) return;
     from = math.max(from, weekOf(days.reduce(math.min)));
-    var changed = false;
+    var changed = w.length < before;
     // the answer log read once, by week (a first start sums up to a year of weeks)
     final byWeek = <int, List<LogE>>{};
     if (from < cur) {

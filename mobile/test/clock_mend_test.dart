@@ -113,4 +113,28 @@ void main() {
     expect(mendClock(a), isFalse);
     expect(Deletions.of(a.note[Deletions.key])['1']![1], now);
   });
+
+  test('the weekly look backs go on after such a date', () async {
+    now = right;
+    final a = await boot(MemoryBackend({'xc_onb': '1'}));
+    void day() {
+      for (final w in a.by(1).take(5)) {
+        a.lm.answer(w, Ans('m', true, ms: 3000));
+      }
+      a.wraps.keep();
+    }
+
+    for (var d = 0; d < 21; d++, now += 1440) {
+      day();
+    }
+    now = wrong;
+    day();
+    now = right + 21 * 1440;
+    for (var d = 0; d < 14; d++, now += 1440) {
+      day();
+    }
+    final weeks = ((a.store.get('xc_wrap', null) as Map)['w'] as Map).keys.map((k) => int.parse('$k')).toList();
+    expect(weeks.every((w) => w < a.lm.today()), isTrue);
+    expect(weeks.length, inInclusiveRange(4, 5));
+  });
 }
