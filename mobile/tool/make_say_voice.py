@@ -47,6 +47,8 @@ WORD_VOICE = (14, .9)
 # syllables read by people, `p:` in words.tsv
 SPLICE = frozenset('抛光 网红 退化 谎话 寓意 商贾 无故 价差 寡头 红冲 好评率 嗜好 遗弃 议题 有偿 私事 晚安 药厂 稀奇 下滑 焕发 一期 蜡染 '
                    '启迪 木偶 完好 哗然 还盘 履约 欣喜 逾期 卡通 访华 换发 呵护 发薪 调薪 行规 马后炮'.split())
+# words the person reads as another word: 正当 zhèngdāng (just when) for zhèngdàng (proper), 撇 piē for piě
+OTHER = frozenset('正当 撇 因为 背包 生意 尽量 地道 工地 人家 追究 曲线 审批 应付 大意 指甲'.split())
 PACE = {'1': .84, '2': .88, '3': .93, '4': .98, '5': 1.02, '6': 1.05, 'x': 1.0}
 HAN = re.compile(r'[\u4e00-\u9fff]')
 TONES = {'\u0304': '1', '\u0301': '2', '\u030c': '3', '\u0300': '4'}
@@ -134,11 +136,11 @@ def word_rows(cmn):
         syl = syllables(h, p)
         how = None
         if len(h) == 1 and syl and len(syl) == 1:
-            if len(reads[h] | set(syl)) == 1 and os.path.exists(os.path.join(people[0], f'cmn-{h}.mp3')):
+            if h not in OTHER and len(reads[h] | set(syl)) == 1 and os.path.exists(os.path.join(people[0], f'cmn-{h}.mp3')):
                 how = 'h:' + h
             elif syl[0][-1] != '5' and os.path.exists(os.path.join(people[1], f'cmn-{syl[0]}.mp3')):
                 how = 's:' + syl[0]
-        elif len(per[h]) == 1 and os.path.exists(os.path.join(people[0], f'cmn-{h}.mp3')):
+        elif h not in OTHER and len(per[h]) == 1 and os.path.exists(os.path.join(people[0], f'cmn-{h}.mp3')):
             how = 'h:' + h
         if how is None and h in SPLICE:
             how = 'p:' + '+'.join(sandhi(syl))
