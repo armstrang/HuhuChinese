@@ -651,7 +651,7 @@ class _MockRow extends StatelessWidget {
                     children: [
                       Hz(d, size: 16, weight: FontWeight.w900, family: F.hz),
                       Py(d, size: 12.5),
-                      Text('· ${app.m1(d)}', style: F.s(12.5, c: p.soft)),
+                      if (app.m1(d).isNotEmpty) Text('· ${app.m1(d)}', style: F.s(12.5, c: p.soft)),
                       Spk(d.h, pinyin: d.p, size: 26),
                     ],
                   ),

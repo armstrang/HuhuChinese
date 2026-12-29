@@ -608,7 +608,8 @@ class _BctStudyState extends State<BctStudyScreen> {
       );
     }
     final live = mode == 'cards' || mode == 'quiz';
-    syncLive(this, 'home', live);
+    // (the end of a round as well, as in HSK: the tab bar stood over its last button at large text)
+    syncLive(this, 'home', live || mode == 'done');
     if (live) {
       final n = mode == 'cards' ? deck.length : qs.length;
       return ZoomSwap(
