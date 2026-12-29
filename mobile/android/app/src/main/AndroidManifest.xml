@@ -1,7 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Network only for: Google Drive sync (opt-in), Play donations and the review sheet, and the one-time
-         Google Play download of the speech model. Learning itself works offline. -->
+    <!-- Network only for: Google Drive sync (opt-in), Play donations (the sheet, and a look for a late payment after
+         the start), the review sheet, and the one-time Google Play download of the speech model. The Billing Library
+         sends Google its own logs. Learning itself works offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Whether the network is metered: packs are fetched on Wi-Fi, mobile data only after a yes (PackDownloads.kt) -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
