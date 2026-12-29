@@ -302,7 +302,9 @@ class _LiveFitState extends State<LiveFit> {
                   if (on != _scrolled) setState(() => _scrolled = on);
                   return false;
                 },
-                child: SingleChildScrollView(
+                child: ClipRect(
+                  clipper: const _OverFoot(),
+                  child: SingleChildScrollView(
                   // the light behind the words has no edge of its own; once the page scrolls it stays under the head
                   clipBehavior: _scrolled ? Clip.hardEdge : Clip.none,
                   padding: EdgeInsets.fromLTRB(16, 12, 16, end),
@@ -316,7 +318,7 @@ class _LiveFitState extends State<LiveFit> {
                     prompt: _ask(p.bg, top: room < 560 ? 8 : 26),
                     answers: Padding(padding: const EdgeInsets.only(top: 16), child: answers),
                   ),
-                ),
+                )),
               );
             },
           ),
@@ -325,6 +327,16 @@ class _LiveFitState extends State<LiveFit> {
       ],
     );
   }
+}
+
+/// what is longer than its room ends over what stands at the bottom, also while nothing has scrolled yet (the sides and the
+/// top stay open: the light behind the words has no edge)
+class _OverFoot extends CustomClipper<Rect> {
+  const _OverFoot();
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(-400, -400, size.width + 400, size.height);
+  @override
+  bool shouldReclip(_OverFoot o) => false;
 }
 
 /// what follows an answer, on the bottom edge: [lines] over one button

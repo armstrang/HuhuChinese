@@ -220,7 +220,7 @@ class BctLevelSwitch extends StatelessWidget {
     // Th.of: a change of the app (the level) builds it again under the const head
     final pk = skyInkOf(context);
     // a very narrow phone: the word would stand on the sun, and A | B says it alone (as in the city)
-    final word = !bare && MediaQuery.sizeOf(context).width >= 350;
+    final word = !bare && MediaQuery.sizeOf(context).width >= 350 && !lowRoom(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -591,7 +591,7 @@ class WordsRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.25)),
-                  Text(sub, maxLines: big ? 2 : 1, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.soft, h: 1.25, feat: F.tab)),
+                  Text(sub, maxLines: big || MediaQuery.sizeOf(context).width < 350 ? 2 : 1, overflow: TextOverflow.ellipsis, style: F.s(14, c: p.soft, h: 1.25, feat: F.tab)),
                 ],
               ),
             ),

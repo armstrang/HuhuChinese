@@ -301,26 +301,19 @@ class _GrammarState extends State<GrammarScreen> {
     final ground = Builder(
       builder: (c) {
         final g = Th.pal(c);
-        return Row(
-          children: [
-            Expanded(
-              child: MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(app.flat.patterns(held, pts.length), style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3, feat: F.tab)),
-                    Text(app.flat.strong(gramBookLv(bk, lv)), style: F.s(14, c: g.soft, h: 1.4)),
-                    const SizedBox(height: 10),
-                    FillBar(value: pts.isEmpty ? 0 : held / pts.length, height: 6),
-                  ],
-                ),
-              ),
+        return CountAct(
+          words: MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(app.flat.patterns(held, pts.length), style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3, feat: F.tab)),
+                Text(app.flat.strong(gramBookLv(bk, lv)), style: F.s(14, c: g.soft, h: 1.4)),
+                const SizedBox(height: 10),
+                FillBar(value: pts.isEmpty ? 0 : held / pts.length, height: 6),
+              ],
             ),
-            if (canMix) ...[
-              const SizedBox(width: 16),
-              GoBtn(label: d.practise, short: true, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)),
-            ],
-          ],
+          ),
+          act: canMix ? GoBtn(label: d.practise, short: true, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)) : null,
         );
       },
     );

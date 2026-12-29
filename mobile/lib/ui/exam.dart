@@ -268,10 +268,13 @@ class _PartRows extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
+                      // (how much goes under the name when the two do not fit: a narrow phone with large text)
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 10,
                         children: [
-                          Expanded(child: Text(n, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.3))),
-                          const SizedBox(width: 10),
+                          Text(n, style: F.s(16, w: FontWeight.w600, c: p.fg, h: 1.3)),
                           Text(q, style: F.s(14, c: p.soft, feat: F.tab)),
                         ],
                       ),

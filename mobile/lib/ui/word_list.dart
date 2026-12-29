@@ -343,31 +343,26 @@ class _Ground extends StatelessWidget {
     final g = Th.pal(context), t = app.t, f = app.flat;
     final u = app.unit;
     final s = app.summary(u == 0 ? app.by(app.level) : app.unitItems(u));
-    return Row(
-      children: [
-        Expanded(
-          child: MergeSemantics(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(f.wordsOf(s.mature, s.n), style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3, feat: F.tab)),
-                Text(f.strong(u == 0 ? 'HSK ${app.level}' : '${t.unit} ${u.toString().padLeft(2, '0')}'), style: F.s(14, c: g.soft, h: 1.4)),
-                const SizedBox(height: 10),
-                FillBar(value: s.n == 0 ? 0 : s.mature / s.n, height: 6),
-              ],
-            ),
-          ),
+    return CountAct(
+      words: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(f.wordsOf(s.mature, s.n), style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3, feat: F.tab)),
+            Text(f.strong(u == 0 ? 'HSK ${app.level}' : '${t.unit} ${u.toString().padLeft(2, '0')}'), style: F.s(14, c: g.soft, h: 1.4)),
+            const SizedBox(height: 10),
+            FillBar(value: s.n == 0 ? 0 : s.mature / s.n, height: 6),
+          ],
         ),
-        const SizedBox(width: 16),
-        GoBtn(
-          label: app.dna.practise,
-          short: true,
-          onTap: () {
-            app.setRun(unit: u);
-            app.go('card');
-          },
-        ),
-      ],
+      ),
+      act: GoBtn(
+        label: app.dna.practise,
+        short: true,
+        onTap: () {
+          app.setRun(unit: u);
+          app.go('card');
+        },
+      ),
     );
   }
 }

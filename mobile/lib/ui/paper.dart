@@ -873,7 +873,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   Widget _frame(List<Widget> children, {Widget? bottom}) => Column(
     children: [
       Expanded(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: children),
+        child: ListView(padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 12, 16, 16), children: children),
       ),
       if (bottom != null) Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 12), child: bottom),
     ],
