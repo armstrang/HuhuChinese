@@ -40,9 +40,19 @@ class ArtStore {
   int _cached = 0;
   final _loading = <String, Future<Uint8List?>>{};
 
+  /// pictures that could not be read or drawn: from then on as if they were not there, so a word shows its hanzi and
+  /// a question that hangs on the picture is not asked (QA P1: an empty card)
+  final _bad = <String>{};
+
   bool has(String path) {
     unawaited(ensure());
-    return (testIndex ?? _index).contains(path);
+    return !_bad.contains(path) && (testIndex ?? _index).contains(path);
+  }
+
+  void spoil(String path) {
+    if (!_bad.add(path)) return;
+    _cached -= _cache.remove(path)?.length ?? 0;
+    ready.value++;
   }
 
   /// reads the list of the pictures once (cheap)
@@ -113,6 +123,7 @@ class ArtStore {
     _cache.clear();
     _cached = 0;
     _loading.clear();
+    _bad.clear();
     ready.value++;
   }
 }
@@ -309,8 +320,9 @@ class _PicState extends State<_Pic> {
     _img = null;
     final path = widget.path;
     ArtStore.I.bytes(path).then((b) {
-      if (mounted && b != null && path == widget.path) setState(() => _set(b));
-    }).catchError((_) {});
+      if (b == null || b.isEmpty) return ArtStore.I.spoil(path);
+      if (mounted && path == widget.path) setState(() => _set(b));
+    }).catchError((_) => ArtStore.I.spoil(path));
   }
 
   void _set(Uint8List b) {
@@ -345,7 +357,10 @@ class _PicState extends State<_Pic> {
                     curve: Curves.easeOut,
                     child: child,
                   ),
-            errorBuilder: (c, e, s) => const SizedBox.expand(),
+            errorBuilder: (c, e, s) {
+              WidgetsBinding.instance.addPostFrameCallback((_) => ArtStore.I.spoil(widget.path));
+              return const SizedBox.expand();
+            },
           );
     final card = Container(
       width: w,

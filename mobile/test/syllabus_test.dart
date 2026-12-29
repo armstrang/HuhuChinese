@@ -512,6 +512,11 @@ void main() {
     a.note['sy2'] = 1;
     a.note['sy3'] = 1;
     a.note['sy4'] = 1;
+    a.note.remove('sy5');
+    // QA N2: a backup written before that step ran says so, and the phone that reads it does the step
+    final early = (await readBackupBytes(a, makeBackupBytes(a, includeLogs: true)))!;
+    expect(early.syV3, isTrue);
+    expect(early.syV4, isFalse);
     final lv = SyllabusEngine.progressFor(a, 1).map((p) => p.ch).toList();
     // an HSK 1 chapter that needs its old patterns practised (no grammar mark): finished through grammar practice
     final ch = lv.firstWhere((ch) => syllabusGrammarV4[ch.dailyId]!.isNotEmpty);
