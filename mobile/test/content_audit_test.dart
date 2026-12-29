@@ -133,4 +133,14 @@ void main() {
     }
     expect(Orders.inOrder(['到', '我', '家', '了'], '我到家了'), ['我', '到', '家', '了']);
   });
+
+  test('two words that say the same never stand as choices of one gap', () {
+    for (final (x, y) in const [
+      ('算了', '得了'), ('都', '全'), ('又', '再次'), ('只', '才'), ('大概', '差不多'), ('好像', '大概'), ('马上', '就'),
+      ('更', '还'), ('已经', '都'), ('不得不', '必须'), ('一再', '时刻'), ('既', '不仅'), ('对于', '作为'), ('向', '为'),
+      ('来', '过来'), ('眼', '下'), ('顿', '次'), ('朵', '枝'), ('便', '立刻'),
+    ]) {
+      expect(Distinct.alike(x, y) && Distinct.alike(y, x), isTrue, reason: '$x $y');
+    }
+  });
 }
