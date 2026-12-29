@@ -121,6 +121,42 @@ void main() {
     });
   }
 
+  // (what rests at the bottom of a page has a limit since K-M1: the way on without a score stays within reach)
+  for (final (size, fs) in const [(Size(360, 640), 1.6), (Size(780, 360), 1.0), (Size(780, 360), 1.6)]) {
+    for (final ch in const ['h1-01', 'h4-05', 'h6-11']) {
+      testWidgets('Tiru can be finished without a score on a small page: $ch ${size.width.round()}x${size.height.round()} $fs (R1, K-M1)', (t) async {
+        offline();
+        await stage(t, ch, size, 15, fs);
+        expect(st(t).s, LStage.tiru);
+        final n = st(t).quiz.items.length;
+        Future<void> reach(Finder f, String what) async {
+          app.toastV.value = null;
+          await t.ensureVisible(f);
+          await steps(t, 4);
+          final r = t.getRect(f);
+          expect(r.top >= 0 && r.bottom <= size.height, isTrue, reason: '$what at $r');
+          expect(f.hitTestable(), findsOneWidget, reason: '$what is covered');
+        }
+
+        for (var k = 0; k < n; k++) {
+          await t.pump(const Duration(milliseconds: StageScreenState.typingMs + 100));
+          await steps(t, 4);
+          for (var x = 0; x < 3 && find.text(app.t.lsFollowNoScore).evaluate().isEmpty; x++) {
+            await reach(find.descendant(of: find.byType(TiruMic), matching: find.byType(Press)).last, 'the microphone');
+            await tapMic(t);
+          }
+          await reach(find.text(app.t.lsFollowNoScore).first, 'the way on');
+          await tapText(t, app.t.lsFollowNoScore);
+        }
+        await steps(t, 20);
+        expect(st(t).phase, StagePhase.result);
+        expect(t.takeException(), isNull);
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 7));
+      });
+    }
+  }
+
   testWidgets('a try ended because the app went out of sight says nothing about the microphone (O3)', (t) async {
     trouble('silent');
     await stage(t, 'h1-01', const Size(412, 892), 15, 1);

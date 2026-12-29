@@ -920,6 +920,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   question starts at the page's top (`_top`). Time words that may stand before or after the person: `_when` in reading.dart, whole words only. A progress
   file the phone refused to read at two starts is moved aside as `.refused.damaged` and comes back by itself once it can be read, unless the key was
   written or deleted since (`FileBackend._bringBack`).
+  What rests at the bottom of a `RestPage` takes at most 72 % of it and scrolls when it is taller, and the revisit's role page scrolls as one when its
+  task is long (K-M1, `role_room_test`; `ALL=1` = every chapter): look at 360×640 with 160 % text after a change there.
 - **A date that stood far ahead** (`app/clock_mend.dart`, 28 Dec 2026): `mendClock` (start, resume, after a restore or sync) turns days more than 30 ahead
   into today: words, grammar, BCT words, the weekly test, revisits, the review queue. A new kept day further ahead than that must be left out there.
 - **Play Store pictures (Josh, 28 Dec 2026)**: Huhu stands on every one, from head to toe, and the first is a poster ("Ayo belajar bersamaku!", no
