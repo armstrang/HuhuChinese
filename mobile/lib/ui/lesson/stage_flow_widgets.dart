@@ -338,7 +338,7 @@ class _TiruMicState extends State<TiruMic> {
     final ink = widget.small ? (busy ? p.bad : th.acc) : (on ? p.sky.onPrimary : p.soft);
     final btn = Press(
       onTap: on ? _tap : null,
-      label: busy ? t.lsRec : t.lsSay,
+      label: busy ? t.lsRecording : t.lsSay,
       child: SizedBox(
         width: d + (widget.big ? 16 : 4),
         height: d + (widget.big ? 16 : 4),
@@ -370,7 +370,7 @@ class _TiruMicState extends State<TiruMic> {
           Semantics(
             liveRegion: busy || nothing,
             child: Text(
-              busy ? t.lsRec : (nothing ? speakErrText(err) : t.lsSay),
+              busy ? t.lsRecording : (nothing ? speakErrText(err) : t.lsSay),
               textAlign: TextAlign.center,
               style: F.s(17, w: FontWeight.w700, c: busy && !p.isGround ? p.bad : p.fg, h: 1.3),
             ),
@@ -386,7 +386,7 @@ class _TiruMicState extends State<TiruMic> {
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            busy ? t.lsRec : (nothing ? speakErrText(err) : t.lsSay),
+            busy ? t.lsRecording : (nothing ? speakErrText(err) : t.lsSay),
             style: F.s(13.5, w: busy || nothing ? FontWeight.w700 : FontWeight.w500, c: busy ? p.bad : p.soft, h: 1.35),
           ),
         ),

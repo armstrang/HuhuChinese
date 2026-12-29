@@ -55,9 +55,9 @@ void _saying(String key, Future<Object?> Function() play) {
   VoiceLine.hush();
   app.activeTts.value = key;
   unawaited(
-    play().then((_) {
+    play().whenComplete(() {
       if (n == _sayN && app.activeTts.value == key) app.activeTts.value = null;
-    }),
+    }).catchError((_) => null),
   );
 }
 

@@ -115,7 +115,7 @@ def main():
     import numpy as np
     import parselmouth as pm
     mv = base()
-    mk = mv.Maker(args.tts, args.asr, 2)
+    mk = mv.Maker(args.tts, args.asr, 2, None, [text for text, _ in CLIPS.values()])
     sid, _ = mv.CAST_VOICE['liuxiaolu']
     os.makedirs(OUT, exist_ok=True)
     ref = mk.say('你好，我是你的朋友。', sid, 1.0)
@@ -123,51 +123,55 @@ def main():
     mid = float(np.median(pf[pf > 0]))
     print('voice middle', round(mid), 'Hz')
     bad = 0
-    for name, (text, tone) in CLIPS.items():
-        if args.only and name not in args.only.split(','):
-            continue
-        path = os.path.join(OUT, name + '.webm')
-        if tone:
-            from pypinyin import lazy_pinyin
-            syl = name[:-1]
-            best = None
-            for ch in [text] + [c for c in SAME[syl] if c != text]:
-                takes = [mk.say(ch + p, sid, sp, True) for p in ('。', '') for sp in (.75, .9)]
-                for k in sorted(takes, key=lambda k: -len(voiced(pm, k)[0])):
-                    y = lay_tone(pm, np, k, tone, mid) if len(voiced(pm, k)[0]) >= 12 else None
-                    if y is None:
-                        continue
-                    got = measure(pm, np, y, mid)
-                    off = max(abs(g - w) for g, w in zip(got, CURVE[tone][0]))
-                    tmp = tempfile.mktemp(suffix='.webm')
-                    mk.encode(y / float(np.abs(y).max()) * mv.PEAK, tmp)
+    with tempfile.TemporaryDirectory() as workdir:
+        seq = 0
+        for name, (text, tone) in CLIPS.items():
+            if args.only and name not in args.only.split(','):
+                continue
+            path = os.path.join(OUT, name + '.webm')
+            if tone:
+                from pypinyin import lazy_pinyin
+                syl = name[:-1]
+                best = None
+                for ch in [text] + [c for c in SAME[syl] if c != text]:
+                    takes = [mk.say(ch + p, sid, sp, True) for p in ('。', '') for sp in (.75, .9)]
+                    for k in sorted(takes, key=lambda k: -len(voiced(pm, k)[0])):
+                        y = lay_tone(pm, np, k, tone, mid) if len(voiced(pm, k)[0]) >= 12 else None
+                        if y is None:
+                            continue
+                        got = measure(pm, np, y, mid)
+                        off = max(abs(g - w) for g, w in zip(got, CURVE[tone][0]))
+                        seq += 1
+                        tmp = os.path.join(workdir, f'take-{seq}.webm')
+                        mk.encode(y / float(np.abs(y).max()) * mv.PEAK, tmp)
+                        heard = mk.hear(tmp)[0]
+                        han = mv.hanzi(heard)
+                        miss = 0 if han and lazy_pinyin(''.join(han))[-1] == syl else 1
+                        key = (off >= 2.2, miss, off)
+                        if best is None or key < best[0]:
+                            best = (key, tmp, got, off, heard, ch)
+                    if best and not best[0][0] and not best[0][1]:
+                        break
+                key, tmp, got, off, heard, ch = best
+                subprocess.run(['mv', tmp, path], check=True)
+                ok = not key[0] and not key[1]
+                print(f'{name:9} {text} tone {tone} {got} off {off:.1f} from {ch} heard {heard!r}{"" if ok else "  <-- CHECK"}')
+            else:
+                best = None
+                for sp in (SPEED, SPEED * .94, SPEED * 1.06):
+                    seq += 1
+                    tmp = os.path.join(workdir, f'take-{seq}.webm')
+                    mk.encode(mk.say(text, sid, sp), tmp)
                     heard = mk.hear(tmp)[0]
-                    han = mv.hanzi(heard)
-                    miss = 0 if han and lazy_pinyin(''.join(han))[-1] == syl else 1
-                    key = (off >= 2.2, miss, off)
-                    if best is None or key < best[0]:
-                        best = (key, tmp, got, off, heard, ch)
-                if best and not best[0][0] and not best[0][1]:
-                    break
-            key, tmp, got, off, heard, ch = best
-            subprocess.run(['mv', tmp, path], check=True)
-            ok = not key[0] and not key[1]
-            print(f'{name:9} {text} tone {tone} {got} off {off:.1f} from {ch} heard {heard!r}{"" if ok else "  <-- CHECK"}')
-        else:
-            best = None
-            for sp in (SPEED, SPEED * .94, SPEED * 1.06):
-                tmp = tempfile.mktemp(suffix='.webm')
-                mk.encode(mk.say(text, sid, sp), tmp)
-                heard = mk.hear(tmp)[0]
-                e = mv.ser(text, heard)
-                if best is None or e < best[0]:
-                    best = (e, tmp, heard)
-                if e == 0:
-                    break
-            subprocess.run(['mv', best[1], path], check=True)
-            ok = best[0] <= .34
-            print(f'{name:9} {text} heard {best[2]!r} ser {best[0]:.2f}{"" if ok else "  <-- CHECK"}')
-        bad += not ok
+                    e = mv.ser(text, heard)
+                    if best is None or e < best[0]:
+                        best = (e, tmp, heard)
+                    if e == 0:
+                        break
+                subprocess.run(['mv', best[1], path], check=True)
+                ok = best[0] <= .34
+                print(f'{name:9} {text} heard {best[2]!r} ser {best[0]:.2f}{"" if ok else "  <-- CHECK"}')
+            bad += not ok
     size = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
     print(f'{len(CLIPS)} clips, {size / 1024:.0f} KB')
     return 1 if bad else 0

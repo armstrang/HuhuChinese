@@ -22,7 +22,9 @@ import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
@@ -62,6 +64,8 @@ class NeuralAsr(
         // set once, atomically: cancelLive on the main thread and the audio thread may both try to finish a session,
         // and a second result.success() would crash the app ("Reply already submitted")
         val finished = AtomicBoolean(false)
+        @Volatile var activeInput: AudioRecord? = null
+        val micReleased = CountDownLatch(1)
     }
 
     private val appCtx = context.applicationContext
@@ -119,6 +123,7 @@ class NeuralAsr(
         hotwords: List<String> = emptyList(),
         onDone: (String?) -> Unit,
     ) {
+        val prev = activeLive
         cancelLive()
         val sessionId = liveSeq.incrementAndGet()
         val session = LiveSession(sessionId, onDone)
@@ -127,7 +132,9 @@ class NeuralAsr(
         val formattedHotwords = formatHotwords(hotwords)
 
         Thread({
+            try {
             runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO) }
+            if (prev != null) runCatching { prev.micReleased.await(500L, TimeUnit.MILLISECONDS) }
             val rec = acquire()
             if (rec == null) {
                 finishLive(session, if (session.cancelled.get()) null else "!")
@@ -172,12 +179,23 @@ class NeuralAsr(
                 finishLive(session, "!")
                 return@Thread
             }
+            session.activeInput = input
+            if (released || session.cancelled.get()) {
+                session.activeInput = null
+                runCatching { input.stop() }
+                runCatching { ns?.release() }
+                runCatching { agc?.release() }
+                runCatching { input.release() }
+                finishLive(session, null)
+                return@Thread
+            }
 
             val stream = synchronized(recognizerLock) {
                 runCatching { rec.createStream(formattedHotwords) }.getOrNull()
                     ?: runCatching { rec.createStream() }.getOrNull()
             }
             if (stream == null) {
+                session.activeInput = null
                 runCatching { input.stop() }
                 runCatching { ns?.release() }
                 runCatching { agc?.release() }
@@ -272,6 +290,7 @@ class NeuralAsr(
             } catch (_: Exception) {
                 if (!session.cancelled.get()) send("err", -1)
             } finally {
+                session.activeInput = null
                 runCatching { stream.release() }
                 runCatching { input.stop() }
                 runCatching { ns?.release() }
@@ -289,6 +308,9 @@ class NeuralAsr(
             } finally {
                 putBack()
             }
+            } finally {
+                session.micReleased.countDown()
+            }
         }, "xueci-neural-asr-live").start()
     }
 
@@ -302,6 +324,7 @@ class NeuralAsr(
         val cur = activeLive ?: return
         cur.cancelled.set(true)
         cur.stopping.set(true)
+        runCatching { cur.activeInput?.stop() }
         finishLive(cur, null)
     }
 

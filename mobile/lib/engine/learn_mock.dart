@@ -132,7 +132,7 @@ extension LMMock on LM {
       parts.add(MockPart(p.k, its.length, right, jsRound((right / math.max(1, its.length)) * 100)));
     }
     final total = parts.fold<int>(0, (a, p) => a + p.score), max = parts.length * 100;
-    return MockScore(parts, total, max, jsRound(max * 0.6), total >= max * 0.6);
+    return MockScore(parts, total, max, jsRound(max * 0.6), max > 0 && total >= max * 0.6);
   }
 
   /// history: [time, level, total, max, [listen, read, write scores or null], seconds used, 1 = the short paper]

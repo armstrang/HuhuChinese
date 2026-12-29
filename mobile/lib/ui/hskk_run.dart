@@ -136,8 +136,9 @@ class _HkRunState extends State<HkRunScreen> {
     if (hkHeard(k)) {
       setState(() => ph = _Ph.listen);
       unawaited(Native.I.audioWake());
+      final seq = _playSeq;
       Future.delayed(const Duration(milliseconds: 700), () {
-        if (mounted && !_askingLeave && ph == _Ph.listen && played == 0 && !_playingTts) _play();
+        if (mounted && seq == _playSeq && !_askingLeave && ph == _Ph.listen && played == 0 && !_playingTts) _play();
       });
     } else {
       _countdown(_Ph.prep, hkPrepSec(k, it.lv), then: _speak);

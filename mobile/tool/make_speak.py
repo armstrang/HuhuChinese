@@ -315,7 +315,7 @@ def build(vocab):
                     lv[k].append(it)
                     hard = [w for w, s, l in rd.cut(zh) if s and l > TOP[li] and len(w) > 1 and w not in EXEMPT]
                     if hard:
-                        problems.append(f'{name} p: {zh[:12]}… uses {hard}')
+                        problems.append(f'{name} {k}: {zh[:12]}… uses {hard}')
                     continue
                 if k in 'qa':
                     zh, _, kw = raw.partition('|')

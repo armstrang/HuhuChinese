@@ -2,6 +2,7 @@ package com.armstrang.xueci
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -102,6 +103,7 @@ class BackupFile(private val activity: Activity) {
                 putExtra(Intent.EXTRA_SUBJECT, subject)
                 putExtra(Intent.EXTRA_TEXT, subject)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                clipData = ClipData.newRawUri("", uri)
             }
             activity.startActivity(Intent.createChooser(send, null))
             true
@@ -127,7 +129,9 @@ class BackupFile(private val activity: Activity) {
             io.execute {
                 val full = bytes ?: runCatching { copy.readBytes() }.getOrNull()?.takeIf { it.isNotEmpty() }
                 val ok = full != null && runCatching {
-                    app.contentResolver.openOutputStream(uri, "wt")?.use { out ->
+                    val stream = runCatching { app.contentResolver.openOutputStream(uri, "wt") }.getOrNull()
+                        ?: app.contentResolver.openOutputStream(uri, "w")
+                    stream?.use { out ->
                         out.write(full)
                         out.flush()
                     } != null

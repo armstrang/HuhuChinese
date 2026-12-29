@@ -1488,7 +1488,7 @@ Object.assign(I18N.vi, {
   lsDictHint: 'Gõ pinyin, ví dụ ni3 hao3',
   lsMatchOk: r => `Đúng ${r} cặp`,
   lsGapHere: 'Chỗ trống',
-  lsRec: 'Đang ghi… chạm lần nữa để dừng',
+  lsRecording: 'Đang ghi… chạm lần nữa để dừng',
   lsGoodLbl: 'Tốt',
   lsNotYetLbl: 'Chưa được. Cần 80.',
   lsAgainHan: 'Luyện lại',

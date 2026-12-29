@@ -127,7 +127,9 @@ class _DikteState extends State<DikteView> {
     _pieces = mode == DkMode.order ? line.pieces(app.lm) : null;
     _shuffled = _pieces == null ? null : ([..._pieces!]..shuffle(dikteSeed == null ? null : math.Random(dikteSeed)));
     // a shuffle that left the order as it was asks nothing
-    if (_shuffled != null && _shuffled!.join() == _pieces!.join()) _shuffled = [..._pieces!.skip(1), _pieces!.first];
+    if (_shuffled != null && _pieces!.length > 1 && _shuffled!.join() == _pieces!.join()) {
+      _shuffled = [..._pieces!.skip(1), _pieces!.first];
+    }
     unawaited(_say());
   }
 
@@ -172,6 +174,7 @@ class _DikteState extends State<DikteView> {
   }
 
   void _next() {
+    _saySeq++;
     app.stopSpeaking();
     setState(() => i++);
     _head();

@@ -87,6 +87,7 @@ class _ListScreenState extends State<ListScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
+    app.stopSpeaking();
     _q.dispose();
     _scroll.dispose();
     _inView.dispose();
@@ -130,7 +131,7 @@ class _ListScreenState extends State<ListScreen> {
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOut);
+        if (mounted && _scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOut);
       });
     }
     // a search or one unit: the title says only the screen's name again

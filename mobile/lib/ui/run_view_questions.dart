@@ -241,6 +241,7 @@ class _QViewState extends State<_QView> {
     final ch = d.h.runes.map(String.fromCharCode).toList();
     return SpeakArea(
       target: d.h,
+      pinyin: d.p,
       onResult: (r) {
         app.runner.qSpoken(it, r);
         _toEnd();

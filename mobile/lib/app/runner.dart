@@ -202,6 +202,7 @@ class Runner {
     final d = lm.easyWord(r.mode == 'session' ? lm.data : a.runPool(), skip);
     if (d == null) return;
     final q = r.mode == 'quiz' && qTypes.contains(a.qType) ? typeOf(d) : 'm';
+    if ((q == 'c' || q == 't') && !LM.clozeOK(d)) return;
     final easeItem = r.mode == 'card' ? Item.card(d) : Item.q(d, q);
     r.items.insert(math.min(r.items.length, r.i + 1), easeItem);
     r.eased++;
@@ -718,7 +719,7 @@ class Runner {
     final out = <({String t, String? bk, String? bl})>[];
     final L = m.m.L;
     final wrong = m.m.items.where((it) => it.ok != true).toList();
-    final pct = r.total / r.max;
+    final pct = r.max > 0 ? r.total / r.max : 0.0;
     final next = a.vocab.levels.contains(L + 1) ? L + 1 : 0;
     if (r.pass && pct >= .85) {
       out.add((t: f('top', [L, next]), bk: next > 0 ? 'next' : null, bl: next > 0 ? f('nextBtn', [next]) : null));
@@ -777,7 +778,7 @@ class Runner {
     final r = m.r!;
     final out = <({String t, String? bk, String? bl})>[];
     final wrong = m.m.items.where((it) => it.ok != true).toList();
-    final pct = r.total / r.max;
+    final pct = r.max > 0 ? r.total / r.max : 0.0;
     if (r.pass) {
       out.add((t: t.mkBctPass, bk: null, bl: null));
     } else if (pct >= .5) {

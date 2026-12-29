@@ -109,9 +109,18 @@ def rows():
 
 def generate(args, todo):
     os.makedirs(args.out, exist_ok=True)
-    idx_path = os.path.join(args.out, 'index.json')
-    index = json.load(open(idx_path, encoding='utf-8')) if os.path.exists(idx_path) else {}
     k, n = (int(x) for x in args.part.split('/'))
+    idx_name = f'index{k}.json' if n > 1 else 'index.json'
+    idx_path = os.path.join(args.out, idx_name)
+    index = json.load(open(idx_path, encoding='utf-8')) if os.path.exists(idx_path) else {}
+    def save_part():
+        if n > 1:
+            tmp = idx_path + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as f:
+                json.dump(index, f, ensure_ascii=False, indent=0, sort_keys=True)
+            os.replace(tmp, idx_path)
+        else:
+            mv.save_index(args.out, index)
     mk = mv.Maker(args.tts, args.asr, args.threads, args.masters, [r['zh'] for r in todo])
     mv.voice_of = lambda who: (int(who.split(':')[0]), float(who.split(':')[1]))
     done = 0
@@ -125,14 +134,17 @@ def generate(args, todo):
         index[r['clip']] = dict(made, **({'remade': 1} if old and args.verify else {}))
         done += 1
         if done % 20 == 0:
-            mv.save_index(args.out, index)
+            save_part()
             print(f'{done} made, last {r["clip"]} ser {made["ser"]}', flush=True)
-    mv.save_index(args.out, index)
+    save_part()
     mv.report(index)
 
 
 def make_zip(out, todo, credit=None):
-    index = json.load(open(os.path.join(out, 'index.json'), encoding='utf-8'))
+    index = {}
+    for f in sorted(os.listdir(out)):
+        if f.startswith('index') and f.endswith('.json'):
+            index.update(json.load(open(os.path.join(out, f), encoding='utf-8')))
     names, bad = [], []
     for r in todo:
         c = index.get(r['clip'])

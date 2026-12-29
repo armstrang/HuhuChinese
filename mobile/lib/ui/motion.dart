@@ -482,7 +482,13 @@ class MoveLook extends SnapshotPainter {
   Rect? dst;
   RRect? clip;
   double alpha = 1, dim = 0;
-  ui.Image? ground;
+  ui.Image? _ground;
+  ui.Image? get ground => _ground;
+  set ground(ui.Image? v) {
+    if (identical(_ground, v)) return;
+    _ground?.dispose();
+    _ground = v;
+  }
 
   /// land.dart: the edge a page arrives (or leaves) behind, in place of [clip], and the bands of land along it
   Path? edge;
@@ -545,6 +551,13 @@ class MoveLook extends SnapshotPainter {
     seed = null;
     fill = null;
     set();
+  }
+
+  @override
+  void dispose() {
+    _ground?.dispose();
+    _ground = null;
+    super.dispose();
   }
 
   void _bands(Canvas c, Offset o) {

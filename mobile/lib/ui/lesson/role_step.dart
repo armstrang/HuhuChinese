@@ -354,11 +354,14 @@ class _OwnRecordState extends State<_OwnRecord> {
 
   Future<void> _record() async {
     if (recording) return;
+    lessonStopAudio();
     Hx.tap.play();
     setState(() => recording = true);
     final out = await Native.I.talkRecord(); // ends at stop (or after 30 s)
     if (!mounted) return;
-    final ok = out != null && await OwnVoice.instance.keep(widget.name);
+    final denied = out?['denied'] == true;
+    final ms = (out?['ms'] as num?)?.toInt() ?? 0;
+    final ok = !denied && ms > 0 && await OwnVoice.instance.keep(widget.name);
     await Native.I.talkAudioClear();
     if (!mounted) return;
     setState(() {
@@ -366,7 +369,7 @@ class _OwnRecordState extends State<_OwnRecord> {
       saved = saved || ok;
     });
     if (ok) Hx.ok.play();
-    if (out?['denied'] == true) app.micPermissionDenied();
+    if (denied) app.micPermissionDenied();
   }
 
   @override

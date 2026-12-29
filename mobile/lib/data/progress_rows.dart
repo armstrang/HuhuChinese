@@ -60,6 +60,8 @@ bool validLogRow(Object? v) =>
     v[1] is String &&
     v[2] is String &&
     _integer(v[3]) &&
+    (v[3] as num) >= 1 &&
+    (v[3] as num) <= 4 &&
     _count(v[4]) &&
     (v.length < 6 || v[5] == null || v[5] == 0 || v[5] is String) &&
     (v.length < 7 || _count(v[6]));

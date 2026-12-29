@@ -179,6 +179,7 @@ class _WriteSheetState extends State<_WriteSheet> with TickerProviderStateMixin 
   void dispose() {
     _advanceTimer?.cancel();
     _reducedPlayTimer?.cancel();
+    app.stopSpeaking();
     _playCtrl.dispose();
     _wrongCtrl.dispose();
     _hintCtrl.dispose();

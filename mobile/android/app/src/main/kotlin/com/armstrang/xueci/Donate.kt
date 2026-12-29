@@ -1,6 +1,8 @@
 package com.armstrang.xueci
 
 import android.app.Activity
+import android.os.Handler
+import android.os.Looper
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
@@ -22,7 +24,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * donations itself (xc_dn). Off Google Play (the test APK from GitHub) the products are simply not found.
  */
 class Donate(private val activity: Activity) : PurchasesUpdatedListener {
-    private val client: BillingClient = BillingClient.newBuilder(activity)
+    private val main = Handler(Looper.getMainLooper())
+    private val client: BillingClient = BillingClient.newBuilder(activity.applicationContext)
         .setListener(this)
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .build()
@@ -31,27 +34,36 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
     private var buying: ((String) -> Unit)? = null
 
     private var connecting = false
+    private var ended = false
     private val waiters = mutableListOf<(Boolean) -> Unit>()
 
-    private fun connect(done: (Boolean) -> Unit) {
+    private fun onMain(block: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block)
+    }
+
+    private fun connect(done: (Boolean) -> Unit) = onMain {
+        if (ended) {
+            done(false)
+            return@onMain
+        }
         if (client.isReady) {
             done(true)
-            return
+            return@onMain
         }
         waiters.add(done)
-        if (connecting) return
+        if (connecting) return@onMain
         connecting = true
         try {
             client.startConnection(object : BillingClientStateListener {
-                override fun onBillingSetupFinished(result: BillingResult) {
-                    val ok = result.responseCode == BillingClient.BillingResponseCode.OK
+                override fun onBillingSetupFinished(result: BillingResult) = onMain {
+                    val ok = !ended && result.responseCode == BillingClient.BillingResponseCode.OK
                     val pending = waiters.toList()
                     waiters.clear()
                     connecting = false
                     for (w in pending) w(ok)
                 }
 
-                override fun onBillingServiceDisconnected() {
+                override fun onBillingServiceDisconnected() = onMain {
                     connecting = false
                     val pending = waiters.toList()
                     waiters.clear()
@@ -70,33 +82,45 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
     }
 
     /** {"ok":true,"items":[{"id","price"}],"done":n} (n = earlier purchases finished now), or {"ok":false} */
-    fun products(ids: List<String>, done: (String) -> Unit) = connect { ok ->
-        if (!ok) {
-            done("{\"ok\":false}")
-            return@connect
+    fun products(ids: List<String>, done: (String) -> Unit) {
+        if (ids.isEmpty()) {
+            onMain { done("{\"ok\":false}") }
+            return
         }
-        val params = QueryProductDetailsParams.newBuilder()
-            .setProductList(
-                ids.map {
-                    QueryProductDetailsParams.Product.newBuilder()
-                        .setProductId(it)
-                        .setProductType(BillingClient.ProductType.INAPP)
-                        .build()
-                },
-            )
-            .build()
-        client.queryProductDetailsAsync(params) { result, found ->
-            val list: List<ProductDetails> =
-                if (result.responseCode == BillingClient.BillingResponseCode.OK) found.productDetailsList else emptyList()
-            details = list.associateBy { it.productId }
-            sweep { n ->
-                val items = JSONArray()
-                for (id in ids) {
-                    val pd = details[id] ?: continue
-                    val price = pd.oneTimePurchaseOfferDetails?.formattedPrice ?: continue
-                    items.put(JSONObject().put("id", id).put("price", price))
+        connect { ok ->
+            if (!ok) {
+                done("{\"ok\":false}")
+                return@connect
+            }
+            val params = QueryProductDetailsParams.newBuilder()
+                .setProductList(
+                    ids.map {
+                        QueryProductDetailsParams.Product.newBuilder()
+                            .setProductId(it)
+                            .setProductType(BillingClient.ProductType.INAPP)
+                            .build()
+                    },
+                )
+                .build()
+            client.queryProductDetailsAsync(params) { result, found ->
+                onMain {
+                    if (ended) {
+                        done("{\"ok\":false}")
+                        return@onMain
+                    }
+                    val list: List<ProductDetails> =
+                        if (result.responseCode == BillingClient.BillingResponseCode.OK) found.productDetailsList else emptyList()
+                    details = list.associateBy { it.productId }
+                    sweep { n ->
+                        val items = JSONArray()
+                        for (id in ids) {
+                            val pd = details[id] ?: continue
+                            val price = pd.oneTimePurchaseOfferDetails?.formattedPrice ?: continue
+                            items.put(JSONObject().put("id", id).put("price", price))
+                        }
+                        done(JSONObject().put("ok", items.length() > 0).put("items", items).put("done", n).toString())
+                    }
                 }
-                done(JSONObject().put("ok", items.length() > 0).put("items", items).put("done", n).toString())
             }
         }
     }
@@ -125,7 +149,7 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
                 emptyList()
             }
             if (paid.isEmpty()) {
-                done(0)
+                onMain { done(0) }
                 return@queryPurchasesAsync
             }
             val left = AtomicInteger(paid.size)
@@ -133,7 +157,7 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
             for (p in paid) {
                 consume(p) { ok ->
                     if (ok) n.incrementAndGet()
-                    if (left.decrementAndGet() == 0) done(n.get())
+                    if (left.decrementAndGet() == 0) onMain { done(n.get()) }
                 }
             }
         }
@@ -147,7 +171,7 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
     /** ok | pending | cancel | error */
     fun buy(id: String, done: (String) -> Unit) = connect { ok ->
         val pd = details[id]
-        if (!ok || pd == null || buying != null) {
+        if (!ok || pd == null || buying != null || activity.isFinishing || activity.isDestroyed) {
             done("error")
             return@connect
         }
@@ -157,21 +181,42 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
         buying = done
         val r = client.launchBillingFlow(activity, flow)
         if (r.responseCode != BillingClient.BillingResponseCode.OK) {
+            val b = buying
             buying = null
-            done("error")
+            b?.invoke("error")
         }
     }
 
-    override fun onPurchasesUpdated(result: BillingResult, purchases: MutableList<Purchase>?) {
-        val done = buying ?: return
+    override fun onPurchasesUpdated(result: BillingResult, purchases: MutableList<Purchase>?) = onMain {
+        val done = buying
         buying = null
+        val list = purchases.orEmpty()
+        if (done == null) {
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                for (p in list) {
+                    if (p.purchaseState == Purchase.PurchaseState.PURCHASED) consume(p) {}
+                }
+            }
+            return@onMain
+        }
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                val p = purchases?.firstOrNull()
-                when {
-                    p == null -> done("error")
-                    p.purchaseState == Purchase.PurchaseState.PURCHASED -> consume(p) { done(if (it) "ok" else "pending") }
-                    else -> done("pending")
+                if (list.isEmpty()) {
+                    done("error")
+                    return@onMain
+                }
+                val paid = list.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+                if (paid.isEmpty()) {
+                    done("pending")
+                    return@onMain
+                }
+                val left = AtomicInteger(paid.size)
+                val okCount = AtomicInteger(0)
+                for (p in paid) {
+                    consume(p) { ok ->
+                        if (ok) okCount.incrementAndGet()
+                        if (left.decrementAndGet() == 0) onMain { done(if (okCount.get() > 0) "ok" else "pending") }
+                    }
                 }
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> done("cancel")
@@ -180,7 +225,15 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
         }
     }
 
-    fun end() {
+    fun end() = onMain {
+        ended = true
+        connecting = false
+        val pending = waiters.toList()
+        waiters.clear()
+        for (w in pending) w(false)
+        val b = buying
+        buying = null
+        b?.invoke("error")
         try {
             client.endConnection()
         } catch (_: Exception) {

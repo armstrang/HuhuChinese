@@ -113,20 +113,23 @@ ui.Image? skyGround(BuildContext context, Size size, double mode, {bool bare = f
   final key = (th.p, th.low, size, dpr, sky.world.value, sky.gate.value, sky.rise.value, bare);
   final slot = (mode, bare);
   final had = _grounds[slot];
-  if (had != null && had.$1 == key) return had.$2;
+  if (had != null && had.$1 == key) return had.$2.clone();
   try {
     final rec = ui.PictureRecorder();
     final c = Canvas(rec)..scale(dpr);
     SkyPainter(th.p, low: th.low, still: true, mode: mode, asShell: true, bare: bare).paint(c, size);
     final pic = rec.endRecording();
-    final img = pic.toImageSync((size.width * dpr).ceil(), (size.height * dpr).ceil());
-    pic.dispose();
+    final ui.Image img;
+    try {
+      img = pic.toImageSync((size.width * dpr).ceil(), (size.height * dpr).ceil());
+    } finally {
+      pic.dispose();
+    }
     _grounds[slot] = (key, img);
-    // (a look may still draw the old one this frame: let it go after it)
-    if (had != null) WidgetsBinding.instance.addPostFrameCallback((_) => had.$2.dispose());
-    return img;
+    had?.$2.dispose();
+    return img.clone();
   } catch (_) {
-    return had?.$2;
+    return had?.$2.clone();
   }
 }
 
@@ -329,10 +332,14 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
       final dpr = MediaQuery.devicePixelRatioOf(context);
       all = rb.toImageSync(pixelRatio: dpr);
       final rec = ui.PictureRecorder(), w = (r.width * dpr).round(), h = (r.height * dpr).round();
+      if (w <= 0 || h <= 0) return null;
       Canvas(rec).drawImage(all, Offset(-r.left * dpr, -r.top * dpr), Paint());
-      final pic = rec.endRecording(), img = pic.toImageSync(w, h);
-      pic.dispose();
-      return img;
+      final pic = rec.endRecording();
+      try {
+        return pic.toImageSync(w, h);
+      } finally {
+        pic.dispose();
+      }
     } catch (_) {
       return null;
     } finally {
@@ -816,7 +823,9 @@ class _StageState extends State<ScreenStage> with TickerProviderStateMixin {
     final size = MediaQuery.sizeOf(context);
     if (size != _size) {
       _size = size;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _apply());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _apply();
+      });
     }
     // which screen stands where
     String? low;

@@ -323,7 +323,7 @@ class RewardBook {
   Json? exportJ() => j.isEmpty ? null : (Map<String, dynamic>.from(j)..remove('p'));
 
   /// a restored copy, checked entry by entry
-  void restore(Object? raw, {bool clear = false}) {
+  void restore(Object? raw, {bool clear = false, bool keepPending = false}) {
     if (raw is! Map) {
       if (clear && raw == null) {
         j = {};
@@ -332,6 +332,7 @@ class RewardBook {
       }
       return;
     }
+    final oldPending = keepPending ? pending : const <String>[];
     final out = <String, dynamic>{};
     final g = raw['g'];
     if (g is Map) {
@@ -368,6 +369,7 @@ class RewardBook {
           if (x is List && x.length > 1 && x[0] is num && x[1] is num) [x[0], x[1]],
       ];
     }
+    if (oldPending.isNotEmpty) out['p'] = oldPending;
     out['v'] = 1;
     j = out;
     a.lm.keep = charm.k.toSet();

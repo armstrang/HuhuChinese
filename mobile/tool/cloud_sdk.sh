@@ -10,7 +10,7 @@ set -e
 R=armstrang/HuhuChinese
 D=/opt/flutter-dl
 mkdir -p $D
-gh api repos/$R/releases --jq '.[] | select(.tag_name=="dev-flutter-sdk") | .assets[] | [.id,.name] | @tsv' > $D/ids.txt
+gh api repos/$R/releases/tags/dev-flutter-sdk --jq '.assets[] | [.id,.name] | @tsv' > $D/ids.txt
 while read id name; do gh api -H 'Accept: application/octet-stream' repos/$R/releases/assets/$id > "$D/$name"; done < $D/ids.txt
 (cd $D && sha256sum -c SHA256SUMS)
 cat $D/flutter-sdk.tar.xz.part* | xz -d -T0 | tar -x -C /opt

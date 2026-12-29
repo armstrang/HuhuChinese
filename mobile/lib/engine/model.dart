@@ -72,7 +72,7 @@ class LogE {
       t.toInt(),
       id,
       q,
-      i32(a[3]),
+      cli(i32(a[3]), 1, 4),
       i32(a[4]),
       x is String && x.isNotEmpty ? x : null,
       a.length > 6 ? i32(a[6]) : 0,

@@ -79,6 +79,7 @@ class _GrammarState extends State<GrammarScreen> {
     if (app.backHook == _back) app.backHook = null;
     dropLive('grammar');
     gramSubPage.value = false;
+    app.stopSpeaking();
     _scroll.dispose();
     super.dispose();
   }

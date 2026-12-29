@@ -258,7 +258,14 @@ class TalkRecording(
         runCatching { player?.seekTo(requestedPosition) }
     }
 
+    private var playGen = 0
+
     fun pause() {
+        playGen++
+        if (preparing) {
+            resetPlayer()
+            return
+        }
         if (runCatching { player?.isPlaying == true }.getOrDefault(false)) {
             runCatching { player?.pause() }
         }
@@ -286,6 +293,7 @@ class TalkRecording(
             done(false)
             return
         }
+        val gen = ++playGen
         preparing = true
         playDone = done
         io.execute {
@@ -297,18 +305,20 @@ class TalkRecording(
                 null
             }
             main.post {
-                if (file == null || pcm !== data) {
+                if (file == null || pcm !== data || gen != playGen) {
                     file?.delete()
                     finishPlay(false)
                     return@post
                 }
+                var made: MediaPlayer? = null
                 try {
                     playbackFile = file
-                    val mp = MediaPlayer().apply {
+                    val mp = MediaPlayer().also { made = it }
+                    mp.apply {
                         setAudioAttributes(playbackAttrs)
                         setDataSource(file.absolutePath)
                         setOnPreparedListener { readyPlayer ->
-                            if (player !== readyPlayer) {
+                            if (player !== readyPlayer || gen != playGen) {
                                 runCatching { readyPlayer.release() }
                                 return@setOnPreparedListener
                             }
@@ -336,8 +346,10 @@ class TalkRecording(
                         }
                     }
                     player = mp
+                    made = null
                     mp.prepareAsync()
                 } catch (_: Exception) {
+                    runCatching { made?.release() }
                     resetPlayer()
                 }
             }

@@ -528,8 +528,11 @@ abstract class _AppCore extends ChangeNotifier {
     notifyListeners();
   }
 
+  int _langSeq = 0;
+
   /// the study language: its word meanings load the first time it is chosen
   Future<bool> setLang(String pref, {bool silent = false}) async {
+    final seq = ++_langSeq;
     final l = pref == 'auto' ? sysLang() : pref;
     await _ensureLocaleData(l);
     if (!vocab.loaded.contains(l)) {
@@ -538,10 +541,11 @@ abstract class _AppCore extends ChangeNotifier {
         if (band) await App._addLang(bundle, _bandWords, l, '-b');
         vocab.loaded.add(l);
       } catch (_) {
-        toast(t.dataFail);
+        if (seq == _langSeq) toast(t.dataFail);
         return false;
       }
     }
+    if (seq != _langSeq) return false;
     langPref = pref;
     store.set('mm_lang', pref);
     final changed = l != lang;

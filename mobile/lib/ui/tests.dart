@@ -455,17 +455,20 @@ class _Clock extends StatelessWidget {
 }
 
 bool _leavingTest = false;
-void _confirmLeaveTest(BuildContext context, {void Function(bool leave)? onDone}) {
+Future<void> _confirmLeaveTest(BuildContext context, {void Function(bool leave)? onDone}) async {
   if (_leavingTest) return;
   _leavingTest = true;
   testHidden.value = true;
   final t = app.t;
-  askStop(context, title: t.testLeaveT, body: t.testLeaveD, stay: t.testLeaveStay, go: t.testLeaveGo).then((go) {
+  var go = false;
+  try {
+    go = await askStop(context, title: t.testLeaveT, body: t.testLeaveD, stay: t.testLeaveStay, go: t.testLeaveGo);
+  } finally {
     _leavingTest = false;
     testHidden.value = false;
-    onDone?.call(go);
-    if (go) app.go('home');
-  });
+  }
+  onDone?.call(go);
+  if (go) app.go('home');
 }
 
 // ---------------------------------------------------------------- the placement test

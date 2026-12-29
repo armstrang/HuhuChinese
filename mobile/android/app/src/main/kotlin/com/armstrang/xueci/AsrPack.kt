@@ -5,10 +5,12 @@ import android.content.Context
 import android.content.res.AssetManager
 import android.os.Handler
 import android.os.Looper
+import com.google.android.play.core.assetpacks.AssetPackException
 import com.google.android.play.core.assetpacks.AssetPackManager
 import com.google.android.play.core.assetpacks.AssetPackManagerFactory
 import com.google.android.play.core.assetpacks.AssetPackState
 import com.google.android.play.core.assetpacks.AssetPackStateUpdateListener
+import com.google.android.play.core.assetpacks.model.AssetPackErrorCode
 import com.google.android.play.core.assetpacks.model.AssetPackStatus
 import org.json.JSONObject
 import java.io.File
@@ -77,9 +79,11 @@ class AsrPack(context: Context) {
                     playKnows = ok
                     main.post { done(ok) }
                 }
-                .addOnFailureListener {
-                    // not installed from Play, no Play Store, or a bundle without the pack: the phone's own recognizer
-                    playKnows = false
+                .addOnFailureListener { e ->
+                    // Transient offline network failure must not permanently hide Play's pack for the session.
+                    if ((e as? AssetPackException)?.errorCode != AssetPackErrorCode.NETWORK_ERROR) {
+                        playKnows = false
+                    }
                     main.post { done(false) }
                 }
         }.onFailure {
@@ -104,7 +108,14 @@ class AsrPack(context: Context) {
         runCatching {
             m.registerListener(l)
             m.fetch(listOf(PACK))
-                .addOnSuccessListener { states -> states.packStates()[PACK]?.let { onState(m, it, activity, onEvent) } }
+                .addOnSuccessListener { states ->
+                    val st = states.packStates()[PACK]
+                    if (st != null) {
+                        onState(m, st, activity, onEvent)
+                    } else {
+                        main.post { finish(m, if (playKnows == true) "fail" else "none") }
+                    }
+                }
                 .addOnFailureListener { main.post { finish(m, if (playKnows == true) "fail" else "none") } }
         }.onFailure { finish(m, "none") }
     }
