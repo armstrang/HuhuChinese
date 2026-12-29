@@ -330,8 +330,9 @@ class _QCardState extends State<_QCard> {
       c.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            runSpacing: 6,
             children: [chip(it.extra == null ? t.ptStep1 : '${t.ptStep1} ✓', it.extra == null), chip(t.ptStep2, it.extra != null)],
           ),
         ),
