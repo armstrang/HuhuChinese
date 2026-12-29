@@ -136,7 +136,13 @@ class GPoint {
     return w.isEmpty ? eg : w;
   }
 
-  bool get practisable => pool.isNotEmpty || own.isNotEmpty;
+  /// whether something can be asked about it. A point without a word of its own (省略成分) is only asked by its sentences in
+  /// pieces, and four of them have none long enough: they are read, without a button that opens nothing
+  bool get practisable => (pool.isNotEmpty || own.isNotEmpty) && (keys.isNotEmpty || canOrder == null || (_orders ??= canOrder!(this)));
+  bool? _orders;
+
+  /// whether a sentence of the point can be put in order; set with the practice ([GPractice])
+  static bool Function(GPoint p)? canOrder;
 
   /// Masks blocking compound words in [z] without splitting any multi-char key of this point.
   String _masked(String z) {
@@ -428,7 +434,9 @@ Word gOwnWord(GPoint p, GOwn e) {
 class GPractice {
   final LM lm;
   final GBook book;
-  GPractice(this.lm, this.book);
+  GPractice(this.lm, this.book) {
+    GPoint.canOrder = (p) => sentences(p).any((d) => order(p, d) != null);
+  }
 
   List<Word> sentences(GPoint p) => [...p.pool, for (final e in p.own) gOwnWord(p, e)];
 

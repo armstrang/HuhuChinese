@@ -118,6 +118,21 @@ void main() {
     expect(hid, greaterThan(100)); // most names end in their words
   });
 
+  test('every point with a practice button has something to ask, also the ones a chapter wants practised', () {
+    final empty = <String>[];
+    var read = 0;
+    for (final book in ['hsk', 'h3', 'bct']) {
+      for (var l = 1; l <= 6; l++) {
+        for (final p in a.gram!.inBook(book, l)) {
+          if (!p.practisable) read++;
+          if (p.practisable && a.gpr.run(p).isEmpty) empty.add('$book ${p.id}');
+        }
+      }
+    }
+    expect(empty, isEmpty);
+    expect(read, greaterThan(0)); // 省略成分, 非主谓句: read only
+  });
+
   test('a sentence is cut where it can be cut', () {
     final lex = LessonLex.of(a);
     expect(lex.pieces('我是美国人，你呢？'), contains(contains('美国')));
