@@ -839,6 +839,16 @@ class SyllabusEngine {
   }
 
   /// the grammar book and the BCT bank are loaded: the one-time steps can read what they need
+  /// how far those steps are on this phone, as a backup says it (`syv`): a cold start can write one before the grammar
+  /// book and the BCT bank are loaded, and the phone that reads it then does the steps still missing
+  static int marksVersion(App a) {
+    var v = 1;
+    while (v < 5 && a.note['sy${v + 1}'] == 1) {
+      v++;
+    }
+    return v;
+  }
+
   static bool extrasReady(App a) => a.gram != null && a.lm.bct != null;
 
   /// loads what the one-time steps read (a restore waits for it before it turns or adopts any mark)

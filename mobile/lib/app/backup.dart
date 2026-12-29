@@ -145,7 +145,7 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs, bool heavy
     'sy': cleanSyllabusMarks(a.note['sy']) ?? <String, dynamic>{},
     // the marks follow the rules of two dialogues per HSK 3–6 chapter (Dec 2026); a backup without it is converted.
     // 3 (v2.1): chapters finished before the patterns had to be used in their dialogues are already in `dn`
-    'syv': 5,
+    'syv': SyllabusEngine.marksVersion(a),
     // the word rows already follow the HSK 2025 word changes (data/word_moves.dart); a backup without it, from v2.0.7
     // or older (also a Drive copy a phone still on v2.0.7 uploads), is moved and cleared the same way on restore
     'w25': 1,

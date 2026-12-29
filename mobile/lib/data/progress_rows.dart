@@ -68,14 +68,20 @@ bool validLogRow(Object? v) =>
 
 /// Older versions logged a negative answer time when the phone's clock went back during a question (QA,
 /// 14 Dec 2026, B1). Such a row is kept with its time read as 0, so one clock change never locks the log.
+/// A grade outside 1..4, which versions up to 2.0.9 read without a word, becomes the nearest one for the same reason.
 /// Returns [rows] itself when nothing needed repair.
 List repairLogRows(List rows) {
   List? out;
   for (var i = 0; i < rows.length; i++) {
     final v = rows[i];
-    if (v is List && v.length >= 5 && v[4] is num && !((v[4] as num) >= 0)) {
-      (out ??= List.of(rows))[i] = List.of(v)..[4] = 0;
-    }
+    if (v is! List || v.length < 5) continue;
+    final late = v[4] is num && !((v[4] as num) >= 0);
+    final odd = _integer(v[3]) && ((v[3] as num) < 1 || (v[3] as num) > 4);
+    if (!late && !odd) continue;
+    final row = List.of(v);
+    if (late) row[4] = 0;
+    if (odd) row[3] = (v[3] as num) < 1 ? 1 : 4;
+    (out ??= List.of(rows))[i] = row;
   }
   return out ?? rows;
 }
