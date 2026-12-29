@@ -109,6 +109,9 @@ double textWidth(BuildContext context, String text, TextStyle style) {
 /// a gap (＿＿) is one: at the end of a line it goes to the next one whole, or it would read as two gaps
 String wholeGap(String s) => s.contains('＿＿') ? s.replaceAll(RegExp('＿(?=＿)'), '＿\u2060') : s;
 
+/// the same as spans: the joiner has no letter spacing of its own, so the line stands as it did without it
+const gapSpans = [TextSpan(text: '＿'), TextSpan(text: '\u2060', style: TextStyle(letterSpacing: 0)), TextSpan(text: '＿')];
+
 /// a text that is one word gets smaller before it breaks in two (large text in a narrow box); more words wrap as always,
 /// or with [each] get smaller together when one of them is too long for the box
 class OneWord extends StatelessWidget {

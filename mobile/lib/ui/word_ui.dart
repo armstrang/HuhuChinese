@@ -181,7 +181,7 @@ class ExampleText extends StatelessWidget {
           fill != null
               ? TextSpan(text: fill, style: plainFill ? null : TextStyle(color: th.acc, fontWeight: FontWeight.w700))
               : gap
-              ? TextSpan(text: wholeGap('＿＿'), style: TextStyle(color: th.acc, fontWeight: FontWeight.w700))
+              ? TextSpan(children: gapSpans, style: TextStyle(color: th.acc, fontWeight: FontWeight.w700))
               : TextSpan(text: w, style: TextStyle(fontWeight: FontWeight.w700, backgroundColor: p.mark)),
           TextSpan(text: z.substring(i + w.length)),
         ],
@@ -214,7 +214,8 @@ class ZpText extends StatelessWidget {
         children: [
           TextSpan(text: zp.substring(0, m.start)),
           TextSpan(
-            text: gap ? wholeGap('＿＿') : m.group(1),
+            text: gap ? null : m.group(1),
+            children: gap ? gapSpans : null,
             style: TextStyle(color: Pal.mix(th.acc, .82, p.fg), fontWeight: FontWeight.w700),
           ),
           TextSpan(text: zp.substring(m.end)),
