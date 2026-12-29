@@ -92,6 +92,11 @@ void main() {
     });
   }
 
+  test('a learner of business words is not told they were away', () async {
+    final a = await tenDays((a, d) => d == 0 ? a.lm.answer(a.lm.V.data[0], Ans('m', true, ms: 2000)) : a.bprog.answer(a.lm.bct!.words[d].h, true));
+    expect(a.lm.sinceLast()!.gap, 0);
+  });
+
   test('a placement test alone is no day of practice', () async {
     final a = await tenDays((a, d) => a.lm.answer(a.lm.V.data[d], Ans('m', true, ms: 2000, placement: true)));
     expect(a.lm.studyDays(), isEmpty);

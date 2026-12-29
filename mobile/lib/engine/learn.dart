@@ -1722,7 +1722,12 @@ class LM {
       return true;
     });
     if (lastT == null) return null;
-    final gap = dayOf(now()) - dayOf(lastT!);
+    final today = dayOf(now());
+    var gap = today - dayOf(lastT!);
+    // a day of business words, grammar or speaking is no day away
+    for (final d in days0) {
+      if (d <= today && today - d < gap) gap = today - d;
+    }
     var rs = 0.0;
     var rn = 0;
     final t = now();
