@@ -213,9 +213,13 @@ class RestPage extends StatelessWidget {
                     color: p.bg,
                     boxShadow: [BoxShadow(color: p.bg, blurRadius: 14, spreadRadius: 4, offset: const Offset(0, -4))],
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: side),
-                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: low),
+                  // (never taller than most of the page: what does not fit scrolls, it does not go under the edge; K-M1)
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: room * .72),
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.symmetric(horizontal: side),
+                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: low),
+                    ),
                   ),
                 ),
               ],
