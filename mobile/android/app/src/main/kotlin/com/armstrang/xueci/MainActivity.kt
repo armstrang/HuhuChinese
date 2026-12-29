@@ -383,7 +383,7 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "playSfx" -> {
-                    if (listenerL.isInitialized()) listener.unmuteNow()
+                    if (listenerL.isInitialized()) listener.unmuteIfDone()
                     val kind = call.arguments as? String ?: ""
                     if (kind.isNotEmpty()) uiSound.play(kind)
                     result.success(null)

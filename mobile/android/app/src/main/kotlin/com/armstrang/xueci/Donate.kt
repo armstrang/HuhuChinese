@@ -191,37 +191,23 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
         val done = buying
         buying = null
         val list = purchases.orEmpty()
-        if (done == null) {
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                for (p in list) {
-                    if (p.purchaseState == Purchase.PurchaseState.PURCHASED) consume(p) {}
-                }
-            }
-            return@onMain
-        }
-        when (result.responseCode) {
-            BillingClient.BillingResponseCode.OK -> {
-                if (list.isEmpty()) {
-                    done("error")
-                    return@onMain
-                }
-                val paid = list.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
-                if (paid.isEmpty()) {
-                    done("pending")
-                    return@onMain
-                }
+        val paid = list.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+        when (DonateLogic.next(done != null, result.responseCode, list.size, paid.size)) {
+            DonateLogic.Next.LEAVE -> {}
+            DonateLogic.Next.PENDING -> done?.invoke("pending")
+            DonateLogic.Next.CANCEL -> done?.invoke("cancel")
+            DonateLogic.Next.ERROR -> done?.invoke("error")
+            DonateLogic.Next.SWEEP -> sweep { done?.invoke(if (it > 0) "ok" else "error") }
+            DonateLogic.Next.CONSUME -> {
                 val left = AtomicInteger(paid.size)
                 val okCount = AtomicInteger(0)
                 for (p in paid) {
                     consume(p) { ok ->
                         if (ok) okCount.incrementAndGet()
-                        if (left.decrementAndGet() == 0) onMain { done(if (okCount.get() > 0) "ok" else "pending") }
+                        if (left.decrementAndGet() == 0) onMain { done?.invoke(if (okCount.get() > 0) "ok" else "pending") }
                     }
                 }
             }
-            BillingClient.BillingResponseCode.USER_CANCELED -> done("cancel")
-            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> sweep { done(if (it > 0) "ok" else "error") }
-            else -> done("error")
         }
     }
 
@@ -238,5 +224,21 @@ class Donate(private val activity: Activity) : PurchasesUpdatedListener {
             client.endConnection()
         } catch (_: Exception) {
         }
+    }
+}
+
+/** What to do with a purchase Google Play reports; apart from the billing client, so it can be tested. */
+internal object DonateLogic {
+    enum class Next { LEAVE, CONSUME, PENDING, CANCEL, SWEEP, ERROR }
+
+    fun next(waiting: Boolean, code: Int, purchases: Int, paid: Int): Next = when {
+        // Nobody waits for the answer (the connection dropped, or a cash payment went through later): it stays unconsumed.
+        // The next sweep consumes it and counts it; consumed here, it would be counted nowhere (audit, 29 Dec 2026).
+        !waiting -> Next.LEAVE
+        code == BillingClient.BillingResponseCode.OK ->
+            if (purchases == 0) Next.ERROR else if (paid == 0) Next.PENDING else Next.CONSUME
+        code == BillingClient.BillingResponseCode.USER_CANCELED -> Next.CANCEL
+        code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> Next.SWEEP
+        else -> Next.ERROR
     }
 }
