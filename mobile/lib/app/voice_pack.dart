@@ -16,7 +16,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
-import '../data/pinyin.dart' show numbered;
+import '../data/pinyin.dart' show numbered, tone;
 import 'native.dart';
 
 class VoicePack {
@@ -127,8 +127,9 @@ class VoicePack {
       final c = clipFor(d.$1, d.$2, variant: d.$3);
       if (c != null) return c;
     }
-    // (a reading that was asked for and has no clip is not said in another one; 一 and 不 change with what follows them)
-    final loose = pinyin == null || pinyin.isEmpty || _sandhi.hasMatch(t);
+    // (a reading that was asked for and has no clip is not said in another one; 一 and 不 change with what follows them,
+    // and a character read lightly, the 看 of 试试看, is said in full)
+    final loose = pinyin == null || pinyin.isEmpty || _sandhi.hasMatch(t) || t.runes.length == 1 && tone(pinyin) == 5;
     for (final p in [pinyin, if (loose) pinyinOf(t)]) {
       if (p == null || p.isEmpty) continue;
       final w = wordClip(t, p);
