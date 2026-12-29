@@ -267,7 +267,8 @@ class _SheetFrameState extends State<_SheetFrame> with SingleTickerProviderState
         Align(
           alignment: wide ? Alignment.center : Alignment.bottomCenter,
           child: Padding(
-            padding: EdgeInsets.only(bottom: wide ? 0 : mq.viewInsets.bottom),
+            // (a phone lying down and a tablet too: the sheet stands over the keyboard, not half behind it)
+            padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
             child: Material(
               type: MaterialType.transparency,
               child: AnimatedBuilder(

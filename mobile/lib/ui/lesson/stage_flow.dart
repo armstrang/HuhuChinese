@@ -1413,7 +1413,12 @@ class StageScreenState extends State<StageScreen> {
           target: rightOf(q),
           hint: q.kind == QKind.dict ? t.lsDictHint : t.lsHint,
           talk: q.kind == QKind.surprise && lessonCanTalk(),
-          ask: q.ask.isEmpty || q.kind == QKind.picBuild
+          // (a phone lying down shows only this line beside the field: there the word to use and the voice come along)
+          ask: lowRoom(context) && q.kind == QKind.picBuild
+              ? AnswerAsk(q.ask)
+              : lowRoom(context) && q.kind == QKind.dict
+              ? AnswerAsk(_ask(), hanzi: false, onPlay: () => lessonSay(q.say, py: q.sayPy, clip: q.clip))
+              : q.ask.isEmpty || q.kind == QKind.picBuild
               ? null
               : AnswerAsk(q.ask,
                   who: q.kind == QKind.reply || q.kind == QKind.surprise ? (q.task?.who ?? l.other) : null,

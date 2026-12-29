@@ -974,7 +974,7 @@ class _ResearchState extends State<_Research> {
               TextField(
                   controller: _score,
                   textAlign: TextAlign.end,
-                  scrollPadding: fieldScrollPadding,
+                  scrollPadding: lowRoom(context) ? const EdgeInsets.fromLTRB(20, 60, 20, 12) : fieldScrollPadding,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: InputDecoration(isDense: true, border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(vertical: 13), hintText: '–', hintStyle: F.s(16, c: p.soft)),
