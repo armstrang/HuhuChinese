@@ -1024,7 +1024,7 @@ say: 男：小陈，这个月你迟到三次了。/女：对不起，最近地�
 opt: 起晚了/地铁维修/生病了/孩子上学
 ans: B
 allow: 小陈
-tr: Xiao Chen, bulan ini kamu sudah tiga kali terlambat. — Maaf, akhir-akhir ini ada perbaikan jalur kereta, nanti saya berangkat lebih awal. Kenapa si perempuan terlambat? | Xiao Chen, you've been late three times this month. — Sorry, there's metro roadwork; I'll leave earlier. Why was she late? | เสี่ยวเฉิน เดือนนี้คุณสายสามครั้งแล้วนะ — ขอโทษค่ะ รถไฟใต้ดินซ่อมทาง ต่อไปจะออกให้เร็วขึ้น ทำไมเธอมาสาย | Tiểu Trần, tháng này em đến muộn ba lần rồi. — Xin lỗi anh, tàu điện ngầm đang sửa đường, sau này em sẽ đi sớm hơn. Vì sao cô ấy đến muộn?
+tr: Xiao Chen, bulan ini kamu sudah tiga kali terlambat. — Maaf, akhir-akhir ini MRT sedang diperbaiki, nanti saya berangkat lebih awal. Kenapa si perempuan terlambat? | Xiao Chen, you've been late three times this month. — Sorry, the metro is under repair these days; I'll leave earlier. Why was she late? | เสี่ยวเฉิน เดือนนี้คุณสายสามครั้งแล้วนะ — ขอโทษค่ะ ช่วงนี้รถไฟใต้ดินกำลังซ่อมบำรุง ต่อไปจะออกให้เร็วขึ้น ทำไมเธอมาสาย | Tiểu Trần, tháng này em đến muộn ba lần rồi. — Xin lỗi anh, dạo này tàu điện ngầm đang bảo trì, sau này em sẽ đi sớm hơn. Vì sao cô ấy đến muộn?
 
 ## dq2 c15
 say: 女：你们的退货政策是怎样的？/男：十五天内，只要商品没有损坏，都可以退。/问：关于退货，可以知道什么？

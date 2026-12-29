@@ -778,7 +778,7 @@ e: 商店 里 有 [1 水果] 、 [2 蔬菜] [3 及] [4 各 种 饮料] 。 | Sh�
 = C | 继而/要不是 | 继而 + 动作 ／ 要不是……
 t: 9
 i: 7-055
-n: jī'ér / yàobúshì | Kemudian, kalau bukan karena: 继而, 要不是 | Then, if it weren't for: 继而, 要不是 | ต่อมา, ถ้าไม่ใช่เพราะ: 继而 要不是 | Rồi, nếu không phải vì: 继而, 要不是
+n: jì'ér / yàobúshì | Kemudian, kalau bukan karena: 继而, 要不是 | Then, if it weren't for: 继而, 要不是 | ต่อมา, ถ้าไม่ใช่เพราะ: 继而 要不是 | Rồi, nếu không phải vì: 继而, 要不是
 fs: 先 + 动作 ， 继而 + 动作 … 要不是 + 原因 ， 就 + 结果
 k: 继而|要不是
 id: 继而 = kemudian, 要不是 = kalau bukan karena.
@@ -787,7 +787,7 @@ th: 继而 คือต่อมา 要不是 คือถ้าไม่ใช�
 vi: 继而 là tiếp đó, 要不是 là nếu không vì.
 e: 他 [1 先] 是 [2 吃惊] ， [3 继而] [4 大笑 起来] 。
 e: [5 要不是] [6 你 提醒 我] ， 我 [7 就] [8 忘 了] 。
-e: 她 [1 先] 是 [2 愣 了 一下] ， [3 继而] [4 哭 了 起来] 。 | Tā xiān shì lèng le yíxià, jī'ér kū le qǐlái. | Dia mula-mula tertegun sebentar, lalu menangis. | She was stunned at first, then burst into tears. | เธอตะลึงไปครู่หนึ่งแล้วก็ร้องไห้ | Cô ấy lúc đầu sững người, rồi bật khóc.
+e: 她 [1 先] 是 [2 愣 了 一下] ， [3 继而] [4 哭 了 起来] 。 | Tā xiān shì lèng le yíxià, jì'ér kū le qǐlái. | Dia mula-mula tertegun sebentar, lalu menangis. | She was stunned at first, then burst into tears. | เธอตะลึงไปครู่หนึ่งแล้วก็ร้องไห้ | Cô ấy lúc đầu sững người, rồi bật khóc.
 
 = U | 结构助词：之 | 修饰语 + 之 + 名词
 t: 3
@@ -1699,7 +1699,7 @@ en: 之所以A是因为B is the reason A is because B.
 th: 之所以A是因为B คือที่A ก็เพราะB
 vi: 之所以A是因为B là sở dĩ A là vì B.
 e: 我 [1 之所以] [2 选择 这里] ， [3 是 因为] [4 交通 方便] 。
-e: 他 [1 之所以] [2 成功] ， [3 是 因为] [4 他 从不 放弃] 。 | Tā zhī suǒyǐ chénggōng, shì yīnwèi tā cóngbù fàngqì. | Alasan dia berhasil adalah karena dia tidak pernah menyerah. | The reason he succeeded is that he never gave up. | ที่เขาสำเร็จก็เพราะเขาไม่เคยยอมแพ้ | Sở dĩ anh ấy thành công là vì chưa từng bỏ cuộc.
+e: 他 [1 之所以] [2 成功] ， [3 是 因为] [4 他 从不 放弃] 。 | Tā zhī suǒyǐ chénggōng, shì yīnwèi tā cóngbú fàngqì. | Alasan dia berhasil adalah karena dia tidak pernah menyerah. | The reason he succeeded is that he never gave up. | ที่เขาสำเร็จก็เพราะเขาไม่เคยยอมแพ้ | Sở dĩ anh ấy thành công là vì chưa từng bỏ cuộc.
 e: 我 [1 之所以] [2 迟到] ， [3 是 因为] [4 路上 堵车] 。 | Wǒ zhī suǒyǐ chídào, shì yīnwèi lùshang dǔchē. | Alasan saya terlambat adalah karena macet di jalan. | The reason I'm late is that there was a traffic jam. | ที่ฉันมาสายก็เพราะรถติด | Sở dĩ tôi đến muộn là vì tắc đường.
 
 = F | 固然……但是…… | 固然 A，但是 B
