@@ -167,7 +167,7 @@ th: 净/尽是 คือล้วนแต่ 一齐/一同 คือพร้�
 vi: 净/尽是 là toàn là, 一齐/一同 là cùng nhau.
 e: @d 你 别 [1 净] [2 玩 手机] ， 吃 饭 吧 。 | Nǐ bié jìng wán shǒujī, chī fàn ba. | Jangan main HP terus, makan dulu. | Stop playing on your phone all the time; eat. | อย่าเอาแต่เล่นมือถือ กินข้าวก่อน | Đừng chỉ mải chơi điện thoại, ăn cơm đi.
 e: @d 我们 [1 一同] [2 去 吃 饭 吧] 。 | Wǒmen yìtóng qù chī fàn ba. | Mari kita makan bersama. | Let's go and eat together. | ไปกินข้าวด้วยกันเถอะ | Chúng ta cùng đi ăn cơm đi.
-e: @d 他 说 的 [1 尽] [2 是] 好听 的 话 。 | Tā shuō de jǐn shì hǎotīng de huà. | Yang dia katakan cuma kata-kata manis. | All he says is sweet talk. | ที่เขาพูดล้วนแต่เป็นคำหวาน | Những gì anh ấy nói toàn là lời hay ý đẹp.
+e: @d 他 说 的 [1 尽] [2 是] 好听 的 话 。 | Tā shuō de jìn shì hǎotīng de huà. | Yang dia katakan cuma kata-kata manis. | All he says is sweet talk. | ที่เขาพูดล้วนแต่เป็นคำหวาน | Những gì anh ấy nói toàn là lời hay ý đẹp.
 e: @s 下 课 了 ， 同学 们 [1 一齐] [2 走 出] 教室 。 | Xià kè le, tóngxuémen yìqí zǒu chū jiàoshì. | Selesai kelas, para siswa keluar bersamaan. | Class ended and everyone walked out together. | เลิกเรียนแล้ว นักเรียนเดินออกจากห้องพร้อมกัน | Tan học, các bạn cùng nhau đi ra khỏi lớp.
 e: @w 欢迎 各位 [1 一同] [2 参加] 今天 的 会议 。 | Huānyíng gèwèi yìtóng cānjiā jīntiān de huìyì. | Selamat datang semua dalam rapat hari ini. | Welcome, everyone, to today's meeting. | ยินดีต้อนรับทุกท่านเข้าร่วมประชุมวันนี้ | Chào mừng quý vị cùng tham dự cuộc họp hôm nay.
 
