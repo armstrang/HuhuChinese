@@ -4,13 +4,13 @@ Sebelum rilis 2.1.0 (dicatat 24 Des 2026): unggah teks dan screenshot baru dari 
 
 Status 12 Desember 2026: versi terbaru **v2.0.7** (tag di `main`). v2.0.6 menambah pelajaran berpandu, tokoh 你, suara dialog
 (paket suara on-demand lewat Play) dan rekaman suara sendiri di role-play; kebijakan privasi diperbarui 12 Des 2026 untuk keduanya.
-Review editorial teks pelajaran HSK 1–6 dan cerita h4–h6 selesai 25 Des 2026; tinggal smoke test 5 menit di HP fisik dan pastikan di Play Console Data safety masih "tidak mengumpulkan data".
+Review editorial teks pelajaran HSK 1–6 dan cerita h4–h6 selesai 25 Des 2026; tinggal smoke test 5 menit di HP fisik dan samakan Data safety di Play Console dengan `store/listing.md` (29 Des 2026: "ya, mengumpulkan", karena sinkron Drive opsional dan catatan teknis Google Play Billing; pengembang tetap tidak menerima data).
 
 Status 7 Desember 2026: aplikasi bernama **Huhu Chinese** (paket tetap `com.armstrang.xueci`); rilis stabil v1.15 sudah
 terbit, v2.0 (Josh: "perubahan total") dibangun dari `main` dengan `[release final 2.0]` (APK di GitHub, AAB terenkripsi ke branch `aab-out`).
 Langkah AAB di `build-apk.yml` gagal kalau secret `XC_UPLOAD_*` kosong, jadi rilis yang lulus berarti kuncinya terpasang.
-Donasi 护法 (Google Play Billing, konsumable sekali bayar) memberi penghargaan tampilan saja; Data safety tetap
-"tidak mengumpulkan data" dari aplikasi, pembayaran diproses Google Play.
+Donasi 护法 (Google Play Billing, konsumable sekali bayar) memberi penghargaan tampilan saja; pembayaran diproses
+Google Play. Isian Data safety yang berlaku ada di `store/listing.md`.
 
 Status per 20 Oktober 2026 (riwayat): akun Play Console, GitHub Pages, email kontak, 12 tester dan uji di HP sudah siap (Josh). Saat itu aplikasi (Flutter) diuji sebagai 1.0-alpha (pre-release `v1.0-alpha-N` di
 GitHub Releases). Centang item di bawah saat selesai.
@@ -22,9 +22,9 @@ GitHub Releases). Centang item di bawah saat selesai.
   **minimal 12 tester selama 14 hari berturut-turut** sebelum boleh rilis ke publik. Kumpulkan calon tester dari sekarang.
 - [x] **Model bisnis: gratis, tanpa iklan** (Josh, 19 Okt 2026). Pembelian sekali bayar "Pendukung" yang tidak mengunci
   materi belajar bisa dipertimbangkan setelah akun Play aktif.
-- [x] **Izin `INTERNET` tetap ada** (Josh, 19 Okt 2026). Sekarang dipakai hanya untuk donasi lewat Google Play, sinkron
-  Google Drive bila pengguna menyalakannya, dan unduhan paket Play (model suara, gambar, suara dialog). Tidak ada server
-  Huhu Chinese, jadi Data safety tetap "tidak mengumpulkan data".
+- [x] **Izin `INTERNET` tetap ada** (Josh, 19 Okt 2026). Sekarang dipakai hanya untuk Google Play (donasi, pengecekan
+  pembayaran terlambat saat aplikasi dibuka, lembar ulasan, unduhan model pengenal suara) dan sinkron Google Drive bila
+  pengguna menyalakannya. Tidak ada server Huhu Chinese. Isian Data safety: `store/listing.md`.
 - [x] **Sinkron Google Drive: dibuat, opsional** (keputusan Okt 2026 "tidak dibuat" sudah diganti). Mati sampai pengguna
   menyalakannya di layar Cadangan; izin `drive.appdata` saja, file cadangan ke folder aplikasi tersembunyi di Drive
   pengguna sendiri. Kode cadangan + Android Auto Backup tetap ada.
@@ -78,7 +78,7 @@ Untuk Play:
 - [x] Target SDK 36 (Android 16), edge-to-edge, splash screen.
 - [x] Android App Bundle (.aab) dibuat CI bersama APK.
 - [x] Font dibundel, belajar berjalan offline (kecuali donasi, sinkron Drive opsional, dan unduhan paket Play); kebijakan
-  privasi di `docs/privacy/index.html` (ID + EN, terakhir diperbarui 12 Des 2026).
+  privasi di `docs/privacy/index.html` (ID + EN lengkap, ringkasan TH + VI, terakhir diperbarui 30 Des 2026).
 - [x] Kontras teks diuji otomatis di setiap layar dan tema.
 - [x] **Uji di HP sungguhan** (alpha, Josh 20 Okt 2026): pindah progres dari versi sebelumnya, tampilan dan kelancaran, notifikasi
   pengingat (jam yang dipilih, diam setelah latihan, tetap ada setelah restart), widget, berbagi kartu, Android 15/16
@@ -99,12 +99,12 @@ Teks ada di `store/listing.md`.
 - [x] Ikon 512×512: `art/play-icon-512.png`.
 - [x] Feature graphic 1024×500 (`store/feature-*.png`) dan 8 screenshot HP 1080×2160 per bahasa (`store/listing/`, 28 Des 2026).
 - [x] Email kontak di Play Console (wajib, tampil di halaman toko).
-- [ ] Kuesioner rating konten (IARC), target usia 13+, Data safety "tidak mengumpulkan data" (jawaban di `store/listing.md`).
+- [ ] Kuesioner rating konten (IARC), target usia 13+, Data safety (jawaban di `store/listing.md`), dan deklarasi layanan latar depan bila diminta.
 
 ## 5. Bundle untuk uji Play
 
 Workflow **Play test bundle** (Actions → *Play test bundle* → *Run workflow* di `main`) membuat `.aab` bertanda tangan
-upload key, versi `1.0.0-beta.N` (versionCode 1500 + run). Tidak menerbitkan apa pun di GitHub: unduh `.aab` dari
+upload key, versi `<versi pubspec>-beta.N` (versionCode 2120 + run). Tidak menerbitkan apa pun di GitHub: unduh `.aab` dari
 *Artifacts* di halaman run itu, lalu unggah di Play Console → Testing. Gagal dengan pesan jelas kalau secret
 `XC_UPLOAD_*` belum diisi.
 

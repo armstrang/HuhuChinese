@@ -41,4 +41,4 @@ sh3-17-04, sh3-28-01. The zip and its SHA-256 are handed to Josh for the release
 
 ## Not part of this pack
 - The 80 chapter dialogues (unchanged; their clips are fix-3.0's list).
-- HSKK items (content/speak, from content/shadow/hskk-items.tsv): the app reads those with the phone voice, as today.
+- HSKK items (content/speak, from content/shadow/hskk-items.tsv): the app reads those with the phone voice, as today. (Since 28 Dec 2026 they have recordings: `make_speak_voice.py`.)

@@ -2,7 +2,7 @@
 
 Salin teks di bawah ke **Play Console → Grow → Store presence → Main store listing**.
 Bahasa utama: **Indonesia**; tambahkan **English**, **ไทย** dan **Tiếng Việt** sebagai terjemahan.
-**24 Des 2026, v2.1.0:** teks latihan harian, cerita bergambar, Huhu Laoshi, catatan rilis dan screenshot baru. **22 Des 2026:** pelajaran enam langkah, 5.375 kata, catatan rilis baru; bagian Thai dan Vietnam untuk saat ini dianggap sudah dibaca penutur asli (keputusan Josh, 28 Des 2026). Diperbarui 12 Des 2026 untuk **v2.0.7** (audit pemasaran): judul seragam di keempat bahasa (Inggris = judul yang sudah tayang di Play), deskripsi singkat dibuka dengan gratis, tanpa iklan, tanpa akun, offline; bagian baru tentang pelajaran berpandu, 你 sebagai tokoh utama, suara dialog, gambar, bacaan HSK 4–6 (v2.0.6); catatan rilis v2.0.7 (juga menyebut Pasangan Nada dan Dikte); bagian Menulis hanzi, Percakapan harian, Istirahat dan Widget dikeluarkan dari deskripsi lengkap supaya muat di 4.000 karakter (fiturnya tetap ada). Teks Thai dan Vietnam bagian baru perlu dicek penutur asli. Riwayat: v2.0.5 (11 Des) memperkenalkan nama Huhu Chinese dan sinkronisasi Google Drive. Josh ingin deskripsi dan catatan rilis bahasa Inggris dipakai di Play. **14 Des 2026:** pembuka deskripsi lengkap tidak lagi menjelaskan 学词 (sisa nama XueCi), path screenshot dibetulkan ke `store/listing/`, catatan Data safety menyebut model suara yang diunduh sekali.
+**24 Des 2026, v2.1.0:** teks latihan harian, cerita bergambar, Huhu Laoshi, catatan rilis dan screenshot baru. **22 Des 2026:** pelajaran enam langkah, 5.375 kata, catatan rilis baru; bagian Thai dan Vietnam untuk saat ini dianggap sudah dibaca penutur asli (keputusan Josh, 28 Des 2026). Diperbarui 12 Des 2026 untuk **v2.0.7** (audit pemasaran): judul seragam di keempat bahasa (Inggris = judul yang sudah tayang di Play), deskripsi singkat dibuka dengan gratis, tanpa iklan, tanpa akun, offline; bagian baru tentang pelajaran berpandu, 你 sebagai tokoh utama, suara dialog, gambar, bacaan HSK 4–6 (v2.0.6); catatan rilis v2.0.7 (juga menyebut Pasangan Nada dan Dikte); bagian Menulis hanzi, Percakapan harian, Istirahat dan Widget dikeluarkan dari deskripsi lengkap supaya muat di 4.000 karakter (fiturnya tetap ada). Teks Thai dan Vietnam bagian baru perlu dicek penutur asli. **29 Des 2026:** kalimat Thai dan Vietnam yang bilang suara baca memakai suara HP diganti (sejak 2.1.0 semuanya rekaman), "hadiah belajar" dibedakan dari penghargaan donatur, izin dan Data safety disesuaikan dengan kode. Riwayat: v2.0.5 (11 Des) memperkenalkan nama Huhu Chinese dan sinkronisasi Google Drive. Josh ingin deskripsi dan catatan rilis bahasa Inggris dipakai di Play. **14 Des 2026:** pembuka deskripsi lengkap tidak lagi menjelaskan 学词 (sisa nama XueCi), path screenshot dibetulkan ke `store/listing/`, catatan Data safety menyebut model suara yang diunduh sekali.
 
 | Bagian | File / isi |
 |---|---|
@@ -40,7 +40,7 @@ LAUTAN JIWA
 Semua katamu tampil sebagai satu bola cahaya yang bersinar saat kamu masih ingat. Lima elemen menunjukkan sisi belajarmu yang kuat dan yang lemah.
 
 HADIAH DAN KILAS BALIK
-Kumpulkan medali Huhu berkostum, gelar yang bisa kamu pakai, pusaka streak, dan segel untuk tiap unit yang semua katanya kokoh. Tiap hadiah membawa satu kutipan klasik Tiongkok beserta artinya. Hadiah tidak diundi dan tidak bisa dibeli. Tiap Senin ada kilas balik minggu lalu, tiap tanggal 1 bulan lalu, dan bisa kamu bagikan sebagai gambar.
+Kumpulkan medali Huhu berkostum, gelar yang bisa kamu pakai, pusaka streak, dan segel untuk tiap unit yang semua katanya kokoh. Tiap hadiah membawa satu kutipan klasik Tiongkok beserta artinya. Hadiah belajar tidak diundi dan tidak bisa dibeli. Tiap Senin ada kilas balik minggu lalu, tiap tanggal 1 bulan lalu, dan bisa kamu bagikan sebagai gambar.
 
 KARTU, KUIS, DAN TELINGA TAJAM
 Geser ke kanan untuk "Saya tahu", ke kiri untuk "Belum tahu". Bilang tahu? Buktikan dulu. Kuis melatih arti, hanzi, nada, pendengaran, kalimat, dan terjemahan, satu jenis atau campur. Telinga tajam melatihmu membedakan kata yang mirip bunyinya, dari kata yang sering kamu tukar.
@@ -93,7 +93,7 @@ THE SOUL SEA
 All your words become one orb of light. The words you still remember shine brightest. Five elements show which side of your learning is strong and which needs work.
 
 REWARDS AND LOOK BACKS
-Collect medals of Huhu in costume, titles you can wear, streak treasures and a seal for every unit whose words are all solid. Each reward carries a classical Chinese line and its meaning. Nothing is drawn by luck or bought. Every Monday a look back at last week, on the 1st at last month, and you can share it as a picture. Missed a day? A charm keeps your streak.
+Collect medals of Huhu in costume, titles you can wear, streak treasures and a seal for every unit whose words are all solid. Each reward carries a classical Chinese line and its meaning. Study rewards are never drawn by luck or bought. Every Monday a look back at last week, on the 1st at last month, and you can share it as a picture. Missed a day? A charm keeps your streak.
 
 CARDS, QUIZ AND SHARP EAR
 Swipe right for "I know it", left for "Don't know". Say you know it? Prove it first. The quiz covers meanings, hanzi, tones, listening, sentences and translation, one kind or mixed. Sharp Ear trains you to tell apart words that sound alike, starting with the ones you mix up.
@@ -146,7 +146,7 @@ Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK
 คำทั้งหมดของคุณกลายเป็นลูกแก้วแสง คำที่ยังจำได้จะสว่างที่สุด ธาตุทั้งห้าบอกว่าด้านไหนแข็งแรงและด้านไหนต้องฝึก
 
 รางวัลและการย้อนดู
-สะสมเหรียญหูหู่ในชุดต่าง ๆ ฉายาที่สวมได้ สมบัติการฝึกต่อเนื่อง และตราประทับของทุกหน่วยที่คำมั่นคงครบ ทุกรางวัลมีวรรคทองจีนโบราณพร้อมความหมาย ไม่มีการสุ่มและซื้อไม่ได้ ทุกวันจันทร์ย้อนดูสัปดาห์ก่อน ทุกวันที่ 1 ย้อนดูเดือนก่อน และแชร์เป็นภาพได้ พลาดไปวันหนึ่ง? เครื่องรางช่วยรักษาการฝึกต่อเนื่องไว้
+สะสมเหรียญหูหู่ในชุดต่าง ๆ ฉายาที่สวมได้ สมบัติการฝึกต่อเนื่อง และตราประทับของทุกหน่วยที่คำมั่นคงครบ ทุกรางวัลมีวรรคทองจีนโบราณพร้อมความหมาย รางวัลการเรียนไม่มีการสุ่มและซื้อไม่ได้ ทุกวันจันทร์ย้อนดูสัปดาห์ก่อน ทุกวันที่ 1 ย้อนดูเดือนก่อน และแชร์เป็นภาพได้ พลาดไปวันหนึ่ง? เครื่องรางช่วยรักษาการฝึกต่อเนื่องไว้
 
 การ์ด แบบทดสอบ และหูไว
 ปัดขวาว่า "รู้" ปัดซ้ายว่า "ยังไม่รู้" บอกว่ารู้? พิสูจน์ก่อน แบบทดสอบฝึกความหมาย ตัวอักษร วรรณยุกต์ การฟัง เติมประโยค พิมพ์พินอิน และการแปล หูไวช่วยฝึกแยกคำที่เสียงคล้ายกัน เริ่มจากคำที่คุณสับสนบ่อย
@@ -158,7 +158,7 @@ Huhu Chinese ช่วยให้คุณท่องคำศัพท์ HSK
 สอบจำลอง HSK ตามข้อสอบ HSK 3.0: ส่วน จำนวนข้อ และเวลาเหมือนกัน ห้าชุดต่อระดับ กระดาษคำตอบและการปักธงแบบสอบด้วยคอมพิวเตอร์ บทสนทนาสองเสียง และเฉลยทุกข้อพร้อมบทและคำแปล ตั้งวันสอบแล้วดูการนับถอยหลัง การฝึก HSKK ฝึกพูดตาม ตอบคำถาม และเล่าเรื่องจากภาพ คะแนนเป็นเพียงแนวทาง ไม่ใช่คะแนนจากผู้คุมสอบ
 
 พูดแล้วดูผล
-พูดคำหรือประโยค แล้วตัวอักษรแต่ละตัวจะเป็นสีเขียวหรือแดง โมเดลรู้จำเสียงจะดาวน์โหลดครั้งเดียวเมื่อคุณฝึกพูดครั้งแรก จากนั้นใช้ได้โดยไม่ต้องมีอินเทอร์เน็ต เสียงอ่านใช้เสียงภาษาจีนในโทรศัพท์ของคุณ
+พูดคำหรือประโยค แล้วตัวอักษรแต่ละตัวจะเป็นสีเขียวหรือแดง โมเดลรู้จำเสียงจะดาวน์โหลดครั้งเดียวเมื่อคุณฝึกพูดครั้งแรก จากนั้นใช้ได้โดยไม่ต้องมีอินเทอร์เน็ต คำศัพท์และบทสนทนามีเสียงบันทึกอยู่ในแอป
 
 ภาษาจีนธุรกิจ (BCT)
 คำศัพท์ธุรกิจ BCT A และ B 4,584 คำพร้อมประโยคตัวอย่าง ประโยคฝึก 1,100 ประโยค ตำแหน่งจาก 实习 ถึง 董事 สอบจำลอง BCT A และ B ตามรูปแบบข้อสอบจริง และพูด BCT: ปลอบลูกค้าที่ไม่พอใจเป็นภาษาจีน
@@ -199,7 +199,7 @@ BIỂN LINH HỒN
 Mọi từ của bạn thành một quả cầu ánh sáng. Từ bạn còn nhớ sáng nhất. Năm nguyên tố cho thấy mặt mạnh và mặt cần luyện.
 
 PHẦN THƯỞNG VÀ NHÌN LẠI
-Sưu tầm huy chương Huhu trong các bộ trang phục, danh hiệu để mang, bảo vật chuỗi ngày và con dấu cho mỗi bài mà mọi từ đều vững. Mỗi phần thưởng kèm một câu cổ văn Trung Hoa và nghĩa. Không quay số, không mua được. Thứ Hai nhìn lại tuần trước, ngày 1 nhìn lại tháng trước, và có thể chia sẻ thành ảnh. Lỡ một ngày? Bùa hộ mệnh giữ chuỗi ngày cho bạn.
+Sưu tầm huy chương Huhu trong các bộ trang phục, danh hiệu để mang, bảo vật chuỗi ngày và con dấu cho mỗi bài mà mọi từ đều vững. Mỗi phần thưởng kèm một câu cổ văn Trung Hoa và nghĩa. Phần thưởng học tập không quay số, không mua được. Thứ Hai nhìn lại tuần trước, ngày 1 nhìn lại tháng trước, và có thể chia sẻ thành ảnh. Lỡ một ngày? Bùa hộ mệnh giữ chuỗi ngày cho bạn.
 
 THẺ, TRẮC NGHIỆM VÀ TAI THÍNH
 Vuốt phải là "Tôi biết", vuốt trái là "Chưa biết". Nói biết? Chứng minh trước. Trắc nghiệm luyện nghĩa, chữ Hán, thanh điệu, nghe, điền câu, gõ pinyin và dịch. Tai thính giúp phân biệt những từ phát âm giống nhau, bắt đầu từ các từ bạn hay nhầm.
@@ -211,7 +211,7 @@ THI HSK VÀ HSKK
 Thi thử HSK theo đề HSK 3.0: cùng phần, số câu và thời gian, năm bộ đề mỗi cấp, phiếu trả lời và đánh dấu câu như thi trên máy, hội thoại hai giọng, và giải thích từng câu với lời thoại cùng bản dịch. Đặt ngày thi và theo dõi đếm ngược. Luyện HSKK gồm nhắc lại, trả lời và kể chuyện theo tranh. Điểm chỉ để tham khảo, không phải điểm của giám khảo.
 
 NÓI VÀ XEM
-Nói một từ hay một câu, mỗi chữ Hán chuyển xanh hoặc đỏ. Mô hình nhận dạng giọng nói được tải về một lần khi bạn luyện nói lần đầu, sau đó chạy không cần internet. Giọng đọc dùng giọng tiếng Trung trên điện thoại của bạn.
+Nói một từ hay một câu, mỗi chữ Hán chuyển xanh hoặc đỏ. Mô hình nhận dạng giọng nói được tải về một lần khi bạn luyện nói lần đầu, sau đó chạy không cần internet. Từ vựng và hội thoại có giọng thu sẵn trong ứng dụng.
 
 TIẾNG TRUNG THƯƠNG MẠI (BCT)
 4.584 từ thương mại BCT A và B có câu ví dụ, 1.100 câu luyện, cấp bậc từ 实习 đến 董事, thi thử BCT A và B theo cấu trúc đề chính thức, và Nói BCT: xoa dịu khách hàng đang bực bằng tiếng Trung.
@@ -235,7 +235,12 @@ v2.1.0: Mỗi chương HSK giờ được kể bằng tranh trong sáu bước. 
 - **Akses aplikasi:** semua fitur bisa dipakai tanpa login.
 - **Iklan:** tidak ada.
 - **Pembelian dalam aplikasi:** ya, hanya donasi sukarela 护法 (tiga produk sekali bayar yang bisa dibeli berulang: `dukung_teh` Rp15.000, `dukung_makan` Rp39.000, `dukung_traktir` Rp99.000). Tidak membuka fitur apa pun; donatur hanya mendapat penghargaan tampilan 护法 (satu lencana dan empat gelar) di Koleksi.
-- **Izin aplikasi:** notifikasi (pengingat harian), mulai saat HP dinyalakan (memasang ulang pengingat), getar, mikrofon (latihan bicara dan Bicara BCT, diminta saat pertama dipakai), ubah pengaturan audio (menurunkan suara saat mengenali ucapan), internet dan penagihan Google Play (halaman donasi, dan sejak v2.0.5 sinkronisasi Google Drive bila dinyalakan). Masuk akun Google lewat layanan Google Play hanya untuk sinkronisasi Google Drive (scope `drive.appdata`).
-- **Data safety:** tidak mengumpulkan data, tidak membagikan data. Sejak v2.0.5: sinkronisasi Google Drive opsional mengirim file cadangan langsung dari HP ke folder aplikasi tersembunyi (`drive.appdata`) di Google Drive milik pengguna sendiri, tanpa server Huhu Chinese; menurut panduan Data safety, unggahan ke penyimpanan milik pengguna sendiri (Google Drive) yang diatur oleh ketentuan penyedianya tidak perlu dinyatakan sebagai pengumpulan. File `.huhulingo` dibagikan hanya atas tindakan pengguna (pengecualian berbagi atas inisiatif pengguna). Selain itu, tidak ada data yang keluar dari perangkat. Ucapan diubah jadi teks di perangkat oleh pengenal suara di dalam aplikasi; model suaranya diunduh sekali saat pertama latihan bicara (versi Play lewat Google Play, APK di GitHub sudah membawanya), lalu mengenali ucapan tanpa internet, dan tidak ada audio yang dikirim; kalau gagal, oleh pengenal suara HP. Percakapan harian dan pelatih "AI Lokal" dinilai dengan aturan di HP, tanpa internet. Teks dan skor tidak disimpan. Semua suara baca adalah rekaman yang ikut di dalam aplikasi; aplikasi tidak memakai TTS HP. Satu rekaman Bicara BCT (maks. 30 detik) hanya sementara di perangkat dan dihapus setelah dikirim, saat merekam lagi, atau saat keluar; tidak masuk cadangan. Pengenal suara HP bisa memakai layanan penyedianya kalau paket bahasa offline belum terpasang, seperti tertulis di kebijakan privasi. Ajakan ulasan: lembar ulasan bawaan Google Play, paling banyak dua kali (setelah segel 好 pertama dan setelah bab ke-5 yang disegel), ditangani Google; aplikasi tidak menerima apa pun tentang ulasan, jadi tidak mengubah jawaban Data safety. Baris "Beri ulasan di Google Play" di Pengaturan hanya membuka halaman Play aplikasi. Kalau Play Console menanyakan, jawab sesuai kebijakan privasi, jangan lebih longgar. **Cek 12 Des 2026:** halaman Play yang tayang menulis "mungkin mengumpulkan aktivitas aplikasi", berbeda dari jawaban di sini; samakan di Play Console → Policy → App content → Data safety.
-- **Rating konten (IARC):** kuesioner dijawab "tidak" untuk kekerasan, konten seksual, bahasa kasar, obat-obatan, judi, interaksi pengguna. Hasilnya biasanya rating untuk semua umur.
+- **Izin aplikasi:** notifikasi (pengingat harian), mulai saat HP dinyalakan (memasang ulang pengingat), getar, mikrofon (latihan bicara dan Bicara BCT, diminta saat pertama dipakai), ubah pengaturan audio (membisukan media saat mendengarkan ucapan), internet dan status jaringan (Google Play, sinkronisasi Google Drive bila dinyalakan, unduhan model suara), dan penagihan Google Play (donasi). Tiga izin dibawa komponen unduhan Google Play, bukan kode kita: layanan latar depan, layanan latar depan sinkronisasi data, dan tetap terjaga (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK`). Kalau Play Console meminta **deklarasi layanan latar depan**: jenis *Data sync*, dipakai Play Asset Delivery untuk mengunduh dan memasang model pengenal ucapan yang diminta pengguna. Masuk akun Google lewat layanan Google Play hanya untuk sinkronisasi Google Drive (scope `drive.appdata`).
+- **Data safety** (keputusan Josh 15 Des 2026: jujur mencantumkan; diperiksa ulang 29 Des 2026). Jawab **Ya, aplikasi mengumpulkan data**, tidak membagikan. "Dikumpulkan" di sini = dikirim keluar dari HP oleh aplikasi atau komponen di dalamnya; kami sendiri tidak menerima apa pun.
+  - Lewat sinkronisasi Google Drive (opsional, untuk fungsi aplikasi, tidak sementara): *Aktivitas aplikasi › Interaksi aplikasi* (jawaban dan progres), *Info pribadi › Nama* (nama Mandarin di profil 你), *Info pribadi › Info lainnya* (laki-laki/perempuan, negara asal), *Info keuangan › Histori pembelian* (jumlah donasi).
+  - Lewat Google Play Billing Library: *Info dan performa aplikasi › Diagnostik*, disarankan dicentang (wajib, tujuan Analisis). Sejak versi 6 pustaka itu mengirim catatan pemakaian API dan masalah sambungan ke Google (catatan rilisnya), dan aplikasi menyambungkannya beberapa detik setelah dibuka. Google tidak menulis tegas apakah ini wajib dinyatakan; menyatakan lebih banyak tidak melanggar, kurang bisa.
+  - Tidak dicentang: rekaman suara (ucapan dinilai di HP; pengenal suara HP hanya cadangan dan dijalankan layanan HP), email (hanya ditampilkan), file, lokasi, kontak, ID perangkat.
+  - Dienkripsi saat dikirim: ya. Bisa minta hapus: ya, `https://armstrang.github.io/HuhuChinese/privacy/#en-18`.
+  - Lembar ulasan Google Play (paling banyak dua kali) dijalankan Google; aplikasi tidak menerima apa pun darinya. Semua suara baca adalah rekaman di dalam aplikasi; TTS HP tidak dipakai.
+- **Rating konten (IARC):** kuesioner dijawab "tidak" untuk kekerasan, konten seksual, bahasa kasar, obat-obatan, judi, interaksi pengguna, dan "ya" untuk pembelian digital (donasi). Periksa pertanyaan alkohol dan rokok: daftar kata resmi HSK memuat 酒, 白酒 dan 烟 sebagai kata dan contoh kalimat, jadi kalau formulir bertanya soal *penyebutan*, jawab ya. Hasilnya biasanya rating untuk semua umur.
 - **Target usia:** 13 tahun ke atas.
