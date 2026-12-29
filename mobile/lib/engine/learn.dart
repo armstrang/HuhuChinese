@@ -598,6 +598,8 @@ class LM {
 
   /// Four (or [nOpts]) options: the word plus distractors that never share any meaning sense, never share exact
   /// pronunciation in listening (`type == 'l'` or [noHomophone]), and never collide with user-marked ambiguous pairs.
+  /// off only in engine_trace_test, whose recorded questions are older than this rule
+  static bool oneReading = true;
   List<Word> wordOpts(Word d, String type, double? hard, [int nOpts = 4, bool noHomophone = false, bool exam = false]) {
     final used = <String>{type == 'm' ? m1(d).toLowerCase() : d.h};
     final usedSenses = <String>{...V.senses(d)};
@@ -628,6 +630,8 @@ class LM {
       if (checkSound && exam && bare.contains(x.pk)) return false;
       if (type == 'c' && clozeFits(d, x, strict: strict)) return false;
       if (type == 'm') {
+        // 落 is both luò and là: read, either meaning is right (heard, only one is)
+        if (oneReading && !noHomophone && x.h == d.h) return false;
         final m = m1(x).toLowerCase();
         return m.isNotEmpty && !used.contains(m) && !sharesSense(x);
       }

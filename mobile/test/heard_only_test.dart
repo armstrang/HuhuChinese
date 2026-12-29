@@ -234,4 +234,21 @@ void main() {
     expect(bad, isEmpty);
     expect(json.encode(senses('客户').intersection(senses('顾客')).toList()), contains('id'));
   });
+
+  test('a word that is read, not heard, never has the meaning of its other reading among the choices', () {
+    final lm = app.lm;
+    final n = <String, int>{};
+    for (final w in app.vocab.data) {
+      n[w.h] = (n[w.h] ?? 0) + 1;
+    }
+    final bad = <String>{};
+    for (final w in app.vocab.data.where((w) => n[w.h]! > 1)) {
+      for (var k = 0; k < 20; k++) {
+        for (final q in ['m', 'cm', 'pm']) {
+          if (lm.question(w, q).words!.any((o) => o.id != w.id && o.h == w.h)) bad.add('$q ${w.h} ${w.p}');
+        }
+      }
+    }
+    expect(bad, isEmpty);
+  });
 }

@@ -363,8 +363,8 @@ class Replay {
 
 void main() {
   // the recordings are of the reference engine: always ten new words without a goal
-  setUpAll(() => LM.easeNew = false);
-  tearDownAll(() => LM.easeNew = true);
+  setUpAll(() => LM.easeNew = LM.oneReading = false);
+  tearDownAll(() => LM.easeNew = LM.oneReading = true);
 
   final dir = Directory('test/fixtures/engine');
   final files = dir.existsSync()
