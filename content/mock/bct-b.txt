@@ -1020,10 +1020,10 @@ allow: 发布会/本来/国际/中心/展览馆
 tr: Peluncuran produk kali ini di mana? — Awalnya di kantor, tapi terlalu kecil, jadi pindah ke pusat konferensi internasional. Di mana peluncurannya? | Where's the product launch? — We planned the office, but it's too small, so it's at the international conference centre. Where is the launch? | งานเปิดตัวสินค้าจัดที่ไหน — เดิมจะจัดที่บริษัท แต่เล็กไป เลยเปลี่ยนเป็นศูนย์ประชุมนานาชาติ งานเปิดตัวจัดที่ไหน | Buổi ra mắt sản phẩm tổ chức ở đâu? — Ban đầu định ở công ty, nhưng chật quá nên đổi sang trung tâm hội nghị quốc tế. Buổi ra mắt ở đâu?
 
 ## dq2 c14
-say: 男：小陈，这个月你迟到三次了。/女：对不起，最近地铁在修路，我以后早点儿出门。/问：女的为什么迟到？
-opt: 起晚了/地铁修路/生病了/孩子上学
+say: 男：小陈，这个月你迟到三次了。/女：对不起，最近地铁在维修，我以后早点儿出门。/问：女的为什么迟到？
+opt: 起晚了/地铁维修/生病了/孩子上学
 ans: B
-allow: 小陈/修路
+allow: 小陈
 tr: Xiao Chen, bulan ini kamu sudah tiga kali terlambat. — Maaf, akhir-akhir ini ada perbaikan jalur kereta, nanti saya berangkat lebih awal. Kenapa si perempuan terlambat? | Xiao Chen, you've been late three times this month. — Sorry, there's metro roadwork; I'll leave earlier. Why was she late? | เสี่ยวเฉิน เดือนนี้คุณสายสามครั้งแล้วนะ — ขอโทษค่ะ รถไฟใต้ดินซ่อมทาง ต่อไปจะออกให้เร็วขึ้น ทำไมเธอมาสาย | Tiểu Trần, tháng này em đến muộn ba lần rồi. — Xin lỗi anh, tàu điện ngầm đang sửa đường, sau này em sẽ đi sớm hơn. Vì sao cô ấy đến muộn?
 
 ## dq2 c15
