@@ -356,7 +356,7 @@ I18N.en = {
       'quiz',
       'Quiz & sentence questions',
       [
-        'Pick a question type in the menu: Recognise (hanzi → meaning), Recall (meaning → hanzi), Tones, Listen, Sentence, <b>Type pinyin</b> (meaning → pinyin from memory, no options), <b>Translation</b> (pick the translation whose meaning fits; the wording doesn’t have to match exactly), and the HSK mock exam. Your daily practice on Home still picks the words and question types for you.',
+        'Pick a question type in the menu: Recognise (hanzi → meaning), Recall (meaning → hanzi), Tones, Listen, Sentence, <b>Translation</b> (pick the translation whose meaning fits; the wording doesn’t have to match exactly), and <b>Mixed</b> (all of them in turn). The HSK simulation is in the Tests tab. Your daily practice on Home still picks the words and question types for you.',
         'Sentence questions give help by the word’s level: HSK 1–2 get the meaning and pinyin, HSK 3–4 the meaning only, HSK 5 and up the sentence alone. Once a word gets strong, the help goes away bit by bit. This help costs you nothing. If you’re still stuck, use <b>Show translation</b>, but that answer doesn’t raise your score.',
         'If you think your choice also fits the sentence, tap <b>My choice fits too</b> (up to 3 times a day). The question doesn’t count, and the two words won’t be paired again.',
       ],
@@ -412,8 +412,8 @@ I18N.en = {
       'backup',
       'Backup & privacy',
       [
-        'All your progress stays on this phone. The app doesn’t use the internet.',
-        '<b>Backup</b> in Settings makes one text code with your progress, realm, goal and meditation days. Paste it under <b>Restore</b> on another phone. Your answer history isn’t included.',
+        'Your progress is kept on this phone. Huhu Chinese has no server and never receives your data.',
+        'In Settings, the backup part saves all your progress to one file, answer history included. On another phone, choose <b>Restore from file</b>. If you like, connect Google Drive. The copy is kept in your own Drive.',
         'You can delete your answer history in Stats; your word progress stays.',
       ],
     ],
@@ -422,7 +422,7 @@ I18N.en = {
       'Sound & display',
       [
         'The speaker buttons play recordings that come with the app, no internet needed. The example sentences in the word list are yours to read: tap the microphone and see how it went.',
-        'Text size follows your phone. The theme is in Settings: automatic, light, dark or true black.',
+        'Text size follows your phone. The theme is in Settings: red or jade, then automatic, light or dark.',
       ],
     ],
   ],
@@ -651,7 +651,7 @@ I18N.en = {
     ],
     [
       'Practice and menu',
-      'Under the card are Cards, Quiz, Grammar and List for free practice. The bottom bar has <b>Study</b>, <b>HSKK</b> for speaking practice and <b>Tests</b> for mock exams. The red seal next to it opens the Soul Sea, where your progress lives.',
+      'Under the card are Cards, Quiz, Grammar and List for free practice. The bottom bar has <b>Study</b>, <b>Speak</b> for speaking practice and <b>Tests</b> for mock exams. The red seal next to it opens the Soul Sea, where your progress lives.',
     ],
     [
       'Start from the Chapter Map',
@@ -819,7 +819,7 @@ I18N.en = {
   wNextU: 'Next unit',
   wPrevW: 'Previous word',
   wNextW: 'Next word',
-  navMoved: 'List, Cards and Quiz now live in the HSK tab. Speaking practice is in HSKK, every test in Tests.',
+  navMoved: 'List, Cards and Quiz now live in the Study tab. Speaking practice is in Speak, every test in Tests.',
   studyL: 'Study on your own',
   hkL1: 'Basic',
   hkL2: 'Intermediate',
