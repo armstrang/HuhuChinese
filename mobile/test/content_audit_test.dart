@@ -84,6 +84,21 @@ void main() {
     expect(bad, isEmpty);
   });
 
+  test('the rest of a grammar gap shows its word only where the pattern says it twice', () {
+    final g = GPractice(a.lm, a.gram!);
+    final bad = <String>[], twice = <String>{};
+    for (final p in a.gram!.pts.where((p) => p.l < 7)) {
+      final n = p.own.where((e) => p.keyIn(e.zh) != null && p.keyIn(e.zh)!.allMatches(e.zh).length > 1).length;
+      for (final d in g.sentences(p)) {
+        final q = g.gap(p, d);
+        if (q == null || !q.gapText.contains(q.opts[q.ans])) continue;
+        n * 2 > p.own.length ? twice.add(p.id) : bad.add('${p.id} ${q.gapText}');
+      }
+    }
+    expect(bad, isEmpty);
+    expect(twice, containsAll(['3-063', '3-042', '5-016'])); // 又 A 又 B, 越 A 越 B, A 也好 B 也好
+  });
+
   test('the name over a grammar gap never says the missing word', () {
     final g = GPractice(a.lm, a.gram!);
     final bad = <String>[];

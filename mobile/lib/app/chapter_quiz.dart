@@ -737,15 +737,17 @@ class ChapterQuiz {
     var at = -1;
     for (final z in [?l.patternLine?.zh, for (final e in p.eg) e.z]) {
       final sp = p.keySpanIn(z);
-      if (sp != null && sp.$1.isNotEmpty) {
-        (line, key, at) = (z, sp.$1, sp.$2);
-        break;
-      }
       final m = p.m?.firstMatch(z);
-      if (m != null && m.group(0)!.isNotEmpty) {
-        (line, key, at) = (z, m.group(0)!, m.start);
-        break;
-      }
+      final hit = sp != null && sp.$1.isNotEmpty
+          ? sp
+          : m != null && m.group(0)!.isNotEmpty
+          ? (m.group(0)!, m.start)
+          : null;
+      if (hit == null) continue;
+      if (key.isEmpty) (line, key, at) = (z, hit.$1, hit.$2);
+      if (z.indexOf(hit.$1) != z.lastIndexOf(hit.$1)) continue; // the rest shows it too: another line if there is one
+      (line, key, at) = (z, hit.$1, hit.$2);
+      break;
     }
     if (key.isEmpty || at < 0) {
       // a pattern with no key to point at (a pattern of whole clauses): one of its examples in order

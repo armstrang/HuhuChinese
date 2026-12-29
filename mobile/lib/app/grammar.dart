@@ -428,11 +428,21 @@ class GPractice {
 
   List<Word> sentences(GPoint p) => [...p.pool, for (final e in p.own) gOwnWord(p, e)];
 
+  static bool _twice(String k, String z) => z.indexOf(k) != z.lastIndexOf(k);
+
+  /// the pattern itself says its word twice (又 A 又 B, 去也罢，不去也罢): most of its sentences do
+  static bool _doubles(GPoint p) {
+    final ks = [for (final e in p.own) (p.keyIn(e.zh), e.zh)];
+    return ks.where((x) => x.$1 != null && _twice(x.$1!, x.$2)).length * 2 > ks.length;
+  }
+
   /// A gap: the point's standalone word blanked at its verified span (never inside a compound word).
   GItem? gap(GPoint p, Word d, {String? activeBook}) {
     final span = p.keySpanIn(d.z);
     if (span == null) return null;
     final (k, at) = span;
+    // the word still stands in the rest: only where the pattern says it twice (又…又…), there it is what is learned
+    if (_twice(k, d.z) && !_doubles(p)) return null;
     final gapText = '${d.z.substring(0, at)}＿＿${d.z.substring(at + k.length)}';
     final others = <String>[];
     void take(Iterable<GPoint> src) {

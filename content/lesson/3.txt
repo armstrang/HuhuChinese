@@ -626,7 +626,7 @@ spot: 包 | 0.20 0.47
 pat: 3-056
 make: Bilang kamu ke kantor naik sepeda. | Say you ride a bike to work. | บอกว่าคุณขี่จักรยานไปทำงาน | Nói bạn đi xe đạp đi làm. | 我骑自行车去上班。 ; 我骑自行车去公司。
 make: Tanya 艾娜 dia pulang naik apa. | Ask 艾娜 how she's getting home. | ถาม 艾娜 ว่าเธอกลับบ้านด้วยอะไร | Hỏi 艾娜 cô ấy về nhà bằng gì. | 你坐什么回家？ ; 你坐什么车回家？
-trap: order | 我们去那儿坐高铁。 | 我们坐高铁去那儿。 | Kita bilang "pergi ke sana naik kereta", tapi di bahasa Mandarin caranya disebut dulu: 坐高铁 + 去. | English says "go there by train", but Chinese says how first: 坐高铁 + 去. | ภาษาไทยพูด "ไปที่นั่นด้วยรถไฟ" แต่ภาษาจีนบอกวิธีก่อน: 坐高铁 + 去 | Tiếng Việt nói "đi đến đó bằng tàu", nhưng tiếng Trung nói phương tiện trước: 坐高铁 + 去.
+trap: order | 我们去那儿用高铁。 | 我们坐高铁去那儿。 | Naik kendaraan = 坐, bukan 用 (pakai), dan caranya disebut dulu: 坐高铁 + 去. | To ride a train is 坐, not 用 (use), and Chinese says how first: 坐高铁 + 去. | นั่งรถใช้ 坐 ไม่ใช่ 用 (ใช้) และบอกวิธีก่อน: 坐高铁 + 去 | Đi bằng tàu là 坐, không phải 用 (dùng), và nói phương tiện trước: 坐高铁 + 去.
 msg: aina | 坐高铁要多长时间？ | Zuò gāotiě yào duō cháng shíjiān? | Naik kereta cepat berapa lama? | How long does the high-speed train take? | นั่งรถไฟความเร็วสูงใช้เวลานานเท่าไร | Đi tàu cao tốc mất bao lâu?
 reply: 两个多小时就到了，很快！ | Liǎng ge duō xiǎoshí jiù dào le, hěn kuài! | Dua jam lebih sudah sampai, cepat! | Just over two hours. Really quick! | สองชั่วโมงกว่าๆ ก็ถึงแล้ว เร็วมาก | Hơn hai tiếng là tới, nhanh lắm!
 rkw: 小时 就 快
