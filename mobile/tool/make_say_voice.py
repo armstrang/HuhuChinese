@@ -51,7 +51,7 @@ SPLICE = frozenset('抛光 网红 退化 谎话 寓意 商贾 无故 价差 寡�
                    '挂账 长单 一体 发怒 火爆 家禽 喧哗 寻觅 淤泥 壁垒 打岔 股民 画册 华裔 可耻 隐性 调休 慰劳 迭起'.split())
 # words the person reads as another word or in another tone: 正当 zhèngdāng (just when) for zhèngdàng (proper), 撇 piē
 # for piě, 因为 yínwéi; the last two are cut off in the source
-OTHER = frozenset('正当 撇 因为 背包 尽量 地道 工地 人家 追究 曲线 审批 应付 大意 握手 不知不觉'.split())
+OTHER = frozenset('正当 撇 因为 背包 尽量 地道 工地 人家 追究 曲线 审批 应付 大意 掏 夹 唉 咳 拧 苗 哪 握手 不知不觉'.split())
 PACE = {'1': .84, '2': .88, '3': .93, '4': .98, '5': 1.02, '6': 1.05, 'x': 1.0}
 HAN = re.compile(r'[\u4e00-\u9fff]')
 TONES = {'\u0304': '1', '\u0301': '2', '\u030c': '3', '\u0300': '4'}

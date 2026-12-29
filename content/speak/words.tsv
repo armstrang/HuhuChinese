@@ -129,7 +129,7 @@ w-9ed0d1ae	1	h:面条儿		mian4 tiao2 r5	面条儿
 w-9152ccee	1	h:明年		ming2 nian2	明年
 w-366b71e1	1	h:明天		ming2 tian1	明天
 w-8385d27d	1	h:名字		ming2 zi5	名字
-w-a7101b12	1	h:哪		na3	哪
+w-a7101b12	1	s:na3		na3	哪
 w-04254cd6	1	h:那		na4	那
 w-70c609f3	1	h:那边		na4 bian1	那边
 w-a2b6e35c	1	h:哪个		na3 ge5	哪个
@@ -1415,7 +1415,7 @@ w-e9467522	4	h:烤		kao3	烤
 w-d6e8a18c	4	h:考虑		kao3 lv4	考虑
 w-20338c54	4	k:14	0.900	kao3 sheng1	考生
 w-9e335c61	4	h:棵		ke1	棵
-w-93b0375e	4	h:咳		ke2	咳
+w-93b0375e	4	s:ke2		ke2	咳
 w-403a928e	4	h:克		ke4	克
 w-f17d9d88	4	h:课程		ke4 cheng2	课程
 w-5f97b933	4	h:科技		ke1 ji4	科技
@@ -1992,7 +1992,7 @@ w-832b0580	4	s:zhong4		zhong4	种
 w-8e3be676	4	s:kong4		kong4	空
 w-43b75564	4	s:chong2		chong2	重
 w-dd2464a7	5	h:哎		ai1	哎
-w-3196d061	5	h:唉		ai4	唉
+w-3196d061	5	s:ai4		ai4	唉
 w-647ec6ef	5	h:爱护		ai4 hu4	爱护
 w-633926e9	5	h:哎呀		ai1 ya1	哎呀
 w-72fdb012	5	h:安		an1	安
@@ -4201,7 +4201,7 @@ w-59d34d72	6	p:ji1+yin1		ji1 yin1	基因
 w-6d74cca2	6	h:机遇		ji1 yu4	机遇
 w-a97ad55b	6	h:给予		ji3 yu3	给予
 w-fa5d0ac6	6	k:14	0.900	ji1 zhi4	机制
-w-5dbdf8ff	6	h:夹		jia1	夹
+w-5dbdf8ff	6	s:jia1		jia1	夹
 w-037f3b3c	6	h:嫁		jia4	嫁
 w-858599ee	6	k:14	0.900	jia1 bei4	加倍
 w-a2d9f21f	6	h:家常		jia1 chang2	家常
@@ -4832,7 +4832,7 @@ w-fc30730c	6	k:14	0.900	tan2 xing4	弹性
 w-936e1d68	6	h:烫		tang4	烫
 w-8a25487f	6	h:糖果		tang2 guo3	糖果
 w-eca21a3b	6	k:14	0.900	tang1 yuan2	汤圆
-w-020177a0	6	h:掏		tao1	掏
+w-020177a0	6	s:tao1		tao1	掏
 w-d68aea6e	6	h:逃		tao2	逃
 w-a71e43c1	6	k:14	0.900	tao4 can1	套餐
 w-3a189b98	6	h:逃跑		tao2 pao3	逃跑
@@ -9919,7 +9919,7 @@ w-c485111e	x	h:棉花		mian2 hua1	棉花
 w-8d320479	x	h:面孔		mian4 kong3	面孔
 w-5bd52fd7	x	h:面貌		mian4 mao4	面貌
 w-6f58b643	x	h:庙		miao4	庙
-w-3a555e02	x	h:苗		miao2	苗
+w-3a555e02	x	s:miao2		miao2	苗
 w-16053098	x	k:14	0.900	miao2 zhun3	瞄准
 w-9ea841d9	x	k:14	0.900	mi4 bu4	密布
 w-d0f8e8df	x	k:14	0.900	mie4 jue2	灭绝
@@ -9965,7 +9965,7 @@ w-cd1d2403	x	k:14	0.900	nian2 xin1	年薪
 w-aa18ca2e	x	h:尿		niao4	尿
 w-03550b01	x	h:拟定		ni3 ding4	拟定
 w-3f8aabf3	x	h:捏		nie1	捏
-w-a30cfe52	x	h:拧		ning2	拧
+w-a30cfe52	x	s:ning2		ning2	拧
 w-6e527ef7	x	h:宁静		ning2 jing4	宁静
 w-2fa37692	x	k:14	0.900	ning2 ju4	凝聚
 w-94326e2a	x	h:宁可		ning4 ke3	宁可
