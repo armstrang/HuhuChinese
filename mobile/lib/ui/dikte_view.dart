@@ -57,6 +57,9 @@ class _DikteState extends State<DikteView> {
   List<bool>? _placed; // order mode, once checked
   int _saySeq = 0;
 
+  /// the field moves when the keyboard opens or the phone turns, and keeps the keyboard
+  final _fieldKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -256,6 +259,21 @@ class _DikteState extends State<DikteView> {
     final p = Th.of(context).p;
     final t = app.t;
     final from = _from(line);
+    if (mode == DkMode.pinyin && !_checked && KeyboardRoom.tight(context)) {
+      // typing with little room: the recording stays beside the field, "check" under it (the keyboard's Done checks too)
+      return TypeTight(
+        prompt: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            PlayDisc(onTap: _say),
+            const SizedBox(width: 8),
+            IntrinsicWidth(child: QuietLink(t.dkSlow, onTap: () => _say(slow: true))),
+          ],
+        ),
+        field: _field(context),
+        rest: [const SizedBox(height: 6), _checkBtn()],
+      );
+    }
     return LiveFit(
       near: true,
       rows: mode == DkMode.pinyin ? 0 : 2,
@@ -279,44 +297,41 @@ class _DikteState extends State<DikteView> {
     );
   }
 
-  Widget _typeArea(BuildContext context) {
+  Widget _typeArea(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _field(context),
+      if (!_checked) ...[const SizedBox(height: 14), _checkBtn()],
+    ],
+  );
+
+  Widget _checkBtn() => GoBtn(label: app.t.dkCheck, wide: true, icon: I.check, onTap: _typed.text.trim().isEmpty ? null : _check);
+
+  Widget _field(BuildContext context) {
     final th = Th.of(context);
     final p = th.p;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Tile(
-          radius: 18,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: TextField(
-            controller: _typed,
-            focusNode: _focus,
-            scrollPadding: fieldScrollPadding,
-            enabled: !_checked,
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _check(),
-            onChanged: (_) => setState(() {}),
-            style: F.s(18, w: FontWeight.w600, c: p.fg),
-            cursorColor: th.acc,
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              hintText: app.t.dkHint,
-              hintStyle: F.s(18, c: p.soft),
-            ),
-          ),
+    return Tile(
+      key: _fieldKey,
+      radius: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: TextField(
+        controller: _typed,
+        focusNode: _focus,
+        scrollPadding: KeyboardRoom.tight(context) ? TypeTight.pad : fieldScrollPadding,
+        enabled: !_checked,
+        autocorrect: false,
+        enableSuggestions: false,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _check(),
+        onChanged: (_) => setState(() {}),
+        style: F.s(18, w: FontWeight.w600, c: p.fg),
+        cursorColor: th.acc,
+        decoration: InputDecoration(
+          border: InputBorder.none,
+          hintText: app.t.dkHint,
+          hintStyle: F.s(18, c: p.soft),
         ),
-        if (!_checked) ...[
-          const SizedBox(height: 14),
-          GoBtn(
-            label: app.t.dkCheck,
-            wide: true,
-            icon: I.check,
-            onTap: _typed.text.trim().isEmpty ? null : _check,
-          ),
-        ],
-      ],
+      ),
     );
   }
 
