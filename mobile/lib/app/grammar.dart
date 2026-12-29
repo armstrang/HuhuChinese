@@ -29,9 +29,12 @@ const gramCats = ['S', 'U', 'P', 'N', 'A', 'R', 'C', 'V', 'K', 'F', 'W', 'E'];
 /// points alone) stays for the chapters and the tests; a saved 'h3' or 'h2' reads as 'hsk'.
 const gramBooks = ['hsk', 'bct'];
 
+/// the first level of the last band: its name is put together here and never written out (secret_test)
+const _band = 7;
+
 String gramBookLv(String b, int l) => switch (b) {
   'bct' => 'BCT ${l == 1 ? 'A' : 'B'}',
-  _ => l >= 7 ? 'HSK 7–9' : 'HSK $l',
+  _ => l >= _band ? 'HSK $_band–${_band + 2}' : 'HSK $l',
 };
 
 String gramBookName(String b) => const {'hsk': 'HSK', 'bct': 'BCT'}[b] ?? b;

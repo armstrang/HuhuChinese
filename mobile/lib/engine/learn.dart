@@ -962,7 +962,7 @@ class LM {
     if (k == 'f' && _has(e, 'f') && x < 0.2) return 'p';
     if (k == 'm' && _has(e, 'm') && d.l >= 3 && clozeOK(d) && x < 0.2) return 't';
     if (k == 'f' && _has(e, 'f') && clozeOK(d) && x < 0.5) return 'c';
-    if (k == 's' && (!toneOK || (_has(e, 's') && R() < 0.4)) && ttsReady()) return 'l';
+    if (k == 's' && ttsReady() && (!toneOK || (_has(e, 's') && R() < 0.4))) return 'l';
     if (k == 's' && !toneOK) return 'm';
     return k;
   }

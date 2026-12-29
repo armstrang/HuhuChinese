@@ -9,7 +9,6 @@ import 'package:xueci/app/grammar.dart';
 import 'package:xueci/app/laoshi.dart';
 import 'package:xueci/app/laoshi_counsel.dart';
 import 'package:xueci/app/lesson.dart';
-import 'package:xueci/app/lesson/bct.dart';
 import 'package:xueci/app/paper.dart' show PChart;
 import 'package:xueci/app/review.dart';
 import 'package:xueci/app/speech.dart';
