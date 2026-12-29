@@ -24,11 +24,29 @@ extension LMPlan on LM {
     return s;
   }
 
-  /// today held something to learn that leaves no answer in the log (the first lessons)
+  /// today held practice that leaves no answer in the log: the first lessons, business words, grammar, speaking, a
+  /// stage of a lesson, a paper (A-M1, 29 Dec 2026: ten days of only BCT or only grammar counted for nothing)
   void addDay() {
+    ls.pendingAnswers?.add(addDay);
+    onPractice?.call();
     final d = dayOf(now());
-    if (studyDays().contains(d)) return;
-    days0 = [...days0, d];
+    if (days0.contains(d) || _loggedOn(d)) return;
+    _keepDays([d]);
+  }
+
+  /// an answer of day [d] stands in the log (placement answers are no practice); the newest are read first
+  bool _loggedOn(int d) {
+    var yes = false;
+    _forEachLogRev((e) {
+      final x = dayOf(e.t);
+      if (x == d && e.f & 16 == 0) yes = true;
+      return !yes && x >= d;
+    });
+    return yes;
+  }
+
+  void _keepDays(Iterable<int> days) {
+    days0 = ({...days0, ...days}.toList()..sort());
     if (days0.length > 730) days0 = days0.sublist(days0.length - 730);
     ls.set('xc_days', days0);
   }

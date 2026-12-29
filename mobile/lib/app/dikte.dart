@@ -351,6 +351,7 @@ class Dikte {
     for (final (k, w) in g) {
       gradeWord(a.lm, w, 'l', ok[k] ? Grade.good : Grade.again);
     }
+    a.lm.addDay();
     a.changed();
     return m;
   }
@@ -362,6 +363,7 @@ class Dikte {
     for (final (k, w) in _gradable(line, upTo)) {
       gradeWord(a.lm, w, 'c', ok[k] ? Grade.good : Grade.again);
     }
+    a.lm.addDay();
     a.changed();
     return placed;
   }

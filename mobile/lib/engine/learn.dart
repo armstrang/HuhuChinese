@@ -148,7 +148,12 @@ class LM {
     logR.add(e);
     if (logR.length >= 2000) {
       final all = [...logA, ...logR];
-      logA = all.length > 28000 ? all.sublist(all.length - 28000) : all;
+      final over = all.length - 28000;
+      if (over > 0) {
+        // the days of the answers that leave the log stay days of practice: a long streak would grow shorter here
+        _keepDays({for (final e in all.take(over)) if (e.f & 16 == 0) dayOf(e.t)});
+      }
+      logA = over > 0 ? all.sublist(over) : all;
       ls.put('xc_logA', encodeLog(logA));
       logR = [];
     }
@@ -379,6 +384,7 @@ class LM {
     st[2] = levelOf(e);
     stats[id] = st;
     _logPush(LogE(t, id, o.q, g, ms, o.x, flags));
+    onPractice?.call();
     if (o.x != null) _addConf(id, o.x!);
     if (had == null || (prevS < 2) != (e.w[1] < 2)) _charS = null;
     _saveMem();
@@ -1631,6 +1637,9 @@ class LM {
   List<int> rest = [];
 
   List<int> days0 = [];
+
+  /// called at every practice (the day's reminder goes quiet)
+  void Function()? onPractice;
 
   /// days a streak charm (护身符, app/rewards.dart) kept: they hold the run like a practice day, nothing else
   Set<int> keep = {};

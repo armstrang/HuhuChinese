@@ -342,6 +342,7 @@ class GProg {
     }
     j[id] = [LM.r2(s[0]), LM.r3(s1), jsRound(s[2]), (cur?[3] ?? 0) + 1, (cur?[4] ?? 0) + (ok ? 1 : 0)];
     ls.set('xc_gram', j);
+    lm.addDay();
   }
 
   int n(String id) => (j[id]?[3] ?? 0).toInt();

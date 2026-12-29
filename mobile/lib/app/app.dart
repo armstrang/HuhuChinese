@@ -406,6 +406,7 @@ abstract class _AppCore extends ChangeNotifier {
     _lastDirtySig = driveSig();
     await _ensureLocaleData(lang);
     lm.ttsReady = () => ttsOK;
+    lm.onPractice = () => runner.studied();
     loadRem();
     canRemind = Native.I.isAndroid;
     Native.I.micGranted().then((v) => micOK = v);

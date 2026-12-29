@@ -230,6 +230,7 @@ class ShadowMarks {
     ];
     a.note[key] = m;
     a.saveNote();
+    a.lm.addDay();
     if (!a.restoring) a.noteDriveDirty();
   }
 

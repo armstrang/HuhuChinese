@@ -53,6 +53,7 @@ class BProg {
       (cur?[4] ?? 0) + (ok ? 1 : 0),
     ];
     ls.set('xc_bct', j);
+    lm.addDay();
   }
 
   static const logMost = 400;

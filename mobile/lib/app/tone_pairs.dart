@@ -161,6 +161,7 @@ class TonePairs {
     if (q.picked != null) return;
     q.picked = pick;
     _count(q.key, q.ok);
+    a.lm.addDay();
     gradeWord(a.lm, q.word, 'l', q.ok ? Grade.good : Grade.again, ms: ms);
     a.changed();
   }

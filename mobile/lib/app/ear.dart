@@ -159,6 +159,7 @@ class EarBook {
     }
     j['p'] = p;
     save();
+    lm.addDay();
     a.changed();
   }
 

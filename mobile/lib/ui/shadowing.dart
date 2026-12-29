@@ -195,6 +195,7 @@ class _ShadowingState extends State<ShadowingScreen> {
     // the first try of a sentence counts in the day's speaking
     if (_scores[_idx] == null) {
       app.spkLog.spoke(app.lm.today(), sc);
+      app.lm.addDay();
       app.saveSpk();
     }
     setState(() {

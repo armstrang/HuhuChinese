@@ -417,6 +417,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
       _clearAudio();
       final sc = s.submit(text);
       app.spkLog.spoke(app.lm.today(), sc * 10);
+      app.lm.addDay();
       app.saveSpk();
     });
     if (s.over) {

@@ -529,6 +529,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       _msgs.add(_Msg.client(line.zh, line.id));
       if (_d.over) _rep = coach(_d, lang: app.lang);
     });
+    app.lm.addDay();
     _down();
   }
 

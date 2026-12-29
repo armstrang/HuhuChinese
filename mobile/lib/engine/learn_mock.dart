@@ -161,5 +161,6 @@ extension LMMock on LM {
     ];
     if (mocks.length > 50) mocks = mocks.sublist(mocks.length - 50);
     ls.set('xc_mock', mocks);
+    addDay();
   }
 }
