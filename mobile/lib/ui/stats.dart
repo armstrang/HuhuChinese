@@ -195,8 +195,10 @@ class StatsScreenState extends State<StatsScreen> {
             ),
             const SizedBox(height: 10),
             // the four bands as an even 2 × 2 grid
-            Builder(
-              builder: (c) {
+            LayoutBuilder(
+              builder: (c, box) {
+                final small = F.s(12.5, c: detailColor, h: 1.25);
+                String said(String b, String r) => '${L10.text(t.band[b])}${r.isNotEmpty ? ' · ${t.lvlWord} $r' : ''}';
                 Widget band(String b, String r) => Expanded(
                   child: Glass(
                     solid: true,
@@ -214,10 +216,14 @@ class StatsScreenState extends State<StatsScreen> {
                           ],
                         ),
                         const SizedBox(height: 2),
+                        // (large text on a small phone: a little smaller before a word breaks in two)
                         Text(
-                          '${L10.text(t.band[b])}${r.isNotEmpty ? ' · ${t.lvlWord} $r' : ''}',
-                          maxLines: 2,
-                          style: F.s(12.5, c: detailColor, h: 1.25),
+                          said(b, r),
+                          maxLines: 3,
+                          style: small,
+                          textScaler: TextScaler.linear(
+                            wholeScale(c, said(b, r), small, (box.maxWidth - 8) / 2 - 26, lines: 3, most: MediaQuery.textScalerOf(c).scale(1)),
+                          ),
                         ),
                       ],
                     ),
@@ -613,14 +619,20 @@ class _InsightsState extends State<_Insights> {
     final p = th.p;
     final t = app.t;
     final i = app.memo('insights', app.lm.insights);
-    final head = Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      children: [
-        Text(t.insT, style: F.s(17, w: FontWeight.w800, c: p.fg)),
-        const SizedBox(width: 8),
-        Expanded(child: Text(t.insPriv, textAlign: TextAlign.right, style: F.s(12, c: p.soft))),
-      ],
+    final title = F.s(17, w: FontWeight.w800, c: p.fg), note = F.s(12, c: p.soft);
+    final head = LayoutBuilder(
+      // (the largest text on a narrow phone leaves no room beside the title: the note goes under it)
+      builder: (context, box) => wordsFit(context, t.insPriv, note, box.maxWidth - 8 - textWidth(context, t.insT, title))
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(t.insT, style: title),
+                const SizedBox(width: 8),
+                Expanded(child: Text(t.insPriv, textAlign: TextAlign.right, style: note)),
+              ],
+            )
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t.insT, style: title), Text(t.insPriv, style: note)]),
     );
     if (i['total'] == 0) {
       return Glass(
@@ -962,7 +974,7 @@ class _ResearchState extends State<_Research> {
               TextField(
                   controller: _score,
                   textAlign: TextAlign.end,
-                  scrollPadding: fieldScrollPadding,
+                  scrollPadding: lowRoom(context) ? const EdgeInsets.fromLTRB(20, 60, 20, 12) : fieldScrollPadding,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: InputDecoration(isDense: true, border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(vertical: 13), hintText: '–', hintStyle: F.s(16, c: p.soft)),

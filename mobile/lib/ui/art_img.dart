@@ -235,6 +235,7 @@ class ArtImg extends StatelessWidget {
             hz,
             locale: const Locale('zh', 'CN'),
             maxLines: 1,
+            textScaler: TextScaler.noScaling, // the box has the picture's size: at large text the word was cut in it
             style: F.s(s * _hzShare / (hz.length > 2 ? _hzLong : 1), family: F.hz, w: FontWeight.w500),
           ),
         ),

@@ -96,33 +96,34 @@ class _InfoState extends State<_Info> {
               builder: (c) {
                 final row = t.tones[i] as List;
                 final col = p.t(i + 1);
+                final words = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${L10.text(row[0])}: ${L10.text(row[2])}', style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.3)),
+                    Rich(L10.text(row[1]), style: F.s(14, c: p.soft, h: 1.3)),
+                  ],
+                );
+                // (the largest text on a narrow phone: the words go under the tone, whole)
+                final under = MediaQuery.textScalerOf(c).scale(1) > 1.3 && MediaQuery.sizeOf(c).width < 380;
+                final shown = Row(
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 40),
+                      child: Text(tz[i].$1, textAlign: TextAlign.center, style: F.s(30, w: FontWeight.w900, family: F.hz, c: col, h: 1.1)),
+                    ),
+                    const SizedBox(width: 12),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 40),
+                      child: Text(tz[i].$2, style: F.s(17, w: FontWeight.w800, c: col)),
+                    ),
+                    const SizedBox(width: 10),
+                    SizedBox(width: 40, height: 24, child: CustomPaint(painter: _ToneCurve(i, col))),
+                    if (!under) ...[const SizedBox(width: 14), Expanded(child: words)],
+                  ],
+                );
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: Row(
-                    children: [
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(minWidth: 40),
-                        child: Text(tz[i].$1, textAlign: TextAlign.center, style: F.s(30, w: FontWeight.w900, family: F.hz, c: col, h: 1.1)),
-                      ),
-                      const SizedBox(width: 12),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(minWidth: 40),
-                        child: Text(tz[i].$2, style: F.s(17, w: FontWeight.w800, c: col)),
-                      ),
-                      const SizedBox(width: 10),
-                      SizedBox(width: 40, height: 24, child: CustomPaint(painter: _ToneCurve(i, col))),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${L10.text(row[0])}: ${L10.text(row[2])}', style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.3)),
-                            Rich(L10.text(row[1]), style: F.s(14, c: p.soft, h: 1.3)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: under ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [shown, const SizedBox(height: 6), words]) : shown,
                 );
               },
             )),

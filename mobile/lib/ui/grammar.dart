@@ -587,7 +587,7 @@ class _GrammarState extends State<GrammarScreen> {
             ),
             const SizedBox(height: 10),
             if (it.kind == 'gap') ...[
-              judged ? _marked(it.d.z, it.p, hz, it.ok! ? p.good : th.acc) : Text(it.gapText, locale: _zh, textAlign: TextAlign.center, style: hz),
+              judged ? _marked(it.d.z, it.p, hz, it.ok! ? p.good : th.acc) : Text(wholeGap(it.gapText), locale: _zh, textAlign: TextAlign.center, style: hz),
               // what the sentence says: without it 他＿＿在睡觉 takes 还, 也 and 都 alike
               if (!judged && _tr(it.d).isNotEmpty) ...[
                 const SizedBox(height: 8),

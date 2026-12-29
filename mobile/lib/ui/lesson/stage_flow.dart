@@ -29,6 +29,7 @@ import '../../app/grammar.dart' show GPoint;
 import '../theme.dart';
 import '../motion.dart' show calmOf;
 import '../practice_kit.dart' show PlayDisc;
+import '../widgets.dart' show OneWord, wholeGap;
 import '../word_ui.dart' show speakErrText, speakScore;
 import 'motion_fx.dart';
 import '../py_scope.dart';
@@ -1249,7 +1250,9 @@ class StageScreenState extends State<StageScreen> {
       h: 1.3,
     );
     final asked = _asked(q);
-    final askIsHan = asked.runes.any((r) => isHan(String.fromCharCode(r)));
+    // (a prompt in the learner's language that names someone, "Kamu mengingatkan 艾娜: …", is not a Chinese one)
+    final hanN = asked.runes.where((r) => isHan(String.fromCharCode(r))).length;
+    final askIsHan = hanN > 0 && hanN * 2 >= RegExp(r'\p{L}', unicode: true).allMatches(asked).length;
     return [
       // the question stands on the pale sky itself
       SizedBox(
@@ -1314,7 +1317,7 @@ class StageScreenState extends State<StageScreen> {
             else if (q.kind == QKind.dict)
               Text(t.lsQRead, style: F.s(16, c: p.soft))
             else if (asked.isNotEmpty)
-              Text(asked, locale: askIsHan ? const Locale('zh', 'CN') : null, style: askIsHan ? han(asked) : latin(asked)),
+              Text(wholeGap(asked), locale: askIsHan ? const Locale('zh', 'CN') : null, style: askIsHan ? han(asked) : latin(asked)),
             // (a word's meaning question has its reading as its second line; a tone question asks for it)
             if (_pyShown && askIsHan && {QKind.story, QKind.gap, QKind.char, QKind.drop, QKind.trans, QKind.pattern, QKind.order, QKind.make}.contains(q.kind))
               Text(_py(q.ask), style: F.s(q.kind == QKind.char ? 20 : 16, c: p.soft, h: 1.35)),
@@ -1410,7 +1413,12 @@ class StageScreenState extends State<StageScreen> {
           target: rightOf(q),
           hint: q.kind == QKind.dict ? t.lsDictHint : t.lsHint,
           talk: q.kind == QKind.surprise && lessonCanTalk(),
-          ask: q.ask.isEmpty || q.kind == QKind.picBuild
+          // (a phone lying down shows only this line beside the field: there the word to use and the voice come along)
+          ask: lowRoom(context) && q.kind == QKind.picBuild
+              ? AnswerAsk(q.ask)
+              : lowRoom(context) && q.kind == QKind.dict
+              ? AnswerAsk(_ask(), hanzi: false, onPlay: () => lessonSay(q.say, py: q.sayPy, clip: q.clip))
+              : q.ask.isEmpty || q.kind == QKind.picBuild
               ? null
               : AnswerAsk(q.ask,
                   who: q.kind == QKind.reply || q.kind == QKind.surprise ? (q.task?.who ?? l.other) : null,

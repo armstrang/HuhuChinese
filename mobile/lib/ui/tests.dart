@@ -188,7 +188,7 @@ class _QPage extends StatelessWidget {
   const _QPage({required this.title, required this.head, required this.child});
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 10),
+    padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + (KeyboardRoom.tight(context) ? 4 : 10)),
     child: Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: liveWidth(context)),
@@ -200,8 +200,9 @@ class _QPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Capsule(title: title),
-                  const SizedBox(height: 12),
+                  // (typing with little room: the title gives its place to the word that is asked)
+                  if (KeyboardRoom.tight(context)) const SizedBox.shrink() else Capsule(title: title),
+                  SizedBox(height: KeyboardRoom.tight(context) ? 0 : 12),
                   // written on the painting: its own ink
                   SkyZone(
                     child: Builder(
@@ -270,6 +271,7 @@ class _QCard extends StatefulWidget {
 class _QCardState extends State<_QCard> {
   final _in = TextEditingController();
   final _focus = FocusNode();
+  final _field = GlobalKey();
   Timer? _sayTimer;
 
   @override
@@ -340,6 +342,25 @@ class _QCardState extends State<_QCard> {
       );
     }
     c.add(qPrompt(context, it, aid: widget.aid));
+    final idk = Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Center(
+          child: Press(
+            onTap: busy ? null : () => widget.onPick(-1),
+            scale: .97,
+            label: t.idk,
+            child: Hit48(
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(t.idk, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w800, c: widget.pick == -1 ? p.fg : th.acc)),
+                  if (pt) Text(t.ptIdkNote, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
     // the question in the middle of the page, its answers as large as the page allows, "don't know" under them
     final ask = [...c];
     c.clear();
@@ -349,8 +370,9 @@ class _QCardState extends State<_QCard> {
       c.addAll([OrderPad(it, key: ValueKey(it), onDone: busy ? null : widget.onOrder)]);
       if (pt) c.add(Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.ptOrderNote, textAlign: TextAlign.center, style: F.s(14, c: p.soft))));
     } else if (_typing) {
-      c.addAll([
-        Row(
+      final tight = KeyboardRoom.tight(context);
+      final field = Row(
+          key: _field,
           children: [
             Expanded(
               child: Glass(
@@ -359,7 +381,7 @@ class _QCardState extends State<_QCard> {
                 child: TextField(
                   controller: _in,
                   focusNode: _focus,
-                  scrollPadding: fieldScrollPadding,
+                  scrollPadding: tight ? TypeTight.pad : fieldScrollPadding,
                   readOnly: busy,
                   autocorrect: false,
                   enableSuggestions: false,
@@ -379,9 +401,10 @@ class _QCardState extends State<_QCard> {
             const SizedBox(width: 8),
             GoBtn(label: it.q == 'pm' ? t.ptNext : t.pyCheck, short: true, onTap: busy ? null : _submit),
           ],
-        ),
-        Padding(padding: const EdgeInsets.fromLTRB(2, 6, 2, 0), child: Rich(t.pyHelp, style: F.s(13.5, c: p.soft, h: 1.45))),
-      ]);
+        );
+      final help = Padding(padding: const EdgeInsets.fromLTRB(2, 6, 2, 0), child: Rich(t.pyHelp, style: F.s(13.5, c: p.soft, h: 1.45)));
+      if (tight) return TypeTight(prompt: qPrompt(context, it, aid: widget.aid, tight: true), field: field, rest: [idk, help]);
+      c.addAll([field, help]);
     } else {
       final n = it.words?.length ?? it.tones!.length;
       rows = n;
@@ -391,27 +414,7 @@ class _QCardState extends State<_QCard> {
       }
       if (it.q == 'pm') c.add(Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.ptBoth, textAlign: TextAlign.center, style: F.s(14, c: p.soft))));
     }
-    c.add(
-      Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Center(
-          child: Press(
-            onTap: busy ? null : () => widget.onPick(-1),
-            scale: .97,
-            label: t.idk,
-            child: Hit48(
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(t.idk, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w800, c: widget.pick == -1 ? p.fg : th.acc)),
-                  if (pt) Text(t.ptIdkNote, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    c.add(idk);
     return LiveFit(
       near: const {'c', 'f', 't'}.contains(it.q),
       rows: rows,
@@ -1121,8 +1124,8 @@ class _TribScreenState extends State<TribScreen> {
         final p = Th.pal(context);
         return [
       _head(context, st.i + 1, st.items.length),
-      // the strikes as a row of icons: done, current, still to come
-      Padding(
+      // the strikes as a row of icons: done, current, still to come (not while typing with little room)
+      if (KeyboardRoom.tight(context)) const SizedBox.shrink() else Padding(
         padding: const EdgeInsets.only(top: 2, bottom: 6),
         child: ExcludeSemantics(
           child: Row(
@@ -1155,7 +1158,7 @@ class _TribScreenState extends State<TribScreen> {
           ),
         ),
       ),
-      Padding(
+      if (KeyboardRoom.tight(context)) const SizedBox.shrink() else Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(strikeName(s.k), textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w700, c: p.fg)),
       ),

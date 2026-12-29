@@ -13,6 +13,7 @@ import '../../app/native.dart';
 import '../glass.dart';
 import '../icons.dart';
 import '../keyboard.dart';
+import '../live.dart' show lowRoom;
 import '../theme.dart';
 import '../ans_mark.dart';
 import '../answer_room.dart';
@@ -20,6 +21,7 @@ import 'common.dart';
 import 'motion_fx.dart' show Kick, KickKind;
 import '../kit.dart' show Tonal;
 import '../turn.dart';
+import '../widgets.dart' show OneWord;
 
 /// what the answer box answers: the line or the task, shown again right above the box while the keyboard is open
 /// (round 2, Dec 2026: on a phone the keyboard covered the clerk's line the learner was answering)
@@ -82,6 +84,7 @@ class AnswerBoxState extends State<AnswerBox> {
   final _c = TextEditingController();
   final _focus = FocusNode(debugLabel: 'answer');
   final _box = GlobalKey();
+  final _row = GlobalKey();
   bool busy = false;
   String partial = '';
   double _kbSeen = 0;
@@ -188,23 +191,14 @@ class AnswerBoxState extends State<AnswerBox> {
     if (docked && kb != _kbSeen) _reveal();
     _kbSeen = kb;
     final ask = widget.ask;
-    return Column(
-      key: _box,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (docked && ask != null) _Quote(key: ValueKey(ask.text), ask: ask, onSize: _reveal),
-        if (docked && widget.extra != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            // one row that scrolls sideways, so the dock stays low over the keyboard
-            child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: widget.extra),
-          ),
-        // Josh, 20 Dec 2026 ("tidak bisa buka keyboard sama sekali"): the field's row keeps its element when the dock's
-        // quote and key words come in above it. Unkeyed, the Column dropped the row and built a new TextField the
-        // moment the keyboard opened; the new one held no connection to the keyboard, so the keyboard closed again
-        // at once and the dock folded away.
-        Row(
-          key: const ValueKey('answer-field'),
+    // a phone lying down has room for one row over the keyboard: the line stands beside the field, not over it (D4)
+    final side = docked && ask != null && lowRoom(context);
+    // Josh, 20 Dec 2026 ("tidak bisa buka keyboard sama sekali"): the field's row keeps its element when the dock's
+    // quote and key words come in above it. Unkeyed, the Column dropped the row and built a new TextField the
+    // moment the keyboard opened; the new one held no connection to the keyboard, so the keyboard closed again
+    // at once and the dock folded away.
+    final field = Row(
+          key: _row,
           children: [
             Expanded(
               child: TextField(
@@ -213,7 +207,7 @@ class AnswerBoxState extends State<AnswerBox> {
                 enabled: widget.enabled && !busy,
                 minLines: 1,
                 maxLines: 3,
-                scrollPadding: fieldScrollPadding,
+                scrollPadding: side ? const EdgeInsets.all(4) : fieldScrollPadding,
                 style: F.s(19, family: F.hz, c: p.fg),
                 decoration: InputDecoration(
                   hintText: busy ? (partial.isEmpty ? t.lsListening : partial) : widget.hint,
@@ -266,7 +260,27 @@ class AnswerBoxState extends State<AnswerBox> {
               ),
             ],
           ],
-        ),
+        );
+    return Column(
+      key: _box,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (side)
+          Row(
+            children: [
+              Expanded(child: _Quote(key: ValueKey(ask.text), ask: ask, onSize: _reveal, side: true)),
+              const SizedBox(width: 10),
+              Expanded(child: field),
+            ],
+          )
+        else if (docked && ask != null) _Quote(key: ValueKey(ask.text), ask: ask, onSize: _reveal),
+        if (docked && widget.extra != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            // one row that scrolls sideways, so the dock stays low over the keyboard
+            child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: widget.extra),
+          ),
+        if (!side) field,
         if (!docked) const SizedBox(height: 12),
         if (docked)
           const SizedBox(height: 8)
@@ -292,7 +306,10 @@ class _Quote extends StatefulWidget {
 
   /// called after the line opens or folds, so the box keeps its field and button above the keyboard
   final VoidCallback onSize;
-  const _Quote({super.key, required this.ask, required this.onSize});
+
+  /// beside the field: two lines also at large text
+  final bool side;
+  const _Quote({super.key, required this.ask, required this.onSize, this.side = false});
   @override
   State<_Quote> createState() => _QuoteState();
 }
@@ -309,7 +326,7 @@ class _QuoteState extends State<_Quote> {
     final big = MediaQuery.textScalerOf(context).scale(10) > 13;
     final line = Text(
       ask.text,
-      maxLines: _open ? null : (big ? 1 : 2),
+      maxLines: _open ? null : (big && !widget.side ? 1 : 2),
       overflow: _open ? TextOverflow.visible : TextOverflow.ellipsis,
       style: ask.hanzi ? F.s(17, family: F.hz, c: p.fg, h: 1.3) : F.s(14.5, w: FontWeight.w600, c: p.fg, h: 1.35),
     );
@@ -369,7 +386,7 @@ class WithPy extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [child, Text(s, style: F.s(14, w: FontWeight.w500, c: Th.of(context).p.soft, h: 1.3))],
+      children: [child, OneWord(s, style: F.s(14, w: FontWeight.w500, c: Th.of(context).p.soft, h: 1.3))],
     );
   }
 }

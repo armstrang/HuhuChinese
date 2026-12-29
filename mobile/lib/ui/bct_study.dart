@@ -1060,7 +1060,7 @@ class _BctStudyState extends State<BctStudyScreen> {
               else ...[
                 if (q.kind == BctQuizKind.sentence) ...[
                   Text(
-                    q.w.z!.replaceAll(q.w.h, '＿＿'),
+                    wholeGap(q.w.z!.replaceAll(q.w.h, '＿＿')),
                     locale: const Locale('zh', 'CN'),
                     style: F.s(25, family: F.zh, w: FontWeight.w600, c: p.fg, h: 1.45),
                   ),

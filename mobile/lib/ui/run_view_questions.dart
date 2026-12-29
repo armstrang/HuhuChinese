@@ -12,6 +12,7 @@ class _QView extends StatefulWidget {
 class _QViewState extends State<_QView> {
   final _in = TextEditingController();
   final _focus = FocusNode();
+  final _field = GlobalKey();
   final _nextKey = GlobalKey();
 
   /// the finger stopped the way on after a right answer: the sheet stays until Next
@@ -110,17 +111,19 @@ class _QViewState extends State<_QView> {
             if (mounted && !it.done) _focus.requestFocus();
           });
         }
-        card.add(
-          Row(
+        final tight = KeyboardRoom.tight(context);
+        final field = Row(
+            key: _field,
             children: [
               Expanded(
                 child: Glass(
-                  inner: true,
+                  inner: !tight,
+                  solid: tight,
                   radius: 18,
                   child: TextField(
                     controller: _in,
                     focusNode: _focus,
-                    scrollPadding: fieldScrollPadding,
+                    scrollPadding: tight ? TypeTight.pad : fieldScrollPadding,
                     autocorrect: false,
                     enableSuggestions: false,
                     textInputAction: TextInputAction.done,
@@ -139,16 +142,12 @@ class _QViewState extends State<_QView> {
               const SizedBox(width: 8),
               GoBtn(label: t.pyCheck, short: true, onTap: _submit),
             ],
-          ),
-        );
-        card.add(
-          Padding(
+          );
+        final help = Padding(
             padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
             child: Rich(hz ? t.hzHelp : t.pyHelp, style: F.s(13.5, c: p.soft, h: 1.4)),
-          ),
-        );
-        below.add(
-          Press(
+          );
+        final idk = Press(
             onTap: () => R.qTyped(it, null),
             scale: .97,
             label: t.idk,
@@ -162,8 +161,10 @@ class _QViewState extends State<_QView> {
                 ),
               ),
             ),
-          ),
-        );
+          );
+        if (tight) return TypeTight(prompt: qPrompt(context, it, aid: aid, tight: true), field: field, rest: [idk, help]);
+        card.addAll([field, help]);
+        below.add(idk);
       }
     } else {
       final n = q == 'lj' ? 2 : (it.words?.length ?? it.tones?.length ?? 0);
@@ -572,7 +573,8 @@ bool _near(String q) => const {'f', 'c', 't'}.contains(q);
 TextStyle askStyle(String m, Color c, {bool large = false}) =>
     F.s(large ? (m.length <= 40 ? 35 : 25) : m.length <= 9 ? 60 : m.length <= 14 ? 46 : (m.length <= 40 ? 35 : 25), w: FontWeight.w800, c: c, h: 1.14, ls: -.8);
 
-Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
+/// [tight] = typed with little room over the keyboard: only what is asked, without the line that says what to do
+Widget qPrompt(BuildContext context, Item it, {String aid = 'practice', bool tight = false}) {
   final d = it.d;
   final q = it.q!;
   final th = Th.of(context);
@@ -584,14 +586,16 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice'}) {
   final near = _near(q);
   final al = near ? TextAlign.start : TextAlign.center;
   Widget at(Widget w) => near ? Align(alignment: Alignment.centerLeft, child: w) : Center(child: w);
-  Widget lead(String s) => Padding(
-    padding: EdgeInsets.only(bottom: near ? 6 : 12),
-    child: Text(
-      s,
-      textAlign: al,
-      style: F.s(16, c: p.fg),
-    ),
-  );
+  Widget lead(String s) => tight
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: EdgeInsets.only(bottom: near ? 6 : 12),
+          child: Text(
+            s,
+            textAlign: al,
+            style: F.s(16, c: p.fg),
+          ),
+        );
   Widget rest() {
     final m = app.m(d).split(';').skip(1).map((x) => x.trim()).where((x) => x.isNotEmpty).join('; ');
     return m.isEmpty

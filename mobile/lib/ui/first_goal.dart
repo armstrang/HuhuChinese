@@ -94,7 +94,14 @@ class _FirstGoalPageState extends State<FirstGoalPage> {
                       ),
                       child: Row(
                         children: [
-                          Expanded(child: Text(c.minutes(m), style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.25))),
+                          Expanded(
+                            // (large text on a narrow phone: smaller before a word breaks in two)
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(c.minutes(m), style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.25)),
+                            ),
+                          ),
                           const SizedBox(width: 10),
                           Expanded(child: Text(c.pace(m), textAlign: TextAlign.end, style: F.s(16, c: p.soft, h: 1.3))),
                           const SizedBox(width: 10),
