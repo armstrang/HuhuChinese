@@ -109,10 +109,14 @@ class FileBackend implements KvBackend {
       if (!f.path.endsWith('.json')) continue;
       final name = f.uri.pathSegments.last;
       final k = name.substring(0, name.length - 5);
-      try {
-        out[k] = f.readAsStringSync();
-      } catch (_) {
-        unreadable.add(k);
+      // a read that fails once is asked again: settings were moved aside for a passing fault of the phone's storage
+      for (var left = 1; left >= 0; left--) {
+        try {
+          out[k] = f.readAsStringSync();
+          break;
+        } catch (_) {
+          if (left == 0) unreadable.add(k);
+        }
       }
     }
     return out;
@@ -707,7 +711,7 @@ class Store {
   /// written anew by [migrate], the optimizer fits again, a missing legacy mark only skips a retry).
   static const _resettable = {
     'hsk16_ui', 'hsk16_theme', 'mm_lang', 'xc_fx', 'xc_fxd', 'xc_bk', 'xc_onb', 'xc_rem', 'xc_rest', 'xc_amb',
-    'xc_rw', 'xc_wrap', 'xc_sim', 'xc_simr',
+    'xc_rw', 'xc_wrap', 'xc_sim', 'xc_simr', 'xc_bctl',
     'xc_schema', 'xc_legacy', 'xc_fit', 'xc_game', 'xc_res', ..._resetLearning,
   };
   static const _resetLearning = {

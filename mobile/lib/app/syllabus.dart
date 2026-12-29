@@ -838,7 +838,6 @@ class SyllabusEngine {
     a.saveNote(); // no changed(): this runs while a screen is being built
   }
 
-  /// the grammar book and the BCT bank are loaded: the one-time steps can read what they need
   /// how far those steps are on this phone, as a backup says it (`syv`): a cold start can write one before the grammar
   /// book and the BCT bank are loaded, and the phone that reads it then does the steps still missing
   static int marksVersion(App a) {
@@ -849,6 +848,7 @@ class SyllabusEngine {
     return v;
   }
 
+  /// the grammar book and the BCT bank are loaded: the one-time steps can read what they need
   static bool extrasReady(App a) => a.gram != null && a.lm.bct != null;
 
   /// loads what the one-time steps read (a restore waits for it before it turns or adopts any mark)
@@ -1005,13 +1005,49 @@ class SyllabusEngine {
     return _bctCache.putIfAbsent(bk, () => _buildBctBook(bank, bk, a.gram?.inBook('bct', bk == 'b' ? 2 : 1) ?? const []));
   }
 
+  /// The business words the Content 3.0 package moved from book B to A (with the topic they had in B) and the ones it
+  /// added. Never edit: without them the modules before it cannot be told (A-m1, 29 Dec 2026: a finished B module
+  /// opened again after the update, because the words it had been finished with were looked up in today's book).
+  static const _bctMovedV4 = {
+    '销售': 'Company and organization',
+    '报告': 'Office and daily work',
+    '联系': 'Meetings and communication',
+    '确认': 'Meetings and communication',
+    '税': 'Finance and accounting',
+    '转账': 'Finance and accounting',
+    '贸易': 'Trade and logistics',
+    '共享': 'IT, internet and e-commerce',
+    '加入': 'Verbs of action, motion and handling',
+    '份': 'Units, measures and quantities',
+    '百分之': 'Units, measures and quantities',
+  };
+  static const _bctNewV4 = {'当天', '付', '食堂', '方式', '愉快'};
+
+  /// [w] as it stood in its book before the Content 3.0 package (null: not there yet)
+  static BctW? _bctWordV4(BctW w) {
+    if (_bctNewV4.contains(w.h)) return null;
+    final topic = _bctMovedV4[w.h];
+    return topic == null ? w : BctW(w.h, w.p, topic, w.t, 'b', w.z, w.zp, w.x);
+  }
+
   /// [frozen] 4: the modules as they were before the Content 3.0 package (syllabus_core_v4.g.dart), only to find the
   /// modules finished then ([_keepV4])
   static List<BctModule> _buildBctBook(BctBank? bank, String bk, List<GPoint> gPts, {int frozen = 0}) {
     final coreMap = frozen == 4 ? syllabusBctCoreV4 : syllabusBctCore;
     final gramMap = frozen == 4 ? syllabusBctGrammarV4 : syllabusBctGrammar;
     final specs = bk == 'a' ? _bctASpecs : _bctBSpecs;
-    final words = bank?.words.where((w) => w.b == bk).toList() ?? const <BctW>[];
+    final words = [
+      if (bank != null)
+        for (final w in bank.words)
+          if (frozen == 4 ? _bctWordV4(w) : w case final w? when w.b == bk) w,
+    ];
+    // (a moved word stood late in book B's list, so it never filled up a module's core there)
+    if (frozen == 4) {
+      final late = [for (final w in words) if (_bctMovedV4.containsKey(w.h)) w];
+      words
+        ..removeWhere((w) => _bctMovedV4.containsKey(w.h))
+        ..addAll(late);
+    }
     final topics = <String>{for (final w in words) if (w.s.isNotEmpty) w.s}.toList()..sort();
     final count = specs.length;
     final tBuckets = List.generate(count, (_) => <String>[]);
