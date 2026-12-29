@@ -29,7 +29,7 @@ import '../../app/grammar.dart' show GPoint;
 import '../theme.dart';
 import '../motion.dart' show calmOf;
 import '../practice_kit.dart' show PlayDisc;
-import '../widgets.dart' show wholeGap;
+import '../widgets.dart' show OneWord, wholeGap;
 import '../word_ui.dart' show speakErrText, speakScore;
 import 'motion_fx.dart';
 import '../py_scope.dart';

@@ -468,7 +468,7 @@ class _MatchBoxState extends State<MatchBox> {
             ),
             child: WithPy(
               hz && PyScope.of(context) ? py : null,
-              Text(
+              OneWord(
                 text,
                 style: hz ? F.s(25, family: F.hz, w: FontWeight.w600, c: p.fg) : F.s(16, w: FontWeight.w600, c: p.fg, h: 1.3),
               ),

@@ -109,6 +109,24 @@ double textWidth(BuildContext context, String text, TextStyle style) {
 /// a gap (＿＿) is one: at the end of a line it goes to the next one whole, or it would read as two gaps
 String wholeGap(String s) => s.contains('＿＿') ? s.replaceAll(RegExp('＿(?=＿)'), '＿\u2060') : s;
 
+/// a text that is one word gets smaller before it breaks in two (large text in a narrow box); more words wrap as always
+class OneWord extends StatelessWidget {
+  final String text;
+  final TextStyle style;
+  final TextAlign? textAlign;
+  const OneWord(this.text, {super.key, required this.style, this.textAlign});
+  @override
+  Widget build(BuildContext context) {
+    final t = Text(text, style: style, textAlign: textAlign);
+    // (the number of a pair behind it, "colleague  2", counts with it)
+    return text.trim().replaceFirst(RegExp(r'\s+\d+$'), '').contains(RegExp(r'\s')) || _thai.hasMatch(text)
+        ? t
+        : FittedBox(fit: BoxFit.scaleDown, alignment: textAlign == TextAlign.center ? Alignment.center : AlignmentDirectional.centerStart, child: t);
+  }
+}
+
+final _thai = RegExp('[\u0E00-\u0E7F]');
+
 /// true when no word of [text] is wider than [w]: none would be broken in two
 bool wordsFit(BuildContext context, String text, TextStyle style, double w) =>
     text.split(RegExp(r'\s+')).every((x) => textFits(context, x, style, w));

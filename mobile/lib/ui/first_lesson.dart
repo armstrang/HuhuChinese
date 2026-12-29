@@ -30,6 +30,7 @@ import 'sky.dart' show PaintedSky;
 import 'theme.dart';
 import 'tone_line.dart';
 import 'turn.dart';
+import 'widgets.dart' show OneWord;
 
 /// opens lesson [index]; [onHsk1] runs when the last one is finished and HSK 1 begins
 void openStage0Lesson(BuildContext context, int index, {VoidCallback? onHsk1}) {
@@ -728,37 +729,41 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
     final p = Th.pal(context);
     return Kick(
       kind: wrong.isNotEmpty && order.length == tiles.length ? KickKind.shake : (done ? KickKind.pop : KickKind.none),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (var k = 0; k < tiles.length; k++)
-            Press(
-              onTap: done || k >= order.length ? null : _back(order[k]),
-              scale: .96,
-              label: k < order.length ? tiles[order[k]].$1 : '…',
-              child: AnimatedContainer(
-                duration: motion(context, MD.fast),
-                constraints: const BoxConstraints(minWidth: 62, minHeight: 58),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: k < order.length ? p.surface : Color.alphaBlend(p.fgA(.05), p.surface),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: done ? p.good : p.line, width: done ? 2 : 1.4),
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Text(
-                    k < order.length ? tiles[order[k]].$1 : '',
-                    locale: const Locale('zh', 'CN'),
-                    style: F.s(30, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.2),
+      // one row, smaller when it has to be: a second row ran over the words under it (largest text, a narrow phone)
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var k = 0; k < tiles.length; k++) ...[
+              if (k > 0) const SizedBox(width: 8),
+              Press(
+                onTap: done || k >= order.length ? null : _back(order[k]),
+                scale: .96,
+                label: k < order.length ? tiles[order[k]].$1 : '…',
+                child: AnimatedContainer(
+                  duration: motion(context, MD.fast),
+                  constraints: const BoxConstraints(minWidth: 62, minHeight: 58),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: k < order.length ? p.surface : Color.alphaBlend(p.fgA(.05), p.surface),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: done ? p.good : p.line, width: done ? 2 : 1.4),
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      k < order.length ? tiles[order[k]].$1 : '',
+                      locale: const Locale('zh', 'CN'),
+                      style: F.s(30, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.2),
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -1152,7 +1157,7 @@ class _Bubble extends StatelessWidget {
                     Text(sayPy ?? w.py, style: F.s(big ? 20 : 16, w: FontWeight.w600, c: p.soft, h: 1.3))
                   else
                     FittedBox(fit: BoxFit.scaleDown, child: Text(sayPy ?? w.py, style: F.s(big ? 20 : 16, w: FontWeight.w600, c: p.soft, h: 1.3))),
-                  if (m != null) Text(m, textAlign: big ? TextAlign.center : TextAlign.start, style: F.s(big ? 17 : 14, w: FontWeight.w700, c: me ? p.fg : p.good, h: 1.35)),
+                  if (m != null) OneWord(m, textAlign: big ? TextAlign.center : TextAlign.start, style: F.s(big ? 17 : 14, w: FontWeight.w700, c: me ? p.fg : p.good, h: 1.35)),
                 ],
               ),
             ),
