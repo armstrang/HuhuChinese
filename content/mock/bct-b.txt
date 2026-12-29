@@ -88,7 +88,7 @@ tr: Dinas minggu depan sudah siap? — Tiket pesawat dan hotel sudah dipesan, ti
 say: 男：这次的广告效果怎么样？/女：不太理想，看的人不少，可是买的人不多。/问：女的觉得广告怎么样？
 opt: 效果很好/看的人少/买的人少/花钱太多
 ans: C
-tr: Bagaimana hasil iklan kali ini? — Kurang memuaskan; banyak yang melihat tapi sedikit yang membeli. Bagaimana menurut si perempuan iklan itu? | How did this ad campaign do? — Not great; plenty of people saw it but few bought. What does the woman think of the ad? | โฆษณาครั้งนี้ได้ผลไหม — ไม่ค่อยดี คนเห็นเยอะแต่ซื้อน้อย ผู้หญิงคิดว่าโฆษณาเป็นอย่างไร | Đợt quảng cáo này hiệu quả thế nào? — Không tốt lắm, người xem nhiều mà người mua ít. Người nữ thấy quảng cáo thế nào?
+tr: Bagaimana hasil iklan kali ini? — Kurang memuaskan; banyak yang melihat tapi sedikit yang membeli. Bagaimana iklan itu menurut si perempuan? | How did this ad campaign do? — Not great; plenty of people saw it but few bought. What does the woman think of the ad? | โฆษณาครั้งนี้ได้ผลไหม — ไม่ค่อยดี คนเห็นเยอะแต่ซื้อน้อย ผู้หญิงคิดว่าโฆษณาเป็นอย่างไร | Đợt quảng cáo này hiệu quả thế nào? — Không tốt lắm, người xem nhiều mà người mua ít. Người nữ thấy quảng cáo thế nào?
 
 ## dq2 a15
 say: 女：明天的面试你准备得怎么样了？/男：差不多了，我把公司的情况都查了一遍。/问：男的明天要做什么？
@@ -387,7 +387,7 @@ tr: Cara menulis email bisnis yang baik. Di tempat kerja, email adalah salah sat
 
 ## ins a1
 text: 很多公司在给产品定价时，喜欢用"9"结尾，比如99元、199元。这是因为（1）。虽然199元和200元只差1块钱，但是消费者看到"1"开头的价格，会觉得比"2"开头的便宜很多。/不过，这种方法并不适合所有的产品。（2），它们的价格常常是整数，比如2000元、5000元。因为对这些产品来说，（3）。如果一块很贵的手表卖19999元，顾客反而可能觉得它不够高档。/另外，定价还要考虑竞争对手的价格。（4），顾客就会选择别人的产品；如果太低，（5），会怀疑产品的质量有问题。
-opt: A=比如一些高档的品牌/B=人们看价格时，习惯先看第一个数字/C=顾客也不一定会买/D=如果价格比对手高得太多/E=顾客更看重的是品质和形象/F=很多工厂都在降低成本/G=这样的价格更容易记住
+opt: A=比如一些高档的品牌/B=人们看价格时，习惯先看第一个数字/C=顾客也不一定会买/D=如果价格比对手高得太多/E=顾客更看重的是品质和形象/F=很多工厂都在降低成本/G=这种价格越来越少见
 - （1） = B | (1) | (1) | (1) | (1)
 - （2） = A | (2) | (2) | (2) | (2)
 - （3） = E | (3) | (3) | (3) | (3)
@@ -442,7 +442,7 @@ tr: Tulis karangan ≥80 karakter: bandingkan penjualan ponsel perusahaan tahun 
 ask: 你是一家电脑公司的客服经理，收到了一位顾客的投诉信（见下）。请给这位顾客写一封回信，内容包括：（1）简要概括其投诉的内容；（2）说明公司的态度；（3）提出解决的办法。要求：不少于150字。
 look: email
 head: 发件人：周明/收件人：客服部/主题：投诉
-text: 客服部经理：/您好！我9月15日在你们的网上商店买了一台笔记本电脑。用了四天，屏幕就开始一闪一闪的。9月20日，我把电脑送到你们的维修点，可是工作人员说已经超过了七天无理由退换的时间，只能修理，不能换新的。而且他们的态度很不好，说话很不客气。我对你们的产品和服务都非常失望，希望你们在10月底以前给我一个满意的答复。/周明/9月25日
+text: 客服部经理：/您好！我9月15日在你们的网上商店买了一台笔记本电脑。用了四天，屏幕就开始一闪一闪的。9月23日，我把电脑送到你们的维修点，可是工作人员说已经超过了七天无理由退换的时间，只能修理，不能换新的。而且他们的态度很不好，说话很不客气。我对你们的产品和服务都非常失望，希望你们在10月底以前给我一个满意的答复。/周明/9月25日
 min: 150
 need: 屏幕|电脑/态度/抱歉|道歉|对不起/换|退|修理/联系|电话
 ex: 周明先生：您好！我们收到了您的来信。您在9月15日买的笔记本电脑，用了四天屏幕就出现了问题，送去维修点时，工作人员不但没有给您更换，而且态度很不好。对此，我们向您表示真诚的道歉。公司一直把顾客的满意放在第一位，产品出现质量问题，责任在我们，工作人员的服务态度也是我们管理上的问题，我们已经对他们进行了批评和培训。我们决定为您免费更换一台新的电脑，并且把保修时间延长一年。请您方便的时候给我打电话：010-8888 6666，我们会派人把新电脑送到您家。再次向您表示歉意，谢谢您的理解！客服部经理 王丽
@@ -674,7 +674,7 @@ say: 女：明天去工厂参观，几点出发？/男：早上七点半，在�
 opt: 公司/饭店/工厂食堂/车上
 ans: C
 allow: 大巴/食堂/参观
-tr: Besok kunjungan pabrik berangkat jam berapa? — Jam setengah delapan, naik bus di depan kantor. — Makan siang di mana? — Kantin pabrik, jam empat sore kembali. Di mana mereka makan siang? | What time do we leave for the factory visit? — 7:30, coach from the office gate. — Lunch? — In the factory canteen; back at four. Where do they have lunch? | เราออกไปดูโรงงานกี่โมง — เจ็ดโมงครึ่ง ขึ้นรถหน้าบริษัท — แล้วมื้อเที่ยงล่ะ — กินที่โรงอาหารของโรงงาน กลับมาสี่โมงเย็น มื้อเที่ยงกินที่ไหน | Mấy giờ mình đi thăm nhà máy? — Bảy rưỡi, lên xe ở cổng công ty. — Ăn trưa thì sao? — Ăn ở nhà ăn của nhà máy, bốn giờ về. Họ ăn trưa ở đâu?
+tr: Besok kunjungan pabrik berangkat jam berapa? — Jam setengah delapan, naik bus di depan kantor. — Makan siang di mana? — Kantin pabrik, jam empat sore kembali. Di mana mereka makan siang? | What time do we leave for the factory visit tomorrow? — 7:30 in the morning, coach from the office gate. — Lunch? — In the factory canteen; back at four in the afternoon. Where do they have lunch? | พรุ่งนี้ไปดูโรงงานออกกี่โมง — เจ็ดโมงครึ่งตอนเช้า ขึ้นรถหน้าบริษัท — แล้วมื้อเที่ยงล่ะ — กินที่โรงอาหารของโรงงาน กลับมาสี่โมงเย็น มื้อเที่ยงกินที่ไหน | Ngày mai mấy giờ mình đi thăm nhà máy? — Bảy rưỡi sáng, lên xe ở cổng công ty. — Ăn trưa thì sao? — Ăn ở nhà ăn của nhà máy, bốn giờ chiều về. Họ ăn trưa ở đâu?
 
 ## dq4 b14
 say: 男：您好，我想咨询一下贵公司的会员服务。/女：我们有普通会员和高级会员两种。/男：有什么区别？/女：高级会员每年交五百元，买东西都打八折。/问：高级会员有什么好处？
@@ -828,7 +828,7 @@ tr: Jadwal kursus bahasa Mandarin bisnis musim semi 2026. Percakapan bisnis (das
 look: chart
 head: 某公司2025年各季度利润（单位：万元）
 chart: line|单位：万元|利润|第一季度=120|第二季度=180|第三季度=150|第四季度=260
-text: 2025年公司利润全年保持增长，但第三季度因为原料涨价，利润比第二季度有所下降。第四季度由于新产品上市，利润达到了全年最高。
+text: 2025年公司利润总的来说保持增长，但第三季度因为原料涨价，利润比第二季度有所下降。第四季度由于新产品上市，利润达到了全年最高。
 ask: 哪个季度利润最高？
 opt: 第一季度/第二季度/第三季度/第四季度
 ans: D
@@ -842,7 +842,7 @@ ask: 和第一季度相比，第四季度的利润增加了多少？
 opt: 120万元/140万元/260万元/380万元
 ans: B
 allow: 某/各/季度/利润/单位/全年/保持/有所/由于/上市/达到/原料/涨价/相比
-tr: Laba sebuah perusahaan per kuartal tahun 2025 (satuan: sepuluh ribu yuan): kuartal pertama 120, kedua 180, ketiga 150, keempat 260. Sepanjang 2025 laba perusahaan terus tumbuh, tapi pada kuartal ketiga laba turun dibanding kuartal kedua karena harga bahan baku naik. Pada kuartal keempat, berkat peluncuran produk baru, laba mencapai angka tertinggi tahun itu. | A company's profit in each quarter of 2025 (unit: 10,000 yuan): first quarter 120, second 180, third 150, fourth 260. The company's profit kept growing over 2025 as a whole, but in the third quarter it was lower than in the second because raw materials had become dearer. In the fourth quarter, thanks to the launch of a new product, profit reached its highest point of the year. | กำไรรายไตรมาสปี 2025 ของบริษัทแห่งหนึ่ง (หน่วย: หมื่นหยวน) ไตรมาสแรก 120 ไตรมาสสอง 180 ไตรมาสสาม 150 ไตรมาสสี่ 260 ปี 2025 กำไรของบริษัทเติบโตต่อเนื่องทั้งปี แต่ไตรมาสสามกำไรลดลงจากไตรมาสสองเพราะวัตถุดิบขึ้นราคา ไตรมาสสี่ออกสินค้าใหม่ กำไรจึงขึ้นสูงสุดของปี | Lợi nhuận các quý năm 2025 của một công ty (đơn vị: vạn tệ): quý một 120, quý hai 180, quý ba 150, quý bốn 260. Năm 2025, lợi nhuận công ty cả năm giữ đà tăng, nhưng quý ba do nguyên liệu tăng giá nên lợi nhuận giảm so với quý hai. Quý bốn nhờ sản phẩm mới ra thị trường, lợi nhuận đạt mức cao nhất cả năm.
+tr: Laba sebuah perusahaan per kuartal tahun 2025 (satuan: sepuluh ribu yuan): kuartal pertama 120, kedua 180, ketiga 150, keempat 260. Secara keseluruhan laba perusahaan tahun 2025 tumbuh, tapi pada kuartal ketiga laba turun dibanding kuartal kedua karena harga bahan baku naik. Pada kuartal keempat, berkat peluncuran produk baru, laba mencapai angka tertinggi tahun itu. | A company's profit in each quarter of 2025 (unit: 10,000 yuan): first quarter 120, second 180, third 150, fourth 260. The company's profit grew in 2025 on the whole, but in the third quarter it was lower than in the second because raw materials had become dearer. In the fourth quarter, thanks to the launch of a new product, profit reached its highest point of the year. | กำไรรายไตรมาสปี 2025 ของบริษัทแห่งหนึ่ง (หน่วย: หมื่นหยวน) ไตรมาสแรก 120 ไตรมาสสอง 180 ไตรมาสสาม 150 ไตรมาสสี่ 260 ปี 2025 กำไรของบริษัทโดยรวมเติบโตขึ้น แต่ไตรมาสสามกำไรลดลงจากไตรมาสสองเพราะวัตถุดิบขึ้นราคา ไตรมาสสี่ออกสินค้าใหม่ กำไรจึงขึ้นสูงสุดของปี | Lợi nhuận các quý năm 2025 của một công ty (đơn vị: vạn tệ): quý một 120, quý hai 180, quý ba 150, quý bốn 260. Năm 2025, nhìn chung lợi nhuận công ty giữ đà tăng, nhưng quý ba do nguyên liệu tăng giá nên lợi nhuận giảm so với quý hai. Quý bốn nhờ sản phẩm mới ra thị trường, lợi nhuận đạt mức cao nhất cả năm.
 
 ## rq b6
 look: article
@@ -948,7 +948,7 @@ say: 女：王经理今天怎么没来？/男：他去深圳参加一个行业�
 opt: 去深圳开会/出差谈合同/去看客户/回家休假
 ans: A
 allow: 深圳/行业/休假
-tr: Kenapa Manajer Wang tidak datang hari ini? — Dia ke Shenzhen menghadiri konferensi industri, lusa kembali. Ke mana Manajer Wang pergi? | Why isn't Manager Wang in today? — He's at an industry conference in Shenzhen, back the day after tomorrow. What is Manager Wang doing? | ทำไมวันนี้ผู้จัดการหวังไม่มา — ไปประชุมวงการที่เซินเจิ้น มะรืนถึงกลับ ผู้จัดการหวังไปทำอะไร | Sao hôm nay quản lý Vương không đến? — Anh ấy đi dự hội nghị ngành ở Thâm Quyến, ngày kia mới về. Quản lý Vương đang làm gì?
+tr: Kenapa Manajer Wang tidak datang hari ini? — Dia ke Shenzhen menghadiri konferensi industri, lusa kembali. Manajer Wang pergi untuk apa? | Why isn't Manager Wang in today? — He's at an industry conference in Shenzhen, back the day after tomorrow. What has Manager Wang gone to do? | ทำไมวันนี้ผู้จัดการหวังไม่มา — ไปประชุมวงการที่เซินเจิ้น มะรืนถึงกลับ ผู้จัดการหวังไปทำอะไร | Sao hôm nay quản lý Vương không đến? — Anh ấy đi dự hội nghị ngành ở Thâm Quyến, ngày kia mới về. Quản lý Vương đi làm gì?
 
 ## dq2 c4
 say: 男：这个月的销售目标我们完成了吗？/女：还差一点儿，完成了百分之九十五。/问：销售目标完成得怎么样？
@@ -1347,7 +1347,7 @@ tr: Kenapa anak muda suka “pindah kerja”? Bagi banyak anak muda, ganti peker
 
 ## ins c1
 text: 现在，很多公司都开始重视员工的健康。（1），一些公司在办公室里建了健身房，还请了专业的教练。/为什么公司愿意在员工健康上花钱呢？研究发现，（2），工作效率也比较高。而且，健康的员工请病假的次数少，（3）。/不过，也有专家指出，（4）。如果员工每天都要加班到很晚，即使公司里有健身房，他们也没有时间去用。所以，（5），才是对员工健康最好的帮助。
-opt: A=合理安排工作时间，让员工按时下班/B=比如经常运动的员工/C=为了鼓励员工多运动/D=公司的成本也会降低/E=只建健身房是不够的/F=员工的工资也提高了/G=健身房的费用很贵
+opt: A=合理安排工作时间，让员工按时下班/B=比如经常运动的员工/C=为了鼓励员工多运动/D=公司的成本也会降低/E=只建健身房是不够的/F=员工只好离开公司/G=健康的员工不用上班
 - （1） = C | (1) | (1) | (1) | (1)
 - （2） = B | (2) | (2) | (2) | (2)
 - （3） = D | (3) | (3) | (3) | (3)
@@ -1376,7 +1376,7 @@ opt: A=金融大厦：位于市中心，周围有很多银行和大公司。每�
 - 哪里的租金最贵？ = A | Sewa termahal di mana? | Where is the rent highest? | ที่ไหนค่าเช่าแพงที่สุด | Nơi nào tiền thuê cao nhất?
 - 刚成立的公司想先免费用几个月，应该选哪里？ = B | Perusahaan baru ingin gratis beberapa bulan dulu, pilih yang mana? | A new firm wanting some months rent-free: which? | บริษัทเปิดใหม่อยากได้เดือนที่ไม่ต้องจ่ายค่าเช่า ควรเลือกที่ไหน | Công ty mới mở muốn được miễn vài tháng tiền thuê thì chọn nơi nào?
 allow: 租/写字楼/查看/金融/大厦/位于/周围/平米/租金/地下/停车场/科技园/创业/中心/较/免/成立/港湾/商务楼/会议中心/提供/绿地/办公园/阳台/户外/节省/成本/接待/空气
-tr: Memilih kantor sewaan: Gedung Keuangan (pusat kota, 180 yuan/m²/bulan, parkir bawah tanah), Pusat Startup Taman Teknologi (jauh, 60 yuan/m², tiga bulan pertama gratis), Gedung Bisnis Ganghwan (dekat bandara, pusat rapat, layanan penerjemah dan sekretaris), Taman Kantor Hijau (dekat taman dan sungai, balkon luas). | Choosing an office: Finance Tower (centre, 180 yuan/m²/month, underground parking), Tech Park Start-up Centre (out of town, 60 yuan/m², first three months free), Harbour Business Building (near the airport, conference centre, interpreting and secretarial services), Green Office Park (park and river, big balconies). | เลือกสำนักงาน: ตึกจินหรง (ใจกลางเมือง 180 หยวน/ตร.ม./เดือน มีที่จอดรถใต้ดิน) ศูนย์สตาร์ตอัปในเขตเทคโนโลยี (นอกเมือง 60 หยวน/ตร.ม. ฟรีสามเดือนแรก) ตึกธุรกิจไห่กั่ง (ใกล้สนามบิน มีศูนย์ประชุม ล่ามและเลขานุการ) สวนสำนักงานสีเขียว (มีสวนและแม่น้ำ ระเบียงใหญ่) | Chọn văn phòng: Tòa nhà Tài Chính (trung tâm, 180 tệ/m²/tháng, có hầm để xe), Trung tâm khởi nghiệp khu công nghệ (ngoại ô, 60 tệ/m², miễn phí ba tháng đầu), Tòa thương mại Hải Cảng (gần sân bay, có trung tâm hội nghị, dịch vụ phiên dịch và thư ký), Khu văn phòng Xanh (công viên và sông, ban công rộng).
+tr: Memilih kantor sewaan: Gedung Keuangan (pusat kota, 180 yuan/m²/bulan, parkir bawah tanah), Pusat Startup Taman Teknologi (jauh, 60 yuan/m², tiga bulan pertama gratis), Gedung Bisnis Gangwan (dekat bandara, pusat rapat, layanan penerjemah dan sekretaris), Taman Kantor Hijau (dekat taman dan sungai, balkon luas). | Choosing an office: Finance Tower (centre, 180 yuan/m²/month, underground parking), Tech Park Start-up Centre (out of town, 60 yuan/m², first three months free), Harbour Business Building (near the airport, conference centre, interpreting and secretarial services), Green Office Park (park and river, big balconies). | เลือกสำนักงาน: ตึกจินหรง (ใจกลางเมือง 180 หยวน/ตร.ม./เดือน มีที่จอดรถใต้ดิน) ศูนย์สตาร์ตอัปในเขตเทคโนโลยี (นอกเมือง 60 หยวน/ตร.ม. ฟรีสามเดือนแรก) ตึกธุรกิจไห่กั่ง (ใกล้สนามบิน มีศูนย์ประชุม ล่ามและเลขานุการ) สวนสำนักงานสีเขียว (มีสวนและแม่น้ำ ระเบียงใหญ่) | Chọn văn phòng: Tòa nhà Tài Chính (trung tâm, 180 tệ/m²/tháng, có hầm để xe), Trung tâm khởi nghiệp khu công nghệ (ngoại ô, 60 tệ/m², miễn phí ba tháng đầu), Tòa thương mại Hải Cảng (gần sân bay, có trung tâm hội nghị, dịch vụ phiên dịch và thư ký), Khu văn phòng Xanh (công viên và sông, ban công rộng).
 
 ## mt c2
 ask: 请确定哪个句子和哪段文字有关系。

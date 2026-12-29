@@ -603,7 +603,7 @@ allow: 王小明
 
 ## gap d1
 opt: A=没/B=会/C=在/D=几/E=吗/F=请
-- 我（ ）说汉语。 = B | Aku bisa bahasa Mandarin. | I can speak Chinese. | ฉันพูดภาษาจีนได้ | Tôi biết nói tiếng Trung.
+- 他（ ）开车，我不会。 = B | Dia bisa menyetir, aku tidak. | He can drive; I can't. | เขาขับรถเป็น ฉันขับไม่เป็น | Anh ấy biết lái xe, tôi thì không.
 - 你家有（ ）个人？ = D | Di rumahmu ada berapa orang? | How many people are in your family? | บ้านคุณมีกี่คน | Nhà bạn có mấy người?
 - 你是老师（ ）？ = E | Kamu guru? | Are you a teacher? | คุณเป็นครูใช่ไหม | Bạn là giáo viên à?
 - 我（ ）有钱。 = A | Aku tidak punya uang. | I have no money. | ฉันไม่มีเงิน | Tôi không có tiền.

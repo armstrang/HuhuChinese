@@ -53,7 +53,7 @@ tr: Akhir pekan kami mau naik gunung, kamu ikut? — Aku juga mau, tapi harus me
 say: 女：服务员，再给我们拿一个碗。/男：好的，请等一下。/问：他们最可能在哪儿？
 opt: 饭馆/医院/图书馆
 ans: A
-tr: Mas, tolong ambilkan satu mangkuk lagi. — Baik, tunggu sebentar. Mereka paling mungkin ada di mana? | Waiter, one more bowl please. — Sure, one moment. Where are they most likely? | น้องคะ ขอข้าวอีกชาม — ได้ครับ รอสักครู่ พวกเขาน่าจะอยู่ที่ไหน | Anh ơi, cho tôi thêm một bát cơm. — Vâng, chờ một chút ạ. Nhiều khả năng họ đang ở đâu?
+tr: Mas, tolong ambilkan satu mangkuk lagi. — Baik, tunggu sebentar. Mereka paling mungkin ada di mana? | Waiter, one more bowl please. — Sure, one moment. Where are they most likely? | น้องคะ ขอชามอีกใบ — ได้ครับ รอสักครู่ พวกเขาน่าจะอยู่ที่ไหน | Anh ơi, lấy giúp chúng tôi thêm một cái bát. — Vâng, chờ một chút ạ. Nhiều khả năng họ đang ở đâu?
 
 ## dq a7
 say: 男：小王今天怎么没来上课？/女：他感冒了，还有点儿发烧。/问：小王怎么了？
@@ -229,7 +229,7 @@ tr: Besok ulang tahun kakak laki-lakiku. Komputernya sudah terlalu tua, jadi aku
 - 我{哥|gē}哥比我大三岁。 | Kakak laki-lakiku tiga tahun lebih tua dariku. | My older brother is three years older than me. | พี่ชายแก่กว่าฉันสามปี | Anh trai hơn tôi ba tuổi.
 - 这个{周|zhōu}末你打算做什么？ | Akhir pekan ini kamu mau apa? | What are you planning this weekend? | สุดสัปดาห์นี้คุณตั้งใจจะทำอะไร | Cuối tuần này bạn định làm gì?
 - 请把门{关|guān}上，外面太冷了。 | Tolong tutup pintunya, di luar dingin sekali. | Please close the door, it's too cold outside. | ช่วยปิดประตูหน่อย ข้างนอกหนาวมาก | Đóng cửa giúp tôi với, bên ngoài lạnh quá.
-- 我的{房|fáng}间在二楼。 | Kamarku di lantai dua. | My room is on the first floor. | ห้องฉันอยู่ชั้นหนึ่ง | Phòng tôi ở tầng một.
+- 我的{房|fáng}间在二楼。 | Kamarku di lantai dua. | My room is on the second floor. | ห้องฉันอยู่ชั้นสอง | Phòng tôi ở tầng hai.
 
 ## mk a1
 img: umbrella-with-rain-drops
@@ -864,7 +864,7 @@ tr: Pelayan, masakan ini terlalu asin. — Maaf, segera saya ganti. Menurut si p
 say: 男：你妹妹是做什么工作的？/女：她在银行工作，已经五年了。/问：女的妹妹在哪儿工作？
 opt: 医院/学校/银行
 ans: C
-tr: Adikmu kerja apa? — Dia bekerja di bank, sudah lima tahun. Adik si perempuan bekerja di mana? | What does your sister do? — She's worked at a bank for five years. Where does the woman's sister work? | พี่สาวคุณทำงานอะไร — ทำงานธนาคารมาห้าปีแล้ว พี่สาวของผู้หญิงทำงานที่ไหน | Chị bạn làm nghề gì? — Chị ấy làm ở ngân hàng năm năm rồi. Chị của người nữ làm ở đâu?
+tr: Adikmu kerja apa? — Dia bekerja di bank, sudah lima tahun. Adik si perempuan bekerja di mana? | What does your sister do? — She's worked at a bank for five years. Where does the woman's sister work? | น้องสาวคุณทำงานอะไร — ทำงานธนาคารมาห้าปีแล้ว น้องสาวของผู้หญิงทำงานที่ไหน | Em gái bạn làm nghề gì? — Em ấy làm ở ngân hàng năm năm rồi. Em gái của người nữ làm ở đâu?
 
 ## dq d9
 say: 女：我们下个月去北京旅游，你去吗？/男：我很想去，但是下个月我要搬家。/问：男的为什么不能去旅游？
@@ -937,7 +937,7 @@ tr: Ponselku sudah dipakai empat tahun, akhir-akhir ini sering bermasalah, jadi 
 
 ## pair d1
 opt: A=对不起，我走错了。/B=没关系，下次注意。/C=我已经吃过了，你们吃吧。/D=好的，我一会儿就去。/E=当然可以，你用吧。
-- 你怎么来晚了？路上车太多了吧？ = B | Kenapa datang terlambat? Jalanan macet ya? | Why are you late? Too much traffic? | ทำไมมาสาย รถติดเหรอ | Sao bạn đến muộn? Đường đông xe quá à?
+- 老师，对不起，我今天迟到了。 = B | Guru, maaf, hari ini aku terlambat. | Sorry, teacher, I'm late today. | คุณครู ขอโทษค่ะ วันนี้หนูมาสาย | Thưa thầy, em xin lỗi, hôm nay em đến muộn.
 - 这是女生的房间，你怎么进来了？ = A | Ini kamar perempuan, kenapa kamu masuk? | This is the girls' room — why have you come in? | ที่นี่ห้องผู้หญิง คุณเข้ามาทำไม | Đây là phòng nữ, sao bạn lại vào?
 - 快来一起吃饭吧！ = C | Ayo makan bersama! | Come and eat with us! | มากินด้วยกันสิ | Đến ăn cùng chúng tôi đi!
 - 我能用一下你的笔吗？ = E | Boleh kupinjam pulpenmu sebentar? | Could I borrow your pen? | ขอยืมปากกาหน่อยได้ไหม | Cho tôi mượn bút của bạn được không?
@@ -967,7 +967,7 @@ opt: A=其实/B=终于/C=一边/D=如果/E=只有/F=刚才
 - 我等了一个小时，他（ ）来了。 = B | Aku menunggu sejam, akhirnya dia datang. | I waited an hour and he finally came. | ฉันรออยู่หนึ่งชั่วโมง ในที่สุดเขาก็มา | Tôi đợi một tiếng, cuối cùng anh ấy cũng đến.
 - （ ）明天不下雨，我们就去公园。 = D | Kalau besok tidak hujan, kita ke taman. | If it doesn't rain tomorrow, we'll go to the park. | ถ้าพรุ่งนี้ฝนไม่ตก เราจะไปสวนสาธารณะ | Nếu ngày mai không mưa, chúng ta sẽ đi công viên.
 - 他（ ）吃饭，一边看电视。 = C | Dia makan sambil nonton TV. | He eats while watching TV. | เขากินข้าวไปดูทีวีไป | Anh ấy vừa ăn cơm vừa xem tivi.
-- 这件衣服看起来很贵，（ ）只要五十块。 = A | Baju ini kelihatannya mahal, padahal cuma lima puluh yuan. | This coat looks expensive, but it was actually only fifty yuan. | เสื้อโค้ตตัวนี้ดูแพง ที่จริงแค่ห้าสิบหยวน | Chiếc áo khoác này trông đắt, thật ra chỉ năm mươi tệ.
+- 这件衣服看起来很贵，（ ）只要五十块。 = A | Baju ini kelihatannya mahal, padahal cuma lima puluh yuan. | This looks expensive, but it's actually only fifty yuan. | เสื้อตัวนี้ดูแพง ที่จริงแค่ห้าสิบหยวน | Cái áo này trông đắt, thật ra chỉ năm mươi tệ.
 - 你（ ）去哪儿了？我找了你半天。 = F | Tadi kamu ke mana? Aku mencarimu lama sekali. | Where were you just now? I've been looking for you for ages. | เมื่อกี้คุณไปไหนมา ฉันหาตั้งนาน | Vừa nãy bạn ở đâu? Tôi tìm bạn mãi.
 allow: 半天
 
@@ -1211,7 +1211,7 @@ ask: 冬天孩子们在湖上做什么？
 opt: 游泳/在冰上玩儿/钓鱼
 ans: B
 allow: 钓鱼
-tr: Di dekat rumahku ada taman besar dengan danau. Malam musim panas banyak orang berjalan-jalan dan mengobrol di tepi danau. Musim dingin air danau membeku, anak-anak bermain seluncur es di atasnya. | Near my home there's a big park with a lake. On summer evenings people stroll and chat by it; in winter it freezes and children skate on it. | ใกล้บ้านฉันมีสวนใหญ่ ในสวนมีทะเลสาบ เย็นฤดูร้อนหลายคนมาเดินเล่นคุยกันริมน้ำ ฤดูหนาวน้ำเป็นน้ำแข็ง เด็ก ๆ ก็ไปเล่นสเกต | Gần nhà tôi có một công viên lớn với một cái hồ. Tối mùa hè nhiều người đi dạo, trò chuyện bên hồ; mùa đông hồ đóng băng, trẻ con trượt băng ở đó.
+tr: Di dekat rumahku ada taman besar dengan danau. Malam musim panas banyak orang berjalan-jalan dan mengobrol di tepi danau. Musim dingin air danau membeku, anak-anak bermain di atasnya. | Near my home there's a big park with a lake. On summer evenings people stroll and chat by it; in winter the water turns to ice and children play on it. | ใกล้บ้านฉันมีสวนใหญ่ ในสวนมีทะเลสาบ เย็นฤดูร้อนหลายคนมาเดินเล่นคุยกันริมน้ำ ฤดูหนาวน้ำเป็นน้ำแข็ง เด็ก ๆ ก็ไปเล่นบนนั้น | Gần nhà tôi có một công viên lớn với một cái hồ. Tối mùa hè nhiều người đi dạo, trò chuyện bên hồ; mùa đông hồ đóng băng, trẻ con chơi đùa trên đó.
 
 ## mq e5
 say: 欢迎大家来我们饭馆！今天是我们开业十周年，所有的菜都更便宜。还有，每桌客人还可以免费得到一个水果拼盘。祝大家吃得开心！
@@ -1244,7 +1244,7 @@ opt: A=是吗？那我们换一家吧。/B=别担心，你一定能考好。/C=�
 allow: 紧张/半天/发/云南
 
 ## gap e1
-opt: A=注意/B=相信/C=影响/D=选择/E=满意/F=需要
+opt: A=注意/B=相信/C=影响/D=特别/E=满意/F=需要
 - 我（ ）你，你一定能做好。 = B | Aku percaya padamu, kamu pasti bisa. | I believe in you; you'll do it well. | ฉันเชื่อว่าคุณต้องทำได้ดีแน่ | Tôi tin bạn, bạn nhất định làm tốt.
 - 晚上玩儿手机会（ ）睡觉。 = C | Main ponsel malam hari mengganggu tidur. | Using your phone at night affects your sleep. | เล่นโทรศัพท์ตอนกลางคืนรบกวนการนอน | Buổi tối dùng điện thoại ảnh hưởng đến giấc ngủ.
 - 你（ ）什么，就告诉我。 = F | Kalau butuh apa-apa, beri tahu aku. | Tell me if you need anything. | ต้องการอะไรก็บอกฉันนะ | Cần gì cứ nói với tôi.

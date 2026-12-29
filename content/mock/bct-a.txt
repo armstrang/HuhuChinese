@@ -104,7 +104,7 @@ say: 女：你下午有空吗？我们讨论一下那个计划。/男：下午�
 opt: 去接人/讨论计划/写计划
 ans: A
 allow: 接
-tr: Sore ini ada waktu? Kita bahas rencana itu. — Sore aku harus jemput klien ke bandara, besok pagi saja. Sore ini si laki-laki mau ke mana? | Are you free this afternoon? Let's discuss that plan. — I'm picking up a client at the airport; tomorrow morning then. What will the man do this afternoon? | บ่ายนี้ว่างไหม มาคุยเรื่องแผนนั้นกัน — บ่ายนี้ผมไปรับลูกค้าที่สนามบิน พรุ่งนี้เช้าแล้วกัน บ่ายนี้ผู้ชายจะทำอะไร | Chiều nay anh rảnh không? Mình bàn kế hoạch kia đi. — Chiều nay tôi ra sân bay đón khách, sáng mai nhé. Chiều nay người nam làm gì?
+tr: Sore ini ada waktu? Kita bahas rencana itu. — Sore aku harus jemput klien ke bandara, besok pagi saja. Apa yang akan dilakukan si laki-laki sore ini? | Are you free this afternoon? Let's discuss that plan. — I'm picking up a client at the airport; tomorrow morning then. What will the man do this afternoon? | บ่ายนี้ว่างไหม มาคุยเรื่องแผนนั้นกัน — บ่ายนี้ผมไปรับลูกค้าที่สนามบิน พรุ่งนี้เช้าแล้วกัน บ่ายนี้ผู้ชายจะทำอะไร | Chiều nay anh rảnh không? Mình bàn kế hoạch kia đi. — Chiều nay tôi ra sân bay đón khách, sáng mai nhé. Chiều nay người nam làm gì?
 
 ## dq a5
 say: 男：喂，是张主任吗？/女：不是，他出差了，下星期一回来。/问：张主任什么时候回来？

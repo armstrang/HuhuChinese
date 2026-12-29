@@ -45,7 +45,7 @@ img: A=man-running B=airplane C=watch D=taxi E=teacup-without-handle F=red-apple
 - 女：你想喝点儿什么？/男：给我一杯红茶吧。 = E | Mau minum apa? — Secangkir teh hitam saja. | What would you like to drink? — A cup of black tea, please. | รับเครื่องดื่มอะไรดีคะ — ขอชาดำแก้วหนึ่งครับ | Anh muốn uống gì ạ? — Cho tôi một cốc hồng trà.
 
 ## pic a2
-img: A=telephone-receiver B=books C=bed D=pill E=dog F=sun
+img: A=telephone-receiver B=books C=hotel D=pill E=dog F=sun
 - 男：你怎么还不睡觉？/女：我在看书，一会儿就睡。 = B | Kok belum tidur? — Aku sedang baca, sebentar lagi tidur. | Why aren't you asleep yet? — I'm reading; I'll sleep in a bit. | ทำไมยังไม่นอน — อ่านหนังสืออยู่ เดี๋ยวก็นอนแล้ว | Sao bạn còn chưa ngủ? — Tôi đang đọc sách, lát nữa ngủ.
 - 女：喂，你现在在哪儿？/男：我在路上，十分钟后到。 = A | Halo, sekarang kamu di mana? — Di jalan, sepuluh menit lagi sampai. | Hello, where are you now? — On my way, there in ten minutes. | ฮัลโหล ตอนนี้อยู่ไหนแล้ว — กำลังไป อีกสิบนาทีถึง | Alô, bạn đang ở đâu? — Tôi đang trên đường, mười phút nữa đến.
 - 男：你头疼好了吗？/女：好一点儿了，我吃了药。 = D | Sakit kepalamu sudah baikan? — Sedikit lebih baik, aku sudah minum obat. | Is your headache better? — A bit better; I took some medicine. | หายปวดหัวหรือยัง — ดีขึ้นหน่อยแล้ว ฉันกินยาแล้ว | Bạn đỡ đau đầu chưa? — Đỡ một chút rồi, tôi uống thuốc rồi.
@@ -400,7 +400,7 @@ tr: Anak-anak sedang main basket di luar. | The children are playing basketball 
 
 ## pq c3
 say: 我的车坏了，今天坐公交车。
-img: A=automobile B=airplane C=bicycle
+img: A=bus B=airplane C=high-speed-train
 ans: A
 tr: Mobilku rusak, hari ini naik bus. | My car's broken down, so I'm taking the bus today. | รถฉันเสีย วันนี้เลยนั่งรถเมล์ | Xe tôi hỏng rồi nên hôm nay tôi đi xe buýt.
 
@@ -752,10 +752,10 @@ ans: A
 tr: Masakan rumah makan ini enak dan tidak mahal, jadi tiap siang banyak orang makan di sini. | This restaurant's food is tasty and cheap, so it's busy every lunchtime. | อาหารร้านนี้อร่อยและถูก ทุกเที่ยงคนเลยเยอะมาก | Đồ ăn nhà hàng này vừa ngon vừa rẻ, nên trưa nào cũng đông.
 
 ## gapw d1
-opt: A=过/B=着/C=在/D=得/E=了/F=吧
-- 我去（ ）中国。 = A | Aku pernah ke Tiongkok. | I've been to China. | ฉันเคยไปจีน | Tôi từng đến Trung Quốc rồi.
+opt: A=过/B=着/C=在/D=得/E=了/F=吗
+- 我没去（ ）中国。 = A | Aku belum pernah ke Tiongkok. | I've never been to China. | ฉันไม่เคยไปจีน | Tôi chưa từng đến Trung Quốc.
 - 门开（ ），请进。 = B | Pintunya terbuka, silakan masuk. | The door's open; come in. | ประตูเปิดอยู่ เข้ามาสิ | Cửa đang mở, mời vào.
-- 我们一起去吧，好（ ）？ = F | Kita pergi bersama, ya? | Let's go together, OK? | เราไปด้วยกันนะ ดีไหม | Chúng ta đi cùng nhau nhé, được không?
+- 我们一起去，好（ ）？ = F | Kita pergi bersama, ya? | Let's go together, OK? | เราไปด้วยกันนะ ดีไหม | Chúng ta đi cùng nhau nhé, được không?
 - 他（ ）看电视，别叫他。 = C | Dia sedang nonton TV, jangan panggil. | He's watching TV; don't call him. | เขากำลังดูทีวี อย่าเรียกเขา | Anh ấy đang xem tivi, đừng gọi anh ấy.
 - 我买（ ）两本书。 = E | Aku membeli dua buku. | I bought two books. | ฉันซื้อหนังสือสองเล่ม | Tôi mua hai quyển sách.
 
@@ -951,12 +951,12 @@ ans: C
 tr: Rumahku dekat kantor, jalan kaki hanya sepuluh menit, jadi tiap hari aku jalan kaki ke kantor. | I live ten minutes' walk from work, so I walk every day. | บ้านฉันอยู่ห่างที่ทำงานเดินสิบนาที ฉันเลยเดินไปทุกวัน | Nhà tôi cách chỗ làm mười phút đi bộ, nên ngày nào tôi cũng đi bộ.
 
 ## gapw e1
-opt: A=很/B=太/C=真/D=非常/E=一点儿/F=有点儿
-- 这件衣服（ ）大了，我不买。 = B | Baju ini terlalu besar, aku tidak beli. | This is too big; I won't buy it. | อันนี้ใหญ่ไป ฉันไม่ซื้อแล้ว | Cái này to quá, tôi không mua nữa.
+opt: A=别/B=太/C=真/D=过/E=一点儿/F=有点儿
+- 这件衣服不（ ）大，我能穿。 = B | Baju ini tidak terlalu besar, aku bisa memakainya. | This isn't too big; I can wear it. | เสื้อตัวนี้ไม่ใหญ่เกินไป ฉันใส่ได้ | Cái áo này không to quá, tôi mặc được.
 - 今天（ ）冷，你多穿点儿。 = F | Hari ini agak dingin, pakai baju lebih. | It's a bit cold today; wear more. | วันนี้หนาวนิดหน่อย ใส่เสื้อเพิ่มหน่อยนะ | Hôm nay hơi lạnh, bạn mặc thêm vào.
 - 你（ ）漂亮！ = C | Kamu cantik sekali! | You look lovely! | คุณสวยมาก | Bạn đẹp quá!
 - 请说慢（ ）。 = E | Tolong bicara lebih pelan. | Please speak a little more slowly. | ช่วยพูดช้าลงหน่อย | Bạn nói chậm một chút nhé.
-- 我（ ）喜欢这个电影，看了三次。 = D | Aku sangat suka film ini, sudah tiga kali nonton. | I love this film; I've seen it three times. | ฉันชอบหนังเรื่องนี้มาก ดูมาสามรอบแล้ว | Tôi rất thích bộ phim này, đã xem ba lần rồi.
+- 这个电影很好看，我看（ ）三次。 = D | Film ini bagus, aku sudah menontonnya tiga kali. | This film is great; I've seen it three times. | หนังเรื่องนี้สนุกมาก ฉันเคยดูสามรอบแล้ว | Bộ phim này rất hay, tôi đã xem ba lần rồi.
 
 ## py e1
 - 我{想|xiǎng}喝水。 | Aku mau minum air. | I'd like some water. | ฉันอยากดื่มน้ำ | Tôi muốn uống nước.
