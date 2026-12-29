@@ -358,7 +358,7 @@ I18N.id = {
       'quiz',
       'Kuis & soal kalimat',
       [
-        'Pilih jenis soal di menu: Kenali (hanzi → arti), Ingat (arti → hanzi), Nada, Dengar, Kalimat, <b>Ketik pinyin</b> (arti → pinyin dari ingatan, tanpa pilihan), <b>Terjemahan</b> (pilih terjemahan yang maknanya pas; kata-katanya tidak harus sama persis), dan Simulasi HSK. Latihan harian di Beranda tetap memilihkan kata dan jenis soal untukmu.',
+        'Pilih jenis soal di menu: Kenali (hanzi → arti), Ingat (arti → hanzi), Nada, Dengar, Kalimat, <b>Ketik pinyin</b> (arti → pinyin dari ingatan, tanpa pilihan), <b>Terjemahan</b> (pilih terjemahan yang maknanya pas; kata-katanya tidak harus sama persis), atau Campur, yang memilih jenis soal untuk tiap kata. Simulasi HSK ada di tab Ujian. Latihan harian di Beranda tetap memilihkan kata dan jenis soal untukmu.',
         'Di soal kalimat, bantuannya ikut level kata. HSK 1–2 dapat arti dan pinyin, HSK 3–4 dapat arti saja, HSK 5 ke atas kalimatnya saja. Kalau katanya sudah kuat, bantuan itu dilepas pelan-pelan. Bantuan ini tidak mengurangi nilai. Kalau masih bingung, pakai <b>Lihat terjemahan</b>, tapi jawabannya tidak menambah nilai.',
         'Kalau menurutmu pilihanmu juga pas di kalimat itu, ketuk <b>Pilihanku juga cocok</b> (paling banyak 3 kali sehari). Soalnya tidak dihitung, dan dua kata itu tidak dipasangkan lagi.',
       ],
@@ -414,9 +414,9 @@ I18N.id = {
       'backup',
       'Cadangan & privasi',
       [
-        'Semua progres hanya tersimpan di HP ini. Aplikasi tidak memakai internet.',
-        '<b>Cadangan</b> di Pengaturan membuat satu kode teks berisi progres, ranah, tujuan, dan hari meditasi. Tempel kode itu di <b>Pulihkan</b> di HP lain. Riwayat jawaban tidak ikut.',
-        'Riwayat jawaban bisa dihapus di Statistik; progres kata tetap aman.',
+        'Progresmu tersimpan di HP ini, dan belajar tidak perlu internet. Aplikasi hanya online untuk Google Play (donasi, ulasan, unduhan pengenal ucapan) dan sinkronisasi Google Drive kalau kamu menyalakannya.',
+        '<b>Cadangan</b> di Pengaturan membuat file .huhulingo berisi progres, ranah, tujuan, riwayat jawaban, dan profil 你. Buka file itu di HP lain untuk memulihkannya, dan simpan di tempat yang kamu percaya. Sinkronisasi Google Drive menyimpan isi yang sama di Drive-mu sendiri. Rekaman suaramu tidak ikut.',
+        'Riwayat jawaban bisa dihapus di Statistik; progres kata tetap aman. Kalau sinkronisasi menyala, salinan di Drive ikut dihapus.',
       ],
     ],
     [

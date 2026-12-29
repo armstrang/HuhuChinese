@@ -356,7 +356,7 @@ I18N.en = {
       'quiz',
       'Quiz & sentence questions',
       [
-        'Pick a question type in the menu: Recognise (hanzi → meaning), Recall (meaning → hanzi), Tones, Listen, Sentence, <b>Type pinyin</b> (meaning → pinyin from memory, no options), <b>Translation</b> (pick the translation whose meaning fits; the wording doesn’t have to match exactly), and the HSK mock exam. Your daily practice on Home still picks the words and question types for you.',
+        'Pick a question type in the menu: Recognise (hanzi → meaning), Recall (meaning → hanzi), Tones, Listen, Sentence, <b>Type pinyin</b> (meaning → pinyin from memory, no options), <b>Translation</b> (pick the translation whose meaning fits; the wording doesn’t have to match exactly), or Mixed, which picks the kind for each word. The HSK mock exam is on the Tests tab. Your daily practice on Home still picks the words and question types for you.',
         'Sentence questions give help by the word’s level: HSK 1–2 get the meaning and pinyin, HSK 3–4 the meaning only, HSK 5 and up the sentence alone. Once a word gets strong, the help goes away bit by bit. This help costs you nothing. If you’re still stuck, use <b>Show translation</b>, but that answer doesn’t raise your score.',
         'If you think your choice also fits the sentence, tap <b>My choice fits too</b> (up to 3 times a day). The question doesn’t count, and the two words won’t be paired again.',
       ],
@@ -412,9 +412,9 @@ I18N.en = {
       'backup',
       'Backup & privacy',
       [
-        'All your progress stays on this phone. The app doesn’t use the internet.',
-        '<b>Backup</b> in Settings makes one text code with your progress, realm, goal and meditation days. Paste it under <b>Restore</b> on another phone. Your answer history isn’t included.',
-        'You can delete your answer history in Stats; your word progress stays.',
+        'Your progress is kept on this phone, and learning needs no internet. The app goes online only for Google Play (donations, reviews, the speech recognizer’s download) and for Google Drive sync if you turn it on.',
+        '<b>Backup</b> in Settings makes a .huhulingo file with your progress, realm, goal, answer history and 你 profile. Open it on another phone to restore it, and keep it somewhere you trust. Google Drive sync keeps the same in your own Drive. Your voice recordings aren’t included.',
+        'You can delete your answer history in Stats; your word progress stays. With sync on, it is deleted from the Drive copy too.',
       ],
     ],
     [
