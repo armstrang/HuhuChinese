@@ -367,7 +367,8 @@ class AutoNext extends StatefulWidget {
 }
 
 class _AutoNextState extends State<AutoNext> with SingleTickerProviderStateMixin {
-  late final _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))
+  // (time to look at the answer, not an effect: with the phone's animations off it still lasts its second and a half)
+  late final _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500), animationBehavior: AnimationBehavior.preserve)
     ..addStatusListener((s) {
       if (s == AnimationStatus.completed) widget.onDone();
     })

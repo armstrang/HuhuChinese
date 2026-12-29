@@ -23,8 +23,11 @@ import 'package:xueci/engine/learn.dart';
 import 'package:xueci/engine/model.dart';
 import 'package:xueci/ui/glass.dart' show Press;
 import 'package:xueci/ui/lesson/stage_flow.dart';
-import 'package:xueci/ui/live.dart' show testHidden;
+import 'package:xueci/ui/live.dart' show AutoNext, testHidden;
 import 'package:xueci/ui/shell.dart' show XueCiApp;
+import 'package:xueci/ui/tests.dart' show ptJump;
+import 'package:xueci/ui/glass.dart' show Th;
+import 'package:xueci/ui/theme.dart' show Pal;
 import 'package:xueci/ui/word_ui.dart' show Spk;
 
 import 'dna_test.dart' show close, open, steps;
@@ -296,6 +299,36 @@ void main() {
     final spk = [for (final s in t.widgetList<Spk>(find.byType(Spk))) if (s.text == '长') s];
     expect(spk, isNotEmpty);
     expect(spk.every((s) => s.pinyin == 'zhǎng'), isTrue);
+    await close(t);
+  });
+
+  testWidgets('with the phone\'s animations off, time is still time: the way on after a right answer, a question\'s clock', (t) async {
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await boot(t);
+    var on = 0;
+    await t.pumpWidget(Th(
+      p: Pal.byKey('light'),
+      acc: const Color(0xFF7A2233),
+      rc: const Color(0xFF7A2233),
+      low: true,
+      full: false,
+      fs: 1,
+      child: Directionality(textDirection: TextDirection.ltr, child: MediaQuery(data: const MediaQueryData(), child: AutoNext(onDone: () => on++))),
+    ));
+    await t.pump(const Duration(milliseconds: 1200));
+    expect(on, 0, reason: 'the right answer stays in sight');
+    await t.pump(const Duration(milliseconds: 400));
+    expect(on, 1);
+
+    // the placement test: a second into its first question the clock has not run out
+    app.lm.setRealm(0, 'test', {'m': 0, 'per': const [0, 0, 0, 0, 0, 0], 'pt': const []});
+    await open(t, const Size(412, 892), 1, () => app.go('placement'));
+    ptJump((_) => true);
+    await steps(t, 25);
+    await steps(t, 50);
+    final sec = [for (final x in t.widgetList<Text>(find.byType(Text))) ?int.tryParse(x.data ?? '')].single;
+    expect(sec, inInclusiveRange(16, 19), reason: 'three seconds of its twenty are gone');
     await close(t);
   });
 }

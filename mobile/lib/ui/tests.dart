@@ -420,6 +420,45 @@ class _QCardState extends State<_QCard> {
   }
 }
 
+/// the time of a question as it is seen, 1 → 0: it stands still while the learner is asked about leaving, as the time
+/// itself does, and it is no decoration: with the phone's animations off it still takes its [sec] seconds (Flutter ran
+/// it twenty times faster there and showed 0 at once; audit, 29 Dec 2026)
+class _RunDown extends StatefulWidget {
+  final int sec;
+  final Widget Function(BuildContext context, double left) builder;
+  const _RunDown({super.key, required this.sec, required this.builder});
+  @override
+  State<_RunDown> createState() => _RunDownState();
+}
+
+class _RunDownState extends State<_RunDown> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    value: 1,
+    duration: Duration(seconds: widget.sec),
+    animationBehavior: AnimationBehavior.preserve,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    testHidden.addListener(_on);
+    _on();
+  }
+
+  void _on() => testHidden.value ? _c.stop() : _c.reverse();
+
+  @override
+  void dispose() {
+    testHidden.removeListener(_on);
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(animation: _c, builder: (c, _) => widget.builder(c, _c.value));
+}
+
 /// a question's clock: a ring that empties, the seconds left in it; red for the last 5 seconds
 class _Clock extends StatelessWidget {
   final int sec;
@@ -428,10 +467,9 @@ class _Clock extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     return RepaintBoundary(
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 1, end: 0),
-        duration: Duration(seconds: sec),
-        builder: (c, v, _) {
+      child: _RunDown(
+        sec: sec,
+        builder: (c, v) {
           final left = (v * sec).ceil();
           final col = left <= 5 ? p.bad : p.fg;
           return Semantics(
@@ -1128,11 +1166,10 @@ class _TribScreenState extends State<TribScreen> {
               height: 5,
               color: p.fg.withValues(alpha: .16),
               alignment: Alignment.centerLeft,
-              child: TweenAnimationBuilder<double>(
+              child: _RunDown(
                 key: ValueKey(it),
-                tween: Tween(begin: 1, end: 0),
-                duration: Duration(seconds: it.limit!),
-                builder: (c, v, _) => FractionallySizedBox(widthFactor: v, heightFactor: 1, child: ColoredBox(color: p.sky.primary)),
+                sec: it.limit!,
+                builder: (c, v) => FractionallySizedBox(widthFactor: v, heightFactor: 1, child: ColoredBox(color: p.sky.primary)),
               ),
             ),
           ),
