@@ -61,6 +61,9 @@ class RoleStep extends StatefulWidget {
 }
 
 class _RoleStepState extends State<RoleStep> {
+  /// (the page is built another way once the keyboard takes room: the box moves there with its field, or the keyboard
+  /// closed again the moment it opened; D5, 29 Dec 2026)
+  final _boxes = <int, GlobalKey>{};
   int k = 0;
   String? said;
   int score = 0;
@@ -207,7 +210,7 @@ class _RoleStepState extends State<RoleStep> {
         ),
         if (pick != null) ...[
           const SizedBox(height: 12),
-          AnswerBox(key: ValueKey('rl$k'), target: d.zh, hint: t.lsHint, ask: AnswerAsk(d.tr, hanzi: false), onAnswer: _answer),
+          AnswerBox(key: _boxes[k] ??= GlobalKey(), target: d.zh, hint: t.lsHint, ask: AnswerAsk(d.tr, hanzi: false), onAnswer: _answer),
         ],
       ],
     ];
