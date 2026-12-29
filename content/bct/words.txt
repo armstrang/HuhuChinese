@@ -885,7 +885,7 @@
 组装 | zǔzhuāng | merakit | assemble | ประกอบ | lắp ráp
 焊接 | hànjiē | pengelasan | welding | เชื่อม | hàn
 切割 | qiēgē | pemotongan | cutting | ตัด | cắt
-冲压 | chōngyā | pres | stamping | ปั๊มขึ้นรูป | dập
+冲压 | chòngyā | pres | stamping | ปั๊มขึ้นรูป | dập
 铸造 | zhùzào | pengecoran | casting | หล่อ | đúc
 模具 | mújù | cetakan | mold | แม่พิมพ์ | khuôn
 注塑 | zhùsù | injeksi plastik | injection molding | ฉีดพลาสติก | ép phun
@@ -3162,7 +3162,7 @@
 成员国 | chéngyuánguó | negara anggota | member state | ประเทศสมาชิก | nước thành viên
 会员国 | huìyuánguó | negara anggota | member country | ประเทศสมาชิก | quốc gia hội viên
 代表团 | dàibiǎotuán | delegasi | delegation | คณะผู้แทน | đoàn đại biểu
-考察团 | kǎocháituán | misi kunjungan | inspection delegation | คณะดูงาน | đoàn khảo sát
+考察团 | kǎochátuán | misi kunjungan | inspection delegation | คณะดูงาน | đoàn khảo sát
 访华 | fǎnghuá | berkunjung ke Tiongkok | visit China | เยือนจีน | thăm Trung Quốc
 访问团 | fǎngwèntuán | rombongan kunjungan | visiting group | คณะผู้เยือน | đoàn thăm
 旅行团 | lǚxíngtuán | rombongan wisata | tour group | กรุ๊ปทัวร์ | đoàn du lịch
@@ -3257,7 +3257,7 @@
 启用 | qǐyòng | mulai menggunakan | start using | เริ่มใช้งาน | đưa vào sử dụng
 停用 | tíngyòng | berhenti menggunakan | stop using | หยุดใช้งาน | ngừng sử dụng
 操作员 | cāozuòyuán | operator | operator | ผู้ปฏิบัติงาน | người vận hành
-检查表 | jiǎncháibiǎo | daftar periksa | checklist | รายการตรวจสอบ | bảng kiểm tra
+检查表 | jiǎnchábiǎo | daftar periksa | checklist | รายการตรวจสอบ | bảng kiểm tra
 清洗 | qīngxǐ | membersihkan | wash | ล้างทำความสะอาด | rửa sạch
 清理 | qīnglǐ | membereskan | clear up | ทำความสะอาด | dọn dẹp
 清洁 | qīngjié | kebersihan | cleaning | ความสะอาด | vệ sinh

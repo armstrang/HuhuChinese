@@ -52,7 +52,7 @@ DI_NOUN_AFTER = set('上下里面方图铁区球址板毯点震位道')
 PRONOUNS = set('我你他她它您咱')
 DEMONS = set('这那哪一二三四五六七八九十两几每各某半')    # before a measure word
 ER_WORDS = ('儿子', '女儿', '儿童', '婴儿', '幼儿', '孤儿', '儿科', '健儿', '儿女', '男儿', '少儿', '胎儿')
-NOT_WORDS = ['花被', '个人']        # jieba entries that split common sentences wrongly (这种|花被, 每|个人)
+NOT_WORDS = ['花被', '个人', '当空', '当班', '小女']        # jieba entries that split common sentences wrongly (这种|花被, 每|个人, 当|空姐)
 PROPER = set('''汉语 中国 中文 普通话 英语 英文 法语 日语 韩语 德语 亚洲 非洲 欧洲 北美洲 南美洲 大洋洲 南极洲 中华 联合国
 北京 上海 广州 深圳 天津 重庆 成都 西安 杭州 南京 武汉 香港 澳门 台湾 长城 长江 黄河 天安门 故宫 西湖 泰山
 美国 英国 法国 德国 日本 韩国 泰国 越南 印度 印尼 俄罗斯 加拿大 澳大利亚 新加坡 马来西亚 意大利 西班牙 印度尼西亚
@@ -69,6 +69,7 @@ NOT_BEFORE = {'十分': '钟', '天下': '雨雪', '写作': '文', '好学': '�
 OTHER_SENSE = {'精神': ['jīng', 'shén']}
 
 FIXED = {# read by hand, 28 Dec 2026: 过 after a verb, 不 before a fourth tone, 教 / 假 / 切 / 为
+         '取暖|冬天大家围着火炉取暖。': 'Dōngtiān dàjiā wéi zhe huǒlú {qǔnuǎn}.',
          '媳妇|她是我们家的儿媳妇。': 'Tā shì wǒmen jiā de ér{xífu}.',
          '鼠标|我的鼠标坏了，得买个新的。': 'Wǒ de {shǔbiāo} huài le, děi mǎi gè xīn de.',
          '音量|请把电视的音量调小一点儿。': 'Qǐng bǎ diànshì de {yīnliàng} tiáo xiǎo yìdiǎnr.',
@@ -360,6 +361,8 @@ def _read_sentence(z, head, vocab):
                 syl[i] = 'děi'                                        # 我们得马上走, 就得练习
             else:
                 syl[i] = 'de'
+        elif c == '了' and single and before not in '不得':
+            syl[i] = 'le'                                             # 封锁|了|事故, never 了事 liǎoshì across words
         elif c == '着':
             if after in '急火凉迷' or z[max(0, i - 2):i] in ('睡不', '找不', '猜不', '摸不') or before in '睡':
                 syl[i] = 'zháo'
