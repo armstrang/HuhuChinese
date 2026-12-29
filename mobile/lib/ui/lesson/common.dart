@@ -11,7 +11,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../app/app.dart';
-import '../../app/chapter_quiz.dart' show QKind;
+import '../../app/chapter_quiz.dart' show QItem, QKind;
 import '../../app/haptics.dart';
 import '../../app/lesson.dart';
 import '../../app/me.dart';
@@ -41,6 +41,9 @@ bool lessonSmall(BuildContext c) => MediaQuery.sizeOf(c).height < lessonSmallH;
 
 /// the words' recordings are there (a sentence is asked for on its own: `app.canSay`)
 bool lessonCanHear() => app.canSpeak() && app.ttsOK;
+
+/// a word asked by ear is heard here; one without a recording shows its pinyin instead (HSK 3 up)
+bool lessonHears(QItem q) => lessonCanHear() && app.lm.said(q.say, q.sayPy ?? '');
 
 /// a dialogue line can be heard: the other person's recording, or the model answer's
 bool lineCanHear(DLine d) => app.canSpeak() && d.voice.available || app.canSay(d.zh, pinyin: d.py);

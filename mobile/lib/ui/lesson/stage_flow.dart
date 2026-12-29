@@ -271,6 +271,7 @@ class StageScreenState extends State<StageScreen> {
             for (final (_, x, own) in rv)
               if ((x.kind != QKind.shadow || lessonCanTalk()) &&
                   (x.kind != QKind.dict || lessonCanHear()) &&
+                  (x.kind != QKind.listen || x.ask.isNotEmpty || lessonCanHear()) &&
                   (x.kind != QKind.picHear || lessonCanHear()) &&
                   !ReviewQueue.mute(app, x) &&
                   // a find in the picture needs the picture (Play may not have fetched it yet)
@@ -1107,7 +1108,7 @@ class StageScreenState extends State<StageScreen> {
   String _ask() {
     final t = app.t;
     return switch (q.kind) {
-      QKind.listen => lessonCanHear() ? t.lsQListen : t.lsQRead,
+      QKind.listen => lessonHears(q) ? t.lsQListen : t.lsQRead,
       QKind.tone => t.lsQTone,
       QKind.char => t.lsQChar,
       QKind.word => t.lsQWord,
@@ -1275,7 +1276,7 @@ class StageScreenState extends State<StageScreen> {
               )
             else if (q.ask.isNotEmpty || q.kind != QKind.pattern) _askRow(context, _ask()) else ...[_askRow(context, _name), const SizedBox(height: 6), Text(_ask(), style: latin(_ask()))],
             const SizedBox(height: 8),
-            if ((q.kind == QKind.listen || q.kind == QKind.dict || q.kind == QKind.picHear) && lessonCanHear())
+            if (q.kind == QKind.listen ? lessonHears(q) : (q.kind == QKind.dict || q.kind == QKind.picHear) && lessonCanHear())
               Center(child: PlayDisc(onTap: () => lessonSay(q.say, py: q.sayPy, clip: q.clip), label: t.lsQListen))
             else if (q.kind == QKind.msg)
               PhoneMsg(

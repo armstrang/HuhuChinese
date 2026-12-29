@@ -22,6 +22,7 @@ import 'package:xueci/app/voice_pack.dart';
 import 'package:xueci/engine/model.dart' show Item;
 import 'package:xueci/engine/learn.dart' show Ans;
 import 'package:xueci/ui/lesson.dart' show loadLesson;
+import 'package:xueci/ui/lesson/common.dart' show lessonHears;
 
 import 'lesson_test.dart' show bootLesson;
 
@@ -32,6 +33,7 @@ void main() {
   setUp(() async {
     Native.I.ttsTest = 'ready';
     app = await bootLesson(saved: {'xc_lvl': '{"r":3,"lv":3,"src":"test","at":1,"m":2,"pt":[1],"hist":[[3,1,"test"]]}'});
+    app.ttsTest = true;
     // the words of the finding, then a third of everything
     const nine = ['冲压', '一带一路', '不定期', '当日', '不锈钢', '一期', '不正当竞争', '考察团', '检查表'];
     final by = app.lm.bct!.wordByHanzi;
@@ -147,6 +149,27 @@ void main() {
     expect(bad, isEmpty, reason: '$bad');
     expect(mute, isNotEmpty);
   }, timeout: const Timeout(Duration(minutes: 6)));
+
+  test('from HSK 3 a word without its recording is read by its pinyin; what was asked by ear waits for a phone that can say it', () async {
+    final l = (await loadLesson(app, 'h3-01'))!;
+    List<QItem> ear() => [
+      for (var seed = 1; seed <= 12; seed++) ...ChapterQuiz.stage(app, l, LStage.kata, seed: seed, canHear: true, canSee: true, pics: true).items.where((q) => q.kind == QKind.listen),
+    ];
+    VoicePack.testHas = every;
+    final heardOnes = ear();
+    expect(heardOnes, isNotEmpty);
+    expect(heardOnes.every((q) => q.ask.isEmpty && lessonHears(q)), isTrue);
+    ReviewQueue.missedAll(app, l, heardOnes.take(1));
+    app.note['lq'] = {for (final e in (app.note['lq'] as Map).entries) e.key: {...e.value as Map, 'd': app.lm.today()}};
+    int due({bool hear = true}) => ReviewQueue.dueCount(app, hear: hear);
+    expect(due(), 1);
+    expect(due(hear: false), 0, reason: 'nothing to read in it');
+    VoicePack.testHas = (n) => !n.startsWith('w-') && every!(n);
+    expect(due(), 0);
+    final read = ear();
+    expect(read, isNotEmpty);
+    expect(read.every((q) => q.ask == q.w!.p && !lessonHears(q)), isTrue);
+  });
 
   test('simulations, Sharp Ear, tone pairs, dictation', () async {
     final a = app, bad = <String>{};

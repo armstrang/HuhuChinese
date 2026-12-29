@@ -247,7 +247,7 @@ class ReviewQueue {
       final item = e['i'] as Map?;
       final k = '${item?['k'] ?? ''}';
       if (!talk && k == QKind.shadow.name) return false;
-      if (!hear && (k == QKind.dict.name || k == QKind.picHear.name)) return false;
+      if (!hear && (k == QKind.dict.name || k == QKind.picHear.name || k == QKind.listen.name && '${item?['a'] ?? ''}'.isEmpty)) return false;
       if (item != null && _mute(a, k, '${item['w'] ?? ''}', '${item['y'] ?? ''}', '${item['cl'] ?? ''}', '${item['a'] ?? ''}')) return false;
       if (canShow != null && !canShow(k, '${item?['c'] ?? ''}', '${e['c'] ?? ''}')) return false;
       return true;
