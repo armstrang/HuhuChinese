@@ -843,8 +843,28 @@ void main() {
       k2: q()[k2],
     };
     final trimmed = ReviewQueue.clean(full)!;
-    expect(trimmed.length, ReviewQueue.most);
+    expect(trimmed.length, ReviewQueue.most + 2);
     expect(trimmed.keys.where((k) => k.contains('|mean|w')).length, ReviewQueue.most, reason: 'no moved-on question lost');
+    // QA R2: rested entries keep a room of their own, so an old copy of the queue does not bring one back
+    final back = ReviewQueue.merge(full, {k1: {...q()[k1] as Map, 'd': today, 'l': today - 5}..remove('x')})!;
+    expect(ReviewQueue.live(back[k1]), isFalse);
+    expect(ReviewQueue.clean({for (var n = 0; n < 900; n++) 'h1-01|mean|w$n|||': {'c': 'h1-01', 'i': {'k': 'mean'}, 'n': 0, 'd': 5, 'l': n, 'x': 'ok'}})!.length, ReviewQueue.mostRested);
+    // QA R3: a line gets a score, so the microphone works: what nobody could score comes back tomorrow
+    ReviewQueue.micWorks(a);
+    for (final k in [k1, k2]) {
+      expect(ReviewQueue.live(q()[k]), isTrue);
+      expect(q()[k]['d'], today + 1);
+    }
+  });
+
+  test('audit m5: a very long question gets a key a backup accepts, its own one', () async {
+    final a = await bootLesson();
+    a.note.remove(ReviewQueue.key);
+    final l = LessonBuilder.build(a, chapter(a, 'h1-01'), book: fixtureBook())!;
+    ReviewQueue.missed(a, l, QItem(QKind.notice, ask: '问' * 900, opts: const ['a', 'b']));
+    ReviewQueue.missed(a, l, QItem(QKind.notice, ask: '${'问' * 899}你', opts: const ['a', 'b']));
+    expect((a.note[ReviewQueue.key] as Map).length, 2);
+    expect(validNoteProgress(a.note), isTrue);
   });
 
   testWidgets('a missed question comes back in the chapter\'s review round; the round moves it on', (t) async {

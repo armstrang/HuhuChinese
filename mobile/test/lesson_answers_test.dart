@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/chapter_quiz.dart';
 import 'package:xueci/app/lesson.dart';
-import 'package:xueci/app/lesson/reading.dart' show tileOrders;
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/ui/lesson.dart' show loadLesson;
 import 'lesson_test.dart' show bootLesson;

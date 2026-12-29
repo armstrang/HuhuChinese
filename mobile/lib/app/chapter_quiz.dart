@@ -237,6 +237,12 @@ class QItem {
     }
     final dk = j['dk'] == null ? null : DikteLine.fromJson(j['dk']);
     if (j['dk'] != null && dk == null) return null;
+    final task = switch (j['t']) {
+      's' => l.situation,
+      'r' => l.reply,
+      _ => null,
+    };
+    if (task == null && (j['t'] != null || kind == QKind.reply || kind == QKind.surprise)) return null;
     final opts = strs(j['o']);
     final ans = j['n'] is num ? (j['n'] as num).toInt() : 0;
     if (opts.isNotEmpty && (ans < 0 || ans >= opts.length)) return null;
@@ -258,11 +264,7 @@ class QItem {
       dk: dk,
       why: '${j['wy'] ?? ''}',
       clip: '${j['cl'] ?? ''}',
-      task: switch (j['t']) {
-        's' => l.situation,
-        'r' => l.reply,
-        _ => null,
-      },
+      task: task,
     );
   }
 }

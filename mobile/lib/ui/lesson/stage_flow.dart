@@ -464,6 +464,7 @@ class StageScreenState extends State<StageScreen> {
     final n = (said[i] ?? 0) + 1;
     said[i] = n;
     triesOf[i] = (triesOf[i] ?? 0) + 1;
+    if (n == 1) ReviewQueue.micWorks(app);
     if (n == 1) {
       if (grading) LessonGrader(app).shadow(l.wordsIn(q.ask), score);
       l.evidence.speak.add(score);

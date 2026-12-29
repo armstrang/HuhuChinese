@@ -9,8 +9,9 @@
 /// A question that leaves is not deleted but rested (QA N1, Dec 2026): it stays as an entry that is never due, with
 /// `x` saying why and `l` the day it left. Backups and Drive sync merge the queue per question by the day it last
 /// changed, so a deleted question came back from the Drive copy made before it left; a rested one wins over that copy.
-/// Rested entries go first when the queue is full. `u` counts the rounds a Tiru line was followed without a score
-/// (no working microphone): such a line rests after [unscoredMost], so lines that cannot be scored never pile up.
+/// Rested entries have room of their own ([ReviewQueue.mostRested]). `u` counts the rounds a Tiru line was followed without a score
+/// (no working microphone): such a line rests after [unscoredMost], so lines that cannot be scored never pile up;
+/// they come back once a line gets a score ([ReviewQueue.micWorks]).
 library;
 
 import 'dart:math' as math;
@@ -26,8 +27,15 @@ class ReviewQueue {
   /// days until the next round after 0, 1, 2… right answers in a row; past the last one the question leaves
   static const days = [1, 4, 12];
 
-  /// questions kept at most (the ones furthest along go first), questions in one round, seconds per question
+  /// questions waiting at most (the ones furthest along go first), questions in one round, seconds per question
   static const most = 300, perRound = 8, secondsEach = 20;
+
+  /// rested entries kept beside them, all a backup may carry: one let go too early came back from an old Drive copy
+  static const mostRested = reviewMost - most;
+
+  /// a longer key (a long notice, a long line) is cut and ends in a number of its own: [validReviewEntry] refuses it
+  /// past 600 characters, and one refused entry would stop backups
+  static const _keyMost = 560;
 
   /// rounds a line may be followed without a score before it rests (a line put off without a score already counts
   /// one: it rests after one more such round)
@@ -48,7 +56,9 @@ class ReviewQueue {
     final e = q[k];
     if (e is! Map) return;
     final n = math.min((e['n'] as num?)?.toInt() ?? 0, reviewSteps - 1);
-    q[k] = {...e, 'n': n, 'd': _never, 'l': today, 'x': why};
+    final i = e['i'];
+    // (one that will not come back needs only its kind; a line nobody could score may: [micWorks])
+    q[k] = {...e, if (why != outUnscored && i is Map) 'i': {'k': i['k']}, 'n': n, 'd': _never, 'l': today, 'x': why};
   }
 
   static Map<String, dynamic> _q(App a) {
@@ -67,8 +77,15 @@ class ReviewQueue {
   }
 
   /// one question of a chapter, the same whichever try or round it came in
-  static String keyOf(String chapterId, QItem x) =>
-      [chapterId, x.kind.name, x.ask, x.claim, x.w?.id ?? '', x.pieces.join('·'), if (x.kind == QKind.dict) x.dk?.zh ?? x.say].join('|');
+  static String keyOf(String chapterId, QItem x) {
+    final k = [chapterId, x.kind.name, x.ask, x.claim, x.w?.id ?? '', x.pieces.join('·'), if (x.kind == QKind.dict) x.dk?.zh ?? x.say].join('|');
+    if (k.length <= _keyMost) return k;
+    var h = 0;
+    for (final c in k.codeUnits) {
+      h = (h * 31 + c) & 0x3fffffff;
+    }
+    return '${k.substring(0, _keyMost)}#$h';
+  }
 
   /// a question missed in a stage (or in a round): due the next day, from the first step again
   static void missed(App a, Lesson l, QItem x) {
@@ -154,6 +171,20 @@ class ReviewQueue {
     final u = _unscored(m) + 1;
     q[k] = {...m, 'u': u, 'd': today + LessonMarks.revisitAfter, 'l': today};
     if (u >= unscoredMost) _rest(q, k, today, outUnscored);
+    _put(a, q);
+  }
+
+  /// a line got a score, so the microphone works: the lines that rested because nobody could score them come back
+  /// tomorrow (QA R3)
+  static void micWorks(App a) {
+    final v = a.note[key];
+    if (v is! Map || !v.values.any((e) => e is Map && e['x'] == outUnscored)) return;
+    final q = _q(a);
+    final today = a.lm.today();
+    for (final MapEntry(key: k, value: e) in q.entries.toList()) {
+      if (e is Map && e['x'] == outUnscored) q[k] = {...e, 'n': 0, 'd': today + days.first, 'l': today, 'u': 0}..remove('x');
+    }
+    _trim(q);
     _put(a, q);
   }
 
@@ -311,25 +342,26 @@ class ReviewQueue {
   /// minutes a round of [n] questions takes, about
   static int minutes(int n) => math.max(1, (math.min(n, perRound) * secondsEach / 60).round());
 
-  /// when the queue is full: rested entries go first (the oldest first), then lines that could not be scored, then
-  /// the questions furthest along
+  /// when the queue is full: of the rested entries the oldest go; of the waiting ones first lines that could not be
+  /// scored, then the questions furthest along
   static void _trim(Map<String, dynamic> q) {
     if (q.length <= most) return;
-    int rank(Object? e) => !live(e) ? 0 : (_unscored(e as Map) > 0 && (e['i'] as Map?)?['k'] == QKind.shadow.name ? 1 : 2);
-    final keys = q.keys.toList()
-      ..sort((x, y) {
-        final rx = rank(q[x]), ry = rank(q[y]);
-        if (rx != ry) return rx.compareTo(ry);
-        final ex = q[x], ey = q[y];
-        final nx = (ex is Map && ex['n'] is num) ? (ex['n'] as num) : 0;
-        final ny = (ey is Map && ey['n'] is num) ? (ey['n'] as num) : 0;
-        final lx = (ex is Map && ex['l'] is num) ? (ex['l'] as num) : 0;
-        final ly = (ey is Map && ey['l'] is num) ? (ey['l'] as num) : 0;
-        return nx != ny ? ny.compareTo(nx) : lx.compareTo(ly);
-      });
-    for (final k in keys.take(q.length - most)) {
-      q.remove(k);
+    num n(Object? e, String k) => e is Map && e[k] is num ? e[k] as num : 0;
+    final rested = [for (final k in q.keys) if (!live(q[k])) k];
+    if (rested.length > mostRested) {
+      rested.sort((x, y) => n(q[x], 'l').compareTo(n(q[y], 'l')));
+      rested.take(rested.length - mostRested).toList().forEach(q.remove);
     }
+    final waiting = [for (final k in q.keys) if (live(q[k])) k];
+    if (waiting.length <= most) return;
+    bool mute(Object? e) => _unscored(e as Map) > 0 && (e['i'] as Map?)?['k'] == QKind.shadow.name;
+    waiting.sort((x, y) {
+      final ex = q[x], ey = q[y];
+      if (mute(ex) != mute(ey)) return mute(ex) ? -1 : 1;
+      final d = n(ey, 'n').compareTo(n(ex, 'n'));
+      return d != 0 ? d : n(ex, 'l').compareTo(n(ey, 'l'));
+    });
+    waiting.take(waiting.length - most).toList().forEach(q.remove);
   }
 
   // ---------------------------------------------------------------- backups

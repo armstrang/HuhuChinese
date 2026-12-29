@@ -18,6 +18,7 @@ import '../../app/chapter_quiz.dart';
 import '../../app/haptics.dart';
 import '../../app/lesson/aids.dart';
 import '../../app/lesson/grade.dart';
+import '../../app/lesson/review_queue.dart';
 import '../../app/shadow.dart';
 import '../../app/speech.dart' show SpeakResult;
 import '../../app/voice_pack.dart';
@@ -148,6 +149,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
     lastTone = r.toneOff;
     final n = (said[i] ?? 0) + 1;
     said[i] = n;
+    if (n == 1) ReviewQueue.micWorks(app);
     if (n == 1 && grading) LessonGrader(app).shadow(_wordsIn(line.zh), score);
     best[i] = (best[i] ?? 0) > score ? best[i]! : score;
     setState(() {});
