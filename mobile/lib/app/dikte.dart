@@ -317,7 +317,7 @@ class Dikte {
 
   /// the lines (or their sentences) that suit [mode] up to [upTo]: short enough to type, or cut into pieces
   List<DikteLine> candidates(int upTo, DkMode mode) => _pools['$upTo${mode.name}'] ??= _candidates(upTo, mode);
-  static final _pools = <String, List<DikteLine>>{};
+  final _pools = <String, List<DikteLine>>{};
 
   List<DikteLine> _candidates(int upTo, DkMode mode) {
     bool fits(DikteLine x) =>

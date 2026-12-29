@@ -166,7 +166,7 @@ class _QViewState extends State<_QView> {
         );
       }
     } else {
-      final n = q == 'lj' ? 2 : (it.words?.length ?? it.tones!.length);
+      final n = q == 'lj' ? 2 : (it.words?.length ?? it.tones?.length ?? 0);
       // hanzi and tones read best as big tiles in a 2×2 grid; meanings and sentences as rows
       final tile = n == 4 && !const ['m', 't', 'lt', 'lj'].contains(q);
       tiles = tile;
@@ -183,7 +183,7 @@ class _QViewState extends State<_QView> {
         dim: ans && i != it.ans && i != it.pick,
         onTap: it.done ? null : () => R.qAnswer(it, i),
       ));
-      if (tile && ans && !ok && (it.pick ?? -1) >= 0) {
+      if (tile && ans && !ok && (it.pick ?? -1) >= 0 && it.pick! < n && it.ans >= 0 && it.ans < n) {
         // after a miss only the two that matter stay, side by side: nothing hides behind the sheet
         final two = [it.ans, it.pick!]..sort();
         below.add(
@@ -248,7 +248,7 @@ class _QViewState extends State<_QView> {
       },
       top: (c, res, busy, heard) {
         // the pinyin, each syllable red when its hanzi was missed
-        final py = res == null || ch.length != d.s.length
+        final py = res == null || ch.length != d.s.length || res.ok.length < d.s.length
             ? Py(d, size: 18)
             : Text.rich(
                 TextSpan(
@@ -352,7 +352,13 @@ class _QViewState extends State<_QView> {
     final R = app.runner;
     final q = it.q;
     final d = it.d;
-    final picked = !ok && q != 's' && q != 'p' && q != 't' && it.words != null && (it.pick ?? -1) >= 0
+    final picked = !ok &&
+            q != 's' &&
+            q != 'p' &&
+            q != 't' &&
+            it.words != null &&
+            (it.pick ?? -1) >= 0 &&
+            it.pick! < it.words!.length
         ? it.words![it.pick!]
         : null;
     final amb = q == 'c' && !ok && picked != null && !it.heard && R.ambLeft() > 0;
@@ -396,7 +402,8 @@ class _QViewState extends State<_QView> {
       ),
       // a tone question is about the sound: the right tones and the picked ones, the meaning after them
       if (q == 's') ...[
-        if (!ok && it.tones != null && (it.pick ?? -1) >= 0) line(app.calm.youPickedTone(_said(it.tones![it.pick!]))),
+        if (!ok && it.tones != null && (it.pick ?? -1) >= 0 && it.pick! < it.tones!.length)
+          line(app.calm.youPickedTone(_said(it.tones![it.pick!]))),
         line(app.calm.means(d.h, app.m1(d))),
       ],
       if (q == 'l' || q == 'f') Align(alignment: Alignment.centerLeft, child: Py(d, size: 16)),

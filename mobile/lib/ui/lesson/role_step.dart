@@ -70,6 +70,7 @@ class _RoleStepState extends State<RoleStep> {
 
   /// the choice picked for this turn (null while the learner is still picking)
   RoleChoice? get chosen {
+    if (turns.isEmpty || k >= turns.length) return null;
     final cs = widget.l.choicesFor(turns[k]);
     return cs.length == 1 ? cs.first : picked[turns[k].turn];
   }
@@ -84,6 +85,7 @@ class _RoleStepState extends State<RoleStep> {
   List<DLine> get turns => widget.l.role.where((d) => d.learner).take(roleMost).toList();
 
   void _answer(String text, {bool spoken = false, int score = 0}) {
+    if (said != null || turns.isEmpty || k >= turns.length) return;
     final l = widget.l;
     final d = chosen?.line ?? turns[k];
     final s = spoken
@@ -226,7 +228,10 @@ class _RoleStepState extends State<RoleStep> {
     final p = th.p;
     final t = app.t;
     final l = widget.l;
-    final turn = turns[k];
+    if (turns.isEmpty) {
+      return LMain(label: t.lsNext, onTap: widget.onNext);
+    }
+    final turn = turns[k.clamp(0, turns.length - 1)];
     final pick = chosen;
     final d = pick?.line ?? turn;
     final help = roleHelpFor(l, d);
@@ -357,17 +362,25 @@ class _OwnRecordState extends State<_OwnRecord> {
     lessonStopAudio();
     Hx.tap.play();
     setState(() => recording = true);
-    final out = await Native.I.talkRecord(); // ends at stop (or after 30 s)
+    var ok = false;
+    var denied = false;
+    try {
+      final out = await Native.I.talkRecord(); // ends at stop (or after 30 s)
+      if (!mounted) return;
+      denied = out?['denied'] == true;
+      final ms = (out?['ms'] as num?)?.toInt() ?? 0;
+      ok = !denied && ms > 0 && await OwnVoice.instance.keep(widget.name);
+      await Native.I.talkAudioClear();
+    } catch (_) {
+    } finally {
+      if (mounted) {
+        setState(() {
+          recording = false;
+          saved = saved || ok;
+        });
+      }
+    }
     if (!mounted) return;
-    final denied = out?['denied'] == true;
-    final ms = (out?['ms'] as num?)?.toInt() ?? 0;
-    final ok = !denied && ms > 0 && await OwnVoice.instance.keep(widget.name);
-    await Native.I.talkAudioClear();
-    if (!mounted) return;
-    setState(() {
-      recording = false;
-      saved = saved || ok;
-    });
     if (ok) Hx.ok.play();
     if (denied) app.micPermissionDenied();
   }
@@ -425,10 +438,14 @@ class _PlayMineState extends State<_PlayMine> {
     }
     final seq = ++_playSeq;
     setState(() => playing = true);
-    await OwnVoice.instance.known();
-    if (!mounted || seq != _playSeq) return;
-    await playBack(widget.lines(), (d) => lessonSay(d.zh, py: d.py), () => !mounted || seq != _playSeq);
-    if (mounted && seq == _playSeq) setState(() => playing = false);
+    try {
+      await OwnVoice.instance.known();
+      if (!mounted || seq != _playSeq) return;
+      await playBack(widget.lines(), (d) => lessonSay(d.zh, py: d.py), () => !mounted || seq != _playSeq);
+    } catch (_) {
+    } finally {
+      if (mounted && seq == _playSeq) setState(() => playing = false);
+    }
   }
 
   @override

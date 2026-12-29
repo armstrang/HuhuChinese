@@ -51,7 +51,7 @@ class _EarState extends State<EarScreen> {
     super.initState();
     app.ear.load(app.bundle).then((_) {
       if (mounted) setState(() {});
-    });
+    }, onError: (_) {});
   }
 
   @override
@@ -76,9 +76,11 @@ class _EarState extends State<EarScreen> {
   }
 
   Future<void> _say() async {
-    final q = run![i];
+    final r = run;
+    if (r == null || i >= r.length) return;
+    final q = r[i];
     t0 = DateTime.now().millisecondsSinceEpoch;
-    if (q.form == 2) {
+    if (q.form == 2 && q.second != null) {
       sayBoth((h: q.said.h, p: q.said.p), (h: q.second!.h, p: q.second!.p), id: 'ear$i');
     } else {
       await speak(q.said.h, pinyin: q.said.p, id: 'ear$i');
@@ -100,10 +102,12 @@ class _EarState extends State<EarScreen> {
 
   /// 0 or 1 = the option picked, -1 = passed over (counts as wrong)
   void _pick(int k) {
-    if (picked != null) return;
-    final q = run![i];
+    final r = run;
+    if (picked != null || r == null || i >= r.length) return;
+    final q = r[i];
     final ok = k >= 0 && (q.form == 2 ? (k == 0) == q.same : (k == 0 ? q.pair.a : q.pair.b).id == q.said.id);
-    app.ear.answer(q, ok, DateTime.now().millisecondsSinceEpoch - t0);
+    final ms = DateTime.now().millisecondsSinceEpoch - t0;
+    app.ear.answer(q, ok, ms < 0 ? 0 : ms);
     ok ? Hx.ok() : Hx.no();
     setState(() {
       picked = k;
@@ -112,7 +116,9 @@ class _EarState extends State<EarScreen> {
   }
 
   void _next() {
-    if (i + 1 >= run!.length) {
+    final r = run;
+    if (picked == null || r == null || i >= r.length) return;
+    if (i + 1 >= r.length) {
       Hx.win();
       app.rewardsCheck();
       setState(() => i++);

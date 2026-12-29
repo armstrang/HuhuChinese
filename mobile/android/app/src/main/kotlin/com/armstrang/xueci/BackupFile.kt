@@ -38,7 +38,7 @@ class BackupFile(private val activity: Activity) {
         pendingSaveDone = done
         // Android may close the app while the file picker is open: the copy here lets the next start finish the save
         val copy = pendingSaveFile()
-        io.execute { runCatching { copy.writeBytes(bytes) } }
+        runCatching { io.execute { runCatching { copy.writeBytes(bytes) } } }
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/octet-stream"
@@ -47,10 +47,10 @@ class BackupFile(private val activity: Activity) {
         try {
             @Suppress("DEPRECATION")
             activity.startActivityForResult(intent, reqCode)
-        } catch (_: ActivityNotFoundException) {
+        } catch (_: Exception) {
             pendingSaveBytes = null
             pendingSaveDone = null
-            io.execute { copy.delete() }
+            runCatching { io.execute { runCatching { copy.delete() } } }
             done(false)
         }
     }
@@ -65,7 +65,7 @@ class BackupFile(private val activity: Activity) {
         try {
             @Suppress("DEPRECATION")
             activity.startActivityForResult(intent, reqCode)
-        } catch (_: ActivityNotFoundException) {
+        } catch (_: Exception) {
             pendingPickDone = null
             done(null)
         }
@@ -121,29 +121,32 @@ class BackupFile(private val activity: Activity) {
             val uri = if (resultCode == Activity.RESULT_OK) data?.data else null
             val copy = pendingSaveFile()
             if (uri == null) {
-                io.execute { copy.delete() }
+                runCatching { io.execute { runCatching { copy.delete() } } }
                 cb?.invoke(false)
                 return true
             }
             val app = activity.applicationContext
-            io.execute {
-                val full = bytes ?: runCatching { copy.readBytes() }.getOrNull()?.takeIf { it.isNotEmpty() }
-                val ok = full != null && runCatching {
-                    val stream = runCatching { app.contentResolver.openOutputStream(uri, "wt") }.getOrNull()
-                        ?: app.contentResolver.openOutputStream(uri, "w")
-                    stream?.use { out ->
-                        out.write(full)
-                        out.flush()
-                    } != null
-                }.getOrDefault(false)
-                // an empty file must not pass for a backup (one with something in it is never deleted: it may be older work)
-                if (!ok) runCatching {
-                    val empty = app.contentResolver.openInputStream(uri)?.use { it.read() } == -1
-                    if (empty) DocumentsContract.deleteDocument(app.contentResolver, uri)
+            val queued = runCatching {
+                io.execute {
+                    val full = bytes ?: runCatching { copy.readBytes() }.getOrNull()?.takeIf { it.isNotEmpty() }
+                    val ok = full != null && runCatching {
+                        val stream = runCatching { app.contentResolver.openOutputStream(uri, "wt") }.getOrNull()
+                            ?: app.contentResolver.openOutputStream(uri, "w")
+                        stream?.use { out ->
+                            out.write(full)
+                            out.flush()
+                        } != null
+                    }.getOrDefault(false)
+                    // an empty file must not pass for a backup (one with something in it is never deleted: it may be older work)
+                    if (!ok) runCatching {
+                        val empty = app.contentResolver.openInputStream(uri)?.use { it.read() } == -1
+                        if (empty) DocumentsContract.deleteDocument(app.contentResolver, uri)
+                    }
+                    runCatching { copy.delete() }
+                    main.post { cb?.invoke(ok) }
                 }
-                copy.delete()
-                main.post { cb?.invoke(ok) }
-            }
+            }.isSuccess
+            if (!queued) cb?.invoke(false)
             return true
         }
         if (requestCode == reqPick) {
@@ -154,10 +157,14 @@ class BackupFile(private val activity: Activity) {
                 cb?.invoke(null)
                 return true
             }
-            io.execute {
-                val bytes = readUri(activity, uri)
-                main.post { cb?.invoke(bytes) }
-            }
+            val app = activity.applicationContext
+            val queued = runCatching {
+                io.execute {
+                    val bytes = readUri(app, uri)
+                    main.post { cb?.invoke(bytes) }
+                }
+            }.isSuccess
+            if (!queued) cb?.invoke(null)
             return true
         }
         return false
@@ -178,9 +185,15 @@ class BackupFile(private val activity: Activity) {
                 val out = ByteArrayOutputStream()
                 val buf = ByteArray(16384)
                 var total = 0
+                var zeroReads = 0
                 while (true) {
                     val r = input.read(buf)
-                    if (r <= 0) break
+                    if (r < 0) break
+                    if (r == 0) {
+                        if (++zeroReads > 16) return null
+                        continue
+                    }
+                    zeroReads = 0
                     total += r
                     if (!BackupFileLogic.isAllowedSize(total)) return null
                     out.write(buf, 0, r)

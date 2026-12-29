@@ -16,7 +16,7 @@ class Deletions {
   static Map<String, List<int>> of(Object? raw) => {
     if (raw is Map)
       for (final e in raw.entries)
-        if (e.value case [final num at, final num until]) '${e.key}': [at.toInt(), until.toInt()],
+        if (e.value case [final num at, final num until]) '${e.key}': [math.max(0, at.toInt()), math.max(0, until.toInt())],
   };
 
   /// [of] without the marks a wrong date made (clock_mend.dart): "deleted up to next year" would take every word
@@ -34,7 +34,7 @@ class Deletions {
   }
 
   static void _mark(App a, String k) {
-    final t = a.lm.now();
+    final t = math.max(0, a.lm.now());
     final cur = of(a.note[key]);
     final at = cur[k] == null ? t : math.max(t, cur[k]![0] + 1);
     put(a, cur..[k] = [at, t]);

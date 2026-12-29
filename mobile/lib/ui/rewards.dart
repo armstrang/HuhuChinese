@@ -250,7 +250,7 @@ class _RewardsState extends State<RewardsScreen> {
     final mine = rwDefs.where((d) => got.containsKey(d.id)).toList()..sort((a, b) => got[b.id]!.compareTo(got[a.id]!));
     double share(RwDef d) {
       final x = rw.progress(d, f);
-      return x == null ? 0 : x.$1 / x.$2;
+      return x == null || x.$2 <= 0 ? 0 : x.$1 / x.$2;
     }
 
     // (one already reached is given on the way to Home; here it would say "0 more")
@@ -533,18 +533,19 @@ class _Cell extends StatelessWidget {
 
 /// a reward's sheet: the picture, what it took, when it came, its line
 Future<void> openReward(BuildContext context, String id) {
-  final d = rwById[id]!;
+  final d = rwById[id];
+  if (d == null) return Future.value();
   return openSheet(context, (c) {
     final th = Th.of(c);
     final p = th.p;
     final t = app.t;
     final at = app.rw.got[id];
-    final q = rwQuotes[d.quote]!;
+    final q = rwQuotes[d.quote] ?? rwQuotes.values.first;
     final prog = at == null ? app.rw.progress(d, app.memo('rwFacts', app.rw.facts)) : null;
     final worn = app.rw.title == id;
     return SheetBody(
       children: [
-        Center(child: RwBadge(id, size: 168, locked: at == null && prog == null, share: prog == null ? null : prog.$1 / prog.$2)),
+        Center(child: RwBadge(id, size: 168, locked: at == null && prog == null, share: prog == null || prog.$2 <= 0 ? null : prog.$1 / prog.$2)),
         const SizedBox(height: 12),
         _RwName(d),
         const SizedBox(height: 14),
@@ -665,7 +666,7 @@ Future<void> openNewRewards(BuildContext context) async {
             style: F.s(16, c: p.fg, h: 1.4),
           ),
           const SizedBox(height: 14),
-          _QuoteBox(rwQuotes[d.quote]!),
+          if (rwQuotes[d.quote] case final q?) _QuoteBox(q),
           const SizedBox(height: 16),
           GoBtn(
             label: t.rwOpenAll,

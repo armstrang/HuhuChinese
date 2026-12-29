@@ -58,7 +58,7 @@ class WrapBook {
       }
       return;
     }
-    from = math.max(from, weekOf(days.reduce(math.min)));
+    from = math.max(cur - 52 * 7, math.max(from, weekOf(days.reduce(math.min))));
     var changed = w.length < before;
     // the answer log read once, by week (a first start sums up to a year of weeks)
     final byWeek = <int, List<LogE>>{};
@@ -98,7 +98,7 @@ class WrapBook {
         final d = lm.dayOf(e.t);
         if (d < from || d > to) continue;
         if (e.f & 16 == 0) days.add(d);
-        ms += math.min(e.ms, 120000);
+        ms += math.min(math.max(0, e.ms), 1200);
         if (e.f & (8 | 16 | 32) != 0) continue;
         ans++;
         if (e.g > 1) ok++;
@@ -117,7 +117,7 @@ class WrapBook {
     final fd = <String>[];
     final t = lm.now();
     lm.mem.forEach((id, e) {
-      if (lm.dayOf(e.i) >= from && lm.dayOf(e.i) <= to) nw++;
+      if (e.i > 0 && lm.dayOf(e.i) >= from && lm.dayOf(e.i) <= to) nw++;
       final solid = lm.solid(e);
       if (solid && e.k != null && lm.dayOf(e.k!) >= from && lm.dayOf(e.k!) <= to) so++;
       if (fading && solid && fd.length < 40 && lm.rEff(id, e, t) < .7) fd.add(id);
@@ -134,7 +134,7 @@ class WrapBook {
     ];
     return {
       'd': days.length,
-      'm': (ms / 60000).round(),
+      'm': (ms / 600).round(),
       'a': ans,
       'ok': ok,
       'sk': sk,

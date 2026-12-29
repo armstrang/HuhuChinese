@@ -16,7 +16,9 @@ import 'app.dart';
 import 'distinct.dart';
 import 'dikte.dart';
 import 'grammar.dart' show GEx;
+import 'hskk.dart' show hanSyls;
 import 'lesson.dart';
+import 'lesson/reading.dart' show HanReader;
 
 enum QKind {
   /// hear a word (or read its pinyin when there is no Chinese voice), pick its hanzi
@@ -450,7 +452,7 @@ class ChapterQuiz {
     final ps = LessonLex.of(a).pieces(e.z);
     final tr = e.tr[a.lang] ?? e.tr['en'] ?? '';
     if (ps.length < 3 || tr.isEmpty) return null;
-    return QItem(QKind.order, ask: tr, pieces: ps, q: 'c');
+    return QItem(QKind.order, ask: tr, pieces: ps, claim: e.z, q: 'c');
   }
 
   /// 懂: questions on the conversation (or the reading at HSK 4–6) and one due old word
@@ -550,7 +552,7 @@ class ChapterQuiz {
   QItem? _tilesFor(OpenTask t) {
     final ps = LessonLex.of(a).pieces(t.model.zh);
     if (ps.length < 3) return null;
-    return QItem(QKind.order, ask: t.model.trIn(a.lang), sub: t.prompt.zh, pieces: ps, q: 'c');
+    return QItem(QKind.order, ask: t.model.trIn(a.lang), sub: t.prompt.zh, pieces: ps, claim: t.model.zh, q: 'c');
   }
 
   /// the stages this lesson has, in order: 听 when there is a dialogue, the others when they have questions
@@ -660,7 +662,8 @@ class ChapterQuiz {
 
   /// the four tones of the word's first syllable that has one
   QItem? _tone(Word w, {int of = -1}) {
-    final syl = w.p.split(' ');
+    final syl = w.s.isNotEmpty ? w.s : (hanSyls(w.h, w.p) ?? HanReader.syllables(w.p));
+    if (syl.isEmpty) return null;
     for (var k = 0; k < syl.length; k++) {
       final t = tone(syl[k]);
       if (t < 1 || t > 4) continue;
@@ -728,19 +731,25 @@ class ChapterQuiz {
     }
     // the dialogue's line with the pattern, else its examples: the first where its key (or its match) shows
     String line = '', key = '';
+    var at = -1;
     for (final z in [?l.patternLine?.zh, for (final e in p.eg) e.z]) {
-      final k = p.keyIn(z) ?? p.m?.firstMatch(z)?.group(0);
-      if (k != null && k.isNotEmpty) {
-        (line, key) = (z, k);
+      final sp = p.keySpanIn(z);
+      if (sp != null && sp.$1.isNotEmpty) {
+        (line, key, at) = (z, sp.$1, sp.$2);
+        break;
+      }
+      final m = p.m?.firstMatch(z);
+      if (m != null && m.group(0)!.isNotEmpty) {
+        (line, key, at) = (z, m.group(0)!, m.start);
         break;
       }
     }
-    if (key.isEmpty) {
+    if (key.isEmpty || at < 0) {
       // a pattern with no key to point at (a pattern of whole clauses): one of its examples in order
       final ex = p.eg.firstOrNull?.z;
       final ps = ex == null ? const <String>[] : LessonLex.of(a).pieces(ex);
       if (ps.length < 3) return null;
-      return QItem(QKind.pattern, ask: p.formula, pieces: ps, q: 'p', of: of);
+      return QItem(QKind.pattern, ask: p.formula, pieces: ps, claim: ex ?? '', q: 'p', of: of);
     }
     final wrong = {
       for (final g in l.ch.grammar)
@@ -748,13 +757,13 @@ class ChapterQuiz {
     }.toList();
     if (wrong.isNotEmpty) {
       final (o, i) = _mix(key, wrong);
-      return QItem(QKind.pattern, ask: line.replaceFirst(key, '＿' * key.runes.length), opts: o, ans: i, q: 'p', of: of);
+      final blanked = line.substring(0, at) + ('＿' * key.runes.length) + line.substring(at + key.length);
+      return QItem(QKind.pattern, ask: blanked, opts: o, ans: i, q: 'p', of: of);
     }
     // no other key of the same length in the chapter: the line against itself without the key (an omission trap)
     // and with the key one place later (an order trap)
-    final at = line.indexOf(key);
-    final rest = line.replaceFirst(key, '');
-    final moved = at + key.length < line.length
+    final rest = line.substring(0, at) + line.substring(at + key.length);
+    final moved = at + key.length < line.length && at + 1 <= rest.length
         ? rest.substring(0, at + 1) + key + rest.substring(at + 1)
         : key + rest;
     final (o, i) = _mix(line, {rest, moved}.where((x) => x != line).toList());
@@ -775,7 +784,7 @@ class ChapterQuiz {
       final ps = lex.pieces(s);
       if (ps.length < 3) continue;
       final w = l.wordsIn(s).firstOrNull;
-      return QItem(QKind.order, w: w, ask: _trOf(s), pieces: ps, q: 'c', of: of);
+      return QItem(QKind.order, w: w, ask: _trOf(s), pieces: ps, claim: s, q: 'c', of: of);
     }
     return null;
   }
@@ -867,9 +876,9 @@ class ChapterQuiz {
     final p = l.pattern;
     final line = l.patternLine?.zh;
     if (p == null || line == null) return null;
-    final key = p.keyIn(line);
-    if (key == null || key.isEmpty) return null;
-    final at = line.indexOf(key);
+    final sp = p.keySpanIn(line);
+    if (sp == null || sp.$1.isEmpty) return null;
+    final (key, at) = sp;
     final before = line.substring(0, at), after = line.substring(at + key.length);
     final lex = LessonLex.of(a);
     // a side of one word stays one piece (pieces want two words or more); punctuation is dropped like in pieces
@@ -1132,10 +1141,17 @@ class ChapterQuiz {
     QKind.drop => pick == q.ans,
     QKind.dict => q.dk != null && markPinyin(q.dk!, text).every((m) => m == SylMark.right),
     QKind.make => sameSentence(text, q.ok) ||
-        (q.pieces.isNotEmpty ? text == q.whole : (l.pattern?.fits(text) ?? false) && text.runes.length >= 3),
+        (q.pieces.isNotEmpty
+            ? text == q.whole || q.ok.any((o) => tileOrders(o).contains(text)) || tileOrders(q.whole).contains(text)
+            : (l.pattern?.fits(text) ?? false) && text.runes.length >= 3),
     QKind.lines => text == q.whole,
     _ when q.pieces.isNotEmpty =>
-      text == q.whole || tileOrders(q.kind == QKind.surprise ? q.task?.model.zh ?? q.whole : q.whole).contains(text),
+      text == q.whole ||
+          tileOrders(
+            q.kind == QKind.surprise
+                ? (q.task?.model.zh ?? (q.claim.isNotEmpty ? q.claim : q.whole))
+                : (q.claim.isNotEmpty ? q.claim : q.whole),
+          ).contains(text),
     QKind.reply || QKind.surprise => q.task?.accepts(text) ?? false,
     QKind.picBuild => sameSentence(text, q.ok) || picBuildFits(text, q.claim, q.ask),
     QKind.shadow => false,

@@ -62,14 +62,19 @@ class XueciWordWidget : AppWidgetProvider() {
         val dir = i.getIntExtra("d", 0)
         val pending = goAsync()
         val appCtx = c.applicationContext
-        bg.execute {
-            try {
-                val d = load(appCtx) ?: return@execute
-                step(appCtx, d, id, dir)
-                draw(appCtx, AppWidgetManager.getInstance(appCtx), id)
-            } finally {
-                pending.finish()
+        try {
+            bg.execute {
+                try {
+                    val d = load(appCtx) ?: return@execute
+                    step(appCtx, d, id, dir)
+                    draw(appCtx, AppWidgetManager.getInstance(appCtx), id)
+                } catch (_: Exception) {
+                } finally {
+                    pending.finish()
+                }
             }
+        } catch (_: Exception) {
+            pending.finish()
         }
     }
 
@@ -122,7 +127,11 @@ class XueciWordWidget : AppWidgetProvider() {
 
         fun update(c: Context) {
             val m = AppWidgetManager.getInstance(c)
-            val ids = m.getAppWidgetIds(ComponentName(c, XueciWordWidget::class.java)) ?: return
+            val ids = try {
+                m.getAppWidgetIds(ComponentName(c, XueciWordWidget::class.java))
+            } catch (_: Exception) {
+                return
+            } ?: return
             for (id in ids) draw(c, m, id)
         }
 
@@ -188,7 +197,11 @@ class XueciWordWidget : AppWidgetProvider() {
                     )
                 )
             } else {
-                val o = m.getAppWidgetOptions(id)
+                val o = try {
+                    m.getAppWidgetOptions(id)
+                } catch (_: Exception) {
+                    Bundle.EMPTY
+                }
                 val portrait = c.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
                 val w = if (portrait) o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
                 val h = if (portrait) o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)

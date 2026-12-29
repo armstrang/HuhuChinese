@@ -33,7 +33,11 @@ class _FirstGoalPageState extends State<FirstGoalPage> {
     FirstSteps.goalAsked();
   }
 
+  bool _saving = false;
+
   Future<void> _save() async {
+    if (_saving) return;
+    _saving = true;
     final nav = Navigator.of(context);
     if (remind && await Native.I.notifStatus() != 'granted') {
       if (!await Native.I.requestNotifications()) {
@@ -50,7 +54,7 @@ class _FirstGoalPageState extends State<FirstGoalPage> {
     app.runner.reset();
     app.changed();
     app.syncReminder();
-    if (nav.mounted) nav.pop();
+    if (nav.mounted && nav.canPop()) nav.pop();
   }
 
   @override

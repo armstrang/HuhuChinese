@@ -286,6 +286,8 @@ class Restore {
   final Map<String, Mem>? mem;
   final List<LogE>? logs;
   final bool hasGoal;
+  final bool hasLvl;
+  final int v;
   final Object? goal;
   Restore({
     required this.stats,
@@ -296,6 +298,8 @@ class Restore {
     this.mem,
     this.logs,
     required this.hasGoal,
+    this.hasLvl = false,
+    this.v = 1,
     this.goal,
     this.w,
     this.wm,
@@ -399,9 +403,8 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
       if (e == null) return null;
       // a cleared word's rows (data/word_moves.dart) keep their place under its retired id, for the practice days
       if (known(e.id) || (e.id.endsWith('~') && known(e.id.substring(0, e.id.length - 1)))) parsed.add(e);
-      if (parsed.length >= 30000) break;
     }
-    logs = parsed;
+    logs = parsed.length > 30000 ? parsed.sublist(parsed.length - 30000) : parsed;
   }
 
   return Restore(
@@ -413,6 +416,8 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
     mem: o['mem'] != null ? a.lm.importMem(o['mem'], extra) : null,
     logs: logs,
     hasGoal: o.containsKey('goal'),
+    hasLvl: o.containsKey('lvl'),
+    v: o['v'] is num ? (o['v'] as num).toInt() : 1,
     goal: o['goal'],
     w: o['w'],
     wm: o['wm'],
@@ -840,7 +845,7 @@ Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, bool exact 
   } else {
     lm.replace(b.mem ?? {}, w: b.w, wm: b.wm);
   }
-  lm.restoreLevel(b.lvl, clear: rollback);
+  lm.restoreLevel(b.lvl, clear: rollback || b.hasLvl);
   lm.restoreExtra({
     'tests': b.tests,
     'rest': b.rest,
@@ -864,9 +869,9 @@ Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, bool exact 
       a.store.set('xc_dn', {'n': n, 'r': r});
     }
   }
-  a.rw.restore(b.rw, clear: rollback);
-  a.ear.restore(b.ear, clear: rollback);
-  a.wraps.restore(b.wrap, clear: rollback);
+  a.rw.restore(b.rw, clear: rollback || b.v >= 3);
+  a.ear.restore(b.ear, clear: rollback || b.v >= 3);
+  a.wraps.restore(b.wrap, clear: rollback || b.v >= 3);
   // a backup from before the syllabus marks were backed up says nothing about them: this phone's stay
   if (b.sy != null) _applySyllabusMarks(a, b, b.sy);
   LessonMarks.restore(a, b.sl, b.sp, slb: b.slb);
@@ -875,7 +880,7 @@ Future<bool> _applyReplace(App a, Restore b, {bool rollback = false, bool exact 
   if (b.tp != null) setTonePairs(a, cleanTonePairs(b.tp));
   if (Me.fromJson(b.me) case final profile?) {
     Me.save(a, profile, fromRestore: true);
-  } else if (rollback && a.note.remove(Me.key) != null) {
+  } else if ((rollback || b.v >= 3) && a.note.remove(Me.key) != null) {
     a.saveNote();
     a.refillMe();
   }
@@ -1025,12 +1030,21 @@ Map<String, dynamic>? _mergeLvl(Map<String, dynamic>? cur, Object? raw) {
   final out = Map<String, dynamic>.from(cur);
   final curR = _effectiveRealm(cur);
   final incR = _effectiveRealm(raw);
+  final curAt = cur['at'] is num && (cur['at'] as num).isFinite ? (cur['at'] as num) : 0;
+  final incAt = raw['at'] is num && (raw['at'] as num).isFinite ? (raw['at'] as num) : 0;
   if (incR > curR) {
     out['r'] = incR;
     if (raw['lv'] is num) out['lv'] = raw['lv'];
     if (raw['m'] is num) out['m'] = raw['m'];
     if (raw['at'] is num) out['at'] = raw['at'];
     if (raw['src'] is String) out['src'] = raw['src'];
+    if (raw['th'] != null) out['th'] = raw['th'];
+    if (raw['per'] != null) out['per'] = raw['per'];
+    if (raw['jp'] != null) {
+      out['jp'] = raw['jp'];
+    } else {
+      out.remove('jp');
+    }
   }
   final curStab = cur['stab'] is num && (cur['stab'] as num).isFinite ? (cur['stab'] as num) : null;
   final incStab = raw['stab'] is num && (raw['stab'] as num).isFinite ? (raw['stab'] as num) : null;
@@ -1046,9 +1060,10 @@ Map<String, dynamic>? _mergeLvl(Map<String, dynamic>? cur, Object? raw) {
     out['pt'] = ptSorted.length > 5 ? ptSorted.sublist(ptSorted.length - 5) : ptSorted;
     final curMaxPt = curPtList.isEmpty ? 0 : curPtList.reduce(math.max);
     final incMaxPt = incPtList.isEmpty ? 0 : incPtList.reduce(math.max);
-    if (incMaxPt > curMaxPt) {
+    if (incMaxPt > curMaxPt || (incR == curR && incAt > curAt && incMaxPt >= curMaxPt)) {
       if (raw['th'] != null) out['th'] = raw['th'];
       if (raw['per'] != null) out['per'] = raw['per'];
+      if (incMaxPt > curMaxPt && raw['jp'] == null) out.remove('jp');
     }
   }
   // Merge history entries deduplicated by (level, timestamp, source)

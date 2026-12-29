@@ -37,6 +37,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The Flutter app's Android side: method channel "xueci/native" — the recorded voices ([VoicePack]),
@@ -83,19 +85,53 @@ class MainActivity : FlutterActivity() {
         super.onSaveInstanceState(outState)
     }
 
+    private fun safeWidgetIo(block: () -> Unit, onReject: (() -> Unit)? = null) {
+        if (widgetIo.isShutdown) {
+            onReject?.invoke()
+            return
+        }
+        try {
+            widgetIo.execute(block)
+        } catch (_: RejectedExecutionException) {
+            onReject?.invoke()
+        }
+    }
+
+    private fun MethodChannel.Result.once(): MethodChannel.Result {
+        val answered = AtomicBoolean(false)
+        return object : MethodChannel.Result {
+            override fun success(res: Any?) {
+                if (answered.compareAndSet(false, true)) runCatching { this@once.success(res) }
+            }
+
+            override fun error(code: String, msg: String?, details: Any?) {
+                if (answered.compareAndSet(false, true)) runCatching { this@once.error(code, msg, details) }
+            }
+
+            override fun notImplemented() {
+                if (answered.compareAndSet(false, true)) runCatching { this@once.notImplemented() }
+            }
+        }
+    }
+
     private fun takeBackupFile(result: MethodChannel.Result) {
         val next = pendingBackups.take()
         if (next == null) {
             result.success(null)
             return
         }
-        widgetIo.execute {
-            val bytes = BackupFile.readUri(applicationContext, Uri.parse(next))
-            main.post {
-                // Empty bytes mean a failed read. Null means no queued file.
-                if (!isDestroyed) result.success(bytes ?: ByteArray(0))
-            }
-        }
+        safeWidgetIo(
+            block = {
+                val bytes = BackupFile.readUri(applicationContext, Uri.parse(next))
+                main.post {
+                    // Empty bytes mean a failed read. Null means no queued file.
+                    if (!isDestroyed) result.success(bytes ?: ByteArray(0))
+                }
+            },
+            onReject = {
+                main.post { if (!isDestroyed) result.success(ByteArray(0)) }
+            },
+        )
     }
 
     private val asrPackL = lazy { AsrPack(applicationContext) }
@@ -149,22 +185,26 @@ class MainActivity : FlutterActivity() {
 
     private fun startListeningNow(done: (String?) -> Unit) {
         val gen = ++listenGen
+        val answered = AtomicBoolean(false)
+        val finish: (String?) -> Unit = { ans ->
+            if (answered.compareAndSet(false, true)) done(ans)
+        }
         if (neuralAsr.isBundled()) {
             neuralAsr.startLive(listenLimit, listenConversation, listenHotwords) { ans ->
                 if (ans == "!") {
                     main.post {
                         if (gen != listenGen || isDestroyed) {
-                            done(null)
+                            finish(null)
                         } else {
-                            listener.start(listenLimit, listenConversation) { fallback -> main.post { done(fallback) } }
+                            listener.start(listenLimit, listenConversation) { fallback -> main.post { finish(fallback) } }
                         }
                     }
                 } else {
-                    main.post { done(ans) }
+                    main.post { finish(ans) }
                 }
             }
         } else {
-            listener.start(listenLimit, listenConversation) { ans -> main.post { done(ans) } }
+            listener.start(listenLimit, listenConversation) { ans -> main.post { finish(ans) } }
         }
     }
 
@@ -277,7 +317,8 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "xueci/native")
-        channel.setMethodCallHandler { call, result ->
+        channel.setMethodCallHandler { call, rawResult ->
+            val result = rawResult.once()
             when (call.method) {
                 "filesDir" -> result.success(filesDir.absolutePath)
                 // Audit a9b0d80 (round 2): how much memory the phone has, so the app can keep smaller caches on
@@ -304,12 +345,12 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "refreshWidgets" -> {
-                    widgetIo.execute {
+                    safeWidgetIo({
                         runCatching {
                             XueciWidget.update(applicationContext)
                             XueciStreakWidget.update(applicationContext)
                         }
-                    }
+                    })
                     result.success(null)
                 }
                 "legacy" -> readLegacy { result.success(it) }
@@ -338,7 +379,7 @@ class MainActivity : FlutterActivity() {
                     uiSound.warmUp()
                     // The speech model loads only when a speaking screen opens ("asrPrepare"), never here.
                     // v2.0.6: delete the copy older versions unpacked (~73 MB) and the retired TTS pack (~31 MB).
-                    widgetIo.execute { AsrPack.cleanOldCopy(applicationContext) }
+                    safeWidgetIo({ AsrPack.cleanOldCopy(applicationContext) })
                     result.success(null)
                 }
                 "playSfx" -> {
@@ -383,17 +424,17 @@ class MainActivity : FlutterActivity() {
                 // a bitmap) happens on widgetIo, like setWords (audit a9b0d80, S5)
                 "setWidget" -> {
                     val data = call.arguments as String
-                    widgetIo.execute {
+                    safeWidgetIo({
                         runCatching {
                             XueciWidget.save(applicationContext, data)
                             XueciStreakWidget.update(applicationContext)
                         }
-                    }
+                    })
                     result.success(null)
                 }
                 "setWords" -> {
                     val data = call.arguments as String
-                    widgetIo.execute { runCatching { XueciWordWidget.save(applicationContext, data) } }
+                    safeWidgetIo({ runCatching { XueciWordWidget.save(applicationContext, data) } })
                     result.success(null)
                 }
                 "takeWord" -> { wordAsked = true; result.success(widgetWord); widgetWord = null }
@@ -477,10 +518,13 @@ class MainActivity : FlutterActivity() {
                 "talkDownloadOnDevice" -> result.success(listener.triggerOnDeviceDownload())
                 "voiceIndex" -> {
                     voiceUsed = true
-                    widgetIo.execute {
-                        val text = runCatching { voicePack.readIndex() }.getOrNull()
-                        main.post { result.success(text) }
-                    }
+                    safeWidgetIo(
+                        block = {
+                            val text = runCatching { voicePack.readIndex() }.getOrNull()
+                            main.post { result.success(text) }
+                        },
+                        onReject = { main.post { result.success(null) } },
+                    )
                 }
                 "voicePlay" -> {
                     voiceUsed = true
@@ -584,10 +628,13 @@ class MainActivity : FlutterActivity() {
                         result.success(false)
                     } else {
                         // the file is written on widgetIo, the share sheet opens on the main thread
-                        widgetIo.execute {
-                            val file = backupFile.writeShareFile(name, bytes)
-                            main.post { result.success(file != null && backupFile.openShare(file, subject)) }
-                        }
+                        safeWidgetIo(
+                            block = {
+                                val file = backupFile.writeShareFile(name, bytes)
+                                main.post { result.success(file != null && backupFile.openShare(file, subject)) }
+                            },
+                            onReject = { main.post { result.success(false) } },
+                        )
                     }
                 }
                 "pickBackupFile" -> backupFile.pick(REQ_BACKUP_PICK) { bytes -> result.success(bytes) }
@@ -807,35 +854,38 @@ class MainActivity : FlutterActivity() {
             return
         }
         val appCtx = applicationContext
-        widgetIo.execute {
-            val file = try {
-                val dir = File(appCtx.cacheDir, "share")
-                if (!dir.isDirectory && !dir.mkdirs()) null
-                else File(dir, "xueci-card.png").apply { writeBytes(png) }
-            } catch (_: Exception) {
-                null
-            }
-            main.post {
-                if (file == null || isFinishing || isDestroyed) {
-                    done(false)
-                    return@post
-                }
-                val ok = try {
-                    val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
-                    val send = Intent(Intent.ACTION_SEND)
-                        .setType("image/png")
-                        .putExtra(Intent.EXTRA_STREAM, uri)
-                        .putExtra(Intent.EXTRA_TEXT, text)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    send.clipData = ClipData.newRawUri("", uri)
-                    startActivity(Intent.createChooser(send, null))
-                    true
+        safeWidgetIo(
+            block = {
+                val file = try {
+                    val dir = File(appCtx.cacheDir, "share")
+                    if (!dir.isDirectory && !dir.mkdirs()) null
+                    else File(dir, "xueci-card.png").apply { writeBytes(png) }
                 } catch (_: Exception) {
-                    false
+                    null
                 }
-                done(ok)
-            }
-        }
+                main.post {
+                    if (file == null || isFinishing || isDestroyed) {
+                        done(false)
+                        return@post
+                    }
+                    val ok = try {
+                        val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
+                        val send = Intent(Intent.ACTION_SEND)
+                            .setType("image/png")
+                            .putExtra(Intent.EXTRA_STREAM, uri)
+                            .putExtra(Intent.EXTRA_TEXT, text)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        send.clipData = ClipData.newRawUri("", uri)
+                        startActivity(Intent.createChooser(send, null))
+                        true
+                    } catch (_: Exception) {
+                        false
+                    }
+                    done(ok)
+                }
+            },
+            onReject = { main.post { done(false) } },
+        )
     }
 
     private fun openPlayPage() {

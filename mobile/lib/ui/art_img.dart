@@ -50,13 +50,20 @@ class ArtStore {
 
   Future<void> _locate() async {
     if (testIndex != null) return;
-    final idx = await _read('index.txt');
-    if (idx == null) return;
-    _index = {
-      for (final l in String.fromCharCodes(idx).split('\n'))
-        if (l.trim().isNotEmpty) l.trim(),
-    };
-    ready.value++;
+    try {
+      final idx = await _read('index.txt');
+      if (idx == null) {
+        _init = null;
+        return;
+      }
+      _index = {
+        for (final l in String.fromCharCodes(idx).split('\n'))
+          if (l.trim().isNotEmpty) l.trim(),
+      };
+      ready.value++;
+    } catch (_) {
+      _init = null;
+    }
   }
 
   Future<Uint8List?> _read(String path) => (testRead ?? Native.I.artRead)(path);
@@ -303,7 +310,7 @@ class _PicState extends State<_Pic> {
     final path = widget.path;
     ArtStore.I.bytes(path).then((b) {
       if (mounted && b != null && path == widget.path) setState(() => _set(b));
-    });
+    }).catchError((_) {});
   }
 
   void _set(Uint8List b) {

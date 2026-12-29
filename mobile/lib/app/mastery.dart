@@ -39,8 +39,9 @@ MSum summaryOf(Iterable<Word> arr, int Function(Word) lvl) {
     if (s < 0) {
       none++;
     } else {
-      lv[s]++;
-      pts += s;
+      final cs = s > maxL ? maxL : s;
+      lv[cs]++;
+      pts += cs;
     }
   }
   int sum(int a, int b) => lv.sublist(a, b).fold(0, (x, y) => x + y);

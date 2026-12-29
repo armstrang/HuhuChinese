@@ -533,7 +533,7 @@ class _WordCityState extends State<WordCity> with TickerProviderStateMixin {
             label: f.cityGo,
             wide: true,
             onTap: () {
-              app.bctBook = _book;
+              app.setBctBook(_book);
               app.bctPendingTopic = b.topic;
               app.go('home');
             },

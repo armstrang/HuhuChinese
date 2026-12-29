@@ -298,7 +298,7 @@ extension on _LaoshiScreenState {
     // its round of today is over: the pair waits for tomorrow
     final found = any != null && LaoshiCoach.restsToday(app, any.cause, bct: bct) ? null : any;
     final track = found == null ? null : LaoshiCoach.trackOf(app, found.cause, bct: bct);
-    final good = track != null && track.rounds.last.$2 * 5 >= track.rounds.last.$3 * 4 ? track.rounds.last : null;
+    final good = track != null && track.rounds.isNotEmpty && track.rounds.last.$2 * 5 >= track.rounds.last.$3 * 4 ? track.rounds.last : null;
     final gap = app.lm.sinceLast()?.gap ?? 0;
     // the exam's day and a rest day: something light at most, and the head says why
     final off = newbie ? null : LaoshiCoach.dayOff(app, bct: bct);
@@ -311,7 +311,7 @@ extension on _LaoshiScreenState {
         : off != null
         ? cc.headRest
         : found != null
-        ? (good != null
+        ? (good != null && found.pairs.isNotEmpty
               ? cc.headAgain(found.pairs.first.a.h, found.pairs.first.b.h, good.$2, good.$3)
               : _findingText(cc, found))
         : bct
@@ -342,7 +342,7 @@ extension on _LaoshiScreenState {
         : bctPlan != null
         ? _bctPractice(context, bctPlan, cc, again: done != null)
         : _practice(context, snap, cc, again: done != null);
-    final note = found != null && done != null && off == null
+    final note = found != null && found.pairs.isNotEmpty && done != null && off == null
         ? Paper(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
             child: Column(
@@ -416,7 +416,7 @@ extension on _LaoshiScreenState {
       ),
       const SizedBox(height: 14),
       CalmList([
-        if (last != null)
+        if (last != null && CoachTrack.pct(last.before) != null && CoachTrack.pct(last.now) != null)
           CalmRow(han: '验', title: cc.resultT, sub: cc.resultLine(last.cause, CoachTrack.pct(last.before)!, CoachTrack.pct(last.now)!)),
         CalmRow(han: '镜', title: cc.mirrorT, onTap: () => _open(LaoshiView.mirror)),
         CalmRow(han: '字', title: cc.wordsT, onTap: () => _open(LaoshiView.words)),
@@ -571,11 +571,11 @@ extension on _LaoshiScreenState {
               for (final c in causes)
                 _Skill(
                   cc.causeName(c),
-                  (f.counts[c]! * 100 / f.total).round(),
+                  f.total > 0 ? (f.counts[c]! * 100 / f.total).round() : 0,
                   text: '${f.counts[c]}',
                   pale: c != f.cause,
                 ),
-              if (rest > 0) _Skill(cc.otherWrong, (rest * 100 / f.total).round(), text: '$rest', pale: true),
+              if (rest > 0 && f.total > 0) _Skill(cc.otherWrong, (rest * 100 / f.total).round(), text: '$rest', pale: true),
             ],
           ),
         ),
@@ -913,7 +913,8 @@ void openCoachPart(BuildContext context, CoachPart x, Future<void> Function(Laos
   String chapter() => lessonChapter(app, x.chapter)?.titleOf(app.lang) ?? '';
   switch (x.kind) {
     case CoachPartKind.cause:
-      final found = x.found!;
+      final found = x.found;
+      if (found == null || found.pairs.isEmpty) return ('辨', cc.tellApart('', ''), '');
       final pair = found.pairs.first;
       return (
         found.cause.sound ? '音' : '形',

@@ -147,7 +147,7 @@ class _RecapState extends State<RecapScreen> {
         ),
       ];
     }
-    final span = w.to - w.from + 1;
+    final span = (w.to - w.from + 1).clamp(1, 366);
     final week = w.kind == 'week';
     final days = week ? _days(w) : const <(int, int)>[];
     // a bar a day, a week (its Monday) or a month
@@ -283,7 +283,9 @@ class _RecapState extends State<RecapScreen> {
                     Text(
                       names.isEmpty
                           ? app.t.wrStart
-                          : (then == null || then.isEmpty ? names.first : '${names.first}, ${d.then('${then[0].toLowerCase()}${then.substring(1)}')}'),
+                          : (then == null || then.isEmpty
+                              ? names.first
+                              : '${names.first}, ${d.then('${then.characters.first.toLowerCase()}${then.characters.skip(1).string}')}'),
                       style: F.s(17, w: FontWeight.w800, c: p.fg, h: 1.35),
                     ),
                   ],

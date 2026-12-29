@@ -48,8 +48,12 @@ class XueciWidget : AppWidgetProvider() {
         }
 
         fun update(c: Context) {
-            val m = AppWidgetManager.getInstance(c)
-            val ids = m.getAppWidgetIds(ComponentName(c, XueciWidget::class.java))
+            val (m, ids) = try {
+                val mgr = AppWidgetManager.getInstance(c)
+                mgr to mgr.getAppWidgetIds(ComponentName(c, XueciWidget::class.java))
+            } catch (_: Exception) {
+                return
+            }
             if (ids != null) for (id in ids) draw(c, m, id)
         }
 
@@ -67,7 +71,11 @@ class XueciWidget : AppWidgetProvider() {
                     )
                 )
             } else {
-                val w = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+                val w = try {
+                    m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+                } catch (_: Exception) {
+                    0
+                }
                 views(c, o, w in 1..199)
             }
             try {
@@ -149,6 +157,7 @@ class XueciWidget : AppWidgetProvider() {
                 v.setViewVisibility(R.id.w_level, if (h.isEmpty()) View.GONE else View.VISIBLE)
                 v.setTextViewText(R.id.w_level, h)
                 v.setContentDescription(R.id.w_pct, "${o.optString("m", "")}, $p%")
+                v.setViewVisibility(R.id.w_go, if (go.isEmpty()) View.GONE else View.VISIBLE)
                 if (go.isNotEmpty()) {
                     v.setTextViewText(R.id.w_go, go)
                     v.setOnClickPendingIntent(R.id.w_go, start())

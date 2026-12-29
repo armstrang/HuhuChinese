@@ -68,7 +68,7 @@ class ReviewQueue {
 
   /// one question of a chapter, the same whichever try or round it came in
   static String keyOf(String chapterId, QItem x) =>
-      [chapterId, x.kind.name, x.ask, x.claim, x.w?.id ?? '', x.pieces.join('·')].join('|');
+      [chapterId, x.kind.name, x.ask, x.claim, x.w?.id ?? '', x.pieces.join('·'), if (x.kind == QKind.dict) x.dk?.zh ?? x.say].join('|');
 
   /// a question missed in a stage (or in a round): due the next day, from the first step again
   static void missed(App a, Lesson l, QItem x) {

@@ -44,25 +44,33 @@ Future<List<int>?> paintWidgetSky(String theme, {bool sun = false}) async {
     ..drawPath(ridge(g + 5, const [(-6, 22, 60), (118, 22, 52), (250, 26, 70), (372, 20, 40)], base: b + 4), Paint()..color = f.hill2)
     ..drawPath(groundWave(g, 360, b + 4), Paint()..color = f.ground)
     ..restore();
-  final img = await rec.endRecording().toImage(w.toInt(), h.toInt());
-  final data = await img.toByteData(format: ui.ImageByteFormat.png);
-  img.dispose();
-  return data?.buffer.asUint8List();
+  final pic = rec.endRecording();
+  ui.Image? img;
+  try {
+    img = await pic.toImage(w.toInt(), h.toInt());
+    final data = await img.toByteData(format: ui.ImageByteFormat.png);
+    return data?.buffer.asUint8List();
+  } finally {
+    img?.dispose();
+    pic.dispose();
+  }
 }
 
 /// writes the pictures when the painting is new to this phone (Android only)
 Future<void> writeWidgetSkies() async {
   if (!Native.I.isAndroid || app.note['wsky'] == skyArtVersion) return;
-  final dir = await Native.I.filesDir();
-  if (dir == null) return;
-  for (final (name, theme) in const [('pagi', 'light'), ('sore', 'sore'), ('malam', 'dark')]) {
-    for (final sun in const [false, true]) {
-      final png = await paintWidgetSky(theme, sun: sun);
-      if (png == null) return;
-      await File('$dir/widget_${sun ? 'sun' : 'sky'}_$name.png').writeAsBytes(png, flush: true);
+  try {
+    final dir = await Native.I.filesDir();
+    if (dir == null) return;
+    for (final (name, theme) in const [('pagi', 'light'), ('sore', 'sore'), ('malam', 'dark')]) {
+      for (final sun in const [false, true]) {
+        final png = await paintWidgetSky(theme, sun: sun);
+        if (png == null) return;
+        await File('$dir/widget_${sun ? 'sun' : 'sky'}_$name.png').writeAsBytes(png, flush: true);
+      }
     }
-  }
-  app.note['wsky'] = skyArtVersion;
-  app.saveNote();
-  Native.I.refreshWidgets();
+    app.note['wsky'] = skyArtVersion;
+    app.saveNote();
+    Native.I.refreshWidgets();
+  } catch (_) {}
 }

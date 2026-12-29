@@ -84,6 +84,9 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
 
   /// a page taller than the phone: the button comes into view by itself
   ScrollController _scroll = ScrollController();
+
+  /// old scroll controllers kept alive until their leaving animation ends
+  final _oldScrolls = <ScrollController, Timer>{};
   void _show() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted || !_scroll.hasClients || _scroll.positions.length != 1 || _scroll.position.maxScrollExtent < 1) return;
     scrollSoft(_scroll, _scroll.position.maxScrollExtent, motion(context, MD.base)); // (jumps with animations off)
@@ -103,6 +106,11 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
   void dispose() {
     _auto?.cancel();
     firstHush();
+    for (final e in _oldScrolls.entries) {
+      e.value.cancel();
+      e.key.dispose();
+    }
+    _oldScrolls.clear();
     _scroll.dispose();
     voice.dispose();
     write.dispose();
@@ -172,7 +180,10 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
     // (the page that leaves keeps its own controller until it is gone)
     final old = _scroll;
     _scroll = ScrollController();
-    Timer(const Duration(milliseconds: 800), old.dispose);
+    _oldScrolls[old] = Timer(const Duration(milliseconds: 800), () {
+      _oldScrolls.remove(old);
+      old.dispose();
+    });
     setState(() {
       playing = false;
       i++;

@@ -97,6 +97,9 @@ class DriveSync(private val activity: Activity) {
 
     fun signOut(done: () -> Unit) {
         prefs.edit().remove(KEY_LAST_SYNC).apply()
+        downloaded = null
+        consentAccount = null
+        finishSignIn(mapOf("ok" to false, "error" to "cancelled"))
         if (!gmsAvailable()) {
             done()
             return
@@ -147,36 +150,39 @@ class DriveSync(private val activity: Activity) {
             finishSignIn(mapOf("ok" to false, "error" to "auth_needed"))
             return
         }
-        io.execute {
-            try {
-                GoogleAuthUtil.getToken(appCtx, androidAccount, OAUTH_SCOPE)
-                main.post { finishSignIn(mapOf("ok" to true, "email" to (acc.email ?: ""))) }
-            } catch (e: UserRecoverableAuthException) {
-                val intent = e.intent
-                main.post {
-                    if (signInCb == null || activity.isFinishing || activity.isDestroyed) return@post
-                    if (intent != null) {
-                        consentAccount = acc
-                        try {
-                            activity.startActivityForResult(intent, reqConsent)
-                        } catch (_: Exception) {
-                            consentAccount = null
+        val queued = runCatching {
+            io.execute {
+                try {
+                    GoogleAuthUtil.getToken(appCtx, androidAccount, OAUTH_SCOPE)
+                    main.post { finishSignIn(mapOf("ok" to true, "email" to (acc.email ?: ""))) }
+                } catch (e: UserRecoverableAuthException) {
+                    val intent = e.intent
+                    main.post {
+                        if (signInCb == null || activity.isFinishing || activity.isDestroyed) return@post
+                        if (intent != null) {
+                            consentAccount = acc
+                            try {
+                                activity.startActivityForResult(intent, reqConsent)
+                            } catch (_: Exception) {
+                                consentAccount = null
+                                finishSignIn(mapOf("ok" to false, "error" to "auth_needed"))
+                            }
+                        } else {
                             finishSignIn(mapOf("ok" to false, "error" to "auth_needed"))
                         }
-                    } else {
-                        finishSignIn(mapOf("ok" to false, "error" to "auth_needed"))
                     }
+                } catch (_: IOException) {
+                    main.post { finishSignIn(mapOf("ok" to false, "error" to "offline")) }
+                } catch (e: Exception) {
+                    // Google refused a token for this app (Josh's phone, 15 Dec: "OAuth Android belum terdaftar"). The
+                    // account stays signed in to the Google client otherwise, so a retry would skip the account picker
+                    // and hit the same refusal, and the status would read "connected". Sign out first, then answer.
+                    val res = mapOf("ok" to false, "error" to "oauth_unconfigured", "detail" to errorDetail("token", e))
+                    main.post { signOutThen { finishSignIn(res) } }
                 }
-            } catch (_: IOException) {
-                main.post { finishSignIn(mapOf("ok" to false, "error" to "offline")) }
-            } catch (e: Exception) {
-                // Google refused a token for this app (Josh's phone, 15 Dec: "OAuth Android belum terdaftar"). The
-                // account stays signed in to the Google client otherwise, so a retry would skip the account picker
-                // and hit the same refusal, and the status would read "connected". Sign out first, then answer.
-                val res = mapOf("ok" to false, "error" to "oauth_unconfigured", "detail" to errorDetail("token", e))
-                main.post { signOutThen { finishSignIn(res) } }
             }
-        }
+        }.isSuccess
+        if (!queued) finishSignIn(mapOf("ok" to false, "error" to "error"))
     }
 
     /** signs the Google client out, then runs [then] once, whatever the outcome */
@@ -197,7 +203,7 @@ class DriveSync(private val activity: Activity) {
     // Only rotate the exact file offered to Flutter for validation. All
     // accesses run on the same IO executor, including OAuth retries.
     private data class Snapshot(val account: android.accounts.Account, val files: DriveSnapshot)
-    private var downloaded: Snapshot? = null
+    @Volatile private var downloaded: Snapshot? = null
 
     fun download(previous: Boolean = false, done: (Map<String, Any?>) -> Unit) {
         val acc = signedInAccount()
@@ -206,27 +212,30 @@ class DriveSync(private val activity: Activity) {
             done(mapOf("error" to "auth_needed"))
             return
         }
-        io.execute {
-            val res = withToken(androidAccount) { token ->
-                downloaded = null
-                val primary = if (previous) null else findFileId(token, PRIMARY_NAME)
-                val prev = findFileId(token, PREV_NAME)
-                val id = primary ?: prev
-                // Only a file that is really too big counts as unreadable. A dropped connection, a timeout or a
-                // Drive error (5xx, 429, a file renamed between list and download) is the network: it goes up to
-                // withToken as "offline" and the next sync tries again (audit a9b0d80, T2).
-                val bytes = try {
-                    id?.let { downloadMedia(token, it) }
-                } catch (_: BackupTooLargeException) {
-                    return@withToken mapOf("error" to "cloud_unreadable", "previous" to (primary == null))
+        val queued = runCatching {
+            io.execute {
+                val res = withToken(androidAccount) { token ->
+                    downloaded = null
+                    val primary = if (previous) null else findFileId(token, PRIMARY_NAME)
+                    val prev = findFileId(token, PREV_NAME)
+                    val id = primary ?: prev
+                    // Only a file that is really too big counts as unreadable. A dropped connection, a timeout or a
+                    // Drive error (5xx, 429, a file renamed between list and download) is the network: it goes up to
+                    // withToken as "offline" and the next sync tries again (audit a9b0d80, T2).
+                    val bytes = try {
+                        id?.let { downloadMedia(token, it) }
+                    } catch (_: BackupTooLargeException) {
+                        return@withToken mapOf("error" to "cloud_unreadable", "previous" to (primary == null))
+                    }
+                    if (DriveSyncLogic.shouldCacheSnapshot(previous, bytes)) {
+                        downloaded = Snapshot(androidAccount, DriveSnapshot(primary, prev))
+                    }
+                    mapOf("bytes" to bytes, "previous" to (primary == null && prev != null))
                 }
-                if (DriveSyncLogic.shouldCacheSnapshot(previous, bytes)) {
-                    downloaded = Snapshot(androidAccount, DriveSnapshot(primary, prev))
-                }
-                mapOf("bytes" to bytes, "previous" to (primary == null && prev != null))
+                main.post { done(res) }
             }
-            main.post { done(res) }
-        }
+        }.isSuccess
+        if (!queued) done(mapOf("error" to "error"))
     }
 
     fun upload(bytes: ByteArray, done: (Map<String, Any?>) -> Unit) {
@@ -236,34 +245,37 @@ class DriveSync(private val activity: Activity) {
             done(mapOf("ok" to false, "error" to "auth_needed"))
             return
         }
-        io.execute {
-            val source = downloaded
-            if (source == null || source.account != androidAccount) {
-                main.post { done(mapOf("ok" to false, "error" to "error")) }
-                return@execute
-            }
-            val res = try {
-                withToken(androidAccount) { token ->
-                    runCatching { removeStaleStaging(token) }
-                    val ok = source.files.publish(
-                        current = { DriveSnapshot(findFileId(token, PRIMARY_NAME), findFileId(token, PREV_NAME)) },
-                        bytes = bytes,
-                        stage = { uploadMultipart(token, STAGING_NAME, bytes) },
-                        read = { downloadMedia(token, it) },
-                        promote = { renameFile(token, it, PRIMARY_NAME) },
-                        promoteToPrevious = { renameFile(token, it, PREV_NAME) },
-                        remove = { deleteFile(token, it) },
-                    )
-                    if (!ok) return@withToken mapOf("ok" to false, "error" to "error")
-                    val now = System.currentTimeMillis()
-                    prefs.edit().putLong(KEY_LAST_SYNC, now).apply()
-                    mapOf("ok" to true, "syncedAt" to now)
+        val queued = runCatching {
+            io.execute {
+                val source = downloaded
+                if (source == null || source.account != androidAccount) {
+                    main.post { done(mapOf("ok" to false, "error" to "error")) }
+                    return@execute
                 }
-            } finally {
-                if (downloaded === source) downloaded = null
+                val res = try {
+                    withToken(androidAccount) { token ->
+                        runCatching { removeStaleStaging(token) }
+                        val ok = source.files.publish(
+                            current = { DriveSnapshot(findFileId(token, PRIMARY_NAME), findFileId(token, PREV_NAME)) },
+                            bytes = bytes,
+                            stage = { uploadMultipart(token, STAGING_NAME, bytes) },
+                            read = { downloadMedia(token, it) },
+                            promote = { renameFile(token, it, PRIMARY_NAME) },
+                            promoteToPrevious = { renameFile(token, it, PREV_NAME) },
+                            remove = { deleteFile(token, it) },
+                        )
+                        if (!ok) return@withToken mapOf("ok" to false, "error" to "error")
+                        val now = System.currentTimeMillis()
+                        prefs.edit().putLong(KEY_LAST_SYNC, now).apply()
+                        mapOf("ok" to true, "syncedAt" to now)
+                    }
+                } finally {
+                    if (downloaded === source) downloaded = null
+                }
+                main.post { done(res) }
             }
-            main.post { done(res) }
-        }
+        }.isSuccess
+        if (!queued) done(mapOf("ok" to false, "error" to "error"))
     }
 
     private fun withToken(

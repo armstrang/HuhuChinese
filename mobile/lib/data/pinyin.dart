@@ -104,7 +104,7 @@ const _marks = {'a': 'āáǎà', 'e': 'ēéěè', 'i': 'īíǐì', 'o': 'ōóǒ�
 
 /// a bare syllable with tone t put on the right vowel (JS markTone)
 String markTone(String p, int t) {
-  if (t == 5) return p;
+  if (t < 1 || t > 4) return p;
   final low = p.toLowerCase();
   var i = low.indexOf('a');
   if (i < 0) i = low.indexOf('e');

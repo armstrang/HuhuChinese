@@ -171,7 +171,7 @@ class _LeavingP extends CustomPainter {
       Offset.zero & Size(i.width.toDouble(), i.height.toDouble()),
       l.at.shift(l.outTo - origin()),
       Paint()
-        ..color = Color.fromRGBO(0, 0, 0, l.outO)
+        ..color = Color.fromRGBO(0, 0, 0, l.outO.clamp(0.0, 1.0))
         ..filterQuality = FilterQuality.low,
     );
   }
@@ -245,7 +245,7 @@ class _RenderTurnIn extends RenderProxyBox {
       context.paintChild(child!, offset);
       return;
     }
-    layer = context.pushOpacity(offset + _x, (_o * 255).round(), super.paint, oldLayer: layer as OpacityLayer?);
+    layer = context.pushOpacity(offset + _x, (_o * 255).round().clamp(0, 255), super.paint, oldLayer: layer as OpacityLayer?);
   }
 
   @override
@@ -364,11 +364,18 @@ class _RenderTrail extends RenderProxyBox {
   bool get isRepaintBoundary => true;
 
   @override
-  void paint(PaintingContext context, Offset offset) => context.paintChild(child!, offset + Offset(_x, 0));
+  void paint(PaintingContext context, Offset offset) {
+    final c = child;
+    if (c == null) return;
+    context.paintChild(c, offset + Offset(_x, 0));
+  }
 
   @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
-      result.addWithPaintOffset(offset: Offset(_x, 0), position: position, hitTest: (r, p) => child!.hitTest(r, position: p));
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final c = child;
+    if (c == null) return false;
+    return result.addWithPaintOffset(offset: Offset(_x, 0), position: position, hitTest: (r, p) => c.hitTest(r, position: p));
+  }
 
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) => transform.translateByDouble(_x, 0, 0, 1);
@@ -501,6 +508,8 @@ class _RenderGlide extends RenderProxyBox {
 
   @override
   void paint(PaintingContext context, Offset offset) {
+    final c = child;
+    if (c == null) return;
     final here = localToGlobal(Offset.zero);
     if (_fresh) {
       // (its new place is known only now that the page is laid out)
@@ -508,6 +517,6 @@ class _RenderGlide extends RenderProxyBox {
       _fresh = false;
     }
     _s._look?.places[_s.widget.id] = here;
-    context.paintChild(child!, offset + _way * (1 - MD.enter.transform(_s._c.value)));
+    context.paintChild(c, offset + _way * (1 - MD.enter.transform(_s._c.value)));
   }
 }

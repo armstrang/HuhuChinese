@@ -174,7 +174,7 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
     final screen = mq.size;
     final minTop = mq.padding.top + 4.0;
     final maxBot = screen.height - mq.padding.bottom - 4.0;
-    if (target.bottom <= minTop || target.top >= maxBot) return null;
+    if (screen.width <= 12 || maxBot <= minTop || target.bottom <= minTop || target.top >= maxBot) return null;
     final l = (target.left - 8).clamp(4.0, screen.width - 4.0);
     final t = (target.top - 8).clamp(minTop, maxBot);
     final r = (target.right + 8).clamp(4.0, screen.width - 4.0);

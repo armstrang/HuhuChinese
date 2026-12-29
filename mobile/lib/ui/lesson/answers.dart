@@ -155,14 +155,20 @@ class AnswerBoxState extends State<AnswerBox> {
       busy = true;
       partial = '';
     });
-    final r = await app.hear(widget.target, onEvent: (ev) {
-      if (mounted && ev['t'] == 'partial') setState(() => partial = '${ev['v']}');
-    });
-    if (!mounted) return;
-    setState(() => busy = false);
-    if (r == null || r.heard.isEmpty) return;
-    _c.text = r.heard;
-    widget.onAnswer(r.heard, spoken: true, score: (r.share(widget.target) * 100).round());
+    try {
+      final r = await app.hear(widget.target, onEvent: (ev) {
+        if (mounted && ev['t'] == 'partial') setState(() => partial = '${ev['v']}');
+      });
+      if (!mounted) return;
+      setState(() => busy = false);
+      if (r == null || r.heard.isEmpty) return;
+      _c.text = r.heard;
+      widget.onAnswer(r.heard, spoken: true, score: (r.share(widget.target) * 100).round());
+    } catch (_) {
+      if (mounted) setState(() => busy = false);
+    } finally {
+      if (busy && mounted) setState(() => busy = false);
+    }
   }
 
   void _send() {

@@ -39,12 +39,12 @@ Widget? realmHow(BuildContext context, int i, int r) {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 6,
-      children: [GradeBadge(g), Text(L10.text(t.gradeM[g]), style: F.s(12.5, c: p.soft))],
+      children: [GradeBadge(g), Text(L10.text(t.gradeM[g.clamp(0, t.gradeM.length - 1)]), style: F.s(12.5, c: p.soft))],
     );
   }
   final h = app.lm.lvInfo?['hist'];
   final hist = h is List ? h.whereType<List>().toList() : const <List>[];
-  final byTest = hist.any((e) => e.length > 2 && e[2] == 'test' && (e[0] as num) >= i) &&
+  final byTest = hist.any((e) => e.length > 2 && e[2] == 'test' && e[0] is num && (e[0] as num) >= i) &&
       !hist.any((e) => e.length > 2 && e[2] == 'bt' && e[0] == i);
   if (!byTest) return null;
   return Wrap(
@@ -77,6 +77,7 @@ class _Dashed extends CustomPainter {
   _Dashed(this.c, this.r, {this.width = 1});
   @override
   void paint(Canvas canvas, Size s) {
+    if (s.width <= 0 || s.height <= 0) return;
     final rr = RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(r.clamp(0, s.shortestSide / 2)));
     final path = Path()..addRRect(rr.deflate(width / 2));
     final paint = Paint()
@@ -199,6 +200,7 @@ class _RoadP extends CustomPainter {
   _RoadP(this.p, {required this.top, required this.now, this.pick});
   @override
   void paint(Canvas c, Size z) {
+    if (z.width <= 0 || z.height <= 0 || top <= 0) return;
     final f = p.flat, h = z.height;
     final low = f.skyLow;
     c.clipRect(Offset.zero & z);
@@ -221,7 +223,7 @@ class _RoadP extends CustomPainter {
     pavilion(c, st.last.dx + 1, st.last.dy - 10, .72, f.hallWall, f.hallRoof);
     final g = p.sky.ground;
     c.drawPath(ribbon(through(st), 5, 3), Paint()..color = f.path);
-    if (now > 0) c.drawPath(ribbon(through(st.sublist(0, now + 1)), 5, 4), Paint()..color = g);
+    if (now > 0) c.drawPath(ribbon(through(st.sublist(0, (now + 1).clamp(1, st.length))), 5, 4), Paint()..color = g);
     for (var i = 0; i < n; i++) {
       final at = st[i], me = i == now, done = i < now;
       if (i == pick) c.drawCircle(at, me ? 18 : 13, Paint()..color = f.path.withValues(alpha: .55));
@@ -233,6 +235,7 @@ class _RoadP extends CustomPainter {
           textDirection: TextDirection.ltr,
         )..layout();
         tp.paint(c, at - Offset(tp.width / 2, tp.height / 2));
+        tp.dispose();
       }
     }
   }
@@ -253,7 +256,7 @@ String realmNext(int r, int i) {
   }
   final fc = app.memo('forecast', lm.forecast);
   final dn = fc?['dNext'] as num?;
-  final s = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), L10.text(t.stageM[i + 1]));
+  final s = t.stNext(app.fmt((fc?['next'] as num?) ?? 0), L10.text(t.stageM[(i + 1).clamp(0, t.stageM.length - 1)]));
   return dn != null && dn != 0 ? '$s, ${t.pcEta(app.dateS(lm.dayAfter(dn)))}' : s;
 }
 
@@ -270,7 +273,7 @@ class RealmBar extends StatelessWidget {
     final r = lm.realm();
     final sr = r < 1 ? lm.baseLevel() : r;
     final st = app.memo('stageL@$sr', () => lm.stage(sr));
-    final i = st?.i ?? 0;
+    final i = (st?.i ?? 0).clamp(0, t.stageM.length - 1);
     final pct = st == null ? 0 : (st.share.clamp(0, 1) * 100).floor();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -290,8 +293,8 @@ class RealmBar extends StatelessWidget {
             padding: const EdgeInsets.only(top: 2),
             child: Text(
               r < 1
-                  ? '${t.pcToward} ${L10.text(t.realmM[sr])} · HSK $sr'
-                  : '${L10.text(t.realmM[r])}, ${L10.text(t.stageM[i])}',
+                  ? '${t.pcToward} ${L10.text(t.realmM[sr.clamp(0, t.realmM.length - 1)])} · HSK $sr'
+                  : '${L10.text(t.realmM[r.clamp(0, t.realmM.length - 1)])}, ${L10.text(t.stageM[i])}',
               style: F.s(16, w: FontWeight.w600, c: p.soft),
             ),
           ),
@@ -555,16 +558,18 @@ void openRealmSheet(BuildContext context) {
     final t = app.t;
     final lm = app.lm;
     final r = lm.realm();
+    final ri = r.clamp(0, app.rn.length - 1);
+    final rm = r.clamp(0, t.realmM.length - 1);
     final st = app.realmStage(r);
     void close() => Navigator.of(c).pop();
     final sub = [
-      '${app.rn[r]} ${app.rpy[r]}',
+      '${app.rn[ri]} ${app.rpy[r.clamp(0, app.rpy.length - 1)]}',
       if (r > 0 && app.realmHSK(r).isNotEmpty) app.realmHSK(r) else if (r == 0) t.notTested,
-      if (r > 0 && st != null) L10.text(t.stageM[st.i]).toLowerCase(),
+      if (r > 0 && st != null) L10.text(t.stageM[st.i.clamp(0, t.stageM.length - 1)]).toLowerCase(),
     ].join(', ');
     return SheetBody(
-      lead: RealmMark(app.rn[r], size: 42),
-      title: L10.text(t.realmM[r]),
+      lead: RealmMark(app.rn[ri], size: 42),
+      title: L10.text(t.realmM[rm]),
       sub: sub,
       children: [
         // the road, one bar, one next step (Josh, 22 Dec 2026); a tap on a stone tells its realm's story

@@ -231,7 +231,7 @@ class StoryLine extends StatelessWidget {
             SizedBox(
               width: 30,
               child: Text(
-                who.characters.first,
+                who.isEmpty ? '' : who.characters.first,
                 textScaler: TextScaler.noScaling,
                 locale: const Locale('zh', 'CN'),
                 style: F.s(17, family: F.hz, w: FontWeight.w700, c: me ? ink : th.acc, h: 1.6),

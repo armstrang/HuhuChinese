@@ -494,7 +494,7 @@ class WordLine extends StatelessWidget {
     final p = Th.pal(context), t = app.t;
     final s = app.lvl(d), e = app.lm.stats[d.id];
     const r = Radius.circular(18);
-    final how = s < 0 || e == null ? L10.text(t.band['none']) : t.stTxt(s, e[0], e[1]);
+    final how = s < 0 || e == null || e.length < 2 ? L10.text(t.band['none']) : t.stTxt(s, e[0], e[1]);
     Widget veil(Widget w) => hide ? Veil(child: w) : w;
     return DecoratedBox(
       decoration: BoxDecoration(

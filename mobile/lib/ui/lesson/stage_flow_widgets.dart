@@ -540,6 +540,7 @@ class _SpeedBoxState extends State<SpeedBox> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.parts.isEmpty) return const SizedBox.shrink();
     final p = Th.of(context).p;
     final at = math.min(k, widget.parts.length - 1);
     final q = widget.parts[at];

@@ -59,14 +59,16 @@ class UiSound(context: Context) {
 
     fun release() {
         released = true
-        executor.execute {
-            for (t in tracks.values) {
-                runCatching {
-                    if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop()
-                    t.release()
+        runCatching {
+            executor.execute {
+                for (t in tracks.values) {
+                    runCatching {
+                        if (t.playState == AudioTrack.PLAYSTATE_PLAYING) t.stop()
+                        t.release()
+                    }
                 }
+                tracks.clear()
             }
-            tracks.clear()
         }
         executor.shutdown()
     }

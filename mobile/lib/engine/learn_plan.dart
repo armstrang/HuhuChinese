@@ -55,7 +55,11 @@ extension LMPlan on LM {
   Json challenge() {
     final today = dayOf(now());
     final ch = game['chal'];
-    if (ch is! Map || ch['day'] != today) {
+    if (ch is! Map ||
+        ch['day'] != today ||
+        !LM.skq.containsKey(ch['k']) ||
+        ch['n'] is! num ||
+        ch['a'] is! num) {
       final cnt = {'m': 0, 'f': 0, 's': 0}, ok = {'m': 0, 'f': 0, 's': 0};
       final days = <int>{};
       _forEachLogRev((e) {
@@ -652,9 +656,16 @@ extension LMPlan on LM {
       rs += rNowE(e, t);
       rn++;
     }
-    final prs = sorted(confs().entries.where((p) => p.value >= 1), (a, b) => b.value - a.value).take(3).map((e) {
+    final prs = sorted(
+      confs().entries.where((p) {
+        if (p.value < 1) return false;
+        final ab = p.key.split('|');
+        return ab.length >= 2 && idx.containsKey(ab[0]) && idx.containsKey(ab[1]);
+      }),
+      (a, b) => b.value - a.value,
+    ).take(3).map((e) {
       final ab = e.key.split('|');
-      return [idx[ab[0]], idx[ab[1]], e.value];
+      return [idx[ab[0]]!, idx[ab[1]]!, e.value];
     }).toList();
     final weakL = sorted(skills.entries.where((p) => p.value['n']! >= 10), (a, b) => a.value['p']! - b.value['p']!);
     final weak = weakL.isNotEmpty ? weakL[0] : null;

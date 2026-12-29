@@ -134,7 +134,7 @@ class Review {
   /// a chapter's block in lesson.json / story.json, kept either at the top or under 'chapters'
   static Object? _block(Map<String, dynamic>? j, String chId) {
     if (j == null) return null;
-    final inner = j['chapters'];
+    final inner = j['ch'] ?? j['chapters'];
     return j[chId] ?? (inner is Map ? inner[chId] : null);
   }
 

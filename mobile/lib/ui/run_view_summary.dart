@@ -16,12 +16,29 @@ class _Summary extends StatefulWidget {
 class _SummaryState extends State<_Summary> {
   final _upKey = GlobalKey();
   bool _flown = false;
+  Timer? _flyTimer;
+
+  @override
+  void didUpdateWidget(covariant _Summary oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.r, widget.r)) {
+      _flyTimer?.cancel();
+      _flown = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _flyTimer?.cancel();
+    super.dispose();
+  }
 
   /// the words that grew fly into the Soul Sea seal once the ring has filled
   void _fly(List<String> hanzi) {
     if (_flown || hanzi.isEmpty) return;
     _flown = true;
-    Future.delayed(const Duration(milliseconds: 950), () {
+    _flyTimer?.cancel();
+    _flyTimer = Timer(const Duration(milliseconds: 950), () {
       if (!mounted) return;
       final b = _upKey.currentContext?.findRenderObject() as RenderBox?;
       if (b == null || !b.attached || !b.hasSize) return;
@@ -57,7 +74,7 @@ class _SummaryState extends State<_Summary> {
     final kind = r.quick ? 'quick' : r.mode;
     final notes = <String>[];
     if (r.over > 0) notes.add(t.sumOver(r.over));
-    final secs = (((r.t1 ?? nowMs()) - r.t0) / 1000).round();
+    final secs = math.max(0, (((r.t1 ?? nowMs()) - r.t0) / 1000).round());
     final good = n > 0 && pct >= 80;
     final prev = r.prevPct;
     final delta = prev == null || n == 0 ? null : pct - prev;
@@ -573,7 +590,7 @@ class _MockRow extends StatelessWidget {
     final right = switch (q) {
       'm' => app.m1(d),
       't' || 'lt' => app.tr(d),
-      'p' => d.p,
+      'p' || 's' => d.p,
       'lj' => shown == d ? t.jdSame : '${t.jdDiff} (${d.h} ≠ ${shown.h})',
       'wo' => d.z.trim().replaceAll(_endPunctRe, ''),
       _ => d.h,

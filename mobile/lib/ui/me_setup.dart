@@ -2,6 +2,8 @@
 /// an optional Chinese name, home country, one of four ink looks. One main button.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
 
@@ -35,9 +37,11 @@ class _MeSetupState extends State<MeSetup> {
 
   /// a tap on Save before a gender is picked: the gender row lights up for a moment
   bool _nudge = false;
+  Timer? _nudgeTm;
 
   @override
   void dispose() {
+    _nudgeTm?.cancel();
     name.dispose();
     super.dispose();
   }
@@ -52,7 +56,8 @@ class _MeSetupState extends State<MeSetup> {
         Directionality.of(context),
       );
       setState(() => _nudge = true);
-      Future.delayed(const Duration(milliseconds: 900), () {
+      _nudgeTm?.cancel();
+      _nudgeTm = Timer(const Duration(milliseconds: 900), () {
         if (mounted) setState(() => _nudge = false);
       });
       return;
