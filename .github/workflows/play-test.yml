@@ -2,8 +2,8 @@ name: Play test bundle
 
 # A Google Play bundle (.aab) for internal or closed testing, signed with the upload key from the repository secrets.
 # Run by hand (Actions → Play test bundle → Run workflow on main). Publishes nothing on GitHub: download the .aab from
-# the run's artifacts (kept 3 days) and upload it in Play Console. versionCode = 1500 + run: above the alphas (1000 + run) and below
-# the official releases (2000 + run), so each bundle is accepted by Play and v1.0 later installs over it.
+# the run's artifacts (kept 3 days) and upload it in Play Console. versionCode = 2120 + run: above production v2.0.9 (2112)
+# and alphas (1900 + run), and below official releases (2000 + run, currently 2171+), so Play accepts each bundle.
 on:
   workflow_dispatch:
 
@@ -34,8 +34,9 @@ jobs:
 
       - name: Version
         run: |
-          echo "VER=1.0.0-beta.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
-          echo "CODE=$(( 1500 + GITHUB_RUN_NUMBER ))" >> "$GITHUB_ENV"
+          BASE=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' mobile/pubspec.yaml)
+          echo "VER=${BASE}-beta.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "CODE=$(( 2120 + GITHUB_RUN_NUMBER ))" >> "$GITHUB_ENV"
 
       - name: Assets (word data, interface text, the sealed part)
         run: |
@@ -74,12 +75,12 @@ jobs:
         run: |
           pip install --quiet cairosvg pillow || true
           python3 mobile/tool/make_art.py --render --soft || echo "::warning title=Pictures not rendered::The app shows the hanzi instead"
-      # recorded voices (release asset huhu-voices-v1.zip), SHA-256 checked; never fails the build,
-      # without it the app is silent
-      - name: Fetch chapter dialogue voices (optional)
-        continue-on-error: true
+      # recorded voices from the release asset huhu-voices-v1.zip, checked against its SHA-256.
+      # Fail the Play test bundle build if missing or mismatched so it never ships silent.
+      - name: Fetch chapter dialogue voices
         env:
           GH_TOKEN: ${{ github.token }}
+          VOICE_REQUIRED: '1'
         run: bash mobile/tool/fetch_voice_pack.sh
 
       - name: Build Play bundle (AAB)
@@ -107,7 +108,7 @@ jobs:
           [ "$pics" -gt 0 ] || { echo "::error title=Pictures missing::The bundle has no base/assets/art"; exit 1; }
           echo "Pictures in the app: $pics" >> "$GITHUB_STEP_SUMMARY"
           voices=$(unzip -l "../XueCiMandarin-$VER.aab" | grep -c 'voice_pack/assets/voice/clips/.*\.\(webm\|ogg\)' || true)
-          [ "$voices" -gt 0 ] || echo "::warning title=Voices missing::This bundle says nothing"
+          [ "$voices" -gt 0 ] || { echo "::error title=Voices missing::This bundle has no recorded voices"; exit 1; }
           echo "Recorded voices in the app: $voices" >> "$GITHUB_STEP_SUMMARY"
           rm -f "$RUNNER_TEMP/upload.jks"
           echo "### Play test bundle $VER (versionCode $CODE)" >> "$GITHUB_STEP_SUMMARY"
