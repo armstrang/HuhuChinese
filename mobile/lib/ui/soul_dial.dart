@@ -115,7 +115,11 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
         }
         final full = [for (final e in elWheel) '${L10.text(t.attrN[e.$3])} ${s[e.$3] ?? app.flat.notYet}'];
         final ws = [for (final x in full) wideOf(x)];
-        final named = [for (var i = 0; i < 5; i++) (ws[i] + ws[(i + 1) % 5]) / 2].reduce(math.max) + 6 <= 2 * rr * math.sin(math.pi / 5);
+        // (nor does one run past the edge of a narrow phone at the ring's widest)
+        final sz = MediaQuery.sizeOf(c), room = (sz.width > sz.height ? bc.maxWidth : sz.width) / 2 - 2;
+        final named =
+            [for (var i = 0; i < 5; i++) (ws[i] + ws[(i + 1) % 5]) / 2].reduce(math.max) + 6 <= 2 * rr * math.sin(math.pi / 5) &&
+            rr * math.cos(math.pi / 10) + ws.reduce(math.max) / 2 <= room;
         return Center(
           child: SizedBox(
             width: w,

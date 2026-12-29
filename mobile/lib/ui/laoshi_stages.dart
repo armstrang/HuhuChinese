@@ -54,21 +54,24 @@ extension _LaoshiStages on _LaoshiScreenState {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 MergeSemantics(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(app.flat.weakest1, style: F.s(16, w: FontWeight.w600, c: g.fg)),
-                            Text(weak.label, style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3)),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text('${weak.score}%', style: F.s(35, w: FontWeight.w700, c: g.fg, h: 1.1, ls: -.8, feat: F.tab)),
-                    ],
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final name = F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3);
+                      final num = F.s(35, w: FontWeight.w700, c: g.fg, h: 1.1, ls: -.8, feat: F.tab);
+                      final said = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(app.flat.weakest1, style: F.s(16, w: FontWeight.w600, c: g.fg)),
+                          Text(weak.label, style: name),
+                        ],
+                      );
+                      final score = Text('${weak.score}%', style: num);
+                      // (large text on a small phone: the number goes under the name before it breaks a word of it)
+                      if (!wordsFit(context, weak.label, name, box.maxWidth - 12 - textWidth(context, '${weak.score}%', num))) {
+                        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [said, score]);
+                      }
+                      return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: said), const SizedBox(width: 12), score]);
+                    },
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -89,17 +92,39 @@ extension _LaoshiStages on _LaoshiScreenState {
               MergeSemantics(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 40),
-                  child: Row(
-                    children: [
-                      Expanded(flex: 4, child: Text(x.label, style: F.s(16, c: p.fg, h: 1.25))),
-                      const SizedBox(width: 10),
-                      Expanded(flex: 7, child: FillBar(value: x.score / 100, color: p.sky.primary, height: 7)),
-                      const SizedBox(width: 10),
-                      ConstrainedBox(
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final st = F.s(16, c: p.fg, h: 1.25), ns = F.s(16, c: p.soft, feat: F.tab);
+                      final name = Text(x.label, style: st), bar = FillBar(value: x.score / 100, color: p.sky.primary, height: 7);
+                      final n = math.max(46.0, textWidth(context, '${x.score}%', ns));
+                      final score = ConstrainedBox(
                         constraints: const BoxConstraints(minWidth: 46),
-                        child: Text('${x.score}%', textAlign: TextAlign.right, style: F.s(16, c: p.soft, feat: F.tab)),
-                      ),
-                    ],
+                        child: Text('${x.score}%', textAlign: TextAlign.right, style: ns),
+                      );
+                      // (large text: the name has its line, the bar stands under it)
+                      if (!wordsFit(context, x.label, st, (box.maxWidth - 20 - n) * 4 / 11)) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(children: [Expanded(child: name), const SizedBox(width: 10), score]),
+                              const SizedBox(height: 4),
+                              bar,
+                            ],
+                          ),
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(flex: 4, child: name),
+                          const SizedBox(width: 10),
+                          Expanded(flex: 7, child: bar),
+                          const SizedBox(width: 10),
+                          score,
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),

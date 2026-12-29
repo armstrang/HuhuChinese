@@ -195,8 +195,10 @@ class StatsScreenState extends State<StatsScreen> {
             ),
             const SizedBox(height: 10),
             // the four bands as an even 2 × 2 grid
-            Builder(
-              builder: (c) {
+            LayoutBuilder(
+              builder: (c, box) {
+                final small = F.s(12.5, c: detailColor, h: 1.25);
+                String said(String b, String r) => '${L10.text(t.band[b])}${r.isNotEmpty ? ' · ${t.lvlWord} $r' : ''}';
                 Widget band(String b, String r) => Expanded(
                   child: Glass(
                     solid: true,
@@ -214,10 +216,14 @@ class StatsScreenState extends State<StatsScreen> {
                           ],
                         ),
                         const SizedBox(height: 2),
+                        // (large text on a small phone: a little smaller before a word breaks in two)
                         Text(
-                          '${L10.text(t.band[b])}${r.isNotEmpty ? ' · ${t.lvlWord} $r' : ''}',
-                          maxLines: 2,
-                          style: F.s(12.5, c: detailColor, h: 1.25),
+                          said(b, r),
+                          maxLines: 3,
+                          style: small,
+                          textScaler: TextScaler.linear(
+                            wholeScale(c, said(b, r), small, (box.maxWidth - 8) / 2 - 26, lines: 3, most: MediaQuery.textScalerOf(c).scale(1)),
+                          ),
                         ),
                       ],
                     ),

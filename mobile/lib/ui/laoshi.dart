@@ -42,6 +42,7 @@ import 'word_ui.dart';
 import 'write_sheet.dart';
 import 'stage.dart' show ZoomSwap;
 import 'turn.dart';
+import 'widgets.dart' show textWidth, wordsFit;
 
 part 'laoshi_stages.dart';
 part 'laoshi_pages.dart';

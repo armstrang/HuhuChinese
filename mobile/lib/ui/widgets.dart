@@ -106,6 +106,13 @@ double textWidth(BuildContext context, String text, TextStyle style) {
   return w;
 }
 
+/// a gap (＿＿) is one: at the end of a line it goes to the next one whole, or it would read as two gaps
+String wholeGap(String s) => s.contains('＿＿') ? s.replaceAll(RegExp('＿(?=＿)'), '＿\u2060') : s;
+
+/// true when no word of [text] is wider than [w]: none would be broken in two
+bool wordsFit(BuildContext context, String text, TextStyle style, double w) =>
+    text.split(RegExp(r'\s+')).every((x) => textFits(context, x, style, w));
+
 /// the text size (at most [most], and a little less when it has to be) at which [text] stands whole in [lines] lines of
 /// [w]: no word broken in two, nothing cut
 double wholeScale(BuildContext context, String text, TextStyle style, double w, {required int lines, required double most}) {
@@ -381,7 +388,7 @@ final _opening = RegExp(r'[“‘（《【(]$');
 List<(String, T?)> withMarks<T extends Object>(List<(String, T?)> cuts) {
   final out = <(String, T?)>[];
   for (final (s, w) in cuts) {
-    if (out.isNotEmpty && (_closing.hasMatch(s) || _opening.hasMatch(out.last.$1))) {
+    if (out.isNotEmpty && (_closing.hasMatch(s) || _opening.hasMatch(out.last.$1) || (s.startsWith('＿') && out.last.$1.endsWith('＿')))) {
       final (a, b) = out.removeLast();
       out.add((a + s, b ?? w));
     } else {

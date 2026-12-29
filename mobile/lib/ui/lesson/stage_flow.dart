@@ -29,6 +29,7 @@ import '../../app/grammar.dart' show GPoint;
 import '../theme.dart';
 import '../motion.dart' show calmOf;
 import '../practice_kit.dart' show PlayDisc;
+import '../widgets.dart' show wholeGap;
 import '../word_ui.dart' show speakErrText, speakScore;
 import 'motion_fx.dart';
 import '../py_scope.dart';
@@ -1314,7 +1315,7 @@ class StageScreenState extends State<StageScreen> {
             else if (q.kind == QKind.dict)
               Text(t.lsQRead, style: F.s(16, c: p.soft))
             else if (asked.isNotEmpty)
-              Text(asked, locale: askIsHan ? const Locale('zh', 'CN') : null, style: askIsHan ? han(asked) : latin(asked)),
+              Text(wholeGap(asked), locale: askIsHan ? const Locale('zh', 'CN') : null, style: askIsHan ? han(asked) : latin(asked)),
             // (a word's meaning question has its reading as its second line; a tone question asks for it)
             if (_pyShown && askIsHan && {QKind.story, QKind.gap, QKind.char, QKind.drop, QKind.trans, QKind.pattern, QKind.order, QKind.make}.contains(q.kind))
               Text(_py(q.ask), style: F.s(q.kind == QKind.char ? 20 : 16, c: p.soft, h: 1.35)),
