@@ -46,9 +46,11 @@ WORD_VOICE = (14, .9)
 # words the model does not say clearly on their own (two recognizers heard something else, 28 Dec 2026): put together from the
 # syllables read by people, `p:` in words.tsv
 SPLICE = frozenset('抛光 网红 退化 谎话 寓意 商贾 无故 价差 寡头 红冲 好评率 嗜好 遗弃 议题 有偿 私事 晚安 药厂 稀奇 下滑 焕发 一期 蜡染 '
-                   '启迪 木偶 完好 哗然 还盘 履约 欣喜 逾期 卡通 访华 换发 呵护 发薪 调薪 行规 马后炮'.split())
-# words the person reads as another word: 正当 zhèngdāng (just when) for zhèngdàng (proper), 撇 piē for piě
-OTHER = frozenset('正当 撇 因为 背包 生意 尽量 地道 工地 人家 追究 曲线 审批 应付 大意 指甲'.split())
+                   '启迪 木偶 完好 哗然 还盘 履约 欣喜 逾期 卡通 访华 换发 呵护 发薪 调薪 行规 马后炮 '
+                   '审批 追究 曲线 工地 背包 尽量 因为 基因'.split())
+# words the person reads as another word or in another tone: 正当 zhèngdāng (just when) for zhèngdàng (proper), 撇 piē
+# for piě, 因为 yínwéi
+OTHER = frozenset('正当 撇 因为 背包 尽量 地道 工地 人家 追究 曲线 审批 应付 大意'.split())
 PACE = {'1': .84, '2': .88, '3': .93, '4': .98, '5': 1.02, '6': 1.05, 'x': 1.0}
 HAN = re.compile(r'[\u4e00-\u9fff]')
 TONES = {'\u0304': '1', '\u0301': '2', '\u030c': '3', '\u0300': '4'}
