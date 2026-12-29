@@ -404,7 +404,7 @@ I18N.vi = {
       [
         'Tiến độ của bạn được lưu trên điện thoại này, và việc học không cần internet. Ứng dụng chỉ dùng mạng cho Google Play (ủng hộ, đánh giá, tải bộ nhận dạng giọng nói) và đồng bộ Google Drive nếu bạn bật.',
         '<b>Sao lưu</b> trong Cài đặt tạo một tệp .huhulingo gồm tiến độ, cảnh giới, mục tiêu, lịch sử trả lời và hồ sơ 你. Mở tệp đó trên điện thoại khác để khôi phục, và giữ nó ở nơi bạn tin tưởng. Đồng bộ Google Drive lưu cùng nội dung ấy trong Drive của chính bạn. Bản ghi giọng nói của bạn không nằm trong đó.',
-        'Bạn có thể xóa lịch sử trả lời trong Thống kê; tiến độ từ vẫn giữ nguyên. Nếu đang bật đồng bộ, bản trên Drive cũng bị xóa theo.',
+        'Bạn có thể xóa lịch sử trả lời trong Thống kê; tiến độ từ vẫn giữ nguyên. Nếu đang bật đồng bộ, lịch sử trên Drive cũng mất sau hai lần đồng bộ.',
       ],
     ],
     [

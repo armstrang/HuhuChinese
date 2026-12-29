@@ -414,7 +414,7 @@ I18N.en = {
       [
         'Your progress is kept on this phone, and learning needs no internet. The app goes online only for Google Play (donations, reviews, the speech recognizer’s download) and for Google Drive sync if you turn it on.',
         '<b>Backup</b> in Settings makes a .huhulingo file with your progress, realm, goal, answer history and 你 profile. Open it on another phone to restore it, and keep it somewhere you trust. Google Drive sync keeps the same in your own Drive. Your voice recordings aren’t included.',
-        'You can delete your answer history in Stats; your word progress stays. With sync on, it is deleted from the Drive copy too.',
+        'You can delete your answer history in Stats; your word progress stays. With sync on, it is gone from Drive too after two syncs.',
       ],
     ],
     [

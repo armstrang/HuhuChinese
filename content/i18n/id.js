@@ -416,7 +416,7 @@ I18N.id = {
       [
         'Progresmu tersimpan di HP ini, dan belajar tidak perlu internet. Aplikasi hanya online untuk Google Play (donasi, ulasan, unduhan pengenal ucapan) dan sinkronisasi Google Drive kalau kamu menyalakannya.',
         '<b>Cadangan</b> di Pengaturan membuat file .huhulingo berisi progres, ranah, tujuan, riwayat jawaban, dan profil 你. Buka file itu di HP lain untuk memulihkannya, dan simpan di tempat yang kamu percaya. Sinkronisasi Google Drive menyimpan isi yang sama di Drive-mu sendiri. Rekaman suaramu tidak ikut.',
-        'Riwayat jawaban bisa dihapus di Statistik; progres kata tetap aman. Kalau sinkronisasi menyala, salinan di Drive ikut dihapus.',
+        'Riwayat jawaban bisa dihapus di Statistik; progres kata tetap aman. Kalau sinkronisasi menyala, riwayat di Drive juga hilang setelah dua kali sinkron.',
       ],
     ],
     [
