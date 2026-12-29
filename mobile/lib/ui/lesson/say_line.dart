@@ -19,7 +19,7 @@ import '../kit.dart' show Hit48, Paper;
 import '../peek.dart';
 import '../theme.dart';
 import '../py_scope.dart';
-import '../widgets.dart' show gluePieces;
+import '../widgets.dart' show withMarks;
 import 'common.dart';
 import 'stage_flow.dart' show TiruScore;
 
@@ -104,9 +104,9 @@ class SayLine extends StatelessWidget {
               Semantics(
                 label: x,
                 child: Wrap(
-                  children: gluePieces([
-                    for (final (s, w) in LessonLex.of(app).cut(x))
-                      (s, () {
+                  children: [
+                    for (final (s, w) in withMarks(LessonLex.of(app).cut(x)))
+                      () {
                         final from = at;
                         at += s.runes.length;
                         final text = Text.rich(
@@ -133,8 +133,8 @@ class SayLine extends StatelessWidget {
                           },
                           child: ExcludeSemantics(child: text),
                         );
-                      }()),
-                  ]),
+                      }(),
+                  ],
                 ),
               ),
             if (py != null && py!.isNotEmpty) ...[const SizedBox(height: 6), Text(py!, style: F.s(17, c: p.fg, h: 1.35))],
