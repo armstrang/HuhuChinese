@@ -422,7 +422,7 @@ I18N.en = {
       'Sound & display',
       [
         'The speaker buttons play recordings that come with the app, no internet needed. The example sentences in the word list are yours to read: tap the microphone and see how it went.',
-        'Text size follows your phone. The theme is in Settings: red or jade, then automatic, light or dark.',
+        'Text size follows your phone. The theme is in Settings: red or jade, then automatic, light or dark. Turn on "Black when it is dark" for a fully black background.',
       ],
     ],
   ],

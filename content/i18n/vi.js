@@ -412,7 +412,7 @@ I18N.vi = {
       'Âm thanh và hiển thị',
       [
         'Nút loa phát bản ghi âm có sẵn trong ứng dụng, không cần mạng. Câu ví dụ trong danh sách từ thì bạn tự đọc: chạm micrô rồi xem kết quả.',
-        'Cỡ chữ theo cài đặt điện thoại. Giao diện nằm trong Cài đặt: màu đỏ hoặc ngọc, rồi tự động, sáng hoặc tối.',
+        'Cỡ chữ theo cài đặt điện thoại. Giao diện nằm trong Cài đặt: màu đỏ hoặc ngọc, rồi tự động, sáng hoặc tối. Bật "Dùng màu đen khi tối" nếu muốn nền đen hẳn.',
       ],
     ],
   ],

@@ -424,7 +424,7 @@ I18N.id = {
       'Suara & tampilan',
       [
         'Tombol speaker memutar rekaman yang sudah ada di aplikasi, tanpa internet. Contoh kalimat di daftar kata kamu baca sendiri: ketuk mikrofon, lalu lihat hasilnya.',
-        'Ukuran teks mengikuti pengaturan HP. Tema ada di Pengaturan: warna merah atau giok, lalu otomatis, terang, atau gelap.',
+        'Ukuran teks mengikuti pengaturan HP. Tema ada di Pengaturan: warna merah atau giok, lalu otomatis, terang, atau gelap. Nyalakan "Pakai hitam saat gelap" kalau mau latar hitam pekat.',
       ],
     ],
   ],
