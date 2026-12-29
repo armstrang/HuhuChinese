@@ -409,7 +409,7 @@
 价值链 | jiàzhíliàn | rantai nilai | value chain | ห่วงโซ่คุณค่า | chuỗi giá trị
 龙头企业 | lóngtóu qǐyè | pemimpin industri | leading enterprise | บริษัทชั้นนำ | doanh nghiệp đầu ngành
 垄断 | lǒngduàn | monopoli | monopoly | การผูกขาด | độc quyền
-寡头 | guǎtóu | oligopoli | oligopoly | ผู้ผูกขาดกลุ่มเล็ก | tập đoàn độc quyền nhóm
+寡头 | guǎtóu | oligopolis | oligopolist | ผู้ผูกขาดกลุ่มเล็ก | tập đoàn độc quyền nhóm
 同行 | tóngháng | rekan seprofesi | peer in the trade | คนในอาชีพเดียวกัน | đồng nghiệp cùng ngành
 竞争对手 | jìngzhēng duìshǒu | pesaing | competitor | คู่แข่ง | đối thủ cạnh tranh
 合作伙伴 | hézuò huǒbàn | mitra kerja sama | business partner | พันธมิตร | đối tác hợp tác
@@ -523,7 +523,7 @@
 担保人 | dānbǎorén | penjamin | guarantor | ผู้ค้ำประกัน | người bảo lãnh
 投资者 | tóuzīzhě | investor | investor | นักลงทุน | nhà đầu tư
 风险投资 | fēngxiǎn tóuzī | modal ventura | venture capital | เงินร่วมลงทุน | đầu tư mạo hiểm
-天使投资 | tiānshǐ tóuzī | investor malaikat | angel investment | นักลงทุนเทวดา | đầu tư thiên thần
+天使投资 | tiānshǐ tóuzī | investasi malaikat (modal awal) | angel investment | การลงทุนแบบนักลงทุนเทวดา | đầu tư thiên thần
 私募 | sīmù | ekuitas swasta | private equity | ไพรเวทอีควิตี้ | quỹ tư nhân
 股市 | gǔshì | pasar saham | stock market | ตลาดหุ้น | thị trường chứng khoán
 证券 | zhèngquàn | sekuritas | securities | หลักทรัพย์ | chứng khoán
@@ -692,7 +692,7 @@
 裁决 | cáijué | keputusan arbitrase | ruling, award | คำชี้ขาด | phán quyết
 执行 | zhíxíng | melaksanakan, eksekusi | enforce, carry out | บังคับคดี | thi hành
 证据 | zhèngjù | bukti | evidence | หลักฐาน | bằng chứng
-公证 | gōngzhèng | notaris | notarization | รับรองเอกสาร | công chứng
+公证 | gōngzhèng | pengesahan notaris | notarization | รับรองเอกสาร | công chứng
 法规 | fǎguī | peraturan hukum | laws and regulations | กฎระเบียบ | pháp quy
 条例 | tiáolì | peraturan | regulations | ข้อบัญญัติ | điều lệ
 合法 | héfǎ | sah menurut hukum | legal | ถูกกฎหมาย | hợp pháp
@@ -793,7 +793,7 @@
 直销 | zhíxiāo | penjualan langsung | direct sales | ขายตรง | bán hàng trực tiếp
 代销 | dàixiāo | penjualan titipan | sell on commission | ขายฝาก | bán ký gửi
 分销 | fēnxiāo | distribusi | distribution | กระจายสินค้า | phân phối
-连锁 | liánsuǒ | jaringan waralaba | chain | เครือข่ายร้านค้า | chuỗi
+连锁 | liánsuǒ | jaringan toko | chain | เครือข่ายร้านค้า | chuỗi
 加盟 | jiāméng | bergabung waralaba | join a franchise | เข้าร่วมแฟรนไชส์ | gia nhập nhượng quyền
 特许经营 | tèxǔ jīngyíng | waralaba | franchise | แฟรนไชส์ | nhượng quyền thương mại
 专卖店 | zhuānmàidiàn | toko khusus merek | specialty store | ร้านขายเฉพาะแบรนด์ | cửa hàng chuyên doanh
@@ -1153,7 +1153,7 @@
 成分 | chéngfèn | kandungan | ingredient, component | ส่วนประกอบ | thành phần
 生产日期 | shēngchǎn rìqī | tanggal produksi | production date | วันที่ผลิต | ngày sản xuất
 日用品 | rìyòngpǐn | kebutuhan sehari-hari | daily necessities | ของใช้ประจำวัน | đồ dùng hàng ngày
-快消品 | kuàixiāopǐn | barang konsumsi cepat | fast-moving goods | สินค้าอุปโภคบริโภค | hàng tiêu dùng nhanh
+快消品 | kuàixiāopǐn | barang konsumsi cepat habis | fast-moving goods | สินค้าอุปโภคบริโภค | hàng tiêu dùng nhanh
 化妆品 | huàzhuāngpǐn | kosmetik | cosmetics | เครื่องสำอาง | mỹ phẩm
 护肤品 | hùfūpǐn | perawatan kulit | skincare products | ผลิตภัณฑ์บำรุงผิว | sản phẩm chăm sóc da
 服装 | fúzhuāng | pakaian | clothing | เครื่องแต่งกาย | trang phục
@@ -1192,7 +1192,7 @@
 提案 | tí'àn | usulan | proposal | ข้อเสนอ | đề án
 反馈 | fǎnkuì | umpan balik | feedback | ผลตอบรับ | phản hồi
 函复 | hánfù | membalas dengan surat | reply by letter | ตอบเป็นหนังสือ | phúc đáp bằng thư
-敬启 | jìngqǐ | dengan hormat | respectfully | ด้วยความเคารพ | kính gửi
+敬启 | jìngqǐ | hormat kami (penutup surat) | respectfully (closing a letter) | ด้วยความเคารพ (ลงท้ายจดหมาย) | kính báo (cuối thư)
 尊敬的 | zūnjìng de | yang terhormat | respected | เรียน (ที่เคารพ) | kính thưa
 此致 | cǐzhì | dengan hormat | with regards | ขอแสดงความนับถือ | trân trọng
 敬礼 | jìnglǐ | hormat saya | respectfully yours | ด้วยความเคารพ | kính chào
@@ -1337,7 +1337,7 @@
 东盟 | dōngméng | ASEAN | ASEAN | อาเซียน | ASEAN
 东南亚 | dōngnányà | Asia Tenggara | Southeast Asia | เอเชียตะวันออกเฉียงใต้ | Đông Nam Á
 雅加达 | yǎjiādá | Jakarta | Jakarta | จาการ์ตา | Gia-các-ta
-一带一路 | yīdài yīlù | Sabuk dan Jalan | Belt and Road | หนึ่งแถบหนึ่งเส้นทาง | Vành đai và Con đường
+一带一路 | yídài yílù | Sabuk dan Jalan | Belt and Road | หนึ่งแถบหนึ่งเส้นทาง | Vành đai và Con đường
 华人 | huárén | orang Tionghoa | ethnic Chinese | ชาวจีน | người Hoa
 华侨 | huáqiáo | Tionghoa perantauan | overseas Chinese | ชาวจีนโพ้นทะเล | Hoa kiều
 大使馆 | dàshǐguǎn | kedutaan besar | embassy | สถานทูต | đại sứ quán
@@ -1573,7 +1573,7 @@
 短期 | duǎnqī | jangka pendek | short-term | ระยะสั้น | ngắn hạn
 中期 | zhōngqī | jangka menengah | medium-term | ระยะกลาง | trung hạn
 定期 | dìngqī | berkala | regular | เป็นระยะ | định kỳ
-不定期 | bùdìngqī | tidak berkala | irregular | ไม่เป็นระยะ | không định kỳ
+不定期 | búdìngqī | tidak berkala | irregular | ไม่เป็นระยะ | không định kỳ
 长远 | chángyuǎn | jangka panjang | long-range | ระยะยาว | lâu dài
 当前 | dāngqián | saat ini | current | ปัจจุบัน | hiện nay
 目前 | mùqián | sekarang | at present | ขณะนี้ | hiện tại
@@ -1683,7 +1683,7 @@
 中旬 | zhōngxún | pertengahan bulan | middle ten days | กลางเดือน | trung tuần
 下旬 | xiàxún | akhir bulan | last ten days | ปลายเดือน | hạ tuần
 即日 | jírì | hari ini juga | this very day | วันนี้ | ngay hôm nay
-当日 | dāngrì | pada hari itu | that day | วันนั้น | hôm đó
+当日 | dàngrì | pada hari yang sama | the same day | วันเดียวกัน | trong ngày
 次日 | cìrì | keesokan hari | next day | วันรุ่งขึ้น | ngày hôm sau
 隔日 | gérì | selang sehari | every other day | วันเว้นวัน | cách ngày
 工作日 | gōngzuòrì | hari kerja | working day | วันทำงาน | ngày làm việc
@@ -1872,13 +1872,13 @@
 清廉 | qīnglián | bersih | honest and clean | สุจริต | liêm khiết
 内部 | nèibù | internal | internal | ภายใน | nội bộ
 外部 | wàibù | eksternal | external | ภายนอก | bên ngoài
-内幕 | nèimù | orang dalam | inside story | เบื้องหลัง | nội tình
+内幕 | nèimù | cerita di balik layar | inside story | เบื้องหลัง | nội tình
 内控 | nèikòng | pengendalian internal | internal control | การควบคุมภายใน | kiểm soát nội bộ
 风控 | fēngkòng | manajemen risiko | risk control | ควบคุมความเสี่ยง | kiểm soát rủi ro
 对冲 | duìchōng | lindung nilai | hedge | ป้องกันความเสี่ยง | phòng ngừa rủi ro
 套利 | tàolì | arbitrase | arbitrage | อาร์บิทราจ | kinh doanh chênh lệch giá
 杠杆 | gànggǎn | leverage | leverage | เลเวอเรจ | đòn bẩy
-保本 | bǎoběn | menjaga modal | break even | คุ้มทุน | giữ vốn
+保本 | bǎoběn | menjaga modal | to protect the principal | คุ้มครองเงินต้น | giữ vốn
 盈亏平衡 | yíngkuī pínghéng | titik impas | break-even | จุดคุ้มทุน | hòa vốn
 回本 | huíběn | balik modal | recoup the investment | คืนทุน | thu hồi vốn
 变现 | biànxiàn | mencairkan | cash out | แปลงเป็นเงินสด | chuyển thành tiền
@@ -2048,7 +2048,7 @@
 润滑油 | rùnhuáyóu | oli pelumas | lubricant | น้ำมันหล่อลื่น | dầu bôi trơn
 腐蚀 | fǔshí | korosi | corrode | กัดกร่อน | ăn mòn
 生锈 | shēngxiù | berkarat | rust | เป็นสนิม | gỉ sét
-不锈钢 | bùxiùgāng | baja tahan karat | stainless steel | สแตนเลส | thép không gỉ
+不锈钢 | búxiùgāng | baja tahan karat | stainless steel | สแตนเลส | thép không gỉ
 合金 | héjīn | paduan logam | alloy | โลหะผสม | hợp kim
 金属 | jīnshǔ | logam | metal | โลหะ | kim loại
 黄金 | huángjīn | emas | gold | ทองคำ | vàng
@@ -2421,7 +2421,7 @@
 节点 | jiédiǎn | titik waktu penting | node, checkpoint | จุดสำคัญ | mốc thời gian
 阶段 | jiēduàn | tahap | stage | ขั้นตอน | giai đoạn
 分阶段 | fēn jiēduàn | bertahap | in stages | แบ่งเป็นระยะ | theo từng giai đoạn
-一期 | yìqī | tahap pertama | phase one | ระยะที่หนึ่ง | giai đoạn một
+一期 | yīqī | tahap pertama | phase one | ระยะที่หนึ่ง | giai đoạn một
 二期 | èrqī | tahap kedua | phase two | ระยะที่สอง | giai đoạn hai
 试点 | shìdiǎn | uji coba | pilot | นำร่อง | thí điểm
 推广应用 | tuīguǎng yìngyòng | penerapan luas | roll out | ขยายผลใช้งาน | triển khai rộng rãi
@@ -2657,7 +2657,7 @@
 利益冲突 | lìyì chōngtū | konflik kepentingan | conflict of interest | ผลประโยชน์ทับซ้อน | xung đột lợi ích
 回避 | huíbì | menghindari (konflik) | recuse | หลีกเลี่ยง | né tránh
 商业贿赂 | shāngyè huìlù | suap bisnis | commercial bribery | การให้สินบนทางการค้า | hối lộ thương mại
-不正当竞争 | bù zhèngdàng jìngzhēng | persaingan tidak sehat | unfair competition | การแข่งขันที่ไม่เป็นธรรม | cạnh tranh không lành mạnh
+不正当竞争 | bú zhèngdàng jìngzhēng | persaingan tidak sehat | unfair competition | การแข่งขันที่ไม่เป็นธรรม | cạnh tranh không lành mạnh
 价格战 | jiàgézhàn | perang harga | price war | สงครามราคา | cuộc chiến giá cả
 倾销 | qīngxiāo | dumping | dumping | ทุ่มตลาด | bán phá giá
 串通 | chuàntōng | berkolusi | collude | สมรู้ร่วมคิด | thông đồng
@@ -2869,8 +2869,8 @@
 直译 | zhíyì | terjemahan harfiah | literal translation | แปลตรงตัว | dịch sát nghĩa
 意译 | yìyì | terjemahan bebas | free translation | แปลความหมาย | dịch ý
 校译 | jiàoyì | mengoreksi terjemahan | revise a translation | ตรวจแก้งานแปล | hiệu đính bản dịch
-同传 | tóngchuán | penerjemah simultan | simultaneous interpreting | ล่ามแปลพร้อมกัน | dịch đồng thời
-交传 | jiāochuán | penerjemah konsekutif | consecutive interpreting | ล่ามแปลสลับ | dịch nối tiếp
+同传 | tóngchuán | penerjemahan simultan | simultaneous interpreting | ล่ามแปลพร้อมกัน | dịch đồng thời
+交传 | jiāochuán | penerjemahan konsekutif | consecutive interpreting | ล่ามแปลสลับ | dịch nối tiếp
 陪同翻译 | péitóng fānyì | penerjemah pendamping | escort interpreter | ล่ามติดตาม | phiên dịch tháp tùng
 ## Advertising, media buying and digital operations
 品牌推广 | pǐnpái tuīguǎng | promosi merek | brand promotion | ส่งเสริมแบรนด์ | quảng bá thương hiệu
@@ -2966,7 +2966,7 @@
 保险公司 | bǎoxiǎn gōngsī | perusahaan asuransi | insurance company | บริษัทประกันภัย | công ty bảo hiểm
 保险费 | bǎoxiǎnfèi | premi asuransi | insurance premium | เบี้ยประกัน | phí bảo hiểm
 赔付 | péifù | pembayaran klaim | pay out | จ่ายสินไหม | chi trả bồi thường
-免赔额 | miǎnpéi'é | deductible | deductible | ส่วนที่ผู้เอาประกันภัยรับผิดชอบเอง | mức miễn thường
+免赔额 | miǎnpéi'é | risiko sendiri (deductible) | deductible | ส่วนที่ผู้เอาประกันภัยรับผิดชอบเอง | mức miễn thường
 理赔金 | lǐpéijīn | uang klaim | claim payment | เงินสินไหมทดแทน | tiền bồi thường bảo hiểm
 定损 | dìngsǔn | penilaian kerugian | assess loss | ประเมินความเสียหาย | định giá tổn thất
 现场勘查 | xiànchǎng kānchá | survei lokasi | on-site survey | สำรวจหน้างาน | khảo sát hiện trường
@@ -3434,7 +3434,7 @@
 兆 | zhào | triliun | trillion | ล้านล้าน | nghìn tỷ
 千万 | qiānwàn | sepuluh juta | ten million | สิบล้าน | mười triệu
 百万 | bǎiwàn | sejuta | million | ล้าน | triệu
-十亿 | shíyì | semiliar | billion | พันล้าน | tỷ
+十亿 | shíyì | satu miliar | billion | พันล้าน | tỷ
 万亿 | wànyì | triliun | trillion | ล้านล้าน | nghìn tỷ
 几万 | jǐwàn | beberapa puluh ribu | tens of thousands | หลายหมื่น | vài chục nghìn
 数百 | shùbǎi | beberapa ratus | several hundred | หลายร้อย | hàng trăm
@@ -3523,7 +3523,7 @@
 支柱产业 | zhīzhù chǎnyè | industri andalan | pillar industry | อุตสาหกรรมหลัก | ngành trụ cột
 上游 | shàngyóu | hulu | upstream | ต้นน้ำ | thượng nguồn
 下游 | xiàyóu | hilir | downstream | ปลายน้ำ | hạ nguồn
-中游 | zhōngyóu | tengah | midstream | กลางน้ำ | trung nguồn
+中游 | zhōngyóu | sektor tengah | midstream | กลางน้ำ | trung nguồn
 终端 | zhōngduān | konsumen akhir | end point | ปลายทาง | đầu cuối
 终端用户 | zhōngduān yònghù | pengguna akhir | end user | ผู้ใช้ปลายทาง | người dùng cuối
 终端市场 | zhōngduān shìchǎng | pasar akhir | end market | ตลาดปลายทาง | thị trường cuối
@@ -3591,7 +3591,7 @@
 退市 | tuìshì | delisting | delist | ถอนจากตลาด | hủy niêm yết
 借壳 | jièké | backdoor listing | backdoor listing | เข้าจดทะเบียนทางอ้อม | niêm yết qua công ty vỏ
 发行 | fāxíng | menerbitkan | issue | ออก | phát hành
-认购 | rèngòu | berlangganan efek | subscribe | จองซื้อ | đăng ký mua
+认购 | rèngòu | memesan saham | subscribe | จองซื้อ | đăng ký mua
 配股 | pèigǔ | rights issue | rights issue | ออกหุ้นเพิ่มทุน | phát hành thêm cổ phiếu
 送股 | sònggǔ | saham bonus | bonus shares | หุ้นปันผล | cổ phiếu thưởng
 减持 | jiǎnchí | mengurangi kepemilikan | reduce holdings | ลดสัดส่วนถือหุ้น | giảm sở hữu
@@ -3944,7 +3944,7 @@
 赶进度 | gǎn jìndù | mengejar jadwal | catch up on schedule | เร่งความคืบหน้า | chạy tiến độ
 抓紧 | zhuājǐn | bergegas | make the most of | รีบเร่ง | nắm chặt, khẩn trương
 抓住 | zhuāzhù | menangkap | seize | คว้า | nắm bắt
-把握 | bǎwò | menguasai, memanfaatkan | grasp | ยึดไว้ | nắm chắc
+把握 | bǎwò | menguasai, memanfaatkan | to seize, to grasp | ยึดไว้ | nắm chắc
 掌控 | zhǎngkòng | mengendalikan | control | ควบคุม | nắm quyền kiểm soát
 主导 | zhǔdǎo | memimpin, dominan | dominate | นำ | chủ đạo
 主宰 | zhǔzǎi | menguasai | dominate | ครอบงำ | chi phối

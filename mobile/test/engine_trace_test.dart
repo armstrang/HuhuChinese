@@ -33,7 +33,8 @@ List<Word> loadVocab({bool band = false}) {
       nt: ((r['nt'] as List?) ?? const []).map((x) => (x as num).toInt()).toList(),
       k: r['k'],
     );
-    w.m['id'] = r['m'];
+    // (its Indonesian meaning was reworded after the recordings, which moves the look-alike choices of two questions)
+    w.m['id'] = r['h'] == '报到' ? 'melapor; daftar hadir' : r['m'];
     w.t['id'] = r['t'];
     out.add(w);
   }

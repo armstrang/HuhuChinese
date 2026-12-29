@@ -39,8 +39,12 @@ class BctEngine {
 
   static String meaningOf(BctW w, String lang) => w.t[lang] ?? w.t['id'] ?? w.t['en'] ?? '';
 
+  static final _aside = RegExp(r'\([^)]*\)');
+  static final _cut = RegExp(r'[;,/]');
+
+  /// every meaning a gloss names, without what stands in brackets (the word files put a comma between them)
   static Set<String> _senses(BctW w, String lang) => {
-    for (final part in meaningOf(w, lang).split(';'))
+    for (final part in meaningOf(w, lang).replaceAll(_aside, ' ').split(_cut))
       if (part.trim().isNotEmpty) part.trim().toLowerCase(),
   };
 

@@ -214,7 +214,7 @@
 到货 | 到货后我们马上通知您。 | Begitu barang tiba, kami segera memberi tahu Anda. | We will notify you as soon as the goods arrive. | เมื่อสินค้าถึงเราจะแจ้งท่านทันที | Hàng về là chúng tôi báo ngài ngay.
 快递 | 文件已经用快递寄出了。 | Dokumennya sudah dikirim lewat kurir ekspres. | The documents have been sent by express delivery. | ส่งเอกสารไปทางพัสดุด่วนแล้ว | Tài liệu đã được gửi chuyển phát nhanh.
 包装 | 产品的包装很漂亮。 | Kemasan produknya sangat bagus. | The product's packaging is very nice. | บรรจุภัณฑ์ของสินค้าสวยมาก | Bao bì sản phẩm rất đẹp.
-箱 | 一箱有二十四瓶。 | Satu dus berisi dua puluh empat botol. | One box holds twenty-four bottles. | หนึ่งลังมีสิบสองขวด | Một thùng có hai mươi bốn chai.
+箱 | 一箱有二十四瓶。 | Satu dus berisi dua puluh empat botol. | One box holds twenty-four bottles. | หนึ่งลังมียี่สิบสี่ขวด | Một thùng có hai mươi bốn chai.
 包 | 请帮我把这些东西包好。 | Tolong bungkus barang-barang ini untuk saya. | Please wrap these things up for me. | ช่วยห่อของเหล่านี้ให้ผมหน่อย | Xin gói giúp tôi những thứ này.
 退货 | 质量有问题可以退货。 | Kalau ada masalah kualitas, barang boleh dikembalikan. | If there is a quality problem, you can return the goods. | ถ้าคุณภาพมีปัญหาคืนสินค้าได้ | Nếu chất lượng có vấn đề thì có thể trả hàng.
 换货 | 这个尺寸不对，我想换货。 | Ukurannya salah, saya ingin menukar barang. | This size is wrong, I'd like to exchange it. | ขนาดนี้ไม่ถูก ผมอยากเปลี่ยนสินค้า | Kích cỡ này sai, tôi muốn đổi hàng.
@@ -256,7 +256,7 @@
 面条 | 中午我想吃面条。 | Siang ini saya mau makan mi. | I'd like noodles for lunch. | เที่ยงนี้ผมอยากกินก๋วยเตี๋ยว | Trưa nay tôi muốn ăn mì.
 鸡肉 | 他们都不吃鸡肉。 | Mereka semua tidak makan ayam. | None of them eats chicken. | พวกเขาไม่กินเนื้อไก่ | Họ đều không ăn thịt gà.
 牛肉 | 这位客人不吃牛肉。 | Tamu ini tidak makan daging sapi. | This guest doesn't eat beef. | แขกท่านนี้ไม่กินเนื้อวัว | Vị khách này không ăn thịt bò.
-鱼 | 这条鱼做得很新鲜。 | Ikan ini dimasak dengan sangat segar. | This fish is very fresh. | ปลาตัวนี้ทำออกมาสดมาก | Con cá này nấu rất tươi.
+鱼 | 这条鱼很新鲜。 | Ikan ini sangat segar. | This fish is very fresh. | ปลาตัวนี้สดมาก | Con cá này rất tươi.
 鸡蛋 | 早餐有鸡蛋和面包。 | Sarapannya ada telur dan roti. | Breakfast has eggs and bread. | อาหารเช้ามีไข่และขนมปัง | Bữa sáng có trứng và bánh mì.
 水果 | 桌子上有很多水果。 | Di atas meja ada banyak buah. | There is a lot of fruit on the table. | บนโต๊ะมีผลไม้มากมาย | Trên bàn có rất nhiều hoa quả.
 好吃 | 这家饭店的菜非常好吃。 | Masakan restoran ini enak sekali. | The food at this restaurant is very tasty. | อาหารของร้านนี้อร่อยมาก | Món ăn ở nhà hàng này rất ngon.
@@ -298,7 +298,7 @@
 单人间 | 我想订一个单人间。 | Saya ingin memesan satu kamar single. | I'd like to book a single room. | ผมอยากจองห้องเดี่ยวหนึ่งห้อง | Tôi muốn đặt một phòng đơn.
 双人间 | 请给我们一间双人间。 | Tolong beri kami satu kamar double. | Please give us a double room. | ขอห้องคู่หนึ่งห้องให้เรา | Xin cho chúng tôi một phòng đôi.
 订房 | 我已经在网上订房了。 | Saya sudah memesan kamar secara online. | I have already booked a room online. | ผมจองห้องพักทางอินเทอร์เน็ตแล้ว | Tôi đã đặt phòng trên mạng rồi.
-入住 | 您几点可以入住？ | Jam berapa saya bisa check-in? | What time can I check in? | เช็กอินได้กี่โมง | Mấy giờ thì tôi có thể nhận phòng?
+入住 | 请问几点可以入住？ | Permisi, jam berapa bisa check-in? | Excuse me, what time can I check in? | ขอถามหน่อย เช็กอินได้กี่โมง | Xin hỏi mấy giờ thì có thể nhận phòng?
 退房 | 明天中午十二点以前退房。 | Check-out besok sebelum jam dua belas siang. | Check out before twelve noon tomorrow. | พรุ่งนี้ต้องเช็กเอาต์ก่อนเที่ยง | Ngày mai trước mười hai giờ trưa phải trả phòng.
 地方 | 这个地方离机场不远。 | Tempat ini tidak jauh dari bandara. | This place is not far from the airport. | ที่นี่ไม่ไกลจากสนามบิน | Nơi này cách sân bay không xa.
 城市 | 上海是一个很大的城市。 | Shanghai adalah kota yang sangat besar. | Shanghai is a very big city. | เซี่ยงไฮ้เป็นเมืองที่ใหญ่มาก | Thượng Hải là một thành phố rất lớn.
@@ -452,7 +452,7 @@
 因为 | 因为下雨，会议推迟了。 | Karena hujan, rapat ditunda. | Because of the rain, the meeting was postponed. | เพราะฝนตก การประชุมจึงเลื่อน | Vì trời mưa nên cuộc họp bị hoãn.
 所以 | 路上堵车，所以我迟到了。 | Jalanan macet, jadi saya terlambat. | There was a traffic jam, so I was late. | รถติด ผมจึงมาสาย | Đường tắc xe nên tôi đến muộn.
 如果 | 如果您有问题，请给我打电话。 | Jika Anda ada masalah, silakan telepon saya. | If you have any problem, please call me. | ถ้าท่านมีปัญหา กรุณาโทรหาผม | Nếu ngài có vấn đề, xin gọi điện cho tôi.
-或者 | 您喝茶或者咖啡？ | Anda minum teh atau kopi? | Would you like tea or coffee? | ท่านดื่มชาหรือกาแฟ | Ngài uống trà hay cà phê?
+或者 | 您可以喝茶或者咖啡。 | Anda bisa minum teh atau kopi. | You can have tea or coffee. | ท่านดื่มชาหรือกาแฟก็ได้ | Ngài có thể uống trà hoặc cà phê.
 可是 | 我想去，可是没有时间。 | Saya ingin pergi, tetapi tidak ada waktu. | I'd like to go, but I have no time. | ผมอยากไปแต่ไม่มีเวลา | Tôi muốn đi nhưng không có thời gian.
 然后 | 先开会，然后吃饭。 | Rapat dulu, lalu makan. | First the meeting, then lunch. | ประชุมก่อนแล้วค่อยกินข้าว | Họp trước, sau đó ăn cơm.
 先 | 请您先看一下合同。 | Mohon Anda lihat kontraknya dulu. | Please take a look at the contract first. | กรุณาดูสัญญาก่อน | Xin ngài xem hợp đồng trước.
@@ -497,7 +497,7 @@
 分公司 | 我们在雅加达有一家分公司。 | Kami punya kantor cabang di Jakarta. | We have a branch office in Jakarta. | เรามีสาขาของบริษัทที่จาการ์ตา | Chúng tôi có một chi nhánh ở Jakarta.
 总经理 | 总经理明天回公司。 | Direktur utama kembali ke kantor besok. | The general manager returns to the office tomorrow. | ผู้จัดการทั่วไปจะกลับบริษัทพรุ่งนี้ | Ngày mai tổng giám đốc về công ty.
 代表 | 请问您代表哪家公司？ | Permisi, Anda mewakili perusahaan mana? | Excuse me, which company do you represent? | ขอถามหน่อย ท่านเป็นตัวแทนบริษัทไหน | Xin hỏi ngài đại diện cho công ty nào?
-团队 | 我们的团队有二十个人。 | Tim kami terdiri dari dua puluh orang. | Our team has twenty people. | ทีมของเรามีสองร้อยคน | Đội ngũ của chúng tôi có hai mươi người.
+团队 | 我们的团队有二十个人。 | Tim kami terdiri dari dua puluh orang. | Our team has twenty people. | ทีมของเรามียี่สิบคน | Đội ngũ của chúng tôi có hai mươi người.
 地点 | 会议的地点在三楼。 | Lokasi rapatnya di lantai tiga. | The meeting is held on the third floor. | สถานที่ประชุมอยู่ชั้นสาม | Địa điểm họp ở tầng ba.
 网址 | 请把公司的网址发给我。 | Tolong kirimkan alamat situs web perusahaan kepada saya. | Please send me the company's website address. | กรุณาส่งที่อยู่เว็บไซต์ของบริษัทให้ผม | Xin gửi cho tôi địa chỉ trang web của công ty.
 传真 | 请把合同传真给我们。 | Tolong faks kontraknya kepada kami. | Please fax the contract to us. | กรุณาส่งสัญญาทางโทรสารมาให้เรา | Xin fax hợp đồng cho chúng tôi.

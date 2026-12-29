@@ -12,7 +12,7 @@ tr: Manajer Wang, Direktur Li meminta Anda ke kantornya jam sepuluh. — Baik, s
 ## dq2 a2
 allow: 九五折/折
 say: 男：这批货的价格还能再低一点儿吗？/女：这已经是最低价了，如果您订五千个以上，我们可以再打九五折。/问：女的是什么意思？
-opt: 价格不能再低/订得多可以便宜/现在就能打九五折/五千个太多了
+opt: 价格还没定好/订得多可以便宜/现在就能打九五折/五千个太多了
 ans: B
 tr: Harga barang ini masih bisa turun? — Ini sudah harga terendah; kalau pesan di atas 5.000 kami beri diskon 5 % lagi. Apa maksud si perempuan? | Can the price of this batch come down further? — This is our lowest price, but for 5,000 or more we'll take another 5 % off. What does the woman mean? | สินค้าล็อตนี้ลดราคาได้อีกไหม — นี่ราคาต่ำสุดแล้ว แต่ถ้าสั่งตั้งแต่ 5,000 ชิ้น ลดให้อีก 5% ผู้หญิงหมายความว่าอะไร | Lô hàng này còn giảm giá được không? — Đây là giá thấp nhất rồi, nhưng đặt từ 5.000 chiếc trở lên thì giảm thêm 5%. Ý người nữ là gì?
 
@@ -88,7 +88,7 @@ tr: Dinas minggu depan sudah siap? — Tiket pesawat dan hotel sudah dipesan, ti
 say: 男：这次的广告效果怎么样？/女：不太理想，看的人不少，可是买的人不多。/问：女的觉得广告怎么样？
 opt: 效果很好/看的人少/买的人少/花钱太多
 ans: C
-tr: Bagaimana hasil iklan kali ini? — Kurang memuaskan; banyak yang melihat tapi sedikit yang membeli. Bagaimana menurut si perempuan iklan itu? | How did this ad campaign do? — Not great; plenty of people saw it but few bought. What does the woman think of the ad? | โฆษณาครั้งนี้ได้ผลไหม — ไม่ค่อยดี คนเห็นเยอะแต่ซื้อน้อย ผู้หญิงคิดว่าโฆษณาเป็นอย่างไร | Đợt quảng cáo này hiệu quả thế nào? — Không tốt lắm, người xem nhiều mà người mua ít. Người nữ thấy quảng cáo thế nào?
+tr: Bagaimana hasil iklan kali ini? — Kurang memuaskan; banyak yang melihat tapi sedikit yang membeli. Bagaimana iklan itu menurut si perempuan? | How did this ad campaign do? — Not great; plenty of people saw it but few bought. What does the woman think of the ad? | โฆษณาครั้งนี้ได้ผลไหม — ไม่ค่อยดี คนเห็นเยอะแต่ซื้อน้อย ผู้หญิงคิดว่าโฆษณาเป็นอย่างไร | Đợt quảng cáo này hiệu quả thế nào? — Không tốt lắm, người xem nhiều mà người mua ít. Người nữ thấy quảng cáo thế nào?
 
 ## dq2 a15
 say: 女：明天的面试你准备得怎么样了？/男：差不多了，我把公司的情况都查了一遍。/问：男的明天要做什么？
@@ -387,7 +387,7 @@ tr: Cara menulis email bisnis yang baik. Di tempat kerja, email adalah salah sat
 
 ## ins a1
 text: 很多公司在给产品定价时，喜欢用"9"结尾，比如99元、199元。这是因为（1）。虽然199元和200元只差1块钱，但是消费者看到"1"开头的价格，会觉得比"2"开头的便宜很多。/不过，这种方法并不适合所有的产品。（2），它们的价格常常是整数，比如2000元、5000元。因为对这些产品来说，（3）。如果一块很贵的手表卖19999元，顾客反而可能觉得它不够高档。/另外，定价还要考虑竞争对手的价格。（4），顾客就会选择别人的产品；如果太低，（5），会怀疑产品的质量有问题。
-opt: A=比如一些高档的品牌/B=人们看价格时，习惯先看第一个数字/C=顾客也不一定会买/D=如果价格比对手高得太多/E=顾客更看重的是品质和形象/F=很多工厂都在降低成本/G=这样的价格更容易记住
+opt: A=比如一些高档的品牌/B=人们看价格时，习惯先看第一个数字/C=顾客也不一定会买/D=如果价格比对手高得太多/E=顾客更看重的是品质和形象/F=很多工厂都在降低成本/G=这种价格越来越少见
 - （1） = B | (1) | (1) | (1) | (1)
 - （2） = A | (2) | (2) | (2) | (2)
 - （3） = E | (3) | (3) | (3) | (3)
@@ -442,7 +442,7 @@ tr: Tulis karangan ≥80 karakter: bandingkan penjualan ponsel perusahaan tahun 
 ask: 你是一家电脑公司的客服经理，收到了一位顾客的投诉信（见下）。请给这位顾客写一封回信，内容包括：（1）简要概括其投诉的内容；（2）说明公司的态度；（3）提出解决的办法。要求：不少于150字。
 look: email
 head: 发件人：周明/收件人：客服部/主题：投诉
-text: 客服部经理：/您好！我9月15日在你们的网上商店买了一台笔记本电脑。用了四天，屏幕就开始一闪一闪的。9月20日，我把电脑送到你们的维修点，可是工作人员说已经超过了七天无理由退换的时间，只能修理，不能换新的。而且他们的态度很不好，说话很不客气。我对你们的产品和服务都非常失望，希望你们在10月底以前给我一个满意的答复。/周明/9月25日
+text: 客服部经理：/您好！我9月15日在你们的网上商店买了一台笔记本电脑。用了四天，屏幕就开始一闪一闪的。9月23日，我把电脑送到你们的维修点，可是工作人员说已经超过了七天无理由退换的时间，只能修理，不能换新的。而且他们的态度很不好，说话很不客气。我对你们的产品和服务都非常失望，希望你们在10月底以前给我一个满意的答复。/周明/9月25日
 min: 150
 need: 屏幕|电脑/态度/抱歉|道歉|对不起/换|退|修理/联系|电话
 ex: 周明先生：您好！我们收到了您的来信。您在9月15日买的笔记本电脑，用了四天屏幕就出现了问题，送去维修点时，工作人员不但没有给您更换，而且态度很不好。对此，我们向您表示真诚的道歉。公司一直把顾客的满意放在第一位，产品出现质量问题，责任在我们，工作人员的服务态度也是我们管理上的问题，我们已经对他们进行了批评和培训。我们决定为您免费更换一台新的电脑，并且把保修时间延长一年。请您方便的时候给我打电话：010-8888 6666，我们会派人把新电脑送到您家。再次向您表示歉意，谢谢您的理解！客服部经理 王丽
@@ -506,7 +506,7 @@ tr: Kok ulasan toko daring kita makin buruk? — Terutama pengirimannya lambat, 
 
 ## dq2 b9
 say: 男：这次去北京，住的酒店离会场远吗？/女：不远，走路五分钟就到了。/问：酒店离会场怎么样？
-opt: 很远/要坐车/很近/在旁边
+opt: 很远/要坐车/很近/在机场旁边
 ans: C
 allow: 会场
 tr: Kali ini ke Beijing, hotelnya jauh dari tempat acara? — Tidak, jalan kaki lima menit sampai. Bagaimana jarak hotel ke tempat acara? | Is the hotel far from the venue in Beijing? — No, five minutes' walk. How far is the hotel from the venue? | ไปปักกิ่งครั้งนี้โรงแรมไกลที่ประชุมไหม — ไม่ไกล เดินห้านาที โรงแรมห่างที่ประชุมแค่ไหน | Đi Bắc Kinh lần này khách sạn có xa chỗ họp không? — Không xa, đi bộ năm phút. Khách sạn cách chỗ họp bao xa?
@@ -674,7 +674,7 @@ say: 女：明天去工厂参观，几点出发？/男：早上七点半，在�
 opt: 公司/饭店/工厂食堂/车上
 ans: C
 allow: 大巴/食堂/参观
-tr: Besok kunjungan pabrik berangkat jam berapa? — Jam setengah delapan, naik bus di depan kantor. — Makan siang di mana? — Kantin pabrik, jam empat sore kembali. Di mana mereka makan siang? | What time do we leave for the factory visit? — 7:30, coach from the office gate. — Lunch? — In the factory canteen; back at four. Where do they have lunch? | เราออกไปดูโรงงานกี่โมง — เจ็ดโมงครึ่ง ขึ้นรถหน้าบริษัท — แล้วมื้อเที่ยงล่ะ — กินที่โรงอาหารของโรงงาน กลับมาสี่โมงเย็น มื้อเที่ยงกินที่ไหน | Mấy giờ mình đi thăm nhà máy? — Bảy rưỡi, lên xe ở cổng công ty. — Ăn trưa thì sao? — Ăn ở nhà ăn của nhà máy, bốn giờ về. Họ ăn trưa ở đâu?
+tr: Besok kunjungan pabrik berangkat jam berapa? — Jam setengah delapan, naik bus di depan kantor. — Makan siang di mana? — Kantin pabrik, jam empat sore kembali. Di mana mereka makan siang? | What time do we leave for the factory visit tomorrow? — 7:30 in the morning, coach from the office gate. — Lunch? — In the factory canteen; back at four in the afternoon. Where do they have lunch? | พรุ่งนี้ไปดูโรงงานออกกี่โมง — เจ็ดโมงครึ่งตอนเช้า ขึ้นรถหน้าบริษัท — แล้วมื้อเที่ยงล่ะ — กินที่โรงอาหารของโรงงาน กลับมาสี่โมงเย็น มื้อเที่ยงกินที่ไหน | Ngày mai mấy giờ mình đi thăm nhà máy? — Bảy rưỡi sáng, lên xe ở cổng công ty. — Ăn trưa thì sao? — Ăn ở nhà ăn của nhà máy, bốn giờ chiều về. Họ ăn trưa ở đâu?
 
 ## dq4 b14
 say: 男：您好，我想咨询一下贵公司的会员服务。/女：我们有普通会员和高级会员两种。/男：有什么区别？/女：高级会员每年交五百元，买东西都打八折。/问：高级会员有什么好处？
@@ -781,7 +781,7 @@ look: web
 head: 【新品】小米智能电饭煲 4L/￥299　已售3万件
 text: 12种烹饪模式，一键操作/手机APP远程控制，下班路上就能做饭/24小时预约/赠送：量杯、饭勺/30天价格保护：买贵退差价
 ask: 用这个电饭煲，可以：
-opt: 用手机远程做饭/做蛋糕和面包/自动洗碗筷/可以烧热水
+opt: 用手机远程做饭/做蛋糕和面包/自动洗碗筷/自己买菜做菜
 ans: A
 ask: 买了以后如果降价了，顾客可以：
 opt: 退货/退差价/换新的/免费修理
@@ -828,7 +828,7 @@ tr: Jadwal kursus bahasa Mandarin bisnis musim semi 2026. Percakapan bisnis (das
 look: chart
 head: 某公司2025年各季度利润（单位：万元）
 chart: line|单位：万元|利润|第一季度=120|第二季度=180|第三季度=150|第四季度=260
-text: 2025年公司利润全年保持增长，但第三季度因为原料涨价，利润比第二季度有所下降。第四季度由于新产品上市，利润达到了全年最高。
+text: 2025年公司利润总的来说保持增长，但第三季度因为原料涨价，利润比第二季度有所下降。第四季度由于新产品上市，利润达到了全年最高。
 ask: 哪个季度利润最高？
 opt: 第一季度/第二季度/第三季度/第四季度
 ans: D
@@ -842,7 +842,7 @@ ask: 和第一季度相比，第四季度的利润增加了多少？
 opt: 120万元/140万元/260万元/380万元
 ans: B
 allow: 某/各/季度/利润/单位/全年/保持/有所/由于/上市/达到/原料/涨价/相比
-tr: Laba sebuah perusahaan per kuartal tahun 2025 (satuan: sepuluh ribu yuan): kuartal pertama 120, kedua 180, ketiga 150, keempat 260. Sepanjang 2025 laba perusahaan terus tumbuh, tapi pada kuartal ketiga laba turun dibanding kuartal kedua karena harga bahan baku naik. Pada kuartal keempat, berkat peluncuran produk baru, laba mencapai angka tertinggi tahun itu. | A company's profit in each quarter of 2025 (unit: 10,000 yuan): first quarter 120, second 180, third 150, fourth 260. The company's profit kept growing over 2025 as a whole, but in the third quarter it was lower than in the second because raw materials had become dearer. In the fourth quarter, thanks to the launch of a new product, profit reached its highest point of the year. | กำไรรายไตรมาสปี 2025 ของบริษัทแห่งหนึ่ง (หน่วย: หมื่นหยวน) ไตรมาสแรก 120 ไตรมาสสอง 180 ไตรมาสสาม 150 ไตรมาสสี่ 260 ปี 2025 กำไรของบริษัทเติบโตต่อเนื่องทั้งปี แต่ไตรมาสสามกำไรลดลงจากไตรมาสสองเพราะวัตถุดิบขึ้นราคา ไตรมาสสี่ออกสินค้าใหม่ กำไรจึงขึ้นสูงสุดของปี | Lợi nhuận các quý năm 2025 của một công ty (đơn vị: vạn tệ): quý một 120, quý hai 180, quý ba 150, quý bốn 260. Năm 2025, lợi nhuận công ty cả năm giữ đà tăng, nhưng quý ba do nguyên liệu tăng giá nên lợi nhuận giảm so với quý hai. Quý bốn nhờ sản phẩm mới ra thị trường, lợi nhuận đạt mức cao nhất cả năm.
+tr: Laba sebuah perusahaan per kuartal tahun 2025 (satuan: sepuluh ribu yuan): kuartal pertama 120, kedua 180, ketiga 150, keempat 260. Secara keseluruhan laba perusahaan tahun 2025 tumbuh, tapi pada kuartal ketiga laba turun dibanding kuartal kedua karena harga bahan baku naik. Pada kuartal keempat, berkat peluncuran produk baru, laba mencapai angka tertinggi tahun itu. | A company's profit in each quarter of 2025 (unit: 10,000 yuan): first quarter 120, second 180, third 150, fourth 260. The company's profit grew in 2025 on the whole, but in the third quarter it was lower than in the second because raw materials had become dearer. In the fourth quarter, thanks to the launch of a new product, profit reached its highest point of the year. | กำไรรายไตรมาสปี 2025 ของบริษัทแห่งหนึ่ง (หน่วย: หมื่นหยวน) ไตรมาสแรก 120 ไตรมาสสอง 180 ไตรมาสสาม 150 ไตรมาสสี่ 260 ปี 2025 กำไรของบริษัทโดยรวมเติบโตขึ้น แต่ไตรมาสสามกำไรลดลงจากไตรมาสสองเพราะวัตถุดิบขึ้นราคา ไตรมาสสี่ออกสินค้าใหม่ กำไรจึงขึ้นสูงสุดของปี | Lợi nhuận các quý năm 2025 của một công ty (đơn vị: vạn tệ): quý một 120, quý hai 180, quý ba 150, quý bốn 260. Năm 2025, nhìn chung lợi nhuận công ty giữ đà tăng, nhưng quý ba do nguyên liệu tăng giá nên lợi nhuận giảm so với quý hai. Quý bốn nhờ sản phẩm mới ra thị trường, lợi nhuận đạt mức cao nhất cả năm.
 
 ## rq b6
 look: article
@@ -948,7 +948,7 @@ say: 女：王经理今天怎么没来？/男：他去深圳参加一个行业�
 opt: 去深圳开会/出差谈合同/去看客户/回家休假
 ans: A
 allow: 深圳/行业/休假
-tr: Kenapa Manajer Wang tidak datang hari ini? — Dia ke Shenzhen menghadiri konferensi industri, lusa kembali. Ke mana Manajer Wang pergi? | Why isn't Manager Wang in today? — He's at an industry conference in Shenzhen, back the day after tomorrow. What is Manager Wang doing? | ทำไมวันนี้ผู้จัดการหวังไม่มา — ไปประชุมวงการที่เซินเจิ้น มะรืนถึงกลับ ผู้จัดการหวังไปทำอะไร | Sao hôm nay quản lý Vương không đến? — Anh ấy đi dự hội nghị ngành ở Thâm Quyến, ngày kia mới về. Quản lý Vương đang làm gì?
+tr: Kenapa Manajer Wang tidak datang hari ini? — Dia ke Shenzhen menghadiri konferensi industri, lusa kembali. Manajer Wang pergi untuk apa? | Why isn't Manager Wang in today? — He's at an industry conference in Shenzhen, back the day after tomorrow. What has Manager Wang gone to do? | ทำไมวันนี้ผู้จัดการหวังไม่มา — ไปประชุมวงการที่เซินเจิ้น มะรืนถึงกลับ ผู้จัดการหวังไปทำอะไร | Sao hôm nay quản lý Vương không đến? — Anh ấy đi dự hội nghị ngành ở Thâm Quyến, ngày kia mới về. Quản lý Vương đi làm gì?
 
 ## dq2 c4
 say: 男：这个月的销售目标我们完成了吗？/女：还差一点儿，完成了百分之九十五。/问：销售目标完成得怎么样？
@@ -1347,14 +1347,14 @@ tr: Kenapa anak muda suka “pindah kerja”? Bagi banyak anak muda, ganti peker
 
 ## ins c1
 text: 现在，很多公司都开始重视员工的健康。（1），一些公司在办公室里建了健身房，还请了专业的教练。/为什么公司愿意在员工健康上花钱呢？研究发现，（2），工作效率也比较高。而且，健康的员工请病假的次数少，（3）。/不过，也有专家指出，（4）。如果员工每天都要加班到很晚，即使公司里有健身房，他们也没有时间去用。所以，（5），才是对员工健康最好的帮助。
-opt: A=合理安排工作时间，让员工按时下班/B=比如经常运动的员工/C=为了鼓励员工多运动/D=公司的成本也会降低/E=只建健身房是不够的/F=员工的工资也提高了/G=健身房的费用很贵
+opt: A=合理安排工作时间，让员工按时下班/B=经常运动的员工心情更好/C=为了鼓励员工多运动/D=公司的成本也会降低/E=只建健身房是不够的/F=员工只好离开公司/G=健康的员工不用上班
 - （1） = C | (1) | (1) | (1) | (1)
 - （2） = B | (2) | (2) | (2) | (2)
 - （3） = D | (3) | (3) | (3) | (3)
 - （4） = E | (4) | (4) | (4) | (4)
 - （5） = A | (5) | (5) | (5) | (5)
 allow: 重视/建/健身房/专业/教练/愿意/研究/效率/病假/次数/指出/即使/合理/按时/鼓励/成本/降低/费用
-tr: Sekarang banyak perusahaan mulai memperhatikan kesehatan karyawannya. Untuk mendorong karyawan lebih banyak berolahraga, beberapa perusahaan membuat ruang olahraga di kantor dan mengundang pelatih profesional. Kenapa perusahaan mau mengeluarkan uang untuk kesehatan karyawan? Penelitian menemukan bahwa, misalnya, karyawan yang sering berolahraga juga bekerja lebih efisien. Selain itu, karyawan yang sehat jarang izin sakit, sehingga biaya perusahaan juga turun. Tapi ada juga ahli yang mengatakan bahwa hanya membuat ruang olahraga tidak cukup. Kalau setiap hari harus lembur sampai larut, karyawan tidak punya waktu memakainya, walaupun ruangnya ada. Jadi, mengatur jam kerja dengan baik dan membiarkan karyawan pulang tepat waktu itulah bantuan terbaik untuk kesehatan mereka. | Many companies have now begun to take their employees' health seriously. To encourage staff to exercise more, some have built gyms in the office and hired professional coaches. Why are companies willing to spend money on this? Research has found that employees who exercise often, for example, are also more efficient at work. Moreover, healthy employees take less sick leave, so the company's costs come down too. However, some experts point out that building a gym isn't enough. If employees have to work overtime until late every day, they won't have time to use it even if there is one. So arranging working hours sensibly and letting employees leave on time is the best help for their health. | ตอนนี้หลายบริษัทเริ่มให้ความสำคัญกับสุขภาพของพนักงาน เพื่อส่งเสริมให้พนักงานออกกำลังกายมากขึ้น บางบริษัทสร้างห้องฟิตเนสในสำนักงานและจ้างครูฝึกมืออาชีพ ทำไมบริษัทถึงยอมเสียเงินกับสุขภาพของพนักงาน งานวิจัยพบว่าพนักงานที่ออกกำลังกายบ่อย เป็นต้น ทำงานได้มีประสิทธิภาพกว่า อีกทั้งพนักงานที่สุขภาพดีลาป่วยน้อย ต้นทุนของบริษัทก็ลดลงด้วย แต่ก็มีผู้เชี่ยวชาญชี้ว่าแค่สร้างห้องฟิตเนสอย่างเดียวไม่พอ ถ้าพนักงานต้องทำโอทีจนดึกทุกวัน ถึงบริษัทมีห้องฟิตเนสก็ไม่มีเวลาไปใช้ ดังนั้น การจัดเวลาทำงานให้เหมาะสม ให้พนักงานเลิกงานตรงเวลา ต่างหากที่ช่วยสุขภาพพนักงานได้ดีที่สุด | Hiện nay, nhiều công ty bắt đầu coi trọng sức khỏe của nhân viên. Để khuyến khích nhân viên vận động nhiều hơn, một số công ty xây phòng tập ngay trong văn phòng, còn mời huấn luyện viên chuyên nghiệp. Vì sao công ty sẵn sàng chi tiền cho sức khỏe nhân viên? Nghiên cứu phát hiện, ví dụ những nhân viên thường xuyên vận động, hiệu suất làm việc cũng cao hơn. Hơn nữa, nhân viên khỏe mạnh ít nghỉ ốm, chi phí của công ty cũng giảm. Tuy nhiên, cũng có chuyên gia chỉ ra rằng chỉ xây phòng tập là không đủ. Nếu ngày nào nhân viên cũng phải tăng ca đến khuya, thì dù công ty có phòng tập, họ cũng không có thời gian dùng. Vì vậy, sắp xếp giờ làm hợp lý, để nhân viên tan làm đúng giờ mới là sự giúp đỡ tốt nhất cho sức khỏe của họ.
+tr: Sekarang banyak perusahaan mulai memperhatikan kesehatan karyawannya. Untuk mendorong karyawan lebih banyak berolahraga, beberapa perusahaan membuat ruang olahraga di kantor dan mengundang pelatih profesional. Kenapa perusahaan mau mengeluarkan uang untuk kesehatan karyawan? Penelitian menemukan bahwa karyawan yang sering berolahraga suasana hatinya lebih baik dan bekerja lebih efisien. Selain itu, karyawan yang sehat jarang izin sakit, sehingga biaya perusahaan juga turun. Tapi ada juga ahli yang mengatakan bahwa hanya membuat ruang olahraga tidak cukup. Kalau setiap hari harus lembur sampai larut, karyawan tidak punya waktu memakainya, walaupun ruangnya ada. Jadi, mengatur jam kerja dengan baik dan membiarkan karyawan pulang tepat waktu itulah bantuan terbaik untuk kesehatan mereka. | Many companies have now begun to take their employees' health seriously. To encourage staff to exercise more, some have built gyms in the office and hired professional coaches. Why are companies willing to spend money on this? Research has found that employees who exercise often are in better spirits and more efficient at work. Moreover, healthy employees take less sick leave, so the company's costs come down too. However, some experts point out that building a gym isn't enough. If employees have to work overtime until late every day, they won't have time to use it even if there is one. So arranging working hours sensibly and letting employees leave on time is the best help for their health. | ตอนนี้หลายบริษัทเริ่มให้ความสำคัญกับสุขภาพของพนักงาน เพื่อส่งเสริมให้พนักงานออกกำลังกายมากขึ้น บางบริษัทสร้างห้องฟิตเนสในสำนักงานและจ้างครูฝึกมืออาชีพ ทำไมบริษัทถึงยอมเสียเงินกับสุขภาพของพนักงาน งานวิจัยพบว่าพนักงานที่ออกกำลังกายบ่อยอารมณ์ดีกว่า และทำงานได้มีประสิทธิภาพกว่า อีกทั้งพนักงานที่สุขภาพดีลาป่วยน้อย ต้นทุนของบริษัทก็ลดลงด้วย แต่ก็มีผู้เชี่ยวชาญชี้ว่าแค่สร้างห้องฟิตเนสอย่างเดียวไม่พอ ถ้าพนักงานต้องทำโอทีจนดึกทุกวัน ถึงบริษัทมีห้องฟิตเนสก็ไม่มีเวลาไปใช้ ดังนั้น การจัดเวลาทำงานให้เหมาะสม ให้พนักงานเลิกงานตรงเวลา ต่างหากที่ช่วยสุขภาพพนักงานได้ดีที่สุด | Hiện nay, nhiều công ty bắt đầu coi trọng sức khỏe của nhân viên. Để khuyến khích nhân viên vận động nhiều hơn, một số công ty xây phòng tập ngay trong văn phòng, còn mời huấn luyện viên chuyên nghiệp. Vì sao công ty sẵn sàng chi tiền cho sức khỏe nhân viên? Nghiên cứu phát hiện, những nhân viên thường xuyên vận động có tâm trạng tốt hơn, hiệu suất làm việc cũng cao hơn. Hơn nữa, nhân viên khỏe mạnh ít nghỉ ốm, chi phí của công ty cũng giảm. Tuy nhiên, cũng có chuyên gia chỉ ra rằng chỉ xây phòng tập là không đủ. Nếu ngày nào nhân viên cũng phải tăng ca đến khuya, thì dù công ty có phòng tập, họ cũng không có thời gian dùng. Vì vậy, sắp xếp giờ làm hợp lý, để nhân viên tan làm đúng giờ mới là sự giúp đỡ tốt nhất cho sức khỏe của họ.
 
 ## ins c2
 text: 中国人做生意很重视"关系"。（1），往往要先成为朋友，然后才谈生意。/在和中国客户第一次见面时，（2），大家会先聊聊家庭、爱好或者旅游，互相了解。如果对方请你吃饭，最好不要拒绝，（3）。/另外，中国人谈判时一般比较含蓄，不太喜欢直接说"不"。（4），可能意思就是不同意。所以，（5），要注意对方的语气和态度。
@@ -1376,7 +1376,7 @@ opt: A=金融大厦：位于市中心，周围有很多银行和大公司。每�
 - 哪里的租金最贵？ = A | Sewa termahal di mana? | Where is the rent highest? | ที่ไหนค่าเช่าแพงที่สุด | Nơi nào tiền thuê cao nhất?
 - 刚成立的公司想先免费用几个月，应该选哪里？ = B | Perusahaan baru ingin gratis beberapa bulan dulu, pilih yang mana? | A new firm wanting some months rent-free: which? | บริษัทเปิดใหม่อยากได้เดือนที่ไม่ต้องจ่ายค่าเช่า ควรเลือกที่ไหน | Công ty mới mở muốn được miễn vài tháng tiền thuê thì chọn nơi nào?
 allow: 租/写字楼/查看/金融/大厦/位于/周围/平米/租金/地下/停车场/科技园/创业/中心/较/免/成立/港湾/商务楼/会议中心/提供/绿地/办公园/阳台/户外/节省/成本/接待/空气
-tr: Memilih kantor sewaan: Gedung Keuangan (pusat kota, 180 yuan/m²/bulan, parkir bawah tanah), Pusat Startup Taman Teknologi (jauh, 60 yuan/m², tiga bulan pertama gratis), Gedung Bisnis Ganghwan (dekat bandara, pusat rapat, layanan penerjemah dan sekretaris), Taman Kantor Hijau (dekat taman dan sungai, balkon luas). | Choosing an office: Finance Tower (centre, 180 yuan/m²/month, underground parking), Tech Park Start-up Centre (out of town, 60 yuan/m², first three months free), Harbour Business Building (near the airport, conference centre, interpreting and secretarial services), Green Office Park (park and river, big balconies). | เลือกสำนักงาน: ตึกจินหรง (ใจกลางเมือง 180 หยวน/ตร.ม./เดือน มีที่จอดรถใต้ดิน) ศูนย์สตาร์ตอัปในเขตเทคโนโลยี (นอกเมือง 60 หยวน/ตร.ม. ฟรีสามเดือนแรก) ตึกธุรกิจไห่กั่ง (ใกล้สนามบิน มีศูนย์ประชุม ล่ามและเลขานุการ) สวนสำนักงานสีเขียว (มีสวนและแม่น้ำ ระเบียงใหญ่) | Chọn văn phòng: Tòa nhà Tài Chính (trung tâm, 180 tệ/m²/tháng, có hầm để xe), Trung tâm khởi nghiệp khu công nghệ (ngoại ô, 60 tệ/m², miễn phí ba tháng đầu), Tòa thương mại Hải Cảng (gần sân bay, có trung tâm hội nghị, dịch vụ phiên dịch và thư ký), Khu văn phòng Xanh (công viên và sông, ban công rộng).
+tr: Memilih kantor sewaan: Gedung Keuangan (pusat kota, 180 yuan/m²/bulan, parkir bawah tanah), Pusat Startup Taman Teknologi (jauh, 60 yuan/m², tiga bulan pertama gratis), Gedung Bisnis Gangwan (dekat bandara, pusat rapat, layanan penerjemah dan sekretaris), Taman Kantor Hijau (dekat taman dan sungai, balkon luas). | Choosing an office: Finance Tower (centre, 180 yuan/m²/month, underground parking), Tech Park Start-up Centre (out of town, 60 yuan/m², first three months free), Harbour Business Building (near the airport, conference centre, interpreting and secretarial services), Green Office Park (park and river, big balconies). | เลือกสำนักงาน: ตึกจินหรง (ใจกลางเมือง 180 หยวน/ตร.ม./เดือน มีที่จอดรถใต้ดิน) ศูนย์สตาร์ตอัปในเขตเทคโนโลยี (นอกเมือง 60 หยวน/ตร.ม. ฟรีสามเดือนแรก) ตึกธุรกิจไห่กั่ง (ใกล้สนามบิน มีศูนย์ประชุม ล่ามและเลขานุการ) สวนสำนักงานสีเขียว (มีสวนและแม่น้ำ ระเบียงใหญ่) | Chọn văn phòng: Tòa nhà Tài Chính (trung tâm, 180 tệ/m²/tháng, có hầm để xe), Trung tâm khởi nghiệp khu công nghệ (ngoại ô, 60 tệ/m², miễn phí ba tháng đầu), Tòa thương mại Hải Cảng (gần sân bay, có trung tâm hội nghị, dịch vụ phiên dịch và thư ký), Khu văn phòng Xanh (công viên và sông, ban công rộng).
 
 ## mt c2
 ask: 请确定哪个句子和哪段文字有关系。

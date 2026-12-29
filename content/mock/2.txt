@@ -45,7 +45,7 @@ img: A=man-running B=airplane C=watch D=taxi E=teacup-without-handle F=red-apple
 - 女：你想喝点儿什么？/男：给我一杯红茶吧。 = E | Mau minum apa? — Secangkir teh hitam saja. | What would you like to drink? — A cup of black tea, please. | รับเครื่องดื่มอะไรดีคะ — ขอชาดำแก้วหนึ่งครับ | Anh muốn uống gì ạ? — Cho tôi một cốc hồng trà.
 
 ## pic a2
-img: A=telephone-receiver B=books C=bed D=pill E=dog F=sun
+img: A=telephone-receiver B=books C=hotel D=pill E=dog F=sun
 - 男：你怎么还不睡觉？/女：我在看书，一会儿就睡。 = B | Kok belum tidur? — Aku sedang baca, sebentar lagi tidur. | Why aren't you asleep yet? — I'm reading; I'll sleep in a bit. | ทำไมยังไม่นอน — อ่านหนังสืออยู่ เดี๋ยวก็นอนแล้ว | Sao bạn còn chưa ngủ? — Tôi đang đọc sách, lát nữa ngủ.
 - 女：喂，你现在在哪儿？/男：我在路上，十分钟后到。 = A | Halo, sekarang kamu di mana? — Di jalan, sepuluh menit lagi sampai. | Hello, where are you now? — On my way, there in ten minutes. | ฮัลโหล ตอนนี้อยู่ไหนแล้ว — กำลังไป อีกสิบนาทีถึง | Alô, bạn đang ở đâu? — Tôi đang trên đường, mười phút nữa đến.
 - 男：你头疼好了吗？/女：好一点儿了，我吃了药。 = D | Sakit kepalamu sudah baikan? — Sedikit lebih baik, aku sudah minum obat. | Is your headache better? — A bit better; I took some medicine. | หายปวดหัวหรือยัง — ดีขึ้นหน่อยแล้ว ฉันกินยาแล้ว | Bạn đỡ đau đầu chưa? — Đỡ một chút rồi, tôi uống thuốc rồi.
@@ -311,7 +311,7 @@ img: A=glass-of-milk B=hotel C=cat D=red-apple E=airplane F=t-shirt
 - 我家的猫喜欢在椅子上睡觉。 = C | Kucingku suka tidur di atas kursi. | Our cat likes sleeping on the chair. | แมวบ้านเราชอบนอนบนเก้าอี้ | Con mèo nhà tôi thích ngủ trên ghế.
 
 ## gap b1
-opt: A=一起/B=非常/C=可能/D=开始/E=知道/F=别
+opt: A=高兴/B=非常/C=可能/D=开始/E=知道/F=别
 - 你（ ）他住在哪儿吗？ = E | Kamu tahu dia tinggal di mana? | Do you know where he lives? | คุณรู้ไหมว่าเขาอยู่ที่ไหน | Bạn có biết anh ấy sống ở đâu không?
 - 明天（ ）会下雨。 = C | Besok mungkin hujan. | It might rain tomorrow. | พรุ่งนี้ฝนอาจจะตก | Ngày mai có thể mưa.
 - 这个电影（ ）好看。 = B | Film ini sangat bagus. | This film is really good. | หนังเรื่องนี้สนุกมาก | Bộ phim này hay lắm.
@@ -370,7 +370,7 @@ ans: B
 tr: Kamarku tidak besar tapi nyaman. Di sebelah kanan pintu ada meja; tiap hari aku membaca di sana. | My room isn't big but it's comfortable. There's a desk to the right of the door where I read every day. | ห้องฉันไม่ใหญ่แต่อยู่สบาย ทางขวาของประตูมีโต๊ะ ฉันอ่านหนังสือตรงนั้นทุกวัน | Phòng tôi không to nhưng rất thoải mái. Bên phải cửa có một cái bàn, ngày nào tôi cũng đọc sách ở đó.
 
 ## gapw b1
-opt: A=着/B=了/C=对/D=到/E=就/F=最
+opt: A=着/B=了/C=对/D=到/E=比/F=最
 - 他手里拿（ ）一本书。 = A | Dia memegang sebuah buku. | He's holding a book. | เขาถือหนังสืออยู่เล่มหนึ่ง | Anh ấy đang cầm một quyển sách.
 - 我昨天买（ ）一本书。 = B | Kemarin aku membeli sebuah buku. | I bought a book yesterday. | เมื่อวานฉันซื้อหนังสือเล่มหนึ่ง | Hôm qua tôi mua một quyển sách.
 - 运动（ ）身体很好。 = C | Olahraga baik untuk tubuh. | Exercise is good for your health. | การออกกำลังกายดีต่อสุขภาพ | Vận động tốt cho sức khỏe.
@@ -400,7 +400,7 @@ tr: Anak-anak sedang main basket di luar. | The children are playing basketball 
 
 ## pq c3
 say: 我的车坏了，今天坐公交车。
-img: A=automobile B=airplane C=bicycle
+img: A=bus B=airplane C=high-speed-train
 ans: A
 tr: Mobilku rusak, hari ini naik bus. | My car's broken down, so I'm taking the bus today. | รถฉันเสีย วันนี้เลยนั่งรถเมล์ | Xe tôi hỏng rồi nên hôm nay tôi đi xe buýt.
 
@@ -560,11 +560,11 @@ ans: B
 tr: Tiap pagi aku bangun jam setengah tujuh, lalu lari, pulang lari sarapan, jam delapan ke sekolah. Sebelum sarapan dia melakukan apa? | I get up at half past six, go for a run, have breakfast when I'm back and go to school at eight. What does the speaker do before breakfast? | ฉันตื่นหกโมงครึ่ง ไปวิ่ง กลับมากินข้าวเช้า แล้วไปโรงเรียนแปดโมง ก่อนกินข้าวเช้าผู้พูดทำอะไร | Tôi dậy lúc sáu rưỡi, đi chạy bộ, về ăn sáng rồi tám giờ đến trường. Trước bữa sáng người nói làm gì?
 
 ## gapw c1
-opt: A=就/B=再/C=也/D=最/E=都/F=没
-- 你明天（ ）来吧。 = B | Datang lagi besok saja. | Come again tomorrow. | พรุ่งนี้มาอีกนะ | Ngày mai lại đến nhé.
+opt: A=就/B=再/C=也/D=比/E=都/F=没
+- 今天太晚了，你明天（ ）来吧。 = B | Hari ini sudah terlalu malam, besok saja datangnya. | It's too late today. Come tomorrow instead. | วันนี้ดึกเกินไปแล้ว พรุ่งนี้ค่อยมานะ | Hôm nay muộn quá rồi, mai hãy đến nhé.
 - 我喜欢喝茶，我妈妈（ ）喜欢。 = C | Aku suka minum teh, ibuku juga suka. | I like tea, and so does my mum. | ฉันชอบดื่มชา แม่ฉันก็ชอบ | Tôi thích uống trà, mẹ tôi cũng vậy.
 - 我们班的同学（ ）去了。 = E | Teman sekelas kami semua pergi. | Everyone in our class went. | คนในห้องเราไปกันทุกคน | Cả lớp tôi đều đi.
-- 我吃了饭（ ）去学校。 = A | Habis makan aku langsung ke sekolah. | I'll go to school right after eating. | กินเสร็จแล้วฉันจะไปโรงเรียนเลย | Ăn xong tôi đến trường ngay.
+- 我每天六点（ ）起床了。 = A | Setiap hari jam enam aku sudah bangun. | I'm already up at six every day. | ฉันตื่นตั้งแต่หกโมงเช้าทุกวัน | Ngày nào tôi cũng dậy từ sáu giờ.
 - 我昨天（ ）去学校。 = F | Kemarin aku tidak ke sekolah. | I didn't go to school yesterday. | เมื่อวานฉันไม่ได้ไปโรงเรียน | Hôm qua tôi không đến trường.
 
 ## py c1
@@ -685,7 +685,7 @@ ans: B
 tr: Sabtu ini kamu ada waktu? — Pagi ada kelas, sore ada waktu. Kapan si perempuan ada waktu? | Are you free this Saturday? — I have class in the morning, but the afternoon's free. When is the woman free? | วันเสาร์นี้ว่างไหม — ตอนเช้ามีเรียน แต่ตอนบ่ายว่าง ผู้หญิงว่างเมื่อไร | Thứ Bảy này bạn rảnh không? — Buổi sáng tôi có lớp, buổi chiều thì rảnh. Khi nào người nữ rảnh?
 
 ## picr d1
-img: A=birthday-cake B=person-in-bed C=man-swimming D=hot-beverage E=shopping-cart F=bus
+img: A=birthday-cake B=person-in-bed C=man-swimming D=teacup-without-handle E=shopping-cart F=bus
 - 今天是妈妈的生日，我们一起吃饭。 = A | Hari ini ulang tahun ibu, kami makan bersama. | It's mum's birthday; we're eating together. | วันนี้วันเกิดแม่ เรากินข้าวด้วยกัน | Hôm nay sinh nhật mẹ, cả nhà ăn cơm cùng nhau.
 - 他病了，在床上休息。 = B | Dia sakit, beristirahat di tempat tidur. | He's ill and resting in bed. | เขาไม่สบาย นอนพักอยู่บนเตียง | Anh ấy ốm, đang nằm nghỉ trên giường.
 - 我哥哥很喜欢游泳。 = C | Kakakku sangat suka berenang. | My brother loves swimming. | พี่ชายฉันชอบว่ายน้ำมาก | Anh trai tôi rất thích bơi.
@@ -701,7 +701,7 @@ opt: A=从/B=得/C=件/D=开始/E=因为/F=已经
 - 我（ ）明天开始学开车。 = A | Mulai besok aku belajar menyetir. | I'm starting driving lessons from tomorrow. | ตั้งแต่พรุ่งนี้ฉันจะเริ่มเรียนขับรถ | Từ ngày mai tôi bắt đầu học lái xe.
 
 ## pair d1
-opt: A=没关系。/B=我坐出租车来的。/C=他去医院了。/D=好啊，我也想去。/E=三十五块。/F=我在学校门口等你。
+opt: A=没关系。/B=我坐出租车来的。/C=他去医院了。/D=好啊，我也想去。/E=三十五块。/F=是我爸爸买的。
 - 对不起，我来晚了。 = A | Maaf, aku terlambat. | Sorry I'm late. | ขอโทษที่มาสาย | Xin lỗi, tôi đến muộn.
 - 你是怎么来的？ = B | Kamu datang naik apa? | How did you get here? | คุณมาอย่างไร | Bạn đến bằng gì?
 - 王老师今天怎么没来？ = C | Kenapa hari ini Guru Wang tidak datang? | Why isn't Teacher Wang here today? | ทำไมวันนี้ครูหวังไม่มา | Sao hôm nay thầy Vương không đến?
@@ -752,10 +752,10 @@ ans: A
 tr: Masakan rumah makan ini enak dan tidak mahal, jadi tiap siang banyak orang makan di sini. | This restaurant's food is tasty and cheap, so it's busy every lunchtime. | อาหารร้านนี้อร่อยและถูก ทุกเที่ยงคนเลยเยอะมาก | Đồ ăn nhà hàng này vừa ngon vừa rẻ, nên trưa nào cũng đông.
 
 ## gapw d1
-opt: A=过/B=着/C=在/D=得/E=了/F=吧
-- 我去（ ）中国。 = A | Aku pernah ke Tiongkok. | I've been to China. | ฉันเคยไปจีน | Tôi từng đến Trung Quốc rồi.
+opt: A=过/B=着/C=在/D=得/E=了/F=吗
+- 我没去（ ）中国。 = A | Aku belum pernah ke Tiongkok. | I've never been to China. | ฉันไม่เคยไปจีน | Tôi chưa từng đến Trung Quốc.
 - 门开（ ），请进。 = B | Pintunya terbuka, silakan masuk. | The door's open; come in. | ประตูเปิดอยู่ เข้ามาสิ | Cửa đang mở, mời vào.
-- 我们一起去吧，好（ ）？ = F | Kita pergi bersama, ya? | Let's go together, OK? | เราไปด้วยกันนะ ดีไหม | Chúng ta đi cùng nhau nhé, được không?
+- 我们一起去，好（ ）？ = F | Kita pergi bersama, ya? | Let's go together, OK? | เราไปด้วยกันนะ ดีไหม | Chúng ta đi cùng nhau nhé, được không?
 - 他（ ）看电视，别叫他。 = C | Dia sedang nonton TV, jangan panggil. | He's watching TV; don't call him. | เขากำลังดูทีวี อย่าเรียกเขา | Anh ấy đang xem tivi, đừng gọi anh ấy.
 - 我买（ ）两本书。 = E | Aku membeli dua buku. | I bought two books. | ฉันซื้อหนังสือสองเล่ม | Tôi mua hai quyển sách.
 
@@ -799,7 +799,7 @@ ans: A
 tr: Mereka sedang main basket. | They're playing basketball. | พวกเขากำลังเล่นบาส | Họ đang chơi bóng rổ.
 
 ## pic e1
-img: A=dog B=luggage C=man-teacher D=cat E=mobile-phone F=hot-beverage
+img: A=dog B=luggage C=man-teacher D=cat E=mobile-phone F=teacup-without-handle
 - 男：你明天去哪儿旅游？/女：去上海，东西都准备好了。 = B | Besok kamu wisata ke mana? — Ke Shanghai, barang sudah siap. | Where are you travelling tomorrow? — Shanghai; I'm all packed. | พรุ่งนี้คุณจะไปเที่ยวไหน — เซี่ยงไฮ้ เตรียมของเสร็จหมดแล้ว | Ngày mai bạn đi du lịch ở đâu? — Thượng Hải, tôi chuẩn bị xong đồ rồi.
 - 女：你家的狗叫什么名字？/男：叫小黑。 = A | Anjingmu namanya siapa? — Xiao Hei. | What's your dog called? — Xiao Hei. | หมาคุณชื่ออะไร — ชื่อเสี่ยวเฮย | Chó của bạn tên gì? — Tiểu Hắc.
 - 男：那个人是谁？/女：是我们的汉语老师。 = C | Orang itu siapa? — Guru Mandarin kami. | Who's that? — Our Chinese teacher. | คนนั้นใคร — ครูสอนภาษาจีนของเรา | Kia là ai? — Thầy cô dạy tiếng Trung của chúng tôi.
@@ -951,12 +951,12 @@ ans: C
 tr: Rumahku dekat kantor, jalan kaki hanya sepuluh menit, jadi tiap hari aku jalan kaki ke kantor. | I live ten minutes' walk from work, so I walk every day. | บ้านฉันอยู่ห่างที่ทำงานเดินสิบนาที ฉันเลยเดินไปทุกวัน | Nhà tôi cách chỗ làm mười phút đi bộ, nên ngày nào tôi cũng đi bộ.
 
 ## gapw e1
-opt: A=很/B=太/C=真/D=非常/E=一点儿/F=有点儿
-- 这件衣服（ ）大了，我不买。 = B | Baju ini terlalu besar, aku tidak beli. | This is too big; I won't buy it. | อันนี้ใหญ่ไป ฉันไม่ซื้อแล้ว | Cái này to quá, tôi không mua nữa.
+opt: A=别/B=太/C=真/D=过/E=一点儿/F=有点儿
+- 这件衣服不（ ）大，我能穿。 = B | Baju ini tidak terlalu besar, aku bisa memakainya. | This isn't too big; I can wear it. | เสื้อตัวนี้ไม่ใหญ่เกินไป ฉันใส่ได้ | Cái áo này không to quá, tôi mặc được.
 - 今天（ ）冷，你多穿点儿。 = F | Hari ini agak dingin, pakai baju lebih. | It's a bit cold today; wear more. | วันนี้หนาวนิดหน่อย ใส่เสื้อเพิ่มหน่อยนะ | Hôm nay hơi lạnh, bạn mặc thêm vào.
 - 你（ ）漂亮！ = C | Kamu cantik sekali! | You look lovely! | คุณสวยมาก | Bạn đẹp quá!
 - 请说慢（ ）。 = E | Tolong bicara lebih pelan. | Please speak a little more slowly. | ช่วยพูดช้าลงหน่อย | Bạn nói chậm một chút nhé.
-- 我（ ）喜欢这个电影，看了三次。 = D | Aku sangat suka film ini, sudah tiga kali nonton. | I love this film; I've seen it three times. | ฉันชอบหนังเรื่องนี้มาก ดูมาสามรอบแล้ว | Tôi rất thích bộ phim này, đã xem ba lần rồi.
+- 这个电影很好看，我看（ ）三次。 = D | Film ini bagus, aku sudah menontonnya tiga kali. | This film is great; I've seen it three times. | หนังเรื่องนี้สนุกมาก ฉันเคยดูสามรอบแล้ว | Bộ phim này rất hay, tôi đã xem ba lần rồi.
 
 ## py e1
 - 我{想|xiǎng}喝水。 | Aku mau minum air. | I'd like some water. | ฉันอยากดื่มน้ำ | Tôi muốn uống nước.

@@ -82,8 +82,12 @@ class HanReader {
     '抽空': 'chōukòng', '散架': 'sǎnjià', '猜中': 'cāizhòng', '好动': 'hàodòng', '佣金': 'yòngjīn', '模板': 'múbǎn', '月供': 'yuègōng',
     '〇': 'líng', '订货量': 'dìnghuòliàng', '订单量': 'dìngdānliàng', '词汇量': 'cíhuìliàng', '工作量': 'gōngzuòliàng', '定量': 'dìngliàng',
     '发电量': 'fādiànliàng', '电量': 'diànliàng', '访问量': 'fǎngwènliàng', '成交量': 'chéngjiāoliàng', '订量': 'dìngliàng',
-    '阅读量': 'yuèdúliàng', '浏览量': 'liúlǎnliàng', '关注量': 'guānzhùliàng', '批量': 'pīliàng', '大批量': 'dà pīliàng', '音量': 'yīnliàng', '量身': 'liàngshēn',
+    '阅读量': 'yuèdúliàng', '浏览量': 'liúlǎnliàng', '关注量': 'guānzhùliàng', '批量': 'pīliàng', '大批量': 'dà pīliàng', '音量': 'yīnliàng', '量身': 'liángshēn',
     '受事': 'shòushì', '疑问': 'yíwèn', '程度': 'chéngdù', '方位': 'fāngwèi',
+    // 为 = become, be: wéi; 中 = be hit: zhòng; 种 = plant: zhòng; 倒 = fall: dǎo
+    '提升为': 'tíshēng wéi', '晋升为': 'jìnshēng wéi', '定位为': 'dìngwèi wéi', '调整为': 'tiáozhěng wéi', '设为': 'shè wéi', '中了病毒': 'zhòng le bìngdú',
+    '主要种': 'zhǔyào zhòng', '适宜种': 'shìyí zhòng', '适合种': 'shìhé zhòng', '照顾好': 'zhàogù hǎo', '病倒': 'bìngdǎo', '着装': 'zhuózhuāng', '出一期': 'chū yì qī',
+    '市长': 'shìzhǎng', '油漆还没干': 'yóuqī hái méi gān', '地带': 'dìdài', '得体': 'détǐ', '提出了': 'tíchū le',
   };
 
   /// characters of business Chinese that no word of the list holds, as BCT's own sentences read them

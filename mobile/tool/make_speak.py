@@ -53,7 +53,8 @@ READINGS = {'长高': 'zhǎng gāo', '长大': 'zhǎngdà', '我得想': 'wǒ d�
             '睡着了': 'shuìzháo le', '干干净净': 'gāngānjìngjìng', '跌倒': 'diēdǎo', '待人真诚': 'dàirén zhēnchéng', '运动量': 'yùndòngliàng',
             '量力而行': 'liànglì ér xíng', '零散': 'língsǎn', '万卷': 'wàn juàn', '调解': 'tiáojiě', '正盛': 'zhèng shèng',
             '污渍': 'wūzì', '骆驼': 'luòtuo', '樱花': 'yīnghuā', '从猿': 'cóng yuán', '印尼': 'Yìnní',
-            '袋': 'dài'}
+            '袋': 'dài', '你得早': 'nǐ děi zǎo', '适当地点点头': 'shìdàng de diǎndiǎn tóu', '放个假': 'fàng gè jià',
+            '一遍一遍地': 'yí biàn yí biàn de'}
 # one character read by the words around it, without joining those words into one piece (the dictation shows pieces)
 AROUND = [(re.compile('(?:也|还是)(得)(?:管|边)'), 'děi')]
 COUNTS = set('一二三四五六七八九十百千两几这那哪每多')  # before a measure word
@@ -289,11 +290,14 @@ def build(vocab):
         if d.get('z') and d['l'] <= 6:
             by_z.setdefault(d['z'], wid(d))
     qtr = {}
-    with open(os.path.join(SRC, 'questions.tsv'), encoding='utf8') as f:
-        for line in f:
-            p = line.rstrip('\n').split('\t')
-            if len(p) == 5:
-                qtr[p[0]] = dict(zip(['id', 'en', 'th', 'vi'], p[1:]))
+    # questions.tsv = the questions; meanings.tsv = the sentences to repeat that are no word's example, the pictures'
+    # model sentences and stories
+    for tsv in ('questions.tsv', 'meanings.tsv'):
+        with open(os.path.join(SRC, tsv), encoding='utf8') as f:
+            for line in f:
+                p = line.rstrip('\n').split('\t')
+                if len(p) == 5:
+                    qtr[p[0]] = dict(zip(['id', 'en', 'th', 'vi'], p[1:]))
     levels, problems = [], []
     for li, name in enumerate(FILES, start=1):
         src = read_bank(os.path.join(SRC, name))
@@ -310,6 +314,10 @@ def build(vocab):
                     # (HSK 4–6, 看图说话): picture(s) | a model | keywords
                     img, zh, kw = [x.strip() for x in raw.split('|')]
                     it = {'img': img, 'zh': zh, 'py': rd.pinyin(zh), 'kw': kw.split()}
+                    if zh in qtr:
+                        it['tr'] = qtr[zh]
+                    else:
+                        problems.append(f'{name}: no translation for {zh}')
                     if k == 'g' and len(img.split()) not in (3, 4):
                         problems.append(f'{name} g: {zh[:12]}… needs three or four pictures')
                     lv[k].append(it)
@@ -329,6 +337,11 @@ def build(vocab):
                     it = {'zh': raw, 'py': rd.pinyin(raw)}
                     if k == 's':
                         it['kw'] = rd.keywords(raw, lo, hi)
+                    if k == 'r':
+                        if raw in qtr:
+                            it['tr'] = qtr[raw]
+                        else:
+                            problems.append(f'{name}: no translation for {raw}')
                 lv[k].append(it)
                 hard = [w for w, s, l in rd.cut(it['zh']) if s and l > TOP[li] and len(w) > 1 and w not in EXEMPT]
                 if hard:

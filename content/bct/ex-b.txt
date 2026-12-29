@@ -107,7 +107,7 @@
 理赔 | 保险公司已经同意理赔。 | Perusahaan asuransi sudah setuju membayar klaim. | The insurance company has agreed to pay the claim. | บริษัทประกันตกลงจ่ายสินไหมแล้ว | Công ty bảo hiểm đã đồng ý bồi thường.
 担保 | 这笔贷款需要有人担保。 | Pinjaman ini perlu penjamin. | This loan needs a guarantor. | เงินกู้ก้อนนี้ต้องมีผู้ค้ำประกัน | Khoản vay này cần có người bảo lãnh.
 通货膨胀 | 通货膨胀让物价上涨。 | Inflasi membuat harga-harga naik. | Inflation makes prices rise. | เงินเฟ้อทำให้ราคาสินค้าสูงขึ้น | Lạm phát khiến giá cả tăng.
-增长 | 今年的销量增长了两成。 | Penjualan tahun ini naik dua puluh persen. | Sales grew by twenty percent this year. | ยอดขายปีนี้เพิ่มขึ้นสองสิบเปอร์เซ็นต์ | Doanh số năm nay tăng hai mươi phần trăm.
+增长 | 今年的销量增长了两成。 | Penjualan tahun ini naik dua puluh persen. | Sales grew by twenty percent this year. | ยอดขายปีนี้เพิ่มขึ้นยี่สิบเปอร์เซ็นต์ | Doanh số năm nay tăng hai mươi phần trăm.
 下降 | 订单数量有所下降。 | Jumlah pesanan agak menurun. | The number of orders has fallen somewhat. | จำนวนออเดอร์ลดลงเล็กน้อย | Số lượng đơn hàng đã giảm phần nào.
 同比 | 本月销售额同比增长百分之十。 | Penjualan bulan ini naik sepuluh persen dibanding tahun lalu. | This month's sales rose ten percent year on year. | ยอดขายเดือนนี้เพิ่มขึ้นสิบเปอร์เซ็นต์เทียบกับปีก่อน | Doanh thu tháng này tăng 10% so với cùng kỳ.
 季度 | 第三季度的业绩很好。 | Kinerja kuartal ketiga sangat baik. | The third quarter's results were very good. | ผลงานไตรมาสที่สามดีมาก | Kết quả quý ba rất tốt.
@@ -156,7 +156,7 @@
 解除 | 他们要求解除合同。 | Mereka meminta pembatalan kontrak. | They asked to rescind the contract. | พวกเขาขอยกเลิกสัญญา | Họ yêu cầu hủy bỏ hợp đồng.
 修改 | 请把第三条修改一下。 | Tolong ubah pasal ketiga. | Please amend clause three. | กรุณาแก้ไขข้อที่สาม | Xin sửa lại điều ba.
 授权 | 经理授权我签这份文件。 | Manajer memberi saya wewenang menandatangani dokumen ini. | The manager authorized me to sign this document. | ผู้จัดการมอบอำนาจให้ผมเซ็นเอกสารนี้ | Giám đốc ủy quyền cho tôi ký tài liệu này.
-专利 | 这项技术已经申请了专利。 | Teknologi ini sudah dipatenkan. | A patent has been applied for on this technology. | เทคโนโลยีนี้ยื่นขอสิทธิบัตรแล้ว | Công nghệ này đã đăng ký bằng sáng chế.
+专利 | 这项技术已经申请了专利。 | Paten untuk teknologi ini sudah diajukan. | A patent has been applied for on this technology. | เทคโนโลยีนี้ยื่นขอสิทธิบัตรแล้ว | Công nghệ này đã nộp đơn xin cấp bằng sáng chế.
 商标 | 我们要注册这个商标。 | Kami akan mendaftarkan merek dagang ini. | We are going to register this trademark. | เราจะจดทะเบียนเครื่องหมายการค้านี้ | Chúng tôi sẽ đăng ký nhãn hiệu này.
 知识产权 | 公司非常重视知识产权。 | Perusahaan sangat menghargai hak kekayaan intelektual. | The company takes intellectual property very seriously. | บริษัทให้ความสำคัญกับทรัพย์สินทางปัญญามาก | Công ty rất coi trọng sở hữu trí tuệ.
 法律 | 做生意要遵守法律。 | Berbisnis harus mematuhi hukum. | Doing business means obeying the law. | การทำธุรกิจต้องปฏิบัติตามกฎหมาย | Làm ăn phải tuân thủ pháp luật.
@@ -404,7 +404,7 @@
 价值链 | 我们要提升价值链的位置。 | Kita harus naik posisi dalam rantai nilai. | We must move up the value chain. | เราต้องยกระดับตำแหน่งในห่วงโซ่คุณค่า | Chúng ta phải nâng vị trí trong chuỗi giá trị.
 龙头企业 | 他们是行业的龙头企业。 | Mereka adalah perusahaan pemimpin industri. | They are the leading enterprise in the industry. | พวกเขาเป็นบริษัทชั้นนำของอุตสาหกรรม | Họ là doanh nghiệp đầu ngành.
 垄断 | 一家公司垄断了市场。 | Satu perusahaan memonopoli pasar. | One company monopolizes the market. | บริษัทเดียวผูกขาดตลาด | Một công ty độc quyền thị trường.
-寡头 | 这个行业被几个寡头控制。 | Industri ini dikuasai beberapa oligopoli. | This industry is controlled by a few oligopolists. | อุตสาหกรรมนี้ถูกผู้ผูกขาดไม่กี่รายควบคุม | Ngành này do vài tập đoàn độc quyền nhóm chi phối.
+寡头 | 这个行业被几个寡头控制。 | Industri ini dikuasai beberapa oligopolis. | This industry is controlled by a few oligopolists. | อุตสาหกรรมนี้ถูกผู้ผูกขาดไม่กี่รายควบคุม | Ngành này do vài tập đoàn độc quyền nhóm chi phối.
 同行 | 同行们都在降价。 | Rekan seprofesi semuanya menurunkan harga. | Others in the trade are all cutting prices. | คนในวงการเดียวกันต่างลดราคา | Các đồng nghiệp trong ngành đều đang giảm giá.
 竞争对手 | 我们要了解竞争对手的价格。 | Kita perlu tahu harga para pesaing. | We need to know our competitors' prices. | เราต้องรู้ราคาของคู่แข่ง | Chúng ta cần biết giá của đối thủ cạnh tranh.
 合作伙伴 | 他们是我们长期的合作伙伴。 | Mereka adalah mitra jangka panjang kami. | They are our long-term business partners. | พวกเขาเป็นพันธมิตรระยะยาวของเรา | Họ là đối tác lâu dài của chúng tôi.
@@ -516,7 +516,7 @@
 担保人 | 贷款需要一位担保人。 | Pinjaman ini memerlukan seorang penjamin. | The loan needs a guarantor. | เงินกู้ต้องมีผู้ค้ำประกันหนึ่งคน | Khoản vay cần một người bảo lãnh.
 投资者 | 投资者对公司很有信心。 | Para investor sangat percaya pada perusahaan. | Investors have great confidence in the company. | นักลงทุนมีความเชื่อมั่นในบริษัทมาก | Nhà đầu tư rất tin tưởng công ty.
 风险投资 | 这家公司拿到了风险投资。 | Perusahaan ini mendapat modal ventura. | This company has received venture capital. | บริษัทนี้ได้รับเงินลงทุนร่วมเสี่ยง | Công ty này đã nhận được vốn đầu tư mạo hiểm.
-天使投资 | 他们的第一笔钱来自天使投资。 | Dana pertama mereka berasal dari investor malaikat. | Their first money came from angel investment. | เงินก้อนแรกของพวกเขามาจากนักลงทุนเอวิเอล | Khoản tiền đầu tiên của họ đến từ vốn đầu tư thiên thần.
+天使投资 | 他们的第一笔钱来自天使投资。 | Dana pertama mereka berasal dari investasi malaikat. | Their first money came from angel investment. | เงินก้อนแรกของพวกเขามาจากนักลงทุนเทวดา | Khoản tiền đầu tiên của họ đến từ vốn đầu tư thiên thần.
 私募 | 他在一家私募公司工作。 | Dia bekerja di perusahaan ekuitas swasta. | He works at a private equity firm. | เขาทำงานที่บริษัทไพรเวทอิควิตี้ | Anh ấy làm ở một công ty đầu tư tư nhân.
 股市 | 最近股市波动很大。 | Belakangan ini pasar saham sangat bergejolak. | The stock market has been very volatile recently. | ช่วงนี้ตลาดหุ้นผันผวนมาก | Gần đây thị trường chứng khoán biến động mạnh.
 证券 | 他在证券公司上班。 | Dia bekerja di perusahaan sekuritas. | He works at a securities firm. | เขาทำงานที่บริษัทหลักทรัพย์ | Anh ấy làm việc ở công ty chứng khoán.
@@ -675,14 +675,14 @@
 调解 | 我们先请第三方调解。 | Kita minta pihak ketiga memediasi dulu. | Let's ask a third party to mediate first. | เราให้บุคคลที่สามไกล่เกลี่ยก่อน | Chúng ta nhờ bên thứ ba hòa giải trước.
 诉讼 | 他们决定提起诉讼。 | Mereka memutuskan mengajukan gugatan. | They decided to file a lawsuit. | พวกเขาตัดสินใจฟ้องร้อง | Họ quyết định khởi kiện.
 起诉 | 客户起诉了这家公司。 | Pelanggan menggugat perusahaan ini. | The customer sued this company. | ลูกค้าฟ้องบริษัทนี้ | Khách hàng đã kiện công ty này.
-被告 | 被告否认了所有指控。 | Terdakwa menyangkal semua tuduhan. | The defendant denied all the charges. | จำเลยปฏิเสธข้อกล่าวหาทั้งหมด | Bị đơn phủ nhận mọi cáo buộc.
+被告 | 被告否认了所有指控。 | Tergugat menyangkal semua tuduhan. | The defendant denied all the charges. | จำเลยปฏิเสธข้อกล่าวหาทั้งหมด | Bị đơn phủ nhận mọi cáo buộc.
 原告 | 原告要求赔偿五十万。 | Penggugat menuntut ganti rugi lima ratus ribu. | The plaintiff demands five hundred thousand in compensation. | โจทก์เรียกร้องค่าชดเชยห้าแสน | Nguyên đơn yêu cầu bồi thường năm trăm nghìn.
 法院 | 案子已经交给法院了。 | Kasus sudah diserahkan ke pengadilan. | The case has been handed to the court. | คดีส่งให้ศาลแล้ว | Vụ án đã được giao cho tòa án.
 判决 | 法院作出了判决。 | Pengadilan menjatuhkan putusan. | The court handed down a judgment. | ศาลมีคำพิพากษา | Tòa án đã ra phán quyết.
 裁决 | 仲裁庭的裁决是最终的。 | Putusan majelis arbitrase bersifat final. | The tribunal's award is final. | คำชี้ขาดของคณะอนุญาโตตุลาการถือเป็นที่สุด | Phán quyết của hội đồng trọng tài là chung thẩm.
 执行 | 合同必须严格执行。 | Kontrak harus dilaksanakan dengan ketat. | The contract must be strictly carried out. | สัญญาต้องปฏิบัติตามอย่างเคร่งครัด | Hợp đồng phải được thực hiện nghiêm túc.
 证据 | 我们有足够的证据。 | Kami punya bukti yang cukup. | We have enough evidence. | เรามีหลักฐานเพียงพอ | Chúng tôi có đủ bằng chứng.
-公证 | 这份文件需要公证。 | Dokumen ini perlu dinotariskan. | This document needs to be notarized. | เอกสารฉบับนี้ต้องรับรองโดยโนตารี | Tài liệu này cần công chứng.
+公证 | 这份文件需要公证。 | Dokumen ini perlu disahkan notaris. | This document needs to be notarized. | เอกสารฉบับนี้ต้องรับรองโดยโนตารี | Tài liệu này cần công chứng.
 法规 | 公司要遵守相关法规。 | Perusahaan harus mematuhi peraturan terkait. | The company must comply with the relevant laws and regulations. | บริษัทต้องปฏิบัติตามกฎหมายและข้อบังคับที่เกี่ยวข้อง | Công ty phải tuân thủ các pháp luật quy định liên quan.
 条例 | 新条例下个月实施。 | Peraturan baru dilaksanakan bulan depan. | The new regulations are implemented next month. | ข้อบังคับใหม่จะบังคับใช้เดือนหน้า | Điều lệ mới sẽ thi hành từ tháng sau.
 合法 | 这样做是合法的。 | Melakukan ini sah menurut hukum. | Doing it this way is legal. | ทำแบบนี้ถูกกฎหมาย | Làm như vậy là hợp pháp.
@@ -1136,7 +1136,7 @@
 成分 | 请看一下产品的成分。 | Silakan lihat komposisi produknya. | Please look at the product's ingredients. | กรุณาดูส่วนประกอบของสินค้า | Xin xem thành phần của sản phẩm.
 生产日期 | 请注意包装上的生产日期。 | Perhatikan tanggal produksi di kemasan. | Please note the production date on the packaging. | กรุณาดูวันที่ผลิตบนบรรจุภัณฑ์ | Xin chú ý ngày sản xuất trên bao bì.
 日用品 | 这家店卖各种日用品。 | Toko ini menjual berbagai kebutuhan sehari-hari. | This shop sells all kinds of daily necessities. | ร้านนี้ขายของใช้ประจำวันหลายอย่าง | Cửa hàng này bán đủ đồ dùng hằng ngày.
-快消品 | 快消品的利润比较薄。 | Margin barang konsumsi cepat saji tipis. | Fast-moving goods have thin margins. | สินค้าอุปโภคบริโภคหมุนเร็วมีกำไรน้อย | Hàng tiêu dùng nhanh có lợi nhuận mỏng.
+快消品 | 快消品的利润比较薄。 | Margin barang konsumsi cepat habis cukup tipis. | Fast-moving goods have thin margins. | สินค้าอุปโภคบริโภคหมุนเร็วมีกำไรน้อย | Hàng tiêu dùng nhanh có lợi nhuận mỏng.
 化妆品 | 这个品牌的化妆品很受欢迎。 | Kosmetik merek ini sangat digemari. | This brand's cosmetics are very popular. | เครื่องสำอางแบรนด์นี้ได้รับความนิยมมาก | Mỹ phẩm của thương hiệu này rất được ưa chuộng.
 护肤品 | 冬天要多用护肤品。 | Di musim dingin lebih sering pakai produk perawatan kulit. | In winter use more skincare products. | หน้าหนาวควรใช้ผลิตภัณฑ์บำรุงผิวให้มากขึ้น | Mùa đông nên dùng nhiều sản phẩm chăm sóc da.
 服装 | 他在一家服装公司工作。 | Dia bekerja di perusahaan pakaian. | He works at a clothing company. | เขาทำงานที่บริษัทเสื้อผ้า | Anh ấy làm ở một công ty may mặc.
@@ -1174,7 +1174,7 @@
 提案 | 你的提案很有意思。 | Usulanmu sangat menarik. | Your proposal is very interesting. | ข้อเสนอของคุณน่าสนใจมาก | Đề xuất của bạn rất thú vị.
 反馈 | 请给我一些反馈。 | Mohon beri saya sedikit masukan. | Please give me some feedback. | กรุณาให้ข้อเสนอแนะผมหน่อย | Xin cho tôi một chút phản hồi.
 函复 | 请尽快函复我们。 | Mohon segera balas surat kami. | Please reply to us by letter as soon as possible. | กรุณาตอบหนังสือเราโดยเร็ว | Xin sớm hồi đáp bằng thư cho chúng tôi.
-敬启 | 王经理敬启。 | Kepada Yth. Manajer Wang. | To Manager Wang, respectfully. | เรียนผู้จัดการหวัง | Kính gửi Giám đốc Vương.
+敬启 | 人事部敬启。 | Hormat kami, Bagian Personalia. | Respectfully, the HR Department. | ด้วยความเคารพ ฝ่ายบุคคล | Phòng Nhân sự kính báo.
 尊敬的 | 尊敬的客户，感谢您的支持。 | Yang terhormat pelanggan, terima kasih atas dukungan Anda. | Dear customer, thank you for your support. | ลูกค้าที่เคารพ ขอบคุณสำหรับการสนับสนุน | Kính gửi quý khách hàng, cảm ơn sự ủng hộ của quý vị.
 此致 | 此致，敬礼。 | Demikian, hormat saya. | With regards, respectfully yours. | ขอแสดงความนับถือ | Trân trọng kính chào.
 敬礼 | 此致敬礼。 | Dengan hormat. | Respectfully yours. | ขอแสดงความนับถือ | Xin kính chào.
@@ -1575,7 +1575,7 @@
 左右 | 价格在一百元左右。 | Harganya sekitar seratus yuan. | The price is around one hundred yuan. | ราคาอยู่ประมาณหนึ่งร้อยหยวน | Giá khoảng một trăm tệ.
 将近 | 公司有将近一千名员工。 | Perusahaan punya hampir seribu karyawan. | The company has nearly a thousand employees. | บริษัทมีพนักงานเกือบหนึ่งพันคน | Công ty có gần một nghìn nhân viên.
 至少 | 我们至少需要三天时间。 | Kami butuh setidaknya tiga hari. | We need at least three days. | เราต้องการเวลาอย่างน้อยสามวัน | Chúng tôi cần ít nhất ba ngày.
-至多 | 这批货至多能装五吨。 | Barang ini paling banyak bisa memuat lima ton. | This batch can hold five tons at most. | สินค้าล็อตนี้บรรทุกได้มากที่สุดห้าตัน | Lô hàng này tối đa chứa được năm tấn.
+至多 | 这辆货车至多能装五吨。 | Truk ini paling banyak bisa memuat lima ton. | This truck can carry five tons at most. | รถบรรทุกคันนี้บรรทุกได้มากที่สุดห้าตัน | Xe tải này chở được nhiều nhất năm tấn.
 仅 | 仅限公司员工使用。 | Hanya untuk karyawan perusahaan. | For company staff use only. | ใช้ได้เฉพาะพนักงานบริษัท | Chỉ dành cho nhân viên công ty sử dụng.
 仅仅 | 仅仅一年，销量就翻了一番。 | Hanya dalam setahun, penjualan sudah berlipat dua. | In just one year, sales doubled. | เพียงปีเดียว ยอดขายก็เพิ่มเป็นสองเท่า | Chỉ trong một năm, doanh số đã tăng gấp đôi.
 共计 | 费用共计五千元。 | Biaya totalnya lima ribu yuan. | The costs add up to five thousand yuan. | ค่าใช้จ่ายรวมทั้งสิ้นห้าพันหยวน | Chi phí tổng cộng năm nghìn tệ.
@@ -1637,7 +1637,7 @@
 比重 | 出口在收入中的比重很大。 | Proporsi ekspor dalam pendapatan sangat besar. | Exports account for a large proportion of income. | การส่งออกมีสัดส่วนในรายได้สูง | Xuất khẩu chiếm tỷ trọng lớn trong doanh thu.
 占比 | 线上销售的占比在上升。 | Porsi penjualan online sedang naik. | The share of online sales is rising. | สัดส่วนการขายออนไลน์กำลังเพิ่มขึ้น | Tỷ trọng bán hàng trực tuyến đang tăng.
 成 | 今年增长了两成。 | Tahun ini naik dua puluh persen. | It grew by two tenths this year. | ปีนี้เติบโตสองส่วนในสิบ | Năm nay tăng hai phần mười.
-倍 | 产量增加了三倍。 | Output naik tiga kali lipat. | Output increased threefold. | ผลผลิตเพิ่มขึ้นสามเท่า | Sản lượng tăng gấp ba.
+倍 | 产量增加了三倍。 | Output bertambah tiga kali lipatnya, menjadi empat kali semula. | Output grew by three times, to four times what it was. | ผลผลิตเพิ่มขึ้นอีกสามเท่า เป็นสี่เท่าของเดิม | Sản lượng tăng thêm ba lần, gấp bốn lần ban đầu.
 翻番 | 销售额一年翻番。 | Omzet penjualan berlipat ganda dalam setahun. | Sales doubled in a year. | ยอดขายเพิ่มเป็นสองเท่าในหนึ่งปี | Doanh thu tăng gấp đôi trong một năm.
 上升 | 房价继续上升。 | Harga rumah terus naik. | House prices continue to rise. | ราคาบ้านสูงขึ้นต่อเนื่อง | Giá nhà tiếp tục tăng.
 攀升 | 成本不断攀升。 | Biaya terus merangkak naik. | Costs keep climbing. | ต้นทุนไต่ระดับสูงขึ้นเรื่อย ๆ | Chi phí liên tục leo thang.
@@ -1737,7 +1737,7 @@
 电动车 | 电动车越来越受欢迎。 | Kendaraan listrik makin populer. | Electric vehicles are getting more and more popular. | รถไฟฟ้าได้รับความนิยมมากขึ้นเรื่อย ๆ | Xe điện ngày càng được ưa chuộng.
 充电桩 | 停车场里有充电桩。 | Di tempat parkir ada stasiun pengisian daya. | There are charging piles in the car park. | ในที่จอดรถมีเครื่องชาร์จ | Trong bãi đỗ xe có trụ sạc.
 续航 | 这辆车的续航有四百公里。 | Jarak tempuh mobil ini empat ratus kilometer. | This car has a range of four hundred kilometers. | รถคันนี้วิ่งได้สี่ร้อยกิโลเมตรต่อการชาร์จ | Quãng đường chạy của xe này là bốn trăm cây số.
-零部件 | 汽车有上万个零部件。 | Mobil punya puluhan ribu komponen. | A car has tens of thousands of components. | รถยนต์มีชิ้นส่วนนับหมื่นชิ้น | Một chiếc ô tô có hàng vạn linh kiện.
+零部件 | 汽车有上万个零部件。 | Mobil punya lebih dari sepuluh ribu komponen. | A car has more than ten thousand components. | รถยนต์มีชิ้นส่วนนับหมื่นชิ้น | Một chiếc ô tô có hơn mười nghìn linh kiện.
 轮胎 | 轮胎需要换新的了。 | Ban perlu diganti baru. | The tires need replacing. | ยางรถต้องเปลี่ยนใหม่แล้ว | Lốp xe cần thay mới.
 刹车 | 刹车有问题，要修。 | Remnya bermasalah, harus diperbaiki. | There's a problem with the brakes and they need fixing. | เบรกมีปัญหา ต้องซ่อม | Phanh có vấn đề, phải sửa.
 方向盘 | 请握紧方向盘。 | Pegang kemudi dengan erat. | Please grip the steering wheel firmly. | กรุณาจับพวงมาลัยให้แน่น | Xin nắm chặt vô lăng.
@@ -2294,7 +2294,7 @@
 海洋 | 海洋污染越来越严重。 | Pencemaran laut makin parah. | Ocean pollution is getting worse. | มลพิษทางทะเลรุนแรงขึ้นเรื่อย ๆ | Ô nhiễm đại dương ngày càng nghiêm trọng.
 海岸 | 公司在海岸边建了仓库。 | Perusahaan membangun gudang di pesisir. | The company built a warehouse on the coast. | บริษัทสร้างโกดังริมชายฝั่ง | Công ty xây kho ở ven bờ biển.
 海峡 | 船要经过马六甲海峡。 | Kapal harus melewati Selat Malaka. | Ships must pass through the Strait of Malacca. | เรือต้องผ่านช่องแคบมะละกา | Tàu phải đi qua eo biển Malacca.
-岛屿 | 印尼有上万个岛屿。 | Indonesia punya puluhan ribu pulau. | Indonesia has over ten thousand islands. | อินโดนีเซียมีเกาะนับหมื่นเกาะ | Indonesia có hàng vạn hòn đảo.
+岛屿 | 印尼有上万个岛屿。 | Indonesia punya lebih dari sepuluh ribu pulau. | Indonesia has over ten thousand islands. | อินโดนีเซียมีเกาะนับหมื่นเกาะ | Indonesia có hơn mười nghìn hòn đảo.
 群岛 | 这是一个美丽的群岛。 | Ini kepulauan yang indah. | This is a beautiful archipelago. | นี่เป็นหมู่เกาะที่สวยงาม | Đây là một quần đảo xinh đẹp.
 半岛 | 这个半岛三面环海。 | Semenanjung ini dikelilingi laut di tiga sisi. | This peninsula is surrounded by sea on three sides. | คาบสมุทรนี้มีทะเลล้อมสามด้าน | Bán đảo này ba mặt giáp biển.
 河流 | 这条河流很长。 | Sungai ini sangat panjang. | This river is very long. | แม่น้ำสายนี้ยาวมาก | Dòng sông này rất dài.
@@ -2826,7 +2826,7 @@
 直译 | 这句话不能直译。 | Kalimat ini tidak boleh diterjemahkan harfiah. | This sentence cannot be translated literally. | ประโยคนี้แปลตรงตัวไม่ได้ | Câu này không thể dịch sát từng chữ.
 意译 | 这里要用意译。 | Di sini harus memakai terjemahan bebas. | Free translation should be used here. | ตรงนี้ต้องแปลเอาความ | Ở đây phải dịch thoát ý.
 校译 | 经理亲自校译了这份合同。 | Manajer sendiri merevisi terjemahan kontrak ini. | The manager personally revised the translation of this contract. | ผู้จัดการตรวจแก้คำแปลสัญญานี้ด้วยตนเอง | Giám đốc đích thân hiệu đính bản dịch hợp đồng này.
-同传 | 会议有同传翻译。 | Rapat ini ada penerjemah simultan. | The meeting has simultaneous interpreting. | การประชุมมีล่ามแปลพร้อมกัน | Cuộc họp có phiên dịch đồng thời.
+同传 | 会议有同传翻译。 | Rapat ini dilengkapi penerjemahan simultan. | The meeting has simultaneous interpreting. | การประชุมมีล่ามแปลพร้อมกัน | Cuộc họp có phiên dịch đồng thời.
 交传 | 今天的会议用交传。 | Rapat hari ini memakai penerjemahan konsekutif. | Today's meeting uses consecutive interpreting. | การประชุมวันนี้ใช้ล่ามแปลสลับ | Cuộc họp hôm nay dùng phiên dịch nối tiếp.
 陪同翻译 | 我们请了一位陪同翻译。 | Kami mengundang seorang penerjemah pendamping. | We hired an escort interpreter. | เราจ้างล่ามประกบหนึ่งคน | Chúng tôi đã thuê một phiên dịch đi cùng.
 品牌推广 | 公司在做品牌推广。 | Perusahaan sedang mempromosikan merek. | The company is doing brand promotion. | บริษัทกำลังทำการโปรโมตแบรนด์ | Công ty đang quảng bá thương hiệu.
@@ -2921,7 +2921,7 @@
 保险公司 | 保险公司会赔偿损失。 | Perusahaan asuransi akan mengganti kerugian. | The insurance company will compensate the loss. | บริษัทประกันภัยจะชดใช้ความเสียหาย | Công ty bảo hiểm sẽ bồi thường tổn thất.
 保险费 | 保险费每年交一次。 | Premi asuransi dibayar setahun sekali. | The insurance premium is paid once a year. | เบี้ยประกันจ่ายปีละครั้ง | Phí bảo hiểm đóng mỗi năm một lần.
 赔付 | 保险公司已经赔付了。 | Perusahaan asuransi sudah membayar klaim. | The insurance company has already paid out. | บริษัทประกันจ่ายค่าสินไหมแล้ว | Công ty bảo hiểm đã chi trả bồi thường.
-免赔额 | 这份保险的免赔额是一千元。 | Franchise asuransi ini seribu yuan. | The deductible of this insurance is a thousand yuan. | ค่าเสียหายส่วนแรกของประกันนี้คือหนึ่งพันหยวน | Mức miễn thường của bảo hiểm này là một nghìn tệ.
+免赔额 | 这份保险的免赔额是一千元。 | Risiko sendiri asuransi ini seribu yuan. | The deductible of this insurance is a thousand yuan. | ค่าเสียหายส่วนแรกของประกันนี้คือหนึ่งพันหยวน | Mức miễn thường của bảo hiểm này là một nghìn tệ.
 理赔金 | 理赔金已经到账了。 | Dana klaim sudah masuk ke rekening. | The claim payment has arrived in the account. | เงินสินไหมเข้าบัญชีแล้ว | Tiền bồi thường đã về tài khoản.
 定损 | 保险公司派人来定损。 | Perusahaan asuransi mengirim orang menaksir kerugian. | The insurance company sent someone to assess the loss. | บริษัทประกันส่งคนมาประเมินความเสียหาย | Công ty bảo hiểm cử người đến giám định tổn thất.
 现场勘查 | 警察到现场勘查。 | Polisi datang melakukan pemeriksaan di lokasi. | The police came to carry out an on-site survey. | ตำรวจมาตรวจที่เกิดเหตุ | Cảnh sát đến hiện trường khám nghiệm.
@@ -3076,7 +3076,7 @@
 未成年人 | 未成年人不能喝酒。 | Anak di bawah umur tidak boleh minum alkohol. | Minors may not drink alcohol. | ผู้เยาว์ห้ามดื่มสุรา | Người chưa thành niên không được uống rượu.
 人士 | 业内人士认为价格会下降。 | Orang dalam industri menilai harga akan turun. | Industry insiders believe prices will fall. | ผู้ที่อยู่ในวงการเชื่อว่าราคาจะลดลง | Giới trong ngành cho rằng giá sẽ giảm.
 人员 | 工作人员会帮助您。 | Staf akan membantu Anda. | The staff will help you. | เจ้าหน้าที่จะช่วยเหลือคุณ | Nhân viên sẽ giúp ngài.
-人群 | 商场里有很多人群。 | Di mal ada banyak kerumunan orang. | There are crowds of people in the mall. | ในห้างมีผู้คนหนาแน่น | Trong trung tâm thương mại có rất đông người.
+人群 | 商场里人群很多。 | Di mal ada banyak kerumunan orang. | There are crowds of people in the mall. | ในห้างมีผู้คนหนาแน่น | Trong trung tâm thương mại có rất đông người.
 群体 | 这个群体的消费能力很强。 | Kelompok ini punya daya beli kuat. | This group has strong spending power. | กลุ่มนี้มีกำลังซื้อสูง | Nhóm này có sức tiêu dùng mạnh.
 阶层 | 不同阶层的需求不一样。 | Kebutuhan tiap lapisan masyarakat berbeda. | Different social strata have different needs. | ความต้องการของแต่ละชนชั้นไม่เหมือนกัน | Nhu cầu của các tầng lớp khác nhau không giống nhau.
 地位 | 他在公司的地位很高。 | Posisinya di perusahaan sangat tinggi. | His status in the company is very high. | เขามีสถานะสูงในบริษัท | Địa vị của anh ấy trong công ty rất cao.
@@ -3111,7 +3111,7 @@
 绝大多数 | 绝大多数客户很满意。 | Sebagian besar pelanggan sangat puas. | The vast majority of customers are satisfied. | ลูกค้าส่วนใหญ่มากพอใจ | Tuyệt đại đa số khách hàng rất hài lòng.
 部分 | 这只是其中一部分。 | Ini hanya sebagian darinya. | This is just one part of it. | นี่เป็นเพียงส่วนหนึ่งของมัน | Đây chỉ là một phần trong đó.
 成员 | 团队成员都很努力。 | Semua anggota tim sangat rajin. | All team members work very hard. | สมาชิกทีมทุกคนขยันมาก | Các thành viên trong nhóm đều rất chăm chỉ.
-成员国 | 东盟有十个成员国。 | ASEAN punya sepuluh negara anggota. | ASEAN has ten member states. | อาเซียนมีประเทศสมาชิกสิบประเทศ | ASEAN có mười nước thành viên.
+成员国 | 东盟有十一个成员国。 | ASEAN punya sebelas negara anggota. | ASEAN has eleven member states. | อาเซียนมีประเทศสมาชิกสิบเอ็ดประเทศ | ASEAN có mười một nước thành viên.
 会员国 | 会员国要遵守这个规定。 | Negara anggota harus menaati aturan ini. | Member countries must abide by this rule. | ประเทศสมาชิกต้องปฏิบัติตามกฎนี้ | Các nước hội viên phải tuân thủ quy định này.
 代表团 | 代表团明天到达。 | Delegasi tiba besok. | The delegation arrives tomorrow. | คณะผู้แทนจะมาถึงพรุ่งนี้ | Đoàn đại biểu ngày mai đến.
 考察团 | 考察团参观了几家工厂。 | Rombongan peninjau mengunjungi beberapa pabrik. | The inspection delegation visited several factories. | คณะดูงานเยี่ยมชมโรงงานหลายแห่ง | Đoàn khảo sát đã tham quan vài nhà máy.
@@ -3338,7 +3338,7 @@
 可观收入 | 这份工作能带来可观收入。 | Pekerjaan ini bisa menghasilkan pendapatan besar. | This job can bring considerable income. | งานนี้ทำรายได้ได้อย่างงาม | Công việc này có thể mang lại thu nhập đáng kể.
 可持续 | 我们要走可持续发展的路。 | Kita harus menempuh jalan pembangunan berkelanjutan. | We must follow a path of sustainable development. | เราต้องเดินตามเส้นทางการพัฒนาที่ยั่งยืน | Chúng ta phải đi con đường phát triển bền vững.
 公里 | 工厂离港口五十公里。 | Pabrik berjarak lima puluh kilometer dari pelabuhan. | The factory is fifty kilometers from the port. | โรงงานอยู่ห่างจากท่าเรือห้าสิบกิโลเมตร | Nhà máy cách cảng năm mươi ki-lô-mét.
-公顷 | 这块地有二十公顷。 | Lahan ini seluas dua puluh hektare. | This plot is twenty hectares. | ที่ดินผืนนี้มีสองร้อยไร่โดยประมาณ ยี่สิบเฮกตาร์ | Mảnh đất này rộng hai mươi héc-ta.
+公顷 | 这块地有二十公顷。 | Lahan ini seluas dua puluh hektare. | This plot is twenty hectares. | ที่ดินผืนนี้มีพื้นที่ยี่สิบเฮกตาร์ | Mảnh đất này rộng hai mươi héc-ta.
 平方米 | 办公室有两百平方米。 | Kantor seluas dua ratus meter persegi. | The office is two hundred square meters. | สำนักงานมีพื้นที่สองร้อยตารางเมตร | Văn phòng rộng hai trăm mét vuông.
 立方米 | 仓库的容积是五千立方米。 | Volume gudang lima ribu meter kubik. | The warehouse has a volume of five thousand cubic meters. | โกดังมีความจุห้าพันลูกบาศก์เมตร | Dung tích của kho là năm nghìn mét khối.
 升 | 这辆车每百公里用八升油。 | Mobil ini memakai delapan liter per seratus kilometer. | This car uses eight liters per hundred kilometers. | รถคันนี้ใช้น้ำมันแปดลิตรต่อร้อยกิโลเมตร | Chiếc xe này tốn tám lít xăng cho một trăm cây số.
@@ -3366,7 +3366,7 @@
 条 | 这条路很长。 | Jalan ini sangat panjang. | This road is very long. | ถนนสายนี้ยาวมาก | Con đường này rất dài.
 根 | 他拿了一根绳子。 | Dia mengambil seutas tali. | He picked up a piece of rope. | เขาหยิบเชือกมาหนึ่งเส้น | Anh ấy cầm một sợi dây.
 趟 | 我去北京跑了一趟。 | Saya pergi ke Beijing satu kali. | I made a trip to Beijing. | ผมไปปักกิ่งมาหนึ่งเที่ยว | Tôi đã đi Bắc Kinh một chuyến.
-番 | 他解释了一番。 | Dia menjelaskan sebentar. | He gave an explanation. | เขาอธิบายไปพักหนึ่ง | Anh ấy đã giải thích một hồi.
+番 | 他解释了一番。 | Dia memberi penjelasan panjang lebar. | He gave an explanation. | เขาอธิบายไปพักหนึ่ง | Anh ấy đã giải thích một hồi.
 项 | 这项工作很重要。 | Pekerjaan ini penting. | This item of work is important. | งานชิ้นนี้สำคัญมาก | Công việc này rất quan trọng.
 宗 | 这是一宗大交易。 | Ini sebuah transaksi besar. | This is a big deal. | นี่เป็นดีลใหญ่หนึ่งรายการ | Đây là một giao dịch lớn.
 名 | 这次有三名员工获奖。 | Kali ini tiga karyawan mendapat penghargaan. | Three employees won awards this time. | ครั้งนี้มีพนักงานสามคนได้รับรางวัล | Lần này có ba nhân viên được khen thưởng.
@@ -3385,7 +3385,7 @@
 兆 | 这个国家的经济总量超过一兆美元。 | Ekonomi negara ini melebihi satu triliun dolar. | This country's economy exceeds one trillion dollars. | เศรษฐกิจของประเทศนี้เกินหนึ่งล้านล้านดอลลาร์ | Quy mô kinh tế nước này vượt một nghìn tỷ đô la.
 千万 | 这笔订单价值一千万。 | Pesanan ini bernilai sepuluh juta. | This order is worth ten million. | ออเดอร์นี้มีมูลค่าสิบล้าน | Đơn hàng này trị giá mười triệu.
 百万 | 他的年薪是一百万。 | Gaji tahunannya satu juta. | His annual salary is a million. | เงินเดือนต่อปีของเขาหนึ่งล้าน | Lương năm của anh ấy là một triệu.
-十亿 | 项目总投资十亿美元。 | Total investasi proyek sepuluh miliar dolar. | The total investment in the project is one billion dollars. | เงินลงทุนรวมของโครงการหนึ่งพันล้านดอลลาร์ | Tổng đầu tư của dự án là một tỷ đô la.
+十亿 | 项目总投资十亿美元。 | Total investasi proyek satu miliar dolar AS. | The total investment in the project is one billion dollars. | เงินลงทุนรวมของโครงการหนึ่งพันล้านดอลลาร์ | Tổng đầu tư của dự án là một tỷ đô la.
 万亿 | 这个市场规模达到了万亿。 | Skala pasar ini mencapai triliunan. | The scale of this market has reached trillions. | ขนาดตลาดนี้ถึงระดับล้านล้าน | Quy mô thị trường này đã đạt hàng nghìn tỷ.
 几万 | 这批货值几万元。 | Barang ini bernilai puluhan ribu yuan. | This batch of goods is worth tens of thousands of yuan. | สินค้าล็อตนี้มีมูลค่าหลายหมื่นหยวน | Lô hàng này trị giá vài vạn tệ.
 数百 | 展会吸引了数百家企业。 | Pameran menarik ratusan perusahaan. | The expo attracted several hundred companies. | งานแสดงสินค้าดึงดูดบริษัทหลายร้อยแห่ง | Hội chợ thu hút hàng trăm doanh nghiệp.
@@ -3472,7 +3472,7 @@
 支柱产业 | 旅游是这里的支柱产业。 | Pariwisata adalah industri andalan di sini. | Tourism is the pillar industry here. | การท่องเที่ยวเป็นอุตสาหกรรมหลักที่นี่ | Du lịch là ngành trụ cột ở đây.
 上游 | 我们是上游供应商。 | Kami adalah pemasok hulu. | We are an upstream supplier. | เราเป็นผู้จัดหาต้นน้ำ | Chúng tôi là nhà cung cấp thượng nguồn.
 下游 | 下游客户需求下降了。 | Permintaan pelanggan hilir menurun. | Demand from downstream customers has fallen. | ความต้องการของลูกค้าปลายน้ำลดลง | Nhu cầu của khách hàng hạ nguồn đã giảm.
-中游 | 中游企业利润较低。 | Perusahaan hulu tengah labanya rendah. | Midstream companies have lower profits. | ธุรกิจกลางน้ำมีกำไรค่อนข้างต่ำ | Doanh nghiệp trung nguồn có lợi nhuận thấp.
+中游 | 中游企业利润较低。 | Laba perusahaan di sektor tengah relatif rendah. | Midstream companies have lower profits. | ธุรกิจกลางน้ำมีกำไรค่อนข้างต่ำ | Doanh nghiệp trung nguồn có lợi nhuận thấp.
 终端 | 产品最终到达终端。 | Produk akhirnya sampai ke titik akhir. | The product finally reaches the end point. | สินค้าในที่สุดไปถึงปลายทาง | Sản phẩm cuối cùng đến điểm cuối.
 终端用户 | 终端用户的反馈很重要。 | Umpan balik pengguna akhir sangat penting. | End-user feedback is very important. | ความเห็นของผู้ใช้ปลายทางสำคัญมาก | Phản hồi của người dùng cuối rất quan trọng.
 终端市场 | 终端市场需求很大。 | Permintaan pasar akhir sangat besar. | Demand in the end market is large. | ตลาดปลายทางมีความต้องการสูง | Nhu cầu thị trường cuối rất lớn.
@@ -3886,7 +3886,7 @@
 赶进度 | 大家都在赶进度。 | Semua orang sedang mengejar jadwal. | Everyone is catching up on the schedule. | ทุกคนกำลังเร่งตามกำหนดการ | Mọi người đều đang chạy theo tiến độ.
 抓紧 | 请大家抓紧时间。 | Mohon semuanya memanfaatkan waktu dengan baik. | Please everyone make the most of your time. | ขอให้ทุกคนรีบใช้เวลา | Xin mọi người nắm chặt thời gian.
 抓住 | 要抓住这次机会。 | Harus menangkap kesempatan ini. | We must seize this opportunity. | ต้องคว้าโอกาสครั้งนี้ไว้ | Phải nắm lấy cơ hội lần này.
-把握 | 他很有把握拿下订单。 | Dia yakin bisa mendapatkan pesanan itu. | He is confident of winning the order. | เขามั่นใจว่าจะได้ออเดอร์นี้ | Anh ấy rất có nắm chắc giành được đơn hàng.
+把握 | 我们要把握这个机会。 | Kita harus memanfaatkan kesempatan ini. | We must seize this opportunity. | เราต้องคว้าโอกาสนี้ไว้ | Chúng ta phải nắm bắt cơ hội này.
 掌控 | 他想掌控整个局面。 | Dia ingin menguasai seluruh situasi. | He wants to control the whole situation. | เขาอยากควบคุมสถานการณ์ทั้งหมด | Anh ấy muốn nắm quyền kiểm soát toàn cục.
 主导 | 这家公司主导了市场。 | Perusahaan ini menguasai pasar. | This company dominates the market. | บริษัทนี้ครองตลาด | Công ty này chi phối thị trường.
 主宰 | 他们想主宰这个行业。 | Mereka ingin menguasai industri ini. | They want to dominate this industry. | พวกเขาอยากครอบงำอุตสาหกรรมนี้ | Họ muốn thống trị ngành này.
