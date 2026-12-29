@@ -207,16 +207,18 @@ class _RunScreenState extends State<RunScreen> {
     if (m == null && it != null && r.brk == null && !r.exam) return _live(context, r, it, title, body);
     // the BCT practice's questions: its title and clock on top, the question and its answers fill the rest
     if (m != null && it != null && r.brk == null) {
+      // (a part's opening is a page as wide as the window, with its own margins: no narrow box round it)
+      final opens = !m.shown.contains(it.part);
       return Padding(
         padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 10),
         child: Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: liveWidth(context)),
+            constraints: BoxConstraints(maxWidth: opens ? double.infinity : liveWidth(context)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: opens ? math.max(16.0, (MediaQuery.sizeOf(context).width - 680) / 2) : 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [Capsule(title: title), const SizedBox(height: 12), SkyZone(child: _RunHead(r))],

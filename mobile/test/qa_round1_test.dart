@@ -5,6 +5,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
@@ -12,6 +13,7 @@ import 'package:xueci/app/backup.dart';
 import 'package:xueci/app/chapter_quiz.dart' show LStage;
 import 'package:xueci/app/daily_talk.dart';
 import 'package:xueci/app/grammar.dart' show GItem, gOrderOk;
+import 'package:xueci/app/hskk.dart' show HkMock, HkTask, hkPaper;
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/lesson/marks.dart';
 import 'package:xueci/app/native.dart';
@@ -24,6 +26,7 @@ import 'package:xueci/engine/js.dart';
 import 'package:xueci/engine/learn.dart';
 import 'package:xueci/engine/model.dart';
 import 'package:xueci/ui/glass.dart' show Press;
+import 'package:xueci/ui/hskk.dart' show hkTestMock;
 import 'package:xueci/ui/lesson/stage_flow.dart';
 import 'package:xueci/ui/live.dart' show AutoNext, testHidden;
 import 'package:xueci/ui/shell.dart' show XueCiApp;
@@ -306,6 +309,48 @@ void main() {
     final spk = [for (final s in t.widgetList<Spk>(find.byType(Spk))) if (s.text == '长') s];
     expect(spk, isNotEmpty);
     expect(spk.every((s) => s.pinyin == 'zhǎng'), isTrue);
+    await close(t);
+  });
+
+  // a page that takes its margins from the window, put in a narrow box, left its words a column of a letter or two
+  testWidgets('a tablet lying down: the HSKK pages and a BCT part\'s opening have room for their words (designer D3)', (t) async {
+    const size = Size(1280, 800);
+    List<String> squeezed() => [
+      for (final x in t.renderObjectList<RenderParagraph>(find.byType(RichText)))
+        if (x.text.toPlainText().length > 8 && x.size.width < 110 && x.size.height > 90) x.text.toPlainText(),
+    ];
+    await boot(t);
+    await t.runAsync(() async {
+      await app.loadSpk();
+      await app.ensureBct();
+    });
+    await open(t, size, 1, () => app.startHk(2, mock: true));
+    expect(find.textContaining(app.t.hkStart), findsWidgets);
+    expect(squeezed(), isEmpty, reason: 'the opening');
+    hkTestMock = HkMock(2, [
+      for (final (k, n) in hkPaper(2))
+        for (final x in app.spkBank!.of(2, k).take(n)) HkTask(x)..score = 70,
+    ], 0);
+    addTearDown(() => hkTestMock = null);
+    app.go('exam');
+    await steps(t, 24);
+    app.startHk(2, mock: true);
+    await steps(t, 24);
+    expect(find.text(app.dna.adviceT), findsOneWidget);
+    expect(squeezed(), isEmpty, reason: 'the result');
+    app
+      ..go('home')
+      ..mockBook = 'a'
+      ..mockShort = false
+      ..mockMode = true
+      ..go('quiz');
+    await steps(t, 24);
+    app.runner.mockStart();
+    app.changed();
+    await steps(t, 24);
+    expect(squeezed(), isEmpty, reason: 'the part\'s opening');
+    app.go('home');
+    await steps(t, 24);
     await close(t);
   });
 

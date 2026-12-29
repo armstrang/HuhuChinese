@@ -427,7 +427,9 @@ class _HkRunState extends State<HkRunScreen> {
       bottom: false,
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+          // (the opening and the results keep their own margins, measured on the window: a narrow box round them left
+          // a tablet lying down a column of a few letters)
+          constraints: BoxConstraints(maxWidth: page ? double.infinity : 680),
           child: Column(
             children: [
               if (!page)
