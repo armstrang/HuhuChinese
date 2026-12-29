@@ -461,7 +461,8 @@ def generate(args, talks, vmap):
             old = index.get(name)
             if old and 'ser' not in old and os.path.exists(os.path.join(args.out, name + '.webm')):
                 old['heard'], _ = mk.hear(os.path.join(args.out, name + '.webm'))
-                old['ser'], old['cer'] = round(ser(text, old['heard']), 3), round(cer(text, old['heard']), 3)
+                want = spoken(SAY_AS.get(text, text))
+                old['ser'], old['cer'] = round(ser(want, old['heard']), 3), round(cer(want, old['heard']), 3)
         save_index(args.out, index)
     for name, text, who in todo:
         old = index.get(name)
@@ -470,9 +471,8 @@ def generate(args, talks, vmap):
             continue
         if old and args.verify:
             index[name] = dict(mk.make(name, text, who, args.out), remade=1)
-            done += 1
-            continue
-        index[name] = mk.make(name, text, who, args.out)
+        else:
+            index[name] = mk.make(name, text, who, args.out)
         done += 1
         if done % 20 == 0:
             save_index(args.out, index)

@@ -126,8 +126,11 @@ class _DownloadsState extends State<_Downloads> {
   }
 
   void _answer(bool data) {
-    unawaited(Downloads.I.start(_ask!, data: data));
-    setState(() => _ask = null);
+    final ids = _ask;
+    if (ids == null) return;
+    _ask = null;
+    unawaited(Downloads.I.start(ids, data: data));
+    setState(() {});
   }
 
   Widget _mark(Pal p) => Container(

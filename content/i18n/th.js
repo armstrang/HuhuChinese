@@ -1493,7 +1493,7 @@ Object.assign(I18N.th, {
   lsDictHint: 'พิมพ์พินอิน เช่น ni3 hao3',
   lsMatchOk: r => `ถูก ${r} คู่`,
   lsGapHere: 'ช่องว่าง',
-  lsRec: 'กำลังอัด… แตะอีกครั้งเพื่อหยุด',
+  lsRecording: 'กำลังอัด… แตะอีกครั้งเพื่อหยุด',
   lsGoodLbl: 'ดีมาก',
   lsNotYetLbl: 'ยังไม่ได้ ต้องได้ 80',
   lsAgainHan: 'ฝึกอีกครั้ง',

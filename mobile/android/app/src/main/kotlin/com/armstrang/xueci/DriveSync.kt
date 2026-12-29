@@ -154,6 +154,7 @@ class DriveSync(private val activity: Activity) {
             } catch (e: UserRecoverableAuthException) {
                 val intent = e.intent
                 main.post {
+                    if (signInCb == null || activity.isFinishing || activity.isDestroyed) return@post
                     if (intent != null) {
                         consentAccount = acc
                         try {
@@ -236,29 +237,30 @@ class DriveSync(private val activity: Activity) {
             return
         }
         io.execute {
-            val res = withToken(androidAccount) { token ->
-                val source = downloaded
-                if (source == null || source.account != androidAccount) {
-                    return@withToken mapOf("ok" to false, "error" to "error")
+            val source = downloaded
+            if (source == null || source.account != androidAccount) {
+                main.post { done(mapOf("ok" to false, "error" to "error")) }
+                return@execute
+            }
+            val res = try {
+                withToken(androidAccount) { token ->
+                    runCatching { removeStaleStaging(token) }
+                    val ok = source.files.publish(
+                        current = { DriveSnapshot(findFileId(token, PRIMARY_NAME), findFileId(token, PREV_NAME)) },
+                        bytes = bytes,
+                        stage = { uploadMultipart(token, STAGING_NAME, bytes) },
+                        read = { downloadMedia(token, it) },
+                        promote = { renameFile(token, it, PRIMARY_NAME) },
+                        promoteToPrevious = { renameFile(token, it, PREV_NAME) },
+                        remove = { deleteFile(token, it) },
+                    )
+                    if (!ok) return@withToken mapOf("ok" to false, "error" to "error")
+                    val now = System.currentTimeMillis()
+                    prefs.edit().putLong(KEY_LAST_SYNC, now).apply()
+                    mapOf("ok" to true, "syncedAt" to now)
                 }
-                runCatching { removeStaleStaging(token) }
-                val ok = source.files.publish(
-                    current = { DriveSnapshot(findFileId(token, PRIMARY_NAME), findFileId(token, PREV_NAME)) },
-                    bytes = bytes,
-                    stage = {
-                        val id = uploadMultipart(token, STAGING_NAME, bytes)
-                        downloaded = null
-                        id
-                    },
-                    read = { downloadMedia(token, it) },
-                    promote = { renameFile(token, it, PRIMARY_NAME) },
-                    promoteToPrevious = { renameFile(token, it, PREV_NAME) },
-                    remove = { deleteFile(token, it) },
-                )
-                if (!ok) return@withToken mapOf("ok" to false, "error" to "error")
-                val now = System.currentTimeMillis()
-                prefs.edit().putLong(KEY_LAST_SYNC, now).apply()
-                mapOf("ok" to true, "syncedAt" to now)
+            } finally {
+                if (downloaded === source) downloaded = null
             }
             main.post { done(res) }
         }

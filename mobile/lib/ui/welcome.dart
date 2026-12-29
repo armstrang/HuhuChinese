@@ -44,11 +44,19 @@ class WelcomePage extends StatefulWidget {
 class _WelcomePageState extends State<WelcomePage> {
   /// the second question: how far
   bool _far = false, _talk = false;
+  Timer? _helloT;
 
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(milliseconds: 700), _hello);
+    _helloT = Timer(const Duration(milliseconds: 700), _hello);
+  }
+
+  @override
+  void dispose() {
+    _helloT?.cancel();
+    firstHush();
+    super.dispose();
   }
 
   /// Huhu says it aloud: the first Mandarin the learner hears
@@ -74,6 +82,7 @@ class _WelcomePageState extends State<WelcomePage> {
 
   /// they know their way: no tour over Home either
   void _close([void Function()? then]) {
+    firstHush();
     for (final id in const ['home', 'syllabus']) {
       HuhuTour.I.markSeen(app, id);
     }

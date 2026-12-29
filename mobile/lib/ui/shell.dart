@@ -289,7 +289,7 @@ class _ShellState extends State<Shell> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Native.I.ready();
         // the tour, the goal sheet or a welcome wait until the opening is over
-        if (!_splash) startTasks(context);
+        if (mounted && !_splash) startTasks(context);
       });
     }
     final s = app.screen;

@@ -2,7 +2,10 @@ package com.armstrang.xueci
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import java.io.File
@@ -14,14 +17,41 @@ import java.io.File
  * played back line after line with the pack's voices and the learner's own.
  */
 class OwnVoice(context: Context) {
-    private val dir = File(context.applicationContext.filesDir, "own_voice")
+    private val appCtx = context.applicationContext
+    private val dir = File(appCtx.filesDir, "own_voice")
     private val main = Handler(Looper.getMainLooper())
+    private val audio = appCtx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private val attrs = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .build()
+    private var focusReq: AudioFocusRequest? = null
     private var player: MediaPlayer? = null
     private var pending: ((Boolean) -> Unit)? = null
+
+    private fun requestFocus() {
+        val am = audio ?: return
+        if (Build.VERSION.SDK_INT >= 26) {
+            val req = focusReq ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(attrs)
+                .build()
+                .also { focusReq = it }
+            runCatching { am.requestAudioFocus(req) }
+        } else {
+            @Suppress("DEPRECATION")
+            runCatching { am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK) }
+        }
+    }
+
+    private fun abandonFocus() {
+        val am = audio ?: return
+        if (Build.VERSION.SDK_INT >= 26) {
+            focusReq?.let { runCatching { am.abandonAudioFocusRequest(it) } }
+        } else {
+            @Suppress("DEPRECATION")
+            runCatching { am.abandonAudioFocus(null) }
+        }
+    }
 
     /** the file for a line name, or null when the name is not a plain line name */
     fun file(name: String): File? = if (NAME.matches(name)) File(dir, "$name.wav") else null
@@ -52,6 +82,7 @@ class OwnVoice(context: Context) {
             mp.setDataSource(f.absolutePath)
             mp.setOnPreparedListener {
                 if (player !== it) return@setOnPreparedListener
+                requestFocus()
                 runCatching { it.start() }.onFailure { finish(false) }
             }
             mp.setOnCompletionListener { if (player === it) finish(true) }
@@ -74,6 +105,7 @@ class OwnVoice(context: Context) {
     private fun finish(ok: Boolean) {
         runCatching { player?.release() }
         player = null
+        abandonFocus()
         val cb = pending
         pending = null
         if (cb != null) main.post { cb(ok) }

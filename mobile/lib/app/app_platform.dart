@@ -103,6 +103,7 @@ mixin _AppPlatform on _AppCore {
   void syncWidget(String today) {
     if (!Native.I.isAndroid) return;
     final r = lm.realm();
+    final ri = r.clamp(0, rn.length - 1);
     final p = realmPct(r);
     final st = realmStage(r);
     final k = memo('streak', lm.streak);
@@ -110,9 +111,9 @@ mixin _AppPlatform on _AppCore {
     final spk = SpeakingCopy(lang);
     final wCycle = spk.wWeekDays;
     final o = {
-      'r': rn[r],
-      'py': rpy[r],
-      'm': L10.text(t.realmM[r]),
+      'r': rn[ri],
+      'py': rpy[ri],
+      'm': L10.text(t.realmM[ri]),
       'h': r > 0 ? realmHSK(r) : '',
       'p': r > 0 ? p.clamp(0, 100) : 0,
       's': r > 0 && st != null ? '${L10.text(t.stageM[st.i])}, $p%' : t.rLine0,

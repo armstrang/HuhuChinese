@@ -685,7 +685,7 @@ class _SplitPaneState extends State<_SplitPane> {
         const handle = 28.0;
         // wide (a tablet on its side): the text on the left, the questions on the right, as on the computer test
         final side = widget.side || k.maxWidth >= 900;
-        final room = (side ? k.maxWidth : k.maxHeight) - handle;
+        final room = math.max(0.0, (side ? k.maxWidth : k.maxHeight) - handle);
         final first = (room * f).clamp(room * .22, room * .78);
         final textPane = Paper(
           radius: 18,
@@ -702,8 +702,8 @@ class _SplitPaneState extends State<_SplitPane> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _step,
-            onVerticalDragUpdate: side ? null : (d) => _set((first + d.delta.dy) / room),
-            onHorizontalDragUpdate: side ? (d) => _set((first + d.delta.dx) / room) : null,
+            onVerticalDragUpdate: side || room <= 0 ? null : (d) => _set((first + d.delta.dy) / room),
+            onHorizontalDragUpdate: !side || room <= 0 ? null : (d) => _set((first + d.delta.dx) / room),
             child: SizedBox(
               width: side ? handle : null,
               height: side ? null : handle,
@@ -723,7 +723,7 @@ class _SplitPaneState extends State<_SplitPane> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(width: first - 16, child: textPane),
+                SizedBox(width: math.max(0.0, first - 16), child: textPane),
                 grip,
                 Expanded(
                   child: _Pane(padding: const EdgeInsets.fromLTRB(0, 0, 10, 12), children: widget.bottom),

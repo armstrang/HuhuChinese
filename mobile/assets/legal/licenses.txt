@@ -563,8 +563,9 @@ Audio-CMN (https://github.com/hugolpz/audio-cmn), 2015, Chen Wang, Yue Tan, Nico
 Hugo Pierre Lopez. Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
 https://creativecommons.org/licenses/by-sa/4.0/
 Most words are read by Yue Tan, single syllables by Chen Wang. Changes: the silence at both
-ends was cut, the loudness levelled and the sound encoded again (Ogg Opus). These clips stay
-under CC BY-SA 4.0: https://github.com/armstrang/HuhuChinese/releases/tag/voice-packs
+ends was cut, the loudness levelled, 39 multi-syllable words were joined from Chen Wang's
+single syllables, and the sound was encoded again (Ogg Opus). These clips stay under CC BY-SA
+4.0: https://github.com/armstrang/HuhuChinese/releases/tag/voice-packs
 (huhu-voices-v1.zip, with content/speak/words.tsv saying which clips they are).
 
 
@@ -788,7 +789,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 == Pictures — Huhu Chinese's own work ==
-The pictures of words, chapter scenes, the six characters and Huhu the tiger are
+The pictures of words, chapter scenes, the story characters and Huhu the tiger are
 the app's own work ("karya sendiri"), drawn in code by mobile/tool/make_art.py.
 No photos, no third-party art and no AI image models. Each file and its licence
 is listed in content/art/manifest.tsv.

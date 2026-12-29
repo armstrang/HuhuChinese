@@ -104,7 +104,8 @@ object Reminder {
         val nm = NotificationManagerCompat.from(c)
         if (!nm.areNotificationsEnabled()) return
         if (Build.VERSION.SDK_INT >= 26) {
-            val ch = NotificationChannel(CHANNEL, p.getString("channel", "Study reminder"), NotificationManager.IMPORTANCE_DEFAULT)
+            val chName = p.getString("channel", null)?.takeIf { it.isNotBlank() } ?: "Study reminder"
+            val ch = NotificationChannel(CHANNEL, chName, NotificationManager.IMPORTANCE_DEFAULT)
             c.getSystemService(NotificationManager::class.java)?.createNotificationChannel(ch)
         }
         val open = Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)

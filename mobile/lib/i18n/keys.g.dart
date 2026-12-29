@@ -576,6 +576,7 @@ mixin L10Keys {
   String get lsRecAgain => s('lsRecAgain');
   String get lsRecSaved => s('lsRecSaved');
   String get lsRecStop => s('lsRecStop');
+  String get lsRecording => s('lsRecording');
   String lsRedoLines(Object? a0) => f('lsRedoLines', [a0]);
   String lsReplyT(Object? a0) => f('lsReplyT', [a0]);
   String get lsResPass => s('lsResPass');

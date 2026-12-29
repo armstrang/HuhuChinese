@@ -210,11 +210,27 @@ class MainActivity : FlutterActivity() {
         if (best != null && best.refreshRate > 61f) best.modeId else 0
     }.getOrDefault(0)
 
+    private val powerManager: PowerManager? by lazy { getSystemService(POWER_SERVICE) as? PowerManager }
+    private var lastBoostAt = 0L
+    private var lastPowerSaveAt = 0L
+    private var cachedPowerSave = false
+
+    private fun isPowerSave(force: Boolean = false): Boolean {
+        val now = SystemClock.uptimeMillis()
+        if (force || now - lastPowerSaveAt >= 1500L) {
+            cachedPowerSave = powerManager?.isPowerSaveMode == true
+            lastPowerSaveAt = now
+        }
+        return cachedPowerSave
+    }
+
     /** Asks for the high refresh rate for [holdMs] from now (each call extends it). */
-    private fun boostRefresh(holdMs: Long) {
+    private fun boostRefresh(holdMs: Long, forceCheck: Boolean = true) {
+        val now = SystemClock.uptimeMillis()
+        if (!forceCheck && hiModeId != 0 && hiModeId == bestModeId && now - lastBoostAt < 500L) return
+        lastBoostAt = now
         main.removeCallbacks(calmRefresh)
-        val pm = getSystemService(POWER_SERVICE) as? PowerManager
-        if (pm?.isPowerSaveMode == true) {
+        if (isPowerSave(forceCheck)) {
             if (hiModeId != 0) askDisplayMode(0)
             return
         }
@@ -225,7 +241,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
-        boostRefresh(REFRESH_HOLD_TOUCH_MS)
+        val down = ev?.actionMasked == MotionEvent.ACTION_DOWN
+        boostRefresh(REFRESH_HOLD_TOUCH_MS, forceCheck = down)
         return super.dispatchTouchEvent(ev)
     }
 
@@ -287,7 +304,12 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "refreshWidgets" -> {
-                    XueciWidget.update(applicationContext)
+                    widgetIo.execute {
+                        runCatching {
+                            XueciWidget.update(applicationContext)
+                            XueciStreakWidget.update(applicationContext)
+                        }
+                    }
                     result.success(null)
                 }
                 "legacy" -> readLegacy { result.success(it) }
@@ -320,6 +342,7 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "playSfx" -> {
+                    if (listenerL.isInitialized()) listener.unmuteNow()
                     val kind = call.arguments as? String ?: ""
                     if (kind.isNotEmpty()) uiSound.play(kind)
                     result.success(null)
@@ -348,7 +371,11 @@ class MainActivity : FlutterActivity() {
                 "openNotifSettings" -> { openNotificationSettings(); result.success(null) }
                 "canRemind" -> result.success(true)
                 "shareText" -> result.success(shareText(call.arguments as String))
-                "shareImage" -> result.success(shareImage(call.argument<ByteArray>("png"), call.argument<String>("text") ?: ""))
+                "shareImage" -> {
+                    val png = call.argument<ByteArray>("png")
+                    val text = call.argument<String>("text") ?: ""
+                    shareImage(png, text) { ok -> result.success(ok) }
+                }
                 "openUrl" -> { openUrl(call.arguments as String); result.success(null) }
                 // Settings › Rate on Google Play: the Play app's page for this app, else the same page in a browser
                 "openPlayPage" -> { openPlayPage(); result.success(null) }
@@ -421,11 +448,15 @@ class MainActivity : FlutterActivity() {
                     listenLimit = ((args?.get("limitMs") ?: call.arguments) as? Number)?.toLong() ?: Listen.LIMIT_MS
                     listenConversation = args?.get("conversation") == true
                     listenHotwords = (args?.get("hotwords") as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
-                    // Stop any active TTS or BCT recording before opening the speech recognizer.
+                    // Stop any active playback, BCT recording, or competing recognizer before opening the microphone.
                     if (voiceUsed) voicePack.stop()
                     if (ownUsed) ownVoice.stop()
-                    talkRecording.stop()
-                    talkRecording.pause()
+                    if (neuralAsrL.isInitialized()) neuralAsr.cancelLive()
+                    if (listenerL.isInitialized()) listener.end()
+                    if (talkRecordingL.isInitialized()) {
+                        talkRecording.stop()
+                        talkRecording.pause()
+                    }
                     if (micGranted()) {
                         startListeningNow { result.success(it) }
                     } else {
@@ -453,8 +484,8 @@ class MainActivity : FlutterActivity() {
                 }
                 "voicePlay" -> {
                     voiceUsed = true
-                    listener.unmuteNow()
-                    talkRecording.pause()
+                    if (listenerL.isInitialized()) listener.unmuteNow()
+                    if (talkRecordingL.isInitialized()) talkRecording.pause()
                     if (ownUsed) ownVoice.stop()
                     val name = call.argument<String>("name") ?: ""
                     voicePack.play(name, (call.argument<Number>("speed")?.toFloat() ?: 1f)) { ok -> result.success(ok) }
@@ -469,8 +500,8 @@ class MainActivity : FlutterActivity() {
                 }
                 "ownPlay" -> {
                     ownUsed = true
-                    listener.unmuteNow()
-                    talkRecording.pause()
+                    if (listenerL.isInitialized()) listener.unmuteNow()
+                    if (talkRecordingL.isInitialized()) talkRecording.pause()
                     if (voiceUsed) voicePack.stop()
                     ownVoice.play(call.arguments as? String ?: "") { ok -> result.success(ok) }
                 }
@@ -490,10 +521,10 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "talkAudioPlay" -> {
-                    listener.unmuteNow()
+                    if (listenerL.isInitialized()) listener.unmuteNow()
                     talkRecording.play { ok -> main.post { result.success(ok) } }
                 }
-                "talkAudioPause" -> { talkRecording.pause(); result.success(null) }
+                "talkAudioPause" -> { if (talkRecordingL.isInitialized()) talkRecording.pause(); result.success(null) }
                 "talkAudioSeek" -> { talkRecording.seek((call.arguments as? Number)?.toInt() ?: 0); result.success(null) }
                 "talkAudioPosition" -> result.success(talkRecording.position())
                 "talkAudioClear" -> { clearTalkAudio(); result.success(null) }
@@ -503,6 +534,10 @@ class MainActivity : FlutterActivity() {
                     val recMs = ((args?.get("recordedMs") ?: call.arguments) as? Number)?.toLong() ?: 30_000L
                     val hotwords = (args?.get("hotwords") as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
                     talkRecording.rawAsync { audio ->
+                        if (isDestroyed) {
+                            audio?.delete()
+                            return@rawAsync
+                        }
                         if (audio == null) {
                             main.post { result.success(null) }
                         } else if (neuralAsr.isBundled()) {
@@ -630,8 +665,12 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
-        if (backupFile.onActivityResult(requestCode, resultCode, data, REQ_BACKUP_SAVE, REQ_BACKUP_PICK)) return
-        if (driveSync.onActivityResult(requestCode, resultCode, data, REQ_DRIVE_SIGNIN, REQ_DRIVE_CONSENT)) return
+        if (requestCode == REQ_BACKUP_SAVE || requestCode == REQ_BACKUP_PICK) {
+            if (backupFile.onActivityResult(requestCode, resultCode, data, REQ_BACKUP_SAVE, REQ_BACKUP_PICK)) return
+        }
+        if (requestCode == REQ_DRIVE_SIGNIN || requestCode == REQ_DRIVE_CONSENT) {
+            if (driveSync.onActivityResult(requestCode, resultCode, data, REQ_DRIVE_SIGNIN, REQ_DRIVE_CONSENT)) return
+        }
         if (requestCode != REQ_LISTEN) return
         val r = listenResult ?: return
         listenResult = null
@@ -652,15 +691,23 @@ class MainActivity : FlutterActivity() {
             return
         }
         var answered = false
+        fun tearDownLegacy() {
+            legacyView?.let { v ->
+                runCatching { v.stopLoading() }
+                runCatching { v.removeJavascriptInterface("XcLegacy") }
+                runCatching { v.destroy() }
+            }
+            legacyView = null
+        }
         fun answer(s: String?) {
             main.post {
                 if (answered) return@post
                 answered = true
-                done(s)
-                legacyView?.destroy()
-                legacyView = null
+                tearDownLegacy()
+                if (!isDestroyed) done(s)
             }
         }
+        tearDownLegacy()
         try {
             val host = "appassets.androidplatform.net"
             val loader = WebViewAssetLoader.Builder()
@@ -685,7 +732,7 @@ class MainActivity : FlutterActivity() {
             }
             w.loadUrl("https://$host/assets/legacy.html")
             main.postDelayed({ answer("!") }, 8000)
-        } catch (e: Exception) {
+        } catch (_: Throwable) {
             answer("!")
         }
     }
@@ -754,24 +801,40 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun shareImage(png: ByteArray?, text: String): Boolean {
-        if (png == null) return false
-        return try {
-            val dir = File(cacheDir, "share")
-            if (!dir.isDirectory && !dir.mkdirs()) return false
-            val f = File(dir, "xueci-card.png")
-            f.writeBytes(png)
-            val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
-            val send = Intent(Intent.ACTION_SEND)
-                .setType("image/png")
-                .putExtra(Intent.EXTRA_STREAM, uri)
-                .putExtra(Intent.EXTRA_TEXT, text)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            send.clipData = ClipData.newRawUri("", uri)
-            startActivity(Intent.createChooser(send, null))
-            true
-        } catch (_: Exception) {
-            false
+    private fun shareImage(png: ByteArray?, text: String, done: (Boolean) -> Unit) {
+        if (png == null) {
+            done(false)
+            return
+        }
+        val appCtx = applicationContext
+        widgetIo.execute {
+            val file = try {
+                val dir = File(appCtx.cacheDir, "share")
+                if (!dir.isDirectory && !dir.mkdirs()) null
+                else File(dir, "xueci-card.png").apply { writeBytes(png) }
+            } catch (_: Exception) {
+                null
+            }
+            main.post {
+                if (file == null || isFinishing || isDestroyed) {
+                    done(false)
+                    return@post
+                }
+                val ok = try {
+                    val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
+                    val send = Intent(Intent.ACTION_SEND)
+                        .setType("image/png")
+                        .putExtra(Intent.EXTRA_STREAM, uri)
+                        .putExtra(Intent.EXTRA_TEXT, text)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    send.clipData = ClipData.newRawUri("", uri)
+                    startActivity(Intent.createChooser(send, null))
+                    true
+                } catch (_: Exception) {
+                    false
+                }
+                done(ok)
+            }
         }
     }
 
@@ -810,7 +873,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && neuralAsrL.isInitialized()) {
             neuralAsr.unloadRecognizer()
         }
     }
@@ -819,10 +882,15 @@ class MainActivity : FlutterActivity() {
         listenGen++
         if (voiceUsed) voicePack.sleep()
         if (ownUsed) ownVoice.stop()
-        neuralAsr.cancelLive()
-        listener.end()
-        talkRecording.stop()
-        talkRecording.pause()
+        if (neuralAsrL.isInitialized()) neuralAsr.cancelLive()
+        if (listenerL.isInitialized()) {
+            listener.end()
+            listener.unmuteNow()
+        }
+        if (talkRecordingL.isInitialized()) {
+            talkRecording.stop()
+            talkRecording.pause()
+        }
         super.onPause()
     }
 

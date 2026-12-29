@@ -169,7 +169,8 @@ class SealFlight {
     }
     final to = b.localToGlobal(Offset.zero) & b.size;
     _entry?.remove();
-    _entry = OverlayEntry(
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
       builder: (_) => DefaultTextStyle(
         style: _noLine,
         child: _Chips(
@@ -179,13 +180,16 @@ class SealFlight {
         ink: ink,
         paper: paper,
         done: () {
-          _entry?.remove();
-          _entry = null;
+          if (identical(_entry, entry)) {
+            entry.remove();
+            _entry = null;
+          }
         },
       ),
       ),
     );
-    ov.insert(_entry!);
+    _entry = entry;
+    ov.insert(entry);
   }
 }
 

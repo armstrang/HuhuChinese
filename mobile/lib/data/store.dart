@@ -307,7 +307,13 @@ class Store {
       }
     }
     if (backend case FileBackend files) {
-      _protected.addAll(files.unreadable);
+      for (final key in files.unreadable) {
+        if (_resettable.contains(key)) {
+          _setAside(key, null);
+        } else {
+          _protected.add(key);
+        }
+      }
       _unchecked.addAll(saved.keys);
     }
     _mem.addAll(saved);

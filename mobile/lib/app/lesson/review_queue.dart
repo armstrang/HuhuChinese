@@ -320,8 +320,12 @@ class ReviewQueue {
       ..sort((x, y) {
         final rx = rank(q[x]), ry = rank(q[y]);
         if (rx != ry) return rx.compareTo(ry);
-        final nx = (q[x]['n'] as num?) ?? 0, ny = (q[y]['n'] as num?) ?? 0;
-        return nx != ny ? ny.compareTo(nx) : ((q[x]['l'] as num?) ?? 0).compareTo((q[y]['l'] as num?) ?? 0);
+        final ex = q[x], ey = q[y];
+        final nx = (ex is Map && ex['n'] is num) ? (ex['n'] as num) : 0;
+        final ny = (ey is Map && ey['n'] is num) ? (ey['n'] as num) : 0;
+        final lx = (ex is Map && ex['l'] is num) ? (ex['l'] as num) : 0;
+        final ly = (ey is Map && ey['l'] is num) ? (ey['l'] as num) : 0;
+        return nx != ny ? ny.compareTo(nx) : lx.compareTo(ly);
       });
     for (final k in keys.take(q.length - most)) {
       q.remove(k);

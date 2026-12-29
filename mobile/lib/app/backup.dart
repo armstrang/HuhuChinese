@@ -359,9 +359,13 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
       return e is Map && e['w'] is List && (e['w'] as List).length > 1 && e['w'][1] is num && (e['w'][1] as num) >= 10;
     }).length;
     if (!bt || solid6 < six.length * .5) {
-      lvl = Map<String, dynamic>.from(lvl)
+      final clean = Map<String, dynamic>.from(lvl)
         ..remove('gate')
         ..remove('gs');
+      if (clean['r'] is num && (clean['r'] as num) > 7) clean['r'] = 7;
+      if (clean['lv'] is num && (clean['lv'] as num) > 6) clean['lv'] = 6;
+      if (clean['m'] is num && (clean['m'] as num) > 6) clean['m'] = 6;
+      lvl = clean;
     }
   }
   final extra = lvl is Map && jsTruthy(lvl['gate']) && !a.band ? await a.bandIds() : null;
@@ -786,6 +790,7 @@ Future<bool> _commitRestore(App a, Restore b, RestoreMode mode, bool saveUndo, b
   try {
     final applied = mode == RestoreMode.merge ? await _applyMerge(a, b, fromDrive: fromDrive) : await _applyReplace(a, b, rollback: undo);
     if (recovery.contains('xc_note')) a.saveNote();
+    if (recovery.contains('xc_log') || recovery.contains('xc_logA')) a.lm.restoreLogs(a.lm.allLog());
     if (applied) mendClock(a);
     writeFailed = true;
     if (applied && (repair ? await a.store.persistRecovery(recovery) : await a.store.persist())) {
@@ -1006,18 +1011,30 @@ Map<String, dynamic> _mergeSpk(Map<String, dynamic> cur, Object? raw) {
   return out;
 }
 
+int _effectiveRealm(Map m) {
+  final r = m['r'];
+  if (r is num && r.isFinite && r == r.toInt()) return r.toInt();
+  if (m['src'] == 'manual') return 0;
+  if (m['m'] == 6) return 7;
+  return m['lv'] is num ? (m['lv'] as num).toInt() : 0;
+}
+
 Map<String, dynamic>? _mergeLvl(Map<String, dynamic>? cur, Object? raw) {
   if (raw is! Map) return cur;
   if (cur == null) return Map<String, dynamic>.from(raw);
   final out = Map<String, dynamic>.from(cur);
-  final curR = cur['r'] is num ? (cur['r'] as num).toInt() : 0;
-  final incR = raw['r'] is num ? (raw['r'] as num).toInt() : 0;
+  final curR = _effectiveRealm(cur);
+  final incR = _effectiveRealm(raw);
   if (incR > curR) {
     out['r'] = incR;
     if (raw['lv'] is num) out['lv'] = raw['lv'];
+    if (raw['m'] is num) out['m'] = raw['m'];
     if (raw['at'] is num) out['at'] = raw['at'];
     if (raw['src'] is String) out['src'] = raw['src'];
   }
+  final curStab = cur['stab'] is num && (cur['stab'] as num).isFinite ? (cur['stab'] as num) : null;
+  final incStab = raw['stab'] is num && (raw['stab'] as num).isFinite ? (raw['stab'] as num) : null;
+  if (incStab != null && (curStab == null || incStab > curStab)) out['stab'] = incStab;
   if (jsTruthy(raw['gate']) && !jsTruthy(out['gate'])) out['gate'] = raw['gate'];
   if (jsTruthy(raw['gs']) && !jsTruthy(out['gs'])) out['gs'] = raw['gs'];
   // Merge placement test timestamps (pt is a List of up to 5 timestamps, not a single num)
@@ -1391,10 +1408,10 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
   }
 
   final mergedRw = _mergeRewards(a.rw.exportJ(), b.rw);
-  if (mergedRw != null) a.rw.restore(mergedRw);
+  if (mergedRw != null) a.rw.restore(mergedRw, keepPending: true);
   a.ear.restore(_mergeEar(a.ear.j, b.ear));
   final mergedWraps = _mergeWraps(a.wraps.exportJ(), b.wrap);
-  if (mergedWraps != null) a.wraps.restore(mergedWraps);
+  if (mergedWraps != null) a.wraps.restore(mergedWraps, keepSeen: true);
   if (b.sy != null) _applySyllabusMarks(a, b, mergeSyllabusMarks(a.note['sy'], b.sy));
   LessonMarks.restore(a, b.sl, b.sp, slb: b.slb, merge: true);
   ReviewQueue.restore(a, b.lq, merge: true);
@@ -1436,9 +1453,15 @@ Future<void> _applyUiPrefs(App a, Restore b) async {
     a.mockShort = ui['mks'] == 1;
     if (spkLevels.contains(ui['spk'])) a.spk = ui['spk'] as String;
     if (ui['hk'] is num && hkLevels.contains((ui['hk'] as num).toInt())) a.hkLv = (ui['hk'] as num).toInt();
-    if (ui['sm'] == 'bct' || ui['sm'] == 'hsk') a.study = ui['sm'] as String;
+    if (ui['bb'] == 'a' || ui['bb'] == 'b') a.bctBook = ui['bb'] as String;
+    if (ui['sm'] == 'bct' || ui['sm'] == 'hsk') {
+      final sm = ui['sm'] as String;
+      if (sm == 'bct' && a.lm.bct == null) await a.ensureBct();
+      a.study = sm == 'bct' && a.lm.bct != null ? 'bct' : 'hsk';
+      a.gramBook = a.study;
+    }
     if (ui['tr'] is num) a.setTtsRate((ui['tr'] as num).toDouble());
-    if (ui['bx'] != null) a.bctExam = App.checkBctExam(ui['bx']);
+    a.bctExam = App.checkBctExam(ui['bx']);
   }
   if ((b.lang == 'auto' || langs.contains(b.lang)) && b.lang != a.langPref) {
     await a.setLang(b.lang as String, silent: true);

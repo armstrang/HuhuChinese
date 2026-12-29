@@ -80,7 +80,9 @@ extension LMRealms on LM {
       })() : null,
       'm': isInt(m) && (m as num) >= 0 && m <= 6 ? m : null,
       'per': per is List && per.length == 6 && per.every(isFin) ? per : null,
-      'th': th is List && th.length == 2 && th.every(isFin) && (th[1] as num) > 0 ? th : null,
+      'th': th is List && th.length == 2 && th.every(isFin) && (th[1] as num) > 0
+          ? [th[0], math.max(0.15, (th[1] as num).toDouble())]
+          : null,
       'pt': pt is List ? (() {
         final l = pt.where(isFin).toList();
         return l.length > 5 ? l.sublist(l.length - 5) : l;
@@ -680,12 +682,13 @@ extension LMRealms on LM {
     if (th == null || l > 6) return null;
     final key = '$l:${th.join(',')}';
     if (_tp != null && _tp!.key == key) return _tp!.p;
-    final m = th[0], sd = th[1];
+    final m = th[0], sd = math.max(0.15, th[1]);
     final w = [
       for (final t in LM.grid)
         math.exp(-0.5 * ((t - m) / sd) * ((t - m) / sd)),
     ];
     final ws = sumOf(w);
+    if (ws <= 0 || !ws.isFinite) return null;
     final words = by(l);
     final p = Float32List(words.length);
     for (var j = 0; j < words.length; j++) {

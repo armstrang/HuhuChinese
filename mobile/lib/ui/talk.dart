@@ -175,8 +175,8 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _playClock?.cancel();
     _playClock = null;
+    if (_listening) unawaited(_stopCapture());
     if (_audioReview) _clearAudio();
-    if (_listening && !_recording) Native.I.listenStop();
     app.stopSpeaking();
     _pos.dispose();
     _recLevel.dispose();
@@ -193,8 +193,9 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       app.go('home');
       return true;
     }
-    if (_listening && !_recording) Native.I.listenStop();
+    if (_listening) unawaited(_stopCapture());
     _clearAudio();
+    app.stopSpeaking();
     app.talkActive = false;
     setState(() {
       _session++;
@@ -281,6 +282,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       await _stopCapture();
       return;
     }
+    app.stopSpeaking();
     setState(() {
       _clearAudio();
       _recording = true;
@@ -317,6 +319,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     final session = _session;
     if (_positionMs >= _recordedMs) {
       await Native.I.talkAudioSeek(0);
+      if (!mounted || session != _session) return;
       _positionMs = 0;
     }
     final started = await Native.I.talkAudioPlay();
@@ -432,6 +435,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   Future<void> _listen() async {
     if (_listening) return _stopCapture();
     if (_audioReview && talkListen == null) return _recordAnswer();
+    app.stopSpeaking();
     setState(() {
       _recording = false;
       _listening = true;
@@ -1525,6 +1529,7 @@ class _StepChipState extends State<_StepChip> with SingleTickerProviderStateMixi
         springTo(_c, 1, Spr.bounce, calm: calmOf(context));
       });
     } else if (!widget.on && o.on) {
+      _t?.cancel();
       _c.value = 0;
     }
   }

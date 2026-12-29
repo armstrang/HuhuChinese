@@ -24,12 +24,12 @@ import java.util.TimeZone
 class XueciStreakWidget : AppWidgetProvider() {
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
         for (id in ids) {
-            m.updateAppWidget(id, views(c, m.getAppWidgetOptions(id)))
+            runCatching { m.updateAppWidget(id, views(c, m.getAppWidgetOptions(id))) }
         }
     }
 
     override fun onAppWidgetOptionsChanged(c: Context, m: AppWidgetManager, id: Int, newOptions: Bundle) {
-        m.updateAppWidget(id, views(c, newOptions))
+        runCatching { m.updateAppWidget(id, views(c, newOptions)) }
     }
 
     companion object {
@@ -48,10 +48,10 @@ class XueciStreakWidget : AppWidgetProvider() {
 
         fun update(c: Context) {
             val m = AppWidgetManager.getInstance(c)
-            val ids = m.getAppWidgetIds(ComponentName(c, XueciStreakWidget::class.java))
+            val ids = runCatching { m.getAppWidgetIds(ComponentName(c, XueciStreakWidget::class.java)) }.getOrNull()
             if (ids != null && ids.isNotEmpty()) {
                 for (id in ids) {
-                    m.updateAppWidget(id, views(c, m.getAppWidgetOptions(id)))
+                    runCatching { m.updateAppWidget(id, views(c, m.getAppWidgetOptions(id))) }
                 }
             }
         }
@@ -75,7 +75,7 @@ class XueciStreakWidget : AppWidgetProvider() {
 
         private fun views(c: Context, opts: Bundle?): RemoteViews {
             val minW = opts?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) ?: 250
-            val wide = minW >= 220
+            val wide = minW == 0 || minW >= 220
             val v = RemoteViews(c.packageName, if (wide) R.layout.widget_streak_wide else R.layout.widget_streak_compact)
 
             val open = Intent(c, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)

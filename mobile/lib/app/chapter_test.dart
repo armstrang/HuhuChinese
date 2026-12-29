@@ -212,7 +212,7 @@ class SkipTest {
   void pass(App a, List<SkipQuestion> asked, List<SkipQuestion> missed) {
     for (final q in missed) {
       if (q.word case final w? when !a.lm.mem.containsKey(w.id)) {
-        a.lm.answer(w, Ans('m', false, ms: 1800, placement: true));
+        a.lm.answer(w, Ans('m', false, ms: 1800));
       }
       if (q.bct case final w? when !a.bprog.seen(w.h)) a.bprog.answer(w.h, false);
     }

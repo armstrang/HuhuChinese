@@ -1504,7 +1504,7 @@ Object.assign(I18N.id, {
   lsDictHint: 'Ketik pinyin, misalnya ni3 hao3',
   lsMatchOk: r => `${r} pasang benar`,
   lsGapHere: 'Celah',
-  lsRec: 'Merekam… ketuk lagi untuk berhenti',
+  lsRecording: 'Merekam… ketuk lagi untuk berhenti',
   lsGoodLbl: 'Bagus',
   lsNotYetLbl: 'Belum pas. Butuh 80.',
   lsAgainHan: 'Ulangi',

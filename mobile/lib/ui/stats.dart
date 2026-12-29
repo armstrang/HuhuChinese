@@ -95,6 +95,7 @@ class StatsScreenState extends State<StatsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => sub.value = view);
     if (rsOpen) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         final c = researchKey.currentContext;
         if (c != null) Scrollable.ensureVisible(c, duration: motion(context, MD.step));
       });
@@ -120,7 +121,7 @@ class StatsScreenState extends State<StatsScreen> {
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
+        if (mounted && _scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
       });
     }
     if (view != StatsView.main && _here) {

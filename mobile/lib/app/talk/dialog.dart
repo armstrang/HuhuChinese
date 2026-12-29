@@ -126,7 +126,7 @@ class TalkDialog {
 
   static String _zhe(int pct) {
     const n = '零一二三四五六七八九';
-    final paid = 100 - pct;
+    final paid = (100 - pct).clamp(1, 99);
     if (paid % 10 == 0) return '${n[paid ~/ 10]}折';
     return '${n[paid ~/ 10]}${n[paid % 10]}折';
   }

@@ -140,6 +140,8 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
         Native.I.listenStop();
       }
     }
+    _playClock?.cancel();
+    _playClock = null;
     if (_audioReview) _clearAudio();
     app.stopSpeaking();
     _pos.dispose();
@@ -377,6 +379,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     final seq = _runSeq;
     if (_positionMs >= _recordedMs) {
       await Native.I.talkAudioSeek(0);
+      if (!mounted || seq != _runSeq) return;
       _positionMs = 0;
     }
     final ok = await Native.I.talkAudioPlay();

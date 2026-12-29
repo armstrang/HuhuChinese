@@ -1504,7 +1504,7 @@ Object.assign(I18N.en, {
   lsDictHint: 'Type pinyin, for example ni3 hao3',
   lsMatchOk: r => `${r} pairs right`,
   lsGapHere: 'Gap',
-  lsRec: 'Recording… tap again to stop',
+  lsRecording: 'Recording… tap again to stop',
   lsGoodLbl: 'Good',
   lsNotYetLbl: 'Not there yet. You need 80.',
   lsAgainHan: 'Again',

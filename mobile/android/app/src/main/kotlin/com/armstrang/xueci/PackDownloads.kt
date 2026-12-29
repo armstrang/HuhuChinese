@@ -135,6 +135,7 @@ class PackDownloads(context: Context, private val here: (String) -> Boolean, pri
     fun cancel(ids: List<String>) {
         val todo = ids.filter { it in PACKS && !here(it) }
         want(wanted() - todo.toSet())
+        if (wanted().isEmpty()) unwatch()
         dataOk -= todo.toSet()
         runCatching { manager?.cancel(todo.map { PACKS.getValue(it) }) }
         for (id in todo) tell(id, "idle")
@@ -160,7 +161,32 @@ class PackDownloads(context: Context, private val here: (String) -> Boolean, pri
             val act = host
             if (o.getString("s") == "wait" && id in dataOk && !asked && act != null && !act.isFinishing && !act.isDestroyed) {
                 asked = true
-                runCatching { manager?.showConfirmationDialog(act) }
+                runCatching {
+                    manager?.showConfirmationDialog(act)
+                        ?.addOnSuccessListener { code ->
+                            if (code != Activity.RESULT_OK) {
+                                main.post {
+                                    if (!released) {
+                                        asked = false
+                                        dataOk -= id
+                                        tell(id, "wait")
+                                    }
+                                }
+                            }
+                        }
+                        ?.addOnFailureListener {
+                            main.post {
+                                if (!released) {
+                                    asked = false
+                                    dataOk -= id
+                                    tell(id, "wait")
+                                }
+                            }
+                        }
+                }.onFailure {
+                    asked = false
+                    dataOk -= id
+                }
             }
         }
     }
@@ -183,8 +209,16 @@ class PackDownloads(context: Context, private val here: (String) -> Boolean, pri
     private fun resume() {
         if (released) return
         val ids = wanted().filter { !here(it) }
-        if (ids.isEmpty()) return
-        if (metered()) watch() else fetch(ids, false, null)
+        if (ids.isEmpty()) {
+            unwatch()
+            return
+        }
+        if (metered()) {
+            watch()
+        } else {
+            unwatch()
+            fetch(ids, false, null)
+        }
     }
 
     private fun watch() {
@@ -198,13 +232,17 @@ class PackDownloads(context: Context, private val here: (String) -> Boolean, pri
         if (runCatching { cm.registerDefaultNetworkCallback(w) }.isSuccess) watcher = w
     }
 
+    private fun unwatch() {
+        watcher?.let { w -> runCatching { net?.unregisterNetworkCallback(w) } }
+        watcher = null
+    }
+
     fun release() {
         released = true
         host = null
         listener?.let { l -> runCatching { manager?.unregisterListener(l) } }
         listener = null
-        watcher?.let { w -> runCatching { net?.unregisterNetworkCallback(w) } }
-        watcher = null
+        unwatch()
     }
 
     companion object {

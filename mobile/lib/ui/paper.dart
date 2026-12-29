@@ -688,6 +688,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
       speed: short ? VoicePack.speed() : 1,
       stopped: () => !mounted || seq != _playSeq,
       onClip: (k) {
+        if (!mounted || seq != _playSeq) return;
         final row = script[at[k]].row;
         if (row != playing) setState(() => playing = row);
       },

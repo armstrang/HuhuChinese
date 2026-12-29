@@ -51,7 +51,13 @@ class WrapBook {
     var from = had.isEmpty ? cur - 52 * 7 : had.reduce(math.max) + 7;
     // nothing before the first day of practice
     final days = lm.studyDays();
-    if (days.isEmpty) return;
+    if (days.isEmpty) {
+      if (w.length < before) {
+        j['w'] = w;
+        save();
+      }
+      return;
+    }
     from = math.max(from, weekOf(days.reduce(math.min)));
     var changed = w.length < before;
     // the answer log read once, by week (a first start sums up to a year of weeks)
@@ -162,7 +168,7 @@ class WrapBook {
       if (s is Map) {
         for (final k in const ['m', 'f', 's']) {
           final v = s[k];
-          if (v is List && v.length > 1) {
+          if (v is List && v.length > 1 && v[0] is num && v[1] is num) {
             sk[k]![0] += (v[0] as num).toInt();
             sk[k]![1] += (v[1] as num).toInt();
           }
@@ -299,7 +305,7 @@ class WrapBook {
 
   Json? exportJ() => _w.isEmpty ? null : {'w': _w};
 
-  void restore(Object? raw, {bool clear = false}) {
+  void restore(Object? raw, {bool clear = false, bool keepSeen = false}) {
     if (raw is! Map || raw['w'] is! Map) {
       if (clear && raw == null) {
         j = {};
@@ -307,11 +313,13 @@ class WrapBook {
       }
       return;
     }
+    final oldSeen = keepSeen ? j['seen'] : null;
     j = {
       'w': {
         for (final e in (raw['w'] as Map).entries)
           if (int.tryParse('${e.key}') != null && e.value is Map) '${e.key}': e.value,
       },
+      'seen': ?oldSeen,
     };
     save();
   }

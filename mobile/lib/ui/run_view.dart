@@ -884,8 +884,9 @@ class _CardSwipeState extends State<CardSwipe> with SingleTickerProviderStateMix
       _gone = false;
       _buzzed = false;
       _a.value = 0;
-    } else if (!widget.enabled && oldWidget.enabled && _a.value != 0) {
-      _a.value = 0;
+    } else if (!widget.enabled && oldWidget.enabled) {
+      _gone = false;
+      if (_a.value != 0) _a.value = 0;
     }
   }
 
@@ -913,17 +914,24 @@ class _CardSwipeState extends State<CardSwipe> with SingleTickerProviderStateMix
     final right = x != 0 ? x > 0 : v > 0;
     if (still) {
       _a.value = 0;
+      _gone = false;
       right ? widget.onRight() : widget.onLeft();
       return;
     }
-    _a.animateTo(right ? w * 1.25 : -w * 1.25, duration: const Duration(milliseconds: 190), curve: Curves.easeIn).then((
-      _,
-    ) {
-      if (!mounted) return;
-      _a.value = 0;
-      _gone = false;
-      right ? widget.onRight() : widget.onLeft();
-    });
+    _a
+        .animateTo(right ? w * 1.25 : -w * 1.25, duration: const Duration(milliseconds: 190), curve: Curves.easeIn)
+        .orCancel
+        .then(
+          (_) {
+            if (!mounted || !widget.enabled) return;
+            _a.value = 0;
+            _gone = false;
+            right ? widget.onRight() : widget.onLeft();
+          },
+          onError: (_) {
+            if (mounted) _gone = false;
+          },
+        );
   }
 
   @override
