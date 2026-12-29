@@ -713,7 +713,8 @@ void eggTap(BuildContext context) {
               type: MaterialType.transparency,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 340),
-                child: Column(
+                // (a phone lying down: smaller, never over its edge)
+                child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: math.min(340, MediaQuery.sizeOf(c).width - 48), child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
@@ -750,7 +751,7 @@ void eggTap(BuildContext context) {
                       style: F.s(13.5, c: const Color(0xFFD9CFC0)),
                     ),
                   ],
-                ),
+                ))),
               ),
             ),
           ),

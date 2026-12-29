@@ -376,7 +376,7 @@ extension on _LaoshiScreenState {
     return ScenePage(
       controller: _scroll,
       mark: ground == null ? null : 'academy',
-      end: lowRoom(context) ? 16 : pad + 98,
+      end: lowRoom(context) ? 16 : pad + 28,
       head: HuhuTourAnchor(
         id: 'laoshi.header',
         child: Column(

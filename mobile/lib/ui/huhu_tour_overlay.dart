@@ -271,8 +271,10 @@ class _HuhuTourOverlayState extends State<HuhuTourOverlay> with TickerProviderSt
                 // Spotlight scrim with smooth morphing cutout & pulsing gold/accent halo.
                 Positioned.fill(
                   child: RepaintBoundary(
+                    // (TalkBack has the card's own Next, Back and Skip: the whole page is no button without a name)
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
                       onTap: () {
                         Hx.tick();
                         HuhuTour.I.next(app);

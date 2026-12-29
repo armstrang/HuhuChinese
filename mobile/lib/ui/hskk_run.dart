@@ -739,8 +739,7 @@ class _HkRunState extends State<HkRunScreen> {
       bottom = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Clock(label: t.hkLeft, leftV: _leftV, total: total),
-          const SizedBox(height: 8),
+          if (total > 0) ...[_Clock(label: t.hkLeft, leftV: _leftV, total: total), const SizedBox(height: 8)],
           BigMic(
             onTap: busy ? () => Native.I.listenStop() : (noListen && !app.canListen ? null : _speak),
             busy: busy,

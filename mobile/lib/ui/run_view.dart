@@ -713,7 +713,8 @@ class _CardView extends StatelessWidget {
           Text(
             t.fcHint,
             textAlign: TextAlign.center,
-            style: F.s(15, c: p.soft, h: 1.35),
+            // (a phone lying down: on the hills)
+            style: F.s(15, c: lowRoom(context) ? p.fg : p.soft, h: 1.35),
           ),
           const SizedBox(height: 12),
           row,

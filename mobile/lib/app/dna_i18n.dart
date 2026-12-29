@@ -9,6 +9,9 @@ class DnaCopy {
   const DnaCopy(this.lang);
   String _t(String id, String en, String th, String vi) => spkText(lang, id, en, th, vi);
 
+  /// Thai runs its words together, but Hanzi and pinyin in them have a space at both sides
+  static String _sp(String part) => part.isEmpty || RegExp('^[\u0E00-\u0E7F]').hasMatch(part) ? part : ' $part ';
+
   // ---- results
   String get adviceT => _t('Saran Huhu Laoshi', "Huhu Laoshi's advice", 'คำแนะนำจากเหล่าซือ', 'Lời khuyên của Laoshi');
   String get passed => _t('Lulus', 'Passed', 'ผ่าน', 'Đạt');
@@ -29,13 +32,13 @@ class DnaCopy {
   String headPass(String part) => _t(
     'Sudah lulus. Naikkan $part supaya lebih aman.',
     'You passed. Raise $part to be safer.',
-    'ผ่านแล้ว ฝึก$partเพิ่มจะมั่นใจกว่า',
+    'ผ่านแล้ว ฝึก${_sp(part)}เพิ่มจะมั่นใจกว่า',
     'Đã đạt. Nâng phần $part để chắc hơn.',
   );
   String headNear(String part) => _t(
     'Hampir. Kuatkan $part dulu.',
     'Almost. Strengthen $part first.',
-    'เกือบแล้ว ฝึก$partก่อน',
+    'เกือบแล้ว ฝึก${_sp(part)}ก่อน',
     'Gần đạt rồi. Củng cố phần $part trước.',
   );
   String get headLow => _t(
@@ -47,11 +50,11 @@ class DnaCopy {
   String headOpen(String part) => _t(
     'Yang paling perlu dilatih: $part.',
     'What needs practice most: $part.',
-    'ที่ควรฝึกที่สุดคือ$part',
+    'ที่ควรฝึกที่สุดคือ${_sp(part)}',
     'Cần luyện nhất: $part.',
   );
   String get headAll => _t('Semuanya benar. Mantap.', 'All correct. Well done.', 'ถูกทุกข้อ เก่งมาก', 'Đúng hết. Rất giỏi.');
-  String train(String part) => _t('Latih $part', 'Practise $part', 'ฝึก$part', 'Luyện $part');
+  String train(String part) => _t('Latih $part', 'Practise $part', 'ฝึก${_sp(part)}', 'Luyện $part');
   String weakest(int r, int n) => _t('Paling lemah, $r dari $n', 'Weakest, $r of $n', 'อ่อนที่สุด $r จาก $n', 'Yếu nhất, $r/$n');
   String weakestScore(int s) => _t('Paling lemah, skor $s', 'Weakest, score $s', 'อ่อนที่สุด $s คะแนน', 'Yếu nhất, $s điểm');
   String get orderT => _t('Susunan kalimat', 'Word order', 'การเรียงประโยค', 'Trật tự câu');

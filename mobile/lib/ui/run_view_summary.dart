@@ -97,7 +97,7 @@ class _SummaryState extends State<_Summary> {
     return ScenePage(
       controller: widget.controller,
       gap: 44,
-      end: MediaQuery.paddingOf(context).bottom + (widget.mode == 'session' ? 24 : 98),
+      end: MediaQuery.paddingOf(context).bottom + 24,
       head: Capsule(
         title: widget.title,
         // (a phone lying down keeps the room for the button)
@@ -189,7 +189,7 @@ class _SummaryState extends State<_Summary> {
           CalmH(t.sumWrong),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Wrap(spacing: 8, runSpacing: 8, children: [for (final d in wrong.take(12)) WordChip(w: d, short: true)]),
+            child: Wrap(spacing: 8, children: [for (final d in wrong.take(12)) WordChip(w: d, short: true)]),
           ),
         ],
         if (n > 0)
@@ -651,7 +651,7 @@ class _MockRow extends StatelessWidget {
                     children: [
                       Hz(d, size: 16, weight: FontWeight.w900, family: F.hz),
                       Py(d, size: 12.5),
-                      Text('· ${app.m1(d)}', style: F.s(12.5, c: p.soft)),
+                      if (app.m1(d).isNotEmpty) Text('· ${app.m1(d)}', style: F.s(12.5, c: p.soft)),
                       Spk(d.h, pinyin: d.p, size: 26),
                     ],
                   ),

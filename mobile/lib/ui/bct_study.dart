@@ -608,7 +608,8 @@ class _BctStudyState extends State<BctStudyScreen> {
       );
     }
     final live = mode == 'cards' || mode == 'quiz';
-    syncLive(this, 'home', live);
+    // (the end of a round as well, as in HSK: the tab bar stood over its last button at large text)
+    syncLive(this, 'home', live || mode == 'done');
     if (live) {
       final n = mode == 'cards' ? deck.length : qs.length;
       return ZoomSwap(
@@ -897,7 +898,8 @@ class _BctStudyState extends State<BctStudyScreen> {
           Text(
             t.fcHint,
             textAlign: TextAlign.center,
-            style: F.s(15, c: p.soft, h: 1.35),
+            // (a phone lying down: on the hills)
+            style: F.s(15, c: lowRoom(context) ? p.fg : p.soft, h: 1.35),
           ),
           const SizedBox(height: 10),
           CardAnswers(onDont: () => _cardAnswer('no'), onKnow: () => _claimCard(word)),
