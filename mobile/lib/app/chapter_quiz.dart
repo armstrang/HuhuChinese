@@ -849,10 +849,16 @@ class ChapterQuiz {
 
   /// a chapter word to take out of [z]: one the learner cannot read back from the page, neither from the rest of the
   /// line nor from [beside] (QA M11: 感冒 stood twice in one line). With [any] the first word will do.
-  Word? _hidden(String z, {String beside = '', bool any = false}) => l
-      .wordsIn(z)
+  Word? _hidden(String z, {String beside = '', bool any = false, bool wide = false}) => l
+      .wordsIn(z, among: wide ? _levelWordsOf(z) : null)
       .where((w) => _whole(z, w.h) && (any || !'${z.replaceFirst(w.h, ' ')} $beside'.contains(w.h)))
       .firstOrNull;
+
+  /// every word of [z] of two characters or more, up to the chapter's level
+  Iterable<Word> _levelWordsOf(String z) => [
+        for (final (_, w) in LessonLex.of(a).cut(z))
+          if (w != null && w.h.length > 1 && w.l <= _lv && w.h != '你好' && w.h != '没有') w,
+      ];
 
   /// [h] stands in [z] as a word of its own, not as a part of another (算 in 打算, 满 in 满意, 印 in 印尼)
   bool _whole(String z, String h) {
@@ -882,12 +888,12 @@ class ChapterQuiz {
 
   /// the other person's line and the learner's answer to it with a chapter word missing
   QItem? _fill() {
-    for (final any in [false, true]) {
+    for (final (any, wide) in [(false, false), (false, true), (true, false)]) {
       for (final d in l.dialogue) {
         if (!d.learner || d.zh.isEmpty) continue;
         final q = l.dialogue.where((x) => !x.learner && x.turn == d.turn && x.talkId == d.talkId).firstOrNull;
         if (q == null) continue;
-        final w = _hidden(d.zh, beside: q.zh, any: any);
+        final w = _hidden(d.zh, beside: q.zh, any: any, wide: wide);
         if (w == null) continue;
         final (o, i) = _mix(w.h, _wrongFor(w, d.zh));
         if (o.length < optsLeast) continue;

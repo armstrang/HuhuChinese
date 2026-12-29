@@ -31,6 +31,8 @@ void main() {
               final w = q.w!.h;
               final left = q.kind == QKind.gap ? q.ask : q.claim.replaceFirst(w, '');
               if (left.contains(w)) bad.add('${c.id} $w stands in $left');
+              // nor may the question above the line say it (QA M11: 票, 街, 最近)
+              if (q.kind == QKind.fill && q.ask.contains(w)) bad.add('${c.id} $w stands in the question ${q.ask}');
               // 算 in 打算, 满 in 满意: half a word is no question about the word
               final line = q.kind == QKind.gap ? q.say : q.claim;
               final cut = LessonLex.of(a).cut(line);
