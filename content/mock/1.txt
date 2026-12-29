@@ -585,7 +585,7 @@ ans: A
 tr: Kita bertemu jam tiga sore di sekolah. Mereka bertemu di mana? | Let's meet at the school at three this afternoon. Where are they meeting? | บ่ายสามโมงวันนี้เราเจอกันที่โรงเรียนนะ พวกเขาจะเจอกันที่ไหน | Ba giờ chiều nay chúng ta gặp nhau ở trường nhé. Họ gặp nhau ở đâu?
 
 ## picr d1
-img: A=cat B=airplane C=hot-beverage D=sleeping-face E=student F=bicycle
+img: A=cat B=airplane C=teacup-without-handle D=sleeping-face E=student F=bicycle
 - 我们坐飞机去北京。 = B | Kami naik pesawat ke Beijing. | We're flying to Beijing. | เรานั่งเครื่องบินไปปักกิ่ง | Chúng tôi đi máy bay đến Bắc Kinh.
 - 太晚了，我想睡觉了。 = D | Sudah terlalu malam, aku mau tidur. | It's late; I want to sleep. | ดึกแล้ว ฉันอยากนอน | Muộn rồi, tôi muốn ngủ.
 - 这只猫很漂亮。 = A | Kucing ini cantik sekali. | This cat is very pretty. | แมวตัวนี้สวยมาก | Con mèo này rất đẹp.
@@ -603,7 +603,7 @@ allow: 王小明
 
 ## gap d1
 opt: A=没/B=会/C=在/D=几/E=吗/F=请
-- 我（ ）说汉语。 = B | Aku bisa bahasa Mandarin. | I can speak Chinese. | ฉันพูดภาษาจีนได้ | Tôi biết nói tiếng Trung.
+- 他（ ）开车，我不会。 = B | Dia bisa menyetir, aku tidak. | He can drive; I can't. | เขาขับรถเป็น ฉันขับไม่เป็น | Anh ấy biết lái xe, tôi thì không.
 - 你家有（ ）个人？ = D | Di rumahmu ada berapa orang? | How many people are in your family? | บ้านคุณมีกี่คน | Nhà bạn có mấy người?
 - 你是老师（ ）？ = E | Kamu guru? | Are you a teacher? | คุณเป็นครูใช่ไหม | Bạn là giáo viên à?
 - 我（ ）有钱。 = A | Aku tidak punya uang. | I have no money. | ฉันไม่มีเงิน | Tôi không có tiền.
@@ -707,7 +707,7 @@ ans: A
 tr: Kamu mau beli apa? | What do you want to buy? | คุณอยากซื้ออะไร | Bạn muốn mua gì?
 
 ## pic e1
-img: A=airplane B=red-apple C=mobile-phone D=student E=hot-beverage F=bus
+img: A=airplane B=red-apple C=mobile-phone D=student E=teacup-without-handle F=bus
 - 女：你什么时候去中国？/男：下个月，坐飞机去。 = A | Kapan kamu ke Tiongkok? — Bulan depan, naik pesawat. | When are you going to China? — Next month, by plane. | คุณจะไปจีนเมื่อไร — เดือนหน้า นั่งเครื่องบินไป | Khi nào bạn đi Trung Quốc? — Tháng sau, tôi đi máy bay.
 - 男：你想吃什么水果？/女：苹果。 = B | Mau buah apa? — Apel. | What fruit would you like? — Apples. | คุณอยากกินผลไม้อะไร — แอปเปิล | Bạn muốn ăn quả gì? — Táo.
 - 女：你看见我的手机了吗？/男：在桌子上。 = C | Kamu lihat ponselku? — Di atas meja. | Have you seen my phone? — It's on the table. | เห็นโทรศัพท์ฉันไหม — อยู่บนโต๊ะ | Bạn có thấy điện thoại của tôi không? — Ở trên bàn đấy.
