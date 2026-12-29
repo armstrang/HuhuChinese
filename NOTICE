@@ -8,9 +8,9 @@ Words read by people
   Most word and syllable recordings (in huhu-voices-v1.zip) are from Audio-CMN
   https://github.com/hugolpz/audio-cmn, 2015, Chen Wang, Yue Tan, Nicolas Vion,
   Hugo Pierre Lopez, licensed under CC BY-SA 4.0
-  (https://creativecommons.org/licenses/by-sa/4.0/); cut, levelled and encoded
-  again, and shared under the same licence. content/speak/words.tsv lists them
-  (column src: h: and s:).
+  (https://creativecommons.org/licenses/by-sa/4.0/); cut, levelled, 39 words
+  joined from single syllables, encoded again, and shared under the same licence. content/speak/words.tsv lists them
+  (column src: h:, s: and p:).
 
 Dialogue, speaking practice and simulation voices
   All other recorded voices (in the same file) were generated with:
@@ -30,6 +30,21 @@ Offline speech recognition
     Licensed under the Apache License, Version 2.0.
   - sherpa-onnx-streaming-zipformer-multi-zh-hans-int8-2023-12-13
     Licensed under the Apache License, Version 2.0.
+  - ONNX Runtime, Copyright (c) Microsoft Corporation (inside sherpa-onnx)
+    https://github.com/microsoft/onnxruntime
+    Licensed under the MIT License. The other parts inside sherpa-onnx (KISS FFT,
+    JSON for Modern C++, hclust-cpp, Eigen and more) are in licenses.txt.
+
+Word lists, strokes, pictures and fonts
+  - HSK word list and pinyin: harukicoder/hsk30 (MIT)
+  - Kinds of words: ivankra/hsk30 (MIT); word frequencies: jieba (MIT)
+  - Stroke outlines: Make Me a Hanzi, from fonts of Arphic Technology Co., Ltd.
+    (Arphic Public License); changes in content/strokes/README.md
+  - Simulation pictures: Fluent Emoji, Copyright (c) Microsoft Corporation (MIT)
+  - Fonts: SIL Open Font License 1.1, listed in licenses.txt
+
+Framework
+  - Flutter and Dart (BSD 3-Clause)
 
 You may obtain a copy of the Apache License, Version 2.0 at
     http://www.apache.org/licenses/LICENSE-2.0

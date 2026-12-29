@@ -1,4 +1,4 @@
-# Shadowing conversations, HSK 1–3 (content only; the app does not read them yet)
+# Shadowing conversations, HSK 1–3 (the app reads them through `mobile/tool/make_shadow_app.py`)
 
 120 short conversations for the shadowing step (Josh, 20–21 Dec 2026: speaking = hear a line, say it, a plain
 1–100 score; lines appear one by one; nothing without context, no abrupt ending; HSK 1–2 light and fun).
