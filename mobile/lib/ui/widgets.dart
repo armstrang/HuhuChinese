@@ -106,6 +106,22 @@ double textWidth(BuildContext context, String text, TextStyle style) {
   return w;
 }
 
+/// how tall some texts stand under each other in [w] at the phone's text size ([each] = what stands round each of them,
+/// [more] = what else stands there)
+double textsTall(BuildContext context, TextStyle style, List<String> texts, double w, {double each = 0, double more = 0}) {
+  var h = more;
+  for (final x in texts) {
+    final tp = TextPainter(
+      text: TextSpan(text: x, style: asDrawn(context, style)),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: w);
+    h += tp.height + each;
+    tp.dispose();
+  }
+  return h;
+}
+
 /// a gap (＿＿) is one: at the end of a line it goes to the next one whole, or it would read as two gaps
 String wholeGap(String s) => s.contains('＿＿') ? s.replaceAll(RegExp('＿(?=＿)'), '＿\u2060') : s;
 
