@@ -66,7 +66,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   as the brand colour (the icon, store graphics, the main accent). The jade themes `giok`/`giokm` are fine: one theme
   among seven, not the brand.
 - **Package & APK signing** (every agent follows this): package **`com.armstrang.xueci`** never changes. `versionCode`:
-  release 2000 + run, alphas 1900 + run, Play test bundles 2120 + run. No key ever goes in the repo. APKs on GitHub (release and alpha) are
+  release 2000 + run, alphas 1900 + run, Play test bundles 2120 + run (all above 2.0.9 = 2112). No key ever goes in the repo. APKs on GitHub (release and alpha) are
   signed **only in GitHub Actions** with the sideload key from secrets `XC_SIGN_*` (created once by
   `make-sideload-key.yml`; never reuse the retired public `keystore/xueci.jks` in git history, and never replace the
   sideload key unless Josh says so). Play bundles use the upload key (`XC_UPLOAD_*` when `XC_PLAY=1`); Google Play
