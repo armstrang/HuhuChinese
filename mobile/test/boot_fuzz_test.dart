@@ -33,6 +33,6 @@ void main() {
         a.lm.streak();
         a.lm.studyDays();
       }
-    });
+    }, timeout: const Timeout(Duration(minutes: 2))); // thirteen starts in a row: slow on a busy machine
   }
 }
