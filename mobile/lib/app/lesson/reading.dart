@@ -479,8 +479,18 @@ List<List<String>> _mixes(List<String> xs) => xs.length < 2
           for (final rest in _mixes([...xs.take(i), ...xs.skip(i + 1)])) [xs[i], ...rest],
       ];
 
-/// the orders the tiles of [zh] may be put in and still say it: its parts the other way round (我们是同学，她是艾娜),
-/// the time before or after the person (下午我们… / 我们下午…), the people of a list in any order
+/// a part that says something of its own about a person: 她是艾娜, 我们是同学
+final _tells = RegExp('^(?:我们|你们|他们|她们|我|你|他|她)(?!好|呢)');
+
+/// a word that ties a part to the one before or after it, or asks or suggests something
+final _tied = RegExp(
+  '[先再就也还才又都却吗呢吧么]|然后|后来|最后|结果|因为|所以|虽然|但|可是|不过|如果|要是|只要|只有|除了|而|另外|其实|当然|为了|这|那|什么|哪|谁|几|多少',
+);
+
+/// the orders the tiles of [zh] may be put in and still say it: two statements about people the other way round
+/// (我们是同学，她是艾娜), the time before or after the person (下午我们… / 我们下午…), the people of a list in any order.
+/// Any other parts keep their order: 好，往前走，再往左走 or 虽然…但… said the other way round is another sentence or
+/// none (QA, 29 Dec 2026)
 Set<String> tileOrders(String zh) {
   final parts = zh.split(_marks).where((p) => p.isNotEmpty).toList();
   Set<String> one(String p) {
@@ -489,14 +499,16 @@ Set<String> tileOrders(String zh) {
       final and = xs.last.indexOf('和');
       final tail = and > 0 ? xs.last.substring(and) : '';
       if (and > 0) xs[xs.length - 1] = xs.last.substring(0, and);
-      return xs.length > 4 ? {p.replaceAll('、', '')} : {for (final m in _mixes(xs)) '${m.join()}$tail'};
+      // (a list alone, 爸爸、妈妈、哥哥: inside a longer part its ends hold other words)
+      return xs.length > 4 || xs.any((x) => x.length > 3) ? {p.replaceAll('、', '')} : {for (final m in _mixes(xs)) '${m.join()}$tail'};
     }
     final m = _whoWhen.firstMatch(p) ?? _whenWho.firstMatch(p);
     return {p, if (m != null) '${m[2]}${m[1]}${m[3]}'};
   }
 
+  final free = parts.length <= 4 && !zh.contains('？') && parts.every((p) => _tells.hasMatch(p) && !_tied.hasMatch(p));
   var out = <String>{};
-  for (final order in parts.length > 4 ? [parts] : _mixes(parts)) {
+  for (final order in free ? _mixes(parts) : [parts]) {
     var made = {''};
     for (final p in order) {
       made = {for (final a in made) for (final b in one(p)) '$a$b'};

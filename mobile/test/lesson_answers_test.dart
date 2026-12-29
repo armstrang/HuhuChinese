@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/chapter_quiz.dart';
 import 'package:xueci/app/lesson.dart';
+import 'package:xueci/app/lesson/reading.dart' show tileOrders;
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/ui/lesson.dart' show loadLesson;
 import 'lesson_test.dart' show bootLesson;
@@ -92,4 +93,45 @@ void main() {
     expect(n.length, greaterThan(12), reason: '$n');
     expect(bad, isEmpty, reason: '${bad.length}\n${bad.take(40).join('\n')}');
   }, timeout: const Timeout(Duration(minutes: 12)));
+
+  // QA, 29 Dec 2026: 好，再往左走，往前走 was right for 好，往前走，再往左走
+  test('the pieces of a sentence with parts tied to one another are right in one order only', () async {
+    final a = app = await bootLesson();
+    final tied = RegExp('先|再|然后|因为|所以|虽然|但|如果|就|也|还|才|吗|？|好，');
+    final marks = RegExp(r'[，。？！：；\s]+');
+    final bad = <String>{};
+    final swaps = <String>{};
+    var seen = 0;
+    final ids = [
+      for (var lv = 1; lv <= 6; lv++) for (final c in SyllabusEngine.chaptersFor(a, lv)) c.id,
+      for (final b in ['a', 'b']) for (final m in SyllabusEngine.bctModulesFor(a, b)) m.id,
+    ];
+    for (final id in ids) {
+      for (final rv in [false, if (!id.startsWith('b')) true]) {
+        final l = (await loadLesson(a, id, revisit: rv))!;
+        for (var seed = 1; seed <= seeds + 1; seed++) {
+          for (final z in rv ? [ChapterQuiz.build(a, l, seed: seed)] : [for (final s in LStage.values) ChapterQuiz.stage(a, l, s, seed: seed)]) {
+            for (final q in z.items) {
+              if (q.pieces.isEmpty || !const {QKind.order, QKind.pattern, QKind.make, QKind.reply, QKind.surprise}.contains(q.kind)) continue;
+              final zh = q.task != null ? q.task!.model.zh : (q.claim.isNotEmpty ? q.claim : (q.ok.isNotEmpty ? q.ok.first : q.whole));
+              final ps = zh.split(marks).where((p) => p.isNotEmpty).toList();
+              if (ps.length < 2) continue;
+              seen++;
+              for (var i = 0; i + 1 < ps.length; i++) {
+                final other = [...ps.take(i), ps[i + 1], ps[i], ...ps.skip(i + 2)].join();
+                if (other == ps.join() || !z.isRight(q, text: other)) continue;
+                swaps.add(zh);
+                if (tied.hasMatch(zh)) bad.add('$id ${q.kind.name} $zh takes $other');
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(seen, greaterThan(200));
+    expect(bad, isEmpty, reason: '${bad.length}\n${bad.take(20).join('\n')}');
+    // two statements that stand alone may still change places
+    expect(tileOrders('她是艾娜，我们是同学。'), contains('我们是同学她是艾娜'));
+    expect(swaps.length, lessThan(12), reason: swaps.join('\n'));
+  }, timeout: const Timeout(Duration(minutes: 6)));
 }
