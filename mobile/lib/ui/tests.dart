@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'motion.dart' show Enter, calmOf;
 import '../app/app.dart';
 import '../app/haptics.dart';
+import '../app/lesson/reading.dart' show sameOrder;
 import '../app/runner.dart';
 import '../app/syllabus.dart' show SyllabusEngine;
 import '../engine/learn.dart';
@@ -617,7 +618,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
   void _order(List<String> o) {
     final it = _ptIt;
     if (it == null) return;
-    _answer(it, o.join() == (app.lm.ptPieces(it.d) ?? const []).join());
+    _answer(it, sameOrder(o.join(), (app.lm.ptPieces(it.d) ?? const []).join()));
   }
 
   void _finish() {
@@ -1182,7 +1183,7 @@ class _TribScreenState extends State<TribScreen> {
           pick: pick,
           onPick: _pick,
           onTyped: (v) => _pick(app.lm.pyCheck(it.d, v).ok ? -2 : -4),
-          onOrder: (o) => _pick(o.join() == (app.lm.ptPieces(it.d) ?? const []).join() ? -2 : -4)),
+          onOrder: (o) => _pick(sameOrder(o.join(), (app.lm.ptPieces(it.d) ?? const []).join()) ? -2 : -4)),
       ),
     );
   }

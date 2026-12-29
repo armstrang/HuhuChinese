@@ -469,12 +469,13 @@ class HanReader {
 }
 
 final _marks = RegExp(r'[，。？！：；\s]+');
-final _whoWhen = RegExp(
-  '^(我们|你们|他们|她们|我|你|他|她)((?:今天|明天|昨天|现在|每天|周末|早上|上午|中午|下午|晚上|(?:[一两二三四五六七八九十]+点半?))+)(.+)\$',
-);
-final _whenWho = RegExp(
-  '^((?:今天|明天|昨天|现在|每天|周末|早上|上午|中午|下午|晚上|(?:[一两二三四五六七八九十]+点半?))+)(我们|你们|他们|她们|我|你|他|她)(.+)\$',
-);
+const _who = '(我们|你们|他们|她们|我|你|他|她)';
+// (十点左右, 九点前, 今天的 and 一点儿 are not cut: 十点我左右到家 is no Chinese, QA 29 Dec 2026)
+const _when =
+    '((?:今天|明天|昨天|现在|每天|周末|早上|上午|中午|下午|晚上|(?:[一两二三四五六七八九十]+点半?(?![刻多钟儿一两二三四五六七八九十])))+)(?!的|左右|[以之]?[前后])';
+final _whoWhen = RegExp('^$_who$_when(.+)\$');
+// (nor is 我 cut from 我妈妈, 我们 from 我们几个老同学)
+final _whenWho = RegExp('^$_when$_who(?!的|家|几|两|俩|全|[爸妈哥姐弟妹爷奶]|朋友|同学|老师|公司)(.+)\$');
 
 List<List<String>> _mixes(List<String> xs) => xs.length < 2
     ? [xs]
@@ -483,8 +484,8 @@ List<List<String>> _mixes(List<String> xs) => xs.length < 2
           for (final rest in _mixes([...xs.take(i), ...xs.skip(i + 1)])) [xs[i], ...rest],
       ];
 
-/// a part that says something of its own about a person: 她是艾娜, 我们是同学
-final _tells = RegExp('^(?:我们|你们|他们|她们|我|你|他|她)(?!好|呢)');
+/// a part that says something of its own about a person, and the word it says it with: 她[是]艾娜, 我们[是]同学
+final _tells = RegExp('^(?:我们|你们|他们|她们|我|你|他|她)(?!好|呢|不|没)(.)');
 
 /// a word that ties a part to the one before or after it, or asks or suggests something
 final _tied = RegExp(
@@ -503,14 +504,19 @@ Set<String> tileOrders(String zh) {
       final and = xs.last.indexOf('和');
       final tail = and > 0 ? xs.last.substring(and) : '';
       if (and > 0) xs[xs.length - 1] = xs.last.substring(0, and);
-      // (a list alone, 爸爸、妈妈、哥哥: inside a longer part its ends hold other words)
-      return xs.length > 4 || xs.any((x) => x.length > 3) ? {p.replaceAll('、', '')} : {for (final m in _mixes(xs)) '${m.join()}$tail'};
+      // (a list alone, 爸爸、妈妈、哥哥: inside a longer part, 会唱歌、跳舞, its ends hold other words)
+      return xs.length > 4 || xs.any((x) => x.length > 3 || x.length != xs.first.length) ? {p.replaceAll('、', '')} : {for (final m in _mixes(xs)) '${m.join()}$tail'};
     }
     final m = _whoWhen.firstMatch(p) ?? _whenWho.firstMatch(p);
     return {p, if (m != null) '${m[2]}${m[1]}${m[3]}'};
   }
 
-  final free = parts.length <= 4 && !zh.contains('？') && parts.every((p) => _tells.hasMatch(p) && !_tied.hasMatch(p));
+  // two of a kind only, 我喝茶，他喝咖啡: 他不理我，我跟他说话 is another story the other way round
+  final free =
+      parts.length <= 4 &&
+      !zh.contains('？') &&
+      parts.every((p) => _tells.hasMatch(p) && !_tied.hasMatch(p)) &&
+      parts.map((p) => _tells.firstMatch(p)![1]).toSet().length == 1;
   var out = <String>{};
   for (final order in free ? _mixes(parts) : [parts]) {
     var made = {''};
