@@ -39,7 +39,7 @@ Huhu Chinese (sebelumnya Huhulingo) adalah aplikasi Android untuk belajar Mandar
 - **Ranah kultivasi.** Levelmu tampil sebagai ranah, dari 凡人 sampai 飞升. Tes penempatan membuka jalan, lalu ranah hanya naik lewat terobosan 雷劫.
 - **Tata bahasa 语法.** Buku poin tata bahasa HSK per level, dengan contoh dan latihan.
 - **Simulasi ujian.** Lima paket per level HSK dengan susunan kertas HSK 3.0 (dengar, baca, tulis), tampilan seperti ujian komputer, plus BCT（A） dan BCT（B）. Soal ditulis untuk aplikasi ini, bukan soal resmi.
-- **Berbicara.** Latihan HSKK, shadowing, dan percakapan. Ucapanmu dikenali langsung di HP, tanpa internet.
+- **Berbicara.** Latihan HSKK, shadowing, dan percakapan. Ucapanmu dikenali di HP dengan model offline (pengenal suara bawaan HP hanya cadangan).
 - **Dunia BCT.** Kosakata bisnis, percakapan dengan klien, dan peringkat dari 实习 sampai 董事.
 - **Lautan Jiwa.** Bola jaringan kata, lima elemen, koleksi medali dan gelar, serta kilas balik mingguan sampai tahunan.
 - **Lainnya.** Telinga tajam (kata yang mirip bunyinya), widget, pengingat harian, cadangan file `.huhulingo` atau sinkron Google Drive milikmu sendiri.
