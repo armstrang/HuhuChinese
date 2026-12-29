@@ -426,15 +426,6 @@ class _ChartPainter extends CustomPainter {
   bool shouldRepaint(_ChartPainter o) => o.c != c || o.ink != ink || o.line != line || o.soft != soft || o.size != size;
 }
 
-/// a line of a dialogue as printed: '男：…' → speaker + words
-List<PLine> splitLines(String z) => [
-  for (final s in z.split('/').map((x) => x.trim()).where((x) => x.isNotEmpty))
-    () {
-      final m = RegExp(r'^(男|女|问)[：:](.*)$').firstMatch(s);
-      return m == null ? PLine('', s, '') : PLine(m.group(1)!, m.group(2)!.trim(), '');
-    }(),
-];
-
 /// Chinese text, with its pinyin above it on HSK 1–2 papers
 class ZhText extends StatelessWidget {
   final String z;

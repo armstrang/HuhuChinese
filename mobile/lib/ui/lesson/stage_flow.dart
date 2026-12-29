@@ -272,6 +272,7 @@ class StageScreenState extends State<StageScreen> {
               if ((x.kind != QKind.shadow || lessonCanTalk()) &&
                   (x.kind != QKind.dict || lessonCanHear()) &&
                   (x.kind != QKind.picHear || lessonCanHear()) &&
+                  !ReviewQueue.mute(app, x) &&
                   // a find in the picture needs the picture (Play may not have fetched it yet)
                   (x.kind != QKind.see || ArtStore.I.has(ArtImg.panelPath(x.claim))) &&
                   (x.kind != QKind.scene || ArtImg.hasScene(own.sceneId)))

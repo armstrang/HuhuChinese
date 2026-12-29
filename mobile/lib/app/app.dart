@@ -25,6 +25,7 @@ import '../engine/js.dart';
 import '../engine/learn.dart';
 import '../engine/model.dart' show Item;
 import '../i18n/l10.dart';
+import 'bct_engine.dart' show BctEngine;
 import 'bct_prog.dart';
 import 'bct_rank.dart';
 import 'clock_mend.dart';
@@ -406,6 +407,8 @@ abstract class _AppCore extends ChangeNotifier {
     _lastDirtySig = driveSig();
     await _ensureLocaleData(lang);
     lm.ttsReady = () => ttsOK;
+    lm.said = VoicePack.instance.says;
+    BctEngine.said = (w) => VoicePack.instance.says(w.h, w.p);
     lm.onPractice = () => runner.studied();
     loadRem();
     canRemind = Native.I.isAndroid;

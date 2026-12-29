@@ -240,6 +240,8 @@ extension LMRealms on LM {
       pool = grammarFirst(pool, l);
     } else if (q == 'c') {
       pool = pool.where(LM.clozeOK).toList();
+    } else if (q == 'lm') {
+      pool = pool.where((d) => said(d.h, d.p)).toList();
     }
     if (pool.isEmpty) return null;
     final fresh = pool.where((d) => !chars(d.h).any(st.chars.contains)).toList();
@@ -533,7 +535,7 @@ extension LMRealms on LM {
         continue;
       }
       for (var i = 0; i < s.n; i++) {
-        final d = take((x) => s.q == 'c' || s.q == 't' ? LM.clozeOK(x) : true);
+        final d = take((x) => s.q == 'c' || s.q == 't' ? LM.clozeOK(x) : !s.tts || said(x.h, x.p));
         if (d == null) break;
         final it = Item.q(d, s.q, l: l, strike: s.k);
         if (s.timed) it.limit = LM.limitOf(l);

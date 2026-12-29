@@ -791,6 +791,11 @@ class LM {
 
   static bool clozeOK(Word d) => d.z.isNotEmpty && d.z.contains(d.h);
   bool Function() ttsReady = () => false;
+
+  /// whether this phone has a recording of [zh] (a word with its pinyin, or a sentence with none): what has none is never
+  /// asked by ear (QA E1, 29 Dec 2026: words whose reading was put right wait for their new clip)
+  bool Function(String zh, String pinyin) said = (_, _) => true;
+  bool hears(Word d) => ttsReady() && said(d.h, d.p);
   BctBank? bct; // the BCT-style practice bank (bct.dart), set at boot
 
   /// the translation of an example sentence: the right one and three of other words' sentences, preferring look-
@@ -944,10 +949,10 @@ class LM {
   String pickType(Word d) {
     final e = mem[d.id], t = now();
     if (e == null) return 'm';
-    final toneOK = canTone(d);
+    final toneOK = canTone(d), ear = hears(d);
     if (e.L == 1) {
       if (e.f == null) return 'f';
-      if (e.s == null) return toneOK ? 's' : (ttsReady() ? 'l' : 'm');
+      if (e.s == null) return toneOK ? 's' : (ear ? 'l' : 'm');
     }
     // Auto-deescalate leeches back to simple meaning recognition until meaning stability recovers.
     if (isLeech(d.id, e) && (e.m == null || e.m![3] <= 1 || e.m![1] < 2.0)) return 'm';
@@ -956,7 +961,7 @@ class LM {
     final c = <(String, double)>[('m', r(e.m))];
     if (_has(e, 'm') || e.L != null) {
       c.add(('f', r(e.f)));
-      if (toneOK || ttsReady()) c.add(('s', r(e.s)));
+      if (toneOK || ear) c.add(('s', r(e.s)));
     }
     final thresh = dr();
     final sc = <(String, double)>[
@@ -968,7 +973,7 @@ class LM {
     if (k == 'f' && _has(e, 'f') && x < 0.2) return 'p';
     if (k == 'm' && _has(e, 'm') && d.l >= 3 && clozeOK(d) && x < 0.2) return 't';
     if (k == 'f' && _has(e, 'f') && clozeOK(d) && x < 0.5) return 'c';
-    if (k == 's' && ttsReady() && (!toneOK || (_has(e, 's') && R() < 0.4))) return 'l';
+    if (k == 's' && ear && (!toneOK || (_has(e, 's') && R() < 0.4))) return 'l';
     if (k == 's' && !toneOK) return 'm';
     return k;
   }
@@ -1124,7 +1129,7 @@ class LM {
   List<Item> quizRound(List<Word> pool, int n, String? type) {
     final t = now(), r = dr();
     final sc = <(double, Word)>[];
-    final src = type == 'c' || type == 't' ? pool.where(clozeOK).toList() : pool;
+    final src = type == 'c' || type == 't' ? pool.where(clozeOK).toList() : (type == 'l' ? pool.where((d) => said(d.h, d.p)).toList() : pool);
     for (final d in src) {
       final e = mem[d.id];
       if (e == null) continue;
@@ -1261,7 +1266,7 @@ class LM {
             'c' || 'ls' => x.wrong.length >= 3,
             'lj' => x.wrong.isNotEmpty,
             _ => true,
-          });
+          } && (part != 'listen' || said(x.z, '')));
           if (s == null) continue;
           final it = Item.q(s.word, q, part: part);
           switch (q) {

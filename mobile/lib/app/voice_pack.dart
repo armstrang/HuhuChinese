@@ -127,7 +127,9 @@ class VoicePack {
       final c = clipFor(d.$1, d.$2, variant: d.$3);
       if (c != null) return c;
     }
-    for (final p in [pinyin, pinyinOf(t)]) {
+    // (a reading that was asked for and has no clip is not said in another one; 一 and 不 change with what follows them)
+    final loose = pinyin == null || pinyin.isEmpty || _sandhi.hasMatch(t);
+    for (final p in [pinyin, if (loose) pinyinOf(t)]) {
       if (p == null || p.isEmpty) continue;
       final w = wordClip(t, p);
       if (hasClip(w)) return w;
@@ -138,6 +140,11 @@ class VoicePack {
     }
     return null;
   }
+
+  static final _sandhi = RegExp('[一不]');
+
+  /// whether [text] can be heard; before the packs are known (or in a test without a voice) nothing is ruled out
+  bool says(String text, String pinyin) => !ready || find(text, pinyin: pinyin) != null;
 
   static String _fnv(String s) {
     var h = 0x811c9dc5;

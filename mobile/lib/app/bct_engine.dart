@@ -43,15 +43,21 @@ class BctEngine {
   static final _cut = RegExp(r'[;,/]');
 
   /// every meaning a gloss names, without what stands in brackets (the word files put a comma between them)
-  static Set<String> _senses(BctW w, String lang) => {
+  /// (all four languages: 客户 and 顾客 are the same word in one and two in another, and both are right)
+  static Set<String> _senses(BctW w) => {for (final l in const ['id', 'en', 'th', 'vi']) ..._sensesIn(w, l)};
+  static Set<String> _sensesIn(BctW w, String lang) => {
     for (final part in meaningOf(w, lang).replaceAll(_aside, ' ').split(_cut))
       if (part.trim().isNotEmpty) part.trim().toLowerCase(),
   };
+
+  /// whether the word has its recording (set at boot): one without is not asked by ear
+  static bool Function(BctW w) said = (_) => true;
 
   static bool supports(BctW w, BctQuizKind kind, String lang) => switch (kind) {
     BctQuizKind.sentence => (w.z?.contains(w.h) ?? false) && meaningOf(w, lang).isNotEmpty,
     BctQuizKind.tone => splitSyllables(w).isNotEmpty,
     BctQuizKind.speak => w.h.trim().isNotEmpty,
+    BctQuizKind.listen => meaningOf(w, lang).isNotEmpty && said(w),
     _ => meaningOf(w, lang).isNotEmpty,
   };
 
@@ -212,10 +218,11 @@ class BctEngine {
       final right = splitSyllables(word).join(' ');
       return BctQuizItem(word, kind, opts, opts.indexOf(right));
     }
+    if (kind == BctQuizKind.listen && !said(word)) return null;
     final isMeaning = kind == BctQuizKind.meaning;
     final answer = isMeaning ? meaningOf(word, lang) : word.h;
     if (answer.isEmpty) return null;
-    final wordSenses = _senses(word, lang).toSet();
+    final wordSenses = _senses(word);
     final wordPy = _soundKey(word);
 
     // Sample fresh distractors per question (never reusing the same slice from index 0!).
@@ -231,7 +238,7 @@ class BctEngine {
       // Exclude homophones in listening mode so two choices are never audibly identical.
       if (kind == BctQuizKind.listen && _soundKey(o) == wordPy) return false;
       // Exclude synonymous words (shared meaning sense) in meaning, recall, and sentence modes.
-      final oSenses = _senses(o, lang);
+      final oSenses = _senses(o);
       if (oSenses.any(wordSenses.contains)) return false;
       return true;
     }

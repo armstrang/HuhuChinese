@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import '../engine/learn.dart';
 import 'app.dart';
 import 'speech.dart' show isHan;
+import 'voice_pack.dart';
 import '../data/json_off.dart';
 
 /// one option: its letter, its text (or a picture's name) and, on HSK 1–2 papers, its pinyin
@@ -617,6 +618,34 @@ Set<String> _marks(PUnit u, [int? i]) {
 /// '男：…/女：…' → the lines without their speakers
 List<String> splitTalk(String z) => [for (final s in z.split('/')) s.trim().replaceFirst(RegExp(r'^(男|女|问)[：:]'), '')];
 
+/// a line of a dialogue as printed: '男：…' → speaker + words
+List<PLine> splitLines(String z) => [
+  for (final s in z.split('/').map((x) => x.trim()).where((x) => x.isNotEmpty))
+    () {
+      final m = RegExp(r'^(男|女|问)[：:](.*)$').firstMatch(s);
+      return m == null ? PLine('', s, '') : PLine(m.group(1)!, m.group(2)!.trim(), '');
+    }(),
+];
+
+/// what a page plays, line by line: each question's lines in turn (a group), or the talk and then its questions
+List<({int row, PLine line})> paperScript(PUnit u, List<int> qi) => [
+  if (u.k == 'pic' || u.k == 'tf')
+    for (final (i, q) in qi.indexed)
+      for (final l in splitLines(u.qs[q].z)) (row: i, line: l)
+  else ...[
+    for (final l in u.say) (row: -1, line: l),
+    if (paperTalks.contains(u.k))
+      for (final (i, q) in qi.indexed) (row: i, line: PLine('问', u.qs[q].ask, '')),
+  ],
+];
+
+/// every line of a page has its recording on this phone: one edited since has none yet, and its questions could not be
+/// answered (with no recordings at all there is no listening part)
+bool paperHeard(PUnit u) {
+  final v = VoicePack.instance;
+  return !v.ready || paperScript(u, [for (var i = 0; i < u.qs.length; i++) i]).every((x) => v.hasClip(VoicePack.paperClip(u.id, x.line.w, x.line.z)));
+}
+
 /// builds a paper: pages the learner has not seen lately first (app.note['mku']), each part filled to its count, no
 /// sentence or word asked twice in one paper where the bank allows it. [listen] false (the phone has no Chinese voice)
 /// leaves the listening section out, and the score is of the others
@@ -636,6 +665,10 @@ PaperRun buildPaper(MockBank bank, int L, {bool short = false, bool listen = tru
     for (final part in parts) {
       full += part.n;
       final pool = bank.of(L, part.k)..shuffle(r);
+      if (sk == 'listen' && !pool.every(paperHeard)) {
+        final whole = pool.where(paperHeard).toList();
+        if (whole.isNotEmpty) pool.retainWhere(whole.contains);
+      }
       pool.sort((a, b) => (recent.contains(a.id) ? 1 : 0) - (recent.contains(b.id) ? 1 : 0));
       // a short paper asks about a third of each part (at least two, never more than the full part)
       final want = short ? math.min(part.n, math.max(2, (part.n / 3).round())) : part.n;

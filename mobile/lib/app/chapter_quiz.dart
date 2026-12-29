@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import '../data/pinyin.dart';
 import '../data/words.dart';
 import 'app.dart';
+import 'voice_pack.dart';
 import 'distinct.dart';
 import 'dikte.dart';
 import 'grammar.dart' show GEx;
@@ -655,7 +656,8 @@ class ChapterQuiz {
   /// every option of a question shows its pinyin (HSK 1–2, BCT)
   bool get _easy => pinyinAid(_lv, bct: l.isBct) == Aid.always;
 
-  QItem? _listen(Word w, bool canHear, {int of = -1}) {
+  QItem? _listen(Word w, bool hear, {int of = -1}) {
+    final canHear = hear && a.lm.said(w.h, w.p);
     if (_easy && !canHear) return null;
     final (o, i) = _mix(w.h, _wrongWords(w, _words, heard: true));
     if (o.length < optsLeast) return null;
@@ -937,7 +939,9 @@ class ChapterQuiz {
     // a whole short line first; else one sentence of a longer line
     final pool = [
       for (final x in Dikte.lines)
-        if (mine.contains(x.talkId)) ...(fits(x) ? [x] : x.parts().where(fits)),
+        if (mine.contains(x.talkId))
+          for (final y in fits(x) ? [x] : x.parts().where(fits))
+            if (a.lm.said(y.zh, '')) y,
     ];
     if (pool.isEmpty) return null;
     final x = pool[_r.nextInt(pool.length)];
@@ -1002,7 +1006,7 @@ class ChapterQuiz {
     final most = _lv >= 4 && !l.isBct ? picHearMostHigh : picHearMost;
     final lex = LessonLex.of(a);
     return [
-      for (final p in l.block.picHear.take(most))
+      for (final p in l.block.picHear.where((p) => VoicePack.instance.hasClip(p.clip ?? '') || a.lm.said(p.line.zh, '')).take(most))
         QItem(QKind.picHear,
             w: lex.byHan[p.opts[p.ans]],
             say: p.line.zh,

@@ -903,7 +903,10 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `AnimationController` (the way on after a right answer, a question's time) needs `AnimationBehavior.preserve`: with the phone's animations off Flutter runs it 20
   times faster. A line said to a microphone that hears nothing may be carried without a score after three silent tries (`silentMost`). `_bctMovedV4` / `_bctNewV4`
   (syllabus.dart) = the business words whose module changed after 2.0.9: move another one and it goes there too, or finished modules open again. Pieces in order
-  are judged by `sameOrder` (reading.dart).
+  are judged by `sameOrder` (reading.dart). **What is asked by ear has its recording** (QA E1, `heard_only_test`): `LM.said(zh, pinyin)`
+  (`VoicePack.says`), `BctEngine.said`, `paperHeard`, `ReviewQueue.mute`; a new listening question asks one of them. A word asked in a reading that has no clip
+  is never said in another one. Two BCT choices share no meaning in any of the four languages. A page with margins of its own (HSKK intro and results) takes the
+  whole width of a tablet lying down, never a narrow box (designer D3).
 - **A date that stood far ahead** (`app/clock_mend.dart`, 28 Dec 2026): `mendClock` (start, resume, after a restore or sync) turns days more than 30 ahead
   into today: words, grammar, BCT words, the weekly test, revisits, the review queue. A new kept day further ahead than that must be left out there.
 - **Play Store pictures (Josh, 28 Dec 2026)**: Huhu stands on every one, from head to toe, and the first is a poster ("Ayo belajar bersamaku!", no

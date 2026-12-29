@@ -635,31 +635,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   }
 
   // ---------------------------------------------------------------- the recording
-  /// a page is heard from its recordings (mobile/tool/make_mock_voice.py) when the phone has every line of it,
-  /// else not at all: a dialogue is never half heard
-
-  /// what the open page plays: each item's lines in turn (a group), the dialogue, the text then its questions
-  List<({int row, PLine line})> _script(PPage pg) {
-    final u = pg.u;
-    final out = <({int row, PLine line})>[];
-    if (u.k == 'pic' || u.k == 'tf') {
-      for (var i = 0; i < pg.n; i++) {
-        for (final l in splitLines(u.qs[pg.qi[i]].z)) {
-          out.add((row: i, line: l));
-        }
-      }
-      return out;
-    }
-    for (final l in u.say) {
-      out.add((row: -1, line: l));
-    }
-    if (paperTalks.contains(u.k)) {
-      for (var i = 0; i < pg.n; i++) {
-        out.add((row: i, line: PLine('问', u.qs[pg.qi[i]].ask, '')));
-      }
-    }
-    return out;
-  }
+  // a page is heard from its recordings (mobile/tool/make_mock_voice.py); [buildPaper] leaves out one that lacks a line
 
   void _stopAudio() {
     _soon?.cancel();
@@ -675,7 +651,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   Future<void> _play() async {
     final r = run;
     if (r == null || r.sec.k != 'listen' || plays >= maxPlays || _playOn) return;
-    final script = _script(r.page);
+    final script = paperScript(r.page.u, r.page.qi);
     final seq = ++_playSeq;
     setState(() {
       _playOn = true;

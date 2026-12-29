@@ -582,7 +582,7 @@ class LaoshiCoach {
     return CoachPart(
       CoachPartKind.cause,
       mins(ws.length),
-      items: [for (final w in a.lm.spread(ws)) Item.q(w, q)],
+      items: [for (final w in a.lm.spread(ws)) Item.q(w, q == 'l' && !a.lm.said(w.h, w.p) ? 's' : q)],
       words: ws.length,
       found: found,
       weight: weight,

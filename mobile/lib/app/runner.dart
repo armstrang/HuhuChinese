@@ -211,7 +211,7 @@ class Runner {
   }
 
   /// the quiz's kind of question for [d]
-  String typeOf(Word d) => a.qType == qMix ? lm.pickType(d) : a.qType;
+  String typeOf(Word d) => a.qType == qMix ? lm.pickType(d) : (a.qType == 'l' && !lm.said(d.h, d.p) ? 'm' : a.qType);
 
   /// the item still belongs to the run on the screen: a tap on a page that is sliding away comes after its run was put
   /// aside, and must do nothing (audit, 24 Dec 2026)

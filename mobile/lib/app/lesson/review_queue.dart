@@ -18,6 +18,7 @@ import 'dart:math' as math;
 
 import '../../data/progress_marks.dart';
 import '../app.dart';
+import '../voice_pack.dart';
 import '../chapter_quiz.dart';
 import '../lesson.dart';
 
@@ -219,6 +220,15 @@ class ReviewQueue {
   /// plan); set by wireSheets, null in tests without the screens
   static bool Function(String kind, String claim, String chId)? shows;
 
+  /// a question asked by ear whose recording this phone does not have (yet): it waits, and is not counted
+  static bool mute(App a, QItem x) => _mute(a, x.kind.name, x.w?.id ?? '', x.say, x.clip, x.ask);
+  static bool _mute(App a, String kind, String word, String say, String clip, String ask) => switch (kind) {
+    'listen' => ask.isEmpty && !a.lm.said(say, a.vocab.idx[word]?.p ?? a.lm.bct?.wordByHanzi[say]?.p ?? ''),
+    'dict' => !a.lm.said(say, ''),
+    'picHear' => !VoicePack.instance.hasClip(clip) && !a.lm.said(say, ''),
+    _ => false,
+  };
+
   /// the questions due today (and before), per chapter
   /// [talk]: the phone can say lines back (a round without it leaves Tiru lines out, so they are not counted)
   /// [hear]: the phone can speak Mandarin (without it dict/picHear wait)
@@ -238,6 +248,7 @@ class ReviewQueue {
       final k = '${item?['k'] ?? ''}';
       if (!talk && k == QKind.shadow.name) return false;
       if (!hear && (k == QKind.dict.name || k == QKind.picHear.name)) return false;
+      if (item != null && _mute(a, k, '${item['w'] ?? ''}', '${item['y'] ?? ''}', '${item['cl'] ?? ''}', '${item['a'] ?? ''}')) return false;
       if (canShow != null && !canShow(k, '${item?['c'] ?? ''}', '${e['c'] ?? ''}')) return false;
       return true;
     }

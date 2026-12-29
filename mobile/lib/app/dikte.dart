@@ -306,7 +306,7 @@ class Dikte {
   /// only lines that cut into pieces
   List<DikteLine> round(int upTo, DkMode mode, {int n = dkRoundN, int? seed}) {
     final r = math.Random(seed ?? a.lm.now());
-    final pool = candidates(upTo, mode);
+    final pool = candidates(upTo, mode).where((x) => a.lm.said(x.zh, '')).toList();
     final own = pool.where((x) => x.level == upTo).toList()..shuffle(r);
     final below = pool.where((x) => x.level < upTo).toList()..shuffle(r);
     final nOwn = below.isEmpty ? n : (n * dkOwnLevelShare).round();

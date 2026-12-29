@@ -99,7 +99,7 @@ class _HkRunState extends State<HkRunScreen> {
     if (run.mock) {
       final ts = <HkTask>[];
       for (final (k, n) in hkPaper(run.lv)) {
-        for (final x in log.take(bank.of(run.lv, k), n, mock: true)) {
+        for (final x in log.take(_said(bank, k), n, mock: true)) {
           ts.add(HkTask(x));
         }
       }
@@ -117,13 +117,21 @@ class _HkRunState extends State<HkRunScreen> {
     }
   }
 
+  /// what is heard needs its recording: a sentence edited since waits for its new one
+  List<SpkItem> _said(SpkBank bank, String k) {
+    final all = bank.of(run.lv, k), v = VoicePack.instance;
+    if (!hkHeard(k) || !v.ready || all.every((x) => v.hasClip(VoicePack.lineClip(x.zh)))) return all;
+    final some = [for (final x in all) if (v.hasClip(VoicePack.lineClip(x.zh))) x];
+    return some.isEmpty ? all : some;
+  }
+
   void _practiceRound(SpkBank bank) {
     final n = switch (run.k) {
       'r' || 'x' || 'a' || 'p' => 5,
       's' || 'q' => 2,
       _ => 1,
     };
-    tasks = [for (final x in app.spkLog.take(bank.of(run.lv, run.k), n)) HkTask(x)];
+    tasks = [for (final x in app.spkLog.take(_said(bank, run.k), n)) HkTask(x)];
     app.saveSpk();
     i = 0;
     if (tasks.isEmpty) {

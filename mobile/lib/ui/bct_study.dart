@@ -197,7 +197,7 @@ class _BctStudyState extends State<BctStudyScreen> {
     final out = <BctQuizItem>[];
     final used = <String>{};
     BctQuizItem? ask(BctW w, BctQuizKind k, [BctW? must]) =>
-        BctEngine.buildQuestion(word: w, kind: k, pool: _words, lang: app.lang, rnd: _rnd, must: must);
+        BctEngine.buildQuestion(word: w, kind: k == BctQuizKind.listen && !BctEngine.said(w) ? BctQuizKind.tone : k, pool: _words, lang: app.lang, rnd: _rnd, must: must);
     for (final p in c.pairs) {
       for (final (x, y) in [(p.a, p.b), (p.b, p.a)]) {
         final w = by[x.h];
