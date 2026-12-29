@@ -3,7 +3,7 @@
 您好，我是[王|吃|大|对]经理的秘书。 | Halo, saya sekretaris Manajer Wang. | Hello, I'm Manager Wang's secretary. | สวัสดีค่ะ ฉันเป็นเลขาของผู้จัดการหวัง | Xin chào, tôi là thư ký của giám đốc Vương.
 很高兴[认识|洗澡|回家|睡觉]您，请多关照。 | Senang berkenalan dengan Anda, mohon bimbingannya. | Pleased to meet you; I look forward to working with you. | ยินดีที่ได้รู้จักท่าน ฝากตัวด้วยนะคะ | Rất vui được quen ông/bà, mong được giúp đỡ.
 这是我的[名片|衣服|桌子|医院]，请您收下。 | Ini kartu nama saya, silakan diterima. | This is my business card; please take it. | นี่คือนามบัตรของฉัน เชิญรับไว้ค่ะ | Đây là danh thiếp của tôi, xin ông/bà nhận cho.
-请问，您[贵姓|几岁|多高|去哪]？ | Permisi, siapa nama keluarga Anda? | May I ask your surname? | ขอถามนามสกุลของท่านหน่อยค่ะ | Xin hỏi quý danh của ông/bà là gì?
+请问，您[贵姓|谢谢|再见|不客气]？ | Permisi, siapa nama keluarga Anda? | May I ask your surname? | ขอถามนามสกุลของท่านหน่อยค่ะ | Xin hỏi quý danh của ông/bà là gì?
 我在一家[贸易|医院|学校|饭馆]公司工作。 | Saya bekerja di sebuah perusahaan perdagangan. | I work for a trading company. | ฉันทำงานที่บริษัทการค้าแห่งหนึ่ง | Tôi làm việc ở một công ty thương mại.
 他是我们公司的[销售|学生|司机|厨师]经理。 | Dia manajer penjualan perusahaan kami. | He is our company's sales manager. | เขาเป็นผู้จัดการฝ่ายขายของบริษัทเรา | Anh ấy là giám đốc kinh doanh của công ty chúng tôi.
 我们公司在[北京|月亮|山上|床上]有一个办公室。 | Perusahaan kami punya satu kantor di Beijing. | Our company has an office in Beijing. | บริษัทของเรามีออฟฟิศหนึ่งแห่งที่ปักกิ่ง | Công ty chúng tôi có một văn phòng ở Bắc Kinh.
@@ -103,13 +103,13 @@
 这家店的[服务|月亮|头发|拖鞋]很周到。 | Layanan toko ini sangat teliti. | The service at this shop is very thoughtful. | บริการของร้านนี้ใส่ใจมาก | Dịch vụ của cửa hàng này rất chu đáo.
 我想[退|听|闻|笑]这件货，可以吗？ | Saya ingin mengembalikan barang ini, boleh? | I'd like to return this item; is that all right? | ฉันอยากคืนสินค้านี้ ได้ไหม | Tôi muốn trả lại món hàng này, được không?
 ## Business trips, transport and hotel
-我明天要去上海[出差|结婚|看病|上学]。 | Besok saya harus dinas ke Shanghai. | I have to go to Shanghai on a business trip tomorrow. | พรุ่งนี้ฉันต้องไปเซี่ยงไฮ้เพื่อทำงาน | Ngày mai tôi phải đi công tác ở Thượng Hải.
+我明天要去上海[出差|名片|价格|发票]。 | Besok saya harus dinas ke Shanghai. | I have to go to Shanghai on a business trip tomorrow. | พรุ่งนี้ฉันต้องไปเซี่ยงไฮ้เพื่อทำงาน | Ngày mai tôi phải đi công tác ở Thượng Hải.
 我已经订好了[机票|眼睛|天气|头发]。 | Saya sudah memesan tiket pesawat. | I have already booked the flight ticket. | ฉันจองตั๋วเครื่องบินไว้แล้ว | Tôi đã đặt vé máy bay rồi.
 飞机下午三点[起飞|开门|下雨|结束]。 | Pesawat lepas landas pukul tiga sore. | The plane takes off at three in the afternoon. | เครื่องบินออกเวลาบ่ายสามโมง | Máy bay cất cánh lúc ba giờ chiều.
 请问去机场[怎么走|几岁|多重|吃什么]？ | Permisi, bagaimana cara ke bandara? | Excuse me, how do I get to the airport? | ขอถามว่าไปสนามบินไปอย่างไร | Xin hỏi đi đến sân bay như thế nào?
 我们坐[高铁|筷子|沙发|牙刷]去北京，只要四个半小时。 | Kami naik kereta cepat ke Beijing, hanya empat setengah jam. | We take the high-speed train to Beijing; it only takes four and a half hours. | เรานั่งรถไฟความเร็วสูงไปปักกิ่ง ใช้เวลาแค่สี่ชั่วโมงครึ่ง | Chúng tôi đi tàu cao tốc đến Bắc Kinh, chỉ mất bốn tiếng rưỡi.
 我想订一间[双人房|鸡蛋|铅笔|雨衣]，住三天。 | Saya ingin memesan satu kamar twin, menginap tiga hari. | I'd like to book a twin room for three nights. | ฉันอยากจองห้องเตียงคู่หนึ่งห้อง พักสามวัน | Tôi muốn đặt một phòng đôi, ở ba ngày.
-请问几点可以[入住|吃药|上课|开会]？ | Permisi, pukul berapa bisa check-in? | Excuse me, what time can I check in? | ขอถามว่าเช็กอินได้กี่โมง | Xin hỏi mấy giờ có thể nhận phòng?
+请问几点可以[入住|名片|房间|价格]？ | Permisi, pukul berapa bisa check-in? | Excuse me, what time can I check in? | ขอถามว่าเช็กอินได้กี่โมง | Xin hỏi mấy giờ có thể nhận phòng?
 退房的时间是[中午|昨天|冬天|去年]十二点。 | Waktu check-out adalah pukul dua belas siang. | Check-out time is twelve noon. | เวลาเช็กเอาต์คือเที่ยงวัน | Giờ trả phòng là mười hai giờ trưa.
 酒店[提供|禁止|忘记|害怕]免费早餐。 | Hotel menyediakan sarapan gratis. | The hotel provides free breakfast. | โรงแรมมีอาหารเช้าให้ฟรี | Khách sạn cung cấp bữa sáng miễn phí.
 我的[行李|心情|声音|成绩]还没有到。 | Bagasi saya belum tiba. | My luggage hasn't arrived yet. | สัมภาระของฉันยังมาไม่ถึง | Hành lý của tôi vẫn chưa đến.
@@ -222,7 +222,7 @@
 我们会派人上门[维修|吃饭|散步|睡觉]。 | Kami akan mengirim orang untuk memperbaikinya di tempat. | We will send someone to your door to repair it. | เราจะส่งคนไปซ่อมถึงที่ | Chúng tôi sẽ cử người đến tận nơi sửa chữa.
 如果有[问题:n]，请随时联系我们。 | Jika ada masalah, silakan hubungi kami kapan saja. | If there is any problem, please contact us at any time. | หากมีปัญหา กรุณาติดต่อเราได้ตลอดเวลา | Nếu có vấn đề, xin cứ liên hệ với chúng tôi bất cứ lúc nào.
 货物的数量和订单[不一样|不一块|不一匹|不一双]。 | Jumlah barang tidak sama dengan pesanan. | The quantity of goods doesn't match the order. | จำนวนสินค้าไม่ตรงกับคำสั่งซื้อ | Số lượng hàng không giống với đơn đặt hàng.
-我们对这次的[服务|晚饭|早饭|午饭]不太满意。 | Kami kurang puas dengan layanan kali ini. | We are not very satisfied with the service this time. | เราไม่ค่อยพอใจกับบริการครั้งนี้ | Chúng tôi không hài lòng lắm với dịch vụ lần này.
+我们对这次的[服务|左边|昨天|几点]不太满意。 | Kami kurang puas dengan layanan kali ini. | We are not very satisfied with the service this time. | เราไม่ค่อยพอใจกับบริการครั้งนี้ | Chúng tôi không hài lòng lắm với dịch vụ lần này.
 ## Training and skills
 公司下周为新员工[培训|结婚|生病|放假]。 | Perusahaan akan memberi pelatihan untuk karyawan baru minggu depan. | The company will train its new employees next week. | บริษัทจะอบรมพนักงานใหม่สัปดาห์หน้า | Tuần sau công ty sẽ đào tạo nhân viên mới.
 我想提高我的[汉语:n]水平。 | Saya ingin meningkatkan kemampuan Mandarin saya. | I want to improve my Chinese level. | ฉันอยากพัฒนาระดับภาษาจีนของฉัน | Tôi muốn nâng cao trình độ tiếng Hán của mình.
