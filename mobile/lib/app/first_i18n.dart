@@ -175,6 +175,7 @@ class FirstCopy {
   String get nHen => _t('Untuk sifat, pakai 很, bukan 是.', 'With an adjective use 很, not 是.', 'กับคำคุณศัพท์ใช้ 很 ไม่ใช้ 是', 'Với tính từ dùng 很, không dùng 是.');
   String get qShi => _t('Huhu memperkenalkan diri. Apa artinya?', 'Huhu introduces himself. What does it mean?', 'หูหูแนะนำตัว แปลว่าอะไร?', 'Huhu tự giới thiệu. Nghĩa là gì?');
   String get nShi => _t('是 menghubungkan dua benda: aku = Huhu.', '是 links two things: I = Huhu.', '是 เชื่อมสองสิ่ง: ฉัน = หูหู', '是 nối hai thứ: mình = Huhu.');
+  String get nShiS => _t('是 menghubungkan dua benda: aku = pelajar.', '是 links two things: I = a student.', '是 เชื่อมสองสิ่ง: ฉัน = นักเรียน', '是 nối hai thứ: mình = học sinh.');
   String get qBu => _t('Huhu menggeleng. Apa artinya?', 'Huhu shakes his head. What does it mean?', 'หูหูส่ายหน้า แปลว่าอะไร?', 'Huhu lắc đầu. Nghĩa là gì?');
   String get nBu => _t('不 = tidak. Di depan nada 4 suaranya naik: bú.', '不 = not. Before a tone 4 it rises: bú.', '不 = ไม่ อยู่หน้าเสียง 4 จะขึ้นเป็น bú', '不 = không. Trước thanh 4 đọc lên giọng: bú.');
   String get wI => me;
