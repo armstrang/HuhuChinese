@@ -224,7 +224,7 @@ C('sh2-19', '2-050', ['Jam tangan Kakek', "Grandpa's watch", 'นาฬิกา
     ('a', '出去了，我去买了鱼。', 'Ya, aku keluar beli ikan.', 'Yes, I went out to buy fish.', 'ออกไป ปู่ไปซื้อปลา', 'Có, ông đi mua cá.'),
     ('b', '回来的时候，您洗手了吗？', 'Waktu pulang, Kakek cuci tangan?', 'Did you wash your hands when you got back?', 'ตอนกลับมา คุณปู่ล้างมือไหมคะ', 'Lúc về, ông có rửa tay không ạ?'),
     ('a', '洗了，在洗手间。', 'Iya, di kamar mandi.', 'Yes, in the bathroom.', 'ล้าง ที่ห้องน้ำ', 'Có, ở nhà vệ sinh.'),
-    ('b', '我去洗手间看看……在这儿！', 'Aku lihat ke kamar mandi... Ini dia!', "I'll check the bathroom... Here it is!", 'หนูไปดูห้องน้ำนะคะ... อยู่นี่เองค่ะ', 'Con vào nhà vệ sinh xem... Đây rồi!'),
+    ('b', '我去洗手间看看……在这儿！', 'Aku lihat ke kamar mandi... Ini dia!', "I'll check the bathroom... Here it is!", 'หนูไปดูห้องน้ำนะคะ... อยู่นี่เองค่ะ', 'Cháu vào nhà vệ sinh xem... Đây rồi!'),
     ('a', '太好了！快拿过来。', 'Bagus! Cepat bawa ke sini.', 'Wonderful! Bring it here.', 'ดีมาก รีบเอามาให้ปู่หน่อย', 'Tốt quá! Mang lại đây cho ông.'),
     ('b', '给您，下次别忘了！', 'Ini, Kek, lain kali jangan lupa ya!', "Here you are. Don't forget it next time!", 'นี่ค่ะ ครั้งหน้าอย่าลืมนะคะ', 'Của ông đây, lần sau đừng quên nhé!'),
 ])
@@ -329,7 +329,7 @@ C('sh2-28', '2-007', ['Apa arti kata ini?', 'What does this word mean?', 'คำ
   ('f', ['Pelajar', 'Learner', 'ผู้เรียน', 'Người học']), ('m', ['Teman dari Tiongkok', 'Chinese friend', 'เพื่อนชาวจีน', 'Bạn người Trung Quốc']), [
     ('a', '这个词是什么意思？', 'Kata ini artinya apa?', 'What does this word mean?', 'คำนี้แปลว่าอะไรคะ', 'Từ này nghĩa là gì?'),
     ('b', '哪个词？我看看。', 'Kata yang mana? Coba kulihat.', 'Which word? Let me see.', 'คำไหนครับ ขอดูหน่อย', 'Từ nào? Để anh xem.'),
-    ('a', '这个，“不错”。', 'Yang ini, "bùcuò".', 'This one, "bùcuò".', 'คำนี้ค่ะ "不错"', 'Từ này, "不错".'),
+    ('a', '这个，“不错”。', 'Yang ini, "búcuò".', 'This one, "búcuò".', 'คำนี้ค่ะ "不错"', 'Từ này, "不错".'),
     ('b', '“不错”就是“很好”的意思。', '"Bùcuò" artinya "bagus".', '"Bùcuò" means "pretty good".', '"不错" แปลว่า "ดี" ครับ', '"不错" nghĩa là "khá tốt".'),
     ('a', '我可以这样说吗：“你的汉语不错”？', 'Boleh aku bilang begini: "Mandarinmu bagus"?', 'Can I say it like this: "Your Chinese is pretty good"?', 'พูดแบบนี้ได้ไหมคะ "ภาษาจีนของคุณไม่เลว"', 'Em nói thế này được không: "Tiếng Trung của anh khá tốt"?'),
     ('b', '可以！你说得很对。', 'Boleh! Kamu benar sekali.', "Yes! That's exactly right.", 'ได้ครับ ถูกต้องเลย', 'Được! Em nói rất đúng.'),

@@ -385,10 +385,10 @@ C('sh3-28', '3-024', ['Minta izin cuti', 'Asking for time off', 'ขอหยุ
     ('b', '好，什么时候？请几天？', 'Baik, kapan? Berapa hari?', 'OK. When, and for how many days?', 'ได้ค่ะ เมื่อไหร่ ลากี่วัน', 'Được, khi nào? Xin mấy ngày?'),
     ('a', '下个星期三和星期四，两天。', 'Rabu dan Kamis minggu depan, dua hari.', 'Next Wednesday and Thursday. Two days.', 'วันพุธกับวันพฤหัสหน้า สองวันครับ', 'Thứ Tư và thứ Năm tuần sau, hai ngày.'),
     ('b', '可以问一下是什么事吗？', 'Boleh tahu untuk keperluan apa?', 'May I ask what it\'s for?', 'ขอถามได้ไหมคะว่าเรื่องอะไร', 'Có thể hỏi là chuyện gì không?'),
-    ('a', '我妹妹结婚，我得回家。', 'Adik perempuanku menikah, aku harus pulang.', 'My younger sister is getting married, so I need to go home.', 'น้องสาวผมแต่งงาน ผมต้องกลับบ้าน', 'Em gái tôi kết hôn, tôi phải về nhà.'),
+    ('a', '我妹妹结婚，我得回家。', 'Adik perempuan saya menikah, saya harus pulang.', 'My younger sister is getting married, so I need to go home.', 'น้องสาวผมแต่งงาน ผมต้องกลับบ้าน', 'Em gái tôi kết hôn, tôi phải về nhà.'),
     ('b', '这是好事！你手上的工作怎么办？', 'Itu kabar baik! Lalu pekerjaanmu bagaimana?', "That's lovely news! What about the work you're doing?", 'เป็นเรื่องดีนะ แล้วงานที่ทำอยู่จะทำยังไง', 'Đây là chuyện vui! Còn công việc trong tay anh thì sao?'),
     ('a', '我会在星期二以前做完，别的事我请同事帮忙。', 'Akan saya selesaikan sebelum Selasa, sisanya saya minta tolong rekan kerja.', "I'll finish it before Tuesday and ask a colleague to help with the rest.", 'ผมจะทำให้เสร็จก่อนวันอังคาร ที่เหลือจะขอให้เพื่อนร่วมงานช่วย', 'Tôi sẽ làm xong trước thứ Ba, việc khác tôi nhờ đồng nghiệp giúp.'),
-    ('b', '好，那没问题。你给我发一封邮件吧。', 'Baik, kalau begitu tidak masalah. Kirimi saya email ya.', "OK, then that's no problem. Send me an email about it.", 'ได้ค่ะ ถ้าอย่างนั้นไม่มีปัญหา ส่งอีเมลมาให้ฉันนะคะ', 'Được, vậy thì không vấn đề gì. Em gửi cho chị một email nhé.'),
+    ('b', '好，那没问题。你给我发一封邮件吧。', 'Baik, kalau begitu tidak masalah. Kirimi saya email ya.', "OK, then that's no problem. Send me an email about it.", 'ได้ค่ะ ถ้าอย่างนั้นไม่มีปัญหา ส่งอีเมลมาให้ฉันนะคะ', 'Được, vậy thì không vấn đề gì. Anh gửi cho tôi một email nhé.'),
     ('a', '好的，我今天下午就发。谢谢经理！', 'Baik, sore ini saya kirim. Terima kasih, Bu!', "Will do. I'll send it this afternoon. Thank you!", 'ได้ครับ บ่ายนี้ผมจะส่ง ขอบคุณครับ', 'Vâng, chiều nay tôi gửi. Cảm ơn giám đốc!'),
     ('b', '不客气，请向你妹妹问好！', 'Sama-sama, sampaikan salam saya untuk adikmu!', "You're welcome. Please give your sister my best wishes!", 'ไม่เป็นไรค่ะ ฝากสวัสดีน้องสาวด้วยนะ', 'Không có gì, cho tôi gửi lời hỏi thăm em gái anh nhé!'),
 ])

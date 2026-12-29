@@ -675,7 +675,7 @@
     {
      "by": "a",
      "zh": "我能看看它们吗？",
-     "py": "Wǒ néng kànkàn tāmen ma?",
+     "py": "Wǒ néng kànkan tāmen ma?",
      "tr": {
       "id": "Boleh aku lihat mereka?",
       "en": "Can I see them?",
@@ -1746,7 +1746,7 @@
     {
      "by": "b",
      "zh": "是，很好看。你也来看吧。",
-     "py": "Shì, hěn hǎokàn. Nǐ yě láikàn ba.",
+     "py": "Shì, hěn hǎokàn. Nǐ yě lái kàn ba.",
      "tr": {
       "id": "Iya, bagus sekali. Ayo nonton juga.",
       "en": "Yes, it's really good. Come and watch too.",
@@ -2981,7 +2981,7 @@
     {
      "by": "b",
      "zh": "好，我们下午去看看。",
-     "py": "Hǎo, wǒmen xiàwǔ qù kànkàn.",
+     "py": "Hǎo, wǒmen xiàwǔ qù kànkan.",
      "tr": {
       "id": "Oke, sore ini kita lihat-lihat.",
       "en": "OK, let's go and have a look this afternoon.",
@@ -3330,7 +3330,7 @@
      "tr": {
       "id": "Jam tujuh kurang sepuluh, filmnya jam tujuh.",
       "en": "Ten to seven. The film's at seven.",
-      "th": "หกโมงห้าสิบครับ หนังเริ่มเจ็ดโมง",
+      "th": "หกโมงห้าสิบครับ หนังเริ่มหนึ่งทุ่ม",
       "vi": "Sáu giờ năm mươi, phim bảy giờ."
      },
      "clip": "sh1-27-04",
@@ -3999,10 +3999,10 @@
      "zh": "我能看一下你的电脑吗？",
      "py": "Wǒ néng kàn yíxià nǐ de diànnǎo ma?",
      "tr": {
-      "id": "Boleh aku pakai komputermu sebentar?",
-      "en": "Can I use your computer for a moment?",
-      "th": "ขอใช้คอมพิวเตอร์ของพี่สักครู่ได้ไหมคะ",
-      "vi": "Em dùng máy tính của anh một chút được không?"
+      "id": "Boleh aku lihat komputermu sebentar?",
+      "en": "Can I have a look at your computer for a moment?",
+      "th": "ขอดูคอมพิวเตอร์ของพี่สักครู่ได้ไหมคะ",
+      "vi": "Em xem máy tính của anh một chút được không?"
      },
      "clip": "sh1-33-00",
      "tip": {
@@ -4684,7 +4684,7 @@
     {
      "by": "b",
      "zh": "汉语书，你也来看看吧！",
-     "py": "Hànyǔ shū, nǐ yě láikàn kàn ba!",
+     "py": "Hànyǔ shū, nǐ yě lái kànkan ba!",
      "tr": {
       "id": "Buku Mandarin. Ayo, kamu juga lihat!",
       "en": "A Chinese book. Come and have a look too!",
@@ -5788,7 +5788,7 @@
     {
      "by": "b",
      "zh": "我知道。你能帮我看看这个题吗？",
-     "py": "Wǒ zhīdào. Nǐ néng bāng wǒ kànkàn zhège tí ma?",
+     "py": "Wǒ zhīdào. Nǐ néng bāng wǒ kànkan zhège tí ma?",
      "tr": {
       "id": "Aku tahu. Bisa bantu aku lihat soal ini?",
       "en": "I know. Can you help me with this question?",
@@ -7622,7 +7622,7 @@
     {
      "by": "b",
      "zh": "好吧，我跟你去看看。",
-     "py": "Hǎo ba, wǒ gēn nǐ qù kànkàn.",
+     "py": "Hǎo ba, wǒ gēn nǐ qù kànkan.",
      "tr": {
       "id": "Baiklah, aku ikut lihat-lihat.",
       "en": "All right, I'll come and have a look.",
@@ -7737,12 +7737,12 @@
     {
      "by": "b",
      "zh": "我去洗手间看看……在这儿！",
-     "py": "Wǒ qù xǐshǒujiān kànkàn…… zài zhèr!",
+     "py": "Wǒ qù xǐshǒujiān kànkan…… zài zhèr!",
      "tr": {
       "id": "Aku lihat ke kamar mandi... Ini dia!",
       "en": "I'll check the bathroom... Here it is!",
       "th": "หนูไปดูห้องน้ำนะคะ... อยู่นี่เองค่ะ",
-      "vi": "Con vào nhà vệ sinh xem... Đây rồi!"
+      "vi": "Cháu vào nhà vệ sinh xem... Đây rồi!"
      },
      "clip": "sh2-19-05",
      "tip": {
@@ -8354,7 +8354,7 @@
     {
      "by": "a",
      "zh": "多看看远一点儿的东西。",
-     "py": "Duō kànkàn yuǎn yìdiǎnr de dōngxi.",
+     "py": "Duō kànkan yuǎn yìdiǎnr de dōngxi.",
      "tr": {
       "id": "Lihatlah benda-benda yang agak jauh.",
       "en": "Look at things further away for a bit.",
@@ -9031,7 +9031,7 @@
     {
      "by": "b",
      "zh": "哪个词？我看看。",
-     "py": "Nǎge cí? Wǒ kànkàn.",
+     "py": "Nǎge cí? Wǒ kànkan.",
      "tr": {
       "id": "Kata yang mana? Coba kulihat.",
       "en": "Which word? Let me see.",
@@ -9045,8 +9045,8 @@
      "zh": "这个，“不错”。",
      "py": "Zhège, \"búcuò\".",
      "tr": {
-      "id": "Yang ini, \"bùcuò\".",
-      "en": "This one, \"bùcuò\".",
+      "id": "Yang ini, \"búcuò\".",
+      "en": "This one, \"búcuò\".",
       "th": "คำนี้ค่ะ \"不错\"",
       "vi": "Từ này, \"不错\"."
      },
@@ -10436,7 +10436,7 @@
     {
      "by": "b",
      "zh": "我让字大一点儿，您看看。",
-     "py": "Wǒ ràng zì dà yìdiǎnr, nín kànkàn.",
+     "py": "Wǒ ràng zì dà yìdiǎnr, nín kànkan.",
      "tr": {
       "id": "Aku perbesar hurufnya, coba Nenek lihat.",
       "en": "I'll make the words bigger. Have a look.",
@@ -10854,7 +10854,7 @@
     {
      "by": "b",
      "zh": "我们走这条路吧，我没有走过。",
-     "py": "Wǒmen zǒu zhè tiáo lù ba, wǒ méiyǒu zǒu guò.",
+     "py": "Wǒmen zǒu zhè tiáo lù ba, wǒ méiyǒu zǒu guo.",
      "tr": {
       "id": "Kita lewat jalan ini saja, aku belum pernah lewat sini.",
       "en": "Let's take this road. I've never walked it before.",
@@ -11352,7 +11352,7 @@
     {
      "by": "a",
      "zh": "可能是发烧了，我给你看看。",
-     "py": "Kěnéng shì fāshāo le, wǒ gěi nǐ kànkàn.",
+     "py": "Kěnéng shì fāshāo le, wǒ gěi nǐ kànkan.",
      "tr": {
       "id": "Mungkin demam, Mama periksa ya.",
       "en": "You might have a fever. Let me check.",
@@ -11701,7 +11701,7 @@
     {
      "by": "b",
      "zh": "我参加跑步，八百米。",
-     "py": "Wǒ cānjiā pǎobù, bā bǎimǐ.",
+     "py": "Wǒ cānjiā pǎobù, bā bǎi mǐ.",
      "tr": {
       "id": "Aku ikut lari 800 meter.",
       "en": "Running. The 800 metres.",
@@ -11769,7 +11769,7 @@
     {
      "by": "b",
      "zh": "妈妈，你明天能来看吗？",
-     "py": "Māma, nǐ míngtiān néng láikàn ma?",
+     "py": "Māma, nǐ míngtiān néng lái kàn ma?",
      "tr": {
       "id": "Ma, besok Mama bisa datang menonton?",
       "en": "Mum, can you come and watch tomorrow?",
@@ -13039,7 +13039,7 @@
     {
      "by": "a",
      "zh": "我先做一次，你看看对不对。",
-     "py": "Wǒ xiān zuò yí cì, nǐ kànkàn duì bu duì.",
+     "py": "Wǒ xiān zuò yí cì, nǐ kànkan duì bu duì.",
      "tr": {
       "id": "Aku coba buat sekali dulu, Mama lihat benar atau tidak.",
       "en": "Let me make it once, and you tell me if it's right.",
@@ -13322,7 +13322,7 @@
     {
      "by": "b",
      "zh": "我也不清楚，你看看地图。",
-     "py": "Wǒ yě bù qīngchu, nǐ kànkàn dìtú.",
+     "py": "Wǒ yě bù qīngchu, nǐ kànkan dìtú.",
      "tr": {
       "id": "Aku juga tidak yakin, coba lihat peta.",
       "en": "I'm not sure either. Check the map.",
@@ -13333,7 +13333,7 @@
      "tip": {
       "k": "ptk",
       "w": "看看",
-      "p": "kànkàn",
+      "p": "kànkan",
       "c": "k",
       "u": "g"
      }
@@ -13896,7 +13896,7 @@
     {
      "by": "b",
      "zh": "我在手机上看看……这家饺子店很有名。",
-     "py": "Wǒ zài shǒujī shàng kànkàn…… zhè jiā jiǎozi diàn hěn yǒumíng.",
+     "py": "Wǒ zài shǒujī shàng kànkan…… zhè jiā jiǎozi diàn hěn yǒumíng.",
      "tr": {
       "id": "Aku lihat di HP... Toko jiaozi ini terkenal.",
       "en": "Let me look on my phone... This dumpling place is well known.",
@@ -14040,7 +14040,7 @@
     {
      "by": "b",
      "zh": "我看看。你先把题读一遍。",
-     "py": "Wǒ kànkàn. Nǐ xiān bǎ tí dú yí biàn.",
+     "py": "Wǒ kànkan. Nǐ xiān bǎ tí dú yí biàn.",
      "tr": {
       "id": "Coba kulihat. Baca dulu soalnya sekali.",
       "en": "Let me see. Read the question through once first.",
@@ -14127,7 +14127,7 @@
     {
      "by": "b",
      "zh": "对了！只有多练习，你才能做得快。",
-     "py": "Duì le! Zhǐyǒu duō liànxí, nǐ cáinéng zuò de kuài.",
+     "py": "Duì le! Zhǐyǒu duō liànxí, nǐ cái néng zuò de kuài.",
      "tr": {
       "id": "Betul! Hanya dengan banyak latihan, kamu bisa mengerjakan dengan cepat.",
       "en": "That's it! Only lots of practice will make you faster.",
@@ -14664,7 +14664,7 @@
     {
      "by": "b",
      "zh": "谢谢！你会来看吗？",
-     "py": "Xièxie! Nǐ huì láikàn ma?",
+     "py": "Xièxie! Nǐ huì lái kàn ma?",
      "tr": {
       "id": "Terima kasih! Kamu mau datang menonton?",
       "en": "Thanks! Will you come and watch?",
@@ -14921,7 +14921,7 @@
     {
      "by": "a",
      "zh": "奶奶下个星期出院，要来我们家住。",
-     "py": "Nǎinai xià gè xīngqī chūyuàn, yào lái wǒmen jiāzhù.",
+     "py": "Nǎinai xià gè xīngqī chūyuàn, yào lái wǒmen jiā zhù.",
      "tr": {
       "id": "Nenek keluar rumah sakit minggu depan, akan tinggal di rumah kita.",
       "en": "Grandma leaves hospital next week and is coming to stay with us.",
@@ -14995,9 +14995,9 @@
      },
      "clip": "sh3-23-04",
      "tip": {
-      "k": "yi",
-      "w": "一楼",
-      "p": "yì lóu"
+      "k": "ian",
+      "w": "房间",
+      "p": "fángjiān"
      }
     },
     {
@@ -15212,7 +15212,7 @@
     {
      "by": "b",
      "zh": "好吧，我们周末去看看。",
-     "py": "Hǎo ba, wǒmen zhōumò qù kànkàn.",
+     "py": "Hǎo ba, wǒmen zhōumò qù kànkan.",
      "tr": {
       "id": "Baiklah, akhir pekan kita lihat-lihat.",
       "en": "All right, let's go and have a look at the weekend.",
@@ -15236,7 +15236,7 @@
     {
      "by": "b",
      "zh": "记住，你说的话要做到。",
-     "py": "Jìzhù, nǐ shuō dehuà yào zuòdào.",
+     "py": "Jìzhù, nǐ shuō de huà yào zuòdào.",
      "tr": {
       "id": "Ingat, apa yang kamu katakan harus kamu lakukan.",
       "en": "Remember, you have to keep your word.",
@@ -15882,7 +15882,7 @@
      "zh": "我妹妹结婚，我得回家。",
      "py": "Wǒ mèimei jiéhūn, wǒ děi huíjiā.",
      "tr": {
-      "id": "Adik perempuanku menikah, aku harus pulang.",
+      "id": "Adik perempuan saya menikah, saya harus pulang.",
       "en": "My younger sister is getting married, so I need to go home.",
       "th": "น้องสาวผมแต่งงาน ผมต้องกลับบ้าน",
       "vi": "Em gái tôi kết hôn, tôi phải về nhà."
@@ -15921,7 +15921,7 @@
       "id": "Baik, kalau begitu tidak masalah. Kirimi saya email ya.",
       "en": "OK, then that's no problem. Send me an email about it.",
       "th": "ได้ค่ะ ถ้าอย่างนั้นไม่มีปัญหา ส่งอีเมลมาให้ฉันนะคะ",
-      "vi": "Được, vậy thì không vấn đề gì. Em gửi cho chị một email nhé."
+      "vi": "Được, vậy thì không vấn đề gì. Anh gửi cho tôi một email nhé."
      },
      "clip": "sh3-28-07",
      "gloss": {
@@ -16102,7 +16102,7 @@
     {
      "by": "a",
      "zh": "对不起，水不能带上飞机。",
-     "py": "Duìbuqǐ, shuǐ bù néngdài shàng fēijī.",
+     "py": "Duìbuqǐ, shuǐ bù néng dài shàng fēijī.",
      "tr": {
       "id": "Maaf, air tidak boleh dibawa ke pesawat.",
       "en": "Sorry, you can't take water onto the plane.",
@@ -16407,7 +16407,7 @@
     {
      "by": "b",
      "zh": "那您看看这个，又大又不贵。",
-     "py": "Nà nín kànkàn zhège, yòu dà yòu bú guì.",
+     "py": "Nà nín kànkan zhège, yòu dà yòu bú guì.",
      "tr": {
       "id": "Kalau begitu lihat yang ini, besar dan tidak mahal.",
       "en": "Then have a look at this one. It's big and not expensive.",
@@ -17512,7 +17512,7 @@
     {
      "by": "b",
      "zh": "是啊，我每个月都想来爬一次山。",
-     "py": "Shì a, wǒ měi gè yuè dōu xiǎnglái pá yí cì shān.",
+     "py": "Shì a, wǒ měi gè yuè dōu xiǎng lái pá yí cì shān.",
      "tr": {
       "id": "Iya, setiap bulan aku ingin mendaki sekali.",
       "en": "Yes. I'd like to come and climb once a month.",
@@ -17546,7 +17546,7 @@
     {
      "by": "b",
      "zh": "到了！你看下面，城市变得那么小！",
-     "py": "Dào le! Nǐ kàn xiàmiàn, chéngshì biànde nàme xiǎo!",
+     "py": "Dào le! Nǐ kàn xiàmiàn, chéngshì biàn de nàme xiǎo!",
      "tr": {
       "id": "Sampai! Lihat ke bawah, kotanya jadi kecil sekali!",
       "en": "We made it! Look down. The city looks so small!",

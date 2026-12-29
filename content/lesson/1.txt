@@ -386,7 +386,7 @@ spot: 东西 | 0.28 0.72
 pat: 1-003
 make: Bilang kamu mau naik taksi. | Say you want to take a taxi. | บอกว่าคุณอยากนั่งแท็กซี่ | Nói rằng bạn muốn đi taxi. | 我要坐出租车。 ; 我想坐出租车。
 make: Bilang kamu mau pulang jam lima. | Say you want to go home at five. | บอกว่าคุณอยากกลับบ้านตอนห้าโมง | Nói rằng bạn muốn về nhà lúc năm giờ. | 我想五点回家。 ; 我要五点回家。
-trap: choice | 我不要坐出租车。 | 我不想坐出租车。 | "Tidak mau" untuk keinginan = 不想; 不要 terdengar seperti menolak atau melarang. | For "don't want to", say 不想; 不要 sounds like refusing or "don't!". | "ไม่อยาก" ใช้ 不想 ส่วน 不要 ฟังเหมือนปฏิเสธหรือห้าม | "Không muốn" dùng 不想; 不要 nghe như từ chối hoặc ngăn cấm.
+trap: order | 我坐出租车不想。 | 我不想坐出租车。 | 不想 berdiri di depan kata kerja: 不想 + 坐, bukan di akhir kalimat. | 不想 goes before the verb: 不想 + 坐, not at the end. | 不想 อยู่หน้ากริยา: 不想 + 坐 ไม่ใช่ท้ายประโยค | 不想 đứng trước động từ: 不想 + 坐, không đứng cuối câu.
 msg: wangdan | 你现在在哪儿？我开车去找你，好吗？ | Nǐ xiànzài zài nǎr? Wǒ kāichē qù zhǎo nǐ, hǎo ma? | Kamu sekarang di mana? Aku jemput naik mobil, ya? | Where are you now? I'll drive over and get you, OK? | ตอนนี้อยู่ไหน ผมขับรถไปรับดีไหมครับ | Bây giờ bạn ở đâu? Mình lái xe đến đón nhé?
 reply: 谢谢你！我想坐出租车回学校。 | Xièxie nǐ! Wǒ xiǎng zuò chūzūchē huí xuéxiào. | Makasih! Aku mau naik taksi saja ke kampus. | Thanks! I'll just take a taxi back to campus. | ขอบคุณนะ เราจะนั่งแท็กซี่กลับมหาวิทยาลัย | Cảm ơn bạn! Mình muốn đi taxi về trường.
 rkw: 想 坐 出租车
@@ -413,7 +413,7 @@ mark: 上 | 4 0.356 0.580 0.339 0.117
 mark: 小时 | 4 0.603 0.300 0.078 0.050
 mark: 医院 | p2 0.678 0.290 0.156 0.111
 mark: 回 | p3 0.678 0.290 0.156 0.111
-story: 去那儿多少钱？ | Qù nàr duōshao qián? | Berapa ongkos ke sana? | How much does it cost to go there? | ไปที่นั่นราคาเท่าไร | Đi đến đó bao nhiêu tiền? | A=两块 | B=四块 | C=十块 | B
+story: 一个人多少钱？ | Yí gè rén duōshao qián? | Berapa ongkos satu orang? | How much is it for one person? | คนละเท่าไร | Một người bao nhiêu tiền? | A=两块 | B=四块 | C=十块 | B
 pick: 0 | 我去学校。 | Wǒ qù xuéxiào. | Ke sekolah. | To the school. | ไปโรงเรียน{KRAP} | Tôi đi đến trường. | 去学校，是吧？ | Qù xuéxiào, shì ba? | Ke sekolah, ya? | To the school, right? | ไปโรงเรียนใช่ไหมครับ | Đi đến trường phải không?
 pick: 0 | 我去医院。 | Wǒ qù yīyuàn. | Ke rumah sakit. | To the hospital. | ไปโรงพยาบาล{KRAP} | Tôi đi bệnh viện. | 去医院？你没事吧？ | Qù yīyuàn? Nǐ méi shì ba? | Ke rumah sakit? Kamu tidak apa-apa? | The hospital? Are you okay? | ไปโรงพยาบาลเหรอครับ ไม่เป็นอะไรใช่ไหมครับ | Đi bệnh viện à? Bạn không sao chứ?
 pickpic: h1-19:2:ex | 我不知道，请问火车几点开？ | Wǒ bù zhīdào, qǐngwèn huǒchē jǐ diǎn kāi? | A=同学 | B=妈妈 | C=火车 | C | Kalimatnya menyebut 火车 (kereta api); 同学 dan 妈妈 tidak disebut. | The line says 火车 (train); 同学 and 妈妈 aren't mentioned. | ประโยคพูดถึง 火车 (รถไฟ) ไม่ได้พูดถึง 同学 กับ 妈妈 | Câu nói có 火车 (tàu hỏa); không nhắc đến 同学 và 妈妈.
@@ -468,8 +468,8 @@ mark: 多 | 4 0.683 0.670 0.100 0.083
 mark: 冷 | 4 0.153 0.270 0.117 0.117
 mark: 生病 | p2 0.489 0.500 0.094 0.094
 story: 下午天气怎么样？ | Xiàwǔ tiānqì zěnmeyàng? | Sore nanti cuacanya bagaimana? | What will the weather be like this afternoon? | บ่ายนี้อากาศจะเป็นยังไง | Chiều nay thời tiết thế nào? | A=会下雨 | B=会下雪 | C=很热 | A
-pick: 0 | 今天天气不太好，有点儿冷。 | Jīntiān tiānqì bú tài hǎo, yǒudiǎnr lěng. | Cuaca hari ini kurang bagus, agak dingin. | The weather is not great today, a bit cold. | วันนี้อากาศไม่ค่อยดี{KRAP} หนาวนิดหน่อย | Hôm nay thời tiết không đẹp lắm, hơi lạnh. | 是吗？谢谢你。 | Shì ma? Xièxie nǐ. | Oh ya? Makasih. | Really? Thanks. | จริงเหรอ ขอบคุณนะคะ | Vậy à? Cảm ơn bạn.
-pick: 0 | 今天很热！ | Jīntiān hěn rè! | Hari ini panas sekali! | It is really hot today! | วันนี้ร้อนมาก{KRAP} | Hôm nay nóng lắm! | 太热了！我要多喝水。 | Tài rè le! Wǒ yào duō hē shuǐ. | Panas sekali! Aku harus banyak minum. | So hot! I need to drink lots of water. | ร้อนมาก ฉันต้องดื่มน้ำเยอะๆ ค่ะ | Nóng quá! Tôi phải uống nhiều nước.
+pick: 0 | 今天天气不太好，有点儿冷。 | Jīntiān tiānqì bú tài hǎo, yǒudiǎnr lěng. | Cuaca hari ini kurang bagus, agak dingin. | The weather is not great today, a bit cold. | วันนี้อากาศไม่ค่อยดี{KRAP} หนาวนิดหน่อย | Hôm nay thời tiết không đẹp lắm, hơi lạnh. | 是吗？谢谢你。 | Shì ma? Xièxie nǐ. | Oh ya? Makasih. | Really? Thanks. | จริงเหรอ ขอบคุณนะครับ | Vậy à? Cảm ơn bạn.
+pick: 0 | 今天很热！ | Jīntiān hěn rè! | Hari ini panas sekali! | It is really hot today! | วันนี้ร้อนมาก{KRAP} | Hôm nay nóng lắm! | 太热了！我要多喝水。 | Tài rè le! Wǒ yào duō hē shuǐ. | Panas sekali! Aku harus banyak minum. | So hot! I need to drink lots of water. | ร้อนมาก ผมต้องดื่มน้ำเยอะๆ ครับ | Nóng quá! Tôi phải uống nhiều nước.
 pickpic: h1-07:1:zh | 下午会不会下雨？ | Xiàwǔ huì bu huì xiàyǔ? | A=学生 | B=下雨 | C=歌 | B | Kalimatnya menyebut 下雨 (hujan); 学生 dan 歌 tidak disebut. | The line says 下雨 (rain); 学生 and 歌 aren't mentioned. | ประโยคพูดถึง 下雨 (ฝนตก) ไม่ได้พูดถึง 学生 กับ 歌 | Câu nói có 下雨 (mưa); không nhắc đến 学生 và 歌.
 pickpic: h1-07:3:ex | 我去学校，我多穿一件衣服。 | Wǒ qù xuéxiào, wǒ duō chuān yí jiàn yīfu. | A=牛奶 | B=学校 | C=书 | B | Kalimatnya menyebut 学校 (sekolah); 牛奶 dan 书 tidak disebut. | The line says 学校 (school); 牛奶 and 书 aren't mentioned. | ประโยคพูดถึง 学校 (โรงเรียน) ไม่ได้พูดถึง 牛奶 กับ 书 | Câu nói có 学校 (trường học); không nhắc đến 牛奶 và 书.
 
@@ -541,7 +541,7 @@ spot: 猫 | 0.82 0.80
 pat: 1-022
 make: Ajak 苏海蜜 makan malam. | Suggest dinner to 苏海蜜. | ชวน 苏海蜜 ไปกินข้าวเย็น | Rủ 苏海蜜 đi ăn tối. | 我们去吃晚饭吧。 ; 我们吃晚饭吧。 ; 去吃晚饭吧。
 make: Ajak naik taksi saja. | Suggest taking a taxi. | ชวนนั่งแท็กซี่ไป | Rủ đi taxi. | 我们坐出租车吧。 ; 我们坐出租车去吧。 ; 坐出租车去吧。
-trap: choice | 我们六点见吗？ | 我们六点见吧！ | Untuk mengajak pakai 吧; 吗 hanya untuk bertanya ya atau tidak. | Use 吧 to suggest; 吗 only asks yes or no. | ชวนให้ใช้ 吧 ส่วน 吗 ใช้ถามใช่หรือไม่ | Rủ rê thì dùng 吧; 吗 chỉ để hỏi có hay không.
+trap: order | 吧我们六点见！ | 我们六点见吧！ | 吧 untuk mengajak selalu di akhir kalimat. | 吧 for a suggestion always goes at the end. | 吧 ที่ใช้ชวนอยู่ท้ายประโยคเสมอ | 吧 để rủ luôn đứng cuối câu.
 msg: aina | 你在哪儿呢？我和刘晓露都在饭店了！ | Nǐ zài nǎr ne? Wǒ hé Liú Xiǎolù dōu zài fàndiàn le! | Kamu di mana sih? Aku sama 刘晓露 sudah di restoran! | Where are you? 刘晓露 and I are already at the restaurant! | {NAI}อยู่ไหนเนี่ย ฉันกับ 刘晓露 มาถึงร้านแล้วนะ | Bạn đang ở đâu thế? Mình với 刘晓露 đến nhà hàng rồi!
 reply: 对不起！我在出租车上，五分钟到。 | Duìbuqǐ! Wǒ zài chūzūchē shang, wǔ fēnzhōng dào. | Maaf! Aku di taksi, lima menit lagi sampai. | Sorry! I'm in a taxi, there in five minutes. | ขอโทษนะ เราอยู่บนแท็กซี่ อีกห้านาทีถึง | Xin lỗi! Mình đang trên taxi, năm phút nữa tới.
 rkw: 在 出租车 分钟

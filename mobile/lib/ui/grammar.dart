@@ -590,9 +590,14 @@ class _GrammarState extends State<GrammarScreen> {
               style: F.s(16, c: p.soft),
             ),
             const SizedBox(height: 10),
-            if (it.kind == 'gap')
-              judged ? _marked(it.d.z, it.p, hz, it.ok! ? p.good : th.acc) : Text(it.gapText, locale: _zh, style: hz)
-            else if (judged)
+            if (it.kind == 'gap') ...[
+              judged ? _marked(it.d.z, it.p, hz, it.ok! ? p.good : th.acc) : Text(it.gapText, locale: _zh, textAlign: TextAlign.center, style: hz),
+              // what the sentence says: without it 他＿＿在睡觉 takes 还, 也 and 都 alike
+              if (!judged && _tr(it.d).isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(_tr(it.d), textAlign: TextAlign.center, style: F.s(16, c: p.soft, h: 1.4)),
+              ],
+            ] else if (judged)
               _marked(it.d.z, it.p, hz, th.acc)
             else if (_tr(it.d).isNotEmpty)
               // the meaning as the guide: the pieces have to say this

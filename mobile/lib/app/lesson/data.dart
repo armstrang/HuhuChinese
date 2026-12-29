@@ -52,8 +52,13 @@ class LMake {
 class LTrap {
   final String kind, wrong, right;
   final Map<String, String> why;
-  const LTrap(this.kind, this.wrong, this.right, this.why);
+
+  /// the situation the right sentence answers, for a trap whose other sentence is good Chinese for another situation
+  /// (送上去 / 送上来): the question asks it, or both choices were right. Empty = the wrong one is wrong anywhere.
+  final Map<String, String> when;
+  const LTrap(this.kind, this.wrong, this.right, this.why, [this.when = const {}]);
   String whyIn(String lang) => _in(why, lang);
+  String whenIn(String lang) => _in(when, lang);
 }
 
 /// a comprehension question: the question, three short options and the right one (0–2)
@@ -307,7 +312,7 @@ class LessonBlock {
     traps: [
       for (final t in (j['trap'] is List ? j['trap'] as List : const []))
         if (t is Map && t['wrong'] is String && t['right'] is String)
-          LTrap('${t['k'] ?? 'choice'}', t['wrong'] as String, t['right'] as String, _tr(t['why'])),
+          LTrap('${t['k'] ?? 'choice'}', t['wrong'] as String, t['right'] as String, _tr(t['why']), _tr(t['when'])),
     ],
     picks: [for (final p in (j['pick'] is List ? j['pick'] as List : const [])) ?LPick.of(p)],
     art: j['art'] is String ? j['art'] as String : null,

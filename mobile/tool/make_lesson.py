@@ -134,12 +134,15 @@ def parse_block(cid, lines, problems):
                 problems.append('%s: no accepted answer' % where)
             b.setdefault('make', []).append({'tr': dict(zip(LANGS, parts[:4])), 'ok': ok})
         elif key == 'trap':
-            if len(parts) != 7 or parts[0] not in TRAP_KINDS:
-                problems.append('%s: needs kind | wrong | right | id | en | th | vi (kind: %s)' % (
+            # the last four = the situation asked, for a trap whose other sentence is good Chinese somewhere else
+            if len(parts) not in (7, 11) or parts[0] not in TRAP_KINDS or not all(parts):
+                problems.append('%s: needs kind | wrong | right | id | en | th | vi, then maybe the situation '
+                                'id | en | th | vi (kind: %s)' % (
                     where, ' '.join(sorted(TRAP_KINDS))))
                 continue
             b.setdefault('trap', []).append({'k': parts[0], 'wrong': parts[1], 'right': parts[2],
-                                             'why': dict(zip(LANGS, parts[3:]))})
+                                             'why': dict(zip(LANGS, parts[3:7])),
+                                             **({'when': dict(zip(LANGS, parts[7:]))} if len(parts) == 11 else {})})
         elif key == 'msg':
             if len(parts) != 7:
                 problems.append('%s: needs cast | 汉字 | pinyin | id | en | th | vi' % where)

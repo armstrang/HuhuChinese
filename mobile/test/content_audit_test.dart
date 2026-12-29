@@ -1,0 +1,109 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:xueci/app/app.dart';
+import 'package:xueci/app/chapter_quiz.dart';
+import 'package:xueci/app/distinct.dart';
+import 'package:xueci/app/grammar.dart';
+import 'package:xueci/app/lesson.dart';
+import 'package:xueci/app/syllabus.dart';
+import 'package:xueci/ui/lesson.dart' show loadLesson;
+
+import 'lesson_test.dart' show bootLesson;
+
+/// The content audit of 29 Dec 2026: what a question may never do, over every HSK 1–6 chapter.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late App a;
+  setUpAll(() async {
+    a = app = await bootLesson();
+    await a.setLang('id');
+  });
+
+  test('a sentence with a gap never shows its own answer, nor a second word that fits', () async {
+    final bad = <String>[];
+    for (var lv = 1; lv <= 6; lv++) {
+      for (final c in SyllabusEngine.chaptersFor(a, lv)) {
+        final l = (await loadLesson(a, c.id))!;
+        for (var seed = 1; seed <= 4; seed++) {
+          for (final s in LStage.values) {
+            for (final q in ChapterQuiz.stage(a, l, s, seed: seed, canHear: true, canSee: true, pics: true).items) {
+              if (q.kind != QKind.gap && q.kind != QKind.fill) continue;
+              final w = q.w!.h;
+              final left = q.kind == QKind.gap ? q.ask : q.claim.replaceFirst(w, '');
+              if (left.contains(w)) bad.add('${c.id} $w stands in $left');
+              // 算 in 打算, 满 in 满意: half a word is no question about the word
+              final line = q.kind == QKind.gap ? q.say : q.claim;
+              final cut = LessonLex.of(a).cut(line);
+              if (!cut.any((t) => t.$1 == w)) bad.add('${c.id} $w is a part of a longer word in $line');
+              for (final o in q.opts) {
+                if (o != w && Distinct.fitsToo(w, o)) bad.add('${c.id} $o fits as well as $w: ${q.ask} ${q.claim}');
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(bad, isEmpty);
+  });
+
+  test('a grammar point is practised only where its word is that word', () {
+    GPoint p(String id) => a.gram!.byId[id]!;
+    bool fits(String id, String z) => p(id).fits(z);
+    expect(fits('3-011', '今天天气真好啊！'), isFalse);
+    expect(fits('3-011', '法律面前人人平等。'), isTrue);
+    expect(fits('2-075', '这附近有银行吗？'), isFalse);
+    expect(fits('2-066', '我来这里主要是为了学习。'), isFalse);
+    expect(fits('5-035', '他获得了男子跳高冠军。'), isFalse);
+    expect(fits('6-002', '你的性格很好。'), isFalse);
+    expect(fits('6-003', '这本书二十元。'), isFalse);
+    expect(p('5-037').keySpanIn('你觉得我讲得怎么样？'), ('得', 5));
+    // no blanked word is a slice of another one
+    for (final x in a.gram!.pts) {
+      for (final d in x.pool) {
+        final sp = x.keySpanIn(d.z);
+        if (sp == null) continue;
+        expect(sp.$1 == '天天' && d.z.contains('今天天'), isFalse, reason: '${x.id} ${d.z}');
+      }
+    }
+  });
+
+  test('the choices of a grammar gap never hold a second word that says the same', () {
+    final g = GPractice(a.lm, a.gram!);
+    final bad = <String>[];
+    for (final p in a.gram!.pts) {
+      for (final d in g.sentences(p).take(6)) {
+        final q = g.gap(p, d);
+        if (q == null) continue;
+        final right = q.opts[q.ans];
+        bad.addAll([for (final o in q.opts) if (o != right && Distinct.alike(o, right)) '${p.id} ${q.gapText} $right / $o']);
+      }
+    }
+    expect(bad, isEmpty);
+  });
+
+  test('a sentence is cut where it can be cut', () {
+    final lex = LessonLex.of(a);
+    expect(lex.pieces('我是美国人，你呢？'), contains(contains('美国')));
+    expect(lex.pieces('或者把焦虑的事一条一条写下来').any((p) => p.endsWith('一')), isFalse);
+    for (final (z, p) in [('我住不了这里，也去不了那里', '不了'), ('下次来的时候我给你打电话', '次'), ('我想和你一起看书学习', '书')]) {
+      expect(lex.pieces(z).any((x) => x.startsWith(p)), isFalse, reason: '$z ${lex.pieces(z)}');
+    }
+    // whole clauses together when there are more of them than pieces
+    expect(lex.pieces('报告不是非今天写完不可。先区分一下哪些事真的急。你先睡觉，明天早上头脑清楚，一个小时就能写好。', most: 4),
+        contains('报告不是非今天写完不可'));
+    expect(lex.pieces('我们可以给你三千二，三个月以后再提高。').join(), '我们可以给你三千二三个月以后再提高');
+  });
+
+  test('a word that says the same in two places is right in both', () async {
+    final l = (await loadLesson(a, 'h3-16'))!;
+    QItem? q;
+    ChapterQuiz? z;
+    for (var seed = 1; seed <= 8 && q == null; seed++) {
+      z = ChapterQuiz.stage(a, l, LStage.pola, seed: seed, canHear: true);
+      q = z.items.where((x) => x.kind == QKind.drop).firstOrNull;
+    }
+    expect(q, isNotNull);
+    expect(z!.isRight(q!, pick: q.ans), isTrue);
+    expect(z.isRight(q, pick: 0), isTrue, reason: '看起来你最近身体特别好');
+    expect(z.isRight(q, pick: q.pieces.length), isFalse);
+  });
+}

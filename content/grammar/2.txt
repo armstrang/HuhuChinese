@@ -8,7 +8,7 @@ n: shì……de jù | Menekankan kapan, di mana, bagaimana: 是……的 | Stres
 fs: 是 + 时间/地方 + 动词 + 的{(penegas)|(stress)|(เน้น)|(nhấn mạnh)}
 w: Hanya untuk hal yang sudah terjadi: 我是昨天来的. | Only for things that already happened: 我是昨天来的. | ใช้กับเรื่องที่เกิดแล้วเท่านั้น: 我是昨天来的 | Chỉ dùng cho việc đã xảy ra: 我是昨天来的.
 k: 是
-m: 是.{1,10}的[。！？]?$
+m: 是(怎么|在哪儿|坐在哪儿|什么时候)[^，。]{0,9}的[。？！]?$|是[^，。？！]{1,9}(来|送我|买|学|学好汉语|到|走|做|说|写|认识|去|看|坐|开|学汉语|寄|画)的[。？！]?$
 id: 是…的 menekankan kapan, di mana atau bagaimana sesuatu yang sudah terjadi: 我是坐飞机来的.
 en: 是…的 stresses when, where or how a past action happened: 我是坐飞机来的.
 th: 是…的 เน้นว่าเมื่อไร ที่ไหน หรืออย่างไร ของสิ่งที่เกิดแล้ว 我是坐飞机来的
@@ -103,7 +103,7 @@ e: @w 您 [1 看] [2 了] [3 邮件{email|email|อีเมล|email}] [4 就] 
 e: @y 我 [1 洗] [2 了] [3 手] [4 就] [5 吃 水果] 。 | Wǒ xǐ le shǒu jiù chī shuǐguǒ. | Habis cuci tangan aku makan buah. | After washing my hands I'll eat fruit. | ล้างมือเสร็จฉันก็กินผลไม้ | Rửa tay xong tớ ăn hoa quả.
 e: @w 我 [1 吃] [2 了] [3 饭] [4 就] [5 去 开 会] 。 | Wǒ chī le fàn jiù qù kāi huì. | Setelah makan, saya langsung pergi rapat. | I'll go to the meeting as soon as I've eaten. | ฉันกินข้าวเสร็จก็ไปประชุม | Tôi ăn cơm xong là đi họp.
 e: @w 经理{manajer|manager|ผู้จัดการ|giám đốc} [1 看] [2 了] [3 文件{berkas|document|เอกสาร|tài liệu}] [4 就] [5 回 电话] 。 | Jīnglǐ kàn le wénjiàn jiù huí diànhuà. | Setelah membaca berkas, manajer langsung menelepon balik. | The manager returned the call as soon as he had read the document. | ผู้จัดการอ่านเอกสารเสร็จก็โทรกลับ | Giám đốc xem tài liệu xong là gọi lại.
-e: @w 他 [1 下] [2 了] [3 班] [4 就] [5 回 家] 。 | Tā xià le bān jiù huí jiā. | Setelah pulang kerja, dia langsung pulang. | He goes home right after work. | เขาเลิกงานแล้วก็กลับบ้านทันที | Anh ấy tan làm là về nhà ngay.
+e: @w 他 [1 下] [2 了] [3 班] [4 就] [5 去 超市] 。 | Tā xià le bān jiù qù chāoshì. | Selesai kerja, dia langsung ke supermarket. | He goes to the supermarket right after work. | เลิกงานแล้วเขาก็ไปซูเปอร์มาร์เก็ตทันที | Anh ấy tan làm là đi siêu thị ngay.
 
 = S | 兼语句1：请/叫/让 | 主语 + 请/叫/让 + 人 + 动词
 t: 8
@@ -154,6 +154,7 @@ i: 2-075
 n: hǎo ma / kěyǐ ma / xíng ma | Mengusulkan: "… , ya?" | Suggesting: "… , OK?" | ชวน: "… ดีไหม" | Đề nghị: "… , được không?"
 fs: 建议 + 好吗/行吗/可以吗/怎么样
 k: 好吗|可以吗|行吗|怎么样
+no: 银行吗
 id: Usul + 好吗/行吗？ = bagaimana kalau…?: 我们走吧，好吗？
 en: A suggestion + 好吗/行吗？ asks for agreement: 我们走吧，好吗？
 th: ข้อเสนอ + 好吗/行吗？ ถามความเห็นด้วย 我们走吧，好吗？
@@ -196,7 +197,7 @@ i: 2-038
 n: "de" zì duǎnyǔ | "Punyaku", "yang merah": 的 tanpa benda | "Mine", "the red one": 的 without a noun | "ของฉัน" "อันสีแดง": 的 ไม่มีคำนาม | "Của tôi", "cái màu đỏ": 的 không danh từ
 fs: 人/形容词 + 的{(punya / yang)|('s / the … one)|(ของ / อัน)|(của / cái)}
 k: 的
-m: 的[。，？！]
+m: (谁|我|你|他|女|新|旧|色|大一点儿|便宜|小|大|点|(?<!好)吃|买|馆|甜|司|贵|经理|客人|公司|热|冰|辣|杯|白|黑|红|绿|样|一点|块|孩子)的(还是|[。，？！])
 id: Frasa dengan 的 bisa berdiri tanpa benda: 这本书是我的. Dua kata kerja berurutan juga satu frasa.
 en: A 的 phrase can stand without its noun: 这本书是我的. Two verbs in a row also make one phrase.
 th: วลี 的 ยืนได้โดยไม่มีคำนาม 这本书是我的 กริยาสองตัวเรียงกันก็เป็นวลีเดียว
@@ -284,7 +285,7 @@ n: zhǔwèi duǎnyǔ zuò dìngyǔ | "Buku yang aku beli": kalimat + 的 + benda
 fs: 句子 + 的 + 名词
 w: Kebalikan bahasa Indonesia: penjelasnya di depan. 我买的书 = buku yang aku beli. | The opposite of English: the clause comes first. 我买的书 = the book I bought. | ตรงข้ามกับภาษาไทย: ส่วนขยายมาก่อน | Ngược tiếng Việt: phần bổ nghĩa đứng trước.
 k: 的
-m: [买看做吃写说穿住].{0,3}的[^\s]
+m: (?<!好)(买|做|写|说|穿|住|喝|送|用|卖|工作|学习|来|见|拍|画|借|吃|看|懂|完|到)的[^\s，。？！]
 id: Frasa kerja jadi keterangan benda: 我买的书, 他说的话.
 en: A verb phrase can describe a noun: 我买的书, 他说的话.
 th: วลีกริยาขยายคำนามได้ 我买的书 他说的话
@@ -345,7 +346,7 @@ i: 5-040
 n: yìyì bèidòngjù 3 | Pasif tanpa 被: "kuncinya rusak" | Passive without 被: "the key broke" | ถูกกระทำโดยไม่ใช้ 被 | Bị động không dùng 被
 fs: 东西 + 动词 + 结果 + 了
 k:
-m: ^[^被]{1,6}(已经)?[^\s]{1,2}(好|完|坏|破|干净)了
+m: (^|[。！，？])[^被我你他您，。！？]{1,6}(已经|都)?(办|换|包|写|做|洗|打扫|吃|卖|修|喝|用|借|订|弄|准备|解决|收拾|寄|打)(好|完|坏|破|干净|走|光|出去)了
 id: Pasif tanpa 被: 杯子打破了, 饭做好了.
 en: Passive without 被: 杯子打破了, 饭做好了.
 th: ประโยคถูกกระทำโดยไม่มี 被 杯子打破了 饭做好了
@@ -377,7 +378,7 @@ e: @d 周末{akhir pekan|weekend|สุดสัปดาห์|cuối tuần} �
 e: @s 考试 是 [1 星期 三] [2 还是] [3 星期 四] ？ | Kǎoshì shì xīngqīsān háishi xīngqīsì? | Ujiannya hari Rabu atau Kamis? | Is the exam on Wednesday or Thursday? | สอบวันพุธหรือวันพฤหัส | Thi vào thứ tư hay thứ năm?
 e: @w 您 可以 [1 打 电话] [2 或者] [3 发{kirim|send|ส่ง|gửi} 邮件{email|email|อีเมล|email}] 给 我 。 | Nín kěyǐ dǎ diànhuà huòzhě fā yóujiàn gěi wǒ. | Anda bisa menelepon atau mengirim email kepada saya. | You can call me or send me an email. | คุณโทรหรือส่งอีเมลถึงผมก็ได้ครับ | Anh có thể gọi điện hoặc gửi email cho tôi.
 e: @y 你 想 玩 [1 球] [2 还是] [3 画 画儿{gambar|pictures|รูป|tranh}] ？ | Nǐ xiǎng wán qiú háishi huà huàr? | Kamu mau main bola atau menggambar? | Do you want to play ball or draw? | อยากเล่นบอลหรือวาดรูป | Cậu muốn chơi bóng hay vẽ tranh?
-e: @w 您 想 [1 今天] [2 或者] [3 明天] 开 会 ？ | Nín xiǎng jīntiān huòzhě míngtiān kāi huì? | Anda ingin rapat hari ini atau besok? | Would you like to meet today or tomorrow? | ท่านอยากประชุมวันนี้หรือพรุ่งนี้ | Ông/bà muốn họp hôm nay hay ngày mai?
+e: @w [1 今天] [2 或者] [3 明天] 开 会 都 可以 。 | Jīntiān huòzhě míngtiān kāi huì dōu kěyǐ. | Rapat hari ini atau besok, dua-duanya boleh. | We can meet today or tomorrow; either is fine. | ประชุมวันนี้หรือพรุ่งนี้ก็ได้ | Họp hôm nay hoặc ngày mai đều được.
 e: @w 我们 可以 [1 打 电话] [2 或者] [3 发{kirim|send|ส่ง|gửi} 邮件{email|email|อีเมล|email}] 。 | Wǒmen kěyǐ dǎ diànhuà huòzhě fā yóujiàn. | Kita bisa menelepon atau mengirim surel. | We can call or send an email. | เราโทรหรือส่งอีเมลก็ได้ | Chúng ta có thể gọi điện hoặc gửi email.
 e: @w 您 [1 现在] [2 还是] [3 下午] 有 时间 ？ | Nín xiànzài háishi xiàwǔ yǒu shíjiān? | Anda ada waktu sekarang atau sore nanti? | Are you free now or in the afternoon? | ท่านว่างตอนนี้หรือตอนบ่าย | Ông/bà rảnh bây giờ hay buổi chiều?
 
@@ -495,6 +496,7 @@ n: dòngtài zhùcí "guo" | Pernah: 过 | Have ever: 过 | เคย: 过 | Đ�
 fs: 动词 + 过{(pernah)|(ever)|(เคย)|(từng)}
 k: 过
 m: [^\s]过[^来去]
+no: 过生日|过河|过年|过节|过马路|不过|过去
 id: 过 setelah kata kerja = pernah: 我去过中国.
 en: 过 after a verb is have ever done: 我去过中国.
 th: 过 หลังกริยาคือเคย 我去过中国
@@ -517,6 +519,7 @@ fs: 没 + 动词 + 过{(pernah)|(ever)|(เคย)|(từng)}
 w: Bukan 不…过, tapi 没…过. | Not 不…过, but 没…过. | ไม่ใช่ 不…过 แต่เป็น 没…过 | Không nói 不…过, mà là 没…过.
 k: 过
 m: (没|没有)?[^\s]过[^来去]
+no: 过生日|过河|过年|过节|过马路|不过|过去
 id: 过 = pengalaman, pernah. Negasinya 没…过: 我没吃过.
 en: 过 is experience, have ever. Its negative is 没…过: 我没吃过.
 th: 过 คือประสบการณ์ เคย ปฏิเสธใช้ 没…过 我没吃过
@@ -569,7 +572,7 @@ i: 2-034
 n: yǔqì zhùcí "a / ba / de" | Rasa di akhir kalimat: 啊, 吧, 的 | Mood at the end: 啊, 吧, 的 | ความรู้สึกท้ายประโยค: 啊 吧 的 | Sắc thái cuối câu: 啊, 吧, 的
 fs: 句子 + 啊/吧/的{(wah) / (ayo) / (pasti)|(oh) / (let's) / (sure)|(นะ) / (เถอะ) / (แน่)|(quá) / (nhé) / (chắc)}
 k: 啊|吧|的
-m: [啊吧的][。！？]?$
+m: ([啊吧]|(挺|很|会|够)[^，。]{1,4}的)[。！？]?$
 id: 啊 menambah rasa, 吧 menebak atau mengajak, 的 di akhir menegaskan: 他会来的.
 en: 啊 adds feeling, 吧 guesses or suggests, 的 at the end is sure: 他会来的.
 th: 啊 เพิ่มอารมณ์ 吧 เดาหรือชวน 的 ท้ายประโยคยืนยัน 他会来的
@@ -609,7 +612,7 @@ n: dòngcí chóngdié | Coba sebentar: kata kerja diulang | Just a little: doub
 fs: 动词 + (一) + 动词
 w: Mengulang membuat terdengar ringan dan sopan: 看看 = coba lihat. | Doubling makes it light and polite: 看看 = have a look. | การซ้ำทำให้ฟังเบาและสุภาพ: 看看 = ลองดู | Lặp lại cho nhẹ nhàng, lịch sự: 看看 = xem thử.
 k:
-m: (.)\1|(..)\2|(.)一\3
+m: (看看|走走|试试|听听|问问|说说|想想|坐坐|找找|聊聊|等等|尝尝|读读|写写|玩玩|笑笑|用用|休息休息|学习学习|商量商量|讨论讨论|介绍介绍)|([看走试听问说想坐等找尝聊读写])[一了]\2
 id: Kata kerja diulang supaya terdengar ringan dan sebentar: 看看, 试一试, 休息休息.
 en: A doubled verb sounds light and brief: 看看, 试一试, 休息休息.
 th: กริยาซ้ำทำให้ฟังเบาและแค่ครู่เดียว 看看 试一试 休息休息
@@ -647,7 +650,7 @@ i: 2-008
 n: xíngróngcí chóngdié | Sifat diulang: 好好, 高高兴兴 | Doubled adjectives: 好好, 高高兴兴 | คุณศัพท์ซ้ำ: 好好 高高兴兴 | Tính từ lặp: 好好, 高高兴兴
 fs: AA/AABB{sifat diulang|doubled adjective|คุณศัพท์ซ้ำ|tính từ lặp} + 地 + 动词
 k:
-m: (.)\1|(.)\2(.)\3
+m: (好好|高高|大大|长长|慢慢|早早|白白|红红|甜甜|圆圆|胖胖|轻轻|静静)(?!看)|(高高兴兴|干干净净|漂漂亮亮|清清楚楚|舒舒服服|快快乐乐|认认真真|整整齐齐|开开心心|安安静静)
 id: Kata sifat diulang supaya lebih hidup: 好好学习, 高高兴兴. Setelahnya sering ada 的 atau 地.
 en: A doubled adjective is more vivid: 好好学习, 高高兴兴. 的 or 地 often follows.
 th: คุณศัพท์ซ้ำให้ภาพชัดขึ้น 好好学习 高高兴兴 มักตามด้วย 的 หรือ 地
@@ -710,9 +713,9 @@ e: @d 这 个 城市{kota|city|เมือง|thành phố} 有 [1 八 百] [2 
 e: @s 这 本 词典{kamus|dictionary|พจนานุกรม|từ điển} 有 [1 两] [2 万] 个 词 。 | Zhè běn cídiǎn yǒu liǎng wàn ge cí. | Kamus ini berisi dua puluh ribu kata. | This dictionary has 20,000 words. | พจนานุกรมเล่มนี้มีสองหมื่นคำ | Quyển từ điển này có hai vạn từ.
 e: @w 这 个 月 我们 卖 了 [1 三] [2 千] 台{(kata satuan mesin)|(measure word for machines)|เครื่อง|chiếc} 电脑 。 | Zhège yuè wǒmen mài le sānqiān tái diànnǎo. | Bulan ini kami menjual tiga ribu komputer. | We sold 3,000 computers this month. | เดือนนี้เราขายคอมพิวเตอร์ได้สามพันเครื่อง | Tháng này chúng tôi đã bán ba nghìn máy tính.
 e: @y 天 上 有 [1 一] [2 千] 颗{butir|(for stars)|ดวง|ngôi} 星星{bintang|stars|ดาว|sao} 吗 ？ | Tiān shang yǒu yìqiān kē xīngxing ma? | Apa di langit ada seribu bintang? | Are there a thousand stars in the sky? | บนฟ้ามีดาวพันดวงไหม | Trên trời có một nghìn ngôi sao không?
-e: @w 这 台{unit|(measure word for machines)|เครื่อง|chiếc} 电脑 要 [1 三] [2 千] 块 。 | Zhè tái diànnǎo yào sān qiān kuài. | Komputer ini harganya tiga ribu yuan. | This computer costs three thousand yuan. | คอมพิวเตอร์เครื่องนี้ราคาสามพันหยวน | Chiếc máy tính này giá ba nghìn đồng.
+e: @w 这 台{unit|(measure word for machines)|เครื่อง|chiếc} 电脑 要 [1 三] [2 千] 块 。 | Zhè tái diànnǎo yào sān qiān kuài. | Komputer ini harganya tiga ribu yuan. | This computer costs three thousand yuan. | คอมพิวเตอร์เครื่องนี้ราคาสามพันหยวน | Chiếc máy tính này giá ba nghìn tệ.
 e: @w 我们 公司 有 [1 两] [2 万] 个 客户{klien|customer|ลูกค้า|khách hàng} 。 | Wǒmen gōngsī yǒu liǎng wàn gè kèhù. | Perusahaan kami punya dua puluh ribu klien. | Our company has twenty thousand customers. | บริษัทของเรามีลูกค้าสองหมื่นราย | Công ty chúng tôi có hai vạn khách hàng.
-e: @w 这 个 月 的 工资{gaji|salary|เงินเดือน|lương} 是 [1 一] [2 万] 块 。 | Zhè ge yuè de gōngzī shì yí wàn kuài. | Gaji bulan ini sepuluh ribu yuan. | This month's salary is ten thousand yuan. | เงินเดือนเดือนนี้หนึ่งหมื่นหยวน | Lương tháng này là một vạn đồng.
+e: @w 这 个 月 的 工资{gaji|salary|เงินเดือน|lương} 是 [1 一] [2 万] 块 。 | Zhè ge yuè de gōngzī shì yí wàn kuài. | Gaji bulan ini sepuluh ribu yuan. | This month's salary is ten thousand yuan. | เงินเดือนเดือนนี้หนึ่งหมื่นหยวน | Lương tháng này là một vạn tệ.
 
 = N | 序数表示法 | 第 + 数 ／ 一号/二楼
 t: 2
@@ -749,7 +752,7 @@ e: @s 我们 班 有 [1 三 十] [2 多] [3 个] 学生 。 | Wǒmen bān yǒu s
 e: @w 公司 有 [1 两 百] [2 多] [3 个] 员工{karyawan|employees|พนักงาน|nhân viên} 。 | Gōngsī yǒu liǎngbǎi duō ge yuángōng. | Perusahaan punya dua ratus lebih karyawan. | The company has over 200 employees. | บริษัทมีพนักงานสองร้อยกว่าคน | Công ty có hơn hai trăm nhân viên.
 e: @y 我 有 [1 二 十] [2 多] [3 本] 故事书{buku cerita|storybooks|หนังสือนิทาน|truyện} 。 | Wǒ yǒu èrshí duō běn gùshishū. | Aku punya dua puluhan buku cerita. | I have over twenty storybooks. | ฉันมีหนังสือนิทานยี่สิบกว่าเล่ม | Tớ có hơn hai mươi quyển truyện.
 e: @w 我们 公司 有 [1 二十] [2 多] [3 个] 人 。 | Wǒmen gōngsī yǒu èrshí duō gè rén. | Perusahaan kami punya lebih dari dua puluh orang. | Our company has more than twenty people. | บริษัทของเรามีมากกว่ายี่สิบคน | Công ty chúng tôi có hơn hai mươi người.
-e: @w 这 台{unit|(measure word for machines)|เครื่อง|chiếc} 电脑 要 [1 五 百] [2 多] [3 块] 。 | Zhè tái diànnǎo yào wǔ bǎi duō kuài. | Komputer ini harganya lebih dari lima ratus yuan. | This computer costs over five hundred yuan. | คอมพิวเตอร์เครื่องนี้ราคาห้าร้อยกว่าหยวน | Chiếc máy tính này giá hơn năm trăm đồng.
+e: @w 这 台{unit|(measure word for machines)|เครื่อง|chiếc} 电脑 要 [1 五 百] [2 多] [3 块] 。 | Zhè tái diànnǎo yào wǔ bǎi duō kuài. | Komputer ini harganya lebih dari lima ratus yuan. | This computer costs over five hundred yuan. | คอมพิวเตอร์เครื่องนี้ราคาห้าร้อยกว่าหยวน | Chiếc máy tính này giá hơn năm trăm tệ.
 e: @w 来 了 [1 三十] [2 多] [3 位] 客人 。 | Lái le sānshí duō wèi kèrén. | Datang lebih dari tiga puluh tamu. | More than thirty guests came. | มีแขกมากกว่าสามสิบท่าน | Đã có hơn ba mươi vị khách đến.
 
 = A | 关联副词：就 | 条件/时间 + 就 + 结果
@@ -936,6 +939,7 @@ n: yào / kuàiyào / jiùyào……le | Sebentar lagi …: 快要……了 | Ab
 fs: 快要/就要/快/要 + 动词 + 了
 k: 快要|就要|快|要
 m: (快要|就要|快|要).{1,6}了
+no: 快起来|快出来
 id: 快要…了 = sebentar lagi akan…: 火车快要开了.
 en: 快要…了 is about to…: 火车快要开了.
 th: 快要…了 คือใกล้จะ…แล้ว 火车快要开了
@@ -957,7 +961,7 @@ i: 3-079
 n: dōu……le | "Sudah …!": 都……了 | "It's already …!": 都……了 | "… แล้วนะ!": 都……了 | "Đã … rồi!": 都……了
 fs: 都 + 时间 + 了
 k: 都
-m: 都.{1,6}了
+m: 都[^，。]{0,3}([一二两三四五六七八九十几]+(点|岁|天|年|个月)|这么晚|什么时候|春天|冬天|老)[^，。]{0,3}了
 id: 都…了 = sudah (dengan rasa terlalu): 都十二点了 = sudah jam dua belas!
 en: 都…了 is already (too much so): 都十二点了 is it's twelve already!
 th: 都…了 คือ…แล้ว (รู้สึกว่ามากไป) 都十二点了
@@ -998,6 +1002,7 @@ fs: 动词 + 来/去{(ke sini) / (ke sana)|(here) / (there)|(มา) / (ไป)|
 w: 来 = mendekati pembicara, 去 = menjauh. | 来 moves towards the speaker, 去 away. | 来 = เข้าหาผู้พูด 去 = ออกห่าง | 来 là hướng về người nói, 去 là đi xa.
 k: 来|去
 m: (进|出|回|上|下|过|起)(来|去)|[拿带走跑买送](来|去)
+no: 早上去|晚上去|一起去|就来
 id: Arah gerak setelah kata kerja: 来 mendekati pembicara, 去 menjauh: 拿来, 走进去.
 en: Direction after the verb: 来 towards the speaker, 去 away: 拿来, 走进去.
 th: ทิศทางหลังกริยา 来 เข้าหาผู้พูด 去 ออกห่าง 拿来 走进去
@@ -1038,6 +1043,7 @@ i: 3-047
 n: qūxiàng bǔyǔ 2 | Masuk, keluar, berdiri: arah gabungan | In, out, up: compound directions | เข้า ออก ลุก: ทิศทางผสม | Vào, ra, lên: hướng kép
 fs: 动词 + 上/下/进/出/起 + 来/去
 k: 起来|下来|下去|上来|上去|进来|进去|出来|出去|回来|回去|过来|过去
+no: 早上去|晚上去
 id: Arah gabungan: kata kerja + 上/下/进/出/回/过/起 + 来/去: 走进来, 站起来.
 en: Compound directions: verb + 上/下/进/出/回/过/起 + 来/去: 走进来, 站起来.
 th: ทิศทางผสม กริยา + 上/下/进/出/回/过/起 + 来/去 走进来 站起来
@@ -1056,7 +1062,7 @@ i: 3-051
 n: shùliàng bǔyǔ 4 | Berapa lama: 学了两年 | For how long: 学了两年 | นานเท่าไร: 学了两年 | Bao lâu: 学了两年
 fs: 动词 + 了 + 时间
 k:
-m: [^\s](了)?[一两三四五六七八九十几半](个)?(小时|分钟|天|年|月|星期)
+m: [^\s第这](了)?[一两三四五六七八九十几半](个)?(小时|分钟|天|年|星期|月)(了|吧|[。，？！]|$)
 id: Berapa lama tindakan berlangsung, di belakang kata kerja: 我学了两年汉语.
 en: How long an action lasts, after the verb: 我学了两年汉语.
 th: การกระทำนานเท่าไร วางหลังกริยา 我学了两年汉语
