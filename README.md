@@ -44,7 +44,7 @@ Huhu Chinese (sebelumnya Huhulingo) adalah aplikasi Android untuk belajar Mandar
 - **Lautan Jiwa.** Bola jaringan kata, lima elemen, koleksi medali dan gelar, serta kilas balik mingguan sampai tahunan.
 - **Lainnya.** Telinga tajam (kata yang mirip bunyinya), widget, pengingat harian, cadangan file `.huhulingo` atau sinkron Google Drive milikmu sendiri.
 
-Tema langit pagi, sore, malam, dan giok, plus true black. Donasi 护法 lewat Google Play sukarela: tidak ada yang dikunci.
+Tema merah atau giok, terang, gelap, atau mengikuti waktu, plus hitam pekat. Donasi 护法 lewat Google Play sukarela: tidak ada yang dikunci.
 
 ### Pasang
 
@@ -62,13 +62,13 @@ Huhu Chinese is an Android app to learn every HSK 1–6 word (HSK 3.0 syllabus) 
 Aplikasinya dibuat dengan **Flutter** (Dart).
 
 - `mobile/lib/`: `engine/` (FSRS, rencana harian, pemilihan soal, ranah, tes), `data/` (penyimpanan progres, kosakata, pinyin), `i18n/` (teks 4 bahasa), `app/` (keadaan aplikasi, sesi latihan, cadangan, hadiah, kilas balik, jembatan ke Android), `ui/` (semua layar).
-- `mobile/android/`: pengucapan, pengenalan ucapan offline, pengingat, widget, berbagi, getar, donasi Google Play.
+- `mobile/android/`: pemutar rekaman, pengenalan ucapan offline, pengingat, widget, berbagi, getar, donasi Google Play.
 - `mobile/tool/`: `make_assets.py` (data aplikasi dari `content/`) dan pembuat font yang dipotong ke karakter yang dipakai.
 - `mobile/test/`: uji otomatis (`flutter test`): mesin belajar, penyimpanan dan migrasi, cadangan, kontras teks di setiap tema, gerakan halaman, screenshot setiap layar.
 - `content/`: kosakata (`vocab.json`), teks antarmuka, tata bahasa, soal simulasi, bank HSKK.
 - `art/`: ikon Huhu dan gambar hadiah. `store/`: bahan Google Play. `docs/`: situs, kebijakan privasi, ketentuan layanan.
 
-Setiap push menjalankan analisis dan semua uji di GitHub Actions; build yang lulus terbit sebagai pre-release. Rilis resmi dibuat dari `main` dengan catatan dari `CHANGELOG.md`. Bundle Google Play ditandatangani dengan kunci upload yang tidak ada di repo ini. APK hanya ditandatangani di GitHub Actions; APK yang dibangun sendiri memakai kunci debug, jadi sinkron Google Drive tidak jalan di situ. Aturannya ada di `CLAUDE.md` (bagian *Rules*) dan `docs/play-store.md` (bagian 2).
+Setiap push menjalankan analisis dan semua uji di GitHub Actions; build yang lulus terbit sebagai pre-release, kecuali commit-nya bertanda `[no alpha]`. Rilis resmi dibuat dari `main` dengan catatan dari `CHANGELOG.md`. Bundle Google Play ditandatangani dengan kunci upload yang tidak ada di repo ini. APK hanya ditandatangani di GitHub Actions; APK yang dibangun sendiri memakai kunci debug, jadi sinkron Google Drive tidak jalan di situ. Aturannya ada di `CLAUDE.md` (bagian *Rules*) dan `docs/play-store.md` (bagian 2).
 
 </details>
 
@@ -77,9 +77,12 @@ Setiap push menjalankan analisis dan semua uji di GitHub Actions; build yang lul
 - Daftar kata dan pinyin: [harukicoder/hsk30](https://github.com/harukicoder/hsk30) (MIT, © 2026 Alvaro Serrano; `content/LICENSE-hsk30.txt`).
 - Jenis kata di buku tata bahasa: [ivankra/hsk30](https://github.com/ivankra/hsk30) (MIT; `content/LICENSE-word-kinds.txt`), dilengkapi dan diperiksa per kalimat.
 - Pinyin kalimat: [pypinyin](https://github.com/mozillazg/python-pinyin) dan [jieba](https://github.com/fxsjy/jieba) (MIT); frekuensi dan jenis kata dari kamus jieba.
-- Pengenalan ucapan offline: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) dengan model Zipformer Mandarin (Apache-2.0).
+- Rekaman kata oleh penutur: [Audio-CMN](https://github.com/hugolpz/audio-cmn) (CC BY-SA 4.0; Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez), dipotong dan disandikan ulang, tetap CC BY-SA 4.0.
+- Rekaman lain (dialog, simulasi, sebagian kata): dibuat dengan [Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (Apache-2.0).
+- Urutan goresan hanzi: [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (Arphic Public License; `content/strokes/README.md`).
+- Pengenalan ucapan offline: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) dengan model Zipformer Mandarin (Apache-2.0) dan ONNX Runtime (MIT).
 - Gambar soal simulasi: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, © Microsoft), disusun menjadi adegan berwarna.
-- Font: Hanken Grotesk, Ma Shan Zheng, Newsreader (a few signs only), Noto Sans SC, Noto Serif SC, Noto Sans Thai (SIL OFL 1.1).
+- Font: Hanken Grotesk, Ma Shan Zheng, Newsreader (beberapa tanda saja), Noto Sans SC, Noto Serif SC, Noto Sans Thai (SIL OFL 1.1).
 - Arti, contoh kalimat, terjemahan, soal simulasi, dan penjelasan tata bahasa ditulis oleh Claude.
 
 Semua teks lisensi juga ada di aplikasi: Bantuan → Tentang → Lisensi. [Kebijakan privasi](https://armstrang.github.io/HuhuChinese/privacy/) · [Ketentuan layanan](https://armstrang.github.io/HuhuChinese/terms/).
