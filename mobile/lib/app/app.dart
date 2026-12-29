@@ -954,9 +954,13 @@ abstract class _AppCore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// v2.0.8: once per start of the app, a while after it opened: a donation whose payment went through after the
-  /// app had answered "error" is consumed and counted now (Donate.kt), not only when the donation sheet opens again
-  Future<void> donSweep() async {
+  /// v2.0.8: a while after the app opened: a donation whose payment went through after the app had answered "error" is
+  /// consumed and counted now (Donate.kt), not only when the donation sheet opens again. [again]: the app came back
+  /// into sight; it may stay in memory for days, and Google Play returns a payment nobody consumed in three
+  Future<void> donSweep({bool again = false}) async {
+    final at = nowMs();
+    if (again && (_donSwept == 0 || (at - _donSwept).abs() < 12 * 3600 * 1000)) return;
+    _donSwept = at;
     final n = await Native.I.donSweep();
     if (n > 0) {
       donAdd(n);
@@ -964,6 +968,7 @@ abstract class _AppCore extends ChangeNotifier {
     }
   }
 
+  int _donSwept = 0;
   final Set<int> _donShown = {};
 
   /// after a breakthrough (never after placement): one quiet invitation per realm
