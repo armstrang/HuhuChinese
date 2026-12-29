@@ -27,6 +27,7 @@ import 'icons.dart';
 import 'kit.dart';
 import 'sheet.dart' show SheetBody, openSheet;
 import 'theme.dart';
+import 'widgets.dart' show textWidth;
 import 'keyboard.dart';
 import 'live.dart' show lowRoom;
 import 'turn.dart';
@@ -1321,17 +1322,16 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: _playOn ? th.acc : p.line),
           ),
-          child: Row(
+          child: LayoutBuilder(builder: (c, room) {
+          // large text on a narrow phone: the words need the wave's room
+          final st = F.s(12.5, w: FontWeight.w700, c: can || _playOn ? p.fg : p.mute);
+          final wave = textWidth(c, label, st) + textWidth(c, ' ×$maxPlays', st) + 72 < room.maxWidth;
+          return Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon2(_playOn || !can ? I.speaker : I.play, size: 18, color: can || _playOn ? th.acc : p.mute, width: 2.2),
               const SizedBox(width: 10),
-              Flexible(child: _Wave(on: _playOn, bars: 18)),
-              const SizedBox(width: 10),
-              Text(
-                label,
-                style: F.s(12.5, w: FontWeight.w700, c: can || _playOn ? p.fg : p.mute),
-              ),
+              if (wave) ...[Flexible(child: _Wave(on: _playOn, bars: 18)), const SizedBox(width: 10), Text(label, style: st)] else Flexible(child: Text(label, style: st)),
               if (maxPlays > 1 && maxPlays < paperPlaysFree) ...[
                 const SizedBox(width: 6),
                 Text(
@@ -1340,7 +1340,8 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
                 ),
               ],
             ],
-          ),
+          );
+          }),
         ),
       ),
     );
