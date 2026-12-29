@@ -133,6 +133,12 @@ def main():
     st_pub = os.path.join(ROOT, 'content', 'strokes', 'public.z')
     st_seal = os.path.join(ROOT, 'content', 'strokes', 'sealed.z')
     if os.path.exists(st_pub):
+        with open(st_pub, 'rb') as fh:
+            have = set(json.loads(zlib.decompress(fh.read()).decode('utf8')))
+        with open(bct_words_src, encoding='utf8') as fh:
+            shown = ''.join(w['h'] for w in words if w['l'] <= 6) + ''.join(w['h'] for w in json.load(fh))
+        none = sorted({c for c in shown if '\u4e00' <= c <= '\u9fff'} - have)
+        assert not none, 'no strokes to write these with (move them from sealed.z to public.z): ' + ''.join(none)
         shutil.copyfile(st_pub, os.path.join(OUT_DATA, 'strokes.bin'))
     if os.path.exists(st_seal):
         with open(st_seal, 'rb') as fh:

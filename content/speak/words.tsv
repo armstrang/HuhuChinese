@@ -5826,7 +5826,7 @@ w-5f8ff426	bct	k:14	0.900	liang4 chan3	量产
 w-6016dd15	bct	k:14	0.900	pi1 ci4	批次
 w-68182ea9	bct	h:装配		zhuang1 pei4	装配
 w-6ee99d10	bct	k:14	0.900	han4 jie1	焊接
-w-86383dce	bct	k:14	0.900	chong1 ya1	冲压
+w-73da7309	bct	k:14	0.900	chong4 ya1	冲压
 w-5e5acdc7	bct	k:14	0.900	mu2 ju4	模具
 w-b93faee2	bct	k:14	0.900	zhu4 su4	注塑
 w-a8c3aa33	bct	k:14	0.900	tu2 zhuang1	涂装
@@ -6828,7 +6828,7 @@ w-55b263ca	bct	k:14	0.900	jue2 da4 duo1 shu4	绝大多数
 w-ce66d95a	bct	k:14	0.900	cheng2 yuan2 guo2	成员国
 w-1dc80ed6	bct	k:14	0.900	hui4 yuan2 guo2	会员国
 w-195485dc	bct	k:14	0.900	dai4 biao3 tuan2	代表团
-w-97cc08d9	bct	k:14	0.900	kao3 chai2 tuan2	考察团
+w-d4296be6	bct	k:14	0.900	kao3 cha2 tuan2	考察团
 w-eb0f6635	bct	p:fang3+hua2		fang3 hua2	访华
 w-3c98a8b9	bct	k:14	0.900	fang3 wen4 tuan2	访问团
 w-4b9dfabb	bct	k:14	0.900	lv3 xing2 tuan2	旅行团
@@ -6859,7 +6859,7 @@ w-c38d87ce	bct	k:14	0.900	fang4 ru4	放入
 w-43c2e5b8	bct	k:14	0.900	qu3 chu1	取出
 w-6a2e0988	bct	k:14	0.900	ting2 yong4	停用
 w-d998d8dd	bct	k:14	0.900	cao1 zuo4 yuan2	操作员
-w-4f7adf7c	bct	k:14	0.900	jian3 chai2 biao3	检查表
+w-1505c851	bct	k:14	0.900	jian3 cha2 biao3	检查表
 w-7b0b8113	bct	k:14	0.900	gui1 lei4	归类
 w-19b78294	bct	k:14	0.900	pai2 xu4	排序
 w-80275df5	bct	h:选取		xuan3 qu3	选取
@@ -10931,7 +10931,6 @@ w-b1cf2d2d	x	h:辫子		bian4 zi5	辫子
 w-13cb8e02	x	h:标本		biao1 ben3	标本
 w-b2695f44	x	k:14	0.900	biao1 ji4	标记
 w-0823bfac	x	k:14	0.900	biao1 qian1	标签
-w-3d0d356d	x	k:14	0.900	biao1 shi2	标识
 w-5eb78b8b	x	k:14	0.900	biao3 shu4	表述
 w-771b584d	x	h:表彰		biao3 zhang1	表彰
 w-d62f18d7	x	k:14	0.900	bi3 bi3 jie1 shi4	比比皆是
@@ -12040,7 +12039,7 @@ w-50504b79	x	h:筛		shai1	筛
 w-1ce07660	x	k:14	0.900	shan1 chuan1	山川
 w-e3e04983	x	k:14	0.900	shan1 dong4	煽动
 w-57b75c8e	x	k:14	0.900	shang4 chang3	上场
-w-c888bd4a	x	k:14	0.900	shang4 diao4	上调
+w-c89726e1	x	k:14	0.900	shang4 tiao2	上调
 w-d593cc33	x	k:14	0.900	shang1 gan3	伤感
 w-e0b04545	x	k:14	0.900	shang4 gang3	上岗
 w-7b4e62b6	x	p:shang1+gu3		shang1 gu3	商贾
