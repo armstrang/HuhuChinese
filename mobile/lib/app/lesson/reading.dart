@@ -88,6 +88,8 @@ class HanReader {
     '提升为': 'tíshēng wéi', '晋升为': 'jìnshēng wéi', '定位为': 'dìngwèi wéi', '调整为': 'tiáozhěng wéi', '设为': 'shè wéi', '中了病毒': 'zhòng le bìngdú',
     '主要种': 'zhǔyào zhòng', '适宜种': 'shìyí zhòng', '适合种': 'shìhé zhòng', '照顾好': 'zhàogù hǎo', '病倒': 'bìngdǎo', '着装': 'zhuózhuāng', '出一期': 'chū yì qī',
     '市长': 'shìzhǎng', '油漆还没干': 'yóuqī hái méi gān', '地带': 'dìdài', '得体': 'détǐ', '提出了': 'tíchū le',
+    '倒过时差': 'dǎo guò shíchā', '倒时差': 'dǎo shíchā', '漂漂亮亮': 'piàopiàoliàngliàng', '尽是': 'jìn shì', '长于': 'zhǎng yú', '为准': 'wéizhǔn',
+    '射中': 'shèzhòng', '违法所得': 'wéifǎ suǒdé', '写得了': 'xiě de liǎo', '得重病': 'dé zhòngbìng', '房屋倒了': 'fángwū dǎo le', '大都市': 'dà dūshì',
   };
 
   /// characters of business Chinese that no word of the list holds, as BCT's own sentences read them
