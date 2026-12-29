@@ -464,7 +464,7 @@ void main() {
     // gave it a pattern it did not have
     final mods = [...SyllabusEngine.bctModulesFor(a, 'a'), ...SyllabusEngine.bctModulesFor(a, 'b')];
     final before = {
-      for (final m in [...SyllabusEngine.bctModulesBeforeV4(a, 'a'), ...SyllabusEngine.bctModulesBeforeV4(a, 'b')]) m.id: m,
+      for (final m in [...SyllabusEngine.bctModulesBefore(a, 'a', 4), ...SyllabusEngine.bctModulesBefore(a, 'b', 4)]) m.id: m,
     };
     final mod = mods.firstWhere((m) {
       final had = {for (final g in before[m.id]!.grammar) g.id};
@@ -529,7 +529,7 @@ void main() {
       a.gprog.j[id] = [1, 1, a.lm.now(), 1, 1];
     }
     // a BCT module finished through its words (and its old patterns)
-    final mod = SyllabusEngine.bctModulesBeforeV4(a, 'a').first;
+    final mod = SyllabusEngine.bctModulesBefore(a, 'a', 4).first;
     for (final w in mod.core) {
       a.bprog.j[w.h] = [5, 30, a.lm.now(), 3, 3];
     }

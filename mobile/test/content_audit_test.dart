@@ -143,6 +143,11 @@ void main() {
     expect(z!.isRight(q!, pick: q.ans), isTrue);
     expect(z.isRight(q, pick: 0), isTrue, reason: '看起来你最近身体特别好');
     expect(z.isRight(q, pick: q.pieces.length), isFalse);
+    // a question kept for review before the second place was known (QA DL2): it is asked as the lesson knows it today
+    final kept = QItem.fromJson(a, l, q.toJson(l)..remove('ok'))!;
+    expect(kept.ok, q.ok);
+    expect(z.isRight(kept, pick: 0), isTrue);
+    expect(z.isRight(kept, pick: q.pieces.length), isFalse);
   });
 
   test('two words that say the same never stand as choices of one gap', () {

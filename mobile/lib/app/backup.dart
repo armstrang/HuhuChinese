@@ -263,6 +263,10 @@ class Restore {
 
   /// [sy] already keeps what was finished before the Content 3.0 package (`syv` 5); false = found when applied
   final bool syV4;
+
+  /// [sy] already keeps what was finished before the content audit of 29 Dec 2026 (`syv` 6); false = found when applied
+  final bool syV5;
+
   /// the guided lessons' marks and pattern days; null = the backup was made before 2.1 (keep this phone's)
   final Object? sl, sp;
 
@@ -322,6 +326,7 @@ class Restore {
     this.syDone = false,
     this.syV3 = false,
     this.syV4 = false,
+    this.syV5 = false,
     this.sl,
     this.slb,
     this.lq,
@@ -440,6 +445,7 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
     syDone: o['syv'] is num && (o['syv'] as num) >= 3,
     syV3: o['syv'] is num && (o['syv'] as num) >= 4,
     syV4: o['syv'] is num && (o['syv'] as num) >= 5,
+    syV5: o['syv'] is num && (o['syv'] as num) >= 6,
     sl: o.containsKey('sl') ? (o['sl'] ?? const <String, dynamic>{}) : null,
     slb: o.containsKey('slb') ? (o['slb'] ?? const <String, dynamic>{}) : null,
     lq: o.containsKey('lq') ? (o['lq'] ?? const <String, dynamic>{}) : null,
@@ -498,6 +504,7 @@ void _applySyllabusMarks(App a, Restore b, Map<String, dynamic>? sy) {
   if (!b.syDone && b.sy != null) SyllabusEngine.adoptOldDone(a);
   if (!b.syV3 && b.sy != null) SyllabusEngine.adoptV3(a);
   if (!b.syV4 && b.sy != null) SyllabusEngine.adoptV4(a);
+  if (!b.syV5 && b.sy != null) SyllabusEngine.adoptV5(a);
 }
 
 void _setSyllabusMarks(App a, Map<String, dynamic>? sy) {

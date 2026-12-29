@@ -153,7 +153,7 @@ void main() {
     await SyllabusEngine.loadExtras(a);
     final now = {
       for (final bk in const ['a', 'b'])
-        for (final m in SyllabusEngine.bctModulesBeforeV4(a, bk))
+        for (final m in SyllabusEngine.bctModulesBefore(a, bk, 4))
           m.id: (
             m.words.length,
             _hash([for (final w in m.words) w.h]..sort()),
@@ -163,7 +163,7 @@ void main() {
     expect(now, old);
     // so a module finished there stays finished after the update
     for (final bk in const ['a', 'b']) {
-      for (final m in SyllabusEngine.bctModulesBeforeV4(a, bk)) {
+      for (final m in SyllabusEngine.bctModulesBefore(a, bk, 4)) {
         a.note
           ..clear()
           ..addAll({'sy': {'m': [m.id], 'g': [m.id]}, 'sy2': 1, 'sy3': 1, 'sy4': 1});

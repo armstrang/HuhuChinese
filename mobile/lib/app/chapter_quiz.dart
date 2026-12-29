@@ -256,7 +256,8 @@ class QItem {
       opts: opts,
       ans: ans,
       pieces: strs(j['p']),
-      ok: strs(j['ok']),
+      // (the other right places as the lesson knows them today, also for a question kept before they were known: QA DL2)
+      ok: kind == QKind.drop ? ChapterQuiz.dropsToo(strs(j['p']), '${j['a'] ?? ''}', ans) : strs(j['ok']),
       q: '${j['q'] ?? 'm'}',
       ws: ws,
       parts: parts,
@@ -913,6 +914,10 @@ class ChapterQuiz {
 
   /// places where a pattern's word is right as well as in the dialogue's line (29 Dec 2026, every chapter read):
   /// 你最近看起来身体特别好 = 看起来你最近身体特别好
+  static List<String> dropsToo(List<String> pieces, String key, int at) => [
+        for (var k = 0; k <= pieces.length; k++)
+          if (k != at && _dropToo.any(droppedIn(pieces, key, k).contains)) droppedIn(pieces, key, k),
+      ];
   static const _dropToo = ['看起来你最近', '你看起来最近', '名字也就是说只用', '说甚至已经', '早上特别是没有', '他因为太累了', '时候就看一下桌子好了', '其实每天睡前陪孩子'];
 
   /// the pattern's line in pieces without its key word: which gap does it go in
@@ -937,12 +942,7 @@ class ChapterQuiz {
     final c = side(after);
     if (b.length + c.length < 2) return null;
     final ps = [...b, ...c];
-    // the other gaps where the word says the same: right too
-    final ok = [
-      for (var k = 0; k <= ps.length; k++)
-        if (k != b.length && _dropToo.any(droppedIn(ps, key, k).contains)) droppedIn(ps, key, k),
-    ];
-    return QItem(QKind.drop, ask: key, pieces: ps, ans: b.length, ok: ok, claim: line, q: 'p');
+    return QItem(QKind.drop, ask: key, pieces: ps, ans: b.length, ok: dropsToo(ps, key, b.length), claim: line, q: 'p');
   }
 
   /// a line of the dialogue → its translation, among other lines' (HSK 4+)
