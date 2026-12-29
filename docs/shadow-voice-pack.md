@@ -27,7 +27,7 @@ Note: children and teenagers (son, daughter, younger brother, student…) use th
 ## Made (21 Dec 2026)
 `python3 mobile/tool/make_shadow_voice.py --gen --tts <kokoro dir> --asr <zipformer dir> --out <dir>` then `--zip <dir>`
 gives `shadow-pack-v1.zip` (index.json + clips/, 954 of 960 clips, 8.7 MB). Six clips that still failed the read-back
-after five takes are left out, so the phone's voice says them: sh1-34-01, sh2-20-02, sh3-03-07, sh3-04-05,
+after five takes were left out (made in the 27 Dec pack below): sh1-34-01, sh2-20-02, sh3-03-07, sh3-04-05,
 sh3-17-04, sh3-28-01. The zip and its SHA-256 are handed to Josh for the release; nobody has listened to the clips.
 
 27 Dec 2026: made again at 16 kbps as `shadow-pack-v2.zip` (same voices, same names, all 960 clips), on the pre-release
@@ -41,4 +41,4 @@ sh3-17-04, sh3-28-01. The zip and its SHA-256 are handed to Josh for the release
 
 ## Not part of this pack
 - The 80 chapter dialogues (unchanged; their clips are fix-3.0's list).
-- HSKK items (content/speak, from content/shadow/hskk-items.tsv): the app reads those with the phone voice, as today.
+- HSKK items (content/speak, from content/shadow/hskk-items.tsv): the app reads those with the phone voice, as today. (Since 28 Dec 2026 they have recordings: `make_speak_voice.py`.)

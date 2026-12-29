@@ -88,7 +88,7 @@ picture tests need the order inside their file):
 | `pr-check.yml` | PRs touching `mobile/**` | Fast ~55s PR gate: `flutter analyze --no-fatal-infos` + `tool/test_android_logic.sh` |
 | `flutter.yml` | push to `main`, manual | 7-shard parallel Flutter tests + assets, analyze, `tool/test_android_logic.sh`, goldens, Kotlin compile + `ktunit` (`:app:testDebugUnitTest`); output → `ci-out/main` (~14–15 min). Builds alpha APK (`v1.0-alpha-N`) when the commit lacks `[no alpha]`, **and always when started by hand**: don't start it by hand unless Josh says "build" |
 | `build-apk.yml` | manual, or `[release final X.Y]` on `main` | official release `vX.Y`: signed APK on GitHub, encrypted Play bundle on `aab-out`. **Only when Josh says so** |
-| `play-test.yml` | manual | Play test bundle `1.0.0-beta.N` artifact |
+| `play-test.yml` | manual | Play test bundle `<pubspec version>-beta.N` artifact (versionCode 2120 + run) |
 | `refresh-goldens.yml` | manual | updates golden reference images on branch `goldens-ref` (never merge `goldens-ref` into `main`) |
 | `content-check.yml` | PRs / non-main pushes touching content | `check_content.py` |
 | `make-sideload-key.yml` | manual (already run) | created the sideload signing key — **do not run again** |
@@ -193,7 +193,8 @@ Commit conventions:
 - **Google Cloud Console / OAuth:** ensure verification is current and remove temporary `XC_KEY_MAKER_TOKEN` secret if
   still present.
 - **Play Console:** confirm Privacy Policy URL is `https://armstrang.github.io/HuhuChinese/privacy/` and Data safety
-  matches `store/listing.md` ("no data collected, no data shared").
+  matches `store/listing.md` (**data collected: yes**, through optional Drive sync and the Billing Library's logs to Google; nothing shared). If
+  Play asks for a foreground service declaration, the answer is there too.
 - **Donations** can only be tested in an install from Google Play: use **Internal testing** (with License testing for a
   purchase that is not charged) before 2.1.0 opens to everyone. A GitHub APK cannot buy.
 - **Release notes & docs:** `CHANGELOG.md` `## v2.1.0` is written; add any later user-visible change to it. The website
