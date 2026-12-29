@@ -19,6 +19,7 @@ import 'grammar.dart' show GEx;
 import 'hskk.dart' show hanSyls;
 import 'lesson.dart';
 import 'lesson/reading.dart' show HanReader;
+import 'orders.dart';
 
 enum QKind {
   /// hear a word (or read its pinyin when there is no Chinese voice), pick its hanzi
@@ -1174,17 +1175,21 @@ class ChapterQuiz {
 
   bool isRight(QItem q, {int pick = -1, String text = ''}) => _isRight(owner?[q] ?? l, q, pick, text);
 
+  /// the orders of its tiles that say the same (今天我… / 我今天…, 我给你打电话 / 我打电话给你)
+  static Set<String> _moved(QItem q) => Orders.of(q.pieces);
+
   static bool _isRight(Lesson l, QItem q, int pick, String text) => switch (q.kind) {
     QKind.match || QKind.speed || QKind.scene => text.isNotEmpty && '0'.allMatches(text).length <= marksSlack,
     QKind.drop => pick == q.ans || pick >= 0 && q.ok.contains(droppedIn(q.pieces, q.ask, pick)),
     QKind.dict => q.dk != null && markPinyin(q.dk!, text).every((m) => m == SylMark.right),
     QKind.make => sameSentence(text, q.ok) ||
         (q.pieces.isNotEmpty
-            ? text == q.whole || q.ok.any((o) => tileOrders(o).contains(text)) || tileOrders(q.whole).contains(text)
+            ? text == q.whole || _moved(q).contains(text) || q.ok.any((o) => tileOrders(o).contains(text)) || tileOrders(q.whole).contains(text)
             : (l.pattern?.fits(text) ?? false) && text.runes.length >= 3),
     QKind.lines => text == q.whole,
     _ when q.pieces.isNotEmpty =>
       text == q.whole ||
+          _moved(q).contains(text) ||
           tileOrders(
             q.kind == QKind.surprise
                 ? (q.task?.model.zh ?? (q.claim.isNotEmpty ? q.claim : q.whole))

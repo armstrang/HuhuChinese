@@ -1836,10 +1836,10 @@ i: 3-020
 n: jiècí "yóu" | Oleh siapa, dari mana: 由 | By whom, from where: 由 | โดยใคร: 由 | Do ai: 由
 fs: 由 + 人/地方 + 动词
 k: 由
-id: 由 = dari (resmi): 由北京出发.
-en: 由 is from (formal): 由北京出发.
-th: 由 คือจาก (ทางการ) 由北京出发
-vi: 由 là từ (trang trọng): 由北京出发.
+id: 由 = oleh (siapa yang mengerjakan) atau dari (resmi): 由他负责, 由北京出发.
+en: 由 says who does it, or from where (formal): 由他负责, 由北京出发.
+th: 由 คือโดยใคร หรือจากที่ไหน (ทางการ) 由他负责 由北京出发
+vi: 由 là do ai làm, hoặc từ đâu (trang trọng): 由他负责, 由北京出发.
 e: @d 今天 的 晚饭 [1 由] [2 我] [3 来 做] 。 | Jīntiān de wǎnfàn yóu wǒ lái zuò. | Makan malam hari ini saya yang masak. | I'll make dinner tonight. | อาหารเย็นวันนี้ฉันทำเอง | Bữa tối hôm nay để tôi nấu.
 e: @d 这 次 旅行 [1 由] [2 小 王] [3 安排] 。 | Zhè cì lǚxíng yóu Xiǎo Wáng ānpái. | Perjalanan kali ini diatur oleh Xiao Wang. | Xiao Wang is arranging this trip. | ทริปนี้เสี่ยวหวังเป็นคนจัด | Chuyến du lịch này do Tiểu Vương sắp xếp.
 e: @d 这 种 茶 [1 由] [2 云南{Yunnan|Yunnan|ยูนนาน|Vân Nam}] [3 运 来] 。 | Zhè zhǒng chá yóu Yúnnán yùn lái. | Teh ini dikirim dari Yunnan. | This tea is shipped in from Yunnan. | ชาชนิดนี้ส่งมาจากยูนนาน | Loại trà này được chở từ Vân Nam đến.

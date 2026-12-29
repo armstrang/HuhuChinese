@@ -18,6 +18,7 @@ import '../engine/fsrs.dart' as fsrs;
 import '../engine/js.dart';
 import '../engine/learn.dart';
 import 'distinct.dart';
+import 'orders.dart';
 import '../engine/model.dart';
 
 /// categories, in the order the page shows them (v1.6.1: the everyday ones first)
@@ -541,7 +542,7 @@ class GPractice {
   }
 }
 
-bool gOrderOk(GItem it, List<String> o) => o.join() == it.right.join();
+bool gOrderOk(GItem it, List<String> o) => Orders.ok(it.right, o);
 
 final _gramFitsCache = Expando<Map<int, Map<String, bool>>>('gramFits');
 

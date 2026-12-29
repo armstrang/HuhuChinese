@@ -1127,7 +1127,7 @@ v: h2 3
 i: 3-050
 n: shùliàng bǔyǔ 3 | Kali dan objek: 见过他一次, 去过一次北京 | Times and object: 见过他一次, 去过一次北京 | จำนวนครั้งกับกรรม | Số lần và tân ngữ
 fs: 动词 + 了/过 + 宾语 + 次数
-w: Orang sebelum hitungan, tempat atau benda sesudahnya. | A person comes before the count, a place or thing after. | คนอยู่ก่อนจำนวนครั้ง สถานที่หรือสิ่งของอยู่หลัง | Người đứng trước số lần, nơi chốn hoặc vật đứng sau.
+w: Orang sebelum hitungan, benda sesudahnya. Nama tempat boleh di dua posisi: 去过北京两次, 去过两次北京. | A person comes before the count, a thing after. A place name can go either way: 去过北京两次, 去过两次北京. | คนอยู่ก่อนจำนวนครั้ง สิ่งของอยู่หลัง ชื่อสถานที่อยู่ได้ทั้งสองที่ 去过北京两次 去过两次北京 | Người đứng trước số lần, vật đứng sau. Tên địa điểm đứng chỗ nào cũng được: 去过北京两次, 去过两次北京.
 k: 次|遍|下
 m: [^\s经](了|过)(?!来)[^，。]{0,3}[一两三](次|遍|下)
 id: Objek orang sebelum hitungan, objek benda sesudahnya: 见过他一次, 去过一次北京.

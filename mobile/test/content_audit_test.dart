@@ -4,6 +4,7 @@ import 'package:xueci/app/chapter_quiz.dart';
 import 'package:xueci/app/distinct.dart';
 import 'package:xueci/app/grammar.dart';
 import 'package:xueci/app/lesson.dart';
+import 'package:xueci/app/orders.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/ui/lesson.dart' show loadLesson;
 
@@ -105,5 +106,31 @@ void main() {
     expect(z!.isRight(q!, pick: q.ans), isTrue);
     expect(z.isRight(q, pick: 0), isTrue, reason: '看起来你最近身体特别好');
     expect(z.isRight(q, pick: q.pieces.length), isFalse);
+  });
+
+  test('sentence building takes every order that says the same, and no other', () {
+    for (final (right, also) in [
+      (['今天', '我', '不太舒服'], ['我', '今天', '不太舒服']),
+      (['经理', '大概', '三点', '到'], ['大概', '经理', '三点', '到']),
+      (['虽然', '我很忙，', '但是一定', '参加会议'], ['虽然', '我很忙，', '但是一定', '参加会议']),
+      (['我', '几乎', '每天', '都喝', '咖啡'], ['我', '每天', '几乎', '都喝', '咖啡']),
+      (['我', '去过', '北京', '两次'], ['我', '去过', '两次', '北京']),
+      (['您的', '邮件', '我', '收到了'], ['我', '收到了', '您的', '邮件']),
+      (['我马上', '给', '您', '发邮件'], ['我马上', '发邮件', '给', '您']),
+      (['别', '着急，', '时间', '有的是'], ['别', '着急，', '有的是', '时间']),
+      (['这件', '事', '谁', '都知道'], ['谁', '都知道', '这件', '事']),
+    ]) {
+      expect(Orders.ok(right, also), isTrue, reason: also.join());
+    }
+    for (final (right, not) in [
+      (['我', '七点', '起床'], ['我', '起床', '七点']),
+      (['我', '见过', '他', '一次'], ['我', '见过', '一次', '他']),
+      (['他', '每天', '跑', '五公里'], ['他', '跑', '每天', '五公里']),
+      (['我', '在家', '休息'], ['我', '休息', '在家']),
+      (['因为', '下雨，', '我', '没出去'], ['我', '没出去', '因为', '下雨，']),
+    ]) {
+      expect(Orders.ok(right, not), isFalse, reason: not.join());
+    }
+    expect(Orders.inOrder(['到', '我', '家', '了'], '我到家了'), ['我', '到', '家', '了']);
   });
 }
