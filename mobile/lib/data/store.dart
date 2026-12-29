@@ -80,6 +80,13 @@ class FileBackend implements KvBackend {
 
   // A file that could not be read is not an empty category.
   final Set<String> unreadable = {};
+
+  /// the phone refused to read these at this start, though the files may be whole: they stay where they are. One refused
+  /// at the start before as well (its marker `<key>.unread` is there) counts as [unreadable] (QA B1)
+  final Set<String> refused = {};
+
+  /// tests only: stands for a phone whose storage fails
+  void Function(File f)? beforeRead;
   int _seq = 0;
 
   /// per key: the number of the last batch whose value is on disk
@@ -95,6 +102,7 @@ class FileBackend implements KvBackend {
   @override
   Map<String, String> loadAll() {
     unreadable.clear();
+    refused.clear();
     final out = <String, String>{};
     if (!dir.existsSync()) dir.createSync(recursive: true);
     for (final f in dir.listSync()) {
@@ -110,13 +118,22 @@ class FileBackend implements KvBackend {
       final name = f.uri.pathSegments.last;
       final k = name.substring(0, name.length - 5);
       // a read that fails once is asked again: settings were moved aside for a passing fault of the phone's storage
+      final marker = File('${dir.path}/$k.unread');
       for (var left = 1; left >= 0; left--) {
+        List<int>? bytes;
         try {
-          out[k] = f.readAsStringSync();
-          break;
+          beforeRead?.call(f);
+          bytes = f.readAsBytesSync();
+          out[k] = utf8.decode(bytes);
         } catch (_) {
-          if (left == 0) unreadable.add(k);
+          if (left > 0) continue;
+          // read, but no text: damaged; not read at all: perhaps only for now
+          (bytes != null || marker.existsSync() ? unreadable : refused).add(k);
         }
+        try {
+          refused.contains(k) ? marker.writeAsStringSync('') : (marker.existsSync() ? marker.deleteSync() : null);
+        } catch (_) {}
+        break;
       }
     }
     return out;
@@ -319,6 +336,7 @@ class Store {
           _protected.add(key);
         }
       }
+      _protected.addAll(files.refused);
       _unchecked.addAll(saved.keys);
     }
     _mem.addAll(saved);

@@ -141,6 +141,26 @@ void main() {
       expect((known(a, 1), known(b, 1)), (7, 7));
     });
 
+    // QA B2, 29 Dec 2026: business words, grammar and speaking stand in no log, so the day of the deletion was lost
+    test('practice after the deletion, on the same day, keeps its day on both phones', () async {
+      final a = await phone(), b = await phone();
+      learn(a, 1, 5);
+      expect(await a.driveSync.syncNow(a), isTrue);
+      expect(await b.driveSync.syncNow(b), isTrue);
+      now += 20;
+      Deletions.history(a);
+      expect(a.lm.studyDays(), isEmpty);
+      now += 20;
+      a.lm.addDay();
+      final day = a.lm.today();
+      for (var k = 0; k < 2; k++) {
+        expect(await a.driveSync.syncNow(a), isTrue);
+        expect(await b.driveSync.syncNow(b), isTrue);
+        expect(a.lm.studyDays(), {day});
+        expect(b.lm.studyDays(), {day});
+      }
+    });
+
     test('a copy an older version uploaded brings nothing back', () async {
       final a = await phone();
       learn(a, 1, 30);

@@ -33,7 +33,7 @@ import 'package:xueci/ui/shell.dart' show XueCiApp;
 import 'package:xueci/ui/tests.dart' show ptJump;
 import 'package:xueci/ui/glass.dart' show Th;
 import 'package:xueci/ui/theme.dart' show Pal;
-import 'package:xueci/ui/word_ui.dart' show Spk;
+import 'package:xueci/ui/word_ui.dart' show BigMic, Spk;
 
 import 'dna_test.dart' show close, open, steps;
 import 'lesson_shots_test.dart' show openLesson;
@@ -183,6 +183,37 @@ void main() {
     final s = Store(FileBackend(dir))..open();
     expect(s.get('xc_bctl', null), isNull);
     expect(s.hasProtectedFiles, isFalse);
+  });
+
+  test('a file the phone refuses to read at one start is left where it is: the realm is back at the next (QA B1)', () async {
+    final dir = Directory.systemTemp.createTempSync('refused');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    const realm = '{"r":3,"lv":3}';
+    File('${dir.path}/xc_schema.json').writeAsStringSync('4');
+    File('${dir.path}/xc_lvl.json').writeAsStringSync(realm);
+    void refuse(File f) {
+      if (f.path.endsWith('xc_lvl.json')) throw const FileSystemException('busy');
+    }
+
+    // one failed read is asked again
+    var left = 1;
+    var s = Store(FileBackend(dir)..beforeRead = (f) => left-- > 0 ? refuse(f) : null)..open();
+    expect((s.get('xc_lvl', null) as Map?)?['r'], 3);
+    // two: this run goes without it, says so and writes nothing over it
+    s = Store(FileBackend(dir)..beforeRead = refuse)..open();
+    expect(s.hasProtectedFiles, isTrue);
+    s.set('xc_lvl', {'r': 0});
+    await s.persist();
+    expect(File('${dir.path}/xc_lvl.json').readAsStringSync(), realm);
+    s = Store(FileBackend(dir))..open();
+    expect((s.get('xc_lvl', null) as Map?)?['r'], 3);
+    expect(s.hasProtectedFiles, isFalse);
+    // refused at two starts in a row: moved aside, whole, or backup and Drive would stay closed for ever
+    Store(FileBackend(dir)..beforeRead = refuse).open();
+    s = Store(FileBackend(dir)..beforeRead = refuse)..open();
+    expect(s.hasProtectedFiles, isFalse);
+    final aside = dir.listSync().whereType<File>().where((f) => f.path.endsWith('.damaged')).single;
+    expect(aside.readAsStringSync(), realm);
   });
 
   test('"I don\'t know" alone answers nothing, unless the talk names it (QA M9)', () async {
@@ -352,6 +383,27 @@ void main() {
     app.go('home');
     await steps(t, 24);
     await close(t);
+  });
+
+  testWidgets('with the phone\'s animations off the recording clock still counts seconds (QA S4)', (t) async {
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await boot(t);
+    Widget mic(bool busy) => Th(
+      p: Pal.byKey('light'),
+      acc: const Color(0xFF7A2233),
+      rc: const Color(0xFF7A2233),
+      low: true,
+      full: false,
+      fs: 1,
+      child: Directionality(textDirection: TextDirection.ltr, child: MediaQuery(data: const MediaQueryData(disableAnimations: true), child: BigMic(busy: busy, seconds: 30, onTap: () {}))),
+    );
+    await t.pumpWidget(mic(false));
+    await t.pumpWidget(mic(true));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(seconds: 3));
+    expect(find.text('0:27'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('with the phone\'s animations off, time is still time: the way on after a right answer, a question\'s clock', (t) async {

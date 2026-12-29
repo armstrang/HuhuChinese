@@ -1342,7 +1342,12 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
   }
   if (logUntil > 0) {
     final logDays = {for (final e in lm.allLog()) lm.dayOf(e.t)};
-    daySet.removeWhere((d) => d <= lm.dayOf(logUntil) && !logDays.contains(d));
+    // the day of the deletion itself stays when it was practised after it: with business words, grammar or speaking it
+    // stands in no log, and the phone that deleted emptied its days then (QA B2)
+    final last = lm.dayOf(logUntil);
+    if (localLogUntil == logUntil && lm.studyDays().contains(last)) logDays.add(last);
+    if (incLogUntil == logUntil && b.days is List && (b.days as List).contains(last)) logDays.add(last);
+    daySet.removeWhere((d) => d <= last && !logDays.contains(d));
   }
   final mergedDays = daySet.toList()..sort();
 

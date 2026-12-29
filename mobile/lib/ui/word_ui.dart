@@ -578,6 +578,7 @@ class _BigMicState extends State<BigMic> with TickerProviderStateMixin {
   late final AnimationController _count = AnimationController(
     vsync: this,
     duration: Duration(seconds: widget.seconds),
+    animationBehavior: AnimationBehavior.preserve, // a clock, also with the phone's animations off
   );
   // the last levels heard, newest last (the wave)
   final _hist = List<double>.filled(18, 0);
