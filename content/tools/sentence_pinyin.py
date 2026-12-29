@@ -69,6 +69,8 @@ NOT_BEFORE = {'十分': '钟', '天下': '雨雪', '写作': '文', '好学': '�
 OTHER_SENSE = {'精神': ['jīng', 'shén']}
 
 FIXED = {# read by hand, 28 Dec 2026: 过 after a verb, 不 before a fourth tone, 教 / 假 / 切 / 为
+         '僵|他冻得手都僵了。': 'Tā dòng de shǒu dōu {jiāng} le.',
+         '地板|地板刚拖过，小心滑倒。': '{Dìbǎn} gāng tuō guò, xiǎoxīn huádǎo.',
          '取暖|冬天大家围着火炉取暖。': 'Dōngtiān dàjiā wéi zhe huǒlú {qǔnuǎn}.',
          '媳妇|她是我们家的儿媳妇。': 'Tā shì wǒmen jiā de ér{xífu}.',
          '鼠标|我的鼠标坏了，得买个新的。': 'Wǒ de {shǔbiāo} huài le, děi mǎi gè xīn de.',
