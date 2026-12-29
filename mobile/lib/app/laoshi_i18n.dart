@@ -363,6 +363,25 @@ class LaoshiCopy {
     'เร็วและแม่น ถูก $acc%',
     'Nhanh và đúng, $acc% chính xác',
   );
+  /// (BCT keeps no answer times: only how much was right is said, QA M5)
+  String fxBctSharp(int acc) => _t(
+    'Hampir selalu tepat, $acc% benar',
+    'Nearly always right, $acc% correct',
+    'แม่นเกือบทุกครั้ง ถูก $acc%',
+    'Gần như luôn đúng, $acc% chính xác',
+  );
+  String fxBctCareful(int acc) => _t(
+    'Sudah bagus, $acc% benar',
+    'Going well, $acc% correct',
+    'ทำได้ดี ถูก $acc%',
+    'Khá tốt, $acc% chính xác',
+  );
+  String get fxBctCarefulDetail => _t(
+    'Ulang dulu kata yang masih meleset.',
+    'Go over the words you still miss.',
+    'ทวนคำที่ยังพลาดก่อน',
+    'Ôn lại những từ còn sai.',
+  );
   String get fxQuadSharpDetail => _t(
     'Kamu siap untuk bahan baru.',
     'You are ready for something new.',

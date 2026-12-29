@@ -243,6 +243,9 @@ class TiruMic extends StatefulWidget {
   /// heard is not trouble (QA R-M1): it shows "nothing heard, try again" and stays a try
   final VoidCallback? onTrouble;
 
+  /// a try in which nothing at all was heard, while the microphone seems fine
+  final VoidCallback? onSilence;
+
   /// recognizer errors after which nothing could be heard at all: the offline model failed (-1), the audio input
   /// failed (3, ERROR_AUDIO), the permission was taken away (9). No match (7), silence (6) and a stop (5) are not.
   static const brokenErrs = {'-1', '3', '9'};
@@ -254,6 +257,7 @@ class TiruMic extends StatefulWidget {
     required this.target,
     required this.onScore,
     this.onTrouble,
+    this.onSilence,
     this.poke = 0,
     this.enabled = true,
     this.small = false,
@@ -318,7 +322,7 @@ class _TiruMicState extends State<TiruMic> {
     }
     if (r.heard.isEmpty) {
       setState(() => nothing = true);
-      if (TiruMic.brokenErrs.contains(err)) widget.onTrouble?.call();
+      TiruMic.brokenErrs.contains(err) ? widget.onTrouble?.call() : widget.onSilence?.call();
       return;
     }
     // something was heard: the plain score runs 1–100 (Josh, 20 Dec 2026)

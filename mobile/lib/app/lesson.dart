@@ -137,6 +137,7 @@ class OpenTask {
     final t = text.trim();
     if (!RegExp(r'[\u4E00-\u9FFF]').hasMatch(t)) return false;
     if (accept != null && accept!.hasMatch(t)) return true;
+    if (DailyTurn.isShrug(t) && !kw.any((k) => k.contains('不知道'))) return false;
     return kw.isEmpty ? t.length >= 2 : hits(t).isNotEmpty;
   }
 }

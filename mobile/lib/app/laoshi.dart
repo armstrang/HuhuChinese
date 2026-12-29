@@ -1351,15 +1351,15 @@ class LaoshiEngine {
       if (acc >= 90) {
         return LaoshiForensic(
           kind: ForensicKind.quadSharp,
-          headline: copy.fxQuadSharp(0, acc),
+          headline: copy.fxBctSharp(acc),
           detail: copy.fxQuadSharpDetail,
         );
       }
       if (acc >= 80) {
         return LaoshiForensic(
           kind: ForensicKind.quadCareful,
-          headline: copy.fxQuadCareful(0, acc),
-          detail: copy.fxQuadCarefulDetail,
+          headline: copy.fxBctCareful(acc),
+          detail: copy.fxBctCarefulDetail,
         );
       }
       return LaoshiForensic(

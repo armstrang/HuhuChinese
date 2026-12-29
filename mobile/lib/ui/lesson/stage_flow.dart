@@ -210,6 +210,11 @@ class StageScreenState extends State<StageScreen> {
         micDown++;
       });
 
+  /// tries in a row in which nothing was heard: from [silentMost] on, a line may be said without a score (a phone whose
+  /// microphone or recognizer stays silent without an error held the learner here for good, QA M6, 29 Dec 2026)
+  int silent = 0;
+  static const silentMost = 3;
+
   /// a tap on the mic card's button starts the microphone again
   int micPoke = 0;
   Timer? _autoNext;
@@ -461,6 +466,7 @@ class StageScreenState extends State<StageScreen> {
     if (!mounted || phase != StagePhase.run || i >= quiz.items.length) return;
     lastOk = r?.ok;
     lastTone = r?.toneOff;
+    silent = 0;
     final n = (said[i] ?? 0) + 1;
     said[i] = n;
     triesOf[i] = (triesOf[i] ?? 0) + 1;
@@ -1611,6 +1617,7 @@ class StageScreenState extends State<StageScreen> {
               onScore: _said,
               poke: micPoke,
               onTrouble: _micTrouble,
+              onSilence: () => setState(() => silent++),
             ),
             onHear: canHear ? () => _sayLine(replay: true) : null,
           )
@@ -1676,7 +1683,9 @@ class StageScreenState extends State<StageScreen> {
             ] else
               LMain(label: t.lsMicAllow, onTap: busy ? null : () => setState(() => micPoke++)),
           ] else if (mic != null)
-            n == 0
+            silent >= silentMost
+                ? QuietLink(t.lsFollowNoScore, onTap: busy ? null : _followNoScore)
+                : n == 0
                 ? QuietLink(t.lsSkipQ, onTap: _lineDone)
                 : QuietLink(mayCarry ? t.lsCarry : t.lsNext, onTap: _lineDone),
         ],

@@ -104,7 +104,9 @@ Teks ada di `store/listing.md`.
 ## 5. Bundle untuk uji Play
 
 Workflow **Play test bundle** (Actions → *Play test bundle* → *Run workflow* di `main`) membuat `.aab` bertanda tangan
-upload key, versi `1.0.0-beta.N` (versionCode 1500 + run). Tidak menerbitkan apa pun di GitHub: unduh `.aab` dari
+upload key, versi `<versi pubspec>-beta.N` (versionCode 2120 + run; rilis = 2000 + run `build-apk`, alpha = 1900 + run).
+Setelah 2.1.0 (versionCode ≥ 2173) tayang di Play, angka 2120 di `play-test.yml` terlalu rendah dan Play akan menolak
+bundle uji: naikkan dulu ke antara rilis terakhir dan nomor run `build-apk` berikutnya. Tidak menerbitkan apa pun di GitHub: unduh `.aab` dari
 *Artifacts* di halaman run itu, lalu unggah di Play Console → Testing. Gagal dengan pesan jelas kalau secret
 `XC_UPLOAD_*` belum diisi.
 

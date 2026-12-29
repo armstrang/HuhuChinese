@@ -43,6 +43,7 @@ class _HkRunState extends State<HkRunScreen> {
   String partial = '';
   ({List<bool> ok, int frontier, double progress})? live; // a text read aloud: what has been read so far
   bool noListen = false;
+  bool get _deaf => !app.canListen || app.micBlocked;
 
   HkTask get task => tasks[i];
   SpkItem get it => task.it;
@@ -199,6 +200,7 @@ class _HkRunState extends State<HkRunScreen> {
 
   Future<void> _speak() async {
     if (busy || _askingLeave) return;
+    noListen = false;
     final seq = ++_speakSeq;
     _tick?.cancel();
     _playSeq++;
@@ -259,7 +261,8 @@ class _HkRunState extends State<HkRunScreen> {
     busy = false;
     if (heard == null) {
       // Cancelled/paused (e.g. app backgrounded) or permission/recognizer missing: do NOT score 0 silently.
-      setState(() => noListen = !app.canListen);
+      // (a refused microphone too: a mock test stood still here, with nothing to press but the microphone, QA M7)
+      setState(() => noListen = _deaf);
       return;
     }
     _mark(heard, used);
@@ -294,6 +297,7 @@ class _HkRunState extends State<HkRunScreen> {
     t.done = true;
     app.spkLog.counted(it.lv, it.k);
     app.spkLog.spoke(app.lm.today(), t.score);
+    if (t.heard.isNotEmpty) app.lm.addDay();
     app.saveSpk();
     if (run.mock) {
       _nextMock();
@@ -354,7 +358,7 @@ class _HkRunState extends State<HkRunScreen> {
   }
 
   bool _back() {
-    if (busy) {
+    if (busy && !run.mock) {
       Native.I.listenStop();
       return true;
     }
@@ -377,6 +381,13 @@ class _HkRunState extends State<HkRunScreen> {
     _playSeq++;
     _playingTts = false;
     app.stopSpeaking();
+    // an answer under way is cut off and not marked; after "stay" it is said again (QA M8: ✕ ended it unasked)
+    final wasSpeaking = busy;
+    if (busy) {
+      _speakSeq++;
+      busy = false;
+      Native.I.listenStop();
+    }
     final t = app.t;
     var yes = false;
     try {
@@ -390,6 +401,8 @@ class _HkRunState extends State<HkRunScreen> {
       _speakSeq++;
       app.stopSpeaking();
       app.go(app.hkFrom);
+    } else if (wasSpeaking && ph == _Ph.speak) {
+      await _speak();
     } else if (pausedPh == _Ph.prep && ph == _Ph.prep && pausedLeft > 0) {
       _countdown(_Ph.prep, pausedLeft, then: _speak);
     } else if (pausedPh == _Ph.listen && ph == _Ph.listen && (wasPlaying || played == 0)) {
@@ -684,7 +697,7 @@ class _HkRunState extends State<HkRunScreen> {
         Text(partial, locale: const Locale('zh', 'CN'), style: F.s(17, family: F.zh, c: p.fg, h: 1.5)),
       ]);
     }
-    if (noListen) kids.addAll([const SizedBox(height: 14), _Note(t.hkNoListen, warn: true)]);
+    if (noListen) kids.addAll([const SizedBox(height: 14), _Note(app.canListen ? t.spkDenied : t.hkNoListen, warn: true)]);
 
     // ---- the marks (practice)
     if (result) kids.addAll(_marks(context));
@@ -718,7 +731,7 @@ class _HkRunState extends State<HkRunScreen> {
           _Clock(label: t.hkLeft, leftV: _leftV, total: total),
           const SizedBox(height: 8),
           BigMic(
-            onTap: busy ? () => Native.I.listenStop() : (noListen ? null : _speak),
+            onTap: busy ? () => Native.I.listenStop() : (noListen && !app.canListen ? null : _speak),
             busy: busy,
             levelListenable: level,
             seconds: math.max(1, total),
@@ -768,7 +781,7 @@ class _HkRunState extends State<HkRunScreen> {
         ),
       ],
     ));
-    if (it.k == 's' || it.k == 't') {
+    if ((it.k == 's' || it.k == 't') && it.trIn(app.lang).isNotEmpty) {
       out.addAll([
         const SizedBox(height: 10),
         Align(
@@ -778,7 +791,7 @@ class _HkRunState extends State<HkRunScreen> {
             child: Text(t.hkMeaning, style: F.s(14, w: FontWeight.w700, c: th.acc)),
           ),
         ),
-        if (showTr && it.trIn(app.lang).isNotEmpty) Text(it.trIn(app.lang), style: F.s(14, c: p.soft, h: 1.45)),
+        if (showTr) Text(it.trIn(app.lang), style: F.s(14, c: p.soft, h: 1.45)),
       ]);
     }
     if (it.k == 'r' || it.k == 'x' || it.k == 'a') {
