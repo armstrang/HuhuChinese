@@ -543,12 +543,12 @@ call-woman | 她在给朋友打电话。 | 打电话 朋友
 teacup-without-handle | 爷爷喜欢喝茶。 | 喝 茶
 person-biking | 他骑自行车去上班。 | 骑 自行车
 airplane | 飞机马上就要起飞了。 | 飞机 起飞
-cat | 小猫在椅子上睡觉。 | 小猫 睡觉
+cat | 我有一只猫，它很可爱。 | 猫 可爱
 sing-woman | 她在唱歌，唱得很好听。 | 唱歌 好听
 hotel | 我们住在一个很大的宾馆。 | 住 宾馆
 sun | 今天天气很好，太阳很大。 | 天气 太阳
 coat | 天冷了，要多穿衣服。 | 冷 衣服
-alarm-clock | 我每天早上七点起床。 | 起床 七点
+alarm-clock | 明天你得早点儿起床。 | 起床 早
 mobile-phone | 他在用手机看新闻。 | 手机 新闻
 watch | 这块手表是我的生日礼物。 | 手表 礼物
 grapes | 这些葡萄又大又甜。 | 葡萄 甜

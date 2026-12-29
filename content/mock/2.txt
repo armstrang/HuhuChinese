@@ -685,7 +685,7 @@ ans: B
 tr: Sabtu ini kamu ada waktu? — Pagi ada kelas, sore ada waktu. Kapan si perempuan ada waktu? | Are you free this Saturday? — I have class in the morning, but the afternoon's free. When is the woman free? | วันเสาร์นี้ว่างไหม — ตอนเช้ามีเรียน แต่ตอนบ่ายว่าง ผู้หญิงว่างเมื่อไร | Thứ Bảy này bạn rảnh không? — Buổi sáng tôi có lớp, buổi chiều thì rảnh. Khi nào người nữ rảnh?
 
 ## picr d1
-img: A=birthday-cake B=person-in-bed C=man-swimming D=hot-beverage E=shopping-cart F=bus
+img: A=birthday-cake B=person-in-bed C=man-swimming D=teacup-without-handle E=shopping-cart F=bus
 - 今天是妈妈的生日，我们一起吃饭。 = A | Hari ini ulang tahun ibu, kami makan bersama. | It's mum's birthday; we're eating together. | วันนี้วันเกิดแม่ เรากินข้าวด้วยกัน | Hôm nay sinh nhật mẹ, cả nhà ăn cơm cùng nhau.
 - 他病了，在床上休息。 = B | Dia sakit, beristirahat di tempat tidur. | He's ill and resting in bed. | เขาไม่สบาย นอนพักอยู่บนเตียง | Anh ấy ốm, đang nằm nghỉ trên giường.
 - 我哥哥很喜欢游泳。 = C | Kakakku sangat suka berenang. | My brother loves swimming. | พี่ชายฉันชอบว่ายน้ำมาก | Anh trai tôi rất thích bơi.
@@ -799,7 +799,7 @@ ans: A
 tr: Mereka sedang main basket. | They're playing basketball. | พวกเขากำลังเล่นบาส | Họ đang chơi bóng rổ.
 
 ## pic e1
-img: A=dog B=luggage C=man-teacher D=cat E=mobile-phone F=hot-beverage
+img: A=dog B=luggage C=man-teacher D=cat E=mobile-phone F=teacup-without-handle
 - 男：你明天去哪儿旅游？/女：去上海，东西都准备好了。 = B | Besok kamu wisata ke mana? — Ke Shanghai, barang sudah siap. | Where are you travelling tomorrow? — Shanghai; I'm all packed. | พรุ่งนี้คุณจะไปเที่ยวไหน — เซี่ยงไฮ้ เตรียมของเสร็จหมดแล้ว | Ngày mai bạn đi du lịch ở đâu? — Thượng Hải, tôi chuẩn bị xong đồ rồi.
 - 女：你家的狗叫什么名字？/男：叫小黑。 = A | Anjingmu namanya siapa? — Xiao Hei. | What's your dog called? — Xiao Hei. | หมาคุณชื่ออะไร — ชื่อเสี่ยวเฮย | Chó của bạn tên gì? — Tiểu Hắc.
 - 男：那个人是谁？/女：是我们的汉语老师。 = C | Orang itu siapa? — Guru Mandarin kami. | Who's that? — Our Chinese teacher. | คนนั้นใคร — ครูสอนภาษาจีนของเรา | Kia là ai? — Thầy cô dạy tiếng Trung của chúng tôi.

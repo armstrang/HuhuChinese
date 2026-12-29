@@ -62,7 +62,7 @@
 我同意您的[意见|眼镜|雨伞|行李]。 | Saya setuju dengan pendapat Anda. | I agree with your opinion. | ฉันเห็นด้วยกับความเห็นของท่าน | Tôi đồng ý với ý kiến của ông/bà.
 这个问题我们下次[讨论|参观|游泳|旅游]吧。 | Masalah ini kita bahas pada pertemuan berikutnya. | Let's discuss this problem next time. | ปัญหานี้เราไว้คุยกันครั้งหน้าเถอะ | Vấn đề này lần sau chúng ta thảo luận nhé.
 会议[记录|记者|记号|记忆]由小李负责写。 | Notulen rapat ditulis oleh Xiao Li. | Xiao Li is responsible for writing the meeting minutes. | เสี่ยวหลี่รับผิดชอบเขียนบันทึกการประชุม | Biên bản cuộc họp do Tiểu Lý phụ trách viết.
-请把手机[调|吃|洗|买]成静音，谢谢。 | Mohon ubah ponsel ke mode senyap, terima kasih. | Please set your phone to silent, thank you. | กรุณาปิดเสียงโทรศัพท์ ขอบคุณค่ะ | Xin chuyển điện thoại sang chế độ im lặng, cảm ơn.
+请把手机[设|吃|洗|买]成静音，谢谢。 | Mohon ubah ponsel ke mode senyap, terima kasih. | Please set your phone to silent, thank you. | กรุณาปิดเสียงโทรศัพท์ ขอบคุณค่ะ | Xin chuyển điện thoại sang chế độ im lặng, cảm ơn.
 今天的会议[到此|到处|到底|到家]结束，谢谢大家。 | Rapat hari ini sampai di sini, terima kasih semuanya. | That concludes today's meeting; thank you all. | การประชุมวันนี้จบเพียงเท่านี้ ขอบคุณทุกคน | Cuộc họp hôm nay đến đây là kết thúc, cảm ơn mọi người.
 我们需要[马上|昨天|去年|以前]做决定。 | Kita perlu segera mengambil keputusan. | We need to make a decision right away. | เราต้องตัดสินใจทันที | Chúng ta cần quyết định ngay.
 请大家看一下[屏幕|被子|筷子|裤子]上的数字。 | Silakan semua melihat angka di layar. | Please look at the figures on the screen. | ขอให้ทุกคนดูตัวเลขบนหน้าจอ | Mời mọi người xem các con số trên màn hình.
@@ -81,7 +81,7 @@
 这家[饭馆|图书馆|银行|医院]的菜很有名。 | Hidangan restoran ini sangat terkenal. | This restaurant's food is very famous. | อาหารของร้านนี้มีชื่อเสียงมาก | Món ăn của nhà hàng này rất nổi tiếng.
 请问，您有什么[不能|大小|早上|朋友]吃的东西吗？ | Permisi, adakah makanan yang tidak boleh Anda makan? | May I ask if there is anything you can't eat? | ขอถามหน่อยค่ะ มีอาหารอะไรที่ท่านทานไม่ได้ไหม | Xin hỏi ông/bà có món gì không ăn được không?
 服务员，请给我们[菜单|雨衣|车票|地图]。 | Pelayan, tolong berikan kami menu. | Waiter, please bring us the menu. | พนักงาน ขอเมนูให้พวกเราด้วยค่ะ | Phục vụ, xin đưa thực đơn cho chúng tôi.
-这个菜很[辣|圆|远|笑]，您能吃辣吗？ | Hidangan ini tidak terlalu pedas, apakah Anda bisa makan pedas? | This dish isn't too spicy; can you eat spicy food? | อาหารจานนี้ไม่เผ็ดเกินไป ท่านทานเผ็ดได้ไหม | Món này không quá cay, ông/bà ăn cay được không?
+这个菜很[辣|圆|远|笑]，您能吃辣吗？ | Hidangan ini sangat pedas, apakah Anda bisa makan pedas? | This dish is very spicy; can you eat spicy food? | อาหารจานนี้เผ็ดมาก ท่านทานเผ็ดได้ไหม | Món này rất cay, ông/bà ăn cay được không?
 来，我们一起[干杯|写字|画画|洗澡]，祝合作愉快。 | Mari kita bersulang bersama, semoga kerja sama menyenangkan. | Let's raise a toast to a pleasant cooperation. | มาค่ะ เราชนแก้วกัน ขอให้ความร่วมมือราบรื่น | Nào, chúng ta cùng nâng ly, chúc hợp tác vui vẻ.
 我开车，所以不能[喝酒|喝药|喝水|喝汤]。 | Saya menyetir, jadi tidak bisa minum minuman beralkohol. | I'm driving, so I can't drink alcohol. | ฉันขับรถ จึงดื่มเหล้าไม่ได้ | Tôi lái xe nên không uống rượu được.
 服务员，[结账|说话|聊天|电话]，谢谢。 | Pelayan, tolong bonnya, terima kasih. | Waiter, the bill please, thank you. | พนักงาน เช็คบิลด้วยค่ะ ขอบคุณ | Phục vụ, tính tiền giúp, cảm ơn.
@@ -99,7 +99,7 @@
 我们的合同下个月[到期|结婚|出生|下雪]。 | Kontrak kami berakhir bulan depan. | Our contract expires next month. | สัญญาของเราจะหมดอายุเดือนหน้า | Hợp đồng của chúng tôi hết hạn vào tháng sau.
 请把[发票|雨|风|月亮]寄到我们公司。 | Tolong kirim faktur ke perusahaan kami. | Please send the invoice to our company. | กรุณาส่งใบเสร็จมาที่บริษัทของเรา | Xin gửi hóa đơn đến công ty chúng tôi.
 这笔钱已经[转|吃|穿|画]给你们了。 | Uang ini sudah kami transfer ke Anda. | This money has already been transferred to you. | เงินก้อนนี้โอนให้ท่านแล้ว | Khoản tiền này đã được chuyển cho quý vị rồi.
-我们需要先付一半的[订金|眼泪|感冒|生日]。 | Kami perlu membayar setengah uang muka dulu. | We need to pay half as a deposit first. | เราต้องจ่ายมัดจำครึ่งหนึ่งก่อน | Chúng tôi cần trả trước một nửa tiền đặt cọc.
+我们需要先付一半的[订金|眼泪|感冒|生日]。 | Kami perlu membayar uang muka separuhnya dulu. | We need to pay half as a deposit first. | เราต้องจ่ายมัดจำครึ่งหนึ่งก่อน | Chúng tôi cần trả trước một nửa tiền đặt cọc.
 这家店的[服务|月亮|头发|拖鞋]很周到。 | Layanan toko ini sangat teliti. | The service at this shop is very thoughtful. | บริการของร้านนี้ใส่ใจมาก | Dịch vụ của cửa hàng này rất chu đáo.
 我想[退|听|闻|笑]这件货，可以吗？ | Saya ingin mengembalikan barang ini, boleh? | I'd like to return this item; is that all right? | ฉันอยากคืนสินค้านี้ ได้ไหม | Tôi muốn trả lại món hàng này, được không?
 ## Business trips, transport and hotel
@@ -187,7 +187,7 @@
 下面请[李经理|李雨伞|李月亮|李鞋子]介绍一下销售情况。 | Selanjutnya, mohon Manajer Li memaparkan situasi penjualan. | Next, I'd like Manager Li to present the sales situation. | ต่อไปขอเชิญผู้จัดการหลี่แนะนำสถานการณ์การขาย | Sau đây xin mời giám đốc Lý giới thiệu tình hình bán hàng.
 关于这个问题，我[同意|吃饭|睡觉|游泳]您的看法。 | Mengenai masalah ini, saya setuju dengan pendapat Anda. | On this issue, I agree with your view. | เรื่องนี้ ฉันเห็นด้วยกับความคิดของท่าน | Về vấn đề này, tôi đồng ý với ý kiến của ông/bà.
 我[不同意|不喝水|不下雨|不开花]这个方案，因为成本太高。 | Saya tidak setuju dengan rencana ini karena biayanya terlalu tinggi. | I don't agree with this plan because the cost is too high. | ฉันไม่เห็นด้วยกับแผนนี้เพราะต้นทุนสูงเกินไป | Tôi không đồng ý với phương án này vì chi phí quá cao.
-会议[记录|饭碗|雨衣|书包]请在今天下班前发给大家。 | Notulen rapat akan dikirim ke semua orang sebelum pulang kerja hari ini. | The meeting minutes will be sent to everyone before the end of today. | บันทึกการประชุมจะส่งให้ทุกคนก่อนเลิกงานวันนี้ | Biên bản cuộc họp sẽ được gửi cho mọi người trước khi tan làm hôm nay.
+会议[记录|饭碗|雨衣|书包]请在今天下班前发给大家。 | Tolong kirim notulen rapat ke semua orang sebelum jam pulang kerja hari ini. | Please send the meeting minutes to everyone before the end of work today. | กรุณาส่งบันทึกการประชุมให้ทุกคนก่อนเลิกงานวันนี้ | Xin gửi biên bản cuộc họp cho mọi người trước khi tan làm hôm nay.
 我们下次开会的时间定在[下周二|上周二|去年二|前天二]上午。 | Waktu rapat berikutnya ditetapkan Selasa depan pagi hari. | The next meeting is set for next Tuesday morning. | การประชุมครั้งหน้ากำหนดไว้เช้าวันอังคารหน้า | Lần họp sau được ấn định vào sáng thứ ba tuần sau.
 ## Visiting a company
 欢迎您来我们公司[参观:v]。 | Selamat datang berkunjung ke perusahaan kami. | Welcome to visit our company. | ยินดีต้อนรับท่านมาเยี่ยมชมบริษัทของเรา | Hoan nghênh ông/bà đến tham quan công ty chúng tôi.

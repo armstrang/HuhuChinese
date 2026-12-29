@@ -5826,7 +5826,7 @@ w-5f8ff426	bct	k:14	0.900	liang4 chan3	量产
 w-6016dd15	bct	k:14	0.900	pi1 ci4	批次
 w-68182ea9	bct	h:装配		zhuang1 pei4	装配
 w-6ee99d10	bct	k:14	0.900	han4 jie1	焊接
-w-86383dce	bct	k:14	0.900	chong1 ya1	冲压
+w-73da7309	bct	k:14	0.900	chong4 ya1	冲压
 w-5e5acdc7	bct	k:14	0.900	mu2 ju4	模具
 w-b93faee2	bct	k:14	0.900	zhu4 su4	注塑
 w-a8c3aa33	bct	k:14	0.900	tu2 zhuang1	涂装
@@ -6023,7 +6023,7 @@ w-a54bd267	bct	k:14	0.900	yi4 ti3 hua4	一体化
 w-ba161129	bct	k:14	0.900	dong1 meng2	东盟
 w-13edad23	bct	k:14	0.900	dong1 nan2 ya4	东南亚
 w-060f5ed5	bct	k:14	0.900	ya3 jia1 da2	雅加达
-w-80680540	bct	k:14	0.900	yi1 dai4 yi1 lu4	一带一路
+w-310ebb6e	bct	k:14	0.900	yi2 dai4 yi2 lu4	一带一路
 w-b892d390	bct	h:大使馆		da4 shi3 guan3	大使馆
 w-ae371a15	bct	k:14	0.900	ju1 liu2	居留
 w-a49e6294	bct	h:部长		bu4 zhang3	部长
@@ -6074,7 +6074,7 @@ w-e3623787	bct	k:14	0.900	zhuan4 tou5	赚头
 w-50e829e3	bct	k:14	0.900	di1 xiao4	低效
 w-56e09793	bct	k:14	0.900	luo4 hou4 de5	落后的
 w-20ca7f0d	bct	k:14	0.900	fei1 zheng4 shi4	非正式
-w-27c0b79e	bct	k:14	0.900	bu4 ding4 qi1	不定期
+w-c94548a3	bct	k:14	0.900	bu2 ding4 qi1	不定期
 w-24e11b28	bct	h:至多		zhi4 duo1	至多
 w-9751c765	bct	k:14	0.900	hu4 hui4 hu4 li4	互惠互利
 w-c81e2cb2	bct	k:14	0.900	he2 zuo4 gong4 ying2	合作共赢
@@ -6267,7 +6267,7 @@ w-b587899c	bct	k:14	0.900	tu2 liao4	涂料
 w-17f4a02d	bct	k:14	0.900	rong2 ji4	溶剂
 w-a5c54bb1	bct	k:14	0.900	run4 hua2 you2	润滑油
 w-8ec22b9e	bct	k:14	0.900	sheng1 xiu4	生锈
-w-12ac835e	bct	k:14	0.900	bu4 xiu4 gang1	不锈钢
+w-1294e5dd	bct	k:14	0.900	bu2 xiu4 gang1	不锈钢
 w-cc95c55e	bct	h:合金		he2 jin1	合金
 w-6fed1562	bct	k:14	0.900	bai2 yin2	白银
 w-7623c63c	bct	h:矿石		kuang4 shi2	矿石
@@ -6518,7 +6518,7 @@ w-863b85cc	bct	k:14	0.900	xin4 xi1 pi1 lu4	信息披露
 w-1a173519	bct	k:14	0.900	nei4 mu4 jiao1 yi4	内幕交易
 w-18ba3593	bct	k:14	0.900	li4 yi4 chong1 tu1	利益冲突
 w-d8f715b4	bct	k:14	0.900	shang1 ye4 hui4 lu4	商业贿赂
-w-9b0231da	bct	k:14	0.900	bu4 zheng4 dang4 jing4 zheng1	不正当竞争
+w-7ab8f7e3	bct	k:14	0.900	bu2 zheng4 dang4 jing4 zheng1	不正当竞争
 w-903e9c5b	bct	k:14	0.900	jia4 ge2 zhan4	价格战
 w-54eb7834	bct	k:14	0.900	chuan4 tong1	串通
 w-c5927367	bct	k:14	0.900	wei2 biao1	围标
@@ -6828,7 +6828,7 @@ w-55b263ca	bct	k:14	0.900	jue2 da4 duo1 shu4	绝大多数
 w-ce66d95a	bct	k:14	0.900	cheng2 yuan2 guo2	成员国
 w-1dc80ed6	bct	k:14	0.900	hui4 yuan2 guo2	会员国
 w-195485dc	bct	k:14	0.900	dai4 biao3 tuan2	代表团
-w-97cc08d9	bct	k:14	0.900	kao3 chai2 tuan2	考察团
+w-d4296be6	bct	k:14	0.900	kao3 cha2 tuan2	考察团
 w-eb0f6635	bct	p:fang3+hua2		fang3 hua2	访华
 w-3c98a8b9	bct	k:14	0.900	fang3 wen4 tuan2	访问团
 w-4b9dfabb	bct	k:14	0.900	lv3 xing2 tuan2	旅行团
@@ -6859,7 +6859,7 @@ w-c38d87ce	bct	k:14	0.900	fang4 ru4	放入
 w-43c2e5b8	bct	k:14	0.900	qu3 chu1	取出
 w-6a2e0988	bct	k:14	0.900	ting2 yong4	停用
 w-d998d8dd	bct	k:14	0.900	cao1 zuo4 yuan2	操作员
-w-4f7adf7c	bct	k:14	0.900	jian3 chai2 biao3	检查表
+w-1505c851	bct	k:14	0.900	jian3 cha2 biao3	检查表
 w-7b0b8113	bct	k:14	0.900	gui1 lei4	归类
 w-19b78294	bct	k:14	0.900	pai2 xu4	排序
 w-80275df5	bct	h:选取		xuan3 qu3	选取

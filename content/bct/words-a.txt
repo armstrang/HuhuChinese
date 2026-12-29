@@ -529,7 +529,7 @@
 伙伴 | huǒbàn | mitra | partner | หุ้นส่วน | đối tác
 分公司 | fēngōngsī | cabang | branch office | บริษัทสาขา | chi nhánh
 总经理 | zǒngjīnglǐ | direktur utama | general manager | ผู้จัดการทั่วไป | tổng giám đốc
-代表 | dàibiǎo | perwakilan | representative | ตัวแทน | đại diện
+代表 | dàibiǎo | mewakili, perwakilan | to represent, representative | เป็นตัวแทน, ตัวแทน | đại diện
 团队 | tuánduì | tim | team | ทีม | đội nhóm
 地点 | dìdiǎn | lokasi | location | สถานที่ | địa điểm
 网址 | wǎngzhǐ | alamat situs web | website address | ที่อยู่เว็บไซต์ | địa chỉ trang web
