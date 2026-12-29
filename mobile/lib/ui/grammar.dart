@@ -531,9 +531,10 @@ class _GrammarState extends State<GrammarScreen> {
 
   /// a sentence with the point's word in the accent colour
   Widget _marked(String z, GPoint x, TextStyle st, Color acc) {
-    final k = x.keyIn(z);
-    if (k == null) return Text(z, locale: _zh, style: st);
-    final i = z.indexOf(k);
+    // where the word stands alone, as the gap was: never the 在 of 现在
+    final at = x.keySpanIn(z);
+    if (at == null) return Text(z, locale: _zh, style: st);
+    final (k, i) = at;
     return Text.rich(
       TextSpan(
         children: [

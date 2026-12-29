@@ -11,6 +11,7 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/backup.dart';
 import 'package:xueci/app/chapter_quiz.dart' show LStage;
 import 'package:xueci/app/daily_talk.dart';
+import 'package:xueci/app/grammar.dart' show GItem, gOrderOk;
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/lesson/marks.dart';
 import 'package:xueci/app/native.dart';
@@ -18,6 +19,7 @@ import 'package:xueci/app/runner.dart' show Pending;
 import 'package:xueci/app/shadow.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/data/store.dart';
+import 'package:xueci/data/words.dart' show Word;
 import 'package:xueci/engine/js.dart';
 import 'package:xueci/engine/learn.dart';
 import 'package:xueci/engine/model.dart';
@@ -335,5 +337,39 @@ void main() {
     final sec = [for (final x in t.widgetList<Text>(find.byType(Text))) ?int.tryParse(x.data ?? '')].single;
     expect(sec, inInclusiveRange(16, 19), reason: 'three seconds of its twenty are gone');
     await close(t);
+  });
+
+  test('grammar practice takes every order that says the same, and marks the pattern where it stands alone', () async {
+    final a = await tenDays((_, _) {});
+    final b = (await a.ensureGram())!;
+    GItem item(String z, List<String> right) =>
+        GItem(b.pts.first, 'order', Word(l: 1, n: 0, u: 0, h: '去', p: '', s: const [], z: z), right, -1, z, right);
+    final it = item('我明天去学校。', const ['我', '明天', '去', '学校']);
+    expect(gOrderOk(it, const ['我', '明天', '去', '学校']), isTrue);
+    expect(gOrderOk(it, const ['明天', '我', '去', '学校']), isTrue, reason: 'the time may come first');
+    expect(gOrderOk(it, const ['明天', '去', '我', '学校']), isFalse);
+    final two = item('因为下雨，所以我没去。', const ['因为', '下雨，', '所以', '我', '没去']);
+    expect(gOrderOk(two, const ['所以', '我', '没去', '因为', '下雨，']), isFalse);
+    expect(gOrderOk(two, two.right), isTrue);
+    // 他现在在家: the pattern's 在 is the second one, which is also the one that was the gap
+    final at = b.pts.firstWhere((p) => p.keys.contains('在') && p.blk.contains('现在'));
+    expect(at.keySpanIn('他现在在家。')?.$2, 3);
+  });
+
+  test('the year looked back on stays in the list once its week on Home is over', () async {
+    final a = await tenDays((_, _) {});
+    final now = a.lm.dayDate(a.lm.today());
+    final y = now.year - 1, thu = a.lm.dayNumberOf(DateTime.utc(y, 6, 3));
+    final ws = a.wraps.weekOf(thu);
+    final had = a.wraps.exportJ();
+    a.wraps.restore({
+      'w': {
+        ...?(had?['w'] as Map?),
+        '$ws': {'d': 3, 'm': 20, 'a': 60, 'ok': 50, 'sk': <String, dynamic>{}, 'nw': 5, 'so': 1, 'from': ws, 'to': ws + 6},
+      },
+    });
+    final years = a.wraps.archive().where((r) => r.kind == 'year').toList();
+    expect([for (final r in years) r.key], ['y$y']);
+    expect(years.single.now['a'], greaterThanOrEqualTo(60));
   });
 }

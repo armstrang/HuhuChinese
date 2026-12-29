@@ -3,7 +3,6 @@
 /// few items later (at most twice per word). Tiredness offers one short break per sitting (调息).
 library;
 
-import 'laoshi_coach.dart' show CoachRun;
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -15,6 +14,8 @@ import '../i18n/l10.dart';
 import 'app.dart';
 import 'grammar.dart';
 import 'haptics.dart';
+import 'laoshi_coach.dart' show CoachRun;
+import 'lesson/reading.dart' show sameOrder;
 import 'speech.dart';
 import 'syllabus.dart';
 import 'weak.dart';
@@ -546,7 +547,8 @@ class Runner {
     it.ok = ok;
     final x = !ok && i >= 0 && !const {'s', 't', 'lt', 'lj'}.contains(it.q) && it.words != null ? it.words![i].id : null;
     final ms = nowMs() - it.t0;
-    if (!isBct(it.d.l)) lm.answer(it.d, Ans(LM.logQ(it.q!), ok, ms: ms, x: x, exam: r.exam, hint: it.hint));
+    // (a business sentence is no word of the learner's memory, but the day is a day of practice)
+    isBct(it.d.l) ? lm.addDay() : lm.answer(it.d, Ans(LM.logQ(it.q!), ok, ms: ms, x: x, exam: r.exam, hint: it.hint));
     r.tot++;
     if (!r.exam) noteAns(ok, ms);
     _ease(r, ok);
@@ -567,13 +569,12 @@ class Runner {
     a.changed();
   }
 
-  /// sentence building: the pieces in the order tapped (normalizes ASCII comma to fullwidth ，)
+  /// sentence building: the pieces in the order tapped, or in another that says the same
   void qOrder(Item it, List<String> picked) {
     if (!_mine(it)) return;
     if (it.done) return;
     it.typedText = picked.join();
-    final want = it.d.z.trim().replaceAll(',', '，').replaceAll(RegExp(r'[。！？!?.]+$'), '');
-    qAnswer(it, picked.isNotEmpty && it.typedText == want ? -2 : -3);
+    qAnswer(it, sameOrder(it.typedText!, it.d.z) ? -2 : -3);
   }
 
   int ambLeft() {

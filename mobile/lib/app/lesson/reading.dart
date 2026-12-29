@@ -517,3 +517,11 @@ Set<String> tileOrders(String zh) {
   }
   return out;
 }
+
+final _anyMark = RegExp(r'[，。？！：；、,.?!\s]+');
+
+/// [got], tiles in the order the learner put them, says [want]
+bool sameOrder(String got, String want) {
+  final g = got.replaceAll(_anyMark, '');
+  return g.isNotEmpty && (g == want.replaceAll(_anyMark, '') || tileOrders(want).contains(g));
+}

@@ -18,6 +18,7 @@ import '../engine/fsrs.dart' as fsrs;
 import '../engine/js.dart';
 import '../engine/learn.dart';
 import 'distinct.dart';
+import 'lesson/reading.dart' show sameOrder;
 import '../engine/model.dart';
 
 /// categories, in the order the page shows them (v1.6.1: the everyday ones first)
@@ -532,7 +533,8 @@ class GPractice {
   }
 }
 
-bool gOrderOk(GItem it, List<String> o) => o.join() == it.right.join();
+/// the pieces as asked, or in another order that says the same (今天我… / 我今天…), as in the lessons
+bool gOrderOk(GItem it, List<String> o) => sameOrder(o.join(), it.right.join());
 
 final _gramFitsCache = Expando<Map<int, Map<String, bool>>>('gramFits');
 
