@@ -66,7 +66,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   as the brand colour (the icon, store graphics, the main accent). The jade themes `giok`/`giokm` are fine: one theme
   among seven, not the brand.
 - **Package & APK signing** (every agent follows this): package **`com.armstrang.xueci`** never changes. `versionCode`:
-  release 2000 + run, test builds 1000 + run. No key ever goes in the repo. APKs on GitHub (release and alpha) are
+  release 2000 + run, alphas 1900 + run, Play test bundles 2120 + run (all above 2.0.9 = 2112). No key ever goes in the repo. APKs on GitHub (release and alpha) are
   signed **only in GitHub Actions** with the sideload key from secrets `XC_SIGN_*` (created once by
   `make-sideload-key.yml`; never reuse the retired public `keystore/xueci.jks` in git history, and never replace the
   sideload key unless Josh says so). Play bundles use the upload key (`XC_UPLOAD_*` when `XC_PLAY=1`); Google Play
@@ -383,7 +383,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
       or `_more`; a hanzi left in a pinyin line fails the test.
     - Where `pyAid` is `Aid.always` (HSK 1–2, BCT) every sentence, option and tile of a question has its pinyin (`_py`, `_pyEach`, `WithPy`),
       in 识 too since 28 Dec 2026 (only a tone question's word stays bare). 识 asks only words shown in the lesson or met before. HSK 1–2 and BCT never type hanzi in the surprise;
-      its meaning is given, and `tileOrders` accepts every order that says the same (parts swapped, time before or after the person).
+      its meaning is given, and `tileOrders` accepts every order that says the same: time before or after the person, a list's people, and two parts
+      swapped only when each is a plain statement about a person (`_tells`, not `_tied`: 先 再 因为 但 吗… keep their order; QA-B1, 29 Dec 2026; the sweep in `lesson_answers_test`).
       Translations at HSK 1–2 write cast names in letters (`lettersFor`, on load; the content files keep the hanzi).
     - `Press` counts one tap a frame. Placed tiles are taken back by value, not by index. A sheet (`sheet.dart`) closes only while its route is on top and
       springs back when a pop is refused. `ui/trouble.dart` = what shows when a page or the start fails (never a blank or red screen).
@@ -777,7 +778,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   the lesson. **Review queue** (plan v8 D, `app/lesson/review_queue.dart`): every question missed on any try of a
   stage goes into `note['lq']` (backup section `lq`, merged per question by the day it last changed), whole
   (`QItem.toJson`/`fromJson`, words by id, the free answer by which task); due the next day, then (4 and 12 days since 24 Dec 2026, before 3, 7, 14, 30) days
-  after each right answer (then it leaves), a miss starts again from the next day. A question that leaves is kept as a rested entry (`x`: `ok` learned, `gone`, `u` unscored; never due, `l` = the day it left), because backups and Drive sync merge the queue per question by `l` and a deleted one came back from the older Drive copy (QA N1, Dec 2026); rested entries go first when the queue is full. A Tiru or Latihan bicara line followed without a score in a round (`ReviewQueue.followed`) is neither right nor wrong: it comes back in three days and rests after `unscoredMost` (2) such rounds, a line put off without a score counting one (also one stuck from before, `m` 0), so lines that cannot be scored never pile up; Home leaves Tiru lines out of its count when the phone cannot say lines back (`dueByChapter(talk:)`). A round is one chapter's due
+  after each right answer (then it leaves), a miss starts again from the next day. A question that leaves is kept as a rested entry (`x`: `ok` learned, `gone`, `u` unscored; never due, `l` = the day it left), because backups and Drive sync merge the queue per question by `l` and a deleted one came back from the older Drive copy (QA N1, Dec 2026); rested entries have 300 places of their own beside the 300 waiting (`mostRested`), and lines rested unscored come back once any line gets a score (`micWorks`, 29 Dec 2026). A Tiru or Latihan bicara line followed without a score in a round (`ReviewQueue.followed`) is neither right nor wrong: it comes back in three days and rests after `unscoredMost` (2) such rounds, a line put off without a score counting one (also one stuck from before, `m` 0), so lines that cannot be scored never pile up; Home leaves Tiru lines out of its count when the phone cannot say lines back (`dueByChapter(talk:)`). A round is one chapter's due
   questions (≤ 8) opened with `LessonNav.open(app, id, review: true)`; Home's Today card shows "回 Ulang hari ini · n
   soal · bab · ±m menit" when no 回 revisit is due (the revisit still goes first and alone grants 好). Tiru marks a
   character heard in its syllable with another tone as "nada" (`SpeakResult.toneOff`), and the learner's line waits
@@ -1047,7 +1048,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - `.github/workflows/build-apk.yml`: official release (`vX.Y`, manual or `[release final X.Y]` on `main`): publishes
   the signed APK on the release, encrypts the Play bundle to `.github/aab-public.pem` (AES-256 + RSA-OAEP, 90 MB parts
   `XueCiMandarin.aab.enc.*`) and force-pushes it to `aab-out`. Refuses an existing tag unless `replace` is requested.
-- `.github/workflows/play-test.yml` (manual): Play test bundle `1.0.0-beta.N` (upload key only, artifact only).
+- `.github/workflows/play-test.yml` (manual): Play test bundle `<pubspec version>-beta.N` (upload key only, artifact only).
 - `.github/workflows/flutter-sdk.yml` (manual): packs `dev-flutter-sdk` for cloud sessions.
 - Cloud agents cannot delete releases/tags/branches via proxy (403) or download CI artifact zips; read CI logs from
   `ci-out/main` instead.
