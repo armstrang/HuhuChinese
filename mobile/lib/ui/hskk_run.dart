@@ -288,6 +288,14 @@ class _HkRunState extends State<HkRunScreen> {
     return last.every((k) => r.ok[k]) && r.progress > .6;
   }
 
+  /// on without an answer: nothing on the phone could listen, so the question carries no score (QA O6)
+  void _mute() {
+    task
+      ..done = true
+      ..mute = true;
+    run.mock ? _nextMock() : _next();
+  }
+
   void _mark(List<String> heard, int secs) {
     final t = task;
     t.secs = secs;
@@ -331,8 +339,10 @@ class _HkRunState extends State<HkRunScreen> {
 
   void _endMock() {
     final m = mock!;
-    app.spkLog.saveMock(m, app.lm.now());
-    app.saveSpk();
+    if (m.heardAny) {
+      app.spkLog.saveMock(m, app.lm.now());
+      app.saveSpk();
+    }
     app.inExam = false;
     app.changed();
     setState(() => ph = _Ph.mockEnd);
@@ -351,6 +361,7 @@ class _HkRunState extends State<HkRunScreen> {
     final t = task;
     t
       ..done = false
+      ..mute = false
       ..heard = ''
       ..score = 0
       ..said = null
@@ -708,7 +719,7 @@ class _HkRunState extends State<HkRunScreen> {
         Text(partial, locale: const Locale('zh', 'CN'), style: F.s(17, family: F.zh, c: p.fg, h: 1.5)),
       ]);
     }
-    if (noListen) kids.addAll([const SizedBox(height: 14), _Note(app.micBlocked ? t.spkDenied : t.hkNoListen, warn: true)]);
+    if (noListen) kids.addAll([const SizedBox(height: 14), _Note(app.micBlocked ? t.spkDenied : (app.canListen ? app.calm.noEars : t.hkNoListen), warn: true)]);
 
     // ---- the marks (practice)
     if (result) kids.addAll(_marks(context));
@@ -747,7 +758,7 @@ class _HkRunState extends State<HkRunScreen> {
             seconds: math.max(1, total),
           ),
           Text(busy ? t.hkListening : t.spkTap, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w600, c: p.fg)),
-          if (noListen) ...[const SizedBox(height: 8), GroundBtn(t.next, onTap: () => _mark(const [], 0))],
+          if (noListen) ...[const SizedBox(height: 8), GroundBtn(t.next, onTap: _mute)],
         ],
       );
     } else {
@@ -813,7 +824,8 @@ class _HkRunState extends State<HkRunScreen> {
 
   Widget _practiceEnd(BuildContext context) {
     final d = app.dna, t = app.t;
-    final avg = tasks.isEmpty ? 0 : (tasks.fold<int>(0, (a, x) => a + x.score) / tasks.length).round();
+    final said = [for (final x in tasks) if (!x.mute) x];
+    final avg = said.isEmpty ? 0 : (said.fold<int>(0, (a, x) => a + x.score) / said.length).round();
     return CalmPage(
       title: hkKindName(run.k),
       onBack: _back,
@@ -827,9 +839,12 @@ class _HkRunState extends State<HkRunScreen> {
         onLink: () => app.go(app.hkFrom),
       ),
       children: [
-        ScoreHero(value: avg, max: 100, cut: 60, cutLabel: d.targetAt(60), good: avg >= 60, verdict: avg >= 60 ? d.overTarget : d.underTarget, sub: d.qs(tasks.length)),
-        if (tasks.isNotEmpty)
-          LaoshiAdvice(head: hkWhy(tasks.reduce((a, b) => b.score < a.score ? b : a)), items: hkAdvice([for (final x in tasks) x], null)),
+        if (said.isEmpty)
+          SkySay(t.lsNoScore, sub: app.calm.noEars)
+        else ...[
+          ScoreHero(value: avg, max: 100, cut: 60, cutLabel: d.targetAt(60), good: avg >= 60, verdict: avg >= 60 ? d.overTarget : d.underTarget, sub: d.qs(said.length)),
+          LaoshiAdvice(head: hkWhy(said.reduce((a, b) => b.score < a.score ? b : a)), items: hkAdvice(said, null)),
+        ],
         CalmH(d.yourAnswers),
         HkAnswers(tasks),
         _guide(context),

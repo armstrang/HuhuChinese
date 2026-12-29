@@ -201,7 +201,7 @@ class StageScreenState extends State<StageScreen> {
   int micDown = 0;
   final followedLines = <int>{};
   static const failsToFollow = 2;
-  bool get _micGone => app.micBlocked || !app.canListen;
+  bool get _micGone => app.micBlocked || !app.canListen || app.listenBroke;
   bool get micCard => (lineFails[i] ?? 0) > 0 || _micGone && micDown > 0;
   bool get canFollow =>
       !lessonCanTalk() || (lineFails[i] ?? 0) >= failsToFollow || _micGone && micDown >= failsToFollow;

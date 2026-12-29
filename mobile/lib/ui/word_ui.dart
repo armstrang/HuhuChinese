@@ -915,6 +915,7 @@ class _SpeakAreaState extends State<SpeakArea> {
         }
         res = r;
       });
+      if (r == null && app.listenBroke) app.toast(app.calm.noEars, 5000);
       if (r != null && r.heard.isNotEmpty) {
         final sc = speakScore(r, widget.target);
         sc >= 76 ? Hx.ok() : Hx.no();

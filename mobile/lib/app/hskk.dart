@@ -321,6 +321,9 @@ class HkTask {
   SpeakResult? said;
   TalkScore? talk;
   bool done = false;
+
+  /// left behind because nothing could listen: no answer, so no score either (QA O6)
+  bool mute = false;
   HkTask(this.it);
 }
 
@@ -331,10 +334,13 @@ class HkMock {
   final int startedAt;
   HkMock(this.lv, this.tasks, this.startedAt);
 
+  /// at least one answer that could be heard
+  bool get heardAny => tasks.any((t) => !t.mute);
+
   Map<String, int> partScores() {
     final out = <String, int>{};
     for (final (k, _) in hkPaper(lv)) {
-      final ts = tasks.where((t) => t.it.k == k).toList();
+      final ts = tasks.where((t) => t.it.k == k && !t.mute).toList();
       if (ts.isEmpty) continue;
       out[k] = (ts.fold<int>(0, (a, t) => a + t.score) / ts.length).round();
     }

@@ -96,7 +96,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
   Aid get pyAid => pinyinAid(level);
   Aid get trAid => meaningAid(level);
 
-  bool get _micGone => app.micBlocked || !app.canListen;
+  bool get _micGone => app.micBlocked || !app.canListen || app.listenBroke;
   bool get micCard => (lineFails[i] ?? 0) > 0 || _micGone && micDown > 0;
   bool get canFollow =>
       !lessonCanTalk() || (lineFails[i] ?? 0) >= failsToFollow || _micGone && micDown >= failsToFollow;

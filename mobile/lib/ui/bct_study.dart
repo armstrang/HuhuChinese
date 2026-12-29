@@ -20,6 +20,7 @@ import '../i18n/l10.dart';
 import 'bct_stats.dart';
 import 'bct_tower.dart';
 import 'bct_words.dart';
+import 'calm_kit.dart' show QuietLink;
 import 'flat.dart' show FI, Pig;
 import 'focus.dart';
 import 'glass.dart';
@@ -52,10 +53,11 @@ int? bctStudySeed;
 class BctStudyScreen extends StatefulWidget {
   const BctStudyScreen({super.key});
   @override
-  State<BctStudyScreen> createState() => _BctStudyState();
+  State<BctStudyScreen> createState() => BctStudyState();
 }
 
-class _BctStudyState extends State<BctStudyScreen> {
+@visibleForTesting
+class BctStudyState extends State<BctStudyScreen> {
   final _scroll = ScrollController();
   int _top = app.scrollTop;
   String mode = 'home'; // home | cards | quiz | done
@@ -302,9 +304,10 @@ class _BctStudyState extends State<BctStudyScreen> {
     _fresh();
     final available = _available;
     final selected = _quizKind;
+    // (mixed: nothing spoken while the microphone is refused or nothing can listen, QA O2)
     final modes = selected != null && available.contains(selected)
         ? [selected]
-        : available;
+        : [for (final k in available) if (k != BctQuizKind.speak || !app.micBlocked && !app.listenBroke) k];
     qs = BctEngine.buildQuiz(
       words: _words,
       modes: modes,
@@ -475,6 +478,35 @@ class _BctStudyState extends State<BctStudyScreen> {
     _recordCombo(ok);
     if (ok) right++;
     setState(() => q.pick = ok ? 0 : -1);
+  }
+
+  @visibleForTesting
+  void quizForTest() => _startQuiz();
+  @visibleForTesting
+  void answerForTest(int k) {
+    _quizPick(k);
+    _quizNext();
+  }
+
+  /// a word that cannot be said now (no microphone, nothing that listens, no quiet place): it leaves the round and counts for
+  /// nothing. Without this the round could not be finished (QA O2, 29 Dec 2026)
+  void _quizSkip() {
+    if (mode != 'quiz' || i >= qs.length || qs[i].pick != null) return;
+    setState(() {
+      qs.removeAt(i);
+      // (mixed: the others to be said wait for a round in which something listens)
+      if (_quizKind != BctQuizKind.speak && (app.micBlocked || app.listenBroke)) {
+        qs.removeWhere((q) => q.kind == BctQuizKind.speak && q.pick == null);
+      }
+      if (qs.isEmpty) mode = 'home';
+    });
+    if (mode != 'quiz') return;
+    if (i >= qs.length) {
+      i = qs.length - 1;
+      _quizNext();
+    } else {
+      _scheduleQuizListen();
+    }
   }
 
   void _quizNext() {
@@ -1003,7 +1035,7 @@ class _BctStudyState extends State<BctStudyScreen> {
             ),
             after: done
                 ? GoBtn(label: t.bsNext, wide: true, onTap: _quizNext)
-                : null,
+                : QuietLink(app.calm.skipFree, onTap: _quizSkip),
           ),
         ],
         ),

@@ -916,7 +916,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   is never said in another one. Two BCT choices share no meaning in any of the four languages. A page with margins of its own (HSKK intro and results) takes the
   whole width of a tablet lying down, never a narrow box (designer D3).
 - **Audit round 2, 29 Dec 2026 (`qa_round2_test`, `role_keyboard_test`)**: `app.listenBroke` = the last try ended because no recognizer worked (offline, without
-  the speech model): a page that needs the microphone treats it like a refused one and has a way on (`TiruMic.onTrouble`, HSKK's *next*). A stage's next
+  the speech model, or the learner stopped waiting for the model; `timesLeft` = the app going out of sight does not count): a page that needs the microphone treats it like a refused one and has a way on (`TiruMic.onTrouble`, HSKK's *next* = `HkTask.mute`, no score and no history when nothing was heard; the BCT quiz's *skip*, which leaves the round). The test runs every speaking page under seven troubles. A stage's next
   question starts at the page's top (`_top`). Time words that may stand before or after the person: `_when` in reading.dart, whole words only. A progress
   file the phone refused to read at two starts is moved aside as `.refused.damaged` and comes back by itself once it can be read, unless the key was
   written or deleted since (`FileBackend._bringBack`).

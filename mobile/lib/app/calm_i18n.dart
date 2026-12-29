@@ -101,6 +101,14 @@ class CalmCopy {
     'ยังมีสิ่งที่ทำค้างอยู่ ถ้าออกตอนนี้ ส่วนที่ยังไม่เสร็จจะไม่ถูกบันทึก',
     'Bạn đang làm dở. Nếu rời đi bây giờ, phần chưa xong sẽ không được lưu.',
   );
+  /// a try to speak that ended because nothing on the phone could listen: offline, or the speech model is still on its way
+  String get noEars => _t(
+    'Pengenal suara belum siap. Pastikan internet tersambung, lalu coba lagi.',
+    'Speech recognition is not ready yet. Check your internet, then try again.',
+    'ระบบฟังเสียงยังไม่พร้อม เช็กอินเทอร์เน็ตแล้วลองใหม่',
+    'Phần nhận giọng nói chưa sẵn sàng. Kiểm tra mạng rồi thử lại.',
+  );
+  String get skipFree => _t('Lewati, tidak dihitung', 'Skip, not counted', 'ข้าม ไม่นับคะแนน', 'Bỏ qua, không tính');
   String get leaveStay => _t('Lanjutkan latihan', 'Keep going', 'ทำต่อ', 'Luyện tiếp');
   String get leaveGo => _t('Keluar', 'Leave', 'ออก', 'Rời đi');
 }

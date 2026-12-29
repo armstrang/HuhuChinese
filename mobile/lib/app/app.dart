@@ -622,6 +622,9 @@ abstract class _AppCore extends ChangeNotifier {
 
   /// the last try to listen failed: neither the app nor the phone's own window could (the next try starts it anew)
   bool listenBroke = false;
+
+  /// how often the app went out of sight (shell.dart): a try to speak that this ended says nothing about the microphone
+  int timesLeft = 0;
   CharSounds? _sounds;
 
   /// the microphone was allowed (asked once at start, then on each try)

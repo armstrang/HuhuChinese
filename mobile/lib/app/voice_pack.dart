@@ -91,7 +91,8 @@ class VoicePack {
     if (name.isEmpty) return false;
     await prepare();
     if (!_has(name)) return false;
-    return Native.I.voicePlay(name, speed: at ?? speed(slow: slow));
+    // (a player that never answers holds no page, QA O8: the longest line takes under a minute)
+    return Native.I.voicePlay(name, speed: at ?? speed(slow: slow)).timeout(const Duration(minutes: 2), onTimeout: () => false);
   }
 
   /// the clip of a simulation's line: `x-` and FNV-1a (32 bits) of who says it, the page's id and the words, as
