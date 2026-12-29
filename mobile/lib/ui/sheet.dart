@@ -195,12 +195,14 @@ class _SheetFrameState extends State<_SheetFrame> with SingleTickerProviderState
           borderRadius: r,
           child: SheetOpen(
             open: _open,
-            child: widget.drag && !wide
-                // v14: a grab handle says the sheet can be pulled down
+            child: widget.drag
+                // v14: a grab handle says the sheet can be pulled down (the tree is the same without it, so what was
+                // typed or picked in the sheet stays when the phone is turned)
                 ? Stack(
+                    fit: wide ? StackFit.passthrough : StackFit.loose,
                     children: [
                       child,
-                      Positioned(
+                      if (!wide) Positioned(
                         top: 7,
                         left: 0,
                         right: 0,
