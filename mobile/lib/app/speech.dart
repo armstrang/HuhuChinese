@@ -213,6 +213,8 @@ class CharSounds {
     return m;
   }();
 
+  static String _speechBare(String s) => bareSyl(s).toLowerCase().replaceAll('ü', 'v').replaceAll(_nonAlphaRe, '');
+
   CharSounds(Iterable<Word> words) {
     // Always register 〇 == 零
     _toned['〇'] = {'ling2'};
@@ -223,7 +225,7 @@ class CharSounds {
       final ch = d.h.runes.map(String.fromCharCode).toList();
       if (ch.length != d.s.length) continue;
       for (var i = 0; i < ch.length; i++) {
-        final syl = plain(d.s[i]).replaceAll(_nonAlphaRe, '');
+        final syl = _speechBare(d.s[i]);
         if (syl.isEmpty) continue;
         final t = tone(d.s[i]);
         (_toned[ch[i]] ??= {}).add('$syl$t');
@@ -303,7 +305,7 @@ List<bool> _align(
   final t = [for (final i in idx) tc[i]];
   final n = t.length, m = hc.length;
   final useCtx = targetSyls != null && targetSyls.length == n;
-  final ctxBare = useCtx ? [for (final s in targetSyls) plain(s).replaceAll(_nonAlphaRe, '')] : null;
+  final ctxBare = useCtx ? [for (final s in targetSyls) CharSounds._speechBare(s)] : null;
   final ctxToned = useCtx ? [for (var k = 0; k < n; k++) '${ctxBare![k]}${tone(targetSyls[k])}'] : null;
 
   bool matchAt(int ti, int hi) => cs.same(

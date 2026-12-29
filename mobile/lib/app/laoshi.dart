@@ -932,7 +932,7 @@ class LaoshiEngine {
     final seenWords = <(double score, BctW w)>[];
 
     if (bank != null) {
-      for (final w in bank.words) {
+      for (final w in bank.words.where((w) => w.b == a.bctBook)) {
         final b = classifyBctTopic(w.s);
         bucketTotals[b]++;
         final seen = bp.seen(w.h);
@@ -1072,6 +1072,26 @@ class LaoshiEngine {
           done: false,
           action: LaoshiAction.bctMock,
           payload: a.bctBook,
+        ),
+      if (!calmBct && pact?.kind == CounselPactKind.hanziWrite)
+        LaoshiStep(
+          id: 'bct_pact_write',
+          title: copy.stepBctReviewTitle(8, a.bctBook.toUpperCase()),
+          detail: copy.stepBctReviewSub,
+          minutes: 4,
+          done: false,
+          action: newbie ? LaoshiAction.bctNew : LaoshiAction.bctReview,
+          isNew: true,
+        ),
+      if (!calmBct && pact?.kind == CounselPactKind.grammar)
+        LaoshiStep(
+          id: 'bct_pact_gram',
+          title: copy.stepGrammarTitle(a.lm.progressLevel().clamp(1, a.band ? 7 : 6)),
+          detail: copy.stepGrammarSub,
+          minutes: 4,
+          done: false,
+          action: LaoshiAction.grammar,
+          isNew: true,
         ),
       if (info.due > 0 || newbie)
         LaoshiStep(

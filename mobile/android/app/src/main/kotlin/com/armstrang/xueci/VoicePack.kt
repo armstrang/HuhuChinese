@@ -112,14 +112,24 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
      * lessons' sounds (mobile/assets/first) have to play on the first start.
      */
     private fun copyOf(asset: String): File {
-        val f = File(File(appCtx.cacheDir, "first"), asset.substringAfterLast('/'))
-        // (the length tells an older version's copy apart)
-        val size = appCtx.assets.open(asset).use { it.available().toLong() }
-        if (f.isFile && f.length() == size) return f
+        val safe = asset.replace('/', '_')
+        val f = File(File(appCtx.cacheDir, "first"), safe)
+        val meta = File(f.path + ".v")
+        val fdLen = runCatching { appCtx.assets.openFd(asset).use { it.length } }.getOrDefault(-1L)
+        val stamp = if (fdLen > 0L) "$fdLen" else "u:${runCatching { appCtx.packageManager.getPackageInfo(appCtx.packageName, 0).lastUpdateTime }.getOrDefault(0L)}"
+        if (f.isFile && f.length() > 0L && (fdLen <= 0L || f.length() == fdLen) && runCatching { meta.readText() }.getOrNull() == stamp) {
+            return f
+        }
         f.parentFile?.mkdirs()
         val tmp = File(f.path + ".part")
-        appCtx.assets.open(asset).use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
-        if (!tmp.renameTo(f)) throw java.io.IOException("first clip")
+        try {
+            val copied = appCtx.assets.open(asset).use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+            if (copied <= 0L || !tmp.renameTo(f)) throw java.io.IOException("first clip")
+            runCatching { meta.writeText(stamp) }
+        } catch (e: Exception) {
+            runCatching { tmp.delete() }
+            throw e
+        }
         return f
     }
 

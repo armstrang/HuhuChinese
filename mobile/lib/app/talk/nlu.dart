@@ -510,7 +510,8 @@ class TalkNlu {
     });
 
     if (dateRefused && !frames.any((f) => f.key == 'promise_time-')) {
-      frames.add(Frame('promise_time', '-', ok, when: readWhen(text), span: _declinesPromise.firstMatch(visible)![0]!));
+      final dm = _declinesPromise.firstMatch(visible)?.group(0);
+      if (dm != null) frames.add(Frame('promise_time', '-', ok, when: readWhen(text), span: dm));
     }
 
     for (final (act, words) in [('resend', _repeatTerms), ('expedite', _speedTerms)]) {
@@ -528,7 +529,8 @@ class TalkNlu {
       final negative = frames.where((f) => f.act == act && f.pol == '-' && f.conf >= ok).firstOrNull;
       frames.removeWhere((f) => f.act == act && f != negative);
       if (negative == null) {
-        frames.add(Frame(act, '-', max(ok, positive?.conf ?? 0), when: positive?.when, span: words.firstMatch(visible)![0]!));
+        final wm = words.firstMatch(visible)?.group(0) ?? '';
+        if (wm.isNotEmpty) frames.add(Frame(act, '-', max(ok, positive?.conf ?? 0), when: positive?.when, span: wm));
       }
     }
 

@@ -59,15 +59,23 @@ class _WelcomePageState extends State<WelcomePage> {
     super.dispose();
   }
 
+  bool _leaving = false;
+
   /// Huhu says it aloud: the first Mandarin the learner hears
   Future<void> _hello() async {
     if (!mounted || _far) return;
     setState(() => _talk = true);
-    await firstSay(firstHello());
-    if (mounted) setState(() => _talk = false);
+    try {
+      await firstSay(firstHello());
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _talk = false);
+    }
   }
 
   void _never() {
+    if (_leaving) return;
+    _leaving = true;
     firstHush();
     FirstSteps.never();
     final nav = Navigator.of(context);
@@ -82,16 +90,20 @@ class _WelcomePageState extends State<WelcomePage> {
 
   /// they know their way: no tour over Home either
   void _close([void Function()? then]) {
+    if (_leaving) return;
+    _leaving = true;
     firstHush();
     for (final id in const ['home', 'syllabus']) {
       HuhuTour.I.markSeen(app, id);
     }
-    Navigator.of(context).pop();
+    final nav = Navigator.of(context);
+    if (nav.canPop()) nav.pop();
     then?.call();
   }
 
   /// their old progress: once some is on the phone, the welcome has nothing left to ask
   Future<void> _old() async {
+    if (_leaving) return;
     await openBackup(context);
     if (!mounted || !app.hasAnyProgress()) return;
     FirstSteps.known();

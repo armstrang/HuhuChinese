@@ -235,6 +235,7 @@ class Store {
   }
 
   Future<bool> persistRecovery(Set<String> validated) async {
+    await idle();
     if (!await _archiveProtected(validated)) return false;
     final changes = {for (final key in _protected) key: _mem[key]};
     if (changes.values.any((v) => v == null)) return false;
@@ -560,15 +561,17 @@ class Store {
   Future<bool> persist() async {
     if (!canPersist) return false;
     // Claim a batch without yielding between the check and the write.
-    // A second caller must observe a failure even if _dirty is empty.
-    while (_inflightDone != null) {
-      if (!await _inflightDone!) return false;
+    // Loop so keys dirtied during an in-flight write are persisted before returning true.
+    while (true) {
+      while (_inflightDone != null) {
+        if (!await _inflightDone!) return false;
+      }
+      if (!canPersist) return false;
+      if (_dirty.isEmpty) return true;
+      _flushTimer?.cancel();
+      _flushTimer = null;
+      unawaited(_flushAsync());
     }
-    if (!canPersist || _dirty.isEmpty) return canPersist;
-    _flushTimer?.cancel();
-    _flushTimer = null;
-    unawaited(_flushAsync());
-    return _inflightDone ?? Future.value(false);
   }
 
   /// Completes once no background write is running (tests, and anyone who must know the disk is up to date).

@@ -205,7 +205,7 @@ class HanReader {
     // one syllable a character (点儿 is one for two), so a name cut in two pieces is read in both
     final s = syllables(py);
     if (s.length == zh.length) return s;
-    if (s.length == zh.length - 1 && zh.endsWith('儿')) return [...s.take(s.length - 1), s.last.endsWith('r') ? s.last : '${s.last}r', ''];
+    if (s.isNotEmpty && s.length == zh.length - 1 && zh.endsWith('儿')) return [...s.take(s.length - 1), s.last.endsWith('r') ? s.last : '${s.last}r', ''];
     return [py, for (var i = 1; i < zh.length; i++) ''];
   }
 

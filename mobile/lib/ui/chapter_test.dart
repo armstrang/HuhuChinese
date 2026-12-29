@@ -232,18 +232,18 @@ class SkipTestPageState extends State<SkipTestPage> {
         ),
         answers: [
           if (tile)
-            for (var r = 0; r < 2; r++) ...[
+            for (var r = 0; r < q.options.length; r += 2) ...[
               if (r > 0) const SizedBox(height: 10),
               Row(
                 children: [
-                  Expanded(child: opt(r * 2)),
+                  Expanded(child: opt(r)),
                   const SizedBox(width: 10),
-                  Expanded(child: opt(r * 2 + 1)),
+                  Expanded(child: r + 1 < q.options.length ? opt(r + 1) : const SizedBox.shrink()),
                 ],
               ),
             ]
           else
-            for (var i = 0; i < 4; i++) ...[if (i > 0) const SizedBox(height: 10), opt(i)],
+            for (var i = 0; i < q.options.length; i++) ...[if (i > 0) const SizedBox(height: 10), opt(i)],
           Center(
             child: Press(
               onTap: pick == null ? () => _answer(-1) : null,
@@ -312,7 +312,8 @@ class SkipTestPageState extends State<SkipTestPage> {
                 title: m.missedWords,
                 sub: m.missedWordsD,
                 onTap: () => _out(() {
-                  app.bctBook = widget.test.mod!.book;
+                  app.setStudy('bct');
+                  app.setBctBook(widget.test.mod!.book);
                   app.bctPendingWords = [for (final w in bct) w.h];
                   app.go('home');
                 }),

@@ -411,6 +411,7 @@ class StageScreenState extends State<StageScreen> {
 
   /// a question answered (or skipped: [skip]); graded only on the first try of the session
   void _answer({int pick = -1, String s = '', bool spoken = false, bool skip = false}) {
+    if (ok != null || phase != StagePhase.run || i >= quiz.items.length) return;
     final bool r;
     if (skip) {
       r = false;
@@ -457,6 +458,7 @@ class StageScreenState extends State<StageScreen> {
   /// a line of 仿 said: the first heard try grades its words (on the first try of the stage); the best one counts;
   /// a pass moves on by itself after a moment (not with TalkBack, which reads the score first)
   void _said(int score, [SpeakResult? r]) {
+    if (!mounted || phase != StagePhase.run || i >= quiz.items.length) return;
     lastOk = r?.ok;
     lastTone = r?.toneOff;
     final n = (said[i] ?? 0) + 1;
@@ -493,6 +495,7 @@ class StageScreenState extends State<StageScreen> {
   }
 
   void _lineDone({bool followed = false}) {
+    if (phase != StagePhase.run || i >= quiz.items.length) return;
     _autoNext?.cancel();
     _pace++;
     typing = playing = false;

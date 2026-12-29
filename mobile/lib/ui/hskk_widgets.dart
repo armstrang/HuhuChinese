@@ -169,7 +169,10 @@ class _Clock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
-    String mmss(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+    String mmss(int s) {
+      final sec = math.max(0, s);
+      return '${sec ~/ 60}:${(sec % 60).toString().padLeft(2, '0')}';
+    }
     return RepaintBoundary(
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -234,7 +237,10 @@ class _HkResult extends StatelessWidget {
     final parts = mock.partScores();
     final total = mock.total();
     final weak = parts.entries.isEmpty ? null : parts.entries.reduce((a, b) => b.value < a.value ? b : a);
-    final hist = [for (final m in app.spkLog.mocks) if (m[1] == mock.lv) (m[2] as num).toInt()];
+    final hist = [
+      for (final m in app.spkLog.mocks)
+        if (m.length >= 3 && m[1] == mock.lv && m[2] is num) (m[2] as num).toInt(),
+    ];
     // the sentence Laoshi says is about the answer that went worst
     final worst = mock.tasks.isEmpty ? null : mock.tasks.reduce((a, b) => b.score < a.score ? b : a);
     return CalmPage(

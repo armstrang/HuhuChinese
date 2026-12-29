@@ -197,9 +197,12 @@ class _LessonScreenState extends State<LessonScreen> {
     _load();
   }
 
+  int _loadSeq = 0;
+
   /// loads the chapter in [LessonNav]; a lesson that cannot be built (a broken asset) shows the empty state
   void _load() {
     final id = LessonNav.chapterId;
+    final seq = ++_loadSeq;
     if (id == null) {
       loading = false;
       return;
@@ -209,7 +212,7 @@ class _LessonScreenState extends State<LessonScreen> {
         debugPrint('lesson $id: $e');
         return null;
       }).then((x) {
-        if (!mounted) return;
+        if (!mounted || seq != _loadSeq) return;
         setState(() {
           l = x;
           loading = false;
@@ -438,6 +441,11 @@ class _LessonScreenState extends State<LessonScreen> {
       replay = false;
       tried.clear();
       outcomes.clear();
+      _leave = false;
+      rv = 0;
+      rvQuiz = null;
+      rounds = 0;
+      round = const [];
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
     _load();

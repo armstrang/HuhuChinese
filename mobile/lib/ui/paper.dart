@@ -92,8 +92,16 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _load() async {
-    final b = await MockBank.load();
-    await VoicePack.instance.prepare();
+    MockBank b;
+    try {
+      b = await MockBank.load();
+      await VoicePack.instance.prepare();
+    } catch (_) {
+      if (!mounted) return;
+      Native.I.keepAwake(false);
+      setState(() => ph = _Ph.intro);
+      return;
+    }
     if (!mounted) return;
     bank = b;
     // a finished paper opened again from the history
@@ -184,7 +192,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
       }
       _keep();
     } else if (s == AppLifecycleState.resumed && _away != null) {
-      r.secT0 += paperNow() - _away!;
+      r.secT0 += math.max(0, paperNow() - _away!);
       _away = null;
       if (_cut) {
         _cut = false;
@@ -306,7 +314,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   void _onTick() {
     final r = run;
     if (r == null || ph != _Ph.page || _away != null) return;
-    final gone = ((paperNow() - r.secT0) / 1000).floor();
+    final gone = math.max(0, ((paperNow() - r.secT0) / 1000).floor());
     final l = r.sec.sec - gone;
     if (l <= 0) {
       app.toast(app.t.ppTimeUp);
@@ -338,7 +346,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
       unawaited(Native.I.audioWake());
       final u = pg.u.id;
       _soon = Timer(const Duration(milliseconds: 700), () {
-        if (mounted && ph == _Ph.page && _away == null && r.page.u.id == u && r.sec.k == 'listen' && plays == 0) _play();
+        if (mounted && identical(run, r) && ph == _Ph.page && _away == null && r.page.u.id == u && r.sec.k == 'listen' && plays == 0) _play();
       });
     }
   }
@@ -872,7 +880,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   );
 
   // the opening: the paper's sections, full or short, the rules
-  Widget _intro(BuildContext context) {
+  Widget _intro(BuildContext context, {bool rebuilt = false}) {
     final p = Th.pal(context);
     final t = app.t;
     final r = run;
@@ -887,9 +895,9 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     if (half case final h?) return _halfIntro(context, h);
     final voice = _hears;
     // the voice came (or went) while this page was open
-    if (!r.started && voice != r.secs.any((s) => s.k == 'listen')) {
+    if (!rebuilt && !r.started && voice != r.secs.any((s) => s.k == 'listen')) {
       _build();
-      return _intro(context);
+      return _intro(context, rebuilt: true);
     }
     final last = app.lm.mocks.where((m) => m[1] == L && !(m.length > 6 && m[6] == 1)).lastOrNull;
     final n = r.secs.fold(0, (a, s) => a + s.n);
@@ -991,7 +999,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             CalmRow(
               title: part.zh,
               hanTitle: true,
-              sub: _help && app.pap.how(part.zh).isNotEmpty ? app.pap.how(part.zh) : '第${'一二三四五'[part.no - 1]}部分',
+              sub: _help && app.pap.how(part.zh).isNotEmpty ? app.pap.how(part.zh) : '第${'一二三四五'[(part.no - 1).clamp(0, 4)]}部分',
               end: '${count(part)}',
             ),
         ]),
@@ -1028,7 +1036,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
                 Row(
                   children: [
                     Text(
-                      '第${'一二三四五'[pg.part.no - 1]}部分',
+                      '第${'一二三四五'[(pg.part.no - 1).clamp(0, 4)]}部分',
                       style: F.s(14, family: F.hz, w: FontWeight.w700, c: p.fg),
                     ),
                     const SizedBox(width: 10),
@@ -1794,13 +1802,14 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
       // the gaps are answered in the text itself; a strip over the sentences shows all five at once
       final gaps = _gapsOf(pg);
       Widget cell(int i) {
+        final no = pg.qi[i] + 1;
         final got = r.ans[pg.key(pg.qi[i])];
         final on = i == active;
         return Expanded(
           child: Press(
             onTap: () => _toGap(pg, i),
             selected: on,
-            label: '${app.pap.gap(i + 1)}, ${got != null ? app.pap.slot(got) : app.pap.empty}',
+            label: '${app.pap.gap(no)}, ${got != null ? app.pap.slot(got) : app.pap.empty}',
             scale: .95,
             child: Container(
               height: 48,
@@ -1815,7 +1824,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('${i + 1}', style: F.s(14, w: FontWeight.w700, c: got != null ? Pal.on(th.acc) : p.soft, feat: F.tab)),
+                    Text('$no', style: F.s(14, w: FontWeight.w700, c: got != null ? Pal.on(th.acc) : p.soft, feat: F.tab)),
                     if (got != null) ...[const SizedBox(width: 5), Text(got, style: F.s(17, w: FontWeight.w800, c: Pal.on(th.acc)))],
                     star(i),
                   ],
@@ -1867,8 +1876,9 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
     final out = <InlineSpan>[];
     var from = 0;
     for (final m in RegExp(r'（(\d)）').allMatches(z)) {
-      final i = int.parse(m.group(1)!) - 1;
-      if (i < 0 || i >= pg.n) continue;
+      final no = int.parse(m.group(1)!);
+      final i = pg.qi.indexOf(no - 1);
+      if (i < 0) continue;
       final key = pg.key(pg.qi[i]);
       final got = r.ans[key];
       final on = i == active;
@@ -1881,7 +1891,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
               key: _rowKey(key),
               onTap: () => setState(() => active = i),
               selected: on,
-              label: '${app.pap.gap(i + 1)}, ${got != null ? app.pap.slot(got) : app.pap.empty}',
+              label: '${app.pap.gap(no)}, ${got != null ? app.pap.slot(got) : app.pap.empty}',
               scale: .95,
               child: Container(
                 constraints: const BoxConstraints(minWidth: 58),
@@ -1893,7 +1903,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
                   border: Border.all(color: on || got != null ? th.acc : p.mute, width: on ? 2 : 1.2),
                 ),
                 child: Text(
-                  got == null ? '${i + 1}' : '${i + 1} $got',
+                  got == null ? '$no' : '$no $got',
                   textAlign: TextAlign.center,
                   style: F.s(15, w: FontWeight.w800, c: got != null ? Pal.on(th.acc) : (on ? th.acc : p.soft), h: 1.2, feat: F.tab),
                 ),

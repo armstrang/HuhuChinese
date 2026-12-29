@@ -435,6 +435,7 @@ class _BctStudyState extends State<BctStudyScreen> {
   }
 
   void _cardNext() {
+    if (mode != 'cards') return;
     final finished = i + 1 >= deck.length;
     setState(() {
       if (finished) {
@@ -446,16 +447,16 @@ class _BctStudyState extends State<BctStudyScreen> {
     });
     if (finished) {
       app.playSfx('done');
-    } else {
     }
   }
 
   void _quizPick(int k) {
+    if (mode != 'quiz' || i >= qs.length) return;
     final q = qs[i];
     if (q.pick != null) return;
     final ok = k == q.ans;
     app.bprog.answer(_id(q.w), ok);
-    app.bprog.note(_id(q.w), _icon(q.kind), ok, ok || k >= q.words.length ? null : q.words[k].h);
+    app.bprog.note(_id(q.w), _icon(q.kind), ok, ok || k < 0 || k >= q.words.length ? null : q.words[k].h);
     if (_coach != null) _coachAns.putIfAbsent(_id(q.w), () => ok);
     app.runner.studied();
     _recordCombo(ok);
@@ -465,6 +466,7 @@ class _BctStudyState extends State<BctStudyScreen> {
   }
 
   void _quizSpoken(SpeakResult r) {
+    if (mode != 'quiz' || i >= qs.length) return;
     final q = qs[i];
     if (q.pick != null) return;
     final ok = r.all || speakScore(r, q.w.h) >= 75;
@@ -476,6 +478,7 @@ class _BctStudyState extends State<BctStudyScreen> {
   }
 
   void _quizNext() {
+    if (mode != 'quiz') return;
     if (i + 1 >= qs.length) {
       final c = _coach;
       if (c != null) _coachRes = LaoshiCoach.finishBct(app, c, _coachAns, _coachAt);
@@ -537,7 +540,7 @@ class _BctStudyState extends State<BctStudyScreen> {
     if (app.screen == 'home') app.backHook = _back;
     // 商海 asked to practise one building: cards on its words
     final topic = app.bctPendingTopic;
-    if (topic != null) {
+    if (topic != null && app.lm.bct != null) {
       app.bctPendingTopic = null;
       final words = _words.where((w) => w.s == topic).toList();
       if (words.isNotEmpty) {
@@ -548,7 +551,7 @@ class _BctStudyState extends State<BctStudyScreen> {
     }
     // the syllabus asked for one module's core words
     final pick = app.bctPendingWords;
-    if (pick != null) {
+    if (pick != null && app.lm.bct != null) {
       app.bctPendingWords = null;
       final want = pick.toSet();
       final words = _words.where((w) => want.contains(w.h)).toList();
@@ -575,7 +578,7 @@ class _BctStudyState extends State<BctStudyScreen> {
     }
     // the trade abacus asked for one kind of practice
     final act = app.bctPendingAct;
-    if (act != null) {
+    if (act != null && app.lm.bct != null) {
       app.bctPendingAct = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -1145,7 +1148,7 @@ class _BctStudyState extends State<BctStudyScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  '${ok ? t.fbRight : t.fbNotYet}. ${toneQ ? cc.reads(w.h, said(q.opts[q.ans])) : cc.means(w.h, _m(w))}',
+                  '${ok ? t.fbRight : t.fbNotYet}. ${toneQ && q.ans >= 0 && q.ans < q.opts.length ? cc.reads(w.h, said(q.opts[q.ans])) : cc.means(w.h, _m(w))}',
                   style: F.s(17, w: FontWeight.w700, c: p.fg, h: 1.3),
                 ),
               ),
@@ -1165,7 +1168,7 @@ class _BctStudyState extends State<BctStudyScreen> {
           ),
         ),
         if (toneQ) ...[
-          if (!ok) line(cc.youPickedTone(said(q.opts[q.pick!]))),
+          if (!ok && q.pick != null && q.pick! >= 0 && q.pick! < q.opts.length) line(cc.youPickedTone(said(q.opts[q.pick!]))),
           line(cc.means(w.h, _m(w))),
         ] else
           Align(alignment: Alignment.centerLeft, child: _tonePy(w, p, size: 16)),

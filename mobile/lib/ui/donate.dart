@@ -45,11 +45,11 @@ class _DonateState extends State<_Donate> {
 
   Future<void> _load() async {
     final r = await Native.I.donProducts(App.donIds);
-    if (!mounted) return;
     if (r != null && r.done > 0) {
       app.donAdd(r.done);
       app.rewardsCheck();
     }
+    if (!mounted) return;
     setState(() {
       loading = false;
       prices = r == null ? null : {for (final e in r.items) e.id: e.price};
@@ -63,11 +63,11 @@ class _DonateState extends State<_Donate> {
       msg = null;
     });
     final r = await Native.I.donBuy(id);
-    if (!mounted) return;
     if (r == 'ok') {
       app.donAdd(1);
       app.rewardsCheck();
     }
+    if (!mounted) return;
     setState(() {
       busy = false;
       msg = r == 'cancel' ? null : r;
@@ -161,7 +161,10 @@ class _DonateState extends State<_Donate> {
             ),
             const SizedBox(height: 14),
             GoBtn(
-              label: t.dnWith('${row(_pick)[1]}'.replaceRange(0, 1, '${row(_pick)[1]}'[0].toLowerCase())),
+              label: t.dnWith(() {
+                final s = '${row(_pick)[1]}';
+                return s.isEmpty ? s : s.replaceRange(0, 1, s[0].toLowerCase());
+              }()),
               wide: true,
               icon: I.chevRight,
               onTap: busy || prices?[App.donIds[_pick]] == null ? null : () => _buy(App.donIds[_pick]),

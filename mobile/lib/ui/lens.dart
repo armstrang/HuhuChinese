@@ -121,8 +121,9 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  List<double> _w(double total, int sel) =>
-      widget.widths?.call(total, sel) ?? List.filled(widget.count, total / widget.count);
+  List<double> _w(double total, int sel) => widget.count <= 0
+      ? const []
+      : (widget.widths?.call(total, sel) ?? List.filled(widget.count, total / widget.count));
 
   (double, double) _rect(List<double> w, int i) {
     if (i < 0 || i >= w.length) return (0, 0);
@@ -149,9 +150,10 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.count <= 0) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (c, bc) {
-        final total = bc.maxWidth - widget.padding.horizontal;
+        final total = math.max(0.0, bc.maxWidth - widget.padding.horizontal);
         return GestureDetector(
           behavior: HitTestBehavior.translucent,
           onHorizontalDragStart: (d) {

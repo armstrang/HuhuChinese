@@ -391,15 +391,20 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     setState(() => _playing = true);
     _playClock?.cancel();
     _playClock = Timer.periodic(const Duration(milliseconds: 125), (tm) async {
-      final pos = await Native.I.talkAudioPosition();
-      if (!mounted || !tm.isActive || _recordedMs == 0 || _dragging) return;
-      _positionMs = pos.clamp(0, _recordedMs);
-      if (_positionMs >= _recordedMs) {
+      try {
+        final pos = await Native.I.talkAudioPosition();
+        if (!mounted || seq != _runSeq || !tm.isActive || _recordedMs == 0 || _dragging) return;
+        _positionMs = pos.clamp(0, _recordedMs);
+        if (_positionMs >= _recordedMs) {
+          tm.cancel();
+          setState(() {
+            _playing = false;
+            _positionMs = _recordedMs;
+          });
+        }
+      } catch (_) {
         tm.cancel();
-        setState(() {
-          _playing = false;
-          _positionMs = _recordedMs;
-        });
+        if (mounted && seq == _runSeq) setState(() => _playing = false);
       }
     });
   }

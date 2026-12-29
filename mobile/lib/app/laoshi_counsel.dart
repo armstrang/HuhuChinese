@@ -466,7 +466,7 @@ class LaoshiCounsel {
           'ไม่กล้าออกเสียง พึ่งพินอินมากไป หรือตอบโต้ไม่ทัน',
           'Ngại phát âm, phụ thuộc phiên âm hoặc phản xạ nói chậm',
         ),
-        suggested: weakKey == 'active' || weakKey == 'speak',
+        suggested: weakKey == 'active' || weakKey == 'speak' || weakKey == 'bct_speak',
       ),
       CounselTopic(
         id: 'culture_bct',
@@ -601,12 +601,12 @@ class LaoshiCounsel {
       'comeback' => CounselClarify(
           topicId: topicId,
           title: t('Kembali setelah jeda', 'Returning after a break', 'กลับมาหลังเว้นช่วง', 'Quay lại sau thời gian nghỉ'),
-          dataMirror: keepPct == null
+          dataMirror: snap.bct || keepPct == null
               ? t(
-            '${a.lm.mem.length} kata yang pernah kamu pelajari masih tersimpan.',
-            'The ${a.lm.mem.length} words you studied are still here.',
-            '${a.lm.mem.length} คำที่คุณเคยเรียนยังอยู่',
-            '${a.lm.mem.length} từ bạn từng học vẫn còn đây.',
+            '${snap.bct ? a.bprog.j.length : a.lm.mem.length} kata yang pernah kamu pelajari masih tersimpan.',
+            'The ${snap.bct ? a.bprog.j.length : a.lm.mem.length} words you studied are still here.',
+            '${snap.bct ? a.bprog.j.length : a.lm.mem.length} คำที่คุณเคยเรียนยังอยู่',
+            '${snap.bct ? a.bprog.j.length : a.lm.mem.length} từ bạn từng học vẫn còn đây.',
           )
               : t(
             'Kamu jeda $gap hari. Dari ${a.lm.mem.length} kata, kira-kira $keepPct% masih kamu ingat.',

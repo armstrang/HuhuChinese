@@ -253,7 +253,7 @@ class _TuneState extends State<_Tune> {
           SegPill(
             items: [app.flat.allU, for (var u = 1; u <= units; u++) '$u'.padLeft(2, '0')],
             say: [for (var u = 0; u <= units; u++) unitSay(u)],
-            selected: _unit,
+            selected: _unit.clamp(0, units),
             label: t.tuneFrom,
             wide: true,
             height: 44,

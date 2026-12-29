@@ -72,7 +72,7 @@ String hkKindShort(String k) => switch (k) {
 String _kindHan(String k) => const {'r': '跟', 'x': '跟', 'a': '问', 'p': '看', 'g': '图', 's': '复', 't': '读', 'q': '答'}[k] ?? '说';
 
 /// about how long a mock test takes, in minutes
-int hkMockMin(int lv) => const [0, 15, 17, 21][lv];
+int hkMockMin(int lv) => const [0, 15, 17, 21][lv.clamp(1, 3)];
 
 int hkMockN(int lv) => hkPaper(lv).fold(0, (a, p) => a + p.$2);
 
@@ -190,6 +190,8 @@ int hskkHubMode = 0;
 class _HskkScreenState extends State<HskkScreen> {
   String? _k;
   int _shLv = app.level.clamp(1, 6);
+  bool _loadingGram = false;
+  bool _loadingTalk = false;
 
   @override
   void initState() {
@@ -198,7 +200,7 @@ class _HskkScreenState extends State<HskkScreen> {
     if (app.spkBank == null) {
       app.loadSpk().then((_) {
         if (mounted) setState(() {});
-      });
+      }, onError: (_) {});
     }
   }
 
@@ -336,9 +338,13 @@ class _HskkScreenState extends State<HskkScreen> {
   (Widget, List<Widget>) _shadowMode(BuildContext context) {
     final t = app.t;
     final lv = _shLv;
-    if (app.gram == null) {
+    if (app.gram == null && !_loadingGram) {
+      _loadingGram = true;
       app.ensureGram().then((_) {
+        _loadingGram = false;
         if (mounted) setState(() {});
+      }, onError: (_) {
+        _loadingGram = false;
       });
     }
     final pool = app.sayable(lv);
@@ -368,9 +374,13 @@ class _HskkScreenState extends State<HskkScreen> {
     final t = app.t, f = app.flat;
     final lv = _shLv;
     final bank = app.dailyTalk;
-    if (bank == null) {
+    if (bank == null && !_loadingTalk) {
+      _loadingTalk = true;
       app.ensureDailyTalk().then((_) {
+        _loadingTalk = false;
         if (mounted) setState(() {});
+      }, onError: (_) {
+        _loadingTalk = false;
       });
     }
     final list = bank?.byLevel(lv) ?? const <DailyScenario>[];

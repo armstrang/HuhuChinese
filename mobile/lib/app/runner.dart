@@ -192,7 +192,7 @@ class Runner {
   /// after several misses in a row, a word the learner is sure of comes next: a quick win keeps the run going
   /// (at most four times a run, not in tests). Respects dedicated quiz mode instead of forcing 'm'.
   void _ease(Run r, bool ok) {
-    if (r.exam) return;
+    if (r.exam || r.after != null) return;
     r.recent.add(ok);
     final n = r.recent.length;
     if (n < 6 || r.eased >= 4 || r.i - r.easedAt < 3) return;
@@ -493,7 +493,10 @@ class Runner {
 
   // ---------------------------------------------------------------- questions
   void qPrepare(Item it) {
-    if (it.words != null || it.tones != null || it.parts != null || it.typed) return;
+    if (it.words != null || it.tones != null || it.parts != null || it.typed) {
+      if (it.t0 == 0) it.t0 = nowMs();
+      return;
+    }
     if (it.q == 'u') {
       it.typed = true;
       it.t0 = nowMs();
@@ -837,6 +840,7 @@ class Runner {
     if (items.isEmpty) return;
     reset();
     final o = old.m;
+    lm.mockL = o.L;
     final m = MockRun(Mock(o.L, parts, items, parts.fold(0, (a, p) => a + p.sec), o.skipped, o.short, o.book), redo: true)
       ..started = true
       ..t0 = nowMs();

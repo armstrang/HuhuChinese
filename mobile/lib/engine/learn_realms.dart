@@ -33,12 +33,13 @@ extension LMRealms on LM {
   void setRealm(int r, String src, [Json? extra]) {
     final e = <Object>[r, now(), src];
     if (extra != null && LM._truthy(extra['grade'])) e.add(extra['grade']);
+    final prevR = realm();
     final old = lvInfo?['hist'];
     var hist = [...(old is List ? old : const []), e];
     if (hist.length > 30) hist = hist.sublist(hist.length - 30);
     final x = Map<String, dynamic>.from(extra ?? {});
     x.remove('grade');
-    lvInfo = {
+    final next = <String, dynamic>{
       ...?lvInfo,
       ...x,
       'r': r,
@@ -47,6 +48,9 @@ extension LMRealms on LM {
       'at': now(),
       'hist': hist,
     };
+    if (r > prevR && !x.containsKey('stab')) next.remove('stab');
+    if (!x.containsKey('jp')) next.remove('jp');
+    lvInfo = next;
     ls.set('xc_lvl', lvInfo);
   }
 
@@ -90,6 +94,7 @@ extension LMRealms on LM {
       'gate': num_(o['gate']),
       'gs': LM._truthy(o['gs']) ? 1 : null,
       'stab': num_(o['stab']),
+      'jp': num_(o['jp']),
     };
     info.removeWhere((k, v) => v == null);
     lvInfo = info;
@@ -620,7 +625,9 @@ extension LMRealms on LM {
   String? ptOpen() {
     final t = ptTimes();
     if (t.isEmpty) return realm() == 0 ? (canTest() ? 'first' : 'wait') : null;
-    if (t.length == 1 && now() - t[0] <= 14 * 1440 && lvInfo != null && lvInfo!['src'] == 'test') return 'retake';
+    if (t.length == 1 && now() - t[0] <= 14 * 1440 && lvInfo != null && lvInfo!['src'] == 'test' && lvInfo!['jp'] == null) {
+      return 'retake';
+    }
     return null;
   }
 
@@ -648,10 +655,13 @@ extension LMRealms on LM {
     final r = math.min(6, res.m + 1);
     noteTest();
     if (r <= realm()) return false;
+    final hasPt = lvInfo?['pt'] is List;
     setRealm(r, 'test', {
       'm': res.m,
       'per': res.per,
       'th': [LM.r2(res.mean), LM.r2(math.max(0.15, res.sd))],
+      'jp': now(),
+      if (!hasPt && ptTimes().isEmpty) 'pt': const <num>[],
     });
     return true;
   }

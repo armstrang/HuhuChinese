@@ -1136,7 +1136,11 @@ class _HskChapterPageState extends State<_HskChapterPage> {
       alignment: Alignment.center,
       decoration: BoxDecoration(shape: BoxShape.circle, color: p.sky.pc),
       child: Text(
-        who.isEmpty ? '' : (_easy ? pyOf(who) : who).characters.first.toUpperCase(),
+        () {
+          final label = _easy ? pyOf(who) : who;
+          final src = label.isNotEmpty ? label : who;
+          return src.isEmpty ? '' : src.characters.first.toUpperCase();
+        }(),
         textScaler: TextScaler.noScaling,
         style: F.s(15, family: _easy ? F.ui : F.hz, w: FontWeight.w700, c: p.sky.onPc, h: 1),
       ),

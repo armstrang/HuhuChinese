@@ -37,9 +37,10 @@ const _secHan = {'listen': '听', 'read': '读', 'write': '写'};
   final d = app.dna;
   final t = app.t;
   String nm(String k) => L10.text(t.partN[k]);
+  if (s.parts.isEmpty) return (head: app.dna.headAll, items: const []);
   final parts = [...s.parts]..sort((a, b) => a.score - b.score);
   final weak = parts.first;
-  final pct = s.total / s.max;
+  final pct = s.max > 0 ? s.total / s.max : 0.0;
   final bct = paperBct(r.L);
   final head = weak.score == 100
       ? d.headAll

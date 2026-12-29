@@ -67,6 +67,10 @@ class _DikteState extends State<DikteView> {
         bank = r[1] as DailyBank?;
       });
       _head();
+    }, onError: (_) {
+      if (!mounted) return;
+      setState(() => loading = false);
+      _head();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _head();
@@ -147,7 +151,9 @@ class _DikteState extends State<DikteView> {
   }
 
   void _check() {
-    final line = run![i];
+    final r = run;
+    if (_checked || r == null || i >= r.length) return;
+    final line = r[i];
     if (mode == DkMode.pinyin) {
       if (_typed.text.trim().isEmpty) return;
       _focus.unfocus();
@@ -160,8 +166,11 @@ class _DikteState extends State<DikteView> {
         if (ok) right++;
       });
     } else {
-      final picked = [for (final k in _pick) _shuffled![k]];
-      final pl = dk.answerOrder(line, _pieces!, picked, widget.upTo);
+      final sh = _shuffled;
+      final ps = _pieces;
+      if (sh == null || ps == null) return;
+      final picked = [for (final k in _pick) if (k >= 0 && k < sh.length) sh[k]];
+      final pl = dk.answerOrder(line, ps, picked, widget.upTo);
       final ok = pl.every((x) => x);
       ok ? Hx.ok() : Hx.no();
       setState(() {
@@ -174,11 +183,13 @@ class _DikteState extends State<DikteView> {
   }
 
   void _next() {
+    final r = run;
+    if (!_checked || r == null || i >= r.length) return;
     _saySeq++;
     app.stopSpeaking();
     setState(() => i++);
     _head();
-    if (i >= run!.length) {
+    if (i >= r.length) {
       Hx.win();
       return;
     }

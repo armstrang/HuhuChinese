@@ -9,6 +9,7 @@ import '../../data/bct.dart';
 import '../../data/progress_marks.dart';
 import '../../data/words.dart';
 import '../app.dart';
+import '../bct_engine.dart';
 import '../syllabus.dart';
 
 /// a BCT module's id: ba-01 … bb-08
@@ -17,7 +18,7 @@ final bctLessonId = bctLessonIdFormat;
 bool isBctLesson(String chapterId) => bctLessonId.hasMatch(chapterId);
 
 /// a BCT word as a lesson word (its level is the book's, 101 or 102, so it is never mistaken for an HSK word)
-Word bctLessonWord(BctW w) => Word(l: bctLevel(w.b), n: 0, u: 1, h: w.h, p: w.p, s: const [], z: w.z ?? '', zp: w.zp)
+Word bctLessonWord(BctW w) => Word(l: bctLevel(w.b), n: 0, u: 1, h: w.h, p: w.p, s: BctEngine.splitSyllables(w), z: w.z ?? '', zp: w.zp)
   ..m.addAll(w.t)
   ..t.addAll(w.x ?? const {});
 

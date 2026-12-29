@@ -4,6 +4,8 @@
 /// the close spring into the chip.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
@@ -27,10 +29,11 @@ class Peek {
     if (rb == null || !rb.hasSize) return;
     final from = rb.localToGlobal(Offset.zero) & rb.size;
     final calm = calmOf(context);
+    final ov = Overlay.maybeOf(context, rootOverlay: true);
+    if (ov == null) return;
     final t = _t = SpringValue(0);
     Hx.grab();
     hidden.value = w.id;
-    final ov = Overlay.of(context, rootOverlay: true);
     final th = Th.of(context);
     _e = OverlayEntry(
       builder: (c) => Th(
@@ -59,7 +62,7 @@ class Peek {
       0,
       Spr.close,
       done: () {
-        e.remove();
+        if (e.mounted) e.remove();
         t.dispose();
         if (_e == e) {
           _e = null;
@@ -130,7 +133,7 @@ class _PeekView extends StatelessWidget {
             builder: (c, child) {
               final v = t.value;
               final cx = size.width / 2, cy = size.height * .44;
-              final cardW = size.width - 48;
+              final cardW = math.max(1.0, size.width - 48);
               final s0 = (from.width / cardW).clamp(.05, 1.0);
               final s = lerpD(s0, 1, v);
               final dx = lerpD(from.center.dx, cx, v) - cx, dy = lerpD(from.center.dy, cy, v) - cy;

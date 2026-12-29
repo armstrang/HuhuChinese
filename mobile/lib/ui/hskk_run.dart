@@ -24,6 +24,7 @@ class _HkRunState extends State<HkRunScreen> {
 
   // the clock of the moment (getting ready, speaking); isolated in _leftV so 1s ticks never rebuild the screen
   Timer? _tick;
+  Timer? _playTimer;
   final ValueNotifier<int> _leftV = ValueNotifier(0);
   int total = 0;
   int played = 0;
@@ -58,6 +59,7 @@ class _HkRunState extends State<HkRunScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    _playTimer?.cancel();
     _playSeq++;
     _speakSeq++;
     if (busy) Native.I.listenStop();
@@ -76,8 +78,15 @@ class _HkRunState extends State<HkRunScreen> {
 
   Future<void> _load() async {
     Native.I.keepAwake(true); // a minute to prepare or to speak goes by without a touch
-    final bank = await app.loadSpk();
-    await VoicePack.instance.prepare();
+    SpkBank bank;
+    try {
+      bank = await app.loadSpk();
+      await VoicePack.instance.prepare();
+    } catch (_) {
+      Native.I.keepAwake(false);
+      if (mounted) app.go(app.hkFrom);
+      return;
+    }
     if (!mounted) return;
     final log = app.spkLog;
     if (run.mock && hkTestMock != null) {
@@ -92,6 +101,11 @@ class _HkRunState extends State<HkRunScreen> {
         for (final x in log.take(bank.of(run.lv, k), n, mock: true)) {
           ts.add(HkTask(x));
         }
+      }
+      if (ts.isEmpty) {
+        Native.I.keepAwake(false);
+        app.go(app.hkFrom);
+        return;
       }
       tasks = ts;
       mock = HkMock(run.lv, ts, app.lm.now());
@@ -121,6 +135,7 @@ class _HkRunState extends State<HkRunScreen> {
   // ------------------------------------------------------------ flow
   void _enter() {
     _tick?.cancel();
+    _playTimer?.cancel();
     _playSeq++;
     _speakSeq++;
     _playingTts = false;
@@ -137,7 +152,7 @@ class _HkRunState extends State<HkRunScreen> {
       setState(() => ph = _Ph.listen);
       unawaited(Native.I.audioWake());
       final seq = _playSeq;
-      Future.delayed(const Duration(milliseconds: 700), () {
+      _playTimer = Timer(const Duration(milliseconds: 700), () {
         if (mounted && seq == _playSeq && !_askingLeave && ph == _Ph.listen && played == 0 && !_playingTts) _play();
       });
     } else {
@@ -790,7 +805,8 @@ class _HkRunState extends State<HkRunScreen> {
       ),
       children: [
         ScoreHero(value: avg, max: 100, cut: 60, cutLabel: d.targetAt(60), good: avg >= 60, verdict: avg >= 60 ? d.overTarget : d.underTarget, sub: d.qs(tasks.length)),
-        LaoshiAdvice(head: hkWhy(tasks.reduce((a, b) => b.score < a.score ? b : a)), items: hkAdvice([for (final x in tasks) x], null)),
+        if (tasks.isNotEmpty)
+          LaoshiAdvice(head: hkWhy(tasks.reduce((a, b) => b.score < a.score ? b : a)), items: hkAdvice([for (final x in tasks) x], null)),
         CalmH(d.yourAnswers),
         HkAnswers(tasks),
         _guide(context),

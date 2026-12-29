@@ -26,7 +26,7 @@ import '../../app/syllabus.dart';
 
 int _bits(int x) {
   var n = 0;
-  for (var v = x; v != 0; v >>= 1) {
+  for (var v = x; v != 0; v >>>= 1) {
     n += v & 1;
   }
   return n;

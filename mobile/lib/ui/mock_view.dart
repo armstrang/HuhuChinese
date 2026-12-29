@@ -106,9 +106,10 @@ class _MockResultState extends State<_MockResult> {
     final bct = m.m.book.isNotEmpty;
     final L = m.m.L;
     String nm(String k) => L10.text(t.partN[k]);
+    if (r.parts.isEmpty) return (head: d.headAll, items: const []);
     final parts = [...r.parts]..sort((a, b) => a.score - b.score);
     final weak = parts.first;
-    final pct = r.total / r.max;
+    final pct = r.max > 0 ? r.total / r.max : 0.0;
     final head = weak.score == 100
         ? d.headAll
         : m.redo || bct && r.pass

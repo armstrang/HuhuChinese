@@ -134,6 +134,10 @@ class WordOrbState extends State<WordOrb> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     if (WordOrb.home$ == this) WordOrb.home$ = null;
+    for (final tp in _labelTp.values) {
+      tp.dispose();
+    }
+    _labelTp.clear();
     _ticker.dispose();
     repaint.dispose();
     super.dispose();
@@ -548,6 +552,7 @@ class _OrbPainter extends CustomPainter {
 
   @override
   void paint(Canvas c, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
     size0 = size;
     final cx = size.width / 2, cy = size.height / 2, r = s.radius;
     final m = s.m;
@@ -697,7 +702,7 @@ class _OrbTipState extends State<OrbTip> {
           _wide = wide;
           _sc = sc;
           final mean = app.m1(d);
-          _box = WordTip.sizeOf(context, d.h, d.p, mean, most: math.min(240, wide - 16));
+          _box = WordTip.sizeOf(context, d.h, d.p, mean, most: math.max(40.0, math.min(240.0, wide - 16)));
           _tip = Enter(
             key: ValueKey(d.id),
             ms: MD.fast,

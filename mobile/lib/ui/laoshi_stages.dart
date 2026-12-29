@@ -21,7 +21,7 @@ extension _LaoshiStages on _LaoshiScreenState {
       case 'listen':
         _runAction(LaoshiAction.ear);
       case 'meaning':
-        trainKind(app.lm.baseLevel().clamp(1, 6), 'm');
+        trainKind(app.lm.baseLevel().clamp(1, app.band ? 7 : 6), 'm');
       case 'grammar':
         _runAction(LaoshiAction.grammar);
       case 'active':
@@ -106,7 +106,7 @@ extension _LaoshiStages on _LaoshiScreenState {
           ],
         ),
       ),
-      if (found != null) ...[
+      if (found != null && found.pairs.isNotEmpty) ...[
         CalmH(d.mixedUp),
         Paper(
           padding: EdgeInsets.zero,
@@ -283,7 +283,7 @@ extension _LaoshiStages on _LaoshiScreenState {
     final pick = found != null && found.cause.sound ? by['ear'] : snap.scrolls.where((s) => s.recommended).firstOrNull;
     final why = pick == null
         ? ''
-        : found != null && pick.id == 'ear'
+        : found != null && found.pairs.isNotEmpty && pick.id == 'ear'
         ? cc.tellApart(found.pairs.first.a.h, found.pairs.first.b.h)
         : pick.why;
     List<Widget> group(String title, List<String> ids, (Color, Color) tone) => [

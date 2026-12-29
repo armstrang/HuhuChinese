@@ -498,7 +498,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
       final remMs = it == null ? 0 : math.max(1000, ((it.limit ?? 20) * 1000) - (pausedAt - t0));
       _confirmLeaveTest(context, onDone: (leave) {
         if (leave || !mounted || _ptIt != it || it == null || pick != null) return;
-        t0 += nowMs() - pausedAt;
+        t0 += math.max(0, nowMs() - pausedAt);
         _tm = Timer(Duration(milliseconds: remMs), () {
           if (mounted && _ptIt == it && pick == null) _answer(it, false, r: 'to');
         });
@@ -508,11 +508,14 @@ class _PlacementScreenState extends State<PlacementScreen> {
     return false;
   }
 
+  Timer? _advTm;
+
   @override
   void dispose() {
     if (app.backHook == _onBack) app.backHook = null;
     app.stopSpeaking();
     _tm?.cancel();
+    _advTm?.cancel();
     super.dispose();
   }
 
@@ -540,13 +543,14 @@ class _PlacementScreenState extends State<PlacementScreen> {
     _tm?.cancel();
     final lm = app.lm;
     final res = r ?? (ok ? 'ok' : 'ng');
-    lm.answer(it.d, Ans(LM.logQ(it.q!), res == 'ok', ms: nowMs() - t0, x: x, placement: true));
+    lm.answer(it.d, Ans(LM.logQ(it.q!), res == 'ok', ms: math.max(0, nowMs() - t0), x: x, placement: true));
     lm.ptAnswer(_pt!, it, res);
     it.done = true;
     app.runner.studied();
     setState(() => pick = option ?? (res == 'idk' ? -1 : -2));
-    Timer(const Duration(milliseconds: 160), () {
-      if (!mounted || _ptIt != it) return;
+    _advTm?.cancel();
+    _advTm = Timer(const Duration(milliseconds: 160), () {
+      if (!mounted || _ptIt != it || _pt == null) return;
       _ptIt = null;
       pick = null;
       if (_pt!.items.length >= LM.ptN) {
@@ -562,7 +566,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
     if (it == null || pick != null) return;
     if (i < 0) return _answer(it, false, r: 'idk');
     final ok = i == it.ans && (it.q != 'pm' || it.extra == true);
-    final x = !ok && it.q != 's' && it.q != 'pm' && it.words != null ? it.words![i].id : null;
+    final x = !ok && it.q != 's' && it.q != 'pm' && it.words != null && i < it.words!.length ? it.words![i].id : null;
     _answer(it, ok, x: x, option: i);
   }
 
@@ -580,6 +584,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
 
   void _finish() {
     _tm?.cancel();
+    _advTm?.cancel();
     final lm = app.lm;
     final r = _ptRes = lm.ptResult(_pt!);
     if (_ptJump) {
@@ -597,7 +602,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
     } else {
       app.changed();
     }
-    if (_ptRose) app.toast(app.t.ptDone(app.rn[lm.realm()]));
+    if (_ptRose) app.toast(app.t.ptDone(app.rn[lm.realm().clamp(0, app.rn.length - 1)]));
     if (mounted) setState(() {});
   }
 
@@ -615,7 +620,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
       app.go('home');
       Timer(const Duration(milliseconds: 300), () {
         final c = navKey.currentContext;
-        if (c != null) openGoal(c, false, null, lv);
+        if (c != null && c.mounted) openGoal(c, false, null, lv);
       });
     }
 
@@ -761,7 +766,9 @@ class _PlacementScreenState extends State<PlacementScreen> {
         _ptIt = lm.ptNext(_pt!);
         t0 = nowMs();
         if (_ptIt == null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => _finish());
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _pt != null && _ptRes == null) _finish();
+          });
           return const SizedBox();
         }
       }
@@ -890,7 +897,7 @@ class _TribScreenState extends State<TribScreen> {
       final remMs = it?.limit == null ? 0 : math.max(1000, (it!.limit! * 1000) - (pausedAt - t0));
       _confirmLeaveTest(context, onDone: (leave) {
         if (leave || !mounted || _bt != st || it == null || pick != null || st.i >= st.items.length || st.items[st.i] != it) return;
-        t0 += nowMs() - pausedAt;
+        t0 += math.max(0, nowMs() - pausedAt);
         if (it.limit != null) {
           _btTimer = Timer(Duration(milliseconds: remMs), () {
             if (mounted && _bt == st && st.i < st.items.length && st.items[st.i] == it && pick == null) _pick(-3);
@@ -902,11 +909,14 @@ class _TribScreenState extends State<TribScreen> {
     return false;
   }
 
+  Timer? _advTm;
+
   @override
   void dispose() {
     if (app.backHook == _onBack) app.backHook = null;
     app.stopSpeaking();
     _btTimer?.cancel();
+    _advTm?.cancel();
     _scroll.dispose();
     super.dispose();
   }
@@ -924,16 +934,17 @@ class _TribScreenState extends State<TribScreen> {
     if (it == null || pick != null) return;
     _btTimer?.cancel();
     final lm = app.lm;
-    final ms = nowMs() - t0;
+    final ms = math.max(0, nowMs() - t0);
     final late = it.limit != null && ms > it.limit! * 1000 + 150;
     final r = late || i == -3 ? 'to' : (i == -1 ? 'idk' : (i == -2 || i == it.ans ? 'ok' : 'ng'));
-    final x = r == 'ng' && i >= 0 && it.q != 's' && it.q != 't' && it.words != null ? it.words![i].id : null;
+    final x = r == 'ng' && i >= 0 && it.q != 's' && it.q != 't' && it.words != null && i < it.words!.length ? it.words![i].id : null;
     it.r = r;
     if (r == 'ok') st!.right++;
     lm.answer(it.d, Ans(LM.logQ(it.q!), r == 'ok', ms: ms, x: x, exam: true));
     app.runner.studied();
     setState(() => pick = i);
-    Timer(const Duration(milliseconds: 160), () {
+    _advTm?.cancel();
+    _advTm = Timer(const Duration(milliseconds: 160), () {
       if (!mounted || _bt != st) return;
       st!.i++;
       pick = null;
@@ -948,6 +959,7 @@ class _TribScreenState extends State<TribScreen> {
 
   void _done() {
     _btTimer?.cancel();
+    _advTm?.cancel();
     final lm = app.lm;
     final res = _btRes = lm.btFinish(_bt!);
     if (!res.pass) {
@@ -964,7 +976,7 @@ class _TribScreenState extends State<TribScreen> {
         } else {
           app.changed();
         }
-        app.toast(app.t.btToast(app.rn[res.r]));
+        app.toast(app.t.btToast(app.rn[res.r.clamp(0, app.rn.length - 1)]));
       } else {
         app.changed();
       }
@@ -1001,7 +1013,7 @@ class _TribScreenState extends State<TribScreen> {
       controller: _scroll,
       bottom: BottomAct(label: t.btBegin, onTap: _begin),
       children: [
-        SkySay('${d.qs(n)}\n${d.toRealm(app.rn[mk ? 7 : r + 1])}', sub: d.passRule((LM.cutOf(l) * 100).round())),
+        SkySay('${d.qs(n)}\n${d.toRealm(app.rn[(mk ? 7 : r + 1).clamp(0, app.rn.length - 1)])}', sub: d.passRule((LM.cutOf(l) * 100).round())),
         CalmList([
           for (final s in list)
             CalmRow(
@@ -1059,7 +1071,7 @@ class _TribScreenState extends State<TribScreen> {
       _btTimer?.cancel();
       if (it.limit != null) {
         _btTimer = Timer(Duration(seconds: it.limit!), () {
-          if (mounted && _bt == st && st.items[st.i] == it && pick == null) _pick(-3);
+          if (mounted && _bt == st && st.i < st.items.length && st.items[st.i] == it && pick == null) _pick(-3);
         });
       }
     }

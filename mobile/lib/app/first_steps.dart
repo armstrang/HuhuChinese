@@ -22,7 +22,8 @@ class FirstSteps {
   static bool get small {
     if (!_on || app.bctMode) return false;
     if (app.lm.realm() >= 1 || app.lm.mem.length >= 40) return false;
-    return !SyllabusEngine.progressFor(app, 1).first.mastered;
+    final p1 = SyllabusEngine.progressFor(app, 1);
+    return p1.isEmpty || !p1.first.mastered;
   }
 
   /// the small Home has ended by itself (Chapter 1 done…): say so once
