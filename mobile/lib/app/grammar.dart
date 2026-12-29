@@ -18,6 +18,7 @@ import '../engine/fsrs.dart' as fsrs;
 import '../engine/js.dart';
 import '../engine/learn.dart';
 import 'distinct.dart';
+import 'orders.dart';
 import '../engine/model.dart';
 
 /// categories, in the order the page shows them (v1.6.1: the everyday ones first)
@@ -80,6 +81,8 @@ class GPoint {
   final int l;
   final List<String> keys;
   final List<String> blk; // longer compound words containing a key that should NOT match this point
+  /// strings in which the point's word is something else (主要是 for 要是, 今天天气 for 天天), from the book's `no:` line
+  List<String> no = const [];
   final RegExp? m;
   final Map<String, String> x;
   final List<Word> ex, pool;
@@ -134,6 +137,9 @@ class GPoint {
 
   /// Masks blocking compound words in [z] without splitting any multi-char key of this point.
   String _masked(String z) {
+    for (final w in no) {
+      z = z.replaceAll(w, '□' * w.length);
+    }
     if (blk.isEmpty) return z;
     final units = z.codeUnits;
     final out = List<int>.of(units);
@@ -181,6 +187,13 @@ class GPoint {
   /// Finds the exact standalone `(key, startIndex)` to blank in [z], never blanking inside compounds like 现在/今天/这个.
   (String, int)? keySpanIn(String z) {
     final masked = _masked(z);
+    // the word where the pattern stands: 你觉得我讲得怎么样 = 讲[得], never 觉[得]
+    for (final Match x in m == null ? const <Match>[] : m!.allMatches(masked)) {
+      for (final k in _sortedKeys) {
+        final idx = masked.indexOf(k, x.start);
+        if (idx >= 0 && idx < x.end) return (k, idx);
+      }
+    }
     for (final k in _sortedKeys) {
       final idx = masked.indexOf(k);
       if (idx >= 0) return (k, idx);
@@ -267,6 +280,7 @@ class GBook {
       p.t = (o['t'] as num?)?.toInt() ?? 10;
       p.v = {for (final e in ((o['v'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num).toInt()};
       p.nh = o['nh'] == 1;
+      p.no = ((o['no'] as List?) ?? const []).cast<String>();
       p.eg = [
         for (final e in (o['eg'] as List?) ?? const [])
           GEx('${(e as Map)['z']}', '${e['py']}', _m(e['tr']) ?? const {}, [
@@ -528,7 +542,7 @@ class GPractice {
   }
 }
 
-bool gOrderOk(GItem it, List<String> o) => o.join() == it.right.join();
+bool gOrderOk(GItem it, List<String> o) => Orders.ok(it.right, o);
 
 final _gramFitsCache = Expando<Map<int, Map<String, bool>>>('gramFits');
 

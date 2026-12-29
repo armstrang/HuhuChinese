@@ -52,6 +52,7 @@ n: liándòngjù 2 | Dengan cara apa: 坐飞机去, 用筷子吃 | By what means
 fs: 主语 + 用/坐/骑 + 东西 + 动词
 k: 坐|用|骑|开
 m: (坐|用|骑|开).{1,4}(去|来|写|做|回)
+no: 用完
 id: Kata kerja pertama = cara, kedua = tindakan: 坐飞机去, 用筷子吃饭.
 en: The first verb is the way, the second the action: 坐飞机去, 用筷子吃饭.
 th: กริยาแรกคือวิธี ตัวที่สองคือการกระทำ 坐飞机去 用筷子吃饭
@@ -108,6 +109,7 @@ i: 3-044
 n: zhǔwèi duǎnyǔ zuò bīnyǔ | "Aku rasa …", "aku harap …": kalimat jadi objek | "I think …", "I hope …": a clause as object | "ฉันคิดว่า …" "ฉันหวังว่า …" | "Tôi thấy …", "tôi mong …"
 fs: 觉得/希望/知道 + 句子
 k: 觉得|希望|知道|喜欢|认为|发现
+m: 觉得|希望|认为|发现|知道[^，。]{0,6}(谁|什么|怎么|哪|几|多少|答案)|喜欢(吃|喝|看|玩|听|穿|打|去|跳|踢|上|一个人|在)
 id: Satu kalimat utuh bisa jadi objek: 我觉得他很好, 我希望你来.
 en: A whole clause can be the object: 我觉得他很好, 我希望你来.
 th: ประโยคทั้งประโยคเป็นกรรมได้ 我觉得他很好 我希望你来
@@ -126,7 +128,7 @@ i: 3-078
 n: yòng yíwèn yǔdiào biǎoshì yíwèn | Bertanya dengan nada naik | Asking with a rising tone | ถามด้วยเสียงสูงขึ้น | Hỏi bằng ngữ điệu lên
 fs: 陈述句 + ？
 k:
-m: [^吗吧呢][？?]$
+m: ^(?!.*(谁|什么|哪|几|多少|怎么|怎样|多久|多长|多大|还是|吗|呢|吧|是不是|有没有|行不行|好不好|能不能|要不要|是否)).*[？?]$
 id: Kalimat biasa dengan nada naik juga bisa bertanya: 你不去？
 en: A plain sentence with rising tone can ask too: 你不去？
 th: ประโยคธรรมดาที่ขึ้นเสียงสูงก็เป็นคำถามได้ 你不去？
@@ -158,7 +160,7 @@ e: @s [1 他] [2 被] [3 选] [4 为 班长{ketua kelas|class monitor|หัว�
 e: @w [1 会议] [2 被] [3 推迟{tunda|postpone|เลื่อน|hoãn}] [4 到 下 周] 了 。 | Huìyì bèi tuīchí dào xià zhōu le. | Rapatnya diundur ke minggu depan. | The meeting has been put off until next week. | การประชุมถูกเลื่อนไปสัปดาห์หน้า | Cuộc họp bị hoãn sang tuần sau.
 e: @w [1 文件{berkas|document|เอกสาร|tài liệu}] [2 被] [3 带] [4 走 了] 。 | Wénjiàn bèi dài zǒu le. | Berkas itu sudah dibawa pergi. | The document has been taken away. | เอกสารถูกเอาไปแล้ว | Tài liệu đã bị mang đi rồi.
 e: @w [1 会议室{ruang rapat|meeting room|ห้องประชุม|phòng họp}] [2 被] [3 订{pesan|book|จอง|đặt}] [4 完 了] 。 | Huìyìshì bèi dìng wán le. | Ruang rapat sudah habis dipesan. | The meeting room has been fully booked. | ห้องประชุมถูกจองเต็มแล้ว | Phòng họp đã bị đặt hết.
-e: @w [1 这 个 价格{harga|price|ราคา|giá}] [2 被] [3 改{ubah|change|เปลี่ยน|đổi} 成 了] [4 八 百 块] 。 | Zhè ge jiàgé bèi gǎi chéng le bā bǎi kuài. | Harga ini sudah diubah menjadi delapan ratus yuan. | This price has been changed to eight hundred yuan. | ราคานี้ถูกเปลี่ยนเป็นแปดร้อยหยวน | Giá này đã được đổi thành tám trăm đồng.
+e: @w [1 这 个 价格{harga|price|ราคา|giá}] [2 被] [3 改{ubah|change|เปลี่ยน|đổi} 成 了] [4 八 百 块] 。 | Zhè ge jiàgé bèi gǎi chéng le bā bǎi kuài. | Harga ini sudah diubah menjadi delapan ratus yuan. | This price has been changed to eight hundred yuan. | ราคานี้ถูกเปลี่ยนเป็นแปดร้อยหยวน | Giá này đã được đổi thành tám trăm tệ.
 
 = S | 在……上/下/中 | 在 + 名词 + 上/下/中
 t: 7
@@ -168,7 +170,7 @@ i: 4-033
 n: zài……shàng / xià / zhōng | "Dalam …", "dengan bantuan …": 在……上/下/中 | "In …", "with the help of …": 在……上/下/中 | "ใน …" "ด้วยความช่วยเหลือ …" | "Trong …", "dưới sự giúp đỡ …"
 fs: 在 + 名词 + 上/下/中
 k: 在
-m: 在.{1,8}(上|下|中)[，]|在[^，。？！\s]{2,8}(上|中)(?![班课学网午来去车楼边])
+m: 在(?!上|研究|看|北京|我们中|比赛中获)[^，。？！\s]{1,8}((上|下)(?![班课学网午来去车楼边])|中(?![国间文学心午餐]))
 id: 在…上/下/中 secara abstrak: 在工作上 (dalam pekerjaan), 在老师的帮助下 (dengan bantuan guru).
 en: Abstract 在…上/下/中: 在工作上 (at work), 在老师的帮助下 (with the teacher's help).
 th: 在…上/下/中 แบบนามธรรม 在工作上 (ในงาน) 在老师的帮助下 (ด้วยความช่วยเหลือของครู)
@@ -215,7 +217,7 @@ vi: Thứ tự định ngữ: của ai → này/kia + số lượng → tính ch
 ex: 我的那两本新书在哪儿？ | Wǒ de nà liǎng běn xīn shū zài nǎr? | Di mana dua buku baruku itu? | Where are those two new books of mine? | หนังสือใหม่สองเล่มนั้นของฉันอยู่ไหน | Hai quyển sách mới đó của tôi đâu rồi?
 e: @d [1 我 的] [2 那] [3 两 件] [4 新] [5 衣服] 呢 ？ | Wǒ de nà liǎng jiàn xīn yīfu ne? | Dua baju baru saya itu mana? | Where are those two new tops of mine? | เสื้อใหม่สองตัวนั้นของฉันล่ะ | Hai cái áo mới đó của tôi đâu rồi?
 e: @d [1 他 的] [2 这] [3 一 辆] [4 旧] [5 自行车] 还 能 骑 。 | Tā de zhè yí liàng jiù zìxíngchē hái néng qí. | Sepeda lamanya yang satu ini masih bisa dipakai. | This old bike of his can still be ridden. | จักรยานเก่าคันนี้ของเขายังขี่ได้ | Chiếc xe đạp cũ này của anh ấy vẫn còn đi được.
-e: @d [1 妈妈 的] [2 那] [3 几 本] [4 老] [5 照片 本] 在 哪儿 ？ | Māma de nà jǐ běn lǎo zhàopiàn běn zài nǎr? | Beberapa album foto lama ibu itu di mana? | Where are Mum's few old photo albums? | อัลบั้มรูปเก่าหลายเล่มนั้นของแม่อยู่ไหน | Mấy cuốn album ảnh cũ đó của mẹ ở đâu?
+e: @d [1 妈妈 的] [2 那] [3 几 本] [4 老] [5 相册{album foto|photo albums|อัลบั้มรูป|album ảnh}] 在 哪儿 ？ | Māma de nà jǐ běn lǎo xiàngcè zài nǎr? | Beberapa album foto lama ibu itu di mana? | Where are Mum's few old photo albums? | อัลบั้มรูปเก่าหลายเล่มนั้นของแม่อยู่ไหน | Mấy cuốn album ảnh cũ đó của mẹ ở đâu?
 e: @s [1 老师 的] [2 这] [3 几 个] [4 重要] [5 问题] ， 你 都 会 回答 吗 ？ | Lǎoshī de zhè jǐ ge zhòngyào wèntí, nǐ dōu huì huídá ma? | Beberapa pertanyaan penting dari guru ini, bisa kamu jawab semua? | Can you answer all these important questions from the teacher? | คำถามสำคัญหลายข้อนี้ของครู เธอตอบได้หมดไหม | Mấy câu hỏi quan trọng này của thầy, bạn đều trả lời được chứ?
 e: @w [1 我们 公司 的] [2 这] [3 两 种] [4 新] [5 产品{produk|product|สินค้า|sản phẩm}] 很 受 欢迎 。 | Wǒmen gōngsī de zhè liǎng zhǒng xīn chǎnpǐn hěn shòu huānyíng. | Dua produk baru perusahaan kami ini sangat diminati. | These two new products of ours are very popular. | ผลิตภัณฑ์ใหม่สองแบบนี้ของบริษัทเราได้รับความนิยมมาก | Hai sản phẩm mới này của công ty chúng tôi rất được ưa chuộng.
 
@@ -269,6 +271,7 @@ n: cúnxiànjù 2 | Muncul dan hilang: tempat + datang/pergi + orang | Appearing
 fs: 地方 + 动词 + 了 + 人/东西
 k:
 m: (来了|走了|跑了|搬来了|出现了)[一两三几]
+no: 走了一天
 id: Tempat + muncul/hilang + orang/benda: 前面来了一辆车, 家里跑了一只猫.
 en: Place + appear/leave + someone: 前面来了一辆车, 家里跑了一只猫.
 th: สถานที่ + ปรากฏหรือหายไป + คนหรือสิ่งของ 前面来了一辆车 家里跑了一只猫
@@ -370,6 +373,7 @@ n: ……le……(jiù) | Selesai satu, lalu yang lain: 了……就 | One done,
 fs: 动词1 + 了 + 宾语 + 就 + 动词2
 k:
 m: [^\s]了.{1,6}就
+no: 确认了|用了
 id: Satu tindakan selesai, lalu yang lain menyusul: 下了课就回家.
 en: One action done, the next follows: 下了课就回家.
 th: ทำสิ่งหนึ่งเสร็จ แล้วอีกสิ่งตามมา 下了课就回家
@@ -411,6 +415,7 @@ i: 1-011
 n: shíjiān fùcí | Kapan: sekarang, segera, dulu | When: now, right away, first | เมื่อไร: ตอนนี้ ทันที ก่อน | Khi nào: bây giờ, ngay, trước
 fs: 现在/马上/先/正在/再 + 动词
 k: 马上|正在|现在|先|再
+no: 出现在
 id: Kata keterangan waktu berdiri sebelum kata kerja: 我马上来.
 en: Time adverbs go before the verb: 我马上来.
 th: คำบอกเวลาวางหน้ากริยา 我马上来
@@ -522,7 +527,7 @@ th: 向 + คน คือต่อ 向老师问好
 vi: 向 + người là hướng tới: 向老师问好.
 e: @d 我 想 [1 向] [2 你] [3 借] 点儿 钱 。 | Wǒ xiǎng xiàng nǐ jiè diǎnr qián. | Saya ingin meminjam sedikit uang darimu. | I'd like to borrow a bit of money from you. | ฉันอยากขอยืมเงินเธอหน่อย | Tôi muốn mượn bạn ít tiền.
 e: @d 他 [1 向] [2 大家] [3 介绍] 了 他 的 女朋友 。 | Tā xiàng dàjiā jièshào le tā de nǚpéngyou. | Dia memperkenalkan pacarnya kepada semua orang. | He introduced his girlfriend to everyone. | เขาแนะนำแฟนของเขาให้ทุกคนรู้จัก | Anh ấy giới thiệu bạn gái với mọi người.
-e: @d 有 问题 可以 [1 向] [2 服务员{petugas|staff|พนักงาน|nhân viên phục vụ}] [3 问] 。 | Yǒu wèntí kěyǐ xiàng fúwùyuán wèn. | Kalau ada masalah, bisa tanya ke petugas. | If you have a question, ask the staff. | มีปัญหาถามพนักงานได้ | Có vấn đề gì có thể hỏi nhân viên phục vụ.
+e: @d 他 [1 向] [2 服务员{petugas|staff|พนักงาน|nhân viên phục vụ}] [3 要 了] 一 杯 水 。 | Tā xiàng fúwùyuán yào le yì bēi shuǐ. | Dia meminta segelas air kepada pelayan. | He asked the waiter for a glass of water. | เขาขอน้ำหนึ่งแก้วจากพนักงาน | Anh ấy xin nhân viên phục vụ một cốc nước.
 e: @s 有 不 懂 的 ， 要 [1 向] [2 老师] [3 请教{minta petunjuk|ask for advice|ขอคำแนะนำ|thỉnh giáo}] 。 | Yǒu bù dǒng de, yào xiàng lǎoshī qǐngjiào. | Kalau ada yang tidak paham, mintalah petunjuk dari guru. | If there's anything you don't get, ask the teacher. | มีอะไรไม่เข้าใจต้องขอคำแนะนำจากครู | Có gì không hiểu thì phải hỏi thầy.
 e: @w 我 已经 [1 向] [2 经理] [3 汇报{melapor|reported|รายงาน|báo cáo}] 了 。 | Wǒ yǐjīng xiàng jīnglǐ huìbào le. | Saya sudah melapor kepada manajer. | I've already reported to the manager. | ผมรายงานผู้จัดการแล้ว | Tôi đã báo cáo với giám đốc rồi.
 e: @w 他 [1 向] [2 客人] [3 介绍 了 公司] 。 | Tā xiàng kèrén jièshào le gōngsī. | Dia memperkenalkan perusahaan kepada tamu. | He introduced the company to the guests. | เขาแนะนำบริษัทให้แขกฟัง | Anh ấy đã giới thiệu công ty với khách.
@@ -536,6 +541,7 @@ i: 3-026
 n: jiècí "wèile" | Untuk tujuan: 为了 | For the purpose of: 为了 | เพื่อ: 为了 | Để: 为了
 fs: 为了 + 目的
 k: 为了
+no: 成为了
 id: 为了 = untuk (tujuan): 为了健康，他每天跑步.
 en: 为了 is in order to: 为了健康，他每天跑步.
 th: 为了 คือเพื่อ (จุดประสงค์) 为了健康，他每天跑步
@@ -578,6 +584,7 @@ i: 2-028
 n: jiècí "wèi" | Untuk, demi: 为 | For the sake of: 为 | เพื่อ: 为 | Vì, cho: 为
 fs: 为 + 人/事 + 动词
 k: 为
+no: 他为班长|成为|作为|为主|为准
 id: 为 = untuk, demi: 为你高兴 = senang untukmu.
 en: 为 is for someone or something: 为你高兴 is happy for you.
 th: 为 คือเพื่อ 为你高兴 คือดีใจด้วย
@@ -719,6 +726,7 @@ n: dòngbīnshì líhécí | Kata kerja yang disisipi: 帮个忙, 生他的气 |
 fs: 动词 + 了/过/个/人的 + 宾语
 w: Orangnya masuk di tengah: 帮他的忙, bukan 帮忙他. | The person goes in the middle: 帮他的忙, not 帮忙他. | คนอยู่ตรงกลาง: 帮他的忙 ไม่ใช่ 帮忙他 | Người chen vào giữa: 帮他的忙, không nói 帮忙他.
 k: 帮忙|结婚|生气|洗澡|请假|毕业|聊天|散步|放假
+no: 毕业生|毕业典礼
 id: Kata kerja + objek yang bisa disisipi: 帮个忙, 生他的气. Jangan 帮忙他, tapi 帮他的忙.
 en: Verb-object words that open up: 帮个忙, 生他的气. Not 帮忙他 but 帮他的忙.
 th: กริยา-กรรมที่แทรกคำได้ 帮个忙 生他的气 ไม่พูด 帮忙他 แต่ 帮他的忙
@@ -879,6 +887,7 @@ i: 3-011
 n: liàngcí chóngdié | Setiap: 天天, 个个, 人人 | Every one: 天天, 个个, 人人 | ทุก: 天天 个个 人人 | Mỗi: 天天, 个个, 人人
 fs: 量词 + 量词{(setiap)|(every)|(ทุก)|(mỗi)}
 k: 个个|天天|人人|家家|件件|次次|年年
+no: 今天天|明天天|昨天天
 id: Kata ukur diulang = setiap: 天天 = setiap hari, 个个 = semuanya.
 en: A doubled measure word is every: 天天 is every day, 个个 is each one.
 th: ลักษณนามซ้ำคือทุก 天天 คือทุกวัน 个个 คือทุกคน
@@ -938,7 +947,7 @@ i: 3-034
 n: bù A bù B | Pas, tidak terlalu …: 不大不小 | Just right: 不大不小 | พอดี: 不大不小 | Vừa phải: 不大不小
 fs: 不 + A + 不 + B
 k:
-m: 不.不.
+m: 不(?!得)[^\s，。]不[^\s，。]
 id: 不A不B = tidak terlalu A, tidak terlalu B (pas): 不大不小, 不冷不热.
 en: 不A不B is neither too A nor too B (just right): 不大不小, 不冷不热.
 th: 不A不B คือไม่A ไม่B (พอดี) 不大不小 不冷不热
@@ -1055,7 +1064,7 @@ i: 3-042
 n: yuè……yuè | "Makin …, makin …": 越……越 | "The more …, the more …": 越……越 | "ยิ่ง … ยิ่ง …": 越……越 | "Càng … càng …": 越……越
 fs: 越 + A + 越 + B
 k: 越
-m: 越.{1,6}越
+m: 越(?!来越).{1,6}越
 id: 越A越B = makin A makin B: 越说越快.
 en: 越A越B is the more A, the more B: 越说越快.
 th: 越A越B คือยิ่งA ยิ่งB 越说越快
@@ -1097,7 +1106,7 @@ i: 3-048
 n: kěnéng bǔyǔ 1 | Sanggup atau tidak: 看得懂, 吃不了 | Can or can't manage: 看得懂, 吃不了 | ทำได้หรือไม่ได้: 看得懂 吃不了 | Làm nổi hay không: 看得懂, 吃不了
 fs: 动词 + 得/不 + 结果
 k:
-m: [^\s](得|不)(懂|见|完|了|到|动|开|起|下|清楚|出来|进去|回来)
+m: [看听买找打吃做走回进出睡坐搬拿修学用洗想说写去来受答喝赶放装跑](得|不)(懂|见|完|了|到|动|开|起|下|着|清楚|出来|进去|回来)
 id: Bisa atau tidak bisa mencapai hasil: 听得懂 = bisa paham, 吃不了 = tidak sanggup habiskan.
 en: Can or can't reach the result: 听得懂 is can understand, 吃不了 is can't finish.
 th: ทำได้หรือไม่ได้ถึงผล 听得懂 คือฟังเข้าใจ 吃不了 คือกินไม่หมด
@@ -1118,16 +1127,16 @@ v: h2 3
 i: 3-050
 n: shùliàng bǔyǔ 3 | Kali dan objek: 见过他一次, 去过一次北京 | Times and object: 见过他一次, 去过一次北京 | จำนวนครั้งกับกรรม | Số lần và tân ngữ
 fs: 动词 + 了/过 + 宾语 + 次数
-w: Orang sebelum hitungan, tempat atau benda sesudahnya. | A person comes before the count, a place or thing after. | คนอยู่ก่อนจำนวนครั้ง สถานที่หรือสิ่งของอยู่หลัง | Người đứng trước số lần, nơi chốn hoặc vật đứng sau.
+w: Orang sebelum hitungan, benda sesudahnya. Nama tempat boleh di dua posisi: 去过北京两次, 去过两次北京. | A person comes before the count, a thing after. A place name can go either way: 去过北京两次, 去过两次北京. | คนอยู่ก่อนจำนวนครั้ง สิ่งของอยู่หลัง ชื่อสถานที่อยู่ได้ทั้งสองที่ 去过北京两次 去过两次北京 | Người đứng trước số lần, vật đứng sau. Tên địa điểm đứng chỗ nào cũng được: 去过北京两次, 去过两次北京.
 k: 次|遍|下
-m: [^\s](了|过).{0,3}[一两三](次|遍|下)
+m: [^\s经](了|过)(?!来)[^，。]{0,3}[一两三](次|遍|下)
 id: Objek orang sebelum hitungan, objek benda sesudahnya: 见过他一次, 去过一次北京.
 en: A person object goes before the count, a thing after it: 见过他一次, 去过一次北京.
 th: กรรมที่เป็นคนอยู่หน้าจำนวนครั้ง สิ่งของอยู่หลัง 见过他一次 去过一次北京
 vi: Tân ngữ chỉ người đứng trước số lần, chỉ vật đứng sau: 见过他一次, 去过一次北京.
 e: @d 我 [1 去] [2 过] [3 北京] [4 两 次] 。 | Wǒ qù guo Běijīng liǎng cì. | Saya sudah dua kali ke Beijing. | I've been to Beijing twice. | ฉันเคยไปปักกิ่งสองครั้ง | Tôi đã đến Bắc Kinh hai lần.
 e: @d 我 [1 见] [2 过] [3 他] [4 一 次] 。 | Wǒ jiàn guo tā yí cì. | Saya pernah bertemu dia sekali. | I've met him once. | ฉันเคยเจอเขาครั้งหนึ่ง | Tôi đã gặp anh ấy một lần.
-e: @d 我 [1 给] [2 了] [3 妈妈{ibu|mum|แม่|mẹ}] 电话 [4 三 次] ， 她 都 没 接 。 | Wǒ gěi le māma diànhuà sān cì, tā dōu méi jiē. | Saya menelepon ibu tiga kali, dia tidak mengangkat. | I called Mum three times and she never picked up. | ฉันโทรหาแม่สามครั้ง แม่ไม่รับเลย | Tôi gọi cho mẹ ba lần, mẹ đều không nghe.
+e: @d 我 [1 叫] [2 了] [3 弟弟] [4 三 次] ， 他 都 没 听见 。 | Wǒ jiào le dìdi sān cì, tā dōu méi tīngjiàn. | Saya memanggil adik tiga kali, dia tidak dengar juga. | I called my little brother three times, and he still didn't hear me. | ฉันเรียกน้องชายสามครั้ง เขาก็ไม่ได้ยิน | Tôi gọi em trai ba lần mà nó đều không nghe thấy.
 e: @s 我 [1 问] [2 了] [3 老师] [4 好 几 次] 。 | Wǒ wèn le lǎoshī hǎojǐ cì. | Saya sudah bertanya kepada guru beberapa kali. | I've asked the teacher several times. | ฉันถามครูหลายครั้งแล้ว | Tôi đã hỏi thầy giáo mấy lần rồi.
 e: @w 我 [1 打] [2 过] [3 您] 电话 [4 两 次] ， 都 没 打通{tersambung|get through|ติดต่อได้|gọi được} 。 | Wǒ dǎ guo nín diànhuà liǎng cì, dōu méi dǎtōng. | Saya sudah dua kali menelepon Anda, tapi tidak tersambung. | I called you twice but couldn't get through. | ผมโทรหาคุณสองครั้ง แต่ติดต่อไม่ได้ | Tôi đã gọi cho anh hai lần nhưng đều không được.
 
@@ -1159,6 +1168,7 @@ i: 4-037
 n: qūxiàng bǔyǔ 3 | Arah sebagai kiasan: teringat, menangkap, jatuh cinta | Directions as figures: recall, notice, fall for | ทิศทางเชิงเปรียบ: นึกออก มองออก หลงรัก | Hướng theo nghĩa bóng: nhớ ra, nhận ra, yêu
 fs: 动词 + 起/出/上/下{(teringat / muncul / mulai / tersimpan)|(up / out / on / down)|(ขึ้น / ออก / ติด / ไว้)|(ra / ra / lên / lại)}
 k: 想起|看出|爱上|留下|记下|想出|说出|写下
+no: 想出国|想起床|留下来吃
 id: Arah dipakai secara kiasan: 想起 (teringat), 看出 (bisa melihat/menangkap), 爱上 (jatuh cinta pada).
 en: Directions used figuratively: 想起 (recall), 看出 (make out), 爱上 (fall for).
 th: ทิศทางใช้เชิงเปรียบ 想起 (นึกขึ้นได้) 看出 (ดูออก) 爱上 (ตกหลุมรัก)
@@ -1195,7 +1205,7 @@ i: 3-077
 n: yòng "shì" qiángdiào | "Memang …": 是 yang ditekan | "It really is …": stressed 是 | "… จริง ๆ": 是 เน้น | "Đúng là …": 是 nhấn mạnh
 fs: 主语 + 是{memang|really|จริง ๆ|đúng là} + 形容词/动词
 k: 是
-m: 是(很|真|不|有)
+m: 是(很|挺|不(?!是)|有(?!的)|真(?!的|正))
 id: 是 yang ditekankan berarti memang benar: 他是很聪明.
 en: A stressed 是 means it really is so: 他是很聪明.
 th: 是 ที่เน้นเสียงคือจริง ๆ 他是很聪明
@@ -1458,6 +1468,7 @@ i: 2-067
 n: tiáojiàn fùjù: zhǐyào……jiù | "Asal …, pasti …": 只要……就 | "As long as …, …": 只要……就 | "ขอเพียง … ก็ …": 只要……就 | "Chỉ cần … là …": 只要……就
 fs: 只要 + 条件 ， 就 + 结果
 k: 只要
+m: 只要[^，。]{1,10}，
 id: 只要…就… = asal…pasti…: 只要你努力，就能学好.
 en: 只要…就… is as long as…: 只要你努力，就能学好.
 th: 只要…就… คือขอเพียง…ก็… 只要你努力，就能学好
@@ -1479,6 +1490,7 @@ i: 2-066
 n: jiǎshè fùjù | "Kalau …, maka …": 如果……就 | "If …, then …": 如果……就 | "ถ้า … ก็ …": 如果……就 | "Nếu … thì …": 如果……就
 fs: 如果 + A ， 就 + B
 k: 如果|要是
+no: 主要是
 id: 如果…就… = jika…maka…: 如果明天下雨，我就不去了.
 en: 如果…就… is if… then…: 如果明天下雨，我就不去了.
 th: 如果…就… คือถ้า…ก็… 如果明天下雨，我就不去了

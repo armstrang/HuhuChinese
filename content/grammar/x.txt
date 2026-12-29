@@ -231,7 +231,7 @@ id: Dipakai di surat, pengumuman, dan email: kalau ada hal itu, silakan lakukan 
 en: Used in letters, notices and emails: if there's this, please do that.
 th: ใช้ในจดหมาย ประกาศ และอีเมล: หากมีสิ่งนี้ กรุณาทำสิ่งนั้น
 vi: Dùng trong thư, thông báo, email: nếu có điều này, xin hãy làm điều kia.
-e: @d [1 如有] [2 不 舒服] ， [3 请] [4 告诉 我] 。 | Rú yǒu bù shūfu, qǐng gàosu wǒ. | Jika ada yang tidak nyaman, tolong beri tahu saya. | If you feel unwell, please tell me. | หากรู้สึกไม่สบาย กรุณาบอกฉัน | Nếu thấy không khoẻ, xin hãy nói với tôi.
+e: @d [1 如有] [2 不适] ， [3 请] [4 告诉 我] 。 | Rú yǒu búshì, qǐng gàosu wǒ. | Jika merasa kurang enak badan, tolong beri tahu saya. | If you feel unwell, please tell me. | หากรู้สึกไม่สบาย กรุณาบอกฉัน | Nếu thấy không khoẻ, xin hãy nói với tôi.
 e: @d [1 如有] [2 需要] ， [3 请] [4 随时 打 电话] 。 | Rú yǒu xūyào, qǐng suíshí dǎ diànhuà. | Jika Anda butuh sesuatu, silakan telepon kapan saja. | If you need anything, please call anytime. | หากต้องการอะไร กรุณาโทรมาได้ตลอด | Nếu cần gì, xin cứ gọi điện bất cứ lúc nào.
 e: @s [1 如有] [2 疑问] ， [3 请] [4 向 老师 提问] 。 | Rú yǒu yíwèn, qǐng xiàng lǎoshī tíwèn. | Jika ada pertanyaan, silakan bertanya kepada guru. | If you have any questions, please ask the teacher. | หากมีข้อสงสัย กรุณาถามอาจารย์ | Nếu có thắc mắc, xin hãy hỏi thầy cô.
 e: @w [1 如有] [2 疑问] ， [3 请] [4 随时 与 我们 联系] 。 | Rú yǒu yíwèn, qǐng suíshí yǔ wǒmen liánxì. | Jika ada pertanyaan, silakan hubungi kami kapan saja. | If you have any questions, please contact us at any time. | หากมีข้อสงสัย กรุณาติดต่อเราได้ตลอดเวลา | Nếu có thắc mắc, xin cứ liên hệ với chúng tôi bất cứ lúc nào.
@@ -290,6 +290,7 @@ i: x-015
 n: yǔyǐ / jiāyǐ | "Memberi / melakukan …": 予以 / 加以 | "To give / to carry out …": 予以 / 加以 | "ให้ / ดำเนินการ …": 予以 / 加以 | "Dành cho / tiến hành …": 予以 / 加以
 fs: 主语 + 予以/加以 + 动词
 k: 予以|加以
+no: 增加以
 id: Bentuk tulis resmi: kata kerja dua suku kata sesudahnya menjadi tindakan resmi.
 en: Formal writing: the two-syllable verb after it becomes an official action.
 th: ภาษาเขียนทางการ: คำกริยาสองพยางค์ข้างหลังกลายเป็นการกระทำทางการ
@@ -299,9 +300,9 @@ e: @d [1 我们] 会 对 他 的 意见 [2 予以] [3 考虑] 。 | Wǒmen huì 
 e: @s [1 老师] 对 我们 的 作业 [2 加以] [3 指导] 。 | Lǎoshī duì wǒmen de zuòyè jiāyǐ zhǐdǎo. | Guru membimbing pekerjaan rumah kami. | The teacher guides us on our homework. | อาจารย์แนะนำการบ้านของพวกเรา | Thầy cô hướng dẫn bài tập của chúng tôi.
 e: @w [1 公司] 对 您 的 申请 [2 予以] [3 批准] 。 | Gōngsī duì nín de shēnqǐng yǔyǐ pīzhǔn. | Perusahaan menyetujui permohonan Anda. | The company has approved your application. | บริษัทอนุมัติคำขอของท่านแล้ว | Công ty đã phê duyệt đơn đề nghị của ông/bà.
 e: @w [1 我们] 会 对 这 个 问题 [2 加以] [3 重视] ， 请 您 放心 。 | Wǒmen huì duì zhè ge wèntí jiāyǐ zhòngshì, qǐng nín fàngxīn. | Kami akan memberi perhatian pada masalah ini, mohon tenang. | We will take this issue seriously; please rest assured. | เราจะให้ความสำคัญกับปัญหานี้ ขอให้ท่านวางใจ | Chúng tôi sẽ coi trọng vấn đề này, xin ông/bà yên tâm.
-e: @w [1 我们] [2 予以] [3 考虑] 。 | Wǒmen yǔyǐ kǎolǜ. | Kami akan mempertimbangkannya. | We will give it consideration. | พวกเราจะพิจารณา | Chúng tôi sẽ xem xét.
-e: @w [1 公司] [2 加以] [3 说明] 。 | Gōngsī jiāyǐ shuōmíng. | Perusahaan akan memberi penjelasan. | The company will provide an explanation. | บริษัทจะชี้แจง | Công ty sẽ giải thích.
-e: @w [1 这 个 问题] [2 予以] [3 解决] 。 | Zhè ge wèntí yǔyǐ jiějué. | Masalah ini akan diselesaikan. | This problem will be resolved. | ปัญหานี้จะได้รับการแก้ไข | Vấn đề này sẽ được giải quyết.
+e: @w 对 您 的 要求 ， [1 我们] 会 [2 予以] [3 考虑] 。 | Duì nín de yāoqiú, wǒmen huì yǔyǐ kǎolǜ. | Permintaan Anda akan kami pertimbangkan. | We will give your request due consideration. | เราจะพิจารณาคำขอของท่าน | Chúng tôi sẽ xem xét yêu cầu của ông/bà.
+e: @w [1 公司] 会 对 这 件 事 [2 加以] [3 说明] 。 | Gōngsī huì duì zhè jiàn shì jiāyǐ shuōmíng. | Perusahaan akan memberi penjelasan tentang hal ini. | The company will explain this matter. | บริษัทจะชี้แจงเรื่องนี้ | Công ty sẽ giải thích về việc này.
+e: @w [1 这 个 问题] 会 很 快 [2 予以] [3 解决] 。 | Zhè ge wèntí huì hěn kuài yǔyǐ jiějué. | Masalah ini akan segera diselesaikan. | This problem will soon be resolved. | ปัญหานี้จะได้รับการแก้ไขในไม่ช้า | Vấn đề này sẽ sớm được giải quyết.
 
 = S | 敬请…… | 敬请 + 动作
 t: 1
@@ -332,6 +333,7 @@ i: x-017
 n: yǔ……yǒuguān | "Berkaitan dengan …": 与……有关 | "Related to …": 与……有关 | "เกี่ยวข้องกับ …": 与……有关 | "Liên quan đến …": 与……有关
 fs: A + 与/和 + B + 有关
 k: 有关
+m: (与|和|跟).{1,10}有关
 id: Menyatakan dua hal saling berhubungan.
 en: Says two things are connected.
 th: บอกว่าสองสิ่งเกี่ยวข้องกัน

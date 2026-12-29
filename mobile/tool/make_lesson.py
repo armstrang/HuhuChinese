@@ -134,12 +134,15 @@ def parse_block(cid, lines, problems):
                 problems.append('%s: no accepted answer' % where)
             b.setdefault('make', []).append({'tr': dict(zip(LANGS, parts[:4])), 'ok': ok})
         elif key == 'trap':
-            if len(parts) != 7 or parts[0] not in TRAP_KINDS:
-                problems.append('%s: needs kind | wrong | right | id | en | th | vi (kind: %s)' % (
+            # the last four = the situation asked, for a trap whose other sentence is good Chinese somewhere else
+            if len(parts) not in (7, 11) or parts[0] not in TRAP_KINDS or not all(parts):
+                problems.append('%s: needs kind | wrong | right | id | en | th | vi, then maybe the situation '
+                                'id | en | th | vi (kind: %s)' % (
                     where, ' '.join(sorted(TRAP_KINDS))))
                 continue
             b.setdefault('trap', []).append({'k': parts[0], 'wrong': parts[1], 'right': parts[2],
-                                             'why': dict(zip(LANGS, parts[3:]))})
+                                             'why': dict(zip(LANGS, parts[3:7])),
+                                             **({'when': dict(zip(LANGS, parts[7:]))} if len(parts) == 11 else {})})
         elif key == 'msg':
             if len(parts) != 7:
                 problems.append('%s: needs cast | 汉字 | pinyin | id | en | th | vi' % where)
@@ -496,6 +499,12 @@ def word_pics():
     return WORD_PICS
 
 
+def pic_drawing(han):
+    """the svg of a word's picture: some words share one (邮件 / 邮箱, 箱子 / 行李)"""
+    p = os.path.join(ROOT, 'content', 'art', 'words', '_'.join('%04x' % ord(c) for c in han) + '.svg')
+    return open(p, encoding='utf8').read() if os.path.isfile(p) else None
+
+
 def talk_line(ref):
     """talk:turn:part → (text, translations, clip name or None) from content/speak/daily_talk.json"""
     global TALKS
@@ -604,6 +613,9 @@ def check_pictures(cid, lv, b, chs, problems):
         for o in p['opts']:
             if pics and o not in pics:
                 problems.append('%s: pickpic option %s has no word picture' % (cid, o))
+        drawn = [pic_drawing(o) for o in p['opts']]
+        if len({d for d in drawn if d}) < len([d for d in drawn if d]):
+            problems.append('%s: pickpic %s shows the same drawing twice (%s)' % (cid, p['ref'], ' '.join(p['opts'])))
         said = [o for o in p['opts'] if o in p['zh']]
         if said != [p['opts'][p['ans']]]:
             problems.append('%s: pickpic %s: the line must say the answer and no other option (%s)'

@@ -91,6 +91,8 @@ pat: 3-054                                  the grammar point id (`i:` in conten
 make: id | en | th | vi | 门打不开 ; 打不开门   step 3 own sentence: a situation + accepted answers (`;`), 2 lines
 trap: avoid | 我不能打开文件 | 我打不开文件 | id | en | th | vi    kind (avoid order overgen omit choice) | wrong |
                                             right | why, one short line per language
+                                            (the wrong one must be wrong anywhere; when it is good Chinese for
+                                            another situation, add that situation: | id | en | th | vi)
 msg: liuxiaolu | 汉字 | pinyin | id | en | th | vi    step 5 message from a cast member
 reply: 汉字 | pinyin | id | en | th | vi       a natural reply (shown after the learner's own)
 pick: turn | 汉字 | pinyin | id | en | th | vi | 汉字 | pinyin | id | en | th | vi

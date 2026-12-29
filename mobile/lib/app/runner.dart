@@ -19,6 +19,7 @@ import 'speech.dart';
 import 'syllabus.dart';
 import 'weak.dart';
 import 'native.dart';
+import 'orders.dart';
 
 const roundQ = 12, roundC = 20;
 
@@ -573,7 +574,8 @@ class Runner {
     if (it.done) return;
     it.typedText = picked.join();
     final want = it.d.z.trim().replaceAll(',', '，').replaceAll(RegExp(r'[。！？!?.]+$'), '');
-    qAnswer(it, picked.isNotEmpty && it.typedText == want ? -2 : -3);
+    final right = Orders.inOrder(picked, want);
+    qAnswer(it, right != null && Orders.ok(right, picked) ? -2 : -3);
   }
 
   int ambLeft() {
