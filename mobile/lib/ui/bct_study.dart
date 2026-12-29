@@ -35,7 +35,7 @@ import 'lesson/common.dart' show lessonCanHear, lessonCanShowItem, lessonCanTalk
 import 'icons.dart';
 import 'ans_mark.dart';
 import 'answer_room.dart' show FillPage;
-import 'run_view.dart' show CardAnswers, CardCheck, CardFace, CardFlip, CardPage, CardSwipe, OopsBtn, OptBtn, askStyle;
+import 'run_view.dart' show CardAnswers, CardCheck, CardFace, CardFlip, CardPage, CardSwipe, CardWord, OopsBtn, OptBtn, askStyle;
 import 'splash.dart';
 import 'sheet.dart';
 import 'stage.dart' show NoPager, ZoomSwap;
@@ -796,45 +796,25 @@ class _BctStudyState extends State<BctStudyScreen> {
       solid: true,
       radius: 24,
       padding: const EdgeInsets.all(22),
-      child: Stack(
-        children: [
-          if (!app.bprog.seen(_id(word)))
-            Align(
-              alignment: Alignment.topRight,
-              child: Text(
-                t.newWord,
-                style: F.s(12.5, w: FontWeight.w800, c: th.acc),
+      child: CardWord(
+        small: app.bprog.seen(_id(word)) ? null : Text(t.newWord, style: F.s(12.5, w: FontWeight.w800, c: th.acc)),
+        word: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  word.h,
+                  locale: const Locale('zh', 'CN'),
+                  style: F.s(word.h.length > 2 ? 82 : 120, family: F.hz, w: FontWeight.w500, h: 1, c: p.fg),
+                ),
               ),
             ),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    word.h,
-                    locale: const Locale('zh', 'CN'),
-                    style: F.s(
-                      word.h.length > 2 ? 82 : 120,
-                      family: F.hz,
-                      w: FontWeight.w500,
-                      h: 1,
-                      c: p.fg,
-                    ),
-                  ),
-                )),
-                const SizedBox(height: 10),
-                Spk(
-                  word.h,
-                  pinyin: word.p,
-                  size: 46,
-                  onSpoken: () => _cardHeard = true,
-                ),
-              ],
-            ),
-          ),
-        ],
+            const SizedBox(height: 10),
+            Spk(word.h, pinyin: word.p, size: 46, onSpoken: () => _cardHeard = true),
+          ],
+        ),
       ),
     );
     // the same card as the HSK one: the word large in the middle, its tools under it, its sentence below

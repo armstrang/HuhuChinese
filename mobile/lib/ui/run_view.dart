@@ -616,58 +616,41 @@ class _CardView extends StatelessWidget {
     final d = it.d;
     final back = it.st == 'back';
     final checking = it.st == 'check';
-    final front = CardFace(
-      child: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            right: 0,
-            left: 0,
-            child: Align(
-              alignment: Alignment.topRight,
-              child: R.fresh(it)
-                  ? Text(
-                      t.newWord,
-                      style: F.s(12.5, w: FontWeight.w800, c: th.acc),
-                    )
-                  : LevelLine(d),
+    final small = R.fresh(it) ? Text(t.newWord, style: F.s(12.5, w: FontWeight.w800, c: th.acc)) : LevelLine(d);
+    final word = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // large text on a small phone or one lying down: one line that shrinks to the card's width and height
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              d.h,
+              maxLines: 1,
+              style: F.s(
+                math.min(150, math.max(72, MediaQuery.sizeOf(context).width * (d.h.length > 2 ? .2 : .3))),
+                w: FontWeight.w500,
+                family: F.hz,
+                c: p.fg,
+                h: 1,
+              ),
+              locale: const Locale('zh', 'CN'),
+              textScaler: TextScaler.linear(th.fsd),
             ),
           ),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // large text on a small phone or one lying down: one line that shrinks to the card's width and height
-                Flexible(child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                  d.h,
-                  maxLines: 1,
-                  style: F.s(
-                    math.min(150, math.max(72, MediaQuery.sizeOf(context).width * (d.h.length > 2 ? .2 : .3))),
-                    w: FontWeight.w500,
-                    family: F.hz,
-                    c: p.fg,
-                    h: 1,
-                  ),
-                  locale: const Locale('zh', 'CN'),
-                  textScaler: TextScaler.linear(th.fsd),
-                  ),
-                )),
-                const SizedBox(height: 10),
-                Spk(
-                  d.h,
-                  size: 46,
-                  onSpoken: () {
-                    if (it.st == 'front') it.heard = true;
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 10),
+        Spk(
+          d.h,
+          pinyin: d.p,
+          size: 46,
+          onSpoken: () {
+            if (it.st == 'front') it.heard = true;
+          },
+        ),
+      ],
     );
+    final front = CardFace(child: CardWord(small: small, word: word));
     // no word picture here: only some words have one (Josh, 23 Dec 2026); a chapter's words are seen in its story
     final backFace = CardFace(
       scroll: true,
@@ -862,6 +845,31 @@ class CardFace extends StatelessWidget {
             ],
           )
         : child,
+  );
+}
+
+/// a card's front: the word in the middle, the small line in the top corner. A short card (a phone lying down, large text)
+/// keeps the line over the word, never on it
+class CardWord extends StatelessWidget {
+  final Widget? small;
+  final Widget word;
+  const CardWord({super.key, this.small, required this.word});
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (c, bc) => bc.maxHeight < 300
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (small case final x?) Align(alignment: Alignment.topRight, child: x),
+              Expanded(child: Center(child: word)),
+            ],
+          )
+        : Stack(
+            children: [
+              if (small case final x?) Positioned(top: 0, right: 0, left: 0, child: Align(alignment: Alignment.topRight, child: x)),
+              Center(child: word),
+            ],
+          ),
   );
 }
 

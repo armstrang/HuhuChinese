@@ -565,7 +565,12 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
               children: [
                 Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: HuhuCub(size: 210, pose: done ? FScene.happy : FScene.ask, talking: playing))),
                 const SizedBox(height: 10),
-                Text(w.mean, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.25)),
+                // what is built stands on paper of its own: Huhu's sun is pale at night too, and white words vanish on it
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: p.line, width: 1.2)),
+                  child: Text(w.mean, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.25)),
+                ),
                 const SizedBox(height: 14),
                 _slots(w, tiles),
               ],
@@ -729,7 +734,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                 constraints: const BoxConstraints(minWidth: 62, minHeight: 58),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: k < order.length ? p.surface : p.fgA(.05),
+                  color: k < order.length ? p.surface : Color.alphaBlend(p.fgA(.05), p.surface),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: done ? p.good : p.line, width: done ? 2 : 1.4),
                 ),

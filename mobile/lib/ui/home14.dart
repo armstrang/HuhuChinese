@@ -219,13 +219,15 @@ class BctLevelSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     // Th.of: a change of the app (the level) builds it again under the const head
     final pk = skyInkOf(context);
+    // a very narrow phone: the word would stand on the sun, and A | B says it alone (as in the city)
+    final word = !bare && MediaQuery.sizeOf(context).width >= 350;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!bare) ExcludeSemantics(
+        if (word) ExcludeSemantics(
           child: Compact(max: 1.2, child: Text(app.calm.level, style: F.s(14, w: FontWeight.w700, c: pk.fg))),
         ),
-        if (!bare) const SizedBox(width: 8),
+        if (word) const SizedBox(width: 8),
         SegPill(
           items: const ['A', 'B'],
           selected: (book ?? app.bctBook) == 'b' ? 1 : 0,

@@ -537,7 +537,7 @@ class _WaveState extends State<_Wave> with SingleTickerProviderStateMixin {
           // as many bars as the room holds: a narrow chip (large text, small phone) shows fewer
           child: LayoutBuilder(
             builder: (_, box) {
-              final n = box.maxWidth.isFinite ? math.max(3, math.min(widget.bars, ((box.maxWidth + 3) / 6).floor())) : widget.bars;
+              final n = box.maxWidth.isFinite ? math.max(0, math.min(widget.bars, ((box.maxWidth + 3) / 6).floor())) : widget.bars;
               return AnimatedBuilder(
                 animation: _c,
                 builder: (_, _) => Row(
