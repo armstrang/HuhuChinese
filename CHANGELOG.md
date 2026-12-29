@@ -93,6 +93,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - If your phone's date was once set far ahead, the words you practised then come back for review as soon as the date is right again, and the weekly test is not locked. Before, they stayed away until that date came.
 - Shadowing at HSK 1–3 could pick sentences too hard for the level.
 - On slow phones the microphone could lose words in the middle of a sentence.
+- Without internet, and before the offline speech recognition was downloaded, the speaking part of a lesson, the speaking practice under it and the HSKK simulation could not be finished. You can now go on without a score.
 - A backup being saved is no longer empty when Android closes the app while you pick a folder.
 - In Speak BCT the clients had Indonesian names in every language.
 - After a break Huhu Laoshi could say that you still know 9700% of your words. He also no longer names an hour or a number that was never measured.

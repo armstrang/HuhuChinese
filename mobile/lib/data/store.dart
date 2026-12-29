@@ -16,7 +16,7 @@
 library;
 
 import 'dart:async';
-import 'dart:convert' show utf8;
+import 'dart:convert' show jsonDecode, utf8;
 import 'dart:io';
 import 'dart:isolate';
 
@@ -85,6 +85,36 @@ class FileBackend implements KvBackend {
   /// at the start before as well (its marker `<key>.unread` is there) counts as [unreadable] (QA B1)
   final Set<String> refused = {};
 
+  /// the [unreadable] ones whose bytes were never seen: moved aside under a name of their own ([asideOf]) and brought back
+  /// by the first start that can read them, unless the key has a file again by then or was deleted (QA round 2, B1)
+  final Set<String> neverRead = {};
+  static const _asideEnd = '.refused.damaged';
+  File asideOf(String k) =>
+      File('${dir.path}/$k.json.${DateTime.now().microsecondsSinceEpoch}${neverRead.contains(k) ? _asideEnd : '.damaged'}');
+
+  List<File> _aside() => [
+    for (final f in dir.listSync())
+      if (f is File && f.path.endsWith(_asideEnd)) f,
+  ]..sort((a, b) => b.path.compareTo(a.path)); // the newest first
+
+  void _bringBack(Map<String, String> out) {
+    try {
+      for (final f in _aside()) {
+        final name = f.uri.pathSegments.last;
+        final k = name.substring(0, name.indexOf('.json.'));
+        final home = File('${dir.path}/$k.json');
+        if (home.existsSync()) continue;
+        try {
+          beforeRead?.call(f);
+          final text = f.readAsStringSync();
+          jsonDecode(text);
+          f.renameSync(home.path);
+          out[k] = text;
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
   /// tests only: stands for a phone whose storage fails
   void Function(File f)? beforeRead;
   int _seq = 0;
@@ -103,6 +133,7 @@ class FileBackend implements KvBackend {
   Map<String, String> loadAll() {
     unreadable.clear();
     refused.clear();
+    neverRead.clear();
     final out = <String, String>{};
     if (!dir.existsSync()) dir.createSync(recursive: true);
     for (final f in dir.listSync()) {
@@ -128,7 +159,9 @@ class FileBackend implements KvBackend {
         } catch (_) {
           if (left > 0) continue;
           // read, but no text: damaged; not read at all: perhaps only for now
-          (bytes != null || marker.existsSync() ? unreadable : refused).add(k);
+          final again = marker.existsSync();
+          (bytes != null || again ? unreadable : refused).add(k);
+          if (bytes == null && again) neverRead.add(k);
         }
         try {
           refused.contains(k) ? marker.writeAsStringSync('') : (marker.existsSync() ? marker.deleteSync() : null);
@@ -136,6 +169,7 @@ class FileBackend implements KvBackend {
         break;
       }
     }
+    _bringBack(out);
     return out;
   }
 
@@ -152,6 +186,10 @@ class FileBackend implements KvBackend {
       final f = File('$path/$k.json');
       if (v == null) {
         if (f.existsSync()) f.deleteSync();
+        // (deleted by the learner: an older copy never comes back)
+        for (final old in _aside()) {
+          if (old.uri.pathSegments.last.startsWith('$k.json.')) old.deleteSync();
+        }
       } else {
         tmp.renameSync(f.path);
       }
@@ -744,7 +782,7 @@ class Store {
     final files = backend as FileBackend;
     try {
       final f = File('${files.dir.path}/$k.json');
-      if (f.existsSync()) f.renameSync('${f.path}.${DateTime.now().microsecondsSinceEpoch}.damaged');
+      if (f.existsSync()) f.renameSync(files.asideOf(k).path);
     } on FileSystemException {
       return _protect(k, fallback);
     }

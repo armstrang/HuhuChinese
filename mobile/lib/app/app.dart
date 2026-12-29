@@ -619,6 +619,9 @@ abstract class _AppCore extends ChangeNotifier {
   // ---------------------------------------------------------------- speaking practice
   /// the phone has a speech recognizer (asked once at start)
   bool canListen = false;
+
+  /// the last try to listen failed: neither the app nor the phone's own window could (the next try starts it anew)
+  bool listenBroke = false;
   CharSounds? _sounds;
 
   /// the microphone was allowed (asked once at start, then on each try)

@@ -317,7 +317,7 @@ class _TiruMicState extends State<TiruMic> {
     setState(() => busy = false);
     if (r == null) {
       // refused, or the phone cannot listen (a stop or a pause says nothing)
-      if (app.micBlocked || !app.canListen) widget.onTrouble?.call();
+      if (app.micBlocked || !app.canListen || app.listenBroke) widget.onTrouble?.call();
       return;
     }
     if (r.heard.isEmpty) {

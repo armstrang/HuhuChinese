@@ -112,7 +112,8 @@ class _SceneP extends CustomPainter {
         c.drawCircle(Offset(z.width * x, y * sy), 1, Paint()..color = const Color(0x8CFFFFFF));
       }
     }
-    horizon(c, p, y + 6, z.width, bct: p.sky.bct);
+    // (a short head, on a phone lying down: the roofs stay under the title's words, QA R4)
+    horizon(c, p, y + 6, z.width, bct: p.sky.bct, k: p.sky.bct ? ((y - 60) / 49).clamp(.3, 1) : 1);
     c.restore();
   }
 

@@ -617,7 +617,8 @@ Widget qPrompt(BuildContext context, Item it, {String aid = 'practice', bool tig
   // placement: read the hanzi (type its pinyin; then, for pm, pick its meaning)
   if (aid == 'pt' && (q == 'p' || q == 'pm')) {
     c.addAll([
-      lead(t.ptRead),
+      // (the second step picks the meaning)
+      lead(it.extra == null ? t.ptRead : t.qMean),
       // plain ink: the tone colours would give the tones away (Josh, Dec 2026, UI/UX audit)
       Center(
         child: Hz(d, size: big, weight: FontWeight.w900, family: F.hz, tones: false),

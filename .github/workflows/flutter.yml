@@ -271,6 +271,8 @@ jobs:
       - name: Fetch chapter dialogue voices
         id: voices
         if: env.ALPHA_BUILD == 'true'
+        # (the run goes on to the Kotlin compile check and its tests, and fails at its end)
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           VOICE_REQUIRED: '1'
@@ -278,7 +280,7 @@ jobs:
 
       - name: Build APK
         id: apk
-        if: env.ALPHA_BUILD == 'true' && hashFiles('mobile/pubspec.yaml') != ''
+        if: env.ALPHA_BUILD == 'true' && steps.voices.outcome == 'success' && hashFiles('mobile/pubspec.yaml') != ''
         continue-on-error: true
         working-directory: mobile
         env:
@@ -434,5 +436,5 @@ jobs:
           files: XueCiMandarin-alpha.apk
 
       - name: Fail when a step failed
-        if: steps.assets.outcome == 'failure' || steps.pub.outcome == 'failure' || steps.analyze.outcome == 'failure' || steps.test.outcome == 'failure' || steps.golden.outcome == 'failure' || steps.apk.outcome == 'failure' || steps.compile.outcome == 'failure' || steps.ktunit.outcome == 'failure'
+        if: steps.assets.outcome == 'failure' || steps.pub.outcome == 'failure' || steps.analyze.outcome == 'failure' || steps.test.outcome == 'failure' || steps.golden.outcome == 'failure' || steps.voices.outcome == 'failure' || steps.apk.outcome == 'failure' || steps.compile.outcome == 'failure' || steps.ktunit.outcome == 'failure'
         run: exit 1

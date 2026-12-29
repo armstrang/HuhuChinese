@@ -214,6 +214,24 @@ void main() {
     expect(s.hasProtectedFiles, isFalse);
     final aside = dir.listSync().whereType<File>().where((f) => f.path.endsWith('.damaged')).single;
     expect(aside.readAsStringSync(), realm);
+    // and brought back by the first start that can read it (QA round 2, B1)
+    s = Store(FileBackend(dir))..open();
+    expect((s.get('xc_lvl', null) as Map?)?['r'], 3);
+    expect(dir.listSync().where((f) => f.path.endsWith('.damaged')), isEmpty);
+    // never over what was written since, and never after the learner deleted it
+    for (final wipe in [false, true]) {
+      Store(FileBackend(dir)..beforeRead = refuse).open();
+      s = Store(FileBackend(dir)..beforeRead = refuse)..open();
+      s.set('xc_lvl', {'r': 1});
+      await s.persist();
+      if (wipe) {
+        s.remove('xc_lvl');
+        await s.persist();
+      }
+      s = Store(FileBackend(dir))..open();
+      expect((s.get('xc_lvl', null) as Map?)?['r'], wipe ? null : 1);
+      File('${dir.path}/xc_lvl.json').writeAsStringSync(realm);
+    }
   });
 
   test('"I don\'t know" alone answers nothing, unless the talk names it (QA M9)', () async {

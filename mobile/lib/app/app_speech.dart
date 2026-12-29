@@ -157,6 +157,7 @@ mixin _AppSpeech on _AppCore {
     List<String> hotwords = const [],
   }) async {
     activeTts.value = null;
+    listenBroke = false;
     // the model may still be downloading or loading: wait for it, unless the learner stops first
     if (Native.I.isAndroid) {
       final prep = await Native.I.untilListenStop(prepareSpeech());
@@ -173,7 +174,12 @@ mixin _AppSpeech on _AppCore {
       micPermissionDenied();
       return null;
     }
-    if (h != null && h.length == 1 && h.first == '!') h = await Native.I.listen(t.spkPrompt);
+    if (h != null && h.length == 1 && h.first == '!') {
+      // the phone could not listen in here; its own window that is then closed, or fails too, is no learner who stopped
+      // (QA2-R1, 29 Dec 2026: offline with no speech model Tiru could never be finished, no try counted for anything)
+      h = await Native.I.listen(t.spkPrompt);
+      listenBroke = h == null;
+    }
     // null means the session was explicitly cancelled or paused (e.g. app backgrounded): do not score as silence.
     if (h == null) return null;
     if (h.length == 1 && h.first == '!') {

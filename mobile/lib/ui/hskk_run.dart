@@ -270,7 +270,7 @@ class _HkRunState extends State<HkRunScreen> {
     if (heard == null) {
       // Cancelled/paused (e.g. app backgrounded) or permission/recognizer missing: do NOT score 0 silently.
       // (a refused microphone too: a mock test stood still here, with nothing to press but the microphone, QA M7)
-      setState(() => noListen = _deaf);
+      setState(() => noListen = _deaf || app.listenBroke);
       return;
     }
     _mark(heard, used);
@@ -708,7 +708,7 @@ class _HkRunState extends State<HkRunScreen> {
         Text(partial, locale: const Locale('zh', 'CN'), style: F.s(17, family: F.zh, c: p.fg, h: 1.5)),
       ]);
     }
-    if (noListen) kids.addAll([const SizedBox(height: 14), _Note(app.canListen ? t.spkDenied : t.hkNoListen, warn: true)]);
+    if (noListen) kids.addAll([const SizedBox(height: 14), _Note(app.micBlocked ? t.spkDenied : t.hkNoListen, warn: true)]);
 
     // ---- the marks (practice)
     if (result) kids.addAll(_marks(context));

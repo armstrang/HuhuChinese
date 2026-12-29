@@ -915,6 +915,11 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   (`VoicePack.says`), `BctEngine.said`, `paperHeard`, `ReviewQueue.mute`; a new listening question asks one of them. A word asked in a reading that has no clip
   is never said in another one. Two BCT choices share no meaning in any of the four languages. A page with margins of its own (HSKK intro and results) takes the
   whole width of a tablet lying down, never a narrow box (designer D3).
+- **Audit round 2, 29 Dec 2026 (`qa_round2_test`, `role_keyboard_test`)**: `app.listenBroke` = the last try ended because no recognizer worked (offline, without
+  the speech model): a page that needs the microphone treats it like a refused one and has a way on (`TiruMic.onTrouble`, HSKK's *next*). A stage's next
+  question starts at the page's top (`_top`). Time words that may stand before or after the person: `_when` in reading.dart, whole words only. A progress
+  file the phone refused to read at two starts is moved aside as `.refused.damaged` and comes back by itself once it can be read, unless the key was
+  written or deleted since (`FileBackend._bringBack`).
 - **A date that stood far ahead** (`app/clock_mend.dart`, 28 Dec 2026): `mendClock` (start, resume, after a restore or sync) turns days more than 30 ahead
   into today: words, grammar, BCT words, the weekly test, revisits, the review queue. A new kept day further ahead than that must be left out there.
 - **Play Store pictures (Josh, 28 Dec 2026)**: Huhu stands on every one, from head to toe, and the first is a poster ("Ayo belajar bersamaku!", no

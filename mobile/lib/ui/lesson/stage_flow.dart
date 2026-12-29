@@ -283,7 +283,15 @@ class StageScreenState extends State<StageScreen> {
         : ChapterQuiz.stage(app, l, s, seed: seed, canHear: lessonCanHear(), canSee: ArtImg.hasScene(l.sceneId), pics: StoryPics.on(l));
   }
 
+  /// a new question is read from its top: the page kept the last one's place, and its first lines stood out of sight on a
+  /// small phone (QA R2, 29 Dec 2026)
+  void _top() {
+    final at = Scrollable.maybeOf(context)?.position;
+    if (at != null && at.hasPixels && at.pixels > 0) at.jumpTo(0);
+  }
+
   void _start() {
+    _top();
     if (reviewing) {
       setState(() => phase = StagePhase.run);
       _play();
@@ -543,6 +551,7 @@ class StageScreenState extends State<StageScreen> {
       picked = -1;
       text = '';
     });
+    _top();
     _play();
   }
 

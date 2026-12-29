@@ -505,6 +505,8 @@ class HomeBar extends StatelessWidget {
     // room for three (the tea for the maker waits until the phone stands up)
     final w = MediaQuery.sizeOf(context).width;
     final tight = w < 318, cut = w < 340 && !tight ? 4.0 : 0.0;
+    // the smallest phones lying down (568 dp) have room for two: the backup is the first row of Settings (QA R5)
+    final two = w < 284;
     Widget btn({required String label, required VoidCallback onTap, required Widget child, double w = 46}) => Press(
       onTap: onTap,
       scale: .9,
@@ -552,7 +554,7 @@ class HomeBar extends StatelessWidget {
                       ),
                     ),
                     if (!tight) btn(label: t.dnAria, onTap: () => app.openDonate?.call(context), child: const FlatIcon(FI.cup, pig: Pig.mal, size: 24)),
-                    ListenableBuilder(
+                    if (!two) ListenableBuilder(
                       listenable: app.driveSync,
                       builder: (_, _) => btn(
                         label: bkCloudLabel(),
