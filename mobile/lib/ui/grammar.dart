@@ -566,7 +566,9 @@ class _GrammarState extends State<GrammarScreen> {
       if (!judged || i != cur || i >= items.length) return;
       setState(() => i = cur + 1);
     }
-    final info = it.p.title(app.vocab.lang);
+    final info = judged || it.kind != 'gap'
+        ? it.p.title(app.vocab.lang)
+        : gramNameOver(it.p, app.vocab.lang, it.opts[it.ans]);
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) {

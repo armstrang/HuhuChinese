@@ -331,7 +331,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     - Content audit, 29 Dec 2026 (`content_audit_test`, over every HSK 1–6 chapter): a gap never shows its own answer (`_hidden`: not twice in the
       line, not in the question above it, a whole word and not a part of one, 算 in 打算); `Distinct._near` = meanings too close to stand together
       (实在 / 其实), `_fitToo` = words that fit the same gap of a lesson, `ChapterQuiz._dropToo` = other places where a dropped word is right.
-      Tiles are cut by `LessonLex._cutCost` (`_pair` = what is never cut) and whole clauses stay whole. The grammar gap shows the sentence's meaning.
+      Tiles are cut by `LessonLex._cutCost` (`_pair` = what is never cut) and whole clauses stay whole. The grammar gap shows the sentence's meaning,
+      and the point's name over it leaves the missing word out (`gramNameOver`). Every order that says the same is right (`app/orders.dart`).
     - 懂 has 7 questions where there is a notice or an email (`pahamMostOf`), else 5: a new question type must not push an old one out unseen.
     - 好 seal = one revisit: its quiz ≥ 80 %, its role ≥ 70 (spoken or typed), the pattern right on a day after the lesson (`LessonMarks.sealLacks`).
       The revisit asks all of it (`ChapterQuiz._revisit`: up to 8 words, the pattern, a line, the reply); a perfect revisit always seals.

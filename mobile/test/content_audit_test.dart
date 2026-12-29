@@ -6,6 +6,7 @@ import 'package:xueci/app/grammar.dart';
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/orders.dart';
 import 'package:xueci/app/syllabus.dart';
+import 'package:xueci/ui/gram_kit.dart' show gramNameOver;
 import 'package:xueci/ui/lesson.dart' show loadLesson;
 
 import 'lesson_test.dart' show bootLesson;
@@ -81,6 +82,26 @@ void main() {
       }
     }
     expect(bad, isEmpty);
+  });
+
+  test('the name over a grammar gap never says the missing word', () {
+    final g = GPractice(a.lm, a.gram!);
+    final bad = <String>[];
+    var hid = 0;
+    for (final p in a.gram!.pts) {
+      for (final d in g.sentences(p).take(6)) {
+        final q = g.gap(p, d);
+        if (q == null) continue;
+        final right = q.opts[q.ans];
+        for (final lang in ['id', 'en', 'th', 'vi']) {
+          final n = gramNameOver(p, lang, right);
+          if (n != p.title(lang)) hid++;
+          if (n.contains(right) || n.trim().isEmpty) bad.add('${p.id} $lang «$n» $right');
+        }
+      }
+    }
+    expect(bad, isEmpty);
+    expect(hid, greaterThan(100)); // most names end in their words
   });
 
   test('a sentence is cut where it can be cut', () {
