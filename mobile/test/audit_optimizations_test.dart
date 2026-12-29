@@ -127,6 +127,10 @@ void main() {
       expect(hanDigits('10000元'), '一万元');
       expect(hanDigits('2026年'), '二零二六年');
       expect(hanDigits('50%'), '百分之五十');
+      // longer than any number: read digit by digit, never an error
+      expect(hanDigits('${'9' * 24}%'), '百分之${'九' * 24}');
+      expect(hanDigits('${'1' * 24}.5'), '${'一' * 24}点五');
+      expect(TalkNlu.readNumber('九' * 24), isNull);
       final cs = CharSounds([
         Word(l: 1, n: 1, u: 1, h: '谢谢', p: 'xièxie', s: const ['xiè', 'xie'], z: ''),
       ]);
