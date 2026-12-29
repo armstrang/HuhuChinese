@@ -944,7 +944,6 @@ class _ResearchState extends State<_Research> {
               DropdownButton<int?>(
                 value: levels.contains(prof['lv']) ? prof['lv'] as int : null,
                 underline: const SizedBox(),
-                isDense: true,
                 alignment: AlignmentDirectional.centerEnd,
                 style: F.s(16, w: FontWeight.w700, c: p.fg),
                 icon: Padding(padding: const EdgeInsets.only(left: 8), child: Icon2(I.chev, size: 14, color: p.soft)),
@@ -966,7 +965,7 @@ class _ResearchState extends State<_Research> {
                   scrollPadding: fieldScrollPadding,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: InputDecoration(isDense: true, border: InputBorder.none, contentPadding: EdgeInsets.zero, hintText: '–', hintStyle: F.s(16, c: p.soft)),
+                  decoration: InputDecoration(isDense: true, border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(vertical: 13), hintText: '–', hintStyle: F.s(16, c: p.soft)),
                   style: F.s(16, w: FontWeight.w700, c: p.fg),
                   onChanged: (_) => _save(),
                 ),
