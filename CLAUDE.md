@@ -898,6 +898,12 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   answer the learner can give (`SEEDS=` for more draws). Malformed notes never break a page (`PaperKeep`, `ReviewQueue.live`, `newsDue`). The steps of a round:
   progress of 2.0.9 opened and backed up both ways, a restless thumb on new seeds (`monkey_test`), every lesson played to its end, a year of study, all tests.
   Also play made-up learners for months and look at what they get (realms, answers a day, words waiting): the two worst bugs showed only there.
+- **Audit, 29 Dec 2026 (`qa_round1_test`)**: every practice that is no HSK word answer calls `LM.addDay()` (business words, grammar, Sharp Ear, tone pairs,
+  dictation, lesson stages, papers, speaking), else its day breaks the streak and brings the reminder; `LM.onPractice` tells the reminder. A clock drawn with an
+  `AnimationController` (the way on after a right answer, a question's time) needs `AnimationBehavior.preserve`: with the phone's animations off Flutter runs it 20
+  times faster. A line said to a microphone that hears nothing may be carried without a score after three silent tries (`silentMost`). `_bctMovedV4` / `_bctNewV4`
+  (syllabus.dart) = the business words whose module changed after 2.0.9: move another one and it goes there too, or finished modules open again. Pieces in order
+  are judged by `sameOrder` (reading.dart).
 - **A date that stood far ahead** (`app/clock_mend.dart`, 28 Dec 2026): `mendClock` (start, resume, after a restore or sync) turns days more than 30 ahead
   into today: words, grammar, BCT words, the weekly test, revisits, the review queue. A new kept day further ahead than that must be left out there.
 - **Play Store pictures (Josh, 28 Dec 2026)**: Huhu stands on every one, from head to toe, and the first is a poster ("Ayo belajar bersamaku!", no
