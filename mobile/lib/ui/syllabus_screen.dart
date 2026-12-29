@@ -198,7 +198,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final low = lowRoom(context);
     final head = Capsule(
       title: isBct ? copy.titleBct : copy.titleHsk,
-      sub: cc.chaptersDone(v.done, v.total, bct: isBct),
+      // (lying down or on a very narrow phone the title stands alone: the chapter's card says "1 of 10", and the sky is pale there)
+      sub: low || mq.size.width < 340 ? null : cc.chaptersDone(v.done, v.total, bct: isBct),
       trailing: [
         if (!isBct && _selectedLv > 0)
           MePill(onChanged: () {

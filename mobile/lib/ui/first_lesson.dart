@@ -505,7 +505,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
             children: [
               Text(note, textAlign: TextAlign.center, style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.3)),
               const SizedBox(height: 4),
-              Text('${w.zh} ${w.py} = ${w.mean}', textAlign: TextAlign.center, style: F.s(17, c: p.soft, h: 1.4)),
+              Text('${w.zh} ${w.py} = ${w.mean}', textAlign: TextAlign.center, style: F.s(17, c: lowRoom(context) ? p.fg : p.soft, h: 1.4)),
             ],
           ),
           null,
@@ -1134,8 +1134,12 @@ class _Bubble extends StatelessWidget {
                     child: Text(w.zh, locale: const Locale('zh', 'CN'), style: F.s(big ? 46 : 25, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.15)),
                   ),
                   SizedBox(height: big ? 4 : 1),
-                  Text(sayPy ?? w.py, style: F.s(big ? 20 : 16, w: FontWeight.w600, c: p.soft, h: 1.3)),
-                  if (m != null) Text(m, textAlign: big ? TextAlign.center : TextAlign.start, style: F.s(big ? 17 : 14, w: FontWeight.w700, c: p.good, h: 1.35)),
+                  // one word of pinyin is never cut in the middle (large text, a phone lying down)
+                  if ((sayPy ?? w.py).contains(' '))
+                    Text(sayPy ?? w.py, style: F.s(big ? 20 : 16, w: FontWeight.w600, c: p.soft, h: 1.3))
+                  else
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(sayPy ?? w.py, style: F.s(big ? 20 : 16, w: FontWeight.w600, c: p.soft, h: 1.3))),
+                  if (m != null) Text(m, textAlign: big ? TextAlign.center : TextAlign.start, style: F.s(big ? 17 : 14, w: FontWeight.w700, c: me ? p.fg : p.good, h: 1.35)),
                 ],
               ),
             ),
