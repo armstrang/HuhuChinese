@@ -20,6 +20,7 @@ import 'common.dart';
 import 'motion_fx.dart' show Kick, KickKind;
 import '../kit.dart' show Tonal;
 import '../turn.dart';
+import '../widgets.dart' show OneWord;
 
 /// what the answer box answers: the line or the task, shown again right above the box while the keyboard is open
 /// (round 2, Dec 2026: on a phone the keyboard covered the clerk's line the learner was answering)
@@ -369,7 +370,7 @@ class WithPy extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [child, Text(s, style: F.s(14, w: FontWeight.w500, c: Th.of(context).p.soft, h: 1.3))],
+      children: [child, OneWord(s, style: F.s(14, w: FontWeight.w500, c: Th.of(context).p.soft, h: 1.3))],
     );
   }
 }

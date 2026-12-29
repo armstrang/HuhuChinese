@@ -1250,7 +1250,9 @@ class StageScreenState extends State<StageScreen> {
       h: 1.3,
     );
     final asked = _asked(q);
-    final askIsHan = asked.runes.any((r) => isHan(String.fromCharCode(r)));
+    // (a prompt in the learner's language that names someone, "Kamu mengingatkan 艾娜: …", is not a Chinese one)
+    final hanN = asked.runes.where((r) => isHan(String.fromCharCode(r))).length;
+    final askIsHan = hanN > 0 && hanN * 2 >= RegExp(r'\p{L}', unicode: true).allMatches(asked).length;
     return [
       // the question stands on the pale sky itself
       SizedBox(

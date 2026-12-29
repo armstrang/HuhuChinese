@@ -115,11 +115,12 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
         }
         final full = [for (final e in elWheel) '${L10.text(t.attrN[e.$3])} ${s[e.$3] ?? app.flat.notYet}'];
         final ws = [for (final x in full) wideOf(x)];
-        // (nor does one run past the edge of a narrow phone at the ring's widest)
-        final sz = MediaQuery.sizeOf(c), room = (sz.width > sz.height ? bc.maxWidth : sz.width) / 2 - 2;
-        final named =
-            [for (var i = 0; i < 5; i++) (ws[i] + ws[(i + 1) % 5]) / 2].reduce(math.max) + 6 <= 2 * rr * math.sin(math.pi / 5) &&
-            rr * math.cos(math.pi / 10) + ws.reduce(math.max) / 2 <= room;
+        final apart = [for (var i = 0; i < 5; i++) (ws[i] + ws[(i + 1) % 5]) / 2].reduce(math.max) + 6 <= 2 * rr * math.sin(math.pi / 5);
+        // nor does one run past the edge of the page: at the ring's widest it moves in a little, and where that is not enough
+        // (a narrow phone, long names) the values stand alone
+        final sz = MediaQuery.sizeOf(c), room = (sz.width > sz.height ? bc.maxWidth : sz.width) / 2 - 4;
+        final named = apart && rr * math.cos(math.pi / 10) + ws.reduce(math.max) / 2 <= room + 28;
+        double inside(double x, double half) => (x - w / 2).abs() + half <= room ? x : w / 2 + (x < w / 2 ? -1 : 1) * math.max(0, room - half);
         return Center(
           child: SizedBox(
             width: w,
@@ -256,7 +257,7 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
                                   final at = Offset(w / 2 + math.cos(a) * rr, w / 2 + math.sin(a) * rr);
                                   final v = s[e.$3] as num?;
                                   return Positioned(
-                                    left: at.dx - 80,
+                                    left: inside(at.dx, named ? ws[i] / 2 : wideOf(v == null ? app.flat.notYet : '$v') / 2) - 80,
                                     width: 160,
                                     top: at.dy + 27,
                                     child: IgnorePointer(
