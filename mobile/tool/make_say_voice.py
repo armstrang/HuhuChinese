@@ -46,7 +46,12 @@ WORD_VOICE = (14, .9)
 # words the model does not say clearly on their own (two recognizers heard something else, 28 Dec 2026): put together from the
 # syllables read by people, `p:` in words.tsv
 SPLICE = frozenset('抛光 网红 退化 谎话 寓意 商贾 无故 价差 寡头 红冲 好评率 嗜好 遗弃 议题 有偿 私事 晚安 药厂 稀奇 下滑 焕发 一期 蜡染 '
-                   '启迪 木偶 完好 哗然 还盘 履约 欣喜 逾期 卡通 访华 换发 呵护 发薪 调薪 行规 马后炮'.split())
+                   '启迪 木偶 完好 哗然 还盘 履约 欣喜 逾期 卡通 访华 换发 呵护 发薪 调薪 行规 马后炮 '
+                   '审批 追究 曲线 工地 背包 尽量 因为 基因 握手 不知不觉 发光 心底 易于 '
+                   '挂账 长单 一体 发怒 火爆 家禽 喧哗 寻觅 淤泥 壁垒 打岔 股民 画册 华裔 可耻 隐性 调休 慰劳 迭起'.split())
+# words the person reads as another word or in another tone: 正当 zhèngdāng (just when) for zhèngdàng (proper), 撇 piē
+# for piě, 因为 yínwéi; the last two are cut off in the source
+OTHER = frozenset('正当 撇 因为 背包 尽量 地道 工地 人家 追究 曲线 审批 应付 大意 掏 夹 唉 咳 拧 苗 哪 握手 不知不觉'.split())
 PACE = {'1': .84, '2': .88, '3': .93, '4': .98, '5': 1.02, '6': 1.05, 'x': 1.0}
 HAN = re.compile(r'[\u4e00-\u9fff]')
 TONES = {'\u0304': '1', '\u0301': '2', '\u030c': '3', '\u0300': '4'}
@@ -134,11 +139,11 @@ def word_rows(cmn):
         syl = syllables(h, p)
         how = None
         if len(h) == 1 and syl and len(syl) == 1:
-            if len(reads[h] | set(syl)) == 1 and os.path.exists(os.path.join(people[0], f'cmn-{h}.mp3')):
+            if h not in OTHER and len(reads[h] | set(syl)) == 1 and os.path.exists(os.path.join(people[0], f'cmn-{h}.mp3')):
                 how = 'h:' + h
             elif syl[0][-1] != '5' and os.path.exists(os.path.join(people[1], f'cmn-{syl[0]}.mp3')):
                 how = 's:' + syl[0]
-        elif len(per[h]) == 1 and os.path.exists(os.path.join(people[0], f'cmn-{h}.mp3')):
+        elif h not in OTHER and len(per[h]) == 1 and os.path.exists(os.path.join(people[0], f'cmn-{h}.mp3')):
             how = 'h:' + h
         if how is None and h in SPLICE:
             how = 'p:' + '+'.join(sandhi(syl))

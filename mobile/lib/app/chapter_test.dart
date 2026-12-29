@@ -182,8 +182,8 @@ class SkipTest {
       for (final x in [...near, ...same, ...fresh]) {
         if (opts.length == 4) break;
         final v = val(x);
-        if (x.h == w.h || v.isEmpty || opts.contains(v) || Distinct.clash(bctMean(a, x), mean)) continue;
-        if (picked.any((o) => Distinct.clash(bctMean(a, o), bctMean(a, x)))) continue;
+        if (x.h == w.h || v.isEmpty || opts.contains(v) || Distinct.clash(bctMean(a, x), mean) || Distinct.near(x.h, w.h)) continue;
+        if (picked.any((o) => Distinct.clash(bctMean(a, o), bctMean(a, x)) || Distinct.near(o.h, x.h))) continue;
         opts.add(v);
         picked.add(x);
       }

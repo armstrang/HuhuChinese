@@ -268,7 +268,7 @@ C('sh1-27', '1-021', ['Maaf, aku terlambat', "Sorry I'm late", 'ขอโทษ�
     ('b', '没关系。你坐什么车来？', 'Tidak apa-apa. Kamu naik apa ke sini?', 'No problem. How did you get here?', 'ไม่เป็นไรค่ะ นั่งรถอะไรมาคะ', 'Không sao. Anh đi xe gì đến?'),
     ('a', '坐出租车，车很多。', 'Naik taksi, mobilnya banyak sekali.', 'By taxi. There was a lot of traffic.', 'นั่งแท็กซี่ครับ รถเยอะมาก', 'Đi taxi, xe đông lắm.'),
     ('b', '现在几点了？', 'Sekarang jam berapa?', 'What time is it now?', 'ตอนนี้กี่โมงแล้วคะ', 'Bây giờ mấy giờ rồi?'),
-    ('a', '六点五十，电影七点。', 'Jam tujuh kurang sepuluh, filmnya jam tujuh.', "Ten to seven. The film's at seven.", 'หกโมงห้าสิบครับ หนังเริ่มเจ็ดโมง', 'Sáu giờ năm mươi, phim bảy giờ.'),
+    ('a', '六点五十，电影七点。', 'Jam tujuh kurang sepuluh, filmnya jam tujuh.', "Ten to seven. The film's at seven.", 'หกโมงห้าสิบครับ หนังเริ่มหนึ่งทุ่ม', 'Sáu giờ năm mươi, phim bảy giờ.'),
     ('b', '好，我们去看电影吧！', 'Oke, ayo kita nonton!', "OK, let's go and watch the film!", 'ดีค่ะ ไปดูหนังกันเถอะ', 'Được, mình đi xem phim thôi!'),
 ])
 
@@ -324,7 +324,7 @@ C('sh1-32', '1-034', ['Tidak enak badan', 'Feeling unwell', 'รู้สึก�
 
 C('sh1-33', '1-002', ['Boleh pakai komputermu?', 'Can I use your computer?', 'ขอใช้คอมพิวเตอร์หน่อย', 'Cho em dùng máy tính nhé?'],
   ('f', ['Adik perempuan', 'Younger sister', 'น้องสาว', 'Em gái']), ('m', ['Kakak laki-laki', 'Older brother', 'พี่ชาย', 'Anh trai']), [
-    ('a', '我能看一下你的电脑吗？', 'Boleh aku pakai komputermu sebentar?', 'Can I use your computer for a moment?', 'ขอใช้คอมพิวเตอร์ของพี่สักครู่ได้ไหมคะ', 'Em dùng máy tính của anh một chút được không?'),
+    ('a', '我能看一下你的电脑吗？', 'Boleh aku lihat komputermu sebentar?', 'Can I have a look at your computer for a moment?', 'ขอดูคอมพิวเตอร์ของพี่สักครู่ได้ไหมคะ', 'Em xem máy tính của anh một chút được không?'),
     ('b', '可以，你做什么？', 'Boleh, untuk apa?', 'Sure. What do you need it for?', 'ได้ จะทำอะไร', 'Được, em làm gì?'),
     ('a', '我想找一个饭店。', 'Aku mau cari restoran.', 'I want to find a restaurant.', 'อยากหาร้านอาหารสักร้านค่ะ', 'Em muốn tìm một nhà hàng.'),
     ('b', '好，电脑在桌子上。', 'Oke, komputernya di atas meja.', "Sure, it's on the desk.", 'ได้ คอมอยู่บนโต๊ะ', 'Được, máy tính ở trên bàn.'),

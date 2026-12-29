@@ -346,7 +346,7 @@ I18N.vi = {
       'quiz',
       'Kiểm tra và câu hỏi điền câu',
       [
-        'Chọn dạng câu hỏi trong menu: Nhận biết (chữ Hán → nghĩa), Nhớ lại (nghĩa → chữ Hán), Thanh điệu, Nghe, Câu, <b>Gõ pinyin</b> (nghĩa → pinyin theo trí nhớ, không có lựa chọn), <b>Bản dịch</b> (chọn bản dịch đúng ý; không cần trùng từng chữ), và Thi thử HSK. Bài luyện hằng ngày ở Trang chủ vẫn tự chọn từ và dạng câu hỏi cho bạn.',
+        'Chọn dạng câu hỏi trong menu: Nhận biết (chữ Hán → nghĩa), Nhớ lại (nghĩa → chữ Hán), Thanh điệu, Nghe, Câu, <b>Bản dịch</b> (chọn bản dịch đúng ý; không cần trùng từng chữ), và <b>Hỗn hợp</b> (tất cả các dạng lần lượt). Thi thử HSK nằm ở tab Thi. Bài luyện hằng ngày ở Trang chủ vẫn tự chọn từ và dạng câu hỏi cho bạn.',
         'Câu hỏi điền câu có trợ giúp theo cấp của từ: HSK 1–2 có nghĩa và pinyin, HSK 3–4 chỉ có nghĩa, HSK 5 trở lên chỉ có câu. Khi từ đã nhớ chắc, trợ giúp sẽ dần biến mất. Trợ giúp này không làm bạn mất điểm. Nếu vẫn bí, dùng <b>Xem bản dịch</b>, nhưng câu đó sẽ không tăng điểm.',
         'Nếu bạn thấy lựa chọn của mình cũng hợp với câu, chạm <b>Lựa chọn của tôi cũng đúng</b> (tối đa 3 lần mỗi ngày). Câu đó không tính, và hai từ đó sẽ không bị ghép với nhau nữa.',
       ],
@@ -402,8 +402,8 @@ I18N.vi = {
       'backup',
       'Sao lưu và quyền riêng tư',
       [
-        'Toàn bộ tiến độ nằm trên điện thoại này. Ứng dụng không dùng internet.',
-        '<b>Sao lưu</b> trong Cài đặt tạo một mã văn bản gồm tiến độ, cảnh giới, mục tiêu và ngày bế quan. Dán nó vào <b>Khôi phục</b> trên điện thoại khác. Lịch sử trả lời không nằm trong mã.',
+        'Tiến độ của bạn nằm trên điện thoại này. Huhu Chinese không có máy chủ và không nhận dữ liệu của bạn.',
+        'Trong Cài đặt, phần sao lưu lưu toàn bộ tiến độ vào một tệp, gồm cả lịch sử trả lời. Trên điện thoại khác, chọn <b>Khôi phục từ tệp</b>. Nếu muốn, bạn có thể kết nối Google Drive. Bản sao nằm trong Drive của chính bạn.',
         'Bạn có thể xóa lịch sử trả lời trong Thống kê; tiến độ từ vẫn giữ nguyên.',
       ],
     ],
@@ -412,7 +412,7 @@ I18N.vi = {
       'Âm thanh và hiển thị',
       [
         'Nút loa phát bản ghi âm có sẵn trong ứng dụng, không cần mạng. Câu ví dụ trong danh sách từ thì bạn tự đọc: chạm micrô rồi xem kết quả.',
-        'Cỡ chữ theo cài đặt điện thoại. Giao diện nằm trong Cài đặt: tự động, sáng, tối hoặc đen tuyền.',
+        'Cỡ chữ theo cài đặt điện thoại. Giao diện nằm trong Cài đặt: màu đỏ hoặc ngọc, rồi tự động, sáng hoặc tối.',
       ],
     ],
   ],
@@ -640,7 +640,7 @@ I18N.vi = {
     ],
     [
       'Luyện tập và menu',
-      'Bên dưới thẻ có Thẻ, Kiểm tra, Ngữ pháp và Danh sách để luyện tự do. Thanh dưới cùng có <b>Học</b>, <b>HSKK</b> để luyện nói và <b>Thi</b> để thi thử. Con dấu đỏ bên cạnh mở Thức Hải, nơi xem tiến bộ của bạn.',
+      'Bên dưới thẻ có Thẻ, Kiểm tra, Ngữ pháp và Danh sách để luyện tự do. Thanh dưới cùng có <b>Học</b>, <b>Nói</b> để luyện nói và <b>Thi</b> để thi thử. Con dấu đỏ bên cạnh mở Thức Hải, nơi xem tiến bộ của bạn.',
     ],
     [
       'Bắt đầu từ Bản đồ bài',
@@ -803,7 +803,7 @@ I18N.vi = {
   wNextU: 'Bài sau',
   wPrevW: 'Từ trước',
   wNextW: 'Từ sau',
-  navMoved: 'Danh sách, Thẻ và Trắc nghiệm giờ nằm trong tab HSK. Luyện nói ở HSKK, mọi bài thi ở tab Thi.',
+  navMoved: 'Danh sách, Thẻ và Trắc nghiệm giờ nằm trong tab Học. Luyện nói ở tab Nói, mọi bài thi ở tab Thi.',
   studyL: 'Tự học',
   hkL1: 'Sơ cấp',
   hkL2: 'Trung cấp',

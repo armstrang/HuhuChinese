@@ -84,6 +84,8 @@ class GPoint {
   final int l;
   final List<String> keys;
   final List<String> blk; // longer compound words containing a key that should NOT match this point
+  /// strings in which the point's word is something else (主要是 for 要是, 今天天气 for 天天), from the book's `no:` line
+  List<String> no = const [];
   final RegExp? m;
   final Map<String, String> x;
   final List<Word> ex, pool;
@@ -138,6 +140,9 @@ class GPoint {
 
   /// Masks blocking compound words in [z] without splitting any multi-char key of this point.
   String _masked(String z) {
+    for (final w in no) {
+      z = z.replaceAll(w, '□' * w.length);
+    }
     if (blk.isEmpty) return z;
     final units = z.codeUnits;
     final out = List<int>.of(units);
@@ -185,6 +190,13 @@ class GPoint {
   /// Finds the exact standalone `(key, startIndex)` to blank in [z], never blanking inside compounds like 现在/今天/这个.
   (String, int)? keySpanIn(String z) {
     final masked = _masked(z);
+    // the word where the pattern stands: 你觉得我讲得怎么样 = 讲[得], never 觉[得]
+    for (final Match x in m == null ? const <Match>[] : m!.allMatches(masked)) {
+      for (final k in _sortedKeys) {
+        final idx = masked.indexOf(k, x.start);
+        if (idx >= 0 && idx < x.end) return (k, idx);
+      }
+    }
     for (final k in _sortedKeys) {
       final idx = masked.indexOf(k);
       if (idx >= 0) return (k, idx);
@@ -271,6 +283,7 @@ class GBook {
       p.t = (o['t'] as num?)?.toInt() ?? 10;
       p.v = {for (final e in ((o['v'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num).toInt()};
       p.nh = o['nh'] == 1;
+      p.no = ((o['no'] as List?) ?? const []).cast<String>();
       p.eg = [
         for (final e in (o['eg'] as List?) ?? const [])
           GEx('${(e as Map)['z']}', '${e['py']}', _m(e['tr']) ?? const {}, [
@@ -419,11 +432,21 @@ class GPractice {
 
   List<Word> sentences(GPoint p) => [...p.pool, for (final e in p.own) gOwnWord(p, e)];
 
+  static bool _twice(String k, String z) => z.indexOf(k) != z.lastIndexOf(k);
+
+  /// the pattern itself says its word twice (又 A 又 B, 去也罢，不去也罢): most of its sentences do
+  static bool _doubles(GPoint p) {
+    final ks = [for (final e in p.own) (p.keyIn(e.zh), e.zh)];
+    return ks.where((x) => x.$1 != null && _twice(x.$1!, x.$2)).length * 2 > ks.length;
+  }
+
   /// A gap: the point's standalone word blanked at its verified span (never inside a compound word).
   GItem? gap(GPoint p, Word d, {String? activeBook}) {
     final span = p.keySpanIn(d.z);
     if (span == null) return null;
     final (k, at) = span;
+    // the word still stands in the rest: only where the pattern says it twice (又…又…), there it is what is learned
+    if (_twice(k, d.z) && !_doubles(p)) return null;
     final gapText = '${d.z.substring(0, at)}＿＿${d.z.substring(at + k.length)}';
     final others = <String>[];
     void take(Iterable<GPoint> src) {

@@ -77,6 +77,7 @@ fs: 主语 + 动词 + 疑问代词
 w: Kata tanya tetap di tempatnya dan tidak pakai 吗: 你去哪儿？ | The question word stays in place and takes no 吗: 你去哪儿？ | คำถามอยู่ที่เดิม และไม่ใช้ 吗: 你去哪儿？ | Từ để hỏi giữ nguyên chỗ và không thêm 吗: 你去哪儿？
 k: 什么|谁|哪儿|几|多少|怎么
 m: (什么|谁|哪儿|哪里|几|多少|怎么)
+no: 怎么样
 id: Kata tanya tidak pindah ke depan: 你去哪儿？ (bukan 哪儿你去？). Tidak pakai 吗.
 en: The question word stays in place: 你去哪儿？ (not 哪儿你去？). No 吗 with it.
 th: คำถามไม่ย้ายไปหน้าประโยค 你去哪儿？ และไม่ใช้ 吗
@@ -120,7 +121,7 @@ n: míngcí wèiyǔjù | Bilang umur, harga, tanggal | Saying age, price and dat
 fs: 主语 + 名词{umur / harga / tanggal|age / price / date|อายุ / ราคา / วันที่|tuổi / giá / ngày}
 w: Untuk umur, harga dan tanggal tidak perlu 是: 我二十岁. | Age, price and date need no 是: 我二十岁. | อายุ ราคา และวันที่ไม่ต้องใช้ 是: 我二十岁 | Tuổi, giá, ngày không cần 是: 我二十岁.
 k:
-m: ^(今天|明天|昨天|现在|我|他|她)[^是有]{0,3}(星期|月|号|点|岁|块)
+m: ^(今天|明天|昨天|现在(?:上午|下午|早上|晚上)?|这个|这本书|[^，。]{0,2}(我|你|他|她)[^，。是有在去回起上下睡买要想吃会]{0,4})[^，。是有在去回起上下睡买要想吃会]{0,3}(星期[一二三四五六日天几]|[几一二三四五六七八九十]+[点岁块号]半?)了?[。？，]
 id: Untuk tanggal, umur, harga dan waktu tidak perlu 是: 今天星期一, 我二十岁.
 en: Dates, ages, prices and times need no 是: 今天星期一, 我二十岁.
 th: วันที่ อายุ ราคา และเวลา ไม่ต้องใช้ 是 今天星期一 我二十岁
@@ -133,7 +134,7 @@ e: @w [1 明天] [2 十二 号] ， 我们 开会 。 | Míngtiān shí'èr hào
 e: @y [1 我 弟弟] [2 六 岁] 。 | Wǒ dìdi liù suì. | Adikku enam tahun. | My little brother is six. | น้องชายฉันอายุหกขวบ | Em trai tớ sáu tuổi.
 e: @w [1 现在] [2 九 点 半] ， 会议{rapat|meeting|การประชุม|cuộc họp} 开始{mulai|start|เริ่ม|bắt đầu} 了 。 | Xiànzài jiǔ diǎn bàn, huìyì kāishǐ le. | Sekarang pukul sembilan lewat tiga puluh, rapat sudah dimulai. | It's half past nine now, and the meeting has begun. | ตอนนี้เก้าโมงครึ่ง ประชุมเริ่มแล้ว | Bây giờ chín giờ rưỡi, cuộc họp đã bắt đầu.
 e: @w [1 今天] [2 星期 三] ， 经理{manajer|manager|ผู้จัดการ|giám đốc} 不 在 。 | Jīntiān xīngqī sān, jīnglǐ bú zài. | Hari ini hari Rabu, manajer tidak ada. | Today is Wednesday, and the manager isn't in. | วันนี้วันพุธ ผู้จัดการไม่อยู่ | Hôm nay là thứ Tư, giám đốc không có mặt.
-e: @w [1 这 本 书] [2 三十 块] ， 请 您 付{membayar|pay|จ่าย|trả} 现金{tunai|cash|เงินสด|tiền mặt} 。 | Zhè běn shū sānshí kuài, qǐng nín fù xiànjīn. | Buku ini tiga puluh yuan, mohon bayar tunai. | This book costs thirty yuan; please pay in cash. | หนังสือเล่มนี้สามสิบหยวน กรุณาชำระเป็นเงินสด | Quyển sách này ba mươi đồng, xin ông/bà trả tiền mặt.
+e: @w [1 这 本 书] [2 三十 块] ， 请 您 付{membayar|pay|จ่าย|trả} 现金{tunai|cash|เงินสด|tiền mặt} 。 | Zhè běn shū sānshí kuài, qǐng nín fù xiànjīn. | Buku ini tiga puluh yuan, mohon bayar tunai. | This book costs thirty yuan; please pay in cash. | หนังสือเล่มนี้สามสิบหยวน กรุณาชำระเป็นเงินสด | Quyển sách này ba mươi tệ, xin ông/bà trả tiền mặt.
 
 = S | 动词谓语句 | 主语 + 动词 (+ 宾语)
 t: 1
@@ -348,7 +349,7 @@ n: dìngyǔ | Menjelaskan benda: "bukuku" | Describing a noun: "my book" | ข�
 fs: 定语 + 的 + 名词
 w: Penjelas selalu di depan bendanya, kebalikan bahasa Indonesia: 红色的车 = mobil merah. | The describer always comes before the noun: 红色的车 = a red car. | ส่วนขยายอยู่หน้าคำนามเสมอ กลับกับภาษาไทย: 红色的车 = รถสีแดง | Từ bổ nghĩa luôn đứng trước danh từ, ngược với tiếng Việt: 红色的车 = xe màu đỏ.
 k:
-m: 的[^\s]
+m: 的[^\s，。？！]
 id: Keterangan benda selalu di depan bendanya, tidak seperti bahasa Indonesia: 红色的车 = mobil merah.
 en: A noun's description always comes before the noun: 红色的车 is a red car.
 th: คำขยายคำนามอยู่หน้าคำนามเสมอ ต่างจากภาษาไทย 红色的车 คือรถสีแดง
@@ -434,7 +435,7 @@ i: 2-048
 n: míngcíxìng wèiyǔ | Harga dan jumlah tanpa 是 | Prices and amounts without 是 | ราคาและจำนวนไม่ใช้ 是 | Giá và số lượng không cần 是
 fs: 主语 + 数量
 k:
-m: ^.{1,4}[一二两三四五六七八九十][个岁块点]
+m: ^[^，。是有在去回起上下睡买要想吃会快给学说]{1,6}[一二两三四五六七八九十]+(岁|块|点半?)了?[。，？]
 id: Angka, jumlah atau kata benda bisa jadi predikat tanpa 是: 一个人三块.
 en: Numbers, amounts or nouns can be the predicate without 是: 一个人三块.
 th: ตัวเลข จำนวน หรือคำนามเป็นภาคแสดงได้โดยไม่มี 是 一个人三块
@@ -547,7 +548,7 @@ i: 1-039
 n: bìngliè fùjù | Dua kalimat berdampingan | Two sentences side by side | สองประโยคเคียงกัน | Hai câu song song
 fs: 分句1 ， 分句2
 k:
-m: ，
+m: (我|他|她|哥哥|姐姐|白天)[^，。？！]{1,6}，(你|我|他|她|弟弟|妹妹|晚上|下午)[^，。？！]{1,8}[。，]
 id: Dua kalimat sejajar digabung dengan koma, sering tanpa kata sambung: 他是老师，我是学生。
 en: Two equal clauses joined by a comma, often with no linking word: 他是老师，我是学生。
 th: สองประโยคเท่ากันเชื่อมด้วยจุลภาค มักไม่มีคำเชื่อม 他是老师，我是学生。
@@ -688,7 +689,7 @@ i: 1-042
 n: jìnxíngtài | Sedang …: 在, 正在 | Doing it now: 在, 正在 | กำลัง …: 在 正在 | Đang …: 在, 正在
 fs: 主语 + 正在/在{sedang|be -ing|กำลัง|đang} + 动词
 k: 正在|在
-m: (正在|在)[^\s]{1,4}呢?
+m: 正在|在(看|学汉|学中|学习|做|玩|睡|吃|喝|写|听|画|踢|洗|等|开会|找|打|下雨|休息|聊|上课|研究|进行|修|招|播|调查|出租|给|想|说|准备|打扫|工作呢)
 id: 正在 atau 在 sebelum kata kerja = sedang: 他在看书呢.
 en: 正在 or 在 before the verb means in the middle of: 他在看书呢.
 th: 正在 หรือ 在 หน้ากริยา คือกำลัง 他在看书呢
@@ -749,6 +750,7 @@ i: 1-004
 n: yíwèn dàicí | Kata tanya: siapa, apa, berapa | Question words: who, what, how many | คำถาม: ใคร อะไร เท่าไร | Từ để hỏi: ai, gì, mấy
 fs: 谁/什么/哪/哪儿/几/多少/怎么
 k: 谁|什么|哪儿|哪里|哪|几|多少|怎么
+no: 怎么样
 id: Kata tanya berdiri di tempat jawabannya: 你是谁？ jawabannya juga di posisi 谁.
 en: A question word stands where the answer goes: in 你是谁？ the answer takes the place of 谁.
 th: คำถามอยู่ตรงตำแหน่งของคำตอบ 你是谁？ คำตอบก็อยู่ตรงที่ 谁
@@ -854,6 +856,7 @@ i: 1-051
 n: shí liàngcí | Berapa lama: menit, jam, hari | How long: minutes, hours, days | นานเท่าไร: นาที ชั่วโมง วัน | Bao lâu: phút, giờ, ngày
 fs: 动词 + 数词 + 分钟/小时/天/年/星期
 k: 分钟|小时|天|年|星期
+m: [一两二三四五六七八九十几半个](分钟|小时|天|年|星期)
 id: Lama waktu memakai kata ukur waktu: 三天, 两个小时, 十分钟.
 en: Durations use time words: 三天, 两个小时, 十分钟.
 th: ระยะเวลาใช้คำบอกเวลา 三天 两个小时 十分钟
@@ -918,6 +921,7 @@ n: qiánshù biǎoshìfǎ | Bilang harga: 块, 毛 | Saying prices: 块, 毛 | �
 fs: 数词 + 块/元
 w: 毛 di akhir sering tidak diucapkan: 三块五 = 3,5 yuan. | The last 毛 is often dropped: 三块五 = 3.50 yuan. | 毛 ท้ายมักละไว้: 三块五 = 3.5 หยวน | 毛 cuối thường được bỏ: 三块五 = 3,5 tệ.
 k: 块|元|毛|角|钱
+no: 这块
 id: Uang: 块 (lisan) atau 元 (tulisan), lalu 毛/角: 三块五 = 3,5 yuan.
 en: Money: 块 (spoken) or 元 (written), then 毛/角: 三块五 is 3.5 yuan.
 th: เงิน 块 (พูด) หรือ 元 (เขียน) แล้วตามด้วย 毛/角 三块五 คือ 3.5 หยวน
@@ -927,9 +931,9 @@ e: @d 苹果 [1 五] [2 块] 五 一 斤{setengah kilo|jin (half a kilo)|ชั�
 e: @s 这 本 书 [1 三十] [2 元] 。 | Zhè běn shū sānshí yuán. | Buku ini tiga puluh yuan. | This book is thirty yuan. | หนังสือเล่มนี้สามสิบหยวน | Quyển sách này ba mươi tệ.
 e: @w 这个 [1 一 百] [2 块] ， 您 要 几 个 ？ | Zhège yìbǎi kuài, nín yào jǐ ge? | Ini seratus yuan, Anda mau berapa? | It's a hundred yuan each, how many would you like? | อันนี้ร้อยหยวน คุณจะเอากี่อันครับ | Cái này một trăm tệ, anh muốn mấy cái ạ?
 e: @y 我 有 [1 十] [2 块] 钱 ！ | Wǒ yǒu shí kuài qián! | Aku punya sepuluh yuan! | I've got ten yuan! | ฉันมีเงินสิบหยวน | Tớ có mười tệ!
-e: @w 这 个 [1 五 十] [2 块] ， 请问 您 要 吗 ？ | Zhè ge wǔshí kuài, qǐngwèn nín yào ma? | Ini lima puluh yuan, apakah Anda mau? | This one is fifty yuan; would you like it? | อันนี้ห้าสิบหยวน ท่านต้องการไหมคะ | Cái này năm mươi đồng, ông/bà có lấy không?
-e: @w 一共{semuanya|altogether|ทั้งหมด|tổng cộng} [1 二十] [2 元] ， 谢谢 。 | Yígòng èrshí yuán, xièxie. | Totalnya dua puluh yuan, terima kasih. | That's twenty yuan in total; thank you. | รวมทั้งหมดยี่สิบหยวน ขอบคุณค่ะ | Tổng cộng hai mươi đồng, cảm ơn.
-e: @w 请 付{membayar|pay|จ่าย|trả} [1 三十] [2 块] 。 | Qǐng fù sānshí kuài. | Mohon bayar tiga puluh yuan. | Please pay thirty yuan. | กรุณาชำระสามสิบหยวน | Xin trả ba mươi đồng.
+e: @w 这 个 [1 五 十] [2 块] ， 请问 您 要 吗 ？ | Zhè ge wǔshí kuài, qǐngwèn nín yào ma? | Ini lima puluh yuan, apakah Anda mau? | This one is fifty yuan; would you like it? | อันนี้ห้าสิบหยวน ท่านต้องการไหมคะ | Cái này năm mươi tệ, ông/bà có lấy không?
+e: @w 一共{semuanya|altogether|ทั้งหมด|tổng cộng} [1 二十] [2 元] ， 谢谢 。 | Yígòng èrshí yuán, xièxie. | Totalnya dua puluh yuan, terima kasih. | That's twenty yuan in total; thank you. | รวมทั้งหมดยี่สิบหยวน ขอบคุณค่ะ | Tổng cộng hai mươi tệ, cảm ơn.
+e: @w 请 付{membayar|pay|จ่าย|trả} [1 三十] [2 块] 。 | Qǐng fù sānshí kuài. | Mohon bayar tiga puluh yuan. | Please pay thirty yuan. | กรุณาชำระสามสิบหยวน | Xin trả ba mươi tệ.
 
 = E | 时间表示法 | 年 → 月 → 日 → 点 → 分
 t: 2
@@ -939,6 +943,7 @@ n: shíjiān biǎoshìfǎ | Bilang tanggal dan jam | Saying dates and times | �
 fs: 数词 + 年/月/号/点/分/星期
 w: Dari yang besar ke yang kecil: tahun, bulan, tanggal, lalu jam. | Big to small: year, month, day, then the hour. | จากใหญ่ไปเล็ก: ปี เดือน วัน แล้วเวลา | Từ lớn đến nhỏ: năm, tháng, ngày, rồi giờ.
 k: 年|月|号|日|点|分|星期
+no: 点儿
 id: Waktu ditulis dari yang besar ke yang kecil: 2026年11月18号 下午三点.
 en: Time goes from big to small: 2026年11月18号 下午三点.
 th: เวลาเขียนจากหน่วยใหญ่ไปเล็ก 2026年11月18号 下午三点
@@ -1019,7 +1024,7 @@ i: 1-016
 n: jiècí "zài" | Di mana: 在 + tempat | Where: 在 + place | ที่ไหน: 在 + สถานที่ | Ở đâu: 在 + nơi chốn
 fs: 主语 + 在 + 地方 + 动词
 k: 在
-m: 在.{1,6}[^\s]
+m: 在(?!看|学汉|学中|学做|做|玩|睡|吃|喝|写|听|画|踢|洗|找|打|下雨|休息|聊|上课|上高|研究|开会|想|说|准备|修|哪里工)[^，。？！]
 id: 在 + tempat sebelum kata kerja: 我在学校学习 = aku belajar di sekolah.
 en: 在 + place comes before the verb: 我在学校学习 is I study at school.
 th: 在 + สถานที่ วางหน้ากริยา 我在学校学习 คือฉันเรียนที่โรงเรียน
@@ -1040,6 +1045,7 @@ i: 1-017
 n: jiècí "hé / duì" | Dengan dan kepada: 和, 对 | With and to: 和, 对 | กับ และ ต่อ: 和 对 | Với và đối với: 和, 对
 fs: 主语 + 和/跟/对 + 人 + 动词
 k: 和|对|跟
+no: 说得对|对身体
 id: 和/跟 = dengan, bersama seseorang. 对 = kepada, terhadap: 他对我很好.
 en: 和/跟 is with someone. 对 is to or towards: 他对我很好.
 th: 和/跟 คือกับใครบางคน 对 คือต่อ 他对我很好
@@ -1102,6 +1108,7 @@ i: 1-003
 n: néngyuàn dòngcí: xiǎng / yào | Ingin dan mau: 想, 要 | Would like and want: 想, 要 | อยากและจะ: 想 要 | Muốn: 想 và 要
 fs: 主语 + 想/要 + 动词
 k: 想|要
+no: 很想我
 id: 想 = ingin, masih rencana lunak. 要 = mau, lebih tegas dan sudah diputuskan.
 en: 想 is would like, a soft wish. 要 is want or will, firmer and already decided.
 th: 想 คืออยากทำ ยังเป็นความต้องการเบา ๆ 要 คือจะทำ หนักแน่นและตัดสินใจแล้ว
@@ -1121,7 +1128,7 @@ v: h2 3
 i: 1-015
 n: líhécí | Kata kerja yang bisa dipisah: 见面 | Split verbs: 见面 | กริยาแยกได้: 见面 | Động từ ly hợp: 见面
 fs: 动词{bagian kerja|verb part|ส่วนกริยา|phần động từ} + 了/过{(sudah / pernah)|(done / ever)|(แล้ว / เคย)|(rồi / từng)} + 宾语{bagian benda|object part|ส่วนกรรม|phần tân ngữ}
-w: Yang disisipkan masuk ke tengah: 见了面, bukan 见面了. | Extra bits go in the middle: 见了面, not 见面了. | ส่วนที่เพิ่มแทรกตรงกลาง: 见了面 | Phần thêm chen vào giữa: 见了面.
+w: Yang disisipkan masuk ke tengah: 见了一次面, bukan 见面了一次. | Extra bits go in the middle: 见了一次面, not 见面了一次. | ส่วนที่เพิ่มแทรกตรงกลาง: 见了一次面 ไม่ใช่ 见面了一次 | Phần thêm chen vào giữa: 见了一次面, không phải 见面了一次.
 k: 见面|睡觉|上课|下课|跑步|游泳|唱歌|跳舞|帮忙|吃饭
 id: Kata kerja yang bisa dipisah: bagian lain masuk di tengah, 见了一次面, bukan 见面了一次.
 en: Verbs that split: other words go in the middle, 见了一次面, not 见面了一次.

@@ -404,10 +404,9 @@ ans: B
 tr: Hari ini capek sekali, aku mau pulang lebih awal dan tidur. | I'm so tired today; I want to go home early and sleep. | วันนี้เหนื่อยมาก อยากกลับบ้านนอนเร็ว ๆ | Hôm nay tôi mệt quá, muốn về nhà ngủ sớm.
 
 ## pq b7
-say: 先生，这是您的找钱，二十块。
+say: 先生，这是找您的钱，二十块。
 img: A=coin B=credit-card C=dollar-banknote
 ans: C
-allow: 找钱
 tr: Tuan, ini kembaliannya, dua puluh yuan. | Sir, here's your change, twenty yuan. | คุณผู้ชาย เงินทอนยี่สิบหยวนค่ะ | Thưa anh, tiền thừa của anh đây, hai mươi tệ.
 
 ## pq b8

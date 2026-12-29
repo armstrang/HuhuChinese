@@ -243,11 +243,11 @@ def old_town():
 
 
 def round_table(cx, cy, r=36, me=2):
-    """a dinner table from above, its door on the right: the host faces it"""
+    """a dinner table from above, its door on the right: the host faces it, the first guest at the host's right hand"""
     s = circ(cx, cy, r * .62, "#F3DCC0", 2) + circ(cx, cy, r * .28, WHITE, 1.4)
     cols = (SEAL, SUN, "#6F8F78", GREY_L, GREY_L, GREY_L)
     for i, c in enumerate(cols):
-        a = math.pi + i * math.pi / 3
+        a = math.pi - i * math.pi / 3
         s += circ(cx + r * math.cos(a), cy + r * math.sin(a), 8.4, c, 1.8)
     return s
 

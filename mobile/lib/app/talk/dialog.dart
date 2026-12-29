@@ -893,7 +893,7 @@ const lateDelivery = Scenario(
   lines: {
     'open': [
       Line('喂，你好。我订的货已经晚了三天，到底是怎么回事？', 'Halo. Pesanan saya sudah terlambat tiga hari, sebenarnya ada apa?'),
-      Line('你好，我是王先生。我们的货怎么还没到？已经晚了三天了。', 'Halo, saya Pak Wang. Kenapa barang kami belum sampai? Sudah terlambat tiga hari.'),
+      Line('你好，我姓王。我们的货怎么还没到？已经晚了三天了。', 'Halo, saya Pak Wang. Kenapa barang kami belum sampai? Sudah terlambat tiga hari.'),
     ],
     'wantSorry': [
       Line('你先别解释。货晚了三天，你们连一句道歉都没有吗？', 'Jangan menjelaskan dulu. Barang terlambat tiga hari, kalian tidak minta maaf sama sekali?'),
@@ -1001,7 +1001,7 @@ final wrongBatch = Scenario(
   lines: {
     ...lateDelivery.lines,
     'open': [
-      const Line('我是陈女士。我们订的是蓝色款，可收到的是红色款。{d}就要用，能给我们换吗？',
+      const Line('我姓陈。我们订的是蓝色款，可收到的是红色款。{d}就要用，能给我们换吗？',
           'Saya Bu Chen. Kami pesan yang biru, tapi yang datang merah. Barangnya dibutuhkan hari {d}. Bisa diganti?'),
     ],
     'whichItem': [
@@ -1035,7 +1035,7 @@ final invoiceMismatch = Scenario(
   lines: {
     ...lateDelivery.lines,
     'open': [
-      const Line('你好，我是林先生。合同写的是一千元，你们却扣了一千二百元。发票金额也错了。请问怎么处理？',
+      const Line('你好，我姓林。合同写的是一千元，你们却扣了一千二百元。发票金额也错了。请问怎么处理？',
           'Halo, saya Pak Lin. Kontraknya 1.000 yuan, tapi rekening kami didebit 1.200 yuan. Nominal fakturnya juga salah. Bisa dibantu?'),
     ],
     'amountAnswer': [

@@ -624,6 +624,7 @@ class ChapterQuiz {
     final lex = LessonLex.of(a);
     final sure = <String>[], loose = <String>[], fits = <String>[];
     for (final h in _wrongWords(w, _words)) {
+      if (Distinct.fitsToo(w.h, h)) continue; // a second right answer
       final x = lex.byHan[h];
       (x == null || !a.lm.clozeFits(w, x, z: z)
               ? sure
@@ -731,22 +732,25 @@ class ChapterQuiz {
       final (o, i) = _mix(t.right, [t.wrong]);
       // the meaning of this very sentence, or none: another sentence's meaning over it would mislead
       final m = l.make.where((m) => sameSentence(t.right, m.ok)).firstOrNull;
-      return QItem(QKind.pattern, ask: m?.prompt ?? _trOf(t.right), opts: o, ans: i, q: 'p', of: of, why: t.whyIn(a.lang));
+      final when = t.whenIn(a.lang);
+      return QItem(QKind.pattern, ask: when.isNotEmpty ? when : m?.prompt ?? _trOf(t.right), opts: o, ans: i, q: 'p', of: of, why: t.whyIn(a.lang));
     }
     // the dialogue's line with the pattern, else its examples: the first where its key (or its match) shows
     String line = '', key = '';
     var at = -1;
     for (final z in [?l.patternLine?.zh, for (final e in p.eg) e.z]) {
       final sp = p.keySpanIn(z);
-      if (sp != null && sp.$1.isNotEmpty) {
-        (line, key, at) = (z, sp.$1, sp.$2);
-        break;
-      }
       final m = p.m?.firstMatch(z);
-      if (m != null && m.group(0)!.isNotEmpty) {
-        (line, key, at) = (z, m.group(0)!, m.start);
-        break;
-      }
+      final hit = sp != null && sp.$1.isNotEmpty
+          ? sp
+          : m != null && m.group(0)!.isNotEmpty
+          ? (m.group(0)!, m.start)
+          : null;
+      if (hit == null) continue;
+      if (key.isEmpty) (line, key, at) = (z, hit.$1, hit.$2);
+      if (z.indexOf(hit.$1) != z.lastIndexOf(hit.$1)) continue; // the rest shows it too: another line if there is one
+      (line, key, at) = (z, hit.$1, hit.$2);
+      break;
     }
     if (key.isEmpty || at < 0) {
       // a pattern with no key to point at (a pattern of whole clauses): one of its examples in order
@@ -848,32 +852,68 @@ class ChapterQuiz {
     return QItem(QKind.speed, parts: ps, ws: [for (final p in ps) p.w!], q: 'm');
   }
 
+  /// a chapter word to take out of [z]: one the learner cannot read back from the page, neither from the rest of the
+  /// line nor from [beside] (QA M11: 感冒 stood twice in one line). With [any] the first word will do.
+  Word? _hidden(String z, {String beside = '', bool any = false, bool wide = false}) => l
+      .wordsIn(z, among: wide ? _levelWordsOf(z) : null)
+      .where((w) => _whole(z, w.h) && (any || !'${z.replaceFirst(w.h, ' ')} $beside'.contains(w.h)))
+      .firstOrNull;
+
+  /// every word of [z] of two characters or more, up to the chapter's level
+  Iterable<Word> _levelWordsOf(String z) => [
+        for (final (_, w) in LessonLex.of(a).cut(z))
+          if (w != null && w.h.length > 1 && w.l <= _lv && w.h != '你好' && w.h != '没有') w,
+      ];
+
+  /// [h] stands in [z] as a word of its own, not as a part of another (算 in 打算, 满 in 满意, 印 in 印尼)
+  bool _whole(String z, String h) {
+    final cut = LessonLex.of(a).cut(z);
+    for (final (i, (t, _)) in cut.indexed) {
+      if (t != h) continue;
+      final next = i + 1 < cut.length ? cut[i + 1] : ('', null);
+      if (h.length > 1 || next.$2 != null || !RegExp(r'^[\u4E00-\u9FFF]$').hasMatch(next.$1)) return true;
+    }
+    return false;
+  }
+
   /// a line of the learner's (or the dialogue's) with one chapter word missing; the bank is that word and others
   QItem? _gap({Set<String> skip = const {}}) {
-    for (final d in l.dialogue) {
-      if (d.zh.isEmpty || skip.contains(d.zh) || skip.contains(d.zh.replaceAll(RegExp(r'[，。？！]'), ''))) continue;
-      final w = l.wordsIn(d.zh).firstOrNull;
-      if (w == null) continue;
-      final (o, i) = _mix(w.h, _wrongFor(w, d.zh));
-      if (o.length < optsLeast) continue;
-      return QItem(QKind.gap, w: w, ask: d.zh.replaceFirst(w.h, '＿' * w.h.runes.length), say: d.zh, opts: o, ans: i, q: 'f');
+    for (final any in [false, true]) {
+      for (final d in l.dialogue) {
+        if (d.zh.isEmpty || skip.contains(d.zh) || skip.contains(d.zh.replaceAll(RegExp(r'[，。？！]'), ''))) continue;
+        final w = _hidden(d.zh, any: any);
+        if (w == null) continue;
+        final (o, i) = _mix(w.h, _wrongFor(w, d.zh));
+        if (o.length < optsLeast) continue;
+        return QItem(QKind.gap, w: w, ask: d.zh.replaceFirst(w.h, '＿' * w.h.runes.length), say: d.zh, opts: o, ans: i, q: 'f');
+      }
     }
     return null;
   }
 
   /// the other person's line and the learner's answer to it with a chapter word missing
   QItem? _fill() {
-    for (final d in l.dialogue) {
-      if (!d.learner || d.zh.isEmpty) continue;
-      final w = l.wordsIn(d.zh).firstOrNull;
-      final q = l.dialogue.where((x) => !x.learner && x.turn == d.turn && x.talkId == d.talkId).firstOrNull;
-      if (w == null || q == null) continue;
-      final (o, i) = _mix(w.h, _wrongFor(w, d.zh));
-      if (o.length < optsLeast) continue;
-      return QItem(QKind.fill, w: w, ask: q.zh, sub: q.tr, claim: d.zh, say: q.zh, opts: o, ans: i, q: 'f');
+    for (final (any, wide) in [(false, false), (false, true), (true, false)]) {
+      for (final d in l.dialogue) {
+        if (!d.learner || d.zh.isEmpty) continue;
+        final q = l.dialogue.where((x) => !x.learner && x.turn == d.turn && x.talkId == d.talkId).firstOrNull;
+        if (q == null) continue;
+        final w = _hidden(d.zh, beside: q.zh, any: any, wide: wide);
+        if (w == null) continue;
+        final (o, i) = _mix(w.h, _wrongFor(w, d.zh));
+        if (o.length < optsLeast) continue;
+        return QItem(QKind.fill, w: w, ask: q.zh, sub: q.tr, claim: d.zh, say: q.zh, opts: o, ans: i, q: 'f');
+      }
     }
     return null;
   }
+
+  /// the sentence with the word put into gap [k]
+  static String droppedIn(List<String> pieces, String key, int k) => [...pieces.take(k), key, ...pieces.skip(k)].join();
+
+  /// places where a pattern's word is right as well as in the dialogue's line (29 Dec 2026, every chapter read):
+  /// 你最近看起来身体特别好 = 看起来你最近身体特别好
+  static const _dropToo = ['看起来你最近', '你看起来最近', '名字也就是说只用', '说甚至已经', '早上特别是没有', '他因为太累了', '时候就看一下桌子好了', '其实每天睡前陪孩子'];
 
   /// the pattern's line in pieces without its key word: which gap does it go in
   QItem? _drop() {
@@ -889,14 +929,20 @@ class ChapterQuiz {
     List<String> side(String x) {
       final bare = x.replaceAll(RegExp(r'[，。？！、,.?!：:；;“”"\s]'), '');
       if (bare.isEmpty) return const [];
-      final ps = lex.pieces(x, most: 3);
+      final ps = lex.pieces(x, most: 3, least: 1);
       return ps.join() == bare ? ps : [bare];
     }
 
     final b = side(before);
     final c = side(after);
     if (b.length + c.length < 2) return null;
-    return QItem(QKind.drop, ask: key, pieces: [...b, ...c], ans: b.length, claim: line, q: 'p');
+    final ps = [...b, ...c];
+    // the other gaps where the word says the same: right too
+    final ok = [
+      for (var k = 0; k <= ps.length; k++)
+        if (k != b.length && _dropToo.any(droppedIn(ps, key, k).contains)) droppedIn(ps, key, k),
+    ];
+    return QItem(QKind.drop, ask: key, pieces: ps, ans: b.length, ok: ok, claim: line, q: 'p');
   }
 
   /// a line of the dialogue → its translation, among other lines' (HSK 4+)
@@ -1144,7 +1190,7 @@ class ChapterQuiz {
 
   static bool _isRight(Lesson l, QItem q, int pick, String text) => switch (q.kind) {
     QKind.match || QKind.speed || QKind.scene => text.isNotEmpty && '0'.allMatches(text).length <= marksSlack,
-    QKind.drop => pick == q.ans,
+    QKind.drop => pick == q.ans || pick >= 0 && q.ok.contains(droppedIn(q.pieces, q.ask, pick)),
     QKind.dict => q.dk != null && markPinyin(q.dk!, text).every((m) => m == SylMark.right),
     QKind.make => sameSentence(text, q.ok) ||
         (q.pieces.isNotEmpty

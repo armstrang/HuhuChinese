@@ -458,8 +458,9 @@ class LessonLex {
   /// the levels whose translations write names in letters
   static bool namesInLetters(int level) => level <= 2;
 
-  /// [s] in 3–5 pieces to put in order (each piece whole words; punctuation dropped)
-  List<String> pieces(String s, {int most = 5}) {
+  /// [s] in 3–5 pieces to put in order (each piece whole words; punctuation dropped). Down to [least] pieces, two that
+  /// make one thing (拿 | 不了, 每 | 位) stay together.
+  List<String> pieces(String s, {int most = 5, int least = 3}) {
     // tokens, kept by clause: a piece never runs across a comma or a full stop while there are pieces enough
     final clauses = <List<String>>[[]];
     var latin = false;
@@ -468,8 +469,24 @@ class LessonLex {
     var loose = false;
     for (final (t, w) in cut(s)) {
       if (_han.hasMatch(t)) {
-        final unknown = w == null && t.length == 1;
+        final unknown = w == null && t.length == 1 && !_leansOn.contains(t) && !_leansBack.contains(t);
         final c = clauses.last;
+        if (t == '国' && c.isNotEmpty && _land.hasMatch(c.last)) {
+          // 美国, 英国 are not in the word list: one piece, never 是美|国
+          final x = c.removeLast();
+          if (x.length > 1) c.add(x.substring(0, x.length - 1));
+          c.add('${x.substring(x.length - 1)}国');
+          loose = false;
+          continue;
+        }
+        if (c.length > 1 && RegExp(r'^[不得]$').hasMatch(c.last) && _potential.hasMatch(c.last + t) && !_leansOn.contains(c[c.length - 2])) {
+          // 住 | 不 | 了 is one thing: 住不了
+          c.add(c.removeLast() + t);
+          c.add(c.removeAt(c.length - 2) + c.removeLast());
+          loose = false;
+          latin = false;
+          continue;
+        }
         unknown && c.isNotEmpty && (loose || c.last.length == 1 && _han.hasMatch(c.last)) ? c.last += t : c.add(t);
         loose = unknown;
         latin = false;
@@ -488,7 +505,16 @@ class LessonLex {
     final toks = [for (final c in clauses) ...c];
     if (toks.length < 2) return const [];
     final n = math.min(most, toks.length);
-    if (clauses.length > n) return _even(toks, n);
+    // more clauses than pieces: whole clauses together, the shortest neighbours first, never a piece that starts in the
+    // middle of one ("不是非今天写完不可先区分一下 | 哪些事")
+    while (clauses.length > n) {
+      int size(int i) => [...clauses[i], ...clauses[i + 1]].join().length;
+      var k = 0;
+      for (var i = 1; i < clauses.length - 1; i++) {
+        if (size(i) < size(k)) k = i;
+      }
+      clauses[k].addAll(clauses.removeAt(k + 1));
+    }
     // pieces per clause, by its length, at least one each
     final per = [for (final c in clauses) math.max(1, (c.length * n / toks.length).round())];
     int sum() => per.fold(0, (a, b) => a + b);
@@ -507,14 +533,74 @@ class LessonLex {
       if (k < 0) break;
       per[k]++;
     }
-    return [for (var i = 0; i < clauses.length; i++) ..._even(clauses[i], per[i])];
+    final out = [for (var i = 0; i < clauses.length; i++) _even(clauses[i], per[i], byHan.containsKey)];
+    for (var left = out.fold(0, (a, c) => a + c.length); left > least; left--) {
+      List<List<String>>? of;
+      var at = 0;
+      for (final c in out) {
+        for (var i = 0; of == null && i + 1 < c.length; i++) {
+          if (_cutCost(c[i].last, c[i + 1].first, byHan.containsKey) >= (least < 3 ? 3 : 5)) (of, at) = (c, i);
+        }
+      }
+      if (of == null) break;
+      of[at].addAll(of.removeAt(at + 1));
+    }
+    return [for (final c in out) for (final p in c) p.join()];
   }
 
-  static List<String> _even(List<String> toks, int n) {
-    final out = <String>[];
-    final per = toks.length / n;
-    for (var k = 0; k < n; k++) {
-      out.add(toks.sublist((k * per).round(), ((k + 1) * per).round()).join());
+  // words that lean on the one after them, and on the one before them: a piece is not cut there while another cut is as
+  // even ("把事|一条条写" and never "把事一|条条写"; 29 Dec 2026)
+  static final _number = RegExp(r'[一二三四五六七八九十百千万两几半]$');
+  static final _land = RegExp(r'[美英法德韩泰俄]$');
+  static const _unit = {'小时', '分钟', '公里', '公斤', '星期', '个月', '个人'};
+  static final _potential = RegExp(r'^[不得](了|下|开|见|到|完|起|动|住|懂|清|着)');
+  static const _pair = {'下雪', '看书', '谢谢你', '谢谢您', '下次', '上次', '贵公司', '水电费', '难以', '好几', '哪国', '越来', '来越', '开口', '吃饭', '没法', '二天'};
+
+  /// the cut between [x] and [y] would go through the word [p]
+  static bool _across(String p, String x, String y) =>
+      [for (var k = 1; k < p.length; k++) k].any((k) => x.endsWith(p.substring(0, k)) && y.startsWith(p.substring(k)));
+  static const _leansOn = {
+    '不', '没', '没有', '很', '太', '最', '更', '先', '再', '还', '也', '都', '就', '才', '别', '多', '少', '在', '把', '给', '往', '从', '跟', //
+    '和', '对', '向', '用', '让', '被', '每', '这', '那', '想', '要', '会', '能', '可以', '应该', '请', '是',
+  };
+  static const _leansBack = {
+    '的', '了', '过', '着', '得', '地', '吧', '吗', '呢', '啊', '呀', '们', '里', '上', '下', '到', '进', '掉', '完', '好', '给', '在', '以后', '以前', '的时候', '边', '周', '包', '费', '水', '电', '位', //
+  };
+
+  static double _cutCost(String x, String y, bool Function(String) known) {
+    if (_number.hasMatch(x) && (y.length == 1 || _number.hasMatch(y) || _unit.contains(y))) return 6;
+    if (x == '星期') return 6;
+    // two pieces of one thing: 两点|半, 三|百块, 看|看, 走的|时候, 下|雪, 去|不了, 中国|人
+    if (y.startsWith('半') && x.endsWith('点') || _number.hasMatch(x) && RegExp('^[百千万]').hasMatch(y)) return 6;
+    if (x == y && x.length == 1 || y == '时候' && x.endsWith('的') || _pair.any((p) => _across(p, x, y))) return 6;
+    if (x.endsWith('越') || x.endsWith('第') || _potential.hasMatch(y) || y == '人' && x.endsWith('国')) return 6;
+    // 出自|己, 开|口, 吃|饭: the longest match took the wrong word
+    final word = known(x.substring(x.length - 1) + y.substring(0, 1)) ? 3 : 0;
+    return word + (_leansBack.contains(y) ? 3 : 0) + (const {'不', '没', '很', '太', '最', '更'}.contains(x) ? 4 : (_leansOn.contains(x) ? 2 : 0));
+  }
+
+  /// [toks] in [n] pieces about as long as each other, cut where the sentence can be cut
+  static List<List<String>> _even(List<String> toks, int n, bool Function(String) known) {
+    final m = toks.length, per = toks.length / n;
+    // best[k][i] = the lowest cost of the first i words in k pieces; from = where the last piece starts
+    final best = [for (var k = 0; k <= n; k++) List.filled(m + 1, double.infinity)];
+    final from = [for (var k = 0; k <= n; k++) List.filled(m + 1, 0)];
+    best[0][0] = 0;
+    for (var k = 1; k <= n; k++) {
+      for (var i = k; i <= m; i++) {
+        for (var j = k - 1; j < i; j++) {
+          final off = i - j - per;
+          final c = best[k - 1][j] + off * off + (j == 0 ? 0 : _cutCost(toks[j - 1], toks[j], known));
+          if (c < best[k][i]) {
+            best[k][i] = c;
+            from[k][i] = j;
+          }
+        }
+      }
+    }
+    final out = <List<String>>[];
+    for (var k = n, i = m; k > 0; i = from[k][i], k--) {
+      out.insert(0, toks.sublist(from[k][i], i));
     }
     return [for (final p in out) if (p.isNotEmpty) p];
   }

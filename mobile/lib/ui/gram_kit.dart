@@ -24,6 +24,13 @@ final _hanRun = RegExp('[$_han]+');
 /// a point's name without the hanzi that its formula shows anyway
 String gramName(GPoint x, String lang) => x.title(lang).replaceFirst(_tail, '');
 
+/// a point's name over a gap whose word is [right]: it never says that word (29 Dec 2026: "Sejak … sampai sekarang: 以来"
+/// stood over 自去年＿＿)
+String gramNameOver(GPoint x, String lang, String right) {
+  final whole = x.title(lang);
+  return whole.contains(right) ? gramName(x, lang).replaceAll(right, '＿＿') : whole;
+}
+
 /// "不 for now, 没 for what did not happen, 别 = don't" as rows: a hanzi and what it is for (null: a plain sentence)
 List<(String, String)>? gramRules(String text) {
   final parts = text.replaceFirst(RegExp(r'[.。]\s*$'), '').split(RegExp(r'[,;；]\s+'));

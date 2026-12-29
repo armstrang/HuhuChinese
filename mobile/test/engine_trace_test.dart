@@ -11,6 +11,14 @@ import 'package:xueci/engine/js.dart';
 import 'package:xueci/engine/learn.dart';
 import 'package:xueci/engine/model.dart';
 
+/// Example sentences put right after the recordings (word order, a wrong phrase): the traces ask to put the old ones in
+/// order, so they are replayed with the sentences they were recorded with. The app shows the new ones.
+const _recorded = {
+  '国籍': ['在表格上请填写你的国籍。', 'Zài biǎogé shàng qǐng tiánxiě nǐ de {guójí}.'],
+  '展览': ['周末我们去美术馆看了一个画展览。', 'Zhōumò wǒmen qù měishù guǎn kàn le yí gè huà {zhǎnlǎn}.'],
+  '等级': ['HSK考试分为九个等级。', 'HSK kǎoshì fēnwéi jiǔ gè {děngjí}.'],
+};
+
 List<Word> loadVocab({bool band = false}) {
   final raw = json.decode(File('../content/vocab.json').readAsStringSync()) as List;
   final out = <Word>[];
@@ -24,16 +32,17 @@ List<Word> loadVocab({bool band = false}) {
       h: r['h'],
       p: r['p'],
       s: (r['s'] as List).cast<String>(),
-      z: r['z'] ?? '',
+      z: _recorded[r['h']]?[0] ?? r['z'] ?? '',
       // (the recordings were made when this sentence did not line up with its pinyin and could not be put in order)
-      zp: r['h'] == '媳妇' ? 'Tā shì wǒmen jiā der {xífu}.' : r['zp'],
+      zp: r['h'] == '媳妇' ? 'Tā shì wǒmen jiā der {xífu}.' : _recorded[r['h']]?[1] ?? r['zp'],
       f: (r['f'] as num?)?.toDouble(),
       g: r['g'],
       pm: l <= 6 && (r['m'] as String).split(';')[0].length <= 28 ? 1 : 0,
       nt: ((r['nt'] as List?) ?? const []).map((x) => (x as num).toInt()).toList(),
       k: r['k'],
     );
-    w.m['id'] = r['m'];
+    // (its Indonesian meaning was reworded after the recordings, which moves the look-alike choices of two questions)
+    w.m['id'] = r['h'] == '报到' ? 'melapor; daftar hadir' : r['m'];
     w.t['id'] = r['t'];
     out.add(w);
   }

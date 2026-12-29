@@ -1374,7 +1374,7 @@ class StageScreenState extends State<StageScreen> {
           py: _pyEach(q),
           word: q.ask,
           picked: ok == null ? null : picked,
-          right: q.ans,
+          right: ok == true ? picked : q.ans,
           onPick: (k) => _answer(pick: k),
         )
       else if (q.kind == QKind.picHear)

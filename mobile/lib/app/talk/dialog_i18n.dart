@@ -67,7 +67,7 @@ const _dialogTr = <String, Map<String, String>>{
     'th': 'สวัสดีครับ สินค้าที่ผมสั่งล่าช้ามาสามวันแล้ว เกิดอะไรขึ้นกันแน่ครับ',
     'vi': 'Alo, xin chào. Hàng tôi đặt đã trễ ba ngày rồi, rốt cuộc là chuyện gì vậy?',
   },
-  '你好，我是王先生。我们的货怎么还没到？已经晚了三天了。': {
+  '你好，我姓王。我们的货怎么还没到？已经晚了三天了。': {
     'en': 'Hello, this is Mr. Wang. Why have our goods not arrived yet? They are three days late.',
     'th': 'สวัสดีครับ ผมคุณหวัง ทำไมสินค้าของเรายังไม่ถึงอีกครับ ล่าช้ามาสามวันแล้วนะ',
     'vi': 'Xin chào, tôi là ông Vương. Sao hàng của chúng tôi vẫn chưa tới? Đã trễ ba ngày rồi.',
@@ -264,7 +264,7 @@ const _dialogTr = <String, Map<String, String>>{
   },
 
   // wrongBatch (Ms. Chen)
-  '我是陈女士。我们订的是蓝色款，可收到的是红色款。{d}就要用，能给我们换吗？': {
+  '我姓陈。我们订的是蓝色款，可收到的是红色款。{d}就要用，能给我们换吗？': {
     'en': 'This is Ms. Chen. We ordered the blue model, but received the red one. We need it on {d}—can you replace it?',
     'th': 'ดิฉันคุณเฉินค่ะ เราสั่งรุ่นสีน้ำเงินแต่ได้รุ่นสีแดงมา ต้องใช้{d}นี้แล้ว เปลี่ยนให้ได้ไหมคะ',
     'vi': 'Tôi là cô Trần. Chúng tôi đặt mẫu màu xanh dương nhưng lại nhận được màu đỏ. {d} cần dùng rồi, bên bạn đổi giúp được không?',
@@ -296,7 +296,7 @@ const _dialogTr = <String, Map<String, String>>{
   },
 
   // invoiceMismatch (Mr. Lin)
-  '你好，我是林先生。合同写的是一千元，你们却扣了一千二百元。发票金额也错了。请问怎么处理？': {
+  '你好，我姓林。合同写的是一千元，你们却扣了一千二百元。发票金额也错了。请问怎么处理？': {
     'en': 'Hello, this is Mr. Lin. The contract says 1,000 yuan, yet you charged 1,200 yuan, and the invoice amount is wrong too. How will you handle this?',
     'th': 'สวัสดีครับ ผมคุณหลิน ในสัญญาระบุ 1,000 หยวน แต่ทางคุณหักเงินไป 1,200 หยวน ยอดในใบแจ้งหนี้ก็ผิดด้วย จะจัดการอย่างไรครับ',
     'vi': 'Xin chào, tôi là ông Lâm. Hợp đồng ghi 1.000 tệ nhưng bên bạn lại trừ 1.200 tệ. Số tiền trên hóa đơn cũng sai. Xin hỏi xử lý thế nào?',

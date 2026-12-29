@@ -20,7 +20,7 @@ spot: 手机 | 0.40 0.58
 pat: 3-047
 make: Kamu di kamar. Minta resepsionis mengantar peta ke atas. | You're in your room. Ask the front desk to bring a map up. | คุณอยู่ในห้อง ขอให้แผนกต้อนรับเอาแผนที่ขึ้นมาให้ | Bạn ở trong phòng. Nhờ lễ tân mang một tấm bản đồ lên. | 能送一张地图上来吗？ ; 请送一张地图上来。 ; 请把地图送上来。
 make: Kamu di lobi, 刘晓露 masih di kamar atas. Suruh dia turun. | You're in the lobby and 刘晓露 is still upstairs in her room. Tell her to come down. | คุณอยู่ที่ล็อบบี้ 刘晓露 ยังอยู่ในห้องข้างบน บอกให้เธอลงมา | Bạn ở sảnh, 刘晓露 vẫn ở trên phòng. Bảo cô ấy xuống. | 你下来吧。 ; 你快下来吧。 ; 下来吧，我在楼下等你。
-trap: choice | 请把水送上去。 | 请把水送上来。 | Kamu di atas, jadi barangnya datang ke arahmu: 上来. 上去 itu kata staf di bawah. | You're upstairs, so things come toward you: 上来. 上去 is what the staff downstairs say. | คุณอยู่ข้างบน ของจึงขึ้นมาหาคุณ: 上来 ส่วน 上去 เป็นคำของพนักงานข้างล่าง | Bạn ở trên, đồ đi về phía bạn: 上来. 上去 là lời của nhân viên ở dưới.
+trap: choice | 请把水送上去。 | 请把水送上来。 | Kamu di atas, jadi barangnya datang ke arahmu: 上来. 上去 itu kata staf di bawah. | You're upstairs, so things come toward you: 上来. 上去 is what the staff downstairs say. | คุณอยู่ข้างบน ของจึงขึ้นมาหาคุณ: 上来 ส่วน 上去 เป็นคำของพนักงานข้างล่าง | Bạn ở trên, đồ đi về phía bạn: 上来. 上去 là lời của nhân viên ở dưới. | Kamu di lantai atas. Minta airnya diantar ke tempatmu. | You are upstairs. Ask for the water to be brought to you. | คุณอยู่ชั้นบน ขอให้เอาน้ำขึ้นมาให้คุณ | Bạn ở tầng trên. Nhờ mang nước lên chỗ bạn.
 msg: liuxiaolu | 我在楼下吃东西，你下来吗？ | Wǒ zài lóu xià chī dōngxi, nǐ xiàlai ma? | Aku lagi makan di bawah, kamu turun nggak? | I'm eating downstairs. Are you coming down? | ฉันกินข้าวอยู่ข้างล่าง {NAI}จะลงมาไหม | Mình đang ăn ở dưới lầu, bạn xuống không?
 reply: 好，我马上下来！ | Hǎo, wǒ mǎshàng xiàlai! | Oke, aku segera turun! | OK, coming right down! | ได้ เดี๋ยวเราลงไปเลย | Ừ, mình xuống ngay!
 rkw: 马上 下来
@@ -128,7 +128,7 @@ spot: 本子 | 0.44 0.66
 pat: 3-048
 make: Makanannya terlalu banyak, kamu tidak sanggup menghabiskannya. | There's too much food; you can't finish it. | อาหารเยอะเกินไป คุณกินไม่หมด | Đồ ăn nhiều quá, bạn ăn không hết. | 太多了，我吃不了。 ; 太多了，我吃不完。 ; 我吃不完。
 make: Tulisan di papan terlalu kecil, kamu tidak bisa melihatnya. | The writing on the board is too small; you can't see it. | ตัวหนังสือบนกระดานเล็กเกินไป คุณมองไม่เห็น | Chữ trên bảng nhỏ quá, bạn nhìn không thấy. | 我看不见。 ; 太小了，我看不见。 ; 黑板上的字我看不见。
-trap: avoid | 明天我不可以去。 | 明天我去不了。 | "Nggak bisa" karena ada halangan (rapat) = 去不了. 不可以 artinya "tidak boleh". | Can't because something is in the way (a meeting): 去不了. 不可以 means "not allowed". | "ไปไม่ได้" เพราะติดธุระ ใช้ 去不了 ส่วน 不可以 แปลว่า "ไม่อนุญาต" | Không đi được vì vướng việc (họp) thì dùng 去不了; 不可以 nghĩa là "không được phép".
+trap: avoid | 明天我不可以去。 | 明天我去不了。 | "Nggak bisa" karena ada halangan (rapat) = 去不了. 不可以 artinya "tidak boleh". | Can't because something is in the way (a meeting): 去不了. 不可以 means "not allowed". | "ไปไม่ได้" เพราะติดธุระ ใช้ 去不了 ส่วน 不可以 แปลว่า "ไม่อนุญาต" | Không đi được vì vướng việc (họp) thì dùng 去不了; 不可以 nghĩa là "không được phép". | Besok kamu ada rapat, jadi tidak sempat datang. | You have a meeting tomorrow, so you can't make it. | พรุ่งนี้คุณมีประชุม เลยไปไม่ได้ | Mai bạn có cuộc họp nên không đi được.
 msg: aina | 没关系！那我们换到星期五，怎么样？ | Méi guānxi! Nà wǒmen huàn dào xīngqīwǔ, zěnmeyàng? | Nggak apa-apa! Kita pindah ke Jumat, gimana? | No problem! Shall we move it to Friday? | ไม่เป็นไร งั้นเราเปลี่ยนเป็นวันศุกร์ดีไหม | Không sao! Vậy mình dời sang thứ Sáu nhé, được không?
 reply: 好，星期五中午见，这次我请客！ | Hǎo, xīngqīwǔ zhōngwǔ jiàn, zhè cì wǒ qǐngkè! | Oke, sampai ketemu Jumat siang, kali ini aku yang traktir! | OK, see you Friday at noon. It's my treat this time! | ได้ เจอกันวันศุกร์ตอนเที่ยง ครั้งนี้เราเลี้ยงเอง | Được, trưa thứ Sáu gặp nhé, lần này mình mời!
 rkw: 中午 见 请客
@@ -201,7 +201,7 @@ mark: 信 | p1 0.528 0.440 0.078 0.061
 mark: 邮箱 | p1 0.700 0.510 0.150 0.133
 mark: 箱子 | p2 0.478 0.610 0.083 0.100
 mark: 受 | p2
-story: 东西现在在哪儿？ | Dōngxi xiànzài zài nǎr? | Barangnya sekarang di mana? | Where are the things now? | ตอนนี้ของอยู่ที่ไหน | Đồ bây giờ ở đâu? | A=门口 | B=你的桌子上 | C=公司里 | B
+story: 你请他把东西放在哪儿？ | Nǐ qǐng tā bǎ dōngxi fàng zài nǎr? | Kamu minta barangnya ditaruh di mana? | Where did you ask him to leave the package? | คุณขอให้เขาวางของไว้ที่ไหน | Bạn nhờ anh ấy để đồ ở đâu? | A=门口 | B=桌子上 | C=公司里 | A
 pickpic: h3-04:3:zh | 明白了。需要我发张照片给您吗？ | Míngbai le. Xūyào wǒ fā zhāng zhàopiàn gěi nín ma? | A=地图 | B=照片 | C=门票 | B | Kalimatnya menyebut 照片 (foto); 地图 dan 门票 tidak disebut. | The line says 照片 (photo); 地图 and 门票 aren't mentioned. | ประโยคพูดถึง 照片 (รูปถ่าย) ไม่ได้พูดถึง 地图 กับ 门票 | Câu nói có 照片 (ảnh); không nhắc đến 地图 và 门票.
 pickpic: h3-04:4:zh | 没问题，照片马上发到您手机上！ | Méi wèntí, zhàopiàn mǎshàng fā dào nín shǒujī shàng! | A=电脑 | B=花 | C=手机 | C | Kalimatnya menyebut 手机 (ponsel); 电脑 dan 花 tidak disebut. | The line says 手机 (mobile phone); 电脑 and 花 aren't mentioned. | ประโยคพูดถึง 手机 (โทรศัพท์มือถือ) ไม่ได้พูดถึง 电脑 กับ 花 | Câu nói có 手机 (điện thoại di động); không nhắc đến 电脑 và 花.
 
@@ -221,7 +221,7 @@ spot: 笔 | 0.34 0.66
 pat: 3-006
 make: Pintunya tidak bisa kamu buka. | You can't get the door open. | คุณเปิดประตูไม่ได้ | Bạn mở cửa không được. | 门打不开。 ; 这个门我打不开。 ; 我打不开门。
 make: Kamu duduk di belakang, tidak bisa melihat tulisan di papan. | You're sitting at the back and can't see the writing on the board. | คุณนั่งข้างหลัง มองไม่เห็นตัวหนังสือบนกระดาน | Bạn ngồi phía sau, không nhìn thấy chữ trên bảng. | 我看不见黑板上的字。 ; 黑板上的字我看不见。 ; 我看不见。
-trap: avoid | 这个邮件我不能打开。 | 这个邮件我打不开。 | Sudah dicoba tapi gagal = 打不开. 不能打开 terdengar seperti "tidak boleh dibuka". | You tried and it didn't work: 打不开. 不能打开 sounds like "you mustn't open it". | ลองแล้วแต่เปิดไม่ได้ ใช้ 打不开 ส่วน 不能打开 ฟังเหมือน "ห้ามเปิด" | Thử rồi mà không mở được thì dùng 打不开; 不能打开 nghe như "không được mở".
+trap: order | 这个邮件我不打得开。 | 这个邮件我打不开。 | "Tidak bisa dibuka" = 打不开: 不 masuk di tengah, menggantikan 得. | "Can't open it" = 打不开: 不 goes in the middle, in place of 得. | "เปิดไม่ได้" = 打不开: 不 อยู่ตรงกลาง แทน 得 | "Không mở được" = 打不开: 不 đứng ở giữa, thay chỗ 得.
 msg: liuxiaolu | 好了，我帮你打开了！下午的会在几楼？ | Hǎo le, wǒ bāng nǐ dǎkāi le! Xiàwǔ de huì zài jǐ lóu? | Beres, sudah kubukakan! Rapat sore di lantai berapa? | Done, I've opened it for you! Which floor is the afternoon meeting on? | เรียบร้อย ฉันเปิดให้แล้ว ประชุมบ่ายนี้อยู่ชั้นไหน | Xong rồi, mình mở giúp bạn rồi! Cuộc họp chiều nay ở tầng mấy?
 reply: 在五楼，我们一起去吧。中午我请你喝咖啡！ | Zài wǔ lóu, wǒmen yìqǐ qù ba. Zhōngwǔ wǒ qǐng nǐ hē kāfēi! | Di lantai lima, kita pergi bareng yuk. Siang ini aku traktir kopi! | Fifth floor, let's go together. Coffee's on me at lunch! | ชั้นห้า ไปด้วยกันเถอะ เที่ยงนี้เราเลี้ยงกาแฟเธอเอง | Ở tầng năm, mình đi cùng nhé. Trưa nay mình mời bạn cà phê!
 rkw: 楼 一起 咖啡
@@ -322,7 +322,7 @@ spot: 手机 | 0.20 0.66
 pat: 3-046
 make: Kamu menemukan HP-mu. | You've found your phone. | คุณหามือถือเจอแล้ว | Bạn tìm thấy điện thoại rồi. | 我找到我的手机了。 ; 我的手机找到了。 ; 手机找到了。
 make: Bilang kamu sudah menerima email-nya. | Say you've received the email. | บอกว่าคุณได้รับอีเมลแล้ว | Nói bạn đã nhận được email. | 我收到你的邮件了。 ; 邮件我收到了。 ; 我收到了。
-trap: omit | 我们去了很多商店，还没有买。 | 我们去了很多商店，还没有买到。 | Sudah dicari tapi belum dapat = 没有买到. 没有买 cuma "belum membeli". | You looked but didn't manage to get one: 没有买到. 没有买 only means "haven't bought". | หาแล้วแต่ยังไม่ได้ ใช้ 没有买到 ส่วน 没有买 แค่ "ยังไม่ได้ซื้อ" | Tìm rồi mà chưa mua được thì dùng 没有买到; 没有买 chỉ là "chưa mua".
+trap: omit | 我们去了很多商店，还没有买。 | 我们去了很多商店，还没有买到。 | Sudah dicari tapi belum dapat = 没有买到. 没有买 cuma "belum membeli". | You looked but didn't manage to get one: 没有买到. 没有买 only means "haven't bought". | หาแล้วแต่ยังไม่ได้ ใช้ 没有买到 ส่วน 没有买 แค่ "ยังไม่ได้ซื้อ" | Tìm rồi mà chưa mua được thì dùng 没有买到; 没有买 chỉ là "chưa mua". | Sudah dicari di banyak toko, tapi barangnya belum dapat. | You looked in many shops but haven't found the thing. | หามาหลายร้านแล้ว แต่ยังไม่ได้ของ | Đã tìm ở nhiều cửa hàng nhưng vẫn chưa mua được.
 msg: aina | 他喜欢喝茶，我们送他茶怎么样？ | Tā xǐhuan hē chá, wǒmen sòng tā chá zěnmeyàng? | Dia suka minum teh, gimana kalau kita kasih teh? | He likes tea. Shall we give him some tea? | เขาชอบดื่มชา เราให้ชาเขาดีไหม | Cậu ấy thích uống trà, mình tặng cậu ấy trà nhé?
 reply: 好啊！两百块能买到很好的茶。 | Hǎo a! Liǎngbǎi kuài néng mǎi dào hěn hǎo de chá. | Boleh! Dua ratus yuan sudah bisa dapat teh yang bagus. | Good idea! Two hundred yuan gets you really good tea. | ดีเลย สองร้อยหยวนก็ซื้อชาดีๆ ได้แล้ว | Hay đó! Hai trăm tệ là mua được trà ngon rồi.
 rkw: 能 买 茶
@@ -626,7 +626,7 @@ spot: 包 | 0.20 0.47
 pat: 3-056
 make: Bilang kamu ke kantor naik sepeda. | Say you ride a bike to work. | บอกว่าคุณขี่จักรยานไปทำงาน | Nói bạn đi xe đạp đi làm. | 我骑自行车去上班。 ; 我骑自行车去公司。
 make: Tanya 艾娜 dia pulang naik apa. | Ask 艾娜 how she's getting home. | ถาม 艾娜 ว่าเธอกลับบ้านด้วยอะไร | Hỏi 艾娜 cô ấy về nhà bằng gì. | 你坐什么回家？ ; 你坐什么车回家？
-trap: order | 我们去那儿坐高铁。 | 我们坐高铁去那儿。 | Kita bilang "pergi ke sana naik kereta", tapi di bahasa Mandarin caranya disebut dulu: 坐高铁 + 去. | English says "go there by train", but Chinese says how first: 坐高铁 + 去. | ภาษาไทยพูด "ไปที่นั่นด้วยรถไฟ" แต่ภาษาจีนบอกวิธีก่อน: 坐高铁 + 去 | Tiếng Việt nói "đi đến đó bằng tàu", nhưng tiếng Trung nói phương tiện trước: 坐高铁 + 去.
+trap: order | 我们去那儿用高铁。 | 我们坐高铁去那儿。 | Naik kendaraan = 坐, bukan 用 (pakai), dan caranya disebut dulu: 坐高铁 + 去. | To ride a train is 坐, not 用 (use), and Chinese says how first: 坐高铁 + 去. | นั่งรถใช้ 坐 ไม่ใช่ 用 (ใช้) และบอกวิธีก่อน: 坐高铁 + 去 | Đi bằng tàu là 坐, không phải 用 (dùng), và nói phương tiện trước: 坐高铁 + 去.
 msg: aina | 坐高铁要多长时间？ | Zuò gāotiě yào duō cháng shíjiān? | Naik kereta cepat berapa lama? | How long does the high-speed train take? | นั่งรถไฟความเร็วสูงใช้เวลานานเท่าไร | Đi tàu cao tốc mất bao lâu?
 reply: 两个多小时就到了，很快！ | Liǎng ge duō xiǎoshí jiù dào le, hěn kuài! | Dua jam lebih sudah sampai, cepat! | Just over two hours. Really quick! | สองชั่วโมงกว่าๆ ก็ถึงแล้ว เร็วมาก | Hơn hai tiếng là tới, nhanh lắm!
 rkw: 小时 就 快
@@ -685,7 +685,7 @@ reply: 有了！你回来就可以洗澡了。 | Yǒu le! Nǐ huílai jiù kěy�
 rkw: 回来 洗澡
 new: 我下个月还要来检查一次，那时候你在家吗？ | Wǒ xià ge yuè hái yào lái jiǎnchá yí cì, nà shíhou nǐ zài jiā ma? | Bulan depan saya datang lagi untuk mengecek. Waktu itu kamu ada di rumah? | I'll come back next month to check it again. Will you be home then? | เดือนหน้า{PHOM}จะมาตรวจอีกครั้ง ตอนนั้นคุณอยู่บ้านไหม | Tháng sau tôi còn đến kiểm tra một lần nữa, lúc đó bạn có ở nhà không?
 nkw: 检查 次
-nreply: 在家。你下次来检查以前，先给我打个电话吧。 | Zài jiā. Nǐ xià cì lái jiǎnchá yǐqián, xiān gěi wǒ dǎ gè diànhuà ba. | Ada di rumah. Sebelum datang memeriksa lagi, telepon saya dulu ya. | I'll be home. Before you come to check next time, please give me a call first. | อยู่{KRAP} ครั้งหน้าก่อนมาตรวจ โทรหา{PHOM}ก่อนนะ{KRAP} | Có ở nhà. Lần sau trước khi đến kiểm tra, anh gọi cho tôi trước nhé.
+nreply: 在家。你下次来检查以前，先给我打个电话吧。 | Zài jiā. Nǐ xià cì lái jiǎnchá yǐqián, xiān gěi wǒ dǎ gè diànhuà ba. | Ada di rumah. Sebelum datang memeriksa lagi, telepon saya dulu ya. | I'll be home. Before you come to check next time, please give me a call first. | อยู่{KRAP} ครั้งหน้าก่อนมาตรวจ โทรหา{PHOM}ก่อนนะ{KRAPQ} | Có ở nhà. Lần sau trước khi đến kiểm tra, anh gọi cho tôi trước nhé.
 pair: 终于 最后
 pair: 热 冷
 see: 2 | 有冷水，没有热水。 | 有热水，没有冷水。 | 冷水和热水都没有。 | Keran biru dicentang, keran merah disilang. | The blue tap has a tick, the red one a cross. | ก๊อกสีน้ำเงินมีเครื่องหมายถูก ก๊อกสีแดงมีกากบาท | Vòi xanh có dấu tích, vòi đỏ bị gạch chéo.
@@ -727,7 +727,7 @@ spot: 钱 | 0.66 0.70
 pat: 2-066
 make: Kalau besok hujan, kalian tidak jadi pergi. | If it rains tomorrow, you won't go. | ถ้าพรุ่งนี้ฝนตก พวกคุณจะไม่ไป | Nếu mai trời mưa, các bạn sẽ không đi. | 如果明天下雨，我们就不去了。 ; 如果明天下雨，我们就不去。 ; 要是明天下雨，我们就不去了。
 make: Kalau kamu lapar, makan duluan saja. | If you're hungry, go ahead and eat first. | ถ้าหิวก็กินก่อนเลย | Nếu bạn đói thì cứ ăn trước đi. | 如果你饿了，就先吃吧。 ; 你如果饿了，就先吃饭吧。 ; 要是你饿了，就先吃吧。
-trap: choice | 如果你到了，给我打电话。 | 你到了以后，给我打电话。 | 如果 = "kalau (mungkin terjadi)". Untuk "kalau sudah sampai" yang pasti terjadi, pakai 以后 atau 的时候. | 如果 means "if (it may happen)". For "when you arrive", which will happen, use 以后 or 的时候. | 如果 แปลว่า "ถ้า (อาจเกิดขึ้น)" ส่วน "พอถึงแล้ว" ซึ่งเกิดแน่ๆ ให้ใช้ 以后 หรือ 的时候 | 如果 là "nếu (có thể xảy ra)". Với "khi bạn đến", chắc chắn xảy ra, dùng 以后 hoặc 的时候.
+trap: order | 如果你饿了，先吃就吧。 | 如果你饿了，就先吃吧。 | 就 membuka bagian kedua, sebelum 先吃: 如果…，就…. | 就 opens the second part, before 先吃: 如果…，就…. | 就 ขึ้นต้นส่วนหลัง อยู่หน้า 先吃: 如果…，就… | 就 mở đầu vế sau, trước 先吃: 如果…，就….
 msg: liuxiaolu | 你爸爸多高？这件会不会太大？ | Nǐ bàba duō gāo? Zhè jiàn huì bu huì tài dà? | Ayahmu tingginya berapa? Yang ini nggak kegedean? | How tall is your dad? Won't this one be too big? | พ่อ{NAI}สูงเท่าไร ตัวนี้จะใหญ่ไปไหม | Bố bạn cao bao nhiêu? Cái này có to quá không?
 reply: 他一米七五，不胖也不瘦，这件应该合适。 | Tā yì mǐ qīwǔ, bú pàng yě bú shòu, zhè jiàn yīnggāi héshì. | Dia 175 senti, nggak gemuk nggak kurus, yang ini mestinya pas. | He's 1.75 m, neither heavy nor thin. This one should fit. | พ่อสูงร้อยเจ็ดสิบห้า ไม่อ้วนไม่ผอม ตัวนี้น่าจะพอดี | Bố mình cao một mét bảy lăm, không béo không gầy, cái này chắc vừa.
 rkw: 应该 合适
@@ -762,7 +762,7 @@ mark: 鞋 | p3 0.594 0.820 0.172 0.089
 story: 你给谁买大衣？ | Nǐ gěi shéi mǎi dàyī? | Kamu membeli mantel untuk siapa? | Who are you buying the coat for? | คุณซื้อเสื้อโค้ตให้ใคร | Bạn mua áo khoác cho ai? | A=你爸爸 | B=你自己 | C=苏海蜜 | A
 allow: 要是
 pickpic: h3-32:4:zh | 不客气，希望您爸爸喜欢！ | Búkèqi, xīwàng nín bàba xǐhuan! | A=爸爸 | B=女儿 | C=哥哥 | A | Kalimatnya menyebut 爸爸 (ayah); 女儿 dan 哥哥 tidak disebut. | The line says 爸爸 (dad); 女儿 and 哥哥 aren't mentioned. | ประโยคพูดถึง 爸爸 (พ่อ) ไม่ได้พูดถึง 女儿 กับ 哥哥 | Câu nói có 爸爸 (bố); không nhắc đến 女儿 và 哥哥.
-pickpic: h3-18:4:zh | 好的，大衣帮您包好了，希望您爸爸冬天不再怕冷！ | Hǎo de, dàyī bāng nín bāo hǎo le, xīwàng nín bàba dōngtiān bú zài pà lěng! | A=衣服 | B=鞋 | C=大衣 | C | Kalimatnya menyebut 大衣 (mantel); 衣服 dan 鞋 tidak disebut. | The line says 大衣 (overcoat); 衣服 and 鞋 aren't mentioned. | ประโยคพูดถึง 大衣 (เสื้อโค้ต) ไม่ได้พูดถึง 衣服 กับ 鞋 | Câu nói có 大衣 (áo khoác dài); không nhắc đến 衣服 và 鞋.
+pickpic: h3-18:4:zh | 好的，大衣帮您包好了，希望您爸爸冬天不再怕冷！ | Hǎo de, dàyī bāng nín bāo hǎo le, xīwàng nín bàba dōngtiān bú zài pà lěng! | A=裙子 | B=鞋 | C=大衣 | C | Kalimatnya menyebut 大衣 (mantel); 裙子 dan 鞋 tidak disebut. | The line says 大衣 (overcoat); 裙子 and 鞋 aren't mentioned. | ประโยคพูดถึง 大衣 (เสื้อโค้ต) ไม่ได้พูดถึง 裙子 กับ 鞋 | Câu nói có 大衣 (áo khoác dài); không nhắc đến 裙子 và 鞋.
 
 ## h3-16
 scene: h3-16
