@@ -28,7 +28,7 @@ import '../peek.dart';
 import '../py_scope.dart';
 import '../flat.dart' show drawPlace, groundWave, horizon, placeCols;
 import '../theme.dart';
-import '../widgets.dart' show gluePieces;
+import '../widgets.dart' show withMarks;
 import 'motion_fx.dart' show Burst;
 
 /// buttons and options keep this height even on small phones
@@ -437,25 +437,22 @@ class TapText extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
     final st = F.s(size, family: F.hz, w: FontWeight.w500, c: color ?? p.fg, h: 1.35);
-    final toks = LessonLex.of(app).cut(zh);
+    final toks = withMarks(LessonLex.of(app).cut(zh));
     return Wrap(
-      children: gluePieces([
+      children: [
         for (final (t, w) in toks)
-          (
-            t,
-            w == null || onWord == null
-                ? Text(t, style: st)
-                : GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      Hx.tick();
-                      onWord!(w);
-                      Peek.show(context, w);
-                    },
-                    child: Text(t, style: st),
-                  ),
-          ),
-      ]),
+          w == null || onWord == null
+              ? Text(t, style: st)
+              : GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    Hx.tick();
+                    onWord!(w);
+                    Peek.show(context, w);
+                  },
+                  child: Text(t, style: st),
+                ),
+      ],
     );
   }
 }

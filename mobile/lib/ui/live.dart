@@ -17,6 +17,7 @@ import 'sheet.dart';
 import 'sky.dart';
 import 'theme.dart';
 import 'turn.dart';
+import 'widgets.dart' show textWidth;
 
 /// a round that runs inside another screen (BCT on Home, grammar practice): that screen's name, else null
 final liveIn = ValueNotifier<String?>(null);
@@ -387,6 +388,12 @@ class _AutoNextState extends State<AutoNext> with SingleTickerProviderStateMixin
     ..forward();
 
   @override
+  void initState() {
+    super.initState();
+    _a.value; // (it starts here, whether its line is drawn or not)
+  }
+
+  @override
   void dispose() {
     _a.dispose();
     super.dispose();
@@ -397,14 +404,19 @@ class _AutoNextState extends State<AutoNext> with SingleTickerProviderStateMixin
     final p = Th.pal(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 6, 20, MediaQuery.paddingOf(context).bottom + 24),
-      child: Row(
+      child: LayoutBuilder(builder: (context, room) {
+        final hold = F.s(14, c: p.soft), right = F.s(17, w: FontWeight.w800, c: p.good);
+        // large text in a narrow half: the two texts need the room of the line between them
+        final bar = textWidth(context, app.t.fbRight, right) + textWidth(context, app.calm.quizHold, hold) + 60 < room.maxWidth;
+        return Row(
         children: [
           Semantics(
             liveRegion: true,
-            child: Text(app.t.fbRight, style: F.s(17, w: FontWeight.w800, c: p.good)),
+            child: Text(app.t.fbRight, style: right),
           ),
           const SizedBox(width: 14),
-          Expanded(
+          if (bar)
+            Expanded(
             child: AnimatedBuilder(
               animation: _a,
               builder: (c, _) => ClipRRect(
@@ -425,13 +437,11 @@ class _AutoNextState extends State<AutoNext> with SingleTickerProviderStateMixin
               ),
             ),
           ),
-          const SizedBox(width: 14),
-          Flexible(
-            flex: 0,
-            child: Text(app.calm.quizHold, style: F.s(14, c: p.soft)),
-          ),
+          if (bar) const SizedBox(width: 14),
+          bar ? Text(app.calm.quizHold, style: hold) : Expanded(child: Text(app.calm.quizHold, textAlign: TextAlign.end, style: hold)),
         ],
-      ),
+        );
+      }),
     );
   }
 }

@@ -376,6 +376,21 @@ class _CalmRingPainter extends CustomPainter {
 final _closing = RegExp(r'^[，。！？；：、”’）》】…,.!?;:)]');
 final _opening = RegExp(r'[“‘（《【(]$');
 
+/// the words a sentence was cut into, each with the marks that belong to it ("不好意思，"): one text, so that a word too
+/// wide for its line breaks inside and still keeps its comma off the next line's start
+List<(String, T?)> withMarks<T extends Object>(List<(String, T?)> cuts) {
+  final out = <(String, T?)>[];
+  for (final (s, w) in cuts) {
+    if (out.isNotEmpty && (_closing.hasMatch(s) || _opening.hasMatch(out.last.$1))) {
+      final (a, b) = out.removeLast();
+      out.add((a + s, b ?? w));
+    } else {
+      out.add((s, w));
+    }
+  }
+  return out;
+}
+
 /// the pieces of a Chinese sentence for a [Wrap]: as in print, a closing mark never starts a line and an opening one
 /// never ends it (each stays with its neighbour)
 List<Widget> gluePieces(List<(String, Widget)> pieces) {
