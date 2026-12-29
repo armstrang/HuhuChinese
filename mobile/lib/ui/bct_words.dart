@@ -417,7 +417,7 @@ class _WordsState extends State<BctWordsPage> {
             0,
             0,
             // (the stage already sits above the keyboard: KeyboardRoom)
-            keyboard > 0 ? 16 : media.padding.bottom + 98,
+            keyboard > 0 ? 16 : media.padding.bottom + 28,
           ),
           itemCount: 1 + (shown.isEmpty ? 1 : shown.length),
           itemBuilder: (context, index) {

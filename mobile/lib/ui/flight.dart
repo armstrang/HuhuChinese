@@ -169,6 +169,8 @@ class SealFlight {
       return;
     }
     final to = b.localToGlobal(Offset.zero) & b.size;
+    // the bar with the seal stands on four places only: with no seal in sight nothing flies over the page
+    if (!(Offset.zero & MediaQuery.sizeOf(context)).contains(to.center)) return;
     final prev = _entry;
     if (prev != null && prev.mounted) prev.remove();
     late final OverlayEntry entry;
