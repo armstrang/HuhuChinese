@@ -311,7 +311,7 @@ img: A=glass-of-milk B=hotel C=cat D=red-apple E=airplane F=t-shirt
 - 我家的猫喜欢在椅子上睡觉。 = C | Kucingku suka tidur di atas kursi. | Our cat likes sleeping on the chair. | แมวบ้านเราชอบนอนบนเก้าอี้ | Con mèo nhà tôi thích ngủ trên ghế.
 
 ## gap b1
-opt: A=一起/B=非常/C=可能/D=开始/E=知道/F=别
+opt: A=高兴/B=非常/C=可能/D=开始/E=知道/F=别
 - 你（ ）他住在哪儿吗？ = E | Kamu tahu dia tinggal di mana? | Do you know where he lives? | คุณรู้ไหมว่าเขาอยู่ที่ไหน | Bạn có biết anh ấy sống ở đâu không?
 - 明天（ ）会下雨。 = C | Besok mungkin hujan. | It might rain tomorrow. | พรุ่งนี้ฝนอาจจะตก | Ngày mai có thể mưa.
 - 这个电影（ ）好看。 = B | Film ini sangat bagus. | This film is really good. | หนังเรื่องนี้สนุกมาก | Bộ phim này hay lắm.
@@ -370,7 +370,7 @@ ans: B
 tr: Kamarku tidak besar tapi nyaman. Di sebelah kanan pintu ada meja; tiap hari aku membaca di sana. | My room isn't big but it's comfortable. There's a desk to the right of the door where I read every day. | ห้องฉันไม่ใหญ่แต่อยู่สบาย ทางขวาของประตูมีโต๊ะ ฉันอ่านหนังสือตรงนั้นทุกวัน | Phòng tôi không to nhưng rất thoải mái. Bên phải cửa có một cái bàn, ngày nào tôi cũng đọc sách ở đó.
 
 ## gapw b1
-opt: A=着/B=了/C=对/D=到/E=就/F=最
+opt: A=着/B=了/C=对/D=到/E=比/F=最
 - 他手里拿（ ）一本书。 = A | Dia memegang sebuah buku. | He's holding a book. | เขาถือหนังสืออยู่เล่มหนึ่ง | Anh ấy đang cầm một quyển sách.
 - 我昨天买（ ）一本书。 = B | Kemarin aku membeli sebuah buku. | I bought a book yesterday. | เมื่อวานฉันซื้อหนังสือเล่มหนึ่ง | Hôm qua tôi mua một quyển sách.
 - 运动（ ）身体很好。 = C | Olahraga baik untuk tubuh. | Exercise is good for your health. | การออกกำลังกายดีต่อสุขภาพ | Vận động tốt cho sức khỏe.
@@ -560,11 +560,11 @@ ans: B
 tr: Tiap pagi aku bangun jam setengah tujuh, lalu lari, pulang lari sarapan, jam delapan ke sekolah. Sebelum sarapan dia melakukan apa? | I get up at half past six, go for a run, have breakfast when I'm back and go to school at eight. What does the speaker do before breakfast? | ฉันตื่นหกโมงครึ่ง ไปวิ่ง กลับมากินข้าวเช้า แล้วไปโรงเรียนแปดโมง ก่อนกินข้าวเช้าผู้พูดทำอะไร | Tôi dậy lúc sáu rưỡi, đi chạy bộ, về ăn sáng rồi tám giờ đến trường. Trước bữa sáng người nói làm gì?
 
 ## gapw c1
-opt: A=就/B=再/C=也/D=最/E=都/F=没
-- 你明天（ ）来吧。 = B | Datang lagi besok saja. | Come again tomorrow. | พรุ่งนี้มาอีกนะ | Ngày mai lại đến nhé.
+opt: A=就/B=再/C=也/D=比/E=都/F=没
+- 今天太晚了，你明天（ ）来吧。 = B | Hari ini sudah terlalu malam, besok saja datangnya. | It's too late today. Come tomorrow instead. | วันนี้ดึกเกินไปแล้ว พรุ่งนี้ค่อยมานะ | Hôm nay muộn quá rồi, mai hãy đến nhé.
 - 我喜欢喝茶，我妈妈（ ）喜欢。 = C | Aku suka minum teh, ibuku juga suka. | I like tea, and so does my mum. | ฉันชอบดื่มชา แม่ฉันก็ชอบ | Tôi thích uống trà, mẹ tôi cũng vậy.
 - 我们班的同学（ ）去了。 = E | Teman sekelas kami semua pergi. | Everyone in our class went. | คนในห้องเราไปกันทุกคน | Cả lớp tôi đều đi.
-- 我吃了饭（ ）去学校。 = A | Habis makan aku langsung ke sekolah. | I'll go to school right after eating. | กินเสร็จแล้วฉันจะไปโรงเรียนเลย | Ăn xong tôi đến trường ngay.
+- 我每天六点（ ）起床了。 = A | Setiap hari jam enam aku sudah bangun. | I'm already up at six every day. | ฉันตื่นตั้งแต่หกโมงเช้าทุกวัน | Ngày nào tôi cũng dậy từ sáu giờ.
 - 我昨天（ ）去学校。 = F | Kemarin aku tidak ke sekolah. | I didn't go to school yesterday. | เมื่อวานฉันไม่ได้ไปโรงเรียน | Hôm qua tôi không đến trường.
 
 ## py c1
@@ -701,7 +701,7 @@ opt: A=从/B=得/C=件/D=开始/E=因为/F=已经
 - 我（ ）明天开始学开车。 = A | Mulai besok aku belajar menyetir. | I'm starting driving lessons from tomorrow. | ตั้งแต่พรุ่งนี้ฉันจะเริ่มเรียนขับรถ | Từ ngày mai tôi bắt đầu học lái xe.
 
 ## pair d1
-opt: A=没关系。/B=我坐出租车来的。/C=他去医院了。/D=好啊，我也想去。/E=三十五块。/F=我在学校门口等你。
+opt: A=没关系。/B=我坐出租车来的。/C=他去医院了。/D=好啊，我也想去。/E=三十五块。/F=是我爸爸买的。
 - 对不起，我来晚了。 = A | Maaf, aku terlambat. | Sorry I'm late. | ขอโทษที่มาสาย | Xin lỗi, tôi đến muộn.
 - 你是怎么来的？ = B | Kamu datang naik apa? | How did you get here? | คุณมาอย่างไร | Bạn đến bằng gì?
 - 王老师今天怎么没来？ = C | Kenapa hari ini Guru Wang tidak datang? | Why isn't Teacher Wang here today? | ทำไมวันนี้ครูหวังไม่มา | Sao hôm nay thầy Vương không đến?

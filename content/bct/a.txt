@@ -13,8 +13,8 @@
 ## Office and colleagues
 经理的办公室在[二|红|胖|旧]楼。 | Kantor manajer ada di lantai dua. | The manager's office is on the second floor. | ออฟฟิศของผู้จัดการอยู่ชั้นสอง | Văn phòng giám đốc ở tầng hai.
 我们每天早上[九|热|香|甜]点上班。 | Kami masuk kerja pukul sembilan setiap pagi. | We start work at nine every morning. | พวกเราเริ่มงานเก้าโมงทุกเช้า | Mỗi sáng chúng tôi đi làm lúc chín giờ.
-请把[文件|西瓜|雨伞|牛奶]放在我的桌子上。 | Tolong taruh berkas itu di meja saya. | Please put the document on my desk. | กรุณาวางเอกสารไว้บนโต๊ะของฉัน | Xin để tài liệu lên bàn của tôi.
-这台[电脑|冰箱|洗衣机|自行车]坏了，请找人修一下。 | Komputer ini rusak, tolong panggil orang untuk memperbaikinya. | This computer is broken; please get someone to fix it. | คอมพิวเตอร์เครื่องนี้เสีย กรุณาเรียกคนมาซ่อม | Máy tính này hỏng rồi, xin gọi người sửa giúp.
+请把[文件|时间|名字|天气]放在我的桌子上。 | Tolong taruh berkas itu di meja saya. | Please put the document on my desk. | กรุณาวางเอกสารไว้บนโต๊ะของฉัน | Xin để tài liệu lên bàn của tôi.
+这台[电脑|天气|名字|时间]坏了，请找人修一下。 | Komputer ini rusak, tolong panggil orang untuk memperbaikinya. | This computer is broken; please get someone to fix it. | คอมพิวเตอร์เครื่องนี้เสีย กรุณาเรียกคนมาซ่อม | Máy tính này hỏng rồi, xin gọi người sửa giúp.
 会议室里有[投影:v]，可以放电影。 | Di ruang rapat ada proyektor, bisa memutar film. | The meeting room has a projector, so we can show films. | ในห้องประชุมมีโปรเจกเตอร์ ฉายหนังได้ | Phòng họp có máy chiếu, có thể chiếu phim.
 我的[同事|西瓜|电影|雨伞]小李今天请假了。 | Rekan saya Xiao Li hari ini izin. | My colleague Xiao Li is on leave today. | เสี่ยวหลี่เพื่อนร่วมงานของฉันลางานวันนี้ | Đồng nghiệp Tiểu Lý của tôi hôm nay xin nghỉ.
 公司中午[提供|游泳|生病|洗澡]免费的午饭。 | Perusahaan menyediakan makan siang gratis. | The company provides a free lunch at noon. | บริษัทมีอาหารกลางวันฟรีตอนเที่ยง | Công ty cung cấp bữa trưa miễn phí vào buổi trưa.
@@ -67,7 +67,7 @@
 我们需要[马上|昨天|去年|以前]做决定。 | Kita perlu segera mengambil keputusan. | We need to make a decision right away. | เราต้องตัดสินใจทันที | Chúng ta cần quyết định ngay.
 请大家看一下[屏幕|被子|筷子|裤子]上的数字。 | Silakan semua melihat angka di layar. | Please look at the figures on the screen. | ขอให้ทุกคนดูตัวเลขบนหน้าจอ | Mời mọi người xem các con số trên màn hình.
 ## Guests and reception
-欢迎您来到[我们|他们|它们|咱们]公司参观。 | Selamat datang berkunjung ke perusahaan kami. | Welcome to visit our company. | ยินดีต้อนรับท่านมาเยี่ยมชมบริษัทของเรา | Hoan nghênh ông/bà đến tham quan công ty chúng tôi.
+欢迎您来到[我们|天气|水果|衣服]公司参观。 | Selamat datang berkunjung ke perusahaan kami. | Welcome to visit our company. | ยินดีต้อนรับท่านมาเยี่ยมชมบริษัทของเรา | Hoan nghênh ông/bà đến tham quan công ty chúng tôi.
 您的[航班|旅游|电影|游泳]几点到？我去机场接您。 | Pukul berapa penerbangan Anda tiba? Saya jemput di bandara. | What time does your flight arrive? I'll pick you up at the airport. | เที่ยวบินของท่านถึงกี่โมง ฉันจะไปรับที่สนามบิน | Chuyến bay của ông/bà mấy giờ đến? Tôi ra sân bay đón.
 一路上[辛苦|画画|吃药|买票]了，请先休息一下。 | Perjalanan melelahkan ya, silakan istirahat dulu. | You must be tired from the journey; please rest first. | เดินทางมาเหนื่อยแล้ว เชิญพักก่อนนะคะ | Đi đường vất vả rồi, xin nghỉ một chút.
 我们已经为您[订|洗|买|做]好了饭店。 | Kami sudah memesankan hotel untuk Anda. | We've already booked a hotel for you. | เราจองโรงแรมให้ท่านเรียบร้อยแล้ว | Chúng tôi đã đặt sẵn khách sạn cho ông/bà.
@@ -80,7 +80,7 @@
 今天晚上我们请您[吃饭|吃药|吃惊|吃亏]。 | Malam ini kami mengundang Anda makan. | Tonight we'd like to invite you to dinner. | คืนนี้เราขอเชิญท่านรับประทานอาหาร | Tối nay chúng tôi mời ông/bà dùng bữa.
 这家[饭馆|图书馆|银行|医院]的菜很有名。 | Hidangan restoran ini sangat terkenal. | This restaurant's food is very famous. | อาหารของร้านนี้มีชื่อเสียงมาก | Món ăn của nhà hàng này rất nổi tiếng.
 请问，您有什么[不能|大小|早上|朋友]吃的东西吗？ | Permisi, adakah makanan yang tidak boleh Anda makan? | May I ask if there is anything you can't eat? | ขอถามหน่อยค่ะ มีอาหารอะไรที่ท่านทานไม่ได้ไหม | Xin hỏi ông/bà có món gì không ăn được không?
-服务员，请给我们[菜单|雨衣|车票|地图]。 | Pelayan, tolong berikan kami menu. | Waiter, please bring us the menu. | พนักงาน ขอเมนูให้พวกเราด้วยค่ะ | Phục vụ, xin đưa thực đơn cho chúng tôi.
+服务员，请给我们[菜单|雨衣|车票|天气]。 | Pelayan, tolong berikan kami menu. | Waiter, please bring us the menu. | พนักงาน ขอเมนูให้พวกเราด้วยค่ะ | Phục vụ, xin đưa thực đơn cho chúng tôi.
 这个菜很[辣|圆|远|笑]，您能吃辣吗？ | Hidangan ini sangat pedas, apakah Anda bisa makan pedas? | This dish is very spicy; can you eat spicy food? | อาหารจานนี้เผ็ดมาก ท่านทานเผ็ดได้ไหม | Món này rất cay, ông/bà ăn cay được không?
 来，我们一起[干杯|写字|画画|洗澡]，祝合作愉快。 | Mari kita bersulang bersama, semoga kerja sama menyenangkan. | Let's raise a toast to a pleasant cooperation. | มาค่ะ เราชนแก้วกัน ขอให้ความร่วมมือราบรื่น | Nào, chúng ta cùng nâng ly, chúc hợp tác vui vẻ.
 我开车，所以不能[喝酒|喝药|喝水|喝汤]。 | Saya menyetir, jadi tidak bisa minum minuman beralkohol. | I'm driving, so I can't drink alcohol. | ฉันขับรถ จึงดื่มเหล้าไม่ได้ | Tôi lái xe nên không uống rượu được.
@@ -88,12 +88,12 @@
 这顿饭我来[请|买|卖|借]，请不要客气。 | Makan kali ini saya yang traktir, jangan sungkan. | This meal is on me; please don't be polite. | มื้อนี้ฉันเลี้ยงเอง ไม่ต้องเกรงใจ | Bữa này tôi mời, xin đừng khách sáo.
 今天的菜很[好吃|好听|好玩|好笑]，谢谢您的招待。 | Hidangan hari ini sangat enak, terima kasih atas jamuannya. | The food today was delicious; thank you for your hospitality. | อาหารวันนี้อร่อยมาก ขอบคุณที่เลี้ยงรับรอง | Món hôm nay rất ngon, cảm ơn ông/bà đã khoản đãi.
 ## Shopping, price and payment
-这个[产品|天气|音乐|房子]的价格是多少？ | Berapa harga produk ini? | What is the price of this product? | ผลิตภัณฑ์นี้ราคาเท่าไร | Giá của sản phẩm này là bao nhiêu?
+这个[产品|天气|音乐|眼睛]的价格是多少？ | Berapa harga produk ini? | What is the price of this product? | ผลิตภัณฑ์นี้ราคาเท่าไร | Giá của sản phẩm này là bao nhiêu?
 我们可以[打折|生病|跳舞|睡觉]吗？ | Bisakah kami mendapat diskon? | Can we get a discount? | พวกเราขอส่วนลดได้ไหม | Chúng tôi có thể được giảm giá không?
 这个价格太[贵|远|冷|瘦]了，能便宜一点吗？ | Harga ini terlalu mahal, bisa lebih murah sedikit? | This price is too high; can it be a bit cheaper? | ราคานี้แพงเกินไป ลดหน่อยได้ไหม | Giá này đắt quá, có thể rẻ hơn chút không?
 请问可以[刷卡:v]吗？ | Permisi, bisakah bayar dengan kartu? | Excuse me, can I pay by card? | ขอถามว่าสามารถรูดบัตรได้ไหม | Xin hỏi có thể quẹt thẻ không?
 我想[付款|跑步|休息|搬家]，请问怎么付？ | Saya ingin membayar, bagaimana caranya? | I'd like to pay; how do I do it? | ฉันอยากชำระเงิน ต้องทำอย่างไร | Tôi muốn thanh toán, làm thế nào?
-这是您的[发票|护照|鞋子|作业]，请收好。 | Ini faktur Anda, silakan disimpan. | Here is your invoice; please keep it. | นี่คือใบเสร็จของท่าน โปรดเก็บไว้ | Đây là hóa đơn của ông/bà, xin giữ cẩn thận.
+这是您的[发票|天气|名字|时间]，请收好。 | Ini faktur Anda, silakan disimpan. | Here is your invoice; please keep it. | นี่คือใบเสร็จของท่าน โปรดเก็บไว้ | Đây là hóa đơn của ông/bà, xin giữ cẩn thận.
 一共[三百|三个|三天|三点]块钱。 | Totalnya tiga ratus yuan. | The total is three hundred yuan. | รวมทั้งหมดสามร้อยหยวน | Tổng cộng ba trăm tệ.
 这是找您的[零钱|头发|衣服|水果]。 | Ini uang kembalian Anda. | Here is your change. | นี่คือเงินทอนของท่าน | Đây là tiền thừa của ông/bà.
 我们的合同下个月[到期|结婚|出生|下雪]。 | Kontrak kami berakhir bulan depan. | Our contract expires next month. | สัญญาของเราจะหมดอายุเดือนหน้า | Hợp đồng của chúng tôi hết hạn vào tháng sau.
@@ -104,7 +104,7 @@
 我想[退|听|闻|笑]这件货，可以吗？ | Saya ingin mengembalikan barang ini, boleh? | I'd like to return this item; is that all right? | ฉันอยากคืนสินค้านี้ ได้ไหม | Tôi muốn trả lại món hàng này, được không?
 ## Business trips, transport and hotel
 我明天要去上海[出差|结婚|看病|上学]。 | Besok saya harus dinas ke Shanghai. | I have to go to Shanghai on a business trip tomorrow. | พรุ่งนี้ฉันต้องไปเซี่ยงไฮ้เพื่อทำงาน | Ngày mai tôi phải đi công tác ở Thượng Hải.
-我已经订好了[机票|雨伞|蛋糕|手表]。 | Saya sudah memesan tiket pesawat. | I have already booked the flight ticket. | ฉันจองตั๋วเครื่องบินไว้แล้ว | Tôi đã đặt vé máy bay rồi.
+我已经订好了[机票|眼睛|天气|头发]。 | Saya sudah memesan tiket pesawat. | I have already booked the flight ticket. | ฉันจองตั๋วเครื่องบินไว้แล้ว | Tôi đã đặt vé máy bay rồi.
 飞机下午三点[起飞|开门|下雨|结束]。 | Pesawat lepas landas pukul tiga sore. | The plane takes off at three in the afternoon. | เครื่องบินออกเวลาบ่ายสามโมง | Máy bay cất cánh lúc ba giờ chiều.
 请问去机场[怎么走|几岁|多重|吃什么]？ | Permisi, bagaimana cara ke bandara? | Excuse me, how do I get to the airport? | ขอถามว่าไปสนามบินไปอย่างไร | Xin hỏi đi đến sân bay như thế nào?
 我们坐[高铁|筷子|沙发|牙刷]去北京，只要四个半小时。 | Kami naik kereta cepat ke Beijing, hanya empat setengah jam. | We take the high-speed train to Beijing; it only takes four and a half hours. | เรานั่งรถไฟความเร็วสูงไปปักกิ่ง ใช้เวลาแค่สี่ชั่วโมงครึ่ง | Chúng tôi đi tàu cao tốc đến Bắc Kinh, chỉ mất bốn tiếng rưỡi.
@@ -131,7 +131,7 @@
 我们的[客户:n]来自世界各地。 | Pelanggan kami datang dari seluruh dunia. | Our customers come from all over the world. | ลูกค้าของเรามาจากทั่วโลก | Khách hàng của chúng tôi đến từ khắp nơi trên thế giới.
 ## Work tasks and reports
 这个[任务|月亮|鞋子|西瓜]需要三天才能完成。 | Tugas ini butuh tiga hari untuk selesai. | This task needs three days to complete. | งานนี้ต้องใช้เวลาสามวันจึงจะเสร็จ | Nhiệm vụ này cần ba ngày mới xong.
-请在周五之前把[报告|雨伞|衣服|盘子]交给我。 | Tolong serahkan laporan kepada saya sebelum hari Jumat. | Please hand the report to me before Friday. | กรุณาส่งรายงานให้ฉันก่อนวันศุกร์ | Xin nộp báo cáo cho tôi trước thứ sáu.
+请在周五之前把[报告|天气|月亮|耳朵]交给我。 | Tolong serahkan laporan kepada saya sebelum hari Jumat. | Please hand the report to me before Friday. | กรุณาส่งรายงานให้ฉันก่อนวันศุกร์ | Xin nộp báo cáo cho tôi trước thứ sáu.
 我正在[准备|游泳|睡觉|生病]明天的汇报。 | Saya sedang menyiapkan presentasi untuk besok. | I'm preparing tomorrow's presentation. | ฉันกำลังเตรียมการนำเสนอวันพรุ่งนี้ | Tôi đang chuẩn bị bài thuyết trình ngày mai.
 这个项目[进行|吃|穿|画]得很顺利。 | Proyek ini berjalan dengan lancar. | This project is going smoothly. | โครงการนี้ดำเนินไปอย่างราบรื่น | Dự án này tiến hành rất thuận lợi.
 老板对我们的[工作|眼睛|牙齿|鼻子]很满意。 | Bos sangat puas dengan pekerjaan kami. | The boss is very satisfied with our work. | เจ้านายพอใจกับงานของเรามาก | Sếp rất hài lòng với công việc của chúng tôi.
@@ -148,7 +148,7 @@
 这份[计划|牙膏|围巾|雨衣]得到了经理的同意。 | Rencana ini telah disetujui manajer. | This plan has been approved by the manager. | แผนนี้ได้รับความเห็นชอบจากผู้จัดการ | Kế hoạch này đã được giám đốc đồng ý.
 你的意见对我们很[重要|红色|苦涩|干净]。 | Pendapat Anda sangat penting bagi kami. | Your opinion is very important to us. | ความคิดเห็นของท่านสำคัญต่อเรามาก | Ý kiến của ông/bà rất quan trọng đối với chúng tôi.
 ## Notices and announcements
-各位同事请注意，明天下午[停电|下雪|开花|结婚]。 | Perhatian semua rekan, besok sore listrik padam. | Attention, colleagues: the power will be cut tomorrow afternoon. | เรียนเพื่อนร่วมงานทุกท่าน พรุ่งนี้บ่ายไฟฟ้าจะดับ | Các đồng nghiệp chú ý, chiều mai sẽ mất điện.
+各位同事请注意，明天下午[停电|游泳|开花|结婚]。 | Perhatian semua rekan, besok sore listrik padam. | Attention, colleagues: the power will be cut tomorrow afternoon. | เรียนเพื่อนร่วมงานทุกท่าน พรุ่งนี้บ่ายไฟฟ้าจะดับ | Các đồng nghiệp chú ý, chiều mai sẽ mất điện.
 本周五公司[放假|游泳|跳舞|生病]，下周一正常上班。 | Jumat ini perusahaan libur, Senin depan kerja seperti biasa. | The company is closed this Friday and opens as usual next Monday. | วันศุกร์นี้บริษัทหยุด วันจันทร์หน้าทำงานตามปกติ | Thứ sáu này công ty nghỉ, thứ hai tuần sau đi làm bình thường.
 会议[取消|结婚|开花|下雨]了，新的时间另行通知。 | Rapat dibatalkan, waktu baru akan diberitahukan kemudian. | The meeting has been cancelled; the new time will be announced later. | ยกเลิกการประชุมแล้ว จะแจ้งเวลาใหม่ภายหลัง | Cuộc họp đã bị hủy, thời gian mới sẽ thông báo sau.
 请大家在[公告栏|眼睛里|牙齿上|鞋子里]查看最新通知。 | Silakan lihat pengumuman terbaru di papan pengumuman. | Please check the latest notice on the notice board. | กรุณาดูประกาศล่าสุดที่บอร์ดประกาศ | Xin mọi người xem thông báo mới nhất ở bảng thông báo.
@@ -172,7 +172,7 @@
 网络[太慢|太甜|太瘦|太香]了，视频一直打不开。 | Jaringannya terlalu lambat, videonya tidak bisa dibuka. | The network is too slow; the video won't open. | อินเทอร์เน็ตช้าเกินไป วิดีโอเปิดไม่ได้ | Mạng quá chậm, video mãi không mở được.
 请把文件[保存|吃饭|唱歌|洗澡]到桌面上。 | Tolong simpan berkas ke desktop. | Please save the file to the desktop. | กรุณาบันทึกไฟล์ไว้ที่หน้าจอเดสก์ท็อป | Xin lưu tệp vào màn hình nền.
 投影仪[坏了|饿了|困了|胖了]，我们换个房间吧。 | Proyektornya rusak, mari kita pindah ruangan. | The projector is broken; let's change rooms. | โปรเจกเตอร์เสีย เราย้ายห้องกันเถอะ | Máy chiếu hỏng rồi, chúng ta đổi phòng đi.
-这台[复印机|冰箱|电视|空调]怎么用？ | Bagaimana cara memakai mesin fotokopi ini? | How do I use this photocopier? | เครื่องถ่ายเอกสารนี้ใช้อย่างไร | Máy photo này dùng như thế nào?
+这台[复印机|天气|月亮|名字]怎么用？ | Bagaimana cara memakai mesin fotokopi ini? | How do I use this photocopier? | เครื่องถ่ายเอกสารนี้ใช้อย่างไร | Máy photo này dùng như thế nào?
 ## Phone calls (more)
 喂，请问[王经理|王天气|王雨伞|王月亮]在吗？ | Halo, apakah Manajer Wang ada? | Hello, is Manager Wang in? | ฮัลโหล ขอถามว่าผู้จัดการหวังอยู่ไหม | Alô, xin hỏi giám đốc Vương có đó không?
 他现在不在办公室，您要[留言:v]吗？ | Dia sedang tidak di kantor, apakah Anda ingin meninggalkan pesan? | He isn't in the office now; would you like to leave a message? | ตอนนี้เขาไม่อยู่ที่ออฟฟิศ ท่านต้องการฝากข้อความไหม | Bây giờ ông ấy không có ở văn phòng, ông/bà có muốn để lại lời nhắn không?
@@ -241,8 +241,8 @@
 我们的会议在[下午|下巴|下雨|下车]两点半开始。 | Rapat kami dimulai pukul dua tiga puluh sore. | Our meeting starts at half past two in the afternoon. | การประชุมของเราเริ่มตอนบ่ายสองโมงครึ่ง | Cuộc họp của chúng tôi bắt đầu lúc hai giờ rưỡi chiều.
 今天是[星期四|星期八|星期零|星期十]，明天是星期五。 | Hari ini Kamis, besok Jumat. | Today is Thursday and tomorrow is Friday. | วันนี้วันพฤหัสบดี พรุ่งนี้วันศุกร์ | Hôm nay là thứ năm, ngày mai là thứ sáu.
 请您[提前|提高|提醒|提供]十分钟到，我们准时开始。 | Mohon datang sepuluh menit lebih awal, kami mulai tepat waktu. | Please arrive ten minutes early; we'll start on time. | กรุณามาถึงก่อนสิบนาที เราจะเริ่มตรงเวลา | Xin ông/bà đến sớm mười phút, chúng tôi bắt đầu đúng giờ.
-这个周末我要[加班|游泳|购物|散步]，不能去爬山。 | Akhir pekan ini saya harus lembur, tidak bisa naik gunung. | I have to work overtime this weekend and can't go hiking. | สุดสัปดาห์นี้ฉันต้องทำงานล่วงเวลา ไปปีนเขาไม่ได้ | Cuối tuần này tôi phải tăng ca, không thể đi leo núi.
-我们公司每天早上九点[上班|下班|放假|睡觉]。 | Perusahaan kami mulai bekerja pukul sembilan setiap pagi. | Our company starts work at nine every morning. | บริษัทของเราเริ่มงานเก้าโมงเช้าทุกวัน | Công ty chúng tôi mỗi sáng chín giờ bắt đầu làm việc.
+这个周末我要[加班|天气|颜色|名字]，不能去爬山。 | Akhir pekan ini saya harus lembur, tidak bisa naik gunung. | I have to work overtime this weekend and can't go hiking. | สุดสัปดาห์นี้ฉันต้องทำงานล่วงเวลา ไปปีนเขาไม่ได้ | Cuối tuần này tôi phải tăng ca, không thể đi leo núi.
+我们公司每天早上九点[上班|头疼|下雪|刮风]。 | Perusahaan kami mulai bekerja pukul sembilan setiap pagi. | Our company starts work at nine every morning. | บริษัทของเราเริ่มงานเก้าโมงเช้าทุกวัน | Công ty chúng tôi mỗi sáng chín giờ bắt đầu làm việc.
 下个月[十五号|十五只|十五双|十五杯]是我们公司成立十周年。 | Tanggal lima belas bulan depan adalah ulang tahun kesepuluh perusahaan kami. | The fifteenth of next month is our company's tenth anniversary. | วันที่สิบห้าเดือนหน้าครบรอบสิบปีของบริษัทเรา | Ngày mười lăm tháng sau là kỷ niệm mười năm thành lập công ty chúng tôi.
 我们约在明天上午十点[见面|见雪|见雨|见风]，好吗？ | Kita bertemu besok pukul sepuluh pagi, bagaimana? | Shall we meet at ten tomorrow morning? | เรานัดเจอกันพรุ่งนี้สิบโมงเช้า ดีไหม | Chúng ta hẹn gặp lúc mười giờ sáng mai nhé?
 我可能会[迟到|吃饭|睡觉|游泳]十分钟，请先开始。 | Saya mungkin terlambat sepuluh menit, silakan mulai dulu. | I may be ten minutes late; please start first. | ฉันอาจมาสายสิบนาที กรุณาเริ่มก่อน | Tôi có thể đến muộn mười phút, xin cứ bắt đầu trước.
@@ -322,8 +322,8 @@
 这条路[修好|吃好|睡好|唱好]以后，去工厂就方便多了。 | Setelah jalan ini selesai diperbaiki, ke pabrik jadi jauh lebih mudah. | Once this road is repaired, getting to the factory will be much easier. | หลังจากซ่อมถนนเส้นนี้เสร็จ การไปโรงงานจะสะดวกขึ้นมาก | Sau khi con đường này sửa xong, đi đến nhà máy sẽ thuận tiện hơn nhiều.
 我们已经把样品[寄|吃|穿|画]给您了，请注意查收。 | Kami sudah mengirimkan sampel kepada Anda, mohon diperiksa penerimaannya. | We have mailed the samples to you; please watch for them. | เราส่งตัวอย่างให้ท่านแล้ว กรุณาตรวจรับ | Chúng tôi đã gửi hàng mẫu cho ông/bà, xin chú ý kiểm tra.
 ## More daily work
-请把这份[文件:n]发给王经理，谢谢。 | Tolong kirim berkas ini kepada Manajer Wang, terima kasih. | Please send this file to Manager Wang, thank you. | ช่วยส่งไฟล์นี้ให้ผู้จัดการหวัง ขอบคุณ | Xin gửi tài liệu này cho giám đốc Vương, cảm ơn.
-我们明天上午九点[开会:v]，请不要迟到。 | Kita rapat besok pukul sembilan pagi, mohon jangan terlambat. | We have a meeting at nine tomorrow morning; please don't be late. | พรุ่งนี้เก้าโมงเช้าเรามีประชุม โปรดอย่ามาสาย | Chín giờ sáng mai chúng ta họp, xin đừng đến muộn.
+请把这份[文件|盖印|眼睛|天气]发给王经理，谢谢。 | Tolong kirim berkas ini kepada Manajer Wang, terima kasih. | Please send this file to Manager Wang, thank you. | ช่วยส่งไฟล์นี้ให้ผู้จัดการหวัง ขอบคุณ | Xin gửi tài liệu này cho giám đốc Vương, cảm ơn.
+我们明天上午九点[开会|下雪|刮风|满减]，请不要迟到。 | Kita rapat besok pukul sembilan pagi, mohon jangan terlambat. | We have a meeting at nine tomorrow morning; please don't be late. | พรุ่งนี้เก้าโมงเช้าเรามีประชุม โปรดอย่ามาสาย | Chín giờ sáng mai chúng ta họp, xin đừng đến muộn.
 我的[电话:n]号码是一三八，请记一下。 | Nomor telepon saya satu tiga delapan, mohon dicatat. | My phone number starts with one three eight; please note it down. | เบอร์โทรของฉันขึ้นต้นด้วยหนึ่งสามแปด โปรดจดไว้ | Số điện thoại của tôi là một ba tám, xin ghi lại.
 经理现在不在，请您[等:v]一下。 | Manajer sedang tidak ada, mohon tunggu sebentar. | The manager is not in right now; please wait a moment. | ผู้จัดการไม่อยู่ตอนนี้ กรุณารอสักครู่ | Giám đốc bây giờ không có ở đây, xin ông đợi một chút.
 这个星期五我们公司[休息:v]，下周一再上班。 | Jumat ini perusahaan kami libur dan mulai kerja lagi Senin depan. | Our company is closed this Friday and we work again next Monday. | วันศุกร์นี้บริษัทเราหยุด จะกลับมาทำงานวันจันทร์หน้า | Thứ Sáu này công ty chúng tôi nghỉ, thứ Hai tuần sau đi làm lại.
@@ -333,5 +333,5 @@
 我们公司在[二楼:n]，坐电梯上去就可以。 | Kantor kami di lantai dua, naik lift saja. | Our company is on the second floor; just take the lift up. | บริษัทเราอยู่ชั้นสอง ขึ้นลิฟต์ไปได้เลย | Công ty chúng tôi ở tầng hai, đi thang máy lên là được.
 今天的天气很热，请多喝[水:n]。 | Cuaca hari ini sangat panas, mohon banyak minum air. | The weather is very hot today; please drink plenty of water. | วันนี้อากาศร้อนมาก โปรดดื่มน้ำมากๆ | Hôm nay trời rất nóng, xin uống nhiều nước.
 他是我们的新同事，[刚|海边|台灯|雨点]来一个星期。 | Dia rekan baru kami, baru satu minggu masuk. | He is our new colleague, who has only been here a week. | เขาเป็นเพื่อนร่วมงานใหม่ของเรา เพิ่งมาได้หนึ่งสัปดาห์ | Anh ấy là đồng nghiệp mới, mới đến một tuần.
-请你[打开:v]电脑，我们一起看一下数据。 | Tolong nyalakan komputer, kita lihat datanya bersama. | Please turn on the computer, and we'll look at the data together. | ช่วยเปิดคอมพิวเตอร์ เราจะดูข้อมูลด้วยกัน | Anh bật máy tính lên, chúng ta cùng xem số liệu.
+请你[打开|参加|治疗|拥有]电脑，我们一起看一下数据。 | Tolong nyalakan komputer, kita lihat datanya bersama. | Please turn on the computer, and we'll look at the data together. | ช่วยเปิดคอมพิวเตอร์ เราจะดูข้อมูลด้วยกัน | Anh bật máy tính lên, chúng ta cùng xem số liệu.
 这次出差很顺利，客户对我们的[产品|租金|基本|礼堂]很满意。 | Dinas kali ini berjalan lancar dan pelanggan sangat puas dengan produk kami. | This business trip went smoothly, and the customer is very satisfied with our product. | การเดินทางไปทำงานครั้งนี้ราบรื่น ลูกค้าพอใจสินค้าของเรามาก | Chuyến công tác lần này rất thuận lợi, khách hàng rất hài lòng với sản phẩm của chúng tôi.

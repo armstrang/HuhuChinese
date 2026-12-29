@@ -12,7 +12,7 @@ tr: Manajer Wang, Direktur Li meminta Anda ke kantornya jam sepuluh. — Baik, s
 ## dq2 a2
 allow: 九五折/折
 say: 男：这批货的价格还能再低一点儿吗？/女：这已经是最低价了，如果您订五千个以上，我们可以再打九五折。/问：女的是什么意思？
-opt: 价格不能再低/订得多可以便宜/现在就能打九五折/五千个太多了
+opt: 价格还没定好/订得多可以便宜/现在就能打九五折/五千个太多了
 ans: B
 tr: Harga barang ini masih bisa turun? — Ini sudah harga terendah; kalau pesan di atas 5.000 kami beri diskon 5 % lagi. Apa maksud si perempuan? | Can the price of this batch come down further? — This is our lowest price, but for 5,000 or more we'll take another 5 % off. What does the woman mean? | สินค้าล็อตนี้ลดราคาได้อีกไหม — นี่ราคาต่ำสุดแล้ว แต่ถ้าสั่งตั้งแต่ 5,000 ชิ้น ลดให้อีก 5% ผู้หญิงหมายความว่าอะไร | Lô hàng này còn giảm giá được không? — Đây là giá thấp nhất rồi, nhưng đặt từ 5.000 chiếc trở lên thì giảm thêm 5%. Ý người nữ là gì?
 
@@ -506,7 +506,7 @@ tr: Kok ulasan toko daring kita makin buruk? — Terutama pengirimannya lambat, 
 
 ## dq2 b9
 say: 男：这次去北京，住的酒店离会场远吗？/女：不远，走路五分钟就到了。/问：酒店离会场怎么样？
-opt: 很远/要坐车/很近/在旁边
+opt: 很远/要坐车/很近/在机场旁边
 ans: C
 allow: 会场
 tr: Kali ini ke Beijing, hotelnya jauh dari tempat acara? — Tidak, jalan kaki lima menit sampai. Bagaimana jarak hotel ke tempat acara? | Is the hotel far from the venue in Beijing? — No, five minutes' walk. How far is the hotel from the venue? | ไปปักกิ่งครั้งนี้โรงแรมไกลที่ประชุมไหม — ไม่ไกล เดินห้านาที โรงแรมห่างที่ประชุมแค่ไหน | Đi Bắc Kinh lần này khách sạn có xa chỗ họp không? — Không xa, đi bộ năm phút. Khách sạn cách chỗ họp bao xa?
@@ -781,7 +781,7 @@ look: web
 head: 【新品】小米智能电饭煲 4L/￥299　已售3万件
 text: 12种烹饪模式，一键操作/手机APP远程控制，下班路上就能做饭/24小时预约/赠送：量杯、饭勺/30天价格保护：买贵退差价
 ask: 用这个电饭煲，可以：
-opt: 用手机远程做饭/做蛋糕和面包/自动洗碗筷/可以烧热水
+opt: 用手机远程做饭/做蛋糕和面包/自动洗碗筷/自己买菜做菜
 ans: A
 ask: 买了以后如果降价了，顾客可以：
 opt: 退货/退差价/换新的/免费修理
@@ -1347,14 +1347,14 @@ tr: Kenapa anak muda suka “pindah kerja”? Bagi banyak anak muda, ganti peker
 
 ## ins c1
 text: 现在，很多公司都开始重视员工的健康。（1），一些公司在办公室里建了健身房，还请了专业的教练。/为什么公司愿意在员工健康上花钱呢？研究发现，（2），工作效率也比较高。而且，健康的员工请病假的次数少，（3）。/不过，也有专家指出，（4）。如果员工每天都要加班到很晚，即使公司里有健身房，他们也没有时间去用。所以，（5），才是对员工健康最好的帮助。
-opt: A=合理安排工作时间，让员工按时下班/B=比如经常运动的员工/C=为了鼓励员工多运动/D=公司的成本也会降低/E=只建健身房是不够的/F=员工只好离开公司/G=健康的员工不用上班
+opt: A=合理安排工作时间，让员工按时下班/B=经常运动的员工心情更好/C=为了鼓励员工多运动/D=公司的成本也会降低/E=只建健身房是不够的/F=员工只好离开公司/G=健康的员工不用上班
 - （1） = C | (1) | (1) | (1) | (1)
 - （2） = B | (2) | (2) | (2) | (2)
 - （3） = D | (3) | (3) | (3) | (3)
 - （4） = E | (4) | (4) | (4) | (4)
 - （5） = A | (5) | (5) | (5) | (5)
 allow: 重视/建/健身房/专业/教练/愿意/研究/效率/病假/次数/指出/即使/合理/按时/鼓励/成本/降低/费用
-tr: Sekarang banyak perusahaan mulai memperhatikan kesehatan karyawannya. Untuk mendorong karyawan lebih banyak berolahraga, beberapa perusahaan membuat ruang olahraga di kantor dan mengundang pelatih profesional. Kenapa perusahaan mau mengeluarkan uang untuk kesehatan karyawan? Penelitian menemukan bahwa, misalnya, karyawan yang sering berolahraga juga bekerja lebih efisien. Selain itu, karyawan yang sehat jarang izin sakit, sehingga biaya perusahaan juga turun. Tapi ada juga ahli yang mengatakan bahwa hanya membuat ruang olahraga tidak cukup. Kalau setiap hari harus lembur sampai larut, karyawan tidak punya waktu memakainya, walaupun ruangnya ada. Jadi, mengatur jam kerja dengan baik dan membiarkan karyawan pulang tepat waktu itulah bantuan terbaik untuk kesehatan mereka. | Many companies have now begun to take their employees' health seriously. To encourage staff to exercise more, some have built gyms in the office and hired professional coaches. Why are companies willing to spend money on this? Research has found that employees who exercise often, for example, are also more efficient at work. Moreover, healthy employees take less sick leave, so the company's costs come down too. However, some experts point out that building a gym isn't enough. If employees have to work overtime until late every day, they won't have time to use it even if there is one. So arranging working hours sensibly and letting employees leave on time is the best help for their health. | ตอนนี้หลายบริษัทเริ่มให้ความสำคัญกับสุขภาพของพนักงาน เพื่อส่งเสริมให้พนักงานออกกำลังกายมากขึ้น บางบริษัทสร้างห้องฟิตเนสในสำนักงานและจ้างครูฝึกมืออาชีพ ทำไมบริษัทถึงยอมเสียเงินกับสุขภาพของพนักงาน งานวิจัยพบว่าพนักงานที่ออกกำลังกายบ่อย เป็นต้น ทำงานได้มีประสิทธิภาพกว่า อีกทั้งพนักงานที่สุขภาพดีลาป่วยน้อย ต้นทุนของบริษัทก็ลดลงด้วย แต่ก็มีผู้เชี่ยวชาญชี้ว่าแค่สร้างห้องฟิตเนสอย่างเดียวไม่พอ ถ้าพนักงานต้องทำโอทีจนดึกทุกวัน ถึงบริษัทมีห้องฟิตเนสก็ไม่มีเวลาไปใช้ ดังนั้น การจัดเวลาทำงานให้เหมาะสม ให้พนักงานเลิกงานตรงเวลา ต่างหากที่ช่วยสุขภาพพนักงานได้ดีที่สุด | Hiện nay, nhiều công ty bắt đầu coi trọng sức khỏe của nhân viên. Để khuyến khích nhân viên vận động nhiều hơn, một số công ty xây phòng tập ngay trong văn phòng, còn mời huấn luyện viên chuyên nghiệp. Vì sao công ty sẵn sàng chi tiền cho sức khỏe nhân viên? Nghiên cứu phát hiện, ví dụ những nhân viên thường xuyên vận động, hiệu suất làm việc cũng cao hơn. Hơn nữa, nhân viên khỏe mạnh ít nghỉ ốm, chi phí của công ty cũng giảm. Tuy nhiên, cũng có chuyên gia chỉ ra rằng chỉ xây phòng tập là không đủ. Nếu ngày nào nhân viên cũng phải tăng ca đến khuya, thì dù công ty có phòng tập, họ cũng không có thời gian dùng. Vì vậy, sắp xếp giờ làm hợp lý, để nhân viên tan làm đúng giờ mới là sự giúp đỡ tốt nhất cho sức khỏe của họ.
+tr: Sekarang banyak perusahaan mulai memperhatikan kesehatan karyawannya. Untuk mendorong karyawan lebih banyak berolahraga, beberapa perusahaan membuat ruang olahraga di kantor dan mengundang pelatih profesional. Kenapa perusahaan mau mengeluarkan uang untuk kesehatan karyawan? Penelitian menemukan bahwa karyawan yang sering berolahraga suasana hatinya lebih baik dan bekerja lebih efisien. Selain itu, karyawan yang sehat jarang izin sakit, sehingga biaya perusahaan juga turun. Tapi ada juga ahli yang mengatakan bahwa hanya membuat ruang olahraga tidak cukup. Kalau setiap hari harus lembur sampai larut, karyawan tidak punya waktu memakainya, walaupun ruangnya ada. Jadi, mengatur jam kerja dengan baik dan membiarkan karyawan pulang tepat waktu itulah bantuan terbaik untuk kesehatan mereka. | Many companies have now begun to take their employees' health seriously. To encourage staff to exercise more, some have built gyms in the office and hired professional coaches. Why are companies willing to spend money on this? Research has found that employees who exercise often are in better spirits and more efficient at work. Moreover, healthy employees take less sick leave, so the company's costs come down too. However, some experts point out that building a gym isn't enough. If employees have to work overtime until late every day, they won't have time to use it even if there is one. So arranging working hours sensibly and letting employees leave on time is the best help for their health. | ตอนนี้หลายบริษัทเริ่มให้ความสำคัญกับสุขภาพของพนักงาน เพื่อส่งเสริมให้พนักงานออกกำลังกายมากขึ้น บางบริษัทสร้างห้องฟิตเนสในสำนักงานและจ้างครูฝึกมืออาชีพ ทำไมบริษัทถึงยอมเสียเงินกับสุขภาพของพนักงาน งานวิจัยพบว่าพนักงานที่ออกกำลังกายบ่อยอารมณ์ดีกว่า และทำงานได้มีประสิทธิภาพกว่า อีกทั้งพนักงานที่สุขภาพดีลาป่วยน้อย ต้นทุนของบริษัทก็ลดลงด้วย แต่ก็มีผู้เชี่ยวชาญชี้ว่าแค่สร้างห้องฟิตเนสอย่างเดียวไม่พอ ถ้าพนักงานต้องทำโอทีจนดึกทุกวัน ถึงบริษัทมีห้องฟิตเนสก็ไม่มีเวลาไปใช้ ดังนั้น การจัดเวลาทำงานให้เหมาะสม ให้พนักงานเลิกงานตรงเวลา ต่างหากที่ช่วยสุขภาพพนักงานได้ดีที่สุด | Hiện nay, nhiều công ty bắt đầu coi trọng sức khỏe của nhân viên. Để khuyến khích nhân viên vận động nhiều hơn, một số công ty xây phòng tập ngay trong văn phòng, còn mời huấn luyện viên chuyên nghiệp. Vì sao công ty sẵn sàng chi tiền cho sức khỏe nhân viên? Nghiên cứu phát hiện, những nhân viên thường xuyên vận động có tâm trạng tốt hơn, hiệu suất làm việc cũng cao hơn. Hơn nữa, nhân viên khỏe mạnh ít nghỉ ốm, chi phí của công ty cũng giảm. Tuy nhiên, cũng có chuyên gia chỉ ra rằng chỉ xây phòng tập là không đủ. Nếu ngày nào nhân viên cũng phải tăng ca đến khuya, thì dù công ty có phòng tập, họ cũng không có thời gian dùng. Vì vậy, sắp xếp giờ làm hợp lý, để nhân viên tan làm đúng giờ mới là sự giúp đỡ tốt nhất cho sức khỏe của họ.
 
 ## ins c2
 text: 中国人做生意很重视"关系"。（1），往往要先成为朋友，然后才谈生意。/在和中国客户第一次见面时，（2），大家会先聊聊家庭、爱好或者旅游，互相了解。如果对方请你吃饭，最好不要拒绝，（3）。/另外，中国人谈判时一般比较含蓄，不太喜欢直接说"不"。（4），可能意思就是不同意。所以，（5），要注意对方的语气和态度。

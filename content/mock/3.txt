@@ -1235,7 +1235,7 @@ opt: A=不好意思，我没听清楚，你能慢一点儿说吗？/B=我比你�
 allow: 有空/咸/味道
 
 ## pair e2
-opt: A=是吗？那我们换一家吧。/B=别担心，你一定能考好。/C=我也想去，可是我没有时间。/D=我刚到，你等了很长时间吗？/E=没问题，我马上发给你。
+opt: A=是吗？那我们换一家吧。/B=别担心，你一定能考好。/C=我也想去，可是我没有时间。/D=真不好意思，路上车太多了。/E=没问题，我马上发给你。
 - 我好紧张，明天就要考试了。 = B | Aku tegang sekali, besok ujian. | I'm so nervous; the exam's tomorrow. | ฉันตื่นเต้นมาก พรุ่งนี้สอบแล้ว | Tôi lo quá, ngày mai thi rồi.
 - 我在门口等你半天了。 = D | Aku sudah lama menunggumu di depan. | I've been waiting at the door for ages. | ฉันรออยู่หน้าประตูตั้งนาน | Tôi đợi ở cửa lâu lắm rồi.
 - 这家饭馆的菜不太好吃。 = A | Masakan rumah makan ini kurang enak. | The food here isn't very good. | อาหารที่นี่ไม่ค่อยอร่อย | Đồ ăn ở đây không ngon lắm.

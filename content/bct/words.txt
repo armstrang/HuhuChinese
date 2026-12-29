@@ -793,7 +793,7 @@
 直销 | zhíxiāo | penjualan langsung | direct sales | ขายตรง | bán hàng trực tiếp
 代销 | dàixiāo | penjualan titipan | sell on commission | ขายฝาก | bán ký gửi
 分销 | fēnxiāo | distribusi | distribution | กระจายสินค้า | phân phối
-连锁 | liánsuǒ | jaringan waralaba | chain | เครือข่ายร้านค้า | chuỗi
+连锁 | liánsuǒ | jaringan toko | chain | เครือข่ายร้านค้า | chuỗi
 加盟 | jiāméng | bergabung waralaba | join a franchise | เข้าร่วมแฟรนไชส์ | gia nhập nhượng quyền
 特许经营 | tèxǔ jīngyíng | waralaba | franchise | แฟรนไชส์ | nhượng quyền thương mại
 专卖店 | zhuānmàidiàn | toko khusus merek | specialty store | ร้านขายเฉพาะแบรนด์ | cửa hàng chuyên doanh
@@ -1683,7 +1683,7 @@
 中旬 | zhōngxún | pertengahan bulan | middle ten days | กลางเดือน | trung tuần
 下旬 | xiàxún | akhir bulan | last ten days | ปลายเดือน | hạ tuần
 即日 | jírì | hari ini juga | this very day | วันนี้ | ngay hôm nay
-当日 | dāngrì | pada hari itu | that day | วันนั้น | hôm đó
+当日 | dàngrì | pada hari yang sama | the same day | วันเดียวกัน | trong ngày
 次日 | cìrì | keesokan hari | next day | วันรุ่งขึ้น | ngày hôm sau
 隔日 | gérì | selang sehari | every other day | วันเว้นวัน | cách ngày
 工作日 | gōngzuòrì | hari kerja | working day | วันทำงาน | ngày làm việc
@@ -1872,7 +1872,7 @@
 清廉 | qīnglián | bersih | honest and clean | สุจริต | liêm khiết
 内部 | nèibù | internal | internal | ภายใน | nội bộ
 外部 | wàibù | eksternal | external | ภายนอก | bên ngoài
-内幕 | nèimù | orang dalam | inside story | เบื้องหลัง | nội tình
+内幕 | nèimù | cerita di balik layar | inside story | เบื้องหลัง | nội tình
 内控 | nèikòng | pengendalian internal | internal control | การควบคุมภายใน | kiểm soát nội bộ
 风控 | fēngkòng | manajemen risiko | risk control | ควบคุมความเสี่ยง | kiểm soát rủi ro
 对冲 | duìchōng | lindung nilai | hedge | ป้องกันความเสี่ยง | phòng ngừa rủi ro
@@ -2421,7 +2421,7 @@
 节点 | jiédiǎn | titik waktu penting | node, checkpoint | จุดสำคัญ | mốc thời gian
 阶段 | jiēduàn | tahap | stage | ขั้นตอน | giai đoạn
 分阶段 | fēn jiēduàn | bertahap | in stages | แบ่งเป็นระยะ | theo từng giai đoạn
-一期 | yìqī | tahap pertama | phase one | ระยะที่หนึ่ง | giai đoạn một
+一期 | yīqī | tahap pertama | phase one | ระยะที่หนึ่ง | giai đoạn một
 二期 | èrqī | tahap kedua | phase two | ระยะที่สอง | giai đoạn hai
 试点 | shìdiǎn | uji coba | pilot | นำร่อง | thí điểm
 推广应用 | tuīguǎng yìngyòng | penerapan luas | roll out | ขยายผลใช้งาน | triển khai rộng rãi
@@ -3591,7 +3591,7 @@
 退市 | tuìshì | delisting | delist | ถอนจากตลาด | hủy niêm yết
 借壳 | jièké | backdoor listing | backdoor listing | เข้าจดทะเบียนทางอ้อม | niêm yết qua công ty vỏ
 发行 | fāxíng | menerbitkan | issue | ออก | phát hành
-认购 | rèngòu | berlangganan efek | subscribe | จองซื้อ | đăng ký mua
+认购 | rèngòu | memesan saham | subscribe | จองซื้อ | đăng ký mua
 配股 | pèigǔ | rights issue | rights issue | ออกหุ้นเพิ่มทุน | phát hành thêm cổ phiếu
 送股 | sònggǔ | saham bonus | bonus shares | หุ้นปันผล | cổ phiếu thưởng
 减持 | jiǎnchí | mengurangi kepemilikan | reduce holdings | ลดสัดส่วนถือหุ้น | giảm sở hữu

@@ -255,7 +255,7 @@ tr: Banyak orang terbiasa makan sambil melihat ponsel. Itu bukan hanya membuat k
 ## cz a1
 text: 去年夏天，我第一次一个人去国外旅行。（1）。到了机场以后，我发现自己的行李箱不见了。我很着急，不知道该怎么办。（2），帮我找到了行李箱。后来在旅行中，我又遇到了很多热情的人。（3）。
 ask: （1）
-opt: 出发以前我非常兴奋/我一直都不喜欢去旅行/那时候外面下着大雪
+opt: 出发以前我非常兴奋/我哪儿都没去，在家休息/那时候外面下着大雪
 ans: A
 ask: （2）
 opt: 我只好自己坐飞机回国了/这时，一位工作人员走过来/我把行李箱送给了别人
@@ -567,10 +567,10 @@ ask: （2）
 opt: 大城市的生活很热闹/我再也没有回过家/北京的大学都不好
 ans: A
 ask: （3）
-opt: 什么都没有变/马路变大了，也有了商场/人少了，房子都旧了
+opt: 什么都没有变/马路变大了，也有了商场/跟我小时候完全一样
 ans: B
 ask: （4）
-opt: 我已经不认识回家的路了/那条小河还是那么干净/我再也不想回去了
+opt: 我从来没有回去看过/那条小河还是那么干净/那里一家商场也没有
 ans: B
 tr: Kampung halamanku di kota kecil, tak ada gedung tinggi, (1) tapi banyak pohon dan sebuah sungai kecil. Waktu kecil aku sering main di tepi sungai bersama teman. Lalu aku kuliah di Beijing, (2) kehidupan kota besar sangat ramai, tapi aku tetap sering teringat kampung. Imlek tahun ini aku pulang dan mendapati kampungku banyak berubah: (3) jalan lebih lebar, ada mal besar. Namun (4) sungai kecil itu masih jernih seperti dulu. | My hometown is a small city with no high-rises (1) but lots of trees and a little river. As a child I played by the river with friends. Then I went to university in Beijing; (2) big-city life is lively, yet I often thought of home. Going back this Spring Festival I found it much changed: (3) wider roads and a big shopping centre. Still, (4) the little river is as clear as ever. | บ้านเกิดฉันเป็นเมืองเล็ก ๆ ไม่มีตึกสูง (1) แต่มีต้นไม้เยอะและมีแม่น้ำสายเล็ก ตอนเด็กฉันเล่นริมน้ำกับเพื่อน ๆ ต่อมาฉันไปเรียนมหาวิทยาลัยที่ปักกิ่ง (2) ชีวิตเมืองใหญ่คึกคัก แต่ฉันก็คิดถึงบ้านบ่อย ๆ ตรุษจีนปีนี้กลับไปพบว่าเปลี่ยนไปมาก (3) ถนนกว้างขึ้น มีศูนย์การค้าใหญ่ แต่ (4) แม่น้ำสายเล็กนั้นยังใสเหมือนเดิม | Quê tôi là một thành phố nhỏ, không có nhà cao tầng (1) nhưng nhiều cây xanh và có một con sông nhỏ. Hồi bé tôi hay chơi bên sông với bạn bè. Sau này tôi lên Bắc Kinh học đại học; (2) cuộc sống ở thành phố lớn rất náo nhiệt nhưng tôi vẫn hay nhớ nhà. Tết năm nay về, tôi thấy quê thay đổi nhiều: (3) đường rộng hơn, lại có trung tâm thương mại lớn. Nhưng (4) con sông nhỏ vẫn trong như xưa.
 
@@ -660,7 +660,7 @@ tr: Putrimu tahun ini lulus masuk universitas, ya? — Iya, di Shanghai, bulan d
 
 ## dq c12
 say: 男：外面风这么大，你多穿点儿衣服。/女：知道了，我把大衣也带上。/问：男的提醒女的什么？
-opt: 衣服多穿点/记得带伞/早一点回来/别感冒了
+opt: 衣服多穿点/记得带伞/早一点回来/出门要关灯
 ans: A
 tr: Di luar angin kencang, pakai baju lebih tebal. — Iya, mantel juga kubawa. Apa yang diingatkan si laki-laki? | It's so windy outside — wear more. — OK, I'll bring my coat too. What does the man remind the woman to do? | ข้างนอกลมแรงมาก ใส่เสื้อเพิ่มหน่อย — โอเค ฉันจะเอาเสื้อโค้ตไปด้วย ผู้ชายเตือนผู้หญิงว่าอะไร | Bên ngoài gió to lắm, mặc thêm vào. — Vâng, em mang cả áo khoác. Người nam nhắc người nữ làm gì?
 
@@ -1159,7 +1159,7 @@ ask: （3）
 opt: 他太热情了/我不想喝茶/因为我很忙
 ans: A
 ask: （4）
-opt: 从那以后，我常去看他/后来我再也没见过他/他让我以后别再来了
+opt: 从那以后，我常去看他/所以他不需要别人帮忙/他让我以后别再来了
 ans: A
 tr: Suatu hari kulihat seorang kakek membawa banyak barang, berjalan pelan, (1) tampak lelah. Kudekati dan kutanya rumahnya, (2) lalu kubantu mengantar barangnya. Di depan rumah ia memaksa mengajakku minum teh; (3) ia terlalu ramah, jadi aku masuk sebentar. Ternyata ia tinggal sendirian, anak-anaknya bekerja di luar kota. (4) Sejak itu aku sering menjenguknya. | One day I saw an old man carrying lots of bags, walking slowly, (1) looking tired. I asked where he lived (2) and helped carry his things home. He insisted I come in for tea; (3) he was so warm that I went in for a while. He lived alone, his children working elsewhere. (4) Since then I often visit him. | วันหนึ่งฉันเห็นคุณตาคนหนึ่งหิ้วของเยอะ เดินช้ามาก (1) ดูเหนื่อย ฉันถามว่าบ้านอยู่ที่ไหน (2) แล้วช่วยถือของไปส่ง ท่านชวนเข้าไปดื่มชาให้ได้ (3) ท่านใจดีมาก ฉันเลยเข้าไปนั่งสักพัก ท่านอยู่คนเดียว ลูก ๆ ทำงานต่างเมือง (4) ตั้งแต่นั้นมาฉันก็ไปเยี่ยมท่านบ่อย ๆ | Một hôm tôi thấy một ông cụ xách nhiều đồ, đi rất chậm, (1) trông mệt mỏi. Tôi hỏi nhà ông ở đâu (2) rồi giúp ông mang đồ về. Ông cứ mời tôi vào uống trà; (3) ông nhiệt tình quá nên tôi vào ngồi một lát. Ông sống một mình, con cái đều làm ở nơi khác. (4) Từ đó tôi hay đến thăm ông.
 
@@ -1167,7 +1167,7 @@ tr: Suatu hari kulihat seorang kakek membawa banyak barang, berjalan pelan, (1) 
 text: 现在很多人喜欢用手机拍照。（1），拍完以后就放在手机里，很少再看。我有一个习惯，（2），选出最喜欢的几张打印出来，放在相册里。（3）。
 allow: 打印/相册
 ask: （1）
-opt: 走到哪儿拍到哪儿/他们从来不拍照片/只喜欢拍风景
+opt: 走到哪儿拍到哪儿/他们从来不拍照片/不知道手机能拍照
 ans: A
 ask: （2）
 opt: 每个月整理一次照片/每天把照片都扔了/从来不看自己的照片
@@ -1464,17 +1464,17 @@ opt: 甚至想过不干了/觉得非常高兴/第二天就当了经理
 ans: A
 allow: 升职
 ask: （3）
-opt: 谁刚开始都不会，多练就好了/你可能不太适合做这份工作/翻译一点儿都不难
+opt: 谁刚开始都不会，多练就好了/你每天都翻译得非常好/翻译一点儿都不难
 ans: A
 ask: （4）
-opt: 半年以后，我很少出错了/最后我还是离开了公司/经理一直批评我
+opt: 半年以后，我很少出错了/所以我出错越来越多了/经理一直批评我
 ans: A
 tr: Pekerjaan pertamaku penerjemah di perusahaan kecil. (1) Awalnya karena kurang pengalaman, aku sering dimarahi manajer karena salah terjemah. Aku sedih, (2) bahkan sempat ingin berhenti. Lalu seorang rekan senior berkata: (3) “Semua orang dari tidak bisa menjadi bisa, banyak berlatih saja.” Sejak itu aku belajar dua jam tiap pulang kerja, (4) setengah tahun kemudian jarang salah lagi. | My first job was as a translator at a small firm. (1) At first, lacking experience, I was often told off for mistakes. I was upset (2) and even thought of quitting. Then an older colleague said: (3) “Everyone starts out unable; just practise.” From then on I studied two hours after work (4) and six months later I rarely made mistakes. | งานแรกของฉันคือเป็นล่ามแปลในบริษัทเล็ก ๆ (1) แรก ๆ ไม่มีประสบการณ์ ทำผิดบ่อยเลยโดนดุประจำ ฉันเสียใจมาก (2) ถึงกับคิดจะลาออก ต่อมาเพื่อนร่วมงานรุ่นพี่บอกว่า (3) “ทุกคนก็เริ่มจากทำไม่เป็นทั้งนั้น ฝึกเยอะ ๆ ก็ได้เอง” ตั้งแต่นั้นฉันเรียนวันละสองชั่วโมงหลังเลิกงาน (4) ครึ่งปีต่อมาก็แทบไม่ผิดแล้ว | Việc đầu tiên của tôi là dịch ở một công ty nhỏ. (1) Lúc đầu thiếu kinh nghiệm, tôi hay làm sai và bị phê bình. Tôi rất buồn, (2) thậm chí muốn nghỉ việc. Sau đó một đồng nghiệp lớn tuổi nói: (3) “Ai lúc đầu cũng chưa biết, cứ luyện nhiều là được.” Từ đó tan làm tôi học thêm hai tiếng, (4) nửa năm sau tôi rất ít khi sai nữa.
 
 ## cz e2
 text: 很多人都有“明天再说”的习惯。（1），结果事情越来越多。其实，今天能做完的事情，最好今天就做完。（2），我们会觉得更轻松，（3）。
 ask: （1）
-opt: 总是留到明天再做/每件事都马上做完/他们从来不做计划
+opt: 总是留到明天再做/每件事都马上做完/每件事都提前做好
 ans: A
 ask: （2）
 opt: 这样到了第二天/如果明天不下雨/因为今天太忙了
