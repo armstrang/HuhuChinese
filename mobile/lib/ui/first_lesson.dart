@@ -557,21 +557,30 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
           done ? _go : null,
         );
       case FOrder(:final w, :final tiles, :final note):
+        final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
         return (
           _Stage(
             sun: true,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: HuhuCub(size: 210, pose: done ? FScene.happy : FScene.ask, talking: playing))),
-                const SizedBox(height: 10),
+                // (at the largest text on a small phone there is no room for him: the sentence and its pieces come first)
+                Flexible(
+                  child: LayoutBuilder(
+                    builder: (c, room) => room.maxHeight < 40
+                        ? const SizedBox.shrink()
+                        : FittedBox(fit: BoxFit.scaleDown, child: HuhuCub(size: 210, pose: done ? FScene.happy : FScene.ask, talking: playing)),
+                  ),
+                ),
+                SizedBox(height: large ? 4 : 10),
                 // what is built stands on paper of its own: Huhu's sun is pale at night too, and white words vanish on it
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: large ? 4 : 8),
                   decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: p.line, width: 1.2)),
-                  child: Text(w.mean, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.25)),
+                  // one line: a second one took the room of the picture and of the tiles
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(w.mean, textAlign: TextAlign.center, style: F.s(large ? 20 : 25, w: FontWeight.w800, c: p.fg, h: 1.25))),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: large ? 6 : 14),
                 _slots(w, tiles),
               ],
             ),
@@ -779,9 +788,13 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(tiles[k].$1, locale: const Locale('zh', 'CN'), style: F.s(30, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.15)),
+                      // (a word is never broken in two: at large text it gets smaller)
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(tiles[k].$1, locale: const Locale('zh', 'CN'), style: F.s(30, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.15))),
                       const SizedBox(height: 4),
-                      Text(tiles[k].$2, textAlign: TextAlign.center, style: F.s(14, w: FontWeight.w600, c: p.soft, h: 1.25)),
+                      if (tiles[k].$2.contains(' '))
+                        Text(tiles[k].$2, textAlign: TextAlign.center, style: F.s(14, w: FontWeight.w600, c: p.soft, h: 1.25))
+                      else
+                        FittedBox(fit: BoxFit.scaleDown, child: Text(tiles[k].$2, style: F.s(14, w: FontWeight.w600, c: p.soft, h: 1.25))),
                     ],
                   ),
                 ),
