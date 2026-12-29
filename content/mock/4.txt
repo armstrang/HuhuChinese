@@ -579,7 +579,7 @@ tr: Kampung halamanku di kota kecil, tak ada gedung tinggi, (1) tapi banyak poho
 - 把 · 请你 · 关上 · 窗户 = 请你把窗户关上 | Tolong tutup jendelanya. | Please close the window. | ช่วยปิดหน้าต่างหน่อย | Làm ơn đóng cửa sổ lại.
 - 让 · 很感动 · 这个故事 · 我 = 这个故事让我很感动 | Cerita ini membuatku terharu. | This story moved me. | เรื่องนี้ทำให้ฉันซึ้งใจมาก | Câu chuyện này làm tôi rất cảm động.
 - 得 · 她 · 很流利 · 说 · 汉语 = 她汉语说得很流利；汉语她说得很流利 | Mandarinnya sangat lancar. | She speaks Chinese fluently. | เธอพูดภาษาจีนคล่องมาก | Cô ấy nói tiếng Trung rất trôi chảy.
-- 一次 · 我 · 去过 · 只 · 长城 = 我只去过一次长城；我只去过长城一次；长城我只去过一次 | Aku baru sekali ke Tembok Besar. | I've only been to the Great Wall once. | ฉันเคยไปกำแพงเมืองจีนแค่ครั้งเดียว | Tôi mới đến Trường Thành một lần.
+- 一次 · 我 · 去过 · 只 · 长城 = 我只去过一次长城；我只去过长城一次；长城我只去过一次；我长城只去过一次 | Aku baru sekali ke Tembok Besar. | I've only been to the Great Wall once. | ฉันเคยไปกำแพงเมืองจีนแค่ครั้งเดียว | Tôi mới đến Trường Thành một lần.
 
 ## es b1
 allow: 题目
@@ -1181,7 +1181,7 @@ tr: Kini banyak orang memotret dengan ponsel (1) ke mana pun pergi, lalu jarang 
 - 把 · 请 · 递给我 · 那本词典 = 请把那本词典递给我 | Tolong berikan kamus itu padaku. | Please pass me that dictionary. | ช่วยส่งพจนานุกรมเล่มนั้นให้ฉันหน่อย | Làm ơn đưa tôi quyển từ điển kia.
 allow: 递
 - 唱 · 他 · 得 · 很好听 = 他唱得很好听 | Nyanyiannya enak didengar. | He sings beautifully. | เขาร้องเพลงเพราะมาก | Anh ấy hát rất hay.
-- 去过 · 我 · 三次 · 上海 = 我去过三次上海；我去过上海三次；上海我去过三次 | Aku sudah tiga kali ke Shanghai. | I've been to Shanghai three times. | ฉันเคยไปเซี่ยงไฮ้สามครั้ง | Tôi đã đến Thượng Hải ba lần.
+- 去过 · 我 · 三次 · 上海 = 我去过三次上海；我去过上海三次；上海我去过三次；我上海去过三次 | Aku sudah tiga kali ke Shanghai. | I've been to Shanghai three times. | ฉันเคยไปเซี่ยงไฮ้สามครั้ง | Tôi đã đến Thượng Hải ba lần.
 - 正在 · 他们 · 开会 · 会议室里 = 他们正在会议室里开会；会议室里他们正在开会 | Mereka sedang rapat di ruang rapat. | They're in a meeting in the meeting room. | พวกเขากำลังประชุมอยู่ในห้องประชุม | Họ đang họp trong phòng họp.
 - 都 · 这些 · 问题 · 解决了 = 这些问题都解决了 | Semua masalah ini sudah selesai. | These problems have all been solved. | ปัญหาเหล่านี้แก้ได้หมดแล้ว | Những vấn đề này đều đã được giải quyết.
 
