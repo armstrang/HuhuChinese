@@ -618,6 +618,7 @@ class _HkRunState extends State<HkRunScreen> {
               Text(it.zh, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.zh, w: FontWeight.w600, c: p.fg, h: 1.5)),
               const SizedBox(height: 4),
               Text(it.py, style: F.s(13.5, c: p.soft, h: 1.4)),
+              if (it.trIn(app.lang).isNotEmpty) ...[const SizedBox(height: 6), Text(it.trIn(app.lang), style: F.s(13.5, c: p.mute, h: 1.4))],
             ],
           ],
         ),

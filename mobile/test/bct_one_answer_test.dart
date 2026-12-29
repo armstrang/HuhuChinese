@@ -26,7 +26,7 @@ void main() {
         for (final lang in ['id', 'en', 'th', 'vi']) {
           final q = BctEngine.buildQuestion(word: w, kind: BctQuizKind.sentence, pool: pool, lang: lang, rnd: rnd)!;
           final mine = Distinct.senses(BctEngine.meaningOf(w, lang));
-          for (final o in q.words!) {
+          for (final o in q.words) {
             if (o.h != w.h && Distinct.senses(BctEngine.meaningOf(o, lang)).any(mine.contains)) bad.add('$lang ${w.h} ${o.h}');
           }
         }

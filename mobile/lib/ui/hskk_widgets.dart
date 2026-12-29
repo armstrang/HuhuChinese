@@ -65,6 +65,8 @@ class _HkAnswersState extends State<HkAnswers> {
                   _MarkedText(it: x.it, ok: x.said!.ok, size: 20)
                 else ...[
                   if (x.it.k != 'p' && x.it.k != 'g') Text(x.it.zh, locale: zh, style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.45)),
+                  // (a picture's row shows the model sentence itself: here is what it means)
+                  if (x.it.img.isNotEmpty && x.it.trIn(app.lang).isNotEmpty) Text(x.it.trIn(app.lang), style: F.s(16, c: p.soft, h: 1.4)),
                   const SizedBox(height: 10),
                   Text(d.heard, style: F.s(14, c: p.soft)),
                   Text(
