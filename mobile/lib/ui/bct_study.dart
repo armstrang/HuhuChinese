@@ -1133,7 +1133,7 @@ class _BctStudyState extends State<BctStudyScreen> {
                 ),
               ),
               WriteBtn(w.h, pinyin: w.p, meaning: _m(w), size: 32),
-              if (app.canSpeak())
+              if (app.canSay(w.h, pinyin: w.p))
                 Press(
                   onTap: () => speak(w.h, pinyin: w.p),
                   scale: .9,

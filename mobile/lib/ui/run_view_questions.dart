@@ -386,7 +386,7 @@ class _QViewState extends State<_QView> {
               ),
             ),
             WriteBtn(d.h, pinyin: d.p, meaning: app.m1(d), size: 32),
-            if (app.canSpeak())
+            if (app.canSay(d.h, pinyin: d.p))
               Press(
                 onTap: () => speak(d.h, pinyin: d.p),
                 scale: .9,

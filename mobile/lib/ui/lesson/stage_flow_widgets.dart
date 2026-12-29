@@ -10,7 +10,7 @@ class _WordRow extends StatelessWidget implements RowEdge {
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
     return Press(
-      onTap: lessonCanHear() ? () => lessonSay(w.h, py: w.p) : null,
+      onTap: app.canSay(w.h, pinyin: w.p) ? () => lessonSay(w.h, py: w.p) : null,
       scale: .985,
       label: '${w.h}, ${w.p}, ${app.m1(w)}',
       child: Container(
@@ -32,7 +32,7 @@ class _WordRow extends StatelessWidget implements RowEdge {
                 ],
               ),
             ),
-            if (lessonCanHear()) Icon2(I.speaker, size: 20, color: p.soft),
+            if (app.canSay(w.h, pinyin: w.p)) Icon2(I.speaker, size: 20, color: p.soft),
           ],
         ),
       ),

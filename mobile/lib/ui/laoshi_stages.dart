@@ -350,7 +350,7 @@ class _MixedPair extends StatelessWidget {
     final p = Th.of(context).p;
     Widget side(Word w) => Expanded(
       child: Press(
-        onTap: app.canSpeak() ? () => speak(w.h, pinyin: w.p) : null,
+        onTap: app.canSay(w.h, pinyin: w.p) ? () => speak(w.h, pinyin: w.p) : null,
         scale: .97,
         label: '${w.h}, ${w.p}, ${app.m1(w)}',
         child: Column(

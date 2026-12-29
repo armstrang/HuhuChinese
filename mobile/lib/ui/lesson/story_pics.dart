@@ -324,7 +324,7 @@ class WordSeen extends StatelessWidget {
               child: Column(
                 children: [
                   Press(
-                    onTap: lessonCanHear() ? () => lessonSay(w.h, py: w.p) : null,
+                    onTap: app.canSay(w.h, pinyin: w.p) ? () => lessonSay(w.h, py: w.p) : null,
                     label: '${w.h}, ${w.p}, ${app.m1(w)}',
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -335,7 +335,7 @@ class WordSeen extends StatelessWidget {
                             child: Text(w.h, locale: const Locale('zh', 'CN'), style: F.s(big ? 84 : 64, raw: true, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.2)),
                           ),
                         ),
-                        if (lessonCanHear()) ...[
+                        if (app.canSay(w.h, pinyin: w.p)) ...[
                           const SizedBox(width: 16),
                           Container(
                             width: 52,

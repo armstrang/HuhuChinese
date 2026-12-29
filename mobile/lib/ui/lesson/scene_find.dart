@@ -84,7 +84,7 @@ class SceneFindBoxState extends State<SceneFindBox> {
                     ],
                   ),
                 ),
-                if (lessonCanHear()) ...[
+                if (app.canSay(target, pinyin: w?.p)) ...[
                   const SizedBox(width: 6),
                   Press(
                     onTap: () => lessonSay(target, py: w?.p),

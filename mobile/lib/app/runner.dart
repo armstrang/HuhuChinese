@@ -812,9 +812,9 @@ class Runner {
   }
 
   /// the practice kind for a simulation question
-  String practiceQ(String q) {
+  String practiceQ(String q, [Word? d]) {
     final p = const {'ls': 'l', 'lj': 'l', 'lt': 't', 'wh': 'f', 'wo': 'c'}[q] ?? q;
-    return p == 'l' && !ttsOK ? 'm' : p;
+    return p == 'l' && !(d == null ? ttsOK : lm.hears(d)) ? 'm' : p;
   }
 
   /// the simulation's wrong questions as they stood, section by section (BCT: its words are no HSK words, so it never
@@ -852,7 +852,7 @@ class Runner {
   /// a practice round from the exam's mistakes (the quiz type goes back to Recognise)
   void mockPractice(List<Item> items) {
     if (items.isEmpty) return;
-    pending = Pending('quiz', [for (final it in items) Item.q(it.d, practiceQ(it.q!))]);
+    pending = Pending('quiz', [for (final it in items) Item.q(it.d, practiceQ(it.q!, it.d))]);
     a.qType = 'm';
     a.mockMode = false;
     a.saveUI();
