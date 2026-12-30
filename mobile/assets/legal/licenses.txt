@@ -665,7 +665,8 @@ Most words are read by Yue Tan, single syllables by Chen Wang. Changes: the sile
 ends was cut, the loudness levelled, 39 multi-syllable words were joined from Chen Wang's
 single syllables, and the sound was encoded again (Ogg Opus). These clips stay under CC BY-SA
 4.0: https://github.com/armstrang/HuhuChinese/releases/tag/voice-packs
-(huhu-voices-v1.zip, with content/speak/words.tsv saying which clips they are).
+(huhu-voices-v1.zip, with content/speak/words.tsv saying which clips they are), and the single
+syllables of the first lessons in mobile/assets/first of the same repository.
 
 
 == Dialogue and simulation voices — Kokoro-82M v1.1-zh (hexgrad), made with sherpa-onnx ==

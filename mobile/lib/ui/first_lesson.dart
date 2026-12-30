@@ -122,7 +122,11 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
   Future<void> say(FWord w, {bool slow = false, VoidCallback? then}) async {
     final tk = ++_token;
     setState(() => playing = true);
-    if (w.tone > 0 && !calmOf(context)) voice.forward(from: 0);
+    if (w.tone > 0 && !calmOf(context)) {
+      // the ink keeps the reader's pace: a third tone takes longer
+      voice.duration = Duration(milliseconds: ((w.tone == 3 ? 850 : 600) / (slow ? .7 : 1)).round());
+      voice.forward(from: 0);
+    }
     final ok = await firstSay(w, slow: slow);
     if (!mounted || tk != _token) return;
     setState(() {

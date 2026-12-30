@@ -29,9 +29,10 @@ uses the app sees the welcome or the small Home.
 
 `mobile/assets/first/*.webm` come with the app itself (≈110 KB), so the first lesson speaks from the first second, on Play
 too. Made by
-`python3 mobile/tool/make_first_voice.py --tts <kokoro> --asr <zipformer>`: a phrase is spoken by the same voice as 刘晓露's
-lines and read back by the recogniser; a single syllable gets the textbook curve of its tone (55, 35, 214, 51), because a
-synthetic voice blurs the tone of a lone syllable and here the tone is the lesson. Played by `firstSay` → `VoicePack.kt`
+`mobile/tool/make_first_voice.py`: a phrase is spoken by the same voice as 刘晓露's lines and read back by the recogniser
+(`--tts <kokoro> --asr <zipformer>`); a single syllable is read by a person (`--cmn <audio-cmn clone>`: Chen Wang, ma2 Yue Tan,
+CC BY-SA 4.0), at their own pace. Never a synthetic voice, a drawn pitch or a slowed clip there: the tone is the lesson, and
+Josh heard it at once (30 Dec 2026: tone 4 sounded like "emmaa"). Played by `firstSay` → `VoicePack.kt`
 (`first-<name>`).
 
 ## Marks

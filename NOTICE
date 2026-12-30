@@ -10,7 +10,8 @@ Words read by people
   Hugo Pierre Lopez, licensed under CC BY-SA 4.0
   (https://creativecommons.org/licenses/by-sa/4.0/); cut, levelled, 39 words
   joined from single syllables, encoded again, and shared under the same licence. content/speak/words.tsv lists them
-  (column src: h:, s: and p:).
+  (column src: h:, s: and p:). The single syllables of the first lessons
+  (mobile/assets/first/<syllable><tone>.webm) are theirs too.
 
 Dialogue, speaking practice and simulation voices
   All other recorded voices (in the same file) were generated with:
