@@ -610,16 +610,17 @@ class LaoshiEngine {
       activePath: SyllabusEngine.activeSnapshot(a),
     );
 
-    final realmMean = L10TextFallback.realmMeaning(a, r);
+    final ri = r.clamp(0, a.rn.length - 1);
+    final realmMean = L10TextFallback.realmMeaning(a, ri);
     final subTag = r < 1
         ? 'HSK 1 · ${copy.energyLabel}'
-        : 'HSK $lv · ${a.rn[r]} ($realmMean)';
+        : 'HSK $lv · ${a.rn[ri]} ($realmMean)';
     String? milestoneLine;
     var milestonePct = 0.0;
     if (stage != null && r > 0) {
       final stages = ['初期', '中期', '后期', '圆满'];
-      final from = '${a.rn[r]} ${stages[stage.i.clamp(0, 3)]}';
-      final to = stage.i < 3 ? stages[stage.i + 1] : (r + 1 < a.rn.length ? a.rn[r + 1] : '圆满');
+      final from = '${a.rn[ri]} ${stages[stage.i.clamp(0, 3)]}';
+      final to = stage.i < 3 ? stages[stage.i + 1] : (ri + 1 < a.rn.length ? a.rn[ri + 1] : '圆满');
       final remain = math.max(0, stage.need - stage.solid);
       milestoneLine = copy.milestoneArrow(from, to, remain);
       milestonePct = stage.need > 0 ? (stage.solid / stage.need).clamp(0.0, 1.0) : 1.0;
@@ -931,7 +932,7 @@ class LaoshiEngine {
     final seenWords = <(double score, BctW w)>[];
 
     if (bank != null) {
-      for (final w in bank.words) {
+      for (final w in bank.words.where((w) => w.b == a.bctBook)) {
         final b = classifyBctTopic(w.s);
         bucketTotals[b]++;
         final seen = bp.seen(w.h);
@@ -1072,6 +1073,26 @@ class LaoshiEngine {
           action: LaoshiAction.bctMock,
           payload: a.bctBook,
         ),
+      if (!calmBct && pact?.kind == CounselPactKind.hanziWrite)
+        LaoshiStep(
+          id: 'bct_pact_write',
+          title: copy.stepBctReviewTitle(8, a.bctBook.toUpperCase()),
+          detail: copy.stepBctReviewSub,
+          minutes: 4,
+          done: false,
+          action: newbie ? LaoshiAction.bctNew : LaoshiAction.bctReview,
+          isNew: true,
+        ),
+      if (!calmBct && pact?.kind == CounselPactKind.grammar)
+        LaoshiStep(
+          id: 'bct_pact_gram',
+          title: copy.stepGrammarTitle(a.lm.progressLevel().clamp(1, a.band ? 7 : 6)),
+          detail: copy.stepGrammarSub,
+          minutes: 4,
+          done: false,
+          action: LaoshiAction.grammar,
+          isNew: true,
+        ),
       if (info.due > 0 || newbie)
         LaoshiStep(
           id: 'bct_rev',
@@ -1128,7 +1149,7 @@ class LaoshiEngine {
 
     seenWords.sort((x, y) => y.$1.compareTo(x.$1));
     final leeches = _buildBctLeeches(a, copy, seenWords, bank);
-    final forensic = _diagnoseBctForensic(copy, adv);
+    final forensic = _diagnoseBctForensic(copy, info);
 
     final milestoneLine = !info.top
         ? copy.bctMilestoneArrow(rankName, nextRank, math.max(0, info.toNext))
@@ -1155,9 +1176,9 @@ class LaoshiEngine {
       dayLabels: dayLabels,
       cliffDay: cliffDay,
       cliffCount: cliffCount,
-      peakHour: adv.peakHour,
+      peakHour: null,
       fsrsPersonalized: a.lm.wMeta != null,
-      fsrsReviewCount: info.answers + adv.totalLogged,
+      fsrsReviewCount: info.answers,
       leeches: leeches,
       scrolls: scrolls,
       discoveredCount: discoveredCount,
@@ -1323,36 +1344,27 @@ class LaoshiEngine {
 
   static LaoshiForensic _diagnoseBctForensic(
     LaoshiCopy copy,
-    AdvStats adv,
+    BctRankInfo info,
   ) {
-    final acc = adv.acc14Pct;
-    final secRaw = adv.medianSec;
-    if (acc != null && secRaw != null && adv.totalLogged >= 8) {
-      final sec = (secRaw * 10).round() / 10.0;
-      if (sec < 4.5 && acc >= 80) {
+    if (info.answers >= 8) {
+      final acc = (info.right * 100 / info.answers).round().clamp(0, 100);
+      if (acc >= 90) {
         return LaoshiForensic(
           kind: ForensicKind.quadSharp,
-          headline: copy.fxQuadSharp(sec, acc),
+          headline: copy.fxQuadSharp(0, acc),
           detail: copy.fxQuadSharpDetail,
         );
       }
       if (acc >= 80) {
         return LaoshiForensic(
           kind: ForensicKind.quadCareful,
-          headline: copy.fxQuadCareful(sec, acc),
+          headline: copy.fxQuadCareful(0, acc),
           detail: copy.fxQuadCarefulDetail,
-        );
-      }
-      if (sec < 4.5) {
-        return LaoshiForensic(
-          kind: ForensicKind.quadFastSloppy,
-          headline: copy.fxQuadFastSloppy(sec, acc),
-          detail: copy.fxQuadFastSloppyDetail,
         );
       }
       return LaoshiForensic(
         kind: ForensicKind.quadRebuild,
-        headline: copy.fxQuadRebuild(sec, acc),
+        headline: copy.fxQuadRebuild(0, acc),
         detail: copy.fxQuadRebuildDetail,
       );
     }

@@ -42,7 +42,7 @@ class _GoalState extends State<_Goal> {
   late Map<String, dynamic> rem;
   final medKey = GlobalKey();
   bool notifOK = true;
-  bool _lvOpen = false, _more = false;
+  bool _lvOpen = false, _more = false, _saving = false;
 
   @override
   void initState() {
@@ -53,11 +53,13 @@ class _GoalState extends State<_Goal> {
     g = g0 != null
         ? (json.decode(json.encode(g0)) as Map).cast<String, dynamic>()
         : {'t': 'level', 'lv': lm.curLevel(), 'date': LM.isoDay(lm.dayAfter(90)), 'pace': 'auto', 'n': 15};
-    g['lv'] ??= lm.curLevel();
+    if (g['lv'] is! num) g['lv'] = lm.curLevel();
     if (widget.minLv != null && g['t'] != 'none' && (g['lv'] as num) < widget.minLv!) g['lv'] = widget.minLv;
     rem = {...app.rem};
     if (widget.first && app.canRemind && app.store.get('xc_rem', null) == null) rem['on'] = true;
-    g['date'] ??= LM.isoDay(lm.dayAfter(90));
+    if (g['date'] is! String || DateTime.tryParse(g['date'] as String) == null) {
+      g['date'] = LM.isoDay(lm.dayAfter(90));
+    }
     g['n'] ??= g['pace'] == 'new' ? 10 : 15;
     if (app.canRemind) {
       Native.I.notifStatus().then((s) {
@@ -73,6 +75,8 @@ class _GoalState extends State<_Goal> {
   }
 
   Future<void> save() async {
+    if (_saving) return;
+    _saving = true;
     final t = app.t;
     final nav = Navigator.of(context);
     var msg = t.gSaved;
@@ -92,7 +96,7 @@ class _GoalState extends State<_Goal> {
     app.changed();
     app.syncReminder();
     if (!mounted) return;
-    nav.pop();
+    if (nav.canPop()) nav.pop();
     app.toast(msg);
   }
 
@@ -104,7 +108,8 @@ class _GoalState extends State<_Goal> {
     final lm = app.lm;
     final pl = lm.plan(g);
     final tgt = g['t'] != 'none';
-    final bad = tgt && lm.daysTo(g['date'] as String) < 1;
+    final ds = g['date'] is String ? g['date'] as String : '';
+    final bad = tgt && (ds.isEmpty || lm.daysTo(ds) < 1);
     // one of a few, in the bar every sheet uses for that
     Widget seg(String k, String label, List<(Object, String)> of, {List<String>? say}) => SegPill(
       items: [for (final x in of) x.$2],

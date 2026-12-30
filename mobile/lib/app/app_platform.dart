@@ -73,9 +73,10 @@ mixin _AppPlatform on _AppCore {
   String remBody() {
     final p = memo('plan', () => lm.plan()), g = lm.goal;
     final min = math.max(5, p.minutes);
-    return g != null && g['t'] != 'none'
-        ? t.remGoal(min, g['t'] == 'exam' ? t.gExamChip(g['lv'], dateS(g['date'] as String)) : 'HSK ${g['lv']}')
-        : t.remFree(min);
+    final target = g != null && g['t'] != 'none'
+        ? (g['t'] == 'exam' && g['date'] is String ? t.gExamChip(g['lv'], dateS(g['date'] as String)) : 'HSK ${g['lv']}')
+        : null;
+    return target != null ? t.remGoal(min, target) : t.remFree(min);
   }
 
   void syncReminder() {
@@ -103,6 +104,7 @@ mixin _AppPlatform on _AppCore {
   void syncWidget(String today) {
     if (!Native.I.isAndroid) return;
     final r = lm.realm();
+    final ri = r.clamp(0, rn.length - 1);
     final p = realmPct(r);
     final st = realmStage(r);
     final k = memo('streak', lm.streak);
@@ -110,12 +112,12 @@ mixin _AppPlatform on _AppCore {
     final spk = SpeakingCopy(lang);
     final wCycle = spk.wWeekDays;
     final o = {
-      'r': rn[r],
-      'py': rpy[r],
-      'm': L10.text(t.realmM[r]),
+      'r': rn[ri],
+      'py': rpy[ri],
+      'm': L10.text(t.realmM[ri]),
       'h': r > 0 ? realmHSK(r) : '',
       'p': r > 0 ? p.clamp(0, 100) : 0,
-      's': r > 0 && st != null ? '${L10.text(t.stageM[st.i])}, $p%' : t.rLine0,
+      's': r > 0 && st != null ? '${L10.text(t.stageM[st.i.clamp(0, t.stageM.length - 1)])}, $p%' : t.rLine0,
       't': plainText(today).trim(),
       'd': '${fmt(k.days)} ${flat.inRow(k.days)}',
       'lit': k.today,
@@ -186,7 +188,11 @@ mixin _AppPlatform on _AppCore {
     q = d.h;
     shown = 60;
     saveUI();
-    go('list');
+    if (screen == 'list') {
+      changed();
+    } else {
+      go('list');
+    }
   }
 
   void syncWords() {

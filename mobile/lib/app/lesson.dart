@@ -449,7 +449,7 @@ class LessonLex {
       ?_own,
     ]) {
       if (!out.contains(zh)) continue;
-      out = out.replaceAll(RegExp('(?<![\\u4E00-\\u9FFF])$zh(?![\\u4E00-\\u9FFF])'), py);
+      out = out.replaceAll(RegExp('(?<![\\u4E00-\\u9FFF])${RegExp.escape(zh)}(?![\\u4E00-\\u9FFF])'), py);
     }
     return out;
   }

@@ -74,6 +74,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - BCT Home opens the module's lesson, keeps the waiting words of every module in a row under it and has a switch between Level A and B.
 
 ### Fixed
+- The help page said that the app never uses the internet and that a backup leaves out your answer history. It now says what really happens, and the privacy policy names everything Google's own components do. The notes under the word list, the exam result and spoken practice no longer promise more than that: progress and results also go into backups you turn on, and a phone without the speech model uses its own recognizer.
 - With Google Drive sync on, a quiz or today's practice could start over from the first question, and progress you had deleted could come back.
 - Wrong pinyin in about 300 sentences: examples of the word lists, BCT words, dialogues, lessons, readings and simulations, such as *guò* for 过 after a verb, *jiǎ* for 假 in a day off, *cháng* for 长 in 董事长. Dictation no longer marks a right answer wrong because of them.
 - The recordings said some common words wrong: the *cháng* in 多长时间 came out as *zhǎng*, and 一 and 不 kept their dictionary tone, so 一下 was *yī xià*. Those lines are recorded again. So are about 200 sentences where a word had the wrong sound, such as 得 for "must", 项目的, 队长 and 还你.

@@ -151,10 +151,18 @@ def runs(texts):
 
 
 def write(lexicon, texts, path):
-    """a copy of the lexicon with every run of hanzi of `texts` as an entry of its own"""
+    """a copy of the lexicon with every run of hanzi of `texts` whose reading differs from or is missing in `lexicon`"""
     rd = Reader(lexicon)
-    base = open(lexicon, encoding='utf-8').read().rstrip('\n')
-    new = [f'{r} ' + ' '.join(s for syl in rd.read(r) for s in syl) for r in runs(texts) if len(r) > 1 and r not in rd.lex]
+    overrides = {}
+    for r in runs(texts):
+        want = rd.read(r)
+        if want != rd.lex.get(r):
+            overrides[r] = ' '.join(s for syl in want for s in syl)
+    lines = [
+        ln for ln in open(lexicon, encoding='utf-8').read().splitlines()
+        if ln and ln.split(' ', 1)[0] not in overrides
+    ]
+    new = [f'{r} {p}' for r, p in sorted(overrides.items())]
     with open(path, 'w', encoding='utf-8') as f:
-        f.write(base + '\n' + '\n'.join(new) + '\n')
+        f.write('\n'.join(lines + new) + '\n')
     return len(new)

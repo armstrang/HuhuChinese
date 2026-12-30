@@ -79,6 +79,7 @@ class _GrammarState extends State<GrammarScreen> {
     if (app.backHook == _back) app.backHook = null;
     dropLive('grammar');
     gramSubPage.value = false;
+    app.stopSpeaking();
     _scroll.dispose();
     super.dispose();
   }
@@ -166,7 +167,7 @@ class _GrammarState extends State<GrammarScreen> {
     if (_topTick != app.scrollTop) {
       _topTick = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
+        if (mounted && _scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
       });
     }
     final pad = MediaQuery.paddingOf(context);
@@ -560,7 +561,11 @@ class _GrammarState extends State<GrammarScreen> {
     final ok = it.ok == true;
     final hz = F.s(it.d.z.length > 14 ? 25 : 35, w: FontWeight.w600, c: p.fg, family: F.zh, h: 1.5);
     final auto = ok && quizAutoOn && app.quizAuto && !_held && !MediaQuery.accessibleNavigationOf(context);
-    void next() => setState(() => i++);
+    final cur = i;
+    void next() {
+      if (!judged || i != cur || i >= items.length) return;
+      setState(() => i = cur + 1);
+    }
     final info = it.p.title(app.vocab.lang);
     return Listener(
       behavior: HitTestBehavior.translucent,

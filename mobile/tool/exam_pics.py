@@ -444,10 +444,16 @@ def render(todo):
 
 
 if __name__ == '__main__':
-    have = [a for a in sys.argv[3:]] or sorted(f[:-5] for f in os.listdir(OUT) if f.endswith('.webp'))
-    if '--sheet' in sys.argv:
+    args = sys.argv[1:]
+    sheet_out = None
+    if '--sheet' in args:
+        i = args.index('--sheet')
+        sheet_out = args[i + 1]
+        args = args[:i] + args[i + 2:]
+    have = args or sorted(f[:-5] for f in os.listdir(OUT) if f.endswith('.webp'))
+    if sheet_out:
         cells = ''.join(f'<div style="display:inline-block;width:150px;margin:4px;font:11px sans-serif;text-align:center">'
                         f'<div style="width:150px;height:150px;border-radius:16px;overflow:hidden">{svg(n).replace(str(SIZE), "150", 2)}</div>{n}</div>' for n in have)
-        _shoot([(sys.argv[sys.argv.index('--sheet') + 1], cells)], 1610, 900, True)
+        _shoot([(sheet_out, cells)], 1610, 900, True)
     else:
         print('pictures drawn:', render(have))

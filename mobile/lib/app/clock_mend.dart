@@ -44,6 +44,10 @@ bool mendClock(App a) {
       m.i = now;
       words = true;
     }
+    if (m.k != null && m.k! > far) {
+      m.k = now;
+      words = true;
+    }
   }
   if (words) a.lm.flush();
 
@@ -75,16 +79,17 @@ bool mendClock(App a) {
     a.note['sy'] = {...sy, 'rj': math.max(1, now - SyllabusEngine.realmJumpCooldownMinutes)};
     note = true;
   }
-  // the lessons' day and revisit, and the review queue's questions
+  // the lessons' day and revisit, and the review queue's questions (rested entries keep d = _never, but mend l)
   for (final k in ['sl', 'slb', ReviewQueue.key]) {
     final o = a.note[k];
     if (o is! Map) continue;
     final out = Map<String, dynamic>.from(o);
     var hit = false;
     out.updateAll((id, e) {
-      if (e is! Map || (k == ReviewQueue.key && !ReviewQueue.live(e))) return e;
+      if (e is! Map) return e;
+      final fields = k == ReviewQueue.key && !ReviewQueue.live(e) ? const ['l'] : const ['d', 'rv', 'l'];
       final m = Map<String, dynamic>.from(e);
-      for (final f in ['d', 'rv', 'l']) {
+      for (final f in fields) {
         if (m[f] is num && (m[f] as num) > farDay) {
           m[f] = today;
           hit = true;
@@ -97,6 +102,36 @@ bool mendClock(App a) {
       note = true;
     }
   }
+  // Laoshi coach & counsel days (pact cp, dismissed/solved causes no/nob/ok/okb, snoozed scrolls snz)
+  final lh = a.note['lh'];
+  if (lh is Map) {
+    final out = Map<String, dynamic>.from(lh);
+    var hit = false;
+    final cp = out['cp'];
+    if (cp is Map && ((cp['s'] is num && (cp['s'] as num) > farDay) || (cp['e'] is num && (cp['e'] as num) > farDay))) {
+      out.remove('cp');
+      hit = true;
+    }
+    for (final dk in const ['no', 'nob', 'ok', 'okb', 'snz']) {
+      final dm = out[dk];
+      if (dm is! Map) continue;
+      final nm = Map<String, dynamic>.from(dm);
+      var dhit = false;
+      nm.removeWhere((_, v) {
+        final bad = v is num && v > farDay;
+        if (bad) dhit = true;
+        return bad;
+      });
+      if (dhit) {
+        out[dk] = nm;
+        hit = true;
+      }
+    }
+    if (hit) {
+      a.note['lh'] = out;
+      note = true;
+    }
+  }
   final del = Deletions.of(a.note[Deletions.key]), kept = Deletions.sound(a.note[Deletions.key], now);
   if (kept.length < del.length) {
     Deletions.put(a, kept);
@@ -104,10 +139,62 @@ bool mendClock(App a) {
   }
   if (note) a.saveNote();
 
+  var fitHit = false;
   final fit = a.store.get('xc_fit', null);
-  if (fit is Map && fit['at'] is num && (fit['at'] as num) > far) a.store.set('xc_fit', {...fit, 'at': now});
+  if (fit is Map && fit['at'] is num && (fit['at'] as num) > far) {
+    a.store.set('xc_fit', {...fit, 'at': now});
+    fitHit = true;
+  }
 
-  any = words || gram || bct || tests || note;
+  var wHit = false;
+  final wm = a.store.get('xc_w', null);
+  if (wm is Map && wm['at'] is num && (wm['at'] as num) > far) {
+    final next = {...wm, 'at': now};
+    a.store.set('xc_w', next);
+    if (a.lm.wMeta != null) a.lm.wMeta = Map<String, dynamic>.from(next);
+    wHit = true;
+  }
+
+  var bkHit = false;
+  final bk = a.store.get('xc_bk', null);
+  if (bk is num && bk > a.nowMs() + _farDays * 86400000) {
+    a.store.set('xc_bk', a.nowMs());
+    bkHit = true;
+  }
+
+  var rwHit = false;
+  final fl = a.rw.j['f'];
+  if (fl is List && fl.any((x) => x is List && x.length > 1 && x[1] is num && (x[1] as num) > far)) {
+    a.rw.j['f'] = [
+      for (final x in fl)
+        if (x is List && x.length > 1 && x[1] is num && (x[1] as num) > far) [x[0], now] else x,
+    ];
+    a.rw.save();
+    rwHit = true;
+  }
+
+  var lvlHit = false;
+  final lv = a.lm.lvInfo;
+  if (lv != null) {
+    final next = Map<String, dynamic>.from(lv);
+    if (next['stab'] is num && (next['stab'] as num) > far) {
+      next['stab'] = now;
+      lvlHit = true;
+    }
+    if (next['pt'] is List && (next['pt'] as List).any((t) => t is num && t > far)) {
+      next['pt'] = [
+        for (final t in next['pt'] as List)
+          if (t is num && t > far) now else t,
+      ];
+      lvlHit = true;
+    }
+    if (lvlHit) {
+      a.lm.lvInfo = next;
+      a.store.set('xc_lvl', next);
+    }
+  }
+
+  any = words || gram || bct || tests || note || fitHit || wHit || bkHit || rwHit || lvlHit;
   if (any) a.forgetViews();
   return any;
 }

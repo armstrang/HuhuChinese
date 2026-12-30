@@ -141,7 +141,7 @@ class _SoulScreenState extends State<SoulScreen> {
                         children: [
                           Flexible(
                             child: FittedBox(fit: BoxFit.scaleDown, child: Text(
-                              L10.text(t.realmM[r]),
+                              L10.text(t.realmM[r.clamp(0, t.realmM.length - 1)]),
                               maxLines: 1,
                               style: F.s(25, w: FontWeight.w700, c: ink.fg, h: 1.15, ls: -.3),
                             )),
@@ -171,7 +171,7 @@ class _SoulScreenState extends State<SoulScreen> {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          r < 1 ? app.flat.untested : '${L10.text(t.stageM[st?.i ?? 0])}, ${app.flat.towards(pct, r < 6 ? r + 1 : null)}',
+                          r < 1 ? app.flat.untested : '${L10.text(t.stageM[(st?.i ?? 0).clamp(0, t.stageM.length - 1)])}, ${app.flat.towards(pct, r < 6 ? r + 1 : null)}',
                           maxLines: 1,
                           style: F.s(16, c: ink.fg, h: 1.3),
                         ),
@@ -204,6 +204,7 @@ class _SoulScreenState extends State<SoulScreen> {
             app.go('soul');
           } else {
             setState(() => app.soulTab = 0);
+            app.changed();
           }
         },
       );

@@ -406,7 +406,11 @@ class Avatar extends StatelessWidget {
             alignment: Alignment.center,
             // a beginner sees a letter: a hanzi beside a line reads as its first word (路 你好…)
             child: Text(
-              name.isEmpty ? '' : (PyScope.of(context) ? pyOf(name) : name).characters.first.toUpperCase(),
+              () {
+                final label = PyScope.of(context) ? pyOf(name) : name;
+                final src = label.isNotEmpty ? label : name;
+                return src.isEmpty ? '' : src.characters.first.toUpperCase();
+              }(),
               textScaler: TextScaler.noScaling,
               style: F.s(size * .45, family: PyScope.of(context) ? F.ui : F.hz, w: FontWeight.w700, c: p.sky.onPc),
             ),

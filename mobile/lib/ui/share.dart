@@ -121,10 +121,17 @@ class _Card {
   );
 
   Future<Uint8List> png() async {
-    final img = await rec.endRecording().toImage(w.toInt(), h.toInt());
-    final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-    img.dispose();
-    return bytes!.buffer.asUint8List();
+    final pic = rec.endRecording();
+    ui.Image? img;
+    try {
+      img = await pic.toImage(w.toInt(), h.toInt());
+      final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+      if (bytes == null) return Uint8List(0);
+      return bytes.buffer.asUint8List();
+    } finally {
+      img?.dispose();
+      pic.dispose();
+    }
   }
 }
 
@@ -133,6 +140,8 @@ Future<Uint8List> drawCard() async {
   final t = app.t;
   final lm = app.lm;
   final r = lm.realm();
+  final ri = r.clamp(0, app.rn.length - 1);
+  final rm = r.clamp(0, t.realmM.length - 1);
   final lv = r < 1 ? lm.baseLevel() : lm.realmLevel(r);
   final st = lm.stage(r < 1 ? lv : r);
   final s = lm.soul();
@@ -150,8 +159,8 @@ Future<Uint8List> drawCard() async {
   c.text('Huhu Chinese', 36, FontWeight.w700, c.p.fg, x, 104);
   c.text(DateFormat.yMMMd(app.intlLoc).format(lm.dayDate(lm.today())), 32, FontWeight.w500, c.p.fg, _Card.w - x, 104, align: 1);
 
-  c.text(L10.text(t.realmM[r]), 82, FontWeight.w700, _white, x, 940, max: wide);
-  final sub = r < 1 ? t.notTested : [if (app.realmHSK(r).isNotEmpty) app.realmHSK(r), if (st != null) L10.text(t.stageM[st.i]).toLowerCase()].join(', ');
+  c.text(L10.text(t.realmM[rm]), 82, FontWeight.w700, _white, x, 940, max: wide);
+  final sub = r < 1 ? t.notTested : [if (app.realmHSK(r).isNotEmpty) app.realmHSK(r), if (st != null) L10.text(t.stageM[st.i.clamp(0, t.stageM.length - 1)]).toLowerCase()].join(', ');
   c.text(sub, 38, FontWeight.w500, _white, x, 998, max: wide);
   if (r > 0) c.bar(x, 1042, wide, app.realmPct(r) / 100, cut: lm.isFinal(r) ? null : .8);
   final nums = [
@@ -163,19 +172,21 @@ Future<Uint8List> drawCard() async {
     c.text(n, 68, FontWeight.w700, _white, x + i * 258, 1178, max: 240);
     c.text(l, 32, FontWeight.w500, _white, x + i * 258, 1226, max: 240);
   }
-  c.seal(app.rn[r], _Card.w - x - 78, 1180, 148);
+  c.seal(app.rn[ri], _Card.w - x - 78, 1180, 148);
   return c.png();
 }
 
 void openShareSheet(BuildContext context) {
   final t = app.t;
   final r = app.lm.realm();
+  final ri = r.clamp(0, app.rn.length - 1);
+  final rm = r.clamp(0, t.realmM.length - 1);
   openPngShare(
     context,
     title: t.shareT,
     png: drawCard(),
-    text: t.shareTxt(app.rn[r], L10.text(t.realmM[r]), app.realmHSK(r)),
-    label: '${app.rn[r]} ${app.rpy[r]} · ${L10.text(t.realmM[r])}',
+    text: t.shareTxt(app.rn[ri], L10.text(t.realmM[rm]), app.realmHSK(r)),
+    label: '${app.rn[ri]} ${app.rpy[r.clamp(0, app.rpy.length - 1)]} · ${L10.text(t.realmM[rm])}',
   );
 }
 

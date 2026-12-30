@@ -137,6 +137,7 @@ class _WordsState extends State<BctWordsPage> {
   @override
   void dispose() {
     _debounce?.cancel();
+    app.stopSpeaking();
     q.dispose();
     _scroll.dispose();
     super.dispose();
@@ -170,7 +171,7 @@ class _WordsState extends State<BctWordsPage> {
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) {
+        if (mounted && _scroll.hasClients) {
           scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
         }
       });

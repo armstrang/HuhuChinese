@@ -79,10 +79,9 @@ class EarBook {
       failed = false;
     } catch (_) {
       failed = true;
-      _list = const [];
     }
     loading = false;
-    return _list!;
+    return _list ?? const [];
   }
 
   /// the learner's own confusions: a listening answer that picked the other word (from the answer log), at least twice
@@ -174,7 +173,7 @@ class EarBook {
     }
     bool okKey(String k) {
       final ids = k.split('|');
-      return ids.length == 2 && a.vocab.idx.containsKey(ids[0]) && a.vocab.idx.containsKey(ids[1]);
+      return ids.length == 2 && ids[0] != ids[1] && a.vocab.idx.containsKey(ids[0]) && a.vocab.idx.containsKey(ids[1]);
     }
 
     j = {

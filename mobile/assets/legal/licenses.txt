@@ -274,7 +274,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 == Font: Noto Serif SC ==
 
-Copyright 2012 Google Inc. All Rights Reserved.
+(c) 2017-2024 Adobe (http://www.adobe.com/).
 
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.
@@ -473,7 +473,10 @@ https://github.com/skishore/makemeahanzi
 Stroke paths and medians used for Hanzi writing practice are derived from
 MakeMeAHanzi graphics.txt, which is derived from Arphic PL KaitiM GB and
 Arphic PL UKai and licensed under the Arphic Public License (no dictionary.txt
-or LGPL-licensed data is included).
+or LGPL-licensed data is included). Changed for this app in December 2026: only the
+characters the app teaches were kept, and the file was packed in another format; the
+outlines and medians themselves are as they were. The changed files are free to copy
+under the same licence: https://github.com/armstrang/HuhuChinese/tree/main/content/strokes
 
 ARPHIC PUBLIC LICENSE
 
@@ -558,13 +561,110 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
+== Parts inside the speech recognizer ==
+
+The recognizer (sherpa-onnx, above) carries these parts.
+
+ONNX Runtime (https://github.com/microsoft/onnxruntime), which runs the model. Its own
+third-party notices: https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt
+
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+JSON for Modern C++ (https://github.com/nlohmann/json), under the same MIT License:
+Copyright (c) 2013-2026 Niels Lohmann
+
+KISS FFT (https://github.com/mborgerding/kissfft), BSD 3-Clause:
+Copyright (c) 2003-2010 Mark Borgerding. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this list
+  of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the above copyright notice, this
+  list of conditions and the following disclaimer in the documentation and/or other
+  materials provided with the distribution.
+* Neither the name of the author nor the names of any contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
+SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+DAMAGE.
+
+hclust-cpp (https://github.com/cdalitz/hclust-cpp), BSD 2-Clause: the first two conditions
+and the disclaimer above, with these notices:
+(c) 2011 Daniel Müllner <http://danifold.net>
+(c) 2018 Christoph Dalitz <http://www.hsnr.de/ipattern/>
+All rights reserved.
+
+Eigen (https://eigen.tuxfamily.org), Mozilla Public License 2.0, unchanged. Licence:
+https://www.mozilla.org/MPL/2.0/  Source: https://gitlab.com/libeigen/eigen
+
+kaldi-native-fbank, kaldi-decoder, kaldifst, OpenFst and simple-sentencepiece: Apache
+License 2.0 (the full text is at the end of this list).
+
+
+== The app's framework — Flutter and Dart ==
+
+https://flutter.dev, https://dart.dev, with the Dart packages collection, crypto and intl.
+
+Copyright 2014 The Flutter Authors. All rights reserved.
+Copyright 2012, the Dart project authors.
+
+BSD 3-Clause, the same conditions and disclaimer as for KISS FFT above; the names that may
+not be used to endorse products are Google Inc. (Google LLC) and its contributors.
+The notices of everything inside Flutter come with the app as a file
+(assets/flutter_assets/NOTICES.Z).
+
+AndroidX and Kotlin (https://developer.android.com/jetpack/androidx,
+https://kotlinlang.org): Apache License 2.0 (the full text is at the end of this list).
+Google Play Billing, Google Play services, Play Asset Delivery and Play In-App Review are
+Google's own components, under Google's terms.
+
+
+== Word frequencies — jieba ==
+
+https://github.com/fxsjy/jieba. How common a word is comes from its dictionary.
+
+MIT License, Copyright (c) 2013 Sun Junyi (the same text as for ONNX Runtime above).
+
+
 == Words read by people — Audio-CMN ==
 Audio-CMN (https://github.com/hugolpz/audio-cmn), 2015, Chen Wang, Yue Tan, Nicolas Vion,
 Hugo Pierre Lopez. Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
 https://creativecommons.org/licenses/by-sa/4.0/
 Most words are read by Yue Tan, single syllables by Chen Wang. Changes: the silence at both
-ends was cut, the loudness levelled and the sound encoded again (Ogg Opus). These clips stay
-under CC BY-SA 4.0: https://github.com/armstrang/HuhuChinese/releases/tag/voice-packs
+ends was cut, the loudness levelled, 39 multi-syllable words were joined from Chen Wang's
+single syllables, and the sound was encoded again (Ogg Opus). These clips stay under CC BY-SA
+4.0: https://github.com/armstrang/HuhuChinese/releases/tag/voice-packs
 (huhu-voices-v1.zip, with content/speak/words.tsv saying which clips they are).
 
 
@@ -788,14 +888,15 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 == Pictures — Huhu Chinese's own work ==
-The pictures of words, chapter scenes, the six characters and Huhu the tiger are
+The pictures of words, chapter scenes, the story characters and Huhu the tiger are
 the app's own work ("karya sendiri"), drawn in code by mobile/tool/make_art.py.
 No photos, no third-party art and no AI image models. Each file and its licence
 is listed in content/art/manifest.tsv.
 
 
 == Apache License, Version 2.0 (full text) ==
-Used by sherpa-onnx, its speech recognition model and Kokoro-82M v1.1-zh above.
+Used by sherpa-onnx and its Apache-licensed parts, its speech recognition model, Kokoro-82M
+v1.1-zh, AndroidX and Kotlin above.
 
 
                                  Apache License

@@ -564,7 +564,7 @@ class PaperScore {
   final List<({String k, int n, int right, int score})> parts;
   final int total, max;
   const PaperScore(this.parts, this.total, this.max);
-  bool get pass => total >= max * 0.6; // HSK's guide line; the BCT has no pass mark and shows none
+  bool get pass => max > 0 && total >= max * 0.6; // HSK's guide line; the BCT has no pass mark and shows none
 }
 
 PaperScore paperScore(PaperRun r) {

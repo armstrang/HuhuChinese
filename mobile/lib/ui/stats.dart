@@ -95,6 +95,7 @@ class StatsScreenState extends State<StatsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => sub.value = view);
     if (rsOpen) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         final c = researchKey.currentContext;
         if (c != null) Scrollable.ensureVisible(c, duration: motion(context, MD.step));
       });
@@ -120,7 +121,7 @@ class StatsScreenState extends State<StatsScreen> {
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
+        if (mounted && _scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
       });
     }
     if (view != StatsView.main && _here) {
@@ -700,21 +701,22 @@ class _InsightsState extends State<_Insights> {
               children: [
                 Text(t.insConf, style: F.s(12.5, c: p.soft)),
                 for (final pr in pairs)
-                  Tile(
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
-                    radius: 999,
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: (pr[0] as Word).h, style: F.s(16, w: FontWeight.w900, family: F.hz)),
-                          const TextSpan(text: ' ↔ '),
-                          TextSpan(text: (pr[1] as Word).h, style: F.s(16, w: FontWeight.w900, family: F.hz)),
-                          TextSpan(text: ' ×${pr[2]}', style: F.s(11, c: p.soft)),
-                        ],
+                  if (pr is List && pr.length >= 3 && pr[0] is Word && pr[1] is Word)
+                    Tile(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+                      radius: 999,
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: (pr[0] as Word).h, style: F.s(16, w: FontWeight.w900, family: F.hz)),
+                            const TextSpan(text: ' ↔ '),
+                            TextSpan(text: (pr[1] as Word).h, style: F.s(16, w: FontWeight.w900, family: F.hz)),
+                            TextSpan(text: ' ×${pr[2]}', style: F.s(11, c: p.soft)),
+                          ],
+                        ),
+                        style: F.s(13, c: p.fg),
                       ),
-                      style: F.s(13, c: p.fg),
                     ),
-                  ),
               ],
             ),
           ],
@@ -940,7 +942,7 @@ class _ResearchState extends State<_Research> {
             _field(
               t.rsHsk,
               DropdownButton<int?>(
-                value: prof['lv'] as int?,
+                value: levels.contains(prof['lv']) ? prof['lv'] as int : null,
                 underline: const SizedBox(),
                 isDense: true,
                 alignment: AlignmentDirectional.centerEnd,
@@ -975,7 +977,8 @@ class _ResearchState extends State<_Research> {
                 label: t.rsDate,
                 onTap: () async {
                   final now = DateTime.now();
-                  final d = await showDatePicker(context: context, firstDate: DateTime(2010), lastDate: now, initialDate: now);
+                  final last = now.isBefore(DateTime(2010)) ? DateTime(2010) : now;
+                  final d = await showDatePicker(context: context, firstDate: DateTime(2010), lastDate: last, initialDate: last);
                   if (!mounted) return;
                   if (d != null) {
                     setState(() {
@@ -1078,7 +1081,7 @@ class _DotGrid extends StatelessWidget {
           onTapUp: (e) {
             final col = (e.localPosition.dx / (_s + _g)).floor(), row = (e.localPosition.dy / (_s + _g)).floor();
             final i = row * cols + col;
-            if (col < cols && i >= 0 && i < words.length) onPick(words[i].id);
+            if (col >= 0 && row >= 0 && col < cols && i >= 0 && i < words.length) onPick(words[i].id);
           },
           child: RepaintBoundary(
             child: CustomPaint(

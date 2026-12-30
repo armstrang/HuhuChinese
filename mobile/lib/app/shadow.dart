@@ -221,7 +221,7 @@ class ShadowMarks {
     final m = _all(a);
     final v = m[talkId];
     final today = a.lm.today();
-    final old = v is List && v.length == 3 ? v : const [0, 0, 0];
+    final old = v is List && v.length == 3 && v[0] is num && v[1] is num && v[2] is num ? v : const [0, 0, 0];
     final b = (old[0] as num).toInt(), n = (old[1] as num).toInt(), d = (old[2] as num).toInt();
     m[talkId] = [
       avg == null ? b : (avg > b ? avg.clamp(1, 100) : b),

@@ -62,14 +62,19 @@ class XueciWordWidget : AppWidgetProvider() {
         val dir = i.getIntExtra("d", 0)
         val pending = goAsync()
         val appCtx = c.applicationContext
-        bg.execute {
-            try {
-                val d = load(appCtx) ?: return@execute
-                step(appCtx, d, id, dir)
-                draw(appCtx, AppWidgetManager.getInstance(appCtx), id)
-            } finally {
-                pending.finish()
+        try {
+            bg.execute {
+                try {
+                    val d = load(appCtx) ?: return@execute
+                    step(appCtx, d, id, dir)
+                    draw(appCtx, AppWidgetManager.getInstance(appCtx), id)
+                } catch (_: Exception) {
+                } finally {
+                    pending.finish()
+                }
             }
+        } catch (_: Exception) {
+            pending.finish()
         }
     }
 
@@ -122,7 +127,11 @@ class XueciWordWidget : AppWidgetProvider() {
 
         fun update(c: Context) {
             val m = AppWidgetManager.getInstance(c)
-            val ids = m.getAppWidgetIds(ComponentName(c, XueciWordWidget::class.java)) ?: return
+            val ids = try {
+                m.getAppWidgetIds(ComponentName(c, XueciWordWidget::class.java))
+            } catch (_: Exception) {
+                return
+            } ?: return
             for (id in ids) draw(c, m, id)
         }
 
@@ -188,7 +197,11 @@ class XueciWordWidget : AppWidgetProvider() {
                     )
                 )
             } else {
-                val o = m.getAppWidgetOptions(id)
+                val o = try {
+                    m.getAppWidgetOptions(id)
+                } catch (_: Exception) {
+                    Bundle.EMPTY
+                }
                 val portrait = c.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
                 val w = if (portrait) o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
                 val h = if (portrait) o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
@@ -305,17 +318,32 @@ class XueciWordWidget : AppWidgetProvider() {
             val px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 60f, c.resources.displayMetrics)
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = tf
-                if (!hasGlyph(h)) typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+                if (!hasAllGlyphs(h)) typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
                 textSize = px
                 color = Color.WHITE
                 letterSpacing = 0.02f
             }
+            val measured = p.measureText(h)
+            if (measured > 716f && measured > 0f) {
+                p.textSize = px * (716f / measured)
+            }
             val fm = p.fontMetrics
-            val wpx = max(1, ceil(p.measureText(h)).toInt() + 4)
+            val wpx = max(1, ceil(p.measureText(h)).toInt() + 4).coerceAtMost(720)
             val hpx = max(1, ceil(fm.descent - fm.ascent).toInt())
             val b = Bitmap.createBitmap(wpx, hpx, Bitmap.Config.ALPHA_8)
             Canvas(b).drawText(h, 2f, -fm.ascent, p)
             return b
+        }
+
+        private fun Paint.hasAllGlyphs(s: String): Boolean {
+            var i = 0
+            while (i < s.length) {
+                val cp = s.codePointAt(i)
+                val n = Character.charCount(cp)
+                if (!hasGlyph(s.substring(i, i + n))) return false
+                i += n
+            }
+            return true
         }
     }
 }

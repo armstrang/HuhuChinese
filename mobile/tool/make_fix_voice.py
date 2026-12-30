@@ -68,7 +68,7 @@ def changed(base, lexicon):
     for pack, rows in now.items():
         for c, (zh, who) in rows.items():
             runs = voice_reading.HAN.findall(mv.spoken(mv.SAY_AS.get(zh, zh)))
-            if old[pack].get(c) != (zh, who) or pack != 'wd' and any(a.read(x) != b.read(x) for x in runs if len(x) > 1 and x not in b.lex):
+            if old[pack].get(c) != (zh, who) or pack != 'wd' and any(a.read(x) != b.read(x) for x in runs):
                 out.append((pack, c, zh))
     return out
 
@@ -147,12 +147,26 @@ def main():
         left = [(p, r) for p, r in part if (idx.get(r['clip']) or {}).get('text') != r['zh']]
         if not left:
             continue
-        mk = say.WordMaker(args, [r for _, r in left]) if words else mv.Maker(args.tts, args.asr, args.threads, None, [r['zh'] for _, r in left])
-        for p, r in left:
-            mv.EXT, mv.OPUS_FRAME, mv.OPUS_KBPS = CODE[p]
-            idx[r['clip']] = mk.make(r['clip'], r['zh'], f"{r['sid']}:{r['speed']}", args.out)
-            with open(path, 'w', encoding='utf-8') as f:
-                json.dump(idx, f, ensure_ascii=False, indent=0)
+        turns = []
+        if words:
+            rest = list(left)
+            while rest:
+                seen, turn, nxt = set(), [], []
+                for item in rest:
+                    zh = item[1]['zh']
+                    (nxt if zh in seen else turn).append(item)
+                    seen.add(zh)
+                turns.append(turn)
+                rest = nxt
+        else:
+            turns.append(left)
+        for turn in turns:
+            mk = say.WordMaker(args, [r for _, r in turn]) if words else mv.Maker(args.tts, args.asr, args.threads, None, [r['zh'] for _, r in turn])
+            for p, r in turn:
+                mv.EXT, mv.OPUS_FRAME, mv.OPUS_KBPS = CODE[p]
+                idx[r['clip']] = mk.make(r['clip'], r['zh'], f"{r['sid']}:{r['speed']}", args.out)
+                with open(path, 'w', encoding='utf-8') as f:
+                    json.dump(idx, f, ensure_ascii=False, indent=0)
     bad = [c for c in idx if idx[c]['ser'] > mv.MAX_SER]
     print(f'{len(idx)} clips; do not read back: {len(bad)}')
     for c in bad:

@@ -121,29 +121,37 @@ abstract class _AppCore extends ChangeNotifier {
   bool get band => vocab.band;
   List<Word> _bandWords = [];
   Set<String> _bandIdsCache = {};
+  Future<void>? _bandFut;
   Map<String, dynamic> sealedX = {};
 
-  Future<void> _openBand() async {
-    if (vocab.band) return;
-    App._hsk6 = vocab.data.where((d) => d.l == 6).map((d) => d.h).join();
-    final pk = unseal((await bundle.load('assets/data/s0.bin')).buffer.asUint8List(), 's0.bin', App._hsk6) as Map;
-    final c = pk['core'] as Map;
-    final wc = WordCols((c['cols'] as List).cast<String>());
-    _bandWords = [for (final r in c['rows'] as List) Word.rowIndexed(wc, r as List)];
-    for (final l in vocab.loaded) {
-      await App._addLang(bundle, _bandWords, l, '-b');
-    }
-    sealedX = (pk['x'] as Map).cast<String, dynamic>();
-    final i18n = (sealedX['i18n'] as Map).cast<String, dynamic>();
-    for (final l in langs) {
-      texts[l]!.addSealed((i18n[l] as Map?)?.cast<String, dynamic>());
-    }
-    rn.addAll((sealedX['rn'] as List).cast<String>());
-    rpy.addAll((sealedX['rpy'] as List).cast<String>());
-    rs.addAll((sealedX['rs'] as List).cast<String>());
-    vocab.add(_bandWords);
-    vocab.band = true;
-    _bandIdsCache = _bandWords.map((d) => d.id).toSet();
+  Future<void> _openBand() {
+    if (vocab.band) return Future.value();
+    return _bandFut ??= () async {
+      try {
+        App._hsk6 = vocab.data.where((d) => d.l == 6).map((d) => d.h).join();
+        final pk = unseal((await bundle.load('assets/data/s0.bin')).buffer.asUint8List(), 's0.bin', App._hsk6) as Map;
+        final c = pk['core'] as Map;
+        final wc = WordCols((c['cols'] as List).cast<String>());
+        _bandWords = [for (final r in c['rows'] as List) Word.rowIndexed(wc, r as List)];
+        for (final l in List.of(vocab.loaded)) {
+          await App._addLang(bundle, _bandWords, l, '-b');
+        }
+        sealedX = (pk['x'] as Map).cast<String, dynamic>();
+        final i18n = (sealedX['i18n'] as Map).cast<String, dynamic>();
+        for (final l in langs) {
+          texts[l]!.addSealed((i18n[l] as Map?)?.cast<String, dynamic>());
+        }
+        rn.addAll((sealedX['rn'] as List).cast<String>());
+        rpy.addAll((sealedX['rpy'] as List).cast<String>());
+        rs.addAll((sealedX['rs'] as List).cast<String>());
+        vocab.add(_bandWords);
+        vocab.band = true;
+        _bandIdsCache = _bandWords.map((d) => d.id).toSet();
+      } catch (_) {
+        _bandFut = null;
+        rethrow;
+      }
+    }();
   }
 
   // ---------------------------------------------------------------- Hanzi strokes (lazy)
@@ -182,9 +190,8 @@ abstract class _AppCore extends ChangeNotifier {
     final h6 = vocab.data.where((d) => d.l == 6).map((d) => d.h).join();
     final pk = unseal((await bundle.load('assets/data/s0.bin')).buffer.asUint8List(), 's0.bin', h6) as Map;
     final c = pk['core'] as Map;
-    final cols = (c['cols'] as List).cast<String>();
-    final li = cols.indexOf('l'), hi = cols.indexOf('h');
-    return {for (final r in c['rows'] as List) '${r[li]}:${r[hi]}'};
+    final wc = WordCols((c['cols'] as List).cast<String>());
+    return _bandIdsCache = {for (final r in c['rows'] as List) Word.rowIndexed(wc, r as List).id};
   }
 
   // ---------------------------------------------------------------- realms (境界)
@@ -197,7 +204,10 @@ abstract class _AppCore extends ChangeNotifier {
   bool get zhAid => lm.realm() <= 2;
 
   /// a stage's name, with its meaning for learners at HSK 1–2
-  String stageName(int i) => zhAid ? '${App.sn[i]} ${L10.text(t.stageM[i])}' : App.sn[i];
+  String stageName(int i) {
+    final k = i.clamp(0, App.sn.length - 1);
+    return zhAid ? '${App.sn[k]} ${L10.text(t.stageM[k.clamp(0, t.stageM.length - 1)])}' : App.sn[k];
+  }
   int get topR => band ? 10 : 7;
   int realmLv(int r) => math.max(1, math.min(band ? 9 : 6, r));
 
@@ -528,8 +538,11 @@ abstract class _AppCore extends ChangeNotifier {
     notifyListeners();
   }
 
+  int _langSeq = 0;
+
   /// the study language: its word meanings load the first time it is chosen
   Future<bool> setLang(String pref, {bool silent = false}) async {
+    final seq = ++_langSeq;
     final l = pref == 'auto' ? sysLang() : pref;
     await _ensureLocaleData(l);
     if (!vocab.loaded.contains(l)) {
@@ -538,10 +551,11 @@ abstract class _AppCore extends ChangeNotifier {
         if (band) await App._addLang(bundle, _bandWords, l, '-b');
         vocab.loaded.add(l);
       } catch (_) {
-        toast(t.dataFail);
+        if (seq == _langSeq) toast(t.dataFail);
         return false;
       }
     }
+    if (seq != _langSeq) return false;
     langPref = pref;
     store.set('mm_lang', pref);
     final changed = l != lang;
@@ -670,9 +684,11 @@ abstract class _AppCore extends ChangeNotifier {
   }
 
   SpkBank? spkBank;
+  Future<SpkBank>? _spkFut;
 
   /// the HSK simulation from the written bank (ui/paper.dart): the level being sat
   int paperL = 3;
+  int paperSeq = 0;
   bool paperRound = false; // the paper on screen asks missed questions again: nothing of it is kept
   bool paperShort = false; // the paper opens as the short one
   num? paperReview; // a finished paper's row in the history: its review opens
@@ -680,6 +696,7 @@ abstract class _AppCore extends ChangeNotifier {
 
   /// what an HSKK run should do when its screen opens: practice of one part, or a mock test
   ({int lv, String k, bool mock})? hkRun;
+  int hkSeq = 0;
   String hkFrom = 'hskk'; // where an HSKK run goes back to
 
   // ---------------------------------------------------------------- navigation

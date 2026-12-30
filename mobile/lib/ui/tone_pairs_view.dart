@@ -21,10 +21,18 @@ import 'word_ui.dart' show speak;
 import 'turn.dart';
 
 /// the pair as the learner reads it: "2 + 4", "3 + ringan"
-String pairLabel(String k) => '${k[0]} + ${k[1] == '5' ? app.t.tpNeu : k[1]}';
+String pairLabel(String k) {
+  if (k.length < 2) return k;
+  return '${k[0]} + ${k[1] == '5' ? app.t.tpNeu : k[1]}';
+}
 
 /// the pair sung on "ma": "má mà", "mǎ ma"
-String pairMa(String k) => '${markTone('ma', int.parse(k[0]))} ${markTone('ma', int.parse(k[1]))}';
+String pairMa(String k) {
+  if (k.length < 2) return k;
+  final a = int.tryParse(k[0]) ?? 5;
+  final b = int.tryParse(k[1]) ?? 5;
+  return '${markTone('ma', a)} ${markTone('ma', b)}';
+}
 
 class TonePairsView extends StatefulWidget {
   final int upTo;
@@ -92,15 +100,20 @@ class _TonePairsState extends State<TonePairsView> {
   }
 
   Future<void> _say() async {
-    final q = run![i];
+    final r = run;
+    if (r == null || i >= r.length) return;
+    final q = r[i];
     t0 = DateTime.now().millisecondsSinceEpoch;
     await speak(q.word.h, pinyin: q.word.p, id: 'tp$i');
   }
 
   void _pick(String k) {
-    final q = run![i];
+    final r = run;
+    if (r == null || i >= r.length) return;
+    final q = r[i];
     if (q.picked != null) return;
-    tp.answer(q, k, DateTime.now().millisecondsSinceEpoch - t0);
+    final ms = DateTime.now().millisecondsSinceEpoch - t0;
+    tp.answer(q, k, ms < 0 ? 0 : ms);
     q.ok ? Hx.ok() : Hx.no();
     setState(() {
       if (q.ok) right++;
@@ -111,13 +124,15 @@ class _TonePairsState extends State<TonePairsView> {
   int? _said; // the score of the word said after its answer
 
   void _next() {
+    final r = run;
+    if (r == null || i >= r.length || r[i].picked == null) return;
     app.stopSpeaking();
     setState(() {
       i++;
       _said = null;
     });
     _head();
-    if (i >= run!.length) {
+    if (i >= r.length) {
       Hx.win();
       return;
     }
@@ -192,15 +207,15 @@ class _TonePairsState extends State<TonePairsView> {
       keep: true,
       prompt: HearPrompt(ask: d.whichTone, onPlay: _say, word: done ? HeardWord(w.h, w.p, app.m1(w)) : null),
       answers: [
-        for (var row = 0; row < 2; row++) ...[
-          if (row == 1) const SizedBox(height: 12),
+        for (var row = 0; row < q.opts.length; row += 2) ...[
+          if (row > 0) const SizedBox(height: 12),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: opt(q.opts[row * 2])),
+                Expanded(child: opt(q.opts[row])),
                 const SizedBox(width: 12),
-                Expanded(child: opt(q.opts[row * 2 + 1])),
+                Expanded(child: row + 1 < q.opts.length ? opt(q.opts[row + 1]) : const SizedBox.shrink()),
               ],
             ),
           ),
@@ -228,6 +243,8 @@ class _TonePairsState extends State<TonePairsView> {
                           target: w.h,
                           small: true,
                           onScore: (sc, _) {
+                            final r = run;
+                            if (!mounted || r == null || i >= r.length || !identical(r[i], q)) return;
                             tp.spoken(q, sc);
                             setState(() => _said = sc);
                           },

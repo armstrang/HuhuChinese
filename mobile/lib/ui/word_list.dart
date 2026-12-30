@@ -87,6 +87,7 @@ class _ListScreenState extends State<ListScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
+    app.stopSpeaking();
     _q.dispose();
     _scroll.dispose();
     _inView.dispose();
@@ -130,7 +131,7 @@ class _ListScreenState extends State<ListScreen> {
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOut);
+        if (mounted && _scroll.hasClients) scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOut);
       });
     }
     // a search or one unit: the title says only the screen's name again
@@ -493,7 +494,7 @@ class WordLine extends StatelessWidget {
     final p = Th.pal(context), t = app.t;
     final s = app.lvl(d), e = app.lm.stats[d.id];
     const r = Radius.circular(18);
-    final how = s < 0 || e == null ? L10.text(t.band['none']) : t.stTxt(s, e[0], e[1]);
+    final how = s < 0 || e == null || e.length < 2 ? L10.text(t.band['none']) : t.stTxt(s, e[0], e[1]);
     Widget veil(Widget w) => hide ? Veil(child: w) : w;
     return DecoratedBox(
       decoration: BoxDecoration(

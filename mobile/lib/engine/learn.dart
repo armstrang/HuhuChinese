@@ -434,13 +434,13 @@ class LM {
     if (_confMap == null) {
       final m = <String, int>{};
       for (final e in logA) {
-        if (e.x != null && idx.containsKey(e.x)) {
+        if (e.x != null && idx.containsKey(e.id) && idx.containsKey(e.x)) {
           final k = pairKey(e.id, e.x!);
           m[k] = (m[k] ?? 0) + 1;
         }
       }
       for (final e in logR) {
-        if (e.x != null && idx.containsKey(e.x)) {
+        if (e.x != null && idx.containsKey(e.id) && idx.containsKey(e.x)) {
           final k = pairKey(e.id, e.x!);
           m[k] = (m[k] ?? 0) + 1;
         }
@@ -451,7 +451,7 @@ class LM {
   }
 
   void _addConf(String a, String b) {
-    if (_confMap == null || !idx.containsKey(b)) return;
+    if (_confMap == null || !idx.containsKey(a) || !idx.containsKey(b)) return;
     final k = pairKey(a, b);
     _confMap![k] = (_confMap![k] ?? 0) + 1;
   }
@@ -932,12 +932,16 @@ class LM {
   static bool _has(Mem? e, String k) => e != null && e.sk(k) != null && e.sk(k)![4] > 0;
   Map<String, double> skillW = {'m': 0, 'f': 0, 's': 0};
 
+  /// whether any syllable of [d] has a vowel that can take a tone mark for tone options
+  static bool canTone(Word d) => d.s.any((s) => markTone(bareSyl(s), 1) != bareSyl(s));
+
   String pickType(Word d) {
     final e = mem[d.id], t = now();
     if (e == null) return 'm';
+    final toneOK = canTone(d);
     if (e.L == 1) {
       if (e.f == null) return 'f';
-      if (e.s == null) return 's';
+      if (e.s == null) return toneOK ? 's' : (ttsReady() ? 'l' : 'm');
     }
     // Auto-deescalate leeches back to simple meaning recognition until meaning stability recovers.
     if (isLeech(d.id, e) && (e.m == null || e.m![3] <= 1 || e.m![1] < 2.0)) return 'm';
@@ -946,7 +950,7 @@ class LM {
     final c = <(String, double)>[('m', r(e.m))];
     if (_has(e, 'm') || e.L != null) {
       c.add(('f', r(e.f)));
-      c.add(('s', r(e.s)));
+      if (toneOK || ttsReady()) c.add(('s', r(e.s)));
     }
     final thresh = dr();
     final sc = <(String, double)>[
@@ -958,7 +962,8 @@ class LM {
     if (k == 'f' && _has(e, 'f') && x < 0.2) return 'p';
     if (k == 'm' && _has(e, 'm') && d.l >= 3 && clozeOK(d) && x < 0.2) return 't';
     if (k == 'f' && _has(e, 'f') && clozeOK(d) && x < 0.5) return 'c';
-    if (k == 's' && _has(e, 's') && ttsReady() && R() < 0.4) return 'l';
+    if (k == 's' && (!toneOK || (_has(e, 's') && R() < 0.4)) && ttsReady()) return 'l';
+    if (k == 's' && !toneOK) return 'm';
     return k;
   }
 
@@ -1798,7 +1803,7 @@ class LM {
     final prs = sorted(confs().entries.where((p) => p.value >= 2), (a, b) => b.value - a.value);
     if (prs.isNotEmpty) {
       final ab = prs[0].key.split('|');
-      if (idx.containsKey(ab[0]) && idx.containsKey(ab[1])) {
+      if (ab.length >= 2 && idx.containsKey(ab[0]) && idx.containsKey(ab[1])) {
         out.add({'k': 'conf', 'a': idx[ab[0]], 'b': idx[ab[1]], 'n': prs[0].value});
       }
     }

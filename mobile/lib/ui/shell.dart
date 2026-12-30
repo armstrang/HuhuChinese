@@ -276,6 +276,12 @@ class _ShellState extends State<Shell> {
 
   @override
   void dispose() {
+    _optTimer?.cancel();
+    _optTimer = null;
+    _scrollRest?.cancel();
+    _scrollRest = null;
+    _scrollsActive = 0;
+    scrolling.value = false;
     app.removeListener(_on);
     splashReplay.removeListener(_replay);
     super.dispose();
@@ -289,7 +295,7 @@ class _ShellState extends State<Shell> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Native.I.ready();
         // the tour, the goal sheet or a welcome wait until the opening is over
-        if (!_splash) startTasks(context);
+        if (mounted && !_splash) startTasks(context);
       });
     }
     final s = app.screen;
@@ -300,6 +306,9 @@ class _ShellState extends State<Shell> {
     final wTarget = app.bctMode ? 1.0 : 0.0;
     if (s != prevShown) {
       _shown = s;
+      _scrollRest?.cancel();
+      _scrollsActive = 0;
+      _setScrolling(false);
       if (!_splash) _scheduleTour(s, app.bctMode);
     }
     if (prevWorld != null && prevWorld != wTarget && !_splash) {
@@ -459,8 +468,8 @@ Widget screenFor(String s) => switch (s) {
   'soul' => const SoulScreenHost(),
   'hskk' => const HskkScreen(),
   'exam' => const ExamScreen(),
-  'hkrun' => const HkRunScreen(),
-  'paper' => const PaperScreen(),
+  'hkrun' => HkRunScreen(key: ValueKey('hkrun-${app.hkSeq}')),
+  'paper' => PaperScreen(key: ValueKey('paper-${app.paperSeq}')),
   'talk' => const TalkScreen(),
   'shadowing' => const ShadowingScreen(),
   'bctshadow' => const ShadowingScreen(bctOnly: true),
@@ -865,9 +874,15 @@ class ToastHost extends StatelessWidget {
   }
 }
 
+Timer? _optTimer;
+
 /// work after the first frame: the tour or the goal sheet on a first start, a welcome back, the model fit
 void startTasks(BuildContext context) {
-  Timer(const Duration(seconds: 6), app.maybeOptimize);
+  _optTimer?.cancel();
+  _optTimer = Timer(const Duration(seconds: 6), () {
+    _optTimer = null;
+    app.maybeOptimize();
+  });
   for (final f in app.startHooks) {
     f(context);
   }

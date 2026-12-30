@@ -73,7 +73,8 @@ class Flight {
   }
 
   static void _end() {
-    _entry?.remove();
+    final e = _entry;
+    if (e != null && e.mounted) e.remove();
     _entry = null;
     t.value = null;
   }
@@ -119,7 +120,7 @@ class _ShuttleState extends State<_Shuttle> {
           final len = dir.distance;
           final n = len < 1 ? Offset.zero : Offset(dir.dy, -dir.dx) / len;
           final c0 = Offset.lerp(ca, cb, k)! + n * (44 * math.sin(math.pi * k.clamp(0.0, 1.0)));
-          final size = lerpD(a.width, b.width, k);
+          final size = math.max(1.0, lerpD(a.width, b.width, k));
           final op = 1 - ss(.62, .9, v);
           if (op <= 0) return const SizedBox.shrink();
           return Stack(
@@ -168,8 +169,10 @@ class SealFlight {
       return;
     }
     final to = b.localToGlobal(Offset.zero) & b.size;
-    _entry?.remove();
-    _entry = OverlayEntry(
+    final prev = _entry;
+    if (prev != null && prev.mounted) prev.remove();
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
       builder: (_) => DefaultTextStyle(
         style: _noLine,
         child: _Chips(
@@ -179,13 +182,16 @@ class SealFlight {
         ink: ink,
         paper: paper,
         done: () {
-          _entry?.remove();
-          _entry = null;
+          if (identical(_entry, entry)) {
+            if (entry.mounted) entry.remove();
+            _entry = null;
+          }
         },
       ),
       ),
     );
-    ov.insert(_entry!);
+    _entry = entry;
+    ov.insert(entry);
   }
 }
 

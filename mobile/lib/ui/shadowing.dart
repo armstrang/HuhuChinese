@@ -113,7 +113,9 @@ class _ShadowingState extends State<ShadowingScreen> {
     if (!widget.bctOnly) {
       if (app.gram == null) {
         setState(() => _loading = true);
-        await app.ensureGram();
+        try {
+          await app.ensureGram();
+        } catch (_) {}
         if (!mounted || gen != _gen) return;
       }
       final pool = [for (final e in app.sayable(_hskLv)) _ShadowItem(badge: 'HSK $_hskLv', zh: e.zh, py: e.py, tr: e.tr[app.lang] ?? e.tr['en'] ?? '')];
@@ -133,7 +135,9 @@ class _ShadowingState extends State<ShadowingScreen> {
     var bank = app.lm.bct;
     if (bank == null) {
       setState(() => _loading = true);
-      bank = await app.ensureBct();
+      try {
+        bank = await app.ensureBct();
+      } catch (_) {}
       if (!mounted || gen != _gen) return;
     }
     final list = bank?.by[book] ?? const [];

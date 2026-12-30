@@ -1457,7 +1457,7 @@ class _TrendP extends CustomPainter {
         text: TextSpan(text: lbl, style: st),
         textDirection: TextDirection.ltr,
       )..layout();
-      final bx = (sx - tp.width / 2 - 7).clamp(0.0, s.width - tp.width - 14);
+      final bx = (sx - tp.width / 2 - 7).clamp(0.0, math.max(0.0, s.width - tp.width - 14)).toDouble();
       final by = math.max(0.0, sy - tp.height - 16);
       cv.drawRRect(
         RRect.fromRectAndRadius(Rect.fromLTWH(bx, by, tp.width + 14, tp.height + 6), const Radius.circular(8)),

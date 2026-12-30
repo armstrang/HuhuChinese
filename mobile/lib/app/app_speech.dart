@@ -163,8 +163,12 @@ mixin _AppSpeech on _AppCore {
       if (prep == null) return null;
     }
     Native.I.listenEv = onEvent;
-    var h = await Native.I.listenIn(limitMs: limitMs, conversation: conversation, hotwords: hotwords);
-    Native.I.listenEv = null;
+    List<String>? h;
+    try {
+      h = await Native.I.listenIn(limitMs: limitMs, conversation: conversation, hotwords: hotwords);
+    } finally {
+      if (Native.I.listenEv == onEvent) Native.I.listenEv = null;
+    }
     if (h != null && h.length == 1 && h.first == 'denied') {
       micPermissionDenied();
       return null;
@@ -311,20 +315,32 @@ mixin _AppSpeech on _AppCore {
     paperL = l;
     paperShort = short;
     paperReview = review;
-    go('paper');
+    paperSeq++;
+    if (screen == 'paper') {
+      changed();
+    } else {
+      go('paper');
+    }
     cameFrom['paper'] = 'exam';
   }
   /// the extra repeats of Menengah and Lanjutan are the grammar book's sentences: those have recordings
-  Future<SpkBank> loadSpk() async {
-    if (spkBank != null) return spkBank!;
-    await ensureGram();
-    final b = await SpkBank.load(bundle, vocab);
-    SpkItem item(int lv, int i, GOwn e) => SpkItem(lv, 'x', i, e.zh, e.py, const [], e.tr, null);
-    for (final (lv, levels) in const [(2, [4]), (3, [5, 6])]) {
-      final all = [for (final l in levels) ...sayable(l)];
-      if (all.isNotEmpty) b.by[lv]?['x'] = [for (final (i, e) in all.indexed) item(lv, i, e)];
-    }
-    return spkBank ??= b;
+  Future<SpkBank> loadSpk() {
+    if (spkBank != null) return Future.value(spkBank!);
+    return _spkFut ??= () async {
+      try {
+        await ensureGram();
+        final b = await SpkBank.load(bundle, vocab);
+        SpkItem item(int lv, int i, GOwn e) => SpkItem(lv, 'x', i, e.zh, e.py, const [], e.tr, null);
+        for (final (lv, levels) in const [(2, [4]), (3, [5, 6])]) {
+          final all = [for (final l in levels) ...sayable(l)];
+          if (all.isNotEmpty) b.by[lv]?['x'] = [for (final (i, e) in all.indexed) item(lv, i, e)];
+        }
+        return spkBank ??= b;
+      } catch (_) {
+        _spkFut = null;
+        rethrow;
+      }
+    }();
   }
 
   /// the grammar book's own sentences of an HSK level, each once, four characters and more: heard, then said the same
@@ -342,7 +358,12 @@ mixin _AppSpeech on _AppCore {
   int get hkOpenTo => hkOpen(lm.baseLevel());
   void startHk(int lv, {String k = '', bool mock = false}) {
     hkRun = (lv: lv, k: k, mock: mock);
-    if (screen != 'hkrun') hkFrom = screen == 'exam' ? 'exam' : 'hskk';
-    go('hkrun');
+    hkSeq++;
+    if (screen != 'hkrun') {
+      hkFrom = screen == 'exam' ? 'exam' : 'hskk';
+      go('hkrun');
+    } else {
+      changed();
+    }
   }
 }

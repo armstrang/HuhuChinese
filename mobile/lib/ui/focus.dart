@@ -4,6 +4,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -240,7 +241,7 @@ Future<T?> openMenu<T>(BuildContext context, Widget Function(BuildContext) body,
           child: Padding(
             padding: EdgeInsets.fromLTRB(leftPad, top, 16, 16),
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: width, maxHeight: MediaQuery.sizeOf(c).height - top - 24),
+              constraints: BoxConstraints(maxWidth: width, maxHeight: math.max(80.0, MediaQuery.sizeOf(c).height - top - 24)),
               child: Material(
                 type: MaterialType.transparency,
                 child: _MenuBox(child: Builder(builder: body)),
@@ -293,8 +294,9 @@ class MiniBar extends StatelessWidget {
       height: 6,
       child: StackBar(
         [
-          for (var k = maxL; k >= 0; k--)
-            if (s.lv[k] > 0) (s.lv[k] / s.n, levelColor(p, k)),
+          if (s.n > 0)
+            for (var k = maxL; k >= 0; k--)
+              if (s.lv[k] > 0) (s.lv[k] / s.n, levelColor(p, k)),
         ],
         height: 6,
         gap: 0,

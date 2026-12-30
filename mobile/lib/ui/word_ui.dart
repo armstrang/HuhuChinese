@@ -55,9 +55,9 @@ void _saying(String key, Future<Object?> Function() play) {
   VoiceLine.hush();
   app.activeTts.value = key;
   unawaited(
-    play().then((_) {
+    play().whenComplete(() {
       if (n == _sayN && app.activeTts.value == key) app.activeTts.value = null;
-    }),
+    }).catchError((_) => null),
   );
 }
 
@@ -515,7 +515,9 @@ class SpokenText extends StatelessWidget {
   static Future<void> _tapChar(String text, int i) async {
     final r = LessonLex.of(app).readAt(text, i);
     if (r == null || await speak(r.word, pinyin: r.py) || r.syl.isEmpty) return;
-    await speak(text[i], pinyin: r.syl);
+    final runes = text.runes.toList();
+    if (i < 0 || i >= runes.length) return;
+    await speak(String.fromCharCode(runes[i]), pinyin: r.syl);
   }
 
   @override
@@ -888,31 +890,38 @@ class _SpeakAreaState extends State<SpeakArea> {
       err = '';
     });
     level.value = 0;
-    final r = await app.hear(widget.target, onEvent: (ev) {
+    try {
+      final r = await app.hear(widget.target, onEvent: (ev) {
+        if (!mounted) return;
+        switch (ev['t']) {
+          case 'rms':
+            final v = ev['v'];
+            if (v is num) level.value = ((v.toDouble() + 2) / 12).clamp(0.0, 1.0); // only BigMic redraws
+          case 'partial':
+            setState(() => partial = '${ev['v'] ?? ''}');
+          case 'err':
+            err = '${ev['v'] ?? ''}';
+        }
+      });
       if (!mounted) return;
-      switch (ev['t']) {
-        case 'rms':
-          level.value = (((ev['v'] as num).toDouble() + 2) / 12).clamp(0.0, 1.0); // only BigMic redraws
-        case 'partial':
-          setState(() => partial = '${ev['v']}');
-        case 'err':
-          err = '${ev['v']}';
+      setState(() {
+        busy = false;
+        if (r == null) return; // cancelled / paused: keep previous state without scoring silence
+        if (r.heard.isEmpty) {
+          nothing = true;
+          return;
+        }
+        res = r;
+      });
+      if (r != null && r.heard.isNotEmpty) {
+        final sc = speakScore(r, widget.target);
+        sc >= 76 ? Hx.ok() : Hx.no();
+        widget.onResult?.call(r);
       }
-    });
-    if (!mounted) return;
-    setState(() {
-      busy = false;
-      if (r == null) return; // cancelled / paused: keep previous state without scoring silence
-      if (r.heard.isEmpty) {
-        nothing = true;
-        return;
-      }
-      res = r;
-    });
-    if (r != null && r.heard.isNotEmpty) {
-      final sc = speakScore(r, widget.target);
-      sc >= 76 ? Hx.ok() : Hx.no();
-      widget.onResult?.call(r);
+    } catch (_) {
+      if (mounted) setState(() => busy = false);
+    } finally {
+      if (busy && mounted) setState(() => busy = false);
     }
   }
 

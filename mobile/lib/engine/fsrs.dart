@@ -84,6 +84,7 @@ bool sameDayTz(num t, num t0, int tz) => t - t0 < 240 || dayOfTz(t, tz) == dayOf
 /// st = [d, s, t] or null for a first answer; prior = share of the word's characters already known (0–1);
 /// dd = the word's own difficulty within its level (−0.6 easy … +0.6 hard)
 List<double> step(List<double> w, List<double>? st, int g, num t, int tz, [double prior = 0, double dd = 0]) {
+  g = g.clamp(1, 4);
   if (st == null) {
     final k = prior, x = dd;
     return [

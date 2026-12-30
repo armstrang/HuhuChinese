@@ -103,7 +103,17 @@ Map<String, dynamic>? remapEar(Object? raw, Map<String, String> moves) {
       final nk = moved.join('|');
       if (nk != '$k') changed = true;
       final old = n[nk];
-      n[nk] = old is num && v is num ? (old > v ? old : v) : v;
+      if (old is num && v is num) {
+        n[nk] = old > v ? old : v;
+      } else if (old is List && v is List) {
+        final merged = <int>{
+          for (final x in old) if (x is num) x.toInt(),
+          for (final x in v) if (x is num) x.toInt(),
+        }.toList()..sort();
+        n[nk] = merged;
+      } else {
+        n[nk] = v;
+      }
     });
     out[part] = n;
   }

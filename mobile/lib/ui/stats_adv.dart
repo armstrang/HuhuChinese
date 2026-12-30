@@ -100,7 +100,7 @@ class _StudyHistoryState extends State<StudyHistory> {
       child: LayoutBuilder(
         builder: (context, bc) {
           const cols = 12, gap = 5.0, axis = 34.0;
-          final cell = math.min(26.0, (bc.maxWidth - axis - gap * (cols - 1)) / cols);
+          final cell = math.max(0.0, math.min(26.0, (bc.maxWidth - axis - gap * (cols - 1)) / cols));
           final grid = cell * cols + gap * (cols - 1);
           final step = cell + gap;
           final small = F.s(14, c: p.soft, h: 1.1);
@@ -300,11 +300,13 @@ class _LinePainter extends CustomPainter {
   const _LinePainter(this.pts, this.acc, this.paper);
   @override
   void paint(Canvas c, Size s) {
+    if (pts.length < 2 || s.width <= 0 || s.height <= 0) return;
     final lo = pts.map((x) => x.$2).reduce(math.min).toDouble(), hi = pts.map((x) => x.$2).reduce(math.max).toDouble();
     // a small change stays small: at least forty points from top to bottom
     final span = math.max(40.0, hi - lo);
     final base = math.max(0.0, math.min(lo - (span - (hi - lo)) / 2, 100 - span));
     final x0 = pts.first.$1, w = (pts.last.$1 - x0).toDouble();
+    if (w <= 0) return;
     Offset at((int, int) p) => Offset((p.$1 - x0) / w * (s.width - 6), 7 + (s.height - 18) * (1 - (p.$2 - base) / span));
     final line = Path()..moveTo(at(pts.first).dx, at(pts.first).dy);
     for (final p in pts.skip(1)) {

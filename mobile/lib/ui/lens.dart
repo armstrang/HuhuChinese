@@ -84,6 +84,11 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
       o.pos?.removeListener(_onPos);
       widget.pos?.addListener(_onPos);
     }
+    if (o.count != widget.count) {
+      final maxI = widget.count - 1;
+      if (_from > maxI) _from = maxI;
+      if (_to > maxI) _to = maxI;
+    }
     if (widget.selected != _to) {
       if (_a.isAnimating && _to >= 0) {
         _fromLeft = _now;
@@ -116,8 +121,9 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  List<double> _w(double total, int sel) =>
-      widget.widths?.call(total, sel) ?? List.filled(widget.count, total / widget.count);
+  List<double> _w(double total, int sel) => widget.count <= 0
+      ? const []
+      : (widget.widths?.call(total, sel) ?? List.filled(widget.count, total / widget.count));
 
   (double, double) _rect(List<double> w, int i) {
     if (i < 0 || i >= w.length) return (0, 0);
@@ -144,9 +150,10 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.count <= 0) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (c, bc) {
-        final total = bc.maxWidth - widget.padding.horizontal;
+        final total = math.max(0.0, bc.maxWidth - widget.padding.horizontal);
         return GestureDetector(
           behavior: HitTestBehavior.translucent,
           onHorizontalDragStart: (d) {
@@ -163,8 +170,9 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
             if (_to < 0 || (!_moved && dx.abs() < 7)) return;
             _moved = true;
             final w = _w(total, _to);
+            if (_to >= w.length) return;
             final lw = w[_to];
-            setState(() => _dragL = (_dragStart + dx).clamp(0, total - lw));
+            setState(() => _dragL = (_dragStart + dx).clamp(0.0, math.max(0.0, total - lw)));
           },
           onHorizontalDragEnd: (d) => _end(total, vx: d.velocity.pixelsPerSecond.dx),
           onHorizontalDragCancel: () => _end(total),
@@ -176,9 +184,11 @@ class _LensRowState extends State<LensRow> with SingleTickerProviderStateMixin {
               final wFrom = _w(total, _from), wTo = _w(total, _to);
               final w = [for (var k = 0; k < widget.count; k++) ui.lerpDouble(wFrom[k], wTo[k], Curves.easeOutCubic.transform(t))!];
               final rTo = _rect(wTo, _to);
-              final rFrom = _from < 0 ? rTo : (_fromDrag ? (_fromLeft, wFrom[_from]) : _rect(wFrom, _from));
+              final rFrom = _from < 0
+                  ? rTo
+                  : (_fromDrag ? (_fromLeft, _from < wFrom.length ? wFrom[_from] : rTo.$2) : _rect(wFrom, _from));
               double left, width;
-              if (_dragL != null && _to >= 0) {
+              if (_dragL != null && _to >= 0 && _to < wTo.length) {
                 left = _dragL!;
                 width = wTo[_to];
               } else {

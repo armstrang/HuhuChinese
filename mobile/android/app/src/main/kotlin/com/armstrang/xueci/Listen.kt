@@ -20,7 +20,7 @@ import android.speech.SpeechRecognizer
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.min
 
 /**
@@ -34,10 +34,12 @@ import kotlin.math.min
  *   is never silenced during the post-stop window, and never lets ambient noise (>2 dB) block offline->online fallback.
  * - Rescues lastPartial on stop()/timeout/no-match and caps consecutive recognizer errors with backoff.
  */
-class Listen(private val act: Context, private val event: (String) -> Unit) {
+class Listen(ctx: Context, private val event: (String) -> Unit) {
+    private val act: Context = ctx.applicationContext
     private var rec: SpeechRecognizer? = null
     private val main = Handler(Looper.getMainLooper())
-    private val supportExecutor = Executors.newSingleThreadExecutor()
+    private val activeProbes = mutableSetOf<SpeechRecognizer>()
+    private var released = false
     private var done: ((String?) -> Unit)? = null
 
     private var tries: List<ComponentName?> = emptyList()
@@ -60,7 +62,7 @@ class Listen(private val act: Context, private val event: (String) -> Unit) {
     @Volatile private var zhOnDeviceInstalled: Boolean? = null
     @Volatile private var zhOnDeviceDownloadable: Boolean = false
 
-    private val quiet = Quiet(act.applicationContext)
+    private val quiet = Quiet(act)
     private var recording: File? = null
     private var source: ParcelFileDescriptor? = null
 
@@ -74,7 +76,7 @@ class Listen(private val act: Context, private val event: (String) -> Unit) {
 
     /** Async check via API 33 checkRecognitionSupport so we never claim support when zh-CN isn't downloaded. */
     fun probeOnDeviceSupport(done: (Boolean) -> Unit = {}) {
-        if (Build.VERSION.SDK_INT < 33 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(act)) {
+        if (released || Build.VERSION.SDK_INT < 33 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(act)) {
             zhOnDeviceInstalled = false
             zhOnDeviceDownloadable = false
             main.post { done(false) }
@@ -87,47 +89,57 @@ class Listen(private val act: Context, private val event: (String) -> Unit) {
             main.post { done(false) }
             return
         }
+        activeProbes.add(probe)
+        val settled = AtomicBoolean(false)
+        lateinit var timeout: Runnable
+        fun settle(installed: Boolean) {
+            if (!settled.compareAndSet(false, true)) return
+            main.post {
+                main.removeCallbacks(timeout)
+                if (activeProbes.remove(probe)) runCatching { probe.destroy() }
+                done(installed)
+            }
+        }
+        timeout = Runnable {
+            zhOnDeviceInstalled = false
+            settle(false)
+        }
+        main.postDelayed(timeout, 4000L)
         val intent = baseIntent(offlineFlag = true, minLenMs = 3000L)
         try {
             probe.checkRecognitionSupport(
                 intent,
-                supportExecutor,
+                act.mainExecutor,
                 object : RecognitionSupportCallback {
                     override fun onSupportResult(support: RecognitionSupport) {
                         val installed = support.installedOnDeviceLanguages.any { isZhCn(it) }
                         val downloadable = support.supportedOnDeviceLanguages.any { isZhCn(it) }
                         zhOnDeviceInstalled = installed
                         zhOnDeviceDownloadable = !installed && downloadable
-                        main.post {
-                            runCatching { probe.destroy() }
-                            done(installed)
-                        }
+                        settle(installed)
                     }
 
                     override fun onError(error: Int) {
                         zhOnDeviceInstalled = false
-                        main.post {
-                            runCatching { probe.destroy() }
-                            done(false)
-                        }
+                        settle(false)
                     }
                 },
             )
         } catch (_: Exception) {
             zhOnDeviceInstalled = false
-            main.post {
-                runCatching { probe.destroy() }
-                done(false)
-            }
+            settle(false)
         }
     }
 
     fun triggerOnDeviceDownload(): Boolean {
-        if (Build.VERSION.SDK_INT < 33 || !zhOnDeviceDownloadable) return false
+        if (released || Build.VERSION.SDK_INT < 33 || !zhOnDeviceDownloadable) return false
         return try {
             val r = SpeechRecognizer.createOnDeviceSpeechRecognizer(act)
+            activeProbes.add(r)
             r.triggerModelDownload(baseIntent(offlineFlag = true, minLenMs = 3000L))
-            main.postDelayed({ runCatching { r.destroy() } }, 1500)
+            main.postDelayed({
+                if (activeProbes.remove(r)) runCatching { r.destroy() }
+            }, 1500)
             true
         } catch (_: Exception) {
             false
@@ -147,9 +159,12 @@ class Listen(private val act: Context, private val event: (String) -> Unit) {
 
     /** The app closes: the volume comes back at once. */
     fun release() {
+        released = true
         finish(null)
         quiet.off(0)
-        supportExecutor.shutdownNow()
+        for (p in activeProbes.toList()) runCatching { p.destroy() }
+        activeProbes.clear()
+        main.removeCallbacksAndMessages(null)
     }
 
     private fun services(): List<ComponentName?> {
@@ -529,7 +544,7 @@ private class Quiet(ctx: Context) {
         if (muted) return
         try {
             if (am.isStreamMute(AudioManager.STREAM_MUSIC)) return
-            prefs.edit().putBoolean("music", true).apply()
+            prefs.edit().putBoolean("music", true).commit()
             am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0)
             muted = true
         } catch (_: Exception) {

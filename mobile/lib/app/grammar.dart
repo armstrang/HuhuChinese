@@ -31,7 +31,7 @@ const gramBooks = ['hsk', 'bct'];
 
 String gramBookLv(String b, int l) => switch (b) {
   'bct' => 'BCT ${l == 1 ? 'A' : 'B'}',
-  _ => l >= 7 ? 'HSK $l–${l + 2}' : 'HSK $l',
+  _ => l >= 7 ? 'HSK 7–9' : 'HSK $l',
 };
 
 String gramBookName(String b) => const {'hsk': 'HSK', 'bct': 'BCT'}[b] ?? b;
@@ -210,7 +210,10 @@ class GBook {
   }
 
   /// the HSK 3.0 book's points of a level (cached)
-  List<GPoint> level(int l) => _levelCache.putIfAbsent(l, () => pts.where((p) => p.l == l && !p.nh).toList());
+  List<GPoint> level(int l) {
+    final norm = l >= 7 ? 7 : l;
+    return _levelCache.putIfAbsent(norm, () => pts.where((p) => p.l == norm && !p.nh).toList());
+  }
 
   List<int> get levels => _levelsCache ??= (pts.where((p) => !p.nh).map((p) => p.l).toSet().toList()..sort());
 

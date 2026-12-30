@@ -196,9 +196,10 @@ class DriveSyncController extends ChangeNotifier {
   /// Performs a full 2-way Smart-Merge sync with Google Drive `appDataFolder`.
   Future<bool> syncNow(App a, {bool manual = false}) async {
     if (busy || !_st.connected) return false;
-    if (a.restoring || !a.canBackUpProgress()) {
+    if (a.restoring) return false;
+    if (!a.canBackUpProgress()) {
       _emit(_st.copyWith(pendingUpload: true, errorCode: 'local_unavailable'));
-      if (manual && !a.restoring) a.warnStorage();
+      if (manual) a.warnStorage();
       return false;
     }
     _inFlight = true;
@@ -207,12 +208,19 @@ class DriveSyncController extends ChangeNotifier {
     try {
       // 1. Download existing cloud backup (if any)
       final dl = await Native.I.driveDownload();
+      if (!_st.connected) return false;
       if (dl == null) {
-        _emit(_st.copyWith(syncing: false, errorCode: 'error'));
+        _dirty = true;
+        a.setPendingDriveWrite(true);
+        _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'error'));
         return false;
       }
       final dlErr = dl['error'] as String?;
       if (dlErr != null && dlErr.isNotEmpty && dlErr != 'cloud_unreadable') {
+        if (dlErr != 'auth_needed') {
+          _dirty = true;
+          a.setPendingDriveWrite(true);
+        }
         _emit(
           _st.copyWith(
             syncing: false,
@@ -232,21 +240,28 @@ class DriveSyncController extends ChangeNotifier {
       final missing = dl.containsKey('bytes') && rawBytes == null && dlErr == null;
       if (!missing) {
         final cloud = rawBytes is Uint8List && rawBytes.isNotEmpty ? await readBackupBytes(a, rawBytes) : null;
+        if (!_st.connected) return false;
         if (cloud == null) {
           // Never promote an older snapshot over an unreadable primary.
           // Only a user-initiated recovery may merge it locally, with Undo.
           // A primary that plainly is no backup at all (S2) can be replaced, but only when the learner asks for it.
           final damaged = dl['previous'] != true && rawBytes is Uint8List && rawBytes.isNotEmpty &&
               await backupFault(rawBytes) == BackupFault.damaged;
+          if (!_st.connected) return false;
           var recovered = false;
           if (manual && dl['previous'] != true) {
             final previous = await Native.I.drivePrevious();
+            if (!_st.connected) return false;
             final bytes = previous?['bytes'];
             if (previous?['error'] == null && bytes is Uint8List && bytes.isNotEmpty) {
               final backup = await readBackupBytes(a, bytes);
+              if (!_st.connected) return false;
               if (backup != null) recovered = await applyRestore(a, backup, mode: RestoreMode.merge, fromDrive: true);
             }
           }
+          if (!_st.connected) return false;
+          _dirty = true;
+          a.setPendingDriveWrite(true);
           _emit(_st.copyWith(syncing: false, pendingUpload: true,
               errorCode: damaged ? 'cloud_damaged' : (recovered ? 'previous_recovered' : 'cloud_unreadable')));
           return false;
@@ -258,13 +273,20 @@ class DriveSyncController extends ChangeNotifier {
         if (!stale) {
           final ok = await applyRestore(a, cloud, mode: RestoreMode.merge, fromDrive: true, saveUndo: manual && a.hasAnyProgress());
           if (!ok) {
+            if (!_st.connected) return false;
+            _dirty = true;
+            a.setPendingDriveWrite(true);
             _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'error'));
             return false;
           }
         }
       }
+      if (!_st.connected) return false;
       a.lm.pause();
       if (!await a.store.persist()) {
+        if (!_st.connected) return false;
+        _dirty = true;
+        a.setPendingDriveWrite(true);
         _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'local_unavailable'));
         return false;
       }
@@ -272,7 +294,11 @@ class DriveSyncController extends ChangeNotifier {
       // 3. Upload merged snapshot (native side rotates previous copy to huhulingo-prev.huhulingo).
       return await _upload(a);
     } catch (_) {
-      _emit(_st.copyWith(syncing: false, errorCode: 'error'));
+      if (_st.connected) {
+        _dirty = true;
+        a.setPendingDriveWrite(true);
+        _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'error'));
+      }
       return false;
     } finally {
       _inFlight = false;
@@ -285,15 +311,25 @@ class DriveSyncController extends ChangeNotifier {
     final gen = _gen;
     final sig = a.driveSig();
     final mergedBytes = await prepareBackupBytes(a);
+    if (!_st.connected) return false;
     if (mergedBytes.isEmpty || a.restoring || !a.canBackUpProgress()) {
-      final oversized = mergedBytes.isEmpty && a.canBackUpProgress();
-      _emit(_st.copyWith(syncing: false, pendingUpload: true,
-          errorCode: oversized ? 'backup_too_large' : 'local_unavailable'));
+      final oversized = mergedBytes.isEmpty && !a.restoring && a.canBackUpProgress();
+      if (!a.restoring) {
+        _dirty = true;
+        a.setPendingDriveWrite(true);
+      }
+      _emit(_st.copyWith(syncing: false, pendingUpload: !a.restoring,
+          errorCode: a.restoring ? null : (oversized ? 'backup_too_large' : 'local_unavailable')));
       return false;
     }
     final up = await Native.I.driveUpload(mergedBytes);
+    if (!_st.connected) return false;
     if (up == null || up['ok'] != true) {
       final upErr = (up?['error'] as String?) ?? 'error';
+      if (upErr != 'auth_needed') {
+        _dirty = true;
+        a.setPendingDriveWrite(true);
+      }
       _emit(
         _st.copyWith(
           syncing: false,
@@ -306,7 +342,6 @@ class DriveSyncController extends ChangeNotifier {
       return false;
     }
 
-    if (!_st.connected) return false;
     final now = (up['syncedAt'] as num?)?.toInt() ?? a.nowMs();
     if (a.note.remove(undoneKey) != null) a.saveNote();
     a.driveSynced(sig);
@@ -331,9 +366,10 @@ class DriveSyncController extends ChangeNotifier {
   /// Anything unexpected (the copy changed, reads now, or may be a newer app's) leaves Drive as it is.
   Future<bool> replaceDamaged(App a) async {
     if (busy || !_st.connected || _st.errorCode != 'cloud_damaged') return false;
-    if (a.restoring || !a.canBackUpProgress()) {
+    if (a.restoring) return false;
+    if (!a.canBackUpProgress()) {
       _emit(_st.copyWith(pendingUpload: true, errorCode: 'local_unavailable'));
-      if (!a.restoring) a.warnStorage();
+      a.warnStorage();
       return false;
     }
     _inFlight = true;
@@ -342,33 +378,53 @@ class DriveSyncController extends ChangeNotifier {
     try {
       // the previous copy first: reading it clears the native side's note of the primary, which the upload needs
       final previous = await Native.I.drivePrevious();
+      if (!_st.connected) return false;
       final pBytes = previous?['bytes'];
       if (previous?['error'] == null && pBytes is Uint8List && pBytes.isNotEmpty) {
         final backup = await readBackupBytes(a, pBytes);
+        if (!_st.connected) return false;
         if (backup != null &&
             !await applyRestore(a, backup, mode: RestoreMode.merge, fromDrive: true, saveUndo: a.hasAnyProgress())) {
+          if (!_st.connected) return false;
+          _dirty = true;
+          a.setPendingDriveWrite(true);
           _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'error'));
           return false;
         }
+        if (!_st.connected) return false;
       }
       final dl = await Native.I.driveDownload();
+      if (!_st.connected) return false;
       final raw = dl?['bytes'];
       final err = dl?['error'] as String?;
+      final parsed = raw is Uint8List && raw.isNotEmpty ? await readBackupBytes(a, raw) : null;
+      if (!_st.connected) return false;
+      final fault = raw is Uint8List && raw.isNotEmpty && parsed == null ? await backupFault(raw) : null;
+      if (!_st.connected) return false;
       if (dl == null || (err != null && err.isNotEmpty) || dl['previous'] == true || raw is! Uint8List ||
-          raw.isEmpty || await readBackupBytes(a, raw) != null || await backupFault(raw) != BackupFault.damaged) {
+          raw.isEmpty || parsed != null || fault != BackupFault.damaged) {
         // not the damaged copy the learner saw any more: an ordinary sync decides what to do
+        _dirty = true;
+        a.setPendingDriveWrite(true);
         _emit(_st.copyWith(syncing: false, pendingUpload: true, clearError: true));
         _inFlight = false;
         return await syncNow(a, manual: true);
       }
       a.lm.pause();
       if (!await a.store.persist()) {
+        if (!_st.connected) return false;
+        _dirty = true;
+        a.setPendingDriveWrite(true);
         _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'local_unavailable'));
         return false;
       }
       return await _upload(a);
     } catch (_) {
-      _emit(_st.copyWith(syncing: false, errorCode: 'error'));
+      if (_st.connected) {
+        _dirty = true;
+        a.setPendingDriveWrite(true);
+        _emit(_st.copyWith(syncing: false, pendingUpload: true, errorCode: 'error'));
+      }
       return false;
     } finally {
       _inFlight = false;

@@ -333,14 +333,16 @@ class _ChartPainter extends CustomPainter {
     final tp = _tp(s, color ?? soft);
     final dx = right ? at.dx - tp.width : (center ? at.dx - tp.width / 2 : at.dx);
     tp.paint(cv, Offset(dx, at.dy));
+    tp.dispose();
   }
 
   @override
   void paint(Canvas cv, Size box) {
-    if (c.rows.isEmpty) return;
+    if (c.rows.isEmpty || box.width <= 0 || box.height <= 0) return;
     if (c.t == 'pie') {
       final total = c.rows.fold<double>(0, (a, r) => a + (r.v.isEmpty ? 0 : r.v.first));
       final rr = math.min(box.width, box.height) / 2 - 6;
+      if (rr <= 0) return;
       final ctr = Offset(box.width / 2, box.height / 2);
       var a0 = -math.pi / 2;
       for (final (i, r) in c.rows.indexed) {
@@ -366,8 +368,15 @@ class _ChartPainter extends CustomPainter {
     final left = size * 2.6;
     // a name wider than its bar's place goes on two or three lines: two names never run into each other
     final w = box.width - left;
+    if (w <= 0) return;
     final names = [for (final r in c.rows) _tp(r.label, ink, math.max(size * 1.1, w / c.rows.length - 6))];
     final h = box.height - names.fold<double>(0, (a, t) => math.max(a, t.height)) - 6;
+    if (h <= 0) {
+      for (final tp in names) {
+        tp.dispose();
+      }
+      return;
+    }
     final grid = Paint()..color = line..strokeWidth = 1;
     for (var y = 0.0; y <= maxV + 1e-9; y += step) {
       final py = h - y / maxV * h;
@@ -394,12 +403,14 @@ class _ChartPainter extends CustomPainter {
       }
     } else {
       final bw = math.min(26.0, slot * .7 / ns);
+      final barW = math.max(0.0, bw - 2);
       for (final (i, r) in c.rows.indexed) {
         final x0 = left + slot * (i + .5) - bw * ns / 2;
         for (var s = 0; s < ns && s < r.v.length; s++) {
-          final bh = r.v[s] / maxV * h;
+          final bh = (r.v[s] / maxV * h).clamp(0.0, h);
+          if (barW <= 0 || bh <= 0) continue;
           cv.drawRRect(
-            RRect.fromRectAndCorners(Rect.fromLTWH(x0 + s * bw + 1, h - bh, bw - 2, bh), topLeft: const Radius.circular(3), topRight: const Radius.circular(3)),
+            RRect.fromRectAndCorners(Rect.fromLTWH(x0 + s * bw + 1, h - bh, barW, bh), topLeft: const Radius.circular(3), topRight: const Radius.circular(3)),
             Paint()..color = colors[s % colors.length],
           );
         }
@@ -407,11 +418,12 @@ class _ChartPainter extends CustomPainter {
     }
     for (var i = 0; i < n; i++) {
       names[i].paint(cv, Offset(left + slot * (i + .5) - names[i].width / 2, h + 5));
+      names[i].dispose();
     }
   }
 
   @override
-  bool shouldRepaint(_ChartPainter o) => o.c != c || o.ink != ink || o.size != size;
+  bool shouldRepaint(_ChartPainter o) => o.c != c || o.ink != ink || o.line != line || o.soft != soft || o.size != size;
 }
 
 /// a line of a dialogue as printed: '男：…' → speaker + words
@@ -685,7 +697,7 @@ class _SplitPaneState extends State<_SplitPane> {
         const handle = 28.0;
         // wide (a tablet on its side): the text on the left, the questions on the right, as on the computer test
         final side = widget.side || k.maxWidth >= 900;
-        final room = (side ? k.maxWidth : k.maxHeight) - handle;
+        final room = math.max(0.0, (side ? k.maxWidth : k.maxHeight) - handle);
         final first = (room * f).clamp(room * .22, room * .78);
         final textPane = Paper(
           radius: 18,
@@ -702,8 +714,8 @@ class _SplitPaneState extends State<_SplitPane> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _step,
-            onVerticalDragUpdate: side ? null : (d) => _set((first + d.delta.dy) / room),
-            onHorizontalDragUpdate: side ? (d) => _set((first + d.delta.dx) / room) : null,
+            onVerticalDragUpdate: side || room <= 0 ? null : (d) => _set((first + d.delta.dy) / room),
+            onHorizontalDragUpdate: !side || room <= 0 ? null : (d) => _set((first + d.delta.dx) / room),
             child: SizedBox(
               width: side ? handle : null,
               height: side ? null : handle,
@@ -723,7 +735,7 @@ class _SplitPaneState extends State<_SplitPane> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(width: first - 16, child: textPane),
+                SizedBox(width: math.max(0.0, first - 16), child: textPane),
                 grip,
                 Expanded(
                   child: _Pane(padding: const EdgeInsets.fromLTRB(0, 0, 10, 12), children: widget.bottom),

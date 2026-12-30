@@ -73,6 +73,10 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
   /// the shortest way round to [i]
   void _turnTo(int i) {
     final cur = _a.value;
+    if (!cur.isFinite) {
+      _a.value = -i.toDouble();
+      return;
+    }
     var target = -i.toDouble();
     while (target - cur > 2.5) {
       target -= 5;
@@ -83,7 +87,7 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
     springTo(_a, target, Spr.lens, calm: calmOf(context));
   }
 
-  int _nearest(double v) => ((-v).round() % 5 + 5) % 5;
+  int _nearest(double v) => v.isFinite ? ((-v).round() % 5 + 5) % 5 : 0;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +96,8 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
     final t = app.t;
     final s = widget.s;
     final L = (s['L'] as num?)?.toInt() ?? app.level;
-    final focus = elWheel[widget.sel].$1;
+    final sel = widget.sel.clamp(0, elWheel.length - 1);
+    final focus = elWheel[sel].$1;
     return LayoutBuilder(
       builder: (c, bc) {
         final page = MediaQuery.sizeOf(c).height, large = MediaQuery.textScalerOf(c).scale(1) > 1.2;
@@ -119,12 +124,14 @@ class _SoulDialState extends State<SoulDial> with SingleTickerProviderStateMixin
               behavior: HitTestBehavior.translucent,
               onPanStart: (d) => _drag0 = _a.value,
               onPanUpdate: (d) {
+                if (rr <= 0) return;
                 // turn with the finger along the ring (tangential part of the move)
                 final cpt = Offset(w / 2, w / 2);
                 final r = d.localPosition - cpt;
                 final tang = Offset(-r.dy, r.dx) / math.max(1, r.distance);
                 final along = d.delta.dx * tang.dx + d.delta.dy * tang.dy;
-                _a.value += along / (2 * math.pi * rr) * 5;
+                final next = _a.value + along / (2 * math.pi * rr) * 5;
+                if (next.isFinite) _a.value = next;
               },
               onPanEnd: (d) {
                 final i = _nearest(_a.value);
@@ -304,10 +311,12 @@ class _RingPainter extends CustomPainter {
 
   @override
   void paint(Canvas c, Size size) {
+    if (size.width <= 0 || size.height <= 0 || r <= 0) return;
     final cp = size.center(Offset.zero);
     final rect = Rect.fromCircle(center: cp, radius: r);
-    final gap = r <= 0 ? 0.0 : math.asin((30 / r).clamp(-1.0, 1.0)); // room for the badges
+    final gap = math.asin((30 / r).clamp(-1.0, 1.0)); // room for the badges
     final span = 2 * math.pi / 5 - 2 * gap;
+    if (span <= 0) return;
     for (var i = 0; i < 5; i++) {
       final e = elWheel[i];
       final ec = pigOf(p, elIcon(e.$1).$2).$1;

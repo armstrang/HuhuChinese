@@ -510,7 +510,8 @@ class TalkNlu {
     });
 
     if (dateRefused && !frames.any((f) => f.key == 'promise_time-')) {
-      frames.add(Frame('promise_time', '-', ok, when: readWhen(text), span: _declinesPromise.firstMatch(visible)![0]!));
+      final dm = _declinesPromise.firstMatch(visible)?.group(0);
+      if (dm != null) frames.add(Frame('promise_time', '-', ok, when: readWhen(text), span: dm));
     }
 
     for (final (act, words) in [('resend', _repeatTerms), ('expedite', _speedTerms)]) {
@@ -528,7 +529,8 @@ class TalkNlu {
       final negative = frames.where((f) => f.act == act && f.pol == '-' && f.conf >= ok).firstOrNull;
       frames.removeWhere((f) => f.act == act && f != negative);
       if (negative == null) {
-        frames.add(Frame(act, '-', max(ok, positive?.conf ?? 0), when: positive?.when, span: words.firstMatch(visible)![0]!));
+        final wm = words.firstMatch(visible)?.group(0) ?? '';
+        if (wm.isNotEmpty) frames.add(Frame(act, '-', max(ok, positive?.conf ?? 0), when: positive?.when, span: wm));
       }
     }
 
@@ -805,13 +807,19 @@ class TalkNlu {
       if (v != null) {
         // 9 → 90 %, 85 → 85 %, 8.5 → 85 %, 10 → 100 % (0 % off, not 90 %)
         final paid = v <= 10 ? v * 10 : v.toDouble();
-        if (paid > 0 && paid < 100) return (100 - paid).round();
+        if (paid > 0 && paid < 100) {
+          final r = (100 - paid).round();
+          if (r > 0 && r < 100) return r;
+        }
       }
     }
     final p = _pctRe.firstMatch(t);
     if (p != null) {
       final v = readNumber(p[2] ?? p[3]!);
-      if (v != null && v > 0 && v < 100) return v.round();
+      if (v != null && v > 0 && v < 100) {
+        final r = v.round();
+        if (r > 0 && r < 100) return r;
+      }
     }
     return null;
   }

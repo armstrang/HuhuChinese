@@ -20,10 +20,14 @@ class ArtPack(context: Context) {
     /** one picture, e.g. `words/82f9_679c.webp`, or their list `index.txt` (null when it is not there). Off the main thread; [done] runs on the
      *  main thread. */
     fun read(path: String, done: (ByteArray?) -> Unit) {
-        if (path.contains("..") || path.startsWith("/")) return done(null)
-        io.execute {
-            val bytes = runCatching { appCtx.assets.open("$DIR/$path").use { it.readBytes() } }.getOrNull()
-            main.post { done(bytes) }
+        if (path.contains("..") || path.startsWith("/") || io.isShutdown) return done(null)
+        try {
+            io.execute {
+                val bytes = runCatching { appCtx.assets.open("$DIR/$path").use { it.readBytes() } }.getOrNull()
+                main.post { done(bytes) }
+            }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            done(null)
         }
     }
 

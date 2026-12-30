@@ -140,7 +140,7 @@ class HuhuTour extends ChangeNotifier {
     cancelPending();
     _pendingTimer = Timer(const Duration(milliseconds: 420), () {
       _pendingTimer = null;
-      if (active) return;
+      if (active || a.screen != 'home') return;
       start(a, a.bctMode ? 'bct' : 'home', force: true);
     });
   }

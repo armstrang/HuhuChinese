@@ -5,6 +5,8 @@ This branch was merged into `main` and released as v2.0.6 (Dec 2026). Where this
 The full plan is Josh's Ultra Prompt doc (Claude Doc "Huhu Chinese: Ultra Prompt perbaikan konten"). This file is the
 part every workstream must agree on: file formats, ids, interfaces. CLAUDE.md rules all apply (progress keys never
 change, the secret, human app text, our own look, no other app named anywhere, files under 600 lines for new code).
+Since 2.1.0 the lesson goes by six stages (CLAUDE.md, *Guided lesson*) and every voice is a recording: where this file
+speaks of the phone's TTS as a fallback, that fallback is gone.
 
 ## The guided lesson (pelajaran berpandu): 9 steps + a revisit
 

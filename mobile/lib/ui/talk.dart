@@ -175,8 +175,8 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _playClock?.cancel();
     _playClock = null;
+    if (_listening) unawaited(_stopCapture());
     if (_audioReview) _clearAudio();
-    if (_listening && !_recording) Native.I.listenStop();
     app.stopSpeaking();
     _pos.dispose();
     _recLevel.dispose();
@@ -193,8 +193,9 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       app.go('home');
       return true;
     }
-    if (_listening && !_recording) Native.I.listenStop();
+    if (_listening) unawaited(_stopCapture());
     _clearAudio();
+    app.stopSpeaking();
     app.talkActive = false;
     setState(() {
       _session++;
@@ -207,6 +208,10 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   }
 
   void _start() {
+    _session++;
+    _listening = false;
+    _sending = false;
+    _clearAudio();
     final level = _level!;
     final override = talkScenarioOverride;
     final pool = override == null ? practicePool(level, _random, lang: app.lang) : [(override, '')];
@@ -281,17 +286,24 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       await _stopCapture();
       return;
     }
+    app.stopSpeaking();
     setState(() {
       _clearAudio();
       _recording = true;
       _listening = true;
     });
     final session = _session;
-    final recording = await Native.I.talkRecord();
+    Map? recording;
+    try {
+      recording = await Native.I.talkRecord();
+    } catch (_) {
+      if (mounted && _session == session) setState(() => _listening = false);
+      return;
+    }
     if (!mounted || _session != session) return;
     setState(() {
       _listening = false;
-      _recordedMs = (recording?['ms'] as num?)?.toInt() ?? 0;
+      _recordedMs = max(0, (recording?['ms'] as num?)?.toInt() ?? 0);
       _peaks = (recording?['peaks'] as List?)?.whereType<int>().toList() ?? const [];
     });
     if (recording?['denied'] == true) {
@@ -317,6 +329,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     final session = _session;
     if (_positionMs >= _recordedMs) {
       await Native.I.talkAudioSeek(0);
+      if (!mounted || session != _session) return;
       _positionMs = 0;
     }
     final started = await Native.I.talkAudioPlay();
@@ -328,15 +341,20 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     setState(() => _playing = true);
     _playClock?.cancel();
     _playClock = Timer.periodic(const Duration(milliseconds: 125), (timer) async {
-      final position = await Native.I.talkAudioPosition();
-      if (!mounted || !timer.isActive || _recordedMs == 0 || _dragging) return;
-      _positionMs = position.clamp(0, _recordedMs);
-      if (_positionMs >= _recordedMs) {
+      try {
+        final position = await Native.I.talkAudioPosition();
+        if (!mounted || session != _session || !timer.isActive || _recordedMs == 0 || _dragging) return;
+        _positionMs = position.clamp(0, _recordedMs);
+        if (_positionMs >= _recordedMs) {
+          timer.cancel();
+          setState(() {
+            _playing = false;
+            _positionMs = _recordedMs;
+          });
+        }
+      } catch (_) {
         timer.cancel();
-        setState(() {
-          _playing = false;
-          _positionMs = _recordedMs;
-        });
+        if (mounted && session == _session) setState(() => _playing = false);
       }
     });
   }
@@ -393,15 +411,27 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   Future<void> _transcribeRecording() async {
     final session = _session;
     setState(() => _sending = true);
-    await app.speechReadyWithin(); // the model may still be downloading or loading: bounded
-    if (!mounted || session != _session) return;
-    final heard = await Native.I.talkAudioSend(recordedMs: _recordedMs, hotwords: _talkHotwords());
-    if (!mounted || session != _session) return;
-    setState(() {
-      _sending = false;
-      _audioUnavailable = heard == null;
-      _reviewHeard = _cleanHypotheses(heard);
-    });
+    try {
+      await app.speechReadyWithin(); // the model may still be downloading or loading: bounded
+      if (!mounted || session != _session) return;
+      final heard = await Native.I.talkAudioSend(recordedMs: _recordedMs, hotwords: _talkHotwords());
+      if (!mounted || session != _session) return;
+      setState(() {
+        _sending = false;
+        _audioUnavailable = heard == null;
+        _reviewHeard = _cleanHypotheses(heard);
+        _transcriptIndex = 0;
+      });
+    } catch (_) {
+      if (mounted && session == _session) {
+        setState(() {
+          _sending = false;
+          _audioUnavailable = true;
+        });
+      }
+    } finally {
+      if (_sending && mounted && session == _session) setState(() => _sending = false);
+    }
   }
 
   List<String> _cleanHypotheses(List<String>? heard) => [
@@ -412,16 +442,21 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
 
   Future<void> _sendAudio() async {
     if (_sending || _reviewHeard.isEmpty) return;
-    final text = _reviewHeard[_transcriptIndex];
+    final text = _reviewHeard[_transcriptIndex.clamp(0, _reviewHeard.length - 1)];
     if (!app.talkNluReady) {
       // QA retest of 7bd17f5: on a slow phone the model may still be loading. The answer waits for it (the button
       // says it is sending), so the first answer is scored like every other and not by the rules alone.
       final session = _session;
       setState(() => _sending = true);
-      final nlu = await app.loadTalkNlu();
-      if (!mounted || session != _session) return;
-      _nlu = nlu;
-      _sending = false;
+      try {
+        final nlu = await app.loadTalkNlu();
+        if (!mounted || session != _session) return;
+        _nlu = nlu;
+      } catch (_) {
+        if (!mounted || session != _session) return;
+      } finally {
+        if (mounted && session == _session) _sending = false;
+      }
     }
     setState(_clearAudio);
     _submit(text);
@@ -430,8 +465,10 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   Future<void> _stopCapture() => _recording ? Native.I.talkRecordStop() : Native.I.listenStop();
 
   Future<void> _listen() async {
+    if (_sending) return;
     if (_listening) return _stopCapture();
     if (_audioReview && talkListen == null) return _recordAnswer();
+    app.stopSpeaking();
     setState(() {
       _recording = false;
       _listening = true;
@@ -445,14 +482,25 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       setState(() => _live = '${ev['v']}');
     }
 
-    final heard =
-        await (talkListen ??
-            ({onEvent, limitMs = 30000}) => app.listenRaw(
-              onEvent: onEvent,
-              limitMs: limitMs,
-              conversation: true,
-              hotwords: _talkHotwords(),
-            ))(onEvent: onEvent, limitMs: _answerLimit.inMilliseconds);
+    List<String>? heard;
+    try {
+      heard =
+          await (talkListen ??
+              ({onEvent, limitMs = 30000}) => app.listenRaw(
+                onEvent: onEvent,
+                limitMs: limitMs,
+                conversation: true,
+                hotwords: _talkHotwords(),
+              ))(onEvent: onEvent, limitMs: _answerLimit.inMilliseconds);
+    } catch (_) {
+      if (mounted && session == _session) {
+        setState(() {
+          _listening = false;
+          _live = '';
+        });
+      }
+      return;
+    }
     if (!mounted || session != _session) return;
     setState(() {
       _listening = false;
@@ -837,7 +885,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       _bctTried = true;
       app.ensureBct().then((_) {
         if (mounted) setState(() {});
-      });
+      }).catchError((_) {});
     }
     final list = [
       for (final s in bank?.by[_shBook] ?? const <BctS>[])
@@ -1193,13 +1241,13 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
   }
 
   String _audioTime(int ms) {
-    final seconds = ms ~/ 1000;
+    final seconds = max(0, ms) ~/ 1000;
     return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
   }
 
   Widget _transcriptPreview(Th th) {
     final t = app.t;
-    final preview = _reviewHeard.isEmpty ? null : _reviewHeard[_transcriptIndex];
+    final preview = _reviewHeard.isEmpty ? null : _reviewHeard[_transcriptIndex.clamp(0, _reviewHeard.length - 1)];
     final contradict = _reviewHeard.length > 1 && readTalkSpeech(_nlu, _d, _reviewHeard).alternative != null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -1331,7 +1379,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                                       padding: const EdgeInsets.symmetric(horizontal: 1),
                                       child: Align(
                                         child: Container(
-                                          height: 2 + peak * .25,
+                                          height: 2 + peak.clamp(0, 100) * .25,
                                           color: _peaks.isNotEmpty && idx / _peaks.length <= progress
                                               ? th.acc
                                               : th.p.mute.withValues(alpha: .38),
@@ -1525,6 +1573,7 @@ class _StepChipState extends State<_StepChip> with SingleTickerProviderStateMixi
         springTo(_c, 1, Spr.bounce, calm: calmOf(context));
       });
     } else if (!widget.on && o.on) {
+      _t?.cancel();
       _c.value = 0;
     }
   }

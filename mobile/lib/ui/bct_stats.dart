@@ -116,7 +116,7 @@ class _BctStatsState extends State<BctStatsScreen> {
     if (_top != app.scrollTop) {
       _top = app.scrollTop;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) {
+        if (mounted && _scroll.hasClients) {
           scrollSoft(_scroll, 0, motion(context, MD.step), curve: Curves.easeOutCubic);
         }
       });

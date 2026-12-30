@@ -5,7 +5,7 @@
 #     bicara sh<level>-<nn>-<line>, simulations x-<hash>, HSKK, BCT and sentences k-<hash>, words w-<hash>, syllables s-<syllable>.
 #     Made by mobile/tool/make_fix_voice.py.
 # It goes into one folder, so the APK carries them in its assets
-# and the Play bundle in its base (VoicePack.kt). The zip must match its SHA-256 below,
+# and the Play bundle in its install-time :voice_pack (VoicePack.kt). The zip must match its SHA-256 below,
 # so a replaced asset never reaches an APK unnoticed. A new pack = a new asset name and a new hash here, same commit.
 # Without VOICE_REQUIRED=1 (alpha and test builds) every problem ends in a warning and the pack is left out: the
 # app is then silent: the app has no other voice. With VOICE_REQUIRED=1 (official releases) a missing or wrong pack fails.
@@ -41,8 +41,8 @@ fetch_one() {
   if [ -n "$LOCAL" ]; then
     cp "$LOCAL/$asset" "$zip" 2>/dev/null || { skip "no $asset in $LOCAL"; return 1; }
   else
-    url=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
-      --jq "[.[].assets[] | select(.name==\"$asset\") | .url][0] // empty" 2>/dev/null) || url=""
+    url=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+      --jq ".[] | .assets[] | select(.name==\"$asset\") | .url" 2>/dev/null | head -n 1) || url=""
     [ -n "$url" ] || { skip "no $asset release asset"; return 1; }
     gh api -H "Accept: application/octet-stream" "$url" > "$zip" 2>/dev/null \
       || { skip "$asset could not be downloaded"; return 1; }

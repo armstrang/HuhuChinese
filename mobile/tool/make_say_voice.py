@@ -335,9 +335,18 @@ def people(cmn, src):
 
 def generate(args, todo):
     os.makedirs(args.out, exist_ok=True)
-    idx = os.path.join(args.out, 'index.json')
-    index = json.load(open(idx, encoding='utf-8')) if os.path.exists(idx) else {}
     k, n = (int(x) for x in args.part.split('/'))
+    idx = os.path.join(args.out, f'index{k}.json' if n > 1 else 'index.json')
+    index = json.load(open(idx, encoding='utf-8')) if os.path.exists(idx) else {}
+
+    def save_part():
+        if n > 1:
+            tmp = idx + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as f:
+                json.dump(index, f, ensure_ascii=False, indent=0, sort_keys=True)
+            os.replace(tmp, idx)
+        else:
+            mv.save_index(args.out, index)
 
     def key(r):
         return f"{r['src']}:{r['speed']}:{r['read']}"
@@ -350,7 +359,7 @@ def generate(args, todo):
         index[r['clip']] = dict(made, voice=key(r))
         done += 1
         if done % 25 == 0:
-            mv.save_index(args.out, index)
+            save_part()
             print(f'{done} of {len(left)}, last {r["zh"][:20]} ser {made["ser"]}', flush=True)
     for r in left:
         path = os.path.join(args.out, r['clip'] + '.ogg')
@@ -375,7 +384,7 @@ def generate(args, todo):
             print('read by the lexicon alone:', mk.unread, flush=True)
         for r in turns[t]:
             keep(r, mk.make(r['clip'], r['zh'], f"{r['src'][2:]}:{r['speed']}", args.out))
-    mv.save_index(args.out, index)
+    save_part()
     mv.report(index)
 
 

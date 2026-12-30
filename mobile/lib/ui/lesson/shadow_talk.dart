@@ -117,7 +117,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
 
   /// plays the line (slower), then the microphone opens
   Future<void> _play() async {
-    if (!mounted || done) return;
+    if (!mounted || done || talk.lines.isEmpty || i >= talk.lines.length) return;
     final run = ++_pace;
     if (!_canHear(line)) {
       setState(() => heard.add(i));
@@ -143,6 +143,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
 
   /// a try: the first one of the line grades its words (once a day per talk); the best counts; 80+ moves on
   void _said(int score, SpeakResult r) {
+    if (done || talk.lines.isEmpty || i >= talk.lines.length) return;
     lastOk = r.ok;
     lastTone = r.toneOff;
     final n = (said[i] ?? 0) + 1;
@@ -172,7 +173,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
 
   /// said without a score (no microphone): it goes on and comes back in three days
   Future<void> _follow() async {
-    if (_following || done) return;
+    if (_following || done || talk.lines.isEmpty || i >= talk.lines.length) return;
     final at = i;
     setState(() => _following = true);
     try {
@@ -187,6 +188,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
 
   /// the line is through: under 80 or helped, it comes back in 回 tomorrow; without a score, in three days
   void _next() {
+    if (done || talk.lines.isEmpty || i >= talk.lines.length) return;
     _auto?.cancel();
     final k = i;
     if (followed.contains(k)) {
