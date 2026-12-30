@@ -692,7 +692,9 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   /// field and one strip that quotes its question; the buttons come back with the keyboard's closing
   bool _tight(BuildContext context, PPage pg) {
     final kb = KeyboardRoom.inset(context);
-    return kb > KeyboardRoom.open && const {'py', 'mk', 'es', 'el'}.contains(pg.u.k) && MediaQuery.sizeOf(context).height - kb < 460;
+    // (an essay's field alone is taller than that room on any phone: its task and words went away over it)
+    final need = const {'es': 660.0, 'el': 660.0, 'py': 460.0, 'mk': 460.0}[pg.u.k];
+    return kb > KeyboardRoom.open && need != null && MediaQuery.sizeOf(context).height - kb < need;
   }
 
   /// (a page inside this screen opens and closes as every page does)
@@ -1004,7 +1006,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
       style: F.s(14, family: how.isEmpty ? F.hz : F.ui, w: FontWeight.w600, c: p.soft, h: 1.3),
     );
     final head = tight
-        ? (low ? const SizedBox(height: 6) : Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 8), child: _typing(pg, MediaQuery.textScalerOf(context).scale(15) * 1.4 * 3 + 2)))
+        ? (low ? const SizedBox(height: 6) : Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 8), child: _typing(pg, math.max(MediaQuery.textScalerOf(context).scale(15) * 1.4 * 3 + 2, (MediaQuery.sizeOf(context).height - KeyboardRoom.inset(context)) * .2))))
         : Padding(
             padding: EdgeInsets.fromLTRB(16, low ? 8 : 4, 16, 8),
             child: Column(
@@ -2287,7 +2289,8 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(8),
             child: SceneImg(u.img.first.z, say: true),
           ),
-        if (u.words.isNotEmpty) ...[
+        // (while typing they stand in the strip over the page)
+        if (u.words.isNotEmpty && !_tight(context, pg)) ...[
         Text(
           t.ppEsWords,
           style: F.s(13, w: FontWeight.w700, c: p.soft),

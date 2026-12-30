@@ -18,6 +18,7 @@ import 'glass.dart';
 import 'gram_kit.dart' show StrengthDots;
 import 'icons.dart';
 import 'kit.dart' show FillBar, GoBtn, Hit48, Tonal;
+import 'keyboard.dart';
 import 'live.dart' show lowRoom;
 import 'stage.dart' show NoPager;
 import 'theme.dart';
@@ -94,6 +95,16 @@ class _ListScreenState extends State<ListScreen> {
     super.dispose();
   }
 
+  final _field = GlobalKey();
+
+  /// little room over the keyboard: the search goes up under the title, so the words it found are in sight below it
+  void _showFound() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final b = _field.currentContext?.findRenderObject() as RenderBox?;
+    if (!mounted || b == null || !b.attached || !_scroll.hasClients || lowRoom(context) || !KeyboardRoom.tight(context)) return;
+    final up = b.localToGlobal(Offset.zero).dy - MediaQuery.paddingOf(context).top - 60;
+    if (up > 8) scrollSoft(_scroll, _scroll.offset + up, motion(context, MD.step), curve: Curves.easeOut);
+  });
+
   void _onSearchChanged(String v) {
     _debounce?.cancel();
     if (v.isEmpty) {
@@ -108,6 +119,7 @@ class _ListScreenState extends State<ListScreen> {
       app.q = v;
       app.shown = 60;
       app.changed();
+      _showFound();
     });
   }
 
@@ -252,6 +264,7 @@ class _ListScreenState extends State<ListScreen> {
                 Padding(padding: const EdgeInsets.only(left: 16, right: 8), child: Icon2(I.search, size: 18, color: p.soft)),
                 Expanded(
                   child: TextField(
+                    key: _field, // (the phone turned: the field moves and keeps the keyboard)
                     controller: _q,
                     onChanged: _onSearchChanged,
                     style: F.s(16, c: p.fg),
