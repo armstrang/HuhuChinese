@@ -61,6 +61,17 @@ class FirstCopy {
   String get leaveStay => _t('Lanjut belajar', 'Keep going', 'เรียนต่อ', 'Học tiếp');
   String get leaveGo => _t('Berhenti', 'Stop', 'หยุด', 'Dừng');
 
+  // ---- past the six lessons (Josh, 30 Dec 2026: nobody is kept in them)
+  String get skip => _t('Lewati', 'Skip', 'ข้าม', 'Bỏ qua');
+  String get skipHome => _t('Lewati, langsung ke Bab 1', 'Skip to Chapter 1', 'ข้ามไปบทที่ 1', 'Bỏ qua, vào Bài 1');
+  String get skipT => _t('Langsung ke Bab 1?', 'Go straight to Chapter 1?', 'ไปบทที่ 1 เลยไหม?', 'Vào thẳng Bài 1 nhé?');
+  String get skipD => _t(
+    'Pelajaran awal ini tetap ada di Peta Bab kalau nanti kamu mau mencobanya.',
+    'These first lessons stay on the Chapter Map in case you want them later.',
+    'บทเรียนเริ่มต้นเหล่านี้ยังอยู่ในแผนที่บท กลับมาเรียนได้ทุกเมื่อ',
+    'Các bài mở đầu này vẫn nằm trong Bản đồ bài, lúc nào muốn thì bạn quay lại.',
+  );
+
   // ---- the six lessons
   static const lessons = 6;
 

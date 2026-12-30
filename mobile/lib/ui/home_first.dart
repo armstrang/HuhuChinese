@@ -11,6 +11,7 @@ import '../app/first_steps.dart';
 import '../app/syllabus.dart';
 import '../i18n/l10.dart' show L10;
 import 'calm_kit.dart';
+import 'first_lesson.dart' show skipFirstLessons;
 import 'glass.dart';
 import 'huhu_cub.dart';
 import 'icons.dart';
@@ -94,6 +95,7 @@ class FirstHome extends StatelessWidget {
                   Steps([for (final (k, ok) in flags.indexed) ok ? 1.0 : (k == at ? .5 : 0.0)], height: 5),
                   const SizedBox(height: 14),
                   GoBtn(label: n == 0 ? c.begin : c.go, wide: true, onTap: () => launchSyllabusNextStep(context)),
+                  if (snap.inStage0) QuietLink(c.skipHome, onTap: () => skipFirstLessons(context)),
                 ],
               );
             },

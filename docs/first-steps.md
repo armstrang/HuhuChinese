@@ -11,6 +11,9 @@ uses the app sees the welcome or the small Home.
 2. **Six small lessons** (Stage 0, `lib/app/first_steps.dart` = the pages as data, `lib/ui/first_lesson.dart` = the
    screen): 1 greetings, 2 tones 1 and 4, 3 tones 2 and 3 and ní hǎo, 4 q/ch x/sh j/zh, 5 characters from pictures,
    6 first sentences.
+   **Nobody is kept in them** (Josh, 30 Dec 2026): "Lewati" stands in every lesson's head and under the button of the
+   small Home until Stage 0 is done (`skipFirstLessons`: one question, the goal if it is due, then Chapter 1). The
+   lessons stay on the Chapter Map.
 3. **The goal** (`lib/ui/first_goal.dart`): minutes a day and a reminder, asked once after the first finished lesson
    (`note['gq']`), can be skipped.
 4. **The small Home** (`lib/ui/home_first.dart`, `FirstSteps.small`): Huhu, the step, one button, "Lainnya" with

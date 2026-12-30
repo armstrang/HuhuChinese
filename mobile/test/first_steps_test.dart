@@ -254,6 +254,66 @@ void main() {
     await close(t);
   });
 
+  // Josh, 30 Dec 2026: "pelajaran pertamanya tidak bisa dilewati"
+  testWidgets('the small lessons can be skipped: from the first page, half-way, from Home and from the map', (t) async {
+    Native.androidTest = true;
+    await boot(t);
+    await open(t, _phone, 1, () {});
+    await steps(t, 30);
+    await tapText(t, app.first.never, 30);
+    final c = app.first;
+    // asked first; whoever stays finds the page as it was, and the page's own sound still brings its button
+    lesson(t).jump(4, 0);
+    await steps(t, 4);
+    await tapText(t, c.skip, 24);
+    await snap(t, 'skip-ask');
+    await tapText(t, c.leaveStay, 90);
+    expect(lesson(t).done, isTrue);
+    expect(SyllabusEngine.isStage0Skipped(app), isFalse);
+    // yes: the goal once, then the map at Chapter 1
+    lesson(t).jump(1, 2);
+    await steps(t, 30);
+    await tapText(t, c.skip, 24);
+    await tapText(t, c.toCh1, 30);
+    expect(find.byType(FirstGoalPage), findsOneWidget);
+    await tapText(t, c.later, 40);
+    expect(find.byType(FirstLessonPage), findsNothing);
+    expect(app.screen, 'syllabus');
+    expect(SyllabusEngine.activeSnapshot(app).inStage0, isFalse);
+    expect(SyllabusEngine.activeSnapshot(app).level, 1);
+    await snap(t, 'skip-map');
+    app.go('home');
+    await steps(t, 30);
+    expect(find.text(c.ch1), findsOneWidget);
+    expect(find.text(c.skipHome), findsNothing);
+    // they stay on the map, now without the way past them
+    openStage0Lesson(t.element(find.byType(FirstHome)), 0);
+    await steps(t, 50);
+    expect(find.text(c.skip), findsNothing);
+    lesson(t).jump(0, 0);
+    await t.binding.handlePopRoute();
+    await steps(t, 30);
+    await close(t);
+  });
+
+  testWidgets('skipped from Home: Home itself goes on to Chapter 1, the goal is not asked twice', (t) async {
+    await boot(t);
+    FirstSteps.never();
+    FirstSteps.goalAsked();
+    await open(t, _phone, 1, () {});
+    await steps(t, 30);
+    final c = app.first;
+    await tapText(t, c.skipHome, 24);
+    await tapText(t, c.leaveStay, 24);
+    expect(find.text(c.skipHome), findsOneWidget);
+    await tapText(t, c.skipHome, 24);
+    await tapText(t, c.toCh1, 30);
+    expect(find.byType(FirstGoalPage), findsNothing);
+    expect(find.text(c.ch1), findsOneWidget);
+    expect(find.text(c.skipHome), findsNothing);
+    await close(t);
+  });
+
   testWidgets('a wrong guess costs nothing: the sound again, another try', (t) async {
     await boot(t);
     app.store.set('xc_onb', 1);

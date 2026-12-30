@@ -20,7 +20,7 @@ import 'first_goal.dart';
 import 'glass.dart';
 import 'huhu_cub.dart';
 import 'icons.dart';
-import 'kit.dart' show GoBtn, GoodSeal, Paper;
+import 'kit.dart' show GoBtn, GoodSeal, Hit48, Paper;
 import 'lesson/motion_fx.dart';
 import 'live.dart' show LiveHead, askStop, lowRoom;
 import 'motion.dart';
@@ -40,6 +40,23 @@ void openStage0Lesson(BuildContext context, int index, {VoidCallback? onHsk1}) {
       builder: (_) => FirstLessonPage(index: index, onHsk1: onHsk1),
     ),
   );
+}
+
+/// past the small lessons to Chapter 1 (Josh, 30 Dec 2026: "tidak bisa dilewati"): asked once, the lessons stay on the map.
+/// Says whether it was skipped
+Future<bool> skipFirstLessons(BuildContext context, {VoidCallback? onYes}) async {
+  final c = app.first;
+  if (!await askStop(context, title: c.skipT, body: c.skipD, stay: c.leaveStay, go: c.toCh1)) return false;
+  if (!context.mounted) return false;
+  onYes?.call();
+  firstHush();
+  if (FirstSteps.goalDue) {
+    await openFirstGoal(context);
+    if (!context.mounted) return false;
+  }
+  SyllabusEngine.skipStage0(app);
+  app.changed();
+  return true;
 }
 
 class FirstLessonPage extends StatefulWidget {
@@ -273,6 +290,24 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                         i: i,
                         title: c.lesson(at).$1,
                         onClose: _leave,
+                        trailing: SyllabusEngine.isStage0Done(app)
+                            ? null
+                            : Padding(
+                                padding: const EdgeInsets.only(left: 6),
+                                child: Press(
+                                  onTap: _skip,
+                                  scale: .95,
+                                  label: c.skipHome,
+                                  // a paper of its own, like the ✕: beside the count bare words read "1/6 skipped"
+                                  child: Hit48(
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                      decoration: BoxDecoration(color: p.cardC, borderRadius: BorderRadius.circular(999)),
+                                      child: Text(c.skip, style: F.s(16, w: FontWeight.w700, c: p.fg, h: 1.25)),
+                                    ),
+                                  ),
+                                ),
+                              ),
                       ),
                     ),
                     Expanded(
@@ -958,9 +993,25 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       });
       return;
     }
-    Navigator.of(context).pop();
     Hx.seal();
+    _hsk1();
+  }
+
+  void _hsk1() {
+    Navigator.of(context).pop();
     widget.onHsk1 != null ? widget.onHsk1!() : app.go('syllabus');
+  }
+
+  Future<void> _skip() async {
+    // (the page goes on under the question: whoever stays finds it as it was)
+    final yes = await skipFirstLessons(
+      context,
+      onYes: () {
+        _auto?.cancel();
+        _token++;
+      },
+    );
+    if (yes && mounted) _hsk1();
   }
 
   Future<void> _stop() async {
