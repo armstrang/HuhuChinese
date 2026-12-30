@@ -18,7 +18,7 @@ import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.OnlineModelConfig
 import com.k2fsa.sherpa.onnx.OnlineRecognizer
 import com.k2fsa.sherpa.onnx.OnlineRecognizerConfig
-import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
+import com.k2fsa.sherpa.onnx.OnlineZipformer2CtcModelConfig
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -34,14 +34,17 @@ import kotlin.math.sqrt
 
 /**
  * Embedded offline Mandarin streaming ASR powered by sherpa-onnx
- * (`sherpa-onnx-streaming-zipformer-multi-zh-hans-int8-2023-12-13`, 14,000-hour multi-domain
- * Mandarin Zipformer2 int8, Apache-2.0).
+ * (`sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01`, a small Mandarin Zipformer2 CTC int8,
+ * 26 MB, Apache-2.0; until 30 Dec 2026 a 73 MB transducer).
+ *
+ * A CTC model takes no hotwords: `createStream` with any text ends the whole process
+ * (`SHERPA_ONNX_EXIT(-1)` in online-recognizer-impl.h), so it is only ever called without one.
  *
  * Supports:
  * 1. Real-time streaming microphone recognition with zero "ding" beep, zero restart gaps,
  *    and live `partial`/`rms` events matching [Listen].
  * 2. Offline recorded PCM file transcription for Bicara BCT on ALL Android 7+ (API 24+) devices,
- *    with DC-offset removal, soft gain normalization, silence padding, and dual hotword/raw decoding.
+ *    with DC-offset removal, soft gain normalization and silence padding.
  *
  * Where the model comes from is [AsrPack]'s job (the APK's own assets, or the Play asset pack). It is loaded
  * only when a speaking screen opens ([prepare]) or a session starts, never at app start.
@@ -50,7 +53,7 @@ import kotlin.math.sqrt
  * fix). Every user holds a use ([acquire] / [putBack]); [unloadRecognizer] (memory pressure) and [release]
  * (activity destroyed) never free the model while a session uses it: the last user frees it instead.
  *
- * v2.0.7: the model (well over 100 MB in memory) is also freed [IDLE_MS] after its last use, so it does not stay
+ * v2.0.7: the model is also freed [IDLE_MS] after its last use, so it does not stay
  * loaded while the learner is on cards or lists; the next speaking screen or microphone tap loads it again.
  */
 class NeuralAsr(
@@ -120,7 +123,6 @@ class NeuralAsr(
     fun startLive(
         limitMs: Long,
         conversation: Boolean,
-        hotwords: List<String> = emptyList(),
         onDone: (String?) -> Unit,
     ) {
         val prev = activeLive
@@ -129,7 +131,6 @@ class NeuralAsr(
         val session = LiveSession(sessionId, onDone)
         activeLive = session
         val clampedLimit = limitMs.coerceIn(3_000L, if (conversation) 30_000L else Listen.MAX_MS)
-        val formattedHotwords = formatHotwords(hotwords)
 
         Thread({
             try {
@@ -191,8 +192,7 @@ class NeuralAsr(
             }
 
             val stream = synchronized(recognizerLock) {
-                runCatching { rec.createStream(formattedHotwords) }.getOrNull()
-                    ?: runCatching { rec.createStream() }.getOrNull()
+                runCatching { rec.createStream() }.getOrNull()
             }
             if (stream == null) {
                 session.activeInput = null
@@ -331,11 +331,9 @@ class NeuralAsr(
     /** Transcribes a recorded 16 kHz mono 16-bit PCM file completely offline (Android 7+). */
     fun transcribePcmFile(
         pcmFile: File,
-        hotwords: List<String> = emptyList(),
         onDone: (String?) -> Unit,
     ) {
         val jobId = fileSeq.incrementAndGet()
-        val formattedHotwords = formatHotwords(hotwords)
         val queued = runCatching {
             fileExecutor.execute {
                 try {
@@ -355,31 +353,16 @@ class NeuralAsr(
                             return@execute
                         }
                         val paddedFloats = preprocessRecordedPcm(raw)
-                        val candidates = LinkedHashSet<String>(2)
-
-                        val primary = decodeFloats(rec, paddedFloats, formattedHotwords, jobId)
-                        if (primary == null) {
+                        val heard = decodeFloats(rec, paddedFloats, jobId)
+                        if (heard == null) {
                             main.post { onDone(null) }
                             return@execute
                         }
-                        if (primary.isNotEmpty()) candidates.add(primary)
-
-                        // Run a second un-biased pass when hotwords were supplied so Bicara BCT can offer
-                        // both transcripts if hotword biasing changed what the model heard.
-                        if (formattedHotwords.isNotEmpty() && !released && fileSeq.get() == jobId) {
-                            val rawPass = decodeFloats(rec, paddedFloats, "", jobId)
-                            if (rawPass == null) {
-                                main.post { onDone(null) }
-                                return@execute
-                            }
-                            if (rawPass.isNotEmpty()) candidates.add(rawPass)
-                        }
-
                         if (released || fileSeq.get() != jobId) {
                             main.post { onDone(null) }
                             return@execute
                         }
-                        val out = if (candidates.isEmpty()) "[]" else JSONArray(candidates.toList()).toString()
+                        val out = if (heard.isEmpty()) "[]" else JSONArray(listOf(heard)).toString()
                         main.post { onDone(out) }
                     } finally {
                         putBack()
@@ -443,14 +426,12 @@ class NeuralAsr(
     private fun decodeFloats(
         rec: OnlineRecognizer,
         paddedFloats: FloatArray,
-        hotwords: String,
         jobId: Int,
     ): String? {
         val pieces = mutableListOf<String>()
         synchronized(recognizerLock) {
             if (released || fileSeq.get() != jobId) return null
-            val stream = runCatching { rec.createStream(hotwords) }.getOrNull()
-                ?: rec.createStream()
+            val stream = rec.createStream()
             try {
                 var off = 0
                 val step = 3200 // 200 ms chunks
@@ -486,7 +467,7 @@ class NeuralAsr(
     }
 
     /**
-     * Frees the loaded model (~70–90 MB native RAM) when the app is backgrounded or under memory pressure.
+     * Frees the loaded model when the app is backgrounded or under memory pressure.
      * While a session or a recording job uses it, it is only marked: the last user frees it. The next
      * speaking session loads it again in about a second.
      */
@@ -576,17 +557,11 @@ class NeuralAsr(
         val config = OnlineRecognizerConfig(
             featConfig = FeatureConfig(sampleRate = RATE, featureDim = 80),
             modelConfig = OnlineModelConfig(
-                transducer = OnlineTransducerModelConfig(
-                    encoder = model.encoder,
-                    decoder = model.decoder,
-                    joiner = model.joiner,
-                ),
+                zipformer2Ctc = OnlineZipformer2CtcModelConfig(model = model.model),
                 tokens = model.tokens,
                 numThreads = threads,
                 debug = false,
                 provider = "cpu",
-                modelType = "", // auto-detect zipformer2 / zipformer from ONNX metadata
-                modelingUnit = "cjkchar",
             ),
             endpointConfig = EndpointConfig(
                 rule1 = EndpointRule(false, 2.8f, 0.0f),
@@ -594,37 +569,13 @@ class NeuralAsr(
                 rule3 = EndpointRule(false, 0.0f, 28.0f),
             ),
             enableEndpoint = true,
-            decodingMethod = "modified_beam_search",
-            maxActivePaths = 6,
-            hotwordsScore = 1.5f,
+            decodingMethod = "greedy_search",
         )
         OnlineRecognizer(assetManager = model.assets, config = config)
     } catch (_: Throwable) {
         loadFails++
         if (loadFails >= MAX_LOAD_FAILS) initFailed = true
         null
-    }
-
-    /**
-     * Formats Mandarin phrases for sherpa-onnx `cjkchar` hotword biasing:
-     * one CJK phrase per line with spaces between characters (e.g. `"合 同\n发 票"`), capped at 30 entries.
-     */
-    private fun formatHotwords(raw: List<String>): String {
-        if (raw.isEmpty()) return ""
-        val seen = LinkedHashSet<String>(32)
-        val buf = StringBuilder()
-        for (item in raw) {
-            if (seen.size >= MAX_HOTWORDS) break
-            buf.setLength(0)
-            for (ch in item) {
-                if (ch in '\u4E00'..'\u9FFF') buf.append(ch)
-            }
-            if (buf.length in 2..10) {
-                val spaced = buf.toString().toCharArray().joinToString(" ")
-                seen.add(spaced)
-            }
-        }
-        return seen.joinToString("\n")
     }
 
     @SuppressLint("MissingPermission")
@@ -672,7 +623,6 @@ class NeuralAsr(
         private const val LEAD_SILENCE_SAMPLES = 4000 // 250 ms
         private const val TAIL_SILENCE_SAMPLES = 8000 // 500 ms
         private const val DC_BLOCK_R = 0.995f
-        private const val MAX_HOTWORDS = 30
         /** how long the model stays loaded after its last use (v2.0.7) */
         private const val IDLE_MS = 90_000L
         /** failed model loads in one run of the app before the app's own recognizer is given up until a restart */

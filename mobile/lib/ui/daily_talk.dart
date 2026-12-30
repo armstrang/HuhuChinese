@@ -316,7 +316,6 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
       if (!mounted || _runSeq != seq) return;
       final heard = await Native.I.talkAudioSend(
         recordedMs: _recordedMs,
-        hotwords: _session?.currentHotwords() ?? const [],
       );
       if (!mounted || _runSeq != seq) return;
       setState(() {
@@ -348,7 +347,6 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
     final heard = await app.listenRaw(
       limitMs: 30000,
       conversation: true,
-      hotwords: _session?.currentHotwords() ?? const [],
       onEvent: (ev) {
         if (!mounted || _runSeq != seq || ev['t'] != 'partial') return;
         setState(() => _live = '${ev['v']}');

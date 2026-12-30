@@ -29,6 +29,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Characters with two readings are said the way their pinyin says: 长 is *cháng* or *zhǎng*, not a guess.
 - The example sentences of the word list are yours to read: tap the microphone and the app tells you how it went.
 - On Google Play one thing is still a download of its own: the speech scoring. A small button under Settings on Home shows it with its size. Get it, watch the progress or cancel. The button goes away once you have it.
+- That download is about a third of its old size: 26 MB instead of 73. Single words are heard as well as before, long sentences with a few more slips.
 - Mobile data is not spent without asking. The app tells you the size first, and you can wait for Wi-Fi instead. The speech scoring used to come over mobile data by itself; now it does so only when your phone has no speech recognizer of its own.
 
 ### Lessons and the Chapter Map

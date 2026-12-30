@@ -963,9 +963,11 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   release build; in CI check the `"Build signed APK"` step of `.github/workflows/build-apk.yml` or `build.txt` on branch
   `ci-out/main` (pushed by `.github/workflows/flutter.yml`).
 - **Offline speech recognition (`mobile/tool/fetch_sherpa.py`, `AsrPack.kt`, `NeuralAsr.kt`, since v2.0.6):** downloads
-  `sherpa-onnx-2.0.3.aar` (~50 MB) and `sherpa-onnx-streaming-zipformer-multi-zh-hans-int8-2023-12-13` (14,000-hour
-  multi-domain Mandarin Zipformer2 int8, 72.8 MB raw — Apache-2.0; notices in `mobile/assets/legal/licenses.txt`).
-  `fetch_sherpa.py` writes the four model files (encoder, decoder, joiner, `tokens.txt`) as plain files into
+  `sherpa-onnx-2.0.3.aar` (~50 MB) and `sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01` (26 MB,
+  Apache-2.0; notices in `mobile/assets/legal/licenses.txt`; Josh, 30 Dec 2026: the smaller one instead of the 73 MB
+  transducer. On people's recordings: syllables with tones wrong 5.8 % of a sentence instead of 3.2 %, words the same).
+  **It takes no hotwords: `createStream` with any text ends the whole app** (`EXIT(-1)`), so nothing hands it words any more.
+  `fetch_sherpa.py` writes its two files (`model.int8.onnx`, `tokens.txt`) as plain files into
   `mobile/android/asr_pack/src/main/assets/sherpa/asr/` (gitignored, never committed; cached in CI with
   `actions/cache` keyed on `hashFiles('mobile/tool/fetch_sherpa.py')`). No `.tar.xz`, no unpacking on the phone, no
   `org.tukaani:xz`. That one folder is used two ways:
@@ -993,7 +995,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     runs under the lock. `unloadRecognizer` (`onTrimMemory`) and `release` (`onDestroy`) never free it while a use is
     held (they mark `freeWhenIdle`; the last user frees it) and never take the lock on the main thread. A load
     failure sets `initFailed` for the run (then Android `Listen`).
-  `modelType = ""` auto-detects `zipformer2`. The pre-v2.0.6 arm64-v8a APK was **114 MiB (119.2 MB)** with the xz pack;
+  The pre-v2.0.6 arm64-v8a APK was **114 MiB (119.2 MB)** with the xz pack;
   sizes since v2.0.6 have not been measured (the v2.0.7 notes estimate the sideload APK about 30 MB smaller; record real sizes from the CI summary `apk_size` and Play Console when known). `flutter.yml` keeps the APK out of `ci-out/<branch>` (GitHub 100 MB
   git file limit) and publishes it as a GitHub Release asset (`XueCiMandarin-alpha.apk`) on `main`.
 - **Chapter dialogue voices (v2.0.6 "Bab Hidup", `mobile/tool/make_voice.py`, `VoicePack.kt`, `lib/app/voice_pack.dart`):**
@@ -1059,8 +1061,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `x86_64`) into `ndk.abiFilters`, `build.gradle.kts` also enforces `packaging.jniLibs.excludes` for every ABI outside
   `targetAbis` and excludes unused `libsherpa-onnx-c-api.so` and `libsherpa-onnx-cxx-api.so` (`libsherpa-onnx-jni.so`
   only needs `libonnxruntime.so` + Android system libs, verified by `readelf -d` in `flutter.yml`).
-- **Speech recognition order (`MainActivity.kt`):** the bundled offline `NeuralAsr` first (with DC-blocking, soft gain normalization, silence
-  padding, and dual hotword/raw decoding for Bicara BCT), Android `Listen` (`SpeechRecognizer`) only if needed.
+- **Speech recognition order (`MainActivity.kt`):** the bundled offline `NeuralAsr` first (with DC-blocking, soft gain normalization and silence
+  padding), Android `Listen` (`SpeechRecognizer`) only if needed.
 
 ## CI
 

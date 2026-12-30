@@ -27,12 +27,10 @@ import java.io.File
  * [cleanOldCopy] deletes it.
  */
 class AsrPack(context: Context) {
-    /** The model's four files and how to open them (assets: through [assets]; otherwise plain file paths). */
+    /** The model's two files and how to open them (assets: through [assets]; otherwise plain file paths). */
     class Model(
         val assets: AssetManager?,
-        val encoder: String,
-        val decoder: String,
-        val joiner: String,
+        val model: String,
         val tokens: String,
     )
 
@@ -46,7 +44,7 @@ class AsrPack(context: Context) {
     /** The model inside the APK's own assets (the APK shared outside Play, and debug builds). */
     private val inAssets: Model? by lazy {
         val names = runCatching { appCtx.assets.list(DIR)?.toList() }.getOrNull().orEmpty()
-        resolve(names, "$DIR/")?.let { Model(appCtx.assets, it[0], it[1], it[2], it[3]) }
+        resolve(names, "$DIR/")?.let { Model(appCtx.assets, it[0], it[1]) }
     }
 
     /** null until asked; then whether Play can deliver the pack to this install */
@@ -63,7 +61,7 @@ class AsrPack(context: Context) {
         val dir = File(base, DIR)
         val names = dir.listFiles()?.filter { it.isFile && it.length() > 0L }?.map { it.name }.orEmpty()
         val f = resolve(names, dir.absolutePath + File.separator) ?: return null
-        return Model(null, f[0], f[1], f[2], f[3])
+        return Model(null, f[0], f[1])
     }
 
     /** Whether the model can be had: here already, or a Play download away. Answers on the main thread. */
@@ -181,15 +179,11 @@ class AsrPack(context: Context) {
         const val PACK = "asr_pack"
         private const val DIR = "sherpa/asr"
 
-        /** encoder, decoder, joiner, tokens (int8 preferred) as [prefix]+name, or null when one is missing */
+        /** the model and its tokens as [prefix]+name, or null when one is missing */
         fun resolve(names: List<String>, prefix: String): List<String>? {
-            fun pick(role: String) = names.firstOrNull { it.startsWith(role) && it.endsWith(".int8.onnx") }
-                ?: names.firstOrNull { it.startsWith(role) && it.endsWith(".onnx") }
-            val enc = pick("encoder") ?: return null
-            val dec = pick("decoder") ?: return null
-            val join = pick("joiner") ?: return null
+            val model = names.firstOrNull { it.startsWith("model") && it.endsWith(".onnx") } ?: return null
             val tok = names.firstOrNull { it == "tokens.txt" } ?: return null
-            return listOf(enc, dec, join, tok).map { prefix + it }
+            return listOf(model, tok).map { prefix + it }
         }
 
         /** Deletes the model copy that builds before v2.0.6 unpacked (and the retired TTS pack). Off the main thread. */

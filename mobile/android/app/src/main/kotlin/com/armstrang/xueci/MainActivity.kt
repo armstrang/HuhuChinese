@@ -62,7 +62,6 @@ class MainActivity : FlutterActivity() {
     private val pendingBackups = BackupInbox()
     private var listenLimit = Listen.LIMIT_MS
     private var listenConversation = false
-    private var listenHotwords: List<String> = emptyList()
 
     private val backupFileL = lazy { BackupFile(this) }
     private val backupFile: BackupFile by backupFileL
@@ -190,7 +189,7 @@ class MainActivity : FlutterActivity() {
             if (answered.compareAndSet(false, true)) done(ans)
         }
         if (neuralAsr.isBundled()) {
-            neuralAsr.startLive(listenLimit, listenConversation, listenHotwords) { ans ->
+            neuralAsr.startLive(listenLimit, listenConversation) { ans ->
                 if (ans == "!") {
                     main.post {
                         if (gen != listenGen || isDestroyed) {
@@ -488,7 +487,6 @@ class MainActivity : FlutterActivity() {
                     val args = call.arguments as? Map<*, *>
                     listenLimit = ((args?.get("limitMs") ?: call.arguments) as? Number)?.toLong() ?: Listen.LIMIT_MS
                     listenConversation = args?.get("conversation") == true
-                    listenHotwords = (args?.get("hotwords") as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
                     // Stop any active playback, BCT recording, or competing recognizer before opening the microphone.
                     if (voiceUsed) voicePack.stop()
                     if (ownUsed) ownVoice.stop()
@@ -574,9 +572,7 @@ class MainActivity : FlutterActivity() {
                 "talkAudioClear" -> { clearTalkAudio(); result.success(null) }
                 "talkAudioSend" -> {
                     talkRecording.pause()
-                    val args = call.arguments as? Map<*, *>
-                    val recMs = ((args?.get("recordedMs") ?: call.arguments) as? Number)?.toLong() ?: 30_000L
-                    val hotwords = (args?.get("hotwords") as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
+                    val recMs = (call.arguments as? Number)?.toLong() ?: 30_000L
                     talkRecording.rawAsync { audio ->
                         if (isDestroyed) {
                             audio?.delete()
@@ -585,7 +581,7 @@ class MainActivity : FlutterActivity() {
                         if (audio == null) {
                             main.post { result.success(null) }
                         } else if (neuralAsr.isBundled()) {
-                            neuralAsr.transcribePcmFile(audio, hotwords) { ans ->
+                            neuralAsr.transcribePcmFile(audio) { ans ->
                                 main.post { result.success(ans) }
                             }
                         } else {

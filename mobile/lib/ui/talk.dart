@@ -358,62 +358,13 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
     });
   }
 
-  static const _bctHotwords = [
-    '合同',
-    '发票',
-    '退款',
-    '换货',
-    '道歉',
-    '抱歉',
-    '送到',
-    '现货',
-    '批发价',
-    '取货',
-    '报价',
-    '交货',
-    '样品',
-    '折扣',
-    '付款',
-    '发货',
-    '退货',
-    '复检',
-    '账期',
-    '核实',
-    '订单',
-    '质量',
-    '合作',
-    '价格',
-    '数量',
-    '安排',
-    '确认',
-    '完工',
-    '没问题',
-    '不好意思',
-  ];
-
-  static final _cjkTermRe = RegExp(r'[\u4E00-\u9FFF]{2,6}');
-
-  List<String> _talkHotwords() {
-    final out = <String>[];
-    if (_hint.isNotEmpty) {
-      for (final m in _cjkTermRe.allMatches(_hint)) {
-        final w = m[0]!;
-        if (!out.contains(w)) out.add(w);
-      }
-    }
-    for (final w in _bctHotwords) {
-      if (!out.contains(w)) out.add(w);
-    }
-    return out;
-  }
-
   Future<void> _transcribeRecording() async {
     final session = _session;
     setState(() => _sending = true);
     try {
       await app.speechReadyWithin(); // the model may still be downloading or loading: bounded
       if (!mounted || session != _session) return;
-      final heard = await Native.I.talkAudioSend(recordedMs: _recordedMs, hotwords: _talkHotwords());
+      final heard = await Native.I.talkAudioSend(recordedMs: _recordedMs);
       if (!mounted || session != _session) return;
       setState(() {
         _sending = false;
@@ -489,7 +440,6 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
                 onEvent: onEvent,
                 limitMs: limitMs,
                 conversation: true,
-                hotwords: _talkHotwords(),
               ))(onEvent: onEvent, limitMs: _answerLimit.inMilliseconds);
     } catch (_) {
       if (mounted && session == _session) {

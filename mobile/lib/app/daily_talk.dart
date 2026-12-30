@@ -270,7 +270,6 @@ class DailySession {
   bool over = false;
 
   static final _cjkRe = RegExp(r'[\u4E00-\u9FFF]');
-  static final _cjkTermRe = RegExp(r'[\u4E00-\u9FFF]{2,6}');
   static final _placeholderRe = RegExp(r'\{(\w+)\}');
   static final _politeRe = RegExp(r'请|您|谢谢|不好意思|麻烦|抱歉|感谢|你好|您好|辛苦|客气|荣幸');
   static final _questionRe = RegExp(r'吗|呢|什么|多少|几|怎么|哪|能否|可以.*吗|请问');
@@ -324,29 +323,6 @@ class DailySession {
   DailyTurn? get currentTurn => !over && turnIndex < scenario.turns.length ? scenario.turns[turnIndex] : null;
 
   String get currentHint => currentTurn?.hintIn(lang) ?? '';
-
-  /// Extracts relevant Mandarin vocabulary hotwords for the current turn (including active variant terms) for offline ASR.
-  List<String> currentHotwords() {
-    final t = currentTurn;
-    if (t == null) return const [];
-    final out = <String>[];
-    void addFrom(String s) {
-      for (final m in _cjkTermRe.allMatches(s)) {
-        final w = m[0]!;
-        if (!out.contains(w) && out.length < 28) out.add(w);
-      }
-    }
-    for (final k in t.keywords) {
-      if (!out.contains(k)) out.add(k);
-    }
-    for (final v in variant.values) {
-      addFrom(v.zh);
-    }
-    addFrom(t.hintIn('id'));
-    addFrom(t.pattern);
-    addFrom(fillZh(t.sampleZh));
-    return out;
-  }
 
   /// Evaluates a spoken reply locally on-device across Relevance, Fluency, Politeness, and Target Keywords.
   static DailyTurnEval evaluateTurn(

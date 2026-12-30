@@ -6,7 +6,7 @@ Usage:
 
 Outputs (gitignored):
 - mobile/android/app/libs/sherpa-onnx.aar
-- mobile/android/asr_pack/src/main/assets/sherpa/asr/ (encoder, decoder, joiner, tokens.txt: plain files)
+- mobile/android/asr_pack/src/main/assets/sherpa/asr/ (model.int8.onnx, tokens.txt: plain files)
 
 The model folder is used two ways (mobile/android/app/build.gradle.kts):
 - Play bundle (XC_PLAY=1): it is the on-demand asset pack `asr_pack`. Play downloads it the first time a
@@ -30,20 +30,18 @@ SHERPA_VERSION = "2.0.3"
 AAR_URL = f"https://github.com/k2-fsa/sherpa-onnx/releases/download/v{SHERPA_VERSION}/sherpa-onnx-{SHERPA_VERSION}.aar"
 ASR_URL = (
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/"
-    "sherpa-onnx-streaming-zipformer-multi-zh-hans-int8-2023-12-13.tar.bz2"
+    "sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01.tar.bz2"
 )
 
 # SHA-256 of the pinned downloads and of the model files taken out of the archive (v2.0.8, audit finding 7). They
-# were computed on 12 Dec 2026 from the files the URLs above served then. A download, or a file restored from the
+# were computed on 12 Dec 2026 (the model's on 30 Dec 2026, when it became the 26 MB one) from the files the URLs above served then. A download, or a file restored from the
 # CI cache, that does not match stops the build: a release replaced at its source would otherwise go into the APK
 # unnoticed. When SHERPA_VERSION or ASR_URL changes on purpose, put the new hashes here.
 AAR_SHA256 = "4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50"
-ASR_ARCHIVE_SHA256 = "1a6a02447bc3e7904ff285e40446ca8f368a951f0c64ae435d389a3592faaea1"
+ASR_ARCHIVE_SHA256 = "b3b309f7ce4a737195fcc6963ea19b0653a7d3401580af5ae0d3e284cbb71f0b"
 ASR_FILE_SHA256 = {
-    "encoder-epoch-20-avg-1-chunk-16-left-128.int8.onnx": "d6380c74c75aaf37a739061a9197440fc5ca3f73ee339e588268eff2e9d3bf84",
-    "decoder-epoch-20-avg-1-chunk-16-left-128.onnx": "93f0df50c2834fe225bbabd664d59fc2488b15736fbc6acaabddec3188dea9b4",
-    "joiner-epoch-20-avg-1-chunk-16-left-128.int8.onnx": "7fa442b8b35b1ab217dbceadb57a7da5388ee445c6c722eab576a57071e0dcea",
-    "tokens.txt": "6722bd1585f46f84456b29c3550a343a3cc375b971645773c02ed8e0b4e2405c",
+    "model.int8.onnx": "68c9c943840f7d9cf3e8a4970ba50f404feb5277f611fa82b7e72267786fa84a",
+    "tokens.txt": "6fed8c6c248516f38e7faa19404b57413e8ce259f1cbc1fa4aebc86eac32fdfd",
 }
 
 MOBILE = Path(__file__).resolve().parent.parent
@@ -52,7 +50,7 @@ AAR_PATH = LIBS_DIR / "sherpa-onnx.aar"
 # where builds before v2.0.6 put the model (a .tar.xz the app unpacked on the phone): cleaned up below
 OLD_ASSETS_SHERPA = MOBILE / "android" / "app" / "src" / "main" / "assets" / "sherpa"
 ASR_DIR = MOBILE / "android" / "asr_pack" / "src" / "main" / "assets" / "sherpa" / "asr"
-ROLES = ("encoder", "decoder", "joiner", "tokens")
+NAMES = {"model": "model.int8.onnx", "tokens": "tokens.txt"}
 
 
 def download(url: str, dest: Path, retries: int = 3) -> None:
@@ -94,41 +92,22 @@ def check_hash(path: Path, expected: str) -> None:
 
 
 def check_all() -> None:
-    """The AAR and the four model files must be exactly the pinned ones (also when they came from a cache)."""
+    """The AAR and the two model files must be exactly the pinned ones (also when they came from a cache)."""
     check_hash(AAR_PATH, AAR_SHA256)
     files = model_files()
-    for role in ROLES:
-        p = files[role]
-        expected = ASR_FILE_SHA256.get(p.name)
-        if expected is None:
-            raise RuntimeError(f"Unexpected model file {p.name}: no pinned SHA-256 for it.")
-        check_hash(p, expected)
+    for p in files.values():
+        check_hash(p, ASR_FILE_SHA256[p.name])
 
 
 def stage_asr(archive: Path, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    candidates: dict[str, tuple[str, tarfile.TarInfo]] = {}
     with tarfile.open(archive, "r:bz2") as tf:
-        for member in tf.getmembers():
-            if not member.isfile():
-                continue
-            name = Path(member.name).name
-            if name == "tokens.txt":
-                candidates["tokens"] = (name, member)
-            else:
-                for role in ("encoder", "decoder", "joiner"):
-                    if name.startswith(role) and name.endswith(".onnx"):
-                        prev = candidates.get(role)
-                        if prev is None or (name.endswith(".int8.onnx") and not prev[0].endswith(".int8.onnx")):
-                            candidates[role] = (name, member)
-        missing = [k for k in ("encoder", "decoder", "joiner", "tokens") if k not in candidates]
+        members = {Path(m.name).name: m for m in tf.getmembers() if m.isfile()}
+        missing = [n for n in NAMES.values() if n not in members]
         if missing:
             raise RuntimeError(f"Missing required ASR files in archive: {missing}")
-        for _, (name, member) in candidates.items():
-            src = tf.extractfile(member)
-            if src is None:
-                continue
-            with open(out_dir / name, "wb") as dst:
+        for name in NAMES.values():
+            with tf.extractfile(members[name]) as src, open(out_dir / name, "wb") as dst:
                 shutil.copyfileobj(src, dst)
 
 
@@ -139,22 +118,8 @@ def cleanup_legacy_assets() -> None:
 
 
 def model_files() -> dict[str, Path]:
-    """The four model files in ASR_DIR by role (int8 preferred), or fewer when some are missing."""
-    found: dict[str, Path] = {}
-    if not ASR_DIR.is_dir():
-        return found
-    for p in sorted(ASR_DIR.iterdir()):
-        if not p.is_file() or p.stat().st_size == 0:
-            continue
-        if p.name == "tokens.txt":
-            found["tokens"] = p
-            continue
-        for role in ROLES[:3]:
-            if p.name.startswith(role) and p.name.endswith(".onnx"):
-                prev = found.get(role)
-                if prev is None or (p.name.endswith(".int8.onnx") and not prev.name.endswith(".int8.onnx")):
-                    found[role] = p
-    return found
+    """The model files that are in ASR_DIR, by role."""
+    return {r: ASR_DIR / n for r, n in NAMES.items() if (ASR_DIR / n).is_file() and (ASR_DIR / n).stat().st_size > 0}
 
 
 def is_ready() -> bool:
@@ -162,8 +127,8 @@ def is_ready() -> bool:
     return (
         AAR_PATH.is_file()
         and AAR_PATH.stat().st_size > 100_000
-        and all(k in files for k in ROLES)
-        and files["encoder"].stat().st_size > 1_000_000
+        and all(k in files for k in NAMES)
+        and files["model"].stat().st_size > 1_000_000
         and not OLD_ASSETS_SHERPA.exists()
     )
 
@@ -198,8 +163,8 @@ def main() -> int:
                 AAR_PATH.unlink(missing_ok=True)
                 raise
 
-        if args.force or not all(k in model_files() for k in ROLES):
-            asr_arc = tmp / "sherpa-onnx-streaming-zipformer-multi-zh-hans-int8.tar.bz2"
+        if args.force or not all(k in model_files() for k in NAMES):
+            asr_arc = tmp / "asr.tar.bz2"
             download(ASR_URL, asr_arc)
             check_hash(asr_arc, ASR_ARCHIVE_SHA256)
             stage = tmp / "asr_stage"

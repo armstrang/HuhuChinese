@@ -29,7 +29,7 @@ Offline speech recognition
   - sherpa-onnx Android runtime, Copyright 2022-2026 Xiaomi Corporation / k2-fsa
     https://github.com/k2-fsa/sherpa-onnx
     Licensed under the Apache License, Version 2.0.
-  - sherpa-onnx-streaming-zipformer-multi-zh-hans-int8-2023-12-13
+  - sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01
     Licensed under the Apache License, Version 2.0.
   - ONNX Runtime, Copyright (c) Microsoft Corporation (inside sherpa-onnx)
     https://github.com/microsoft/onnxruntime

@@ -9,6 +9,10 @@
 A line is spoken in a batch with others of its length (one by one is ten times slower on a processor), read back by the recogniser and kept when every
 syllable and its tone are heard as written; else another take with another seed, up to --takes, and the best one stays. <out>/masters/<clip>.flac = the
 take as it was made, <out>/<clip>.<ext> = as the app plays it (the same name, container and bitrate as before), <out>/index.json = what was heard.
+
+`talk` is run twice into the same folder: with the Base model for the cast and three strangers, who speak like their recording in
+content/story/cast/<who>.flac (made with the VoiceDesign model; Josh chose the cast's seven on 30 Dec 2026: never make them again, or every line
+changes its voice), and with the CustomVoice model for the strangers who have one of Qwen's own voices.
 Needs qwen-tts, torch, sherpa-onnx, soundfile, pypinyin and ffmpeg.
 """
 import argparse
@@ -25,7 +29,11 @@ import make_fix_voice as fix  # noqa: E402
 import make_voice as mv  # noqa: E402
 
 WORD_SPEAKER = 'Serena'
+# the strangers' voices, one a role (as in make_voice): never Dylan or Eric, who speak the Beijing and the Sichuan dialect
+ROLE_SPEAKER = {'m': ['Uncle_Fu', 'orang-m1', 'orang-m2'], 'f': ['Serena', 'Vivian', 'orang-f1']}
+CAST_DIR = os.path.join(fix.ROOT, 'content', 'story', 'cast')
 FRAMES = 12.5  # audio frames a second
+ROOM = 900      # characters spoken at once, the longest line times the lines: what 16 GB hold
 
 
 def jobs(kind):
@@ -34,7 +42,23 @@ def jobs(kind):
         rows = fix.tsv(os.path.join(fix.ROOT, 'content/speak/words.tsv'))
         return [{'clip': r['clip'], 'zh': r['zh'], 'who': WORD_SPEAKER, 'read': r['read'], 'code': fix.CODE['wd']}
                 for r in rows if r['src'][0] == 'k' and r['from'] in '123456']
+    if kind == 'talk':
+        return [{'clip': n, 'zh': t, 'who': speaker(w), 'read': '', 'code': ('webm', 20, mv.OPUS_KBPS)}
+                for n, t, w in mv.clips(mv.load_talks(), mv.read_map())]
     raise SystemExit(f'{kind}: its voices are not chosen yet')
+
+
+def speaker(who):
+    m = mv.ROLE.match(who)
+    if not m:
+        return who
+    pool = ROLE_SPEAKER[m.group(2)]
+    return pool[sum(map(ord, m.group(1))) % len(pool)]
+
+
+def references():
+    """{who: (recording, what it says)} of the voices that are ours"""
+    return {r['who']: (os.path.join(CAST_DIR, r['who'] + '.flac'), r['zh']) for r in fix.tsv(os.path.join(CAST_DIR, 'cast.tsv'))}
 
 
 def tones(zh):
@@ -44,9 +68,10 @@ def tones(zh):
 
 def faults(job, heard):
     """how far what was heard is from what is written: whole syllables first, then tones"""
-    if mv.hanzi(heard) == mv.hanzi(job['zh']):
+    said = mv.spoken(job['zh'])
+    if mv.hanzi(heard) == mv.hanzi(said):
         return 0.0
-    want = job['read'].split() if job['read'] else tones(job['zh'])
+    want = job['read'].split() if job['read'] else tones(said)
     got = tones(heard)
     # 哪儿 is one syllable: the recogniser writes it with or without 儿
     if len(want) > 1 and job['zh'].endswith('儿'):
@@ -54,7 +79,7 @@ def faults(job, heard):
     # a neutral tone is heard as any tone
     if len(want) == len(got):
         got = [g if w[-1] != '5' else g[:-1] + '5' for w, g in zip(want, got)]
-    return mv.ser(job['zh'], heard) + .5 * mv.cer_list(want, got)
+    return mv.ser(said, heard) + .5 * mv.cer_list(want, got)
 
 
 def pace(x, sr, n):
@@ -122,7 +147,7 @@ def main():
     # read as it is stored, then made full precision: bfloat16 is four times slower on this processor, int8 is noise
     model = Qwen3TTSModel.from_pretrained(args.model, device_map='cpu', dtype=torch.bfloat16, attn_implementation='sdpa')
     libc = ctypes.CDLL('libc.so.6')  # what is freed goes back to the system, or the model stands in memory twice
-    for part in (model.model.talker, model.model.speech_tokenizer.model):
+    for part in [model.model.talker, model.model.speech_tokenizer.model] + ([model.model.speaker_encoder] if model.model.tts_model_type == 'base' else []):
         for m in part.modules():
             for p in [*m.parameters(recurse=False), *m.buffers(recurse=False)]:
                 if p.is_floating_point():
@@ -139,6 +164,21 @@ def main():
         return out, rate
     model.model.speech_tokenizer.decode = few
 
+    refs = references()
+    if args.kind == 'talk':  # the lines this model has the voice for
+        clone = model.model.tts_model_type == 'base'
+        todo = [j for j in todo if (j['who'] in refs) == clone]
+        # the voice alone, not the recording before every line: that wants more memory than 16 GB and five times as long
+        prompts = {w: model.create_voice_clone_prompt(ref_audio=p, ref_text=t, x_vector_only_mode=True)[0] for w, (p, t) in refs.items()} if clone else {}
+
+    def voiced(part, longest):
+        text = [mv.spoken(j['zh']) for j in part]
+        text = [t if t[-1] in '。！？' else t + '。' for t in text]
+        kw = dict(text=text, language=['Chinese'] * len(part), max_new_tokens=int(FRAMES * (2 + (.45 if args.kind == 'word' else .29) * longest)))
+        if part[0]['who'] in refs:
+            return model.generate_voice_clone(voice_clone_prompt=[prompts[j['who']] for j in part], **kw)
+        return model.generate_custom_voice(speaker=[j['who'] for j in part], **kw)
+
     def used():
         return int(open('/proc/self/status').read().split('VmRSS:')[1].split()[0]) / 1e6
     print(f'model ready, {used():.1f} GB', flush=True)
@@ -151,13 +191,15 @@ def main():
         left = [j for j in todo if (r := of(j)) is None or (r['faults'] > 0 and r['tries'] <= take)]
         left.sort(key=lambda j: len(j['zh']))
         print(f'take {take + 1}: {len(left)} of {len(todo)}', flush=True)
-        for k in range(0, len(left), args.batch):
-            part, t = left[k:k + args.batch], time.time()
+        k = 0
+        while k < len(left):
+            n = args.batch
+            while n > 8 and n * len(left[min(k + n, len(left)) - 1]['zh']) > ROOM:
+                n -= 1
+            part, t = left[k:k + n], time.time()
             torch.manual_seed(1000 * take + k + (500 if args.pace else 0))
             longest = max(len(j['zh']) for j in part)
-            wavs, sr = model.generate_custom_voice(
-                text=[j['zh'] if j['zh'][-1] in '。！？' else j['zh'] + '。' for j in part], language=['Chinese'] * len(part),
-                speaker=[j['who'] for j in part], max_new_tokens=int(FRAMES * (2 + .45 * longest)))
+            wavs, sr = voiced(part, longest)
             for j, x in zip(part, wavs):
                 path = os.path.join(args.out, f"{j['clip']}.{j['code'][0]}")
                 encode(x, sr, path + '.new', j['code'])
@@ -176,6 +218,7 @@ def main():
             libc.malloc_trim(0)
             ok = sum(1 for j in todo if (r := of(j)) and r['faults'] == 0)
             print(f'  {k + len(part)}/{len(left)}: {sum(map(len, wavs)) / sr:.0f} s of sound in {time.time() - t:.0f} s; right {ok}, {used():.1f} GB', flush=True)
+            k += n
     bad = [index[j['clip']] for j in todo if index[j['clip']]['faults'] > 0]
     print(f'{len(todo) - len(bad)} right, {len(bad)} not:', ' '.join(f"{r['text']}→{r['heard']}" for r in bad))
 

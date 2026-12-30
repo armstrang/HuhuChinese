@@ -64,7 +64,6 @@ void main() {
             expect(ses.messages.first.py, isEmpty, reason: '${sc.id} HSK $lv must hide pinyin');
           }
           for (final turn in sc.turns) {
-            expect(ses.currentHotwords(), isNotEmpty, reason: '${sc.id} hotwords empty');
             for (final lang in const ['en', 'th', 'vi']) {
               expect(turn.trIn(lang), isNot(equals(turn.trIn('id'))), reason: '${sc.id} turn tr $lang leaked ID');
               expect(turn.hintIn(lang), isNot(equals(turn.hintIn('id'))), reason: '${sc.id} turn hint $lang leaked ID');

@@ -100,7 +100,7 @@ abstract class _AppCore extends ChangeNotifier {
   CharSounds get sounds;
   bool canSpeak();
   void stopSpeaking();
-  Future<List<String>?> listenRaw({void Function(Map ev)? onEvent, int limitMs = 15000, List<String> hotwords = const []});
+  Future<List<String>?> listenRaw({void Function(Map ev)? onEvent, int limitMs = 15000});
   Future<BctBank?> ensureBct();
   void saveSpk();
   void noteDriveDirty();
@@ -635,9 +635,8 @@ abstract class _AppCore extends ChangeNotifier {
 
   /// listens once inside the app and marks [target]; [onEvent] gets the loudness and what was heard so far.
   /// Falls back to the phone's recognizer window when the phone can't listen inside apps. null when stopped/cancelled.
-  Future<SpeakResult?> hear(String target, {void Function(Map ev)? onEvent, int limitMs = 15000, List<String> hotwords = const []}) async {
-    final hw = hotwords.isNotEmpty ? hotwords : [target];
-    final h = await listenRaw(onEvent: onEvent, limitMs: limitMs, hotwords: hw);
+  Future<SpeakResult?> hear(String target, {void Function(Map ev)? onEvent, int limitMs = 15000}) async {
+    final h = await listenRaw(onEvent: onEvent, limitMs: limitMs);
     if (h == null) return null;
     return scoreSpeech(target, h, spk, sounds);
   }

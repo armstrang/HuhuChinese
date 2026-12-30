@@ -154,7 +154,6 @@ mixin _AppSpeech on _AppCore {
     void Function(Map ev)? onEvent,
     int limitMs = 15000,
     bool conversation = false,
-    List<String> hotwords = const [],
   }) async {
     activeTts.value = null;
     listenBroke = false;
@@ -174,7 +173,7 @@ mixin _AppSpeech on _AppCore {
     Native.I.listenEv = onEvent;
     List<String>? h;
     try {
-      h = await Native.I.listenIn(limitMs: limitMs, conversation: conversation, hotwords: hotwords);
+      h = await Native.I.listenIn(limitMs: limitMs, conversation: conversation);
     } finally {
       if (Native.I.listenEv == onEvent) Native.I.listenEv = null;
     }
