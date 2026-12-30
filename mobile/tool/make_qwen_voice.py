@@ -93,7 +93,7 @@ def pieces(zh):
 
 def plain(s):
     """what sounds alike and is written in two ways: 点儿 is one syllable, 说得 and 说的"""
-    return re.sub(r'(?<=[点会哪这那事玩边块])儿', '', s).replace('得', '的')
+    return re.sub(r'(?<![女幼婴少孤])儿(?![子童女科歌])', '', s).replace('得', '的')
 
 
 def faults(job, heard):
