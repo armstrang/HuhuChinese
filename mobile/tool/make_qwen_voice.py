@@ -19,6 +19,7 @@ import argparse
 import ctypes
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -82,11 +83,30 @@ def faults(job, heard):
     return mv.ser(said, heard) + .5 * mv.cer_list(want, got)
 
 
-def pace(x, sr, n):
-    """0 when the line is said in a natural time, else .1: swallowed, or drawn out, although every syllable was heard"""
+def length(x, sr):
+    """ms from the first sound to the last"""
     import numpy as np
     on = np.where(np.abs(x) > .015 * np.abs(x).max())[0]
-    ms = (on[-1] - on[0]) / sr * 1000 if len(on) else 0
+    return (on[-1] - on[0]) / sr * 1000 if len(on) else 0
+
+
+def slowest(job):
+    """ms a syllable of a dialogue line takes at least, its pauses counted: a beginner hears slower lines (Kokoro's were about 300)"""
+    m = re.match(r'h([1-6])-|b([ab])-', job['clip'])
+    return 0 if not m else 225 if m.group(1) in ('1', '2') else 200 if m.group(1) == '3' or m.group(2) == 'a' else 170
+
+
+def tempo(x, sr, job):
+    """how much a line is drawn out so that it is not too fast for its level: 1 = as spoken, .85 = the most that is not heard"""
+    n, floor = len(mv.hanzi(mv.spoken(job['zh']))), slowest(job)
+    return max(.85, min(1.0, length(x, sr) / (floor * n))) if floor and n > 3 else 1.0
+
+
+def pace(x, sr, job):
+    """0 when the line is said in a natural time, else .1: swallowed, or drawn out, although every syllable was heard"""
+    n, ms = len(mv.hanzi(mv.spoken(job['zh']))), length(x, sr)
+    if (floor := slowest(job)) and n > 3:
+        return 0.0 if ms >= .84 * floor * n and ms <= 900 + 420 * n else .1
     return 0.0 if 130 + 135 * n <= ms <= 450 + 380 * n else .1
 
 
@@ -102,14 +122,15 @@ class Ear(mv.Maker):
             decoding_method='modified_beam_search', max_active_paths=6, enable_endpoint_detection=False)
 
 
-def encode(x, sr, path, code):
+def encode(x, sr, path, code, slow=1.0):
     import soundfile as sf
     ext, frame, kbps = code
     with tempfile.NamedTemporaryFile(suffix='.wav') as w:
         sf.write(w.name, x, sr)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-threads', '1', '-i', w.name, '-af',
                         'silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.03,areverse,'
-                        'silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.10,areverse,'
+                        'silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.10,areverse,' +
+                        (f'atempo={slow:.3f},' if slow < .99 else '') +
                         f'highpass=f={mv.HIGHPASS_HZ},loudnorm=I={mv.LUFS}:TP=-1.5:LRA=11', '-ar', str(mv.SR), '-ac', '1', '-c:a', 'libopus', '-b:a',
                         f'{kbps}k', '-frame_duration', str(frame), '-application', 'audio', '-f', ext, path], check=True)
 
@@ -138,7 +159,7 @@ def main():
     if args.pace:  # an index from before `pace`: what is out of time is made again
         for j in todo:
             r, p = index.get(j['clip']), os.path.join(args.out, 'masters', j['clip'] + '.flac')
-            if r and r['faults'] == 0 and (bad := pace(*sf.read(p), len(mv.hanzi(j['zh'])))):
+            if r and r['faults'] == 0 and (bad := pace(*sf.read(p), j)):
                 r.update(faults=bad, tries=0)
         print('out of time:', ' '.join(r['text'] for r in index.values() if r['faults'] == .1), flush=True)
         if args.takes == 0:
@@ -202,9 +223,9 @@ def main():
             wavs, sr = voiced(part, longest)
             for j, x in zip(part, wavs):
                 path = os.path.join(args.out, f"{j['clip']}.{j['code'][0]}")
-                encode(x, sr, path + '.new', j['code'])
+                encode(x, sr, path + '.new', j['code'], slow := tempo(x, sr, j))
                 heard, _ = ear.hear(path + '.new')
-                f, old = round(faults(j, heard) + pace(x, sr, len(mv.hanzi(j['zh']))), 3), of(j)
+                f, old = round(faults(j, heard) + pace(x, sr, j), 3), of(j)
                 tries = (old['tries'] if old else 0) + 1
                 if old and old['faults'] <= f:
                     old['tries'] = tries
@@ -213,7 +234,7 @@ def main():
                 os.replace(path + '.new', path)
                 sf.write(os.path.join(args.out, 'masters', j['clip'] + '.flac'), x, sr)
                 index[j['clip']] = {'text': j['zh'], 'voice': j['who'], 'heard': heard, 'faults': f, 'tries': tries,
-                                    'ms': round(len(x) / sr * 1000), 'bytes': os.path.getsize(path)}
+                                    'ms': round(length(x, sr) / slow), 'slow': round(slow, 3), 'bytes': os.path.getsize(path)}
             mv.save_index(args.out, index)
             libc.malloc_trim(0)
             ok = sum(1 for j in todo if (r := of(j)) and r['faults'] == 0)
