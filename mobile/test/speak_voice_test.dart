@@ -5,12 +5,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
 import 'package:xueci/app/hskk.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/talk/voice_lines.dart';
 import 'package:xueci/app/voice_pack.dart';
+import 'package:xueci/data/bct.dart' show BctBank;
 import 'package:xueci/ui/hskk.dart' show hskkHubMode;
 import 'package:xueci/ui/kit.dart' show GoBtn;
 import 'package:xueci/ui/shell.dart';
@@ -63,13 +65,16 @@ void main() {
     final bct = json.decode(File('../content/bct/bct.json').readAsStringSync()) as Map;
     for (final book in const ['a', 'b']) {
       for (final s in bct[book] as List) {
-        add('${s['z']}'.trim());
+        if ((s as Map)['q'] != 1) add('${s['z']}'.trim());
       }
     }
     for (final x in talkVoiceLines()) {
       add(x.zh, x.who);
     }
-    expect(want.length, greaterThan(2000));
+    expect(want.length, greaterThan(1500));
+    // BCT B: only the important ones are said, the others stay for the gap and order questions (Josh, 30 Dec 2026)
+    final b = await BctBank.load(rootBundle);
+    expect((b.of('a').length, b.saidOf('a').length, b.of('b').length, b.saidOf('b').length), (300, 300, 800, 300));
     expect({for (final e in want.entries) if (rows[e.key] != e.value) e.value}, isEmpty, reason: 'run make_speak_voice.py --list and make the pack again');
     expect(rows.keys.toSet().difference(want.keys.toSet()), isEmpty);
     final kotlin = RegExp(r'^[a-z0-9-]{1,40}$'); // VoicePack.kt plays only such names

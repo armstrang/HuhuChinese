@@ -11,7 +11,6 @@ import 'package:flutter/material.dart';
 import '../app/app.dart';
 import '../app/haptics.dart';
 import '../app/native.dart';
-import '../data/bct.dart' show BctS;
 import '../app/talk/coach.dart';
 import '../app/talk/dialog.dart';
 import '../app/talk/dialog_i18n.dart' show clientFor;
@@ -889,10 +888,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
         if (mounted) setState(() {});
       }).catchError((_) {});
     }
-    final list = [
-      for (final s in bank?.by[_shBook] ?? const <BctS>[])
-        if (s.z.trim().isNotEmpty) s,
-    ];
+    final list = app.bctSayable(_shBook);
     final s = list.isEmpty ? null : list[(app.lm.today() * 7919).abs() % list.length];
     final py = (s?.zp ?? '').replaceAll(RegExp('[{}]'), '').trim();
     return (

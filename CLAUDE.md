@@ -668,7 +668,9 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   grammar sentences of `App.sayable`, lesson messages, 你's answers, parts of a dictation), both from `tool/make_say_voice.py`; `say_voice_test` holds them
   against the content, so a new sentence that is heard needs `--list` and a new pack. Tests: `Native.I.ttsTest = 'ready'` = a phone with
   every pack (`VoicePack.testHas`, flutter_test_config.dart). Settings keeps only the speed (`ttsRate`; ui keys `tv`, `tm` are read no more).
-- **Read, not heard (Josh, 30 Dec 2026)**: the readings of HSK 4–6 (no speaker in `StoryDoc`) and the grammar examples shadowing does not use have no recording.
+- **Read, not heard (Josh, 30 Dec 2026)**: the readings of HSK 4–6 (no speaker in `StoryDoc`) and the grammar examples shadowing does not use have no recording. BCT B: 300 of its 800
+  sentences are said (`content/bct/say-b.txt`, `BctS.quiet`); the others stay for gap and order questions. Shadowing and HSKK's repeats offer only
+  what has a recording (`App.sayable`, `App.bctSayable`).
 - **The readings of HSK 4–6** stand over their questions (`StoryDoc`, `readingClaim`, 28 Dec 2026): before, 懂 asked about a text nobody had seen.
 - **护法 donations** (Josh: no ads; honest, never guilt or urgency): the coin next to Settings on Home opens
   `donate.dart` (three tiers 一杯茶/一碗面/一桌宴 = Play one-time consumables `dukung_teh`/`dukung_makan`/`dukung_traktir`,

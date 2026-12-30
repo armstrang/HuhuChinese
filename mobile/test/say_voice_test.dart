@@ -105,6 +105,28 @@ void main() {
     expect(miss.toSet(), isEmpty, reason: 'run make_say_voice.py say --list and make the pack again');
   });
 
+  test('a sentence without a recording is never one to say after (Josh, 30 Dec 2026)', () async {
+    await bootApp({'xc_onb': '1'}, lang: 'id');
+    app.ttsTest = true;
+    await app.ensureGram();
+    await app.ensureBct();
+    final all = {for (final f in ['words', 'say', 'clips']) ...names(f)};
+    final names2 = {...all, ...{for (final ln in File('../content/mock/clips.tsv').readAsLinesSync().skip(1)) ln.split('\t').first}};
+    VoicePack.debugClips = names2;
+    for (var l = 1; l <= 6; l++) {
+      expect(app.sayable(l).length, greaterThan(100), reason: 'HSK $l');
+      expect(app.sayable(l).every((e) => app.canSay(e.zh)), isTrue);
+    }
+    expect((app.bctSayable('a').length, app.bctSayable('b').length), (300, 300));
+    for (final s in [...app.bctSayable('a'), ...app.bctSayable('b')]) {
+      expect(app.canSay(s.z.trim()), isTrue, reason: s.z);
+    }
+    final (g, b) = (app.sayable(4).first.zh, app.bctSayable('b').first.z);
+    VoicePack.debugClips = {...names2}..remove(VoicePack.instance.find(g))..remove(VoicePack.instance.find(b.trim()));
+    expect(app.sayable(4).any((e) => e.zh == g), isFalse);
+    expect(app.bctSayable('b').any((s) => s.z == b), isFalse);
+  });
+
   test('a listening question and a tapped character are heard as they are read there', () async {
     await bootApp({'xc_onb': '1'}, lang: 'id');
     app.ttsTest = true;

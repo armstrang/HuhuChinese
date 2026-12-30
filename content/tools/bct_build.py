@@ -80,6 +80,18 @@ def pieces(z):
     return out if len(out) >= 3 and len(set(out)) == len(out) else None
 
 
+def mark_said(book, rows, problems):
+    """`q`: 1 on the sentences without a recording: say-<book>.txt lists the ones that are said (no file: all of them)"""
+    path = os.path.join(ROOT, 'content', 'bct', f'say-{book}.txt')
+    if not os.path.exists(path):
+        return
+    said = {ln.strip() for ln in open(path, encoding='utf8') if ln.strip() and not ln.startswith('#')}
+    problems += [f'say-{book}.txt: not in the bank: {z}' for z in said - {r['z'] for r in rows}]
+    for r in rows:
+        if r['z'] not in said:
+            r['q'] = 1
+
+
 def main():
     with open(sp.VOCAB, encoding='utf8') as f:
         data = json.load(f)
@@ -162,6 +174,7 @@ def main():
                     zp = re.sub(py.lower().replace(' ', r'\s*') if False else '(?i)' + py.replace(' ', ' ?'), py, zp)
             rows.append({'id': f'{key}{n:03d}', 'z': z, 'g': right, 'd': ws, 'zp': zp, 'w': pieces(z), 's': sec,
                          't': {'id': idt, 'en': en, 'th': th, 'vi': vi}})
+        mark_said(key, rows, problems)
         out[key] = rows
         print(f'bank {key}: {len(rows)} sentences')
     # the business words: words-a.txt (BCT A) and words.txt (BCT B): hanzi | pinyin | id | en | th | vi, `## topic` groups

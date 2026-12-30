@@ -1270,7 +1270,7 @@ class LM {
             'c' || 'ls' => x.wrong.length >= 3,
             'lj' => x.wrong.isNotEmpty,
             _ => true,
-          } && (part != 'listen' || said(x.z, '')));
+          } && (part != 'listen' || !x.quiet && said(x.z, '')));
           if (s == null) continue;
           final it = Item.q(s.word, q, part: part);
           switch (q) {

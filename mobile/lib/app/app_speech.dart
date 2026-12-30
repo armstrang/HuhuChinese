@@ -362,15 +362,22 @@ mixin _AppSpeech on _AppCore {
   }
 
   /// the grammar book's own sentences of an HSK level, each once, four characters and more: heard, then said the same
-  /// way (shadowing, HSKK's extra repeats). Sentences with words well above the level stay in the book.
+  /// way (shadowing, HSKK's extra repeats). Sentences with words well above the level stay in the book, and one without
+  /// a recording is never offered (Josh, 30 Dec 2026).
   List<GOwn> sayable(int l) {
     final seen = <String>{};
     return [
       for (final p in gram?.level(l) ?? const <GPoint>[])
         for (final e in p.own)
-          if (!e.hard && e.zh.runes.length > 4 && seen.add(e.zh)) e,
+          if (!e.hard && e.zh.runes.length > 4 && _heard(e.zh) && seen.add(e.zh)) e,
     ];
   }
+
+  /// a BCT book's sentences for shadowing: only those with a recording
+  List<BctS> bctSayable(String book) => [for (final s in lm.bct?.saidOf(book) ?? const <BctS>[]) if (_heard(s.z.trim())) s];
+
+  /// it can be heard (without any voices, as in a try build, everything stays and is only read)
+  bool _heard(String zh) => !canSpeak() || canSay(zh);
 
   /// the HSKK levels open to this learner: Dasar at HSK 1–3, then one more with each HSK level
   int get hkOpenTo => hkOpen(lm.baseLevel());

@@ -58,7 +58,7 @@ def lines():
     bct = json.load(open(os.path.join(mv.ROOT, 'content', 'bct', 'bct.json'), encoding='utf-8'))
     for book in ('a', 'b'):
         for s in bct[book]:
-            if s['z'].strip():
+            if s['z'].strip() and not s.get('q'):
                 yield f'bct{book}', '', s['z'].strip()
     said = subprocess.check_output(['dart', 'run', 'tool/talk_lines.dart'], cwd=os.path.join(mv.ROOT, 'mobile'), text=True)
     for who, lv, zh in json.loads(said.strip().splitlines()[-1]):

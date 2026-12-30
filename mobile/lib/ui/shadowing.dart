@@ -1,7 +1,7 @@
 /// Sentence Shadowing Station:
 /// - HSK mode (`bctOnly: false`, launched from HSKK): 5,334 HSK 1–6 sentences with graduated difficulty
 ///   (HSK 1–2: Pinyin + Meaning; HSK 3: Pinyin + Tap-to-Peek Meaning; HSK 4–6: Pure Hanzi, NO Pinyin + Tap-to-Peek).
-/// - BCT mode (`bctOnly: true`, launched from Speak BCT): 1,100 BCT A/B sentences with graduated difficulty
+/// - BCT mode (`bctOnly: true`, launched from Speak BCT): 600 BCT A/B sentences with graduated difficulty
 ///   (BCT A: Pinyin + Meaning; BCT B: Pure Hanzi, NO Pinyin + Tap-to-Peek).
 /// Free practice only: never mutates FSRS memory states or schema keys.
 library;
@@ -132,24 +132,21 @@ class _ShadowingState extends State<ShadowingScreen> {
     }
 
     final book = _bctBook;
-    var bank = app.lm.bct;
-    if (bank == null) {
+    if (app.lm.bct == null) {
       setState(() => _loading = true);
       try {
-        bank = await app.ensureBct();
+        await app.ensureBct();
       } catch (_) {}
       if (!mounted || gen != _gen) return;
     }
-    final list = bank?.by[book] ?? const [];
     final pool = [
-      for (final s in list)
-        if (s.z.trim().isNotEmpty)
-          _ShadowItem(
-            badge: book == 'a' ? 'BCT A' : 'BCT B',
-            zh: s.z.trim(),
-            py: (s.zp ?? '').replaceAll(_braceRe, '').trim(),
-            tr: s.t[app.lang] ?? s.t['en'] ?? s.t['id'] ?? '',
-          ),
+      for (final s in app.bctSayable(book))
+        _ShadowItem(
+          badge: book == 'a' ? 'BCT A' : 'BCT B',
+          zh: s.z.trim(),
+          py: (s.zp ?? '').replaceAll(_braceRe, '').trim(),
+          tr: s.t[app.lang] ?? s.t['en'] ?? s.t['id'] ?? '',
+        ),
     ];
     pool.shuffle(_rnd);
     setState(() {

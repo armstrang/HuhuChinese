@@ -25,10 +25,11 @@ class BctS {
   final String? zp;
   final List<String>? w; // pieces for sentence building (null: too short to build)
   final Map<String, String> t;
+  final bool quiet; // no recording: gap and order questions only, never heard or said back (content/bct/say-b.txt)
   late final Word word;
   late final List<Word> wrong;
 
-  BctS(int lv, {required this.id, required this.z, required this.g, required this.s, required this.d, this.zp, this.w, required this.t}) {
+  BctS(int lv, {required this.id, required this.z, required this.g, required this.s, required this.d, this.zp, this.w, required this.t, this.quiet = false}) {
     Word mk(String h, String zz, String? zzp) => Word(l: lv, n: 0, u: 1, h: h, p: '', s: const [], z: zz, zp: zzp);
     word = mk(g, z, zp)..t.addAll(t);
     wrong = [for (final x in d) mk(x, '', null)];
@@ -79,6 +80,9 @@ class BctBank {
   BctBank(this.by, [this.words = const []]);
 
   List<BctS> of(String book) => by[book] ?? const [];
+
+  /// the sentences that are said: shadowing
+  List<BctS> saidOf(String book) => [for (final s in of(book)) if (!s.quiet && s.z.trim().isNotEmpty) s];
   List<BctW> wordsOf(String book) => _wordsByBook[book] ?? const [];
   List<String> topicsOf(String book) => _topicsByBook[book] ?? const [];
 
@@ -124,6 +128,7 @@ class BctBank {
             zp: r['zp'] as String?,
             w: (r['w'] as List?)?.cast<String>(),
             t: (r['t'] as Map).cast<String, String>(),
+            quiet: r['q'] == 1,
           ),
       ];
     });
