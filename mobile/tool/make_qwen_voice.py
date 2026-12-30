@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""The made voices again, with Qwen3-TTS (Apache 2.0) instead of Kokoro (Josh, 30 Dec 2026: the old ones sound like a robot). What people have read
+(`h:`, `s:`, `p:` in words.tsv) is never touched. The order he gave: 1 `word` = the made words of HSK 1–6, 2 `talk` = the chapters' dialogues,
+3 `mock` = the simulations; the rest after these three.
+
+  nice -n 19 <venv>/bin/python mobile/tool/make_qwen_voice.py word --model <Qwen3-TTS-12Hz-1.7B-CustomVoice dir> --asr <zipformer dir> --out <dir>
+      [--takes 6] [--batch 32] [--threads 4] [--limit 32]       resumable: what is heard right is not made again
+
+A line is spoken in a batch with others of its length (one by one is ten times slower on a processor), read back by the recogniser and kept when every
+syllable and its tone are heard as written; else another take with another seed, up to --takes, and the best one stays. <out>/masters/<clip>.flac = the
+take as it was made, <out>/<clip>.<ext> = as the app plays it (the same name, container and bitrate as before), <out>/index.json = what was heard.
+Needs qwen-tts, torch, sherpa-onnx, soundfile, pypinyin and ffmpeg.
+"""
+import argparse
+import ctypes
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_fix_voice as fix  # noqa: E402
+import make_voice as mv  # noqa: E402
+
+WORD_SPEAKER = 'Serena'
+FRAMES = 12.5  # audio frames a second
+
+
+def jobs(kind):
+    """[{clip, zh, who, read, code}]"""
+    if kind == 'word':
+        rows = fix.tsv(os.path.join(fix.ROOT, 'content/speak/words.tsv'))
+        return [{'clip': r['clip'], 'zh': r['zh'], 'who': WORD_SPEAKER, 'read': r['read'], 'code': fix.CODE['wd']}
+                for r in rows if r['src'][0] == 'k' and r['from'] in '123456']
+    raise SystemExit(f'{kind}: its voices are not chosen yet')
+
+
+def tones(zh):
+    from pypinyin import Style, lazy_pinyin
+    return lazy_pinyin(''.join(mv.hanzi(zh)), style=Style.TONE3, neutral_tone_with_five=True, tone_sandhi=False)
+
+
+def faults(job, heard):
+    """how far what was heard is from what is written: whole syllables first, then tones"""
+    if mv.hanzi(heard) == mv.hanzi(job['zh']):
+        return 0.0
+    want = job['read'].split() if job['read'] else tones(job['zh'])
+    got = tones(heard)
+    # 哪儿 is one syllable: the recogniser writes it with or without 儿
+    if len(want) > 1 and job['zh'].endswith('儿'):
+        want, got = want[:-1], got[:-1] if mv.hanzi(heard)[-1:] == ['儿'] else got
+    # a neutral tone is heard as any tone
+    if len(want) == len(got):
+        got = [g if w[-1] != '5' else g[:-1] + '5' for w, g in zip(want, got)]
+    return mv.ser(job['zh'], heard) + .5 * mv.cer_list(want, got)
+
+
+class Ear(mv.Maker):
+    """only the recogniser of a Maker"""
+    def __init__(self, asr):
+        import numpy as np
+        import sherpa_onnx
+        self.np, tag = np, 'epoch-20-avg-1-chunk-16-left-128'
+        self.asr = sherpa_onnx.OnlineRecognizer.from_transducer(
+            tokens=f'{asr}/tokens.txt', encoder=f'{asr}/encoder-{tag}.int8.onnx', decoder=f'{asr}/decoder-{tag}.onnx',
+            joiner=f'{asr}/joiner-{tag}.int8.onnx', num_threads=2, sample_rate=mv.ASR_SR, feature_dim=80,
+            decoding_method='modified_beam_search', max_active_paths=6, enable_endpoint_detection=False)
+
+
+def encode(x, sr, path, code):
+    import soundfile as sf
+    ext, frame, kbps = code
+    with tempfile.NamedTemporaryFile(suffix='.wav') as w:
+        sf.write(w.name, x, sr)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-threads', '1', '-i', w.name, '-af',
+                        'silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.03,areverse,'
+                        'silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.10,areverse,'
+                        f'highpass=f={mv.HIGHPASS_HZ},loudnorm=I={mv.LUFS}:TP=-1.5:LRA=11', '-ar', str(mv.SR), '-ac', '1', '-c:a', 'libopus', '-b:a',
+                        f'{kbps}k', '-frame_duration', str(frame), '-application', 'audio', '-f', ext, path], check=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('kind', choices=['word', 'talk', 'mock'])
+    for a in ('--model', '--asr', '--out'):
+        ap.add_argument(a, required=True)
+    ap.add_argument('--takes', type=int, default=6)
+    ap.add_argument('--batch', type=int, default=32)
+    ap.add_argument('--threads', type=int, default=4)
+    ap.add_argument('--limit', type=int, default=0)
+    args = ap.parse_args()
+    import soundfile as sf
+    import torch
+    from qwen_tts import Qwen3TTSModel
+    torch.set_num_threads(args.threads)
+    os.makedirs(os.path.join(args.out, 'masters'), exist_ok=True)
+    idx = os.path.join(args.out, 'index.json')
+    index = json.load(open(idx, encoding='utf-8')) if os.path.exists(idx) else {}
+    todo = jobs(args.kind)
+    if args.limit:
+        todo = todo[:: max(1, len(todo) // args.limit)][:args.limit]
+    ear = Ear(args.asr)
+    # read as it is stored, then made full precision: bfloat16 is four times slower on this processor, int8 is noise
+    model = Qwen3TTSModel.from_pretrained(args.model, device_map='cpu', dtype=torch.bfloat16, attn_implementation='sdpa')
+    libc = ctypes.CDLL('libc.so.6')  # what is freed goes back to the system, or the model stands in memory twice
+    for part in (model.model.talker, model.model.speech_tokenizer.model):
+        for m in part.modules():
+            for p in [*m.parameters(recurse=False), *m.buffers(recurse=False)]:
+                if p.is_floating_point():
+                    p.data = p.data.float()
+            libc.malloc_trim(0)
+
+    whole = model.model.speech_tokenizer.decode
+
+    def few(codes, *a, **k):  # the sound is made of eight lines at a time: 32 at once want 6 GB more
+        out = []
+        for i in range(0, len(codes), 8):
+            x, rate = whole(codes[i:i + 8], *a, **k)
+            out += x
+        return out, rate
+    model.model.speech_tokenizer.decode = few
+
+    def used():
+        return int(open('/proc/self/status').read().split('VmRSS:')[1].split()[0]) / 1e6
+    print(f'model ready, {used():.1f} GB', flush=True)
+
+    def of(j):
+        r = index.get(j['clip'])
+        return r if r and r['text'] == j['zh'] and r['voice'] == j['who'] else None
+
+    for take in range(args.takes):
+        left = [j for j in todo if (r := of(j)) is None or (r['faults'] > 0 and r['tries'] <= take)]
+        left.sort(key=lambda j: len(j['zh']))
+        print(f'take {take + 1}: {len(left)} of {len(todo)}', flush=True)
+        for k in range(0, len(left), args.batch):
+            part, t = left[k:k + args.batch], time.time()
+            torch.manual_seed(1000 * take + k)
+            longest = max(len(j['zh']) for j in part)
+            wavs, sr = model.generate_custom_voice(
+                text=[j['zh'] if j['zh'][-1] in '。！？' else j['zh'] + '。' for j in part], language=['Chinese'] * len(part),
+                speaker=[j['who'] for j in part], max_new_tokens=int(FRAMES * (2 + .45 * longest)))
+            for j, x in zip(part, wavs):
+                path = os.path.join(args.out, f"{j['clip']}.{j['code'][0]}")
+                encode(x, sr, path + '.new', j['code'])
+                heard, _ = ear.hear(path + '.new')
+                f, old = round(faults(j, heard), 3), of(j)
+                tries = (old['tries'] if old else 0) + 1
+                if old and old['faults'] <= f:
+                    old['tries'] = tries
+                    os.remove(path + '.new')
+                    continue
+                os.replace(path + '.new', path)
+                sf.write(os.path.join(args.out, 'masters', j['clip'] + '.flac'), x, sr)
+                index[j['clip']] = {'text': j['zh'], 'voice': j['who'], 'heard': heard, 'faults': f, 'tries': tries,
+                                    'ms': round(len(x) / sr * 1000), 'bytes': os.path.getsize(path)}
+            mv.save_index(args.out, index)
+            libc.malloc_trim(0)
+            ok = sum(1 for j in todo if (r := of(j)) and r['faults'] == 0)
+            print(f'  {k + len(part)}/{len(left)}: {sum(map(len, wavs)) / sr:.0f} s of sound in {time.time() - t:.0f} s; right {ok}, {used():.1f} GB', flush=True)
+    bad = [index[j['clip']] for j in todo if index[j['clip']]['faults'] > 0]
+    print(f'{len(todo) - len(bad)} right, {len(bad)} not:', ' '.join(f"{r['text']}→{r['heard']}" for r in bad))
+
+
+if __name__ == '__main__':
+    main()
