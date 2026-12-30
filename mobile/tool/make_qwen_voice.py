@@ -78,7 +78,7 @@ def tones(zh):
 
 def written(zh):
     """the text the model reads: long numbers digit by digit, letters as capitals (it says 16g as sixteen grams)"""
-    return re.sub(r'(?<![A-Za-z])[a-z](?: [a-z])* ', lambda m: m[0].replace(' ', '').upper(), mv.spoken(zh))
+    return re.sub(r'(?<![A-Za-z])[a-z](?: [a-z])* ', lambda m: m[0].replace(' ', '').upper(), mv.spoken(zh)).replace('WIFI', 'Wi-Fi')
 
 
 def plain(s):
