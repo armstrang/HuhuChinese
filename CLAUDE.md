@@ -664,10 +664,11 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   cháng), one character's syllable (`s-zhang3`); nothing found = **no speaker button** (`app.canSay`). `ttsOK` / `canSpeak()` = the packs are
   there. Always pass a word's pinyin (`QItem.sayPy`; a tapped character: `LessonLex.readAt`, the word as it is read in its line, else the syllable). **A line that is heard says 你, never the learner's name** (Josh, 28 Dec 2026: a recording cannot know it): no `{ME}` in `msg:` and `new:`; a text that is only read (`nbody:`) and 你's own 我叫{ME} keep it. The examples of the word lists have no sound on purpose: the learner reads them, `Mic`/`PhraseMic`
   stands there instead (never put a `Spk(d.z)` back). Heard sentences come from the grammar book (`App.sayable(level)`: shadowing, HSKK's
-  extra repeats). Lists: `content/speak/words.tsv` (words by people from Audio-CMN, CC BY-SA 4.0, the rest Kokoro) and `say.tsv` (grammar
-  examples, readings, lesson messages, 你's answers, parts of a dictation), both from `tool/make_say_voice.py`; `say_voice_test` holds them
+  extra repeats). Lists: `content/speak/words.tsv` (words by people from Audio-CMN, CC BY-SA 4.0, the rest Kokoro) and `say.tsv` (the
+  grammar sentences of `App.sayable`, lesson messages, 你's answers, parts of a dictation), both from `tool/make_say_voice.py`; `say_voice_test` holds them
   against the content, so a new sentence that is heard needs `--list` and a new pack. Tests: `Native.I.ttsTest = 'ready'` = a phone with
   every pack (`VoicePack.testHas`, flutter_test_config.dart). Settings keeps only the speed (`ttsRate`; ui keys `tv`, `tm` are read no more).
+- **Read, not heard (Josh, 30 Dec 2026)**: the readings of HSK 4–6 (no speaker in `StoryDoc`) and the grammar examples shadowing does not use have no recording.
 - **The readings of HSK 4–6** stand over their questions (`StoryDoc`, `readingClaim`, 28 Dec 2026): before, 懂 asked about a text nobody had seen.
 - **护法 donations** (Josh: no ads; honest, never guilt or urgency): the coin next to Settings on Home opens
   `donate.dart` (three tiers 一杯茶/一碗面/一桌宴 = Play one-time consumables `dukung_teh`/`dukung_makan`/`dukung_traktir`,

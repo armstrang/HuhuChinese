@@ -64,7 +64,7 @@ void main() {
     expect(have.every(RegExp(r'^[a-z0-9-]{1,40}$').hasMatch), isTrue);
   });
 
-  test('the grammar book, the readings, the lessons and the dictation can be heard, 你\'s answers too', () async {
+  test('the sentences of shadowing, the lessons and the dictation can be heard, 你\'s answers too, the readings are read', () async {
     await bootApp({'xc_onb': '1'}, lang: 'id');
     app.ttsTest = true;
     await app.ensureGram();
@@ -77,10 +77,8 @@ void main() {
 
     for (var l = 1; l <= 6; l++) {
       expect(app.sayable(l).length, greaterThan(100));
-      for (final p in app.gram!.level(l)) {
-        for (final e in p.own) {
-          line(e.zh);
-        }
+      for (final e in app.sayable(l)) {
+        line(e.zh);
       }
     }
     for (final id in [
@@ -92,7 +90,7 @@ void main() {
         // (a line with the learner's own name or country in it is the learner's to say)
         if (!lineCanHear(d) && !d.learner) miss.add(d.zh);
       }
-      if (l.story case final s?) line(s.text.zh);
+      if (l.story case final s?) expect(app.canSay(s.text.zh), isFalse, reason: id);
       // (what is heard says 你, never the learner's name: a recording cannot know it)
       for (final m in [l.block.msg, l.block.reply, l.block.newLine]) {
         if (m != null) line(m.zh);

@@ -97,7 +97,7 @@ void main() {
       expect(q.claim, readingClaim);
       final doc = find.byType(StoryDoc);
       expect(doc, findsOneWidget);
-      expect(find.descendant(of: doc, matching: find.byType(Spk)), findsOneWidget);
+      expect(find.descendant(of: doc, matching: find.byType(Spk)), findsNothing); // read, not heard (Josh, 30 Dec 2026)
       final story = LessonBook.cur!.story('h4-01')!;
       expect(find.text(story.text.trIn(app.lang)), findsNothing);
       expect(t.takeException(), isNull);

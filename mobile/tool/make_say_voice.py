@@ -1,6 +1,6 @@
 """Recorded voices for everything the phone's own voice used to say (Josh, 28 Dec 2026: no phone voice any more):
-word-pack-v1.zip (every word of HSK 1–6 and BCT, and of the band past them) and say-pack-v1.zip (the sentences of the
-grammar book, the graded readings, the lessons' small messages, 你's model answers, the parts of a dictation).
+word-pack-v1.zip (every word of HSK 1–6 and BCT, and of the band past them) and say-pack-v1.zip (the
+grammar book's sentences for shadowing, the lessons' small messages, 你's model answers, the parts of a dictation).
 
 Words are read by people where they exist: audio-cmn (https://github.com/hugolpz/audio-cmn, CC BY-SA 4.0; words by Yue
 Tan, syllables by Chen Wang). A character with several readings takes the syllable of its pinyin, so 长 zhǎng and 长
@@ -162,12 +162,12 @@ def say_lines():
     def load(n):
         return json.load(open(os.path.join(DATA, n), encoding='utf-8'))
     g = json.loads(zlib.decompress(open(os.path.join(DATA, 'grammar.bin'), 'rb').read()))
+    # of the grammar book only what is said after hearing it (App.sayable: shadowing, HSKK's extra repeats); its other examples and the
+    # readings of HSK 4–6 are read, not heard (Josh, 30 Dec 2026)
     for p in g['pts']:
         for o in p.get('own') or []:
-            yield 'grammar', str(p['l']), (o.get('z') or o.get('zh')) if isinstance(o, dict) else o[0]
-        # (an example that is also a word's sentence is not among a point's own: the book reads it out all the same)
-        for e in p.get('eg') or []:
-            yield 'grammar', str(p['l']), e['z']
+            if not p.get('nh') and len(o[0]) > 4 and not (len(o) > 6 and o[6]):
+                yield 'grammar', str(p['l']), o[0]
     for cid, c in load('lesson.json')['ch'].items():
         lv = cid[1] if cid[0] == 'h' else {'a': '3', 'b': '5'}[cid[1]]
         for k in ('try', 'msg', 'reply', 'new', 'nreply'):
@@ -178,9 +178,6 @@ def say_lines():
                 yield 'lesson', lv, x['zh']
         for x in c.get('pick') or []:
             yield 'lesson', lv, x['say']['zh']
-    for cid, s in load('story.json').items():
-        if isinstance(s, dict) and s.get('zh'):
-            yield 'story', cid[1], s['zh']
     for t in json.load(open(os.path.join(SPEAK, 'daily_talk.json'), encoding='utf-8')):
         lv = str(t.get('lv') or 3)
         for u in t['turns']:

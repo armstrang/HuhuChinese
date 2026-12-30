@@ -14,7 +14,6 @@ import '../glass.dart';
 import '../kit.dart' show Paper;
 import '../paper.dart' show PaperDoc;
 import '../theme.dart';
-import '../word_ui.dart' show Spk;
 import '../py_scope.dart';
 import 'common.dart';
 import 'motion_fx.dart' show Kick, KickKind;
@@ -129,7 +128,7 @@ class NoticeDoc extends StatelessWidget {
   }
 }
 
-/// the chapter's reading (HSK 4–6): its words tap open, it can be heard, its meaning shows after the answer
+/// the chapter's reading (HSK 4–6): its words tap open, it is read and not heard (Josh, 30 Dec 2026), its meaning shows after the answer
 class StoryDoc extends StatelessWidget {
   final Lesson l;
   final LStory s;
@@ -143,11 +142,9 @@ class StoryDoc extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(app.t.lsStoryT, style: F.s(16, w: FontWeight.w700, c: p.soft))),
-              if (app.canSay(s.text.zh)) Spk(s.text.zh, size: 34) else const SizedBox(height: 48),
-            ],
+          SizedBox(
+            height: 48,
+            child: Align(alignment: AlignmentDirectional.centerStart, child: Text(app.t.lsStoryT, style: F.s(16, w: FontWeight.w700, c: p.soft))),
           ),
           Padding(
             padding: const EdgeInsets.only(right: 8),

@@ -135,7 +135,7 @@ Commit conventions:
   of the app: 26,774 clips, 132,287,056 bytes, SHA-256 `547c2c5bb2e53e2725c5d8c5bfb4c0dfe681bade019993d17f998fef66686382`,
   true at commit `9c5cbeb`. `mobile/tool/fetch_voice_pack.sh` finds it **by its file name on any release** and checks its SHA-256.
   Inside: chapter and BCT dialogues, Latihan bicara and the simulations (WebM, 16 kbps); HSKK, BCT speaking and words (Ogg, 16 kbps); grammar
-  examples, readings, lesson messages, 你's answers, dictation parts (Ogg, 12 kbps).
+  examples for shadowing, lesson messages, 你's answers, dictation parts (Ogg, 12 kbps).
 - It took the place of six packs (`voice-pack-v8`, `shadow-pack-v2`, `mock-pack-v1`, `speak-pack-v1`, `say-pack-v1`, `word-pack-v1`); in the same step 227 lines
   were recorded again: every recorded sentence was held against the app's pinyin, about 220 said a word wrong (得 *de* for *děi*, 项目的 *dì*, 队长
   *cháng*, 还你 *hái*…), and 佣金, 月供, 模板 had no clip. Commits before this one need the six: Josh may delete them once `main` uses the one file and no
