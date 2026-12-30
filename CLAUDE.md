@@ -225,7 +225,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **Seven screens redrawn (Josh, 22 Dec 2026: "saya suka perbaikan ini, implementasikan semaksimal mungkin")**: texts in
   `app/calm_i18n.dart` (`app.calm`), shots `redesign_test` (`rd-*`: light, dark, 360×680, 160 % text; look at them).
   - Quiz/Cards/session while running (`_live()` in run_view): no tab bar, `_LiveHead` (✕, segments, count, tune), feedback in
-    one sheet at the bottom. A right answer goes on after 1.5 s (`_AutoNext`; a touch holds it; `app.quizAuto`, ui key `qa`,
+    one sheet at the bottom. Kenali has a fast mode (Josh, 30 Dec 2026: `FastBtn` » in the head, `FastNext`, `app.quizFast`, ui key `qf`, also in
+    BCT): on after 350 ms, after a miss 1.2 s, no sheet; the normal look stays as it is. A right answer goes on after 1.5 s (`_AutoNext`; a touch holds it; `app.quizAuto`, ui key `qa`,
     Settings switch; `quizAutoOn` is false in all tests through `test/flutter_test_config.dart`). Toasts go to the top there.
   - Chapter Map: level row, `HandScroll` filling the room, `_ChapterCard` with one button; 你 is `MePill`. No `MeRow`,
     phase strip or mascot. HSKK: `_LevelPill`, three modes, one `_MicCard`.

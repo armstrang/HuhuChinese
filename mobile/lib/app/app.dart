@@ -279,6 +279,7 @@ abstract class _AppCore extends ChangeNotifier {
   String? gramLink; // the book a link opens (read once by the screen)
   double ttsRate = 0.9; // how fast the recordings play (0.7 / 0.9 / 1.05; 0.9 = as recorded)
   bool quizAuto = true; // Quiz: a right answer goes on by itself (Settings › Study)
+  bool quizFast = false; // Kenali (hanzi → meaning): straight on after every answer (the round's »)
   bool sfx = true; // crisp offline UI sound cues (jade/wood tones; toggleable in Settings)
   String theme = 'auto';
   // Josh: glassy by default. Audit 14 Dec (I10), Josh 14 Dec "ya": full look by default, stepping down once when the
@@ -323,6 +324,7 @@ abstract class _AppCore extends ChangeNotifier {
     if ((ttsRate - 0.9).abs() > 0.01) 'tr': ttsRate,
     if (!sfx) 'sfx': 0,
     if (!quizAuto) 'qa': 0,
+    if (quizFast) 'qf': 1,
     if (hx != 'full') 'hx': hx,
     'bx': ?bctExam,
   });
@@ -390,6 +392,7 @@ abstract class _AppCore extends ChangeNotifier {
       if (tr is num && tr.isFinite) ttsRate = tr.toDouble().clamp(0.65, 1.25);
       if (ui['sfx'] == 0) sfx = false;
       if (ui['qa'] == 0) quizAuto = false;
+      quizFast = ui['qf'] == 1;
       bctExam = App.checkBctExam(ui['bx']);
     }
     final th = store.get('hsk16_theme', null);

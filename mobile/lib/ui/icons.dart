@@ -258,6 +258,7 @@ class I {
   static const back = Ic(stroke: ['M15 5l-7 7 7 7'], width: 2.4);
   static const chevRight = Ic(stroke: ['M9 5l7 7-7 7'], width: 2.4);
   static const chev = Ic(stroke: ['m6 9 6 6 6-6'], width: 2.4);
+  static const fast = Ic(stroke: ['M5 6l6 6-6 6', 'M13 6l6 6-6 6'], width: 2.4);
   static const check = Ic(stroke: ['m5 12.5 4.5 4.5L19 7.5'], width: 2.6);
   static const play = Ic(
     fill: [

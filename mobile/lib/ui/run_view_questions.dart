@@ -28,6 +28,11 @@ class _QViewState extends State<_QView> {
       it.q != 'u' &&
       !MediaQuery.accessibleNavigationOf(context);
 
+  /// Kenali in fast mode: on after every answer, nothing to read (the missed ones come back in the round and stand at its end)
+  bool _fast(BuildContext context, Item it) =>
+      app.quizFast && it.q == 'm' && it.done && widget.r.mode == 'quiz' && widget.r.mock == null && !widget.r.exam &&
+      !MediaQuery.accessibleNavigationOf(context);
+
   Timer? _sayTimer;
 
   @override
@@ -212,7 +217,7 @@ class _QViewState extends State<_QView> {
       } else {
         for (var i = 0; i < n; i++) {
           // after a miss only the two that matter stay: the answer and the learner's own pick
-          if (ans && !ok && i != it.ans && i != it.pick) continue;
+          if (ans && !ok && i != it.ans && i != it.pick && !_fast(context, it)) continue;
           if (below.isNotEmpty) below.add(const SizedBox(height: 10));
           below.add(opt(i));
         }
@@ -319,8 +324,12 @@ class _QViewState extends State<_QView> {
   Widget _fit(BuildContext context, Item it, List<Widget> card, List<Widget> below, bool ans, bool ok, int rows, bool tile) {
     final q = it.q!;
     final boxed = q == 'p' || q == 'wh' && it.typed;
-    final auto = ans && _auto(context, it);
-    return Listener(
+    final fast = _fast(context, it), auto = ans && !fast && _auto(context, it);
+    void on() {
+      if (mounted && identical(app.runner.run?.cur, it) && app.screen == r.mode) app.runner.next();
+    }
+
+    return FastNext(on: fast, ok: ok, onDone: on, child: Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) {
         if (auto) setState(() => _held = true);
@@ -331,18 +340,12 @@ class _QViewState extends State<_QView> {
         rows: rows,
         tile: tile,
         // a right answer that goes on by itself: the page stays as it is
-        keep: auto,
+        keep: auto || fast,
         prompt: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: card),
         answers: below,
-        foot: auto
-            ? AutoNext(
-                onDone: () {
-                  if (mounted && identical(app.runner.run?.cur, it) && app.screen == r.mode) app.runner.next();
-                },
-              )
-            : (ans ? _sheet(context, it, ok) : null),
+        foot: auto ? AutoNext(onDone: on) : (ans && !fast ? _sheet(context, it, ok) : null),
       ),
-    );
+    ));
   }
 
   /// what follows an answer, on the bottom edge: the word and its meaning, the pick, a sentence, Next

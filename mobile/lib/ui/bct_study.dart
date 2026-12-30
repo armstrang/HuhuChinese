@@ -654,7 +654,13 @@ class BctStudyState extends State<BctStudyScreen> {
               title: mode == 'cards' ? t.card : t.bsBook(app.bctBook.toUpperCase()),
               onClose: _back,
               trailing: mode == 'quiz' && _coach == null
-                  ? RoundBtn(icon: I.sliders, onTap: _pickQuiz, label: '${t.qTypeL}: ${_label(_quizKind)}')
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (i < qs.length && qs[i].kind == BctQuizKind.meaning) const FastBtn(),
+                        RoundBtn(icon: I.sliders, onTap: _pickQuiz, label: '${t.qTypeL}: ${_label(_quizKind)}'),
+                      ],
+                    )
                   : null,
             ),
             child: PageTurn(row: '$mode${qs.hashCode}${deck.hashCode}', id: '$mode:$i:${qs.hashCode}:${deck.hashCode}', at: i, child: mode == 'cards'
@@ -1050,13 +1056,18 @@ class BctStudyState extends State<BctStudyScreen> {
       BctQuizKind.speak => t.qSpeak,
     };
     final ok = done && q.pick == q.ans;
-    final auto = ok && quizAutoOn && app.quizAuto && !_held && !MediaQuery.accessibleNavigationOf(context);
+    final fast = done && app.quizFast && q.kind == BctQuizKind.meaning && _coach == null && !MediaQuery.accessibleNavigationOf(context);
+    final auto = ok && !fast && quizAutoOn && app.quizAuto && !_held && !MediaQuery.accessibleNavigationOf(context);
     // read, not looked at: large at the left, right over the answers, like the HSK quiz
     final near = q.kind == BctQuizKind.recall || q.kind == BctQuizKind.sentence;
     final al = near ? TextAlign.start : TextAlign.center;
     final large = MediaQuery.textScalerOf(context).scale(1) > 1.25;
-    final two = done && !ok && q.pick! >= 0 ? ([q.ans, q.pick!]..sort()) : null;
-    return Listener(
+    final two = done && !ok && !fast && q.pick! >= 0 ? ([q.ans, q.pick!]..sort()) : null;
+    void on() {
+      if (mounted && mode == 'quiz' && i < qs.length && identical(qs[i], q) && app.screen == 'home') _quizNext();
+    }
+
+    return FastNext(on: fast, ok: ok, onDone: on, child: Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) {
         if (auto) setState(() => _held = true);
@@ -1065,7 +1076,7 @@ class BctStudyState extends State<BctStudyScreen> {
         near: near,
         rows: tile ? 2 : q.opts.length,
         tile: tile,
-        keep: auto,
+        keep: auto || fast,
         prompt: Column(
           crossAxisAlignment: near ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
           children: [
@@ -1125,17 +1136,9 @@ class BctStudyState extends State<BctStudyScreen> {
               opt(k),
             ],
         ],
-        foot: auto
-            ? AutoNext(
-                onDone: () {
-                  if (mounted && mode == 'quiz' && i < qs.length && identical(qs[i], q) && app.screen == 'home') {
-                    _quizNext();
-                  }
-                },
-              )
-            : (done ? _after(q, ok) : null),
+        foot: auto ? AutoNext(onDone: on) : (done && !fast ? _after(q, ok) : null),
       ),
-    );
+    ));
   }
 
   /// what follows an answer: the word with its sound and meaning, the pick, a sentence, Next

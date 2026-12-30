@@ -2,6 +2,7 @@
 /// the answers near the thumb, what follows an answer on the bottom edge. Leaving in the middle asks first.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -446,6 +447,77 @@ class _AutoNextState extends State<AutoNext> with SingleTickerProviderStateMixin
   }
 }
 
+
+/// Kenali's fast mode (Josh, 30 Dec 2026: learners who only want to refresh their words): in the head of the round, filled while on
+class FastBtn extends StatelessWidget {
+  const FastBtn({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final p = Th.pal(context), on = app.quizFast;
+    void flip() {
+      app.quizFast = !on;
+      app.saveUI();
+      app.toast(on ? app.calm.fastOff : app.calm.fastOn, 2000, 'fast');
+      app.changed();
+    }
+
+    return Semantics(
+      toggled: on,
+      child: RoundBtn(
+        onTap: flip,
+        label: app.calm.fast,
+        child: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: on ? p.pick : null),
+          child: Icon2(I.fast, size: 20, color: on ? p.onPick : (p.paper ?? p).fg, width: 2.3),
+        ),
+      ),
+    );
+  }
+}
+
+/// goes on by itself while [on]: a right answer is seen for a moment, after a miss there is time to read the right one
+class FastNext extends StatefulWidget {
+  final bool on, ok;
+  final VoidCallback onDone;
+  final Widget child;
+  const FastNext({super.key, required this.on, required this.ok, required this.onDone, required this.child});
+  static const right = Duration(milliseconds: 350), miss = Duration(milliseconds: 1200);
+  @override
+  State<FastNext> createState() => _FastNextState();
+}
+
+class _FastNextState extends State<FastNext> {
+  Timer? _t;
+
+  void _set() {
+    _t?.cancel();
+    _t = widget.on ? Timer(widget.ok ? FastNext.right : FastNext.miss, () => mounted ? widget.onDone() : null) : null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _set();
+  }
+
+  @override
+  void didUpdateWidget(FastNext old) {
+    super.didUpdateWidget(old);
+    if (old.on != widget.on) _set();
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
 
 /// "Leave the test?" is open over a question whose clock stands still
 final testHidden = ValueNotifier<bool>(false);

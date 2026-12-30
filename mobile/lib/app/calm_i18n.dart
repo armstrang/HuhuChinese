@@ -12,6 +12,14 @@ class CalmCopy {
   // ---- Quiz
   String get quizHold =>
       _t('Sentuh untuk baca dulu', 'Touch to read first', 'แตะเพื่ออ่านก่อน', 'Chạm để đọc trước');
+  String get fast => _t('Mode cepat', 'Fast mode', 'โหมดเร็ว', 'Chế độ nhanh');
+  String get fastOn => _t(
+    'Mode cepat: langsung ke soal berikutnya',
+    'Fast mode: straight to the next question',
+    'โหมดเร็ว: ไปข้อต่อไปทันที',
+    'Chế độ nhanh: sang ngay câu tiếp theo',
+  );
+  String get fastOff => _t('Mode cepat dimatikan', 'Fast mode is off', 'ปิดโหมดเร็วแล้ว', 'Đã tắt chế độ nhanh');
   String means(String h, String m) =>
       _t('$h artinya $m', '$h means $m', '$h แปลว่า $m', '$h nghĩa là $m');
   String youPicked(String h, String p, String m) => _t(

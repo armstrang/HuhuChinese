@@ -333,6 +333,7 @@ class _LiveHead extends StatelessWidget {
             ),
             if ((r.mode == 'quiz' || r.mode == 'card') && !app.mockMode) ...[
               const SizedBox(width: 4),
+              if (r.mode == 'quiz' && r.cur?.q == 'm') const FastBtn(),
               RoundBtn(
                 icon: I.sliders,
                 onTap: () => openTune(context, r.mode),
