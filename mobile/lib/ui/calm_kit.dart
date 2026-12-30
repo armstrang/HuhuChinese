@@ -112,7 +112,8 @@ class _SceneP extends CustomPainter {
         c.drawCircle(Offset(z.width * x, y * sy), 1, Paint()..color = const Color(0x8CFFFFFF));
       }
     }
-    horizon(c, p, y + 6, z.width, bct: p.sky.bct);
+    // (a short head, on a phone lying down: the roofs stay under the title's words, QA R4)
+    horizon(c, p, y + 6, z.width, bct: p.sky.bct, k: p.sky.bct ? ((y - 60) / 49).clamp(.3, 1) : 1);
     c.restore();
   }
 
@@ -785,6 +786,29 @@ class SunBack extends CustomPainter {
 
   @override
   bool shouldRepaint(SunBack o) => !identical(o.p, p) || o.r != r;
+}
+
+/// on the ground: how much is done ([words]) with the button that practises it beside it, or under it where the words would
+/// be cut in the middle (a narrow phone with large text)
+class CountAct extends StatelessWidget {
+  final Widget words;
+  final Widget? act;
+  const CountAct({super.key, required this.words, this.act});
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (c, bc) {
+      final a = act;
+      if (a == null) return words;
+      if (bc.maxWidth / MediaQuery.textScalerOf(c).scale(1) < 190) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [words, const SizedBox(height: 14), Align(alignment: Alignment.centerLeft, child: a)],
+        );
+      }
+      return Row(children: [Expanded(child: words), const SizedBox(width: 16), a]);
+    },
+  );
 }
 
 /// where the learner speaks: the ground at the bottom of the window, from edge to edge, with what is pressed on it. The

@@ -275,12 +275,13 @@ class LaoshiCounsel {
   static CounselPact? activePact(App a) {
     final raw = _lhMap(a)['cp'];
     if (raw is! Map) return null;
-    final kindStr = raw['k'] as String?;
-    final topicId = raw['t'] as String? ?? '';
-    final start = (raw['s'] as num?)?.toInt() ?? 0;
-    final exp = (raw['e'] as num?)?.toInt() ?? 0;
+    final (kindStr, s, e) = (raw['k'], raw['s'], raw['e']);
+    final topicId = '${raw['t'] ?? ''}';
+    final start = s is num && s.isFinite ? s.toInt() : 0;
+    final exp = e is num && e.isFinite ? e.toInt() : 0;
     final today = a.lm.today();
-    if (kindStr == null || exp < today) return null;
+    // (a plan is three days: a last day further ahead stood there since a wrong clock)
+    if (exp < today || exp > today + 2) return null;
     for (final k in CounselPactKind.values) {
       if (k.name == kindStr) {
         return CounselPact(kind: k, topicId: topicId, startDay: start, expireDay: exp);

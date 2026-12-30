@@ -328,7 +328,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
           _audioReview = false;
         }
       });
-      if (heard == null) app.toast(app.t.talkNoHear, 2500);
+      if (heard == null) app.toast(app.calm.noEars, 5000);
       return;
     }
 
@@ -359,6 +359,11 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
       _listening = false;
       _live = '';
     });
+    if (heard == null) {
+      // nothing could listen: "not clear enough" would put it on the learner (QA O7)
+      if (app.listenBroke) app.toast(app.calm.noEars, 5000);
+      return;
+    }
     final hyps = _cleanHypotheses(heard);
     if (hyps.isEmpty) {
       app.toast(app.t.talkNoHear, 2500);
@@ -417,6 +422,7 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
       _clearAudio();
       final sc = s.submit(text);
       app.spkLog.spoke(app.lm.today(), sc * 10);
+      app.lm.addDay();
       app.saveSpk();
     });
     if (s.over) {

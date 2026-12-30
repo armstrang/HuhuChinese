@@ -22,6 +22,7 @@ import 'common.dart';
 import '../kit.dart' show Paper;
 import 'stage_flow.dart' show RestPage, StageView;
 import 'story_pics.dart' show StoryPic, StoryPics;
+import '../widgets.dart' show textsTall;
 import '../../app/chapter_quiz.dart' show sameSentence;
 import 'shadow_step.dart' show lessonTapped;
 
@@ -61,6 +62,9 @@ class RoleStep extends StatefulWidget {
 }
 
 class _RoleStepState extends State<RoleStep> {
+  /// (the page is built another way once the keyboard takes room: the box moves there with its field, or the keyboard
+  /// closed again the moment it opened; D5, 29 Dec 2026)
+  final _boxes = <int, GlobalKey>{};
   int k = 0;
   String? said;
   int score = 0;
@@ -147,6 +151,18 @@ class _RoleStepState extends State<RoleStep> {
     return StageView(slim: true, i: k + 1, n: n, part: at / math.max(1, n), left: at == 0 ? 0 : n - at);
   }
 
+  /// about how tall the task with its field and button is (large text, a long task). When it takes most of the page, the
+  /// page scrolls as one and nothing rests at the bottom (K-M1, 30 Dec 2026: the field stood under the edge)
+  double _lowTall(BuildContext context, List<String> say, bool one) => textsTall(
+    context,
+    one ? F.s(20, w: FontWeight.w700, h: 1.35) : F.s(15.5, w: FontWeight.w600, h: 1.35),
+    say,
+    // the page's own margins and the paper's, and a choice's
+    MediaQuery.sizeOf(context).width - 40 - 40 - (one ? 0 : 34),
+    each: one ? 0 : 30,
+    more: one ? 190 : 60,
+  );
+
   /// one turn a page: the exchange's picture and its line, what to say in the learner's language, the answer below
   Widget _page(BuildContext context, DLine turn, RoleChoice? pick, List<DLine> shown) {
     final p = Th.of(context).p;
@@ -207,11 +223,11 @@ class _RoleStepState extends State<RoleStep> {
         ),
         if (pick != null) ...[
           const SizedBox(height: 12),
-          AnswerBox(key: ValueKey('rl$k'), target: d.zh, hint: t.lsHint, ask: AnswerAsk(d.tr, hanzi: false), onAnswer: _answer),
+          AnswerBox(key: _boxes[k] ??= GlobalKey(), target: d.zh, hint: t.lsHint, ask: AnswerAsk(d.tr, hanzi: false), onAnswer: _answer),
         ],
       ],
     ];
-    return widget.room < 480
+    return widget.room < 480 || said == null && _lowTall(context, [if (pick != null) d.tr else for (final c in _shuffled(turn)) c.line.tr], pick != null) > widget.room * .55
         ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...top, const SizedBox(height: 12), ...low])
         : RestPage(room: widget.room, top: top, low: low);
   }

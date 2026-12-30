@@ -11,7 +11,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../app/app.dart';
-import '../../app/chapter_quiz.dart' show QKind;
+import '../../app/chapter_quiz.dart' show QItem, QKind;
 import '../../app/haptics.dart';
 import '../../app/lesson.dart';
 import '../../app/me.dart';
@@ -28,7 +28,7 @@ import '../peek.dart';
 import '../py_scope.dart';
 import '../flat.dart' show drawPlace, groundWave, horizon, placeCols;
 import '../theme.dart';
-import '../widgets.dart' show gluePieces;
+import '../widgets.dart' show withMarks;
 import 'motion_fx.dart' show Burst;
 
 /// buttons and options keep this height even on small phones
@@ -41,6 +41,9 @@ bool lessonSmall(BuildContext c) => MediaQuery.sizeOf(c).height < lessonSmallH;
 
 /// the words' recordings are there (a sentence is asked for on its own: `app.canSay`)
 bool lessonCanHear() => app.canSpeak() && app.ttsOK;
+
+/// a word asked by ear is heard here; one without a recording shows its pinyin instead (HSK 3 up)
+bool lessonHears(QItem q) => lessonCanHear() && app.lm.said(q.say, q.sayPy ?? '');
 
 /// a dialogue line can be heard: the other person's recording, or the model answer's
 bool lineCanHear(DLine d) => app.canSpeak() && d.voice.available || app.canSay(d.zh, pinyin: d.py);
@@ -434,25 +437,22 @@ class TapText extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.of(context).p;
     final st = F.s(size, family: F.hz, w: FontWeight.w500, c: color ?? p.fg, h: 1.35);
-    final toks = LessonLex.of(app).cut(zh);
+    final toks = withMarks(LessonLex.of(app).cut(zh));
     return Wrap(
-      children: gluePieces([
+      children: [
         for (final (t, w) in toks)
-          (
-            t,
-            w == null || onWord == null
-                ? Text(t, style: st)
-                : GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      Hx.tick();
-                      onWord!(w);
-                      Peek.show(context, w);
-                    },
-                    child: Text(t, style: st),
-                  ),
-          ),
-      ]),
+          w == null || onWord == null
+              ? Text(t, style: st)
+              : GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    Hx.tick();
+                    onWord!(w);
+                    Peek.show(context, w);
+                  },
+                  child: Text(t, style: st),
+                ),
+      ],
     );
   }
 }

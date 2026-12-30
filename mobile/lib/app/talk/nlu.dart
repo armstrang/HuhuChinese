@@ -762,7 +762,7 @@ class TalkNlu {
     }
     if (s.runes.every((r) => _digit.containsKey(String.fromCharCode(r)))) {
       // 八五 → 85, 九 → 9
-      return int.parse(s.runes.map((r) => _digit[String.fromCharCode(r)]!).join());
+      return int.tryParse(s.runes.map((r) => _digit[String.fromCharCode(r)]!).join());
     }
     // unit = the unit just before a last bare digit: 三千五 = 3500, 两万三千五 = 23500, 两万五 = 25000;
     // after 零 the digit stays itself (两万零五 = 20005).

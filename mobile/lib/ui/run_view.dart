@@ -207,16 +207,18 @@ class _RunScreenState extends State<RunScreen> {
     if (m == null && it != null && r.brk == null && !r.exam) return _live(context, r, it, title, body);
     // the BCT practice's questions: its title and clock on top, the question and its answers fill the rest
     if (m != null && it != null && r.brk == null) {
+      // (a part's opening is a page as wide as the window, with its own margins: no narrow box round it)
+      final opens = !m.shown.contains(it.part);
       return Padding(
         padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 10),
         child: Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: liveWidth(context)),
+            constraints: BoxConstraints(maxWidth: opens ? double.infinity : liveWidth(context)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: opens ? math.max(16.0, (MediaQuery.sizeOf(context).width - 680) / 2) : 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [Capsule(title: title), const SizedBox(height: 12), SkyZone(child: _RunHead(r))],
@@ -616,58 +618,41 @@ class _CardView extends StatelessWidget {
     final d = it.d;
     final back = it.st == 'back';
     final checking = it.st == 'check';
-    final front = CardFace(
-      child: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            right: 0,
-            left: 0,
-            child: Align(
-              alignment: Alignment.topRight,
-              child: R.fresh(it)
-                  ? Text(
-                      t.newWord,
-                      style: F.s(12.5, w: FontWeight.w800, c: th.acc),
-                    )
-                  : LevelLine(d),
+    final small = R.fresh(it) ? Text(t.newWord, style: F.s(12.5, w: FontWeight.w800, c: th.acc)) : LevelLine(d);
+    final word = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // large text on a small phone or one lying down: one line that shrinks to the card's width and height
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              d.h,
+              maxLines: 1,
+              style: F.s(
+                math.min(150, math.max(72, MediaQuery.sizeOf(context).width * (d.h.length > 2 ? .2 : .3))),
+                w: FontWeight.w500,
+                family: F.hz,
+                c: p.fg,
+                h: 1,
+              ),
+              locale: const Locale('zh', 'CN'),
+              textScaler: TextScaler.linear(th.fsd),
             ),
           ),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // large text on a small phone or one lying down: one line that shrinks to the card's width and height
-                Flexible(child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                  d.h,
-                  maxLines: 1,
-                  style: F.s(
-                    math.min(150, math.max(72, MediaQuery.sizeOf(context).width * (d.h.length > 2 ? .2 : .3))),
-                    w: FontWeight.w500,
-                    family: F.hz,
-                    c: p.fg,
-                    h: 1,
-                  ),
-                  locale: const Locale('zh', 'CN'),
-                  textScaler: TextScaler.linear(th.fsd),
-                  ),
-                )),
-                const SizedBox(height: 10),
-                Spk(
-                  d.h,
-                  size: 46,
-                  onSpoken: () {
-                    if (it.st == 'front') it.heard = true;
-                  },
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 10),
+        Spk(
+          d.h,
+          pinyin: d.p,
+          size: 46,
+          onSpoken: () {
+            if (it.st == 'front') it.heard = true;
+          },
+        ),
+      ],
     );
+    final front = CardFace(child: CardWord(small: small, word: word));
     // no word picture here: only some words have one (Josh, 23 Dec 2026); a chapter's words are seen in its story
     final backFace = CardFace(
       scroll: true,
@@ -728,7 +713,8 @@ class _CardView extends StatelessWidget {
           Text(
             t.fcHint,
             textAlign: TextAlign.center,
-            style: F.s(15, c: p.soft, h: 1.35),
+            // (a phone lying down: on the hills)
+            style: F.s(15, c: lowRoom(context) ? p.fg : p.soft, h: 1.35),
           ),
           const SizedBox(height: 12),
           row,
@@ -862,6 +848,31 @@ class CardFace extends StatelessWidget {
             ],
           )
         : child,
+  );
+}
+
+/// a card's front: the word in the middle, the small line in the top corner. A short card (a phone lying down, large text)
+/// keeps the line over the word, never on it
+class CardWord extends StatelessWidget {
+  final Widget? small;
+  final Widget word;
+  const CardWord({super.key, this.small, required this.word});
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (c, bc) => bc.maxHeight < 300
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (small case final x?) Align(alignment: Alignment.topRight, child: x),
+              Expanded(child: Center(child: word)),
+            ],
+          )
+        : Stack(
+            children: [
+              if (small case final x?) Positioned(top: 0, right: 0, left: 0, child: Align(alignment: Alignment.topRight, child: x)),
+              Center(child: word),
+            ],
+          ),
   );
 }
 

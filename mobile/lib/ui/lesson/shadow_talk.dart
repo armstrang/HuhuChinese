@@ -18,6 +18,7 @@ import '../../app/chapter_quiz.dart';
 import '../../app/haptics.dart';
 import '../../app/lesson/aids.dart';
 import '../../app/lesson/grade.dart';
+import '../../app/lesson/review_queue.dart';
 import '../../app/shadow.dart';
 import '../../app/speech.dart' show SpeakResult;
 import '../../app/voice_pack.dart';
@@ -34,7 +35,7 @@ import '../theme.dart';
 import '../py_scope.dart';
 import 'common.dart';
 import 'say_line.dart';
-import 'stage_flow.dart' show RestPage, StageView, TiruMic, TiruScore;
+import 'stage_flow.dart' show RestPage, StageScreenState, StageView, TiruMic, TiruScore;
 
 /// opens [talk] of [ch] over the chapter sheet; [onDone] runs when it is closed (the sheet shows the new best)
 Future<void> openShadowTalk(BuildContext context, SyllabusChapter ch, ShadowTalk talk, {VoidCallback? onDone}) async {
@@ -74,6 +75,10 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
   /// the microphone could not be used (plan v10.3, QA R-M1: per line; while it stays refused, every line)
   final lineFails = <int, int>{};
   int micDown = 0, micPoke = 0;
+
+  /// tries in a row in which nothing was heard: from [silentMost] on, a line may be said without a score (a phone whose
+  /// microphone or recognizer stays silent without an error held the learner here for good, QA M6, 29 Dec 2026)
+  int silent = 0;
   bool playing = false;
 
   /// the last try: per character heard right, and heard in its syllable with another tone
@@ -91,7 +96,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
   Aid get pyAid => pinyinAid(level);
   Aid get trAid => meaningAid(level);
 
-  bool get _micGone => app.micBlocked || !app.canListen;
+  bool get _micGone => app.micBlocked || !app.canListen || app.listenBroke;
   bool get micCard => (lineFails[i] ?? 0) > 0 || _micGone && micDown > 0;
   bool get canFollow =>
       !lessonCanTalk() || (lineFails[i] ?? 0) >= failsToFollow || _micGone && micDown >= failsToFollow;
@@ -146,8 +151,10 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
     if (done || talk.lines.isEmpty || i >= talk.lines.length) return;
     lastOk = r.ok;
     lastTone = r.toneOff;
+    silent = 0;
     final n = (said[i] ?? 0) + 1;
     said[i] = n;
+    if (n == 1) ReviewQueue.micWorks(app);
     if (n == 1 && grading) LessonGrader(app).shadow(_wordsIn(line.zh), score);
     best[i] = (best[i] ?? 0) > score ? best[i]! : score;
     setState(() {});
@@ -230,7 +237,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
       heard.clear();
       back.clear();
       lineFails.clear();
-      micDown = 0;
+      micDown = silent = 0;
       lastOk = lastTone = null;
     });
     _play();
@@ -372,6 +379,7 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
               enabled: !playing && heard.contains(i),
               onScore: _said,
               onTrouble: _micTrouble,
+              onSilence: () => setState(() => silent++),
               poke: micPoke,
               note: playing ? t.shListen : null,
             ),
@@ -386,7 +394,14 @@ class ShadowTalkScreenState extends State<ShadowTalkScreen> {
               LMain(label: t.lsMicAllow, onTap: playing ? null : () => setState(() => micPoke++)),
           ] else
             // under 80, or helped: the microphone is there to try again; going on meets the line again in 回
-            SizedBox(height: 48, child: n == 0 ? null : QuietLink(t.shNextLater, onTap: _next)),
+            SizedBox(
+              height: 48,
+              child: n > 0
+                  ? QuietLink(t.shNextLater, onTap: _next)
+                  : silent >= StageScreenState.silentMost
+                  ? QuietLink(t.lsFollowNoScore, onTap: playing || _following ? null : _follow)
+                  : null,
+            ),
         ],
       ],
       speak: true,

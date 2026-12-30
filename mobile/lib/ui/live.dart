@@ -17,6 +17,7 @@ import 'sheet.dart';
 import 'sky.dart';
 import 'theme.dart';
 import 'turn.dart';
+import 'widgets.dart' show textWidth;
 
 /// a round that runs inside another screen (BCT on Home, grammar practice): that screen's name, else null
 final liveIn = ValueNotifier<String?>(null);
@@ -302,7 +303,9 @@ class _LiveFitState extends State<LiveFit> {
                   if (on != _scrolled) setState(() => _scrolled = on);
                   return false;
                 },
-                child: SingleChildScrollView(
+                child: ClipRect(
+                  clipper: const _OverFoot(),
+                  child: SingleChildScrollView(
                   // the light behind the words has no edge of its own; once the page scrolls it stays under the head
                   clipBehavior: _scrolled ? Clip.hardEdge : Clip.none,
                   padding: EdgeInsets.fromLTRB(16, 12, 16, end),
@@ -316,7 +319,7 @@ class _LiveFitState extends State<LiveFit> {
                     prompt: _ask(p.bg, top: room < 560 ? 8 : 26),
                     answers: Padding(padding: const EdgeInsets.only(top: 16), child: answers),
                   ),
-                ),
+                )),
               );
             },
           ),
@@ -325,6 +328,16 @@ class _LiveFitState extends State<LiveFit> {
       ],
     );
   }
+}
+
+/// what is longer than its room ends over what stands at the bottom, also while nothing has scrolled yet (the sides and the
+/// top stay open: the light behind the words has no edge)
+class _OverFoot extends CustomClipper<Rect> {
+  const _OverFoot();
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(-400, -400, size.width + 400, size.height);
+  @override
+  bool shouldReclip(_OverFoot o) => false;
 }
 
 /// what follows an answer, on the bottom edge: [lines] over one button
@@ -367,11 +380,18 @@ class AutoNext extends StatefulWidget {
 }
 
 class _AutoNextState extends State<AutoNext> with SingleTickerProviderStateMixin {
-  late final _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))
+  // (time to look at the answer, not an effect: with the phone's animations off it still lasts its second and a half)
+  late final _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500), animationBehavior: AnimationBehavior.preserve)
     ..addStatusListener((s) {
       if (s == AnimationStatus.completed) widget.onDone();
     })
     ..forward();
+
+  @override
+  void initState() {
+    super.initState();
+    _a.value; // (it starts here, whether its line is drawn or not)
+  }
 
   @override
   void dispose() {
@@ -384,14 +404,19 @@ class _AutoNextState extends State<AutoNext> with SingleTickerProviderStateMixin
     final p = Th.pal(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 6, 20, MediaQuery.paddingOf(context).bottom + 24),
-      child: Row(
+      child: LayoutBuilder(builder: (context, room) {
+        final hold = F.s(14, c: p.soft), right = F.s(17, w: FontWeight.w800, c: p.good);
+        // large text in a narrow half: the two texts need the room of the line between them
+        final bar = textWidth(context, app.t.fbRight, right) + textWidth(context, app.calm.quizHold, hold) + 60 < room.maxWidth;
+        return Row(
         children: [
           Semantics(
             liveRegion: true,
-            child: Text(app.t.fbRight, style: F.s(17, w: FontWeight.w800, c: p.good)),
+            child: Text(app.t.fbRight, style: right),
           ),
           const SizedBox(width: 14),
-          Expanded(
+          if (bar)
+            Expanded(
             child: AnimatedBuilder(
               animation: _a,
               builder: (c, _) => ClipRRect(
@@ -412,13 +437,11 @@ class _AutoNextState extends State<AutoNext> with SingleTickerProviderStateMixin
               ),
             ),
           ),
-          const SizedBox(width: 14),
-          Flexible(
-            flex: 0,
-            child: Text(app.calm.quizHold, style: F.s(14, c: p.soft)),
-          ),
+          if (bar) const SizedBox(width: 14),
+          bar ? Text(app.calm.quizHold, style: hold) : Expanded(child: Text(app.calm.quizHold, textAlign: TextAlign.end, style: hold)),
         ],
-      ),
+        );
+      }),
     );
   }
 }

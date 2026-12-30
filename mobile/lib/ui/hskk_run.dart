@@ -43,6 +43,7 @@ class _HkRunState extends State<HkRunScreen> {
   String partial = '';
   ({List<bool> ok, int frontier, double progress})? live; // a text read aloud: what has been read so far
   bool noListen = false;
+  bool get _deaf => !app.canListen || app.micBlocked;
 
   HkTask get task => tasks[i];
   SpkItem get it => task.it;
@@ -98,7 +99,7 @@ class _HkRunState extends State<HkRunScreen> {
     if (run.mock) {
       final ts = <HkTask>[];
       for (final (k, n) in hkPaper(run.lv)) {
-        for (final x in log.take(bank.of(run.lv, k), n, mock: true)) {
+        for (final x in log.take(_said(bank, k), n, mock: true)) {
           ts.add(HkTask(x));
         }
       }
@@ -116,13 +117,21 @@ class _HkRunState extends State<HkRunScreen> {
     }
   }
 
+  /// what is heard needs its recording: a sentence edited since waits for its new one
+  List<SpkItem> _said(SpkBank bank, String k) {
+    final all = bank.of(run.lv, k), v = VoicePack.instance;
+    if (!hkHeard(k) || !v.ready || all.every((x) => v.hasClip(VoicePack.lineClip(x.zh)))) return all;
+    final some = [for (final x in all) if (v.hasClip(VoicePack.lineClip(x.zh))) x];
+    return some.isEmpty ? all : some;
+  }
+
   void _practiceRound(SpkBank bank) {
     final n = switch (run.k) {
       'r' || 'x' || 'a' || 'p' => 5,
       's' || 'q' => 2,
       _ => 1,
     };
-    tasks = [for (final x in app.spkLog.take(bank.of(run.lv, run.k), n)) HkTask(x)];
+    tasks = [for (final x in app.spkLog.take(_said(bank, run.k), n)) HkTask(x)];
     app.saveSpk();
     i = 0;
     if (tasks.isEmpty) {
@@ -199,6 +208,7 @@ class _HkRunState extends State<HkRunScreen> {
 
   Future<void> _speak() async {
     if (busy || _askingLeave) return;
+    noListen = false;
     final seq = ++_speakSeq;
     _tick?.cancel();
     _playSeq++;
@@ -259,7 +269,8 @@ class _HkRunState extends State<HkRunScreen> {
     busy = false;
     if (heard == null) {
       // Cancelled/paused (e.g. app backgrounded) or permission/recognizer missing: do NOT score 0 silently.
-      setState(() => noListen = !app.canListen);
+      // (a refused microphone too: a mock test stood still here, with nothing to press but the microphone, QA M7)
+      setState(() => noListen = _deaf || app.listenBroke);
       return;
     }
     _mark(heard, used);
@@ -275,6 +286,14 @@ class _HkRunState extends State<HkRunScreen> {
     if (idx.length < 4) return false;
     final last = idx.sublist(idx.length - 3);
     return last.every((k) => r.ok[k]) && r.progress > .6;
+  }
+
+  /// on without an answer: nothing on the phone could listen, so the question carries no score (QA O6)
+  void _mute() {
+    task
+      ..done = true
+      ..mute = true;
+    run.mock ? _nextMock() : _next();
   }
 
   void _mark(List<String> heard, int secs) {
@@ -294,6 +313,7 @@ class _HkRunState extends State<HkRunScreen> {
     t.done = true;
     app.spkLog.counted(it.lv, it.k);
     app.spkLog.spoke(app.lm.today(), t.score);
+    if (t.heard.isNotEmpty) app.lm.addDay();
     app.saveSpk();
     if (run.mock) {
       _nextMock();
@@ -319,8 +339,10 @@ class _HkRunState extends State<HkRunScreen> {
 
   void _endMock() {
     final m = mock!;
-    app.spkLog.saveMock(m, app.lm.now());
-    app.saveSpk();
+    if (m.heardAny) {
+      app.spkLog.saveMock(m, app.lm.now());
+      app.saveSpk();
+    }
     app.inExam = false;
     app.changed();
     setState(() => ph = _Ph.mockEnd);
@@ -339,6 +361,7 @@ class _HkRunState extends State<HkRunScreen> {
     final t = task;
     t
       ..done = false
+      ..mute = false
       ..heard = ''
       ..score = 0
       ..said = null
@@ -354,7 +377,7 @@ class _HkRunState extends State<HkRunScreen> {
   }
 
   bool _back() {
-    if (busy) {
+    if (busy && !run.mock) {
       Native.I.listenStop();
       return true;
     }
@@ -377,6 +400,13 @@ class _HkRunState extends State<HkRunScreen> {
     _playSeq++;
     _playingTts = false;
     app.stopSpeaking();
+    // an answer under way is cut off and not marked; after "stay" it is said again (QA M8: ✕ ended it unasked)
+    final wasSpeaking = busy;
+    if (busy) {
+      _speakSeq++;
+      busy = false;
+      Native.I.listenStop();
+    }
     final t = app.t;
     var yes = false;
     try {
@@ -390,6 +420,8 @@ class _HkRunState extends State<HkRunScreen> {
       _speakSeq++;
       app.stopSpeaking();
       app.go(app.hkFrom);
+    } else if (wasSpeaking && ph == _Ph.speak) {
+      await _speak();
     } else if (pausedPh == _Ph.prep && ph == _Ph.prep && pausedLeft > 0) {
       _countdown(_Ph.prep, pausedLeft, then: _speak);
     } else if (pausedPh == _Ph.listen && ph == _Ph.listen && (wasPlaying || played == 0)) {
@@ -414,7 +446,9 @@ class _HkRunState extends State<HkRunScreen> {
       bottom: false,
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+          // (the opening and the results keep their own margins, measured on the window: a narrow box round them left
+          // a tablet lying down a column of a few letters)
+          constraints: BoxConstraints(maxWidth: page ? double.infinity : 680),
           child: Column(
             children: [
               if (!page)
@@ -603,6 +637,7 @@ class _HkRunState extends State<HkRunScreen> {
               Text(it.zh, locale: const Locale('zh', 'CN'), style: F.s(20, family: F.zh, w: FontWeight.w600, c: p.fg, h: 1.5)),
               const SizedBox(height: 4),
               Text(it.py, style: F.s(13.5, c: p.soft, h: 1.4)),
+              if (it.trIn(app.lang).isNotEmpty) ...[const SizedBox(height: 6), Text(it.trIn(app.lang), style: F.s(13.5, c: p.mute, h: 1.4))],
             ],
           ],
         ),
@@ -684,7 +719,7 @@ class _HkRunState extends State<HkRunScreen> {
         Text(partial, locale: const Locale('zh', 'CN'), style: F.s(17, family: F.zh, c: p.fg, h: 1.5)),
       ]);
     }
-    if (noListen) kids.addAll([const SizedBox(height: 14), _Note(t.hkNoListen, warn: true)]);
+    if (noListen) kids.addAll([const SizedBox(height: 14), _Note(app.micBlocked ? t.spkDenied : (app.canListen ? app.calm.noEars : t.hkNoListen), warn: true)]);
 
     // ---- the marks (practice)
     if (result) kids.addAll(_marks(context));
@@ -715,16 +750,15 @@ class _HkRunState extends State<HkRunScreen> {
       bottom = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Clock(label: t.hkLeft, leftV: _leftV, total: total),
-          const SizedBox(height: 8),
+          if (total > 0) ...[_Clock(label: t.hkLeft, leftV: _leftV, total: total), const SizedBox(height: 8)],
           BigMic(
-            onTap: busy ? () => Native.I.listenStop() : (noListen ? null : _speak),
+            onTap: busy ? () => Native.I.listenStop() : (noListen && !app.canListen ? null : _speak),
             busy: busy,
             levelListenable: level,
             seconds: math.max(1, total),
           ),
           Text(busy ? t.hkListening : t.spkTap, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w600, c: p.fg)),
-          if (noListen) ...[const SizedBox(height: 8), GroundBtn(t.next, onTap: () => _mark(const [], 0))],
+          if (noListen) ...[const SizedBox(height: 8), GroundBtn(t.next, onTap: _mute)],
         ],
       );
     } else {
@@ -768,7 +802,7 @@ class _HkRunState extends State<HkRunScreen> {
         ),
       ],
     ));
-    if (it.k == 's' || it.k == 't') {
+    if ((it.k == 's' || it.k == 't') && it.trIn(app.lang).isNotEmpty) {
       out.addAll([
         const SizedBox(height: 10),
         Align(
@@ -778,7 +812,7 @@ class _HkRunState extends State<HkRunScreen> {
             child: Text(t.hkMeaning, style: F.s(14, w: FontWeight.w700, c: th.acc)),
           ),
         ),
-        if (showTr && it.trIn(app.lang).isNotEmpty) Text(it.trIn(app.lang), style: F.s(14, c: p.soft, h: 1.45)),
+        if (showTr) Text(it.trIn(app.lang), style: F.s(14, c: p.soft, h: 1.45)),
       ]);
     }
     if (it.k == 'r' || it.k == 'x' || it.k == 'a') {
@@ -790,7 +824,8 @@ class _HkRunState extends State<HkRunScreen> {
 
   Widget _practiceEnd(BuildContext context) {
     final d = app.dna, t = app.t;
-    final avg = tasks.isEmpty ? 0 : (tasks.fold<int>(0, (a, x) => a + x.score) / tasks.length).round();
+    final said = [for (final x in tasks) if (!x.mute) x];
+    final avg = said.isEmpty ? 0 : (said.fold<int>(0, (a, x) => a + x.score) / said.length).round();
     return CalmPage(
       title: hkKindName(run.k),
       onBack: _back,
@@ -804,9 +839,12 @@ class _HkRunState extends State<HkRunScreen> {
         onLink: () => app.go(app.hkFrom),
       ),
       children: [
-        ScoreHero(value: avg, max: 100, cut: 60, cutLabel: d.targetAt(60), good: avg >= 60, verdict: avg >= 60 ? d.overTarget : d.underTarget, sub: d.qs(tasks.length)),
-        if (tasks.isNotEmpty)
-          LaoshiAdvice(head: hkWhy(tasks.reduce((a, b) => b.score < a.score ? b : a)), items: hkAdvice([for (final x in tasks) x], null)),
+        if (said.isEmpty)
+          SkySay(t.lsNoScore, sub: app.calm.noEars)
+        else ...[
+          ScoreHero(value: avg, max: 100, cut: 60, cutLabel: d.targetAt(60), good: avg >= 60, verdict: avg >= 60 ? d.overTarget : d.underTarget, sub: d.qs(said.length)),
+          LaoshiAdvice(head: hkWhy(said.reduce((a, b) => b.score < a.score ? b : a)), items: hkAdvice(said, null)),
+        ],
         CalmH(d.yourAnswers),
         HkAnswers(tasks),
         _guide(context),

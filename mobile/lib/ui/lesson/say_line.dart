@@ -19,6 +19,7 @@ import '../kit.dart' show Hit48, Paper;
 import '../peek.dart';
 import '../theme.dart';
 import '../py_scope.dart';
+import '../widgets.dart' show withMarks;
 import 'common.dart';
 import 'stage_flow.dart' show TiruScore;
 
@@ -104,7 +105,7 @@ class SayLine extends StatelessWidget {
                 label: x,
                 child: Wrap(
                   children: [
-                    for (final (s, w) in LessonLex.of(app).cut(x))
+                    for (final (s, w) in withMarks(LessonLex.of(app).cut(x)))
                       () {
                         final from = at;
                         at += s.runes.length;

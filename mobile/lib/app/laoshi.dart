@@ -1351,15 +1351,15 @@ class LaoshiEngine {
       if (acc >= 90) {
         return LaoshiForensic(
           kind: ForensicKind.quadSharp,
-          headline: copy.fxQuadSharp(0, acc),
+          headline: copy.fxBctSharp(acc),
           detail: copy.fxQuadSharpDetail,
         );
       }
       if (acc >= 80) {
         return LaoshiForensic(
           kind: ForensicKind.quadCareful,
-          headline: copy.fxQuadCareful(0, acc),
-          detail: copy.fxQuadCarefulDetail,
+          headline: copy.fxBctCareful(acc),
+          detail: copy.fxBctCarefulDetail,
         );
       }
       return LaoshiForensic(
@@ -1388,7 +1388,17 @@ class LaoshiEngine {
   static List<LaoshiLeech> _detectHskLeeches(App a, LaoshiCopy copy, int lv) {
     final lm = a.lm;
     final t = lm.now();
-    final conf = lm.confs();
+    // each word's most frequent mix-up, gathered in one pass (word by word it took seconds with thousands of both)
+    final twins = <String, (int, String)>{};
+    lm.confs().forEach((k, count) {
+      final parts = k.split('|');
+      if (parts.length != 2) return;
+      for (final (id, otherId) in [(parts[0], parts[1]), (parts[1], parts[0])]) {
+        final other = lm.idx[otherId];
+        if (other == null || (!a.band && other.l > 6) || count < (twins[id]?.$1 ?? 0)) continue;
+        twins[id] = (count, other.h);
+      }
+    });
     final scored = <(double sc, Word d, int wrong, int retPct, String? twin)>[];
 
     lm.mem.forEach((id, e) {
@@ -1400,20 +1410,7 @@ class LaoshiEngine {
       if (wrong == 0 && right < 2) return;
       final r = lm.rNowE(e, t);
       final retPct = (r * 100).round().clamp(0, 100);
-      String? twin;
-      var bestTwinN = 0;
-      conf.forEach((k, count) {
-        if (count < bestTwinN) return;
-        final parts = k.split('|');
-        if (parts.length != 2) return;
-        final otherId = parts[0] == id ? parts[1] : (parts[1] == id ? parts[0] : null);
-        if (otherId == null) return;
-        final other = lm.idx[otherId];
-        if (other != null && (a.band || other.l <= 6)) {
-          bestTwinN = count;
-          twin = other.h;
-        }
-      });
+      final (bestTwinN, twin) = twins[id] ?? (0, null);
       final leechBonus = lm.isLeech(id, e) ? 5.0 : 0.0;
       final sc = wrong * 2.4 + e.w[0] * 0.7 + (1.0 - r) * 4.0 + leechBonus + bestTwinN * 1.5;
       scored.add((sc, d, wrong, retPct, twin));

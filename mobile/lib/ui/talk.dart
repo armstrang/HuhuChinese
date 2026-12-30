@@ -510,7 +510,8 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       if (!app.canListen) {
         setState(() => _noMic = true);
       }
-      // null = cancelled, paused, or already explained by listenRaw.
+      // null = paused, or already explained by listenRaw; else nothing could listen (QA O7)
+      if (app.listenBroke) app.toast(app.calm.noEars, 5000);
       return;
     }
     final hypotheses = _cleanHypotheses(heard);
@@ -529,6 +530,7 @@ class _TalkState extends State<TalkScreen> with WidgetsBindingObserver {
       _msgs.add(_Msg.client(line.zh, line.id));
       if (_d.over) _rep = coach(_d, lang: app.lang);
     });
+    app.lm.addDay();
     _down();
   }
 

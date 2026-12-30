@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'motion.dart' show Enter, calmOf;
 import '../app/app.dart';
 import '../app/haptics.dart';
+import '../app/lesson/reading.dart' show sameOrder;
 import '../app/runner.dart';
 import '../app/syllabus.dart' show SyllabusEngine;
 import '../engine/learn.dart';
@@ -187,7 +188,7 @@ class _QPage extends StatelessWidget {
   const _QPage({required this.title, required this.head, required this.child});
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 10),
+    padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + (KeyboardRoom.tight(context) ? 4 : 10)),
     child: Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: liveWidth(context)),
@@ -199,8 +200,9 @@ class _QPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Capsule(title: title),
-                  const SizedBox(height: 12),
+                  // (typing with little room: the title gives its place to the word that is asked)
+                  if (KeyboardRoom.tight(context)) const SizedBox.shrink() else Capsule(title: title),
+                  SizedBox(height: KeyboardRoom.tight(context) ? 0 : 12),
                   // written on the painting: its own ink
                   SkyZone(
                     child: Builder(
@@ -269,6 +271,7 @@ class _QCard extends StatefulWidget {
 class _QCardState extends State<_QCard> {
   final _in = TextEditingController();
   final _focus = FocusNode();
+  final _field = GlobalKey();
   Timer? _sayTimer;
 
   @override
@@ -330,14 +333,34 @@ class _QCardState extends State<_QCard> {
       c.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            runSpacing: 6,
             children: [chip(it.extra == null ? t.ptStep1 : '${t.ptStep1} ✓', it.extra == null), chip(t.ptStep2, it.extra != null)],
           ),
         ),
       );
     }
     c.add(qPrompt(context, it, aid: widget.aid));
+    final idk = Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Center(
+          child: Press(
+            onTap: busy ? null : () => widget.onPick(-1),
+            scale: .97,
+            label: t.idk,
+            child: Hit48(
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(t.idk, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w800, c: widget.pick == -1 ? p.fg : th.acc)),
+                  if (pt) Text(t.ptIdkNote, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
     // the question in the middle of the page, its answers as large as the page allows, "don't know" under them
     final ask = [...c];
     c.clear();
@@ -347,8 +370,9 @@ class _QCardState extends State<_QCard> {
       c.addAll([OrderPad(it, key: ValueKey(it), onDone: busy ? null : widget.onOrder)]);
       if (pt) c.add(Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.ptOrderNote, textAlign: TextAlign.center, style: F.s(14, c: p.soft))));
     } else if (_typing) {
-      c.addAll([
-        Row(
+      final tight = KeyboardRoom.tight(context);
+      final field = Row(
+          key: _field,
           children: [
             Expanded(
               child: Glass(
@@ -357,7 +381,7 @@ class _QCardState extends State<_QCard> {
                 child: TextField(
                   controller: _in,
                   focusNode: _focus,
-                  scrollPadding: fieldScrollPadding,
+                  scrollPadding: tight ? TypeTight.pad : fieldScrollPadding,
                   readOnly: busy,
                   autocorrect: false,
                   enableSuggestions: false,
@@ -377,9 +401,10 @@ class _QCardState extends State<_QCard> {
             const SizedBox(width: 8),
             GoBtn(label: it.q == 'pm' ? t.ptNext : t.pyCheck, short: true, onTap: busy ? null : _submit),
           ],
-        ),
-        Padding(padding: const EdgeInsets.fromLTRB(2, 6, 2, 0), child: Rich(t.pyHelp, style: F.s(13.5, c: p.soft, h: 1.45))),
-      ]);
+        );
+      final help = Padding(padding: const EdgeInsets.fromLTRB(2, 6, 2, 0), child: Rich(t.pyHelp, style: F.s(13.5, c: p.soft, h: 1.45)));
+      if (tight) return TypeTight(prompt: qPrompt(context, it, aid: widget.aid, tight: true), field: field, rest: [idk, help]);
+      c.addAll([field, help]);
     } else {
       final n = it.words?.length ?? it.tones!.length;
       rows = n;
@@ -389,27 +414,7 @@ class _QCardState extends State<_QCard> {
       }
       if (it.q == 'pm') c.add(Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.ptBoth, textAlign: TextAlign.center, style: F.s(14, c: p.soft))));
     }
-    c.add(
-      Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Center(
-          child: Press(
-            onTap: busy ? null : () => widget.onPick(-1),
-            scale: .97,
-            label: t.idk,
-            child: Hit48(
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(t.idk, textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w800, c: widget.pick == -1 ? p.fg : th.acc)),
-                  if (pt) Text(t.ptIdkNote, textAlign: TextAlign.center, style: F.s(14, c: p.soft)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    c.add(idk);
     return LiveFit(
       near: const {'c', 'f', 't'}.contains(it.q),
       rows: rows,
@@ -420,6 +425,45 @@ class _QCardState extends State<_QCard> {
   }
 }
 
+/// the time of a question as it is seen, 1 → 0: it stands still while the learner is asked about leaving, as the time
+/// itself does, and it is no decoration: with the phone's animations off it still takes its [sec] seconds (Flutter ran
+/// it twenty times faster there and showed 0 at once; audit, 29 Dec 2026)
+class _RunDown extends StatefulWidget {
+  final int sec;
+  final Widget Function(BuildContext context, double left) builder;
+  const _RunDown({super.key, required this.sec, required this.builder});
+  @override
+  State<_RunDown> createState() => _RunDownState();
+}
+
+class _RunDownState extends State<_RunDown> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    value: 1,
+    duration: Duration(seconds: widget.sec),
+    animationBehavior: AnimationBehavior.preserve,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    testHidden.addListener(_on);
+    _on();
+  }
+
+  void _on() => testHidden.value ? _c.stop() : _c.reverse();
+
+  @override
+  void dispose() {
+    testHidden.removeListener(_on);
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(animation: _c, builder: (c, _) => widget.builder(c, _c.value));
+}
+
 /// a question's clock: a ring that empties, the seconds left in it; red for the last 5 seconds
 class _Clock extends StatelessWidget {
   final int sec;
@@ -428,10 +472,9 @@ class _Clock extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Th.pal(context);
     return RepaintBoundary(
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 1, end: 0),
-        duration: Duration(seconds: sec),
-        builder: (c, v, _) {
+      child: _RunDown(
+        sec: sec,
+        builder: (c, v) {
           final left = (v * sec).ceil();
           final col = left <= 5 ? p.bad : p.fg;
           return Semantics(
@@ -579,7 +622,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
   void _order(List<String> o) {
     final it = _ptIt;
     if (it == null) return;
-    _answer(it, o.join() == (app.lm.ptPieces(it.d) ?? const []).join());
+    _answer(it, sameOrder(o.join(), (app.lm.ptPieces(it.d) ?? const []).join()));
   }
 
   void _finish() {
@@ -1081,8 +1124,8 @@ class _TribScreenState extends State<TribScreen> {
         final p = Th.pal(context);
         return [
       _head(context, st.i + 1, st.items.length),
-      // the strikes as a row of icons: done, current, still to come
-      Padding(
+      // the strikes as a row of icons: done, current, still to come (not while typing with little room)
+      if (KeyboardRoom.tight(context)) const SizedBox.shrink() else Padding(
         padding: const EdgeInsets.only(top: 2, bottom: 6),
         child: ExcludeSemantics(
           child: Row(
@@ -1115,7 +1158,7 @@ class _TribScreenState extends State<TribScreen> {
           ),
         ),
       ),
-      Padding(
+      if (KeyboardRoom.tight(context)) const SizedBox.shrink() else Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(strikeName(s.k), textAlign: TextAlign.center, style: F.s(16, w: FontWeight.w700, c: p.fg)),
       ),
@@ -1128,11 +1171,10 @@ class _TribScreenState extends State<TribScreen> {
               height: 5,
               color: p.fg.withValues(alpha: .16),
               alignment: Alignment.centerLeft,
-              child: TweenAnimationBuilder<double>(
+              child: _RunDown(
                 key: ValueKey(it),
-                tween: Tween(begin: 1, end: 0),
-                duration: Duration(seconds: it.limit!),
-                builder: (c, v, _) => FractionallySizedBox(widthFactor: v, heightFactor: 1, child: ColoredBox(color: p.sky.primary)),
+                sec: it.limit!,
+                builder: (c, v) => FractionallySizedBox(widthFactor: v, heightFactor: 1, child: ColoredBox(color: p.sky.primary)),
               ),
             ),
           ),
@@ -1145,7 +1187,7 @@ class _TribScreenState extends State<TribScreen> {
           pick: pick,
           onPick: _pick,
           onTyped: (v) => _pick(app.lm.pyCheck(it.d, v).ok ? -2 : -4),
-          onOrder: (o) => _pick(o.join() == (app.lm.ptPieces(it.d) ?? const []).join() ? -2 : -4)),
+          onOrder: (o) => _pick(sameOrder(o.join(), (app.lm.ptPieces(it.d) ?? const []).join()) ? -2 : -4)),
       ),
     );
   }

@@ -48,6 +48,18 @@ void main() {
     expect(bad.length, lessThan(5), reason: bad.take(5).join('\n'));
   });
 
+  test('what is said in practice has its meaning in four languages (HSKK Basic; pictures and stories at every level)', () {
+    for (final lv in [1, 2, 3]) {
+      for (final k in lv == 1 ? ['r', 'p'] : ['p', 'g']) {
+        for (final x in bank.of(lv, k)) {
+          for (final l in ['id', 'en', 'th', 'vi']) {
+            expect(x.w != null || (x.tr[l] ?? '').isNotEmpty, isTrue, reason: '$lv $k $l ${x.zh}');
+          }
+        }
+      }
+    }
+  });
+
   test('nothing in the bank names what lies past the gate', () {
     final raw = File('assets/data/speak.json').readAsStringSync();
     for (final w in ['真仙', '玄仙', '大罗', '仙门', 'HSK 7', 'HSK 8', 'HSK 9', '7–9', '7-9']) {

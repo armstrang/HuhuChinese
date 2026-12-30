@@ -29,6 +29,7 @@ import '../../app/grammar.dart' show GPoint;
 import '../theme.dart';
 import '../motion.dart' show calmOf;
 import '../practice_kit.dart' show PlayDisc;
+import '../widgets.dart' show OneWord, wholeGap;
 import '../word_ui.dart' show speakErrText, speakScore;
 import 'motion_fx.dart';
 import '../py_scope.dart';
@@ -200,7 +201,7 @@ class StageScreenState extends State<StageScreen> {
   int micDown = 0;
   final followedLines = <int>{};
   static const failsToFollow = 2;
-  bool get _micGone => app.micBlocked || !app.canListen;
+  bool get _micGone => app.micBlocked || !app.canListen || app.listenBroke;
   bool get micCard => (lineFails[i] ?? 0) > 0 || _micGone && micDown > 0;
   bool get canFollow =>
       !lessonCanTalk() || (lineFails[i] ?? 0) >= failsToFollow || _micGone && micDown >= failsToFollow;
@@ -209,6 +210,11 @@ class StageScreenState extends State<StageScreen> {
         lineFails[i] = (lineFails[i] ?? 0) + 1;
         micDown++;
       });
+
+  /// tries in a row in which nothing was heard: from [silentMost] on, a line may be said without a score (a phone whose
+  /// microphone or recognizer stays silent without an error held the learner here for good, QA M6, 29 Dec 2026)
+  int silent = 0;
+  static const silentMost = 3;
 
   /// a tap on the mic card's button starts the microphone again
   int micPoke = 0;
@@ -266,7 +272,9 @@ class StageScreenState extends State<StageScreen> {
             for (final (_, x, own) in rv)
               if ((x.kind != QKind.shadow || lessonCanTalk()) &&
                   (x.kind != QKind.dict || lessonCanHear()) &&
+                  (x.kind != QKind.listen || x.ask.isNotEmpty || lessonCanHear()) &&
                   (x.kind != QKind.picHear || lessonCanHear()) &&
+                  !ReviewQueue.mute(app, x) &&
                   // a find in the picture needs the picture (Play may not have fetched it yet)
                   (x.kind != QKind.see || ArtStore.I.has(ArtImg.panelPath(x.claim))) &&
                   (x.kind != QKind.scene || ArtImg.hasScene(own.sceneId)))
@@ -275,7 +283,15 @@ class StageScreenState extends State<StageScreen> {
         : ChapterQuiz.stage(app, l, s, seed: seed, canHear: lessonCanHear(), canSee: ArtImg.hasScene(l.sceneId), pics: StoryPics.on(l));
   }
 
+  /// a new question is read from its top: the page kept the last one's place, and its first lines stood out of sight on a
+  /// small phone (QA R2, 29 Dec 2026)
+  void _top() {
+    final at = Scrollable.maybeOf(context)?.position;
+    if (at != null && at.hasPixels && at.pixels > 0) at.jumpTo(0);
+  }
+
   void _start() {
+    _top();
     if (reviewing) {
       setState(() => phase = StagePhase.run);
       _play();
@@ -461,9 +477,11 @@ class StageScreenState extends State<StageScreen> {
     if (!mounted || phase != StagePhase.run || i >= quiz.items.length) return;
     lastOk = r?.ok;
     lastTone = r?.toneOff;
+    silent = 0;
     final n = (said[i] ?? 0) + 1;
     said[i] = n;
     triesOf[i] = (triesOf[i] ?? 0) + 1;
+    if (n == 1) ReviewQueue.micWorks(app);
     if (n == 1) {
       if (grading) LessonGrader(app).shadow(l.wordsIn(q.ask), score);
       l.evidence.speak.add(score);
@@ -533,6 +551,7 @@ class StageScreenState extends State<StageScreen> {
       picked = -1;
       text = '';
     });
+    _top();
     _play();
   }
 
@@ -1099,7 +1118,7 @@ class StageScreenState extends State<StageScreen> {
   String _ask() {
     final t = app.t;
     return switch (q.kind) {
-      QKind.listen => lessonCanHear() ? t.lsQListen : t.lsQRead,
+      QKind.listen => lessonHears(q) ? t.lsQListen : t.lsQRead,
       QKind.tone => t.lsQTone,
       QKind.char => t.lsQChar,
       QKind.word => t.lsQWord,
@@ -1240,7 +1259,9 @@ class StageScreenState extends State<StageScreen> {
       h: 1.3,
     );
     final asked = _asked(q);
-    final askIsHan = asked.runes.any((r) => isHan(String.fromCharCode(r)));
+    // (a prompt in the learner's language that names someone, "Kamu mengingatkan 艾娜: …", is not a Chinese one)
+    final hanN = asked.runes.where((r) => isHan(String.fromCharCode(r))).length;
+    final askIsHan = hanN > 0 && hanN * 2 >= RegExp(r'\p{L}', unicode: true).allMatches(asked).length;
     return [
       // the question stands on the pale sky itself
       SizedBox(
@@ -1267,7 +1288,7 @@ class StageScreenState extends State<StageScreen> {
               )
             else if (q.ask.isNotEmpty || q.kind != QKind.pattern) _askRow(context, _ask()) else ...[_askRow(context, _name), const SizedBox(height: 6), Text(_ask(), style: latin(_ask()))],
             const SizedBox(height: 8),
-            if ((q.kind == QKind.listen || q.kind == QKind.dict || q.kind == QKind.picHear) && lessonCanHear())
+            if (q.kind == QKind.listen ? lessonHears(q) : (q.kind == QKind.dict || q.kind == QKind.picHear) && lessonCanHear())
               Center(child: PlayDisc(onTap: () => lessonSay(q.say, py: q.sayPy, clip: q.clip), label: t.lsQListen))
             else if (q.kind == QKind.msg)
               PhoneMsg(
@@ -1305,7 +1326,7 @@ class StageScreenState extends State<StageScreen> {
             else if (q.kind == QKind.dict)
               Text(t.lsQRead, style: F.s(16, c: p.soft))
             else if (asked.isNotEmpty)
-              Text(asked, locale: askIsHan ? const Locale('zh', 'CN') : null, style: askIsHan ? han(asked) : latin(asked)),
+              Text(wholeGap(asked), locale: askIsHan ? const Locale('zh', 'CN') : null, style: askIsHan ? han(asked) : latin(asked)),
             // (a word's meaning question has its reading as its second line; a tone question asks for it)
             if (_pyShown && askIsHan && {QKind.story, QKind.gap, QKind.char, QKind.drop, QKind.trans, QKind.pattern, QKind.order, QKind.make}.contains(q.kind))
               Text(_py(q.ask), style: F.s(q.kind == QKind.char ? 20 : 16, c: p.soft, h: 1.35)),
@@ -1365,7 +1386,7 @@ class StageScreenState extends State<StageScreen> {
           py: _pyEach(q),
           word: q.ask,
           picked: ok == null ? null : picked,
-          right: q.ans,
+          right: ok == true ? picked : q.ans,
           onPick: (k) => _answer(pick: k),
         )
       else if (q.kind == QKind.picHear)
@@ -1401,7 +1422,12 @@ class StageScreenState extends State<StageScreen> {
           target: rightOf(q),
           hint: q.kind == QKind.dict ? t.lsDictHint : t.lsHint,
           talk: q.kind == QKind.surprise && lessonCanTalk(),
-          ask: q.ask.isEmpty || q.kind == QKind.picBuild
+          // (a phone lying down shows only this line beside the field: there the word to use and the voice come along)
+          ask: lowRoom(context) && q.kind == QKind.picBuild
+              ? AnswerAsk(q.ask)
+              : lowRoom(context) && q.kind == QKind.dict
+              ? AnswerAsk(_ask(), hanzi: false, onPlay: () => lessonSay(q.say, py: q.sayPy, clip: q.clip))
+              : q.ask.isEmpty || q.kind == QKind.picBuild
               ? null
               : AnswerAsk(q.ask,
                   who: q.kind == QKind.reply || q.kind == QKind.surprise ? (q.task?.who ?? l.other) : null,
@@ -1610,6 +1636,7 @@ class StageScreenState extends State<StageScreen> {
               onScore: _said,
               poke: micPoke,
               onTrouble: _micTrouble,
+              onSilence: () => setState(() => silent++),
             ),
             onHear: canHear ? () => _sayLine(replay: true) : null,
           )
@@ -1675,7 +1702,9 @@ class StageScreenState extends State<StageScreen> {
             ] else
               LMain(label: t.lsMicAllow, onTap: busy ? null : () => setState(() => micPoke++)),
           ] else if (mic != null)
-            n == 0
+            silent >= silentMost
+                ? QuietLink(t.lsFollowNoScore, onTap: busy ? null : _followNoScore)
+                : n == 0
                 ? QuietLink(t.lsSkipQ, onTap: _lineDone)
                 : QuietLink(mayCarry ? t.lsCarry : t.lsNext, onTap: _lineDone),
         ],

@@ -195,6 +195,7 @@ class _ShadowingState extends State<ShadowingScreen> {
     // the first try of a sentence counts in the day's speaking
     if (_scores[_idx] == null) {
       app.spkLog.spoke(app.lm.today(), sc);
+      app.lm.addDay();
       app.saveSpk();
     }
     setState(() {
@@ -318,7 +319,7 @@ class _ShadowingState extends State<ShadowingScreen> {
               onScore: _onSpoken,
               onTrouble: () => setState(() => _noMic = true),
             ),
-            onHear: app.canSpeak() ? () => speak(item.zh) : null,
+            onHear: app.canSay(item.zh) ? () => speak(item.zh) : null,
           ),
           if (_noMic) MicNote(t.lsMicTrouble),
           QuietLink(best == null ? c.shadowSkip : t.next, onTap: _next),
@@ -362,8 +363,8 @@ class _ShadowingState extends State<ShadowingScreen> {
                 title: x.zh,
                 hanTitle: true,
                 sub: x.tr,
-                trailing: app.canSpeak() ? Icon2(I.speaker, size: 18, color: Th.of(context).acc) : null,
-                onTap: app.canSpeak() ? () => speak(x.zh) : null,
+                trailing: app.canSay(x.zh) ? Icon2(I.speaker, size: 18, color: Th.of(context).acc) : null,
+                onTap: app.canSay(x.zh) ? () => speak(x.zh) : null,
               ),
           ]),
         ],

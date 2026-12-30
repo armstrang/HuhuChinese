@@ -16,6 +16,7 @@ import 'glass.dart';
 import 'icons.dart';
 import 'motion.dart';
 import 'theme.dart';
+import 'widgets.dart' show wholeScale, wordsFit;
 
 Future<T?> openSheet<T>(
   BuildContext context,
@@ -266,7 +267,8 @@ class _SheetFrameState extends State<_SheetFrame> with SingleTickerProviderState
         Align(
           alignment: wide ? Alignment.center : Alignment.bottomCenter,
           child: Padding(
-            padding: EdgeInsets.only(bottom: wide ? 0 : mq.viewInsets.bottom),
+            // (a phone lying down and a tablet too: the sheet stands over the keyboard, not half behind it)
+            padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
             child: Material(
               type: MaterialType.transparency,
               child: AnimatedBuilder(
@@ -366,7 +368,21 @@ class SheetBody extends StatelessWidget {
                     children: [
                       Semantics(
                         header: true,
-                        child: titleW ?? Text(title ?? '', style: F.s(20, w: FontWeight.w700, c: p.fg, h: 1.25, ls: -.2)),
+                        child: titleW ??
+                            // (the largest text on a narrow phone: a little smaller before a word breaks in two; a line
+                            // without spaces, as in Thai, that needs far more room than there is simply takes two lines)
+                            LayoutBuilder(
+                              builder: (context, box) {
+                                final st = F.s(20, w: FontWeight.w700, c: p.fg, h: 1.25, ls: -.2);
+                                final whole = wordsFit(context, title ?? '', st, box.maxWidth) || !wordsFit(context, title ?? '', st, box.maxWidth / .8);
+                                final most = MediaQuery.textScalerOf(context).scale(1);
+                                return Text(
+                                  title ?? '',
+                                  style: st,
+                                  textScaler: whole ? null : TextScaler.linear(wholeScale(context, title!, st, box.maxWidth, lines: 6, most: most)),
+                                );
+                              },
+                            ),
                       ),
                       if (sub != null) Text(sub!, style: F.s(14, c: p.soft, h: 1.35)),
                     ],

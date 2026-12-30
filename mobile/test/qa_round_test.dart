@@ -36,6 +36,18 @@ void main() {
       expect(repairLogRows(clean), same(clean));
     });
 
+    test('a grade outside 1..4 becomes the nearest one, so 2.0.9 progress never locks (audit, 29 Dec 2026)', () {
+      final dir = Directory.systemTemp.createTempSync('xc_grade_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File('${dir.path}/xc_log.json').writeAsStringSync(
+        jsonEncode([ok1, [1765700000000, '1:爱', 'm', 0, 5, 0, 0], [1765700000001, '1:爱', 'm', 5, 5, 0, 0]]),
+      );
+      final s = Store(FileBackend(dir))..open();
+      expect([for (final r in s.get('xc_log') as List) (r as List)[3]], [3, 1, 4]);
+      expect(s.canPersist, isTrue);
+      expect(s.protectedKeys, isEmpty);
+    });
+
     test('a saved log with such a row opens, saves again and does not lock backups', () {
       final dir = Directory.systemTemp.createTempSync('xc_b1_');
       addTearDown(() => dir.deleteSync(recursive: true));

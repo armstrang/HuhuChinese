@@ -157,10 +157,19 @@ mixin _AppSpeech on _AppCore {
     List<String> hotwords = const [],
   }) async {
     activeTts.value = null;
+    listenBroke = false;
+    final left = timesLeft;
+    // a try that ends without an answer had nobody listening, unless the app went out of sight meanwhile (QA O3, 29 Dec 2026:
+    // a wait for the model that the learner stopped counted for nothing, and the page had no way on)
+    List<String>? broke() {
+      listenBroke = timesLeft == left;
+      return null;
+    }
+
     // the model may still be downloading or loading: wait for it, unless the learner stops first
     if (Native.I.isAndroid) {
       final prep = await Native.I.untilListenStop(prepareSpeech());
-      if (prep == null) return null;
+      if (prep == null) return broke();
     }
     Native.I.listenEv = onEvent;
     List<String>? h;
@@ -173,9 +182,18 @@ mixin _AppSpeech on _AppCore {
       micPermissionDenied();
       return null;
     }
-    if (h != null && h.length == 1 && h.first == '!') h = await Native.I.listen(t.spkPrompt);
-    // null means the session was explicitly cancelled or paused (e.g. app backgrounded): do not score as silence.
-    if (h == null) return null;
+    if (h != null && h.length == 1 && h.first == '!') {
+      // the phone could not listen in here; its own window that is then closed, or fails too, is no learner who stopped
+      // (QA2-R1, 29 Dec 2026: offline with no speech model Tiru could never be finished, no try counted for anything)
+      h = await Native.I.listen(t.spkPrompt);
+      if (h == null) {
+        // (its window sends this app out of sight by itself)
+        listenBroke = true;
+        return null;
+      }
+    }
+    // null means the session was cancelled or paused (e.g. app backgrounded): do not score as silence.
+    if (h == null) return broke();
     if (h.length == 1 && h.first == '!') {
       canListen = false;
       toast(t.spkNone, 5000);

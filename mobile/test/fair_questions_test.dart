@@ -129,7 +129,8 @@ void main() {
         if (p.keySpanIn(d.z) == null) continue;
         final g = a.gpr.gap(p, d);
         if (g == null) {
-          none++;
+          // (a sentence that says its word again would show the answer: left out on purpose)
+          if (p.keySpanIn(d.z)!.$1.allMatches(d.z).length < 2) none++;
           continue;
         }
         made++;

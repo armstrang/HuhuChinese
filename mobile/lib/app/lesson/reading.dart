@@ -82,8 +82,14 @@ class HanReader {
     '抽空': 'chōukòng', '散架': 'sǎnjià', '猜中': 'cāizhòng', '好动': 'hàodòng', '佣金': 'yòngjīn', '模板': 'múbǎn', '月供': 'yuègōng',
     '〇': 'líng', '订货量': 'dìnghuòliàng', '订单量': 'dìngdānliàng', '词汇量': 'cíhuìliàng', '工作量': 'gōngzuòliàng', '定量': 'dìngliàng',
     '发电量': 'fādiànliàng', '电量': 'diànliàng', '访问量': 'fǎngwènliàng', '成交量': 'chéngjiāoliàng', '订量': 'dìngliàng',
-    '阅读量': 'yuèdúliàng', '浏览量': 'liúlǎnliàng', '关注量': 'guānzhùliàng', '批量': 'pīliàng', '大批量': 'dà pīliàng', '音量': 'yīnliàng', '量身': 'liàngshēn',
+    '阅读量': 'yuèdúliàng', '浏览量': 'liúlǎnliàng', '关注量': 'guānzhùliàng', '批量': 'pīliàng', '大批量': 'dà pīliàng', '音量': 'yīnliàng', '量身': 'liángshēn',
     '受事': 'shòushì', '疑问': 'yíwèn', '程度': 'chéngdù', '方位': 'fāngwèi',
+    // 为 = become, be: wéi; 中 = be hit: zhòng; 种 = plant: zhòng; 倒 = fall: dǎo
+    '提升为': 'tíshēng wéi', '晋升为': 'jìnshēng wéi', '定位为': 'dìngwèi wéi', '调整为': 'tiáozhěng wéi', '设为': 'shè wéi', '中了病毒': 'zhòng le bìngdú',
+    '主要种': 'zhǔyào zhòng', '适宜种': 'shìyí zhòng', '适合种': 'shìhé zhòng', '照顾好': 'zhàogù hǎo', '病倒': 'bìngdǎo', '着装': 'zhuózhuāng', '出一期': 'chū yì qī',
+    '市长': 'shìzhǎng', '油漆还没干': 'yóuqī hái méi gān', '地带': 'dìdài', '得体': 'détǐ', '提出了': 'tíchū le',
+    '倒过时差': 'dǎo guò shíchā', '倒时差': 'dǎo shíchā', '漂漂亮亮': 'piàopiàoliàngliàng', '尽是': 'jìn shì', '处在': 'chǔzài', '长于': 'zhǎng yú', '为准': 'wéizhǔn',
+    '射中': 'shèzhòng', '违法所得': 'wéifǎ suǒdé', '写得了': 'xiě de liǎo', '得重病': 'dé zhòngbìng', '房屋倒了': 'fángwū dǎo le', '大都市': 'dà dūshì',
   };
 
   /// characters of business Chinese that no word of the list holds, as BCT's own sentences read them
@@ -465,12 +471,14 @@ class HanReader {
 }
 
 final _marks = RegExp(r'[，。？！：；\s]+');
-final _whoWhen = RegExp(
-  '^(我们|你们|他们|她们|我|你|他|她)((?:今天|明天|昨天|现在|每天|周末|早上|上午|中午|下午|晚上|(?:[一两二三四五六七八九十]+点半?))+)(.+)\$',
-);
-final _whenWho = RegExp(
-  '^((?:今天|明天|昨天|现在|每天|周末|早上|上午|中午|下午|晚上|(?:[一两二三四五六七八九十]+点半?))+)(我们|你们|他们|她们|我|你|他|她)(.+)\$',
-);
+const _who = '(我们|你们|他们|她们|我|你|他|她)';
+// (whole words only: 下个月初, 今年年底, 下周一, 最近几天 and 星期天气 are not cut)
+// (十点左右, 九点前, 今天的 and 一点儿 are not cut: 十点我左右到家 is no Chinese, QA 29 Dec 2026)
+const _when =
+    '((?:今天|明天|昨天|前天|后天|(?:今年|去年|明年)(?!初|底|年)|现在|最近(?![一两几])|以前|小时候|每天|周末|[上下]周(?:[一二三四五六日末]|(?![一二三四五六日末]))|[上下]个?星期(?:[一二三四五六日]|天(?!气)|(?![一二三四五六天日]))|[上下]个月(?!初|底|中|末)|星期(?:[一二三四五六日]|天(?!气))|早上|上午|中午|下午|晚上|(?:[一两二三四五六七八九十]+点半?(?![刻多钟儿一两二三四五六七八九十])))+)(?!的|左右|[以之]?[前后])';
+final _whoWhen = RegExp('^$_who$_when(.+)\$');
+// (nor is 我 cut from 我妈妈, 我们 from 我们几个老同学)
+final _whenWho = RegExp('^$_when$_who(?!的|家|几|两|俩|全|[爸妈哥姐弟妹爷奶]|朋友|同学|老师|公司)(.+)\$');
 
 List<List<String>> _mixes(List<String> xs) => xs.length < 2
     ? [xs]
@@ -479,8 +487,18 @@ List<List<String>> _mixes(List<String> xs) => xs.length < 2
           for (final rest in _mixes([...xs.take(i), ...xs.skip(i + 1)])) [xs[i], ...rest],
       ];
 
-/// the orders the tiles of [zh] may be put in and still say it: its parts the other way round (我们是同学，她是艾娜),
-/// the time before or after the person (下午我们… / 我们下午…), the people of a list in any order
+/// a part that says something of its own about a person, and the word it says it with: 她[是]艾娜, 我们[是]同学
+final _tells = RegExp('^(?:我们|你们|他们|她们|我|你|他|她)(?!好|呢|不|没)(.)');
+
+/// a word that ties a part to the one before or after it, or asks or suggests something
+final _tied = RegExp(
+  '[先再就也还才又都却吗呢吧么]|然后|后来|最后|结果|因为|所以|虽然|但|可是|不过|如果|要是|只要|只有|除了|而|另外|其实|当然|为了|这|那|什么|哪|谁|几|多少',
+);
+
+/// the orders the tiles of [zh] may be put in and still say it: two statements about people the other way round
+/// (我们是同学，她是艾娜), the time before or after the person (下午我们… / 我们下午…), the people of a list in any order.
+/// Any other parts keep their order: 好，往前走，再往左走 or 虽然…但… said the other way round is another sentence or
+/// none (QA, 29 Dec 2026)
 Set<String> tileOrders(String zh) {
   final parts = zh.split(_marks).where((p) => p.isNotEmpty).toList();
   Set<String> one(String p) {
@@ -489,14 +507,21 @@ Set<String> tileOrders(String zh) {
       final and = xs.last.indexOf('和');
       final tail = and > 0 ? xs.last.substring(and) : '';
       if (and > 0) xs[xs.length - 1] = xs.last.substring(0, and);
-      return xs.length > 4 ? {p.replaceAll('、', '')} : {for (final m in _mixes(xs)) '${m.join()}$tail'};
+      // (a list alone, 爸爸、妈妈、哥哥: inside a longer part, 会唱歌、跳舞, its ends hold other words)
+      return xs.length > 4 || xs.any((x) => x.length > 3 || x.length != xs.first.length) ? {p.replaceAll('、', '')} : {for (final m in _mixes(xs)) '${m.join()}$tail'};
     }
     final m = _whoWhen.firstMatch(p) ?? _whenWho.firstMatch(p);
     return {p, if (m != null) '${m[2]}${m[1]}${m[3]}'};
   }
 
+  // two of a kind only, 我喝茶，他喝咖啡: 他不理我，我跟他说话 is another story the other way round
+  final free =
+      parts.length <= 4 &&
+      !zh.contains('？') &&
+      parts.every((p) => _tells.hasMatch(p) && !_tied.hasMatch(p)) &&
+      parts.map((p) => _tells.firstMatch(p)![1]).toSet().length == 1;
   var out = <String>{};
-  for (final order in parts.length > 4 ? [parts] : _mixes(parts)) {
+  for (final order in free ? _mixes(parts) : [parts]) {
     var made = {''};
     for (final p in order) {
       made = {for (final a in made) for (final b in one(p)) '$a$b'};
@@ -504,4 +529,12 @@ Set<String> tileOrders(String zh) {
     out = {...out, ...made};
   }
   return out;
+}
+
+final _anyMark = RegExp(r'[，。？！：；、,.?!\s]+');
+
+/// [got], tiles in the order the learner put them, says [want]
+bool sameOrder(String got, String want) {
+  final g = got.replaceAll(_anyMark, '');
+  return g.isNotEmpty && (g == want.replaceAll(_anyMark, '') || tileOrders(want).contains(g));
 }

@@ -301,26 +301,19 @@ class _GrammarState extends State<GrammarScreen> {
     final ground = Builder(
       builder: (c) {
         final g = Th.pal(c);
-        return Row(
-          children: [
-            Expanded(
-              child: MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(app.flat.patterns(held, pts.length), style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3, feat: F.tab)),
-                    Text(app.flat.strong(gramBookLv(bk, lv)), style: F.s(14, c: g.soft, h: 1.4)),
-                    const SizedBox(height: 10),
-                    FillBar(value: pts.isEmpty ? 0 : held / pts.length, height: 6),
-                  ],
-                ),
-              ),
+        return CountAct(
+          words: MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(app.flat.patterns(held, pts.length), style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3, feat: F.tab)),
+                Text(app.flat.strong(gramBookLv(bk, lv)), style: F.s(14, c: g.soft, h: 1.4)),
+                const SizedBox(height: 10),
+                FillBar(value: pts.isEmpty ? 0 : held / pts.length, height: 6),
+              ],
             ),
-            if (canMix) ...[
-              const SizedBox(width: 16),
-              GoBtn(label: d.practise, short: true, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)),
-            ],
-          ],
+          ),
+          act: canMix ? GoBtn(label: d.practise, short: true, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)) : null,
         );
       },
     );
@@ -531,9 +524,10 @@ class _GrammarState extends State<GrammarScreen> {
 
   /// a sentence with the point's word in the accent colour
   Widget _marked(String z, GPoint x, TextStyle st, Color acc) {
-    final k = x.keyIn(z);
-    if (k == null) return Text(z, locale: _zh, style: st);
-    final i = z.indexOf(k);
+    // where the word stands alone, as the gap was: never the 在 of 现在
+    final at = x.keySpanIn(z);
+    if (at == null) return Text(z, locale: _zh, style: st);
+    final (k, i) = at;
     return Text.rich(
       TextSpan(
         children: [
@@ -566,7 +560,9 @@ class _GrammarState extends State<GrammarScreen> {
       if (!judged || i != cur || i >= items.length) return;
       setState(() => i = cur + 1);
     }
-    final info = it.p.title(app.vocab.lang);
+    final info = judged || it.kind != 'gap'
+        ? it.p.title(app.vocab.lang)
+        : gramNameOver(it.p, app.vocab.lang, it.opts[it.ans]);
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) {
@@ -590,9 +586,14 @@ class _GrammarState extends State<GrammarScreen> {
               style: F.s(16, c: p.soft),
             ),
             const SizedBox(height: 10),
-            if (it.kind == 'gap')
-              judged ? _marked(it.d.z, it.p, hz, it.ok! ? p.good : th.acc) : Text(it.gapText, locale: _zh, style: hz)
-            else if (judged)
+            if (it.kind == 'gap') ...[
+              judged ? _marked(it.d.z, it.p, hz, it.ok! ? p.good : th.acc) : Text(wholeGap(it.gapText), locale: _zh, textAlign: TextAlign.center, style: hz),
+              // what the sentence says: without it 他＿＿在睡觉 takes 还, 也 and 都 alike
+              if (!judged && _tr(it.d).isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(_tr(it.d), textAlign: TextAlign.center, style: F.s(16, c: p.soft, h: 1.4)),
+              ],
+            ] else if (judged)
               _marked(it.d.z, it.p, hz, th.acc)
             else if (_tr(it.d).isNotEmpty)
               // the meaning as the guide: the pieces have to say this

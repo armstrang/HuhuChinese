@@ -126,7 +126,7 @@ nkw: 这位 是
 nreply: 这位是我的朋友艾娜，她也学汉语。 | Zhè wèi shì wǒ de péngyou Ài Nà, tā yě xué Hànyǔ. | Ini temanku 艾娜, dia juga belajar bahasa Mandarin. | This is my friend 艾娜. She studies Chinese too. | คนนี้คือเพื่อนของเรา 艾娜 เธอก็เรียนภาษาจีนเหมือนกัน | Đây là bạn mình, 艾娜, bạn ấy cũng học tiếng Trung.
 pair: 位 个
 pair: 姓 叫
-see: 2 | 我们四个人，七点到。 | 我们三个人，七点到。 | 我们四个人，九点到。 | Di gelembungnya ada empat orang dan jam tujuh. | The bubble shows four people and seven o'clock. | ในบอลลูนมีสี่คนกับเวลาเจ็ดโมง | Trong bóng thoại có bốn người và bảy giờ.
+see: 2 | 我们四个人，七点到。 | 我们三个人，七点到。 | 我们四个人，九点到。 | Di gelembungnya ada empat orang dan jam tujuh. | The bubble shows four people and seven o'clock. | ในบอลลูนมีสี่คนกับเวลาหนึ่งทุ่ม | Trong bóng thoại có bốn người và bảy giờ.
 see: 3 | 朋友说这儿的鱼很好吃。 | 朋友说这儿的肉很好吃。 | 朋友说这儿的咖啡很好喝。 | Temanmu sedang bercerita soal ikan: 鱼. | Your friend is talking about the fish: 鱼. | เพื่อนกำลังพูดถึงปลา: 鱼 | Bạn của bạn đang nói về món cá: 鱼.
 patpic: 我吃过鱼。 | Wǒ chīguo yú. | Aku pernah makan ikan | I've eaten fish | ฉันเคยกินปลา | Mình từng ăn cá
 patpic: 我喝过奶茶。 | Wǒ hēguo nǎichá. | Aku pernah minum teh susu | I've had milk tea | ฉันเคยดื่มชานม | Mình từng uống trà sữa
@@ -353,7 +353,7 @@ spot: 门 | 0.90 0.40
 pat: 2-001
 make: Tanya petugas: hari ini boleh berenang? | Ask the staff if you can swim today. | ถามพนักงานว่าวันนี้ว่ายน้ำได้ไหม | Hỏi nhân viên hôm nay có được bơi không. | 今天可以游泳吗？ ; 我今天可以游泳吗？
 make: Bilang besok mungkin hujan. | Say it might rain tomorrow. | บอกว่าพรุ่งนี้ฝนอาจจะตก | Nói mai có thể sẽ mưa. | 明天可能下雨。 ; 明天可能会下雨。
-trap: choice | 我可以游泳。 | 我会游泳。 | "Bisa" karena sudah belajar = 会; 可以 artinya "boleh". | "Can" as a learned skill is 会; 可以 means "may". | "ว่ายน้ำเป็น" ใช้ 会 ส่วน 可以 แปลว่า "ได้รับอนุญาต" | "Biết" (kỹ năng đã học) là 会; 可以 là "được phép".
+trap: choice | 我可以游泳。 | 我会游泳。 | "Bisa" karena sudah belajar = 会; 可以 artinya "boleh". | "Can" as a learned skill is 会; 可以 means "may". | "ว่ายน้ำเป็น" ใช้ 会 ส่วน 可以 แปลว่า "ได้รับอนุญาต" | "Biết" (kỹ năng đã học) là 会; 可以 là "được phép". | Kamu sudah belajar berenang. Bilang kamu bisa. | You've learned to swim. Say you can. | คุณเรียนว่ายน้ำมาแล้ว บอกว่าว่ายเป็น | Bạn đã học bơi rồi. Nói là bạn biết bơi.
 msg: suhaimi | 明天早上七点去跑步，你可以吗？ | Míngtiān zǎoshang qī diǎn qù pǎobù, nǐ kěyǐ ma? | Besok jam tujuh pagi lari, kamu bisa? | Running tomorrow at 7 a.m. Can you make it? | พรุ่งนี้เจ็ดโมงเช้าไปวิ่งกัน {NAI}ไปได้ไหม | Sáng mai bảy giờ đi chạy bộ, bạn đi được không?
 reply: 可以！我们在楼下见。 | Kěyǐ! Wǒmen zài lóu xià jiàn. | Bisa! Kita ketemu di bawah ya. | Sure! See you downstairs. | ได้สิ เจอกันข้างล่างนะ | Được! Mình gặp nhau dưới nhà nhé.
 rkw: 可以 见
@@ -443,7 +443,7 @@ spot: 门 | 0.90 0.42
 pat: 2-017
 make: Bilang kamu langsung pulang begitu kelas selesai. | Say you go home right after class. | บอกว่าเลิกเรียนแล้วคุณกลับบ้านเลย | Nói tan học là bạn về nhà ngay. | 我下课就回家。 ; 下课我就回家。
 make: Bilang kamu langsung telepon dia begitu sampai rumah. | Say you'll call her as soon as you get home. | บอกว่าถึงบ้านแล้วจะโทรหาเธอทันที | Nói về đến nhà là bạn gọi cho cô ấy ngay. | 我到家就给你打电话。 ; 到家我就给你打电话。
-trap: order | 我就下课去找你。 | 我下课就去找你。 | 就 berdiri sesudah waktunya (下课), tepat di depan kata kerja. | 就 comes after the time (下课), right before the verb. | 就 วางหลังเวลา (下课) ตรงหน้ากริยา | 就 đứng sau mốc thời gian (下课), ngay trước động từ.
+trap: order | 下课就我去找你。 | 我下课就去找你。 | 就 berdiri tepat di depan kata kerja (去), sesudah 我. | 就 goes right before the verb (去), after 我. | 就 อยู่หน้ากริยา (去) และอยู่หลัง 我 | 就 đứng ngay trước động từ (去), sau 我.
 msg: aina | 你的包找到了吗？ | Nǐ de bāo zhǎo dào le ma? | Tasmu ketemu? | Did you find your bag? | เจอกระเป๋าหรือยัง | Tìm thấy túi chưa?
 reply: 找到了！东西都在，我一会儿就回去。 | Zhǎo dào le! Dōngxi dōu zài, wǒ yíhuìr jiù huíqu. | Ketemu! Barangnya lengkap, sebentar lagi aku pulang. | Found it! Everything's there. I'll head back soon. | เจอแล้ว ของอยู่ครบ เดี๋ยวเราก็กลับแล้ว | Tìm thấy rồi! Đồ còn đủ, lát nữa mình về.
 rkw: 找到 都 就

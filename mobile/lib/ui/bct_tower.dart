@@ -65,7 +65,7 @@ class BctTowerMark extends StatefulWidget {
 
 class _BctTowerMarkState extends State<BctTowerMark> with TickerProviderStateMixin {
   late final AnimationController _g = AnimationController.unbounded(vsync: this, value: 1);
-  late final AnimationController _chip = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  late final AnimationController _chip = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600), animationBehavior: AnimationBehavior.preserve);
   static _BctTowerMarkState? _now;
   int _gain = 0;
   double _p0 = 0;

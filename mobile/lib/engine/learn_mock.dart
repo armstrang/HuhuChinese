@@ -81,7 +81,7 @@ extension LMMock on LM {
     }
 
     final fit = <String, bool Function(Word)>{
-      'l': (_) => true,
+      'l': (d) => said(d.h, d.p),
       'm': (_) => true,
       'c': LM.clozeOK,
       't': LM.clozeOK,
@@ -161,5 +161,6 @@ extension LMMock on LM {
     ];
     if (mocks.length > 50) mocks = mocks.sublist(mocks.length - 50);
     ls.set('xc_mock', mocks);
+    addDay();
   }
 }

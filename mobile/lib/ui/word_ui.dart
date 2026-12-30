@@ -181,7 +181,7 @@ class ExampleText extends StatelessWidget {
           fill != null
               ? TextSpan(text: fill, style: plainFill ? null : TextStyle(color: th.acc, fontWeight: FontWeight.w700))
               : gap
-              ? TextSpan(text: '＿＿', style: TextStyle(color: th.acc, fontWeight: FontWeight.w700))
+              ? TextSpan(children: gapSpans, style: TextStyle(color: th.acc, fontWeight: FontWeight.w700))
               : TextSpan(text: w, style: TextStyle(fontWeight: FontWeight.w700, backgroundColor: p.mark)),
           TextSpan(text: z.substring(i + w.length)),
         ],
@@ -214,7 +214,8 @@ class ZpText extends StatelessWidget {
         children: [
           TextSpan(text: zp.substring(0, m.start)),
           TextSpan(
-            text: gap ? '＿＿' : m.group(1),
+            text: gap ? null : m.group(1),
+            children: gap ? gapSpans : null,
             style: TextStyle(color: Pal.mix(th.acc, .82, p.fg), fontWeight: FontWeight.w700),
           ),
           TextSpan(text: zp.substring(m.end)),
@@ -578,6 +579,7 @@ class _BigMicState extends State<BigMic> with TickerProviderStateMixin {
   late final AnimationController _count = AnimationController(
     vsync: this,
     duration: Duration(seconds: widget.seconds),
+    animationBehavior: AnimationBehavior.preserve, // a clock, also with the phone's animations off
   );
   // the last levels heard, newest last (the wave)
   final _hist = List<double>.filled(18, 0);
@@ -913,6 +915,7 @@ class _SpeakAreaState extends State<SpeakArea> {
         }
         res = r;
       });
+      if (r == null && app.listenBroke) app.toast(app.calm.noEars, 5000);
       if (r != null && r.heard.isNotEmpty) {
         final sc = speakScore(r, widget.target);
         sc >= 76 ? Hx.ok() : Hx.no();

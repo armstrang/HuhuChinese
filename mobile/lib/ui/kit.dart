@@ -739,7 +739,7 @@ class WordChip extends StatelessWidget {
           child: ValueListenableBuilder<String?>(
             valueListenable: Peek.hidden,
             builder: (c, id, child) => Opacity(opacity: id == w.id ? 0 : 1, child: child),
-            child: chip,
+            child: Hit48(chip),
           ),
         ),
       ),

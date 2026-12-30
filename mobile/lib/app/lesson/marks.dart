@@ -155,6 +155,7 @@ class LessonMarks {
     m.s6 |= 1 << k;
     if (!m.finished) m.st = math.max(m.st, math.min(steps - 1, stepForStages(inRow)));
     _put(a, chapterId, m);
+    a.lm.addDay();
   }
   static const maxDay = lessonDayLimit;
   /// the HSK chapters' marks (`note['sl']`); a BCT module's go in `note['slb']` (see [section])

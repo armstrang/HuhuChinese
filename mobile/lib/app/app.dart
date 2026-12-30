@@ -25,6 +25,7 @@ import '../engine/js.dart';
 import '../engine/learn.dart';
 import '../engine/model.dart' show Item;
 import '../i18n/l10.dart';
+import 'bct_engine.dart' show BctEngine;
 import 'bct_prog.dart';
 import 'bct_rank.dart';
 import 'clock_mend.dart';
@@ -406,6 +407,9 @@ abstract class _AppCore extends ChangeNotifier {
     _lastDirtySig = driveSig();
     await _ensureLocaleData(lang);
     lm.ttsReady = () => ttsOK;
+    lm.said = VoicePack.instance.says;
+    BctEngine.said = (w) => VoicePack.instance.says(w.h, w.p);
+    lm.onPractice = () => runner.studied();
     loadRem();
     canRemind = Native.I.isAndroid;
     Native.I.micGranted().then((v) => micOK = v);
@@ -615,6 +619,12 @@ abstract class _AppCore extends ChangeNotifier {
   // ---------------------------------------------------------------- speaking practice
   /// the phone has a speech recognizer (asked once at start)
   bool canListen = false;
+
+  /// the last try to listen failed: neither the app nor the phone's own window could (the next try starts it anew)
+  bool listenBroke = false;
+
+  /// how often the app went out of sight (shell.dart): a try to speak that this ended says nothing about the microphone
+  int timesLeft = 0;
   CharSounds? _sounds;
 
   /// the microphone was allowed (asked once at start, then on each try)
@@ -954,9 +964,13 @@ abstract class _AppCore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// v2.0.8: once per start of the app, a while after it opened: a donation whose payment went through after the
-  /// app had answered "error" is consumed and counted now (Donate.kt), not only when the donation sheet opens again
-  Future<void> donSweep() async {
+  /// v2.0.8: a while after the app opened: a donation whose payment went through after the app had answered "error" is
+  /// consumed and counted now (Donate.kt), not only when the donation sheet opens again. [again]: the app came back
+  /// into sight; it may stay in memory for days, and Google Play returns a payment nobody consumed in three
+  Future<void> donSweep({bool again = false}) async {
+    final at = nowMs();
+    if (again && (_donSwept == 0 || (at - _donSwept).abs() < 12 * 3600 * 1000)) return;
+    _donSwept = at;
     final n = await Native.I.donSweep();
     if (n > 0) {
       donAdd(n);
@@ -964,6 +978,7 @@ abstract class _AppCore extends ChangeNotifier {
     }
   }
 
+  int _donSwept = 0;
   final Set<int> _donShown = {};
 
   /// after a breakthrough (never after placement): one quiet invitation per realm

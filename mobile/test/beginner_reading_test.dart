@@ -120,6 +120,11 @@ void main() {
     expect(tileOrders('我会打，下午我们一起去吧。'), contains('我会打我们下午一起去吧'));
     expect(tileOrders('我明天上课'), {'我明天上课', '明天我上课'});
     expect(tileOrders('我家有四个人：爸爸、妈妈、哥哥和我。'), contains('我家有四个人妈妈爸爸哥哥和我'));
+    // parts tied to one another keep their order (QA, 29 Dec 2026: the directions the other way round were right)
+    expect(tileOrders('好，往前走，再往左走，对吗？'), {'好往前走再往左走对吗'});
+    expect(tileOrders('如果下雨，我们就不去。'), {'如果下雨我们就不去'});
+    expect(tileOrders('这位是我的朋友艾娜，她也学汉语。'), hasLength(1));
+    expect(tileOrders('前提是先把地铁、公交这些配套做好'), {'前提是先把地铁公交这些配套做好'});
     expect(tileOrders('我想坐出租车去'), {'我想坐出租车去'});
   });
 

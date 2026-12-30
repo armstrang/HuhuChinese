@@ -154,7 +154,7 @@ ans: A
 tr: Seorang pemuda bertanya kepada pelukis terkenal kenapa lukisan yang ia buat sehari baru laku setahun. Pelukis menyarankan sebaliknya: lukis setahun, mungkin laku sehari. Pemuda itu lalu berhenti mengejar kecepatan, mengamati hidup dengan saksama dan memperbaiki tiap karya; beberapa tahun kemudian ia menjadi pelukis yang disukai. Belakangan dia juga sering berkata kepada anak muda yang datang kepadanya: "Karya bagus butuh waktu, tidak bisa terburu-buru." | A young man asked a famous painter why a picture he painted in a day took a year to sell. Try the reverse, said the painter: spend a year on one and it may sell in a day. The young man stopped chasing speed, observed closely and revised every work; years later he too was a popular painter. Later he too would tell young people who came to him: "Good work takes time; it can't be rushed." | หนุ่มคนหนึ่งถามจิตรกรดังว่าทำไมภาพที่เขาวาดหนึ่งวันต้องใช้เวลาหนึ่งปีกว่าจะขายได้ จิตรกรบอกว่าลองกลับกันดู ใช้หนึ่งปีวาดภาพเดียว อาจขายได้ในวันเดียว เขาจึงเลิกวาดเร็ว สังเกตอย่างละเอียดและแก้ทุกภาพ หลายปีต่อมาก็เป็นจิตรกรที่คนชอบ ภายหลังมีคนหนุ่มสาวมาขอคำแนะนำ เขาก็บอกว่า “งานดีต้องใช้เวลา รีบไม่ได้” | Một chàng trai hỏi họa sĩ nổi tiếng vì sao bức tranh anh vẽ một ngày lại mất một năm mới bán được. Hãy làm ngược lại, họa sĩ nói: bỏ ra một năm vẽ một bức, có thể một ngày là bán xong. Anh thôi chạy theo tốc độ, quan sát kỹ và sửa từng bức; nhiều năm sau anh cũng thành họa sĩ được yêu thích. Về sau có người trẻ đến hỏi, anh cũng nói: “Tác phẩm hay cần thời gian, không vội được.”
 
 ## mq a3
-say: 男：您好，我上周在你们网站上买的洗衣机，今天送到了，可是打开以后发现外面有一块明显的划痕。/女：非常抱歉给您带来不便。请问您能拍几张照片发给我们吗？/男：可以。那你们能给我换一台新的吗？/女：当然可以。我们确认以后，明天就安排师傅上门换货，旧的直接带走，不用您另外付费。/男：太好了，那我需要准备什么吗？/女：不用，您只要在家等着就行，师傅到之前会先给您打电话。
+say: 男：您好，我上周在你们网站上买的洗衣机，今天送到了，可是打开以后发现外面有一道明显的划痕。/女：非常抱歉给您带来不便。请问您能拍几张照片发给我们吗？/男：可以。那你们能给我换一台新的吗？/女：当然可以。我们确认以后，明天就安排师傅上门换货，旧的直接带走，不用您另外付费。/男：太好了，那我需要准备什么吗？/女：不用，您只要在家等着就行，师傅到之前会先给您打电话。
 allow: 划痕
 ask: 男的为什么打电话？
 opt: 洗衣机被划了/洗衣机没送到/洗衣机不能用/想把钱要回来
@@ -217,7 +217,7 @@ ask: （2）
 opt: 提高/降低/增加/改变
 ans: B
 ask: （3）
-opt: 要求/机会/条件/目标
+opt: 要求/机会/理由/消息
 ans: A
 ask: （4）
 opt: 表达/管理/交流/判断
@@ -238,13 +238,13 @@ allow: 作息
 tr: Dulu Xiao Wang selalu merasa tidak punya waktu untuk berolahraga. Kemudian ia sadar, sebenarnya karena tidurnya terlalu malam, paginya jadi selalu tidak sempat. Karena itu, ia memutuskan mengubah kebiasaannya: harus tidur sebelum jam sebelas malam. Lalu setiap pagi ia bangun satu jam lebih awal, lari dulu, baru membaca buku. Setengah tahun kemudian, bukan hanya badannya sehat, kerjanya pun lebih efisien. | Xiao Wang used to feel he had no time to exercise. Later he realised that it was really because he went to bed too late that he was always short of time in the morning. So he decided to change his routine and always be asleep before eleven at night. Then he began getting up an hour earlier every morning, first running and then reading. Half a year later he was not only in good health but also more efficient at work. | เมื่อก่อนเสี่ยวหวังรู้สึกเสมอว่าไม่มีเวลาออกกำลังกาย ต่อมาเขาพบว่าที่จริงเป็นเพราะตอนกลางคืนนอนดึกเกินไป ตอนเช้าถึงไม่ทันอยู่เรื่อย เขาจึงตัดสินใจเปลี่ยนนิสัย ต้องเข้านอนก่อนห้าทุ่ม จากนั้นเขาก็ตื่นเร็วขึ้นหนึ่งชั่วโมงทุกเช้า วิ่งก่อนแล้วค่อยอ่านหนังสือ ครึ่งปีต่อมา ไม่เพียงร่างกายแข็งแรง ยังทำงานได้มีประสิทธิภาพขึ้นด้วย | Trước đây Tiểu Vương luôn thấy mình không có thời gian tập thể dục. Sau đó anh phát hiện thật ra là do buổi tối ngủ quá muộn nên sáng mới luôn không kịp. Vì vậy, anh quyết định thay đổi nếp sinh hoạt, buổi tối nhất định ngủ trước mười một giờ. Thế là mỗi sáng anh dậy sớm hơn một tiếng, chạy bộ trước rồi đọc sách. Nửa năm sau, không những sức khỏe tốt lên mà hiệu quả công việc cũng nâng cao.
 
 ## po a2
-opt: A=比如，同样一杯咖啡，在不同的环境里喝，感觉也会不一样。/B=人们常说，心情好的时候，吃什么都香。/C=这说明，人对味道的感受不仅和食物有关。/D=研究人员发现，这句话确实有一定的道理。/E=还和当时的心情、环境有很大的关系。
+opt: A=比如，同样一杯咖啡，在不同的环境里喝，感觉也会不一样。/B=人们常说，心情好的时候，吃什么都香。/C=咖啡的例子说明，人对味道的感受不仅和食物有关。/D=研究人员发现，这句话确实有一定的道理。/E=还和当时的心情、环境有很大的关系。
 - 第一句 = B | Kalimat pertama | First sentence | ประโยคที่หนึ่ง | Câu thứ nhất
 - 第二句 = D | Kalimat kedua | Second sentence | ประโยคที่สอง | Câu thứ hai
 - 第三句 = A | Kalimat ketiga | Third sentence | ประโยคที่สาม | Câu thứ ba
 - 第四句 = C | Kalimat keempat | Fourth sentence | ประโยคที่สี่ | Câu thứ tư
 - 第五句 = E | Kalimat kelima | Fifth sentence | ประโยคที่ห้า | Câu thứ năm
-tr: Orang sering berkata, kalau hati sedang senang, makan apa pun terasa enak. Peneliti menemukan bahwa ucapan ini memang ada benarnya. Misalnya, secangkir kopi yang sama, kalau diminum di tempat yang berbeda, rasanya pun berbeda. Ini menunjukkan bahwa rasa yang kita tangkap bukan hanya berhubungan dengan makanannya, tapi juga sangat dipengaruhi perasaan dan suasana saat itu. | People often say that when you're in a good mood everything tastes good. Researchers have found that there really is some truth in this. The same cup of coffee, for example, will feel different when you drink it in different surroundings. This shows that how we experience taste has to do not only with the food but also, to a great extent, with our mood and surroundings at the time. | คนมักพูดว่าเวลาอารมณ์ดี กินอะไรก็อร่อย นักวิจัยพบว่าคำพูดนี้มีเหตุผลอยู่จริง เช่น กาแฟแก้วเดียวกัน ดื่มในบรรยากาศที่ต่างกัน ความรู้สึกก็ไม่เหมือนกัน นี่แสดงว่าการรับรสของคนเราไม่ได้เกี่ยวกับอาหารเท่านั้น แต่ยังเกี่ยวข้องอย่างมากกับอารมณ์และบรรยากาศในตอนนั้นด้วย | Người ta thường nói khi tâm trạng tốt thì ăn gì cũng ngon. Các nhà nghiên cứu phát hiện câu này quả thật có phần đúng. Ví dụ, cùng một cốc cà phê, uống trong những không gian khác nhau, cảm giác cũng khác nhau. Điều này cho thấy cảm nhận của con người về mùi vị không chỉ liên quan đến thức ăn, mà còn liên quan rất nhiều đến tâm trạng và không gian lúc đó.
+tr: Orang sering berkata, kalau hati sedang senang, makan apa pun terasa enak. Peneliti menemukan bahwa ucapan ini memang ada benarnya. Misalnya, secangkir kopi yang sama, kalau diminum di tempat yang berbeda, rasanya pun berbeda. Contoh kopi ini menunjukkan bahwa rasa yang kita tangkap bukan hanya berhubungan dengan makanannya, tapi juga sangat dipengaruhi perasaan dan suasana saat itu. | People often say that when you're in a good mood everything tastes good. Researchers have found that there really is some truth in this. The same cup of coffee, for example, will feel different when you drink it in different surroundings. The coffee example shows that how we experience taste has to do not only with the food but also, to a great extent, with our mood and surroundings at the time. | คนมักพูดว่าเวลาอารมณ์ดี กินอะไรก็อร่อย นักวิจัยพบว่าคำพูดนี้มีเหตุผลอยู่จริง เช่น กาแฟแก้วเดียวกัน ดื่มในบรรยากาศที่ต่างกัน ความรู้สึกก็ไม่เหมือนกัน ตัวอย่างเรื่องกาแฟแสดงว่าการรับรสของคนเราไม่ได้เกี่ยวกับอาหารเท่านั้น แต่ยังเกี่ยวข้องอย่างมากกับอารมณ์และบรรยากาศในตอนนั้นด้วย | Người ta thường nói khi tâm trạng tốt thì ăn gì cũng ngon. Các nhà nghiên cứu phát hiện câu này quả thật có phần đúng. Ví dụ, cùng một cốc cà phê, uống trong những không gian khác nhau, cảm giác cũng khác nhau. Ví dụ về cà phê cho thấy cảm nhận của con người về mùi vị không chỉ liên quan đến thức ăn, mà còn liên quan rất nhiều đến tâm trạng và không gian lúc đó.
 
 ## rq a1
 text: 王先生开了一家小书店，开业的头两年，生意一直不好。后来他发现，来书店的大多是附近的学生和上班族，他们没有太多时间挑书。于是，王先生每周根据不同的主题，选出十本好书放在门口，还亲手写下推荐理由。没想到，这个小小的改变吸引了很多顾客，书店的销量一下子翻了一倍。为了让推荐更受欢迎，王先生还在店里放了一个小本子，请读者写下读后感，每个月选出写得最好的三篇，送作者一本新书。有一位退休的老师几乎每周都来，她说：“以前我总是在网上买书，现在更喜欢来这儿，因为在这儿能遇到喜欢读书的人。”现在，王先生的“每周十本书”已经成为附近有名的活动。
@@ -308,7 +308,7 @@ allow: 实验/任务/难度/体会/信心/不妨
 ask: ★两组人完成的任务：
 opt: 同一个任务/完全不同的/第一组更难/第二组更简单
 ans: A
-ask: ★实验的结果是：
+ask: ★第一个实验的结果是：
 opt: 第一组做得好/两组差不多/第二组做得好/都没有完成
 ans: A
 ask: ★研究人员建议遇到大问题时怎么做？
@@ -519,7 +519,7 @@ tr: Penelitian menemukan bahwa banyaknya kata yang diucapkan seseorang dalam seh
 text: 在我们的生活中，有很多（1）的小事，比如每天按时吃早饭、睡前刷牙、出门前检查一下门窗。这些事情看起来很简单，但是长期（2）下来，就会成为好习惯。好习惯一旦（3），就会让我们的生活变得更有规律、更加健康。相反，如果总是觉得“这点儿小事不重要”，那么坏习惯也会慢慢形成，以后要改就（4）了。所以，我们应该从小事做起，（5）每一个好习惯。
 allow: 门窗/规律
 ask: （1）
-opt: 普通/特别/重要/奇怪
+opt: 普通/严重/复杂/奇怪
 ans: A
 ask: （2）
 opt: 放弃/坚持/开始/停止
@@ -565,13 +565,13 @@ opt: A=没想到，第二天老人又来了，还带来了自己做的面包。/
 tr: Seorang lansia sedang berbelanja di toko dan sadar ia lupa membawa dompet. Melihatnya cemas, pegawai toko berkata: “Tidak apa-apa, bawa saja dulu, bayarnya lain kali.” Tidak disangka, besoknya lansia itu datang lagi dan membawa roti buatannya sendiri. Rupanya ia sengaja datang untuk membayar dan berterima kasih. Sejak itu, mereka berdua menjadi teman baik. | An old man was buying things in a shop when he found he'd forgotten his wallet. Seeing how worried he was, the shop assistant said: “It's all right, take it for now and pay next time.” To the assistant's surprise, the old man came back the next day with bread he had baked himself. He had come specially to pay the money back and say thank you. From then on the two of them were good friends. | ผู้สูงอายุคนหนึ่งซื้อของในร้าน แล้วพบว่าตัวเองลืมเอากระเป๋าเงินมา พนักงานเห็นเขาร้อนใจจึงพูดว่า “ไม่เป็นไร เอาไปก่อน คราวหน้าค่อยจ่ายก็ได้” ไม่คาดคิดว่าวันรุ่งขึ้นเขากลับมาอีก แถมเอาขนมปังที่ทำเองมาด้วย ที่แท้เขาตั้งใจมาคืนเงินและขอบคุณ ตั้งแต่นั้นมา ทั้งสองก็กลายเป็นเพื่อนที่ดีต่อกัน | Một ông cụ đang mua đồ trong cửa hàng thì phát hiện mình quên mang ví. Nhân viên thấy ông rất lo liền nói: “Không sao đâu, ông cứ cầm về trước, lần sau trả tiền cũng được.” Không ngờ hôm sau ông cụ lại đến, còn mang theo bánh mì tự tay làm. Hóa ra ông đến để trả tiền và cảm ơn. Từ đó, hai người trở thành bạn tốt.
 
 ## po b2
-opt: A=因此，很多人选择在下班以后去健身房。/B=但是专家提醒，晚上运动的时间不要太晚。/C=现代人工作忙，白天很难找到时间运动。/D=否则身体太兴奋，反而会影响睡眠。/E=最好在睡觉前两到三个小时结束运动。
+opt: A=因此，很多人选择在下班以后去健身房。/B=但是专家提醒，晚上运动得太晚会影响睡眠。/C=现代人工作忙，白天很难找到时间运动。/D=有了这两三个小时，身体才能慢慢放松下来。/E=他们建议在睡觉前两到三个小时结束运动。
 - 第一句 = C | Kalimat pertama | First sentence | ประโยคที่หนึ่ง | Câu thứ nhất
 - 第二句 = A | Kalimat kedua | Second sentence | ประโยคที่สอง | Câu thứ hai
 - 第三句 = B | Kalimat ketiga | Third sentence | ประโยคที่สาม | Câu thứ ba
 - 第四句 = E | Kalimat keempat | Fourth sentence | ประโยคที่สี่ | Câu thứ tư
 - 第五句 = D | Kalimat kelima | Fifth sentence | ประโยคที่ห้า | Câu thứ năm
-tr: Orang zaman sekarang sibuk bekerja dan sulit menemukan waktu berolahraga di siang hari. Karena itu, banyak yang memilih pergi ke pusat kebugaran sepulang kerja. Tapi ahli mengingatkan, olahraga malam jangan terlalu larut. Sebaiknya selesai dua sampai tiga jam sebelum tidur. Kalau tidak, tubuh terlalu bersemangat dan malah mengganggu tidur. | People today are busy with work and find it hard to make time for exercise during the day. So many choose to go to the gym after work. But experts warn that you shouldn't exercise too late in the evening. It's best to finish two to three hours before going to bed. Otherwise your body will be too excited, and that will affect your sleep instead. | คนสมัยนี้งานยุ่ง ตอนกลางวันหาเวลาออกกำลังกายได้ยาก หลายคนจึงเลือกไปฟิตเนสหลังเลิกงาน แต่ผู้เชี่ยวชาญเตือนว่าออกกำลังกายตอนเย็นอย่าให้ดึกเกินไป ควรเลิกออกกำลังกายก่อนนอนสองถึงสามชั่วโมง ไม่อย่างนั้นร่างกายจะตื่นตัวเกินไป กลับรบกวนการนอน | Người hiện đại công việc bận rộn, ban ngày rất khó tìm được thời gian vận động. Vì vậy, nhiều người chọn đến phòng tập sau khi tan làm. Nhưng chuyên gia nhắc rằng buổi tối đừng tập quá muộn. Tốt nhất nên kết thúc trước khi ngủ hai đến ba tiếng. Nếu không, cơ thể quá hưng phấn, ngược lại sẽ ảnh hưởng đến giấc ngủ.
+tr: Orang zaman sekarang sibuk bekerja dan sulit menemukan waktu berolahraga di siang hari. Karena itu, banyak yang memilih pergi ke pusat kebugaran sepulang kerja. Tapi ahli mengingatkan, olahraga yang terlalu malam akan mengganggu tidur. Mereka menyarankan olahraga selesai dua sampai tiga jam sebelum tidur. Dengan jeda dua tiga jam itu, tubuh baru bisa rileks pelan-pelan. | People today are busy with work and find it hard to make time for exercise during the day. So many choose to go to the gym after work. But experts warn that exercising too late in the evening affects your sleep. They suggest finishing two to three hours before going to bed. Only with those two or three hours can the body slowly relax. | คนสมัยนี้งานยุ่ง ตอนกลางวันหาเวลาออกกำลังกายได้ยาก หลายคนจึงเลือกไปฟิตเนสหลังเลิกงาน แต่ผู้เชี่ยวชาญเตือนว่าออกกำลังกายตอนกลางคืนดึกเกินไปจะรบกวนการนอน พวกเขาแนะนำให้เลิกออกกำลังกายก่อนนอนสองถึงสามชั่วโมง เมื่อมีเวลาสองสามชั่วโมงนี้ ร่างกายถึงจะค่อย ๆ ผ่อนคลายลงได้ | Người hiện đại công việc bận rộn, ban ngày rất khó tìm được thời gian vận động. Vì vậy, nhiều người chọn đến phòng tập sau khi tan làm. Nhưng chuyên gia nhắc rằng buổi tối tập quá muộn sẽ ảnh hưởng đến giấc ngủ. Họ khuyên nên kết thúc trước khi ngủ hai đến ba tiếng. Có hai ba tiếng đó, cơ thể mới có thể từ từ thả lỏng.
 
 ## rq b1
 text: 小孩子为什么总喜欢问“为什么”？心理学家认为，这是孩子认识世界的重要方式。三到六岁的孩子对周围的一切都充满了好奇，他们通过不断提问来了解事物之间的关系。如果父母总是没有耐心，或者随便回答，孩子就会慢慢失去提问的兴趣。有研究人员记录过一个四岁孩子一天的提问，发现他一天问了三百多个问题，最多的是“为什么”和“怎么样”。专家说，孩子提问不一定是想得到准确的答案，有时候只是想和父母说说话。所以，父母不必担心自己回答不好，重要的是让孩子感到他的问题被重视。所以，父母应该认真对待孩子的问题，遇到自己也不知道的，可以和孩子一起查资料，寻找答案。
@@ -862,7 +862,7 @@ ask: （1）
 opt: 紧张/轻松/简单/安静
 ans: A
 ask: （2）
-opt: 意味着/表示/说明/证明
+opt: 意味着/显示/介绍/发现
 ans: A
 allow: 意味着
 ask: （3）
@@ -885,18 +885,17 @@ ask: （1）
 opt: 责任/任务/作业/礼物
 ans: A
 ask: （2）
-opt: 批评/表扬/鼓励/安慰
+opt: 批评/表扬/祝贺/感谢
 ans: A
-allow: 安慰
 ask: （3）
-opt: 原因/机会/理由/答案
+opt: 原因/机会/理由/结果
 ans: A
 ask: （4）
 opt: 惭愧/骄傲/兴奋/满意
 ans: A
 allow: 惭愧
 ask: （5）
-opt: 逐渐/突然/从来/曾经
+opt: 逐渐/互相/从来/曾经
 ans: A
 tr: Ada seorang anak laki-laki yang setiap kali nilai ujiannya jelek selalu melemparkan tanggung jawab kepada orang lain: kalau bukan gurunya yang menjelaskan kurang jelas, ya temannya yang mengganggu. Setelah ayahnya tahu, ia tidak memarahinya, tapi menceritakan sebuah kisah. Tokoh utama dalam kisah itu selalu mencari penyebab pada dirinya sendiri, dan kelak menjadi orang yang hebat. Setelah mendengarnya, anak itu menundukkan kepala karena malu. Sejak saat itu ia belajar menghadapi masalahnya sendiri, dan nilainya pun berangsur naik. | There was a little boy who pushed the responsibility onto others every time he did badly in an exam: either the teacher hadn't explained clearly or a classmate had disturbed him. When his father found out, he didn't criticise him but told him a story. The hero of the story always looked for the cause in himself, and later he became a remarkable person. When the boy had heard it, he lowered his head in shame. From then on he learned to face his own problems, and his marks gradually improved. | มีเด็กชายคนหนึ่ง ทุกครั้งที่สอบได้ไม่ดีก็โยนความรับผิดชอบให้คนอื่น ไม่บอกว่าครูสอนไม่ชัดเจน ก็บอกว่าเพื่อนรบกวน พอพ่อรู้ก็ไม่ได้ดุเขา แต่เล่านิทานให้ฟังเรื่องหนึ่ง ตัวเอกในเรื่องหาสาเหตุจากตัวเองเสมอ ต่อมาจึงกลายเป็นคนที่เก่งมาก เด็กชายฟังจบก็ก้มหน้าลงด้วยความละอายใจ นับแต่นั้นมา เขาเรียนรู้ที่จะเผชิญปัญหาของตัวเอง ผลการเรียนก็ค่อย ๆ ดีขึ้น | Có một cậu bé, lần nào thi không tốt cũng đổ trách nhiệm cho người khác: không nói thầy giảng không rõ thì lại nói bạn làm phiền mình. Bố cậu biết chuyện, không phê bình cậu mà kể cho cậu một câu chuyện. Nhân vật chính trong truyện luôn tìm nguyên nhân từ chính mình, về sau trở thành một người rất giỏi. Nghe xong, cậu bé xấu hổ cúi đầu. Từ đó, cậu học được cách đối mặt với vấn đề của mình, thành tích cũng dần dần tiến bộ.
 
@@ -1149,7 +1148,7 @@ ask: 张先生给年轻人什么建议？
 opt: 多跟当地人聊/多拍一些照片/多买些纪念品/多去几个国家
 ans: A
 allow: 纪念品
-tr: Hari ini kami mengundang seorang penulis perjalanan, Pak Zhang. Pak Zhang, sudah berapa negara yang Bapak kunjungi? — Kira-kira lima puluh lebih, tapi yang paling saya sukai tetap wilayah barat Tiongkok. — Kenapa? — Pemandangannya sangat megah, dan setiap tempat punya budaya khasnya sendiri. Di Tibet, misalnya, saya melihat banyak hal yang sebelumnya hanya saya lihat di buku. — Apa saran Bapak untuk anak muda yang ingin bepergian? — Jangan hanya memotret. Banyaklah berbicara dengan orang setempat, karena hanya begitu kita benar-benar mengenal suatu tempat. — Buku berikutnya mau menulis tentang apa? — Saya ingin berkeliling Asia Tenggara. Di sana ada banyak kota kecil yang menarik. | Today we've invited a travel writer, Mr Zhang. Mr Zhang, how many countries have you been to? — About fifty, but my favourite is still the west of China. — Why is that? — The scenery there is magnificent, and every place has its own distinctive culture. In Tibet, for example, I saw many things I'd only seen in books before. — What advice do you have for young people who want to travel? — Don't just take photos. Talk with the local people as much as you can. Only then can you really get to know a place. — Where will your next book be about? — I'm planning to travel around South-East Asia. There are many interesting small cities there. | วันนี้เราเชิญนักเขียนท่องเที่ยวมาคนหนึ่ง คุณจาง คุณจางคะ คุณไปมากี่ประเทศแล้ว — ราวห้าสิบกว่าประเทศครับ แต่ที่ผมชอบที่สุดก็ยังเป็นภาคตะวันตกของจีน — ทำไมคะ — ที่นั่นทิวทัศน์ยิ่งใหญ่มาก และแต่ละที่ก็มีวัฒนธรรมเฉพาะตัว อย่างที่ทิเบต ผมได้เห็นหลายอย่างที่เมื่อก่อนเคยเห็นแค่ในหนังสือ — คุณมีคำแนะนำอะไรให้คนหนุ่มสาวที่อยากเดินทางไหมคะ — อย่ามัวแต่ถ่ายรูป ให้คุยกับคนท้องถิ่นเยอะ ๆ แบบนี้ถึงจะรู้จักสถานที่นั้นจริง ๆ — เล่มต่อไปตั้งใจจะเขียนถึงที่ไหนคะ — ผมตั้งใจจะไปเที่ยวเอเชียตะวันออกเฉียงใต้ ที่นั่นมีเมืองเล็ก ๆ น่าสนใจมากมาย | Hôm nay chúng tôi mời được một nhà văn du ký, anh Trương. Anh Trương, anh đã đi bao nhiêu nước rồi? — Chắc khoảng hơn năm mươi nước, nhưng nơi tôi thích nhất vẫn là miền Tây Trung Quốc. — Vì sao vậy? — Phong cảnh ở đó vô cùng hùng vĩ, hơn nữa nơi nào cũng có văn hóa riêng độc đáo. Ví dụ ở Tây Tạng, tôi đã thấy nhiều thứ trước đây chỉ thấy trong sách. — Anh có lời khuyên gì cho các bạn trẻ muốn đi du lịch? — Đừng chỉ chụp ảnh, hãy trò chuyện nhiều với người địa phương, như vậy mới thật sự hiểu một nơi. — Cuốn sách tiếp theo anh định viết về đâu? — Tôi định đi một vòng Đông Nam Á, ở đó có nhiều thành phố nhỏ rất thú vị.
+tr: Hari ini kami mengundang seorang penulis perjalanan, Pak Zhang. Pak Zhang, sudah berapa negara yang Bapak kunjungi? — Mungkin lima puluh lebih, tapi yang paling saya sukai tetap wilayah barat Tiongkok. — Kenapa? — Pemandangannya sangat megah, dan setiap tempat punya budaya khasnya sendiri. Di Tibet, misalnya, saya melihat banyak hal yang sebelumnya hanya saya lihat di buku. — Apa saran Bapak untuk anak muda yang ingin bepergian? — Jangan hanya memotret. Banyaklah berbicara dengan orang setempat, karena hanya begitu kita benar-benar mengenal suatu tempat. — Buku berikutnya mau menulis tentang apa? — Saya ingin berkeliling Asia Tenggara. Di sana ada banyak kota kecil yang menarik. | Today we've invited a travel writer, Mr Zhang. Mr Zhang, how many countries have you been to? — Over fifty, I think, but my favourite is still the west of China. — Why is that? — The scenery there is magnificent, and every place has its own distinctive culture. In Tibet, for example, I saw many things I'd only seen in books before. — What advice do you have for young people who want to travel? — Don't just take photos. Talk with the local people as much as you can. Only then can you really get to know a place. — Where will your next book be about? — I'm planning to travel around South-East Asia. There are many interesting small cities there. | วันนี้เราเชิญนักเขียนท่องเที่ยวมาคนหนึ่ง คุณจาง คุณจางคะ คุณไปมากี่ประเทศแล้ว — ราวห้าสิบกว่าประเทศครับ แต่ที่ผมชอบที่สุดก็ยังเป็นภาคตะวันตกของจีน — ทำไมคะ — ที่นั่นทิวทัศน์ยิ่งใหญ่มาก และแต่ละที่ก็มีวัฒนธรรมเฉพาะตัว อย่างที่ทิเบต ผมได้เห็นหลายอย่างที่เมื่อก่อนเคยเห็นแค่ในหนังสือ — คุณมีคำแนะนำอะไรให้คนหนุ่มสาวที่อยากเดินทางไหมคะ — อย่ามัวแต่ถ่ายรูป ให้คุยกับคนท้องถิ่นเยอะ ๆ แบบนี้ถึงจะรู้จักสถานที่นั้นจริง ๆ — เล่มต่อไปตั้งใจจะเขียนถึงที่ไหนคะ — ผมตั้งใจจะไปเที่ยวเอเชียตะวันออกเฉียงใต้ ที่นั่นมีเมืองเล็ก ๆ น่าสนใจมากมาย | Hôm nay chúng tôi mời được một nhà văn du ký, anh Trương. Anh Trương, anh đã đi bao nhiêu nước rồi? — Chắc khoảng hơn năm mươi nước, nhưng nơi tôi thích nhất vẫn là miền Tây Trung Quốc. — Vì sao vậy? — Phong cảnh ở đó vô cùng hùng vĩ, hơn nữa nơi nào cũng có văn hóa riêng độc đáo. Ví dụ ở Tây Tạng, tôi đã thấy nhiều thứ trước đây chỉ thấy trong sách. — Anh có lời khuyên gì cho các bạn trẻ muốn đi du lịch? — Đừng chỉ chụp ảnh, hãy trò chuyện nhiều với người địa phương, như vậy mới thật sự hiểu một nơi. — Cuốn sách tiếp theo anh định viết về đâu? — Tôi định đi một vòng Đông Nam Á, ở đó có nhiều thành phố nhỏ rất thú vị.
 
 ## mq d2
 say: 有个年轻人去山里找一位老人学习种树。老人给了他一棵小树，让他种在院子里，每天浇水。年轻人很认真，每天浇三次水，可是小树却越来越黄。他很着急，去问老人。老人说：“树需要水，但是水太多了，根反而会烂掉。做事也是这样，太着急，反而做不好。”年轻人听了，明白了其中的道理。后来，他按照老人说的，不再着急，小树慢慢变绿了，长得越来越高。
@@ -1214,7 +1213,7 @@ opt: 成本/价格/成绩/成果
 ans: A
 allow: 成本/成果
 ask: （3）
-opt: 鼓励/批评/要求/反对
+opt: 鼓励/批评/阻止/反对
 ans: A
 ask: （4）
 opt: 致富/致谢/致敬/致歉
@@ -1237,7 +1236,7 @@ opt: 指出/指导/指挥/指示
 ans: A
 allow: 指挥/指示
 ask: （3）
-opt: 尊重/尊敬/重视/重要
+opt: 尊重/尊敬/重复/重要
 ans: A
 ask: （4）
 opt: 即使/虽然/因为/只要
@@ -1249,14 +1248,14 @@ allow: 自动
 tr: Sekarang banyak keluarga mendaftarkan anaknya ke bermacam-macam les minat dan bakat. Orang tua berharap anaknya menguasai lebih banyak keterampilan supaya nanti lebih mampu bersaing. Tapi ada ahli yang mengingatkan bahwa kalau lesnya terlalu banyak, anak tidak punya waktu untuk bermain bebas, dan ini tidak baik untuk tumbuh kembangnya. Menurut ahli, yang paling penting saat memilih les adalah menghargai pendapat anak dan melihat apakah ia benar-benar suka. Kalau anak tidak suka, walaupun ikut belajar, hasilnya tetap tidak ada. Orang tua sebaiknya menyisakan waktu bebas untuk anak dan membiarkan mereka mengaturnya sendiri. | Many families now sign their children up for all kinds of hobby classes. Parents hope their children can learn more skills and be more competitive in the future. But some experts point out that with too many classes children have no time to play freely, which isn't good for them as they grow up. They believe the most important thing in choosing a class is to respect the child's opinion and see whether they really like it. If a child doesn't like it, then even if they study it, it won't have any effect. Parents should leave their children some free time and let them arrange it as they wish. | ตอนนี้หลายครอบครัวสมัครเรียนพิเศษตามความสนใจหลายอย่างให้ลูก พ่อแม่หวังว่าลูกจะได้เรียนรู้ความสามารถมากขึ้น ต่อไปจะได้แข่งขันกับคนอื่นได้ดี แต่มีผู้เชี่ยวชาญชี้ว่า ถ้าเรียนพิเศษมากเกินไป เด็กก็ไม่มีเวลาเล่นอย่างอิสระ ซึ่งไม่ดีต่อการเติบโตของเด็ก ผู้เชี่ยวชาญเห็นว่าสิ่งสำคัญที่สุดในการเลือกคือเคารพความเห็นของลูก ดูว่าลูกชอบจริงหรือไม่ ถ้าลูกไม่ชอบ ถึงเรียนไปก็ไม่ได้ผล พ่อแม่ควรเหลือเวลาอิสระไว้ให้ลูกบ้าง ให้ลูกจัดการตามความคิดของตัวเอง | Hiện nay nhiều gia đình đăng ký cho con đủ loại lớp năng khiếu. Phụ huynh mong con học được nhiều bản lĩnh hơn, sau này có sức cạnh tranh hơn. Nhưng có chuyên gia chỉ ra rằng học quá nhiều lớp thì trẻ không còn thời gian tự do vui chơi, điều này không tốt cho sự trưởng thành của trẻ. Theo chuyên gia, điều quan trọng nhất khi chọn lớp là tôn trọng ý kiến của con, xem con có thật sự thích không. Nếu con không thích thì dù có học cũng không có hiệu quả. Phụ huynh nên chừa cho con một khoảng thời gian tự do để các em sắp xếp theo ý mình.
 
 ## po d1
-opt: A=没想到，这篇文章被一家杂志看中了，还给了她一笔稿费。/B=小陈从小就喜欢写东西，但是一直没有给别人看过。/C=去年，她鼓起勇气，把自己写的一篇文章发到了网上。/D=从那以后，她更有信心了，现在已经出版了自己的第一本书。/E=很多人留言说文章写得很感人。
+opt: A=没想到，后来还有一家杂志看中了这篇文章，给了她一笔稿费。/B=小陈从小就喜欢写东西，但是一直没有给别人看过。/C=去年，她鼓起勇气，把自己写的一篇文章发到了网上。/D=从那以后，她更有信心了，现在已经出版了自己的第一本书。/E=文章发出去不久，就有很多人留言说写得很感人。
 - 第一句 = B | Kalimat pertama | First sentence | ประโยคที่หนึ่ง | Câu thứ nhất
 - 第二句 = C | Kalimat kedua | Second sentence | ประโยคที่สอง | Câu thứ hai
 - 第三句 = E | Kalimat ketiga | Third sentence | ประโยคที่สาม | Câu thứ ba
 - 第四句 = A | Kalimat keempat | Fourth sentence | ประโยคที่สี่ | Câu thứ tư
 - 第五句 = D | Kalimat kelima | Fifth sentence | ประโยคที่ห้า | Câu thứ năm
 allow: 小陈/看中/稿费/鼓起勇气/出版/留言/感人
-tr: Xiao Chen suka menulis sejak kecil, tapi tidak pernah memperlihatkannya kepada orang lain. Tahun lalu ia memberanikan diri menaruh satu tulisannya di internet. Banyak orang meninggalkan komentar bahwa tulisannya sangat menyentuh. Tidak disangka, sebuah majalah tertarik pada tulisan itu dan bahkan memberinya honor. Sejak itu ia lebih percaya diri, dan sekarang sudah menerbitkan buku pertamanya. | Xiao Chen had loved writing since she was little but had never shown it to anyone. Last year she plucked up her courage and put one of her pieces online. Many people left comments saying that it was very moving. To her surprise, a magazine took a liking to the piece and even paid her for it. Since then she's been more confident, and by now she has published her first book. | เสี่ยวเฉินชอบเขียนหนังสือตั้งแต่เด็ก แต่ไม่เคยให้คนอื่นอ่านเลย ปีที่แล้วเธอรวบรวมความกล้า เอาบทความที่เขียนเองลงในอินเทอร์เน็ต หลายคนเขียนความเห็นว่าบทความซาบซึ้งกินใจมาก ไม่คาดคิดว่านิตยสารฉบับหนึ่งถูกใจบทความนี้ แถมให้ค่าเขียนกับเธอด้วย ตั้งแต่นั้นมาเธอมั่นใจขึ้น ตอนนี้ได้ตีพิมพ์หนังสือเล่มแรกของตัวเองแล้ว | Tiểu Trần từ nhỏ đã thích viết lách nhưng chưa bao giờ cho ai xem. Năm ngoái, cô lấy hết can đảm, đăng một bài mình viết lên mạng. Nhiều người để lại lời nhắn nói bài viết rất cảm động. Không ngờ, một tạp chí để mắt đến bài viết này, còn trả cô một khoản nhuận bút. Từ đó, cô càng tự tin hơn, bây giờ đã xuất bản cuốn sách đầu tiên của mình.
+tr: Xiao Chen suka menulis sejak kecil, tapi tidak pernah memperlihatkannya kepada orang lain. Tahun lalu ia memberanikan diri menaruh satu tulisannya di internet. Tidak lama setelah itu, banyak orang meninggalkan komentar bahwa tulisannya sangat menyentuh. Tidak disangka, kemudian sebuah majalah juga tertarik pada tulisan itu dan memberinya honor. Sejak itu ia lebih percaya diri, dan sekarang sudah menerbitkan buku pertamanya. | Xiao Chen had loved writing since she was little but had never shown it to anyone. Last year she plucked up her courage and put one of her pieces online. Not long after it went up, many people left comments saying that it was very moving. To her surprise, a magazine later took a liking to the piece too and paid her for it. Since then she's been more confident, and by now she has published her first book. | เสี่ยวเฉินชอบเขียนหนังสือตั้งแต่เด็ก แต่ไม่เคยให้คนอื่นอ่านเลย ปีที่แล้วเธอรวบรวมความกล้า เอาบทความที่เขียนเองลงในอินเทอร์เน็ต ลงไปไม่นาน หลายคนก็เขียนความเห็นว่าบทความซาบซึ้งกินใจมาก ไม่คาดคิดว่าต่อมายังมีนิตยสารฉบับหนึ่งถูกใจบทความนี้ และให้ค่าเขียนกับเธอด้วย ตั้งแต่นั้นมาเธอมั่นใจขึ้น ตอนนี้ได้ตีพิมพ์หนังสือเล่มแรกของตัวเองแล้ว | Tiểu Trần từ nhỏ đã thích viết lách nhưng chưa bao giờ cho ai xem. Năm ngoái, cô lấy hết can đảm, đăng một bài mình viết lên mạng. Đăng lên không lâu, đã có nhiều người để lại lời nhắn nói bài viết rất cảm động. Không ngờ, về sau còn có một tạp chí để mắt đến bài viết này và trả cô một khoản nhuận bút. Từ đó, cô càng tự tin hơn, bây giờ đã xuất bản cuốn sách đầu tiên của mình.
 
 ## po d2
 opt: A=所以，在选择工作的时候，不要只看工资的高低。/B=工资是很多人选择工作时最先考虑的。/C=还要考虑这份工作是否适合自己，能不能学到东西。/D=但是调查发现，工资高并不一定让人满意。/E=很多高工资的人反而觉得工作没有意义，压力很大。
@@ -1573,7 +1572,7 @@ ask: （4）
 opt: 放弃/放松/放心/放假
 ans: A
 ask: （5）
-opt: 认真地/随便地/马上地/突然地
+opt: 认真地/永远地/马上地/突然地
 ans: A
 tr: Ada yang berpendapat, sekarang zaman internet, jadi tidak perlu lagi berlatih menulis hanzi; cukup mengetik di HP. Tapi banyak ahli pendidikan tidak setuju dengan pendapat ini. Menurut mereka, menulis hanzi bukan hanya membantu orang mengingat hanzi dengan lebih baik, tapi juga melatih kesabaran dan konsentrasi. Selain itu, penelitian menemukan bahwa siswa yang sering menulis tangan biasanya lebih kuat kemampuan membacanya. Karena itu, ahli menyarankan, di zaman internet pun jangan meninggalkan kebiasaan menulis hanzi. Luangkan sedikit waktu setiap hari untuk menulis dengan sungguh-sungguh. | Some people think that in the age of the internet there's no need to practise writing characters any more; typing on the phone is enough. But many education experts don't agree with this view. They believe that writing characters not only helps people remember them better but also develops patience and concentration. Besides, research shows that students who often write by hand tend to read better. So experts suggest that even in the internet age we shouldn't give up the habit of writing characters. We can set aside a little time each day to write them carefully. | บางคนเห็นว่าตอนนี้เป็นยุคอินเทอร์เน็ตแล้ว ไม่ต้องฝึกเขียนอักษรจีนอีก แค่พิมพ์ในมือถือก็พอ แต่ผู้เชี่ยวชาญด้านการศึกษาหลายคนไม่เห็นด้วยกับความคิดนี้ พวกเขาเห็นว่าการเขียนอักษรจีนไม่เพียงช่วยให้จำอักษรได้ดีขึ้น แต่ยังฝึกความอดทนและสมาธิด้วย นอกจากนี้ งานวิจัยพบว่านักเรียนที่เขียนด้วยมือบ่อย ๆ มักมีความสามารถในการอ่านดีกว่า ผู้เชี่ยวชาญจึงแนะนำว่าแม้จะเป็นยุคอินเทอร์เน็ต ก็อย่าทิ้งนิสัยการเขียนอักษรจีน แบ่งเวลาวันละเล็กน้อยมาเขียนอย่างตั้งใจ | Có người cho rằng bây giờ là thời đại internet, không cần luyện viết chữ Hán nữa, gõ bằng điện thoại là được. Nhưng nhiều chuyên gia giáo dục không tán thành quan điểm này. Họ cho rằng viết chữ Hán không những giúp nhớ chữ tốt hơn mà còn rèn được sự kiên nhẫn và tập trung. Ngoài ra, nghiên cứu phát hiện học sinh thường xuyên viết tay hay có khả năng đọc hiểu tốt hơn. Vì vậy chuyên gia khuyên dù ở thời đại internet cũng đừng bỏ thói quen viết chữ Hán, mỗi ngày có thể dành một chút thời gian nghiêm túc viết chữ.
 
@@ -1585,9 +1584,9 @@ opt: 注意/注意力/主意/专注
 ans: A
 allow: 专注
 ask: （2）
-opt: 队伍/队员/部队/团队
+opt: 队伍/队员/部队/排队
 ans: A
-allow: 队伍/部队/团队
+allow: 队伍/部队
 ask: （3）
 opt: 由于/因此/所以/于是
 ans: A
@@ -1601,14 +1600,14 @@ allow: 猛
 tr: Seiring naiknya taraf hidup, orang makin memperhatikan kesehatan. Banyak orang mulai menjaga makan: mengurangi gorengan dan memperbanyak sayur serta buah. Makin banyak juga orang yang ikut berolahraga; lari, berenang, dan bersepeda sangat digemari. Tapi ada yang malah cedera karena cara berolahraganya salah. Ahli mengingatkan, sebelum berolahraga harus pemanasan dulu, dan porsi latihannya ditambah sedikit demi sedikit. Jangan langsung berolahraga terlalu berat di awal. | As living standards rise, people care more and more about their health. Many have begun to watch what they eat, with less fried food and more vegetables and fruit. More and more people have also joined the ranks of those who exercise; running, swimming and cycling are all popular. But some people exercise in the wrong way and end up getting hurt. Experts remind us that we must warm up before exercising, and that the amount of exercise should be increased gradually. You shouldn't go at it too hard right from the start. | เมื่อมาตรฐานการครองชีพสูงขึ้น ผู้คนก็ใส่ใจสุขภาพมากขึ้นเรื่อย ๆ หลายคนเริ่มระวังเรื่องอาหาร กินของทอดน้อยลง กินผักผลไม้มากขึ้น คนที่หันมาออกกำลังกายก็มีมากขึ้น ทั้งวิ่ง ว่ายน้ำ และปั่นจักรยานล้วนเป็นที่นิยม แต่บางคนออกกำลังกายผิดวิธีจึงกลับบาดเจ็บ ผู้เชี่ยวชาญเตือนว่าก่อนออกกำลังกายต้องอบอุ่นร่างกายให้ดี และค่อย ๆ เพิ่มปริมาณทีละน้อย ไม่ควรหักโหมตั้งแต่เริ่มต้น | Cùng với mức sống được nâng cao, mọi người ngày càng coi trọng sức khỏe. Nhiều người bắt đầu chú ý ăn uống, ăn ít đồ chiên rán, ăn nhiều rau quả. Cũng ngày càng nhiều người gia nhập đội ngũ tập thể thao, chạy bộ, bơi lội, đạp xe đều rất được ưa chuộng. Tuy nhiên, có người vì tập sai cách nên lại bị thương. Chuyên gia nhắc nhở trước khi tập nhất định phải khởi động kỹ, lượng vận động cũng phải tăng dần, không được mới bắt đầu đã tập quá mạnh.
 
 ## po e1
-opt: A=原来，老人年轻的时候也很喜欢下棋，可是一直找不到对手。/B=每天下午，公园里都有一位老人一个人坐在石桌旁边下棋。/C=有一天，一个小男孩儿好奇地走过去，问他能不能一起玩儿。/D=从那以后，一老一小成了好朋友，每天下午都在公园里下棋。/E=老人非常高兴，耐心地教小男孩儿下棋的方法。
+opt: A=下完棋，老人告诉小男孩儿，自己一直想找个人一起下棋。/B=每天下午，公园里都有一位老人一个人坐在石桌旁边下棋。/C=有一天，一个小男孩儿好奇地走过去，问他能不能一起玩儿。/D=从那以后，一老一小成了好朋友，每天下午都在公园里下棋。/E=听了小男孩儿的话，老人非常高兴，耐心地教他下棋。
 - 第一句 = B | Kalimat pertama | First sentence | ประโยคที่หนึ่ง | Câu thứ nhất
 - 第二句 = C | Kalimat kedua | Second sentence | ประโยคที่สอง | Câu thứ hai
 - 第三句 = E | Kalimat ketiga | Third sentence | ประโยคที่สาม | Câu thứ ba
 - 第四句 = A | Kalimat keempat | Fourth sentence | ประโยคที่สี่ | Câu thứ tư
 - 第五句 = D | Kalimat kelima | Fifth sentence | ประโยคที่ห้า | Câu thứ năm
-allow: 下棋/石桌/对手/好奇/一老一小
-tr: Setiap sore, di taman ada seorang lansia yang duduk sendirian di meja batu sambil bermain catur. Suatu hari, seorang anak laki-laki yang penasaran mendekat dan bertanya apakah ia boleh ikut bermain. Lansia itu senang sekali dan dengan sabar mengajarinya cara bermain. Rupanya, waktu muda pun ia suka sekali bermain catur, tapi tidak pernah menemukan lawan. Sejak itu, si tua dan si kecil menjadi teman baik dan setiap sore bermain catur di taman. | Every afternoon there was an old man in the park sitting alone at a stone table playing chess. One day a curious little boy went up to him and asked whether he could play too. The old man was delighted and patiently taught him how to play. It turned out that he had loved chess when he was young as well but had never been able to find an opponent. From then on the old man and the little boy were good friends and played chess in the park every afternoon. | ทุกบ่ายในสวนจะมีชายชราคนหนึ่งนั่งเล่นหมากรุกคนเดียวข้างโต๊ะหิน วันหนึ่งเด็กผู้ชายคนหนึ่งเดินเข้าไปอย่างสงสัย ถามว่าเล่นด้วยได้ไหม ชายชราดีใจมาก สอนวิธีเล่นให้เด็กอย่างอดทน ที่แท้ตอนหนุ่มเขาก็ชอบเล่นหมากรุกมาก แต่หาคู่เล่นไม่ได้สักที ตั้งแต่นั้นมา คนแก่กับเด็กก็กลายเป็นเพื่อนที่ดีต่อกัน เล่นหมากรุกในสวนทุกบ่าย | Chiều nào trong công viên cũng có một ông cụ ngồi một mình bên bàn đá đánh cờ. Một hôm, một cậu bé tò mò bước lại, hỏi ông có thể chơi cùng không. Ông cụ rất vui, kiên nhẫn dạy cậu bé cách đánh cờ. Hóa ra, hồi trẻ ông cũng rất thích đánh cờ, nhưng mãi không tìm được đối thủ. Từ đó, một già một trẻ trở thành bạn tốt, chiều nào cũng đánh cờ trong công viên.
+allow: 下棋/石桌/好奇/一老一小
+tr: Setiap sore, di taman ada seorang lansia yang duduk sendirian di meja batu sambil bermain catur. Suatu hari, seorang anak laki-laki yang penasaran mendekat dan bertanya apakah ia boleh ikut bermain. Mendengar perkataan anak itu, si lansia senang sekali dan dengan sabar mengajarinya bermain catur. Setelah selesai bermain, si lansia memberi tahu anak itu bahwa ia selalu ingin menemukan teman untuk bermain catur. Sejak itu, si tua dan si kecil menjadi teman baik dan setiap sore bermain catur di taman. | Every afternoon there was an old man in the park sitting alone at a stone table playing chess. One day a curious little boy went up to him and asked whether he could play too. When he heard this, the old man was delighted and patiently taught him to play. When the game was over, the old man told the boy that he had always wanted to find someone to play chess with. From then on the old man and the little boy were good friends and played chess in the park every afternoon. | ทุกบ่ายในสวนจะมีชายชราคนหนึ่งนั่งเล่นหมากรุกคนเดียวข้างโต๊ะหิน วันหนึ่งเด็กผู้ชายคนหนึ่งเดินเข้าไปอย่างสงสัย ถามว่าเล่นด้วยได้ไหม พอได้ฟังคำพูดของเด็ก ชายชราก็ดีใจมาก สอนเขาเล่นหมากรุกอย่างอดทน พอเล่นเสร็จ ชายชราบอกเด็กว่าตัวเองอยากหาคนมาเล่นหมากรุกด้วยกันมาตลอด ตั้งแต่นั้นมา คนแก่กับเด็กก็กลายเป็นเพื่อนที่ดีต่อกัน เล่นหมากรุกในสวนทุกบ่าย | Chiều nào trong công viên cũng có một ông cụ ngồi một mình bên bàn đá đánh cờ. Một hôm, một cậu bé tò mò bước lại, hỏi ông có thể chơi cùng không. Nghe cậu bé nói, ông cụ rất vui, kiên nhẫn dạy cậu đánh cờ. Đánh xong ván cờ, ông cụ nói với cậu bé rằng ông vẫn luôn muốn tìm một người cùng đánh cờ. Từ đó, một già một trẻ trở thành bạn tốt, chiều nào cũng đánh cờ trong công viên.
 
 ## po e2
 opt: A=因此，越来越多的公司开始重视员工的心理健康。/B=现代人工作节奏快，压力大，很多人都有焦虑的问题。/C=如果不及时处理，不仅影响工作，还会影响身体健康。/D=有的公司请了心理咨询师，员工可以免费咨询。/E=还有的公司在办公室里设了休息室，让员工累了可以放松一下。

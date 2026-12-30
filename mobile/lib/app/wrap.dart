@@ -299,6 +299,11 @@ class WrapBook {
       final w = month(p[0], p[1]);
       if (!w.empty) out.add(w);
     }
+    for (final y in {for (final ws in keys) lm.dayDate(ws + 3).year}) {
+      if (y >= lm.dayDate(lm.today()).year) continue;
+      final w = year(y);
+      if (!w.empty) out.add(w);
+    }
     out.sort((x, y) => y.to.compareTo(x.to));
     return out;
   }

@@ -27,6 +27,7 @@ import 'icons.dart';
 import 'kit.dart';
 import 'sheet.dart' show SheetBody, openSheet;
 import 'theme.dart';
+import 'widgets.dart' show textWidth;
 import 'keyboard.dart';
 import 'live.dart' show lowRoom;
 import 'turn.dart';
@@ -635,31 +636,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   }
 
   // ---------------------------------------------------------------- the recording
-  /// a page is heard from its recordings (mobile/tool/make_mock_voice.py) when the phone has every line of it,
-  /// else not at all: a dialogue is never half heard
-
-  /// what the open page plays: each item's lines in turn (a group), the dialogue, the text then its questions
-  List<({int row, PLine line})> _script(PPage pg) {
-    final u = pg.u;
-    final out = <({int row, PLine line})>[];
-    if (u.k == 'pic' || u.k == 'tf') {
-      for (var i = 0; i < pg.n; i++) {
-        for (final l in splitLines(u.qs[pg.qi[i]].z)) {
-          out.add((row: i, line: l));
-        }
-      }
-      return out;
-    }
-    for (final l in u.say) {
-      out.add((row: -1, line: l));
-    }
-    if (paperTalks.contains(u.k)) {
-      for (var i = 0; i < pg.n; i++) {
-        out.add((row: i, line: PLine('问', u.qs[pg.qi[i]].ask, '')));
-      }
-    }
-    return out;
-  }
+  // a page is heard from its recordings (mobile/tool/make_mock_voice.py); [buildPaper] leaves out one that lacks a line
 
   void _stopAudio() {
     _soon?.cancel();
@@ -675,7 +652,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   Future<void> _play() async {
     final r = run;
     if (r == null || r.sec.k != 'listen' || plays >= maxPlays || _playOn) return;
-    final script = _script(r.page);
+    final script = paperScript(r.page.u, r.page.qi);
     final seq = ++_playSeq;
     setState(() {
       _playOn = true;
@@ -873,7 +850,7 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
   Widget _frame(List<Widget> children, {Widget? bottom}) => Column(
     children: [
       Expanded(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: children),
+        child: ListView(padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 12, 16, 16), children: children),
       ),
       if (bottom != null) Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 12), child: bottom),
     ],
@@ -1321,17 +1298,16 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: _playOn ? th.acc : p.line),
           ),
-          child: Row(
+          child: LayoutBuilder(builder: (c, room) {
+          // large text on a narrow phone: the words need the wave's room
+          final st = F.s(12.5, w: FontWeight.w700, c: can || _playOn ? p.fg : p.mute);
+          final wave = textWidth(c, label, st) + textWidth(c, ' ×$maxPlays', st) + 72 < room.maxWidth;
+          return Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon2(_playOn || !can ? I.speaker : I.play, size: 18, color: can || _playOn ? th.acc : p.mute, width: 2.2),
               const SizedBox(width: 10),
-              Flexible(child: _Wave(on: _playOn, bars: 18)),
-              const SizedBox(width: 10),
-              Text(
-                label,
-                style: F.s(12.5, w: FontWeight.w700, c: can || _playOn ? p.fg : p.mute),
-              ),
+              if (wave) ...[Flexible(child: _Wave(on: _playOn, bars: 18)), const SizedBox(width: 10), Text(label, style: st)] else Flexible(child: Text(label, style: st)),
               if (maxPlays > 1 && maxPlays < paperPlaysFree) ...[
                 const SizedBox(width: 6),
                 Text(
@@ -1340,7 +1316,8 @@ class _PaperState extends State<PaperScreen> with WidgetsBindingObserver {
                 ),
               ],
             ],
-          ),
+          );
+          }),
         ),
       ),
     );

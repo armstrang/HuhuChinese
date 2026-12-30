@@ -306,7 +306,7 @@ class Dikte {
   /// only lines that cut into pieces
   List<DikteLine> round(int upTo, DkMode mode, {int n = dkRoundN, int? seed}) {
     final r = math.Random(seed ?? a.lm.now());
-    final pool = candidates(upTo, mode);
+    final pool = candidates(upTo, mode).where((x) => a.lm.said(x.zh, '')).toList();
     final own = pool.where((x) => x.level == upTo).toList()..shuffle(r);
     final below = pool.where((x) => x.level < upTo).toList()..shuffle(r);
     final nOwn = below.isEmpty ? n : (n * dkOwnLevelShare).round();
@@ -351,6 +351,7 @@ class Dikte {
     for (final (k, w) in g) {
       gradeWord(a.lm, w, 'l', ok[k] ? Grade.good : Grade.again);
     }
+    a.lm.addDay();
     a.changed();
     return m;
   }
@@ -362,6 +363,7 @@ class Dikte {
     for (final (k, w) in _gradable(line, upTo)) {
       gradeWord(a.lm, w, 'c', ok[k] ? Grade.good : Grade.again);
     }
+    a.lm.addDay();
     a.changed();
     return placed;
   }

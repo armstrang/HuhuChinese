@@ -86,6 +86,8 @@ class DailyTurn {
   final String py;
   final Map<String, String> tr;
   final Map<String, String> hint;
+  /// the words an answer must hold one of ([pattern]); a bare "I don't know" is no answer unless the turn names it
+  final String pattern;
   final RegExp accept;
   final String sampleZh;
   final Map<String, String> sampleTr;
@@ -96,11 +98,17 @@ class DailyTurn {
     required this.py,
     required this.tr,
     required this.hint,
-    required String pattern,
+    required this.pattern,
     required this.sampleZh,
     required this.sampleTr,
     required this.keywords,
-  }) : accept = RegExp(pattern);
+  }) : accept = pattern.contains('不知道') ? RegExp(pattern) : RegExp('$_shrug(?:$pattern)');
+
+  /// 我不知道, 对不起，我也不知道, 不太清楚。 and the like with nothing else said: 知道, 不 or 我 in a turn's words took them for
+  /// an answer (QA M9, 29 Dec 2026)
+  static final _shrugOnly = RegExp('$_shrug\$');
+  static bool isShrug(String text) => !_shrugOnly.hasMatch(text);
+  static const _shrug = r'^(?![我我们对不起不好意思抱歉真的也还都太嗯哦啊，。！？、…\s]*不太?(?:知道|清楚|明白|懂)[了啊呢呀，。！？…\s]*$)[\s\S]*';
 
   factory DailyTurn.fromJson(Map<String, dynamic> j) => DailyTurn(
     zh: j['zh'] as String,
@@ -335,7 +343,7 @@ class DailySession {
       addFrom(v.zh);
     }
     addFrom(t.hintIn('id'));
-    addFrom(t.accept.pattern);
+    addFrom(t.pattern);
     addFrom(fillZh(t.sampleZh));
     return out;
   }

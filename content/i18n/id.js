@@ -358,7 +358,7 @@ I18N.id = {
       'quiz',
       'Kuis & soal kalimat',
       [
-        'Pilih jenis soal di menu: Kenali (hanzi → arti), Ingat (arti → hanzi), Nada, Dengar, Kalimat, <b>Ketik pinyin</b> (arti → pinyin dari ingatan, tanpa pilihan), <b>Terjemahan</b> (pilih terjemahan yang maknanya pas; kata-katanya tidak harus sama persis), atau Campur, yang memilih jenis soal untuk tiap kata. Simulasi HSK ada di tab Ujian. Latihan harian di Beranda tetap memilihkan kata dan jenis soal untukmu.',
+        'Pilih jenis soal di menu: Kenali (hanzi → arti), Ingat (arti → hanzi), Nada, Dengar, Kalimat, <b>Terjemahan</b> (pilih terjemahan yang maknanya pas; kata-katanya tidak harus sama persis), dan <b>Campur</b>, yang memilih jenis soal untuk tiap kata. Simulasi HSK ada di tab Ujian. Latihan harian di Beranda tetap memilihkan kata dan jenis soal untukmu.',
         'Di soal kalimat, bantuannya ikut level kata. HSK 1–2 dapat arti dan pinyin, HSK 3–4 dapat arti saja, HSK 5 ke atas kalimatnya saja. Kalau katanya sudah kuat, bantuan itu dilepas pelan-pelan. Bantuan ini tidak mengurangi nilai. Kalau masih bingung, pakai <b>Lihat terjemahan</b>, tapi jawabannya tidak menambah nilai.',
         'Kalau menurutmu pilihanmu juga pas di kalimat itu, ketuk <b>Pilihanku juga cocok</b> (paling banyak 3 kali sehari). Soalnya tidak dihitung, dan dua kata itu tidak dipasangkan lagi.',
       ],
@@ -416,7 +416,7 @@ I18N.id = {
       [
         'Progresmu tersimpan di HP ini, dan belajar tidak perlu internet. Aplikasi hanya online untuk Google Play (donasi, ulasan, unduhan pengenal ucapan) dan sinkronisasi Google Drive kalau kamu menyalakannya.',
         '<b>Cadangan</b> di Pengaturan membuat file .huhulingo berisi progres, ranah, tujuan, riwayat jawaban, dan profil 你. Buka file itu di HP lain untuk memulihkannya, dan simpan di tempat yang kamu percaya. Sinkronisasi Google Drive menyimpan isi yang sama di Drive-mu sendiri. Rekaman suaramu tidak ikut.',
-        'Riwayat jawaban bisa dihapus di Statistik; progres kata tetap aman. Kalau sinkronisasi menyala, salinan di Drive ikut dihapus.',
+        'Riwayat jawaban bisa dihapus di Statistik; progres kata tetap aman. Kalau sinkronisasi menyala, riwayat di Drive juga hilang setelah dua kali sinkron. Perbarui dulu aplikasi di semua HP-mu.',
       ],
     ],
     [
@@ -424,7 +424,7 @@ I18N.id = {
       'Suara & tampilan',
       [
         'Tombol speaker memutar rekaman yang sudah ada di aplikasi, tanpa internet. Contoh kalimat di daftar kata kamu baca sendiri: ketuk mikrofon, lalu lihat hasilnya.',
-        'Ukuran teks mengikuti pengaturan HP. Tema bisa diganti di Pengaturan: otomatis, terang, gelap, atau hitam pekat.',
+        'Ukuran teks mengikuti pengaturan HP. Tema ada di Pengaturan: warna merah atau giok, lalu otomatis, terang, atau gelap. Nyalakan "Pakai hitam saat gelap" kalau mau latar hitam pekat.',
       ],
     ],
   ],
@@ -653,7 +653,7 @@ I18N.id = {
     ],
     [
       'Latihan dan menu',
-      'Di bawah kartu ada Kartu, Kuis, Tata bahasa, dan Daftar untuk latihan bebas. Menu bawah berisi <b>Belajar</b>, <b>HSKK</b> untuk latihan bicara, dan <b>Ujian</b> untuk simulasi. Cap merah di sebelahnya membuka Lautan Jiwa, tempat progresmu.',
+      'Di bawah kartu ada Kartu, Kuis, Tata bahasa, dan Daftar untuk latihan bebas. Menu bawah berisi <b>Belajar</b>, <b>Bicara</b> untuk latihan bicara, dan <b>Ujian</b> untuk simulasi. Cap merah di sebelahnya membuka Lautan Jiwa, tempat progresmu.',
     ],
     [
       'Mulai dari Peta Bab',
@@ -819,7 +819,7 @@ I18N.id = {
   wNextU: 'Unit berikutnya',
   wPrevW: 'Kata sebelumnya',
   wNextW: 'Kata berikutnya',
-  navMoved: 'Daftar, Kartu, dan Kuis sekarang ada di tab HSK. Latihan bicara ada di HSKK, semua tes di Ujian.',
+  navMoved: 'Daftar, Kartu, dan Kuis sekarang ada di tab Belajar. Latihan bicara ada di Bicara, semua tes di Ujian.',
   studyL: 'Belajar sendiri',
   hkL1: 'Dasar',
   hkL2: 'Menengah',

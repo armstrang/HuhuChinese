@@ -22,6 +22,7 @@ import 'syllabus_core_v1.g.dart';
 import 'syllabus_core_v2.g.dart';
 import 'syllabus_core_v3.g.dart';
 import 'syllabus_core_v4.g.dart';
+import 'syllabus_core_v5.g.dart';
 import 'syllabus_story.g.dart';
 import 'syllabus_talk2.g.dart';
 import 'syllabus_tips.dart';
@@ -505,7 +506,8 @@ class SyllabusEngine {
   /// the chapters finished under those rules once ([_keepOldSeals]); 3: as they were before the HSK 2025 content
   /// patches (syllabus_core_v3.g.dart). Every frozen map up to 3 reads the words and the grammar book as they were before
   /// those patches (the words they added left out, the points at their old levels); 4: as they were before the Content
-  /// 3.0 package rewrote the dialogues (syllabus_core_v4.g.dart; words and grammar book as today)
+  /// 3.0 package rewrote the dialogues (syllabus_core_v4.g.dart; words and grammar book as today); 5: as they were before
+  /// the content audit of 29 Dec 2026 (syllabus_core_v5.g.dart)
   static List<SyllabusChapter> _buildHskLevel(App a, int lv, {int frozen = 0}) {
     final legacy = frozen == 1;
     final coreOf = switch (frozen) {
@@ -513,6 +515,7 @@ class SyllabusEngine {
       2 => syllabusDialogCoreV2,
       3 => syllabusDialogCoreV3,
       4 => syllabusDialogCoreV4,
+      5 => syllabusDialogCoreV5,
       _ => syllabusDialogCore,
     };
     final gramOf = switch (frozen) {
@@ -520,11 +523,12 @@ class SyllabusEngine {
       2 => syllabusGrammarV2,
       3 => syllabusGrammarV3,
       4 => syllabusGrammarV4,
+      5 => syllabusGrammarV5,
       _ => syllabusGrammar,
     };
     final specs = _hskSpecs(lv);
     // the frozen maps were made before the HSK 2025 patches added words: those words were in no chapter then
-    final allWords = frozen == 0 || frozen == 4 ? a.by(lv) : [for (final w in a.by(lv)) if (!syllabusWordsAfterV3.contains(w.id)) w];
+    final allWords = frozen == 0 || frozen >= 4 ? a.by(lv) : [for (final w in a.by(lv)) if (!syllabusWordsAfterV3.contains(w.id)) w];
     final count = specs.length;
     if (count == 0) return const [];
 
@@ -589,7 +593,7 @@ class SyllabusEngine {
     //    put a point they lack at its place in the book's order (GBook.inBook is ordered by stage), as before
     //    The frozen maps read the book as it was before the HSK 2025 patches moved points between levels
     final gram = a.gram;
-    final gPts = frozen == 0 || frozen == 4
+    final gPts = frozen == 0 || frozen >= 4
         ? gram?.inBook('h3', lv) ?? const <GPoint>[]
         : [if (gram != null) for (final id in syllabusBookV3[lv] ?? const <String>[]) ?gram.byId[id]];
     final gBuckets = List.generate(count, (_) => <GPoint>[]);
@@ -808,8 +812,10 @@ class SyllabusEngine {
   /// finished, and a BCT module whose patterns were all practised then keeps its grammar pillar ([_keepV3]).
   /// And once more (`note['sy5']`, the Content 3.0 package): the chapters and BCT modules finished under the maps
   /// before it stay finished ([_keepV4]).
+  /// And once more (`note['sy6']`, the content audit of 29 Dec 2026 moved grammar points between chapters), for phones
+  /// that ran a test build ([_keepV5]). A map that changes again needs its own frozen copy and step (`map_frozen_test`).
   static void _keepOldSeals(App a) {
-    if (a.note['sy2'] == 1 && a.note['sy3'] == 1 && a.note['sy4'] == 1 && a.note['sy5'] == 1) return;
+    if (a.note['sy2'] == 1 && a.note['sy3'] == 1 && a.note['sy4'] == 1 && a.note['sy5'] == 1 && a.note['sy6'] == 1) return;
     // QA R-M2: the steps read chapters' patterns (the grammar book) and BCT modules (the BCT bank), which a cold
     // start loads after the first screen. Without them a chapter finished through its patterns or a module finished
     // through its words would be missed for good, so the steps wait: the loads notify, the screen builds again and
@@ -835,7 +841,21 @@ class SyllabusEngine {
       _keepV4(a);
       a.note['sy5'] = 1;
     }
+    if (a.note['sy6'] != 1) {
+      _keepV5(a);
+      a.note['sy6'] = 1;
+    }
     a.saveNote(); // no changed(): this runs while a screen is being built
+  }
+
+  /// how far those steps are on this phone, as a backup says it (`syv`): a cold start can write one before the grammar
+  /// book and the BCT bank are loaded, and the phone that reads it then does the steps still missing
+  static int marksVersion(App a) {
+    var v = 1;
+    while (v < 6 && a.note['sy${v + 1}'] == 1) {
+      v++;
+    }
+    return v;
   }
 
   /// the grammar book and the BCT bank are loaded: the one-time steps can read what they need
@@ -862,16 +882,26 @@ class SyllabusEngine {
     if (_keepV4(a)) a.saveNote();
   }
 
+  /// The marks of a backup made before the content audit of 29 Dec 2026 (`syv` below 6, applied already)
+  static void adoptV5(App a) {
+    if (_keepV5(a)) a.saveNote();
+  }
+
   /// The Content 3.0 package rewrote the chapter dialogues to the HSK 3.0 syllabus, so chapters and BCT modules have
   /// other core words and patterns: every HSK chapter finished under the maps before it (syllabus_core_v4.g.dart)
   /// goes into `sy.dn`, and so does every BCT module finished under them (a module in `sy.dn` stays done).
-  static bool _keepV4(App a) {
-    var changed = _keepDone(a, 4);
+  static bool _keepV4(App a) => _keepAll(a, 4);
+
+  /// The same for the maps before the content audit of 29 Dec 2026 (syllabus_core_v5.g.dart)
+  static bool _keepV5(App a) => _keepAll(a, 5);
+
+  static bool _keepAll(App a, int frozen) {
+    var changed = _keepDone(a, frozen);
     final sy = _sy(a);
     final dn = _strSet(sy, 'dn');
     final before = dn.length;
     for (final bk in const ['a', 'b']) {
-      for (final p in _bctProgress(a, bctModulesBeforeV4(a, bk), sy)) {
+      for (final p in _bctProgress(a, bctModulesBefore(a, bk, frozen), sy)) {
         if (p.state == ChapterState.done) dn.add(p.mod.id);
       }
     }
@@ -883,10 +913,14 @@ class SyllabusEngine {
     return changed;
   }
 
-  /// the BCT book [bk] as it was before the Content 3.0 package (tests read what [_keepV4] reads)
+  /// the BCT book [bk] as it was under the maps [frozen] (tests read what [_keepAll] reads)
   @visibleForTesting
-  static List<BctModule> bctModulesBeforeV4(App a, String bk) =>
-      _buildBctBook(a.lm.bct, bk, a.gram?.inBook('bct', bk == 'b' ? 2 : 1) ?? const [], frozen: 4);
+  static List<BctModule> bctModulesBefore(App a, String bk, int frozen) =>
+      _buildBctBook(a.lm.bct, bk, a.gram?.inBook('bct', bk == 'b' ? 2 : 1) ?? const [], frozen: frozen);
+
+  /// the chapters of level [lv] under the maps [frozen] (tests)
+  @visibleForTesting
+  static List<SyllabusChapter> chaptersBefore(App a, int lv, int frozen) => _buildHskLevel(a, lv, frozen: frozen);
 
   /// The HSK 2025 content patches gave chapters new words and patterns and moved patterns between levels and between
   /// the BCT books: every HSK chapter finished under the maps before them (syllabus_core_v3.g.dart) goes into `sy.dn`,
@@ -995,13 +1029,49 @@ class SyllabusEngine {
     return _bctCache.putIfAbsent(bk, () => _buildBctBook(bank, bk, a.gram?.inBook('bct', bk == 'b' ? 2 : 1) ?? const []));
   }
 
+  /// The business words the Content 3.0 package moved from book B to A (with the topic they had in B) and the ones it
+  /// added. Never edit: without them the modules before it cannot be told (A-m1, 29 Dec 2026: a finished B module
+  /// opened again after the update, because the words it had been finished with were looked up in today's book).
+  static const _bctMovedV4 = {
+    '销售': 'Company and organization',
+    '报告': 'Office and daily work',
+    '联系': 'Meetings and communication',
+    '确认': 'Meetings and communication',
+    '税': 'Finance and accounting',
+    '转账': 'Finance and accounting',
+    '贸易': 'Trade and logistics',
+    '共享': 'IT, internet and e-commerce',
+    '加入': 'Verbs of action, motion and handling',
+    '份': 'Units, measures and quantities',
+    '百分之': 'Units, measures and quantities',
+  };
+  static const _bctNewV4 = {'当天', '付', '食堂', '方式', '愉快'};
+
+  /// [w] as it stood in its book before the Content 3.0 package (null: not there yet)
+  static BctW? _bctWordV4(BctW w) {
+    if (_bctNewV4.contains(w.h)) return null;
+    final topic = _bctMovedV4[w.h];
+    return topic == null ? w : BctW(w.h, w.p, topic, w.t, 'b', w.z, w.zp, w.x);
+  }
+
   /// [frozen] 4: the modules as they were before the Content 3.0 package (syllabus_core_v4.g.dart), only to find the
-  /// modules finished then ([_keepV4])
+  /// modules finished then ([_keepV4]); 5: before the content audit of 29 Dec 2026 (syllabus_core_v5.g.dart, [_keepV5])
   static List<BctModule> _buildBctBook(BctBank? bank, String bk, List<GPoint> gPts, {int frozen = 0}) {
-    final coreMap = frozen == 4 ? syllabusBctCoreV4 : syllabusBctCore;
-    final gramMap = frozen == 4 ? syllabusBctGrammarV4 : syllabusBctGrammar;
+    final coreMap = switch (frozen) { 4 => syllabusBctCoreV4, 5 => syllabusBctCoreV5, _ => syllabusBctCore };
+    final gramMap = switch (frozen) { 4 => syllabusBctGrammarV4, 5 => syllabusBctGrammarV5, _ => syllabusBctGrammar };
     final specs = bk == 'a' ? _bctASpecs : _bctBSpecs;
-    final words = bank?.words.where((w) => w.b == bk).toList() ?? const <BctW>[];
+    final words = [
+      if (bank != null)
+        for (final w in bank.words)
+          if (frozen == 4 ? _bctWordV4(w) : w case final w? when w.b == bk) w,
+    ];
+    // (a moved word stood late in book B's list, so it never filled up a module's core there)
+    if (frozen == 4) {
+      final late = [for (final w in words) if (_bctMovedV4.containsKey(w.h)) w];
+      words
+        ..removeWhere((w) => _bctMovedV4.containsKey(w.h))
+        ..addAll(late);
+    }
     final topics = <String>{for (final w in words) if (w.s.isNotEmpty) w.s}.toList()..sort();
     final count = specs.length;
     final tBuckets = List.generate(count, (_) => <String>[]);

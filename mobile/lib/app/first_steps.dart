@@ -257,7 +257,7 @@ List<FPage> firstLesson(int i) {
       FGuess(how, FScene.ask, c.qMa, [c.howAre, c.thanks, c.bye], c.nMa),
       FOrder(fine, [('我', c.wI), ('很', c.wVery), ('好', c.wGood)], c.nHen),
       FGuess(FWord('woshi', '我是虎虎', 'wǒ shì Hǔhu', c.imHuhu), FScene.tell, c.qShi, [c.imHuhu, c.howAre, c.imFine], c.nShi),
-      FOrder(stud, [('我', c.wI), ('是', c.wAm), ('学生', c.wStudent)], c.nShi),
+      FOrder(stud, [('我', c.wI), ('是', c.wAm), ('学生', c.wStudent)], c.nShiS),
       FGuess(bu, FScene.no, c.qBu, [c.no, c.yes, c.hello], c.nBu),
       FChat([
         (hao, FScene.wave, hao, bye),

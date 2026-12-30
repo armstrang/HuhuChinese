@@ -157,6 +157,11 @@ class Listen(ctx: Context, private val event: (String) -> Unit) {
     /** Immediately release post-stop mute so TTS or recording playback is never clipped. */
     fun unmuteNow() = quiet.off(0)
 
+    /** The same for a small tap sound, but never while the recognizer listens: its own "ding" would be heard. */
+    fun unmuteIfDone() {
+        if (done == null) quiet.off(0)
+    }
+
     /** The app closes: the volume comes back at once. */
     fun release() {
         released = true

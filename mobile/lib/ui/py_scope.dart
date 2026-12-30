@@ -73,6 +73,8 @@ class PyLine extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!PyScope.of(context) || !hasHan(zh)) return const SizedBox.shrink();
     final s = (py ?? '').isNotEmpty ? py! : pyOf(zh);
-    return Text(s, textAlign: align, style: F.s(size, c: color ?? Th.of(context).p.soft, h: 1.35));
+    final line = Text(s, textAlign: align, style: F.s(size, c: color ?? Th.of(context).p.soft, h: 1.35));
+    // one word is never broken in two (large text under a small picture): it gets smaller
+    return s.contains(' ') ? line : FittedBox(fit: BoxFit.scaleDown, alignment: align == TextAlign.center ? Alignment.center : Alignment.centerLeft, child: line);
   }
 }

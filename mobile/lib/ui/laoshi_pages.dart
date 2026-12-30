@@ -94,7 +94,7 @@ class _Pair extends StatelessWidget {
     final (_, ta, tb) = _parting(pair.a, pair.b);
     Widget side(Word w, int t, Color ink, Color bg) => Expanded(
       child: Press(
-        onTap: app.canSpeak() ? () => speak(w.h, pinyin: w.p) : null,
+        onTap: app.canSay(w.h, pinyin: w.p) ? () => speak(w.h, pinyin: w.p) : null,
         scale: .97,
         label: '${w.h}, ${w.p}, ${app.m1(w)}',
         child: Container(
@@ -376,7 +376,7 @@ extension on _LaoshiScreenState {
     return ScenePage(
       controller: _scroll,
       mark: ground == null ? null : 'academy',
-      end: lowRoom(context) ? 16 : pad + 98,
+      end: lowRoom(context) ? 16 : pad + 28,
       head: HuhuTourAnchor(
         id: 'laoshi.header',
         child: Column(

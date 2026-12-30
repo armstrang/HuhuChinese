@@ -161,7 +161,10 @@ Commit conventions:
   itself asks before mobile data (Play does that only above 200 MB). Not yet tried from a Play install: see `CLAUDE.md`, *Downloads sheet*.
 - **Delivery (Josh, 28 Dec 2026):** pictures and recorded voices come with the app. In the Play bundle the voices ride in the install-time pack `:voice_pack` (same single download, small base module; **not yet tried from Play**, do it in an internal test before the release); only `:asr_pack` is a Play download.
   It shows a progress toast, and on metered data waits when the phone has its own recognizer.
-- Alpha builds without a pack are silent there; official releases (`VOICE_REQUIRED=1`) fail without it.
+- **Every zip in `PACKS` must stand on the pre-release `voice-packs`**, or `VOICE_REQUIRED=1` stops an alpha, a Play test or a release with the zip's
+  name. Both are there since 29 Dec 2026 and were fetched and compared once: `huhu-voices-v1.zip` and, laid over it, `huhu-voices-v3-changes.zip`
+  (SHA-256 `fcfd7fe85b80d29b9017859bb434cab7b455551feeb165ac89e5d16cebf85c9c`; 194 clips new or again, 67 dropped; 26,775 in the app).
+  A `[no alpha]` push needs no zip.
 - Offline ASR (`sherpa-onnx` Zipformer2 int8, fetched by `mobile/tool/fetch_sherpa.py`) is delivered as `:asr_pack`
   on-demand in Play bundles (`XC_PLAY=1`) and bundled in sideload/alpha APKs.
 

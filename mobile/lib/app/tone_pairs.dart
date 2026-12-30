@@ -125,7 +125,7 @@ class TonePairs {
     final out = <TpQ>[];
     for (var i = 0; out.length < n && i < n * 3; i++) {
       final k = order[i % order.length];
-      final pool = g[k]!.where((w) => !used.contains(w.id)).toList();
+      final pool = g[k]!.where((w) => !used.contains(w.id) && a.lm.said(w.h, w.p)).toList();
       if (pool.isEmpty) continue;
       final met = pool.where((w) => a.lm.mem.containsKey(w.id)).toList();
       final w = (met.isNotEmpty ? met : pool)[r.nextInt((met.isNotEmpty ? met : pool).length)];
@@ -161,6 +161,7 @@ class TonePairs {
     if (q.picked != null) return;
     q.picked = pick;
     _count(q.key, q.ok);
+    a.lm.addDay();
     gradeWord(a.lm, q.word, 'l', q.ok ? Grade.good : Grade.again, ms: ms);
     a.changed();
   }

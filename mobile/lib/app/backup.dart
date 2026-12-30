@@ -145,7 +145,7 @@ Map<String, Object?> _buildPayload(App a, {required bool includeLogs, bool heavy
     'sy': cleanSyllabusMarks(a.note['sy']) ?? <String, dynamic>{},
     // the marks follow the rules of two dialogues per HSK 3–6 chapter (Dec 2026); a backup without it is converted.
     // 3 (v2.1): chapters finished before the patterns had to be used in their dialogues are already in `dn`
-    'syv': 5,
+    'syv': SyllabusEngine.marksVersion(a),
     // the word rows already follow the HSK 2025 word changes (data/word_moves.dart); a backup without it, from v2.0.7
     // or older (also a Drive copy a phone still on v2.0.7 uploads), is moved and cleared the same way on restore
     'w25': 1,
@@ -263,6 +263,10 @@ class Restore {
 
   /// [sy] already keeps what was finished before the Content 3.0 package (`syv` 5); false = found when applied
   final bool syV4;
+
+  /// [sy] already keeps what was finished before the content audit of 29 Dec 2026 (`syv` 6); false = found when applied
+  final bool syV5;
+
   /// the guided lessons' marks and pattern days; null = the backup was made before 2.1 (keep this phone's)
   final Object? sl, sp;
 
@@ -322,6 +326,7 @@ class Restore {
     this.syDone = false,
     this.syV3 = false,
     this.syV4 = false,
+    this.syV5 = false,
     this.sl,
     this.slb,
     this.lq,
@@ -440,6 +445,7 @@ Future<Restore?> _parsePayloadMap(App a, Object? o) async {
     syDone: o['syv'] is num && (o['syv'] as num) >= 3,
     syV3: o['syv'] is num && (o['syv'] as num) >= 4,
     syV4: o['syv'] is num && (o['syv'] as num) >= 5,
+    syV5: o['syv'] is num && (o['syv'] as num) >= 6,
     sl: o.containsKey('sl') ? (o['sl'] ?? const <String, dynamic>{}) : null,
     slb: o.containsKey('slb') ? (o['slb'] ?? const <String, dynamic>{}) : null,
     lq: o.containsKey('lq') ? (o['lq'] ?? const <String, dynamic>{}) : null,
@@ -498,6 +504,7 @@ void _applySyllabusMarks(App a, Restore b, Map<String, dynamic>? sy) {
   if (!b.syDone && b.sy != null) SyllabusEngine.adoptOldDone(a);
   if (!b.syV3 && b.sy != null) SyllabusEngine.adoptV3(a);
   if (!b.syV4 && b.sy != null) SyllabusEngine.adoptV4(a);
+  if (!b.syV5 && b.sy != null) SyllabusEngine.adoptV5(a);
 }
 
 void _setSyllabusMarks(App a, Map<String, dynamic>? sy) {
@@ -1342,7 +1349,12 @@ Future<bool> _applyMerge(App a, Restore b, {required bool fromDrive}) async {
   }
   if (logUntil > 0) {
     final logDays = {for (final e in lm.allLog()) lm.dayOf(e.t)};
-    daySet.removeWhere((d) => d <= lm.dayOf(logUntil) && !logDays.contains(d));
+    // the day of the deletion itself stays when it was practised after it: with business words, grammar or speaking it
+    // stands in no log, and the phone that deleted emptied its days then (QA B2)
+    final last = lm.dayOf(logUntil);
+    if (localLogUntil == logUntil && lm.studyDays().contains(last)) logDays.add(last);
+    if (incLogUntil == logUntil && b.days is List && (b.days as List).contains(last)) logDays.add(last);
+    daySet.removeWhere((d) => d <= last && !logDays.contains(d));
   }
   final mergedDays = daySet.toList()..sort();
 

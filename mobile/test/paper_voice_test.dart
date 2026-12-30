@@ -7,7 +7,7 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/paper.dart';
 import 'package:xueci/app/voice_pack.dart';
-import 'package:xueci/ui/paper.dart' show PaperScreen, paperSeed, splitLines;
+import 'package:xueci/ui/paper.dart' show PaperScreen, paperSeed;
 import 'package:xueci/ui/splash.dart' show splashOn;
 
 import 'paper_fix_test.dart' show bank, close, goKind, open, runOf, st;

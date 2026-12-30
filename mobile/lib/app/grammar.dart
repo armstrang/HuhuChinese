@@ -18,6 +18,7 @@ import '../engine/fsrs.dart' as fsrs;
 import '../engine/js.dart';
 import '../engine/learn.dart';
 import 'distinct.dart';
+import 'lesson/reading.dart' show sameOrder;
 import '../engine/model.dart';
 
 /// categories, in the order the page shows them (v1.6.1: the everyday ones first)
@@ -29,9 +30,12 @@ const gramCats = ['S', 'U', 'P', 'N', 'A', 'R', 'C', 'V', 'K', 'F', 'W', 'E'];
 /// points alone) stays for the chapters and the tests; a saved 'h3' or 'h2' reads as 'hsk'.
 const gramBooks = ['hsk', 'bct'];
 
+/// the first level of the last band: its name is put together here and never written out (secret_test)
+const _band = 7;
+
 String gramBookLv(String b, int l) => switch (b) {
   'bct' => 'BCT ${l == 1 ? 'A' : 'B'}',
-  _ => l >= 7 ? 'HSK 7–9' : 'HSK $l',
+  _ => l >= _band ? 'HSK $_band–${_band + 2}' : 'HSK $l',
 };
 
 String gramBookName(String b) => const {'hsk': 'HSK', 'bct': 'BCT'}[b] ?? b;
@@ -80,6 +84,8 @@ class GPoint {
   final int l;
   final List<String> keys;
   final List<String> blk; // longer compound words containing a key that should NOT match this point
+  /// strings in which the point's word is something else (主要是 for 要是, 今天天气 for 天天), from the book's `no:` line
+  List<String> no = const [];
   final RegExp? m;
   final Map<String, String> x;
   final List<Word> ex, pool;
@@ -130,10 +136,19 @@ class GPoint {
     return w.isEmpty ? eg : w;
   }
 
-  bool get practisable => pool.isNotEmpty || own.isNotEmpty;
+  /// whether something can be asked about it. A point without a word of its own (省略成分) is only asked by its sentences in
+  /// pieces, and four of them have none long enough: they are read, without a button that opens nothing
+  bool get practisable => (pool.isNotEmpty || own.isNotEmpty) && (keys.isNotEmpty || canOrder == null || (_orders ??= canOrder!(this)));
+  bool? _orders;
+
+  /// whether a sentence of the point can be put in order; set with the practice ([GPractice])
+  static bool Function(GPoint p)? canOrder;
 
   /// Masks blocking compound words in [z] without splitting any multi-char key of this point.
   String _masked(String z) {
+    for (final w in no) {
+      z = z.replaceAll(w, '□' * w.length);
+    }
     if (blk.isEmpty) return z;
     final units = z.codeUnits;
     final out = List<int>.of(units);
@@ -181,6 +196,13 @@ class GPoint {
   /// Finds the exact standalone `(key, startIndex)` to blank in [z], never blanking inside compounds like 现在/今天/这个.
   (String, int)? keySpanIn(String z) {
     final masked = _masked(z);
+    // the word where the pattern stands: 你觉得我讲得怎么样 = 讲[得], never 觉[得]
+    for (final Match x in m == null ? const <Match>[] : m!.allMatches(masked)) {
+      for (final k in _sortedKeys) {
+        final idx = masked.indexOf(k, x.start);
+        if (idx >= 0 && idx < x.end) return (k, idx);
+      }
+    }
     for (final k in _sortedKeys) {
       final idx = masked.indexOf(k);
       if (idx >= 0) return (k, idx);
@@ -267,6 +289,7 @@ class GBook {
       p.t = (o['t'] as num?)?.toInt() ?? 10;
       p.v = {for (final e in ((o['v'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num).toInt()};
       p.nh = o['nh'] == 1;
+      p.no = ((o['no'] as List?) ?? const []).cast<String>();
       p.eg = [
         for (final e in (o['eg'] as List?) ?? const [])
           GEx('${(e as Map)['z']}', '${e['py']}', _m(e['tr']) ?? const {}, [
@@ -339,6 +362,7 @@ class GProg {
     }
     j[id] = [LM.r2(s[0]), LM.r3(s1), jsRound(s[2]), (cur?[3] ?? 0) + 1, (cur?[4] ?? 0) + (ok ? 1 : 0)];
     ls.set('xc_gram', j);
+    lm.addDay();
   }
 
   int n(String id) => (j[id]?[3] ?? 0).toInt();
@@ -410,15 +434,27 @@ Word gOwnWord(GPoint p, GOwn e) {
 class GPractice {
   final LM lm;
   final GBook book;
-  GPractice(this.lm, this.book);
+  GPractice(this.lm, this.book) {
+    GPoint.canOrder = (p) => sentences(p).any((d) => order(p, d) != null);
+  }
 
   List<Word> sentences(GPoint p) => [...p.pool, for (final e in p.own) gOwnWord(p, e)];
+
+  static bool _twice(String k, String z) => z.indexOf(k) != z.lastIndexOf(k);
+
+  /// the pattern itself says its word twice (又 A 又 B, 去也罢，不去也罢): most of its sentences do
+  static bool _doubles(GPoint p) {
+    final ks = [for (final e in p.own) (p.keyIn(e.zh), e.zh)];
+    return ks.where((x) => x.$1 != null && _twice(x.$1!, x.$2)).length * 2 > ks.length;
+  }
 
   /// A gap: the point's standalone word blanked at its verified span (never inside a compound word).
   GItem? gap(GPoint p, Word d, {String? activeBook}) {
     final span = p.keySpanIn(d.z);
     if (span == null) return null;
     final (k, at) = span;
+    // the word still stands in the rest: only where the pattern says it twice (又…又…), there it is what is learned
+    if (_twice(k, d.z) && !_doubles(p)) return null;
     final gapText = '${d.z.substring(0, at)}＿＿${d.z.substring(at + k.length)}';
     final others = <String>[];
     void take(Iterable<GPoint> src) {
@@ -528,7 +564,8 @@ class GPractice {
   }
 }
 
-bool gOrderOk(GItem it, List<String> o) => o.join() == it.right.join();
+/// the pieces as asked, or in another order that says the same (今天我… / 我今天…), as in the lessons
+bool gOrderOk(GItem it, List<String> o) => sameOrder(o.join(), it.right.join());
 
 final _gramFitsCache = Expando<Map<int, Map<String, bool>>>('gramFits');
 

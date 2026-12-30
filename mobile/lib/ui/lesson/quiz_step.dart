@@ -43,7 +43,7 @@ class _QuizStepState extends State<QuizStep> {
 
   void _play() {
     if (!mounted || i >= quiz.items.length) return;
-    if (q.kind == QKind.listen && lessonCanHear()) lessonSay(q.say, py: q.sayPy);
+    if (q.kind == QKind.listen && lessonHears(q)) lessonSay(q.say, py: q.sayPy);
   }
 
   void _answer({int pick = -1, String s = '', bool spoken = false}) {
@@ -80,7 +80,7 @@ class _QuizStepState extends State<QuizStep> {
   String _ask() {
     final t = app.t;
     return switch (q.kind) {
-      QKind.listen => lessonCanHear() ? t.lsQListen : t.lsQRead,
+      QKind.listen => lessonHears(q) ? t.lsQListen : t.lsQRead,
       QKind.tone => t.lsQTone,
       QKind.char => t.lsQChar,
       QKind.word => t.lsQWord,
@@ -119,7 +119,7 @@ class _QuizStepState extends State<QuizStep> {
             children: [
               Text(_ask(), style: F.s(15, w: FontWeight.w800, c: p.soft)),
               const SizedBox(height: 10),
-              if (q.kind == QKind.listen && lessonCanHear())
+              if (q.kind == QKind.listen && lessonHears(q))
                 Center(
                   child: Press(
                     onTap: () => lessonSay(q.say, py: q.sayPy),

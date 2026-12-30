@@ -116,7 +116,9 @@ class VoicePack(context: Context, private val onMuted: () -> Unit = {}) {
         val f = File(File(appCtx.cacheDir, "first"), safe)
         val meta = File(f.path + ".v")
         val fdLen = runCatching { appCtx.assets.openFd(asset).use { it.length } }.getOrDefault(-1L)
-        val stamp = if (fdLen > 0L) "$fdLen" else "u:${runCatching { appCtx.packageManager.getPackageInfo(appCtx.packageName, 0).lastUpdateTime }.getOrDefault(0L)}"
+        // (an update may bring another sound of the same name, even of the same length: the copy is made again)
+        val updated = runCatching { appCtx.packageManager.getPackageInfo(appCtx.packageName, 0).lastUpdateTime }.getOrDefault(0L)
+        val stamp = "$fdLen:$updated"
         if (f.isFile && f.length() > 0L && (fdLen <= 0L || f.length() == fdLen) && runCatching { meta.readText() }.getOrNull() == stamp) {
             return f
         }

@@ -65,6 +65,9 @@ def parse(path, level):
             elif key == 'm':
                 re.compile(val)
                 cur['m'] = val
+            elif key == 'no':
+                # strings in which the point's word is something else (主要是 for 要是, 今天天气 for 天天): never shown there
+                cur['no'] = [w for w in val.split('|') if w]
             elif key in LANGS:
                 cur['x'][key] = val
             elif key == 'ex':
@@ -395,6 +398,8 @@ def bare_of(z, longer, keys=(), vocab_words=None):
 def fits(p, z, longer=()):
     if not p['k'] and 'm' not in p:
         return None
+    for w in p.get('no', ()):
+        z = z.replace(w, '□' * len(w))
     masked = bare_of(z, longer, p['k'])
     if p['k'] and not any(k in masked for k in p['k']):
         return None

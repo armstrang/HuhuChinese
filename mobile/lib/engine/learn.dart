@@ -148,7 +148,12 @@ class LM {
     logR.add(e);
     if (logR.length >= 2000) {
       final all = [...logA, ...logR];
-      logA = all.length > 28000 ? all.sublist(all.length - 28000) : all;
+      final over = all.length - 28000;
+      if (over > 0) {
+        // the days of the answers that leave the log stay days of practice: a long streak would grow shorter here
+        _keepDays({for (final e in all.take(over)) if (e.f & 16 == 0) dayOf(e.t)});
+      }
+      logA = over > 0 ? all.sublist(over) : all;
       ls.put('xc_logA', encodeLog(logA));
       logR = [];
     }
@@ -379,6 +384,7 @@ class LM {
     st[2] = levelOf(e);
     stats[id] = st;
     _logPush(LogE(t, id, o.q, g, ms, o.x, flags));
+    onPractice?.call();
     if (o.x != null) _addConf(id, o.x!);
     if (had == null || (prevS < 2) != (e.w[1] < 2)) _charS = null;
     _saveMem();
@@ -592,6 +598,8 @@ class LM {
 
   /// Four (or [nOpts]) options: the word plus distractors that never share any meaning sense, never share exact
   /// pronunciation in listening (`type == 'l'` or [noHomophone]), and never collide with user-marked ambiguous pairs.
+  /// off only in engine_trace_test, whose recorded questions are older than this rule
+  static bool oneReading = true;
   List<Word> wordOpts(Word d, String type, double? hard, [int nOpts = 4, bool noHomophone = false, bool exam = false]) {
     final used = <String>{type == 'm' ? m1(d).toLowerCase() : d.h};
     final usedSenses = <String>{...V.senses(d)};
@@ -622,6 +630,8 @@ class LM {
       if (checkSound && exam && bare.contains(x.pk)) return false;
       if (type == 'c' && clozeFits(d, x, strict: strict)) return false;
       if (type == 'm') {
+        // 落 is both luò and là: read, either meaning is right (heard, only one is)
+        if (oneReading && !noHomophone && x.h == d.h) return false;
         final m = m1(x).toLowerCase();
         return m.isNotEmpty && !used.contains(m) && !sharesSense(x);
       }
@@ -785,6 +795,11 @@ class LM {
 
   static bool clozeOK(Word d) => d.z.isNotEmpty && d.z.contains(d.h);
   bool Function() ttsReady = () => false;
+
+  /// whether this phone has a recording of [zh] (a word with its pinyin, or a sentence with none): what has none is never
+  /// asked by ear (QA E1, 29 Dec 2026: words whose reading was put right wait for their new clip)
+  bool Function(String zh, String pinyin) said = (_, _) => true;
+  bool hears(Word d) => ttsReady() && said(d.h, d.p);
   BctBank? bct; // the BCT-style practice bank (bct.dart), set at boot
 
   /// the translation of an example sentence: the right one and three of other words' sentences, preferring look-
@@ -938,10 +953,10 @@ class LM {
   String pickType(Word d) {
     final e = mem[d.id], t = now();
     if (e == null) return 'm';
-    final toneOK = canTone(d);
+    final toneOK = canTone(d), ear = hears(d);
     if (e.L == 1) {
       if (e.f == null) return 'f';
-      if (e.s == null) return toneOK ? 's' : (ttsReady() ? 'l' : 'm');
+      if (e.s == null) return toneOK ? 's' : (ear ? 'l' : 'm');
     }
     // Auto-deescalate leeches back to simple meaning recognition until meaning stability recovers.
     if (isLeech(d.id, e) && (e.m == null || e.m![3] <= 1 || e.m![1] < 2.0)) return 'm';
@@ -950,7 +965,7 @@ class LM {
     final c = <(String, double)>[('m', r(e.m))];
     if (_has(e, 'm') || e.L != null) {
       c.add(('f', r(e.f)));
-      if (toneOK || ttsReady()) c.add(('s', r(e.s)));
+      if (toneOK || ear) c.add(('s', r(e.s)));
     }
     final thresh = dr();
     final sc = <(String, double)>[
@@ -962,7 +977,7 @@ class LM {
     if (k == 'f' && _has(e, 'f') && x < 0.2) return 'p';
     if (k == 'm' && _has(e, 'm') && d.l >= 3 && clozeOK(d) && x < 0.2) return 't';
     if (k == 'f' && _has(e, 'f') && clozeOK(d) && x < 0.5) return 'c';
-    if (k == 's' && (!toneOK || (_has(e, 's') && R() < 0.4)) && ttsReady()) return 'l';
+    if (k == 's' && ear && (!toneOK || (_has(e, 's') && R() < 0.4))) return 'l';
     if (k == 's' && !toneOK) return 'm';
     return k;
   }
@@ -1118,7 +1133,7 @@ class LM {
   List<Item> quizRound(List<Word> pool, int n, String? type) {
     final t = now(), r = dr();
     final sc = <(double, Word)>[];
-    final src = type == 'c' || type == 't' ? pool.where(clozeOK).toList() : pool;
+    final src = type == 'c' || type == 't' ? pool.where(clozeOK).toList() : (type == 'l' ? pool.where((d) => said(d.h, d.p)).toList() : pool);
     for (final d in src) {
       final e = mem[d.id];
       if (e == null) continue;
@@ -1255,7 +1270,7 @@ class LM {
             'c' || 'ls' => x.wrong.length >= 3,
             'lj' => x.wrong.isNotEmpty,
             _ => true,
-          });
+          } && (part != 'listen' || said(x.z, '')));
           if (s == null) continue;
           final it = Item.q(s.word, q, part: part);
           switch (q) {
@@ -1632,6 +1647,9 @@ class LM {
 
   List<int> days0 = [];
 
+  /// called at every practice (the day's reminder goes quiet)
+  void Function()? onPractice;
+
   /// days a streak charm (护身符, app/rewards.dart) kept: they hold the run like a practice day, nothing else
   Set<int> keep = {};
 
@@ -1713,7 +1731,12 @@ class LM {
       return true;
     });
     if (lastT == null) return null;
-    final gap = dayOf(now()) - dayOf(lastT!);
+    final today = dayOf(now());
+    var gap = today - dayOf(lastT!);
+    // a day of business words, grammar or speaking is no day away
+    for (final d in days0) {
+      if (d <= today && today - d < gap) gap = today - d;
+    }
     var rs = 0.0;
     var rn = 0;
     final t = now();

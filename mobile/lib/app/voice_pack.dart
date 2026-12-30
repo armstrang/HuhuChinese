@@ -16,7 +16,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
-import '../data/pinyin.dart' show numbered;
+import '../data/pinyin.dart' show numbered, tone;
 import 'native.dart';
 
 class VoicePack {
@@ -91,7 +91,8 @@ class VoicePack {
     if (name.isEmpty) return false;
     await prepare();
     if (!_has(name)) return false;
-    return Native.I.voicePlay(name, speed: at ?? speed(slow: slow));
+    // (a player that never answers holds no page, QA O8: the longest line takes under a minute)
+    return Native.I.voicePlay(name, speed: at ?? speed(slow: slow)).timeout(const Duration(minutes: 2), onTimeout: () => false);
   }
 
   /// the clip of a simulation's line: `x-` and FNV-1a (32 bits) of who says it, the page's id and the words, as
@@ -127,7 +128,10 @@ class VoicePack {
       final c = clipFor(d.$1, d.$2, variant: d.$3);
       if (c != null) return c;
     }
-    for (final p in [pinyin, pinyinOf(t)]) {
+    // (a reading that was asked for and has no clip is not said in another one; 一 and 不 change with what follows them,
+    // and a character read lightly, the 看 of 试试看, is said in full)
+    final loose = pinyin == null || pinyin.isEmpty || _sandhi.hasMatch(t) || t.runes.length == 1 && tone(pinyin) == 5;
+    for (final p in [pinyin, if (loose) pinyinOf(t)]) {
       if (p == null || p.isEmpty) continue;
       final w = wordClip(t, p);
       if (hasClip(w)) return w;
@@ -138,6 +142,11 @@ class VoicePack {
     }
     return null;
   }
+
+  static final _sandhi = RegExp('[一不]');
+
+  /// whether [text] can be heard; before the packs are known (or in a test without a voice) nothing is ruled out
+  bool says(String text, String pinyin) => !ready || find(text, pinyin: pinyin) != null;
 
   static String _fnv(String s) {
     var h = 0x811c9dc5;

@@ -113,17 +113,29 @@ class Capsule extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                title,
-                                maxLines: 1,
-                                style: F.s(24, family: F.news, w: FontWeight.w500, c: pk.fg, ls: -.2, h: 1.15),
-                              ),
+                            LayoutBuilder(
+                              builder: (c, bc) {
+                                final st = F.s(24, family: F.news, w: FontWeight.w500, c: pk.fg, ls: -.2, h: 1.15), line = F.s(14, c: pk.fg);
+                                final x = lowRoom(c) ? sub : null;
+                                // a phone lying down: under the title the line would stand on the hills, so it stands beside it,
+                                // and where there is no room TalkBack still says it
+                                final beside = x != null && textWidth(c, title, st) + 12 + textWidth(c, x, line) <= bc.maxWidth;
+                                final name = FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(title, maxLines: 1, semanticsLabel: x == null || beside ? null : '$title, $x', style: st),
+                                );
+                                if (!beside) return name;
+                                return Row(
+                                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [Text(title, maxLines: 1, style: st), const SizedBox(width: 12), Text(x, maxLines: 1, style: line)],
+                                );
+                              },
                             ),
-                            // one line that gives way a little on a narrow phone; two with large text
-                            if (sub != null)
+                            // one line that gives way a little on a narrow phone; two with large text (none under the title on
+                            // a phone lying down: it would stand on the hills)
+                            if (sub != null && !lowRoom(context))
                               MediaQuery.textScalerOf(context).scale(1) > 1.25
                                   ? Text(sub!, maxLines: 2, overflow: TextOverflow.ellipsis, style: F.s(14, c: pk.soft))
                                   : FittedBox(
@@ -138,13 +150,15 @@ class Capsule extends StatelessWidget {
                     ),
                   ),
                   if (side != null) ...[const SizedBox(width: 8), side!],
-                  if (trailing.isNotEmpty)
+                  if (trailing.isNotEmpty) ...[
+                    const SizedBox(width: 8),
                     Glass(
                       radius: 999,
                       frost: true,
                       padding: const EdgeInsets.symmetric(horizontal: 2),
                       child: Row(mainAxisSize: MainAxisSize.min, children: trailing),
                     ),
+                  ],
                 ],
               ),
             ),

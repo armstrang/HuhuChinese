@@ -30,6 +30,7 @@ import 'sky.dart' show PaintedSky;
 import 'theme.dart';
 import 'tone_line.dart';
 import 'turn.dart';
+import 'widgets.dart' show OneWord;
 
 /// opens lesson [index]; [onHsk1] runs when the last one is finished and HSK 1 begins
 void openStage0Lesson(BuildContext context, int index, {VoidCallback? onHsk1}) {
@@ -505,7 +506,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
             children: [
               Text(note, textAlign: TextAlign.center, style: F.s(20, w: FontWeight.w800, c: p.fg, h: 1.3)),
               const SizedBox(height: 4),
-              Text('${w.zh} ${w.py} = ${w.mean}', textAlign: TextAlign.center, style: F.s(17, c: p.soft, h: 1.4)),
+              Text('${w.zh} ${w.py} = ${w.mean}', textAlign: TextAlign.center, style: F.s(17, c: lowRoom(context) ? p.fg : p.soft, h: 1.4)),
             ],
           ),
           null,
@@ -557,16 +558,30 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
           done ? _go : null,
         );
       case FOrder(:final w, :final tiles, :final note):
+        final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
         return (
           _Stage(
             sun: true,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: HuhuCub(size: 210, pose: done ? FScene.happy : FScene.ask, talking: playing))),
-                const SizedBox(height: 10),
-                Text(w.mean, textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w800, c: p.fg, h: 1.25)),
-                const SizedBox(height: 14),
+                // (at the largest text on a small phone there is no room for him: the sentence and its pieces come first)
+                Flexible(
+                  child: LayoutBuilder(
+                    builder: (c, room) => room.maxHeight < 40
+                        ? const SizedBox.shrink()
+                        : FittedBox(fit: BoxFit.scaleDown, child: HuhuCub(size: 210, pose: done ? FScene.happy : FScene.ask, talking: playing)),
+                  ),
+                ),
+                SizedBox(height: large ? 4 : 10),
+                // what is built stands on paper of its own: Huhu's sun is pale at night too, and white words vanish on it
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: large ? 4 : 8),
+                  decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: p.line, width: 1.2)),
+                  // one line: a second one took the room of the picture and of the tiles
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(w.mean, textAlign: TextAlign.center, style: F.s(large ? 20 : 25, w: FontWeight.w800, c: p.fg, h: 1.25))),
+                ),
+                SizedBox(height: large ? 6 : 14),
                 _slots(w, tiles),
               ],
             ),
@@ -714,37 +729,41 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
     final p = Th.pal(context);
     return Kick(
       kind: wrong.isNotEmpty && order.length == tiles.length ? KickKind.shake : (done ? KickKind.pop : KickKind.none),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (var k = 0; k < tiles.length; k++)
-            Press(
-              onTap: done || k >= order.length ? null : _back(order[k]),
-              scale: .96,
-              label: k < order.length ? tiles[order[k]].$1 : '…',
-              child: AnimatedContainer(
-                duration: motion(context, MD.fast),
-                constraints: const BoxConstraints(minWidth: 62, minHeight: 58),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: k < order.length ? p.surface : p.fgA(.05),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: done ? p.good : p.line, width: done ? 2 : 1.4),
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Text(
-                    k < order.length ? tiles[order[k]].$1 : '',
-                    locale: const Locale('zh', 'CN'),
-                    style: F.s(30, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.2),
+      // one row, smaller when it has to be: a second row ran over the words under it (largest text, a narrow phone)
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var k = 0; k < tiles.length; k++) ...[
+              if (k > 0) const SizedBox(width: 8),
+              Press(
+                onTap: done || k >= order.length ? null : _back(order[k]),
+                scale: .96,
+                label: k < order.length ? tiles[order[k]].$1 : '…',
+                child: AnimatedContainer(
+                  duration: motion(context, MD.fast),
+                  constraints: const BoxConstraints(minWidth: 62, minHeight: 58),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: k < order.length ? p.surface : Color.alphaBlend(p.fgA(.05), p.surface),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: done ? p.good : p.line, width: done ? 2 : 1.4),
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      k < order.length ? tiles[order[k]].$1 : '',
+                      locale: const Locale('zh', 'CN'),
+                      style: F.s(30, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.2),
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -774,9 +793,13 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(tiles[k].$1, locale: const Locale('zh', 'CN'), style: F.s(30, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.15)),
+                      // (a word is never broken in two: at large text it gets smaller)
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(tiles[k].$1, locale: const Locale('zh', 'CN'), style: F.s(30, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.15))),
                       const SizedBox(height: 4),
-                      Text(tiles[k].$2, textAlign: TextAlign.center, style: F.s(14, w: FontWeight.w600, c: p.soft, h: 1.25)),
+                      if (tiles[k].$2.contains(' '))
+                        Text(tiles[k].$2, textAlign: TextAlign.center, style: F.s(14, w: FontWeight.w600, c: p.soft, h: 1.25))
+                      else
+                        FittedBox(fit: BoxFit.scaleDown, child: Text(tiles[k].$2, style: F.s(14, w: FontWeight.w600, c: p.soft, h: 1.25))),
                     ],
                   ),
                 ),
@@ -1129,8 +1152,12 @@ class _Bubble extends StatelessWidget {
                     child: Text(w.zh, locale: const Locale('zh', 'CN'), style: F.s(big ? 46 : 25, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.15)),
                   ),
                   SizedBox(height: big ? 4 : 1),
-                  Text(sayPy ?? w.py, style: F.s(big ? 20 : 16, w: FontWeight.w600, c: p.soft, h: 1.3)),
-                  if (m != null) Text(m, textAlign: big ? TextAlign.center : TextAlign.start, style: F.s(big ? 17 : 14, w: FontWeight.w700, c: p.good, h: 1.35)),
+                  // one word of pinyin is never cut in the middle (large text, a phone lying down)
+                  if ((sayPy ?? w.py).contains(' '))
+                    Text(sayPy ?? w.py, style: F.s(big ? 20 : 16, w: FontWeight.w600, c: p.soft, h: 1.3))
+                  else
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(sayPy ?? w.py, style: F.s(big ? 20 : 16, w: FontWeight.w600, c: p.soft, h: 1.3))),
+                  if (m != null) OneWord(m, textAlign: big ? TextAlign.center : TextAlign.start, style: F.s(big ? 17 : 14, w: FontWeight.w700, c: me ? p.fg : p.good, h: 1.35)),
                 ],
               ),
             ),

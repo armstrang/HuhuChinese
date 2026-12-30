@@ -11,7 +11,7 @@ class HkAnswers extends StatefulWidget {
 class _HkAnswersState extends State<HkAnswers> {
   late int? _open = widget.tasks.isEmpty
       ? null
-      : widget.tasks.indexed.reduce((a, b) => b.$2.score < a.$2.score ? b : a).$1;
+      : widget.tasks.indexed.reduce((a, b) => a.$2.mute || !b.$2.mute && b.$2.score < a.$2.score ? b : a).$1;
   @override
   Widget build(BuildContext context) {
     final th = Th.of(context);
@@ -24,7 +24,7 @@ class _HkAnswersState extends State<HkAnswers> {
           onTap: () => setState(() => _open = _open == i ? null : i),
           scale: .985, wash: true,
           selected: _open == i,
-          label: '${hkKindShort(x.it.k)}, ${x.it.trIn(app.lang)}, ${x.score}',
+          label: '${hkKindShort(x.it.k)}, ${x.it.trIn(app.lang)}, ${x.mute ? t.lsNoScore : x.score}',
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Row(
@@ -44,7 +44,7 @@ class _HkAnswersState extends State<HkAnswers> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text('${x.score}', style: F.s(17, w: FontWeight.w800, c: x.score >= 60 ? p.fg : p.sky.primary, feat: F.tab)),
+                Text(x.mute ? '–' : '${x.score}', style: F.s(17, w: FontWeight.w800, c: x.score >= 60 ? p.fg : p.sky.primary, feat: F.tab)),
                 const SizedBox(width: 8),
                 AnimatedRotation(
                   turns: _open == i ? .25 : 0,
@@ -65,6 +65,8 @@ class _HkAnswersState extends State<HkAnswers> {
                   _MarkedText(it: x.it, ok: x.said!.ok, size: 20)
                 else ...[
                   if (x.it.k != 'p' && x.it.k != 'g') Text(x.it.zh, locale: zh, style: F.s(20, family: F.hz, w: FontWeight.w600, c: p.fg, h: 1.45)),
+                  // (a picture's row shows the model sentence itself: here is what it means)
+                  if (x.it.img.isNotEmpty && x.it.trIn(app.lang).isNotEmpty) Text(x.it.trIn(app.lang), style: F.s(16, c: p.soft, h: 1.4)),
                   const SizedBox(height: 10),
                   Text(d.heard, style: F.s(14, c: p.soft)),
                   Text(
@@ -242,7 +244,8 @@ class _HkResult extends StatelessWidget {
         if (m.length >= 3 && m[1] == mock.lv && m[2] is num) (m[2] as num).toInt(),
     ];
     // the sentence Laoshi says is about the answer that went worst
-    final worst = mock.tasks.isEmpty ? null : mock.tasks.reduce((a, b) => b.score < a.score ? b : a);
+    final said = [for (final x in mock.tasks) if (!x.mute) x];
+    final worst = said.isEmpty ? null : said.reduce((a, b) => b.score < a.score ? b : a);
     return CalmPage(
       title: t.hkMockTitle,
       onBack: onDone,
@@ -253,7 +256,9 @@ class _HkResult extends StatelessWidget {
         onLink: onDone,
       ),
       children: [
-        ScoreHero(
+        // (nothing could listen: no score, and nothing in the history)
+        if (said.isEmpty) SkySay(t.lsNoScore, sub: app.calm.noEars)
+        else ScoreHero(
           value: total,
           max: 100,
           cut: 60,
@@ -262,8 +267,8 @@ class _HkResult extends StatelessWidget {
           verdict: total >= 60 ? d.overTarget : d.underTarget,
           sub: hkName(mock.lv),
         ),
-        PartRow([for (final e in parts.entries) (hkKindShort(e.key), '${e.value}', null)]),
-        if (worst != null) LaoshiAdvice(head: worst.score >= 76 ? d.hkTop : hkWhy(worst), items: hkAdvice(mock.tasks, onTrain)),
+        if (parts.isNotEmpty) PartRow([for (final e in parts.entries) (hkKindShort(e.key), '${e.value}', null)]),
+        if (worst != null) LaoshiAdvice(head: worst.score >= 76 ? d.hkTop : hkWhy(worst), items: hkAdvice(said, onTrain)),
         CalmH(d.yourAnswers),
         HkAnswers(mock.tasks),
         if (hist.length > 1) CalmH(t.hkHist),

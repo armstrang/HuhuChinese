@@ -108,8 +108,9 @@ class EarBook {
 
   /// the pairs to practise: own confusions first, then the list's pairs up to the learner's level, not yet passed
   List<EarPair> due(int upTo) {
-    final all = _list ?? const <EarPair>[];
-    final mine = own().where((p) => !isPassed(p.key)).toList();
+    bool said(EarPair p) => a.lm.said(p.a.h, p.a.p) && a.lm.said(p.b.h, p.b.p);
+    final all = (_list ?? const <EarPair>[]).where(said);
+    final mine = own().where((p) => !isPassed(p.key) && said(p)).toList();
     final keys = {for (final p in mine) p.key};
     final rest = all.where((p) => p.level <= upTo && !isPassed(p.key) && !keys.contains(p.key)).toList();
     // pairs already met come back first; never more than half new pairs
@@ -159,6 +160,7 @@ class EarBook {
     }
     j['p'] = p;
     save();
+    lm.addDay();
     a.changed();
   }
 

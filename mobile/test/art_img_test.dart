@@ -68,6 +68,23 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('苹果')), findsOneWidget);
   });
 
+  testWidgets('a damaged or unreadable picture gives way to the hanzi (QA P1)', (t) async {
+    final w = _w('苹果');
+    for (final bytes in [Uint8List.fromList(List.filled(40, 7)), Uint8List(0), null]) {
+      ArtStore.I.reset();
+      ArtStore.testIndex = {ArtImg.wordPath(w.h)};
+      ArtStore.testRead = (p) async => bytes;
+      await t.pumpWidget(MaterialApp(home: Center(key: UniqueKey(), child: ArtImg.word(w, size: 120))));
+      for (var k = 0; k < 4; k++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('苹果'), findsOneWidget, reason: '${bytes?.length}');
+      expect(ArtImg.hasWord(w), isFalse);
+      t.takeException();
+    }
+  });
+
   testWidgets('a card back shows no word picture: only some words have one (Josh, 23 Dec 2026)', (t) async {
     await t.runAsync(() => bootApp({...sample(), 'hsk16_theme': '"light"'}, lang: 'id'));
     ArtStore.testIndex = {for (final l in [1, 2]) for (final w in app.by(l)) ArtImg.wordPath(w.h)};

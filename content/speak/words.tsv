@@ -129,7 +129,7 @@ w-9ed0d1ae	1	h:面条儿		mian4 tiao2 r5	面条儿
 w-9152ccee	1	h:明年		ming2 nian2	明年
 w-366b71e1	1	h:明天		ming2 tian1	明天
 w-8385d27d	1	h:名字		ming2 zi5	名字
-w-a7101b12	1	h:哪		na3	哪
+w-a7101b12	1	s:na3		na3	哪
 w-04254cd6	1	h:那		na4	那
 w-70c609f3	1	h:那边		na4 bian1	那边
 w-a2b6e35c	1	h:哪个		na3 ge5	哪个
@@ -471,7 +471,7 @@ w-6a3136be	2	h:已经		yi3 jing1	已经
 w-2aef05af	2	h:一起		yi4 qi3	一起
 w-ee956f71	2	h:意思		yi4 si5	意思
 w-285dbc82	2	h:阴		yin1	阴
-w-32d9aa76	2	h:因为		yin1 wei4	因为
+w-32d9aa76	2	p:yin1+wei4		yin1 wei4	因为
 w-83518c0f	2	h:游		you2	游
 w-29e80ca5	2	h:右		you4	右
 w-d0b70c0c	2	h:右边		you4 bian5	右边
@@ -1014,7 +1014,7 @@ w-e0d0b0b9	4	h:抱歉		bao4 qian4	抱歉
 w-e98420e9	4	h:保证		bao3 zheng4	保证
 w-f4b25d19	4	h:倍		bei4	倍
 w-19eccb20	4	s:bei1		bei1	背
-w-6c12a2ea	4	h:背包		bei1 bao1	背包
+w-6c12a2ea	4	p:bei1+bao1		bei1 bao1	背包
 w-fa7a5033	4	h:北部		bei3 bu4	北部
 w-3f9ad375	4	h:笨		ben4	笨
 w-33f2c021	4	k:14	0.900	ben3 ke1	本科
@@ -1415,7 +1415,7 @@ w-e9467522	4	h:烤		kao3	烤
 w-d6e8a18c	4	h:考虑		kao3 lv4	考虑
 w-20338c54	4	k:14	0.900	kao3 sheng1	考生
 w-9e335c61	4	h:棵		ke1	棵
-w-93b0375e	4	h:咳		ke2	咳
+w-93b0375e	4	s:ke2		ke2	咳
 w-403a928e	4	h:克		ke4	克
 w-f17d9d88	4	h:课程		ke4 cheng2	课程
 w-5f97b933	4	h:科技		ke1 ji4	科技
@@ -1992,7 +1992,7 @@ w-832b0580	4	s:zhong4		zhong4	种
 w-8e3be676	4	s:kong4		kong4	空
 w-43b75564	4	s:chong2		chong2	重
 w-dd2464a7	5	h:哎		ai1	哎
-w-3196d061	5	h:唉		ai4	唉
+w-3196d061	5	s:ai4		ai4	唉
 w-647ec6ef	5	h:爱护		ai4 hu4	爱护
 w-633926e9	5	h:哎呀		ai1 ya1	哎呀
 w-72fdb012	5	h:安		an1	安
@@ -2591,7 +2591,7 @@ w-9faa4043	5	h:紧急		jin3 ji2	紧急
 w-28718c1e	5	h:进口		jin4 kou3	进口
 w-976e3327	5	h:尽快		jin3 kuai4	尽快
 w-594d2d11	5	h:尽力		jin4 li4	尽力
-w-f8caf49c	5	h:尽量		jin3 liang4	尽量
+w-f8caf49c	5	p:jin3+liang4		jin3 liang4	尽量
 w-960875d6	5	h:紧密		jin3 mi4	紧密
 w-9d0e4c18	5	k:14	0.900	jin4 nian2 lai2	近年来
 w-3cbcab95	5	h:近期		jin4 qi1	近期
@@ -3173,7 +3173,7 @@ w-d6d60620	5	h:温暖		wen1 nuan3	温暖
 w-97b6dc66	5	h:文学		wen2 xue2	文学
 w-2f11356d	5	h:握		wo4	握
 w-ffe07e6d	5	h:卧室		wo4 shi4	卧室
-w-40d498d4	5	h:握手		wo4 shou3	握手
+w-40d498d4	5	p:wo4+shou3		wo4 shou3	握手
 w-06376f58	5	h:雾		wu4	雾
 w-889b12b2	5	h:舞蹈		wu3 dao3	舞蹈
 w-7b1d3a7a	5	k:14	0.900	wu2 guan1	无关
@@ -3866,7 +3866,7 @@ w-3dc96470	6	h:等级		deng3 ji2	等级
 w-4eb86f3f	6	h:灯笼		deng1 long5	灯笼
 w-10661503	6	h:滴		di1	滴
 w-cdcacc51	6	h:抵达		di3 da2	抵达
-w-27e91e4a	6	h:地道		di4 dao5	地道
+w-27e91e4a	6	k:14	0.900	di4 dao5	地道
 w-a794d0cb	6	h:抵抗		di3 kang4	抵抗
 w-2bce950c	6	k:14	0.900	di1 tan4	低碳
 w-98826064	6	h:地形		di4 xing2	地形
@@ -3932,7 +3932,7 @@ w-09f65789	6	h:法定		fa3 ding4	法定
 w-eab16e1c	6	h:发动		fa1 dong4	发动
 w-0a206c45	6	k:14	0.900	fa1 fang4	发放
 w-d9476fde	6	h:法官		fa3 guan1	法官
-w-683b83aa	6	k:14	0.900	fa1 guang1	发光
+w-683b83aa	6	p:fa1+guang1		fa1 guang1	发光
 w-84d97bae	6	h:法规		fa3 gui1	法规
 w-5b01bd2c	6	h:发票		fa1 piao4	发票
 w-7f67d54b	6	h:发行		fa1 xing2	发行
@@ -4026,7 +4026,7 @@ w-ae2ed8fa	6	h:跟踪		gen1 zong1	跟踪
 w-d72c6a91	6	h:公		gong1	公
 w-d069354b	6	h:宫		gong1	宫
 w-04e2b7ee	6	h:公安		gong1 an1	公安
-w-d78ff4d8	6	h:工地		gong1 di4	工地
+w-d78ff4d8	6	p:gong1+di4		gong1 di4	工地
 w-f5411a3d	6	h:工夫		gong1 fu5	工夫
 w-725ed2d2	6	h:公告		gong1 gao4	公告
 w-6c80abec	6	h:巩固		gong3 gu4	巩固
@@ -4197,11 +4197,11 @@ w-04cb5e9c	6	k:14	0.900	ji2 wei2	极为
 w-2e202144	6	h:吉祥		ji2 xiang2	吉祥
 w-514732c4	6	h:机械		ji1 xie4	机械
 w-5f9d83d5	6	k:14	0.900	ji4 yi4	技艺
-w-59d34d72	6	k:14	0.900	ji1 yin1	基因
+w-59d34d72	6	p:ji1+yin1		ji1 yin1	基因
 w-6d74cca2	6	h:机遇		ji1 yu4	机遇
 w-a97ad55b	6	h:给予		ji3 yu3	给予
 w-fa5d0ac6	6	k:14	0.900	ji1 zhi4	机制
-w-5dbdf8ff	6	h:夹		jia1	夹
+w-5dbdf8ff	6	s:jia1		jia1	夹
 w-037f3b3c	6	h:嫁		jia4	嫁
 w-858599ee	6	k:14	0.900	jia1 bei4	加倍
 w-a2d9f21f	6	h:家常		jia1 chang2	家常
@@ -4663,7 +4663,7 @@ w-5c45b0c1	6	k:14	0.900	re4 yi4	热议
 w-ce3141f5	6	k:14	0.900	ren4 cuo4	认错
 w-1f9c13e5	6	h:认定		ren4 ding4	认定
 w-c02612c5	6	k:14	0.900	ren2 gong1 zhi4 neng2	人工智能
-w-d18a206a	6	h:人家		ren2 jia5	人家
+w-d18a206a	6	k:14	0.900	ren2 jia5	人家
 w-33683470	6	h:人均		ren2 jun1	人均
 w-937d6fc3	6	h:认可		ren4 ke3	认可
 w-60adc024	6	k:14	0.900	ren2 shan1 ren2 hai3	人山人海
@@ -4832,7 +4832,7 @@ w-fc30730c	6	k:14	0.900	tan2 xing4	弹性
 w-936e1d68	6	h:烫		tang4	烫
 w-8a25487f	6	h:糖果		tang2 guo3	糖果
 w-eca21a3b	6	k:14	0.900	tang1 yuan2	汤圆
-w-020177a0	6	h:掏		tao1	掏
+w-020177a0	6	s:tao1		tao1	掏
 w-d68aea6e	6	h:逃		tao2	逃
 w-a71e43c1	6	k:14	0.900	tao4 can1	套餐
 w-3a189b98	6	h:逃跑		tao2 pao3	逃跑
@@ -5023,7 +5023,7 @@ w-2efecabd	6	h:协会		xie2 hui4	协会
 w-7075e172	6	h:协调		xie2 tiao2	协调
 w-fbab69c3	6	h:协助		xie2 zhu4	协助
 w-46b01167	6	h:心爱		xin1 ai4	心爱
-w-37987b80	6	k:14	0.900	xin1 di3	心底
+w-37987b80	6	p:xin1+di3		xin1 di3	心底
 w-7cdc8bab	6	k:14	0.900	xin1 kuan3	新款
 w-fbaca5af	6	h:信赖		xin4 lai4	信赖
 w-ac24e581	6	h:心灵		xin1 ling2	心灵
@@ -5131,7 +5131,7 @@ w-45f00788	6	h:一系列		yi2 xi4 lie4	一系列
 w-791c77b9	6	h:一向		yi2 xiang4	一向
 w-6ed78e46	6	h:医药		yi1 yao4	医药
 w-f02d3b13	6	h:一一		yi1 yi1	一一
-w-868eef10	6	k:14	0.900	yi4 yu2	易于
+w-868eef10	6	p:yi4+yu2		yi4 yu2	易于
 w-c6c36e16	6	h:一再		yi2 zai4	一再
 w-61e3363b	6	h:一阵		yi2 zhen4	一阵
 w-a03d50f4	6	h:遗址		yi2 zhi3	遗址
@@ -5331,7 +5331,7 @@ w-19d4c578	6	h:专用		zhuan1 yong4	专用
 w-5f623f83	6	k:14	0.900	zhuan1 zhu4	专注
 w-d8384f4c	6	h:装备		zhuang1 bei4	装备
 w-3f73a86c	6	h:庄稼		zhuang1 jia5	庄稼
-w-8ea52cf4	6	h:追究		zhui1 jiu1	追究
+w-8ea52cf4	6	p:zhui1+jiu1		zhui1 jiu1	追究
 w-ede95dc4	6	h:捉		zhuo1	捉
 w-3fcaf5d8	6	h:资本		zi1 ben3	资本
 w-46873f6c	6	h:资产		zi1 chan3	资产
@@ -5813,7 +5813,7 @@ w-861939dd	bct	k:14	0.900	nian2 jia4	年假
 w-bb5d9789	bct	k:14	0.900	bing4 jia4	病假
 w-f63f14ff	bct	k:14	0.900	shi4 jia4	事假
 w-3eeeabe5	bct	k:14	0.900	chan3 jia4	产假
-w-8e668b1c	bct	k:14	0.900	tiao2 xiu1	调休
+w-8e668b1c	bct	p:tiao2+xiu1		tiao2 xiu1	调休
 w-3a45b205	bct	k:14	0.900	chu1 qin2	出勤
 w-55051386	bct	k:14	0.900	zao3 tui4	早退
 w-3b86fc8a	bct	h:旷工		kuang4 gong1	旷工
@@ -5826,7 +5826,7 @@ w-5f8ff426	bct	k:14	0.900	liang4 chan3	量产
 w-6016dd15	bct	k:14	0.900	pi1 ci4	批次
 w-68182ea9	bct	h:装配		zhuang1 pei4	装配
 w-6ee99d10	bct	k:14	0.900	han4 jie1	焊接
-w-86383dce	bct	k:14	0.900	chong1 ya1	冲压
+w-73da7309	bct	k:14	0.900	chong4 ya1	冲压
 w-5e5acdc7	bct	k:14	0.900	mu2 ju4	模具
 w-b93faee2	bct	k:14	0.900	zhu4 su4	注塑
 w-a8c3aa33	bct	k:14	0.900	tu2 zhuang1	涂装
@@ -6023,7 +6023,7 @@ w-a54bd267	bct	k:14	0.900	yi4 ti3 hua4	一体化
 w-ba161129	bct	k:14	0.900	dong1 meng2	东盟
 w-13edad23	bct	k:14	0.900	dong1 nan2 ya4	东南亚
 w-060f5ed5	bct	k:14	0.900	ya3 jia1 da2	雅加达
-w-80680540	bct	k:14	0.900	yi1 dai4 yi1 lu4	一带一路
+w-310ebb6e	bct	k:14	0.900	yi2 dai4 yi2 lu4	一带一路
 w-b892d390	bct	h:大使馆		da4 shi3 guan3	大使馆
 w-ae371a15	bct	k:14	0.900	ju1 liu2	居留
 w-a49e6294	bct	h:部长		bu4 zhang3	部长
@@ -6074,7 +6074,7 @@ w-e3623787	bct	k:14	0.900	zhuan4 tou5	赚头
 w-50e829e3	bct	k:14	0.900	di1 xiao4	低效
 w-56e09793	bct	k:14	0.900	luo4 hou4 de5	落后的
 w-20ca7f0d	bct	k:14	0.900	fei1 zheng4 shi4	非正式
-w-27c0b79e	bct	k:14	0.900	bu4 ding4 qi1	不定期
+w-c94548a3	bct	k:14	0.900	bu2 ding4 qi1	不定期
 w-24e11b28	bct	h:至多		zhi4 duo1	至多
 w-9751c765	bct	k:14	0.900	hu4 hui4 hu4 li4	互惠互利
 w-c81e2cb2	bct	k:14	0.900	he2 zuo4 gong4 ying2	合作共赢
@@ -6267,7 +6267,7 @@ w-b587899c	bct	k:14	0.900	tu2 liao4	涂料
 w-17f4a02d	bct	k:14	0.900	rong2 ji4	溶剂
 w-a5c54bb1	bct	k:14	0.900	run4 hua2 you2	润滑油
 w-8ec22b9e	bct	k:14	0.900	sheng1 xiu4	生锈
-w-12ac835e	bct	k:14	0.900	bu4 xiu4 gang1	不锈钢
+w-1294e5dd	bct	k:14	0.900	bu2 xiu4 gang1	不锈钢
 w-cc95c55e	bct	h:合金		he2 jin1	合金
 w-6fed1562	bct	k:14	0.900	bai2 yin2	白银
 w-7623c63c	bct	h:矿石		kuang4 shi2	矿石
@@ -6352,7 +6352,7 @@ w-8a6fa261	bct	k:14	0.900	xiang4 mu4 zu3	项目组
 w-c6c95b39	bct	k:14	0.900	li4 xiang4	立项
 w-eacd5da4	bct	k:14	0.900	jie2 dian3	节点
 w-f35a5009	bct	k:14	0.900	fen1 jie1 duan4	分阶段
-w-f1cd1856	bct	p:yi4+qi1		yi4 qi1	一期
+w-45a38458	bct	p:yi1+qi1		yi1 qi1	一期
 w-17049067	bct	k:14	0.900	er4 qi1	二期
 w-f81382c6	bct	k:14	0.900	tui1 guang3 ying4 yong4	推广应用
 w-976fabef	bct	k:14	0.900	ping2 shen3 hui4	评审会
@@ -6433,7 +6433,7 @@ w-41805d58	bct	k:14	0.900	gong1 ying4 shang1 ping2 gu1	供应商评估
 w-e669ad45	bct	k:14	0.900	he2 ge2 gong1 ying4 shang1	合格供应商
 w-20b0c65f	bct	k:14	0.900	chang2 qi1 he2 zuo4	长期合作
 w-2b5973bc	bct	k:14	0.900	kuang4 jia4 xie2 yi4	框架协议
-w-447e1af2	bct	k:14	0.900	chang2 dan1	长单
+w-447e1af2	bct	p:chang2+dan1		chang2 dan1	长单
 w-7025549c	bct	k:14	0.900	ji2 dan1	急单
 w-ebaf038f	bct	h:加急		jia1 ji2	加急
 w-e6a8dd17	bct	k:14	0.900	pai2 chan3	排产
@@ -6518,7 +6518,7 @@ w-863b85cc	bct	k:14	0.900	xin4 xi1 pi1 lu4	信息披露
 w-1a173519	bct	k:14	0.900	nei4 mu4 jiao1 yi4	内幕交易
 w-18ba3593	bct	k:14	0.900	li4 yi4 chong1 tu1	利益冲突
 w-d8f715b4	bct	k:14	0.900	shang1 ye4 hui4 lu4	商业贿赂
-w-9b0231da	bct	k:14	0.900	bu4 zheng4 dang4 jing4 zheng1	不正当竞争
+w-7ab8f7e3	bct	k:14	0.900	bu2 zheng4 dang4 jing4 zheng1	不正当竞争
 w-903e9c5b	bct	k:14	0.900	jia4 ge2 zhan4	价格战
 w-54eb7834	bct	k:14	0.900	chuan4 tong1	串通
 w-c5927367	bct	k:14	0.900	wei2 biao1	围标
@@ -6828,7 +6828,7 @@ w-55b263ca	bct	k:14	0.900	jue2 da4 duo1 shu4	绝大多数
 w-ce66d95a	bct	k:14	0.900	cheng2 yuan2 guo2	成员国
 w-1dc80ed6	bct	k:14	0.900	hui4 yuan2 guo2	会员国
 w-195485dc	bct	k:14	0.900	dai4 biao3 tuan2	代表团
-w-97cc08d9	bct	k:14	0.900	kao3 chai2 tuan2	考察团
+w-d4296be6	bct	k:14	0.900	kao3 cha2 tuan2	考察团
 w-eb0f6635	bct	p:fang3+hua2		fang3 hua2	访华
 w-3c98a8b9	bct	k:14	0.900	fang3 wen4 tuan2	访问团
 w-4b9dfabb	bct	k:14	0.900	lv3 xing2 tuan2	旅行团
@@ -6859,7 +6859,7 @@ w-c38d87ce	bct	k:14	0.900	fang4 ru4	放入
 w-43c2e5b8	bct	k:14	0.900	qu3 chu1	取出
 w-6a2e0988	bct	k:14	0.900	ting2 yong4	停用
 w-d998d8dd	bct	k:14	0.900	cao1 zuo4 yuan2	操作员
-w-4f7adf7c	bct	k:14	0.900	jian3 chai2 biao3	检查表
+w-1505c851	bct	k:14	0.900	jian3 cha2 biao3	检查表
 w-7b0b8113	bct	k:14	0.900	gui1 lei4	归类
 w-19b78294	bct	k:14	0.900	pai2 xu4	排序
 w-80275df5	bct	h:选取		xuan3 qu3	选取
@@ -7300,7 +7300,7 @@ w-f7552dc9	bct	k:14	0.900	yan2 qi1 jiao1 huo4	延期交货
 w-6368041f	bct	k:14	0.900	dian3 shu4	点数
 w-0a4ba364	bct	k:14	0.900	cu4 xiao1 jia4	促销价
 w-13d4b9e7	bct	k:14	0.900	hui4 yuan2 jia4	会员价
-w-eea77962	bct	k:14	0.900	gua4 zhang4	挂账
+w-eea77962	bct	p:gua4+zhang4		gua4 zhang4	挂账
 w-eba24c3c	bct	k:14	0.900	dui4 zhang4 dan1	对账单
 w-65a3932c	bct	k:14	0.900	shou1 kuan3 ren2	收款人
 w-7661d211	bct	k:14	0.900	fu4 kuan3 ren2	付款人
@@ -7345,6 +7345,7 @@ w-0dc3d22f	bct	k:14	0.900	yang4 pin3 jian1	样品间
 w-afafabd1	bct	k:14	0.900	jing4 biao1 shu1	竞标书
 w-b54d713c	bct	k:14	0.900	zhao1 biao1 gong1 gao4	招标公告
 w-b5e4c5bf	bct	k:14	0.900	ping2 biao1	评标
+w-a98e3e67	bct	k:14	0.900	dang4 ri4	当日
 s-a1	syl	s:a1		a1	a1
 s-a2	syl	s:a2		a2	a2
 s-a3	syl	s:a3		a3	a3
@@ -9113,7 +9114,7 @@ w-21a89ffa	x	h:不惜		bu4 xi1	不惜
 w-ed8ca548	x	k:14	0.900	bu2 xia4	不下
 w-dc5d098f	x	h:不由得		bu4 you2 de5	不由得
 w-05cd5290	x	k:14	0.900	bu4 you2 zi4 zhu3	不由自主
-w-e691325a	x	h:不知不觉		bu4 zhi1 bu4 jue2	不知不觉
+w-e691325a	x	p:bu4+zhi1+bu4+jue2		bu4 zhi1 bu4 jue2	不知不觉
 w-505a7acd	x	k:14	0.900	bu4 zhun3	不准
 w-8634126b	x	h:捕捉		bu3 zhuo1	捕捉
 w-b8ddc7e5	x	h:裁		cai2	裁
@@ -9919,7 +9920,7 @@ w-c485111e	x	h:棉花		mian2 hua1	棉花
 w-8d320479	x	h:面孔		mian4 kong3	面孔
 w-5bd52fd7	x	h:面貌		mian4 mao4	面貌
 w-6f58b643	x	h:庙		miao4	庙
-w-3a555e02	x	h:苗		miao2	苗
+w-3a555e02	x	s:miao2		miao2	苗
 w-16053098	x	k:14	0.900	miao2 zhun3	瞄准
 w-9ea841d9	x	k:14	0.900	mi4 bu4	密布
 w-d0f8e8df	x	k:14	0.900	mie4 jue2	灭绝
@@ -9965,7 +9966,7 @@ w-cd1d2403	x	k:14	0.900	nian2 xin1	年薪
 w-aa18ca2e	x	h:尿		niao4	尿
 w-03550b01	x	h:拟定		ni3 ding4	拟定
 w-3f8aabf3	x	h:捏		nie1	捏
-w-a30cfe52	x	h:拧		ning2	拧
+w-a30cfe52	x	s:ning2		ning2	拧
 w-6e527ef7	x	h:宁静		ning2 jing4	宁静
 w-2fa37692	x	k:14	0.900	ning2 ju4	凝聚
 w-94326e2a	x	h:宁可		ning4 ke3	宁可
@@ -10082,7 +10083,7 @@ w-6c57c38b	x	h:缺口		que1 kou3	缺口
 w-ac1fbf43	x	h:确切		que4 qie4	确切
 w-f30ae6c0	x	k:14	0.900	qu3 jue2	取决
 w-62f567e9	x	k:14	0.900	qu3 sheng4	取胜
-w-facb5a31	x	h:曲线		qu1 xian4	曲线
+w-facb5a31	x	p:qu1+xian4		qu1 xian4	曲线
 w-9c42ab9f	x	k:14	0.900	qu1 yu2	趋于
 w-0363af67	x	h:曲折		qu1 zhe2	曲折
 w-6fe45ee9	x	h:驱逐		qu1 zhu2	驱逐
@@ -10173,7 +10174,7 @@ w-dd5c839e	x	h:深化		shen1 hua4	深化
 w-aeca86e7	x	k:14	0.900	shen3 ji4	审计
 w-65f58f9b	x	h:审理		shen3 li3	审理
 w-73aade55	x	h:审判		shen3 pan4	审判
-w-51acf40e	x	h:审批		shen3 pi1	审批
+w-51acf40e	x	p:shen3+pi1		shen3 pi1	审批
 w-a800b44c	x	h:神情		shen2 qing2	神情
 w-5dcf9005	x	h:神圣		shen2 sheng4	神圣
 w-de5bc012	x	h:伸手		shen1 shou3	伸手
@@ -10591,7 +10592,7 @@ w-0ec7e923	x	k:14	0.900	yi2 mian4	一面
 w-857e11ac	x	h:隐蔽		yin3 bi4	隐蔽
 w-91367815	x	s:ying4		ying4	应
 w-5587bfc4	x	h:鹰		ying1	鹰
-w-0c05870b	x	h:应付		ying4 fu5	应付
+w-0c05870b	x	k:14	0.900	ying4 fu5	应付
 w-0b53468c	x	k:14	0.900	ying4 ji2	应急
 w-9e6035ec	x	h:盈利		ying2 li4	盈利
 w-aaeb1cf6	x	k:14	0.900	ying2 xiao1	营销
@@ -10604,7 +10605,7 @@ w-fc9fb799	x	h:引用		yin3 yong4	引用
 w-b77ef300	x	h:一旁		yi4 pang2	一旁
 w-0d27b228	x	h:一齐		yi4 qi2	一齐
 w-4ae388e6	x	h:一手		yi4 shou3	一手
-w-21821612	x	k:14	0.900	yi4 ti3	一体
+w-21821612	x	p:yi4+ti3		yi4 ti3	一体
 w-dc51095d	x	h:一头		yi4 tou2	一头
 w-eef5f817	x	h:意图		yi4 tu2	意图
 w-2c90ddfc	x	k:14	0.900	yi1 tuo1	依托
@@ -10713,7 +10714,7 @@ w-bd2c391c	x	h:振动		zhen4 dong4	振动
 w-f4a7e7c3	x	h:震动		zhen4 dong4	震动
 w-474f894f	x	h:征		zheng1	征
 w-f90c5c43	x	h:蒸		zheng1	蒸
-w-4d1592b6	x	h:正当		zheng4 dang4	正当
+w-4d1592b6	x	k:14	0.900	zheng4 dang4	正当
 w-c4e242e8	x	h:政党		zheng4 dang3	政党
 w-7a4b1197	x	h:整顿		zheng3 dun4	整顿
 w-c40c2e33	x	h:征服		zheng1 fu2	征服
@@ -10931,7 +10932,6 @@ w-b1cf2d2d	x	h:辫子		bian4 zi5	辫子
 w-13cb8e02	x	h:标本		biao1 ben3	标本
 w-b2695f44	x	k:14	0.900	biao1 ji4	标记
 w-0823bfac	x	k:14	0.900	biao1 qian1	标签
-w-3d0d356d	x	k:14	0.900	biao1 shi2	标识
 w-5eb78b8b	x	k:14	0.900	biao3 shu4	表述
 w-771b584d	x	h:表彰		biao3 zhang1	表彰
 w-d62f18d7	x	k:14	0.900	bi3 bi3 jie1 shi4	比比皆是
@@ -11124,7 +11124,7 @@ w-49c97196	x	h:悼念		dao4 nian4	悼念
 w-7d09faf7	x	k:14	0.900	dao3 ta1	倒塌
 w-3005d425	x	k:14	0.900	dao4 tou2 lai2	到头来
 w-b149e109	x	k:14	0.900	da4 shu4 ju4	大数据
-w-a5c5a2cf	x	h:大意		da4 yi5	大意
+w-a5c5a2cf	x	k:14	0.900	da4 yi5	大意
 w-cd995073	x	k:14	0.900	da4 zong1	大宗
 w-ac421640	x	k:14	0.900	de2 dang4	得当
 w-05821f12	x	h:得力		de2 li4	得力
@@ -11220,7 +11220,7 @@ w-05f683ab	x	h:泛滥		fan4 lan4	泛滥
 w-b90875fc	x	h:反面		fan3 mian4	反面
 w-d054da75	x	k:14	0.900	fan3 tan2	反弹
 w-de002719	x	h:繁体字		fan2 ti3 zi4	繁体字
-w-fd120dd5	x	k:14	0.900	fa1 nu4	发怒
+w-fd120dd5	x	p:fa1+nu4		fa1 nu4	发怒
 w-cd05371b	x	h:饭碗		fan4 wan3	饭碗
 w-b87c3df3	x	k:14	0.900	fan3 xiang3	反响
 w-9077b0e1	x	k:14	0.900	fan3 xing3	反省
@@ -11465,7 +11465,7 @@ w-2490bb8f	x	h:狐狸		hu2 li5	狐狸
 w-75da8096	x	h:胡乱		hu2 luan4	胡乱
 w-4a846c43	x	k:14	0.900	hu2 nao4	胡闹
 w-79055a3c	x	h:混淆		hun4 xiao2	混淆
-w-4922fe7f	x	k:14	0.900	huo3 bao4	火爆
+w-4922fe7f	x	p:huo3+bao4		huo3 bao4	火爆
 w-e3a1846c	x	h:或多或少		huo4 duo1 huo4 shao3	或多或少
 w-5bc0eb60	x	k:14	0.900	huo3 hou5	火候
 w-dc5312df	x	k:14	0.900	huo3 hua1	火花
@@ -11526,7 +11526,7 @@ w-aa10c0bf	x	k:14	0.900	jiao1 qing5	交情
 w-d2e13f6c	x	h:教养		jiao4 yang3	教养
 w-9955354a	x	k:14	0.900	jiao1 zao4	焦躁
 w-f06747fc	x	k:14	0.900	jiao1 zhi1	交织
-w-31bd71a9	x	k:14	0.900	jia1 qin2	家禽
+w-31bd71a9	x	p:jia1+qin2		jia1 qin2	家禽
 w-8e9ef29a	x	k:14	0.900	jia4 wei4	价位
 w-ad568585	x	h:家喻户晓		jia1 yu4 hu4 xiao3	家喻户晓
 w-3b5ae038	x	h:夹杂		jia1 za2	夹杂
@@ -11871,7 +11871,7 @@ w-faa8f618	x	h:偏僻		pian1 pi4	偏僻
 w-aff640e3	x	h:偏向		pian1 xiang4	偏向
 w-53b58c92	x	k:14	0.900	piao1 fu2	漂浮
 w-3c9dd916	x	h:疲惫		pi2 bei4	疲惫
-w-4b49d602	x	h:撇		pie3	撇
+w-4b49d602	x	s:pie3		pie3	撇
 w-e1878f46	x	h:批发		pi1 fa1	批发
 w-d69bd492	x	h:皮革		pi2 ge2	皮革
 w-0f1389d5	x	h:疲倦		pi2 juan4	疲倦
@@ -12040,7 +12040,7 @@ w-50504b79	x	h:筛		shai1	筛
 w-1ce07660	x	k:14	0.900	shan1 chuan1	山川
 w-e3e04983	x	k:14	0.900	shan1 dong4	煽动
 w-57b75c8e	x	k:14	0.900	shang4 chang3	上场
-w-c888bd4a	x	k:14	0.900	shang4 diao4	上调
+w-c89726e1	x	k:14	0.900	shang4 tiao2	上调
 w-d593cc33	x	k:14	0.900	shang1 gan3	伤感
 w-e0b04545	x	k:14	0.900	shang4 gang3	上岗
 w-7b4e62b6	x	p:shang1+gu3		shang1 gu3	商贾
@@ -12277,7 +12277,7 @@ w-d05f130a	x	k:14	0.900	wei1 xing2	微型
 w-f0270ded	x	h:伪造		wei3 zao4	伪造
 w-a913bc77	x	k:14	0.900	wei3 zhuang1	伪装
 w-c39aadef	x	k:14	0.900	wei4 zi5	位子
-w-69a494fc	x	k:14	0.900	wen1 cha4	温差
+w-bdac3e68	x	k:14	0.900	wen1 cha1	温差
 w-cb099d36	x	k:14	0.900	wen3 gu4	稳固
 w-a0f07146	x	k:14	0.900	wen3 he2	吻合
 w-086e4e25	x	h:问候		wen4 hou4	问候
@@ -12403,7 +12403,7 @@ w-52bdffb4	x	h:席位		xi2 wei4	席位
 w-740b6138	x	k:14	0.900	xi1 xi1 xiang1 guan1	息息相关
 w-4d283324	x	k:14	0.900	xi1 yang2	夕阳
 w-6dc1c197	x	k:14	0.900	xi1 you3	稀有
-w-29fce633	x	k:14	0.900	xuan1 hua2	喧哗
+w-29fce633	x	p:xuan1+hua2		xuan1 hua2	喧哗
 w-67889a0d	x	h:旋律		xuan2 lv4	旋律
 w-d6d7397f	x	h:悬念		xuan2 nian4	悬念
 w-d3157a04	x	h:宣誓		xuan1 shi4	宣誓
@@ -12420,7 +12420,7 @@ w-47725d53	x	h:畜牧		xu4 mu4	畜牧
 w-35770efd	x	h:熏		xun1	熏
 w-6a5daf81	x	k:14	0.900	xu1 ni3	虚拟
 w-1dc7b264	x	k:14	0.900	xun4 meng3	迅猛
-w-39755423	x	k:14	0.900	xun2 mi4	寻觅
+w-39755423	x	p:xun2+mi4		xun2 mi4	寻觅
 w-02691718	x	k:14	0.900	xun2 shi4	巡视
 w-37a112ac	x	h:虚弱		xu1 ruo4	虚弱
 w-bedf6163	x	h:徐徐		xu2 xu2	徐徐
@@ -12544,7 +12544,7 @@ w-c2317971	x	h:愚昧		yu2 mei4	愚昧
 w-574342fa	x	k:14	0.900	yu4 men4	郁闷
 w-86618fd1	x	h:渔民		yu2 min2	渔民
 w-40f2528f	x	k:14	0.900	yun4 fu4	孕妇
-w-073aa0b7	x	k:14	0.900	yu1 ni2	淤泥
+w-073aa0b7	x	p:yu1+ni2		yu1 ni2	淤泥
 w-51072065	x	h:酝酿		yun4 niang4	酝酿
 w-23743501	x	k:14	0.900	yun3 shi2	陨石
 w-e7f2ae18	x	h:孕育		yun4 yu4	孕育
@@ -12794,7 +12794,7 @@ w-6a61cefd	x	k:14	0.900	biao1 zhi4	标致
 w-9e571c0e	x	h:弊病		bi4 bing4	弊病
 w-bfa4e64b	x	k:14	0.900	bie2 ju4 jiang4 xin1	别具匠心
 w-be506c7a	x	k:14	0.900	bie2 zhi4	别致
-w-e12e3668	x	k:14	0.900	bi4 lei3	壁垒
+w-e12e3668	x	p:bi4+lei3		bi4 lei3	壁垒
 w-9081a306	x	h:碧绿		bi4 lv4	碧绿
 w-a0adaf67	x	k:14	0.900	bi4 nan4	避难
 w-82f1b8b7	x	k:14	0.900	bin1 bin1 you3 li3	彬彬有礼
@@ -12966,7 +12966,7 @@ w-d0580df8	x	h:粗心大意		cu1 xin1 da4 yi4	粗心大意
 w-3c14094a	x	k:14	0.900	da2 bian4	答辩
 w-8906bd7d	x	k:14	0.900	da2 biao1	达标
 w-47cff02b	x	k:14	0.900	da4 bu5 liao3	大不了
-w-7a068879	x	k:14	0.900	da3 cha4	打岔
+w-7a068879	x	p:da3+cha4		da3 cha4	打岔
 w-adb7b266	x	k:14	0.900	da1 cheng2	搭乘
 w-17832981	x	k:14	0.900	da4 da5 lie1 lie1	大大咧咧
 w-a3deb339	x	k:14	0.900	da1 dang4	搭档
@@ -13026,7 +13026,7 @@ w-b225d4bd	x	k:14	0.900	diao4 xiao1	吊销
 w-a693e277	x	k:14	0.900	diao1 xie4	凋谢
 w-a55389f5	x	k:14	0.900	di1 ba4	堤坝
 w-183d199e	x	k:14	0.900	die1 fu2	跌幅
-w-b6439e46	x	k:14	0.900	die2 qi3	迭起
+w-b6439e46	x	p:die2+qi3		die2 qi3	迭起
 w-cb2d6750	x	k:14	0.900	di1 gu3	低谷
 w-538c22ac	x	k:14	0.900	di1 mi2	低迷
 w-324f70d7	x	k:14	0.900	ding3 duo1	顶多
@@ -13208,7 +13208,7 @@ w-c3ab2a83	x	k:14	0.900	gui1 su4	归宿
 w-f0182485	x	k:14	0.900	gu3 jin1 zhong1 wai4	古今中外
 w-0a27377e	x	k:14	0.900	gu1 ling2 ling2	孤零零
 w-654ed5df	x	k:14	0.900	gu1 lou4 gua3 wen2	孤陋寡闻
-w-a7c0a6ac	x	k:14	0.900	gu3 min2	股民
+w-a7c0a6ac	x	p:gu3+min2		gu3 min2	股民
 w-c5021adf	x	k:14	0.900	gu4 ming2 si1 yi4	顾名思义
 w-f2b12ab9	x	k:14	0.900	guo4 ban4	过半
 w-9a08b2f5	x	k:14	0.900	guo4 cuo4	过错
@@ -13274,7 +13274,7 @@ w-2aa5f46a	x	k:14	0.900	hou4 dun4	后盾
 w-987e19c1	x	k:14	0.900	hou4 gu4 zhi1 you1	后顾之忧
 w-a8ed1545	x	k:14	0.900	hou4 yi2 zheng4	后遗症
 w-b2108b24	x	k:14	0.900	hua2 bu5 lai2	划不来
-w-99f570d2	x	k:14	0.900	hua4 ce4	画册
+w-99f570d2	x	p:hua4+ce4		hua4 ce4	画册
 w-1a7537ff	x	k:14	0.900	hua2 de5 lai2	划得来
 w-14e05286	x	k:14	0.900	huai2 jiu4	怀旧
 w-6205615f	x	k:14	0.900	hua1 lei3	花蕾
@@ -13295,7 +13295,7 @@ w-8d9dac26	x	k:14	0.900	hua4 shi2 dai4	划时代
 w-20650e46	x	k:14	0.900	hua2 suan4	划算
 w-f9f5f332	x	k:14	0.900	hua2 ti1	滑梯
 w-875a2be0	x	k:14	0.900	hua4 xian3 wei2 yi2	化险为夷
-w-c9662af5	x	k:14	0.900	hua2 yi4	华裔
+w-c9662af5	x	p:hua2+yi4		hua2 yi4	华裔
 w-17f970ad	x	h:悔恨		hui3 hen4	悔恨
 w-dc6e6971	x	h:毁坏		hui3 huai4	毁坏
 w-a16448b8	x	h:挥霍		hui1 huo4	挥霍
@@ -13485,7 +13485,7 @@ w-d887ac62	x	p:ka3+tong1		ka3 tong1	卡通
 w-97043272	x	k:14	0.900	ke3 bei1	可悲
 w-f41f1f77	x	k:14	0.900	ke4 bu4 rong2 huan3	刻不容缓
 w-76b634df	x	k:14	0.900	ke3 cheng2 zhi1 ji1	可乘之机
-w-2b1b3ef3	x	k:14	0.900	ke3 chi3	可耻
+w-2b1b3ef3	x	p:ke2+chi3		ke3 chi3	可耻
 w-888c3149	x	k:14	0.900	ke1 ke4	苛刻
 w-39cae37a	x	h:恳切		ken3 qie4	恳切
 w-fb0ea7ea	x	k:14	0.900	ke4 zhou1 qiu2 jian4	刻舟求剑
@@ -14140,7 +14140,7 @@ w-309d28f9	x	k:14	0.900	wan2 zi5	丸子
 w-074cb681	x	k:14	0.900	wei1 bo1 lu2	微波炉
 w-c79a8e30	x	k:14	0.900	wei4 jing1	味精
 w-b95af890	x	k:14	0.900	wei4 lan2	蔚蓝
-w-52aa96b2	x	k:14	0.900	wei4 lao2	慰劳
+w-52aa96b2	x	p:wei4+lao2		wei4 lao2	慰劳
 w-3059079f	x	k:14	0.900	wei3 qi4	尾气
 w-dc623e31	x	k:14	0.900	wei2 quan2	维权
 w-c91fa296	x	k:14	0.900	wei3 sheng1	尾声
@@ -14359,7 +14359,7 @@ w-6de5ad8a	x	k:14	0.900	yin3 qing2	隐情
 w-2f2ece8c	x	k:14	0.900	yin1 ren2 er2 yi4	因人而异
 w-501fcbdc	x	k:14	0.900	yin3 ren2 ru4 sheng4	引人入胜
 w-d1cf309f	x	k:14	0.900	yin1 xing4	阴性
-w-a2e1e3d3	x	k:14	0.900	yin3 xing4	隐性
+w-a2e1e3d3	x	p:yin3+xing4		yin3 xing4	隐性
 w-32d77f23	x	p:yi2+qi4		yi2 qi4	遗弃
 w-bbb6f76a	x	k:14	0.900	yi2 ran2 zi4 de2	怡然自得
 w-604a525d	x	k:14	0.900	yi4 ru2 ji4 wang3	一如既往

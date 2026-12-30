@@ -20,6 +20,7 @@ import '../i18n/l10.dart';
 import 'bct_stats.dart';
 import 'bct_tower.dart';
 import 'bct_words.dart';
+import 'calm_kit.dart' show QuietLink;
 import 'flat.dart' show FI, Pig;
 import 'focus.dart';
 import 'glass.dart';
@@ -35,7 +36,7 @@ import 'lesson/common.dart' show lessonCanHear, lessonCanShowItem, lessonCanTalk
 import 'icons.dart';
 import 'ans_mark.dart';
 import 'answer_room.dart' show FillPage;
-import 'run_view.dart' show CardAnswers, CardCheck, CardFace, CardFlip, CardPage, CardSwipe, OopsBtn, OptBtn, askStyle;
+import 'run_view.dart' show CardAnswers, CardCheck, CardFace, CardFlip, CardPage, CardSwipe, CardWord, OopsBtn, OptBtn, askStyle;
 import 'splash.dart';
 import 'sheet.dart';
 import 'stage.dart' show NoPager, ZoomSwap;
@@ -52,10 +53,11 @@ int? bctStudySeed;
 class BctStudyScreen extends StatefulWidget {
   const BctStudyScreen({super.key});
   @override
-  State<BctStudyScreen> createState() => _BctStudyState();
+  State<BctStudyScreen> createState() => BctStudyState();
 }
 
-class _BctStudyState extends State<BctStudyScreen> {
+@visibleForTesting
+class BctStudyState extends State<BctStudyScreen> {
   final _scroll = ScrollController();
   int _top = app.scrollTop;
   String mode = 'home'; // home | cards | quiz | done
@@ -197,7 +199,7 @@ class _BctStudyState extends State<BctStudyScreen> {
     final out = <BctQuizItem>[];
     final used = <String>{};
     BctQuizItem? ask(BctW w, BctQuizKind k, [BctW? must]) =>
-        BctEngine.buildQuestion(word: w, kind: k, pool: _words, lang: app.lang, rnd: _rnd, must: must);
+        BctEngine.buildQuestion(word: w, kind: k == BctQuizKind.listen && !BctEngine.said(w) ? BctQuizKind.tone : k, pool: _words, lang: app.lang, rnd: _rnd, must: must);
     for (final p in c.pairs) {
       for (final (x, y) in [(p.a, p.b), (p.b, p.a)]) {
         final w = by[x.h];
@@ -302,9 +304,10 @@ class _BctStudyState extends State<BctStudyScreen> {
     _fresh();
     final available = _available;
     final selected = _quizKind;
+    // (mixed: nothing spoken while the microphone is refused or nothing can listen, QA O2)
     final modes = selected != null && available.contains(selected)
         ? [selected]
-        : available;
+        : [for (final k in available) if (k != BctQuizKind.speak || !app.micBlocked && !app.listenBroke) k];
     qs = BctEngine.buildQuiz(
       words: _words,
       modes: modes,
@@ -477,6 +480,35 @@ class _BctStudyState extends State<BctStudyScreen> {
     setState(() => q.pick = ok ? 0 : -1);
   }
 
+  @visibleForTesting
+  void quizForTest() => _startQuiz();
+  @visibleForTesting
+  void answerForTest(int k) {
+    _quizPick(k);
+    _quizNext();
+  }
+
+  /// a word that cannot be said now (no microphone, nothing that listens, no quiet place): it leaves the round and counts for
+  /// nothing. Without this the round could not be finished (QA O2, 29 Dec 2026)
+  void _quizSkip() {
+    if (mode != 'quiz' || i >= qs.length || qs[i].pick != null) return;
+    setState(() {
+      qs.removeAt(i);
+      // (mixed: the others to be said wait for a round in which something listens)
+      if (_quizKind != BctQuizKind.speak && (app.micBlocked || app.listenBroke)) {
+        qs.removeWhere((q) => q.kind == BctQuizKind.speak && q.pick == null);
+      }
+      if (qs.isEmpty) mode = 'home';
+    });
+    if (mode != 'quiz') return;
+    if (i >= qs.length) {
+      i = qs.length - 1;
+      _quizNext();
+    } else {
+      _scheduleQuizListen();
+    }
+  }
+
   void _quizNext() {
     if (mode != 'quiz') return;
     if (i + 1 >= qs.length) {
@@ -608,7 +640,8 @@ class _BctStudyState extends State<BctStudyScreen> {
       );
     }
     final live = mode == 'cards' || mode == 'quiz';
-    syncLive(this, 'home', live);
+    // (the end of a round as well, as in HSK: the tab bar stood over its last button at large text)
+    syncLive(this, 'home', live || mode == 'done');
     if (live) {
       final n = mode == 'cards' ? deck.length : qs.length;
       return ZoomSwap(
@@ -796,45 +829,25 @@ class _BctStudyState extends State<BctStudyScreen> {
       solid: true,
       radius: 24,
       padding: const EdgeInsets.all(22),
-      child: Stack(
-        children: [
-          if (!app.bprog.seen(_id(word)))
-            Align(
-              alignment: Alignment.topRight,
-              child: Text(
-                t.newWord,
-                style: F.s(12.5, w: FontWeight.w800, c: th.acc),
+      child: CardWord(
+        small: app.bprog.seen(_id(word)) ? null : Text(t.newWord, style: F.s(12.5, w: FontWeight.w800, c: th.acc)),
+        word: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  word.h,
+                  locale: const Locale('zh', 'CN'),
+                  style: F.s(word.h.length > 2 ? 82 : 120, family: F.hz, w: FontWeight.w500, h: 1, c: p.fg),
+                ),
               ),
             ),
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    word.h,
-                    locale: const Locale('zh', 'CN'),
-                    style: F.s(
-                      word.h.length > 2 ? 82 : 120,
-                      family: F.hz,
-                      w: FontWeight.w500,
-                      h: 1,
-                      c: p.fg,
-                    ),
-                  ),
-                )),
-                const SizedBox(height: 10),
-                Spk(
-                  word.h,
-                  pinyin: word.p,
-                  size: 46,
-                  onSpoken: () => _cardHeard = true,
-                ),
-              ],
-            ),
-          ),
-        ],
+            const SizedBox(height: 10),
+            Spk(word.h, pinyin: word.p, size: 46, onSpoken: () => _cardHeard = true),
+          ],
+        ),
       ),
     );
     // the same card as the HSK one: the word large in the middle, its tools under it, its sentence below
@@ -917,7 +930,8 @@ class _BctStudyState extends State<BctStudyScreen> {
           Text(
             t.fcHint,
             textAlign: TextAlign.center,
-            style: F.s(15, c: p.soft, h: 1.35),
+            // (a phone lying down: on the hills)
+            style: F.s(15, c: lowRoom(context) ? p.fg : p.soft, h: 1.35),
           ),
           const SizedBox(height: 10),
           CardAnswers(onDont: () => _cardAnswer('no'), onKnow: () => _claimCard(word)),
@@ -1021,7 +1035,7 @@ class _BctStudyState extends State<BctStudyScreen> {
             ),
             after: done
                 ? GoBtn(label: t.bsNext, wide: true, onTap: _quizNext)
-                : null,
+                : QuietLink(app.calm.skipFree, onTap: _quizSkip),
           ),
         ],
         ),
@@ -1078,7 +1092,7 @@ class _BctStudyState extends State<BctStudyScreen> {
               else ...[
                 if (q.kind == BctQuizKind.sentence) ...[
                   Text(
-                    q.w.z!.replaceAll(q.w.h, '＿＿'),
+                    wholeGap(q.w.z!.replaceAll(q.w.h, '＿＿')),
                     locale: const Locale('zh', 'CN'),
                     style: F.s(25, family: F.zh, w: FontWeight.w600, c: p.fg, h: 1.45),
                   ),
@@ -1153,7 +1167,7 @@ class _BctStudyState extends State<BctStudyScreen> {
                 ),
               ),
               WriteBtn(w.h, pinyin: w.p, meaning: _m(w), size: 32),
-              if (app.canSpeak())
+              if (app.canSay(w.h, pinyin: w.p))
                 Press(
                   onTap: () => speak(w.h, pinyin: w.p),
                   scale: .9,

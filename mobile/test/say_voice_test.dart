@@ -49,6 +49,15 @@ void main() {
       word('${w['h']}', '${w['p']}');
     }
     expect(miss, isEmpty, reason: 'run make_say_voice.py word --list and make the pack again');
+    // and a word with two readings is never said in the other one (designer D2)
+    final other = <String>[];
+    VoicePack.debugClips = {for (final f in ['words', 'say', 'clips']) ...names(f)};
+    for (final w in json.decode(File('../content/vocab.json').readAsStringSync()) as List) {
+      final (h, p) = ('${w['h']}', '${w['p']}');
+      final c = VoicePack.instance.find(h, pinyin: p);
+      if (c != VoicePack.wordClip(h, p)) other.add('$h $p: $c');
+    }
+    expect(other, isEmpty);
     expect(VoicePack.wordClip('长', 'zhǎng'), isNot(VoicePack.wordClip('长', 'cháng')));
     expect(numbered('lǜ'), 'lv4');
     expect(have, containsAll([VoicePack.syllableClip('hao3'), VoicePack.syllableClip('lv4')]));

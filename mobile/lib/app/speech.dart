@@ -80,7 +80,7 @@ String hanDigits(String s) {
     final minTxt = min < 10 ? '零${_han[min]}分' : '${_cardinal(min)}分';
     return '$hTxt$minTxt';
   });
-  out = out.replaceAllMapped(_decimalRe, (m) => '${_cardinal(int.parse(m[1]!))}点${_digitByDigit(m[2]!)}');
+  out = out.replaceAllMapped(_decimalRe, (m) => '${_whole(m[1]!)}点${_digitByDigit(m[2]!)}');
   return out.replaceAllMapped(_digitRunRe, (m) {
     final d = m[0]!;
     final prev = m.input.substring(0, m.start);
@@ -104,10 +104,13 @@ String hanDigits(String s) {
 String _numText(String raw) {
   if (raw.contains('.')) {
     final p = raw.split('.');
-    return '${_cardinal(int.parse(p[0]))}点${_digitByDigit(p[1])}';
+    return '${_whole(p[0])}点${_digitByDigit(p[1])}';
   }
-  return _cardinal(int.parse(raw));
+  return _whole(raw);
 }
+
+/// a number, or its digits one by one when it is longer than any amount (it would not fit an int)
+String _whole(String d) => d.length > 12 ? _digitByDigit(d) : _cardinal(int.parse(d));
 
 String _digitByDigit(String d) => d.split('').map((c) => _han[int.parse(c)]).join();
 
