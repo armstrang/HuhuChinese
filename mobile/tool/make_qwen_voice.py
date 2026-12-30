@@ -34,7 +34,7 @@ WORD_SPEAKER = 'Serena'
 ROLE_SPEAKER = {'m': ['Uncle_Fu', 'orang-m1', 'orang-m2'], 'f': ['Serena', 'Vivian', 'orang-f1']}
 CAST_DIR = os.path.join(fix.ROOT, 'content', 'story', 'cast')
 FRAMES = 12.5  # audio frames a second
-ROOM = 900      # characters spoken at once, the longest line times the lines: what 16 GB hold
+ROOM = 480      # characters spoken at once, the longest line times the lines: what 16 GB hold
 
 
 def jobs(kind):
@@ -177,10 +177,10 @@ def main():
 
     whole = model.model.speech_tokenizer.decode
 
-    def few(codes, *a, **k):  # the sound is made of eight lines at a time: 32 at once want 6 GB more
+    def few(codes, *a, **k):  # the sound is made of four lines at a time: 32 at once want 6 GB more
         out = []
-        for i in range(0, len(codes), 8):
-            x, rate = whole(codes[i:i + 8], *a, **k)
+        for i in range(0, len(codes), 4):
+            x, rate = whole(codes[i:i + 4], *a, **k)
             out += x
         return out, rate
     model.model.speech_tokenizer.decode = few
