@@ -10,7 +10,7 @@ A line is spoken in a batch with others of its length (one by one is ten times s
 syllable and its tone are heard as written; else another take with another seed, up to --takes, and the best one stays. <out>/masters/<clip>.flac = the
 take as it was made, <out>/<clip>.<ext> = as the app plays it (the same name, container and bitrate as before), <out>/index.json = what was heard.
 
-`talk` is run twice into the same folder: with the Base model for the cast and three strangers, who speak like their recording in
+`talk` and `mock` are run twice into the same folder: with the Base model for the cast and three strangers, who speak like their recording in
 content/story/cast/<who>.flac (made with the VoiceDesign model; Josh chose the cast's seven on 30 Dec 2026: never make them again, or every line
 changes its voice), and with the CustomVoice model for the strangers who have one of Qwen's own voices.
 Needs qwen-tts, torch, sherpa-onnx, soundfile, pypinyin and ffmpeg.
@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_fix_voice as fix  # noqa: E402
@@ -46,7 +47,15 @@ def jobs(kind):
     if kind == 'talk':
         return [{'clip': n, 'zh': t, 'who': speaker(w), 'read': '', 'code': ('webm', 20, mv.OPUS_KBPS)}
                 for n, t, w in mv.clips(mv.load_talks(), mv.read_map())]
-    raise SystemExit(f'{kind}: its voices are not chosen yet')
+    import make_mock_voice as mm
+    out = []
+    for r in mm.rows()[0]:  # a man and a woman a page, never the narrator's voice; the questions after a dialogue have one voice everywhere
+        seed = zlib.crc32(r['page'].encode())
+        who = {'男': ['Uncle_Fu', 'orang-m1'], '女': ['Serena', 'orang-f1'], '问': ['Vivian'] * 2}.get(r['who'], ['Vivian', 'orang-m2'])[
+            seed % 2 if r['who'] else seed // 2 % 2]
+        out.append({'clip': r['clip'], 'zh': r['zh'], 'who': who, 'read': '', 'code': ('webm', 20, mv.OPUS_KBPS),
+                    'level': {'101': 'a', '102': 'b'}.get(r['level'], r['level'])})
+    return out
 
 
 def speaker(who):
@@ -67,9 +76,16 @@ def tones(zh):
     return lazy_pinyin(''.join(mv.hanzi(zh)), style=Style.TONE3, neutral_tone_with_five=True, tone_sandhi=False)
 
 
+def plain(s):
+    """what sounds alike and is written in two ways: 点儿 is one syllable, 说得 and 说的"""
+    return re.sub(r'(?<=[点会哪这那事玩边块])儿', '', s).replace('得', '的')
+
+
 def faults(job, heard):
     """how far what was heard is from what is written: whole syllables first, then tones"""
     said = mv.spoken(job['zh'])
+    if not job['read']:
+        said, heard = plain(said), plain(heard)
     if mv.hanzi(heard) == mv.hanzi(said):
         return 0.0
     want = job['read'].split() if job['read'] else tones(said)
@@ -93,7 +109,8 @@ def length(x, sr):
 def slowest(job):
     """ms a syllable of a dialogue line takes at least, its pauses counted: a beginner hears slower lines (Kokoro's were about 300)"""
     m = re.match(r'h([1-6])-|b([ab])-', job['clip'])
-    return 0 if not m else 225 if m.group(1) in ('1', '2') else 200 if m.group(1) == '3' or m.group(2) == 'a' else 170
+    lv = job.get('level') or (m and (m.group(1) or m.group(2)))
+    return 0 if not lv else 225 if lv in '12' else 200 if lv in '3a' else 170
 
 
 def tempo(x, sr, job):
@@ -122,6 +139,32 @@ class Ear(mv.Maker):
             decoding_method='modified_beam_search', max_active_paths=6, enable_endpoint_detection=False)
 
 
+class PhoneEar(mv.Maker):
+    """the recogniser the app has: a line that only one of the two hears wrong is said right (the first writes 合作愉快 as 合作扉快)"""
+    def __init__(self, folder):
+        import numpy as np
+        import sherpa_onnx
+        self.np = np
+        self.asr = sherpa_onnx.OnlineRecognizer.from_zipformer2_ctc(tokens=f'{folder}/tokens.txt', model=f'{folder}/model.int8.onnx', num_threads=2,
+                                                                    sample_rate=mv.ASR_SR, feature_dim=80, enable_endpoint_detection=False)
+
+
+PHONE = os.path.join(fix.ROOT, 'mobile/android/asr_pack/src/main/assets/sherpa/asr')
+
+
+def judged(ears, job, path):
+    """(faults, what was heard) by the ear that understood it best"""
+    best = None
+    for e in ears:
+        heard, _ = e.hear(path)
+        f = faults(job, heard)
+        if best is None or f < best[0]:
+            best = (f, heard)
+        if f == 0:
+            break
+    return best
+
+
 def encode(x, sr, path, code, slow=1.0):
     import soundfile as sf
     ext, frame, kbps = code
@@ -145,8 +188,25 @@ def main():
     ap.add_argument('--threads', type=int, default=4)
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--pace', action='store_true')
+    ap.add_argument('--listen', action='store_true', help='only judge again what was not right')
     args = ap.parse_args()
     import soundfile as sf
+    if args.listen:
+        idx = os.path.join(args.out, 'index.json')
+        index, ears = json.load(open(idx, encoding='utf-8')), [Ear(args.asr), PhoneEar(PHONE)]
+        for j in jobs(args.kind):
+            r = index.get(j['clip'])
+            if r and r['faults'] > 0:
+                x, sr = sf.read(os.path.join(args.out, 'masters', j['clip'] + '.flac'))
+                f, heard = 0, r['heard']
+                if faults(j, heard) > 0:
+                    f, heard = judged(ears, j, os.path.join(args.out, f"{j['clip']}.{j['code'][0]}"))
+                r.update(faults=round(f + pace(x, sr, j), 3), heard=heard)
+                if r['faults']:
+                    print(j['clip'], r['voice'], r['faults'], r['ms'], r['text'], '|', heard)
+        mv.save_index(args.out, index)
+        print(sum(r['faults'] == 0 for r in index.values()), 'of', len(index), 'right')
+        return
     import torch
     from qwen_tts import Qwen3TTSModel
     torch.set_num_threads(args.threads)
@@ -164,7 +224,7 @@ def main():
         print('out of time:', ' '.join(r['text'] for r in index.values() if r['faults'] == .1), flush=True)
         if args.takes == 0:
             return
-    ear = Ear(args.asr)
+    ears = [Ear(args.asr), PhoneEar(PHONE)]
     # read as it is stored, then made full precision: bfloat16 is four times slower on this processor, int8 is noise
     model = Qwen3TTSModel.from_pretrained(args.model, device_map='cpu', dtype=torch.bfloat16, attn_implementation='sdpa')
     libc = ctypes.CDLL('libc.so.6')  # what is freed goes back to the system, or the model stands in memory twice
@@ -186,7 +246,7 @@ def main():
     model.model.speech_tokenizer.decode = few
 
     refs = references()
-    if args.kind == 'talk':  # the lines this model has the voice for
+    if args.kind != 'word':  # the lines this model has the voice for
         clone = model.model.tts_model_type == 'base'
         todo = [j for j in todo if (j['who'] in refs) == clone]
         # the voice alone, not the recording before every line: that wants more memory than 16 GB and five times as long
@@ -215,7 +275,7 @@ def main():
         k = 0
         while k < len(left):
             n = args.batch
-            while n > 8 and n * len(left[min(k + n, len(left)) - 1]['zh']) > ROOM:
+            while n > 2 and n * len(left[min(k + n, len(left)) - 1]['zh']) > ROOM:
                 n -= 1
             part, t = left[k:k + n], time.time()
             torch.manual_seed(1000 * take + k + (500 if args.pace else 0))
@@ -224,8 +284,8 @@ def main():
             for j, x in zip(part, wavs):
                 path = os.path.join(args.out, f"{j['clip']}.{j['code'][0]}")
                 encode(x, sr, path + '.new', j['code'], slow := tempo(x, sr, j))
-                heard, _ = ear.hear(path + '.new')
-                f, old = round(faults(j, heard) + pace(x, sr, j), 3), of(j)
+                f, heard = judged(ears, j, path + '.new')
+                f, old = round(f + pace(x, sr, j), 3), of(j)
                 tries = (old['tries'] if old else 0) + 1
                 if old and old['faults'] <= f:
                     old['tries'] = tries
