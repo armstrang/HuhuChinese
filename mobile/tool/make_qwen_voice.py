@@ -57,6 +57,14 @@ def faults(job, heard):
     return mv.ser(job['zh'], heard) + .5 * mv.cer_list(want, got)
 
 
+def pace(x, sr, n):
+    """0 when the line is said in a natural time, else .1: swallowed, or drawn out, although every syllable was heard"""
+    import numpy as np
+    on = np.where(np.abs(x) > .015 * np.abs(x).max())[0]
+    ms = (on[-1] - on[0]) / sr * 1000 if len(on) else 0
+    return 0.0 if 130 + 135 * n <= ms <= 450 + 380 * n else .1
+
+
 class Ear(mv.Maker):
     """only the recogniser of a Maker"""
     def __init__(self, asr):
@@ -90,6 +98,7 @@ def main():
     ap.add_argument('--batch', type=int, default=32)
     ap.add_argument('--threads', type=int, default=4)
     ap.add_argument('--limit', type=int, default=0)
+    ap.add_argument('--pace', action='store_true')
     args = ap.parse_args()
     import soundfile as sf
     import torch
@@ -101,6 +110,14 @@ def main():
     todo = jobs(args.kind)
     if args.limit:
         todo = todo[:: max(1, len(todo) // args.limit)][:args.limit]
+    if args.pace:  # an index from before `pace`: what is out of time is made again
+        for j in todo:
+            r, p = index.get(j['clip']), os.path.join(args.out, 'masters', j['clip'] + '.flac')
+            if r and r['faults'] == 0 and (bad := pace(*sf.read(p), len(mv.hanzi(j['zh'])))):
+                r.update(faults=bad, tries=0)
+        print('out of time:', ' '.join(r['text'] for r in index.values() if r['faults'] == .1), flush=True)
+        if args.takes == 0:
+            return
     ear = Ear(args.asr)
     # read as it is stored, then made full precision: bfloat16 is four times slower on this processor, int8 is noise
     model = Qwen3TTSModel.from_pretrained(args.model, device_map='cpu', dtype=torch.bfloat16, attn_implementation='sdpa')
@@ -136,7 +153,7 @@ def main():
         print(f'take {take + 1}: {len(left)} of {len(todo)}', flush=True)
         for k in range(0, len(left), args.batch):
             part, t = left[k:k + args.batch], time.time()
-            torch.manual_seed(1000 * take + k)
+            torch.manual_seed(1000 * take + k + (500 if args.pace else 0))
             longest = max(len(j['zh']) for j in part)
             wavs, sr = model.generate_custom_voice(
                 text=[j['zh'] if j['zh'][-1] in '。！？' else j['zh'] + '。' for j in part], language=['Chinese'] * len(part),
@@ -145,7 +162,7 @@ def main():
                 path = os.path.join(args.out, f"{j['clip']}.{j['code'][0]}")
                 encode(x, sr, path + '.new', j['code'])
                 heard, _ = ear.hear(path + '.new')
-                f, old = round(faults(j, heard), 3), of(j)
+                f, old = round(faults(j, heard) + pace(x, sr, len(mv.hanzi(j['zh']))), 3), of(j)
                 tries = (old['tries'] if old else 0) + 1
                 if old and old['faults'] <= f:
                     old['tries'] = tries
