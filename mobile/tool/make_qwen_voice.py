@@ -76,6 +76,11 @@ def tones(zh):
     return lazy_pinyin(''.join(mv.hanzi(zh)), style=Style.TONE3, neutral_tone_with_five=True, tone_sandhi=False)
 
 
+def written(zh):
+    """the text the model reads: long numbers digit by digit, letters as capitals (it says 16g as sixteen grams)"""
+    return re.sub(r'(?<![A-Za-z])[a-z](?: [a-z])* ', lambda m: m[0].replace(' ', '').upper(), mv.spoken(zh))
+
+
 def plain(s):
     """what sounds alike and is written in two ways: 点儿 is one syllable, 说得 and 说的"""
     return re.sub(r'(?<=[点会哪这那事玩边块])儿', '', s).replace('得', '的')
@@ -188,6 +193,7 @@ def main():
     ap.add_argument('--threads', type=int, default=4)
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--pace', action='store_true')
+    ap.add_argument('--again', default='', help='make the lines anew whose text has this pattern in it')
     ap.add_argument('--listen', action='store_true', help='only judge again what was not right')
     args = ap.parse_args()
     import soundfile as sf
@@ -216,6 +222,10 @@ def main():
     todo = jobs(args.kind)
     if args.limit:
         todo = todo[:: max(1, len(todo) // args.limit)][:args.limit]
+    if args.again:
+        for j in todo:
+            if j['clip'] in index and re.search(args.again, j['zh']):
+                index[j['clip']].update(faults=9, tries=0)
     if args.pace:  # an index from before `pace`: what is out of time is made again
         for j in todo:
             r, p = index.get(j['clip']), os.path.join(args.out, 'masters', j['clip'] + '.flac')
@@ -253,7 +263,7 @@ def main():
         prompts = {w: model.create_voice_clone_prompt(ref_audio=p, ref_text=t, x_vector_only_mode=True)[0] for w, (p, t) in refs.items()} if clone else {}
 
     def voiced(part, longest):
-        text = [mv.spoken(j['zh']) for j in part]
+        text = [written(j['zh']) for j in part]
         text = [t if t[-1] in '。！？' else t + '。' for t in text]
         kw = dict(text=text, language=['Chinese'] * len(part), max_new_tokens=int(FRAMES * (2 + (.45 if args.kind == 'word' else .29) * longest)))
         if part[0]['who'] in refs:
