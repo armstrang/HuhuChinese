@@ -81,6 +81,16 @@ def written(zh):
     return re.sub(r'(?<![A-Za-z])[a-z](?: [a-z])* ', lambda m: m[0].replace(' ', '').upper(), mv.spoken(zh)).replace('WIFI', 'Wi-Fi')
 
 
+def pieces(zh):
+    """a long text in parts of whole sentences: in one breath it wants more memory than there is, and one slip costs a minute of sound"""
+    out = ['']
+    for t in re.findall(r'[^。！？]+[。！？”]*', zh):
+        if out[-1] and len(out[-1]) + len(t) > 60 and len(zh) > 90:
+            out.append('')
+        out[-1] += t
+    return out
+
+
 def plain(s):
     """what sounds alike and is written in two ways: 点儿 is one syllable, 说得 and 说的"""
     return re.sub(r'(?<=[点会哪这那事玩边块])儿', '', s).replace('得', '的')
@@ -170,6 +180,16 @@ def judged(ears, job, path):
     return best
 
 
+def joined(parts, sr):
+    """parts of one text after each other, with the pause of a full stop"""
+    import numpy as np
+    out = []
+    for x in parts:
+        on = np.where(np.abs(x) > .01 * np.abs(x).max())[0]
+        out += [x[max(0, on[0] - sr // 50):on[-1] + sr // 10], np.zeros(int(sr * .4), x.dtype)]
+    return np.concatenate(out[:-1])
+
+
 def encode(x, sr, path, code, slow=1.0):
     import soundfile as sf
     ext, frame, kbps = code
@@ -247,11 +267,16 @@ def main():
 
     whole = model.model.speech_tokenizer.decode
 
-    def few(codes, *a, **k):  # the sound is made of four lines at a time: 32 at once want 6 GB more
-        out = []
-        for i in range(0, len(codes), 4):
-            x, rate = whole(codes[i:i + 4], *a, **k)
+    def few(codes, *a, **k):  # the sound is made of four lines at a time, a long one alone: 32 at once want 6 GB more
+        out, i = [], 0
+        while i < len(codes):
+            n = 4
+            while n > 1 and sum(len(c['audio_codes']) for c in codes[i:i + n]) > 4 * 12 * FRAMES:
+                n -= 1
+            x, rate = whole(codes[i:i + n], *a, **k)
             out += x
+            i += n
+            libc.malloc_trim(0)
         return out, rate
     model.model.speech_tokenizer.decode = few
 
@@ -262,7 +287,16 @@ def main():
         # the voice alone, not the recording before every line: that wants more memory than 16 GB and five times as long
         prompts = {w: model.create_voice_clone_prompt(ref_audio=p, ref_text=t, x_vector_only_mode=True)[0] for w, (p, t) in refs.items()} if clone else {}
 
-    def voiced(part, longest):
+    def voiced(lines):
+        part = [dict(j, zh=t) for j in lines for t in pieces(j['zh'])]
+        wavs, sr = spoken_at_once(part, max(len(j['zh']) for j in part))
+        out, wavs = [], list(wavs)
+        for j in lines:
+            got = [wavs.pop(0) for _ in pieces(j['zh'])]
+            out.append(got[0] if len(got) == 1 else joined(got, sr))
+        return out, sr
+
+    def spoken_at_once(part, longest):
         text = [written(j['zh']) for j in part]
         text = [t if t[-1] in '。！？' else t + '。' for t in text]
         kw = dict(text=text, language=['Chinese'] * len(part), max_new_tokens=int(FRAMES * (2 + (.45 if args.kind == 'word' else .29) * longest)))
@@ -285,12 +319,11 @@ def main():
         k = 0
         while k < len(left):
             n = args.batch
-            while n > 2 and n * len(left[min(k + n, len(left)) - 1]['zh']) > ROOM:
+            while n > 1 and (cut := [len(t) for j in left[k:k + n] for t in pieces(j['zh'])]) and len(cut) * max(cut) > ROOM:
                 n -= 1
             part, t = left[k:k + n], time.time()
             torch.manual_seed(1000 * take + k + (500 if args.pace else 0))
-            longest = max(len(j['zh']) for j in part)
-            wavs, sr = voiced(part, longest)
+            wavs, sr = voiced(part)
             for j, x in zip(part, wavs):
                 path = os.path.join(args.out, f"{j['clip']}.{j['code'][0]}")
                 encode(x, sr, path + '.new', j['code'], slow := tempo(x, sr, j))
