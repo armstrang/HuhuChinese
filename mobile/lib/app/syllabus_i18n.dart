@@ -142,7 +142,6 @@ class SyllabusCopy {
   );
   String stateSealed() => _t('selesai', 'done', 'เสร็จแล้ว', 'đã xong');
   String stateActive() => _t('sedang dipelajari', 'in progress', 'กำลังเรียน', 'đang học');
-  String stateTestOut() => _t('bisa diuji loncat', 'can be tested out', 'สอบข้ามได้', 'có thể thi nhảy');
   String stateLocked() => _t('terkunci', 'locked', 'ล็อกอยู่', 'đang khóa');
   String get againWords => _t('Ulangi kata bab ini', 'Practise these words again', 'ฝึกคำบทนี้อีกครั้ง', 'Ôn lại từ bài này');
   String get openLesson => _t('Buka pelajaran', 'Open the lesson', 'เปิดบทเรียน', 'Mở bài học');

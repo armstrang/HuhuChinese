@@ -34,12 +34,6 @@ class CalmCopy {
       ? _t('$n dari $all modul selesai', '$n of $all modules', 'เสร็จ $n จาก $all โมดูล', 'Xong $n trên $all học phần')
       : _t('$n dari $all bab selesai', '$n of $all chapters', 'เสร็จ $n จาก $all บท', 'Xong $n trên $all bài');
   String get skipChapter => _t('Tes lewati bab', 'Skip by a test', 'สอบข้ามบท', 'Thi bỏ qua bài');
-  String get testOutLine => _t(
-    'Sudah tahu isinya? Tes singkat membuka bab ini.',
-    'Know it already? A short test opens this chapter.',
-    'รู้เนื้อหาแล้ว? ทำแบบทดสอบสั้นๆ เพื่อเปิดบทนี้',
-    'Đã biết nội dung? Bài kiểm tra ngắn sẽ mở bài này.',
-  );
   String get openChapter => _t('buka isi bab', 'open the chapter', 'เปิดดูเนื้อหาบท', 'mở nội dung bài');
 
   // ---- HSKK

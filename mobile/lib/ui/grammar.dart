@@ -14,6 +14,7 @@ import 'calm_kit.dart';
 import 'focus.dart';
 import 'gram_kit.dart';
 import 'glass.dart';
+import 'level_lock.dart';
 import 'live.dart';
 import 'kit.dart' show FillBar, GoBtn, Paper;
 import 'run_view.dart' show OptBtn, OrderPad;
@@ -242,6 +243,8 @@ class _GrammarState extends State<GrammarScreen> {
               _top();
             },
           )
+        : _shut(lv)
+        ? BottomAct(label: app.mapc.lockT(lv), onTap: () => openLevelLock(context, lv))
         : pt!.practisable
         ? BottomAct(label: t.gramPractice, onTap: () => _start(app.gpr.run(pt!)))
         : null;
@@ -266,11 +269,15 @@ class _GrammarState extends State<GrammarScreen> {
     );
   }
 
+  /// a level above the learner's own can be read, not practised (BCT has no levels to climb here)
+  bool _shut(int l) => app.gramBook != 'bct' && !app.levelOpen(l);
+
   /// every level in one row, one tap each, as on the Chapter Map; the book is the world the learner is in (HSK | BCT)
   Widget _lvRow(BuildContext context) => LevelRow(
     key: const ValueKey('gram_levels'),
     lead: app.gramBook == 'bct' ? 'BCT' : 'HSK',
-    items: [for (final l in app.gramLevels) (l, gramBookLv(app.gramBook, l).substring(4), gramBookLv(app.gramBook, l))],
+    items: [for (final l in app.gramLevels) (l, gramBookLv(app.gramBook, l).substring(4), '${gramBookLv(app.gramBook, l)}${_shut(l) ? ', ${app.mapc.lockWord}' : ''}')],
+    locked: {for (final l in app.gramLevels) if (_shut(l)) l},
     at: lv,
     onPick: (l) {
       setState(() => lv = l);
@@ -313,7 +320,7 @@ class _GrammarState extends State<GrammarScreen> {
               ],
             ),
           ),
-          act: canMix ? GoBtn(label: d.practise, short: true, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)) : null,
+          act: _shut(lv) ? LockBtn(lv) : canMix ? GoBtn(label: d.practise, short: true, onTap: () => _start(app.gpr.review(app.gramBook, lv, app.gprog), mixed: true)) : null,
         );
       },
     );

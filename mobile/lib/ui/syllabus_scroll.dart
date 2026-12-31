@@ -50,7 +50,7 @@ class ScrollStation {
   /// the name without its number (the stone has it)
   String get name => label.replaceFirst(RegExp(r'^[\d.]+ '), '');
   bool get finished => state == ChapterState.done || state == ChapterState.credited;
-  bool get closed => state == ChapterState.locked || state == ChapterState.testOut;
+  bool get closed => state == ChapterState.locked;
 }
 
 /// the culture note at the end of a phase
@@ -446,8 +446,6 @@ class _Road extends CustomPainter {
       } else {
         final open = s.state == ChapterState.active;
         if (open) canvas.drawCircle(o, r - (sel ? 4 : 2.6), Paint()..color = mp.ground);
-        // (it can be passed by a test: its stone is ringed)
-        if (s.state == ChapterState.testOut) canvas.drawCircle(o, r - 2.4, ring..strokeWidth = 1.8);
         final t = _t(
           '${i + 1}',
           TextStyle(fontFamily: F.ui, fontWeight: FontWeight.w700, fontSize: sel ? 17 : (i > 8 ? 13 : 13.5), height: 1, color: open ? const Color(0xFFFFFFFF) : mp.num),

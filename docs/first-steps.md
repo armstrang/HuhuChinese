@@ -17,7 +17,7 @@ uses the app sees the welcome or the tones.
 2. **No chapter opens by itself and Home is the whole Home.** Someone who knows nothing gives up when a lesson is put in front of
    them; Chapter 1 is on Home for when they want it. **Don't bring back a small Home with one button, or a lesson at the start.**
 3. **Stage 0 stands on the Chapter Map alone** (the 0 in the row of levels): six small introductions for who wants them,
-   open in any order (`lib/app/first_steps.dart` = the pages as data, `lib/ui/first_lesson.dart` = the screen): 1 greetings,
+   one after another (`lib/app/first_steps.dart` = the pages as data, `lib/ui/first_lesson.dart` = the screen): 1 greetings,
    2 tones 1 and 4, 3 tones 2 and 3 and ní hǎo, 4 q/ch x/sh j/zh, 5 characters from pictures, 6 first sentences. It never
    stands before Chapter 1 and nothing leads into it by itself. **Don't put it back at the start.**
 

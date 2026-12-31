@@ -19,6 +19,7 @@ import 'gram_kit.dart' show StrengthDots;
 import 'icons.dart';
 import 'kit.dart' show FillBar, GoBtn, Hit48, Tonal;
 import 'keyboard.dart';
+import 'level_lock.dart';
 import 'live.dart' show lowRoom;
 import 'stage.dart' show NoPager;
 import 'theme.dart';
@@ -337,7 +338,8 @@ class _Levels extends StatelessWidget {
     }
     return LevelRow(
       lead: 'HSK',
-      items: [for (final l in levels) (l, '$l', 'HSK $l')],
+      items: [for (final l in levels) (l, '$l', levelSay(l))],
+      locked: app.closedLevels,
       at: app.level,
       onPick: (l) {
         if (l != app.level) app.setLevel(l);
@@ -368,7 +370,7 @@ class _Ground extends StatelessWidget {
           ],
         ),
       ),
-      act: GoBtn(
+      act: !app.levelOpen(app.level) ? LockBtn(app.level) : GoBtn(
         label: app.dna.practise,
         short: true,
         onTap: () {

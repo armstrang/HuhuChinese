@@ -85,7 +85,7 @@ void main() {
     expect(h1.every((c) => c.state == ChapterState.credited), isTrue);
     expect(h2.every((c) => c.state == ChapterState.credited), isTrue);
     expect(h3.first.state, ChapterState.active);
-    expect(h3[1].state, ChapterState.testOut);
+    expect(h3[1].state, ChapterState.locked);
     expect(h3[2].state, ChapterState.locked);
   });
 
@@ -93,7 +93,7 @@ void main() {
     final a = await bootFresh(withProgress: true);
     final p0 = SyllabusEngine.progressFor(a, 1);
     expect(p0[0].state, ChapterState.active);
-    expect(p0[1].state, ChapterState.testOut);
+    expect(p0[1].state, ChapterState.locked);
     expect(p0[2].state, ChapterState.locked);
 
     // Active chapter new words are prioritized in LM.session
@@ -102,10 +102,10 @@ void main() {
     final sess = a.lm.session(true, preferredNew: pref);
     expect(sess, isNotEmpty);
 
-    // Passing Chapter Test-Out unlocks the chapter
-    SyllabusEngine.passChapterTestOut(a, p0[1].ch);
+    // one after another: passing the open chapter's test opens the next one, and only that
+    SyllabusEngine.passChapterTestOut(a, p0[0].ch);
     final p1 = SyllabusEngine.progressFor(a, 1);
-    expect(p1[1].state, ChapterState.done);
+    expect([for (final c in p1.take(3)) c.state], [ChapterState.done, ChapterState.active, ChapterState.locked]);
 
     // 14-day Realm Jump cooldown
     expect(SyllabusEngine.canRealmJump(a), isTrue);

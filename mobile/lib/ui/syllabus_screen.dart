@@ -292,6 +292,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                 text: '$lv',
                 on: _selectedLv == lv,
                 done: (lv == 0 && SyllabusEngine.stage0DoneCount(app) == SyllabusEngine.stage0Total) || (lv > 0 && app.lm.realm() >= 2 && lv < app.lm.baseLevel()),
+                shut: lv > app.lm.baseLevel(),
                 tap: () => _selectHsk(lv),
               ),
           ];
@@ -316,7 +317,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                         onTap: it.tap,
                         scale: .92,
                         selected: it.on,
-                        label: it.done ? '${it.label}, ${copy.stateSealed()}' : it.label,
+                        label: it.done ? '${it.label}, ${copy.stateSealed()}' : (it.shut ? '${it.label}, ${copy.stateLocked()}' : it.label),
                         child: Container(
                           height: 48,
                           alignment: Alignment.center,
@@ -325,19 +326,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           // a finished level keeps its tick when it is the one looked at
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(it.text, maxLines: 1, style: F.s(16, w: it.on ? FontWeight.w800 : FontWeight.w600, c: it.on ? p.onPick : pk.fg)),
-                                if (it.done) ...[
-                                  const SizedBox(width: 2),
-                                  Icon2(I.check, size: 12, color: it.on ? p.onPick : pk.fg, width: 3.2),
-                                ],
-                              ],
-                            ),
-                          ),
+                          child: LevelMark(it.text, on: it.on, ink: it.on ? p.onPick : pk.fg, mark: it.done ? I.check : (it.shut ? I.lock : null)),
                         ),
                       ),
                     ),
@@ -361,16 +350,14 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       _ => s == ChapterState.credited ? app.mapc.sayBelow : app.mapc.saySkipped,
     },
     ChapterState.active => copy.stateActive(),
-    ChapterState.testOut => copy.stateTestOut(),
     ChapterState.locked => copy.stateLocked(),
   };
 
-  /// the chapter to show first: the open one, else one that can be tested out, else the first unfinished, else the last
+  /// the chapter to show first: the open one, else the first unfinished, else the last
   /// (every chapter finished: the gate, which stands past the last one)
   int _openIndex(List<ChapterState> states) {
     if (states.every((s) => s == ChapterState.done || s == ChapterState.credited)) return states.length;
     var i = states.indexOf(ChapterState.active);
-    if (i < 0) i = states.indexOf(ChapterState.testOut);
     if (i < 0) i = states.indexWhere((s) => s == ChapterState.locked);
     if (i < 0) i = states.length - 1;
     return i;
@@ -497,7 +484,6 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     }
     final passed = LessonMarks.passedStages(app, ch.id);
     final at = [for (var k = 0; k < stages; k++) k].where((k) => passed & (1 << k) == 0).firstOrNull;
-    final test = cp.state == ChapterState.testOut;
     final due = LessonMarks.revisitDue(app, ch.id);
     final finished = LessonMarks.finished(app, ch.id);
     final look = _look(cp);
@@ -509,12 +495,10 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     return _ChapterCard(
       meta: meta,
       title: ch.titleOf(app.lang),
-      steps: test || plain || old
+      steps: plain || old
           ? const []
           : [for (var k = 0; k < stages; k++) finished || passed & (1 << k) != 0 ? 2 : (k == at ? 1 : 0)],
-      line: test
-          ? app.calm.testOutLine
-          : look == SealLook.good
+      line: look == SealLook.good
           ? m.good
           : plain
           ? (cp.state == ChapterState.credited ? m.below : m.skipped)
@@ -523,12 +507,10 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
           : finished || at == null
           ? (finished && !due && back > 0 ? m.backIn(back) : copy.stepsAll(stages))
           : copy.stepAt(at + 1, stages, '${t.lsSt[at]}'),
-      go: test
-          ? (m.testGo, () => _openChapterTestOut(context, ch, locked: true))
-          : (!finished && !old) || due
+      go: (!finished && !old) || due
           ? (lessonCta(app, ch.id).$1, () => LessonNav.open(app, ch.id, revisit: lessonCta(app, ch.id).$2))
           : (copy.againWords, () => _hskWords(ch)),
-      detail: test ? null : () => _openHskChapterSheet(context, cp),
+      detail: () => _openHskChapterSheet(context, cp),
       jump: cp.state == ChapterState.active
           ? (app.calm.skipChapter, () => _openChapterTestOut(context, ch))
           : old
@@ -552,12 +534,15 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final doneN = SyllabusEngine.stage0DoneCount(app);
     final credited = SyllabusEngine.isStage0Credited(app) || SyllabusEngine.isStage0Skipped(app);
     const n = SyllabusEngine.stage0Total;
-    // every one is open, in any order: they are here for who wants them (Josh, 31 Dec 2026)
-    final states = [for (final ok in flags) credited || ok ? ChapterState.done : ChapterState.active];
+    // one after another, like the chapters (Josh, 31 Dec 2026); every page has "Continue", so nothing holds anyone there
+    final first = flags.indexOf(false);
+    final states = [
+      for (var i = 0; i < n; i++) credited || flags[i] ? ChapterState.done : (i == first ? ChapterState.active : ChapterState.locked),
+    ];
     final open = _openIndex(states).clamp(0, n - 1);
     final picked = _pick == null ? -1 : int.tryParse(_pick!.replaceFirst('s0-', '')) ?? -1;
     final sel = picked >= 0 && picked < n ? picked : open;
-    final lesson = copy.stage0Lesson(sel);
+    final lesson = copy.stage0Lesson(sel), shut = states[sel] == ChapterState.locked;
     final scroll = HandScroll(
       key: _scroll,
       id: 's0',
@@ -577,7 +562,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
             scene: stage0Scenes[i],
             selected: i == sel,
             onTap: () {
-              if (i == sel) {
+              if (i == sel && states[i] != ChapterState.locked) {
                 openStage0Lesson(context, i, onHsk1: _fromStage0);
               } else {
                 setState(() => _pick = 's0-$i');
@@ -595,8 +580,11 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       card: _ChapterCard(
         meta: app.flat.lessonOf(sel + 1, n),
         title: lesson.$1,
-        line: lesson.$2,
-        go: (copy.openLesson, () => openStage0Lesson(context, sel, onHsk1: _fromStage0)),
+        line: shut ? null : lesson.$2,
+        lockedText: shut ? app.mapc.locked(copy.stage0Lesson(sel - 1).$1) : null,
+        go: shut
+            ? (app.mapc.toOpenStep, () => setState(() => _pick = null))
+            : (copy.openLesson, () => openStage0Lesson(context, sel, onHsk1: _fromStage0)),
         jump: (app.mapc.fromStage0(app.lm.baseLevel().clamp(1, 6)), _fromStage0),
       ),
     );
@@ -701,31 +689,26 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     }
     final passed = LessonMarks.passedStages(app, mod.id);
     final at = [for (var k = 0; k < stages; k++) k].where((k) => passed & (1 << k) == 0).firstOrNull;
-    final test = mp.state == ChapterState.testOut;
     final plain = mp.mastered && !mp.learned && passed == 0;
     final finished = LessonMarks.finished(app, mod.id);
     final old = mp.mastered && mp.learned && !finished && passed == 0;
     return _ChapterCard(
       meta: app.flat.moduleOf(mod.index, list.length),
       title: mod.titleOf(app.lang),
-      steps: test || plain || old
+      steps: plain || old
           ? const []
           : [for (var k = 0; k < stages; k++) finished || passed & (1 << k) != 0 ? 2 : (k == at ? 1 : 0)],
-      line: test
-          ? app.calm.testOutLine
-          : plain
+      line: plain
           ? m.skipped
           : old
           ? m.doneBefore
           : finished || at == null
           ? copy.stepsAll(stages)
           : copy.stepAt(at + 1, stages, '${app.t.lsSt[at]}'),
-      go: test
-          ? (m.testGo, () => _openBctTestOut(context, mod, locked: true))
-          : finished || old
+      go: finished || old
           ? (copy.againWords, () => _bctWords(mod))
           : (lessonCta(app, mod.id).$1, () => LessonNav.open(app, mod.id)),
-      detail: test ? null : () => _openBctModuleSheet(context, mp),
+      detail: () => _openBctModuleSheet(context, mp),
       jump: mp.state == ChapterState.active
           ? (app.flat.skipModule, () => _openBctTestOut(context, mod))
           : old
@@ -739,19 +722,11 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
 
   // ---- Interactive Popovers & Sheets ----
   void _onTapHskNode(BuildContext context, ChapterProgress cp) {
-    if (cp.state == ChapterState.testOut) {
-      _openChapterTestOut(context, cp.ch, locked: true);
-      return;
-    }
     if (cp.state == ChapterState.locked) return; // its card says what opens it
     _openHskChapterSheet(context, cp);
   }
 
   void _onTapBctNode(BuildContext context, BctModuleProgress mp) {
-    if (mp.state == ChapterState.testOut) {
-      _openBctTestOut(context, mp.mod, locked: true);
-      return;
-    }
     if (mp.state == ChapterState.locked) return;
     _openBctModuleSheet(context, mp);
   }
@@ -784,18 +759,18 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     );
   }
 
-  void _openChapterTestOut(BuildContext context, SyllabusChapter ch, {bool locked = false}) => openSkipTest(
+  void _openChapterTestOut(BuildContext context, SyllabusChapter ch) => openSkipTest(
     context,
     SkipTest.chapter(ch),
     passed: _next,
-    learn: locked ? null : () => LessonNav.open(app, ch.id),
+    learn: () => LessonNav.open(app, ch.id),
   );
 
-  void _openBctTestOut(BuildContext context, BctModule mod, {bool locked = false}) => openSkipTest(
+  void _openBctTestOut(BuildContext context, BctModule mod) => openSkipTest(
     context,
     SkipTest.module(mod),
     passed: _next,
-    learn: locked ? null : () => LessonNav.open(app, mod.id),
+    learn: () => LessonNav.open(app, mod.id),
   );
 
   /// a chapter was passed: the card goes on to the one that is open now

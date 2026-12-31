@@ -13,6 +13,7 @@ import 'flat.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
+import 'level_lock.dart';
 import 'run_view.dart' show qtFlat, qtNames;
 import 'sheet.dart';
 import 'theme.dart';
@@ -27,8 +28,8 @@ class ScopeChip extends StatelessWidget {
     final quiz = mode == 'quiz';
     final qt = qtNames();
     final parts = [
-      'HSK ${app.level}',
-      if (app.qUnit != 0) '${t.unit} ${app.qUnit}',
+      'HSK ${app.trainLevel}',
+      if (app.qUnit != 0 && app.trainLevel == app.level) '${t.unit} ${app.qUnit}',
       if (quiz) (qt[app.qType] ?? qt['m']!).$1,
       quiz ? t.tuneQs(app.qN) : t.tuneCs(app.cN),
     ];
@@ -178,8 +179,8 @@ class _Tune extends StatefulWidget {
 }
 
 class _TuneState extends State<_Tune> {
-  late int _lv = app.level;
-  late int _unit = app.qUnit;
+  late int _lv = app.trainLevel;
+  late int _unit = _lv == app.level ? app.qUnit : 0;
   late int _n = widget.mode == 'quiz' ? app.qN : app.cN;
   late String _type = app.qType;
 
@@ -238,14 +239,19 @@ class _TuneState extends State<_Tune> {
         label(t.tuneLv),
         SegPill(
           items: [for (final l in levels) '$l'],
+          locked: {for (final (i, l) in levels.indexed) if (!app.levelOpen(l)) i},
+          say: [for (final l in levels) levelSay(l)],
           selected: levels.indexOf(_lv).clamp(0, levels.length - 1),
           label: t.tuneLv,
           wide: true,
           height: 44,
-          onSelect: (i) => setState(() {
-            if (levels[i] != _lv) _unit = 0;
-            _lv = levels[i];
-          }),
+          onSelect: (i) {
+            if (!app.levelOpen(levels[i])) return openLevelLock(context, levels[i]);
+            setState(() {
+              if (levels[i] != _lv) _unit = 0;
+              _lv = levels[i];
+            });
+          },
         ),
         label(t.tuneFrom),
         // a few units stand in one bar, more of them in a grid

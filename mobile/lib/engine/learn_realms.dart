@@ -18,7 +18,27 @@ extension LMRealms on LM {
   bool isFinal(int r) => r >= 10 || (r >= 7 && !gateOpen()) || r > topLevel();
   int baseLevel() {
     final r = realm();
-    return r < 1 ? (lvInfo != null && lvInfo!['src'] == 'manual' ? (lvInfo!['lv'] as num).toInt() : 1) : realmLevel(r);
+    return r < 1 ? _handLevel() : realmLevel(r);
+  }
+
+  /// a level picked from a list, which older versions offered: it counts only for who really studied there. Without
+  /// that everybody could open HSK 6 on the first day (Josh, 31 Dec 2026)
+  int _handLevel() {
+    final i = lvInfo;
+    if (i == null || i['src'] != 'manual') return 1;
+    final l = (i['lv'] as num).toInt();
+    return l <= 1 || studied(l) ? l : 1;
+  }
+
+  /// this many of a level's words met = the learner has studied there
+  static const studiedMin = 30;
+  bool studied(int l) {
+    if (mem.length < studiedMin) return false;
+    var n = 0;
+    for (final d in by(l)) {
+      if (mem.containsKey(d.id) && ++n >= studiedMin) return true;
+    }
+    return false;
   }
 
   int curLevel() {

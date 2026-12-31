@@ -9,6 +9,7 @@ import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/engine/learn.dart';
+import 'package:xueci/engine/model.dart' show Mem;
 import 'package:xueci/ui/lesson.dart' show loadLesson;
 import 'package:xueci/ui/level_end.dart';
 import 'package:xueci/ui/shell.dart';
@@ -101,8 +102,19 @@ void main() {
     await t.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('a level set by hand before the realms: its chapters are open and nothing past HSK 6 is named', (t) async {
-    await boot(t);
+  testWidgets('a level set by hand before the realms: open for who studied there, closed for who did not', (t) async {
+    await boot(t, fresh: true);
+    void met(int l) {
+      for (final w in app.by(l).take(30)) {
+        app.lm.mem[w.id] = Mem(w: [5, 5, app.lm.now().toDouble()], i: 1);
+      }
+    }
+    app.lm.lvInfo = {'lv': 6, 'src': 'manual', 't': app.lm.now()};
+    SyllabusEngine.clearCache();
+    expect(app.lm.baseLevel(), 1, reason: 'picked on the first day');
+    expect(SyllabusEngine.progressFor(app, 6).first.state, ChapterState.locked);
+    met(3);
+    met(6);
     app.lm.lvInfo = {'lv': 3, 'src': 'manual', 't': app.lm.now()};
     SyllabusEngine.clearCache();
     expect(app.lm.realm(), 0);

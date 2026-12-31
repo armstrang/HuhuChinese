@@ -395,10 +395,11 @@ class _MockPick extends StatelessWidget {
     );
 
     Widget lvl(int l) {
-      final on = l == now;
+      final on = l == now, shut = !app.levelOpen(l);
       return Expanded(
         child: Press(
           onTap: () {
+            if (shut) return openLevelLock(context, l);
             // levels the written bank covers sit the real paper (ui/paper.dart)
             if (paperPlan.containsKey(l)) {
               // (the word list's level stays what it was)
@@ -408,7 +409,7 @@ class _MockPick extends StatelessWidget {
             }
             pick(() => app.setLevel(l));
           },
-          label: 'HSK $l${on ? ', ${t.mkPickNow}' : ''}',
+          label: '${levelSay(l)}${on ? ', ${t.mkPickNow}' : ''}',
           selected: on,
           child: Tile(
             radius: 18,
@@ -423,9 +424,9 @@ class _MockPick extends StatelessWidget {
                 ),
                 Text(
                   '$l',
-                  style: F.s(34, w: FontWeight.w900, c: on ? th.acc : p.fg, feat: F.tab),
+                  style: F.s(34, w: FontWeight.w900, c: on ? th.acc : (shut ? p.soft : p.fg), feat: F.tab),
                 ),
-                FittedBox(
+                if (shut) Icon2(I.lock, size: 18, color: p.soft, width: 2.2) else FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     on ? t.mkPickNow : ' ',

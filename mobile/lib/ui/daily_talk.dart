@@ -25,6 +25,7 @@ import 'calm_kit.dart';
 import 'glass.dart';
 import 'icons.dart';
 import 'kit.dart';
+import 'level_lock.dart';
 import 'live.dart' show dropLive, syncLive;
 import 'theme.dart';
 import 'word_ui.dart';
@@ -43,7 +44,7 @@ class DailyTalkScreen extends StatefulWidget {
 class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver {
   DailyBank? _bank = app.dailyTalk;
   late bool _loading = _bank == null;
-  late int _lv = app.level.clamp(1, 6);
+  late int _lv = app.trainLevel.clamp(1, 6);
   DailyScenario? _active;
   DailySession? _session;
   TalkNlu? _nlu;
@@ -519,9 +520,12 @@ class _DailyTalkState extends State<DailyTalkScreen> with WidgetsBindingObserver
             wide: true,
             height: 48,
             items: [for (var lv = 1; lv <= 6; lv++) '$lv'],
+            locked: {for (final l in app.closedLevels) l - 1},
+            say: [for (var lv = 1; lv <= 6; lv++) levelSay(lv)],
             selected: _lv - 1,
             label: 'HSK',
             onSelect: (i) {
+              if (!app.levelOpen(i + 1)) return openLevelLock(context, i + 1);
               Hx.tick();
               setState(() => _lv = i + 1);
             },

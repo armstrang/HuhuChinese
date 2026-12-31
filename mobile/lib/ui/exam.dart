@@ -163,7 +163,7 @@ String? _lastScore(int L) {
 }
 
 /// the simulation level the Tests page shows: the one chosen last, else the word list's
-int get _simL => (app.simLv > 0 ? app.simLv : app.level).clamp(1, 6);
+int get _simL => (app.simLv > 0 && app.levelOpen(app.simLv) ? app.simLv : app.trainLevel).clamp(1, 6);
 
 /// papers left half-way: a tap goes on with them
 class _HalfPapers extends StatelessWidget {
@@ -594,7 +594,7 @@ class _ProgressCardState extends State<ProgressCard> {
     final wk = tr.length > 1 ? tr.last - tr[tr.length - 2] : 0;
     final mocks = [
       for (final m in lm.mocks)
-        if (m.length > 3 && m[1] == app.level.clamp(1, 6)) m,
+        if (m.length > 3 && m[1] == app.trainLevel.clamp(1, 6)) m,
     ];
     final mk = [
       for (final m in mocks.length > 8 ? mocks.sublist(mocks.length - 8) : mocks)

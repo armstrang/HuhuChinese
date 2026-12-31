@@ -21,8 +21,8 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 
 ### New to Mandarin
 - The start is short: your language and whether you are new. If you are, Huhu lets you hear the four tones and the neutral one. There is nothing to answer or memorise, and you can skip it. Then you are on Home, and where you begin is up to you.
-- If you have studied before, the placement test opens the level that fits you, or you get your old progress back. The levels above yours stay locked until you are ready.
-- Want to meet the sounds first? Stage 0 on the Chapter Map has six small introductions: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They have no quiz and need no microphone, and you can open them in any order.
+- If you have studied before, the placement test opens the level that fits you, or you get your old progress back. The levels above yours stay locked: you can look at their words, patterns and chapters, and practise them once you finish the level before or pass the test.
+- Want to meet the sounds first? Stage 0 on the Chapter Map has six small introductions: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They have no quiz and need no microphone, and each one opens the next.
 
 ### Voices and downloads
 - Every word now has a recording: most are read by people, the newer ones by a generated voice. So do the grammar book's examples, the readings, the conversations and the simulations. All of it, with the story pictures, comes with the app and works without internet, and you no longer need to install a Mandarin voice on your phone.
@@ -39,7 +39,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Speak line by line and get a score from 1 to 100. After three tries you can move on, and without a working microphone you can go on without a score.
 - In HSK 1–2 and BCT chapters every Chinese word has its pinyin: in the questions and their answers, the examples, the grammar and the results. Lessons ask only for words you have been shown. At HSK 1–2 you answer with word tiles, no Chinese keyboard needed, and another correct order counts as right.
 - 120 new HSK 1–3 conversations to shadow, with recorded voices, and new recordings of the chapter dialogues.
-- The Chapter Map is a landscape with a building for every chapter. A short test of what a chapter teaches lets you skip it. The change-level test can be taken again every 14 days and never lowers your level.
+- The Chapter Map is a landscape with a building for every chapter. Chapters open one after another; a short test of what the open one teaches lets you skip it. The change-level test can be taken again every 14 days and never lowers your level.
 - The 好 seal can be earned: returning to a chapter asks everything the seal needs, and a return with everything right always gives it.
 - Lessons follow the HSK 2025 syllabus. Chapters and BCT modules you already finished stay finished.
 

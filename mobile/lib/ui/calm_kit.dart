@@ -1679,6 +1679,26 @@ class LaoshiAdvice extends StatelessWidget {
   }
 }
 
+/// a level's number in a row of levels, with a tick (finished) or a lock (above the learner's own) beside it
+class LevelMark extends StatelessWidget {
+  final String text;
+  final bool on;
+  final Color ink;
+  final Ic? mark;
+  const LevelMark(this.text, {super.key, required this.on, required this.ink, this.mark});
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(text, maxLines: 1, style: F.s(16, w: on ? FontWeight.w800 : FontWeight.w600, c: ink)),
+        if (mark != null) ...[const SizedBox(width: 2), Icon2(mark!, size: 12, color: ink, width: mark == I.lock ? 2.4 : 3.2)],
+      ],
+    ),
+  );
+}
+
 /// the levels of a book in one row on the sky, one tap each (the grammar book, the word list)
 class LevelRow extends StatelessWidget {
   final String lead;
@@ -1687,7 +1707,10 @@ class LevelRow extends StatelessWidget {
   final List<(int, String, String)> items;
   final int at;
   final void Function(int l) onPick;
-  const LevelRow({super.key, required this.lead, required this.items, required this.at, required this.onPick});
+
+  /// levels that can be looked at but not practised yet: a small lock beside the number
+  final Set<int> locked;
+  const LevelRow({super.key, required this.lead, required this.items, required this.at, required this.onPick, this.locked = const {}});
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
@@ -1716,11 +1739,7 @@ class LevelRow extends StatelessWidget {
                           height: 48,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(color: l == at ? p.pick : null, borderRadius: BorderRadius.circular(999)),
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            style: F.s(16, w: l == at ? FontWeight.w800 : FontWeight.w600, c: l == at ? p.onPick : pk.fg),
-                          ),
+                          child: LevelMark(name, on: l == at, ink: l == at ? p.onPick : pk.fg, mark: locked.contains(l) ? I.lock : null),
                         ),
                       ),
                     ),

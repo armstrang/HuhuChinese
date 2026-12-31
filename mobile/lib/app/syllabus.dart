@@ -33,7 +33,6 @@ enum ChapterState {
   credited, // Passed via Placement / Realm Breakthrough (unlocked for review anytime)
   done,     // All 3 core pillars mastered (or passed Chapter Test-Out)
   active,   // Current chapter on the strict-lock path
-  testOut,  // First locked chapter right after active (shows cracked 破 Test-Out stone)
   locked,   // Future strictly locked chapter
 }
 
@@ -684,7 +683,6 @@ class SyllabusEngine {
     // Apply Strict Lock sequentially within the level
     final out = <ChapterProgress>[];
     var foundActive = false;
-    var foundTestOut = false;
 
     for (final r in raw) {
       ChapterState st;
@@ -697,9 +695,6 @@ class SyllabusEngine {
       } else if (!foundActive) {
         st = ChapterState.active;
         foundActive = true;
-      } else if (!foundTestOut) {
-        st = ChapterState.testOut;
-        foundTestOut = true;
       } else {
         st = ChapterState.locked;
       }
@@ -1151,7 +1146,6 @@ class SyllabusEngine {
 
     final out = <BctModuleProgress>[];
     var foundActive = false;
-    var foundTestOut = false;
 
     for (final mod in mods) {
       // like an HSK chapter: 70 % of the module's core words strong (level ≥ 7), every practisable grammar point
@@ -1181,9 +1175,6 @@ class SyllabusEngine {
       } else if (!foundActive) {
         st = ChapterState.active;
         foundActive = true;
-      } else if (!foundTestOut) {
-        st = ChapterState.testOut;
-        foundTestOut = true;
       } else {
         st = ChapterState.locked;
       }

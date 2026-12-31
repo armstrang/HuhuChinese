@@ -53,13 +53,17 @@ class MapCopy {
     'เปิดเมื่อจบ "$before"',
     'Mở khi xong "$before".',
   );
+  String get toOpenStep => _t('Ke pengantar yang terbuka', 'Go to the open one', 'ไปบทนำที่เปิดอยู่', 'Đến phần đang mở');
   String get toOpen => _t('Ke bab yang terbuka', 'Go to the open chapter', 'ไปบทที่เปิดอยู่', 'Đến bài đang mở');
   String levelLocked(int lv) => _t(
-    'HSK $lv terbuka setelah kamu naik level. Kalau sudah bisa, langsung ambil tesnya.',
-    'HSK $lv opens when you move up a level. If you already know it, take the test.',
-    'HSK $lv เปิดเมื่อคุณเลื่อนระดับ ถ้ารู้แล้ว สอบได้เลย',
-    'HSK $lv mở khi bạn lên cấp. Nếu đã biết, hãy làm bài thi luôn.',
+    'HSK $lv terbuka setelah HSK ${lv - 1} selesai. Kalau sudah bisa, langsung ambil tesnya.',
+    'HSK $lv opens after HSK ${lv - 1}. If you already know it, take the test.',
+    'HSK $lv เปิดเมื่อจบ HSK ${lv - 1} ถ้ารู้แล้ว สอบได้เลย',
+    'HSK $lv mở khi bạn xong HSK ${lv - 1}. Nếu đã biết, hãy làm bài thi luôn.',
   );
+  String lockT(int lv) => _t('HSK $lv terkunci', 'HSK $lv is locked', 'HSK $lv ล็อกอยู่', 'HSK $lv đang khóa');
+  String get lockWord => _t('terkunci', 'locked', 'ล็อกอยู่', 'đang khóa');
+  String get lockD => _t('Boleh dilihat, belum bisa dilatih.', 'You can look, not practise yet.', 'ดูได้ แต่ยังฝึกไม่ได้', 'Có thể xem, chưa thể luyện.');
   String jumpWait(int days) => _t('Tes berikutnya $days hari lagi', 'Next test in $days days', 'สอบได้อีกใน $days วัน', 'Thi lại sau $days ngày');
 
   // ---- the change-level test

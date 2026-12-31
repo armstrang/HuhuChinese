@@ -23,6 +23,7 @@ import 'kit.dart' show RoundBtn;
 import 'lesson/common.dart' show LMain, SpringIn;
 import 'lesson/say_line.dart';
 import 'lesson/stage_flow.dart' show TiruMic;
+import 'level_lock.dart';
 import 'live.dart';
 import 'sheet.dart';
 import 'theme.dart';
@@ -58,7 +59,7 @@ class _ShadowingState extends State<ShadowingScreen> {
   final _rnd = math.Random(shadowSeed);
 
   // In HSK mode: _hskLv = 1..6. In BCT mode: _bctBook = 'a' | 'b'.
-  late int _hskLv = (shadowStart ?? app.level).clamp(1, 6);
+  late int _hskLv = (shadowStart ?? app.trainLevel).clamp(1, 6);
   String _bctBook = shadowStartBook ?? 'a';
   List<_ShadowItem> _round = const [];
   int _idx = 0;
@@ -247,7 +248,7 @@ class _ShadowingState extends State<ShadowingScreen> {
             row('BCT A', _bctBook == 'a', () => _pickBct('a')),
             row('BCT B', _bctBook == 'b', () => _pickBct('b')),
           ] else
-            for (var lv = 1; lv <= 6; lv++) row('HSK $lv', _hskLv == lv, () => _pickHskLv(lv)),
+            for (var lv = 1; lv <= 6; lv++) lockRow(context, c, lv, on: _hskLv == lv, pick: () => _pickHskLv(lv)),
         ]),
       ],
     );
