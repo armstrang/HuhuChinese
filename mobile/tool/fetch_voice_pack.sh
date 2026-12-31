@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # CI: put the recorded voices into mobile/android/voice_pack/src/main/assets/voice/ from the releases' assets, each index.json +
 # clips/ (Opus mono, WebM or Ogg):
-#   huhu-voices-v4.zip   every recording in one file (Josh, 28 Dec 2026; six packs before): chapter and BCT dialogues <talkId>-<turn>-…, Latihan
+#   huhu-voices-v5.zip   every recording in one file (Josh, 28 Dec 2026; six packs before): chapter and BCT dialogues <talkId>-<turn>-…, Latihan
 #     bicara sh<level>-<nn>-<line>, simulations x-<hash>, HSKK, BCT and sentences k-<hash>, words w-<hash>, syllables s-<syllable>.
 #     Made by mobile/tool/make_fix_voice.py.
 # They go into one folder, so the APK carries them in its assets
@@ -13,7 +13,7 @@
 # Needs GH_TOKEN and GITHUB_REPOSITORY (set by Actions); VOICE_LOCAL=<dir> reads the zips from a folder instead.
 set -u
 PACKS=(
-  "huhu-voices-v4.zip ed8eb4307b43a8fcb533d1e67362994cb3023b5dc017a6cec1daaa63f2e4e322 Voices"
+  "huhu-voices-v5.zip 18797cafc97e8229a0e7cb3c17940c1eaaad451b3c20ddb6c36d5e56327a2f56 Voices"
 )
 DEST=mobile/android/voice_pack/src/main/assets/voice
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/stdout}

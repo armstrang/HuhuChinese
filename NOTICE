@@ -5,7 +5,7 @@ This product includes third-party software and data. Full licence texts are in
 mobile/assets/legal/licenses.txt, which the app shows under About → Licences.
 
 Words read by people
-  Most word and syllable recordings (in huhu-voices-v4.zip) are from Audio-CMN
+  Most word and syllable recordings (in huhu-voices-v5.zip) are from Audio-CMN
   https://github.com/hugolpz/audio-cmn, 2015, Chen Wang, Yue Tan, Nicolas Vion,
   Hugo Pierre Lopez, licensed under CC BY-SA 4.0
   (https://creativecommons.org/licenses/by-sa/4.0/); cut, levelled, 39 words
@@ -19,15 +19,6 @@ Dialogue, speaking practice and simulation voices
     https://github.com/QwenLM/Qwen3-TTS
     Licensed under the Apache License, Version 2.0. The model itself is not
     distributed; only the generated audio clips are.
-  - Kokoro-82M v1.1-zh by hexgrad
-    https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
-    Licensed under the Apache License, Version 2.0.
-    Its Mandarin training data was provided by LongMaoData.
-    Only its Mandarin speakers are used. The model itself is not distributed;
-    only the generated audio clips are.
-  - sherpa-onnx (k2-fsa), model package kokoro-multi-lang-v1_1
-    https://github.com/k2-fsa/sherpa-onnx
-    Licensed under the Apache License, Version 2.0.
 
 Offline speech recognition
   - sherpa-onnx Android runtime, Copyright 2022-2026 Xiaomi Corporation / k2-fsa

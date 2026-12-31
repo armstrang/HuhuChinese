@@ -111,9 +111,9 @@ def jobs(kind):
         rows = fix.tsv(os.path.join(fix.ROOT, 'content/speak/words.tsv'))
         return [{'clip': r['clip'], 'zh': r['zh'], 'who': WORD_SPEAKER, 'read': r['read'], 'code': fix.CODE['wd']}
                 for r in rows if r['src'][0] == 'k' and r['from'] not in '123456']
-    if kind == 'first':  # the phrases of the first lessons, copied into mobile/assets/first; the single syllables there are people's
+    if kind == 'first':  # the phrases of the first lessons, copied into mobile/assets/first; the single syllables there are people's; run with --calm
         import make_first_voice as mf
-        return [{'clip': n, 'zh': t, 'who': 'liuxiaolu', 'read': '', 'code': ('webm', 20, 24), 'level': '1'} for n, (t, tone) in mf.CLIPS.items() if not tone]
+        return [{'clip': n, 'zh': t, 'who': 'Serena', 'read': '', 'code': ('webm', 20, 24), 'level': '1'} for n, (t, tone) in mf.CLIPS.items() if not tone]
     if kind == 'shadow':
         return [{'clip': c, 'zh': t, 'who': SID_SPEAKER[w.split(':')[1]], 'read': '', 'code': fix.CODE['sh'], 'level': c[2]}
                 for c, t, w in fix.sv.load()[0]]
@@ -450,7 +450,7 @@ def main():
     for take in range(args.takes):
         left = [j for j in todo if (r := of(j)) is None or (r['faults'] > 0 and r['tries'] <= take)]
         if args.calm:
-            left = [j for j in todo if (r := of(j)) and r['faults'] == .1]
+            left = [j for j in todo if args.kind == 'first' or (r := of(j)) and r['faults'] == .1]
         left.sort(key=lambda j: len(j['zh']))
         print(f'take {take + 1}: {len(left)} of {len(todo)}', flush=True)
         k = 0

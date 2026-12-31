@@ -665,7 +665,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   cháng), one character's syllable (`s-zhang3`); nothing found = **no speaker button** (`app.canSay`). `ttsOK` / `canSpeak()` = the packs are
   there. Always pass a word's pinyin (`QItem.sayPy`; a tapped character: `LessonLex.readAt`, the word as it is read in its line, else the syllable). **A line that is heard says 你, never the learner's name** (Josh, 28 Dec 2026: a recording cannot know it): no `{ME}` in `msg:` and `new:`; a text that is only read (`nbody:`) and 你's own 我叫{ME} keep it. The examples of the word lists have no sound on purpose: the learner reads them, `Mic`/`PhraseMic`
   stands there instead (never put a `Spk(d.z)` back). Heard sentences come from the grammar book (`App.sayable(level)`: shadowing, HSKK's
-  extra repeats). Lists: `content/speak/words.tsv` (words by people from Audio-CMN, CC BY-SA 4.0, the rest Kokoro) and `say.tsv` (the
+  extra repeats). Lists: `content/speak/words.tsv` (words by people from Audio-CMN, CC BY-SA 4.0, the rest Qwen3-TTS) and `say.tsv` (the
   grammar sentences of `App.sayable`, lesson messages, 你's answers, parts of a dictation), both from `tool/make_say_voice.py`; `say_voice_test` holds them
   against the content, so a new sentence that is heard needs `--list` and a new pack. Tests: `Native.I.ttsTest = 'ready'` = a phone with
   every pack (`VoicePack.testHas`, flutter_test_config.dart). Settings keeps only the speed (`ttsRate`; ui keys `tv`, `tm` are read no more).
@@ -1000,7 +1000,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   sizes since v2.0.6 have not been measured (the v2.0.7 notes estimate the sideload APK about 30 MB smaller; record real sizes from the CI summary `apk_size` and Play Console when known). `flutter.yml` keeps the APK out of `ci-out/<branch>` (GitHub 100 MB
   git file limit) and publishes it as a GitHub Release asset (`XueCiMandarin-alpha.apk`) on `main`.
 - **Chapter dialogue voices (v2.0.6 "Bab Hidup", `mobile/tool/make_voice.py`, `VoicePack.kt`, `lib/app/voice_pack.dart`):**
-  Kokoro v1.1-zh clips ("versi 2", Josh 11 Dec 2026) for every line of the HSK 1–6 chapter dialogues (`h1-01`…`h6-40`
+  Recorded clips (Qwen3-TTS; no Kokoro clip is left anywhere, Josh, 31 Dec 2026) for every line of the HSK 1–6 chapter dialogues (`h1-01`…`h6-40`
   in `content/speak/daily_talk.json`) and, since voice-pack-v8, the BCT modules' (`ba-`/`bb-`; who speaks = `bctTalkWho`, held against voices.tsv by `voice_pack_test`): `<talkId>-<turn>-zh[-<variant>].webm` for the other
   person's lines and `<talkId>-<turn>-re<k>.webm` for their answer to the learner's k-th role-play pick (`pick` lines);
   你's own lines (`ex`) have theirs in say-pack (or the learner's own recording); turn 4 = the
@@ -1009,7 +1009,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   check it): a friend, classmate, flatmate or the manager is that cast member; a stranger (doctor, clerk, landlord…)
   is an unnamed role `role:<hanzi>:<m|f>` with a voice outside the cast (`make_voice.py ROLE_VOICES`), shown by its
   hanzi and no picture (`castLabel`/`roleName`, lesson.json `talks`, `Lesson.talkWhoFor`). Clips are **not in git**: made with `make_voice.py --gen` (sherpa-onnx, read back by the zipformer, see
-  its docstring). **All voices are one file, `huhu-voices-v4.zip`** (Josh, 28 Dec 2026: few files; six packs before), which he uploads to the
+  its docstring). **All voices are one file, `huhu-voices-v5.zip`** (Josh, 28 Dec 2026: few files; six packs before), which he uploads to the
   pre-release `voice-packs` (a cloud session cannot upload a zip). To record what changed: `tool/make_fix_voice.py` `--list`, `--gen`, `--zip`
   (steps: `HANDOVER.md` section 5; a reading put right in `voice_reading.py` counts as a change). The Latihan bicara lines
   (`make_shadow_voice.py`, named by the line's `clip` in `content/shadow/shadow.json`, `<talk>-<nn>`), and the
@@ -1028,7 +1028,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `voice_pack` (Play installs it with the app in one download; the AssetManager reads it like the app's own assets), so the base module stays
   small, since Play limits that one more than the whole. Not yet tried from Play: check it in an internal test,
   build-apk.yml stops when the bundle has no `voice_pack` (`noCompress` webm, MediaPlayer by fd, a copy when that fails; 25,599 clips,
-  116 MB in all: 95 made with Qwen3-TTS, 21 by people). Only the speech model is still a Play download. There is no
+  116 MB in all: 96 made with Qwen3-TTS, 21 by people). Only the speech model is still a Play download. There is no
   size to stay under (Josh, 28 Dec 2026: no 200 MB rule; Google's own limit for an app from a bundle is 4 GB compressed): add what helps learning,
   and say what it weighs. Clips are named by place, not words: when dialogues change before a new
   pack, `tool/make_voice_stale.py --base <commit> --pack <zip>` lists the clips to skip (used for v6, retired with v7:

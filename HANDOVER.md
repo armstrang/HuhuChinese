@@ -16,7 +16,7 @@ disagree, check the code.
 
 | | |
 |---|---|
-| Version | `mobile/pubspec.yaml` **`2.1.0+2000`** (unreleased; contains six-stage lessons, Content 3.0, the flat design, recorded voices for everything that is heard: `huhu-voices-v4.zip`) |
+| Version | `mobile/pubspec.yaml` **`2.1.0+2000`** (unreleased; contains six-stage lessons, Content 3.0, the flat design, recorded voices for everything that is heard: `huhu-voices-v5.zip`) |
 | Latest release | **v2.0.9** (18 Dec 2026; v2.0.8 on 17 Dec) |
 | Progress schema | `xc_schema` = **4** (`mobile/lib/data/store.dart`, migration step `word_moves.dart`) |
 | Latest CI on `main` | `Flutter` run **226** (28 Dec, `2fb5da6f`, checks only): assets, analyze (0 issues), all test shards, goldens, Android compile and the Kotlin tests **success**, ~15 min |
@@ -131,8 +131,8 @@ Commit conventions:
 
 ## 5. Voice pack & offline ASR
 
-- **Not in git, one file: `huhu-voices-v4.zip`** on the GitHub pre-release **`voice-packs`** (Josh, 28 Dec 2026: one zip, not many). Every recording
-  of the app: 25,599 clips, 116,458,942 bytes, SHA-256 `ed8eb4307b43a8fcb533d1e67362994cb3023b5dc017a6cec1daaa63f2e4e322`,
+- **Not in git, one file: `huhu-voices-v5.zip`** on the GitHub pre-release **`voice-packs`** (Josh, 28 Dec 2026: one zip, not many). Every recording
+  of the app: 25,599 clips, 116,479,261 bytes, SHA-256 `18797cafc97e8229a0e7cb3c17940c1eaaad451b3c20ddb6c36d5e56327a2f56`,
   true at the commit that put it into `PACKS` (31 Dec 2026). `mobile/tool/fetch_voice_pack.sh` finds it **by its file name on any release** and checks its SHA-256.
   Inside: chapter and BCT dialogues, Latihan bicara and the simulations (WebM, 16 kbps); HSKK, BCT speaking and words (Ogg, 16 kbps); grammar
   examples for shadowing, lesson messages, 你's answers, dictation parts (Ogg, 12 kbps).
@@ -140,20 +140,23 @@ Commit conventions:
   were recorded again: every recorded sentence was held against the app's pinyin, about 220 said a word wrong (得 *de* for *děi*, 项目的 *dì*, 队长
   *cháng*, 还你 *hái*…), and 佣金, 月供, 模板 had no clip. Commits before this one need the six: Josh may delete them once `main` uses the one file and no
   older commit is to be built. Release `v2.0.7` keeps the zips of older builds. Keep `voice-packs` a **pre-release**, or it shows as the latest version in place of the APK.
-- Words: people from Audio-CMN (CC BY-SA 4.0, `CREDITS.txt` in the zip), else Kokoro. A second recognizer (SenseVoice) heard every Kokoro word: 252 unclear
+- Words: people from Audio-CMN (CC BY-SA 4.0, `CREDITS.txt` in the zip), else a made voice. A second recognizer (SenseVoice) heard every Kokoro word: 252 unclear
   ones were taken again at other speeds or with voice 64, and 39 are put together from people's syllables (`SPLICE` in `make_say_voice.py`, `p:` in words.tsv).
 - **The phone's own voice is gone** (Josh, 28 Dec 2026): a line without a clip is silent and has no speaker. The one voice file is
   uploaded and checked, so a build from `main` has every sound.
-- **Made voices are Qwen3-TTS (Josh, 30–31 Dec 2026)**: `mobile/tool/make_qwen_voice.py` (read its docstring) made 16,650 clips anew, never a person's; `shadow`,
-  `speak`, `say` and `rest-word` were recorded on Josh's Colab. 34 words and 3 sentences it does not say clearly keep the older voice (唛头 索引 纯朴 滞后…, 16G…32G). About 170
+- **Made voices are Qwen3-TTS (Josh, 30–31 Dec 2026)**: `mobile/tool/make_qwen_voice.py` (read its docstring) made 16,687 clips anew, never a person's; `shadow`,
+  `speak`, `say` and `rest-word` were recorded on Josh's Colab. **No Kokoro clip is left** (Josh: rather a wrong Qwen clip, put right later): 25,599 = 16,687 made + 8,912
+  by people. Words Serena slips on were said by another Qwen voice or from a spelling that sounds the same (麦头 for 唛头). **To put right one day** (one recogniser of two
+  was not sure): 地 了 啦 音节 呼救 围标 赚头 轻型 堆砌 边远 俯首 三宝垄 销项税, and the line with 16G and 32G. The ten phrases of the first lessons (`mobile/assets/first`) are Serena's,
+  asked to speak slowly. About 170
   lines are a little quick: Josh is fine with that. The cast's voices are `content/story/cast/<who>.flac`: Josh approved them, **never make them again** (each new
   design is another person). Checked by two recognisers, not all by ear. `--calm` = lines that were clear but too fast (`BREATH`, Josh: sounds natural).
-  A line that changes from now on is recorded with this tool, not Kokoro. The parts (`qwen-*.zip`) and every older zip on `voice-packs` may go once `main` uses v4 and no older commit is to be built.
+  A line that changes from now on is recorded with this tool, not Kokoro. The parts (`qwen-*.zip`) and every older zip on `voice-packs` may go once `main` uses v5 and no older commit is to be built.
 - **When a spoken line changes:**
   1. Bring the lists up to date: `make_assets.py`, then `make_mock_voice.py --list`, `make_speak_voice.py --list`, `make_say_voice.py say|word --list` (the
      `*_voice_test` files fail until then). There a clip's name is a hash of its words, so the new line is silent until recorded. The dialogues and
      Latihan bicara (`ch`, `sh`) are named by **place**: the old recording **would play under the new words**, so record in the same change.
-  2. Download the zip, then `make_fix_voice.py --list --base <the commit above>`, `--gen`, `--zip huhu-voices-v5.zip --onto huhu-voices-v4.zip` (its docstring;
+  2. Download the zip, then `make_fix_voice.py --list --base <the commit above>`, `--gen`, `--zip huhu-voices-v6.zip --onto huhu-voices-v5.zip` (its docstring;
      models: docstring of `make_voice.py`). It records only what changed and leaves out what no page plays any more.
   3. Name and SHA-256 into `PACKS` of `fetch_voice_pack.sh`, the new commit and numbers here, and give Josh the zip.
 - **Uploading is Josh's step**: the GitHub proxy of a cloud session takes JSON only and refuses a zip (HTTP 415). Give him the file and the link
