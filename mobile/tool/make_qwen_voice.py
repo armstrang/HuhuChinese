@@ -41,6 +41,61 @@ SID_SPEAKER = {'14': 'Serena', '30': 'Vivian', '50': 'orang-f1', '64': 'Uncle_Fu
 # questions of the simulations Vivian does not say clearly (女的 is heard as 你的)
 SAID_BY = dict.fromkeys(['女的心情怎么样？', '女的妹妹在哪儿工作？', '女的觉得合同哪里有问题？', '女的去上海做什么？', '女的为什么搬到郊区？',
                          '专家建议每天至少笑多长时间？', '根据这段话，拖延常常和什么有关？'], 'orang-m2')
+# short lines our own voices hurry through: with --calm the model reads them with a breath where a teacher takes one
+BREATH = {b.replace('，', ''): b for b in [
+    '我明天上午，去学校学习汉语，你也去吗？',
+    '你现在，是学生吗？',
+    '你喜欢，现在的学校吗？',
+    '你星期天，和家人做什么？',
+    '下午，会不会下雨？',
+    '明天上午，你要去哪儿？天气，有点儿冷。',
+    '你周末一般，什么时候方便联系？',
+    '那我们明天上午，一起喝咖啡，好吗？',
+    '我们的汉语课，是几点开始？',
+    '我们的口语课，是几点开始？',
+    '你妈妈，是做什么工作的？',
+    '你的家人，都住在这个城市吗？',
+    '你平时，多长时间，给家里打一次电话？',
+    '你今年，多大了？',
+    '你的生日，是几月几号？',
+    '周末快到了！你平时，有什么爱好？',
+    '这周六，你有什么打算？',
+    '周日下午，要不要一起去打羽毛球？',
+    '我的球拍坏了，你能，多带一个吗？',
+    '那我星期六，几点到比较合适？',
+    '那东西，放在哪儿比较好？',
+    '你怎么，去学校？',
+    '这个椅子，很漂亮。',
+    '你明天，去哪儿？',
+    '我们下午三点，在学校见。',
+    '明天，天气怎么样？',
+    '你看见，我的手机了吗？',
+    '妈妈，正在做饭。',
+    '我在看，明天的天气。',
+    '我们去超市，买点儿东西吧。',
+    '你会说，汉语吗？',
+    '我们坐火车，去上海。',
+    '你喜欢，下雪吗？',
+    '你哥哥的病，好了吗？',
+    '你周末，一般做什么？',
+    '你暑假，有什么打算？',
+    '你打算，一个人去吗？',
+    '要不要，我们也去买一点儿？',
+    '这台洗衣机，用起来怎么样？',
+    '你觉得，这次面试的结果怎么样？',
+    '你的车，怎么了？',
+    '你今天，怎么这么早就来公司了？',
+    '你今天，怎么没开车？',
+    '最近，怎么没看见你跑步？',
+    '这份工作，最大的挑战是什么？',
+    '二手书店的经营情况，怎么样？',
+    '这是，我们新的工厂。',
+    '我们的样品，已经寄出去了。',
+    '今年公司的销售情况，怎么样？',
+    '你看了，这次员工满意度调查的结果吗？',
+    '最不满意的，是什么？',
+    '你的电脑，怎么了？',
+]}
 CAST_DIR = os.path.join(fix.ROOT, 'content', 'story', 'cast')
 FRAMES = 12.5  # audio frames a second
 ROOM = 480      # characters spoken at once, the longest line times the lines: what 16 GB hold
@@ -272,6 +327,7 @@ def main():
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--pace', action='store_true')
     ap.add_argument('--again', default='', help='make the lines anew whose text has this pattern in it')
+    ap.add_argument('--calm', action='store_true', help='only what is clear but too fast: the model is asked to speak slowly, or to take a breath')
     ap.add_argument('--listen', action='store_true', help='only judge again what was not right')
     args = ap.parse_args()
     if args.zip:
@@ -368,11 +424,13 @@ def main():
         return out, sr
 
     def spoken_at_once(part, longest):
-        text = [written(j['zh']) for j in part]
+        text = [written(BREATH.get(j['zh'].replace('，', ''), j['zh']) if args.calm else j['zh']) for j in part]
         text = [t if t[-1] in '。！？' else t + '。' for t in text]
         kw = dict(text=text, language=['Chinese'] * len(part), max_new_tokens=int(FRAMES * (2 + (.45 if 'word' in args.kind else .29) * longest)))
         if part[0]['who'] in refs:
             return model.generate_voice_clone(voice_clone_prompt=[prompts[j['who']] for j in part], **kw)
+        if args.calm:
+            kw['instruct'] = ['用平静的语气，慢慢地、清楚地说。'] * len(part)
         return model.generate_custom_voice(speaker=[j['who'] for j in part], **kw)
 
     def used():
@@ -388,6 +446,8 @@ def main():
     room, fresh = args.room, 0
     for take in range(args.takes):
         left = [j for j in todo if (r := of(j)) is None or (r['faults'] > 0 and r['tries'] <= take)]
+        if args.calm:
+            left = [j for j in todo if (r := of(j)) and r['faults'] == .1]
         left.sort(key=lambda j: len(j['zh']))
         print(f'take {take + 1}: {len(left)} of {len(todo)}', flush=True)
         k = 0
@@ -396,7 +456,7 @@ def main():
             while n > 1 and (cut := [len(t) for j in left[k:k + n] for t in pieces(j['zh'])]) and len(cut) * max(cut) > room:
                 n -= 1
             part, t = left[k:k + n], time.time()
-            torch.manual_seed(1000 * take + k + (500 if args.pace else 0))
+            torch.manual_seed(1000 * take + k + (500 if args.pace else 250 if args.calm else 0))
             try:
                 wavs, sr = voiced(part)
             except torch.cuda.OutOfMemoryError:
@@ -414,7 +474,7 @@ def main():
                 f, heard = judged(ears, j, path + '.new')
                 f, old = round(f + pace(x, sr, j), 3), of(j)
                 tries = (old['tries'] if old else 0) + 1
-                if old and old['faults'] <= f:
+                if old and (old['faults'], -old['ms'] if f == .1 else 0) <= (f, -round(length(x, sr) / slow) if f == .1 else 0):
                     old['tries'] = tries
                     os.remove(path + '.new')
                     continue
