@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
+import '../app/first_steps.dart';
 import '../app/laoshi.dart';
 import '../app/laoshi_coach.dart';
 import '../app/laoshi_coach_i18n.dart';

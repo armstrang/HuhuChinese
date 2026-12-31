@@ -1,4 +1,4 @@
-/// The first goal, asked once when the first lesson has been a success: minutes a day, and a reminder if they want one.
+/// The first goal, asked once at the start, after "never studied": minutes a day, and a reminder if they want one.
 library;
 
 import 'package:flutter/material.dart';
@@ -13,10 +13,6 @@ import 'kit.dart' show Paper;
 import 'sky.dart' show PaintedSky;
 import 'theme.dart';
 
-Future<void> openFirstGoal(BuildContext context) => Navigator.of(context).push(
-  MaterialPageRoute<void>(settings: const RouteSettings(name: 'first_goal'), builder: (_) => const FirstGoalPage()),
-);
-
 class FirstGoalPage extends StatefulWidget {
   const FirstGoalPage({super.key});
   @override
@@ -26,12 +22,6 @@ class FirstGoalPage extends StatefulWidget {
 class _FirstGoalPageState extends State<FirstGoalPage> {
   int n = 10;
   bool remind = false;
-
-  @override
-  void initState() {
-    super.initState();
-    FirstSteps.goalAsked();
-  }
 
   bool _saving = false;
 

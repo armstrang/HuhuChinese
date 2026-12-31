@@ -758,7 +758,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
           items: [
             (
               han: end != null ? '劫' : '课',
-              title: end?.title ?? (snap.inStage0 ? d.startZeroT : '${snap.chapterTag} · ${snap.chapterTitle}'),
+              title: end?.title ?? '${snap.chapterTag} · ${snap.chapterTitle}',
               sub: end?.line ?? d.firstLesson,
               onTap: end?.go ?? () => launchSyllabusNextStep(context),
             ),

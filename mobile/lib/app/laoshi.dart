@@ -14,7 +14,6 @@ import '../engine/learn.dart';
 import 'app.dart';
 import 'bct_engine.dart';
 import 'bct_rank.dart';
-import 'first_steps.dart';
 import 'laoshi_counsel.dart';
 import 'laoshi_i18n.dart';
 import 'stats_analytics.dart';
@@ -684,17 +683,15 @@ class LaoshiEngine {
     CounselPact? activePact,
     ActivePathSnapshot? activePath,
   }) {
-    final activeCh = activePath != null && !activePath.inStage0 ? activePath.hskChapter : null;
+    final activeCh = activePath?.hskChapter;
     final chTag = activePath?.chapterTag ?? '';
     final chTitle = activePath?.chapterTitle ?? '';
     final chNext = activeCh != null ? activePath!.nextKind : null;
 
     if (newbie) {
       // the lesson Home opens; the placement test (60 questions, for who has studied before) is the smaller button
-      final at = SyllabusEngine.stage0Flags(a).indexWhere((x) => !x);
-      final (name, can) = activePath != null && !activePath.inStage0 ? (chTitle, chTag) : a.first.lesson(at < 0 ? 0 : at);
       return [
-        LaoshiStep(id: 'hsk_path', title: name, detail: can, minutes: 2, done: false, action: LaoshiAction.path),
+        LaoshiStep(id: 'hsk_path', title: chTitle, detail: chTag, minutes: 2, done: false, action: LaoshiAction.path),
         LaoshiStep(
           id: 'hsk_first5',
           title: copy.stepFirstCardsTitle,

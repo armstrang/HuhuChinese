@@ -5,9 +5,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
+import 'package:xueci/app/first_steps.dart';
 import 'package:xueci/app/chapter_test.dart';
 import 'package:xueci/app/distinct.dart';
-import 'package:xueci/app/first_steps.dart';
 import 'package:xueci/app/lesson.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
@@ -280,14 +280,17 @@ void main() {
     testWidgets('stage 0 $name', (t) async {
       await boot(t, ui: ui, lang: lang, fresh: true);
       final copy = SyllabusCopy(app.lang);
+      // a new learner's map opens at HSK 1; Stage 0 is a tap away
       await open(t, size, scale, () => app.go('syllabus'));
+      expect(find.bySemanticsLabel(copy.scrollLabel('HSK 1')), findsOneWidget);
+      await t.tap(find.text('0').hitTestable().first);
+      await steps(t, 30);
       await snap(t, 'stage0-map-$name');
       await tapText(t, copy.openLesson);
       await steps(t, 20);
       // (its pages are played one by one in first_steps_test)
       final p = t.state<FirstLessonPageState>(find.byType(FirstLessonPage));
       expect(SyllabusEngine.stage0Flags(app), everyElement(isFalse));
-      FirstSteps.goalAsked();
       for (var i = 0; i < SyllabusEngine.stage0Total; i++) {
         expect(p.at, i);
         p.jump(i, p.pages.length - 1);
@@ -322,7 +325,6 @@ void main() {
 
   testWidgets('no realm yet: the end of HSK 1 leads to the placement test', (t) async {
     await boot(t, fresh: true);
-    SyllabusEngine.skipStage0(app);
     skipAll(1);
     await open(t, _phone, 1, () => app.go('home'));
     expect(find.text(app.mapc.allDone(1)), findsOneWidget);

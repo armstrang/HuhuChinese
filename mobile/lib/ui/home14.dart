@@ -91,9 +91,9 @@ class _Home14State extends State<Home14> {
     final snap = SyllabusEngine.activeSnapshot(app);
     final part = app.dayPart();
     final rest = !app.isNewbie() && app.memo('plan', () => app.lm.plan()).rest;
-    final greeting = app.isNewbie() && snap.inStage0 ? app.flat.welcome : rest ? app.flat.rest : '${L10.text(t.greetP[part])}!';
-    final no = snap.inStage0 ? snap.stage0Done + 1 : snap.levelDone ? snap.chaptersTotal : _chapterNo(snap);
-    final of = snap.inStage0 ? SyllabusEngine.stage0Total : snap.chaptersTotal;
+    final greeting = FirstSteps.fresh ? app.flat.welcome : rest ? app.flat.rest : '${L10.text(t.greetP[part])}!';
+    final no = snap.levelDone ? snap.chaptersTotal : _chapterNo(snap);
+    final of = snap.chaptersTotal;
     final ground = _Ground(short: short);
     final sheet = [
       Rise(3, child: _WordsCard(short: short)),
@@ -429,21 +429,19 @@ class _Ground extends StatelessWidget {
 
     // a new learner: one clear way in, the test as a quiet line (someone who told the welcome their level goes on to
     // that level's chapter, like anybody else)
-    if (app.isNewbie() && snap.inStage0) {
+    if (FirstSteps.fresh) {
       final d = app.dna;
-      final at = SyllabusEngine.stage0Flags(app).indexWhere((x) => !x);
-      final (name, can) = app.first.lesson(at < 0 ? 0 : at);
       return HomeGround(
         short: short,
-        meta: f.lessonOf((at < 0 ? 0 : at) + 1, SyllabusEngine.stage0Total),
+        meta: f.chapterOf(_Home14State._chapterNo(snap), snap.chaptersTotal),
         aside: f.studied,
         asideLabel: '${d.studiedT} ${d.studiedD}',
         onAside: () => app.go('placement'),
-        title: name,
-        line: can,
-        segs: SyllabusEngine.stage0Total,
-        done: snap.stage0Done,
-        cta: snap.stage0Done == 0 ? d.startZero : t.next,
+        title: snap.chapterTitle,
+        line: d.stepOf(1, LessonMarks.stages),
+        segs: LessonMarks.stages,
+        done: 0,
+        cta: d.startZero,
         onGo: go,
       );
     }
@@ -480,7 +478,6 @@ class _Ground extends StatelessWidget {
     // every chapter of the level finished: how far the next level is, and what to do about it
     final end = !snap.isBct && snap.levelDone ? levelEnd() : null;
     final ctaLabel = end != null ? end.cta : lessonCh != null ? lessonCta(app, lessonCh.id).$1 : switch (snap.nextKind) {
-      NextPillarKind.stage0 => copy.ctaStage0(snap.stage0Done + 1),
       NextPillarKind.words => copy.ctaWords(snap.chapterTag, P.newToday, P.revToday),
       NextPillarKind.grammar => copy.ctaGrammar(snap.chapterTag),
       NextPillarKind.mission => copy.ctaMission(snap.chapterTag),
@@ -490,9 +487,7 @@ class _Ground extends StatelessWidget {
     final resting = P.rest && wordsOnly, over = !todo && wordsOnly && !P.rest;
     return HomeGround(
       short: short,
-      meta: snap.inStage0
-          ? f.lessonOf(math.min(snap.stage0Done + 1, SyllabusEngine.stage0Total), SyllabusEngine.stage0Total)
-          : end != null
+      meta: end != null
           ? (snap.level < app.lm.baseLevel() ? 'HSK ${app.lm.baseLevel()}' : snap.levelTag)
           : f.chapterOf(_Home14State._chapterNo(snap), snap.chaptersTotal),
       aside: gs,
@@ -509,9 +504,7 @@ class _Ground extends StatelessWidget {
           ? t.doneSub(app.memo('dueTomorrow', dueTomorrow))
           : lessonCh != null
           ? app.dna.stepOf(math.min(segsDone + 1, segs), segs)
-          : (snap.inStage0
-                ? copy.stage0Meta(snap.stage0Done, SyllabusEngine.stage0Total)
-                : copy.chapterMeta(snap.pillarsDone, wordsOnly ? _minutes(P) : 0)),
+          : copy.chapterMeta(snap.pillarsDone, wordsOnly ? _minutes(P) : 0),
       share: end?.share,
       segs: end != null ? 0 : segs,
       done: segsDone,

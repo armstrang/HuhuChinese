@@ -1,5 +1,6 @@
-// A learner's first minutes (Josh, 26 Dec 2026): the welcome's one question, the six small lessons, the first goal, the
-// Home with one button and how it opens. Shots: test/goldens/fs-*
+// A learner's first minutes (Josh, 26 and 31 Dec 2026): the start holds only settings (language, how far, minutes a day),
+// then Home with one button, Chapter 1. Stage 0 stands on the map alone: six introductions without a question. Shots: test/goldens/fs-*
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,14 +9,16 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/first_i18n.dart';
 import 'package:xueci/app/first_steps.dart';
 import 'package:xueci/app/huhu_tour.dart';
+import 'package:xueci/app/lesson/marks.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/syllabus.dart';
+import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/ui/first_goal.dart';
 import 'package:xueci/ui/first_lesson.dart';
 import 'package:xueci/ui/home14.dart';
 import 'package:xueci/ui/home_first.dart';
 import 'package:xueci/ui/shell.dart';
-import 'package:xueci/ui/tone_line.dart';
+import 'package:xueci/ui/syllabus_screen.dart';
 import 'package:xueci/ui/welcome.dart';
 
 import 'dna_test.dart' show close, open, steps;
@@ -55,70 +58,14 @@ Future<void> tapText(WidgetTester t, String s, [int n = 20]) => tap(t, find.text
 
 FirstLessonPageState lesson(WidgetTester t) => t.state<FirstLessonPageState>(find.byType(FirstLessonPage));
 
-/// the finger follows the tone's line from its start
-Future<void> trace(WidgetTester t, int tone) async {
-  final r = t.getRect(find.byType(ToneTrace));
-  Offset at(double u) => Offset(r.left + 16 + u * (r.width - 32), r.top + 16 + toneAt(tone, u) * (r.height - 32));
-  final g = await t.startGesture(at(0.02));
-  for (var u = .06; u <= 1.0; u += .06) {
-    await g.moveTo(at(u));
-    await t.pump(const Duration(milliseconds: 16));
-  }
-  await g.up();
-  await steps(t, 20);
-}
-
-/// does what the page asks, as a learner would
-Future<void> solve(WidgetTester t) async {
-  final c = app.first;
-  final s = lesson(t);
-  await steps(t, 24); // the sound that opens the page
-  switch (s.page) {
-    case FGuess(:final opts) || FBuildHan(:final opts):
-      await steps(t, 60);
-      await tapText(t, opts.first);
-    case FSay():
-      return tapText(t, c.said, 24);
-    case FTrace(:final w):
-      await trace(t, w.tone);
-    case FTone(:final w):
-      await tapText(t, '${w.tone} · ${c.toneName(w.tone)}');
-    case FMouth(:final a, :final b):
-      await tapText(t, a.py, 6);
-      await tapText(t, b.py, 6);
-    case FSound(:final w):
-      await tapText(t, w.py);
-    case FPict():
-      await steps(t, 60);
-    case FRead(:final pics):
-      final name = {'山': c.mountain, '水': c.water}[pics.first]!;
-      await tap(t, find.bySemanticsLabel(name));
-    case FOrder(:final tiles):
-      for (final (zh, m) in tiles) {
-        await tap(t, find.bySemanticsLabel('$zh, $m'), 6);
-      }
-    case FChat(:final turns):
-      for (final (_, _, right, _) in turns) {
-        await tap(t, find.bySemanticsLabel('${right.zh}, ${right.py}'), 40);
-      }
-  }
-  expect(s.done, isTrue, reason: 'lesson ${s.at} page ${s.i} ${s.page.runtimeType}');
-  await steps(t, 10);
-}
-
-Future<void> toEnd(WidgetTester t, {Set<int> shots = const {}, String tag = ''}) async {
+/// through the lesson with the one button each page has
+Future<void> toEnd(WidgetTester t, {bool shots = false}) async {
   final s = lesson(t);
   while (!s.ended) {
-    final k = s.i, l = s.at;
-    if (shots.contains(l * 10 + k)) {
-      await steps(t, 24);
-      await snap(t, '$l-$k$tag');
-    }
-    await solve(t);
-    if (s.i == k) {
-      if (shots.contains(l * 10 + k)) await snap(t, '$l-${k}b$tag');
-      await tapText(t, app.first.go, 24);
-    }
+    final k = s.i;
+    if (shots) await steps(t, 60);
+    if (shots) await snap(t, '${s.at}-$k');
+    await tapText(t, app.first.go, 24);
     expect(s.i, k + 1);
   }
 }
@@ -138,11 +85,7 @@ void main() {
         expect(File('assets/first/$n.webm').existsSync(), isTrue, reason: n);
       }
       for (var i = 0; i < FirstCopy.lessons; i++) {
-        for (final p in firstLesson(i)) {
-          if (p case FGuess(:final opts) || FBuildHan(:final opts)) {
-            expect(opts.toSet().length, opts.length, reason: '$l $i $opts');
-          }
-        }
+        expect(firstLesson(i), isNotEmpty);
       }
     }
     final used = firstClips();
@@ -164,7 +107,7 @@ void main() {
       SyllabusEngine.completeStage0Lesson(app, i);
     }
     expect((app.note['sy'] as Map)['s0'], containsAll(['0', '1', '2', '3']));
-    expect(SyllabusEngine.isStage0Done(app), isTrue);
+    expect(SyllabusEngine.stage0DoneCount(app), 6);
   });
 
   // Josh, 28 Dec 2026: on his phone the welcome was skipped and the tour came. The start's reward check left its version
@@ -192,12 +135,12 @@ void main() {
     expect(app.hasAnyProgress(), isFalse);
     expect(FirstSteps.due, isTrue);
     await tapText(t, app.first.never, 30);
-    expect(find.byType(FirstLessonPage), findsOneWidget);
+    expect(find.byType(FirstGoalPage), findsOneWidget);
     expect(HuhuTour.I.active, isFalse);
     await close(t);
   });
 
-  testWidgets('never studied: welcome, the six lessons, the goal, Home with one button, Chapter 1', (t) async {
+  testWidgets('never studied: welcome, the minutes a day, Home with one button, Chapter 1, the whole Home', (t) async {
     Native.androidTest = true;
     await boot(t);
     await open(t, _phone, 1, () {});
@@ -207,44 +150,30 @@ void main() {
     await snap(t, 'welcome');
     await tapText(t, app.first.never, 30);
     expect(find.byType(WelcomePage), findsNothing);
-    await toEnd(t, shots: {0, 1, 2, 5});
-    await steps(t, 20);
-    expect(find.text(app.first.done(0)), findsOneWidget);
-    expect(SyllabusEngine.stage0DoneCount(app), 1);
-    expect(app.lm.streak(), (days: 1, today: true));
-    await snap(t, 'end');
-    // enough for today: the goal once, then the small Home
-    await tapText(t, app.first.enough, 30);
-    expect(find.byType(FirstGoalPage), findsOneWidget);
     await snap(t, 'goal');
     await tapText(t, app.first.minutes(5), 6);
     await tapText(t, app.first.save, 30);
     expect(app.lm.goal, {'t': 'none', 'pace': 'min', 'n': 5});
+    // no small lesson in the way
+    expect(find.byType(FirstLessonPage), findsNothing);
     expect(find.byType(FirstHome), findsOneWidget);
     expect(find.byType(TabBar2).hitTestable(), findsNothing);
+    expect(find.text(app.first.ch1), findsOneWidget);
+    expect(find.text(app.first.step(1, 6)), findsOneWidget);
     await snap(t, 'home');
     await tapText(t, app.first.more, 24);
     await snap(t, 'more');
     Navigator.of(t.element(find.text(app.first.moreSay))).pop();
     await steps(t, 24);
-    // on to the next one; the goal is not asked again
-    await tapText(t, app.first.go, 30);
-    expect(lesson(t).at, 1);
-    await toEnd(t, shots: {10, 12});
-    await tapText(t, app.first.next(app.first.lesson(2).$1), 30);
-    expect(find.byType(FirstGoalPage), findsNothing);
-    await toEnd(t, shots: {21, 24, 27});
-    await tapText(t, app.first.next(app.first.lesson(3).$1), 30);
-    await toEnd(t, shots: {30, 31});
-    await tapText(t, app.first.next(app.first.lesson(4).$1), 30);
-    await toEnd(t, shots: {40, 42, 43, 47});
-    await tapText(t, app.first.next(app.first.lesson(5).$1), 30);
-    await toEnd(t, shots: {50, 51, 55});
-    await snap(t, 'end6');
-    expect(SyllabusEngine.isStage0Done(app), isTrue);
-    await tapText(t, app.first.enough, 30);
-    expect(find.text(app.first.ch1), findsOneWidget);
-    await snap(t, 'home-ch1');
+    await tapText(t, app.first.begin, 30);
+    expect(app.screen, 'lesson');
+    app.go('home');
+    await steps(t, 30);
+    // two stages in: Home says where the chapter stands
+    LessonMarks.reach(app, 'h1-01', 3);
+    app.changed();
+    await steps(t, 20);
+    await snap(t, 'home-on');
     // Chapter 1 done: the whole Home, said once
     SyllabusEngine.passChapterTestOut(app, SyllabusEngine.chaptersFor(app, 1).first);
     await steps(t, 30);
@@ -254,87 +183,85 @@ void main() {
     await close(t);
   });
 
-  // Josh, 30 Dec 2026: "pelajaran pertamanya tidak bisa dilewati"
-  testWidgets('the small lessons can be skipped: from the first page, half-way, from Home and from the map', (t) async {
-    Native.androidTest = true;
-    await boot(t);
-    await open(t, _phone, 1, () {});
-    await steps(t, 30);
-    await tapText(t, app.first.never, 30);
-    final c = app.first;
-    // asked first; whoever stays finds the page as it was, and the page's own sound still brings its button
-    lesson(t).jump(4, 0);
-    await steps(t, 4);
-    await tapText(t, c.skip, 24);
-    await snap(t, 'skip-ask');
-    await tapText(t, c.leaveStay, 90);
-    expect(lesson(t).done, isTrue);
-    expect(SyllabusEngine.isStage0Skipped(app), isFalse);
-    // yes: the goal once, then the map at Chapter 1
-    lesson(t).jump(1, 2);
-    await steps(t, 30);
-    await tapText(t, c.skip, 24);
-    await tapText(t, c.toCh1, 30);
-    expect(find.byType(FirstGoalPage), findsOneWidget);
-    await tapText(t, c.later, 40);
-    expect(find.byType(FirstLessonPage), findsNothing);
-    expect(app.screen, 'syllabus');
-    expect(SyllabusEngine.activeSnapshot(app).inStage0, isFalse);
-    expect(SyllabusEngine.activeSnapshot(app).level, 1);
-    await snap(t, 'skip-map');
-    app.go('home');
-    await steps(t, 30);
-    expect(find.text(c.ch1), findsOneWidget);
-    expect(find.text(c.skipHome), findsNothing);
-    // they stay on the map, now without the way past them
-    openStage0Lesson(t.element(find.byType(FirstHome)), 0);
-    await steps(t, 50);
-    expect(find.text(c.skip), findsNothing);
-    lesson(t).jump(0, 0);
-    await t.binding.handlePopRoute();
-    await steps(t, 30);
-    await close(t);
-  });
-
-  testWidgets('skipped from Home: Home itself goes on to Chapter 1, the goal is not asked twice', (t) async {
-    await boot(t);
-    FirstSteps.never();
-    FirstSteps.goalAsked();
-    await open(t, _phone, 1, () {});
-    await steps(t, 30);
-    final c = app.first;
-    await tapText(t, c.skipHome, 24);
-    await tapText(t, c.leaveStay, 24);
-    expect(find.text(c.skipHome), findsOneWidget);
-    await tapText(t, c.skipHome, 24);
-    await tapText(t, c.toCh1, 30);
-    expect(find.byType(FirstGoalPage), findsNothing);
-    expect(find.text(c.ch1), findsOneWidget);
-    expect(find.text(c.skipHome), findsNothing);
-    await close(t);
-  });
-
-  testWidgets('a wrong guess costs nothing: the sound again, another try', (t) async {
+  testWidgets('the six introductions: open in any order on the map, one button a page, then HSK 1', (t) async {
     await boot(t);
     app.store.set('xc_onb', 1);
-    await open(t, _phone, 1, () {});
+    await open(t, _phone, 1, () {
+      app.mapLv = 0;
+      app.go('syllabus');
+    });
+    await steps(t, 30);
+    await snap(t, 'map');
+    await tapText(t, SyllabusCopy(app.lang).openLesson, 40);
+    lesson(t).jump(3, 0); // (any of them, first)
+    await steps(t, 40);
+    await toEnd(t, shots: true);
+    await steps(t, 40);
+    expect(SyllabusEngine.stage0Flags(app), [false, false, false, true, false, false]);
+    expect(app.lm.streak(), (days: 1, today: true));
+    await snap(t, 'end');
+    for (final n in [4, 5, 0, 1, 2]) {
+      await tapText(t, app.first.next(app.first.lesson(n).$1), 30);
+      expect(lesson(t).at, n);
+      await toEnd(t, shots: true);
+      await steps(t, 30);
+    }
+    expect(SyllabusEngine.stage0DoneCount(app), 6);
+    await tapText(t, app.first.toCh1, 30);
+    expect(app.screen, 'syllabus');
+    expect(app.mapLv, 1);
+    await close(t);
+  });
+
+  // Josh, 31 Dec 2026: the talk with Huhu stood still after a tap on a bubble. Now nothing waits for the voice at all
+  testWidgets('no page can keep anybody: a voice that never ends, taps on everything, and back at once', (t) async {
+    await boot(t);
+    app.store.set('xc_onb', 1);
+    await open(t, _phone, 1, () => app.go('home'));
+    Native.callTest = (m, a) => m == 'voicePlay' ? Completer<Object?>().future : Future.value();
     openStage0Lesson(t.element(find.byType(Home14)), 0);
-    await steps(t, 50);
+    await steps(t, 40);
+    final s = lesson(t);
+    for (var l = 0; l < FirstCopy.lessons; l++) {
+      s.jump(l, 0);
+      while (!s.ended) {
+        final k = s.i;
+        await steps(t, 6);
+        for (final e in find.bySemanticsLabel(RegExp('^${app.first.replay}')).evaluate().toList()) {
+          await t.tapAt(t.getCenter(find.byElementPredicate((x) => x == e)));
+          await t.pump(const Duration(milliseconds: 30));
+        }
+        await tapText(t, app.first.go, 4);
+        expect(s.i, k + 1, reason: 'lesson $l page $k');
+      }
+      await steps(t, 20);
+    }
+    // leaving asks nothing
+    s.jump(1, 2);
+    await steps(t, 30);
+    await t.binding.handlePopRoute();
+    await steps(t, 40);
+    expect(find.byType(FirstLessonPage), findsNothing);
+    await t.pump(const Duration(seconds: 8));
+    await close(t);
+  });
+
+  testWidgets('a phone without sound says so, and the page goes on', (t) async {
+    await boot(t);
+    app.store.set('xc_onb', 1);
+    await open(t, _phone, 1, () => app.go('home'));
+    Native.callTest = (m, a) async => m == 'voicePlay' ? false : null;
+    openStage0Lesson(t.element(find.byType(Home14)), 0);
+    await steps(t, 60);
+    expect(find.text(app.first.noSound), findsOneWidget);
     // the phone's "media sound is off" is read over the lesson, not under it
     app.toast(app.t.ttsMuted);
     await steps(t, 12);
     expect(find.text(app.t.ttsMuted).hitTestable(at: Alignment.center), findsOneWidget);
     await snap(t, 'muted');
     app.toastV.value = null;
-    await steps(t, 12);
-    heard.clear();
-    await tapText(t, app.first.bye, 24);
-    expect(find.text(app.first.almost), findsOneWidget);
-    expect(heard, ['first-nihao']);
-    expect(lesson(t).done, isFalse);
-    await snap(t, 'wrong');
-    await tapText(t, app.first.hello, 24);
-    expect(lesson(t).done, isTrue);
+    await tapText(t, app.first.go, 20);
+    expect(lesson(t).i, 1);
     await close(t);
   });
 
@@ -405,23 +332,28 @@ void main() {
       await t.binding.handlePopRoute();
       await steps(t, 20);
       await tapText(t, app.first.never, 30);
-      final s = lesson(t);
-      for (final (l, k) in const [(0, 0), (1, 0), (2, 4), (3, 0), (4, 0), (4, 7), (5, 1), (5, 5)]) {
-        s.jump(l, k);
-        await steps(t, 60);
-        await snap(t, '$l-$k-$name');
-        await solve(t);
-        await snap(t, '$l-${k}b-$name');
-      }
-      s.jump(0, 99);
-      await steps(t, 60);
-      await snap(t, 'end-$name');
-      await tapText(t, app.first.enough, 30);
       await snap(t, 'goal-$name');
       await tapText(t, app.first.later, 30);
       await snap(t, 'home-$name');
       await tapText(t, app.first.more, 24);
       await snap(t, 'more-$name');
+      Navigator.of(t.element(find.text(app.first.moreSay))).pop();
+      await steps(t, 24);
+      app.mapLv = 0;
+      app.go('syllabus');
+      await steps(t, 40);
+      await snap(t, 'map-$name');
+      openStage0Lesson(t.element(find.byType(SyllabusScreen)), 0);
+      await steps(t, 40);
+      final s = lesson(t);
+      for (final (l, k) in const [(0, 1), (1, 0), (2, 4), (3, 0), (4, 0), (4, 5), (5, 3)]) {
+        s.jump(l, k);
+        await steps(t, 60);
+        await snap(t, '$l-$k-$name');
+      }
+      s.jump(0, 99);
+      await steps(t, 60);
+      await snap(t, 'end-$name');
       await close(t);
     });
   }

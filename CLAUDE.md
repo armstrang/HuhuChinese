@@ -327,7 +327,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     - The gate is a card like a chapter (`_pick == _gate`), not a popover. `ui/level_end.dart` `levelEnd()` is the one place that says what comes after the
       last chapter (breakthrough, strengthen, wait, placement); the map and Home's Today card (`ActivePathSnapshot.levelDone`) both use it.
     - BCT: a module's button opens its lesson; its gate is the BCT rank exam, never HSK's test; `computeFiveSkills` counts only its own book's marks.
-    - Stage 0: the last lesson leads to HSK 1 (or the learner's own level); see *First steps*.
+    - Stage 0: optional, only here; its last page leads to HSK 1 (or the learner's own level); see *First steps*.
   - **Deep audit, 24 Dec 2026 (Josh: "Kerjakan semuanya", 26 findings; list in the Project doc `claude/huhu-audit-peta-bab.md`)**; tests
     `fair_questions_test`, `audit_deep_test`:
     - One right answer: `app/distinct.dart` (`Distinct`) says which options may not stand together: a shared meaning, the same sound, grammar words
@@ -683,13 +683,13 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **Background sound removed** (Nov 2026). Keep pronunciation audio, HSKK prompts, and speaking-practice audio. Old ambience preferences are ignored.
 - **No living layer any more** (27 Dec 2026: motes, mist and washes are gone with the flat design); still **no lightning anywhere**.
 - **Visual effects** setting: full (the default, Josh)/auto/low; auto steps down once if frames are slow (toast). Low = no blur, no glow.
-- **First steps (Josh, 26 Dec 2026: "pengalaman yang sangat mudah")**: read `docs/first-steps.md` before touching any of it. First start =
-  the welcome (`ui/welcome.dart`, one question), not the tour (still in Settings › Help). Stage 0 = six small lessons (`app/first_steps.dart`
-  data, `ui/first_lesson.dart`, `ui/tone_line.dart`, `ui/first_art.dart`, `ui/huhu_cub.dart` = Huhu alive in canvas), marks `n0`…`n5` in
-  `sy.s0` with the old `0`…`3` written too. Sounds in the app itself: `assets/first` (`tool/make_first_voice.py`, played as `first-<name>`).
-  `note['bg']` = 1 (only the welcome's "never" sets it) = Home with one button (`ui/home_first.dart`, `FirstSteps.small`) until Chapter 1; no tab
-  bar and no spotlight tours there. The goal is asked once after the first lesson (`note['gq']`). One page one thing, a wrong guess costs nothing,
-  no microphone, no rule without something to hear or see. `first_steps_test` → `goldens/fs-*`.
+- **First steps (Josh, 26 and 31 Dec 2026)**: read `docs/first-steps.md` before touching any of it. **The start holds only settings**: the welcome
+  (`ui/welcome.dart`: language, one question), the minutes a day (`ui/first_goal.dart`), then the small Home (`ui/home_first.dart`, `FirstSteps.small`,
+  `note['bg']` = 1) with one button, Chapter 1, until that chapter is done; no tab bar and no tours there. **Stage 0 stands on the Chapter Map alone**
+  (`app/first_steps.dart` data, `ui/first_lesson.dart`, `ui/tone_line.dart`, `ui/first_art.dart`, `ui/huhu_cub.dart` = Huhu alive in canvas): six
+  introductions, open in any order, **no quiz** and "Continue" on every page at once; it never stands before Chapter 1 and is no `NextPillarKind`. Marks
+  `n0`…`n5` in `sy.s0` with the old `0`…`3` written too. Sounds in the app itself: `assets/first` (`tool/make_first_voice.py`, `first-<name>`).
+  A page never waits for the end of a sound to let the learner on. `first_steps_test` → `goldens/fs-*`.
 - **What's new**: after an update, existing learners see a short tour once (`openNews`, `t.news`, `whatsNewId` in
   settings.dart, the id seen in `note['wn']`; a first start marks it seen). When an update brings something worth telling,
   replace `news` in all four languages and bump `whatsNewId`; an empty `news` shows nothing.

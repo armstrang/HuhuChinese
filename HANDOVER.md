@@ -147,7 +147,7 @@ Commit conventions:
 - **Made voices are Qwen3-TTS (Josh, 30–31 Dec 2026)**: `mobile/tool/make_qwen_voice.py` (read its docstring) made 16,687 clips anew, never a person's; `shadow`,
   `speak`, `say` and `rest-word` were recorded on Josh's Colab. **No Kokoro clip is left** (Josh: rather a wrong Qwen clip, put right later): 25,599 = 16,687 made + 8,912
   by people. Words Serena slips on were said by another Qwen voice or from a spelling that sounds the same (麦头 for 唛头). **To put right one day** (one recogniser of two
-  was not sure): 地 了 啦 音节 呼救 围标 赚头 轻型 堆砌 边远 俯首 三宝垄 销项税, and the line with 16G and 32G. The ten phrases of the first lessons (`mobile/assets/first`) are Serena's,
+  was not sure): 地 了 啦 音节 呼救 围标 赚头 轻型 堆砌 边远 俯首 三宝垄 销项税, and the line with 16G and 32G. The eight phrases of Stage 0 (`mobile/assets/first`) are Serena's,
   asked to speak slowly. About 170
   lines are a little quick: Josh is fine with that. The cast's voices are `content/story/cast/<who>.flac`: Josh approved them, **never make them again** (each new
   design is another person). Checked by two recognisers, not all by ear. `--calm` = lines that were clear but too fast (`BREATH`, Josh: sounds natural).

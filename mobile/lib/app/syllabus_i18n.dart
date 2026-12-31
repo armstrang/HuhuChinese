@@ -38,13 +38,6 @@ class SyllabusCopy {
   };
 
   // Home Unified Card
-  String get stage0HomeTitle => _t('Langkah pertama', 'First steps', 'ก้าวแรก', 'Những bước đầu tiên');
-  String stage0Meta(int done, int total) => _t(
-    '$done/$total selesai · ±2 mnt',
-    '$done/$total done · ±2 min',
-    'สำเร็จ $done/$total · ±2 นาที',
-    'Xong $done/$total · ±2 phút',
-  );
   String chapterMeta(int done, [int mins = 0]) =>
       _t('$done/3 tuntas', '$done/3 done', 'ผ่าน $done/3', 'Xong $done/3') +
       (mins > 0 ? _t(' · ~$mins mnt', ' · ~$mins min', ' · ~$mins นาที', ' · ~$mins phút') : '');
@@ -68,12 +61,6 @@ class SyllabusCopy {
   );
 
   // 1-Click Direct CTAs
-  String ctaStage0(int n) => _t(
-    'Mulai pelajaran 0.$n · Fondasi',
-    'Start lesson 0.$n · Foundation',
-    'เริ่มบท 0.$n · พื้นฐาน',
-    'Bắt đầu bài 0.$n · Nền tảng',
-  );
   String ctaWords(String chTag, int newW, int revW) => revW > 0
       ? _t('Mulai: $newW kata $chTag + $revW ulasan', 'Start: $newW $chTag words + $revW review', 'เริ่ม: $newW คำ $chTag + ทบทวน $revW', 'Học: $newW từ $chTag + $revW ôn')
       : _t('Mulai: kata inti $chTag', 'Start: $chTag core words', 'เริ่ม: คำหลัก $chTag', 'Học: Từ cốt lõi $chTag');
@@ -103,8 +90,6 @@ class SyllabusCopy {
   );
 
   // Stage 0 Lessons
-  String get stage0Skip => _t('Lewati ke HSK 1', 'Skip to HSK 1', 'ข้ามไป HSK 1', 'Bỏ qua sang HSK 1');
-
   /// the six small lessons (name, what they teach); their pages are in first_steps.dart
   (String title, String sub) stage0Lesson(int idx) => FirstCopy(lang).lesson(idx);
 

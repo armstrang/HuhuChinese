@@ -20,8 +20,9 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Inside the pages too: the next question comes from the side with its answers one after another, a tab's content moves the way you tap, and a grammar point, your statistics, Huhu Laoshi's pages and each part of a simulation open out of what you tapped. After a miss, the right answer slides up next to yours. Lesson questions used to change with a cut.
 
 ### New to Mandarin
-- Huhu welcomes you with one question, in the language you pick, and two minutes later you can say hello. Six small lessons follow: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They need no microphone.
-- Home starts with one button and opens fully after Chapter 1. If you have studied before, pick your level, take the test or get your old progress back.
+- The start is short: your language, whether you have studied before and your minutes a day. Then Home, with one button that opens Chapter 1. Home opens fully after that chapter.
+- If you have studied before, pick your level, take the test or get your old progress back.
+- Want to meet the sounds first? Stage 0 on the Chapter Map has six small introductions: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They have no quiz and need no microphone, and you can open them in any order.
 
 ### Voices and downloads
 - Every word now has a recording: most are read by people, the newer ones by a generated voice. So do the grammar book's examples, the readings, the conversations and the simulations. All of it, with the story pictures, comes with the app and works without internet, and you no longer need to install a Mandarin voice on your phone.

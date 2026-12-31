@@ -39,7 +39,6 @@ enum ChapterState {
 
 /// Which next pillar a 1-click Home/Laoshi CTA should launch directly.
 enum NextPillarKind {
-  stage0,
   words,
   grammar,
   mission,
@@ -218,16 +217,14 @@ class FiveSkills {
 /// Summary snapshot used by Home's Unified Card, Huhu Laoshi, and Soul Sea.
 class ActivePathSnapshot {
   final bool isBct;
-  final bool inStage0;
-  final int stage0Done;
   final int level; // 1..6 (HSK) or 1/2 (BCT A/B)
   final String levelTag;
   final String chapterTag; // e.g. 'Bab 2' / 'Modul 2'
   final String chapterTitle;
   final String chapterId;
   final int phase; // 0..3
-  final int pillarsDone; // 0..3 (or 0..4 in Stage 0)
-  final int pillarsTotal; // 3 (or 4 in Stage 0)
+  final int pillarsDone; // 0..3
+  final int pillarsTotal; // 3
   final int chaptersDone;
   final int chaptersTotal;
   final NextPillarKind nextKind;
@@ -239,8 +236,6 @@ class ActivePathSnapshot {
 
   const ActivePathSnapshot({
     required this.isBct,
-    required this.inStage0,
-    required this.stage0Done,
     required this.level,
     required this.levelTag,
     required this.chapterTag,
@@ -316,7 +311,9 @@ class SyllabusEngine {
     return <String>{};
   }
 
-  // ---- Stage 0 Foundation ----
+  // ---- Stage 0 ----
+  // For who wants it, on the Chapter Map only (Josh, 31 Dec 2026): it never stands before Chapter 1, and its lessons are
+  // open in any order. `s0s` (skipped) comes from versions that asked for it; it only fills the seals.
   // Six small lessons since 2.1 (`n0`…`n5` in the list `s0`). The four of before (`0`…`3`) count for what they taught,
   // and are written too once the new ones cover them, so an older version on another phone reads the same progress.
   static const _s0Old = [
@@ -339,11 +336,6 @@ class SyllabusEngine {
   /// Stage 0 is automatically credited if the learner already passed placement or has active FSRS memory (>= 15 words).
   static bool isStage0Credited(App a) => a.lm.realm() >= 1 || a.lm.mem.length >= 15;
 
-  static bool isStage0Done(App a) {
-    if (isStage0Credited(a) || isStage0Skipped(a)) return true;
-    return stage0Flags(a).every((x) => x);
-  }
-
   static int stage0DoneCount(App a) {
     if (isStage0Credited(a) || isStage0Skipped(a)) return stage0Total;
     return stage0Flags(a).where((x) => x).length;
@@ -358,12 +350,6 @@ class SyllabusEngine {
       if (_s0Old[k].every((i) => flags[i])) set.add('$k');
     }
     sy['s0'] = set.toList()..sort();
-    _saveSy(a, sy);
-  }
-
-  static void skipStage0(App a) {
-    final sy = _sy(a);
-    sy['s0s'] = true;
     _saveSy(a, sy);
   }
 
@@ -1228,8 +1214,6 @@ class SyllabusEngine {
       if (active == null) {
         return ActivePathSnapshot(
           isBct: true,
-          inStage0: false,
-          stage0Done: stage0Total,
           level: bk == 'b' ? 2 : 1,
           levelTag: 'BCT ${bk.toUpperCase()}',
           chapterTag: 'M1',
@@ -1254,8 +1238,6 @@ class SyllabusEngine {
                   : (!active.missionDone ? NextPillarKind.mission : NextPillarKind.nextChapter)));
       return ActivePathSnapshot(
         isBct: true,
-        inStage0: false,
-        stage0Done: stage0Total,
         level: bk == 'b' ? 2 : 1,
         levelTag: 'BCT ${bk.toUpperCase()}',
         chapterTag: 'M${active.mod.index}',
@@ -1273,25 +1255,6 @@ class SyllabusEngine {
     }
 
     // HSK mode
-    if (!isStage0Done(a)) {
-      return ActivePathSnapshot(
-        isBct: false,
-        inStage0: true,
-        stage0Done: stage0DoneCount(a),
-        level: 0,
-        levelTag: copy.stage0Tab,
-        chapterTag: '0.${(stage0DoneCount(a) + 1).clamp(1, stage0Total)}',
-        chapterTitle: copy.stage0HomeTitle,
-        chapterId: 's0',
-        phase: 0,
-        pillarsDone: stage0DoneCount(a),
-        pillarsTotal: stage0Total,
-        chaptersDone: 0,
-        chaptersTotal: chaptersFor(a, 1).length,
-        nextKind: NextPillarKind.stage0,
-      );
-    }
-
     // where the learner stands, never the level the word list happens to show (audit, 24 Dec 2026)
     final lv = a.lm.baseLevel().clamp(1, 6);
     final list = progressFor(a, lv);
@@ -1317,8 +1280,6 @@ class SyllabusEngine {
                     : (!active.missionDone ? NextPillarKind.mission : NextPillarKind.nextChapter))));
     return ActivePathSnapshot(
       isBct: false,
-      inStage0: false,
-      stage0Done: stage0Total,
       level: lv,
       levelTag: 'HSK $lv',
       chapterTag: chTag,

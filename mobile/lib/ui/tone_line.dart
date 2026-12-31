@@ -1,15 +1,12 @@
 /// A tone as one stroke of ink: high or low, flat, rising, dipping or falling. It draws itself while the syllable is
-/// heard, and the finger can follow it.
+/// heard.
 library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import '../app/haptics.dart' show Hx;
 import 'glass.dart' show Th;
-import 'motion.dart';
 
 /// the voice's height at [u] of the syllable, 0 = the top of the voice, 1 = its bottom (55 · 35 · 214 · 51)
 double toneAt(int tone, double u) {
@@ -38,7 +35,7 @@ class ToneLine extends StatelessWidget {
   final bool staff;
   final double width;
 
-  /// a dot where the finger goes next
+  /// a dot where the voice is
   final bool dot;
   const ToneLine({super.key, required this.tone, this.ink = 1, required this.color, this.staff = false, this.width = 7, this.dot = false});
   @override
@@ -106,108 +103,4 @@ class _ToneP extends CustomPainter {
 
   @override
   bool shouldRepaint(_ToneP o) => o.tone != tone || o.ink != ink || o.color != color || o.staff != staff || o.pale != pale || o.dot != dot;
-}
-
-/// follows the finger from the first touch: a page that scrolls must not take the stroke away
-class _EagerPan extends PanGestureRecognizer {
-  @override
-  void addAllowedPointer(PointerDownEvent event) {
-    super.addAllowedPointer(event);
-    resolve(GestureDisposition.accepted);
-  }
-}
-
-/// the line to follow. [voice] runs 0..1 while the syllable is heard (the ink moves with it); then the finger draws it
-class ToneTrace extends StatefulWidget {
-  final int tone;
-  final Animation<double> voice;
-  final bool open;
-  final VoidCallback onDone;
-  final String label;
-  const ToneTrace({super.key, required this.tone, required this.voice, required this.open, required this.onDone, required this.label});
-  @override
-  State<ToneTrace> createState() => _ToneTraceState();
-}
-
-class _ToneTraceState extends State<ToneTrace> with SingleTickerProviderStateMixin {
-  double _ink = 0;
-  int _ticks = 0;
-  bool _done = false;
-
-  /// the hand that shows the way until the finger comes
-  late final AnimationController _hint = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!calmOf(context) && !_hint.isAnimating) _hint.repeat();
-  }
-
-  @override
-  void dispose() {
-    _hint.dispose();
-    super.dispose();
-  }
-
-  void _finish() {
-    if (_done) return;
-    setState(() {
-      _done = true;
-      _ink = 1;
-    });
-    widget.onDone();
-  }
-
-  void _move(Offset o, Size s) {
-    if (_done || !widget.open) return;
-    const pad = 16.0;
-    final u = ((o.dx - pad) / (s.width - pad * 2)).clamp(0.0, 1.0);
-    final y = pad + toneAt(widget.tone, u) * (s.height - pad * 2);
-    // generous: a thumb covers what it draws; but the stroke is drawn from its start, never jumped
-    if ((o.dy - y).abs() > math.max(46, s.height * .30) || u > _ink + .22 || u <= _ink) return;
-    setState(() => _ink = u);
-    if (u * 6 > _ticks + 1) {
-      _ticks = (u * 6).floor();
-      Hx.tick();
-    }
-    if (u > .95) _finish();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Th.pal(context);
-    return Semantics(
-      label: widget.label,
-      button: true,
-      onTap: widget.open ? _finish : null,
-      child: LayoutBuilder(
-        builder: (c, bc) => RawGestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          gestures: {
-            _EagerPan: GestureRecognizerFactoryWithHandlers<_EagerPan>(_EagerPan.new, (r) {
-              r.onDown = (d) => _move(d.localPosition, bc.biggest);
-              r.onUpdate = (d) => _move(d.localPosition, bc.biggest);
-            }),
-          },
-          child: AnimatedBuilder(
-            animation: Listenable.merge([widget.voice, _hint]),
-            builder: (c, _) {
-              final speaking = widget.voice.isAnimating;
-              final ink = speaking ? widget.voice.value : _ink;
-              final hand = widget.open && !_done && _ink == 0 && !speaking && _hint.isAnimating;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  ToneLine(tone: widget.tone, ink: _done && !speaking ? 1 : ink, color: p.t(widget.tone), staff: true, width: 15, dot: widget.open && !_done && !hand),
-                  // the way shown: a pale stroke that runs along the line again and again
-                  if (hand) Opacity(opacity: .42, child: ToneLine(tone: widget.tone, ink: Curves.easeInOut.transform((_hint.value * 1.25).clamp(0.0, 1.0)), color: p.t(widget.tone), width: 15, dot: true)),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
 }

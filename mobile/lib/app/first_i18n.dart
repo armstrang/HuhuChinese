@@ -1,5 +1,5 @@
 /// 4-language (id, en, th, vi) copy of a learner's first steps (Josh, 26 Dec 2026: "pengalaman yang sangat mudah"): the
-/// welcome, the six small lessons before HSK 1, the first Home, the first goal. Short lines, one thought each.
+/// welcome, the six small lessons on the Chapter Map (Stage 0), the first Home, the first goal. Short lines, one thought each.
 library;
 
 import 'speaking_i18n.dart' show spkText;
@@ -13,7 +13,7 @@ class FirstCopy {
   String get hi => _t('Halo! Aku Huhu.', 'Hi! I\'m Huhu.', 'สวัสดี! ฉันชื่อหูหู', 'Chào bạn! Mình là Huhu.');
   String get ask => _t('Pernah belajar Mandarin?', 'Have you studied Mandarin before?', 'เคยเรียนภาษาจีนไหม?', 'Bạn đã từng học tiếng Trung chưa?');
   String get never => _t('Belum pernah', 'No, never', 'ยังไม่เคย', 'Chưa bao giờ');
-  String get neverD => _t('Mulai dari satu kata, 2 menit', 'Start with one word, 2 minutes', 'เริ่มจากคำเดียว 2 นาที', 'Bắt đầu từ một từ, 2 phút');
+  String get neverD => _t('Mulai dari Bab 1, kata demi kata', 'Start at Chapter 1, word by word', 'เริ่มจากบทที่ 1 ทีละคำ', 'Bắt đầu từ Bài 1, từng từ một');
   String get already => _t('Sudah pernah', 'Yes, I have', 'เคยเรียนแล้ว', 'Đã từng học');
   String get where => _t('Sampai mana?', 'How far did you get?', 'เรียนถึงไหนแล้ว?', 'Bạn học đến đâu rồi?');
   String get whereD => _t('Pilih yang paling mirip. Bisa diganti kapan saja.', 'Pick the closest one. You can change it any time.', 'เลือกข้อที่ใกล้เคียงที่สุด เปลี่ยนได้ทุกเมื่อ', 'Chọn mục gần đúng nhất. Đổi lúc nào cũng được.');
@@ -35,19 +35,6 @@ class FirstCopy {
   String get go => _t('Lanjut', 'Continue', 'ต่อไป', 'Tiếp tục');
   String get begin => _t('Mulai', 'Start', 'เริ่ม', 'Bắt đầu');
   String get replay => _t('Dengar lagi', 'Hear it again', 'ฟังอีกครั้ง', 'Nghe lại');
-  String get right => _t('Benar!', 'That\'s it!', 'ถูกต้อง!', 'Đúng rồi!');
-  String get almost => _t('Belum pas. Dengarkan lagi, lalu coba yang lain.', 'Not quite. Listen again and try another.', 'ยังไม่ใช่ ฟังอีกครั้งแล้วลองข้ออื่น', 'Chưa đúng. Nghe lại rồi thử câu khác nhé.');
-  String get sayT => _t('Giliranmu. Ucapkan keras-keras.', 'Your turn. Say it out loud.', 'ตาคุณแล้ว พูดออกเสียงดัง ๆ', 'Đến lượt bạn. Hãy nói to lên.');
-  String get sayD => _t('Tidak direkam dan tidak dinilai.', 'Nothing is recorded or scored.', 'ไม่บันทึกเสียงและไม่ให้คะแนน', 'Không ghi âm, không chấm điểm.');
-  String get said => _t('Sudah kuucapkan', 'I said it', 'พูดแล้ว', 'Mình nói rồi');
-  String get trace => _t('Ikuti garisnya dengan jarimu', 'Follow the line with your finger', 'ใช้นิ้วลากตามเส้น', 'Vuốt ngón tay theo nét');
-  String get traced => _t('Pas! Begitulah suaranya bergerak.', 'Yes! That is how the voice moves.', 'ใช่เลย! เสียงเคลื่อนไหวแบบนี้', 'Chuẩn! Giọng đi đúng như thế.');
-  String get skipTrace => _t('Lewati garis ini', 'Skip this line', 'ข้ามเส้นนี้', 'Bỏ qua nét này');
-  String get whichTone => _t('Garis mana yang kamu dengar?', 'Which line do you hear?', 'ได้ยินเส้นไหน?', 'Bạn nghe thấy nét nào?');
-  String get whichSound => _t('Bunyi mana yang kamu dengar?', 'Which sound do you hear?', 'ได้ยินเสียงไหน?', 'Bạn nghe thấy âm nào?');
-  String get whichPic => _t('Huruf ini gambar apa?', 'What does this character picture?', 'ตัวอักษรนี้คือภาพอะไร?', 'Chữ này vẽ hình gì?');
-  String get answerHuhu => _t('Jawab Huhu', 'Answer Huhu', 'ตอบหูหู', 'Trả lời Huhu');
-  String get order => _t('Susun kalimatnya', 'Put the sentence in order', 'เรียงประโยค', 'Xếp thành câu');
   String get noSound => _t('Suara tidak keluar. Naikkan volume media.', 'No sound. Turn up the media volume.', 'ไม่มีเสียง ลองเพิ่มเสียงสื่อ', 'Không có tiếng. Hãy tăng âm lượng phương tiện.');
   String toneName(int t) => switch (t) {
     1 => _t('datar', 'flat', 'เรียบ', 'ngang'),
@@ -56,21 +43,6 @@ class FirstCopy {
     _ => _t('jatuh', 'falling', 'ตก', 'rơi xuống'),
   };
   String toneN(int t) => _t('Nada $t', 'Tone $t', 'เสียง $t', 'Thanh $t');
-  String get leaveT => _t('Berhenti di sini?', 'Stop here?', 'หยุดตรงนี้ไหม?', 'Dừng ở đây nhé?');
-  String get leaveD => _t('Nanti pelajaran ini mulai lagi dari awal.', 'Next time this lesson starts from the beginning.', 'ครั้งหน้าบทเรียนนี้จะเริ่มใหม่ตั้งแต่ต้น', 'Lần sau bài này sẽ bắt đầu lại từ đầu.');
-  String get leaveStay => _t('Lanjut belajar', 'Keep going', 'เรียนต่อ', 'Học tiếp');
-  String get leaveGo => _t('Berhenti', 'Stop', 'หยุด', 'Dừng');
-
-  // ---- past the six lessons (Josh, 30 Dec 2026: nobody is kept in them)
-  String get skip => _t('Lewati', 'Skip', 'ข้าม', 'Bỏ qua');
-  String get skipHome => _t('Lewati, langsung ke Bab 1', 'Skip to Chapter 1', 'ข้ามไปบทที่ 1', 'Bỏ qua, vào Bài 1');
-  String get skipT => _t('Langsung ke Bab 1?', 'Go straight to Chapter 1?', 'ไปบทที่ 1 เลยไหม?', 'Vào thẳng Bài 1 nhé?');
-  String get skipD => _t(
-    'Pelajaran awal ini tetap ada di Peta Bab kalau nanti kamu mau mencobanya.',
-    'These first lessons stay on the Chapter Map in case you want them later.',
-    'บทเรียนเริ่มต้นเหล่านี้ยังอยู่ในแผนที่บท กลับมาเรียนได้ทุกเมื่อ',
-    'Các bài mở đầu này vẫn nằm trong Bản đồ bài, lúc nào muốn thì bạn quay lại.',
-  );
 
   // ---- the six lessons
   static const lessons = 6;
@@ -87,12 +59,12 @@ class FirstCopy {
 
   /// the last page of a lesson: what the learner can do now
   String done(int i) => switch (i) {
-    0 => _t('Kamu sudah bisa menyapa dalam bahasa Mandarin.', 'You can greet people in Mandarin now.', 'คุณทักทายเป็นภาษาจีนได้แล้ว', 'Bạn đã biết chào hỏi bằng tiếng Trung.'),
-    1 => _t('Telingamu sudah mengenal dua nada.', 'Your ear knows two tones now.', 'หูของคุณรู้จักสองเสียงแล้ว', 'Tai bạn đã nhận ra hai thanh điệu.'),
-    2 => _t('Keempat nada sudah kamu kenal.', 'You know all four tones now.', 'คุณรู้จักครบทั้งสี่เสียงแล้ว', 'Bạn đã biết cả bốn thanh điệu.'),
-    3 => _t('Bunyi yang mirip tidak menipumu lagi.', 'Those sounds won\'t fool you again.', 'เสียงคล้ายกันหลอกคุณไม่ได้แล้ว', 'Những âm giống nhau không lừa được bạn nữa.'),
-    4 => _t('Kamu sudah bisa membaca 7 huruf Mandarin.', 'You can read 7 Chinese characters now.', 'คุณอ่านอักษรจีนได้ 7 ตัวแล้ว', 'Bạn đã đọc được 7 chữ Hán.'),
-    _ => _t('Kamu baru saja mengobrol dalam bahasa Mandarin.', 'You just had a chat in Mandarin.', 'คุณเพิ่งคุยเป็นภาษาจีน', 'Bạn vừa trò chuyện bằng tiếng Trung.'),
+    0 => _t('Kamu sudah kenal tiga sapaan pertama.', 'You have met your first three greetings.', 'คุณรู้จักคำทักทายสามคำแรกแล้ว', 'Bạn đã làm quen ba lời chào đầu tiên.'),
+    1 => _t('Kamu sudah kenal dua nada.', 'You have met two tones.', 'คุณรู้จักสองเสียงแล้ว', 'Bạn đã làm quen hai thanh điệu.'),
+    2 => _t('Keempat nada sudah kamu kenal.', 'You have met all four tones.', 'คุณรู้จักครบทั้งสี่เสียงแล้ว', 'Bạn đã biết cả bốn thanh điệu.'),
+    3 => _t('Kamu sudah mendengar beda bunyinya.', 'You have heard how they differ.', 'คุณได้ฟังความต่างของเสียงแล้ว', 'Bạn đã nghe chúng khác nhau thế nào.'),
+    4 => _t('Kamu sudah melihat 7 huruf Mandarin.', 'You have met 7 Chinese characters.', 'คุณรู้จักอักษรจีน 7 ตัวแล้ว', 'Bạn đã làm quen 7 chữ Hán.'),
+    _ => _t('Kamu sudah kenal lima kalimat pertama.', 'You have met your first five sentences.', 'คุณรู้จักห้าประโยคแรกแล้ว', 'Bạn đã làm quen năm câu đầu tiên.'),
   };
   String next(String name) => _t('Lanjut: $name', 'Next: $name', 'ต่อไป: $name', 'Tiếp: $name');
   String get toCh1 => _t('Buka Bab 1', 'Open Chapter 1', 'เปิดบทที่ 1', 'Mở Bài 1');
@@ -102,27 +74,20 @@ class FirstCopy {
   String get hello => _t('Halo', 'Hello', 'สวัสดี', 'Xin chào');
   String get thanks => _t('Terima kasih', 'Thank you', 'ขอบคุณ', 'Cảm ơn');
   String get bye => _t('Sampai jumpa', 'Goodbye', 'ลาก่อน', 'Tạm biệt');
-  String get q1 => _t('Huhu melambai kepadamu. Apa artinya?', 'Huhu waves at you. What does it mean?', 'หูหูโบกมือให้คุณ แปลว่าอะไร?', 'Huhu vẫy tay với bạn. Nghĩa là gì?');
   String get n1 => _t('Bisa dipakai kapan saja, kepada siapa saja.', 'Use it any time, with anyone.', 'ใช้ได้ทุกเวลา กับทุกคน', 'Dùng lúc nào, với ai cũng được.');
-  String get q2 => _t('Huhu memberimu teh. Kamu menjawab 谢谢. Apa artinya?', 'Huhu gives you tea. You answer 谢谢. What does it mean?', 'หูหูยื่นชาให้ คุณตอบว่า 谢谢 แปลว่าอะไร?', 'Huhu mời bạn trà. Bạn đáp 谢谢. Nghĩa là gì?');
   String get n2 => _t('Suku kata kedua pendek dan ringan.', 'The second syllable is short and light.', 'พยางค์ที่สองสั้นและเบา', 'Âm tiết thứ hai ngắn và nhẹ.');
-  String get q3 => _t('Huhu harus pulang. Apa yang ia katakan?', 'Huhu has to go home. What does he say?', 'หูหูต้องกลับบ้านแล้ว เขาพูดว่าอะไร?', 'Huhu phải về rồi. Bạn ấy nói gì?');
   String get n3 => _t('Secara harfiah: bertemu lagi.', 'Word for word: see again.', 'แปลตรงตัวว่า: พบกันอีก', 'Nghĩa đen: gặp lại.');
-  String get tea => _t('Silakan minum teh.', 'Please have some tea.', 'เชิญดื่มชา', 'Mời bạn uống trà.');
 
   // ---- lessons 2 and 3
   String get mother => _t('ibu', 'mother', 'แม่', 'mẹ');
   String get scold => _t('memarahi', 'to scold', 'ดุ', 'mắng');
   String get eight => _t('delapan', 'eight', 'แปด', 'tám');
   String get dad => _t('ayah', 'dad', 'พ่อ', 'bố');
-  String get drink => _t('minum', 'to drink', 'ดื่ม', 'uống');
-  String get four => _t('empat', 'four', 'สี่', 'bốn');
   String get hemp => _t('rami', 'hemp', 'ป่าน', 'cây gai');
   String get horse => _t('kuda', 'horse', 'ม้า', 'con ngựa');
   String get teaW => _t('teh', 'tea', 'ชา', 'trà');
   String get water => _t('air', 'water', 'น้ำ', 'nước');
   String get person => _t('orang', 'person', 'คน', 'người');
-  String get me => _t('aku', 'I, me', 'ฉัน', 'tôi');
   String tone(int t) => switch (t) {
     1 => _t('Tinggi dan datar, seperti menahan satu not.', 'High and flat, like holding one note.', 'สูงและเรียบ เหมือนลากโน้ตเดียว', 'Cao và ngang, như ngân một nốt.'),
     2 => _t('Naik, seperti saat kamu bertanya "Ya?"', 'Rising, like asking "Yes?"', 'ขึ้น เหมือนตอนถามว่า "หืม?"', 'Đi lên, như khi hỏi "Hả?"'),
@@ -130,10 +95,6 @@ class FirstCopy {
     _ => _t('Jatuh cepat, seperti berkata "Stop!"', 'A quick fall, like saying "Stop!"', 'ตกเร็ว เหมือนพูดว่า "หยุด!"', 'Rơi nhanh, như khi nói "Thôi!"'),
   };
   String get toneWhy => _t('Beda nada, beda arti.', 'A new tone, a new meaning.', 'เสียงต่าง ความหมายก็ต่าง', 'Khác thanh, khác nghĩa.');
-  String get qSandhi => _t('Dengarkan 你. Suaranya bagaimana?', 'Listen to 你. What does the voice do?', 'ฟังคำว่า 你 เสียงเป็นอย่างไร?', 'Hãy nghe 你. Giọng đi thế nào?');
-  String get goesUp => _t('Naik', 'It rises', 'ขึ้น', 'Đi lên');
-  String get staysLow => _t('Tetap rendah', 'It stays low', 'ต่ำตลอด', 'Vẫn thấp');
-  String get goesDown => _t('Jatuh', 'It falls', 'ตก', 'Rơi xuống');
   String get nSandhi => _t('Dua nada 3 bertemu: yang pertama jadi naik.', 'Two tone 3s meet: the first one rises.', 'เสียง 3 เจอกันสองตัว ตัวแรกจะขึ้น', 'Hai thanh 3 gặp nhau: chữ đầu đi lên.');
 
   /// Help › tones: the changes a learner meets after the first lessons
@@ -168,39 +129,26 @@ class FirstCopy {
     '水' => _t('Aliran sungai dengan percikannya.', 'A stream with its splashes.', 'สายน้ำกับหยดน้ำ', 'Dòng nước và những tia nước.'),
     _ => _t('Mulut yang terbuka.', 'An open mouth.', 'ปากที่อ้าอยู่', 'Một cái miệng mở.'),
   };
-  String get qRest => _t('Orang bersandar di pohon. Apa artinya?', 'A person leaning on a tree. What does it mean?', 'คนพิงต้นไม้ แปลว่าอะไร?', 'Một người tựa vào cây. Nghĩa là gì?');
-  String get nRest => _t('Hanzi sering dirakit dari hanzi lain.', 'Characters are often built from other characters.', 'ตัวอักษรจีนมักประกอบจากตัวอื่น', 'Chữ Hán thường được ghép từ chữ khác.');
-  String get qForest => _t('Dua pohon berdampingan. Apa artinya?', 'Two trees side by side. What does it mean?', 'ต้นไม้สองต้นอยู่ข้างกัน แปลว่าอะไร?', 'Hai cây đứng cạnh nhau. Nghĩa là gì?');
-  String get nForest => _t('Kamu baru saja menebak hanzi tanpa menghafal.', 'You just read a character without learning it by heart.', 'คุณเพิ่งเดาตัวอักษรได้โดยไม่ต้องท่อง', 'Bạn vừa đoán được chữ mà không cần học thuộc.');
+  String get nRest => _t('Orang bersandar di pohon: istirahat.', 'A person leaning on a tree: to rest.', 'คนพิงต้นไม้ คือพักผ่อน', 'Người tựa vào cây: nghỉ ngơi.');
+  String get nForest => _t('Dua pohon berdampingan jadi hutan.', 'Two trees side by side make a wood.', 'ต้นไม้สองต้นอยู่ข้างกันเป็นป่า', 'Hai cây đứng cạnh nhau thành rừng.');
 
   // ---- lesson 6
   String get howAre => _t('Apa kabar?', 'How are you?', 'สบายดีไหม?', 'Bạn khỏe không?');
   String get imFine => _t('Aku baik-baik saja', 'I\'m fine', 'ฉันสบายดี', 'Mình khỏe');
   String get imHuhu => _t('Aku Huhu', 'I am Huhu', 'ฉันคือหูหู', 'Mình là Huhu');
   String get imStudent => _t('Aku pelajar', 'I am a student', 'ฉันเป็นนักเรียน', 'Mình là học sinh');
-  String get areTeacher => _t('Kamu guru?', 'Are you a teacher?', 'คุณเป็นครูหรือเปล่า?', 'Bạn là giáo viên à?');
   String get no => _t('Bukan', 'No', 'ไม่ใช่', 'Không phải');
-  String get yes => _t('Ya', 'Yes', 'ใช่', 'Phải');
-  String get qMa => _t('你好 ditambah 吗. Apa artinya?', '你好 plus 吗. What does it mean?', '你好 เติม 吗 แปลว่าอะไร?', '你好 thêm 吗. Nghĩa là gì?');
   String get nMa => _t('吗 di akhir mengubah kalimat jadi pertanyaan.', '吗 at the end turns a sentence into a question.', '吗 ท้ายประโยคทำให้เป็นคำถาม', '吗 ở cuối biến câu thành câu hỏi.');
   String get nHen => _t('Untuk sifat, pakai 很, bukan 是.', 'With an adjective use 很, not 是.', 'กับคำคุณศัพท์ใช้ 很 ไม่ใช้ 是', 'Với tính từ dùng 很, không dùng 是.');
-  String get qShi => _t('Huhu memperkenalkan diri. Apa artinya?', 'Huhu introduces himself. What does it mean?', 'หูหูแนะนำตัว แปลว่าอะไร?', 'Huhu tự giới thiệu. Nghĩa là gì?');
   String get nShi => _t('是 menghubungkan dua benda: aku = Huhu.', '是 links two things: I = Huhu.', '是 เชื่อมสองสิ่ง: ฉัน = หูหู', '是 nối hai thứ: mình = Huhu.');
   String get nShiS => _t('是 menghubungkan dua benda: aku = pelajar.', '是 links two things: I = a student.', '是 เชื่อมสองสิ่ง: ฉัน = นักเรียน', '是 nối hai thứ: mình = học sinh.');
-  String get qBu => _t('Huhu menggeleng. Apa artinya?', 'Huhu shakes his head. What does it mean?', 'หูหูส่ายหน้า แปลว่าอะไร?', 'Huhu lắc đầu. Nghĩa là gì?');
   String get nBu => _t('不 = tidak. Di depan nada 4 suaranya naik: bú.', '不 = not. Before a tone 4 it rises: bú.', '不 = ไม่ อยู่หน้าเสียง 4 จะขึ้นเป็น bú', '不 = không. Trước thanh 4 đọc lên giọng: bú.');
-  String get wI => me;
-  String get wVery => _t('sangat', 'very', 'มาก', 'rất');
-  String get wGood => _t('baik', 'good', 'ดี', 'khỏe');
-  String get wAm => _t('adalah', 'am', 'เป็น', 'là');
-  String get wStudent => _t('pelajar', 'student', 'นักเรียน', 'học sinh');
 
   // ---- the first Home
   String step(int n, int of) => _t('Langkah $n dari $of', 'Step $n of $of', 'ขั้นที่ $n จาก $of', 'Bước $n trên $of');
   String get ch1 => _t('Bab 1: percakapan pertamamu', 'Chapter 1: your first conversation', 'บทที่ 1: บทสนทนาแรกของคุณ', 'Bài 1: cuộc trò chuyện đầu tiên');
   String homeSay(int done) => switch (done) {
     0 => _t('Mulai dari satu kata saja.', 'Let\'s start with a single word.', 'เริ่มจากคำเดียวก่อน', 'Bắt đầu từ một từ thôi nhé.'),
-    6 => _t('Kamu siap untuk percakapan pertama.', 'You\'re ready for your first conversation.', 'คุณพร้อมคุยครั้งแรกแล้ว', 'Bạn đã sẵn sàng trò chuyện.'),
     _ => _t('Bagus. Satu langkah lagi hari ini?', 'Nice. One more step today?', 'เก่งมาก ต่ออีกขั้นไหม?', 'Tốt lắm. Thêm một bước nữa nhé?'),
   };
   String get more => _t('Lainnya', 'More', 'อื่น ๆ', 'Mục khác');

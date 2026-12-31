@@ -512,14 +512,14 @@ extension on _LaoshiScreenState {
     final total = list.fold<int>(0, (a, x) => a + x.minutes);
     final more = _short || total > 5;
     // nothing learned yet: Home's own button and its way for who has studied before
-    final fresh = next?.action == LaoshiAction.path && SyllabusEngine.activeSnapshot(app).inStage0;
+    final fresh = next?.action == LaoshiAction.path && FirstSteps.fresh;
     return (
       next == null
           ? null
           : _PlanGround(
               over: cc.today,
               minutes: total,
-              go: !fresh ? cc.startNow : SyllabusEngine.activeSnapshot(app).stage0Done == 0 ? app.dna.startZero : app.t.next,
+              go: fresh ? app.dna.startZero : cc.startNow,
               onGo: () => _runAction(next.action, payload: next.payload, words: next.targetWords),
               second: fresh ? app.flat.studied : more ? (_short ? cc.usual : app.dna.onlyFive) : null,
               onSecond: fresh ? () => _runAction(LaoshiAction.placement) : () => _setShort(!_short),

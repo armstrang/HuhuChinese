@@ -1,4 +1,4 @@
-"""The sounds of the first steps (stage 0): bundled with the app, so the first lesson speaks from the first second, on
+"""The sounds of the first steps (stage 0): bundled with the app, so they speak from the first second, on
 every phone, with or without a Mandarin voice (docs/first-steps.md).
 
   python3 mobile/tool/make_first_voice.py --cmn <audio-cmn clone>            the single syllables
@@ -27,14 +27,14 @@ LOUD = -16  # dB, over the sounding part
 
 # name: (text, tone); tone 0 = a phrase, spoken as it is
 CLIPS = {
-    'nihao': ('你好！', 0), 'xiexie': ('谢谢！', 0), 'zaijian': ('再见！', 0), 'hecha': ('请喝茶。', 0),
+    'nihao': ('你好！', 0), 'xiexie': ('谢谢！', 0), 'zaijian': ('再见！', 0),
     'ma1': ('妈', 1), 'ma2': ('麻', 2), 'ma3': ('马', 3), 'ma4': ('骂', 4),
-    'ba1': ('八', 1), 'ba4': ('爸', 4), 'he1': ('喝', 1), 'si4': ('四', 4),
+    'ba1': ('八', 1), 'ba4': ('爸', 4),
     'cha2': ('茶', 2), 'ren2': ('人', 2), 'shui3': ('水', 3), 'kou3': ('口', 3),
     'mu4': ('木', 4), 'shan1': ('山', 1), 'xiu1': ('休', 1), 'lin2': ('林', 2),
     'qi1': ('七', 1), 'chi1': ('吃', 1), 'xi1': ('西', 1), 'shi1': ('师', 1), 'ji1': ('鸡', 1), 'zhi1': ('知', 1),
     'wohenhao': ('我很好。', 0), 'nihaoma': ('你好吗？', 0), 'woshi': ('我是虎虎。', 0),
-    'laoshi': ('你是老师吗？', 0), 'bushi': ('不是。', 0), 'xuesheng': ('我是学生。', 0),
+    'bushi': ('不是。', 0), 'xuesheng': ('我是学生。', 0),
 }
 def base():
     spec = importlib.util.spec_from_file_location('make_voice', os.path.join(HERE, 'make_voice.py'))

@@ -2,16 +2,16 @@
 /// It ends by itself after Chapter 1 ([FirstSteps.small]); nobody who already used the app ever sees it.
 library;
 
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../app/app.dart';
-import '../app/first_i18n.dart';
 import '../app/first_steps.dart';
+import '../app/lesson/marks.dart';
 import '../app/syllabus.dart';
 import '../i18n/l10.dart' show L10;
 import 'calm_kit.dart';
-import 'first_lesson.dart' show skipFirstLessons;
 import 'glass.dart';
 import 'huhu_cub.dart';
 import 'icons.dart';
@@ -32,11 +32,11 @@ class FirstHome extends StatelessWidget {
     final p = Th.pal(context);
     final c = app.first;
     final snap = SyllabusEngine.activeSnapshot(app);
-    final n = snap.inStage0 ? SyllabusEngine.stage0DoneCount(app) : FirstCopy.lessons;
-    final flags = [...SyllabusEngine.stage0Flags(app), false];
-    if (!snap.inStage0) flags.fillRange(0, FirstCopy.lessons, true);
-    final at = snap.inStage0 ? flags.indexWhere((x) => !x) : FirstCopy.lessons;
-    final (name, sub) = snap.inStage0 ? c.lesson(at) : (c.ch1, snap.chapterTitle);
+    const all = LessonMarks.stages;
+    final bits = LessonMarks.passedStages(app, snap.chapterId);
+    final flags = [for (var k = 0; k < all; k++) bits & (1 << k) != 0];
+    final n = flags.where((x) => x).length;
+    final at = math.max(0, flags.indexWhere((x) => !x));
 
     final head = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,7 +74,7 @@ class FirstHome extends StatelessWidget {
           1,
           child: Padding(
             padding: EdgeInsets.only(top: lowRoom(context) ? 40 : 56),
-            child: FittedBox(child: HuhuCub(size: 210, pose: n == FirstCopy.lessons ? FScene.happy : FScene.wave)),
+            child: FittedBox(child: HuhuCub(size: 210, pose: n > 0 ? FScene.happy : FScene.wave)),
           ),
         ),
         ground: Rise(
@@ -86,23 +86,27 @@ class FirstHome extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(c.step(at + 1, FirstCopy.lessons + 1), style: F.s(14, w: FontWeight.w600, c: g.fg, h: 1.3)),
+                  Text(c.step(at + 1, all), style: F.s(14, w: FontWeight.w600, c: g.fg, h: 1.3)),
                   const SizedBox(height: 2),
-                  Semantics(header: true, child: Text(name, style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3))),
+                  Semantics(header: true, child: Text(c.ch1, style: F.s(25, w: FontWeight.w700, c: g.fg, h: 1.2, ls: -.3))),
                   const SizedBox(height: 3),
-                  Text(sub, style: F.s(16, c: g.soft, h: 1.35)),
+                  Text(snap.chapterTitle, style: F.s(16, c: g.soft, h: 1.35)),
                   const SizedBox(height: 10),
                   Steps([for (final (k, ok) in flags.indexed) ok ? 1.0 : (k == at ? .5 : 0.0)], height: 5),
                   const SizedBox(height: 14),
                   GoBtn(label: n == 0 ? c.begin : c.go, wide: true, onTap: () => launchSyllabusNextStep(context)),
-                  if (snap.inStage0) QuietLink(c.skipHome, onTap: () => skipFirstLessons(context)),
                 ],
               );
             },
           ),
         ),
         children: [
-          Rise(3, child: CalmList([CalmRow(han: '卡', title: c.more, sub: c.moreD, onTap: () => openMore(context))])),
+          Rise(
+            3,
+            child: CalmList([
+              CalmRow(han: '卡', title: c.more, sub: c.moreD, onTap: () => openMore(context)),
+            ]),
+          ),
         ],
       ),
     );

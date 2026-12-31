@@ -35,7 +35,7 @@ int _bits(int x) {
 /// the chapter whose lesson Home's Today card and the syllabus's next step open (its lesson not finished yet)
 SyllabusChapter? lessonNext(App a, ActivePathSnapshot snap) {
   final ch = snap.hskChapter;
-  if (snap.isBct || snap.inStage0 || ch == null || snap.nextKind == NextPillarKind.realmExam) return null;
+  if (snap.isBct || ch == null || snap.nextKind == NextPillarKind.realmExam) return null;
   return LessonMarks.finished(a, ch.id) ? null : ch;
 }
 

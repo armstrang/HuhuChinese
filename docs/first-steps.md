@@ -3,34 +3,32 @@
 What someone sees who has just installed the app (Josh, 26 Dec 2026: "pengalaman yang sangat mudah"). Nobody who already
 uses the app sees the welcome or the small Home.
 
-1. **Welcome** (`lib/ui/welcome.dart`): Huhu says 你好 and asks one question, "Pernah belajar Mandarin?".
-   Its four languages stand in the open under him (the phone's own is chosen).
-   *Never* goes straight into lesson 1. *I have* offers a level in plain words (HSK 1–6: it steers the map and the plan,
-   `LM.setManual`, and gives no realm: only tests do), the placement test, or the old progress (Drive or a file).
+1. **The start holds only settings** (Josh, 31 Dec 2026). The welcome (`lib/ui/welcome.dart`): Huhu says 你好, his four
+   languages stand in the open under him (the phone's own is chosen), and he asks one question, "Pernah belajar Mandarin?".
+   *Never* asks the minutes a day and a reminder (`lib/ui/first_goal.dart`, can be skipped) and leads to the small Home.
+   *I have* offers a level in plain words (HSK 1–6: it steers the map and the plan, `LM.setManual`, and gives no realm: only
+   tests do), the placement test, or the old progress (Drive or a file).
    It comes when `FirstSteps.due`: no goal, no `xc_onb`, no progress on the phone. The tour stays in Settings › Help.
-2. **Six small lessons** (Stage 0, `lib/app/first_steps.dart` = the pages as data, `lib/ui/first_lesson.dart` = the
-   screen): 1 greetings, 2 tones 1 and 4, 3 tones 2 and 3 and ní hǎo, 4 q/ch x/sh j/zh, 5 characters from pictures,
-   6 first sentences.
-   **Nobody is kept in them** (Josh, 30 Dec 2026): "Lewati" stands in every lesson's head and under the button of the
-   small Home until Stage 0 is done (`skipFirstLessons`: one question, the goal if it is due, then Chapter 1). The
-   lessons stay on the Chapter Map.
-3. **The goal** (`lib/ui/first_goal.dart`): minutes a day and a reminder, asked once after the first finished lesson
-   (`note['gq']`), can be skipped.
-4. **The small Home** (`lib/ui/home_first.dart`, `FirstSteps.small`): Huhu, the step, one button, "Lainnya" with
-   everything else. `note['bg']` = 1 is set only by *Never*. It ends after Chapter 1, with a realm, with 40 words met, or
-   from "Lainnya".
+2. **The small Home** (`lib/ui/home_first.dart`, `FirstSteps.small`): Huhu, Chapter 1 with its six stages, one button,
+   "Lainnya" with everything else. `note['bg']` = 1 is set only by *Never*. It ends after Chapter 1, with a realm, with 40
+   words met, or from "Lainnya".
+3. **Stage 0 stands on the Chapter Map alone** (the 0 in the row of levels): six small introductions for who wants them,
+   open in any order (`lib/app/first_steps.dart` = the pages as data, `lib/ui/first_lesson.dart` = the screen): 1 greetings,
+   2 tones 1 and 4, 3 tones 2 and 3 and ní hǎo, 4 q/ch x/sh j/zh, 5 characters from pictures, 6 first sentences. It never
+   stands before Chapter 1 and nothing leads into it by itself. **Don't put it back at the start.**
 
-## Rules for a lesson page
+## Rules for a page of Stage 0
 
-- One page, one thing. The sound first, then a guess from what is seen, then one short line that tells why.
-- A wrong guess costs nothing: it shakes, the sound plays again, another try. No score, no count of mistakes.
-- No microphone and no permission in these lessons. "Say it out loud" is only between the learner and Huhu.
-- No rule without something to hear or see. The tone rules of 一 and stroke order come later, in HSK 1 and the writing sheet.
+- **No quiz** (Josh, 31 Dec 2026: "jangan ada quiz, cukup pengenalan aja"): one page, one thing to see and hear, one short line.
+- "Continue" stands on every page from the first moment. Nothing waits for the voice: until 31 Dec the talk with Huhu went on
+  only when a sound had ended, and a tap on a bubble took that end away, so the page stood still for good.
+- No microphone, no permission, no score. Leaving asks nothing.
+- The pinyin is the written one (nǐ hǎo); as it is said (ní hǎo) only on the page that tells why.
 - Text in `lib/app/first_i18n.dart`, four languages, one thought a line.
 
 ## The sounds
 
-`mobile/assets/first/*.webm` come with the app itself (≈110 KB), so the first lesson speaks from the first second, on Play
+`mobile/assets/first/*.webm` come with the app itself (≈100 KB), so Huhu's 你好 and these pages speak from the first second, on Play
 too. Made by
 `mobile/tool/make_first_voice.py`: a phrase is spoken by Qwen3-TTS's Serena, asked to speak slowly (31 Dec 2026, `make_qwen_voice.py first`), and read back by two
 recognisers; a single syllable is read by a person (`--cmn <audio-cmn clone>`: Chen Wang, ma2 Yue Tan,
@@ -40,7 +38,7 @@ Josh heard it at once (30 Dec 2026: tone 4 sounded like "emmaa"). Played by `fir
 
 ## Marks
 
-`note['sy']['s0']`: `n0`…`n5` = the six lessons. The four lessons before 2.1 wrote `0`…`3`; they count for what they
+`note['sy']['s0']`: `n0`…`n5` = the six lessons (seen to the end). `s0s` = skipped, written by versions before 31 Dec 2026. The four lessons before 2.1 wrote `0`…`3`; they count for what they
 taught, and are written too when the new lessons cover them, so an older version on another phone (Drive) reads the same
 progress.
 

@@ -54,17 +54,6 @@ import 'turn.dart';
 Future<void> launchSyllabusNextStep(BuildContext context) async {
   final snap = SyllabusEngine.activeSnapshot(app);
 
-  if (snap.inStage0) {
-    final flags = SyllabusEngine.stage0Flags(app);
-    final nextIdx = flags.indexWhere((x) => !x);
-    if (nextIdx >= 0) {
-      openStage0Lesson(context, nextIdx);
-    } else {
-      app.go('syllabus');
-    }
-    return;
-  }
-
   if (snap.isBct) {
     final mod = snap.bctModule;
     // the module's guided lesson, as a chapter's in HSK: cards alone never finished a module (audit, 24 Dec 2026)
@@ -95,7 +84,7 @@ Future<void> launchSyllabusNextStep(BuildContext context) async {
         } else {
           app.go('talk');
         }
-      case NextPillarKind.nextChapter || NextPillarKind.stage0:
+      case NextPillarKind.nextChapter:
         app.go('syllabus');
     }
     return;
@@ -132,8 +121,6 @@ Future<void> launchSyllabusNextStep(BuildContext context) async {
     case NextPillarKind.nextChapter:
       // the level's chapters are all done: what its end asks for
       levelEnd().go();
-    case NextPillarKind.stage0:
-      app.go('syllabus');
   }
 }
 
@@ -163,7 +150,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   void _syncDefaultLevel() {
     final snap = SyllabusEngine.activeSnapshot(app);
     // where the learner stands; the level left a moment ago only on the way back from what was opened here
-    _selectedLv = app.mapLv ?? (snap.inStage0 ? 0 : (snap.isBct ? 1 : snap.level.clamp(1, 6)));
+    _selectedLv = app.mapLv ?? (snap.isBct ? 1 : snap.level.clamp(1, 6));
     _selectedBct = app.bctBook == 'b' ? 'b' : 'a';
   }
 
@@ -304,7 +291,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                 label: lv == 0 ? copy.stage0Tab : 'HSK $lv',
                 text: '$lv',
                 on: _selectedLv == lv,
-                done: (lv == 0 && SyllabusEngine.isStage0Done(app)) || (lv > 0 && app.lm.realm() >= 2 && lv < app.lm.baseLevel()),
+                done: (lv == 0 && SyllabusEngine.stage0DoneCount(app) == SyllabusEngine.stage0Total) || (lv > 0 && app.lm.realm() >= 2 && lv < app.lm.baseLevel()),
                 tap: () => _selectHsk(lv),
               ),
           ];
@@ -555,10 +542,6 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   String? _term(bool done) => done && TermHelp.show(app, TermHelp.done) ? TermHelp.text(app, TermHelp.done) : null;
 
   // ---- Stage 0 ----
-  void _toHsk1() {
-    if (mounted) _selectHsk(1);
-  }
-
   /// from Stage 0 on to where the learner stands (HSK 1 for a new one)
   void _fromStage0() {
     if (mounted) _selectHsk(app.lm.baseLevel().clamp(1, 6));
@@ -569,14 +552,11 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
     final doneN = SyllabusEngine.stage0DoneCount(app);
     final credited = SyllabusEngine.isStage0Credited(app) || SyllabusEngine.isStage0Skipped(app);
     const n = SyllabusEngine.stage0Total;
-    ChapterState st(int i) => credited || flags[i]
-        ? ChapterState.done
-        : ((i == 0 || flags[i - 1]) ? ChapterState.active : ChapterState.locked);
-    final states = [for (var i = 0; i < n; i++) st(i)];
+    // every one is open, in any order: they are here for who wants them (Josh, 31 Dec 2026)
+    final states = [for (final ok in flags) credited || ok ? ChapterState.done : ChapterState.active];
     final open = _openIndex(states).clamp(0, n - 1);
     final picked = _pick == null ? -1 : int.tryParse(_pick!.replaceFirst('s0-', '')) ?? -1;
     final sel = picked >= 0 && picked < n ? picked : open;
-    final ready = credited || doneN >= n;
     final lesson = copy.stage0Lesson(sel);
     final scroll = HandScroll(
       key: _scroll,
@@ -584,8 +564,8 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       label: copy.scrollLabel(copy.stage0Tab),
       focus: open,
       gateLabel: copy.gateHsk1,
-      gateReady: ready,
-      onGate: ready ? _toHsk1 : () => app.toast(app.mapc.locked(copy.stage0Lesson(n - 1).$1)),
+      gateReady: true,
+      onGate: _fromStage0,
       stations: [
         for (var i = 0; i < n; i++)
           ScrollStation(
@@ -597,7 +577,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
             scene: stage0Scenes[i],
             selected: i == sel,
             onTap: () {
-              if (i == sel && states[i] != ChapterState.locked) {
+              if (i == sel) {
                 openStage0Lesson(context, i, onHsk1: _fromStage0);
               } else {
                 setState(() => _pick = 's0-$i');
@@ -615,22 +595,9 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
       card: _ChapterCard(
         meta: app.flat.lessonOf(sel + 1, n),
         title: lesson.$1,
-        line: states[sel] == ChapterState.locked ? null : lesson.$2,
-        lockedText: states[sel] == ChapterState.locked ? app.mapc.locked(copy.stage0Lesson(sel - 1).$1) : null,
-        go: ready
-            ? (app.mapc.fromStage0(app.lm.baseLevel().clamp(1, 6)), _fromStage0)
-            : states[sel] == ChapterState.locked
-            ? (app.mapc.toOpen, () => setState(() => _pick = null))
-            : (copy.openLesson, () => openStage0Lesson(context, sel, onHsk1: _fromStage0)),
-        jump: ready
-            ? (copy.openLesson, () => openStage0Lesson(context, sel, onHsk1: _fromStage0))
-            : (
-                copy.stage0Skip,
-                () {
-                  SyllabusEngine.skipStage0(app);
-                  _toHsk1();
-                },
-              ),
+        line: lesson.$2,
+        go: (copy.openLesson, () => openStage0Lesson(context, sel, onHsk1: _fromStage0)),
+        jump: (app.mapc.fromStage0(app.lm.baseLevel().clamp(1, 6)), _fromStage0),
       ),
     );
   }

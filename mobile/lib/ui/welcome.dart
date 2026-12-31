@@ -1,5 +1,5 @@
-/// The first thing a new learner sees (Josh, 26 Dec 2026), in place of the tour: Huhu and one question. "Never" goes
-/// straight into the first lesson; "I have" asks how far, or offers the test or the old progress.
+/// The first thing a new learner sees (Josh, 26 Dec 2026), in place of the tour: Huhu and one question. "Never" asks
+/// the minutes a day and leads Home, to Chapter 1; "I have" asks how far, or offers the test or the old progress.
 library;
 
 import 'dart:async';
@@ -12,7 +12,7 @@ import '../app/first_steps.dart';
 import '../app/huhu_tour.dart';
 import 'backup_sheet.dart' show openBackup;
 import 'calm_kit.dart';
-import 'first_lesson.dart';
+import 'first_goal.dart';
 import 'glass.dart';
 import 'huhu_cub.dart';
 import 'kit.dart' show GoBtn;
@@ -73,18 +73,15 @@ class _WelcomePageState extends State<WelcomePage> {
     }
   }
 
+  /// the start holds only settings (Josh, 31 Dec 2026): the language, how far, the minutes a day; then Home and its one
+  /// button, Chapter 1
   void _never() {
     if (_leaving) return;
     _leaving = true;
     firstHush();
     FirstSteps.never();
-    final nav = Navigator.of(context);
-    // the lesson takes the welcome's place: back leads to Home
-    nav.pushReplacement(
-      MaterialPageRoute<void>(
-        settings: const RouteSettings(name: 'syllabus_stage0'),
-        builder: (_) => FirstLessonPage(index: 0, onHsk1: () => app.go('syllabus')),
-      ),
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(settings: const RouteSettings(name: 'first_goal'), builder: (_) => const FirstGoalPage()),
     );
   }
 

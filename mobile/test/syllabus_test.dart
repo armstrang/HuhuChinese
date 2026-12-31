@@ -42,7 +42,6 @@ void main() {
       for (final w in a.by(1).take(10)) {
         a.lm.answer(w, Ans('m', true, ms: 1500));
       }
-      SyllabusEngine.skipStage0(a);
     }
     return a;
   }
@@ -68,25 +67,18 @@ void main() {
     }
   });
 
-  test('Stage 0 foundation progresses, skips cleanly, and auto-credits after placement', () async {
+  test('Stage 0 never stands before Chapter 1, and is credited after placement', () async {
     final a = await bootFresh();
-    expect(SyllabusEngine.isStage0Done(a), isFalse);
-    expect(SyllabusEngine.activeSnapshot(a).inStage0, isTrue);
-
+    expect(SyllabusEngine.activeSnapshot(a).chapterId, 'h1-01');
     SyllabusEngine.completeStage0Lesson(a, 0);
     expect(SyllabusEngine.stage0DoneCount(a), 1);
-    expect(SyllabusEngine.isStage0Done(a), isFalse);
-
-    SyllabusEngine.skipStage0(a);
-    expect(SyllabusEngine.isStage0Done(a), isTrue);
-    expect(SyllabusEngine.activeSnapshot(a).inStage0, isFalse);
-    expect(SyllabusEngine.activeSnapshot(a).level, 1);
+    expect(SyllabusEngine.activeSnapshot(a).chapterId, 'h1-01');
 
     // Placement to HSK 3 auto-credits Stage 0 + HSK 1 & HSK 2
     final b = await bootFresh();
     b.lm.setRealm(3, 'test', {'m': 2});
     expect(SyllabusEngine.isStage0Credited(b), isTrue);
-    expect(SyllabusEngine.isStage0Done(b), isTrue);
+    expect(SyllabusEngine.stage0DoneCount(b), SyllabusEngine.stage0Total);
     final h1 = SyllabusEngine.progressFor(b, 1);
     final h2 = SyllabusEngine.progressFor(b, 2);
     final h3 = SyllabusEngine.progressFor(b, 3);

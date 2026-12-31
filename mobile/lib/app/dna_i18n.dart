@@ -177,7 +177,6 @@ class DnaCopy {
 
   // ---- Home, settings, openings
   String get startZero => _t('Mulai dari nol', 'Start from zero', 'เริ่มจากศูนย์', 'Bắt đầu từ đầu');
-  String get startZeroT => _t('Mulai dari nada dan pinyin', 'Start with tones and pinyin', 'เริ่มจากวรรณยุกต์และพินอิน', 'Bắt đầu với thanh điệu và pinyin');
   String get studiedT => _t('Pernah belajar Mandarin?', 'Studied Mandarin before?', 'เคยเรียนจีนกลางไหม', 'Từng học tiếng Trung?');
   String get studiedD => _t('Tes 60 soal, sekitar 15 menit', 'A test: 60 questions, about 15 minutes', 'ทดสอบ 60 ข้อ ประมาณ 15 นาที', 'Bài kiểm tra 60 câu, khoảng 15 phút');
   String waits(String who) => _t('$who menunggu suaramu', '$who is waiting to hear you', '$who รอฟังเสียงคุณ', '$who đang chờ giọng của bạn');
