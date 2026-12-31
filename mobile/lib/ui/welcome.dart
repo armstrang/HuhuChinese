@@ -1,5 +1,5 @@
 /// The first thing a new learner sees (Josh, 26 Dec 2026), in place of the tour: Huhu and one question. "Never" shows
-/// the five tones and leads Home; "I have" asks how far, or offers the test or the old progress.
+/// Stage 0 and leads to Chapter 1; "I have" asks how far, or offers the test or the old progress.
 library;
 
 import 'dart:async';
@@ -12,7 +12,7 @@ import '../app/first_steps.dart';
 import '../app/huhu_tour.dart';
 import 'backup_sheet.dart' show openBackup;
 import 'calm_kit.dart';
-import 'first_lesson.dart' show openFirstTones;
+import 'first_lesson.dart' show openFirstStart;
 import 'glass.dart';
 import 'huhu_cub.dart';
 import 'kit.dart' show GoBtn;
@@ -73,15 +73,14 @@ class _WelcomePageState extends State<WelcomePage> {
     }
   }
 
-  /// the language and this one answer, then the five tones, then Home (Josh, 31 Dec 2026). No chapter opens by itself:
-  /// "biar mereka sendiri yang decide". The minutes a day are in Settings
+  /// the language and this one answer, then Stage 0, which can be skipped, then Chapter 1 or Home (Josh, 31 Dec 2026). The minutes a day are in Settings
   void _never() {
     if (_leaving) return;
     _leaving = true;
     firstHush();
     _noTour();
     FirstSteps.known();
-    openFirstTones(Navigator.of(context));
+    openFirstStart(Navigator.of(context));
   }
 
   /// no tour over Home on the first day (it stays in Settings › Help)

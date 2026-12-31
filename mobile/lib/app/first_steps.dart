@@ -1,5 +1,5 @@
-/// A learner's first steps: the welcome's answer, the six small lessons of Stage 0 (on the Chapter Map, for who wants
-/// them) as lists of one-thing pages, their bundled sounds, and the five tones a beginner hears once at the start (docs/first-steps.md).
+/// A learner's first steps: the welcome's answer, the six small lessons of Stage 0 (at the start for
+/// who never studied, and on the Chapter Map) as lists of one-thing pages, and their bundled sounds (docs/first-steps.md).
 library;
 
 import 'app.dart';
@@ -98,19 +98,6 @@ class FBuildHan extends FPage {
   const FBuildHan(this.w, this.a, this.b, this.note);
 }
 
-/// after the welcome, for who never studied (Josh, 31 Dec 2026: "cuma pengenalan ucapan aja, nada 1 2 3 4 netral, tanpa
-/// quiz"): one syllable in every tone, then Home. What comes next is theirs to pick
-List<FPage> firstTones() {
-  final c = app.first;
-  return [
-    FTone(FWord('ma1', '妈', 'mā', c.mother, tone: 1), c.tone(1)),
-    FTone(FWord('ma2', '麻', 'má', c.hemp, tone: 2), c.tone(2)),
-    FTone(FWord('ma3', '马', 'mǎ', c.horse, tone: 3), c.tone(3)),
-    FTone(FWord('ma4', '骂', 'mà', c.scold, tone: 4), c.tone(4)),
-    _neutral(),
-  ];
-}
-
 FPage _neutral() => FTone(FWord('mama', '妈妈', 'māma', app.first.mother, tone: 5), app.first.tone(5));
 
 List<FPage> firstLesson(int i) {
@@ -162,7 +149,6 @@ List<FPage> firstLesson(int i) {
 
 /// every sound a lesson uses (tests: each has its file)
 Set<String> firstClips() => {
-  for (final p in firstTones()) (p as FTone).w.clip,
   for (var i = 0; i < FirstCopy.lessons; i++)
     for (final p in firstLesson(i))
       ...switch (p) {

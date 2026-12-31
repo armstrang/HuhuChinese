@@ -12,6 +12,7 @@ import 'package:flutter/rendering.dart';
 import '../app/app.dart';
 import '../app/first_steps.dart';
 import '../app/haptics.dart' show Hx;
+import '../app/lesson.dart' show LessonNav;
 import '../app/syllabus.dart';
 import 'answer_room.dart' show HillsUnder;
 import 'calm_kit.dart';
@@ -30,9 +31,9 @@ import 'tone_line.dart';
 import 'turn.dart';
 import 'widgets.dart' show OneWord;
 
-/// after the welcome: the five tones, then Home
-void openFirstTones(NavigatorState nav) => nav.pushReplacement(
-  MaterialPageRoute<void>(settings: const RouteSettings(name: 'first_tones'), builder: (_) => const FirstLessonPage.tones()),
+/// after the welcome: Stage 0 from its first lesson, then Chapter 1 (Josh, 31 Dec 2026)
+void openFirstStart(NavigatorState nav) => nav.pushReplacement(
+  MaterialPageRoute<void>(settings: const RouteSettings(name: 'first_start'), builder: (_) => const FirstLessonPage.start()),
 );
 
 /// opens lesson [index]; [onHsk1] runs when the last one is finished and HSK 1 begins
@@ -49,17 +50,17 @@ class FirstLessonPage extends StatefulWidget {
   final int index;
   final VoidCallback? onHsk1;
 
-  /// the five tones at the start: no lesson of the map, it ends on Home
-  final bool tones;
-  const FirstLessonPage({super.key, required this.index, this.onHsk1}) : tones = false;
-  const FirstLessonPage.tones({super.key}) : index = 0, onHsk1 = null, tones = true;
+  /// at the start: "Skip" stands on every page, and the end or a skip leads to Chapter 1 (or Home)
+  final bool start;
+  const FirstLessonPage({super.key, required this.index, this.onHsk1}) : start = false;
+  const FirstLessonPage.start({super.key}) : index = 0, onHsk1 = null, start = true;
   @override
   State<FirstLessonPage> createState() => FirstLessonPageState();
 }
 
 class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderStateMixin {
   late int at = widget.index;
-  late List<FPage> pages = widget.tones ? firstTones() : firstLesson(at);
+  late List<FPage> pages = firstLesson(at);
 
   /// the page shown; pages.length = the end
   int i = 0;
@@ -78,7 +79,9 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
 
   FPage get page => pages[i];
   bool get ended => i >= pages.length;
-  bool get _last => widget.tones && i == pages.length - 1;
+
+  /// the lessons were skipped at the start: the way to Chapter 1 stands here
+  bool skipped = false;
 
   @override
   void initState() {
@@ -150,8 +153,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
   }
 
   void next() {
-    if (ended || _gone) return;
-    if (_last) return _stop();
+    if (ended || _gone || skipped) return;
     _auto?.cancel();
     _token++;
     firstHush();
@@ -191,7 +193,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
         fit: StackFit.expand,
         children: [
           const PaintedSky(ask: true),
-          if (ended)
+          if (ended || skipped)
             _end(context)
           else
             PaleSky(
@@ -206,7 +208,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                         child: LiveHead(
                           marks: [for (var k = 0; k < pages.length; k++) k < i ? true : null],
                           i: i,
-                          title: widget.tones ? app.first.tones : app.first.lesson(at).$1,
+                          title: app.first.lesson(at).$1,
                           onClose: _stop,
                         ),
                       ),
@@ -234,9 +236,8 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       children: [
         HillsUnder(child: line),
         SizedBox(height: low ? 12 : 20),
-        GoBtn(label: _last ? app.first.toHome : app.first.go, wide: true, onTap: next),
-        // (it keeps its place on the last page, so the button does not jump)
-        if (widget.tones) Visibility(visible: !_last, maintainSize: true, maintainAnimation: true, maintainState: true, child: QuietLink(app.first.skip, onTap: _stop)),
+        GoBtn(label: app.first.go, wide: true, onTap: next),
+        if (widget.start) QuietLink(app.first.skip, onTap: _skip),
       ],
     );
     final side = math.max(16.0, mq.padding.left), sideR = math.max(16.0, mq.padding.right);
@@ -308,7 +309,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
               ],
             ),
           ),
-          _line('${c.toneN(w.tone)}: ${c.toneName(w.tone)}', off ?? (widget.tones && i == 0 ? '$note ${c.justHear}' : note)),
+          _line('${c.toneN(w.tone)}: ${c.toneName(w.tone)}', off ?? (widget.start && at == 1 && i == 0 ? '$note ${c.justHear}' : note)),
         );
       case FMouth(:final a, :final b):
         return (
@@ -428,9 +429,28 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
     return null;
   }
 
+  /// past the rest of Stage 0 (it stays on the Chapter Map)
+  void _skip() {
+    if (_gone || skipped) return;
+    _auto?.cancel();
+    _token++;
+    firstHush();
+    setState(() {
+      playing = false;
+      skipped = true;
+    });
+  }
+
+  /// Chapter 1, with Home behind it
+  void _chapter1() {
+    if (_gone) return;
+    _stop();
+    LessonNav.open(app, 'h1-01');
+  }
+
   void _onward() {
     firstHush();
-    final n = _next;
+    final n = skipped ? null : _next;
     if (n != null) {
       setState(() {
         at = n;
@@ -441,7 +461,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       return;
     }
     Hx.seal();
-    _hsk1();
+    widget.start ? _chapter1() : _hsk1();
   }
 
   void _hsk1() {
@@ -476,12 +496,13 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
 
   Widget _end(BuildContext context) {
     final c = app.first;
-    final n = _next;
+    // at the start the last page, or a skip, leads to Chapter 1
+    final n = skipped ? null : _next, go1 = widget.start && n == null;
     return Stack(
       fit: StackFit.expand,
       children: [
         SunScene(
-          key: ValueKey('end$at'),
+          key: ValueKey('end$at$skipped'),
           share: MediaQuery.textScalerOf(context).scale(1) > 1.25 ? .30 : .38,
           sun: 96,
           art: SizedBox(
@@ -496,7 +517,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                   alignment: Alignment.bottomCenter,
                   children: [
                     const HuhuCub(size: 186, pose: FScene.happy),
-                    Positioned(right: 2, top: 4, child: Enter(delay: 260, scale: 1.7, child: Transform.rotate(angle: -.1, child: const GoodSeal(size: 58)))),
+                    if (!skipped) Positioned(right: 2, top: 4, child: Enter(delay: 260, scale: 1.7, child: Transform.rotate(angle: -.1, child: const GoodSeal(size: 58)))),
                   ],
                 ),
               ),
@@ -508,20 +529,20 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
               children: [
                 Semantics(
                   header: true,
-                  child: Text(c.done(at), textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w700, c: Th.pal(context).fg, h: 1.2, ls: -.3)),
+                  child: Text(skipped ? c.ready1 : c.done(at), textAlign: TextAlign.center, style: F.s(25, w: FontWeight.w700, c: Th.pal(context).fg, h: 1.2, ls: -.3)),
                 ),
                 const SizedBox(height: 14),
                 GoBtn(
-                  label: n != null ? c.next(c.lesson(n).$1) : app.mapc.fromStage0(app.lm.baseLevel().clamp(1, 6)),
+                  label: go1 ? c.chapter1 : n != null ? c.next(c.lesson(n).$1) : app.mapc.fromStage0(app.lm.baseLevel().clamp(1, 6)),
                   wide: true,
                   onTap: _onward,
                 ),
-                QuietLink(c.enough, onTap: _stop),
+                QuietLink(go1 ? c.toHome : (widget.start ? c.skip : c.enough), onTap: go1 || !widget.start ? _stop : _skip),
               ],
             ),
           ),
           children: [
-            CalmList([
+            if (skipped) QuietLine(c.later0) else CalmList([
               for (final w in _words)
                 CalmRow(
                   title: w.zh,
@@ -537,7 +558,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
             ]),
           ],
         ),
-        Positioned.fill(child: IgnorePointer(child: Confetti(key: ValueKey('c$at'), count: Confetti.lessonPieces, seed: at + 3))),
+        if (!skipped) Positioned.fill(child: IgnorePointer(child: Confetti(key: ValueKey('c$at'), count: Confetti.lessonPieces, seed: at + 3))),
       ],
     );
   }

@@ -1,5 +1,5 @@
 // A learner's first minutes (Josh, 26 and 31 Dec 2026): the start holds only settings (language, how far, minutes a day),
-// then Home with one button, Chapter 1. Stage 0 stands on the map alone: six introductions without a question. Shots: test/goldens/fs-*
+// then Stage 0, six introductions without a question, which can be skipped on every page and lead to Chapter 1. Shots: test/goldens/fs-*
 import 'dart:async';
 import 'dart:io';
 
@@ -9,6 +9,7 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/first_i18n.dart';
 import 'package:xueci/app/first_steps.dart';
 import 'package:xueci/app/huhu_tour.dart';
+import 'package:xueci/app/lesson.dart' show LessonNav;
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
@@ -138,7 +139,6 @@ void main() {
     await close(t);
   });
 
-  // Josh, 31 Dec 2026: the language and one answer, the five tones without a quiz, Home; Chapter 1 is theirs to open
   void atHome(WidgetTester t, String why) {
     expect(find.byType(FirstLessonPage), findsNothing, reason: why);
     expect(find.byType(WelcomePage), findsNothing, reason: why);
@@ -149,7 +149,8 @@ void main() {
     expect(FirstSteps.due, isFalse, reason: why);
   }
 
-  testWidgets('never studied: the welcome, the five tones, Home', (t) async {
+  // Josh, 31 Dec 2026: "taruh tahap 0 aja … di tahap akhir bisa melewatinya dan digiring ke bab 1"
+  testWidgets('never studied: the welcome, the whole of Stage 0, Chapter 1, and Home behind it', (t) async {
     Native.androidTest = true;
     await boot(t);
     await open(t, _phone, 1, () {});
@@ -158,17 +159,54 @@ void main() {
     expect(heard, ['first-nihao']);
     await snap(t, 'welcome');
     await tapText(t, app.first.never, 40);
-    heard.clear();
-    for (var k = 0; k < 5; k++) {
-      expect(lesson(t).i, k);
-      await steps(t, 60);
-      await snap(t, 'tone$k');
-      await tapText(t, k < 4 ? app.first.go : app.first.toHome, 30);
+    for (var l = 0; l < FirstCopy.lessons; l++) {
+      expect(lesson(t).at, l);
+      await steps(t, 40);
+      if (l < 2) await snap(t, 'start$l');
+      await toEnd(t);
+      await steps(t, 40);
+      expect(find.text(app.first.toHome), l < 5 ? findsNothing : findsOneWidget);
+      if (l == 0 || l == 5) await snap(t, 'start-end$l');
+      await tapText(t, l < 5 ? app.first.next(app.first.lesson(l + 1).$1) : app.first.chapter1, 40);
     }
-    expect(heard, containsAll(['first-ma2', 'first-ma3', 'first-ma4', 'first-mama']));
-    atHome(t, 'after the last tone');
+    expect(SyllabusEngine.stage0DoneCount(app), 6);
+    expect(find.byType(FirstLessonPage), findsNothing);
+    expect((app.screen, LessonNav.chapterId), ('lesson', 'h1-01'));
+    await t.binding.handlePopRoute();
+    await steps(t, 40);
+    atHome(t, 'back from Chapter 1');
     await snap(t, 'home');
     await close(t);
+  });
+
+  testWidgets('a skip from any page, or from the end of a lesson, leads to Chapter 1 or Home', (t) async {
+    for (final (l, k) in [for (var l = 0; l < FirstCopy.lessons; l++) for (final k in [0, 1, 99]) if (l < 5 || k < 99) (l, k)]) {
+      for (final home in [false, true]) {
+        final why = 'lesson $l page $k, home $home';
+        await boot(t);
+        await open(t, _phone, 1, () {});
+        await steps(t, 24);
+        await tapText(t, app.first.never, 24);
+        lesson(t).jump(l, k);
+        await steps(t, 24);
+        await tapText(t, app.first.skip, 30);
+        expect(find.text(app.first.ready1), findsOneWidget, reason: why);
+        if (l == 0 && k == 0 && !home) await snap(t, 'skipped');
+        final at = t.getCenter(find.text(home ? app.first.toHome : app.first.chapter1));
+        await t.tapAt(at);
+        await t.pump(const Duration(milliseconds: 40));
+        await t.tapAt(at); // (a second tap while the page slides away)
+        await steps(t, 40);
+        expect(find.byType(FirstLessonPage), findsNothing, reason: why);
+        if (home) {
+          atHome(t, why);
+        } else {
+          expect((app.screen, LessonNav.chapterId), ('lesson', 'h1-01'), reason: why);
+        }
+        await t.pump(const Duration(seconds: 7));
+        await close(t);
+      }
+    }
   });
 
   // "jangan sampai ada bug tidak bisa masuk beranda": every way out of every page, with a voice that is well, hangs or breaks,
@@ -177,8 +215,7 @@ void main() {
     testWidgets('Home is reached from every page of the start, the voice $voice', (t) async {
       Native.androidTest = true;
       for (final way in ['skip', 'close', 'back', 'through', 'hurry']) {
-        for (var page = 0; page < 5; page++) {
-          if (way == 'skip' && page == 4) continue; // (the last page has Home itself)
+        for (var page = 0; page < 3; page++) {
           if ((way == 'through' || way == 'hurry') && page > 0) continue;
           final why = '$way at page $page, the voice $voice';
           await boot(t);
@@ -203,6 +240,8 @@ void main() {
               await t.tapAt(at);
               await t.pump(const Duration(milliseconds: 40));
               await t.tapAt(at);
+              await steps(t, 24);
+              await tapText(t, app.first.toHome, 8);
             case 'close':
               final at = t.getCenter(shut.first);
               await t.tapAt(at);
@@ -211,15 +250,21 @@ void main() {
             case 'back':
               await t.binding.handlePopRoute();
             case 'through':
-              for (var k = 0; k < 5; k++) {
-                await tapText(t, k < 4 ? app.first.go : app.first.toHome, 8);
-              }
+              lesson(t).jump(5, 0);
+              await steps(t, 10);
+              await toEnd(t);
+              // (the others are still open: the end offers them, and the skip beside them)
+              await tapText(t, app.first.skip, 24);
+              await tapText(t, app.first.toHome, 8);
             case 'hurry':
               final at = t.getCenter(find.text(app.first.go).hitTestable());
-              for (var k = 0; k < 14 && find.byType(FirstLessonPage).evaluate().isNotEmpty; k++) {
+              for (var k = 0; k < 14; k++) {
                 await t.tapAt(at);
                 await t.pump(const Duration(milliseconds: 60));
               }
+              await t.pump(const Duration(seconds: 1));
+              if (!lesson(t).skipped) await tapText(t, app.first.skip, 24);
+              await tapText(t, app.first.toHome, 8);
           }
           await steps(t, 40);
           atHome(t, why);
@@ -230,7 +275,7 @@ void main() {
     });
   }
 
-  testWidgets('the app closed in the middle of the tones opens on Home', (t) async {
+  testWidgets('the app closed in the middle of Stage 0 opens on Home', (t) async {
     await boot(t);
     await open(t, _phone, 1, () {});
     await steps(t, 24);
@@ -239,7 +284,7 @@ void main() {
     await close(t);
   });
 
-  testWidgets('the six introductions: open in any order on the map, one button a page, then HSK 1', (t) async {
+  testWidgets('the six introductions: one after another on the map, one button a page, then HSK 1', (t) async {
     await boot(t);
     app.store.set('xc_onb', 1);
     await open(t, _phone, 1, () {
@@ -420,11 +465,11 @@ void main() {
       await steps(t, 20);
       await tapText(t, app.first.never, 30);
       final h = lesson(t);
-      for (final k in [0, 4]) {
-        h.jump(-1, k);
-        await steps(t, 60);
-        await snap(t, 'tone$k-$name');
-      }
+      h.jump(1, 0);
+      await steps(t, 60);
+      await snap(t, 'start-$name');
+      await tapText(t, app.first.skip, 30);
+      await snap(t, 'skipped-$name');
       await tapText(t, app.first.toHome, 30);
       await snap(t, 'home-$name');
       app.mapLv = 0;

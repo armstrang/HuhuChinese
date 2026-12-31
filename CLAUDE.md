@@ -327,7 +327,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
     - The gate is a card like a chapter (`_pick == _gate`), not a popover. `ui/level_end.dart` `levelEnd()` is the one place that says what comes after the
       last chapter (breakthrough, strengthen, wait, placement); the map and Home's Today card (`ActivePathSnapshot.levelDone`) both use it.
     - BCT: a module's button opens its lesson; its gate is the BCT rank exam, never HSK's test; `computeFiveSkills` counts only its own book's marks.
-    - Stage 0: optional, only here; its last page leads to HSK 1 (or the learner's own level); see *First steps*.
+    - Stage 0: optional, here and at the start; its last page leads to HSK 1 (or the learner's own level); see *First steps*.
   - **Deep audit, 24 Dec 2026 (Josh: "Kerjakan semuanya", 26 findings; list in the Project doc `claude/huhu-audit-peta-bab.md`)**; tests
     `fair_questions_test`, `audit_deep_test`:
     - One right answer: `app/distinct.dart` (`Distinct`) says which options may not stand together: a shared meaning, the same sound, grammar words
@@ -684,11 +684,11 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **No living layer any more** (27 Dec 2026: motes, mist and washes are gone with the flat design); still **no lightning anywhere**.
 - **Visual effects** setting: full (the default, Josh)/auto/low; auto steps down once if frames are slow (toast). Low = no blur, no glow.
 - **First steps (Josh, 26 and 31 Dec 2026)**: read `docs/first-steps.md` before touching any of it. **The start is**: the welcome (`ui/welcome.dart`: language, new or
-  not) → the five tones, only heard, no quiz (`FirstLessonPage.tones`, `firstTones()`) → the whole Home. No chapter opens by itself and there is no small
-  Home any more (Josh: "biar mereka sendiri yang decide"); every way out of every page leads Home, also when the voice hangs. Who studied before takes the
-  placement test or starts at HSK 1: there is no list of levels to pick from. **Stage 0 stands on the Chapter Map alone**
+  not) → Stage 0 (`FirstLessonPage.start`), "Lewati" on every page → "Mulai Bab 1" or Home (Josh, 31 Dec 2026, last word: Stage 0 is back at the start since
+  its sounds are good and it can be skipped). Every way out of every page leads there, also when the voice hangs. Who studied before takes the
+  placement test or starts at HSK 1: there is no list of levels to pick from. **Stage 0 stands on the Chapter Map too**
   (`app/first_steps.dart` data, `ui/first_lesson.dart`, `ui/tone_line.dart`, `ui/first_art.dart`, `ui/huhu_cub.dart` = Huhu alive in canvas): six
-  introductions, one after another, **no quiz** and "Continue" on every page at once; it never stands before Chapter 1 and is no `NextPillarKind`. Marks
+  introductions, one after another, **no quiz** and "Continue" on every page at once; it is no `NextPillarKind`. Marks
   `n0`…`n5` in `sy.s0` with the old `0`…`3` written too. Sounds in the app itself: `assets/first` (`tool/make_first_voice.py`, `first-<name>`).
   A page never waits for the end of a sound to let the learner on. `first_steps_test` → `goldens/fs-*`.
 - **One level after the other (Josh, 31 Dec 2026: "harus berurutan … yang lain terkunci, cuma bisa dilihat")**: `App.levelOpen(l)` is the one place that

@@ -20,9 +20,8 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 - Inside the pages too: the next question comes from the side with its answers one after another, a tab's content moves the way you tap, and a grammar point, your statistics, Huhu Laoshi's pages and each part of a simulation open out of what you tapped. After a miss, the right answer slides up next to yours. Lesson questions used to change with a cut.
 
 ### New to Mandarin
-- The start is short: your language and whether you are new. If you are, Huhu lets you hear the four tones and the neutral one. There is nothing to answer or memorise, and you can skip it. Then you are on Home, and where you begin is up to you.
+- The start is short: your language and whether you are new. If you are, Huhu introduces the sounds of Mandarin in six small steps (Stage 0): greetings, the tones, sounds that look alike, characters that grow out of pictures and your first sentences. There is no quiz and nothing to memorise, you can skip it on any page, and then Chapter 1 is waiting. Stage 0 stays on the Chapter Map.
 - If you have studied before, the placement test opens the level that fits you, or you get your old progress back. The levels above yours stay locked: you can look at their chapters, and study them once you finish the level before or pass the test. The word list and the grammar book are open at every level.
-- Want to meet the sounds first? Stage 0 on the Chapter Map has six small introductions: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They have no quiz and need no microphone, and each one opens the next.
 
 ### Voices and downloads
 - Every word now has a recording: most are read by people, the newer ones by a generated voice. So do the grammar book's examples, the readings, the conversations and the simulations. All of it, with the story pictures, comes with the app and works without internet, and you no longer need to install a Mandarin voice on your phone.

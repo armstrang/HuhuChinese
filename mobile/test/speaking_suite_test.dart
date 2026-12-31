@@ -206,6 +206,7 @@ void main() {
       await t.tap(find.descendant(of: find.byType(SegPill), matching: find.text(app.calm.hubHskk)));
       await t.pump(const Duration(milliseconds: 400));
 
+      app.lm.setRealm(6, 'test', {'m': 5, 'per': const [1, 1, 1, 1, 1, 0], 'pt': [app.lm.now()]}); // (every level is theirs)
       // 2. HSK Shadowing shows HSK 1-6 only (NOT BCT A/B) and hides pinyin on HSK 4.
       app.go('shadowing');
       await t.pump(const Duration(milliseconds: 500));

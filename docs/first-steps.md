@@ -1,27 +1,26 @@
 # A learner's first steps
 
 What someone sees who has just installed the app (Josh, 26 Dec 2026: "pengalaman yang sangat mudah"). Nobody who already
-uses the app sees the welcome or the tones.
+uses the app sees the welcome or Stage 0 at the start.
 
-1. **The start: language, new or not, the tones, Home** (Josh, 31 Dec 2026). The welcome (`lib/ui/welcome.dart`): Huhu says
-   你好, his four languages stand in the open under him (the phone's own is chosen), and he asks one question, "Pernah
-   belajar Mandarin?".
-   *Never* shows the five tones (`FirstLessonPage.tones`, `firstTones()`): one syllable in tone 1, 2, 3, 4 and the neutral one
-   (mā má mǎ mà māma), its sound large, the character small beside its meaning. **No quiz, nothing to memorise**, "Lanjut" and
-   "Lewati" on every page, then the whole Home.
+1. **The start: language, new or not, Stage 0, Chapter 1** (Josh, 31 Dec 2026, his last word on it). The welcome
+   (`lib/ui/welcome.dart`): Huhu says 你好, his four languages stand in the open under him (the phone's own is chosen), and he
+   asks one question, "Pernah belajar Mandarin?".
+   *Never* opens Stage 0 from its first lesson (`FirstLessonPage.start`, the same six as on the map). **No quiz, nothing to
+   memorise**; "Lanjut" and "Lewati" work on every page from the first moment. The end of the last lesson, and a skip from
+   anywhere, stand before one button, "Mulai Bab 1", with "Ke Beranda" under it; the cross at the top leads Home.
    *I have* offers the placement test (the only thing that opens a level), the old progress (Drive or a file), or starting at
    HSK 1. **Nobody picks a level by themselves** (Josh, 31 Dec 2026: a list of six levels let people jump to the high ones). Levels
    above one's own stay shut on the Chapter Map until a test opens them. Left before or in the middle, the test leads Home.
    It comes when `FirstSteps.due`: no goal, no `xc_onb`, no progress on the phone. The answer is kept at once, so an app closed in
-   the middle of the tones opens on Home. The tour and the minutes a day stay in Settings.
-2. **No chapter opens by itself and Home is the whole Home.** Someone who knows nothing gives up when a lesson is put in front of
-   them; Chapter 1 is on Home for when they want it. **Don't bring back a small Home with one button, or a lesson at the start.**
-3. **Stage 0 stands on the Chapter Map alone** (the 0 in the row of levels): six small introductions for who wants them,
-   one after another (`lib/app/first_steps.dart` = the pages as data, `lib/ui/first_lesson.dart` = the screen): 1 greetings,
-   2 tones 1 and 4, 3 tones 2 and 3 and ní hǎo, 4 q/ch x/sh j/zh, 5 characters from pictures, 6 first sentences. It never
-   stands before Chapter 1 and nothing leads into it by itself. **Don't put it back at the start.**
+   the middle of Stage 0 opens on Home. The tour and the minutes a day stay in Settings.
+2. **Home is the whole Home.** Don't bring back a small Home with one button.
+3. **Stage 0 also stands on the Chapter Map** (the 0 in the row of levels): six small introductions, one after another
+   (`lib/app/first_steps.dart` = the pages as data, `lib/ui/first_lesson.dart` = the screen): 1 greetings, 2 tones 1 and 4,
+   3 tones 2 and 3, the neutral one and ní hǎo, 4 q/ch x/sh j/zh, 5 characters from pictures, 6 first sentences.
+   Why it had left the start for a day: it could not be skipped, and its sounds were bad. Both must stay fixed.
 
-## Rules for a page of the tones and of Stage 0
+## Rules for a page of Stage 0
 
 - **No quiz** (Josh, 31 Dec 2026: "jangan ada quiz, cukup pengenalan aja"): one page, one thing to see and hear, one short line.
 - "Continue" stands on every page from the first moment. Nothing waits for the voice: until 31 Dec the talk with Huhu went on

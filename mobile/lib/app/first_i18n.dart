@@ -1,5 +1,5 @@
 /// 4-language (id, en, th, vi) copy of a learner's first steps (Josh, 26 Dec 2026: "pengalaman yang sangat mudah"): the
-/// welcome, the six small lessons on the Chapter Map (Stage 0), the tones at the start. Short lines, one thought each.
+/// welcome, the six small lessons on the Chapter Map (Stage 0), which also stand at the start. Short lines, one thought each.
 library;
 
 import 'speaking_i18n.dart' show spkText;
@@ -42,8 +42,15 @@ class FirstCopy {
   };
   String toneN(int t) => t == 5 ? _t('Nada netral', 'Neutral tone', 'เสียงเบา', 'Thanh nhẹ') : _t('Nada $t', 'Tone $t', 'เสียง $t', 'Thanh $t');
 
-  // ---- the tones at the start
-  String get tones => _t('Nada Mandarin', 'The tones of Mandarin', 'เสียงวรรณยุกต์จีน', 'Thanh điệu tiếng Trung');
+  // ---- Stage 0 at the start
+  String get chapter1 => _t('Mulai Bab 1', 'Start Chapter 1', 'เริ่มบทที่ 1', 'Bắt đầu Bài 1');
+  String get ready1 => _t('Siap mulai Bab 1?', 'Ready for Chapter 1?', 'พร้อมเริ่มบทที่ 1 ไหม?', 'Sẵn sàng vào Bài 1 chưa?');
+  String get later0 => _t(
+    'Pengenalan suara tadi ada di Peta Bab, Tahap 0. Buka kapan saja.',
+    'The introduction to the sounds is on the Chapter Map, Stage 0. Open it any time.',
+    'บทแนะนำเสียงอยู่ในแผนที่บทเรียน ขั้น 0 เปิดได้ทุกเมื่อ',
+    'Phần làm quen âm thanh nằm ở Bản đồ bài, Giai đoạn 0. Mở lúc nào cũng được.',
+  );
   String get justHear => _t('Dengarkan saja. Tidak perlu dihafal.', 'Just listen. Nothing to memorise.', 'แค่ฟังก็พอ ไม่ต้องท่องจำ', 'Chỉ cần nghe. Không phải học thuộc.');
   String get toHome => _t('Ke Beranda', 'Go to Home', 'ไปหน้าแรก', 'Vào Trang chủ');
   String get skip => _t('Lewati', 'Skip', 'ข้าม', 'Bỏ qua');
