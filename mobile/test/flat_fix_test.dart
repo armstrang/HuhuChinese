@@ -109,7 +109,12 @@ void main() {
         app.runner.next();
         await steps(t, 3);
       }
+      r.t1 = r.t0 + 95000; // the time it shows is not this machine's
+      app.changed();
       await steps(t, 12);
+      for (var i = 0; i < 10; i++) {
+        await t.pump(const Duration(milliseconds: 200)); // the words that fly to the seal have landed
+      }
       await snap(t, 'end-$look');
       await close(t);
     });
