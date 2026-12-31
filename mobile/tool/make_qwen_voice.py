@@ -38,6 +38,9 @@ WORD_SPEAKER = 'Serena'
 ROLE_SPEAKER = {'m': ['Uncle_Fu', 'orang-m1', 'orang-m2'], 'f': ['Serena', 'Vivian', 'orang-f1']}
 # who takes the place of a Kokoro speaker (14, 30, 50 are women) on the other pages
 SID_SPEAKER = {'14': 'Serena', '30': 'Vivian', '50': 'orang-f1', '64': 'Uncle_Fu', '76': 'Uncle_Fu', '72': 'orang-m1', '94': 'orang-m2'}
+# questions of the simulations Vivian does not say clearly (女的 is heard as 你的)
+SAID_BY = dict.fromkeys(['女的心情怎么样？', '女的妹妹在哪儿工作？', '女的觉得合同哪里有问题？', '女的去上海做什么？', '女的为什么搬到郊区？',
+                         '专家建议每天至少笑多长时间？', '根据这段话，拖延常常和什么有关？'], 'orang-m2')
 CAST_DIR = os.path.join(fix.ROOT, 'content', 'story', 'cast')
 FRAMES = 12.5  # audio frames a second
 ROOM = 480      # characters spoken at once, the longest line times the lines: what 16 GB hold
@@ -73,6 +76,10 @@ def jobs(kind):
         seed = zlib.crc32(r['page'].encode())
         who = {'男': ['Uncle_Fu', 'orang-m1'], '女': ['Serena', 'orang-f1'], '问': ['Vivian'] * 2}.get(r['who'], ['Vivian', 'orang-m2'])[
             seed % 2 if r['who'] else seed // 2 % 2]
+        if who == 'orang-m1' and r['level'] in ('1', '2', '3', '101'):  # he speaks too fast for a beginner
+            who = 'Uncle_Fu'
+        if r['zh'] in SAID_BY:
+            who = SAID_BY[r['zh']]
         out.append({'clip': r['clip'], 'zh': r['zh'], 'who': who, 'read': '', 'code': ('webm', 20, mv.OPUS_KBPS),
                     'level': {'101': 'a', '102': 'b'}.get(r['level'], r['level'])})
     return out
