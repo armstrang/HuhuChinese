@@ -111,6 +111,9 @@ def jobs(kind):
         rows = fix.tsv(os.path.join(fix.ROOT, 'content/speak/words.tsv'))
         return [{'clip': r['clip'], 'zh': r['zh'], 'who': WORD_SPEAKER, 'read': r['read'], 'code': fix.CODE['wd']}
                 for r in rows if r['src'][0] == 'k' and r['from'] not in '123456']
+    if kind == 'first':  # the phrases of the first lessons, copied into mobile/assets/first; the single syllables there are people's
+        import make_first_voice as mf
+        return [{'clip': n, 'zh': t, 'who': 'liuxiaolu', 'read': '', 'code': ('webm', 20, 24), 'level': '1'} for n, (t, tone) in mf.CLIPS.items() if not tone]
     if kind == 'shadow':
         return [{'clip': c, 'zh': t, 'who': SID_SPEAKER[w.split(':')[1]], 'read': '', 'code': fix.CODE['sh'], 'level': c[2]}
                 for c, t, w in fix.sv.load()[0]]
@@ -312,7 +315,7 @@ def unpacked(path, out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('kind', choices=['word', 'talk', 'mock', 'shadow', 'speak', 'say', 'rest-word'])
+    ap.add_argument('kind', choices=['word', 'talk', 'mock', 'shadow', 'speak', 'say', 'rest-word', 'first'])
     ap.add_argument('--out', required=True)
     ap.add_argument('--model', default='')
     ap.add_argument('--asr', default='')
