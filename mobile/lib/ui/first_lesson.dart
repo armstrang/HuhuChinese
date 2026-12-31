@@ -30,6 +30,11 @@ import 'tone_line.dart';
 import 'turn.dart';
 import 'widgets.dart' show OneWord;
 
+/// after the welcome: the five tones, then Home
+void openFirstTones(NavigatorState nav) => nav.pushReplacement(
+  MaterialPageRoute<void>(settings: const RouteSettings(name: 'first_tones'), builder: (_) => const FirstLessonPage.tones()),
+);
+
 /// opens lesson [index]; [onHsk1] runs when the last one is finished and HSK 1 begins
 void openStage0Lesson(BuildContext context, int index, {VoidCallback? onHsk1}) {
   Navigator.of(context).push(
@@ -43,14 +48,18 @@ void openStage0Lesson(BuildContext context, int index, {VoidCallback? onHsk1}) {
 class FirstLessonPage extends StatefulWidget {
   final int index;
   final VoidCallback? onHsk1;
-  const FirstLessonPage({super.key, required this.index, this.onHsk1});
+
+  /// the five tones at the start: no lesson of the map, it ends on Home
+  final bool tones;
+  const FirstLessonPage({super.key, required this.index, this.onHsk1}) : tones = false;
+  const FirstLessonPage.tones({super.key}) : index = 0, onHsk1 = null, tones = true;
   @override
   State<FirstLessonPage> createState() => FirstLessonPageState();
 }
 
 class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderStateMixin {
   late int at = widget.index;
-  late List<FPage> pages = firstLesson(at);
+  late List<FPage> pages = widget.tones ? firstTones() : firstLesson(at);
 
   /// the page shown; pages.length = the end
   int i = 0;
@@ -69,6 +78,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
 
   FPage get page => pages[i];
   bool get ended => i >= pages.length;
+  bool get _last => widget.tones && i == pages.length - 1;
 
   @override
   void initState() {
@@ -97,7 +107,12 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       voice.forward(from: 0);
     }
     // (a phone that never says the sound has ended counts as silent)
-    final ok = await firstSay(w).timeout(const Duration(seconds: 6), onTimeout: () => false);
+    bool ok;
+    try {
+      ok = await firstSay(w).timeout(const Duration(seconds: 6), onTimeout: () => false);
+    } catch (_) {
+      ok = false; // (a player that breaks is a silent one)
+    }
     if (!mounted || tk != _token) return;
     setState(() {
       playing = false;
@@ -135,7 +150,8 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
   }
 
   void next() {
-    if (ended) return;
+    if (ended || _gone) return;
+    if (_last) return _stop();
     _auto?.cancel();
     _token++;
     firstHush();
@@ -156,8 +172,10 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
   /// in tests: straight to a page
   @visibleForTesting
   void jump(int l, int k) => setState(() {
-    at = l;
-    pages = firstLesson(l);
+    if (l >= 0) {
+      at = l;
+      pages = firstLesson(l);
+    }
     i = math.min(k, pages.length);
     _enter();
   });
@@ -188,8 +206,8 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                         child: LiveHead(
                           marks: [for (var k = 0; k < pages.length; k++) k < i ? true : null],
                           i: i,
-                          title: app.first.lesson(at).$1,
-                          onClose: () => Navigator.of(context).pop(),
+                          title: widget.tones ? app.first.tones : app.first.lesson(at).$1,
+                          onClose: _stop,
                         ),
                       ),
                       Expanded(child: PageTurn(row: at, id: '$at-$i', at: i, child: _room(context))),
@@ -216,7 +234,9 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
       children: [
         HillsUnder(child: line),
         SizedBox(height: low ? 12 : 20),
-        GoBtn(label: app.first.go, wide: true, onTap: next),
+        GoBtn(label: _last ? app.first.toHome : app.first.go, wide: true, onTap: next),
+        // (it keeps its place on the last page, so the button does not jump)
+        if (widget.tones) Visibility(visible: !_last, maintainSize: true, maintainAnimation: true, maintainState: true, child: QuietLink(app.first.skip, onTap: _stop)),
       ],
     );
     final side = math.max(16.0, mq.padding.left), sideR = math.max(16.0, mq.padding.right);
@@ -281,14 +301,14 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                     label: '${c.toneN(w.tone)}, ${c.toneName(w.tone)}',
                     child: AnimatedBuilder(
                       animation: voice,
-                      builder: (c, _) => ToneLine(tone: w.tone, ink: voice.value, color: p.t(w.tone), staff: true, width: 15, dot: voice.isAnimating),
+                      builder: (c, _) => ToneLine(tone: w.tone, ink: voice.value, color: p.t(w.tone == 5 ? 1 : w.tone), staff: true, width: 15, dot: voice.isAnimating),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          _line('${c.toneN(w.tone)}: ${c.toneName(w.tone)}', off ?? note),
+          _line('${c.toneN(w.tone)}: ${c.toneName(w.tone)}', off ?? (widget.tones && i == 0 ? '$note ${c.justHear}' : note)),
         );
       case FMouth(:final a, :final b):
         return (
@@ -425,11 +445,17 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
   }
 
   void _hsk1() {
+    if (_gone) return;
+    _gone = true;
     Navigator.of(context).pop();
     widget.onHsk1 != null ? widget.onHsk1!() : app.go('syllabus');
   }
 
+  /// closes this page once: a second tap while it slides away must never close what is under it
+  bool _gone = false;
   void _stop() {
+    if (_gone) return;
+    _gone = true;
     firstHush();
     Navigator.of(context).pop();
   }
@@ -486,7 +512,7 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                 ),
                 const SizedBox(height: 14),
                 GoBtn(
-                  label: n != null ? c.next(c.lesson(n).$1) : (app.lm.baseLevel() > 1 ? app.mapc.fromStage0(app.lm.baseLevel().clamp(1, 6)) : c.toCh1),
+                  label: n != null ? c.next(c.lesson(n).$1) : app.mapc.fromStage0(app.lm.baseLevel().clamp(1, 6)),
                   wide: true,
                   onTap: _onward,
                 ),
@@ -709,13 +735,12 @@ class _ToneWord extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(w.zh, locale: const Locale('zh', 'CN'), style: F.s(46, family: F.hz, w: FontWeight.w700, c: p.fg, h: 1.15)),
-            const SizedBox(width: 14),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(w.py, style: F.s(25, w: FontWeight.w800, c: p.t(w.tone), h: 1.15)),
-                Text(w.mean, style: F.s(16, c: p.soft, h: 1.3)),
+                // the sound is the lesson: large; the character only beside its meaning
+                Text(w.py, style: F.s(46, w: FontWeight.w800, c: p.t(w.tone == 5 ? 1 : w.tone), h: 1.15)),
+                Text('${w.zh} · ${w.mean}', style: F.s(17, c: p.soft, h: 1.3)),
               ],
             ),
             const SizedBox(width: 16),

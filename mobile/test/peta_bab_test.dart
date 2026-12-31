@@ -297,7 +297,7 @@ void main() {
         p.next();
         await steps(t, 30);
         expect(SyllabusEngine.stage0Flags(app)[i], isTrue);
-        await tapText(t, i < 5 ? app.first.next(app.first.lesson(i + 1).$1) : app.first.toCh1);
+        await tapText(t, i < 5 ? app.first.next(app.first.lesson(i + 1).$1) : app.mapc.fromStage0(1));
       }
       // the last one leads to HSK 1
       expect(app.mapLv, 1);

@@ -211,7 +211,7 @@ bool _showTabs(BuildContext context) {
       !app.menuOpen &&
       !app.inExam &&
       app.mockPick.isEmpty &&
-      !(s == 'home' && (FirstSteps.due || FirstSteps.small)) &&
+      !(s == 'home' && FirstSteps.due) &&
       !runLive;
 }
 
@@ -232,7 +232,7 @@ bool get runLive {
 /// switch
 bool toastOnSky(BuildContext c) => !runLive && (app.screen == 'home' || (app.screen == 'syllabus' && !lowRoom(c)));
 
-bool toastOnTop() => runLive || (app.screen == 'home' && (FirstSteps.due || FirstSteps.small)) || const ['session', 'syllabus', 'laoshi', 'paper', 'grammar', 'ear', 'placement', 'bt'].contains(app.screen);
+bool toastOnTop() => runLive || (app.screen == 'home' && FirstSteps.due) || const ['session', 'syllabus', 'laoshi', 'paper', 'grammar', 'ear', 'placement', 'bt'].contains(app.screen);
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -451,8 +451,8 @@ class _ShellState extends State<Shell> {
   }
 
   void _scheduleTour(String screen, bool bctMode) {
-    // one thing at a time: no spotlight over a learner's first steps
-    if (FirstSteps.due || FirstSteps.small) return;
+    // one thing at a time: no spotlight behind the welcome
+    if (FirstSteps.due) return;
     if ((screen == 'stats' || screen == 'soul') && app.soulTab != 0) return;
     HuhuTour.I.maybeScheduleForScreen(
       app,

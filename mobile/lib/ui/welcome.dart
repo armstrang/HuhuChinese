@@ -1,5 +1,5 @@
-/// The first thing a new learner sees (Josh, 26 Dec 2026), in place of the tour: Huhu and one question. "Never" asks
-/// the minutes a day and leads Home, to Chapter 1; "I have" asks how far, or offers the test or the old progress.
+/// The first thing a new learner sees (Josh, 26 Dec 2026), in place of the tour: Huhu and one question. "Never" shows
+/// the five tones and leads Home; "I have" asks how far, or offers the test or the old progress.
 library;
 
 import 'dart:async';
@@ -12,7 +12,7 @@ import '../app/first_steps.dart';
 import '../app/huhu_tour.dart';
 import 'backup_sheet.dart' show openBackup;
 import 'calm_kit.dart';
-import 'first_goal.dart';
+import 'first_lesson.dart' show openFirstTones;
 import 'glass.dart';
 import 'huhu_cub.dart';
 import 'kit.dart' show GoBtn;
@@ -73,26 +73,29 @@ class _WelcomePageState extends State<WelcomePage> {
     }
   }
 
-  /// the start holds only settings (Josh, 31 Dec 2026): the language, how far, the minutes a day; then Home and its one
-  /// button, Chapter 1
+  /// the language and this one answer, then the five tones, then Home (Josh, 31 Dec 2026). No chapter opens by itself:
+  /// "biar mereka sendiri yang decide". The minutes a day are in Settings
   void _never() {
     if (_leaving) return;
     _leaving = true;
     firstHush();
-    FirstSteps.never();
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(settings: const RouteSettings(name: 'first_goal'), builder: (_) => const FirstGoalPage()),
-    );
+    _noTour();
+    FirstSteps.known();
+    openFirstTones(Navigator.of(context));
   }
 
-  /// they know their way: no tour over Home either
+  /// no tour over Home on the first day (it stays in Settings › Help)
+  void _noTour() {
+    for (final id in const ['home', 'syllabus']) {
+      HuhuTour.I.markSeen(app, id);
+    }
+  }
+
   void _close([void Function()? then]) {
     if (_leaving) return;
     _leaving = true;
     firstHush();
-    for (final id in const ['home', 'syllabus']) {
-      HuhuTour.I.markSeen(app, id);
-    }
+    _noTour();
     final nav = Navigator.of(context);
     if (nav.canPop()) nav.pop();
     then?.call();
@@ -283,7 +286,7 @@ class _WelcomePageState extends State<WelcomePage> {
               sub: 'HSK $l',
               onTap: () {
                 FirstSteps.atLevel(l);
-                _close(() => app.go('syllabus'));
+                _close();
               },
             ),
         ]),

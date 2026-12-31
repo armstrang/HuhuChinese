@@ -9,14 +9,11 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/first_i18n.dart';
 import 'package:xueci/app/first_steps.dart';
 import 'package:xueci/app/huhu_tour.dart';
-import 'package:xueci/app/lesson/marks.dart';
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/syllabus.dart';
 import 'package:xueci/app/syllabus_i18n.dart';
-import 'package:xueci/ui/first_goal.dart';
 import 'package:xueci/ui/first_lesson.dart';
 import 'package:xueci/ui/home14.dart';
-import 'package:xueci/ui/home_first.dart';
 import 'package:xueci/ui/shell.dart';
 import 'package:xueci/ui/syllabus_screen.dart';
 import 'package:xueci/ui/welcome.dart';
@@ -135,12 +132,23 @@ void main() {
     expect(app.hasAnyProgress(), isFalse);
     expect(FirstSteps.due, isTrue);
     await tapText(t, app.first.never, 30);
-    expect(find.byType(FirstGoalPage), findsOneWidget);
+    expect(find.byType(FirstLessonPage), findsOneWidget);
     expect(HuhuTour.I.active, isFalse);
     await close(t);
   });
 
-  testWidgets('never studied: welcome, the minutes a day, Home with one button, Chapter 1, the whole Home', (t) async {
+  // Josh, 31 Dec 2026: the language and one answer, the five tones without a quiz, Home; Chapter 1 is theirs to open
+  void atHome(WidgetTester t, String why) {
+    expect(find.byType(FirstLessonPage), findsNothing, reason: why);
+    expect(find.byType(WelcomePage), findsNothing, reason: why);
+    expect(app.screen, 'home', reason: why);
+    expect(find.byType(Home14), findsOneWidget, reason: why);
+    expect(find.byType(TabBar2).hitTestable(), findsOneWidget, reason: why);
+    expect(HuhuTour.I.active, isFalse, reason: why);
+    expect(FirstSteps.due, isFalse, reason: why);
+  }
+
+  testWidgets('never studied: the welcome, the five tones, Home', (t) async {
     Native.androidTest = true;
     await boot(t);
     await open(t, _phone, 1, () {});
@@ -148,38 +156,85 @@ void main() {
     expect(find.byType(WelcomePage), findsOneWidget);
     expect(heard, ['first-nihao']);
     await snap(t, 'welcome');
-    await tapText(t, app.first.never, 30);
-    expect(find.byType(WelcomePage), findsNothing);
-    await snap(t, 'goal');
-    await tapText(t, app.first.minutes(5), 6);
-    await tapText(t, app.first.save, 30);
-    expect(app.lm.goal, {'t': 'none', 'pace': 'min', 'n': 5});
-    // no small lesson in the way
-    expect(find.byType(FirstLessonPage), findsNothing);
-    expect(find.byType(FirstHome), findsOneWidget);
-    expect(find.byType(TabBar2).hitTestable(), findsNothing);
-    expect(find.text(app.first.ch1), findsOneWidget);
-    expect(find.text(app.first.step(1, 6)), findsOneWidget);
+    await tapText(t, app.first.never, 40);
+    heard.clear();
+    for (var k = 0; k < 5; k++) {
+      expect(lesson(t).i, k);
+      await steps(t, 60);
+      await snap(t, 'tone$k');
+      await tapText(t, k < 4 ? app.first.go : app.first.toHome, 30);
+    }
+    expect(heard, containsAll(['first-ma2', 'first-ma3', 'first-ma4', 'first-mama']));
+    atHome(t, 'after the last tone');
     await snap(t, 'home');
-    await tapText(t, app.first.more, 24);
-    await snap(t, 'more');
-    Navigator.of(t.element(find.text(app.first.moreSay))).pop();
+    await close(t);
+  });
+
+  // "jangan sampai ada bug tidak bisa masuk beranda": every way out of every page, with a voice that is well, hangs or breaks,
+  // and with fingers that tap twice
+  for (final voice in ['well', 'hangs', 'breaks', 'silent']) {
+    testWidgets('Home is reached from every page of the start, the voice $voice', (t) async {
+      Native.androidTest = true;
+      for (final way in ['skip', 'close', 'back', 'through', 'hurry']) {
+        for (var page = 0; page < 5; page++) {
+          if (way == 'skip' && page == 4) continue; // (the last page has Home itself)
+          if ((way == 'through' || way == 'hurry') && page > 0) continue;
+          final why = '$way at page $page, the voice $voice';
+          await boot(t);
+          Native.callTest = (m, a) => m != 'voicePlay'
+              ? Future.value()
+              : switch (voice) {
+                  'hangs' => Completer<Object?>().future,
+                  'breaks' => Future.error(StateError('no player')),
+                  _ => Future.value(voice == 'well'),
+                };
+          await open(t, _phone, 1, () {});
+          await steps(t, 24);
+          await tapText(t, app.first.never, 24);
+          for (var k = 0; k < page; k++) {
+            await tapText(t, app.first.go, 10);
+          }
+          expect(lesson(t).i, page, reason: why);
+          final shut = find.bySemanticsLabel(RegExp('^${app.t.back}, ')).hitTestable();
+          switch (way) {
+            case 'skip':
+              final at = t.getCenter(find.text(app.first.skip));
+              await t.tapAt(at);
+              await t.pump(const Duration(milliseconds: 40));
+              await t.tapAt(at);
+            case 'close':
+              final at = t.getCenter(shut.first);
+              await t.tapAt(at);
+              await t.pump(const Duration(milliseconds: 40));
+              await t.tapAt(at);
+            case 'back':
+              await t.binding.handlePopRoute();
+            case 'through':
+              for (var k = 0; k < 5; k++) {
+                await tapText(t, k < 4 ? app.first.go : app.first.toHome, 8);
+              }
+            case 'hurry':
+              final at = t.getCenter(find.text(app.first.go).hitTestable());
+              for (var k = 0; k < 14 && find.byType(FirstLessonPage).evaluate().isNotEmpty; k++) {
+                await t.tapAt(at);
+                await t.pump(const Duration(milliseconds: 60));
+              }
+          }
+          await steps(t, 40);
+          atHome(t, why);
+          await t.pump(const Duration(seconds: 7));
+          await close(t);
+        }
+      }
+    });
+  }
+
+  testWidgets('the app closed in the middle of the tones opens on Home', (t) async {
+    await boot(t);
+    await open(t, _phone, 1, () {});
     await steps(t, 24);
-    await tapText(t, app.first.begin, 30);
-    expect(app.screen, 'lesson');
-    app.go('home');
-    await steps(t, 30);
-    // two stages in: Home says where the chapter stands
-    LessonMarks.reach(app, 'h1-01', 3);
-    app.changed();
-    await steps(t, 20);
-    await snap(t, 'home-on');
-    // Chapter 1 done: the whole Home, said once
-    SyllabusEngine.passChapterTestOut(app, SyllabusEngine.chaptersFor(app, 1).first);
-    await steps(t, 30);
-    expect(find.byType(FirstHome), findsNothing);
-    expect(find.byType(Home14), findsOneWidget);
-    expect(app.toastV.value?.toString() ?? '', isNotEmpty);
+    await tapText(t, app.first.never, 24);
+    expect(FirstSteps.due, isFalse);
     await close(t);
   });
 
@@ -207,7 +262,7 @@ void main() {
       await steps(t, 30);
     }
     expect(SyllabusEngine.stage0DoneCount(app), 6);
-    await tapText(t, app.first.toCh1, 30);
+    await tapText(t, app.mapc.fromStage0(1), 30);
     expect(app.screen, 'syllabus');
     expect(app.mapLv, 1);
     await close(t);
@@ -274,11 +329,7 @@ void main() {
     await tapText(t, app.first.can(3), 40);
     expect(app.lm.realm(), 0);
     expect(app.lm.baseLevel(), 3);
-    expect(app.screen, 'syllabus');
-    expect(FirstSteps.small, isFalse);
-    await snap(t, 'far3-map');
-    app.go('home');
-    await steps(t, 30);
+    atHome(t, 'a level picked');
     expect(find.byType(Home14), findsOneWidget);
     await snap(t, 'far3-home');
     await close(t);
@@ -308,7 +359,6 @@ void main() {
     await open(t, _phone, 1, () {});
     await steps(t, 40);
     expect(find.byType(WelcomePage), findsNothing);
-    expect(find.byType(FirstHome), findsNothing);
     expect(find.byType(Home14), findsOneWidget);
     await close(t);
   });
@@ -332,13 +382,14 @@ void main() {
       await t.binding.handlePopRoute();
       await steps(t, 20);
       await tapText(t, app.first.never, 30);
-      await snap(t, 'goal-$name');
-      await tapText(t, app.first.later, 30);
+      final h = lesson(t);
+      for (final k in [0, 4]) {
+        h.jump(-1, k);
+        await steps(t, 60);
+        await snap(t, 'tone$k-$name');
+      }
+      await tapText(t, app.first.toHome, 30);
       await snap(t, 'home-$name');
-      await tapText(t, app.first.more, 24);
-      await snap(t, 'more-$name');
-      Navigator.of(t.element(find.text(app.first.moreSay))).pop();
-      await steps(t, 24);
       app.mapLv = 0;
       app.go('syllabus');
       await steps(t, 40);

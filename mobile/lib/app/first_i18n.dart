@@ -1,5 +1,5 @@
 /// 4-language (id, en, th, vi) copy of a learner's first steps (Josh, 26 Dec 2026: "pengalaman yang sangat mudah"): the
-/// welcome, the six small lessons on the Chapter Map (Stage 0), the first Home, the first goal. Short lines, one thought each.
+/// welcome, the six small lessons on the Chapter Map (Stage 0), the tones at the start. Short lines, one thought each.
 library;
 
 import 'speaking_i18n.dart' show spkText;
@@ -13,7 +13,7 @@ class FirstCopy {
   String get hi => _t('Halo! Aku Huhu.', 'Hi! I\'m Huhu.', 'สวัสดี! ฉันชื่อหูหู', 'Chào bạn! Mình là Huhu.');
   String get ask => _t('Pernah belajar Mandarin?', 'Have you studied Mandarin before?', 'เคยเรียนภาษาจีนไหม?', 'Bạn đã từng học tiếng Trung chưa?');
   String get never => _t('Belum pernah', 'No, never', 'ยังไม่เคย', 'Chưa bao giờ');
-  String get neverD => _t('Mulai dari Bab 1, kata demi kata', 'Start at Chapter 1, word by word', 'เริ่มจากบทที่ 1 ทีละคำ', 'Bắt đầu từ Bài 1, từng từ một');
+  String get neverD => _t('Tenang, mulai dari nol', 'No worries, we start from zero', 'ไม่ต้องกังวล เริ่มจากศูนย์', 'Yên tâm, bắt đầu từ con số không');
   String get already => _t('Sudah pernah', 'Yes, I have', 'เคยเรียนแล้ว', 'Đã từng học');
   String get where => _t('Sampai mana?', 'How far did you get?', 'เรียนถึงไหนแล้ว?', 'Bạn học đến đâu rồi?');
   String get whereD => _t('Pilih yang paling mirip. Bisa diganti kapan saja.', 'Pick the closest one. You can change it any time.', 'เลือกข้อที่ใกล้เคียงที่สุด เปลี่ยนได้ทุกเมื่อ', 'Chọn mục gần đúng nhất. Đổi lúc nào cũng được.');
@@ -33,16 +33,22 @@ class FirstCopy {
 
   // ---- a lesson
   String get go => _t('Lanjut', 'Continue', 'ต่อไป', 'Tiếp tục');
-  String get begin => _t('Mulai', 'Start', 'เริ่ม', 'Bắt đầu');
   String get replay => _t('Dengar lagi', 'Hear it again', 'ฟังอีกครั้ง', 'Nghe lại');
   String get noSound => _t('Suara tidak keluar. Naikkan volume media.', 'No sound. Turn up the media volume.', 'ไม่มีเสียง ลองเพิ่มเสียงสื่อ', 'Không có tiếng. Hãy tăng âm lượng phương tiện.');
   String toneName(int t) => switch (t) {
     1 => _t('datar', 'flat', 'เรียบ', 'ngang'),
     2 => _t('naik', 'rising', 'ขึ้น', 'đi lên'),
     3 => _t('rendah', 'low', 'ต่ำ', 'xuống thấp'),
+    5 => _t('pendek', 'short', 'สั้น', 'ngắn'),
     _ => _t('jatuh', 'falling', 'ตก', 'rơi xuống'),
   };
-  String toneN(int t) => _t('Nada $t', 'Tone $t', 'เสียง $t', 'Thanh $t');
+  String toneN(int t) => t == 5 ? _t('Nada netral', 'Neutral tone', 'เสียงเบา', 'Thanh nhẹ') : _t('Nada $t', 'Tone $t', 'เสียง $t', 'Thanh $t');
+
+  // ---- the tones at the start
+  String get tones => _t('Nada Mandarin', 'The tones of Mandarin', 'เสียงวรรณยุกต์จีน', 'Thanh điệu tiếng Trung');
+  String get justHear => _t('Dengarkan saja. Tidak perlu dihafal.', 'Just listen. Nothing to memorise.', 'แค่ฟังก็พอ ไม่ต้องท่องจำ', 'Chỉ cần nghe. Không phải học thuộc.');
+  String get toHome => _t('Ke Beranda', 'Go to Home', 'ไปหน้าแรก', 'Vào Trang chủ');
+  String get skip => _t('Lewati', 'Skip', 'ข้าม', 'Bỏ qua');
 
   // ---- the six lessons
   static const lessons = 6;
@@ -67,7 +73,6 @@ class FirstCopy {
     _ => _t('Kamu sudah kenal lima kalimat pertama.', 'You have met your first five sentences.', 'คุณรู้จักห้าประโยคแรกแล้ว', 'Bạn đã làm quen năm câu đầu tiên.'),
   };
   String next(String name) => _t('Lanjut: $name', 'Next: $name', 'ต่อไป: $name', 'Tiếp: $name');
-  String get toCh1 => _t('Buka Bab 1', 'Open Chapter 1', 'เปิดบทที่ 1', 'Mở Bài 1');
   String get enough => _t('Cukup untuk hari ini', 'That\'s enough for today', 'พอแค่นี้สำหรับวันนี้', 'Hôm nay thế là đủ');
 
   // ---- lesson 1
@@ -92,6 +97,7 @@ class FirstCopy {
     1 => _t('Tinggi dan datar, seperti menahan satu not.', 'High and flat, like holding one note.', 'สูงและเรียบ เหมือนลากโน้ตเดียว', 'Cao và ngang, như ngân một nốt.'),
     2 => _t('Naik, seperti saat kamu bertanya "Ya?"', 'Rising, like asking "Yes?"', 'ขึ้น เหมือนตอนถามว่า "หืม?"', 'Đi lên, như khi hỏi "Hả?"'),
     3 => _t('Rendah di dasar suaramu, lalu naik sedikit.', 'Down at the bottom of your voice, then up a little.', 'ต่ำสุดของเสียง แล้วขึ้นนิดหน่อย', 'Xuống thấp nhất giọng bạn, rồi lên một chút.'),
+    5 => _t('Suku kedua pendek dan ringan, tanpa nada sendiri.', 'The second syllable is short and light, with no tone of its own.', 'พยางค์ที่สองสั้นและเบา ไม่มีเสียงของตัวเอง', 'Âm tiết thứ hai ngắn và nhẹ, không có thanh riêng.'),
     _ => _t('Jatuh cepat, seperti berkata "Stop!"', 'A quick fall, like saying "Stop!"', 'ตกเร็ว เหมือนพูดว่า "หยุด!"', 'Rơi nhanh, như khi nói "Thôi!"'),
   };
   String get toneWhy => _t('Beda nada, beda arti.', 'A new tone, a new meaning.', 'เสียงต่าง ความหมายก็ต่าง', 'Khác thanh, khác nghĩa.');
@@ -143,42 +149,4 @@ class FirstCopy {
   String get nShi => _t('是 menghubungkan dua benda: aku = Huhu.', '是 links two things: I = Huhu.', '是 เชื่อมสองสิ่ง: ฉัน = หูหู', '是 nối hai thứ: mình = Huhu.');
   String get nShiS => _t('是 menghubungkan dua benda: aku = pelajar.', '是 links two things: I = a student.', '是 เชื่อมสองสิ่ง: ฉัน = นักเรียน', '是 nối hai thứ: mình = học sinh.');
   String get nBu => _t('不 = tidak. Di depan nada 4 suaranya naik: bú.', '不 = not. Before a tone 4 it rises: bú.', '不 = ไม่ อยู่หน้าเสียง 4 จะขึ้นเป็น bú', '不 = không. Trước thanh 4 đọc lên giọng: bú.');
-
-  // ---- the first Home
-  String step(int n, int of) => _t('Langkah $n dari $of', 'Step $n of $of', 'ขั้นที่ $n จาก $of', 'Bước $n trên $of');
-  String get ch1 => _t('Bab 1: percakapan pertamamu', 'Chapter 1: your first conversation', 'บทที่ 1: บทสนทนาแรกของคุณ', 'Bài 1: cuộc trò chuyện đầu tiên');
-  String homeSay(int done) => switch (done) {
-    0 => _t('Mulai dari satu kata saja.', 'Let\'s start with a single word.', 'เริ่มจากคำเดียวก่อน', 'Bắt đầu từ một từ thôi nhé.'),
-    _ => _t('Bagus. Satu langkah lagi hari ini?', 'Nice. One more step today?', 'เก่งมาก ต่ออีกขั้นไหม?', 'Tốt lắm. Thêm một bước nữa nhé?'),
-  };
-  String get more => _t('Lainnya', 'More', 'อื่น ๆ', 'Mục khác');
-  String get moreD => _t('Kartu, kuis, ujian, dan semua menu', 'Cards, quizzes, tests and every menu', 'การ์ด ควิซ แบบทดสอบ และเมนูทั้งหมด', 'Thẻ, câu đố, bài thi và mọi mục');
-  String get moreSay => _t('Semua ini sudah terbuka. Pakai kapan pun kamu mau.', 'All of this is open. Use it whenever you like.', 'ทั้งหมดนี้เปิดแล้ว ใช้ได้ทุกเมื่อ', 'Tất cả đều đã mở. Dùng lúc nào cũng được.');
-  String get mCard => _t('Hafalkan kata dengan kartu', 'Learn words with cards', 'จำคำศัพท์ด้วยการ์ด', 'Học từ bằng thẻ');
-  String get mQuiz => _t('Uji kata yang sudah kamu pelajari', 'Test the words you know', 'ทดสอบคำที่เรียนแล้ว', 'Kiểm tra các từ đã học');
-  String get mGram => _t('Pola kalimat dengan contoh', 'Sentence patterns with examples', 'รูปประโยคพร้อมตัวอย่าง', 'Mẫu câu kèm ví dụ');
-  String get mList => _t('Semua kata per level', 'Every word by level', 'คำศัพท์ทุกระดับ', 'Mọi từ theo cấp');
-  String get mHskk => _t('Latihan ujian bicara', 'Speaking exam practice', 'ฝึกสอบพูด', 'Luyện thi nói');
-  String get mExam => _t('Simulasi ujian HSK', 'HSK mock exams', 'ข้อสอบ HSK จำลอง', 'Thi thử HSK');
-  String get mBct => _t('Bahasa Mandarin untuk kerja', 'Mandarin for work', 'ภาษาจีนเพื่อการทำงาน', 'Tiếng Trung công việc');
-  String get mTest => _t('Tes penempatan', 'Placement test', 'แบบทดสอบวัดระดับ', 'Kiểm tra trình độ');
-  String get mTestD => _t('Kalau ternyata kamu sudah bisa', 'If you know more than you thought', 'ถ้าคุณรู้มากกว่าที่คิด', 'Nếu bạn biết nhiều hơn bạn nghĩ');
-  String get mFull => _t('Tampilkan Beranda lengkap', 'Show the full Home', 'แสดงหน้าแรกแบบเต็ม', 'Hiện Trang chủ đầy đủ');
-  String get mFullD => _t('Terbuka sendiri setelah Bab 1', 'Opens by itself after Chapter 1', 'เปิดเองหลังจบบทที่ 1', 'Tự mở sau Bài 1');
-
-  String get opened => _t('Beranda lengkap sudah terbuka: Kartu, Kuis, Tata bahasa, dan Daftar kata.', 'The full Home is open now: Cards, Quiz, Grammar and the word list.', 'หน้าแรกแบบเต็มเปิดแล้ว: การ์ด ควิซ ไวยากรณ์ และรายการคำ', 'Trang chủ đầy đủ đã mở: Thẻ, Câu đố, Ngữ pháp và Danh sách từ.');
-
-  // ---- the first goal
-  String get goalQ => _t('Berapa menit sehari?', 'How many minutes a day?', 'วันละกี่นาที?', 'Mỗi ngày bao nhiêu phút?');
-  String get goalD => _t('Sedikit tapi tiap hari lebih melekat.', 'A little every day sticks best.', 'น้อยแต่ทุกวันจำได้ดีกว่า', 'Ít mà đều mỗi ngày sẽ nhớ lâu hơn.');
-  String minutes(int n) => _t('$n menit', '$n minutes', '$n นาที', '$n phút');
-  String pace(int n) => switch (n) {
-    5 => _t('Santai', 'Relaxed', 'สบาย ๆ', 'Thong thả'),
-    10 => _t('Pas untuk mulai', 'Good to start with', 'เหมาะกับการเริ่ม', 'Vừa để bắt đầu'),
-    20 => _t('Serius', 'Serious', 'จริงจัง', 'Nghiêm túc'),
-    _ => _t('Kejar target', 'All in', 'เร่งเป้าหมาย', 'Quyết tâm cao'),
-  };
-  String remind(String time) => _t('Ingatkan aku pukul $time', 'Remind me at $time', 'เตือนฉันเวลา $time', 'Nhắc mình lúc $time');
-  String get later => _t('Nanti saja', 'Maybe later', 'ไว้ทีหลัง', 'Để sau');
-  String get save => _t('Simpan', 'Save', 'บันทึก', 'Lưu');
 }

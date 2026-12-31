@@ -1,12 +1,11 @@
 /// A learner's first steps: the welcome's answer, the six small lessons of Stage 0 (on the Chapter Map, for who wants
-/// them) as lists of one-thing pages, their bundled sounds, and when Home shows only one button (docs/first-steps.md).
+/// them) as lists of one-thing pages, their bundled sounds, and the five tones a beginner hears once at the start (docs/first-steps.md).
 library;
 
 import 'app.dart';
 import 'first_i18n.dart';
 import 'lesson/marks.dart';
 import 'native.dart';
-import 'syllabus.dart';
 import 'voice_pack.dart';
 
 extension FirstApp on App {
@@ -14,44 +13,12 @@ extension FirstApp on App {
 }
 
 // ---------------------------------------------------------------- the welcome's answer
-/// `note['bg']` = 1: this learner said "never studied" and Home still shows one button. Only the welcome sets it, so
-/// nobody who already uses the app ever sees Home change.
 class FirstSteps {
-  static bool get _on => app.note['bg'] == 1;
-
-  /// Home with one button: until Chapter 1 is finished, or the learner proves or asks for more
-  static bool get small {
-    if (!_on || app.bctMode) return false;
-    if (app.lm.realm() >= 1 || app.lm.mem.length >= 40) return false;
-    final p1 = SyllabusEngine.progressFor(app, 1);
-    return p1.isEmpty || !p1.first.mastered;
-  }
-
-  /// the small Home has ended by itself (Chapter 1 done…): say so once
-  static bool takeOpened() {
-    if (!_on || app.bctMode || small) return false;
-    full();
-    return true;
-  }
-
-  static void full() {
-    app.note.remove('bg');
-    app.saveNote();
-    app.changed();
-  }
-
   /// the welcome is due: a first start with nothing on this phone
   static bool get due => app.lm.goal == null && !_truthy(app.store.get('xc_onb', 0)) && !app.hasAnyProgress();
   static bool _truthy(Object? v) => v != null && v != 0 && v != '0' && v != false && v != '';
 
   static void _answered() => app.store.set('xc_onb', 1);
-
-  static void never() {
-    app.note['bg'] = 1;
-    app.saveNote();
-    _answered();
-    app.changed();
-  }
 
   /// the learner's own word for their level: it steers the map and the plan, no realm is given for it (only tests do)
   static void atLevel(int lv) {
@@ -112,7 +79,7 @@ class FShow extends FPage {
   const FShow(this.w, this.scene, this.note);
 }
 
-/// a tone as a line the voice runs along
+/// a tone as a line the voice runs along (5 = the neutral one, after a tone 1)
 class FTone extends FPage {
   final FWord w;
   final String note;
@@ -139,6 +106,21 @@ class FBuildHan extends FPage {
   const FBuildHan(this.w, this.a, this.b, this.note);
 }
 
+/// after the welcome, for who never studied (Josh, 31 Dec 2026: "cuma pengenalan ucapan aja, nada 1 2 3 4 netral, tanpa
+/// quiz"): one syllable in every tone, then Home. What comes next is theirs to pick
+List<FPage> firstTones() {
+  final c = app.first;
+  return [
+    FTone(FWord('ma1', '妈', 'mā', c.mother, tone: 1), c.tone(1)),
+    FTone(FWord('ma2', '麻', 'má', c.hemp, tone: 2), c.tone(2)),
+    FTone(FWord('ma3', '马', 'mǎ', c.horse, tone: 3), c.tone(3)),
+    FTone(FWord('ma4', '骂', 'mà', c.scold, tone: 4), c.tone(4)),
+    _neutral(),
+  ];
+}
+
+FPage _neutral() => FTone(FWord('mama', '妈妈', 'māma', app.first.mother, tone: 5), app.first.tone(5));
+
 List<FPage> firstLesson(int i) {
   final c = app.first;
   FWord t(String clip, String zh, String py, String m) => FWord(clip, zh, py, m, tone: int.parse(clip[clip.length - 1]));
@@ -159,6 +141,7 @@ List<FPage> firstLesson(int i) {
       FTone(t('cha2', '茶', 'chá', c.teaW), c.tone(2)),
       FTone(t('ma3', '马', 'mǎ', c.horse), c.tone(3)),
       FTone(t('shui3', '水', 'shuǐ', c.water), c.tone(3)),
+      _neutral(),
       FShow(firstHello(), FScene.wave, c.nSandhi),
     ],
     3 => [
@@ -187,6 +170,7 @@ List<FPage> firstLesson(int i) {
 
 /// every sound a lesson uses (tests: each has its file)
 Set<String> firstClips() => {
+  for (final p in firstTones()) (p as FTone).w.clip,
   for (var i = 0; i < FirstCopy.lessons; i++)
     for (final p in firstLesson(i))
       ...switch (p) {

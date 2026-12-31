@@ -10,7 +10,7 @@
 | the speaking pages, the grammar book, the readings, the lessons' messages, 你's answers, the dictation and the words nobody has recorded (`k:` in `content/speak/words.tsv`) | `mobile/tool/make_speak_voice.py`, `mobile/tool/make_say_voice.py` (lists), spoken by Qwen3-TTS | ours | |
 | words and syllables read by people (`h:`, `s:` and, put together from syllables, `p:` in `content/speak/words.tsv`) | Audio-CMN, https://github.com/hugolpz/audio-cmn (words Yue Tan, syllables Chen Wang; Nicolas Vion, Hugo Pierre Lopez, 2015), read from its README 28 Dec 2026 | **CC BY-SA 4.0** | credited in About → Licences and in the zip's CREDITS.txt; our cut and encoded copies stay under CC BY-SA 4.0 |
 | the first lessons' phrases (`mobile/assets/first/<name>.webm`, inside the app) | spoken by Qwen3-TTS (Serena), `mobile/tool/make_qwen_voice.py first` | ours | |
-| the first lessons' single syllables (`mobile/assets/first/<syllable><tone>.webm`, inside the app) | Audio-CMN as above, read by Chen Wang (ma2: Yue Tan), cut and levelled by the same tool | **CC BY-SA 4.0** | credited in About → Licences; our cut copies stay under CC BY-SA 4.0 |
+| the first lessons' single syllables (`mobile/assets/first/<syllable><tone>.webm`, inside the app) | Audio-CMN as above, read by Chen Wang (ma2 and `mama.webm`: Yue Tan), cut and levelled by the same tool | **CC BY-SA 4.0** | credited in About → Licences; our cut copies stay under CC BY-SA 4.0 |
 
 Voices (Josh, 11 Dec 2026): Kokoro speaker id @ speed — 王丹 76 @0.95, 刘晓露 8 @0.95, 苏海蜜 85 @1.0, 郑西莫 68 @0.9,
 艾娜 23 @1.0. Who speaks which dialogue: `voices.tsv`.

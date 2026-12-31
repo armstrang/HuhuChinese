@@ -55,6 +55,7 @@ class _ToneP extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final pad = w * 1.4;
+    if (tone == 5) return _light(c, s, pad);
     Offset at(double u) => Offset(pad + u * (s.width - pad * 2), pad + toneAt(tone, u) * (s.height - pad * 2));
     if (staff) {
       final l = Paint()
@@ -99,6 +100,34 @@ class _ToneP extends CustomPainter {
       c.drawCircle(o, w * 1.05, Paint()..color = color);
       c.drawCircle(o, w * .42, Paint()..color = Colors.white);
     }
+  }
+
+  /// a neutral tone lives on the one before it: māma = the flat line of tone 1, then a short light touch lower down
+  void _light(Canvas c, Size s, double pad) {
+    if (staff) {
+      final l = Paint()
+        ..color = pale
+        ..strokeWidth = 1;
+      for (var i = 0; i < 5; i++) {
+        final y = pad + i / 4 * (s.height - pad * 2);
+        c.drawLine(Offset(0, y), Offset(s.width, y), l);
+      }
+    }
+    Offset at(double u, double v) => Offset(pad + u * (s.width - pad * 2), pad + v * (s.height - pad * 2));
+    void line(double a, double b, double v, double to, Color col, double k) {
+      if (to <= 0) return;
+      c.drawLine(at(a, v), at(a + (b - a) * to, v), Paint()
+        ..color = col
+        ..strokeWidth = w * k
+        ..strokeCap = StrokeCap.round);
+    }
+
+    if (ink < 1) {
+      line(0, .62, .13, 1, pale, 1);
+      line(.80, .92, .52, 1, pale, 1);
+    }
+    line(0, .62, .13, (ink / .7).clamp(0.0, 1.0), color.withValues(alpha: color.a * .35), 1);
+    line(.80, .92, .52, ((ink - .7) / .3).clamp(0.0, 1.0), color, 1);
   }
 
   @override

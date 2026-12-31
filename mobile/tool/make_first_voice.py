@@ -22,13 +22,14 @@ OUT = os.path.join(os.path.dirname(HERE), 'assets', 'first')
 SR = 24000
 SPEED = .9
 # the syllable as another reader says it, where hers is less clear: her 麻 jumps in the middle of its rise (Yue Tan, same licence)
-WORD = {'ma2': '麻'}
+WORD = {'ma2': '麻', 'mama': '妈妈'}
 LOUD = -16  # dB, over the sounding part
 
 # name: (text, tone); tone 0 = a phrase, spoken as it is
 CLIPS = {
     'nihao': ('你好！', 0), 'xiexie': ('谢谢！', 0), 'zaijian': ('再见！', 0),
     'ma1': ('妈', 1), 'ma2': ('麻', 2), 'ma3': ('马', 3), 'ma4': ('骂', 4),
+    'mama': ('妈妈', 5),  # 31 Dec 2026: cut from the pack's own clip of the word (w-c21fb6b5)
     'ba1': ('八', 1), 'ba4': ('爸', 4),
     'cha2': ('茶', 2), 'ren2': ('人', 2), 'shui3': ('水', 3), 'kou3': ('口', 3),
     'mu4': ('木', 4), 'shan1': ('山', 1), 'xiu1': ('休', 1), 'lin2': ('林', 2),
@@ -102,6 +103,8 @@ def main():
         person(np, args.cmn, name, path)
         x = pcm(np, path)
         got, line = heard_tone(np, x)
+        if tone == 5:
+            got = 5  # (two syllables: only for the ear)
         bad += got != tone
         print(f'{name:6} {text} {len(x) / SR:.2f} s {line}{"" if got == tone else f"  <-- CHECK: sounds like tone {got}"}')
     if args.tts and args.asr:
