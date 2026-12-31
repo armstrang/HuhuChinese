@@ -1036,6 +1036,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `playClip(name)` for a Latihan bicara line (`shadow_talk.dart` `_say`; a review-queue line `sh…` + line number
   finds the same clip through `clipFor`); `play` → false = no such clip. A line of the daily
   talk with an adaptive answer in front plays that answer's clip first (`VoiceLine.lead`). Licence: `content/story/VOICE-LICENSE.md`, `assets/legal/licenses.txt`.
+- **Made voices are Qwen3-TTS since 31 Dec 2026** (`mobile/tool/make_qwen_voice.py`; steps and state: `HANDOVER.md` section 5): only made clips are replaced, never a
+  person's (`h:`, `s:`, `p:` in words.tsv). Words = Serena; the cast = `content/story/cast/*.flac`, approved by Josh and never made again; never Dylan or Eric (dialect).
 - **Speaking pages' voices (28 Dec 2026, `tool/make_speak_voice.py`, list `content/speak/clips.tsv`):** HSKK (all but
   the texts read aloud), the BCT sentences, the clients of Bicara
   BCT (`talk/voice_lines.dart`, a man or a woman by `clientVoice`) and its model sentences. A clip is named after its words

@@ -15,6 +15,10 @@ Words read by people
 
 Dialogue, speaking practice and simulation voices
   All other recorded voices (in the same file) were generated with:
+  - Qwen3-TTS-12Hz 1.7B (CustomVoice, Base, VoiceDesign), Copyright Alibaba Cloud
+    https://github.com/QwenLM/Qwen3-TTS
+    Licensed under the Apache License, Version 2.0. The model itself is not
+    distributed; only the generated audio clips are.
   - Kokoro-82M v1.1-zh by hexgrad
     https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
     Licensed under the Apache License, Version 2.0.

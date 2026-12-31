@@ -144,6 +144,12 @@ Commit conventions:
   ones were taken again at other speeds or with voice 64, and 39 are put together from people's syllables (`SPLICE` in `make_say_voice.py`, `p:` in words.tsv).
 - **The phone's own voice is gone** (Josh, 28 Dec 2026): a line without a clip is silent and has no speaker. The one voice file is
   uploaded and checked, so a build from `main` has every sound.
+- **New made voices, Qwen3-TTS (Josh, 30–31 Dec 2026; not in `PACKS` yet)**: `mobile/tool/make_qwen_voice.py` (read its docstring) replaces only made
+  voices, never a person's. `word` (927 of 936 taken, nine keep the old voice), `talk` (1,242) and `mock` (2,617) are done; `shadow`, `speak`, `say` and `rest-word` are
+  recorded on Josh's Colab and come as `qwen-<kind>-v1.zip` on `voice-packs`. The cast's voices are `content/story/cast/<who>.flac`: Josh approved them, **never make
+  them again** (each new design is another person). Checked by two recognisers, not all by ear. `--calm` = lines that were clear but too fast (`BREATH`, Josh: sounds
+  natural). To join: `make_fix_voice.py --zip huhu-voices-v4.zip --onto huhu-voices-v1.zip huhu-voices-v3-changes.zip qwen-*.zip`, Josh uploads it, then its name and SHA-256
+  are the only line of `PACKS`. With the first three kinds the pack is 115.7 MB (132.3 before). A line that changes from now on is recorded with this tool, not Kokoro.
 - **When a spoken line changes:**
   1. Bring the lists up to date: `make_assets.py`, then `make_mock_voice.py --list`, `make_speak_voice.py --list`, `make_say_voice.py say|word --list` (the
      `*_voice_test` files fail until then). There a clip's name is a hash of its words, so the new line is silent until recorded. The dialogues and

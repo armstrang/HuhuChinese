@@ -7,6 +7,8 @@ voice, another reading in voice_reading.py. Then the new pack is the old one wit
   python3 mobile/tool/make_fix_voice.py --list --base <commit> --tts <kokoro dir> --out <new dir>        writes <dir>/list.tsv: pack, clip, zh
   nice -n 19 python3 mobile/tool/make_fix_voice.py --gen --tts <kokoro dir> --asr <zipformer dir> --out <dir> [--part 0/3]     resumable
   python3 mobile/tool/make_fix_voice.py --zip huhu-voices-v2.zip --onto huhu-voices-v1.zip --out <dir>
+  python3 mobile/tool/make_fix_voice.py --zip huhu-voices-v4.zip --onto huhu-voices-v1.zip huhu-voices-v3-changes.zip qwen-*.zip
+      packs of make_qwen_voice.py --zip / --save laid over the old voices: only made ones are replaced, a recording by a person never
 
 Then the new name and its SHA-256 go into fetch_voice_pack.sh. A word read by people (`h:`, `s:`, `p:` in words.tsv) is made by make_say_voice.py word --gen --cmn in a
 folder from voice_seed.py.
@@ -73,14 +75,29 @@ def changed(base, lexicon):
     return out
 
 
+def fits(index, clip, want, src):
+    """a clip of a make_qwen_voice.py pack that takes the old one's place: today's words, never in place of a person, a word only without a fault"""
+    pack, row = want.get(clip, (None, None))
+    if not row or index[clip]['text'] != row['zh'] or row.get('src', 'k')[0] in 'hsp':
+        print('not taken:', src, clip, index[clip]['text'][:30])
+        return False
+    if index[clip]['faults'] > (0 if pack == 'wd' else .3):
+        print('the old one stays:', clip, index[clip]['text'][:30])
+        return False
+    return True
+
+
 def one_pack(path, onto, out):
     """the old pack(s), a later one over an earlier one, with the clips of `out` on top; only the lines of today"""
     want = {c: (p, r) for p, rows in lines().items() for c, r in rows.items()}
     clips, credit = {}, ''
     for src in onto:
         z = zipfile.ZipFile(src)
+        index = json.loads(z.read('index.json'))
+        for c in index.get('gone', []):
+            clips.pop(c, None)
         for m in z.namelist():
-            if m.startswith('clips/'):
+            if m.startswith('clips/') and ('clips' in index or fits(index, m[6:].rsplit('.', 1)[0], want, src)):
                 clips[m[6:].rsplit('.', 1)[0]] = (m, z)
             elif m == 'CREDITS.txt':
                 credit = z.read(m).decode()

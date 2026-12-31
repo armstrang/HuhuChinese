@@ -669,7 +669,9 @@ single syllables, and the sound was encoded again (Ogg Opus). These clips stay u
 syllables of the first lessons in mobile/assets/first of the same repository.
 
 
-== Dialogue and simulation voices — Kokoro-82M v1.1-zh (hexgrad), made with sherpa-onnx ==
+== Dialogue and simulation voices — Qwen3-TTS (Alibaba Cloud) and Kokoro-82M v1.1-zh (hexgrad) ==
+Model: Qwen3-TTS-12Hz 1.7B (CustomVoice, Base and VoiceDesign) by the Qwen team, Alibaba Cloud
+(https://github.com/QwenLM/Qwen3-TTS), Apache License 2.0.
 Model: Kokoro-82M v1.1-zh by hexgrad (https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh),
 Apache License 2.0. Its Mandarin training data was provided by LongMaoData.
 Run with sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx, model package
@@ -678,8 +680,8 @@ kokoro-multi-lang-v1_1), Apache License 2.0.
 The voices of the chapter and BCT dialogues, of the speaking practice, of the listening part
 of the HSK and BCT simulations, of the grammar examples and the readings, and of the words
 that have no recording by a person (see Audio-CMN) were generated
-with this text-to-speech model, using its Mandarin speakers only. The app ships only the
-generated audio clips, not the model. The texts and the clips are Huhu Chinese's own work.
+with these text-to-speech models, using Mandarin speakers only. The app ships only the
+generated audio clips, not the models. The texts and the clips are Huhu Chinese's own work.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use these files except in compliance with the License.
@@ -896,8 +898,8 @@ is listed in content/art/manifest.tsv.
 
 
 == Apache License, Version 2.0 (full text) ==
-Used by sherpa-onnx and its Apache-licensed parts, its speech recognition model, Kokoro-82M
-v1.1-zh, AndroidX and Kotlin above.
+Used by sherpa-onnx and its Apache-licensed parts, its speech recognition model, Qwen3-TTS,
+Kokoro-82M v1.1-zh, AndroidX and Kotlin above.
 
 
                                  Apache License
