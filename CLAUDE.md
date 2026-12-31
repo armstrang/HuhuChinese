@@ -685,7 +685,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **Visual effects** setting: full (the default, Josh)/auto/low; auto steps down once if frames are slow (toast). Low = no blur, no glow.
 - **First steps (Josh, 26 and 31 Dec 2026)**: read `docs/first-steps.md` before touching any of it. **The start is**: the welcome (`ui/welcome.dart`: language, new or
   not) → the five tones, only heard, no quiz (`FirstLessonPage.tones`, `firstTones()`) → the whole Home. No chapter opens by itself and there is no small
-  Home any more (Josh: "biar mereka sendiri yang decide"); every way out of every page leads Home, also when the voice hangs. **Stage 0 stands on the Chapter Map alone**
+  Home any more (Josh: "biar mereka sendiri yang decide"); every way out of every page leads Home, also when the voice hangs. Who studied before takes the
+  placement test or starts at HSK 1: there is no list of levels to pick from. **Stage 0 stands on the Chapter Map alone**
   (`app/first_steps.dart` data, `ui/first_lesson.dart`, `ui/tone_line.dart`, `ui/first_art.dart`, `ui/huhu_cub.dart` = Huhu alive in canvas): six
   introductions, open in any order, **no quiz** and "Continue" on every page at once; it never stands before Chapter 1 and is no `NextPillarKind`. Marks
   `n0`…`n5` in `sy.s0` with the old `0`…`3` written too. Sounds in the app itself: `assets/first` (`tool/make_first_voice.py`, `first-<name>`).

@@ -270,40 +270,32 @@ class _WelcomePageState extends State<WelcomePage> {
     );
   }
 
+  /// studied before: only the placement test opens a level (Josh, 31 Dec 2026: a list to pick from let people jump to the
+  /// high ones), or the old progress; without either they start at HSK 1
   Widget _how(BuildContext context) {
     final c = app.first;
     return CalmPage(
       key: const ValueKey('far'),
-      title: c.where,
+      title: '',
       onBack: () => setState(() => _far = false),
+      bottom: BottomAct(
+        label: c.test,
+        onTap: () {
+          FirstSteps.known();
+          _close(() => app.go('placement'));
+        },
+      ),
       children: [
-        QuietLine(c.whereD),
+        SkySay(c.where, sub: c.whereD),
         CalmList([
-          for (var l = 1; l <= 6; l++)
-            CalmRow(
-              han: '$l',
-              title: c.can(l),
-              sub: 'HSK $l',
-              onTap: () {
-                FirstSteps.atLevel(l);
-                _close();
-              },
-            ),
-        ]),
-        const SizedBox(height: 14),
-        CalmList([
+          CalmRow(title: c.restore, sub: c.restoreD, onTap: _old),
           CalmRow(
-            title: c.unsure,
-            sub: c.unsureD,
+            title: c.atOne,
+            sub: c.atOneD,
             onTap: () {
               FirstSteps.known();
-              _close(() => app.go('placement'));
+              _close();
             },
-          ),
-          CalmRow(
-            title: c.restore,
-            sub: c.restoreD,
-            onTap: _old,
           ),
         ]),
         const SizedBox(height: 20),

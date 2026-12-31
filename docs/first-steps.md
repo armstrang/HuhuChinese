@@ -9,8 +9,9 @@ uses the app sees the welcome or the tones.
    *Never* shows the five tones (`FirstLessonPage.tones`, `firstTones()`): one syllable in tone 1, 2, 3, 4 and the neutral one
    (mā má mǎ mà māma), its sound large, the character small beside its meaning. **No quiz, nothing to memorise**, "Lanjut" and
    "Lewati" on every page, then the whole Home.
-   *I have* offers a level in plain words (HSK 1–6: it steers the map and the plan, `LM.setManual`, and gives no realm: only
-   tests do) and leads Home too, the placement test, or the old progress (Drive or a file).
+   *I have* offers the placement test (the only thing that opens a level), the old progress (Drive or a file), or starting at
+   HSK 1. **Nobody picks a level by themselves** (Josh, 31 Dec 2026: a list of six levels let people jump to the high ones). Levels
+   above one's own stay shut on the Chapter Map until a test opens them. Left before or in the middle, the test leads Home.
    It comes when `FirstSteps.due`: no goal, no `xc_onb`, no progress on the phone. The answer is kept at once, so an app closed in
    the middle of the tones opens on Home. The tour and the minutes a day stay in Settings.
 2. **No chapter opens by itself and Home is the whole Home.** Someone who knows nothing gives up when a lesson is put in front of

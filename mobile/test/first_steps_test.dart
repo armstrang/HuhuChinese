@@ -15,6 +15,7 @@ import 'package:xueci/app/syllabus_i18n.dart';
 import 'package:xueci/ui/first_lesson.dart';
 import 'package:xueci/ui/home14.dart';
 import 'package:xueci/ui/shell.dart';
+import 'package:xueci/ui/kit.dart' show GoBtn;
 import 'package:xueci/ui/syllabus_screen.dart';
 import 'package:xueci/ui/welcome.dart';
 
@@ -320,19 +321,55 @@ void main() {
     await close(t);
   });
 
-  testWidgets('studied before: a level of their own, no realm, no tour', (t) async {
+  // Josh, 31 Dec 2026: nobody picks a high level by themselves; the placement test opens one, what is above stays shut
+  testWidgets('studied before: no level to pick, only the test, the old progress or HSK 1', (t) async {
     await boot(t);
     await open(t, _phone, 1, () {});
     await steps(t, 30);
     await tapText(t, app.first.already, 30);
     await snap(t, 'far');
-    await tapText(t, app.first.can(3), 40);
-    expect(app.lm.realm(), 0);
-    expect(app.lm.baseLevel(), 3);
-    atHome(t, 'a level picked');
-    expect(find.byType(Home14), findsOneWidget);
-    await snap(t, 'far3-home');
+    for (var l = 2; l <= 6; l++) {
+      expect(find.textContaining('HSK $l'), findsNothing);
+    }
+    await tapText(t, app.first.atOne, 40);
+    atHome(t, 'HSK 1');
+    expect((app.lm.realm(), app.lm.baseLevel()), (0, 1));
+    // every level above is shut on the map, and its one button is the test
+    for (var l = 2; l <= 6; l++) {
+      app.go('home');
+      await steps(t, 30);
+      app.mapLv = l;
+      app.go('syllabus');
+      await steps(t, 30);
+      expect(find.text(app.mapc.levelLocked(l)), findsOneWidget, reason: 'HSK $l');
+      expect(find.text(app.mapc.jumpT).hitTestable(), findsOneWidget, reason: 'HSK $l');
+    }
     await close(t);
+  });
+
+  testWidgets('studied before: the placement test, left before it begins or after some answers, leads Home', (t) async {
+    for (final begin in [false, true]) {
+      await boot(t);
+      await open(t, _phone, 1, () {});
+      await steps(t, 30);
+      await tapText(t, app.first.already, 30);
+      await tapText(t, app.first.test, 40);
+      expect(app.screen, 'placement');
+      if (begin) {
+        await t.tap(find.byType(GoBtn).hitTestable().last);
+        await steps(t, 30);
+        for (var k = 0; k < 3; k++) {
+          await tapText(t, app.t.idk, 20);
+        }
+      }
+      await t.binding.handlePopRoute();
+      await steps(t, 30);
+      // (with answers given it asks first)
+      if (begin) await tapText(t, 'Keluar', 40);
+      atHome(t, begin ? 'left in the middle' : 'left at the opening');
+      expect(app.lm.baseLevel(), 1);
+      await close(t);
+    }
   });
 
   testWidgets('the four languages stand on the welcome; a tap changes the page at once', (t) async {

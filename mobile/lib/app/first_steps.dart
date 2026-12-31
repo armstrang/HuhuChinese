@@ -20,14 +20,6 @@ class FirstSteps {
 
   static void _answered() => app.store.set('xc_onb', 1);
 
-  /// the learner's own word for their level: it steers the map and the plan, no realm is given for it (only tests do)
-  static void atLevel(int lv) {
-    _answered();
-    app.lm.setManual(lv);
-    app.setLevel(lv);
-    app.changed();
-  }
-
   static void known() {
     _answered();
     app.changed();

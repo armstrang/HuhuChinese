@@ -15,18 +15,16 @@ class FirstCopy {
   String get never => _t('Belum pernah', 'No, never', 'ยังไม่เคย', 'Chưa bao giờ');
   String get neverD => _t('Tenang, mulai dari nol', 'No worries, we start from zero', 'ไม่ต้องกังวล เริ่มจากศูนย์', 'Yên tâm, bắt đầu từ con số không');
   String get already => _t('Sudah pernah', 'Yes, I have', 'เคยเรียนแล้ว', 'Đã từng học');
-  String get where => _t('Sampai mana?', 'How far did you get?', 'เรียนถึงไหนแล้ว?', 'Bạn học đến đâu rồi?');
-  String get whereD => _t('Pilih yang paling mirip. Bisa diganti kapan saja.', 'Pick the closest one. You can change it any time.', 'เลือกข้อที่ใกล้เคียงที่สุด เปลี่ยนได้ทุกเมื่อ', 'Chọn mục gần đúng nhất. Đổi lúc nào cũng được.');
-  String can(int lv) => switch (lv) {
-    1 => _t('Baru kenal beberapa kata', 'I know a few words', 'รู้แค่ไม่กี่คำ', 'Mới biết vài từ'),
-    2 => _t('Bisa berkenalan dan belanja', 'I can introduce myself and shop', 'แนะนำตัวและซื้อของได้', 'Giới thiệu bản thân, mua đồ được'),
-    3 => _t('Bisa mengobrol sehari-hari', 'I can chat about daily life', 'คุยเรื่องทั่วไปได้', 'Trò chuyện hằng ngày được'),
-    4 => _t('Bisa membahas banyak hal', 'I can discuss many topics', 'คุยได้หลายเรื่อง', 'Bàn được nhiều chủ đề'),
-    5 => _t('Bisa membaca berita', 'I can read the news', 'อ่านข่าวได้', 'Đọc được tin tức'),
-    _ => _t('Hampir selancar penutur asli', 'I\'m close to fluent', 'เกือบคล่องเหมือนเจ้าของภาษา', 'Gần như thành thạo'),
-  };
-  String get unsure => _t('Tidak yakin? Ikut tes', 'Not sure? Take the test', 'ไม่แน่ใจ? ลองทำแบบทดสอบ', 'Không chắc? Làm bài kiểm tra');
-  String get unsureD => _t('Tes menunjukkan levelmu', 'It shows your level', 'แบบทดสอบจะบอกระดับของคุณ', 'Bài kiểm tra cho biết trình độ của bạn');
+  String get where => _t('Kita cari levelmu', 'Let\'s find your level', 'มาหาระดับของคุณกัน', 'Cùng tìm trình độ của bạn');
+  String get whereD => _t(
+    'Tes penempatan membuka level yang cocok buatmu. Level di atasnya terbuka nanti, setelah kamu siap.',
+    'The placement test opens the level that fits you. The levels above it open later, once you are ready.',
+    'แบบทดสอบวัดระดับจะเปิดระดับที่เหมาะกับคุณ ระดับที่สูงกว่าจะเปิดเมื่อคุณพร้อม',
+    'Bài kiểm tra trình độ mở cấp phù hợp với bạn. Các cấp cao hơn sẽ mở khi bạn sẵn sàng.',
+  );
+  String get test => _t('Ikut tes penempatan', 'Take the placement test', 'ทำแบบทดสอบวัดระดับ', 'Làm bài kiểm tra trình độ');
+  String get atOne => _t('Mulai dari HSK 1 saja', 'Just start at HSK 1', 'เริ่มที่ HSK 1 เลย', 'Bắt đầu từ HSK 1');
+  String get atOneD => _t('Tesnya bisa diambil nanti', 'You can take the test later', 'ทำแบบทดสอบทีหลังได้', 'Có thể làm bài kiểm tra sau');
   String get restore => _t('Ambil kemajuan lama', 'Get my old progress', 'นำความคืบหน้าเดิมกลับมา', 'Lấy lại tiến độ cũ');
   String get restoreD => _t('Dari Google Drive atau file cadangan', 'From Google Drive or a backup file', 'จาก Google ไดรฟ์หรือไฟล์สำรอง', 'Từ Google Drive hoặc tệp sao lưu');
   String get langL => _t('Bahasa', 'Language', 'ภาษา', 'Ngôn ngữ');

@@ -21,7 +21,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 
 ### New to Mandarin
 - The start is short: your language and whether you are new. If you are, Huhu lets you hear the four tones and the neutral one. There is nothing to answer or memorise, and you can skip it. Then you are on Home, and where you begin is up to you.
-- If you have studied before, pick your level, take the test or get your old progress back.
+- If you have studied before, the placement test opens the level that fits you, or you get your old progress back. The levels above yours stay locked until you are ready.
 - Want to meet the sounds first? Stage 0 on the Chapter Map has six small introductions: greetings, the four tones, sounds that look alike, characters that grow out of pictures and your first sentences. They have no quiz and need no microphone, and you can open them in any order.
 
 ### Voices and downloads
