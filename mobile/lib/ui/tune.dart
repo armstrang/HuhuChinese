@@ -186,6 +186,9 @@ class _TuneState extends State<_Tune> {
 
   bool get _quiz => widget.mode == 'quiz';
 
+  /// (cards opened from the word list: every level, as there)
+  bool _free(int l) => app.listRun || app.levelOpen(l);
+
   void _go() {
     Hx.tick();
     if (_lv != app.level) app.setLevel(_lv);
@@ -239,14 +242,14 @@ class _TuneState extends State<_Tune> {
         label(t.tuneLv),
         SegPill(
           items: [for (final l in levels) '$l'],
-          locked: {for (final (i, l) in levels.indexed) if (!app.levelOpen(l)) i},
-          say: [for (final l in levels) levelSay(l)],
+          locked: {for (final (i, l) in levels.indexed) if (!_free(l)) i},
+          say: [for (final l in levels) _free(l) ? 'HSK $l' : levelSay(l)],
           selected: levels.indexOf(_lv).clamp(0, levels.length - 1),
           label: t.tuneLv,
           wide: true,
           height: 44,
           onSelect: (i) {
-            if (!app.levelOpen(levels[i])) return openLevelLock(context, levels[i]);
+            if (!_free(levels[i])) return openLevelLock(context, levels[i]);
             setState(() {
               if (levels[i] != _lv) _unit = 0;
               _lv = levels[i];

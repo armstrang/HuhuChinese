@@ -30,13 +30,14 @@ extension LMRealms on LM {
     return l <= 1 || studied(l) ? l : 1;
   }
 
-  /// this many of a level's words met = the learner has studied there
+  /// this many of a level's words strong (level 7 of 20, days of reviews) = the learner has studied there. Words only
+  /// met do not count: the word list is open at every level, and a few rounds there must not open the level itself
   static const studiedMin = 30;
   bool studied(int l) {
     if (mem.length < studiedMin) return false;
     var n = 0;
     for (final d in by(l)) {
-      if (mem.containsKey(d.id) && ++n >= studiedMin) return true;
+      if (levelOf(mem[d.id]) >= 7 && ++n >= studiedMin) return true;
     }
     return false;
   }

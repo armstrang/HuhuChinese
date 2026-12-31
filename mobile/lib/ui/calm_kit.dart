@@ -1707,10 +1707,7 @@ class LevelRow extends StatelessWidget {
   final List<(int, String, String)> items;
   final int at;
   final void Function(int l) onPick;
-
-  /// levels that can be looked at but not practised yet: a small lock beside the number
-  final Set<int> locked;
-  const LevelRow({super.key, required this.lead, required this.items, required this.at, required this.onPick, this.locked = const {}});
+  const LevelRow({super.key, required this.lead, required this.items, required this.at, required this.onPick});
   @override
   Widget build(BuildContext context) {
     final p = Th.pal(context);
@@ -1739,7 +1736,7 @@ class LevelRow extends StatelessWidget {
                           height: 48,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(color: l == at ? p.pick : null, borderRadius: BorderRadius.circular(999)),
-                          child: LevelMark(name, on: l == at, ink: l == at ? p.onPick : pk.fg, mark: locked.contains(l) ? I.lock : null),
+                          child: LevelMark(name, on: l == at, ink: l == at ? p.onPick : pk.fg),
                         ),
                       ),
                     ),

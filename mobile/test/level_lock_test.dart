@@ -42,6 +42,11 @@ void main() {
       final open = [for (final c in SyllabusEngine.progressFor(app, l)) if (c.state != ChapterState.locked) c.ch.id];
       expect(open, l == 1 ? ['h1-01'] : isEmpty, reason: 'HSK $l');
     }
+    // words only met (the word list is open) do not open a level
+    for (final w in app.by(5).take(60)) {
+      app.lm.mem[w.id] = Mem(w: [5, 1, app.lm.now().toDouble()], i: 1);
+    }
+    expect(app.lm.studied(5), isFalse);
     // who studied a level in the word list before keeps it, and only it
     for (final w in app.by(4).take(30)) {
       app.lm.mem[w.id] = Mem(w: [5, 5, app.lm.now().toDouble()], i: 1);
@@ -68,31 +73,32 @@ void main() {
       expect(find.text(m.levelLocked(3)), findsOneWidget);
       await snap(t, 'map-$name');
 
-      // the word list shows the words; its button says why they wait
+      // the word list is open at every level, with its cards (Josh, 31 Dec 2026: "daftar kosakata jangan dikunci")
       app.go('list');
       await steps(t, 30);
-      final lock = find.bySemanticsLabel(m.lockT(6));
-      expect(find.text(app.dna.practise), findsNothing);
+      expect(find.text(m.lockT(6)), findsNothing);
       await snap(t, 'list-$name');
-      await t.tap(lock.first);
+      await t.tap(find.text(app.dna.practise));
       await steps(t, 30);
-      expect(find.text(m.lockT(6)), findsOneWidget);
-      await snap(t, 'sheet-$name');
-      await tapText(t, m.toLv(1));
-      expect(app.screen, 'syllabus');
-      expect(find.text(m.levelLocked(3)), findsNothing);
+      expect(app.screen, 'card');
+      expect(app.runner.run!.items.every((x) => x.d.l == 6), isTrue);
+      // from Home the cards are about the learner's own level
+      app.go('home');
+      await steps(t, 30);
+      app.go('card');
+      await steps(t, 30);
+      expect(app.runner.run!.items.every((x) => x.d.l == 1), isTrue);
 
       // the grammar book
       await t.runAsync(app.ensureGram);
       app.gramLevel = 4;
       app.go('grammar');
       await steps(t, 30);
-      expect(find.text(app.dna.practise), findsNothing);
       await snap(t, 'gram-$name');
-      await t.tap(find.bySemanticsLabel(m.lockT(4)).first);
-      await steps(t, 30);
-      await tapText(t, m.jumpT);
-      expect(app.screen, 'placement');
+      await t.tap(find.text(app.dna.practise));
+      await steps(t, 30); // (open at every level too, with its practice)
+      expect(find.text(m.lockT(4)), findsNothing);
+      expect(find.text(app.dna.practise).hitTestable(), findsNothing);
 
       // the quiz: its sheet of choices
       app.go('quiz');
@@ -108,6 +114,7 @@ void main() {
       pill.onSelect(3);
       await steps(t, 30);
       expect(find.text(m.lockT(4)), findsOneWidget);
+      await snap(t, 'sheet-$name');
       await tapText(t, m.toLv(1));
       expect((app.screen, find.text(m.lockT(4)).evaluate().isEmpty), ('syllabus', true));
 
@@ -120,8 +127,8 @@ void main() {
       await t.tap(find.text('5').last);
       await steps(t, 30);
       expect(find.text(m.lockT(5)), findsOneWidget);
-      await t.binding.handlePopRoute();
-      await steps(t, 30);
+      await tapText(t, m.jumpT);
+      expect(app.screen, 'placement');
 
       // the daily talk
       await t.runAsync(app.ensureDailyTalk);

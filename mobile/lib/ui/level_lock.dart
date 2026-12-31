@@ -54,23 +54,6 @@ void openLevelLock(BuildContext context, int l) {
   });
 }
 
-/// where "Practise" stands on a level that is still closed
-class LockBtn extends StatelessWidget {
-  final int level;
-  const LockBtn(this.level, {super.key});
-  @override
-  Widget build(BuildContext context) {
-    final s = app.mapc.lockWord;
-    return GoBtn(
-      label: '${s[0].toUpperCase()}${s.substring(1)}',
-      semantics: app.mapc.lockT(level),
-      icon: I.lock,
-      short: true,
-      onTap: () => openLevelLock(context, level),
-    );
-  }
-}
-
 /// a level in a sheet of levels: picked, or closed ([host] = the page the sheet stands on)
 Widget lockRow(BuildContext host, BuildContext c, int l, {required bool on, required void Function() pick}) {
   final open = app.levelOpen(l);

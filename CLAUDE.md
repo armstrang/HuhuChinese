@@ -692,10 +692,10 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   `n0`…`n5` in `sy.s0` with the old `0`…`3` written too. Sounds in the app itself: `assets/first` (`tool/make_first_voice.py`, `first-<name>`).
   A page never waits for the end of a sound to let the learner on. `first_steps_test` → `goldens/fs-*`.
 - **One level after the other (Josh, 31 Dec 2026: "harus berurutan … yang lain terkunci, cuma bisa dilihat")**: `App.levelOpen(l)` is the one place that
-  says so: the learner's own level and below, and a level they already studied (`LM.studied`: 30 of its words met). Above it: the word list, the grammar
-  book and the map can be looked at; quiz, cards, simulation, shadowing, daily talk and grammar practice stay shut (`app.trainLevel`, never `app.level`,
+  says so: the learner's own level and below, and a level they already studied (`LM.studied`: 30 of its words strong). **The word list and the grammar book are never locked** (Josh the same day), nor their practice (cards from the
+  list = `App.listRun`). Above it the map can be looked at; quiz, cards from Home, simulation, shadowing and daily talk stay shut (`app.trainLevel`, never `app.level`,
   is what a round is about) and a tap opens `openLevelLock` (`ui/level_lock.dart`: the way to one's own level, or the test). A new page with levels
-  uses `closedLevels`, `LevelRow(locked:)`, `SegPill(locked:)`, `lockRow`, `LockBtn`. Chapters, BCT modules and Stage 0 open one by one; the skip test
+  uses `closedLevels`, `SegPill(locked:)`, `lockRow`. Chapters, BCT modules and Stage 0 open one by one; the skip test
   is only for the open one (`ChapterState.testOut` is gone). A level picked by hand in an old build (`src: 'manual'`) counts only when studied. BCT A | B
   stays a free choice. `level_lock_test` → `goldens/ll-*`.
 - **What's new**: after an update, existing learners see a short tour once (`openNews`, `t.news`, `whatsNewId` in

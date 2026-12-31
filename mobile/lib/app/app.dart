@@ -254,16 +254,20 @@ abstract class _AppCore extends ChangeNotifier {
     return by(l);
   }
 
-  /// levels are climbed one by one (Josh, 31 Dec 2026): one above the learner's own can be looked at (its words, its
-  /// patterns, its map), not practised, until a test opens it. Who already studied there keeps it.
+  /// levels are climbed one by one (Josh, 31 Dec 2026): one above the learner's own can be looked at on
+  /// the map, not practised, until a test opens it. The word list with its cards and the grammar book are open at every level.
+  /// Who already studied there keeps it.
   bool levelOpen(int l) => l > 6 || l <= lm.baseLevel() || memo('studied$l', () => lm.studied(l));
 
   /// the HSK levels that are still closed
   Set<int> get closedLevels => {for (var l = 2; l <= 6; l++) if (!levelOpen(l)) l};
 
+  /// these cards were opened from the word list: they are about the level it shows, whatever it is
+  bool listRun = false;
+
   /// the level a round, a simulation or a speaking practice is about: the word list may show a closed one, a practice
   /// then stays at the learner's own
-  int get trainLevel => levelOpen(level) ? level : lm.baseLevel();
+  int get trainLevel => listRun || levelOpen(level) ? level : lm.baseLevel();
 
   void setRun({int? unit, int? n, int? c, String? type}) {
     if (unit != null) qUnit = unit;
@@ -806,6 +810,7 @@ abstract class _AppCore extends ChangeNotifier {
 
   void go(String s) {
     if (s == 'hskk' && bctMode) s = 'home';
+    listRun = s == 'card' && (screen == 'list' || (screen == 'card' && listRun));
     if (s == 'stats') {
       if (screen != 'stats') prevScreen = screen;
       soulTab = 1;
