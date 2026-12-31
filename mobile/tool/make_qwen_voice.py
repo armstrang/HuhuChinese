@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 import zipfile
 import zlib
 
@@ -223,16 +224,28 @@ def encode(x, sr, path, code, slow=1.0):
                         f'{kbps}k', '-frame_duration', str(frame), '-application', 'audio', '-f', ext, path], check=True)
 
 
-def packed(args):
+def packed(args, path=None):
+    path = path or args.zip
     index = json.load(open(os.path.join(args.out, 'index.json'), encoding='utf-8'))
     todo = {j['clip']: j for j in jobs(args.kind)}
     done = [c for c, j in todo.items() if c in index and index[c]['text'] == j['zh']]
-    with zipfile.ZipFile(args.zip, 'w', zipfile.ZIP_STORED) as z:
+    with zipfile.ZipFile(path + '.new', 'w', zipfile.ZIP_STORED) as z:
         z.writestr('index.json', json.dumps({c: index[c] for c in done}, ensure_ascii=False))
         for c in done:
             n = f"{c}.{todo[c]['code'][0]}"
             z.write(os.path.join(args.out, n), f'clips/{n}')
-    print(f"{args.zip}: {len(done)} of {len(todo)} clips, {sum(index[c]['faults'] == 0 for c in done)} right, {os.path.getsize(args.zip) / 1e6:.1f} MB")
+    os.replace(path + '.new', path)  # the pack before stays whole until this one is
+    print(f"{path}: {len(done)} of {len(todo)} clips, {sum(index[c]['faults'] == 0 for c in done)} right, {os.path.getsize(path) / 1e6:.1f} MB", flush=True)
+
+
+def unpacked(path, out):
+    """a pack of `packed` back into its folder, to go on from there on another machine"""
+    os.makedirs(out, exist_ok=True)
+    with zipfile.ZipFile(path) as z:
+        for n in sorted(z.namelist()):  # clips/… first, the index last
+            with open(os.path.join(out, os.path.basename(n)), 'wb') as f:
+                f.write(z.read(n))
+    print('going on from', path, flush=True)
 
 
 def main():
@@ -243,6 +256,9 @@ def main():
     ap.add_argument('--asr', default='')
     ap.add_argument('--device', default='cpu', help='cuda:0 = a graphics card with 8 GB or more')
     ap.add_argument('--zip', default='', help='only pack what is made: the clips, index.json and list.tsv, without the masters')
+    ap.add_argument('--save', default='', help='a pack written every --every recordings and at the end; an empty --out goes on from it')
+    ap.add_argument('--every', type=int, default=1000)
+    ap.add_argument('--room', type=int, default=ROOM, help='characters spoken at once (1200 on a card with 16 GB)')
     ap.add_argument('--takes', type=int, default=6)
     ap.add_argument('--batch', type=int, default=32)
     ap.add_argument('--threads', type=int, default=4)
@@ -275,6 +291,8 @@ def main():
     torch.set_num_threads(args.threads)
     os.makedirs(os.path.join(args.out, 'masters'), exist_ok=True)
     idx = os.path.join(args.out, 'index.json')
+    if args.save and os.path.exists(args.save) and not os.path.exists(idx):
+        unpacked(args.save, args.out)
     index = json.load(open(idx, encoding='utf-8')) if os.path.exists(idx) else {}
     todo = jobs(args.kind)
     if args.limit:
@@ -294,7 +312,9 @@ def main():
     ears = [Ear(args.asr), PhoneEar(PHONE)]
     # read as it is stored, then made full precision: bfloat16 is four times slower on this processor, int8 is noise
     cpu = args.device == 'cpu'
-    model = Qwen3TTSModel.from_pretrained(args.model, device_map=args.device, dtype=torch.bfloat16, attn_implementation='sdpa')
+    # an older card (T4) only imitates bfloat16, and float16 overflows
+    dtype = torch.bfloat16 if cpu or torch.cuda.is_bf16_supported(including_emulation=False) else torch.float32
+    model = Qwen3TTSModel.from_pretrained(args.model, device_map=args.device, dtype=dtype, attn_implementation='sdpa')
 
     def tidy():
         """what is freed goes back to the system, or the model stands in memory twice"""
@@ -358,6 +378,7 @@ def main():
         r = index.get(j['clip'])
         return r if r and r['text'] == j['zh'] and r['voice'] == j['who'] else None
 
+    room, fresh = args.room, 0
     for take in range(args.takes):
         left = [j for j in todo if (r := of(j)) is None or (r['faults'] > 0 and r['tries'] <= take)]
         left.sort(key=lambda j: len(j['zh']))
@@ -365,14 +386,24 @@ def main():
         k = 0
         while k < len(left):
             n = args.batch
-            while n > 1 and (cut := [len(t) for j in left[k:k + n] for t in pieces(j['zh'])]) and len(cut) * max(cut) > ROOM:
+            while n > 1 and (cut := [len(t) for j in left[k:k + n] for t in pieces(j['zh'])]) and len(cut) * max(cut) > room:
                 n -= 1
             part, t = left[k:k + n], time.time()
             torch.manual_seed(1000 * take + k + (500 if args.pace else 0))
-            wavs, sr = voiced(part)
-            for j, x in zip(part, wavs):
-                path = os.path.join(args.out, f"{j['clip']}.{j['code'][0]}")
-                encode(x, sr, path + '.new', j['code'], slow := tempo(x, sr, j))
+            try:
+                wavs, sr = voiced(part)
+            except torch.cuda.OutOfMemoryError:
+                if n == 1:
+                    raise
+                room = room // 2
+                print(f'  the card is full: {room} characters at once from here', flush=True)
+                tidy()
+                continue
+            paths = [os.path.join(args.out, f"{j['clip']}.{j['code'][0]}") for j in part]
+            slows = [tempo(x, sr, j) for j, x in zip(part, wavs)]
+            with ThreadPoolExecutor(args.threads) as pool:
+                list(pool.map(lambda j, x, p, slow: encode(x, sr, p + '.new', j['code'], slow), part, wavs, paths, slows))
+            for j, x, path, slow in zip(part, wavs, paths, slows):
                 f, heard = judged(ears, j, path + '.new')
                 f, old = round(f + pace(x, sr, j), 3), of(j)
                 tries = (old['tries'] if old else 0) + 1
@@ -389,6 +420,12 @@ def main():
             ok = sum(1 for j in todo if (r := of(j)) and r['faults'] == 0)
             print(f'  {k + len(part)}/{len(left)}: {sum(map(len, wavs)) / sr:.0f} s of sound in {time.time() - t:.0f} s; right {ok}, {used():.1f} GB', flush=True)
             k += n
+            fresh += n
+            if args.save and fresh >= args.every:
+                packed(args, args.save)
+                fresh = 0
+    if args.save:
+        packed(args, args.save)
     bad = [index[j['clip']] for j in todo if index[j['clip']]['faults'] > 0]
     print(f'{len(todo) - len(bad)} right, {len(bad)} not:', ' '.join(f"{r['text']}→{r['heard']}" for r in bad))
 
