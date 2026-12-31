@@ -63,7 +63,12 @@ class MapCopy {
   );
   String lockT(int lv) => _t('HSK $lv terkunci', 'HSK $lv is locked', 'HSK $lv ล็อกอยู่', 'HSK $lv đang khóa');
   String get lockWord => _t('terkunci', 'locked', 'ล็อกอยู่', 'đang khóa');
-  String get lockD => _t('Boleh dilihat, belum bisa dilatih.', 'You can look, not practise yet.', 'ดูได้ แต่ยังฝึกไม่ได้', 'Có thể xem, chưa thể luyện.');
+  String get lockD => _t(
+    'Kosakata dan tata bahasanya sudah boleh dibuka.',
+    'Its words and grammar are open to you already.',
+    'เปิดดูคำศัพท์และไวยากรณ์ได้แล้ว',
+    'Từ vựng và ngữ pháp thì đã mở.',
+  );
   String jumpWait(int days) => _t('Tes berikutnya $days hari lagi', 'Next test in $days days', 'สอบได้อีกใน $days วัน', 'Thi lại sau $days ngày');
 
   // ---- the change-level test

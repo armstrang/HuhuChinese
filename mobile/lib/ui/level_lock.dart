@@ -28,7 +28,7 @@ void openLevelLock(BuildContext context, int l) {
 
     return SheetBody(
       title: m.lockT(l),
-      sub: [m.lockD, m.levelLocked(l), if (wait > 0) '${m.jumpWait(wait)}.'].join(' '),
+      sub: [m.levelLocked(l), if (wait > 0) '${m.jumpWait(wait)}.', m.lockD].join(' '),
       children: [
         const SizedBox(height: 16),
         GoBtn(
