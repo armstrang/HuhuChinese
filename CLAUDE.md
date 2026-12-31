@@ -1009,7 +1009,7 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   check it): a friend, classmate, flatmate or the manager is that cast member; a stranger (doctor, clerk, landlord…)
   is an unnamed role `role:<hanzi>:<m|f>` with a voice outside the cast (`make_voice.py ROLE_VOICES`), shown by its
   hanzi and no picture (`castLabel`/`roleName`, lesson.json `talks`, `Lesson.talkWhoFor`). Clips are **not in git**: made with `make_voice.py --gen` (sherpa-onnx, read back by the zipformer, see
-  its docstring). **All voices are one file, `huhu-voices-v1.zip`** (Josh, 28 Dec 2026: few files; six packs before), which he uploads to the
+  its docstring). **All voices are one file, `huhu-voices-v4.zip`** (Josh, 28 Dec 2026: few files; six packs before), which he uploads to the
   pre-release `voice-packs` (a cloud session cannot upload a zip). To record what changed: `tool/make_fix_voice.py` `--list`, `--gen`, `--zip`
   (steps: `HANDOVER.md` section 5; a reading put right in `voice_reading.py` counts as a change). The Latihan bicara lines
   (`make_shadow_voice.py`, named by the line's `clip` in `content/shadow/shadow.json`, `<talk>-<nn>`), and the
@@ -1027,8 +1027,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   on Google Play too** (Josh, 28 Dec 2026: no download of their own): inside the APK, and in the Play bundle in the **install-time** asset pack
   `voice_pack` (Play installs it with the app in one download; the AssetManager reads it like the app's own assets), so the base module stays
   small, since Play limits that one more than the whole. Not yet tried from Play: check it in an internal test,
-  build-apk.yml stops when the bundle has no `voice_pack` (`noCompress` webm, MediaPlayer by fd, a copy when that fails; dialogues
-  17.5 MB, Latihan bicara 6.4, simulations 26.2, speaking pages 22, sentences 31, words 32; 26,774 clips, 127 MB in all). Only the speech model is still a Play download. There is no
+  build-apk.yml stops when the bundle has no `voice_pack` (`noCompress` webm, MediaPlayer by fd, a copy when that fails; 25,599 clips,
+  116 MB in all: 95 made with Qwen3-TTS, 21 by people). Only the speech model is still a Play download. There is no
   size to stay under (Josh, 28 Dec 2026: no 200 MB rule; Google's own limit for an app from a bundle is 4 GB compressed): add what helps learning,
   and say what it weighs. Clips are named by place, not words: when dialogues change before a new
   pack, `tool/make_voice_stale.py --base <commit> --pack <zip>` lists the clips to skip (used for v6, retired with v7:

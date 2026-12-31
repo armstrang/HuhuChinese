@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 # CI: put the recorded voices into mobile/android/voice_pack/src/main/assets/voice/ from the releases' assets, each index.json +
 # clips/ (Opus mono, WebM or Ogg):
-#   huhu-voices-v1.zip   every recording in one file (Josh, 28 Dec 2026; six packs before): chapter and BCT dialogues <talkId>-<turn>-…, Latihan
+#   huhu-voices-v4.zip   every recording in one file (Josh, 28 Dec 2026; six packs before): chapter and BCT dialogues <talkId>-<turn>-…, Latihan
 #     bicara sh<level>-<nn>-<line>, simulations x-<hash>, HSKK, BCT and sentences k-<hash>, words w-<hash>, syllables s-<syllable>.
 #     Made by mobile/tool/make_fix_voice.py.
-#   huhu-voices-v3-changes.zip   what the content audit of 29 Dec 2026 recorded again or anew, laid over it; `gone` in its index = clips no
-#     page plays any more.
 # They go into one folder, so the APK carries them in its assets
 # and the Play bundle in its install-time :voice_pack (VoicePack.kt). Each zip must match its SHA-256 below,
 # so a replaced asset never reaches an APK unnoticed. A new pack = a new asset name and a new hash here, same commit.
@@ -15,8 +13,7 @@
 # Needs GH_TOKEN and GITHUB_REPOSITORY (set by Actions); VOICE_LOCAL=<dir> reads the zips from a folder instead.
 set -u
 PACKS=(
-  "huhu-voices-v1.zip 547c2c5bb2e53e2725c5d8c5bfb4c0dfe681bade019993d17f998fef66686382 Voices"
-  "huhu-voices-v3-changes.zip fcfd7fe85b80d29b9017859bb434cab7b455551feeb165ac89e5d16cebf85c9c Changed voices"
+  "huhu-voices-v4.zip ed8eb4307b43a8fcb533d1e67362994cb3023b5dc017a6cec1daaa63f2e4e322 Voices"
 )
 DEST=mobile/android/voice_pack/src/main/assets/voice
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/stdout}

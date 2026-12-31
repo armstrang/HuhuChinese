@@ -76,12 +76,13 @@ def changed(base, lexicon):
 
 
 def fits(index, clip, want, src):
-    """a clip of a make_qwen_voice.py pack that takes the old one's place: today's words, never in place of a person, a word only without a fault"""
+    """a clip of a make_qwen_voice.py pack that takes the old one's place: today's words, never in place of a person, a word only when it is heard as written (a little quick is fine, Josh)"""
     pack, row = want.get(clip, (None, None))
     if not row or index[clip]['text'] != row['zh'] or row.get('src', 'k')[0] in 'hsp':
         print('not taken:', src, clip, index[clip]['text'][:30])
         return False
-    if index[clip]['faults'] > (0 if pack == 'wd' else .3):
+    most = .3 if pack != 'wd' else .1 if index[clip].get('heard') == row['zh'] else 0
+    if index[clip]['faults'] > most:
         print('the old one stays:', clip, index[clip]['text'][:30])
         return False
     return True
