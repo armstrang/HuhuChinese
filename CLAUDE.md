@@ -686,7 +686,8 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
 - **First steps (Josh, 26 and 31 Dec 2026)**: read `docs/first-steps.md` before touching any of it. **The start is**: the welcome (`ui/welcome.dart`: language, new or
   not) → Stage 0 (`FirstLessonPage.start`), "Lewati" on every page → "Mulai Bab 1" or Home (Josh, 31 Dec 2026, last word: Stage 0 is back at the start since
   its sounds are good and it can be skipped). Every way out of every page leads there, also when the voice hangs. Who studied before takes the
-  placement test or starts at HSK 1: there is no list of levels to pick from. **Stage 0 stands on the Chapter Map too**
+  placement test or starts at HSK 1: there is no list of levels to pick from; the test's result leads Home
+  (`FirstSteps.toHome`), where Huhu's tour runs once, and nothing opens over it (`HuhuTour.whenQuiet`). **Stage 0 stands on the Chapter Map too**
   (`app/first_steps.dart` data, `ui/first_lesson.dart`, `ui/tone_line.dart`, `ui/first_art.dart`, `ui/huhu_cub.dart` = Huhu alive in canvas): six
   introductions, one after another, **no quiz** and "Continue" on every page at once; it is no `NextPillarKind`. Marks
   `n0`…`n5` in `sy.s0` with the old `0`…`3` written too. Sounds in the app itself: `assets/first` (`tool/make_first_voice.py`, `first-<name>`).

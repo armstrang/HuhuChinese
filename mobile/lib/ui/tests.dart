@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 
 import 'motion.dart' show Enter, calmOf;
 import '../app/app.dart';
+import '../app/first_steps.dart';
 import '../app/haptics.dart';
 import '../app/lesson/reading.dart' show sameOrder;
 import '../app/runner.dart';
@@ -674,8 +675,8 @@ class _PlacementScreenState extends State<PlacementScreen> {
       title: d.placedT,
       onBack: () => app.go('home'),
       bottom: BottomAct(
-        label: end?.cta ?? d.startLearning,
-        onTap: end?.go ?? () => launchSyllabusNextStep(context),
+        label: FirstSteps.toHome ? app.first.toHome : end?.cta ?? d.startLearning,
+        onTap: FirstSteps.toHome ? () => app.go('home') : end?.go ?? () => launchSyllabusNextStep(context),
         link: d.details,
         onLink: () => openSheet(
           context,

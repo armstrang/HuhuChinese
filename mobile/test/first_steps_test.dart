@@ -9,6 +9,7 @@ import 'package:xueci/app/app.dart';
 import 'package:xueci/app/first_i18n.dart';
 import 'package:xueci/app/first_steps.dart';
 import 'package:xueci/app/huhu_tour.dart';
+import 'package:xueci/app/huhu_tour_i18n.dart';
 import 'package:xueci/app/lesson.dart' show LessonNav;
 import 'package:xueci/app/native.dart';
 import 'package:xueci/app/syllabus.dart';
@@ -416,6 +417,74 @@ void main() {
       await close(t);
     }
   });
+
+  // Josh, 31 Dec 2026: "Kalau pilih pernah, kita tes penempatan, setelah itu masuk beranda dan ada turnya"
+  for (final way in ['finished', 'left', 'HSK 1']) {
+    testWidgets('studied before, $way: Home, and Huhu shows the way, with no sheet over the tour', (t) async {
+      Native.androidTest = true;
+      App.liveInTests = true;
+      HuhuTour.enableInTests = true;
+      addTearDown(() {
+        App.liveInTests = false;
+        HuhuTour.enableInTests = false;
+        HuhuTour.I.clearMemory();
+        FirstSteps.toHome = false;
+      });
+      await boot(t);
+      await open(t, _phone, 1, () {});
+      for (var s = 0; s < 6; s++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      await tapText(t, app.first.already, 30);
+      expect(HuhuTour.I.active, isFalse);
+      if (way == 'HSK 1') {
+        await tapText(t, app.first.atOne, 20);
+      } else {
+        await tapText(t, app.first.test, 40);
+        expect((app.screen, HuhuTour.I.active), ('placement', false));
+        await t.tap(find.byType(GoBtn).hitTestable().last);
+        await steps(t, 30);
+        for (var k = 0; k < (way == 'left' ? 2 : 80) && find.text(app.t.idk).evaluate().isNotEmpty; k++) {
+          await tapText(t, app.t.idk, 20);
+        }
+        if (way == 'left') {
+          await t.binding.handlePopRoute();
+          await steps(t, 30);
+          await tapText(t, 'Keluar', 10);
+        } else {
+          await steps(t, 60);
+          await snap(t, 'placed');
+          expect(find.text(app.dna.startLearning), findsNothing);
+          await tapText(t, app.first.toHome, 10);
+        }
+      }
+      for (var s = 0; s < 4; s++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      expect((app.screen, HuhuTour.I.tourId), ('home', 'home'));
+      expect(find.byType(WelcomePage), findsNothing);
+      expect(navKey.currentState!.canPop(), isFalse, reason: 'a sheet lies over the tour');
+      if (way == 'finished') await snap(t, 'tour');
+      await t.pump(const Duration(seconds: 6));
+      final copy = HuhuTourCopy(app.lang);
+      for (var k = copy.stepsFor('home').length; k > 0; k--) {
+        await t.pump(const Duration(milliseconds: 600));
+        await tapText(t, k > 1 ? copy.next : copy.done, 20);
+      }
+      expect(HuhuTour.I.active, isFalse);
+      expect(FirstSteps.toHome, isFalse);
+      await t.pump(const Duration(seconds: 8));
+      // once only
+      app.go('exam');
+      await steps(t, 40);
+      HuhuTour.I.dismiss(app);
+      app.go('home');
+      await t.pump(const Duration(seconds: 2));
+      expect(HuhuTour.I.active, isFalse);
+      await t.pump(const Duration(seconds: 8));
+      await close(t);
+    });
+  }
 
   testWidgets('the four languages stand on the welcome; a tap changes the page at once', (t) async {
     await boot(t, lang: 'en');

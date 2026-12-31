@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app.dart';
 import '../app/haptics.dart';
+import '../app/huhu_tour.dart';
 import '../data/reward_data.dart';
 import 'focus.dart';
 import 'calm_kit.dart';
@@ -740,6 +741,7 @@ void wireRewards() {
     // in the start-up queue (audit 14 Dec, I11): never on top of another sheet
     startAsk(const Duration(milliseconds: 650), (c) {
       if (!const ['home', 'koleksi'].contains(app.screen) || app.rw.pending.isEmpty) return;
+      if (HuhuTour.I.active) return HuhuTour.I.whenQuiet(() => app.onRewards?.call());
       openNewRewards(c);
     });
   };

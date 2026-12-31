@@ -155,10 +155,10 @@ class HuhuTourCopy {
         anchorId: 'syllabus.scroll',
         title: _t('Jalan bab', 'The chapter road', 'ถนนบทเรียน', 'Con đường bài học'),
         body: _t(
-          'Tiap bangunan adalah satu bab dengan enam langkah. Ketuk bangunannya untuk melihat isinya. Yang masih terkunci bisa dilewati dengan tes singkat.',
-          'Each building is a chapter with six steps. Tap one to see what is inside. A locked one can be skipped with a short test.',
-          'อาคารแต่ละหลังคือหนึ่งบท มีหกขั้น แตะเพื่อดูข้างใน บทที่ล็อกอยู่ข้ามได้ด้วยแบบทดสอบสั้นๆ',
-          'Mỗi toà nhà là một bài gồm sáu bước. Chạm để xem bên trong. Bài còn khoá có thể bỏ qua bằng một bài thi ngắn.',
+          'Tiap bangunan adalah satu bab dengan enam langkah. Ketuk bangunannya untuk melihat isinya. Babnya terbuka satu per satu.',
+          'Each building is a chapter with six steps. Tap one to see what is inside. They open one after another.',
+          'อาคารแต่ละหลังคือหนึ่งบท มีหกขั้น แตะเพื่อดูข้างใน แต่ละบทเปิดต่อกันทีละบท',
+          'Mỗi toà nhà là một bài gồm sáu bước. Chạm để xem bên trong. Các bài mở lần lượt.',
         ),
       ),
       HuhuTourStep(

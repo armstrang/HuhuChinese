@@ -11,9 +11,11 @@ uses the app sees the welcome or Stage 0 at the start.
    anywhere, stand before one button, "Mulai Bab 1", with "Ke Beranda" under it; the cross at the top leads Home.
    *I have* offers the placement test (the only thing that opens a level), the old progress (Drive or a file), or starting at
    HSK 1. **Nobody picks a level by themselves** (Josh, 31 Dec 2026: a list of six levels let people jump to the high ones). Levels
-   above one's own stay shut on the Chapter Map until a test opens them. Left before or in the middle, the test leads Home.
+   above one's own stay shut on the Chapter Map until a test opens them. Left before or in the middle, the test leads Home,
+   and so does its result; there Huhu's tour runs once (also for who starts at HSK 1 from here).
    It comes when `FirstSteps.due`: no goal, no `xc_onb`, no progress on the phone. The answer is kept at once, so an app closed in
-   the middle of Stage 0 opens on Home. The tour and the minutes a day stay in Settings.
+   the middle of Stage 0 opens on Home. For who starts from zero the tour stays in
+   Settings, with the minutes a day.
 2. **Home is the whole Home.** Don't bring back a small Home with one button.
 3. **Stage 0 also stands on the Chapter Map** (the 0 in the row of levels): six small introductions, one after another
    (`lib/app/first_steps.dart` = the pages as data, `lib/ui/first_lesson.dart` = the screen): 1 greetings, 2 tones 1 and 4,

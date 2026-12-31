@@ -537,12 +537,17 @@ class FirstLessonPageState extends State<FirstLessonPage> with TickerProviderSta
                   wide: true,
                   onTap: _onward,
                 ),
+                if (skipped)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 18, bottom: 6),
+                    child: Text(c.later0, textAlign: TextAlign.center, style: F.s(16, c: Th.pal(context).fg, h: 1.45)),
+                  ),
                 QuietLink(go1 ? c.toHome : (widget.start ? c.skip : c.enough), onTap: go1 || !widget.start ? _stop : _skip),
               ],
             ),
           ),
           children: [
-            if (skipped) QuietLine(c.later0) else CalmList([
+            if (!skipped) CalmList([
               for (final w in _words)
                 CalmRow(
                   title: w.zh,

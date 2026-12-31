@@ -453,6 +453,7 @@ class _ShellState extends State<Shell> {
   void _scheduleTour(String screen, bool bctMode) {
     // one thing at a time: no spotlight behind the welcome
     if (FirstSteps.due) return;
+    if (screen == 'home') FirstSteps.toHome = false;
     if ((screen == 'stats' || screen == 'soul') && app.soulTab != 0) return;
     HuhuTour.I.maybeScheduleForScreen(
       app,

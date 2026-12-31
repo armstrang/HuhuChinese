@@ -17,7 +17,7 @@ import 'glass.dart';
 import 'huhu_cub.dart';
 import 'kit.dart' show GoBtn;
 import 'live.dart' show lowRoom;
-import 'shell.dart' show ToastHost;
+import 'shell.dart' show ToastHost, navKey;
 import 'sky.dart' show PaintedSky;
 import 'theme.dart';
 import 'motion.dart' show fadeSwap;
@@ -83,7 +83,7 @@ class _WelcomePageState extends State<WelcomePage> {
     openFirstStart(Navigator.of(context));
   }
 
-  /// no tour over Home on the first day (it stays in Settings › Help)
+  /// no tour over Home for who starts from zero (it stays in Settings › Help); who studied before gets it on Home
   void _noTour() {
     for (final id in const ['home', 'syllabus']) {
       HuhuTour.I.markSeen(app, id);
@@ -94,7 +94,6 @@ class _WelcomePageState extends State<WelcomePage> {
     if (_leaving) return;
     _leaving = true;
     firstHush();
-    _noTour();
     final nav = Navigator.of(context);
     if (nav.canPop()) nav.pop();
     then?.call();
@@ -106,6 +105,7 @@ class _WelcomePageState extends State<WelcomePage> {
     await openBackup(context);
     if (!mounted || !app.hasAnyProgress()) return;
     FirstSteps.known();
+    _noTour(); // (they know the app)
     _close();
   }
 
@@ -281,7 +281,10 @@ class _WelcomePageState extends State<WelcomePage> {
         label: c.test,
         onTap: () {
           FirstSteps.known();
-          _close(() => app.go('placement'));
+          _close(() {
+            FirstSteps.toHome = true;
+            app.go('placement');
+          });
         },
       ),
       children: [
@@ -293,7 +296,15 @@ class _WelcomePageState extends State<WelcomePage> {
             sub: c.atOneD,
             onTap: () {
               FirstSteps.known();
-              _close();
+              _close(
+                () => HuhuTour.I.maybeScheduleForScreen(
+                  app,
+                  'home',
+                  bctMode: app.bctMode,
+                  canPresent: () => !(navKey.currentState?.canPop() ?? true),
+                  delay: const Duration(milliseconds: 700),
+                ),
+              );
             },
           ),
         ]),

@@ -18,6 +18,9 @@ class FirstSteps {
   static bool get due => app.lm.goal == null && !_truthy(app.store.get('xc_onb', 0)) && !app.hasAnyProgress();
   static bool _truthy(Object? v) => v != null && v != 0 && v != '0' && v != false && v != '';
 
+  /// the placement test was opened by the welcome: its result leads Home, where Huhu shows the way (Josh, 31 Dec 2026)
+  static bool toHome = false;
+
   static void _answered() => app.store.set('xc_onb', 1);
 
   static void known() {

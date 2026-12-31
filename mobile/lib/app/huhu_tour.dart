@@ -145,6 +145,11 @@ class HuhuTour extends ChangeNotifier {
     });
   }
 
+  final List<void Function()> _after = [];
+
+  /// [f] now, or once the tour is over: nothing opens over it
+  void whenQuiet(void Function() f) => active ? _after.add(f) : f();
+
   void cancelPending() {
     _pendingTimer?.cancel();
     _pendingTimer = null;
@@ -215,6 +220,11 @@ class HuhuTour extends ChangeNotifier {
     _steps = const [];
     _index = 0;
     notifyListeners();
+    final after = [..._after];
+    _after.clear();
+    for (final f in after) {
+      f();
+    }
   }
 
   /// Resets in-memory state (for tests).
@@ -224,6 +234,7 @@ class HuhuTour extends ChangeNotifier {
     _tourId = null;
     _steps = const [];
     _index = 0;
+    _after.clear();
     _anchors.clear();
   }
 }
