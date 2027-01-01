@@ -356,7 +356,8 @@ void main() {
   testWidgets('choosing a simulation level leaves the word list where it is', (t) async {
     await open(t, 1);
     final was = app.level;
-    app.simLv = was == 6 ? 5 : 6;
+    app.simLv = was == 1 ? 2 : 1; // (one of theirs: what is above is closed)
+    expect(app.levelOpen(app.simLv), isTrue);
     app.go('exam');
     await st(t, 6);
     expect(find.text(app.t.exSim(app.simLv)), findsOneWidget);
