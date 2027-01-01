@@ -102,7 +102,7 @@ k: 很
 m: 很[^\s]
 id: Kata sifat langsung jadi predikat, tanpa 是, biasanya dengan 很: 她很高, bukan 她是高.
 en: An adjective is the predicate by itself, without 是, usually with 很: 她很高, not 她是高.
-th: คุณศัพท์เป็นภาคแสดงได้เลยโดยไม่ใช้ 是 มักมี 很 她很高 ไม่ใช่ 她是高
+th: คำคุณศัพท์เป็นภาคแสดงได้เลยโดยไม่ใช้ 是 มักมี 很: 她很高 ไม่ใช่ 她是高
 vi: Tính từ tự làm vị ngữ, không cần 是, thường có 很: 她很高, không nói 她是高.
 e: @d [1 今天] [2 很] [3 热] 。 | Jīntiān hěn rè. | Hari ini panas. | It's hot today. | วันนี้ร้อนมาก | Hôm nay nóng quá.
 e: @d [1 这 家 饭店 的 菜] [2 很] [3 好吃] 。 | Zhè jiā fàndiàn de cài hěn hǎochī. | Masakan restoran ini enak. | The food at this restaurant is good. | อาหารร้านนี้อร่อยมาก | Món ăn ở nhà hàng này rất ngon.
@@ -180,8 +180,8 @@ n: liándòngjù | Pergi ke … untuk …: dua kata kerja | Go somewhere to do s
 fs: 主语 + 去/来 + 地方 + 动词
 k: 去|来
 m: (去|来)[^\s]{1,4}(吃|买|看|学|玩|找)
-id: Dua kata kerja berurutan, cara atau tujuan dulu: 我去商店买东西.
-en: Two verbs in a row, the way or the going first: 我去商店买东西.
+id: Dua kata kerja berurutan: cara atau langkah perginya dulu, lalu tujuannya: 我去商店买东西.
+en: Two verbs in a row: the way or the going first, then the purpose: 我去商店买东西.
 th: กริยาสองตัวเรียงกัน วิธีหรือการไปมาก่อน 我去商店买东西
 vi: Hai động từ liền nhau, cách thức hoặc việc đi đứng trước: 我去商店买东西.
 e: @d [1 我] [2 去] [3 商店] [4 买 东西] 。 | Wǒ qù shāngdiàn mǎi dōngxi. | Saya pergi ke toko untuk belanja. | I'm going to the shop to buy things. | ฉันไปร้านค้าซื้อของ | Tôi đi cửa hàng mua đồ.
@@ -203,7 +203,7 @@ w: Jangan tambah 吗: 你去不去？, bukan 你去不去吗？ | Don't add 吗:
 k:
 m: (.)不\1
 id: Bertanya dengan pilihan ya-tidak: 你去不去？ = kamu pergi atau tidak?
-en: Ask with yes-not-yes: 你去不去？ is are you going or not?
+en: Ask with A-not-A: 你去不去？ = are you going or not?
 th: ถามแบบใช่-ไม่ใช่ 你去不去？ คือจะไปหรือไม่ไป
 vi: Hỏi dạng có-không: 你去不去？ là bạn có đi không?
 ex: 你明天来不来？ | Nǐ míngtiān lái bu lái? | Besok kamu datang atau tidak? | Are you coming tomorrow or not? | พรุ่งนี้เธอจะมาหรือไม่มา | Mai bạn có đến không?
@@ -227,7 +227,7 @@ k: 给|送|教|问|告诉
 m: (给|送|教|问|告诉)(我|你|他|她|我们)
 id: Dua objek: orang dulu, baru benda: 他给我一本书.
 en: Two objects: the person first, then the thing: 他给我一本书.
-th: กรรมสองตัว คนมาก่อน แล้วจึงสิ่งของ 他给我一本书
+th: กรรมสองตัว คนมาก่อน แล้วตามด้วยสิ่งของ: 他给我一本书
 vi: Hai tân ngữ: người trước, vật sau: 他给我一本书.
 e: @d 我 [1 给] [2 你] [3 一 杯 水] 。 | Wǒ gěi nǐ yì bēi shuǐ. | Ini segelas air untukmu. | Here's a glass of water for you. | ฉันให้น้ำคุณหนึ่งแก้ว | Tôi đưa bạn một cốc nước.
 e: @d 朋友 [1 送] [2 我] [3 一 本 书] 。 | Péngyou sòng wǒ yì běn shū. | Teman memberi saya sebuah buku. | A friend gave me a book. | เพื่อนให้หนังสือฉันหนึ่งเล่ม | Bạn tặng tôi một quyển sách.
@@ -267,7 +267,7 @@ fs: 太 + 形容词 + 了{(sekali!)|(so …!)|(จัง)|(quá)}
 k: 太
 m: 太.{1,3}了
 id: Kalimat seru: 太好了！ = bagus sekali!
-en: Exclamations: 太好了！ is great!
+en: Exclamation: 太好了！ = great!
 th: ประโยคอุทาน 太好了！ คือดีมาก
 vi: Câu cảm thán: 太好了！ là tuyệt quá!
 e: @d [1 太] [2 好] [3 了] ！ | Tài hǎo le! | Bagus sekali! | That's great! | ดีมากเลย | Tốt quá!
@@ -318,7 +318,7 @@ fs: 主语 + 谓语
 k:
 id: Predikat bercerita tentang subjek. Bisa kata kerja (他去), kata sifat (天很冷) atau kata benda (今天周一).
 en: The predicate tells about the subject. It can be a verb (他去), an adjective (天很冷) or a noun (今天周一).
-th: ภาคแสดงบอกเรื่องของประธาน อาจเป็นกริยา (他去) คุณศัพท์ (天很冷) หรือคำนาม (今天周一)
+th: ภาคแสดงบอกเรื่องของประธาน อาจเป็นคำกริยา (他去) คำคุณศัพท์ (天很冷) หรือคำนาม (今天周一)
 vi: Vị ngữ nói về chủ ngữ. Có thể là động từ (他去), tính từ (天很冷) hay danh từ (今天周一).
 e: @d [1 天气] [2 很 好] 。 | Tiānqì hěn hǎo. | Cuacanya bagus. | The weather is nice. | อากาศดีมาก | Thời tiết đẹp.
 e: @d [1 我 妈妈] [2 喜欢 喝 茶] 。 | Wǒ māma xǐhuan hē chá. | Ibu saya suka minum teh. | My mom likes tea. | แม่ฉันชอบดื่มชา | Mẹ tôi thích uống trà.
@@ -570,9 +570,9 @@ fs: 也 + A ， 也 + B
 k: 也
 m: 也.{1,8}，.{0,4}也
 id: 也…也… = A juga, B juga.
-en: 也…也… is A too, B too.
-th: 也…也… คือA ก็ B ก็
-vi: 也…也… là A cũng, B cũng.
+en: 也…也… = both A and B (A also…, B also…).
+th: 也…也… คือ A ก็… B ก็…
+vi: 也…也… = A cũng…, B cũng….
 ex: 我也喜欢喝茶，也喜欢喝咖啡。 | Wǒ yě xǐhuan hē chá, yě xǐhuan hē kāfēi. | Aku suka minum teh, juga suka minum kopi. | I like tea, and I like coffee too. | ฉันชอบดื่มชา และก็ชอบดื่มกาแฟด้วย | Tôi thích uống trà, cũng thích uống cà phê.
 e: @d 他 [1 也] [2 会 唱 歌] ， [3 也] [4 会 跳舞{menari|dance|เต้นรำ|nhảy múa}] 。 | Tā yě huì chàng gē, yě huì tiàowǔ. | Dia bisa menyanyi, bisa juga menari. | He can sing, and dance too. | เขาร้องเพลงได้ และเต้นได้ด้วย | Anh ấy biết hát, cũng biết nhảy.
 e: @d 这 件 事 你 [1 也] [2 有 错{salah|fault|ความผิด|lỗi}] ， 我 [3 也] [4 有 错{salah|fault|ความผิด|lỗi}] 。 | Zhè jiàn shì nǐ yě yǒu cuò, wǒ yě yǒu cuò. | Dalam hal ini kamu juga salah, saya juga salah. | We're both to blame for this. | เรื่องนี้เธอก็ผิด ฉันก็ผิด | Chuyện này bạn cũng có lỗi, tôi cũng có lỗi.
@@ -631,7 +631,7 @@ fs: 动词 + 了 + 数量 + 宾语
 k: 了
 m: 了[一二两三四五六七八九十几个本]
 id: Kata kerja + 了 + jumlah + benda: 我喝了两杯茶 = aku sudah minum dua gelas teh.
-en: Verb + 了 + amount + thing: 我喝了两杯茶 is I drank two cups of tea.
+en: Verb + 了 + amount + thing: 我喝了两杯茶 = I drank two cups of tea.
 th: กริยา + 了 + จำนวน + สิ่งของ 我喝了两杯茶 คือฉันดื่มชาไปสองแก้ว
 vi: Động từ + 了 + số lượng + vật: 我喝了两杯茶 là tôi đã uống hai cốc trà.
 e: @d 我 [1 喝] [2 了] [3 两 杯] [4 咖啡{kopi|coffee|กาแฟ|cà phê}] 。 | Wǒ hē le liǎng bēi kāfēi. | Saya minum dua cangkir kopi. | I had two cups of coffee. | ฉันดื่มกาแฟไปสองแก้ว | Tôi đã uống hai cốc cà phê.
@@ -652,7 +652,7 @@ fs: 句子 + 了{(sekarang sudah)|(now)|(แล้ว)|(rồi)}
 k: 了
 m: 了[。！？]?$
 id: 了 di akhir kalimat = keadaannya berubah: 天冷了 = sekarang sudah dingin.
-en: 了 at the end means things have changed: 天冷了 is it’s got cold.
+en: 了 at the end means things have changed: 天冷了 = it’s gotten cold.
 th: 了 ท้ายประโยคบอกว่าสถานการณ์เปลี่ยนแล้ว 天冷了 คือหนาวแล้ว
 vi: 了 cuối câu cho biết tình hình đã đổi: 天冷了 là trời lạnh rồi.
 e: @d [1 天 晚] [2 了] 。 | Tiān wǎn le. | Sudah malam. | It's getting late. | ดึกแล้ว | Muộn rồi.
@@ -751,7 +751,7 @@ n: yíwèn dàicí | Kata tanya: siapa, apa, berapa | Question words: who, what,
 fs: 谁/什么/哪/哪儿/几/多少/怎么
 k: 谁|什么|哪儿|哪里|哪|几|多少|怎么
 no: 怎么样
-id: Kata tanya berdiri di tempat jawabannya: 你是谁？ jawabannya juga di posisi 谁.
+id: Kata tanya menempati posisi jawabannya: 你是谁？ jawabannya juga di posisi 谁.
 en: A question word stands where the answer goes: in 你是谁？ the answer takes the place of 谁.
 th: คำถามอยู่ตรงตำแหน่งของคำตอบ 你是谁？ คำตอบก็อยู่ตรงที่ 谁
 vi: Từ để hỏi đứng đúng chỗ của câu trả lời: 你是谁？ câu trả lời thay vào vị trí 谁.
@@ -877,7 +877,7 @@ i: 1-053
 n: xùshù | Urutan: pertama, kedua: 第 | Order: first, second: 第 | ลำดับ: ที่หนึ่ง ที่สอง: 第 | Thứ tự: thứ nhất, thứ hai: 第
 fs: 第 + 数词
 k: 第
-id: 第 di depan angka membuatnya urutan: 第一 = pertama, 第二天 = hari kedua.
+id: 第 di depan angka membentuk urutan: 第一 = pertama, 第二天 = hari kedua.
 en: 第 before a number makes it an order: 第一 is first, 第二天 is the second day.
 th: 第 หน้าตัวเลขบอกลำดับ 第一 คือที่หนึ่ง 第二天 คือวันที่สอง
 vi: 第 trước số tạo số thứ tự: 第一 là thứ nhất, 第二天 là ngày thứ hai.
@@ -922,7 +922,7 @@ fs: 数词 + 块/元
 w: 毛 di akhir sering tidak diucapkan: 三块五 = 3,5 yuan. | The last 毛 is often dropped: 三块五 = 3.50 yuan. | 毛 ท้ายมักละไว้: 三块五 = 3.5 หยวน | 毛 cuối thường được bỏ: 三块五 = 3,5 tệ.
 k: 块|元|毛|角|钱
 no: 这块
-id: Uang: 块 (lisan) atau 元 (tulisan), lalu 毛/角: 三块五 = 3,5 yuan.
+id: Uang: 块 (lisan) atau 元 (tertulis), lalu 毛/角: 三块五 = 3,5 yuan.
 en: Money: 块 (spoken) or 元 (written), then 毛/角: 三块五 is 3.5 yuan.
 th: เงิน 块 (พูด) หรือ 元 (เขียน) แล้วตามด้วย 毛/角 三块五 คือ 3.5 หยวน
 vi: Tiền: 块 (nói) hoặc 元 (viết), rồi 毛/角: 三块五 là 3,5 tệ.
@@ -965,7 +965,7 @@ n: chéngdù fùcí | Sangat, terlalu: 很 太 非常 | Very, too: 很 太 非�
 fs: 很/太/非常/真/最 + 形容词
 k: 非常|很|太|真|最
 id: Kata ini menguatkan sifat: 很好, 非常好. 太…了 = terlalu atau sangat.
-en: These make an adjective stronger: 很好, 非常好. 太…了 is too or so.
+en: These make an adjective stronger: 很好, 非常好. 太…了 means "too" or "so".
 th: คำเหล่านี้ขยายคุณศัพท์ให้เข้มขึ้น 很好 非常好 太…了 คือเกินไปหรือมาก
 vi: Các từ này làm tính từ mạnh hơn: 很好, 非常好. 太…了 là quá hoặc rất.
 e: @d 今天 [1 非常] [2 冷] 。 | Jīntiān fēicháng lěng. | Hari ini sangat dingin. | It's really cold today. | วันนี้หนาวมาก | Hôm nay rất lạnh.
@@ -986,7 +986,7 @@ n: dōu / yìqǐ | Semua dan bersama: 都, 一起 | All and together: 都, 一�
 fs: 主语 + 都/一起 + 动词
 w: 都 selalu sesudah subjek: 我们都去, bukan 都我们去. | 都 always follows the subject: 我们都去, not 都我们去. | 都 อยู่หลังประธานเสมอ: 我们都去 | 都 luôn đứng sau chủ ngữ: 我们都去.
 k: 都|一起
-id: 都 = semua (melihat ke subjek di depannya). 一起 = bersama-sama.
+id: 都 = semua (merujuk ke subjek di depannya). 一起 = bersama-sama.
 en: 都 is all (it looks back at the subject before it). 一起 is together.
 th: 都 คือทั้งหมด (ชี้กลับไปที่ประธานข้างหน้า) 一起 คือด้วยกัน
 vi: 都 là đều (chỉ về chủ ngữ phía trước). 一起 là cùng nhau.
@@ -1007,7 +1007,7 @@ n: yě / hái | Juga dan masih: 也, 还 | Also and still: 也, 还 | ด้ว�
 fs: 主语 + 也/还 + 动词
 w: 也 tidak boleh di depan subjek: 我也去, bukan 也我去. | 也 never goes before the subject: 我也去, not 也我去. | 也 อยู่หน้าประธานไม่ได้: 我也去 | 也 không đứng trước chủ ngữ: 我也去.
 k: 也|还
-id: 也 = juga, selalu sebelum kata kerja (我也去, bukan 也我去). 还 = masih atau juga ditambah.
+id: 也 = juga, selalu sebelum kata kerja (我也去, bukan 也我去). 还 = masih, atau juga sebagai tambahan.
 en: 也 is also and always comes before the verb (我也去, never 也我去). 还 is still, or also in addition.
 th: 也 คือด้วย อยู่หน้ากริยาเสมอ (我也去) 还 คือยัง หรือยังมีอีก
 vi: 也 là cũng, luôn đứng trước động từ (我也去). 还 là vẫn, hoặc còn thêm.
@@ -1148,7 +1148,7 @@ n: shùliàng bǔyǔ | Berapa kali: 一下, 次 | How many times: 一下, 次 | 
 fs: 动词 + 一下/次{sebentar / … kali|a bit / … times|สักหน่อย / … ครั้ง|một chút / … lần}
 k: 一下|次
 id: Berapa kali di belakang kata kerja: 看一下 = lihat sebentar, 去过两次 = sudah pergi dua kali.
-en: How many times comes after the verb: 看一下 is take a look, 去过两次 is been twice.
+en: How many times comes after the verb: 看一下 = take a look, 去过两次 = have been twice.
 th: จำนวนครั้งวางหลังกริยา 看一下 คือดูหน่อย 去过两次 คือไปมาแล้วสองครั้ง
 vi: Số lần đặt sau động từ: 看一下 là xem một chút, 去过两次 là đã đi hai lần.
 e: @d 你 [1 等{tunggu|wait|รอ|đợi}] [2 一下] ， 我 马上{segera|right away|เดี๋ยวนี้|ngay} 来 。 | Nǐ děng yíxià, wǒ mǎshàng lái. | Tunggu sebentar, saya segera datang. | Hang on, I'll be right there. | รอแป๊บนึง ฉันมาเดี๋ยวนี้ | Bạn đợi chút, tôi đến ngay.
@@ -1228,7 +1228,7 @@ fs: 喂 ， 句子
 k: 喂
 id: 喂 = halo di telepon, atau memanggil seseorang.
 en: 喂 is hello on the phone, or calling someone.
-th: 喂 คือฮัลโหลทางโทรศัพท์ หรือเรียกคน
+th: 喂 คือ "ฮัลโหล" ทางโทรศัพท์ หรือใช้เรียกคน
 vi: 喂 là a lô khi gọi điện, hoặc gọi ai đó.
 e: @d [1 喂] ， [2 是 小 李 吗] ？ | Wéi, shì Xiǎo Lǐ ma? | Halo, ini Xiao Li? | Hello, is that Xiao Li? | ฮัลโหล เสี่ยวหลี่ใช่ไหม | Alô, Tiểu Lý phải không?
 e: @d [1 喂] ， [2 你 听 得 见 吗] ？ | Wéi, nǐ tīng de jiàn ma? | Halo, kamu bisa dengar? | Hello, can you hear me? | ฮัลโหล ได้ยินไหม | Alô, bạn có nghe thấy không?
