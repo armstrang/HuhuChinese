@@ -31,7 +31,7 @@ fs: A + 有 + B + 这么/那么 + 形容词
 k: 有
 m: 有.{1,4}(这么|那么)
 id: 有 untuk perkiraan atau perbandingan: 他有我这么高吗？ = apa dia setinggi aku?
-en: 有 for estimates and measuring: 他有我这么高吗？ is is he as tall as me?
+en: 有 for estimates and comparison: 他有我这么高吗？ = is he as tall as me?
 th: 有 ใช้ประมาณหรือเทียบ 他有我这么高吗？ คือเขาสูงเท่าฉันไหม
 vi: 有 dùng để ước lượng, so sánh: 他有我这么高吗？ là anh ấy cao bằng tôi không?
 ex: 他有你这么高吗？ | Tā yǒu nǐ zhème gāo ma? | Apa dia setinggi kamu? | Is he as tall as you? | เขาสูงเท่าเธอไหม | Anh ấy có cao bằng bạn không?
@@ -114,7 +114,7 @@ fs: 主语 + 请/叫/让 + 人 + 动词
 k: 请|叫|让
 m: (请|叫|让)(我|你|他|她|我们|你们|他们|大家|妈妈|爸爸|老师)
 id: 请/叫/让 + orang + kata kerja = meminta atau menyuruh orang melakukan: 妈妈让我回家.
-en: 请/叫/让 + person + verb is ask or tell someone to do it: 妈妈让我回家.
+en: 请/叫/让 + person + verb = ask or tell someone to do something: 妈妈让我回家.
 th: 请/叫/让 + คน + กริยา คือขอหรือให้คนนั้นทำ 妈妈让我回家
 vi: 请/叫/让 + người + động từ là mời, bảo ai làm gì: 妈妈让我回家.
 e: @d [1 妈妈] [2 叫] [3 我] [4 早 点儿 回 家] 。 | Māma jiào wǒ zǎo diǎnr huí jiā. | Ibu menyuruh saya pulang lebih awal. | Mom told me to come home early. | แม่บอกให้ฉันกลับบ้านเร็ว ๆ | Mẹ bảo tôi về nhà sớm.
@@ -286,10 +286,10 @@ fs: 句子 + 的 + 名词
 w: Kebalikan bahasa Indonesia: penjelasnya di depan. 我买的书 = buku yang aku beli. | The opposite of English: the clause comes first. 我买的书 = the book I bought. | ตรงข้ามกับภาษาไทย: ส่วนขยายมาก่อน | Ngược tiếng Việt: phần bổ nghĩa đứng trước.
 k: 的
 m: (?<!好)(买|做|写|说|穿|住|喝|送|用|卖|工作|学习|来|见|拍|画|借|吃|看|懂|完|到)的[^\s，。？！]
-id: Frasa kerja jadi keterangan benda: 我买的书, 他说的话.
-en: A verb phrase can describe a noun: 我买的书, 他说的话.
-th: วลีกริยาขยายคำนามได้ 我买的书 他说的话
-vi: Cụm động từ bổ nghĩa cho danh từ: 我买的书, 他说的话.
+id: Frasa kerja atau klausa pendek bisa jadi penjelas benda: 我买的书, 他说的话.
+en: A verb phrase or short clause can describe a noun: 我买的书, 他说的话.
+th: วลีกริยาหรือประโยคสั้นขยายคำนามได้: 我买的书, 他说的话
+vi: Cụm động từ hoặc cụm chủ–vị bổ nghĩa cho danh từ: 我买的书, 他说的话.
 e: @d [1 你 昨天 买] [2 的] [3 水果] 很 甜{manis|sweet|หวาน|ngọt} 。 | Nǐ zuótiān mǎi de shuǐguǒ hěn tián. | Buah yang kamu beli kemarin manis. | The fruit you bought yesterday is sweet. | ผลไม้ที่เธอซื้อเมื่อวานหวานมาก | Hoa quả bạn mua hôm qua rất ngọt.
 e: @d [1 坐 在 门口] [2 的] [3 人] 是 谁 ？ | Zuò zài ménkǒu de rén shì shéi? | Siapa orang yang duduk di depan pintu? | Who's the person sitting at the door? | คนที่นั่งอยู่หน้าประตูคือใคร | Người ngồi ở cửa là ai?
 e: @d 这 是 [1 我 最 喜欢] [2 的] [3 歌] 。 | Zhè shì wǒ zuì xǐhuan de gē. | Ini lagu kesukaan saya. | This is my favourite song. | นี่คือเพลงที่ฉันชอบที่สุด | Đây là bài hát tôi thích nhất.
@@ -305,7 +305,7 @@ n: shòushì zhǔyǔ | "PR-nya sudah selesai": benda jadi subjek tanpa 被 | "Th
 fs: 东西 + 动词 + 结果 + 了
 k:
 m: ^(作业|饭|衣服|书|信|东西|问题|房间|票)[^\s]{0,3}(写|吃|洗|看|买|解决|打扫|卖)(完|好|了)
-id: Benda yang dikenai tindakan berdiri sebagai subjek, tanpa 被: 作业写完了.
+id: Benda yang dikenai tindakan menjadi subjek, tanpa 被: 作业写完了.
 en: The thing acted on is the subject, with no 被: 作业写完了.
 th: สิ่งที่ถูกกระทำเป็นประธาน ไม่ต้องใช้ 被 作业写完了
 vi: Vật chịu tác động làm chủ ngữ, không cần 被: 作业写完了.

@@ -73,4 +73,40 @@ void main() {
     expect(r.heard, '请打开书看第十页');
     expect(cs.same('二', '两', 'n'), isTrue);
   });
+
+  test('erhua suffix 儿 is tolerated on easy/normal when its base matched, but root 儿 stays required', () {
+    final r1 = scoreSpeech('一点儿', ['一点'], 'n', cs);
+    expect(r1.ok, [true, true, true]);
+    expect(r1.all, isTrue);
+    expect(r1.toneOff, isEmpty);
+
+    expect(scoreSpeech('哪儿', ['哪'], 'n', cs).all, isTrue);
+    expect(scoreSpeech('我让字大一点儿，您看看。', ['我让字大一点您看看'], 'n', cs).all, isTrue);
+    expect(scoreSpeech('一点儿', ['一点儿'], 'n', cs).all, isTrue);
+
+    // Base character missed -> 儿 must NOT get a free pass
+    expect(scoreSpeech('一点儿', ['一'], 'n', cs).ok, [true, false, false]);
+    // Hard mode keeps erhua strict
+    expect(scoreSpeech('一点儿', ['一点'], 'h', cs).ok, [true, true, false]);
+
+    // Root-morpheme compounds (儿子, 女儿, 儿歌, 幼儿园) stay required
+    expect(scoreSpeech('儿子', ['子'], 'n', cs).ok, [false, true]);
+    expect(scoreSpeech('女儿', ['女'], 'n', cs).ok, [true, false]);
+    expect(scoreSpeech('听儿歌', ['听歌'], 'n', cs).ok, [true, false, true]);
+    expect(scoreSpeech('幼儿园', ['幼园'], 'n', cs).ok, [true, false, true]);
+
+    // Live prefix alignment reaches trailing erhua too
+    final live = alignLivePrefix('一点儿', '一点', 'n', cs);
+    expect(live.ok, [true, true, true]);
+    expect(live.progress, 1.0);
+  });
+
+  test('structural particles 的/得/地 match acoustically, while contextual dì stays strict', () {
+    expect(scoreSpeech('你说得对', ['你说的对'], 'n', cs).all, isTrue);
+    expect(scoreSpeech('她偷偷地哭了', ['她偷偷的哭了'], 'n', cs).all, isTrue);
+    expect(cs.same('得', '的', 'n'), isTrue);
+    expect(cs.same('地', '的', 'n'), isTrue);
+    expect(cs.same('地', '的', 'n', expectedBare: 'di'), isFalse);
+    expect(scoreSpeech('地方', ['的方'], 'n', cs, targetSyls: ['dì', 'fang']).ok, [false, true]);
+  });
 }

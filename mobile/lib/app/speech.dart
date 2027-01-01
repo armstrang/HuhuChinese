@@ -202,6 +202,20 @@ String normHan(String c) {
 
 final _nonAlphaRe = RegExp('[^a-z]');
 
+const _structuralDe = {'的', '得', '地'};
+const _erRootPrev = '女婴孤幼男胎健宠少育产妻';
+const _erRootNext = '子童女歌科戏媳妇孙马';
+
+/// True when target hanzi `t[i]` is a spoken erhua suffix (`一点儿`, `哪儿`, `玩儿`, `面条儿`) rather than a
+/// root-morpheme compound (`儿子`, `女儿`, `儿童`, `儿歌`, `婴儿`, `幼儿园`, `孤儿`, `胎儿`, `少儿`).
+bool _isErhua(List<String> t, int i, List<String>? ctxToned) {
+  if (i <= 0 || t[i] != '儿') return false;
+  if (ctxToned != null && ctxToned[i] == 'er2') return false;
+  if (_erRootPrev.contains(t[i - 1])) return false;
+  if (i + 1 < t.length && _erRootNext.contains(t[i + 1])) return false;
+  return true;
+}
+
 /// The readings of each character, gathered from the vocabulary AND backed by GB2312 syllable clusters
 /// (`sound.g.dart`, 6,365 chars) so out-of-vocabulary characters and HSKK proper nouns still match homophones.
 class CharSounds {
@@ -246,6 +260,12 @@ class CharSounds {
     // 2 is said èr or liǎng depending on context, and ASR frequently writes either.
     if (level != 'h' && ((a == '二' && b == '两') || (a == '两' && b == '二'))) return true;
     if (level == 'h' && ((a == '二' && b == '两') || (a == '两' && b == '二'))) return true;
+    // Structural particles 的/得/地 are acoustically identical (neutral `de`) in spoken Mandarin;
+    // on-phone CTC ASR transcribes 得/地 as 的 on clean native speech (Lab #2: 215× across 7,951 clips).
+    // Stay strict when contextual pinyin explicitly expects a non-`de` reading (e.g. 地方 dì, 我得 děi).
+    if (_structuralDe.contains(a) && _structuralDe.contains(b) && (expectedBare == null || expectedBare == 'de')) {
+      return true;
+    }
     if (level == 'e') {
       final xb = expectedBare != null ? {expectedBare} : _bare[a];
       final yb = _bare[b];
@@ -320,16 +340,18 @@ List<bool> _align(
   );
 
   final d = List.generate(n + 1, (_) => List<int>.filled(m + 1, 0));
-  for (var i = 0; i <= n; i++) {
-    d[i][0] = i;
+  for (var i = 1; i <= n; i++) {
+    final delCost = (level != 'h' && _isErhua(t, i - 1, ctxToned)) ? 0 : 1;
+    d[i][0] = d[i - 1][0] + delCost;
   }
   for (var j = 0; j <= m; j++) {
     d[0][j] = j;
   }
   for (var i = 1; i <= n; i++) {
+    final delCost = (level != 'h' && _isErhua(t, i - 1, ctxToned)) ? 0 : 1;
     for (var j = 1; j <= m; j++) {
       final sub = d[i - 1][j - 1] + (matchAt(i - 1, j - 1) ? 0 : 1);
-      final del = d[i - 1][j] + 1, ins = d[i][j - 1] + 1;
+      final del = d[i - 1][j] + delCost, ins = d[i][j - 1] + 1;
       d[i][j] = sub < del ? (sub < ins ? sub : ins) : (del < ins ? del : ins);
     }
   }
@@ -337,14 +359,24 @@ List<bool> _align(
   var i = n, j = m;
   while (i > 0 && j > 0) {
     final match = matchAt(i - 1, j - 1);
+    final delCost = (level != 'h' && _isErhua(t, i - 1, ctxToned)) ? 0 : 1;
     if (d[i][j] == d[i - 1][j - 1] + (match ? 0 : 1)) {
       hit[i - 1] = match;
       i--;
       j--;
-    } else if (d[i][j] == d[i - 1][j] + 1) {
+    } else if (d[i][j] == d[i - 1][j] + delCost) {
       i--;
     } else {
       j--;
+    }
+  }
+  // Spoken erhua suffix `儿` omitted by learner or dropped by on-phone CTC ASR (Lab #2: 387×)
+  // counts as right on easy/normal ONLY when its base character immediately before it matched.
+  if (level != 'h') {
+    for (var k = 1; k < n; k++) {
+      if (!hit[k] && hit[k - 1] && _isErhua(t, k, ctxToned)) {
+        hit[k] = true;
+      }
     }
   }
   final out = [for (final c in tc) !isHan(c)];
@@ -365,6 +397,7 @@ List<bool> _align(
 ) {
   final tc = target.runes.map(String.fromCharCode).toList();
   final idx = [for (var i = 0; i < tc.length; i++) if (isHan(tc[i])) i];
+  final t = [for (final i in idx) tc[i]];
   final n = idx.length;
   final out = [for (final c in tc) !isHan(c)];
   if (n == 0 || heard.trim().isEmpty) return (ok: out, frontier: -1, progress: 0);
@@ -376,17 +409,19 @@ List<bool> _align(
   // Limit target horizon to what the learner could plausibly have reached (m + small lookahead window).
   final cap = math.min(n, m + 12);
   final d = List.generate(cap + 1, (_) => List<int>.filled(m + 1, 0));
-  for (var i = 0; i <= cap; i++) {
-    d[i][0] = i;
+  for (var i = 1; i <= cap; i++) {
+    final delCost = (level != 'h' && _isErhua(t, i - 1, null)) ? 0 : 1;
+    d[i][0] = d[i - 1][0] + delCost;
   }
   for (var j = 0; j <= m; j++) {
     d[0][j] = j;
   }
   for (var i = 1; i <= cap; i++) {
-    final a = tc[idx[i - 1]];
+    final a = t[i - 1];
+    final delCost = (level != 'h' && _isErhua(t, i - 1, null)) ? 0 : 1;
     for (var j = 1; j <= m; j++) {
       final sub = d[i - 1][j - 1] + (cs.same(a, hc[j - 1], level) ? 0 : 1);
-      final del = d[i - 1][j] + 1, ins = d[i][j - 1] + 1;
+      final del = d[i - 1][j] + delCost, ins = d[i][j - 1] + 1;
       d[i][j] = sub < del ? (sub < ins ? sub : ins) : (del < ins ? del : ins);
     }
   }
@@ -394,7 +429,7 @@ List<bool> _align(
   var bestI = math.min(cap, m);
   var bestCost = d[bestI][m];
   for (var i = 1; i <= cap; i++) {
-    if (d[i][m] < bestCost) {
+    if (d[i][m] < bestCost || (d[i][m] == bestCost && i == bestI + 1 && level != 'h' && _isErhua(t, i - 1, null))) {
       bestCost = d[i][m];
       bestI = i;
     }
@@ -402,15 +437,23 @@ List<bool> _align(
   final hit = List<bool>.filled(bestI, false);
   var i = bestI, j = m;
   while (i > 0 && j > 0) {
-    final match = cs.same(tc[idx[i - 1]], hc[j - 1], level);
+    final match = cs.same(t[i - 1], hc[j - 1], level);
+    final delCost = (level != 'h' && _isErhua(t, i - 1, null)) ? 0 : 1;
     if (d[i][j] == d[i - 1][j - 1] + (match ? 0 : 1)) {
       hit[i - 1] = match;
       i--;
       j--;
-    } else if (d[i][j] == d[i - 1][j] + 1) {
+    } else if (d[i][j] == d[i - 1][j] + delCost) {
       i--;
     } else {
       j--;
+    }
+  }
+  if (level != 'h') {
+    for (var k = 1; k < bestI; k++) {
+      if (!hit[k] && hit[k - 1] && _isErhua(t, k, null)) {
+        hit[k] = true;
+      }
     }
   }
   var lastOkCharIdx = -1;
