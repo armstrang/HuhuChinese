@@ -1,0 +1,10 @@
+run 242 1fdf40340a9f5b21f5ab4ac70c86bd45766400c3
+assets: success
+pub: success
+analyze: success
+test: success
+golden: success
+voices: skipped
+apk: skipped
+compile: success
+ktunit: success
