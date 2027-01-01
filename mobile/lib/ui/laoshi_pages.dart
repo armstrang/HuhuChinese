@@ -805,7 +805,7 @@ extension on _LaoshiScreenState {
         else if (!base)
           (d.finishLevel(rd.level), d.minADay(min), () => _runAction(LaoshiAction.session)),
       ],
-      (d.twoPapers, d.twoPapersD, () => app.startPaper(bct ? (app.bctBook == 'b' ? 102 : 101) : math.min(app.levelOpen(rd.level) ? 6 : app.trainLevel, rd.level))),
+      (d.twoPapers, d.twoPapersD, () => app.startPaper(bct ? (app.bctBook == 'b' ? 102 : 101) : math.min(6, rd.level))),
     ];
     final shown = base ? under : own;
     final shownText = bct

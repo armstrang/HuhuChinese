@@ -1,6 +1,6 @@
 // One level after the other (Josh, 31 Dec 2026, his video: a phone with nothing learnt could open every chapter of HSK
-// 2–6). A level above the learner's own can be looked at, never practised, on every page that has levels. Shots:
-// test/goldens/ll-*
+// 2–6). Only the Chapter Map goes level by level and chapter by chapter; every other page is open at every level (Josh,
+// 1 Jan 2027: "semuanya jangan dikunci kecuali di peta bab"). Shots: test/goldens/ll-*
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xueci/app/app.dart';
@@ -32,12 +32,10 @@ Future<void> hand(WidgetTester t, {String ui = '"light"', String lang = 'id'}) a
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('from nothing: HSK 1 alone is open, its first chapter alone, and a round is about HSK 1', (t) async {
+  testWidgets('the map, from nothing: the first chapter of HSK 1 alone is open', (t) async {
     await hand(t);
     expect(app.lm.baseLevel(), 1);
-    expect(app.closedLevels, {2, 3, 4, 5, 6});
-    expect(app.trainLevel, 1);
-    expect(app.runPool().every((d) => d.l == 1), isTrue);
+    expect(app.runPool().every((d) => d.l == 6), isTrue); // (a round is about the level picked)
     for (var l = 1; l <= 6; l++) {
       final open = [for (final c in SyllabusEngine.progressFor(app, l)) if (c.state != ChapterState.locked) c.ch.id];
       expect(open, l == 1 ? ['h1-01'] : isEmpty, reason: 'HSK $l');
@@ -57,13 +55,16 @@ void main() {
     // a realm opens its own level and what is under it
     app.lm.mem.clear();
     realm(3);
-    expect(app.closedLevels, {4, 5, 6});
+    expect(app.lm.baseLevel(), 3);
+    SyllabusEngine.clearCache();
+    expect(SyllabusEngine.progressFor(app, 4).every((c) => c.state == ChapterState.locked), isTrue);
+    expect(SyllabusEngine.progressFor(app, 3).any((c) => c.state != ChapterState.locked), isTrue);
     await t.pump(const Duration(seconds: 1));
   });
 
   for (final (name, ui, size, scale) in looks) {
     final lang = switch (name) { 'small' => 'vi', 'dark' => 'th', _ => 'id' };
-    testWidgets('every page with levels: seen, not practised $name', (t) async {
+    testWidgets('only the map has locks, every practice is open at every level $name', (t) async {
       await hand(t, ui: ui, lang: lang);
       final m = app.mapc;
       await open(t, size, scale, () {
@@ -72,70 +73,58 @@ void main() {
       });
       expect(find.text(m.levelLocked(3)), findsOneWidget);
       await snap(t, 'map-$name');
+      void noLock(String why) {
+        expect(find.byWidgetPredicate((w) => w is SegPill && w.locked.isNotEmpty), findsNothing, reason: why);
+        expect(find.bySemanticsLabel(RegExp(RegExp.escape(m.lockWord))), findsNothing, reason: why);
+      }
 
-      // the word list is open at every level, with its cards (Josh, 31 Dec 2026: "daftar kosakata jangan dikunci")
+      // words, cards, quiz: the level picked
       app.go('list');
       await steps(t, 30);
-      expect(find.text(m.lockT(6)), findsNothing);
-      await snap(t, 'list-$name');
+      noLock('list');
       await t.tap(find.text(app.dna.practise));
       await steps(t, 30);
       expect(app.screen, 'card');
       expect(app.runner.run!.items.every((x) => x.d.l == 6), isTrue);
-      // from Home the cards are about the learner's own level
       app.go('home');
       await steps(t, 30);
-      app.go('card');
+      app.go('quiz');
       await steps(t, 30);
-      expect(app.runner.run!.items.every((x) => x.d.l == 1), isTrue);
+      expect(app.runner.run!.items.every((x) => x.d.l == 6), isTrue);
+      openTune(t.element(find.byType(Navigator).first), 'quiz').ignore();
+      await steps(t, 30);
+      final pill = t.widget<SegPill>(find.byWidgetPredicate((w) => w is SegPill && w.label == app.t.tuneLv));
+      expect(pill.selected, 5);
+      noLock('tune');
+      pill.onSelect(3);
+      await steps(t, 20);
+      expect(t.widget<SegPill>(find.byWidgetPredicate((w) => w is SegPill && w.label == app.t.tuneLv)).selected, 3);
+      await t.binding.handlePopRoute();
+      await steps(t, 30);
 
       // the grammar book
       await t.runAsync(app.ensureGram);
       app.gramLevel = 4;
       app.go('grammar');
       await steps(t, 30);
-      await snap(t, 'gram-$name');
+      noLock('grammar');
       await t.tap(find.text(app.dna.practise));
-      await steps(t, 30); // (open at every level too, with its practice)
-      expect(find.text(m.lockT(4)), findsNothing);
+      await steps(t, 30);
       expect(find.text(app.dna.practise).hitTestable(), findsNothing);
 
-      // the quiz: its sheet of choices
-      app.go('quiz');
+      // the simulation, shadowing and the daily talk
+      app.simLv = 5;
+      app.go('exam');
       await steps(t, 30);
-      openTune(t.element(find.byType(Navigator).first), 'quiz').ignore();
+      expect(find.text(app.t.exSim(5)), findsOneWidget);
+      noLock('exam');
+      app.go('shadowing');
       await steps(t, 30);
-      final pill = t.widget<SegPill>(find.byWidgetPredicate((w) => w is SegPill && w.label == app.t.tuneLv));
-      expect(pill.selected, 0);
-      expect(pill.locked, {1, 2, 3, 4, 5});
-      await t.ensureVisible(find.byWidget(pill));
-      await steps(t, 20);
-      await snap(t, 'tune-$name');
-      pill.onSelect(3);
-      await steps(t, 30);
-      expect(find.text(m.lockT(4)), findsOneWidget);
-      await snap(t, 'sheet-$name');
-      await tapText(t, m.toLv(1));
-      expect((app.screen, find.text(m.lockT(4)).evaluate().isEmpty), ('syllabus', true));
-
-      // the simulation
-      app.mockMode = true;
-      app.mockPick = 'hsk';
-      app.go('quiz');
-      await steps(t, 30);
-      await snap(t, 'sim-$name');
-      await t.tap(find.text('5').last);
-      await steps(t, 30);
-      expect(find.text(m.lockT(5)), findsOneWidget);
-      await tapText(t, m.jumpT);
-      expect(app.screen, 'placement');
-
-      // the daily talk
+      noLock('shadowing');
       await t.runAsync(app.ensureDailyTalk);
       app.go('dailytalk');
       await steps(t, 30);
-      expect(t.widget<SegPill>(find.byType(SegPill).last).locked, {1, 2, 3, 4, 5});
-      await snap(t, 'talk-$name');
+      noLock('daily talk');
       expect(t.takeException(), isNull);
       await close(t);
     });

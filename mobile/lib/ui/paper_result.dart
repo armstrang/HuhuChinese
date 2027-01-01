@@ -54,7 +54,7 @@ const _secHan = {'listen': '听', 'read': '读', 'write': '写'};
       ? d.headNear(nm(weak.k))
       : d.headLow;
   final out = <Advice>[];
-  if (!bct && !r.redo && pct >= .85 && r.L < 6 && app.levelOpen(r.L + 1)) {
+  if (!bct && !r.redo && pct >= .85 && r.L < 6) {
     out.add((han: '升', title: d.nextExam('HSK ${r.L + 1}'), sub: d.nextExamD, onTap: () => app.startPaper(r.L + 1, short: r.short)));
   }
   if (weak.score < 85) {

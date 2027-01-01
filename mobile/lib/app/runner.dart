@@ -123,7 +123,7 @@ class Runner {
     var exam = false;
     MockRun? mock;
     CoachRun? coach;
-    final lv = a.trainLevel;
+    final lv = a.level;
     if (pending != null && pending!.mode == mode) {
       items = pending!.items;
       after = pending!.after;

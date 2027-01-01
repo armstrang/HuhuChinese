@@ -692,13 +692,12 @@ After a change: `python3 mobile/tool/make_assets.py` (if `content/` changed) →
   introductions, one after another, **no quiz** and "Continue" on every page at once; it is no `NextPillarKind`. Marks
   `n0`…`n5` in `sy.s0` with the old `0`…`3` written too. Sounds in the app itself: `assets/first` (`tool/make_first_voice.py`, `first-<name>`).
   A page never waits for the end of a sound to let the learner on. `first_steps_test` → `goldens/fs-*`.
-- **One level after the other (Josh, 31 Dec 2026: "harus berurutan … yang lain terkunci, cuma bisa dilihat")**: `App.levelOpen(l)` is the one place that
-  says so: the learner's own level and below, and a level they already studied (`LM.studied`: 30 of its words strong). **The word list and the grammar book are never locked** (Josh the same day), nor their practice (cards from the
-  list = `App.listRun`). Above it the map can be looked at; quiz, cards from Home, simulation, shadowing and daily talk stay shut (`app.trainLevel`, never `app.level`,
-  is what a round is about) and a tap opens `openLevelLock` (`ui/level_lock.dart`: the way to one's own level, or the test). A new page with levels
-  uses `closedLevels`, `SegPill(locked:)`, `lockRow`. Chapters, BCT modules and Stage 0 open one by one; the skip test
-  is only for the open one (`ChapterState.testOut` is gone). A level picked by hand in an old build (`src: 'manual'`) counts only when studied. BCT A | B
-  stays a free choice. `level_lock_test` → `goldens/ll-*`.
+- **Only the Chapter Map has locks (Josh, 1 Jan 2027, last word: "semuanya jangan dikunci kecuali di peta bab")**: on the map the levels above the
+  learner's own can be looked at, and chapters, BCT modules and Stage 0 open one by one; the skip test is only for the open one
+  (`ChapterState.testOut` is gone), the change-level test opens a level. Everything else (word list, cards, quiz, grammar, simulation, shadowing,
+  daily talk) is open at every level and about the level picked (`app.level`): never put a lock there. A level picked by hand in an old build
+  (`src: 'manual'`) counts on the map only when studied (`LM.studied`: 30 of its words strong). BCT A | B stays a free choice.
+  `level_lock_test` → `goldens/ll-*`.
 - **What's new**: after an update, existing learners see a short tour once (`openNews`, `t.news`, `whatsNewId` in
   settings.dart, the id seen in `note['wn']`; a first start marks it seen). When an update brings something worth telling,
   replace `news` in all four languages and bump `whatsNewId`; an empty `news` shows nothing.

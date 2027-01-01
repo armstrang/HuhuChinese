@@ -27,7 +27,6 @@ import '../app/voice_pack.dart';
 import 'calm_kit.dart';
 import 'flat.dart';
 import 'icons.dart';
-import 'level_lock.dart';
 import 'speech_setup.dart';
 import 'kit.dart';
 import 'live.dart' show HiddenWhileAsked, LiveHead, askStop, lowRoom, testHidden;
@@ -190,7 +189,7 @@ int hskkHubMode = 0;
 
 class _HskkScreenState extends State<HskkScreen> {
   String? _k;
-  int _shLv = app.trainLevel.clamp(1, 6);
+  int _shLv = app.level.clamp(1, 6);
   bool _loadingGram = false;
   bool _loadingTalk = false;
 
@@ -328,7 +327,7 @@ class _HskkScreenState extends State<HskkScreen> {
                   },
                 )
             else
-              for (var l = 1; l <= 6; l++) lockRow(context, c, l, on: _shLv == l, pick: () => setState(() => _shLv = l)),
+              for (var l = 1; l <= 6; l++) row('HSK $l', on: _shLv == l, pick: () => setState(() => _shLv = l)),
           ]),
         ],
       );

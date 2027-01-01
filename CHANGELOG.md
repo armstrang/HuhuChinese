@@ -21,7 +21,7 @@ Regular changes to main produce alpha test builds. An explicitly authorized fina
 
 ### New to Mandarin
 - The start is short: your language and whether you are new. If you are, Huhu introduces the sounds of Mandarin in six small steps (Stage 0): greetings, the tones, sounds that look alike, characters that grow out of pictures and your first sentences. There is no quiz and nothing to memorise, you can skip it on any page, and then Chapter 1 is waiting. Stage 0 stays on the Chapter Map.
-- If you have studied before, the placement test opens the level that fits you, or you get your old progress back. The levels above yours stay locked: you can look at their chapters, and study them once you finish the level before or pass the test. The word list and the grammar book are open at every level.
+- If you have studied before, the placement test opens the level that fits you, or you get your old progress back. The levels above yours stay locked: you can look at their chapters, and study them once you finish the level before or pass the test. Everything else is open at every level: words, cards, quiz, grammar, simulations and speaking.
 
 ### Voices and downloads
 - Every word now has a recording: most are read by people, the newer ones by a generated voice. So do the grammar book's examples, the readings, the conversations and the simulations. All of it, with the story pictures, comes with the app and works without internet, and you no longer need to install a Mandarin voice on your phone.
